@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev254 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+The registry now keeps the next quicksave slot under user/config. The
+dev253 failure and dev254 recovery were reproduced across host processes.
+73 ASan/UBSan probes with leak checks, 1,690 Python tests and 583 canonical
+checks passed. The 697-step native build and Vita3K install verified.
+No launch. The paired Vita check recovered at 21:54 UTC with broker 1.6
+and RNEGA3101 stopped. No deployment. Integrated play remains held.
+
+Next restore original first-run audio volumes. The candidate-local host
+experiment preserved saved settings while correcting all four defaults.
+
 ## Dev253 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

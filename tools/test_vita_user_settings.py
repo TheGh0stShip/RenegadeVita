@@ -10,6 +10,114 @@ STAGE = ROOT / 'staging'
 UPSTREAM = Path(os.environ.get('RENEGADE_UPSTREAM_CODE', ROOT / 'upstream/CnC_Renegade/Code'))
 
 class UserSettingsTests(unittest.TestCase):
+    def test_quicksave_rotation_across_processes(self):
+        # Run the staged engine function with real registry, path and file
+        # replacement code. Only the game world, HUD and serializer are absent.
+        game = (STAGE/'commando/combatgmode.cpp').read_text()
+        start = game.index('CombatGameModeClass::Quick_Save( void )')
+        quick_save = 'void ' + game[start:game.index('\n}', start) + 2]
+        source = r'''
+#include "renegade_quicksave_slot.h"
+#include "registry.h"
+#include <string>
+#include <stdlib.h>
+#define APPLICATION_SUB_KEY_NAME_OPTIONS "Renegade\\Options"
+#define Debug_Say(x) ((void)0)
+#define TRANSLATE(x) 0
+struct cGod { static bool Can_Save_Current_State() { return true; } };
+struct Vector3 { Vector3(float, float, float) {} };
+struct HUDInfo { static void Set_HUD_Help_Text(int, Vector3) {} };
+static int _CommandoSaveLoad;
+static RenegadePathRoots roots;
+static bool fail;
+static std::string Physical(const char *name) {
+    auto path = Renegade_Resolve_Path(roots, name, RENEGADE_PATH_WRITE);
+    if (!path.success || !path.writable_namespace) abort();
+    return path.physical;
+}
+struct cMiscUtil {
+    static bool File_Exists(const char *name) {
+        return access(Physical(name).c_str(), F_OK) == 0;
+    }
+};
+struct SaveGameManager {
+    static void Set_Description(int) {}
+    static bool Last_Save_Write_Succeeded() { return !fail; }
+    static void Save_Game(const char *name, ...) {
+        puts(name);
+        if (fail) return;
+        FILE *f = fopen(Physical(name).c_str(), "wb");
+        if (!f || fputs("test", f) < 0 || fclose(f)) abort();
+    }
+};
+struct CombatGameModeClass { static void Quick_Save(); };
+''' + quick_save + r'''
+int main(int argc, char **argv) {
+    roots = {argv[1], argv[1], argv[1], argv[1]};
+    Renegade_Set_Find_Roots(roots);
+    RenegadeQuicksave::Configure(roots, APPLICATION_SUB_KEY_NAME_OPTIONS);
+    RegistryClass other("Other");
+    other.Set_Bool("QuicksaveA", false);
+    for (const char *p = argv[2]; *p; ++p) {
+        fail = *p == 'f';
+        CombatGameModeClass::Quick_Save();
+    }
+}
+'''
+        with tempfile.TemporaryDirectory(prefix='vita-quicksave-') as folder:
+            d = Path(folder)
+            (d/'main.cpp').write_text(source)
+            fs = ROOT/'port/filesystem'
+            (d/'config').mkdir()
+            (d/'save').mkdir()
+            subprocess.run(['g++', '-std=c++17', '-w', '-D_UNIX=1', '-DNDEBUG=1',
+                            '-DRENEGADE_VITA_PORT=1', '-DRENEGADE_TEST_REFUSING_RENAME=1',
+                            '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',
+                            '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-no-pie',
+                            '-include', ROOT/'port/compatibility/include/msvc_compat.h',
+                            *['-I'+str(i) for i in (ROOT/'port/compatibility/include', fs,
+                              STAGE/'wwlib', STAGE/'wwmath', UPSTREAM/'wwdebug', UPSTREAM/'wwlib')],
+                            d/'main.cpp', fs/'renegade_registry.cpp', fs/'renegade_find_files.cpp',
+                            fs/'renegade_file_factory.cpp', fs/'renegade_paths.cpp',
+                            STAGE/'wwlib/rawfile.cpp', STAGE/'wwlib/bufffile.cpp',
+                            STAGE/'wwlib/wwstring.cpp', STAGE/'wwlib/chunkio.cpp',
+                            '-o', d/'probe'], check=True)
+
+            def run(actions, slots):
+                output = subprocess.check_output([d/'probe', d, actions], text=True,
+                    env={**os.environ, 'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',
+                         'UBSAN_OPTIONS':'halt_on_error=1'})
+                self.assertEqual(output.splitlines(), [f'save\\quicksave{s}.sav' for s in slots])
+
+            a, b = [d/'save'/f'quicksave{s}.sav' for s in 'AB']
+            marker = d/'config/quicksave-v1.cfg'
+            run('sss', 'ABA')
+            for slot in (a, b):
+                os.utime(slot, (1700000000, 1700000000))
+            run('f', 'B')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
+            marker.rename(str(marker)+'.previous')
+            run('s', 'B')
+            run('fs', 'AA')
+            # A missing slot overrides the persisted preference in either direction.
+            a.unlink()
+            run('s', 'A')
+            run('s', 'B')
+            b.unlink()
+            run('s', 'B')
+            marker.unlink()
+            os.utime(b, (1600000000, 1600000000))
+            run('s', 'B')
+            marker.write_bytes(b'RVQS1 B\nextra')
+            os.utime(a, (1600000000, 1600000000))
+            run('s', 'A')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
+            # Even if the card refuses a preference write, the current
+            # process must still alternate without corrupting the record.
+            Path(str(marker)+'.tmp').mkdir()
+            run('ss', 'BA')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
+
     def test_atomic_round_trip_validation_and_failed_write(self):
         self.run_contract([])
 

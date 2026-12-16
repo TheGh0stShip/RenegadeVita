@@ -1,5 +1,26 @@
 # M01 readiness (source/data evidence only)
 
+## Dev254 escort events and archive search, 2026-12-16
+
+Compiling the original and staged Mission1.h event enums gave identical
+values. A poke sends 179 to the controller, which sends 180 back to the
+assigned escort. The two church soldiers handle church exits 149 and 150.
+The two Hand of Nod exit zones instead send 151 and 152. Neither church
+soldier nor the communications-center escort contains a named or direct
+numeric branch for those two events. The controller forwards them.
+
+A case-insensitive ASCII and UTF-16LE search covered 18,798 member payloads
+in 30 Steam MIX-format archives, including always.dbs. The only contiguous
+`honescort` match was inside the evacuation control file. The underscored
+form occurred in six separate war-room and exit-zone names in m01.ldd
+and a bundled multiplayer scripts library. That library also names four
+other evacuation control files. These are static data observations only.
+Indirect construction or a missing original handler remains possible.
+Keep all three evacuation attachments open. Do not alias the church events.
+
+Local evidence under build/dev254-ci includes escort-source.log,
+escort-retail.log and escort-names.log.
+
 ## Archived dev197 freeze revisited on 2026-12-16
 
 Local build/dev250-ci/transfer-evidence contains 8 and 5 verified extracts

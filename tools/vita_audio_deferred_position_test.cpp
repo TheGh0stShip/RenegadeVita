@@ -250,9 +250,25 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 	pthread_mutex_unlock(&g_position_mutex);
 	std::atomic<bool> stop{false};
 	std::atomic<uint32_t> mixes{0U};
+	std::atomic<int> completed{0};
 	std::thread mixer([&] {
 		int16_t output[256 * 2];
+		int last = -1;
+		unsigned burst = 0U;
 		while (!stop.load()) {
+			// Unlike the device thread, this mixer has no blocking audio
+			// submission. Don't let it monopolize an unfair host mutex while
+			// the game thread is waiting to check a published position.
+			const int progress = completed.load(std::memory_order_relaxed);
+			if (progress != last) {
+				last = progress;
+				burst = 0U;
+			}
+			if (burst == 4U) {
+				std::this_thread::yield();
+				continue;
+			}
+			++burst;
 			AIL_lock();
 			Mix_Locked(output, 256U);
 			AIL_unlock();
@@ -292,6 +308,7 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 			AIL_unlock();
 			++checks;
 		}
+		completed.store(step + 1, std::memory_order_relaxed);
 	}
 	stop.store(true);
 	mixer.join();

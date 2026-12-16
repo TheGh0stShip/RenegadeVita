@@ -8,6 +8,7 @@
 #include "registry.h"
 #include "renegade_mission_ranks.h"
 #include "renegade_movie_unlocks.h"
+#include "renegade_quicksave_slot.h"
 #if defined(__vita__)
 #include "a30_vita_runtime.h"
 #endif
@@ -196,6 +197,10 @@ RegistryClass::~RegistryClass(void)
 
 int RegistryClass::Get_Int(const char *name, int def_value)
 {
+	if (IsValid && RenegadeQuicksave::Matches(g_registry[Key].path, name)) {
+		const int next = RenegadeQuicksave::State().next;
+		return next < 0 ? def_value : next;
+	}
 	if (Is_Mission_Rank_Key(Key)) return RenegadeMissionRanks::Get(name, def_value);
 	RegistryValue *value = Find_Value(Key, name, false);
 	return value == NULL ? def_value : (int)strtol(value->value, NULL, 10);
@@ -204,6 +209,16 @@ int RegistryClass::Get_Int(const char *name, int def_value)
 void RegistryClass::Set_Int(const char *name, int value)
 {
 	if (!IsLocked) {
+		if (IsValid && RenegadeQuicksave::Matches(g_registry[Key].path, name)) {
+			if (!RenegadeQuicksave::Set(value != 0)) {
+#if defined(__vita__)
+				A30_Vita_Log("A3.5 quicksave slot preference write failed\n");
+#else
+				fprintf(stderr, "Renegade quicksave slot preference write failed\n");
+#endif
+			}
+			return;
+		}
 		if (Is_Mission_Rank_Key(Key)) {
 			Report_Mission_Rank_Write(RenegadeMissionRanks::Set(name, value), "set", name, value);
 			return;

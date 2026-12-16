@@ -1,5 +1,14 @@
 # Known gaps
 
+## Dev254 — 2026-12-16
+
+The isolated quicksave regression covers slot selection only. Verify
+actual serialization, the dev236 hang, reload and physical persistence
+separately. Refusal of the preference write can leave a stale slot across
+restarts. First-run audio still initializes all categories at full volume
+in dev254. The M01 Hand of Nod evacuation has no confirmed trigger.
+The dev197 PSTV freeze remains unresolved. No new physical acceptance.
+
 ## Dev253 — 2026-12-16
 
 Host timing and buffer ownership are verified. Physical mix, spatial

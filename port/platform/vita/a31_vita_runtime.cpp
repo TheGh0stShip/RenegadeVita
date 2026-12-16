@@ -25,6 +25,7 @@
 #include "renegade_find_files.h"
 #include "renegade_retail_mix_mounts.h"
 #include "renegade_mission_ranks.h"
+#include "renegade_quicksave_slot.h"
 #include "renegade_movie_unlocks.h"
 #include "renegade_vita_options.h"
 #include "renegade_miles_runtime_stats.h"
@@ -5467,6 +5468,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		application_audio.Initialize();
 		const bool options_loaded = RenegadeVitaUserSettings::Configure(
 			"ux0:data/renegade/user/config/options-v1.cfg");
+		RenegadeQuicksave::Configure(kVitaRoots, Build_Registry_Location_String(
+			const_cast<char *>(APP_SUB_KEY), NULL, const_cast<char *>("Options")));
 		const RenegadeResolvedPath ranks_path = Renegade_Resolve_Path(
 			kVitaRoots, "user/config/mission-ranks-v1.cfg", RENEGADE_PATH_WRITE);
 		const char *ranks_key = Build_Registry_Location_String(

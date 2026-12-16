@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## A3.5-dev254 — 2026-12-16
+
+[Dev254](DEV254_QUICKSAVE_ROTATION.md) restores quicksave slot selection
+after relaunch. The staged engine now selects B after A, B, A even on
+equal file timestamps. Verified with disposable host files. No physical
+save, reload or play test. A3.1.4 remains the accepted M00 baseline.
+The M01 review identified distinct church and Hand of Nod events.
+All 23 script items remain open.
+
 ## A3.5-dev253 — 2026-12-16
 
 [Dev253](DEV253_AUDIO_LOOPS.md) corrects fractional loop timing and failed

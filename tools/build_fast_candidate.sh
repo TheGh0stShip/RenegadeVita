@@ -70,6 +70,7 @@ echo "Log: $rv_log"
 echo "Fast scope: $rv_fast_scope"
 echo "Fast tests: $rv_fast_tests"
 echo "Development checkpoint launch enabled: $rv_development_checkpoint (public packages require 0)"
+echo "This diagnostic run is not canonical acceptance."
 echo "Scope: diagnostic iteration only; retail-content inventory/admission remains OPEN. No play testing."
 
 for rv_command in cmake ninja python3 git unzip sha256sum grep find tee wc ccache curl tar make convert; do
@@ -133,6 +134,7 @@ if [[ "$rv_fast_tests" == "focused" ]]; then
 	python3 -m unittest \
 		tools.test_m13_script_coverage tools.test_m13_mission_inventory \
 		tools.test_audit_campaign_source_surface tools.test_renegade_script_dsp_cmake \
+		tools.test_campaign_script_link \
 		tools.test_requested_mission_owner_contract \
 		tools.test_mission_content_bindings tools.test_m13_level_owners tools.test_deep_content_audit \
 		tools.test_mission_conversations \
@@ -181,7 +183,7 @@ if [[ "$rv_fast_tests" == "focused" ]]; then
 		tools.test_vitagl_full_upload \
 		tools.test_vitagl_dds_chain \
 		tools.test_vita_bink_scheduler \
-		tools.test_subtitle_parser tools.test_movie_subtitle_abi \
+		tools.test_subtitle_parser tools.test_movie_subtitle_abi tools.test_eva_map_markers \
 		tools.diagnostics.test_renegade_vita_performance_ledger \
 		tools.test_compare_capture_bundles \
 		tools.test_vita_loading_screen_contract \
@@ -219,6 +221,7 @@ fi
 
 echo "Configuring stable Vita fast build tree..."
 cmake -S "$rv_root" -B "$rv_build" -G Ninja \
+	-DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	-DCMAKE_TOOLCHAIN_FILE="$rv_vitasdk/share/vita.toolchain.cmake" \
 	-DRENEGADE_USE_CCACHE=ON \
@@ -259,6 +262,10 @@ grep -q 'Machine:.*ARM' "$rv_elf_header"
 "$rv_vitasdk/bin/arm-vita-eabi-nm" -C "$rv_elf" > "$rv_symbols"
 python3 "$rv_root/tools/check_m13_script_coverage.py" --root "$rv_root" --symbols "$rv_symbols" \
 	> "$rv_build/m13-script-link-coverage.json"
+(cd "$rv_root" && python3 -m tools.check_campaign_script_link \
+	--elf "$rv_elf" --compile-commands "$rv_build/compile_commands.json" \
+	--readelf "$rv_vitasdk/bin/arm-vita-eabi-readelf" \
+	--output "$rv_build/campaign-script-link-coverage.json")
 while IFS= read -r rv_symbol; do
 	require_linked_symbol "$rv_symbol"
 done <<'EOF'
@@ -324,6 +331,7 @@ if [[ "$rv_fast_scope" == "compile" ]]; then
 	cp -- "$rv_elf_header" "$rv_dist/RenegadeVita-$rv_candidate_label.elf-header.txt"
 	cp -- "$rv_symbols" "$rv_dist/RenegadeVita-$rv_candidate_label.symbols.txt"
 	cp -- "$rv_compile_report" "$rv_dist/$rv_candidate_label-FAST-COMPILE-REPORT.txt"
+	cp -- "$rv_build/campaign-script-link-coverage.json" "$rv_dist/$rv_candidate_label-FAST-COMPILE-SCRIPT-LINK.json"
 	cp -- "$rv_log" "$rv_dist/$rv_candidate_label-FAST-COMPILE_LOG.txt"
 	(
 		cd "$rv_dist"
@@ -332,6 +340,7 @@ if [[ "$rv_fast_scope" == "compile" ]]; then
 			RenegadeVita-"$rv_candidate_label".elf-header.txt \
 			RenegadeVita-"$rv_candidate_label".symbols.txt \
 			"$rv_candidate_label"-FAST-COMPILE-REPORT.txt \
+			"$rv_candidate_label"-FAST-COMPILE-SCRIPT-LINK.json \
 			"$rv_candidate_label"-FAST-COMPILE_LOG.txt > "$rv_candidate_label"-FAST-COMPILE-SHA256SUMS.txt
 		sha256sum -c "$rv_candidate_label"-FAST-COMPILE-SHA256SUMS.txt
 	)
@@ -385,6 +394,7 @@ cp -- "$rv_elf_header" "$rv_dist/RenegadeVita-$rv_candidate_label.elf-header.txt
 cp -- "$rv_symbols" "$rv_dist/RenegadeVita-$rv_candidate_label.symbols.txt"
 cp -- "$rv_vpk_contents" "$rv_dist/RenegadeVita-$rv_candidate_label.vpk-contents.txt"
 cp -- "$rv_identity_report" "$rv_dist/$rv_candidate_label-FAST-IDENTITY-VERIFICATION.json"
+cp -- "$rv_build/campaign-script-link-coverage.json" "$rv_dist/$rv_candidate_label-FAST-SCRIPT-LINK.json"
 cp -- "$rv_build_report" "$rv_dist/$rv_candidate_label-FAST-BUILD-REPORT.txt"
 cp -- "$rv_log" "$rv_dist/$rv_candidate_label-FAST-COMPILER_LOG.txt"
 {
@@ -400,6 +410,7 @@ cp -- "$rv_log" "$rv_dist/$rv_candidate_label-FAST-COMPILER_LOG.txt"
 		RenegadeVita-"$rv_candidate_label".map RenegadeVita-"$rv_candidate_label".elf-header.txt \
 		RenegadeVita-"$rv_candidate_label".symbols.txt RenegadeVita-"$rv_candidate_label".vpk-contents.txt \
 		"$rv_candidate_label"-FAST-IDENTITY-VERIFICATION.json \
+		"$rv_candidate_label"-FAST-SCRIPT-LINK.json \
 		"$rv_candidate_label"-FAST-BUILD-REPORT.txt "$rv_candidate_label"-FAST-COMPILER_LOG.txt \
 		"$rv_candidate_label"-FAST-HARDWARE-CANDIDATE.txt > "$rv_candidate_label"-FAST-SHA256SUMS.txt
 	sha256sum -c "$rv_candidate_label"-FAST-SHA256SUMS.txt

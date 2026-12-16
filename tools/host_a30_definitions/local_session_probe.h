@@ -11,12 +11,19 @@ inline int Validate_Local_Session_Boundaries()
 {
 	char archive[96];
 	bool passed = true;
-	for (const char *name : {"Skirmish00.mix", "skirmish00.MIX", "C&C_Field.mix"})
-		passed = A4_Frontend_Resolve_Skirmish_Archive(name, archive, sizeof(archive)) && passed;
-	for (const char *name : {"M13.mix", "C&C_../evil.mix", "Skirmish\\bad.mix",
+	for (const char *name : {"Skirmish00.mix", "skirmish00.MIX", "C&C_Field.mix", "Custom.Map.mix", "M13_Ext.mix"})
+		passed = A4_Frontend_Resolve_Skirmish_Archive(name, archive, sizeof(archive)) &&
+			strcmp(name, archive) == 0 && passed;
+	for (const char *name : {"M13.mix", "m01.MIX", "M00_Tutorial.mix", "C&C_../evil.mix", "Skirmish\\bad.mix",
 		"Skirmish:bad.mix", "Skirmish00.mix\n", "C&C_Field.pkg", ""})
 		passed = !A4_Frontend_Resolve_Skirmish_Archive(name, archive, sizeof(archive)) && passed;
 	passed = !A4_Frontend_Resolve_Skirmish_Archive("Skirmish00.mix", archive, 3) && passed;
+	for (const char *name : {"M13.mix", "m01.MIX", "M00_Tutorial.mix"}) {
+		bool is_save = true;
+		passed = A4_Frontend_Resolve_Single_Player_Archive(name, archive, sizeof(archive), &is_save) &&
+			!is_save && stricmp(archive, name) == 0 && passed;
+	}
+	if (!passed) fprintf(stderr, "local_session.archive_selection=FAIL\n");
 
 	char directory[] = "/tmp/renegade-server-config-XXXXXX";
 	if (!mkdtemp(directory)) return 1;
@@ -32,7 +39,7 @@ inline int Validate_Local_Session_Boundaries()
 	INIClass *ini = Renegade_Load_Server_Config("svrcfg_probe.ini");
 	passed = ini->Get_Int("Settings", "StartingCredits", 400) == 400 && passed;
 	ini->Put_Int("Settings", "StartingCredits", 725);
-	Renegade_Save_Server_Config(ini, "svrcfg_probe.ini");
+	passed = Renegade_Save_Server_Config(ini, "svrcfg_probe.ini") && passed;
 	Release_INI(ini);
 	ini = Renegade_Load_Server_Config("svrcfg_probe.ini");
 	passed = ini->Get_Int("Settings", "StartingCredits", 0) == 725 && passed;

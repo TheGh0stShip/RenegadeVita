@@ -1,4 +1,5 @@
 #include "chunkio.h"
+#include "persist.h"
 #include "persistfactory.h"
 #include "persistentgameobjobserver.h"
 #include "rawfile.h"
@@ -20,6 +21,15 @@ static const uint32 kSubChunkFlag = 0x80000000U;
 
 class DirectObserverFixtureFactory : public PersistFactoryClass
 {
+	class LoadedFixture : public PersistClass
+	{
+	public:
+		explicit LoadedFixture(const PersistFactoryClass &owner) : Owner(owner) {}
+		const PersistFactoryClass &Get_Factory() const override { return Owner; }
+	private:
+		const PersistFactoryClass &Owner;
+	};
+
 public:
 	uint32 Chunk_ID(void) const override
 	{
@@ -33,7 +43,8 @@ public:
 			cload.Seek(cload.Cur_Chunk_Length());
 			cload.Close_Chunk();
 		}
-		return NULL;
+		static LoadedFixture object(*this);
+		return (RejectLoad || cload.Has_Error()) ? NULL : &object;
 	}
 
 	void Save(ChunkSaveClass &, PersistClass *) const override
@@ -41,6 +52,7 @@ public:
 	}
 
 	mutable unsigned KnownFactoryLoadCount = 0U;
+	bool RejectLoad = false;
 };
 
 DirectObserverFixtureFactory g_direct_observer_factory;
@@ -51,19 +63,17 @@ struct ObserverLoadSummary
 	bool root_opened = false;
 	bool root_closed = false;
 	bool load_result = false;
+	bool read_error = false;
 	bool child_exhausted = false;
 	int initial_depth = 0;
 	int final_depth = 0;
 	int depth_after_root_close = 0;
 	uint32 root_id = 0U;
 	uint32 root_length = 0U;
-	unsigned checks = 0U;
-	unsigned failures = 0U;
 	unsigned child_count = 0U;
 	unsigned known_child_count = 0U;
 	unsigned unknown_child_count = 0U;
 	unsigned known_factory_hits = 0U;
-	unsigned max_child_depth = 0U;
 };
 
 struct ChunkOpenSummary
@@ -134,19 +144,7 @@ bool Load_Fixture_To_Temp_File(const std::vector<uint8_t> &bytes, char *out_path
 	return true;
 }
 
-uint32 Read_U32_Le(const std::vector<uint8_t> &bytes, size_t offset)
-{
-	return static_cast<uint32>(bytes[offset])
-		| (static_cast<uint32>(bytes[offset + 1]) << 8)
-		| (static_cast<uint32>(bytes[offset + 2]) << 16)
-		| (static_cast<uint32>(bytes[offset + 3]) << 24);
-}
-
-	ObserverLoadSummary Run_Observer_Load(
-	const std::vector<uint8_t> &bytes,
-	unsigned expected_children,
-	unsigned expected_known_children,
-	unsigned expected_unknown_children)
+ObserverLoadSummary Run_Observer_Load(const std::vector<uint8_t> &bytes, bool reject_factory = false)
 {
 	ObserverLoadSummary summary;
 	char temporary_file[64];
@@ -159,24 +157,46 @@ uint32 Read_U32_Le(const std::vector<uint8_t> &bytes, size_t offset)
 		return summary;
 	}
 
-	if (bytes.size() >= 4U) summary.root_id = Read_U32_Le(bytes, 0);
-	if (bytes.size() >= 8U) summary.root_length = Read_U32_Le(bytes, 4) & 0x7FFFFFFFU;
-	summary.root_id_match = (summary.root_id == kRootChunkId);
-	summary.root_opened = (bytes.size() >= 8U);
-	summary.child_count = expected_children;
-	summary.known_child_count = expected_known_children;
-	summary.unknown_child_count = expected_unknown_children;
+	// Inspect the actual fixture in a separate reader. No factories run in
+	// this pass, and the manager starts with a fresh stream and error state.
+	{
+		ChunkLoadClass inventory(&file);
+		summary.root_opened = inventory.Open_Chunk();
+		if (summary.root_opened) {
+			summary.root_id = inventory.Cur_Chunk_ID();
+			summary.root_length = inventory.Cur_Chunk_Length();
+			summary.root_id_match = (summary.root_id == kRootChunkId);
+			while (inventory.Open_Chunk()) {
+				++summary.child_count;
+				if (SaveLoadSystemClass::Find_Persist_Factory(inventory.Cur_Chunk_ID())) {
+					++summary.known_child_count;
+				} else {
+					++summary.unknown_child_count;
+				}
+				inventory.Close_Chunk();
+			}
+			summary.child_exhausted = !inventory.Has_Error();
+			inventory.Close_Chunk();
+		}
+	}
+	file.Close();
+	if (!file.Open(FileClass::READ)) {
+		unlink(temporary_file);
+		return summary;
+	}
 
 	const unsigned load_calls_before = g_direct_observer_factory.KnownFactoryLoadCount;
 
 	ChunkLoadClass loader(&file);
 	summary.initial_depth = loader.Cur_Chunk_Depth();
+	g_direct_observer_factory.RejectLoad = reject_factory;
 	summary.load_result = PersistentGameObjObserverManager::Load(loader);
+	g_direct_observer_factory.RejectLoad = false;
+	summary.read_error = loader.Has_Error();
 	summary.final_depth = loader.Cur_Chunk_Depth();
 	summary.root_closed = (summary.final_depth == 0);
 	summary.depth_after_root_close = summary.final_depth;
 	summary.known_factory_hits = (g_direct_observer_factory.KnownFactoryLoadCount - load_calls_before);
-	summary.child_exhausted = (summary.final_depth == 0 && bytes.size() >= 8U);
 	file.Close();
 	unlink(temporary_file);
 	return summary;
@@ -234,7 +254,7 @@ std::vector<uint8_t> Build_No_Children_Fixture()
 	return bytes;
 }
 
-std::vector<uint8_t> Build_Known_And_Unknown_Children_Fixture()
+std::vector<uint8_t> Build_Children_Fixture(bool include_unknown)
 {
 	std::vector<uint8_t> bytes;
 	const uint32 kKnownObjPointerLength = sizeof(uint32);
@@ -242,14 +262,14 @@ std::vector<uint8_t> Build_Known_And_Unknown_Children_Fixture()
 	const uint32 kKnownObjPointerChunkLength = sizeof(uint32) * 2U + kKnownObjPointerLength;
 	const uint32 kKnownObjDataChunkLength = sizeof(uint32) * 2U + kKnownObjDataLength;
 	const uint32 kKnownChildLength = kKnownObjPointerChunkLength + kKnownObjDataChunkLength;
-	const uint32 kRootLength = kKnownChildLength + (sizeof(uint32) * 2U);
+	const uint32 kRootLength = kKnownChildLength + sizeof(uint32) * (include_unknown ? 4U : 2U);
 
 	Append_Chunk_Header(bytes, kRootChunkId, kRootLength, true);
 	Append_Chunk_Header(bytes, kKnownFactoryChunkId, kKnownChildLength, true);
 	Append_Chunk_Header(bytes, kFactoryObjPointerChunkId, kKnownObjPointerLength, false);
 	Append_U32(bytes, 0x00000001U);
 	Append_Chunk_Header(bytes, kFactoryObjDataChunkId, kKnownObjDataLength, false);
-	Append_Chunk_Header(bytes, kUnknownFactoryChunkId, 0U, false);
+	if (include_unknown) Append_Chunk_Header(bytes, kUnknownFactoryChunkId, 0U, false);
 	return bytes;
 }
 
@@ -283,7 +303,7 @@ int main()
 	contract.Expect(!null_file_probe.initial_open, "null file pointer fails ChunkLoadClass::Open_Chunk()");
 	contract.Expect(null_file_probe.balanced, "null-file probe leaves chunk depth balanced");
 
-	const ObserverLoadSummary no_children = Run_Observer_Load(Build_No_Children_Fixture(), 0U, 0U, 0U);
+	const ObserverLoadSummary no_children = Run_Observer_Load(Build_No_Children_Fixture());
 	const ChunkOpenSummary no_children_open = Run_Chunk_Open_Fixture(Build_No_Children_Fixture(), true);
 	contract.Expect(no_children.root_opened, "valid fixture root opens");
 	contract.Expect(no_children.root_id_match, "valid fixture root chunk id matches CHUNKID_OBSERVERS");
@@ -296,49 +316,68 @@ int main()
 	contract.Expect(no_children_open.child_exhausted, "no-child fixture parent-container exhaustion is reported");
 	contract.Expect(no_children_open.balanced, "no-child fixture depth is balanced after Open_Chunk/Close_Chunk");
 
-	const ObserverLoadSummary mixed_children = Run_Observer_Load(Build_Known_And_Unknown_Children_Fixture(), 2U, 1U, 1U);
+	const auto known_fixture = Build_Children_Fixture(false);
+	const ObserverLoadSummary known = Run_Observer_Load(known_fixture);
+	contract.Expect(known.load_result && known.root_closed && !known.read_error,
+		"valid nonempty root loads with a live factory result");
+	contract.Expect(known.known_child_count == 1U && known.known_factory_hits == 1U,
+		"known child dispatches exactly once");
+	const ObserverLoadSummary refused = Run_Observer_Load(known_fixture, true);
+	contract.Expect(!refused.load_result && refused.root_closed && !refused.read_error &&
+		refused.known_factory_hits == 1U, "null factory result rejects a well-formed stream");
+	auto extra_root = known_fixture;
+	Append_Chunk_Header(extra_root, kRootChunkId, 0U, true);
+	const ObserverLoadSummary duplicate = Run_Observer_Load(extra_root);
+	contract.Expect(!duplicate.load_result && duplicate.root_closed && !duplicate.read_error &&
+		duplicate.known_factory_hits == 1U, "a second root is rejected and drained");
+
+	const ObserverLoadSummary mixed_children = Run_Observer_Load(Build_Children_Fixture(true));
 	contract.Expect(mixed_children.root_opened && mixed_children.root_id_match,
 		"known+unknown fixture root opens and has expected id");
-	contract.Expect(mixed_children.load_result, "known+unknown fixture manager load succeeds");
+	contract.Expect(!mixed_children.load_result && !mixed_children.read_error,
+		"unknown observer rejects an otherwise readable stream");
 	contract.Expect(mixed_children.root_closed, "known+unknown fixture root closes");
 	contract.Expect(mixed_children.depth_after_root_close == 0, "known+unknown fixture depth resets to 0");
-	contract.Expect(mixed_children.child_count == 2U, "known+unknown fixture loads two child chunks");
+	contract.Expect(mixed_children.child_count == 2U, "known+unknown fixture contains two child chunks");
 	contract.Expect(mixed_children.known_child_count == 1U, "known+unknown fixture reports one known child");
 	contract.Expect(mixed_children.unknown_child_count == 1U, "known+unknown fixture reports one unknown child");
 	contract.Expect(mixed_children.known_factory_hits == 1U, "known child factory hook executes");
 
-	const ObserverLoadSummary missing_root = Run_Observer_Load(Build_Missing_Header_Fixture(), 0U, 0U, 0U);
+	const ObserverLoadSummary missing_root = Run_Observer_Load(Build_Missing_Header_Fixture());
 	const ChunkOpenSummary truncated_header = Run_Chunk_Open_Fixture(Build_Missing_Header_Fixture(), false);
 	contract.Expect(!truncated_header.initial_open, "truncated header fixture open_Chunk fails");
 	contract.Expect(!missing_root.root_opened, "missing required root header fails root parse");
 	contract.Expect(!missing_root.load_result, "missing required root header returns failure");
 	contract.Expect(missing_root.root_closed, "missing required root fixture preserves depth-zero baseline");
 
-	const ChunkOpenSummary repeated_open_one = Run_Chunk_Open_Fixture(Build_Known_And_Unknown_Children_Fixture(), false);
-	const ChunkOpenSummary repeated_open_two = Run_Chunk_Open_Fixture(Build_Known_And_Unknown_Children_Fixture(), false);
+	const ChunkOpenSummary repeated_open_one = Run_Chunk_Open_Fixture(Build_Children_Fixture(true), false);
+	const ChunkOpenSummary repeated_open_two = Run_Chunk_Open_Fixture(Build_Children_Fixture(true), false);
 	contract.Expect(repeated_open_one.initial_open, "repeated open one succeeds");
 	contract.Expect(repeated_open_two.initial_open, "repeated open two succeeds");
 	contract.Expect(repeated_open_one.balanced, "repeated open one balances depth");
 	contract.Expect(repeated_open_two.balanced, "repeated open two balances depth");
 
-	const ObserverLoadSummary wrong_root = Run_Observer_Load(Build_Wrong_Root_Fixture(), 0U, 0U, 0U);
+	const ObserverLoadSummary wrong_root = Run_Observer_Load(Build_Wrong_Root_Fixture());
 	contract.Expect(wrong_root.root_opened, "wrong-root fixture opens root header");
 	contract.Expect(!wrong_root.root_id_match, "wrong-root fixture fails id check");
 	contract.Expect(!wrong_root.load_result, "wrong-root fixture returns failure");
 	contract.Expect(wrong_root.root_closed, "wrong-root fixture preserves root close balance");
 	contract.Expect(wrong_root.depth_after_root_close == 0, "wrong-root fixture depth resets to 0");
 
-	const ObserverLoadSummary truncated_child = Run_Observer_Load(Build_Truncated_Child_Header_Fixture(), 0U, 0U, 0U);
+	const ObserverLoadSummary truncated_child = Run_Observer_Load(Build_Truncated_Child_Header_Fixture());
 	contract.Expect(truncated_child.root_opened, "truncated-child fixture opens required root");
 	contract.Expect(truncated_child.root_id_match, "truncated-child fixture root id is CHUNKID_OBSERVERS");
-	contract.Expect(truncated_child.load_result, "truncated-child fixture load returns success");
+	contract.Expect(!truncated_child.load_result && truncated_child.read_error,
+		"truncated child header rejects the load with a read error");
 	contract.Expect(truncated_child.child_count == 0U, "truncated-child fixture has no child opens");
 	contract.Expect(truncated_child.root_closed, "truncated-child fixture root closes after child failure");
 	contract.Expect(truncated_child.depth_after_root_close == 0, "truncated-child fixture depth resets to 0");
 
-	const std::vector<uint8_t> repeated_fixture = Build_Known_And_Unknown_Children_Fixture();
-	const ObserverLoadSummary repeated_one = Run_Observer_Load(repeated_fixture, 2U, 1U, 1U);
-	const ObserverLoadSummary repeated_two = Run_Observer_Load(repeated_fixture, 2U, 1U, 1U);
+	const std::vector<uint8_t> repeated_fixture = Build_Children_Fixture(true);
+	const ObserverLoadSummary repeated_one = Run_Observer_Load(repeated_fixture);
+	const ObserverLoadSummary repeated_two = Run_Observer_Load(repeated_fixture);
+	contract.Expect(!repeated_one.load_result && !repeated_two.load_result &&
+		Run_Observer_Load(known_fixture).load_result, "rejected loads do not poison a subsequent valid load");
 	contract.Expect(repeated_one.root_opened && repeated_one.root_id_match,
 		"repeated invocation first pass opens expected root");
 	contract.Expect(repeated_two.root_opened && repeated_two.root_id_match,

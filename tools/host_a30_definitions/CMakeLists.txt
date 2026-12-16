@@ -464,6 +464,7 @@ add_executable(a35_loading_backdrop_contract
   ${RV_ROOT}/port/renderer/vita/ww3d_vita_renderer.cpp
   ${RV_ROOT}/port/renderer/vita/ww3d_dx8_boundary.cpp
   ${RV_ROOT}/port/renderer/vita/surface_boundary.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/static_scene_boundary.cpp
   ${CMAKE_CURRENT_LIST_DIR}/loading_backdrop_contract_main.cpp
 )
 target_include_directories(a35_loading_backdrop_contract PRIVATE
@@ -510,6 +511,7 @@ add_executable(a30_wwphys_definition_runtime
   ${RV_ROOT}/port/validation/a30_world_runtime.cpp
   ${CMAKE_CURRENT_LIST_DIR}/wwphys_definition_dx8_boundary.cpp
   ${CMAKE_CURRENT_LIST_DIR}/world_load_optional_boundary.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/static_scene_boundary.cpp
   ${CMAKE_CURRENT_LIST_DIR}/world_render_callback.cpp
   ${CMAKE_CURRENT_LIST_DIR}/world_main.cpp
 )
@@ -613,6 +615,7 @@ set_target_properties(a31_gameplay_seed_runtime PROPERTIES
 )
 target_include_directories(a31_gameplay_seed_runtime PRIVATE
   ${RV_ROOT}/port/developer
+  ${RV_ROOT}/port/platform/vita
   ${RV_COMPAT}
   ${RV_ROOT}/port/renderer/vita
   ${FREETYPE_INCLUDE_DIRS}
@@ -648,6 +651,8 @@ target_include_directories(a31_gameplay_seed_runtime PRIVATE
   ${RV_SCRIPT_SOURCE}
 )
 target_compile_definitions(a31_gameplay_seed_runtime PRIVATE
+  # Match the interactive target's UTF-16 ABI for original input/help labels.
+  RENEGADE_SHORT_WCHAR_ABI=1
   NDEBUG=1
   _UNIX=1
   UMBRASUPPORT=0
@@ -659,7 +664,7 @@ target_compile_definitions(a31_gameplay_seed_runtime PRIVATE
   RENEGADE_A30_FULL_WWPHYS=1
 )
 target_compile_options(a31_gameplay_seed_runtime PRIVATE
-  -O1 -g
+  -O1 -g -fshort-wchar
   -fno-strict-aliasing
   -fno-exceptions
   -fno-rtti
@@ -687,6 +692,33 @@ target_link_libraries(a31_gameplay_seed_runtime PRIVATE m pthread "${RV_WORLD_HO
 # against the live M00 source closure exposes genuine ownership gaps without
 # changing the frozen Vita candidate or synthesizing a frontend.
 set(RV_A4_FRONTEND_RUNTIME_LINK_SOURCES
+  # Use the native frontend's original WWUI and session owners together.
+  # The headless dialog substitute conflicts with GameInitMgr's real WWUI ABI.
+  ${RV_STAGE}/commando/DlgPasswordPrompt.cpp
+  ${RV_STAGE}/commando/DlgMPConnect.cpp
+  ${RV_STAGE}/commando/DlgMPConnectionRefused.cpp
+  ${RV_STAGE}/commando/DlgMPTeamSelect.cpp
+  ${RV_STAGE}/commando/dlgmpchangelannickname.cpp
+  ${RV_ROOT}/port/platform/vita/renegade_vita_direct_ip_dialog.cpp
+  ${RV_STAGE}/commando/dlgmplangamelist.cpp
+  ${RV_STAGE}/commando/dlgmplanhostoptions.cpp
+  ${RV_STAGE}/commando/dlgserversaveload.cpp
+  ${RV_STAGE}/commando/inputconfig.cpp
+  ${RV_STAGE}/commando/gamechannel.cpp
+  ${RV_STAGE}/commando/gamechanlist.cpp
+  ${RV_STAGE}/commando/nicenum.cpp
+  ${RV_STAGE}/commando/langmode.cpp
+  ${RV_STAGE}/commando/lanchat.cpp
+  ${RV_STAGE}/commando/commandosaveload.cpp
+  ${RV_STAGE}/commando/dlgevaencyclopedia.cpp
+  ${RV_STAGE}/commando/dlgevaobjectivestab.cpp
+  ${RV_STAGE}/commando/dlgevamaptab.cpp
+  ${RV_STAGE}/commando/dlgevadatatab.cpp
+  ${RV_STAGE}/commando/dlgevacharacterstab.cpp
+  ${RV_STAGE}/commando/dlgevaweaponstab.cpp
+  ${RV_STAGE}/commando/dlgevavehiclestab.cpp
+  ${RV_STAGE}/commando/dlgevabuildingstab.cpp
+  ${RV_STAGE}/commando/dlgevaviewertab.cpp
   # The original WWUI Vita patch disables desktop IMM composition.  This
   # boundary preserves the otherwise-referenced candidate-control ABI without
   # emulating a Win32 IME service on Vita.
@@ -781,8 +813,11 @@ add_library(ttfs_host_transfer OBJECT
     ${RV_ROOT}/port/filesystem/renegade_ttfs_download.cpp
     ${RV_ROOT}/port/filesystem/renegade_ttfs_prepare.cpp)
 if(NOT CMAKE_CROSSCOMPILING)
-  target_compile_options(ttfs_host_transfer PRIVATE
-    -idirafter /usr/local/vitasdk/arm-vita-eabi/include)
+  # Host transfer links the host libcurl. Never fall back to ARM headers.
+  find_path(RV_HOST_CURL_INCLUDE_DIR curl/curl.h HINTS "$ENV{RENEGADE_HOST_CURL_INCLUDE}")
+  if(RV_HOST_CURL_INCLUDE_DIR)
+    target_include_directories(ttfs_host_transfer PRIVATE "${RV_HOST_CURL_INCLUDE_DIR}")
+  endif()
   target_link_libraries(ttfs_host_transfer PUBLIC -l:libcurl.so.4 z)
 else()
   set(RV_TTFS_HTTPS_PREFIX "${RV_ROOT}/build/deps/ttfs-https-vita")
@@ -989,6 +1024,7 @@ target_include_directories(a31_interactive_runtime PRIVATE
 )
 add_dependencies(a31_interactive_runtime a4_dialog_templates)
 target_compile_definitions(a31_interactive_runtime PRIVATE
+  RENEGADE_VITA_LAN_FRONTEND=1
   NDEBUG=1
   _UNIX=1
   UMBRASUPPORT=0
@@ -1062,6 +1098,14 @@ set_source_files_properties(
 )
 target_link_options(a31_interactive_runtime PRIVATE -Wl,--gc-sections)
 if(NOT CMAKE_CROSSCOMPILING)
+  # Both A3.1 programs compile the original objective manager. Its diagnostics
+  # use the same int-returning interface as the native runtime.
+  foreach(host_target a31_gameplay_seed_runtime a31_interactive_runtime)
+    target_sources(${host_target} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/host_runtime_log.cpp)
+  endforeach()
+  target_sources(a31_interactive_runtime PRIVATE ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp)
+  # The released ScriptCommands function pointers use MSVC defaults.
+  set_source_files_properties(m01_reinforcements_probe.cpp PROPERTIES COMPILE_OPTIONS "-fpermissive")
   # Drive original TimeManager's capture-rate override without recording video.
   target_link_options(a31_interactive_runtime PRIVATE
     -Wl,--wrap=_ZN4WW3D28Get_Movie_Capture_Frame_RateEv)

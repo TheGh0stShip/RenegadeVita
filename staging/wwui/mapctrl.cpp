@@ -872,7 +872,9 @@ MapCtrlClass::Add_Marker
 	marker.Set_Position (pos);
 	marker.Set_Rect (uv_rect);
 	marker.Set_Color (color);
-	MarkerList.Add (marker);
+	if (!MarkerList.Add (marker)) {
+		return -1;
+	}
 
 	//
 	//	Return the new marker's index

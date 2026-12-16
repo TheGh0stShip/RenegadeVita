@@ -1897,32 +1897,6 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m05-deadeye-rearm-alive-only.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m09-keycard-single-dist-loop.patch"
-# RVPF1 (pathfind-cost-v1.flag) bit 0: skip SoldierGameObj's per-frame
-# personal-space probe while the soldier is not ghosted, where the original
-# Enable_Ghost_Collision(false) would discard its answer. Vita-only.
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-pathfind-cost.patch"
-# TUT-R1-03 script-cost attribution: RVSC1-gated profile scopes around the
-# script-driven once-per-frame calls in CombatManager::Think that had none
-# (ObjectiveManager::Update, ConversationMgrClass::Think, SpawnManager::Update).
-# Diagnostics only; off unless script-cost-v1.flag = "RVSC1 1".
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-script-cost-scopes.patch"
-# Message window text: a height measurement builds every row right before the
-# view update that rebuilds the same rows; hud-cost-v1.flag ("RVHD1 1") keeps
-# the measured build when nothing it depends on changed. Default off.
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-textwindow-measured-build.patch"
-# The HUD target-name comparison copy runs every frame the target box shows a
-# named object; RVAL1 bit 1 passes the original WideStringClass temp hint.
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-hud-target-name-temp.patch"
-# Dev-only tutorial benchmark (tutorial-bench-v1.flag, RVTB1): after the
-# original CCameraClass::Update, an armed fixed viewpoint replaces the camera
-# transform through CameraClass::Set_Transform. Inert unless the native loop
-# arms it for one simulation frame.
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-bench-camera.patch"
 # render-sort-v1 (RVSO1, default off): open the Vita renderer's pass-major
 # replay window around the world-space-mesh loop of Render_Objects only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -1990,6 +1964,46 @@ test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
 	"c19cc7fbee0086e43d59fb222f309f71908530c18a2d8641fba390218ee3113a"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-level-data-not-player-save.patch"
+# Keep optional tutorial instrumentation after all Combat correctness patches.
+# RVPF1 (pathfind-cost-v1.flag) bit 0: skip SoldierGameObj's per-frame
+# personal-space probe while the soldier is not ghosted, where the original
+# Enable_Ghost_Collision(false) would discard its answer. Vita-only.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-pathfind-cost.patch"
+# TUT-R1-03 script-cost attribution: RVSC1-gated profile scopes around the
+# script-driven once-per-frame calls in CombatManager::Think that had none
+# (ObjectiveManager::Update, ConversationMgrClass::Think, SpawnManager::Update).
+# Diagnostics only; off unless script-cost-v1.flag = "RVSC1 1".
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-script-cost-scopes.patch"
+# Message window text: a height measurement builds every row right before the
+# view update that rebuilds the same rows; hud-cost-v1.flag ("RVHD1 1") keeps
+# the measured build when nothing it depends on changed. Default off.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-textwindow-measured-build.patch"
+# The HUD target-name comparison copy runs every frame the target box shows a
+# named object; RVAL1 bit 1 passes the original WideStringClass temp hint.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-hud-target-name-temp.patch"
+# Dev-only tutorial benchmark (tutorial-bench-v1.flag, RVTB1): after the
+# original CCameraClass::Update, an armed fixed viewpoint replaces the camera
+# transform through CameraClass::Set_Transform. Inert unless the native loop
+# arms it for one simulation frame.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-bench-camera.patch"
+# EVA markers carry stable mission objective IDs on both ILP32 and LP64.
+test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
+	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"
+test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = \
+	"2901ae7d37d64fc187eab82dc056526f2cf21acbfacc074a8224900a2c8aa3bb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a39-map-marker-bounds.patch"
+test "$(sha256sum "$rv_stage/commando/dlgevamaptab.h" | cut -d' ' -f1)" = \
+	"2a12deec61a839d6fc260d08a08cb69cc539a9ef07b3d477f239d2814311f77c"
+test "$(sha256sum "$rv_stage/commando/dlgevamaptab.cpp" | cut -d' ' -f1)" = \
+	"9371c4532b762a0190fcef559d894decb56aab1f69b973433788385593064618"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a39-eva-map-objective-id.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

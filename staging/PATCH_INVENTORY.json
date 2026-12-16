@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "1049f2aa593d2922fa19d427766a85bc3bf858611213304b4fa88d4f616b87f4",
-  "patch_count": 633,
+  "stage_script_sha256": "e9521750d5cd90113b7349f70a8782eb5576169c06813bc1437f1e5552c4e168",
+  "patch_count": 635,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3100,31 +3100,6 @@
       "sha256": "b40963eb5d8552130f0a5bf28c025677d593bce46a6b261fdf73688903e5fa90"
     },
     {
-      "path": "port/patches/combat-tut1-pathfind-cost.patch",
-      "stage_directory": "combat",
-      "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266"
-    },
-    {
-      "path": "port/patches/combat-tut1-script-cost-scopes.patch",
-      "stage_directory": "combat",
-      "sha256": "6513c7c5546b980f55f294ea82d9f615214c214fbb8675655d5e74e9cb699195"
-    },
-    {
-      "path": "port/patches/combat-tut1-textwindow-measured-build.patch",
-      "stage_directory": "combat",
-      "sha256": "ec797df7b446a1114b5e92f7a4f1f3b5ad4595fbe92f7d533c8dc5ae0064290d"
-    },
-    {
-      "path": "port/patches/combat-tut1-hud-target-name-temp.patch",
-      "stage_directory": "combat",
-      "sha256": "58a420baee7123ddfb65001a459594ee77028bf24ee99b109daf68344c523ab7"
-    },
-    {
-      "path": "port/patches/combat-tut1-bench-camera.patch",
-      "stage_directory": "combat",
-      "sha256": "25af9a0af54270080438b96fd643899925d45295a408cca6df3694c572ab6a5e"
-    },
-    {
       "path": "port/patches/wwphys-tut1-render-sort.patch",
       "stage_directory": "wwphys",
       "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291"
@@ -3168,7 +3143,42 @@
       "path": "port/patches/combat-a39-level-data-not-player-save.patch",
       "stage_directory": "combat",
       "sha256": "d129c75128ac6eb5808c861b6c1a8890e7dcb6c582f4d9a083fe06b8a1f0e9b9"
+    },
+    {
+      "path": "port/patches/combat-tut1-pathfind-cost.patch",
+      "stage_directory": "combat",
+      "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266"
+    },
+    {
+      "path": "port/patches/combat-tut1-script-cost-scopes.patch",
+      "stage_directory": "combat",
+      "sha256": "6513c7c5546b980f55f294ea82d9f615214c214fbb8675655d5e74e9cb699195"
+    },
+    {
+      "path": "port/patches/combat-tut1-textwindow-measured-build.patch",
+      "stage_directory": "combat",
+      "sha256": "ec797df7b446a1114b5e92f7a4f1f3b5ad4595fbe92f7d533c8dc5ae0064290d"
+    },
+    {
+      "path": "port/patches/combat-tut1-hud-target-name-temp.patch",
+      "stage_directory": "combat",
+      "sha256": "58a420baee7123ddfb65001a459594ee77028bf24ee99b109daf68344c523ab7"
+    },
+    {
+      "path": "port/patches/combat-tut1-bench-camera.patch",
+      "stage_directory": "combat",
+      "sha256": "25af9a0af54270080438b96fd643899925d45295a408cca6df3694c572ab6a5e"
+    },
+    {
+      "path": "port/patches/wwui-a39-map-marker-bounds.patch",
+      "stage_directory": "wwui",
+      "sha256": "d339dbb7df966568cf1421015bea36c3ac4002cce5bbfd4278be00d35ffb54fc"
+    },
+    {
+      "path": "port/patches/commando-a39-eva-map-objective-id.patch",
+      "stage_directory": "commando",
+      "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
     }
   ],
-  "registry_sha256": "8dc140a16551dd8640594895b2867e38970f4606a94241cdb2e45634900550bc"
+  "registry_sha256": "630ad6f683e5deef9a4e7164fcaa491febdd52997df0fc605d92b29033fb2db9"
 }

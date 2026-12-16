@@ -4057,17 +4057,6 @@ void Warm_Level_World_Killed_Explosions(A31VitaLoadingPresenter &presenter,
 }
 
 #if !RENEGADE_VITA_M00_DEMO
-// Campaign mission archives M01..M13 (the tutorial is M00_Tutorial.mix and
-// keeps its own presentation prewarm).
-static bool Is_Original_Campaign_Mission_Archive(const char *archive)
-{
-	if (archive == NULL || (archive[0] != 'M' && archive[0] != 'm')) return false;
-	if (archive[1] < '0' || archive[1] > '9' || archive[2] < '0' || archive[2] > '9') return false;
-	if (strcasecmp(archive + 3, ".mix") != 0) return false;
-	const int mission = (archive[1] - '0') * 10 + (archive[2] - '0');
-	return mission >= 1 && mission <= 13;
-}
-
 // Original FontCharsClass rasterizes each glyph (FreeType on Vita) the first
 // time a Render2DSentence measures or blits it, so the first objective, help
 // or target text of a session pays that cost inside a gameplay frame. Store
@@ -4484,7 +4473,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
-	const bool campaign = Is_Original_Campaign_Mission_Archive(archive);
+	const bool campaign = A4_Frontend_Is_Campaign_Mission_Archive(archive);
 	const bool m13 = stricmp(archive, "M13.mix") == 0;
 	const bool m01 = stricmp(archive, "M01.mix") == 0;
 	// M13/M01 keep their established short log labels.

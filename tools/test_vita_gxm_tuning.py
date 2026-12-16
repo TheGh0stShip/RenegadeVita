@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RENDERER = ROOT / 'port/renderer/vita/ww3d_vita_renderer.cpp'
 HEADER = ROOT / 'port/renderer/vita/ww3d_vita_gxm_tuning.h'
 MAIN_TREE = Path('/home/steve/projects/RenegadeVitaBuilder/workspace/active')
-SDK_GXM = Path('/usr/local/vitasdk/arm-vita-eabi/include/psp2/gxm.h')
+SDK_GXM = Path(os.environ.get('VITASDK', '/usr/local/vitasdk')) / 'arm-vita-eabi/include/psp2/gxm.h'
 
 HARNESS = r'''
 #include "ww3d_vita_gxm_tuning.h"

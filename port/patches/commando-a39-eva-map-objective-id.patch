@@ -1,0 +1,48 @@
+--- a/dlgevamaptab.h
++++ b/dlgevamaptab.h
+@@ -62 +62 @@
+-		ChildDialogClass (IDD_ENCYCLOPEDIA_MAP_TAB)	{}
++		ChildDialogClass (IDD_ENCYCLOPEDIA_MAP_TAB), PlayerMarkerIndex (-1) {}
+@@ -80,0 +81,2 @@
++private:
++	int PlayerMarkerIndex;
+--- a/dlgevamaptab.cpp
++++ b/dlgevamaptab.cpp
+@@ -71,0 +72 @@
++	PlayerMarkerIndex = -1;
+@@ -103 +104 @@
+-			map_ctrl->Add_Marker (TRANSLATE (IDS_MENU_HAVOC), pos, RectClass (0, 0, 31, 31));
++			PlayerMarkerIndex = map_ctrl->Add_Marker (TRANSLATE (IDS_MENU_HAVOC), pos, RectClass (0, 0, 31, 31));
+@@ -124 +125,5 @@
+-				map_ctrl->Set_Marker_Data (item_index, (uint32)objective);
++				// Map marker data is 32 bits even on a 64-bit host. Keep the
++				// mission ID so a removed objective cannot leave a dangling pointer.
++				if (item_index >= 0) {
++					map_ctrl->Set_Marker_Data (item_index, static_cast<uint32> (objective->ID));
++				}
+@@ -131,2 +136,2 @@
+-		if (COMBAT_STAR != NULL && MapMgrClass::Is_Player_Marker_Visible ()) {
+-			map_ctrl->Center_View_About_Marker (0);
++		if (PlayerMarkerIndex >= 0) {
++			map_ctrl->Center_View_About_Marker (PlayerMarkerIndex);
+@@ -174 +179,5 @@
+-	if (marker_index == 0) {
++	if (map_ctrl == NULL || marker_index < 0 || marker_index >= map_ctrl->Get_Marker_Count ()) {
++		return;
++	}
++
++	if (marker_index == PlayerMarkerIndex) {
+@@ -181 +190 @@
+-	} else if (marker_index > 0) {
++	} else {
+@@ -186 +195,9 @@
+-		Objective *objective = (Objective *)map_ctrl->Get_Marker_Data (marker_index);
++		const uint32 id = map_ctrl->Get_Marker_Data (marker_index);
++		Objective *objective = NULL;
++		for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
++			Objective *current = ObjectiveManager::Get_Objective (i);
++			if (current != NULL && static_cast<uint32> (current->ID) == id) {
++				objective = current;
++				break;
++			}
++		}

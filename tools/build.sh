@@ -271,6 +271,7 @@ echo "Host semantic fingerprints: PASS"
 python3 -m unittest tools.test_runtime_log_contract tools.test_verify_candidate_identity \
 	tools.test_m13_script_coverage tools.test_m13_mission_inventory \
 	tools.test_audit_campaign_source_surface tools.test_renegade_script_dsp_cmake \
+	tools.test_campaign_script_link \
 	tools.test_requested_mission_owner_contract \
 	tools.test_mission_content_bindings tools.test_m13_level_owners tools.test_deep_content_audit \
 	tools.test_mission_conversations \
@@ -304,7 +305,7 @@ python3 -m unittest tools.test_runtime_log_contract tools.test_verify_candidate_
 	tools.test_vitagl_full_upload \
 	tools.test_vitagl_dds_chain \
 	tools.test_vita_bink_scheduler \
-	tools.test_subtitle_parser tools.test_movie_subtitle_abi \
+	tools.test_subtitle_parser tools.test_movie_subtitle_abi tools.test_eva_map_markers \
 	tools.test_compare_capture_bundles \
 	tools.test_script_provider_contract tools.test_mission_completion_contract \
 	tools.test_mission_teardown_contract \
@@ -353,6 +354,7 @@ python3 "$rv_root/tools/renegade_patch_inventory.py" --root "$rv_root" \
 
 echo "Configuring Vita $rv_candidate_label target..."
 cmake -S "$rv_root" -B "$rv_build" -G Ninja \
+	-DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	-DCMAKE_TOOLCHAIN_FILE="$rv_vitasdk/share/vita.toolchain.cmake" \
 	-DRENEGADE_USE_CCACHE=ON \
@@ -389,6 +391,10 @@ grep -q 'Machine:.*ARM' "$rv_elf_header"
 "$rv_vitasdk/bin/arm-vita-eabi-nm" -C "$rv_elf" > "$rv_symbols"
 python3 "$rv_root/tools/check_m13_script_coverage.py" --root "$rv_root" --symbols "$rv_symbols" \
 	> "$rv_build/m13-script-link-coverage.json"
+(cd "$rv_root" && python3 -m tools.check_campaign_script_link \
+	--elf "$rv_elf" --compile-commands "$rv_build/compile_commands.json" \
+	--readelf "$rv_vitasdk/bin/arm-vita-eabi-readelf" \
+	--output "$rv_build/campaign-script-link-coverage.json")
 "$rv_vitasdk/bin/arm-vita-eabi-objdump" -d "$rv_elf" > "$rv_disassembly"
 while IFS= read -r rv_symbol; do
 	require_linked_symbol "$rv_symbol"
@@ -515,6 +521,7 @@ cp -- "$rv_elf_header" "$rv_dist/RenegadeVita-$rv_candidate_label.elf-header.txt
 cp -- "$rv_symbols" "$rv_dist/RenegadeVita-$rv_candidate_label.symbols.txt"
 cp -- "$rv_vpk_contents" "$rv_dist/RenegadeVita-$rv_candidate_label.vpk-contents.txt"
 cp -- "$rv_root/reports/SOURCE_INTEGRATION_REPORT.json" "$rv_dist/$rv_candidate_label-SOURCE_INTEGRATION_REPORT.json"
+cp -- "$rv_build/campaign-script-link-coverage.json" "$rv_dist/$rv_candidate_label-SCRIPT-LINK.json"
 	{
 		echo "# $rv_candidate_label candidate identity and physical gate"
 		echo
@@ -565,6 +572,7 @@ bash "$rv_root/tools/collect_a35_diagnostics.sh" "$rv_dist" \
 		RenegadeVita-"$rv_candidate_label".map RenegadeVita-"$rv_candidate_label".elf-header.txt \
 		RenegadeVita-"$rv_candidate_label".symbols.txt RenegadeVita-"$rv_candidate_label".vpk-contents.txt \
 		RenegadeVita_BUILD.ps1 "$rv_candidate_label"-SOURCE_INTEGRATION_REPORT.json \
+		"$rv_candidate_label"-SCRIPT-LINK.json \
 		"$rv_candidate_label"-MILESTONE-GATE.md "$rv_candidate_label"-CRASH-SYMBOLICATION.txt \
 		"$rv_candidate_label"-IDENTITY-VERIFICATION.json \
 		"$rv_candidate_label"-BUILD_REPORT.txt "$rv_candidate_label"-COMPILER_LOG.txt "$rv_candidate_label"-HOST-VALIDATION.log \

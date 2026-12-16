@@ -1695,19 +1695,19 @@ AudibleSoundClass *WWAudioClass::Create_Continuous_Sound(const char *,
 FontCharsClass *StyleMgrClass::Fonts[StyleMgrClass::FONT_MAX] = {};
 #endif
 
-#if !defined(RENEGADE_HOST_ABI_TEST)
-
-namespace {
-IDirect3DSurface8 *g_current_render_target_surface = NULL;
-IDirect3DTexture8 *g_current_render_target_texture = NULL;
-}
-
 void RenegadeVita_Release_DX8_Render_Target()
 {
 	// WW3D logical shutdown can run after an interrupted projector pass. Restore
 	// the process-owned default framebuffer before releasing the retained DX8
 	// surface/texture pair so a later logical session cannot inherit either.
 	DX8Wrapper::Set_Render_Target(static_cast<IDirect3DSurface8 *>(NULL));
+}
+
+#if !defined(RENEGADE_HOST_ABI_TEST)
+
+namespace {
+IDirect3DSurface8 *g_current_render_target_surface = NULL;
+IDirect3DTexture8 *g_current_render_target_texture = NULL;
 }
 
 unsigned int DX8Wrapper::Convert_Color_Clamp(const Vector4 &color)

@@ -29,6 +29,7 @@ public:
     void Reset();
     State Poll();
     bool Request_Start(int team, unsigned long clan);
+    static bool Is_Direct_Start_Request();
     bool Begin_World_Load();
     bool Complete_World_Load(int team, unsigned long clan);
     void Configure_Resources(const char *cache, const char *ca_file = nullptr);

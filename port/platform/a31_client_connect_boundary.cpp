@@ -702,6 +702,11 @@ bool A31ClientConnect::Round_Map_Validity(const char *name, bool &valid)
     return true;
 }
 
+bool A31ClientConnect::Is_Direct_Start_Request()
+{
+    return Active && Active->Status == StartRequested && Active->Matches_Session();
+}
+
 bool A31ClientConnect::Request_Start(int team, unsigned long clan)
 {
     if (Poll() != Ready || !Connection->Is_Established() ||

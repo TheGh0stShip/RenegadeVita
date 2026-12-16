@@ -162,6 +162,7 @@ public:
 	//	Marker control
 	//
 	int				Add_Marker (const WCHAR *name, const Vector3 &pos, const RectClass &uv_rect, int color = 0xFFFFFFFF);
+	int				Get_Marker_Count (void) const { return MarkerList.Count (); }
 	uint32			Get_Marker_Data (int index);
 	void				Set_Marker_Data (int index, uint32 user_data);
 	void				Remove_Marker (int index);

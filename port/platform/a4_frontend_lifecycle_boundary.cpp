@@ -5,6 +5,7 @@
 // controls do not pull a second desktop message loop into the port.
 
 #include "a4_frontend_lifecycle_boundary.h"
+#include "a31_client_connect_boundary.h"
 #include "a31_demo_ending.h"
 
 #include "IMEManager.h"
@@ -345,6 +346,17 @@ bool A4_Frontend_Resolve_Single_Player_Archive(const char *source,
 #endif
 
 #if !RENEGADE_VITA_M00_DEMO
+// Shared by the load-screen selector and the local/remote map boundary.
+// The tutorial has a separate archive and its own presentation prewarm.
+bool A4_Frontend_Is_Campaign_Mission_Archive(const char *archive)
+{
+	if (archive == NULL || (archive[0] != 'M' && archive[0] != 'm')) return false;
+	if (archive[1] < '0' || archive[1] > '9' || archive[2] < '0' || archive[2] > '9') return false;
+	if (stricmp(archive + 3, ".mix") != 0) return false;
+	const int mission = (archive[1] - '0') * 10 + (archive[2] - '0');
+	return mission >= 1 && mission <= 13;
+}
+
 bool A4_Frontend_Resolve_Skirmish_Archive(const char *source,
 	char *archive, unsigned archive_size)
 {
@@ -352,6 +364,10 @@ bool A4_Frontend_Resolve_Skirmish_Archive(const char *source,
 	const size_t length = strlen(source);
 	if (length <= 4U || length >= archive_size ||
 		stricmp(source + length - 4U, ".mix") != 0) return false;
+	// Keep custom multiplayer basenames valid without sending a campaign
+	// level through the skirmish or multiplayer initialization path.
+	if (A4_Frontend_Is_Campaign_Mission_Archive(source) ||
+		stricmp(source, "M00_Tutorial.mix") == 0) return false;
 	for (size_t i = 0; i < length; ++i) {
 		const unsigned char c = static_cast<unsigned char>(source[i]);
 		if (c < 32U || c == '/' || c == '\\' || c == ':' || c == 127U) return false;
@@ -394,9 +410,11 @@ bool A4_Frontend_Latch_Start_Game(const char *map_name, int teamChoice,
 #if !RENEGADE_VITA_M00_DEMO
 	g_frontend_trace.skirmish_selected = cGameType::Get_Game_Type() == GAMETYPE_SKIRMISH;
 	if (cGameType::Get_Game_Type() == GAMETYPE_MULTIPLAY) {
+		// DlgMPConnect and the Direct-IP owner both request client=true,
+		// server=false. Only a matched Direct-IP start owns remote_join.
 		g_frontend_trace.lan_host_selected = GameInitMgrClass::Is_Server_Required();
 		g_frontend_trace.lan_client_selected = !g_frontend_trace.lan_host_selected &&
-			GameInitMgrClass::Is_Client_Required();
+			GameInitMgrClass::Is_Client_Required() && !A31ClientConnect::Is_Direct_Start_Request();
 		g_frontend_trace.client_only_selected = !g_frontend_trace.lan_host_selected &&
 			!g_frontend_trace.lan_client_selected;
 	}

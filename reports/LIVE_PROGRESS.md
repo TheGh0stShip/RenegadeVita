@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev249 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Completed 697 ARM steps, 18 manifest checks and a hash-matched Vita3K
+install without launch. The linked ELF passed 40,900 script dispatch
+checks. The full Python suite passed 1,688 tests. Fresh retail-free host
+probes passed 65 ASan/UBSan and five TSan cases. The integrated host log
+is retained dev211 evidence. See [the build record](DEV249_NATIVE_AND_HOST.md).
+
+Next verify mission enum widths and compatibility with earlier Vita saves.
+The 23 unresolved script bindings, content hold and accepted physical A3.1.4
+M00 baseline remain unchanged. No deployment or play test.
+
 ## WSL recovery and dev248 — 2026-12-16
 
 Renegade Vita — v3.5 active

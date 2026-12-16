@@ -1,5 +1,8 @@
 #pragma once
 #include "cnetwork.h"
+#include "gameinitmgr.h"
+#include "dialogmgr.h"
+#include "wwuiinput.h"
 #include "gdcnc.h"
 #include "gametype.h"
 #include "netinterface.h"
@@ -406,6 +409,16 @@ inline bool Admission(A31ClientConnect &pending, bool resource_fixture = false) 
     return options;
 }
 
+// These retail-free connections skip menu startup. Original refusal dialogs
+// still register with WWUI, which reads the current mouse buttons immediately.
+class TransportDialogInput final : public WWUIInputClass {
+    Vector3 cursor = Vector3(0, 0, 0);
+public:
+    const Vector3 &Get_Mouse_Pos() const override { return cursor; }
+    void Set_Mouse_Pos(const Vector3 &pos) override { cursor = pos; }
+    bool Is_Button_Down(int) override { return false; }
+};
+
 inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting = false) {
     // These transport-only fixtures bypass Onetime_Init, but must still run
     // the same compatibility-key preflight before sending a connection.
@@ -441,6 +454,9 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
     }
     unsigned short port = ntohs(address.sin_port);
     close(socket_fd);
+    auto *input = new TransportDialogInput;
+    DialogMgrClass::Install_Input(input);
+    input->Release_Ref();
     cConnection server;
     server.Install_Application_Acceptance_Handler(Accept_Request);
     server.Install_Conn_Handler(Connected);
@@ -595,6 +611,10 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
                 options_case == 3 ? !started && pending.Poll() == A31ClientConnect::InvalidSettings :
                 started && pending.Poll() == A31ClientConnect::StartRequested &&
                 A4_Frontend_Get_Trace().client_only_selected &&
+                !A4_Frontend_Get_Trace().lan_client_selected &&
+                !A4_Frontend_Get_Trace().lan_host_selected &&
+                GameInitMgrClass::Is_Client_Required() && !GameInitMgrClass::Is_Server_Required() &&
+                A31ClientConnect::Is_Direct_Start_Request() &&
                 strcmp(A4_Frontend_Get_Trace().tutorial_map, "C&C_Fixture.mix") == 0 &&
                 !pending.Request_Start(-1, 0)) && passed;
         }
@@ -603,6 +623,8 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
         A4_Frontend_End_Menu_Loop();
         A4_Frontend_Reset_Trace();
     }
+    DialogMgrClass::Flush_Dialogs();
+    DialogMgrClass::Install_Input(nullptr);
     cNetwork::Cleanup_Client();
     // The original goodbye is delete-pending; drain it before the next fixture.
     NetworkObjectMgrClass::Delete_Pending();
@@ -880,6 +902,26 @@ inline int Run_Options() {
     for (int cycle = 0; cycle < 2; ++cycle)
         for (int options = 1; options <= 5; ++options)
             passed = Session(REFUSAL_CLIENT_ACCEPTED, options) && passed;
+    // The same client flags belong to original DlgMPConnect after the direct
+    // owner has gone away. Also exercise the combined local server/client.
+    const bool old_client = GameInitMgrClass::Is_Client_Required();
+    const bool old_server = GameInitMgrClass::Is_Server_Required();
+    cGameType::Set_Game_Type(GAMETYPE_MULTIPLAY);
+    for (bool host : {false, true}) {
+        GameInitMgrClass::Set_Is_Client_Required(true);
+        GameInitMgrClass::Set_Is_Server_Required(host);
+        A4_Frontend_Begin_Menu_Loop();
+        GameInitMgrClass::Start_Game("C&C_Fixture.mix", -1, 0);
+        const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+        passed = !A31ClientConnect::Is_Direct_Start_Request() && trace.tutorial_start_latched &&
+            !trace.client_only_selected && trace.lan_client_selected == !host &&
+            trace.lan_host_selected == host && passed;
+        A4_Frontend_End_Menu_Loop();
+        A4_Frontend_Reset_Trace();
+    }
+    GameInitMgrClass::Set_Is_Client_Required(old_client);
+    GameInitMgrClass::Set_Is_Server_Required(old_server);
+    cGameType::Set_Game_Type(GAMETYPE_NONE);
     cNetwork::Set_Receiver(nullptr);
     _TheFileFactory = old;
     unlink(filename);

@@ -1,5 +1,15 @@
 # Known gaps
 
+## Dev249 — 2026-12-16
+
+All registered script slots resolve in the ARM ELF. Runtime registration,
+the 26 added overrides across 18 scripts and the 23 unresolved attachments
+still need independent review. Dev249 ARM object debug records show 23
+one-byte enum autosave fields including M11's signed location. Verify PC
+field widths and preserve earlier Vita data before changing persistence.
+The dev197 PSTV M01 intro freeze remains open. The dev249 Vita3K install
+provides no execution or hardware evidence.
+
 ## Desktop Steam baseline — 2026-12-16
 
 The active Steam installation has M09. The older missing-file observation

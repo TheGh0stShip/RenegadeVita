@@ -69,6 +69,7 @@ EvaMapTabClass::On_Init_Dialog (void)
 	//
 	Set_Dlg_Item_Text (IDC_MAP_TITLE, TRANSLATE (MapMgrClass::Get_Map_Title ()));
 
+	PlayerMarkerIndex = -1;
 	MapCtrlClass *map_ctrl = (MapCtrlClass *)Get_Dlg_Item (IDC_MAP_CTRL);
 	if (map_ctrl != NULL) {
 		
@@ -100,7 +101,7 @@ EvaMapTabClass::On_Init_Dialog (void)
 		if (COMBAT_STAR && MapMgrClass::Is_Player_Marker_Visible ()) {
 			Vector3 pos;
 			COMBAT_STAR->Get_Position (&pos);
-			map_ctrl->Add_Marker (TRANSLATE (IDS_MENU_HAVOC), pos, RectClass (0, 0, 31, 31));
+			PlayerMarkerIndex = map_ctrl->Add_Marker (TRANSLATE (IDS_MENU_HAVOC), pos, RectClass (0, 0, 31, 31));
 		}
 
 		//
@@ -121,15 +122,19 @@ EvaMapTabClass::On_Init_Dialog (void)
 				//
 				int color = VRGB_TO_INT32 (objective->Type_To_Color ());
 				int item_index = map_ctrl->Add_Marker (L"", objective->Position, RectClass (32, 0, 64, 32), color);
-				map_ctrl->Set_Marker_Data (item_index, (uint32)objective);
+				// Map marker data is 32 bits even on a 64-bit host. Keep the
+				// mission ID so a removed objective cannot leave a dangling pointer.
+				if (item_index >= 0) {
+					map_ctrl->Set_Marker_Data (item_index, static_cast<uint32> (objective->ID));
+				}
 			}
 		}
 
 		//
 		//	Make sure that Havoc is in view
 		//
-		if (COMBAT_STAR != NULL && MapMgrClass::Is_Player_Marker_Visible ()) {
-			map_ctrl->Center_View_About_Marker (0);
+		if (PlayerMarkerIndex >= 0) {
+			map_ctrl->Center_View_About_Marker (PlayerMarkerIndex);
 		}
 	}
 
@@ -171,19 +176,31 @@ EvaMapTabClass::On_MapCtrl_Marker_Hilighted
 	list_ctrl->Delete_All_Entries ();
 	image_ctrl->Set_Texture (NULL);
 
-	if (marker_index == 0) {
+	if (map_ctrl == NULL || marker_index < 0 || marker_index >= map_ctrl->Get_Marker_Count ()) {
+		return;
+	}
+
+	if (marker_index == PlayerMarkerIndex) {
 		
 		//
 		//	Let the user know its Havoc
 		//
 		list_ctrl->Insert_Entry (0, TRANSLATE (IDS_MENU_NAME_HAVOC));
 
-	} else if (marker_index > 0) {
+	} else {
 		
 		//
 		//	Display the objective information
 		//
-		Objective *objective = (Objective *)map_ctrl->Get_Marker_Data (marker_index);
+		const uint32 id = map_ctrl->Get_Marker_Data (marker_index);
+		Objective *objective = NULL;
+		for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
+			Objective *current = ObjectiveManager::Get_Objective (i);
+			if (current != NULL && static_cast<uint32> (current->ID) == id) {
+				objective = current;
+				break;
+			}
+		}
 		if (objective != NULL) {
 
 			WideStringClass name = TRANSLATE (objective->ShortDescriptionID);

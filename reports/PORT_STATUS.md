@@ -1,5 +1,18 @@
 # Renegade Vita port status
 
+## A3.5-dev249 — 2026-12-16
+
+The map UI retains original WWUI owners. The host now builds
+and probes the original LAN frontend alongside Direct IP. Dev249 restores
+the distinction between those starts and replaces the EVA map's borrowed
+objective address with a checked objective ID. Native link checks cover
+all 1,636 original registered scripts. See [the evidence and limits](DEV249_NATIVE_AND_HOST.md).
+
+Vita3K install and SELF verification passed without launch. A3.1.4 remains
+the accepted physical M00 baseline. Content gates remain at 6/10. Next
+verify the observed one-byte ARM mission save fields against PC and earlier
+Vita data. Integrated play tests and physical deployment remain held.
+
 ## A3.5-dev248 — 2026-12-16
 
 The native ARM build completed 690 steps. The canonical package passed all

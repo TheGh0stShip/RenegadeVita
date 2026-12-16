@@ -121,7 +121,6 @@
 #include "movie.h"
 
 #include <stdio.h>
-#include <stdarg.h>
 #include <chrono>
 #if __has_include(<valgrind/callgrind.h>)
 #include <valgrind/callgrind.h>
@@ -170,15 +169,6 @@ extern "C" float __wrap__ZN4WW3D28Get_Movie_Capture_Frame_RateEv()
 		__real__ZN4WW3D28Get_Movie_Capture_Frame_RateEv();
 }
 
-// Preserve campaign diagnostic messages through the host's output boundary.
-void A30_Vita_Log(const char *format, ...)
-{
-	va_list args;
-	va_start(args, format);
-	vfprintf(stderr, format, args);
-	va_end(args);
-	fputc('\n', stderr);
-}
 #endif
 
 // The host fixture exercises campaign initialization, not the score screen.
@@ -965,8 +955,16 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 
 	} // namespace
 
+#if !defined(__vita__)
+int Run_M01_Reinforcements_Probe();
+#endif
+
 int main(int argc, char **argv)
 {
+#if !defined(__vita__)
+	if (argc == 2 && strcmp(argv[1], "--m01-reinforcements-selftest") == 0)
+		return Run_M01_Reinforcements_Probe();
+#endif
 #if defined(RENEGADE_ORIGINAL_SORTING) && defined(RENEGADE_HOST_ABI_TEST)
 	if (argc == 3 && strcmp(argv[1], "--sorting-selftest") == 0) {
 		WWMath::Init();

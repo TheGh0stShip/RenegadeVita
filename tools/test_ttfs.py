@@ -46,10 +46,11 @@ class TTFSNativeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.build = tempfile.TemporaryDirectory(prefix="ttfs-native-")
         cls.probe = Path(cls.build.name) / "ttfs_probe"
-        sdk = Path(os.environ.get("VITASDK", "/usr/local/vitasdk"))
+        # Keep this native executable on the host curl ABI, matching CMake.
+        include = os.environ.get("RENEGADE_HOST_CURL_INCLUDE")
         command = ["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-g",
+                   *(["-isystem", include] if include else []),
                    "-I" + str(ROOT / "port/filesystem"),
-                   "-idirafter", str(sdk / "arm-vita-eabi/include"),
                    str(ROOT / "tools/ttfs_probe.cpp"),
                    str(ROOT / "port/filesystem/renegade_ttfs.cpp"),
                    str(ROOT / "port/filesystem/renegade_ttfs_cache.cpp"),

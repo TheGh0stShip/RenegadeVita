@@ -7,6 +7,7 @@ override, keeps random.cpp -fwrapv and the -fpermissive script units, and
 leaves the default build unchanged when the A/B option is OFF.
 """
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CMAKELISTS = ROOT / 'CMakeLists.txt'
-VITA_GXX = Path('/usr/local/vitasdk/bin/arm-vita-eabi-g++')
+VITA_GXX = Path(os.environ.get('VITASDK', '/usr/local/vitasdk')) / 'bin/arm-vita-eabi-g++'
 
 HOT_BLOCK_START = '# Source COMPILE_OPTIONS follow the configuration flags'
 SIM_BLOCK_END = 'message(STATUS "Simulation -O3 translation units (A/B)'

@@ -1,5 +1,29 @@
 # M01 readiness (source/data evidence only)
 
+## Dev249 reinforcement path, 2026-12-16
+
+Treat ordinary Hand of Nod reinforcements and the unresolved evacuation
+attachments as separate questions. A [mission account](https://cnc-central.fandom.com/wiki/Rescue_and_Retribution)
+associates reinforcements with the SAM site. The [objective list](https://cnc.fandom.com/wiki/Rescue_and_Retribution)
+places the clergy evacuation at the church. Both are secondary leads.
+
+Steam M01.LDD binds the SAM site 100031, mission controller 100376, war
+room controller 124044, zones 123846 and 123847, and speech zone 124260.
+In staged Mission01.cpp the site callback near 3318 sends a delayed custom.
+The controller around 822–835 checks the Hand's health before scheduling
+the announcement and two drops. Around 886–899 it attaches Test_Cinematic.
+In always.dat, both X1I_GDI_HON_TroopDrop01 controls have 59 parsed records
+with no parser errors. At frames 401 and 489 they create soldiers in slots
+5 and 7, attach the 01/02 scripts for A or 03/04 for B and play the
+troop-drop animation. Those four attachments have registered owners.
+
+The retail-free host probe `--m01-reinforcements-selftest` invokes the
+registered original callbacks with recorded command arguments. It checks
+the suppression branch, ordinary A/B scheduling, path and speech triggers,
+surviving-speaker fallback, unrelated callbacks, release and replacement.
+It cannot establish integrated timing, actual navigation or speech playback.
+The three evacuation references below remain unresolved. No new alias.
+
 ## Steam escort audit, 2026-12-16
 
 Keep the three unresolved evacuation attachments open. The Steam M01

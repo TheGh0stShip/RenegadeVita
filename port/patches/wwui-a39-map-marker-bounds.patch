@@ -1,0 +1,11 @@
+--- a/mapctrl.h
++++ b/mapctrl.h
+@@ -164,0 +165 @@
++	int				Get_Marker_Count (void) const { return MarkerList.Count (); }
+--- a/mapctrl.cpp
++++ b/mapctrl.cpp
+@@ -875 +875,3 @@
+-	MarkerList.Add (marker);
++	if (!MarkerList.Add (marker)) {
++		return -1;
++	}

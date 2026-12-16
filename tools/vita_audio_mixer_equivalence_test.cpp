@@ -1,4 +1,4 @@
-// The specialised mixer must reproduce the original per-frame mixer bit for
+// The specialised mixer must reproduce the reference per-frame mixer bit for
 // bit (output, cursor doubles, loop state, statistics and MPEG decode request
 // order), and the shared decoded-PCM cache must keep ownership and memory
 // bounded. The provider is included directly to reach its internal state.
@@ -18,7 +18,8 @@
 namespace {
 
 // ---------------------------------------------------------------------------
-// Original mixer, verbatim apart from reading PCM from the shared image.
+// Original scalar mixer using the shared PCM image. The reference handles
+// each loop boundary separately, independently of the production calculation.
 
 int16_t Reference_Source_Sample(const RenegadeMilesSample *sample, size_t frame,
 	uint16_t output_channel)
@@ -74,7 +75,16 @@ void Reference_Mix_Locked(int16_t *output, size_t frames)
 		for (size_t output_frame = 0; output_frame < frames; ++output_frame) {
 			const size_t source_frames = Sample_Frame_Count(sample);
 			while (sample->cursor >= source_frames) {
-				if (!Advance_Loop(sample)) break;
+				if (sample->loop_count != 0U) {
+					if (sample->loops_remaining <= 1U) {
+						sample->loops_remaining = 0U;
+						sample->playing = false;
+						sample->paused = false;
+						break;
+					}
+					--sample->loops_remaining;
+				}
+				sample->cursor -= static_cast<double>(source_frames);
 			}
 			if (!sample->playing) break;
 			const size_t first = static_cast<size_t>(sample->cursor);
@@ -488,6 +498,91 @@ void Check_Pcm_Cache()
 	std::printf("audio pcm cache PASS\n");
 }
 
+void Check_3D_Handle_Reuse()
+{
+	AIL_startup();
+	const auto image = Pcm_Wave(1, 22050, 2000, 7);
+	H3DSAMPLE voice = AIL_allocate_3D_sample_handle(0);
+	CHECK(voice && voice->spatial);
+	AIL_set_3D_object_user_data(voice, 0, 71);
+	AIL_set_3D_sample_volume(voice, 53);
+	for (size_t bytes : {size_t(0), size_t(8), size_t(44)}) {
+		CHECK(AIL_set_3D_sample_file_bounded(voice, image.data(), image.size()));
+		AIL_start_3D_sample(voice);
+		CHECK(voice->playing && AIL_3D_sample_length(voice));
+		CHECK(!AIL_set_3D_sample_file_bounded(voice, image.data(), bytes));
+		AIL_start_3D_sample(voice);
+		CHECK(!voice->playing && !voice->pcm && !voice->mpeg);
+		CHECK(AIL_3D_sample_length(voice) == 0 && Sample_Frame_Count(voice) == 0);
+		CHECK(voice->spatial && AIL_3D_sample_volume(voice) == 53);
+		CHECK(AIL_3D_object_user_data(voice, 0) == 71);
+	}
+	CHECK(AIL_set_3D_sample_file_bounded(voice, image.data(), image.size()));
+	AIL_start_3D_sample(voice);
+	CHECK(voice->playing);
+	AIL_release_3D_sample_handle(voice);
+	AIL_shutdown();
+	std::printf("audio 3D handle reuse PASS\n");
+}
+
+void Check_Loop_Timing()
+{
+	AIL_startup();
+	HSAMPLE sample = AIL_allocate_sample_handle(nullptr);
+	CHECK(sample != nullptr);
+	int16_t out[512]{};
+	auto play = [&](unsigned frames, unsigned rate, unsigned loops, bool silent) {
+		const auto pcm = Pcm_Wave(1, 48000, frames, 13);
+		CHECK(AIL_set_named_sample_file(sample, nullptr, pcm.data(),
+			static_cast<U32>(pcm.size()), 0) == 1);
+		AIL_set_sample_playback_rate(sample, rate);
+		AIL_set_sample_volume(sample, silent ? 0 : 127);
+		AIL_set_sample_loop_count(sample, loops);
+		AIL_start_sample(sample);
+	};
+	auto mix = [&](size_t frames) {
+		while (frames != 0) {
+			const size_t block = std::min<size_t>(frames, 251U);
+			CHECK(Renegade_Miles_Mix_For_Test(out, block));
+			frames -= block;
+		}
+	};
+	for (bool silent : {false, true}) {
+		// Ten passes of a two-frame sound at 3/4 speed produce 27
+		// output frames. Independently rounding each pass gives 30.
+		play(2, 36000, 10, silent);
+		mix(26);
+		CHECK(sample->playing);
+		mix(1);
+		CHECK(sample->playing && sample->loops_remaining == 1);
+		mix(1);
+		CHECK(!sample->playing && sample->loops_remaining == 0);
+		CHECK(out[0] == 0 && out[1] == 0);
+		play(2, 36000, 0, silent);
+		mix(809);
+		CHECK(sample->playing && sample->cursor == 0.75);
+		// A single output sample can span several short passes.
+		play(2, 216000, 5, silent);
+		mix(3);
+		CHECK(sample->playing && sample->loops_remaining == 1);
+		mix(1);
+		CHECK(!sample->playing);
+		// Retain phase over a realistic ambient loop and buffer splits.
+		for (unsigned rate : {11025U, 22050U}) {
+			constexpr unsigned frames = 11066;
+			constexpr unsigned output = 106831;
+			play(frames, rate, 0, silent);
+			mix(output);
+			const double phase = static_cast<double>((uint64_t(output) * rate) %
+				(uint64_t(frames) * 48000U)) / 48000.0;
+			CHECK(sample->playing && std::fabs(sample->cursor - phase) < 1.0e-6);
+		}
+	}
+	AIL_release_sample_handle(sample);
+	AIL_shutdown();
+	std::printf("audio loop phase PASS\n");
+}
+
 void Check_Inverse_Distance_Rolloff()
 {
 	const float cases[][2] = {{0.5F, 1.0F}, {1.0F, 1.0F}, {10.0F, 0.1F},
@@ -546,6 +641,8 @@ void Check_Real_Mpeg(const char *path)
 		CHECK(std::memcmp(a.data(), b.data(), frames * 2U * sizeof(int16_t)) == 0);
 		CHECK(std::memcmp(&fast->cursor, &reference->cursor, sizeof(double)) == 0);
 	}
+	CHECK(!AIL_set_3D_sample_file_bounded(reference, nullptr, 0));
+	CHECK(!reference->playing && !reference->mpeg && !AIL_3D_sample_length(reference));
 	AIL_release_sample_handle(fast);
 	AIL_release_sample_handle(reference);
 	std::printf("audio real mpeg window PASS frames=%zu\n", total);
@@ -566,6 +663,8 @@ int main(int argc, char **argv)
 	const unsigned scenarios = argc > 1 ? static_cast<unsigned>(std::strtoul(argv[1], nullptr, 10)) : 3000U;
 	Check_Mixer_Equivalence(scenarios);
 	Check_Pcm_Cache();
+	Check_3D_Handle_Reuse();
+	Check_Loop_Timing();
 	Check_Inverse_Distance_Rolloff();
 	return 0;
 }

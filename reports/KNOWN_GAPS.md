@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev253 — 2026-12-16
+
+Host timing and buffer ownership are verified. Physical mix, spatial
+motion and voice reuse still require a listening test. The paired VDB
+status check failed. No new physical evidence or explanation for the
+dev197 PSTV freeze. The 21 authored and two literal script items remain
+open.
+
 ## Dev252 — 2026-12-16
 
 The isolated tests establish first-load and view-state behavior only.

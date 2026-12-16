@@ -286,18 +286,18 @@ Sound3DHandleClass::Get_Sample_MS_Position (S32 *len, S32 *pos)
 	if (SampleHandle != (H3DSAMPLE)INVALID_MILES_HANDLE) {
 
 		WWASSERT (Buffer != NULL);
+		const U32 bytes_per_sec = Buffer ? (Buffer->Get_Rate () * Buffer->Get_Bits ()) >> 3 : 0;
 		if (pos != NULL) {
-			U32 bytes = ::AIL_3D_sample_offset (SampleHandle);
-			U32 bytes_per_sec = (Buffer->Get_Rate () * Buffer->Get_Bits ()) >> 3;
-			U32 ms = (bytes * 1000) / bytes_per_sec;
-			(*pos) = ms;
+			const U32 bytes = ::AIL_3D_sample_offset (SampleHandle);
+			*pos = bytes_per_sec ? (bytes * 1000) / bytes_per_sec : 0;
 		}
 
 		if (len != NULL) {
-			U32 bytes = ::AIL_3D_sample_length (SampleHandle);
-			U32 bytes_per_sec = (Buffer->Get_Rate () * Buffer->Get_Bits ()) >> 3;
-			U32 ms = (bytes * 1000) / bytes_per_sec;
-			(*len) = ms;
+			const U32 bytes = ::AIL_3D_sample_length (SampleHandle);
+			// A failed replacement has no playable image. WWAudio still
+			// needs the buffer duration to advance its logical timer.
+			if (bytes && bytes_per_sec) *len = (bytes * 1000) / bytes_per_sec;
+			else *len = Buffer ? static_cast<S32>(Buffer->Get_Duration ()) : 0;
 		}
 	}
 

@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev253 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Host audio timing passed on 49 of 49 looped M01 files. WWAudio retained
+10 ms without replaying the previous sound after a failed load. All 73
+sanitizer probes, 1,689 Python tests and 582 canonical checks passed.
+The 697-step ARM build and Vita3K install verified. No launch. The paired
+VDB status check failed before deployment.
+
+Next trace the unresolved M01 evacuation attachments back to their
+original owners. Keep the 23 script items open and integrated play held.
+
 ## Dev252 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

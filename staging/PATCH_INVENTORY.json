@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "d75fe8fbcfa40b9c399edc2f5f3a6bf59ef76585806141571dad9f8c74e8ace2",
-  "patch_count": 644,
+  "stage_script_sha256": "8b3ce0bca4236e7ffe93bd6982708ef926984139be62f46201ee896a149ba406",
+  "patch_count": 645,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3140,6 +3140,11 @@
       "sha256": "710237024ed239d6fe8894d93b43165a6d79ed7dc1c8783ce1cc1b5869e5a6f6"
     },
     {
+      "path": "port/patches/wwaudio-a39-spatial-duration.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "d716b1d2838a0920a1d70e5a50bbd3733da477f3ab10b61c3f8452c27cba3650"
+    },
+    {
       "path": "port/patches/wwphys-tut1-render-sort.patch",
       "stage_directory": "wwphys",
       "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291"
@@ -3225,5 +3230,5 @@
       "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
     }
   ],
-  "registry_sha256": "0266796b472d35f477a9a369782840e6d3530eedc3c184caa4e17beccf8032ff"
+  "registry_sha256": "73605b1882e97bd5cf26d205be104e3b9ccade69dbf7df2a0f963b9aa994a152"
 }

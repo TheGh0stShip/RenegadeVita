@@ -1,4 +1,4 @@
-"""The specialised audio mixer must match the original mixer bit for bit, and
+"""The specialised audio mixer must match the scalar reference bit for bit, and
 the shared decoded-PCM cache must keep ownership and memory bounded."""
 from pathlib import Path
 import os
@@ -29,6 +29,8 @@ class AudioMixerEquivalenceTests(unittest.TestCase):
                                   'UBSAN_OPTIONS': 'halt_on_error=1:print_stacktrace=1'})
             self.assertIn('audio mixer equivalence PASS scenarios=%d' % scenarios, completed.stdout)
             self.assertIn('audio pcm cache PASS', completed.stdout)
+            self.assertIn('audio loop phase PASS', completed.stdout)
+            self.assertIn('audio 3D handle reuse PASS', completed.stdout)
             self.assertIn('audio inverse distance rolloff PASS', completed.stdout)
 
     def test_sanitized(self):

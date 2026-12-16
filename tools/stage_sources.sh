@@ -1953,6 +1953,11 @@ test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = \
 	"533aeb7df120e97f9667a74ff6351062bbefa860a637e2907b593e9c3740f437"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-player-view-save.patch"
+# Keep the WWAudio timer alive if a spatial sample cannot be decoded.
+test "$(sha256sum "$rv_stage/wwaudio/sound3dhandle.cpp" | cut -d' ' -f1)" = \
+	"84e330adeb814f38bf709e60563e0a1565ac53e9867719ec3bf99f27cb4c9bb0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwaudio" -p1 < "$rv_root/port/patches/wwaudio-a39-spatial-duration.patch"
 # render-sort-v1 (RVSO1, default off): open the Vita renderer's pass-major
 # replay window around the world-space-mesh loop of Render_Objects only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

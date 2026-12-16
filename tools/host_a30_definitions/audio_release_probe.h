@@ -7,6 +7,8 @@
 #include "SoundScene.h"
 #include "LogicalSound.h"
 #include "Sound3D.h"
+#include "SoundBuffer.h"
+#include "sound3dhandle.h"
 #include "Listener.h"
 #include "nullrobj.h"
 #include "ccamera.h"
@@ -113,6 +115,39 @@ inline std::vector<unsigned char> Loop_Wave() {
 	put(40, 960, 4);
 	for (size_t i = 44; i < wave.size(); i += 2) put(i, 4096, 2);
 	return wave;
+}
+
+inline int Run_Spatial_Reuse() {
+	struct ShortBuffer final : SoundBufferClass {
+		bool truncated = false;
+		unsigned long Get_Raw_Length() const override {
+			return truncated ? 8UL : SoundBufferClass::Get_Raw_Length();
+		}
+	};
+	WWAudioClass audio(false);
+	audio.Initialize();
+	auto wave = Loop_Wave();
+	auto *buffer = new ShortBuffer;
+	auto sample = AIL_allocate_3D_sample_handle(0);
+	bool ok = sample && buffer->Load_From_Memory(wave.data(), wave.size());
+	if (ok) {
+		Sound3DHandleClass handle;
+		handle.Set_Miles_Handle(reinterpret_cast<uintptr_t>(sample));
+		for (bool truncated : {false, true, false}) {
+			buffer->truncated = truncated;
+			handle.Initialize(buffer);
+			S32 duration = -1, position = -1;
+			handle.Get_Sample_MS_Position(&duration, &position);
+			ok &= duration == 10 && position == 0;
+			ok &= AIL_3D_sample_length(sample) == (truncated ? 0U : 960U);
+			std::printf("spatial_reuse truncated=%d duration=%d position=%d bytes=%u\n",
+				truncated, duration, position, unsigned(AIL_3D_sample_length(sample)));
+		}
+		handle.SoundHandleClass::Initialize(nullptr);
+	}
+	if (sample) AIL_release_3D_sample_handle(sample);
+	buffer->Release_Ref();
+	return ok ? 0 : 1;
 }
 
 inline int Run_Continuous_Removal() {

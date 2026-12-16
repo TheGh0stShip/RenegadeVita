@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev253 — 2026-12-16
+
+[Dev253](DEV253_AUDIO_LOOPS.md) corrects fractional loop timing and failed
+3D sound replacements. All 49 looping files at 222 M01 placements passed
+the isolated host comparison. The rebuilt native package matched the
+installed Vita3K executable. No launch or hardware deployment. A3.1.4
+remains the accepted M00 baseline. Integrated play remains held.
+
 ## A3.5-dev252 — 2026-12-16
 
 [Dev252](DEV252_MISSION_STARTUP.md) restores first-load script startup for

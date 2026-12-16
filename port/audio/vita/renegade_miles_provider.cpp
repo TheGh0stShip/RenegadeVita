@@ -646,7 +646,7 @@ bool Publish_Stream_Source_Locked(RenegadeMilesSample *sample,
 	return true;
 }
 
-void Reset_Sample(RenegadeMilesSample *sample)
+void Clear_Sample_Image_Locked(RenegadeMilesSample *sample)
 {
 	if (sample == nullptr) return;
 	Set_Sample_Pcm(sample, nullptr);
@@ -655,6 +655,14 @@ void Reset_Sample(RenegadeMilesSample *sample)
 	sample->encoded_data_bytes = 0;
 	sample->cursor = 0.0;
 	sample->playback_rate = 0;
+	sample->playing = false;
+	sample->paused = false;
+}
+
+void Reset_Sample(RenegadeMilesSample *sample)
+{
+	if (sample == nullptr) return;
+	Clear_Sample_Image_Locked(sample);
 	sample->volume = 127;
 	sample->pan = 64;
 	sample->loop_count = 1;
@@ -665,31 +673,12 @@ void Reset_Sample(RenegadeMilesSample *sample)
 	sample->minimum_distance = 1.0F;
 	sample->spatial = false;
 	sample->streaming = false;
-	sample->playing = false;
-	sample->paused = false;
 }
 
 size_t Sample_Frame_Count(const RenegadeMilesSample *sample)
 {
 	return sample->mpeg ? sample->mpeg->Frame_Count() :
 		sample->pcm != nullptr ? sample->pcm->frames : 0U;
-}
-
-bool Advance_Loop(RenegadeMilesSample *sample)
-{
-	if (sample->loop_count == 0U) {
-		sample->cursor = 0.0;
-		return true;
-	}
-	if (sample->loops_remaining > 1U) {
-		--sample->loops_remaining;
-		sample->cursor = 0.0;
-		return true;
-	}
-	sample->loops_remaining = 0U;
-	sample->playing = false;
-	sample->paused = false;
-	return false;
 }
 
 bool Start_Sample_Locked(RenegadeMilesSample *sample)
@@ -795,12 +784,26 @@ void Record_Output_Stream_Submit_Locked(const RenegadeMilesMixSummary &summary)
 // Reloads a voice that reached its end; returns false when it stopped.
 bool Wrap_Voice(RenegadeMilesSample *sample, double &cursor, double end)
 {
-	sample->cursor = cursor;
-	while (sample->cursor >= end) {
-		if (!Advance_Loop(sample)) break;
+	// The next output frame can be partway into the next pass. Preserve
+	// that phase across buffers, including silent and compressed voices.
+	// One playback step may also span several very short passes.
+	const bool multiple = cursor >= end + end;
+	if (sample->loop_count != 0U) {
+		const double passes = multiple ? std::floor(cursor / end) : 1.0;
+		if (passes >= sample->loops_remaining) {
+			// Retain the final position relative to the last pass.
+			const U32 repeats = sample->loops_remaining > 0U ? sample->loops_remaining - 1U : 0U;
+			sample->cursor = cursor - repeats * end;
+			sample->loops_remaining = 0U;
+			sample->playing = false;
+			sample->paused = false;
+			return false;
+		}
+		sample->loops_remaining -= static_cast<U32>(passes);
 	}
-	cursor = sample->cursor;
-	return sample->playing;
+	cursor = multiple ? std::fmod(cursor, end) : cursor - end;
+	sample->cursor = cursor;
+	return true;
 }
 
 // A voice whose gains are both zero contributes exactly zero; only its cursor
@@ -1630,8 +1633,14 @@ U32 AIL_set_3D_sample_file_bounded(H3DSAMPLE sample, const void *data, size_t by
 	const bool decoded = bytes != 0 && (mpeg.attempted
 		? Publish_Sample_Mpeg_Locked(sample, std::move(mpeg.playback), bytes, mpeg.error)
 		: Decode_Into_Sample(sample, data, bytes));
-	if (decoded) ++g_stats.sample_3d_file_load_successes;
-	else ++g_stats.sample_3d_file_load_failures;
+	if (decoded) {
+		++g_stats.sample_3d_file_load_successes;
+	} else {
+		// WWAudio reuses spatial handles without reinitializing them.
+		// A failed replacement must never restart the preceding effect.
+		Clear_Sample_Image_Locked(sample);
+		++g_stats.sample_3d_file_load_failures;
+	}
 	AIL_unlock();
 	return decoded ? 1U : 0U;
 }

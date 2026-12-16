@@ -1056,6 +1056,8 @@ int main(int argc, char **argv)
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 	if (argc == 2 && strcmp(argv[1], "--audio-release-selftest") == 0)
 		return AudioReleaseProbe::Run();
+	if (argc == 2 && strcmp(argv[1], "--audio-spatial-reuse-selftest") == 0)
+		return AudioReleaseProbe::Run_Spatial_Reuse();
 	if (argc == 2 && strcmp(argv[1], "--audio-flush-enqueue-selftest") == 0)
 		return AudioReleaseProbe::Run_Flush_Enqueue();
 	if (argc == 2 && strcmp(argv[1], "--audio-logical-removal-selftest") == 0)

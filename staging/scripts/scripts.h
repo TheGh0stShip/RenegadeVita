@@ -42,30 +42,41 @@
 #include "scriptregistrant.h"
 #include "string_ids.h"
 #include <stdlib.h>
+#include <type_traits>
 
 class CombatSound;
 class ScriptFactory;
 
 
+// Only enum registrations use this Combat loader. ScriptCommands and
+// ScriptClass keep the original callback slots and argument types.
+void Load_Script_Enum( ScriptLoader & loader, int size, void * data );
+
 // ScriptVariables
 class ScriptVariableClass 
 {
 public:
-	ScriptVariableClass( void * data_ptr, int data_size, int id, ScriptVariableClass * next ) :
+	using Loader = void (*)(ScriptLoader &, int, void *);
+	ScriptVariableClass( void * data_ptr, int data_size, int id, ScriptVariableClass * next, Loader load ) :
 		DataPtr( data_ptr ), 
 		DataSize( data_size ),
 		ID( id ),
+		LoadField( load ),
 		Next( next )	{}
 
 	void * 						Get_Data_Ptr( void )		{ return DataPtr; }
 	int	 						Get_Data_Size( void )	{ return DataSize; }
 	int							Get_ID( void )				{ return ID; }
+	Loader Get_Loader() const { return LoadField; }
 	ScriptVariableClass *	Get_Next( void )			{ return Next; }
 
 private:
 	void *						DataPtr;
-	int							DataSize;
-	int							ID;
+	// Registration already checks both microchunk byte limits. Use the
+	// remaining space for the optional decoder without growing ARM nodes.
+	unsigned char DataSize;
+	unsigned char ID;
+	Loader LoadField;
 	ScriptVariableClass *	Next;
 };
 
@@ -158,7 +169,19 @@ public:
 
 	// Auto Variable Save and Load
 	virtual	void Register_Auto_Save_Variables( void )	{}
-	void	Auto_Save_Variable( void * data_ptr, int data_size, int id );
+	void Auto_Save_Variable( void * data_ptr, int data_size, int id,
+	                         ScriptVariableClass::Loader load = nullptr );
+
+	template<class T> void Auto_Save_Field(T *field, int id)
+	{
+		if constexpr (std::is_enum<T>::value) {
+			static_assert(sizeof(T) == 4 && std::is_same<typename std::underlying_type<T>::type, int>::value,
+				"Saved mission enums must use the original 32-bit int representation");
+			Auto_Save_Variable(field, sizeof(T), id, Load_Script_Enum);
+		} else {
+			Auto_Save_Variable(field, sizeof(T), id);
+		}
+	}
 
 protected:
 	void Destroy_Script(void);
@@ -227,7 +250,7 @@ private:
 
 // Auto Variable Save/Load
 #define REGISTER_VARIABLES()			public: void Register_Auto_Save_Variables( void )
-#define SAVE_VARIABLE( x, id )		Auto_Save_Variable( &x, sizeof( x ), id )
+#define SAVE_VARIABLE( x, id )		Auto_Save_Field( &(x), id )
 
 extern ScriptCommands* Commands;
 

@@ -1103,9 +1103,12 @@ if(NOT CMAKE_CROSSCOMPILING)
   foreach(host_target a31_gameplay_seed_runtime a31_interactive_runtime)
     target_sources(${host_target} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/host_runtime_log.cpp)
   endforeach()
-  target_sources(a31_interactive_runtime PRIVATE ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp)
+  target_sources(a31_interactive_runtime PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/script_autosave_probe.cpp)
   # The released ScriptCommands function pointers use MSVC defaults.
-  set_source_files_properties(m01_reinforcements_probe.cpp PROPERTIES COMPILE_OPTIONS "-fpermissive")
+  set_source_files_properties(m01_reinforcements_probe.cpp script_autosave_probe.cpp
+    PROPERTIES COMPILE_OPTIONS "-fpermissive")
   # Drive original TimeManager's capture-rate override without recording video.
   target_link_options(a31_interactive_runtime PRIVATE
     -Wl,--wrap=_ZN4WW3D28Get_Movie_Capture_Frame_RateEv)

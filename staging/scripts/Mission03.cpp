@@ -932,7 +932,7 @@ DECLARE_SCRIPT(RMV_Test_Big_Gun_Turning, "")
 
 DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_Village:int, Receive_Param_For_Cannon:int, Beach_Destination:vector3, Village_Start:vector3, Village_Destination:vector3, Cannon_Start:vector3, Cannon_Destination:Vector3, Receive_Param_Destroy:int")
 {
-	typedef enum {
+	typedef enum : int {
 		STATE_AT_BEACH,
 		STATE_AT_VILLAGE,
 		STATE_AT_CANNON,

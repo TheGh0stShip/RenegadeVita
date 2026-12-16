@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "e9521750d5cd90113b7349f70a8782eb5576169c06813bc1437f1e5552c4e168",
-  "patch_count": 635,
+  "stage_script_sha256": "699151d58b9a6625db4a0cc655078d82dd3957e23ca9555b54e2cfd89f3ef808",
+  "patch_count": 638,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3100,6 +3100,21 @@
       "sha256": "b40963eb5d8552130f0a5bf28c025677d593bce46a6b261fdf73688903e5fa90"
     },
     {
+      "path": "port/patches/scripts-a39-autosave-enum-width.patch",
+      "stage_directory": "scripts",
+      "sha256": "bd5f013b4bfe7be7457c0d095c4402a89ecc7128257f0f8c017c3be44176e26c"
+    },
+    {
+      "path": "port/patches/scripts-a39-autosave-enum-dispatch.patch",
+      "stage_directory": "scripts",
+      "sha256": "f73eb2b888a4f72f01e856b7d76522daa06779e646abce44265d660a20b13cf6"
+    },
+    {
+      "path": "port/patches/combat-a39-autosave-enum-reader.patch",
+      "stage_directory": "combat",
+      "sha256": "27b6e6120e55f389f9050c5c1be75447bc489016124d5ede2736d30f7ef12545"
+    },
+    {
       "path": "port/patches/wwphys-tut1-render-sort.patch",
       "stage_directory": "wwphys",
       "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291"
@@ -3180,5 +3195,5 @@
       "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
     }
   ],
-  "registry_sha256": "630ad6f683e5deef9a4e7164fcaa491febdd52997df0fc605d92b29033fb2db9"
+  "registry_sha256": "c165989a2509e4c2aacdc91c4ba01f05c015c9eb592d89fdcae62b1d58ab2385"
 }

@@ -7,8 +7,8 @@
 ** into the application and binds them below the original ScriptManager
 ** boundary.  Mission logic and object ownership remain unchanged.
 */
-#include "../../upstream/CnC_Renegade/Code/Scripts/scripts.h"
-#include "../../upstream/CnC_Renegade/Code/Scripts/ScriptRegistrar.h"
+#include "../../staging/scripts/scripts.h"
+#include "../../staging/scripts/ScriptRegistrar.h"
 #include "../developer/a35_script_lookup_telemetry.h"
 
 ScriptClass *Create_Script(const char *name)

@@ -1,0 +1,70 @@
+--- a/Mission01.cpp
++++ b/Mission01.cpp
+@@ -55 +55 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -62 +62 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -2768 +2768 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -2773 +2773 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -5232 +5232 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -9476 +9476 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -9765 +9765 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -10032 +10032 @@
+-	typedef enum {
++	typedef enum : int {
+--- a/Mission03.cpp
++++ b/Mission03.cpp
+@@ -935 +935 @@
+-	typedef enum {
++	typedef enum : int {
+--- a/Mission04.cpp
++++ b/Mission04.cpp
+@@ -2471 +2471 @@
+-	typedef enum {
++	typedef enum : int {
+--- a/Mission11.cpp
++++ b/Mission11.cpp
+@@ -849 +849 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -3732 +3732 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -3920 +3920 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -4113 +4113 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -4256 +4256 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -4453 +4453 @@
+-	typedef enum {
++	typedef enum : int {
+@@ -6416 +6416 @@
+-	enum LocationEnum {
++	enum LocationEnum : int {
+@@ -9727 +9727 @@
+-	typedef enum {
++	typedef enum : int {
+--- a/Toolkit_Triggers.cpp
++++ b/Toolkit_Triggers.cpp
+@@ -321 +321 @@
+-	typedef enum
++	typedef enum : int
+@@ -472 +472 @@
+-	typedef enum
++	typedef enum : int

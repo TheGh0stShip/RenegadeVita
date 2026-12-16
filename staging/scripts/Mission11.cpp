@@ -846,7 +846,7 @@ Putting remaining scripts dealing with first few minutes of mision here--includi
 ************************************************************************************************************************/
 DECLARE_SCRIPT(M11_FirstFloor_Stuff_Controller_JDG, "")//M11_FIRSTFLOOR_STUFF_CONTROLLER_JDG 100593
 {
-	typedef enum {
+	typedef enum : int {
 		FIRST_FLOOR,
 		SECOND_FLOOR
 	} M11_Location;
@@ -3729,7 +3729,7 @@ DECLARE_SCRIPT(M11_Mutant_Crypt_Spawners_Controller_JDG, "")//this guys ID is M1
 
 DECLARE_SCRIPT(M11_MutantCrypt_Spawner06_Guy_JDG, "")//this one has been fixed for wacky findpath bug
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ATTACKING,
 		DEAD,
@@ -3917,7 +3917,7 @@ DECLARE_SCRIPT(M11_MutantCrypt_Spawner06_Guy_JDG, "")//this one has been fixed f
 
 DECLARE_SCRIPT(M11_MutantCrypt_Spawner05_Guy_JDG, "")
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ATTACKING,
 		DEAD,
@@ -4110,7 +4110,7 @@ DECLARE_SCRIPT(M11_MutantCrypt_Spawner05_Guy_JDG, "")
 
 DECLARE_SCRIPT(M11_MutantCrypt_Spawner04_Guy_JDG, "")
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ATTACKING,
 		DEAD,
@@ -4253,7 +4253,7 @@ DECLARE_SCRIPT(M11_MutantCrypt_Spawner04_Guy_JDG, "")
 
 DECLARE_SCRIPT(M11_MutantCrypt_Spawner03_Guy_JDG, "")
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ATTACKING,
 		DEAD,
@@ -4450,7 +4450,7 @@ DECLARE_SCRIPT(M11_MutantCrypt_Spawner03_Guy_JDG, "")
 
 DECLARE_SCRIPT(M11_MutantCrypt_Spawner02_Guy_JDG, "")//this script goes on mutant 1 and 2--just hunting player with this guy
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ATTACKING,
 		DEAD,
@@ -6413,7 +6413,7 @@ DECLARE_SCRIPT(M11_Barracks_Visceroid_Morpher_JDG, "")//
 
 DECLARE_SCRIPT(M11_Petrova_Script_JDG, "")//Petrova's ID is M11_MUTANT_PETROVA_JDG 100690
 {
-	enum LocationEnum {
+	enum LocationEnum : int {
 		UNDEFINED_LOCATION = -1,
 		SOUTH0,
 		EAST0,
@@ -9724,7 +9724,7 @@ DECLARE_SCRIPT(M11_Petrova_StealthSoldier_Reinforcement03_JDG, "")//M11_PETROVA_
 
 DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		GOING_TO_RALLY_POINT01,
 		GOING_TO_RALLY_POINT02,

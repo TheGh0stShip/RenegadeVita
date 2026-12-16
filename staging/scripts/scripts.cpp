@@ -648,7 +648,9 @@ void ScriptImpClass::Load(ScriptLoader& loader)
 					ScriptVariableClass * var = AutoVariableList;
 					while ( var != NULL ) {
 						if ( var->Get_ID() == id ) {
-							Commands->Load_Data(loader, var->Get_Data_Size(), var->Get_Data_Ptr() );
+							auto load = var->Get_Loader();
+							if (load == nullptr) load = Commands->Load_Data;
+							load(loader, var->Get_Data_Size(), var->Get_Data_Ptr());
 						}
 				 		var = var->Get_Next();
 					}
@@ -670,7 +672,8 @@ void ScriptImpClass::Load(ScriptLoader& loader)
 /*
 **
 */
-void	ScriptImpClass::Auto_Save_Variable( void * data_ptr, int data_size, int id )
+void ScriptImpClass::Auto_Save_Variable( void * data_ptr, int data_size, int id,
+                                         ScriptVariableClass::Loader load )
 {
 	if ( ( id < 0 ) || ( id > 255 ) ) {
 		DebugPrint("***** ScriptImpClass::Auto_Save_Variable  Bad ID %d\n", id );
@@ -688,12 +691,12 @@ void	ScriptImpClass::Auto_Save_Variable( void * data_ptr, int data_size, int id 
 	}
 
 	// Never save more than 250 bytes
-	if ( data_size > 250 ) {
+	if ( data_size < 0 || data_size > 250 ) {
 		DebugPrint("***** ScriptImpClass::Too Much Save Data on ID %d\n", id );
 		return;
 	}
 
 
 	// Then create and add the variable;
-	AutoVariableList = new ScriptVariableClass( data_ptr, data_size, id, AutoVariableList );
+	AutoVariableList = new ScriptVariableClass( data_ptr, data_size, id, AutoVariableList, load );
 }

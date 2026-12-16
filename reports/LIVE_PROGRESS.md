@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev250 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+The ARM comparison confirmed exactly 23 saved enums changed from one to four
+bytes. Host checks passed all 66 ASan/UBSan cases, including old Vita and
+PC-width field loads. All 697 build steps and 18 artifact hashes passed.
+Vita3K installed the matching SELF without launch. The existing dev211
+integrated log was reused. See [mission state](DEV250_MISSION_SAVES.md).
+
+The next work is the M01 moving sound dropout, camera listener, and continued
+campaign parity investigation. The accepted physical baseline is A3.1.4.
+The play-test hold and 23 unresolved attachments remain.
+
 ## Dev249 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

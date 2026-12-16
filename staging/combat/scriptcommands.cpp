@@ -1680,6 +1680,29 @@ void	Load_Data( ScriptLoader & loader, int size, void * data )
 }
 
 
+// Script autosaves in the stock PC executable use four-byte enums. Earlier
+// Vita builds wrote a single byte. The saved states range from -1 through
+// 14, including M11 Petrova's UNDEFINED_LOCATION (0xff in a legacy save).
+// Keep this conversion separate from ordinary variable-length script data.
+void Load_Script_Enum(ScriptLoader &loader, int size, void *data)
+{
+	static_assert(sizeof(int) == 4, "PC script enum width");
+	const unsigned int length = loader.CLoad.Cur_Micro_Chunk_Length();
+	if (data == nullptr || size != sizeof(int) || (length != 1 && length != sizeof(int))) {
+		loader.CLoad.Report_Error();
+		return;
+	}
+	int value = 0;
+	if (length == 1) {
+		signed char legacy = 0;
+		Load_Data(loader, sizeof(legacy), &legacy);
+		value = legacy;
+	} else {
+		Load_Data(loader, sizeof(value), &value);
+	}
+	if (!loader.CLoad.Has_Error()) memcpy(data, &value, sizeof(value));
+}
+
 void Load_Pointer(ScriptLoader& loader, void** pointer)
 {
 	SCRIPT_PTR_CHECK(pointer);

@@ -91,6 +91,17 @@ def read_world_manifest(root: pathlib.Path) -> list[str]:
             r'\bset\s*\(\s*RENEGADE_A31_INTERACTIVE_ORIGINAL_SOURCES\b([^)]*)\)', text)
         source_blocks += re.findall(
             r'\blist\s*\(\s*APPEND\s+RENEGADE_A31_INTERACTIVE_ORIGINAL_SOURCES\b([^)]*)\)', text)
+        if any("${RENEGADE_A35_MULTIPLAYER_BUILDING_SOURCES}" in block for block in source_blocks):
+            # The full target also links the economy, building and purchase
+            # owners from this CMake list. Ignore commented and unused lists.
+            building_file = root / "cmake" / "A35MultiplayerBuildingSources.cmake"
+            contents = re.sub(r"(?m)#.*$", "", building_file.read_text(encoding="utf-8"))
+            selection = re.search(r'\bset\s*\(\s*RENEGADE_A35_MULTIPLAYER_BUILDING_SOURCES\b([^)]*)\)', contents)
+            names = pattern.findall(selection.group(1)) if selection else []
+            if not names:
+                raise RuntimeError("Missing original multiplayer building source list")
+            for module, name in names:
+                entries.append(f"Code/{STAGED_TO_UPSTREAM_MODULE.get(module, module)}/{name}")
         if any("${RENEGADE_SCRIPT_DSP_SOURCES}" in block for block in source_blocks):
             dsp = root / "upstream/CnC_Renegade/Code/Scripts/Scripts.dsp"
             names = re.findall(r'^SOURCE=\.\\([\w.-]+\.cpp)\s*$',

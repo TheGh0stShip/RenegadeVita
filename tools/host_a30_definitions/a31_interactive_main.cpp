@@ -957,6 +957,7 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 
 #if !defined(__vita__)
 int Run_M01_Reinforcements_Probe();
+int Run_Script_Autosave_Probe();
 #endif
 
 int main(int argc, char **argv)
@@ -964,6 +965,8 @@ int main(int argc, char **argv)
 #if !defined(__vita__)
 	if (argc == 2 && strcmp(argv[1], "--m01-reinforcements-selftest") == 0)
 		return Run_M01_Reinforcements_Probe();
+	if (argc == 2 && strcmp(argv[1], "--script-autosave-selftest") == 0)
+		return Run_Script_Autosave_Probe();
 #endif
 #if defined(RENEGADE_ORIGINAL_SORTING) && defined(RENEGADE_HOST_ABI_TEST)
 	if (argc == 3 && strcmp(argv[1], "--sorting-selftest") == 0) {

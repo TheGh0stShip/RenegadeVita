@@ -2468,7 +2468,7 @@ DECLARE_SCRIPT(M04_EngineRoom_BuildingController_JDG, "")//M04_ENGINEROOM_BUILDI
 
 DECLARE_SCRIPT(M04_EngineRoom_ChiefEngineer_JDG, "")// M04_ENGINEROOM_CHIEF_ENGINEER_JDG 101762
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		GOING_TO_WILLIAMS_01,
 		GOING_TO_BOBBY_01,

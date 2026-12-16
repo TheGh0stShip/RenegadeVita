@@ -52,14 +52,14 @@ extern int A30_Vita_Log(const char *format, ...);
 
 DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 {
-	typedef enum {
+	typedef enum : int {
 		IDLE,
 		ACTIVE,
 		UNDER_ATTACK,
 		DESTROYED,
 	} M01_Building_State;
 
-	typedef enum {
+	typedef enum : int {
 		LANDING_BEACH,
 		INSIDE_GDI_CON,
 		AT_GDI_BASE,
@@ -2765,12 +2765,12 @@ DECLARE_SCRIPT(M01_Ambient_Sound_Controller_JDG, "")
 		play_commcenter_sound,
 	};
 
-	typedef enum {
+	typedef enum : int {
 		ACTIVE,
 		DESTROYED,
 	} M01_Building_State;
 
-	typedef enum {
+	typedef enum : int {
 		INSIDE_GDI_CON,
 		INSIDE_GDI_POWERPLANT,
 		INSIDE_HAND_OF_NOD,
@@ -5229,7 +5229,7 @@ DECLARE_SCRIPT(M01_Whack_A_Mole_Exit_Zone_JDG, "")//this guys ID is 101207
 
 DECLARE_SCRIPT(M01_Whack_A_Mole_Minigunner_JDG, "")
 {
-	typedef enum {
+	typedef enum : int {
 		Left_To_Right,
 		Right_To_Left,
 	} Walking_State;
@@ -9473,7 +9473,7 @@ DECLARE_SCRIPT(M01_GDI_Escort_Conversation_Controller_GDI, "")//103396
 
 DECLARE_SCRIPT(M01_CHURCH_Chinook_Spawned_Soldier01_GDI, "")
 {
-	typedef enum {
+	typedef enum : int {
 		ESCORTING,
 		NOT_ESCORTING,
 		
@@ -9762,7 +9762,7 @@ DECLARE_SCRIPT(M01_CHURCH_Chinook_Spawned_Soldier01_GDI, "")
 
 DECLARE_SCRIPT(M01_CHURCH_Chinook_Spawned_Soldier02_GDI, "")
 {
-	typedef enum {
+	typedef enum : int {
 		ESCORTING,
 		NOT_ESCORTING,
 		
@@ -10029,7 +10029,7 @@ DECLARE_SCRIPT(M01_CHURCH_Chinook_Spawned_Soldier02_GDI, "")
 
 DECLARE_SCRIPT(M01_COMM_Chinook_Spawned_Soldier_GDI, "")
 {
-	typedef enum {
+	typedef enum : int {
 		ESCORTING,
 		NOT_ESCORTING,
 		

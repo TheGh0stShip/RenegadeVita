@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev250 — 2026-12-16
+
+The ARM save-width mismatch is corrected for the 23 identified fields.
+The host walk agrees on size for all 2,232 effective stock PC registrations.
+Review the 82 extra fields, duplicate IDs and semantics before claiming
+cross-platform save compatibility. The separate 23 unresolved attachments
+and 26 additional callback overrides remain open.
+
+The M01 attachment probe loses a moving sound even with a listener 0.05 units
+away. The camera still disables its second listener under the Vita guard.
+Both are open for dev251. No causal link to the dev197 PSTV freeze is known.
+
 ## Dev249 — 2026-12-16
 
 All registered script slots resolve in the ARM ELF. Runtime registration,

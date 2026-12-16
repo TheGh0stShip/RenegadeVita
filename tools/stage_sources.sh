@@ -1897,6 +1897,31 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m05-deadeye-rearm-alive-only.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m09-keycard-single-dist-loop.patch"
+# The PC autosave table stores mission enums as 32-bit ints. Check each
+# complete preimage before changing the 20 private enum declarations and
+# their registration path. Earlier one-byte Vita saves still load.
+test "$(sha256sum "$rv_stage/scripts/Mission01.cpp" | cut -d' ' -f1)" = \
+	"c492bcb4b802f1f24a14fc30af467672c940d69c62351c81274225ce599cf11a"
+test "$(sha256sum "$rv_stage/scripts/Mission03.cpp" | cut -d' ' -f1)" = \
+	"2674488facb5844ca7182f2c09ff3573ebf312e3e4de76a25485d90bb84d87c1"
+test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = \
+	"2e7bfadc6664b0c48614ba1e68ca51b1153cead0b7b0bef4ab96275ad4659cc0"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = \
+	"3572d6b803b933dc476cfb66d5755d2e0ae5ace3767cb9a2b37e039daa8475bc"
+test "$(sha256sum "$rv_stage/scripts/Toolkit_Triggers.cpp" | cut -d' ' -f1)" = \
+	"8afbd8dcf80298b796f29fed691b035fca6337b42e24b89982d35f31825582bb"
+test "$(sha256sum "$rv_stage/scripts/scripts.cpp" | cut -d' ' -f1)" = \
+	"22558a594370767c103e90490d1ec9c9c174e8371c8e4d958af402ee4cf398b0"
+test "$(sha256sum "$rv_stage/scripts/scripts.h" | cut -d' ' -f1)" = \
+	"21c9bd302689f4ed88941384f3986fbe669547aa50b93c0d7d329280c5024e9b"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = \
+	"c6c127c54ac6689703f62612206935da98bd870866148587e2e818a032f61985"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-autosave-enum-width.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-autosave-enum-dispatch.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-autosave-enum-reader.patch"
 # render-sort-v1 (RVSO1, default off): open the Vita renderer's pass-major
 # replay window around the world-space-mesh loop of Render_Objects only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

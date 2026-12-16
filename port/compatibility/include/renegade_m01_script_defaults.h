@@ -1,7 +1,7 @@
 #ifndef RENEGADE_M01_SCRIPT_DEFAULTS_H
 #define RENEGADE_M01_SCRIPT_DEFAULTS_H
 
-#include "../../../upstream/CnC_Renegade/Code/Scripts/scripts.h"
+#include "../../../staging/scripts/scripts.h"
 
 // The original MSVC script callback table supplied defaults on function
 // pointers. GCC does not apply them. These macros are scoped to Mission01.cpp.

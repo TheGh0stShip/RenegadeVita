@@ -318,7 +318,7 @@ DECLARE_SCRIPT(M00_Trigger_Zone_Entered_RMV, "Start_Now=1:int, Receive_Type=3:in
 
 	
 
-	typedef enum
+	typedef enum : int
 	{
 		ANYONE,
 		COMMANDO,
@@ -469,7 +469,7 @@ DECLARE_SCRIPT(M00_Trigger_Zone_Exited_RMV, "Start_Now=1:int, Receive_Type=4:int
 
 	
 
-	typedef enum
+	typedef enum : int
 	{
 		ANYONE,
 		COMMANDO,

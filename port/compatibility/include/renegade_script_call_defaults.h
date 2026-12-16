@@ -11,7 +11,7 @@
 
 /* Admit the original declarations before the call-site macros so unrelated
 ** methods such as ActionParamsStruct::Set_Animation remain untouched. */
-#include "../../../upstream/CnC_Renegade/Code/Scripts/scripts.h"
+#include "../../../staging/scripts/scripts.h"
 
 #define RENEGADE_SCRIPT_SELECT_4(_1, _2, _3, _4, NAME, ...) NAME
 #define RENEGADE_SCRIPT_SELECT_5(_1, _2, _3, _4, _5, NAME, ...) NAME

@@ -38,6 +38,20 @@ class IntegrationSourceInventoryTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             read_world_manifest(self.root)
 
+    def test_full_game_includes_building_and_economy_owners(self):
+        path = self.root / "cmake/A35MultiplayerBuildingSources.cmake"
+        path.write_text('set(RENEGADE_A35_MULTIPLAYER_BUILDING_SOURCES\n'
+                        ' ${RENEGADE_STAGE}/combat/refinerygameobj.cpp\n'
+                        ' # ${RENEGADE_STAGE}/combat/unused.cpp\n'
+                        ' ${RENEGADE_STAGE}/commando/vendor.cpp)\n'
+                        'set(UNRELATED ${RENEGADE_STAGE}/combat/other.cpp)\n')
+        self.write_cmake('list(APPEND RENEGADE_A31_INTERACTIVE_ORIGINAL_SOURCES\n'
+                         ' ${RENEGADE_A35_MULTIPLAYER_BUILDING_SOURCES})\n')
+        self.assertEqual(read_world_manifest(self.root),
+                         ["Code/Combat/refinerygameobj.cpp", "Code/Commando/vendor.cpp"])
+        self.write_cmake('${RENEGADE_STAGE}/commando/first.cpp\n')
+        self.assertEqual(read_world_manifest(self.root), ["Code/Commando/first.cpp"])
+
     def test_dsp_expansion_reports_helpers_and_only_actual_source_use(self):
         dsp = self.root / "upstream/CnC_Renegade/Code/Scripts/Scripts.dsp"
         dsp.parent.mkdir(parents=True)

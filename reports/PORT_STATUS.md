@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## A3.5-dev250 — 2026-12-16
+
+The native mission scripts now save 23 enum fields at the PC width and read
+both four-byte and earlier one-byte records. The original host factories and
+streams passed their [save tests](DEV250_MISSION_SAVES.md). The ARM build
+completed 697 steps and the installed Vita3K executable matches the VPK.
+No launch. A3.1.4 remains the accepted physical M00 baseline.
+
+Next restore sound tracking for M01 moving objects and the camera's second
+listener. An isolated WWAudio probe reproduced a dropout. The dev197 PSTV
+freeze remains unexplained. Content gates remain at 6/10 with play tests held.
+
 ## A3.5-dev249 — 2026-12-16
 
 The map UI retains original WWUI owners. The host now builds

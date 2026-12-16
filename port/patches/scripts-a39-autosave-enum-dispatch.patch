@@ -1,0 +1,62 @@
+--- a/scripts.h
++++ b/scripts.h
+@@ -44,0 +45 @@
++#include <type_traits>
+@@ -48,0 +50,4 @@
++
++// Only enum registrations use this Combat loader. ScriptCommands and
++// ScriptClass keep the original callback slots and argument types.
++void Load_Script_Enum( ScriptLoader & loader, int size, void * data );
+@@ -54 +59,2 @@
+-	ScriptVariableClass( void * data_ptr, int data_size, int id, ScriptVariableClass * next ) :
++	using Loader = void (*)(ScriptLoader &, int, void *);
++	ScriptVariableClass( void * data_ptr, int data_size, int id, ScriptVariableClass * next, Loader load ) :
+@@ -57,0 +64 @@
++		LoadField( load ),
+@@ -62,0 +70 @@
++	Loader Get_Loader() const { return LoadField; }
+@@ -67,2 +75,5 @@
+-	int							DataSize;
+-	int							ID;
++	// Registration already checks both microchunk byte limits. Use the
++	// remaining space for the optional decoder without growing ARM nodes.
++	unsigned char DataSize;
++	unsigned char ID;
++	Loader LoadField;
+@@ -161 +172,13 @@
+-	void	Auto_Save_Variable( void * data_ptr, int data_size, int id );
++	void Auto_Save_Variable( void * data_ptr, int data_size, int id,
++	                         ScriptVariableClass::Loader load = nullptr );
++
++	template<class T> void Auto_Save_Field(T *field, int id)
++	{
++		if constexpr (std::is_enum<T>::value) {
++			static_assert(sizeof(T) == 4 && std::is_same<typename std::underlying_type<T>::type, int>::value,
++				"Saved mission enums must use the original 32-bit int representation");
++			Auto_Save_Variable(field, sizeof(T), id, Load_Script_Enum);
++		} else {
++			Auto_Save_Variable(field, sizeof(T), id);
++		}
++	}
+@@ -230 +253 @@
+-#define SAVE_VARIABLE( x, id )		Auto_Save_Variable( &x, sizeof( x ), id )
++#define SAVE_VARIABLE( x, id )		Auto_Save_Field( &(x), id )
+--- a/scripts.cpp
++++ b/scripts.cpp
+@@ -651 +651,3 @@
+-							Commands->Load_Data(loader, var->Get_Data_Size(), var->Get_Data_Ptr() );
++							auto load = var->Get_Loader();
++							if (load == nullptr) load = Commands->Load_Data;
++							load(loader, var->Get_Data_Size(), var->Get_Data_Ptr());
+@@ -673 +675,2 @@
+-void	ScriptImpClass::Auto_Save_Variable( void * data_ptr, int data_size, int id )
++void ScriptImpClass::Auto_Save_Variable( void * data_ptr, int data_size, int id,
++                                         ScriptVariableClass::Loader load )
+@@ -691 +694 @@
+-	if ( data_size > 250 ) {
++	if ( data_size < 0 || data_size > 250 ) {
+@@ -698,2 +701,2 @@
+-	AutoVariableList = new ScriptVariableClass( data_ptr, data_size, id, AutoVariableList );
+-}
++	AutoVariableList = new ScriptVariableClass( data_ptr, data_size, id, AutoVariableList, load );
++}

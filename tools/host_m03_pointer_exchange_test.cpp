@@ -6,6 +6,22 @@
 #include <memory>
 #include <type_traits>
 
+// This isolated fixture uses the cinematic test's in-memory ScriptLoader.
+// Mission03 registers two enum fields even when testing unrelated callbacks.
+// Combat's real loader is exercised by the full script autosave probe.
+void Load_Script_Enum(ScriptLoader &loader, int size, void *data)
+{
+    const auto &bytes = loader.chunks.at(loader.chunk).fields.at(loader.field).bytes;
+    assert(data && size == 4 && (bytes.size() == 1 || bytes.size() == 4));
+    int32_t value = 0;
+    if (bytes.size() == 1) {
+        value = bytes[0] < 128 ? bytes[0] : int(bytes[0]) - 256;
+    } else {
+        memcpy(&value, bytes.data(), sizeof(value));
+    }
+    memcpy(data, &value, sizeof(value));
+}
+
 template<class Slot, class Callback>
 static void SetCommand(Slot &slot, Callback callback)
 {
@@ -25,6 +41,16 @@ static int Conversations;
 
 int main()
 {
+    ScriptSaver saved;
+    saved.chunks.push_back({1, {{1, {0xff}}, {2, {4, 0, 0, 0}}}});
+    ScriptLoader reader(saved);
+    int32_t state = 0;
+    Load_Script_Enum(reader, sizeof(state), &state);
+    assert(state == -1);
+    ++reader.field;
+    Load_Script_Enum(reader, sizeof(state), &state);
+    assert(state == 4);
+
     static_assert(sizeof(void*)>sizeof(int),"This regression requires the LP64 host");
     ScriptCommands commands={};
     SetCommand(commands.Get_ID, [](GameObject *object) { return object==Soldier ? 1 : 2; });

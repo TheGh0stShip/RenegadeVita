@@ -1,0 +1,5 @@
+--- a/weaponview.cpp
++++ b/weaponview.cpp
+@@ -235 +235 @@
+-	bool weapon_view_enabled = false;
++	int weapon_view_enabled = 0; // Match WeaponViewEnabled in the original writer.

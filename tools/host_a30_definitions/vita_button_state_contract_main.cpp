@@ -1,6 +1,7 @@
 #include "renegade_vita_button_state_contract.h"
 
 #include <stdio.h>
+#include <initializer_list>
 
 namespace {
 
@@ -52,6 +53,31 @@ int main()
 	Check(Advance_Button_State(BUTTON_HELD, false) == BUTTON_RELEASED &&
 		Advance_Button_State(BUTTON_RELEASED, false) == 0U,
 		"focus loss or disconnect clearing reaches up", checks, failures);
+
+	BufferedKeyboard<256> keyboard;
+	char keys[256] = {};
+	auto key = [&](unsigned i, bool pressed) {
+		keys[i] = static_cast<char>(keyboard.Advance(i, static_cast<uint8_t>(keys[i]), pressed));
+		return keys[i];
+	};
+	for (unsigned i : {0U, 57U, 255U}) {
+		Check(key(i, true) == (BUTTON_HIT | BUTTON_HELD),
+			"initial keyboard press", checks, failures);
+	}
+	key(57, true);
+	keyboard.Flush(keys);
+	keyboard.Flush(keys);
+	Check(keys[57] == 0 && key(57, true) == 0 && key(57, true) == 0,
+		"held key cannot retrigger across repeated flush", checks, failures);
+	Check(key(18, true) == (BUTTON_HIT | BUTTON_HELD) && key(18, true) == BUTTON_HELD,
+		"new press on a different key", checks, failures);
+	Check(key(0, false) == BUTTON_RELEASED && key(0, false) == 0 && key(255, true) == 0,
+		"independent blocked keys at both boundaries", checks, failures);
+	Check(key(57, false) == BUTTON_RELEASED && key(57, false) == 0 &&
+		key(57, true) == (BUTTON_HIT | BUTTON_HELD),
+		"release and fresh press after flush", checks, failures);
+	Check(Advance_Button_State(0, true) == (BUTTON_HIT | BUTTON_HELD),
+		"polled joystick still sees a fresh down after clear", checks, failures);
 
 	printf("A3.5 Vita button-state contract: %s (%u checks, %u failures)\n",
 		failures == 0U ? "PASS" : "FAIL", checks, failures);

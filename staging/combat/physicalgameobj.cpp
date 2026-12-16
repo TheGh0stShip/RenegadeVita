@@ -532,7 +532,14 @@ bool	PhysicalGameObj::Load( ChunkLoadClass &cload )
 				break;
 								
 			case CHUNKID_ANIM_CONTROL:
-				Set_Animation( NULL );  // Build AnimControl
+				// PhysObj is still a saved ID. Do not query its model until
+				// remapping. Preserve the soldier's existing human controller
+				// and its virtual stop callback.
+				if (As_SoldierGameObj() != NULL) {
+					Set_Animation( NULL );
+				} else if (AnimControl == NULL) {
+					Set_Anim_Control( new SimpleAnimControlClass );
+				}
 				if (AnimControl == NULL || !AnimControl->Load(cload)) loaded = false;
 				break;
 

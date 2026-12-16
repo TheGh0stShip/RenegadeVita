@@ -232,7 +232,7 @@ bool	WeaponViewClass::Load( ChunkLoadClass &cload )
 	bool enabled_seen = false;
 	bool loaded = true;
 	uint32 hands_token = 0U;
-	bool weapon_view_enabled = false;
+	int weapon_view_enabled = 0; // Match WeaponViewEnabled in the original writer.
 
 	while (cload.Open_Chunk()) {
 		switch(cload.Cur_Chunk_ID()) {

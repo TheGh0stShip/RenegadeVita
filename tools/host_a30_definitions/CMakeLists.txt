@@ -1105,9 +1105,18 @@ if(NOT CMAKE_CROSSCOMPILING)
   endforeach()
   target_sources(a31_interactive_runtime PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/script_autosave_probe.cpp)
+    ${CMAKE_CURRENT_LIST_DIR}/script_autosave_probe.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/mission_conversation_probe.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/mission_mode_probe.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/mission_startup_probe.cpp)
+  if(RENEGADE_HOST_ORIGINAL_AUDIO)
+    target_sources(a31_interactive_runtime PRIVATE
+      ${CMAKE_CURRENT_LIST_DIR}/vehicle_animation_load_probe.cpp)
+  endif()
   # The released ScriptCommands function pointers use MSVC defaults.
   set_source_files_properties(m01_reinforcements_probe.cpp script_autosave_probe.cpp
+    mission_conversation_probe.cpp mission_mode_probe.cpp mission_startup_probe.cpp
+    vehicle_animation_load_probe.cpp
     PROPERTIES COMPILE_OPTIONS "-fpermissive")
   # Drive original TimeManager's capture-rate override without recording video.
   target_link_options(a31_interactive_runtime PRIVATE

@@ -55,6 +55,7 @@ float g_vita_camera_residual[2] = {};
 RenegadeVitaInput::SelectTap g_select_tap;
 RenegadeVitaInput::CrouchLatch g_crouch_latch;
 RenegadeVitaInput::CrouchContextGate g_crouch_context_gate;
+RenegadeVitaInput::BufferedKeyboard<DirectInput::NUM_KEYBOARD_BUTTONS> g_keyboard;
 bool g_select_capture_enabled = false;
 
 #if !defined(RENEGADE_HOST_ABI_TEST)
@@ -449,12 +450,6 @@ void Apply_Replay_Sample(SceCtrlData &controller)
 }
 #endif
 
-void Set_Button(char *buttons, int index, bool pressed)
-{
-	buttons[index] = static_cast<char>(RenegadeVitaInput::Advance_Button_State(
-		static_cast<uint8_t>(buttons[index]), pressed));
-}
-
 void Set_Virtual_Key(int key, bool pressed)
 {
 	if (key >= 0 && key < 256) RenegadeVitaWWUIKeyState[key] = pressed ? 0x80 : 0x00;
@@ -523,6 +518,7 @@ void Renegade_Vita_Input_Route_Set_Gameplay_Active(bool active, uint32_t frame_i
 void DirectInput::Init(void)
 {
 	Flush();
+	g_keyboard = {};
 	memset(&g_vita_input_telemetry, 0, sizeof(g_vita_input_telemetry));
 #if !defined(RENEGADE_HOST_ABI_TEST)
 	g_select_capture_enabled = Is_Regular_File(
@@ -559,7 +555,7 @@ void DirectInput::Flush(void)
 	g_select_tap.Reset();
 	g_crouch_latch.Reset();
 	g_crouch_context_gate.Reset();
-	memset(DIKeyboardButtons, 0, sizeof(DIKeyboardButtons));
+	g_keyboard.Flush(DIKeyboardButtons);
 	memset(DIMouseButtons, 0, sizeof(DIMouseButtons));
 	memset(DIJoystickButtons, 0, sizeof(DIJoystickButtons));
 	memset(DIMouseAxis, 0, sizeof(DIMouseAxis));
@@ -584,6 +580,12 @@ void DirectInput::Read(void)
 	memset(DIMouseAxis, 0, sizeof(DIMouseAxis));
 #if !defined(RENEGADE_HOST_ABI_TEST)
 	SceCtrlData controller = {};
+	auto Set_Button = [](char *buttons, int index, bool pressed) {
+		const uint8_t previous = static_cast<uint8_t>(buttons[index]);
+		buttons[index] = static_cast<char>(buttons == DIKeyboardButtons
+			? g_keyboard.Advance(index, previous, pressed)
+			: RenegadeVitaInput::Advance_Button_State(previous, pressed));
+	};
 	if (!Captured || sceCtrlPeekBufferPositive(0, &controller, 1) <= 0) {
 		// A lost controller/focus must not leave an original action logically
 		// held. Flush also clears UI virtual keys and analog deltas.

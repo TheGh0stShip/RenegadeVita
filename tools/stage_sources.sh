@@ -1936,6 +1936,23 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwaudio" -p1 < "$rv_root/port/patches/wwaudio-a39-moving-listeners.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-camera-listener.patch"
+# A synchronous script reset replaces the active conversation list.
+test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = \
+	"8da173326eb49f98421b62b836df1f63317f485b593917da7cc8fa2bc1b1b1e4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-conversation-preemption.patch"
+# Vehicle animation state loads before physics pointer remapping. Discarded vehicles may have no resolved model.
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.cpp" | cut -d' ' -f1)" = \
+	"ef50f3295e1fb74fe71f9a46f3502cfcdab4d611813314cfd40ad366d43fc5ad"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = \
+	"0f7119b519bf8ac32a4dd2432ff2299f8d818fb4bd3d16dd9cf223a5c80c3625"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-vehicle-animation-load-order.patch"
+# Read the original four-byte first-person view state in player saves.
+test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = \
+	"533aeb7df120e97f9667a74ff6351062bbefa860a637e2907b593e9c3740f437"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-player-view-save.patch"
 # render-sort-v1 (RVSO1, default off): open the Vita renderer's pass-major
 # replay window around the world-space-mesh loop of Render_Objects only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -2003,6 +2020,11 @@ test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
 	"c19cc7fbee0086e43d59fb222f309f71908530c18a2d8641fba390218ee3113a"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-level-data-not-player-save.patch"
+# LevelEdit omits the game-only history field on first load.
+test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
+	"5a93e29e2ab087078c092940ceae91da81a07de16f703196c4e4140428d8ba2f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-editor-startup.patch"
 # Keep optional tutorial instrumentation after all Combat correctness patches.
 # RVPF1 (pathfind-cost-v1.flag) bit 0: skip SoldierGameObj's per-frame
 # personal-space probe while the soldier is not ghosted, where the original

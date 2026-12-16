@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev252 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev252 recovered startup callbacks for 27/27 isolated retail records and
+restored six vehicle animations. The host passed 72 ASan/UBSan probes with
+leak checking, 1,689 Python tests and 582 canonical checks. The 697-step ARM
+package and Vita3K installation verified. No launch. The latest paired VDB
+check could not reach the Vita. Keep integrated play held.
+
+Next verify mixer timing across loop boundaries. The 49 M01 looping files
+showed fractional drift on the host. The M13 cached effect experiment could
+not establish an emitter defect because its objects lacked visible emitters.
+
 ## Dev251 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

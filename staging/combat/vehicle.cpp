@@ -516,7 +516,10 @@ VehicleGameObj::~VehicleGameObj()
 		REF_PTR_RELEASE(CachedEngineSound);
 	}
 
-	Release_Turret_Bones();
+	// A discarded load may have no resolved physics object or model.
+	if (Peek_Physical_Object() != NULL) {
+		Release_Turret_Bones();
+	}
 
 	Shutdown_Wheel_Effects();
 }

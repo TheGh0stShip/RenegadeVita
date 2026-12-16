@@ -27,4 +27,28 @@ inline uint8_t Advance_Button_State(uint8_t previous_state, bool pressed)
 	return transition_table[index];
 }
 
+// The PC keyboard consumed buffered edges. Flushing its state did not
+// enqueue another key-down for a key that was already held. Remember those
+// keys until a sampled release, even if several flushes occur in between.
+template<unsigned Count>
+struct BufferedKeyboard {
+	bool waiting[Count] = {};
+
+	void Flush(char (&buttons)[Count])
+	{
+		for (unsigned i = 0; i < Count; ++i) {
+			if ((buttons[i] & BUTTON_HELD) != 0) waiting[i] = true;
+			buttons[i] = 0;
+		}
+	}
+
+	uint8_t Advance(unsigned index, uint8_t previous, bool pressed)
+	{
+		if (!waiting[index]) return Advance_Button_State(previous, pressed);
+		if (pressed) return 0U;
+		waiting[index] = false;
+		return BUTTON_RELEASED;
+	}
+};
+
 } // namespace RenegadeVitaInput

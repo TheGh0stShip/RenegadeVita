@@ -1,0 +1,20 @@
+--- a/physicalgameobj.cpp
++++ b/physicalgameobj.cpp
+@@ -535 +535,8 @@
+-				Set_Animation( NULL );  // Build AnimControl
++				// PhysObj is still a saved ID. Do not query its model until
++				// remapping. Preserve the soldier's existing human controller
++				// and its virtual stop callback.
++				if (As_SoldierGameObj() != NULL) {
++					Set_Animation( NULL );
++				} else if (AnimControl == NULL) {
++					Set_Anim_Control( new SimpleAnimControlClass );
++				}
+--- a/vehicle.cpp
++++ b/vehicle.cpp
+@@ -519 +519,4 @@
+-	Release_Turret_Bones();
++	// A discarded load may have no resolved physics object or model.
++	if (Peek_Physical_Object() != NULL) {
++		Release_Turret_Bones();
++	}

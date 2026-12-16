@@ -1032,8 +1032,15 @@ bool	CombatManager::Load( ChunkLoadClass &cload )
 		cload.Close_Chunk();
 	}
 
-	const uint32 required_values = is_first_load ? 125U : 255U;
-	loaded = loaded && star_seen && variables_seen && loaded_values == required_values && !cload.Has_Error();
+	// LevelEdit builds Save with PARAM_EDITING_ON, so its first-load
+	// records omit history. Game-written records may include it. Both
+	// forms reset history below. Resuming a player save still needs it.
+	constexpr uint32 editor_values = 1U | 4U | 8U | 16U | 32U;
+	constexpr uint32 history_bit = 64U;
+	const bool values_complete = is_first_load
+		? (loaded_values & ~history_bit) == editor_values
+		: loaded_values == 255U;
+	loaded = loaded && star_seen && variables_seen && values_complete && !cload.Has_Error();
 	if (!loaded) return false;
 
 	IsFirstLoad = is_first_load;

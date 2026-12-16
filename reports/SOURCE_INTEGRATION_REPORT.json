@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev251",
+  "milestone": "A3.5-dev252",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,7 +783,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 640,
+  "patch_count": 644,
   "mechanically_patched_upstream_files": 648,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -7687,6 +7687,34 @@
       ]
     },
     {
+      "path": "port/patches/combat-a39-conversation-preemption.patch",
+      "stage_directory": "combat",
+      "sha256": "5e0ef48d54a20faa03226602ace94b837543d5a183bbf1a9a65fb1a7c6d0c10f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-vehicle-animation-load-order.patch",
+      "stage_directory": "combat",
+      "sha256": "932a93a9f5c78abd6932e723819a857f1b7de7b9e91873fc828436cb785752bc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physicalgameobj.cpp",
+        "vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-player-view-save.patch",
+      "stage_directory": "combat",
+      "sha256": "710237024ed239d6fe8894d93b43165a6d79ed7dc1c8783ce1cc1b5869e5a6f6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "weaponview.cpp"
+      ]
+    },
+    {
       "path": "port/patches/wwphys-tut1-render-sort.patch",
       "stage_directory": "wwphys",
       "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291",
@@ -7770,6 +7798,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-editor-startup.patch",
+      "stage_directory": "combat",
+      "sha256": "2428a1f457f1a1392f6ac59ff5f9114ad61e0a96e18b37f60a4317ad64207d06",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat.cpp"
       ]
     },
     {

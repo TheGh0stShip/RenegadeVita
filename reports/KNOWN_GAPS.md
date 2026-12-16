@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev252 — 2026-12-16
+
+The isolated tests establish first-load and view-state behavior only.
+They cannot prove a whole mission or PC save round trip. The historical
+dev197 freeze remains unexplained. VDB returned no route on the latest
+status check. No new physical evidence. Keep the 23 script items open.
+
 ## Dev251 — 2026-12-16
 
 The reproduced M01 moving-attachment dropout is fixed in isolated host

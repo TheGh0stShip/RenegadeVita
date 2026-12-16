@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## A3.5-dev252 — 2026-12-16
+
+[Dev252](DEV252_MISSION_STARTUP.md) restores first-load script startup for
+all 27 stock level records in an isolated host test. It fixes first-person
+view saves, vehicle animation loading, tutorial conversation replacement,
+mission-mode filtering and held input after a flush. The native package
+installed in Vita3K with a matching SELF. No launch or deployment.
+
+A3.1.4 remains the accepted M00 baseline. VDB could not reach the paired
+device on the latest check. The next investigated issue is loop timing
+in the original audio provider. Play remains held with 23 script items open.
+
 ## A3.5-dev251 — 2026-12-16
 
 [Dev251](DEV251_MOVING_SOUND.md) restores the camera's secondary listener

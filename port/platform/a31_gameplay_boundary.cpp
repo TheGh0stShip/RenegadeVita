@@ -38,6 +38,7 @@
 #include "backgroundmgr.h"
 #include "ccamera.h"
 #include "combat.h"
+#include "gametype.h"
 #include "activeconversation.h"
 #include "conversation.h"
 #include "conversationmgr.h"
@@ -419,6 +420,11 @@ class A31VitaCombatMiscHandler final : public CombatMiscHandlerClass {
 public:
 	virtual void Mission_Complete(bool success)
 	{
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		// Match CombatGameMiscHandlerClass before latching either result.
+		// Practice and multiplayer use their own round-ending paths.
+		if (!IS_MISSION) return;
+#endif
 		g_mission_completion_latch.Mission_Complete(success);
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 		if (!success) cGod::Mission_Failed();

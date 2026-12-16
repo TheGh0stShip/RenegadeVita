@@ -958,6 +958,12 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 #if !defined(__vita__)
 int Run_M01_Reinforcements_Probe();
 int Run_Script_Autosave_Probe();
+int Run_Conversation_Reset_Probe();
+int Run_Mission_Mode_Probe();
+int Run_Mission_Startup_Probe();
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+int Run_Vehicle_Animation_Probe();
+#endif
 #endif
 
 int main(int argc, char **argv)
@@ -967,6 +973,12 @@ int main(int argc, char **argv)
 		return Run_M01_Reinforcements_Probe();
 	if (argc == 2 && strcmp(argv[1], "--script-autosave-selftest") == 0)
 		return Run_Script_Autosave_Probe();
+	if (argc == 2 && strcmp(argv[1], "--conversation-reset-selftest") == 0)
+		return Run_Conversation_Reset_Probe();
+	if (argc == 2 && strcmp(argv[1], "--mission-mode-selftest") == 0)
+		return Run_Mission_Mode_Probe();
+	if (argc == 2 && strcmp(argv[1], "--mission-startup-selftest") == 0)
+		return Run_Mission_Startup_Probe();
 #endif
 #if defined(RENEGADE_ORIGINAL_SORTING) && defined(RENEGADE_HOST_ABI_TEST)
 	if (argc == 3 && strcmp(argv[1], "--sorting-selftest") == 0) {
@@ -1056,6 +1068,8 @@ int main(int argc, char **argv)
 		return AudioReleaseProbe::Run_Continuous_Removal();
 	if (argc == 2 && strcmp(argv[1], "--audio-scene-motion-selftest") == 0)
 		return AudioReleaseProbe::Run_Scene_Motion();
+	if (argc == 2 && strcmp(argv[1], "--vehicle-animation-load-selftest") == 0)
+		return Run_Vehicle_Animation_Probe();
 	if (argc == 2 && strcmp(argv[1], "--audio-camera-listener-selftest") == 0)
 		return AudioReleaseProbe::Run_Camera_Listener();
 #endif

@@ -1,4 +1,40 @@
 {
+  "dev252_20261216": {
+    "candidate": "A3.5-dev252",
+    "arm_steps": 697,
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "9aba9befd10bf43f1ef59e1887103f64cd7eba94dfe4f71be75ad9d640d41bdc",
+    "patch_inventory_sha256": "f051658f152e35dd623aa0e37ec76f979ba5c988d24b75c52eb07722e85bd843",
+    "canonical_tests": {
+      "passed": 582,
+      "skipped": 0
+    },
+    "retail_free_host": {
+      "asan_ubsan": 72
+    },
+    "integrated_host_log": "retained dev211",
+    "linked_script_factories": 1636,
+    "linked_script_slots": 40900,
+    "script_link_sha256": "84cd0ca22b3ec5564941f4213736cd8dfce20dd7b5cce5264c84afe8fdf242fa",
+    "elf_sha256": "06dd691954f6bf23106b7e9dc96aa052eb54b6b1130b37b9d03afb8aebcc6c4f",
+    "map_sha256": "bb6a8120202c509b671f0603afcd88225d997962c318ca2bf40f1504d287e89c",
+    "vpk_sha256": "2118fdadc4ad8ded9ba91b1b37847968d231e0a27cb0d3dc4066e4f82f6de6b1",
+    "self_sha256": "08a0635aaf94e6b01fb42ed705debd7f515e9f276155116f312d5148c9c19c7e",
+    "manifest": "A3.5-dev252-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "HELD",
+    "host_isolated_editor_records": 27,
+    "host_isolated_vehicle_records": 6,
+    "ordered_patches": 644,
+    "python_contracts": 1689
+  },
   "dev251_20261216": {
     "candidate": "A3.5-dev251",
     "arm_steps": 697,

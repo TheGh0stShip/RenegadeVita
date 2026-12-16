@@ -1140,6 +1140,7 @@ ConversationMgrClass::Think (void)
 		bool release_key_conv = false;
 		int index = ActiveConversationList.Count ();
 		while (index --) {
+			bool reset = false;
 			ActiveConversationClass *active_conversation = ActiveConversationList[index];
 			if (active_conversation != NULL) {
 				active_conversation->Add_Ref ();
@@ -1157,8 +1158,10 @@ ConversationMgrClass::Think (void)
 				// notify scripts which synchronously reset or start conversations.
 				// Do not delete a newly chained conversation by using a stale index.
 				//
+				reset = true;
 				for (int remove_index = 0; remove_index < ActiveConversationList.Count (); remove_index ++) {
 					if (ActiveConversationList[remove_index] == active_conversation) {
+						reset = false;
 						ActiveConversationList.Delete (remove_index);
 						// Release list ownership; retain the local callback guard below.
 						active_conversation->Release_Ref ();
@@ -1173,6 +1176,11 @@ ConversationMgrClass::Think (void)
 			}
 			if (active_conversation != NULL) {
 				REF_PTR_RELEASE (active_conversation);
+			}
+			// A synchronous reset removed the guarded conversation. The old
+			// indices and key priority no longer describe the replacement list.
+			if (reset) {
+				break;
 			}
 		}
 	}

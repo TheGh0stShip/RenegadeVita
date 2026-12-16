@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev251 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev251 restores moving sound and the secondary camera listener. Five close
+M01 trials recovered the full sample output. The distant control stayed
+silent. 68 sanitized host probes, 582 canonical checks and 697 ARM steps
+passed. Vita3K installed the matching SELF without launch. Next address
+tutorial dialogue replacement, button flush and mission mode. The 23 open
+script items still hold play. Remote CI on 621bee0 stalled at SDK image
+acquisition on both attempts. Local ARM and sanitizer results are separate.
+
 ## Dev250 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

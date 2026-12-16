@@ -1054,6 +1054,10 @@ int main(int argc, char **argv)
 		return AudioReleaseProbe::Run_Completed_Sounds();
 	if (argc == 2 && strcmp(argv[1], "--audio-continuous-removal-selftest") == 0)
 		return AudioReleaseProbe::Run_Continuous_Removal();
+	if (argc == 2 && strcmp(argv[1], "--audio-scene-motion-selftest") == 0)
+		return AudioReleaseProbe::Run_Scene_Motion();
+	if (argc == 2 && strcmp(argv[1], "--audio-camera-listener-selftest") == 0)
+		return AudioReleaseProbe::Run_Camera_Listener();
 #endif
 	if (argc == 2 && strcmp(argv[1], "--local-session-selftest") == 0)
 		return Validate_Local_Session_Boundaries();

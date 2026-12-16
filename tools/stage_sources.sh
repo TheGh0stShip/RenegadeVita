@@ -1922,6 +1922,20 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-autosave-enum-dispatch.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-autosave-enum-reader.patch"
+# Position WWAudio emitters before collection and restore the original
+# camera listener on targets that link the live audio engine.
+test "$(sha256sum "$rv_stage/wwaudio/SoundScene.cpp" | cut -d' ' -f1)" = \
+	"106dc3c1d92d043a24fd16bf0c4d9d94fc67c6a38c3ffd49f931b8bb8d56e277"
+test "$(sha256sum "$rv_stage/wwaudio/Sound3D.cpp" | cut -d' ' -f1)" = \
+	"afba2c06a887e323ef71155fa37b308eacd7a2608a3acf138420875940059193"
+test "$(sha256sum "$rv_stage/wwaudio/SoundPseudo3D.cpp" | cut -d' ' -f1)" = \
+	"e9c2084b301286efc35b31199b1900a3b6bce009e546196756ada7dc1d833a19"
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = \
+	"4030b722d86b681cd77c60c09d23ea84a1f1a3a366e071d4652bef0f09144b65"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwaudio" -p1 < "$rv_root/port/patches/wwaudio-a39-moving-listeners.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-camera-listener.patch"
 # render-sort-v1 (RVSO1, default off): open the Vita renderer's pass-major
 # replay window around the world-space-mesh loop of Render_Objects only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

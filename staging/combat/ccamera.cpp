@@ -333,11 +333,8 @@ CCameraClass::CCameraClass() :
 	Set_Clip_Planes( NearClipPlane, FarClipPlane );
 	Set_View_Plane( DEG_TO_RAD( 90.0 ) );
 
-#if !defined(RENEGADE_VITA_PORT)
+#if !defined(RENEGADE_VITA_PORT) || defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 	SniperListener = new Listener3DClass;
-#else
-	// Vita's no-output audio boundary has no 3D listener implementation yet.
-	SniperListener = NULL;
 #endif
 
 	DefaultProfile = CCameraProfileClass::Find( "default" );
@@ -355,7 +352,7 @@ CCameraClass::~CCameraClass(void)
 	if (	SniperListener != NULL && WWAudioClass::Get_Instance() != NULL &&
 			WWAudioClass::Get_Instance()->Get_Sound_Scene() != NULL)
 	{
-		if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() != NULL ) {
+		if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() == SniperListener ) {
 			WWAudioClass::Get_Instance()->Get_Sound_Scene ()->Set_2nd_Listener( NULL );
 		}
 	}
@@ -542,6 +539,11 @@ bool	CCameraClass::Load( ChunkLoadClass &cload )
 	if ( HostModel != NULL ) {
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HostModel);
 
+	}
+
+	// Saves hold the mode and distance. The listener belongs to this camera.
+	if (!cload.Has_Error()) {
+		Set_Is_Star_Sniping(IsStarSniping);
 	}
 
 	return true;
@@ -1617,25 +1619,23 @@ void	CCameraClass::Cinematic_Sniper_Control( bool enabled, float zoom )
 
 void	CCameraClass::Set_Is_Star_Sniping( bool onoff )
 {
-	if (IsStarSniping != onoff) {
-
-		IsStarSniping = onoff;
-
-		//
-		//	Add or remove the sniper listener from the world
-		//
-		if ( SniperListener != NULL && WWAudioClass::Get_Instance() != NULL ) {
-			if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() != NULL ) {
-				WWAudioClass::Get_Instance()->Get_Sound_Scene()->Set_2nd_Listener( NULL );
-			} else {
-				WWAudioClass::Get_Instance()->Get_Sound_Scene()->Set_2nd_Listener( SniperListener );
-
-				//
-				//	Update the listener's position in the world
-				//
-				Update_Sniper_Listener_Pos();
+	// Reconcile the requested state even if a load already set the flag.
+	// Only detach our own listener when another camera has taken over.
+	WWAudioClass *audio = WWAudioClass::Get_Instance();
+	SoundSceneClass *scene = audio != NULL ? audio->Get_Sound_Scene() : NULL;
+	if (SniperListener != NULL && scene != NULL) {
+		if (onoff) {
+			Update_Sniper_Listener_Pos();
+			if (scene->Peek_2nd_Listener() == NULL) {
+				scene->Set_2nd_Listener(SniperListener);
 			}
+		} else if (scene->Peek_2nd_Listener() == SniperListener) {
+			scene->Set_2nd_Listener(NULL);
 		}
+	}
+
+	if (IsStarSniping != onoff) {
+		IsStarSniping = onoff;
 
 		if ( COMBAT_STAR ) {
 			Vector3 pos;

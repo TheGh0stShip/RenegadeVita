@@ -1,0 +1,53 @@
+--- a/ccamera.cpp
++++ b/ccamera.cpp
+@@ -336 +336 @@
+-#if !defined(RENEGADE_VITA_PORT)
++#if !defined(RENEGADE_VITA_PORT) || defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+@@ -338,3 +337,0 @@
+-#else
+-	// Vita's no-output audio boundary has no 3D listener implementation yet.
+-	SniperListener = NULL;
+@@ -358 +355 @@
+-		if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() != NULL ) {
++		if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() == SniperListener ) {
+@@ -546,0 +544,5 @@
++	// Saves hold the mode and distance. The listener belongs to this camera.
++	if (!cload.Has_Error()) {
++		Set_Is_Star_Sniping(IsStarSniping);
++	}
++
+@@ -1619,0 +1622,15 @@
++	// Reconcile the requested state even if a load already set the flag.
++	// Only detach our own listener when another camera has taken over.
++	WWAudioClass *audio = WWAudioClass::Get_Instance();
++	SoundSceneClass *scene = audio != NULL ? audio->Get_Sound_Scene() : NULL;
++	if (SniperListener != NULL && scene != NULL) {
++		if (onoff) {
++			Update_Sniper_Listener_Pos();
++			if (scene->Peek_2nd_Listener() == NULL) {
++				scene->Set_2nd_Listener(SniperListener);
++			}
++		} else if (scene->Peek_2nd_Listener() == SniperListener) {
++			scene->Set_2nd_Listener(NULL);
++		}
++	}
++
+@@ -1621 +1637,0 @@
+-
+@@ -1623,16 +1638,0 @@
+-
+-		//
+-		//	Add or remove the sniper listener from the world
+-		//
+-		if ( SniperListener != NULL && WWAudioClass::Get_Instance() != NULL ) {
+-			if ( WWAudioClass::Get_Instance()->Get_Sound_Scene()->Peek_2nd_Listener() != NULL ) {
+-				WWAudioClass::Get_Instance()->Get_Sound_Scene()->Set_2nd_Listener( NULL );
+-			} else {
+-				WWAudioClass::Get_Instance()->Get_Sound_Scene()->Set_2nd_Listener( SniperListener );
+-
+-				//
+-				//	Update the listener's position in the world
+-				//
+-				Update_Sniper_Listener_Pos();
+-			}
+-		}

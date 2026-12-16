@@ -1,5 +1,29 @@
 # M01 readiness (source/data evidence only)
 
+## Archived dev197 freeze revisited on 2026-12-16
+
+Local build/dev250-ci/transfer-evidence contains 8 and 5 verified extracts
+listed in batch-001-verified-files.json and Published-verified-files.json.
+All six local dist files match their archived SHA-256 manifest. The VPK
+hash is `b01c61f254edaeff1ce49e9d73424ac3c33e15ac6912023cff57c19d94304cdb`.
+The ELF hash is `8c48c10dd9420db49f22d0a42ca4575deff9dcef657490b1948b2b337a1e1201`.
+Runtime logs identify dev197 by label only. They lack embedded binary hashes.
+
+- Physical PSTV a35-dev197-m01-freeze-runtime.log ends with X1C_Intro.txt
+  pending 1.067 s, current 1.194 s. SHA-256
+  `29280d85dd7cc9398b8098d898c765b70db357fff7afb649cfacf32d1bec68f6`.
+  Four companion telemetry files record six frames and eight events.
+  Frame 1 took 4,169,698 µs including 1,559,547 simulation and 2,610,149
+  rendering. Frame 6 took 592,522 µs including 525,449 simulation and
+  67,070 rendering.
+- Vita3K runtime-before.log ends at the same pending time, current 1.167 s.
+  SHA-256 `23a94bc76e5231e92dff4250aed8d82ad2022604fd163acea6184d6f9c78cae7`.
+
+The two-command budget visible at the end has since been removed. Neither
+log nor the six frames identify the stall site. No matching video was
+present in these extracts. Dev251's [isolated audio fix](../DEV251_MOVING_SOUND.md)
+has no demonstrated causal link to this historical freeze.
+
 ## Dev249 reinforcement path, 2026-12-16
 
 Treat ordinary Hand of Nod reinforcements and the unresolved evacuation

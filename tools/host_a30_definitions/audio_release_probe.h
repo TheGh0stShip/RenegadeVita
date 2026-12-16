@@ -7,6 +7,12 @@
 #include "SoundScene.h"
 #include "LogicalSound.h"
 #include "Sound3D.h"
+#include "Listener.h"
+#include "nullrobj.h"
+#include "ccamera.h"
+#include "chunkio.h"
+#include "ramfile.h"
+#include "renegade_miles_runtime_stats.h"
 #include "renegade_miles_test.h"
 #include <algorithm>
 #include <vector>
@@ -93,7 +99,7 @@ inline int Run_Completed_Sounds() {
 	return destroyed == 2 && completed_callback_count == 7 ? 0 : 1;
 }
 
-inline int Run_Continuous_Removal() {
+inline std::vector<unsigned char> Loop_Wave() {
 	std::vector<unsigned char> wave(44 + 960, 0);
 	auto put = [&](size_t offset, uint32_t value, unsigned bytes) {
 		for (unsigned i = 0; i < bytes; ++i) wave[offset + i] = (value >> (8 * i)) & 255;
@@ -106,6 +112,11 @@ inline int Run_Continuous_Removal() {
 	std::memcpy(wave.data() + 36, "data", 4);
 	put(40, 960, 4);
 	for (size_t i = 44; i < wave.size(); i += 2) put(i, 4096, 2);
+	return wave;
+}
+
+inline int Run_Continuous_Removal() {
+	auto wave = Loop_Wave();
 	WWAudioClass audio(false);
 	audio.Initialize();
 	Sound3DClass *sound = audio.Create_3D_Sound("continuous_probe.wav", wave.data(), wave.size());
@@ -132,6 +143,184 @@ inline int Run_Continuous_Removal() {
 	ending->Stop();
 	ending->Release_Ref();
 	std::printf("audio_continuous_removal=%s\n", passed ? "passed" : "failed");
+	return passed ? 0 : 1;
+}
+
+inline int Run_Scene_Motion() {
+	auto wave = Loop_Wave();
+	WWAudioClass audio(false);
+	audio.Initialize();
+	SoundSceneClass *scene = audio.Get_Sound_Scene();
+	if (!scene) return 2;
+	int failures = 0;
+	auto check = [&](bool ok, const char *step) {
+		if (ok) return;
+		std::fprintf(stderr, "audio_scene_motion failed at %s\n", step);
+		++failures;
+	};
+	auto samples = [] {
+		RenegadeMilesRuntimeStats stats{};
+		Renegade_Miles_Get_Runtime_Stats(&stats);
+		return stats.active_samples;
+	};
+	auto audible = [&] {
+		int16_t out[512]{};
+		check(Renegade_Miles_Mix_For_Test(out, 256), "mix");
+		return std::any_of(std::begin(out), std::end(out), [](int16_t v) { return v != 0; });
+	};
+	for (int kind : {CLASSID_3D, CLASSID_PSEUDO3D}) {
+		auto *parent = new Null3DObjClass;
+		parent->Set_Position(Vector3(0, 0, 0));
+		scene->Set_Listener_Position(Vector3(0, 0, 0));
+		auto *sound = audio.Create_3D_Sound("motion.wav", wave.data(), wave.size(), kind);
+		if (!sound) { parent->Release_Ref(); return 2; }
+		check(sound->Get_Class_ID() == kind, "original 3D class");
+		sound->Set_Loop_Count(0);
+		sound->Set_DropOff_Radius(4.0f);
+		sound->Attach_To_Object(parent);
+		sound->Add_To_Scene();
+		for (float x : {12.0f, -16.0f, 32.0f}) {
+			parent->Set_Position(Vector3(x, 0, 0));
+			scene->Set_Listener_Position(Vector3(x + 0.25f, 0, 0));
+			audio.On_Frame_Update(17);
+			check(sound->Get_Position().X == x && !sound->Is_Sound_Culled(), "attached move");
+			check(samples() == 1 && audible(), "moving loop");
+		}
+		parent->Set_Position(Vector3(0, 0, 0));
+		audio.On_Frame_Update(16);
+		check(sound->Is_Sound_Culled() && !audible(), "leave radius");
+		audio.Push_Active_Sound_Page(WWAudioClass::PAGE_SECONDARY);
+		audio.Pop_Active_Sound_Page();
+		check(sound->Is_Playing() && samples() == 0 && !audible(), "offscreen resume");
+		audio.Allow_Sound_Effects(false);
+		audio.Allow_Sound_Effects(true);
+		check(samples() == 0, "offscreen effects re-enable");
+		auto *ear = new Listener3DClass;
+		ear->Set_Position(Vector3(0.5f, 0, 0));
+		scene->Set_2nd_Listener(ear);
+		audio.On_Frame_Update(16);
+		check(!sound->Is_Sound_Culled() && samples() == 1 && audible(), "auxiliary only");
+		for (float x : {2.0f, -0.5f, 0.25f, 3.0f}) {
+			scene->Set_Listener_Position(Vector3(x, 0, 0));
+			audio.On_Frame_Update(16);
+			float closest = (x == 0.25f ? 0.25f : 0.5f);
+			float expected = 1.0f - Vector3(closest, 0, 0).Quick_Length() / 4.0f;
+			check(sound->Get_Runtime_Priority() == expected, "nearest priority");
+			check(samples() == 1 && audible(), "one mixed voice");
+		}
+		scene->Set_2nd_Listener(nullptr);
+		ear->Release_Ref();
+		scene->Set_Listener_Position(Vector3(0, 0, 0));
+		audio.On_Frame_Update(16);
+		audio.Push_Active_Sound_Page(WWAudioClass::PAGE_SECONDARY);
+		check(samples() == 0, "paused");
+		audio.Pop_Active_Sound_Page();
+		check(samples() == 1 && audible(), "onscreen resume");
+		sound->Remove_From_Scene();
+		sound->Release_Ref();
+		parent->Release_Ref();
+		audio.On_Frame_Update(16);
+		check(samples() == 0, "cleanup");
+	}
+	// Check selection before the first playlist tick and after swapping ears.
+	// All three sources are in range of both listeners, with one exact tie.
+	struct PositionedSound : Sound3DClass {
+		explicit PositionedSound(const Sound3DClass &source) : Sound3DClass(source) {}
+		float Ear_X() const { return m_ListenerTransform.Get_Translation().X; }
+	};
+	auto *source = audio.Create_3D_Sound("selection.wav", wave.data(), wave.size());
+	if (!source) return 2;
+	for (bool fixed : {false, true}) {
+		auto *ear = new Listener3DClass;
+		ear->Set_Position(Vector3(1, 0, 0));
+		scene->Set_Listener_Position(Vector3(-1, 0, 0));
+		scene->Set_2nd_Listener(ear);
+		PositionedSound *voices[3]{};
+		for (int i = 0; i < 3; ++i) {
+			auto *voice = voices[i] = new PositionedSound(*source);
+			voice->Make_Static(fixed);
+			voice->Set_Loop_Count(0);
+			voice->Set_DropOff_Radius(4.0f);
+			voice->Set_Position(Vector3(float(i - 1), 0, 0));
+			voice->Add_To_Scene();
+			check(voice->Ear_X() == (i == 2 ? 1.0f : -1.0f), "initial listener");
+		}
+		if (fixed) scene->Re_Partition(Vector3(-500, -500, -500), Vector3(500, 500, 500));
+		for (int frame = 0; frame < 16; ++frame) {
+			const float primary = frame % 2 ? 1.0f : -1.0f;
+			scene->Set_Listener_Position(Vector3(primary, 0, 0));
+			ear->Set_Position(Vector3(-primary, 0, 0));
+			audio.On_Frame_Update(16);
+			check(voices[0]->Ear_X() == -1.0f && voices[1]->Ear_X() == primary &&
+			      voices[2]->Ear_X() == 1.0f, "nearest transform and primary tie");
+			check(samples() == 3 && audible(), "three overlapping voices");
+		}
+		for (auto *voice : voices) {
+			voice->Remove_From_Scene();
+			voice->Release_Ref();
+		}
+		scene->Set_2nd_Listener(nullptr);
+		ear->Release_Ref();
+		audio.On_Frame_Update(16);
+		check(samples() == 0, "overlap cleanup");
+	}
+	source->Release_Ref();
+	std::printf("audio_scene_motion failures=%d\n", failures);
+	return failures ? 1 : 0;
+}
+
+inline int Run_Camera_Listener() {
+	WWAudioClass audio(false);
+	audio.Initialize();
+	auto *scene = audio.Get_Sound_Scene();
+	if (!scene || scene->Peek_2nd_Listener()) return 2;
+	unsigned char bytes[4096]{};
+	int length = 0;
+	bool passed = true;
+	{
+		CCameraClass camera;
+		camera.Set_Transform(Matrix3D(Vector3(8, 9, 10)));
+		camera.Set_Sniper_Distance(2.0f);
+		camera.Set_Is_Star_Sniping(true);
+		auto *ear = scene->Peek_2nd_Listener();
+		passed &= ear && ear->Get_Position() == Vector3(8, 9, 8);
+		camera.Set_Transform(Matrix3D(Vector3(14, 2, 7)));
+		camera.Set_Is_Star_Sniping(true);
+		passed &= ear && scene->Peek_2nd_Listener() == ear && ear->Get_Position() == Vector3(14, 2, 5);
+		RAMFileClass file(bytes, sizeof(bytes));
+		if (!file.Open(FileClass::WRITE)) return 2;
+		ChunkSaveClass save(&file);
+		passed &= camera.Save(save) && !save.Has_Error();
+		length = file.Tell();
+		file.Close();
+		camera.Set_Is_Star_Sniping(false);
+		passed &= scene->Peek_2nd_Listener() == nullptr;
+	}
+	if (length < 8 || length > int(sizeof(bytes))) return 2;
+	{
+		CCameraClass camera;
+		camera.Set_Transform(Matrix3D(Vector3(1, 2, 3)));
+		RAMFileClass source(bytes, length);
+		if (!source.Open(FileClass::READ)) return 2;
+		ChunkLoadClass load(&source);
+		passed &= camera.Load(load) && !load.Has_Error();
+		source.Close();
+		auto *ear = scene->Peek_2nd_Listener();
+		passed &= camera.Is_Star_Sniping() && ear && ear->Get_Position() == Vector3(1, 2, 1);
+	}
+	passed &= scene->Peek_2nd_Listener() == nullptr;
+	auto *other = new Listener3DClass;
+	{
+		CCameraClass camera;
+		camera.Set_Is_Star_Sniping(true);
+		scene->Set_2nd_Listener(other);
+		camera.Set_Is_Star_Sniping(false);
+		passed &= scene->Peek_2nd_Listener() == other;
+	}
+	passed &= scene->Peek_2nd_Listener() == other;
+	scene->Set_2nd_Listener(nullptr);
+	other->Release_Ref();
+	std::printf("audio_camera_listener=%s\n", passed ? "passed" : "failed");
 	return passed ? 0 : 1;
 }
 

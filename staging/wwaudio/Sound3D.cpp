@@ -169,15 +169,16 @@ Sound3DClass::On_Frame_Update (unsigned int milliseconds)
 {
 	Matrix3D prev_tm = m_PrevTransform;
 
-	if (m_bDirty && (m_PhysWrapper != NULL)) {
-		m_Scene->Update_Sound (m_PhysWrapper);
-		m_bDirty = false;
+	// Dynamic primary-page sounds were positioned before scene collection.
+	// The other paths still need their own transform and bounds update.
+	if (m_Scene == NULL || m_PhysWrapper == NULL || m_IsStatic ||
+		WWAudioClass::Get_Instance ()->Get_Active_Sound_Page () != WWAudioClass::PAGE_PRIMARY) {
+		Apply_Auto_Position ();
+		if (m_bDirty && m_Scene != NULL && m_PhysWrapper != NULL) {
+			m_Scene->Update_Sound (m_PhysWrapper);
+			m_bDirty = false;
+		}
 	}
-
-	//
-	// Update the sound's position if its linked to a render object
-	//
-	Apply_Auto_Position ();
 
 	//
 	//	Make sure the transform is initialized
@@ -599,12 +600,8 @@ Sound3DClass::Initialize_Miles_Handle (void)
 void
 Sound3DClass::Allocate_Miles_Handle (void)
 {
-	//MMSLockClass lock;
-
-	//
-	// If we need to, get a play-handle from the audio system
-	//
-	if (m_SoundHandle == NULL) {
+	// Page resume and effects re-enable can request a culled voice.
+	if (!m_IsCulled && m_SoundHandle == NULL) {
 		Set_Miles_Handle ((MILES_HANDLE)WWAudioClass::Get_Instance ()->Get_3D_Sample (*this));
 	}
 

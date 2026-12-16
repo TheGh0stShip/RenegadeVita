@@ -244,7 +244,9 @@ SoundPseudo3DClass::Update_Pseudo_Pan (void)
 void
 SoundPseudo3DClass::Allocate_Miles_Handle (void)
 {
-	AudibleSoundClass::Allocate_Miles_Handle ();
+	if (!m_IsCulled) {
+		AudibleSoundClass::Allocate_Miles_Handle ();
+	}
 	return ;
 }
 

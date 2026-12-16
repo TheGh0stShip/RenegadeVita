@@ -1,5 +1,16 @@
 # Renegade Vita port status
 
+## A3.5-dev251 — 2026-12-16
+
+[Dev251](DEV251_MOVING_SOUND.md) restores the camera's secondary listener
+and keeps attached sounds audible as their WW3D objects move. The isolated
+M01 asset and 68 sanitized host probes passed. The 697-step ARM build
+installed in Vita3K with a matching executable. No launch or hardware change.
+
+Next restore tutorial dialogue after a scripted reset, keep held buttons
+from firing again after a flush and restrict mission results to campaign
+mode. A3.1.4 remains the accepted physical M00 baseline. Play is held.
+
 ## A3.5-dev250 — 2026-12-16
 
 The native mission scripts now save 23 enum fields at the PC width and read

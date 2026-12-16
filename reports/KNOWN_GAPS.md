@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev251 — 2026-12-16
+
+The reproduced M01 moving-attachment dropout is fixed in isolated host
+tests. Real listener motion, pan, lifetime and audible mix need hardware
+evidence. The archived dev197 PSTV stall has no proven cause. The last
+logged cinematic command alone cannot identify it. A3.1.4 remains the
+accepted M00 build. 23 script items remain open.
+
 ## Dev250 — 2026-12-16
 
 The ARM save-width mismatch is corrected for the 23 identified fields.

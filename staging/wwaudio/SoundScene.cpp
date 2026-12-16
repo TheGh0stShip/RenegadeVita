@@ -49,6 +49,17 @@
 
 DEFINE_AUTO_POOL(SoundSceneClass::AudibleInfoClass, 64);
 
+// Use the same distance and tie rule before the first scene update.
+static Listener3DClass *Nearest_Listener (Listener3DClass *primary, Listener3DClass *auxiliary,
+	const Vector3 &position)
+{
+	if (auxiliary != NULL && (auxiliary->Get_Position () - position).Length2 () <
+			(primary->Get_Position () - position).Length2 ()) {
+		return auxiliary;
+	}
+	return primary;
+}
+
 
 //////////////////////////////////////////////////////////////////////////////////
 //	Generic constants
@@ -281,14 +292,6 @@ SoundSceneClass::Collect_Audible_Sounds
 
 			AudibleInfoClass *audible_info = new AudibleInfoClass (sound_obj, length2);
 			list.Add (audible_info);
-
-			//
-			// Update this sound's runtime priority based on its distance
-			// from the sound emitter.
-			//
-			float length	= (pos - listener_pos).Quick_Length ();
-			float priority	= (length > 0) ? 1 - (length / radius) : 1.0F;
-			sound_obj->Set_Runtime_Priority (priority);
 		}
 	}
 
@@ -313,14 +316,6 @@ SoundSceneClass::Collect_Audible_Sounds
 
 			AudibleInfoClass *audible_info = new AudibleInfoClass (sound_obj, length2);
 			list.Add (audible_info);
-
-			//
-			// Update this sound's runtime priority based on its distance
-			// from the sound emitter.
-			//
-			float length	= (pos - listener_pos).Quick_Length ();
-			float priority	= (length > 0) ? 1 - (length / radius) : 1.0F;
-			sound_obj->Set_Runtime_Priority (priority);
 		}
 	}
 
@@ -341,6 +336,21 @@ void
 SoundSceneClass::On_Frame_Update (unsigned int milliseconds)
 {
 	WWPROFILE ("On_Frame_Update");
+
+	// Scene collection precedes the playlist tick. Move attached emitters
+	// and their grid bounds to this frame before testing either listener.
+	MultiListIterator<SoundCullObjClass> moving (&m_DynamicSounds);
+	for (moving.First (); !moving.Is_Done (); moving.Next ()) {
+		SoundCullObjClass *wrapper = moving.Peek_Obj ();
+		auto *sound = static_cast<AudibleSoundClass *> (wrapper->Peek_Sound_Obj ());
+		if (sound->Peek_Parent_Object () != NULL) {
+			sound->Apply_Auto_Position ();
+		}
+		if (sound->Is_Dirty ()) {
+			Update_Sound (wrapper);
+			sound->Set_Dirty (false);
+		}
+	}
 
 	COLLECTED_SOUNDS auxiliary_sounds;
 	COLLECTED_SOUNDS primary_sounds;
@@ -371,83 +381,44 @@ SoundSceneClass::On_Frame_Update (unsigned int milliseconds)
 	MultiListIterator<AudibleInfoClass> pri_iterator (&primary_sounds);
 	AUDIBLE_SOUND_LIST audible_sounds;
 
-	for (aux_iterator.First (); !aux_iterator.Is_Done (); aux_iterator.Next ()) {
+	// Remove_Current_Object advances the iterator. Unlink pooled records
+	// before returning them to the pool, and keep the primary on a tie.
+	for (aux_iterator.First (); !aux_iterator.Is_Done (); ) {
 		AudibleInfoClass *aux_info = aux_iterator.Peek_Obj ();
-
-		//
-		//	Loop through all the primary sounds and remove any
-		// that are 'overpowered' by the same sound in the
-		// other listener.
-		//
-		bool found = false;
-		for (pri_iterator.First (); !pri_iterator.Is_Done () && !found; pri_iterator.Next ()) {
+		bool removed = false;
+		for (pri_iterator.First (); !pri_iterator.Is_Done (); pri_iterator.Next ()) {
 			AudibleInfoClass *pri_info = pri_iterator.Peek_Obj ();
-
-			//
-			//	Is this sound in both lists?
-			//
-			found = (aux_info->sound_obj == pri_info->sound_obj);
-			if (found) {
-				if (aux_info->distance2 < pri_info->distance2) {
-					delete pri_info;
-					primary_sounds.Remove (pri_info);
-				} else {
-					delete aux_info;
-					auxiliary_sounds.Remove (aux_info);
-				}
+			if (aux_info->sound_obj != pri_info->sound_obj) {
+				continue;
 			}
+			if (aux_info->distance2 < pri_info->distance2) {
+				pri_iterator.Remove_Current_Object ();
+				delete pri_info;
+			} else {
+				aux_iterator.Remove_Current_Object ();
+				delete aux_info;
+				removed = true;
+			}
+			break;
+		}
+		if (!removed) {
+			aux_iterator.Next ();
 		}
 	}
 
-	//
-	//	Add the primary audible sounds into the master list
-	//
-	for (pri_iterator.First (); !pri_iterator.Is_Done (); pri_iterator.Next ()) {
-		AudibleInfoClass *pri_info = pri_iterator.Peek_Obj ();
-		audible_sounds.Add (pri_info->sound_obj);
-
-		//
-		//	Let the sound know what it's listener's position is
-		//
-		pri_info->sound_obj->Set_Listener_Transform (m_Listener->Get_Transform ());
-
-		//
-		//	Free the audible info object
-		//
-		pri_iterator.Remove_Current_Object ();
-		pri_iterator.Prev ();
-		delete pri_info;
-	}
-
-	//
-	//	Add the auxiliary audible sounds into the master list
-	//
-	for (aux_iterator.First (); !aux_iterator.Is_Done (); aux_iterator.Next ()) {
-		AudibleInfoClass *aux_info = aux_iterator.Peek_Obj ();
-		audible_sounds.Add (aux_info->sound_obj);
-
-		//
-		//	Let the sound know what it's listener's position is
-		//
-		aux_info->sound_obj->Set_Listener_Transform (m_2ndListener->Get_Transform ());
-
-		//
-		//	Convert the sound to a Pseudo-3D sound that has
-		// a 'tinny' filter applied to it.
-		//
-		/*aux_info.sound_obj->Convert_To_Filtered ();
-		AudibleSoundClass *tinny_sound = aux_info.sound_obj->As_Converted_Format ();
-		if (tinny_sound != NULL) {
-			audible_sounds.Add (tinny_sound);
-		}*/
-
-		//
-		//	Free the audible info object
-		//
-		aux_iterator.Remove_Current_Object ();
-		aux_iterator.Prev ();
-		delete aux_info;
-	}
+	// Assign both priority and transform from the winning listener.
+	auto select_sounds = [&audible_sounds] (COLLECTED_SOUNDS &sounds, Listener3DClass *listener) {
+		while (AudibleInfoClass *info = sounds.Remove_Head ()) {
+			AudibleSoundClass *sound = info->sound_obj;
+			float length = (sound->Get_Position () - listener->Get_Position ()).Quick_Length ();
+			sound->Set_Runtime_Priority (length > 0 ? 1 - length / sound->Get_DropOff_Radius () : 1.0F);
+			sound->Set_Listener_Transform (listener->Get_Transform ());
+			audible_sounds.Add (sound);
+			delete info;
+		}
+	};
+	select_sounds (primary_sounds, m_Listener);
+	select_sounds (auxiliary_sounds, m_2ndListener);
 
 	//
 	// Loop through all the sounds that were audible last frame
@@ -552,8 +523,9 @@ SoundSceneClass::Add_Sound
 		//
 		if (m_IsBatchMode == false) {
 
-			Vector3 listener_pos		= m_Listener->Get_Position ();
-			Vector3 sound_pos			= sound_obj->Get_Position ();
+			Vector3 sound_pos = sound_obj->Get_Position ();
+			Listener3DClass *listener = Nearest_Listener (m_Listener, m_2ndListener, sound_pos);
+			Vector3 listener_pos = listener->Get_Position ();
 			float radius				= sound_obj->Get_DropOff_Radius ();
 			float radius2				= radius * radius;
 
@@ -561,7 +533,7 @@ SoundSceneClass::Add_Sound
 				cull_sound = false;
 				m_LastSoundsAudible.Add (sound_obj);
 				start_playing = true;
-				sound_obj->Set_Listener_Transform (m_Listener->Get_Transform ());
+				sound_obj->Set_Listener_Transform (listener->Get_Transform ());
 			}
 		}
 
@@ -689,8 +661,9 @@ SoundSceneClass::Add_Static_Sound
 			bool cull_sound = true;
 			if (m_IsBatchMode == false) {
 
-				Vector3 listener_pos		= m_Listener->Get_Position ();
-				Vector3 sound_pos			= sound_obj->Get_Position ();
+				Vector3 sound_pos = sound_obj->Get_Position ();
+				Listener3DClass *listener = Nearest_Listener (m_Listener, m_2ndListener, sound_pos);
+				Vector3 listener_pos = listener->Get_Position ();
 				float radius				= sound_obj->Get_DropOff_Radius ();
 				float radius2				= radius * radius;
 
@@ -698,7 +671,7 @@ SoundSceneClass::Add_Static_Sound
 					cull_sound = false;
 					m_LastSoundsAudible.Add (sound_obj);
 					start_playing = true;
-					sound_obj->Set_Listener_Transform (m_Listener->Get_Transform ());
+					sound_obj->Set_Listener_Transform (listener->Get_Transform ());
 				}
 			}
 

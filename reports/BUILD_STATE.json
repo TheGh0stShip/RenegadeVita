@@ -1,4 +1,33 @@
 {
+  "dev248_20261216": {
+    "candidate": "A3.5-dev248",
+    "arm_steps": 690,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "canonical_tests": {"passed": 571, "skipped": 1},
+    "integrated_host_log": "retained dev211",
+    "elf_sha256": "feeac4a21dac8e2700da6c9ffb93d746852a1e068ab3e6f6564158831578a122",
+    "map_sha256": "e1a5f0097551433c6717d108a64402affaca23e1b0dc1c0d900869d4fceb37d7",
+    "vpk_sha256": "22f4e24e89247b681515568da0397da3706704d6038b4ab3ce3876ae8b4e096b",
+    "self_sha256": "230a460c19b428f993362d4b2120b33300381a34ab57ce651f3061f034c18279",
+    "manifest": "A3.5-dev248-SHA256SUMS.txt",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "VDB_PREFLIGHT_ONLY",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "HELD"
+  },
+  "recovery_20261216": {
+    "recovered_head": "a42506c214e181d6743bb1cbf5e516c93a3d9b6a",
+    "integrated_main": "3b4e06216e2018a67907ec5bf33a6154f16ddd9a",
+    "dev247_elf_sha256": "320a50467f064123f2092466a6d9682aad209498e2d3c15e44c03c2706938bda",
+    "dev247_map_sha256": "f718ac797d95272901c49aa2b6457d1a90434d5aa8b40caec2c004352e2aa600",
+    "physical_baseline": "A3.1.4",
+    "vdb_read_only": "Paired PS Vita VDB1.1, broker ABI 1.6, RNEGA3101 stopped",
+    "content_gates": "6/10",
+    "play_tests": "HELD"
+  },
   "retail_mix_mount_correction_20261104": {
     "state": "FOCUSED_NONPLAY_AND_ARM_OBJECT_PASS_NOT_LINKED_OR_PACKAGED",
     "arm_object_sha256": "3b813e48bdda2f920dc4eb2f6ecb38d4b2076446c32c73030c2ae6a1b3c7ae11",

@@ -1,5 +1,14 @@
 # First-mission alpha state
 
+## Desktop checkpoint, 2026-12-16
+
+Dev248 links the original subtitle owners. Authenticated PS Vita VDB
+preflight passed. A3.1.4 remains the accepted physical M00 baseline.
+Content review blocks play testing. The M01 exit-zone factories and
+conditional controller forwarding are present. The three named escort
+handlers lack a named HON exit branch. Check independent retail evidence. The
+three unresolved attachments remain open in campaign/M01_READINESS.md.
+
 ## Current diagnostics work — 2026-10-03
 
 The deeper voice audit traces global findings into 8,111 preset options and

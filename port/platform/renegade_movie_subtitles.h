@@ -19,13 +19,19 @@ void Renegade_Movie_Subtitles_Destroy(RenegadeMovieSubtitles *subtitles);
 
 // The released subtitle owner consumes 60-Hz ticks. Derive these from the
 // displayed video's normalized PTS, never the decoder's read-ahead count.
-// Divide first so even an invalid UINT64_MAX timestamp cannot wrap.
-inline uint32_t Renegade_Movie_Subtitle_Ticks(uint64_t presentation_us)
+// Scale directly from the stream time base. Rounding 2/15 s to 133333 us
+// before flooring to ticks would produce 7 instead of 8.
+inline uint32_t Renegade_Movie_Subtitle_Ticks(uint64_t elapsed,
+	uint32_t numerator, uint32_t denominator)
 {
-	const uint64_t seconds = presentation_us / UINT64_C(1000000);
+	if (!numerator || !denominator) return 0;
+	// A product wider than 64 bits already exceeds the tick range even
+	// with the largest 32-bit denominator.
+	if (elapsed > UINT64_MAX / numerator) return UINT32_MAX;
+	const uint64_t scaled = elapsed * numerator;
+	const uint64_t seconds = scaled / denominator;
 	if (seconds > UINT32_MAX / UINT64_C(60)) return UINT32_MAX;
 	const uint64_t ticks = seconds * UINT64_C(60) +
-		(presentation_us % UINT64_C(1000000)) * UINT64_C(60) /
-		UINT64_C(1000000);
+		(scaled % denominator) * UINT64_C(60) / denominator;
 	return ticks > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(ticks);
 }

@@ -1,5 +1,19 @@
 # Renegade Vita port status
 
+## A3.5-dev248 — 2026-12-16
+
+The native ARM build completed 690 steps. The canonical package passed all
+17 manifest checks and the installed Vita3K SELF matches the VPK. No launch.
+The current host suites passed 571 checks with one skip. Integrated host
+validation used the retained dev211 log. The linker still warns about mixed
+enum and wchar_t sizes across libraries. Playback and ABI behavior on device
+remain unverified. See [caption timing](MOVIE_SUBTITLE_RESTORATION.md).
+
+The paired Vita responded over VDB1.1 with the title stopped. A3.1.4 is
+still the accepted physical M00 baseline. Content gates remain at 6/10.
+The stock Steam [campaign audit](campaign/SCRIPT_BINDING_CLOSURE.md) leaves
+23 items open. Continue M01 retail sequence verification before play tests.
+
 ## Original movie subtitle restoration — 2026-11-05 UTC
 
 The native movie boundary now preserves subtitle arguments and routes them to

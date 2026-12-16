@@ -370,13 +370,13 @@ void Check_Render_State()
 }
 
 struct AVPacket {};
-struct AVFrame {};
-struct AVStream {};
+struct AVRational { int num; int den; };
+struct AVFrame { int64_t best_effort_timestamp; int width, height; };
+struct AVStream { AVRational time_base; };
 struct AVFormatContext { AVStream *streams[1]; };
 struct AVCodecContext { int width = 640; int height = 480; };
 struct SwrContext {};
 struct SwsContext {};
-struct AVRational { int num; int den; };
 constexpr int64_t AV_NOPTS_VALUE = INT64_MIN;
 enum { AVMEDIA_TYPE_VIDEO, AVMEDIA_TYPE_AUDIO };
 
@@ -407,12 +407,19 @@ std::vector<int16_t> g_audio_ring, g_audio_conversion;
 GLuint g_video_texture = 0U;
 int g_texture_width = 0, g_texture_height = 0, g_video_stream = -1, g_audio_stream = -1;
 int g_source_video_width = 0, g_source_video_height = 0, g_video_width = 0, g_video_height = 0;
-int64_t g_first_video_pts_us = AV_NOPTS_VALUE, g_uploaded_video_pts_us = 0;
+int64_t g_first_video_pts = AV_NOPTS_VALUE;
+AVRational g_frame_period = {1, 30};
+uint32_t g_pending_subtitle_ticks = 0, g_uploaded_subtitle_ticks = 0;
 int64_t g_frame_duration_us = 33333;
 uint64_t g_decoded_video_frames = 0U, g_uploaded_video_frames = 0U, g_dropped_video_frames = 0U;
 uint32_t g_last_skip_buttons = 0U;
 constexpr int kMaxMovieUploadWidth = 320, kMaxMovieUploadHeight = 240;
-int g_video_render_timing = 0;
+int g_video_render_timing = 0, g_video_decode_timing = 0;
+int64_t g_pending_video_pts_us = 0;
+constexpr int AVERROR_EOF = -2;
+int AVERROR(int error) { return -error; }
+int avcodec_receive_frame(AVCodecContext *, AVFrame *) { return 0; }
+void av_frame_unref(AVFrame *) {}
 struct BinkStageTimer { explicit BinkStageTimer(int &) {} };
 
 void av_packet_free(AVPacket **packet) { delete *packet; *packet = NULL; }
@@ -476,6 +483,20 @@ void Run(const char *root, FontCharsClass *font)
 
     BINKMovie::Play("Data/fixture.bik", "data\\subtitle.ini", font);
     CHECK(g_active && !g_complete && g_subtitles != NULL);
+    g_stream.time_base = {1, 15};
+    g_video_frame->best_effort_timestamp = -17;
+    CHECK(Receive_Video_Frame());
+    CHECK(g_pending_subtitle_ticks == 0 && g_pending_video_pts_us == 0);
+    g_pending_video = false; // discard this frame without presenting
+    g_video_frame->best_effort_timestamp = -15;
+    CHECK(Receive_Video_Frame());
+    CHECK(g_pending_video_pts_us == 133333 && g_pending_subtitle_ticks == 8);
+    CHECK(g_uploaded_subtitle_ticks == 0);
+    g_pending_video = false;
+    g_video_frame->best_effort_timestamp = AV_NOPTS_VALUE;
+    CHECK(Receive_Video_Frame());
+    CHECK(g_pending_subtitle_ticks == 4); // decoded index 2 at fallback 30 fps
+    g_pending_video = false;
     CHECK(Fixture_Font_References(font) == 2U);
     BINKMovie::Render();
     CHECK(Fixture_Render_Count() == 0U); // No visible movie texture yet.
@@ -483,17 +504,18 @@ void Run(const char *root, FontCharsClass *font)
     g_texture_allocated = true;
     g_texture_width = 512;
     g_texture_height = 256;
-    g_uploaded_video_pts_us = 999999;
+    g_uploaded_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(999999, 1, 1000000);
+    g_pending_subtitle_ticks = 120;
     g_decoded_video_frames = 60000U; // Decode-ahead must not select captions.
     BINKMovie::Render();
     CHECK(!Fixture_Visible());
-    g_uploaded_video_pts_us = 1000000;
+    g_uploaded_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(15, 1, 15);
     BINKMovie::Render();
     CHECK(Fixture_Caption_Is("Alpha"));
     g_decoded_video_frames += 60000U;
     BINKMovie::Render();
     CHECK(Fixture_Caption_Is("Alpha"));
-    g_uploaded_video_pts_us = 2000000;
+    g_uploaded_subtitle_ticks = g_pending_subtitle_ticks;
     BINKMovie::Render();
     CHECK(Fixture_Caption_Is("Beta"));
     CHECK(g_guard_calls == 4U);
@@ -504,7 +526,7 @@ void Run(const char *root, FontCharsClass *font)
     CHECK(Fixture_Constructed_Renderers() == 2U);
     CHECK(Fixture_Destroyed_Renderers() == 1U);
     CHECK(Fixture_Font_References(font) == 2U);
-    CHECK(g_uploaded_video_pts_us == 0);
+    CHECK(g_uploaded_subtitle_ticks == 0 && g_pending_subtitle_ticks == 0);
     Mark_Failed("synthetic decode failure");
     CHECK(!g_active && g_complete && g_subtitles == NULL && g_format == NULL);
     CHECK(Fixture_Alive_Renderers() == 0U && Fixture_Font_References(font) == 1U);
@@ -666,15 +688,25 @@ void Tick_Conversion()
         UINT64_MAX / 60U, UINT64_MAX / 60U + 1U, UINT64_MAX,
     };
     for (uint64_t microseconds : cases) {
-        CHECK(Renegade_Movie_Subtitle_Ticks(microseconds) == Tick_Oracle(microseconds));
+        CHECK(Renegade_Movie_Subtitle_Ticks(microseconds, 1, 1000000) == Tick_Oracle(microseconds));
     }
-    CHECK(Renegade_Movie_Subtitle_Ticks(999999U) == 59U);
-    CHECK(Renegade_Movie_Subtitle_Ticks(1000000U) == 60U);
+    CHECK(Renegade_Movie_Subtitle_Ticks(2, 1, 15) == 8U);
+    CHECK(Renegade_Movie_Subtitle_Ticks(1, 1, 30) == 2U);
+    CHECK(Renegade_Movie_Subtitle_Ticks(500, 1001, 30000) == 1001U);
+    CHECK(Renegade_Movie_Subtitle_Ticks(UINT64_MAX, UINT32_MAX, UINT32_MAX) == UINT32_MAX);
+    CHECK(Renegade_Movie_Subtitle_Ticks(65536, 65536, UINT32_MAX) == 60U);
+    CHECK(Renegade_Movie_Subtitle_Ticks(1, 1, 0) == 0U);
     uint64_t random = UINT64_C(0xC0FFEE193D);
     for (uint32_t index = 0U; index < 10000U; ++index) {
         random = random * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
         const uint64_t microseconds = index % 2U ? random : random % (saturation + 1000000U);
-        CHECK(Renegade_Movie_Subtitle_Ticks(microseconds) == Tick_Oracle(microseconds));
+        CHECK(Renegade_Movie_Subtitle_Ticks(microseconds, 1, 1000000) == Tick_Oracle(microseconds));
+        const uint32_t num = (random & 0xffffU) + 1U;
+        const uint32_t den = (random >> 32) | 1U;
+        const uint64_t delta = index % 3U ? (random & UINT32_MAX) : random;
+        const __uint128_t exact = static_cast<__uint128_t>(delta) * num * 60U / den;
+        CHECK(Renegade_Movie_Subtitle_Ticks(delta, num, den) ==
+              (exact > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(exact)));
     }
 }
 } // namespace

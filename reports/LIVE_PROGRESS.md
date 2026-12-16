@@ -1,5 +1,32 @@
 # Live engineering progress
 
+## WSL recovery and dev248 — 2026-12-16
+
+Renegade Vita — v3.5 active
+`[██████░░░░] 6/10 current content evidence gates complete`
+
+Recovered dev247 ARM ELF and map hashes are in BUILD_STATE.json. The active
+main branch includes the newer original subtitle restoration. Dev248 computes
+60 Hz ticks directly from stream time units and publishes them on upload.
+All 15 focused tests passed, including parser and mixed-ABI sanitizer cases.
+The extended seven-case suite also passed after adding actual frame receipt.
+Paired VDB1.1 preflight passed. A3.1.4 remains the accepted hardware baseline.
+No launch, hardware deployment or physical gameplay test.
+
+Vita3K retail repair matched all 53 November reference hashes, passed 31
+archive index checks and preserved verified backups in
+`build/dev248-retail/repair`. Only the older non-Steam PC root lacks M09.
+The active unpatched Steam root passes campaign file checks and supplies the
+new script audit. After the reference check, Vita3K received 14 Steam
+archives. All 49 Steam files match and four additional files remain.
+PC and hardware data stayed unchanged.
+
+Dev248 completed 690 ARM steps. Current canonical suites passed 571 tests
+with one skip. Integrated host evidence comes from dev211. All 17 manifest
+entries and the installed Vita3K SELF verified. No emulator launch.
+The campaign audit leaves 21 authored bindings and two literal attachments
+open. Next, check independent retail evidence for M01 escort evacuation.
+
 ## General retail MIX mounting implemented — 2026-11-04
 
 Renegade Vita — v3.5 active

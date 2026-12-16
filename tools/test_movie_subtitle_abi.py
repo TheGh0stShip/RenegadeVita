@@ -73,7 +73,7 @@ class MovieSubtitleAbiTests(unittest.TestCase):
 
         (directory / "subtitle-bink-routing.inc").write_text("\n".join(
             bink_function(signature) for signature in (
-                "void Release_Decoder_State()", "void Mark_Failed(",
+                "void Release_Decoder_State()", "void Mark_Failed(", "bool Receive_Video_Frame()",
                 "void BINKMovie::Play(", "void BINKMovie::Stop()",
                 "void BINKMovie::Shutdown()", "void BINKMovie::Render()",
             )))

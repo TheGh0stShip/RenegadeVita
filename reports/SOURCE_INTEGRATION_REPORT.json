@@ -1,12 +1,15 @@
 {
-  "milestone": "A3.5-dev223",
+  "milestone": "A3.5-dev248",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
   "original_source_manifest": "cmake/A31OriginalSources.cmake",
   "original_source_files_discovered": 1490,
-  "original_source_files_compiled": 573,
+  "original_source_files_compiled": 597,
   "original_translation_units": [
+    "Code/BinkMovie/subtitle.cpp",
+    "Code/BinkMovie/subtitlemanager.cpp",
+    "Code/BinkMovie/subtitleparser.cpp",
     "Code/Combat/CNCModeSettings.cpp",
     "Code/Combat/SoundEnvironment.cpp",
     "Code/Combat/WeatherMgr.cpp",
@@ -113,7 +116,11 @@
     "Code/Combat/weaponmanager.cpp",
     "Code/Combat/weapons.cpp",
     "Code/Combat/weaponview.cpp",
+    "Code/Commando/DlgMPConnect.cpp",
+    "Code/Commando/DlgMPConnectionRefused.cpp",
+    "Code/Commando/DlgMPTeamSelect.cpp",
     "Code/Commando/DlgMessageBox.cpp",
+    "Code/Commando/DlgPasswordPrompt.cpp",
     "Code/Commando/apppacketstats.cpp",
     "Code/Commando/bioevent.cpp",
     "Code/Commando/buildnum.cpp",
@@ -135,6 +142,11 @@
     "Code/Commando/dlgconfigaudiotab.cpp",
     "Code/Commando/dlgconfigperformancetab.cpp",
     "Code/Commando/dlgconfigvideotab.cpp",
+    "Code/Commando/dlgcontrols.cpp",
+    "Code/Commando/dlgcontrolsaveload.cpp",
+    "Code/Commando/dlgcontrolslisttab.cpp",
+    "Code/Commando/dlgcontroltabs.cpp",
+    "Code/Commando/dlgcredits.cpp",
     "Code/Commando/dlgevabuildingstab.cpp",
     "Code/Commando/dlgevacharacterstab.cpp",
     "Code/Commando/dlgevadatatab.cpp",
@@ -147,9 +159,16 @@
     "Code/Commando/dlghelpscreen.cpp",
     "Code/Commando/dlgloadspgame.cpp",
     "Code/Commando/dlgmainmenu.cpp",
+    "Code/Commando/dlgmovieoptions.cpp",
+    "Code/Commando/dlgmpchangelannickname.cpp",
+    "Code/Commando/dlgmplangamelist.cpp",
+    "Code/Commando/dlgmplanhostoptions.cpp",
     "Code/Commando/dlgsavegame.cpp",
+    "Code/Commando/dlgserversaveload.cpp",
     "Code/Commando/dlgtechoptions.cpp",
     "Code/Commando/evictionevent.cpp",
+    "Code/Commando/gamechanlist.cpp",
+    "Code/Commando/gamechannel.cpp",
     "Code/Commando/gamedata.cpp",
     "Code/Commando/gamedataupdateevent.cpp",
     "Code/Commando/gameinitmgr.cpp",
@@ -162,6 +181,10 @@
     "Code/Commando/gdsingleplayer.cpp",
     "Code/Commando/gdskirmish.cpp",
     "Code/Commando/god.cpp",
+    "Code/Commando/inputconfig.cpp",
+    "Code/Commando/inputconfigmgr.cpp",
+    "Code/Commando/lanchat.cpp",
+    "Code/Commando/langmode.cpp",
     "Code/Commando/level.cpp",
     "Code/Commando/mainmenutransition.cpp",
     "Code/Commando/messages.cpp",
@@ -172,6 +195,7 @@
     "Code/Commando/netevent.cpp",
     "Code/Commando/nethandler.cpp",
     "Code/Commando/netinterface.cpp",
+    "Code/Commando/nicenum.cpp",
     "Code/Commando/pkthandlers.cpp",
     "Code/Commando/player.cpp",
     "Code/Commando/playerkill.cpp",
@@ -585,7 +609,7 @@
   "staged_original_owner_paths": [
     "staging/commando/loadingscreen.cpp"
   ],
-  "vita_platform_renderer_validation_files": 36,
+  "vita_platform_renderer_validation_files": 38,
   "vita_translation_units": [
     "port/developer/a31_capture_telemetry.cpp",
     "port/developer/a35_campaign_flight_recorder.cpp",
@@ -603,6 +627,7 @@
     "port/platform/renegade_optional_services.cpp",
     "port/platform/renegade_network_provider.cpp",
     "port/renderer/vita/ww3d_vita_renderer.cpp",
+    "port/renderer/vita/ww3d_vita_ffp_program_warm.cpp",
     "port/renderer/vita/ww3d_dx8_boundary.cpp",
     "port/renderer/vita/surface_boundary.cpp",
     "port/renderer/vita/renegade_freetype_font_provider.cpp",
@@ -615,6 +640,7 @@
     "port/platform/vita/a30_vita_runtime.cpp",
     "port/platform/vita/a31_vita_runtime.cpp",
     "port/platform/vita/a35_level_load_status.cpp",
+    "port/platform/vita/renegade_vita_frame_profile.cpp",
     "port/platform/a31_gameplay_boundary.cpp",
     "port/platform/a31_miscutil_boundary.cpp",
     "port/platform/a31_network_options_boundary.cpp",
@@ -624,17 +650,18 @@
     "port/platform/renegade_script_static_provider.cpp",
     "port/platform/vita/a30_main.cpp"
   ],
-  "a4_frontend_boundary_files": 6,
+  "a4_frontend_boundary_files": 7,
   "a4_frontend_boundary_paths": [
     "port/filesystem/renegade_find_files.cpp",
     "port/platform/renegade_vita_ime_boundary.cpp",
     "port/platform/renegade_ui_pointer_tokens.cpp",
     "port/platform/renegade_dialog_resource_provider.cpp",
     "port/platform/a4_frontend_lifecycle_boundary.cpp",
-    "port/platform/a4_binkmovie_boundary.cpp"
+    "port/platform/a4_binkmovie_boundary.cpp",
+    "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 62,
+  "compatibility_headers": 81,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -645,6 +672,10 @@
     "port/compatibility/include/WWHack.h",
     "port/compatibility/include/WWLib\\Notify.h",
     "port/compatibility/include/WWLib\\Signaler.h",
+    "port/compatibility/include/WWUI\\DialogMgr.h",
+    "port/compatibility/include/WWUI\\EditCtrl.h",
+    "port/compatibility/include/WWUI\\MenuDialog.h",
+    "port/compatibility/include/WWUI\\PopupDialog.h",
     "port/compatibility/include/WideString.h",
     "port/compatibility/include/a31_cdkey_auth_stub.h",
     "port/compatibility/include/a31_console_stub.h",
@@ -669,6 +700,7 @@
     "port/compatibility/include/audiosaveload.h",
     "port/compatibility/include/binkmovie.h",
     "port/compatibility/include/bittype.h",
+    "port/compatibility/include/combat\\playertype.h",
     "port/compatibility/include/commctrl.h",
     "port/compatibility/include/consolemode.h",
     "port/compatibility/include/dinput.h",
@@ -691,46 +723,92 @@
     "port/compatibility/include/renegade_script_pointer_exchange.h",
     "port/compatibility/include/renegade_server_config.h",
     "port/compatibility/include/renegade_target_abi.h",
+    "port/compatibility/include/renegade_vita_bench_camera.h",
+    "port/compatibility/include/renegade_vita_bench_hooks.h",
+    "port/compatibility/include/renegade_vita_frame_alloc.h",
+    "port/compatibility/include/renegade_vita_frame_profile.h",
+    "port/compatibility/include/renegade_vita_hud_cost.h",
+    "port/compatibility/include/renegade_vita_particle_cost.h",
+    "port/compatibility/include/renegade_vita_pathfind_cost.h",
+    "port/compatibility/include/renegade_vita_script_cost.h",
     "port/compatibility/include/targa.h",
     "port/compatibility/include/tchar.h",
     "port/compatibility/include/win.h",
     "port/compatibility/include/win32_compat.h",
     "port/compatibility/include/windows.h",
     "port/compatibility/include/winsock.h",
-    "port/compatibility/include/winuser.h"
+    "port/compatibility/include/winuser.h",
+    "port/compatibility/include/wwdebug\\wwdebug.h",
+    "port/compatibility/include/wwlib\\vector.h",
+    "port/compatibility/include/wwtranslatedb\\translatedb.h",
+    "port/compatibility/include/wwui\\comboboxctrl.h",
+    "port/compatibility/include/wwui\\imagectrl.h",
+    "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 313,
-  "mechanically_patched_upstream_files": 396,
+  "patch_count": 633,
+  "mechanically_patched_upstream_files": 638,
   "mechanically_patched_upstream_paths": [
+    "Code/BinkMovie/subtitle.cpp",
+    "Code/BinkMovie/subtitle.h",
+    "Code/BinkMovie/subtitlemanager.cpp",
+    "Code/BinkMovie/subtitlemanager.h",
+    "Code/BinkMovie/subtitleparser.cpp",
+    "Code/BinkMovie/subtitleparser.h",
+    "Code/Combat/CNCModeSettings.cpp",
+    "Code/Combat/CNCModeSettings.h",
     "Code/Combat/WeatherMgr.cpp",
     "Code/Combat/WeatherMgr.h",
     "Code/Combat/action.cpp",
     "Code/Combat/activeconversation.cpp",
     "Code/Combat/activeconversation.h",
+    "Code/Combat/airstripgameobj.cpp",
+    "Code/Combat/animcontrol.cpp",
     "Code/Combat/armedgameobj.cpp",
     "Code/Combat/armedgameobj.h",
     "Code/Combat/assetdep.cpp",
+    "Code/Combat/assetdep.h",
     "Code/Combat/backgroundmgr.cpp",
     "Code/Combat/backgroundmgr.h",
     "Code/Combat/basegameobj.cpp",
     "Code/Combat/beacongameobj.cpp",
+    "Code/Combat/beacongameobj.h",
     "Code/Combat/building.cpp",
     "Code/Combat/buildingaggregate.cpp",
+    "Code/Combat/bullet.cpp",
     "Code/Combat/c4.cpp",
     "Code/Combat/ccamera.cpp",
+    "Code/Combat/characterclasssettings.cpp",
+    "Code/Combat/characterclasssettings.h",
+    "Code/Combat/cinematicgameobj.cpp",
     "Code/Combat/combat.cpp",
+    "Code/Combat/combatsaveload.cpp",
+    "Code/Combat/combatsaveload.h",
     "Code/Combat/combatsound.cpp",
+    "Code/Combat/comcentergameobj.cpp",
     "Code/Combat/control.h",
     "Code/Combat/conversation.cpp",
     "Code/Combat/conversationmgr.cpp",
     "Code/Combat/conversationmgr.h",
+    "Code/Combat/cover.cpp",
     "Code/Combat/damage.cpp",
     "Code/Combat/damage.h",
+    "Code/Combat/damageablegameobj.cpp",
+    "Code/Combat/damageablestaticphys.cpp",
+    "Code/Combat/damagezone.cpp",
     "Code/Combat/dialogue.cpp",
+    "Code/Combat/dialogue.h",
+    "Code/Combat/directinput.h",
     "Code/Combat/doors.cpp",
     "Code/Combat/elevator.cpp",
     "Code/Combat/encyclopediamgr.cpp",
+    "Code/Combat/encyclopediamgr.h",
+    "Code/Combat/evasettings.cpp",
+    "Code/Combat/evasettings.h",
+    "Code/Combat/explosion.cpp",
     "Code/Combat/gameobjmanager.cpp",
+    "Code/Combat/gameobjobserver.cpp",
+    "Code/Combat/globalsettings.cpp",
+    "Code/Combat/globalsettings.h",
     "Code/Combat/harvester.cpp",
     "Code/Combat/hud.cpp",
     "Code/Combat/hud.h",
@@ -738,44 +816,65 @@
     "Code/Combat/humanstate.h",
     "Code/Combat/input.cpp",
     "Code/Combat/mapmgr.cpp",
+    "Code/Combat/mapmgr.h",
     "Code/Combat/mendozabossgameobj.cpp",
     "Code/Combat/messagewindow.cpp",
     "Code/Combat/objectives.cpp",
     "Code/Combat/objectivesviewer.cpp",
+    "Code/Combat/orator.cpp",
     "Code/Combat/pathaction.cpp",
+    "Code/Combat/pathaction.h",
     "Code/Combat/persistentgameobjobserver.cpp",
     "Code/Combat/physicalgameobj.cpp",
     "Code/Combat/physicalgameobj.h",
+    "Code/Combat/playerdata.cpp",
     "Code/Combat/playerdata.h",
+    "Code/Combat/powerplantgameobj.cpp",
+    "Code/Combat/powerup.cpp",
     "Code/Combat/purchasesettings.cpp",
     "Code/Combat/purchasesettings.h",
+    "Code/Combat/radar.cpp",
+    "Code/Combat/raveshawbossgameobj.cpp",
+    "Code/Combat/raveshawbossgameobj.h",
     "Code/Combat/refinerygameobj.cpp",
     "Code/Combat/reflist.cpp",
     "Code/Combat/reflist.h",
+    "Code/Combat/repairbaygameobj.cpp",
     "Code/Combat/sakurabossgameobj.cpp",
+    "Code/Combat/samsite.cpp",
     "Code/Combat/savegame.cpp",
     "Code/Combat/savegame.h",
+    "Code/Combat/screenfademanager.cpp",
     "Code/Combat/scriptablegameobj.cpp",
     "Code/Combat/scriptablegameobj.h",
     "Code/Combat/scriptcommands.cpp",
     "Code/Combat/scripts.cpp",
     "Code/Combat/scripts.h",
     "Code/Combat/scriptzone.cpp",
+    "Code/Combat/scriptzone.h",
+    "Code/Combat/simplegameobj.cpp",
     "Code/Combat/smartgameobj.cpp",
     "Code/Combat/smartgameobj.h",
     "Code/Combat/sniper.cpp",
     "Code/Combat/soldier.cpp",
     "Code/Combat/soldier.h",
+    "Code/Combat/soldierfactorygameobj.cpp",
+    "Code/Combat/soldierobserver.cpp",
     "Code/Combat/spawn.cpp",
+    "Code/Combat/specialeffectsgameobj.cpp",
     "Code/Combat/statemachine.h",
     "Code/Combat/teampurchasesettings.cpp",
     "Code/Combat/teampurchasesettings.h",
     "Code/Combat/textwindow.cpp",
     "Code/Combat/textwindow.h",
+    "Code/Combat/timemgr.cpp",
     "Code/Combat/transition.cpp",
+    "Code/Combat/transitiongameobj.cpp",
     "Code/Combat/vehicle.cpp",
     "Code/Combat/vehicle.h",
     "Code/Combat/vehicledriver.cpp",
+    "Code/Combat/vehiclefactorygameobj.cpp",
+    "Code/Combat/warfactorygameobj.cpp",
     "Code/Combat/weaponbag.cpp",
     "Code/Combat/weaponbag.h",
     "Code/Combat/weaponmanager.cpp",
@@ -787,6 +886,9 @@
     "Code/Commando/AnnounceEvent.h",
     "Code/Commando/ConsoleMode.cpp",
     "Code/Commando/ConsoleMode.h",
+    "Code/Commando/DlgMPConnect.cpp",
+    "Code/Commando/DlgMPConnectionRefused.cpp",
+    "Code/Commando/DlgMPTeamSelect.cpp",
     "Code/Commando/DlgMPTeamSelect.h",
     "Code/Commando/DlgMessageBox.cpp",
     "Code/Commando/DlgMessageBox.h",
@@ -794,23 +896,34 @@
     "Code/Commando/bioevent.cpp",
     "Code/Commando/buildnum.cpp",
     "Code/Commando/campaign.cpp",
+    "Code/Commando/campaign.h",
     "Code/Commando/clienthintmanager.cpp",
     "Code/Commando/cnetwork.cpp",
     "Code/Commando/combatgmode.cpp",
     "Code/Commando/combatgmode.h",
+    "Code/Commando/commandosaveload.cpp",
+    "Code/Commando/commandosaveload.h",
     "Code/Commando/comnetrcvinst.cpp",
     "Code/Commando/datasafe.cpp",
     "Code/Commando/datasafe.h",
     "Code/Commando/demosupport.h",
     "Code/Commando/dialogtests.cpp",
     "Code/Commando/dialogtests.h",
+    "Code/Commando/dlgcncbattleinfo.cpp",
     "Code/Commando/dlgcncpurchasemainmenu.cpp",
     "Code/Commando/dlgcncpurchasemenu.cpp",
+    "Code/Commando/dlgcncreference.cpp",
+    "Code/Commando/dlgcncserverinfo.cpp",
+    "Code/Commando/dlgcncteaminfo.cpp",
+    "Code/Commando/dlgcncwinscreen.cpp",
     "Code/Commando/dlgconfigaudiotab.cpp",
     "Code/Commando/dlgconfigperformancetab.cpp",
     "Code/Commando/dlgconfigperformancetab.h",
     "Code/Commando/dlgconfigvideotab.cpp",
     "Code/Commando/dlgconfigvideotab.h",
+    "Code/Commando/dlgcontrols.cpp",
+    "Code/Commando/dlgcontrolsaveload.cpp",
+    "Code/Commando/dlgcredits.cpp",
     "Code/Commando/dlgevaencyclopedia.cpp",
     "Code/Commando/dlgevaencyclopedia.h",
     "Code/Commando/dlgevamaptab.cpp",
@@ -818,11 +931,22 @@
     "Code/Commando/dlghelpscreen.cpp",
     "Code/Commando/dlgloadspgame.cpp",
     "Code/Commando/dlgmainmenu.cpp",
+    "Code/Commando/dlgmovieoptions.cpp",
+    "Code/Commando/dlgmovieoptions.h",
     "Code/Commando/dlgmpingamechat.cpp",
+    "Code/Commando/dlgmplangamelist.cpp",
+    "Code/Commando/dlgmplanhostoptions.cpp",
+    "Code/Commando/dlgmplanhostoptions.h",
     "Code/Commando/dlgsavegame.cpp",
     "Code/Commando/dlgsavegame.h",
+    "Code/Commando/dlgserversaveload.cpp",
+    "Code/Commando/dlgserversaveload.h",
     "Code/Commando/evictionevent.cpp",
     "Code/Commando/floodprotectionmgr.cpp",
+    "Code/Commando/gamechanlist.cpp",
+    "Code/Commando/gamechanlist.h",
+    "Code/Commando/gamechannel.cpp",
+    "Code/Commando/gamechannel.h",
     "Code/Commando/gamedata.cpp",
     "Code/Commando/gamedata.h",
     "Code/Commando/gamedataupdateevent.cpp",
@@ -835,12 +959,20 @@
     "Code/Commando/gdcnc.cpp",
     "Code/Commando/gdskirmish.cpp",
     "Code/Commando/god.cpp",
+    "Code/Commando/god.h",
+    "Code/Commando/inputconfig.cpp",
+    "Code/Commando/inputconfigmgr.cpp",
+    "Code/Commando/inputconfigmgr.h",
+    "Code/Commando/lanchat.cpp",
     "Code/Commando/messages.cpp",
     "Code/Commando/modpackage.h",
     "Code/Commando/movie.cpp",
+    "Code/Commando/movie.h",
     "Code/Commando/mpsettingsmgr.cpp",
+    "Code/Commando/multihud.cpp",
     "Code/Commando/multihud.h",
     "Code/Commando/netinterface.cpp",
+    "Code/Commando/nicenum.cpp",
     "Code/Commando/pkthandlers.cpp",
     "Code/Commando/player.cpp",
     "Code/Commando/player.h",
@@ -848,6 +980,8 @@
     "Code/Commando/purchaserequestevent.cpp",
     "Code/Commando/regbool.cpp",
     "Code/Commando/renegadedialogmgr.cpp",
+    "Code/Commando/scorescreen.cpp",
+    "Code/Commando/scorescreen.h",
     "Code/Commando/sctextobj.cpp",
     "Code/Commando/svrgoodbyeevent.cpp",
     "Code/Commando/team.cpp",
@@ -860,7 +994,9 @@
     "Code/WWAudio/AudibleSound.h",
     "Code/WWAudio/AudioEvents.h",
     "Code/WWAudio/AudioSaveLoad.cpp",
+    "Code/WWAudio/AudioSaveLoad.h",
     "Code/WWAudio/Listener.cpp",
+    "Code/WWAudio/LogicalListener.cpp",
     "Code/WWAudio/LogicalSound.cpp",
     "Code/WWAudio/PriorityVector.h",
     "Code/WWAudio/Sound3D.cpp",
@@ -868,6 +1004,7 @@
     "Code/WWAudio/SoundBuffer.h",
     "Code/WWAudio/SoundScene.cpp",
     "Code/WWAudio/SoundScene.h",
+    "Code/WWAudio/SoundSceneObj.cpp",
     "Code/WWAudio/SoundSceneObj.h",
     "Code/WWAudio/Threads.cpp",
     "Code/WWAudio/WWAudio.cpp",
@@ -882,6 +1019,9 @@
     "Code/WWMath/aabox.h",
     "Code/WWMath/gridcull.cpp",
     "Code/WWMath/gridcull.h",
+    "Code/WWMath/matrix3.cpp",
+    "Code/WWMath/matrix3d.cpp",
+    "Code/WWMath/quat.cpp",
     "Code/WWMath/v3_rnd.h",
     "Code/WWMath/wwmath.cpp",
     "Code/WWMath/wwmath.h",
@@ -889,6 +1029,7 @@
     "Code/ww3d2/animatedsoundmgr.cpp",
     "Code/ww3d2/animobj.cpp",
     "Code/ww3d2/assetmgr.cpp",
+    "Code/ww3d2/assetstatus.cpp",
     "Code/ww3d2/boxrobj.cpp",
     "Code/ww3d2/collect.h",
     "Code/ww3d2/dazzle.cpp",
@@ -904,9 +1045,9 @@
     "Code/ww3d2/dx8wrapper.h",
     "Code/ww3d2/dynamesh.cpp",
     "Code/ww3d2/hanim.cpp",
-    "Code/ww3d2/hanimmgr.cpp",
     "Code/ww3d2/hlod.cpp",
     "Code/ww3d2/hmorphanim.cpp",
+    "Code/ww3d2/hrawanim.cpp",
     "Code/ww3d2/htree.cpp",
     "Code/ww3d2/intersec.h",
     "Code/ww3d2/lightenvironment.cpp",
@@ -917,6 +1058,8 @@
     "Code/ww3d2/meshmdlio.cpp",
     "Code/ww3d2/metalmap.cpp",
     "Code/ww3d2/motchan.cpp",
+    "Code/ww3d2/motchan.h",
+    "Code/ww3d2/nullrobj.cpp",
     "Code/ww3d2/part_buf.cpp",
     "Code/ww3d2/part_emt.h",
     "Code/ww3d2/part_ldr.cpp",
@@ -927,8 +1070,10 @@
     "Code/ww3d2/render2dsentence.cpp",
     "Code/ww3d2/rendobj.cpp",
     "Code/ww3d2/rendobj.h",
+    "Code/ww3d2/ringobj.cpp",
     "Code/ww3d2/scene.cpp",
     "Code/ww3d2/segline.h",
+    "Code/ww3d2/sortingrenderer.cpp",
     "Code/ww3d2/sphereobj.cpp",
     "Code/ww3d2/texture.cpp",
     "Code/ww3d2/texture.h",
@@ -942,9 +1087,11 @@
     "Code/wwbitpack/bitstream.cpp",
     "Code/wwbitpack/bitstream.h",
     "Code/wwbitpack/encodertypeentry.h",
+    "Code/wwdebug/wwprofile.h",
     "Code/wwlib/FastAllocator.cpp",
     "Code/wwlib/FastAllocator.h",
     "Code/wwlib/Notify.h",
+    "Code/wwlib/TARGA.CPP",
     "Code/wwlib/TARGA.H",
     "Code/wwlib/binheap.h",
     "Code/wwlib/buff.cpp",
@@ -974,6 +1121,7 @@
     "Code/wwlib/vector.h",
     "Code/wwlib/widestring.cpp",
     "Code/wwlib/widestring.h",
+    "Code/wwlib/wwfile.h",
     "Code/wwlib/wwstring.cpp",
     "Code/wwlib/wwstring.h",
     "Code/wwnet/connect.cpp",
@@ -986,41 +1134,78 @@
     "Code/wwphys/Path.cpp",
     "Code/wwphys/Pathfind.cpp",
     "Code/wwphys/PathfindPortal.cpp",
+    "Code/wwphys/accessiblephys.cpp",
     "Code/wwphys/animcollisionmanager.cpp",
     "Code/wwphys/camerashakesystem.h",
+    "Code/wwphys/decophys.cpp",
+    "Code/wwphys/dynamicanimphys.cpp",
+    "Code/wwphys/dynamicphys.cpp",
     "Code/wwphys/dynamicshadowmanager.cpp",
     "Code/wwphys/dyntexproject.cpp",
     "Code/wwphys/dyntexproject.h",
     "Code/wwphys/humanphys.cpp",
+    "Code/wwphys/lightphys.cpp",
+    "Code/wwphys/motorcycle.cpp",
     "Code/wwphys/motorvehicle.cpp",
     "Code/wwphys/movephys.cpp",
+    "Code/wwphys/movephys.h",
     "Code/wwphys/pathmgr.cpp",
+    "Code/wwphys/pathmgr.h",
     "Code/wwphys/pathsolve.cpp",
+    "Code/wwphys/pathsolve.h",
     "Code/wwphys/phys.cpp",
     "Code/wwphys/phys3.cpp",
     "Code/wwphys/phys3.h",
+    "Code/wwphys/physcon.cpp",
+    "Code/wwphys/physcon.h",
+    "Code/wwphys/physdynamicsavesystem.cpp",
+    "Code/wwphys/physdynamicsavesystem.h",
     "Code/wwphys/physinttest.h",
+    "Code/wwphys/physresourcemgr.cpp",
+    "Code/wwphys/projectile.cpp",
     "Code/wwphys/projectormanager.h",
     "Code/wwphys/pscene.cpp",
+    "Code/wwphys/pscene.h",
+    "Code/wwphys/pscene_collision.cpp",
     "Code/wwphys/pscene_projectors.cpp",
     "Code/wwphys/pscene_saveload.cpp",
     "Code/wwphys/rbody.cpp",
+    "Code/wwphys/renderobjphys.cpp",
     "Code/wwphys/renegadeterrainmaterialpass.cpp",
     "Code/wwphys/renegadeterrainpatch.cpp",
+    "Code/wwphys/shakeablestaticphys.cpp",
     "Code/wwphys/staticanimphys.cpp",
     "Code/wwphys/staticphys.cpp",
+    "Code/wwphys/timeddecophys.cpp",
     "Code/wwphys/trackedvehicle.cpp",
     "Code/wwphys/trackedvehicle.h",
-    "Code/wwphys/transitioneffect.cpp",
+    "Code/wwphys/vehiclephys.cpp",
     "Code/wwphys/visrendercontext.cpp",
+    "Code/wwphys/vtolvehicle.cpp",
     "Code/wwphys/waypath.cpp",
     "Code/wwphys/waypoint.cpp",
+    "Code/wwphys/wheelvehicle.cpp",
+    "Code/wwsaveload/definition.cpp",
+    "Code/wwsaveload/definition.h",
     "Code/wwsaveload/definitionmgr.cpp",
     "Code/wwsaveload/persistfactory.h",
+    "Code/wwsaveload/pointerremap.cpp",
+    "Code/wwsaveload/pointerremap.h",
+    "Code/wwsaveload/postloadable.h",
+    "Code/wwsaveload/saveload.cpp",
+    "Code/wwsaveload/saveload.h",
     "Code/wwsaveload/saveloadstatus.cpp",
+    "Code/wwsaveload/saveloadsubsystem.cpp",
+    "Code/wwsaveload/saveloadsubsystem.h",
     "Code/wwsaveload/twiddler.h",
+    "Code/wwtranslatedb/stringtwiddler.cpp",
+    "Code/wwtranslatedb/stringtwiddler.h",
+    "Code/wwtranslatedb/tdbcategory.cpp",
+    "Code/wwtranslatedb/tdbcategory.h",
     "Code/wwtranslatedb/translatedb.cpp",
+    "Code/wwtranslatedb/translatedb.h",
     "Code/wwtranslatedb/translateobj.cpp",
+    "Code/wwtranslatedb/translateobj.h",
     "Code/wwui/IMECandidate.cpp",
     "Code/wwui/IMECandidateCtrl.cpp",
     "Code/wwui/IMECandidateCtrl.h",
@@ -1051,6 +1236,21 @@
     "patch-target/a4-post-movie-mainmenu-hardening.patch/commando/renegadedialogmgr.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menubackdrop.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menudialog.cpp",
+    "patch-target/combat-a36-interactive-world-save-status.patch/combat/damageablestaticphys.cpp",
+    "patch-target/combat-a36-interactive-world-save-status.patch/combat/doors.cpp",
+    "patch-target/combat-a36-interactive-world-save-status.patch/combat/elevator.cpp",
+    "patch-target/combat-a36-interactive-world-save-status.patch/commando/player.cpp",
+    "patch-target/combat-a36-interactive-world-save-status.patch/wwphys/accessiblephys.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/combat/combat.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/combat/radar.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/combat/screenfademanager.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/PathfindPortal.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/PathfindSector.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/lightphys.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/physstaticsavesystem.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainmaterialpass.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainpatch.cpp",
+    "patch-target/combat-a36-world-state-save-status.patch/wwphys/shakeablestaticphys.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-loading-animation-varargs.patch/commando/loadingscreen.cpp",
     "patch-target/commando-a35-loading-presentation-clock.patch/loadingscreen.cpp",
@@ -1064,16 +1264,22 @@
     "patch-target/commando-a35-purchase-bounds.patch/commando/vendor.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gamedata.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gameoptionsevent.cpp",
+    "patch-target/commando-a36-direct-ip-frontend-dialog.patch/commando/dlgmainmenu.cpp",
+    "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.cpp",
+    "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.h",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
     "patch-target/dev168-m13-loader-summary.patch/combat/objlibrary.cpp",
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/agg_def.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/assetmgr.cpp",
+    "patch-target/scripts-a35-apache-controller-bounds.patch/Mission10.cpp",
+    "patch-target/scripts-a35-apache-controller-bounds.patch/mission08.cpp",
     "patch-target/scripts-a35-cinematic-camera-save.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-command-load-bounds.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-command-timing.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-control-lifetime.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-filename-diagnostics.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a35-cinematic-original-dispatch.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-primary-id-buffer.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-time-budget-only.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-host-m03-pointer-exchange.patch/Mission03.cpp",
@@ -1081,9 +1287,86 @@
     "patch-target/scripts-a35-m09-camera-bounds.patch/Mission09.cpp",
     "patch-target/scripts-a35-m13-slot19-phases.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-parameter-array-delete.patch/scripts.cpp",
+    "patch-target/scripts-a35-rmv-engineer-dead-pointer-roundtrip.patch/Test_RMV_Toolkit.cpp",
     "patch-target/scripts-a35-trim-overlap.patch/strtrim.cpp",
     "patch-target/scripts-a35-vector-parameter-initialization.patch/scripts.cpp",
+    "patch-target/scripts-a36-m01-controller-id-init.patch/Mission01.cpp",
+    "patch-target/scripts-a36-m01-intro-command-breadcrumbs.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a36-m01-load-position-tables.patch/Mission01.cpp",
+    "patch-target/scripts-a36-m01-save-variable-ids.patch/Mission01.cpp",
+    "patch-target/scripts-a36-m02-objective-controller-speech-save.patch/Mission02.cpp",
+    "patch-target/scripts-a36-m02-respawn-area-bounds.patch/Mission02.cpp",
+    "patch-target/scripts-a36-m03-paradrop-param-buffer.patch/Mission03.cpp",
+    "patch-target/scripts-a36-m03-save-variable-ids.patch/Mission03.cpp",
+    "patch-target/scripts-a36-m04-save-variable-ids.patch/Mission04.cpp",
+    "patch-target/scripts-a36-m05-apc-deploy-param-buffer.patch/Mission05.cpp",
+    "patch-target/scripts-a36-m05-dead6-help-failed-text-save.patch/Mission05.cpp",
+    "patch-target/scripts-a36-m05-fire-loc-save.patch/Mission05.cpp",
+    "patch-target/scripts-a36-m05-resistance-poke-index-hang.patch/Mission05.cpp",
+    "patch-target/scripts-a36-m05-save-variable-ids.patch/Mission05.cpp",
+    "patch-target/scripts-a36-m07-evac-param-id-buffer.patch/Mission07.cpp",
+    "patch-target/scripts-a36-m07-vehicle-drop-zone-bounds.patch/Mission07.cpp",
+    "patch-target/scripts-a36-m08-mobile-vehicle-attack-slot.patch/mission08.cpp",
+    "patch-target/scripts-a36-m09-evac-gunner-param-buffer.patch/Mission09.cpp",
+    "patch-target/scripts-a36-m09-keycard-mobius-refetch.patch/Mission09.cpp",
+    "patch-target/scripts-a36-m09-objective-controller-objective-save.patch/Mission09.cpp",
+    "patch-target/scripts-a36-m10-gate-check-save-flags.patch/Mission10.cpp",
+    "patch-target/scripts-a36-m10-stealth-attack-loc-bounds.patch/Mission10.cpp",
+    "patch-target/scripts-a36-m11-conversation-id-init.patch/Mission11.cpp",
+    "patch-target/scripts-a36-m11-save-variable-ids.patch/Mission11.cpp",
+    "patch-target/scripts-a36-m13-finale-delivery-trace.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a36-m13-finale-delivery-trace.patch/Test_DLS.cpp",
+    "patch-target/scripts-a36-mx0-save-variable-ids.patch/MissionX0.cpp",
+    "patch-target/scripts-a37-mx0-area4-controller-id-init.patch/Test_DLS.cpp",
     "patch-target/scripts-a37-mx0-default-arguments.patch/MissionX0.cpp",
+    "patch-target/scripts-a37-script-factory-value-init.patch/ScriptRegistrant.h",
+    "patch-target/scripts-a38-cinematic-slow-command-text-copy.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a38-m01-followup-save-and-turrets-fallback.patch/Mission01.cpp",
+    "patch-target/scripts-a38-m01-open-gate-objective-fallback.patch/Mission01.cpp",
+    "patch-target/scripts-a38-m01-pct-unlock-watchdog.patch/Mission01.cpp",
+    "patch-target/scripts-a38-m02-followup-midtro-mendoza-repair-latch.patch/Mission02.cpp",
+    "patch-target/scripts-a38-m03-comm-center-located-at-terminal.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-escape-objective-at-exit.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-gunboat-any-killer-outcome.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-keycard-objective-late-add.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-mainframe-objective-late-add.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-shore-sam-objective-late-add.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-village-sam-objective-late-add.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m03-village-sam-report-fallback.patch/Mission03.cpp",
+    "patch-target/scripts-a38-m04-conversation-gate-preempt.patch/Mission04.cpp",
+    "patch-target/scripts-a38-m04-missile-briefing-drop.patch/Mission04.cpp",
+    "patch-target/scripts-a38-m04-torpedo-objective-race.patch/Mission04.cpp",
+    "patch-target/scripts-a38-m05-blackhand-redrop-on-loss.patch/Mission05.cpp",
+    "patch-target/scripts-a38-m05-deadeye-poke-rearm.patch/Mission05.cpp",
+    "patch-target/scripts-a38-m05-escapee-babushka-poke-rearm.patch/Mission05.cpp",
+    "patch-target/scripts-a38-m05-gunner-poke-rearm.patch/Mission05.cpp",
+    "patch-target/scripts-a38-m05-townsquare-count-robust.patch/Mission05.cpp",
+    "patch-target/scripts-a38-m06-conversation-preempt-rearm.patch/Mission06.cpp",
+    "patch-target/scripts-a38-m07-followup-climb-briefing-evac-paradrop.patch/Mission07.cpp",
+    "patch-target/scripts-a38-m07-hotwire-path-failure-fallback.patch/Mission07.cpp",
+    "patch-target/scripts-a38-m07-hotwire-sam-conversation-fallback.patch/Mission07.cpp",
+    "patch-target/scripts-a38-m08-objective-conversation-monitor-first.patch/mission08.cpp",
+    "patch-target/scripts-a38-m09-intro-conversation-resume.patch/Mission09.cpp",
+    "patch-target/scripts-a38-m09-keycard-zone-distance-recheck.patch/Mission09.cpp",
+    "patch-target/scripts-a38-m10-attack-target-save-ids.patch/Mission10.cpp",
+    "patch-target/scripts-a38-m10-ne-gate-briefing-monitor-first.patch/Mission10.cpp",
+    "patch-target/scripts-a38-m10-objective-conversation-resend.patch/Mission10.cpp",
+    "patch-target/scripts-a38-m10-paradrop-param-buffer.patch/Mission10.cpp",
+    "patch-target/scripts-a38-m10-primary-add-before-accomplish.patch/Mission10.cpp",
+    "patch-target/scripts-a38-m11-cryo-spawn-recursion-bound.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m11-end-conversation-replay.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m11-objective-conversation-preemption.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m11-rally-leg-retry.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m11-rally-zone-recheck.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m11-sydney-route-monotonic.patch/Mission11.cpp",
+    "patch-target/scripts-a38-m13-area4-star-area-monotonic.patch/Test_DLS.cpp",
+    "patch-target/scripts-a38-m13-firehole-engineer-register.patch/Test_RAD.cpp",
+    "patch-target/scripts-a39-m03-speaker9-save-id.patch/Mission03.cpp",
+    "patch-target/scripts-a39-m05-deadeye-rearm-alive-only.patch/Mission05.cpp",
+    "patch-target/scripts-a39-m09-catchup-timer-restart.patch/Mission09.cpp",
+    "patch-target/scripts-a39-m09-keycard-single-dist-loop.patch/Mission09.cpp",
+    "patch-target/scripts-a39-m09-midtro-reposition-fallback.patch/Mission09.cpp",
+    "patch-target/scripts-a39-m09-one-way-lift-mobius-recovery.patch/Mission09.cpp",
     "patch-target/scripts-a45-m13-intro-camera-trace.patch/Test_Cinematic.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -1094,12 +1377,39 @@
     "patch-target/ww3d-a35-original-sorting-lifecycle.patch/ww3d.cpp",
     "patch-target/ww3d-a35-original-sorting-port.patch/sortingrenderer.cpp",
     "patch-target/ww3d-a35-original-statistics-lifecycle.patch/ww3d.cpp",
+    "patch-target/ww3d-a35-pointgroup-lifecycle.patch/ww3d.cpp",
     "patch-target/ww3d-a35-raw-animation-frame-floor.patch/hrawanim.cpp",
     "patch-target/ww3d-a35-texture-worker-cancellation.patch/textureloader.cpp",
+    "patch-target/wwlib-a36-chunk-string-termination.patch/chunkio.h\t2026-10-06 21:13:34.613703499 -0500",
+    "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
+    "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
+    "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/commando/dlgmpingamechat.cpp",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp"
   ],
   "patches": [
+    {
+      "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
+      "stage_directory": "binkmovie",
+      "sha256": "c22cc5d098c8555e8f212c47a66d250862a6b531b1f29ac5ec047a00e0c84fc5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "subtitle.cpp",
+        "subtitle.h",
+        "subtitleparser.cpp",
+        "subtitleparser.h"
+      ]
+    },
+    {
+      "path": "port/patches/binkmovie-a4-subtitle-manager-boundary.patch",
+      "stage_directory": "binkmovie",
+      "sha256": "9a311eb35d0108c0ca34d9c3e7eac23fb4745caceb1d835511c7b279f3762352",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "subtitlemanager.h",
+        "subtitlemanager.cpp"
+      ]
+    },
     {
       "path": "port/patches/wwbitpack-gcc15.patch",
       "stage_directory": "wwbitpack",
@@ -1114,10 +1424,28 @@
     {
       "path": "port/patches/wwbitpack-a31-utf16-get.patch",
       "stage_directory": "wwbitpack",
-      "sha256": "a40caed19d483ba3ed3d6546a1f56aa5fa8f4af811a1ff2f9151189537bca39e",
+      "sha256": "ed14794fb3e48abd96962030c4ca89e676df0568765358631d07876b74d5eeee",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "bitstream.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwdebug-a36-vita-frame-profile.patch",
+      "stage_directory": "wwdebug",
+      "sha256": "3c508221457f5aacf069c6cc6a6e78fb0c104f77d04a38ac564f87f7de80a5f7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwprofile.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwdebug-a36-frame-profile-tu-opt-out.patch",
+      "stage_directory": "wwdebug",
+      "sha256": "4d186d2712291119990f54e94e88c39fe21a2e98a250d5ec435c83b8455bae70",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwprofile.h"
       ]
     },
     {
@@ -1164,7 +1492,7 @@
     {
       "path": "port/patches/wwlib-a31-gcc15.patch",
       "stage_directory": "wwlib",
-      "sha256": "1d27a484a892a8e35cf9dcff9455a411c6486cc6cfcd67c657b6a204fba4955a",
+      "sha256": "4acfe6a2ef64433b909b10105298f4d20304a003c3a31b2efb1a86758c1295eb",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "FastAllocator.h",
@@ -1268,7 +1596,7 @@
     {
       "path": "port/patches/wwmath-a30-gcc15.patch",
       "stage_directory": "wwmath",
-      "sha256": "7e868f26297ef3dc0d6b7d2ade1ff7ebefefa36919cd571fc076367086bd922c",
+      "sha256": "bb427865f8bb17680b5c81e2b1e2d78966832cb78e5aba15fc7ddc5192973383",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "v3_rnd.h",
@@ -1334,9 +1662,25 @@
       ]
     },
     {
+      "path": "port/patches/wwtranslatedb-a36-load-admission.patch",
+      "stage_directory": "wwtranslatedb",
+      "sha256": "4edfd782d4e17c4e4708dd2c46a76c3e9b992d447fa3655cc571eb94adb13d92",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "translateobj.h",
+        "tdbcategory.h",
+        "stringtwiddler.h",
+        "translateobj.cpp",
+        "tdbcategory.cpp",
+        "stringtwiddler.cpp",
+        "translatedb.h",
+        "translatedb.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a22-gcc15.patch",
       "stage_directory": "ww3d2",
-      "sha256": "961e7b6a09649ffc465969f6fa1ab8bae0f6d8c4cdc321202ad8c3426c6431b0",
+      "sha256": "9149ee48fd75f043b8c78deb554e7953e83e0f35cdede18143d4fa2f40bad522",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "rendobj.h",
@@ -1359,7 +1703,6 @@
         "meshmdlio.cpp",
         "rendobj.cpp",
         "texture.cpp",
-        "hanimmgr.cpp",
         "hmorphanim.cpp",
         "metalmap.cpp",
         "segline.h",
@@ -1369,7 +1712,7 @@
     {
       "path": "port/patches/ww3d2-a22-vita-boundaries.patch",
       "stage_directory": "ww3d2",
-      "sha256": "524a088677405ca879efdac19738e7ab5a1c1cabca054f6287fab9f133dc4bf5",
+      "sha256": "b8194b520611e9a28b398d6f76c035bc13827192204e3509373db861576b73b1",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "animobj.cpp",
@@ -1381,6 +1724,15 @@
         "scene.cpp",
         "texture.cpp",
         "ww3d.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-animated-sound-restore.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "cf8b551ef5f3ea9162f58d290c1d513ae5ecb646a19b831e91d1838111e925fd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "animobj.cpp"
       ]
     },
     {
@@ -1460,7 +1812,7 @@
     {
       "path": "port/patches/ww3d2-a35-render2d-text-atlas-vita-diagnostics.patch",
       "stage_directory": "ww3d2",
-      "sha256": "3c94a6419718a440ee78048e78da2d5fa06b9092425c8e1c9b3d7ee2594be827",
+      "sha256": "3edd3ab9061716d43e934c33db628bd0fc6d0147de284ee955e81f3dd5bf8896",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "render2dsentence.cpp"
@@ -1478,7 +1830,7 @@
     {
       "path": "port/patches/ww3d2-a315-dds-vita.patch",
       "stage_directory": "ww3d2",
-      "sha256": "9cbc478d3af4e21d80c4bf790157677c24eb26cc0fd7100df505b458c89744a8",
+      "sha256": "7b754d94cf914cb04c2a6d577ed67a7ca2db1b101a9fd22a26188135e37aeb75",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ddsfile.cpp"
@@ -1583,24 +1935,6 @@
       ]
     },
     {
-      "path": "port/patches/wwphys-a31-vita-material-effect-boundary.patch",
-      "stage_directory": "wwphys",
-      "sha256": "e6eaa70cae2927d1adb04722a5c18b5f21a42af8e0bcc01e0d44f0be9b374f99",
-      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
-      "upstream_targets": [
-        "transitioneffect.cpp"
-      ]
-    },
-    {
-      "path": "port/patches/wwphys-a31-vita-material-effect-close.patch",
-      "stage_directory": "wwphys",
-      "sha256": "b6c4335580848f3fab9a40d9d5aceb4ffb59328bb95c4130160b0fd91cf272f7",
-      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
-      "upstream_targets": [
-        "transitioneffect.cpp"
-      ]
-    },
-    {
       "path": "port/patches/wwphys-a30-pointer-tokens.patch",
       "stage_directory": "wwphys",
       "sha256": "e7ff7b79d1240e2cb2b615625084d74fbeef83fcd1ff551e76ebc45062ccf990",
@@ -1635,6 +1969,33 @@
         "staticanimphys.cpp",
         "staticphys.cpp",
         "phys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-path-timeslice-underflow.patch",
+      "stage_directory": "wwphys",
+      "sha256": "555d2fc21e2dd94d7e92f3739abfd54e9c5ddca0df139a18856ab92b5fdc8ae2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pathmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-grid-texture-release.patch",
+      "stage_directory": "wwphys",
+      "sha256": "ac44a8ebfd105fba9ef4ef0ca5b9479ebf33b0a15e11c2e9ceb8eb2ec6cfb3ab",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physresourcemgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-scene-cast-counters.patch",
+      "stage_directory": "wwphys",
+      "sha256": "f5f35644c07df0fc305da339aefb254a8567756636164355780563d9ac07499d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pscene_collision.cpp"
       ]
     },
     {
@@ -1918,7 +2279,7 @@
     {
       "path": "port/patches/combat-a35-vehicle-proximity-diagnostics.patch",
       "stage_directory": "combat",
-      "sha256": "e7ec1a9b6c95db0fe4423a6456570e0fc576e8ba8a4239c724bcb71b022292f2",
+      "sha256": "237b8c5e330d3ebd78cde5a6be29e78c46cfa235129d92164a704405e0194803",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "vehicle.cpp"
@@ -1951,7 +2312,7 @@
     {
       "path": "port/patches/combat-a35-vita-hud-presentation-boundary.patch",
       "stage_directory": "combat",
-      "sha256": "2c07c18a3205cb128400b74f3883318323a33eea24af8bd7ccf2970516274c61",
+      "sha256": "dbadbfa47392c601e0cc3d4edfe30006ee2ddcd6ed63a50cdeb8c7513a107915",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combat.cpp"
@@ -2090,7 +2451,7 @@
     {
       "path": "port/patches/commando-a31-session-gcc15.patch",
       "stage_directory": "commando",
-      "sha256": "e75388a0d518fae94ff40ec3404f137b616f2f746ec5e741a3e3dbb18405e4e6",
+      "sha256": "b03c4629422a0825f0ad9f09391edf2fc775c3d8c451125d273e8fa7d14ab67c",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "gamedata.h",
@@ -2122,7 +2483,16 @@
     {
       "path": "port/patches/commando-a31-winevent-gcc15.patch",
       "stage_directory": "commando",
-      "sha256": "1599aa76c3d9a8bedc60cf38fa889fbce91ca913fcb56f2d95444da25534554f",
+      "sha256": "025b8b140fa91d7c15226450ee4ba79467f29a75375439097ae62488674d7d50",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "winevent.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-direct-client-round-identity.patch",
+      "stage_directory": "commando",
+      "sha256": "68978a262d6db92454a9fbd22a1eb68d9e703e96f887338726a192049e73045e",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "winevent.cpp"
@@ -2206,7 +2576,7 @@
     {
       "path": "port/patches/commando-a4-mainmenu-instance-lifecycle.patch",
       "stage_directory": "commando",
-      "sha256": "f5d7992883aa33496bd06697f925d7552a464d2eff322468f564dd30ce602e67",
+      "sha256": "d8285064756bc95cc3ce39a40ebc22078f27c997710bd4ef46ddb88acd167546",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dlgmainmenu.cpp"
@@ -2251,7 +2621,7 @@
     {
       "path": "port/patches/commando-a4-textdisplay-vector-include.patch",
       "stage_directory": "commando",
-      "sha256": "172227c6a7262c2a43c8c4ad8f5aaefd5e8ae226fdee937789d012f51811ca07",
+      "sha256": "0627b3b2594b089d60d5e9883bf23f0f9e6e9b064779b6504fe46c8f0c4d0921",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "textdisplay.h",
@@ -2298,7 +2668,7 @@
     {
       "path": "port/patches/commando-a4-gameinitmgr-online-boundary.patch",
       "stage_directory": "commando",
-      "sha256": "7b6f107c3f80d5cf82cc76a230208a7986a33ca8de03e00194b280d123b83c02",
+      "sha256": "7e99d47d81239f82b5af4b8d6ad02854386ee069b30c831478e4137527c115c3",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "gameinitmgr.cpp"
@@ -2343,7 +2713,7 @@
     {
       "path": "port/patches/commando-a4-combatgmode-wol-boundary.patch",
       "stage_directory": "commando",
-      "sha256": "1d0a8735143e4d3bfbae11985fbd0322a1a814bd3d33949ed49e7927f21563b2",
+      "sha256": "3c6ab766bd6a1181fd1e191cb5ff545360891318525e9063deb98a60efc9edce",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combatgmode.cpp"
@@ -2521,7 +2891,7 @@
     {
       "path": "port/patches/wwaudio-a35-file-pointer-width.patch",
       "stage_directory": "wwaudio",
-      "sha256": "5e1853330b82a464112b77c39f1b74306b1797431767351cb81e2ee4d2c7fef5",
+      "sha256": "3b405a44d04e178339f2c61993e55baca7c5d08abfc812db8da2f71eadd226cd",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "WWAudio.h",
@@ -2556,7 +2926,7 @@
     {
       "path": "port/patches/wwaudio-a35-logical-removal-lifetime.patch",
       "stage_directory": "wwaudio",
-      "sha256": "73d9907c89e0e794d07483c6dd462c53340a544c6b9b5ced820e4ded27122047",
+      "sha256": "780bc03eafda67ad3afef88fb1955417e33af1ae79036014488305f9a3c1b3cb",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "LogicalSound.cpp",
@@ -2589,6 +2959,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "Threads.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-completed-sounds-retain.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "7e608cdc0989b551b45ad4346304f6eb318b2918d6fcf6f80562f8d5397448ef",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "WWAudio.cpp"
       ]
     },
     {
@@ -2674,7 +3053,7 @@
     {
       "path": "port/patches/wwui-a35-dialog-template-vita-diagnostics.patch",
       "stage_directory": "wwui",
-      "sha256": "acaf622989414c17c75aeb41e0bf106388d8af27f0285db73ab9bff98f2ebe55",
+      "sha256": "f7863a51c751c5ddcd17e2b2bc41d827e372ded3ef7eced49b9a1f88275e654a",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dialogparser.cpp"
@@ -2786,6 +3165,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "Test_Cinematic.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a37-script-factory-value-init.patch",
+      "stage_directory": "scripts",
+      "sha256": "9a8a4729e480a1bb4882e6aa122a5b61a81455f58ed174bc80091e3504daa071",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ScriptRegistrant.h"
       ]
     },
     {
@@ -2914,6 +3302,16 @@
       ]
     },
     {
+      "path": "port/patches/commando-a36-campaign-catalog-readiness.patch",
+      "stage_directory": "commando",
+      "sha256": "5adfa5865988026688563e01ce539184f7701c3835ab61135c7bfd1edd324752",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp",
+        "campaign.h"
+      ]
+    },
+    {
       "path": "port/patches/commando-a35-demo-singleplayer-options.patch",
       "stage_directory": "commando",
       "sha256": "a0458d6eb3b0004e25468ea912442fad8cdb2797bcd96fe802de712a2e7d6d03",
@@ -3009,7 +3407,7 @@
     {
       "path": "port/patches/wwui-a35-controller-button-focus.patch",
       "stage_directory": "wwui",
-      "sha256": "9f6767df6d04bf5e91b0700e859e1122f6a74be5c63cef5616b318f705284d69",
+      "sha256": "580a39eb60fddb164eda1042d4e8a11c55781dae2c23b863525b2f432959372d",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dialogbase.cpp"
@@ -3091,6 +3489,15 @@
       ]
     },
     {
+      "path": "port/patches/wwlib-a36-targa-rle-bound.patch",
+      "stage_directory": "wwlib",
+      "sha256": "c128f4e82238df425dbe450bbe210e645076bd9de2ff0f7d8c14667a439af7c1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "TARGA.CPP"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a35-format-table-init.patch",
       "stage_directory": "ww3d2",
       "sha256": "42dab9fe7a22408c6e51e4a8510b641252d6804e0c41d00f2bf7a97eec9c64ee",
@@ -3121,6 +3528,15 @@
       "path": "port/patches/combat-a35-hud-target-box-nan-guard.patch",
       "stage_directory": "combat",
       "sha256": "1d5f217c8ebefca8325df014e76b4bd3375fc5b6037e6d3c5edda891b1eb7db4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-hud-readout-x87-rounding.patch",
+      "stage_directory": "combat",
+      "sha256": "3f86630632c91c910d96b6bc2e3324759e3d469d0d796f6860b75f6077817eb2",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "hud.cpp"
@@ -3163,6 +3579,15 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a36-m01-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "98ee8984385ec0c333cfdb38bb885d2b8d139cd6181dda9d6583ba23e21a7396",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
       "path": "port/patches/wwphys-a35-model-install-timing.patch",
       "stage_directory": "wwphys",
       "sha256": "e50f37874bbae65a036fe1880d4e6120f098000a34d9b67b8dc83df3fdbd5e1a",
@@ -3183,7 +3608,7 @@
     {
       "path": "port/patches/wwphys-a35-trackedvehicle-mesh-names.patch",
       "stage_directory": "wwphys",
-      "sha256": "e48c1c4753ee475cf50289b8cb97dc9894a229c43b961c0ce2ab65a7f5e79cdc",
+      "sha256": "f264283d687c4bbaf65617264999a38f71a78894bcb5f82048070a5c8459ac23",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "trackedvehicle.cpp"
@@ -3310,7 +3735,7 @@
     {
       "path": "port/patches/dev168-m13-loader-summary.patch",
       "stage_directory": "",
-      "sha256": "01b2cc46c9a7db0f0221dda1c0cf36f78b1019324a1aa0b6821841bf437d23e0",
+      "sha256": "916665fe8ca9aa7b2cc32ae9863129c04cee24a1920ba78ecbbda6ab3133b4f0",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/assetmgr.cpp",
@@ -3326,6 +3751,25 @@
       "sha256": "8597377222ff18fb9956bbf4da9de16439b91cb961b6f18123bfa0b907129a91",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": []
+    },
+    {
+      "path": "port/patches/combat-a36-action-stall-logical-time.patch",
+      "stage_directory": "combat",
+      "sha256": "1ea26cb919a071f2519a42be83c714d202e78b2abef343c1b7e6aeb207b6d86d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "action.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-detailed-timing-opt-in.patch",
+      "stage_directory": "combat",
+      "sha256": "eb78afff007fc0d87bbd64c1287a93d4d99a4a0500ebdc1af0b4c1c299cc9c39",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameobjmanager.cpp",
+        "vehicle.cpp"
+      ]
     },
     {
       "path": "port/patches/ww3d2-a35-unresolved-prototype-reload-cache.patch",
@@ -3511,7 +3955,7 @@
     {
       "path": "port/patches/commando-a35-client-identity.patch",
       "stage_directory": "commando",
-      "sha256": "39e86690f9279b96a5f28b7877573205779a4a6b391ca80a3011884e87ff390d",
+      "sha256": "708e37b215a7510bedb7d629e297e7db59a873999371b359f5622eb32f9ecc65",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "gamespycschallengeresponseevent.cpp"
@@ -3690,6 +4134,15 @@
       "upstream_targets": [
         "commando/gameoptionsevent.cpp",
         "commando/gamedata.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-direct-client-round-validity.patch",
+      "stage_directory": "commando",
+      "sha256": "ea3c1ed394034e0eca49087fe1cea6f9467ca562aae6258c064db88d2b40d524",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gamedata.cpp"
       ]
     },
     {
@@ -4003,7 +4456,7 @@
     {
       "path": "port/patches/wwlib-a35-thread-completion-acquire.patch",
       "stage_directory": "wwlib",
-      "sha256": "d9a903ec34276a3da0251be96caacbbbfa79649417ea934dbfa769dcbd5b7aa6",
+      "sha256": "3ed3c51c8ea4afcdd40fa4594d50c4fcad7514affea6507d3e01d9b502ac0b4f",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "thread.cpp",
@@ -4078,7 +4531,7 @@
     {
       "path": "port/patches/scripts-a35-cinematic-filename-diagnostics.patch",
       "stage_directory": "scripts",
-      "sha256": "2c26a16c461bca615951961ef94cdf2a5be184842bf75996ac569bae927b3481",
+      "sha256": "ba8cf92c55671c8b431545098a887c837f251dacd1373b59cd3bfa9d55ccbee7",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "Test_Cinematic.cpp"
@@ -4140,6 +4593,80 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a35-apache-controller-bounds.patch",
+      "stage_directory": "scripts",
+      "sha256": "7167c3c8cc3a88f83756b92ee5916a5ed4468d9db4bbcf881619670ad867f5cf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp",
+        "mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m08-mobile-vehicle-attack-slot.patch",
+      "stage_directory": "scripts",
+      "sha256": "b556a868a338e5044bf806c77d221ecadd73a101c78a34480dd2a604260d12fb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m08-objective-conversation-monitor-first.patch",
+      "stage_directory": "scripts",
+      "sha256": "70516904adf24500bd79f66b9fa625a954feef6692fdbb40f799b3cc29dcc1ef",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a35-rmv-engineer-dead-pointer-roundtrip.patch",
+      "stage_directory": "scripts",
+      "sha256": "f79516454ff9c734df14ce2d527ed7157862c904c47ac6473ea0dccd56f0895c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_RMV_Toolkit.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m13-finale-delivery-trace.patch",
+      "stage_directory": "scripts",
+      "sha256": "6eb405114d43b9bc4b2fc9ecd0911f5c93f5fe17ceed23a435371d31f8b86f66",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_Cinematic.cpp",
+        "Test_DLS.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a37-mx0-area4-controller-id-init.patch",
+      "stage_directory": "scripts",
+      "sha256": "a89fcda5e3204e49d1d91bd3a2452b226f2292096924460e36a611146c589b72",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_DLS.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m13-area4-star-area-monotonic.patch",
+      "stage_directory": "scripts",
+      "sha256": "e83c4828d63d97a08272e3fb646ec8f9c5ad3cf1255b676ceb43a254e59b368d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_DLS.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m13-firehole-engineer-register.patch",
+      "stage_directory": "scripts",
+      "sha256": "6ad22e6af28c87772b69f4e6029be116cc9406f6a18fbf3c4ea4987e23d4e192",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_RAD.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d-a35-original-dazzle-lifecycle.patch",
       "stage_directory": "ww3d2",
       "sha256": "d3732d603f9118a9e0994b8d295b20baa628ba7fd502b728306bd0256e8826f1",
@@ -4152,7 +4679,7 @@
     {
       "path": "port/patches/ww3d-a35-original-decal-submission.patch",
       "stage_directory": "ww3d2",
-      "sha256": "aea7db40c16a9e86ad00e3125d675b3ff43022103b09847062fe2784cf763102",
+      "sha256": "c9fdb13340769cf5ea029082a6300ad3cdfca5925dec0e915a33163f29279899",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d.cpp",
@@ -4171,6 +4698,15 @@
       ]
     },
     {
+      "path": "port/patches/ww3d2-a37-prim-anim-set-time-return.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "089654f9b5721d88f3b2194ff5202d06ed0a574c5ea721c52c7be5026e046c13",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "prim_anim.h"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a35-dx8renderer-gcc-syntax.patch",
       "stage_directory": "ww3d2",
       "sha256": "027962c92ac86bce20036a7cfeedfb58dc85f795c955a5296bb6d31e93a9d7e0",
@@ -4182,7 +4718,7 @@
     {
       "path": "port/patches/ww3d-a35-original-statistics-lifecycle.patch",
       "stage_directory": "ww3d2",
-      "sha256": "6311de080c87c5e0f5dbe186641775f7d1b8bac7ead4c9e4f4d91aea312012d1",
+      "sha256": "b83e08d8b8a63bc6aa840a349a05928115fa2ecd987acaa12843bbb958ac8000",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d.cpp"
@@ -4191,7 +4727,7 @@
     {
       "path": "port/patches/commando-a35-options-staging-closure.patch",
       "stage_directory": "commando",
-      "sha256": "7f8d5b6d947fd7f354ada6c4f6524d58edb5cf044a965416bcc1745ceeb5191c",
+      "sha256": "d27f36b7bd6856e4f6f70dea7236c02166833d3a8df3249a43036c05ce19493c",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dialogtests.cpp",
@@ -4205,6 +4741,2981 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "strtrim.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d-a35-pointgroup-lifecycle.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "cb339a1b3872803ba8fbdd375d16c1c6263c0d0e9ddb5f30881b8d95b9a14c9c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-suspend-viewer-lifecycle.patch",
+      "stage_directory": "commando",
+      "sha256": "3a7e7d9cb809fb293757c9db97ab7ee1b39baf170766e520cee8748dc80c1faf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a35-cinematic-original-dispatch.patch",
+      "stage_directory": "scripts",
+      "sha256": "841481b6c752edb0a6baeb81bdb4dce6f1ef04fa95f4d0ddd95c3810e52cebc1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_Cinematic.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m09-keycard-mobius-refetch.patch",
+      "stage_directory": "scripts",
+      "sha256": "f7427f6ba596ef922a15e3933103b8269d0c5c42e84df7f8ceb660bb56668b56",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m10-gate-check-save-flags.patch",
+      "stage_directory": "scripts",
+      "sha256": "1fc7a1a73aa2f64fee5a052d48483c3b66c4ee13528b376533a0e460b879d18f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m10-stealth-attack-loc-bounds.patch",
+      "stage_directory": "scripts",
+      "sha256": "6f5ce27389199ad1fdc6b5e67781b493a8bc1e2c405cfc71ce331a2733d0c77c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m10-objective-conversation-resend.patch",
+      "stage_directory": "scripts",
+      "sha256": "67b439e68bf42f766741f8983ea2a895390509f0710785bab8f376642dee67f3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m06-conversation-preempt-rearm.patch",
+      "stage_directory": "scripts",
+      "sha256": "6855d02838ee11cbee87a5308c8cfba94639a88e3ed0f06eea38d6ccdb2a50a1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission06.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m10-ne-gate-briefing-monitor-first.patch",
+      "stage_directory": "scripts",
+      "sha256": "b00765c21bffbc679013953d8dee51f2311ae94b4c89554d768e878053e2a9de",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m10-attack-target-save-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "2ed1d5d23e6a8d9cd304c720529f32cdd5221d6a7345bbeae1e5f7f85dc3f330",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m10-paradrop-param-buffer.patch",
+      "stage_directory": "scripts",
+      "sha256": "02d7c36f0c5dbf30fc6eada2c082d5353550e87bfc0e37659163ecdc5c6a8bd9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m10-primary-add-before-accomplish.patch",
+      "stage_directory": "scripts",
+      "sha256": "deb1514073f44b091964c927b361c4692ea1958471f30b84caa583e4ef8f19b5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m05-dead6-help-failed-text-save.patch",
+      "stage_directory": "scripts",
+      "sha256": "e5c6f8fde4b5325ebf559015fb593cc1feec2fdd4605c417dae835e817b6cf8a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m05-apc-deploy-param-buffer.patch",
+      "stage_directory": "scripts",
+      "sha256": "8c14d72b4fd282fdb905846d49c71db9b895995f76620d548b65292589362db1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m09-objective-controller-objective-save.patch",
+      "stage_directory": "scripts",
+      "sha256": "c0e04e05df40b80dfddb8a7ebdbcbe9e6da5b9f75e85ce419c7c22b204d6a23f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m02-objective-controller-speech-save.patch",
+      "stage_directory": "scripts",
+      "sha256": "96e0c369aa693e5c91118f63802233f9adbc1d5c6c8371419d58c811bc1d937b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission02.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m02-respawn-area-bounds.patch",
+      "stage_directory": "scripts",
+      "sha256": "97710b22d758935849cc7e2add50deb6f1fe6ad2578d2375d41fb0e6c08d735c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission02.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m02-followup-midtro-mendoza-repair-latch.patch",
+      "stage_directory": "scripts",
+      "sha256": "27a6b5e6dcbf77e4d776a24a3f763094ceed5140e509a0c097a63bc8103187c4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission02.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-mx0-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "d64ed5c8485bd81670ab5a50e849a8e5090bbfc9d36f97ea584c34b56bb0468b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "MissionX0.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m03-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "3750e35be83bf56556f5f2f2f9cea705363d677975e6f1b457090c15969ac795",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m03-paradrop-param-buffer.patch",
+      "stage_directory": "scripts",
+      "sha256": "81f463df9781939d28f3bd3144cd42c68c3e623bbd823f01a99a079ed25f793d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-keycard-objective-late-add.patch",
+      "stage_directory": "scripts",
+      "sha256": "e43ddc63e54ab1e60de9aa6366284bcc9329bd82e32d444691f3920e4b739384",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-mainframe-objective-late-add.patch",
+      "stage_directory": "scripts",
+      "sha256": "0ccb581fd2f1138f1785f32e5a262748b002a465b84c9e5fe9a5b116ebfba428",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-shore-sam-objective-late-add.patch",
+      "stage_directory": "scripts",
+      "sha256": "7277b6b1482fe6438d5e5dc06e919922bc4d5213074128f34ad4304d3de9e160",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-village-sam-objective-late-add.patch",
+      "stage_directory": "scripts",
+      "sha256": "c1b751f3b6ae3f5fa34241697870af63fbf2604102b37e716534317573079edd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-village-sam-report-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "7a154a51a8cf1cf3908db07031e6bcb9b90dd883aa8af8230f545b88d026740d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-gunboat-any-killer-outcome.patch",
+      "stage_directory": "scripts",
+      "sha256": "7ae4d873e57edcb47808e695610b4a34ff05fe0a1a6a43dc0544dee3d24bd931",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-comm-center-located-at-terminal.patch",
+      "stage_directory": "scripts",
+      "sha256": "0fac0b877f0f3233d430169b160d436f3e7f3748756f71e21f8c92e450ab6654",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m03-escape-objective-at-exit.patch",
+      "stage_directory": "scripts",
+      "sha256": "bb192ba9c9da2ae421cb0265b5e3b72a614d2c8db60d89ac166affab8c310a53",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m04-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "745c985344466f36002809c8309182527a92f844a17f2b1bbefa9df7c38615c0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission04.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m04-torpedo-objective-race.patch",
+      "stage_directory": "scripts",
+      "sha256": "32a8416089a9645f27bada94b34441effbea18530a112486d1ef52ced26eb49a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission04.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m04-missile-briefing-drop.patch",
+      "stage_directory": "scripts",
+      "sha256": "26eca127c54b113203b29ca482d39a73fd9dd876ac4d7cab08f8e5b1f88d9c71",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission04.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m04-conversation-gate-preempt.patch",
+      "stage_directory": "scripts",
+      "sha256": "5790bb59ab3e971e5b7298d684f2f83e1e848f9a4901bc2c3df2dfb46bf50e6c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission04.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m05-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "0bd30fe32e8dfd82138ed75c9bb18d1881b54f5e5ad3a39a02eb43b1f07201b0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m05-resistance-poke-index-hang.patch",
+      "stage_directory": "scripts",
+      "sha256": "fdf0d2af1328c739d12f0e59ac234cd561eba22b8f7d8b8efdfbfdc7af9938cd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m05-fire-loc-save.patch",
+      "stage_directory": "scripts",
+      "sha256": "6732bf9499ac2eae75569904fc06c40b5325a6ed66e9c1e5f2bf692e316e8fad",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m05-deadeye-poke-rearm.patch",
+      "stage_directory": "scripts",
+      "sha256": "af2c1fc2de458998605772b6ee51095a0c6c5aee5279e9e764a5152acdd6f1bf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m05-gunner-poke-rearm.patch",
+      "stage_directory": "scripts",
+      "sha256": "b2161f242e2f76695d1d2a0be0c4a842a520672ab273be05343f999c567adbc1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m05-townsquare-count-robust.patch",
+      "stage_directory": "scripts",
+      "sha256": "9821324976a87055aa482a32fc2925f7a94d2a50b336c9181bca903e1ca81584",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m05-blackhand-redrop-on-loss.patch",
+      "stage_directory": "scripts",
+      "sha256": "e5566aee5677d4084e608b17a502c8e78ccae1afd240ef20601277b55e48ef03",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m05-escapee-babushka-poke-rearm.patch",
+      "stage_directory": "scripts",
+      "sha256": "a6780abeb2eb437cfcfbf4724d4e8dc2b52f0e292db30317e39c3d83d396ce48",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m11-save-variable-ids.patch",
+      "stage_directory": "scripts",
+      "sha256": "4010ac3b2825d0bcdb333d51b4dd2f5d9109deda3868ea10afa68bbd1bf49d4f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m11-conversation-id-init.patch",
+      "stage_directory": "scripts",
+      "sha256": "9579e0bd770447ae71d7bccd0247b6147d87191721cc84ec96caa5677b0001ad",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-end-conversation-replay.patch",
+      "stage_directory": "scripts",
+      "sha256": "88760321c45031ad8e45d701b0a47f31ea33ef819e20951007f56e29badc4bc0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-sydney-route-monotonic.patch",
+      "stage_directory": "scripts",
+      "sha256": "da8666806dec3a7444da9067827dfd873c024a1c546c45519449d3b1477c6aa4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-cryo-spawn-recursion-bound.patch",
+      "stage_directory": "scripts",
+      "sha256": "1029dcf04828ff3b3e60f56ee8e04236460e46676d22b6bbecde11b38010ab5c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-objective-conversation-preemption.patch",
+      "stage_directory": "scripts",
+      "sha256": "a50a7daf377434ae02984cf8c1016c97a5bf2ef7b4452d698d13a4e66c39a762",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-rally-leg-retry.patch",
+      "stage_directory": "scripts",
+      "sha256": "71562ecbe6f5531cced1ccc0fae06a21fafb43b1545d25961c07b1a0b9cf8f56",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m11-rally-zone-recheck.patch",
+      "stage_directory": "scripts",
+      "sha256": "c4fed69387508773b3bfc8eaf16b1e09f15734dfef1e8b11c8fb3d52979208ee",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m07-evac-param-id-buffer.patch",
+      "stage_directory": "scripts",
+      "sha256": "2862802fdcc436951fb6b0fb48d6c2a04f048a0ae67722583d8a0d69aadfff12",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m07-vehicle-drop-zone-bounds.patch",
+      "stage_directory": "scripts",
+      "sha256": "0f621e8d0da297ed6d79dfef7bdff55b4312a656009058767f9f394ee736f62b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m07-hotwire-sam-conversation-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "0c3754a87b4b22dfe29dbeda04d516eaa183dd139c51b897afbe706788598f83",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m07-hotwire-path-failure-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "52ad8739d4d43d04d37087b30b3734d01fa9822427cd00a771e31543182d1122",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m07-followup-climb-briefing-evac-paradrop.patch",
+      "stage_directory": "scripts",
+      "sha256": "ceb14b7f194d1c7931618439891462827bd345d883f6ae55a5dcc0b120525808",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-save-phase-diagnostics.patch",
+      "stage_directory": "combat",
+      "sha256": "0698dde47d7dcf9d381f46134f90fdf878d997026d668ce3c574d32d613b1f2e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp",
+        "conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-static-mesh-cache-lifetime.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "75576bff9d8f7d22bec40b545a5c1bbf8bbe434f8941c822adc495d23ecafc9a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mesh.cpp",
+        "meshmdl.h",
+        "meshmdl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a36-fabs-vabs.patch",
+      "stage_directory": "wwmath",
+      "sha256": "88b2e61f05ad7b39a641f273e0db818834462af3dd1bf305898ff10a32dc571f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a36-arm-int-floor-helpers.patch",
+      "stage_directory": "wwmath",
+      "sha256": "f117f4eca0e2fa965556fd94eb933aba596488f8bc27e3e4bf12fd9a080e2ce8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a36-quat-matrix-single-precision.patch",
+      "stage_directory": "wwmath",
+      "sha256": "64517e68670ffba2266189d2dc979dea25c87d8b49c475c80526d82fdc3361ba",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "quat.cpp",
+        "matrix3d.cpp",
+        "matrix3.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-sorting-depth-sort-and-runs.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "0bfc987809d41e001e72b4c744ec38086c7d5920e5186b0de77907187557cf4a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "sortingrenderer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-raw-anim-sampler-inline.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "10b045af705f5904788b3cafde31db176ccc33d97a88157b880c0e0d37b17d39",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "motchan.h",
+        "motchan.cpp",
+        "hrawanim.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-powerup-text-once.patch",
+      "stage_directory": "combat",
+      "sha256": "06ee1fdfd290aa5760e6bce9f3e7753dc747584a2fb1d6ce0b726b63f992423a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-write-failure-status.patch",
+      "stage_directory": "wwlib",
+      "sha256": "11c925faaef4631fb87990043f3fa79910b04f5f33c5d01de02b8d4ccae0c6e2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-save-write-status.patch",
+      "stage_directory": "combat",
+      "sha256": "1642c64e5c9a99b64aec31102431c3f863e4c9111cf7d237ebf4ce4ec3d3c3c0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.h",
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-save-metadata-open-failure.patch",
+      "stage_directory": "combat",
+      "sha256": "20dcd634853457482382a6ba5a3b78e5202f68ccd8ac1e5e066c96a547564c64",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-beacon-armed-sound-postload.patch",
+      "stage_directory": "combat",
+      "sha256": "1cad904e6de778118941810a64a6e3c6362efe93e0c89ed6f96536c181c43151",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "beacongameobj.h",
+        "beacongameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-beacon-save-state.patch",
+      "stage_directory": "combat",
+      "sha256": "f75b6957cbfceb9f4fa17c03ede8b420dc3f88b407ccbe7d7aab2a344c238a08",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "beacongameobj.h",
+        "beacongameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-quicksave-write-status.patch",
+      "stage_directory": "commando",
+      "sha256": "ce4d1b3913404b070b0b98af03e154ebaac38b162b0dee6d39c2d6499204d6af",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-radio-route.patch",
+      "stage_directory": "commando",
+      "sha256": "679432a0b9ede7b5fb7d82acc4a49d7aa53e0bfc31b3a5e23338b12624c71a14",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-radio-input-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "aa897c85bf585b93bc54ce628154ad1070a19457625c26f97db1ebfd7f1adfe5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-chat-input-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "63027721d42ce8e95e9d6cf5c5266ac150bd15a0c4a09968d768c54383296f13",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "dlgmpingamechat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a36-native-text-submit.patch",
+      "stage_directory": "wwui",
+      "sha256": "562b8b291cfa3d9c3f6116c59d3a4f6ee88ee7bcdb74c059d2c5432b04116fee",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dialogbase.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-autosave-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "81dd1a467ba5016cd1419abf5fb55576d1c40ad9deeb37b524400a7695f0dfa9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-core-restart-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "44eb906ad537dba317b8da2f92bc2acacf957d6febc415688b23747bddb1cd68",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-pending-exit-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "42df069c027d965d9b483a4f274ad16610945c55c743084a89fb254b93c4498e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameinitmgr.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-required-reload-failure.patch",
+      "stage_directory": "commando",
+      "sha256": "bac98e0328de2f7fbc71f3920600a75de12213a25de8422c50c5f272025e8981",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-win-screen.patch",
+      "stage_directory": "commando",
+      "sha256": "bf934ef257989f9ef19bc2084204df41c123c4d13104fbd3745a2c9facdeb3bf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gamedata.cpp",
+        "messages.cpp",
+        "dlgcncwinscreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-score-forced-teardown.patch",
+      "stage_directory": "commando",
+      "sha256": "268ef2184de8e2533e4425b05af7740ad5576c2fed72a04ec09c7a56cc7d49eb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scorescreen.h",
+        "scorescreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-death-flow.patch",
+      "stage_directory": "commando",
+      "sha256": "02d6b4c6c1be979a89ce27f5777416169b658f01a2b912dcfd901c02edb1e1e4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "god.h",
+        "god.cpp",
+        "dialogtests.cpp",
+        "renegadedialogmgr.cpp",
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-replay-flow.patch",
+      "stage_directory": "commando",
+      "sha256": "d636c0e169fa281dc831ba9d10b26cb45a8a88043aa28af348f9e6c06cae6ceb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgloadspgame.cpp",
+        "dialogtests.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-load-failure-unwind.patch",
+      "stage_directory": "commando",
+      "sha256": "e311155c7476c63097ad8355819998631e978f278f819ee23dd45737da841685",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.h",
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-manual-save-write-status.patch",
+      "stage_directory": "commando",
+      "sha256": "0c09b4df2dfb4eecbee0561e92f833f7bf278428db5f8913b0c92ad9ced8b82e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgsavegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-save-state-admission.patch",
+      "stage_directory": "commando",
+      "sha256": "71f63aeaa4a41225c910dd019d2c1bc8734d4d6512585a328c53559fb5f0b9fa",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "god.h",
+        "god.cpp",
+        "combatgmode.cpp",
+        "dlgsavegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-state-validation.patch",
+      "stage_directory": "commando",
+      "sha256": "153549c0898fc6182cb713b532b4456145659bd3fdf7830ee00056e37f8563a1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp",
+        "commandosaveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-load-menu-save-validation.patch",
+      "stage_directory": "commando",
+      "sha256": "e62112421edb74996bf91a1b9c291885e306abeb7115259b6f83bffef62c825c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-credits-route.patch",
+      "stage_directory": "commando",
+      "sha256": "03e61a2f1e77ab085e56f02fc914a5847a2000801d5ca2289fdcf37ec8c3ebf0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp",
+        "dialogtests.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-movies-route.patch",
+      "stage_directory": "commando",
+      "sha256": "13985fbe445867a64f7811c8967fa53ba55e758ed20e997df5b6c6447e915c9e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp",
+        "dialogtests.cpp",
+        "dlgmovieoptions.cpp",
+        "dlgmovieoptions.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-movie-audio-teardown.patch",
+      "stage_directory": "commando",
+      "sha256": "ff525f071ce7d9c436d7ccd306d97993a43b5c1d09dca3f8e8a3e06404ddfbde",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "movie.h",
+        "movie.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-movie-skip-edge-lifetime.patch",
+      "stage_directory": "commando",
+      "sha256": "120efb26fef10f10704506f3f37e9d02db9ca399491a7fad1697d22a5e1a0456",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "movie.h",
+        "movie.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-audio-service-yield.patch",
+      "stage_directory": "commando",
+      "sha256": "9dccfbd829b9ada268066db516dda9559c0b7d9f864ee1f2b7eac3a96a77db3d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameinitmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-vita-control-profile-boundary.patch",
+      "stage_directory": "combat",
+      "sha256": "90fc0fadc1e2528716ba974cd39a023019880c7b6789a3b272e1eb09281d2dca",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "directinput.h",
+        "input.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-level-cinematic-camera-release.patch",
+      "stage_directory": "combat",
+      "sha256": "787de0117ae292883159cc197c6f908a1d93ec2bdef389e72f857aaefd7895bb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-input-config-user-root.patch",
+      "stage_directory": "commando",
+      "sha256": "6b13ba596aaf00532789a5ea1962f46665069e6e8fa680a1484b92f3c69a147d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfigmgr.h",
+        "inputconfigmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-input-config-lifecycle.patch",
+      "stage_directory": "commando",
+      "sha256": "3d233b01fa6d2764bcc9ad4157c26a9374b8bcf1609b19ecd3166eb7b8463362",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfigmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-input-config-record-bounds.patch",
+      "stage_directory": "commando",
+      "sha256": "4709dcb9da76ddc12c7590315dea71a2f88cf80725cf18eb923e13ac3f3fd6f7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfig.cpp",
+        "inputconfigmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-controls-route.patch",
+      "stage_directory": "commando",
+      "sha256": "9e0155fe7117b9abbf671bf578b6eac649757f5eed829bb1777a72861edd1251",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp",
+        "dialogtests.cpp",
+        "dlgcontrols.cpp",
+        "dlgcontrolsaveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-reload-loading-presentation.patch",
+      "stage_directory": "commando",
+      "sha256": "0de30ba11827badf4e975f1ea282c354ea7256f1ef8a43266feb416bd1e8878b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-original-overlay-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "79f103c6cbe067e67921a6e185829d5318d7e8093ac75a112b3eabf77605c842",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-player-list-input-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "c84992617d127e85f33d00c75aba008cf2988357122eec5d7885aff3d2eb30ab",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-multihud-optional-network-mode.patch",
+      "stage_directory": "commando",
+      "sha256": "3892e284cb4c714036ebd9d4b3ccdfd8218ff21265f9a2747981538f8e7c594d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "multihud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-cnc-reference-exit-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "c23774a8cfb54dd32c09459eaa74f6051a3c28b03d651456d864e902109ad612",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgcncreference.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-multiplayer-info-dialogs.patch",
+      "stage_directory": "commando",
+      "sha256": "f79d9e8323be44cbf1eeb4182cf875db5f128e6de49f478d0b6458cc2462099b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgcncteaminfo.cpp",
+        "dlgcncbattleinfo.cpp",
+        "dlgcncserverinfo.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-multiplayer-info-input-owner.patch",
+      "stage_directory": "commando",
+      "sha256": "7ca15e567d1fd05d7b0c013d25ccf0bfd2f2094d917a16f59052c9e68b4cb6d1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp",
+        "combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-channel-boundary.patch",
+      "stage_directory": "commando",
+      "sha256": "8dcad29b2b866812924f5f3fc021ae11f06dddc5dd161a2a147324c53b67978e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gamechannel.h",
+        "gamechannel.cpp",
+        "gamechanlist.h",
+        "gamechanlist.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-service-boundary.patch",
+      "stage_directory": "commando",
+      "sha256": "ef1737428820eb30d65f931e21a89dd0117a34612dbddc028f264a4aacaa2743",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "lanchat.cpp",
+        "DlgMPConnect.cpp",
+        "DlgMPConnectionRefused.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-list-boundary.patch",
+      "stage_directory": "commando",
+      "sha256": "5d3e1533d75b251c75dd977a4d9dd47339b526794ffbe689831a0fec234a3f7f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgmplangamelist.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-host-boundary.patch",
+      "stage_directory": "commando",
+      "sha256": "18923a31ce290b3f867078a4d0041e1dd17c42448486711e9b643c28a1db807b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgmplanhostoptions.h",
+        "dlgmplanhostoptions.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-nic-boundary.patch",
+      "stage_directory": "commando",
+      "sha256": "8f26a7ad9830736963866ec2a16f84b9ab0dc8046dd09c01b5d33bbf812f2975",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "nicenum.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-network-callbacks.patch",
+      "stage_directory": "commando",
+      "sha256": "f3a2d598213d0cb93cc9eab41b2280a9bad8d2e4553624bb2cbcbab9e5c85d11",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "cnetwork.cpp",
+        "gameoptionsevent.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-frontend-route.patch",
+      "stage_directory": "commando",
+      "sha256": "a3278d8a2c0d6d9e5a255063db7b8e577cf67b581192f1f88f56a792d1c9bcfc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp",
+        "dlgmainmenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-launch-classification.patch",
+      "stage_directory": "commando",
+      "sha256": "8eaf0bcafdbe137fcb44d748486a74302d3eeccabf429ee46d4d43c932322aa1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameinitmgr.h"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-native-material-pass-queue.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "4fedcfadad78fef43fab9382907d115a82d52b71ba194a5c8374894860353728",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dx8renderer.h",
+        "mesh.cpp",
+        "ww3d.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-required-player-save-subsystems.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "6667524d182c8fd6dbaa9f3b2c0717db10b8553e0938fdf2f8131c4b7d644c62",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveloadsubsystem.h",
+        "saveloadsubsystem.cpp",
+        "saveload.h",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-required-save-state.patch",
+      "stage_directory": "commando",
+      "sha256": "c2e38ed2b54f18a0bd4a43afb479e48a9666863292302dc1fb33e1e6efab1fa6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commandosaveload.h",
+        "commandosaveload.cpp",
+        "god.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-player-save-subsystems.patch",
+      "stage_directory": "combat",
+      "sha256": "69c1635c5db34331a9fe59ead7cc9ad8794b16c33b1c2a3b3b67642b09831725",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-level-start-origin.patch",
+      "stage_directory": "commando",
+      "sha256": "222aa95ccf20ae7a6de451418bc0fc81e84973c6ca2dd5ab138b8293656e1ac0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-required-network-player-state.patch",
+      "stage_directory": "commando",
+      "sha256": "86b444ab789babe0806e0caf76d3358917ea57a25152172a9325c266db002490",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "cnetwork.cpp",
+        "playermanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-playerdata-state.patch",
+      "stage_directory": "combat",
+      "sha256": "2db26f1a0248f6b5da2b57d886301acd1f2575d8dc9de447d6c958017efd7f64",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "playerdata.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-required-player-record.patch",
+      "stage_directory": "commando",
+      "sha256": "11c6c2ed98445d7e2af804c4f0db7c5b5d41d6c17de5d965769755c505bf7fea",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "player.cpp",
+        "playermanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-world-save-subsystems.patch",
+      "stage_directory": "combat",
+      "sha256": "8cc3bb3c860c3caa9825440e988cf31cd76eae18c37c97d96e2b4b402cd3d828",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatsaveload.h",
+        "conversationmgr.h",
+        "encyclopediamgr.h",
+        "mapmgr.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-required-dynamic-save-subsystem.patch",
+      "stage_directory": "wwphys",
+      "sha256": "9b6e0526a2f8c947f3528223f6fea947fcb8f8a70280c2098b11b6e609a6489d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physdynamicsavesystem.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-required-dynamic-save-subsystem.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "cddc82002d11a6bb5f838a8b5b31d144d2cc9dd3914ae675bf93ef67640a28ce",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "AudioSaveLoad.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-inner-save-state.patch",
+      "stage_directory": "combat",
+      "sha256": "1cd2c8769f7e6023bc666a44b2b4dc3f9bc5aac783052fa50ec9e3d3e1a9377c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatsaveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-required-inner-dynamic-state.patch",
+      "stage_directory": "wwphys",
+      "sha256": "2cd1c5b279d46ecb83da7e3f2f66f3c2107c8ca68f0d0124b387fa7330129400",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physdynamicsavesystem.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-manager-save-state.patch",
+      "stage_directory": "combat",
+      "sha256": "3d607fe147b045b059326dc8397b15250710662858c119ed7202c4ee553f0ecf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "conversationmgr.cpp",
+        "encyclopediamgr.cpp",
+        "mapmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-required-inner-dynamic-state.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "e8b3ac72f2aab776e333666d0f6c14d83f73a20ac6567d91adf9f8659e20a5c8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "AudioSaveLoad.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-rejected-load-postload-discard.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "36973642bbe47073df0294036605f2fbe001947012b5b4d06f55036e7cebea47",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveload.h",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-rejected-load-postload-order.patch",
+      "stage_directory": "commando",
+      "sha256": "67d5a580806e7242c1a03e2b574e396617d5f94cb45b85b22dea8c1e0afbde2d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-required-map-values.patch",
+      "stage_directory": "combat",
+      "sha256": "7de1cb192b4d6024ede847ea26e2e76b6bcfe8496e2b50023585f61c2edb249b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mapmgr.h",
+        "mapmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-player-save-envelope-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "54e12f43e3c25ceedeeb43b3b4ea02b8c8f1d640cf6983590a17f432b2753cd6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-save-admission.patch",
+      "stage_directory": "commando",
+      "sha256": "9649c2cf94194d0047b0ea7998802d9cd728633316c76855371308bf0fea05f8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "god.cpp",
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-chunk-structural-admission.patch",
+      "stage_directory": "wwlib",
+      "sha256": "3dafadd51a2500bfe94c0e4fa2852efbcbfbe66de3166e240902bf44eefd372b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.h",
+        "chunkio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-chunk-error-propagation.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "ef49471c1454b77397ab543059d5485c49e1bb3cff74a8de67a24cf948817b5f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-chunk-error-propagation.patch",
+      "stage_directory": "combat",
+      "sha256": "aa93287ea34eec4619cba03cfed090d13268c95653692784739ee5678dd5b9ff",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-dynamic-scene-admission.patch",
+      "stage_directory": "wwphys",
+      "sha256": "862ed9c72a1ee1d82c8dda58a8cd3376ffbb19c181a153a84afe16f804a23295",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pscene.h",
+        "pscene_saveload.cpp",
+        "physdynamicsavesystem.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameobj-save-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "1df422a2d62b0969178c26eb74a3fe2db2c2c531b5bd9451bdd0c99bf064b2cf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameobjmanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-encyclopedia-size-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "199981ee95ed71fd20275a80941c9800e18dae1bdf9d19e6486355032703442f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "encyclopediamgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-conversation-object-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "d3d8212fbf7a10af3d218c0f7e537ef51f7132c78c5bd83de4c98b7146abf285",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-physics-path-load-admission.patch",
+      "stage_directory": "wwphys",
+      "sha256": "819c29cf692ea1e4ecd1636058ca1dd212e987f17ab0bd60cf2ccc0ae810a504",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physcon.h",
+        "physcon.cpp",
+        "pathmgr.h",
+        "pathmgr.cpp",
+        "pathsolve.h",
+        "pathsolve.cpp",
+        "physdynamicsavesystem.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-script-manager-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "0da7fae548da2a7031e90015fc64ed79cb3bf403874b242508cebaf1f309ca19",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-logical-write-abort.patch",
+      "stage_directory": "wwlib",
+      "sha256": "be7c7f09540e42589d626eb3e3be6909773dfe253aea4bcae44eb22ebec0110b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-logical-save-abort.patch",
+      "stage_directory": "combat",
+      "sha256": "e379f17445c73f54b665448c605d44a4f56c0a6df593a48e5f76a1a73e4d84ab",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-save-envelope-preflight.patch",
+      "stage_directory": "combat",
+      "sha256": "f898a79f372ef73c09824c281d3a2728e4f6bfeeb193019453ad1830b9e927bc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-radar-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "31bf843a53d64ce3733e5c152e45b3171df84efe418d1fa5df7d179b904adc37",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "radar.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-objective-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "9b256fd0a11f557f76c6f36414fba6d0590934968a7841a7e126039f42233cc6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-objective-field-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "f00be59a291098f3fd8abc556e929319a4e1048acd0686ac3b190d60d11ad779",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-objective-semantic-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "b0dd191f8be7c9c1a23ef5d9db27b1760f929b4f06bb919c4370cef99b957a6d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-spawner-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "2e5523c4ec9ce52b9385a80eeac6dac0addd11c601483985f7d57cd0804f1f5b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "spawn.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-spawner-field-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "e336a67f8b35865aaeaa0cf5389e51b43a25b3aa9a7794f009341aec125d4920",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "spawn.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameobj-observer-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "efa1a1a44b9d1fd5848ee4dd6796ee27e10627cab617125b090e2e7abdc4b998",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gameobjobserver.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-weapon-view-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "83a34b61aaa8db6e116624a7ac8ea13c0c20829d6fdfa1f1b4e81c4948d74437",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "weaponview.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-armed-def-weapon-id.patch",
+      "stage_directory": "combat",
+      "sha256": "7bcbbe42f1bf8aa21f38075ec89edc9ff7fb943e8ff659af4062ce8376cf99e3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "armedgameobj.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-bullet-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "f4386856512db5b2c6f23bafdd950f3c60284f2d08a17a148b57e12ed885319e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "bullet.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-persistent-observer-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "a640852b5fe3a363cc7d38df3a421e0e144351a540aa5e59fd13aa3ab232b4b8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "persistentgameobjobserver.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-hud-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "d21f401349fb1618417e9cdb77f69e6117f45222da4c1f376c1856ed48018368",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-hud-text-build-once.patch",
+      "stage_directory": "combat",
+      "sha256": "5bb82ce986b838bfa1e56569d5a60df93e87e93286eb52897ca6a625ece40786",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-screen-fade-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "b25d4d6d6622dca5b6f964113baaa2d704568294d44c2e8d00c6497f4505416a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "screenfademanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-background-dynamic-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "b7475d7bff5b214af4022ae1ef8106e1e8e929a01a0161730bf9f077140a3580",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "backgroundmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-weather-dynamic-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "7e995ad16e7a6890a1002dbd665f91170de1b3ad689ea2d2e663c3b9132317f8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "WeatherMgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-cover-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "3295d5907280fe6271fa449dfaa98e6982db6d470fed4ed628a868f0114b6278",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "cover.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-combat-manager-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "4cd9c6f3277da5ea4150b043e7b08b7038961169274c6554beca13a48c1fb067",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-active-conversation-monitor-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "edd5026ae9e608cd61d012ef994616c0e8979a5fb402e8dbb77d51edacf38029",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "activeconversation.cpp",
+        "conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-unresolved-remap-admission.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "d0c8f0dfc6faff8b8c7df529d2f872852debc1b15974bd7553045f49381b69dd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pointerremap.h",
+        "pointerremap.cpp",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-script-timer-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "c2ece625632e659f1d9b26c1fafed0640274776b312eb677bdbbf7e170aede20",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scriptablegameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameobj-reference-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "93b02cdbb15a5391b476621953133e95afb1d0c79532deb765ee27b3012977b2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "reflist.cpp",
+        "reflist.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-persist-factory-admission.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "0077cc3b7b455d176b9a31c6892ffb62078f7ca388abe4e29904214fad4abf9b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveload.h",
+        "saveload.cpp",
+        "persistfactory.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-scriptable-object-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "12dd7ffac10dd360ea2a9eee552ba436d099558f195364be6670e8d202e6df4e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scriptablegameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-playerdata-field-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "51ba1ef356135c269cb6b8365998891ef5bb286d856527c4ee48f2282badaf24",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "playerdata.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-player-field-admission.patch",
+      "stage_directory": "commando",
+      "sha256": "12bf86c9836fb3291e1dd7284fde18876014a8815c5973bf4db5e42ebf6784e4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "player.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-chunk-save-status.patch",
+      "stage_directory": "wwlib",
+      "sha256": "a2312e9de16fe939a19270c08c3f5797547d4870259077af2f9fec59013258e3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.h",
+        "chunkio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-persist-save-status.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "19e57746be401d8e47a4f518010991463e87ff21eab6ae76b1f1ba59394d4ee2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "persistfactory.h",
+        "PersistFactory.h",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-custom-persist-save-status.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "9539838eca7093a2343dd0b3441162e04b4432b80bee876e999e61ac2b6b50ec",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "rendobj.cpp",
+        "dazzle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-child-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "c2e23e17c4d45deae60f93e63feca35f425a3b60373f15914fd2f9129786934a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatsaveload.cpp",
+        "conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-child-save-status.patch",
+      "stage_directory": "commando",
+      "sha256": "3f55f8e59143333cd5cb761236ba18b5aeeb84372a2d20aac04d923c7f5b55c1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commandosaveload.cpp",
+        "cnetwork.cpp",
+        "playermanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-child-save-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "bbf4ccb66306bed59f528e19985bfd13b09b4a9e053c9570f2679fb96b38318c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physdynamicsavesystem.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-script-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "e71c4f0e5b9eb8871e6dcdbfc11f60be7b95aa2989bec3dae707e8701a61e724",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts.cpp",
+        "scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-boss-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "dd619b7ade8772c6feee2c418ac07f65c1996044b849f2d35a48b7c6ff671429",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mendozabossgameobj.cpp",
+        "sakurabossgameobj.cpp",
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-god-save-state-status.patch",
+      "stage_directory": "commando",
+      "sha256": "894579119cfa2bd76c6637594d1e92636817c18d91989335516e4fe1498d8ba7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "god.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-chunk-load-status-report.patch",
+      "stage_directory": "wwlib",
+      "sha256": "1f8e06ef876a5f128653ee2cb2997296c21a720772987b326cfd5c78fcaa582a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-chunk-string-termination.patch",
+      "stage_directory": "wwlib",
+      "sha256": "8130c5189a1f47bd4c2c5bcae1428807e8164233776a9647cd4c50e6c9471f7b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.h\t2026-10-06 21:13:34.613703499 -0500"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-script-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "84dfd6a5b3856c03ca1b15458cf65cb76c46896d67c665635bc40c0e88eeca7f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-core-shutdown-idempotence.patch",
+      "stage_directory": "commando",
+      "sha256": "7124bd965f7467fbc0b631bc32abf941ef99c1419c2defd90001fc6d312a126e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combatgmode.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-save-status.patch",
+      "stage_directory": "commando",
+      "sha256": "8ab7a75973fb90125611ab0a1cb9211a5df59c3f8fb3528cedf6ce4cd5c523c3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameplay-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "638be161eb5373cdfe0c4e7d3a45cf3328e9d7b807b43876b3c410de8bedc90f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "reflist.cpp",
+        "reflist.h",
+        "weapons.cpp",
+        "weaponbag.cpp",
+        "action.cpp",
+        "scriptablegameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameobj-hierarchy-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "28cca53d530d2a3e1afd554fc8dabca3cb6ed8f2a4c7552b45a518cf8be586d6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "basegameobj.cpp",
+        "damageablegameobj.cpp",
+        "physicalgameobj.cpp",
+        "armedgameobj.cpp",
+        "smartgameobj.cpp",
+        "soldier.cpp",
+        "vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-special-gameobj-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "9a2c61ab269cd3f35872b2437963c2bee7b441483f3b07bde71eedc564836e2f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "simplegameobj.cpp",
+        "powerup.cpp",
+        "c4.cpp",
+        "cinematicgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-building-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "b36f4ef8d24ddc795cd0ce22f9b39bd147cf348e6f808a5d6c78e24706770a9c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "building.cpp",
+        "powerplantgameobj.cpp",
+        "comcentergameobj.cpp",
+        "refinerygameobj.cpp",
+        "vehiclefactorygameobj.cpp",
+        "airstripgameobj.cpp",
+        "warfactorygameobj.cpp",
+        "soldierfactorygameobj.cpp",
+        "repairbaygameobj.cpp",
+        "buildingaggregate.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-mission-combat-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "f10d40b7de3229ec76ae71c3f024b115c591fa07b0effa00986da205fc9dee19",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "bullet.cpp",
+        "beacongameobj.cpp",
+        "specialeffectsgameobj.cpp",
+        "samsite.cpp",
+        "damagezone.cpp",
+        "scriptzone.cpp",
+        "transitiongameobj.cpp",
+        "transition.cpp",
+        "soldierobserver.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-interactive-world-save-status.patch",
+      "stage_directory": "",
+      "sha256": "c9169805b1a54b9ed35ae1ee577faafadd9dbe2b5dab1d5c34e6ca4f9580b8dc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/player.cpp",
+        "wwphys/accessiblephys.cpp",
+        "combat/doors.cpp",
+        "combat/elevator.cpp",
+        "combat/damageablestaticphys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-physical-save-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "f15d111be9cf3e7e377e86eedd77148046b2fd44e606a25b96ba9366bb455b55",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "phys.cpp",
+        "dynamicphys.cpp",
+        "staticphys.cpp",
+        "staticanimphys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-moving-save-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "6bd0208792d010ef8e25256e0eb5ccc326d2e867b520e2242cd116e10ee0cc16",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "movephys.cpp",
+        "rbody.cpp",
+        "vehiclephys.cpp",
+        "motorvehicle.cpp",
+        "wheelvehicle.cpp",
+        "trackedvehicle.cpp",
+        "vtolvehicle.cpp",
+        "phys3.cpp",
+        "humanphys.cpp",
+        "projectile.cpp",
+        "decophys.cpp",
+        "renderobjphys.cpp",
+        "timeddecophys.cpp",
+        "dynamicanimphys.cpp",
+        "motorcycle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-scene-save-status.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "29b047845a862e7c09ed2c200b0bfcb23870a6559e721e807ba37b57b58a09fd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "SoundSceneObj.cpp",
+        "AudibleSound.cpp",
+        "Sound3D.cpp",
+        "LogicalListener.cpp",
+        "LogicalSound.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-load-admission.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "8f2568656a29c507cdda473edf399e9f8cb1f8bf73e968b62553a13381ab9aa0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "AudibleSound.cpp",
+        "AudioSaveLoad.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-mission-manager-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "f9b58f8eea5e4c1bbb5418782ed3cca64cffcd97f414dc020c5e52be18278deb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "animcontrol.cpp",
+        "conversation.cpp",
+        "orator.cpp",
+        "activeconversation.cpp",
+        "gameobjmanager.cpp",
+        "objectives.cpp",
+        "cover.cpp",
+        "persistentgameobjobserver.cpp",
+        "spawn.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-world-state-save-status.patch",
+      "stage_directory": "",
+      "sha256": "9f10eaaa6d58f1fa910cf20c01d0c4b50316259a1f1ef5f76bafa067f9bbbb0f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/screenfademanager.cpp",
+        "combat/radar.cpp",
+        "combat/combat.cpp",
+        "wwphys/physstaticsavesystem.cpp",
+        "wwphys/PathfindPortal.cpp",
+        "wwphys/PathfindSector.cpp",
+        "wwphys/shakeablestaticphys.cpp",
+        "wwphys/lightphys.cpp",
+        "wwphys/renegadeterrainmaterialpass.cpp",
+        "wwphys/renegadeterrainpatch.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-damage-owner-save-status.patch",
+      "stage_directory": "combat",
+      "sha256": "d7cd8d39e861635ad2289ebc3c76955b9c911cecb92fd6d9175158beb477cdd9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "damage.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-action-weapon-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "75b530f473a25cdecc3faf99c330e495497ab7882ea2a6313151a7062568b5a6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "action.cpp",
+        "weaponbag.cpp",
+        "weapons.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-gameobj-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "51924dccde95429594c00df660e6d475b15a7bf3bf1d1152b358c228f50825a7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "damageablegameobj.cpp",
+        "physicalgameobj.cpp",
+        "armedgameobj.cpp",
+        "smartgameobj.cpp",
+        "soldier.cpp",
+        "vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-building-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "bea86108c763732116c4d12fafa75c2d089d0426fcd1cc18c6525d39d033431b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "building.cpp",
+        "powerplantgameobj.cpp",
+        "comcentergameobj.cpp",
+        "refinerygameobj.cpp",
+        "vehiclefactorygameobj.cpp",
+        "airstripgameobj.cpp",
+        "warfactorygameobj.cpp",
+        "soldierfactorygameobj.cpp",
+        "repairbaygameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-special-object-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "2cc61732dc6034a2aaa5013cacfa4b9b8051c5aff2edecf6fe0644c264f27d9f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "simplegameobj.cpp",
+        "powerup.cpp",
+        "c4.cpp",
+        "beacongameobj.cpp",
+        "cinematicgameobj.cpp",
+        "specialeffectsgameobj.cpp",
+        "samsite.cpp",
+        "damagezone.cpp",
+        "scriptzone.cpp",
+        "transitiongameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-boss-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "7ef70017f7b1f4ebe4d1e65dffb404637f802108f3e4ec2e9fc8c624e1360a06",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mendozabossgameobj.cpp",
+        "sakurabossgameobj.cpp",
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-base-load-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "aaec8ecaf167afac97ffd8c1adb0e3266a2f8761b971cbe2483a787fcfcd3fd3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "phys.cpp",
+        "dynamicphys.cpp",
+        "staticphys.cpp",
+        "staticanimphys.cpp",
+        "movephys.cpp",
+        "rbody.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-derived-load-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "e9e39a7e9b59ef3b718880d83dc0f508b0833e0ebcd391af590dbd79f804065e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "vehiclephys.cpp",
+        "motorvehicle.cpp",
+        "wheelvehicle.cpp",
+        "trackedvehicle.cpp",
+        "vtolvehicle.cpp",
+        "phys3.cpp",
+        "humanphys.cpp",
+        "projectile.cpp",
+        "decophys.cpp",
+        "renderobjphys.cpp",
+        "timeddecophys.cpp",
+        "dynamicanimphys.cpp",
+        "accessiblephys.cpp",
+        "lightphys.cpp",
+        "shakeablestaticphys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-definition-load-status.patch",
+      "stage_directory": "wwphys",
+      "sha256": "bdcd1064688192d0c02a369f9efaa31584c55504cb8f30fa23080a369d8aef89",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "phys.cpp",
+        "dynamicphys.cpp",
+        "staticphys.cpp",
+        "staticanimphys.cpp",
+        "movephys.cpp",
+        "rbody.cpp",
+        "vehiclephys.cpp",
+        "motorvehicle.cpp",
+        "wheelvehicle.cpp",
+        "trackedvehicle.cpp",
+        "vtolvehicle.cpp",
+        "motorcycle.cpp",
+        "phys3.cpp",
+        "humanphys.cpp",
+        "projectile.cpp",
+        "decophys.cpp",
+        "dynamicanimphys.cpp",
+        "timeddecophys.cpp",
+        "accessiblephys.cpp",
+        "shakeablestaticphys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-definition-load-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "b25144f542209a0f0b88f471014f7961cbae94277ebf9b78051ab396c3eee919",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.h",
+        "savegame.cpp",
+        "combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-corrupt-ddb-rejects-level-data.patch",
+      "stage_directory": "combat",
+      "sha256": "74f7b2cdd11b538f1c9668d91bc8add0e500e7d02d65bd871d8f283ed1564762",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-definition-admission.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "7eff57729c5200a091649928739b855a9557e0afcc8d43f546e33904b1c16c23",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "definition.cpp",
+        "definitionmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-definition-hierarchy-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "5926aced96a7b8173f356953c2880eda9074a2f2e2e68284c7815292b00ed04f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "CNCModeSettings.cpp",
+        "airstripgameobj.cpp",
+        "armedgameobj.cpp",
+        "basegameobj.cpp",
+        "beacongameobj.cpp",
+        "building.cpp",
+        "buildingaggregate.cpp",
+        "c4.cpp",
+        "characterclasssettings.cpp",
+        "cinematicgameobj.cpp",
+        "comcentergameobj.cpp",
+        "damage.cpp",
+        "damageablegameobj.cpp",
+        "damageablestaticphys.cpp",
+        "damagezone.cpp",
+        "doors.cpp",
+        "elevator.cpp",
+        "evasettings.cpp",
+        "explosion.cpp",
+        "globalsettings.cpp",
+        "mendozabossgameobj.cpp",
+        "physicalgameobj.cpp",
+        "powerplantgameobj.cpp",
+        "powerup.cpp",
+        "purchasesettings.cpp",
+        "raveshawbossgameobj.cpp",
+        "refinerygameobj.cpp",
+        "repairbaygameobj.cpp",
+        "sakurabossgameobj.cpp",
+        "samsite.cpp",
+        "scriptablegameobj.cpp",
+        "scriptzone.cpp",
+        "simplegameobj.cpp",
+        "smartgameobj.cpp",
+        "soldier.cpp",
+        "soldierfactorygameobj.cpp",
+        "spawn.cpp",
+        "specialeffectsgameobj.cpp",
+        "teampurchasesettings.cpp",
+        "transitiongameobj.cpp",
+        "vehicle.cpp",
+        "vehiclefactorygameobj.cpp",
+        "warfactorygameobj.cpp",
+        "weaponmanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-definition-child-load-status.patch",
+      "stage_directory": "combat",
+      "sha256": "f455f35c535ecad03da6890296f695350c765d89ed84265f1d2844febcc63430",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dialogue.h",
+        "dialogue.cpp",
+        "soldier.cpp",
+        "transition.cpp",
+        "transitiongameobj.cpp",
+        "vehicle.cpp",
+        "buildingaggregate.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-defense-definition-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "23e4fc2360fc40e0a679ad34a89e4e46bc4c2919ef99b27e08e89fe51c062e3f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "damage.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-definition-catalog-transaction.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "60f2c7a44a4c53244baf4a260d772a66e1167123bb49fc45f166e68caac8b99a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveload.h",
+        "saveload.cpp",
+        "definitionmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a36-definition-rejection-hook.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "e1e21cad0656c2225aee8f6f01bddd0a8f6821ea33eb6655ea747492c78ca7c7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "definition.h",
+        "definitionmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-eva-settings-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "def5ea8338af7fbe8cb70de51118f0c4a6b872e1d08a31e81338631cb4318496",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "evasettings.h",
+        "evasettings.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-global-definition-rollback.patch",
+      "stage_directory": "combat",
+      "sha256": "f645fe4ef04cbaf841b1b36aab96c9be93b44a13f2b9ffab15c59f9d8b52651c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "globalsettings.h",
+        "globalsettings.cpp",
+        "characterclasssettings.h",
+        "characterclasssettings.cpp",
+        "CNCModeSettings.h",
+        "CNCModeSettings.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-purchase-definition-transaction.patch",
+      "stage_directory": "combat",
+      "sha256": "48ae0719529dee92ba211ed1ef91f5b3da1195c713baa31cc45d92cf9f6326ff",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "purchasesettings.h",
+        "purchasesettings.cpp",
+        "teampurchasesettings.h",
+        "teampurchasesettings.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-catalog-reinit.patch",
+      "stage_directory": "commando",
+      "sha256": "11c649089ad34a69909e939935d8d51c87a35686a89e0385bb51b4339abd0db2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-asset-load-status.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "4816559bb7a7f31625398386c7ee2c6b06a267c0e0e3c78bd17225426208779f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-dazzle-load-admission.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "218dc08671cef1835c846b21d86fa6229065d096f0a2361cf2f809770b7a68d6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dazzle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-fixed-prototype-admission.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "6b2f68ec3bbb54a6b47b14e866552c65f50799a0df572e2709911a1a3b1591b6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "boxrobj.cpp",
+        "nullrobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-primitive-animation-admission.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "1a70074f1bcf5fefed34456f701bd70c8144a660e0d5188a632fbed8356a249a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "sphereobj.cpp",
+        "ringobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-dds-short-file.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "77ae05f8c9773d157bbdcf6718e28efd063623bdfa433bfb2c2cdaa3a2787340",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ddsfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-tut1-particle-cost.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "5f4bdd73cdc20ba9b7d18ba622dd681bb7e24fb1f6299535e16048006c4504cd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "part_buf.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-browser-factory.patch",
+      "stage_directory": "commando",
+      "sha256": "409f464f9e922206ae78d9f46116e6bd4e92ea2a8ef1a95452d3f146d251f222",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-state-source-binding.patch",
+      "stage_directory": "commando",
+      "sha256": "e7c84cc6ca9434391174f69f48aab2379fb26425f424cb284abb6f5f3d7fa353",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.h",
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-asset-dependency-admission.patch",
+      "stage_directory": "combat",
+      "sha256": "744e807111de3a799f2d3c04065d6bbe64daffbde62b8e17ca7a2d11a932f13e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetdep.h",
+        "assetdep.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-asset-dependency-close-status.patch",
+      "stage_directory": "combat",
+      "sha256": "d6578197c2291794765b284329b9d6b2214b04d65b89886e03cbf3a3b97b9e2e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetdep.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-load-inventory-commit.patch",
+      "stage_directory": "commando",
+      "sha256": "a833b8c3f35ce701e5ff0b933ab7b8ecffe83e757b87f1353abab79d9b543ae4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-campaign-backdrop-selection.patch",
+      "stage_directory": "commando",
+      "sha256": "b051dae6c0b4bed2d028d37ea2683996bc50bb9f8bc78668bb1f106884108989",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a36-registry-checked-string-write.patch",
+      "stage_directory": "",
+      "sha256": "c9979c4db20a43c515e764994477f398b3a6c3a48b150d10b356d7916126a683",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/registry.h",
+        "commando/campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-save-campaign-source-binding.patch",
+      "stage_directory": "",
+      "sha256": "c1180f40db9fb4d66d0d332c902b7bcbbb228e48280114a159119976631f90c9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/campaign.h",
+        "commando/campaign.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-direct-ip-frontend-dialog.patch",
+      "stage_directory": "",
+      "sha256": "aed1833bdca8f34cd89adbea9980a0c3ade8f5833fc195925ce994b4a2df8ab5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgmainmenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-team-selection.patch",
+      "stage_directory": "commando",
+      "sha256": "b94b1b1d2c72084bc6696ede2e8700e445308daae54aa9f4dd6485099b2f3384",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "DlgMPTeamSelect.h",
+        "DlgMPTeamSelect.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-server-presets.patch",
+      "stage_directory": "commando",
+      "sha256": "c1dbd517879bc66af2156cb63d6707892785bf230e5f0fa8932774b162765b04",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgserversaveload.cpp",
+        "dlgserversaveload.h",
+        "dlgmplanhostoptions.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-multiplayer-pause-route.patch",
+      "stage_directory": "commando",
+      "sha256": "a89e61ace27b719b2d1eaa735291a74681959515c5337547928f7b44543666dc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "renegadedialogmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-lan-connect-refusal.patch",
+      "stage_directory": "commando",
+      "sha256": "b0e9c5c72a9f9620a0980b8ffc9503b4fc21d7c5bb8a26705b9a6e751d4c113f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "DlgMPConnect.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a36-multiplayer-frontend-gcc15.patch",
+      "stage_directory": "commando",
+      "sha256": "aa05be1099646a1781de8f82f90e81f6488dceb4f0b483b6b211c37fb1003265",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgcontrolsaveload.cpp",
+        "dlgcncbattleinfo.cpp",
+        "inputconfigmgr.cpp",
+        "dlgmplangamelist.cpp",
+        "dlgserversaveload.cpp",
+        "DlgMPTeamSelect.cpp",
+        "gameoptionsevent.cpp",
+        "dlgcncreference.cpp",
+        "dlgmplanhostoptions.cpp",
+        "dlgserversaveload.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-credits-short-read.patch",
+      "stage_directory": "commando",
+      "sha256": "ce6dc2a5463e15ce686ef5046d18b6d968238688b6b150baf5df8590ee1abe85",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlgcredits.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-raveshaw-arc-effect-null-guards.patch",
+      "stage_directory": "combat",
+      "sha256": "54c4c8a909705d8dd5ef58860c48e8d5a8c3d7131343434572a57b73a421a63a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-ccamera-cinematic-sniper-handoff.patch",
+      "stage_directory": "combat",
+      "sha256": "6ab27330bf06c73f7d788da097d5422f1bc4514da175fd510162cab160078f67",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ccamera.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-boss-waypath-release-guard.patch",
+      "stage_directory": "combat",
+      "sha256": "71433b8b6e1764ad0707ba04f95022a43fa54fb1dd0d0156a0c538cfdc324301",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mendozabossgameobj.cpp",
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-mendoza-end-position-timeout.patch",
+      "stage_directory": "combat",
+      "sha256": "6dbf6aef73a3fc58b4335484670e6514660bff040630fd2d8be688927dc38fe1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mendozabossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-raveshaw-star-dist-modulo-guard.patch",
+      "stage_directory": "combat",
+      "sha256": "8db90499831ea7491c2e6486d4094ccda4c5774ed04d7582149e83b58038e73b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-raveshaw-stealth-soldier-create-guard.patch",
+      "stage_directory": "combat",
+      "sha256": "8696762046ee73979d8e8f279e5cef0b9071054cdbd288251690c96dc935d890",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-raveshaw-jump-grounded-landing.patch",
+      "stage_directory": "combat",
+      "sha256": "fe1e4eb02e059607f6df29c01c1fbb95aaf739cef53c0a929a7f60d6478def3d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-raveshaw-thrown-object-liveness.patch",
+      "stage_directory": "combat",
+      "sha256": "996e7e7f4cfd47e5c540adb1f61dad495412deb38a547445934052e93ded70dc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "raveshawbossgameobj.h",
+        "raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-smart-control-disabled-weapon-guard.patch",
+      "stage_directory": "combat",
+      "sha256": "82e2110a38e9fdb81c97af66939a407ffe223a8fa3102fa5f38099afafe318d3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "smartgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m01-intro-command-breadcrumbs.patch",
+      "stage_directory": "scripts",
+      "sha256": "30f0ad3ed7b87ca32095d32d6f800ae73043544a75cd96a5d2d0272cba7c3f73",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_Cinematic.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-scriptcommands-null-guards.patch",
+      "stage_directory": "combat",
+      "sha256": "d41a91caa9052ce951998d269fbc92bbfe1b0b3ac9e9a7ce449bed502118cef5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m09-evac-gunner-param-buffer.patch",
+      "stage_directory": "scripts",
+      "sha256": "f156a69252fe516ec6b649dd2d11bd5f1c0661635885a1b8753f59763a60c1cc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m01-load-position-tables.patch",
+      "stage_directory": "scripts",
+      "sha256": "40898d7a06f12b4e70be10cbe8cb0632852b29c31c9d7e1031ae882b24aab1d8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a36-m01-controller-id-init.patch",
+      "stage_directory": "scripts",
+      "sha256": "8344203252d190bbfabc8d76ae51164cabec4a81d780578383284115c478cf5d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m01-pct-unlock-watchdog.patch",
+      "stage_directory": "scripts",
+      "sha256": "57f1d3c78d910c507377af7f20c05e66708b8ef9077c01815d44e28b50109798",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m01-open-gate-objective-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "330307d3b7cc4d80176c4fa5c9346d26eac23cfda291b3aba7d1aaff2411835d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m01-followup-save-and-turrets-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "5887a5da86e03064a28b38ef95002d7287a3327a9f6900195da7c3b1a7072d47",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission01.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-screen-overlay-opacity-clamp.patch",
+      "stage_directory": "combat",
+      "sha256": "1fd9784eff93c659fa39a08322828cb55ab49dca36582e540f51be432e85a82a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "screenfademanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-pathaction-elevator-entry-timeout.patch",
+      "stage_directory": "combat",
+      "sha256": "3fc0932b5dc0fd1950bfb7c54ee74578ef9d3c75b1762c26641904a0bb4a62b3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pathaction.h",
+        "pathaction.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-scriptzone-swept-entry.patch",
+      "stage_directory": "combat",
+      "sha256": "86db0e212e93def155f5637d9c3a305950fb795e5b90e4c94d70ba5418a3c813",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scriptzone.h",
+        "scriptzone.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m09-keycard-zone-distance-recheck.patch",
+      "stage_directory": "scripts",
+      "sha256": "830d2aa7af952d0594a1c8debb21d808d8baecbd2fe8cabc2a5e5d7e4303b06e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-m09-intro-conversation-resume.patch",
+      "stage_directory": "scripts",
+      "sha256": "c336c47ccb99cb526384a9db2ff94f82429deea43ee1ff520fcfedfe6d8e039d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m09-one-way-lift-mobius-recovery.patch",
+      "stage_directory": "scripts",
+      "sha256": "c0998f4467c85e162077b351acaf29f1dcdbb50a2f47e1557784ba62605e9e14",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m09-catchup-timer-restart.patch",
+      "stage_directory": "scripts",
+      "sha256": "60de143423b3a0fbcf2092b99248c63f4c1810ea21692be546e7f63588daa4db",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m09-midtro-reposition-fallback.patch",
+      "stage_directory": "scripts",
+      "sha256": "f5e37c991c91fc8e0df8c3c71a4d66510edeab15cbb7503c9c995ea795cbb5be",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-hud-objective-index-bounds.patch",
+      "stage_directory": "combat",
+      "sha256": "ae406f0dd7173d744a1d84105b2b6518b88c1446a0ebf9260b23ecaf8363805f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-encyclopedia-save-bit-cache-flush.patch",
+      "stage_directory": "combat",
+      "sha256": "5a443ebf6a3eb814d1e19af9afe44985ea9958b82bf3e026425cb86ce04a9d2f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "encyclopediamgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-objective-early-status.patch",
+      "stage_directory": "combat",
+      "sha256": "697034527aad683cfdb2562f65ab1f9f5962967fae75e7b3a7a615e6753ce7cc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a37-default-input-profile-vita-mapping.patch",
+      "stage_directory": "commando",
+      "sha256": "a0161663d956b8e98e985a1fb002021d201c92fea1fdd760984376592bba6563",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfigmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-tut1-gamedata-include-spelling.patch",
+      "stage_directory": "commando",
+      "sha256": "b973c138897d94a9d4e9a4452ec947f31f2f29e86b83669866e86dea72ccfd50",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gamedata.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-face-action-stale-end-time-clamp.patch",
+      "stage_directory": "combat",
+      "sha256": "fc6b37a6f0f9ef5136fbe67e950835ee8b2084fb57f42d6611599f96636e3a56",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "action.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a37-pointer-remap-release-capacity.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "69a26e968797d5ea204f0d2dc4efafb955a89712c9d3288f66e8e5080c8f07c4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pointerremap.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a37-asset-status-release-elision.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "655052350331b17f714876c89289f7e9dae41cfc40d5f57181f80375664f62fa",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetstatus.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a38-missing-model-keeps-current.patch",
+      "stage_directory": "wwphys",
+      "sha256": "fb1dd060778e70425eec1c39bcb02809b7935d39d3a8e65b3ff57d1eb5d87321",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "phys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-modelless-animation-guard.patch",
+      "stage_directory": "combat",
+      "sha256": "a845fe32df7c8572e9005febeac42eac90b7c441de2c218c5c17a71cdf6f2168",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "physicalgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a38-timemgr-resume-real-step-cap.patch",
+      "stage_directory": "combat",
+      "sha256": "cc9c9c8fa88706e46c191b8e6a1285d3ace37634c967460f0bce1d77ec7e6121",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "timemgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a38-cinematic-slow-command-text-copy.patch",
+      "stage_directory": "scripts",
+      "sha256": "32096c4e60c57860bbf0a18b88ccd29dfc265cef4cfeec8931287af74bac1e08",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Test_Cinematic.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a37-rejected-load-discard-hook.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "043ac884c42afb3cfb2fb4e4b9e94766c5312415ef7bdc54637c642d9c95d0a0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "postloadable.h",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a37-rejected-load-discard-unlink.patch",
+      "stage_directory": "combat",
+      "sha256": "bdafeff99b1e688387c2c56c405584a5003201350512d870bc69bb705f8eeebc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "reflist.cpp",
+        "reflist.h",
+        "scriptablegameobj.cpp",
+        "scriptablegameobj.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a37-rejected-load-carrier-discard.patch",
+      "stage_directory": "wwphys",
+      "sha256": "eea439cd189d569c5fc40c8cf902765d74c471376b7929812c7d6b742b1d4fe6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "movephys.cpp",
+        "movephys.h"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m03-speaker9-save-id.patch",
+      "stage_directory": "scripts",
+      "sha256": "f14a6eebda6b08d7bb4fb78e60080b7bdafd2473ca24d1e5cf3475d774a23807",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m05-deadeye-rearm-alive-only.patch",
+      "stage_directory": "scripts",
+      "sha256": "8ff979cfaad9c07e0e05913b26abca94af2667f433059d78dc92264609335138",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m09-keycard-single-dist-loop.patch",
+      "stage_directory": "scripts",
+      "sha256": "b40963eb5d8552130f0a5bf28c025677d593bce46a6b261fdf73688903e5fa90",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-pathfind-cost.patch",
+      "stage_directory": "combat",
+      "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-script-cost-scopes.patch",
+      "stage_directory": "combat",
+      "sha256": "6513c7c5546b980f55f294ea82d9f615214c214fbb8675655d5e74e9cb699195",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-textwindow-measured-build.patch",
+      "stage_directory": "combat",
+      "sha256": "ec797df7b446a1114b5e92f7a4f1f3b5ad4595fbe92f7d533c8dc5ae0064290d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "textwindow.h",
+        "textwindow.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-hud-target-name-temp.patch",
+      "stage_directory": "combat",
+      "sha256": "58a420baee7123ddfb65001a459594ee77028bf24ee99b109daf68344c523ab7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-bench-camera.patch",
+      "stage_directory": "combat",
+      "sha256": "25af9a0af54270080438b96fd643899925d45295a408cca6df3694c572ab6a5e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-tut1-render-sort.patch",
+      "stage_directory": "wwphys",
+      "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pscene.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a39-peek-next-chunk-speculative.patch",
+      "stage_directory": "wwlib",
+      "sha256": "060a957c7fbacfec20c8e8f90107589710f2e6ffb2b4b3436b94027f3a8b6c3a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a39-chunk-unopened-file.patch",
+      "stage_directory": "wwlib",
+      "sha256": "cf64ec72813584287ca9e9cd50a3375803548feb2754fdf437ea2667c7146f0f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "chunkio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a39-skip-unregistered-definition-factories.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "5643d5a3752ccf9005e4173593abfce5847eefac88eba6f9b9316c1ea29ba184",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "definitionmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a39-remap-miss-continue-and-load-diagnostics.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "bddf3c610397f3d0a29f51411ad9a49017673380b8f66798a1858d790cbeeaf9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pointerremap.cpp",
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-retail-load-original-semantics.patch",
+      "stage_directory": "wwphys",
+      "sha256": "96be67c6a64d074e06e3de396aa90855e07b339088eeb1b70329bda284947c6f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pathsolve.cpp",
+        "physdynamicsavesystem.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-retail-load-original-semantics.patch",
+      "stage_directory": "combat",
+      "sha256": "43e10a3216b3d1fe271ef03d1a24998e21ddd3f8377047730efefa37feb65150",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "bullet.cpp",
+        "combatsaveload.cpp",
+        "evasettings.cpp",
+        "scriptablegameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a39-retail-load-original-semantics.patch",
+      "stage_directory": "wwsaveload",
+      "sha256": "f697933c14cfbaea2b4275ce6e30a77ebe8d855b0e831d7dc9baee00e2dae265",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-level-data-not-player-save.patch",
+      "stage_directory": "combat",
+      "sha256": "d129c75128ac6eb5808c861b6c1a8890e7dcb6c582f4d9a083fe06b8a1f0e9b9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
       ]
     }
   ],
@@ -4272,7 +7783,7 @@
     },
     "Commando": {
       "status": "integrated-a3-world-runtime",
-      "compiled": 79,
+      "compiled": 100,
       "total": 213
     },
     "Scripts": {
@@ -4294,6 +7805,11 @@
       "status": "excluded-initially",
       "compiled": 0,
       "total": 1
+    },
+    "BinkMovie": {
+      "status": "integrated-a3-world-runtime",
+      "compiled": 3,
+      "total": 4
     }
   },
   "runtime_filesystem_contract": {
@@ -4305,6 +7821,7 @@
     "owner": "original Commando MovieGameMode/MenuGameMode/RenegadeDialogMgr/WWUI",
     "menu_to_tutorial": "A4 menu selection latches original GameInitMgrClass::Start_Game and re-enters the existing direct M00 route until full menu-to-combat equivalence is proven",
     "movie_provider": "BINKMovie uses a pinned Vita FFmpeg software provider for unchanged retail Bink video/audio; no proprietary RAD code or packaged movies",
+    "movie_subtitles": "Original caption/parser/manager owners through an opaque engine-ABI adapter; rooted subtitle reads, retained font ownership and displayed-frame PTS converted to 60-Hz ticks",
     "custom_game_loop": false,
     "custom_frontend_renderer": false
   },

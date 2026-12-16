@@ -20,7 +20,7 @@ script custom-event constants.
 Nothing is built, launched or executed.  Retail archives and the optional retail
 Scripts2.dll are opened read-only; the generated JSON/Markdown contain script
 names, counts, member names and offsets only (no parameter values or payloads).
-Severity vocabulary: `blocks completion`, `cosmetic`, `retail-identical`.
+Unresolved bindings block content acceptance regardless of DLL token evidence.
 """
 from __future__ import annotations
 
@@ -41,9 +41,9 @@ from tools.check_m13_script_coverage import DECLARE, selected_owners
 from tools.renegade_cinematic_dependency_scan import MixArchive
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA = Path('/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/retail/Data')
+DEFAULT_DATA = ROOT / 'retail-pc' / 'Data'
 SCOPE = ['M00_Tutorial.mix'] + CAMPAIGN
-SEVERITIES = ('blocks completion', 'cosmetic', 'retail-identical')
+SEVERITIES = ('blocks completion', 'requires review')
 MISSION_OWNERS = {'Mission00.cpp': 'M00', 'Mission01.cpp': 'M01', 'Mission02.cpp': 'M02',
                   'Mission03.cpp': 'M03', 'Mission04.cpp': 'M04', 'Mission05.cpp': 'M05',
                   'Mission06.cpp': 'M06', 'Mission07.cpp': 'M07', 'mission08.cpp': 'M08',
@@ -94,7 +94,7 @@ def registry_findings(rows):
             continue
         compiled = [row for row in group if row['compiled']]
         spellings = sorted({row['name'] for row in group})
-        severity = 'blocks completion' if len(compiled) > 1 else 'retail-identical'
+        severity = 'blocks completion' if len(compiled) > 1 else 'requires review'
         findings.append({'kind': 'registration_name_collision', 'name': key, 'spellings': spellings,
                          'owners': sorted(f"{row['owner']}:{row['line']}" for row in group),
                          'compiled_count': len(compiled), 'severity': severity})
@@ -249,7 +249,7 @@ def attachment_findings(registry, attachments, compiled):
         group = registry.get(row['target'].lower())
         if not group:
             findings.append({'kind': 'literal_attach_unregistered', 'script': row['script'],
-                             'owner': row['owner'], 'target': row['target'], 'severity': 'retail-identical'})
+                             'owner': row['owner'], 'target': row['target'], 'severity': 'blocks completion'})
         elif not any(item['compiled'] for item in group):
             findings.append({'kind': 'literal_attach_uncompiled', 'script': row['script'],
                              'owner': row['owner'], 'target': row['target'], 'severity': 'blocks completion'})
@@ -288,7 +288,7 @@ def event_findings(senders, receivers, names_used, compiled, cinematic_types):
                              'sender': f"{row['owner']}:{row['script']}", 'severity': 'blocks completion'})
         else:
             findings.append({'kind': 'sender_without_receiver', 'value': row['value'],
-                             'sender': f"{row['owner']}:{row['script']}", 'severity': 'retail-identical'})
+                             'sender': f"{row['owner']}:{row['script']}", 'severity': 'requires review'})
     summary = defaultdict(lambda: {'senders_literal': 0, 'senders_computed': 0, 'receiver_values': 0,
                                    'receiver_values_without_literal_sender': 0, 'range_receivers': 0})
     for row in senders:
@@ -305,9 +305,8 @@ def event_findings(senders, receivers, names_used, compiled, cinematic_types):
     for value in sorted(cinematic_types):
         if value < SYSTEM_EVENT_FIRST and not covered(value, True):
             findings.append({'kind': 'cinematic_send_custom_without_receiver', 'value': value,
-                             'severity': 'retail-identical'})
-    # Same constant name, different value in two units where one side sends it: each unit compiles its
-    # own definition exactly as retail did, so this is reported as information, never as a port defect.
+                             'severity': 'requires review'})
+    # Different units can resolve the same constant name to different values.
     sent_names = defaultdict(lambda: defaultdict(set))
     for row in senders:
         if re.fullmatch(r'[A-Za-z_]\w*', row['expression']) and row['value'] is not None:
@@ -355,9 +354,9 @@ def classify_binding(binding, group, dll_names, placed):
     in_dll = None if dll_names is None else name.lower() in dll_names
     compiled = [row for row in group if row['compiled']]
     if not group or not compiled:
-        # Absent from every supplied retail DLL: the retail game could not run it either.
-        severity = ('retail-identical' if in_dll is False else
-                    'blocks completion' if placed else 'cosmetic')
+        # Token scans cannot exclude another provider or dynamic attachment.
+        # Placement only covers direct references, not script-created presets.
+        severity = 'blocks completion'
         findings.append({'kind': 'unregistered_script' if not group else 'registered_in_uncompiled_unit',
                          'severity': severity, 'in_retail_dll': in_dll, 'placed': placed,
                          'owners': sorted({row['owner'] for row in group})})
@@ -366,26 +365,26 @@ def classify_binding(binding, group, dll_names, placed):
     supplied = value_count(binding.get('parameters'))
     descriptor = row['descriptor']
     if descriptor is None:
-        findings.append({'kind': 'descriptor_not_literal', 'severity': 'cosmetic'})
+        findings.append({'kind': 'descriptor_not_literal', 'severity': 'blocks completion'})
         return findings
     names = descriptor_names(descriptor) if descriptor else []
     if supplied is not None and supplied > len(names):
-        findings.append({'kind': 'excess_supplied_values', 'severity': 'retail-identical',
+        findings.append({'kind': 'excess_supplied_values', 'severity': 'requires review',
                          'supplied': supplied, 'descriptor': len(names)})
     if supplied is not None and supplied < len(names):
-        findings.append({'kind': 'fewer_supplied_values', 'severity': 'retail-identical',
+        findings.append({'kind': 'fewer_supplied_values', 'severity': 'requires review',
                          'supplied': supplied, 'descriptor': len(names)})
     for read in cached_reads(row, descriptor):
         index = read['index']
         if read['category'] == 'literal_name_absent':
-            findings.append({'kind': 'read_name_absent_from_descriptor', 'severity': 'retail-identical',
+            findings.append({'kind': 'read_name_absent_from_descriptor', 'severity': 'requires review',
                              'read': read['name']})
         elif read['category'] in ('literal_name_matches', 'literal_index') and index is not None:
             if index >= len(names) and read['category'] == 'literal_index':
-                findings.append({'kind': 'read_index_beyond_descriptor', 'severity': 'retail-identical',
+                findings.append({'kind': 'read_index_beyond_descriptor', 'severity': 'requires review',
                                  'index': index, 'descriptor': len(names)})
             elif supplied is not None and index >= supplied:
-                findings.append({'kind': 'read_beyond_supplied_values', 'severity': 'retail-identical',
+                findings.append({'kind': 'read_beyond_supplied_values', 'severity': 'requires review',
                                  'index': index, 'supplied': supplied})
     unique = {}
     for item in findings:
@@ -498,6 +497,22 @@ def dll_script_names(paths):
 # Driver
 # --------------------------------------------------------------------------
 
+def event_surface(rows):
+    """Compare individual literals. Extending a receiver does not remove its old cases."""
+    result = set()
+    for row in rows:
+        owner = (row['owner'], row['script'] or '')
+        if 'value' in row:
+            result.add((*owner, 'send', row['value'], row.get('param_value')))
+            continue
+        result.add((*owner, 'receiver'))
+        for field in ('exact', 'param_exact'):
+            result.update((*owner, field, value) for value in row.get(field, ()))
+        if row.get('range') is not None:
+            result.add((*owner, 'range', *row['range']))
+    return result
+
+
 def build_report(root, data, maps, dll_paths):
     scripts_dir = root / 'staging/scripts'
     selected = selected_owners(root)['vita']
@@ -505,7 +520,8 @@ def build_report(root, data, maps, dll_paths):
     collisions, registry = registry_findings(registrations)
     dll_names = dll_script_names(dll_paths)
     compiled = set(selected)
-    report = {'schema_version': 1, 'evidence_class': 'static_authored_metadata_and_cmake_selection',
+    report = {'schema_version': 2, 'evidence_class': 'static_authored_metadata_and_cmake_selection',
+              'content_inventory_complete': False, 'play_test_ready': False,
               'runtime_or_physical_acceptance': False, 'maps': {}, 'findings': [],
               'registrations': {'total': len(registrations),
                                 'compiled': sum(row['compiled'] for row in registrations),
@@ -543,20 +559,17 @@ def build_report(root, data, maps, dll_paths):
     up_dir = root / 'upstream/CnC_Renegade/Code/Scripts'
     if up_dir.is_dir():
         up = scan_events(up_dir, scan_registrations(up_dir, set()))
-        surface = lambda rows: {(r['owner'], r['script'] or '', r.get('value'), tuple(r.get('exact', ())),
-                                 r.get('range')) for r in rows}
         for label, mine, theirs in (('senders', senders, up[0]), ('receivers', receivers, up[1])):
-            added, removed = surface(mine) - surface(theirs), surface(theirs) - surface(mine)
-            if removed:
-                report['findings'].append({'scope': 'custom_events', 'kind': 'patched_event_surface_removed',
-                                           'which': label, 'count': len(removed), 'severity': 'blocks completion'})
-            if added:
-                report['findings'].append({
-                    'scope': 'custom_events', 'kind': 'patched_event_surface_added', 'which': label,
-                    'count': len(added), 'severity': 'cosmetic',
-                    'items': sorted(f'{o}:{sc}:{v if v is not None else sorted(e)}' for o, sc, v, e, _ in added)})
+            staged, original = event_surface(mine), event_surface(theirs)
+            for change, delta, severity in (('removed', original - staged, 'blocks completion'),
+                                            ('added', staged - original, 'requires review')):
+                if delta:
+                    report['findings'].append({
+                        'scope': 'custom_events', 'kind': 'patched_event_surface_' + change,
+                        'which': label, 'count': len(delta), 'severity': severity,
+                        'items': sorted(':'.join(map(str, item)) for item in delta)})
         report['custom_event_summary']['staging_matches_upstream_event_surface'] = not any(
-            f['kind'] == 'patched_event_surface_removed' for f in report['findings'])
+            f['kind'].startswith('patched_event_surface_') for f in report['findings'])
     for name, rows in all_rows.items():
         counts, per_source = Counter(), Counter()
         unresolved = []
@@ -602,7 +615,7 @@ def build_report(root, data, maps, dll_paths):
         'Parameter reads resolve literal names/indices only; computed reads are not judged.',
         'Custom-event pairing is value-level across scripts (senders target dynamic objects); receiver ranges are approximate.',
         'Preset placement uses typed definition references from level-placed objects; script-created presets are not inferred.',
-        'Retail Scripts2.dll membership is a printable-token match, not a registry dump.',
+        'DLL scans record printable tokens only. Absence cannot establish retail behavior.',
         'Host/static evidence is not Vita3K or physical acceptance.']
     report['tool_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     return report
@@ -614,17 +627,17 @@ def headline(report):
     by_severity = Counter(item['severity'] for item in unresolved)
     blocking = by_severity.get('blocks completion', 0) + sum(
         item['severity'] == 'blocks completion' for item in report['findings'])
-    return (f"{sum(row['bindings'] for row in maps)} authored bindings across {len(maps)} scopes; "
-            f"{len(unresolved)} are unresolved ("
-            + ', '.join(f'{n} {k}' for k, n in sorted(by_severity.items())) + '). '
-            f"Items that block completion: **{blocking}**. "
-            'Unresolved names that are absent from the supplied retail Scripts DLLs cannot be created by the retail '
-            'game either: ScriptManager::Create_Script returns NULL and the attachment is skipped identically.')
+    return (f"Of {sum(row['bindings'] for row in maps)} authored bindings across {len(maps)} scopes, "
+            f"**{len(unresolved)} remain unresolved**. "
+            f"This audit found {blocking} blockers to content acceptance. "
+            'DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.')
 
 
 def render_markdown(report):
+    if report.get('schema_version') != 2:
+        raise ValueError('Rescan the selected retail data before rendering legacy severity labels')
     lines = ['# Campaign script binding closure', '',
-             'Generated by `python3 -m tools.audit_campaign_script_closure` (static, read-only; no build, launch or retail modification).',
+             'Generated by `python3 -m tools.audit_campaign_script_closure` from static data and source selection.',
              'Scope: M00, M01..M11, M13 level data, objects.ddb presets with mission overlays, and cinematic `Attach_Script` text commands.', '',
              '## Headline', '',
              headline(report), '',
@@ -658,15 +671,15 @@ def render_markdown(report):
             lines.append(f"| {item['scope']} | {item['kind']} | {item['severity']} | `{json.dumps(detail, sort_keys=True)}` |")
     summary = report['custom_event_summary']
     lines += ['', '## Custom-event closure per script unit', '',
-              'No (unit, script, event) sender/receiver triple removed by the staging patches relative to upstream: '
-              f"**{summary.get('staging_matches_upstream_event_surface')}** (multiplicity may differ: the pointer-exchange patches duplicate sends). "
-              'Literal senders are resolved constants; computed senders (parameter/zone driven) are not judged.', '',
+              'Staged and upstream event sets match '
+              f"**{summary.get('staging_matches_upstream_event_surface')}**. "
+              'The comparison excludes multiplicity and cannot resolve dynamic event identities.', '',
               '| Unit | Literal senders | Computed senders | Receiver values | Without literal sender | Range receivers |',
               '| --- | --- | --- | --- | --- | --- |']
     for unit, row in summary['per_unit'].items():
         lines.append(f"| {unit} | {row['senders_literal']} | {row['senders_computed']} | {row['receiver_values']} | "
                      f"{row['receiver_values_without_literal_sender']} | {row['range_receivers']} |")
-    lines += ['', 'Constant names reused with different values in different units (each unit compiles its own definition, as retail): '
+    lines += ['', 'Constant names reused with different values across translation units include '
               + (', '.join(f'`{n}`' for n in summary['cross_unit_constant_name_reuse']) or 'none') + '.', '',
               '## Registrations in units that are not selected for the Vita target', '',
               '| Script | Unit | In retail DLL |', '| --- | --- | --- |']
@@ -677,7 +690,7 @@ def render_markdown(report):
         lines += ['', f"Retail DLL token calibration: {dll['compiled_source_names_found']} of {dll['compiled_source_names']} "
                   f"Vita-compiled source registrations are recognised in {', '.join(sorted(dll['files']))}."]
     lines += ['', '## Severity totals', '', '```json', json.dumps(report['severity_totals'], indent=2), '```',
-              '', 'Per-binding parameter findings (all `retail-identical`: original `Get_Parameter` returns empty text outside the supplied range):', '',
+              '', 'Binding findings include unresolved registrations and parameter reads requiring review.', '',
               '```json', json.dumps(report['binding_finding_totals'], indent=2), '```', '',
               '## Limits', ''] + [f'- {text}' for text in report['limits']]
     return '\n'.join(lines) + '\n'

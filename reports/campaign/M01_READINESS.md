@@ -1,5 +1,31 @@
 # M01 readiness (source/data evidence only)
 
+## Steam escort audit, 2026-12-16
+
+Keep the three unresolved evacuation attachments open. The Steam M01
+control file `xg_m01_honescort_evacanim.txt` attaches the waypath, chopper
+and rope scripts at lines 37, 45 and 52. No other M01 text control file
+contained the control basename in a case-insensitive search. Neither
+level member nor the inspected Game.exe or Scripts.dll contained the
+contiguous ASCII token `honescort`. This does not decide reachability.
+
+Two similarly named exit zones are present in the Steam level and have
+dev248 factories. In the pinned original Mission01.cpp at 3117–3137,
+they send the two leaving-HON events to the mission controller. At
+1154–1170 the controller conditionally forwards those events to the
+current escort. It does not start that evacuation control file there.
+The war room controller at 20162 coordinates a separate conversation.
+Neither route establishes the missing attachments' behavior.
+
+In staged dev248 Mission01.cpp, lines 1171–1179 assign the poked soldier
+as escort. The three named start-escort handlers at 9609, 9876 and 10139
+belong to the two CHURCH Chinook soldiers and one COMM Chinook soldier.
+The first two handle church exits. No staged script contains a named HON
+exit receiver beyond the controller cases at 1228 and 1237. Numeric,
+indirect or unreleased handlers remain possible. Check the independent
+retail sequence before choosing any fix.
+The separate ChurchArea controllers are insufficient evidence for an alias.
+
 Evidence class: static source and retail-metadata audit plus deterministic
 staging. No build, no Vita3K, no physical run. This report does not claim that
 M01 completes on hardware. Line numbers refer to `staging/scripts/Mission01.cpp`

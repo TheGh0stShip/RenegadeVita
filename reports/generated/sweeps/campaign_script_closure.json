@@ -1,11 +1,12 @@
 {
   "binding_finding_totals": {
-    "excess_supplied_values [retail-identical]": 4450,
-    "fewer_supplied_values [retail-identical]": 14,
-    "read_beyond_supplied_values [retail-identical]": 14,
-    "read_name_absent_from_descriptor [retail-identical]": 616,
-    "unregistered_script [retail-identical]": 21
+    "excess_supplied_values [requires review]": 4458,
+    "fewer_supplied_values [requires review]": 14,
+    "read_beyond_supplied_values [requires review]": 14,
+    "read_name_absent_from_descriptor [requires review]": 618,
+    "unregistered_script [blocks completion]": 21
   },
+  "content_inventory_complete": false,
   "custom_event_summary": {
     "cross_unit_constant_name_reuse": [
       "ACTIVATE",
@@ -31,13 +32,13 @@
       },
       "Mission01.cpp": {
         "range_receivers": 0,
-        "receiver_values": 541,
+        "receiver_values": 544,
         "receiver_values_without_literal_sender": 3,
         "senders_computed": 0,
-        "senders_literal": 746
+        "senders_literal": 752
       },
       "Mission02.cpp": {
-        "range_receivers": 1,
+        "range_receivers": 2,
         "receiver_values": 45,
         "receiver_values_without_literal_sender": 0,
         "senders_computed": 3,
@@ -45,28 +46,28 @@
       },
       "Mission03.cpp": {
         "range_receivers": 2,
-        "receiver_values": 92,
+        "receiver_values": 93,
         "receiver_values_without_literal_sender": 2,
         "senders_computed": 2,
-        "senders_literal": 186
+        "senders_literal": 188
       },
       "Mission04.cpp": {
         "range_receivers": 0,
-        "receiver_values": 187,
+        "receiver_values": 188,
         "receiver_values_without_literal_sender": 6,
         "senders_computed": 0,
-        "senders_literal": 301
+        "senders_literal": 302
       },
       "Mission05.cpp": {
         "range_receivers": 0,
         "receiver_values": 86,
         "receiver_values_without_literal_sender": 2,
         "senders_computed": 0,
-        "senders_literal": 96
+        "senders_literal": 100
       },
       "Mission06.cpp": {
         "range_receivers": 1,
-        "receiver_values": 99,
+        "receiver_values": 100,
         "receiver_values_without_literal_sender": 6,
         "senders_computed": 0,
         "senders_literal": 121
@@ -76,14 +77,14 @@
         "receiver_values": 103,
         "receiver_values_without_literal_sender": 0,
         "senders_computed": 0,
-        "senders_literal": 125
+        "senders_literal": 124
       },
       "Mission09.cpp": {
         "range_receivers": 0,
         "receiver_values": 86,
         "receiver_values_without_literal_sender": 8,
         "senders_computed": 0,
-        "senders_literal": 93
+        "senders_literal": 94
       },
       "Mission10.cpp": {
         "range_receivers": 1,
@@ -94,10 +95,10 @@
       },
       "Mission11.cpp": {
         "range_receivers": 0,
-        "receiver_values": 279,
+        "receiver_values": 280,
         "receiver_values_without_literal_sender": 0,
         "senders_computed": 0,
-        "senders_literal": 453
+        "senders_literal": 454
       },
       "MissionDemo.cpp": {
         "range_receivers": 0,
@@ -167,7 +168,7 @@
         "receiver_values": 106,
         "receiver_values_without_literal_sender": 0,
         "senders_computed": 0,
-        "senders_literal": 102
+        "senders_literal": 103
       },
       "Test_RMV.cpp": {
         "range_receivers": 0,
@@ -282,25 +283,62 @@
         "senders_literal": 10
       }
     },
-    "staging_matches_upstream_event_surface": true
+    "staging_matches_upstream_event_surface": false
   },
   "dll": {
     "compiled_source_names": 1636,
     "compiled_source_names_found": 1636,
     "files": {
-      "Scripts2.dll": "a0439b3bfe6cb497f402291548a312a9f43c0d38bdaf26c83e21dbd3f4d55702",
-      "scripts.dll": "65ed3a90adb147d161b229b91915c519d41ad7949ed89bbb9a950f3813461666"
+      "Scripts.dll": "2c7c08525af4446ca3f5d851d12027ab885928d61a7806e827cdb8987517ef0f"
     },
-    "tokens": 17186
+    "tokens": 6993
   },
   "evidence_class": "static_authored_metadata_and_cmake_selection",
   "findings": [
+    {
+      "count": 12,
+      "items": [
+        "Mission01.cpp:M01_GDIBase_BaseCommander_JDG:param_exact:37",
+        "Mission01.cpp:M01_Mission_Controller_JDG:exact:438001",
+        "Mission01.cpp:M01_Mission_Controller_JDG:exact:438002",
+        "Mission01.cpp:M01_Mission_Controller_JDG:exact:438003",
+        "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438001",
+        "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438002",
+        "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438003",
+        "Mission02.cpp:M02_Respawn_Controller:range:101:109",
+        "Mission03.cpp:M03_Objective_Controller:exact:300",
+        "Mission04.cpp:M04_Objective_Controller_JDG:param_exact:441",
+        "Mission06.cpp:M06_Objective_Controller:exact:603",
+        "Mission11.cpp:M11_Sydney_Script_JDG:param_exact:32"
+      ],
+      "kind": "patched_event_surface_added",
+      "scope": "custom_events",
+      "severity": "requires review",
+      "which": "receivers"
+    },
+    {
+      "count": 8,
+      "items": [
+        "Mission01.cpp:M01_GDIBase_BaseCommander_JDG:send:0:37",
+        "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438001",
+        "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438002",
+        "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438003",
+        "Mission03.cpp:M03_Mission_Complete_Zone:send:310:None",
+        "Mission04.cpp:M04_Objective_Controller_JDG:send:0:441",
+        "Mission09.cpp:M09_Elevator_All_Controller:send:40071:None",
+        "Mission11.cpp:M11_Sydney_Script_JDG:send:0:32"
+      ],
+      "kind": "patched_event_surface_added",
+      "scope": "custom_events",
+      "severity": "requires review",
+      "which": "senders"
+    },
     {
       "kind": "literal_attach_unregistered",
       "owner": "Mission04.cpp",
       "scope": "source",
       "script": "M04_BH_MessHall_Guy_JDG",
-      "severity": "retail-identical",
+      "severity": "blocks completion",
       "target": "M04_ForeDeck_Reinforcement_03_JDG"
     },
     {
@@ -308,7 +346,7 @@
       "owner": "Mission09.cpp",
       "scope": "source",
       "script": "M09_Entrance_Zone",
-      "severity": "retail-identical",
+      "severity": "blocks completion",
       "target": "M09_Nod_Damage_Mod_1"
     }
   ],
@@ -317,7 +355,7 @@
     "Parameter reads resolve literal names/indices only; computed reads are not judged.",
     "Custom-event pairing is value-level across scripts (senders target dynamic objects); receiver ranges are approximate.",
     "Preset placement uses typed definition references from level-placed objects; script-created presets are not inferred.",
-    "Retail Scripts2.dll membership is a printable-token match, not a registry dump.",
+    "DLL scans record printable tokens only. Absence cannot establish retail behavior.",
     "Host/static evidence is not Vita3K or physical acceptance."
   ],
   "maps": {
@@ -332,7 +370,7 @@
       "definitions": 15146,
       "distinct_scripts": 8,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 62
+        "excess_supplied_values [requires review]": 62
       },
       "overlay_definitions": 0,
       "placed_definitions": 178,
@@ -350,9 +388,9 @@
       "definitions": 15146,
       "distinct_scripts": 232,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 521,
-        "read_name_absent_from_descriptor [retail-identical]": 23,
-        "unregistered_script [retail-identical]": 3
+        "excess_supplied_values [requires review]": 521,
+        "read_name_absent_from_descriptor [requires review]": 23,
+        "unregistered_script [blocks completion]": 3
       },
       "overlay_definitions": 0,
       "placed_definitions": 369,
@@ -364,7 +402,7 @@
           "name": "M01_HONEscort_Air_Evac_Chopper_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -374,7 +412,7 @@
           "name": "M01_HONEscort_Air_Evac_Rope_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -384,7 +422,7 @@
           "name": "M01_HONEscort_Air_Evac_Waypath_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         }
       ]
@@ -401,10 +439,10 @@
       "definitions": 15146,
       "distinct_scripts": 35,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 414,
-        "fewer_supplied_values [retail-identical]": 3,
-        "read_beyond_supplied_values [retail-identical]": 3,
-        "read_name_absent_from_descriptor [retail-identical]": 18
+        "excess_supplied_values [requires review]": 414,
+        "fewer_supplied_values [requires review]": 3,
+        "read_beyond_supplied_values [requires review]": 3,
+        "read_name_absent_from_descriptor [requires review]": 18
       },
       "overlay_definitions": 0,
       "placed_definitions": 411,
@@ -421,10 +459,10 @@
       "definitions": 15146,
       "distinct_scripts": 89,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 225,
-        "fewer_supplied_values [retail-identical]": 1,
-        "read_beyond_supplied_values [retail-identical]": 1,
-        "read_name_absent_from_descriptor [retail-identical]": 24
+        "excess_supplied_values [requires review]": 225,
+        "fewer_supplied_values [requires review]": 1,
+        "read_beyond_supplied_values [requires review]": 1,
+        "read_name_absent_from_descriptor [requires review]": 24
       },
       "overlay_definitions": 0,
       "placed_definitions": 391,
@@ -442,8 +480,8 @@
       "definitions": 15146,
       "distinct_scripts": 98,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 279,
-        "read_name_absent_from_descriptor [retail-identical]": 11
+        "excess_supplied_values [requires review]": 279,
+        "read_name_absent_from_descriptor [requires review]": 11
       },
       "overlay_definitions": 0,
       "placed_definitions": 302,
@@ -462,8 +500,8 @@
       "definitions": 15146,
       "distinct_scripts": 105,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 289,
-        "read_name_absent_from_descriptor [retail-identical]": 57
+        "excess_supplied_values [requires review]": 289,
+        "read_name_absent_from_descriptor [requires review]": 57
       },
       "overlay_definitions": 0,
       "placed_definitions": 358,
@@ -482,8 +520,8 @@
       "definitions": 15146,
       "distinct_scripts": 90,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 370,
-        "read_name_absent_from_descriptor [retail-identical]": 110
+        "excess_supplied_values [requires review]": 370,
+        "read_name_absent_from_descriptor [requires review]": 110
       },
       "overlay_definitions": 0,
       "placed_definitions": 302,
@@ -501,8 +539,8 @@
       "definitions": 15146,
       "distinct_scripts": 104,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 322,
-        "read_name_absent_from_descriptor [retail-identical]": 57
+        "excess_supplied_values [requires review]": 322,
+        "read_name_absent_from_descriptor [requires review]": 57
       },
       "overlay_definitions": 0,
       "placed_definitions": 444,
@@ -521,29 +559,29 @@
       "definitions": 15146,
       "distinct_scripts": 81,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 412,
-        "read_name_absent_from_descriptor [retail-identical]": 98
+        "excess_supplied_values [requires review]": 412,
+        "read_name_absent_from_descriptor [requires review]": 98
       },
       "overlay_definitions": 0,
       "placed_definitions": 484,
       "unresolved": []
     },
     "M09.mix": {
-      "archive_sha256": "059fc7de0c06c31e2aa69e1ab7768de81f3377e18c971ba8f98f41e15f1705c1",
-      "bindings": 559,
+      "archive_sha256": "3132c75426a357ddff60bf2b1c8f2810d27172978b763bc587310f83797d76d7",
+      "bindings": 569,
       "by_source": {
-        "level:persisted_script": 521,
+        "level:persisted_script": 531,
         "level:spawner_script": 2,
         "preset": 36
       },
       "definitions": 15146,
       "distinct_scripts": 55,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 324,
-        "read_name_absent_from_descriptor [retail-identical]": 33
+        "excess_supplied_values [requires review]": 332,
+        "read_name_absent_from_descriptor [requires review]": 35
       },
       "overlay_definitions": 0,
-      "placed_definitions": 359,
+      "placed_definitions": 361,
       "unresolved": []
     },
     "M10.mix": {
@@ -557,8 +595,8 @@
       "definitions": 15146,
       "distinct_scripts": 70,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 323,
-        "read_name_absent_from_descriptor [retail-identical]": 99
+        "excess_supplied_values [requires review]": 323,
+        "read_name_absent_from_descriptor [requires review]": 99
       },
       "overlay_definitions": 0,
       "placed_definitions": 527,
@@ -576,9 +614,9 @@
       "definitions": 15146,
       "distinct_scripts": 151,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 443,
-        "read_name_absent_from_descriptor [retail-identical]": 44,
-        "unregistered_script [retail-identical]": 3
+        "excess_supplied_values [requires review]": 443,
+        "read_name_absent_from_descriptor [requires review]": 44,
+        "unregistered_script [blocks completion]": 3
       },
       "overlay_definitions": 0,
       "placed_definitions": 414,
@@ -590,7 +628,7 @@
           "name": "M11_ObeliskWall_FodderGuy01_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "level:spawner_script"
         },
         {
@@ -600,7 +638,7 @@
           "name": "M11_ObeliskWall_FodderGuy02_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "level:spawner_script"
         },
         {
@@ -610,7 +648,7 @@
           "name": "M11_TempleRoof_FodderGuy02_JDG",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "level:spawner_script"
         }
       ]
@@ -627,8 +665,8 @@
       "definitions": 15146,
       "distinct_scripts": 47,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 62,
-        "read_name_absent_from_descriptor [retail-identical]": 21
+        "excess_supplied_values [requires review]": 62,
+        "read_name_absent_from_descriptor [requires review]": 21
       },
       "overlay_definitions": 0,
       "placed_definitions": 184,
@@ -645,11 +683,11 @@
       },
       "distinct_scripts": 72,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 147,
-        "fewer_supplied_values [retail-identical]": 7,
-        "read_beyond_supplied_values [retail-identical]": 7,
-        "read_name_absent_from_descriptor [retail-identical]": 4,
-        "unregistered_script [retail-identical]": 8
+        "excess_supplied_values [requires review]": 147,
+        "fewer_supplied_values [requires review]": 7,
+        "read_beyond_supplied_values [requires review]": 7,
+        "read_name_absent_from_descriptor [requires review]": 4,
+        "unregistered_script [blocks completion]": 8
       },
       "unresolved": [
         {
@@ -659,7 +697,7 @@
           "name": "M05_Cache_Tank",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -669,7 +707,7 @@
           "name": "M05_Inn_Reinforcements",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -679,7 +717,7 @@
           "name": "M05_Inn_Reinforcements",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -689,7 +727,7 @@
           "name": "M05_Inn_Reinforcements",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -699,7 +737,7 @@
           "name": "M05_Inn_Reinforcements",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -709,7 +747,7 @@
           "name": "M05_Park_Unit",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -719,7 +757,7 @@
           "name": "M05_Park_Unit",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         },
         {
@@ -729,7 +767,7 @@
           "name": "M07_Nod_Window_Unit",
           "owners": [],
           "placed": true,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "cinematic"
         }
       ]
@@ -743,11 +781,11 @@
       "definitions": 15146,
       "distinct_scripts": 54,
       "finding_counts": {
-        "excess_supplied_values [retail-identical]": 257,
-        "fewer_supplied_values [retail-identical]": 3,
-        "read_beyond_supplied_values [retail-identical]": 3,
-        "read_name_absent_from_descriptor [retail-identical]": 17,
-        "unregistered_script [retail-identical]": 7
+        "excess_supplied_values [requires review]": 257,
+        "fewer_supplied_values [requires review]": 3,
+        "read_beyond_supplied_values [requires review]": 3,
+        "read_name_absent_from_descriptor [requires review]": 17,
+        "unregistered_script [blocks completion]": 7
       },
       "placed_definitions": 1559,
       "unresolved": [
@@ -758,7 +796,7 @@
           "name": "M00_LandMine_DLS",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -768,7 +806,7 @@
           "name": "M01_Outro",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -778,7 +816,7 @@
           "name": "M08_Alarm_Switch",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -788,7 +826,7 @@
           "name": "MPR_A02_Apache_Dogfight",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -798,7 +836,7 @@
           "name": "MPR_A02_Orca_Dogfight_RMV",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -808,7 +846,7 @@
           "name": "MPR_A05_A10_Air_Strike_RMV",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         },
         {
@@ -818,12 +856,13 @@
           "name": "ScriptCommandoFailure",
           "owners": [],
           "placed": false,
-          "severity": "retail-identical",
+          "severity": "blocks completion",
           "source": "preset"
         }
       ]
     }
   },
+  "play_test_ready": false,
   "registrations": {
     "compiled": 1636,
     "compiled_units": 44,
@@ -835,11 +874,12 @@
     ]
   },
   "runtime_or_physical_acceptance": false,
-  "schema_version": 1,
+  "schema_version": 2,
   "severity_totals": {
-    "retail-identical": 23
+    "blocks completion": 23,
+    "requires review": 2
   },
-  "tool_sha256": "5837d52349f8c14ed53c43e6fe5792eaa6ae355ad5e0ea55936fa70ae10e0f49",
+  "tool_sha256": "04572e09f4dc9234db505959e6d9752bff8c668b8b599718bc90e90ccc289204",
   "uncompiled_registrations": [
     {
       "in_retail_dll": false,

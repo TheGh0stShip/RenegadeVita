@@ -1,5 +1,14 @@
 # Known gaps
 
+## Desktop Steam baseline — 2026-12-16
+
+The active Steam installation has M09. The older missing-file observation
+applies to the non-Steam recovery copy. The current campaign audit leaves
+21 authored bindings and two source attachments open for content review.
+These include three M11 spawners and literal M04/M09 attachments. Search
+results from Scripts.dll do not establish retail equivalence. See
+[the Steam audit](campaign/SCRIPT_BINDING_CLOSURE.md).
+
 ## Current closure qualification — 2026-11-04
 
 General all-top-level-MIX mounting is implemented with original owners and

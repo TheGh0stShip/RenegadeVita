@@ -101,13 +101,15 @@ int g_source_video_height = 0;
 int g_video_width = 0;
 int g_video_height = 0;
 std::atomic<int64_t> g_presentation_start_us(0);
-int64_t g_first_video_pts_us = AV_NOPTS_VALUE;
+int64_t g_first_video_pts = AV_NOPTS_VALUE;
+AVRational g_frame_period = {1, 30};
 int64_t g_frame_duration_us = 33333;
 uint64_t g_decoded_video_frames = 0U;
 uint64_t g_uploaded_video_frames = 0U;
 uint64_t g_dropped_video_frames = 0U;
 int64_t g_last_video_upload_elapsed_us = 0;
-int64_t g_uploaded_video_pts_us = 0;
+uint32_t g_pending_subtitle_ticks = 0;
+uint32_t g_uploaded_subtitle_ticks = 0;
 
 GLuint g_video_texture = 0U;
 bool g_texture_allocated = false;
@@ -614,11 +616,13 @@ void Release_Decoder_State()
 	g_demux_eof.store(false, std::memory_order_release);
 	g_audio_decode_eof.store(false, std::memory_order_release);
 	g_decoders_flushed = false;
-	g_first_video_pts_us = AV_NOPTS_VALUE;
+	g_first_video_pts = AV_NOPTS_VALUE;
+	g_frame_period = AVRational{1, 30};
+	g_frame_duration_us = 33333;
 	g_decoded_video_frames = 0U;
 	g_uploaded_video_frames = 0U;
 	g_dropped_video_frames = 0U;
-	g_uploaded_video_pts_us = 0;
+	g_pending_subtitle_ticks = g_uploaded_subtitle_ticks = 0;
 	g_last_skip_buttons = 0U;
 	g_presentation_start_us.store(0, std::memory_order_release);
 	g_update_budget_logged = false;
@@ -739,16 +743,21 @@ bool Receive_Video_Frame()
 	}
 
 
-	int64_t pts_us = AV_NOPTS_VALUE;
-	if (g_video_frame->best_effort_timestamp != AV_NOPTS_VALUE) {
-		pts_us = av_rescale_q(g_video_frame->best_effort_timestamp,
-			g_format->streams[g_video_stream]->time_base, AVRational{1, 1000000});
-		if (g_first_video_pts_us == AV_NOPTS_VALUE) g_first_video_pts_us = pts_us;
-		pts_us -= g_first_video_pts_us;
+	const int64_t pts = g_video_frame->best_effort_timestamp;
+	AVRational period = g_format->streams[g_video_stream]->time_base;
+	if (g_first_video_pts == AV_NOPTS_VALUE) g_first_video_pts = pts;
+	uint64_t elapsed = static_cast<uint64_t>(pts) - static_cast<uint64_t>(g_first_video_pts);
+	if (pts == AV_NOPTS_VALUE || pts < g_first_video_pts || elapsed > INT64_MAX ||
+		period.num <= 0 || period.den <= 0) {
+		elapsed = g_decoded_video_frames;
+		period = g_frame_period;
 	}
-	if (pts_us == AV_NOPTS_VALUE || pts_us < 0) {
-		pts_us = static_cast<int64_t>(g_decoded_video_frames) * g_frame_duration_us;
+	const int64_t pts_us = av_rescale_q(static_cast<int64_t>(elapsed), period, AVRational{1, 1000000});
+	if (pts_us < 0) {
+		av_frame_unref(g_video_frame);
+		return false;
 	}
+	g_pending_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(elapsed, period.num, period.den);
 	g_pending_video_pts_us = pts_us;
 	g_pending_video = true;
 	++g_decoded_video_frames;
@@ -871,7 +880,7 @@ bool Upload_Pending_Video()
 	}
 	av_frame_unref(g_video_frame);
 	++g_uploaded_video_frames;
-	g_uploaded_video_pts_us = g_pending_video_pts_us;
+	g_uploaded_subtitle_ticks = g_pending_subtitle_ticks;
 	g_last_video_upload_elapsed_us = Current_Movie_Elapsed_Us();
 	g_pending_video = false;
 	return true;
@@ -1176,7 +1185,8 @@ void BINKMovie::Play(const char *filename, const char *subtitle_name, FontCharsC
 	const AVRational rate = av_guess_frame_rate(g_format,
 		g_format->streams[g_video_stream], NULL);
 	if (rate.num > 0 && rate.den > 0) {
-		g_frame_duration_us = av_rescale_q(1, av_inv_q(rate),
+		g_frame_period = av_inv_q(rate);
+		g_frame_duration_us = av_rescale_q(1, g_frame_period,
 			AVRational{1, 1000000});
 	}
 	g_video_frame = av_frame_alloc();
@@ -1414,8 +1424,7 @@ void BINKMovie::Render()
 	// The original owner draws after the movie and after restoring GL state.
 	// Use the last uploaded frame's PTS: prefetched or dropped frames must not
 	// advance captions ahead of the image actually shown.
-	Renegade_Movie_Subtitles_Process(g_subtitles, Renegade_Movie_Subtitle_Ticks(
-		g_uploaded_video_pts_us > 0 ? static_cast<uint64_t>(g_uploaded_video_pts_us) : 0U));
+	Renegade_Movie_Subtitles_Process(g_subtitles, g_uploaded_subtitle_ticks);
 	Renegade_Movie_Subtitles_Render(g_subtitles);
 }
 

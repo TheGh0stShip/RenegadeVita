@@ -1,5 +1,50 @@
 # Retail content discovery — 2026-11-04
 
+## Active Steam baseline — 2026-12-16
+
+The user designated `D:\SteamLibrary\steamapps\common\Command & Conquer Renegade`
+on Desktop and confirmed no TT patch or W3DHub launcher was installed for
+this copy. The local `retail-pc` link points here. Treat Transfer as a
+read-only recovery source. Keep the November Vita3K reference distinct.
+
+The Steam campaign file check passes, including M09. The independent collector
+found 30 archives, 18,798 entries, 54 level members, 7,930 level bindings and
+36 campaign flow steps. Archive-set SHA-256 is
+`269765b42af4e2494c3ca254fc6cef5eaa778701673fbe1d5096966b83af9f0b`.
+Both catalogues use identical decoder hashes. Their progression records
+match. Steam lacks always3.dat and differs in M09 and 13 multiplayer MIX
+files. The comparison does not establish which installer made the changes.
+
+The M09 level binding multiset gains eight M00_Soldier_Powerup_Grant and
+two M00_Play_Sound_Object_Bone_DAY records. The only additional distinct
+level script across all maps, M00_Death_Powerup, appears on two flying maps.
+All three factories are linked in dev248. Of 999 distinct level binding
+names, three M11 spawner names have no matching factory. The separate
+[campaign audit](campaign/SCRIPT_BINDING_CLOSURE.md) includes preset and
+cinematic sources and excludes multiplayer maps. Its totals have a different
+scope. Neither audit proves callbacks or player-visible behavior.
+
+After the November recovery below, 14 Steam archives replaced their
+emulator counterparts. All 49 Steam files now match by SHA-256. Vita3K
+retains always.thu, always2.thu, always3.dat and keys.cfg as extras.
+All 31 archive indexes passed. The extra provider still needs precedence
+review. Backups are in `build/dev248-retail/steam-repair`. Neither PC
+installation nor the physical Vita was modified.
+
+## Reference recovery — 2026-12-16
+
+The migrated Vita3K Data directory lacked always.dat. Its M02.mix, M09.mix
+and C&C_Islands.mix differed from the November reference despite matching
+sizes. The 51 files at the older non-Steam root matched the retained reference.
+That directory lacks M09.mix. Of four backup copies only backup 8
+matched the retained M09 hash. These 52 verified inputs supplied a private
+repair source under build/dev248-retail. The repair tool backed up the three
+existing files, added always.dat, replaced the three mismatches and preserved
+keys.cfg. All 53 resulting file hashes matched the November reference and all
+31 archive indexes passed. The private receipt and backups are under
+build/dev248-retail/repair. This restores a local audit input. It establishes
+neither physical file identity nor gameplay parity.
+
 Current state: discovery seed and minimum campaign-asset checks implemented.
 Full feature/sequence enumeration, semantic owner reconciliation and all-content
 admission remain OPEN. No port play tests, app launches, installation, deployment

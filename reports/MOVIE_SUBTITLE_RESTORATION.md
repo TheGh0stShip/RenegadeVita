@@ -1,5 +1,27 @@
 # Original movie subtitle restoration
 
+## Dev248 precision correction, 2026-12-16
+
+The shipped Bink demuxer source in pinned FFmpeg 9.0.1
+(`libavformat/bink.c`, lines 137–146 and 296) assigns one timestamp unit
+per frame and a rational stream time base. All 14 inspected movies use
+15/1 fps. At relative PTS 2, rounding to 133333 microseconds and flooring
+to 60 Hz gives tick 7. Exact scaling gives tick 8. Header-derived arithmetic
+found 7,257 such positions across 21,780 frames. This counts rounding
+opportunities, not observed delayed captions.
+
+The provider normalizes stream timestamps before scaling. Missing or
+backward timestamps before the origin use the decoded index and frame
+period. Pending ticks become visible only after successful texture upload.
+The scalar helper saturates at UINT32_MAX. Tests exercise actual frame
+receipt with a nonzero origin and missing timestamps, 15 and 30 fps,
+fractional rates, saturation and 10,000 comparisons against a host 128-bit
+oracle. The renderer and decoder APIs remain fixtures. The original SDK
+frame-number convention, available caption data, glyphs and timing during
+playback still need independent evidence.
+
+## November restoration record
+
 Date: 2026-11-05 UTC. Base source: `a42506c214e181d6743bb1cbf5e516c93a3d9b6a`.
 This is an unreleased, non-play verification checkpoint. All gameplay tests
 remain held under REMAINING_PORT_INVENTORY.md.

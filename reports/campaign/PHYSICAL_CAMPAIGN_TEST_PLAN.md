@@ -1,5 +1,9 @@
 # Physical campaign test plan: M13, M01 to M11, R_Finale, main menu
 
+**Held for content review, 2026-12-16.** The historical exceptions below
+are unverified leads. Keep each item open until independent retail evidence
+and an original owner trace establish the behavior. See SCRIPT_BINDING_CLOSURE.md.
+
 Evidence class: a plan only. It consolidates routes, deliberate edge cases and
 log signatures from `reports/campaign/*` (the Full audit, Soft-lock hunt and
 Follow-up sections of every `Mxx_READINESS.md`, plus `CONVERSATION_COMPLETION`,
@@ -306,7 +310,7 @@ fallback mounted archive=M01.mix`, `A4 M01 PCT unlock watchdog`, `A4 M01
 open-gate objective fallback`, `A4 M01 Duncan:`, `A4 slow campaign cinematic
 command: file=X1`, rank `key=M01`, autosave line for M02.
 
-Ignore (retail-identical, cosmetic): missing `X01_ConYardDrop.txt`, `C_havoc`,
+Record any missing `X01_ConYardDrop.txt`, `C_havoc`,
 `M01_Nod_HupHup`, `H_A_442A`, `H_A_V11A`, `01-I048E`, two unlocated finale
 sounds, and a few oversized WAV headers.
 
@@ -355,7 +359,7 @@ Edge cases:
       should fire immediately.
 - [ ] **E** Destroy a target (Dam MCT or a tertiary) before crossing its
       activation zone (400269, 400188). The objective may stay pending on the
-      HUD and the end screen; that is retail-identical and cosmetic.
+      HUD and the end screen. Record both states for comparison.
 - [ ] **E** Quicksave about 10 s into the midtro, load it. The midtro resumes
       and the 25 s keycard still arrives. (Camera/cinematic persistence is a
       shared open item, so a oddity here is worth a note, not a blocker.)
@@ -423,8 +427,8 @@ G: rank `key=M03`, `A4 slow campaign cinematic command: file=X3`, `A3.5 mission
 progress:` lines (look for an objective entering `status` accomplished the
 same frame it is added), `A3.5 perf` through the volcano, autosave line for M04.
 
-Ignore: missing power-up presets, `Explosion_Large_07 ` sound, shotgun/sniper/
-mine clip powerups (retail-identical).
+Track missing power-up presets, the `Explosion_Large_07 ` sound and
+shotgun/sniper/mine clip powerups.
 
 Escalate if: Sakura never dies but exit zone also fails to complete, or the
 volcano stalls the frame rate under 10 fps.
@@ -518,8 +522,8 @@ Edge cases:
 G: rank `key=M05`, `A4 death: original popup active` / `A4 ...: original
 reload begin` for the fail test, `A3.5 perf`, autosave line for M06.
 
-Ignore: missing `X5C_Wintroops09/13/19`, `X7B_ApacheStk`, `M05_Inn_Reinforcements`,
-`M05_Park_Unit` (retail-identical, optional side waves).
+Review missing `X5C_Wintroops09/13/19`, `X7B_ApacheStk`, `M05_Inn_Reinforcements`
+and `M05_Park_Unit` against the optional side waves.
 
 Escalate if: any civilian poke freezes the game, or a mid-battle reload makes
 the Apaches or tank stop shooting.
@@ -619,7 +623,7 @@ Edge cases:
 G: rank `key=M07`, `A3.6 power: resume observed`, `A4 death:` for the nuke
 fail, `A3.5 perf` (ash cost), autosave line for M08.
 
-Ignore: `Ramjet_Weapon_Powerup`, `M07_Activate_V01` (100952), `Set_Wind` rejection.
+Track `Ramjet_Weapon_Powerup`, `M07_Activate_V01` (100952) and `Set_Wind` rejection.
 
 Escalate if: nuke timing differs wildly from 2 minutes, or Hotwire idles.
 
@@ -654,7 +658,7 @@ Edge cases:
       both. A save made mid-midtro must still relocate Havoc at frame 1940.
 - [ ] **E** Open EVA during `X8A_MIDTRO`, wait, resume. Nothing skips.
 - [ ] **E** Stay 2 to 8 m from Raveshaw but out of reach (above him). He keeps
-      chasing (retail-identical); move away more than 8 m or down to him and
+      chasing. Move away more than 8 m or down to him and
       the fight resumes.
 - [ ] **E** **Stealth tank** (Nod stealth tank, player and hostile): look at
       a hostile one inside and outside 25 m. Screenshot it. `unsupported-submit`
@@ -671,7 +675,7 @@ G: `A3.8 Raveshaw jump: grounded landing fallback`, `A3.5 perf` (fps,
 `key=M08`, `A4 slow campaign cinematic command: file=X8`, `unsupported-submit`
 (must be absent), autosave line for M09.
 
-Ignore: missing `X8I_TroopDrop*`, `H_A_X8A_MLoop`, `M08_Sakura` second move.
+Track missing `X8I_TroopDrop*`, `H_A_X8A_MLoop` and the `M08_Sakura` second move.
 
 Escalate if: Raveshaw freezes, a crash in the arena, or heavy texture
 corruption.
@@ -782,8 +786,8 @@ then the kind-3 observer call, then the objective, all in one frame on the
 preempted path). Also `Text_File_Open` of `X10I_GDI_Drop_PowerUp.txt`,
 `A4 slow campaign cinematic command: file=X10`, autosave line for M11.
 
-Ignore: missing `X10A_Apache_0x`/`X10A_Trnspt_0x` flyovers, `M03CON068`,
-`v_GDI_trnspt` animation (retail-identical).
+Track missing `X10A_Apache_0x`/`X10A_Trnspt_0x` flyovers, `M03CON068`
+and the `v_GDI_trnspt` animation.
 
 Escalate if: any primary fails to count, the beacon never appears, or the 5 s
 timer never fires.
@@ -843,8 +847,8 @@ conversation record for `M11_End_Mission_Conversation` with reason ENDED,
 rank `key=M11`, `A4 campaign: original intermission frame` showing `score/movie`
 for the finale movie.
 
-Ignore: `M11_ObeliskWall_FodderGuy*` and `M11_TempleRoof_FodderGuy02` scripts
-(retail-identical misses), `X11C_BN_Sydney` bone animation, Petrova taunt
+Track the unresolved `M11_ObeliskWall_FodderGuy*` and `M11_TempleRoof_FodderGuy02`
+scripts, `X11C_BN_Sydney` bone animation and Petrova taunt
 `M00GCTK_KIOV0004I1MBPT_SND`.
 
 Escalate if: Sydney stalls anywhere, the end conversation never plays, or the

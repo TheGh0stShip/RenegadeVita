@@ -61,7 +61,7 @@ Failure routes: Sydney `Killed` -> `M11_END_MISSION_FAIL_JDG` (9513 ->
 | Final animation | `h_a_con2.w3d` present in `always.dat`. |
 | Boss classes | Petrova (`M11_MUTANT_PETROVA_JDG` 300303) is a script-owned soldier (`M11_Petrova_Script_JDG`, 6226). `m11.lsd`/`m11.ldd` contain no Raveshaw/Mendoza boss object chunks (IDs 262473-262476, 0 hits). Raveshaw's owner script is `M08_Raveshaw`. `raveshawbossgameobj.cpp` is still linked for full-port builds via `cmake/A35MultiplayerBuildingSources.cmake`. |
 | Petrova dependence | Her `Killed` drops `Level_03_Keycard` with `M11_Level03Key_Script_JDG` (6305-6314) and removes the stealth controller. Killing her is needed for route access, not for an objective event. |
-| Missing fodder scripts | `M11_ObeliskWall_FodderGuy01/02_JDG` and `M11_TempleRoof_FodderGuy02_JDG` (spawners 100581/100582/100586) are referenced only by retail spawner data. No released script reads those spawner IDs or the fodder controller 100588, and the only senders to the mission controller are the eight sites cited above (4804, 4853, 4868, 5512, 9513, 9800, 9953, 10031). Missing scripts therefore cannot gate any objective; the soldiers spawn without per-unit scripts (graceful NULL path, KNOWN_GAPS). |
+| Missing fodder scripts | Steam spawners 100581/100582/100586 reference `M11_ObeliskWall_FodderGuy01/02_JDG` and `M11_TempleRoof_FodderGuy02_JDG`. The dev248 ELF lacks matching factories. The eight identified controller senders do not settle indirect behavior. These remain open content blockers pending retail sequence and spawner evidence. |
 
 ## Blockers found and fixed
 
@@ -157,9 +157,9 @@ visual result.
   done in this M11-scoped unit.
 - `M11_Flyover_Contoller_JDG` starts a new `Test_Cinematic` every 10 s for the
   whole mission (original). Its memory and object churn on Vita is unmeasured.
-- Fodder spawner scripts, `X11C_BN_Sydney` bone animations, the
-  `M00GCTK_KIOV0004I1MBPT_SND` taunt and missing twiddler choices are
-  retail-identical misses. Each one degrades without crashing.
+- Keep the spawner scripts, `X11C_BN_Sydney` bone animations, the
+  `M00GCTK_KIOV0004I1MBPT_SND` taunt and missing twiddler choices open.
+  A safe fallback alone cannot establish retail behavior.
 
 ## Soft-lock hunt (2026-10-07)
 

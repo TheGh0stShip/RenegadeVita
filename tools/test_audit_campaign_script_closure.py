@@ -67,7 +67,7 @@ class ClosureTests(unittest.TestCase):
     def test_collisions_are_case_insensitive_and_severity_tracks_compilation(self):
         findings, registry = closure.registry_findings(self.rows)
         self.assertEqual([f['name'] for f in findings], ['alpha_script'])
-        self.assertEqual(findings[0]['severity'], 'retail-identical')  # only one copy is compiled
+        self.assertEqual(findings[0]['severity'], 'requires review')  # only one copy is compiled
         self.assertEqual(len(registry['alpha_script']), 2)
         both = closure.scan_registrations(self.dir, {'Mission01.cpp', 'Other.cpp'})
         self.assertEqual(closure.registry_findings(both)[0][0]['severity'], 'blocks completion')
@@ -82,18 +82,20 @@ class ClosureTests(unittest.TestCase):
                 {'name': name, 'parameters': parameters}, group, dll_names, placed)}
 
         self.assertEqual(kinds('Nope_Script', '', dll_names=set()),
-                         {('unregistered_script', 'retail-identical')})
+                         {('unregistered_script', 'blocks completion')})
+        self.assertEqual(kinds('Nope_Script', '', placed=False, dll_names=None),
+                         {('unregistered_script', 'blocks completion')})
         self.assertEqual(kinds('Nope_Script', '', dll_names={'nope_script'}),
                          {('unregistered_script', 'blocks completion')})
         self.assertEqual(kinds('Nope_Script', '', placed=False, dll_names={'nope_script'}),
-                         {('unregistered_script', 'cosmetic')})
+                         {('unregistered_script', 'blocks completion')})
         self.assertEqual(kinds('Gamma_Script', '1', dll_names={'gamma_script'}),
                          {('registered_in_uncompiled_unit', 'blocks completion')})
         found = kinds('Alpha_Script', '')
-        self.assertIn(('fewer_supplied_values', 'retail-identical'), found)
-        self.assertIn(('read_beyond_supplied_values', 'retail-identical'), found)
-        self.assertIn(('read_index_beyond_descriptor', 'retail-identical'), found)
-        self.assertIn(('excess_supplied_values', 'retail-identical'), kinds('Beta_Script', '1,2'))
+        self.assertIn(('fewer_supplied_values', 'requires review'), found)
+        self.assertIn(('read_beyond_supplied_values', 'requires review'), found)
+        self.assertIn(('read_index_beyond_descriptor', 'requires review'), found)
+        self.assertIn(('excess_supplied_values', 'requires review'), kinds('Beta_Script', '1,2'))
 
     def test_events_and_literal_attachments(self):
         senders, receivers, names, attachments = closure.scan_events(self.dir, self.rows)
@@ -114,7 +116,20 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual(found, [])
         _, registry = closure.registry_findings(self.rows)
         attach = closure.attachment_findings(registry, attachments, compiled)
-        self.assertEqual([(f['target'], f['severity']) for f in attach], [('Missing_Script', 'retail-identical')])
+        self.assertEqual([(f['target'], f['severity']) for f in attach], [('Missing_Script', 'blocks completion')])
+
+    def test_legacy_report_requires_rescan(self):
+        with self.assertRaisesRegex(ValueError, 'Rescan'):
+            closure.render_markdown({'schema_version': 1})
+
+    def test_receiver_extension_preserves_existing_cases_and_tracks_parameters(self):
+        receiver = dict(owner='A.cpp', script='A', exact=[3], param_exact=[9], range=None)
+        old = closure.event_surface([receiver])
+        new = closure.event_surface([dict(receiver, exact=[3, 4], param_exact=[9, 10])])
+        self.assertFalse(old - new)
+        self.assertEqual(new - old, {('A.cpp', 'A', 'exact', 4), ('A.cpp', 'A', 'param_exact', 10)})
+        self.assertEqual(old - closure.event_surface([dict(receiver, param_exact=[])]),
+                         {('A.cpp', 'A', 'param_exact', 9)})
 
     def test_receiver_only_in_unselected_unit_blocks(self):
         senders = [{'owner': 'A.cpp', 'script': 'S', 'expression': '5', 'value': 5}]

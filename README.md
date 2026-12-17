@@ -2,62 +2,33 @@
 
 ![Renegade Vita R/V insignia and LiveArea banner](docs/media/brand/renegade-vita-banner.png)
 
-Original project artwork in the Dev204 package. The
-[Vita3K LiveArea capture](docs/media/vita3k/dev204-livearea.png) shows it in
-the emulator; physical Vita appearance is still unverified.
+**[Download A3.5-dev265 for Vita and PSTV](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk)** · [Release notes and SHA-256](docs/releases/A3.5-dev265.md) · [Installation](docs/INSTALLING.md) · [Controls](docs/CONTROLS.md) · [Project site](https://thegh0stship.github.io/RenegadeVita/)
 
-An evidence-led, native ARM PlayStation Vita source port of
-*Command & Conquer: Renegade*. The original EA/Westwood engine remains the
-owner of game logic, MIX/archive access, W3D/WW3D rendering, Combat,
-Commando, mission scripts, HUD, and networking. This project replaces only
-the platform boundaries needed to run that original code on Vita.
-
-It is not a PSP/Adrenaline build, a W3D viewer, a new game engine, or an asset conversion runtime.
-
-Archived campaign test packages are also available: [Dev205](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev205),
-[Dev206](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev206),
-and [Dev207](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207).
-These are experimental historical binaries, not the newer source fixes or
-verified solutions to campaign freezes. Read their limitations before testing.
-
-> **Title-presentation checkpoint: A3.5-dev204.** This fast-built native ARM
-> package is installed in Vita3K. Its project-authored application icon and
-> versioned LiveArea art rendered there. It carries Dev202's original Practice
-> and multiplayer loading-backdrop selection and MultiHUD linkage; those
-> gameplay paths were not retested in Dev204. Full Practice play is unverified.
-> Dev197 remains the last bounded physical PSTV save-load/menu-return result.
-> Full multiplayer, campaign and physical Vita performance acceptance remain open.
-
-[Download Dev207 (experimental)](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207)
-| [Setup](docs/INSTALLING.md) | [Current status](docs/CURRENT_STATUS.md)
-| [Multiplayer setup](docs/MULTIPLAYER.md)
-| [Project video page](https://thegh0stship.github.io/RenegadeVita/)
-
-The Dev204 VPK contains the executable, package metadata, and five
-project-authored LiveArea files. It offers a labelled emulator LiveArea
-screenshot. The earlier Dev202 prerelease also offers a silent Vita3K clip. This is
-not a finished game release. Supply your own legally obtained retail data.
-The separate [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
-is preserved; its data subset is not sufficient for the full-port candidate.
+This experimental native ARM port runs the original EA/Westwood engine.
+It is not a finished game release. Back up existing saves and supply your
+own complete retail data. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
+uses a smaller data set that cannot run the full port.
 
 ## Where the port stands
 
-**Source development has advanced beyond the Dev207 download.** The current
-M13/M01 work repairs invalid AI paths, saved-object ownership, animation frame
-selection, sorted effects and audio cleanup. Several fixes have focused host
-sanitizer evidence; the newest audio lifecycle changes have only passed source
-staging and still need compilation and runtime tests. No new release or claim
-of resolved campaign freezes accompanies this source update. See the
-[campaign source checkpoint](docs/CURRENT_STATUS.md#unreleased-campaign-source-checkpoint).
+| Build | What was observed |
+| --- | --- |
+| **Dev265 • latest download** | The native build and separate host intro runs of M13 and M01 passed. Vita3K verified the installation. No emulator launch or physical test of this build yet. |
+| **Dev259 • physical Vita** | New Campaign completed M13, played the cinematic and reached M01 gameplay. After the player died and returned to the menu, Quit needed manual LiveArea closure. |
+| **A3.1.4 • accepted baseline** | Bounded physical M00 evidence. Full campaign progression and sustained performance remain open. |
 
-Dev204 is an **experimental full-port development candidate**. It adds only
-title-presentation artwork to Dev202's runtime; its own observed Vita3K result
-is the LiveArea, not Practice gameplay. Dev202's
-[runtime record](reports/MULTIPLAYER_COMPATIBILITY.md) separates bounded
-Practice loading/rendering from unverified full gameplay and physical behavior.
-Dev197 remains the last [bounded physical PSTV result](reports/DEV197_ISSUE1_SAVE_MENU.md).
+Dev265 corrects the medium tank's middle-distance gun material and tank
+explosion model lookup. It also changes audio mixing during file reads,
+restores Quit confirmation, adjusts death dialogs and adds controller hints.
+See the [test results](reports/DEV265_TANK_EFFECTS.md) and
+[physical frame times](reports/DEV261_CAMPAIGN_REVIEW.md).
 
-### Recent Vita3K Captures
+**Still under investigation** — frame spikes, audio dropouts and balance,
+waterfall visibility, campaign progression beyond M01 and reliable exit.
+Please [report issues](https://github.com/TheGh0stShip/RenegadeVita/issues/new) with the build, mission,
+camera view and steps. Leave private data and game files out of reports.
+
+### Earlier Vita3K captures
 
 The [Dev204 LiveArea screenshot](docs/media/vita3k/dev204-livearea.png) is a
 real emulator capture. The R/V mark and version stamp are project-authored
@@ -88,8 +59,7 @@ show an earlier live RenCorner purchase, not Dev202 multiplayer gameplay.
 | Dev204 build | Fast ARM package and Vita3K install/readback passed. The original icon, background, gate and version stamp were visible in Vita3K. Gameplay was not retested; physical LiveArea appearance remains pending. |
 | Dev200/201 multiplayer | Dev200 joined Glacier and received an original successful purchase response. Dev201 joined Skatepark after map rotation. The client requested `PS Vita`; public name normalization remains unresolved. |
 | Remaining multiplayer work | Full Practice play, bots/objectives and transitions remain unverified; Dev201 player-name formatting and Glacier ice texture also need visual confirmation. Combat, vehicles, death/respawn, chat, round transitions, and sustained performance are not accepted. |
-| Campaign | Dev197 reloaded the M13 pre-Ion-beacon save and returned to the menu; later Ion progression was not exercised in that run. Earlier runs completed M13 and entered M01; cinematic, actor and M01 stalls remain open. |
-| Physical testing | Dev197 passed one PSTV M13 checkpoint reload and menu return. The long load and first-frame stalls remain measured defects; no full physical acceptance or steady 60 FPS is claimed. |
+| Campaign | Dev259 reached M01 on Vita. See [the campaign review](reports/DEV261_CAMPAIGN_REVIEW.md) for the limits of that run. |
 | Visual evidence | The gallery below is historical. Emulator captures and historical physical stills do not establish current physical acceptance or stable 60 FPS. |
 
 Read the concise [current status](docs/CURRENT_STATUS.md) before treating any candidate as playable. The durable engineering record is in [reports/PORT_STATUS.md](reports/PORT_STATUS.md); it distinguishes host, Vita3K, and physical-Vita evidence.
@@ -121,7 +91,7 @@ Those images are historical, not a same-camera benchmark. A verified post-render
 
 - [Quickstart](docs/QUICKSTART.md) — clone and produce a local canonical or fast candidate build.
 - [Installing on Vita](docs/INSTALLING.md) — retail-data boundaries and manual installation safeguards.
-- [Current status](docs/CURRENT_STATUS.md) — Dev202 evidence, campaign limitations, and physical gates.
+- [Current status](docs/CURRENT_STATUS.md) — Dev265 tests, the physical campaign route and open defects.
 - [Multiplayer](docs/MULTIPLAYER.md) — experimental direct entry, private identity, trusted TLS, and downloaded-asset boundaries.
 - [Evidence and capture policy](docs/EVIDENCE.md) — what images, logs, videos, and builds can and cannot prove.
 - [Historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) — reviewed visual history and complete image manifest.
@@ -143,7 +113,7 @@ RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 bash ./tools/build.sh
 
 `tools/build.sh` is the canonical candidate path. It preserves validation, deterministic staging, ARM package identity, diagnostics, and retail-exclusion checks. A fast build is useful for iteration only; it never substitutes for a canonical candidate or physical proof.
 Replace `devNN` with a new unused candidate number; do not rebuild under the
-published Dev202 identity.
+published Dev265 identity.
 
 ## Project boundaries
 

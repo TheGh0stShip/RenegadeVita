@@ -2,7 +2,19 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
-## Unreleased - Vita performance overhaul
+## A3.5-dev265 • December 16, 2026
+
+[Release notes and hashes](docs/releases/A3.5-dev265.md) · [Install](docs/INSTALLING.md)
+
+- Fixed incorrect logo and basket bindings on the middle-distance GDI medium tank gun.
+- Resolved timed explosion filenames for the original effect recycler and repaired ring and sphere cleanup.
+- Reduced audio mixer contention during storage reads and expanded frame profiling across mission transitions.
+- Restored the Quit confirmation, adjusted death and failure dialogs and added English Vita/PSTV hints.
+- Restored the original movie subtitle manager and parser.
+- The native build and host intro runs passed. Vita3K verified the installed executable. Dev265 hardware testing is pending.
+- Dev259 reached M01 on Vita. Its audio, performance, visibility and shutdown problems are recorded in the [campaign review](reports/DEV261_CAMPAIGN_REVIEW.md).
+
+### Earlier performance work included in this line
 
 - Rigid meshes replay GPU-resident vertex/index buffers recorded once per
   model and user-lighting array, following the original DX8 renderer's
@@ -24,11 +36,9 @@ This changelog records public-facing source, process, and evidence changes. It d
   decoded on every play; game, audio and background threads run on separate
   cores.
 - Hot code builds at `-O3`; MSAA defaults to 2x with a runtime override.
-- Host contracts and the ARM compile pass. No physical or emulator run has
-  measured these changes; see the
-  [overhaul report](reports/A36_VITA_PERFORMANCE_OVERHAUL.md).
+- See the [earlier performance report](reports/A36_VITA_PERFORMANCE_OVERHAUL.md) for the original experiments.
 
-## Unreleased - M13/M01 source checkpoint
+### Campaign changes since dev207
 
 - Corrected zero-distance AI path handling, saved-reference ownership,
   animation frame selection and repeated-render tank-track state updates.
@@ -36,13 +46,8 @@ This changelog records public-facing source, process, and evidence changes. It d
   for queue capacity, triangle ordering and reference ownership.
 - Extended loading-time texture preparation to M01 and removed an unnecessary
   two-command cinematic scheduling limit.
-- Added original-audio host replay and regression probes. Reproduced worker
-  deadlock and logical-sound lifetime fixes have sanitizer evidence; three
-  newer audio lifecycle fixes are staged but not compiled or runtime-tested.
-- Recorded 290-patch source staging and the remaining verification gaps.
-  Campaign completion, native freeze resolution and stable frame pacing are
-  not established. Dev207 is the newest archived download; no new binary
-  release accompanies this checkpoint.
+- Reproduced audio worker deadlock and logical sound lifetime faults under sanitizers.
+- Dev265 staged 654 ordered patches. Full campaign progression and stable frame pacing remain open.
 
 ## Archived Dev205-Dev207 packages - 2026-09-27
 
@@ -50,9 +55,7 @@ This changelog records public-facing source, process, and evidence changes. It d
   with verified VPK hashes, package contents and explicit runtime limitations.
 - These historical packages do not contain the newer source-checkpoint fixes.
   Release tags identify publication, not exact original build snapshots.
-- Dev207 is explicitly selected as GitHub's Latest release so the repository
-  no longer points to Dev142. This listing status is not stability acceptance;
-  Dev205 and Dev206 remain prereleases.
+- Dev207 previously replaced Dev142 as Latest. Dev205 and Dev206 remain prereleases.
 
 ## A3.5-dev204 - 2026-09-27
 

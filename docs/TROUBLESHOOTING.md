@@ -1,5 +1,20 @@
 # Troubleshooting
 
+## Reporting a dev265 campaign problem
+
+Check [package identity](INSTALLING.md) first. Include the mission, last
+objective, camera view, Vita or PSTV and whether you loaded a save or
+started a campaign. Describe what happened before and after a hitch.
+For sound problems, distinguish short gaps from a track that stays quiet.
+For a dark gun barrel, record whether approaching or backing away changes
+the material. A short sequence from one viewpoint helps isolate the change.
+
+If Quit leaves a blank screen, note whether the confirmation appeared.
+Wait for save activity to finish before closing the app through LiveArea.
+Keep the matching `ux0:data/renegade/user/logs/a35-dev265-runtime.log`
+locally. Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new).
+Do not upload saves, retail assets, credentials or private crash data.
+
 ## Build stops before CMake
 
 ```bash

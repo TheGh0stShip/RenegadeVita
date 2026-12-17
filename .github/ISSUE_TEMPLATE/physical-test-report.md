@@ -24,15 +24,21 @@ What failed:
 
 Inputs pressed:
 
-Point in M00/tutorial:
+Mission, objective and camera view:
+
+New campaign or loaded save:
+
+For audio or frame spikes, what was happening just before the interruption?
 
 ## Returned Evidence
 
-Runtime log:
+Relevant redacted runtime lines and approximate time:
 
-Screenshots/captures:
+Optional cropped screenshots, with private details removed:
 
-Crash dump:
+Did the game recover, exit or require LiveArea closure?
+
+Keep raw dumps, personal media, retail content, private profiles and saves off public issues.
 
 ## Notes
 

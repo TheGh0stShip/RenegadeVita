@@ -23,7 +23,7 @@ Do not edit `upstream/CnC_Renegade/`. Portability changes belong in `port/` or i
 ## Build
 
 The current published candidate is
-[A3.5-dev204](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev204).
+[A3.5-dev265](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265).
 Use a fresh label for your own build; do not reuse the published release tag.
 
 Run the canonical candidate build:
@@ -66,10 +66,9 @@ Check [Building](BUILDING.md) for the complete closure and [Current status](CURR
 
 ## Install only with a bounded test plan
 
-The current Dev204 VPK packages the executable, metadata, and five
-project-authored LiveArea files, including
-the versioned background and application icon. Neither package contains retail
-data. The game expects user-owned retail data at:
+The Dev265 package contains the executable, metadata and project-authored
+LiveArea files. Copy your own complete retail data as described in the
+[installation guide](INSTALLING.md). The game expects the Data folder here.
 
 ```text
 ux0:data/renegade/retail/Data/

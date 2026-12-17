@@ -1,25 +1,24 @@
 # Installing on Vita
 
-This guide covers the full-port development candidate, currently
-[Dev204](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev204).
-It is experimental, not a completed campaign or multiplayer release. The
-separate [tutorial demo guide](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
-remains specific to that demo.
-Dev204 passed a fast ARM build and Vita3K installation; a bounded emulator
-capture shows its original LiveArea art. Dev202 previously captured Practice
-loading and spawn. Neither is a canonical build or physical gameplay
-acceptance. Dev197 has the latest
-bounded PSTV save-load/menu-return evidence.
+[Download A3.5-dev265](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk) · [Release notes](releases/A3.5-dev265.md)
 
-The Dev204 VPK contains the executable, package metadata, and five
-project-authored LiveArea files: application icon, launch image, background,
-gate image, and template. The candidate label is visible in the LiveArea
-artwork. No full-port VPK contains retail data,
-saves, configuration, logs, screenshots, videos, or crash dumps.
+This experimental build requires the full retail game. The
+[tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
+has separate instructions. Keep your original game files and saves.
+
+| File | SHA-256 |
+| --- | --- |
+| RenegadeVita-A3.5-dev265.vpk | `b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e` |
+| eboot.bin inside the VPK | `20c2611973cd41601d99dc3dbb9ddc066af924af1cb5d7d7f1a1f9b5cb491243` |
+
+On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev265.vpk -Algorithm SHA256`
+in PowerShell from your download folder. On Linux, run
+`sha256sum RenegadeVita-A3.5-dev265.vpk`. Compare the full VPK digest
+before installation. The title ID is `RNEGA3101`.
 
 ## Filesystem boundary
 
-Copy your own complete, patched retail `Data/` directory unchanged to:
+Copy your complete retail `Data/` directory unchanged to the path below. Stock Steam data was used for host testing. You do not need a TT patch or W3DHub launcher for this setup.
 
 ```text
 ux0:data/renegade/retail/Data/
@@ -67,13 +66,9 @@ private identity, trust-bundle, and one-shot launch setup.
 
 ## Before installation
 
-1. Download the development VPK and verify its published SHA-256, or build a new candidate with an unused `RENEGADE_CANDIDATE_LABEL`. Canonical `bash ./tools/build.sh` closure is required before physical acceptance; Dev204 has fast-build/package and bounded Vita3K LiveArea evidence only. Dev202 separately has Practice evidence. Dev197 passed a canonical build and a bounded PSTV checkpoint test, not full physical acceptance.
-2. Retain its VPK, packaged SELF, map, symbols, SHA-256 manifest, and build log together.
-3. Verify the VPK contains no retail data.
-4. Review [Current status](CURRENT_STATUS.md) and use a bounded physical test plan.
-5. Keep a hash-verified backup of the currently installed title executable before replacing it.
-
-A local build or upload receipt is not visual or gameplay acceptance.
+1. Back up the installed title and the entire `ux0:data/renegade/user/` directory, including saves. Keep a known working package for rollback.
+2. Verify the VPK hash above and check the [known limitations](CURRENT_STATUS.md).
+3. Confirm the retail files, fonts and shader compiler are in place.
 
 ## Manual VitaShell installation
 
@@ -81,7 +76,7 @@ A local build or upload receipt is not visual or gameplay acceptance.
 2. Install it in VitaShell.
 3. Confirm `ur0:/data/libshacccg.suprx` is available before launch.
 4. Verify the installed executable hash against the candidate's packaged SELF.
-5. Launch only under the approved test plan. Preserve the matching runtime log and any returned diagnostics after the run.
+5. Launch the title and preserve its matching runtime log if you encounter a problem.
 
 ## Optional FTP upload
 
@@ -102,7 +97,7 @@ ux0:/data/renegade/user/<vpk-file-name>
 Keep each item bound to the exact candidate hash:
 
 - runtime log under `ux0:data/renegade/user/logs/`;
-- for Dev202, `a35-dev202-runtime.log` and matching startup diagnostics from
+- for Dev265, `a35-dev265-runtime.log` and matching startup diagnostics from
   that directory (use the matching label for other candidates);
 - title-owned captures under `ux0:data/renegade/user/captures/`;
 - a PSP2 dump if a crash occurred; and

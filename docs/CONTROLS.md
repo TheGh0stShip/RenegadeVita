@@ -1,6 +1,7 @@
 # Controls
 
-The mapping below is the current source intent. Its complete physical behavior is still an A3.5 gate; do not infer acceptance from this table.
+Dev265 adds English Vita/PSTV hints. Some screens can still show PC key names.
+Use this table for the source mappings. Full physical verification is pending.
 
 | Vita input | Intended function |
 | --- | --- |

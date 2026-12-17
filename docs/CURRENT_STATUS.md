@@ -1,86 +1,49 @@
 # Current status
 
-Updated: 2026-11-05 UTC
+Updated December 16, 2026
 
-## Original movie subtitles restored
+## A3.5-dev265 experimental campaign release
 
-The full campaign frontend now selects the original subtitle caption, parser
-and manager owners. A separate engine-ABI adapter connects them to the FFmpeg
-movie provider without exposing short-enum engine layouts to its int-enum
-translation unit. Captions use the displayed frame's presentation timestamp,
-the rooted retail file factory and the original font/render ownership.
-Malformed or truncated subtitle files terminate safely.
+[Download and verify](releases/A3.5-dev265.md) · [Install](INSTALLING.md) · [Controls](CONTROLS.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
-Source staging, the focused non-play host suite and native ARM compilation of
-all five changed translation units pass. Exact evidence and limits are in the
-[subtitle restoration report](../reports/MOVIE_SUBTITLE_RESTORATION.md).
-This is an unreleased checkpoint, not a new packaged or play-tested release.
-The [remaining full-port inventory](../reports/REMAINING_PORT_INVENTORY.md)
-remains open, and all gameplay tests remain held until that work is complete.
-The older checkpoints below retain their original evidence and limitations.
+| Evidence | Scope |
+| --- | --- |
+| Dev265 host | Two 5,000-frame M13 intros and two 1,800-frame M01 intros with stock Steam data. Separate loads. 74 sanitizer probes passed. |
+| Dev265 ARM and Vita3K | Canonical package built. Installed executable matched its hash. No launch, gameplay or physical acceptance. |
+| Physical Vita on dev259 | New Campaign through M13 and its cinematic into M01. 20,309 M01 session frames. Death, menu return and a failed application Quit required LiveArea closure. |
+| Physical baseline | A3.1.4 remains the accepted bounded M00 result. M02 and the rest of the campaign remain unverified on this route. |
 
-Source audit update, 2026-10-03: authored Tutorial/M13/M01 WAV bounds now
-retain archive and database provenance. Eleven M01 candidates declare lengths
-beyond their actual buffers. The original 3D audio caller is patched to pass
-the actual size; this correction is uncompiled and playback compatibility
-remains open. See [audio bounds coverage](../reports/MISSION_WAVE_HEADER_COVERAGE.md).
+## Campaign status
 
-## Vita performance overhaul (source, 2026-10-04)
+The tester reported occasional audio gaps, loud ambience, inaudible music,
+weak tank explosions, PC control text, a missing waterfall, misaligned death
+options and a blank Quit screen. The medium tank gun also changed appearance
+with distance. Dev260–265 address several of those paths. Each needs a
+matching hardware retest. Content parity remains open.
 
-A source-level performance pass targets the heavy slowdowns reported on
-physical hardware. Static meshes are recorded once and replayed from GPU
-buffers instead of being re-emitted vertex by vertex. DXT textures upload
-without a CPU decode and are prepared on every level's loading screen.
-Runtime logging and flight-recorder file I/O move to background threads.
-The audio mixer is faster with bit-identical output, and decoded sounds are
-cached instead of being decoded on every play. Transparent geometry sorts in
-linear time with fewer draws, and saves reach the card in one write.
-Hot code builds at `-O3` and MSAA defaults to 2x. Host contracts and the ARM
-compile pass; **no Vita or Vita3K run has measured the result yet**, so no
-frame rate is claimed. Runtime A/B switches and details are in the
-[overhaul report](../reports/A36_VITA_PERFORMANCE_OVERHAUL.md).
+| Change | Evidence |
+| --- | --- |
+| Tank barrel and debris | [Material selection, effect submission and timing](../reports/DEV265_TANK_EFFECTS.md) |
+| Sound reads, waterfall visibility and effect cleanup | [Mixer contention and camera results](../reports/DEV264_AUDIO_EFFECTS.md) |
+| Quit confirmation and popup layout | [Dialog tests](../reports/DEV262_POPUPS.md) |
+| Frame spikes, controller hints and mix | [Dev259 hardware review](../reports/DEV261_CAMPAIGN_REVIEW.md) |
+| Movie captions | [Original subtitle restoration](../reports/MOVIE_SUBTITLE_RESTORATION.md) |
 
-## Archived campaign packages
+Sampled dev259 frame times reached 703.93 ms in M13 and 397.52 ms
+in M01. Their respective medians were 26.15 and 28.50 ms. These samples
+do not describe every frame, and dev265 has no comparable hardware trace.
+[Multiplayer](MULTIPLAYER.md) has earlier emulator evidence only.
 
-Retained [Dev205](releases/A3.5-dev205.md), [Dev206](releases/A3.5-dev206.md)
-and [Dev207](releases/A3.5-dev207.md) packages are published for comparison.
-Dev205 and Dev206 are prereleases. Dev207 carries GitHub's Latest badge but
-remains explicitly experimental, not a stable or accepted campaign release.
-Dev207 is the newest retained binary, not the
-current source tree and not a verified campaign fix. Package hashes and known
-failures are listed in each release note. No new compilation was performed.
+## Previous source and release milestones
 
-## Unreleased campaign source checkpoint
+See the [performance changes](../reports/A36_VITA_PERFORMANCE_OVERHAUL.md),
+[remaining inventory](../reports/REMAINING_PORT_INVENTORY.md) and
+[engineering history](../reports/PORT_STATUS.md). The
+[dev205](releases/A3.5-dev205.md), [dev206](releases/A3.5-dev206.md)
+and [dev207](releases/A3.5-dev207.md) packages remain available for comparison.
+The entries below describe their own builds.
 
-The repository is ahead of the published Dev207 package. Dev207 was packaged
-and installed locally in Vita3K but not launched; subsequent source changes
-have not been packaged as a new development release.
-
-- Fixed a reproduced zero-distance AI path failure affecting M13 engineers,
-  saved-path and animation reference leaks, and raw-animation frame selection.
-- Restored the original full-port triangle sorter and corrected reproduced
-  capacity/ownership defects. Native particle and explosion visuals remain
-  unverified; the separate tutorial demo profile is unchanged.
-- Removed the forced two-command cinematic yield and extended bounded
-  loading-time texture preparation to M01. Native frame-time and audio-sync
-  improvements are not yet established.
-- Reproduced and corrected an audio release-worker deadlock and logical-sound
-  use-after-free. Earlier combined host checks passed two M13 intros and two
-  M01 saved-state replays with original audio under sanitizers. These are
-  targeted checks, not full mission completion.
-- Three newer audio lifecycle corrections are staged with regression probes,
-  but have not compiled or executed. All 290 deterministic patches stage.
-
-**Still open:** M13/M01 freezes on the native runtime, cinematic audio sync,
-performance spikes, native actor/tread visuals, Ion cue overlap and complete
-mission progression. Issue #1 remains unresolved. No new gameplay screenshots,
-recordings or release artifacts are claimed for this source checkpoint.
-
-Details: [port status](../reports/PORT_STATUS.md),
-[Dev207 evidence](../reports/DEV207_M13_ZERO_PATH.md) and
-[investigation ledger](../reports/PERFORMANCE_HYPOTHESIS_LEDGER.md).
-
-## Current A3.5-dev204 development candidate
+## A3.5-dev204 title presentation
 
 Dev204 adds an original R/V icon, version-stamped LiveArea background and gate,
 and launch image to the existing full-port build. The fast ARM package and
@@ -169,20 +132,10 @@ See [Dev195 evidence and hashes](../reports/DEV195_RENCORNER_NATIVE_JOIN.md),
 [installation](INSTALLING.md), [multiplayer setup](MULTIPLAYER.md), and
 [verified publication](../reports/DEV195_PUBLICATION.md).
 
-## Campaign status
+## Earlier campaign observations
 
-Earlier candidate traces show M13 completion and transition to M01, not a
-complete campaign. M13 ambush/effects pacing, audio synchronization, actors and
-animations, and M01 aircraft-related stalls remain open. Dev194 warmed and
-released four animated M01 models while preserving fresh cinematic instances;
-its canonical host/build checks passed, but those changes were not runtime
-accepted. Dev195's multiplayer run does not validate those campaign fixes.
-
-[Issue #1](https://github.com/TheGh0stShip/RenegadeVita/issues/1) records Dev142
-PSTV tutorial/M01 observations, including blocked progression and save/load.
-These are candidate-specific user reports, not Dev195 hardware acceptance.
-The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is separate
-and unchanged. No New Game-to-ending completion is claimed.
+[Issue #1](https://github.com/TheGh0stShip/RenegadeVita/issues/1) tracks earlier PSTV progression and save reports.
+The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) remains separate.
 
 The historical entries below are retained for provenance.
 
@@ -263,13 +216,13 @@ diagnostics ZIP SHA-256 is
 
 ## Current physical blockers
 
-The next physical gate must establish, with matching candidate identity:
+On a backed-up installation, check the following on dev265.
 
-1. visible and readable original intro/menu text;
-2. paced intro video/audio and clean skip behavior;
-3. readable original gameplay dialogue text, HUD, pickup feedback, and loading progress;
-4. stable M00 gameplay, camera, interaction, and frame pacing; and
-5. safe Start/pause/exit behavior without a PSP2 crash.
+1. Compare tank gun shading at three distances and observe a natural tank kill.
+2. Compare audio, visible hitching and input response through M13 and M01.
+3. Inspect the waterfall from both sides of the entrance and note the camera view.
+4. Check death dialog alignment, save recovery, Quit cancellation and clean exit.
+5. Record the last objective completed and whether the M02 transition works.
 
 The developer must not claim any of these from host tests or a runtime log.
 

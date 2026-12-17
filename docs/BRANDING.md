@@ -31,7 +31,7 @@ template are packaged alongside `eboot.bin` and `param.sfo`; no retail asset is
 included.
 
 The [Dev204 Vita3K LiveArea capture](media/vita3k/dev204-livearea.png) confirms
-that this candidate's background, gate, and version stamp render in the
+that the historical Dev204 background, gate, and version stamp render in the
 emulator. It is not physical-Vita visual acceptance.
 
 Generate a local preview with:

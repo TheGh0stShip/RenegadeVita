@@ -2262,11 +2262,11 @@
     "physical_acceptance": false
   },
   "public_candidate": {
-    "label": "A3.5-dev204",
-    "report": "reports/DEV204_LIVEAREA_IDENTITY.md",
-    "evidence_class": "Vita3K_LiveArea_visual_only_gameplay_unverified",
-    "source_commit": "ba9802e10ea029d4675f04cde40dfc3004babf28",
-    "release_tag": "A3.5-dev204",
+    "label": "A3.5-dev265",
+    "report": "reports/DEV265_TANK_EFFECTS.md",
+    "evidence_class": "host_intro_ARM_Vita3K_install_only",
+    "source_commit": "b0e9b2ce2f85394735deafb09043b06adef325e1",
+    "release_tag": "A3.5-dev265",
     "physical_acceptance": false
   },
   "issue1_dev197_candidate": {

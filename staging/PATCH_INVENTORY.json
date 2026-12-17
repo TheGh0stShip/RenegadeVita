@@ -732,7 +732,7 @@
     {
       "path": "port/patches/wwaudio-a35-file-pointer-width.patch",
       "stage_directory": "wwaudio",
-      "sha256": "3b405a44d04e178339f2c61993e55baca7c5d08abfc812db8da2f71eadd226cd"
+      "sha256": "e10e83fb0aac1762657f46c6984852b4d78fc60248d68e4453ce8346d4a70a01"
     },
     {
       "path": "port/patches/wwaudio-a35-release-lock-order.patch",
@@ -3275,5 +3275,5 @@
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "6a3a96e97ee56ef79b42638c1ac53c2099f55d4fb627ef3f4079dd19dd98ffd6"
+  "registry_sha256": "e42d7d8fccb2bcbca92549c175b0ed8c2b36ca6b8756e590e5e64c404f5a0e2e"
 }

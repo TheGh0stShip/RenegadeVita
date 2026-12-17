@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev274 — 2026-12-17
+
+The dev269 flight trace shows periodic gaps outside frame work, additional audio contention and long first audio updates. Logo hardware comparison remains pending.
+
 ## Dev273 — 2026-12-17
 
 M02 quicksave B resumed on dev269. Silent blocks, first-frame costs and missing logo still require direct hardware comparison.

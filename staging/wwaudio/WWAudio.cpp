@@ -3271,6 +3271,8 @@ WWAudioClass::File_Open_Callback (char const *filename, AIL_FILE_HANDLE *file_ha
 		if (file != NULL && file->Open ()) {
 			(*file_handle) = (AIL_FILE_HANDLE)file;
 			retval = true;
+		} else if (file != NULL) {
+			Get_Instance ()->Return_File (file);
 		}
 	}
 

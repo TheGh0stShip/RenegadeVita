@@ -102,6 +102,60 @@ int main() {
 
 
 class AudioFileReadTest(unittest.TestCase):
+    def test_stream_callback_ownership(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            replay_to_patch(root, 'wwaudio', ('WWAudio.cpp',),
+                            'wwaudio-a35-file-pointer-width.patch')
+            source = (root / 'WWAudio.cpp').read_text(encoding='latin1')
+            callbacks = []
+            for name in ('File_Open_Callback', 'File_Close_Callback'):
+                start = source.index('AILCALLBACK\nWWAudioClass::' + name)
+                start = source.rindex('\n', 0, start) + 1
+                callbacks.append(source[start:source.index('\n}', start) + 2])
+            cpp = root / 'stream.cpp'
+            cpp.write_text(r"""
+#include <cassert>
+#include <cstdint>
+#include <cstddef>
+#define AILCALLBACK
+using U32 = uint32_t;
+using AIL_FILE_HANDLE = uintptr_t;
+static int acquired, returned, mode;
+struct FileClass {
+    bool Open() { return mode == 2; }
+};
+struct WWAudioClass {
+    static WWAudioClass *Get_Instance() { static WWAudioClass audio; return &audio; }
+    FileClass *Get_File(const char *) {
+        if (!mode) return nullptr;
+        ++acquired;
+        return new FileClass;
+    }
+    void Return_File(FileClass *file) { assert(file); ++returned; delete file; }
+    static U32 File_Open_Callback(const char *, AIL_FILE_HANDLE *);
+    static void File_Close_Callback(AIL_FILE_HANDLE);
+};
+""" + '\n'.join(callbacks) + r"""
+int main() {
+    for (int i = 0; i < 3000; ++i) {
+        mode = i % 3;
+        AIL_FILE_HANDLE handle = 0;
+        auto ok = WWAudioClass::File_Open_Callback("test.wav", &handle);
+        assert(bool(ok) == (mode == 2) && bool(handle) == bool(ok));
+        if (ok) {
+            assert(acquired == returned + 1);
+            WWAudioClass::File_Close_Callback(handle);
+        }
+    }
+    assert(acquired == 2000 && returned == acquired);
+}
+""")
+            subprocess.run(['g++', '-std=c++17', '-no-pie',
+                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
+                            str(cpp), '-o', str(root / 'stream')], check=True)
+            subprocess.run([str(root / 'stream')], check=True, timeout=20)
+
     def test_mixer_available_during_file_io(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)

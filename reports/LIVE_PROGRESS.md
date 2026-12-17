@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev274 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev274 releases WWAudio file objects after failed opens. Both original M01 host cycles passed. See DEV274_PERFORMANCE.md.
+2 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Consolidate repeated VitaGL memory walks, preserve pool totals and reserve decisions, then measure on the same route.
+
 ## Dev273 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

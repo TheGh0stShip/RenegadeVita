@@ -1,5 +1,36 @@
 # Live engineering progress
 
+## Dev260 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Physical dev259 progressed from New Campaign through M13 and the
+tester-observed cinematic into M01 in one process. The Vita created an
+863,983-byte autosave. Dev260 changes first-use logging only. It has
+not replaced the running dev259 game. See [physical campaign evidence](DEV260_RENDERER_LOG.md).
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. Dev260 was not deployed.
+
+Continue monitoring the dev259 hardware session. Preserve the
+flight recorder before a new level or relaunch replaces it.
+
+## Dev259 physical campaign started — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+The user authorized the physical run and owns all gameplay input.
+The paired Vita launched the verified dev259 SELF after a hash-checked
+backup of the prior executable, two quicksaves and the input config.
+The frontend selected M13 without loading a save. Level loading took
+33,138 ms to first frame. The flight recorder showed control enabled
+at frame 6,954. No campaign acceptance yet. Hardware evidence is under
+`build/device-evidence/dev259-20261216-202029/`.
+
+The 4 MiB runtime log capped after the frame 5,880 sample. Repeated
+first-use renderer messages used 3,410,837 bytes beyond their first
+occurrences. Continue monitoring the separate flight recorder. No
+device restart or change to gameplay input for the logging fix.
+
 ## Dev259 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

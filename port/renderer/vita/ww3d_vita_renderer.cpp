@@ -817,11 +817,6 @@ void Invalidate_Native_State_Cache()
 	Invalidate_Original_Shader_State_Cache();
 	memset(&g_current_native_viewport, 0, sizeof(g_current_native_viewport));
 	g_current_native_viewport_known = false;
-	g_logged_first_state_cache_skip = false;
-	g_logged_first_passthrough_texture_v_preserved = false;
-	g_logged_first_skin_passthrough_texture_v_preserved = false;
-	g_logged_first_original_shader_state_skip = false;
-	g_logged_first_viewport_state_skip = false;
 }
 
 bool Texture_Stage_Index_Valid(uint32_t stage)
@@ -6333,6 +6328,13 @@ bool Query_Backend_Memory(BackendMemoryStatistics &memory)
 void Reset_Statistics()
 {
 #if defined(__vita__)
+	// Render-target switches invalidate GL state repeatedly within a level.
+	// Keep first-use diagnostics scoped to the gameplay statistics window.
+	g_logged_first_state_cache_skip = false;
+	g_logged_first_passthrough_texture_v_preserved = false;
+	g_logged_first_skin_passthrough_texture_v_preserved = false;
+	g_logged_first_original_shader_state_skip = false;
+	g_logged_first_viewport_state_skip = false;
 	g_mesh_expanded_corners = g_mesh_unique_vertices = g_mesh_indexed_batches = 0;
 	g_material_skin_rgb_skips = 0U;
 #if !RENEGADE_VITA_M00_DEMO

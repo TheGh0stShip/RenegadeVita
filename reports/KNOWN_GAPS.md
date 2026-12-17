@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev260 — 2026-12-16
+
+Dev259 reached M01 gameplay beyond the former frame-six stall. This
+single run does not establish repeatability. Save reload, completion
+of M01, the M02 handoff, all 23 script gaps and the full campaign remain
+open. Dev260 has no physical evidence.
+
 ## Dev259 — 2026-12-16
 
 A remote gate poke without nearby listener callbacks stalled M01.

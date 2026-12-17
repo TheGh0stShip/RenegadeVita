@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev260 — 2026-12-16
+
+Physical dev259 progressed from New Campaign through M13 and the
+tester-observed cinematic into M01 in one process. The Vita created an
+863,983-byte autosave. Dev260 changes first-use logging only. It has
+not replaced the running dev259 game. See [physical campaign evidence](DEV260_RENDERER_LOG.md).
+A3.1.4 remains the accepted physical M00 baseline. The user authorized this physical run.
+
 ## A3.5-dev259 — 2026-12-16
 
 Two sanitized Steam host diagnostics reached M02 selection through

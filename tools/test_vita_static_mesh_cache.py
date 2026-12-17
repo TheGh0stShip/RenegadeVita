@@ -44,8 +44,24 @@ class StaticMeshCacheTests(unittest.TestCase):
                          source.index('void Observe_Static_Mesh_Entry(')]
         self.assertIn('Is_Alternate_Material_Description_Enabled()', current)
         self.assertIn('Static_Mesh_Snapshot_Equal', current)
-        self.assertIn('Static_Mesh_Lighting_Difference(entry.lighting,', current)
-        self.assertIn('Capture_Static_Mesh_Lighting(render_info, world_transform)', current)
+        self.assertIn('Compare_Static_Mesh_Lighting(entry.lighting, render_info, world_transform)', current)
+        self.assertNotIn('Capture_Static_Mesh_Lighting(', current)
+
+    def test_live_lighting_matches_captured_signature(self):
+        flags = ['-O2']
+        if os.environ.get('RENEGADE_MESH_SANITIZE', '1') == '1':
+            flags = ['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer']
+        source = RENDERER.read_text()
+        helpers = source[source.index('StaticMeshLightingSignature Capture_Static_Mesh_Lighting('):
+                         source.index('bool Static_Mesh_Passthrough_Stage(')]
+        with tempfile.TemporaryDirectory(prefix='renegade-lighting-') as folder:
+            binary = Path(folder) / 'test'
+            (Path(folder) / 'lighting.inc').write_text(helpers)
+            subprocess.run(['g++', '-std=c++17', *flags, '-Wall', '-Wextra', '-Werror',
+                            '-I' + folder, '-I' + str(ROOT / 'port/renderer/vita'),
+                            str(ROOT / 'tools/vita_mesh_lighting_test.cpp'),
+                            '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
 
     def test_lookup_wiring_and_thrash_telemetry(self):
         source = RENDERER.read_text()

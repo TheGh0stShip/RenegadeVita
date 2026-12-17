@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev279 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev279 validates cached mesh lighting directly. The existing presentation window now reports total and peak swap time per 120 presents. See DEV279_PERFORMANCE.md.
+88 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Check uniform mesh passes and cache lifetime. Compare the dev269 route against a matched physical candidate when authorized.
+
 ## Dev278 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

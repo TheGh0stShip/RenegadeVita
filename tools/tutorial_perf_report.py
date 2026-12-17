@@ -925,6 +925,10 @@ class SessionAnalyzer:
             self.bump("vblank", "missed", _num(fields, "missed_vblanks"), "sum")
             self.bump("vblank", "windows", 1.0, "sum")
             self.bump("vblank", "max_delta", _num(fields, "max_delta"), "max")
+            if "swap_us" in fields:
+                self.bump("vblank", "swap_us", _num(fields, "swap_us"), "sum")
+                self.bump("vblank", "presents", _num(fields, "window"), "sum")
+                self.bump("vblank", "swap_peak_us", _num(fields, "swap_peak_us"), "max")
             return True
         if subsystem == "internal-resolution":
             if "to" in fields:
@@ -1368,8 +1372,8 @@ def render_markdown(reports: list[dict], comparison: dict | None) -> str:
                        + " |" * 9)
         out += ["", f"### Renderer and simulation counters ({arm})", "",
                 "| Segment | static-mesh hits/f | builds+rebuilds | VA batches/f | GL shadow skip | sampler skip | "
-                "FFP compiles (ms) | missed vblanks/1k f | combat µs/f | awake soldiers | casts/f | pacing drift ms |",
-                "| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |"]
+                "FFP compiles (ms) | missed vblanks/1k f | swap mean / max µs | combat µs/f | awake soldiers | casts/f | pacing drift ms |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         table_start = len(out)
         for item in report["segments"]:
             ct, rf, casts = item["counters"], item["renderer_frames"], item["combat_casts"]
@@ -1388,11 +1392,13 @@ def render_markdown(reports: list[dict], comparison: dict | None) -> str:
                      _pct(ct.get("texture_state.sampler_skips"), ct.get("texture_state.sampler_updates")),
                      f"{int(compiles)} ({_fmt(ct.get('ffp_programs.compile_ms'))})" if compiles else "-",
                      _fmt(ct.get("vblank.missed", 0) * 1000.0 / (vbl_windows * 120.0) if vbl_windows else None),
+                     (_fmt(ct["vblank.swap_us"] / ct["vblank.presents"]) + " / " +
+                      _fmt(item["maxima"].get("vblank.swap_peak_us"))) if ct.get("vblank.presents") and "vblank.swap_us" in ct else "-",
                      _fmt(casts.get("combat_avg_us")), _fmt(casts.get("soldiers_awake")), _fmt(casts_total),
                      _fmt(item["pacing_drift_ms"])]
             _table_row(out, item["segment"], cells)
         if len(out) == table_start:
-            out.append("| - | no renderer/simulation counter lines in this log |" + " |" * 10)
+            out.append("| - | no renderer/simulation counter lines in this log |" + " |" * 11)
         hitches = report["hitches"]
         out += ["", f"### Hitches over {report['hitch_threshold_ms']:.0f} ms ({arm})", "",
                 f"{report['hitch_count_individual']} individual frame(s) known "

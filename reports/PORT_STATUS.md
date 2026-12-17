@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev279 — 2026-12-17
+
+Dev279 validates cached mesh lighting directly. The existing presentation window now reports total and peak swap time per 120 presents. See DEV279_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev278 — 2026-12-17
 
 Dev278 reuses logical MIX member positions. M01 host raw position queries fell from 47,395 to 18,172. The asset audit now accounts for the campaign’s full MIX mount set. See DEV278_PERFORMANCE.md.

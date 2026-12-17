@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev279 — 2026-12-17
+
+Hardware comparison remains pending. The M02 rendering bottleneck cannot be attributed to GPU work from vblank counts alone. A blanket vertex color cache bypass regressed repeated vertices.
+
 ## Dev278 — 2026-12-17
 
 Sustained M02 render cost, 21 unresolved authored script bindings, two source attachments and visual parity remain open. No physical dev278 result.

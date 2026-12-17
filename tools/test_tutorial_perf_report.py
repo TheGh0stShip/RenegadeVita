@@ -377,6 +377,7 @@ class CounterTests(unittest.TestCase):
                   "disk_loads=1/0 disk_ms=0.100 rejects=0 mask_changes=5 repatches=1/1 resident=10/12 "
                   "total_compiles=5 total_compile_ms=45 max_compile_ms=30.250"),
             crumb("frame-vblank", "version=1 frame=240 window=120 missed_vblanks=60 max_delta=4 vcount=999"),
+            crumb("frame-vblank", "version=1 frame=360 window=120 missed_vblanks=0 max_delta=1 vcount=1119 swap_us=60000 swap_peak_us=1200"),
             "A3.5 heap: reason=checkpoint frame=240 arena=50000000 in_use=40000000 free=10000000 top_free=1",
             "A3.5 heap: reason=checkpoint frame=360 arena=50000000 in_use=42000000 free=8000000 top_free=1",
             "A3.5 audio: reason=checkpoint frame=240 output_start=1/1/0 output_written/fail/starved=10/0/0 "
@@ -410,6 +411,9 @@ class CounterTests(unittest.TestCase):
         self.assertEqual(ct["ffp_programs.compile_ms"], 45.5)
         self.assertEqual(mx["ffp_programs.max_compile_ms"], 30.25)
         self.assertEqual(ct["vblank.missed"], 60)
+        self.assertEqual(ct["vblank.presents"], 120)
+        self.assertEqual(ct["vblank.swap_us"], 60000)
+        self.assertEqual(mx["vblank.swap_peak_us"], 1200)
         self.assertEqual(mx["heap.in_use_bytes"], 42000000)
         self.assertEqual(mn["heap.free_bytes"], 8000000)
         self.assertEqual(mx["audio.pcm_live_high_bytes"], 3145728)

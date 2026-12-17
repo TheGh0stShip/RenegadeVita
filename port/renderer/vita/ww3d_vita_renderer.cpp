@@ -103,6 +103,14 @@ namespace RenegadeVitaRenderer {
 namespace {
 
 Statistics g_statistics = {};
+#if defined(__vita__)
+struct PresentWindow {
+	unsigned last_vcount, missed, max_delta, presents;
+	bool have_vcount;
+	uint64_t swap_us, peak_us;
+};
+PresentWindow g_present_window = {};
+#endif
 uint32_t g_dx8_ambient_color = 0U;
 bool g_dx8_color_vertex = true;
 bool g_dx8_normalize_normals = false;
@@ -3151,6 +3159,44 @@ StaticMeshLightingSignature Capture_Static_Mesh_Lighting(
 	return signature;
 }
 
+// Revalidate live lighting in the same order as Static_Mesh_Lighting_Difference.
+// Only builds and volatile observations need to materialize a full signature.
+StaticMeshRebuildReason Compare_Static_Mesh_Lighting(const StaticMeshLightingSignature &cached,
+	const RenderInfoClass &render_info, const Matrix3D &world_transform)
+{
+	if (!cached.uses_lighting) return STATIC_MESH_REBUILD_NONE;
+	const LightEnvironmentClass *environment = render_info.light_environment;
+	if (cached.has_environment != (environment != NULL)) return STATIC_MESH_REBUILD_AMBIENT;
+	if (environment == NULL) {
+		return cached.dx8_ambient == g_dx8_ambient_color ?
+			STATIC_MESH_REBUILD_NONE : STATIC_MESH_REBUILD_AMBIENT;
+	}
+	const Vector3 &ambient = environment->Get_Equivalent_Ambient();
+	if (cached.ambient[0] != ambient.X || cached.ambient[1] != ambient.Y ||
+		cached.ambient[2] != ambient.Z) return STATIC_MESH_REBUILD_AMBIENT;
+	const int count = environment->Get_Light_Count();
+	const uint32_t lights = count <= 0 ? 0U : (count > 4 ? 4U : static_cast<uint32_t>(count));
+	if (cached.light_count != lights) return STATIC_MESH_REBUILD_LIGHTS;
+	if (!lights) return STATIC_MESH_REBUILD_NONE;
+	for (uint32_t i = 0; i < lights; ++i) {
+		const Vector3 &d = environment->Get_Light_Direction(static_cast<int>(i));
+		const Vector3 &c = environment->Get_Light_Diffuse(static_cast<int>(i));
+		const float *direction = cached.light_direction[i];
+		const float *diffuse = cached.light_diffuse[i];
+		if (direction[0] != d.X || direction[1] != d.Y || direction[2] != d.Z ||
+			diffuse[0] != c.X || diffuse[1] != c.Y || diffuse[2] != c.Z)
+			return STATIC_MESH_REBUILD_LIGHTS;
+	}
+	for (unsigned row = 0; row < 3; ++row) {
+		for (unsigned column = 0; column < 3; ++column)
+			if (cached.world[row * 4 + column] != world_transform[row][column])
+				return STATIC_MESH_REBUILD_WORLD;
+		// Capture zeros the unused translation column.
+		if (cached.world[row * 4 + 3] != 0.0f) return STATIC_MESH_REBUILD_WORLD;
+	}
+	return STATIC_MESH_REBUILD_NONE;
+}
+
 bool Static_Mesh_Passthrough_Stage(const OriginalTextureCoordinateState &state)
 {
 	return Texture_Coordinate_Mode(state) == D3DTSS_TCI_PASSTHRU &&
@@ -3482,9 +3528,7 @@ StaticMeshRebuildReason Static_Mesh_Entry_Current(const StaticMeshEntry &entry,
 			static_cast<VertexMaterialClass *>(cached.material))))
 			return STATIC_MESH_REBUILD_MATERIAL;
 	}
-	if (!entry.lighting.uses_lighting) return STATIC_MESH_REBUILD_NONE;
-	return Static_Mesh_Lighting_Difference(entry.lighting,
-		Capture_Static_Mesh_Lighting(render_info, world_transform));
+	return Compare_Static_Mesh_Lighting(entry.lighting, render_info, world_transform);
 }
 
 // Records a VOLATILE entry's current inputs, the same ones
@@ -4529,11 +4573,13 @@ void End_Frame(bool present)
 #if !RENEGADE_VITA_M00_DEMO
 		Frame_Pacing_Before_Present();
 #endif
+		const uint64_t swap_begin = sceKernelGetProcessTimeWide();
 		{
 			// Includes vitaGL scene submission and any wait for a free buffer.
 			RENEGADE_FRAME_PROFILE("Vita Swap Buffers");
 			vglSwapBuffers(RenegadeVitaTextEntry::Active() ? GL_TRUE : GL_FALSE);
 		}
+		const uint64_t swap_elapsed = sceKernelGetProcessTimeWide() - swap_begin;
 		const GLenum present_error = glGetError();
 		if (present_error != GL_NO_ERROR) {
 			++g_statistics.backend_errors;
@@ -4550,28 +4596,26 @@ void End_Frame(bool present)
 		}
 		{
 			// Experiment 6: vblanks elapsed beyond one per presented frame.
-			static unsigned s_last_vcount = 0U;
-			static bool s_have_vcount = false;
-			static unsigned s_window_missed = 0U;
-			static unsigned s_window_max_delta = 0U;
+			PresentWindow &window = g_present_window;
+			window.swap_us += swap_elapsed;
+			if (swap_elapsed > window.peak_us) window.peak_us = swap_elapsed;
 			const unsigned vcount = static_cast<unsigned>(sceDisplayGetVcount());
-			if (s_have_vcount) {
-				const unsigned delta = vcount - s_last_vcount;
-				if (delta > 1U) {
-					s_window_missed += delta - 1U;
-				}
-				if (delta > s_window_max_delta) {
-					s_window_max_delta = delta;
-				}
+			if (window.have_vcount) {
+				const unsigned delta = vcount - window.last_vcount;
+				if (delta > 1U) window.missed += delta - 1U;
+				if (delta > window.max_delta) window.max_delta = delta;
 			}
-			s_last_vcount = vcount;
-			s_have_vcount = true;
-			if (g_statistics.frames % 120U == 0U) {
+			window.last_vcount = vcount;
+			window.have_vcount = true;
+			// Offscreen passes can advance the frame counter without a swap.
+			if (++window.presents == 120U) {
 				Vita_Append_A22_Runtime_Breadcrumb("frame-vblank",
-					"version=1 frame=%u window=120 missed_vblanks=%u max_delta=%u vcount=%u",
-					g_statistics.frames, s_window_missed, s_window_max_delta, vcount);
-				s_window_missed = 0U;
-				s_window_max_delta = 0U;
+					"version=1 frame=%u window=120 missed_vblanks=%u max_delta=%u vcount=%u swap_us=%llu swap_peak_us=%llu",
+					g_statistics.frames, window.missed, window.max_delta, vcount,
+					static_cast<unsigned long long>(window.swap_us),
+					static_cast<unsigned long long>(window.peak_us));
+				window.missed = window.max_delta = window.presents = 0U;
+				window.swap_us = window.peak_us = 0U;
 			}
 		}
 		if (g_statistics.frames % 120U == 0U) {
@@ -6387,6 +6431,7 @@ bool Query_Backend_Memory(BackendMemoryStatistics &memory)
 void Reset_Statistics()
 {
 #if defined(__vita__)
+	g_present_window = {};
 	// Render-target switches invalidate GL state repeatedly within a level.
 	// Keep first-use diagnostics scoped to the gameplay statistics window.
 	g_logged_first_state_cache_skip = false;

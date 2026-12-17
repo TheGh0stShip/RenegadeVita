@@ -13,7 +13,7 @@ uses a smaller data set that cannot run the full port.
 
 | Build | What was observed |
 | --- | --- |
-| **Dev265 • latest download** | The native build and separate host intro runs of M13 and M01 passed. Vita3K verified the installation. No emulator launch or physical test of this build yet. |
+| **Dev265 • latest download** | **Physical Vita reached M02 Armored Assault.** The tester completed M13 and M01, entered M02 and made a quicksave in one run. [Hardware results](reports/DEV265_PHYSICAL_CAMPAIGN.md) |
 | **Dev259 • physical Vita** | New Campaign completed M13, played the cinematic and reached M01 gameplay. After the player died and returned to the menu, Quit needed manual LiveArea closure. |
 | **A3.1.4 • accepted baseline** | Bounded physical M00 evidence. Full campaign progression and sustained performance remain open. |
 
@@ -21,10 +21,10 @@ Dev265 corrects the medium tank's middle-distance gun material and tank
 explosion model lookup. It also changes audio mixing during file reads,
 restores Quit confirmation, adjusts death dialogs and adds controller hints.
 See the [test results](reports/DEV265_TANK_EFFECTS.md) and
-[physical frame times](reports/DEV261_CAMPAIGN_REVIEW.md).
+[physical frame times](reports/DEV265_PHYSICAL_CAMPAIGN.md).
 
 **Still under investigation** — frame spikes, audio dropouts and balance,
-waterfall visibility, campaign progression beyond M01 and reliable exit.
+waterfall visibility, M02 completion and later campaign progression.
 Please [report issues](https://github.com/TheGh0stShip/RenegadeVita/issues/new) with the build, mission,
 camera view and steps. Leave private data and game files out of reports.
 
@@ -59,7 +59,7 @@ show an earlier live RenCorner purchase, not Dev202 multiplayer gameplay.
 | Dev204 build | Fast ARM package and Vita3K install/readback passed. The original icon, background, gate and version stamp were visible in Vita3K. Gameplay was not retested; physical LiveArea appearance remains pending. |
 | Dev200/201 multiplayer | Dev200 joined Glacier and received an original successful purchase response. Dev201 joined Skatepark after map rotation. The client requested `PS Vita`; public name normalization remains unresolved. |
 | Remaining multiplayer work | Full Practice play, bots/objectives and transitions remain unverified; Dev201 player-name formatting and Glacier ice texture also need visual confirmation. Combat, vehicles, death/respawn, chat, round transitions, and sustained performance are not accepted. |
-| Campaign | Dev259 reached M01 on Vita. See [the campaign review](reports/DEV261_CAMPAIGN_REVIEW.md) for the limits of that run. |
+| Campaign | Dev265 reached Armored Assault on Vita. Full campaign progression and sustained performance remain open. |
 | Visual evidence | The gallery below is historical. Emulator captures and historical physical stills do not establish current physical acceptance or stable 60 FPS. |
 
 Read the concise [current status](docs/CURRENT_STATUS.md) before treating any candidate as playable. The durable engineering record is in [reports/PORT_STATUS.md](reports/PORT_STATUS.md); it distinguishes host, Vita3K, and physical-Vita evidence.

@@ -21,7 +21,13 @@ int main() {
     }
     assert(std::strstr(Renegade_Vita_Tutorial_Help(8372, 0), "Circle"));
     assert(std::strstr(Renegade_Vita_Tutorial_Help(8374, 0), "Cross"));
-    for (int id : {8373, 8375, 8287, 8290})
+    // M01 and the tutorial have distinct IDs for the same English prompt.
+    for (int id : {8271, 8373}) {
+        const char *text = Renegade_Vita_Tutorial_Help(id, 0);
+        assert(text && std::strcmp(text, "Press Triangle to use ladders.") == 0);
+        assert(!Renegade_Vita_Tutorial_Help(id, 1));
+    }
+    for (int id : {8375, 8287, 8290})
         assert(std::strstr(Renegade_Vita_Tutorial_Help(id, 0), "Triangle"));
     assert(std::strstr(Renegade_Vita_Tutorial_Help(8272, 0), "Start: EVA"));
     assert(std::strstr(Renegade_Vita_Tutorial_Help(MX0_HELPTEXT_01, 0), "right stick"));

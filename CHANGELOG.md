@@ -11,7 +11,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 - Reduced audio mixer contention during storage reads and expanded frame profiling across mission transitions.
 - Restored the Quit confirmation, adjusted death and failure dialogs and added English Vita/PSTV hints.
 - Restored the original movie subtitle manager and parser.
-- The native build and host intro runs passed. Vita3K verified the installed executable. Dev265 hardware testing is pending.
+- A [physical Vita run](reports/DEV265_PHYSICAL_CAMPAIGN.md) completed M13 and M01, reached M02 and recorded a quicksave. Frame spikes, audio gaps and visual issues remain open.
 - Dev259 reached M01 on Vita. Its audio, performance, visibility and shutdown problems are recorded in the [campaign review](reports/DEV261_CAMPAIGN_REVIEW.md).
 
 ### Earlier performance work included in this line

@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev266 — 2026-12-16
+
+On physical Vita, dev265 completed M13 and M01, entered M02 and returned to LiveArea via Quit. Dev266 maps the M01 ladder prompt to Triangle locally. See DEV265_PHYSICAL_CAMPAIGN.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published build.
+
 ## A3.5-dev265 — 2026-12-16
 
 Dev265 restores the stock medium gun material at middle distance, resolves tank effect filenames and expands frame profiling. See DEV265_TANK_EFFECTS.md.

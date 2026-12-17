@@ -1,6 +1,6 @@
 # Controls
 
-Dev265 adds English Vita/PSTV hints. Some screens can still show PC key names.
+In M01 on dev265, the ladder hint displays E. Press **Triangle** near the ladder and move with the left stick.
 Use this table for the source mappings. Full physical verification is pending.
 
 | Vita input | Intended function |

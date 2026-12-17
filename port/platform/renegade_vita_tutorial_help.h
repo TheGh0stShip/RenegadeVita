@@ -97,6 +97,7 @@ inline const char *Renegade_Vita_Tutorial_Help(int string_id, unsigned language)
 		return "Press L to detonate Remote C4.";
 	case IDS_MTUDSGN_DSGN0382I1DSGN_TXT:
 		return "Press Circle to crouch.";
+	case IDS_M01DSGN_DSGN0514I1DSGN_TXT:
 	case IDS_MTUDSGN_DSGN0383I1DSGN_TXT:
 		return "Press Triangle to use ladders.";
 	case IDS_MTUDSGN_DSGN0384I1DSGN_TXT:

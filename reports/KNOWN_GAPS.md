@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev266 — 2026-12-16
+
+M02 reload, completion and later missions remain open. The M01 waterfall gap, audio dropouts and simulation spikes persist. The dev266 ladder prompt needs a device check.
+
 ## Dev265 — 2026-12-16
 
 Verify gun shading, natural destruction, audio, waterfall, controls, frame spikes, Quit and M01 progression on Vita. M02 remains open.

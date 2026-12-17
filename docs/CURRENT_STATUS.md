@@ -9,17 +9,19 @@ Updated December 16, 2026
 | Evidence | Scope |
 | --- | --- |
 | Dev265 host | Two 5,000-frame M13 intros and two 1,800-frame M01 intros with stock Steam data. Separate loads. 74 sanitizer probes passed. |
-| Dev265 ARM and Vita3K | Canonical package built. Installed executable matched its hash. No launch, gameplay or physical acceptance. |
+| Dev265 ARM and Vita3K | Canonical package built and installed executable verified. No emulator launch. |
+| Physical Vita on dev265 | M13 and M01 completed. Armored Assault loaded with player control and a successful quicksave. [Read the physical report](../reports/DEV265_PHYSICAL_CAMPAIGN.md). |
 | Physical Vita on dev259 | New Campaign through M13 and its cinematic into M01. 20,309 M01 session frames. Death, menu return and a failed application Quit required LiveArea closure. |
-| Physical baseline | A3.1.4 remains the accepted bounded M00 result. M02 and the rest of the campaign remain unverified on this route. |
+| Physical baseline | A3.1.4 remains the accepted bounded M00 result. M02 completion, later missions and consistent frame pacing are open. |
 
 ## Campaign status
 
-The tester reported occasional audio gaps, loud ambience, inaudible music,
-weak tank explosions, PC control text, a missing waterfall, misaligned death
-options and a blank Quit screen. The medium tank gun also changed appearance
-with distance. Dev260–265 address several of those paths. Each needs a
-matching hardware retest. Content parity remains open.
+During dev265 gameplay the tester reported hitches before NPC speech,
+during the ambush, on entering a tank and at the Nod base. Vehicle
+destruction brought noticeable audio gaps. M01 still displayed the PC
+ladder key and had a gap in the waterfall. Use Triangle for ladders.
+The tester confirmed Quit returned to LiveArea. Tank shading, explosion appearance, audio balance and popup alignment
+still need direct visual or listening checks. Content parity remains open.
 
 | Change | Evidence |
 | --- | --- |
@@ -29,9 +31,15 @@ matching hardware retest. Content parity remains open.
 | Frame spikes, controller hints and mix | [Dev259 hardware review](../reports/DEV261_CAMPAIGN_REVIEW.md) |
 | Movie captions | [Original subtitle restoration](../reports/MOVIE_SUBTITLE_RESTORATION.md) |
 
-Sampled dev259 frame times reached 703.93 ms in M13 and 397.52 ms
-in M01. Their respective medians were 26.15 and 28.50 ms. These samples
-do not describe every frame, and dev265 has no comparable hardware trace.
+Filtered dev265 frame work in milliseconds on a physical Vita
+
+| Mission | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| M13 | 27.33 | 62.91 | 119.19 | 554.67 |
+| M01 | 29.28 | 51.84 | 97.67 | 513.23 |
+| M02 opening | 27.81 | 64.16 | 141.26 | 596.25 |
+
+The routes and sample counts differ. See the [test method](../reports/DEV265_PHYSICAL_CAMPAIGN.md).
 [Multiplayer](MULTIPLAYER.md) has earlier emulator evidence only.
 
 ## Previous source and release milestones

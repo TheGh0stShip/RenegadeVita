@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev266 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+On physical Vita, dev265 completed M13 and M01, entered M02 and returned to LiveArea via Quit. Dev266 maps the M01 ladder prompt to Triangle locally. See DEV265_PHYSICAL_CAMPAIGN.md.
+74 sanitizer probes, 1,693 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev266 deployment.
+
+Time audio preparation under outer locks and compare the same dialogue and destruction sequences before changing synchronization.
+
 ## Dev265 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

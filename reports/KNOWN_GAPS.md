@@ -1,5 +1,14 @@
 # Known gaps
 
+## Dev255 — 2026-12-16
+
+Verify actual mix, save serialization, interrupted writes and reload on
+hardware when play resumes. A failed preference write may still leave a
+stale next slot. The dev236 hang and dev197 PSTV freeze remain unresolved.
+Dialogue started from a completion callback can advance one frame early.
+The isolated correction has host evidence only. All 23 script items remain
+open. M01 evacuation remains under investigation.
+
 ## Dev254 — 2026-12-16
 
 The isolated quicksave regression covers slot selection only. Verify

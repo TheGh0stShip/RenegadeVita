@@ -7,9 +7,8 @@
 #include <unistd.h>
 #include <errno.h>
 
-// Owned by port/filesystem/renegade_file_factory.cpp. Plain rename() maps to
-// sceIoRename on Vita, which refuses an existing destination, so every
-// options save after the first was silently discarded on hardware.
+// Use the rooted factory's replacement and recovery path for occupied
+// files. Vita newlib's rename can remove the old settings before a failure.
 bool Renegade_Replace_File(const char *source, const char *destination);
 bool Renegade_Recover_Interrupted_Replace(const char *destination);
 

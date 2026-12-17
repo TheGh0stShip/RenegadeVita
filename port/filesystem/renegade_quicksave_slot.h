@@ -24,8 +24,13 @@ inline bool Matches(const char *key, const char *name)
 		!strcmp(name, "QuicksaveA");
 }
 
-inline bool Timestamp(const char *pattern, FILETIME &stamp)
+inline bool Timestamp(const RenegadePathRoots &roots, const char *pattern, FILETIME &stamp)
 {
+	// Match the recovery performed by the rooted factory on File_Exists.
+	// Otherwise a restored slot may appear only after rotation was decided.
+	const RenegadeResolvedPath path = Renegade_Resolve_Path(roots, pattern, RENEGADE_PATH_READ);
+	if (!path.success || !path.writable_namespace) return false;
+	(void)Renegade_Recover_Interrupted_Replace(path.physical);
 	WIN32_FIND_DATA info = {};
 	HANDLE find = Renegade_Find_First(pattern, &info);
 	if (find == INVALID_HANDLE_VALUE) return false;
@@ -58,8 +63,8 @@ inline void Configure(const RenegadePathRoots &roots, const char *key)
 	// valid write times. A tie preserves the original engine default.
 	if (s.next < 0) {
 		FILETIME a = {}, b = {};
-		if (Timestamp("data/save/quicksaveA.sav", a) &&
-			Timestamp("data/save/quicksaveB.sav", b)) {
+		if (Timestamp(roots, "data/save/quicksaveA.sav", a) &&
+			Timestamp(roots, "data/save/quicksaveB.sav", b)) {
 			const LONG order = CompareFileTime(&a, &b);
 			if (order) s.next = order < 0;
 		}
@@ -72,7 +77,8 @@ inline bool Set(bool next_a)
 	s.next = next_a;
 	if (!s.path[0]) return false;
 	char tmp[sizeof(s.path) + 4];
-	snprintf(tmp, sizeof(tmp), "%s.tmp", s.path);
+	const int length = snprintf(tmp, sizeof(tmp), "%s.tmp", s.path);
+	if (length < 0 || static_cast<size_t>(length) >= sizeof(tmp)) return false;
 	FILE *file = fopen(tmp, "wb");
 	if (!file) return false;
 	bool ok = fputs(next_a ? "RVQS1 A\n" : "RVQS1 B\n", file) >= 0 &&

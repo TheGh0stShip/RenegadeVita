@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
+#include <future>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -251,8 +252,23 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 	std::atomic<bool> stop{false};
 	std::atomic<uint32_t> mixes{0U};
 	std::atomic<int> completed{0};
+	// Schedule the first position update during a real mix even when both
+	// threads share one CPU. Subsequent calls race the free-running mixer.
+	std::promise<void> requested, locked, published_first;
+	auto request = requested.get_future();
+	auto held = locked.get_future();
+	auto submitted = published_first.get_future();
+	const auto deadline = std::chrono::seconds(20);
 	std::thread mixer([&] {
 		int16_t output[256 * 2];
+		CHECK(request.wait_for(deadline) == std::future_status::ready);
+		AIL_lock();
+		locked.set_value();
+		CHECK(submitted.wait_for(deadline) == std::future_status::ready);
+		Apply_Pending_Positions_Locked();
+		Mix_Locked(output, 256U);
+		AIL_unlock();
+		mixes.fetch_add(1U);
 		int last = -1;
 		unsigned burst = 0U;
 		while (!stop.load()) {
@@ -282,6 +298,7 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 	};
 	struct Expected { F32 x = 0.0F, y = 0.0F, z = 0.0F, maximum = 100.0F; S32 pan = 64; };
 	Expected expected[kVoices];
+	bool first_position = true;
 	uint32_t checks = 0U;
 	for (int step = 0; step < 200000; ++step) {
 		const int voice = static_cast<int>(next() % kVoices);
@@ -292,7 +309,16 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 			model.x = static_cast<F32>(static_cast<int>(next() % 400U) - 200);
 			model.y = static_cast<F32>(next() % 50U);
 			model.z = static_cast<F32>(next() % 70U);
+			if (first_position) {
+				requested.set_value();
+				CHECK(held.wait_for(deadline) == std::future_status::ready);
+			}
 			AIL_set_3D_position(sample, model.x, model.y, model.z);
+			if (first_position) {
+				CHECK(sample->position_pending);
+				published_first.set_value();
+				first_position = false;
+			}
 			model.pan = Expected_Pan(model.x, model.maximum);
 		} else if (action == 12U) {
 			model.maximum = static_cast<F32>(1U + next() % 150U);

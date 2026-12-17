@@ -163,14 +163,16 @@ void Remember_Retail_Size(const char *path, int size)
 
 } // namespace
 
-// Moves a completed sibling over the destination. POSIX rename replaces an
-// existing file atomically, but the Vita's sceIoRename (behind newlib's
-// rename) refuses an existing destination, so every save into an occupied
-// slot was discarded. Then the previous file is moved aside first and
-// restored if the final rename fails, so a failed save still leaves the
-// previous valid file in place; the aside copy is removed only after the new
-// file is in position.
-#if defined(RENEGADE_TEST_REFUSING_RENAME)
+// The linked Vita newlib _rename_r removes the destination before moving
+// the source. Call the native API directly so an occupied slot can be
+// moved aside and restored if the final move fails.
+#if defined(__vita__)
+#include <psp2/io/fcntl.h>
+static int Platform_Rename(const char *source, const char *destination)
+{
+	return sceIoRename(source, destination);
+}
+#elif defined(RENEGADE_TEST_REFUSING_RENAME)
 #include <errno.h>
 #include <sys/stat.h>
 // Host contract tests model sceIoRename, which refuses an existing destination.
@@ -193,6 +195,10 @@ static int Platform_Rename(const char *source, const char *destination)
 bool Renegade_Replace_File(const char *source, const char *destination)
 {
 	if (Platform_Rename(source, destination) == 0) return true;
+	// If the slot is missing, an interrupted transaction may have left
+	// its only valid copy in .previous. Do not discard that copy.
+	struct stat status;
+	if (stat(destination, &status) != 0 || !S_ISREG(status.st_mode)) return false;
 	char previous[1024 + 16];
 	const int length = snprintf(previous, sizeof(previous), "%s.previous", destination);
 	if (length <= 0 || length >= static_cast<int>(sizeof(previous))) return false;

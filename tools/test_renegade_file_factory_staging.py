@@ -27,8 +27,9 @@ class RenegadeFileFactoryStagingTests(unittest.TestCase):
                             str(STAGE / 'wwlib/rawfile.cpp'), str(STAGE / 'wwlib/bufffile.cpp'),
                             str(STAGE / 'wwlib/wwstring.cpp'), str(STAGE / 'wwlib/chunkio.cpp'),
                             '-o', str(binary)], check=True)
-            completed = subprocess.run([str(binary)], check=True, capture_output=True,
-                                       text=True, timeout=300)
+            (Path(folder) / 'build').mkdir()
+            completed = subprocess.run([str(binary)], check=True, cwd=folder,
+                                       capture_output=True, text=True, timeout=300)
             self.assertIn('write staging PASS', completed.stdout)
 
     def test_sanitized(self):

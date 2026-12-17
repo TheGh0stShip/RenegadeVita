@@ -30,7 +30,17 @@ inline void Apply_Audio(WWAudioClass &audio)
 {
 	using namespace RenegadeVitaUserSettings;
 	const Record &r = State().record;
-	if ((r.value[0] & Audio) == 0) return;
+	if ((r.value[0] & Audio) == 0) {
+		// The Vita opens the device without the desktop registry. Let
+		// WWAudio read the same INI settings and supply its own defaults.
+		int music, effects, dialog, cinematic;
+		audio.Load_Default_Volume(music, effects, dialog, cinematic);
+		audio.Set_Music_Volume(music / 100.0F);
+		audio.Set_Sound_Effects_Volume(effects / 100.0F);
+		audio.Set_Dialog_Volume(dialog / 100.0F);
+		audio.Set_Cinematic_Volume(cinematic / 100.0F);
+		return;
+	}
 	audio.Set_Sound_Effects_Volume(r.value[1] / 100.0F);
 	audio.Set_Music_Volume(r.value[2] / 100.0F);
 	audio.Set_Dialog_Volume(r.value[3] / 100.0F);

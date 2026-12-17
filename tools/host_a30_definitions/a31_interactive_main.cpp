@@ -254,6 +254,66 @@ bool Validate_Original_Confirmation_Controller()
 	return valid;
 }
 
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+static int Validate_First_Run_Audio()
+{
+	using namespace RenegadeVitaUserSettings;
+	char scratch[] = "build/wwaudio-options-XXXXXX";
+	if (!mkdtemp(scratch)) return 1;
+	char ini[128], settings[128], empty[128];
+	snprintf(empty, sizeof(empty), "%s/empty", scratch);
+	snprintf(ini, sizeof(ini), "%s/WWAudio.ini", scratch);
+	snprintf(settings, sizeof(settings), "%s/options.cfg", scratch);
+	FileFactoryClass *previous = _TheFileFactory;
+	bool ok = Configure(settings);
+	for (int pass = 0; pass < 3 && ok; ++pass) {
+		// Retail directory listings are immutable. Give the missing-file
+		// case a separate root from the two runs with authored settings.
+		RenegadePathRoots roots = {pass == 0 ? empty : scratch, scratch, scratch, scratch};
+		RenegadeRootedFileFactoryClass factory(roots);
+		if (pass == 1) {
+			FILE *file = fopen(ini, "wb");
+			if (!file) { ok = false; break; }
+			ok = fputs("[Default Volume]\nMUSIC_VOLUME=9\nSOUND_VOLUME=27\n"
+				"DIALOG_VOLUME=78\nCINEMATIC_VOLUME=66\n", file) >= 0;
+			ok = fclose(file) == 0 && ok;
+			Record performance;
+			performance.value[0] = Performance;
+			performance.value[9] = 12345;
+			ok = ok && Save(performance);
+		}
+		ok = ok && Configure(settings);
+		_TheFileFactory = &factory;
+		WWAudioClass audio(false);
+		audio.Initialize();
+		RenegadeVitaOptions::Apply_Audio(audio);
+		const int expected[][4] = {{31,43,50,100}, {9,27,78,66}, {15,37,0,95}};
+		const float actual[] = {audio.Get_Music_Volume(), audio.Get_Sound_Effects_Volume(),
+			audio.Get_Dialog_Volume(), audio.Get_Cinematic_Volume()};
+		for (int i = 0; i < 4; ++i)
+			ok = ok && WWMath::Fabs(actual[i] - expected[pass][i] / 100.0F) < 0.0001F;
+		ok = ok && audio.Is_Music_On() == (pass != 2) && audio.Are_Sound_Effects_On()
+			&& audio.Is_Dialog_On() && audio.Is_Cinematic_Sound_On();
+		if (pass != 0) ok = ok && State().record.value[9] == 12345;
+		printf("audio_defaults pass=%d music=%.2f effects=%.2f dialog=%.2f cinematic=%.2f enabled=%d ok=%d\n",
+			pass, actual[0], actual[1], actual[2], actual[3], int(audio.Is_Music_On()), int(ok));
+		if (pass == 1 && ok) {
+			audio.Set_Music_Volume(0.15F);
+			audio.Set_Sound_Effects_Volume(0.37F);
+			audio.Set_Dialog_Volume(0.0F);
+			audio.Set_Cinematic_Volume(0.95F);
+			audio.Allow_Music(false);
+			ok = RenegadeVitaOptions::Save_Audio(audio);
+		}
+		_TheFileFactory = previous;
+	}
+	Configure(NULL);
+	remove(ini);
+	remove(settings);
+	return rmdir(scratch) == 0 && ok ? 0 : 1;
+}
+#endif
+
 bool Validate_Original_Native_Settings()
 {
 	char scratch[] = "/tmp/renegade-options-ui-XXXXXX";
@@ -1054,6 +1114,8 @@ int main(int argc, char **argv)
 	if (argc == 2 && strcmp(argv[1], "--network-selftest") == 0)
 		return Validate_Original_WWNet_Packets();
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+	if (argc == 2 && strcmp(argv[1], "--audio-defaults-selftest") == 0)
+		return Validate_First_Run_Audio();
 	if (argc == 2 && strcmp(argv[1], "--audio-release-selftest") == 0)
 		return AudioReleaseProbe::Run();
 	if (argc == 2 && strcmp(argv[1], "--audio-spatial-reuse-selftest") == 0)

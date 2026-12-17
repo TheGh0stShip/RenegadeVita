@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev255 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+First-run audio levels and interrupted save recovery are in the native
+package. 74 ASan/UBSan probes with leak checks, 1,690 Python tests and
+583 canonical checks passed. All 697 ARM steps and the Vita3K installed
+SELF verified. Paired VDB responded with the title stopped. No launch or
+deployment. Integrated play remains held.
+
+Next integrate the isolated dialogue timing correction. The new host probe
+failed one of ten cases before the correction and passed all ten after it.
+
 ## Dev254 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

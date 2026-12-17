@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev255 — 2026-12-16
+
+[Dev255](DEV255_AUDIO_AND_SAVE_RECOVERY.md) restores original first-run
+audio levels and protects rollback during Vita file replacement.
+Quicksave migration now recovers interrupted replacements before timestamp
+comparison. The package verified in Vita3K without launch. A3.1.4 remains
+the accepted physical M00 baseline. All 23 script items remain open.
+
 ## A3.5-dev254 — 2026-12-16
 
 [Dev254](DEV254_QUICKSAVE_ROTATION.md) restores quicksave slot selection

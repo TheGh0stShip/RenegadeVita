@@ -89,7 +89,7 @@ void Write_Chunks(FileClass &file, unsigned seed)
 
 int main()
 {
-	char base[] = "/tmp/renegade-staging-XXXXXX";
+	char base[] = "build/renegade-staging-XXXXXX";
 	CHECK(mkdtemp(base) != NULL);
 	const std::string root(base);
 	const std::string retail = root + "/retail", user = root + "/user";
@@ -198,10 +198,20 @@ int main()
 	{
 		CHECK(rename((user + "/save/slot.sav").c_str(),
 			(user + "/save/slot.sav.previous").c_str()) == 0);
+		// A second failed install must not unlink the only good copy.
+		CHECK(!Renegade_Replace_File((user + "/save/absent.pending").c_str(),
+			(user + "/save/slot.sav").c_str()));
+		CHECK(Read_All(user + "/save/slot.sav.previous") == "new");
 		RenegadeRootedFileClass reader(roots, "slot.sav");
 		CHECK(reader.Is_Available());
 		CHECK(Read_All(user + "/save/slot.sav") == "new");
 		struct stat status;
+		CHECK(stat((user + "/save/slot.sav.previous").c_str(), &status) != 0);
+		// With an occupied destination the refusing-rename path moves it
+		// aside first, then rolls it back when the source is unavailable.
+		CHECK(!Renegade_Replace_File((user + "/save/absent.pending").c_str(),
+			(user + "/save/slot.sav").c_str()));
+		CHECK(Read_All(user + "/save/slot.sav") == "new");
 		CHECK(stat((user + "/save/slot.sav.previous").c_str(), &status) != 0);
 		FILE *stale = std::fopen((user + "/save/slot.sav.previous").c_str(), "wb");
 		CHECK(stale != NULL && std::fputs("stale", stale) >= 0 && std::fclose(stale) == 0);

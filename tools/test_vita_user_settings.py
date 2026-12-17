@@ -18,6 +18,7 @@ class UserSettingsTests(unittest.TestCase):
         quick_save = 'void ' + game[start:game.index('\n}', start) + 2]
         source = r'''
 #include "renegade_quicksave_slot.h"
+#include "renegade_file_factory.h"
 #include "registry.h"
 #include <string>
 #include <stdlib.h>
@@ -37,7 +38,8 @@ static std::string Physical(const char *name) {
 }
 struct cMiscUtil {
     static bool File_Exists(const char *name) {
-        return access(Physical(name).c_str(), F_OK) == 0;
+        RenegadeRootedFileClass file(roots, name);
+        return file.Is_Available();
     }
 };
 struct SaveGameManager {
@@ -107,7 +109,12 @@ int main(int argc, char **argv) {
             run('s', 'B')
             marker.unlink()
             os.utime(b, (1600000000, 1600000000))
+            # A was moved aside by an interrupted replacement. Restore
+            # it before comparing timestamps, then write only older B.
+            a.write_bytes(b'newer A')
+            a.rename(str(a)+'.previous')
             run('s', 'B')
+            self.assertEqual(a.read_bytes(), b'newer A')
             marker.write_bytes(b'RVQS1 B\nextra')
             os.utime(a, (1600000000, 1600000000))
             run('s', 'A')

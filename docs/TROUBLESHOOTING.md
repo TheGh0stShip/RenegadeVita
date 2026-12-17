@@ -8,9 +8,10 @@
 | Missing text, audio or movies | Check the two fonts beside Data, both INI files inside Data and the full Movies folder. |
 | A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |
 | An NPC stops or a mission stalls | Note the last objective, dialogue and location. Compare a fresh start only after backing up your saves. |
-| The site shows a newer build than the download | [Development reports](CURRENT_STATUS.md) include unreleased builds. GitHub’s latest public VPK is [A3.5-dev265](releases/A3.5-dev265.md). |
+| A floor or glass door disappears | Record the building, viewing direction and whether collision still works. Check the M02 lift from both levels and the reactor door from both sides. |
+| The site and installed version differ | Compare the [dev287 digest](INSTALLING.md) with your VPK and check the build label in the runtime log. |
 
-## Reporting a dev265 campaign problem
+## Reporting a dev287 campaign problem
 
 Check [package identity](INSTALLING.md) first. Include the mission, last
 objective, camera view, Vita or PSTV and whether you loaded a save or
@@ -21,7 +22,7 @@ the material. A short sequence from one viewpoint helps isolate the change.
 
 If Quit leaves a blank screen, note whether the confirmation appeared.
 Wait for save activity to finish before closing the app through LiveArea.
-Keep the matching `ux0:data/renegade/user/logs/a35-dev265-runtime.log`
+Keep the matching `ux0:data/renegade/user/logs/a35-dev287-runtime.log`
 locally. Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose).
 Do not upload saves, retail assets, credentials or private crash data.
 

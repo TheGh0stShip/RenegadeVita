@@ -4,13 +4,13 @@
 
 Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port of the original EA/Westwood engine. This is an experimental campaign build, not a finished game release.
 
-**[Download A3.5-dev265 · VPK · 5.73 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev265.md)
+**[Download A3.5-dev287 · VPK · 5.74 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev287/RenegadeVita-A3.5-dev287.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev287.md)
 
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
 ## Get playing
 
-1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.
+1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev287/RenegadeVita-A3.5-dev287.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.
 2. Copy your complete PC `Data` folder to `ux0:data/renegade/retail/Data/`. Put both [loose fonts](docs/INSTALLING.md#filesystem-boundary) **one folder above Data**. Stock Steam files work without TT or W3DHub.
 3. Install the VPK in VitaShell. Launch Renegade Vita and choose Single Player. Use **Triangle** to interact, including when a ladder prompt says E.
 
@@ -18,13 +18,15 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 ## How far can I play?
 
-On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)**. The rest of the campaign is unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
+Using dev265 on a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)**. The rest of the campaign is unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
 
 | Build | What we verified |
 | --- | --- |
-| [Dev265 · public download](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |
+| [Dev287 · public download](docs/releases/A3.5-dev287.md) | Weapon loading and translucent surface changes passed host tests and ARM packaging. Vita3K verified the install. Hardware testing is pending. |
+| [Dev285 · physical Vita](reports/DEV287_STATIC_ALPHA.md) | The menu logo appeared and M02 resumed from a quicksave. Glass, lift floors and gantries disappeared in some views. |
+| [Dev265 · physical Vita](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |
 | [Dev269 · campaign test](reports/DEV269_PHYSICAL_CAMPAIGN.md) | Loaded M02 from a quicksave. Frame spikes and intermittent silence persisted. |
-| [Dev282 · development](reports/DEV282_PHYSICAL_STARTUP.md) | Both opening movies, menu activation and clean Quit on Vita. [Squad movement and cover](reports/DEV282_SQUAD_MOVEMENT.md) have host tests only. |
+| [Dev282 · startup](reports/DEV282_PHYSICAL_STARTUP.md) | Both opening movies, menu activation and clean Quit on Vita. |
 
 A3.1.4 remains the accepted M00 baseline. [Current status](docs/CURRENT_STATUS.md) separates release features, development changes and hardware results. [Multiplayer](docs/MULTIPLAYER.md) is experimental.
 

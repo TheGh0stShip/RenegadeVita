@@ -1,6 +1,6 @@
 # Developer quickstart
 
-To play on hardware, [install A3.5-dev265](INSTALLING.md). The steps below are for work on the engine.
+To play on hardware, [install A3.5-dev287](INSTALLING.md). The steps below are for work on the engine.
 
 ## Clone the source
 

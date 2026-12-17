@@ -1,5 +1,7 @@
 # Renegade Vita port status
 
+The current public download is [A3.5-dev287](../docs/releases/A3.5-dev287.md). The latest physical campaign session used dev285. Historical entries describe the release available at the time.
+
 ## A3.5-dev287 — 2026-12-17
 
 Dev287 defers single-pass static source-alpha meshes with depth writes disabled. See DEV287_STATIC_ALPHA.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.

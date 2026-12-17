@@ -39,6 +39,7 @@ DOCUMENTS = (
     "docs/releases/A3.5-dev206.md",
     "docs/releases/A3.5-dev207.md",
     "docs/releases/A3.5-dev265.md",
+    "docs/releases/A3.5-dev287.md",
 )
 
 LICENSE_FILES = {

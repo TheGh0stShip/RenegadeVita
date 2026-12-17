@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev257 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+[Dev257](DEV257_CAMPAIGN_TEARDOWN.md) restores the original teardown
+after split Vita loads. Three aborted host loads left zero radar markers
+after each cleanup. Dev256 retained one, two and then three.
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No deployment.
+
+Next trace the M13 score to M01 load handoff and the first M01 mission
+callbacks against the last recorded stall. Keep the Hand of Nod exit
+events separate from the church evacuation. Preserve the play-test hold.
+
 ## Dev256 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

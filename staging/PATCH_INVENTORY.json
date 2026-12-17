@@ -2607,7 +2607,7 @@
     {
       "path": "port/patches/commando-a36-core-shutdown-idempotence.patch",
       "stage_directory": "commando",
-      "sha256": "7124bd965f7467fbc0b631bc32abf941ef99c1419c2defd90001fc6d312a126e"
+      "sha256": "fb8764c350479d7dc23c8af44935566c7bbea950be80cb4e922db7fedce734f1"
     },
     {
       "path": "port/patches/commando-a36-campaign-save-status.patch",
@@ -3230,5 +3230,5 @@
       "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
     }
   ],
-  "registry_sha256": "1338140a4de7d362120f4e1e5ffbe94f4d960fa355e65a22792ebee864fedc78"
+  "registry_sha256": "7cd014aa8e4a8f513d0e729584c4f673237faa25c6d77b704bda1814d9192a9e"
 }

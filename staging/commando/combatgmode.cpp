@@ -720,6 +720,9 @@ static void Vita_Render_Loading_Status(void *loading_screen,
 void CombatGameModeClass::Vita_Begin_Level_Load(void *loading_screen,
 	bool update_network)
 {
+	// This split loader bypasses Load_Level. Its partial and completed
+	// levels need the same single Core_Shutdown on exit or restart.
+	CoreShutdownComplete = false;
 	Vita_Render_Loading_Status(loading_screen, "Load registry keys",
 		update_network, 0);
 	Load_Registry_Keys();

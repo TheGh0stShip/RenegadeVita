@@ -1,5 +1,13 @@
 # Campaign chain readiness (source + retail-data audit, 2026-10-07)
 
+## Dev257 correction, 2026-12-16
+
+The original audit below missed the early return inside Core_Shutdown.
+The split Vita load path now clears the shutdown flag before the first
+loading update. See [campaign teardown](../DEV257_CAMPAIGN_TEARDOWN.md)
+for the failed-load radar reproduction. The campaign flow table describes
+source paths. No additional mission transition has runtime acceptance.
+
 Evidence class: host source review and a read-only check of retail data
 (Vita3K retail tree). This is not a runtime pass. Earlier evidence still
 applies: Dev144 Vita3K showed M13 Score into Movie with `R_L01.bik`

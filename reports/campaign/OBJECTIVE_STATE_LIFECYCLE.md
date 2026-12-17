@@ -167,11 +167,13 @@ library; only the pog order is affected.
 `Fill_Objectives_List` calls `Set_Curr_Sel(0)` whenever `count > 0`, even if every entry was hidden and
 the list is empty. Not traced into WWUI, so it is recorded, not claimed.
 
-### F9. Checked and found safe
+### F9. Session cleanup corrected in dev257
 
-- Radar `Markers` could leak across sessions only if teardown skipped `Core_Shutdown` while Combat was
-  active. The teardown deactivates the retained Combat mode first, which runs `Core_Shutdown ->
-  RadarManager::Shutdown` (a31_vita_runtime.cpp:6920-6927), so no reachable path was found.
+- The earlier trace reached `Core_Shutdown` but missed its early return.
+  The Vita split loader left `CoreShutdownComplete` true. Deactivation
+  therefore skipped cleanup and the caller suppressed its fallback.
+  Dev257 clears the flag at load entry. See the
+  [campaign teardown comparison](../DEV257_CAMPAIGN_TEARDOWN.md).
 - `ObjectiveManager::Load` is the only loader. It has no toast or EVA message, so loading never replays
   "new objective" popups. `HUDClass::Add_Objective` is called from `Add_Objective` and unhide only.
 - `Objective::Load` requires all 13 micro-chunks and equal `Age`/`HUD_AGE`. Empty strings are written as

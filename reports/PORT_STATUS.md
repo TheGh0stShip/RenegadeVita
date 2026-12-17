@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## A3.5-dev257 — 2026-12-16
+
+[Dev257](DEV257_CAMPAIGN_TEARDOWN.md) restores the original teardown
+after split Vita loads. Three aborted host loads left zero radar markers
+after each cleanup. Dev256 retained one, two and then three.
+A3.1.4 remains the accepted physical M00 baseline. Play remains held.
+
 ## A3.5-dev256 — 2026-12-16
 
 [Dev256](DEV256_CONVERSATION_TIMING.md) defers dialogue created by

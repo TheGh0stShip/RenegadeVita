@@ -8,7 +8,17 @@
  
  AudibleSoundClass	*	CombatGameModeClass::BackgroundMusic	= NULL;
  int						CombatGameModeClass::IsHudShown			= true;
-@@ -835,6 +836,9 @@
+@@ -719,6 +720,9 @@
+ void CombatGameModeClass::Vita_Begin_Level_Load(void *loading_screen,
+ 	bool update_network)
+ {
++	// This split loader bypasses Load_Level. Its partial and completed
++	// levels need the same single Core_Shutdown on exit or restart.
++	CoreShutdownComplete = false;
+ 	Vita_Render_Loading_Status(loading_screen, "Load registry keys",
+ 		update_network, 0);
+ 	Load_Registry_Keys();
+@@ -835,6 +839,9 @@
  */
  void CombatGameModeClass::Load_Level( void )
  {
@@ -18,7 +28,7 @@
  #if defined(__vita__)
  	A35_Level_Load_Reset_Failure();
  #endif
-@@ -1111,6 +1115,8 @@
+@@ -1111,6 +1118,8 @@
  void 	CombatGameModeClass::Core_Shutdown()
  {
  	Debug_Say(("CombatGameModeClass::Core_Shutdown\n"));

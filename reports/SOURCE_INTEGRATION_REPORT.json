@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev256",
+  "milestone": "A3.5-dev257",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -6517,7 +6517,7 @@
     {
       "path": "port/patches/commando-a36-core-shutdown-idempotence.patch",
       "stage_directory": "commando",
-      "sha256": "7124bd965f7467fbc0b631bc32abf941ef99c1419c2defd90001fc6d312a126e",
+      "sha256": "fb8764c350479d7dc23c8af44935566c7bbea950be80cb4e922db7fedce734f1",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combatgmode.cpp"

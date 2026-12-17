@@ -1,5 +1,10 @@
 # Known gaps
 
+## Dev257 — 2026-12-16
+
+No whole-world transition or physical retry has been verified. The M01
+freeze, save hang and 23 unresolved script items remain open.
+
 ## Dev256 — 2026-12-16
 
 The split Vita loader does not clear CoreShutdownComplete. The isolated

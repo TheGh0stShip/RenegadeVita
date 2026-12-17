@@ -10,9 +10,13 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.targets = []
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
+            if name == "id":
+                assert value and value not in self.ids, value
+                self.ids.add(value)
             if name in ("href", "src", "poster") and value:
                 self.targets.append(value)
 
@@ -41,8 +45,14 @@ assert "Full Practice gameplay" in page
 assert "no audio track" in page
 assert 'https://hits.sh/thegh0stship.github.io/RenegadeVita.svg?label=visitors&amp;color=d4473c&amp;labelColor=38474a' in page
 assert "Renegade Vita visitor count" in page
+assert {"main", "install", "controls", "footage", "progress", "checker", "digest"} <= parser.ids
+assert "DEV282_PHYSICAL_STARTUP.md" in page and "DEV269_PHYSICAL_CAMPAIGN.md" in page
+assert "ux0:data/renegade/retail/" in page and "libshacccg.suprx" in page
 for target in parser.targets:
     url = urlsplit(target)
+    if target.startswith("#"):
+        assert url.fragment in parser.ids, target
+        continue
     if url.scheme:
         assert url.scheme == "https", target
         continue

@@ -1,116 +1,94 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark">
-    <meta name="description" content="Download A3.5-dev265 of Renegade Vita for PS Vita and PSTV. Installation, controls, test results and historical footage for this experimental native port.">
-    <meta property="og:title" content="Renegade Vita">
-    <meta property="og:description" content="Native PlayStation Vita port. Follow real build, emulator and physical-device evidence.">
-    <meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/dev204-banner.png">
-    <link rel="icon" type="image/png" href="dev204-icon.png">
-    <title>Renegade Vita | A3.5-dev265 for PS Vita and PSTV</title>
-    <style>
-      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-      body { background: #0e1518; color: #e8ede9; margin: 0; }
-      main { margin: 0 auto; max-width: 1000px; padding: 0 1rem 3rem; }
-      h1 { font-size: 1.8rem; margin: 1.25rem 0 .35rem; }
-      h2 { border-top: 1px solid #38474a; font-size: 1.35rem; margin: 2.5rem 0 .75rem; padding-top: 1.5rem; }
-      p, li { line-height: 1.6; max-width: 80ch; }
-      .brand { display: block; margin: 0 auto; max-height: 420px; max-width: 100%; object-fit: contain; width: 100%; }
-      .notice { border-left: .25rem solid #d4473c; padding: .2rem 1rem; background: #192428; }
-      .links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
-      video { background: #000; display: block; height: auto; margin: 1.5rem 0; max-width: 100%; width: 100%; }
-      .captures { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 1.5rem 0; }
-      figure { margin: 0; }
-      figure img { display: block; height: auto; max-width: 100%; width: 100%; }
-      figcaption { color: #b9c4c8; font-size: .9rem; margin-top: .4rem; }
-      code { background: #1b2024; padding: .1rem .3rem; overflow-wrap: anywhere; }
-      a { color: #c9a76a; }
-      a:focus-visible { outline: 2px solid #eef0e9; outline-offset: 3px; }
-      footer { border-top: 1px solid #38474a; margin-top: 2.5rem; padding-top: 1rem; text-align: center; }
-      footer img { height: 20px; vertical-align: middle; }
-      .brand { max-height: 210px; }
-      header { border-top: 2px solid #d4473c; padding-top: 1.35rem; }
-      .eyebrow, summary { color: #dfb875; font-weight: 650; }
-      .eyebrow { letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; }
-      h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: .3rem 0; line-height: 1.1; }
-      .links { align-items: center; margin: 1.4rem 0; }
-      .links a { padding: .5rem 0; }
-      a.download { background: #b53329; color: white; font-weight: bold; padding: .9rem 1.3rem; text-decoration: none; border-radius: .25rem; }
-      a.download:hover { background: #c53b31; }
-      article { background: #192428; border-top: 2px solid #ac905e; padding: 1.1rem; }
-      article p { margin-bottom: 0; }
-      summary { cursor: pointer; padding: .5rem 0; }
-      @media (max-width: 540px) { .links { gap: .35rem 1rem; } .captures { grid-template-columns: 1fr; } }
-    </style>
-  </head>
-  <body>
-    <main>
-      <img class="brand" src="dev204-banner.png" alt="Project-authored red and steel R/V insignia for Renegade Vita">
-      <header>
-        <div class="eyebrow">PlayStation Vita &amp; PSTV &nbsp; / &nbsp; Experimental</div>
-        <h1>Renegade Vita</h1>
-        <p>A native ARM port of <em>Command &amp; Conquer: Renegade</em> built on the original EA/Westwood engine.</p>
-        <p><strong>Latest published build: A3.5-dev265</strong> &nbsp;·&nbsp; December 16, 2026</p>
-        <div class="links">
-          <a class="download" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk">Download Dev265 VPK ↓</a>
-          <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md">Installation guide</a>
-          <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265">Release notes</a>
-          <a href="https://github.com/TheGh0stShip/RenegadeVita">GitHub</a>
-        </div>
-        <p class="notice"><strong>Before installing</strong> &nbsp; Back up saves and keep a working copy of your installation. Supply your own full retail data and fonts. The tutorial demo files alone are insufficient. The VPK includes no retail content.</p>
-        <details><summary>Verify your download</summary><p>SHA-256 for RenegadeVita-A3.5-dev265.vpk</p><code>b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e</code></details>
-      </header>
-      <h2>Campaign progress</h2>
-      <div class="captures">
-        <article><strong>Dev265 · Latest package</strong><p>Corrects the medium tank gun material and explosion model lookup, reduces audio mixer contention during reads and restores Quit confirmation.</p></article>
-        <article><strong>Dev265 · Physical Vita</strong><p>The tester completed M13 and M01, entered Armored Assault (M02) and made a quicksave. Quit returned to LiveArea.</p></article>
-        <article><strong>Still open</strong><p>Frame spikes, audio gaps and the waterfall remain under investigation. Use Triangle when M01 says E for ladders. M02 completion and later missions remain unverified.</p></article>
-      </div>
-      <p>During the M01 run, median frame work was 29.28 ms and the slowest 1% reached at least 97.67 ms. See <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV265_PHYSICAL_CAMPAIGN.md">the physical campaign report</a> for frame timing, audio interruptions and test limits.</p>
-      <p class="links"><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md">Vita controls</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Test results</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a><a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose">Report a problem</a></p>
-      <h2>Earlier builds and captures</h2>
-      <p>Compare <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev205">Dev205</a>, <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev206">Dev206</a> and <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207">Dev207</a>. <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/1">Issue #1 remains open</a>. The media below shows earlier builds.</p>
-      <p>Earlier Vita3K runs reached Practice and received an online purchase response. Full Practice gameplay and physical Vita acceptance remain open. See <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/MULTIPLAYER.md">multiplayer evidence and setup</a>.</p>
-      <div class="captures">
-        <figure><a href="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev145-071.png"><img loading="lazy" src="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev145-071.png" alt="Dev145 campaign canyon and weapon HUD in Vita3K"></a><figcaption>Dev145 &middot; Vita3K &middot; Campaign canyon</figcaption></figure>
-        <figure><a href="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev169-122.png"><img loading="lazy" src="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev169-122.png" alt="Dev169 Tiberium field and weapon HUD in Vita3K"></a><figcaption>Dev169 &middot; Vita3K &middot; Tiberium field</figcaption></figure>
-        <figure><a href="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev201-164.png"><img loading="lazy" src="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev201-164.png" alt="Dev201 multiplayer interior and weapon HUD in Vita3K"></a><figcaption>Dev201 &middot; Vita3K &middot; Multiplayer interior</figcaption></figure>
-      </div>
-      <p>The <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/HISTORICAL_SCREENSHOT_TIMELINE.md">full screenshot timeline</a> covers 108 numbered builds plus A3.1, with each build's world, cinematic, menu, and loading captures grouped together. It includes recovered physical PS Vita and PSTV captures. Images show historical development states, not a controlled performance comparison.</p>
-      <h2>Dev204 LiveArea in Vita3K</h2>
-      <p>This historical Dev204 capture shows the installed title presentation, not a mockup or a physical Vita screenshot. The R/V art is independently authored for this port; it does not reuse an EA or Westwood logo. See <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/BRANDING.md">artwork and provenance</a>.</p>
-      <figure><a href="dev204-livearea.png"><img src="dev204-livearea.png" alt="Dev204 LiveArea in Vita3K showing R/V mark, Start gate, and A3.5-dev204 label"></a><figcaption>Vita3K title screen, Dev204. Physical Vita appearance remains unverified.</figcaption></figure>
-      <h2>Dev202 Practice in Vita3K</h2>
-      <p>This 35-second window recording has no audio track. It shows a bounded Practice spawn and movement check, not a complete match or physical Vita performance result. The capture run was deliberately stopped afterward.</p>
-      <video controls preload="metadata" poster="dev202-practice-gameplay.png">
-        <source src="dev202-practice-vita3k-silent.mp4" type="video/mp4">
-        Your browser does not support HTML5 video. Download the MP4 from this page instead.
-      </video>
-      <p><a href="dev202-practice-vita3k-silent.mp4">Download the silent Dev202 MP4</a> &middot; SHA-256: <code>4e07cddc0d42911ad2f2cd5a81d05a32057e75c5c0938f5a54eb718286478899</code></p>
-      <div class="captures">
-        <figure><a href="dev202-main-menu.png"><img src="dev202-main-menu.png" alt="Dev202 original main menu in Vita3K"></a><figcaption>Original main menu</figcaption></figure>
-        <figure><a href="dev202-practice-loading.png"><img src="dev202-practice-loading.png" alt="Dev202 original Practice loading screen in Vita3K"></a><figcaption>Practice loading, backdrop 96</figcaption></figure>
-        <figure><a href="dev202-practice-gameplay.png"><img src="dev202-practice-gameplay.png" alt="Dev202 Skirmish00 Practice world and HUD in Vita3K"></a><figcaption>Skirmish00 world and HUD</figcaption></figure>
-      </div>
-      <h2>Historical Dev87 physical M00 recording</h2>
-      <p>This historical M00 clip shows Dev87. The original recording and its artifact identity are preserved.</p>
-      <p class="notice">Physical evidence only. This recording demonstrates a returned Dev87 M00 session; it does not accept the failed menu text, HUD text, dialogue, intro A/V, performance, or lifecycle gates.</p>
-      <video controls preload="metadata" poster="dev87-m00-poster.png">
-        <source src="RenegadeVita-A3.5-dev87-physical-M00.mp4" type="video/mp4">
-        Your browser does not support HTML5 video. Download the MP4 from this page instead.
-      </video>
-      <p><a href="RenegadeVita-A3.5-dev87-physical-M00.mp4">Download the full MP4</a></p>
-      <ul>
-        <li>Device source: <code>ux0:/video/eg/2026-08-31_004224.mp4</code></li>
-        <li>Duration: 200.917333 seconds; H.264/AAC; 640×368</li>
-        <li>File size: 44,746,182 bytes</li>
-        <li>SHA-256: <code>e6f10ac1add71090bfa83246f4829b668d2d7629f25e5c0f3dfd1eb09ea44aaf</code></li>
-      </ul>
-      <footer>
-        <a href="https://hits.sh/thegh0stship.github.io/RenegadeVita/" aria-label="View Renegade Vita visitor statistics"><img src="https://hits.sh/thegh0stship.github.io/RenegadeVita.svg?label=visitors&amp;color=d4473c&amp;labelColor=38474a" alt="Renegade Vita visitor count" width="110" height="20"></a>
-      </footer>
-    </main>
-  </body>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101416">
+<meta name="description" content="Download Renegade Vita for PS Vita and PSTV. Install the experimental native ARM port of Command &amp; Conquer: Renegade with your own PC files. Read physical campaign results.">
+<title>Renegade Vita • PS Vita and PSTV download &amp; setup</title>
+<link rel="canonical" href="https://thegh0stship.github.io/RenegadeVita/">
+<meta property="og:title" content="Renegade Vita • Native PS Vita &amp; PSTV port">
+<meta property="og:description" content="Get the experimental campaign build, verify the package and follow hardware testing.">
+<meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/dev204-icon.png">
+<link rel="icon" href="dev204-icon.png">
+<link rel="stylesheet" href="site.css">
+<script defer src="verify.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="#main"><img src="dev204-icon.png" width="42" height="42" alt="">Renegade Vita</a>
+<a href="#install">Install</a><a href="#controls">Controls</a><a href="#progress">Progress</a><a href="#footage">Footage</a>
+<a class="github" href="https://github.com/TheGh0stShip/RenegadeVita">GitHub ↗</a>
+</nav></header>
+<main id="main">
+<section class="hero">
+<div class="wrap hero-grid">
+<div class="intro">
+<p class="eyebrow"><i></i> Native ARM &nbsp; / &nbsp; PS Vita + PSTV</p>
+<h1>Renegade <span>Vita</span></h1>
+<p class="lead">Command &amp; Conquer: Renegade on the original EA/Westwood engine. Bring your own PC game files to play the experimental campaign build.</p>
+<div class="actions"><a id="download" class="button" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg> Download VPK</a><a href="#install">Setup guide ↓</a></div>
+<p class="meta">Latest published build: A3.5-dev265 <span>· 5.73 MiB</span></p>
+</div>
+<figure class="feature"><a href="#footage" aria-label="Go to historical physical Vita gameplay video"><img src="dev87-m00-poster.png" width="960" height="544" alt="First-person view of the industrial courtyard on physical Vita"><span class="play">▶ &nbsp; Watch footage</span></a><figcaption>Physical Vita &nbsp; / &nbsp; M00 &nbsp; / &nbsp; Historical Dev87</figcaption></figure>
+</div></section>
+<div class="notice"><div class="wrap"><strong>Campaign test build</strong><span>Players have reached Armored Assault (M02). Later missions and steady frame rates remain unverified.</span><a href="#progress">Test results ↓</a></div></div>
+<section class="wrap block" id="install">
+<p class="eyebrow">01 &nbsp; / &nbsp; Installation</p><h2>Set up your Vita</h2>
+<div class="split">
+<div><ol class="steps">
+<li><h3>Back up your saves</h3><p>Keep your existing package and copy <code>ux0:data/renegade/user/</code> somewhere safe before updating. The full port and the <a href="https://github.com/TheGh0stShip/Renegade-Vita-Demo">tutorial demo</a> need different data sets.</p></li>
+<li><h3>Copy your retail files</h3><p>Copy the complete <strong>Data</strong> folder, including Movies, unchanged. Place both loose fonts beside Data. Stock Steam files work without TT or W3DHub.</p>
+<pre>ux0:data/renegade/retail/
+├── 54251___.TTF
+├── ARI_____.TTF
+└── Data/
+    ├── Movies/
+    └── … all original files</pre></li>
+<li><h3>Install with VitaShell</h3><p>Confirm <code>ur0:/data/libshacccg.suprx</code> is present. Copy the verified VPK to your device, install it and open Single Player.</p></li></ol>
+<a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md">Full instructions and CD edition notes ↗</a></div>
+<aside class="panel"><p class="eyebrow">Package check</p><h3>Verify your download</h3>
+<p>Choose your dev265 VPK to compare its SHA-256 with the published digest. The file stays on your device.</p>
+<div id="checker" hidden><label for="package">Select the downloaded VPK</label><input id="package" type="file" accept=".vpk"><output for="package" id="result" aria-live="polite"></output></div>
+<p class="meta">Expected SHA-256</p>
+<code id="digest">b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e</code>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk.sha256">Checksum file</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265">Release notes</a></p>
+<p class="meta">Title ID &nbsp; RNEGA3101</p>
+</aside></div></section>
+<section class="wrap block" id="controls"><p class="eyebrow">02 &nbsp; / &nbsp; Field guide</p><h2>Controls</h2>
+<div class="bindings"><div><kbd>Left stick</kbd><span>Move and strafe</span></div>
+<div><kbd>Right stick</kbd><span>Look around</span></div>
+<div><kbd>R / L</kbd><span>Primary / secondary fire</span></div>
+<div><kbd>Triangle</kbd><span>Use, interact or climb</span></div>
+<div><kbd>Cross</kbd><span>Jump or confirm</span></div>
+<div><kbd>Circle</kbd><span>Crouch or go back</span></div>
+<div><kbd>Square</kbd><span>Reload</span></div>
+<div><kbd>D-pad ← →</kbd><span>Cycle weapons</span></div>
+<div><kbd>Start</kbd><span>Open EVA in campaign</span></div>
+<div><kbd>Select + Square</kbd><span>Quicksave</span></div></div>
+<p>Seeing “Press E” at a ladder? Press <strong>Triangle</strong> and use the left stick. &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md">All controls ↗</a></p></section>
+<section class="wrap block" id="progress"><p class="eyebrow">03 &nbsp; / &nbsp; Hardware reports</p><h2>What works today</h2>
+<p>December 17, 2026 &nbsp; · &nbsp; Dev265 is the public download. Later builds below are development tests.</p>
+<div class="history">
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV265_PHYSICAL_CAMPAIGN.md">Dev265 · Physical Vita ↗</a><h3>Through M01</h3><p>The tester completed M13 and M01, reached M02 and made a quicksave. Expect speech and combat hitches, vehicle audio gaps and a missing waterfall effect.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV269_PHYSICAL_CAMPAIGN.md">Dev269 · Campaign ↗</a><h3>M02 reload</h3><p>A quicksave resumed in Armored Assault. Frame spikes and intermittent silence persisted. The tester stopped before the scientists.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV282_PHYSICAL_STARTUP.md">Dev282 · Startup ↗</a><h3>Menu and Quit</h3><p>Both opening movies finished, the menu opened and Quit exited cleanly. The new <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV282_SQUAD_MOVEMENT.md">squad movement changes</a> still need gameplay testing.</p></article>
+</div>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Detailed evidence</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose">Report a problem</a></p>
+</section>
+<section class="wrap block" id="footage"><p class="eyebrow">04 &nbsp; / &nbsp; Archive</p><h2>Gameplay footage</h2>
+<p>These recordings show earlier builds. Full Practice gameplay and physical Vita acceptance remain open.</p>
+<div class="movies">
+<figure><video controls playsinline preload="none" poster="dev87-m00-poster.png" aria-label="Historical physical Vita M00 recording"><source src="RenegadeVita-A3.5-dev87-physical-M00.mp4" type="video/mp4"></video>
+<figcaption>Dev87 · Physical Vita · M00 &nbsp; <a href="RenegadeVita-A3.5-dev87-physical-M00.mp4">MP4 ↓</a></figcaption></figure>
+<figure><video controls playsinline preload="none" poster="dev202-practice-gameplay.png" aria-label="Silent Vita3K Practice recording"><source src="dev202-practice-vita3k-silent.mp4" type="video/mp4"></video>
+<figcaption>Dev202 · Vita3K · Practice, no audio track &nbsp; <a href="dev202-practice-vita3k-silent.mp4">MP4 ↓</a></figcaption></figure></div>
+<details><summary>Earlier screenshots and releases</summary>
+<div class="gallery"><figure><a href="dev204-livearea.png"><img src="dev204-livearea.png" loading="lazy" alt="Dev204 LiveArea in Vita3K"></a><figcaption>Dev204 LiveArea in Vita3K</figcaption></figure><figure><a href="dev202-main-menu.png"><img src="dev202-main-menu.png" loading="lazy" alt="Dev202 main menu in Vita3K"></a><figcaption>Dev202 main menu in Vita3K</figcaption></figure><figure><a href="dev202-practice-loading.png"><img src="dev202-practice-loading.png" loading="lazy" alt="Dev202 Practice loading in Vita3K"></a><figcaption>Dev202 Practice loading in Vita3K</figcaption></figure></div>
+<p>The <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/HISTORICAL_SCREENSHOT_TIMELINE.md">screenshot timeline</a> covers 108 numbered builds plus A3.1. &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev205">Dev205</a> · <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev206">Dev206</a> · <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207">Dev207</a></p>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/issues/1">Issue #1 remains open</a> for CD setup feedback. See the installation guide before testing.</p>
+</details></section></main>
+<footer><div class="wrap"><div><strong>Renegade Vita</strong><p>Community source port. Retail game assets are excluded.</p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/LICENSE-NOTICE.md">License and EA terms</a> · <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/QUICKSTART.md">Build from source</a> · <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/MULTIPLAYER.md">Multiplayer</a> · <a href="https://github.com/TheGh0stShip/RenegadeVita">GitHub</a></div>
+<a href="https://hits.sh/thegh0stship.github.io/RenegadeVita/"><img loading="lazy" src="https://hits.sh/thegh0stship.github.io/RenegadeVita.svg?label=visitors&amp;color=d4473c&amp;labelColor=38474a" alt="Renegade Vita visitor count"></a></div></footer>
+</body></html>

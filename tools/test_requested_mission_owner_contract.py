@@ -45,6 +45,12 @@ class RequestedMissionOwnerContract(unittest.TestCase):
             self.assertIn('${RV_STAGE}/ww3d2/' + source, self.host)
 
     def test_original_loader_registration_and_particle_defaults(self):
+        host = (ROOT / 'tools/host_a30_definitions/a31_interactive_main.cpp').read_text()
+        def setup(source):
+            begin = source.index('asset_manager->Set_WW3D_Load_On_Demand(true)')
+            end = source.index('particle_lod_max_screen_sizes[lod]);', begin)
+            return re.sub(r'//[^\n]*|\s+', '', source[begin:end])
+        self.assertEqual(setup(host), setup(self.runtime))
         tokens = ('&_ParticleEmitterLoader', '&_SphereLoader', '&_RingLoader', '&_SoundRenderObjLoader')
         for token in tokens:
             self.assertEqual(self.runtime.count('Register_Prototype_Loader(' + token + ')'), 1)

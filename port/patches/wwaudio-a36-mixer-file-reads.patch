@@ -1,0 +1,93 @@
+--- a/SoundBuffer.cpp
++++ b/SoundBuffer.cpp
+@@ -209,34 +209,23 @@
+ 	WWPROFILE ("SoundBufferClass::Load_From_File");
+ 
+-	MMSLockClass lock;
+-
+-	// Assume failure
+-	bool retval = false;
+-
+-	// Start from scratch
+-	Free_Buffer ();
+-	Set_Filename (file.File_Name ());
+-
+-	// Open the file if necessary
+-	bool we_opened = false;
+-	if (file.Is_Open () == false) {
+-		we_opened = (file.Open () == TRUE);
+-	}
+-
+-	// Determine the size of the buffer
+-	m_Length = file.Size ();
+-	WWASSERT	(m_Length > 0L);
+-	if (m_Length > 0L) {
+-
+-		// Allocate a new buffer of the correct length and read the contents
+-		// of the file into the buffer
+-		m_Buffer = new unsigned char[m_Length];
+-		retval = bool(file.Read (m_Buffer, m_Length) == (int)m_Length);
+-
+-		// If we failed, free the buffer
+-		if (retval == false) {
+-			Free_Buffer ();
+-		}
+-		Determine_Stats (m_Buffer, m_Length);
++	// A MIX read can outlast several output buffers. Keep file I/O and
++	// temporary storage private, then publish the complete state under
++	// the original recursive Miles lock.
++	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
++	const int length = file.Size ();
++	unsigned char *data = length > 0 ? new unsigned char[length] : NULL;
++	const bool retval = data != NULL && file.Read (data, length) == length;
++	if (!retval) {
++		delete [] data;
++		data = NULL;
++	}
++
++	{
++		MMSLockClass lock;
++		Free_Buffer ();
++		Set_Filename (file.File_Name ());
++		m_Buffer = data;
++		m_Length = retval ? length : 0;
++		if (length > 0) Determine_Stats (m_Buffer, m_Length);
+ 	}
+ 
+@@ -368,23 +357,19 @@
+ 	WWPROFILE ("StreamSoundBufferClass::Load_From_File");
+ 
+-	MMSLockClass lock;
+-
+-	// Start from scratch
+-	Free_Buffer ();
+-	Set_Filename (file.File_Name ());
+-
+-	// Open the file if necessary
+-	bool we_opened = false;
+-	if (file.Is_Open () == false) {
+-		we_opened = (file.Open () == TRUE);
+-	}
+-
+-	m_Length = file.Size ();
+-
+-	// Allocate a new buffer of the correct length and read the contents
+-	// of the file into the buffer
++	// A MIX read can outlast several output buffers. Keep file I/O and
++	// temporary storage private, then publish the complete state under
++	// the original recursive Miles lock.
++	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
++	const int length = file.Size ();
+ 	unsigned char buffer[4096] = { 0 };
+ 	file.Read (buffer, sizeof (buffer));
+-	Determine_Stats (buffer, sizeof (buffer));
++
++	{
++		MMSLockClass lock;
++		Free_Buffer ();
++		Set_Filename (file.File_Name ());
++		m_Length = length;
++		Determine_Stats (buffer, sizeof (buffer));
++	}
+ 
+ 	// Close the file if necessary

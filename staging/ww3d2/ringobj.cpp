@@ -1538,11 +1538,11 @@ RingMeshClass::~RingMeshClass(void)
 void RingMeshClass::Free(void)
 {
 
-	if (vtx)				delete vtx;
-	if (orig_vtx)		delete orig_vtx;
-	if (vtx_normal)	delete vtx_normal;
-	if (vtx_uv)			delete vtx_uv;
-	if (tri_poly)		delete tri_poly;
+	if (vtx)				delete [] vtx;
+	if (orig_vtx)		delete [] orig_vtx;
+	if (vtx_normal)	delete [] vtx_normal;
+	if (vtx_uv)			delete [] vtx_uv;
+	if (tri_poly)		delete [] tri_poly;
 
 	vtx			= NULL;
 	orig_vtx		= NULL;

@@ -62,7 +62,7 @@ print('MIX_TEXT_JSON:'+json.dumps(rows))
     roots=[args.retail_root.resolve()]+[(args.work/name).resolve() for name in ('user','cache','mods')]
     for root in roots[1:]: root.mkdir(parents=True,exist_ok=True)
     result=subprocess.run(['gdb','-q','-batch','-ex','set debuginfod enabled off',
-       '-ex','set pagination off','-ex','break a31_interactive_main.cpp:1182',
+       '-ex','set pagination off','-ex','break a31_interactive_main.cpp:1188',
        '-ex','run '+' '.join(shlex.quote(str(root)) for root in roots)+' '+shlex.quote(args.level_mix),
        '-ex','python exec('+repr(script)+')',
        str(args.binary.resolve())],capture_output=True,text=True,timeout=180,

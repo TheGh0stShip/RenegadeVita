@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 299,
+  "modules": 300,
   "lanes": {
    "pure": 182,
    "retail": 3,
    "artifact": 6,
    "compiled": 41,
-   "sanitizer": 67,
+   "sanitizer": 68,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 293
+   "unittest": 294
   },
   "tags": {
-   "compiles-host-c++": 108,
+   "compiles-host-c++": 109,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -28,12 +28,12 @@
    "needs-build-artifact": 10,
    "needs-module:yaml": 1,
    "needs-retail-data": 5,
-   "needs-upstream": 41,
+   "needs-upstream": 42,
    "optional-build-artifact": 3,
    "override": 3,
    "pure-python": 182,
    "runs-build-script": 2,
-   "sanitizer": 67,
+   "sanitizer": 68,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -3496,6 +3496,21 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_wwaudio_mixer_file_reads.py": {
+   "module": "tools.test_wwaudio_mixer_file_reads",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_wwmath_arm_equivalence.py": {

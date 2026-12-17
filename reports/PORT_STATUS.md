@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev264 — 2026-12-16
+
+Dev263 moved sound storage reads outside the mixer lock. Dev264 repaired ring and sphere cleanup and aligned host effect loaders with Vita. See DEV264_AUDIO_EFFECTS.md.
+A3.1.4 remains the accepted physical M00 baseline. The dev259 physical run ended.
+
 ## A3.5-dev262 — 2026-12-16
 
 Dev262 restores the original Quit confirmation and shares the menu

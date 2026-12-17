@@ -1,4 +1,93 @@
 {
+  "dev264_20261216": {
+    "candidate": "A3.5-dev264",
+    "arm_steps": 697,
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "5d1e67b13039db9608fdfea3bb4a2468a309fdf52ced50dd125f6c8d4265d42f",
+    "patch_inventory_sha256": "7e2c93dea737cd97c4f9b582a186b81cbcedcb5c6f5107d917c7570a19b33875",
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "retail_free_host": {
+      "asan_ubsan": 74
+    },
+    "integrated_host_log": "retained dev211",
+    "linked_script_factories": 1636,
+    "linked_script_slots": 40900,
+    "script_link_sha256": "686adde079ed6599333930b34febb9179ce62de148aa1447a93f3c6bea35034b",
+    "elf_sha256": "2b5e28db0ace1d4a2ea7e25cb6dffb55291cea0fa05e0095f7eb8689f26ac1b9",
+    "map_sha256": "b13c0ca92084d9b290642713f695f01943653092df29ce28bff62af02e45938f",
+    "vpk_sha256": "b7f68000c4bea8db0f1f1b4bac108d9847451c4fe81b1d45b6e29ce9c9a1e52e",
+    "self_sha256": "2784d240072425acbd018a764d4133f0be4ab4a92d3854073af7283179f4ce0d",
+    "manifest": "A3.5-dev264-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "DEV264_NOT_DEPLOYED",
+    "ordered_patches": 652,
+    "python_contracts": 1691,
+    "dev259_physical": {
+      "candidate": "A3.5-dev259",
+      "M13_to_M01": true,
+      "M01_session_frames": 20309,
+      "M02": false,
+      "exit": "M01_SHUTDOWN_THEN_MANUAL_LIVEAREA_CLOSE",
+      "accepted": false
+    },
+    "host_m01_intro_frames_per_cycle": 1800,
+    "host_m01_effect_cycles": 2
+  },
+  "dev263_20261216": {
+    "candidate": "A3.5-dev263",
+    "arm_steps": 697,
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "fc808e80182d847ee2951e95bf4812ecae3dddbae2fe6bd1d2fc3d7d1471e80b",
+    "patch_inventory_sha256": "1304f1b71ee958c0a175f4e470e1280610d44770b56fa77ea43e1a68257667e3",
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "retail_free_host": {
+      "asan_ubsan": 74
+    },
+    "integrated_host_log": "retained dev211",
+    "linked_script_factories": 1636,
+    "linked_script_slots": 40900,
+    "script_link_sha256": "a36a56f520935ee11c3c0781564de5fa27601d0c20bff7bdabe5df5da795d059",
+    "elf_sha256": "430f093b0c77608bbb98c7773a3c01120daa99201ea39f3384082a5c9eba4bc0",
+    "map_sha256": "fd544216ca264f64654dc339c449ffbf119ac0565cab78f2c41f843c12403208",
+    "vpk_sha256": "901977a99a7e2b8d5453e9672d04cff509743a0db1800a8ed5926539828d2907",
+    "self_sha256": "bd6b6d924de94dfee35541bae9df64a0c862b7480a3f37d5f54eaefcc1904d72",
+    "manifest": "A3.5-dev263-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "DEV263_NOT_DEPLOYED",
+    "ordered_patches": 651,
+    "python_contracts": 1691,
+    "dev259_physical": {
+      "candidate": "A3.5-dev259",
+      "M13_to_M01": true,
+      "M01_session_frames": 20309,
+      "M02": false,
+      "exit": "M01_SHUTDOWN_THEN_MANUAL_LIVEAREA_CLOSE",
+      "accepted": false
+    },
+    "host_m01_intro_frames_per_cycle": 1800,
+    "python_contracts_result": "1690 passed, stale manifest failed and passed focused rerun",
+    "host_fx_extra": "ring array release mismatch and sphere leak, superseded by dev264"
+  },
   "dev262_20261216": {
     "candidate": "A3.5-dev262",
     "arm_steps": 697,

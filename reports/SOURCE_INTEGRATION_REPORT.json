@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev262",
+  "milestone": "A3.5-dev264",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,7 +783,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 650,
+  "patch_count": 652,
   "mechanically_patched_upstream_files": 659,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -7732,6 +7732,25 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "sound3dhandle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a36-mixer-file-reads.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "a2443d0ea9cfa32f6ac6e1c77fa2256cb5b2263083928d1f7f233a365a923fa0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "SoundBuffer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-effect-release.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "fc30379b99449d08087b8ef3b8c6c718c762f4912a48a41149a0e2c9044e8bb0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ringobj.cpp",
+        "sphereobj.cpp"
       ]
     },
     {

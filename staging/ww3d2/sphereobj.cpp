@@ -231,6 +231,7 @@ SphereRenderObjClass::SphereRenderObjClass(const SphereRenderObjClass & src)
 SphereRenderObjClass::~SphereRenderObjClass()
 {
 	REF_PTR_RELEASE(SphereMaterial);
+	REF_PTR_RELEASE(SphereTexture);
 } // destructor
 
 /***********************************************************************************************

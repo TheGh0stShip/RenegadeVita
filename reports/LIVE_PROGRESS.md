@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev264 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev263 moved sound storage reads outside the mixer lock. Dev264 repaired ring and sphere cleanup and aligned host effect loaders with Vita. See DEV264_AUDIO_EFFECTS.md.
+74 sanitizer probes, 1,691 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev264 deployment.
+
+Check authored effect paths and medium tank materials.
+
 ## Dev262 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

@@ -1,0 +1,19 @@
+--- a/ringobj.cpp
++++ b/ringobj.cpp
+@@ -1541,5 +1541,5 @@
+-	if (vtx)				delete vtx;
+-	if (orig_vtx)		delete orig_vtx;
+-	if (vtx_normal)	delete vtx_normal;
+-	if (vtx_uv)			delete vtx_uv;
+-	if (tri_poly)		delete tri_poly;
++	if (vtx)				delete [] vtx;
++	if (orig_vtx)		delete [] orig_vtx;
++	if (vtx_normal)	delete [] vtx_normal;
++	if (vtx_uv)			delete [] vtx_uv;
++	if (tri_poly)		delete [] tri_poly;
+--- a/sphereobj.cpp
++++ b/sphereobj.cpp
+@@ -233,2 +233,3 @@
+ 	REF_PTR_RELEASE(SphereMaterial);
++	REF_PTR_RELEASE(SphereTexture);
+ } // destructor

@@ -2069,6 +2069,14 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 # arms it for one simulation frame.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-bench-camera.patch"
+# Redirect active squad orders and release cover when movement fails.
+test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "0ab24f9cbf53bceeef0e26b6cc0ca1e5cbb975c5f36ef1caacf27529ef586338"
+test "$(sha256sum "$rv_stage/combat/cover.cpp" | cut -d' ' -f1)" = "e78d1905229551d27384cd55e2782c682f3715a583041796508663a9d427eaac"
+test "$(sha256sum "$rv_stage/combat/soldierobserver.cpp" | cut -d' ' -f1)" = "387618f023461b8c032fb410346c47ffebea19b78218b8f225dd28f6b61bed68"
+test "$(sha256sum "$rv_stage/scripts/Mission02.cpp" | cut -d' ' -f1)" = "27eb945f0079a77719c2fef8750287a9c501b2a8dfa963f5bf14fec3e8686293"
+test "$(sha256sum "$rv_stage/scripts/MissionDemo.cpp" | cut -d' ' -f1)" = "49f218e09c014e7752fd36d5c8bba17e4c246600248cfce61f36486e8e3fff04"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-squad-movement.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

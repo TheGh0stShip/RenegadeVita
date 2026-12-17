@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev282 — 2026-12-17
+
+Dev282 restores M02 home orders, redirects active escort movement and frees abandoned cover. See DEV282_SQUAD_MOVEMENT.md. Dev269 remains the latest physical run.
+
 ## A3.5-dev281 — 2026-12-17
 
 Dev281 fixes innate soldiers retaining dead targets over living opponents. See DEV281_NPC_TARGETING.md. Dev269 remains the latest physical run.

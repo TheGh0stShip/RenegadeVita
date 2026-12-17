@@ -965,6 +965,41 @@ public:
 		return ;
 	}
 
+	// A script may redirect a running action without changing its owner.
+	// Keep authored waypaths and refresh a dynamic path only on a new goal.
+	bool Modify_Movement( const SafeActionParamsStruct & parameters )
+	{
+		SafeActionParamsStruct & current = Action->Get_Parameters();
+		bool changed = false;
+		if ( current.WaypathID == 0 && parameters.MoveArrivedDistance < DONT_MOVE_ARRIVED_DIST ) {
+			const bool follow = parameters.MoveObjectRef.Get_Ptr() != NULL;
+			changed = follow != UseMoveObject ||
+				current.MoveObjectRef.Get_Ptr() != parameters.MoveObjectRef.Get_Ptr() ||
+				(!follow && current.MoveLocation != parameters.MoveLocation);
+			current.MoveObjectRef = parameters.MoveObjectRef;
+			UseMoveObject = follow;
+			if ( !follow ) current.MoveLocation = parameters.MoveLocation;
+			if ( changed ) FirstCall = true;
+		}
+		current.MoveObjectOffset = parameters.MoveObjectOffset;
+		current.MoveSpeed = parameters.MoveSpeed;
+		current.MoveArrivedDistance = parameters.MoveArrivedDistance;
+		current.MoveBackup = parameters.MoveBackup;
+		current.MoveFollow = parameters.MoveFollow;
+		current.MoveCrouched = parameters.MoveCrouched;
+		current.ShutdownEngineOnArrival = parameters.ShutdownEngineOnArrival;
+		current.MovePathfind = parameters.MovePathfind;
+		return changed;
+	}
+
+	virtual void Modify_Parameters( const SafeActionParamsStruct & parameters, bool modify_move, bool )
+	{
+		// Dock and conversation actions own their destinations.
+		if ( modify_move && &Get_Factory() == &_GotoActionCodeClassFactory ) {
+			Modify_Movement( parameters );
+		}
+	}
+
 	virtual	bool	Is_Busy( void )
 	{
 		return ( PathAction.Get_State () != PathActionClass::STATE_FINISHED );
@@ -1611,7 +1646,7 @@ Clip_Point (Vector3 *point, const AABoxClass &box)
 			Update_Move_Location();
 		}
 
-		if ( FirstCall ) {
+		if ( FirstCall && !Is_Busy() ) {
 			Initialize_Path();
 			FirstCall = false;
 		}
@@ -2024,25 +2059,14 @@ public:
 			Action->Get_Parameters().AttackForceFire		= parameters.AttackForceFire;
 		}
 
-		if ( modify_move ) {
-			Action->Get_Parameters().MoveObject				= parameters.MoveObject;
-			Action->Get_Parameters().MoveObjectOffset		= parameters.MoveObjectOffset;
-			Action->Get_Parameters().MoveSpeed				= parameters.MoveSpeed;
-			Action->Get_Parameters().MoveArrivedDistance	= parameters.MoveArrivedDistance;
-			Action->Get_Parameters().MoveBackup				= parameters.MoveBackup;
-			Action->Get_Parameters().MoveFollow				= parameters.MoveFollow;
-			Action->Get_Parameters().MoveCrouched			= parameters.MoveCrouched;
-			Action->Get_Parameters().ShutdownEngineOnArrival = parameters.ShutdownEngineOnArrival;
-			Action->Get_Parameters().MovePathfind			= parameters.MovePathfind;
+		if ( modify_move && Modify_Movement( parameters ) ) {
+			HasArrived = false;
 		}
-
-
-		//
-		//	Reset some of the internal flags
-		//
-		UseAttackObject	= (parameters.AttackObjectRef.Get_Ptr() != NULL);
-		IsBlocked			= false;
-		CheckBlockedTimer	= 0;
+		if ( modify_attack ) {
+			UseAttackObject = (parameters.AttackObjectRef.Get_Ptr() != NULL);
+			IsBlocked = false;
+			CheckBlockedTimer = 0;
+		}
 		return ;
 	}
 

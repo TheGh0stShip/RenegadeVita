@@ -154,6 +154,7 @@ SoldierObserverClass::~SoldierObserverClass( void )
 */
 void	SoldierObserverClass::Release_Cover_Position( void )
 {
+	CoveredAttack = false;
 	if ( CoverPosition != NULL ) {
 		CoverManager::Release_Cover( CoverPosition );
 		CoverPosition = NULL;
@@ -381,6 +382,7 @@ void SoldierObserverClass::Timer_Expired(GameObject* obj, int timer_id)
 void SoldierObserverClass::Killed(GameObject* obj, GameObject* killer)
 {
 //	Debug_Say(("Innate soldier [%d] killed by [%d]\n", obj->Get_ID(), killer ? killer->Get_ID() : -1));
+	Release_Cover_Position();
 }
 
 
@@ -583,6 +585,11 @@ void	SoldierObserverClass::Custom( GameObject * obj, int type, int param, GameOb
 void SoldierObserverClass::Action_Complete( GameObject * obj, int action_id, ActionCompleteReason complete_reason )
 {
 	if ( action_id == INNATE_ACTION_ID ) {
+		if ( complete_reason == ACTION_COMPLETE_PATH_BAD_START ||
+				complete_reason == ACTION_COMPLETE_PATH_BAD_DEST ||
+				complete_reason == ACTION_COMPLETE_MOVE_NO_PROGRESS_MADE ) {
+			Release_Cover_Position();
+		}
 		SubStateString += "\nComplete";
 	//	ActionTimer = MIN( ActionTimer, 10 );		// When he completes, only stay in the action state for 5 more seconds
 
@@ -598,6 +605,7 @@ void SoldierObserverClass::Action_Complete( GameObject * obj, int action_id, Act
 
 		if (	complete_reason == ACTION_COMPLETE_NORMAL ||
 				complete_reason == ACTION_COMPLETE_PATH_BAD_START ||
+				complete_reason == ACTION_COMPLETE_MOVE_NO_PROGRESS_MADE ||
 				complete_reason == ACTION_COMPLETE_PATH_BAD_DEST )
 		{
 			if ( complete_reason == ACTION_COMPLETE_PATH_BAD_DEST ) {
@@ -1245,6 +1253,10 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 	Vector3 current_position;
 	soldier->Get_Position(&current_position);
 
+	// Check the threat direction before issuing any movement order.
+	if ( CoverPosition && !CoverManager::Is_Cover_Safe( CoverPosition, enemy_pos ) ) {
+		Release_Cover_Position();
+	}
 	if ( CoverPosition != NULL ) {
 		if ( CoveredAttack == true ) {
 			SubStateString = "Return to Cover";
@@ -1270,14 +1282,6 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 		}
 	}
 
-	if ( CoverPosition != NULL ) {
-		if ( !CoverManager::Is_Cover_Safe( CoverPosition, enemy_pos ) ) {
-			Release_Cover_Position();
-			CoveredAttack = false;
-			done = false;
-		}
-	}
-
 	float effective_range = 20;
 	if ( soldier->Get_Weapon() ) {
 		effective_range = soldier->Get_Weapon()->Get_Effective_Range();
@@ -1297,6 +1301,7 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 	}
 
 	if ( FreeRandom.Get_Float() < Aggressiveness && !IsStationary ) {	// Charge Attack
+		Release_Cover_Position();
 		Vector3	pos;
 		enemy->Get_Position( &pos );
 		SubStateString = "Charge Attack";
@@ -1307,6 +1312,7 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 	}
 
 	if ( !done ) {
+		Release_Cover_Position();
 		Vector3	best_pos = current_position;
 		float best_distance = 100000;
 

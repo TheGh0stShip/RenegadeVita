@@ -1,0 +1,118 @@
+--- a/combat/action.cpp
++++ b/combat/action.cpp
+@@ -967,0 +968,35 @@
++	// A script may redirect a running action without changing its owner.
++	// Keep authored waypaths and refresh a dynamic path only on a new goal.
++	bool Modify_Movement( const SafeActionParamsStruct & parameters )
++	{
++		SafeActionParamsStruct & current = Action->Get_Parameters();
++		bool changed = false;
++		if ( current.WaypathID == 0 && parameters.MoveArrivedDistance < DONT_MOVE_ARRIVED_DIST ) {
++			const bool follow = parameters.MoveObjectRef.Get_Ptr() != NULL;
++			changed = follow != UseMoveObject ||
++				current.MoveObjectRef.Get_Ptr() != parameters.MoveObjectRef.Get_Ptr() ||
++				(!follow && current.MoveLocation != parameters.MoveLocation);
++			current.MoveObjectRef = parameters.MoveObjectRef;
++			UseMoveObject = follow;
++			if ( !follow ) current.MoveLocation = parameters.MoveLocation;
++			if ( changed ) FirstCall = true;
++		}
++		current.MoveObjectOffset = parameters.MoveObjectOffset;
++		current.MoveSpeed = parameters.MoveSpeed;
++		current.MoveArrivedDistance = parameters.MoveArrivedDistance;
++		current.MoveBackup = parameters.MoveBackup;
++		current.MoveFollow = parameters.MoveFollow;
++		current.MoveCrouched = parameters.MoveCrouched;
++		current.ShutdownEngineOnArrival = parameters.ShutdownEngineOnArrival;
++		current.MovePathfind = parameters.MovePathfind;
++		return changed;
++	}
++
++	virtual void Modify_Parameters( const SafeActionParamsStruct & parameters, bool modify_move, bool )
++	{
++		// Dock and conversation actions own their destinations.
++		if ( modify_move && &Get_Factory() == &_GotoActionCodeClassFactory ) {
++			Modify_Movement( parameters );
++		}
++	}
++
+@@ -1614,1 +1649,1 @@
+-		if ( FirstCall ) {
++		if ( FirstCall && !Is_Busy() ) {
+@@ -2027,19 +2062,8 @@
+-		if ( modify_move ) {
+-			Action->Get_Parameters().MoveObject				= parameters.MoveObject;
+-			Action->Get_Parameters().MoveObjectOffset		= parameters.MoveObjectOffset;
+-			Action->Get_Parameters().MoveSpeed				= parameters.MoveSpeed;
+-			Action->Get_Parameters().MoveArrivedDistance	= parameters.MoveArrivedDistance;
+-			Action->Get_Parameters().MoveBackup				= parameters.MoveBackup;
+-			Action->Get_Parameters().MoveFollow				= parameters.MoveFollow;
+-			Action->Get_Parameters().MoveCrouched			= parameters.MoveCrouched;
+-			Action->Get_Parameters().ShutdownEngineOnArrival = parameters.ShutdownEngineOnArrival;
+-			Action->Get_Parameters().MovePathfind			= parameters.MovePathfind;
+-		}
+-
+-
+-		//
+-		//	Reset some of the internal flags
+-		//
+-		UseAttackObject	= (parameters.AttackObjectRef.Get_Ptr() != NULL);
+-		IsBlocked			= false;
+-		CheckBlockedTimer	= 0;
++		if ( modify_move && Modify_Movement( parameters ) ) {
++			HasArrived = false;
++		}
++		if ( modify_attack ) {
++			UseAttackObject = (parameters.AttackObjectRef.Get_Ptr() != NULL);
++			IsBlocked = false;
++			CheckBlockedTimer = 0;
++		}
+--- a/combat/cover.cpp
++++ b/combat/cover.cpp
+@@ -144,1 +144,1 @@
+-	int best_dist = max_dist;
++	float best_dist = max_dist;
+--- a/combat/soldierobserver.cpp
++++ b/combat/soldierobserver.cpp
+@@ -156,0 +157,1 @@
++	CoveredAttack = false;
+@@ -383,0 +385,1 @@
++	Release_Cover_Position();
+@@ -585,0 +588,5 @@
++		if ( complete_reason == ACTION_COMPLETE_PATH_BAD_START ||
++				complete_reason == ACTION_COMPLETE_PATH_BAD_DEST ||
++				complete_reason == ACTION_COMPLETE_MOVE_NO_PROGRESS_MADE ) {
++			Release_Cover_Position();
++		}
+@@ -601,1 +608,2 @@
+-				complete_reason == ACTION_COMPLETE_PATH_BAD_DEST )
++				complete_reason == ACTION_COMPLETE_MOVE_NO_PROGRESS_MADE ||
++				complete_reason == ACTION_COMPLETE_PATH_BAD_DEST )
+@@ -1247,0 +1256,4 @@
++	// Check the threat direction before issuing any movement order.
++	if ( CoverPosition && !CoverManager::Is_Cover_Safe( CoverPosition, enemy_pos ) ) {
++		Release_Cover_Position();
++	}
+@@ -1273,8 +1284,0 @@
+-	if ( CoverPosition != NULL ) {
+-		if ( !CoverManager::Is_Cover_Safe( CoverPosition, enemy_pos ) ) {
+-			Release_Cover_Position();
+-			CoveredAttack = false;
+-			done = false;
+-		}
+-	}
+-
+@@ -1299,0 +1304,1 @@
++		Release_Cover_Position();
+@@ -1309,0 +1315,1 @@
++		Release_Cover_Position();
+--- a/scripts/Mission02.cpp
++++ b/scripts/Mission02.cpp
+@@ -3421,1 +3421,1 @@
+-		Vector3 my_home_point = Commands->Get_Position(obj);
++		my_home_point = Commands->Get_Position(obj);
+--- a/scripts/MissionDemo.cpp
++++ b/scripts/MissionDemo.cpp
+@@ -737,1 +737,1 @@
+-		Vector3 my_home_point = Commands->Get_Position(obj);
++		my_home_point = Commands->Get_Position(obj);

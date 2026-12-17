@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev282 — 2026-12-17
+
+After hardware approval compare M01 escorts, fresh M02 recalls and M08 patrols. Older saves may contain invalid home positions. The M04 mess hall reinforcement handler is unresolved.
+
 ## Dev281 — 2026-12-17
 
 Verify replacement attack timing, cover use and dialogue on M01 and M02 after device approval. Retail equivalence and the scripted AI gaps remain open.

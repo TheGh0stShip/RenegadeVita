@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev259 — 2026-12-16
+
+A remote gate poke without nearby listener callbacks stalled M01.
+The nearby route passed. Missing responders, normal play, autosave
+persistence, the dev197 freeze and dev236 save hang remain unverified.
+All 23 script items remain open. Only M13 and M01 host diagnostics
+are authorized.
+
 ## Dev258 — 2026-12-16
 
 A separate host handoff exposed reentrant score dialog destruction.

@@ -75,6 +75,7 @@ add_custom_command(
     --resource-h "${RV_UPSTREAM}/Code/Commando/resource.h"
     --dialog-resource-h "${RV_UPSTREAM}/Code/Commando/dialogresource.h"
     --out "${RV_A4_DIALOG_GENERATED}"
+    --campaign-dialogs
     --multiplayer-dialogs
   DEPENDS "${RV_ROOT}/tools/generate_wwui_dialog_templates.py"
     "${RV_UPSTREAM}/Code/Commando/chat.rc" "${RV_UPSTREAM}/Code/Commando/resource.h"
@@ -783,6 +784,7 @@ set(RV_A4_FRONTEND_RUNTIME_LINK_SOURCES
   ${RV_STAGE}/commando/gamemode.cpp
   ${RV_STAGE}/commando/movie.cpp
   ${RV_STAGE}/commando/campaign.cpp
+  ${RV_STAGE}/commando/scorescreen.cpp
   ${RV_STAGE}/commando/loadingscreen.cpp
   ${RV_STAGE}/commando/gameinitmgr.cpp
   ${RV_STAGE}/commando/combatgmode.cpp

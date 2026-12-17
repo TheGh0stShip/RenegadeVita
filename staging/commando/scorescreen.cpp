@@ -332,13 +332,16 @@ void
 ScoreScreenDialogClass::On_Destroy (void)
 {
 	MenuDialogClass::On_Destroy ();
-	if ( ScoreScreenActive ) {
-		ScoreScreenActive = false;
-		if (!ForcedTeardown) {
-			CampaignManager::Continue();
-		}
-	}
-	return ;
+}
+
+void ScoreScreenDialogClass::End_Dialog (void)
+{
+	// Continue deactivates Menu and flushes registered dialogs. Finish
+	// unregistering this screen first. The base call may delete this.
+	const bool advance = ScoreScreenActive && !ForcedTeardown;
+	ScoreScreenActive = false;
+	MenuDialogClass::End_Dialog ();
+	if (advance) CampaignManager::Continue();
 }
 
 

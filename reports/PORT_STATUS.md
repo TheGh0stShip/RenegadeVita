@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev259 — 2026-12-16
+
+Two sanitized Steam host diagnostics reached M02 selection through
+M13 and M01 with a single nearby gate interaction. The host supplied
+M13 timer events, M01 interactions and movie completion. No M02 load.
+See [the campaign handoff report](DEV259_CAMPAIGN_TRANSITIONS.md).
+A3.1.4 remains the accepted physical M00 baseline. Play beyond host diagnostics remains held.
+
 ## A3.5-dev258 — 2026-12-16
 
 Stock Steam M13 and M01 each ran two host startup and reload cycles.

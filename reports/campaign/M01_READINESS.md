@@ -1,5 +1,18 @@
 # M01 readiness (source/data evidence only)
 
+## Dev259 host correction, 2026-12-16
+
+The original audit below overstates independence from detention actors.
+The zero-delay gate completion check runs before prisoners_are_freed is
+set. In a nearby host interaction, three civilians received the 400005
+notification and a second check observed the updated flag. The same
+interaction injected from far away stalled. The native sound type now
+carries the complete event ID. The host reproduced the nearby route
+twice with the candidate scripts and reached M02 selection. A route
+with no responding prisoners remains open. The gate requires the site
+to be gone first, as noted later in the audit. See [the diagnostic
+scope](../DEV259_CAMPAIGN_TRANSITIONS.md).
+
 ## Dev254 escort events and archive search, 2026-12-16
 
 Compiling the original and staged Mission1.h event enums gave identical

@@ -79,6 +79,7 @@ public:
 	
 	void			On_Init_Dialog (void);
 	void			On_Destroy (void);
+	void			End_Dialog (void) override;
 	void			On_Command (int ctrl_id, int mesage_id, DWORD param);
 	static void	Set_Forced_Teardown (bool active);
 

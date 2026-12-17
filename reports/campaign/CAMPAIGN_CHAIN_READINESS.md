@@ -1,5 +1,13 @@
 # Campaign chain readiness (source + retail-data audit, 2026-10-07)
 
+## Dev259 host evidence, 2026-12-16
+
+The original score screen now advances after it unregisters. Two
+diagnostics exercised M13 to M01 and selected M02 with an autosave
+request. They used scripted triggers, supplied movie completion and
+stopped before loading M02. See [handoff evidence](../DEV259_CAMPAIGN_TRANSITIONS.md).
+Full gameplay and physical acceptance remain open.
+
 ## Dev257 correction, 2026-12-16
 
 The original audit below missed the early return inside Core_Shutdown.

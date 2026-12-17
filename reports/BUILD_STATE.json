@@ -1,4 +1,54 @@
 {
+  "dev259_20261216": {
+    "candidate": "A3.5-dev259",
+    "arm_steps": 697,
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "5ee4f207f7682e29d0f52515116c4801a440e5d9642a5dc0d2940459c24b9bbf",
+    "patch_inventory_sha256": "d5c14330079b77c69b3676231c3b169ed7bf1948dc1ba3c71f7e0f3451cca57e",
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "retail_free_host": {
+      "asan_ubsan": 74
+    },
+    "integrated_host_log": "retained dev211",
+    "linked_script_factories": 1636,
+    "linked_script_slots": 40900,
+    "script_link_sha256": "63dcaf4884cc123e0377d33d8c7b8549b520ec2eaf54c7b6a4a2d40835a0809c",
+    "elf_sha256": "6219ed163ca2c6a1fd13eccc48ec8ce1cd598abd9f52984ba011313eae73726c",
+    "map_sha256": "0df1d92088ba5d898f37c130434ff45a5f9075776f6607a264a991b354cc74f9",
+    "vpk_sha256": "614014a419b37b976b33090f797e5db6bb29012d315277c391b356973281950b",
+    "self_sha256": "456f91c30d91fe9f8c50f2a09271548b0ba99f22bfa0fbcca7b6b4afaea78821",
+    "manifest": "A3.5-dev259-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "M13_M01_HOST_DIAGNOSTICS_ONLY",
+    "ordered_patches": 650,
+    "python_contracts": 1690,
+    "stock_steam_host": {
+      "cycles_per_mission": 2,
+      "M13_frames_per_cycle": 5000,
+      "M01_frames_per_cycle": 1800,
+      "audio_decode_failures": 0,
+      "host_sha256": "4c8eb4fe8ac40933a55f2e83f695dc81fc19d2871f09cec137f2074e0343d21f",
+      "transition_diagnostic": {
+        "m13_to_m01_state_bytes": 20,
+        "nearby_gate_runs_to_m02_selection": 2,
+        "forced_close_kept_current_level": true,
+        "distant_gate_no_followup": true,
+        "m02_loaded": false,
+        "manual_movie_completion": true,
+        "full_playthrough": false
+      }
+    }
+  },
   "dev258_20261216": {
     "candidate": "A3.5-dev258",
     "arm_steps": 697,

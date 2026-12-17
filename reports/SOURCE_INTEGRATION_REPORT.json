@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev258",
+  "milestone": "A3.5-dev259",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 648,
-  "mechanically_patched_upstream_files": 655,
+  "patch_count": 650,
+  "mechanically_patched_upstream_files": 659,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1277,6 +1277,8 @@
     "patch-target/a4-post-movie-mainmenu-hardening.patch/commando/renegadedialogmgr.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menubackdrop.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menudialog.cpp",
+    "patch-target/campaign-a35-logical-sound-id.patch/combat/combatsound.h",
+    "patch-target/campaign-a35-logical-sound-id.patch/scripts/combatsound.h",
     "patch-target/campaign-a35-retail-load-widths.patch/combat/savegame.cpp",
     "patch-target/campaign-a35-retail-load-widths.patch/combat/soldier.cpp",
     "patch-target/campaign-a35-retail-load-widths.patch/combat/vehicle.cpp",
@@ -1309,6 +1311,8 @@
     "patch-target/commando-a35-purchase-bounds.patch/combat/purchasesettings.h",
     "patch-target/commando-a35-purchase-bounds.patch/combat/teampurchasesettings.h",
     "patch-target/commando-a35-purchase-bounds.patch/commando/vendor.cpp",
+    "patch-target/commando-a35-score-advance-after-close.patch/commando/scorescreen.cpp",
+    "patch-target/commando-a35-score-advance-after-close.patch/commando/scorescreen.h",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gamedata.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gameoptionsevent.cpp",
     "patch-target/commando-a36-direct-ip-frontend-dialog.patch/commando/dlgmainmenu.cpp",
@@ -7920,6 +7924,26 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwui/dropdownctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-score-advance-after-close.patch",
+      "stage_directory": "",
+      "sha256": "3be503b9c5b404962ad574a0d9d1757a1486e21ac2ea7a6572b802be4a1c1447",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/scorescreen.h",
+        "commando/scorescreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/campaign-a35-logical-sound-id.patch",
+      "stage_directory": "",
+      "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/combatsound.h",
+        "scripts/combatsound.h"
       ]
     }
   ],

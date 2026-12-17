@@ -1,0 +1,32 @@
+--- a/combat/combatsound.h
++++ b/combat/combatsound.h
+@@ -51,5 +51,7 @@
+ **
+ */
+-typedef enum {
++// Logical sounds also carry mission-defined uint32 event IDs (e.g.
++// M01 gate notifications 400004 and 400005), beyond the named values.
++typedef enum : unsigned int {
+ 	SOUND_TYPE_NONE,
+ 	SOUND_TYPE_OLD_WEAPON,
+@@ -72,3 +74,4 @@
+ } CombatSoundType;
++static_assert(sizeof(CombatSoundType) == 4, "Logical sound IDs require 32 bits");
+ 
+ /*
+--- a/scripts/combatsound.h
++++ b/scripts/combatsound.h
+@@ -51,5 +51,7 @@
+ **
+ */
+-typedef enum {
++// Logical sounds also carry mission-defined uint32 event IDs (e.g.
++// M01 gate notifications 400004 and 400005), beyond the named values.
++typedef enum : unsigned int {
+ 	SOUND_TYPE_NONE,
+ 	SOUND_TYPE_OLD_WEAPON,
+@@ -72,3 +74,4 @@
+ } CombatSoundType;
++static_assert(sizeof(CombatSoundType) == 4, "Logical sound IDs require 32 bits");
+ 
+ /*

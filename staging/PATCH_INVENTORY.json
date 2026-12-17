@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "e0dbdbb6ee57fd3bcc1b228f1cc92d5af8768a9727d5f224953aa72363d7d3d3",
-  "patch_count": 648,
+  "stage_script_sha256": "b2e8012da16ddabb4c425fd7ab2768293b92befd7d7d780e57004bcafa523b79",
+  "patch_count": 650,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3243,7 +3243,17 @@
       "path": "port/patches/wwui-a35-dropdown-cell-height.patch",
       "stage_directory": "",
       "sha256": "773a95919c9fd2e2e39ebc24c8c9d82d55f7416f2723a4650f828ff06abd4d5a"
+    },
+    {
+      "path": "port/patches/commando-a35-score-advance-after-close.patch",
+      "stage_directory": "",
+      "sha256": "3be503b9c5b404962ad574a0d9d1757a1486e21ac2ea7a6572b802be4a1c1447"
+    },
+    {
+      "path": "port/patches/campaign-a35-logical-sound-id.patch",
+      "stage_directory": "",
+      "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "423023d4d21708225d7e96b312772f048beb25256d96826101f4a3e71870b358"
+  "registry_sha256": "3bfb1782a8c9927b052b638f56ff46e1bd2a87c505177d1f049b53db03170c2a"
 }

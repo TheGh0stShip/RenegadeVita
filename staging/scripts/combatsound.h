@@ -50,7 +50,9 @@ class		ScriptableGameObj;
 /*
 **
 */
-typedef enum {
+// Logical sounds also carry mission-defined uint32 event IDs (e.g.
+// M01 gate notifications 400004 and 400005), beyond the named values.
+typedef enum : unsigned int {
 	SOUND_TYPE_NONE,
 	SOUND_TYPE_OLD_WEAPON,
 	SOUND_TYPE_FOOTSTEPS,
@@ -70,6 +72,7 @@ typedef enum {
 	SOUND_TYPE_DESIGNER09,
 
 } CombatSoundType;
+static_assert(sizeof(CombatSoundType) == 4, "Logical sound IDs require 32 bits");
 
 /*
 **

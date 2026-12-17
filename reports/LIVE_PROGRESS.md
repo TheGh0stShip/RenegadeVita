@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev259 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Two sanitized Steam host diagnostics reached M02 selection through
+M13 and M01 with a single nearby gate interaction. The host supplied
+M13 timer events, M01 interactions and movie completion. No M02 load.
+See [the campaign handoff report](DEV259_CAMPAIGN_TRANSITIONS.md).
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No deployment.
+
+Next, verify the no-responder M01 case against original behavior.
+M02 loading and device play remain outside the diagnostic permission.
+
 ## Dev258 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

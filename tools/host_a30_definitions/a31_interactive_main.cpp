@@ -171,10 +171,6 @@ extern "C" float __wrap__ZN4WW3D28Get_Movie_Capture_Frame_RateEv()
 
 #endif
 
-// The host fixture exercises campaign initialization, not the score screen.
-// The Vita target links the original scorescreen.cpp implementation.
-void ScoreScreenGameModeClass::Save_Stats(void) {}
-
 // The original source uses this deliberate linker anchor to retain the
 // Soldier definition/persist factories when the game is linked from static
 // source pools.  It is not a replacement definition or a custom player.
@@ -424,14 +420,7 @@ bool Validate_Frontend_Campaign_First_Latch()
 	A4_Frontend_Reset_Trace();
 	A4_Frontend_Begin_Menu_Loop();
 	MovieGameModeClass movie_mode;
-	class ScoreMode final : public GameModeClass {
-	public:
-		const char *Name(void) override { return "ScoreScreen"; }
-		void Init(void) override {}
-		void Shutdown(void) override {}
-		void Render(void) override {}
-		void Think(void) override {}
-	} score_mode;
+	ScoreScreenGameModeClass score_mode;
 	GameModeManager::Add(&movie_mode);
 	GameModeManager::Add(&score_mode);
 	GameInitMgrClass::Initialize_SP();

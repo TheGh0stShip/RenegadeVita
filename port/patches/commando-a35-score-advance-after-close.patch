@@ -1,0 +1,30 @@
+--- a/commando/scorescreen.h
++++ b/commando/scorescreen.h
+@@ -80,4 +80,5 @@
+ 	void			On_Init_Dialog (void);
+ 	void			On_Destroy (void);
++	void			End_Dialog (void) override;
+ 	void			On_Command (int ctrl_id, int mesage_id, DWORD param);
+ 	static void	Set_Forced_Teardown (bool active);
+--- a/commando/scorescreen.cpp
++++ b/commando/scorescreen.cpp
+@@ -334,9 +334,12 @@
+ 	MenuDialogClass::On_Destroy ();
+-	if ( ScoreScreenActive ) {
+-		ScoreScreenActive = false;
+-		if (!ForcedTeardown) {
+-			CampaignManager::Continue();
+-		}
+-	}
+-	return ;
++}
++
++void ScoreScreenDialogClass::End_Dialog (void)
++{
++	// Continue deactivates Menu and flushes registered dialogs. Finish
++	// unregistering this screen first. The base call may delete this.
++	const bool advance = ScoreScreenActive && !ForcedTeardown;
++	ScoreScreenActive = false;
++	MenuDialogClass::End_Dialog ();
++	if (advance) CampaignManager::Continue();
+ }

@@ -2081,6 +2081,12 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "8119cb4052ea92c266a6a3ece56fdd567742e7f8d3a933201b6def2eb57bc5f8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-m10-selection.patch"
+# Preserve boss frame events and reject missing or stale collision bones.
+test "$(sha256sum "$rv_stage/combat/mendozabossgameobj.cpp" | cut -d' ' -f1)" = "0ceea7de5d4d3d5b389e1fa2f414cfc7ce60f320b6f81ae7d01c2f84fe80b748"
+test "$(sha256sum "$rv_stage/combat/raveshawbossgameobj.cpp" | cut -d' ' -f1)" = "305198e750cfa1360f158fcba6bfbc5dd9f0699c5c1d2d0e181d0ec3952a9898"
+test "$(sha256sum "$rv_stage/ww3d2/animobj.cpp" | cut -d' ' -f1)" = "ca2946098c9e09939ecaa7299dc4a62ef755b5e5766e3cb14d9473aa2702d7c8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-boss-animation.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

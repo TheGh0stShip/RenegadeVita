@@ -1,0 +1,84 @@
+--- a/combat/mendozabossgameobj.cpp
++++ b/combat/mendozabossgameobj.cpp
+@@ -2242,10 +2242,7 @@
+-		if (PASSED_FRAME (10.0F)) {
+-			AttackingBoneName = "C R HAND";
+-		} else if (PASSED_FRAME (13.0F)) {
+-			AttackingBoneName = "C R HAND";
+-		} else if (PASSED_FRAME (21.0F)) {
+-			AttackingBoneName = "C R HAND";
+-		} else if (PASSED_FRAME (30.0F)) {
+-			AttackingBoneName = "C L HAND";
+-		} else if (PASSED_FRAME (42.0F)) {
+-			AttackingBoneName = "C R HAND";
++		// Use the latest crossed strike, even when a long tick spans both hands.
++		if (PASSED_FRAME (42.0F)) {
++			AttackingBoneName = "C R HAND";
++		} else if (PASSED_FRAME (30.0F)) {
++			AttackingBoneName = "C L HAND";
++		} else if (PASSED_FRAME (21.0F) || PASSED_FRAME (13.0F) || PASSED_FRAME (10.0F)) {
++			AttackingBoneName = "C R HAND";
+@@ -2670,1 +2667,7 @@
+-	int bone_index = Peek_Model ()->Get_Bone_Index (bone_name);
++	SoldierGameObj *star = COMBAT_STAR;
++	RenderObjClass *model = Peek_Model ();
++	if (!star || !star->Peek_Model () || !model || !model->Get_HTree () || !bone_name || !*bone_name)
++		return false;
++	// The hierarchy returns root zero for an absent named limb.
++	int bone_index = model->Get_Bone_Index (bone_name);
++	if (bone_index <= 0 || bone_index >= model->Get_Num_Bones ()) return false;
+@@ -2717,0 +2721,3 @@
++		// Damage can remove the player before knockback.
++		if (COMBAT_STAR != star || !star->Peek_Physical_Object () ||
++			!star->Peek_Physical_Object ()->As_Phys3Class ()) return true;
+--- a/combat/raveshawbossgameobj.cpp
++++ b/combat/raveshawbossgameobj.cpp
+@@ -2497,5 +2497,6 @@
+-		if (PASSED_FRAME (37.0F)) {
+-			HavocState.Set_State (HAVOC_STATE_FLYING);
+-		} else if (PASSED_FRAME (25.0F)) {
+-			((HumanAnimControlClass *)Get_Anim_Control ())->Set_Anim_Speed_Scale (1.0F);
+-		}
++		if (PASSED_FRAME (25.0F)) {
++			((HumanAnimControlClass *)Get_Anim_Control ())->Set_Anim_Speed_Scale (1.0F);
++		}
++		if (PASSED_FRAME (37.0F)) {
++			HavocState.Set_State (HAVOC_STATE_FLYING);
++		}
+@@ -2633,1 +2634,2 @@
+-		} else if (PASSED_FRAME (90.0F)) {
++		}
++		if (PASSED_FRAME (90.0F)) {
+@@ -2639,1 +2641,1 @@
+-			if (definition != NULL) {
++			if (definition != NULL && Peek_Model () != NULL) {
+@@ -3798,1 +3800,7 @@
+-	int bone_index = Peek_Model ()->Get_Bone_Index (bone_name);
++	SoldierGameObj *star = COMBAT_STAR;
++	RenderObjClass *model = Peek_Model ();
++	if (!star || !star->Peek_Model () || !model || !model->Get_HTree () || !bone_name || !*bone_name)
++		return false;
++	// The hierarchy returns root zero for an absent named limb.
++	int bone_index = model->Get_Bone_Index (bone_name);
++	if (bone_index <= 0 || bone_index >= model->Get_Num_Bones ()) return false;
+@@ -3845,0 +3854,3 @@
++		// Damage can remove the player before knockback.
++		if (COMBAT_STAR != star || !star->Peek_Physical_Object () ||
++			!star->Peek_Physical_Object ()->As_Phys3Class ()) return true;
+@@ -3854,1 +3865,2 @@
+-		if (delta_vector.Z > 0.0F) {
++		if (delta_vector.Z > 0.0F && COMBAT_STAR == star && star->Peek_Physical_Object () &&
++			star->Peek_Physical_Object ()->As_Phys3Class ()) {
+--- a/ww3d2/animobj.cpp
++++ b/ww3d2/animobj.cpp
+@@ -628,0 +629,2 @@
++		// A saved attachment can outlive a change to a smaller hierarchy.
++		if (!HTree || boneindex < 0 || boneindex >= HTree->Num_Pivots()) return Transform;
+@@ -828,0 +831,1 @@
++	if (!tm) return false;
+@@ -848,1 +851,2 @@
+-		*tm = HTree->Get_Transform(boneindex);
++		*tm = HTree && boneindex >= 0 && boneindex < HTree->Num_Pivots()
++			? HTree->Get_Transform(boneindex) : Get_Transform();
+@@ -870,0 +875,1 @@
++	if (!tm) return false;

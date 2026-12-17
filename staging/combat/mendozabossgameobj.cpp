@@ -2239,15 +2239,12 @@ MendozaBossGameObjClass::On_ATTACK_STATE_MELEE_PUNCH_Think (void)
 		//	Determine what frame we've passed
 		//
 		bool is_new_attack = true;
-		if (PASSED_FRAME (10.0F)) {
-			AttackingBoneName = "C R HAND";
-		} else if (PASSED_FRAME (13.0F)) {
-			AttackingBoneName = "C R HAND";
-		} else if (PASSED_FRAME (21.0F)) {
+		// Use the latest crossed strike, even when a long tick spans both hands.
+		if (PASSED_FRAME (42.0F)) {
 			AttackingBoneName = "C R HAND";
 		} else if (PASSED_FRAME (30.0F)) {
 			AttackingBoneName = "C L HAND";
-		} else if (PASSED_FRAME (42.0F)) {
+		} else if (PASSED_FRAME (21.0F) || PASSED_FRAME (13.0F) || PASSED_FRAME (10.0F)) {
 			AttackingBoneName = "C R HAND";
 		} else {
 			is_new_attack = false;
@@ -2667,7 +2664,13 @@ MendozaBossGameObjClass::Fly_Move (const Vector3 &vector)
 bool
 MendozaBossGameObjClass::Apply_Bone_Collision_Damage (const char *bone_name)
 {
-	int bone_index = Peek_Model ()->Get_Bone_Index (bone_name);
+	SoldierGameObj *star = COMBAT_STAR;
+	RenderObjClass *model = Peek_Model ();
+	if (!star || !star->Peek_Model () || !model || !model->Get_HTree () || !bone_name || !*bone_name)
+		return false;
+	// The hierarchy returns root zero for an absent named limb.
+	int bone_index = model->Get_Bone_Index (bone_name);
+	if (bone_index <= 0 || bone_index >= model->Get_Num_Bones ()) return false;
 
 	//
 	//	Lookup the current and last positions of the bone in question
@@ -2715,6 +2718,9 @@ MendozaBossGameObjClass::Apply_Bone_Collision_Damage (const char *bone_name)
 		//
 		OffenseObjectClass offense_obj (5.0F, 1);
 		COMBAT_STAR->Apply_Damage_Extended (offense_obj, 1.0F, Vector3 (-1, 0, 0), obj_name);
+		// Damage can remove the player before knockback.
+		if (COMBAT_STAR != star || !star->Peek_Physical_Object () ||
+			!star->Peek_Physical_Object ()->As_Phys3Class ()) return true;
 
 		//
 		//	Knock the player back a little bit

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "7c26a4cb70f538f3643be72693fb84a5fb985fe55304ec466c1c8d6ebaaace72",
-  "patch_count": 657,
+  "stage_script_sha256": "d0ab81429ccac5c338b0bf382ec5a099d86ac6da6b439a3cd62f7aec96554851",
+  "patch_count": 658,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3255,6 +3255,11 @@
       "sha256": "3dfbe3a7dffc609dba47a98ab5330e8083a4523abc374ee2958b70f094040b50"
     },
     {
+      "path": "port/patches/campaign-a35-boss-animation.patch",
+      "stage_directory": "",
+      "sha256": "317a9382145238e1a312ab91a406a5eef4c184e4f6979677cad1aebe9abaf9ec"
+    },
+    {
       "path": "port/patches/wwui-a39-map-marker-bounds.patch",
       "stage_directory": "wwui",
       "sha256": "d339dbb7df966568cf1421015bea36c3ac4002cce5bbfd4278be00d35ffb54fc"
@@ -3290,5 +3295,5 @@
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "38bdf16851bc4baa49bac195ae195439eda832983dbd21e35adfd3944ea9f866"
+  "registry_sha256": "ce23827bb8796855a492f39c66d2181e940323cef407f28529f761cbe36afdea"
 }

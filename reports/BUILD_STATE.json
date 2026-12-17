@@ -1,4 +1,34 @@
 {
+  "dev284_20261217": {
+    "candidate": "A3.5-dev284",
+    "arm_steps": 697,
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "supplemental_ttfs": "canonical suite used retained dev258 host probe",
+    "focused_tests": 198,
+    "integrated_host_log": "retained dev211",
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "compile_commands_sha256": "0a6924cead2eeea89c1d1759d55c7733d5cffc923e6ce956f205dbcef9d6cd81",
+    "patch_inventory_sha256": "ce23827bb8796855a492f39c66d2181e940323cef407f28529f761cbe36afdea",
+    "self_sha256": "e3d8de781c25aeb5fc2b7a2ff3f0bca3394d18b36f650eab1806189329411557",
+    "script_link_sha256": "17aaf4afed63b59495e6edc4725967037c6fbee3e5d008c4dd7413df92bb092d",
+    "elf_sha256": "1147e6ba6421332bc01678921d1feda37a4e1b1d2dff5d3962b1afb1f87a42eb",
+    "map_sha256": "8f2d01c53131e27c894ed37ba0491a6a2a27d81092945dc4829981449229a32b",
+    "vpk_sha256": "58c1bf829028d2269be6392839493f085d8f1abfaf3d5bbe9e044db6e59d42c1",
+    "manifest": "A3.5-dev284-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "INSTALLED_HASH_VERIFIED_STARTUP_MENU_CLEAN_QUIT_LOGO_MISSING",
+    "last_physical_campaign": "A3.5-dev269",
+    "saves_verified_unchanged": 3,
+    "physical_acceptance": false,
+    "campaign_report": "reports/DEV284_BOSS_ANIMATION.md",
+    "content_gates": "6/10"
+  },
   "dev283_20261217": {
     "candidate": "A3.5-dev283",
     "arm_steps": 697,

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev284 — 2026-12-17
+
+Dev284 corrects crossed M06 and M08 boss animation events, stale WW3D bone access and post-damage player checks. See DEV284_BOSS_ANIMATION.md. Physical dev284 startup and Quit verified. Tester confirmed the logo is missing. Dev269 remains the last physical campaign run.
+
 ## A3.5-dev283 — 2026-12-17
 
 Dev283 fixes M10 dialogue selection, positional audio after radius changes and invalid lighting inputs. See DEV283_CAMPAIGN.md. Dev282 verified startup and Quit on hardware. Dev269 remains the last physical campaign run.

@@ -626,6 +626,8 @@ const Matrix3D &	Animatable3DObjClass::Get_Bone_Transform(int boneindex)
 			Update_Sub_Object_Transforms();
 		}
 
+		// A saved attachment can outlive a change to a smaller hierarchy.
+		if (!HTree || boneindex < 0 || boneindex >= HTree->Num_Pivots()) return Transform;
 		return HTree->Get_Transform(boneindex);
 	} else {
 		return Transform;
@@ -826,6 +828,7 @@ void Animatable3DObjClass::Update_Sub_Object_Transforms(void)
  *=============================================================================================*/
 bool Animatable3DObjClass::Simple_Evaluate_Bone(int boneindex, Matrix3D *tm) const
 {
+	if (!tm) return false;
 	bool retval = false;
 
 	//
@@ -845,7 +848,8 @@ bool Animatable3DObjClass::Simple_Evaluate_Bone(int boneindex, Matrix3D *tm) con
 	} else {
 		
 		const_cast <Animatable3DObjClass *>(this)->Update_Sub_Object_Transforms();
-		*tm = HTree->Get_Transform(boneindex);
+		*tm = HTree && boneindex >= 0 && boneindex < HTree->Num_Pivots()
+			? HTree->Get_Transform(boneindex) : Get_Transform();
 
 	}
 
@@ -868,6 +872,7 @@ bool Animatable3DObjClass::Simple_Evaluate_Bone(int boneindex, Matrix3D *tm) con
  *=============================================================================================*/
 bool Animatable3DObjClass::Simple_Evaluate_Bone(int boneindex, float frame, Matrix3D *tm) const
 {
+	if (!tm) return false;
 	bool retval = false;
 
 	//

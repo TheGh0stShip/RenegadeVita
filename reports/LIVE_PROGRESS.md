@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev284 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev284 corrects crossed M06 and M08 boss animation events, stale WW3D bone access and post-damage player checks. See DEV284_BOSS_ANIMATION.md. Physical dev284 startup and Quit verified. Tester confirmed the logo is missing. Dev269 remains the last physical campaign run.
+198 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+Verify M06 and M08 boss attacks, contact, explosions and mission handoff on hardware. M10 dialogue and gameplay performance still require physical comparison.
+
 ## Dev283 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

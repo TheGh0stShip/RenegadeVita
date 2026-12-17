@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev284 — 2026-12-17
+
+The tester confirmed the main menu logo remains missing despite the texture load and mesh submission. Investigate projection, visibility and draw order.
+
+Verify M06 and M08 boss attacks, contact, explosions and mission handoff on hardware. M10 dialogue and gameplay performance still require physical comparison.
+
 ## Dev283 — 2026-12-17
 
 Check M10 troop dialogue, left/right balance and material rendering on hardware. No frame-rate improvement or full campaign completion is established.

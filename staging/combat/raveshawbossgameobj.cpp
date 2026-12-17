@@ -2494,10 +2494,11 @@ RaveshawBossGameObjClass::STATE_IMPL_THINK(RAVESHAW_STATE_GRAB_STAR) (void)
 		//	Handy macro
 		//
 		#define PASSED_FRAME(frame) (LastMeleeAnimFrame < frame && curr_frame >= frame)
+		if (PASSED_FRAME (25.0F)) {
+			((HumanAnimControlClass *)Get_Anim_Control ())->Set_Anim_Speed_Scale (1.0F);
+		}
 		if (PASSED_FRAME (37.0F)) {
 			HavocState.Set_State (HAVOC_STATE_FLYING);
-		} else if (PASSED_FRAME (25.0F)) {
-			((HumanAnimControlClass *)Get_Anim_Control ())->Set_Anim_Speed_Scale (1.0F);
 		}
 
 		LastMeleeAnimFrame = curr_frame;
@@ -2630,13 +2631,14 @@ RaveshawBossGameObjClass::STATE_IMPL_THINK(RAVESHAW_STATE_BODYSLAM) (void)
 			//	Get the mutant to jump to the star's position
 			//
 			Peek_Human_Phys ()->Jump_To_Point (StarPos);
-		} else if (PASSED_FRAME (90.0F)) {
+		}
+		if (PASSED_FRAME (90.0F)) {
 
 			//
 			//	Create an explision when he lands
 			//
 			DefinitionClass *definition = DefinitionMgrClass::Find_Named_Definition ("Explosion_Raveshaw_Bodyslam");
-			if (definition != NULL) {
+			if (definition != NULL && Peek_Model () != NULL) {
 
 				//
 				//	Position the explosion at the mutants pelvis
@@ -3795,7 +3797,13 @@ RaveshawBossGameObjClass::STATE_IMPL_THINK(LIGHTNING_ROD_STATE_ACTIVE) (void)
 bool
 RaveshawBossGameObjClass::Apply_Bone_Collision_Damage (float damage_scale, const char *bone_name)
 {
-	int bone_index = Peek_Model ()->Get_Bone_Index (bone_name);
+	SoldierGameObj *star = COMBAT_STAR;
+	RenderObjClass *model = Peek_Model ();
+	if (!star || !star->Peek_Model () || !model || !model->Get_HTree () || !bone_name || !*bone_name)
+		return false;
+	// The hierarchy returns root zero for an absent named limb.
+	int bone_index = model->Get_Bone_Index (bone_name);
+	if (bone_index <= 0 || bone_index >= model->Get_Num_Bones ()) return false;
 
 	//
 	//	Lookup the current and last positions of the bone in question
@@ -3843,6 +3851,9 @@ RaveshawBossGameObjClass::Apply_Bone_Collision_Damage (float damage_scale, const
 		//
 		OffenseObjectClass offense_obj (damage_scale, 1);
 		COMBAT_STAR->Apply_Damage_Extended (offense_obj, 1.0F, Vector3 (-1, 0, 0), obj_name);
+		// Damage can remove the player before knockback.
+		if (COMBAT_STAR != star || !star->Peek_Physical_Object () ||
+			!star->Peek_Physical_Object ()->As_Phys3Class ()) return true;
 
 		//
 		//	Knock the player back a little bit
@@ -3851,7 +3862,8 @@ RaveshawBossGameObjClass::Apply_Bone_Collision_Damage (float damage_scale, const
 		delta_vector.Normalize ();
 		COMBAT_STAR->Peek_Physical_Object ()->As_Phys3Class ()->Collide (delta_vector * 0.25F);
 		
-		if (delta_vector.Z > 0.0F) {
+		if (delta_vector.Z > 0.0F && COMBAT_STAR == star && star->Peek_Physical_Object () &&
+			star->Peek_Physical_Object ()->As_Phys3Class ()) {
 			delta_vector.Z = 0.5F;
 			delta_vector.Normalize ();
 			COMBAT_STAR->Peek_Physical_Object ()->As_Phys3Class ()->Apply_Impulse (delta_vector * 2.0F);

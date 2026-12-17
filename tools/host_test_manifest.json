@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 305,
+  "modules": 306,
   "lanes": {
    "pure": 180,
    "retail": 3,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 73,
+   "sanitizer": 74,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 299
+   "unittest": 300
   },
   "tags": {
-   "compiles-host-c++": 116,
+   "compiles-host-c++": 117,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 180,
    "runs-build-script": 2,
-   "sanitizer": 73,
+   "sanitizer": 74,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -521,6 +521,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_boss_animation.py": {
+   "module": "tools.test_boss_animation",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_bounded_3d_audio_contract.py": {
    "module": "tools.test_bounded_3d_audio_contract",

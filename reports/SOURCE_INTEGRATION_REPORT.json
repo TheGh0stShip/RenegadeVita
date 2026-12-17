@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev283",
+  "milestone": "A3.5-dev284",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 657,
-  "mechanically_patched_upstream_files": 666,
+  "patch_count": 658,
+  "mechanically_patched_upstream_files": 669,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1278,6 +1278,9 @@
     "patch-target/a4-post-movie-mainmenu-hardening.patch/commando/renegadedialogmgr.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menubackdrop.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menudialog.cpp",
+    "patch-target/campaign-a35-boss-animation.patch/combat/mendozabossgameobj.cpp",
+    "patch-target/campaign-a35-boss-animation.patch/combat/raveshawbossgameobj.cpp",
+    "patch-target/campaign-a35-boss-animation.patch/ww3d2/animobj.cpp",
     "patch-target/campaign-a35-logical-sound-id.patch/combat/combatsound.h",
     "patch-target/campaign-a35-logical-sound-id.patch/scripts/combatsound.h",
     "patch-target/campaign-a35-m10-selection.patch/scripts/Mission10.cpp",
@@ -7948,6 +7951,17 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/campaign-a35-boss-animation.patch",
+      "stage_directory": "",
+      "sha256": "317a9382145238e1a312ab91a406a5eef4c184e4f6979677cad1aebe9abaf9ec",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/mendozabossgameobj.cpp",
+        "combat/raveshawbossgameobj.cpp",
+        "ww3d2/animobj.cpp"
       ]
     },
     {

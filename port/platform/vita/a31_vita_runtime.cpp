@@ -140,6 +140,7 @@
 #include "wwaudio.h"
 #include "audiblesound.h"
 #include "weapons.h"
+#include "weaponbag.h"
 #include "pscene.h"
 #include "camera.h"
 #include "rinfo.h"
@@ -4410,6 +4411,35 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 
 #include "a35_tutorial_prewarm.inc"
 
+// Load just the equipped inventory's WW3D resources. Never select a weapon,
+// advance a reload, create a pickup or alter the saved player.
+static void Warm_Campaign_Weapon_Views(A31VitaLoadingPresenter &presenter, const char *label)
+{
+	SoldierGameObj *star = CombatManager::Get_The_Star();
+	WeaponBagClass *bag = star ? star->Get_Weapon_Bag() : NULL;
+	if (!bag || bag->Get_Count() <= 1) return;
+	const int count = bag->Get_Count();
+	const int selected = bag->Get_Index();
+	const int first = selected > 0 && selected < count ? selected : 1;
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	unsigned attempted = 0, models = 0, animations = 0, misses = 0;
+	for (int offset = 0; offset < count - 1 && attempted < 8U; ++offset) {
+		const int index = 1 + (first - 1 + offset) % (count - 1);
+		WeaponClass *weapon = bag->Peek_Weapon(index);
+		if (!weapon || !weapon->Get_Definition()) continue;
+		const char *filename = weapon->Get_First_Person_Model_Name();
+		if (!filename || !*filename) continue;
+		if (sceKernelGetProcessTimeWide() - start >= 1500000ULL ||
+				Level_Preload_Memory_Floor_Reached()) break;
+		++attempted;
+		Warm_First_Person_Weapon(filename, models, animations, misses);
+		presenter.Render_Original_Progress("after_weapon_view_prepare");
+	}
+	A30_Vita_Log("A4 %s weapon view preparation: attempted=%u models=%u animations=%u misses=%u elapsed_us=%llu\n",
+		label, attempted, models, animations, misses,
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
+
 struct LevelGeometryPrebuildState {
 	RenderInfoClass *render_info;
 	unsigned meshes;
@@ -4724,6 +4754,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		Build_Tutorial_Prewarm_Plan(tutorial_plan);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_ANIMATIONS) != 0U) {
+		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label);
 		Warm_Level_Soldier_Animations(presenter, label,
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U);
 	}

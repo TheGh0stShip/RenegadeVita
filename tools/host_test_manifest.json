@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 307,
+  "modules": 308,
   "lanes": {
    "pure": 180,
    "retail": 3,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 75,
+   "sanitizer": 76,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 301
+   "unittest": 302
   },
   "tags": {
-   "compiles-host-c++": 118,
+   "compiles-host-c++": 119,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 180,
    "runs-build-script": 2,
-   "sanitizer": 75,
+   "sanitizer": 76,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -615,6 +615,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_campaign_loading_and_draw.py": {
+   "module": "tools.test_campaign_loading_and_draw",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_campaign_profile_defaults.py": {
    "module": "tools.test_campaign_profile_defaults",

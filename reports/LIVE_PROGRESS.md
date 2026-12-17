@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev286 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev286 prepares carried weapon views and delays translucent door and lift draws. See DEV286_CAMPAIGN_LOADING.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.
+33 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+Verify M02 weapon switching, glass and lift floor. Investigate the Obelisk catwalk and first-frame audio spike.
+
 ## Dev285 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

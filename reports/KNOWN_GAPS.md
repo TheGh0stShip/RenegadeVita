@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev286 — 2026-12-17
+
+Verify M02 weapon switching, glass and lift floor. Investigate the Obelisk catwalk and first-frame audio spike.
+
 ## Dev285 — 2026-12-17
 
 The logo defect is closed for dev285 main menu startup. Verify M06 and M08 bosses, M10 dialogue, gameplay timing and the complete campaign separately.

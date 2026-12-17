@@ -404,7 +404,8 @@ class OpaqueSortWiringTests(unittest.TestCase):
         self.assertEqual(pscene.count('RenegadeVitaRenderer::End_Opaque_Sort_Window();'), 1)
         body = pscene[pscene.index('void PhysicsSceneClass::Render_Objects('):]
         body = body[:body.index('\n}\n')]
-        normal = body[body.index('} else {'):]
+        debug = body.index('if (Is_Backface_Occluder_Debug_Enabled())')
+        normal = body[body.index('} else {', debug):]
         begin = normal.index('Begin_Opaque_Sort_Window();')
         end = normal.index('End_Opaque_Sort_Window();')
         loop = normal[begin:end]

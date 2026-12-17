@@ -1403,6 +1403,22 @@ void PhysicsSceneClass::Render_Objects(
 	WWPROFILE("Render_Meshes");
 
 	RefPhysListIterator it(static_ws_list);
+#if defined(RENEGADE_VITA_PORT)
+	// The Vita mesh boundary submits immediately. Keep translucent moving
+	// doors and lifts until the surrounding solids have populated depth.
+	// Draw through Render_Object so each still gets its own light context.
+	PhysClass *late_movers[32];
+	unsigned late_count = 0;
+	const auto draw_or_defer_mover = [&](PhysClass *obj) {
+		if (late_count < 32 && obj->Peek_Model() && obj->Peek_Model()->Is_Translucent() &&
+				(obj->As_DoorPhysClass() || obj->As_ElevatorPhysClass())) {
+			obj->Add_Ref();
+			late_movers[late_count++] = obj;
+		} else {
+			Render_Object(rinfo,obj);
+		}
+	};
+#endif
 
 	
 	if (WW3D::Get_Mesh_Draw_Mode()!=WW3D::MESH_DRAW_MODE_NONE) {
@@ -1454,7 +1470,11 @@ void PhysicsSceneClass::Render_Objects(
 			{
 				WWPROFILE("static objects");
 				for (it.First(static_list); !it.Is_Done(); it.Next()) {
+#if defined(RENEGADE_VITA_PORT)
+					draw_or_defer_mover(it.Peek_Obj());
+#else
 					Render_Object(rinfo,it.Peek_Obj());
+#endif
 				}
 			}
 		}
@@ -1465,9 +1485,21 @@ void PhysicsSceneClass::Render_Objects(
 	{
 		WWPROFILE("dynamic objects");
 		for (it.First(dyn_list); !it.Is_Done(); it.Next()) {
+#if defined(RENEGADE_VITA_PORT)
+			if (!Is_Backface_Occluder_Debug_Enabled()) {
+				draw_or_defer_mover(it.Peek_Obj());
+				continue;
+			}
+#endif
 			Render_Object(rinfo,it.Peek_Obj());
 		}
 	}
+#if defined(RENEGADE_VITA_PORT)
+	for (unsigned i = 0; i < late_count; ++i) {
+		Render_Object(rinfo,late_movers[i]);
+		late_movers[i]->Release_Ref();
+	}
+#endif
 }
 
 

@@ -280,7 +280,7 @@ static void Build_Tutorial_Prewarm_Plan(TutorialPrewarmPlan &plan)
 // "F_SKELETON.F_HA_<name>_<IDLE|FIRE|RELOD|ENTER|EXIT>", all loaded when the
 // star first selects the weapon. Same names and asset-manager calls;
 // HAnimManager keeps hits and records misses exactly as first use would.
-static void Warm_Tutorial_First_Person_Weapon(const char *filename, unsigned &models,
+static void Warm_First_Person_Weapon(const char *filename, unsigned &models,
 	unsigned &animations, unsigned &animation_misses)
 {
 	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
@@ -289,7 +289,7 @@ static void Warm_Tutorial_First_Person_Weapon(const char *filename, unsigned &mo
 	Get_Render_Obj_Name_From_Filename(name, filename);
 	RenderObjClass *model = assets->Create_Render_Obj(name.Peek_Buffer());
 	if (model == NULL) {
-		A30_Vita_Log("A4 M00 tutorial first-person preparation: model=%s created=0\n",
+		A30_Vita_Log("A4 first-person preparation: model=%s created=0\n",
 			name.Peek_Buffer());
 		return;
 	}
@@ -362,7 +362,7 @@ static void Warm_Tutorial_First_Use_Resources(A31VitaLoadingPresenter &presenter
 		for (const TutorialPrewarmWeapon &weapon : plan.weapons) {
 			if (!weapon.first_person) continue;
 			if (!may_continue(true)) break;
-			Warm_Tutorial_First_Person_Weapon(weapon.definition->FirstPersonModel.Peek_Buffer(),
+			Warm_First_Person_Weapon(weapon.definition->FirstPersonModel.Peek_Buffer(),
 				first_person_models, animations, animation_misses);
 			// HUD weapon icons: Render2DClass::Set_Texture(const char *)
 			// (render2d.cpp:133) creates them with MIP_LEVELS_1 and Inits them.

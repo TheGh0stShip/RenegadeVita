@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev286 — 2026-12-17
+
+Dev286 prepares carried weapon views and delays translucent door and lift draws. See DEV286_CAMPAIGN_LOADING.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.
+
 ## A3.5-dev285 — 2026-12-17
 
 Dev285 queues the main-menu logo after the opaque background using WW3D static sorting. See DEV285_LOGO_ORDER.md. The tester confirmed the logo on the physical Vita. QuickSave B was selected after activation. No automated input or campaign assessment. Dev269 remains the last analyzed gameplay run.

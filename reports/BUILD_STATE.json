@@ -22,7 +22,9 @@
     "manifest": "A3.5-dev282-SHA256SUMS.txt",
     "manifest_verified": 18,
     "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
-    "physical": "NO_DEPLOYMENT",
+    "physical": "INSTALLED_HASH_VERIFIED_STARTUP_MENU_CLEAN_QUIT",
+    "physical_report": "reports/DEV282_PHYSICAL_STARTUP.md",
+    "last_physical_campaign": "A3.5-dev269",
     "physical_acceptance": false,
     "npc_report": "reports/DEV282_SQUAD_MOVEMENT.md",
     "content_gates": "6/10"

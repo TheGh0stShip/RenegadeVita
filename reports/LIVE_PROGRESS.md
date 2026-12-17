@@ -4,7 +4,8 @@
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
 
-Dev282 restores M02 home orders, redirects active escort movement and frees abandoned cover. See DEV282_SQUAD_MOVEMENT.md. Dev269 remains the latest physical run.
+Dev282 restores M02 home orders, redirects active escort movement and frees abandoned cover. See DEV282_SQUAD_MOVEMENT.md.
+Physical dev282 installed and verified. Both movies completed, the main menu activated and Quit exited cleanly. Saves unchanged. Dev269 remains the last gameplay run. See DEV282_PHYSICAL_STARTUP.md.
 22 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
 
 After hardware approval compare M01 escorts, fresh M02 recalls and M08 patrols. Older saves may contain invalid home positions. The M04 mess hall reinforcement handler is unresolved.

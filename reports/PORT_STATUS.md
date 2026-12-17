@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## Dev269 physical session closed on host — 2026-12-17
+
+The player reached M02 before the scientists and Möbius and confirmed pause and sleep. The last reload checkpoint covered 31,080 frames. No exit or M02 completion was verified. See [physical session](DEV269_PHYSICAL_CAMPAIGN.md). Dev275 remains the latest packaged candidate, pending hardware comparison.
+
+
 ## A3.5-dev275 — 2026-12-17
 
 Dev275 reads the four internal vitaGL pools once per snapshot and preserves the mesh reserve check. See DEV275_PERFORMANCE.md.

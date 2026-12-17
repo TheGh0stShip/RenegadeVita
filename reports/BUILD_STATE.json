@@ -188,6 +188,8 @@
     "previous_executable_and_saves_verified": 4,
     "physical_acceptance": false,
     "performance_report": "reports/DEV269_PERFORMANCE.md",
+    "physical_report": "reports/DEV269_PHYSICAL_CAMPAIGN.md",
+    "last_physical_session": {"rows": 84124, "over_100ms": 494, "last_segment": "M02 quicksave B", "last_frame": 31080, "host_monitoring": "stopped", "clean_exit_verified": false},
     "content_gates": "6/10"
   },
   "dev268_20261217": {

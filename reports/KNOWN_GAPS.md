@@ -2,7 +2,7 @@
 
 ## Dev275 — 2026-12-17
 
-Dev269 recorded recurring 30-frame gaps and silent blocks. The player reported a missing menu logo. The M02 reload recording reached frame 29,454.
+Dev269 recorded recurring 30-frame gaps and silent blocks. The player reported a missing menu logo. The M02 reload recording reached frame 31,080. The tester intentionally paused and slept the device before reaching the scientists and Möbius.
 
 ## Dev274 — 2026-12-17
 

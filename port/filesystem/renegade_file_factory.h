@@ -47,6 +47,8 @@ struct RenegadeFileFactoryStatistics
 	uint32_t direct_read_streams;
 	uint32_t archive_size_reuses;
 	uint32_t archive_size_probes;
+	uint32_t wave_member_hits;
+	uint32_t wave_member_bytes;
 };
 
 void Renegade_File_Factory_Reset_Statistics(void);

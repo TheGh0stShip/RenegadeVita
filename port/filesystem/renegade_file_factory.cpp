@@ -50,10 +50,45 @@ struct FileFactoryCounters
 	std::atomic<uint32_t> direct_read_streams;
 	std::atomic<uint32_t> archive_size_reuses;
 	std::atomic<uint32_t> archive_size_probes;
+	std::atomic<uint32_t> wave_member_hits;
+	std::atomic<uint32_t> wave_member_bytes;
 };
 
 FileFactoryCounters g_file_factory_counters = {};
 std::atomic<unsigned> g_load_io_mode(RENEGADE_LOAD_IO_DEFAULT);
+
+// WWAudio can reopen the same ambient stream each time it becomes audible.
+// Keep one complete WAVE member. The archive has already been selected and
+// opened by WWLib. Neither a logical name nor a matching byte count suffices.
+struct WaveMember {
+	int start, length;
+	char path[sizeof(RenegadeResolvedPath::physical)];
+	unsigned char data[320U * 1024U];
+};
+WaveMember g_wave_member = {};
+pthread_mutex_t g_wave_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+bool Copy_Wave_Member(const char *path, int start, int length, void *buffer)
+{
+	pthread_mutex_lock(&g_wave_mutex);
+	const bool match = g_wave_member.start == start && g_wave_member.length == length &&
+		strcmp(g_wave_member.path, path) == 0;
+	if (match) memcpy(buffer, g_wave_member.data, static_cast<size_t>(length));
+	pthread_mutex_unlock(&g_wave_mutex);
+	return match;
+}
+
+void Remember_Wave_Member(const char *path, int start, int length, const void *buffer)
+{
+	const unsigned char *image = static_cast<const unsigned char *>(buffer);
+	if (memcmp(image, "RIFF", 4) || memcmp(image + 8, "WAVE", 4)) return;
+	pthread_mutex_lock(&g_wave_mutex);
+	g_wave_member.start = start;
+	g_wave_member.length = length;
+	strcpy(g_wave_member.path, path);
+	memcpy(g_wave_member.data, buffer, static_cast<size_t>(length));
+	pthread_mutex_unlock(&g_wave_mutex);
+}
 
 // The retail root is never written while the game runs. Once a native probe
 // has opened a physical file there, later non-forced availability checks of
@@ -295,6 +330,11 @@ void Renegade_File_Factory_Reset_Statistics(void)
 	Reset(g_file_factory_counters.direct_read_streams);
 	Reset(g_file_factory_counters.archive_size_reuses);
 	Reset(g_file_factory_counters.archive_size_probes);
+	Reset(g_file_factory_counters.wave_member_hits);
+	Reset(g_file_factory_counters.wave_member_bytes);
+	pthread_mutex_lock(&g_wave_mutex);
+	g_wave_member.length = 0;
+	pthread_mutex_unlock(&g_wave_mutex);
 }
 
 RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void)
@@ -328,6 +368,8 @@ RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void)
 	result.direct_read_streams = Snapshot(g_file_factory_counters.direct_read_streams);
 	result.archive_size_reuses = Snapshot(g_file_factory_counters.archive_size_reuses);
 	result.archive_size_probes = Snapshot(g_file_factory_counters.archive_size_probes);
+	result.wave_member_hits = Snapshot(g_file_factory_counters.wave_member_hits);
+	result.wave_member_bytes = Snapshot(g_file_factory_counters.wave_member_bytes);
 	return result;
 }
 
@@ -675,7 +717,23 @@ void RenegadeRootedFileClass::Error(int error, int canretry, char const *filenam
 int RenegadeRootedFileClass::Read(void *buffer, int size)
 {
 	g_file_factory_counters.read_calls.fetch_add(1U, std::memory_order_relaxed);
-	const int bytes_read = BufferedFileClass::Read(buffer, size);
+	const bool eligible = size == BiasLength && size >= 32768 &&
+		size <= static_cast<int>(sizeof(g_wave_member.data)) && BiasStart > 0 &&
+		BiasStart <= INT_MAX - size && buffer && Is_Open() && Is_Immutable_Retail_Read() &&
+		(g_load_io_mode.load(std::memory_order_relaxed) & RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE) &&
+		BufferedFileClass::Seek(0, SEEK_CUR) == 0;
+	int bytes_read;
+	if (eligible && Copy_Wave_Member(LastResolution.physical, BiasStart, size, buffer)) {
+		// A successful read must leave the real file cursor at member EOF.
+		if (BufferedFileClass::Seek(size, SEEK_SET) != size) return 0;
+		bytes_read = size;
+		g_file_factory_counters.wave_member_hits.fetch_add(1U, std::memory_order_relaxed);
+		g_file_factory_counters.wave_member_bytes.fetch_add(size, std::memory_order_relaxed);
+	} else {
+		bytes_read = BufferedFileClass::Read(buffer, size);
+		if (eligible && bytes_read == size)
+			Remember_Wave_Member(LastResolution.physical, BiasStart, size, buffer);
+	}
 	if (bytes_read > 0) {
 		g_file_factory_counters.read_bytes.fetch_add(static_cast<uint32_t>(bytes_read),
 			std::memory_order_relaxed);

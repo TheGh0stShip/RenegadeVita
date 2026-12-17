@@ -109,6 +109,20 @@ int main()
 	FILE *mix = fopen((retail + "/Data/M01.mix").c_str(), "wb");
 	CHECK(mix && fwrite(archive.data(), 1, archive.size(), mix) == archive.size());
 	CHECK(fclose(mix) == 0);
+	const int length = 266278;
+	{
+		std::vector<unsigned char> sounds(length * 2 + 13, 1);
+		for (int offset : {13, 13 + length}) {
+			memcpy(sounds.data() + offset, "RIFF....WAVE", 12);
+			sounds[offset + 12] = offset == 13 ? 12 : 34;
+		}
+		for (const char *name : {"a.mix", "b.mix"}) {
+			FILE *out = fopen((retail + "/Data/" + name).c_str(), "wb");
+			CHECK(out && fwrite(sounds.data(), 1, sounds.size(), out) == sounds.size());
+			CHECK(fclose(out) == 0);
+			sounds[13 + 12] = 56;
+		}
+	}
 	const unsigned initial = Renegade_File_Factory_Get_Load_Io_Mode();
 	CHECK(initial == RENEGADE_LOAD_IO_DEFAULT);
 	CHECK(Renegade_Load_Io_Parse_Flag("RVIO1 0\n", 8) == 0);
@@ -136,6 +150,41 @@ int main()
 	}
 	Renegade_File_Factory_Set_Load_Io_Mode(initial);
 	Renegade_File_Factory_Reset_Statistics();
+
+	// Whole WAVE members may repeat. Offset, path and current cursor all
+	// matter, even when two members have the same length and header.
+	{
+		Renegade_File_Factory_Set_Load_Io_Mode(3);
+		Renegade_File_Factory_Reset_Statistics();
+		// The immutable directory was populated before the first probe.
+		auto read = [&](const char *name, int offset, int pos, int marker, unsigned hits) {
+			RenegadeRootedFileClass file(roots, name);
+			file.Bias(offset, length);
+			CHECK(file.Open(FileClass::READ));
+			CHECK(file.Seek(0, SEEK_END) == length && file.Seek(pos, SEEK_SET) == pos);
+			std::vector<unsigned char> data(length, 0);
+			CHECK(file.Read(data.data(), length) == length - pos);
+			CHECK(data[12 - pos] == marker && file.Tell() == length);
+			CHECK(file.Read(data.data(), length) == 0);
+			CHECK(file.Seek(12, SEEK_SET) == 12 && file.Read(data.data(), 1) == 1);
+			CHECK(data.front() == marker);
+			const auto stats = Renegade_File_Factory_Get_Statistics();
+			CHECK(stats.wave_member_hits == hits && stats.wave_member_bytes == hits * length);
+			file.Close();
+		};
+		read("Data/a.mix", 13, 0, 12, 0);
+		read("Data/a.mix", 13, 1, 12, 0);
+		read("Data/a.mix", 13, 0, 12, 1);
+		read("Data/b.mix", 13, 0, 56, 1);
+		read("Data/b.mix", 13 + length, 0, 34, 1);
+		read("Data/b.mix", 13 + length, 0, 34, 2);
+		Renegade_File_Factory_Set_Load_Io_Mode(0);
+		read("Data/b.mix", 13 + length, 0, 34, 2);
+		Renegade_File_Factory_Set_Load_Io_Mode(initial);
+		Renegade_File_Factory_Reset_Statistics();
+		read("Data/b.mix", 13 + length, 0, 34, 0);
+		Renegade_File_Factory_Reset_Statistics();
+	}
 
 	// Random write/seek/tell sequences: identical returns and bytes.
 	for (unsigned seed = 1; seed <= 600U; ++seed) {

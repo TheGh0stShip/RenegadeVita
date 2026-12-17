@@ -410,6 +410,31 @@ void Check_Mixer_Equivalence(unsigned scenarios)
 
 // ---------------------------------------------------------------------------
 
+// Pressure from live voices must not evict idle effects if no possible
+// set of idle victims can admit the new sound.
+void Check_Pinned_Cache_Pressure()
+{
+	Clear_Pcm_Cache();
+	RenegadeMilesPcm *live[4] = {};
+	for (unsigned i = 0; i < 5; ++i) {
+		auto *pcm = new RenegadeMilesPcm;
+		pcm->wave.samples.resize(i == 4 ? 16000U : 480000U);
+		pcm->source_hash = i + 1;
+		pcm->source_bytes = 42;
+		Track_New_Pcm(pcm);
+		Cache_Pcm(pcm);
+		CHECK(pcm->cached);
+		if (i < 4) { ++pcm->references; live[i] = pcm; }
+	}
+	const size_t before = g_pcm_cache_bytes;
+	const auto evictions = g_stats.pcm_cache_evictions;
+	CHECK(!Make_Pcm_Cache_Room(512U * 1024U));
+	CHECK(g_pcm_cache_bytes == before && g_stats.pcm_cache_evictions == evictions);
+	CHECK(Find_Cached_Pcm(5, 42) != nullptr);
+	for (auto *pcm : live) Release_Pcm(pcm);
+	Clear_Pcm_Cache();
+}
+
 void Check_Pcm_Cache()
 {
 	AIL_shutdown();
@@ -662,6 +687,7 @@ int main(int argc, char **argv)
 #endif
 	const unsigned scenarios = argc > 1 ? static_cast<unsigned>(std::strtoul(argv[1], nullptr, 10)) : 3000U;
 	Check_Mixer_Equivalence(scenarios);
+	Check_Pinned_Cache_Pressure();
 	Check_Pcm_Cache();
 	Check_3D_Handle_Reuse();
 	Check_Loop_Timing();

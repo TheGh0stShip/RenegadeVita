@@ -2991,9 +2991,10 @@ void Log_File_Factory_Statistics(uint32_t frame = 0U)
 		statistics.readonly_availability_skips, statistics.readonly_open_skips,
 		statistics.readonly_availability_hits, statistics.staged_write_files,
 		statistics.staged_write_bytes, statistics.staged_write_fallbacks);
-	A30_Vita_Log("A3.6 load-io: frame=%u mask=%u direct_read_streams=%u archive_size reuse/probe=%u/%u\n",
+	A30_Vita_Log("A3.6 load-io: frame=%u mask=%u direct_read_streams=%u archive_size reuse/probe=%u/%u wave_hits=%u wave_bytes=%u\n",
 		frame, Renegade_File_Factory_Get_Load_Io_Mode(), statistics.direct_read_streams,
-		statistics.archive_size_reuses, statistics.archive_size_probes);
+		statistics.archive_size_reuses, statistics.archive_size_probes,
+		statistics.wave_member_hits, statistics.wave_member_bytes);
 	A35_Campaign_Flight_Record_Resource_Snapshot(frame,
 		statistics.open_attempts, statistics.open_failures,
 		statistics.availability_attempts, statistics.availability_failures,

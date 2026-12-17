@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev271 — 2026-12-17
+
+M01 reached M02 on dev269. Audio and animation stalls, save latency and the player-reported missing logo still require hardware comparison.
+
 ## Dev270 — 2026-12-17
 
 The logo path and retail read changes need physical comparison. Dev269 M01 has repeat sound-loading hitches and intermittent silence.

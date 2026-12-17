@@ -408,13 +408,20 @@ RenegadeMilesPcm *Find_Cached_Pcm(uint64_t hash, size_t bytes)
 // play are never evicted; if they fill the budget, nothing new is retained.
 bool Make_Pcm_Cache_Room(size_t bytes)
 {
+	if (bytes > kPcmCacheBudgetBytes) return false;
+	// If pinned images alone prevent admission, evicting idle effects would
+	// only cause more decoding. Check feasibility before changing the LRU.
+	bool check_capacity = g_pcm_cache_bytes > kPcmCacheBudgetBytes - bytes;
 	for (;;) {
+		size_t pinned_bytes = 0;
 		size_t free_slot = kPcmCacheSlots;
 		size_t victim = kPcmCacheSlots;
 		for (size_t slot = 0U; slot < kPcmCacheSlots; ++slot) {
 			const RenegadeMilesPcm *pcm = g_pcm_cache[slot];
 			if (pcm == nullptr) {
 				if (free_slot == kPcmCacheSlots) free_slot = slot;
+			} else if (check_capacity && pcm->references > 1U) {
+				pinned_bytes += Pcm_Bytes(pcm);
 			} else if (pcm->references == 1U && (victim == kPcmCacheSlots ||
 				pcm->last_use < g_pcm_cache[victim]->last_use)) {
 				victim = slot;
@@ -422,7 +429,9 @@ bool Make_Pcm_Cache_Room(size_t bytes)
 		}
 		if (free_slot != kPcmCacheSlots && g_pcm_cache_bytes + bytes <= kPcmCacheBudgetBytes)
 			return true;
-		if (victim == kPcmCacheSlots) return false;
+		if (victim == kPcmCacheSlots || pinned_bytes > kPcmCacheBudgetBytes - bytes)
+			return false;
+		check_capacity = false;
 		Remove_Cached_Pcm(victim);
 		++g_stats.pcm_cache_evictions;
 	}

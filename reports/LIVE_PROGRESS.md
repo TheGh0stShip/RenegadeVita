@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev271 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev271 reuses complete repeated MIX WAVE reads and preserves idle PCM effects when admission cannot succeed. See DEV271_PERFORMANCE.md.
+41 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare dev271 against the dev269 M01 quicksave route and M02 entry, including logo, memory and sound.
+
 ## Dev270 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

@@ -24,8 +24,10 @@ parser.feed(page)
 assert "Latest published build: A3.5-dev265" in page
 assert "A3.5-dev265/RenegadeVita-A3.5-dev265.vpk" in page
 assert "b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e" in page
-assert "Dev259 · Physical Vita" in page
-assert "No physical test of Dev265 yet" in page
+assert "Dev265 · Physical Vita" in page
+assert "Armored Assault (M02)" in page
+assert "DEV265_PHYSICAL_CAMPAIGN.md" in page
+assert "No physical test of Dev265 yet" not in page
 assert "Dev207 download" not in page
 assert "108 numbered builds plus A3.1" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page

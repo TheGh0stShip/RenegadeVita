@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev285 — 2026-12-17
+
+Dev285 queues the main-menu logo after the opaque background using WW3D static sorting. See DEV285_LOGO_ORDER.md. The tester confirmed the logo on the physical Vita. QuickSave B was selected after activation. No automated input or campaign assessment. Dev269 remains the last analyzed gameplay run.
+
 ## A3.5-dev284 — 2026-12-17
 
 Dev284 corrects crossed M06 and M08 boss animation events, stale WW3D bone access and post-damage player checks. See DEV284_BOSS_ANIMATION.md. Physical dev284 startup and Quit verified. Tester confirmed the logo is missing. Dev269 remains the last physical campaign run.

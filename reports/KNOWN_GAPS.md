@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev285 — 2026-12-17
+
+The logo defect is closed for dev285 main menu startup. Verify M06 and M08 bosses, M10 dialogue, gameplay timing and the complete campaign separately.
+
 ## Dev284 — 2026-12-17
 
 The tester confirmed the main menu logo remains missing despite the texture load and mesh submission. Investigate projection, visibility and draw order.

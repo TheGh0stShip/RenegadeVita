@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev285 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev285 queues the main-menu logo after the opaque background using WW3D static sorting. See DEV285_LOGO_ORDER.md. The tester confirmed the logo on the physical Vita. QuickSave B was selected after activation. No automated input or campaign assessment. Dev269 remains the last analyzed gameplay run.
+53 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+The logo defect is closed for dev285 main menu startup. Verify M06 and M08 bosses, M10 dialogue, gameplay timing and the complete campaign separately.
+
 ## Dev284 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

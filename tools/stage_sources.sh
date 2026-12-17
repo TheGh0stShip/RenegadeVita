@@ -2087,6 +2087,10 @@ test "$(sha256sum "$rv_stage/combat/raveshawbossgameobj.cpp" | cut -d' ' -f1)" =
 test "$(sha256sum "$rv_stage/ww3d2/animobj.cpp" | cut -d' ' -f1)" = "ca2946098c9e09939ecaa7299dc4a62ef755b5e5766e3cb14d9473aa2702d7c8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-boss-animation.patch"
+# Queue the transparent menu logo after the opaque background.
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "22832e764fd0df692e62b01172831c8cd27e8a22f90e7b05c4dd2ae739c1b1fc"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-menu-logo-sort.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

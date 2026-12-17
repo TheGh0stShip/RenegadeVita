@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 306,
+  "modules": 307,
   "lanes": {
    "pure": 180,
    "retail": 3,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 74,
+   "sanitizer": 75,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 300
+   "unittest": 301
   },
   "tags": {
-   "compiles-host-c++": 117,
+   "compiles-host-c++": 118,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 180,
    "runs-build-script": 2,
-   "sanitizer": 74,
+   "sanitizer": 75,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -1375,6 +1375,20 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_menu_logo_order.py": {
+   "module": "tools.test_menu_logo_order",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_mission_completion_contract.py": {

@@ -110,6 +110,19 @@ MainMenuDialogClass::MainMenuDialogClass (void)	:
 	_TheInstance = this;
 
 	LogoModel			= WW3DAssetManager::Get_Instance ()->Create_Render_Obj ("IF_RENLOGO");
+#if defined(RENEGADE_VITA_PORT)
+	// Vita submits level-zero meshes immediately. The original logo is
+	// alpha blended without depth writes, so the level-five background
+	// would cover it during WW3D's later, descending static-list flush.
+	if (LogoModel != NULL) {
+		RenderObjClass *plane = LogoModel->Get_Sub_Object_By_Name ("IF_RENLOGO.PLANE05");
+		if (plane != NULL) {
+			if (plane->Get_Sort_Level () == 0) plane->Set_Sort_Level (1);
+			A4_MAINMENU_TRACE("A4 main menu: logo plane sort level=%d\n", plane->Get_Sort_Level ());
+			plane->Release_Ref ();
+		}
+	}
+#endif
 	TitleTransModel	= WW3DAssetManager::Get_Instance ()->Create_Render_Obj ("IF_TITLETRANS");
 	GizmoModel			= WW3DAssetManager::Get_Instance ()->Create_Render_Obj ("IF_EVAGIZMO");
 

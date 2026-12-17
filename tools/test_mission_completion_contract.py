@@ -80,7 +80,11 @@ class MissionCompletionContractTests(unittest.TestCase):
         self.assertNotIn("CombatManager::Mission_Complete(", boundary)
         self.assertNotIn("Commands->Mission_Complete", boundary)
         self.assertNotIn("PendingCampaignContinue", boundary)
-        self.assertIn("if (!success) cGod::Mission_Failed();", boundary)
+        self.assertRegex(boundary, r"if \(!success\) \{\s*RenegadeScopedPopupLayout popup_layout;\s*cGod::Mission_Failed\(\);")
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        for source in (boundary, runtime):
+            for callback in ("Star_Killed", "Mission_Failed"):
+                self.assertRegex(source, rf"RenegadeScopedPopupLayout popup_layout;\s*cGod::{callback}\(\);")
 
     def test_runtime_observes_callback_after_original_simulation(self) -> None:
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text(

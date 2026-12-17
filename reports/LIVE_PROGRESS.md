@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev262 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev262 restores the original Quit confirmation and shares the menu
+coordinate system during death and failure popup creation. Back and Quit
+dispatched correctly across two sanitized host cycles with 1,800 M01
+frames each. See [the popup and performance review](DEV262_POPUPS.md).
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev262 deployment.
+
+Compare original sound-buffer loads and dynamic rendering under a fixed
+replay. Test the physical popup routes and M01 → M02 on the next approved run.
+
 ## Dev261 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

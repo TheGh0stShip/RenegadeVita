@@ -60,6 +60,7 @@
 #include "renegade_vita_input_telemetry.h"
 #include "pscene.h"
 #include "render2d.h"
+#include "renegade_vita_frontend_layout.h"
 #include "soldier.h"
 #include "humanphys.h"
 #include "quat.h"
@@ -427,7 +428,10 @@ public:
 #endif
 		g_mission_completion_latch.Mission_Complete(success);
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-		if (!success) cGod::Mission_Failed();
+		if (!success) {
+			RenegadeScopedPopupLayout popup_layout;
+			cGod::Mission_Failed();
+		}
 #endif
 	}
 
@@ -435,6 +439,7 @@ public:
 	{
 		g_mission_completion_latch.Star_Killed();
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		RenegadeScopedPopupLayout popup_layout;
 		cGod::Star_Killed();
 #endif
 	}

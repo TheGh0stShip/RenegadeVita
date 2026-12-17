@@ -5,11 +5,12 @@ from pathlib import Path
 
 # Original EVA shell and all seven child tabs must travel together.
 IDS = {128,130,131,145,169,209,210,211,231,232,233,243,255,256} | set(range(146,154))
-CAMPAIGN_IDS = IDS | {135,136,137,139,140,141,143,170,172,196,197,216,239}
+CAMPAIGN_IDS = IDS | {129,135,136,137,139,140,141,143,170,172,196,197,216,239}
 # Purchase catalog, terminal, chat popup/child, access-denied dialog, original
 # live C&C reference menu, and round-results screen used by Practice/network play.
 MULTIPLAYER_IDS = {160,174,176,177,178,179,180,181,188,220,221,229,230,236,240,242,245,246,248,249,250,252,257}
 REQUIRED_DIALOG_CONTROLS = {
+ 'IDD_QUIT_TO_DESKTOP': {'IDC_QUIT','IDC_BACK'},
  'IDD_CHAT_MODULE': {'IDC_TYPE_STATIC','IDC_MESSAGE_EDIT','IDC_SEND'},
  'IDD_HELP_SCREEN': {
   'IDC_HELP_KEY_FORWARD','IDC_HELP_KEY_BACKWARD','IDC_HELP_KEY_LEFT',

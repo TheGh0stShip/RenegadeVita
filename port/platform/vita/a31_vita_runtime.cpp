@@ -112,6 +112,7 @@
 #include "ramfile.h"
 #include "renegadecheatmgr.h"
 #include "render2d.h"
+#include "renegade_vita_frontend_layout.h"
 #include "render2dsentence.h"
 #include "saveload.h"
 #include "saveloadstatus.h"
@@ -395,8 +396,6 @@ const int kCncMultiplayerLoadBackdropNumber = 94;
 const int kSkirmishPracticeLoadBackdropNumber = 96;
 const float kOriginalLoadingLogicalWidth = 640.0f;
 const float kOriginalLoadingLogicalHeight = 480.0f;
-const float kOriginalFrontendLogicalWidth = 800.0f;
-const float kOriginalFrontendLogicalHeight = 600.0f;
 const float kGameplayHUDLogicalWidth =
 	static_cast<float>(RenegadeVitaRenderer::DISPLAY_WIDTH);
 const float kGameplayHUDLogicalHeight =
@@ -7145,6 +7144,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					if (!multiplayer_client && IS_MISSION && !result.mission_succeeded) {
 						// A callback during reload/start-script creation can precede
 						// cGod's RUNNING state. Its state guard prevents duplicate UI.
+						RenegadeScopedPopupLayout popup_layout;
 						cGod::Mission_Failed();
 					}
 					if (!multiplayer_client && result.mission_succeeded) {
@@ -7173,6 +7173,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					break;
 #else
 					if (!multiplayer_client && IS_MISSION && CombatManager::Get_The_Star() != NULL) {
+						RenegadeScopedPopupLayout popup_layout;
 						cGod::Star_Killed();
 					}
 #endif

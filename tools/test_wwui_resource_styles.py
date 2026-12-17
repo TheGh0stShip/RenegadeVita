@@ -117,11 +117,12 @@ class ResourceStyleTests(unittest.TestCase):
         for name in required:
             self.assertIn(definitions[name] & 0xffff, present, name)
 
-    def test_full_port_death_and_failure_choices_are_original(self):
+    def test_full_port_quit_death_and_failure_choices_are_original(self):
         definitions = generator.macros((SOURCE/'resource.h', SOURCE/'dialogresource.h'))
         generated = generator.parse(SOURCE/'chat.rc', definitions, generator.CAMPAIGN_IDS)
         demo = generator.parse(SOURCE/'chat.rc', definitions)
         for dialog_name, commands in (
+            ('IDD_QUIT_TO_DESKTOP', ('IDC_QUIT', 'IDC_BACK')),
             ('IDD_DEATH_OPTIONS', ('IDC_DEATH_OPTION_RESTART',
                                    'IDC_DEATH_OPTION_LOAD', 'IDC_DEATH_OPTION_QUIT')),
             ('IDD_FAILED_OPTIONS', ('IDC_FAILED_OPTION_RESTART',

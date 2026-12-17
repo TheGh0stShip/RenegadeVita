@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev262 — 2026-12-16
+
+Dev262 needs physical confirmation of exit, popup layout, audio and hints.
+Waterfall and tank effects remain unresolved. M02 is unverified. The
+late dev259 profile lost timing samples. Content remains at 6/10 with
+23 open script items.
+
 ## Dev261 — 2026-12-16
 
 M01 death popup alignment, blank Quit dialog, waterfall, tank effects and

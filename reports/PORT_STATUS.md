@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev262 — 2026-12-16
+
+Dev262 restores the original Quit confirmation and shares the menu
+coordinate system during death and failure popup creation. Back and Quit
+dispatched correctly across two sanitized host cycles with 1,800 M01
+frames each. See [the popup and performance review](DEV262_POPUPS.md).
+A3.1.4 remains the accepted physical M00 baseline. The dev259 physical run ended.
+
 ## A3.5-dev261 — 2026-12-16
 
 The tester reached M01 on dev259. Session 2 ran 20,309 frames before

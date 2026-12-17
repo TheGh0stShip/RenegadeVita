@@ -57,8 +57,8 @@ bool Renegade_Replace_File(const char *source, const char *destination);
 // "<destination>.previous". Moves it back; returns true when it restored it.
 bool Renegade_Recover_Interrupted_Replace(const char *destination);
 RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void);
-// RVIO1 load-time I/O mask (renegade_load_io.h). 0, the default, keeps every
-// original path; set once before the retail MIX factories are constructed.
+// RVIO1 load-time I/O mask (renegade_load_io.h). Set once before the retail
+// MIX factories are constructed. A zero override restores reference I/O.
 void Renegade_File_Factory_Set_Load_Io_Mode(unsigned mode);
 unsigned Renegade_File_Factory_Get_Load_Io_Mode(void);
 

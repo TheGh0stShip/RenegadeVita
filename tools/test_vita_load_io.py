@@ -26,10 +26,10 @@ STUB = ROOT / 'tools/file_factory_stub/bufffile.h'
 def parse_flag(value):
     """Mirror of Renegade_Load_Io_Parse_Flag."""
     if len(value) != 8 or value[:6] != b'RVIO1 ' or value[7:8] != b'\n':
-        return 0
+        return 3
     digit = value[6:7]
     if not b'0' <= digit <= b'7':
-        return 0
+        return 3
     return digit[0] - ord('0')
 
 
@@ -83,7 +83,7 @@ class LoadIoFlagTests(unittest.TestCase):
         header = HEADER.read_text()
         self.assertIn('#define RENEGADE_LOAD_IO_FLAG_PATH '
                       '"ux0:data/renegade/user/config/load-io-v1.flag"', header)
-        self.assertIn('RENEGADE_LOAD_IO_DEFAULT = 0U', header)
+        self.assertRegex(header, r'RENEGADE_LOAD_IO_DEFAULT = RENEGADE_LOAD_IO_DIRECT_READS \|\s+RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE')
         self.assertIn('RENEGADE_LOAD_IO_DIRECT_READS = 1U', header)
         self.assertIn('RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE = 2U', header)
         self.assertIn('RENEGADE_LOAD_IO_REPAINT_CADENCE = 4U', header)
@@ -95,9 +95,9 @@ class LoadIoFlagTests(unittest.TestCase):
         self.assertIn("value[6] < '0' || value[6] > '7'", parser)
         self.assertIn('kRenegadeLoadIoDefaultRepaintUs = 50000U', header)
         self.assertIn('kRenegadeLoadIoCadenceRepaintUs = 250000U', header)
-        cases = {b'RVIO1 0\n': 0, b'RVIO1 3\n': 3, b'RVIO1 7\n': 7, b'RVIO1 8\n': 0,
-                 b'RVIO1 3': 0, b'RVIO1 3\r\n': 0, b'RVPL1 3\n': 0, b'': 0,
-                 b'rvio1 3\n': 0}
+        cases = {b'RVIO1 0\n': 0, b'RVIO1 3\n': 3, b'RVIO1 7\n': 7, b'RVIO1 8\n': 3,
+                 b'RVIO1 0': 3, b'RVIO1 0\r\n': 3, b'RVPL1 0\n': 3, b'': 3,
+                 b'rvio1 0\n': 3}
         for value, expected in cases.items():
             with self.subTest(value=value):
                 self.assertEqual(parse_flag(value), expected)

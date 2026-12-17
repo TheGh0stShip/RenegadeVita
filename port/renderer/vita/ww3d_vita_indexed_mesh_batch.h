@@ -4,6 +4,14 @@
 #include <cstdint>
 #include <cstring>
 
+// The first main-menu draw is missing on hardware despite a complete
+// textured cache entry. Keep this authored plane on the original per-corner
+// path for comparison, with the same material, depth and blend state.
+inline bool VitaReferenceMenuPlane(const char *name)
+{
+    return name && std::strcmp(name, "IF_RENLOGO.PLANE05") == 0;
+}
+
 // Reuse vertices only within one unchanged original material/texture batch.
 // Hash collisions emit another identical vertex; they never change triangles.
 // Fixed storage bounds both transient GPU indices and the 16-bit vertex range.

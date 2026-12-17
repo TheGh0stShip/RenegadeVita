@@ -803,6 +803,10 @@ static void Compare(const Recording &reference, const Recording &arrays)
 
 int main()
 {
+	CHECK(VitaReferenceMenuPlane("IF_RENLOGO.PLANE05"));
+	CHECK(!VitaReferenceMenuPlane(nullptr));
+	CHECK(!VitaReferenceMenuPlane("IF_RENLOGO.PLANE050"));
+	CHECK(!VitaReferenceMenuPlane("IF_BACK01.PLANE05"));
 	World world;
 	world.textures = {
 		TextureClass{1U, true}, TextureClass{2U, true}, TextureClass{3U, true},
@@ -816,6 +820,22 @@ int main()
 	world.materials[3].mode[0] = D3DTSS_TCI_CAMERASPACENORMAL;  // generated stage 0
 	world.materials[4].flags[1] = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;  // projective stage 1
 	world.materials[5].flags[0] = D3DTTFF_COUNT2;  // transformed stage 0
+	{
+		Fixture logo = Make_Fixture("IF_RENLOGO.PLANE05", world, 11U, false, 4, 2, 1, false);
+		for (auto &m : logo.materials[0]) m = &world.materials[0];
+		for (int t = 0; t < 2; ++t) {
+			logo.textures[0][0][t] = &world.textures[0];
+			logo.textures[0][1][t] = nullptr;
+			logo.shaders[0][t] = SHADER_TEXTURING;
+			for (int c = 0; c < 3; ++c) logo.triangles[t][c] = (t + c) % 4;
+		}
+		const Options options = {true, false, true};
+		const Recording direct = Run(logo, options, true);
+		CHECK(direct.immediate_draws == 1U && direct.array_draws == 0U);
+		Compare(Run(logo, options, false), direct);
+		logo.name = "IF_BACK01.PLANE05";
+		CHECK(Run(logo, options, true).array_draws == 1U);
+	}
 
 	struct Shape { const char *name; uint32_t seed; bool skin; int vertices, triangles, passes; bool invalid; };
 	const Shape shapes[] = {

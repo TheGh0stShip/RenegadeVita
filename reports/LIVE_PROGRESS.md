@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev270 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev270 enables direct retail reads and archive size reuse. The original menu logo plane uses per-corner submission. See DEV270_PERFORMANCE.md.
+27 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare the same M01 quicksave. Check the menu logo, Add_Sound spikes and audio submission results.
+
 ## Dev269 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

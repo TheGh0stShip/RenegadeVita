@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev270 — 2026-12-17
+
+The logo path and retail read changes need physical comparison. Dev269 M01 has repeat sound-loading hitches and intermittent silence.
+
 ## Dev269 — 2026-12-17
 
 The main menu logo is missing despite successful model and texture loading. Frame pacing, audio balance, save latency and M02 require physical review.

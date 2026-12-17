@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev270 — 2026-12-17
+
+Dev270 enables direct retail reads and archive size reuse. The original menu logo plane uses per-corner submission. See DEV270_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev269 — 2026-12-17
 
 Dev269 reduces MPEG refill bursts and speeds up small save writes. The player is testing on Vita. See DEV269_PERFORMANCE.md.

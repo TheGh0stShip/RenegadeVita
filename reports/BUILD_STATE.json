@@ -1,4 +1,31 @@
 {
+  "dev270_20261217": {
+    "candidate": "A3.5-dev270",
+    "arm_steps": 697,
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "focused_tests": 27,
+    "integrated_host_log": "retained dev211",
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "500f0aaf3ce4d2ad86b6eee297bea1b3178ee9f9017614c3f71bd76362b3ab88",
+    "patch_inventory_sha256": "cab3a6f2a2b26117b720ec63dec78f6b001dfed14224b018c3fcf8811acdaa0c",
+    "self_sha256": "2356177b6c823797be43f634bfc87efa013a6574d8e1be18d6dbe8b329b3cfe7",
+    "script_link_sha256": "83cfff111624f21eef94e80962648b0ed3cea9b1607af3fdf84a2a065a607da5",
+    "elf_sha256": "65fb8e724d23ea89a714b90bb15c20df1b545368186915110f4ee2eed91cda1d",
+    "map_sha256": "e7ecbe75b8ade42d0b76d98926b70eae2c7c33621dd13ff01100bb5cffee8620",
+    "vpk_sha256": "d51249afecbc0863c69d6280db1ee10e9ab425ffa82088faf0c4417ef5a7c095",
+    "manifest": "A3.5-dev270-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "physical_acceptance": false,
+    "performance_report": "reports/DEV270_PERFORMANCE.md",
+    "content_gates": "6/10"
+  },
   "dev269_20261217": {
     "candidate": "A3.5-dev269",
     "arm_steps": 697,

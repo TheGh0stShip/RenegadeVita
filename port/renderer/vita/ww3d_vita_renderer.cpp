@@ -3700,7 +3700,8 @@ bool Submit_Static_Mesh_Cache(MeshClass &mesh, MeshModelClass *model,
 	const IndexedTransformMatrices &transforms)
 {
 	const uint32_t flush_epoch = g_opaque_sort_flush_epoch;
-	if (!g_static_mesh_cache_enabled) {
+	if (!g_static_mesh_cache_enabled ||
+		(vertex_count == 4 && triangle_count == 2 && VitaReferenceMenuPlane(mesh.Get_Name()))) {
 		Opaque_Sort_Draw_Now(flush_epoch, transforms);
 		return false;
 	}
@@ -5493,11 +5494,13 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			Prepare_Material_Light_Directions(render_info, light_directions,
 				&original_world_transform);
 		}
-		const bool indexed_batch = (g_render_work_cache_mode & 8U) != 0U;
+		const bool reference_plane = vertex_count == 4 && submitted_triangle_count == 2 &&
+			VitaReferenceMenuPlane(mesh.Get_Name());
+		const bool indexed_batch = !reference_plane && (g_render_work_cache_mode & 8U) != 0U;
 		// vertex-array-v1: same traversal, state sequence and per-vertex values
 		// as emit_vertex; an eligible batch stores each referenced vertex once
 		// and draws once from client arrays (Draw_Vertex_Array_Batch).
-		const bool array_pass = g_vertex_array_enabled && !procedural_pass &&
+		const bool array_pass = !reference_plane && g_vertex_array_enabled && !procedural_pass &&
 			g_vertex_array_batch.Reserve(static_cast<uint32_t>(vertex_count),
 				static_cast<uint32_t>(submitted_triangle_count) * 3U);
 		bool array_batch = false;

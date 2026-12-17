@@ -13,6 +13,7 @@
 #include "bufffile.h"
 #include "chunkio.h"
 #include "renegade_file_factory.h"
+#include "renegade_load_io.h"
 
 namespace {
 
@@ -100,6 +101,40 @@ int main()
 	mkdir((user + "/save").c_str(), 0777);
 	const RenegadePathRoots roots = {retail.c_str(), user.c_str(), cache.c_str(), mods.c_str()};
 	const std::string reference_path = root + "/reference.bin";
+	// Exercise the real RawFileClass and BufferedFileClass, including the
+	// closed-file Bias probe and the second open of the same MIX.
+	CHECK(mkdir((retail + "/Data").c_str(), 0777) == 0);
+	std::vector<unsigned char> archive(131073);
+	for (size_t i = 0; i < archive.size(); ++i) archive[i] = (i * 73 + i / 257) & 255;
+	FILE *mix = fopen((retail + "/Data/M01.mix").c_str(), "wb");
+	CHECK(mix && fwrite(archive.data(), 1, archive.size(), mix) == archive.size());
+	CHECK(fclose(mix) == 0);
+	const unsigned initial = Renegade_File_Factory_Get_Load_Io_Mode();
+	CHECK(initial == RENEGADE_LOAD_IO_DEFAULT);
+	CHECK(Renegade_Load_Io_Parse_Flag("RVIO1 0\n", 8) == 0);
+	CHECK(Renegade_Load_Io_Parse_Flag("RVIO1 8\n", 8) == initial);
+	for (unsigned mode : {0U, 3U}) {
+		Renegade_File_Factory_Set_Load_Io_Mode(mode);
+		Renegade_File_Factory_Reset_Statistics();
+		for (int offset : {29, 20021, 65535}) {
+			RenegadeRootedFileClass member(roots, "Data/M01.mix");
+			member.Bias(offset, 49157);
+			CHECK(member.Open(FileClass::READ) && member.Size() == 49157);
+			std::vector<unsigned char> image(50000);
+			CHECK(member.Read(image.data(), 4096) == 4096);
+			CHECK(member.Read(image.data() + 4096, 45904) == 45061);
+			CHECK(!memcmp(image.data(), archive.data() + offset, 49157));
+			CHECK(member.Tell() == 49157 && member.Read(image.data(), 1) == 0);
+			CHECK(member.Seek(23, SEEK_SET) == 23 && member.Read(image.data(), 4) == 4);
+			CHECK(!memcmp(image.data(), archive.data() + offset + 23, 4));
+			member.Close();
+		}
+		const auto io = Renegade_File_Factory_Get_Statistics();
+		CHECK(io.archive_size_reuses == (mode ? 2U : 0U));
+		CHECK(io.open_attempts == (mode ? 4U : 6U));
+		CHECK(io.direct_read_streams == (mode ? 4U : 0U));
+	}
+	Renegade_File_Factory_Set_Load_Io_Mode(initial);
 	Renegade_File_Factory_Reset_Statistics();
 
 	// Random write/seek/tell sequences: identical returns and bytes.

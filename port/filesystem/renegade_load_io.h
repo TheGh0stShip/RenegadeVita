@@ -5,7 +5,7 @@
 **
 ** A user config file ux0:data/renegade/user/config/load-io-v1.flag containing
 ** exactly "RVIO1 <d>\n" (d = 0..7) selects a mask. A missing, short, long or
-** malformed file keeps the build default, which is 0: every original path.
+** malformed file keeps the build default. RVIO1 0 restores reference I/O.
 **
 **  bit 0  direct reads. VitaSDK newlib gives every FILE a 1 KiB buffer
 **         (__smakebuf_r hard-codes BUFSIZ; scestat_to_stat leaves st_blksize
@@ -37,7 +37,8 @@ enum {
 	RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE = 2U,
 	RENEGADE_LOAD_IO_REPAINT_CADENCE = 4U,
 	RENEGADE_LOAD_IO_ALL = 7U,
-	RENEGADE_LOAD_IO_DEFAULT = 0U
+	RENEGADE_LOAD_IO_DEFAULT = RENEGADE_LOAD_IO_DIRECT_READS |
+		RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE
 };
 
 #define RENEGADE_LOAD_IO_FLAG_PATH "ux0:data/renegade/user/config/load-io-v1.flag"

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "8b3ce0bca4236e7ffe93bd6982708ef926984139be62f46201ee896a149ba406",
+  "stage_script_sha256": "450c28527dfc2affaf497f1040122464be8ab615646cf9a81f4677f0bfbd4d5b",
   "patch_count": 645,
   "patches": [
     {
@@ -407,7 +407,7 @@
     {
       "path": "port/patches/combat-a35-conversation-reentrant-think.patch",
       "stage_directory": "combat",
-      "sha256": "676e3f56b88a87843704a876346f9ad6dcc347f5c8a1d25619e5fda348e85aa9"
+      "sha256": "cd9a766226fa092ae1d73e428e4307b67e09291f9220a7ae2f3a81f2593e6753"
     },
     {
       "path": "port/patches/combat-a35-transition-action-diagnostics.patch",
@@ -3230,5 +3230,5 @@
       "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
     }
   ],
-  "registry_sha256": "73605b1882e97bd5cf26d205be104e3b9ccade69dbf7df2a0f963b9aa994a152"
+  "registry_sha256": "1338140a4de7d362120f4e1e5ffbe94f4d960fa355e65a22792ebee864fedc78"
 }

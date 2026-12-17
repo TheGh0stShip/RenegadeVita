@@ -1938,7 +1938,7 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-camera-listener.patch"
 # A synchronous script reset replaces the active conversation list.
 test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = \
-	"8da173326eb49f98421b62b836df1f63317f485b593917da7cc8fa2bc1b1b1e4"
+	"37633aaf125dc82fe92ea4adddfc5dc62729a931f88ca7f683c74f6129d4eb33"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-conversation-preemption.patch"
 # Vehicle animation state loads before physics pointer remapping. Discarded vehicles may have no resolved model.

@@ -13,6 +13,7 @@ using Active = ActiveConversationClass;
 Active *New_Dialog(bool key) {
 	auto *definition = new ConversationClass;
 	definition->Set_Is_Key(key);
+	definition->Set_Max_Dist(100.0F);
 	auto *active = Manager::Create_New_Conversation(definition);
 	definition->Release_Ref();
 	return active; // Keep the caller's reference as well as the manager's.
@@ -23,6 +24,8 @@ struct Monitor final : GameObjObserverClass {
 	Active *replacement = nullptr;
 	bool reset = false;
 	bool chain = false;
+	bool start_chain = false;
+	int initial_state = -1;
 	bool key = false;
 	const char *Get_Name() override { return "conversation reset probe"; }
 	void Attach(GameObject *) override {}
@@ -44,8 +47,42 @@ struct Monitor final : GameObjObserverClass {
 		++calls;
 		if (reset) Manager::Reset_Active_Conversations();
 		if (chain) replacement = New_Dialog(key);
+		if (replacement && start_chain) {
+			replacement->Add_Orator(nullptr);
+			replacement->Start_Conversation();
+			initial_state = replacement->Get_State_For_Diagnostics();
+		}
 	}
 };
+
+bool Run_Completion(bool reset) {
+	Monitor callback;
+	callback.chain = callback.start_chain = true;
+	callback.reset = reset;
+	ScriptZoneGameObj owner;
+	owner.Add_Observer(&callback);
+	auto *first = New_Dialog(false);
+	first->Add_Orator(nullptr);
+	first->Register_Monitor(&owner);
+	first->Set_Action_ID(76);
+	first->Start_Conversation();
+	// With no remarks the first tick starts talking and the second completes.
+	Manager::Think();
+	Manager::Think();
+	owner.Remove_Observer(&callback);
+	auto *next = callback.replacement;
+	const int after = next ? next->Get_State_For_Diagnostics() : -1;
+	Manager::Think();
+	const int following = next ? next->Get_State_For_Diagnostics() : -1;
+	const bool passed = callback.calls == 1 && first->Is_Finished() && next &&
+		callback.initial_state == after && following != after && !next->Is_Finished();
+	std::printf("completion reset=%d initial=%d after=%d following=%d %s\n",
+		reset, callback.initial_state, after, following, passed ? "PASS" : "FAIL");
+	Manager::Reset_Active_Conversations();
+	if (next) next->Release_Ref();
+	first->Release_Ref();
+	return passed;
+}
 
 bool Run(bool key, bool reset, bool chain) {
 	Monitor callback;
@@ -82,7 +119,8 @@ bool Run(bool key, bool reset, bool chain) {
 
 int Run_Conversation_Reset_Probe() {
 	if (Manager::Get_Active_Conversation_Count()) return 2;
-	bool ok = true;
+	bool ok = Run_Completion(false);
+	ok &= Run_Completion(true);
 	for (int kind = 0; kind < 2; ++kind) {
 		ok &= Run(kind, false, false);
 		ok &= Run(kind, false, true);

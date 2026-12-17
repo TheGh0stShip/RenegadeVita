@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev256 — 2026-12-16
+
+The split Vita loader does not clear CoreShutdownComplete. The isolated
+control-flow reproduction skipped all 24 teardowns. M01 freeze causality
+is unknown. All 23 script items remain open.
+
 ## Dev255 — 2026-12-16
 
 Verify actual mix, save serialization, interrupted writes and reload on

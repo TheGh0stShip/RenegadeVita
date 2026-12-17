@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## A3.5-dev256 — 2026-12-16
+
+[Dev256](DEV256_CONVERSATION_TIMING.md) defers dialogue created by
+a completion callback to the next frame. All ten host cases passed.
+A3.1.4 remains the accepted physical M00 baseline. Play remains held.
+
 ## A3.5-dev255 — 2026-12-16
 
 [Dev255](DEV255_AUDIO_AND_SAVE_RECOVERY.md) restores original first-run

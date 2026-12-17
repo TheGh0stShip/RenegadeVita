@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev256 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+[Dev256](DEV256_CONVERSATION_TIMING.md) defers dialogue created by
+a completion callback to the next frame. All ten host cases passed.
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No deployment.
+
+Next integrate build/dev257-ci/desired.patch. Compare the staged file
+with build/dev257-ci/combatgmode.cpp and rerun ownership.py.
+
 ## Dev255 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

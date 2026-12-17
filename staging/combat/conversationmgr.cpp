@@ -1208,6 +1208,7 @@ ConversationMgrClass::Think (void)
 		//	Remove this conversation from our control (if necessary)
 		//
 		if (remove_from_list) {
+			bool removed = false;
 			for (int remove_index = 0; remove_index < ActiveConversationList.Count (); remove_index ++) {
 				if (ActiveConversationList[remove_index] == active_conversation) {
 					ActiveConversationList.Delete (remove_index);
@@ -1218,10 +1219,16 @@ ConversationMgrClass::Think (void)
 					if (remove_index <= index) {
 						index --;
 					}
+					removed = true;
 					break;
 				}
 			}
-			count = ActiveConversationList.Count ();
+			// A reset discarded this frame's work. Otherwise, as in the
+			// original loop, additions from callbacks wait one frame.
+			count = removed ? count - 1 : 0;
+			if (count > ActiveConversationList.Count ()) {
+				count = ActiveConversationList.Count ();
+			}
 		}
 
 		if (active_conversation != NULL) {

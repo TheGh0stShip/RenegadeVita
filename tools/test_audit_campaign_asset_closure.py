@@ -113,7 +113,8 @@ class MountAndClosure(unittest.TestCase):
     def test_mount_orders(self):
         with tempfile.TemporaryDirectory() as tmp:
             ctx = self.build(tmp, {'a.w3d': b''})
-            self.assertEqual(closure_audit.Mount(ctx, 'M01.mix', 'vita').archive_names[-1], 'M01.mix')
+            self.assertCountEqual(closure_audit.Mount(ctx, 'M01.mix', 'vita').archive_names[3:],
+                                  ['M01.mix', 'M09.mix'])
             self.assertEqual(closure_audit.Mount(ctx, 'M09.mix', 'vita').archive_names[0], 'M09.mix')
             self.assertEqual(closure_audit.Mount(ctx, 'M01.mix', 'pc').archive_names[3:],
                              ['M01.mix', 'M09.mix'])
@@ -130,10 +131,10 @@ class MountAndClosure(unittest.TestCase):
             self.assertEqual(len(mount.lookup_all('tank.w3d')), 2)
             self.assertIsNone(mount.lookup('absent.w3d'))
 
-    def test_pc_order_finds_other_mission_mix_but_vita_does_not(self):
+    def test_campaign_mounts_other_missions(self):
         with tempfile.TemporaryDirectory() as tmp:
             ctx = self.build(tmp, {'a.w3d': b''})
-            self.assertIsNone(closure_audit.Mount(ctx, 'M01.mix', 'vita').lookup('only9.w3d'))
+            self.assertEqual(closure_audit.Mount(ctx, 'M01.mix', 'vita').lookup('only9.w3d')['provider'], 'M09.mix')
             self.assertEqual(closure_audit.Mount(ctx, 'M01.mix', 'pc').lookup('only9.w3d')['provider'], 'M09.mix')
 
     def test_resolve_robj_verdicts(self):
@@ -183,7 +184,7 @@ class MountAndClosure(unittest.TestCase):
             self.assertEqual(result['diverted_to_writable_namespace'], {'save': 1})
             self.assertEqual(result['names_with_whitespace'], 1)
 
-    def test_pc_only_means_pc_finds_a_provider_the_vita_order_never_mounts(self):
+    def test_campaign_texture_from_other_mission_and_absent_child(self):
         with tempfile.TemporaryDirectory() as tmp:
             members = {'m01.dep': dep(['tank.w3d']), 'always.dep': b''}
             ctx = self.build(tmp, members)
@@ -193,9 +194,8 @@ class MountAndClosure(unittest.TestCase):
                 'sound_files': [], 'conversation_text': [], 'conversation_sounds': [], 'summary': {}}
             ctx.sound_preset_names = lambda: {}
             report = closure_audit.audit_mission(ctx, 'M01', lambda *a: None)
-            texture = [r for r in report['unresolved'] if r['category'] == 'texture'][0]
-            self.assertTrue(texture['pc_order_resolves'])
-            self.assertEqual(texture['pc_providers'], ['M08.mix'])
+            self.assertEqual(closure_audit.Mount(ctx, 'M01.mix', 'vita').lookup('body.dds')['provider'], 'M08.mix')
+            self.assertFalse([r for r in report['unresolved'] if r['category'] == 'texture'])
             child = [r for r in report['unresolved'] if r['category'] == 'hlod_child'][0]
             self.assertFalse(child['pc_order_resolves'])
 

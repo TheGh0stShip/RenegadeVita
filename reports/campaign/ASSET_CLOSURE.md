@@ -15,21 +15,19 @@ python3 -m unittest tools.test_audit_campaign_asset_closure
 
 ## Verdict
 
-2811 mission-level misses (470 distinct name/category pairs) across 12 missions.
-Port-side gaps (the PC order resolves them through another mission MIX, the Vita order does not): **1**.
-Retail-data defects that the PC game has too (no mounted provider has the name): **469**.
-Every miss class degrades on a traced Vita code path (see the handling table): a missing sub-object,
-placeholder texture, skipped animation, silence or skipped preload. The one class not fully proven is a
-missing cinematic model, which leaves a model-less decoration physics object (the PC runs identical
-code on identical data).
+2834 mission-level misses (469 distinct name/category pairs) across 12 missions.
+Port-side gaps (the PC order resolves them through another mission MIX, the Vita order does not): **0**.
+Unresolved in both lookup models: **469**.
+A missing name alone does not prove that retail reaches the reference or establish how it behaves.
+Duplicate providers require actual lookup traces to confirm which version wins.
 
 Categories with zero unresolved references in every mission: always_dep_w3d, background_music, conversation_text, conversation_voice, hlod_htree, level_data, mission_w3d_member, preset_animation, static_sound.
 Campaign movies not found: 0 of 12.
 
 ## Method
 
-* **Vita lookup order**: loose:retail-root -> loose:Data -> Always2.dat -> always.dbs -> always.dat -> M00_Tutorial.mix -> <mission>.mix (first for M09).
-* **PC lookup order**: loose -> Always2.dat -> always.dbs -> always.dat -> data/*.mix in directory order.
+* **Vita lookup order**: loose:retail-root -> loose:Data -> Always2.dat -> always.dbs -> always.dat -> Data/*.mix (host directory order, M09 first on M09).
+* **PC lookup order**: loose -> Always2.dat -> always.dbs -> always.dat -> Data/*.mix (sorted proxy, M09 first on M09).
 * Archive lookups are by `CRC_Stringi(whole name)`: case never matters, but a directory component,
   a trailing space or a different spelling does. Loose lookups use `Renegade_Resolve_Path`
   (`:`/absolute/`..` rejected, backslash = `/`, per-component case-insensitive match, `user/ cache/ save/ mods/`
@@ -41,7 +39,7 @@ Campaign movies not found: 0 of 12.
 * Sound references: level `.lsd` static sounds, `.ldd` background music, cinematic `play_audio`,
   sound presets reachable from the mission definition graph, and conversation voice leaves
   (`.ldd` conversation -> `strings.tdb` text id -> sound preset -> file, basename only as WWAudio does).
-* `always3.dat` (always3.dat) is not mounted by the
+* `always3.dat` () is not mounted by the
   original `Game_Init` and is only reported as an alternative provider.
 
 ## Per-mission summary (checked / unresolved)
@@ -49,41 +47,33 @@ Campaign movies not found: 0 of 12.
 | Mission | always_dep_w3d | background_music | cinematic_animation | cinematic_audio | cinematic_model | conversation_text | conversation_voice | dep_w3d | hlod_child | hlod_htree | level_data | mission_w3d_member | preset_animation | preset_sound | static_sound | texture |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | M13 | 1430 / 0 | 1 / 0 | 92 / 4 | 5 / 0 | 53 / 0 | 582 / 0 | 582 / 0 | 235 / 2 | 4075 / 180 | 247 / 0 | 2 / 0 | 62 / 0 | 6 / 0 | 64 / 0 | 12 / 0 | 257 / 13 |
-| M01 | 1430 / 0 | 1 / 0 | 70 / 5 | 9 / 2 | 42 / 1 | 147 / 0 | 133 / 0 | 864 / 13 | 9149 / 241 | 748 / 0 | 2 / 0 | 103 / 0 | 17 / 0 | 102 / 3 | 224 / 0 | 624 / 14 |
+| M01 | 1430 / 0 | 1 / 0 | 70 / 5 | 9 / 2 | 42 / 1 | 147 / 0 | 133 / 0 | 864 / 13 | 9149 / 241 | 748 / 0 | 2 / 0 | 103 / 0 | 17 / 0 | 102 / 3 | 224 / 0 | 624 / 13 |
 | M02 | 1430 / 0 | 1 / 0 | 91 / 18 | 15 / 1 | 55 / 9 | 131 / 0 | 131 / 0 | 543 / 9 | 9226 / 245 | 486 / 0 | 2 / 0 | 70 / 0 | 24 / 0 | 105 / 0 | 286 / 0 | 640 / 13 |
 | M03 | 1430 / 0 | 1 / 0 | 35 / 6 | 6 / 1 | 25 / 3 | 108 / 0 | 106 / 0 | 550 / 6 | 6732 / 363 | 427 / 0 | 2 / 0 | 129 / 0 | 23 / 0 | 86 / 3 | 261 / 0 | 501 / 14 |
-| M04 | 1430 / 0 | 1 / 0 | 10 / 2 | 11 / 0 | 2 / 0 | 45 / 0 | 43 / 0 | 529 / 21 | 6573 / 164 | 535 / 0 | 2 / 0 | 68 / 0 | 17 / 0 | 64 / 0 | 51 / 0 | 451 / 14 |
+| M04 | 1430 / 0 | 1 / 0 | 10 / 2 | 11 / 0 | 2 / 0 | 45 / 0 | 43 / 0 | 529 / 21 | 6573 / 164 | 535 / 0 | 2 / 0 | 68 / 0 | 17 / 0 | 64 / 0 | 51 / 0 | 451 / 13 |
 | M05 | 1430 / 0 | 1 / 0 | 20 / 4 | 9 / 0 | 13 / 0 | 75 / 0 | 71 / 0 | 411 / 3 | 6528 / 219 | 335 / 0 | 2 / 0 | 41 / 0 | 18 / 0 | 103 / 0 | 151 / 0 | 361 / 13 |
 | M06 | 1430 / 0 | 1 / 0 | 52 / 9 | 26 / 0 | 13 / 0 | 123 / 0 | 120 / 0 | 470 / 6 | 4665 / 221 | 365 / 0 | 2 / 0 | 215 / 0 | 20 / 0 | 94 / 0 | 35 / 0 | 362 / 13 |
-| M07 | 1430 / 0 | 1 / 0 | - | - | - | 54 / 0 | 53 / 0 | 331 / 4 | 6039 / 163 | 282 / 0 | 2 / 0 | 8 / 0 | 19 / 0 | 124 / 0 | 138 / 0 | 458 / 13 |
+| M07 | 1430 / 0 | 1 / 0 | - | - | - | 54 / 0 | 53 / 0 | 331 / 4 | 6042 / 163 | 283 / 0 | 2 / 0 | 8 / 0 | 19 / 0 | 124 / 0 | 138 / 0 | 457 / 13 |
 | M08 | 1430 / 0 | 1 / 0 | 26 / 3 | 11 / 0 | 17 / 1 | 50 / 0 | 50 / 0 | 342 / 8 | 5592 / 157 | 301 / 0 | 2 / 0 | 41 / 0 | 23 / 0 | 141 / 0 | 90 / 0 | 593 / 13 |
-| M09 | 1430 / 0 | 1 / 0 | 18 / 3 | 4 / 0 | 12 / 0 | 53 / 0 | 52 / 0 | 188 / 6 | 3914 / 136 | 243 / 0 | 2 / 0 | 32 / 0 | 18 / 0 | 102 / 0 | 123 / 0 | 450 / 13 |
+| M09 | 1430 / 0 | 1 / 0 | 18 / 3 | 4 / 0 | 12 / 0 | 53 / 0 | 52 / 0 | 494 / 6 | 5914 / 161 | 520 / 0 | 2 / 0 | 32 / 0 | 18 / 0 | 102 / 0 | 123 / 0 | 531 / 13 |
 | M10 | 1430 / 0 | 1 / 0 | - | - | - | 123 / 0 | 119 / 0 | 523 / 10 | 8407 / 199 | 498 / 0 | 2 / 0 | 24 / 0 | 27 / 0 | 140 / 0 | 171 / 0 | 650 / 13 |
 | M11 | 1430 / 0 | 1 / 0 | 18 / 3 | 10 / 0 | 9 / 1 | 53 / 0 | 53 / 0 | 306 / 1 | 5612 / 190 | 294 / 0 | 2 / 0 | 41 / 0 | 20 / 0 | 128 / 3 | 116 / 0 | 372 / 13 |
 
-Loaded W3D files per mission (closure): M13 1673, M01 2290, M02 1975, M03 1984, M04 1941, M05 1842, M06 1897, M07 1761, M08 1772, M09 1642, M10 1944, M11 1740.
+Loaded W3D files per mission (closure): M13 1673, M01 2290, M02 1975, M03 1984, M04 1941, M05 1842, M06 1897, M07 1761, M08 1772, M09 1925, M10 1944, M11 1740.
 
 ## Port-side gaps: the PC order resolves, the Vita order does not
 
-| Category | Name | Missions | Referenced by | PC provider |
-|---|---|---|---|---|
-| texture | `lv8_hbag.tga` | M01, M04 | `DSP_H-BAG.w3d:DSP_H-BAG.BAG` | M08.mix |
+None.
 
-Suggested follow-up (not applied here: it needs a compile and a Vita3K or hardware check):
-mount each listed PC provider as a lowest-priority supplement for the listed missions, the way the
-Glacier retail-texture fallback does (`glacier_retail_texture_factory` and the supplement slot of
-the factory swap in port/platform/vita/a31_vita_runtime.cpp). Until then the Vita draws the
-MissingTexture placeholder (or omits the sub-object) where the PC shows the real asset.
-
-## Unresolved in both orders (retail-data defects the PC game shares)
+## Unresolved in both lookup models
 
 | Category | Distinct names | Mission-occurrences | Vita handling |
 |---|---|---|---|
 | cinematic_animation | 49 | 57 | graceful (pose/animation skipped) |
 | cinematic_audio | 4 | 4 | graceful (silence) |
-| cinematic_model | 13 | 15 | not fully proven (same code and data as the shipped PC game) |
+| cinematic_model | 13 | 15 | runtime behavior unverified |
 | dep_w3d | 71 | 89 | graceful (preload skipped) |
-| hlod_child | 315 | 1552 | graceful (sub-object omitted, no crash) |
+| hlod_child | 315 | 1573 | graceful (sub-object omitted, no crash) |
 | preset_sound | 3 | 9 | graceful (silence) |
 | texture | 14 | 157 | graceful (placeholder texture) |
 
@@ -302,7 +292,7 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
 | `A_RKflare` | M01, M02, M03, M05, M11 | `XG_AG_AT_Misl.w3d:XG_AG_AT_Misl` | verdict=`missing`; on_demand_file=`A_RKflare.w3d` |
 | `A_RKsmoke` | M01, M02, M03, M05, M07, M10, M11 | `XG_AG_AT_Misl.w3d:XG_AG_AT_Misl` | verdict=`missing`; on_demand_file=`A_RKsmoke.w3d` |
 | `AG_EXPLODE2` | M01, M04 | `DSP_L1DRUMSTAK.w3d:DSP_L1DRUMSTAK` | verdict=`missing`; on_demand_file=`AG_EXPLODE2.w3d` |
-| `AG_SPARKS1` | M01, M04 | `DSP_WIREDANGLE.w3d:DSP_WIREDANGLE` | verdict=`missing`; on_demand_file=`AG_SPARKS1.w3d` |
+| `AG_SPARKS1` | M01, M04, M09 | `DSP_WIREDANGLE.w3d:DSP_WIREDANGLE` | verdict=`missing`; on_demand_file=`AG_SPARKS1.w3d` |
 | `ailfire_1` | M03 | `Ag_VolcanoX.w3d:Ag_VolcanoX` | verdict=`missing`; on_demand_file=`ailfire_1.w3d` |
 | `ailsmk_1` | M03 | `Ag_VolcanoX.w3d:Ag_VolcanoX` | verdict=`missing`; on_demand_file=`ailsmk_1.w3d` |
 | `ame01` | M13, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `ag_flame01.w3d:ag_flame01` | verdict=`missing`; on_demand_file=`ame01.w3d` |
@@ -346,23 +336,23 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
 | `C130Boom2` | M03 | `AG_CXP661-1279.w3d:AG_CXP661-1279` | verdict=`missing`; on_demand_file=`C130Boom2.w3d` |
 | `C130fire` | M03 | `AG_CXP661-1279.w3d:AG_CXP661-1279` | verdict=`missing`; on_demand_file=`C130fire.w3d` |
 | `C130flare` | M03 | `AG_CXP661-1279.w3d:AG_CXP661-1279` | verdict=`missing`; on_demand_file=`C130flare.w3d` |
-| `C_NOD_SNIPER_L1.K_ABDOMEN` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_CHEST` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_HEAD` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L CALF` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L FOOT` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L FOREARM` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L HAND` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L THIGH` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_L UPPERARM` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_NECK` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_PELVIS` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R CALF` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R FOOT` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R FOREARM` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R HAND` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R THIGH` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
-| `C_NOD_SNIPER_L1.K_R UPPERARM` | M13, M03, M04, M05, M06, M07, M08, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_ABDOMEN` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_CHEST` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_HEAD` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L CALF` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L FOOT` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L FOREARM` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L HAND` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L THIGH` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_L UPPERARM` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_NECK` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_PELVIS` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R CALF` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R FOOT` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R FOREARM` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R HAND` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R THIGH` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
+| `C_NOD_SNIPER_L1.K_R UPPERARM` | M13, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `C_NOD_SNIPER_.w3d:C_NOD_SNIPER_` | verdict=`file-lacks-prototype`; on_demand_file=`C_NOD_SNIPER_L1.w3d` |
 | `CHSmoke` | M05 | `X5B_AG_CHXplode.w3d:X5B_AG_CHXplode` | verdict=`missing`; on_demand_file=`CHSmoke.w3d` |
 | `CHT_INT008.HIDE000` | M06 | `CHT_INT008.w3d:CHT_INT008` | verdict=`file-lacks-prototype`; on_demand_file=`CHT_INT008.w3d` |
 | `CHT_INT008.HIDE001` | M06 | `CHT_INT008.w3d:CHT_INT008` | verdict=`file-lacks-prototype`; on_demand_file=`CHT_INT008.w3d` |
@@ -411,8 +401,8 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
 | `E_FLARE07` | M10 | `CON_AG_EXT1.w3d:CON_AG_EXT1` | verdict=`missing`; on_demand_file=`E_FLARE07.w3d` |
 | `E_RING01` | M13, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11 | `ag_hvrcft_exp1.W3D:AG_HVRCFT_EXP1` | verdict=`missing`; on_demand_file=`E_RING01.w3d` |
 | `E_SMOLDER02` | M10 | `CON_AG_EXT1.w3d:CON_AG_EXT1` | verdict=`missing`; on_demand_file=`E_SMOLDER02.w3d` |
-| `E_SMOLDER2` | M01, M04 | `DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN` | verdict=`missing`; on_demand_file=`E_SMOLDER2.w3d` |
-| `E_SMOLDER4` | M01, M04 | `DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN` | verdict=`missing`; on_demand_file=`E_SMOLDER4.w3d` |
+| `E_SMOLDER2` | M01, M04, M09 | `DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN` | verdict=`missing`; on_demand_file=`E_SMOLDER2.w3d` |
+| `E_SMOLDER4` | M01, M04, M09 | `DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN` | verdict=`missing`; on_demand_file=`E_SMOLDER4.w3d` |
 | `E_Tibsmoke` | M05 | `X5E_AG_TibRsdue.w3d:X5E_AG_TibRsdue` | verdict=`missing`; on_demand_file=`E_Tibsmoke.w3d` |
 | `ebrissmoke` | M03 | `X3C_AG_Debris.w3d:X3C_AG_Debris` | verdict=`missing`; on_demand_file=`ebrissmoke.w3d` |
 | `ERG_HEAD` | M01 | `c_ag_clerg.w3d:c_ag_clerg` | verdict=`missing`; on_demand_file=`ERG_HEAD.w3d` |
@@ -450,7 +440,7 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
 | `I_PTCH_HEAD` | M05, M07 | `c_ag_gdi_ptch.w3d:c_ag_gdi_ptch` | verdict=`missing`; on_demand_file=`I_PTCH_HEAD.w3d` |
 | `I_RK_HEAD` | M02 | `C_AG_GDI_RK.w3d:c_ag_gdi_rk` | verdict=`missing`; on_demand_file=`I_RK_HEAD.w3d` |
 | `I_RKO_HEAD` | M13, M11 | `C_AG_GDI_RKO.w3d:c_ag_gdi_rko` | verdict=`missing`; on_demand_file=`I_RKO_HEAD.w3d` |
-| `I_SYD_HEAD` | M02, M06, M07, M11 | `c_ag_gdi_psyd.w3d:c_ag_gdi_psyd` | verdict=`missing`; on_demand_file=`I_SYD_HEAD.w3d` |
+| `I_SYD_HEAD` | M02, M06, M07, M09, M11 | `c_ag_gdi_psyd.w3d:c_ag_gdi_psyd` | verdict=`missing`; on_demand_file=`I_SYD_HEAD.w3d` |
 | `Introspark` | M01 | `X1G_AG_Effects.w3d:X1G_AG_Effects` | verdict=`missing`; on_demand_file=`Introspark.w3d` |
 | `J_Puff` | M02 | `X2J_AG_Xplosion.w3d:X2J_AG_Xplosion` | verdict=`missing`; on_demand_file=`J_Puff.w3d` |
 | `J_RKsmoke` | M02 | `X2J_V_GDI_Orca.w3d:X2J_V_GDI_Orca` | verdict=`missing`; on_demand_file=`J_RKsmoke.w3d` |
@@ -593,7 +583,7 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
 
 ## Name-mangling and path-translation hazards
 
-* Unresolved names that have a case/punctuation/path-insensitive look-alike archive member, or whose prototype is declared by an unloaded W3D: 0 of 470. Every unresolved name is genuinely absent, so no case-only or mangling mismatch hides here.
+* Unresolved names that have a case/punctuation/path-insensitive look-alike archive member, or whose prototype is declared by an unloaded W3D: 0 of 469. Every unresolved name is genuinely absent, so no case-only or mangling mismatch hides here.
 * Preload-list names with unusual characters or CRC aliases: 44 occurrences.
   * M01 `COM^SAT.w3d` (mission.dep) -> always.dat
   * M02 `OBL#DAM03.w3d` (mission.dep) -> always.dat
@@ -609,9 +599,9 @@ MissingTexture placeholder (or omits the sub-object) where the PC shows the real
   * M02 `PWR#DAM03.w3d` (mission.dep) -> always.dat
 * Textures whose name carries a path separator or a non-`.tga/.dds` extension: 966 occurrences (archive lookups hash the literal string, so these resolve as stored).
 * Textures served only as TGA (no `.dds` sibling in any mounted provider): 385 distinct names.
-* Mission-MIX `.w3d` members served by an earlier provider instead (same lookup order as the PC): 0 across the campaign.
+* Mission-MIX `.w3d` members served by an earlier provider instead (same lookup order as the PC): 2 across the campaign.
 * `always.dep` exists in both Always2.dat and always.dat; only the first provider (['Always2.dat']) is read.
-* Archive member names scanned against the loose-path translation (18034 members in the mounted archives): rejected none, diverted to writable roots none, non-ASCII 0, with whitespace 41.
+* Archive member names scanned against the loose-path translation (18798 members in the mounted archives): rejected none, diverted to writable roots none, non-ASCII 0, with whitespace 41.
   * whitespace: `always.dat:chinook loop.w3d`, `always.dat:01cock1 copy.dds`, `always.dat:04-ambient industrial.mp3`, `always.dat:02-packing iron.mp3`
 * Case-colliding names in the retail tree (port picks exact, then first case-insensitive): 0.
 
@@ -652,7 +642,7 @@ unresolved.
 | *_animation | Animation name that never registers | WW3DAssetManager::Get_HAnim returns NULL and caches the miss via HAnimManager.Register_Missing (assetmgr.cpp:920-955); AnimCollisionManager and the other callers test for NULL (animcollisionmanager.cpp:525). A name without a `.` hits WWASSERT(0) then returns NULL | graceful (pose/animation skipped) |
 | *_sound / static_sound / preset_sound / conversation_voice | Sound file that cannot be opened | WWAudioClass::Get_Sound_Buffer / Create_Sound_Effect check `file->Is_Available()` and log "Sound ... not found" (staging/wwaudio/WWAudio.cpp:481-493, 812-824); the sound object is NULL/empty | graceful (silence) |
 | conversation_text | Text id absent from strings.tdb | TranslateDBClass::Get_String returns STRING_NOT_FOUND for an unknown id and NULL for id 0 (staging/wwtranslatedb/translatedb.h:250-262) | graceful (placeholder text) |
-| cinematic_model | Cinematic `create_object` model with no prototype | Test_Cinematic Command_Create_Object makes a Generic_Cinematic and calls Commands->Set_Model (staging/scripts/Test_Cinematic.cpp:472-513, staging/combat/scriptcommands.cpp:757-785) -> PhysClass::Set_Model_By_Name (staging/wwphys/phys.cpp:206-228): Create_Render_Obj returns NULL, WWDEBUG_SAY logs it, WWASSERT(model) compiles out without WWDEBUG, and PhysClass::Set_Model(NULL) is NULL-safe (phys.cpp:181-204). The object is left model-less; later per-frame use of a model-less physics object was not traced | not fully proven (same code and data as the shipped PC game) |
+| cinematic_model | Cinematic `create_object` model with no prototype | Test_Cinematic Command_Create_Object makes a Generic_Cinematic and calls Commands->Set_Model (staging/scripts/Test_Cinematic.cpp:472-513, staging/combat/scriptcommands.cpp:757-785) -> PhysClass::Set_Model_By_Name (staging/wwphys/phys.cpp:206-228): Create_Render_Obj returns NULL, WWDEBUG_SAY logs it, WWASSERT(model) compiles out without WWDEBUG, and PhysClass::Set_Model(NULL) is NULL-safe (phys.cpp:181-204). The object is left model-less; later per-frame use of a model-less physics object was not traced | runtime behavior unverified |
 | movie | Campaign movie that does not resolve | BINKMovie boundary resolves through Renegade_Resolve_Path and calls Mark_Failed, so BINKMovie::Is_Complete() becomes true and MovieGameModeClass::Movie_Done continues the chain (port/platform/a4_binkmovie_boundary.cpp:1115-1144; staging/commando/movie.cpp:286-330) | graceful (movie skipped) |
 
 ## Limits

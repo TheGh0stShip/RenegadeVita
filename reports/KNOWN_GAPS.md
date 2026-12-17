@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev278 — 2026-12-17
+
+Sustained M02 render cost, 21 unresolved authored script bindings, two source attachments and visual parity remain open. No physical dev278 result.
+
 ## Dev277 — 2026-12-17
 
 Host worst-case mixer timings varied. Dev269 recorded 238 silent blocks across the three routes. Hardware frame pacing, audible continuity and the menu logo remain unverified on dev277.

@@ -79,6 +79,8 @@ public:
 	virtual int Open(int rights = READ);
 	virtual int Read(void *buffer, int size);
 	virtual int Seek(int pos, int dir = SEEK_CUR);
+	virtual int Tell(void);
+	virtual void *Get_File_Handle(void);
 	virtual int Size(void);
 	virtual int Write(void const *buffer, int size);
 	virtual void Close(void);
@@ -120,6 +122,8 @@ private:
 	bool DirectReadPending;
 	// RVIO1 bit 1: an original Bias is measuring this retail archive's size.
 	bool ArchiveSizeProbe;
+	bool TrackMember = false;
+	int MemberPosition = -1;
 	unsigned long long AtomicStartUs;
 	int AtomicBytes;
 	char AtomicTarget[1024];

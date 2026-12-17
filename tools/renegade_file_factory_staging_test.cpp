@@ -134,13 +134,43 @@ int main()
 			RenegadeRootedFileClass member(roots, "Data/M01.mix");
 			member.Bias(offset, 49157);
 			CHECK(member.Open(FileClass::READ) && member.Size() == 49157);
+			FileClass &logical = member;
+			CHECK(logical.Tell() == 0);
 			std::vector<unsigned char> image(50000);
 			CHECK(member.Read(image.data(), 4096) == 4096);
+			CHECK(logical.Tell() == 4096 && logical.Tell() == 4096);
 			CHECK(member.Read(image.data() + 4096, 45904) == 45061);
 			CHECK(!memcmp(image.data(), archive.data() + offset, 49157));
 			CHECK(member.Tell() == 49157 && member.Read(image.data(), 1) == 0);
 			CHECK(member.Seek(23, SEEK_SET) == 23 && member.Read(image.data(), 4) == 4);
 			CHECK(!memcmp(image.data(), archive.data() + offset + 23, 4));
+			CHECK(logical.Tell() == 27);
+			CHECK(member.Seek(-4, SEEK_CUR) == 23 && logical.Tell() == 23);
+			CHECK(member.Seek(-9, SEEK_END) == 49148);
+			CHECK(member.Read(image.data(), 20) == 9 && logical.Tell() == 49157);
+			CHECK(!memcmp(image.data(), archive.data() + offset + 49148, 9));
+			Random rng = {static_cast<unsigned>(offset)};
+			int position = 49157;
+			for (unsigned op = 0; op < 2000; ++op) {
+				if (rng.Next() % 4U == 0) {
+					position = static_cast<int>(rng.Next() % 49158U);
+					CHECK(logical.Seek(position, SEEK_SET) == position);
+				} else {
+					const int request = static_cast<int>(rng.Next() % 22000U);
+					const int expected = request < 49157 - position ? request : 49157 - position;
+					CHECK(logical.Read(image.data(), request) == expected);
+					CHECK(!memcmp(image.data(), archive.data() + offset + position, expected));
+					position += expected;
+				}
+				CHECK(logical.Tell() == position);
+			}
+			// A native handle may move again after the first subsequent Tell.
+			CHECK(member.Seek(0, SEEK_SET) == 0 && logical.Tell() == 0);
+			FILE *raw = static_cast<FILE *>(member.Get_File_Handle());
+			for (int pos : {13, 47}) {
+				CHECK(fseek(raw, offset + pos, SEEK_SET) == 0);
+				CHECK(logical.Tell() == pos);
+			}
 			member.Close();
 		}
 		const auto io = Renegade_File_Factory_Get_Statistics();

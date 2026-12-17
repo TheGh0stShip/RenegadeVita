@@ -9,7 +9,7 @@
     "always.dat:02-packing iron.mp3"
    ]
   },
-  "members_scanned": 18034,
+  "members_scanned": 18798,
   "names_with_whitespace": 41,
   "non_ascii_names": 0,
   "rejected_by_loose_translation": {}
@@ -3271,8 +3271,8 @@
     },
     "texture": {
      "checked": 624,
-     "resolved": 610,
-     "unresolved": 14
+     "resolved": 611,
+     "unresolved": 13
     }
    },
    "dep_name_flags": [
@@ -7546,21 +7546,6 @@
      "pc_order_resolves": false,
      "pc_providers": [],
      "referenced_by": "LoadScrn1.W3D:LOADSCRN1.IF_BACKIMAGE",
-     "vita_providers": []
-    },
-    {
-     "candidates_probed": [
-      "lv8_hbag.dds",
-      "lv8_hbag.tga"
-     ],
-     "category": "texture",
-     "mission": "M01",
-     "name": "lv8_hbag.tga",
-     "pc_order_resolves": true,
-     "pc_providers": [
-      "M08.mix"
-     ],
-     "referenced_by": "DSP_H-BAG.w3d:DSP_H-BAG.BAG",
      "vita_providers": []
     },
     {
@@ -13231,7 +13216,13 @@
    "dep_placeholder_records": 47,
    "dep_record_count": 2163,
    "mission": "M03",
-   "mission_members_shadowed_by_earlier_provider": [],
+   "mission_members_shadowed_by_earlier_provider": [
+    {
+     "member": "propellers.w3d",
+     "same_size": true,
+     "served_by": "C&C_Glacier_Flying.mix"
+    }
+   ],
    "parse_errors": [],
    "preload_dependent_prototypes": {
     "count": 0,
@@ -19511,8 +19502,8 @@
     },
     "texture": {
      "checked": 451,
-     "resolved": 437,
-     "unresolved": 14
+     "resolved": 438,
+     "unresolved": 13
     }
    },
    "dep_name_flags": [],
@@ -22580,21 +22571,6 @@
      "pc_order_resolves": false,
      "pc_providers": [],
      "referenced_by": "LoadScrn1.W3D:LOADSCRN1.IF_BACKIMAGE",
-     "vita_providers": []
-    },
-    {
-     "candidates_probed": [
-      "lv8_hbag.dds",
-      "lv8_hbag.tga"
-     ],
-     "category": "texture",
-     "mission": "M04",
-     "name": "lv8_hbag.tga",
-     "pc_order_resolves": true,
-     "pc_providers": [
-      "M08.mix"
-     ],
-     "referenced_by": "DSP_H-BAG.w3d:DSP_H-BAG.BAG",
      "vita_providers": []
     },
     {
@@ -30520,13 +30496,13 @@
      "unresolved": 4
     },
     "hlod_child": {
-     "checked": 6039,
-     "resolved": 5876,
+     "checked": 6042,
+     "resolved": 5879,
      "unresolved": 163
     },
     "hlod_htree": {
-     "checked": 282,
-     "resolved": 282,
+     "checked": 283,
+     "resolved": 283,
      "unresolved": 0
     },
     "level_data": {
@@ -30555,8 +30531,8 @@
      "unresolved": 0
     },
     "texture": {
-     "checked": 458,
-     "resolved": 445,
+     "checked": 457,
+     "resolved": 444,
      "unresolved": 13
     }
    },
@@ -30605,7 +30581,13 @@
    "dep_placeholder_records": 48,
    "dep_record_count": 1918,
    "mission": "M07",
-   "mission_members_shadowed_by_earlier_provider": [],
+   "mission_members_shadowed_by_earlier_provider": [
+    {
+     "member": "o_barrl_fuel.w3d",
+     "same_size": false,
+     "served_by": "C&C_Glacier_Flying.mix"
+    }
+   ],
    "parse_errors": [],
    "preload_dependent_prototypes": {
     "count": 0,
@@ -37585,18 +37567,18 @@
      "unresolved": 0
     },
     "dep_w3d": {
-     "checked": 188,
-     "resolved": 182,
+     "checked": 494,
+     "resolved": 488,
      "unresolved": 6
     },
     "hlod_child": {
-     "checked": 3914,
-     "resolved": 3778,
-     "unresolved": 136
+     "checked": 5914,
+     "resolved": 5753,
+     "unresolved": 161
     },
     "hlod_htree": {
-     "checked": 243,
-     "resolved": 243,
+     "checked": 520,
+     "resolved": 520,
      "unresolved": 0
     },
     "level_data": {
@@ -37625,14 +37607,14 @@
      "unresolved": 0
     },
     "texture": {
-     "checked": 450,
-     "resolved": 437,
+     "checked": 531,
+     "resolved": 518,
      "unresolved": 13
     }
    },
    "dep_name_flags": [],
-   "dep_placeholder_records": 0,
-   "dep_record_count": 1731,
+   "dep_placeholder_records": 36,
+   "dep_record_count": 2128,
    "mission": "M09",
    "mission_members_shadowed_by_earlier_provider": [],
    "parse_errors": [],
@@ -37644,12 +37626,12 @@
    "preset_summary": {
     "conversation_remarks": 53,
     "conversations": 22,
-    "definition_roots": 183,
+    "definition_roots": 189,
     "missing_definition_ids": 13,
     "preset_animation_strings": 18,
-    "reached_definitions": 363,
+    "reached_definitions": 365,
     "sound_presets_with_files": 104,
-    "typed_reference_fields": 337
+    "typed_reference_fields": 338
    },
    "static_sound_records": 123,
    "texture_name_flags": [
@@ -37675,6 +37657,11 @@
     }
    ],
    "texture_tga_only": [
+    {
+     "bytes": 8236,
+     "name": "atr_scrnstat_C.tga",
+     "provider": "always.dat"
+    },
     {
      "bytes": 131116,
      "name": "L09_cave_lm01+\\0.tga",
@@ -40227,6 +40214,312 @@
      "category": "hlod_child",
      "declared_in_unloaded_files": [],
      "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_PELVIS",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_ABDOMEN",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R THIGH",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R CALF",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R FOOT",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L THIGH",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L CALF",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L FOOT",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_CHEST",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_NECK",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R UPPERARM",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R FOREARM",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_R HAND",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L UPPERARM",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L HAND",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_L FOREARM",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "lod",
+     "mission": "M09",
+     "name": "C_NOD_SNIPER_L1.K_HEAD",
+     "on_demand_file": "C_NOD_SNIPER_L1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [
+      "always.dat"
+     ],
+     "referenced_by": "C_NOD_SNIPER_.w3d:C_NOD_SNIPER_",
+     "verdict": "file-lacks-prototype",
+     "vita_providers": [
+      "always.dat"
+     ]
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
      "kind": "aggregate",
      "mission": "M09",
      "name": "VOCD_HEAD",
@@ -40318,6 +40611,118 @@
      "pc_order_resolves": false,
      "pc_providers": [],
      "referenced_by": "c_ag_gdi_mg.w3d:c_ag_gdi_mg",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "I_MOBI_HEAD",
+     "on_demand_file": "I_MOBI_HEAD.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "c_ag_gdi_pmob.w3d:c_ag_gdi_pmob",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "I_MOBI_HEAD",
+     "on_demand_file": "I_MOBI_HEAD.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "C_AG_GDI_PMOB2.w3d:C_AG_GDI_PMOB2",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "I_SYD_HEAD",
+     "on_demand_file": "I_SYD_HEAD.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "c_ag_gdi_psyd.w3d:c_ag_gdi_psyd",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "E_SMOLDER4",
+     "on_demand_file": "E_SMOLDER4.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "E_SMOLDER2",
+     "on_demand_file": "E_SMOLDER2.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "DSP_L4GIANTGUN.w3d:DSP_L4GIANTGUN",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "E_SMOLDER4",
+     "on_demand_file": "E_SMOLDER4.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "DSP_L4_GIANTT2.w3d:DSP_L4_GIANTT2",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "E_SMOLDER2",
+     "on_demand_file": "E_SMOLDER2.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "DSP_L4_GIANTT2.w3d:DSP_L4_GIANTT2",
+     "verdict": "missing",
+     "vita_providers": []
+    },
+    {
+     "category": "hlod_child",
+     "declared_in_unloaded_files": [],
+     "fuzzy_candidates": [],
+     "kind": "aggregate",
+     "mission": "M09",
+     "name": "AG_SPARKS1",
+     "on_demand_file": "AG_SPARKS1.w3d",
+     "pc_order_resolves": false,
+     "pc_providers": [],
+     "referenced_by": "DSP_WIREDANGLE.w3d:DSP_WIREDANGLE",
      "verdict": "missing",
      "vita_providers": []
     },
@@ -40536,7 +40941,7 @@
      ]
     }
    ],
-   "w3d_files_loaded": 1642
+   "w3d_files_loaded": 1925
   },
   {
    "always_dep_providers": [
@@ -48386,7 +48791,7 @@
   "Always2.dat",
   "always.dbs",
   "always.dat",
-  "data/*.mix in directory order"
+  "Data/*.mix (sorted proxy, M09 first on M09)"
  ],
  "order_vita": [
   "loose:retail-root",
@@ -48394,12 +48799,9 @@
   "Always2.dat",
   "always.dbs",
   "always.dat",
-  "M00_Tutorial.mix",
-  "<mission>.mix (first for M09)"
+  "Data/*.mix (host directory order, M09 first on M09)"
  ],
  "retail_case_collisions": [],
  "schema": 1,
- "unmounted_by_original_game_init": [
-  "always3.dat"
- ]
+ "unmounted_by_original_game_init": []
 }

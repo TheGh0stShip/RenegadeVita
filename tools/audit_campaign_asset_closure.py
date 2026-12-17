@@ -6,13 +6,12 @@ somewhere in the retail tree":
 
 * Vita FileFactoryList order (port/platform/vita/a31_vita_runtime.cpp):
   retail-root loose, ``Data`` loose, ``Always2.dat``, ``Always.dbs``,
-  ``Always.dat``, ``M00_Tutorial.mix``, then the selected mission MIX
+  ``Always.dat``, then all top-level MIX files via RenegadeRetailMixMounts
   (M09 only: ``Set_Search_Start`` puts the mission MIX first, savegame.cpp).
   ``always3.dat`` is not mounted.
 * PC order (commando/init.cpp ``Game_Init``): loose, ``Always2.dat``,
   ``Always.dbs``, ``Always.dat`` and then every ``data\\*.mix`` in directory
-  order. Names that only the PC order resolves are port-side mount gaps;
-  names neither order resolves are retail-data defects the PC game shares.
+  order. The host cannot prove on-device ordering or runtime reachability.
 * MixFileFactoryClass looks names up by ``CRC_Stringi(whole name)``: case does
   not matter, but any directory component or alias CRC changes the answer.
 * Loose files go through ``Renegade_Resolve_Path`` (renegade_paths.cpp), which
@@ -48,7 +47,7 @@ from tools.audit_w3d_loader_coverage import chunk_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ['M13', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11']
-SHARED_VITA = ['Always2.dat', 'always.dbs', 'always.dat', 'M00_Tutorial.mix']
+SHARED_VITA = ['Always2.dat', 'always.dbs', 'always.dat']
 SHARED_PC = ['Always2.dat', 'always.dbs', 'always.dat']
 LOADER_NAMESPACES = ('user', 'cache', 'save', 'mods', 'retail')
 SCRIPT_ONLY_TEXTURE_PREFIXES = ('!',)  # procedural names (metalmap.cpp "!m%02d.tga")
@@ -202,17 +201,9 @@ class Mount:
     def __init__(self, ctx, mission_mix, order):
         self.ctx, self.mission_mix, self.order = ctx, mission_mix, order
         names = list(SHARED_VITA if order == 'vita' else SHARED_PC)
-        if order == 'vita':
-            if mission_mix and mission_mix.lower() != 'm00_tutorial.mix':
-                if mission_mix.lower() == 'm09.mix':
-                    names.insert(0, mission_mix)  # Set_Search_Start hack
-                else:
-                    names.append(mission_mix)
-        else:
-            names.extend(ctx.all_mix_names)
-            if mission_mix and mission_mix.lower() == 'm09.mix':
-                names.remove(mission_mix)
-                names.insert(0, mission_mix)
+        names.extend(ctx.vita_mix_names if order == 'vita' else ctx.all_mix_names)
+        if mission_mix and mission_mix.lower() == 'm09.mix':
+            names = [mission_mix] + [n for n in names if n.lower() != mission_mix.lower()]
         self.archive_names = names
         # Set_Search_Start(M09.mix): that factory is asked before the loose ones.
         self.search_start = names[0] if mission_mix and mission_mix.lower() == 'm09.mix' else None
@@ -264,6 +255,10 @@ class Context:
         self.root_tree = LooseTree(self.retail_root)
         self.data_tree = LooseTree(data)
         self._archives = {}
+        # Renegade_Find_First/Next walks readdir without sorting. Use the
+        # supplied volume's order only as a proxy for the Vita volume.
+        self.vita_mix_names = [p.name for p in data.iterdir()
+                               if p.is_file() and p.name.lower().endswith('.mix')]
         self.all_mix_names = sorted(
             (p.name for p in data.iterdir() if p.is_file() and p.suffix.lower() == '.mix'),
             key=str.lower)
@@ -1031,7 +1026,7 @@ def archive_name_hazards(ctx: Context, missions):
     """
     rows = {'rejected': Counter(), 'diverted': Counter(), 'non_ascii': 0, 'whitespace': 0,
             'examples': defaultdict(list), 'members': 0}
-    for archive_name in SHARED_VITA + [m + '.mix' for m in missions]:
+    for archive_name in SHARED_VITA + ctx.vita_mix_names:
         archive = ctx.archive(archive_name)
         if archive is None:
             continue
@@ -1096,8 +1091,8 @@ def public_summary(ctx, results, movies, hazards):
                      'preset_summary': report.get('preset_summary'),
                      'static_sound_records': report.get('static_sound_records')})
     return {'schema': 1, 'evidence_class': 'host_retail_name_and_header_metadata',
-            'order_vita': ['loose:retail-root', 'loose:Data'] + SHARED_VITA + ['<mission>.mix (first for M09)'],
-            'order_pc': ['loose'] + SHARED_PC + ['data/*.mix in directory order'],
+            'order_vita': ['loose:retail-root', 'loose:Data'] + SHARED_VITA + ['Data/*.mix (host directory order, M09 first on M09)'],
+            'order_pc': ['loose'] + SHARED_PC + ['Data/*.mix (sorted proxy, M09 first on M09)'],
             'unmounted_by_original_game_init': ctx.unmounted,
             'missions': rows, 'movies': movies, 'retail_case_collisions': hazards,
             'archive_name_hazards': getattr(ctx, 'archive_hazards', None),
@@ -1135,7 +1130,7 @@ VITA_HANDLING = [
      'PhysClass::Set_Model_By_Name (staging/wwphys/phys.cpp:206-228): Create_Render_Obj returns NULL, '
      'WWDEBUG_SAY logs it, WWASSERT(model) compiles out without WWDEBUG, and PhysClass::Set_Model(NULL) is '
      'NULL-safe (phys.cpp:181-204). The object is left model-less; later per-frame use of a model-less '
-     'physics object was not traced', 'not fully proven (same code and data as the shipped PC game)'),
+     'physics object was not traced', 'runtime behavior unverified'),
     ('movie', 'Campaign movie that does not resolve',
      'BINKMovie boundary resolves through Renegade_Resolve_Path and calls Mark_Failed, so '
      'BINKMovie::Is_Complete() becomes true and MovieGameModeClass::Movie_Done continues the chain '
@@ -1198,12 +1193,9 @@ def render_markdown(summary):
                  occurrences, len(groups), len(missions)),
              'Port-side gaps (the PC order resolves them through another mission MIX, the Vita order does not): **%d**.'
              % len(gap),
-             'Retail-data defects that the PC game has too (no mounted provider has the name): **%d**.' % len(shared),
-             'Every miss class degrades on a traced Vita code path (see the handling table): a missing sub-object,',
-             'placeholder texture, skipped animation, silence or skipped preload. The one class not fully proven is a',
-             'missing cinematic model, which leaves a model-less decoration physics object (the PC runs identical',
-             'code on identical data).', ''
-             ,
+             'Unresolved in both lookup models: **%d**.' % len(shared),
+             'A missing name alone does not prove that retail reaches the reference or establish how it behaves.',
+             'Duplicate providers require actual lookup traces to confirm which version wins.', '',
              'Categories with zero unresolved references in every mission: ' + (', '.join(sorted(
                  c for c in {c for m in missions for c in m['categories']}
                  if not any(m['categories'].get(c, {}).get('unresolved') for m in missions))) or 'none') + '.',
@@ -1252,7 +1244,7 @@ def render_markdown(summary):
                   'Glacier retail-texture fallback does (`glacier_retail_texture_factory` and the supplement slot of',
                   'the factory swap in port/platform/vita/a31_vita_runtime.cpp). Until then the Vita draws the',
                   'MissingTexture placeholder (or omits the sub-object) where the PC shows the real asset.']
-    lines += ['', '## Unresolved in both orders (retail-data defects the PC game shares)', '']
+    lines += ['', '## Unresolved in both lookup models', '']
     by_category = defaultdict(list)
     for g in shared:
         by_category[g['category']].append(g)

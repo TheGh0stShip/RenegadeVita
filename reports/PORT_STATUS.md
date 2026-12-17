@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev278 — 2026-12-17
+
+Dev278 reuses logical MIX member positions. M01 host raw position queries fell from 47,395 to 18,172. The asset audit now accounts for the campaign’s full MIX mount set. See DEV278_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev277 — 2026-12-17
 
 Dev277 reduces audio peak calculations while holding the mixer lock. The ARM compiler vectorized both reductions. Median host mixer cost improved in 71 of 72 paired runs. See DEV277_PERFORMANCE.md.

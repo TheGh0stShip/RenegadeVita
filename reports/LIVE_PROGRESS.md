@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev278 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev278 reuses logical MIX member positions. M01 host raw position queries fell from 47,395 to 18,172. The asset audit now accounts for the campaign’s full MIX mount set. See DEV278_PERFORMANCE.md.
+35 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare M02 at frames 962 and 5042, isolate the submission and presentation costs, then repeat the same campaign routes on authorized hardware.
+
 ## Dev277 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

@@ -433,6 +433,7 @@ char const *RenegadeRootedFileClass::File_Name(void) const
 
 char const *RenegadeRootedFileClass::Set_Name(char const *filename)
 {
+	TrackMember = false;
 	if (filename == NULL || strlen(filename) >= sizeof(LogicalName)) {
 		LogicalName[0] = 0;
 		PhysicalNamePrepared = false;
@@ -546,6 +547,11 @@ int RenegadeRootedFileClass::Open(int rights)
 	if (opened && DirectReadPending) Apply_Direct_Reads();
 	DirectReadPending = false;
 	NativeOpening = false;
+	TrackMember = opened && rights == FileClass::READ && BiasStart > 0 &&
+		BiasLength >= 0 && Is_Immutable_Retail_Read() &&
+		(g_load_io_mode.load(std::memory_order_relaxed) &
+			RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE) != 0U;
+	MemberPosition = -1;
 	if (opened) WriteFailed = false;
 	if (!opened) {
 		if (AtomicWrite) BufferedFileClass::Set_Name(AtomicTarget);
@@ -649,6 +655,7 @@ void RenegadeRootedFileClass::Apply_Direct_Reads(void)
 
 void RenegadeRootedFileClass::Bias(int start, int length)
 {
+	TrackMember = false;
 	// RVIO1 bit 1. Original RawFileClass::Bias calls RawFileClass::Size(),
 	// which opens, measures and closes this closed archive file before every
 	// MIX member open. For a fresh immutable retail archive whose size an
@@ -674,9 +681,28 @@ void RenegadeRootedFileClass::Bias(int start, int length)
 	ArchiveSizeProbe = false;
 }
 
+void *RenegadeRootedFileClass::Get_File_Handle(void)
+{
+	// The caller can reposition the native handle independently of FileClass.
+	TrackMember = false;
+	return BufferedFileClass::Get_File_Handle();
+}
+
+int RenegadeRootedFileClass::Tell(void)
+{
+	// Only logical Tell calls can reuse this position. RawFileClass::Read
+	// calls Seek(0) at refill time after consuming any buffered remainder.
+	if (TrackMember && MemberPosition >= 0) return MemberPosition;
+	return Seek(0, SEEK_CUR);
+}
+
 int RenegadeRootedFileClass::Seek(int pos, int dir)
 {
 	if (DirectReadPending) Apply_Direct_Reads();
+	if (TrackMember) {
+		MemberPosition = BufferedFileClass::Seek(pos, dir);
+		return MemberPosition;
+	}
 	if (!Staging) return BufferedFileClass::Seek(pos, dir);
 	long long base = -1;
 	if (dir == SEEK_SET) base = 0;
@@ -704,6 +730,7 @@ int RenegadeRootedFileClass::Size(void)
 
 void RenegadeRootedFileClass::Close(void)
 {
+	TrackMember = false;
 	if (NativeOpening) {
 		BufferedFileClass::Close();
 		return;
@@ -735,6 +762,7 @@ void RenegadeRootedFileClass::Close(void)
 
 void RenegadeRootedFileClass::Error(int error, int canretry, char const *filename)
 {
+	TrackMember = false;
 	// RawFileClass reports short writes, seek errors and fclose failure through
 	// this virtual callback. Retain them through Close for the save owner.
 	if (PreparedAccess == RENEGADE_PATH_WRITE) WriteFailed = true;
@@ -743,6 +771,7 @@ void RenegadeRootedFileClass::Error(int error, int canretry, char const *filenam
 
 int RenegadeRootedFileClass::Read(void *buffer, int size)
 {
+	const int start = TrackMember ? MemberPosition : -1;
 	g_file_factory_counters.read_calls.fetch_add(1U, std::memory_order_relaxed);
 	const bool eligible = size == BiasLength && size >= 32768 &&
 		size <= static_cast<int>(sizeof(g_wave_data)) && BiasStart > 0 &&
@@ -752,7 +781,7 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 	int bytes_read;
 	if (eligible && Copy_Wave_Member(LastResolution.physical, BiasStart, size, buffer)) {
 		// A successful read must leave the real file cursor at member EOF.
-		if (BufferedFileClass::Seek(size, SEEK_SET) != size) return 0;
+		if (Seek(size, SEEK_SET) != size) return 0;
 		bytes_read = size;
 		g_file_factory_counters.wave_member_hits.fetch_add(1U, std::memory_order_relaxed);
 		g_file_factory_counters.wave_member_bytes.fetch_add(size, std::memory_order_relaxed);
@@ -760,6 +789,12 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 		bytes_read = BufferedFileClass::Read(buffer, size);
 		if (eligible && bytes_read == size)
 			Remember_Wave_Member(LastResolution.physical, BiasStart, size, buffer);
+	}
+	// A refill can seek internally. Advance from the caller's original
+	// logical position using only the bytes actually delivered.
+	if (TrackMember) {
+		MemberPosition = start >= 0 && start <= BiasLength && bytes_read >= 0 &&
+			bytes_read <= BiasLength - start ? start + bytes_read : -1;
 	}
 	if (bytes_read > 0) {
 		g_file_factory_counters.read_bytes.fetch_add(static_cast<uint32_t>(bytes_read),
@@ -770,6 +805,7 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 
 int RenegadeRootedFileClass::Write(void const *buffer, int size)
 {
+	TrackMember = false;
 	if (Staging && !WriteFailed && Stage_Write(buffer, size)) {
 		++StagedCalls;
 		StagedBytes += static_cast<uint32_t>(size);

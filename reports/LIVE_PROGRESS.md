@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev287 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev287 defers single-pass static source-alpha meshes with depth writes disabled. See DEV287_STATIC_ALPHA.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.
+35 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+Hardware comparison remains open for M02 gantries, lift, door and weapon loading. Profile sound reads, C4, impacts and save latency.
+
 ## Dev286 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

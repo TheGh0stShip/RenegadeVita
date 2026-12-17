@@ -1,0 +1,39 @@
+--- a/wwphys/pscene.cpp
++++ b/wwphys/pscene.cpp
+@@ -118,0 +119,3 @@
++#if defined(RENEGADE_VITA_PORT)
++#include "mesh.h"
++#endif
+@@ -1420,0 +1424,21 @@
++	// OBL#CAT uses source alpha without writing depth. On an immediate
++	// backend a later opaque wall can erase the entire walkway. Keep
++	// cutouts, mixed materials and multi-pass meshes in their own paths.
++	PhysClass *late_static[64];
++	unsigned static_count = 0;
++	const auto defer_static = [&](PhysClass *obj) {
++		if (static_count >= 64) return false;
++		RenderObjClass *model = obj->Peek_Model();
++		if (!model || !model->Is_Translucent() ||
++				model->Class_ID() != RenderObjClass::CLASSID_MESH) return false;
++		MeshModelClass *mesh = static_cast<MeshClass *>(model)->Peek_Model();
++		if (!mesh || mesh->Get_Pass_Count() != 1 || mesh->Has_Shader_Array(0)) return false;
++		const ShaderClass shader = mesh->Get_Single_Shader(0);
++		if (shader.Get_Depth_Mask() != ShaderClass::DEPTH_WRITE_DISABLE ||
++				shader.Get_Alpha_Test() != ShaderClass::ALPHATEST_DISABLE ||
++				shader.Get_Src_Blend_Func() != ShaderClass::SRCBLEND_SRC_ALPHA ||
++				shader.Get_Dst_Blend_Func() != ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA) return false;
++		obj->Add_Ref();
++		late_static[static_count++] = obj;
++		return true;
++	};
+@@ -1461,0 +1486,3 @@
++#if defined(RENEGADE_VITA_PORT)
++					if (defer_static(it.Peek_Obj())) continue;
++#endif
+@@ -1473,0 +1501,1 @@
++					if (defer_static(it.Peek_Obj())) continue;
+@@ -1497,0 +1526,4 @@
++	for (unsigned i = 0; i < static_count; ++i) {
++		Render_Object(rinfo,late_static[i]);
++		late_static[i]->Release_Ref();
++	}

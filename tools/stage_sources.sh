@@ -2095,6 +2095,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "d04c7e4d04e748c3973fae9237dc02fb41a1167bf15720b0c5b8397d30fb9dd4"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-translucent-movers.patch"
+# Defer single-pass depth-read-only alpha surfaces in both static lists.
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "aa2abfe0027e76c38b5f2f7dde236b8b22698157293cf45e301b244f4e7bb165"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-grates.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

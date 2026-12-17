@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 import re
 import subprocess
+import tempfile
 import unittest
 
 from tools import vita_opaque_sort_model as model
@@ -424,12 +425,16 @@ class OpaqueSortWiringTests(unittest.TestCase):
         self.assertTrue(patch.startswith('--- a/pscene.cpp\n+++ b/pscene.cpp\n'))
         added = [l for l in patch.splitlines() if l.startswith('+') and not l.startswith('+++')]
         self.assertTrue(all('Vis' not in l for l in added))
-        # The tracked staged file is exactly the patched result (zero fuzz).
-        result = subprocess.run(
-            ['patch', '--dry-run', '-R', '--batch', '--fuzz=0', '-d',
-             str(ROOT / 'staging/wwphys'), '-p1', '-i', str(PATCH)],
-            capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # Undo the later static alpha insertion before checking the original loop.
+        with tempfile.TemporaryDirectory() as directory:
+            scene = Path(directory) / 'pscene.cpp'
+            scene.write_bytes((ROOT / 'staging/wwphys/pscene.cpp').read_bytes())
+            for patch, strip in [(PATCH.with_name('wwphys-a35-grates.patch'), '-p2'),
+                                 (PATCH, '-p1')]:
+                result = subprocess.run(
+                    ['patch', '-R', '--batch', '--fuzz=0', '-d', directory,
+                     strip, '-i', str(patch)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

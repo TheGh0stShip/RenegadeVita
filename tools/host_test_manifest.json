@@ -4,10 +4,10 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 308,
+  "modules": 309,
   "lanes": {
    "pure": 180,
-   "retail": 3,
+   "retail": 4,
    "artifact": 6,
    "compiled": 43,
    "sanitizer": 76,
@@ -17,7 +17,7 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 302
+   "unittest": 303
   },
   "tags": {
    "compiles-host-c++": 119,
@@ -27,7 +27,7 @@
    "kind:script": 1,
    "needs-build-artifact": 10,
    "needs-module:yaml": 1,
-   "needs-retail-data": 5,
+   "needs-retail-data": 6,
    "needs-upstream": 45,
    "optional-build-artifact": 3,
    "override": 3,
@@ -35,7 +35,7 @@
    "runs-build-script": 2,
    "sanitizer": 76,
    "sanitizer-optional": 12,
-   "skips-without-retail": 4,
+   "skips-without-retail": 5,
    "tsan": 4,
    "uses-repo-build-dir": 2
   }
@@ -2015,6 +2015,19 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_retail_catwalk.py": {
+   "module": "tools.test_retail_catwalk",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: RENEGADE_RETAIL_ROOT"
+   ]
   },
   "tools/test_retail_mix_mounts.py": {
    "module": "tools.test_retail_mix_mounts",

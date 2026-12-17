@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev286",
+  "milestone": "A3.5-dev287",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 660,
-  "mechanically_patched_upstream_files": 671,
+  "patch_count": 661,
+  "mechanically_patched_upstream_files": 672,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1452,6 +1452,7 @@
     "patch-target/wwlib-a36-chunk-string-termination.patch/chunkio.h\t2026-10-06 21:13:34.613703499 -0500",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
+    "patch-target/wwphys-a35-grates.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-a35-translucent-movers.patch/wwphys/pscene.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/commando/dlgmpingamechat.cpp",
@@ -7979,6 +7980,15 @@
       "path": "port/patches/wwphys-a35-translucent-movers.patch",
       "stage_directory": "",
       "sha256": "63fb8e310a9f8e85232fba2635e02820aa8f4ae154e80d62b2cb0b83f3cbc100",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a35-grates.patch",
+      "stage_directory": "",
+      "sha256": "b46c5d19785461bdefdb1bed7b1d6c4d2f5a0ee3a15dd2b9b1a09ba1f369c0e6",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwphys/pscene.cpp"

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev287 — 2026-12-17
+
+Dev287 defers single-pass static source-alpha meshes with depth writes disabled. See DEV287_STATIC_ALPHA.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.
+
 ## A3.5-dev286 — 2026-12-17
 
 Dev286 prepares carried weapon views and delays translucent door and lift draws. See DEV286_CAMPAIGN_LOADING.md. Dev285 is the latest physical run on M02. The tester confirmed the logo.

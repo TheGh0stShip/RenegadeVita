@@ -24,12 +24,39 @@ class CampaignTests(unittest.TestCase):
 #define WWPROFILE(...)
 #define A30_Vita_Log(...)
 struct RenderInfoClass {};
+struct ShaderClass {
+    enum {DEPTH_WRITE_DISABLE=0, ALPHATEST_DISABLE=0, SRCBLEND_SRC_ALPHA=2,
+          DSTBLEND_ONE_MINUS_SRC_ALPHA=5};
+    int depth=0, test=0, src=2, dst=5;
+    int Get_Depth_Mask() const{return depth;}
+    int Get_Alpha_Test() const{return test;}
+    int Get_Src_Blend_Func() const{return src;}
+    int Get_Dst_Blend_Func() const{return dst;}
+};
+struct MeshModelClass {
+    ShaderClass shader;
+    int passes=1;
+    bool mixed=false;
+    int Get_Pass_Count(){return passes;}
+    bool Has_Shader_Array(int){return mixed;}
+    ShaderClass Get_Single_Shader(int){return shader;}
+};
+struct RenderObjClass {
+    enum {CLASSID_MESH=0};
+    int type=1;
+    bool translucent=false;
+    int Class_ID(){return type;}
+    bool Is_Translucent(){return translucent;}
+};
+struct MeshClass : RenderObjClass {
+    MeshModelClass model;
+    MeshModelClass *Peek_Model(){return &model;}
+};
 struct PhysClass {
     int id,kind,refs=1;
-    bool translucent;
-    PhysClass(int i,int k,bool t):id(i),kind(k),translucent(t){}
-    PhysClass *Peek_Model(){return this;}
-    bool Is_Translucent(){return translucent;}
+    MeshClass mesh;
+    PhysClass(int i,int k,bool t):id(i),kind(k){mesh.translucent=t;}
+    RenderObjClass *Peek_Model(){return &mesh;}
     bool As_DoorPhysClass(){return kind==1;}
     bool As_ElevatorPhysClass(){return kind==2;}
     PhysClass *As_StaticPhysClass(){return this;}
@@ -98,6 +125,20 @@ int main(){
         assert(door.refs==1 && lift.refs==1);
     };
     expect({1,3,6,5,2,4});
+    PhysClass cat(7,0,true),cut(8,0,true),staticGlass(9,0,true);
+    cat.mesh.type=cut.mesh.type=staticGlass.mesh.type=0;
+    cut.mesh.model.shader={1,1,1,0};
+    ws={&cat,&world,&cut};objects.push_back(&staticGlass);
+    expect({1,8,3,6,5,7,9,2,4});
+    assert(cat.refs==1 && staticGlass.refs==1);
+    scene.debug=true;expect({7,1,8,2,3,4,6,9,5});scene.debug=false;
+    cat.mesh.model.mixed=true;staticGlass.mesh.model.passes=2;
+    expect({7,1,8,3,6,9,5,2,4});
+    cat.mesh.model.mixed=false;objects.pop_back();
+    ws.assign(65,&cat);
+    std::vector<int> full{7,3,6,5};full.insert(full.end(),64,7);
+    full.push_back(2);full.push_back(4);expect(full);assert(cat.refs==1);
+    ws={&world};
     scene.debug=true;expect({1,2,3,4,6,5});
     scene.debug=false;mode=0;expect({5});
     mode=1;objects.assign(33,&door);

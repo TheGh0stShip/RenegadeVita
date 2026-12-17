@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev287 — 2026-12-17
+
+Hardware comparison remains open for M02 gantries, lift, door and weapon loading. Profile sound reads, C4, impacts and save latency.
+
 ## Dev286 — 2026-12-17
 
 Verify M02 weapon switching, glass and lift floor. Investigate the Obelisk catwalk and first-frame audio spike.

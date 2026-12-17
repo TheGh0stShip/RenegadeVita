@@ -116,6 +116,9 @@
 #include "projectile.h"
 #include "staticphys.h"
 #include "vistable.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "mesh.h"
+#endif
 #include "meshmdl.h"
 #include "camerashakesystem.h"
 #include "lightenvironment.h"
@@ -1418,6 +1421,27 @@ void PhysicsSceneClass::Render_Objects(
 			Render_Object(rinfo,obj);
 		}
 	};
+	// OBL#CAT uses source alpha without writing depth. On an immediate
+	// backend a later opaque wall can erase the entire walkway. Keep
+	// cutouts, mixed materials and multi-pass meshes in their own paths.
+	PhysClass *late_static[64];
+	unsigned static_count = 0;
+	const auto defer_static = [&](PhysClass *obj) {
+		if (static_count >= 64) return false;
+		RenderObjClass *model = obj->Peek_Model();
+		if (!model || !model->Is_Translucent() ||
+				model->Class_ID() != RenderObjClass::CLASSID_MESH) return false;
+		MeshModelClass *mesh = static_cast<MeshClass *>(model)->Peek_Model();
+		if (!mesh || mesh->Get_Pass_Count() != 1 || mesh->Has_Shader_Array(0)) return false;
+		const ShaderClass shader = mesh->Get_Single_Shader(0);
+		if (shader.Get_Depth_Mask() != ShaderClass::DEPTH_WRITE_DISABLE ||
+				shader.Get_Alpha_Test() != ShaderClass::ALPHATEST_DISABLE ||
+				shader.Get_Src_Blend_Func() != ShaderClass::SRCBLEND_SRC_ALPHA ||
+				shader.Get_Dst_Blend_Func() != ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA) return false;
+		obj->Add_Ref();
+		late_static[static_count++] = obj;
+		return true;
+	};
 #endif
 
 	
@@ -1459,6 +1483,9 @@ void PhysicsSceneClass::Render_Objects(
 				RenegadeVitaRenderer::Begin_Opaque_Sort_Window();
 #endif
 				for (it.First(static_ws_list); !it.Is_Done(); it.Next()) {
+#if defined(RENEGADE_VITA_PORT)
+					if (defer_static(it.Peek_Obj())) continue;
+#endif
 					Render_Object(rinfo,it.Peek_Obj());
 				}
 #if defined(RENEGADE_VITA_PORT)
@@ -1471,6 +1498,7 @@ void PhysicsSceneClass::Render_Objects(
 				WWPROFILE("static objects");
 				for (it.First(static_list); !it.Is_Done(); it.Next()) {
 #if defined(RENEGADE_VITA_PORT)
+					if (defer_static(it.Peek_Obj())) continue;
 					draw_or_defer_mover(it.Peek_Obj());
 #else
 					Render_Object(rinfo,it.Peek_Obj());
@@ -1495,6 +1523,10 @@ void PhysicsSceneClass::Render_Objects(
 		}
 	}
 #if defined(RENEGADE_VITA_PORT)
+	for (unsigned i = 0; i < static_count; ++i) {
+		Render_Object(rinfo,late_static[i]);
+		late_static[i]->Release_Ref();
+	}
 	for (unsigned i = 0; i < late_count; ++i) {
 		Render_Object(rinfo,late_movers[i]);
 		late_movers[i]->Release_Ref();

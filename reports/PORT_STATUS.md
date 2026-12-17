@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev280 — 2026-12-17
+
+Dev280 reuses uniform WW3D pass state and clears stale constant material colors on generation wrap and shutdown. Host median submission time fell 28–29% on uniform and about 6% on mixed fixtures. See DEV280_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev279 — 2026-12-17
 
 Dev279 validates cached mesh lighting directly. The existing presentation window now reports total and peak swap time per 120 presents. See DEV279_PERFORMANCE.md.

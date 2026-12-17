@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev280 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev280 reuses uniform WW3D pass state and clears stale constant material colors on generation wrap and shutdown. Host median submission time fell 28–29% on uniform and about 6% on mixed fixtures. See DEV280_PERFORMANCE.md.
+55 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare matched M01 and M02 routes on hardware after authorization. Check swap time, simulation, render cost, audio gaps, memory and materials.
+
 ## Dev279 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

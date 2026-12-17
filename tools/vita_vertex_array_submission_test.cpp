@@ -148,6 +148,13 @@ static const T *Data_Or_Null(const std::vector<T> &values)
 }
 
 struct MeshModelClass {
+	template<class T> static bool Varies(const std::vector<T> &values) {
+		for (const T &value : values) if (value != values.front()) return true;
+		return false;
+	}
+	bool Has_Material_Array(int pass) const { return Varies(fixture->materials[pass]); }
+	bool Has_Shader_Array(int pass) const { return Varies(fixture->shaders[pass]); }
+	bool Has_Texture_Array(int pass, int stage) const { return Varies(fixture->textures[pass][stage]); }
 	const Fixture *fixture;
 	const Vector2 *Get_UV_Array(int pass, int stage) const {
 		CHECK(pass >= 0 && pass < fixture->pass_count && stage >= 0 && stage < 2);
@@ -247,7 +254,7 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 	VertexMaterialClass *material, const unsigned *color1, const unsigned *color2,
 	unsigned vertex_index, const Vector3 *normals, const Matrix3D &world_transform,
 	const RenderInfoClass &render_info, MaterialLightDirections &directions,
-	bool discarded_skin_rgb)
+	bool discarded_skin_rgb, bool = false)
 {
 	CHECK(world_transform.offset == kWorldOffset && render_info.id == kRenderInfoId);
 	CHECK(normals == g_fixture->normals.data());

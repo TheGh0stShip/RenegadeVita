@@ -2067,6 +2067,7 @@ bool Begin_Material_Color_Pass(int vertex_count)
 	// before reusing generation one, including slots outside this smaller mesh.
 	++g_material_color_generation;
 	if (g_material_color_generation == 0U) {
+		for (auto &entry : g_constant_material_color_cache) entry.generation = 0U;
 		for (int index = 0; index < g_material_color_capacity; ++index) {
 			g_material_color_scratch[index].generation = 0U;
 		}
@@ -2225,7 +2226,7 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 	VertexMaterialClass *material, const unsigned *color1, const unsigned *color2,
 	unsigned vertex_index, const Vector3 *normals, const Matrix3D &world_transform,
 	const RenderInfoClass &render_info, const MaterialLightDirections &light_directions,
-	bool discarded_skin_rgb = false)
+	bool discarded_skin_rgb = false, bool unique_in_pass = false)
 {
 	// The existing textured-skin path overwrites RGB with white before glColor.
 	// Retain the original diffuse alpha source, including absent-array fallback.
@@ -2244,7 +2245,7 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 			vertex_color)) {
 		return vertex_color;
 	}
-	CachedMaterialVertexColor *cached_color = cache_material_colors ?
+	CachedMaterialVertexColor *cached_color = cache_material_colors && !unique_in_pass ?
 		&g_material_color_scratch[vertex_index & 8191U] : NULL;
 	if (cached_color != NULL &&
 		cached_color->generation == g_material_color_generation &&
@@ -4507,6 +4508,7 @@ void Shutdown()
 	g_material_color_scratch = NULL;
 	g_material_color_capacity = 0;
 	g_material_color_generation = 0U;
+	for (auto &entry : g_constant_material_color_cache) entry.generation = 0U;
 	g_statistics.material_color_cache_bytes = 0U;
 #if !RENEGADE_VITA_M00_DEMO
 	Invalidate_Static_Mesh_Cache();
@@ -5581,6 +5583,11 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			current_texture_coordinates[MeshMatDescClass::MAX_TEX_STAGES] = {};
 		bool current_detail_stage = false;
 		bool primitive_open = false;
+		// MeshMatDescClass returns the single pass values when none of
+		// these arrays exists. Only that case has one invariant batch.
+		bool uniform_pass = !procedural_pass && !model->Has_Material_Array(pass) &&
+			!model->Has_Shader_Array(pass) && !model->Has_Texture_Array(pass, 0) &&
+			!model->Has_Texture_Array(pass, 1);
 		const bool cache_material_colors = Begin_Material_Color_Pass(vertex_count);
 		MaterialLightDirections light_directions;
 		if (cache_material_colors) {
@@ -5683,7 +5690,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			const MaterialVertexColor vertex_color = Evaluate_Material_Vertex_Color(
 				cache_material_colors, material, color1, color2, vertex_index,
 				normals, original_world_transform, render_info, light_directions,
-				batch_skin_color_passthrough);
+				batch_skin_color_passthrough, uniform_pass);
 			const Vector3 final_color = batch_skin_color_passthrough ?
 				Vector3(1.0f, 1.0f, 1.0f) : vertex_color.final_color;
 			float *color = g_vertex_array_batch.Color(slot);
@@ -5730,122 +5737,114 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		};
 		for (int draw_index = 0; draw_index < submitted_triangle_count; ++draw_index) {
 			const int triangle_index = triangle_at(draw_index);
-			TextureClass *triangle_textures[MeshMatDescClass::MAX_TEX_STAGES] = {
-				texture_for(triangle_index, pass, 0),
-				texture_for(triangle_index, pass, 1)
-			};
-			const TriIndex &group_triangle = triangles[triangle_index];
-			VertexMaterialClass *triangle_material =
-				group_triangle[0] < vertex_count ?
-					material_for(static_cast<int>(group_triangle[0]), pass) :
-					NULL;
-			const ShaderClass triangle_shader = shader_for(triangle_index, pass);
-			const unsigned triangle_shader_bits = triangle_shader.Get_Bits();
-			const bool detail_stage =
-				triangle_shader.Uses_Post_Detail_Texture() &&
-				triangle_textures[1] != NULL;
-			if (triangle_textures[0] != bound_textures[0] ||
-				triangle_textures[1] != bound_textures[1] ||
-				triangle_material != current_material ||
-				detail_stage != current_detail_stage ||
-				triangle_shader_bits != current_shader_bits || !primitive_open) {
-				if (primitive_open) end_batch();
-				bound_textures[0] = triangle_textures[0];
-				bound_textures[1] = triangle_textures[1];
-				current_material = triangle_material;
-				current_detail_stage = detail_stage;
-				current_shader_bits = triangle_shader_bits;
-				current_texturing = triangle_shader.Get_Texturing() == ShaderClass::TEXTURING_ENABLE;
-				bound_texture_names[0] = bound_textures[0] != NULL ?
-					bound_textures[0]->Get_Texture_Name().Peek_Buffer() : "none";
-				bound_texture_names[1] = bound_textures[1] != NULL ?
-					bound_textures[1]->Get_Texture_Name().Peek_Buffer() : "none";
-				batch_skin_color_passthrough = !procedural_pass && is_skin &&
-					bound_textures[0] != NULL && current_texturing;
-				// The record flag only transitions false->true, so when it is
-				// already set the name predicates are never consulted (as before).
-				batch_skin_names_recordable = batch_skin_color_passthrough &&
-					!g_logged_first_skin_texture_color &&
-					!Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name()) &&
-					!Is_Loading_Screen_Diagnostic_Name(bound_texture_names[0]);
-				// ShaderClass remains the authoritative original material policy.
-				// Translate only the fixed-function state VitaGL exposes here; this
-				// preserves alpha-cutout, conventional transparency and additive fire.
-				Apply_Original_Shader_State(triangle_shader);
-				if (bound_textures[0] != NULL) {
-					// Retain TextureClass as the resource/lifetime owner and invoke its
-					// original filter, mip, wrap, and bind sequence through the narrow
-					// platform bridge.
-					Apply_Platform_Texture_Stage(*bound_textures[0], 0U);
-				} else {
-					Bind_Texture(0U, false);
-				}
-				if (current_detail_stage) {
-					Apply_Platform_Texture_Stage(*bound_textures[1], 1U);
-				} else {
-					Disable_Texture_Stage(1U);
-				}
-				Apply_Original_Texture_Coordinate_State(current_material);
-				for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
-					Capture_Original_Texture_Coordinate_State(stage,
-						&current_texture_coordinates[stage]);
-					current_uvs[stage] = Resolve_UV_Array_For_Texture_State(model,
-						current_texture_coordinates[stage], uvs[stage]);
-				}
-				if (is_skin && bound_textures[0] != NULL &&
-					!g_logged_first_skin_passthrough_texture_v_preserved &&
-					Texture_Coordinate_Mode(current_texture_coordinates[0]) ==
-						D3DTSS_TCI_PASSTHRU &&
-					!Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name()) &&
-					!Is_Loading_Screen_Diagnostic_Name(
-						bound_textures[0]->Get_Texture_Name().Peek_Buffer())) {
-					Vita_Append_A22_Runtime_Breadcrumb("skin-submit",
-						"first skinned gameplay passthrough texture V preserved: mesh=%s pass=%d texture=%s uv_source=%u flags=%08X",
-						mesh.Get_Name(), pass,
-						bound_textures[0]->Get_Texture_Name().Peek_Buffer(),
-						static_cast<unsigned>(
-							current_texture_coordinates[0].texcoord_index & 0xffffU),
-						static_cast<unsigned>(
-							current_texture_coordinates[0].texture_transform_flags));
-					g_logged_first_skin_passthrough_texture_v_preserved = true;
-				}
-				Apply_Original_Texture_Stage_State(triangle_shader,
-					bound_textures[0] != NULL, current_detail_stage);
-				if (current_detail_stage && !g_logged_first_stage1_mesh) {
-					Vita_Append_A22_Runtime_Breadcrumb("mesh-submit",
-						"first original MeshClass stage1 texture: mesh=%s pass=%d texture0=%s texture1=%s shader=%08X color=%d alpha=%d uv1=%d",
-						mesh.Get_Name(), pass,
-						bound_textures[0] != NULL ?
-							bound_textures[0]->Get_Texture_Name().Peek_Buffer() : "none",
-						bound_textures[1] != NULL ?
-							bound_textures[1]->Get_Texture_Name().Peek_Buffer() : "none",
-						triangle_shader_bits,
-						static_cast<int>(triangle_shader.Get_Post_Detail_Color_Func()),
-						static_cast<int>(triangle_shader.Get_Post_Detail_Alpha_Func()),
-						current_uvs[1] != NULL ? 1 : 0);
-					g_logged_first_stage1_mesh = true;
-				}
-				array_batch = array_pass && g_logged_first_material_lighting &&
-					!batch_skin_names_recordable &&
-					Vertex_Array_Batch_Eligible(current_texture_coordinates,
-						bound_textures[0] != NULL, current_detail_stage, current_uvs);
-				if (indexed_batch && !array_batch) g_indexed_mesh_batch.Reset();
-				if (!array_batch) Begin_Texture_Coordinate_Primitive(current_texture_coordinates);
-				primitive_open = true;
-			}
 			const TriIndex &triangle = triangles[triangle_index];
-			unsigned vertex_indices[3] = {
-				static_cast<unsigned>(vertex_count), static_cast<unsigned>(vertex_count),
-				static_cast<unsigned>(vertex_count)
-			};
-			for (int corner = 0; corner < 3; ++corner) {
-				const unsigned vertex_index = triangle[corner];
-				if (vertex_index >= static_cast<unsigned>(vertex_count)) {
-					vertex_indices[corner] = static_cast<unsigned>(vertex_count);
-					break;
+			if (!uniform_pass || !primitive_open || triangle[0] >= vertex_count) {
+				if (uniform_pass && triangle[0] >= vertex_count) uniform_pass = false;
+				TextureClass *triangle_textures[MeshMatDescClass::MAX_TEX_STAGES] = {
+					texture_for(triangle_index, pass, 0),
+					texture_for(triangle_index, pass, 1)
+				};
+				const TriIndex &group_triangle = triangles[triangle_index];
+				VertexMaterialClass *triangle_material =
+					group_triangle[0] < vertex_count ?
+						material_for(static_cast<int>(group_triangle[0]), pass) :
+						NULL;
+				const ShaderClass triangle_shader = shader_for(triangle_index, pass);
+				const unsigned triangle_shader_bits = triangle_shader.Get_Bits();
+				const bool detail_stage =
+					triangle_shader.Uses_Post_Detail_Texture() &&
+					triangle_textures[1] != NULL;
+				if (triangle_textures[0] != bound_textures[0] ||
+					triangle_textures[1] != bound_textures[1] ||
+					triangle_material != current_material ||
+					detail_stage != current_detail_stage ||
+					triangle_shader_bits != current_shader_bits || !primitive_open) {
+					if (primitive_open) end_batch();
+					bound_textures[0] = triangle_textures[0];
+					bound_textures[1] = triangle_textures[1];
+					current_material = triangle_material;
+					current_detail_stage = detail_stage;
+					current_shader_bits = triangle_shader_bits;
+					current_texturing = triangle_shader.Get_Texturing() == ShaderClass::TEXTURING_ENABLE;
+					bound_texture_names[0] = bound_textures[0] != NULL ?
+						bound_textures[0]->Get_Texture_Name().Peek_Buffer() : "none";
+					bound_texture_names[1] = bound_textures[1] != NULL ?
+						bound_textures[1]->Get_Texture_Name().Peek_Buffer() : "none";
+					batch_skin_color_passthrough = !procedural_pass && is_skin &&
+						bound_textures[0] != NULL && current_texturing;
+					// The record flag only transitions false->true, so when it is
+					// already set the name predicates are never consulted (as before).
+					batch_skin_names_recordable = batch_skin_color_passthrough &&
+						!g_logged_first_skin_texture_color &&
+						!Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name()) &&
+						!Is_Loading_Screen_Diagnostic_Name(bound_texture_names[0]);
+					// ShaderClass remains the authoritative original material policy.
+					// Translate only the fixed-function state VitaGL exposes here; this
+					// preserves alpha-cutout, conventional transparency and additive fire.
+					Apply_Original_Shader_State(triangle_shader);
+					if (bound_textures[0] != NULL) {
+						// Retain TextureClass as the resource/lifetime owner and invoke its
+						// original filter, mip, wrap, and bind sequence through the narrow
+						// platform bridge.
+						Apply_Platform_Texture_Stage(*bound_textures[0], 0U);
+					} else {
+						Bind_Texture(0U, false);
+					}
+					if (current_detail_stage) {
+						Apply_Platform_Texture_Stage(*bound_textures[1], 1U);
+					} else {
+						Disable_Texture_Stage(1U);
+					}
+					Apply_Original_Texture_Coordinate_State(current_material);
+					for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
+						Capture_Original_Texture_Coordinate_State(stage,
+							&current_texture_coordinates[stage]);
+						current_uvs[stage] = Resolve_UV_Array_For_Texture_State(model,
+							current_texture_coordinates[stage], uvs[stage]);
+					}
+					if (is_skin && bound_textures[0] != NULL &&
+						!g_logged_first_skin_passthrough_texture_v_preserved &&
+						Texture_Coordinate_Mode(current_texture_coordinates[0]) ==
+							D3DTSS_TCI_PASSTHRU &&
+						!Is_Loading_Screen_Diagnostic_Name(mesh.Get_Name()) &&
+						!Is_Loading_Screen_Diagnostic_Name(
+							bound_textures[0]->Get_Texture_Name().Peek_Buffer())) {
+						Vita_Append_A22_Runtime_Breadcrumb("skin-submit",
+							"first skinned gameplay passthrough texture V preserved: mesh=%s pass=%d texture=%s uv_source=%u flags=%08X",
+							mesh.Get_Name(), pass,
+							bound_textures[0]->Get_Texture_Name().Peek_Buffer(),
+							static_cast<unsigned>(
+								current_texture_coordinates[0].texcoord_index & 0xffffU),
+							static_cast<unsigned>(
+								current_texture_coordinates[0].texture_transform_flags));
+						g_logged_first_skin_passthrough_texture_v_preserved = true;
+					}
+					Apply_Original_Texture_Stage_State(triangle_shader,
+						bound_textures[0] != NULL, current_detail_stage);
+					if (current_detail_stage && !g_logged_first_stage1_mesh) {
+						Vita_Append_A22_Runtime_Breadcrumb("mesh-submit",
+							"first original MeshClass stage1 texture: mesh=%s pass=%d texture0=%s texture1=%s shader=%08X color=%d alpha=%d uv1=%d",
+							mesh.Get_Name(), pass,
+							bound_textures[0] != NULL ?
+								bound_textures[0]->Get_Texture_Name().Peek_Buffer() : "none",
+							bound_textures[1] != NULL ?
+								bound_textures[1]->Get_Texture_Name().Peek_Buffer() : "none",
+							triangle_shader_bits,
+							static_cast<int>(triangle_shader.Get_Post_Detail_Color_Func()),
+							static_cast<int>(triangle_shader.Get_Post_Detail_Alpha_Func()),
+							current_uvs[1] != NULL ? 1 : 0);
+						g_logged_first_stage1_mesh = true;
+					}
+					array_batch = array_pass && g_logged_first_material_lighting &&
+						!batch_skin_names_recordable &&
+						Vertex_Array_Batch_Eligible(current_texture_coordinates,
+							bound_textures[0] != NULL, current_detail_stage, current_uvs);
+					if (indexed_batch && !array_batch) g_indexed_mesh_batch.Reset();
+					if (!array_batch) Begin_Texture_Coordinate_Primitive(current_texture_coordinates);
+					primitive_open = true;
 				}
-				vertex_indices[corner] = vertex_index;
 			}
+			const unsigned vertex_indices[3] = {triangle[0], triangle[1], triangle[2]};
 			if (vertex_indices[0] >= static_cast<unsigned>(vertex_count) ||
 				vertex_indices[1] >= static_cast<unsigned>(vertex_count) ||
 				vertex_indices[2] >= static_cast<unsigned>(vertex_count)) {
@@ -5860,12 +5859,14 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				g_indexed_mesh_batch.Reset();
 				Begin_Texture_Coordinate_Primitive(current_texture_coordinates);
 			}
-			for (int corner = 0; corner < 3; ++corner) {
-				const unsigned vertex_index = vertex_indices[corner];
+			auto submit_corner = [&](unsigned vertex_index) {
 				if (!indexed_batch || g_indexed_mesh_batch.Append(vertex_index)) {
 					emit_vertex(vertex_index, true);
 				}
-			}
+			};
+			submit_corner(vertex_indices[0]);
+			submit_corner(vertex_indices[1]);
+			submit_corner(vertex_indices[2]);
 		}
 		if (primitive_open) end_batch();
 	}

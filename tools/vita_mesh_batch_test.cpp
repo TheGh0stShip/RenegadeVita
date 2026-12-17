@@ -60,6 +60,10 @@ struct TextureClass {
 static TextureClass textures[3]={{1},{2},{3}};
 static VertexMaterialClass materials[3]={{1},{2},{3}};
 struct MeshModelClass {
+    bool Has_Material_Array(int) const { return variant == 4; }
+    bool force_per_face = false;
+    bool Has_Shader_Array(int) const { return force_per_face || group <= 6000; }
+    bool Has_Texture_Array(int, int) const { return variant != 0 && group <= 6000; }
     std::vector<Vector2> uv[2];
     std::vector<unsigned> colors;
     unsigned variant=0,group=37;
@@ -142,7 +146,7 @@ bool Emit_Original_Texture_Coordinate(unsigned stage,unsigned,const OriginalText
 struct MaterialVertexColor { Vector3 final_color; float alpha; bool lighting; unsigned light_count; };
 MaterialVertexColor Evaluate_Material_Vertex_Color(bool,VertexMaterialClass *m,
     const unsigned*,const unsigned*,unsigned i,const Vector3*,const Matrix3D &w,
-    RenderInfoClass&,MaterialLightDirections&,bool discarded_skin_rgb) {
+    RenderInfoClass&,MaterialLightDirections&,bool discarded_skin_rgb,bool = false) {
     if (discarded_skin_rgb) {
         assert(g_logged_first_material_lighting && g_logged_first_skin_texture_color);
         return {Vector3(1,1,1),float(i%7)/7,false,0};
@@ -322,12 +326,14 @@ int main() {
         triangles.push_back({uint16_t(a),uint16_t(a+1),uint16_t(a+2)});
         if(i%19==0) triangles.back()={uint16_t(a),uint16_t(a+8192),uint16_t(a)};
         if(i%97==0) triangles.back()[1]=20000; // invalid whole triangle discarded
+        if(i==4500) triangles.back()[0]=20000; // invalid material selector after a valid batch
     }
     size_t compared=0;
     for(unsigned variant=0;variant<5;++variant) for(bool skin:{false,true}) for(unsigned group:{37,9000}) {
         model.variant=variant;model.group=group;
         std::vector<Recorded> baseline; Attributes last{};
         for(unsigned mode:{0,8,10}) {
+            model.force_per_face = mode == 0;
             g_render_work_cache_mode=mode;current={};state={};recorded.clear();
             g_logged_first_skin_texture_color=false;
             g_logged_first_material_lighting=false;

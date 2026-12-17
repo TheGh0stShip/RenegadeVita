@@ -155,6 +155,18 @@ int main() {
     Matrix3D world; LightEnvironmentClass lights; RenderInfoClass info{&lights};
     VertexMaterialClass materials[2]; materials[1].alpha=0.25f;
     uint64_t comparisons=0;
+    // Generation one must not match a prior lifetime at the same address.
+    VertexMaterialClass constant;
+    constant.lighting = false;
+    constant.as = constant.es = VertexMaterialClass::MATERIAL;
+    MaterialVertexColor cached_constant;
+    g_material_color_generation = 1;
+    assert(Try_Evaluate_Constant_Material_Vertex_Color(&constant,nullptr,nullptr,cached_constant));
+    constant.alpha = 0.125f;
+    g_material_color_generation = UINT32_MAX;
+    assert(Begin_Material_Color_Pass(17));
+    assert(Try_Evaluate_Constant_Material_Vertex_Color(&constant,nullptr,nullptr,cached_constant));
+    assert(cached_constant.alpha == constant.alpha);
     for (int pass=0;pass<192;++pass) {
         world.m[0]=static_cast<float>(pass%7)*0.13f;
         lights.count=pass%6; info.light_environment=pass%7 ? &lights : nullptr;
@@ -172,6 +184,7 @@ int main() {
             unsigned i=(j%2 ? j*8192U : j)%vertices;
             VertexMaterialClass *m=j%11 ? &materials[j%2] : nullptr;
             auto reference=Evaluate_Original_Material_Vertex_Color(m,a,b,i,n,world,info,nullptr);
+            equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions,false,true));
             equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions));
             equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions));
             auto submitted=Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions,true);

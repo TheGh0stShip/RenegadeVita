@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev280 — 2026-12-17
+
+One host uniform worst case rose. Hardware FPS, audio continuity, visual parity and the unresolved campaign script bindings still need evidence.
+
 ## Dev279 — 2026-12-17
 
 Hardware comparison remains pending. The M02 rendering bottleneck cannot be attributed to GPU work from vblank counts alone. A blanket vertex color cache bypass regressed repeated vertices.

@@ -381,6 +381,31 @@ bool Same_Mix_Stats(const RenegadeMilesRuntimeStats &a, const RenegadeMilesRunti
 		a.last_stream_mix_peak_abs == b.last_stream_mix_peak_abs;
 }
 
+void Check_Block_Peaks()
+{
+	const int32_t inputs[] = {0, 0, 17, 32767, 32768, INT32_MAX, -1, -99,
+		-32767, -32768, -32769, INT32_MIN, 0, 0};
+	constexpr size_t count = sizeof(inputs) / sizeof(inputs[0]);
+	// Exercise single-sign, clipped, silent, zero-length and partial blocks.
+	for (size_t start = 0; start < count; ++start) {
+		for (size_t length = 0; length <= count - start; ++length) {
+			int16_t output[count + 1] = {};
+			output[length] = 123;
+			const uint32_t peak = Finish_Mix_Block(inputs + start, length, output);
+			uint32_t expected = 0U;
+			for (size_t i = 0; i < length; ++i) {
+				const int32_t raw = inputs[start + i];
+				const int32_t clipped = raw < -32768 ? -32768 : raw > 32767 ? 32767 : raw;
+				CHECK(output[i] == clipped);
+				expected = std::max(expected, static_cast<uint32_t>(std::abs(clipped)));
+			}
+			CHECK(output[length] == 123);
+			CHECK(peak == expected);
+			CHECK(Finish_Mix_Block(inputs + start, length, nullptr) == expected);
+		}
+	}
+}
+
 void Check_Mixer_Equivalence(unsigned scenarios)
 {
 	for (unsigned scenario = 0; scenario < scenarios; ++scenario) {
@@ -686,6 +711,7 @@ int main(int argc, char **argv)
 	}
 #endif
 	const unsigned scenarios = argc > 1 ? static_cast<unsigned>(std::strtoul(argv[1], nullptr, 10)) : 3000U;
+	Check_Block_Peaks();
 	Check_Mixer_Equivalence(scenarios);
 	Check_Pinned_Cache_Pressure();
 	Check_Pcm_Cache();

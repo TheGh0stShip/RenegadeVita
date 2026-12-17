@@ -973,6 +973,26 @@ inline float Inverse_Distance_Gain(float minimum_distance, float maximum_distanc
 	return minimum / std::max(minimum, std::min(distance, maximum));
 }
 
+// Clipping is monotone, so the raw extrema determine the clipped peak.
+// Clamp before negating to handle INT32_MIN and keep -32768 distinct.
+static inline uint32_t Finish_Mix_Block(const int32_t *values, size_t count,
+	int16_t *output)
+{
+	int32_t low = 0;
+	int32_t high = 0;
+	for (size_t i = 0; i < count; ++i) {
+		const int32_t value = values[i];
+		low = std::min(low, value);
+		high = std::max(high, value);
+		if (output != nullptr) {
+			output[i] = static_cast<int16_t>(std::max<int32_t>(-32768,
+				std::min<int32_t>(32767, value)));
+		}
+	}
+	return static_cast<uint32_t>(std::max(-std::max<int32_t>(low, -32768),
+		std::min<int32_t>(high, 32767)));
+}
+
 void Mix_Locked(int16_t *output, size_t frames,
 	RenegadeMilesMixSummary *summary = nullptr)
 {
@@ -981,7 +1001,6 @@ void Mix_Locked(int16_t *output, size_t frames,
 	int32_t accumulator[kOutputFrames * 2U] = {};
 	int32_t stream_accumulator[kOutputFrames * 2U];
 	bool stream_mix_attempted = false;
-	uint32_t stream_mix_peak_abs = 0U;
 	for (RenegadeMilesSample *sample : g_samples) {
 		if (sample == nullptr || !sample->playing || sample->paused) continue;
 		const size_t source_frames = Sample_Frame_Count(sample);
@@ -1045,38 +1064,19 @@ void Mix_Locked(int16_t *output, size_t frames,
 				gains, accumulator, stream_accumulator, frames);
 		}
 	}
-	uint32_t mixed_peak_abs = 0U;
-	bool mixed_nonzero = false;
-	for (size_t index = 0; index < frames * 2U; ++index) {
-		const int32_t clamped = std::max<int32_t>(-32768,
-			std::min<int32_t>(32767, accumulator[index]));
-		const uint32_t magnitude = static_cast<uint32_t>(
-			clamped < 0 ? -clamped : clamped);
-		mixed_peak_abs = std::max(mixed_peak_abs, magnitude);
-		mixed_nonzero = mixed_nonzero || magnitude != 0U;
-		output[index] = static_cast<int16_t>(clamped);
-	}
+	const uint32_t mixed_peak_abs = Finish_Mix_Block(accumulator, frames * 2U, output);
 	g_stats.mixed_peak_abs = std::max(g_stats.mixed_peak_abs, mixed_peak_abs);
 	++g_stats.mixed_buffers;
 	g_stats.mixed_frames += frames;
-	if (mixed_nonzero) ++g_stats.mixed_nonzero_buffers;
+	if (mixed_peak_abs != 0U) ++g_stats.mixed_nonzero_buffers;
 	if (stream_mix_attempted) {
 		++g_stats.stream_mixed_buffers;
 		g_stats.stream_mixed_frames += frames;
-		bool stream_nonzero = false;
-		for (size_t index = 0; index < frames * 2U; ++index) {
-			const int32_t clamped = std::max<int32_t>(-32768,
-				std::min<int32_t>(32767, stream_accumulator[index]));
-			const uint32_t magnitude = static_cast<uint32_t>(
-				clamped < 0 ? -clamped : clamped);
-			if (magnitude != 0U) {
-				stream_nonzero = true;
-				stream_mix_peak_abs =
-					std::max(stream_mix_peak_abs, magnitude);
-				g_stats.stream_mixed_peak_abs =
-					std::max(g_stats.stream_mixed_peak_abs, magnitude);
-			}
-		}
+		const uint32_t stream_mix_peak_abs =
+			Finish_Mix_Block(stream_accumulator, frames * 2U, nullptr);
+		const bool stream_nonzero = stream_mix_peak_abs != 0U;
+		g_stats.stream_mixed_peak_abs =
+			std::max(g_stats.stream_mixed_peak_abs, stream_mix_peak_abs);
 		if (stream_nonzero) ++g_stats.stream_mixed_nonzero_buffers;
 		g_stats.last_stream_mix_active = 1U;
 		g_stats.last_stream_mix_frames = Saturate_Size_To_U32(frames);

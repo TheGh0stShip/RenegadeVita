@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev277 — 2026-12-17
+
+Dev277 reduces audio peak calculations while holding the mixer lock. The ARM compiler vectorized both reductions. Median host mixer cost improved in 71 of 72 paired runs. See DEV277_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev276 — 2026-12-17
 
 Dev276 refreshes audio and memory on level entry, defers optional samples during mixer contention and times stream reads and preparation. See DEV276_PERFORMANCE.md.

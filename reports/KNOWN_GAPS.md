@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev277 — 2026-12-17
+
+Host worst-case mixer timings varied. Dev269 recorded 238 silent blocks across the three routes. Hardware frame pacing, audible continuity and the menu logo remain unverified on dev277.
+
 ## Dev276 — 2026-12-17
 
 Dev269 reused stale audio observations on M02 entry. The physical effect of dev275 and dev276 on recurring gaps, first audio updates and silent blocks remains unmeasured. The logo still needs visual confirmation.

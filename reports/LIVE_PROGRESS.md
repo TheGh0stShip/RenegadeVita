@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev277 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev277 reduces audio peak calculations while holding the mixer lock. The ARM compiler vectorized both reductions. Median host mixer cost improved in 71 of 72 paired runs. See DEV277_PERFORMANCE.md.
+50 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+On authorized hardware, compare M01 and M02 saves with dev269, including silent blocks per write, recovery counts, frame times, stream reads and the menu logo.
+
 ## Dev276 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

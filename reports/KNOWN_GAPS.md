@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev261 — 2026-12-16
+
+M01 death popup alignment, blank Quit dialog, waterfall, tank effects and
+music balance remain open. Audio retry and English captions await hardware.
+No M02 evidence. Content remains at 6/10 with 23 open script items.
+
 ## Dev260 — 2026-12-16
 
 Dev259 reached M01 gameplay beyond the former frame-six stall. This

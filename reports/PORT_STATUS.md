@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev261 — 2026-12-16
+
+The tester reached M01 on dev259. Session 2 ran 20,309 frames before
+the return to the menu. Quit required manual LiveArea closure.
+Dev261 adds bounded audio retries, mix telemetry and Vita/PSTV hints.
+See [campaign review and timing](DEV261_CAMPAIGN_REVIEW.md).
+A3.1.4 remains the accepted physical M00 baseline. The dev259 physical run ended.
+
 ## A3.5-dev260 — 2026-12-16
 
 Physical dev259 progressed from New Campaign through M13 and the

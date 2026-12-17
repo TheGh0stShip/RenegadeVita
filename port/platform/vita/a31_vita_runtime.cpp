@@ -2903,6 +2903,13 @@ void Log_Audio_Runtime_Statistics(const char *reason, uint32_t frame)
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
 	const float dialog_volume = audio != NULL ? audio->Get_Dialog_Volume() : -1.0F;
 	const float cinematic_volume = audio != NULL ? audio->Get_Cinematic_Volume() : -1.0F;
+	if (audio != NULL) {
+		const char *music = audio->Get_Background_Music_Name();
+		A30_Vita_Log("A3.5 audio mix: frame=%u recovered=%u silent=%u music=%.3f effects=%.3f track=%.96s\n",
+			frame, stats.output_lock_recovered_buffers, stats.output_lock_starvation_buffers,
+			audio->Get_Music_Volume(), audio->Get_Sound_Effects_Volume(),
+			music != NULL ? music : "");
+	}
 	A30_Vita_Log("A3.5 audio: reason=%s frame=%u output_start=%u/%u/%u output_written/fail/starved=%u/%u/%u output_stream=buffers:%llu frames:%llu nonzero:%llu peak:%u last_output_stream=active/frames/nonzero/peak:%u/%u/%u/%u sample_file=%u/%u/%u sample_3d=%u/%u/%u stream=%u/%u/%u stream_start=%u/%u/%u/%u stream_bytes/frames=%llu/%llu stream_mix=buffers:%llu frames:%llu nonzero:%llu peak:%u last_stream_mix=active/frames/nonzero/peak:%u/%u/%u/%u last_stream=%s frames/fact/estimate/untrimmed/trimmed/rate/vol/pan=%u/%u/%u/%u/%u/%u/%u/%u starts=%u/%u/%u mix=buffers:%llu frames:%llu nonzero:%llu peak:%u pcm=decodes/hits/evictions/entries/bytes:%u/%u/%u/%u/%u pcm_live=bytes/high/largest:%u/%u/%u allocated/active/streams=%u/%u/%u active_stream=pos/len/cursor/frames/loops/vol/pan=%u/%u/%u/%u/%u/%u/%u volumes_dialog/cinematic=%.3f/%.3f last_error=%s\n",
 		reason != NULL ? reason : "unknown", frame,
 		stats.output_start_attempts, stats.output_start_successes,

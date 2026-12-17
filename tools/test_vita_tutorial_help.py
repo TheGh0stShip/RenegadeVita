@@ -43,6 +43,15 @@ int main() {
     assert(std::strstr(Renegade_Vita_Tutorial_Help(IDS_MTUDSGN_DSGN0050I1GCLS_TXT, 0), "left stick"));
     assert(std::strstr(Renegade_Vita_Tutorial_Help(IDS_MTUDSGN_DSGN0060I1GCLS_TXT, 0), "Start"));
     assert(!Renegade_Vita_Tutorial_Help(IDS_MTUDSGN_DSGN0049I1GCLS_TXT, 1));
+    for (int id : {4375, 4379, 5631, 7618, 8286, 8387, 8566, 8567, 9797}) {
+        const char *hint = Renegade_Vita_Tutorial_Help(id, 0);
+        assert(hint && std::strstr(hint, "Triangle"));
+        assert(!Renegade_Vita_Tutorial_Help(id, 1));
+    }
+    assert(std::strstr(Renegade_Vita_Tutorial_Help(8285, 0), "Select + Square"));
+    assert(std::strstr(Renegade_Vita_Tutorial_Help(9792, 0), "RIGHT STICK"));
+    assert(std::strstr(Renegade_Vita_Tutorial_Help(9794, 0), "LEFT STICK"));
+    assert(std::strstr(Renegade_Vita_Tutorial_Help(IDS_MTUDSGN_DSGN0011I1GCLS_TXT, 0), "PSTV R3"));
     for (int id : {0, -1, 8376, 8381, 999999})
         assert(!Renegade_Vita_Tutorial_Help(id, 0));
 }

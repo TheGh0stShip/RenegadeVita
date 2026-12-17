@@ -43,6 +43,27 @@ int sceAudioOutOutput(int port,const void *pointer) {
 namespace RenegadeVitaClocks { inline void Place_Audio_Worker_Thread() {} }
 #include "bink-audio-production.inc"
 int main() {
+    for (int ready : {1, 2, 3, 4}) {
+        int attempts = 0, waits = 0;
+        bool acquired = RenegadeRetryAudioLock([] { return 768; },
+            [&](unsigned us) { assert(us == 300); ++waits; return 0; },
+            [&] { return ++attempts == ready; });
+        assert(acquired == (ready <= 3));
+        assert(attempts == std::min(ready, 3) && waits == attempts);
+    }
+    for (int remaining : {-1, 0, 767}) {
+        int waits = 0, attempts = 0;
+        assert(!RenegadeRetryAudioLock([&] { return remaining; },
+            [&](unsigned) { ++waits; return 0; }, [&] { ++attempts; return true; }));
+        assert(!waits && !attempts);
+    }
+    int queries = 0, retries = 0;
+    assert(!RenegadeRetryAudioLock([&] { return ++queries == 1 ? 800 : 750; },
+        [](unsigned) { return 0; }, [&] { ++retries; return false; }));
+    assert(queries == 2 && retries == 1);
+    assert(!RenegadeRetryAudioLock([] { return 900; }, [](unsigned) { return -1; },
+        [&] { ++retries; return true; }));
+    assert(retries == 1);
     // Both producer and consumer wrap; final hardware block is partial/padded.
     for (size_t offset : {0U,1U,2047U,6999U}) {
         g_audio_ring.assign(7000,0);

@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev261 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+The tester reached M01 on dev259. Session 2 ran 20,309 frames before
+the return to the menu. Quit required manual LiveArea closure.
+Dev261 adds bounded audio retries, mix telemetry and Vita/PSTV hints.
+See [campaign review and timing](DEV261_CAMPAIGN_REVIEW.md).
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev261 deployment.
+
+Restore the original Quit template and align popup creation with menu rendering.
+
 ## Dev260 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

@@ -1069,7 +1069,18 @@ void *Output_Thread(void *)
 		RenegadeMilesMixSummary mix_summary = {};
 		if (g_output_stop.load(std::memory_order_acquire)) break;
 		auto &output = buffers.Next();
-		if (pthread_mutex_trylock(&g_mutex) != 0) {
+		bool locked = pthread_mutex_trylock(&g_mutex) == 0;
+#if defined(__vita__)
+		if (!locked && g_audio_port >= 0) {
+			static_assert(kOutputRate == 48000, "Retry margin assumes a 48 kHz port");
+			locked = RenegadeRetryAudioLock(
+				[] { return sceAudioOutGetRestSample(g_audio_port); },
+				[](unsigned us) { return sceKernelDelayThread(us); },
+				[] { return pthread_mutex_trylock(&g_mutex) == 0; });
+			if (locked) ++g_stats.output_lock_recovered_buffers;
+		}
+#endif
+		if (!locked) {
 			// The hardware deadline still needs a buffer while the game thread is
 			// preparing a stream under the legacy recursive Miles lock. Silence is
 			// deterministic and prevents the previous hardware buffer from repeating.

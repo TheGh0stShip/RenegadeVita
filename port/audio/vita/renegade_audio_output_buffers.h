@@ -5,6 +5,19 @@
 #include <cstddef>
 #include <cstdint>
 
+// Called only after the first nonblocking mixer lock attempt failed.
+// At 48 kHz, require 16 ms of queued audio before each short yield.
+// A low queue or a failed query preserves the original silence fallback.
+template<class Remaining, class Delay, class TryLock>
+bool RenegadeRetryAudioLock(Remaining remaining, Delay delay, TryLock try_lock)
+{
+    for (unsigned attempt = 0; attempt < 3; ++attempt) {
+        if (remaining() < 768 || delay(300) < 0) return false;
+        if (try_lock()) return true;
+    }
+    return false;
+}
+
 // Native output can retain the newly submitted pointer while the previous
 // buffer finishes. Keep each submitted block intact until the next submit.
 // The owner must drain its port before destroying this storage.

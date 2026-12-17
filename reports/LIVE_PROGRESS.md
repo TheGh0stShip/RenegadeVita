@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev267 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev267 lets existing voices play during nested stream reads and decoding. The forced host replay mixed 3,420/3,420 buffers, up from zero. See DEV267_AUDIO.md.
+74 sanitizer probes, 1,693 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev267 deployment.
+
+Compare silent buffers per write, dialogue onset, tank entry and destruction on the dev265 route. Evaluate cache mode 2 separately.
+
 ## Dev266 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

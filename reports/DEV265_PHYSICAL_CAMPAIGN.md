@@ -69,8 +69,10 @@ SoundStreamHandleClass::Initialize. Its AIL_open_stream_by_sample
 internally unlocks before reading, but an outer recursive acquisition
 remains in both traced host M01 introductions. A temporary host-only
 probe counted recursive lock depth outside the provider's own acquisition
-across two 1,800-frame runs. All 114 successful stream opens retained
-at least one outer acquisition during preparation. Twelve retained one
+across two 1,800-frame runs. All 114 stream image reads retained
+at least one outer acquisition during preparation. The [dev267 replay](DEV267_AUDIO.md)
+distinguishes 108 successful WAV opens from six host MP3 preparation failures.
+Twelve reads retained one
 and 102 retained two. They covered 19,736,068 bytes across nine names,
 including 90 opens of the same interface sound. This sample is weighted
 toward menu audio. It identifies a mechanism for mixer contention without

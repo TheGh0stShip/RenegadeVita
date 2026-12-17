@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev267 — 2026-12-17
+
+Dev267 lets existing voices play during nested stream reads and decoding. The forced host replay mixed 3,420/3,420 buffers, up from zero. See DEV267_AUDIO.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published build.
+
 ## A3.5-dev266 — 2026-12-16
 
 On physical Vita, dev265 completed M13 and M01, entered M02 and returned to LiveArea via Quit. Dev266 maps the M01 ladder prompt to Triangle locally. See DEV265_PHYSICAL_CAMPAIGN.md.

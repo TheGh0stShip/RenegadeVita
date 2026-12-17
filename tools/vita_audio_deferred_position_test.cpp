@@ -5,6 +5,7 @@
 // provider is included directly to reach its internal state.
 #include "../port/audio/vita/renegade_miles_provider.cpp"
 
+#include <cerrno>
 #include <chrono>
 #include <condition_variable>
 #include <cstdio>
@@ -85,6 +86,89 @@ std::vector<uint8_t> Pcm_Wave(uint32_t frames)
 	for (uint32_t index = 0; index < frames; ++index)
 		put16(44U + index * 2U, static_cast<uint16_t>((index * 2654435761U) >> 16U));
 	return image;
+}
+
+// Model the output thread at a precise point inside a blocking file read.
+// An unrelated voice must continue while the pooled stream is detached.
+static const auto stream_image = Pcm_Wave(38408U);
+static bool short_read;
+static HSAMPLE opening;
+static unsigned mixed_reads;
+
+bool Output_Tick(bool mix)
+{
+	bool acquired = false;
+	std::thread worker([&] {
+		if (pthread_mutex_trylock(&g_mutex) != 0) return;
+		acquired = true;
+		if (mix) {
+			// Other API clients still cannot release or reuse the handle.
+			CHECK(pthread_mutex_trylock(&g_api_mutex) == EBUSY);
+			CHECK(!opening->playing && !opening->streaming);
+			int16_t output[256 * 2] = {};
+			Apply_Pending_Positions_Locked();
+			Mix_Locked(output, 256U);
+			CHECK(std::any_of(std::begin(output), std::end(output),
+				[](int16_t v) { return v != 0; }));
+		}
+		pthread_mutex_unlock(&g_mutex);
+	});
+	worker.join();
+	return acquired;
+}
+
+U32 AILCALLBACK Open_Test(const char *, AIL_FILE_HANDLE *handle) { *handle = 1; return 1; }
+void AILCALLBACK Close_Test(AIL_FILE_HANDLE) {}
+S32 AILCALLBACK Seek_Test(AIL_FILE_HANDLE, S32 offset, U32 type)
+{
+	return type == AIL_FILE_SEEK_END ? static_cast<S32>(stream_image.size()) : offset;
+}
+U32 AILCALLBACK Read_Test(AIL_FILE_HANDLE, void *out, U32 bytes)
+{
+	CHECK(bytes == stream_image.size());
+	// Callback re-entry must restore the window for the output thread.
+	AIL_lock();
+	CHECK(!Output_Tick(false));
+	AIL_unlock();
+	if (Output_Tick(true)) ++mixed_reads;
+	std::memcpy(out, stream_image.data(), bytes);
+	return short_read ? bytes - 1U : bytes;
+}
+
+void Check_Stream_Read()
+{
+	AIL_set_file_callbacks(Open_Test, Close_Test, Seek_Test, Read_Test);
+	opening = AIL_allocate_sample_handle(nullptr);
+	H3DSAMPLE voice = AIL_allocate_3D_sample_handle(kNative3DProvider);
+	CHECK(opening && voice);
+	CHECK(AIL_set_3D_sample_file_bounded(voice, stream_image.data(), stream_image.size()));
+	AIL_set_3D_sample_volume(voice, 127);
+	AIL_start_3D_sample(voice);
+	const unsigned previous_mode = Renegade_Miles_Get_Audio_Cost_Mode();
+	for (unsigned mode : {0U, static_cast<unsigned>(RENEGADE_AUDIO_COST_ALL)}) {
+		Renegade_Miles_Set_Audio_Cost_Mode(mode);
+		mixed_reads = 0;
+		for (int depth : {0, 1, 2}) {
+			for (bool fail : {false, true}) {
+				short_read = fail;
+				for (int i = 0; i < depth; ++i) AIL_lock();
+				HSTREAM stream = AIL_open_stream_by_sample(nullptr, opening, "test.wav", 0);
+				CHECK((stream != nullptr) == !fail);
+				for (int i = 0; i < depth; ++i) {
+					CHECK(!Output_Tick(false));
+					AIL_unlock();
+				}
+				CHECK(Output_Tick(false));
+				if (stream) AIL_close_stream(stream);
+			}
+		}
+		std::fprintf(stderr, "mode %u stream read audible ticks %u/6\n", mode, mixed_reads);
+		CHECK(mixed_reads == 6U);
+	}
+	Renegade_Miles_Set_Audio_Cost_Mode(previous_mode);
+	AIL_release_sample_handle(opening);
+	AIL_release_3D_sample_handle(voice);
+	AIL_set_file_callbacks(nullptr, nullptr, nullptr, nullptr);
 }
 
 S32 Expected_Pan(F32 x, F32 maximum)
@@ -358,6 +442,7 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 int main()
 {
 	AIL_startup();
+	Check_Stream_Read();
 	Check_Does_Not_Block_And_Applies_Before_Observation();
 	Check_Call_Order_Is_Preserved();
 	Check_Mix_Uses_Published_Position();

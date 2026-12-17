@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev267 — 2026-12-17
+
+Hardware audio starvation, game-thread storage hitches and simulation tails remain open. The M01 waterfall, dev266 ladder prompt and M02 reload need device checks.
+
 ## Dev266 — 2026-12-16
 
 M02 reload, completion and later missions remain open. The M01 waterfall gap, audio dropouts and simulation spikes persist. The dev266 ladder prompt needs a device check.

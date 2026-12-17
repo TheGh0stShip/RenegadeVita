@@ -111,6 +111,11 @@ constexpr size_t kPcmCacheBudgetBytes = 4U * 1024U * 1024U;
 constexpr size_t kPcmCacheMaximumSourceBytes = 1024U * 1024U;
 
 pthread_once_t g_mutex_once = PTHREAD_ONCE_INIT;
+// WWAudio nests AIL_lock across handle acquisition and initialization.
+// Serialize those operations independently of the output thread. Only the
+// owner of this recursive mutex can touch the depth or change handle lifetime.
+pthread_mutex_t g_api_mutex;
+unsigned g_api_depth = 0;
 pthread_mutex_t g_mutex;
 // AIL_set_3D_position runs for every 3D sound each frame. When the mixer holds
 // g_mutex the call publishes its position here instead of waiting for the mix;
@@ -205,6 +210,7 @@ void Initialize_Mutex()
 	pthread_mutexattr_t attributes;
 	pthread_mutexattr_init(&attributes);
 	pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_RECURSIVE);
+	pthread_mutex_init(&g_api_mutex, &attributes);
 	pthread_mutex_init(&g_mutex, &attributes);
 	pthread_mutexattr_destroy(&attributes);
 	pthread_mutex_init(&g_position_mutex, nullptr);
@@ -1304,6 +1310,28 @@ bool Load_Stream_Source_Costed(const char *name, AIL_FILE_OPEN_CALLBACK file_ope
 	return true;
 }
 
+// Use only after detaching the old source, with the API mutex still held.
+// The mixer can advance other voices while we prepare private data. A nested
+// cache lookup or callback takes the mixer lock normally from depth zero.
+class StreamPreparation {
+public:
+	StreamPreparation() : depth_(g_api_depth)
+	{
+		g_api_depth = 0;
+		pthread_mutex_unlock(&g_mutex);
+	}
+	~StreamPreparation()
+	{
+		pthread_mutex_lock(&g_mutex);
+		g_api_depth = depth_;
+		Apply_Pending_Positions_Locked();
+	}
+	StreamPreparation(const StreamPreparation &) = delete;
+	StreamPreparation &operator=(const StreamPreparation &) = delete;
+private:
+	const unsigned depth_;
+};
+
 RenegadeMilesSample *Stream_Sample(HSTREAM stream)
 {
 	return stream != nullptr ? stream->sample : nullptr;
@@ -1362,13 +1390,15 @@ void AIL_shutdown(void)
 void AIL_lock(void)
 {
 	Ensure_Mutex();
-	pthread_mutex_lock(&g_mutex);
+	pthread_mutex_lock(&g_api_mutex);
+	if (g_api_depth++ == 0) pthread_mutex_lock(&g_mutex);
 	Apply_Pending_Positions_Locked();
 }
 
 void AIL_unlock(void)
 {
-	pthread_mutex_unlock(&g_mutex);
+	if (--g_api_depth == 0) pthread_mutex_unlock(&g_mutex);
+	pthread_mutex_unlock(&g_api_mutex);
 }
 
 char *AIL_last_error(void)
@@ -1750,7 +1780,6 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	// the blocking file callbacks so the mixer cannot observe or replay it and
 	// repeated playback does not retain two complete sources.
 	Reset_Sample(sample);
-	AIL_unlock();
 
 	const unsigned cost_mode = g_audio_cost_mode.load(std::memory_order_relaxed) &
 		(RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE |
@@ -1763,18 +1792,19 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	bool image_loaded = false;
 	bool source_prepared = false;
 	if (cost_mode == 0U) {
+		StreamPreparation preparation;
 		image_loaded = sample != nullptr && Read_Stream_Image(name,
 			file_open, file_close, file_seek, file_read, &image, &image_bytes,
 			&read_error);
 		source_prepared = image_loaded && Prepare_Stream_Source(
 			image, image_bytes, &prepared);
 	} else if (sample != nullptr) {
+		StreamPreparation preparation;
 		image_loaded = Load_Stream_Source_Costed(name, file_open, file_close,
 			file_seek, file_read, cost_mode, &image_bytes, &prepared, &read_error,
 			&source_prepared);
 	}
 
-	AIL_lock();
 	RenegadeMilesStream *stream = nullptr;
 	if (!image_loaded) {
 		Set_Error(read_error);

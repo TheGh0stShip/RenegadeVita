@@ -2449,6 +2449,11 @@ A35CampaignFlightRenderState Make_Flight_Render_State(
 	return state;
 }
 
+// These two diagnostics run after frame_end. Track their cost separately
+// so a slow sample can be matched to the next recorded frame interval.
+static uint32_t flight_audio_peak_us = 0;
+static uint32_t flight_memory_peak_us = 0;
+
 A35CampaignFlightAudioState Make_Flight_Audio_State()
 {
 	// The statistics query takes the Miles lock that the mixer thread holds
@@ -2458,8 +2463,11 @@ A35CampaignFlightAudioState Make_Flight_Audio_State()
 	static RenegadeMilesRuntimeStats stats = {};
 	static uint32_t sample_age = 0U;
 	if (sample_age == 0U) {
+		const uint64_t start = sceKernelGetProcessTimeWide();
 		stats = {};
 		Renegade_Miles_Get_Runtime_Stats(&stats);
+		const uint32_t elapsed = static_cast<uint32_t>(sceKernelGetProcessTimeWide() - start);
+		if (elapsed > flight_audio_peak_us) flight_audio_peak_us = elapsed;
 	}
 	sample_age = (sample_age + 1U) % 30U;
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
@@ -2627,13 +2635,17 @@ void Tick_Presentation_Keep_Awake(uint32_t frame)
 
 void Copy_Flight_Memory(A31MemoryTelemetry &output)
 {
-	// A kernel query plus seven vitaGL allocator statistics walks is too much
+	// A kernel query plus four vitaGL allocator statistics walks is too much
 	// diagnostic work for every frame; memory columns repeat the latest
 	// sample and refresh every 30 frames.
 	static RenegadeVitaRenderer::BackendMemoryStatistics memory = {};
 	static uint32_t sample_age = 0U;
-	if (sample_age == 0U &&
-		!RenegadeVitaRenderer::Query_Backend_Memory(memory)) memory = {};
+	if (sample_age == 0U) {
+		const uint64_t start = sceKernelGetProcessTimeWide();
+		if (!RenegadeVitaRenderer::Query_Backend_Memory(memory)) memory = {};
+		const uint32_t elapsed = static_cast<uint32_t>(sceKernelGetProcessTimeWide() - start);
+		if (elapsed > flight_memory_peak_us) flight_memory_peak_us = elapsed;
+	}
 	sample_age = (sample_age + 1U) % 30U;
 	if (!memory.available) return;
 	output.available = true;
@@ -2900,6 +2912,9 @@ void Log_Audio_Runtime_Statistics(const char *reason, uint32_t frame)
 	RenegadeMilesRuntimeStats stats = {};
 	Renegade_Miles_Get_Runtime_Stats(&stats);
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
+	A30_Vita_Log("A3.5 flight sample peaks: frame=%u memory_us=%u audio_us=%u\n",
+		frame, flight_memory_peak_us, flight_audio_peak_us);
+	flight_memory_peak_us = flight_audio_peak_us = 0U;
 	const float dialog_volume = audio != NULL ? audio->Get_Dialog_Volume() : -1.0F;
 	const float cinematic_volume = audio != NULL ? audio->Get_Cinematic_Volume() : -1.0F;
 	if (audio != NULL) {

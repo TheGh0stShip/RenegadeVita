@@ -2327,20 +2327,69 @@ uint64_t VitaGL_Phycont_Mem_Free()
 #endif
 }
 
+// The pinned vitaGL implementation of VGL_MEM_ALL walks each internal
+// pool up to (but excluding) EXTERNAL. Each free-space query can traverse
+// a fragmented mspace. Share those results within one snapshot only.
+bool Known_VitaGL_Pools()
+{
+#if defined(RENEGADE_VITAGL_HAS_PHYCONT_MEM) && RENEGADE_VITAGL_HAS_PHYCONT_MEM
+	return VGL_MEM_VRAM == 0 && VGL_MEM_RAM == 1 &&
+		RENEGADE_VITAGL_PHYCONT_MEM == 2 && VGL_MEM_BUDGET == 3 && VGL_MEM_EXTERNAL == 4;
+#else
+	return false;
+#endif
+}
+
+void Read_VitaGL_Pools(BackendMemoryStatistics &memory, uint64_t &budget_total,
+	uint64_t &budget_free)
+{
+	memory.ram_total = vglMemTotal(VGL_MEM_RAM);
+	memory.ram_free = vglMemFree(VGL_MEM_RAM);
+	memory.vram_total = vglMemTotal(VGL_MEM_VRAM);
+	memory.vram_free = vglMemFree(VGL_MEM_VRAM);
+	memory.slow_total = VitaGL_Phycont_Mem_Total();
+	memory.slow_free = VitaGL_Phycont_Mem_Free();
+	budget_total = vglMemTotal(VGL_MEM_BUDGET);
+	budget_free = vglMemFree(VGL_MEM_BUDGET);
+	memory.all_total = Known_VitaGL_Pools() ?
+		memory.ram_total + memory.vram_total + memory.slow_total + budget_total :
+		vglMemTotal(VGL_MEM_ALL);
+	memory.all_free = Known_VitaGL_Pools() ?
+		memory.ram_free + memory.vram_free + memory.slow_free + budget_free :
+		vglMemFree(VGL_MEM_ALL);
+}
+
+bool VitaGL_Has_Reserve(uint32_t required)
+{
+	if (!Known_VitaGL_Pools()) return vglMemFree(VGL_MEM_ALL) >= required;
+	// Preserve the aggregate floor. Stop when the nonnegative subtotal
+	// already proves it, without caching an answer across uploads.
+	uint64_t bytes = vglMemFree(VGL_MEM_VRAM);
+	if (bytes >= required) return true;
+	bytes += vglMemFree(VGL_MEM_RAM);
+	if (bytes >= required) return true;
+	bytes += VitaGL_Phycont_Mem_Free();
+	if (bytes >= required) return true;
+	return bytes + vglMemFree(VGL_MEM_BUDGET) >= required;
+}
+
 void Log_VitaGL_Memory()
 {
+	BackendMemoryStatistics memory = {};
+	uint64_t budget_total, budget_free;
+	Read_VitaGL_Pools(memory, budget_total, budget_free);
 	Vita_Append_A22_Runtime_Breadcrumb("renderer-init",
 		"vitaGL pools bytes total/free: RAM=%llu/%llu VRAM=%llu/%llu SLOW=%llu/%llu BUDGET=%llu/%llu ALL=%llu/%llu",
-		static_cast<unsigned long long>(vglMemTotal(VGL_MEM_RAM)),
-		static_cast<unsigned long long>(vglMemFree(VGL_MEM_RAM)),
-		static_cast<unsigned long long>(vglMemTotal(VGL_MEM_VRAM)),
-		static_cast<unsigned long long>(vglMemFree(VGL_MEM_VRAM)),
-		static_cast<unsigned long long>(VitaGL_Phycont_Mem_Total()),
-		static_cast<unsigned long long>(VitaGL_Phycont_Mem_Free()),
-		static_cast<unsigned long long>(vglMemTotal(VGL_MEM_BUDGET)),
-		static_cast<unsigned long long>(vglMemFree(VGL_MEM_BUDGET)),
-		static_cast<unsigned long long>(vglMemTotal(VGL_MEM_ALL)),
-		static_cast<unsigned long long>(vglMemFree(VGL_MEM_ALL)));
+		static_cast<unsigned long long>(memory.ram_total),
+		static_cast<unsigned long long>(memory.ram_free),
+		static_cast<unsigned long long>(memory.vram_total),
+		static_cast<unsigned long long>(memory.vram_free),
+		static_cast<unsigned long long>(memory.slow_total),
+		static_cast<unsigned long long>(memory.slow_free),
+		static_cast<unsigned long long>(budget_total),
+		static_cast<unsigned long long>(budget_free),
+		static_cast<unsigned long long>(memory.all_total),
+		static_cast<unsigned long long>(memory.all_free));
 	const struct mallinfo heap = mallinfo();
 	Vita_Append_A22_Runtime_Breadcrumb("renderer-init",
 		"newlib heap after vglInit: configured=%u arena=%u in_use=%u free=%u",
@@ -3471,7 +3520,7 @@ StaticMeshUploadResult Upload_Static_Mesh_Entry(StaticMeshEntry &entry, uint32_t
 			STATIC_MESH_CACHE_BUDGET_BYTES - total_bytes, frame);
 	}
 	if (g_static_mesh_cache.Bytes() + total_bytes > STATIC_MESH_CACHE_BUDGET_BYTES ||
-		vglMemFree(VGL_MEM_ALL) < STATIC_MESH_CACHE_FREE_RESERVE_BYTES + total_bytes) {
+		!VitaGL_Has_Reserve(STATIC_MESH_CACHE_FREE_RESERVE_BYTES + total_bytes)) {
 		return STATIC_MESH_UPLOAD_FAILED;
 	}
 	const uint32_t batch_bytes = builder.Batches().Count() * sizeof(StaticMeshBatch);
@@ -6329,14 +6378,8 @@ bool Query_Backend_Memory(BackendMemoryStatistics &memory)
 	memory.system_user_free = system.size_user;
 	memory.system_cdram_free = system.size_cdram;
 	memory.system_phycont_free = system.size_phycont;
-	memory.ram_total = vglMemTotal(VGL_MEM_RAM);
-	memory.ram_free = vglMemFree(VGL_MEM_RAM);
-	memory.vram_total = vglMemTotal(VGL_MEM_VRAM);
-	memory.vram_free = vglMemFree(VGL_MEM_VRAM);
-	memory.slow_total = VitaGL_Phycont_Mem_Total();
-	memory.slow_free = VitaGL_Phycont_Mem_Free();
-	memory.all_total = vglMemTotal(VGL_MEM_ALL);
-	memory.all_free = vglMemFree(VGL_MEM_ALL);
+	uint64_t budget_total, budget_free;
+	Read_VitaGL_Pools(memory, budget_total, budget_free);
 #endif
 	return memory.available;
 }

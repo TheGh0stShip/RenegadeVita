@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev275 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev275 reads the four internal vitaGL pools once per snapshot and preserves the mesh reserve check. See DEV275_PERFORMANCE.md.
+8 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare physical sample peaks, audio lock recovery, visible logo, mesh allocation and frame intervals against dev269.
+
 ## Dev274 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

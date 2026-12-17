@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev275 — 2026-12-17
+
+Dev269 recorded recurring 30-frame gaps and silent blocks. The player reported a missing menu logo. The M02 reload recording reached frame 29,454.
+
 ## Dev274 — 2026-12-17
 
 The dev269 flight trace shows periodic gaps outside frame work, additional audio contention and long first audio updates. Logo hardware comparison remains pending.

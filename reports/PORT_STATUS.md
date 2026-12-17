@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev275 — 2026-12-17
+
+Dev275 reads the four internal vitaGL pools once per snapshot and preserves the mesh reserve check. See DEV275_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev274 — 2026-12-17
 
 Dev274 releases WWAudio file objects after failed opens. Both original M01 host cycles passed. See DEV274_PERFORMANCE.md.

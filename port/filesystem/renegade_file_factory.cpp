@@ -515,7 +515,16 @@ bool RenegadeRootedFileClass::Stage_Write(void const *buffer, int size)
 	if (StagedPosition > StagedSize) {
 		memset(StagedData + StagedSize, 0, static_cast<size_t>(StagedPosition - StagedSize));
 	}
-	memcpy(StagedData + StagedPosition, buffer, static_cast<size_t>(size));
+	// Chunk headers, micro-chunk headers and scalar payloads dominate saves.
+	// Constant-size memcpy preserves alignment and aliasing at odd offsets.
+	unsigned char *out = StagedData + StagedPosition;
+	switch (size) {
+	case 1: memcpy(out, buffer, 1); break;
+	case 2: memcpy(out, buffer, 2); break;
+	case 4: memcpy(out, buffer, 4); break;
+	case 8: memcpy(out, buffer, 8); break;
+	default: memcpy(out, buffer, static_cast<size_t>(size)); break;
+	}
 	StagedPosition = end;
 	if (end > StagedSize) StagedSize = end;
 	return true;
@@ -526,6 +535,11 @@ bool RenegadeRootedFileClass::Stage_Write(void const *buffer, int size)
 bool RenegadeRootedFileClass::Flush_Staged_Writes(void)
 {
 	Staging = false;
+	// Publish once per batch, including fallback before a direct write. Saves
+	// can issue nearly 100,000 tiny writes on the simulation thread.
+	g_file_factory_counters.write_calls.fetch_add(StagedCalls, std::memory_order_relaxed);
+	g_file_factory_counters.write_bytes.fetch_add(StagedBytes, std::memory_order_relaxed);
+	StagedCalls = StagedBytes = 0;
 	bool written = true;
 	if (StagedSize > 0) {
 		written = BufferedFileClass::Write(StagedData, StagedSize) == StagedSize;
@@ -625,12 +639,15 @@ void RenegadeRootedFileClass::Close(void)
 		BufferedFileClass::Close();
 		return;
 	}
+	const bool staged = Staging;
+	const unsigned long long flush_start = AtomicWrite ? Monotonic_Us() : 0;
 	if (Staging) {
 		if (AtomicWrite) AtomicBytes = StagedSize;
 		(void)Flush_Staged_Writes();
 	}
 	BufferedFileClass::Close();
 	if (AtomicWrite) {
+		const unsigned long long replace_start = Monotonic_Us();
 		if (!WriteFailed && !Replace_File(AtomicTemporary, AtomicTarget)) {
 			WriteFailed = true;
 		}
@@ -638,7 +655,9 @@ void RenegadeRootedFileClass::Close(void)
 		const RenegadeAtomicWriteReportHook hook =
 			g_atomic_write_report_hook.load(std::memory_order_acquire);
 		if (hook != NULL) {
-			hook(AtomicTarget, AtomicBytes, Monotonic_Us() - AtomicStartUs, !WriteFailed);
+			const unsigned long long end = Monotonic_Us();
+			hook(AtomicTarget, AtomicBytes, end - AtomicStartUs, !WriteFailed,
+				replace_start - flush_start, end - replace_start, staged);
 		}
 		BufferedFileClass::Set_Name(AtomicTarget);
 		AtomicWrite = false;
@@ -666,24 +685,23 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 
 int RenegadeRootedFileClass::Write(void const *buffer, int size)
 {
+	if (Staging && !WriteFailed && Stage_Write(buffer, size)) {
+		++StagedCalls;
+		StagedBytes += static_cast<uint32_t>(size);
+		return size;
+	}
 	g_file_factory_counters.write_calls.fetch_add(1U, std::memory_order_relaxed);
 	int bytes_written = 0;
 	// A failed staged flush lost previously accepted bytes. Only a successful
 	// reopen starts a new write session; later chunk writes cannot repair it.
 	if (WriteFailed) return 0;
-	if (Staging && Stage_Write(buffer, size)) {
-		bytes_written = size;
-	} else {
-		if (Staging) {
-			// Out of memory: write what is staged and continue directly.
-			g_file_factory_counters.staged_write_fallbacks.fetch_add(1U,
-				std::memory_order_relaxed);
-			// Do not report the next write as successful after losing part of
-			// the already-accepted save or failing to restore its cursor.
-			if (!Flush_Staged_Writes()) return 0;
-		}
-		bytes_written = BufferedFileClass::Write(buffer, size);
+	if (Staging) {
+		g_file_factory_counters.staged_write_fallbacks.fetch_add(1U,
+			std::memory_order_relaxed);
+		// Don't continue after losing accepted bytes or failing to restore the cursor.
+		if (!Flush_Staged_Writes()) return 0;
 	}
+	bytes_written = BufferedFileClass::Write(buffer, size);
 	if (bytes_written > 0) {
 		g_file_factory_counters.write_bytes.fetch_add(static_cast<uint32_t>(bytes_written),
 			std::memory_order_relaxed);

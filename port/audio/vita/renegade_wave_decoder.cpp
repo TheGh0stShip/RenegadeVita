@@ -793,7 +793,10 @@ class MemoryMpegPlayback final : public MpegPlayback {
 	size_t input_offset = 0, frame_count = 0, cache_start = 0, cache_frames = 0;
 	uint32_t rate = 0;
 	uint16_t channels = 0;
-	int16_t pcm[8192] = {};
+	// One MPEG-1 Layer III frame per refill per channel. Avoid decoding
+	// several future audio blocks in a single mixer callback.
+	static constexpr size_t kWindowFrames = 1152;
+	int16_t pcm[kWindowFrames * 2] = {};
 	int16_t previous[2] = {};
 	bool previous_valid = false;
 
@@ -891,7 +894,8 @@ public:
 			cache_start = frame;
 			cache_frames = 0;
 			size_t written = 0;
-			const int status = mpg123_read(decoder.get(), pcm, sizeof(pcm), &written);
+			const int status = mpg123_read(decoder.get(), pcm,
+				kWindowFrames * channels * sizeof(pcm[0]), &written);
 			if ((status != MPG123_OK && status != MPG123_DONE) ||
 				written % (sizeof(int16_t) * channels) != 0) return 0;
 			cache_frames = written / (sizeof(int16_t) * channels);

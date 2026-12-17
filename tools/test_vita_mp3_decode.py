@@ -43,7 +43,11 @@ int main(int argc, char **argv) {
     assert(nonzero);
     auto playback = RenegadeVitaAudio::Open_Mpeg_Playback(bytes.data(), bytes.size(), &error);
     assert(playback && playback->Frame_Count() == wave.Frame_Count());
-    assert(playback->PCM_Storage_Bytes() <= 16400);
+    assert(playback->PCM_Storage_Bytes() <= 1152 * 2 * sizeof(int16_t) + 4);
+    playback->Sample(0, 0);
+    size_t start = 0, resident = 0;
+    assert(playback->Resident_Window(&start, &resident));
+    assert(start == 0 && resident > 0 && resident <= 1152);
     assert(playback->Channels() == wave.channels && playback->Sample_Rate() == wave.sample_rate);
     unsigned quantized_differences = 0;
     auto check_sample = [&](size_t frame, unsigned channel) {

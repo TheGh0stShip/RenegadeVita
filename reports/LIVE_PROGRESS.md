@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev269 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev269 reduces MPEG refill bursts and speeds up small save writes. The player is testing on Vita. See DEV269_PERFORMANCE.md.
+25 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Paired VDB confirmed the executable hash and launch.
+
+Inspect the captured frame and audio logs and trace the logo through the renderer.
+
 ## Dev268 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

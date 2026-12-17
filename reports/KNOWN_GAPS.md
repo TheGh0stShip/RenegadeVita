@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev269 — 2026-12-17
+
+The main menu logo is missing despite successful model and texture loading. Frame pacing, audio balance, save latency and M02 require physical review.
+
 ## Dev268 — 2026-12-17
 
 Vita audio continuity, onset hitches, save stalls, frame pacing, visual parity and M02 reload remain open. MP3 host median rose in the pooled comparison.

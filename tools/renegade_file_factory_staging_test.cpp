@@ -161,14 +161,34 @@ int main()
 
 	// Reopening for writing writes out the previous staged contents first.
 	{
+		static int reports = 0;
+		Renegade_File_Factory_Set_Atomic_Write_Report_Hook([](const char *, int bytes,
+				unsigned long long elapsed, bool success, unsigned long long flush,
+				unsigned long long replace, bool staged) {
+			CHECK(success && staged && bytes == (reports == 0 ? 3 : 2));
+			CHECK(flush <= elapsed && replace <= elapsed - flush);
+			++reports;
+		});
+		const auto before = Renegade_File_Factory_Get_Statistics();
 		RenegadeRootedFileClass staged(roots, "first.bin");
 		CHECK(staged.Open(FileClass::WRITE));
 		CHECK(staged.Write("abc", 3) == 3);
+		CHECK(staged.Seek(0, SEEK_SET) == 0);
+		CHECK(staged.Write("a", 1) == 1);
+		CHECK(staged.Write("", 0) == 0);
 		CHECK(staged.Open("second.bin", FileClass::WRITE));
+		const auto first = Renegade_File_Factory_Get_Statistics();
+		CHECK(first.write_calls - before.write_calls == 3U);
+		CHECK(first.write_bytes - before.write_bytes == 4U);
 		CHECK(Read_All(user + "/first.bin") == "abc");
 		CHECK(staged.Write("de", 2) == 2);
 		staged.Close();
 		CHECK(Read_All(user + "/second.bin") == "de");
+		const auto second = Renegade_File_Factory_Get_Statistics();
+		CHECK(second.write_calls - first.write_calls == 1U);
+		CHECK(second.write_bytes - first.write_bytes == 2U);
+		CHECK(reports == 2);
+		Renegade_File_Factory_Set_Atomic_Write_Report_Hook(NULL);
 	}
 
 	// A write session leaves the previous slot untouched until Close, then

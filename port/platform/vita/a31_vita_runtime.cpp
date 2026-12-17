@@ -5270,10 +5270,13 @@ void A31_Vita_Render_Original_Loading_Callback(const char *phase,
 
 // One line per atomic write-only session (quicksave/manual/autosave/config).
 static void Report_Atomic_Write(const char *target_path, int bytes,
-	unsigned long long elapsed_us, bool success)
+	unsigned long long elapsed_us, bool success, unsigned long long flush_close_us,
+	unsigned long long replace_us, bool staged)
 {
-	A30_Vita_Log("A3.5 save write: path=%s bytes=%d elapsed_us=%llu success=%d\n",
-		target_path != NULL ? target_path : "(null)", bytes, elapsed_us, success ? 1 : 0);
+	A30_Vita_Log("A3.5 save write: path=%s bytes=%d elapsed_us=%llu success=%d"
+		" staged=%d open_and_write_us=%llu flush_close_us=%llu replace_us=%llu\n",
+		target_path != NULL ? target_path : "(null)", bytes, elapsed_us, success ? 1 : 0,
+		staged ? 1 : 0, elapsed_us - flush_close_us - replace_us, flush_close_us, replace_us);
 }
 
 A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(

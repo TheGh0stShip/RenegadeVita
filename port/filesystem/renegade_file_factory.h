@@ -106,6 +106,9 @@ private:
 	int StagedSize;
 	int StagedCapacity;
 	int StagedPosition;
+	// Include backpatches in logical traffic, independently of final file size.
+	uint32_t StagedCalls = 0;
+	uint32_t StagedBytes = 0;
 	bool Staging;
 	bool WriteFailed;
 	bool AtomicWrite;
@@ -125,7 +128,8 @@ private:
 // quicksave, manual save, autosave or config write. The platform runtime sets
 // it to route the line into its log; NULL disables reporting.
 typedef void (*RenegadeAtomicWriteReportHook)(const char *target_path, int bytes,
-	unsigned long long elapsed_us, bool success);
+	unsigned long long elapsed_us, bool success, unsigned long long flush_close_us,
+	unsigned long long replace_us, bool staged);
 void Renegade_File_Factory_Set_Atomic_Write_Report_Hook(RenegadeAtomicWriteReportHook hook);
 
 class RenegadeRootedFileFactoryClass : public FileFactoryClass

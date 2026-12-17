@@ -1,8 +1,13 @@
 # Renegade Vita port status
 
+## A3.5-dev276 — 2026-12-17
+
+Dev276 refreshes audio and memory on level entry, defers optional samples during mixer contention and times stream reads and preparation. See DEV276_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## Dev269 physical session closed on host — 2026-12-17
 
-The player reached M02 before the scientists and Möbius and confirmed pause and sleep. The last reload checkpoint covered 31,080 frames. No exit or M02 completion was verified. See [physical session](DEV269_PHYSICAL_CAMPAIGN.md). Dev275 remains the latest packaged candidate, pending hardware comparison.
+The player reached M02 before the scientists and Möbius and confirmed pause and sleep. The last reload checkpoint covered 31,080 frames. No exit or M02 completion was verified. See [physical session](DEV269_PHYSICAL_CAMPAIGN.md).
 
 
 ## A3.5-dev275 — 2026-12-17

@@ -147,6 +147,33 @@ U32 AILCALLBACK Read_Test(AIL_FILE_HANDLE, void *out, U32 bytes)
 	return short_read ? bytes - 1U : bytes;
 }
 
+void Check_Flight_Sampling()
+{
+	RenegadeMilesRuntimeStats stats = {};
+	CHECK(!Renegade_Miles_Try_Runtime_Stats(nullptr));
+	for (pthread_mutex_t *lock : {&g_api_mutex, &g_mutex}) {
+		stats.output_buffers_written = 98765U;
+		CHECK(pthread_mutex_lock(lock) == 0);
+		std::thread sampler([&] {
+			CHECK(!Renegade_Miles_Try_Runtime_Stats(&stats));
+			CHECK(stats.output_buffers_written == 98765U);
+		});
+		sampler.join();
+		CHECK(pthread_mutex_unlock(lock) == 0);
+		CHECK(Renegade_Miles_Try_Runtime_Stats(&stats));
+		CHECK(stats.output_buffers_written == 0U);
+	}
+	auto voice = AIL_allocate_3D_sample_handle(kNative3DProvider);
+	CHECK(voice && Publish_Pending_Position(voice, 1, 2, 3));
+	CHECK(!Renegade_Miles_Try_Runtime_Stats(&stats));
+	CHECK(voice->position_pending);
+	Renegade_Miles_Get_Runtime_Stats(&stats);
+	CHECK(!voice->position_pending && voice->position[1] == 2);
+	CHECK(Renegade_Miles_Try_Runtime_Stats(&stats));
+	CHECK(stats.allocated_samples == 1U);
+	AIL_release_3D_sample_handle(voice);
+}
+
 void Check_Stream_Read()
 {
 	AIL_set_file_callbacks(Open_Test, Close_Test, Seek_Test, Read_Test);
@@ -166,6 +193,10 @@ void Check_Stream_Read()
 				for (int i = 0; i < depth; ++i) AIL_lock();
 				HSTREAM stream = AIL_open_stream_by_sample(nullptr, opening, "test.wav", 0);
 				CHECK((stream != nullptr) == !fail);
+				RenegadeMilesRuntimeStats stats = {};
+				CHECK(Renegade_Miles_Try_Runtime_Stats(&stats));
+				CHECK(stats.last_image_bytes == (fail ? 0U : stream_image.size()));
+				if (fail) CHECK(!stats.last_image_read_us && !stats.last_source_prepare_us);
 				for (int i = 0; i < depth; ++i) {
 					CHECK(!Output_Tick(false));
 					AIL_unlock();
@@ -522,6 +553,7 @@ int main()
 	Renegade_Miles_Reset_Runtime_Stats();
 	Renegade_Miles_Get_Runtime_Stats(&totals);
 	CHECK(!totals.output_buffers_written && !totals.output_write_failures);
+	Check_Flight_Sampling();
 	Check_Stream_Read();
 	Check_Effect_Decode();
 	Check_Does_Not_Block_And_Applies_Before_Observation();

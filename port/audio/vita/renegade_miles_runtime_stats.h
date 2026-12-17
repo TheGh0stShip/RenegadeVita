@@ -78,10 +78,15 @@ struct RenegadeMilesRuntimeStats {
 	uint32_t active_stream_pan;
 	char last_stream_name[96];
 	char last_error[160];
+	uint32_t last_image_bytes;
+	uint32_t last_image_read_us;
+	uint32_t last_source_prepare_us;
 };
 
 void Renegade_Miles_Reset_Runtime_Stats();
 void Renegade_Miles_Get_Runtime_Stats(RenegadeMilesRuntimeStats *stats);
+// Leaves the previous sample intact if either provider lock is busy.
+bool Renegade_Miles_Try_Runtime_Stats(RenegadeMilesRuntimeStats *stats);
 
 // Loading-screen pre-warm of the decoded-PCM cache. Decodes one complete
 // WAVE file image (the same bytes WWAudio later passes to

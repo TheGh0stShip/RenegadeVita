@@ -1,8 +1,17 @@
 # Live engineering progress
 
+## Dev276 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev276 refreshes audio and memory on level entry, defers optional samples during mixer contention and times stream reads and preparation. See DEV276_PERFORMANCE.md.
+50 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare the dev269 M01 and M02 save routes on authorized hardware, including the menu logo, sample deferrals and stream timings.
+
 ## Dev269 physical session closed on host — 2026-12-17
 
-The player reached M02 before the scientists and Möbius and confirmed pause and sleep. The last reload checkpoint covered 31,080 frames. No exit or M02 completion was verified. See [physical session](DEV269_PHYSICAL_CAMPAIGN.md). Dev275 remains the latest packaged candidate, pending hardware comparison.
+The player reached M02 before the scientists and Möbius and confirmed pause and sleep. The last reload checkpoint covered 31,080 frames. No exit or M02 completion was verified. See [physical session](DEV269_PHYSICAL_CAMPAIGN.md).
 
 
 ## Dev275 packaged — 2026-12-17

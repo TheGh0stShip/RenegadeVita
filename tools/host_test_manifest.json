@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 301,
+  "modules": 303,
   "lanes": {
    "pure": 181,
    "retail": 3,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 68,
+   "sanitizer": 70,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 295
+   "unittest": 297
   },
   "tags": {
-   "compiles-host-c++": 111,
+   "compiles-host-c++": 113,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 181,
    "runs-build-script": 2,
-   "sanitizer": 68,
+   "sanitizer": 70,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -2864,6 +2864,20 @@
     "reads when present (module uses skips): build/deps/vitagl-demo/source.tar.gz"
    ]
   },
+  "tools/test_vita_flight_sampling.py": {
+   "module": "tools.test_vita_flight_sampling",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_vita_frame_pacing.py": {
    "module": "tools.test_vita_frame_pacing",
    "kind": "unittest",
@@ -3112,6 +3126,20 @@
    "tags": [
     "compiles-host-c++",
     "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_pool_snapshot.py": {
+   "module": "tools.test_vita_pool_snapshot",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
     "sanitizer"
    ],
    "reasons": [

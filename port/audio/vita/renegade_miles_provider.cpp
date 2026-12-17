@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -83,6 +84,7 @@ struct RenegadeMilesMixSummary {
 };
 
 struct RenegadeMilesPreparedSource {
+	std::chrono::steady_clock::time_point image_ready;
 	DecodedWave wave;
 	WaveInfo info;
 	std::unique_ptr<RenegadeVitaAudio::MpegPlayback> mpeg;
@@ -1300,6 +1302,7 @@ bool Load_Stream_Source_Costed(const char *name, AIL_FILE_OPEN_CALLBACK file_ope
 		(mode & RENEGADE_AUDIO_COST_STREAM_IMAGE_POOL) != 0U ? &lease : nullptr)) {
 		return false;
 	}
+	prepared->image_ready = std::chrono::steady_clock::now();
 	const size_t bytes = *image_bytes;
 	const uint8_t *data = lease.data != nullptr ? lease.data : image.get();
 	if (bytes < 12U || RenegadeVitaAudio::Is_Mpeg_Media(data, bytes)) {
@@ -1797,11 +1800,13 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	RenegadeMilesPreparedSource prepared;
 	bool image_loaded = false;
 	bool source_prepared = false;
+	const auto read_begin = std::chrono::steady_clock::now();
 	if (cost_mode == 0U) {
 		SourcePreparation preparation;
 		image_loaded = sample != nullptr && Read_Stream_Image(name,
 			file_open, file_close, file_seek, file_read, &image, &image_bytes,
 			&read_error);
+		prepared.image_ready = std::chrono::steady_clock::now();
 		source_prepared = image_loaded && Prepare_Stream_Source(
 			image, image_bytes, &prepared);
 	} else if (sample != nullptr) {
@@ -1812,9 +1817,22 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	}
 
 	RenegadeMilesStream *stream = nullptr;
+	g_stats.last_image_bytes = 0U;
+	g_stats.last_image_read_us = 0U;
+	g_stats.last_source_prepare_us = 0U;
 	if (!image_loaded) {
 		Set_Error(read_error);
 	} else {
+		// Includes callback open/size/read/close, then decoder preparation
+		// through mixer lock reacquisition. Publication follows below.
+		const auto ready = std::chrono::steady_clock::now();
+		g_stats.last_image_bytes = Saturate_Size_To_U32(image_bytes);
+		g_stats.last_image_read_us = Saturate_Size_To_U32(
+			std::chrono::duration_cast<std::chrono::microseconds>(
+				prepared.image_ready - read_begin).count());
+		g_stats.last_source_prepare_us = Saturate_Size_To_U32(
+			std::chrono::duration_cast<std::chrono::microseconds>(
+				ready - prepared.image_ready).count());
 		g_stats.stream_bytes_read += image_bytes;
 		if (!source_prepared) Set_Error(prepared.error);
 	}
@@ -2020,10 +2038,8 @@ void Renegade_Miles_Reset_Runtime_Stats()
 	AIL_unlock();
 }
 
-void Renegade_Miles_Get_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
+static void Copy_Runtime_Stats_Locked(RenegadeMilesRuntimeStats *stats)
 {
-	if (stats == nullptr) return;
-	AIL_lock();
 	*stats = g_stats;
 	stats->output_buffers_written = g_output_writes.load(std::memory_order_relaxed);
 	stats->output_write_failures = g_output_failures.load(std::memory_order_relaxed);
@@ -2064,7 +2080,31 @@ void Renegade_Miles_Get_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
 	}
 	std::snprintf(stats->last_error, sizeof(stats->last_error), "%s",
 		g_last_error);
+}
+
+void Renegade_Miles_Get_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
+{
+	if (stats == nullptr) return;
+	AIL_lock();
+	Copy_Runtime_Stats_Locked(stats);
 	AIL_unlock();
+}
+
+bool Renegade_Miles_Try_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
+{
+	if (!stats) return false;
+	Ensure_Mutex();
+	if (pthread_mutex_trylock(&g_api_mutex) != 0) return false;
+	if (pthread_mutex_trylock(&g_mutex) != 0) {
+		pthread_mutex_unlock(&g_api_mutex);
+		return false;
+	}
+	// Don't take the position queue lock or report pre-publication pan.
+	const bool ready = !g_positions_pending.load(std::memory_order_acquire);
+	if (ready) Copy_Runtime_Stats_Locked(stats);
+	pthread_mutex_unlock(&g_mutex);
+	pthread_mutex_unlock(&g_api_mutex);
+	return ready;
 }
 
 void Renegade_Miles_Set_Audio_Cost_Mode(unsigned mode)

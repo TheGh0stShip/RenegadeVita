@@ -2453,23 +2453,33 @@ A35CampaignFlightRenderState Make_Flight_Render_State(
 // so a slow sample can be matched to the next recorded frame interval.
 static uint32_t flight_audio_peak_us = 0;
 static uint32_t flight_memory_peak_us = 0;
+static uint32_t flight_audio_deferred = 0;
+static uint32_t flight_memory_age = 0;
 
-A35CampaignFlightAudioState Make_Flight_Audio_State()
+A35CampaignFlightAudioState Make_Flight_Audio_State(uint32_t frame)
 {
-	// The statistics query takes the Miles lock that the mixer thread holds
-	// while mixing, so a per-frame query could stall the game thread for a
-	// whole mix. Refresh every 30 frames. Static storage also keeps the
-	// returned name pointers valid after this function returns.
+	// Frame one needs a fresh baseline after every load. Later observations
+	// retain the last coherent sample while the mixer owns the lock.
 	static RenegadeMilesRuntimeStats stats = {};
-	static uint32_t sample_age = 0U;
-	if (sample_age == 0U) {
+	static bool retry = false;
+	if ((frame - 1U) % 30U == 0U || retry) {
 		const uint64_t start = sceKernelGetProcessTimeWide();
-		stats = {};
-		Renegade_Miles_Get_Runtime_Stats(&stats);
+		const uint32_t previous = frame == 1U ? 0U : stats.stream_open_attempts;
+		if (frame == 1U) {
+			Renegade_Miles_Get_Runtime_Stats(&stats);
+			retry = false;
+		} else {
+			retry = !Renegade_Miles_Try_Runtime_Stats(&stats);
+			if (retry) ++flight_audio_deferred;
+		}
 		const uint32_t elapsed = static_cast<uint32_t>(sceKernelGetProcessTimeWide() - start);
 		if (elapsed > flight_audio_peak_us) flight_audio_peak_us = elapsed;
+		if (!retry && previous != stats.stream_open_attempts) {
+			A30_Vita_Log("A3.5 stream sample: frame=%u opens=%u last_bytes=%u read_us=%u prepare_us=%u name=%.96s\n",
+				frame, stats.stream_open_attempts, stats.last_image_bytes,
+				stats.last_image_read_us, stats.last_source_prepare_us, stats.last_stream_name);
+		}
 	}
-	sample_age = (sample_age + 1U) % 30U;
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
 	A35CampaignFlightAudioState state = {};
 	state.active_samples = stats.active_samples;
@@ -2639,14 +2649,13 @@ void Copy_Flight_Memory(A31MemoryTelemetry &output)
 	// diagnostic work for every frame; memory columns repeat the latest
 	// sample and refresh every 30 frames.
 	static RenegadeVitaRenderer::BackendMemoryStatistics memory = {};
-	static uint32_t sample_age = 0U;
-	if (sample_age == 0U) {
+	if (flight_memory_age == 0U) {
 		const uint64_t start = sceKernelGetProcessTimeWide();
 		if (!RenegadeVitaRenderer::Query_Backend_Memory(memory)) memory = {};
 		const uint32_t elapsed = static_cast<uint32_t>(sceKernelGetProcessTimeWide() - start);
 		if (elapsed > flight_memory_peak_us) flight_memory_peak_us = elapsed;
 	}
-	sample_age = (sample_age + 1U) % 30U;
+	flight_memory_age = (flight_memory_age + 1U) % 30U;
 	if (!memory.available) return;
 	output.available = true;
 	output.system_user_free = memory.system_user_free;
@@ -2912,9 +2921,9 @@ void Log_Audio_Runtime_Statistics(const char *reason, uint32_t frame)
 	RenegadeMilesRuntimeStats stats = {};
 	Renegade_Miles_Get_Runtime_Stats(&stats);
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
-	A30_Vita_Log("A3.5 flight sample peaks: frame=%u memory_us=%u audio_us=%u\n",
-		frame, flight_memory_peak_us, flight_audio_peak_us);
-	flight_memory_peak_us = flight_audio_peak_us = 0U;
+	A30_Vita_Log("A3.5 flight sample peaks: frame=%u memory_us=%u audio_us=%u deferred=%u\n",
+		frame, flight_memory_peak_us, flight_audio_peak_us, flight_audio_deferred);
+	flight_memory_peak_us = flight_audio_peak_us = flight_audio_deferred = 0U;
 	const float dialog_volume = audio != NULL ? audio->Get_Dialog_Volume() : -1.0F;
 	const float cinematic_volume = audio != NULL ? audio->Get_Cinematic_Volume() : -1.0F;
 	if (audio != NULL) {
@@ -6017,6 +6026,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					"ux0:data/renegade/user/config/script-coverage.flag", "rb");
 				const bool lookup_enabled = lookup_request != NULL;
 				if (lookup_request != NULL) fclose(lookup_request);
+				flight_memory_age = 0U;
 				A35_Campaign_Flight_Reset(RENEGADE_BUILD_CANDIDATE_LABEL,
 					RENEGADE_BUILD_CAPTURE_ROOT, RENEGADE_BUILD_RUNTIME_LOG_PATH,
 #if RENEGADE_VITA_M00_DEMO
@@ -7520,7 +7530,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				capture_frame.input_action_count = input_telemetry.sample_count;
 				capture_history->Push(capture_frame);
 				A35_Campaign_Flight_Record_Frame(capture_frame,
-					Make_Flight_Render_State(render_trace), Make_Flight_Audio_State());
+					Make_Flight_Render_State(render_trace), Make_Flight_Audio_State(result.frames));
 				if (capture_frame.frame_time_us >= 250000ULL) {
 					A35_Campaign_Flight_Flush("slow-frame-over-250ms");
 				}

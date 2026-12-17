@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev276 — 2026-12-17
+
+Dev269 reused stale audio observations on M02 entry. The physical effect of dev275 and dev276 on recurring gaps, first audio updates and silent blocks remains unmeasured. The logo still needs visual confirmation.
+
 ## Dev275 — 2026-12-17
 
 Dev269 recorded recurring 30-frame gaps and silent blocks. The player reported a missing menu logo. The M02 reload recording reached frame 31,080. The tester intentionally paused and slept the device before reaching the scientists and Möbius.

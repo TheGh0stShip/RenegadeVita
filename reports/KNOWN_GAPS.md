@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev281 — 2026-12-17
+
+Verify replacement attack timing, cover use and dialogue on M01 and M02 after device approval. Retail equivalence and the scripted AI gaps remain open.
+
 ## Dev280 — 2026-12-17
 
 One host uniform worst case rose. Hardware FPS, audio continuity, visual parity and the unresolved campaign script bindings still need evidence.

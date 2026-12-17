@@ -384,6 +384,14 @@ void SoldierObserverClass::Killed(GameObject* obj, GameObject* killer)
 }
 
 
+// AttackObject may still refer to a corpse until the attack completes.
+// Use the same health rule here before it can win a range comparison.
+static bool Is_Live_Innate_Target( GameObject * target )
+{
+	PhysicalGameObj * physical = target ? target->As_PhysicalGameObj() : NULL;
+	return physical && physical->Get_Defense_Object()->Get_Health() > 0;
+}
+
 void SoldierObserverClass::Damaged(GameObject* obj, GameObject* damager, float amount)
 {
 //	Debug_Say(("Innate soldier [%d] damaged by [%d]\n", obj->Get_ID(), damager ? damager->Get_ID() : -1));
@@ -419,7 +427,7 @@ void SoldierObserverClass::Damaged(GameObject* obj, GameObject* damager, float a
 			soldier->Get_Position( &my_pos );
 			Vector3 pos;
 			float target_range = 1000000;
-			if ( enemy ) {
+			if ( Is_Live_Innate_Target( enemy ) ) {
 				enemy->Get_Position( &pos );
 				pos -= my_pos;
 				target_range = pos.Length();
@@ -429,7 +437,7 @@ void SoldierObserverClass::Damaged(GameObject* obj, GameObject* damager, float a
 			pos -= my_pos;
 			if ( pos.Length() < target_range ) {
 				PhysicalGameObj * pdamager = damager->As_PhysicalGameObj();
-				if ( pdamager && pdamager->Is_Enemy( soldier ) ) {
+				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) ) {
 					Debug_Say(( "Switching to nearer target\n" ));
 					EnemyObject = damager;
 					ActionTimer = 0;  // Act on it now
@@ -521,7 +529,8 @@ void SoldierObserverClass::Enemy_Seen(GameObject* obj, GameObject* enemy)
 	}
 
 	GameObject * curr_enemy = EnemyObject;
-	if ( curr_enemy != NULL && curr_enemy != enemy ) {
+	const bool lost_target = curr_enemy != enemy && !Is_Live_Innate_Target( curr_enemy );
+	if ( !lost_target && curr_enemy != enemy ) {
 		// take the closer enemy
 		Vector3	old_pos;
 		curr_enemy->Get_Position( &old_pos );
@@ -550,6 +559,11 @@ void SoldierObserverClass::Enemy_Seen(GameObject* obj, GameObject* enemy)
 
 	if (soldier->Is_Innate_Enabled(SOLDIER_INNATE_EVENT_ENEMY_SEEN)) {
 //Debug_Say(( "Seen Enemy\n" ));
+		// Same-state Set_State keeps the previous action delay. Request a
+		// fresh decision through Think, respecting busy and scripted actions.
+		if ( lost_target && State == SOLDIER_AI_ENEMY_SEEN ) {
+			ActionTimer = 0;
+		}
 		state_changed = Set_State(soldier, SOLDIER_AI_ENEMY_SEEN, Vector3(0,0,0), enemy);
 	}
 
@@ -1216,7 +1230,7 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 	PhysicalGameObj* enemy = (PhysicalGameObj*)EnemyObject.Get_Ptr();
 //	WWASSERT( soldier != enemy );
 
-	if ( enemy == NULL ) {
+	if ( !Is_Live_Innate_Target( enemy ) ) {
 		StateTimer = 100000;	// Leave this state
 		return;
 	}

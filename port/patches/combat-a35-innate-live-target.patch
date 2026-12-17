@@ -1,0 +1,30 @@
+--- a/soldierobserver.cpp
++++ b/soldierobserver.cpp
+@@ -386,0 +387,8 @@
++// AttackObject may still refer to a corpse until the attack completes.
++// Use the same health rule here before it can win a range comparison.
++static bool Is_Live_Innate_Target( GameObject * target )
++{
++	PhysicalGameObj * physical = target ? target->As_PhysicalGameObj() : NULL;
++	return physical && physical->Get_Defense_Object()->Get_Health() > 0;
++}
++
+@@ -422,1 +430,1 @@
+-			if ( enemy ) {
++			if ( Is_Live_Innate_Target( enemy ) ) {
+@@ -432,1 +440,1 @@
+-				if ( pdamager && pdamager->Is_Enemy( soldier ) ) {
++				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) ) {
+@@ -524,1 +532,2 @@
+-	if ( curr_enemy != NULL && curr_enemy != enemy ) {
++	const bool lost_target = curr_enemy != enemy && !Is_Live_Innate_Target( curr_enemy );
++	if ( !lost_target && curr_enemy != enemy ) {
+@@ -552,0 +562,5 @@
++		// Same-state Set_State keeps the previous action delay. Request a
++		// fresh decision through Think, respecting busy and scripted actions.
++		if ( lost_target && State == SOLDIER_AI_ENEMY_SEEN ) {
++			ActionTimer = 0;
++		}
+@@ -1219,1 +1233,1 @@
+-	if ( enemy == NULL ) {
++	if ( !Is_Live_Innate_Target( enemy ) ) {

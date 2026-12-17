@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev281 — 2026-12-17
+
+Dev281 fixes innate soldiers retaining dead targets over living opponents. See DEV281_NPC_TARGETING.md. Dev269 remains the latest physical run.
+
 ## A3.5-dev280 — 2026-12-17
 
 Dev280 reuses uniform WW3D pass state and clears stale constant material colors on generation wrap and shutdown. Host median submission time fell 28–29% on uniform and about 6% on mixed fixtures. See DEV280_PERFORMANCE.md.

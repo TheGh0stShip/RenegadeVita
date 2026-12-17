@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev281 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev281 fixes innate soldiers retaining dead targets over living opponents. See DEV281_NPC_TARGETING.md. Dev269 remains the latest physical run.
+20 focused checks passed. Canonical validation passed 582 checks and skipped one archive test. All 16 archive tests passed separately with the dev258 engine probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+Verify replacement attack timing, cover use and dialogue on M01 and M02 after device approval. Retail equivalence and the scripted AI gaps remain open.
+
 ## Dev280 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

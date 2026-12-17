@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev273 — 2026-12-17
+
+M02 quicksave B resumed on dev269. Silent blocks, first-frame costs and missing logo still require direct hardware comparison.
+
 ## Dev272 — 2026-12-17
 
 Dev269 reached M02. Mixer lock starvation and simulation spikes persist. Check the logo and new file reuse on hardware.

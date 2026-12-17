@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev273 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev273 retries a mixer lock released during a low queue reading without sleeping. See DEV273_PERFORMANCE.md.
+42 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Compare recovered_low and silence on a matched route and check stream file ownership on open failure.
+
 ## Dev272 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

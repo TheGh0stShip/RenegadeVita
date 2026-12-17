@@ -1111,11 +1111,16 @@ void *Output_Thread(void *)
 #if defined(__vita__)
 		if (!locked && g_audio_port >= 0) {
 			static_assert(kOutputRate == 48000, "Retry margin assumes a 48 kHz port");
+			int queued = -1;
 			locked = RenegadeRetryAudioLock(
-				[] { return sceAudioOutGetRestSample(g_audio_port); },
+				[&queued] { return queued = sceAudioOutGetRestSample(g_audio_port); },
 				[](unsigned us) { return sceKernelDelayThread(us); },
 				[] { return pthread_mutex_trylock(&g_mutex) == 0; });
-			if (locked) ++g_stats.output_lock_recovered_buffers;
+			if (locked) {
+				++g_stats.output_lock_recovered_buffers;
+				if (queued >= 0 && queued < kRenegadeAudioYieldMinimumFrames)
+					++g_stats.output_lock_low_queue_recovered_buffers;
+			}
 		}
 #endif
 		if (!locked) {

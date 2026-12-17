@@ -5,14 +5,20 @@
 #include <cstddef>
 #include <cstdint>
 
+constexpr int kRenegadeAudioYieldMinimumFrames = 768;
+
 // Called only after the first nonblocking mixer lock attempt failed.
 // At 48 kHz, require 16 ms of queued audio before each short yield.
-// A low queue or a failed query preserves the original silence fallback.
+// A failed query retains the silence fallback. A low queue cannot afford
+// a yield, but the owner may have released the mutex during the query.
 template<class Remaining, class Delay, class TryLock>
 bool RenegadeRetryAudioLock(Remaining remaining, Delay delay, TryLock try_lock)
 {
     for (unsigned attempt = 0; attempt < 3; ++attempt) {
-        if (remaining() < 768 || delay(300) < 0) return false;
+        const int queued = remaining();
+        if (queued < 0) return false;
+        if (queued < kRenegadeAudioYieldMinimumFrames) return try_lock();
+        if (delay(300) < 0) return false;
         if (try_lock()) return true;
     }
     return false;

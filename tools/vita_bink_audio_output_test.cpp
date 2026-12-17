@@ -51,19 +51,31 @@ int main() {
         assert(acquired == (ready <= 3));
         assert(attempts == std::min(ready, 3) && waits == attempts);
     }
-    for (int remaining : {-1, 0, 767}) {
+    for (int remaining : {-1, 0, 1, 767}) {
+        for (bool released : {false, true}) {
+            int waits = 0, attempts = 0, queries = 0;
+            bool ready = false;
+            bool acquired = RenegadeRetryAudioLock(
+                [&] { ++queries; ready = released; return remaining; },
+                [&](unsigned) { ++waits; return 0; },
+                [&] { ++attempts; return ready; });
+            assert(acquired == (remaining >= 0 && released));
+            assert(queries == 1 && !waits && attempts == (remaining >= 0));
+        }
+    }
+    {
         int waits = 0, attempts = 0;
-        assert(!RenegadeRetryAudioLock([&] { return remaining; },
-            [&](unsigned) { ++waits; return 0; }, [&] { ++attempts; return true; }));
-        assert(!waits && !attempts);
+        assert(RenegadeRetryAudioLock([&] { return waits ? 767 : 768; },
+            [&](unsigned) { ++waits; return 0; }, [&] { return ++attempts == 2; }));
+        assert(waits == 1 && attempts == 2);
     }
     int queries = 0, retries = 0;
     assert(!RenegadeRetryAudioLock([&] { return ++queries == 1 ? 800 : 750; },
         [](unsigned) { return 0; }, [&] { ++retries; return false; }));
-    assert(queries == 2 && retries == 1);
+    assert(queries == 2 && retries == 2);
     assert(!RenegadeRetryAudioLock([] { return 900; }, [](unsigned) { return -1; },
         [&] { ++retries; return true; }));
-    assert(retries == 1);
+    assert(retries == 2);
     // Both producer and consumer wrap; final hardware block is partial/padded.
     for (size_t offset : {0U,1U,2047U,6999U}) {
         g_audio_ring.assign(7000,0);

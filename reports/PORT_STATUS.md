@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev273 — 2026-12-17
+
+Dev273 retries a mixer lock released during a low queue reading without sleeping. See DEV273_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published release.
+
 ## A3.5-dev272 — 2026-12-17
 
 Dev272 retains interleaved sound images within the same 320 KiB budget. See DEV272_PERFORMANCE.md.

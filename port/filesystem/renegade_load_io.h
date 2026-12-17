@@ -20,8 +20,9 @@
 **         archive once more before every member open. A fresh retail archive
 **         object whose size an earlier native probe measured takes the same
 **         BiasStart/BiasLength arithmetic without that extra open/close.
-**         Also permits reuse of the last complete 32-320 KiB RIFF WAVE
-**         member by immutable archive path, offset and size. The original
+**         Also permits reuse of complete 32-320 KiB RIFF WAVE members
+**         by immutable archive path, offset and size. The last reused
+**         member and a new one share a single 320 KiB slab. The original
 **         file is still opened and its cursor advances on a cache hit.
 **  bit 2  loading presenter cadence. Sub-status (minimum_progress < 0) repaints
 **         of the synchronous loading screen are spaced 250 ms instead of 50 ms.

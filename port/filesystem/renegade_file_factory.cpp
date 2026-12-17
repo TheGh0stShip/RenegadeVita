@@ -58,22 +58,38 @@ FileFactoryCounters g_file_factory_counters = {};
 std::atomic<unsigned> g_load_io_mode(RENEGADE_LOAD_IO_DEFAULT);
 
 // WWAudio can reopen the same ambient stream each time it becomes audible.
-// Keep one complete WAVE member. The archive has already been selected and
+// Keep the last reused WAVE and a candidate at opposite ends of one slab.
+// The archive has already been selected and
 // opened by WWLib. Neither a logical name nor a matching byte count suffices.
 struct WaveMember {
 	int start, length;
 	char path[sizeof(RenegadeResolvedPath::physical)];
-	unsigned char data[320U * 1024U];
+	bool Matches(const char *name, int offset, int bytes) const
+	{
+		return start == offset && length == bytes && strcmp(path, name) == 0;
+	}
 };
-WaveMember g_wave_member = {};
+unsigned char g_wave_data[320U * 1024U];
+WaveMember g_wave_members[2] = {};
+unsigned g_wave_reused = 0;
 pthread_mutex_t g_wave_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+unsigned char *Wave_Data(unsigned slot)
+{
+	return g_wave_data + (slot ? sizeof(g_wave_data) - g_wave_members[slot].length : 0U);
+}
 
 bool Copy_Wave_Member(const char *path, int start, int length, void *buffer)
 {
 	pthread_mutex_lock(&g_wave_mutex);
-	const bool match = g_wave_member.start == start && g_wave_member.length == length &&
-		strcmp(g_wave_member.path, path) == 0;
-	if (match) memcpy(buffer, g_wave_member.data, static_cast<size_t>(length));
+	bool match = false;
+	for (unsigned slot = 0; slot < 2; ++slot) {
+		if (!g_wave_members[slot].Matches(path, start, length)) continue;
+		memcpy(buffer, Wave_Data(slot), static_cast<size_t>(length));
+		g_wave_reused = slot;
+		match = true;
+		break;
+	}
 	pthread_mutex_unlock(&g_wave_mutex);
 	return match;
 }
@@ -83,10 +99,20 @@ void Remember_Wave_Member(const char *path, int start, int length, const void *b
 	const unsigned char *image = static_cast<const unsigned char *>(buffer);
 	if (memcmp(image, "RIFF", 4) || memcmp(image + 8, "WAVE", 4)) return;
 	pthread_mutex_lock(&g_wave_mutex);
-	g_wave_member.start = start;
-	g_wave_member.length = length;
-	strcpy(g_wave_member.path, path);
-	memcpy(g_wave_member.data, buffer, static_cast<size_t>(length));
+	// A concurrent reader may have populated the slab during this read.
+	if (!g_wave_members[0].Matches(path, start, length) &&
+		!g_wave_members[1].Matches(path, start, length)) {
+		if (g_wave_members[g_wave_reused].length == 0) g_wave_reused ^= 1U;
+		const unsigned slot = 1U - g_wave_reused;
+		WaveMember &retained = g_wave_members[g_wave_reused];
+		if (static_cast<size_t>(retained.length + length) > sizeof(g_wave_data))
+			retained.length = 0;
+		WaveMember &member = g_wave_members[slot];
+		member.start = start;
+		member.length = length;
+		strcpy(member.path, path);
+		memcpy(Wave_Data(slot), buffer, static_cast<size_t>(length));
+	}
 	pthread_mutex_unlock(&g_wave_mutex);
 }
 
@@ -333,7 +359,8 @@ void Renegade_File_Factory_Reset_Statistics(void)
 	Reset(g_file_factory_counters.wave_member_hits);
 	Reset(g_file_factory_counters.wave_member_bytes);
 	pthread_mutex_lock(&g_wave_mutex);
-	g_wave_member.length = 0;
+	g_wave_members[0].length = g_wave_members[1].length = 0;
+	g_wave_reused = 0;
 	pthread_mutex_unlock(&g_wave_mutex);
 }
 
@@ -718,7 +745,7 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 {
 	g_file_factory_counters.read_calls.fetch_add(1U, std::memory_order_relaxed);
 	const bool eligible = size == BiasLength && size >= 32768 &&
-		size <= static_cast<int>(sizeof(g_wave_member.data)) && BiasStart > 0 &&
+		size <= static_cast<int>(sizeof(g_wave_data)) && BiasStart > 0 &&
 		BiasStart <= INT_MAX - size && buffer && Is_Open() && Is_Immutable_Retail_Read() &&
 		(g_load_io_mode.load(std::memory_order_relaxed) & RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE) &&
 		BufferedFileClass::Seek(0, SEEK_CUR) == 0;

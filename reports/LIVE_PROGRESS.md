@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev272 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev272 retains interleaved sound images within the same 320 KiB budget. See DEV272_PERFORMANCE.md.
+41 focused tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified without launch. Latest physical run is dev269.
+
+Test contention recovery and compare frame tails, memory and visual fidelity on the same route.
+
 ## Dev271 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

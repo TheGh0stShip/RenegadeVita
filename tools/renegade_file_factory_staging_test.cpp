@@ -184,6 +184,29 @@ int main()
 		Renegade_File_Factory_Reset_Statistics();
 		read("Data/b.mix", 13 + length, 0, 34, 0);
 		Renegade_File_Factory_Reset_Statistics();
+		// An effect and an ambient stream exactly fill the slab. Switching
+		// their roles must preserve both images, even at the shared edge.
+		auto whole = [&](int offset, int bytes, int marker, unsigned hits) {
+			RenegadeRootedFileClass file(roots, "Data/a.mix");
+			file.Bias(offset, bytes);
+			CHECK(file.Open(FileClass::READ));
+			std::vector<unsigned char> data(bytes);
+			CHECK(file.Read(data.data(), bytes) == bytes && file.Tell() == bytes);
+			CHECK(data[12] == marker && data.back() == 1);
+			CHECK(memcmp(data.data(), "RIFF....WAVE", 12) == 0);
+			CHECK(Renegade_File_Factory_Get_Statistics().wave_member_hits == hits);
+			file.Close();
+		};
+		const int small = 320 * 1024 - length;
+		whole(13, length, 12, 0);
+		whole(13 + length, small, 34, 0);
+		whole(13, length, 12, 1);
+		whole(13 + length, small, 34, 2);
+		whole(13, length, 12, 3);
+		whole(13 + length, small + 1, 34, 3);
+		whole(13, length, 12, 3);
+		whole(13 + length, small + 1, 34, 3);
+		Renegade_File_Factory_Reset_Statistics();
 	}
 
 	// Random write/seek/tell sequences: identical returns and bytes.

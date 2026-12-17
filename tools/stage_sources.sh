@@ -2077,6 +2077,10 @@ test "$(sha256sum "$rv_stage/scripts/Mission02.cpp" | cut -d' ' -f1)" = "27eb945
 test "$(sha256sum "$rv_stage/scripts/MissionDemo.cpp" | cut -d' ' -f1)" = "49f218e09c014e7752fd36d5c8bba17e4c246600248cfce61f36486e8e3fff04"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-squad-movement.patch"
+# M10 soldier dialogue and bounded Mammoth selection.
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "8119cb4052ea92c266a6a3ece56fdd567742e7f8d3a933201b6def2eb57bc5f8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-m10-selection.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

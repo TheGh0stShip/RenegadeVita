@@ -6,11 +6,11 @@
  "counts": {
   "modules": 305,
   "lanes": {
-   "pure": 181,
+   "pure": 180,
    "retail": 3,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 72,
+   "sanitizer": 73,
    "device": 0
   },
   "kinds": {
@@ -20,7 +20,7 @@
    "unittest": 299
   },
   "tags": {
-   "compiles-host-c++": 115,
+   "compiles-host-c++": 116,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 45,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 181,
+   "pure-python": 180,
    "runs-build-script": 2,
-   "sanitizer": 72,
+   "sanitizer": 73,
    "sanitizer-optional": 12,
    "skips-without-retail": 4,
    "tsan": 4,
@@ -1298,11 +1298,15 @@
    "module": "tools.test_m10_follow_up_fixes",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
-    "pure-python"
+    "compiles-host-c++",
+    "sanitizer"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_m10_objective_conversation_resend.py": {
    "module": "tools.test_m10_objective_conversation_resend",

@@ -1,0 +1,65 @@
+--- a/scripts/Mission10.cpp
++++ b/scripts/Mission10.cpp
+@@ -2487,6 +2487,21 @@
+-					while (!(valid [choice]))
+-					{
+-						choice = Commands->Get_Random_Int(0,4);
+-					}
+-
+-					GameObject *mammoth_target = Commands->Find_Object(target [choice]);
++					GameObject *mammoth_target = NULL;
++					if (choice >= 0 && choice < 4 && valid[choice])
++						mammoth_target = Commands->Find_Object(target[choice]);
++					if (!mammoth_target)
++					{
++						int live[4], remaining = 0;
++						for (int i = 0; i < 4; ++i)
++							if (valid[i] && Commands->Find_Object(target[i]))
++								live[remaining++] = i;
++						if (remaining)
++						{
++							choice = live[Commands->Get_Random_Int(0, remaining)];
++							mammoth_target = Commands->Find_Object(target[choice]);
++						}
++						if (!mammoth_target)
++						{
++							attacking = false;
++							Commands->Start_Timer(obj, this, 5.0f, ATTACK_OVER);
++							return;
++						}
++					}
+@@ -4499,1 +4513,0 @@
+-	int count;
+@@ -4513,1 +4526,0 @@
+-		count = 0;
+@@ -4522,16 +4535,14 @@
+-		if (count >= 5)
+-		{
+-			for (int x = 0; x <= 5; x++)
+-			{
+-				already_picked [x] = false;
+-			}
+-		}
+-
+-		int random = Commands->Get_Random_Int (0, 6);
+-		while (!already_picked)
+-		{
+-			random = Commands->Get_Random_Int (0, 6);
+-		}
+-
+-		already_picked [random] = true;
+-		count++;
++		// Derive the remaining pool from the six existing save slots.
++		int available[6], remaining = 0;
++		for (int i = 0; i < 6; ++i)
++			if (!already_picked[i]) available[remaining++] = i;
++		if (!remaining)
++		{
++			for (int i = 0; i < 6; ++i)
++			{
++				already_picked[i] = false;
++				available[remaining++] = i;
++			}
++		}
++		int random = available[Commands->Get_Random_Int(0, remaining)];
++		already_picked[random] = true;

@@ -1,4 +1,5 @@
 #include "ww3d_vita_renderer.h"
+#include <cmath>
 #include "ww3d_vita_texture_transform.h"
 #include "renegade_vita_frame_profile.h"
 #include "category_fvf_layout.h"
@@ -1146,7 +1147,8 @@ const Vector2 *Resolve_UV_Array_For_Texture_State(MeshModelClass *model,
 
 Vector3 Normalize_Or_Default(Vector3 value, const Vector3 &fallback)
 {
-	if (value.Length2() <= 0.000001f) return fallback;
+	const float squared = value.Length2();
+	if (squared <= 0.000001f || !std::isfinite(squared)) return fallback;
 	value.Normalize();
 	return value;
 }
@@ -1913,7 +1915,7 @@ void Invalidate_Native_State_Cache() {}
 
 float Clamp01(float value)
 {
-	return value < 0.0f ? 0.0f : (value > 1.0f ? 1.0f : value);
+	return value >= 0.0f ? (value > 1.0f ? 1.0f : value) : 0.0f;
 }
 
 Vector3 Multiply_Color(const Vector3 &left, const Vector3 &right)

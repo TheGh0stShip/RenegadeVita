@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev283 packaged — 2026-12-17
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+Dev283 fixes M10 dialogue selection, positional audio after radius changes and invalid lighting inputs. See DEV283_CAMPAIGN.md. Dev282 verified startup and Quit on hardware. Dev269 remains the last physical campaign run.
+71 focused checks and 583 canonical checks passed with the retained dev258 archive probe. All 697 ARM steps passed. Vita3K installed the hash-matched SELF without launch.
+
+Check M10 troop dialogue, left/right balance and material rendering on hardware. No frame-rate improvement or full campaign completion is established.
+
 ## Dev282 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

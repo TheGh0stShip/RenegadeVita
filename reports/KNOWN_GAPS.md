@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev283 — 2026-12-17
+
+Check M10 troop dialogue, left/right balance and material rendering on hardware. No frame-rate improvement or full campaign completion is established.
+
 ## Dev282 — 2026-12-17
 
 After hardware approval compare M01 escorts, fresh M02 recalls and M08 patrols. Older saves may contain invalid home positions. The M04 mess hall reinforcement handler is unresolved.

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## A3.5-dev283 — 2026-12-17
+
+Dev283 fixes M10 dialogue selection, positional audio after radius changes and invalid lighting inputs. See DEV283_CAMPAIGN.md. Dev282 verified startup and Quit on hardware. Dev269 remains the last physical campaign run.
+
 ## A3.5-dev282 — 2026-12-17
 
 Dev282 restores M02 home orders, redirects active escort movement and frees abandoned cover. See DEV282_SQUAD_MOVEMENT.md.

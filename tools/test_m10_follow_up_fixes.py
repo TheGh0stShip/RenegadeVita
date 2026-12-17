@@ -12,6 +12,8 @@ Source contracts for four staging patches on scripts/Mission10.cpp:
 """
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +58,101 @@ class M10FollowUpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = MISSION10.read_text(errors='replace')
+
+    def test_selection_callbacks(self):
+        # Exercise the staged C++ with an RNG that always chooses the first
+        # or last available entry. Unbounded retries cannot make progress.
+        source = r"""
+#include <cassert>
+#include <cstdlib>
+#include <cstring>
+#define DECLARE_SCRIPT(name, params) struct name
+#define REGISTER_VARIABLES() void Register()
+#define SAVE_VARIABLE(value, id) ((void)0)
+enum { MAMMOTH, ATTACK, TARGET, INNATE_PRIORITY_ENEMY_SEEN };
+struct GameObject { int index; };
+struct ActionParamsStruct {
+    bool AttackCheckBlocked, AttackActive;
+    GameObject *target;
+    void Set_Basic(void*, int, int) {}
+    void Set_Attack(GameObject *p, float, float, bool) { assert(p); target=p; }
+};
+struct Engine {
+    bool high;
+    int line, draws, present, attacked, timers;
+    GameObject objects[4]={{0},{1},{2},{3}};
+    int Get_Random_Int(int low, int end) {
+        assert(low==0 && end>0 && ++draws<=1);
+        return high ? end-1 : 0;
+    }
+    int Create_Conversation(const char *name,int,int,bool) {
+        assert(std::strncmp(name,"M10CON",6)==0);
+        return std::atoi(name+6);
+    }
+    void Join_Conversation(GameObject*,int) {}
+    void Monitor_Conversation(GameObject*,int id) { assert(id==line); }
+    void Start_Conversation(int id,int key) {
+        assert(key==100000+id && id>=65 && id<=70);
+        line=id;
+    }
+    GameObject *Find_Object(int id) {
+        int i = id==2000788 ? 0 : id-2000794;
+        assert(i>=0 && i<4);
+        return present&(1<<i) ? &objects[i] : nullptr;
+    }
+    void Action_Attack(GameObject*,ActionParamsStruct p) { attacked=1<<p.target->index; }
+    void Start_Timer(GameObject*,void*,float delay,int id) {
+        assert(delay==5 && id==0);
+        ++timers;
+    }
+} engine, *Commands=&engine;
+"""
+        for name in ('M10_SoldierPoke', 'M10_Mammoth_Attack'):
+            source += script_body(self.source, name) + '\n'
+        source += r"""
+int main() {
+    for (int high=0; high<2; ++high) {
+        engine.high=high;
+        for (int mask=0; mask<64; ++mask) {
+            M10_SoldierPoke soldier{};
+            int seen=mask;
+            for (int i=0;i<6;++i) soldier.already_picked[i]=mask&(1<<i);
+            for (int step=0;step<13;++step) {
+                if (seen==63) seen=0;
+                engine.draws=engine.line=0;
+                soldier.Poked(nullptr,nullptr);
+                assert(engine.draws==1 && engine.line>=65 && engine.line<=70);
+                int bit=1<<(engine.line-65);
+                assert(!(seen&bit));
+                seen|=bit;
+                for (int i=0;i<6;++i) assert(soldier.already_picked[i]==bool(seen&(1<<i)));
+            }
+        }
+        for (int mask=0;mask<16;++mask) for (int live=0;live<16;++live)
+        for (int choice=-1;choice<=4;++choice) {
+            M10_Mammoth_Attack tank{};
+            engine.draws=0;
+            tank.Created(nullptr);
+            for (int i=0;i<4;++i) tank.valid[i]=mask&(1<<i);
+            engine.present=live;
+            engine.draws=engine.timers=engine.attacked=0;
+            tank.choice=choice;
+            tank.Timer_Expired(nullptr,0);
+            assert(!tank.attacking && engine.timers==1);
+            if (mask&live) assert(engine.attacked&mask&live);
+            else assert(!engine.attacked);
+            if (choice>=0 && choice<4 && (mask&live&(1<<choice)))
+                assert(engine.attacked==(1<<choice) && !engine.draws);
+        }
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            exe = Path(folder) / 'm10'
+            subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=address,undefined',
+                            '-fno-sanitize-recover=all', '-x', 'c++', '-', '-o', exe],
+                           input=source, text=True, check=True)
+            subprocess.run([exe], check=True, timeout=10)
 
     def test_ne_gate_briefing_monitor_precedes_start(self):
         body = script_body(self.source, 'M10_Conversation_Zone')

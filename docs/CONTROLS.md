@@ -15,8 +15,8 @@ Use this table for the source mappings. Full physical verification is pending.
 | D-pad Up / Down | Sniper zoom in / out in gameplay; WWUI focus navigation in menus and open dialogs |
 | Left shoulder | Original joystick button 0 / secondary-fire path |
 | Right shoulder | Original joystick button 1 / primary-fire path |
-| Front touch | Original WWUI cursor plus left-click/tap |
-| Rear touch | First-person / third-person camera toggle |
+| Front touch | Move the WWUI mouse cursor and tap to left-click |
+| Rear touch pad | First-person / third-person camera toggle |
 | Select | Next UI focus group in menus; not a system screenshot control |
 | Select + Square | Campaign quicksave |
 | Start | Open EVA in campaign |

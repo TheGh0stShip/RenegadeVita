@@ -295,19 +295,22 @@ void Check_Does_Not_Block_And_Applies_Before_Observation()
 void Check_Call_Order_Is_Preserved()
 {
 	H3DSAMPLE sample = AIL_allocate_3D_sample_handle(kNative3DProvider);
-	// Maximum distance changed after the position: pan uses the old distance.
+	// A deferred position and the new radius must describe the same sound.
 	{
 		LockHolder mixer;
 		AIL_set_3D_position(sample, 50.0F, 0.0F, 0.0F);
 	}
 	AIL_set_3D_sample_distances(sample, 10.0F, 1.0F);
-	CHECK(sample->pan == Expected_Pan(50.0F, 100.0F) && sample->pan == 95);
+	CHECK(sample->pan == 127);
+	AIL_set_3D_sample_distances(sample, 100.0F, 1.0F);
+	CHECK(sample->pan == 95);
 	// An explicit pan after the position wins.
 	{
 		LockHolder mixer;
 		AIL_set_3D_position(sample, -5.0F, 0.0F, 0.0F);
 	}
 	AIL_set_sample_pan(sample, 3);
+	AIL_set_3D_sample_distances(sample, 5.0F, 1.0F);
 	CHECK(AIL_sample_pan(sample) == 3 && sample->position[0] == -5.0F);
 	// Reinitialising after the position resets it.
 	{
@@ -476,7 +479,7 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 		state = state * 6364136223846793005ULL + 1442695040888963407ULL;
 		return static_cast<uint32_t>(state >> 33U);
 	};
-	struct Expected { F32 x = 0.0F, y = 0.0F, z = 0.0F, maximum = 100.0F; S32 pan = 64; };
+	struct Expected { F32 x = 0.0F, y = 0.0F, z = 0.0F, maximum = 100.0F; S32 pan = 64; bool positioned = false; };
 	Expected expected[kVoices];
 	bool first_position = true;
 	uint32_t checks = 0U;
@@ -500,10 +503,13 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 				first_position = false;
 			}
 			model.pan = Expected_Pan(model.x, model.maximum);
+			model.positioned = true;
 		} else if (action == 12U) {
 			model.maximum = static_cast<F32>(1U + next() % 150U);
 			AIL_set_3D_sample_distances(sample, model.maximum, 1.0F);
+			if (model.positioned) model.pan = Expected_Pan(model.x, model.maximum);
 		} else if (action == 13U) {
+			model.positioned = false;
 			model.pan = static_cast<S32>(next() % 128U);
 			AIL_set_sample_pan(sample, model.pan);
 		} else {

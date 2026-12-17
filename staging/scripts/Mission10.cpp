@@ -2484,12 +2484,27 @@ DECLARE_SCRIPT (M10_Mammoth_Attack, "")
 			{
 					attacking = true;
 					
-					while (!(valid [choice]))
+					GameObject *mammoth_target = NULL;
+					if (choice >= 0 && choice < 4 && valid[choice])
+						mammoth_target = Commands->Find_Object(target[choice]);
+					if (!mammoth_target)
 					{
-						choice = Commands->Get_Random_Int(0,4);
+						int live[4], remaining = 0;
+						for (int i = 0; i < 4; ++i)
+							if (valid[i] && Commands->Find_Object(target[i]))
+								live[remaining++] = i;
+						if (remaining)
+						{
+							choice = live[Commands->Get_Random_Int(0, remaining)];
+							mammoth_target = Commands->Find_Object(target[choice]);
+						}
+						if (!mammoth_target)
+						{
+							attacking = false;
+							Commands->Start_Timer(obj, this, 5.0f, ATTACK_OVER);
+							return;
+						}
 					}
-
-					GameObject *mammoth_target = Commands->Find_Object(target [choice]);
 
 					ActionParamsStruct params;
 					params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, 10 );
@@ -4496,7 +4511,6 @@ DECLARE_SCRIPT (M10_HON_KillPrevention, "")
 DECLARE_SCRIPT (M10_SoldierPoke, "")
 {
 	bool already_picked [6];
-	int count;
 
 	REGISTER_VARIABLES()
 	{
@@ -4510,7 +4524,6 @@ DECLARE_SCRIPT (M10_SoldierPoke, "")
 
 	void Created (GameObject * obj)
 	{
-		count = 0;
 		for (int x = 0; x <= 5; x++)
 		{
 			already_picked [x] = false;
@@ -4519,22 +4532,20 @@ DECLARE_SCRIPT (M10_SoldierPoke, "")
 
 	void Poked(GameObject * obj, GameObject * poker)
 	{
-		if (count >= 5)
+		// Derive the remaining pool from the six existing save slots.
+		int available[6], remaining = 0;
+		for (int i = 0; i < 6; ++i)
+			if (!already_picked[i]) available[remaining++] = i;
+		if (!remaining)
 		{
-			for (int x = 0; x <= 5; x++)
+			for (int i = 0; i < 6; ++i)
 			{
-				already_picked [x] = false;
+				already_picked[i] = false;
+				available[remaining++] = i;
 			}
 		}
-
-		int random = Commands->Get_Random_Int (0, 6);
-		while (!already_picked)
-		{
-			random = Commands->Get_Random_Int (0, 6);
-		}
-
-		already_picked [random] = true;
-		count++;
+		int random = available[Commands->Get_Random_Int(0, remaining)];
+		already_picked[random] = true;
 
 		switch (random)
 		{

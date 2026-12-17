@@ -135,6 +135,14 @@ int main() {
     std::fill(singular.m, singular.m+9, 0.0f);
     const Vector3 fallback = Compute_World_Space_Normal(singular, {1,1,1});
     assert(fallback.X==0 && fallback.Y==0 && fallback.Z==1);
+    for (float bad : {NAN, INFINITY, 1.0e30f}) {
+        Matrix3D unit;
+        const float identity[9]={1,0,0,0,1,0,0,0,1};
+        std::copy(identity,identity+9,unit.m);
+        Vector3 result=Compute_Camera_Space_Normal(unit,unit,{bad,1,0});
+        assert(result.X==0 && result.Y==0 && result.Z==1);
+    }
+    assert(Clamp01(NAN)==0 && Clamp01(-INFINITY)==0 && Clamp01(INFINITY)==1);
     RenegadeVitaRenderer::PreparedNormalTransform singular_prepared;
     singular_prepared.Prepare(singular.m);
     const float singular_input[3]={1,1,1};

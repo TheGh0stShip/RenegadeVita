@@ -1,4 +1,68 @@
 {
+  "dev268_20261217": {
+    "candidate": "A3.5-dev268",
+    "arm_steps": 697,
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "input_receipt_sha256": "e5e8dc9e3daf262635018d7ae3a64415f094e3977fe99491688a214327493737",
+    "patch_inventory_sha256": "cab3a6f2a2b26117b720ec63dec78f6b001dfed14224b018c3fcf8811acdaa0c",
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "retail_free_host": {
+      "asan_ubsan": 74
+    },
+    "integrated_host_log": "retained dev211",
+    "linked_script_factories": 1636,
+    "linked_script_slots": 40900,
+    "script_link_sha256": "e2514dc754ac7b08b99a5120d0615bc28b083f2b12f8e93a9e09b298d5771e85",
+    "elf_sha256": "6826c9274948c8716d4e87ada12edb923af034a753e7d0f9c3aa93fc0116ddb0",
+    "map_sha256": "543311e56746bbc395b38bc44100b80bdca234254d7a0fd6f7060dfa90b4321a",
+    "vpk_sha256": "281e6d8bd92bf634b016900825d663c14a12ec50c3780bd3b406e260b9c5278f",
+    "self_sha256": "d2380dea7004f86e52a64a5d5b795e0a5ae1731424c333ef7ba34a633ae0d0c9",
+    "manifest": "A3.5-dev268-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "accepted_physical_baseline": "A3.1.4",
+    "content_gates": "6/10",
+    "open_script_items": 23,
+    "play_tests": "DEV268_NOT_DEPLOYED",
+    "ordered_patches": 654,
+    "python_contracts": 1693,
+    "physical_report": "reports/DEV265_PHYSICAL_CAMPAIGN.md",
+    "dev265_physical": {
+      "candidate": "A3.5-dev265",
+      "report": "reports/DEV265_PHYSICAL_CAMPAIGN.md",
+      "M13_success_frame": 10566,
+      "M01_completion_tester_confirmed": true,
+      "M02_frames": 1511,
+      "M02_save_writes_verified": true,
+      "M02_reload_tested": false,
+      "exit": "QUIT_RETURNED_TO_LIVEAREA_THEN_MANUAL_CARD_CLOSE",
+      "frame_rows": 50742
+    },
+    "ladder_prompt_ids": [
+      8271,
+      8373
+    ],
+    "host_m13_intro_frames_per_cycle": 5000,
+    "host_m01_intro_frames_per_cycle": 1800,
+    "python_tests_repeated": 178,
+    "performance_report": "reports/DEV268_PERFORMANCE.md",
+    "host_effect_decode_audible_ticks": {
+      "before": 0,
+      "after": 4
+    },
+    "host_m01_wav_decodes": {
+      "reference": 432,
+      "default": 56
+    },
+    "audio_cost_default": 3,
+    "static_mesh_admission_us": 2000
+  },
   "dev267_20261217": {
     "candidate": "A3.5-dev267",
     "arm_steps": 697,

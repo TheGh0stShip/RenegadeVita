@@ -60,7 +60,9 @@ class StaticMeshCacheTests(unittest.TestCase):
                      source.index('bool Submit_Static_Mesh_Cache(')]
         self.assertIn('return Static_Mesh_Entry_Current(entry, model,', ops)
         self.assertIn('Observe_Static_Mesh_Entry(entry, model,', ops)
-        self.assertIn('return Upload_Static_Mesh_Entry(entry, frame);', ops)
+        self.assertIn('result = Upload_Static_Mesh_Entry(entry, frame);', ops)
+        self.assertIn('stats.frame_upload_us += sceKernelGetProcessTimeWide() - start;', ops)
+        self.assertIn('return result;', ops)
         # Observe records exactly what Static_Mesh_Entry_Current compares.
         observe = source[source.index('void Observe_Static_Mesh_Entry('):
                          source.index('StaticMeshUploadResult Upload_Static_Mesh_Entry(')]

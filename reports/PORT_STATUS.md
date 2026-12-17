@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev268 — 2026-12-17
+
+Dev268 lets idle effect decodes yield the mixer, reuses cached PCM, reserves ADPCM space and defers new static mesh cache work after 2 ms. See DEV268_PERFORMANCE.md.
+A3.1.4 remains the accepted physical M00 baseline. Dev265 remains the published build.
+
 ## A3.5-dev267 — 2026-12-17
 
 Dev267 lets existing voices play during nested stream reads and decoding. The forced host replay mixed 3,420/3,420 buffers, up from zero. See DEV267_AUDIO.md.

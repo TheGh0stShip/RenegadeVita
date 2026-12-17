@@ -129,6 +129,15 @@ size_t g_pending_position_count = 0U;
 uint64_t g_published_positions = 0U;   // calls that did not wait; diagnostics
 std::atomic<bool> g_positions_pending{false};
 std::atomic<uint32_t> g_output_lock_starvation_buffers{0U};
+std::atomic<uint32_t> g_output_writes{0U};
+std::atomic<uint32_t> g_output_failures{0U};
+
+// Keep exact device totals even if a game update owns the mixer when
+// sceAudioOutOutput returns. Detailed stream metadata remains best effort.
+inline void Record_Output_Result(int result)
+{
+	(result < 0 ? g_output_failures : g_output_writes).fetch_add(1U, std::memory_order_relaxed);
+}
 #if !defined(RENEGADE_MILES_MANUAL_MIX)
 pthread_t g_output_thread;
 bool g_output_thread_running = false;
@@ -445,28 +454,29 @@ DecodedWave Wave_Metadata(const DecodedWave &wave)
 	return metadata;
 }
 
-// An MPEG sample file opened before the provider lock is taken: the open
-// copies the image and scans every frame header for the exact length.
-struct RenegadeMilesPreparedMpeg {
-	std::unique_ptr<RenegadeVitaAudio::MpegPlayback> playback;
-	const char *error = nullptr;
-	bool attempted = false;
+// A detached stream or idle effect cannot be mixed. Keep the API mutex
+// throughout private preparation so no other client can reuse the handle.
+// An active replacement stays atomic, including its failure path.
+class SourcePreparation {
+public:
+	explicit SourcePreparation(bool idle = true) : depth_(idle ? g_api_depth : 0)
+	{
+		if (!depth_) return;
+		g_api_depth = 0;
+		pthread_mutex_unlock(&g_mutex);
+	}
+	~SourcePreparation()
+	{
+		if (!depth_) return;
+		pthread_mutex_lock(&g_mutex);
+		g_api_depth = depth_;
+		Apply_Pending_Positions_Locked();
+	}
+	SourcePreparation(const SourcePreparation &) = delete;
+	SourcePreparation &operator=(const SourcePreparation &) = delete;
+private:
+	const unsigned depth_;
 };
-
-// Opens the image exactly when Decode_Into_Sample would take its MPEG branch.
-RenegadeMilesPreparedMpeg Prepare_Sample_Mpeg(const RenegadeMilesSample *sample,
-	const void *data, size_t bytes)
-{
-	RenegadeMilesPreparedMpeg prepared;
-	if (sample == nullptr || data == nullptr || bytes < 12U ||
-		bytes > kMaximumWaveBytes) return prepared;
-	const uint8_t *image = static_cast<const uint8_t *>(data);
-	if (!RenegadeVitaAudio::Is_Mpeg_Media(image, bytes)) return prepared;
-	prepared.attempted = true;
-	prepared.playback = RenegadeVitaAudio::Open_Mpeg_Playback(image, bytes,
-		&prepared.error);
-	return prepared;
-}
 
 bool Publish_Sample_Mpeg_Locked(RenegadeMilesSample *sample,
 	std::unique_ptr<RenegadeVitaAudio::MpegPlayback> playback, size_t bytes,
@@ -498,18 +508,31 @@ bool Decode_Into_Sample(RenegadeMilesSample *sample, const void *data,
 	const uint8_t *image = static_cast<const uint8_t *>(data);
 	const char *error = nullptr;
 	if (RenegadeVitaAudio::Is_Mpeg_Media(image, bytes)) {
-		auto playback = RenegadeVitaAudio::Open_Mpeg_Playback(image, bytes, &error);
+		std::unique_ptr<RenegadeVitaAudio::MpegPlayback> playback;
+		{
+			SourcePreparation preparation(!sample->playing);
+			playback = RenegadeVitaAudio::Open_Mpeg_Playback(image, bytes, &error);
+		}
 		return Publish_Sample_Mpeg_Locked(sample, std::move(playback), bytes, error);
 	}
 	const bool cacheable = bytes <= kPcmCacheMaximumSourceBytes;
-	const uint64_t hash = cacheable ? Hash_Image(image, bytes) : 0U;
+	uint64_t hash = 0;
+	if (cacheable) {
+		SourcePreparation preparation(!sample->playing);
+		hash = Hash_Image(image, bytes);
+	}
 	RenegadeMilesPcm *pcm = cacheable ? Find_Cached_Pcm(hash, bytes) : nullptr;
 	if (pcm != nullptr) {
 		++g_stats.pcm_cache_hits;
 	} else {
 		DecodedWave decoded;
 		WaveInfo info;
-		if (!RenegadeVitaAudio::Decode_Wave_With_Info(image, bytes, &decoded, &info, &error)) {
+		bool valid;
+		{
+			SourcePreparation preparation(!sample->playing);
+			valid = RenegadeVitaAudio::Decode_Wave_With_Info(image, bytes, &decoded, &info, &error);
+		}
+		if (!valid) {
 			Set_Error(error);
 			return false;
 		}
@@ -1087,9 +1110,8 @@ void *Output_Thread(void *)
 		}
 #endif
 		if (!locked) {
-			// The hardware deadline still needs a buffer while the game thread is
-			// preparing a stream under the legacy recursive Miles lock. Silence is
-			// deterministic and prevents the previous hardware buffer from repeating.
+			// The hardware deadline still needs a buffer during contention.
+			// Silence prevents the previous hardware buffer from repeating.
 			std::fill(output.begin(), output.end(), 0);
 			g_output_lock_starvation_buffers.fetch_add(1U, std::memory_order_relaxed);
 		} else {
@@ -1100,12 +1122,11 @@ void *Output_Thread(void *)
 #if defined(__vita__)
 		if (g_audio_port >= 0) {
 			const int result = sceAudioOutOutput(g_audio_port, output.data());
+			Record_Output_Result(result);
 			if (pthread_mutex_trylock(&g_mutex) == 0) {
 				if (result < 0) {
 					Set_Error("sceAudioOutOutput failed");
-					++g_stats.output_write_failures;
 				} else {
-					++g_stats.output_buffers_written;
 					Record_Output_Stream_Submit_Locked(mix_summary);
 				}
 				pthread_mutex_unlock(&g_mutex);
@@ -1310,27 +1331,6 @@ bool Load_Stream_Source_Costed(const char *name, AIL_FILE_OPEN_CALLBACK file_ope
 	return true;
 }
 
-// Use only after detaching the old source, with the API mutex still held.
-// The mixer can advance other voices while we prepare private data. A nested
-// cache lookup or callback takes the mixer lock normally from depth zero.
-class StreamPreparation {
-public:
-	StreamPreparation() : depth_(g_api_depth)
-	{
-		g_api_depth = 0;
-		pthread_mutex_unlock(&g_mutex);
-	}
-	~StreamPreparation()
-	{
-		pthread_mutex_lock(&g_mutex);
-		g_api_depth = depth_;
-		Apply_Pending_Positions_Locked();
-	}
-	StreamPreparation(const StreamPreparation &) = delete;
-	StreamPreparation &operator=(const StreamPreparation &) = delete;
-private:
-	const unsigned depth_;
-};
 
 RenegadeMilesSample *Stream_Sample(HSTREAM stream)
 {
@@ -1459,14 +1459,9 @@ void AIL_init_sample(HSAMPLE sample)
 S32 AIL_set_named_sample_file(HSAMPLE sample, char *, const void *data,
 	U32 bytes, S32)
 {
-	// An MPEG open scans the whole file; do it before taking the lock. The
-	// caller's image stays valid for the call.
-	RenegadeMilesPreparedMpeg mpeg = Prepare_Sample_Mpeg(sample, data, bytes);
 	AIL_lock();
 	++g_stats.sample_file_load_attempts;
-	const bool decoded = mpeg.attempted
-		? Publish_Sample_Mpeg_Locked(sample, std::move(mpeg.playback), bytes, mpeg.error)
-		: Decode_Into_Sample(sample, data, bytes);
+	const bool decoded = Decode_Into_Sample(sample, data, bytes);
 	if (decoded) ++g_stats.sample_file_load_successes;
 	else ++g_stats.sample_file_load_failures;
 	AIL_unlock();
@@ -1668,12 +1663,9 @@ U32 AIL_set_3D_sample_file(H3DSAMPLE sample, const void *data)
 
 U32 AIL_set_3D_sample_file_bounded(H3DSAMPLE sample, const void *data, size_t bytes)
 {
-	RenegadeMilesPreparedMpeg mpeg = Prepare_Sample_Mpeg(sample, data, bytes);
 	AIL_lock();
 	++g_stats.sample_3d_file_load_attempts;
-	const bool decoded = bytes != 0 && (mpeg.attempted
-		? Publish_Sample_Mpeg_Locked(sample, std::move(mpeg.playback), bytes, mpeg.error)
-		: Decode_Into_Sample(sample, data, bytes));
+	const bool decoded = bytes != 0 && Decode_Into_Sample(sample, data, bytes);
 	if (decoded) {
 		++g_stats.sample_3d_file_load_successes;
 	} else {
@@ -1792,14 +1784,14 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	bool image_loaded = false;
 	bool source_prepared = false;
 	if (cost_mode == 0U) {
-		StreamPreparation preparation;
+		SourcePreparation preparation;
 		image_loaded = sample != nullptr && Read_Stream_Image(name,
 			file_open, file_close, file_seek, file_read, &image, &image_bytes,
 			&read_error);
 		source_prepared = image_loaded && Prepare_Stream_Source(
 			image, image_bytes, &prepared);
 	} else if (sample != nullptr) {
-		StreamPreparation preparation;
+		SourcePreparation preparation;
 		image_loaded = Load_Stream_Source_Costed(name, file_open, file_close,
 			file_seek, file_read, cost_mode, &image_bytes, &prepared, &read_error,
 			&source_prepared);
@@ -2007,6 +1999,8 @@ void Renegade_Miles_Reset_Runtime_Stats()
 	g_stats = {};
 	g_pcm_live_high_water_bytes = g_pcm_live_bytes;
 	g_output_lock_starvation_buffers.store(0U, std::memory_order_relaxed);
+	g_output_writes.store(0U, std::memory_order_relaxed);
+	g_output_failures.store(0U, std::memory_order_relaxed);
 	std::snprintf(g_stats.last_error, sizeof(g_stats.last_error), "%s",
 		g_last_error);
 	AIL_unlock();
@@ -2017,6 +2011,8 @@ void Renegade_Miles_Get_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
 	if (stats == nullptr) return;
 	AIL_lock();
 	*stats = g_stats;
+	stats->output_buffers_written = g_output_writes.load(std::memory_order_relaxed);
+	stats->output_write_failures = g_output_failures.load(std::memory_order_relaxed);
 	stats->output_lock_starvation_buffers =
 		g_output_lock_starvation_buffers.load(std::memory_order_relaxed);
 	stats->allocated_samples = static_cast<uint32_t>(g_samples.size());

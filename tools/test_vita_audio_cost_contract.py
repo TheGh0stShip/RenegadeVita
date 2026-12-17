@@ -348,8 +348,8 @@ class AudioCostSourceContractTest(unittest.TestCase):
         cls.stats = STATS.read_text()
         cls.runtime = RUNTIME.read_text()
 
-    def test_flag_file_prefix_and_default_off(self):
-        self.assertIn('#define RENEGADE_VITA_AUDIO_COST_DEFAULT 0U', self.cost)
+    def test_flag_file_prefix_and_default_reserve_and_cache_lookup(self):
+        self.assertIn('#define RENEGADE_VITA_AUDIO_COST_DEFAULT 3U', self.cost)
         parse = body(self.cost, 'inline bool Renegade_Parse_Audio_Cost_Flag(')
         for token in ('size != 8U', 'std::memcmp(value, "RVAU1 ", 6U) != 0',
                       "value[7] != '\\n'"):

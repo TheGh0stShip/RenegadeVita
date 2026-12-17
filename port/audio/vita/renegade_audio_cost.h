@@ -3,7 +3,7 @@
 // RVAU1 audio cost switches. A user config file
 // ux0:data/renegade/user/config/audio-cost-v1.flag containing exactly
 // "RVAU1 <hex digit>\n" selects a mask; anything else keeps the build default
-// (all off). Every bit changes only where decoded PCM and transient file
+// (exact ADPCM reserve and stream cache lookup). Every bit changes only where decoded PCM and transient file
 // images live and whether a decode is repeated; the PCM the mixer reads, its
 // cursor, loop and gain arithmetic are unchanged.
 //   bit 0  ADPCM decodes reserve their final sample count once (no regrowth)
@@ -19,7 +19,7 @@
 #include <new>
 
 #if !defined(RENEGADE_VITA_AUDIO_COST_DEFAULT)
-#define RENEGADE_VITA_AUDIO_COST_DEFAULT 0U
+#define RENEGADE_VITA_AUDIO_COST_DEFAULT 3U
 #endif
 
 enum {

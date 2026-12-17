@@ -3,7 +3,19 @@
 // does not block, that a published position is applied in call order before
 // anything observes it, and that released samples never stay queued. The
 // provider is included directly to reach its internal state.
+#include "renegade_wave_decoder.h"
+namespace RenegadeVitaAudio {
+static void (*on_decode)() = nullptr;
+static bool Checked_Decode(const uint8_t *data, size_t bytes, DecodedWave *wave,
+	WaveInfo *info, const char **error)
+{
+	if (on_decode) on_decode();
+	return Decode_Wave_With_Info(data, bytes, wave, info, error);
+}
+}
+#define Decode_Wave_With_Info Checked_Decode
 #include "../port/audio/vita/renegade_miles_provider.cpp"
+#undef Decode_Wave_With_Info
 
 #include <cerrno>
 #include <chrono>
@@ -169,6 +181,59 @@ void Check_Stream_Read()
 	AIL_release_sample_handle(opening);
 	AIL_release_3D_sample_handle(voice);
 	AIL_set_file_callbacks(nullptr, nullptr, nullptr, nullptr);
+}
+
+void Check_Effect_Decode()
+{
+	auto voice = AIL_allocate_3D_sample_handle(kNative3DProvider);
+	CHECK(voice && AIL_set_3D_sample_file_bounded(voice, stream_image.data(), stream_image.size()));
+	AIL_start_3D_sample(voice);
+	auto effect = Pcm_Wave(4321);
+	const unsigned before = mixed_reads;
+	RenegadeVitaAudio::on_decode = [] { if (Output_Tick(true)) ++mixed_reads; };
+	for (bool spatial : {false, true}) {
+		opening = spatial ? AIL_allocate_3D_sample_handle(kNative3DProvider)
+			: AIL_allocate_sample_handle(nullptr);
+		CHECK(opening);
+		auto load = [&] {
+			return spatial ? AIL_set_3D_sample_file_bounded(opening, effect.data(), effect.size())
+				: AIL_set_named_sample_file(opening, nullptr, effect.data(), effect.size(), 0);
+		};
+		AIL_lock();
+		AIL_lock();
+		effect.back() ^= 1;
+		CHECK(load() && opening->pcm);
+		auto *previous = opening->pcm;
+		CHECK(load() && opening->pcm == previous);
+		// A failed replacement of an active voice cannot expose half of a
+		// transition. Record the callback separately from the idle cases.
+		AIL_start_sample(opening);
+		CHECK(opening->playing);
+		auto idle_probe = RenegadeVitaAudio::on_decode;
+		RenegadeVitaAudio::on_decode = [] { CHECK(!Output_Tick(false)); };
+		effect[0] = 0;
+		CHECK(!load());
+		CHECK(opening->playing == !spatial);
+		CHECK(opening->pcm == (spatial ? nullptr : previous));
+		RenegadeVitaAudio::on_decode = idle_probe;
+		effect[0] = 'R';
+		AIL_end_sample(opening);
+		CHECK(load() && opening->pcm == previous);
+		effect[0] = 0;
+		CHECK(!load());
+		CHECK(opening->pcm == (spatial ? nullptr : previous));
+		effect[0] = 'R';
+		CHECK(!Output_Tick(false));
+		AIL_unlock();
+		CHECK(!Output_Tick(false));
+		AIL_unlock();
+		if (spatial) AIL_release_3D_sample_handle(opening);
+		else AIL_release_sample_handle(opening);
+	}
+	RenegadeVitaAudio::on_decode = nullptr;
+	AIL_release_3D_sample_handle(voice);
+	std::fprintf(stderr, "effect decode audible ticks %u/4\n", mixed_reads - before);
+	CHECK(mixed_reads - before == 4);
 }
 
 S32 Expected_Pan(F32 x, F32 maximum)
@@ -442,7 +507,23 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 int main()
 {
 	AIL_startup();
+	AIL_lock();
+	std::thread device([] {
+		CHECK(pthread_mutex_trylock(&g_mutex) == EBUSY);
+		Record_Output_Result(0);
+		Record_Output_Result(1);
+		Record_Output_Result(-1);
+	});
+	device.join();
+	AIL_unlock();
+	RenegadeMilesRuntimeStats totals = {};
+	Renegade_Miles_Get_Runtime_Stats(&totals);
+	CHECK(totals.output_buffers_written == 2 && totals.output_write_failures == 1);
+	Renegade_Miles_Reset_Runtime_Stats();
+	Renegade_Miles_Get_Runtime_Stats(&totals);
+	CHECK(!totals.output_buffers_written && !totals.output_write_failures);
 	Check_Stream_Read();
+	Check_Effect_Decode();
 	Check_Does_Not_Block_And_Applies_Before_Observation();
 	Check_Call_Order_Is_Preserved();
 	Check_Mix_Uses_Published_Position();

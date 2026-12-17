@@ -88,12 +88,16 @@ class AudioMixerEquivalenceTests(unittest.TestCase):
         self.assertIn('mpeg.Resident_Window(&window_first, &window_frames)', mpeg)
         self.assertLess(mpeg.index('values[0] = mpeg.Sample(first, 0U);'),
                         mpeg.index('values[3] = mpeg.Sample(second, right_channel);'))
-        # MPEG sample files are opened before the provider lock is taken.
+        # Sample ownership remains protected while an idle voice yields the mixer.
         for entry in ('S32 AIL_set_named_sample_file(', 'U32 AIL_set_3D_sample_file_bounded('):
-            body = source[source.index(entry):]
-            self.assertLess(body.index('Prepare_Sample_Mpeg(sample, data, bytes);'),
-                            body.index('AIL_lock();'))
+            body = source[source.index(entry):].split('\n}', 1)[0]
+            self.assertLess(body.index('AIL_lock();'), body.index('Decode_Into_Sample('))
+            self.assertLess(body.index('Decode_Into_Sample('), body.index('AIL_unlock();'))
         decode = source[source.index('bool Decode_Into_Sample('):source.index('void Reset_Sample(')]
+        for operation in ('Open_Mpeg_Playback(', 'Hash_Image(', 'Decode_Wave_With_Info('):
+            scope = decode[:decode.index(operation)].rsplit('{', 1)[1]
+            self.assertIn('SourcePreparation preparation(!sample->playing);', scope)
+            self.assertNotIn('}', scope)
         self.assertIn('Find_Cached_Pcm(hash, bytes)', decode)
         self.assertIn('bytes <= kPcmCacheMaximumSourceBytes', decode)
         self.assertIn('Clear_Pcm_Cache();', source[source.index('void AIL_shutdown(void)'):])

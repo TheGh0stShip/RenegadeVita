@@ -468,6 +468,10 @@ struct StaticMeshCacheStatistics {
 	uint32_t frame_upload_bytes;
 	uint32_t max_frame_builds;
 	uint32_t max_frame_upload_bytes;
+	uint32_t admission_budget_us;
+	uint64_t frame_upload_us;
+	uint64_t max_frame_upload_us;
+	uint64_t deferred_misses;
 };
 
 // Open-addressed table keyed by (model, user lighting, instance). Shared
@@ -796,6 +800,7 @@ inline void Static_Mesh_Statistics_Frame(StaticMeshCacheStatistics &statistics, 
 	statistics.frame = frame;
 	statistics.frame_builds = 0U;
 	statistics.frame_upload_bytes = 0U;
+	statistics.frame_upload_us = 0U;
 }
 
 // Insert, reclaiming entries not drawn for stale_frames when the table is full.
@@ -911,6 +916,14 @@ StaticMeshEntry *Static_Mesh_Cache_Lookup(StaticMeshCacheTable &table,
 			table.Release_Storage(*entry);
 		}
 	} else {
+		// Only defer a fresh miss. Leave no negative entry or retry timer:
+		// the caller draws the original immediate path now and the next
+		// frame can try again. Hits and necessary invalidations still run.
+		if (statistics.admission_budget_us != 0U &&
+			statistics.frame_upload_us >= statistics.admission_budget_us) {
+			++statistics.deferred_misses;
+			return NULL;
+		}
 		entry = Static_Mesh_Insert(table, statistics, model, user_lighting, instance,
 			family, frame, stale_frames);
 		if (entry == NULL) return NULL;

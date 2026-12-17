@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev268 packaged — 2026-12-17
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev268 lets idle effect decodes yield the mixer, reuses cached PCM, reserves ADPCM space and defers new static mesh cache work after 2 ms. See DEV268_PERFORMANCE.md.
+74 sanitizer probes, 1,693 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev268 deployment.
+
+Compare dev268 on the same M13 and M01 device route including dialogue, tank entry, the Nod base and saves. Check audio write and silent counts, deferred meshes and upload timing.
+
 ## Dev267 packaged — 2026-12-17
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

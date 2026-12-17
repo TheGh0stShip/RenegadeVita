@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev268 — 2026-12-17
+
+Vita audio continuity, onset hitches, save stalls, frame pacing, visual parity and M02 reload remain open. MP3 host median rose in the pooled comparison.
+
 ## Dev267 — 2026-12-17
 
 Hardware audio starvation, game-thread storage hitches and simulation tails remain open. The M01 waterfall, dev266 ladder prompt and M02 reload need device checks.

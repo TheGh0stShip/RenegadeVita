@@ -682,8 +682,57 @@ static void Test_Oversize_And_Allocation_Failures()
 	table.Clear();
 }
 
+static void Test_Upload_Budget()
+{
+	static StaticMeshCacheTable table;
+	StaticMeshCacheStatistics stats = {};
+	stats.admission_budget_us = 2000U;
+	MockInputs in;
+	in.lit = true;
+	assert(Draw_Full(table, stats, in, kMeshA, 7U).built);
+	stats.frame_upload_us = 2000U;
+	const uint32_t live = table.Live();
+	for (unsigned i = 0; i < 68U; ++i) {
+		DrawResult miss = Draw_Full(table, stats, in, kMeshB, 7U);
+		assert(!miss.entry && !miss.built && !miss.builds);
+	}
+	assert(table.Live() == live && stats.deferred_misses == 68U);
+	assert(!stats.allocation_failures && !table.Find(kModel, NULL, kMeshB));
+	DrawResult hit = Draw_Full(table, stats, in, kMeshA, 7U);
+	assert(hit.entry && hit.validates && !hit.built);
+	assert(Draw_Full(table, stats, in, kMeshB, 8U).built);
+	assert(stats.frame_upload_us == 0U);
+	table.Clear();
+	stats.frame_upload_us = 90000U;
+	assert(!Draw_Full(table, stats, in, kMeshA, 8U).entry && !table.Live());
+	stats.admission_budget_us = 0U;
+	assert(Draw_Full(table, stats, in, kMeshA, 8U).built);
+	table.Clear();
+
+	// Fixed order, 68 distinct lit instances and simulated 500 us uploads.
+	// A deferred miss must remain eligible even after repeated fallbacks.
+	stats = {};
+	stats.admission_budget_us = 2000U;
+	for (uint32_t frame = 1; frame <= 18; ++frame) {
+		unsigned built = 0;
+		for (uintptr_t i = 0; i < 68; ++i) {
+			const void *mesh = reinterpret_cast<void *>(0xa000U + i * 16U);
+			DrawResult draw = Draw_Full(table, stats, in, mesh, frame);
+			if (draw.built) {
+				stats.frame_upload_us += 500U;
+				++built;
+			}
+			if (frame == 18) assert(draw.entry && !draw.built);
+		}
+		assert(built == (frame <= 17 ? 4U : 0U));
+	}
+	assert(stats.deferred_misses == 544U && stats.builds == 68U);
+	table.Clear();
+}
+
 int main()
 {
+	Test_Upload_Budget();
 	Test_Builder_Batches_And_Reuse();
 	Test_Builder_Splits_At_Sixteen_Bit_Windows();
 	Test_Windows_Merge_Small_And_Split_Large();

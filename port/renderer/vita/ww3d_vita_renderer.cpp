@@ -2548,7 +2548,9 @@ void Release_Static_Mesh_Buffers(uint32_t vertex_buffer, uint32_t index_buffer)
 void Read_Static_Mesh_Cache_Mode()
 {
 	// "RVSM1 0\n" restores the per-frame immediate path for A/B comparison.
+	// "RVSM1 1\n" retains the previous unlimited cache admission policy.
 	g_static_mesh_cache_enabled = true;
+	g_static_mesh_statistics.admission_budget_us = 2000U;
 	FILE *file = fopen("ux0:data/renegade/user/config/static-mesh-cache-v1.flag", "rb");
 	if (file != NULL) {
 		char value[9] = {};
@@ -2556,23 +2558,25 @@ void Read_Static_Mesh_Cache_Mode()
 		const bool read_ok = !ferror(file);
 		fclose(file);
 		if (read_ok && size == 8U && memcmp(value, "RVSM1 ", 6U) == 0 &&
-			value[7] == '\n' && value[6] == '0') {
-			g_static_mesh_cache_enabled = false;
+			value[7] == '\n') {
+			if (value[6] == '0') g_static_mesh_cache_enabled = false;
+			if (value[6] == '1') g_static_mesh_statistics.admission_budget_us = 0U;
 		}
 	}
 	g_static_mesh_cache.Set_Release_Callback(Release_Static_Mesh_Buffers);
 	Vita_Append_A22_Runtime_Breadcrumb("static-mesh-cache",
-		"version=1 enabled=%d budget=%u reserve=%u stride=%u acceptance=unassessed",
+		"version=1 enabled=%d budget=%u reserve=%u stride=%u admission_us=%u acceptance=unassessed",
 		g_static_mesh_cache_enabled ? 1 : 0,
 		static_cast<unsigned>(STATIC_MESH_CACHE_BUDGET_BYTES),
 		static_cast<unsigned>(STATIC_MESH_CACHE_FREE_RESERVE_BYTES),
-		static_cast<unsigned>(STATIC_MESH_VERTEX_STRIDE));
+		static_cast<unsigned>(STATIC_MESH_VERTEX_STRIDE),
+		g_static_mesh_statistics.admission_budget_us);
 }
 
 void Log_Static_Mesh_Cache_Statistics()
 {
 	Vita_Append_A22_Runtime_Breadcrumb("static-mesh-cache",
-		"frame=%u enabled=%d entries=%u bytes=%u hits=%llu builds=%llu rebuilds=%llu ineligible=%llu volatile=%llu evictions=%llu invalidations=%llu allocation_failures=%llu batches=%llu triangles=%llu",
+		"frame=%u enabled=%d entries=%u bytes=%u hits=%llu builds=%llu rebuilds=%llu ineligible=%llu volatile=%llu evictions=%llu invalidations=%llu allocation_failures=%llu batches=%llu triangles=%llu deferred=%llu max_upload_us=%llu",
 		g_statistics.frames, g_static_mesh_cache_enabled ? 1 : 0,
 		g_static_mesh_cache.Live(), g_static_mesh_cache.Bytes(),
 		static_cast<unsigned long long>(g_static_mesh_statistics.hits),
@@ -2584,7 +2588,10 @@ void Log_Static_Mesh_Cache_Statistics()
 		static_cast<unsigned long long>(g_static_mesh_statistics.invalidations),
 		static_cast<unsigned long long>(g_static_mesh_statistics.allocation_failures),
 		static_cast<unsigned long long>(g_static_mesh_statistics.cached_batches),
-		static_cast<unsigned long long>(g_static_mesh_statistics.cached_triangles));
+		static_cast<unsigned long long>(g_static_mesh_statistics.cached_triangles),
+		static_cast<unsigned long long>(g_static_mesh_statistics.deferred_misses),
+		static_cast<unsigned long long>(g_static_mesh_statistics.max_frame_upload_us));
+	g_static_mesh_statistics.max_frame_upload_us = 0U;
 	// Thrash detail on its own line so neither exceeds the breadcrumb buffer.
 	// Counters are cumulative; max_frame_* cover the frames since the last line.
 	const uint64_t *reasons = g_static_mesh_statistics.rebuild_reasons;
@@ -3663,7 +3670,13 @@ struct StaticMeshCacheOps {
 	}
 	StaticMeshUploadResult Upload(StaticMeshEntry &entry) const
 	{
-		return Upload_Static_Mesh_Entry(entry, frame);
+		const uint64_t start = sceKernelGetProcessTimeWide();
+		const StaticMeshUploadResult result = Upload_Static_Mesh_Entry(entry, frame);
+		StaticMeshCacheStatistics &stats = g_static_mesh_statistics;
+		stats.frame_upload_us += sceKernelGetProcessTimeWide() - start;
+		if (stats.frame_upload_us > stats.max_frame_upload_us)
+			stats.max_frame_upload_us = stats.frame_upload_us;
+		return result;
 	}
 	void Capture_Lighting(StaticMeshEntry &entry) const
 	{

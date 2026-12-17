@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev258 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Stock Steam M13 and M01 each ran two host startup and reload cycles.
+Retail load widths, post-load callbacks, speech lookup and WWUI sizing
+are corrected. See [the diagnostic report](DEV258_CAMPAIGN_STARTUP.md).
+74 sanitizer probes, 1,690 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No deployment.
+
+Next, integrate the score dialog fix and preserve 32-bit logical sound IDs.
+
 ## Dev257 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

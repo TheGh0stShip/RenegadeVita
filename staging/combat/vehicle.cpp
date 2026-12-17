@@ -679,7 +679,20 @@ bool	VehicleGameObj::Load( ChunkLoadClass &cload )
 				}
 
 				SeatOccupants.Resize( num_seats );
-				cload.Read( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
+#if defined(RENEGADE_HOST_ABI_TEST)
+				// Each retail seat contains one 32-bit remap token. Widen
+				// them separately before registering the destination slots.
+				if (cload.Cur_Chunk_Length() == num_seats * sizeof(uint32)) {
+					for (int i = 0; i < num_seats; ++i) {
+						uint32 token = 0;
+						if (cload.Read(&token, sizeof(token)) != sizeof(token)) loaded = false;
+						SeatOccupants[i] = reinterpret_cast<SoldierGameObj *>(static_cast<uintptr_t>(token));
+					}
+				} else
+#endif
+				{
+					cload.Read( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
+				}
 				for ( int i = 0; i < num_seats; i++ ) {
 					if ( SeatOccupants[i] != NULL ) {
 						REQUEST_POINTER_REMAP( (void **)&SeatOccupants[i] );

@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## A3.5-dev258 — 2026-12-16
+
+Stock Steam M13 and M01 each ran two host startup and reload cycles.
+Retail load widths, post-load callbacks, speech lookup and WWUI sizing
+are corrected. See [the diagnostic report](DEV258_CAMPAIGN_STARTUP.md).
+A3.1.4 remains the accepted physical M00 baseline. Play beyond host diagnostics remains held.
+
 ## A3.5-dev257 — 2026-12-16
 
 [Dev257](DEV257_CAMPAIGN_TEARDOWN.md) restores the original teardown

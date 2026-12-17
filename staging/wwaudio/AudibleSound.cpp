@@ -2045,7 +2045,11 @@ AudibleSoundClass::Load (ChunkLoadClass &cload)
 						case VARID_THIS_PTR:
 						{
 							AudibleSoundClass *old_ptr = NULL;
+#if defined(RENEGADE_HOST_ABI_TEST)
+							RV_Read_Micro_Chunk_Value(cload, old_ptr);
+#else
 							cload.Read(&old_ptr, sizeof (old_ptr));
+#endif
 							SaveLoadSystemClass::Register_Pointer (old_ptr, this);
 						}
 						break;

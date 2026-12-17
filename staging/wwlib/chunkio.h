@@ -343,6 +343,25 @@ private:
 */
 #if defined(RENEGADE_HOST_ABI_TEST)
 template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value) { cload.Read(&value, sizeof(value)); }
+// PC and Vita store long as four bytes. A host-generated record may use
+// the host width. Only widen an exact retail field, preserving its sign.
+template<class Wire, class Host> inline void RV_Read_Long_Field(ChunkLoadClass &cload, Host &value)
+{
+	if (cload.Cur_Micro_Chunk_Length() == sizeof(Wire)) {
+		Wire stored = 0;
+		if (cload.Read(&stored, sizeof(stored)) == sizeof(stored)) value = stored;
+	} else {
+		cload.Read(&value, sizeof(value));
+	}
+}
+inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, long &value)
+{
+	RV_Read_Long_Field<int32_t>(cload, value);
+}
+inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, unsigned long &value)
+{
+	RV_Read_Long_Field<uint32>(cload, value);
+}
 template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T *&value)
 {
 	if (cload.Cur_Micro_Chunk_Length() == sizeof(uint32)) {

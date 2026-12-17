@@ -240,11 +240,13 @@ DropDownCtrlClass::Update_Client_Rect (void)
 	//
 	CellSize.X = int(ClientRect.Width ());
 	CellSize.Y = int(char_size.Y * 1.5F);
+	if (CellSize.Y < 1) CellSize.Y = 1;
 
 	//
 	//	Update the number of entries we can display at one time
 	//
 	CountPerPage = int(ClientRect.Height () / CellSize.Y);
+	if (CountPerPage < 1) CountPerPage = 1;
 
 	//
 	//	Do we need to show a scroll bar?

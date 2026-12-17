@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "450c28527dfc2affaf497f1040122464be8ab615646cf9a81f4677f0bfbd4d5b",
-  "patch_count": 645,
+  "stage_script_sha256": "e0dbdbb6ee57fd3bcc1b228f1cc92d5af8768a9727d5f224953aa72363d7d3d3",
+  "patch_count": 648,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3228,7 +3228,22 @@
       "path": "port/patches/commando-a39-eva-map-objective-id.patch",
       "stage_directory": "commando",
       "sha256": "acef454f58dab3b0957b4419a54f56fd973a95fb1bc24c46a61d8d3dd0fbdc1e"
+    },
+    {
+      "path": "port/patches/campaign-a35-retail-load-widths.patch",
+      "stage_directory": "",
+      "sha256": "a561d36b021e8ec34d5eb69338e80c3ee91be1abaf89d22789fab52c7e82d607"
+    },
+    {
+      "path": "port/patches/combat-a35-viseme-range.patch",
+      "stage_directory": "",
+      "sha256": "3a67d8af8da05ef1ac608d5ffd75b520e0905b8c8e254aae1fbd1346db4d5147"
+    },
+    {
+      "path": "port/patches/wwui-a35-dropdown-cell-height.patch",
+      "stage_directory": "",
+      "sha256": "773a95919c9fd2e2e39ebc24c8c9d82d55f7416f2723a4650f828ff06abd4d5a"
     }
   ],
-  "registry_sha256": "7cd014aa8e4a8f513d0e729584c4f673237faa25c6d77b704bda1814d9192a9e"
+  "registry_sha256": "423023d4d21708225d7e96b312772f048beb25256d96826101f4a3e71870b358"
 }

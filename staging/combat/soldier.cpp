@@ -397,7 +397,8 @@ SoldierGameObj::~SoldierGameObj()
 		Vehicle->Remove_Occupant(this);
 	}	
 
-	COMBAT_SCENE->Remove_Object( Peek_Physical_Object() );
+	// A rejected load can destroy the soldier before its physics is bound.
+	if (Peek_Physical_Object() != NULL) COMBAT_SCENE->Remove_Object( Peek_Physical_Object() );
 
 	if ( Is_Human_Controlled() ) {
 		GameObjManager::Remove_Star( this );
@@ -749,7 +750,11 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 							break;
 
 						case MICROCHUNKID_INNATE_OBSERVER_PTR:
+#if defined(RENEGADE_HOST_ABI_TEST)
+							RV_Read_Micro_Chunk_Value(cload, InnateObserver);
+#else
 							cload.Read( &InnateObserver, sizeof (InnateObserver) );
+#endif
 							if ( InnateObserver != NULL ) {
 								REQUEST_POINTER_REMAP( (void **)&InnateObserver );
 							}

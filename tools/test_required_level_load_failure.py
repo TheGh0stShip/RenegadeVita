@@ -19,15 +19,18 @@ class RequiredLevelLoadTests(unittest.TestCase):
             # A3.6 save admission) also edit savegame.*; reverse their
             # savegame hunks in reverse staging order first.
             order = []
-            for name in re.findall(r'combat-a[0-9]+[-a-z0-9]*\.patch',
+            for name in re.findall(r'(?:combat|campaign)-a[0-9]+[-a-z0-9]*\.patch',
                                    (ROOT / 'tools/stage_sources.sh').read_text()):
                 if name not in order:
                     order.append(name)
             later = order[order.index('combat-a35-required-level-load-failure.patch') + 1:]
             for name in reversed(later):
                 parts = re.split(rb'(?m)^(?=--- a/)', (ROOT / 'port/patches' / name).read_bytes())
-                body = b''.join(part for part in parts
-                                if re.match(rb'--- a/savegame\.(cpp|h)\s', part))
+                # Campaign patches run from the stage root. Normalize only
+                # the two path headers for this private combat directory.
+                body = b''.join(re.sub(rb'(?m)^((?:--- a|\+\+\+ b)/)combat/', rb'\1', part)
+                                for part in parts
+                                if re.match(rb'--- a/(?:combat/)?savegame\.(cpp|h)\s', part))
                 if body:
                     subprocess.run(['patch', '--batch', '--reverse', '--fuzz=0',
                                     '--no-backup-if-mismatch', '-p1', '-d', directory],

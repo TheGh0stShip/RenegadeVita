@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev257",
+  "milestone": "A3.5-dev258",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 645,
-  "mechanically_patched_upstream_files": 648,
+  "patch_count": 648,
+  "mechanically_patched_upstream_files": 655,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1277,6 +1277,12 @@
     "patch-target/a4-post-movie-mainmenu-hardening.patch/commando/renegadedialogmgr.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menubackdrop.cpp",
     "patch-target/a4-post-movie-mainmenu-hardening.patch/wwui/menudialog.cpp",
+    "patch-target/campaign-a35-retail-load-widths.patch/combat/savegame.cpp",
+    "patch-target/campaign-a35-retail-load-widths.patch/combat/soldier.cpp",
+    "patch-target/campaign-a35-retail-load-widths.patch/combat/vehicle.cpp",
+    "patch-target/campaign-a35-retail-load-widths.patch/wwaudio/AudibleSound.cpp",
+    "patch-target/campaign-a35-retail-load-widths.patch/wwlib/chunkio.h",
+    "patch-target/combat-a35-viseme-range.patch/combat/viseme.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/damageablestaticphys.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/doors.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/elevator.cpp",
@@ -1433,7 +1439,8 @@
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/commando/dlgmpingamechat.cpp",
-    "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp"
+    "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp",
+    "patch-target/wwui-a35-dropdown-cell-height.patch/wwui/dropdownctrl.cpp"
   ],
   "patches": [
     {
@@ -7882,6 +7889,37 @@
       "upstream_targets": [
         "dlgevamaptab.h",
         "dlgevamaptab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/campaign-a35-retail-load-widths.patch",
+      "stage_directory": "",
+      "sha256": "a561d36b021e8ec34d5eb69338e80c3ee91be1abaf89d22789fab52c7e82d607",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/chunkio.h",
+        "combat/savegame.cpp",
+        "wwaudio/AudibleSound.cpp",
+        "combat/soldier.cpp",
+        "combat/vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-viseme-range.patch",
+      "stage_directory": "",
+      "sha256": "3a67d8af8da05ef1ac608d5ffd75b520e0905b8c8e254aae1fbd1346db4d5147",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/viseme.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-dropdown-cell-height.patch",
+      "stage_directory": "",
+      "sha256": "773a95919c9fd2e2e39ebc24c8c9d82d55f7416f2723a4650f828ff06abd4d5a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwui/dropdownctrl.cpp"
       ]
     }
   ],

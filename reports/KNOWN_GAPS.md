@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev258 — 2026-12-16
+
+A separate host handoff exposed reentrant score dialog destruction.
+The isolated correction reached M01 and stopped on logical sound ID
+400004. Neither correction is in dev258. No natural mission win, save
+round trip, physical freeze resolution or additional script closure.
+Only M13 and M01 host diagnostics are authorized.
+
 ## Dev257 — 2026-12-16
 
 No whole-world transition or physical retry has been verified. The M01

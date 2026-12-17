@@ -1,0 +1,114 @@
+--- a/wwlib/chunkio.h
++++ b/wwlib/chunkio.h
+@@ -343,6 +343,25 @@
+ */
+ #if defined(RENEGADE_HOST_ABI_TEST)
+ template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value) { cload.Read(&value, sizeof(value)); }
++// PC and Vita store long as four bytes. A host-generated record may use
++// the host width. Only widen an exact retail field, preserving its sign.
++template<class Wire, class Host> inline void RV_Read_Long_Field(ChunkLoadClass &cload, Host &value)
++{
++	if (cload.Cur_Micro_Chunk_Length() == sizeof(Wire)) {
++		Wire stored = 0;
++		if (cload.Read(&stored, sizeof(stored)) == sizeof(stored)) value = stored;
++	} else {
++		cload.Read(&value, sizeof(value));
++	}
++}
++inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, long &value)
++{
++	RV_Read_Long_Field<int32_t>(cload, value);
++}
++inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, unsigned long &value)
++{
++	RV_Read_Long_Field<uint32>(cload, value);
++}
+ template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T *&value)
+ {
+ 	if (cload.Cur_Micro_Chunk_Length() == sizeof(uint32)) {
+--- a/combat/savegame.cpp
++++ b/combat/savegame.cpp
+@@ -398,11 +398,11 @@
+ 	bool level_info_found = false;
+ 	bool level_info_valid = false;
+ 	bool level_data_found = false;
++#endif
+ 	// Player-save admission applies to player saves only; retail level data
+ 	// (.ldd) is loaded with original release semantics.
+ 	const char *rv_ext = (filename != NULL) ? ::strrchr(filename, '.') : NULL;
+ 	const bool rv_player_save = rv_ext != NULL && ::strcmpi(rv_ext, ".sav") == 0;
+-#endif
+ 
+ 	WWLOG_INTERMEDIATE("Open file");
+ 	while (cload.Open_Chunk()) {
+@@ -484,7 +484,7 @@
+ 						A35_Level_Load_Record_Failure(A35_LOAD_DYNAMIC_SUBSYSTEM_FAILED);
+ 					}
+ #else
+-					SaveLoadSystemClass::Load( cload, false, true );
++					SaveLoadSystemClass::Load( cload, false, rv_player_save );
+ #endif
+ 				}
+ 				WWLOG_INTERMEDIATE("Load");
+--- a/wwaudio/AudibleSound.cpp
++++ b/wwaudio/AudibleSound.cpp
+@@ -2045,7 +2045,11 @@
+ 						case VARID_THIS_PTR:
+ 						{
+ 							AudibleSoundClass *old_ptr = NULL;
++#if defined(RENEGADE_HOST_ABI_TEST)
++							RV_Read_Micro_Chunk_Value(cload, old_ptr);
++#else
+ 							cload.Read(&old_ptr, sizeof (old_ptr));
++#endif
+ 							SaveLoadSystemClass::Register_Pointer (old_ptr, this);
+ 						}
+ 						break;
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -397,7 +397,8 @@
+ 		Vehicle->Remove_Occupant(this);
+ 	}	
+ 
+-	COMBAT_SCENE->Remove_Object( Peek_Physical_Object() );
++	// A rejected load can destroy the soldier before its physics is bound.
++	if (Peek_Physical_Object() != NULL) COMBAT_SCENE->Remove_Object( Peek_Physical_Object() );
+ 
+ 	if ( Is_Human_Controlled() ) {
+ 		GameObjManager::Remove_Star( this );
+@@ -749,7 +750,11 @@
+ 							break;
+ 
+ 						case MICROCHUNKID_INNATE_OBSERVER_PTR:
++#if defined(RENEGADE_HOST_ABI_TEST)
++							RV_Read_Micro_Chunk_Value(cload, InnateObserver);
++#else
+ 							cload.Read( &InnateObserver, sizeof (InnateObserver) );
++#endif
+ 							if ( InnateObserver != NULL ) {
+ 								REQUEST_POINTER_REMAP( (void **)&InnateObserver );
+ 							}
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -679,7 +679,20 @@
+ 				}
+ 
+ 				SeatOccupants.Resize( num_seats );
+-				cload.Read( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
++#if defined(RENEGADE_HOST_ABI_TEST)
++				// Each retail seat contains one 32-bit remap token. Widen
++				// them separately before registering the destination slots.
++				if (cload.Cur_Chunk_Length() == num_seats * sizeof(uint32)) {
++					for (int i = 0; i < num_seats; ++i) {
++						uint32 token = 0;
++						if (cload.Read(&token, sizeof(token)) != sizeof(token)) loaded = false;
++						SeatOccupants[i] = reinterpret_cast<SoldierGameObj *>(static_cast<uintptr_t>(token));
++					}
++				} else
++#endif
++				{
++					cload.Read( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
++				}
+ 				for ( int i = 0; i < num_seats; i++ ) {
+ 					if ( SeatOccupants[i] != NULL ) {
+ 						REQUEST_POINTER_REMAP( (void **)&SeatOccupants[i] );

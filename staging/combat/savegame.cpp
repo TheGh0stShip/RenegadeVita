@@ -398,11 +398,11 @@ void	SaveGameManager::Load_Game( const char * filename )
 	bool level_info_found = false;
 	bool level_info_valid = false;
 	bool level_data_found = false;
+#endif
 	// Player-save admission applies to player saves only; retail level data
 	// (.ldd) is loaded with original release semantics.
 	const char *rv_ext = (filename != NULL) ? ::strrchr(filename, '.') : NULL;
 	const bool rv_player_save = rv_ext != NULL && ::strcmpi(rv_ext, ".sav") == 0;
-#endif
 
 	WWLOG_INTERMEDIATE("Open file");
 	while (cload.Open_Chunk()) {
@@ -484,7 +484,7 @@ void	SaveGameManager::Load_Game( const char * filename )
 						A35_Level_Load_Record_Failure(A35_LOAD_DYNAMIC_SUBSYSTEM_FAILED);
 					}
 #else
-					SaveLoadSystemClass::Load( cload, false, true );
+					SaveLoadSystemClass::Load( cload, false, rv_player_save );
 #endif
 				}
 				WWLOG_INTERMEDIATE("Load");

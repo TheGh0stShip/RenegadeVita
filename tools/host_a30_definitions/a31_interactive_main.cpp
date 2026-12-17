@@ -316,7 +316,7 @@ static int Validate_First_Run_Audio()
 
 bool Validate_Original_Native_Settings()
 {
-	char scratch[] = "/tmp/renegade-options-ui-XXXXXX";
+	char scratch[] = "renegade-options-ui-XXXXXX";
 	if (mkdtemp(scratch) == NULL) return false;
 	char settings_path[256];
 	snprintf(settings_path, sizeof(settings_path), "%s/options.cfg", scratch);

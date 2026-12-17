@@ -21,14 +21,16 @@ root = Path(__file__).resolve().parents[1]
 page = (root / "index.html").read_text(encoding="utf-8")
 parser = Links()
 parser.feed(page)
-assert "A3.5-dev204" in page
-assert "Latest published build: A3.5-dev207" in page
-assert "Latest development candidate: A3.5-dev204" not in page
-assert "These later changes are not included in Dev207" in page
+assert "Latest published build: A3.5-dev265" in page
+assert "A3.5-dev265/RenegadeVita-A3.5-dev265.vpk" in page
+assert "b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e" in page
+assert "Dev259 · Physical Vita" in page
+assert "No physical test of Dev265 yet" in page
+assert "Dev207 download" not in page
 assert "108 numbered builds plus A3.1" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page
 assert "Issue #1 remains open" in page
-for build in (205, 206, 207):
+for build in (205, 206, 207, 265):
     assert f"releases/tag/A3.5-dev{build}" in page
 assert "Dev204 LiveArea in Vita3K" in page
 assert "Historical Dev87" in page
@@ -61,4 +63,4 @@ for name, digest in {
     "dev202-practice-gameplay.png": "041a76808d9fe611b7176d660a718f3541e4212b84f77791537128eb0e04e9f2",
 }.items():
     assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-print("PASS: Dev207 publication status, timeline links, evidence caveats, and unchanged historical media hashes")
+print("PASS: Dev265 package, timeline links, evidence caveats and unchanged historical media hashes")

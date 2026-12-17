@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Renegade Vita: native PlayStation Vita port of Command &amp; Conquer: Renegade. Experimental Dev207 download, campaign progress, multiplayer captures, and build history.">
+    <meta name="description" content="Download A3.5-dev265 of Renegade Vita for PS Vita and PSTV. Installation, controls, test results and historical footage for this experimental native port.">
     <meta property="og:title" content="Renegade Vita">
     <meta property="og:description" content="Native PlayStation Vita port. Follow real build, emulator and physical-device evidence.">
     <meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/dev204-banner.png">
     <link rel="icon" type="image/png" href="dev204-icon.png">
-    <title>Renegade Vita | Native PlayStation Vita Port</title>
+    <title>Renegade Vita | A3.5-dev265 for PS Vita and PSTV</title>
     <style>
       :root { color-scheme: dark; font-family: system-ui, sans-serif; }
       body { background: #0e1518; color: #e8ede9; margin: 0; }
@@ -30,20 +30,49 @@
       a:focus-visible { outline: 2px solid #eef0e9; outline-offset: 3px; }
       footer { border-top: 1px solid #38474a; margin-top: 2.5rem; padding-top: 1rem; text-align: center; }
       footer img { height: 20px; vertical-align: middle; }
+      .brand { max-height: 210px; }
+      header { border-top: 2px solid #d4473c; padding-top: 1.35rem; }
+      .eyebrow, summary { color: #dfb875; font-weight: 650; }
+      .eyebrow { letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; }
+      h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: .3rem 0; line-height: 1.1; }
+      .links { align-items: center; margin: 1.4rem 0; }
+      .links a { padding: .5rem 0; }
+      a.download { background: #b53329; color: white; font-weight: bold; padding: .9rem 1.3rem; text-decoration: none; border-radius: .25rem; }
+      a.download:hover { background: #c53b31; }
+      article { background: #192428; border-top: 2px solid #ac905e; padding: 1.1rem; }
+      article p { margin-bottom: 0; }
+      summary { cursor: pointer; padding: .5rem 0; }
+      @media (max-width: 540px) { .links { gap: .35rem 1rem; } .captures { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
     <main>
       <img class="brand" src="dev204-banner.png" alt="Project-authored red and steel R/V insignia for Renegade Vita">
-      <h1>Renegade Vita</h1>
-      <p>Native ARM PlayStation Vita source port of <em>Command &amp; Conquer: Renegade</em>.</p>
-      <p><strong>Latest published build: A3.5-dev207. Updated September 27, 2026.</strong> Dev205, Dev206, and Dev207 are retained campaign test builds, now available for comparison. Dev207 is experimental: its package and installation were checked, but it was not launched in our recorded test. It is not a verified fix for campaign freezes.</p>
-      <p class="notice">Experimental build, not a finished game. Earlier Dev202 footage shows Practice loading and brief movement; Dev200 received a live RenCorner purchase response. Full Practice gameplay, campaign, multiplayer, stable frame rate, and physical Vita acceptance remain open. Supply your own legally obtained retail data.</p>
-      <p class="links"><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207">Download Dev207 (experimental)</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md">Setup</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Project status</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/HISTORICAL_SCREENSHOT_TIMELINE.md">Screenshot timeline</a><a href="https://github.com/TheGh0stShip/RenegadeVita">Source repository</a></p>
-      <p>Earlier comparison packages: <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev205">Dev205</a> and <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev206">Dev206</a>. Read each release's limitations before installing. Supply the full retail data listed in the setup guide; the separate tutorial demo's data subset is not sufficient.</p>
-      <h2>Campaign and multiplayer progress</h2>
-      <p>The source tree has advanced beyond the Dev207 download. Work has addressed invalid AI paths, animation sampling, saved-object ownership, rendering of sorted effects, and reproduced audio cleanup defects. Several changes passed focused host checks; the newest audio fixes remain uncompiled and untested. These later changes are not included in Dev207.</p>
-      <p>M13/M01 freezes, cinematic audio synchronization, performance spikes, and complete mission progression remain open. Save/load has passed specific tests across Vita3K and PSTV, while a reporter's failure to create a save is still being investigated. <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/1">Issue #1 remains open</a>; neither a successful compile nor an isolated successful run proves every reported problem is fixed.</p>
+      <header>
+        <div class="eyebrow">PlayStation Vita &amp; PSTV &nbsp; / &nbsp; Experimental</div>
+        <h1>Renegade Vita</h1>
+        <p>A native ARM port of <em>Command &amp; Conquer: Renegade</em> built on the original EA/Westwood engine.</p>
+        <p><strong>Latest published build: A3.5-dev265</strong> &nbsp;·&nbsp; December 16, 2026</p>
+        <div class="links">
+          <a class="download" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk">Download Dev265 VPK ↓</a>
+          <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md">Installation guide</a>
+          <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265">Release notes</a>
+          <a href="https://github.com/TheGh0stShip/RenegadeVita">GitHub</a>
+        </div>
+        <p class="notice"><strong>Before installing</strong> &nbsp; Back up saves and keep a working copy of your installation. Supply your own full retail data and fonts. The tutorial demo files alone are insufficient. The VPK includes no retail content.</p>
+        <details><summary>Verify your download</summary><p>SHA-256 for RenegadeVita-A3.5-dev265.vpk</p><code>b7f947aabf12cc55456c6080e816b7b52d0fc5a026572559f8b1e8af2f65434e</code></details>
+      </header>
+      <h2>Campaign progress</h2>
+      <div class="captures">
+        <article><strong>Dev265 · Latest package</strong><p>Corrects the medium tank gun material and explosion model lookup, reduces audio mixer contention during reads and restores Quit confirmation.</p></article>
+        <article><strong>Dev259 · Physical Vita</strong><p>The tester completed M13, watched the cinematic and reached M01 gameplay. After a death and menu return, Quit required manual LiveArea closure.</p></article>
+        <article><strong>Still open</strong><p>Frame spikes, sound balance, missing waterfall views and reliable progression beyond M01 need testing. Full campaign completion remains unverified.</p></article>
+      </div>
+      <p>Dev265 passed the ARM build and separate host intro checks for M13 and M01. Vita3K verified the installed executable without launching it. No physical test of Dev265 yet.</p>
+      <p class="links"><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md">Vita controls</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Test results</a><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a><a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose">Report a problem</a></p>
+      <h2>Earlier builds and captures</h2>
+      <p>Compare <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev205">Dev205</a>, <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev206">Dev206</a> and <a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev207">Dev207</a>. <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/1">Issue #1 remains open</a>. The media below shows earlier builds.</p>
+      <p>Earlier Vita3K runs reached Practice and received an online purchase response. Full Practice gameplay and physical Vita acceptance remain open. See <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/MULTIPLAYER.md">multiplayer evidence and setup</a>.</p>
       <div class="captures">
         <figure><a href="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev145-071.png"><img loading="lazy" src="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev145-071.png" alt="Dev145 campaign canyon and weapon HUD in Vita3K"></a><figcaption>Dev145 &middot; Vita3K &middot; Campaign canyon</figcaption></figure>
         <figure><a href="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev169-122.png"><img loading="lazy" src="https://raw.githubusercontent.com/TheGh0stShip/RenegadeVita/main/docs/history/build-captures/dev169-122.png" alt="Dev169 Tiberium field and weapon HUD in Vita3K"></a><figcaption>Dev169 &middot; Vita3K &middot; Tiberium field</figcaption></figure>
@@ -66,7 +95,7 @@
         <figure><a href="dev202-practice-gameplay.png"><img src="dev202-practice-gameplay.png" alt="Dev202 Skirmish00 Practice world and HUD in Vita3K"></a><figcaption>Skirmish00 world and HUD</figcaption></figure>
       </div>
       <h2>Historical Dev87 physical M00 recording</h2>
-      <p>This is an earlier build, not footage of Dev207 or the current source. Original recording and artifact identity are preserved.</p>
+      <p>This historical M00 clip shows Dev87. The original recording and its artifact identity are preserved.</p>
       <p class="notice">Physical evidence only. This recording demonstrates a returned Dev87 M00 session; it does not accept the failed menu text, HUD text, dialogue, intro A/V, performance, or lifecycle gates.</p>
       <video controls preload="metadata" poster="dev87-m00-poster.png">
         <source src="RenegadeVita-A3.5-dev87-physical-M00.mp4" type="video/mp4">

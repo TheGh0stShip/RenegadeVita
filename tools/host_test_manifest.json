@@ -4,12 +4,12 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 300,
+  "modules": 301,
   "lanes": {
-   "pure": 182,
+   "pure": 181,
    "retail": 3,
    "artifact": 6,
-   "compiled": 41,
+   "compiled": 43,
    "sanitizer": 68,
    "device": 0
   },
@@ -17,10 +17,10 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 294
+   "unittest": 295
   },
   "tags": {
-   "compiles-host-c++": 109,
+   "compiles-host-c++": 111,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -28,10 +28,10 @@
    "needs-build-artifact": 10,
    "needs-module:yaml": 1,
    "needs-retail-data": 5,
-   "needs-upstream": 42,
+   "needs-upstream": 44,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 182,
+   "pure-python": 181,
    "runs-build-script": 2,
    "sanitizer": 68,
    "sanitizer-optional": 12,
@@ -1001,11 +1001,14 @@
    "module": "tools.test_explosion_effect_recycler_patch",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "compiled",
    "tags": [
-    "pure-python"
+    "compiles-host-c++",
+    "needs-upstream"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: g++"
+   ]
   },
   "tools/test_fail_and_retry_flow.py": {
    "module": "tools.test_fail_and_retry_flow",
@@ -1327,6 +1330,19 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_medium_gun_material.py": {
+   "module": "tools.test_medium_gun_material",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream"
+   ],
+   "reasons": [
+    "compiler: g++"
+   ]
   },
   "tools/test_mission_completion_contract.py": {
    "module": "tools.test_mission_completion_contract",

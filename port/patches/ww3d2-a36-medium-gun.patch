@@ -1,0 +1,38 @@
+--- a/meshmdlio.cpp
++++ b/meshmdlio.cpp
+@@ -408 +408,35 @@
++	// Both stock archives assign the logo and basket to the middle gun
++	// LOD. Only repair the complete known binding pattern. The shell UVs
++	// already address the same tank atlas as the near and far gun meshes.
++	if (Get_Polygon_Count() == 78 && Get_Vertex_Count() == 110 &&
++			stricmp(Get_Name(), "V_GDI_MEDTNK.V_GUN1") == 0 &&
++			DefMatDesc->Get_Pass_Count() == 1 && AlternateMatDesc == NULL &&
++			context->Texture_Count() == 3 && context->Shader_Count() == 2 &&
++			SortLevel == SORT_LEVEL_NONE) {
++		TextureClass *skin = context->Peek_Texture(0);
++		TextureClass *basket = context->Peek_Texture(1);
++		TextureClass *logo = context->Peek_Texture(2);
++		const ShaderClass opaque = context->Peek_Shader(0);
++		const ShaderClass decal = context->Peek_Shader(1);
++		bool stock = skin && basket && logo &&
++			stricmp(skin->Get_Texture_Name(), "v_gdi_medtnk.tga") == 0 &&
++			stricmp(basket->Get_Texture_Name(), "18_medt_basket.tga") == 0 &&
++			stricmp(logo->Get_Texture_Name(), "gdilogo.tga") == 0 &&
++			opaque.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ZERO &&
++			decal.Get_Dst_Blend_Func() != ShaderClass::DSTBLEND_ZERO;
++		for (int i = 0; stock && i < 78; ++i) {
++			stock = DefMatDesc->Peek_Texture(i,0,0) ==
++					(i < 16 ? skin : i < 72 ? logo : basket) &&
++				DefMatDesc->Get_Shader(i,0).Get_Bits() ==
++					(i < 16 ? opaque : decal).Get_Bits();
++		}
++		if (stock) {
++			for (int i = 16; i < 78; ++i) {
++				DefMatDesc->Set_Texture(i,skin,0,0);
++				DefMatDesc->Set_Shader(i,opaque,0);
++			}
++			Set_Flag(SORT,false);
++		}
++	}
++
+ 	install_materials(context);

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev264",
+  "milestone": "A3.5-dev265",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 652,
-  "mechanically_patched_upstream_files": 659,
+  "patch_count": 654,
+  "mechanically_patched_upstream_files": 660,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -837,6 +837,7 @@
     "Code/Combat/dialogue.h",
     "Code/Combat/directinput.h",
     "Code/Combat/doors.cpp",
+    "Code/Combat/effectrecycler.cpp",
     "Code/Combat/elevator.cpp",
     "Code/Combat/encyclopediamgr.cpp",
     "Code/Combat/encyclopediamgr.h",
@@ -7751,6 +7752,24 @@
       "upstream_targets": [
         "ringobj.cpp",
         "sphereobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-medium-gun.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "b8bddec6a10f8963fe6d3ee22472781899d0d124a5e62dd75ec0740275fd0fcf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "meshmdlio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-effect-prototype-name.patch",
+      "stage_directory": "combat",
+      "sha256": "6cb9c738d28b605a7322917a5d4ba08f0620b895f8d186773d7dd20bf1d25b4c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "effectrecycler.cpp"
       ]
     },
     {

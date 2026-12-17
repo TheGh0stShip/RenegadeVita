@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## A3.5-dev265 — 2026-12-16
+
+Dev265 restores the stock medium gun material at middle distance, resolves tank effect filenames and expands frame profiling. See DEV265_TANK_EFFECTS.md.
+A3.1.4 remains the accepted physical M00 baseline. The dev259 physical run ended.
+
 ## A3.5-dev264 — 2026-12-16
 
 Dev263 moved sound storage reads outside the mixer lock. Dev264 repaired ring and sphere cleanup and aligned host effect loaders with Vita. See DEV264_AUDIO_EFFECTS.md.

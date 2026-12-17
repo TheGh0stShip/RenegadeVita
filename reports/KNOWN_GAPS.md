@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev265 — 2026-12-16
+
+Verify gun shading, natural destruction, audio, waterfall, controls, frame spikes, Quit and M01 progression on Vita. M02 remains open.
+
 ## Dev264 — 2026-12-16
 
 Tank effects resolve directly but fail at recycler lookup. Waterfall visibility differs by camera sector. Audio stutter and medium tank barrel shading need hardware comparison.

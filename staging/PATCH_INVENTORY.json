@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "7492b065056853eb4b941ae68d62bfd9d4f0e571f2ba406435f2fb357ded3354",
-  "patch_count": 652,
+  "stage_script_sha256": "b635c4e5a638435a388a862ed8eedda33f6478d270ddb4f50ebf02e238a6758c",
+  "patch_count": 654,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3155,6 +3155,16 @@
       "sha256": "fc30379b99449d08087b8ef3b8c6c718c762f4912a48a41149a0e2c9044e8bb0"
     },
     {
+      "path": "port/patches/ww3d2-a36-medium-gun.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "b8bddec6a10f8963fe6d3ee22472781899d0d124a5e62dd75ec0740275fd0fcf"
+    },
+    {
+      "path": "port/patches/combat-a36-effect-prototype-name.patch",
+      "stage_directory": "combat",
+      "sha256": "6cb9c738d28b605a7322917a5d4ba08f0620b895f8d186773d7dd20bf1d25b4c"
+    },
+    {
       "path": "port/patches/wwphys-tut1-render-sort.patch",
       "stage_directory": "wwphys",
       "sha256": "27f05e1a2c8f8779dcf94b140e9d91bcaff4da6a53d3a07e416fa3978fb99291"
@@ -3265,5 +3275,5 @@
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "9bb900c4c19d3a993e1b58479d1677ea10c6cb231f3665d4ca631f86f24e30eb"
+  "registry_sha256": "6a3a96e97ee56ef79b42638c1ac53c2099f55d4fb627ef3f4079dd19dd98ffd6"
 }

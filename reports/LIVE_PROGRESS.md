@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev265 packaged — 2026-12-16
+
+Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`
+
+Dev265 restores the stock medium gun material at middle distance, resolves tank effect filenames and expands frame profiling. See DEV265_TANK_EFFECTS.md.
+74 sanitizer probes, 1,693 Python contracts, 583 canonical checks and
+697 ARM steps passed. Vita3K verified without launch. No dev265 deployment.
+
+Compare dev265 against the physical dev259 campaign route and retain the existing autosave.
+
 ## Dev264 packaged — 2026-12-16
 
 Renegade Vita v3.5 `[██████░░░░] 6/10 current content evidence gates complete`

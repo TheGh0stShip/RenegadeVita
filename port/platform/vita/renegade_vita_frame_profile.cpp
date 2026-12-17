@@ -21,7 +21,8 @@ bool g_renegade_script_cost_active = false;
 
 namespace {
 
-constexpr unsigned kSlots = 256U;          // power of two
+// Names survive mission changes. A full M13 -> M01 run exhausted 248 entries.
+constexpr unsigned kSlots = 512U;          // power of two
 constexpr unsigned kWindowFrames = 120U;
 constexpr unsigned kReportedScopes = 16U;
 constexpr unsigned kReportedWorstScopes = 10U;
@@ -129,7 +130,8 @@ uint32_t Frame_Estimate_Us(const ProfileSlot &slot)
 
 ProfileSlot *Find_Slot(const char *name)
 {
-	unsigned index = static_cast<unsigned>(reinterpret_cast<uintptr_t>(name) >> 2) & (kSlots - 1U);
+	const unsigned key = static_cast<unsigned>(reinterpret_cast<uintptr_t>(name) >> 2);
+	unsigned index = (key ^ (key >> 9)) & (kSlots - 1U);
 	for (unsigned probe = 0U; probe < kSlots; ++probe) {
 		ProfileSlot &slot = g_slots[index];
 		if (slot.name == name) return &slot;

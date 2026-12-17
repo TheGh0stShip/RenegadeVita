@@ -242,6 +242,24 @@ int main(int argc, char **argv)
     assert(discarded.find("Hot_Child=") == std::string::npos);
     assert(static_cast<unsigned>(Scope_Avg(discarded, "Once_Per_Frame")) == 10U);
 
+    // Profile names persist across levels. Exercise more than the old table
+    // could hold, with many identically aligned name addresses.
+    static char names[320][64];
+    for (int i=0; i<320; ++i) snprintf(names[i],64,"Scope%03d",i);
+    for (int frame=0; frame<120; ++frame) {
+        Renegade_Frame_Profile_Begin_Frame();
+        for (int i=0; i<320; ++i) {
+            auto token=Renegade_Frame_Profile_Begin(names[i]);
+            assert(token != 0U);
+            Work(1);
+            Renegade_Frame_Profile_End(token);
+        }
+        Renegade_Frame_Profile_End_Frame(320);
+    }
+    const std::string full = Last_Line("A3.6 frame-profile: version=2");
+    assert(Field(full,"overflow") == 0U);
+    assert(Field(full,"timed_per_frame") == 320U);
+
     // Disabled again: no clock read per scope.
     g_renegade_frame_profile_active = false;
     const unsigned disabled_reads = g_clock_reads;

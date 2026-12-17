@@ -118,10 +118,26 @@ void EffectRecyclerClass::Reset(void)
  *                                                                                             *
  * HISTORY:                                                                                    *
  *=============================================================================================*/
+// Timed decorations store either a prototype or an authored W3D path.
+// Match PhysClass::Init for filenames before the recycler compares names.
+static StringClass Effect_Prototype_Name(TimedDecorationPhysDefClass *def)
+{
+	const char *name = def->Get_Model_Name();
+	const char *leaf = name;
+	for (const char *p = name; *p; ++p) {
+		if (*p == '\\' || *p == '/') leaf = p + 1;
+	}
+	const char *suffix = ::strrchr(leaf, '.');
+	if (!suffix || suffix == leaf || stricmp(suffix, ".w3d") != 0) return StringClass(name);
+	StringClass result(leaf);
+	result.Erase(result.Get_Length() - 4, 4);
+	return result;
+}
+
 void EffectRecyclerClass::Preload_Effect(TimedDecorationPhysDefClass * def,const Matrix3D & tm,int count)
 {
 	if (def != NULL) {
-		Preload_Effect(def->Get_Model_Name(),tm,count);
+		Preload_Effect(Effect_Prototype_Name(def),tm,count);
 	}
 }
 
@@ -156,7 +172,7 @@ void EffectRecyclerClass::Preload_Effect(const char * robj_name,const Matrix3D &
  *=============================================================================================*/
 void EffectRecyclerClass::Spawn_Effect(TimedDecorationPhysDefClass * def,const Matrix3D & tm)
 {
-	Spawn_Effect(def->Get_Model_Name(),tm,def->Get_Lifetime());
+	Spawn_Effect(Effect_Prototype_Name(def),tm,def->Get_Lifetime());
 }
 
 

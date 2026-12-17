@@ -1,257 +1,39 @@
 # Current status
 
-Updated December 16, 2026
-
-## A3.5-dev265 experimental campaign release
-
-[Download and verify](releases/A3.5-dev265.md) · [Install](INSTALLING.md) · [Controls](CONTROLS.md) · [Troubleshooting](TROUBLESHOOTING.md)
-
-| Evidence | Scope |
-| --- | --- |
-| Dev265 host | Two 5,000-frame M13 intros and two 1,800-frame M01 intros with stock Steam data. Separate loads. 74 sanitizer probes passed. |
-| Dev265 ARM and Vita3K | Canonical package built and installed executable verified. No emulator launch. |
-| Physical Vita on dev265 | M13 and M01 completed. Armored Assault loaded with player control and a successful quicksave. [Read the physical report](../reports/DEV265_PHYSICAL_CAMPAIGN.md). |
-| Physical Vita on dev259 | New Campaign through M13 and its cinematic into M01. 20,309 M01 session frames. Death, menu return and a failed application Quit required LiveArea closure. |
-| Physical baseline | A3.1.4 remains the accepted bounded M00 result. M02 completion, later missions and consistent frame pacing are open. |
+Updated December 17, 2026 · [Install A3.5-dev265](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
 ## Campaign status
 
-During dev265 gameplay the tester reported hitches before NPC speech,
-during the ambush, on entering a tank and at the Nod base. Vehicle
-destruction brought noticeable audio gaps. M01 still displayed the PC
-ladder key and had a gap in the waterfall. Use Triangle for ladders.
-The tester confirmed Quit returned to LiveArea. Tank shading, explosion appearance, audio balance and popup alignment
-still need direct visual or listening checks. Content parity remains open.
+**Dev265 is the public VPK.** The tester completed M13 and M01 on a physical Vita, entered Armored Assault (M02) and saved. M02 completion, later missions and full retail equivalence remain open. PSTV support does not imply the same route has been tested there.
 
-| Change | Evidence |
-| --- | --- |
-| Tank barrel and debris | [Material selection, effect submission and timing](../reports/DEV265_TANK_EFFECTS.md) |
-| Sound reads, waterfall visibility and effect cleanup | [Mixer contention and camera results](../reports/DEV264_AUDIO_EFFECTS.md) |
-| Quit confirmation and popup layout | [Dialog tests](../reports/DEV262_POPUPS.md) |
-| Frame spikes, controller hints and mix | [Dev259 hardware review](../reports/DEV261_CAMPAIGN_REVIEW.md) |
-| Movie captions | [Original subtitle restoration](../reports/MOVIE_SUBTITLE_RESTORATION.md) |
-
-Filtered dev265 frame work in milliseconds on a physical Vita
-
-| Mission | Median | p95 | p99 | Worst |
-| --- | ---: | ---: | ---: | ---: |
-| M13 | 27.33 | 62.91 | 119.19 | 554.67 |
-| M01 | 29.28 | 51.84 | 97.67 | 513.23 |
-| M02 opening | 27.81 | 64.16 | 141.26 | 596.25 |
-
-The routes and sample counts differ. See the [test method](../reports/DEV265_PHYSICAL_CAMPAIGN.md).
-[Multiplayer](MULTIPLAYER.md) has earlier emulator evidence only.
-
-## Previous source and release milestones
-
-See the [performance changes](../reports/A36_VITA_PERFORMANCE_OVERHAUL.md),
-[remaining inventory](../reports/REMAINING_PORT_INVENTORY.md) and
-[engineering history](../reports/PORT_STATUS.md). The
-[dev205](releases/A3.5-dev205.md), [dev206](releases/A3.5-dev206.md)
-and [dev207](releases/A3.5-dev207.md) packages remain available for comparison.
-The entries below describe their own builds.
-
-## A3.5-dev204 title presentation
-
-Dev204 adds an original R/V icon, version-stamped LiveArea background and gate,
-and launch image to the existing full-port build. The fast ARM package and
-Vita3K install/readback checks passed; a [bounded emulator capture](media/vita3k/dev204-livearea.png)
-shows the installed LiveArea with a readable `A3.5-dev204` label. No gameplay
-was exercised in this candidate's visual check. The package is not canonical
-and its LiveArea appearance is not yet verified on PS Vita or PSTV. See the
-[Dev204 prerelease](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev204)
-and [matching evidence record](../reports/DEV204_LIVEAREA_IDENTITY.md). The
-VPK SHA-256 is
-`840966d4a7c17a0fbb78f4b1c47a345309e17022cb95f8f834bbd9584e10c11d`.
-
-## A3.5-dev202 Practice checkpoint
-
-Dev202 selects the original mode-specific loading backdrops for Practice (96)
-and C&C multiplayer (94), and links the original full-port MultiHUD. It passed
-177 focused tests, fast ARM package identity and Vita3K install/readback. A
-bounded Vita3K run selected original Multiplayer Practice, displayed the
-original loading screen with logged backdrop state 96, loaded `Skirmish00.mix`,
-rendered gameplay/HUD, and accepted brief movement input. The run was
-deliberately stopped after capture; full Practice gameplay and clean natural
-exit remain unverified. See the
-[Dev202 prerelease](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev202).
-The release tag points to source commit
-`30b0d27a492c43ab2807f925230f5d6f0b47b601`; GitHub's VPK digest is
-`d0b0eb1b803ec07d8ee17e1f361a5a10684ecee8b66a86126abdf229c7025f28`.
-Dev202 does not supersede Dev200's live purchase-response evidence or Dev197's
-bounded physical PSTV checkpoint.
-Reviewed, build-labelled [Vita3K captures](../README.md#recent-vita3k-captures)
-show Dev202's main menu, Practice loading and spawn, plus Dev200's live
-RenCorner transaction. The [35-second Dev202 clip](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev202/dev202-practice-vita3k-silent.mp4)
-is window-only and silent; it is not physical or audio-sync evidence.
-
-## Dev201 multiplayer evidence
-
-Dev201 is a fast-built ARM package, installed and hash-verified in Vita3K. It
-corrects ARM variadic UTF-16 player/chat formatting and adds a Glacier-only
-fallback to the user's unchanged retail `M02.mix` for a missing ice texture.
-The bounded live RenCorner run joined Skatepark after a server map rotation,
-rendered readable server text, and ended by runner timeout. It did not verify
-Glacier terrain or player-name appearance. Neither full multiplayer nor
-physical Vita performance is accepted. See [current multiplayer evidence](../reports/MULTIPLAYER_COMPATIBILITY.md)
-and the [Dev201 prerelease](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev201).
-
-## Dev197 campaign checkpoint
-
-Dev197 repairs the M13 EVA exit handoff: after original Combat/session teardown,
-the Vita outer loop reopens the original frontend rather than ending the app.
-Canonical host/ARM/package checks passed and the VPK was installed and
-hash-verified in Vita3K. The user then loaded the pre-Ion-beacon
-`savegame03.sav`, confirmed the restored game was correct, and exited back
-to the main menu. A subsequent physical PSTV run passed the same bounded
-save-load/menu-return check. The installed SELF hash matches the package; the
-matching runtime log records original save-load and post-load completion,
-saved player/camera reuse, clean session teardown and frontend reopening.
-M13 dependency preparation took 12.4 seconds and the first gameplay frames
-were slow, so later Ion progression, steady FPS, and full physical acceptance
-remain open. Issue #1 stays open for its other reported symptoms.
-See [Dev197 evidence and limits](../reports/DEV197_ISSUE1_SAVE_MENU.md).
-
-## Dev195 multiplayer evidence
-
-Dev195 is a fast-build native ARM candidate, packaged, installed and run in
-Vita3K. It joined RenCorner, downloaded and mounted five TTFS packages, loaded
-City_U1, rendered 9,723 frames, accepted bounded player movement, and completed
-original session teardown back to the menu. The public player list showed
-`PSVita`; the client requested `PS Vita`. The normalization boundary is unknown.
-
-| Evidence class | Current result |
-| --- | --- |
-| Build and package | 171 fast contracts, DDS alias executable test, ARM ELF/SELF/VPK, package inventory and installed hashes passed. This was not a new canonical acceptance run. |
-| Host | Original state-machine callback/save-load and loaded-replication sanitizer checks passed. Host tests do not establish Vita gameplay. |
-| Vita3K | Native join, world/weapon/HUD rendering, movement and session teardown observed. Purchase-terminal inputs did not produce a dialog; early multiplayer text had malformed glyphs. |
-| Performance | Short mostly stationary multiplayer run: average 59.578 FPS, median 16.463 ms, p95 17.912 ms, worst 1,870.567 ms. Not a representative campaign benchmark or a lag-free claim. |
-| Physical Vita | A3.1.4 remains the accepted baseline. Dev195 physical testing pending; 60 FPS remains a goal, not acceptance. |
-
-The outer four-minute Dev195 runner ended `TIMEOUT_UNASSESSED` at the returned main
-menu. That status is not a crash and is not an unqualified full-run pass.
-Full combat, purchases, vehicles, death/respawn, chat, round transitions and
-sustained multiplayer performance remain unaccepted. START leaves the server;
-it does not yet provide the complete multiplayer pause/menu flow.
-Dev200 later verified one successful purchase response; the Dev195 purchase
-failure above is retained only as that candidate's historical observation.
-
-See [Dev195 evidence and hashes](../reports/DEV195_RENCORNER_NATIVE_JOIN.md),
-[installation](INSTALLING.md), [multiplayer setup](MULTIPLAYER.md), and
-[verified publication](../reports/DEV195_PUBLICATION.md).
-
-## Earlier campaign observations
-
-[Issue #1](https://github.com/TheGh0stShip/RenegadeVita/issues/1) tracks earlier PSTV progression and save reports.
-The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) remains separate.
-
-The historical entries below are retained for provenance.
-
-Older candidate rows are Local-only engineering records unless they carry
-matching physical-Vita evidence.
-
-## Post-Dev99 checkpoint history
-
-This table indexes historical Dev100-Dev134 work. Later campaign and multiplayer
-evidence is in [port status](../reports/PORT_STATUS.md); the current checkpoint
-above takes precedence over historical candidate descriptions.
-
-| Candidate | Public status | Evidence |
+| Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
-| Dev100-Dev105 | Demo profile, presentation, retail-data and first-frame repair work. Dev102 restored menu labels in Vita3K; Dev105 produced usable emulator M00 runtime evidence, not physical acceptance. | [Dev100 audit](../reports/DEV100_PRIOR_WORK_AUDIT.md), [Dev102 return](../reports/DEV102_VITA3K_PRESENTATION_RETURN.md), [Dev105 retail return](../reports/DEV105_RETAIL_DATA_RETURN.md) |
-| Dev106-Dev113 | Filesystem probe, UTF-16, checkpoint input, local input, HUD/loading, culling, frontend, and buffered-rewind fixes. These are source/host/Vita3K milestones. | [Dev106](../reports/DEV106_READONLY_PROBE_COST.md), [Dev108](../reports/DEV108_DIALOG_UTF16_AND_CHECKPOINT_INPUT.md), [Dev113](../reports/DEV113_OVERNIGHT_RETURN.md) |
-| Dev114-Dev120 | Original checkpoint reload, HUD/font fixes, weapon/EVA visual corrections, tutorial finale work, original loading/menu-audio work, and capture/render comparison. Dev118 reached the original finale in Vita3K; Dev120 remained visual/capture engineering. | [Dev114](../reports/DEV114_CHECKPOINT_CANDIDATE_RETURN.md), [Dev117](../reports/DEV117_WEAPON_EVA_CORRECTIONS.md), [Dev120](../reports/DEV120_ORIGINAL_LOADING_AND_MENU_AUDIO.md) |
-| Dev121-Dev123 | Presented-frame capture recovery and Hotwire gameplay checks. Dev123 fast package passed emulator recovery evidence, then physical launch failed and the predecessor was restored. | [Dev121/122](../reports/DEV121_CAPTURE_SOURCE.md), [Dev123](../reports/DEV123_CAPTURE_REGRESSION_RECOVERY.md) |
-| Dev124-Dev126 | Physical testing returned real hardware failures: movie starvation, Logan/control stall, Mobius/START crash, low gameplay FPS, and missing EVA datalinks. Dev126 deployed diagnostics but was not accepted. | [Dev124](../reports/DEV124_NATIVE_BOOT_DIAGNOSIS.md), [Dev125](../reports/DEV125_PHYSICAL_MOVIE_PROGRESS.md), [Dev126](../reports/DEV126_LOGAN_PHYSICAL_STALL.md) |
-| Dev127-Dev134 | Renderer/FPS audit, EVA/DDS, complete pause-menu audit, save/load/delete/settings, native save text entry, repeated Load lifecycle, Cycle Objectives, discarded textured-skin RGB work, and Dev134 canonical milestone. Dev134 has matching Vita3K visual evidence and physical deployment/readback verification; runtime return is pending manual launch. | [Dev127](../reports/DEV127_FIX_AND_OPTIMIZATION_PLAN.md), [Dev129/130](../reports/DEV129_PAUSE_MENU_AUDIT.md), [Dev132](../reports/DEV132_NATIVE_TEXT_ENTRY.md), [Dev133](../reports/DEV133_REPEATED_LOAD_AND_OBJECTIVES.md), [Dev134](../reports/DEV134_PHYSICAL_MILESTONE.md) |
+| [Dev265](../reports/DEV265_PHYSICAL_CAMPAIGN.md) | Mission handoff, M02 quicksave and Quit to LiveArea | Hitches, loud ambience, vehicle audio gaps, PC prompts and waterfall visibility |
+| [Dev269](../reports/DEV269_PHYSICAL_CAMPAIGN.md) | M01 to M02 and a separate M02 quicksave reload | The tester paused before reaching the scientists. The missing menu logo still needs a visual check. |
+| [Dev282](../reports/DEV282_PHYSICAL_STARTUP.md) | Installed executable verified, both movies completed, main menu activated, normal Quit, unchanged saves | No campaign loaded. No screenshot or listening assessment. |
 
-## Historical evidence through Dev134
+A3.1.4 is the accepted bounded M00 baseline. [Dev197 PSTV captures](media/pstv/dev197-m13-loading.png) and [earlier Vita3K recordings](https://thegh0stship.github.io/RenegadeVita/#footage) have separate provenance.
 
-| Class | Status | What it establishes |
-| --- | --- | --- |
-| Accepted physical baseline | **A3.1.4** | Native Vita boot, original data access, visible M00 world/session lifecycle, player/camera ownership, and clean exit. |
-| A3.5-dev87 physical return | **Failed frontend/HUD gate** | The exact executable was installed and run, but original menu text remained absent; intro movies were very slow with buzzy audio; the gameplay dialogue panel appeared without text; ammo/health glyphs were mangled; NPC target bounds moved further right; and an opaque black period still preceded pre-warm/pre-cache. |
-| A3.5-dev88 published local candidate | **Superseded local-only** | 54 focused contracts and the canonical 115-contract ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev89 published local candidate | **Superseded local-only** | 19 focused frontend/loading/runtime contracts and the canonical 115-contract ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev90 published local candidate | **Superseded local-only** | 23 focused frontend/loading/runtime/input contracts and the canonical 116-contract ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev91 published local candidate | **Superseded local-only** | 40 focused frontend/loading/runtime/input/conversation contracts and the canonical 117-contract ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev92 published local candidate | **Superseded local-only** | 60 focused frontend/loading/runtime/input/conversation/gallery/texture contracts and the canonical 117-contract ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev93 published local candidate | **Superseded local-only** | 48 focused frontend/loading/runtime/texture/conversation contracts, full 219-tool unittest discovery, fast candidate closure, and canonical ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev94 published local candidate | **Superseded local-only** | 52 focused identity/staging/frontend/loading/runtime/indexed-state/fast-build contracts, two-cycle host M00/menu validation, fast candidate closure, and canonical ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev95 published local candidate | **Superseded local-only** | 52 focused identity/staging/frontend/loading/runtime/indexed-state/fast-build contracts, 43 implementation contracts, two-cycle host M00/menu validation, fast candidate closure, and canonical ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev96 published local candidate | **Superseded local-only** | 54 focused identity/staging/frontend/loading/runtime/indexed-state/short-wchar contracts, UTF-16 boundary selftests, two-cycle host M00/menu validation, fast candidate closure, and canonical ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev97 published local candidate | **Superseded local-only** | 41 post-formatter focused frontend/loading/runtime/indexed-state/short-wchar contracts, 19 candidate identity/loading/runtime contracts, 63 wider source contracts, UTF-16 formatter selftests, two-cycle host M00/menu validation, fast candidate closure, and canonical ARM/package closure passed. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev98 published local candidate | **Superseded local-only** | Focused frontend/loading/runtime/indexed-state/identity contracts, full 222-tool unittest discovery, hygiene, fast candidate closure, and canonical ARM/package closure passed after Dev98's BINK presentation-clock, WWUI dialog-template copy, and HUD initialization presentation-scope fixes. No physical install, launch, screenshot, or acceptance claim exists. |
-| A3.5-dev99 historical candidate | **Superseded local-only** | Retained for provenance. Dev134 was a later checkpoint with separate canonical, Vita3K, and physical deployment evidence. |
-| Screenshot/video evidence | **Historical gallery plus later emulator/physical diagnostics** | No separate Dev87 title-owned screenshot was recovered, but a user-finalized MP4 yielded six reviewed M00 stills. Later Dev100-Dev134 reports retain Vita3K visual/capture returns and physical failure/deployment receipts where applicable. Physical Dev134 runtime visual evidence is still pending manual LiveArea launch. |
+## Where frame time goes
 
-Host validation, package identity, and logs are useful engineering evidence. They do not prove panel output, controls, audio quality, frame pacing, or lifecycle behavior on physical hardware.
+Dev269 recorded 494 frames over 100 ms across 84,124 rows. Simulation took longer than rendering in 461 of those frames. In one sustained M02 slowdown, rendering dominated 109 of 117 frames over 50 ms. The two observations cover different workloads.
 
-## Dev99 historical boundary
+| Dev269 route | Mean interval FPS | Slowest sampled 120-interval window |
+| --- | ---: | ---: |
+| M01 quicksave A | 30.84 | 14.75 |
+| M02 from M01 | 26.38 | 15.54 |
+| M02 quicksave B | 35.68 | 18.96 |
 
-Dev99 preserves Dev88 through Dev98's shared glyph-state, BINK-audio reserve,
-frontend-scope, bootstrap, pre-cache, Render2D, loading-callback, Start-route,
-target-box rollback, BINK reductions, vehicle/HMVV diagnostics, deferred
-indexed Render2D state, HUD `Think()`/`Init()` presentation scoping,
-MessageWindow presentation scoping, short-wchar libc wrappers, bounded UTF-16
-formatted output, bounded WWUI dialog-template translation copying, delayed
-BINK presentation-clock arming, and host main-menu translation validation.
+These routes include noninteractive frames. The two recorded EVA pauses are excluded. [Timing method and frame ranges](../reports/DEV278_PERFORMANCE.md). The mixer recorded 238 silent blocks. Hardware underrun counts are unknown.
 
-The new Dev99 change is deliberately narrow: it runs a native startup-status
-repaint worker before VitaGL/WW3D startup and before the visible pre-cache
-phase. That worker redraws the last known debug status every 250 ms while the
-original root and MIX file factories are constructed, then stops before the
-existing visible startup pre-cache phase. It targets the reported long opaque
-interval before diagnostic pre-cache appears.
+## Changes since the download
 
-Dev99 does not contain a new menu-text, subtitle, HUD-number, target-box,
-movie-pacing, wall/shadow, HMVV, FPS, or Start-crash fix beyond preserving the
-previous local-only Dev88-Dev98 work. Those defects still require physical VDB
-logical-framebuffer evidence and matching logs/dumps.
+- [Audio](../reports/DEV277_PERFORMANCE.md), [archive reads](../reports/DEV278_PERFORMANCE.md), [lighting](../reports/DEV279_PERFORMANCE.md) and [mesh submission](../reports/DEV280_PERFORMANCE.md) have host measurements. Gameplay FPS on dev282 remains unmeasured.
+- [Soldier targeting](../reports/DEV281_NPC_TARGETING.md) and [escort, recall and cover behavior](../reports/DEV282_SQUAD_MOVEMENT.md) passed isolated host checks. Older M02 saves may retain an incorrect home position.
+- [Campaign scripts](../reports/campaign/SCRIPT_BINDING_CLOSURE.md) and [asset lookups](../reports/campaign/ASSET_CLOSURE.md) still have unresolved entries. The M04 mess hall reinforcement handler is one example. An unresolved name alone cannot establish a missing event or visual defect.
 
-Dev99 has not physically demonstrated a short visible bootstrap, readable menu
-text, paced intro A/V, readable gameplay subtitles, corrected HUD text,
-target-box placement, wall/shadow behavior, gameplay performance, loading-bar
-progression, HMVV stability, or Start lifecycle behavior. Its canonical VPK
-SHA-256 is
-`be9939594d7c25f4039f4aefbf77af631ccd6cb1200ed1a50b175cb6534b6c86`;
-packaged SELF SHA-256 is
-`020f210a129beaaf4d0953c6c56efc82267a52949d6883c5db313e87b0790d6d`;
-ELF SHA-256 is
-`fdce12071b368326c4b863547a87b58a9fb69fe7290d9425e9895371e4e9888e`;
-diagnostics ZIP SHA-256 is
-`f13a8f28309821a3c4d408000fccc681e955ba467d267bccab72c21b71302c68`.
+## What to report
 
-## Current physical blockers
+Include the exact build, hardware, mission, last objective and whether you started fresh or reloaded. For a hitch, describe the line of dialogue, vehicle or encounter. For a visual issue, include the camera position and direction. Use the [report forms](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose) and keep saves, private logs and retail files local.
 
-On a backed-up installation, check the following on dev265.
-
-1. Compare tank gun shading at three distances and observe a natural tank kill.
-2. Compare audio, visible hitching and input response through M13 and M01.
-3. Inspect the waterfall from both sides of the entrance and note the camera view.
-4. Check death dialog alignment, save recovery, Quit cancellation and clean exit.
-5. Record the last objective completed and whether the M02 transition works.
-
-The developer must not claim any of these from host tests or a runtime log.
-
-## Capture and gallery state
-
-The future physical screenshot route remains an authenticated, exact-title
-post-render capture provider when available. The old VitaCompanion `screen.v1`
-path is panel control, not a screenshot endpoint, and the on-screen red `R`
-remains MP4 recorder evidence, not VDB logical-framebuffer evidence.
-
-The [evidence policy](EVIDENCE.md) and [historical timeline](HISTORICAL_SCREENSHOT_TIMELINE.md)
-explain the resulting gallery boundary. Six Dev87 M00 stills are explicitly
-labelled as recorder-derived and do not pass its failed frontend gate. Later
-Dev100-Dev134 screenshots/captures remain classified by evidence class in their
-reports; Vita3K visuals are not physical acceptance, and Dev134 physical
-runtime visual evidence has not returned yet.
-
-## Authoritative records
-
-- [Program charter](../reports/PROGRAM_CHARTER.md)
-- [Current engineering status](../reports/PORT_STATUS.md)
-- [Live progress](../reports/LIVE_PROGRESS.md)
-- [Known gaps](../reports/KNOWN_GAPS.md)
-- [Hardware test matrix](../reports/HARDWARE_TEST_MATRIX.md)
+[Multiplayer limits](MULTIPLAYER.md) · [Evidence policy](EVIDENCE.md) · [Historical campaign captures](HISTORICAL_CAPTURE_CAMPAIGN.md) · [Build history](../CHANGELOG.md)

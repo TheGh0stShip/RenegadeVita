@@ -2,6 +2,15 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## Development since A3.5-dev265 · December 17, 2026
+
+The public package remains [dev265](docs/releases/A3.5-dev265.md).
+
+- [Dev269](reports/DEV269_PHYSICAL_CAMPAIGN.md) resumed an M02 quicksave on Vita and captured campaign frame spikes and intermittent silence.
+- Dev270–280 changed audio buffering, archive reads, lighting checks and [mesh submission](reports/DEV280_PERFORMANCE.md). Device gameplay comparisons remain open.
+- [Dev281](reports/DEV281_NPC_TARGETING.md) corrects stale targets. [Dev282](reports/DEV282_SQUAD_MOVEMENT.md) updates escort and recall orders and releases abandoned cover.
+- [Dev282 physical startup](reports/DEV282_PHYSICAL_STARTUP.md) reached the menu and exited cleanly. No campaign was loaded.
+
 ## A3.5-dev265 • December 16, 2026
 
 [Release notes and hashes](docs/releases/A3.5-dev265.md) · [Install](docs/INSTALLING.md)

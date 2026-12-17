@@ -1,6 +1,6 @@
 ---
-name: Physical Vita test report
-about: Report behavior from a real PlayStation Vita run
+name: Physical Vita or PSTV test report
+about: Report behavior on PS Vita or PSTV hardware
 title: "[Physical Test] "
 labels: physical-test
 assignees: ""
@@ -8,7 +8,9 @@ assignees: ""
 
 ## Candidate
 
-Candidate label:
+PS Vita or PSTV and controller type:
+
+Candidate label (public package or local build):
 
 VPK SHA-256:
 

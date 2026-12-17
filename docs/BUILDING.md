@@ -3,14 +3,32 @@
 `tools/build.sh` is the canonical build path. Use it for every candidate that may be handed to physical hardware.
 The current published candidate is
 [A3.5-dev265](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265).
-The commands below intentionally use a fresh placeholder label rather than
-reusing that release identity.
+
+## First checkout
+
+Start with the [developer quickstart](QUICKSTART.md). Use a case-sensitive Linux or WSL2 checkout with VitaSDK, Git, CMake, Ninja, Python 3, GNU patch, zip, unzip, sha256sum, ccache, host C++ and curl development headers, and ImageMagick's `convert`. Set both SDK variables to the same location.
+
+```bash
+export VITASDK="${VITASDK:-/usr/local/vitasdk}"
+export RENEGADE_VITASDK="$VITASDK"
+export PATH="$VITASDK/bin:$PATH"
+arm-vita-eabi-g++ --version
+```
+
+Use a new numeric development label for local work. The examples below stop if you have not assigned one. Do not reuse a published tag.
 
 ## Canonical build
 
+**Maintainer path.** The current retail content hold stops `tools/build.sh` with exit 12 unless `RENEGADE_REUSE_HOST_VALIDATION_LOG` points to a genuine, completed canonical host log. Supplying retail data alone cannot satisfy this requirement. A reused log only records its original run. Without one, use the host checks above and the fast iteration route below.
+
 ```bash
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 bash ./tools/build.sh
+: "${RENEGADE_CANDIDATE_LABEL:?Choose an unused A3.5-dev number}"
+: "${RENEGADE_REUSE_HOST_VALIDATION_LOG:?Set the path to a completed canonical host log}"
+export RENEGADE_CANDIDATE_LABEL RENEGADE_REUSE_HOST_VALIDATION_LOG
+RENEGADE_M00_DEMO=0 bash ./tools/build.sh
 ```
+
+Successful packaging also installs the title into the configured Vita3K environment without launching it. This does not deploy to hardware.
 
 The canonical path checks host prerequisites, the pinned clean upstream source, retained host contracts, deterministic zero-fuzz staging, ARM ELF/SELF/VPK identity, VPK contents, SHA-256 manifests, diagnostics, and retail exclusion.
 
@@ -27,14 +45,17 @@ files; it does not include retail data. See [Project identity](BRANDING.md).
 ## Fast iteration
 
 ```bash
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 \
+bash ./tools/build_ttfs_https_vita.sh
+: "${RENEGADE_CANDIDATE_LABEL:?Choose an unused A3.5-dev number}"
+export RENEGADE_CANDIDATE_LABEL
+RENEGADE_FAST_SCOPE=compile RENEGADE_M00_DEMO=0 \
 RENEGADE_INCREMENTAL_STAGE=1 bash ./tools/build_fast_candidate.sh
 ```
 
 Fast builds reduce iteration work but are not canonical evidence. Before a physical handoff, run the canonical build for the exact candidate.
 
 Always set the candidate label explicitly; the legacy script default is not
-the public current candidate. Replace `devNN` with a new unused number for
+the public current candidate. Use a new number for
 changed runtime code rather than replacing a published tag.
 Do not restage sources while a compiler is running. Incremental staging
 preserves unchanged file timestamps while applying the same zero-fuzz patches.

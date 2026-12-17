@@ -34,6 +34,20 @@ class PublicDocsTests(unittest.TestCase):
     def test_current_docs_pass_without_obsolete_candidate_tokens(self):
         self.assertEqual(validate(self.root), [])
 
+    def test_release_links_must_target_the_published_package(self):
+        label = "A3.5-dev265"
+        self.state["public_candidate"].update(label=label, release_tag=label)
+        self.write_state()
+        for relative in DOCUMENTS:
+            with (self.root / relative).open("a") as document:
+                document.write(f"\n{label}\n")
+        self.assertEqual(sum("missing direct download" in s for s in validate(self.root)), 3)
+        url = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/RenegadeVita-{label}.vpk"
+        for relative in ("README.md", "docs/INSTALLING.md", f"docs/releases/{label}.md"):
+            with (self.root / relative).open("a") as document:
+                document.write(f"[Download]({url})\n")
+        self.assertEqual(validate(self.root), [])
+
     def test_stale_current_status_fails(self):
         self.state["public_candidate"]["label"] = "A3.5-dev196"
         self.write_state()

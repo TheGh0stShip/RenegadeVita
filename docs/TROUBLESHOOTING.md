@@ -1,5 +1,15 @@
 # Troubleshooting
 
+## First checks
+
+| Symptom | Check first |
+| --- | --- |
+| The title exits before the menu | Verify the VPK digest, shader compiler and [retail layout](INSTALLING.md#filesystem-boundary). |
+| Missing text, audio or movies | Check the two fonts beside Data, both INI files inside Data and the full Movies folder. |
+| A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |
+| An NPC stops or a mission stalls | Note the last objective, dialogue and location. Compare a fresh start only after backing up your saves. |
+| The site shows a newer build than the download | [Development reports](CURRENT_STATUS.md) include unreleased builds. GitHub’s latest public VPK is [A3.5-dev265](releases/A3.5-dev265.md). |
+
 ## Reporting a dev265 campaign problem
 
 Check [package identity](INSTALLING.md) first. Include the mission, last
@@ -12,10 +22,12 @@ the material. A short sequence from one viewpoint helps isolate the change.
 If Quit leaves a blank screen, note whether the confirmation appeared.
 Wait for save activity to finish before closing the app through LiveArea.
 Keep the matching `ux0:data/renegade/user/logs/a35-dev265-runtime.log`
-locally. Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new).
+locally. Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose).
 Do not upload saves, retail assets, credentials or private crash data.
 
 ## Build stops before CMake
+
+For exit 12 and a message about retained host validation, see the [canonical build requirements](BUILDING.md#canonical-build). The release download does not require a build.
 
 ```bash
 git submodule update --init --recursive

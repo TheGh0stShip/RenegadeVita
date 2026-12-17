@@ -1,87 +1,40 @@
-# Quickstart
+# Developer quickstart
 
-This path produces a local native Vita candidate without copying, packaging, or publishing retail game data.
+To play on hardware, [install A3.5-dev265](INSTALLING.md). The steps below are for work on the engine.
 
-## Prerequisites
+## Clone the source
 
-- Linux or WSL2 Ubuntu with VitaSDK. Set `RENEGADE_VITASDK` when it is not at `/usr/local/vitasdk`.
-- `git`, `cmake`, `ninja`, `python3`, `patch`, `zip`, `unzip`, `sha256sum`,
-  `ccache`, and ImageMagick's `convert` (for the versioned LiveArea artwork).
-- A legally owned retail Renegade installation for host validation and a Vita with the same user-owned data for physical testing.
-- On Vita, the vitaGL shader compiler dependency `ur0:/data/libshacccg.suprx`.
-
-## Clone
+Use Linux or WSL2 with Git, Python 3, Bash and GNU patch. Keep the checkout on a case-sensitive filesystem.
 
 ```bash
 git clone --recurse-submodules https://github.com/TheGh0stShip/RenegadeVita.git
 cd RenegadeVita
 git submodule update --init --recursive
+git -C upstream/CnC_Renegade status --short
 ```
 
-Do not edit `upstream/CnC_Renegade/`. Portability changes belong in `port/` or in deterministic zero-fuzz patches under `port/patches/`.
+The final command should produce no output. Keep EA's submodule pristine. Edit the platform code under `port/` or add a deterministic staging patch.
 
-## Build
+## Run a first check
 
-The current published candidate is
-[A3.5-dev265](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev265).
-Use a fresh label for your own build; do not reuse the published release tag.
-
-Run the canonical candidate build:
+These checks require neither a Vita nor retail files.
 
 ```bash
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 bash ./tools/build.sh
-```
-
-For an iteration build only:
-
-```bash
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 \
-RENEGADE_INCREMENTAL_STAGE=1 bash ./tools/build_fast_candidate.sh
-```
-
-Fast output is not hardware-candidate evidence. Run the canonical builder before a physical handoff.
-Use an explicit new candidate label for runtime changes. See
-[Building](BUILDING.md) for first-checkout HTTPS dependency preparation.
-
-Useful variables:
-
-```bash
-export RENEGADE_VITASDK=/path/to/vitasdk
-export RENEGADE_RETAIL_ROOT=/path/to/Renegade
-export RENEGADE_CANDIDATE_LABEL=A3.5-devNN
-export RENEGADE_BUILD_JOBS=8
-```
-
-The builder uses the managed builder root when available; otherwise it writes to local `build/`, `dist/`, and `logs/`. Those directories are intentionally ignored by Git.
-
-## Verify the candidate
-
-Before making any hardware claim, retain the matching VPK, SELF/ELF, map, symbols, SHA-256 manifest, compiler/host logs, and diagnostics bundle.
-
-```bash
+python3 tools/verify_public_docs.py --root .
 python3 tools/verify_repo_hygiene.py --root .
+python3 tools/run_host_tests.py --check-manifest
 ```
 
-Check [Building](BUILDING.md) for the complete closure and [Current status](CURRENT_STATUS.md) for the active physical blockers.
+To exercise recent soldier movement work, install g++ with AddressSanitizer and UndefinedBehaviorSanitizer support. Run from the repository root with the matching staged sources.
 
-## Install only with a bounded test plan
-
-The Dev265 package contains the executable, metadata and project-authored
-LiveArea files. Copy your own complete retail data as described in the
-[installation guide](INSTALLING.md). The game expects the Data folder here.
-
-```text
-ux0:data/renegade/retail/Data/
+```bash
+python3 -m unittest -v tools.test_innate_target tools.test_squad_movement
 ```
 
-Writable logs, caches, captures, and saves belong under:
+The tests exercise the original and changed callbacks with simulated world inputs. They cannot validate full campaign behavior.
 
-```text
-ux0:data/renegade/user/
-```
+## Compile for Vita
 
-The experimental TTFS server-package cache is separately rooted at
-`ux0:data/renegade/cache/ttfs/`. Both writable roots are excluded from Git
-and packages; unchanged retail files remain separate.
+Read [Building](BUILDING.md) for SDK configuration, dependencies, a compile-only pass and the retained validation requirement for packaging. A clean checkout does not contain a completed canonical host log.
 
-Use [Installing on Vita](INSTALLING.md) for manual installation and evidence custody. A local build is never permission to overwrite a Vita installation.
+[Development workflow](DEVELOPMENT.md) · [Architecture](ARCHITECTURE.md) · [Contribution guide](../CONTRIBUTING.md) · [Current status](CURRENT_STATUS.md)

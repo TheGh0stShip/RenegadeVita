@@ -18,26 +18,15 @@ Use this table for the source mappings. Full physical verification is pending.
 | Front touch | Original WWUI cursor plus left-click/tap |
 | Rear touch | First-person / third-person camera toggle |
 | Select | Next UI focus group in menus; not a system screenshot control |
-| Select + Square | Original quicksave; fresh creation and original reload passed on Dev116 in Vita3K; existing-slot overwrite remains problematic |
-| Start | Open original EVA pause menu; readable menu observed on Dev116; full pause/resume stability remains under test |
+| Select + Square | Campaign quicksave |
+| Start | Open EVA in campaign |
 
-Notes:
+## Campaign and menus
 
-- In Dev195's experimental remote session, START disconnects and returns to
-  the original main menu. It does not open the campaign EVA pause menu.
-  Triangle input was delivered at a terminal, but the purchase dialog did not
-  appear; purchase interaction is not accepted.
+- In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
+- On physical dev282, Circle opened the main menu Quit confirmation and Cross exited cleanly. [Startup test](../reports/DEV282_PHYSICAL_STARTUP.md)
+- A physical dev265 quicksave succeeded in M02. Dev269 reloaded M02 separately. Back up `ux0:data/renegade/user/save/` before changing packages.
+- The table describes Vita mappings. Touch input and controller behavior on PSTV need separate confirmation.
+- Experimental remote sessions can use Start to disconnect instead of opening EVA. See [multiplayer limits](MULTIPLAYER.md).
 
-- Front touch is reserved for original mouse cursor and left-click WWUI/terminal interaction.
-- A full-port gameplay dialog routes D-pad, Cross and Circle to original WWUI;
-  movement, jump, weapon and zoom input are suppressed until it closes. This
-  source behavior is not yet verified in a packaged multiplayer run.
-- D-pad gameplay input must not leak into camera turning.
-- Circle or the original Back control leaves EVA through original Continue_Game. Start no longer requests immediate application exit in the original-frontend route.
-- Menu availability depends on the full-port/demo profile and session. The
-  tutorial demo's Exit Demo path is not the remote-session pause contract.
-- Development checkpoint startup is a separate opt-in build feature; public builds default to leaving it disabled. Save files are never packaged with the demo.
-- Rear touch pad remains the gameplay first-person / third-person camera toggle.
-- The MP4 recorder's L+Start finalize gesture is separate from normal game input and is unsafe as a capture workaround until Start lifecycle behavior is accepted.
-- Vita3K development input uses the native opt-in command sender without requiring focus. Visible capture uses `tools/capture_vita3k_visible_windows.ps1`, which requests no activation and restores window order. Its receipt records whether foreground actually changed during capture. Do not use PrintWindow on the current Qt emulator build; the isolated comparison implicated that capture path.
-- Dev116 Vita3K observations confirm Left/Right weapon cycling and readable health, armor and ammo digits. The pending Dev118 source batch replaces 13 English PC-key tutorial hints with Vita wording; other languages retain original translations. Focused tests and affected ARM compilation pass; packaged visual validation remains pending.
+[Installation](INSTALLING.md) · [Report a control issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose)

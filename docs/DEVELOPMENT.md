@@ -17,16 +17,15 @@ git status --short
 git -C upstream/CnC_Renegade status --short
 RENEGADE_INCREMENTAL_STAGE=1 bash ./tools/stage_sources.sh
 python3 -m unittest tools.test_vita_indexed_state_contract
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_FAST_SCOPE=compile bash ./tools/build_fast_candidate.sh
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN bash ./tools/build.sh
+python3 tools/run_host_tests.py --check-manifest
 python3 tools/verify_repo_hygiene.py --root .
 python3 tools/verify_public_docs.py --root .
 python3 -m unittest tools.test_verify_public_docs tools.test_verify_repo_hygiene
 ```
 
 Choose a focused contract that matches the changed boundary; do not use the example test above as a universal gate.
-Do not restage during compilation. Replace the example label with the actual
-new candidate and preserve existing runtime evidence. Check the exact staged
+For ARM compilation and maintainer packaging, follow [Building](BUILDING.md).
+Do not restage during compilation. Choose a fresh candidate label and preserve existing runtime evidence. Check the exact staged
 snapshot before publication, then verify the corresponding GitHub Actions run.
 Private handoff notes remain local, not in source history or release assets.
 

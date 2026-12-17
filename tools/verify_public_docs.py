@@ -35,6 +35,10 @@ DOCUMENTS = (
     "docs/releases/A3.5-dev202.md",
     "docs/releases/A3.5-dev203.md",
     "docs/releases/A3.5-dev204.md",
+    "docs/releases/A3.5-dev205.md",
+    "docs/releases/A3.5-dev206.md",
+    "docs/releases/A3.5-dev207.md",
+    "docs/releases/A3.5-dev265.md",
 )
 
 LICENSE_FILES = {
@@ -87,6 +91,17 @@ def validate(root: Path) -> list[str]:
         report = (root / candidate["report"]).resolve()
         if not report.is_relative_to(root) or not report.is_file():
             raise ValueError("public candidate report is missing or outside the repository")
+        if candidate.get("release_tag"):
+            if candidate["release_tag"] != label:
+                raise ValueError("public release tag differs from candidate label")
+            notes = f"docs/releases/{label}.md"
+            if notes not in DOCUMENTS:
+                failures.append(f"{notes}: add the release notes to DOCUMENTS")
+            download = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/RenegadeVita-{label}.vpk"
+            for relative in ("README.md", "docs/INSTALLING.md", notes):
+                path = root / relative
+                if path.is_file() and download not in LINK.findall(path.read_text(encoding="utf-8")):
+                    failures.append(f"{relative}: missing direct download for {label}")
         for relative in CURRENT_CANDIDATE_DOCUMENTS:
             document = root / relative
             if document.is_file() and label not in document.read_text(encoding="utf-8"):

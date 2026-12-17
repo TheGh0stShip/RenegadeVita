@@ -11,9 +11,11 @@ A physical baseline requires:
 3. observed physical Vita behavior for the declared gate; and
 4. durable status and immutable milestone records.
 
-Milestone tags require a documented, physically accepted baseline. Development
-tags such as `A3.5-dev195` may identify an explicitly labelled GitHub prerelease;
-they do not confer physical acceptance. Never move or reuse a published tag.
+Milestone tags require a documented, physically accepted baseline. A development
+build can also be an experimental public download. For example, A3.5-dev265
+appears under GitHub Releases, while the accepted M00 baseline remains A3.1.4.
+Read the [hardware results](docs/CURRENT_STATUS.md) for each build's scope.
+Never move or reuse a published tag.
 
 ## Evidence labels
 

@@ -21,11 +21,12 @@ Run the smallest relevant contract first, then build in proportion to the change
 
 ```bash
 python3 -m unittest tools.test_vita_indexed_state_contract
-RENEGADE_FAST_SCOPE=compile bash ./tools/build_fast_candidate.sh
-bash ./tools/build.sh
+python3 tools/run_host_tests.py --check-manifest
 python3 tools/verify_repo_hygiene.py --root .
 python3 tools/verify_public_docs.py --root .
 ```
+
+When adding tests, run `python3 tools/run_host_tests.py --write-manifest` and review the resulting classification. Follow [Building](docs/BUILDING.md) for ARM compilation and the retained validation log requirement. For a first checkout, see the [quickstart](docs/QUICKSTART.md).
 
 Host, Vita3K, and physical Vita are separate evidence classes. A canonical build does not prove visible output, controller behavior, audio quality, frame pacing, or lifecycle behavior.
 

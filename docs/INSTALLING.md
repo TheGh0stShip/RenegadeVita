@@ -1,4 +1,4 @@
-# Installing on Vita
+# Install Renegade Vita on PS Vita or PSTV
 
 [Download A3.5-dev265](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk) · [Release notes](releases/A3.5-dev265.md)
 
@@ -15,6 +15,15 @@ On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev265.vpk -Algorithm SHA256`
 in PowerShell from your download folder. On Linux, run
 `sha256sum RenegadeVita-A3.5-dev265.vpk`. Compare the full VPK digest
 before installation. The title ID is `RNEGA3101`.
+
+[Check the VPK locally in your browser](https://thegh0stship.github.io/RenegadeVita/#install) or [download the checksum file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk.sha256).
+
+## Installation checklist
+
+1. Back up your working package and all of `ux0:data/renegade/user/`, especially `save/`. Keep the backup off the Vita.
+2. Confirm `ur0:/data/libshacccg.suprx` is available. Copy your game files as shown below. Check for an accidental second `Data/Data/` folder.
+3. Install the verified VPK using [VitaShell](#manual-vitashell-installation). Keep installed game data and writable saves separate.
+4. On first launch, allow startup to finish. Open Single Player. See [controls](CONTROLS.md) and [troubleshooting](TROUBLESHOOTING.md).
 
 ## Filesystem boundary
 
@@ -39,9 +48,7 @@ ux0:data/renegade/retail/Data/stylemgr.ini
 ux0:data/renegade/retail/Data/WWAudio.ini
 ```
 
-The Dev134 startup probes open both `.ini` files before the menu. The original
-eight-file public setup list omitted them, and its `always.dat` SHA-256 omitted
-the final `a`. The verified Steam digest is
+The verified Steam SHA-256 for `always.dat` is
 `f1fa13ed10d0b09fea999660cff71dc784a01a22cdc3e4f0041720ca67dfa29a`.
 That hash is for the verified Steam file, not a claim that every retail edition
 is identical. An unpatched CD installation without `Always2.dat` cannot satisfy
@@ -64,19 +71,12 @@ Experimental multiplayer also downloads server-provided assets into the separate
 `ux0:data/renegade/cache/ttfs/` directory. See [Multiplayer](MULTIPLAYER.md) for
 private identity, trust-bundle, and one-shot launch setup.
 
-## Before installation
-
-1. Back up the installed title and the entire `ux0:data/renegade/user/` directory, including saves. Keep a known working package for rollback.
-2. Verify the VPK hash above and check the [known limitations](CURRENT_STATUS.md).
-3. Confirm the retail files, fonts and shader compiler are in place.
-
 ## Manual VitaShell installation
 
 1. Copy the selected `RenegadeVita-<candidate>.vpk` to a VitaShell-visible location, for example `ux0:data/renegade/user/`.
-2. Install it in VitaShell.
-3. Confirm `ur0:/data/libshacccg.suprx` is available before launch.
-4. Verify the installed executable hash against the candidate's packaged SELF.
-5. Launch the title and preserve its matching runtime log if you encounter a problem.
+2. Select the VPK in VitaShell and confirm installation.
+3. If checking the installed executable, compare it to the **eboot.bin** hash above.
+4. Launch the title and preserve its matching runtime log if you encounter a problem.
 
 ## Optional FTP upload
 

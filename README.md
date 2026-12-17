@@ -1,72 +1,43 @@
+<img align="right" src="docs/media/brand/renegade-vita-icon.png" width="82" alt="Renegade Vita insignia">
+
 # Renegade Vita
 
-![Renegade Vita R/V insignia and LiveArea banner](docs/media/brand/renegade-vita-banner.png)
+Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port of the original EA/Westwood engine. This is an experimental campaign build, not a finished game release.
 
-**[Download A3.5-dev265 for Vita and PSTV](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk)** · [Release notes and SHA-256](docs/releases/A3.5-dev265.md) · [Installation](docs/INSTALLING.md) · [Controls](docs/CONTROLS.md) · [Project site](https://thegh0stship.github.io/RenegadeVita/)
+**[Download A3.5-dev265 · VPK · 5.73 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev265.md)
 
-This experimental native ARM port runs the original EA/Westwood engine.
-It is not a finished game release. Back up existing saves and supply your
-own complete retail data. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
-uses a smaller data set that cannot run the full port.
+> **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
-## Where the port stands
+## Get playing
 
-| Build | What was observed |
+1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev265/RenegadeVita-A3.5-dev265.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.
+2. Copy your complete PC `Data` folder to `ux0:data/renegade/retail/Data/`. Put both [loose fonts](docs/INSTALLING.md#filesystem-boundary) **one folder above Data**. Stock Steam files work without TT or W3DHub.
+3. Install the VPK in VitaShell. Launch Renegade Vita and choose Single Player. Use **Triangle** to interact, including when a ladder prompt says E.
+
+[Controls](docs/CONTROLS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Report a problem](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose)
+
+## How far can I play?
+
+On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)**. The rest of the campaign is unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
+
+| Build | What we verified |
 | --- | --- |
-| **Dev265 • latest download** | **Physical Vita reached M02 Armored Assault.** The tester completed M13 and M01, entered M02 and made a quicksave in one run. [Hardware results](reports/DEV265_PHYSICAL_CAMPAIGN.md) |
-| **Dev259 • physical Vita** | New Campaign completed M13, played the cinematic and reached M01 gameplay. After the player died and returned to the menu, Quit needed manual LiveArea closure. |
-| **A3.1.4 • accepted baseline** | Bounded physical M00 evidence. Full campaign progression and sustained performance remain open. |
+| [Dev265 · public download](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |
+| [Dev269 · campaign test](reports/DEV269_PHYSICAL_CAMPAIGN.md) | Loaded M02 from a quicksave. Frame spikes and intermittent silence persisted. |
+| [Dev282 · development](reports/DEV282_PHYSICAL_STARTUP.md) | Both opening movies, menu activation and clean Quit on Vita. [Squad movement and cover](reports/DEV282_SQUAD_MOVEMENT.md) have host tests only. |
 
-Dev265 corrects the medium tank's middle-distance gun material and tank
-explosion model lookup. It also changes audio mixing during file reads,
-restores Quit confirmation, adjusts death dialogs and adds controller hints.
-See the [test results](reports/DEV265_TANK_EFFECTS.md) and
-[physical frame times](reports/DEV265_PHYSICAL_CAMPAIGN.md).
-
-**Still under investigation** — frame spikes, audio dropouts and balance,
-waterfall visibility, M02 completion and later campaign progression.
-Please [report issues](https://github.com/TheGh0stShip/RenegadeVita/issues/new) with the build, mission,
-camera view and steps. Leave private data and game files out of reports.
-
-### Earlier Vita3K captures
-
-The [Dev204 LiveArea screenshot](docs/media/vita3k/dev204-livearea.png) is a
-real emulator capture. The R/V mark and version stamp are project-authored
-artwork, not a retail game logo.
-
-[![Dev204 Renegade Vita LiveArea in Vita3K](docs/media/vita3k/dev204-livearea.png)](docs/media/vita3k/dev204-livearea.png)
-
-These are unaltered window captures, not physical Vita framebuffer evidence.
-Dev202 entered `Skirmish00.mix` through the original Practice menu. The
-[35-second Vita3K recording](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev202/dev202-practice-vita3k-silent.mp4)
-shows a short movement check; it has **no audio track** and does not prove
-complete Practice gameplay or performance acceptance. The Dev200 images below
-show an earlier live RenCorner purchase, not Dev202 multiplayer gameplay.
-
-| Dev202 main menu | Dev202 Practice loading | Dev202 Practice spawn |
-| --- | --- | --- |
-| [![Dev202 original main menu](docs/media/vita3k/dev202-main-menu.png)](docs/media/vita3k/dev202-main-menu.png) | [![Dev202 original Practice loading screen](docs/media/vita3k/dev202-practice-loading.png)](docs/media/vita3k/dev202-practice-loading.png) | [![Dev202 Skirmish00 Practice gameplay](docs/media/vita3k/dev202-practice-gameplay.png)](docs/media/vita3k/dev202-practice-gameplay.png) |
-
-| Dev200 RenCorner purchase | Dev200 server response |
-| --- | --- |
-| [![Dev200 original RenCorner purchase dialog](docs/media/vita3k/dev200-rencorner-purchase-dialog.png)](docs/media/vita3k/dev200-rencorner-purchase-dialog.png) | [![Dev200 purchase request granted in RenCorner](docs/media/vita3k/dev200-rencorner-purchase-response.png)](docs/media/vita3k/dev200-rencorner-purchase-response.png) |
-
-| Evidence area | Current state |
-| --- | --- |
-| Accepted physical baseline | **A3.1.4**: native startup, original M00 world/session lifecycle, player/camera ownership, and clean exit. |
-| Dev197 build | Canonical host/ARM/ELF/SELF/VPK validation passed. Bounded M13 save reload and EVA exit-to-menu passed in Vita3K and physical PSTV, with matching runtime logs and installed SELF hash. |
-| Dev202 build | Fast ARM ELF/SELF/VPK, 177 focused tests, package identity and Vita3K install/readback passed. Practice selected `Skirmish00.mix`, showed original loading backdrop 96, rendered gameplay and accepted brief movement input. This is not a canonical or physical acceptance run. |
-| Dev204 build | Fast ARM package and Vita3K install/readback passed. The original icon, background, gate and version stamp were visible in Vita3K. Gameplay was not retested; physical LiveArea appearance remains pending. |
-| Dev200/201 multiplayer | Dev200 joined Glacier and received an original successful purchase response. Dev201 joined Skatepark after map rotation. The client requested `PS Vita`; public name normalization remains unresolved. |
-| Remaining multiplayer work | Full Practice play, bots/objectives and transitions remain unverified; Dev201 player-name formatting and Glacier ice texture also need visual confirmation. Combat, vehicles, death/respawn, chat, round transitions, and sustained performance are not accepted. |
-| Campaign | Dev265 reached Armored Assault on Vita. Full campaign progression and sustained performance remain open. |
-| Visual evidence | The gallery below is historical. Emulator captures and historical physical stills do not establish current physical acceptance or stable 60 FPS. |
-
-Read the concise [current status](docs/CURRENT_STATUS.md) before treating any candidate as playable. The durable engineering record is in [reports/PORT_STATUS.md](reports/PORT_STATUS.md); it distinguishes host, Vita3K, and physical-Vita evidence.
+A3.1.4 remains the accepted M00 baseline. [Current status](docs/CURRENT_STATUS.md) separates release features, development changes and hardware results. [Multiplayer](docs/MULTIPLAYER.md) is experimental.
 
 ## Visual evidence, honestly presented
 
-The [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) now indexes all 108 numbered builds with captures identified in the archive audit, plus A3.1. It includes recovered campaign, multiplayer, menu, and loading images through Dev206, with physical PS Vita, PSTV, and Vita3K evidence labeled separately. Black-buffer diagnostics are linked without presenting them as gameplay. Each recovered image has provenance and a checksum; screenshots do not establish gameplay or performance acceptance. Dev87's recorder-derived stills remain failure-context evidence, not acceptance proof.
+[![Dev202 Practice gameplay in Vita3K](docs/media/vita3k/dev202-practice-gameplay.png)](https://thegh0stship.github.io/RenegadeVita/#footage)
+
+*Historical Dev202 Practice capture in Vita3K.* [Physical Vita footage and emulator clips](https://thegh0stship.github.io/RenegadeVita/#footage) · [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) · [Capture methods](docs/EVIDENCE.md)
+
+<details>
+<summary>Earlier Vita captures and diagnostics</summary>
+
+The archive covers 108 numbered builds plus A3.1. The dev87 recorder stills are historical evidence, not acceptance proof.
 
 <table>
 <tr>
@@ -85,42 +56,13 @@ The [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) now
 </tr>
 </table>
 
-Those images are historical, not a same-camera benchmark. A verified post-render VDB capture sequence will replace ad-hoc engine-timed capture for future comparison frames.
+</details>
 
-## Start here
+## Work on the port
 
-- [Quickstart](docs/QUICKSTART.md) — clone and produce a local canonical or fast candidate build.
-- [Installing on Vita](docs/INSTALLING.md) — retail-data boundaries and manual installation safeguards.
-- [Current status](docs/CURRENT_STATUS.md) — Dev265 tests, the physical campaign route and open defects.
-- [Multiplayer](docs/MULTIPLAYER.md) — experimental direct entry, private identity, trusted TLS, and downloaded-asset boundaries.
-- [Evidence and capture policy](docs/EVIDENCE.md) — what images, logs, videos, and builds can and cannot prove.
-- [Historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) — reviewed visual history and complete image manifest.
-- [Historical capture campaign](docs/HISTORICAL_CAPTURE_CAMPAIGN.md) — the no-rebuild plan for comparable in-game frames, held until a physical session is explicitly authorized.
-- [Project identity](docs/BRANDING.md) — original R/V artwork, LiveArea packaging, and version-stamp rules.
-- [Controls](docs/CONTROLS.md) — current mapping and known lifecycle caveat.
-- [Building](docs/BUILDING.md), [development](docs/DEVELOPMENT.md), and [troubleshooting](docs/TROUBLESHOOTING.md) — contributor workflow.
+Start with the [developer quickstart](docs/QUICKSTART.md), then read the [engine architecture](docs/ARCHITECTURE.md), [build guide](docs/BUILDING.md) and [contribution guide](CONTRIBUTING.md). Keep the upstream source pristine. The original engine owns gameplay, AI, physics, rendering decisions and networking.
 
-## Build locally
-
-WSL2 Ubuntu or Linux with VitaSDK is the supported host environment.
-
-```bash
-git clone --recurse-submodules https://github.com/TheGh0stShip/RenegadeVita.git
-cd RenegadeVita
-git submodule update --init --recursive
-RENEGADE_CANDIDATE_LABEL=A3.5-devNN RENEGADE_M00_DEMO=0 bash ./tools/build.sh
-```
-
-`tools/build.sh` is the canonical candidate path. It preserves validation, deterministic staging, ARM package identity, diagnostics, and retail-exclusion checks. A fast build is useful for iteration only; it never substitutes for a canonical candidate or physical proof.
-Replace `devNN` with a new unused candidate number; do not rebuild under the
-published Dev265 identity.
-
-## Project boundaries
-
-- `upstream/CnC_Renegade/` is the pinned official released source and stays pristine.
-- `port/` holds Vita boundaries, compatibility work, renderer/audio providers, validation, and deterministic staging patches.
-- `staging/` is generated; do not edit it as the source of record.
-- `reports/` holds durable evidence and status. Generated build outputs, logs, raw captures/videos, dumps, retail data, saves, and credentials are excluded from Git.
+[Changelog](CHANGELOG.md) · [Roadmap](reports/MILESTONE_ROADMAP.md) · [Open issues](https://github.com/TheGh0stShip/RenegadeVita/issues) · [Versioning](VERSIONING.md)
 
 ## License and retail data
 

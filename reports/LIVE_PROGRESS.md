@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev323 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Two complete assisted [M11 finale routes](campaign/M11_READINESS.md) passed
+through Petrova, the keycard, Sydney's original rally choices, all four missile
+silo lifts, the console, mission success, Score dialog, finale-movie boundary,
+terminal reset and main-menu return. Two active-escort save/reload runs restored
+Sydney's identity, action, observers, health and exact position and then reached
+the same victory. An ASan build completed the route without an address error;
+LeakSanitizer remains unavailable under the traced execution wrapper and is not
+claimed. Dev318 remains the latest ARM/Vita3K package and dev306 the physical
+baseline. Next retain the evidence and continue campaign/mode closure; M11
+visual and physical acceptance remain open.
+
 ## Dev322 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

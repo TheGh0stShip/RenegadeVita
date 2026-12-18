@@ -1,5 +1,50 @@
 # M11 readiness (final campaign mission)
 
+## Dev323 integrated host evidence · 2026-12-18
+
+Evidence class: assisted original-engine host runtime using the unchanged local
+Steam retail data at `D:\SteamLibrary\steamapps\common\Command & Conquer
+Renegade`. This is not a Vita3K launch, visual verdict or physical-Vita result.
+
+The opt-in `A31_HOST_M11_ROUTE` driver moves only Havoc through authored zones,
+damages the original Petrova actor, grants her real dropped keycard and keeps
+Havoc with Sydney on each moving lift. Mission11 remains the owner of objective
+state, conversations, cinematics, Sydney AI/actions, elevators, console sequence
+and `Mission_Complete`.
+
+- Two fresh routes reached Petrova's original midtro, boss death, Sydney's
+  release, both random third-rally branches, all four silo lifts, missile-console
+  actions and mission success. The original Score dialog, `R_Finale.bik`
+  provider boundary, terminal campaign reset and main-menu return also passed.
+- Two isolated checkpoint runs saved during Sydney's second rally and reloaded
+  in-process. Sydney retained object id 100644, action 39, two observers, 100
+  health and exact position before completing the finale.
+- Five M11 host contracts pass. A distinct ASan-linked build completed 8,929
+  frames without an address-safety report. LeakSanitizer aborted only after a
+  successful mission because the execution wrapper uses ptrace; leak acceptance
+  is therefore unavailable, not passed.
+- A false lift-stall diagnosis was rejected. The first probe teleported Havoc
+  above a moving car while leaving him attached as a rider. The accepted driver
+  clears stale carrier state only before synthetic lower-zone jumps and then
+  physically rides each car. Original `AnimCollisionManager` behavior is
+  unchanged.
+
+Retained acceptance logs and hashes:
+
+| Route | Log SHA-256 | Save SHA-256 |
+| --- | --- | --- |
+| `build/dev323-ci-m11-ride-route-16-Lcv35q/host.log` | `78a6a3f6e9629b4346d2d059f2a7abb4dd38c1e5cc00bd809bb76d89b85cfcc1` | — |
+| `build/dev323-ci-m11-repeat-16-3MS2x1/host.log` | `199208c886a89184acf0ce9d5e2d5be10fb562ed53a6d8b4f14cf78ef78e42cf` | — |
+| `build/dev323-ci-m11-checkpoint2-16-HaMRn7/host.log` | `1fd6f4a43b11624f90178bd55de4ab7a7a5d3b158af727b401a8bdc1aaa266b4` | `1d48d6e0a8a7ce184ebdde16783925fbcc6c6941a653a718c217992cac2d196e` |
+| `build/dev323-ci-m11-checkpoint-repeat-16-G0CKlL/host.log` | `7f1a68badb1ba5fb06c255d466aa38d2f24e488a406fab418ff8be1047b7e031` | `b23f029493a9b163f5d2d47dd4b81390f5342d8bf81a6df1ea6b7a4a3762eb42` |
+| `build/dev323-ci-m11-asan-noleak-16-ikttBY/host.log` | `f534a8ece433f2ca10beab055d2fb26a5b58948dd0989c4e019a6d0b85ac1030` | — |
+
+Physical rendering, input feel, audio continuity, memory high-water and campaign
+completion on Vita remain open. Dev318 is still the latest packaged ARM/Vita3K
+candidate; dev306 is still the last physical baseline.
+
+## Earlier source-only baseline
+
 Evidence class: source inspection of `staging/scripts/Mission11.cpp` plus
 read-only retail-data checks against the Vita3K copy of the unchanged retail
 `Data/`. No build, no Vita3K launch, no physical run. Physical completion is

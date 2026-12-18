@@ -157,6 +157,7 @@
 #include "m08_raveshaw_probe.h"
 #include "m09_mobius_probe.h"
 #include "m10_base_probe.h"
+#include "m11_finale_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1418,6 +1419,10 @@ int main(int argc, char **argv)
 	const bool m10_reload = m10_base && !strcmp(m10_base, "checkpoint");
 	if (m10_base && (stricmp(requested_level_mix, "M10.mix") || campaign_auto ||
 		(m10_reload ? !campaign_resume : strcmp(m10_base, "1") || !campaign_handoff))) return 2;
+	const char *m11_route = getenv("A31_HOST_M11_ROUTE");
+	const bool m11_reload = m11_route && !strcmp(m11_route, "checkpoint");
+	if (m11_route && (stricmp(requested_level_mix, "M11.mix") ||
+		(m11_reload ? !campaign_resume : strcmp(m11_route, "1") || !campaign_finale))) return 2;
 	const bool live_handoff = rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
@@ -1579,7 +1584,9 @@ int main(int argc, char **argv)
 		const bool save_mobius = m09_reload && cycle == 1;
 		const bool run_m10_base = m10_base && (m10_reload || cycle == 1);
 		const bool save_m10_base = m10_reload && cycle == 1;
-		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base;
+		const bool run_m11_finale = m11_route && (m11_reload || cycle == 1);
+		const bool save_m11_finale = m11_reload && cycle == 1;
+		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2339,6 +2346,8 @@ int main(int argc, char **argv)
 			static M08RaveshawProbe raveshaw_probe;
 			static M09MobiusProbe mobius_probe;
 			static M10BaseProbe m10_base_probe;
+			static M11FinaleProbe m11_finale_probe;
+			const unsigned m11_offset = m11_reload && cycle == 2 ? m11_finale_probe.saved_frame : 0U;
 			const unsigned m10_offset = m10_reload && cycle == 2 ? m10_base_probe.saved_frame : 0U;
 			const unsigned m09_offset = m09_reload && cycle == 2 ? mobius_probe.saved_frame : 0U;
 			const unsigned m08_offset = m08_reload && cycle == 2 ? raveshaw_probe.saved_frame : 0U;
@@ -2347,7 +2356,8 @@ int main(int argc, char **argv)
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_m10_base ?
+			unsigned target_frames = run_m11_finale ?
+				(save_m11_finale ? 60000U : 120000U - m11_offset) : run_m10_base ?
 				(save_m10_base ? 224U : (m10_reload ? 2000U - m10_offset : 30000U)) : run_mobius ?
 				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
 				(save_raveshaw ? (m08_midtro_save ? 3500U : 6600U) : 9000U - m08_offset) :
@@ -2401,6 +2411,14 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_m11_finale && ((m11_offset && !complete_frames && !m11_finale_probe.Checkpoint(false)) ||
+					!m11_finale_probe.Step(m11_offset + complete_frames, damage_probe.attacker_id))) {
+					Print_Number("m11_failure_frame", m11_offset + complete_frames);
+					passed = false;
+					break;
+				}
+				if (save_m11_finale && m11_finale_probe.Ready_To_Save())
+					target_frames = complete_frames + 1U;
 				if (run_m10_base && ((m10_offset && !complete_frames && !m10_base_probe.Checkpoint(false)) ||
 					!m10_base_probe.Step(m10_offset + complete_frames, damage_probe.attacker_id))) {
 					Print_Number("m10_failure_frame", m10_offset + complete_frames);
@@ -2512,13 +2530,14 @@ int main(int argc, char **argv)
 				// Finish rendering the win frame and let the campaign consume it.
 				if (save_evac && rope && evac_probe.rope_start)
 					target_frames = evac_probe.rope_start + 45;
-				if (cathedral || run_chateau || run_evac || run_m10_base) {
+				if (cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
 					// M10's probe observes the original completion at the start of the
 					// following frame. Do not stop on the win frame before it can record
 					// that result; failures still terminate immediately.
 					if (result.star_killed_observed ||
-						(result.completion_observed && (!run_m10_base || m10_base_probe.victory)))
+						(result.completion_observed && (!run_m10_base || m10_base_probe.victory) &&
+							(!run_m11_finale || m11_finale_probe.victory)))
 						target_frames = complete_frames + 1U;
 				}
 				if (watch_rescue && rescue_probe.success) target_frames = complete_frames + 1U;
@@ -2790,6 +2809,11 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (save_m11_finale) {
+				m11_finale_probe.saved_frame = complete_frames;
+				passed = passed && complete_frames == target_frames && m11_finale_probe.Checkpoint(true);
+			} else if (run_m11_finale)
+				passed = passed && m11_finale_probe.Passed(m11_offset + complete_frames);
 			if (save_m10_base) {
 				m10_base_probe.saved_frame = complete_frames;
 				passed = passed && complete_frames == target_frames && m10_base_probe.Checkpoint(true);

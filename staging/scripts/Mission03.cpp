@@ -1101,6 +1101,7 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 		{
 			ActionParamsStruct params;
 			params.Set_Basic(this, 100, 40);
+			params.MovePathfind = false;
 			params.Set_Movement(Vector3(-58.0f, 222.0f, -1.120f), 0.5f, 5.0f);
 			Commands->Action_Goto(obj, params);
 			return;
@@ -1116,6 +1117,7 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 		
 		ActionParamsStruct params;
 		params.Set_Basic(this, 90, GUNBOAT_ACTION);
+		params.MovePathfind = false;
 		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_Destroy")))
 		{
 			Commands->Destroy_Object(obj);
@@ -1164,6 +1166,7 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 		{
 			ActionParamsStruct params;
 			params.Set_Basic(this, 90, GUNBOAT_ACTION);
+			params.MovePathfind = false;
 			if (state == STATE_IN_TRANSIT)
 			{
 				if (last_state == STATE_AT_BEACH)

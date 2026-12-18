@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev310 · 2026-12-18
+
+The M03 gunboat reached both destinations in an assisted host run.
+Normal progression, cannon destruction, withdrawal and physical behavior
+remain unverified. No hardware deployment occurred.
+
 ## Dev309 · 2026-12-18
 
 Dev306 verified both navigator jumps on hardware using Start. Dev309

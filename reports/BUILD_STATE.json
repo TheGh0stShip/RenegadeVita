@@ -1,4 +1,16 @@
 {
+  "dev310_20261218": {
+    "candidate": "A3.5-dev310",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "host": "M03_BOTH_CANNON_TRIGGERS_PASS_AND_ASSISTED_ROUTE_ARRIVALS_PASS",
+    "primary": 568,
+    "supplemental": 32,
+    "arm_steps": 697,
+    "self_sha256": "9d3655b741923c108cdd1a57021834eaa40229bef4ad0ef17264bd47c55e41b5",
+    "elf_sha256": "be8636b9430e28c525946d37f90881ec61c8f00612995e4028bca08edcd42c4b",
+    "vpk_sha256": "b512c871a110bda553f5b6781e7dfbaa2ac15454e9512b8dad1306378679a9ba"
+  },
   "dev309_20261218": {
     "candidate": "A3.5-dev309",
     "physical": "NOT_DEPLOYED",

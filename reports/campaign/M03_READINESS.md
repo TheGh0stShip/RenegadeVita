@@ -1,5 +1,43 @@
 # M03 readiness: source and retail-data trace
 
+## Dev310 offshore navigation
+
+At a fixed 16 ms step, entering Steam zone 1100000 on dev309 issued a
+village order at frame 240. At frame 241 the boat was inactive with
+pathfinding enabled and about 252 units remaining. It was still inactive
+at frame 299. No callback reason was captured. Created and Timer_Expired
+already use direct steering. Custom and Action_Complete now use it for
+the same offshore routes, including withdrawal. Speeds, priorities, timer
+cadence and destinations are unchanged. The staged callback fixture
+failed before this change and passed afterward.
+
+Host CAMPAIGN_RESUME with M03.mix, A31_HOST_REPLAY_FRAME_MS=16,
+A31_HOST_M03_ROUTES=1 and A31_HOST_M03_GUNBOAT=1 places the player inside
+the village zone and lets ScriptZone dispatch Entered. After the reload
+the village order is still active. The player then enters cannon zone
+1100001 or, with A31_HOST_M03_ALT_CANNON=1, zone 1100014. Both runs kept
+the new order active through the next frame and a target death, and the
+boat closed distance by frame 599. Neither run refilled health. Logs in
+build/dev310-ci under route-16-arHXD9 (before), route-16-9a39qE and
+alternate-16-nooqmd (after).
+
+For longer travel use A31_HOST_M03_ROUTES=1 and A31_HOST_M03_ARRIVALS=1
+at 32 ms without the induced target kills. The boat reached the village
+at post-load frame 1800. The stationary player died at frame 87, so
+the next trigger could not fire in arrival-32-wdCERM.
+
+With A31_HOST_M03_ROUTE_REFILL=1 the host replenishes a living player's
+health only after reload. At 32 ms in refill-32-7MOiVY the player died
+before saving. At 16 ms in refill-16-wTu5VJ health and shield restored
+at 100 and 70. The engine steered the boat within three units of the
+village destination on frame 4067. The probe then placed the player in
+zone 1100001. The boat reached the cannon destination on frame 7047.
+All 9375 post-load frames ran under host sanitizers with 451 refills.
+This verifies navigation only. No forced movement of the boat or direct
+script calls were used. The ARM package contains no host probes.
+Canonical log in local-builder/logs/a35-dev310-20261218-092303-build.log.
+The build reused the dev211 validation log. Route tests used fresh links.
+
 ## Dev309 gunboat event dispatch
 
 Steam M03 has four RMV_Trigger_Killed bindings to 1100003 with 7000,7000.

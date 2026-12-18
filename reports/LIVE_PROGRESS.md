@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev310 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+The [M03 gunboat](campaign/M03_READINESS.md) now uses direct offshore
+steering on both route legs. Both cannon entrances passed short host
+runs. The full navigation test needed player health refills after reload.
+The ARM build and Vita3K install passed. Dev306 remains on the physical
+Vita. Normal campaign progression and the cannon outcome remain open.
+
 ## Dev309 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

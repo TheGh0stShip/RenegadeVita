@@ -19,6 +19,7 @@ using ActionCompleteReason = int;
 struct GameObject {} obj;
 struct Vector3 { Vector3(float,float,float) {} };
 struct ActionParamsStruct {
+    bool MovePathfind = true;
     int destination = -1, id = -1;
     void Set_Basic(void *, int, int action) { id = action; }
     void Set_Movement(int point, float, int) { destination = point; }
@@ -29,6 +30,7 @@ struct Recorder {
     void Action_Reset(GameObject *, int) { ++resets; }
     void Destroy_Object(GameObject *) { ++destroyed; }
     void Action_Goto(GameObject *, ActionParamsStruct p) {
+        assert(!p.MovePathfind);
         ++moves;
         destination = p.destination;
     }

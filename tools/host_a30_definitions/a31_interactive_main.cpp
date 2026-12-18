@@ -1378,7 +1378,10 @@ int main(int argc, char **argv)
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const bool move_m03 = getenv("A31_HOST_M03_STRAFE") != NULL;
 	const bool gunboat_m03 = getenv("A31_HOST_M03_GUNBOAT") != NULL;
-	if (gunboat_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
+	const bool routes_m03 = getenv("A31_HOST_M03_ROUTES") != NULL;
+	const bool arrivals_m03 = getenv("A31_HOST_M03_ARRIVALS") != NULL;
+	if (arrivals_m03 && (!routes_m03 || trace_m03)) return 2;
+	if ((gunboat_m03 || routes_m03) && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	if (move_m03 && !trace_m03) return 2;
 	if (trace_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	// The original intro chains three conversation actions into objectives
@@ -2241,7 +2244,12 @@ int main(int argc, char **argv)
 			bool m03_finished_alive = false;
 			Vector3 m03_origin(0, 0, 0);
 			bool m03_moved = false;
-			const unsigned target_frames = trace_m03 && cycle == 2U ?
+			float route_initial_distance = 0;
+			unsigned arrival_route = 1;
+			unsigned route_refills = 0;
+			const bool follow_boat = arrivals_m03 && cycle == 2U;
+			const unsigned target_frames = follow_boat ? 150000U / HostReplayFrameMilliseconds :
+				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
 				practice_soak ? 3600U : practice_round ? 600U :
 				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
@@ -2282,6 +2290,21 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				// Isolate navigation from stationary player deaths after reload.
+				// Never applied to the cycle that writes the checkpoint.
+				if (follow_boat && getenv("A31_HOST_M03_ROUTE_REFILL")) {
+					auto *player = CombatManager::Get_The_Star();
+					auto *defense = player ? player->Get_Defense_Object() : nullptr;
+					if (defense && defense->Get_Health() > 0 && defense->Get_Health() < defense->Get_Health_Max()) {
+						defense->Set_Health(defense->Get_Health_Max());
+						++route_refills;
+					}
+				}
+				if (routes_m03 && !follow_boat && complete_frames == 240U && !Enter_M03_Route_Zone(cycle)) {
+					Print("m03_route_zone_found", false);
+					passed = false;
+					break;
+				}
 				if (move_m03 && cycle == 2U) {
 					extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
 					const unsigned elapsed = complete_frames * HostReplayFrameMilliseconds;
@@ -2307,6 +2330,22 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (follow_boat && arrival_route <= 2 && M03_Boat_Arrived(arrival_route, complete_frames)) {
+					++arrival_route;
+					if (arrival_route == 2 && !Enter_M03_Route_Zone(2)) {
+						Print("m03_cannon_zone_available", false);
+						passed = false;
+						break;
+					}
+				}
+				if (routes_m03 && !follow_boat && ((cycle == 2 && complete_frames == 15U) ||
+					complete_frames == 240U || complete_frames == 241U ||
+					complete_frames == 299U || complete_frames == 599U) &&
+					!Check_M03_Route(complete_frames < 240U ? 1U : cycle, complete_frames, route_initial_distance)) {
+					Print("m03_route_order", false);
+					passed = false;
+					break;
+				}
 				if (gunboat_m03 && complete_frames == 299U && !Probe_M03_Gunboat(cycle)) {
 					Print("m03_gunboat_order_preserved", false);
 					passed = false;
@@ -2549,6 +2588,11 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (follow_boat) {
+				Print_Number("m03_route_health_refills", route_refills);
+				Print("m03_both_arrivals", arrival_route == 3);
+				passed = passed && arrival_route == 3;
+			}
 			if (campaign_restart) passed = passed && restarted && combat_mode->Is_Active();
 			if (skirmish_smoke) {
 				int soldiers = 0;

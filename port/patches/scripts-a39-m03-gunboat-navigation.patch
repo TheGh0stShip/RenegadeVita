@@ -1,0 +1,16 @@
+Use the same direct steering as Created and Timer_Expired for offshore
+route orders, their second legs, and withdrawal.
+--- a/Mission03.cpp
++++ b/Mission03.cpp
+@@ -1103,2 +1103,3 @@
+ 			params.Set_Basic(this, 100, 40);
++			params.MovePathfind = false;
+ 			params.Set_Movement(Vector3(-58.0f, 222.0f, -1.120f), 0.5f, 5.0f);
+@@ -1118,2 +1119,3 @@
+ 		params.Set_Basic(this, 90, GUNBOAT_ACTION);
++		params.MovePathfind = false;
+ 		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_Destroy")))
+@@ -1166,2 +1168,3 @@
+ 			params.Set_Basic(this, 90, GUNBOAT_ACTION);
++			params.MovePathfind = false;
+ 			if (state == STATE_IN_TRANSIT)

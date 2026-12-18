@@ -1,0 +1,24 @@
+Bigguns2 frame zero already ordered the boat to withdraw at priority 100.
+Stop only the priority 90 combat order when the subsequent kill arrives.
+--- a/Mission03.cpp
++++ b/Mission03.cpp
+@@ -917,3 +917,5 @@
+ 			{
+-				Commands->Start_Timer(obj, this, 2.0f, ORCA_TIMER);			
++				// The cannon owns the strike timer even when the player is far away.
++				Commands->Enable_Hibernation(obj, false);
++				Commands->Start_Timer(obj, this, 2.0f, ORCA_TIMER);
+ 			}
+@@ -1096,3 +1098,4 @@
+ 			cannon_killed = true;
+-			Commands->Action_Reset (obj, 100);
++			// Preserve the priority 100 withdrawal issued by Bigguns2.
++			Commands->Action_Reset (obj, 90);
+ 		}
+@@ -1101,4 +1104,6 @@
+ 		{
+ 			ActionParamsStruct params;
++			// The Orca cinematic destroys the gun without a Killed callback.
++			cannon_killed = true;
+ 			params.Set_Basic(this, 100, 40);
+ 			params.MovePathfind = false;

@@ -20,17 +20,21 @@ struct GameObject {} obj;
 struct Vector3 { Vector3(float,float,float) {} };
 struct ActionParamsStruct {
     bool MovePathfind = true;
-    int destination = -1, id = -1;
-    void Set_Basic(void *, int, int action) { id = action; }
+    int destination = -1, id = -1, priority = 0;
+    void Set_Basic(void *, int p, int action) { id = action; priority = p; }
     void Set_Movement(int point, float, int) { destination = point; }
     void Set_Movement(Vector3, float, float) { destination = 40; }
 };
 struct Recorder {
     int moves = 0, resets = 0, destroyed = 0, destination = -1;
-    void Action_Reset(GameObject *, int) { ++resets; }
+    int priority = 0;
+    void Action_Reset(GameObject *, int p) {
+        if (p >= priority) { ++resets; priority = 0; }
+    }
     void Destroy_Object(GameObject *) { ++destroyed; }
     void Action_Goto(GameObject *, ActionParamsStruct p) {
         assert(!p.MovePathfind);
+        priority = p.priority;
         ++moves;
         destination = p.destination;
     }
@@ -72,8 +76,13 @@ int main() {
     assert(recorder.destination == 22 && boat.state == Boat::STATE_AT_CANNON);
     send(CANNON_KILLED,0);
     assert(boat.cannon_killed && recorder.resets == 1 && recorder.moves == 4);
+    // The Orca cinematic destroys the cannon without calling Killed.
+    boat.cannon_killed = false;
     send(8000,8000);
-    assert(recorder.moves == 5 && recorder.destination == 40);
+    assert(boat.cannon_killed && recorder.moves == 5 && recorder.destination == 40);
+    // Direct kill runs Bigguns2 frame zero before the cannon's reset.
+    send(CANNON_KILLED,0);
+    assert(recorder.resets == 1 && recorder.priority == 100);
     send(2000,3);
     assert(recorder.destroyed == 1 && recorder.moves == 5);
 }

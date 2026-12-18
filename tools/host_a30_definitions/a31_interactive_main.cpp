@@ -1380,6 +1380,12 @@ int main(int argc, char **argv)
 	const bool gunboat_m03 = getenv("A31_HOST_M03_GUNBOAT") != NULL;
 	const bool routes_m03 = getenv("A31_HOST_M03_ROUTES") != NULL;
 	const bool arrivals_m03 = getenv("A31_HOST_M03_ARRIVALS") != NULL;
+	const char *cannon_mode = getenv("A31_HOST_M03_CANNON");
+	const bool direct_cannon = cannon_mode && !strcmp(cannon_mode, "direct");
+	const bool save_strike = cannon_mode && !strcmp(cannon_mode, "orca-save");
+	if (cannon_mode && ((!direct_cannon && !save_strike && strcmp(cannon_mode, "orca")) ||
+		!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix") ||
+		(routes_m03 && (!arrivals_m03 || save_strike)) || trace_m03 || gunboat_m03)) return 2;
 	if (arrivals_m03 && (!routes_m03 || trace_m03)) return 2;
 	if ((gunboat_m03 || routes_m03) && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	if (move_m03 && !trace_m03) return 2;
@@ -2248,7 +2254,10 @@ int main(int argc, char **argv)
 			unsigned arrival_route = 1;
 			unsigned route_refills = 0;
 			const bool follow_boat = arrivals_m03 && cycle == 2U;
-			const unsigned target_frames = follow_boat ? 150000U / HostReplayFrameMilliseconds :
+			M03CannonProbe cannon_probe;
+			const bool test_cannon = cannon_mode && cycle == 2U;
+			const unsigned target_frames = test_cannon ? (follow_boat ? 210000U : 36000U) / HostReplayFrameMilliseconds :
+				follow_boat ? 150000U / HostReplayFrameMilliseconds :
 				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
 				practice_soak ? 3600U : practice_round ? 600U :
@@ -2292,13 +2301,22 @@ int main(int argc, char **argv)
 				damage_probe.frame = complete_frames + 1U;
 				// Isolate navigation from stationary player deaths after reload.
 				// Never applied to the cycle that writes the checkpoint.
-				if (follow_boat && getenv("A31_HOST_M03_ROUTE_REFILL")) {
+				if ((follow_boat || test_cannon) && getenv("A31_HOST_M03_ROUTE_REFILL")) {
 					auto *player = CombatManager::Get_The_Star();
 					auto *defense = player ? player->Get_Defense_Object() : nullptr;
 					if (defense && defense->Get_Health() > 0 && defense->Get_Health() < defense->Get_Health_Max()) {
 						defense->Set_Health(defense->Get_Health_Max());
 						++route_refills;
 					}
+				}
+				// Save with one second left on the original two-second Orca timer.
+				const bool hit_cannon = save_strike ?
+					cycle == 1U && complete_frames + 1000U / HostReplayFrameMilliseconds == target_frames :
+					test_cannon && !follow_boat && complete_frames == 60U;
+				if (hit_cannon && !cannon_probe.Trigger(direct_cannon)) {
+					Print("m03_cannon_target_found", false);
+					passed = false;
+					break;
 				}
 				if (routes_m03 && !follow_boat && complete_frames == 240U && !Enter_M03_Route_Zone(cycle)) {
 					Print("m03_route_zone_found", false);
@@ -2330,8 +2348,18 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (test_cannon && !cannon_probe.Observe(complete_frames, direct_cannon, complete_frames + 1U == target_frames, follow_boat)) {
+					Print("m03_cannon_withdrawal", false);
+					passed = false;
+					break;
+				}
 				if (follow_boat && arrival_route <= 2 && M03_Boat_Arrived(arrival_route, complete_frames)) {
 					++arrival_route;
+					if (test_cannon && arrival_route == 3 && !cannon_probe.Trigger(direct_cannon)) {
+						Print("m03_cannon_target_found", false);
+						passed = false;
+						break;
+					}
 					if (arrival_route == 2 && !Enter_M03_Route_Zone(2)) {
 						Print("m03_cannon_zone_available", false);
 						passed = false;
@@ -2588,6 +2616,7 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (test_cannon) Print_Number("m03_cannon_health_refills", route_refills);
 			if (follow_boat) {
 				Print_Number("m03_route_health_refills", route_refills);
 				Print("m03_both_arrivals", arrival_route == 3);

@@ -2,6 +2,68 @@
 #include "action.h"
 #include "scriptevents.h"
 
+// Test the two retail Bigguns cinematics through real damage callbacks.
+struct M03CannonProbe {
+	bool withdrawing = false;
+	bool arrived = false;
+	float initial_distance = 0;
+
+	bool Trigger(bool direct) {
+		return direct ? Hit(1100002) : Hit(300058) && Hit(300059);
+	}
+
+	bool Hit(int id) {
+		auto *obj = GameObjManager::Find_ScriptableGameObj(id);
+		auto *unit = obj ? obj->As_DamageableGameObj() : nullptr;
+		auto *player = CombatManager::Get_The_Star();
+		if (!unit || !player || unit->Get_Defense_Object()->Get_Health() <= 0) return false;
+		printf("a31.m03_hit id=%d preset=%s\n", id, unit->Get_Definition().Get_Name());
+		const auto &scripts = unit->Get_Observers();
+		for (int i = 0; i < scripts.Count(); ++i) {
+			auto *observer = scripts[i];
+			if (!observer || !observer->Get_Name()) continue;
+			char args[256] = {};
+			if (!strcmp(observer->Get_Name(), "M00_Trigger_When_Killed_RMV"))
+				static_cast<ScriptClass *>(observer)->Get_Parameters_String(args, sizeof(args) - 1);
+			printf("a31.m03_binding id=%d name=%s args=%s\n", id, observer->Get_Name(), args);
+		}
+		OffenseObjectClass damage(50000.0f, ArmorWarheadManager::Get_Warhead_Type("STEEL"), player);
+		unit->Apply_Damage(damage);
+		return true;
+	}
+
+	bool Observe(unsigned frame, bool direct, bool last, bool full_route) {
+		auto *obj = GameObjManager::Find_ScriptableGameObj(1100003);
+		auto *boat = obj ? obj->As_SmartGameObj() : nullptr;
+		if (!boat) return false;
+		const auto &params = boat->Get_Action()->Get_Parameters();
+		Vector3 pos;
+		boat->Get_Position(&pos);
+		const Vector3 goal(-58.0f,222.0f,-1.120f);
+		const float distance = (pos - goal).Length();
+		const bool active = boat->Get_Action()->Is_Acting();
+		const bool retreat = active && params.ActionID == 40 && !params.MovePathfind &&
+			(params.MoveLocation - goal).Length() < 0.01f;
+		auto *gun = GameObjManager::Find_ScriptableGameObj(1100002);
+		const bool cannon = gun != nullptr;
+		int status = -1;
+		for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
+			const auto *objective = ObjectiveManager::Get_Objective(i);
+			if (objective && objective->ID == 1006) status = objective->Status;
+		}
+		const bool reached = !arrived && (retreat || withdrawing) && distance <= 5.0f;
+		arrived |= reached;
+		if (frame == 60 || frame == 61 || frame % 300 == 0 || retreat != withdrawing || last || reached)
+			printf("a31.m03_cannon frame=%u cannon=%d asleep=%d status=%d active=%d action=%d retreat=%d distance=%g pos=%g,%g reached=%d\n",
+				frame, cannon, gun && gun->Is_Hibernating(), status, active, params.ActionID, retreat, distance, pos.X, pos.Y, arrived);
+		if (retreat && !withdrawing) initial_distance = distance;
+		withdrawing = retreat;
+		return !last || (!cannon && (full_route ? arrived && distance <= 5.0f && !active :
+			retreat && distance < initial_distance) &&
+			(!direct || status == ObjectiveManager::STATUS_ACCOMPLISHED));
+	}
+};
+
 // Move the host player into a retail zone. Only the engine dispatches Entered.
 static bool Enter_M03_Route_Zone(unsigned route)
 {

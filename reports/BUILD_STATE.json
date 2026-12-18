@@ -1,4 +1,28 @@
 {
+  "dev312_20261218": {
+    "candidate": "A3.5-dev312",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "host": "M03_ASSISTED_LATE_WITHDRAWALS_AND_ORCA_TIMER_RELOAD_PASS_EARLY_ROUTE_SHORT",
+    "primary": 568,
+    "supplemental": 32,
+    "arm_steps": 697,
+    "self_sha256": "f2693cdfb9c63cca18b45572ee72330bf01375901d750192a0d5caa45d16b107",
+    "elf_sha256": "825345ebd95cf431b129ad217c32ef35fedc9e43ed7a0f9cc388f50149b62b3c",
+    "vpk_sha256": "b53a0ed42105c3138464a130dc57cc1a5c7d359b109a7038f48d5c2a5a7cf0b7"
+  },
+  "dev311_20261218": {
+    "candidate": "A3.5-dev311",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "host": "WITHDRAWAL_STARTED_BOTH_PATHS_ORCA_REENGAGED_AFTER_ARRIVAL",
+    "primary": 568,
+    "supplemental": 32,
+    "arm_steps": 697,
+    "self_sha256": "c2913160fe055cca7f1ab5764a212530a47c7a608816fc2960444e516cf08274",
+    "elf_sha256": "d86823ed7b5ddaa0834346d488bf6e5c9aaa5eecc34597ae77a561a750e664bd",
+    "vpk_sha256": "02521141198ad026605ddf14d43095d0e0df887dc2bac5bcf80f9e20aa9ef779"
+  },
   "dev310_20261218": {
     "candidate": "A3.5-dev310",
     "physical": "NOT_DEPLOYED",

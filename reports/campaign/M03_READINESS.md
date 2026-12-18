@@ -1,5 +1,74 @@
 # M03 readiness: source and retail-data trace
 
+## Dev312 withdrawal after both route legs
+
+At 16 ms with CAMPAIGN_RESUME, enable A31_HOST_M03_ROUTES,
+A31_HOST_M03_ARRIVALS and A31_HOST_M03_ROUTE_REFILL. Set A31_HOST_M03_CANNON
+to direct or orca. The host moves the player into authored trigger zones
+and waits for both final boat positions before applying damage. It never
+moves the boat. Direct destruction hit the five-unit exit radius on frame
+9848 and the Orca route on frame 11017. Both boats were idle 4.12 units
+from the goal at frame 13124. Direct destruction credited 1006. The Orca
+run did not display 1006. Logs in build/dev312-ci/late-direct-16-6Swelq
+and late-orca-16-hRlgsp recorded 3684 and 291 player health refills
+respectively after reload. These assisted tests establish scripted travel,
+not survival or ordinary mission completion.
+
+Without the route and refill options, direct, orca and orca-save reproduced
+withdrawal starts at frames 60, 1226 and 1104. The latter saves halfway
+through the strike timer. Early withdrawal still stopped short from the
+beach in all three runs. See build/dev312-ci/fixed-*/host.log. Both
+canonical builds reused the dev211 validation log. All five dev312 runs
+used a freshly linked sanitized host with isolated saves. ARM logs are
+local-builder/logs/a35-dev311-20261218-093358-build.log and
+local-builder/logs/a35-dev312-20261218-094010-build.log.
+
+## Dev311 cannon and withdrawal investigation
+
+Steam M03 supplies two distinct cinematics. In the direct kill path,
+RMV_Test_Big_Gun_Turning attaches X3C_Bigguns2. Test_Cinematic runs its
+frame-zero 2450 event synchronously, ordering withdrawal at priority 100
+before the cannon sends CANNON_KILLED. The gunboat then reset priority
+100, canceling its own withdrawal. In build/dev311-ci/direct-16-NH1YEn
+objective 1006 was accomplished, but action 40 was already inactive on
+frame 60 and the distance grew from 475.628 to 507.819 units. Dev311
+limits the reset to the priority 90 combat order.
+
+The Orca branch uses the two shore SAMs, 300058 and 300059. Both have
+retail kill triggers targeting 1100002 with 2000,2000. With the player
+at the beach the cannon was hibernating from frame 60 through 2249 in
+orca-16-GJJYy2. Its observer timer could not advance. Waking only the
+cannon at frame 61 in wake-16-d6M5cu made X3C_Bigguns issue withdrawal
+at frame 1228. Both diagnostic runs used player health refills. The host
+wake override was removed. Dev311 prevents cannon hibernation only when
+the original two-second strike timer is armed. The cinematic destroys
+the cannon at script frame 500. The Orca path sends 306,1 without the
+direct kill's 306,3, so the test does not require a visible bonus objective.
+
+Fresh host CAMPAIGN_RESUME runs at 16 ms with A31_HOST_M03_CANNON set
+to direct, orca or orca-save all observed the cannon disappear and the
+gunboat move under action 40 without refills or a host wake override.
+Direct destruction credited 1006 and retained withdrawal from frame 60.
+The stationary player died later at frame 1948. Killing both SAMs on
+post-load frame 60 triggered withdrawal on frame 1226. Killing them 62
+frames before saving triggered it at post-load frame 1104. Logs under
+build/dev311-ci in fixed-direct-16-acwfeX, fixed-orca-16-wb6BQw and
+fixed-orca-save-16-NIy9E3. All three runs induce damage from the beach.
+The boat stopped closing distance about 408–414 units short while its
+withdrawal order was active. These tests verify dispatch and initial
+movement only. They do not establish an unobstructed route from the beach.
+
+In extended assisted runs the host entered the retail village and cannon
+zones, waited for both arrivals, then inflicted damage. Both boats reached
+the authored exit radius of five units. Direct destruction left the boat
+idle 4.12 units from the goal in late-16-w8EnoG. In lateorca-16-GZ1OGU
+the boat completed action 40 at frame 11207 but its combat timer then
+reissued action 0. By frame 13124 the boat had sailed back 117.602 units
+from the goal. The first arrival-only assertion missed the regression.
+The Orca cinematic uses Destroy_Object without calling the cannon's Killed
+callback. Dev312 sets the existing saved cannon_killed flag on withdrawal
+and requires the boat to remain idle within the exit radius at the end.
+
 ## Dev310 offshore navigation
 
 At a fixed 16 ms step, entering Steam zone 1100000 on dev309 issued a

@@ -915,7 +915,9 @@ DECLARE_SCRIPT(RMV_Test_Big_Gun_Turning, "")
 			count++;
 			if (count == 2 && Commands->Find_Object(1100003) != NULL)
 			{
-				Commands->Start_Timer(obj, this, 2.0f, ORCA_TIMER);			
+				// The cannon owns the strike timer even when the player is far away.
+				Commands->Enable_Hibernation(obj, false);
+				Commands->Start_Timer(obj, this, 2.0f, ORCA_TIMER);
 			}
 		}
 		if (type == 2450 && param == 2450)
@@ -1094,12 +1096,15 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 		if (type == CANNON_KILLED)
 		{
 			cannon_killed = true;
-			Commands->Action_Reset (obj, 100);
+			// Preserve the priority 100 withdrawal issued by Bigguns2.
+			Commands->Action_Reset (obj, 90);
 		}
 
 		if (type == 8000 && param == 8000)
 		{
 			ActionParamsStruct params;
+			// The Orca cinematic destroys the gun without a Killed callback.
+			cannon_killed = true;
 			params.Set_Basic(this, 100, 40);
 			params.MovePathfind = false;
 			params.Set_Movement(Vector3(-58.0f, 222.0f, -1.120f), 0.5f, 5.0f);

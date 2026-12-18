@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev312 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+Both [M03 cannon outcomes](campaign/M03_READINESS.md) left the boat idle
+inside the withdrawal radius in assisted host runs. The pending Orca strike
+survived reload. Early withdrawal from the beach still stopped short.
+All 697 ARM steps and Vita3K installation passed. Dev306 remains on the
+physical Vita. Next verify where ordinary play can trigger early withdrawal.
+
 ## Dev310 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

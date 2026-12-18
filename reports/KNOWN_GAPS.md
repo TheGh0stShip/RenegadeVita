@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev312 · 2026-12-18
+
+Early cannon destruction induced from the beach left the gunboat 408–414
+units short of the withdrawal goal. Check reachability in normal play
+before altering authored routes. Both assisted late routes reached the
+goal. Full M03 progression and physical verification remain open.
+
 ## Dev310 · 2026-12-18
 
 The M03 gunboat reached both destinations in an assisted host run.

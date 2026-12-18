@@ -1,5 +1,10 @@
 # Known gaps
 
+## Dev297 · 2026-12-17
+
+Late vehicle owners now resolve in offline TT fixtures. Live TT arrival
+order, cross-round replication and physical testing remain open.
+
 ## Dev296 · 2026-12-17
 
 Player vitals, inventory, objectives and script bindings matched at all

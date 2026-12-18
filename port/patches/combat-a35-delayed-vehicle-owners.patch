@@ -1,0 +1,91 @@
+--- a/combat/vehicle.h
++++ b/combat/vehicle.h
+@@ -150,0 +151,1 @@
++	static void Resolve_TT_Object(int id, PhysicalGameObj *object);
+@@ -265,1 +266,5 @@
+-	void						Lock_Vehicle( ScriptableGameObj *lockowner, float locktime ) { LockOwner = lockowner, LockTimer = locktime; }
++	void Lock_Vehicle(ScriptableGameObj *owner, float seconds) {
++		if (PendingTTLock) Set_Pending_TT_Owner(PendingTTLock, 0);
++		LockOwner = owner;
++		LockTimer = seconds;
++	}
+@@ -328,0 +334,3 @@
++	int PendingTTOwner = 0, PendingTTLock = 0;
++	void Set_Pending_TT_Owner(int &slot, int id);
++	void Import_Vehicle_Lock(int id, float seconds, bool deferred);
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -482,0 +483,39 @@
++static unsigned pending_tt_owners = 0;
++
++void VehicleGameObj::Set_Pending_TT_Owner(int &slot, int id)
++{
++	if (slot) --pending_tt_owners;
++	slot = id > 0 ? id : 0;
++	if (slot) ++pending_tt_owners;
++}
++
++void VehicleGameObj::Import_Vehicle_Lock(int id, float seconds, bool deferred)
++{
++	PhysicalGameObj *owner = id ? GameObjManager::Find_PhysicalGameObj(id) : NULL;
++	Lock_Vehicle(owner, seconds);
++	if (deferred && !owner && seconds > 0.0f) Set_Pending_TT_Owner(PendingTTLock, id);
++}
++
++// Called on completed creation or deletion. One soldier can own multiple
++// vehicles. An arriving occupant can also release a temporary purchase lock.
++void VehicleGameObj::Resolve_TT_Object(int id, PhysicalGameObj *object)
++{
++	if (id <= 0) return;
++	if (object && (object->Get_ID() != id || object->Is_Delete_Pending())) object = NULL;
++	if (pending_tt_owners) {
++		for (SLNode<SmartGameObj> *node = GameObjManager::Get_Smart_Game_Obj_List()->Head();
++				node; node = node->Next()) {
++			VehicleGameObj *v = node->Data()->As_VehicleGameObj();
++			if (!v || v->Is_Delete_Pending()) continue;
++			if (v->PendingTTOwner == id) {
++				v->Set_Pending_TT_Owner(v->PendingTTOwner, 0);
++				v->NetworkOwner = object;
++			}
++			if (v->PendingTTLock == id) {
++				v->Set_Pending_TT_Owner(v->PendingTTLock, 0);
++				if (v->LockTimer > 0.0f) v->LockOwner = object;
++			}
++		}
++	}
++	Resolve_TT_Seat(id, object ? object->As_SoldierGameObj() : NULL);
++}
+@@ -523,0 +563,2 @@
++	Set_Pending_TT_Owner(PendingTTOwner, 0);
++	Set_Pending_TT_Owner(PendingTTLock, 0);
+@@ -583,0 +625,2 @@
++	Set_Pending_TT_Owner(PendingTTOwner, 0);
++	Set_Pending_TT_Owner(PendingTTLock, 0);
+@@ -959,2 +1002,5 @@
+-	LockOwner = lock_owner_id ? GameObjManager::Find_PhysicalGameObj(lock_owner_id) : NULL;
+-	LockTimer = lock_timer;
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	Import_Vehicle_Lock(lock_owner_id, lock_timer, Renegade_Client_Uses_TT_Replication());
++#else
++	Import_Vehicle_Lock(lock_owner_id, lock_timer, false);
++#endif
+@@ -1037,0 +1084,1 @@
++		Set_Pending_TT_Owner(PendingTTOwner, NetworkOwner.Get_Ptr() ? 0 : next.OwnerID);
+@@ -1699,0 +1747,1 @@
++		if (PendingTTLock) Set_Pending_TT_Owner(PendingTTLock, 0);
+@@ -2137,2 +2185,1 @@
+-	LockTimer = 0.0f;
+-	LockOwner = NULL;
++	Lock_Vehicle(NULL, 0.0f);
+--- a/commando/pkthandlers.cpp
++++ b/commando/pkthandlers.cpp
+@@ -313,1 +313,1 @@
+-		VehicleGameObj::Resolve_TT_Seat(network_obj_id, NULL);
++		VehicleGameObj::Resolve_TT_Object(network_obj_id, NULL);
+@@ -422,3 +422,3 @@
+-			SmartGameObj *smart = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
+-				static_cast<BaseGameObj *>(object)->As_SmartGameObj() : NULL;
+-			VehicleGameObj::Resolve_TT_Seat(network_obj_id, smart ? smart->As_SoldierGameObj() : NULL);
++			PhysicalGameObj *physical = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
++				static_cast<BaseGameObj *>(object)->As_PhysicalGameObj() : NULL;
++			VehicleGameObj::Resolve_TT_Object(network_obj_id, physical);

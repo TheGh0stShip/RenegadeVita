@@ -8,6 +8,7 @@
 #include "purchasesettings.h"
 #include "definitionmgr.h"
 #include "gameobjmanager.h"
+#include "networkobjectmgr.h"
 #include "tt_client_control_probe.h"
 #include <algorithm>
 
@@ -119,6 +120,9 @@ inline bool Validate_TT_Vehicle_Runtime(const SoldierGameObjDef &soldier_definit
     class ProbeVehicle : public VehicleGameObj {
     public:
         int Seats() const { return SeatOccupants.Length(); }
+        void Import_Lock(int id) { Import_Vehicle_Lock(id, 10.0f, true); }
+        void Elapse(float seconds) { LockTimer -= seconds; }
+        float Remaining() const { return LockTimer; }
         bool Can_Drive() const { return NetworkCanDrive; }
         bool Can_Fire() const { return NetworkCanFire; }
         bool Fixed_Turret() const { return NetworkFixedTurret; }
@@ -225,6 +229,63 @@ inline bool Validate_TT_Vehicle_Runtime(const SoldierGameObjDef &soldier_definit
     check(rare(seats, false), "permissions_reset");
     vehicle.Startup();
     check(vehicle.Is_Entry_Permitted(&driver), "normal_entry_permitted");
+    const int original_id = driver.Get_ID();
+    const int late_id = 900905;
+    if (!NetworkObjectMgrClass::Find_Object(late_id)) {
+        check(rare(seats, false, late_id), "owner_before_creation");
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(!vehicle.Is_Entry_Permitted(&gunner) && vehicle.Is_Entry_Permitted(&driver),
+              "late_owner_same_team");
+        driver.Set_ID(original_id);
+        check(rare(seats, false), "late_owner_reset");
+        check(rare(seats, false, late_id) && rare(seats, false, gunner.Get_ID()),
+              "newer_owner_received");
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(vehicle.Is_Entry_Permitted(&gunner) && !vehicle.Is_Entry_Permitted(&driver),
+              "newer_owner_kept");
+        driver.Set_ID(original_id);
+        check(rare(seats, false, late_id), "owner_pending_deletion");
+        vehicle.Import_Lock(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, nullptr);
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(!vehicle.Is_Locked() && vehicle.Is_Entry_Permitted(&gunner), "deleted_owner_id_reused");
+        driver.Set_ID(original_id);
+        vehicle.Import_Lock(late_id);
+        vehicle.Elapse(3);
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(vehicle.Get_Lock_Owner() == &driver && vehicle.Remaining() == 7 &&
+              !vehicle.Is_Entry_Permitted(&gunner), "purchase_time_preserved");
+        driver.Set_ID(original_id);
+        vehicle.Import_Lock(late_id);
+        vehicle.Elapse(11);
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(!vehicle.Get_Lock_Owner() && !vehicle.Is_Locked(), "expired_lock_stays_expired");
+        driver.Set_ID(original_id);
+        vehicle.Import_Lock(late_id);
+        vehicle.Lock_Vehicle(&gunner, 5);
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(vehicle.Get_Lock_Owner() == &gunner && vehicle.Remaining() == 5,
+              "replacement_lock_kept");
+        driver.Set_ID(original_id);
+        vehicle.Import_Lock(late_id);
+        seats[0] = late_id;
+        check(rare(seats, false, late_id), "pending_driver_and_owner");
+        driver.Set_ID(late_id);
+        VehicleGameObj::Resolve_TT_Object(late_id, &driver);
+        check(vehicle.Get_Driver() == &driver && !vehicle.Is_Locked() &&
+              vehicle.Get_Occupant_Count() == 1, "delayed_driver_consumes_lock");
+        seats[0] = -1;
+        check(rare(seats, false) && !driver.Get_Vehicle(), "delayed_driver_exits");
+        driver.Set_ID(original_id);
+    } else {
+        check(false, "late_owner_fixture_id");
+    }
     vehicle.Lock_Vehicle(&gunner, 10);
     check(!vehicle.Is_Entry_Permitted(&driver), "purchase_lock_enforced");
     check(rare(seats, true, 0, 2), "stealing_permissions_received");

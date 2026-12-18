@@ -2171,6 +2171,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "a108b1228a8f9e1138d17c8724b93ec2e2085fea9e10fc08ff4944eabc9678e9"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-m09-keycard-reentry.patch"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "43330539c8962a86d4428530624616eb5effeb959a1edd655b919b19238fa34c"
+test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "a120d79f224ff2b1b6d263e75873efdabf6209196add3074ed8545a73173bec8"
+test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "90bb6c5604941a982b9843ff74b44789b33244b3e4410b4fb34cf297d1d9a02d"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-delayed-vehicle-owners.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

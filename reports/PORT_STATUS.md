@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev297 · 2026-12-17
+
+[Delayed vehicle owners](DEV297_DELAYED_OWNERS.md) now resolve on TT
+creation without renewing purchase locks. Two local original-engine
+cycles passed. Canonical validation reused the dev211 integrated log,
+passed 555 primary and 31 supplemental tests and completed all 697 ARM
+steps. Vita3K verified installation without launch. No physical deployment.
+
 ## Dev296 · 2026-12-17
 
 [M09 keycard and campaign state](DEV296_CAMPAIGN_STATE.md) covers 12

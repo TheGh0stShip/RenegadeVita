@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev297 · 2026-12-17
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Offline delayed owner and purchase lock tests passed alongside M09,
+Practice and purchases. ARM packaging and Vita3K installation passed.
+Next verify player continuity and archive changes across different maps.
+
 ## Dev296 · 2026-12-17
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

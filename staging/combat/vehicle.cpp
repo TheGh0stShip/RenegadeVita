@@ -480,6 +480,45 @@ VehicleGameObj::VehicleGameObj()	:
 
 // Unresolved references belong to the vehicle and never retain soldier pointers.
 static unsigned pending_tt_vehicles = 0;
+static unsigned pending_tt_owners = 0;
+
+void VehicleGameObj::Set_Pending_TT_Owner(int &slot, int id)
+{
+	if (slot) --pending_tt_owners;
+	slot = id > 0 ? id : 0;
+	if (slot) ++pending_tt_owners;
+}
+
+void VehicleGameObj::Import_Vehicle_Lock(int id, float seconds, bool deferred)
+{
+	PhysicalGameObj *owner = id ? GameObjManager::Find_PhysicalGameObj(id) : NULL;
+	Lock_Vehicle(owner, seconds);
+	if (deferred && !owner && seconds > 0.0f) Set_Pending_TT_Owner(PendingTTLock, id);
+}
+
+// Called on completed creation or deletion. One soldier can own multiple
+// vehicles. An arriving occupant can also release a temporary purchase lock.
+void VehicleGameObj::Resolve_TT_Object(int id, PhysicalGameObj *object)
+{
+	if (id <= 0) return;
+	if (object && (object->Get_ID() != id || object->Is_Delete_Pending())) object = NULL;
+	if (pending_tt_owners) {
+		for (SLNode<SmartGameObj> *node = GameObjManager::Get_Smart_Game_Obj_List()->Head();
+				node; node = node->Next()) {
+			VehicleGameObj *v = node->Data()->As_VehicleGameObj();
+			if (!v || v->Is_Delete_Pending()) continue;
+			if (v->PendingTTOwner == id) {
+				v->Set_Pending_TT_Owner(v->PendingTTOwner, 0);
+				v->NetworkOwner = object;
+			}
+			if (v->PendingTTLock == id) {
+				v->Set_Pending_TT_Owner(v->PendingTTLock, 0);
+				if (v->LockTimer > 0.0f) v->LockOwner = object;
+			}
+		}
+	}
+	Resolve_TT_Seat(id, object ? object->As_SoldierGameObj() : NULL);
+}
 
 void VehicleGameObj::Clear_TT_Seats()
 {
@@ -521,6 +560,8 @@ void VehicleGameObj::Resolve_TT_Seat(int id, SoldierGameObj *soldier)
 VehicleGameObj::~VehicleGameObj()
 {
 	Clear_TT_Seats();
+	Set_Pending_TT_Owner(PendingTTOwner, 0);
+	Set_Pending_TT_Owner(PendingTTLock, 0);
 	if ( Peek_Physical_Object() != NULL && COMBAT_SCENE != NULL) {
 
 		// Make sure the exiters don't hit me
@@ -581,6 +622,8 @@ void	VehicleGameObj::Init( const VehicleGameObjDef & definition )
 	SmartGameObj::Init( definition );
 
 	Clear_TT_Seats();
+	Set_Pending_TT_Owner(PendingTTOwner, 0);
+	Set_Pending_TT_Owner(PendingTTLock, 0);
 	SeatOccupants.Resize(definition.NumSeats);
 	for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
 		SeatOccupants[i] = NULL;
@@ -956,8 +999,11 @@ void	VehicleGameObj::Import_Creation( BitStreamClass &packet )
 		Renegade_Read_Vehicle_Float(packet, lock_timer, BITPACK_VEHICLE_LOCK_TIMER);
 	}
 	if (packet.Has_Read_Error()) return;
-	LockOwner = lock_owner_id ? GameObjManager::Find_PhysicalGameObj(lock_owner_id) : NULL;
-	LockTimer = lock_timer;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	Import_Vehicle_Lock(lock_owner_id, lock_timer, Renegade_Client_Uses_TT_Replication());
+#else
+	Import_Vehicle_Lock(lock_owner_id, lock_timer, false);
+#endif
 
 	return ;
 }
@@ -1035,6 +1081,7 @@ void VehicleGameObj::Import_Rare( BitStreamClass &packet )
 		NetworkAllowEmptyStealth = next.AllowEmptyStealth;
 		NetworkLockTeam = next.LockTeam;
 		NetworkOwner = next.OwnerID ? GameObjManager::Find_PhysicalGameObj(next.OwnerID) : NULL;
+		Set_Pending_TT_Owner(PendingTTOwner, NetworkOwner.Get_Ptr() ? 0 : next.OwnerID);
 		NetworkCanBeStolen = next.CanBeStolen;
 		NetworkCanDrive = next.CanDrive;
 		// Stock vehicle types have no TT underground-effect owner; retail also
@@ -1697,6 +1744,7 @@ void	VehicleGameObj::Think( void )
 		LockTimer -= TimeManager::Get_Frame_Seconds();
 	} else {
 		LockOwner = NULL;
+		if (PendingTTLock) Set_Pending_TT_Owner(PendingTTLock, 0);
 	}
 
 	// UnStealth if we don't have any occupants, and we aren't in single play
@@ -2134,8 +2182,7 @@ void	VehicleGameObj::Add_Occupant( SoldierGameObj * occupant, int seat_id )
 	//
 	// Unlock the vehicle!
 	//
-	LockTimer = 0.0f;
-	LockOwner = NULL;
+	Lock_Vehicle(NULL, 0.0f);
 }
 
 int	VehicleGameObj::Find_Seat( SoldierGameObj * occupant )

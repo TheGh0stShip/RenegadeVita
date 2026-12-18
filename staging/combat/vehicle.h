@@ -148,6 +148,7 @@ class VehicleGameObj : public SmartGameObj {
 
 public:
 	static void Resolve_TT_Seat(int id, SoldierGameObj *soldier);
+	static void Resolve_TT_Object(int id, PhysicalGameObj *object);
 	VehicleGameObj();
 	virtual	~VehicleGameObj();
 
@@ -262,7 +263,11 @@ public:
 	// owner for a certain amount of time.
 	// NOTE: for network play, locking a vehicle only works at creation time and only
 	// if the lock is set up prior to the creation packet being sent.
-	void						Lock_Vehicle( ScriptableGameObj *lockowner, float locktime ) { LockOwner = lockowner, LockTimer = locktime; }
+	void Lock_Vehicle(ScriptableGameObj *owner, float seconds) {
+		if (PendingTTLock) Set_Pending_TT_Owner(PendingTTLock, 0);
+		LockOwner = owner;
+		LockTimer = seconds;
+	}
 	bool						Is_Locked(void) { return ((LockOwner.Get_Ptr() != NULL) && (LockTimer > 0.0f)); }
 	ScriptableGameObj *	Get_Lock_Owner(void) { return LockOwner.Get_Ptr(); }
 
@@ -326,6 +331,9 @@ protected:
 	// Lock feature.  Vehicle can be locked to all but the purchaser for some number of seconds
 	GameObjReference		LockOwner;	// who owns the lock for this vehicle?
 	float						LockTimer;
+	int PendingTTOwner = 0, PendingTTLock = 0;
+	void Set_Pending_TT_Owner(int &slot, int id);
+	void Import_Vehicle_Lock(int id, float seconds, bool deferred);
 	void Clear_TT_Seats();
 	std::vector<int> PendingTTSeats;
 	bool ReceivedTTFrequent = false;

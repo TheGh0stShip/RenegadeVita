@@ -1,4 +1,18 @@
 {
+  "dev297_20261217": {
+    "candidate": "A3.5-dev297",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "supplemental_passed": 31,
+    "focused_passed": 10,
+    "offline_tt_vehicle_cycles": 2,
+    "vpk_sha256": "e7017a4fe1ff53e10c3ff6165584b1c3a537d868b8f42879b770c443ef9451d6",
+    "elf_sha256": "d98877dde4f813ca493d09824b2a10bfb288798ef40e940a6aad8fd045f256fc",
+    "map_sha256": "7cd2fbfa5df8e18ef6fc5329a5fd3a10e4aa3b6e13bd44f06a3cdf5f4343ce88",
+    "self_sha256": "7ac51dbe6b014833c8d10f74ad3eb31fe2834d2234005f8dd31786bfdf984ed9",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev296_20261217": {
     "candidate": "A3.5-dev296",
     "arm_steps": 697,

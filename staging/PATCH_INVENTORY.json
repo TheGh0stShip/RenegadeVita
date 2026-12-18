@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ca661cbb2781011543e74dc7f5948c1908f13b810663ecc17d0e263c85ad3284",
-  "patch_count": 669,
+  "stage_script_sha256": "e76aa405d104892307c2dfff3d769363e86f2e4cc0fa0e6ce46e75fe533a7866",
+  "patch_count": 670,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3348,7 +3348,12 @@
       "path": "port/patches/scripts-a35-m09-keycard-reentry.patch",
       "stage_directory": "",
       "sha256": "f2aa58d576c3ec2f315cb0b3a859d37bfec76786e5f404b14cf7fddc38aefedc"
+    },
+    {
+      "path": "port/patches/combat-a35-delayed-vehicle-owners.patch",
+      "stage_directory": "",
+      "sha256": "e088561e7957dd5127a5ec570632a92b932982092ee4696bd9fef24a69dcac46"
     }
   ],
-  "registry_sha256": "f77707618360e5de851bc9324c509b9f4cef986ecf79e26b70d40a4825d8ba13"
+  "registry_sha256": "8ab73be887b34bb653f47b78201c86879fcadd0a3ed1ecb8225a1ef7cfacec5f"
 }

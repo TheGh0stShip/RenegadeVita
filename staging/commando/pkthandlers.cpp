@@ -310,7 +310,7 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 	if (decode_failed(network_obj_id, "header")) return;
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 	if (is_delete_pending && Renegade_Client_Uses_TT_Replication())
-		VehicleGameObj::Resolve_TT_Seat(network_obj_id, NULL);
+		VehicleGameObj::Resolve_TT_Object(network_obj_id, NULL);
 #endif
 	//BYTE app_packet_type		= packet.Get (app_packet_type);
 
@@ -419,9 +419,9 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 		if (!is_delete_pending && packet.Is_Flushed() &&
 			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION &&
 			Renegade_Client_Uses_TT_Replication()) {
-			SmartGameObj *smart = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
-				static_cast<BaseGameObj *>(object)->As_SmartGameObj() : NULL;
-			VehicleGameObj::Resolve_TT_Seat(network_obj_id, smart ? smart->As_SoldierGameObj() : NULL);
+			PhysicalGameObj *physical = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
+				static_cast<BaseGameObj *>(object)->As_PhysicalGameObj() : NULL;
+			VehicleGameObj::Resolve_TT_Object(network_obj_id, physical);
 		}
 #endif
 		object->Set_Last_Clientside_Update_Time(TIMEGETTIME());

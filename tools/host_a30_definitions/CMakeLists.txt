@@ -1107,6 +1107,7 @@ if(NOT CMAKE_CROSSCOMPILING)
   endforeach()
   target_sources(a31_interactive_runtime PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/m06_arrival_observer.cpp
     ${CMAKE_CURRENT_LIST_DIR}/script_autosave_probe.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mission_conversation_probe.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mission_mode_probe.cpp
@@ -1117,6 +1118,7 @@ if(NOT CMAKE_CROSSCOMPILING)
   endif()
   # The released ScriptCommands function pointers use MSVC defaults.
   set_source_files_properties(m01_reinforcements_probe.cpp script_autosave_probe.cpp
+    m06_arrival_observer.cpp
     mission_conversation_probe.cpp mission_mode_probe.cpp mission_startup_probe.cpp
     vehicle_animation_load_probe.cpp
     PROPERTIES COMPILE_OPTIONS "-fpermissive")

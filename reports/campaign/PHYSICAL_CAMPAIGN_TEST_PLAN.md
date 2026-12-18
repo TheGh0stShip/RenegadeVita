@@ -537,8 +537,9 @@ script, so objectives never gate it.
 
 Normal route:
 - [ ] **N** `M06_CON059` intro plays; when it ends objective 601 "Hack War Room Computer" appears.
-- [ ] **N** Hack the war room computer (106952): CON001, `Level_03_Keycard`
-      drops, 601 done, 603 added.
+- [ ] **N** Follow radar marker 106952 and interact with the war room terminal
+      101546. Check CON001, the `Level_03_Keycard` drop and pickup, completion
+      of 601 and addition of 603.
 - [ ] **N** MidtroB (`X6B_MIDTRO`, about 79 s, custom at frame 2380). Havoc and
       Sydney relocate, 611 "Escort Sydney" appears.
 - [ ] **N** Escort Sydney through the collapse zones; MidtroC (`X6C_MIDTRO`)

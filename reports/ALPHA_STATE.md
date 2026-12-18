@@ -1,5 +1,15 @@
 # First-mission alpha state
 
+## Dev317 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+Two assisted [M06 runs](campaign/M06_READINESS.md) recorded all thirteen
+Sydney arrivals, Mendoza victory and five weapons restored in M07. Lab
+and boss reloads also reached victory on the shorter route. Dev312 remains
+the latest ARM package and dev306 the physical baseline. Next test M07
+Dead6 assembly, the nuclear countdown and checkpoint continuity.
+
 ## Dev316 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

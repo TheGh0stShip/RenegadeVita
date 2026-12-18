@@ -1,5 +1,73 @@
 # M06 completion readiness
 
+## Dev317 assisted host runs · 2026-12-18
+
+### Sydney's escort through M07 load
+
+With `A31_HOST_M06_CHATEAU=escort` and `CAMPAIGN_HANDOFF`, the host
+positioned Havoc through the twelve placed movement triggers. Sydney's
+initial timer and the twelve trigger orders all produced normal arrival
+callbacks matching the thirteen destinations in `Sydney_Move_Table`.
+Only the original game moved Sydney. The host responded to incoming fire
+with direct damage, including after ceiling gun 101440 hit Sydney.
+The courtyard trigger fired at frame 9959. Victory followed at 12,940
+frames. M07 restored five weapons and ran another 600 frames.
+See `build/dev317-ci/clean-escort-16-d34Khd/host.log`, host SHA-256
+`466b8dfdcec4f5b6e90346303e2aef68650e1047909060c56df412da5b4f574d`.
+A repeat in `build/dev317-ci/clean-repeat-16-DwK7we/host.log` reached
+all thirteen destinations and won after 12,900 frames. Both escort runs
+exited zero without sanitizer findings.
+
+The host observer forwards the original home-location command. Sydney's
+script calls it with radius 4 on normal completion of movement action 21.
+Distance to an authored marker alone was misleading. Target 2 completed
+normally at 3.377 metres. In an earlier run moving Havoc onto target 8
+appeared to trigger the next order early. The diagnostic now uses the
+hallway on that leg and checks each destination ID. Earlier attempts
+also encountered hostile fire and interruptions by innate action 9000000.
+This route does not prove unassisted traversal, every collapse effect or
+physical pathfinding. No gameplay or pathfinding rules changed.
+
+### Short route and checkpoint tests
+
+Use the sanitized interactive host with separate user, cache and mods
+directories, Steam data, `M06.mix`, `A31_HOST_REPLAY_FRAME_MS=16` and
+`A31_HOST_RESUME_DAMAGE=1`. Logs are under `build/dev317-ci/`.
+
+- The live object with the war room interaction script was 101546
+  (`M06_Invisible_Poke_Medium`). Object 106952 was the radar marker
+  (`Daves Arrow`). The diagnostic selected the terminal and pressed Action.
+  The indicator cleared, Havoc acquired key 3 through collision pickup,
+  601 completed and 603 appeared.
+- `A31_HOST_M06_CHATEAU=1` with `CAMPAIGN_HANDOFF` entered lab zone
+  101011. The original cinematic relocated the actors and completed 603.
+  Once 611 appeared, Havoc entered 108285. The next cinematic completed
+  611 and the engine spawned Mendoza. The diagnostic applied STEEL hits
+  through extended damage. The original boss code issued mission success
+  after 10,599 frames. M07 loaded and ran 600 frames with the pistol,
+  chaingun, sniper rifle, grenade launcher and remote mines restored.
+  See `clean-chateau-16-KtbMJT/host.log`, host SHA-256
+  `4d1b37307b7526b72e2f9efcc3faefa30c28b0ad5f528fe56f81b87ea97eaa4e`.
+- `CAMPAIGN_RESUME` with `A31_HOST_M06_CHATEAU=lab` saved at frame 4500.
+  Control remained disabled on reload during the lab movie. The win
+  followed after 5,900 more frames. With `boss`, frame 8800 saved Mendoza
+  at 1 of 1,000 health. The same object ID and health returned and the
+  mission succeeded after another 1,600 frames. See
+  `clean-lab-16-QMODjA/host.log` and `clean-boss-16-F4co4l/host.log`.
+  Host SHA-256
+  `5dcb949c505d88e734bd35681b61b95553379c13c1ad1cf46125695116feb0c8`.
+- The lab, boss and standard reload tests also passed on host SHA-256
+  `1c49b2caa1613b72ab2407a890384570ac2fa49a79d3bc5fc3f44992b0d9398d`
+  before the final escort defense change. Logs are in
+  `clean-lab-16-18LZo3`, `clean-boss-16-jFvjCW` and `clean-standard-16-OsGpHr`.
+
+These runs used assisted positioning and damage, skipped walking the
+escort route and did not verify cinematics visually. The host ran with
+local Practice edits outside these paths. No sanitizer findings were
+reported. No physical acceptance or emulator result is implied.
+
+## Historical source review
+
 Evidence class: source and retail-metadata inspection only (2026-10-07). No
 build, host test run, emulator or Vita run. Mission 06 is not physically
 accepted.
@@ -30,7 +98,7 @@ object 100018 together with `M06_Destruction_Stub` and
 1. Start: `Created` (`:63-90`) plays conversation M06_CON059 and adds hidden
    objectives 605, 607 and 608. When the conversation ends, `Action_Complete`
    (`:270-276`) adds 601, "Hack War Room Computer".
-2. War room: `M06_WarRoom_Computer::Poked` (`:328-345`) on 106952 plays
+2. War room: `M06_WarRoom_Computer::Poked` on 101546 plays
    M06_CON001 and drops `Level_03_Keycard`. On completion (`:355-356`) 601 is
    accomplished and 603, "Rescue Scientists", is added.
 3. Midtro B: the `M06_Activate_Midtro` zone (`:638-683`) opens doors
@@ -349,7 +417,7 @@ Two facts govern every objective race in M06:
 
 The earlier note in "Full audit" section 5 is corrected here.
 
-- Poking 106952 starts CON001, which is key (`Mission06.cpp:328-345`).
+- Poking 101546 starts CON001, which is key. Object 106952 is the radar marker.
   `Start_Conversation` does not stop a key conversation
   (`activeconversation.cpp:385-391`).
 - On the next frame, `ConversationMgrClass::Think` scans from the newest
@@ -400,7 +468,7 @@ These are reachable, but neither blocks success. Retail-identical, deferred.
 - **603 "Rescue Scientists" (primary, cosmetic).**
   - Order: freeing the GDI prisoner grants Havoc key 3 (`:880`). If key 3
     alone opens the basement route, the player can trigger MidtroB without
-    hacking 106952. Spatial reachability is unverified.
+    hacking 101546. Spatial reachability is unverified.
   - Relocation sends `603,1` before 603 exists (`:471`). A later hack then
     adds 603, which stays Pending, while 601 stays Pending from CON059.
   - Neither objective gates the boss.

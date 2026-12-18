@@ -4,6 +4,7 @@
 
 #include "a30_vita_runtime.h"
 #include "a31_interactive_runtime_policy.h"
+#include "a31_player_binding.h"
 #include "a31_capture_telemetry.h"
 #include "a31_demo_ending.h"
 #include "a35_campaign_flight_recorder.h"
@@ -6377,9 +6378,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					 static_cast<uint64_t>(cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT_LOADING_ALLOWANCE));
 				const uint64_t deadline = sceKernelGetProcessTimeWide() + loading_window_us;
 				while (cNetwork::I_Am_Client() &&
-					(cNetwork::Get_My_Player_Object() == NULL ||
-					 CombatManager::Get_The_Star() == NULL ||
-					 cNetwork::Get_My_Player_Object()->Get_GameObj() != CombatManager::Get_The_Star()) &&
+					!A31_Player_Bound(cNetwork::Get_My_Player_Object(),
+						CombatManager::Get_The_Star(), cNetwork::Get_My_Id()) &&
 					sceKernelGetProcessTimeWide() < deadline && !Is_Start_Pressed()) {
 					A31_Interactive_Run_Simulation_Frame();
 					loading_presenter.Render_Original_Progress("lan_player_replication");
@@ -6387,8 +6387,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					sceKernelDelayThread(1000);
 				}
 				local_player = cNetwork::I_Am_Client() ? cNetwork::Get_My_Player_Object() : NULL;
-				if (local_player == NULL || CombatManager::Get_The_Star() == NULL ||
-					local_player->Get_GameObj() != CombatManager::Get_The_Star()) {
+				if (!local_player || !A31_Player_Bound(local_player,
+					CombatManager::Get_The_Star(), cNetwork::Get_My_Id())) {
 					A30_Vita_Log("A4 LAN client: replicated player/star unavailable loading_window_ms=%llu cancelled=%d\n",
 						static_cast<unsigned long long>(loading_window_us / 1000ULL),
 						Is_Start_Pressed() ? 1 : 0);
@@ -6461,12 +6461,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			// commando. Remote clients must wait only for server replication.
 			if (!multiplayer_client) cGod::Think();
 			SoldierGameObj *initial_star = CombatManager::Get_The_Star();
-			const bool initial_identity_bound = local_player != NULL && initial_star != NULL &&
-				local_player->Get_GameObj() == initial_star &&
-				initial_star->Get_Player_Data() == local_player &&
-				initial_star->Get_Control_Owner() == cNetwork::Get_My_Id();
+			const bool initial_identity_bound = local_player && A31_Player_Bound(
+				local_player, initial_star, cNetwork::Get_My_Id());
 			result.player_created = local_player != NULL;
-			result.player_registered = initial_identity_bound && (multiplayer_client ?
+			result.player_registered = initial_identity_bound && ((multiplayer_client || lan_host) ?
 				cNetwork::Get_My_Player_Object() == local_player : cPlayerManager::Count() == 1);
 			A30_Vita_Log("A3.1 breadcrumb: original player created=%d registered=%d\n",
 				result.player_created ? 1 : 0, result.player_registered ? 1 : 0);
@@ -7096,12 +7094,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #endif
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 				if (practice_respawn_pending) {
-						if (lan_client || direct_client) local_player = cNetwork::Get_My_Player_Object();
+					local_player = cNetwork::Get_My_Player_Object();
 					SoldierGameObj *practice_star = CombatManager::Get_The_Star();
-					const bool practice_spawn_ready = local_player != NULL &&
-						practice_star != NULL && local_player->Get_GameObj() == practice_star &&
-						practice_star->Get_Player_Data() == local_player &&
-						practice_star->Get_Control_Owner() == cNetwork::Get_My_Id();
+					const bool practice_spawn_ready = local_player && A31_Player_Bound(
+						local_player, practice_star, cNetwork::Get_My_Id()) &&
+						(!direct_client || remote_join.Poll() == A31ClientConnect::InGame);
 					if (!practice_spawn_ready) {
 							const bool waiting_for_lan_replication = (lan_client || direct_client) &&
 							cNetwork::I_Am_Client() &&

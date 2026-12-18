@@ -1,0 +1,75 @@
+--- a/scripts/Mission07.cpp
++++ b/scripts/Mission07.cpp
+@@ -4028,0 +4029,21 @@
++	void Attack_Location(GameObject *obj)
++	{
++		// Retail M07 supplies 101097,0,0 on two tanks. Resolve each slot
++		// again after a save load or target removal, including the third.
++		GameObject *targets[3];
++		int count = 0;
++		for (int i = 0; i < 3; ++i) {
++			if (!attack_id[i]) continue;
++			GameObject *target = Commands->Find_Object(attack_id[i]);
++			if (target) targets[count++] = target;
++		}
++		if (count) {
++			ActionParamsStruct params;
++			params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN, 1);
++			params.Set_Attack(targets[Commands->Get_Random_Int(0, count)], 250.0f, 0.0f, 1);
++			params.AttackCheckBlocked = true;
++			Commands->Action_Attack(obj, params);
++		}
++		Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
++	}
++
+@@ -4031,2 +4051,0 @@
+-		ActionParamsStruct params;
+-
+@@ -4041,16 +4060,1 @@
+-		if(attack_id[0] != 0)
+-		{
+-			int random = Commands->Get_Random_Int(0,2); 
+-
+-			while(attack_id[random] == 0)
+-			{
+-				random = Commands->Get_Random_Int(0,2); 
+-			}
+-
+-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN, 1 );
+-			params.Set_Attack (Commands->Find_Object(attack_id[random]), 250.0f, 0.0f, 1);
+-			params.AttackCheckBlocked = true;
+-			Commands->Action_Attack( obj, params );
+-
+-			Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
+-		}
++		if (attack_id[0] || attack_id[1] || attack_id[2]) Attack_Location(obj);
+@@ -4095,2 +4098,0 @@
+-		ActionParamsStruct params;
+-
+@@ -4102,12 +4104,4 @@
+-		if(timer_id == ATTACK_LOC && !attacking)
+-		{
+-			
+-			int random = Commands->Get_Random_Int(0,2); 
+-
+-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN, 1 );
+-			params.Set_Attack (Commands->Find_Object(attack_id[random]), 250.0f, 0.0f, 1);
+-			params.AttackCheckBlocked = true;
+-			Commands->Action_Attack( obj, params );
+-
+-			Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
+-		}
++		if (timer_id == ATTACK_LOC) {
++			if (attacking) Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
++			else Attack_Location(obj);
++		}
+--- a/scripts/Toolkit.cpp
++++ b/scripts/Toolkit.cpp
+@@ -1117,0 +1118,1 @@
++		token_01_id = token_02_id = token_03_id = 0;
+@@ -1410,1 +1411,1 @@
+-							my_position.Z -= 20.0f;
++							my_position.Z = Commands->Get_Position(obj).Z - 20.0f;
+@@ -1641,1 +1642,1 @@
+-						my_position.Z -= 20.0f;
++						my_position.Z = Commands->Get_Position(obj).Z - 20.0f;

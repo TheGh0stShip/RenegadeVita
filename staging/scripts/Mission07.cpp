@@ -4026,10 +4026,29 @@ DECLARE_SCRIPT(M07_Nod_Light_Tank_Dec, "Attack_ID0=0:int, Attack_ID1=0:int, Atta
 		SAVE_VARIABLE( attack_id, 2 );
 	}
 
+	void Attack_Location(GameObject *obj)
+	{
+		// Retail M07 supplies 101097,0,0 on two tanks. Resolve each slot
+		// again after a save load or target removal, including the third.
+		GameObject *targets[3];
+		int count = 0;
+		for (int i = 0; i < 3; ++i) {
+			if (!attack_id[i]) continue;
+			GameObject *target = Commands->Find_Object(attack_id[i]);
+			if (target) targets[count++] = target;
+		}
+		if (count) {
+			ActionParamsStruct params;
+			params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN, 1);
+			params.Set_Attack(targets[Commands->Get_Random_Int(0, count)], 250.0f, 0.0f, 1);
+			params.AttackCheckBlocked = true;
+			Commands->Action_Attack(obj, params);
+		}
+		Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
+	}
+
 	void Created (GameObject * obj)
 	{
-		ActionParamsStruct params;
-
 		Commands->Set_Player_Type(obj, SCRIPT_PLAYERTYPE_NOD );
 		Commands->Enable_Enemy_Seen( obj, true);
 		attacking = false;
@@ -4038,22 +4057,7 @@ DECLARE_SCRIPT(M07_Nod_Light_Tank_Dec, "Attack_ID0=0:int, Attack_ID1=0:int, Atta
 		attack_id[1] = Get_Int_Parameter("Attack_ID1");
 		attack_id[2] = Get_Int_Parameter("Attack_ID2");
 
-		if(attack_id[0] != 0)
-		{
-			int random = Commands->Get_Random_Int(0,2); 
-
-			while(attack_id[random] == 0)
-			{
-				random = Commands->Get_Random_Int(0,2); 
-			}
-
-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN, 1 );
-			params.Set_Attack (Commands->Find_Object(attack_id[random]), 250.0f, 0.0f, 1);
-			params.AttackCheckBlocked = true;
-			Commands->Action_Attack( obj, params );
-
-			Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
-		}
+		if (attack_id[0] || attack_id[1] || attack_id[2]) Attack_Location(obj);
 		
 	}
 
@@ -4092,24 +4096,14 @@ DECLARE_SCRIPT(M07_Nod_Light_Tank_Dec, "Attack_ID0=0:int, Attack_ID1=0:int, Atta
 
 	void Timer_Expired (GameObject* obj, int timer_id)
 	{
-		ActionParamsStruct params;
-
 		if(timer_id == ATTACK_OVER)
 		{
 			attacking = false;
 
 		}
-		if(timer_id == ATTACK_LOC && !attacking)
-		{
-			
-			int random = Commands->Get_Random_Int(0,2); 
-
-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN, 1 );
-			params.Set_Attack (Commands->Find_Object(attack_id[random]), 250.0f, 0.0f, 1);
-			params.AttackCheckBlocked = true;
-			Commands->Action_Attack( obj, params );
-
-			Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
+		if (timer_id == ATTACK_LOC) {
+			if (attacking) Commands->Start_Timer(obj, this, 6.0f, ATTACK_LOC);
+			else Attack_Location(obj);
 		}
 	}
 

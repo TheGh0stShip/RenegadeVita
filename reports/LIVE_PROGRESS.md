@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev288 · 2026-12-17
+
+M07 tank orders, base defense audio and multiplayer spawn readiness. See [DEV288_CAMPAIGN_AND_ROUNDS.md](DEV288_CAMPAIGN_AND_ROUNDS.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+46 focused checks, 20 host self-tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified the install without launch. No hardware result. Verify M07 tank targeting, Skirmish defenses, LAN hosting and TT round changes on hardware. The script audit still has 21 unresolved bindings. Save and reload coverage is incomplete.
+
 ## Dev287 packaged — 2026-12-17
 
 Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete

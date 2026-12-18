@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev288 · 2026-12-17
+
+M07 tank orders, base defense audio and multiplayer spawn readiness. See [DEV288_CAMPAIGN_AND_ROUNDS.md](DEV288_CAMPAIGN_AND_ROUNDS.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
 The current public download is [A3.5-dev287](../docs/releases/A3.5-dev287.md). The latest physical campaign session used dev285. Historical entries describe the release available at the time.
 
 ## A3.5-dev287 — 2026-12-17

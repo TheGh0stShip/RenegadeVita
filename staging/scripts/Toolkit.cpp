@@ -1115,6 +1115,7 @@ DECLARE_SCRIPT (M00_Nod_Turret, "")
 
 	void Created (GameObject * obj)
 	{
+		token_01_id = token_02_id = token_03_id = 0;
 		Commands->Enable_Hibernation (obj, false);
 		Commands->Innate_Enable (obj);
 		Commands->Enable_Enemy_Seen (obj, true);
@@ -1407,7 +1408,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 							{
 								Commands->Set_Animation_Frame (effect, "OBL_POWERUP.OBL_POWERUP", 1);
 							}
-							my_position.Z -= 20.0f;
+							my_position.Z = Commands->Get_Position(obj).Z - 20.0f;
 							Commands->Create_Sound ("Obelisk_Warm_Up", my_position, obj);
 						}
 						else
@@ -1638,7 +1639,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 						{
 							Commands->Set_Animation_Frame (effect, "OBL_POWERUP.OBL_POWERUP", 1);
 						}
-						my_position.Z -= 20.0f;
+						my_position.Z = Commands->Get_Position(obj).Z - 20.0f;
 						Commands->Create_Sound ("Obelisk_Warm_Up", my_position, obj);
 					}
 					else

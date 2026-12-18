@@ -1,4 +1,5 @@
 #include "a31_client_connect_boundary.h"
+#include "a31_player_binding.h"
 #include "a4_frontend_lifecycle_boundary.h"
 #include "cnetwork.h"
 #include "connect.h"
@@ -110,19 +111,12 @@ A31ClientConnect::State A31ClientConnect::Poll()
         Status = ResourceFailed;
         fprintf(stderr, "client-connect: next-round resource offer mutated after win identity\n");
     }
-    if (Status == WaitingPlayer) {
+    if (Status == WaitingPlayer || Status == WaitingRoundPlayer) {
         cPlayer *player = cNetwork::Get_My_Player_Object();
         SoldierGameObj *star = CombatManager::Get_The_Star();
-        if (player && star && player->Get_GameObj() == star &&
-            star->Get_Control_Owner() == cNetwork::Get_My_Id()) Status = InGame;
-    }
-    if (Status == WaitingRoundPlayer) {
-        cPlayer *player = cNetwork::Get_My_Player_Object();
-        SoldierGameObj *star = CombatManager::Get_The_Star();
-        if (player && player->Get_Is_Active().Is_True() &&
-            player->Get_Is_In_Game().Is_True() && star &&
-            player->Get_GameObj() == star && star->Get_Player_Data() == player &&
-            star->Get_Control_Owner() == cNetwork::Get_My_Id()) Status = InGame;
+        if (player && A31_Player_Bound(player, star, cNetwork::Get_My_Id()) &&
+            (Status == WaitingPlayer || (player->Get_Is_Active().Is_True() &&
+             player->Get_Is_In_Game().Is_True()))) Status = InGame;
     }
     return Status;
 }

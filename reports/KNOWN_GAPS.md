@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev288 · 2026-12-17
+
+Verify M07 tank targeting, Skirmish defenses, LAN hosting and TT round changes on hardware. The script audit still has 21 unresolved bindings. Save and reload coverage is incomplete.
+
 ## Dev287 — 2026-12-17
 
 Hardware comparison remains open for M02 gantries, lift, door and weapon loading. Profile sound reads, C4, impacts and save latency.

@@ -1,0 +1,182 @@
+"""Execute staged mission and Practice callbacks and the direct client wait branch."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run_cpp(source):
+    with tempfile.TemporaryDirectory() as tmp:
+        binary = Path(tmp) / 'probe'
+        subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=address,undefined',
+                        '-fno-sanitize-recover=all', '-I', ROOT / 'port/platform',
+                        '-x', 'c++', '-', '-o', binary], input=source, text=True, check=True)
+        subprocess.run([binary], check=True, timeout=10)
+
+
+def script(file, name):
+    source = (ROOT / 'staging/scripts' / file).read_text(encoding='latin1')
+    start = re.search(r'DECLARE_SCRIPT\s*\(\s*' + name + r'\s*,', source).start()
+    return source[start:source.index('\n};', start)+3]
+
+
+class CampaignAndRoundBinding(unittest.TestCase):
+    def test_delayed_player_and_round(self):
+        code = (ROOT / 'port/platform/a31_client_connect_boundary.cpp').read_text()
+        begin = code.index('    if (Status == WaitingPlayer || Status == WaitingRoundPlayer)')
+        branch = code[begin:code.index('    return Status;', begin)]
+        run_cpp(r"""
+#include <cassert>
+#include "a31_player_binding.h"
+struct Flag { bool value; bool Is_True(){return value;} };
+struct cPlayer;
+struct SoldierGameObj {
+    int owner;
+    cPlayer *data;
+    cPlayer *Get_Player_Data(){return data;}
+    int Get_Control_Owner(){return owner;}
+} soldier, other;
+struct cPlayer {
+    SoldierGameObj *body;
+    Flag active, ingame;
+    SoldierGameObj *Get_GameObj(){return body;}
+    Flag Get_Is_Active(){return active;}
+    Flag Get_Is_In_Game(){return ingame;}
+} me, stranger;
+namespace cNetwork {
+    cPlayer *local;
+    cPlayer *Get_My_Player_Object(){return local;}
+    int Get_My_Id(){assert(local);return 9;}
+}
+namespace CombatManager {
+    SoldierGameObj *star;
+    SoldierGameObj *Get_The_Star(){return star;}
+}
+enum State {WaitingPlayer,WaitingRoundPlayer,InGame};
+State step(State Status){
+""" + branch + r"""
+    return Status;
+}
+int main(){
+    for(int m=0; m<128; ++m){
+        cNetwork::local=m&1?&me:nullptr;
+        CombatManager::star=m&2?&soldier:nullptr;
+        me.body=m&4?&soldier:&other;
+        soldier.data=m&8?&me:&stranger;
+        soldier.owner=m&16?9:10;
+        me.active.value=m&32;
+        me.ingame.value=m&64;
+        assert((step(WaitingPlayer)==InGame)==((m&31)==31));
+        assert((step(WaitingRoundPlayer)==InGame)==(m==127));
+    }
+    soldier.data=nullptr;
+    State status=step(WaitingPlayer);
+    assert(status==WaitingPlayer);
+    soldier.data=&me;
+    assert(step(status)==InGame);
+}
+""")
+
+    def test_tank_targets_and_base_defenses(self):
+        code = r"""
+#include <cassert>
+#include <cmath>
+#include <cstring>
+#include <initializer_list>
+#define DECLARE_SCRIPT(name,args) struct name : Base
+#define REGISTER_VARIABLES() void Save()
+#define SAVE_VARIABLE(...)
+enum {SCRIPT_PLAYERTYPE_NOD,INNATE_PRIORITY_ENEMY_SEEN};
+using ActionCompleteReason=int;
+int ids[3], draw;
+struct Base { int Get_Int_Parameter(const char *s){return ids[s[9]-'0'];} };
+struct Vector3 {float X,Y,Z;};
+struct GameObject {int id; Vector3 pos;} tower{4,{1,2,45}}, enemy{1,{31,2,45}}, second{2}, third{3};
+struct ActionParamsStruct {
+    GameObject *target;
+    bool AttackCheckBlocked;
+    void Set_Basic(Base*,int,int){}
+    void Set_Attack(GameObject *p,float,float,bool){assert(p);target=p;}
+    void Set_Attack(Vector3,float,float,bool){}
+};
+int Get_Int_Random(int,int){return draw;}
+struct Calls {
+    GameObject *target=nullptr;
+    bool missing=false;
+    int timers=0,sounds=0;
+    float sound_z=0;
+    int Get_Random_Int(int a,int b){assert(a==0 && b>0 && b<=3);return draw%b;}
+    GameObject *Find_Object(int id){
+        if(id==1 && !missing)return &enemy;
+        if(id==2)return &second;
+        if(id==3)return &third;
+        return nullptr;
+    }
+    void Action_Attack(GameObject*,ActionParamsStruct &p){target=p.target;}
+    void Start_Timer(GameObject*,Base*,float,int){++timers;}
+    void Create_Sound(const char*,Vector3 pos,GameObject*){++sounds;sound_z=pos.Z;}
+    Vector3 Get_Position(GameObject *p){return p->pos;}
+    float Get_Distance(Vector3 a,Vector3 b){return std::hypot(a.X-b.X,a.Y-b.Y,a.Z-b.Z);}
+    int Get_ID(GameObject *p){return p->id;}
+    GameObject *Create_Object(const char*,Vector3){return nullptr;}
+    float Get_Facing(GameObject*){return 0;}
+    void Set_Facing(...){}
+    void Set_Player_Type(...){}
+    void Set_Is_Rendered(...){}
+    void Set_Animation_Frame(...){}
+    void Set_Shield_Type(...){}
+    void Enable_Enemy_Seen(...){}
+    void Enable_Hibernation(...){}
+    void Innate_Enable(...){}
+    void Send_Custom_Event(...){}
+    void Action_Reset(...){}
+} calls,*Commands=&calls;
+"""
+        code += script('Mission07.cpp','M07_Nod_Light_Tank_Dec')
+        for name in ('M00_Nod_Turret', 'M00_Obelisk_Weapon_CNC', 'M00_Obelisk_Weapon'):
+            code += '\n' + script('Toolkit.cpp', name)
+        run_cpp(code + r"""
+template<class Weapon> void check_sound(){
+    for(float z : {-40.f,45.f,115.f}){
+        tower.pos.Z=enemy.pos.Z=z;
+        Weapon w;
+        calls={};w.Created(&tower);
+        enemy.pos.X=10;
+        w.Custom(&tower,2,1,&tower);
+        assert(!calls.sounds);
+        enemy.pos.X=31;
+        w.Custom(&tower,2,1,&tower);
+        assert(calls.sounds==1 && calls.sound_z==z-20);
+    }
+}
+int main(){
+    for(int mask=0;mask<8;++mask)for(draw=0;draw<3;++draw){
+        for(int i=0;i<3;++i)ids[i]=(mask&(1<<i))?i+1:0;
+        calls={};
+        M07_Nod_Light_Tank_Dec t;
+        t.Created(&tower);
+        if(!mask){assert(!calls.target && !calls.timers);continue;}
+        assert(calls.target && (mask&(1<<(calls.target->id-1))));
+        if(mask==7)assert(calls.target->id==draw+1);
+        calls.target=nullptr;calls.missing=true;
+        t.Timer_Expired(&tower,t.ATTACK_LOC);
+        assert(calls.timers==2 && bool(calls.target)==bool(mask&6));
+        t.Enemy_Seen(&tower,&second);
+        t.Timer_Expired(&tower,t.ATTACK_LOC);
+        assert(calls.target==&second && calls.timers==4);
+        t.Timer_Expired(&tower,t.ATTACK_OVER);
+        calls.missing=false;
+        t.Timer_Expired(&tower,t.ATTACK_LOC);
+        assert(calls.target && calls.timers==5);
+    }
+    M00_Nod_Turret turret;
+    turret.token_01_id=turret.token_02_id=turret.token_03_id=99;
+    turret.Created(&tower);
+    assert(!turret.token_01_id && !turret.token_02_id && !turret.token_03_id);
+    check_sound<M00_Obelisk_Weapon_CNC>();
+    check_sound<M00_Obelisk_Weapon>();
+}
+""")

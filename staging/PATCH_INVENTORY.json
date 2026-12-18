@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "73caf0c52f2587bdb0f2fec51438e6544dbc49cfd6b602431125282fc632aeb0",
-  "patch_count": 661,
+  "stage_script_sha256": "b0ff43947c585ff49ab70b0bf4a49ba73a9c082611b38f5369b69731275729a1",
+  "patch_count": 662,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3275,6 +3275,11 @@
       "sha256": "b46c5d19785461bdefdb1bed7b1d6c4d2f5a0ee3a15dd2b9b1a09ba1f369c0e6"
     },
     {
+      "path": "port/patches/scripts-a35-tank-and-base-defenses.patch",
+      "stage_directory": "",
+      "sha256": "49be152ac0c6a63c3172dc00e3e98afc158dc0c5cb0247ccdb401eec46c05f11"
+    },
+    {
       "path": "port/patches/wwui-a39-map-marker-bounds.patch",
       "stage_directory": "wwui",
       "sha256": "d339dbb7df966568cf1421015bea36c3ac4002cce5bbfd4278be00d35ffb54fc"
@@ -3310,5 +3315,5 @@
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "2d907a108becf5d4d33c6399fe3471e1e9cca88f22012499818db9843bb3ab09"
+  "registry_sha256": "62bc2855f222423270fbe8ec50792e237b39c43ee74656681d44508993d1b51e"
 }

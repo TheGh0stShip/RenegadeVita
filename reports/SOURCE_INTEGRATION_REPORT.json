@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev287",
+  "milestone": "A3.5-dev288",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 661,
-  "mechanically_patched_upstream_files": 672,
+  "patch_count": 662,
+  "mechanically_patched_upstream_files": 674,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1350,6 +1350,8 @@
     "patch-target/scripts-a35-m13-slot19-phases.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-parameter-array-delete.patch/scripts.cpp",
     "patch-target/scripts-a35-rmv-engineer-dead-pointer-roundtrip.patch/Test_RMV_Toolkit.cpp",
+    "patch-target/scripts-a35-tank-and-base-defenses.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-a35-tank-and-base-defenses.patch/scripts/Toolkit.cpp",
     "patch-target/scripts-a35-trim-overlap.patch/strtrim.cpp",
     "patch-target/scripts-a35-vector-parameter-initialization.patch/scripts.cpp",
     "patch-target/scripts-a36-m01-controller-id-init.patch/Mission01.cpp",
@@ -7992,6 +7994,16 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwphys/pscene.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a35-tank-and-base-defenses.patch",
+      "stage_directory": "",
+      "sha256": "49be152ac0c6a63c3172dc00e3e98afc158dc0c5cb0247ccdb401eec46c05f11",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission07.cpp",
+        "scripts/Toolkit.cpp"
       ]
     },
     {

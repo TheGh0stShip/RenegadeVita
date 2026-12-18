@@ -2099,6 +2099,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "aa2abfe0027e76c38b5f2f7dde236b8b22698157293cf45e301b244f4e7bb165"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-grates.patch"
+# M07 tank targeting and shared base defense callbacks.
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "40e237dd90006bab4589a3a5caa6f3fbb50ed8b46feb5d3e63559fad44502d42"
+test "$(sha256sum "$rv_stage/scripts/Toolkit.cpp" | cut -d' ' -f1)" = "5dae4242f086d558623a9f6423770e7181eb1366057b40036c00c2e30335946b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-tank-and-base-defenses.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

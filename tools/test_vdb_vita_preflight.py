@@ -15,6 +15,7 @@ class VitaPreflightTests(unittest.TestCase):
             ("capabilities",): dict(gateway, capabilities=["file.stat.v1"]),
             ("status",): dict(broker=dict(state=1, last_error=0, abi_major=1, abi_minor=6)),
             ("process-status", TITLE): dict(title_id=TITLE, running=False),
+            ("targets",): dict(targets=[]),
         }
 
     def run_query(self, *args):
@@ -36,6 +37,20 @@ class VitaPreflightTests(unittest.TestCase):
             with self.subTest(command=command), patch.dict(self.replies[key], {field: value}):
                 with self.assertRaises(RuntimeError):
                     preflight(self.run_query)
+
+    def test_either_running_signal_blocks_replacement(self):
+        for status, listed in [(False, True), (True, False), (True, True), (False, False)]:
+            self.replies["process-status", TITLE]["running"] = status
+            self.replies["targets",]["targets"] = [{"title_id": TITLE if listed else "other"}]
+            report = preflight(self.run_query)
+            self.assertEqual(report["running"], status or listed)
+            self.assertNotIn("other", str(report))
+
+    def test_missing_or_malformed_target_list_is_not_stopped(self):
+        for bad in [None, {}, [None], [{}], [{"title_id": ""}]]:
+            self.replies["targets",]["targets"] = bad
+            with self.assertRaises(RuntimeError):
+                preflight(self.run_query)
 
     @patch("tools.vdb_vita_preflight.subprocess.run")
     def test_gateway_status_only_and_no_raw_error(self, run):

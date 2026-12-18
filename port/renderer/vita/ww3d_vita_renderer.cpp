@@ -4526,6 +4526,29 @@ void Shutdown()
 #endif
 }
 
+void Clear_Scene(bool clear_color, bool clear_depth, float red, float green, float blue)
+{
+	if (!g_statistics.initialized || (!clear_color && !clear_depth)) return;
+	Opaque_Sort_Barrier();
+#if defined(__vita__)
+	// MenuBackDrop draws after the world and HUD. vitaGL honors the last
+	// depth write mask even for clears. Restore it before drawing the scene.
+	GLboolean previous = GL_TRUE;
+	if (clear_depth) {
+		glGetBooleanv(GL_DEPTH_WRITEMASK, &previous);
+		if (!previous) Shadow_Depth_Mask(GL_TRUE);
+	}
+	if (clear_color) glClearColor(red, green, blue, 1.0f);
+	glClear((clear_color ? GL_COLOR_BUFFER_BIT : 0U) |
+		(clear_depth ? GL_DEPTH_BUFFER_BIT : 0U));
+	if (!previous) Shadow_Depth_Mask(GL_FALSE);
+#else
+	(void)red;
+	(void)green;
+	(void)blue;
+#endif
+}
+
 void Begin_Frame(bool clear_color, bool clear_depth, float red, float green,
 	float blue)
 {

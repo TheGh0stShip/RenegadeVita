@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "76f0605154a0fa306f1a277f96aade7c6725c3f1ed4ef36d83128014285670bf",
-  "patch_count": 683,
+  "stage_script_sha256": "5634bd9d5389215912825001b7a9dcdfab9e9ecbe2872c7cffe4aef97ca0aac2",
+  "patch_count": 685,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3418,7 +3418,17 @@
       "path": "port/patches/practice-a35-time-stealth.patch",
       "stage_directory": "",
       "sha256": "ff5d70e8f16386ef19b1c8717dc0127ec7c84dfc7d43570066fa6ab4677855ac"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-menu-scene-clear.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "8687c4bbb898ec725889de0272dcf80e8747668aeb2cd132fc5f06017d0f3816"
+    },
+    {
+      "path": "port/patches/commando-a35-vita-wlan.patch",
+      "stage_directory": "commando",
+      "sha256": "f9ecf7fddac6fa46ece54b0bfe433bc122cad04b8686a519ccdb673dbb1fd8e7"
     }
   ],
-  "registry_sha256": "7db61f76469aed8c226722011247776e9f717c6e6058ccdd1d2bfa5675374d70"
+  "registry_sha256": "c374b9d16141078cb42df09074ceba9e7bdf2411c204277ed7108ba655ff1173"
 }

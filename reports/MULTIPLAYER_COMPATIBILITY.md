@@ -1,5 +1,54 @@
 # Native multiplayer compatibility
 
+## Dev332 LAN address and input diagnostics
+
+Dev330 displayed the original no-LAN-address message even while W3D Hub
+HTTPS worked. The old interface discovery tried to resolve the device's
+hostname. Dev332 uses NetCtl's assigned IPv4 address directly on Vita.
+It refreshes at LAN selection to handle association after startup. LAN
+hosting, discovery and joining still require their own controlled tests.
+Only menu control IDs are logged after navigation in development builds.
+
+The paired VDB1.1 process-status response reported stopped while the
+target list showed RNEGA3101 and the log advanced. The preflight now
+checks both and refuses a stopped result for malformed target data.
+
+## Dev330 physical observations and dev331 follow-up
+
+The physical dev330 log showed 26 W3D Hub entries, review of rows 0 and
+22 and user-initiated TT requests ending in state 5 (ConnectionLost).
+The directory used a verified public Mozilla root bundle. TT identity
+was absent. A missing identity prevents greeting construction locally.
+The evidence does not establish a server rejection. Dev331 reports the
+missing file before submitting a TT address. Direct IP remains available.
+
+Practice loaded Skirmish00.mix in 20.913 seconds, opened team dialog 246
+and rendered through 6,840 recorded frames. At that sample the player was
+stationary. The cumulative average was 41.56 FPS, with 647 frames over
+33 ms and 89 over 50 ms. The worst was frame one at 729,981 µs including
+628,315 µs simulation. The audio output reported zero write failures and
+six missed mixer locks. These are observations of dev330 only.
+
+At frame 26,040 the GDI minigunner was stationary. The average was
+46.429 FPS, with 831 frames over 33 ms and 102 over 50 ms. The last 120
+frames had median/p95/p99 times of 21.756/27.465/29.413 ms. Audio recorded
+52,749 writes, zero failed writes and 16 starvations. See the local
+`build/device-evidence/dev330-154051/team_followup.log`. This sample
+does not establish combat performance or visual correctness.
+
+The team dialog inherits MenuDialogClass. Both purchase dialogs call its
+Render method directly. MenuBackDrop requests color and depth clears by
+default. The Vita branch discarded both. Dev331 forwards that request,
+including when the HUD left depth writes disabled. It preserves no-clear
+overlays. The modded reference image is not part of the project.
+
+The dev331 host diagnostics used separate user/cache/mods directories.
+PURCHASE_SMOKE reported successful menus, refill, insufficient funds,
+enlisted, paid infantry and vehicle orders for both teams. PRACTICE_SOAK
+reached 3,600 frames per cycle. PRACTICE_ROUND restarted once per cycle.
+All three passed two cycles. This does not verify physical menu pixels,
+timer legibility, cloak reactions or actual network admission.
+
 ## Dev330 browser and Practice
 
 The native Internet route uses the original WWUI game-list template with

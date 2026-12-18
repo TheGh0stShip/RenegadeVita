@@ -26,6 +26,9 @@
 #include "nicenum.h"
 
 #include <winsock.h>
+#if defined(__vita__)
+#include "renegade_vita_lan_address.h"
+#endif
 #include <stdio.h>
 
 #include "wwdebug.h"
@@ -267,6 +270,9 @@ cNicEnum::Enumerate_Nics
 
 	WWDEBUG_SAY(("cNicEnum::Enumerate_Nics\n"));
 
+#if defined(__vita__)
+	return Renegade_Vita_LAN_Address(addresses, max_nics);
+#else
 	//
 	// Get the local hostname
 	//
@@ -295,6 +301,7 @@ cNicEnum::Enumerate_Nics
 	}
 
 	return num_addresses;
+#endif
 }
 
 

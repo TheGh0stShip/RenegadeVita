@@ -43,11 +43,18 @@ def preflight(run=query):
     process = run("process-status", TITLE)
     if process.get("title_id") != TITLE or not isinstance(process.get("running"), bool):
         raise RuntimeError("Unexpected Renegade process reply")
+    # VDB1.1 can report stopped while the title is rendering. Never permit
+    # replacement if either source still lists the game. Keep the list private.
+    targets = run("targets").get("targets")
+    if not isinstance(targets, list) or not all(isinstance(t, dict) and
+            isinstance(t.get("title_id"), str) and t["title_id"] for t in targets):
+        raise RuntimeError("Unexpected VDB targets reply")
+    running = process["running"] or any(t["title_id"] == TITLE for t in targets)
     features = ("file.stat.v1", "file.read.v2", "file.write.v1", "process.launch.v1",
                 "process.kill.v1", "input.button.v1")
     return {"model": "ps_vita", "paired": True, "protocol": "VDB1.1",
             "broker_abi": f"{broker['abi_major']}.{broker['abi_minor']}",
-            "title": TITLE, "running": process["running"],
+            "title": TITLE, "running": running,
             "advertised": [name for name in features if name in caps["capabilities"]]}
 
 

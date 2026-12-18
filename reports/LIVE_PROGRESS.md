@@ -1,5 +1,28 @@
 # Live engineering progress
 
+## Dev332 · 2026-12-18
+
+LAN now refreshes the WLAN address through NetCtl. VDB preflight checks the
+target list as well as process status. The first 699-step build omitted menu
+focus logging. After correcting the development flag, the 674-step rebuild
+passed with both diagnostic strings in the ARM ELF. All 42 focused checks
+passed. The main suite ran 569 tests with one skip and 32 supplemental tests
+passed. Integrated host validation retained dev318 evidence. Vita3K installed
+the rebuilt VPK and verified the SELF hash without launching.
+
+Dev330 was still active at frame 26,040 in Practice. The GDI soldier was
+stationary. See MULTIPLAYER_COMPATIBILITY.md for frame and audio timings.
+Dev332 visual checks and LAN enumeration remain pending on hardware.
+
+## Dev331 · 2026-12-18
+
+The original team and purchase menus both render MenuBackDrop. WW3D now
+forwards the requested clear after camera setup and restores the previous
+vitaGL depth mask. The TT popup reports a missing identity before submission.
+699 ARM steps, artifact checks and Vita3K install passed without emulator
+launch. 22 focused checks passed. The host ran Skirmish00 purchases, soak
+and round transition twice each. Physical visual review remains pending.
+
 ## Dev330 · 2026-12-18
 
 Dev330 passed ARM packaging, the artifact manifest and Vita3K installation
@@ -14,7 +37,11 @@ The paired Vita verified the installed SELF and unchanged hashes for all three
 saves. The missing CA bundle was provisioned from the host's public Mozilla
 roots. The browser logged 26 rows and opened review for rows 0 and 22. User
 join attempts ended in ConnectionLost. The required TT identity was absent.
-No automated game connection was requested. Practice verification is pending.
+No automated game connection was requested. The physical Practice run loaded
+Skirmish00 in 20.913 seconds and reached frame 6,840. The first frame took
+729,981 microseconds. Six audio buffers missed the mixer lock by that point.
+The user reported a transparent team selection background and LAN address
+failure. See [evidence](MULTIPLAYER_COMPATIBILITY.md).
 
 ## Dev329 · 2026-12-18
 

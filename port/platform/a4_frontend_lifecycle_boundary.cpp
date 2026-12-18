@@ -26,6 +26,8 @@
 #include "wwuiinput.h"
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 #include "vita/a30_vita_runtime.h"
+#include "dialogcontrol.h"
+#include "dialogbase.h"
 #endif
 
 #include <stdio.h>
@@ -489,6 +491,15 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 		const bool pressed = Is_Pressed_Key(key);
 		if (pressed && !g_frontend_previous_keys[key]) {
 			Dispatch_Key_Message(WM_KEYDOWN, key);
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			// IDs only. Never record typed text or the contents of controls.
+			if (key == VK_UP || key == VK_DOWN || key == VK_LEFT || key == VK_RIGHT) {
+				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+				DialogControlClass *focus = DialogMgrClass::Get_Focus();
+				if (dialog && focus && dialog->Get_Dlg_ID() == IDD_MENU_MAIN)
+					A30_Vita_Log("A4 main menu: focus=%d\n", int(focus->Get_ID()));
+			}
+#endif
 		} else if (!pressed && g_frontend_previous_keys[key]) {
 			Dispatch_Key_Message(WM_KEYUP, key);
 		}

@@ -166,6 +166,7 @@ bool Initialize();
 void Shutdown();
 void Begin_Frame(bool clear_color, bool clear_depth, float red, float green,
 	float blue);
+void Clear_Scene(bool clear_color, bool clear_depth, float red, float green, float blue);
 void End_Frame(bool present);
 void Submit_Mesh(MeshClass &mesh, RenderInfoClass &render_info);
 bool Submit_Material_Pass(MeshClass &mesh, MaterialPassClass &material_pass,

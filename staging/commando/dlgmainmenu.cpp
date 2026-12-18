@@ -513,6 +513,11 @@ MainMenuDialogClass::On_Command (int ctrl_id, int message_id, DWORD param)
 			cGameSpyAdmin::Reset();
 #endif
 
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+			// The adapter may have associated or changed since startup.
+			cNicEnum::Init();
+			A4_MAINMENU_TRACE("A4 LAN: interfaces=%u\n", unsigned(cNicEnum::Get_Num_Nics()));
+#endif
 			if (cNicEnum::Get_Num_Nics() > 0) {
 #if defined(RENEGADE_VITA_LAN_FRONTEND)
 				cNetwork::Onetime_Init();

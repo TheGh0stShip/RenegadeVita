@@ -991,16 +991,14 @@ WW3DErrorType WW3D::Render(SceneClass * scene,CameraClass * cam,bool clear,bool 
 	cam->On_Frame_Update();
 	RenderInfoClass rinfo(*cam);
 
-#if defined(RENEGADE_VITA_PORT)
-	(void)clear;
-	(void)clearz;
-	(void)color;
-#endif
-
 	// Apply the camera and viewport (including depth range)
 	cam->Apply();
 
-#if !defined(RENEGADE_VITA_PORT)
+#if defined(RENEGADE_VITA_PORT)
+	if (clear || clearz) {
+		RenegadeVitaRenderer::Clear_Scene(clear, clearz, color.X, color.Y, color.Z);
+	}
+#else
 	// Clear the viewport
 	if (clear || clearz) {
 		DX8Wrapper::Clear(clear, clearz, color);

@@ -2232,6 +2232,13 @@ test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "ea888f2c561
 test "$(sha256sum "$rv_stage/combat/soldierobserver.cpp" | cut -d' ' -f1)" = "610efc15450d24baf914e50266b4b038f7cf3d957e0a7811d115cb8ea155f73e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/practice-a35-time-stealth.patch"
+test "$(sha256sum "$rv_stage/ww3d2/ww3d.cpp" | cut -d' ' -f1)" = "19dd345dbe46c791631584bd88559429e81b35e363067792fe6ac0e849b70fd9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-menu-scene-clear.patch"
+test "$(sha256sum "$rv_stage/commando/nicenum.cpp" | cut -d' ' -f1)" = "9cfcca381536aac34c1dbd5194d5a02bbac43a8b2d2e3c5e7eea72c2a55b6e5b"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "e94d58e4eaea972fad21eedd20a7c997726bd70269caf0676f4c94bdc9b56cd8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-vita-wlan.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

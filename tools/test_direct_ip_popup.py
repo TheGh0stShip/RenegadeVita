@@ -71,9 +71,28 @@ struct PopupDialogClass {
 };
 std::string request;
 bool A4_Frontend_Latch_Direct_IP(const char *s) {request=s;return true;}
+bool available=true;
+int access(const char *path, int) {
+    assert(!strcmp(path,"ux0:data/renegade/user/config/tt-identity-v1.txt"));
+    return available ? 0 : -1;
+}
+#define R_OK 4
+#define __vita__ 1
 """ + popup[popup.index("namespace {"):popup.index("bool RenegadeVitaDirectIPDialog::DoDialog")]
         code += r"""
 int main() {
+    {
+        available=false;
+        DirectIPPopup missing(L"tt://192.0.2.1:5001");
+        missing.On_Init_Dialog();
+        assert(!missing.enabled && missing.hint.find(L"tt-identity")!=std::wstring::npos);
+        missing.On_Command(IDOK,0,0);
+        assert(request.empty());
+        missing.edit.Set_Text(L"192.0.2.1");
+        missing.On_EditCtrl_Change(&missing.edit,IDC_NICKNAME_EDIT);
+        assert(missing.enabled);
+        available=true;
+    }
     {
         DirectIPPopup browser(L"tt://192.0.2.1:5001");
         browser.On_Init_Dialog();

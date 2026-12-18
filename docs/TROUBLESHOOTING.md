@@ -70,6 +70,11 @@ bundle under `ux0:data/renegade/user/config/`. **Directory unavailable**
 means the refresh failed. Check Wi-Fi, the system clock and the trusted
 bundle before retrying. **Direct IP** remains available from this screen.
 
+If dev331 or newer shows **Missing config/tt-identity-v1.txt**, follow
+[Private Setup](MULTIPLAYER.md#private-setup) locally. Browsing requires
+only the CA bundle. The native TT greeting also needs your private identity.
+Do not post its contents or your serial in a bug report.
+
 If **Multiplayer → Internet** says the nickname is already in use, check
 which dialog you opened. Through dev328 the Direct IP popup displays a LAN
 warning even before contacting a server. It expects a

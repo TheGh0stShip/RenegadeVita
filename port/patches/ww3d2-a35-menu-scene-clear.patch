@@ -1,0 +1,19 @@
+--- a/ww3d.cpp
++++ b/ww3d.cpp
+@@ -994,11 +994,9 @@
+-#if defined(RENEGADE_VITA_PORT)
+-	(void)clear;
+-	(void)clearz;
+-	(void)color;
+-#endif
+-
+ 	// Apply the camera and viewport (including depth range)
+ 	cam->Apply();
+ 
+-#if !defined(RENEGADE_VITA_PORT)
++#if defined(RENEGADE_VITA_PORT)
++	if (clear || clearz) {
++		RenegadeVitaRenderer::Clear_Scene(clear, clearz, color.X, color.Y, color.Z);
++	}
++#else
+ 	// Clear the viewport

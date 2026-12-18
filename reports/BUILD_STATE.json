@@ -1,7 +1,37 @@
 {
+  "dev332_20261218": {
+    "candidate": "A3.5-dev332",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "focused": 42,
+    "arm_steps": 674,
+    "self_sha256": "c2df9bf514528a79f41fa5aa2e41d2fd563593717ba26813ab050adebfd1859c",
+    "elf_sha256": "7e1ab937509385d47884234ca1f7ef80bf208a5d7c2792976a93ce2ff067595a",
+    "vpk_sha256": "8c669aeddee0d95887fcc4bdfff8d8b1ad056720f85d148343a968b9a92407fa"
+  },
+  "dev331_20261218": {
+    "candidate": "A3.5-dev331",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "focused": 22,
+    "arm_steps": 699,
+    "self_sha256": "ca3ab2f4890a76f9f43c8948dca469badfe612eb1fd5b14be78c6bc2876ada1e",
+    "elf_sha256": "74d5250cd48ac97dee7cd5d128e4b2ee2a0f7b7e4e933d45634b1c5180400e4a",
+    "vpk_sha256": "72428a00252ac56aa6b956387af11454cfe867c0276ac6263c38d6222a3bb8da"
+  },
   "dev330_20261218": {
     "candidate": "A3.5-dev330",
-    "physical": "SELF_HASH_VERIFIED_THREE_SAVES_UNCHANGED_BROWSER_26_ROWS_PRACTICE_PENDING",
+    "physical": "SELF_HASH_VERIFIED_THREE_SAVES_UNCHANGED_BROWSER_26_ROWS_PRACTICE_26040_FRAMES",
     "tt_join": "USER_REQUESTED_CONNECTION_LOST_IDENTITY_ABSENT",
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "development_checkpoint": true,

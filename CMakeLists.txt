@@ -50,9 +50,10 @@ option(RENEGADE_VITA_SIM_O3
   "Also compile the Combat and WWLib translation units at -O3 (hardware A/B)" OFF)
 option(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
   "Enable one-shot diagnostic save/mission launch requests; keep OFF for public packages" OFF)
-# Only the native launch boundary consumes this option. A directory-wide
+# Only the native launch and menu boundaries use this option. A directory-wide
 # definition needlessly invalidates every engine object when it changes.
-set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp APPEND PROPERTY
+set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
+  port/platform/a4_frontend_lifecycle_boundary.cpp APPEND PROPERTY
   COMPILE_DEFINITIONS
   RENEGADE_VITA_DEVELOPMENT_CHECKPOINT=$<BOOL:${RENEGADE_VITA_DEVELOPMENT_CHECKPOINT}>)
 set_property(SOURCE port/renderer/vita/ww3d_vita_renderer.cpp APPEND PROPERTY

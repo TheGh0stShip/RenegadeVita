@@ -1,0 +1,28 @@
+--- a/nicenum.cpp
++++ b/nicenum.cpp
+@@ -28,2 +28,5 @@
+ #include <winsock.h>
++#if defined(__vita__)
++#include "renegade_vita_lan_address.h"
++#endif
+ #include <stdio.h>
+@@ -270,2 +273,5 @@
++#if defined(__vita__)
++	return Renegade_Vita_LAN_Address(addresses, max_nics);
++#else
+ 	//
+ 	// Get the local hostname
+@@ -297,2 +303,3 @@
+ 	return num_addresses;
++#endif
+ }
+--- a/dlgmainmenu.cpp
++++ b/dlgmainmenu.cpp
+@@ -516,2 +516,7 @@
++#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
++			// The adapter may have associated or changed since startup.
++			cNicEnum::Init();
++			A4_MAINMENU_TRACE("A4 LAN: interfaces=%u\n", unsigned(cNicEnum::Get_Num_Nics()));
++#endif
+ 			if (cNicEnum::Get_Num_Nics() > 0) {
+ #if defined(RENEGADE_VITA_LAN_FRONTEND)

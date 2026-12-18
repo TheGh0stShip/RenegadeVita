@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev332 · 2026-12-18
+
+The original LAN interface enumeration now reads the Vita's current WLAN
+IPv4 address from NetCtl and refreshes it when LAN is selected. The original
+cNicEnum still orders addresses and sets the preferred interface. Development
+builds log only the main menu control ID after directional input. Dev331
+restored the scene clear shared by team selection and purchase menus.
+See [physical observations and outstanding checks](MULTIPLAYER_COMPATIBILITY.md).
+
 ## Dev330 · 2026-12-18
 
 The [Internet browser](../docs/MULTIPLAYER.md#server-browser-in-dev330)

@@ -1,5 +1,13 @@
 # First-mission alpha state
 
+## Dev332 multiplayer work · 2026-12-18
+
+Dev330 reached Practice on a physical Vita. The browser populated 26
+Renegade rows. An online game join has not been verified on hardware.
+See [multiplayer evidence](MULTIPLAYER_COMPATIBILITY.md) for the separate
+host and device results. The [normal full campaign run](PORT_STATUS.md)
+remains outstanding.
+
 ## Dev319 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

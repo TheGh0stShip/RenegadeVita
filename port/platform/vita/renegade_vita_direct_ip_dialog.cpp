@@ -5,15 +5,26 @@
 #include "resource.h"
 #include "popupdialog.h"
 #include "editctrl.h"
+#include <string.h>
 #ifdef __vita__
 #include "a30_vita_runtime.h"
 #include "dialogresource.h"
 #include "menudialog.h"
 #include "listctrl.h"
 #include "renegade_w3d_directory.h"
+#include <unistd.h>
 #endif
 
 namespace {
+bool TT_Setup_Ready()
+{
+#ifdef __vita__
+	return access("ux0:data/renegade/user/config/tt-identity-v1.txt", R_OK) == 0;
+#else
+	return true;
+#endif
+}
+
 bool cancel_requested = false;
 class DirectIPPopup;
 DirectIPPopup *active_popup = NULL;
@@ -84,6 +95,7 @@ public:
 
 	void On_Command(int control, int message, DWORD parameter) override
 	{
+		if (control == IDOK && !Is_Dlg_Item_Enabled(IDOK)) return;
 		if (control == IDOK && !Waiting) {
 			char endpoint[64];
 			if (Is_Valid_Endpoint(Get_Dlg_Item_Text(IDC_NICKNAME_EDIT), endpoint,
@@ -106,6 +118,11 @@ public:
 		if (Waiting || id != IDC_NICKNAME_EDIT || edit == NULL) return;
 		char endpoint[64];
 		const bool valid = Is_Valid_Endpoint(edit->Get_Text(), endpoint, sizeof(endpoint));
+		if (valid && !strncmp(endpoint, "tt://", 5) && !TT_Setup_Ready()) {
+			Enable_Dlg_Item(IDOK, false);
+			Set_Dlg_Item_Text(AddressHint, L"Missing config/tt-identity-v1.txt");
+			return;
+		}
 		Enable_Dlg_Item(IDOK, valid);
 		Set_Dlg_Item_Text(AddressHint, valid ? L"Select OK to connect" : AddressFormat);
 		// Cross on the edit field reopens the IME. Return it to the button

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "e76aa405d104892307c2dfff3d769363e86f2e4cc0fa0e6ce46e75fe533a7866",
-  "patch_count": 670,
+  "stage_script_sha256": "047bd51ced6b72ded5ca5854855961d7895dbdfbdb7f85119b6432c8878bbd50",
+  "patch_count": 671,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3353,7 +3353,12 @@
       "path": "port/patches/combat-a35-delayed-vehicle-owners.patch",
       "stage_directory": "",
       "sha256": "e088561e7957dd5127a5ec570632a92b932982092ee4696bd9fef24a69dcac46"
+    },
+    {
+      "path": "port/patches/combat-a35-release-level-spawners.patch",
+      "stage_directory": "",
+      "sha256": "503041a96c81dfe078280cc1257e9e491e6439516a4904fea9d9733467d8fe3e"
     }
   ],
-  "registry_sha256": "8ab73be887b34bb653f47b78201c86879fcadd0a3ed1ecb8225a1ef7cfacec5f"
+  "registry_sha256": "d24d66ba2e133c866e6bc33c4faed4129eca21870d665ee99e5e2d8af8518be6"
 }

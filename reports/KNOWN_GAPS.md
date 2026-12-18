@@ -1,5 +1,10 @@
 # Known gaps
 
+## Dev298 · 2026-12-17
+
+Practice rotation passed on the host. Physical rotation and live TT delivery
+remain unverified. Campaign death and restart still need an integrated check.
+
 ## Dev297 · 2026-12-17
 
 Late vehicle owners now resolve in offline TT fixtures. Live TT arrival

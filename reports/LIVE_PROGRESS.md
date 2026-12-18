@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev298 · 2026-12-17
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Cleared stale spawners on unload. Six Practice transitions and twelve
+campaign save/reload pairs passed under sanitizers. ARM packaging and
+Vita3K install verification passed. Next exercise campaign Restart.
+
 ## Dev297 · 2026-12-17
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

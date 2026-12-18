@@ -15,6 +15,7 @@
 #include "a4_frontend_lifecycle_boundary.h"
 #include "a31_development_checkpoint.h"
 #include "a31_client_connect_boundary.h"
+#include "a36_round_archive_swap.h"
 #include "renegade_network_provider.h"
 #include "renegade_vita_direct_ip_dialog.h"
 #include "renegade_client_identity.h"
@@ -314,51 +315,6 @@ const char *Find_Substring_Ignore_Case(const char *haystack, const char *needle)
 	return NULL;
 }
 
-struct A36RoundArchiveSwap {
-	FileFactoryListClass *FactoryList;
-	std::unique_ptr<MixFileFactoryClass> *CurrentFactory;
-	std::unique_ptr<MixFileFactoryClass> *NextFactory;
-	const char *NextArchive;
-	A31ClientConnect *DirectClient;
-	bool SwapArchive;
-	std::unique_ptr<MixFileFactoryClass> *CurrentGlacierSupplement;
-	std::unique_ptr<MixFileFactoryClass> *NextGlacierSupplement;
-	bool SwapGlacierSupplement;
-};
-
-bool Commit_Round_Archive_Swap_After_Core_Shutdown(void *opaque)
-{
-	A36RoundArchiveSwap *swap = static_cast<A36RoundArchiveSwap *>(opaque);
-	if (swap == NULL || swap->FactoryList == NULL || swap->CurrentFactory == NULL ||
-		swap->NextFactory == NULL || swap->NextArchive == NULL ||
-		(swap->SwapGlacierSupplement && (swap->CurrentGlacierSupplement == NULL ||
-		 swap->NextGlacierSupplement == NULL))) {
-		A35_Level_Load_Record_Failure(A35_LOAD_RESOURCE_PROVIDER_FAILED);
-		return false;
-	}
-	if (swap->DirectClient != NULL &&
-		!swap->DirectClient->Commit_Round_Resources_After_Core_Shutdown()) return false;
-	if (swap->SwapArchive) {
-		if (*swap->CurrentFactory) {
-			swap->FactoryList->Remove_FileFactory(swap->CurrentFactory->get());
-		}
-		*swap->CurrentFactory = std::move(*swap->NextFactory);
-		if (*swap->CurrentFactory) {
-			swap->FactoryList->Add_FileFactory(swap->CurrentFactory->get(), swap->NextArchive);
-		}
-	}
-	if (swap->SwapGlacierSupplement) {
-		if (*swap->CurrentGlacierSupplement) {
-			swap->FactoryList->Remove_FileFactory(swap->CurrentGlacierSupplement->get());
-		}
-		*swap->CurrentGlacierSupplement = std::move(*swap->NextGlacierSupplement);
-		if (*swap->CurrentGlacierSupplement) {
-			swap->FactoryList->Add_FileFactory(swap->CurrentGlacierSupplement->get(),
-				"M02.mix Glacier retail texture fallback");
-		}
-	}
-	return true;
-}
 
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 bool g_gameplay_pause_requested = false;

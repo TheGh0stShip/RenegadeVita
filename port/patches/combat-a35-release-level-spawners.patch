@@ -1,0 +1,11 @@
+--- a/combat/spawn.h
++++ b/combat/spawn.h
+@@ -188,0 +189 @@
++	static void Shutdown_Level() { Remove_All_Spawners(); }
+--- a/combat/combat.cpp
++++ b/combat/combat.cpp
+@@ -645,0 +646,4 @@
++
++	// Keep spawners available to object destruction callbacks, then release
++	// their borrowed definitions before the next loader replaces the database.
++	SpawnManager::Shutdown_Level();

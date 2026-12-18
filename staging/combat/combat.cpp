@@ -644,6 +644,10 @@ void	CombatManager::Unload_Level( void )
 	GameObjManager::Shutdown();
 	WWLOG_INTERMEDIATE("GameObjManager::Shutdown()");
 
+	// Keep spawners available to object destruction callbacks, then release
+	// their borrowed definitions before the next loader replaces the database.
+	SpawnManager::Shutdown_Level();
+
 	CoverManager::Shutdown();
 	WWLOG_INTERMEDIATE("CoverManager::Shutdown()");
 

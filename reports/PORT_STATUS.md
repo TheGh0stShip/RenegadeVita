@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev298 · 2026-12-17
+
+[Level cleanup and Practice rotation](DEV298_ROUND_ROTATION.md) passed six
+round restarts and twelve campaign reload pairs on the host. The ARM package
+passed validation and the installed Vita3K SELF matched. No hardware run.
+
 ## Dev297 · 2026-12-17
 
 [Delayed vehicle owners](DEV297_DELAYED_OWNERS.md) now resolve on TT

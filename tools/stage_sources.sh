@@ -2176,6 +2176,10 @@ test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "a120d79f224f
 test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "90bb6c5604941a982b9843ff74b44789b33244b3e4410b4fb34cf297d1d9a02d"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-delayed-vehicle-owners.patch"
+test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = "e67f8f0e5464a72636b8e306dfdfa2e857050e1fef6c6d85d41effa667064e42"
+test "$(sha256sum "$rv_stage/combat/spawn.h" | cut -d' ' -f1)" = "d2f18ac79026a9f0f670d03e683d3ecab9747dc8aa9f30849f6fb47107870a30"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-release-level-spawners.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev297",
+  "milestone": "A3.5-dev298",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 670,
-  "mechanically_patched_upstream_files": 709,
+  "patch_count": 671,
+  "mechanically_patched_upstream_files": 711,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1298,6 +1298,8 @@
     "patch-target/combat-a35-delayed-vehicle-owners.patch/combat/vehicle.cpp",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/combat/vehicle.h",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/commando/pkthandlers.cpp",
+    "patch-target/combat-a35-release-level-spawners.patch/combat/combat.cpp",
+    "patch-target/combat-a35-release-level-spawners.patch/combat/spawn.h",
     "patch-target/combat-a35-sakura-weapon-lifetime.patch/combat/sakurabossgameobj.cpp",
     "patch-target/combat-a35-tt-delayed-seats.patch/combat/vehicle.cpp",
     "patch-target/combat-a35-tt-delayed-seats.patch/combat/vehicle.h",
@@ -8209,6 +8211,16 @@
         "combat/vehicle.h",
         "combat/vehicle.cpp",
         "commando/pkthandlers.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-release-level-spawners.patch",
+      "stage_directory": "",
+      "sha256": "503041a96c81dfe078280cc1257e9e491e6439516a4904fea9d9733467d8fe3e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/spawn.h",
+        "combat/combat.cpp"
       ]
     }
   ],

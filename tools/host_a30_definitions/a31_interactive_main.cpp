@@ -83,6 +83,9 @@
 #include "hud.h"
 #include "input.h"
 #include "mixfile.h"
+#include "a36_round_archive_swap.h"
+#include "a31_player_binding.h"
+#include "spawn.h"
 #include "mapmgr.h"
 #include "texture.h"
 #include "netinterface.h"
@@ -1148,7 +1151,7 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME]\n", argv[0]);
 		return 2;
 	}
 	const char *level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
@@ -1214,7 +1217,11 @@ int main(int argc, char **argv)
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
 	const bool practice_soak = argc == 7 && strcmp(argv[6], "PRACTICE_SOAK") == 0;
-	const bool practice_round = argc == 7 && strcmp(argv[6], "PRACTICE_ROUND") == 0;
+	const bool rotate = argc == 7 && strcmp(argv[6], "PRACTICE_ROTATE") == 0 &&
+		(!stricmp(level_mix, "Skirmish00.mix") || !stricmp(level_mix, "C&C_City.mix"));
+	const bool practice_round = rotate || (argc == 7 && strcmp(argv[6], "PRACTICE_ROUND") == 0);
+	const char *round_map = !rotate ? level_mix :
+		!stricmp(level_mix, "Skirmish00.mix") ? "C&C_City.mix" : "Skirmish00.mix";
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
@@ -1261,14 +1268,22 @@ int main(int argc, char **argv)
 	MixFileFactoryClass always2_factory(kAlways2Archive, &root_factory);
 	MixFileFactoryClass always_dbs_factory(kAlwaysDbsArchive, &root_factory);
 	MixFileFactoryClass always_factory(kAlwaysArchive, &root_factory);
-	MixFileFactoryClass m00_factory(level_archive, &root_factory);
+	std::unique_ptr<MixFileFactoryClass> level_factory(new MixFileFactoryClass(level_archive, &root_factory));
+	std::unique_ptr<MixFileFactoryClass> round_factory;
+	if (rotate) {
+		const std::string archive = std::string("Data\\") + round_map;
+		round_factory.reset(new MixFileFactoryClass(archive.c_str(), &root_factory));
+		if (!round_factory->Is_Valid()) return 1;
+	}
 	std::unique_ptr<MixFileFactoryClass> negotiated_factory;
 	FileFactoryListClass factory_list;
 	factory_list.Add_FileFactory(&root_factory, "");
 	factory_list.Add_FileFactory(&always2_factory, "Always2.dat");
 	factory_list.Add_FileFactory(&always_dbs_factory, "Always.dbs");
 	factory_list.Add_FileFactory(&always_factory, "Always.dat");
-	if (!tt_world) factory_list.Add_FileFactory(&m00_factory, level_mix);
+	if (!tt_world) factory_list.Add_FileFactory(level_factory.get(), level_mix);
+	A36RoundArchiveSwap swap = { &factory_list, &level_factory, &round_factory, round_map,
+		nullptr, rotate, nullptr, nullptr, false };
 
 	FileFactoryClass *previous_read_factory = _TheFileFactory;
 	FileFactoryClass *previous_write_factory = _TheWritingFileFactory;
@@ -1276,7 +1291,7 @@ int main(int argc, char **argv)
 	_TheWritingFileFactory = &root_factory;
 
 	bool passed = always2_factory.Is_Valid() && always_dbs_factory.Is_Valid() &&
-		always_factory.Is_Valid() && (tt_world || m00_factory.Is_Valid());
+		always_factory.Is_Valid() && (tt_world || level_factory->Is_Valid());
 	bool math_initialized = false;
 	bool path_manager_initialized = false;
 	bool ww3d_initialized = false;
@@ -1558,6 +1573,7 @@ int main(int argc, char **argv)
 			StringClass map_name(level_mix, true);
 			The_Game()->Set_Map_Name(map_name);
 			if (skirmish_smoke) The_Game()->Set_Map_Cycle(0, map_name);
+			if (rotate) The_Game()->Set_Map_Cycle(1, StringClass(round_map));
 			if (remote_smoke) {
 				The_Game()->Set_Ip_Address(htonl(remote_endpoint.Address));
 				The_Game()->Set_Port(remote_port);
@@ -1977,16 +1993,25 @@ int main(int argc, char **argv)
 					practice_round_armed = true;
 					Print("practice_round_short_limits_armed", true);
 				}
-				if (practice_round && g_a4_host_harness_combat_mode.Process_Core_Restart_Request()) {
+				if (practice_round && g_a4_host_harness_combat_mode.Process_Core_Restart_Request(
+						rotate ? Commit_Round_Archive_Swap_After_Core_Shutdown : nullptr, &swap)) {
 					++practice_round_restarts;
+					auto *retained = cNetwork::Get_My_Player_Object();
+					const bool detached = retained && retained->Get_Is_Active().Is_True() &&
+						retained->Get_Is_In_Game().Is_True() && !retained->Get_GameObj() &&
+						!CombatManager::Get_The_Star();
+					Print("practice_round_detached", detached);
+					if (!detached) { passed = false; break; }
 					if (SaveLoadSystemClass::Has_Reported_Load_Failure() ||
-						stricmp(The_Game()->Get_Map_Name(), level_mix) != 0) {
+						stricmp(The_Game()->Get_Map_Name(), round_map) != 0 ||
+						(rotate && (round_factory || !level_factory || !level_factory->Is_Valid()))) {
 						Print("practice_round_reload_failed", true);
 						passed = false;
 						break;
 					}
 					printf("a31.practice_round_restart frame=%u count=%u\n",
 						complete_frames + 1U, practice_round_restarts);
+					if (rotate) Print_Text("practice_new_map", The_Game()->Get_Map_Name());
 				}
 				if (practice_soak && (complete_frames + 1U) % 600U == 0U) {
 					const bool session_valid = The_Game() != NULL && The_Game()->Is_Skirmish() &&
@@ -2134,8 +2159,10 @@ int main(int argc, char **argv)
 				Print_Number("practice_controllers", controllers);
 				// The Practice controller triggers 14 spawners on Skirmish00.
 				// Standard multiplayer maps such as City ship without it.
-				if (!stricmp(level_mix, "Skirmish00.mix") || controllers > 0)
+				if (!stricmp(round_map, "Skirmish00.mix") || controllers > 0)
 					passed = passed && soldiers > 0;
+				if (rotate) passed = passed && (!stricmp(round_map, "Skirmish00.mix") ?
+					controllers == 1 : controllers == 0 && soldiers == 0);
 				for (int team : {PLAYERTYPE_GDI, PLAYERTYPE_NOD}) {
 					auto *base = BaseControllerClass::Find_Base(team);
 					const bool ready = base && base->Find_Building(BuildingConstants::TYPE_VEHICLE_FACTORY);
@@ -2145,7 +2172,10 @@ int main(int argc, char **argv)
 			}
 			if (practice_round) {
 				Print_Number("practice_round_restarts", practice_round_restarts);
-				passed = passed && practice_round_armed && practice_round_restarts == 1U &&
+				const bool bound = A31_Player_Bound(cNetwork::Get_My_Player_Object(),
+					CombatManager::Get_The_Star(), cNetwork::Get_My_Id());
+				Print("practice_round_bound", bound);
+				passed = passed && bound && practice_round_armed && practice_round_restarts == 1U &&
 					The_Game() != NULL && The_Game()->Is_Skirmish() &&
 					CombatManager::Get_The_Star() != NULL && cPlayerManager::Count() == 1;
 			}
@@ -2195,7 +2225,7 @@ int main(int argc, char **argv)
 				Dump_M13_Linked_Scripts();
 				Dump_M13_Runtime_Inventory();
 				const bool presets_ready = Dump_M13_Cinematic_Preset_Definitions();
-				const bool w3d_ready = Dump_M13_W3D_Dependencies(m00_factory);
+				const bool w3d_ready = Dump_M13_W3D_Dependencies(*level_factory);
 				passed = presets_ready && w3d_ready;
 			}
 			if (passed && m13_sam_damage_smoke) {
@@ -2399,7 +2429,7 @@ int main(int argc, char **argv)
 
 		Print("factory_chain_ready", always2_factory.Is_Valid() &&
 			always_dbs_factory.Is_Valid() && always_factory.Is_Valid() &&
-			m00_factory.Is_Valid());
+			level_factory && level_factory->Is_Valid());
 		Print("combat_scene_owned", CombatManager::Get_Scene() != NULL);
 		Print("original_camera_owned", CombatManager::Get_Camera() != NULL);
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
@@ -2430,6 +2460,9 @@ int main(int argc, char **argv)
 				cGod::Exit();
 				if (skirmish_smoke || remote_smoke) The_Game()->On_Game_End();
 				CombatManager::Unload_Level();
+				const int stale_spawners = SpawnManager::Get_Spawner_List().Count();
+				Print_Number("spawners_after_unload", stale_spawners);
+				passed = passed && stale_spawners == 0;
 				level_loaded = false;
 			}
 			if (radar_initialized) RadarManager::Shutdown();

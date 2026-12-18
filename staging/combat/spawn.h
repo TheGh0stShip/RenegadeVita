@@ -186,6 +186,7 @@ class	SpawnManager {
 public:
 	~SpawnManager(void);
 	static	void	Update( void );
+	static void Shutdown_Level() { Remove_All_Spawners(); }
 
 	static	bool	Save( ChunkSaveClass &csave );
 	static	bool	Load( ChunkLoadClass &cload );

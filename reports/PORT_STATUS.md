@@ -1,5 +1,16 @@
 # Renegade Vita port status
 
+## Dev314 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+The [M04 rescue and rally](campaign/M04_READINESS.md) reached the original
+win callback and M05 loaded with both weapons. Two of three separate
+cinematic reload runs won. One ended in enemy fire. The host supplied
+positioning and damage. Dev312 remains the latest ARM build and dev306
+the physical baseline. Next test the M05 rescues, Patch's conversation
+and the cathedral battle.
+
 ## Dev313 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

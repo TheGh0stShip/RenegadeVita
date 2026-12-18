@@ -1,5 +1,45 @@
 # M04 cargo ship readiness
 
+## Dev314 rescue through the M05 handoff · 2026-12-18
+
+The sanitized original host completed the Normal difficulty mission callback
+and loaded M05 in one process. Run M04.mix CAMPAIGN_HANDOFF with isolated
+user, cache and mods directories, A31_HOST_M04_RESCUE=chain and
+A31_HOST_REPLAY_FRAME_MS=16. The host supplies zone entry, damage to the
+warden and officers, proximity to their dropped cards and HUD targeting.
+The game handles collision pickup, script timers, the rescue cinematic,
+objective state, sabotage interactions, prisoner movement and the rally.
+The optional engine objective was tested separately in dev313.
+
+The chain checks objectives 100, 110, 300, 400, 600 and 700 before
+entering the sub bay. The player used the normal action on prisoner three
+and entered zone 101194. The Vita mission observer received success on
+host frame 8263. The harness rendered that frame, then invoked the
+original campaign continuation through two directives. It supplied no
+health refills or extra inventory. M05 ran 600 frames with the pistol and
+auto rifle, including 100 rifle rounds. Health stayed at 100 and shield
+rose from 55 to 100. See build/dev314-ci/verified-handoff-16-66mugy/host.log.
+
+This is assisted host evidence. It does not verify unassisted navigation,
+movie playback, combat balance or physical Vita acceptance. The original
+host harness continued combat after success in earlier experiments,
+causing deaths after the win. It now stops at the rendered success frame.
+The stage labels for the two rescue phases in the handoff run refer to
+the two sides of the cinematic checkpoint. Only CAMPAIGN_RESUME actually
+writes and reloads the checkpoint.
+
+For the separate checkpoint test use CAMPAIGN_RESUME with the same
+settings. The final host saved during X4A_MIDTRO with control disabled,
+restored the first key, inventory, vitals and two objectives, then
+returned control. Two runs won on post-load frames 6466 and 6399.
+One ended in Nod minigunner fire on frame 6413 before mission success.
+These results show variability in combat. None used health refills.
+See build/dev314-ci/clean-resume1-16-OM0yWe, clean-resume2-16-Km0Rn0
+and verified-chain-16-PSc8QF. The standard CAMPAIGN_HANDOFF without
+the rescue option also passed, including its original inventory fixture.
+No sanitizer errors were observed. Host executable SHA-256
+`b9fd08fe90827691805a7f0e0bfd9afb79970456f626e68be484eb6b8e4c676a`.
+
 ## Dev313 host sabotage tests · 2026-12-18
 
 Use the original interactive host with isolated user, cache and mods

@@ -150,6 +150,7 @@
 
 #include "m03_gunboat_probe.h"
 #include "m04_sabotage_probe.h"
+#include "m04_rescue_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1378,6 +1379,11 @@ int main(int argc, char **argv)
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
+	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
+	const bool rescue_chain = rescue && !strcmp(getenv("A31_HOST_M04_RESCUE"), "chain");
+	if (rescue && !rescue_chain && strcmp(getenv("A31_HOST_M04_RESCUE"), "1")) return 2;
+	const bool rescue_handoff = rescue_chain && campaign_handoff;
+	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
 		(strcmp(sabotage, "torpedo") && strcmp(sabotage, "early") &&
 		 strcmp(sabotage, "engine") && strcmp(sabotage, "missile")))) return 2;
@@ -1522,6 +1528,8 @@ int main(int argc, char **argv)
 		// The original campaign loader persists its own cheat history.  Keep the
 		// original manager alive for that serialized lifecycle.
 		RenegadeCheatMgrClass cheat_manager;
+		const bool run_rescue = rescue && (!rescue_handoff || cycle == 1);
+		const bool watch_rescue = run_rescue && rescue_chain;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -1958,7 +1966,7 @@ int main(int argc, char **argv)
 				factory_list.Return_File(level_ldd);
 			}
 			Stage("combat_preload");
-			if (campaign_restart) A31_Interactive_Begin_Mission_Completion_Observation();
+			if (campaign_restart || watch_rescue) A31_Interactive_Begin_Mission_Completion_Observation();
 			if (remote_smoke || practice_round || campaign_restart)
 				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
@@ -2261,9 +2269,12 @@ int main(int argc, char **argv)
 			const bool follow_boat = arrivals_m03 && cycle == 2U;
 			M03CannonProbe cannon_probe;
 			M04SabotageProbe sabotage_probe;
+			M04RescueProbe rescue_probe;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			const unsigned target_frames = sabotage && cycle == 1U && !strcmp(sabotage, "missile") ?
+			unsigned target_frames = watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
+				run_rescue && cycle == 2 ? 70000U / HostReplayFrameMilliseconds :
+				sabotage && cycle == 1U && !strcmp(sabotage, "missile") ?
 				210U + 10000U / HostReplayFrameMilliseconds :
 				test_cannon ? (follow_boat ? 210000U : 36000U) / HostReplayFrameMilliseconds :
 				follow_boat ? 150000U / HostReplayFrameMilliseconds :
@@ -2308,6 +2319,14 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				const bool second_phase = rescue_handoff && complete_frames >= 1850U;
+				if (run_rescue && !rescue_probe.Step(second_phase ? 2 : cycle,
+					second_phase ? complete_frames - 1850U : complete_frames,
+					rescue_handoff ? (second_phase ? 10200U : 1850U) : target_frames, rescue_chain)) {
+					Print_Number("m04_rescue_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (sabotage && !sabotage_probe.Step(cycle, complete_frames, target_frames, sabotage)) {
 					Print_Number("m04_sabotage_failure_frame", complete_frames);
 					passed = false;
@@ -2362,6 +2381,13 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (watch_rescue && !rescue_probe.Observe(complete_frames)) {
+					Print_Number("m04_unexpected_outcome_frame", complete_frames);
+					passed = false;
+					break;
+				}
+				// Finish rendering the win frame and let the campaign consume it.
+				if (watch_rescue && rescue_probe.success) target_frames = complete_frames + 1U;
 				if (test_cannon && !cannon_probe.Observe(complete_frames, direct_cannon, complete_frames + 1U == target_frames, follow_boat)) {
 					Print("m03_cannon_withdrawal", false);
 					passed = false;
@@ -2630,6 +2656,14 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (watch_rescue) {
+				const auto result = A31_Interactive_Get_Mission_Completion_State();
+				printf("a31.m04_result cycle=%u observed=%d success=%d killed=%d\n", cycle,
+					result.completion_observed, result.mission_succeeded, result.star_killed_observed);
+				const bool expected = rescue_handoff || cycle == 2;
+				passed = passed && !result.star_killed_observed && result.completion_observed == expected &&
+					result.mission_succeeded == expected && rescue_probe.success == expected;
+			}
 			if (sabotage) {
 				extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
 				A31_Host_Set_Left_Stick(128, 128);
@@ -2718,9 +2752,12 @@ int main(int argc, char **argv)
 				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
 				DefenseObjectClass *defense = star != NULL ?
 					star->Get_Defense_Object() : NULL;
-				WeaponClass *sentinel = bag != NULL ?
+				WeaponClass *sentinel = !rescue_handoff && bag != NULL ?
 					bag->Add_Weapon("Weapon_AutoRifle_Player", 73, true) : NULL;
-				if (defense != NULL) {
+				if (rescue_handoff && defense) {
+					handoff_health = defense->Get_Health();
+					handoff_shield = defense->Get_Shield_Strength();
+				} else if (defense != NULL) {
 					handoff_health = 137.0f;
 					handoff_shield = 119.0f;
 					defense->Set_Health_Max(handoff_health);
@@ -2728,9 +2765,9 @@ int main(int argc, char **argv)
 					defense->Set_Shield_Strength_Max(handoff_shield);
 					defense->Set_Shield_Strength(handoff_shield);
 				}
-				const bool sentinel_ready = sentinel != NULL &&
-					sentinel->Does_Weapon_Exist() && defense != NULL;
-				Print("campaign_handoff_sentinel_ready", sentinel_ready);
+				const bool sentinel_ready = defense && (rescue_handoff ? bag && handoff_health > 0 :
+					sentinel && sentinel->Does_Weapon_Exist());
+				Print(rescue_handoff ? "m04_live_inventory_ready" : "campaign_handoff_sentinel_ready", sentinel_ready);
 				if (!sentinel_ready) { passed = false; break; }
 				handoff_weapons.clear();
 				for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {
@@ -3134,7 +3171,7 @@ int main(int argc, char **argv)
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
 		if (!remote_admission) Print("one_original_control_think_frame", passed);
 
-			if (campaign_restart) A31_Interactive_End_Mission_Completion_Observation();
+			if (campaign_restart || watch_rescue) A31_Interactive_End_Mission_Completion_Observation();
 			if (stylemgr_initialized && session_ui) {
 				DialogMgrClass::Flush_Dialogs();
 				multiplayer_menu.Deactivate();

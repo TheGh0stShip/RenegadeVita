@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## Dev327 · 2026-12-18
+
+The physical Vita runs dev327 with a 960×544 presentation rectangle for
+original menus and loading screens. The same M02 checkpoint on dev326 and
+dev327 confirmed removal of the side bars in the loading capture. A fresh
+launch reached main menu activation with the full viewport applied. Menu
+pixels and physical touch alignment await tester confirmation. The
+original 4:3 artwork expands horizontally. PC key hints and overlapping tip
+text remain visible. The staged dev327 VPK is separate from the installed
+dev326 LiveArea metadata. See the [dev326 hardware cycle](DEV326_PHYSICAL_CYCLE.md)
+for mission and save coverage.
+
 ## Dev326 · 2026-12-18
 
 Dev326 is installed on Vita and Vita3K with matching SELF hashes. Neither

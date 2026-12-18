@@ -45,7 +45,7 @@ def state(candidate: str = "A3.5-dev38") -> dict:
         "schema_version": 4,
         "milestone": candidate,
         "build_label": f"Renegade Vita {candidate}",
-        "runtime_log_path": "ux0:data/renegade/user/logs/a35-dev38-runtime.log",
+        "runtime_log_path": f"ux0:data/renegade/user/logs/{candidate.lower().replace('.', '')}-runtime.log",
         "reason": "level-ready",
         "phase": "original-loading-screen",
         "loading_visual_gate": {
@@ -89,6 +89,21 @@ class LoadingCaptureValidatorTests(unittest.TestCase):
         self.assertGreaterEqual(result["frame_info"]["content_width_ratio"], 0.74)
         self.assertLess(result["frame_info"]["content_width_ratio"], 0.80)
         self.assertGreaterEqual(result["frame_info"]["content_height_ratio"], 0.70)
+
+    def test_full_display_requires_both_native_metadata_and_full_width_pixels(self):
+        candidate = "A3.5-dev327"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frame = root / "frame.bmp"
+            payload = state(candidate)
+            write_bmp(frame)
+            self.assertEqual(validate(candidate, frame, self.write_state(root, payload))["status"], "FAIL")
+            payload["loading_visual_gate"].update(native_presentation_x=0, native_presentation_width=960,
+                                                  logical_to_native_fullscreen=True, aspect_preserved=False)
+            metadata = self.write_state(root, payload)
+            self.assertEqual(validate(candidate, frame, metadata)["status"], "PASS")
+            write_bmp(frame, content_rect=(117, 0, 842, 544))
+            self.assertEqual(validate(candidate, frame, metadata)["status"], "FAIL")
 
     def test_rejects_schema_three_or_missing_visual_gate(self):
         with tempfile.TemporaryDirectory() as tmp:

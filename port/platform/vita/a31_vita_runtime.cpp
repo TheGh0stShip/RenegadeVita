@@ -528,41 +528,17 @@ private:
 	bool Locked;
 };
 
-A31NativePresentationRect Build_Aspect_Preserved_Presentation_Rect(
-	uint32_t logical_width, uint32_t logical_height)
-{
-	const uint32_t display_width = RenegadeVitaRenderer::DISPLAY_WIDTH;
-	const uint32_t display_height = RenegadeVitaRenderer::DISPLAY_HEIGHT;
-	uint32_t width = display_width;
-	uint32_t height =
-		static_cast<uint32_t>((static_cast<uint64_t>(display_width) *
-			logical_height) / logical_width);
-	if (height > display_height) {
-		height = display_height;
-		width = static_cast<uint32_t>((static_cast<uint64_t>(display_height) *
-			logical_width) / logical_height);
-	}
-	A31NativePresentationRect rect = {
-		(display_width - width) / 2U,
-		(display_height - height) / 2U,
-		width,
-		height
-	};
-	return rect;
-}
-
+// Keep WW3D's authored coordinate spaces. The native viewport and inverse
+// touch mapping share the full display, so edge controls remain reachable.
 A31NativePresentationRect Build_Original_Loading_Presentation_Rect()
 {
-	return Build_Aspect_Preserved_Presentation_Rect(
-		static_cast<uint32_t>(kOriginalLoadingLogicalWidth),
-		static_cast<uint32_t>(kOriginalLoadingLogicalHeight));
+	return {0U, 0U, RenegadeVitaRenderer::DISPLAY_WIDTH,
+		RenegadeVitaRenderer::DISPLAY_HEIGHT};
 }
 
 A31NativePresentationRect Build_Original_Frontend_Presentation_Rect()
 {
-	return Build_Aspect_Preserved_Presentation_Rect(
-		static_cast<uint32_t>(kOriginalFrontendLogicalWidth),
-		static_cast<uint32_t>(kOriginalFrontendLogicalHeight));
+	return Build_Original_Loading_Presentation_Rect();
 }
 
 bool Apply_Original_Loading_Presentation_Rect(const char *reason,
@@ -578,7 +554,7 @@ bool Apply_Original_Loading_Presentation_Rect(const char *reason,
 			rect.x, rect.y, rect.width, rect.height,
 			RenegadeVitaRenderer::DISPLAY_WIDTH,
 			RenegadeVitaRenderer::DISPLAY_HEIGHT,
-			1, applied ? 1 : 0);
+			0, applied ? 1 : 0);
 	}
 	return applied;
 }
@@ -596,7 +572,7 @@ bool Apply_Original_Frontend_Presentation_Rect(const char *reason,
 			rect.x, rect.y, rect.width, rect.height,
 			RenegadeVitaRenderer::DISPLAY_WIDTH,
 			RenegadeVitaRenderer::DISPLAY_HEIGHT,
-			1, applied ? 1 : 0);
+			0, applied ? 1 : 0);
 	}
 	return applied;
 }
@@ -1335,7 +1311,7 @@ public:
 			false) == WW3D_ERROR_OK;
 		const A31NativePresentationRect rect =
 			Build_Original_Loading_Presentation_Rect();
-		A30_Vita_Log("A3.5 loading screen: original logical WW3D/DX8/Render2D resolution %.0fx%.0f over Vita display %ux%u presentation=%u,%u %ux%u aspect_preserved=1 applied=%d rect_applied=%d previous=%dx%d\n",
+		A30_Vita_Log("A3.5 loading screen: original logical WW3D/DX8/Render2D resolution %.0fx%.0f over Vita display %ux%u presentation=%u,%u %ux%u aspect_preserved=0 applied=%d rect_applied=%d previous=%dx%d\n",
 			kOriginalLoadingLogicalWidth, kOriginalLoadingLogicalHeight,
 			kCaptureWidth, kCaptureHeight, rect.x, rect.y, rect.width,
 			rect.height, Applied ? 1 : 0,
@@ -1391,7 +1367,7 @@ public:
 			false) == WW3D_ERROR_OK;
 		const A31NativePresentationRect rect =
 			Build_Original_Frontend_Presentation_Rect();
-		A30_Vita_Log("A4 frontend: original logical WW3D/DX8/Render2D resolution %.0fx%.0f over Vita display %ux%u presentation=%u,%u %ux%u aspect_preserved=1 applied=%d rect_applied=%d previous=%dx%d\n",
+		A30_Vita_Log("A4 frontend: original logical WW3D/DX8/Render2D resolution %.0fx%.0f over Vita display %ux%u presentation=%u,%u %ux%u aspect_preserved=0 applied=%d rect_applied=%d previous=%dx%d\n",
 			kOriginalFrontendLogicalWidth, kOriginalFrontendLogicalHeight,
 			kCaptureWidth, kCaptureHeight, rect.x, rect.y, rect.width,
 			rect.height, Applied ? 1 : 0,
@@ -1764,7 +1740,7 @@ A31StateSnapshot Make_Loading_Capture_State(uint64_t monotonic_us, const char *r
 		rect.x == 0U && rect.y == 0U &&
 		rect.width == RenegadeVitaRenderer::DISPLAY_WIDTH &&
 		rect.height == RenegadeVitaRenderer::DISPLAY_HEIGHT;
-	state.loading_visual_gate.aspect_preserved = true;
+	state.loading_visual_gate.aspect_preserved = false;
 	state.loading_visual_gate.original_loading_screen_owner = true;
 	state.loading_visual_gate.direct_vitagl_overlay_disabled = true;
 	state.loading_visual_gate.loading_texture_v_flip_enabled = false;
@@ -1813,7 +1789,7 @@ bool Apply_Original_Loading_Render_Resolution_For_Prewarm(unsigned frame,
 	if (log_state) {
 		const A31NativePresentationRect rect =
 			Build_Original_Loading_Presentation_Rect();
-		A30_Vita_Log("A3.5 prewarm: loading presenter overlay resolution frame=%u requested=%.0fx%.0f current=%dx%d bits=%d windowed=%d native=%ux%u presentation=%u,%u %ux%u aspect_preserved=1 applied=%d rect_applied=%d\n",
+		A30_Vita_Log("A3.5 prewarm: loading presenter overlay resolution frame=%u requested=%.0fx%.0f current=%dx%d bits=%d windowed=%d native=%ux%u presentation=%u,%u %ux%u aspect_preserved=0 applied=%d rect_applied=%d\n",
 			frame, kOriginalLoadingLogicalWidth,
 			kOriginalLoadingLogicalHeight, width, height, bits,
 			windowed ? 1 : 0, RenegadeVitaRenderer::DISPLAY_WIDTH,

@@ -1,7 +1,23 @@
 {
+  "dev327_20261218": {
+    "candidate": "A3.5-dev327",
+    "physical": "SELF_VERIFIED_M02_QUICKSAVE_B_LOADING_CAPTURE_PASS_SAVES_UNCHANGED",
+    "livearea": "DEV326_INSTALLED_DEV327_VPK_TRANSFER_HASH_VERIFIED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 568,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 698,
+    "arm_retry_steps": 75,
+    "self_sha256": "a60400730f5c3ffed3861de8adecc7a967df6fc5c23d0cf36a1a044d94e81521",
+    "elf_sha256": "12f0d29669a6338954e7093c1d2a85daf90b03fc1e897c0779bcd22d5031a152",
+    "vpk_sha256": "2fba50b9f1c690e80047aba5eb5989f4db7c6a4fa55a4c09598e143fc617645a"
+  },
   "dev326_20261218": {
     "candidate": "A3.5-dev326",
-    "physical": "INSTALLED_HASH_VERIFIED_SAVES_UNCHANGED_NOT_LAUNCHED",
+    "physical": "13_REPLAYS_3_CHECKPOINTS_RENDER_AND_CONTROL_SAVES_UNCHANGED",
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "development_checkpoint": true,
     "retained_integrated_host_log": "A3.5-dev318",
@@ -13,7 +29,7 @@
     "self_sha256": "eb38741261b0855662866025d419288005b29722b05ab5f03fbf26a3d98466e5",
     "elf_sha256": "db274641eb46f5a777e1e795abdb0dc1b5ec1521b07fa6c6cb888f7c6eae4b93",
     "first_vpk_sha256": "805567a49f9e3f31bdd99eb7c8c56577ffe450c469dc481dccbfc5e4f5571bb9",
-    "livearea": "GITHUB_ICON_VPK_TRANSFER_VERIFIED_VITASHELL_INSTALL_PENDING",
+    "livearea": "INSTALLED_SFO_DEV326_03_55",
     "vpk_sha256": "f83efc894d22a90c30e99e215da2ece6aac9f7a44c8c0c5dfdb629d809033760"
   },
   "dev312_20261218": {

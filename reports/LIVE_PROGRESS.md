@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev327 · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+The [dev326 physical cycle](DEV326_PHYSICAL_CYCLE.md) reached player control
+in 13 mission replays and three checkpoints. Dev327 fills the Vita display
+using the original frontend and loading layouts. Physical M02 QuickSave B
+captures show content width increasing from 722 to 956 pixels. Saves matched
+after both runs. Full campaign progression and live TT admission remain open.
+
 ## Dev326 LiveArea follow-up · 2026-12-18
 
 The executable-only install left dev79 (03.51) in the installed SFO.

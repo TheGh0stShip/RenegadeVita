@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import struct
 from pathlib import Path
 from typing import Any
@@ -216,6 +217,14 @@ def validate(candidate: str, frame: Path, state: Path) -> dict[str, object]:
         "loading_texture_v_flip_enabled": False,
         "gameplay_texture_v_unchanged": True,
     }
+    # Keep the historical 4:3 gate for pre-dev327 evidence.
+    legacy = re.fullmatch(r"A3\.5-dev(\d+)", candidate)
+    if not legacy or int(legacy.group(1)) >= 327:
+        expected_visual.update(native_presentation_x=0, native_presentation_width=960,
+                               logical_to_native_fullscreen=True, aspect_preserved=False)
+        checks.append(check("fullscreen_content_extent",
+                            frame_info.get("content_width_ratio", 0) >= 0.95,
+                            frame_info.get("content_width_ratio")))
     if isinstance(visual, dict):
         for key, expected in expected_visual.items():
             checks.append(check(f"visual_gate_{key}", visual.get(key) == expected, {"actual": visual.get(key), "expected": expected}))

@@ -1,4 +1,33 @@
 {
+  "dev292_20261217": {
+    "candidate": "A3.5-dev292",
+    "arm_steps": 697,
+    "canonical_tests": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "focused_tests": 64,
+    "host_selftests": 20,
+    "integrated_host_log": "retained dev211",
+    "supplemental_ttfs": "retained dev291",
+    "configured_target_inputs": 685,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "compile_commands_sha256": "356469e5988bf7be4ecdfb4b804a4d8f9cc40cf776db209c586965890c83fd16",
+    "patch_inventory_sha256": "d22c011f112f22b9ffed4487703b50ed1527ed5ce81191b15d5724e3524f5395",
+    "self_sha256": "222ec223e77210f16fbaf885b1f8dd857112bb734133c7e8f8cb0b69faf80963",
+    "script_link_sha256": "817bc5d6ca56203a85533dee81df6c78c38583d8de1c048b1b2abb9abda500de",
+    "elf_sha256": "b421d9289adca191e3e2a1aca8c6df4ad69d14ddb5f549334fa1621fe3c6e686",
+    "map_sha256": "26fbe43179b8082df37235d64e58a5ea8f6fc254525da7ba85df631f862f7440",
+    "vpk_sha256": "df7d24ab9a8879d7fbdd0140ec17b6f7babd031e4cd805120320926c7d73c612",
+    "manifest": "A3.5-dev292-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "physical_acceptance": false,
+    "campaign_report": "reports/DEV292_SAKURA_AND_PRACTICE.md",
+    "content_gates": "6/10"
+  },
   "dev291_20261217": {
     "candidate": "A3.5-dev291",
     "arm_steps": 697,

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev292 · 2026-12-17
+
+Release Sakura’s weapons and restore Practice dialog input on the host. See [DEV292_SAKURA_AND_PRACTICE.md](DEV292_SAKURA_AND_PRACTICE.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
 ## Dev291 · 2026-12-17
 
 Recover delayed TT vehicle occupants. See [DEV291_TT_VEHICLE_SEATS.md](DEV291_TT_VEHICLE_SEATS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

@@ -1,0 +1,18 @@
+--- a/combat/sakurabossgameobj.cpp
++++ b/combat/sakurabossgameobj.cpp
+@@ -484,0 +485,9 @@
++// These three boss weapons are owned directly, outside the vehicle weapon bag.
++static void Release_Sakura_Weapons(WeaponClass *&gun, WeaponClass *&left, WeaponClass *&right)
++{
++	delete gun;
++	delete left;
++	delete right;
++	gun = left = right = NULL;
++}
++
+@@ -491,0 +501,1 @@
++	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);
+@@ -526,0 +537,1 @@
++	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);
+@@ -717,0 +729,1 @@
++	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);

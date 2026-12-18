@@ -482,6 +482,15 @@ SakuraBossGameObj::SakuraBossGameObj (void)	:
 }
 
 
+// These three boss weapons are owned directly, outside the vehicle weapon bag.
+static void Release_Sakura_Weapons(WeaponClass *&gun, WeaponClass *&left, WeaponClass *&right)
+{
+	delete gun;
+	delete left;
+	delete right;
+	gun = left = right = NULL;
+}
+
 ///////////////////////////////////////////////////////////////////////////
 //
 //	~SakuraBossGameObj
@@ -489,6 +498,7 @@ SakuraBossGameObj::SakuraBossGameObj (void)	:
 ///////////////////////////////////////////////////////////////////////////
 SakuraBossGameObj::~SakuraBossGameObj (void)
 {
+	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);
 	REF_PTR_RELEASE (Path);
 	return ;
 }
@@ -524,6 +534,7 @@ void SakuraBossGameObj::Init( void )
 void
 SakuraBossGameObj::Init (const SakuraBossGameObjDef &definition)
 {
+	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);
 	VehicleGameObj::Init (definition);
 
 	//
@@ -715,6 +726,7 @@ SakuraBossGameObj::Load (ChunkLoadClass &cload)
 void
 SakuraBossGameObj::On_Post_Load (void)
 {
+	Release_Sakura_Weapons(GattlingGun, RockerLauncherLeft, RockerLauncherRight);
 	VehicleGameObj::On_Post_Load ();
 
 	//

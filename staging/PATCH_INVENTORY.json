@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "337ee3211d1514c49615ddb4a0b48723146a378cdc1928fb78cd8fb99663b906",
-  "patch_count": 664,
+  "stage_script_sha256": "efdc0c6cdbccaeb5b8b62403219020f2e945e45cd29eb524cb44ab658654f65f",
+  "patch_count": 665,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3285,6 +3285,11 @@
       "sha256": "668d5ec10644adda1dae5a3b74b491f929ca28e547748345a2476edf47060061"
     },
     {
+      "path": "port/patches/combat-a35-sakura-weapon-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "8f0f94843f55ac7a14377b8108f68b36fec7b4762ed8529dcce4289f2bffd30d"
+    },
+    {
       "path": "port/patches/wwui-a39-map-marker-bounds.patch",
       "stage_directory": "wwui",
       "sha256": "d339dbb7df966568cf1421015bea36c3ac4002cce5bbfd4278be00d35ffb54fc"
@@ -3325,5 +3330,5 @@
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
     }
   ],
-  "registry_sha256": "3674d57b49b4ef324d9e95336f4c3f71e170dea72a1eccbe79e385200c0688d1"
+  "registry_sha256": "d22c011f112f22b9ffed4487703b50ed1527ed5ce81191b15d5724e3524f5395"
 }

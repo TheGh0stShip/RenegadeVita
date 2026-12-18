@@ -1270,6 +1270,9 @@ int main(int argc, char **argv)
 	bool combat_initialized = false;
 	bool radar_initialized = false;
 		bool stylemgr_initialized = false;
+		const bool multiplayer_ui = skirmish_smoke || remote_smoke;
+		const bool was_exclusive = ConsoleBox.Is_Exclusive();
+		MenuGameModeClass2 multiplayer_menu;
 		bool translatedb_initialized = false;
 		bool global_conversations_initialized = false;
 		bool campaign_initialized = false;
@@ -1633,7 +1636,13 @@ int main(int argc, char **argv)
 				!menu_gizmo_available || !regatta_font_available || !arial_font_available ||
 				!regatta_glyph_rasterized || !arial_glyph_rasterized) { passed = false; break; }
 			Stage("frontend_stylemgr_init");
-			StyleMgrClass::Initialize_From_INI("stylemgr.ini");
+			if (multiplayer_ui) {
+				ConsoleBox.Set_Exclusive(false);
+				RenegadeDialogMgrClass::Initialize();
+				GameModeManager::Add(&multiplayer_menu);
+			} else {
+				StyleMgrClass::Initialize_From_INI("stylemgr.ini");
+			}
 			stylemgr_initialized = true;
 			FontCharsClass *menu_font = StyleMgrClass::Get_Font(StyleMgrClass::FONT_MENU);
 			FontCharsClass *ingame_font = StyleMgrClass::Get_Font(StyleMgrClass::FONT_INGAME_TXT);
@@ -1862,8 +1871,18 @@ int main(int argc, char **argv)
                 if (tt_soldier_smoke) passed = Validate_TT_C4_Runtime(*CombatManager::Get_The_Star()) && passed;
 				break;
 			}
+			auto select_practice_team = [&]() {
+				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+				if (!skirmish_smoke || !dialog || dialog->Get_Dlg_ID() != IDD_MP_TEAM_SELECT) return;
+				dialog->Add_Ref();
+				dialog->On_Command(IDC_TEAM_GDI_CHECK, BN_CLICKED, 0);
+				dialog->On_Command(IDC_STARTGAME, BN_CLICKED, 0);
+				dialog->Release_Ref();
+				Print("practice_team_dialog_confirmed", true);
+			};
 			if (purchase_smoke) {
 				A31_Interactive_Run_Simulation_Frame();
+				select_practice_team();
 				passed = Validate_Original_Purchases();
 				break;
 			}
@@ -1892,6 +1911,7 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (skirmish_smoke) select_practice_team();
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 				audio.On_Frame_Update(HostReplayFrameMilliseconds);
 				bool mixed = true;
@@ -2009,6 +2029,21 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (skirmish_smoke) {
+				int soldiers = 0;
+				for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
+						node; node = node->Next()) {
+					ScriptableGameObj *obj = node->Data()->As_ScriptableGameObj();
+					if (!obj) continue;
+					const GameObjObserverList &observers = obj->Get_Observers();
+					for (int i = 0; i < observers.Count(); ++i) {
+						const char *name = observers[i]->Get_Name();
+						if (name && strcmp(name, "MSK_Soldier") == 0) ++soldiers;
+					}
+				}
+				Print_Number("practice_soldier_scripts", soldiers);
+				passed = passed && soldiers > 0;
+			}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			RenegadeMilesRuntimeStats audio_stats = {};
 			Renegade_Miles_Get_Runtime_Stats(&audio_stats);
@@ -2245,6 +2280,15 @@ int main(int argc, char **argv)
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
 		if (!remote_admission) Print("one_original_control_think_frame", passed);
 
+			if (stylemgr_initialized && multiplayer_ui) {
+				DialogMgrClass::Flush_Dialogs();
+				multiplayer_menu.Deactivate();
+				GameModeManager::Safely_Deactivate();
+				GameModeManager::Remove(&multiplayer_menu);
+				RenegadeDialogMgrClass::Shutdown();
+				ConsoleBox.Set_Exclusive(was_exclusive);
+				stylemgr_initialized = false;
+			}
 			if (passed && combat_initialized) {
 				Stage("original_native_settings");
 				if (stylemgr_initialized) StyleMgrClass::Shutdown();

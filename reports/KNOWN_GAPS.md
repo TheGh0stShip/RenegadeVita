@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev292 · 2026-12-17
+
+New host saves in the experimental dev293 M02 and M03 reload probe still fail during restoration. Full campaign progression, extended Practice matches, physical performance and live TT play remain open.
+
 ## Dev291 · 2026-12-17
 
 TT seat order is covered by isolated tests. Cross-round ownership and late arrivals in a live TT session remain unverified. Dev290 host runs exposed M03 weapon leaks and missing host WWUI setup in Practice and purchase tests.

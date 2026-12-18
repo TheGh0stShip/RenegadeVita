@@ -2115,6 +2115,10 @@ test "$(sha256sum "$rv_stage/scripts/MissionX0.cpp" | cut -d' ' -f1)" = "64160c1
 test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "16d927944b69a65432a0e4ec0b65287193bc3d42578ff474640011b059ac238b"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-campaign-resume.patch"
+# Release the private helicopter weapon instances before replacement and teardown.
+test "$(sha256sum "$rv_stage/combat/sakurabossgameobj.cpp" | cut -d' ' -f1)" = "18768cfc68b2e9c726dc0fc3c87a860a54c856208a547b5379208056d78e019b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-sakura-weapon-lifetime.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

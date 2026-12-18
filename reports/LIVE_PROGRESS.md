@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev292 · 2026-12-17
+
+Release Sakura’s weapons and restore Practice dialog input on the host. See [DEV292_SAKURA_AND_PRACTICE.md](DEV292_SAKURA_AND_PRACTICE.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+64 focused checks, 20 host self-tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified the install without launch. No hardware result. New host saves in the experimental dev293 M02 and M03 reload probe still fail during restoration. Full campaign progression, extended Practice matches, physical performance and live TT play remain open.
+
 ## Dev291 · 2026-12-17
 
 Recover delayed TT vehicle occupants. See [DEV291_TT_VEHICLE_SEATS.md](DEV291_TT_VEHICLE_SEATS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

@@ -66,23 +66,16 @@ inline bool Validate_TT_Purchase_Availability(SoldierGameObj *star,
     return passed;
 }
 
+// The host session owns the original WWUI input, styles and menu mode before
+// the first network tick. The purchase probe only enters the pause loop.
 class PurchaseUIFixture {
 public:
     PurchaseUIFixture() {
-        ConsoleBox.Set_Exclusive(false);
         A4_Frontend_Begin_Pause_Loop();
-        RenegadeDialogMgrClass::Initialize();
-        GameModeManager::Add(&Menu);
     }
     ~PurchaseUIFixture() {
-        RenegadeDialogMgrClass::Shutdown();
-        Menu.Deactivate();
-        GameModeManager::Remove(&Menu);
         A4_Frontend_End_Menu_Loop();
-        ConsoleBox.Set_Exclusive(true);
     }
-private:
-    MenuGameModeClass2 Menu;
 };
 
 class RemotePurchaseProbe {

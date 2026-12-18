@@ -1,5 +1,16 @@
 # First-mission alpha state
 
+## Dev304 remote navigation checkpoint, 2026-12-18
+
+Development-only live mission/save navigation is implemented through orderly
+teardown and original replay/load owners. Focused, ARM, package, identity and
+Vita3K install/readback gates pass; physical input/load behavior is unverified.
+Canonical host completion is blocked by the reproduced traced LeakSanitizer
+runner and missing host curl headers. Exact next action after authorization:
+deploy the hash-matched dev304 diagnostic candidate, queue a later mission and
+an existing save with `tools/vita_debug_navigator.py --execute`, then retain
+the runtime log and verify all saves remain unchanged.
+
 ## Desktop checkpoint, 2026-12-16
 
 Dev248 links the original subtitle owners. Authenticated PS Vita VDB

@@ -309,6 +309,7 @@ python3 -m unittest tools.test_runtime_log_contract tools.test_verify_candidate_
 	tools.test_compare_capture_bundles \
 	tools.test_script_provider_contract tools.test_mission_completion_contract \
 	tools.test_mission_teardown_contract \
+	tools.test_vita_debug_navigator tools.test_development_checkpoint \
 	tools.test_input_route_contract tools.test_vita_skin_submission_contract \
 	tools.test_vita_indexed_state_contract \
 	tools.test_validate_vita_input_route tools.test_vita_route_session_runner \

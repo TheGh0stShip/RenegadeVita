@@ -1,5 +1,15 @@
 # Known gaps
 
+## Dev304 · 2026-12-18
+
+The navigator's request grammar, orderly handoff, ARM package and Vita3K
+identity are verified, but no physical chord or resulting mission/save load has
+run. It is development-only and mission replay does not prove normal campaign
+progression. The canonical suite remains incomplete under the traced LSan
+runner and without host curl headers. Three retail-authored M11 fodder bindings
+at spawners 100581, 100582 and 100586 still lack recovered implementation;
+their player-visible AI behavior remains an open parity gap.
+
 ## Dev303 · 2026-12-18
 
 The M11 Score-to-finale-to-main-menu catalog path now passes on the host. The

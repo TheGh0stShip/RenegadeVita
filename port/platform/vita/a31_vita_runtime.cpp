@@ -3134,7 +3134,13 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	return !exit_requested && !reload_requested;
 }
 
-bool Try_Latch_Development_Save()
+#if defined(__GNUC__) && !defined(__clang__)
+#define RENEGADE_VITA_COLD_DIAGNOSTIC __attribute__((cold, noinline, optimize("Os")))
+#else
+#define RENEGADE_VITA_COLD_DIAGNOSTIC
+#endif
+
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Development_Save()
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	const char *const request_path =
@@ -3188,7 +3194,7 @@ bool Try_Latch_Development_Save()
 // RVTC1 tester loop: tutorial-checkpoint-v1.flag names an original M00 save
 // that every process start re-enters through the same original load handoff.
 // The flag is never consumed; deleting it restores normal startup.
-bool Try_Latch_Sticky_Tutorial_Checkpoint()
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Sticky_Tutorial_Checkpoint()
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	const char *const request_path =
@@ -3230,7 +3236,7 @@ bool Try_Latch_Sticky_Tutorial_Checkpoint()
 
 // A one-shot request wins. The sticky request applies only to the first
 // frontend entry of a process, so quitting to the original menu stays there.
-bool Try_Latch_Startup_Development_Checkpoint()
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Startup_Development_Checkpoint()
 {
 	static bool first_frontend_entry = true;
 	const bool sticky_allowed = first_frontend_entry;
@@ -3240,7 +3246,106 @@ bool Try_Latch_Startup_Development_Checkpoint()
 }
 
 #if !RENEGADE_VITA_M00_DEMO
-bool Try_Latch_Development_Campaign_Mission()
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Read_Development_Navigator_File(const char *path, char *data,
+	size_t capacity, size_t &bytes)
+{
+	bytes = 0U;
+	if (path == NULL || data == NULL || capacity == 0U) return false;
+	FILE *file = fopen(path, "rb");
+	if (file == NULL) return false;
+	bytes = fread(data, 1U, capacity, file);
+	const bool read_failed = ferror(file) != 0;
+	const bool close_failed = fclose(file) != 0;
+	const bool valid = !read_failed && !close_failed && bytes < capacity;
+	if (!valid) bytes = 0U;
+	return valid;
+}
+
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Development_Navigator_Enabled()
+{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static const char marker[] = "RVNAV1\n";
+	char data[sizeof(marker)];
+	size_t bytes = 0U;
+	return Read_Development_Navigator_File(
+		"ux0:data/renegade/user/config/debug-navigator-v1.flag",
+		data, sizeof(data), bytes) && bytes == sizeof(marker) - 1U &&
+		memcmp(data, marker, sizeof(marker) - 1U) == 0;
+#else
+	return false;
+#endif
+}
+
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Consume_Development_Navigator_Request(A31VitaInteractiveResult &result)
+{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	const uint32_t chord = SCE_CTRL_LTRIGGER | SCE_CTRL_RTRIGGER |
+		SCE_CTRL_SELECT | SCE_CTRL_START;
+	if (!Development_Navigator_Enabled() ||
+		(Renegade_Vita_Last_Input_Telemetry().buttons & chord) != chord) return false;
+
+	const char *const save_path =
+		"ux0:data/renegade/user/config/dev-checkpoint-launch-v1.txt";
+	const char *const mission_path =
+		"ux0:data/renegade/user/config/dev-mission-launch-v1.txt";
+	char save_request[77];
+	char mission_request[32];
+	size_t save_bytes = 0U;
+	size_t mission_bytes = 0U;
+	const bool have_save = Read_Development_Navigator_File(
+		save_path, save_request, sizeof(save_request), save_bytes);
+	const bool have_mission = Read_Development_Navigator_File(
+		mission_path, mission_request, sizeof(mission_request), mission_bytes);
+	if (have_save == have_mission) {
+		A30_Vita_Log("A4 debug navigator: activation rejected; require exactly one pending mission or checkpoint request\n");
+		return false;
+	}
+
+	char source[sizeof(result.reload_source)] = {};
+	char archive[sizeof(result.reload_source)] = {};
+	bool is_save = false;
+	bool valid = false;
+	if (have_save) {
+		valid = A31DevelopmentCheckpoint::Parse(save_request, save_bytes,
+			source, sizeof(source)) &&
+			A4_Frontend_Resolve_Single_Player_Archive(source, archive,
+				sizeof(archive), &is_save) && is_save;
+	} else {
+		valid = A31DevelopmentCheckpoint::Parse_Mission(mission_request,
+			mission_bytes, source, sizeof(source)) &&
+			A4_Frontend_Resolve_Single_Player_Archive(source, archive,
+				sizeof(archive), &is_save) && !is_save &&
+			(stricmp(archive, "M00_Tutorial.mix") == 0 ||
+			 A4_Frontend_Is_Campaign_Mission_Archive(archive));
+	}
+	if (!valid) {
+		A30_Vita_Log("A4 debug navigator: activation rejected; pending request failed original save/mission validation\n");
+		return false;
+	}
+
+	const char *const consumed_path = have_save ? save_path : mission_path;
+	if (remove(consumed_path) != 0) {
+		A30_Vita_Log("A4 debug navigator: activation rejected; validated request could not be consumed\n");
+		return false;
+	}
+	memcpy(result.reload_source, source, strlen(source) + 1U);
+	result.reload_is_replay = !have_save;
+	result.reload_replay_difficulty = have_save ? -1 :
+		CombatManager::Get_Difficulty_Level();
+	if (!have_save && (result.reload_replay_difficulty < 0 ||
+		result.reload_replay_difficulty > 3)) result.reload_replay_difficulty = 1;
+	result.start_exit_requested = true;
+	A30_Vita_Log("A4 debug navigator: accepted kind=%s source=%s archive=%s difficulty=%d; orderly session teardown required before original owner re-entry\n",
+		have_save ? "checkpoint" : "mission-replay", source, archive,
+		result.reload_replay_difficulty);
+	return true;
+#else
+	(void)result;
+	return false;
+#endif
+}
+
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Development_Campaign_Mission()
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	const char *const request_path =
@@ -3276,7 +3381,7 @@ bool Try_Latch_Development_Campaign_Mission()
 #endif
 }
 
-bool Try_Arm_Development_M13_Completion(const char *load_source)
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Arm_Development_M13_Completion(const char *load_source)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (load_source == NULL || stricmp(load_source, "M13.mix") != 0) return false;
@@ -3305,7 +3410,7 @@ bool Try_Arm_Development_M13_Completion(const char *load_source)
 #endif
 }
 
-bool Try_Arm_Development_M13_Death(const char *load_source)
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Arm_Development_M13_Death(const char *load_source)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (load_source == NULL || stricmp(load_source, "M13.mix") != 0) return false;
@@ -3334,7 +3439,7 @@ bool Try_Arm_Development_M13_Death(const char *load_source)
 #endif
 }
 
-bool Try_Arm_Development_M13_A03_Field(const char *load_source)
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Arm_Development_M13_A03_Field(const char *load_source)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (load_source == NULL || stricmp(load_source, "M13.mix") != 0) return false;
@@ -3363,7 +3468,7 @@ bool Try_Arm_Development_M13_A03_Field(const char *load_source)
 #endif
 }
 
-bool Apply_Development_M13_A03_Field_Setup(uint32_t frame)
+RENEGADE_VITA_COLD_DIAGNOSTIC bool Apply_Development_M13_A03_Field_Setup(uint32_t frame)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	SoldierGameObj *star = CombatManager::Get_The_Star();
@@ -3448,6 +3553,8 @@ bool Apply_Development_M13_A03_Field_Setup(uint32_t frame)
 #endif
 }
 #endif
+
+#undef RENEGADE_VITA_COLD_DIAGNOSTIC
 
 bool Prepare_Timed_Decoration_Phys(int phys_def_id, bool animated,
 	const char *label, const char *owner)
@@ -4742,6 +4849,9 @@ int Try_Begin_Direct_Client(A31ClientConnect &join, bool &network_initialized)
 }
 #endif
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("Os"), noinline))
+#endif
 bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 	MovieGameModeClass &movie_mode, WWAudioClass *audio, bool start_at_main_menu,
 	bool start_at_lan_menu,
@@ -6900,6 +7010,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 				if (g_gameplay_pause_requested) {
 					g_gameplay_pause_requested = false;
+#if !RENEGADE_VITA_M00_DEMO
+					if (Try_Consume_Development_Navigator_Request(result)) {
+						A30_Vita_Log("A4 debug navigator: leaving gameplay before EVA activation\n");
+						break;
+					}
+#endif
 #if RENEGADE_VITA_M00_DEMO
 					if (!demo_ending.Timeline.Active())
 #endif

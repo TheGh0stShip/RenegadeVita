@@ -1,4 +1,21 @@
 {
+  "dev304_20261218": {
+    "candidate": "A3.5-dev304",
+    "feature": "REMOTE_MISSION_AND_CHECKPOINT_NAVIGATOR",
+    "focused_passed": 11,
+    "arm_compile_link_steps": 690,
+    "package_steps": 9,
+    "canonical_status": "BLOCKED_TRACED_LSAN_AND_HOST_CURL_HEADERS",
+    "canonical_tests_run": 549,
+    "canonical_failures": 10,
+    "canonical_errors": 32,
+    "vpk_sha256": "1b91374ca16dbf71b6cfa252ed2fd9347962c924a93998b05b1d189e35764cde",
+    "elf_sha256": "38bc34f9a2ce8848c05c795cc74d6de7cf92d9b288c973faddeb2f47e73e2d23",
+    "map_sha256": "4dd97d30cbe36ae82bc15a8b016b2104ec180b99f06e0b2e5c1924ed8f38436a",
+    "self_sha256": "b53fa5468734ae4feca23f5f1aa5451f870b5e681dc0fbe437da3b1a7c995601",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev303_20261218": {
     "candidate": "A3.5-dev303",
     "arm_steps": 697,

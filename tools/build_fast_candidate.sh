@@ -198,6 +198,7 @@ if [[ "$rv_fast_tests" == "focused" ]]; then
 		tools.test_a4_original_frontend_contract \
 		tools.test_vita_camera_input_contract \
 		tools.test_vita_touch_presentation \
+		tools.test_vita_debug_navigator tools.test_development_checkpoint \
 		tools.test_input_route_contract \
 		tools.test_validate_vita_input_route \
 		tools.test_stage_sources_incremental_contract \

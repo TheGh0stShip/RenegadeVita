@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Dev304 · 2026-12-18
+
+[The remote campaign navigator](DEV304_DEBUG_NAVIGATOR.md) now queues a bounded
+mission replay or genuine checkpoint and activates it with a VDB-injectable
+controller chord after orderly session teardown. Eleven focused tests, the
+development-enabled ARM link, package identity and Vita3K install/readback
+passed. The canonical host suite was blocked by the reproduced traced-LSan
+limitation and missing host curl headers, so dev304 is not canonically or
+physically accepted.
+
 ## Dev303 · 2026-12-18
 
 [The original M11 finale lifecycle](DEV303_CAMPAIGN_FINALE.md) now passes

@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev304 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Implemented an opt-in remote mission/checkpoint navigator that performs normal
+session teardown before original replay/save re-entry. Eleven focused tests, ARM
+compile/link, SELF/VPK packaging, identity and Vita3K hash readback passed. The
+canonical host suite is not accepted: the traced runner blocked LSan and the
+TTFS host probe lacked curl headers. No physical deployment occurred. Next:
+authorize a title-scoped dev304 hardware test, jump to one later mission and
+one existing checkpoint, then verify matching runtime logs and preserved saves.
+
 ## Dev303 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

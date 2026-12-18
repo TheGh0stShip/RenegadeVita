@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev296 · 2026-12-17
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+M09 now suppresses an old timer's duplicate door check after re-entry.
+All twelve host reloads matched player state, inventory, objective records
+and 5,678 script bindings. Four extended unattended routes lost the player
+after death. Next investigate TT vehicle ownership when soldiers arrive late.
+
 ## Dev295 · 2026-12-17
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

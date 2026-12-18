@@ -57,6 +57,7 @@
 #include <memory>
 #include <atomic>
 #include "purchase_probe.h"
+#include "campaign_resume_probe.h"
 #include "tt_purchase_probe.h"
 #include "tt_c4_probe.h"
 #include "state_machine_probe.h"
@@ -1111,6 +1112,7 @@ int main(int argc, char **argv)
 		return Validate_TT_Defense();
 	static unsigned interactive_cycle = 0;
 	static int saved_player_id = 0;
+	static CampaignResumeProbe saved_state;
 	static Vector3 saved_position(0, 0, 0);
 	if (argc == 2 && strcmp(argv[1], "--network-selftest") == 0)
 		return Validate_Original_WWNet_Packets();
@@ -1758,7 +1760,8 @@ int main(int argc, char **argv)
 				if (restored && restored->Peek_Human_Phys()) restored->Get_Position(&position);
 				const bool loaded = !stricmp(SaveGameManager::Get_Current_Game_Filename(), resume_path) &&
 					restored && restored->Peek_Human_Phys() && restored->Get_ID() == saved_player_id &&
-					(position - saved_position).Length2() < 0.0001f;
+					(position - saved_position).Length2() < 0.0001f &&
+					saved_state.Matches(*restored);
 				Print("campaign_resume_loaded", loaded);
 				if (!loaded) { passed = false; level_loaded = true; break; }
 			}
@@ -1943,6 +1946,8 @@ int main(int argc, char **argv)
 			unsigned complete_frames = 0;
 			unsigned practice_round_restarts = 0;
 			bool practice_round_armed = false;
+			bool death_seen = false;
+			bool player_missing = false;
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -1951,6 +1956,19 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (campaign_resume) {
+					auto *star = CombatManager::Get_The_Star();
+					const bool dead = star && (star->Is_Dead() || star->Is_Destroyed());
+					if ((dead && !death_seen) || (!star && !player_missing) ||
+						(star && (complete_frames + 1U) % 150U == 0U)) {
+						printf("a31.resume_player cycle=%u frame=%u present=%d dead=%d health=%g shield=%g\n",
+							cycle, complete_frames + 1U, star != nullptr, dead,
+							star ? star->Get_Defense_Object()->Get_Health() : 0.0f,
+							star ? star->Get_Defense_Object()->Get_Shield_Strength() : 0.0f);
+					}
+					death_seen |= dead;
+					player_missing |= !star;
+				}
 				if (skirmish_smoke) select_practice_team();
 				if (practice_round && !practice_round_armed &&
 					DialogMgrClass::Get_Active_Dialog() == NULL) {
@@ -2156,6 +2174,11 @@ int main(int argc, char **argv)
 				Stage("campaign_resume_write");
 				saved_player_id = CombatManager::Get_The_Star()->Get_ID();
 				CombatManager::Get_The_Star()->Get_Position(&saved_position);
+				if (!saved_state.Capture(*CombatManager::Get_The_Star())) {
+					Print("campaign_resume_capture_failed", true);
+					passed = false;
+					break;
+				}
 				SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
 				StringClass map;
 				passed = SaveGameManager::Last_Save_Write_Succeeded() &&

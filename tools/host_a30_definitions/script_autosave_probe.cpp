@@ -181,6 +181,9 @@ void CheckCampaignFields()
 		{"M08_Patrol_Inactive", 3, 1},
 		{"M09_Invincible_MrShuman", 1, 1},
 		{"M09_Gunner", 1, 4},
+		{"M09_KeyCard_Zone", 3, 1}, // Player in zone
+		{"M09_KeyCard_Zone", 4, 1}, // Door check sent this visit
+		{"M09_KeyCard_Zone", 5, 1}, // Distance timer outstanding
 		{"MX0_GDI_ORCA", 2, 4},
 		{"MX0_A03_END_ZONE", 2, 4},
 	};

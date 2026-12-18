@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev296 · 2026-12-17
+
+[M09 keycard and campaign state](DEV296_CAMPAIGN_STATE.md) covers 12
+successful host reloads and four deaths during extended idle tests.
+The canonical build reused the dev211 integrated log, passed 555 primary
+and 31 supplemental tests and completed all 697 ARM steps. Vita3K verified
+the installed executable without launching it. No physical deployment.
+
 ## Dev295 · 2026-12-17
 
 [Path solver ownership](DEV295_PATH_RELOAD.md) fixed the M03 reload leak.

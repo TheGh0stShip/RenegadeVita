@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev296 · 2026-12-17
+
+Player vitals, inventory, objectives and script bindings matched at all
+12 host checkpoints. Extended idle runs can end in player death. Normal
+progression through the M09 door still needs gameplay evidence. Offline
+TT vehicle owner arrival order and purchase lock timing are under review.
+
 ## Dev295 · 2026-12-17
 
 All twelve isolated host reloads and fourteen offline map restart tests

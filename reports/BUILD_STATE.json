@@ -1,4 +1,19 @@
 {
+  "dev296_20261217": {
+    "candidate": "A3.5-dev296",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "supplemental_passed": 31,
+    "campaign_reload_pairs": 12,
+    "matched_observers": 5678,
+    "extended_idle_deaths": ["M03", "M05", "M08", "M11"],
+    "vpk_sha256": "b4970c5b3c3f012c7f334286e18cc363f17e7a37ad324876eed7605a299d498f",
+    "elf_sha256": "d7f5c31d63e4b585520d1088a44b758ae3aa2c2ea101b4adb15160c35a6019bd",
+    "map_sha256": "7f91382c00d2c55a51fa23ad69fd7b9d02e77a9b6154a2d96a994deaf24ef0a0",
+    "self_sha256": "094eeac6c6f9e72e94c837645b8d8bb97f9473d2fd524ca5807f1005ffe5567a",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev295_20261217": {
     "candidate": "A3.5-dev295",
     "arm_steps": 697,

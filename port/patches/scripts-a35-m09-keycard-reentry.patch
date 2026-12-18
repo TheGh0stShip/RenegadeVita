@@ -1,0 +1,94 @@
+--- a/scripts/Mission09.cpp
++++ b/scripts/Mission09.cpp
+@@ -4627,55 +4627,36 @@
+-	void Timer_Expired(GameObject * obj, int timer_id)
+-	{
+-		if (timer_id == DIST_CHECK)
+-		{
+-			dist_check_pending = false;
+-		}
+-
+-		if (timer_id == DIST_CHECK && star_in_zone)
+-		{
+-			// Vita soft-lock guard: the original re-check only compared the
+-			// distance measured on entry, so a player waiting in this
+-			// star-only zone for a trailing Mobius never got the door check.
+-			// Re-measure it each pass; entry with Mobius close is unchanged.
+-			mobius = Commands->Find_Object (2000010);
+-			if (mobius != NULL)
+-			{
+-				mobius_distance = Commands->Get_Distance(Commands->Get_Position (STAR), Commands->Get_Position (mobius));
+-			}
+-
+-			if (mobius_distance <= 15.0/* && !fired_off*/)
+-			{
+-				//fired_off = true;
+-
+-				Commands->Send_Custom_Event( obj, Commands->Find_Object (2000452), CHECK, 0, 0.0f );
+-			}
+-
+-			else
+-			{
+-				dist_check_pending = true;
+-				Commands->Start_Timer (obj, this, 2.0f, DIST_CHECK);
+-			}
+-		}
+-	}
+-
+-		
+-	void Entered (GameObject * obj, GameObject * enterer)
+-	{
+-		star_in_zone = true;
+-
+-		mobius = Commands->Find_Object (2000010);
+-		mobius_distance = Commands->Get_Distance(Commands->Get_Position (STAR), Commands->Get_Position (mobius));
+-
+-		if (mobius_distance <= 15.0/* && !fired_off*/)
+-		{
+-			//fired_off = true;
+-
+-			Commands->Send_Custom_Event( obj, Commands->Find_Object (2000452), CHECK, 0, 0.0f );
+-		}
+-
+-		else if (!dist_check_pending)
+-		{
+-			dist_check_pending = true;
+-			Commands->Start_Timer (obj, this, 2.0f, DIST_CHECK);
+-		}
+-	}
++	void Check_Door(GameObject *obj)
++	{
++		mobius = Commands->Find_Object(2000010);
++		GameObject *player = STAR;
++		if (player && mobius)
++		{
++			mobius_distance = Commands->Get_Distance(Commands->Get_Position(player), Commands->Get_Position(mobius));
++			if (mobius_distance <= 15.0f)
++			{
++				// Save the per-entry result before dispatch. A timer from an
++				// earlier visit may still be queued when the player returns.
++				fired_off = true;
++				Commands->Send_Custom_Event(obj, Commands->Find_Object(2000452), CHECK, 0, 0.0f);
++				return;
++			}
++		}
++		if (!dist_check_pending)
++		{
++			dist_check_pending = true;
++			Commands->Start_Timer(obj, this, 2.0f, DIST_CHECK);
++		}
++	}
++
++	void Timer_Expired(GameObject *obj, int timer_id)
++	{
++		if (timer_id != DIST_CHECK) return;
++		dist_check_pending = false;
++		if (star_in_zone && !fired_off) Check_Door(obj);
++	}
++
++	void Entered(GameObject *obj, GameObject *enterer)
++	{
++		star_in_zone = true;
++		fired_off = false;
++		Check_Door(obj);
++	}

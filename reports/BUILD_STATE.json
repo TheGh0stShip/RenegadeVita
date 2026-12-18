@@ -1,4 +1,13 @@
 {
+  "dev306_20261218": {
+    "candidate": "A3.5-dev306",
+    "physical": "M02_QUICKSAVEB_TO_M03_REPLAY_TO_M02_QUICKSAVEB_PASS",
+    "saves_unchanged": 3,
+    "primary": 567,
+    "supplemental": 31,
+    "arm_steps": 697,
+    "self_sha256": "f79e8269043db50378bc284bd087aa4d4d2dc1c0cd21e6bd9ed7326999a44617"
+  },
   "dev304_20261218": {
     "candidate": "A3.5-dev304",
     "feature": "REMOTE_MISSION_AND_CHECKPOINT_NAVIGATOR",

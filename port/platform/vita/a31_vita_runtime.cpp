@@ -3279,40 +3279,28 @@ RENEGADE_VITA_COLD_DIAGNOSTIC bool Development_Navigator_Enabled()
 RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Consume_Development_Navigator_Request(A31VitaInteractiveResult &result)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
-	const uint32_t chord = SCE_CTRL_LTRIGGER | SCE_CTRL_RTRIGGER |
-		SCE_CTRL_SELECT | SCE_CTRL_START;
-	if (!Development_Navigator_Enabled() ||
-		(Renegade_Vita_Last_Input_Telemetry().buttons & chord) != chord) return false;
+	// The shoulder buttons map to weapons. Keep the live request separate
+	// from startup so a missed pause edge cannot redirect the next boot.
+	if (Renegade_Vita_Last_Input_Telemetry().buttons != SCE_CTRL_START ||
+		The_Game() == NULL || !IS_MISSION || !Development_Navigator_Enabled()) return false;
 
-	const char *const save_path =
-		"ux0:data/renegade/user/config/dev-checkpoint-launch-v1.txt";
-	const char *const mission_path =
-		"ux0:data/renegade/user/config/dev-mission-launch-v1.txt";
-	char save_request[77];
-	char mission_request[32];
-	size_t save_bytes = 0U;
-	size_t mission_bytes = 0U;
-	const bool have_save = Read_Development_Navigator_File(
-		save_path, save_request, sizeof(save_request), save_bytes);
-	const bool have_mission = Read_Development_Navigator_File(
-		mission_path, mission_request, sizeof(mission_request), mission_bytes);
-	if (have_save == have_mission) {
-		A30_Vita_Log("A4 debug navigator: activation rejected; require exactly one pending mission or checkpoint request\n");
+	const char *const consumed_path =
+		"ux0:data/renegade/user/config/debug-navigator-request-v1.txt";
+	char request[77];
+	size_t bytes = 0U;
+	if (!Read_Development_Navigator_File(consumed_path, request, sizeof(request), bytes))
 		return false;
-	}
 
 	char source[sizeof(result.reload_source)] = {};
 	char archive[sizeof(result.reload_source)] = {};
 	bool is_save = false;
 	bool valid = false;
+	const bool have_save = A31DevelopmentCheckpoint::Parse(request, bytes, source, sizeof(source));
 	if (have_save) {
-		valid = A31DevelopmentCheckpoint::Parse(save_request, save_bytes,
-			source, sizeof(source)) &&
-			A4_Frontend_Resolve_Single_Player_Archive(source, archive,
+		valid = A4_Frontend_Resolve_Single_Player_Archive(source, archive,
 				sizeof(archive), &is_save) && is_save;
 	} else {
-		valid = A31DevelopmentCheckpoint::Parse_Mission(mission_request,
-			mission_bytes, source, sizeof(source)) &&
+		valid = A31DevelopmentCheckpoint::Parse_Mission(request, bytes, source, sizeof(source)) &&
 			A4_Frontend_Resolve_Single_Player_Archive(source, archive,
 				sizeof(archive), &is_save) && !is_save &&
 			(stricmp(archive, "M00_Tutorial.mix") == 0 ||
@@ -3323,7 +3311,6 @@ RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Consume_Development_Navigator_Request(A31
 		return false;
 	}
 
-	const char *const consumed_path = have_save ? save_path : mission_path;
 	if (remove(consumed_path) != 0) {
 		A30_Vita_Log("A4 debug navigator: activation rejected; validated request could not be consumed\n");
 		return false;

@@ -1,5 +1,15 @@
 # First-mission alpha state
 
+## Dev306 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+[Physical navigator test](DEV305_NAVIGATOR.md) passed M02 QuickSave B to
+M03 replay and back via title-local Start. All three save hashes matched.
+Dev306 remains installed and stopped. Canonical build and Vita3K readback
+passed. Next verify normal M03 objective progression separately from replay.
+The remote input flag must be enabled before a new diagnostic launch.
+
 ## Dev304 remote navigation checkpoint, 2026-12-18
 
 Development-only live mission/save navigation is implemented through orderly

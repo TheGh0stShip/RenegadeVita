@@ -1,4 +1,42 @@
-# M04 (cargo ship) readiness — 2026-10-07
+# M04 cargo ship readiness
+
+## Dev313 host sabotage tests · 2026-12-18
+
+Use the original interactive host with isolated user, cache and mods
+directories, M04.mix CAMPAIGN_RESUME, A31_HOST_REPLAY_FRAME_MS=16,
+A31_HOST_RESUME_DAMAGE=1 and A31_HOST_M04_SABOTAGE set to one mode below.
+The probe supplies trigger-zone entry and places the player within action
+range of the selected racks. HUD selection and a Boolean action drive
+SoldierGameObj::Apply_Control. The engine checks distance and invokes
+Poked. Engine terminal damage is induced directly. No health refills.
+
+| Mode | Interaction around the save | Expected end |
+|---|---|---|
+| engine | Enter zone 100425, damage 100416–100417, reload, damage 100418–100419 | Secondary 200 accomplished |
+| missile | Enter 100429, wait for the briefing, use 100420–100421, reload, retry 100420 and use 100422–100423 | Primary 300 accomplished |
+| torpedo | Enter 105238 before using 100409, reload, retry it and use 100410 | Primary 400 accomplished |
+| early | Use 100409 before entering 105238, save before objective 400 appears, retry and use 100410 after reload | Late announcement credits 400 |
+
+At 16 ms the first missile action at frame 450 was too early. The racks
+became usable after the briefing. The host now waits ten simulated seconds
+from entry before the first action. An engine-room stationary run lost
+the player after reload. Strafing alone ended in a shotgun kill on frame
+310. Forward movement after reload covered 22.99 units and ended with
+100 health and 25 shield in live-forward-16-0KkW2K. A31_HOST_M04_REVERSE=1
+covered 8.63 units by frame 300 and the same Nod shotgunner (103321)
+killed the player at frame 449 in live-reverse-16-TFW3gP.
+
+All four scenarios passed with matching inventory, vitals and mission state
+at reload. All ended alive with 100 health and no sanitizer findings.
+See build/dev313-ci/verified-*/host.log for the final runs. The local
+host executable SHA-256 was
+`99353da92f8c7e72d6404f90635b09ddefd79ccf0cb30db43af012be4a5e8b23`.
+
+These are isolated objective tests. They do not establish ordinary traversal,
+prisoner rescue, escort survival, officer objectives, mission completion
+or physical Vita behavior.
+
+## Historical source and retail audit · 2026-10-07
 
 Evidence class: source and read-only retail-data inspection only. Nothing was
 built, launched in Vita3K or run on a Vita. No physical M04 result exists, so

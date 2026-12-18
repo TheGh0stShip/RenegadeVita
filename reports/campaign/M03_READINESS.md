@@ -1,5 +1,17 @@
 # M03 readiness: source and retail-data trace
 
+## Dev313 host sightlines
+
+Before inducing early damage, cast the same projectile ray used by
+SmartGameObj::Is_Obj_Visible from the loaded beach player's look position
+to each target's bullseye. All three rays started valid and hit something
+else. The 231.717-unit cannon ray stopped at fraction 0.224505. Shore SAM
+rays of 219.940 and 216.701 units stopped at fractions 0.219102 and
+0.235137. Logs in build/dev313-ci/direct-16-XmLHhO and orca-16-iexGoy.
+The dev312 early trigger bypassed these obstructions. Other positions,
+other aim points and indirect attacks remain untested. Keep the authored
+withdrawal destination until normal play demonstrates a reachable failure.
+
 ## Dev312 withdrawal after both route legs
 
 At 16 ms with CAMPAIGN_RESUME, enable A31_HOST_M03_ROUTES,

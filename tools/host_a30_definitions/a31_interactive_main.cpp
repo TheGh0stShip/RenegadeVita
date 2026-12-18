@@ -149,6 +149,7 @@
 #include "movephys.h"
 
 #include "m03_gunboat_probe.h"
+#include "m04_sabotage_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1376,6 +1377,10 @@ int main(int argc, char **argv)
 		!stricmp(level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
+	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
+	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
+		(strcmp(sabotage, "torpedo") && strcmp(sabotage, "early") &&
+		 strcmp(sabotage, "engine") && strcmp(sabotage, "missile")))) return 2;
 	const bool move_m03 = getenv("A31_HOST_M03_STRAFE") != NULL;
 	const bool gunboat_m03 = getenv("A31_HOST_M03_GUNBOAT") != NULL;
 	const bool routes_m03 = getenv("A31_HOST_M03_ROUTES") != NULL;
@@ -2255,8 +2260,12 @@ int main(int argc, char **argv)
 			unsigned route_refills = 0;
 			const bool follow_boat = arrivals_m03 && cycle == 2U;
 			M03CannonProbe cannon_probe;
+			M04SabotageProbe sabotage_probe;
 			const bool test_cannon = cannon_mode && cycle == 2U;
-			const unsigned target_frames = test_cannon ? (follow_boat ? 210000U : 36000U) / HostReplayFrameMilliseconds :
+			// Wait for the missile briefing to enable the racks before using them.
+			const unsigned target_frames = sabotage && cycle == 1U && !strcmp(sabotage, "missile") ?
+				210U + 10000U / HostReplayFrameMilliseconds :
+				test_cannon ? (follow_boat ? 210000U : 36000U) / HostReplayFrameMilliseconds :
 				follow_boat ? 150000U / HostReplayFrameMilliseconds :
 				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
@@ -2299,6 +2308,11 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (sabotage && !sabotage_probe.Step(cycle, complete_frames, target_frames, sabotage)) {
+					Print_Number("m04_sabotage_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				// Isolate navigation from stationary player deaths after reload.
 				// Never applied to the cycle that writes the checkpoint.
 				if ((follow_boat || test_cannon) && getenv("A31_HOST_M03_ROUTE_REFILL")) {
@@ -2616,6 +2630,12 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (sabotage) {
+				extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
+				A31_Host_Set_Left_Stick(128, 128);
+				auto *player = CombatManager::Get_The_Star();
+				passed = passed && player && !player->Is_Dead() && !player->Is_Destroyed();
+			}
 			if (test_cannon) Print_Number("m03_cannon_health_refills", route_refills);
 			if (follow_boat) {
 				Print_Number("m03_route_health_refills", route_refills);

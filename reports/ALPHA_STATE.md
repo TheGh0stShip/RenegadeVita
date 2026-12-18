@@ -1,5 +1,15 @@
 # First-mission alpha state
 
+## Dev313 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+Four [M04 sabotage tests](campaign/M04_READINESS.md) passed across reload
+with the player alive. The [M03 beach rays](campaign/M03_READINESS.md)
+were obstructed. Other firing positions remain untested. Dev312 remains
+the latest ARM package and dev306 the last physical test. Next exercise
+M04 prisoner rescue, officer objectives and the rally check.
+
 ## Dev312 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

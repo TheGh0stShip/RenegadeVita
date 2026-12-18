@@ -1,6 +1,7 @@
 #pragma once
 #include "action.h"
 #include "scriptevents.h"
+#include "physcoltest.h"
 
 // Test the two retail Bigguns cinematics through real damage callbacks.
 struct M03CannonProbe {
@@ -18,6 +19,18 @@ struct M03CannonProbe {
 		auto *player = CombatManager::Get_The_Star();
 		if (!unit || !player || unit->Get_Defense_Object()->Get_Health() <= 0) return false;
 		printf("a31.m03_hit id=%d preset=%s\n", id, unit->Get_Definition().Get_Name());
+		if (auto *target = unit->As_PhysicalGameObj()) {
+			const auto origin = player->Get_Look_Transform().Get_Translation();
+			const auto aim = target->Get_Bullseye_Position();
+			CastResultStruct result;
+			PhysRayCollisionTestClass ray(LineSegClass(origin, aim), &result, BULLET_COLLISION_GROUP);
+			player->Peek_Physical_Object()->Inc_Ignore_Counter();
+			PhysicsSceneClass::Get_Instance()->Cast_Ray(ray);
+			player->Peek_Physical_Object()->Dec_Ignore_Counter();
+			printf("a31.m03_sightline id=%d distance=%g start_bad=%d fraction=%g target_hit=%d\n",
+				id, (aim - origin).Length(), result.StartBad, result.Fraction,
+				ray.CollidedPhysObj == target->Peek_Physical_Object());
+		}
 		const auto &scripts = unit->Get_Observers();
 		for (int i = 0; i < scripts.Count(); ++i) {
 			auto *observer = scripts[i];

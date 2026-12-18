@@ -1,5 +1,16 @@
 # First-mission alpha state
 
+## Dev318 · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+M07 now has fresh sanitizer evidence for uninterrupted completion and two
+save/reload windows, including the authored M08 handoff. A host-only UTF-16
+libc-width over-read found during countdown reload is fixed with explicit
+two-byte boundary helpers. Dev318 passed all 697 ARM steps and Vita3K
+install/hash verification without launch. Dev306 remains the last physical
+baseline. Physical M07 visuals, timing and controls remain unverified.
+
 ## Dev317 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

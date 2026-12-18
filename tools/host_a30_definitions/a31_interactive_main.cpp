@@ -153,6 +153,7 @@
 #include "m04_rescue_probe.h"
 #include "m05_cathedral_probe.h"
 #include "m06_chateau_probe.h"
+#include "m07_evac_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1396,7 +1397,11 @@ int main(int argc, char **argv)
 	const unsigned m06_save_frame = lab_save ? 4500U : 8800U;
 	if (chateau && (stricmp(requested_level_mix, "M06.mix") || campaign_auto ||
 		(m06_reload ? !campaign_resume : (!m06_escort && strcmp(chateau, "1")) || !campaign_handoff))) return 2;
-	const bool live_handoff = rescue_handoff || town || (chateau && campaign_handoff);
+	const char *evac = getenv("A31_HOST_M07_EVAC");
+	const bool rope = evac && !strcmp(evac, "rope");
+	if (evac && (stricmp(requested_level_mix, "M07.mix") || campaign_auto ||
+		(rope ? !campaign_resume : strcmp(evac, "1") || (!campaign_resume && !campaign_handoff)))) return 2;
+	const bool live_handoff = rescue_handoff || town || ((chateau || evac) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
@@ -1547,7 +1552,10 @@ int main(int argc, char **argv)
 		const bool cathedral = m05_mode && (!town || cycle == 1);
 		const bool run_chateau = chateau && (m06_reload || cycle == 1);
 		const bool save_chateau = m06_reload && cycle == 1;
+		const bool run_evac = evac && (campaign_resume || cycle == 1);
+		const bool save_evac = evac && campaign_resume && cycle == 1;
 		const bool watch_rescue = run_rescue && rescue_chain;
+		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -1984,7 +1992,7 @@ int main(int argc, char **argv)
 				factory_list.Return_File(level_ldd);
 			}
 			Stage("combat_preload");
-			if (campaign_restart || watch_rescue || cathedral || run_chateau) A31_Interactive_Begin_Mission_Completion_Observation();
+			if (observe_campaign) A31_Interactive_Begin_Mission_Completion_Observation();
 			if (remote_smoke || practice_round || campaign_restart)
 				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
@@ -2200,6 +2208,18 @@ int main(int argc, char **argv)
 							!actual->Does_Weapon_Exist();
 					if (same) ++matched;
 				}
+				if (authored_m08_reset && evac) {
+					unsigned owned = 0;
+					bool pistol = false;
+					for (int i = 1; bag && i < bag->Get_Count(); ++i) {
+						auto *weapon = bag->Peek_Weapon(i);
+						if (!weapon || !weapon->Does_Weapon_Exist()) continue;
+						++owned;
+						if (!stricmp(weapon->Get_Definition()->Get_Name(), "Weapon_Pistol_Player")) pistol = true;
+					}
+					authored_sentinel_removed = owned == 1 && pistol && star && star->Has_Key(10);
+					Print("m08_pistol_only_and_key", authored_sentinel_removed);
+				}
 				const bool weapons_match = authored_m08_reset ? authored_sentinel_removed :
 					!handoff_weapons.empty() && matched == handoff_weapons.size();
 				const bool inventory_restored = vitals_restored && weapons_match;
@@ -2214,7 +2234,7 @@ int main(int argc, char **argv)
 				Print("inventory_valid_weapon_restored", passed);
 				break;
 			}
-			if ((run_chateau && !save_chateau) || (return_fire && cycle == 1U) || (((campaign_resume && cycle == 2U) ||
+			if ((run_evac && (!save_evac || rope)) || (run_chateau && !save_chateau) || (return_fire && cycle == 1U) || (((campaign_resume && cycle == 2U) ||
 				(live_handoff && cycle == 1U)) && getenv("A31_HOST_RESUME_DAMAGE")))
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -2291,11 +2311,14 @@ int main(int argc, char **argv)
 			M04RescueProbe rescue_probe;
 			M05CathedralProbe cathedral_probe;
 			static M06ChateauProbe chateau_probe;
+			static M07EvacProbe evac_probe;
+			const unsigned evac_offset = evac && campaign_resume && cycle == 2 ? evac_probe.saved_frame : 0U;
 			M06ArrivalObserver arrival_observer(run_chateau && m06_escort);
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_chateau ? (m06_escort ? 37000U : save_chateau ? m06_save_frame : 17500U - m06_offset) :
+			unsigned target_frames = run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
+				run_chateau ? (m06_escort ? 37000U : save_chateau ? m06_save_frame : 17500U - m06_offset) :
 				cathedral ? (town ? 14250U : cycle == 1 ? 4050U : 5000U) :
 				watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
 				run_rescue && cycle == 2 ? 70000U / HostReplayFrameMilliseconds :
@@ -2344,6 +2367,12 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_evac && ((evac_offset && !complete_frames && !evac_probe.Checkpoint(rope)) ||
+					!evac_probe.Step(evac_offset + complete_frames, damage_probe.attacker_id))) {
+					Print_Number("m07_failure_frame", complete_frames + evac_offset);
+					passed = false;
+					break;
+				}
 				if (run_chateau && ((m06_offset && !complete_frames && !chateau_probe.Checkpoint(false, lab_save)) ||
 					!chateau_probe.Step(complete_frames + m06_offset, damage_probe.attacker_id, m06_escort))) {
 					Print_Number("m06_failure_frame", complete_frames);
@@ -2428,7 +2457,9 @@ int main(int argc, char **argv)
 					break;
 				}
 				// Finish rendering the win frame and let the campaign consume it.
-				if (cathedral || run_chateau) {
+				if (save_evac && rope && evac_probe.rope_start)
+					target_frames = evac_probe.rope_start + 45;
+				if (cathedral || run_chateau || run_evac) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
 					if (result.completion_observed || result.star_killed_observed) target_frames = complete_frames + 1U;
 				}
@@ -2701,6 +2732,13 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (save_evac) {
+				if (rope && CombatManager::Get_The_Star())
+					CombatManager::Get_The_Star()->Remove_Observer(&damage_probe);
+				damage_probe.attacker_id = 0;
+				evac_probe.saved_frame = complete_frames;
+				passed = passed && complete_frames == target_frames && evac_probe.Checkpoint(rope);
+			} else if (run_evac) passed = passed && evac_probe.Passed(complete_frames + evac_offset);
 			if (run_chateau) passed = passed && (save_chateau ?
 				complete_frames == m06_save_frame && chateau_probe.Checkpoint(true, lab_save) : chateau_probe.Passed());
 			if (cathedral) {
@@ -2827,7 +2865,7 @@ int main(int argc, char **argv)
 				}
 				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
 					sentinel && sentinel->Does_Weapon_Exist());
-				Print(chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
+				Print(evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
 					"campaign_handoff_sentinel_ready", sentinel_ready);
 				if (!sentinel_ready) { passed = false; break; }
 				handoff_weapons.clear();
@@ -3232,7 +3270,7 @@ int main(int argc, char **argv)
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
 		if (!remote_admission) Print("one_original_control_think_frame", passed);
 
-			if (campaign_restart || watch_rescue || cathedral || run_chateau) A31_Interactive_End_Mission_Completion_Observation();
+			if (observe_campaign) A31_Interactive_End_Mission_Completion_Observation();
 			if (stylemgr_initialized && session_ui) {
 				DialogMgrClass::Flush_Dialogs();
 				multiplayer_menu.Deactivate();

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev312",
+  "milestone": "A3.5-dev318",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 677,
-  "mechanically_patched_upstream_files": 719,
+  "patch_count": 680,
+  "mechanically_patched_upstream_files": 727,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1347,6 +1347,14 @@
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/agg_def.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/assetmgr.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/DlgPasswordPrompt.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/dlgmpchangelannickname.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/dlgmplanhostoptions.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/renegadedialogmgr.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/wwlib/readline.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/wwlib/trim.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/wwui/dropdownctrl.cpp",
+    "patch-target/runtime-a35-utf16-libc-boundaries.patch/wwui/listctrl.cpp",
     "patch-target/scripts-a35-apache-controller-bounds.patch/Mission10.cpp",
     "patch-target/scripts-a35-apache-controller-bounds.patch/mission08.cpp",
     "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission04.cpp",
@@ -7954,6 +7962,15 @@
       ]
     },
     {
+      "path": "port/patches/combat-a35-save-description-utf16-boundary.patch",
+      "stage_directory": "combat",
+      "sha256": "39d2c792b3c92c26cf09f171d4b8b04c745771911fb26f0354f378ee11a03678",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "savegame.cpp"
+      ]
+    },
+    {
       "path": "port/patches/combat-a39-editor-startup.patch",
       "stage_directory": "combat",
       "sha256": "2428a1f457f1a1392f6ac59ff5f9114ad61e0a96e18b37f60a4317ad64207d06",
@@ -8285,6 +8302,31 @@
       "upstream_targets": [
         "wwaudio/WWAudio.h",
         "wwaudio/WWAudio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
+      "stage_directory": "",
+      "sha256": "2d2fd2f838dc3247c2f137d8e9cdf8ce6fed1b2d6a8e2ee51cb58bbc79311957",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/DlgPasswordPrompt.cpp",
+        "commando/dlgmpchangelannickname.cpp",
+        "commando/dlgmplanhostoptions.cpp",
+        "commando/renegadedialogmgr.cpp",
+        "wwlib/readline.cpp",
+        "wwlib/trim.cpp",
+        "wwui/dropdownctrl.cpp",
+        "wwui/listctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-short-wchar-callers.patch",
+      "stage_directory": "wwui",
+      "sha256": "e1cafff73ee030b0cf6e0aed8671c5a3cd59b31cce2c4da9e440e7ae37133b81",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "textmarqueectrl.cpp"
       ]
     }
   ],

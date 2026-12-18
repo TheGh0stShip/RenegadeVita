@@ -628,7 +628,7 @@ MPLanHostBasicOptionsTabClass::On_EditCtrl_Change (EditCtrlClass *edit, int ctrl
 		// Flag the game as passworded if the user enters text into the password edit.
 		//
 		const WCHAR* text = edit->Get_Text ();
-		bool hasPassword = (text && (wcslen (text) > 0));
+		bool hasPassword = (text && (rv_utf16_length (text) > 0));
 		SendSignal (hasPassword);
 
 	} else if (ctrlID == IDC_NUM_PLAYERS_EDIT) {

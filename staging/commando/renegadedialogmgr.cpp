@@ -619,7 +619,7 @@ int MyLoadStringW (UINT str_id, LPWSTR buffer, int buffer_len)
 		//	Copy the string to our buffer
 		//
 		length = min ((int)(buffer_len - 1), (int)(*res_string));
-		::wcsncpy (buffer, res_string + 1, length);
+		rv_utf16_n_copy (buffer, res_string + 1, length);
 	}
 
 	//

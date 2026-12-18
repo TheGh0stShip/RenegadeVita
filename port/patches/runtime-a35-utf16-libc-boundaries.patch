@@ -1,0 +1,91 @@
+--- a/commando/DlgPasswordPrompt.cpp
++++ b/commando/DlgPasswordPrompt.cpp
+@@ -224,7 +224,7 @@
+ 	if (IDC_PASSWORD_EDIT == id)
+ 		{
+ 		const WCHAR* text = edit->Get_Text();
+-		bool enableJoin = (text && (wcslen(text) > 0));
++		bool enableJoin = (text && (rv_utf16_length(text) > 0));
+ 		Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, enableJoin);
+ 		}
+ 	}
+--- a/commando/dlgmpchangelannickname.cpp
++++ b/commando/dlgmpchangelannickname.cpp
+@@ -114,7 +114,7 @@
+ 	if (IDC_NICKNAME_EDIT == id)
+ 	{
+ 		const WCHAR* text = edit->Get_Text();
+-		bool enableok = (text && (wcslen(text) > 0));
++		bool enableok = (text && (rv_utf16_length(text) > 0));
+ 		Enable_Dlg_Item(IDOK, enableok);
+ 	}
+ }
+--- a/commando/dlgmplanhostoptions.cpp
++++ b/commando/dlgmplanhostoptions.cpp
+@@ -628,7 +628,7 @@
+ 		// Flag the game as passworded if the user enters text into the password edit.
+ 		//
+ 		const WCHAR* text = edit->Get_Text ();
+-		bool hasPassword = (text && (wcslen (text) > 0));
++		bool hasPassword = (text && (rv_utf16_length (text) > 0));
+ 		SendSignal (hasPassword);
+ 
+ 	} else if (ctrlID == IDC_NUM_PLAYERS_EDIT) {
+--- a/commando/renegadedialogmgr.cpp
++++ b/commando/renegadedialogmgr.cpp
+@@ -619,7 +619,7 @@
+ 		//	Copy the string to our buffer
+ 		//
+ 		length = min ((int)(buffer_len - 1), (int)(*res_string));
+-		::wcsncpy (buffer, res_string + 1, length);
++		rv_utf16_n_copy (buffer, res_string + 1, length);
+ 	}
+ 
+ 	//
+--- a/wwlib/readline.cpp
++++ b/wwlib/readline.cpp
+@@ -146,5 +146,5 @@
+ 	buffer[count] = '\0';
+ 
+ 	wcstrim(buffer);
+-	return(wcslen(buffer));
++	return(rv_wchar_length(buffer));
+ }
+--- a/wwlib/trim.cpp
++++ b/wwlib/trim.cpp
+@@ -96,11 +96,11 @@
+ 		}
+ 		
+ 		if (source != buffer) {
+-			memmove(buffer, source, (wcslen(source) + 1U) * sizeof(*source));
++			memmove(buffer, source, (rv_wchar_length(source) + 1U) * sizeof(*source));
+ 		}
+ 
+ 		/* Clip trailing white space from the string. */
+-		for (int index = wcslen(buffer) - 1; index >= 0; --index) {
++		for (int index = rv_wchar_length(buffer) - 1; index >= 0; --index) {
+ 			if ((*source != 0) && ((unsigned int)buffer[index] <= 32)) {
+ 				buffer[index] = L'\0';
+ 			} else {
+--- a/wwui/dropdownctrl.cpp
++++ b/wwui/dropdownctrl.cpp
+@@ -512,7 +512,7 @@
+ {
+ 	int retval = -1;
+ 
+-	if (string && (wcslen(string) > 0)) {
++	if (string && (rv_utf16_length(string) > 0)) {
+ 		for (int index = 0; index < EntryList.Count (); index ++) {
+ 			int relation = EntryList[index].text.Compare_No_Case(string);
+ 
+--- a/wwui/listctrl.cpp
++++ b/wwui/listctrl.cpp
+@@ -1586,7 +1586,7 @@
+ 		for (int index = 0; index < count; index++) {
+ 			const WCHAR* entryText = list->Get_Entry_Text(index);
+ 
+-			if (wcscmp(entryText, text) == 0) {
++			if (rv_utf16_compare(entryText, text) == 0) {
+ 				return index;
+ 			}
+ 		}

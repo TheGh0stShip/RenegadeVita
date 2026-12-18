@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "374d60d867eb014f0c5cb0ebe3dc061c28ba9850123c2fe74d7721028cf731da",
-  "patch_count": 677,
+  "stage_script_sha256": "34ac07e2b674fc6bf6e7cbcef894ff6edcfd391b2e47f51ac53041055a145823",
+  "patch_count": 680,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3230,6 +3230,11 @@
       "sha256": "d129c75128ac6eb5808c861b6c1a8890e7dcb6c582f4d9a083fe06b8a1f0e9b9"
     },
     {
+      "path": "port/patches/combat-a35-save-description-utf16-boundary.patch",
+      "stage_directory": "combat",
+      "sha256": "39d2c792b3c92c26cf09f171d4b8b04c745771911fb26f0354f378ee11a03678"
+    },
+    {
       "path": "port/patches/combat-a39-editor-startup.patch",
       "stage_directory": "combat",
       "sha256": "2428a1f457f1a1392f6ac59ff5f9114ad61e0a96e18b37f60a4317ad64207d06"
@@ -3388,7 +3393,17 @@
       "path": "port/patches/wwaudio-a35-prime-resident-wave.patch",
       "stage_directory": "",
       "sha256": "48920fad147f58fd023bb88af741433e0530d35d19c4995271dc6c65ef7627b8"
+    },
+    {
+      "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
+      "stage_directory": "",
+      "sha256": "2d2fd2f838dc3247c2f137d8e9cdf8ce6fed1b2d6a8e2ee51cb58bbc79311957"
+    },
+    {
+      "path": "port/patches/wwui-a35-short-wchar-callers.patch",
+      "stage_directory": "wwui",
+      "sha256": "e1cafff73ee030b0cf6e0aed8671c5a3cd59b31cce2c4da9e440e7ae37133b81"
     }
   ],
-  "registry_sha256": "dda388b46ce06ad84ce7dd6c37a15c7968f20671024cd3a0e88b1897658174d4"
+  "registry_sha256": "addc6beed14106af422c4cdf5aeffd4d58197e88854df8901bc49e360dc6ea50"
 }

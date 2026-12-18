@@ -672,6 +672,15 @@ static inline size_t rv_utf16_length(const WCHAR *text)
 	return length;
 }
 
+static inline size_t rv_wchar_length(const wchar_t *text)
+{
+	size_t length = 0;
+	while (text[length] != 0) {
+		++length;
+	}
+	return length;
+}
+
 // Host builds use -fshort-wchar to match the Vita ABI, while glibc's wide
 // string functions retain the host's native wchar_t ABI. Keep all original
 // WideStringClass storage operations inside this 16-bit-safe boundary.

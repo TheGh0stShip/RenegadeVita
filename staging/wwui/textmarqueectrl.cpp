@@ -375,19 +375,19 @@ TextMarqueeCtrlClass::Read_Tag (const WCHAR *text, CREDIT_LINE &line)
 				//
 				//	What type of specifier did we find?
 				//
-				if (::_wcsnicmp (text+1, TAG_BOLD, ::wcslen (TAG_BOLD)) == 0) {
+				if (::_wcsnicmp (text+1, TAG_BOLD, rv_utf16_length (TAG_BOLD)) == 0) {
 					
 					//
 					// We found the bold specifier
 					//
 					line.FontIndex = 1;
 					retval = index;
-				} else if (::_wcsnicmp (text+1, TAG_COLOR, ::wcslen (TAG_COLOR)) == 0) {
+				} else if (::_wcsnicmp (text+1, TAG_COLOR, rv_utf16_length (TAG_COLOR)) == 0) {
 					
 					//
 					//	We found the color specifier
 					//					
-					int tag_len = ::wcslen (TAG_COLOR)+1;
+					int tag_len = rv_utf16_length (TAG_COLOR)+1;
 					text += tag_len;
 
 					//
@@ -398,7 +398,7 @@ TextMarqueeCtrlClass::Read_Tag (const WCHAR *text, CREDIT_LINE &line)
 			
 					int length = ((index + 1) - tag_len);
 					WCHAR* tempPtr = temp_buffer.Peek_Buffer();
-					wcsncpy(tempPtr, text, length);
+					rv_utf16_n_copy(tempPtr, text, length);
 					tempPtr[length - 1] = 0;
 
 					int color[3] = { 0 };
@@ -408,7 +408,7 @@ TextMarqueeCtrlClass::Read_Tag (const WCHAR *text, CREDIT_LINE &line)
 					//
 					WCHAR *buffer = temp_buffer.Peek_Buffer ();
 					for (int color_index = 0; color_index < 3; color_index ++) {
-						WCHAR *comma_str  = ::wcschr (buffer, L',');
+						WCHAR *comma_str  = rv_utf16_chr (buffer, L',');
 						if (comma_str != NULL) {
 							comma_str[0]			= 0;
 							color[color_index]	= ::_wtoi (buffer);
@@ -467,7 +467,7 @@ TextMarqueeCtrlClass::Read_Line (const WCHAR *text, CREDIT_LINE &line)
 //			::lstrcpynW (line.Text.Get_Buffer (len + 1), text_start, len + 1);
 
 			WCHAR* buffer = line.Text.Get_Buffer(len + 1);
-			wcsncpy(buffer, text_start, len + 1);
+			rv_utf16_n_copy(buffer, text_start, len + 1);
 			buffer[len] = 0;
 		
 			keep_going = false;

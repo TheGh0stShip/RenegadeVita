@@ -224,7 +224,7 @@ void DlgPasswordPrompt::On_EditCtrl_Change(EditCtrlClass* edit, int id)
 	if (IDC_PASSWORD_EDIT == id)
 		{
 		const WCHAR* text = edit->Get_Text();
-		bool enableJoin = (text && (wcslen(text) > 0));
+		bool enableJoin = (text && (rv_utf16_length(text) > 0));
 		Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, enableJoin);
 		}
 	}

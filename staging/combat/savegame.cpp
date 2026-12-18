@@ -624,7 +624,7 @@ bool SaveGameManager::Peek_Description
 	//
 	if (mission_name_id == 0) {
 		mission_name.Convert_From ( map_filename );
-		WCHAR *extension = ::wcsrchr (mission_name.Peek_Buffer(), static_cast<WCHAR>('.'));
+		WCHAR *extension = rv_utf16_rchr (mission_name.Peek_Buffer(), static_cast<WCHAR>('.'));
 		if (extension != NULL) {
 			extension[0] = 0;
 		}

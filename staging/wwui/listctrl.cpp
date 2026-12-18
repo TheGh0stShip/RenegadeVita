@@ -1586,7 +1586,7 @@ int ListCtrlClass::Find_Entry(int col_index, const WCHAR* text)
 		for (int index = 0; index < count; index++) {
 			const WCHAR* entryText = list->Get_Entry_Text(index);
 
-			if (wcscmp(entryText, text) == 0) {
+			if (rv_utf16_compare(entryText, text) == 0) {
 				return index;
 			}
 		}

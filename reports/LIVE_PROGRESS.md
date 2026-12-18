@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev318 · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Three assisted [M07 routes](campaign/M07_READINESS.md) passed under sanitizers:
+uninterrupted M08 handoff, mid-evacuation save/reload and countdown save/reload.
+The last route recorded all five climbs, departure, both park targets and
+victory. An LP64 host over-read in save-description UTF-16 parsing was fixed at
+the libc boundary, and selected short-wchar imports were eliminated. All 697
+ARM steps and Vita3K install/hash verification passed. Dev306 remains the last
+physical baseline; dev318 was not deployed or launched. Next exercise M08's
+captivity, escape and mission handoff through fresh save/reload routes.
+
 ## Dev317 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

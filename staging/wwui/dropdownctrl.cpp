@@ -512,7 +512,7 @@ int DropDownCtrlClass::Find_Closest_String(const WCHAR* string)
 {
 	int retval = -1;
 
-	if (string && (wcslen(string) > 0)) {
+	if (string && (rv_utf16_length(string) > 0)) {
 		for (int index = 0; index < EntryList.Count (); index ++) {
 			int relation = EntryList[index].text.Compare_No_Case(string);
 

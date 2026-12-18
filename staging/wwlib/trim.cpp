@@ -96,11 +96,11 @@ wchar_t* wcstrim(wchar_t* buffer)
 		}
 		
 		if (source != buffer) {
-			memmove(buffer, source, (wcslen(source) + 1U) * sizeof(*source));
+			memmove(buffer, source, (rv_wchar_length(source) + 1U) * sizeof(*source));
 		}
 
 		/* Clip trailing white space from the string. */
-		for (int index = wcslen(buffer) - 1; index >= 0; --index) {
+		for (int index = rv_wchar_length(buffer) - 1; index >= 0; --index) {
 			if ((*source != 0) && ((unsigned int)buffer[index] <= 32)) {
 				buffer[index] = L'\0';
 			} else {

@@ -114,7 +114,7 @@ void DlgMpChangeLanNickname::On_EditCtrl_Change(EditCtrlClass* edit, int id)
 	if (IDC_NICKNAME_EDIT == id)
 	{
 		const WCHAR* text = edit->Get_Text();
-		bool enableok = (text && (wcslen(text) > 0));
+		bool enableok = (text && (rv_utf16_length(text) > 0));
 		Enable_Dlg_Item(IDOK, enableok);
 	}
 }

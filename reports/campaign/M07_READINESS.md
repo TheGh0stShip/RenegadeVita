@@ -1,8 +1,49 @@
-# M07 campaign readiness (source and retail-metadata review)
+# M07 campaign readiness
 
-Evidence class: source inspection and a read-only host audit of user-owned
-retail metadata. No build, emulator or physical Vita run. Nothing here proves
-that M07 completes on Vita.
+## Dev318 integrated host evidence · 2026-12-18
+
+Evidence class: original-engine host runtime under ASan/LSan, source and retail
+metadata review, ARM build/package validation, and Vita3K install/hash readback
+without launch. Nothing here proves that M07 completes or renders correctly on
+a physical Vita.
+
+The original M07 scripts completed three distinct diagnostic routes without a
+forced mission win or direct objective mutation:
+
+- An uninterrupted evacuation route completed M07 and loaded M08. The retained
+  original-source run is
+  `build/dev318-ci/clean-evac-16-FeX3UQ/host.log`.
+- A save made while the five evacuees were climbing restored and continued to
+  departure, both park launchers and victory. Evidence:
+  `build/dev318-ci/clean-rope2-16-7WcQCz/host.log`.
+- A countdown-window save restored in-process, reached the SAM section, recorded
+  all five evacuation climbs, departed 119 frames later, destroyed the two park
+  targets and won at frame 18,098 with Havoc alive. Evidence:
+  `build/dev318-ci/clean-resume-final-16-hihZhH/host.log`.
+
+The host driver supplies movement, attacks and defensive fire only. A diagnostic
+run first failed through the authentic objective 702 failure route because
+hostiles destroyed converted SAMs while the unattended player did not defend
+them. Extending the driver to fight attackers of Havoc, Dead6, the converted
+SAMs and support trucks made the same original mission route pass; production
+mission rules were not weakened.
+
+The countdown reload also exposed a 64-bit host-only heap over-read in save
+description parsing: original Windows code used two-byte `WCHAR`, while host
+`wcsrchr` interpreted the short-wchar buffer as four-byte libc `wchar_t`.
+Save-game parsing and the remaining selected original short-wchar callers now
+use explicit UTF-16 compatibility helpers. Nine focused contracts pass, and an
+undefined-symbol audit found no selected host object still importing `wcslen`,
+`wcscmp`, `wcsncpy`, `wcschr` or `wcsrchr`.
+
+Dev318 passed 568 current host contracts (one expected skip), all 697 ARM build
+steps, script linkage, VPK integrity and title-scoped Vita3K install/hash
+verification. VPK SHA-256 is `c5d8d96d...bd417d`; ELF SHA-256 is
+`afa80590...84a397`. The canonical integrated host-validation receipt is
+retained from dev312 as permitted by the build workflow; the three M07 routes
+above are fresh dev318 sanitizer evidence.
+
+## Earlier source and retail-metadata review
 
 ## Result
 

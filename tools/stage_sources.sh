@@ -2050,6 +2050,12 @@ test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
 	"c19cc7fbee0086e43d59fb222f309f71908530c18a2d8641fba390218ee3113a"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-level-data-not-player-save.patch"
+# WideStringClass retains the original UTF-16 ABI on every target.  Avoid the
+# host libc's four-byte wchar_t search when inspecting save descriptions.
+test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
+	"87225531aaabf08e0b5813829e2c21041a5503aafbfa525980130652c903ded3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-save-description-utf16-boundary.patch"
 # LevelEdit omits the game-only history field on first load.
 test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
 	"5a93e29e2ab087078c092940ceae91da81a07de16f703196c4e4140428d8ba2f"
@@ -2197,6 +2203,22 @@ test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "5c688326595
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "1ba654202dcd08d266c01a7c34310fc2b97799666766494949bdc546bcd90bbb"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-prime-resident-wave.patch"
+# Every selected original caller must use the engine's 16-bit wide-string
+# boundary directly.  Host libc implements these symbols for four-byte
+# wchar_t and cannot safely inspect the original Windows/Vita buffers.
+test "$(sha256sum "$rv_stage/commando/DlgPasswordPrompt.cpp" | cut -d' ' -f1)" = "90072033390c232fd30436aa661f56d6f7eb7a090cb0278b0996e41e594dbff8"
+test "$(sha256sum "$rv_stage/commando/dlgmpchangelannickname.cpp" | cut -d' ' -f1)" = "475fc3ca99ef3dd8bb92d358e0b3f593239f93ae755f5df1b224ab5a15de5052"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.cpp" | cut -d' ' -f1)" = "f0bf72b8702d2b74369215da4b68929cc7e01f1b2a81ae76111b6d170145a365"
+test "$(sha256sum "$rv_stage/commando/renegadedialogmgr.cpp" | cut -d' ' -f1)" = "7ffffb486b46b8afe74bbcc74c601e13a0a0405437729b76b92b8ac2e19f6b27"
+test "$(sha256sum "$rv_stage/wwlib/readline.cpp" | cut -d' ' -f1)" = "9492d95f82154295a8f63e82fb2035949db83a0e16e61e852a7ec442cd032f5f"
+test "$(sha256sum "$rv_stage/wwlib/trim.cpp" | cut -d' ' -f1)" = "e41d8ca3cde5e47b23b6e649a39bddb5dd289f8ce94dbf3f466bca8106ddf740"
+test "$(sha256sum "$rv_stage/wwui/dropdownctrl.cpp" | cut -d' ' -f1)" = "d79baa99145552443f8572f56b99fe6f9d5f81d58afb00f0857f1d159f25146d"
+test "$(sha256sum "$rv_stage/wwui/listctrl.cpp" | cut -d' ' -f1)" = "e3e2437130d8ea916b4538b861aa77d76d92da313d94498c9c2cf6b20eb0404c"
+test "$(sha256sum "$rv_stage/wwui/textmarqueectrl.cpp" | cut -d' ' -f1)" = "013dd9d5f282e0ef84ea120e6317dae6f073476f9767157736c14be3d2c9b802"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/runtime-a35-utf16-libc-boundaries.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-short-wchar-callers.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

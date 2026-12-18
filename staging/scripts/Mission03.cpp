@@ -1137,10 +1137,15 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 			params.Set_Movement(village_start, 1.0f, 3);
 			last_state = STATE_AT_BEACH;
 		}
-		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_For_Cannon")))
+		else if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_For_Cannon")))
 		{
 			params.Set_Movement(cannon_start, 1.0f, 3);
 			last_state = STATE_AT_VILLAGE;
+		}
+		else
+		{
+			// Only route orders have a valid movement target and last_state.
+			return;
 		}
 		state = STATE_IN_TRANSIT;
 		Commands->Action_Goto(obj, params);

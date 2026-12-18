@@ -1933,6 +1933,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-autosave-enum-dispatch.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-autosave-enum-reader.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m03-gunboat-orders.patch"
 # Position WWAudio emitters before collection and restore the original
 # camera listener on targets that link the live audio engine.
 test "$(sha256sum "$rv_stage/wwaudio/SoundScene.cpp" | cut -d' ' -f1)" = \

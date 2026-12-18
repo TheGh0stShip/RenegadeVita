@@ -1,5 +1,27 @@
 # M03 readiness: source and retail-data trace
 
+## Dev309 gunboat event dispatch
+
+Steam M03 has four RMV_Trigger_Killed bindings to 1100003 with 7000,7000.
+The staged controller used to issue an unconfigured movement order after
+counting a death or resetting on cannon destruction. The callback regression
+failed before the patch. Only the configured village and cannon orders now
+enter transit. The UBSan fixture also covers the four-kill firing cutoff,
+withdrawal and destruction.
+
+Run the dev308 moving CAMPAIGN_RESUME diagnostic with A31_HOST_M03_GUNBOAT=1.
+The host applies lethal damage to one bound target on frame 300 of each
+cycle. A temporary observer counts synchronous messages before detaching.
+Units 300056 and 1144679 each delivered one message. The boat retained
+(-81.55, -267.27) and speed both times. Player state matched on reload
+and objective mask reached 3 at post-load frame 1309. Sanitizers passed.
+This tests induced kills during the briefing. Later route completion and
+physical results remain unverified.
+
+Local evidence in build/dev309-ci/boat-16-eZClHP/host.log and
+local-builder/logs/a35-dev309-20261218-091417-build.log. The canonical
+build reused the dev211 host validation log. The M03 run used a fresh link.
+
 ## Dev308 host survival comparison
 
 The 16 ms stationary rerun logged fatal damage from Nod_Minigunner_0 at

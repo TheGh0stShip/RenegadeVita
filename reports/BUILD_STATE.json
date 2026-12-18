@@ -1,4 +1,16 @@
 {
+  "dev309_20261218": {
+    "candidate": "A3.5-dev309",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "host": "M03_INLET_KILLS_ACROSS_BRIEFING_RELOAD_PASS",
+    "primary": 568,
+    "supplemental": 32,
+    "arm_steps": 697,
+    "self_sha256": "f45c9f82bee4ec285f59729e152054f8152f7629621004dc6e27d69eb7a342c3",
+    "elf_sha256": "b5c6c6d458ee6b3a0262a4fd6f99dcbf57c72c653a470cb3bd80c77383cbf9f3",
+    "vpk_sha256": "5983995896e4bd123707ac7884a3ae775c3e5f9be011d6b211eb44acee5bf12f"
+  },
   "dev306_20261218": {
     "candidate": "A3.5-dev306",
     "physical": "M02_QUICKSAVEB_TO_M03_REPLAY_TO_M02_QUICKSAVEB_PASS",

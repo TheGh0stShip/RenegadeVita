@@ -1,0 +1,22 @@
+Only the two configured movement orders supply a destination and origin.
+Inlet target deaths and the cannon reset must not start a new transit.
+--- a/Mission03.cpp
++++ b/Mission03.cpp
+@@ -1137,11 +1137,16 @@
+ 			params.Set_Movement(village_start, 1.0f, 3);
+ 			last_state = STATE_AT_BEACH;
+ 		}
+-		if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_For_Cannon")))
++		else if ((type == Get_Int_Parameter("Receive_Type")) && (param == Get_Int_Parameter("Receive_Param_For_Cannon")))
+ 		{
+ 			params.Set_Movement(cannon_start, 1.0f, 3);
+ 			last_state = STATE_AT_VILLAGE;
+ 		}
++		else
++		{
++			// Only route orders have a valid movement target and last_state.
++			return;
++		}
+ 		state = STATE_IN_TRANSIT;
+ 		Commands->Action_Goto(obj, params);
+ 	}

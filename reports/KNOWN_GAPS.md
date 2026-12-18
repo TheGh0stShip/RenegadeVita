@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev309 · 2026-12-18
+
+Dev306 verified both navigator jumps on hardware using Start. Dev309
+verified M03 inlet kill dispatch on host only. Later gunboat route timing,
+physical behavior and the M11 spawner gaps below remain open.
+
 ## Dev304 · 2026-12-18
 
 The navigator's request grammar, orderly handoff, ARM package and Vita3K

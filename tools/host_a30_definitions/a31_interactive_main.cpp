@@ -148,6 +148,7 @@
 #include <vector>
 #include "movephys.h"
 
+#include "m03_gunboat_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1376,6 +1377,8 @@ int main(int argc, char **argv)
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const bool move_m03 = getenv("A31_HOST_M03_STRAFE") != NULL;
+	const bool gunboat_m03 = getenv("A31_HOST_M03_GUNBOAT") != NULL;
+	if (gunboat_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	if (move_m03 && !trace_m03) return 2;
 	if (trace_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	// The original intro chains three conversation actions into objectives
@@ -2304,6 +2307,11 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (gunboat_m03 && complete_frames == 299U && !Probe_M03_Gunboat(cycle)) {
+					Print("m03_gunboat_order_preserved", false);
+					passed = false;
+					break;
+				}
 				if (campaign_auto && cycle == 1U && complete_frames == 0U) {
 					passed = save_checkpoint();
 					Print("campaign_autosave_written", passed);

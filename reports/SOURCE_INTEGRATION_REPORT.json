@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev306",
+  "milestone": "A3.5-dev309",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 674,
-  "mechanically_patched_upstream_files": 716,
+  "patch_count": 675,
+  "mechanically_patched_upstream_files": 717,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1454,6 +1454,7 @@
     "patch-target/scripts-a39-autosave-enum-width.patch/Mission04.cpp",
     "patch-target/scripts-a39-autosave-enum-width.patch/Mission11.cpp",
     "patch-target/scripts-a39-autosave-enum-width.patch/Toolkit_Triggers.cpp",
+    "patch-target/scripts-a39-m03-gunboat-orders.patch/Mission03.cpp",
     "patch-target/scripts-a39-m03-speaker9-save-id.patch/Mission03.cpp",
     "patch-target/scripts-a39-m05-deadeye-rearm-alive-only.patch/Mission05.cpp",
     "patch-target/scripts-a39-m09-catchup-timer-restart.patch/Mission09.cpp",
@@ -7741,6 +7742,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m03-gunboat-orders.patch",
+      "stage_directory": "scripts",
+      "sha256": "9c01c4b0bfd1eb74eac9226ce952a99059a0ff9f4b2f35e054f91a2443c873e1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
       ]
     },
     {

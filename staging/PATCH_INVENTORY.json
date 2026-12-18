@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "6502bf3e71159b04441c2988ca54955a154402bb32901a89c0f8bffadfd9b320",
-  "patch_count": 674,
+  "stage_script_sha256": "b879af70e0eba8fbad3506cd694b3fd5bcb7af22a9aef3806c11c1ce1274a4e5",
+  "patch_count": 675,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3120,6 +3120,11 @@
       "sha256": "27b6e6120e55f389f9050c5c1be75447bc489016124d5ede2736d30f7ef12545"
     },
     {
+      "path": "port/patches/scripts-a39-m03-gunboat-orders.patch",
+      "stage_directory": "scripts",
+      "sha256": "9c01c4b0bfd1eb74eac9226ce952a99059a0ff9f4b2f35e054f91a2443c873e1"
+    },
+    {
       "path": "port/patches/wwaudio-a39-moving-listeners.patch",
       "stage_directory": "wwaudio",
       "sha256": "0600d01753d56e17353d347649efe5ea94a8aeba2a0641a57be9b112f9b1850f"
@@ -3375,5 +3380,5 @@
       "sha256": "48920fad147f58fd023bb88af741433e0530d35d19c4995271dc6c65ef7627b8"
     }
   ],
-  "registry_sha256": "30af09e07f9bc6b365861fe747af176d60b662de1c4899e9d8eeacef056a7454"
+  "registry_sha256": "dad566c3d984f9fd5c8f07f513cbd5e7d3914f04313cea44fdafa9934b974b52"
 }

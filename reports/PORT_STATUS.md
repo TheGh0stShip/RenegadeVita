@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Dev309 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+The [M03 gunboat](campaign/M03_READINESS.md) keeps its beach order through
+two inlet target deaths spanning a host save and reload. Both objectives
+appeared in sequence. All 697 ARM steps and Vita3K install verification
+passed. Dev306 remains the last physical test. Next trace the authored
+village and cannon orders through normal mission progression.
+
 ## Dev306 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

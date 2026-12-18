@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev302 · 2026-12-18
+
+[Original campaign handoffs](DEV302_CAMPAIGN_HANDOFF.md) now pass all ten
+adjacent transitions from M01 through M11 on the host, including campaign
+state, carried inventory and the authored M08 captivity reset. Canonical
+validation passed 555 primary and 31 supplemental checks, all 697 ARM steps
+and title-scoped Vita3K install verification without launch.
+
 ## Dev301 · 2026-12-18
 
 [Campaign save admission](DEV301_CAMPAIGN_SAVE_ADMISSION.md) now starts

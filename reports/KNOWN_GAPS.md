@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev302 · 2026-12-18
+
+Adjacent campaign handoffs now pass from M01 through M11 on the host. This
+does not prove full mission scripting, delayed events, visual parity, frame
+pacing or physical save durability. M11-to-finale presentation and complete
+mission playthroughs remain open. Dev285 remains the physical baseline.
+
 ## Dev301 · 2026-12-18
 
 Normal New Game-to-ending progression and physical save durability remain

@@ -14184,3 +14184,16 @@ Next: physical Vita run of A3.5-dev240 on the fixed M13/M01 route with the
 listed A/B switches.
 
 Blocker: physical FPS and visual parity require the user's Vita run.
+## Dev302 · 2026-12-18
+
+- Host-only `CAMPAIGN_HANDOFF` now exercises original Score, Movie, Level,
+  End Game, bounded campaign-state transfer, next-archive construction and
+  natural carried-inventory restore across M01 through M11.
+- Ten of ten adjacent transitions pass under AddressSanitizer. M08 correctly
+  follows authored captivity behavior by clearing weapons and shield after
+  transferred health is restored.
+- Sixty-eight focused regressions pass with the documented traced-wrapper LSAN
+  exception. Canonical validation passed 555 primary and 31 supplemental
+  checks, all 697 ARM steps and Vita3K install/hash verification without launch.
+- No physical Vita access or deployment occurred. Dev285 remains the latest
+  physical baseline.

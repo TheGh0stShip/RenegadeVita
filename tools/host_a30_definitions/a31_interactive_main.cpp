@@ -530,6 +530,53 @@ static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosav
 	return ok && CampaignManager::Current_Level_Matches_Archive(archive);
 }
 
+static bool Find_Next_Campaign_Level(const char *archive, char *next,
+	size_t next_size)
+{
+	bool found = false;
+	for (int i = 0; i < CampaignFlowDescriptions.Count(); ++i) {
+		const char *entry = CampaignFlowDescriptions[i];
+		if (!found) {
+			found = !strncmp(entry, "Level ", 6) && !stricmp(entry + 6, archive);
+			continue;
+		}
+		if (strncmp(entry, "Level ", 6)) continue;
+		const size_t length = strlen(entry + 6);
+		if (length == 0U || length >= next_size) return false;
+		memcpy(next, entry + 6, length + 1U);
+		return true;
+	}
+	return false;
+}
+
+static bool Save_Campaign_Handoff_State(unsigned char *state, size_t capacity,
+	unsigned &size)
+{
+	RAMFileClass output(state, static_cast<int>(capacity));
+	if (!output.Open(FileClass::WRITE)) return false;
+	ChunkSaveClass writer(&output);
+	const bool saved = CampaignManager::Save(writer);
+	const int bytes = output.Size();
+	output.Close();
+	if (!saved || writer.Has_Error() || bytes <= 0 ||
+		static_cast<size_t>(bytes) > capacity) return false;
+	size = static_cast<unsigned>(bytes);
+	return true;
+}
+
+static bool Load_Campaign_Handoff_State(const unsigned char *state, unsigned size,
+	const char *archive)
+{
+	if (size == 0U) return false;
+	RAMFileClass input(const_cast<unsigned char *>(state), static_cast<int>(size));
+	if (!input.Open(FileClass::READ)) return false;
+	ChunkLoadClass reader(&input);
+	const bool loaded = CampaignManager::Load(reader);
+	input.Close();
+	return loaded && !reader.Has_Error() &&
+		CampaignManager::Current_Level_Matches_Archive(archive);
+}
+
 void Print(const char *name, bool value)
 {
 	printf("a31.%s=%s\n", name, value ? "true" : "false");
@@ -1197,6 +1244,18 @@ int main(int argc, char **argv)
 	static CampaignResumeProbe saved_state;
 	static CampaignDamageProbe damage_probe;
 	static Vector3 saved_position(0, 0, 0);
+	struct HandoffWeapon {
+		int id;
+		int rounds;
+		bool owned;
+		std::string name;
+	};
+	static std::vector<HandoffWeapon> handoff_weapons;
+	static unsigned char handoff_state[64] = {};
+	static unsigned handoff_state_size = 0U;
+	static char handoff_next_archive[96] = {};
+	static float handoff_health = 0.0f;
+	static float handoff_shield = 0.0f;
 	if (argc == 2 && strcmp(argv[1], "--network-selftest") == 0)
 		return Validate_Original_WWNet_Packets();
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -1235,10 +1294,14 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF]\n", argv[0]);
 		return 2;
 	}
-	const char *level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
+	const char *requested_level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
+	const bool handoff_requested = argc == 7 &&
+		!strcmp(argv[6], "CAMPAIGN_HANDOFF");
+	const char *level_mix = handoff_requested && cycle == 2U &&
+		handoff_next_archive[0] != '\0' ? handoff_next_archive : requested_level_mix;
 	std::string negotiated_map;
 	const bool remote_purchase = argc == 8 && (strcmp(argv[6], "REMOTE_SERVER_PURCHASE_SMOKE") == 0 ||
 		strcmp(argv[6], "REMOTE_CLIENT_PURCHASE_SMOKE") == 0);
@@ -1302,6 +1365,9 @@ int main(int argc, char **argv)
 	const bool campaign_resume = campaign_auto ||
 		(campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESUME"));
 	const bool campaign_restart = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESTART");
+	const bool campaign_handoff = campaign_map && handoff_requested &&
+		stricmp(requested_level_mix, "M13.mix") &&
+		stricmp(requested_level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
@@ -1314,11 +1380,11 @@ int main(int argc, char **argv)
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
-	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart) return 2;
+	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff) return 2;
 #ifndef __vita__
 	// Restart runs Continue_Game's elapsed-time audio service inside a frame.
 	// A frame-stepped timeGetTime cannot advance during that callback.
-	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || campaign_handoff || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
 		char *end = NULL;
@@ -1392,7 +1458,7 @@ int main(int argc, char **argv)
 	bool combat_initialized = false;
 	bool radar_initialized = false;
 		bool stylemgr_initialized = false;
-		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart;
+		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart || campaign_handoff;
 		const bool was_exclusive = ConsoleBox.Is_Exclusive();
 		MenuGameModeClass2 multiplayer_menu;
 		bool translatedb_initialized = false;
@@ -1401,6 +1467,7 @@ int main(int argc, char **argv)
 	bool session_initialized = false;
 	bool single_player_transport_initialized = false;
 	bool level_loaded = false;
+	bool campaign_handoff_end_game_consumed = false;
 	A31ClientConnect remote_join;
 	cConnection *accepted_connection = nullptr;
 	WW3DAssetManager *asset_manager = NULL;
@@ -1584,8 +1651,15 @@ int main(int argc, char **argv)
 			}
 			Stage("frontend_mainmenu_lifecycle");
 			Register_A4_Host_Harness_Combat_Mode();
-			const bool campaign_first_latch = Validate_Frontend_Campaign_First_Latch();
+			// Start_Campaign intentionally clears carried inventory. The second
+			// half of the handoff proof has already crossed that boundary through
+			// the original M01 End_Game, so do not run the unrelated new-campaign
+			// frontend probe over the inventory under test.
+			const bool campaign_first_latch = campaign_handoff && cycle == 2U ?
+				true : Validate_Frontend_Campaign_First_Latch();
 			Print("frontend_campaign_first_latched", campaign_first_latch);
+			if (campaign_handoff && cycle == 2U)
+				Print("campaign_handoff_new_campaign_reset_skipped", true);
 			if (!campaign_first_latch) { passed = false; break; }
 				unsigned main_menu_control_count = 0;
 				unsigned main_menu_render_frames = 0;
@@ -1628,10 +1702,12 @@ int main(int argc, char **argv)
 				if (!frontend_movie_route) { passed = false; break; }
 				Stage("frontend_tutorial_start_latch");
 				char frontend_tutorial_map[96] = {};
-				const bool frontend_tutorial_latch =
-					Validate_Frontend_Tutorial_Start_Latch(frontend_tutorial_map,
+				const bool frontend_tutorial_latch = campaign_handoff && cycle == 2U ?
+					true : Validate_Frontend_Tutorial_Start_Latch(frontend_tutorial_map,
 						sizeof(frontend_tutorial_map));
 				Print("frontend_tutorial_start_latched", frontend_tutorial_latch);
+				if (campaign_handoff && cycle == 2U)
+					Print("campaign_handoff_new_tutorial_reset_skipped", true);
 				Print_Text("frontend_tutorial_latched_map", frontend_tutorial_map);
 				if (!frontend_tutorial_latch) { passed = false; break; }
 				Stage("gamedata_create");
@@ -1659,10 +1735,17 @@ int main(int argc, char **argv)
 			if (PTheGameData == NULL) { passed = false; break; }
 			GameModeClass *combat_mode = GameModeManager::Find("Combat");
 			if (combat_mode == NULL) { passed = false; break; }
-			if (campaign_resume && cycle == 1U) {
+			if ((campaign_resume || campaign_handoff) && cycle == 1U) {
 				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto);
-				Print("campaign_resume_level_selected", selected);
+				Print(campaign_handoff ? "campaign_handoff_level_selected" :
+					"campaign_resume_level_selected", selected);
 				if (!selected) { passed = false; break; }
+			}
+			if (campaign_handoff && cycle == 2U) {
+				const bool restored = Load_Campaign_Handoff_State(handoff_state,
+					handoff_state_size, level_mix);
+				Print("campaign_handoff_state_restored", restored);
+				if (!restored) { passed = false; break; }
 			}
 			combat_mode->Activate();
 			if (skirmish_smoke || remote_smoke) combat_mode->Suspend();
@@ -2012,6 +2095,61 @@ int main(int argc, char **argv)
 			Stage("god_think");
 			cGod::Think();
 			Print("original_god_created_commando", CombatManager::Get_The_Star() != NULL);
+			if (campaign_handoff && cycle == 2U) {
+				SoldierGameObj *star = CombatManager::Get_The_Star();
+				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
+				DefenseObjectClass *defense = star != NULL ?
+					star->Get_Defense_Object() : NULL;
+				const bool authored_m08_reset = !stricmp(level_mix, "M08.mix");
+				const bool health_restored = defense != NULL &&
+					defense->Get_Health() >= handoff_health &&
+					defense->Get_Health_Max() >= handoff_health;
+				const bool shield_matches = defense != NULL &&
+					(authored_m08_reset ? defense->Get_Shield_Strength() == 0.0f :
+					 defense->Get_Shield_Strength() >= handoff_shield &&
+					 defense->Get_Shield_Strength_Max() >= handoff_shield);
+				const bool vitals_restored = health_restored && shield_matches;
+				printf("a31.campaign_handoff_vitals health=%g/%g shield=%g/%g restored=%d\n",
+					handoff_health, defense != NULL ? defense->Get_Health() : 0.0f,
+					handoff_shield, defense != NULL ? defense->Get_Shield_Strength() : 0.0f,
+					vitals_restored ? 1 : 0);
+				unsigned matched = 0U;
+				bool authored_sentinel_removed = false;
+				for (const HandoffWeapon &expected : handoff_weapons) {
+					WeaponClass *actual = NULL;
+					for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {
+						WeaponClass *candidate = bag->Peek_Weapon(i);
+						if (candidate != NULL && candidate->Get_ID() == expected.id) {
+							actual = candidate;
+							break;
+						}
+					}
+					const bool same = actual != NULL && actual->Get_Definition() != NULL &&
+						!stricmp(actual->Get_Definition()->Get_Name(), expected.name.c_str()) &&
+						(!expected.owned || actual->Does_Weapon_Exist()) &&
+						(actual->Get_Total_Rounds() == -1 ||
+						 actual->Get_Total_Rounds() >= expected.rounds);
+					printf("a31.campaign_handoff_weapon id=%d name=%s rounds=%d/%d owned=%d/%d match=%d\n",
+						expected.id, expected.name.c_str(), expected.rounds,
+						actual != NULL ? actual->Get_Total_Rounds() : -2,
+						expected.owned ? 1 : 0,
+						actual != NULL && actual->Does_Weapon_Exist() ? 1 : 0,
+						same ? 1 : 0);
+					if (authored_m08_reset &&
+						!stricmp(expected.name.c_str(), "Weapon_AutoRifle_Player"))
+						authored_sentinel_removed = actual == NULL ||
+							!actual->Does_Weapon_Exist();
+					if (same) ++matched;
+				}
+				const bool weapons_match = authored_m08_reset ? authored_sentinel_removed :
+					!handoff_weapons.empty() && matched == handoff_weapons.size();
+				const bool inventory_restored = vitals_restored && weapons_match;
+				Print_Number("campaign_handoff_weapons_restored", matched);
+				if (authored_m08_reset)
+					Print("campaign_handoff_m08_authored_inventory_reset", weapons_match);
+				Print("campaign_handoff_inventory_restored", inventory_restored);
+				if (!inventory_restored) { passed = false; break; }
+			}
 			if (getenv("A31_HOST_INVENTORY_PROBE")) {
 				passed = Probe_Campaign_Inventory(CombatManager::Get_The_Star());
 				Print("inventory_valid_weapon_restored", passed);
@@ -2076,10 +2214,11 @@ int main(int argc, char **argv)
 			Stage(campaign_restart ? "campaign_death_restart" :
 				practice_round ? "practice_original_round_transition" :
 				practice_soak ? "practice_soak_3600_frame_loop" :
+				campaign_handoff ? "campaign_handoff_600_frame_loop" :
 				campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
 			const unsigned target_frames = practice_soak ? 3600U : practice_round ? 600U :
-				campaign_resume ? 600U : m13_intro_smoke ? 5000U :
+				(campaign_resume || campaign_handoff) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
 				m01_intro_smoke ? 1800U : 120U;
@@ -2392,6 +2531,105 @@ int main(int argc, char **argv)
 				passed = save_checkpoint();
 				Print("campaign_resume_written", passed);
 			}
+			if (passed && campaign_handoff && cycle == 1U) {
+				Stage("campaign_original_score_movie_level_handoff");
+				SoldierGameObj *star = CombatManager::Get_The_Star();
+				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
+				DefenseObjectClass *defense = star != NULL ?
+					star->Get_Defense_Object() : NULL;
+				WeaponClass *sentinel = bag != NULL ?
+					bag->Add_Weapon("Weapon_AutoRifle_Player", 73, true) : NULL;
+				if (defense != NULL) {
+					handoff_health = 137.0f;
+					handoff_shield = 119.0f;
+					defense->Set_Health_Max(handoff_health);
+					defense->Set_Health(handoff_health);
+					defense->Set_Shield_Strength_Max(handoff_shield);
+					defense->Set_Shield_Strength(handoff_shield);
+				}
+				const bool sentinel_ready = sentinel != NULL &&
+					sentinel->Does_Weapon_Exist() && defense != NULL;
+				Print("campaign_handoff_sentinel_ready", sentinel_ready);
+				if (!sentinel_ready) { passed = false; break; }
+				handoff_weapons.clear();
+				for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {
+					WeaponClass *weapon = bag->Peek_Weapon(i);
+					if (weapon == NULL || weapon->Get_Definition() == NULL) {
+						passed = false;
+						break;
+					}
+					if (!weapon->Does_Weapon_Exist()) continue;
+					handoff_weapons.push_back({weapon->Get_ID(),
+						weapon->Get_Total_Rounds(), true,
+						weapon->Get_Definition()->Get_Name()});
+				}
+				Print_Number("campaign_handoff_weapons_stored",
+					static_cast<unsigned>(handoff_weapons.size()));
+				char expected_next[96] = {};
+				passed = passed && !handoff_weapons.empty() &&
+					Find_Next_Campaign_Level(level_mix, expected_next,
+						sizeof(expected_next));
+				if (!passed) break;
+
+				MovieGameModeClass movie_mode;
+				ScoreScreenGameModeClass score_mode;
+				GameModeManager::Add(&movie_mode);
+				GameModeManager::Add(&score_mode);
+				A4_Frontend_Reset_Trace();
+				A4_Frontend_Begin_Menu_Loop();
+				CombatManager::Request_Autosave(false);
+				bool original_end_game = false;
+				unsigned directives = 0U;
+				// End_Game drains the original audio provider against elapsed wall
+				// time. A frame-stepped clock cannot advance inside that synchronous
+				// owner, so use the normal host clock only for the intermission.
+				const bool saved_fixed_clock = HostFixedSimulationClock;
+				HostFixedSimulationClock = false;
+				while (directives++ < static_cast<unsigned>(CampaignFlowDescriptions.Count())) {
+					CampaignManager::Continue();
+					if (directives == 1U) {
+						original_end_game = combat_mode->Is_Inactive();
+						campaign_handoff_end_game_consumed = original_end_game;
+						// The host Combat registry entry is deliberately inert. Original
+						// End_Game owns session/player cleanup here, while the direct
+						// harness still owns the scene and radar it loaded below that mode.
+						const int stale = SpawnManager::Get_Spawner_List().Count();
+						Print("campaign_handoff_original_end_game", original_end_game);
+						Print_Number("campaign_handoff_host_spawners_before_unload", stale);
+						if (!original_end_game) break;
+					}
+					if (A4_Frontend_Get_Trace().tutorial_start_latched) break;
+				}
+				HostFixedSimulationClock = saved_fixed_clock;
+				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+				const bool source_latched = original_end_game &&
+					trace.tutorial_start_latched && trace.campaign_level_start &&
+					!stricmp(trace.tutorial_map, expected_next) &&
+					CampaignManager::Current_Level_Matches_Archive(expected_next) &&
+					CombatManager::Is_Autosave_Requested();
+				if (source_latched) {
+					strncpy(handoff_next_archive, trace.tutorial_map,
+						sizeof(handoff_next_archive) - 1U);
+					handoff_next_archive[sizeof(handoff_next_archive) - 1U] = '\0';
+				}
+				const bool state_saved = source_latched &&
+					Save_Campaign_Handoff_State(handoff_state,
+						sizeof(handoff_state), handoff_state_size);
+				Print_Number("campaign_handoff_directives", directives);
+				Print_Text("campaign_handoff_next_archive", trace.tutorial_map);
+				Print("campaign_handoff_source_latched", source_latched);
+				Print_Number("campaign_handoff_state_bytes", handoff_state_size);
+				Print("campaign_handoff_state_saved", state_saved);
+				DialogMgrClass::Flush_Dialogs();
+				movie_mode.Deactivate();
+				score_mode.Deactivate();
+				GameModeManager::Safely_Deactivate();
+				GameModeManager::Remove(&score_mode);
+				GameModeManager::Remove(&movie_mode);
+				A4_Frontend_End_Menu_Loop();
+				passed = state_saved;
+				if (!passed) break;
+			}
 			if (m13_intro_smoke) {
 				const bool intro_passed = cinematic_probe.Validate();
 				Print("m13_intro_scripted_actor_contract", intro_passed);
@@ -2643,7 +2881,7 @@ int main(int argc, char **argv)
 				level_loaded = false;
 			}
 			if (radar_initialized) RadarManager::Shutdown();
-			if (session_initialized) {
+			if (session_initialized && !campaign_handoff_end_game_consumed) {
 				/* This is the original GameInitMgrClass shutdown order.  In
 				 * particular, the client-goodbye event must be registered before
 				 * NetworkObjectMgr drains pending objects, and server-owned teams
@@ -2656,6 +2894,15 @@ int main(int argc, char **argv)
 				NetworkObjectMgrClass::Set_All_Delete_Pending();
 				NetworkObjectMgrClass::Delete_Pending();
 				cGod::Reset();
+			}
+			if (campaign_handoff_end_game_consumed)
+			{
+				// The explicit host scene unload entered EXITING after original
+				// End_Game had already reset cGod. Return only that lifecycle state
+				// to UNINITIALIZED. Reset does not clear LevelStartInventory.
+				cGod::Reset();
+				Print("campaign_handoff_duplicate_session_cleanup_skipped", true);
+				Print("campaign_handoff_god_state_reset_after_host_unload", true);
 			}
 			if (combat_initialized) CombatManager::Shutdown();
 			if (stylemgr_initialized) StyleMgrClass::Shutdown();

@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev322 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Two assisted [M10 routes](campaign/M10_READINESS.md) completed the original
+key, three-gate, three-building, cinematic beacon and victory chain, then
+loaded M11 with carried inventory. Two mid-base save/reload routes restored
+all 548 observers, objectives, building health and gate animation state before
+the same victory under ASan/LSan. Dev318 remains the latest ARM/Vita3K package
+and dev306 the physical baseline. Next close the complete M11 authored finale
+route and checkpoint behavior; M10 visual and physical acceptance remain open.
+
 ## Dev321 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

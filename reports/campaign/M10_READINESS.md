@@ -1,5 +1,48 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev322 integrated host evidence — 2026-12-18
+
+Two deterministic assisted M10 routes exercised the original completion chain
+under AddressSanitizer and LeakSanitizer, then crossed the normal campaign
+handoff into M11. The host driver killed the authored refinery key carrier,
+granted the real `M10_Refinery_Keycard`, used the original player-control poke
+path on all three gate consoles, applied damage through the original building
+and master-control-terminal path, and granted the authored cinematic's real
+`M10_Ion_Cannon` powerup. It did not call `Mission_Complete`, add or complete
+objectives, synthesize custom events, or create a replacement beacon.
+
+Both runs observed objectives 1012, 1005, 1007, 1006, 1001, 1004, 1002 and
+1003 through their original script owners, followed by original mission
+success, inventory continuity, `campaign_handoff_next_archive=M11.mix`, and a
+passing M11 runtime cycle:
+
+- `build/dev322-ci-m10-base-handoff-16-9Jw1hl/host.log`, SHA-256
+  `b974cdb632b94d4e651c08b19f4032aed9828aecbfab311d88f10da2e838ab30`;
+- `build/dev322-ci-m10-base-repeat-16-3WQaAz/host.log`, SHA-256
+  `1da2b18524ff9abe822178ff6431ba264bef3f62c1bde9e44fd56e5fd762a784`.
+
+Two further routes saved after the key, all three gates and Power Plant
+destruction, then rebuilt the runtime and loaded the new save. Each reload
+restored all 548 saved observers, the eight objective records, the key,
+building health `0,400,800`, and the current and target frames of all five
+affected gate animations with zero measured delta. The resumed original chain
+then destroyed the remaining buildings, delivered the cinematic beacon,
+completed M10 and passed teardown:
+
+- `build/dev322-ci-m10-checkpoint-16-wUeytc/host.log`, SHA-256
+  `1a60dca918bcdc73a4b989d99c0fabdeebcb3f86c2d37476febf4504f1c0a1b4`;
+  save SHA-256
+  `1fe95f1099270e8aa486d03cc6b4907a9c218675d65200dcb9dace67550daca1`;
+- `build/dev322-ci-m10-checkpoint-repeat-16-eDSAY3/host.log`, SHA-256
+  `7a513a7478c372bee5b8e5cc41606a345dd408d6c1d80c59e5b302ed7e56f55a`;
+  save SHA-256
+  `b63f24a20cf5de78f858c60aee1820639a5d6d9a4fe263416ed6acfd935d0e03`.
+
+This closes the previously unproven integrated host completion and mid-base
+reload paths. It does not prove visual fidelity, natural unassisted combat,
+Vita performance, or physical completion. Dev318 remains the latest packaged
+ARM/Vita3K candidate and dev306 the latest physical baseline.
+
 Evidence class: staged source inspection and read-only host parsing of the
 user's Vita3K retail copy (`M10.mix` SHA-256 `c9bdaa94…3720ec`, matching
 CAMPAIGN_SOURCE_MAP_RECONCILIATION). No build, emulator, device or network
@@ -9,8 +52,8 @@ Verdict: no source defect blocks the authored M10 completion chain. One
 retail ordering hazard could lose primaries 1001/1002/1004/1005 when a key
 conversation was playing. It is now closed for M10 only by
 `scripts-a38-m10-objective-conversation-resend.patch` (see
-[the fix section](#key-conversation-preemption-fix-2026-10-07)). Native
-completion is still unproven; it needs a physical run.
+[the fix section](#key-conversation-preemption-fix-2026-10-07)). Integrated
+host completion is now proven by Dev322; physical completion remains open.
 
 Line numbers in the sections written before that fix refer to the staged
 `Mission10.cpp` before it (commit `03447e3`). Since the fix, lines :1-679 are

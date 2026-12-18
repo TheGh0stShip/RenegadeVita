@@ -156,6 +156,7 @@
 #include "m07_evac_probe.h"
 #include "m08_raveshaw_probe.h"
 #include "m09_mobius_probe.h"
+#include "m10_base_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1413,8 +1414,12 @@ int main(int argc, char **argv)
 	const bool m09_reload = mobius && !strcmp(mobius, "escort");
 	if (mobius && (stricmp(requested_level_mix, "M09.mix") || campaign_auto ||
 		(m09_reload ? !campaign_resume : strcmp(mobius, "1") || !campaign_handoff))) return 2;
+	const char *m10_base = getenv("A31_HOST_M10_BASE");
+	const bool m10_reload = m10_base && !strcmp(m10_base, "checkpoint");
+	if (m10_base && (stricmp(requested_level_mix, "M10.mix") || campaign_auto ||
+		(m10_reload ? !campaign_resume : strcmp(m10_base, "1") || !campaign_handoff))) return 2;
 	const bool live_handoff = rescue_handoff || town ||
-		((chateau || evac || (raveshaw && !m08_reload) || mobius) && campaign_handoff);
+		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
@@ -1572,7 +1577,9 @@ int main(int argc, char **argv)
 		const bool save_raveshaw = m08_reload && cycle == 1;
 		const bool run_mobius = mobius && (m09_reload || cycle == 1);
 		const bool save_mobius = m09_reload && cycle == 1;
-		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius;
+		const bool run_m10_base = m10_base && (m10_reload || cycle == 1);
+		const bool save_m10_base = m10_reload && cycle == 1;
+		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2331,6 +2338,8 @@ int main(int argc, char **argv)
 			static M07EvacProbe evac_probe;
 			static M08RaveshawProbe raveshaw_probe;
 			static M09MobiusProbe mobius_probe;
+			static M10BaseProbe m10_base_probe;
+			const unsigned m10_offset = m10_reload && cycle == 2 ? m10_base_probe.saved_frame : 0U;
 			const unsigned m09_offset = m09_reload && cycle == 2 ? mobius_probe.saved_frame : 0U;
 			const unsigned m08_offset = m08_reload && cycle == 2 ? raveshaw_probe.saved_frame : 0U;
 			const unsigned evac_offset = evac && campaign_resume && cycle == 2 ? evac_probe.saved_frame : 0U;
@@ -2338,7 +2347,8 @@ int main(int argc, char **argv)
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_mobius ?
+			unsigned target_frames = run_m10_base ?
+				(save_m10_base ? 224U : (m10_reload ? 2000U - m10_offset : 30000U)) : run_mobius ?
 				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
 				(save_raveshaw ? (m08_midtro_save ? 3500U : 6600U) : 9000U - m08_offset) :
 				run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
@@ -2391,6 +2401,12 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_m10_base && ((m10_offset && !complete_frames && !m10_base_probe.Checkpoint(false)) ||
+					!m10_base_probe.Step(m10_offset + complete_frames, damage_probe.attacker_id))) {
+					Print_Number("m10_failure_frame", m10_offset + complete_frames);
+					passed = false;
+					break;
+				}
 				if (run_mobius && ((m09_offset && !complete_frames && !mobius_probe.Checkpoint(false)) ||
 					!mobius_probe.Step(m09_offset + complete_frames, damage_probe.attacker_id))) {
 					Print_Number("m09_failure_frame", m09_offset + complete_frames);
@@ -2496,9 +2512,14 @@ int main(int argc, char **argv)
 				// Finish rendering the win frame and let the campaign consume it.
 				if (save_evac && rope && evac_probe.rope_start)
 					target_frames = evac_probe.rope_start + 45;
-				if (cathedral || run_chateau || run_evac) {
+				if (cathedral || run_chateau || run_evac || run_m10_base) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
-					if (result.completion_observed || result.star_killed_observed) target_frames = complete_frames + 1U;
+					// M10's probe observes the original completion at the start of the
+					// following frame. Do not stop on the win frame before it can record
+					// that result; failures still terminate immediately.
+					if (result.star_killed_observed ||
+						(result.completion_observed && (!run_m10_base || m10_base_probe.victory)))
+						target_frames = complete_frames + 1U;
 				}
 				if (watch_rescue && rescue_probe.success) target_frames = complete_frames + 1U;
 				if (test_cannon && !cannon_probe.Observe(complete_frames, direct_cannon, complete_frames + 1U == target_frames, follow_boat)) {
@@ -2769,6 +2790,11 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (save_m10_base) {
+				m10_base_probe.saved_frame = complete_frames;
+				passed = passed && complete_frames == target_frames && m10_base_probe.Checkpoint(true);
+			} else if (run_m10_base)
+				passed = passed && m10_base_probe.Passed(m10_offset + complete_frames);
 			if (save_mobius) {
 				mobius_probe.saved_frame = complete_frames;
 				passed = passed && complete_frames == target_frames && mobius_probe.Checkpoint(true);
@@ -2913,7 +2939,7 @@ int main(int argc, char **argv)
 				}
 				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
 					sentinel && sentinel->Does_Weapon_Exist());
-				Print(mobius ? "m09_live_inventory_ready" : raveshaw ? "m08_live_inventory_ready" : evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
+				Print(m10_base ? "m10_live_inventory_ready" : mobius ? "m09_live_inventory_ready" : raveshaw ? "m08_live_inventory_ready" : evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
 					"campaign_handoff_sentinel_ready", sentinel_ready);
 				if (!sentinel_ready) { passed = false; break; }
 				handoff_weapons.clear();

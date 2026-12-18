@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev290",
+  "milestone": "A3.5-dev291",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 663,
-  "mechanically_patched_upstream_files": 682,
+  "patch_count": 664,
+  "mechanically_patched_upstream_files": 685,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1294,6 +1294,9 @@
     "patch-target/campaign-a35-squad-movement.patch/combat/soldierobserver.cpp",
     "patch-target/campaign-a35-squad-movement.patch/scripts/Mission02.cpp",
     "patch-target/campaign-a35-squad-movement.patch/scripts/MissionDemo.cpp",
+    "patch-target/combat-a35-tt-delayed-seats.patch/combat/vehicle.cpp",
+    "patch-target/combat-a35-tt-delayed-seats.patch/combat/vehicle.h",
+    "patch-target/combat-a35-tt-delayed-seats.patch/commando/pkthandlers.cpp",
     "patch-target/combat-a35-viseme-range.patch/combat/viseme.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/damageablestaticphys.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/doors.cpp",
@@ -8061,6 +8064,17 @@
         "wwaudio/AudibleSound.cpp",
         "combat/soldier.cpp",
         "combat/vehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-tt-delayed-seats.patch",
+      "stage_directory": "",
+      "sha256": "3b1308786d7a35c82738a781dab8e119a1a07f7377a4b98aff41cb422419f30f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/vehicle.h",
+        "combat/vehicle.cpp",
+        "commando/pkthandlers.cpp"
       ]
     },
     {

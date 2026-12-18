@@ -2130,6 +2130,12 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a39-eva-map-objective-id.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-retail-load-widths.patch"
+# Reconcile unresolved TT occupants after complete soldier creation packets.
+test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "a955bba0e2b0a82078f6b5a3d477175e352aef17c13c793e6cff21a43771a8c5"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "dc47d61e7297d882e48348745d89fea9541a1ba36ffdf73e25a7b84fe8a4fc0b"
+test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "99a748625796993b94cd358299f7bd6afd9f263724eec3c9cd746cbb67368aec"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-tt-delayed-seats.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-viseme-range.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

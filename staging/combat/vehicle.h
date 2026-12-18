@@ -57,6 +57,7 @@
 	#include "wwstring.h"
 #endif
 
+#include <vector>
 class	Sound3DClass;
 class	VehiclePhysClass;
 class	SoldierGameObj;
@@ -146,6 +147,7 @@ protected:
 class VehicleGameObj : public SmartGameObj {
 
 public:
+	static void Resolve_TT_Seat(int id, SoldierGameObj *soldier);
 	VehicleGameObj();
 	virtual	~VehicleGameObj();
 
@@ -324,6 +326,9 @@ protected:
 	// Lock feature.  Vehicle can be locked to all but the purchaser for some number of seconds
 	GameObjReference		LockOwner;	// who owns the lock for this vehicle?
 	float						LockTimer;
+	void Clear_TT_Seats();
+	std::vector<int> PendingTTSeats;
+	bool ReceivedTTFrequent = false;
 	bool TTStateActive = false;
 	bool NetworkCanFire = true, NetworkCanDrive = true;
 	bool NetworkAllowEmptyStealth = false, NetworkCanBeStolen = false;

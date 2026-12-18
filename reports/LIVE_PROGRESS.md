@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev291 · 2026-12-17
+
+Recover delayed TT vehicle occupants. See [DEV291_TT_VEHICLE_SEATS.md](DEV291_TT_VEHICLE_SEATS.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+64 focused checks, 20 host self-tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified the install without launch. No hardware result. TT seat order is covered by isolated tests. Cross-round ownership and late arrivals in a live TT session remain unverified. Dev290 host runs exposed M03 weapon leaks and missing host WWUI setup in Practice and purchase tests.
+
 ## Dev290 · 2026-12-17
 
 Campaign, Practice and multiplayer shortcut releases. See [DEV290_SELECT_SHORTCUTS.md](DEV290_SELECT_SHORTCUTS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

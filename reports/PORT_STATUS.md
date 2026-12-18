@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev291 · 2026-12-17
+
+Recover delayed TT vehicle occupants. See [DEV291_TT_VEHICLE_SEATS.md](DEV291_TT_VEHICLE_SEATS.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
 ## Dev290 · 2026-12-17
 
 Campaign, Practice and multiplayer shortcut releases. See [DEV290_SELECT_SHORTCUTS.md](DEV290_SELECT_SHORTCUTS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

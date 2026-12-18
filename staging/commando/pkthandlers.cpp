@@ -44,6 +44,9 @@
 #include "apppacketstats.h"
 #include "specialbuilds.h"
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "vehicle.h"
+#include "soldier.h"
+#include "renegade_client_effects.h"
 #include "a31_client_connect_boundary.h"
 #endif
 
@@ -305,6 +308,10 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 	BYTE dirty_bits			= packet.Get (dirty_bits);
 	bool is_delete_pending	= packet.Get (is_delete_pending);
 	if (decode_failed(network_obj_id, "header")) return;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	if (is_delete_pending && Renegade_Client_Uses_TT_Replication())
+		VehicleGameObj::Resolve_TT_Seat(network_obj_id, NULL);
+#endif
 	//BYTE app_packet_type		= packet.Get (app_packet_type);
 
 	//
@@ -408,6 +415,15 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 		}
 
 		object->Increment_Import_State_Count();
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		if (!is_delete_pending && packet.Is_Flushed() &&
+			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION &&
+			Renegade_Client_Uses_TT_Replication()) {
+			SmartGameObj *smart = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
+				static_cast<BaseGameObj *>(object)->As_SmartGameObj() : NULL;
+			VehicleGameObj::Resolve_TT_Seat(network_obj_id, smart ? smart->As_SoldierGameObj() : NULL);
+		}
+#endif
 		object->Set_Last_Clientside_Update_Time(TIMEGETTIME());
 
 		/*moving up

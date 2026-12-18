@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev291 · 2026-12-17
+
+TT seat order is covered by isolated tests. Cross-round ownership and late arrivals in a live TT session remain unverified. Dev290 host runs exposed M03 weapon leaks and missing host WWUI setup in Practice and purchase tests.
+
 ## Dev290 · 2026-12-17
 
 Physical controller timing, PSTV, live TT chat and radio delivery remain unverified. Later missions and full Practice matches still require integrated testing.

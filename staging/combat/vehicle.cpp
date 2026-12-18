@@ -478,8 +478,49 @@ VehicleGameObj::VehicleGameObj()	:
 	Set_App_Packet_Type(APPPACKETTYPE_VEHICLE);
 }
 
+// Unresolved references belong to the vehicle and never retain soldier pointers.
+static unsigned pending_tt_vehicles = 0;
+
+void VehicleGameObj::Clear_TT_Seats()
+{
+	if (PendingTTSeats.empty()) return;
+	PendingTTSeats.clear();
+	--pending_tt_vehicles;
+}
+
+void VehicleGameObj::Resolve_TT_Seat(int id, SoldierGameObj *soldier)
+{
+	if (!pending_tt_vehicles || id <= 0) return;
+	for (SLNode<SmartGameObj> *node = GameObjManager::Get_Smart_Game_Obj_List()->Head();
+			node; node = node->Next()) {
+		VehicleGameObj *vehicle = node->Data()->As_VehicleGameObj();
+		if (!vehicle || vehicle->PendingTTSeats.empty()) continue;
+		std::vector<int> &seats = vehicle->PendingTTSeats;
+		for (unsigned i = 0; i < seats.size(); ++i) {
+			if (seats[i] != id) continue;
+			seats[i] = 0;
+			bool remaining = false;
+			for (int pending : seats) if (pending) remaining = true;
+			if (!remaining) vehicle->Clear_TT_Seats();
+			if (!soldier || soldier->Get_ID() != id || soldier->Is_Delete_Pending() ||
+				soldier->Get_Vehicle() || vehicle->Is_Delete_Pending() ||
+				int(i) >= vehicle->SeatOccupants.Length() || vehicle->SeatOccupants[i]) return;
+			// Entry resets both values. Keep the later frequent update authoritative.
+			const bool gunner = vehicle->DriverIsGunner;
+			const bool engine = vehicle->Is_Engine_Enabled();
+			vehicle->Add_Occupant(soldier, int(i));
+			if (vehicle->ReceivedTTFrequent) {
+				vehicle->DriverIsGunner = gunner;
+				vehicle->Enable_Engine(engine);
+			}
+			return;
+		}
+	}
+}
+
 VehicleGameObj::~VehicleGameObj()
 {
+	Clear_TT_Seats();
 	if ( Peek_Physical_Object() != NULL && COMBAT_SCENE != NULL) {
 
 		// Make sure the exiters don't hit me
@@ -539,6 +580,7 @@ void	VehicleGameObj::Init( const VehicleGameObjDef & definition )
 	DriverIsGunner = DefaultDriverIsGunner;
 	SmartGameObj::Init( definition );
 
+	Clear_TT_Seats();
 	SeatOccupants.Resize(definition.NumSeats);
 	for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
 		SeatOccupants[i] = NULL;
@@ -956,6 +998,21 @@ void VehicleGameObj::Import_Rare( BitStreamClass &packet )
 			if (obj && !obj->As_SoldierGameObj()) { packet.Mark_Read_Error(); return; }
 			occupants[i] = obj ? obj->As_SoldierGameObj() : NULL;
 		}
+		// Commit only after the entire snapshot has passed validation. A newer
+		// vehicle claim supersedes any earlier seat for the same soldier.
+		Clear_TT_Seats();
+		ReceivedTTFrequent = false;
+		for (unsigned i = 0; i < occupants.size(); ++i) {
+			const int id = next.Occupants[i];
+			if (id <= 0) continue;
+			Resolve_TT_Seat(id, NULL);
+			if (occupants[i]) continue;
+			if (PendingTTSeats.empty()) {
+				PendingTTSeats.resize(occupants.size(), 0);
+				++pending_tt_vehicles;
+			}
+			PendingTTSeats[i] = id;
+		}
 		// Remove old seats first so a driver/gunner swap cannot duplicate an occupant.
 		for (int i = 0; i < SeatOccupants.Length(); ++i)
 			if (SeatOccupants[i] && SeatOccupants[i] != occupants[i]) Remove_Occupant(SeatOccupants[i]);
@@ -1047,6 +1104,7 @@ void VehicleGameObj::Import_Frequent(BitStreamClass & packet)
 		RenegadeVehicleFrequentState next;
 		if (!Renegade_Read_Vehicle_Frequent(packet, moving, next)) return;
 		TTStateActive = true;
+		ReceivedTTFrequent = true;
 		DriverIsGunner = next.DriverIsGunner;
 		NetworkCanFire = next.CanFire;
 		NetworkFixedTurret = next.FixedTurret;

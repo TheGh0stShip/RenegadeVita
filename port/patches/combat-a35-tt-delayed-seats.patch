@@ -1,0 +1,96 @@
+--- a/combat/vehicle.h
++++ b/combat/vehicle.h
+@@ -59,0 +60,1 @@
++#include <vector>
+@@ -148,0 +150,1 @@
++	static void Resolve_TT_Seat(int id, SoldierGameObj *soldier);
+@@ -326,0 +329,3 @@
++	void Clear_TT_Seats();
++	std::vector<int> PendingTTSeats;
++	bool ReceivedTTFrequent = false;
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -480,0 +481,40 @@
++// Unresolved references belong to the vehicle and never retain soldier pointers.
++static unsigned pending_tt_vehicles = 0;
++
++void VehicleGameObj::Clear_TT_Seats()
++{
++	if (PendingTTSeats.empty()) return;
++	PendingTTSeats.clear();
++	--pending_tt_vehicles;
++}
++
++void VehicleGameObj::Resolve_TT_Seat(int id, SoldierGameObj *soldier)
++{
++	if (!pending_tt_vehicles || id <= 0) return;
++	for (SLNode<SmartGameObj> *node = GameObjManager::Get_Smart_Game_Obj_List()->Head();
++			node; node = node->Next()) {
++		VehicleGameObj *vehicle = node->Data()->As_VehicleGameObj();
++		if (!vehicle || vehicle->PendingTTSeats.empty()) continue;
++		std::vector<int> &seats = vehicle->PendingTTSeats;
++		for (unsigned i = 0; i < seats.size(); ++i) {
++			if (seats[i] != id) continue;
++			seats[i] = 0;
++			bool remaining = false;
++			for (int pending : seats) if (pending) remaining = true;
++			if (!remaining) vehicle->Clear_TT_Seats();
++			if (!soldier || soldier->Get_ID() != id || soldier->Is_Delete_Pending() ||
++				soldier->Get_Vehicle() || vehicle->Is_Delete_Pending() ||
++				int(i) >= vehicle->SeatOccupants.Length() || vehicle->SeatOccupants[i]) return;
++			// Entry resets both values. Keep the later frequent update authoritative.
++			const bool gunner = vehicle->DriverIsGunner;
++			const bool engine = vehicle->Is_Engine_Enabled();
++			vehicle->Add_Occupant(soldier, int(i));
++			if (vehicle->ReceivedTTFrequent) {
++				vehicle->DriverIsGunner = gunner;
++				vehicle->Enable_Engine(engine);
++			}
++			return;
++		}
++	}
++}
++
+@@ -482,0 +523,1 @@
++	Clear_TT_Seats();
+@@ -541,0 +583,1 @@
++	Clear_TT_Seats();
+@@ -958,0 +1001,15 @@
++		// Commit only after the entire snapshot has passed validation. A newer
++		// vehicle claim supersedes any earlier seat for the same soldier.
++		Clear_TT_Seats();
++		ReceivedTTFrequent = false;
++		for (unsigned i = 0; i < occupants.size(); ++i) {
++			const int id = next.Occupants[i];
++			if (id <= 0) continue;
++			Resolve_TT_Seat(id, NULL);
++			if (occupants[i]) continue;
++			if (PendingTTSeats.empty()) {
++				PendingTTSeats.resize(occupants.size(), 0);
++				++pending_tt_vehicles;
++			}
++			PendingTTSeats[i] = id;
++		}
+@@ -1049,0 +1107,1 @@
++		ReceivedTTFrequent = true;
+--- a/commando/pkthandlers.cpp
++++ b/commando/pkthandlers.cpp
+@@ -46,0 +47,3 @@
++#include "vehicle.h"
++#include "soldier.h"
++#include "renegade_client_effects.h"
+@@ -307,0 +311,4 @@
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	if (is_delete_pending && Renegade_Client_Uses_TT_Replication())
++		VehicleGameObj::Resolve_TT_Seat(network_obj_id, NULL);
++#endif
+@@ -410,0 +418,9 @@
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++		if (!is_delete_pending && packet.Is_Flushed() &&
++			(dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION &&
++			Renegade_Client_Uses_TT_Replication()) {
++			SmartGameObj *smart = object->Get_Network_Class_ID() == NETCLASSID_GAMEOBJ ?
++				static_cast<BaseGameObj *>(object)->As_SmartGameObj() : NULL;
++			VehicleGameObj::Resolve_TT_Seat(network_obj_id, smart ? smart->As_SoldierGameObj() : NULL);
++		}
++#endif

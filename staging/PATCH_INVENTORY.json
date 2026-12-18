@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9b51f8acf5f85678866ecd7bbc5728608f0de6f065446e609c116611cab6e184",
-  "patch_count": 667,
+  "stage_script_sha256": "82e66b6158de3d68dba4fe1abb610f3b5e689b323d65ed1ce617b070672be719",
+  "patch_count": 668,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3338,7 +3338,12 @@
       "path": "port/patches/commando-a35-wide-scoreboard-literals.patch",
       "stage_directory": "",
       "sha256": "dbc4843313cf57bf831f2f4c7c9f06af7564c33b6513d85542f2c917baa6b7de"
+    },
+    {
+      "path": "port/patches/combat-a35-borrowed-path-solver.patch",
+      "stage_directory": "",
+      "sha256": "e1540daddfb86825baeefd8a461841667c88a71a9da33d433aca626762874381"
     }
   ],
-  "registry_sha256": "53205d797602e5cbe0869b71d8c847de4dcf8b7ba9aa0978943047b5e665344b"
+  "registry_sha256": "ee1dcd40568ca7799d28637f76683645a2420d77e5de6f6d5011dde9bc4a282c"
 }

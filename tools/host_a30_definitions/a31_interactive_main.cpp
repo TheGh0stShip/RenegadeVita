@@ -2100,6 +2100,7 @@ int main(int argc, char **argv)
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
 			if (skirmish_smoke) {
 				int soldiers = 0;
+				int controllers = 0;
 				for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
 						node; node = node->Next()) {
 					ScriptableGameObj *obj = node->Data()->As_ScriptableGameObj();
@@ -2108,10 +2109,21 @@ int main(int argc, char **argv)
 					for (int i = 0; i < observers.Count(); ++i) {
 						const char *name = observers[i]->Get_Name();
 						if (name && strcmp(name, "MSK_Soldier") == 0) ++soldiers;
+						if (name && strcmp(name, "MSK_Controller") == 0) ++controllers;
 					}
 				}
 				Print_Number("practice_soldier_scripts", soldiers);
-				passed = passed && soldiers > 0;
+				Print_Number("practice_controllers", controllers);
+				// The Practice controller triggers 14 spawners on Skirmish00.
+				// Standard multiplayer maps such as City ship without it.
+				if (!stricmp(level_mix, "Skirmish00.mix") || controllers > 0)
+					passed = passed && soldiers > 0;
+				for (int team : {PLAYERTYPE_GDI, PLAYERTYPE_NOD}) {
+					auto *base = BaseControllerClass::Find_Base(team);
+					const bool ready = base && base->Find_Building(BuildingConstants::TYPE_VEHICLE_FACTORY);
+					printf("a31.practice_base team=%d vehicle_factory=%d\n", team, ready);
+					passed = passed && ready;
+				}
 			}
 			if (practice_round) {
 				Print_Number("practice_round_restarts", practice_round_restarts);

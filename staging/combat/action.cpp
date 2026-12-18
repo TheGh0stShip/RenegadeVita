@@ -867,7 +867,9 @@ public:
 							case MICROCHUNKID_PATH_SOLVE_PTR:
 								LOAD_MICRO_CHUNK( cload, PathSolver );
 								if (PathSolver != NULL) {
-									REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&PathSolver );
+									// PathMgr owns the solver across both lists. Returning a
+									// borrowed solver moves it without releasing a reference.
+									REQUEST_POINTER_REMAP( (void **)&PathSolver );
 								}
 								break;
 

@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev295 · 2026-12-17
+
+[Path solver ownership](DEV295_PATH_RELOAD.md) fixed the M03 reload leak.
+All 12 campaign reloads, 14 offline maps, purchase and offline TT soldier
+and vehicle probes passed on host. Canonical validation reused the dev211
+integrated log and passed 555 primary and 30 supplemental checks. The ARM
+build completed all 697 steps. Vita3K verified installation without launch.
+No physical deployment.
+
 ## Dev294 · 2026-12-17
 
 [Practice round results](DEV294_PRACTICE.md) cover UTF-16 score formatting

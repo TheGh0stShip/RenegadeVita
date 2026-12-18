@@ -25,8 +25,9 @@ Steam root, those three absolute paths, then Skirmish00.mix and the mode.
 
 The build reused the dev211 integrated log. Of 555 primary checks, 554
 passed and one required TTFS_ENGINE_PROBE. All 16 TTFS checks then passed
-with the current host binary and sanitizers. The two new scoreboard checks
-and 26 supplemental tests passed after staging. All 697 ARM steps succeeded.
+with the current host binary and sanitizers. The two new scoreboard checks,
+26 supplemental tests and individual cinematic save and raw animation tests
+passed after staging. All 697 ARM steps succeeded.
 Vita3K verified the installed SELF without launch.
 
 All twelve campaign reloads completed gameplay. M03 alone failed leak

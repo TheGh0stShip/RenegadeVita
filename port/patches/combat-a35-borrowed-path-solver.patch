@@ -1,0 +1,7 @@
+--- a/combat/action.cpp
++++ b/combat/action.cpp
+@@ -870 +870,3 @@
+-									REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&PathSolver );
++									// PathMgr owns the solver across both lists. Returning a
++									// borrowed solver moves it without releasing a reference.
++									REQUEST_POINTER_REMAP( (void **)&PathSolver );

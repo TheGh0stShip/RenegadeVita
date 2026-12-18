@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev295 · 2026-12-17
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+The borrowed path solver remap fixed the M03 reload leak. All twelve campaign
+reloads and 28 offline restarts across 14 maps passed ASan and LSan.
+Next compare objectives, inventory, player vitals and script bindings.
+
 ## Dev294 · 2026-12-17
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

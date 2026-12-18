@@ -2165,6 +2165,9 @@ test "$(sha256sum "$rv_stage/commando/player.cpp" | cut -d' ' -f1)" = "2a8a5d34d
 test "$(sha256sum "$rv_stage/commando/team.cpp" | cut -d' ' -f1)" = "c7eba4e0e728f17ed16201934e354544aea7132417c24a7dd79f69941f4bcd4b"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-wide-scoreboard-literals.patch"
+test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "d0c94967a1800ccc49cb448fdda72c96a0afcb080f53106fbd8d3892901764a5"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-borrowed-path-solver.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

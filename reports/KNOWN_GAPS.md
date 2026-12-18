@@ -1,5 +1,12 @@
 # Known gaps
 
+## Dev295 · 2026-12-17
+
+All twelve isolated host reloads and fourteen offline map restart tests
+passed with leak detection. Inventory, script bindings and objective state
+still need comparison across the save boundary. Natural campaign completion,
+different-map rotation, live TT sessions and physical testing remain open.
+
 ## Dev292 · 2026-12-17
 
 New host saves in the experimental dev293 M02 and M03 reload probe still fail during restoration. Full campaign progression, extended Practice matches, physical performance and live TT play remain open.

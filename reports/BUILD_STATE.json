@@ -1,11 +1,27 @@
 {
+  "dev295_20261217": {
+    "candidate": "A3.5-dev295",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "primary_skipped": 0,
+    "supplemental_passed": 30,
+    "campaign_lsan_passed": 12,
+    "offline_maps": 14,
+    "offline_restarts": 28,
+    "vpk_sha256": "9c326ec278c7e15420bf4503f9094abe3c29034238bf3a16ac8cd8c2d595e50f",
+    "elf_sha256": "a4d35ada05aa7dfd3076e0179fe9f8840d62d5a4b798d3b83298cb21486e9cc9",
+    "map_sha256": "aeb8306fd5146d0c423edb7e5719a5878fce8a9f4f49809a163a410a5c4aa7aa",
+    "self_sha256": "8de8f901040f7fd1802a54726970b90434beb5f25c457dc00d4202c1fefca807",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev294_20261217": {
     "candidate": "A3.5-dev294",
     "arm_steps": 697,
     "primary_passed": 554,
     "primary_skipped": 1,
     "ttfs_separate_passed": 16,
-    "supplemental_passed": 28,
+    "supplemental_passed": 30,
     "practice_soak_frames": 7200,
     "practice_restarts": 2,
     "campaign_lsan_passed": 11,

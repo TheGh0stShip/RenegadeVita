@@ -1,5 +1,41 @@
 # Practice completion and restart source boundaries
 
+## Dev324 integrated host evidence — 2026-12-18
+
+The accelerated original Practice round now has an explicit results-screen
+acceptance boundary.  The host driver observes canonical dialog 248 before the
+existing intermission owner closes it, and requires both four-column team lists,
+exactly one local player row, non-empty winner/reason/team-score/next-map text,
+dialog closure, one original core restart and a mutually bound local player in
+the reloaded world.  It only observes the released dialog and restart path; it
+does not manufacture a winner, score, player row or replacement round.
+
+Three fresh isolated executions covered six in-process rounds.  Same-map
+Skirmish00 replay passed twice in the production host and twice with an
+ASan-linked host.  A distinct-map rotation passed from Skirmish00 to
+`C&C_City.mix`, including the original results screen before each restart, both
+vehicle factories after reload, active audio mixing and zero decode failures.
+City correctly has no Skirmish00 `MSK_Controller` or its soldier scripts.
+
+- production replay log:
+  `build/dev324-ci-practice-win-repeat-NzKtHQ/evidence/host.log`, SHA-256
+  `6b6d666442ab1d3b790702d3cf147dbc3a4c37f0954c45411555ffcfa0514af9`
+- ASan replay log (address checks enabled, leak checks disabled under the traced
+  wrapper): `build/dev324-ci-practice-win-asan-zN14LC/evidence/host.log`, SHA-256
+  `6b6d666442ab1d3b790702d3cf147dbc3a4c37f0954c45411555ffcfa0514af9`
+- changed-map rotation log:
+  `build/dev324-ci-practice-rotate-S39TaP/evidence/host.log`, SHA-256
+  `53683d5ae4e33429441b2cfae1888787afdc5c1d47780416440268d3456004cf`
+- production binary SHA-256:
+  `76d89cbc30f0dc4f1e9dcf57b4629c3f52277ee65a70200739c4693d81ffc52d`
+- ASan binary SHA-256:
+  `fdebdde626a448f8b9dceadfb8fefba0d8860925c44256319d693f64c5fe3a56`
+
+This is host evidence, not pixel validation, physical frame-pacing evidence or
+live TT interoperability.  Dev318 remains the latest ARM/Vita3K package and
+dev306 the physical baseline.  Physical results-screen presentation and a live
+networked round remain open.
+
 ## C&C reference menu transition handoff
 
 The live Practice match continues through `cNetwork::Update` while the

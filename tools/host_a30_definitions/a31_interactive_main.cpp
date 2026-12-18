@@ -126,6 +126,7 @@
 #include "dlgmessagebox.h"
 #include "dlgconfigaudiotab.h"
 #include "dlgconfigperformancetab.h"
+#include "dlgcncwinscreen.h"
 #include "childdialog.h"
 #include "sliderctrl.h"
 #include "listctrl.h"
@@ -2383,6 +2384,9 @@ int main(int argc, char **argv)
 			unsigned complete_frames = 0;
 			unsigned practice_round_restarts = 0;
 			bool practice_round_armed = false;
+			bool practice_win_screen_seen = false;
+			bool practice_win_screen_valid = false;
+			bool practice_win_screen_closed = false;
 			bool death_seen = false;
 			bool restarted = false;
 			auto save_checkpoint = [&]() -> bool {
@@ -2661,9 +2665,49 @@ int main(int argc, char **argv)
 					practice_round_armed = true;
 					Print("practice_round_short_limits_armed", true);
 				}
+				if (practice_round && !practice_win_screen_valid) {
+					DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+					if (dialog != NULL && dialog->Get_Dlg_ID() == IDD_CNC_WINSCREEN) {
+						dialog->Add_Ref();
+						auto *winner = static_cast<ListCtrlClass *>(
+							dialog->Get_Dlg_Item(IDC_WIN1_LIST_CTRL));
+						auto *loser = static_cast<ListCtrlClass *>(
+							dialog->Get_Dlg_Item(IDC_LOSE1_LIST_CTRL));
+						DialogControlClass *title = dialog->Get_Dlg_Item(IDC_TITLE_TEXT_1);
+						DialogControlClass *reason = dialog->Get_Dlg_Item(IDC_TITLE_TEXT_2);
+						DialogControlClass *winner_score =
+							dialog->Get_Dlg_Item(IDC_WINNER_TEAM_SCORE_TEXT);
+						DialogControlClass *loser_score =
+							dialog->Get_Dlg_Item(IDC_LOSER_TEAM_SCORE_TEXT);
+						DialogControlClass *next_map =
+							dialog->Get_Dlg_Item(IDC_MENU_TEXT_NEXT_MAP);
+						const int winner_entries = winner != NULL ? winner->Get_Entry_Count() : -1;
+						const int loser_entries = loser != NULL ? loser->Get_Entry_Count() : -1;
+						const bool text_ready = title != NULL && title->Get_Text()[0] != 0 &&
+							reason != NULL && reason->Get_Text()[0] != 0 &&
+							winner_score != NULL && winner_score->Get_Text()[0] != 0 &&
+							loser_score != NULL && loser_score->Get_Text()[0] != 0 &&
+							next_map != NULL && next_map->Get_Text()[0] != 0;
+						practice_win_screen_seen = true;
+						practice_win_screen_valid = winner != NULL && loser != NULL &&
+							winner->Get_Column_Count() == 4 && loser->Get_Column_Count() == 4 &&
+							winner_entries + loser_entries == cPlayerManager::Count() &&
+							winner_entries + loser_entries == 1 && text_ready;
+						DialogMgrClass::On_Frame_Update();
+						DialogMgrClass::Render();
+						printf("a31.practice_win_screen winner_entries=%d loser_entries=%d valid=%s\n",
+							winner_entries, loser_entries,
+							practice_win_screen_valid ? "true" : "false");
+						dialog->Release_Ref();
+					}
+				}
 				if (practice_round && g_a4_host_harness_combat_mode.Process_Core_Restart_Request(
 						rotate ? Commit_Round_Archive_Swap_After_Core_Shutdown : nullptr, &swap)) {
 					++practice_round_restarts;
+					DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+					practice_win_screen_closed = practice_win_screen_seen &&
+						(dialog == NULL || dialog->Get_Dlg_ID() != IDD_CNC_WINSCREEN);
+					Print("practice_win_screen_closed", practice_win_screen_closed);
 					auto *retained = cNetwork::Get_My_Player_Object();
 					const bool detached = retained && retained->Get_Is_Active().Is_True() &&
 						retained->Get_Is_In_Game().Is_True() && !retained->Get_GameObj() &&
@@ -2904,10 +2948,14 @@ int main(int argc, char **argv)
 			}
 			if (practice_round) {
 				Print_Number("practice_round_restarts", practice_round_restarts);
+				Print("practice_win_screen_seen", practice_win_screen_seen);
+				Print("practice_win_screen_valid", practice_win_screen_valid);
 				const bool bound = A31_Player_Bound(cNetwork::Get_My_Player_Object(),
 					CombatManager::Get_The_Star(), cNetwork::Get_My_Id());
 				Print("practice_round_bound", bound);
-				passed = passed && bound && practice_round_armed && practice_round_restarts == 1U &&
+				passed = passed && bound && practice_round_armed && practice_win_screen_seen &&
+					practice_win_screen_valid && practice_win_screen_closed &&
+					practice_round_restarts == 1U &&
 					The_Game() != NULL && The_Game()->Is_Skirmish() &&
 					CombatManager::Get_The_Star() != NULL && cPlayerManager::Count() == 1;
 			}

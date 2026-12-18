@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev324 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Six accelerated Practice rounds now require the original win screen, populated
+team lists, score/reason/next-map text, dialog closure, original core restart
+and retained player binding.  Production and ASan same-map Skirmish00 replays
+passed; a distinct-map rotation reached `C&C_City.mix` with both vehicle
+factories, active audio and no decode failures.  No replacement victory or
+round logic was added.  Dev318 remains the latest ARM/Vita3K package and dev306
+the physical baseline.  Next exercise offline TT/LAN session boundaries;
+Practice pixels, physical pacing and live interoperability remain open.
+
 ## Dev323 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

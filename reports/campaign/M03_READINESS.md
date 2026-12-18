@@ -1,8 +1,32 @@
 # M03 readiness: source and retail-data trace
 
-Status: source and retail-metadata inspection only. Nothing was built, staged,
-launched or run on hardware. The traced chain has no known source blocker, but
-Mission 03 is **not accepted**. It needs a Vita3K run and a physical Vita run.
+## Dev306 physical entry and dev307 host briefing evidence
+
+Dev306 replay reached M03CON039 on Vita before the tester route returned to
+M02. Zero objectives at that point agrees with the original script.
+The rest of M03 and natural campaign progression remain unverified on Vita.
+
+Set `A31_HOST_M03_BRIEFING=1` and `A31_HOST_REPLAY_FRAME_MS` on the ASan
+interactive host executable with isolated user, cache and mods roots and
+`M03.mix CAMPAIGN_RESUME`. The probe samples action IDs 100039, 100001,
+100012 and objective IDs 1000 and 1001. It saves at 600 frames, checks the
+restored phase and observes another 32 simulated seconds. It rejects an
+out-of-order phase or death before both objectives appear. It does not check
+audio fidelity or the precise playback position within a conversation.
+
+| Step in ms | Conversation at save | Both objectives visible after reload | Result |
+| --- | --- | --- | --- |
+| 20 | M03CON039 | frame 928 | Passed |
+| 33 | M03CON001 | frame 328 | Passed, player died later at 633 |
+| 50 | M03CON012 | frame 15 | Passed, player died later at 100 |
+| 16 | M03CON039 | frame 1041 | Failed, player died at the transition |
+
+Unattended runs under ASan and LeakSanitizer are in `build/dev307-ci/final-*`.
+Host executable SHA-256 `6a2b371d737b558d89d6cf0ce052489154e764fb115939492a66e3dd9d6c4808`.
+The 16 ms route needs a controlled survival comparison. No native script changes.
+
+## Earlier static trace
+
 Evidence class: host Python readers over unchanged Vita3K retail data
 (`M03.mix`, `always.dat`, `always.dbs`) plus staged source
 (`staging/scripts/Mission03.cpp`, line numbers include the selected patches).
@@ -37,7 +61,7 @@ parameter selects the action: 1 complete, 2 fail, 3 add, 4 unhide (:185-197).
 
 | Step | Sender (evidence) | Effect |
 |---|---|---|
-| Intro | `x3_intro.txt` frame 1466 `Send_Custom 1100004,300,3`; frame 1586 `301,3` | Adds 1000 "Locate Comm Center" (:354) and 1001 beachhead (:372) |
+| Intro | `M03_Intro_Substitute` starts M03CON039 after 8.5 seconds. M03CON001 and M03CON012 completion send 300,3 and 301,3 | Adds 1000 "Locate Comm Center" and 1001 beachhead |
 | Beach | gunboat 1100003 `M03_Gunboat_Controller_RMV` (:820), `x3b_hoverxplode.txt` → 1212283/1212284 | Completing 1001 drops a power-up and sends gunboat `2000,1` (:634-651) |
 | SAMs | `M03_SAM_Site_Logic` (:5009) → 302/304; `x3c_bigguns*.txt` → `306,1` | 1002/1004 counters (:574-632) |
 | Base entry | type `300,1` → `Complete_Mission_Objective(1000)` sends `BASE_ENTERED` to 1150002 (:524-528) | Comm Center stops self-healing (:6188-6201) |

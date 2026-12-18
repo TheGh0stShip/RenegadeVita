@@ -58,6 +58,7 @@
 #include <atomic>
 #include "purchase_probe.h"
 #include "campaign_resume_probe.h"
+#include "activeconversation.h"
 #include "tt_purchase_probe.h"
 #include "tt_c4_probe.h"
 #include "state_machine_probe.h"
@@ -1373,6 +1374,14 @@ int main(int argc, char **argv)
 	const bool campaign_finale = campaign_map && finale_requested &&
 		!stricmp(level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
+	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
+	if (trace_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
+	// The original intro chains three conversation actions into objectives
+	// 1000 and 1001. A reload must resume the same point in that chain.
+	const unsigned m03_states[] = {0, 1, 2, 4 | 8, 8 | 16};
+	// main re-enters for the reload. Retain the last sampled phase across it.
+	static unsigned m03_index = 0;
+	bool m03_ordered = true;
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
 	const bool practice_soak = argc == 7 && strcmp(argv[6], "PRACTICE_SOAK") == 0;
@@ -2223,7 +2232,11 @@ int main(int argc, char **argv)
 				campaign_finale ? "campaign_finale_600_frame_loop" :
 				campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
-			const unsigned target_frames = practice_soak ? 3600U : practice_round ? 600U :
+			unsigned previous_m03 = ~0U;
+			bool m03_finished_alive = false;
+			const unsigned target_frames = trace_m03 && cycle == 2U ?
+				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
+				practice_soak ? 3600U : practice_round ? 600U :
 				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
@@ -2305,8 +2318,40 @@ int main(int argc, char **argv)
 					if (!restarted) { passed = false; break; }
 				}
 				if (campaign_resume) {
+					if (trace_m03) {
+						unsigned state = 0;
+						for (int i = 0; i < ConversationMgrClass::Get_Active_Conversation_Count(); ++i) {
+							auto *active = ConversationMgrClass::Peek_Active_Conversation_For_Diagnostics(i);
+							if (!active) continue;
+							switch (active->Get_Action_ID_For_Diagnostics()) {
+							case 100039: state |= 1; break;
+							case 100001: state |= 2; break;
+							case 100012: state |= 4; break;
+							}
+						}
+						for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
+							const auto *objective = ObjectiveManager::Get_Objective(i);
+							if (objective && objective->ID == 1000) state |= 8;
+							if (objective && objective->ID == 1001) state |= 16;
+						}
+						if (state != previous_m03) {
+							if (state != m03_states[m03_index]) {
+								if (complete_frames && m03_index < 4 && state == m03_states[m03_index + 1])
+									++m03_index;
+								else
+									m03_ordered = false;
+							}
+							printf("a31.m03_intro cycle=%u frame=%u dialogue_mask=%u objective_mask=%u\n",
+								cycle, complete_frames, state & 7U, state >> 3);
+						}
+						previous_m03 = state;
+					}
 					auto *star = CombatManager::Get_The_Star();
 					const bool dead = star && (star->Is_Dead() || star->Is_Destroyed());
+					if (trace_m03 && (!star || dead) && !m03_finished_alive)
+						m03_ordered = false;
+					if (trace_m03 && m03_index == 4 && star && !dead)
+						m03_finished_alive = true;
 					if ((dead && !death_seen) || (!star && !player_missing) ||
 						(star && (complete_frames + 1U) % 150U == 0U)) {
 						printf("a31.resume_player cycle=%u frame=%u present=%d dead=%d health=%g shield=%g\n",
@@ -2524,6 +2569,12 @@ int main(int argc, char **argv)
 				passed = passed && audio_stats.sample_start_successes > 0 && audio_stats.mixed_nonzero_buffers > 0;
 #endif
 			Print("hardware_equivalent_render_frame", complete_frames == target_frames);
+			if (trace_m03) {
+				const bool valid = m03_ordered && (cycle == 1U ?
+					(m03_index >= 1 && m03_index <= 3) : m03_index == 4);
+				Print(cycle == 1U ? "m03_save_during_briefing" : "m03_briefing_restored_in_order", valid);
+				passed = passed && valid;
+			}
 			Print("interactive_first_frame_geometry", first_frame_geometry);
 			const bool campaign_player_outcome_valid = !campaign_resume ||
 				CombatManager::Get_The_Star() != NULL || (death_seen && player_missing);

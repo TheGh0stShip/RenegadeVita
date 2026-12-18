@@ -1,5 +1,12 @@
 # First-mission alpha state
 
+## Dev307 host investigation
+
+[M03 briefing](campaign/M03_READINESS.md) resumed from all three dialogue
+positions on host. The unattended 16 ms comparison lost the player at the
+last transition. Next compare a surviving 16 ms route. Dev306 remains the
+installed physical build. No new native build or device action.
+
 ## Dev306 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

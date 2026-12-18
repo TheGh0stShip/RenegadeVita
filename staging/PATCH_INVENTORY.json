@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "c8d1c7eaa89e0ca4720878965933c9a8cdbb52841bc2c8f535c2e78d74c19d31",
-  "patch_count": 682,
+  "stage_script_sha256": "76f0605154a0fa306f1a277f96aade7c6725c3f1ed4ef36d83128014285670bf",
+  "patch_count": 683,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3413,7 +3413,12 @@
       "path": "port/patches/commando-a35-vita-frontend-identity.patch",
       "stage_directory": "commando",
       "sha256": "5557646c93bb3642b2951aa6f50ed47093f8be9bb9b3575a19355ea1dd5e64cc"
+    },
+    {
+      "path": "port/patches/practice-a35-time-stealth.patch",
+      "stage_directory": "",
+      "sha256": "ff5d70e8f16386ef19b1c8717dc0127ec7c84dfc7d43570066fa6ab4677855ac"
     }
   ],
-  "registry_sha256": "b01717376b22eaa4ee8e8aaaae36e2dc73add2e383c96b992b5d4084697cb4e4"
+  "registry_sha256": "7db61f76469aed8c226722011247776e9f717c6e6058ccdd1d2bfa5675374d70"
 }

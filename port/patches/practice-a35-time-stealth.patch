@@ -1,0 +1,49 @@
+--- a/commando/gamedata.cpp
++++ b/commando/gamedata.cpp
+@@ -1962 +1962 @@
+-		text.Format(L"%s: %s", TRANSLATION(IDS_MP_TIME_REMAINING), time_string);
++		text.Format(L"%s: %s", TRANSLATION(IDS_MP_TIME_REMAINING), (const WCHAR *)time_string);
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -49,2 +49,3 @@
+ #include "combat.h"
++#include "renegade_practice_sight.h"
+ #include "movephys.h"
+@@ -846 +847,2 @@
++	if (Practice_Target_Cloaked(this, obj)) return false;
+ 	Vector3 diff = obj->Get_Bullseye_Position();
+--- a/combat/action.cpp
++++ b/combat/action.cpp
+@@ -76,2 +76,3 @@
+ #include "combat.h"
++#include "renegade_practice_sight.h"
+ #include "waypath.h"
+@@ -2109 +2110,8 @@
++		// Lose an existing object lock before the held trigger or lead calculation.
++		if (UseAttackObject && Practice_Target_Cloaked(obj,
++				(PhysicalGameObj *)Action->Get_Parameters().AttackObjectRef.Get_Ptr())) {
++			Action->Done(ACTION_COMPLETE_NORMAL);
++			return ACTION_DONE;
++		}
++
+ 		if ( HoldPrimaryTriggerTimer > 0 ) {
+--- a/combat/soldierobserver.cpp
++++ b/combat/soldierobserver.cpp
+@@ -46,2 +46,3 @@
+ #include "combat.h"
++#include "renegade_practice_sight.h"
+ #include "gameobjobserver.h"
+@@ -442 +443,2 @@
+-				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) ) {
++				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) &&
++						!Practice_Target_Cloaked(soldier, pdamager) ) {
+@@ -533,2 +535,5 @@
++	// Nearby soldiers can forward sight events without a new raycast.
++	if (Practice_Target_Cloaked(obj->As_SmartGameObj(), p_enemy)) return;
+ 	GameObject * curr_enemy = EnemyObject;
+-	const bool lost_target = curr_enemy != enemy && !Is_Live_Innate_Target( curr_enemy );
++	const bool lost_target = curr_enemy != enemy && (!Is_Live_Innate_Target(curr_enemy) ||
++		Practice_Target_Cloaked(obj->As_SmartGameObj(), curr_enemy->As_PhysicalGameObj()));
+@@ -1241 +1246 @@
+-	if ( !Is_Live_Innate_Target( enemy ) ) {
++	if ( !Is_Live_Innate_Target( enemy ) || Practice_Target_Cloaked(soldier, enemy) ) {

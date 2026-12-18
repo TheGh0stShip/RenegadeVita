@@ -65,6 +65,11 @@ Preserve the matching VPK, ELF, map, symbols, runtime log, and any `psp2core-*.p
 
 ## Experimental multiplayer fails
 
+In dev330, **Missing cacert.pem** means the browser could not read the CA
+bundle under `ux0:data/renegade/user/config/`. **Directory unavailable**
+means the refresh failed. Check Wi-Fi, the system clock and the trusted
+bundle before retrying. **Direct IP** remains available from this screen.
+
 If **Multiplayer → Internet** says the nickname is already in use, check
 which dialog you opened. Through dev328 the Direct IP popup displays a LAN
 warning even before contacting a server. It expects a

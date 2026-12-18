@@ -44,6 +44,7 @@
 #include "persistfactory.h"
 #include "combatchunkid.h"
 #include "combat.h"
+#include "renegade_practice_sight.h"
 #include "gameobjobserver.h"
 #include "gameobjmanager.h"
 #include "weapons.h"
@@ -439,7 +440,8 @@ void SoldierObserverClass::Damaged(GameObject* obj, GameObject* damager, float a
 			pos -= my_pos;
 			if ( pos.Length() < target_range ) {
 				PhysicalGameObj * pdamager = damager->As_PhysicalGameObj();
-				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) ) {
+				if ( Is_Live_Innate_Target( pdamager ) && pdamager->Is_Enemy( soldier ) &&
+						!Practice_Target_Cloaked(soldier, pdamager) ) {
 					Debug_Say(( "Switching to nearer target\n" ));
 					EnemyObject = damager;
 					ActionTimer = 0;  // Act on it now
@@ -530,8 +532,11 @@ void SoldierObserverClass::Enemy_Seen(GameObject* obj, GameObject* enemy)
 		return;
 	}
 
+	// Nearby soldiers can forward sight events without a new raycast.
+	if (Practice_Target_Cloaked(obj->As_SmartGameObj(), p_enemy)) return;
 	GameObject * curr_enemy = EnemyObject;
-	const bool lost_target = curr_enemy != enemy && !Is_Live_Innate_Target( curr_enemy );
+	const bool lost_target = curr_enemy != enemy && (!Is_Live_Innate_Target(curr_enemy) ||
+		Practice_Target_Cloaked(obj->As_SmartGameObj(), curr_enemy->As_PhysicalGameObj()));
 	if ( !lost_target && curr_enemy != enemy ) {
 		// take the closer enemy
 		Vector3	old_pos;
@@ -1238,7 +1243,7 @@ void	SoldierObserverClass::State_Act_Attack( SoldierGameObj * soldier )
 	PhysicalGameObj* enemy = (PhysicalGameObj*)EnemyObject.Get_Ptr();
 //	WWASSERT( soldier != enemy );
 
-	if ( !Is_Live_Innate_Target( enemy ) ) {
+	if ( !Is_Live_Innate_Target( enemy ) || Practice_Target_Cloaked(soldier, enemy) ) {
 		StateTimer = 100000;	// Leave this state
 		return;
 	}

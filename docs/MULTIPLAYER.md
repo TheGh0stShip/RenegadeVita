@@ -34,9 +34,24 @@ not an unknown download. Keep identity files out of screenshots, logs and Git.
 Back up any existing title installation and user settings before installing a
 development candidate. Do not overwrite saves or the retail data tree.
 
+## Server browser in dev330
+
+Choose **Multiplayer → Internet** to load the [W3D Hub directory](https://gsh.w3dhub.com/listings/getAll/v2?statusLevel=1).
+The Vita requests summary data for the list. It displays Renegade servers,
+maps and remaining time. Use **Refresh** to request a new list. Select a
+server and choose **Join** to review its TT address. Confirm **OK** to try
+the connection. Back out to cancel before connecting.
+
+The directory needs the trusted CA bundle above. Browsing does not require
+a retail identity. A listing does not guarantee compatible server scripts,
+available slots, a successful TT handshake or support for a particular map.
+The Vita uses its native TT client and TTFS. Do not install Windows patch
+DLLs or the W3D Hub launcher in the Vita retail directory.
+
 ## Direct IP in the multiplayer menu
 
-Choose **Multiplayer → Internet** to open **Direct IP**. Enter a server
+Choose **Direct IP** from the browser. Through dev329, **Multiplayer →
+Internet** opens **Direct IP** directly. Enter a server
 address. Earlier builds through dev328 can incorrectly display the LAN
 nickname warning here. A nickname leaves OK disabled.
 

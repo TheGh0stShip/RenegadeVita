@@ -1,5 +1,26 @@
 # Native multiplayer compatibility
 
+## Dev330 browser and Practice
+
+The native Internet route uses the original WWUI game-list template with
+a separate directory owner. A background HTTPS request reads W3D Hub v2
+summary listings. Only Renegade rows with usable IPv4 addresses and ports
+reach the list. Selecting a row opens a review popup. Only confirming OK
+requests a TT connection. The LAN path and bare IPv4 behavior are unchanged.
+
+The production reader on Linux returned 26 Renegade entries with maps and
+clocks. All 26 endpoints selected TT. No game server was joined. The 16
+TTFS tests passed with sanitizers and the host engine factory enabled.
+These checks establish neither a full TT patch implementation nor server
+admission. Non-unit TT soldier scaling, for example, remains unsupported.
+
+Practice now checks the existing stealth effect at soldier sight acquisition,
+neighbor notification, damage retargeting, attack decisions and active object
+locks. This does not suppress hearing, change reveal timing or alter campaign
+scripts, vehicles, defenses or multiplayer authority. The timer now supplies
+a wide character pointer to the original formatter. The short-wchar host
+probe checked the actual format expression against 01:02:03.
+
 ## Dev329 Direct IP dialog
 
 The dev327 physical log recorded dialog 252 with the LAN collision label

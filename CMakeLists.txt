@@ -124,6 +124,7 @@ set(RENEGADE_TTFS_HTTPS_PREFIX "${RENEGADE_ROOT}/build/deps/ttfs-https-vita"
   CACHE PATH "Project-local curl/mbedTLS dependency prefix")
 if(EXISTS "${RENEGADE_TTFS_HTTPS_PREFIX}/lib/libcurl.a")
   add_library(renegade_ttfs_transfer OBJECT EXCLUDE_FROM_ALL
+    port/platform/renegade_w3d_directory.cpp
     port/filesystem/renegade_ttfs_download.cpp
     port/filesystem/renegade_ttfs_prepare.cpp
     port/platform/vita/renegade_mbedtls_platform.c)
@@ -133,6 +134,7 @@ if(EXISTS "${RENEGADE_TTFS_HTTPS_PREFIX}/lib/libcurl.a")
     -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb
     "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>")
   target_link_libraries(renegade_ttfs_transfer PUBLIC
+    jsoncpp
     "${RENEGADE_TTFS_HTTPS_PREFIX}/lib/libcurl.a"
     "${RENEGADE_TTFS_HTTPS_PREFIX}/lib/libmbedtls.a"
     "${RENEGADE_TTFS_HTTPS_PREFIX}/lib/libmbedx509.a"

@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev330 · 2026-12-18
+
+The [Internet browser](../docs/MULTIPLAYER.md#server-browser-in-dev330)
+lists Renegade sessions from W3D Hub and routes confirmed selections through
+the native TT client. Practice uses a corrected wide-string countdown and
+checks effective stealth when infantry bots acquire or retain an enemy.
+See [multiplayer evidence](MULTIPLAYER_COMPATIBILITY.md). Full TT coverage
+and end-to-end campaign acceptance remain open.
+
 ## Dev329 · 2026-12-18
 
 Dev328 expanded Bink playback across the physical viewport, bound the main

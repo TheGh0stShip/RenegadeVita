@@ -2226,6 +2226,12 @@ test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "6905
 test "$(sha256sum "$rv_stage/commando/dlgcredits.cpp" | cut -d' ' -f1)" = "d092dac0571db5024a499a64bc3aec74e1d35d0eae45cd12b8c1d978df7a0563"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-vita-frontend-identity.patch"
+test "$(sha256sum "$rv_stage/commando/gamedata.cpp" | cut -d' ' -f1)" = "87dc3c1f3bb0575d2999bd4efa6b2f888fc1a3d311f9d065a19dca7a2d4e5e11"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "60ce4e263686acc32ee19639b8bda73756b60237dfa23b5a17d6fd4673576052"
+test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "ea888f2c5612325f297c9f4c263c9126d442f209a2a2815ca52229c3a479fc99"
+test "$(sha256sum "$rv_stage/combat/soldierobserver.cpp" | cut -d' ' -f1)" = "610efc15450d24baf914e50266b4b038f7cf3d957e0a7811d115cb8ea155f73e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/practice-a35-time-stealth.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

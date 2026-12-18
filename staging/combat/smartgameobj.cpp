@@ -47,6 +47,7 @@
 #include "weapons.h"
 #include "bittype.h"
 #include "combat.h"
+#include "renegade_practice_sight.h"
 #include "movephys.h"
 #include "damage.h"
 #include "wwpacket.h"
@@ -843,6 +844,7 @@ void	SmartGameObj::Apply_Damage(const OffenseObjectClass & damager, float scale,
 
 bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj ) 
 {
+	if (Practice_Target_Cloaked(this, obj)) return false;
 	Vector3 diff = obj->Get_Bullseye_Position();
 
 	Matrix3D	look_tm = Get_Look_Transform();

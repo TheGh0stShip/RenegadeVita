@@ -74,6 +74,13 @@ bool A4_Frontend_Latch_Direct_IP(const char *s) {request=s;return true;}
 """ + popup[popup.index("namespace {"):popup.index("bool RenegadeVitaDirectIPDialog::DoDialog")]
         code += r"""
 int main() {
+    {
+        DirectIPPopup browser(L"tt://192.0.2.1:5001");
+        browser.On_Init_Dialog();
+        assert(browser.enabled && browser.ok.focus==&browser.ok && request.empty());
+        browser.On_Command(IDOK,0,0);
+        assert(request=="tt://192.0.2.1:5001");
+    }
     for (auto input : {L"127.0.0.1", L"  tt://127.0.0.1:5001  "}) {
         request.clear();
         DirectIPPopup dlg;

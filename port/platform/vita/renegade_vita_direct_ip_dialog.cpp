@@ -5,6 +5,13 @@
 #include "resource.h"
 #include "popupdialog.h"
 #include "editctrl.h"
+#ifdef __vita__
+#include "a30_vita_runtime.h"
+#include "dialogresource.h"
+#include "menudialog.h"
+#include "listctrl.h"
+#include "renegade_w3d_directory.h"
+#endif
 
 namespace {
 bool cancel_requested = false;
@@ -47,8 +54,11 @@ bool Is_Valid_Endpoint(const WCHAR *text, char *endpoint, unsigned capacity)
 
 class DirectIPPopup final : public PopupDialogClass {
 public:
-	DirectIPPopup() : PopupDialogClass(IDD_MP_CHANGE_LAN_NICKNAME), Waiting(false)
+	explicit DirectIPPopup(const WCHAR *address = L"") : PopupDialogClass(IDD_MP_CHANGE_LAN_NICKNAME), Waiting(false)
 	{
+		unsigned i = 0;
+		while (address[i] && i < 63) { Initial[i] = address[i]; ++i; }
+		Initial[i] = 0;
 		active_popup = this;
 	}
 	~DirectIPPopup() override
@@ -65,10 +75,11 @@ public:
 		EditCtrlClass *edit = static_cast<EditCtrlClass *>(Get_Dlg_Item(IDC_NICKNAME_EDIT));
 		if (edit != NULL) {
 			edit->Set_Text_Limit(63);
-			edit->Set_Text(L"");
+			edit->Set_Text(Initial);
 			edit->Set_Focus();
 		}
 		PopupDialogClass::On_Init_Dialog();
+		if (edit && Initial[0]) On_EditCtrl_Change(edit, IDC_NICKNAME_EDIT);
 	}
 
 	void On_Command(int control, int message, DWORD parameter) override
@@ -120,13 +131,23 @@ public:
 
 private:
 	bool Waiting;
+	WCHAR Initial[64];
 };
 }
 
 bool RenegadeVitaDirectIPDialog::DoDialog()
 {
+#ifdef __vita__
+	return Open_Server_Browser();
+#else
+	return Open_Address(L"");
+#endif
+}
+
+bool RenegadeVitaDirectIPDialog::Open_Address(const WCHAR *address)
+{
 	cancel_requested = false;
-	DirectIPPopup *dialog = new DirectIPPopup;
+	DirectIPPopup *dialog = new DirectIPPopup(address);
 	if (dialog == NULL) return false;
 	dialog->Start_Dialog();
 	dialog->Release_Ref();
@@ -144,3 +165,105 @@ void RenegadeVitaDirectIPDialog::Finish_Connection()
 {
 	if (active_popup != NULL && active_popup->Is_Waiting()) active_popup->Finish();
 }
+
+#ifdef __vita__
+namespace {
+using namespace RenegadeNetworkProvider;
+void Widen(const char *text, WCHAR (&out)[64])
+{
+	unsigned i = 0;
+	while (i < 63 && text[i]) { out[i] = static_cast<unsigned char>(text[i]); ++i; }
+	out[i] = 0;
+}
+
+class ServerBrowser final : public MenuDialogClass {
+	ListCtrlClass *list = NULL;
+	Directory directory{};
+	bool loading = false;
+
+	void Refresh()
+	{
+		directory.count = 0;
+		list->Delete_All_Entries();
+		Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, false);
+		Enable_Dlg_Item(IDC_REFRESH_GAME_LIST, false);
+		Set_Dlg_Item_Text(AddressHint, L"Loading servers...");
+		Refresh_Directory();
+		loading = true;
+	}
+
+	void Choose(int index)
+	{
+		if (index < 0 || unsigned(index) >= directory.count || active_popup) return;
+		A30_Vita_Log("A4 browser: reviewing row=%d join_pending=0\n", index);
+		WCHAR address[64];
+		Widen(directory.rows[index].address, address);
+		RenegadeVitaDirectIPDialog::Open_Address(address);
+	}
+public:
+	ServerBrowser() : MenuDialogClass(IDD_MP_LAN_GAME_LIST) {}
+	void On_Init_Dialog() override
+	{
+		list = static_cast<ListCtrlClass *>(Get_Dlg_Item(IDC_GAME_LIST_CTRL));
+		Set_Dlg_Item_Text(IDC_MENU_MP_LAN_HOST_BUTTON, L"Direct IP");
+		for (int id : {IDC_NICKNAME_EDIT, IDC_MP_NICKNAME_STATIC}) {
+			if (auto *control = Get_Dlg_Item(id)) { control->Enable(false); control->Show(false); }
+		}
+		MenuDialogClass::On_Init_Dialog();
+		if (!list) { Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, false); return; }
+		list->Add_Column(L"Server", 0.51f, Vector3(1,1,1));
+		list->Add_Column(L"Map", 0.31f, Vector3(1,1,1));
+		list->Add_Column(L"Time", 0.18f, Vector3(1,1,1));
+		Refresh();
+	}
+	void On_Frame_Update() override
+	{
+		MenuDialogClass::On_Frame_Update();
+		if (!loading) return;
+		const auto status = Read_Directory(directory);
+		if (status == DirectoryState::Loading) return;
+		loading = false;
+		Enable_Dlg_Item(IDC_REFRESH_GAME_LIST, true);
+		Set_Dlg_Item_Text(AddressHint, status == DirectoryState::MissingCA ? L"Missing cacert.pem" :
+			status != DirectoryState::Ready ? L"Directory unavailable" :
+			directory.count ? L"W3D Hub Servers" : L"No Renegade servers");
+		for (unsigned i = 0; i < directory.count; ++i) {
+			const auto &row = directory.rows[i];
+			WCHAR text[64];
+			Widen(row.name, text);
+			if (list->Insert_Entry(i, text) != int(i)) break;
+			Widen(row.map, text);
+			list->Set_Entry_Text(i, 1, text);
+			Widen(row.remaining, text);
+			list->Set_Entry_Text(i, 2, text);
+		}
+		A30_Vita_Log("A4 browser: status=%d servers=%u displayed=%d\n",
+			int(status), directory.count, list->Get_Entry_Count());
+		if (list->Get_Entry_Count()) {
+			list->Set_Curr_Sel(0);
+			Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, true);
+			if (!active_popup) list->Set_Focus();
+		}
+	}
+	void On_ListCtrl_DblClk(ListCtrlClass *, int id, int index) override
+	{
+		if (id == IDC_GAME_LIST_CTRL) Choose(index);
+	}
+	void On_Command(int id, int message, DWORD param) override
+	{
+		if (id == IDC_MENU_MP_LAN_HOST_BUTTON) RenegadeVitaDirectIPDialog::Open_Address(L"");
+		else if (id == IDC_REFRESH_GAME_LIST && list && !loading) Refresh();
+		else if (id == IDC_JOIN_GAME_BUTTON && list) Choose(list->Get_Curr_Sel());
+		else MenuDialogClass::On_Command(id, message, param);
+	}
+};
+}
+bool RenegadeVitaDirectIPDialog::Open_Server_Browser()
+{
+	auto *browser = new ServerBrowser;
+	if (!browser) return false;
+	browser->Start_Dialog();
+	browser->Release_Ref();
+	return true;
+}
+#endif

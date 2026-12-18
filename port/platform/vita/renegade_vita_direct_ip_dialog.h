@@ -4,6 +4,10 @@
 class RenegadeVitaDirectIPDialog {
 public:
 	static bool DoDialog();
+	static bool Open_Address(const wchar_t *address);
+private:
+	static bool Open_Server_Browser();
+public:
 	static bool Take_Cancel_Request();
 	static void Finish_Connection();
 };

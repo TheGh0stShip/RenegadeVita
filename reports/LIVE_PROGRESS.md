@@ -1,5 +1,21 @@
 # Live engineering progress
 
+## Dev330 · 2026-12-18
+
+Dev330 passed ARM packaging, the artifact manifest and Vita3K installation
+without launch. Canonical validation retained dev318 integrated host evidence.
+The main suite ran 569 tests with one skip plus 32 supplemental tests. All 16
+TTFS tests passed separately with the engine factory and sanitizers enabled.
+Four focused sanitizer tests passed. The native directory reader on Linux
+returned 26 Renegade rows with TT addresses, maps and clocks. Jansson from
+VitaSDK required an unsupported relocation. JsonCpp passed ELF conversion.
+
+The paired Vita verified the installed SELF and unchanged hashes for all three
+saves. The missing CA bundle was provisioned from the host's public Mozilla
+roots. The browser logged 26 rows and opened review for rows 0 and 22. User
+join attempts ended in ConnectionLost. The required TT identity was absent.
+No automated game connection was requested. Practice verification is pending.
+
 ## Dev329 · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

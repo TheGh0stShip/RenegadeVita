@@ -74,6 +74,7 @@
 #include "wwprofile.h"
 
 #include "combat.h"
+#include "renegade_practice_sight.h"
 #include "waypath.h"
 #include "waypoint.h"
 #include "gameobjmanager.h"
@@ -2105,6 +2106,13 @@ public:
 	ActResult Process_Attack( Vector3 * set_target )
 	{
 		SmartGameObj *	obj = Action->Get_Action_Obj();
+
+		// Lose an existing object lock before the held trigger or lead calculation.
+		if (UseAttackObject && Practice_Target_Cloaked(obj,
+				(PhysicalGameObj *)Action->Get_Parameters().AttackObjectRef.Get_Ptr())) {
+			Action->Done(ACTION_COMPLETE_NORMAL);
+			return ACTION_DONE;
+		}
 
 		if ( HoldPrimaryTriggerTimer > 0 ) {
 			HoldPrimaryTriggerTimer -= TimeManager::Get_Frame_Seconds();

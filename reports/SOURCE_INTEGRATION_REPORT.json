@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev329",
+  "milestone": "A3.5-dev330",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -700,7 +700,7 @@
     "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 81,
+  "compatibility_headers": 82,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -758,6 +758,7 @@
     "port/compatibility/include/renegade_m08_script_defaults.h",
     "port/compatibility/include/renegade_m13_area2_script_defaults.h",
     "port/compatibility/include/renegade_optional_network_modes.h",
+    "port/compatibility/include/renegade_practice_sight.h",
     "port/compatibility/include/renegade_script_call_defaults.h",
     "port/compatibility/include/renegade_script_pointer_exchange.h",
     "port/compatibility/include/renegade_server_config.h",
@@ -784,8 +785,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 682,
-  "mechanically_patched_upstream_files": 727,
+  "patch_count": 683,
+  "mechanically_patched_upstream_files": 731,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1348,6 +1349,10 @@
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/agg_def.cpp",
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/assetmgr.cpp",
+    "patch-target/practice-a35-time-stealth.patch/combat/action.cpp",
+    "patch-target/practice-a35-time-stealth.patch/combat/smartgameobj.cpp",
+    "patch-target/practice-a35-time-stealth.patch/combat/soldierobserver.cpp",
+    "patch-target/practice-a35-time-stealth.patch/commando/gamedata.cpp",
     "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/DlgPasswordPrompt.cpp",
     "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/dlgmpchangelannickname.cpp",
     "patch-target/runtime-a35-utf16-libc-boundaries.patch/commando/dlgmplanhostoptions.cpp",
@@ -8347,6 +8352,18 @@
       "upstream_targets": [
         "dlgmainmenu.cpp",
         "dlgcredits.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/practice-a35-time-stealth.patch",
+      "stage_directory": "",
+      "sha256": "ff5d70e8f16386ef19b1c8717dc0127ec7c84dfc7d43570066fa6ab4677855ac",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/gamedata.cpp",
+        "combat/smartgameobj.cpp",
+        "combat/action.cpp",
+        "combat/soldierobserver.cpp"
       ]
     }
   ],

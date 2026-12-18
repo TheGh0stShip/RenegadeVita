@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev301 · 2026-12-18
+
+[Campaign save admission](DEV301_CAMPAIGN_SAVE_ADMISSION.md) now starts
+each fixture through the retail campaign owner. Twelve manual saves and
+eleven mission-start autosaves passed. Invalid carried weapon IDs no longer
+crash restoration. ARM packaging and Vita3K installation passed.
+
 ## Dev300 · 2026-12-18
 
 [First-use sound preparation](DEV300_RESIDENT_EFFECTS.md) avoided 36 host

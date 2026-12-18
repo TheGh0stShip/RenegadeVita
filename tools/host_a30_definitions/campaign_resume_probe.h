@@ -5,12 +5,63 @@
 #include "gameobjobserver.h"
 #include "soldier.h"
 #include "weaponbag.h"
+#include "inventory.h"
 #include "weapons.h"
 #include <array>
 #include <algorithm>
 #include <string>
 #include <tuple>
 #include <vector>
+
+// Observe only the loaded generation, after comparing its saved observers.
+// The probe is never included in the checkpoint.
+struct CampaignDamageProbe final : GameObjObserverClass {
+	unsigned frame = 0, samples = 0;
+	const char *Get_Name() override { return "HostCampaignDamageProbe"; }
+	void Damaged(GameObject *, GameObject *source, float amount) override {
+		if (samples++ < 32)
+			printf("a31.resume_hit frame=%u source=%d preset=%s amount=%g\n", frame,
+				source ? source->Get_ID() : 0, source ? source->Get_Definition().Get_Name() : "none", amount);
+	}
+	void Killed(GameObject *, GameObject *source) override {
+		printf("a31.resume_kill frame=%u source=%d preset=%s\n", frame,
+			source ? source->Get_ID() : 0, source ? source->Get_Definition().Get_Name() : "none");
+	}
+	void Attach(GameObject *) override {}
+	void Detach(GameObject *) override {}
+	void Created(GameObject *) override {}
+	void Destroyed(GameObject *) override {}
+	void Custom(GameObject *, int, int, GameObject *) override {}
+	void Sound_Heard(GameObject *, const CombatSound &) override {}
+	void Enemy_Seen(GameObject *, GameObject *) override {}
+	void Action_Complete(GameObject *, int, ActionCompleteReason) override {}
+	void Timer_Expired(GameObject *, int) override {}
+	void Animation_Complete(GameObject *, const char *) override {}
+	void Poked(GameObject *, GameObject *) override {}
+	void Entered(GameObject *, GameObject *) override {}
+	void Exited(GameObject *, GameObject *) override {}
+};
+
+inline bool Probe_Campaign_Inventory(SoldierGameObj *player)
+{
+	auto *bag = player ? player->Get_Weapon_Bag() : nullptr;
+	if (!bag || bag->Get_Count() < 2) return false;
+	auto *weapon = bag->Peek_Weapon(1);
+	if (!weapon || !weapon->Does_Weapon_Exist()) return false;
+	const int count = bag->Get_Count();
+	const int rounds = weapon->Get_Total_Rounds();
+	InventoryClass carried;
+	// A level-local definition ID can refer to a different type on the
+	// next map. Test both ammo paths around a real carried weapon.
+	const int wrong_type = player->Get_Definition().Get_ID();
+	carried.Add_Weapon(wrong_type, 10, true);
+	carried.Add_Weapon(weapon->Get_ID(), rounds, true);
+	carried.Add_Weapon(wrong_type, -1, true);
+	weapon->Set_Weapon_Exists(false);
+	carried.Restore_Inventory(player);
+	return bag->Get_Count() == count && weapon->Does_Weapon_Exist() &&
+		weapon->Get_Total_Rounds() == rounds;
+}
 
 // Value copies only. The first level is destroyed before the reload check.
 struct CampaignResumeProbe {

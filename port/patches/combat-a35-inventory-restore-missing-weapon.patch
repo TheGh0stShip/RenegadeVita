@@ -1,0 +1,16 @@
+--- a/combat/inventory.cpp
++++ b/combat/inventory.cpp
+@@ -125,6 +125,13 @@
+ 	for ( int i = 0; i < WeaponAmmoList.Count(); i++ ) {
+ 		const WeaponAmmo & entry = WeaponAmmoList[i];
+ 		WeaponClass * 	weapon = bag->Add_Weapon( entry.WeaponID, 0, entry.HasWeapon );
++		// Inventory spans campaign levels, while level-local definitions do
++		// not. An absent or differently typed ID cannot restore a weapon.
++		// Keep the remaining carried entries instead of dereferencing null.
++		if ( weapon == NULL ) {
++			Debug_Say(( "Inventory cannot restore weapon definition %d\n", entry.WeaponID ));
++			continue;
++		}
+ 		if ( entry.AmmoCount == -1 ) {
+ 			weapon->Add_Rounds( -1 );
+ 		} else if ( weapon->Get_Total_Rounds() < entry.AmmoCount ) {

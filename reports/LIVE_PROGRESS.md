@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev301 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Validated twelve campaign save pairs, eleven original autosaves, five
+M11 reload soaks and invalid inventory recovery. ARM packaging and Vita3K
+installation passed. Next exercise the authored campaign intermission chain
+and continue later-mission gameplay closure.
+
 ## Dev300 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "b43bf42b389ab10e8da48a09936527122720d439c406b2ef4da6b9abe225f93c",
-  "patch_count": 673,
+  "stage_script_sha256": "6502bf3e71159b04441c2988ca54955a154402bb32901a89c0f8bffadfd9b320",
+  "patch_count": 674,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3355,6 +3355,11 @@
       "sha256": "e088561e7957dd5127a5ec570632a92b932982092ee4696bd9fef24a69dcac46"
     },
     {
+      "path": "port/patches/combat-a35-inventory-restore-missing-weapon.patch",
+      "stage_directory": "",
+      "sha256": "7332bcd2da3d185be7a9efa1d458342e5defa7dfe4b0f442de5f1992e10a67e4"
+    },
+    {
       "path": "port/patches/combat-a35-release-level-spawners.patch",
       "stage_directory": "",
       "sha256": "503041a96c81dfe078280cc1257e9e491e6439516a4904fea9d9733467d8fe3e"
@@ -3370,5 +3375,5 @@
       "sha256": "48920fad147f58fd023bb88af741433e0530d35d19c4995271dc6c65ef7627b8"
     }
   ],
-  "registry_sha256": "37cbb8fe35a743a212fd8b66cf56a93a4bf36c5920dba80952358f574b9409be"
+  "registry_sha256": "30af09e07f9bc6b365861fe747af176d60b662de1c4899e9d8eeacef056a7454"
 }

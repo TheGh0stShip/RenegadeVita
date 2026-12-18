@@ -1,4 +1,20 @@
 {
+  "dev301_20261218": {
+    "candidate": "A3.5-dev301",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "supplemental_passed": 31,
+    "campaign_manual_save_pairs": 12,
+    "mission_start_autosave_pairs": 11,
+    "m11_reload_soaks": 5,
+    "focused_passed": 28,
+    "vpk_sha256": "fe37184bad96ce19c8a1f372becad5a7b7506f270a1dbaac1c08f2d93f5d1931",
+    "elf_sha256": "43a47d354845581a28c719d802d6cd1a936ca20160218582639801d51f429e79",
+    "map_sha256": "319e4aa8fab5346f071e661be18560cc3e12bce723e099f10380ed953ae882cc",
+    "self_sha256": "ff213067c923116721664fd54477f8a503bb357746d1665b60a6dc1db73446c2",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev300_20261218": {
     "candidate": "A3.5-dev300",
     "arm_steps": 697,

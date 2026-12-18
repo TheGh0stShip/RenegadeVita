@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev301 · 2026-12-18
+
+Normal New Game-to-ending progression and physical save durability remain
+open. M11 can kill an idle player after a valid reload through authored
+combat. Physical timing and visuals remain unverified.
+
 ## Dev300 · 2026-12-18
 
 Physical first-play timing and memory remain open. Earlier host save

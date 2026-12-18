@@ -454,6 +454,82 @@ bool Validate_Frontend_Campaign_First_Latch()
 	return valid;
 }
 
+// Initialize only the previous catalog position. Continue owns the authored
+// level selection, backdrop and autosave request. No mission success is
+// inferred from this isolated intermission-to-level fixture.
+static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosave)
+{
+	int level = -1;
+	for (int i = 0; i < CampaignFlowDescriptions.Count(); ++i) {
+		const char *entry = CampaignFlowDescriptions[i];
+		if (!strncmp(entry, "Level ", 6) && !stricmp(entry + 6, archive)) {
+			if (level != -1) return false;
+			level = i;
+		}
+	}
+	if (level < 0) return false;
+	if (level > 0) {
+		if (strncmp(CampaignFlowDescriptions[level - 1], "Movie ", 6)) return false;
+		unsigned char seed[64] = {};
+		RAMFileClass file(seed, sizeof(seed));
+		if (!file.Open(FileClass::WRITE)) return false;
+		ChunkSaveClass save(&file);
+		const int previous = level - 1;
+		const int backdrop = 0;
+		save.Begin_Chunk(906011356);
+		WRITE_MICRO_CHUNK(save, 1, previous);
+		WRITE_MICRO_CHUNK(save, 2, backdrop);
+		save.End_Chunk();
+		const int length = file.Size();
+		file.Close();
+		if (save.Has_Error() || length <= 0 || length > int(sizeof(seed))) return false;
+		RAMFileClass input(seed, length);
+		if (!input.Open(FileClass::READ)) return false;
+		ChunkLoadClass reader(&input);
+		const bool loaded = CampaignManager::Load(reader);
+		input.Close();
+		if (!loaded || CampaignManager::Current_Level_Matches_Archive(archive)) return false;
+	}
+
+	MovieGameModeClass movie;
+	ScoreScreenGameModeClass score;
+	GameModeManager::Add(&movie);
+	GameModeManager::Add(&score);
+	A4_Frontend_Reset_Trace();
+	A4_Frontend_Begin_Menu_Loop();
+	CombatManager::Request_Autosave(false);
+	if (level == 0) CampaignManager::Start_Campaign(1);
+	else CampaignManager::Continue();
+	const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+	A4_Frontend_End_Menu_Loop();
+	GameModeManager::Remove(&score);
+	GameModeManager::Remove(&movie);
+	const bool requested = CombatManager::Is_Autosave_Requested();
+	if (!consume_autosave) CombatManager::Request_Autosave(false);
+	printf("a31.campaign_request index=%d archive=%s autosave=%d campaign=%d\n",
+		level, trace.tutorial_map, requested, trace.campaign_level_start);
+	if (!trace.campaign_level_start || !trace.tutorial_start_latched ||
+		stricmp(trace.tutorial_map, archive) || requested != (level != 0) ||
+		!CampaignManager::Current_Level_Matches_Archive(archive)) return false;
+
+	// Use the same bounded transfer as the native intermission.
+	unsigned char state[64] = {};
+	RAMFileClass output(state, sizeof(state));
+	if (!output.Open(FileClass::WRITE)) return false;
+	ChunkSaveClass writer(&output);
+	const bool saved = CampaignManager::Save(writer);
+	const int bytes = output.Size();
+	output.Close();
+	if (!saved || bytes <= 0 || bytes > int(sizeof(state))) return false;
+	CampaignManager::Reset();
+	RAMFileClass input(state, bytes);
+	if (!input.Open(FileClass::READ)) return false;
+	ChunkLoadClass reader(&input);
+	const bool ok = CampaignManager::Load(reader);
+	input.Close();
+	return ok && CampaignManager::Current_Level_Matches_Archive(archive);
+}
+
 void Print(const char *name, bool value)
 {
 	printf("a31.%s=%s\n", name, value ? "true" : "false");
@@ -1119,6 +1195,7 @@ int main(int argc, char **argv)
 	static unsigned interactive_cycle = 0;
 	static int saved_player_id = 0;
 	static CampaignResumeProbe saved_state;
+	static CampaignDamageProbe damage_probe;
 	static Vector3 saved_position(0, 0, 0);
 	if (argc == 2 && strcmp(argv[1], "--network-selftest") == 0)
 		return Validate_Original_WWNet_Packets();
@@ -1158,7 +1235,7 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_RESTART]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART]\n", argv[0]);
 		return 2;
 	}
 	const char *level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
@@ -1220,9 +1297,12 @@ int main(int argc, char **argv)
 		strlen(level_mix) == 7 && level_mix[0] == 'M' && !strcmp(level_mix + 3, ".mix") &&
 		((level_mix[1] == '0' && level_mix[2] >= '1' && level_mix[2] <= '9') ||
 		 (level_mix[1] == '1' && (level_mix[2] == '0' || level_mix[2] == '1' || level_mix[2] == '3')));
-	const bool campaign_resume = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESUME");
+	const bool campaign_auto = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_AUTOSAVE") &&
+		stricmp(level_mix, "M13.mix");
+	const bool campaign_resume = campaign_auto ||
+		(campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESUME"));
 	const bool campaign_restart = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESTART");
-	const char *resume_path = "save\\hostresume.sav";
+	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
 	const bool practice_soak = argc == 7 && strcmp(argv[6], "PRACTICE_SOAK") == 0;
@@ -1579,6 +1659,11 @@ int main(int argc, char **argv)
 			if (PTheGameData == NULL) { passed = false; break; }
 			GameModeClass *combat_mode = GameModeManager::Find("Combat");
 			if (combat_mode == NULL) { passed = false; break; }
+			if (campaign_resume && cycle == 1U) {
+				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto);
+				Print("campaign_resume_level_selected", selected);
+				if (!selected) { passed = false; break; }
+			}
 			combat_mode->Activate();
 			if (skirmish_smoke || remote_smoke) combat_mode->Suspend();
 			StringClass map_name(level_mix, true);
@@ -1777,6 +1862,20 @@ int main(int argc, char **argv)
 				level_loaded = true;
 				break;
 			}
+			if (campaign_resume && cycle == 2U) {
+				const bool admitted = CampaignManager::Loaded_Save_State_Matches_Archive(level_mix) &&
+					CampaignManager::Current_Level_Matches_Archive(level_mix) &&
+					!CampaignManager::Loaded_Save_State_Matches_Archive(
+						!stricmp(level_mix, "M13.mix") ? "M01.mix" : "M13.mix");
+				Print("campaign_resume_archive_admitted", admitted);
+				if (!admitted) {
+					SaveLoadSystemClass::Discard_Post_Load_Callbacks();
+					NetworkObjectMgrClass::Set_Is_Level_Loading(false);
+					passed = false;
+					level_loaded = true;
+					break;
+				}
+			}
 			SaveLoadSystemClass::Post_Load_Processing(remote_smoke ? &cNetwork::Update : NULL);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(false);
 			Stage("combat_postload");
@@ -1913,6 +2012,13 @@ int main(int argc, char **argv)
 			Stage("god_think");
 			cGod::Think();
 			Print("original_god_created_commando", CombatManager::Get_The_Star() != NULL);
+			if (getenv("A31_HOST_INVENTORY_PROBE")) {
+				passed = Probe_Campaign_Inventory(CombatManager::Get_The_Star());
+				Print("inventory_valid_weapon_restored", passed);
+				break;
+			}
+			if (campaign_resume && cycle == 2U && getenv("A31_HOST_RESUME_DAMAGE"))
+				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
 			if (wave_order && !audio.Measure_First_Use(cycle == (!strcmp(wave_order, "BA") ? 1U : 2U),
@@ -1985,15 +2091,43 @@ int main(int argc, char **argv)
 			bool practice_round_armed = false;
 			bool death_seen = false;
 			bool restarted = false;
+			auto save_checkpoint = [&]() -> bool {
+				FileClass *file = root_factory.Get_File(resume_path);
+				const bool unused = file && !file->Is_Available();
+				if (file) root_factory.Return_File(file);
+				auto *player = CombatManager::Get_The_Star();
+				if (!unused || !player || !saved_state.Capture(*player)) return false;
+				saved_player_id = player->Get_ID();
+				player->Get_Position(&saved_position);
+				if (campaign_auto) {
+					Stage("original_campaign_autosave");
+					if (!CombatManager::Is_Autosave_Requested()) return false;
+					CombatGameModeClass::Process_Autosave_Request();
+					if (CombatManager::Is_Autosave_Requested()) return false;
+				} else {
+					Stage("campaign_resume_write");
+					SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
+				}
+				StringClass map;
+				return SaveGameManager::Last_Save_Write_Succeeded() &&
+					SaveGameManager::Peek_Map_Name(resume_path, map) &&
+					!stricmp(map, SaveGameManager::Get_Map_Filename());
+			};
 			bool player_missing = false;
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
+				damage_probe.frame = complete_frames + 1U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 				HostAudioClockMilliseconds += HostReplayFrameMilliseconds;
 #endif
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (campaign_auto && cycle == 1U && complete_frames == 0U) {
+					passed = save_checkpoint();
+					Print("campaign_autosave_written", passed);
+					if (!passed) break;
+				}
 				if (campaign_restart && complete_frames == 59U) {
 					// Drive the death notification without relying on enemy timing.
 					SoldierGameObj *star = CombatManager::Get_The_Star();
@@ -2246,28 +2380,16 @@ int main(int argc, char **argv)
 #endif
 			Print("hardware_equivalent_render_frame", complete_frames == target_frames);
 			Print("interactive_first_frame_geometry", first_frame_geometry);
+			const bool campaign_player_outcome_valid = !campaign_resume ||
+				CombatManager::Get_The_Star() != NULL || (death_seen && player_missing);
+			if (campaign_resume)
+				Print("campaign_resume_later_player_outcome_valid", campaign_player_outcome_valid);
 			passed = passed && complete_frames == target_frames && first_frame_geometry &&
 				CombatManager::Get_Scene() != NULL &&
 				CombatManager::Get_Camera() != NULL &&
-				CombatManager::Get_The_Star() != NULL;
-			if (passed && campaign_resume && cycle == 1U) {
-				FileClass *file = root_factory.Get_File(resume_path);
-				const bool unused = file && !file->Is_Available();
-				if (file) root_factory.Return_File(file);
-				if (!unused) { passed = false; break; }
-				Stage("campaign_resume_write");
-				saved_player_id = CombatManager::Get_The_Star()->Get_ID();
-				CombatManager::Get_The_Star()->Get_Position(&saved_position);
-				if (!saved_state.Capture(*CombatManager::Get_The_Star())) {
-					Print("campaign_resume_capture_failed", true);
-					passed = false;
-					break;
-				}
-				SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
-				StringClass map;
-				passed = SaveGameManager::Last_Save_Write_Succeeded() &&
-					SaveGameManager::Peek_Map_Name(resume_path, map) &&
-					!stricmp(map, SaveGameManager::Get_Map_Filename());
+				campaign_player_outcome_valid;
+			if (passed && campaign_resume && !campaign_auto && cycle == 1U) {
+				passed = save_checkpoint();
 				Print("campaign_resume_written", passed);
 			}
 			if (m13_intro_smoke) {

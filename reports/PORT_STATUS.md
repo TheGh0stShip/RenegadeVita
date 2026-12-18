@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev290 · 2026-12-17
+
+Campaign, Practice and multiplayer shortcut releases. See [DEV290_SELECT_SHORTCUTS.md](DEV290_SELECT_SHORTCUTS.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
 ## Dev289 · 2026-12-17
 
 Campaign save restoration and alarm targeting. See [DEV289_CAMPAIGN_RESUME.md](DEV289_CAMPAIGN_RESUME.md). Dev287 remains the public release. Dev285 remains the latest physical run.

@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev290 · 2026-12-17
+
+Physical controller timing, PSTV, live TT chat and radio delivery remain unverified. Later missions and full Practice matches still require integrated testing.
+
 ## Dev289 · 2026-12-17
 
 Full save reloads, audio callbacks, AI behavior in later missions, Practice and live TT compatibility remain unverified. Old saves cannot reconstruct dynamic state they never recorded.

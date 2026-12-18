@@ -13,8 +13,41 @@ class SelectTapTests(unittest.TestCase):
         #include "renegade_vita_input_contract.h"
         #include "renegade_vita_button_state_contract.h"
         #include <assert.h>
+        #include <initializer_list>
         using namespace RenegadeVitaInput;
         int main() {
+            constexpr unsigned select=1, left=2, right=4, square=8, circle=16, start=32;
+            SelectChord chord;
+            auto sample=[&](unsigned raw,bool gameplay=true,unsigned triggers=6) {
+                return chord.Filter(raw,select,triggers,gameplay);
+            };
+            for(unsigned key : {square, circle}) {
+                assert(sample(select|key,true,0)==(select|key));
+                chord.Consume(select|key);
+                assert(sample(select|key,true,0)==(select|key));
+                assert(sample(key|start,true,0)==start);
+                assert(sample(select|key,true,0)==select);
+                assert(sample(0)==0);
+                assert(sample(key)==key);
+            }
+            // Changing radio page consumes the old command, retaining modifiers.
+            assert(sample(select|left|right|square)==(select|left|right|square));
+            chord.Consume(select|left|right|square);
+            assert(sample(select|right|square)==(select|right));
+            assert(sample(select|square|circle)==(select|circle));
+            chord.Consume(select|circle);
+            assert(sample(select|circle,false)==0);
+            assert(sample(0)==0);
+            assert(sample(select|right|circle)==(select|right|circle));
+            chord.Consume(select|right|circle);
+            assert(sample(right|circle|start)==start);
+            assert(sample(right)==0);
+            assert(sample(0)==0);
+            assert(sample(right)==right);
+            chord.Consume(right);
+            chord.Flush();
+            assert(sample(select|right)==select);
+            assert(sample(0)==0);
             SelectTap tap;
             // Holding Select across initialization must never emit an action.
             assert(!tap.Sample(true,false,true));

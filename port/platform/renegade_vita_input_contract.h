@@ -10,6 +10,29 @@
 // contract here; device values must never leak directly into gameplay code.
 namespace RenegadeVitaInput {
 
+// A button used by a Select shortcut belongs to that shortcut until release.
+// Changing radio pages or opening a dialog must not reinterpret a held key.
+class SelectChord
+{
+public:
+	uint32_t Filter(uint32_t raw, uint32_t select, uint32_t triggers, bool gameplay)
+	{
+		held &= raw;
+		blocked &= raw;
+		if (!gameplay || !(raw & select)) blocked |= held;
+		const uint32_t page = raw & triggers & ~blocked;
+		if (page != previous_page) blocked |= held & ~(select | previous_page | triggers);
+		previous_page = page;
+		return raw & ~blocked;
+	}
+	void Consume(uint32_t mask) { held |= mask; }
+	void Flush() { blocked |= held; }
+private:
+	uint32_t held = 0U;
+	uint32_t blocked = 0U;
+	uint32_t previous_page = 0U;
+};
+
 // Select is a gameplay tap as well as a modifier. Emit its action on release
 // only when no chord consumed the press, and require release after focus loss.
 class SelectTap

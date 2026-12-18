@@ -53,6 +53,7 @@ RenegadeVitaInputTelemetry g_vita_input_telemetry = {};
 long g_vita_joystick_axis[2] = {};
 float g_vita_camera_residual[2] = {};
 RenegadeVitaInput::SelectTap g_select_tap;
+RenegadeVitaInput::SelectChord g_select_chord;
 RenegadeVitaInput::CrouchLatch g_crouch_latch;
 RenegadeVitaInput::CrouchContextGate g_crouch_context_gate;
 RenegadeVitaInput::BufferedKeyboard<DirectInput::NUM_KEYBOARD_BUTTONS> g_keyboard;
@@ -553,6 +554,7 @@ void DirectInput::Unacquire(void) { Captured = false; }
 void DirectInput::Flush(void)
 {
 	g_select_tap.Reset();
+	g_select_chord.Flush();
 	g_crouch_latch.Reset();
 	g_crouch_context_gate.Reset();
 	g_keyboard.Flush(DIKeyboardButtons);
@@ -620,7 +622,7 @@ void DirectInput::Read(void)
 				controller.lx = controller.ly = controller.rx = controller.ry = 128U;
 			}
 			Record_Sample(controller);
-			const unsigned int buttons = controller.buttons;
+			unsigned int buttons = controller.buttons;
 			VitaTouchSample front_touch = Sample_Touch_Port(
 				SCE_TOUCH_PORT_FRONT, g_front_touch_sampling_initialized);
 			VitaTouchSample back_touch = Sample_Touch_Port(
@@ -658,6 +660,10 @@ void DirectInput::Read(void)
 	const bool dialog_navigation = frontend_menu_navigation;
 #endif
 	const bool gameplay_input_active = !dialog_navigation;
+	const unsigned triggers = SCE_CTRL_LTRIGGER | SCE_CTRL_RTRIGGER;
+	const bool selecting = gameplay_input_active && (buttons & SCE_CTRL_SELECT) != 0U;
+	buttons = g_select_chord.Filter(buttons, SCE_CTRL_SELECT,
+		selecting && The_Game() != NULL && !IS_MISSION ? triggers : 0U, gameplay_input_active);
 	bool public_chat_chord = false;
 	bool team_chat_chord = false;
 	bool team_info_chord = false;
@@ -718,7 +724,7 @@ void DirectInput::Read(void)
 	Set_Button(DIKeyboardButtons, DIK_F9, server_info_chord);
 	Set_Button(DIKeyboardButtons, DIK_BACK, g_select_tap.Sample(
 		(buttons & SCE_CTRL_SELECT) != 0U,
-		(buttons & ~SCE_CTRL_SELECT) != 0U || front_touch.down || back_touch.down,
+		(controller.buttons & ~SCE_CTRL_SELECT) != 0U || front_touch.down || back_touch.down,
 		gameplay_input_active && !g_select_capture_enabled));
 	if ((DIKeyboardButtons[DIK_BACK] & DI_BUTTON_HIT) != 0U) {
 		Vita_Append_A22_Runtime_Breadcrumb("input",
@@ -727,6 +733,20 @@ void DirectInput::Read(void)
 	const bool quicksave_chord = ordinary_gameplay_input &&
 		(buttons & (SCE_CTRL_SELECT | SCE_CTRL_SQUARE)) == (SCE_CTRL_SELECT | SCE_CTRL_SQUARE);
 	Set_Button(DIKeyboardButtons, DIK_F5, quicksave_chord);
+	// Leave the raw recording intact. Only shortcut keys are consumed here.
+	unsigned consumed = 0U;
+	if (radio_input) {
+		consumed = buttons & triggers;
+		for (unsigned key : radio_buttons) consumed |= buttons & key;
+	} else {
+		if (quicksave_chord || team_info_chord) consumed |= SCE_CTRL_SQUARE;
+		if (camera_toggle_chord || team_chat_chord) consumed |= SCE_CTRL_CIRCLE;
+		if (battle_info_chord) consumed |= SCE_CTRL_CROSS;
+		if (public_chat_chord) consumed |= SCE_CTRL_TRIANGLE;
+		if (server_info_chord) consumed |= SCE_CTRL_UP;
+	}
+	if (consumed) g_select_chord.Consume(consumed | SCE_CTRL_SELECT);
+	buttons &= ~consumed;
 		Set_Virtual_Key(VK_UP,
 			dialog_navigation && (buttons & SCE_CTRL_UP) != 0);
 		Set_Virtual_Key(VK_DOWN,
@@ -937,6 +957,7 @@ void DirectInput::Read(void)
 	g_vita_input_telemetry.mouse_dx = static_cast<int32_t>(DIMouseAxis[MOUSE_X_AXIS]);
 	g_vita_input_telemetry.mouse_dy = static_cast<int32_t>(DIMouseAxis[MOUSE_Y_AXIS]);
 	g_vita_input_telemetry.frame_seconds = frame_seconds;
+	buttons = controller.buttons;
 	g_vita_input_telemetry.buttons = buttons;
 	++g_vita_input_telemetry.sample_count;
 	g_vita_input_telemetry.route_mode = g_route_mode;

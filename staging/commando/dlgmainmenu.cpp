@@ -36,6 +36,9 @@
 
 
 #include "dlgmainmenu.h"
+#if defined(__vita__)
+#include "renegade_build_identity.h"
+#endif
 #include "assetmgr.h"
 #include "rendobj.h"
 #include "hanim.h"
@@ -627,6 +630,10 @@ MainMenuDialogClass::Display (void)
 void
 MainMenuDialogClass::Update_Version_Number (void)
 {
+#if defined(__vita__)
+	// Use the package identity for display only. WWNet keeps the original version.
+	WideStringClass version_string(RENEGADE_BUILD_DISPLAY_LABEL, true);
+#else
 	//
 	// Version 1.0 by default
 	//
@@ -643,6 +650,7 @@ MainMenuDialogClass::Update_Version_Number (void)
 	WideStringClass build_initials(BuildInfoClass::Get_Builder_Initials(), true);
 	WideStringClass build_date(BuildInfoClass::Get_Build_Date_String(), true);
 	version_string.Format (L"v%d.%.3d %s-%s %s", (version_major >> 16), (version_major & 0xFFFF), build_initials, build_number, build_date);
+#endif
 	Set_Dlg_Item_Text (IDC_VERSION_STATIC, version_string);
 }
 

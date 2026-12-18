@@ -6,6 +6,23 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class A4OriginalFrontendContractTests(unittest.TestCase):
+    def test_vita_footer_and_port_credit_follow_original_controls(self):
+        commando = ROOT / "staging/commando"
+        menu = (commando / "dlgmainmenu.cpp").read_text()
+        footer = menu.split("MainMenuDialogClass::Update_Version_Number (void)", 1)[1]
+        vita = footer.split("#if defined(__vita__)", 1)[1].split("#else", 1)[0]
+        self.assertIn("version_string(RENEGADE_BUILD_DISPLAY_LABEL, true)", vita)
+        self.assertNotIn("Get_Version_Number", vita)
+        self.assertIn("Set_Dlg_Item_Text (IDC_VERSION_STATIC, version_string)", footer)
+        credits = (commando / "dlgcredits.cpp").read_text()
+        self.assertIn('CREDITS_TXT_FILENAME\t= "credits.txt"', credits)
+        self.assertLess(credits.index("PlayStation Vita Port\\nTheGh0stShip"),
+                        credits.index("credits += wide_text;"))
+        self.assertLess(credits.index("<bold>Graphics\\nvitaGL"),
+                        credits.index("credits += wide_text;"))
+        self.assertLess(credits.index("credits += wide_text;"),
+                        credits.index("Set_Dlg_Item_Text (IDC_CREDITS_EDIT, credits)"))
+
     def test_campaign_first_ignores_only_empty_native_menu_session(self):
         patch = (ROOT / "port/patches/commando-a4-gameinitmgr-frontend-start-latch.patch").read_text()
         staged = (ROOT / "staging/commando/gameinitmgr.cpp").read_text()
@@ -614,7 +631,11 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
             "A failure belongs to this movie.",
             "static_cast<GLfloat>(g_video_width) / static_cast<GLfloat>(g_texture_width)",
             "static_cast<GLfloat>(g_video_height) / static_cast<GLfloat>(g_texture_height)",
-            "const GLfloat scale = std::min(960.0F / static_cast<GLfloat>(g_video_width)",
+            "glOrtho(0.0, 1.0, 1.0, 0.0, -1.0, 1.0);",
+            "glTexCoord2f(0.0F, 0.0F); glVertex3f(0.0F, 0.0F, 0.0F);",
+            "glTexCoord2f(max_u, 0.0F); glVertex3f(1.0F, 0.0F, 0.0F);",
+            "glTexCoord2f(0.0F, max_v); glVertex3f(0.0F, 1.0F, 0.0F);",
+            "glTexCoord2f(max_u, max_v); glVertex3f(1.0F, 1.0F, 0.0F);",
             "texture0_enabled = glIsEnabled(GL_TEXTURE_2D);",
             "RenegadeVitaRenderer::Invalidate_Texture_State_Cache();",
             "movie open path logical=%s physical=%s url=%s",

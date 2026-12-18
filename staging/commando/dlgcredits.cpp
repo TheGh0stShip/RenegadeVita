@@ -60,6 +60,10 @@ void
 CreditsMenuClass::On_Init_Dialog (void)
 {
 	const char *CREDITS_TXT_FILENAME	= "credits.txt";
+	WideStringClass credits(
+		L"<bold>PlayStation Vita Port\nTheGh0stShip\n\n"
+		L"<bold>Graphics\nvitaGL\n\n");
+	// Keep the original credits.txt text and markup intact below the port credit.
 
 	//
 	//	Open the text file
@@ -98,7 +102,7 @@ CreditsMenuClass::On_Init_Dialog (void)
 			//
 			//	Put the text into the control
 			//
-			Set_Dlg_Item_Text (IDC_CREDITS_EDIT, wide_text);
+			credits += wide_text;
 		}
 		
 		//
@@ -107,6 +111,7 @@ CreditsMenuClass::On_Init_Dialog (void)
 		_TheFileFactory->Return_File (credits_txt_file);
 	}
 	
+	Set_Dlg_Item_Text (IDC_CREDITS_EDIT, credits);
 	MenuDialogClass::On_Init_Dialog ();
 	return ;
 }

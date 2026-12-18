@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev329 · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+The verified dev329 executable completed EA_WW (230 uploads, no drops)
+and R_INTRO (474 uploads, one drop) on Vita. Both reported zero audio waits.
+The main menu activated. The staged VPK matched the local package. Three
+save hashes were unchanged. LiveArea refresh requires the full VPK.
+
+The ARM build passed 698 steps and Vita3K installation without launch.
+The primary suite ran 569 tests with one skip, plus 32 supplemental checks.
+The retained integrated host log was dev318. Ten focused resource, popup
+and IME checks passed separately. Visual review of movie geometry, footer,
+credits and Direct IP focus is pending. No live join was attempted.
+
 ## Dev327 · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

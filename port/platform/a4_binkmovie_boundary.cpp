@@ -1350,12 +1350,6 @@ void BINKMovie::Render()
 		static_cast<GLfloat>(g_video_width) / static_cast<GLfloat>(g_texture_width) : 1.0F;
 	const GLfloat max_v = g_texture_height > 0 ?
 		static_cast<GLfloat>(g_video_height) / static_cast<GLfloat>(g_texture_height) : 1.0F;
-	const GLfloat scale = std::min(960.0F / static_cast<GLfloat>(g_video_width),
-		544.0F / static_cast<GLfloat>(g_video_height));
-	const GLfloat draw_width = static_cast<GLfloat>(g_video_width) * scale;
-	const GLfloat draw_height = static_cast<GLfloat>(g_video_height) * scale;
-	const GLfloat draw_x = (960.0F - draw_width) * 0.5F;
-	const GLfloat draw_y = (544.0F - draw_height) * 0.5F;
 	GLint previous_viewport[4] = {};
 	GLint previous_matrix_mode = GL_MODELVIEW;
 	GLint previous_active_texture = GL_TEXTURE0;
@@ -1369,9 +1363,8 @@ void BINKMovie::Render()
 	const GLboolean depth_enabled = glIsEnabled(GL_DEPTH_TEST);
 	const GLboolean cull_enabled = glIsEnabled(GL_CULL_FACE);
 	const GLboolean blend_enabled = glIsEnabled(GL_BLEND);
-	// The movie quad is laid out in the 960x544 logical display (glOrtho
-	// below); the viewport covers the physical display buffer, which is
-	// smaller when a reduced internal resolution is selected.
+	// Map the entire decoded frame to the display, including at reduced
+	// internal resolutions. UVs exclude any unused texture storage.
 	uint32_t physical_width = 960U;
 	uint32_t physical_height = 544U;
 	RenegadeVitaRenderer::Get_Physical_Display_Size(physical_width, physical_height);
@@ -1389,16 +1382,16 @@ void BINKMovie::Render()
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
-	glOrtho(0.0, 960.0, 544.0, 0.0, -1.0, 1.0);
+	glOrtho(0.0, 1.0, 1.0, 0.0, -1.0, 1.0);
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
 	glColor4ub(255, 255, 255, 255);
 	glBegin(GL_TRIANGLE_STRIP);
-	glTexCoord2f(0.0F, 0.0F); glVertex3f(draw_x, draw_y, 0.0F);
-	glTexCoord2f(max_u, 0.0F); glVertex3f(draw_x + draw_width, draw_y, 0.0F);
-	glTexCoord2f(0.0F, max_v); glVertex3f(draw_x, draw_y + draw_height, 0.0F);
-	glTexCoord2f(max_u, max_v); glVertex3f(draw_x + draw_width, draw_y + draw_height, 0.0F);
+	glTexCoord2f(0.0F, 0.0F); glVertex3f(0.0F, 0.0F, 0.0F);
+	glTexCoord2f(max_u, 0.0F); glVertex3f(1.0F, 0.0F, 0.0F);
+	glTexCoord2f(0.0F, max_v); glVertex3f(0.0F, 1.0F, 0.0F);
+	glTexCoord2f(max_u, max_v); glVertex3f(1.0F, 1.0F, 0.0F);
 	glEnd();
 	// glEnd performs the first lazy shader compilation synchronously. Share
 	// one epoch with the waiting audio worker only after that cold draw.

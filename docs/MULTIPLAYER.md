@@ -34,9 +34,26 @@ not an unknown download. Keep identity files out of screenshots, logs and Git.
 Back up any existing title installation and user settings before installing a
 development candidate. Do not overwrite saves or the retail data tree.
 
+## Direct IP in the multiplayer menu
+
+Choose **Multiplayer → Internet** to open **Direct IP**. Enter a server
+address. Earlier builds through dev328 can incorrectly display the LAN
+nickname warning here. A nickname leaves OK disabled.
+
+| Format | Example | Client |
+| --- | --- | --- |
+| IPv4 | `192.0.2.10` | Legacy, default port 4848 |
+| IPv4 with port | `192.0.2.10:5001` | Legacy |
+| TT with port | `tt://192.0.2.10:5001` | Experimental TT |
+
+These are documentation addresses. Substitute the server's IPv4 address and
+port. From dev329, accepting a valid address on the Vita keyboard focuses
+**OK**. Press **X** on OK to request a connection. The separate LAN name
+collision dialog still expects a nickname.
+
 ## One-Shot Direct Entry
 
-For the verified RenCorner target, create
+For the historical RenCorner target used in the Vita3K tests, create
 `ux0:data/renegade/user/config/direct-ip-launch-v1.txt` containing this line,
 including a final newline:
 

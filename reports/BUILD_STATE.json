@@ -1,4 +1,27 @@
 {
+  "dev329_20261218": {
+    "candidate": "A3.5-dev329",
+    "physical": "SELF_HASH_VERIFIED_SAVES_UNCHANGED_BOTH_MOVIES_COMPLETED_MENU_ACTIVE",
+    "livearea": "DEV329_VPK_TRANSFER_HASH_VERIFIED_VITASHELL_UPDATE_PENDING",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 698,
+    "self_sha256": "3a670a117b310133262655aee0ba464761e2c1799a9bc127f4d6f2ed1dbc56c5",
+    "elf_sha256": "afbc9fc63e5ca50df37ea24fad267af5d05b01dae9f76d4e09ae344cdd1afa4c",
+    "vpk_sha256": "20ed622a92a8340a2f7fafc4c09322ea55846458c6de868d4926c3d3cfca6bff"
+  },
+  "dev328_20261218": {
+    "candidate": "A3.5-dev328",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "self_sha256": "2163d7c315cbed5fbb35abc6ccb8f100f35d2946b9d5597554bb9ed9994d5124",
+    "elf_sha256": "a8ca76dd0d6d6cb8e4ead5774fee675fc55a8518c0dd8837258a4ae45a8b00df",
+    "vpk_sha256": "a6ea6d7781a1cd711d272cd43aa78b8e2a07bbb8445851f711b09401c312725b"
+  },
   "dev327_20261218": {
     "candidate": "A3.5-dev327",
     "physical": "SELF_VERIFIED_M02_QUICKSAVE_B_LOADING_CAPTURE_PASS_SAVES_UNCHANGED",

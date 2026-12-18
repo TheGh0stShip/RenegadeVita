@@ -1,5 +1,20 @@
 # Native multiplayer compatibility
 
+## Dev329 Direct IP dialog
+
+The dev327 physical log recorded dialog 252 with the LAN collision label
+at control 65535, nickname label 1209, a 63-character IME limit and three
+successful Enter results. The LAN collision owner uses a nine-character limit.
+The Internet route uses this template with a separate Direct IP owner.
+Only the latter now replaces both labels, validates the address and focuses
+OK on valid edits. It preserves the explicit confirmation step.
+
+The offline popup test exercises the production callback and endpoint parser
+with recorded controls and a local substitute for the connection request.
+It covers invalid entries, legacy IPv4 and explicit TT selection. The
+[earlier live join](DEV195_RENCORNER_NATIVE_JOIN.md) and Glacier purchase
+were in Vita3K. No public server was contacted during the dev329 checks.
+
 ## Dev326 client bandwidth changes
 
 The released `SetBandwidthBudgetOutConsoleFunctionClass` sends

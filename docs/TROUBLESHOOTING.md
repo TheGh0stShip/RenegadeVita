@@ -65,6 +65,13 @@ Preserve the matching VPK, ELF, map, symbols, runtime log, and any `psp2core-*.p
 
 ## Experimental multiplayer fails
 
+If **Multiplayer → Internet** says the nickname is already in use, check
+which dialog you opened. Through dev328 the Direct IP popup displays a LAN
+warning even before contacting a server. It expects a
+[server address](MULTIPLAYER.md#direct-ip-in-the-multiplayer-menu).
+The address must be valid before OK can be selected. Dev329 corrects the
+labels and returns focus to OK after a valid keyboard entry.
+
 Use [Multiplayer](MULTIPLAYER.md) and the candidate-matched runtime log. Distinguish
 identity/admission, TLS/download, package validation, world loading, and gameplay
 failures. Do not post the private identity file or raw packets. Keep certificate

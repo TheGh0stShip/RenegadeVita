@@ -2222,6 +2222,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "d12d0898291373f1a6f8322453c1d3e14048df516ca7bec68dbb6d2320a715c1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-client-bandwidth.patch"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "69058ef64e6af22186f1191140e738a6b4987c72df27f05d38c1934116087520"
+test "$(sha256sum "$rv_stage/commando/dlgcredits.cpp" | cut -d' ' -f1)" = "d092dac0571db5024a499a64bc3aec74e1d35d0eae45cd12b8c1d978df7a0563"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-vita-frontend-identity.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

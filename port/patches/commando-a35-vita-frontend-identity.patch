@@ -1,0 +1,25 @@
+--- a/dlgmainmenu.cpp
++++ b/dlgmainmenu.cpp
+@@ -38,0 +39,3 @@
++#if defined(__vita__)
++#include "renegade_build_identity.h"
++#endif
+@@ -629,0 +633,4 @@
++#if defined(__vita__)
++	// Use the package identity for display only. WWNet keeps the original version.
++	WideStringClass version_string(RENEGADE_BUILD_DISPLAY_LABEL, true);
++#else
+@@ -645,0 +653,1 @@
++#endif
+--- a/dlgcredits.cpp
++++ b/dlgcredits.cpp
+@@ -62,0 +63,4 @@
++	WideStringClass credits(
++		L"<bold>PlayStation Vita Port\nTheGh0stShip\n\n"
++		L"<bold>Graphics\nvitaGL\n\n");
++	// Keep the original credits.txt text and markup intact below the port credit.
+@@ -101,1 +105,1 @@
+-			Set_Dlg_Item_Text (IDC_CREDITS_EDIT, wide_text);
++			credits += wide_text;
+@@ -109,0 +114,1 @@
++	Set_Dlg_Item_Text (IDC_CREDITS_EDIT, credits);

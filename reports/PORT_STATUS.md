@@ -1,5 +1,22 @@
 # Renegade Vita port status
 
+## Dev329 · 2026-12-18
+
+Dev328 expanded Bink playback across the physical viewport, bound the main
+menu footer to the generated package label and added TheGh0stShip and vitaGL
+to the original credits control. Dev329 also corrects Direct IP instructions
+and moves focus to OK after valid keyboard input. See the
+[multiplayer evidence](MULTIPLAYER_COMPATIBILITY.md) for the distinction
+between a server address, a real LAN name collision and earlier TT joins.
+
+The [physical campaign cycle](DEV326_PHYSICAL_CYCLE.md) verified entry at
+every destination. A release still needs retail coverage review, normal
+progression on a fixed physical build through the finale, restart and restore
+checks, suspend/resume and long-session audio, pacing and memory evidence.
+The [host handoffs](DEV302_CAMPAIGN_HANDOFF.md) used assisted transitions.
+The public package must disable development checkpoint entry. Practice and
+online play require separate acceptance.
+
 ## Dev327 · 2026-12-18
 
 The physical Vita runs dev327 with a 960×544 presentation rectangle for

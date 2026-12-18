@@ -10,6 +10,9 @@ namespace {
 bool cancel_requested = false;
 class DirectIPPopup;
 DirectIPPopup *active_popup = NULL;
+// The shared LAN template stores IDC_STATIC (-1) as an unsigned WORD.
+constexpr int AddressHint = 0xffff;
+const WCHAR AddressFormat[] = L"Enter IPv4[:port] or tt://IPv4:port";
 
 bool Is_Endpoint_Space(unsigned long c)
 {
@@ -56,6 +59,8 @@ public:
 	void On_Init_Dialog() override
 	{
 		Set_Title(L"Direct IP");
+		Set_Dlg_Item_Text(AddressHint, AddressFormat);
+		Set_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC, L"Server IP");
 		Enable_Dlg_Item(IDOK, false);
 		EditCtrlClass *edit = static_cast<EditCtrlClass *>(Get_Dlg_Item(IDC_NICKNAME_EDIT));
 		if (edit != NULL) {
@@ -68,12 +73,13 @@ public:
 
 	void On_Command(int control, int message, DWORD parameter) override
 	{
-		if (control == IDOK) {
+		if (control == IDOK && !Waiting) {
 			char endpoint[64];
 			if (Is_Valid_Endpoint(Get_Dlg_Item_Text(IDC_NICKNAME_EDIT), endpoint,
 				sizeof(endpoint)) && A4_Frontend_Latch_Direct_IP(endpoint)) {
 				Waiting = true;
 				Set_Title(L"Connecting");
+				Set_Dlg_Item_Text(AddressHint, L"Connecting to server...");
 				Enable_Dlg_Item(IDOK, false);
 				Enable_Dlg_Item(IDC_NICKNAME_EDIT, false);
 			}
@@ -86,10 +92,17 @@ public:
 
 	void On_EditCtrl_Change(EditCtrlClass *edit, int id) override
 	{
-		if (Waiting) return;
+		if (Waiting || id != IDC_NICKNAME_EDIT || edit == NULL) return;
 		char endpoint[64];
-		Enable_Dlg_Item(IDOK, id == IDC_NICKNAME_EDIT && edit != NULL &&
-			Is_Valid_Endpoint(edit->Get_Text(), endpoint, sizeof(endpoint)));
+		const bool valid = Is_Valid_Endpoint(edit->Get_Text(), endpoint, sizeof(endpoint));
+		Enable_Dlg_Item(IDOK, valid);
+		Set_Dlg_Item_Text(AddressHint, valid ? L"Select OK to connect" : AddressFormat);
+		// Cross on the edit field reopens the IME. Return it to the button
+		// after a valid edit, leaving connection initiation to the player.
+		if (valid) {
+			DialogControlClass *ok = Get_Dlg_Item(IDOK);
+			if (ok != NULL) ok->Set_Focus();
+		}
 	}
 
 	void On_EditCtrl_Enter_Pressed(EditCtrlClass *, int id) override

@@ -1,5 +1,16 @@
 # Renegade Vita port status
 
+## Dev319 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Three assisted [M08 routes](campaign/M08_READINESS.md) passed under sanitizers:
+uninterrupted M09 handoff, midtro save/reload and live-Raveshaw save/reload.
+Captivity loadout, objectives 801–803, the full midtro and the original boss
+death owner were observed. Dev318 remains the latest ARM/Vita3K package and
+dev306 the physical baseline. Next exercise M09's lab, Mobius escort, suit,
+weather, save/reload and M10 handoff.
+
 ## Dev318 · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

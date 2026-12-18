@@ -1,4 +1,34 @@
-# Mission 08 readiness — 2026-10-07
+# Mission 08 readiness
+
+## Dev319 integrated host evidence · 2026-12-18
+
+Evidence class: original-engine host runtime under ASan/LSan. No emulator or
+physical Vita run; M08 visual, timing and control acceptance remains open.
+
+Three assisted routes passed without setting mission state, objectives or boss
+state from the diagnostic driver:
+
+- Uninterrupted captivity-to-victory progression verified the authored pistol
+  only, key 10 and zero-shield reset; conversation-driven objectives 801, 802
+  and 803; the complete midtro control handoff; original Raveshaw creation and
+  death; victory at frame 7,244; and the M09 campaign handoff. Evidence:
+  `build/dev319-ci/m08-final-16-3xC2ps/host.log`.
+- A frame-3,500 save made during the active midtro restored with control still
+  disabled and no premature boss, then completed at frame 7,368. Evidence:
+  `build/dev319-ci/m08-midtro-16-pUu0kl/host.log`.
+- A frame-6,600 live-boss save restored Raveshaw with the same dynamic object
+  ID (`1500000314`) and health (`1/1000`), then completed at frame 7,464.
+  Evidence: `build/dev319-ci/m08-boss-16-DkHi04/host.log`.
+
+The host driver crosses the three authored trigger zones, returns fire against
+units actively attacking Havoc and applies player-owned damage to the original
+Raveshaw object. Original mission scripts retain objective/cinematic ownership,
+and `RaveshawBossGameObjClass` retains the death and `Mission_Complete(true)`
+path. A focused source contract rejects direct mission/objective/boss creation
+from the driver. Dev318 remains the latest ARM/Vita3K package and dev306 the
+last physical baseline.
+
+## Earlier readiness audit · 2026-10-07
 
 Evidence class: source inspection, read-only retail metadata audit, staging
 replay, host and ARM single-file syntax checks, Python source contracts. No

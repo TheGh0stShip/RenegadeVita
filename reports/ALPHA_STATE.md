@@ -1,5 +1,14 @@
 # First-mission alpha state
 
+## Dev319 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+M08 passed uninterrupted, midtro-reload and live-boss-reload routes under
+sanitizers, including its authored M09 handoff. This is host evidence only.
+Dev318 remains the latest ARM/Vita3K package, dev306 the physical baseline,
+and M08 physical rendering, timing and controls remain unverified.
+
 ## Dev318 · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

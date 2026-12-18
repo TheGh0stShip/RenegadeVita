@@ -154,6 +154,7 @@
 #include "m05_cathedral_probe.h"
 #include "m06_chateau_probe.h"
 #include "m07_evac_probe.h"
+#include "m08_raveshaw_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1401,7 +1402,13 @@ int main(int argc, char **argv)
 	const bool rope = evac && !strcmp(evac, "rope");
 	if (evac && (stricmp(requested_level_mix, "M07.mix") || campaign_auto ||
 		(rope ? !campaign_resume : strcmp(evac, "1") || (!campaign_resume && !campaign_handoff)))) return 2;
-	const bool live_handoff = rescue_handoff || town || ((chateau || evac) && campaign_handoff);
+	const char *raveshaw = getenv("A31_HOST_M08_RAVESHAW");
+	const bool m08_midtro_save = raveshaw && !strcmp(raveshaw, "midtro");
+	const bool m08_boss_save = raveshaw && !strcmp(raveshaw, "boss");
+	const bool m08_reload = m08_midtro_save || m08_boss_save;
+	if (raveshaw && (stricmp(requested_level_mix, "M08.mix") || campaign_auto ||
+		(m08_reload ? !campaign_resume : strcmp(raveshaw, "1") || !campaign_handoff))) return 2;
+	const bool live_handoff = rescue_handoff || town || ((chateau || evac || (raveshaw && !m08_reload)) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
@@ -1555,7 +1562,9 @@ int main(int argc, char **argv)
 		const bool run_evac = evac && (campaign_resume || cycle == 1);
 		const bool save_evac = evac && campaign_resume && cycle == 1;
 		const bool watch_rescue = run_rescue && rescue_chain;
-		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac;
+		const bool run_raveshaw = raveshaw && (m08_reload || cycle == 1);
+		const bool save_raveshaw = m08_reload && cycle == 1;
+		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2312,12 +2321,16 @@ int main(int argc, char **argv)
 			M05CathedralProbe cathedral_probe;
 			static M06ChateauProbe chateau_probe;
 			static M07EvacProbe evac_probe;
+			static M08RaveshawProbe raveshaw_probe;
+			const unsigned m08_offset = m08_reload && cycle == 2 ? raveshaw_probe.saved_frame : 0U;
 			const unsigned evac_offset = evac && campaign_resume && cycle == 2 ? evac_probe.saved_frame : 0U;
 			M06ArrivalObserver arrival_observer(run_chateau && m06_escort);
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
+			unsigned target_frames = run_raveshaw ?
+				(save_raveshaw ? (m08_midtro_save ? 3500U : 6600U) : 9000U - m08_offset) :
+				run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
 				run_chateau ? (m06_escort ? 37000U : save_chateau ? m06_save_frame : 17500U - m06_offset) :
 				cathedral ? (town ? 14250U : cycle == 1 ? 4050U : 5000U) :
 				watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
@@ -2367,6 +2380,13 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_raveshaw && ((m08_offset && !complete_frames &&
+					!raveshaw_probe.Checkpoint(m08_boss_save, false)) ||
+					!raveshaw_probe.Step(m08_offset + complete_frames, damage_probe.attacker_id))) {
+					Print_Number("m08_failure_frame", m08_offset + complete_frames);
+					passed = false;
+					break;
+				}
 				if (run_evac && ((evac_offset && !complete_frames && !evac_probe.Checkpoint(rope)) ||
 					!evac_probe.Step(evac_offset + complete_frames, damage_probe.attacker_id))) {
 					Print_Number("m07_failure_frame", complete_frames + evac_offset);
@@ -2732,6 +2752,12 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (save_raveshaw) {
+				raveshaw_probe.saved_frame = complete_frames;
+				passed = passed && complete_frames == target_frames &&
+					raveshaw_probe.Checkpoint(m08_boss_save, true);
+			} else if (run_raveshaw)
+				passed = passed && raveshaw_probe.Passed(m08_offset + complete_frames);
 			if (save_evac) {
 				if (rope && CombatManager::Get_The_Star())
 					CombatManager::Get_The_Star()->Remove_Observer(&damage_probe);
@@ -2865,7 +2891,7 @@ int main(int argc, char **argv)
 				}
 				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
 					sentinel && sentinel->Does_Weapon_Exist());
-				Print(evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
+				Print(raveshaw ? "m08_live_inventory_ready" : evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
 					"campaign_handoff_sentinel_ready", sentinel_ready);
 				if (!sentinel_ready) { passed = false; break; }
 				handoff_weapons.clear();

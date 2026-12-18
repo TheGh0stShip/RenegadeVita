@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev330 Practice audio follow-up · 2026-12-18
+
+The physical recording reached 36,360 frames at 47.407 FPS cumulative.
+One silent buffer was already counted at frame zero. Across the following
+19 silent buffers, nine occurred in 120-frame windows with no frame over
+33 ms. From frame 26,040 to 36,360, all four new mixer lock misses occurred
+in separate windows from the four frames over 50 ms. No output writes failed.
+The counters cannot identify the lock owner. Keep retry timing unchanged
+until contention duration and queue depth are measured. Five host tests
+errored in the sandbox. All 24 audio checks and the output lifetime test
+passed on an untraced rerun. See `build/dev332-ci/audio-native.log`.
+
 ## Dev332 · 2026-12-18
 
 LAN now refreshes the WLAN address through NetCtl. VDB preflight checks the

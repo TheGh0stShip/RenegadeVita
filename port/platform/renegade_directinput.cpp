@@ -1006,6 +1006,15 @@ void DirectInput::Read(void)
 	#endif
 	}
 
+#if defined(RENEGADE_HOST_ABI_TEST)
+void A31_Host_Set_Left_Stick(unsigned char x, unsigned char y)
+{
+	const auto stick = RenegadeVitaInput::Sample_Device_Stick(x, y);
+	g_vita_joystick_axis[DirectInput::JOYSTICK_X_AXIS] = stick.x.logical;
+	g_vita_joystick_axis[DirectInput::JOYSTICK_Y_AXIS] = stick.y.logical;
+}
+#endif
+
 void DirectInput::Eat_Mouse_Held_States(void) { EatMouseHeld = true; }
 long DirectInput::Get_Joystick_Axis_State(JoystickAxis axis) { return g_vita_joystick_axis[(int)axis]; }
 void DirectInput::ReadKeyboard(void) {}

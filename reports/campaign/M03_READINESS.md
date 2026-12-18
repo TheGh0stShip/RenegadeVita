@@ -1,5 +1,21 @@
 # M03 readiness: source and retail-data trace
 
+## Dev308 host survival comparison
+
+The 16 ms stationary rerun logged fatal damage from Nod_Minigunner_0 at
+post-load frame 1133 as the final conversation ended. A two-second left
+strafe moved 5.74 units but still ended in a minigunner kill at frame 1177.
+With the dev307 settings plus `A31_HOST_RESUME_DAMAGE=1` and
+`A31_HOST_M03_STRAFE=1`, the host drives the original joystick sliders
+right and left every two seconds for 24 seconds after reload, then releases.
+No damage, player position, AI or objective overrides are used.
+
+All three 16 ms runs moved 12 units by two seconds, resumed M03CON039,
+entered M03CON001 at frame 242 and M03CON012 at 798, then reached both
+objectives alive at 1309. Two players died later at 1609 and 1863.
+This resolves the survival comparison for the opening callbacks. The rest
+of the mission remains open. Logs under `build/dev308-ci/{final,strafe,evade}-*`.
+
 ## Dev306 physical entry and dev307 host briefing evidence
 
 Dev306 replay reached M03CON039 on Vita before the tester route returned to

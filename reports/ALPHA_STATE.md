@@ -1,5 +1,14 @@
 # First-mission alpha state
 
+## Dev308 host comparison
+
+Three [M03 moving reloads](campaign/M03_READINESS.md) reached both briefing
+objectives alive at 16 ms. Static runs recorded minigunner kills. Two offline
+Practice rotations in each direction between Skirmish00 and City displayed
+valid results controls in the host harness and closed the dialog at restart.
+The existing Practice changes remain local. Logs in build/dev308-ci.
+Next trace the M03 gunboat and beachhead events. Dev306 remains installed.
+
 ## Dev307 host investigation
 
 [M03 briefing](campaign/M03_READINESS.md) resumed from all three dialogue

@@ -1375,6 +1375,8 @@ int main(int argc, char **argv)
 		!stricmp(level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
+	const bool move_m03 = getenv("A31_HOST_M03_STRAFE") != NULL;
+	if (move_m03 && !trace_m03) return 2;
 	if (trace_m03 && (!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix"))) return 2;
 	// The original intro chains three conversation actions into objectives
 	// 1000 and 1001. A reload must resume the same point in that chain.
@@ -2234,6 +2236,8 @@ int main(int argc, char **argv)
 			M13CinematicProbe cinematic_probe;
 			unsigned previous_m03 = ~0U;
 			bool m03_finished_alive = false;
+			Vector3 m03_origin(0, 0, 0);
+			bool m03_moved = false;
 			const unsigned target_frames = trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
 				practice_soak ? 3600U : practice_round ? 600U :
@@ -2275,6 +2279,25 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (move_m03 && cycle == 2U) {
+					extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
+					const unsigned elapsed = complete_frames * HostReplayFrameMilliseconds;
+					// Strafe through the exposed beach briefing, then release.
+					const unsigned phase = elapsed % 4000U;
+					A31_Host_Set_Left_Stick(elapsed >= 24000U ? 128 :
+						(phase < 2000U ? 255 : 0), 128);
+					auto *player = CombatManager::Get_The_Star();
+					if (player && player->Peek_Human_Phys() && !player->Is_Dead()) {
+						Vector3 position;
+						player->Get_Position(&position);
+						if (!complete_frames) m03_origin = position;
+						if (elapsed >= 2000U && elapsed < 2000U + HostReplayFrameMilliseconds) {
+							const float distance = (position - m03_origin).Length();
+							printf("a31.m03_strafe distance=%g\n", distance);
+							m03_moved = distance > 1.0f;
+						}
+					}
+				}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 				HostAudioClockMilliseconds += HostReplayFrameMilliseconds;
 #endif
@@ -2571,7 +2594,7 @@ int main(int argc, char **argv)
 			Print("hardware_equivalent_render_frame", complete_frames == target_frames);
 			if (trace_m03) {
 				const bool valid = m03_ordered && (cycle == 1U ?
-					(m03_index >= 1 && m03_index <= 3) : m03_index == 4);
+					(m03_index >= 1 && m03_index <= 3) : m03_index == 4 && (!move_m03 || m03_moved));
 				Print(cycle == 1U ? "m03_save_during_briefing" : "m03_briefing_restored_in_order", valid);
 				passed = passed && valid;
 			}

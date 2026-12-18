@@ -10343,6 +10343,12 @@ DECLARE_SCRIPT(M04_BigSam_Script_JDG, "")//104873
 	int civWarning;
 	int missileStuckSound;
 
+	REGISTER_VARIABLES()
+	{
+		SAVE_VARIABLE( civWarning, 1 );
+		SAVE_VARIABLE( missileStuckSound, 2 );
+	}
+
 	void Created( GameObject * obj ) 
 	{
 		Commands->Set_Animation_Frame ( obj, "DSP_L4GIANTGUN.DSP_L4GIANTGUN", 0 );

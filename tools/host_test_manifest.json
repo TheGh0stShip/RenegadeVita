@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 310,
+  "modules": 311,
   "lanes": {
    "pure": 180,
    "retail": 4,
    "artifact": 6,
    "compiled": 43,
-   "sanitizer": 77,
+   "sanitizer": 78,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 304
+   "unittest": 305
   },
   "tags": {
-   "compiles-host-c++": 120,
+   "compiles-host-c++": 121,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 180,
    "runs-build-script": 2,
-   "sanitizer": 77,
+   "sanitizer": 78,
    "sanitizer-optional": 12,
    "skips-without-retail": 5,
    "tsan": 4,
@@ -664,6 +664,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_campaign_script_resume.py": {
+   "module": "tools.test_campaign_script_resume",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_canonical_retry_directory.py": {
    "module": "tools.test_canonical_retry_directory",

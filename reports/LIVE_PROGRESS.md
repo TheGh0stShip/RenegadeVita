@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev289 · 2026-12-17
+
+Campaign save restoration and alarm targeting. See [DEV289_CAMPAIGN_RESUME.md](DEV289_CAMPAIGN_RESUME.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
+Renegade Vita v3.5 [██████░░░░] 6/10 content evidence gates complete
+
+48 focused checks, 20 host self-tests, 583 canonical checks and 697 ARM steps passed. Vita3K verified the install without launch. No hardware result. Full save reloads, audio callbacks, AI behavior in later missions, Practice and live TT compatibility remain unverified. Old saves cannot reconstruct dynamic state they never recorded.
+
 ## Dev288 · 2026-12-17
 
 M07 tank orders, base defense audio and multiplayer spawn readiness. See [DEV288_CAMPAIGN_AND_ROUNDS.md](DEV288_CAMPAIGN_AND_ROUNDS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

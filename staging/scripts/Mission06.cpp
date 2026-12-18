@@ -1202,6 +1202,13 @@ DECLARE_SCRIPT(M06_Gate_Guards, "Soldier_ID=0:int")
 		SAVE_VARIABLE( disable_tower_spawn, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		soldier_id = Get_Int_Parameter("Soldier_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		soldier_id = Get_Int_Parameter("Soldier_ID");
@@ -1546,8 +1553,8 @@ DECLARE_SCRIPT(M06_Alarm_Controller, "")
 
 DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.0:float")
 {
-	int alarm_switch_id[8];
-	int alarm_switch_amnt;
+	int alarm_switch_id[8] = {100157, 100330, 100423, 100445, 101003, 101004, 101005, 101006};
+	enum { alarm_switch_amnt = 8 };
 	int closest_id;
 	bool sound_alarm;
 	bool alarmed;
@@ -1570,8 +1577,19 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 		SAVE_VARIABLE( hear_footsteps, 4 );
 		SAVE_VARIABLE( havoc_id, 5 );
 		SAVE_VARIABLE( attacking_havoc, 6 );
+		SAVE_VARIABLE( alarm_switch_id, 7 );
+		SAVE_VARIABLE( alarm_enemy_seen, 8 );
+		SAVE_VARIABLE( alarm_damaged, 9 );
 	}
 
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		alarm_enemy_seen = Get_Float_Parameter("Alarm_Enemy_Seen") * (Commands->Get_Difficulty_Level() + 1);
+		alarm_damaged = Get_Float_Parameter("Alarm_Damaged") * (Commands->Get_Difficulty_Level() + 1);
+		ScriptImpClass::Load(loader);
+	}
 
 	void Created(GameObject * obj)
 	{
@@ -1586,22 +1604,12 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 		alarm_enemy_seen *= difficulty + 1;
 		alarm_damaged *= difficulty + 1;
 		closest_id = 0;
-		alarm_switch_amnt = 8;
 		sound_alarm = false;
 		Commands->Send_Custom_Event (obj, Commands->Find_Object(100018), M06_ALARMED, 1, 0.2f);
 		alarmed = false;
 		havoc_id = 0;
 		attacking_havoc = false;
 
-		// Hardcode all alarm switch IDs
-		alarm_switch_id[0] = 100157;
-		alarm_switch_id[1] = 100330;
-		alarm_switch_id[2] = 100423;
-		alarm_switch_id[3] = 100445;
-		alarm_switch_id[4] = 101003;
-		alarm_switch_id[5] = 101004;
-		alarm_switch_id[6] = 101005;
-		alarm_switch_id[7] = 101006;
 	}
 
 	int Nearest (GameObject * obj)  // Get nearest alarm switch to soldier
@@ -1611,19 +1619,20 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 		float this_distance = 0.0f;
 		float closest_distance = 0.0f;
 		
+		closest_id = 0;
 		int i = 0;
 		while (i < alarm_switch_amnt)
 		{
 			
 			
-			if(Commands->Find_Object(alarm_switch_id[i]))
+			if(alarm_switch_id[i] && Commands->Find_Object(alarm_switch_id[i]))
 			{
 				alarm_pos = Commands->Get_Position(Commands->Find_Object(alarm_switch_id[i]));
 			
 				this_distance = Commands->Get_Distance(soldier_pos, alarm_pos);
 			
 				
-				if(closest_distance == 0.0f)
+				if(closest_id == 0)
 				{
 					closest_distance = this_distance;
 					
@@ -1646,7 +1655,9 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 		ActionParamsStruct params;
 		if(action_id == 10 && reason == ACTION_COMPLETE_NORMAL && !alarmed)
 		{
-			Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
+			GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
+			if (!alarm) { sound_alarm = false; return; }
+			Vector3 alarm_pos = Commands->Get_Position(alarm);
 			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, 11);
 			params.Set_Face_Location( alarm_pos, 1.5f);
 			Commands->Action_Face_Location ( obj, params );
@@ -1691,7 +1702,9 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 				// Go to another alarm box
 				closest_id = Nearest(obj);
 
-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
+				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
+				if (!alarm) { sound_alarm = false; return; }
+				Vector3 alarm_pos = Commands->Get_Position(alarm);
 				params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, 10 );
 				params.Set_Movement( alarm_pos, RUN, 1.5f );
 				Commands->Action_Goto( obj, params );
@@ -1790,7 +1803,9 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 
 				closest_id = Nearest(obj);
 
-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
+				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
+				if (!alarm) { sound_alarm = false; return; }
+				Vector3 alarm_pos = Commands->Get_Position(alarm);
 				params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, 10 );
 				params.Set_Movement( alarm_pos, RUN, 1.5f );
 				Commands->Action_Goto( obj, params );
@@ -1816,7 +1831,9 @@ DECLARE_SCRIPT(M06_Alarm_Behavior, "Alarm_Enemy_Seen=0.0:float, Alarm_Damaged=0.
 
 				closest_id = Nearest(obj);
 
-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
+				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
+				if (!alarm) { sound_alarm = false; return; }
+				Vector3 alarm_pos = Commands->Get_Position(alarm);
 				params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, 10 );
 				params.Set_Movement( alarm_pos, RUN, 1.5f );
 				Commands->Action_Goto( obj, params );
@@ -1955,6 +1972,14 @@ DECLARE_SCRIPT(M06_Tower_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 		SAVE_VARIABLE( chateau_destruction, 2 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		waypath_id = Get_Int_Parameter("Waypath_ID");
@@ -2062,6 +2087,14 @@ DECLARE_SCRIPT(M06_Courtyard_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 		SAVE_VARIABLE( chateau_destruction, 2 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		waypath_id = Get_Int_Parameter("Waypath_ID");
@@ -2165,6 +2198,14 @@ DECLARE_SCRIPT(M06_Hedgemaze_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 //		SAVE_VARIABLE( waypath_loc, 2 );
 		SAVE_VARIABLE( disable_hedgemaze_spawn, 1 );
 		SAVE_VARIABLE( chateau_destruction, 2 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -2336,6 +2377,14 @@ DECLARE_SCRIPT(M06_Lab_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 //		SAVE_VARIABLE( waypath_loc, 2 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		waypath_id = Get_Int_Parameter("Waypath_ID");
@@ -2387,8 +2436,8 @@ DECLARE_SCRIPT(M06_Lab_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 DECLARE_SCRIPT(M06_Barracks_Patrol, "")
 {
 	bool disable_barracks_spawn;
-	int barracks_drop[5];
-	int barracks_pickup[6];
+	int barracks_drop[5] = {101534, 101535, 101536, 101537, 101538};
+	int barracks_pickup[6] = {101539, 101540, 101541, 101542, 101543, 101544};
 	bool chateau_destruction;
 	
 	enum {WAYPATH, PICKUP, DROP};
@@ -2408,18 +2457,7 @@ DECLARE_SCRIPT(M06_Barracks_Patrol, "")
 
 		ActionParamsStruct params;
 
-		barracks_drop[0] = 101534;
-		barracks_drop[1] = 101535;
-		barracks_drop[2] = 101536;
-		barracks_drop[3] = 101537;
-		barracks_drop[4] = 101538;
 
-		barracks_pickup[0] = 101539;
-		barracks_pickup[1] = 101540;
-		barracks_pickup[2] = 101541;
-		barracks_pickup[3] = 101542;
-		barracks_pickup[4] = 101543;
-		barracks_pickup[5] = 101544;
 
 		int random = Get_Int_Random(0, 5);
 		params.Set_Basic (this, (INNATE_PRIORITY_GUNSHOT_HEARD - 5), PICKUP);
@@ -3222,6 +3260,7 @@ DECLARE_SCRIPT(M06_Alarm_Engineer, "")
 	{
 		SAVE_VARIABLE( fixing_alarm, 1 );
 		
+		SAVE_VARIABLE( broken_alarm_id, 2 );
 	}
 
 	void Created(GameObject * obj)
@@ -5113,6 +5152,13 @@ DECLARE_SCRIPT(M06_Flyover, "Flyover_ID=0:int")
 {
 	int flyover_id;
 	
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		flyover_id = Get_Int_Parameter("Flyover_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created( GameObject * obj ) 
 	{
 		Commands->Disable_Physical_Collisions ( obj );

@@ -666,6 +666,14 @@ DECLARE_SCRIPT(M08_Prison_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 		SAVE_VARIABLE( enemy_seen, 3 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 
@@ -981,6 +989,13 @@ DECLARE_SCRIPT(M08_Sniper, "Waypath_ID=0:int, Waypath_Loc:Vector3")
 	{
 //		SAVE_VARIABLE( waypath_id, 1 );
 //		SAVE_VARIABLE( waypath_loc, 2 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created(GameObject * obj)
@@ -1371,6 +1386,13 @@ DECLARE_SCRIPT(M08_APC_Soldier, "APC_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( apc_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -2019,6 +2041,15 @@ DECLARE_SCRIPT(M08_Archaelogical_Site_Patrol, "Waypath_ID=0:int, Waypath_Loc:Vec
 //		SAVE_VARIABLE( waypath_loc, 2 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		unit_id = Get_Int_Parameter("Unit_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		waypath_id = Get_Int_Parameter("Waypath_ID");
@@ -2095,6 +2126,13 @@ DECLARE_SCRIPT(M08_Archaelogical_Reinforcements, "Unit_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( waypath_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		unit_id = Get_Int_Parameter("Unit_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -2756,6 +2794,13 @@ DECLARE_SCRIPT(M08_Facility_Tank, "Waypath_ID=0:int")
 //		SAVE_VARIABLE( waypath_id, 2 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		Commands->Enable_Enemy_Seen( obj, true);
@@ -3016,6 +3061,13 @@ DECLARE_SCRIPT(M08_Encounter_Unit, "Waypath_ID=0:int, Priority=0:int, Suicide=0:
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( poke_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		stationary = (Get_Int_Parameter("Stationary_at_End") == 1) ? true : false;
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -4680,6 +4732,15 @@ DECLARE_SCRIPT(M08_Patrol_Inactive, "Waypath_ID=0:int, Waypath_Loc:Vector3, Cont
 //		SAVE_VARIABLE( waypath_id, 1 );
 //		SAVE_VARIABLE( waypath_loc, 2 );
 //		SAVE_VARIABLE( enemy_seen, 3 );
+		SAVE_VARIABLE( enemy_seen, 3 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		waypath_id = Get_Int_Parameter("Waypath_ID");
+		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -5002,6 +5063,13 @@ DECLARE_SCRIPT(M08_Facility_Scientist_Inactive, "Point1_ID=0:int, Point2_ID=0:in
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( enemy_seen, 5 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		point1_id = Get_Int_Parameter("Point1_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)

@@ -2104,6 +2104,17 @@ test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "40e237d
 test "$(sha256sum "$rv_stage/scripts/Toolkit.cpp" | cut -d' ' -f1)" = "5dae4242f086d558623a9f6423770e7181eb1366057b40036c00c2e30335946b"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-tank-and-base-defenses.patch"
+# Restore mission script state across save reloads without replaying Created.
+test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "4edbc31da1f19e589e2a9404dc203545871dc2e6de4f855392cb02fa6e8075ef"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "62caeeeb9a2ba3c4fe136dc35252eee6da72c73384a57f3cce1969d36db9cd80"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "e8ccbd5e261b5aa2412437b846093ac3f741e89805765245e3771c56bafb4413"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "830be681dbae1eb003751e63d2af3ec08bbd2d339dfa9a8122394259a17654df"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "220e19bbff03fec3655ff28450392157bc40049a83f3de14261ef7265c1c9bd4"
+test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "57ec150308f4e2e8121f4665bf7a1b20eb28473561c1ca8c8797e8c7042668f4"
+test "$(sha256sum "$rv_stage/scripts/MissionX0.cpp" | cut -d' ' -f1)" = "64160c1b53d50e087c44daea411636fe0c91a6ec7301ee811a3808c92b35c3d9"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "16d927944b69a65432a0e4ec0b65287193bc3d42578ff474640011b059ac238b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-campaign-resume.patch"
 # EVA markers carry stable mission objective IDs on both ILP32 and LP64.
 test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
 	"3a0c6f7a94b7ab6edaab13cf776daa4fe8cb8fc32be91b318cb478d9a408bae9"

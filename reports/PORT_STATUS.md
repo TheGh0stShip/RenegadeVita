@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev289 · 2026-12-17
+
+Campaign save restoration and alarm targeting. See [DEV289_CAMPAIGN_RESUME.md](DEV289_CAMPAIGN_RESUME.md). Dev287 remains the public release. Dev285 remains the latest physical run.
+
 ## Dev288 · 2026-12-17
 
 M07 tank orders, base defense audio and multiplayer spawn readiness. See [DEV288_CAMPAIGN_AND_ROUNDS.md](DEV288_CAMPAIGN_AND_ROUNDS.md). Dev287 remains the public release. Dev285 remains the latest physical run.

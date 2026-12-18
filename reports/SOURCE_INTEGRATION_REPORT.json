@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev288",
+  "milestone": "A3.5-dev289",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 662,
-  "mechanically_patched_upstream_files": 674,
+  "patch_count": 663,
+  "mechanically_patched_upstream_files": 682,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1336,6 +1336,14 @@
     "patch-target/dev168-m13-loader-summary.patch/ww3d2/assetmgr.cpp",
     "patch-target/scripts-a35-apache-controller-bounds.patch/Mission10.cpp",
     "patch-target/scripts-a35-apache-controller-bounds.patch/mission08.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission04.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission05.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission06.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission09.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/Mission10.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/MissionX0.cpp",
+    "patch-target/scripts-a35-campaign-resume.patch/scripts/mission08.cpp",
     "patch-target/scripts-a35-cinematic-camera-save.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-command-load-bounds.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a35-cinematic-command-timing.patch/Test_Cinematic.cpp",
@@ -8004,6 +8012,22 @@
       "upstream_targets": [
         "scripts/Mission07.cpp",
         "scripts/Toolkit.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a35-campaign-resume.patch",
+      "stage_directory": "",
+      "sha256": "668d5ec10644adda1dae5a3b74b491f929ca28e547748345a2476edf47060061",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission04.cpp",
+        "scripts/Mission05.cpp",
+        "scripts/Mission06.cpp",
+        "scripts/Mission07.cpp",
+        "scripts/mission08.cpp",
+        "scripts/Mission09.cpp",
+        "scripts/MissionX0.cpp",
+        "scripts/Mission10.cpp"
       ]
     },
     {

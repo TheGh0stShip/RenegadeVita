@@ -1,0 +1,362 @@
+--- a/scripts/Mission04.cpp
++++ b/scripts/Mission04.cpp
+@@ -10345,0 +10346,6 @@
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( civWarning, 1 );
++		SAVE_VARIABLE( missileStuckSound, 2 );
++	}
++
+--- a/scripts/Mission05.cpp
++++ b/scripts/Mission05.cpp
+@@ -1224 +1224 @@
+-	int move_loc[6];
++	int move_loc[6] = {101332, 101333, 101334, 100260, 100286, 100287};
+@@ -1252,6 +1251,0 @@
+-		move_loc[0] = 101332;
+-		move_loc[1] = 101333;
+-		move_loc[2] = 101334;
+-		move_loc[3] = 100260;
+-		move_loc[4] = 100286;
+-		move_loc[5] = 100287;
+@@ -1671,0 +1666 @@
++		SAVE_VARIABLE( m06_roof_id, 2 );
+@@ -2962,0 +2958,3 @@
++		SAVE_VARIABLE( artillery_loc1, 9 );
++		SAVE_VARIABLE( artillery_loc2, 10 );
++		SAVE_VARIABLE( artillery_loc3, 11 );
+@@ -3331 +3329 @@
+-	int truck_id[4];
++	int truck_id[4] = {100060, 100061, 100062, 100063};
+@@ -3349,4 +3346,0 @@
+-		truck_id[0] = 100060;
+-		truck_id[1] = 100061;
+-		truck_id[2] = 100062;
+-		truck_id[3] = 100063;
+--- a/scripts/Mission06.cpp
++++ b/scripts/Mission06.cpp
+@@ -1204,0 +1205,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		soldier_id = Get_Int_Parameter("Soldier_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -1549,2 +1556,2 @@
+-	int alarm_switch_id[8];
+-	int alarm_switch_amnt;
++	int alarm_switch_id[8] = {100157, 100330, 100423, 100445, 101003, 101004, 101005, 101006};
++	enum { alarm_switch_amnt = 8 };
+@@ -1573,2 +1580,13 @@
+-	}
+-
++		SAVE_VARIABLE( alarm_switch_id, 7 );
++		SAVE_VARIABLE( alarm_enemy_seen, 8 );
++		SAVE_VARIABLE( alarm_damaged, 9 );
++	}
++
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		alarm_enemy_seen = Get_Float_Parameter("Alarm_Enemy_Seen") * (Commands->Get_Difficulty_Level() + 1);
++		alarm_damaged = Get_Float_Parameter("Alarm_Damaged") * (Commands->Get_Difficulty_Level() + 1);
++		ScriptImpClass::Load(loader);
++	}
+@@ -1589 +1606,0 @@
+-		alarm_switch_amnt = 8;
+@@ -1596,9 +1612,0 @@
+-		// Hardcode all alarm switch IDs
+-		alarm_switch_id[0] = 100157;
+-		alarm_switch_id[1] = 100330;
+-		alarm_switch_id[2] = 100423;
+-		alarm_switch_id[3] = 100445;
+-		alarm_switch_id[4] = 101003;
+-		alarm_switch_id[5] = 101004;
+-		alarm_switch_id[6] = 101005;
+-		alarm_switch_id[7] = 101006;
+@@ -1613,0 +1622 @@
++		closest_id = 0;
+@@ -1619 +1628 @@
+-			if(Commands->Find_Object(alarm_switch_id[i]))
++			if(alarm_switch_id[i] && Commands->Find_Object(alarm_switch_id[i]))
+@@ -1626 +1635 @@
+-				if(closest_distance == 0.0f)
++				if(closest_id == 0)
+@@ -1649 +1658,3 @@
+-			Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
++			GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
++			if (!alarm) { sound_alarm = false; return; }
++			Vector3 alarm_pos = Commands->Get_Position(alarm);
+@@ -1694 +1705,3 @@
+-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
++				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
++				if (!alarm) { sound_alarm = false; return; }
++				Vector3 alarm_pos = Commands->Get_Position(alarm);
+@@ -1793 +1806,3 @@
+-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
++				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
++				if (!alarm) { sound_alarm = false; return; }
++				Vector3 alarm_pos = Commands->Get_Position(alarm);
+@@ -1819 +1834,3 @@
+-				Vector3 alarm_pos = Commands->Get_Position(Commands->Find_Object(closest_id));
++				GameObject *alarm = closest_id ? Commands->Find_Object(closest_id) : NULL;
++				if (!alarm) { sound_alarm = false; return; }
++				Vector3 alarm_pos = Commands->Get_Position(alarm);
+@@ -1955,0 +1973,8 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
+@@ -2064,0 +2090,8 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -2169,0 +2203,8 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -2338,0 +2380,8 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -2390,2 +2439,2 @@
+-	int barracks_drop[5];
+-	int barracks_pickup[6];
++	int barracks_drop[5] = {101534, 101535, 101536, 101537, 101538};
++	int barracks_pickup[6] = {101539, 101540, 101541, 101542, 101543, 101544};
+@@ -2411,12 +2460 @@
+-		barracks_drop[0] = 101534;
+-		barracks_drop[1] = 101535;
+-		barracks_drop[2] = 101536;
+-		barracks_drop[3] = 101537;
+-		barracks_drop[4] = 101538;
+-
+-		barracks_pickup[0] = 101539;
+-		barracks_pickup[1] = 101540;
+-		barracks_pickup[2] = 101541;
+-		barracks_pickup[3] = 101542;
+-		barracks_pickup[4] = 101543;
+-		barracks_pickup[5] = 101544;
++
+@@ -3224,0 +3263 @@
++		SAVE_VARIABLE( broken_alarm_id, 2 );
+@@ -5115,0 +5155,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		flyover_id = Get_Int_Parameter("Flyover_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+--- a/scripts/Mission07.cpp
++++ b/scripts/Mission07.cpp
+@@ -1931,0 +1932,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -1962,0 +1970,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
+@@ -3792,0 +3807,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		stationary = (Get_Int_Parameter("Stationary_at_End") == 1) ? true : false;
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -4130,0 +4152,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -4283,0 +4312,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -4314,0 +4350,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
+@@ -4834,0 +4877,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -4865,0 +4915,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
+@@ -5284,0 +5341,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
+--- a/scripts/mission08.cpp
++++ b/scripts/mission08.cpp
+@@ -668,0 +669,8 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -983,0 +992,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		ScriptImpClass::Load(loader);
+@@ -1373,0 +1389,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		apc_id = Get_Int_Parameter("APC_ID");
++		ScriptImpClass::Load(loader);
+@@ -2021,0 +2044,9 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		unit_id = Get_Int_Parameter("Unit_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -2097,0 +2129,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		unit_id = Get_Int_Parameter("Unit_ID");
++		ScriptImpClass::Load(loader);
+@@ -2758,0 +2797,7 @@
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		ScriptImpClass::Load(loader);
++	}
++
+@@ -3018,0 +3064,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		stationary = (Get_Int_Parameter("Stationary_at_End") == 1) ? true : false;
++		ScriptImpClass::Load(loader);
+@@ -4682,0 +4735,9 @@
++		SAVE_VARIABLE( enemy_seen, 3 );
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		waypath_id = Get_Int_Parameter("Waypath_ID");
++		waypath_loc = Get_Vector3_Parameter("Waypath_Loc");
++		ScriptImpClass::Load(loader);
+@@ -5004,0 +5066,7 @@
++	}
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		point1_id = Get_Int_Parameter("Point1_ID");
++		ScriptImpClass::Load(loader);
+--- a/scripts/Mission09.cpp
++++ b/scripts/Mission09.cpp
+@@ -3343 +3343,6 @@
+-	bool invincible;
++	bool invincible = true;
++
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( invincible, 1 );
++	}
+@@ -3773,0 +3779,7 @@
++
++	// Save loads restore script parameters but skip Created and its gameplay actions.
++	void Load(ScriptLoader &loader) override
++	{
++		target = Get_Int_Parameter ("Target_num");
++		ScriptImpClass::Load(loader);
++	}
+@@ -4236,0 +4249,5 @@
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( full_health, 1 );
++	}
++
+@@ -4276 +4293 @@
+-		Commands->Set_Health (obj, full_health);
++		Commands->Set_Health (obj, full_health > 0.0f ? full_health : Commands->Get_Max_Health(obj));
+--- a/scripts/MissionX0.cpp
++++ b/scripts/MissionX0.cpp
+@@ -1417,0 +1418 @@
++		SAVE_VARIABLE( Trooper_One_Id, 2 );
+@@ -2632,0 +2634 @@
++		SAVE_VARIABLE( Trooper_One_Id, 2 );
+--- a/scripts/Mission10.cpp
++++ b/scripts/Mission10.cpp
+@@ -3508 +3508 @@
+-		last, last2, last3 = 100;
++		last = last2 = last3 = 100;

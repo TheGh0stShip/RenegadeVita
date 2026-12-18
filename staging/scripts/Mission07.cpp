@@ -1929,6 +1929,13 @@ DECLARE_SCRIPT(M07_Evac_Site_APC_Soldier, "APC_ID=0:int")
 //		SAVE_VARIABLE( apc_id, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		ActionParamsStruct params;
@@ -1960,6 +1967,13 @@ DECLARE_SCRIPT(M07_Evac_Site_Soldier, "APC_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( apc_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -3790,6 +3804,13 @@ DECLARE_SCRIPT(M07_Encounter_Unit, "Waypath_ID=0:int, Priority=0:int, Suicide=0:
 //		SAVE_VARIABLE( poke_id, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		stationary = (Get_Int_Parameter("Stationary_at_End") == 1) ? true : false;
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		ActionParamsStruct params;
@@ -4128,6 +4149,13 @@ DECLARE_SCRIPT(M07_Nod_Inn_Light_Tank_Dec, "APC_ID=0:int")
 		SAVE_VARIABLE( attacking, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		Commands->Set_Player_Type(obj, SCRIPT_PLAYERTYPE_NOD );
@@ -4281,6 +4309,13 @@ DECLARE_SCRIPT(M07_Inn_APC_Soldier, "APC_ID=0:int")
 //		SAVE_VARIABLE( apc_id, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		ActionParamsStruct params;
@@ -4312,6 +4347,13 @@ DECLARE_SCRIPT(M07_Inn_Balcony_Sniper, "APC_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( apc_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -4832,6 +4874,13 @@ DECLARE_SCRIPT(M07_Triangle_APC_Soldier, "APC_ID=0:int")
 //		SAVE_VARIABLE( apc_id, 1 );
 	}
 
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
+	}
+
 	void Created (GameObject * obj)
 	{
 		ActionParamsStruct params;
@@ -4863,6 +4912,13 @@ DECLARE_SCRIPT(M07_Triangle_Guard, "APC_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( apc_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)
@@ -5282,6 +5338,13 @@ DECLARE_SCRIPT(M07_APC_Dec_Soldier, "APC_ID=0:int")
 	REGISTER_VARIABLES()
 	{
 //		SAVE_VARIABLE( apc_id, 1 );
+	}
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		apc_id = Get_Int_Parameter("APC_ID");
+		ScriptImpClass::Load(loader);
 	}
 
 	void Created (GameObject * obj)

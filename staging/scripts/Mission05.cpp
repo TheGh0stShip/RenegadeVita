@@ -1221,7 +1221,7 @@ DECLARE_SCRIPT(M05_DEAD6_MiniGunner, "") // deadeye
 	bool conversation;
 	bool hold;
 	bool objective_513;
-	int move_loc[6];
+	int move_loc[6] = {101332, 101333, 101334, 100260, 100286, 100287};
 	int current_move_loc;
 
 	enum {DESTROY_WINDOW, GO_WINDOW, GO_STAR, DEADEYE_MOVE_LOC, MOVE_LOC_LOW_PRIORITY};
@@ -1249,12 +1249,6 @@ DECLARE_SCRIPT(M05_DEAD6_MiniGunner, "") // deadeye
 		conversation = false;
 		current_move_loc = 0;
 
-		move_loc[0] = 101332;
-		move_loc[1] = 101333;
-		move_loc[2] = 101334;
-		move_loc[3] = 100260;
-		move_loc[4] = 100286;
-		move_loc[5] = 100287;
 	}
 
 	void Custom (GameObject * obj, int type, int param, GameObject * sender)
@@ -1669,6 +1663,7 @@ DECLARE_SCRIPT(M05_Building_Collapse, "")
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( already_entered, 1 );
+		SAVE_VARIABLE( m06_roof_id, 2 );
 	}
 
 	void Created (GameObject * obj)
@@ -2960,6 +2955,9 @@ DECLARE_SCRIPT (M05_Park_Controller, "")
 		SAVE_VARIABLE( artillery_sound3, 6 );
 		SAVE_VARIABLE( loop_count, 7 );
 		SAVE_VARIABLE( loop_amnt, 8 );
+		SAVE_VARIABLE( artillery_loc1, 9 );
+		SAVE_VARIABLE( artillery_loc2, 10 );
+		SAVE_VARIABLE( artillery_loc3, 11 );
 	}
 
 	void Created (GameObject * obj)
@@ -3328,7 +3326,7 @@ DECLARE_SCRIPT(M05_Park_Buggy, "")
 DECLARE_SCRIPT(M05_ParkEngineer, "")
 {
 
-	int truck_id[4];
+	int truck_id[4] = {100060, 100061, 100062, 100063};
 	int truck_cnt;
 	bool alerted;
 	
@@ -3346,10 +3344,6 @@ DECLARE_SCRIPT(M05_ParkEngineer, "")
 		alerted = false;
 
 		ActionParamsStruct params;
-		truck_id[0] = 100060;
-		truck_id[1] = 100061;
-		truck_id[2] = 100062;
-		truck_id[3] = 100063;
 	
 		truck_cnt = 0;
 		params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN - 5, 10 );

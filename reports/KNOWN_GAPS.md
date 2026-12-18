@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev289 · 2026-12-17
+
+Full save reloads, audio callbacks, AI behavior in later missions, Practice and live TT compatibility remain unverified. Old saves cannot reconstruct dynamic state they never recorded.
+
 ## Dev288 · 2026-12-17
 
 Verify M07 tank targeting, Skirmish defenses, LAN hosting and TT round changes on hardware. The script audit still has 21 unresolved bindings. Save and reload coverage is incomplete.

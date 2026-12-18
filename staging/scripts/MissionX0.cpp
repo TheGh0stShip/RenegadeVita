@@ -1415,6 +1415,7 @@ DECLARE_SCRIPT(MX0_GDI_ORCA, "" )
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE(first_time, 1);
+		SAVE_VARIABLE( Trooper_One_Id, 2 );
 	}
 
 	void Created (GameObject *obj)
@@ -2630,6 +2631,7 @@ DECLARE_SCRIPT ( MX0_A03_END_ZONE, "" )
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE(first_time, 1);
+		SAVE_VARIABLE( Trooper_One_Id, 2 );
 	}
 
 	void Created ( GameObject *obj )

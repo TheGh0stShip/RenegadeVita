@@ -164,6 +164,45 @@ void CheckEnum(const EnumCase &item)
 	Require(Save(*script) == expected, item.owner, "recovery after invalid input");
 }
 
+void CheckCampaignFields()
+{
+	struct Field { const char *owner; unsigned id, size; };
+	const Field fields[] = {
+		{"M04_BigSam_Script_JDG", 1, 4},
+		{"M04_BigSam_Script_JDG", 2, 4},
+		{"M05_Park_Controller", 9, 12},
+		{"M05_Park_Controller", 10, 12},
+		{"M05_Park_Controller", 11, 12},
+		{"M05_Building_Collapse", 2, 4},
+		{"M06_Alarm_Behavior", 7, 32},
+		{"M06_Alarm_Behavior", 8, 4},
+		{"M06_Alarm_Behavior", 9, 4},
+		{"M06_Alarm_Engineer", 2, 4},
+		{"M08_Patrol_Inactive", 3, 1},
+		{"M09_Invincible_MrShuman", 1, 1},
+		{"M09_Gunner", 1, 4},
+		{"MX0_GDI_ORCA", 2, 4},
+		{"MX0_A03_END_ZONE", 2, 4},
+	};
+	for (const auto &item : fields) {
+		Script source(Create_Script(item.owner), Destroy_Script);
+		Script restored(Create_Script(item.owner), Destroy_Script);
+		Require(source && restored, item.owner, "campaign script factory");
+		source->Set_Parameters_String("0.25,0.5");
+		restored->Set_Parameters_String("0.25,0.5");
+		Bytes payload(item.size, 0);
+		payload[0] = 1;
+		if (item.size > 1) payload.back() = 0x3f;
+		Require(Load(*source, item.id, payload), item.owner, "campaign field import");
+		const auto record = Save(*source);
+		Require(record.count(item.id) && record.at(item.id) == payload,
+			item.owner, "campaign field save");
+		Require(Load(*restored, item.id, record.at(item.id)), item.owner, "campaign field reload");
+		Require(Save(*restored).at(item.id) == payload, item.owner, "campaign field mismatch");
+	}
+	std::printf("script_autosave.campaign_fields=%zu PASS\n", sizeof(fields) / sizeof(fields[0]));
+}
+
 } // namespace
 
 int Run_Script_Autosave_Probe()
@@ -190,6 +229,7 @@ int Run_Script_Autosave_Probe()
 	std::printf("script_autosave.factories=%d fields=%zu\n", count, fields);
 	std::fflush(stdout);
 	for (const auto &item : cases) CheckEnum(item);
+	CheckCampaignFields();
 	std::puts("script_autosave.pc_and_legacy_enum_fields=23 PASS");
 	return 0;
 }

@@ -3340,7 +3340,12 @@ DECLARE_SCRIPT (M09_MrShuman_Zone, "")
 
 DECLARE_SCRIPT (M09_Invincible_MrShuman, "")
 {
-	bool invincible;
+	bool invincible = true;
+
+	REGISTER_VARIABLES()
+	{
+		SAVE_VARIABLE( invincible, 1 );
+	}
 
 	void Created (GameObject *obj)
 	{
@@ -3771,6 +3776,13 @@ DECLARE_SCRIPT (M09_Block_Off, "")
 DECLARE_SCRIPT (M09_Mutant_Attack, "Target_num:int")
 {
 	int target;
+
+	// Save loads restore script parameters but skip Created and its gameplay actions.
+	void Load(ScriptLoader &loader) override
+	{
+		target = Get_Int_Parameter ("Target_num");
+		ScriptImpClass::Load(loader);
+	}
 
 	void Created (GameObject *obj)
 	{
@@ -4234,6 +4246,11 @@ DECLARE_SCRIPT(M09_Gunner, "")
 {
 	float full_health;
 
+	REGISTER_VARIABLES()
+	{
+		SAVE_VARIABLE( full_health, 1 );
+	}
+
 	void Created ( GameObject *obj)
 	{
 		full_health = Commands->Get_Health (obj);
@@ -4273,7 +4290,7 @@ DECLARE_SCRIPT(M09_Gunner, "")
 
 	void Damaged( GameObject * obj, GameObject * damager, float amount )
 	{
-		Commands->Set_Health (obj, full_health);
+		Commands->Set_Health (obj, full_health > 0.0f ? full_health : Commands->Get_Max_Health(obj));
 	}
 
 };

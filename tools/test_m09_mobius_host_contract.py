@@ -52,6 +52,12 @@ class M09MobiusHostContract(unittest.TestCase):
         self.assertIn("mobius_probe.Passed", self.main)
         self.assertIn('Print_Text("campaign_handoff_next_archive"', self.main)
 
+    def test_active_escort_reload_is_checked_before_resuming(self):
+        self.assertIn('strcmp(mobius, "escort")', self.main)
+        self.assertIn("mobius_probe.Checkpoint(false)", self.main)
+        self.assertIn("mobius_probe.Checkpoint(true)", self.main)
+        self.assertIn('"M09_Mobius_Follow"', self.probe)
+
 
 if __name__ == "__main__":
     unittest.main()

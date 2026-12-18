@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Dev321 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Two assisted [M09 active-escort reloads](campaign/M09_READINESS.md) restored
+Mobius's identity, transform, health, action, observer/follow scripts, objective
+state and both containment keys, then reached original surface, evac and
+victory under ASan/LSan. Dev318 remains the latest ARM/Vita3K package and
+dev306 the physical baseline. Next begin M10's authored path and checkpoint
+coverage; M09 visual and physical acceptance remain open.
+
 ## Dev320 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

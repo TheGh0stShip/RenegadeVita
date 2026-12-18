@@ -1410,8 +1410,9 @@ int main(int argc, char **argv)
 	if (raveshaw && (stricmp(requested_level_mix, "M08.mix") || campaign_auto ||
 		(m08_reload ? !campaign_resume : strcmp(raveshaw, "1") || !campaign_handoff))) return 2;
 	const char *mobius = getenv("A31_HOST_M09_MOBIUS");
+	const bool m09_reload = mobius && !strcmp(mobius, "escort");
 	if (mobius && (stricmp(requested_level_mix, "M09.mix") || campaign_auto ||
-		strcmp(mobius, "1") || !campaign_handoff)) return 2;
+		(m09_reload ? !campaign_resume : strcmp(mobius, "1") || !campaign_handoff))) return 2;
 	const bool live_handoff = rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
@@ -1569,7 +1570,8 @@ int main(int argc, char **argv)
 		const bool watch_rescue = run_rescue && rescue_chain;
 		const bool run_raveshaw = raveshaw && (m08_reload || cycle == 1);
 		const bool save_raveshaw = m08_reload && cycle == 1;
-		const bool run_mobius = mobius && cycle == 1;
+		const bool run_mobius = mobius && (m09_reload || cycle == 1);
+		const bool save_mobius = m09_reload && cycle == 1;
 		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius;
 		do {
 			if (!passed) break;
@@ -2328,14 +2330,16 @@ int main(int argc, char **argv)
 			static M06ChateauProbe chateau_probe;
 			static M07EvacProbe evac_probe;
 			static M08RaveshawProbe raveshaw_probe;
-			M09MobiusProbe mobius_probe;
+			static M09MobiusProbe mobius_probe;
+			const unsigned m09_offset = m09_reload && cycle == 2 ? mobius_probe.saved_frame : 0U;
 			const unsigned m08_offset = m08_reload && cycle == 2 ? raveshaw_probe.saved_frame : 0U;
 			const unsigned evac_offset = evac && campaign_resume && cycle == 2 ? evac_probe.saved_frame : 0U;
 			M06ArrivalObserver arrival_observer(run_chateau && m06_escort);
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_mobius ? 120000U : run_raveshaw ?
+			unsigned target_frames = run_mobius ?
+				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
 				(save_raveshaw ? (m08_midtro_save ? 3500U : 6600U) : 9000U - m08_offset) :
 				run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
 				run_chateau ? (m06_escort ? 37000U : save_chateau ? m06_save_frame : 17500U - m06_offset) :
@@ -2387,8 +2391,9 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
-				if (run_mobius && !mobius_probe.Step(complete_frames, damage_probe.attacker_id)) {
-					Print_Number("m09_failure_frame", complete_frames);
+				if (run_mobius && ((m09_offset && !complete_frames && !mobius_probe.Checkpoint(false)) ||
+					!mobius_probe.Step(m09_offset + complete_frames, damage_probe.attacker_id))) {
+					Print_Number("m09_failure_frame", m09_offset + complete_frames);
 					passed = false;
 					break;
 				}
@@ -2764,7 +2769,11 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
-			if (run_mobius) passed = passed && mobius_probe.Passed(complete_frames);
+			if (save_mobius) {
+				mobius_probe.saved_frame = complete_frames;
+				passed = passed && complete_frames == target_frames && mobius_probe.Checkpoint(true);
+			} else if (run_mobius)
+				passed = passed && mobius_probe.Passed(m09_offset + complete_frames);
 			if (save_raveshaw) {
 				raveshaw_probe.saved_frame = complete_frames;
 				passed = passed && complete_frames == target_frames &&

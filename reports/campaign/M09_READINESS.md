@@ -1,5 +1,31 @@
 # M09 readiness — 2026-10-07
 
+## Dev321 active-escort reload evidence — 2026-12-18
+
+Two isolated ASan/LSan runs saved M09 at frame 7,200 while Mobius was still
+following Havoc through the lab, reloaded the new save in-process, and then
+reached the original surface, evac and victory owners:
+
+- `build/dev321-ci-m09-escort-reload-16-dQLuCa/host.log`
+  (`aeb6885a…79f9`) restored the checkpoint exactly and recorded victory at
+  frame 13,059. Its 718,397-byte save hashes to `8d19b529…0f3e`.
+- `build/dev321-ci-m09-escort-repeat-16-TuF2XS/host.log`
+  (`daaf4b79…5c85`) repeated the exact restoration invariants and recorded
+  victory at frame 14,958. Its independently written save hashes to
+  `7efab19e…18f3`; normal combat/path timing differed between runs.
+
+Before continuing either route, the reload check required Mobius object
+2000010, action 40046, four observers including `M09_Mobius_Follow`, 300
+health, exact saved transform, host route index 19, both containment keys and
+the original 901/902/903 objective state. Both runs then completed through the
+original mission scripts; neither harness sets objectives, sends mission
+events, moves Mobius or calls `Mission_Complete`. No sanitizer marker occurred.
+
+This closes the previously open active-escort host reload check. It remains
+assisted host evidence, not unassisted gameplay, visual, Vita3K or physical
+Vita acceptance. The reload diagnostic ends at M09 victory; the separate
+Dev320 route supplies M09→M10 handoff evidence.
+
 ## Dev320 integrated host evidence — 2026-12-18
 
 Evidence class: assisted original-engine host runtime with ASan and LSan. This
@@ -31,7 +57,7 @@ The separate generic save/reload run
 `build/dev320-ci/m09-generic-save-reload-16-uu04zi/host.log`
 (`cd11a53b…36dc`) wrote and admitted a new isolated M09 save, restored the
 player, and passed both in-process cycles. This is early-state serialization
-evidence only; a save/reload from the active Mobius escort remains open.
+evidence; Dev321 adds the active Mobius-escort boundary.
 
 No successful run contains an AddressSanitizer, LeakSanitizer or UBSan marker.
 No physical Vita was touched and no retail file was modified.

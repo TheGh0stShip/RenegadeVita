@@ -9,8 +9,12 @@ struct M09MobiusProbe : M04RescueProbe {
 	unsigned escort = 0, suit = 0, surface = 0, evac = 0, victory = 0;
 	unsigned route_index = 0, route_frame = 0, post_route_index = 0, post_route_frame = 0;
 	unsigned key_frame = 0, door_frame = 0;
+	unsigned saved_frame = 0, saved_route_index = 0;
 	int relocated_lift_zone = 0;
 	int led_route_zone = 0;
+	int saved_mobius_id = 0, saved_action_id = 0, saved_observer_count = 0;
+	float saved_mobius_health = 0;
+	Vector3 saved_mobius_position;
 	bool route_complete = false, post_route_complete = false;
 	bool key1_collected = false, key2_collected = false, door_entered = false, door_ready = false;
 	bool midtro_control_lost = false;
@@ -555,6 +559,46 @@ struct M09MobiusProbe : M04RescueProbe {
 				mobius->Get_Action()->Is_Acting());
 		}
 		return true;
+	}
+
+	bool Checkpoint(bool saving) {
+		auto *star = CombatManager::Get_The_Star();
+		auto *mobius = Mobius();
+		if (!star || !mobius || star->Is_Dead() || mobius->Is_Dead() || !escort || !suit ||
+			!midtro_control_lost || !key1_collected || !key2_collected || !door_ready ||
+			route_complete || route_index < 16 || route_index >= 41 ||
+			Status(901) != ObjectiveManager::STATUS_ACCOMPLISHED ||
+			Status(902) != ObjectiveManager::STATUS_IS_PENDING ||
+			Status(903) == ObjectiveManager::STATUS_ACCOMPLISHED ||
+			!star->Has_Key(1) || !star->Has_Key(2)) return false;
+
+		Vector3 position;
+		mobius->Get_Position(&position);
+		const int action_id = mobius->Get_Action()->Get_Parameters().ActionID;
+		const int observer_count = mobius->Get_Observers().Count();
+		bool follow_script = false;
+		for (int i = 0; i < observer_count; ++i) {
+			auto *observer = mobius->Get_Observers()[i];
+			follow_script = follow_script || (observer && observer->Get_Name() &&
+				!strcmp(observer->Get_Name(), "M09_Mobius_Follow"));
+		}
+		if (!follow_script || !mobius->Get_Action()->Is_Acting()) return false;
+		if (saving) {
+			saved_route_index = route_index;
+			saved_mobius_id = mobius->Get_ID();
+			saved_action_id = action_id;
+			saved_observer_count = observer_count;
+			saved_mobius_health = mobius->Get_Defense_Object()->Get_Health();
+			saved_mobius_position = position;
+		}
+		const float displacement = (position - saved_mobius_position).Length();
+		printf("a31.m09_escort_checkpoint saving=%d frame=%u route=%u id=%d action=%d observers=%d health=%g displacement=%g follow=%d\n",
+			saving, saved_frame, route_index, mobius->Get_ID(), action_id, observer_count,
+			mobius->Get_Defense_Object()->Get_Health(), displacement, follow_script);
+		return saved_route_index == route_index && saved_mobius_id == mobius->Get_ID() &&
+			saved_action_id == action_id && saved_observer_count == observer_count &&
+			saved_mobius_health == mobius->Get_Defense_Object()->Get_Health() &&
+			displacement <= 0.1f;
 	}
 
 	bool Passed(unsigned frame) {

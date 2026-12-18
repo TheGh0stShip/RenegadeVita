@@ -1,5 +1,41 @@
 # M09 readiness — 2026-10-07
 
+## Dev320 integrated host evidence — 2026-12-18
+
+Evidence class: assisted original-engine host runtime with ASan and LSan. This
+supersedes the older statement below that M09 had never been run, but it does
+not establish unassisted play, visual fidelity, Vita3K behavior or physical
+Vita acceptance. Dev318 remains the latest ARM/Vita3K package and dev306 the
+latest physical baseline.
+
+Two current-route M09→M10 runs completed through original mission ownership:
+
+- `build/dev320-ci/m09-complete-route-leads-16-xdj0cB/host.log`
+  (`5629cc52…fcee4c`) recorded escort start at frame 1,333, suit/midtro at
+  2,085, surface at 13,734, evac at 15,047 and original victory at 15,264.
+- `build/dev320-ci/m09-final-determinism-16-iPK4ID/host.log`
+  (`95cee973…6af9`) repeated the complete current route, recording 43 authored
+  route-zone entries, both real containment-key pickups, the rotating lab door,
+  all three lift rides, surface and evac progression, and original victory at
+  frame 15,536. It then completed the 120,000-frame bounded run, selected
+  `M10.mix`, restored both carried weapons and passed the 600-frame M10 cycle.
+
+The host driver moves only assisted Havoc across authored zones and attacks
+real enemies threatening the escort. It does not teleport Mobius, set objective
+state, send synthetic mission events or call `Mission_Complete`; Mobius remains
+under the original follow/path/lift scripts. `tools/test_m09_mobius_host_contract.py`
+enforces those boundaries and the required route/handoff wiring with four
+passing checks.
+
+The separate generic save/reload run
+`build/dev320-ci/m09-generic-save-reload-16-uu04zi/host.log`
+(`cd11a53b…36dc`) wrote and admitted a new isolated M09 save, restored the
+player, and passed both in-process cycles. This is early-state serialization
+evidence only; a save/reload from the active Mobius escort remains open.
+
+No successful run contains an AddressSanitizer, LeakSanitizer or UBSan marker.
+No physical Vita was touched and no retail file was modified.
+
 Evidence class: source review plus host parsing of retail metadata. Nothing was
 built or run. Host and Vita3K evidence cannot prove physical acceptance, and
 M09 has not been run on the native runtime.

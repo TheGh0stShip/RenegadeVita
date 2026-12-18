@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev320 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Two assisted [M09 routes](campaign/M09_READINESS.md) crossed both containment
+keys, the lab door, three original elevators, suit/midtro, surface and evac,
+then reached M10 with carried inventory under ASan/LSan. A separate fresh M09
+save/reload passed, but active-escort reload and physical/visual evidence remain
+open. Dev318 remains the latest ARM/Vita3K package and dev306 the physical
+baseline. Next exercise an active Mobius-escort checkpoint before moving to
+M10's authored path.
+
 ## Dev319 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

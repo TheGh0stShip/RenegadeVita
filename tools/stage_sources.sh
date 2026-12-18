@@ -112,6 +112,13 @@ find "$rv_upstream/Code/wwui" -maxdepth 1 -type f \
 find "$rv_upstream/Code/Scripts" -maxdepth 1 -type f \
 	\( -iname '*.cpp' -o -iname '*.h' \) -exec cp -t "$rv_stage/scripts/" -- {} +
 
+# Transfer/Windows-backed migrations can surface every upstream source as
+# executable.  Staged C/C++ inputs are data, so normalize their mode to keep
+# the generated tree deterministic across filesystems.
+for rv_dir in "${rv_managed_stage_dirs[@]}"; do
+	find "$rv_stage/$rv_dir" -type f -exec chmod 0644 -- {} +
+done
+
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwbitpack" -p1 < "$rv_root/port/patches/wwbitpack-gcc15.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -2140,6 +2147,11 @@ test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "dc47d61e72
 test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "99a748625796993b94cd358299f7bd6afd9f263724eec3c9cd746cbb67368aec"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-tt-delayed-seats.patch"
+# Match host pointer writes to the original factory ID width.
+test "$(sha256sum "$rv_stage/wwlib/chunkio.h" | cut -d' ' -f1)" = "6e8e53187477a29d9d3f513c14d4e0d3ca4da68f0bc087010940d48021d7d134"
+test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "3b22a02d6cd8b4253c15ec7ab0b9be52d4b95594e7e7fcd4c681334ca33e265a"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-a35-host-save-tokens.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-viseme-range.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

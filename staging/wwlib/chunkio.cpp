@@ -65,6 +65,29 @@
 
 #include "chunkio.h"
 #include <string.h>
+#if defined(RENEGADE_HOST_ABI_TEST)
+#include <unordered_map>
+static std::unordered_map<uintptr_t, uint32> RVHostSavePointerTokens;
+static uint32 RVHostSaveNextPointerToken = 1U;
+
+uint32 RV_Save_Pointer_Token(const void *value)
+{
+	if (value == NULL) return 0U;
+	const uintptr_t address = reinterpret_cast<uintptr_t>(value);
+	std::unordered_map<uintptr_t, uint32>::const_iterator found = RVHostSavePointerTokens.find(address);
+	if (found != RVHostSavePointerTokens.end()) return found->second;
+	const uint32 token = RVHostSaveNextPointerToken++;
+	RVHostSavePointerTokens[address] = token;
+	return token;
+}
+
+static void RV_Reset_Host_Save_Pointer_Tokens(void)
+{
+	RVHostSavePointerTokens.clear();
+	RVHostSaveNextPointerToken = 1U;
+}
+#endif
+
 #include <assert.h>
 #include "wwdebug.h"
 
@@ -91,6 +114,10 @@ ChunkSaveClass::ChunkSaveClass(FileClass * file) :
 {
 	memset(PositionStack,0,sizeof(PositionStack));
 	memset(HeaderStack,0,sizeof(HeaderStack));
+#if defined(RENEGADE_HOST_ABI_TEST)
+	RV_Reset_Host_Save_Pointer_Tokens();
+#endif
+
 	memset(&MCHeader,0,sizeof(MCHeader));
 }
 

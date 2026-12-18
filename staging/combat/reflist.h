@@ -155,7 +155,7 @@ enum	{
 template<class T>
 bool	ReferenceableClass<T>::Save( ChunkSaveClass & csave )
 {
-	uint32 ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
+	uint32 ptr_token = RV_Save_Pointer_Token(this);
 	csave.Begin_Chunk( CHUNKID_REF_VARIABLES );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_PTR, ptr_token );
 	csave.End_Chunk();

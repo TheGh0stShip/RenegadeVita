@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev293 · 2026-12-17
+
+Restore host-verifiable four-byte campaign save identities across all twelve
+retail campaign maps. Each map passed a fresh run, save, teardown, reload and
+resumed run; all 697 ARM steps and Vita3K install verification passed. See
+[DEV293_HOST_SAVE_RELOAD.md](DEV293_HOST_SAVE_RELOAD.md). Leak-enabled
+sanitizer acceptance remains pending under Astra. Dev287 remains the public
+release and dev285 remains the latest physical run.
+
 ## Dev292 · 2026-12-17
 
 Release Sakura’s weapons and restore Practice dialog input on the host. See [DEV292_SAKURA_AND_PRACTICE.md](DEV292_SAKURA_AND_PRACTICE.md). Dev287 remains the public release. Dev285 remains the latest physical run.

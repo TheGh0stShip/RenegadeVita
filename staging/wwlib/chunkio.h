@@ -300,10 +300,37 @@ private:
 **	WRITE_MICRO_CHUNK(csave,PHYSGRID_VARIABLE_BASEVISID,BaseVisId);
 **	csave.End_Chunk();
 */
+#if defined(RENEGADE_HOST_ABI_TEST)
+uint32 RV_Save_Pointer_Token(const void *value);
+#else
+inline uint32 RV_Save_Pointer_Token(const void *value)
+{
+	return static_cast<uint32>(reinterpret_cast<uintptr_t>(value));
+}
+#endif
+
+#if defined(RENEGADE_HOST_ABI_TEST)
+// The retail readers and the original factory remapper consume 32-bit IDs.
+// Preserve non-pointer fields, including arrays, at their original byte size.
+template<class T> inline void RV_Write_Micro_Chunk_Value(ChunkSaveClass &csave, const T &value)
+{
+	csave.Write(&value, sizeof(value));
+}
+template<class T> inline void RV_Write_Micro_Chunk_Value(ChunkSaveClass &csave, T *const &value)
+{
+	const uint32 token = RV_Save_Pointer_Token(value);
+	csave.Write(&token, sizeof(token));
+}
+#define WRITE_MICRO_CHUNK(csave,id,var) { \
+	csave.Begin_Micro_Chunk(id); \
+	RV_Write_Micro_Chunk_Value(csave, var); \
+	csave.End_Micro_Chunk(); }
+#else
 #define WRITE_MICRO_CHUNK(csave,id,var) { \
 	csave.Begin_Micro_Chunk(id); \
 	csave.Write(&var,sizeof(var)); \
 	csave.End_Micro_Chunk(); }
+#endif
 
 #define WRITE_SAFE_MICRO_CHUNK(csave,id,var,type) { \
 	csave.Begin_Micro_Chunk(id);		\
@@ -443,9 +470,15 @@ template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T
 /*
 ** These load macros make it easier to add extra code to a specifc case
 */
+#if defined(RENEGADE_HOST_ABI_TEST)
+#define LOAD_MICRO_CHUNK(cload,var) \
+	RV_Read_Micro_Chunk_Value(cload, var);
+#else
 #define LOAD_MICRO_CHUNK(cload,var)						\
 	cload.Read(&var,sizeof(var)); \
 
+
+#endif
 #define LOAD_MICRO_CHUNK_WWSTRING(cload,var)		\
 	cload.Read(var.Get_Buffer(cload.Cur_Micro_Chunk_Length()),cload.Cur_Micro_Chunk_Length());	\
 

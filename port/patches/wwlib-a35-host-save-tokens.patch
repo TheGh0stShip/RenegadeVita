@@ -1,0 +1,211 @@
+--- a/wwlib/chunkio.h
++++ b/wwlib/chunkio.h
+@@ -302,0 +303,26 @@
++#if defined(RENEGADE_HOST_ABI_TEST)
++uint32 RV_Save_Pointer_Token(const void *value);
++#else
++inline uint32 RV_Save_Pointer_Token(const void *value)
++{
++	return static_cast<uint32>(reinterpret_cast<uintptr_t>(value));
++}
++#endif
++
++#if defined(RENEGADE_HOST_ABI_TEST)
++// The retail readers and the original factory remapper consume 32-bit IDs.
++// Preserve non-pointer fields, including arrays, at their original byte size.
++template<class T> inline void RV_Write_Micro_Chunk_Value(ChunkSaveClass &csave, const T &value)
++{
++	csave.Write(&value, sizeof(value));
++}
++template<class T> inline void RV_Write_Micro_Chunk_Value(ChunkSaveClass &csave, T *const &value)
++{
++	const uint32 token = RV_Save_Pointer_Token(value);
++	csave.Write(&token, sizeof(token));
++}
++#define WRITE_MICRO_CHUNK(csave,id,var) { \
++	csave.Begin_Micro_Chunk(id); \
++	RV_Write_Micro_Chunk_Value(csave, var); \
++	csave.End_Micro_Chunk(); }
++#else
+@@ -306,0 +333,1 @@
++#endif
+@@ -364,2 +392,6 @@
++#if defined(RENEGADE_HOST_ABI_TEST)
++#define LOAD_MICRO_CHUNK(cload,var) \
++	RV_Read_Micro_Chunk_Value(cload, var);
++#else
+ #define LOAD_MICRO_CHUNK(cload,var)						\
+ 	cload.Read(&var,sizeof(var)); \
+@@ -366,0 +399,2 @@
++
++#endif
+--- a/wwlib/chunkio.cpp
++++ b/wwlib/chunkio.cpp
+@@ -67,0 +68,23 @@
++#if defined(RENEGADE_HOST_ABI_TEST)
++#include <unordered_map>
++static std::unordered_map<uintptr_t, uint32> RVHostSavePointerTokens;
++static uint32 RVHostSaveNextPointerToken = 1U;
++
++uint32 RV_Save_Pointer_Token(const void *value)
++{
++	if (value == NULL) return 0U;
++	const uintptr_t address = reinterpret_cast<uintptr_t>(value);
++	std::unordered_map<uintptr_t, uint32>::const_iterator found = RVHostSavePointerTokens.find(address);
++	if (found != RVHostSavePointerTokens.end()) return found->second;
++	const uint32 token = RVHostSaveNextPointerToken++;
++	RVHostSavePointerTokens[address] = token;
++	return token;
++}
++
++static void RV_Reset_Host_Save_Pointer_Tokens(void)
++{
++	RVHostSavePointerTokens.clear();
++	RVHostSaveNextPointerToken = 1U;
++}
++#endif
++
+@@ -93,0 +123,4 @@
++#if defined(RENEGADE_HOST_ABI_TEST)
++	RV_Reset_Host_Save_Pointer_Tokens();
++#endif
++
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -672,1 +672,6 @@
+-		csave.Write( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
++#if defined(RENEGADE_HOST_ABI_TEST)
++		for (int seat = 0; seat < num_seats; ++seat)
++			RV_Write_Micro_Chunk_Value(csave, SeatOccupants[seat]);
++#else
++		csave.Write( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
++#endif
+--- a/wwsaveload/persistfactory.h
++++ b/wwsaveload/persistfactory.h
+@@ -157,3 +157,3 @@
+ {
+-	uint32 objptr = static_cast<uint32>(reinterpret_cast<uintptr_t>(obj));
++	uint32 objptr = RV_Save_Pointer_Token(obj);
+ 	csave.Begin_Chunk(SIMPLEFACTORY_CHUNKID_OBJPOINTER);
+--- a/wwsaveload/PersistFactory.h
++++ b/wwsaveload/PersistFactory.h
+@@ -157,3 +157,3 @@
+ {
+-	uint32 objptr = static_cast<uint32>(reinterpret_cast<uintptr_t>(obj));
++	uint32 objptr = RV_Save_Pointer_Token(obj);
+ 	csave.Begin_Chunk(SIMPLEFACTORY_CHUNKID_OBJPOINTER);
+--- a/combat/reflist.cpp
++++ b/combat/reflist.cpp
+@@ -45,4 +45,3 @@
+ {
+-	uint32 target_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>(ReferenceTarget));
++	uint32 target_token = RV_Save_Pointer_Token(ReferenceTarget);
+ 	csave.Begin_Chunk( CHUNKID_REF_VARIABLES );
+--- a/combat/reflist.h
++++ b/combat/reflist.h
+@@ -157,3 +157,3 @@
+ {
+-	uint32 ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++	uint32 ptr_token = RV_Save_Pointer_Token(this);
+ 	csave.Begin_Chunk( CHUNKID_REF_VARIABLES );
+--- a/wwphys/Path.cpp
++++ b/wwphys/Path.cpp
+@@ -1495,3 +1495,3 @@
+ 		
+-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
+ 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR,					this_ptr_token);
+--- a/wwphys/PathfindPortal.cpp
++++ b/wwphys/PathfindPortal.cpp
+@@ -96,3 +96,3 @@
+ 		
+-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
+ 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR, this_ptr_token);
+@@ -186,6 +186,4 @@
+ {		
+-	uint32 exit_portal_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>(m_ExitPortal));
+-	uint32 enter_portal_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>(m_EnterPortal));
++	uint32 exit_portal_token = RV_Save_Pointer_Token(m_ExitPortal);
++	uint32 enter_portal_token = RV_Save_Pointer_Token(m_EnterPortal);
+ 
+--- a/wwphys/movephys.cpp
++++ b/wwphys/movephys.cpp
+@@ -418,4 +418,3 @@
+ 	if (Controller != NULL) {
+-		uint32 controller_token = static_cast<uint32>(
+-			reinterpret_cast<uintptr_t>(Controller));
++		uint32 controller_token = RV_Save_Pointer_Token(Controller);
+ 		WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_CONTROLLER,controller_token);
+@@ -423,4 +422,3 @@
+ 	if (Carrier != NULL) {
+-		uint32 carrier_token = static_cast<uint32>(
+-			reinterpret_cast<uintptr_t>(Carrier));
++		uint32 carrier_token = RV_Save_Pointer_Token(Carrier);
+ 		WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_CARRIER,carrier_token);
+--- a/wwphys/pathsolve.cpp
++++ b/wwphys/pathsolve.cpp
+@@ -1848,7 +1848,5 @@
+ {
+-	uint32 start_sector_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>(m_StartSector));
+-	uint32 dest_sector_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>(m_DestSector));
+-	uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++	uint32 start_sector_token = RV_Save_Pointer_Token(m_StartSector);
++	uint32 dest_sector_token = RV_Save_Pointer_Token(m_DestSector);
++	uint32 this_ptr_token = RV_Save_Pointer_Token(this);
+ 
+--- a/wwphys/phys.cpp
++++ b/wwphys/phys.cpp
+@@ -520,8 +520,5 @@
+ {
+-	uint32 cullable_ptr_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>((CullableClass *)this));
+-	uint32 widgetuser_ptr_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>((WidgetUserClass *)this));
+-	uint32 editable_ptr_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>((EditableClass *)this));
++	uint32 cullable_ptr_token = RV_Save_Pointer_Token((CullableClass *)this);
++	uint32 widgetuser_ptr_token = RV_Save_Pointer_Token((WidgetUserClass *)this);
++	uint32 editable_ptr_token = RV_Save_Pointer_Token((EditableClass *)this);
+ 
+--- a/wwphys/pscene_saveload.cpp
++++ b/wwphys/pscene_saveload.cpp
+@@ -729,4 +729,3 @@
+ 			csave.Begin_Chunk(PSCENE_DD_CHUNK_STATIC_OLD_PTR);
+-			uint32 old_ptr_token = static_cast<uint32>(
+-				reinterpret_cast<uintptr_t>(it.Peek_Obj()));
++			uint32 old_ptr_token = RV_Save_Pointer_Token(it.Peek_Obj());
+ 			csave.Write(&old_ptr_token,sizeof(old_ptr_token));
+--- a/wwphys/rbody.cpp
++++ b/wwphys/rbody.cpp
+@@ -2101,4 +2101,3 @@
+ 	
+-	uint32 ode_ptr_token = static_cast<uint32>(
+-		reinterpret_cast<uintptr_t>((ODESystemClass *)this));
++	uint32 ode_ptr_token = RV_Save_Pointer_Token((ODESystemClass *)this);
+ 	csave.Begin_Chunk(RBODY_CHUNK_VARIABLES);
+--- a/wwphys/waypath.cpp
++++ b/wwphys/waypath.cpp
+@@ -207,3 +207,3 @@
+ 				
+-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
+ 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR,	this_ptr_token);
+@@ -217,4 +217,3 @@
+ 		for (int index = 0; index < m_Waypoints.Count (); index ++) {
+-			uint32 waypoint_token = static_cast<uint32>(
+-				reinterpret_cast<uintptr_t>(m_Waypoints[index]));
++			uint32 waypoint_token = RV_Save_Pointer_Token(m_Waypoints[index]);
+ 			WRITE_MICRO_CHUNK (csave, VARID_WAYPOINT_PTR, waypoint_token);
+--- a/wwphys/waypoint.cpp
++++ b/wwphys/waypoint.cpp
+@@ -146,3 +146,3 @@
+ 				
+-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
++		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
+ 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR,		this_ptr_token);

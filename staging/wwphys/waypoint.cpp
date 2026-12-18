@@ -144,7 +144,7 @@ WaypointClass::Save (ChunkSaveClass &csave)
 {
 	csave.Begin_Chunk (CHUNKID_VARIABLES);
 				
-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
+		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR,		this_ptr_token);
 		WRITE_MICRO_CHUNK (csave, VARID_FLAGS,			m_Flags);		
 		WRITE_MICRO_CHUNK (csave, VARID_POSITION,		m_Position);		

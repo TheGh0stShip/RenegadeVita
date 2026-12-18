@@ -727,8 +727,7 @@ void PhysicsSceneClass::Save_Static_Object_States(ChunkSaveClass & csave)
 			csave.End_Chunk();
 
 			csave.Begin_Chunk(PSCENE_DD_CHUNK_STATIC_OLD_PTR);
-			uint32 old_ptr_token = static_cast<uint32>(
-				reinterpret_cast<uintptr_t>(it.Peek_Obj()));
+			uint32 old_ptr_token = RV_Save_Pointer_Token(it.Peek_Obj());
 			csave.Write(&old_ptr_token,sizeof(old_ptr_token));
 			csave.End_Chunk();
 

@@ -2099,8 +2099,7 @@ bool RigidBodyClass::Save (ChunkSaveClass &csave)
 	if (!MoveablePhysClass::Save(csave)) csave.Report_Error();
 	csave.End_Chunk();
 	
-	uint32 ode_ptr_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>((ODESystemClass *)this));
+	uint32 ode_ptr_token = RV_Save_Pointer_Token((ODESystemClass *)this);
 	csave.Begin_Chunk(RBODY_CHUNK_VARIABLES);
 	WRITE_MICRO_CHUNK(csave,RBODY_VARIABLE_ODESYSTEM_PTR,ode_ptr_token);
 	WRITE_MICRO_CHUNK(csave,RBODY_VARIABLE_IBODY,IBody);

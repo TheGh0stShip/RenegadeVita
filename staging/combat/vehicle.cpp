@@ -669,7 +669,12 @@ bool	VehicleGameObj::Save( ChunkSaveClass & csave )
 
 	if ( num_seats != 0 ) {
 		csave.Begin_Chunk( CHUNKID_SEAT_LIST );
+#if defined(RENEGADE_HOST_ABI_TEST)
+		for (int seat = 0; seat < num_seats; ++seat)
+			RV_Write_Micro_Chunk_Value(csave, SeatOccupants[seat]);
+#else
 		csave.Write( &SeatOccupants[0], num_seats * sizeof( SeatOccupants[0] ) );
+#endif
 		csave.End_Chunk();
 	}
 

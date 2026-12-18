@@ -43,8 +43,7 @@
 
 bool	ReferencerClass::Save( ChunkSaveClass & csave )
 {
-	uint32 target_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>(ReferenceTarget));
+	uint32 target_token = RV_Save_Pointer_Token(ReferenceTarget);
 	csave.Begin_Chunk( CHUNKID_REF_VARIABLES );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_TARGET, target_token );
 	csave.End_Chunk();

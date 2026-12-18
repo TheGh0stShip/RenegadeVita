@@ -94,7 +94,7 @@ PathfindPortalClass::Save (ChunkSaveClass &csave)
 		WRITE_MICRO_CHUNK (csave, VARID_DEST_SECTOR2,	m_DestSector2);
 		WRITE_MICRO_CHUNK (csave, VARID_ID,					m_ID);		
 		
-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
+		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR, this_ptr_token);
 
 	csave.End_Chunk ();
@@ -184,10 +184,8 @@ PathfindPortalClass::Load_Variables (ChunkLoadClass &cload)
 bool
 PathfindActionPortalClass::Save (ChunkSaveClass &csave)
 {		
-	uint32 exit_portal_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>(m_ExitPortal));
-	uint32 enter_portal_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>(m_EnterPortal));
+	uint32 exit_portal_token = RV_Save_Pointer_Token(m_ExitPortal);
+	uint32 enter_portal_token = RV_Save_Pointer_Token(m_EnterPortal);
 
 	//
 	//	Save the parent to its own chunk

@@ -30,6 +30,8 @@
 #include "chunkio.h"
 #include "combat.h"
 #include "combatgmode.h"
+#include "savegame.h"
+#include "commandosaveload.h"
 #include "conversationmgr.h"
 #include "pscene.h"
 #include "cnetwork.h"
@@ -1106,6 +1108,8 @@ int main(int argc, char **argv)
 	if (argc == 2 && strcmp(argv[1], "--tt-defense-selftest") == 0)
 		return Validate_TT_Defense();
 	static unsigned interactive_cycle = 0;
+	static int saved_player_id = 0;
+	static Vector3 saved_position(0, 0, 0);
 	if (argc == 2 && strcmp(argv[1], "--network-selftest") == 0)
 		return Validate_Original_WWNet_Packets();
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -1198,13 +1202,18 @@ int main(int argc, char **argv)
 	const bool m01_save_replay = argc == 7 &&
 		strcmp(level_mix, "M01.mix") == 0 &&
 		strcmp(argv[6], "M01_SAVE_REPLAY") == 0;
+	const bool campaign_resume = argc == 7 && strcmp(argv[6], "CAMPAIGN_RESUME") == 0 &&
+		strlen(level_mix) == 7 && level_mix[0] == 'M' && !strcmp(level_mix + 3, ".mix") &&
+		((level_mix[1] == '0' && level_mix[2] >= '1' && level_mix[2] <= '9') ||
+		 (level_mix[1] == '1' && (level_mix[2] == '0' || level_mix[2] == '1' || level_mix[2] == '3')));
+	const char *resume_path = "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
 	const bool skirmish_smoke = argc == 7 && (strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
-	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke) return 2;
+	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume) return 2;
 #ifndef __vita__
-	HostFixedSimulationClock = m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+	HostFixedSimulationClock = campaign_resume || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
 		char *end = NULL;
@@ -1717,16 +1726,35 @@ int main(int argc, char **argv)
 			CombatManager::Pre_Load_Level(false);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
 			Stage("combat_load");
-			CombatManager::Load_Level_Threaded(m13_save_replay ? "save\\savegame05.sav" :
+			CombatManager::Load_Level_Threaded(campaign_resume && cycle == 2U ? resume_path :
+				m13_save_replay ? "save\\savegame05.sav" :
 				m01_save_replay ? "save\\savegame04.sav" : level_mix, false);
 			while (!CombatManager::Is_Load_Level_Complete()) {
 				if (remote_smoke) { cNetwork::Update(); usleep(1000); }
 			}
 			Stage("post_load_processing");
+			if (campaign_resume && cycle == 2U && SaveLoadSystemClass::Has_Reported_Load_Failure()) {
+				Print("campaign_resume_factory_failure", true);
+				NetworkObjectMgrClass::Set_Is_Level_Loading(false);
+				passed = false;
+				level_loaded = true;
+				break;
+			}
 			SaveLoadSystemClass::Post_Load_Processing(remote_smoke ? &cNetwork::Update : NULL);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(false);
 			Stage("combat_postload");
 			CombatManager::Post_Load_Level();
+			if (campaign_resume && cycle == 2U) {
+				// Check the restored player before cGod can create a replacement.
+				SoldierGameObj *restored = CombatManager::Get_The_Star();
+				Vector3 position(0, 0, 0);
+				if (restored && restored->Peek_Human_Phys()) restored->Get_Position(&position);
+				const bool loaded = !stricmp(SaveGameManager::Get_Current_Game_Filename(), resume_path) &&
+					restored && restored->Peek_Human_Phys() && restored->Get_ID() == saved_player_id &&
+					(position - saved_position).Length2() < 0.0001f;
+				Print("campaign_resume_loaded", loaded);
+				if (!loaded) { passed = false; level_loaded = true; break; }
+			}
 			if (remote_smoke) {
 				CombatGameModeClass::Vita_Finalize_Loaded_Level(nullptr, true);
 				radar_initialized = true;
@@ -1893,9 +1921,9 @@ int main(int argc, char **argv)
 				passed = false; break;
 			}
 
-			Stage("hardware_equivalent_120_frame_loop");
+			Stage(campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
-			const unsigned target_frames = m13_intro_smoke ? 5000U :
+			const unsigned target_frames = campaign_resume ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
 				m01_intro_smoke ? 1800U : 120U;
@@ -2061,6 +2089,21 @@ int main(int argc, char **argv)
 				CombatManager::Get_Scene() != NULL &&
 				CombatManager::Get_Camera() != NULL &&
 				CombatManager::Get_The_Star() != NULL;
+			if (passed && campaign_resume && cycle == 1U) {
+				FileClass *file = root_factory.Get_File(resume_path);
+				const bool unused = file && !file->Is_Available();
+				if (file) root_factory.Return_File(file);
+				if (!unused) { passed = false; break; }
+				Stage("campaign_resume_write");
+				saved_player_id = CombatManager::Get_The_Star()->Get_ID();
+				CombatManager::Get_The_Star()->Get_Position(&saved_position);
+				SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
+				StringClass map;
+				passed = SaveGameManager::Last_Save_Write_Succeeded() &&
+					SaveGameManager::Peek_Map_Name(resume_path, map) &&
+					!stricmp(map, SaveGameManager::Get_Map_Filename());
+				Print("campaign_resume_written", passed);
+			}
 			if (m13_intro_smoke) {
 				const bool intro_passed = cinematic_probe.Validate();
 				Print("m13_intro_scripted_actor_contract", intro_passed);

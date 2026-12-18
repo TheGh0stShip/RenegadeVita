@@ -1846,11 +1846,9 @@ PathSolveClass::Get_Volumes
 void
 PathSolveClass::Save (ChunkSaveClass &csave)
 {
-	uint32 start_sector_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>(m_StartSector));
-	uint32 dest_sector_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>(m_DestSector));
-	uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
+	uint32 start_sector_token = RV_Save_Pointer_Token(m_StartSector);
+	uint32 dest_sector_token = RV_Save_Pointer_Token(m_DestSector);
+	uint32 this_ptr_token = RV_Save_Pointer_Token(this);
 
 	csave.Begin_Chunk (CHUNKID_VARIABLES);
 

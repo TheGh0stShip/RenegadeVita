@@ -1,4 +1,36 @@
 {
+  "dev293_20261217": {
+    "candidate": "A3.5-dev293",
+    "arm_steps": 697,
+    "canonical_tests": {
+      "primary_passed": 555,
+      "supplemental_passed": 26,
+      "skipped": 0
+    },
+    "focused_tests": 66,
+    "host_selftests": 20,
+    "campaign_save_reload_maps": 12,
+    "campaign_save_reload_cycles": 24,
+    "campaign_save_reload_frames": 14400,
+    "original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "compile_commands_sha256": "f46434ba51aefd19748889f38c3de629ea83e43142a85d278bbee91f67ef8990",
+    "patch_inventory_sha256": "fe18b71979a375cf7f95d74e33bf569d11603d735300be6912add81b86f5eead",
+    "self_sha256": "31b0973dc1c8ad3c6d4db181dd177f9d8dbaf0d91e9d4227d5e9f511180a545e",
+    "script_link_sha256": "869e7e1b849f0f1824c6c6e94146d25d6158d857c0e9eb6c4136bcc1ecf44d13",
+    "elf_sha256": "f42685e46264dc84b19b7f4689b12ebbb4b1c7a2939f08423cadcb0870d6ef51",
+    "map_sha256": "721eb56d2a1081a038304408a82d073116e12167c70060b8920ba598a3a17f91",
+    "vpk_sha256": "ae659a85923182537c382afa450b1057af9d75e856e9f39de3d1970a4d46674f",
+    "manifest": "A3.5-dev293-SHA256SUMS.txt",
+    "manifest_verified": 18,
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical": "NO_DEPLOYMENT",
+    "physical_acceptance": false,
+    "leak_sanitizer": "PENDING_ASTRA_DAYBREAK_PTRACE_LIMIT",
+    "campaign_report": "reports/DEV293_HOST_SAVE_RELOAD.md",
+    "content_gates": "6/10",
+    "current_evidence_gates": "7/10"
+  },
   "dev292_20261217": {
     "candidate": "A3.5-dev292",
     "arm_steps": 697,

@@ -518,12 +518,9 @@ void PhysClass::Pop_Effects(RenderInfoClass & rinfo)
 
 bool PhysClass::Save (ChunkSaveClass &csave)
 {
-	uint32 cullable_ptr_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>((CullableClass *)this));
-	uint32 widgetuser_ptr_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>((WidgetUserClass *)this));
-	uint32 editable_ptr_token = static_cast<uint32>(
-		reinterpret_cast<uintptr_t>((EditableClass *)this));
+	uint32 cullable_ptr_token = RV_Save_Pointer_Token((CullableClass *)this);
+	uint32 widgetuser_ptr_token = RV_Save_Pointer_Token((WidgetUserClass *)this);
+	uint32 editable_ptr_token = RV_Save_Pointer_Token((EditableClass *)this);
 
 	csave.Begin_Chunk(PHYS_CHUNK_VARIABLES);
 	// (gth) not saving observer pointers any more!

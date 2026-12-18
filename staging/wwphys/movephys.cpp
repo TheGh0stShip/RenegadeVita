@@ -416,13 +416,11 @@ bool MoveablePhysClass::Save(ChunkSaveClass &csave)
 	WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_GRAVSCALE,GravScale);
 	WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_ELASTICITY,Elasticity);
 	if (Controller != NULL) {
-		uint32 controller_token = static_cast<uint32>(
-			reinterpret_cast<uintptr_t>(Controller));
+		uint32 controller_token = RV_Save_Pointer_Token(Controller);
 		WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_CONTROLLER,controller_token);
 	}
 	if (Carrier != NULL) {
-		uint32 carrier_token = static_cast<uint32>(
-			reinterpret_cast<uintptr_t>(Carrier));
+		uint32 carrier_token = RV_Save_Pointer_Token(Carrier);
 		WRITE_MICRO_CHUNK(csave,MOVEABLE_VARIABLE_CARRIER,carrier_token);
 	}
 	csave.End_Chunk();

@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev293 candidate · 2026-12-17
+
+Restore host-verifiable retail-width campaign saves without changing Vita wire semantics. The 64-bit host now assigns deterministic 32-bit tokens to pointer identities, uses the same token for factories and references, and retains native four-byte pointer behavior on Vita. The migrated staging tree also normalizes source-file modes.
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+All twelve retail campaign entries (M01–M11 and M13) completed a fresh 600-frame run, wrote a new isolated save, reloaded it, restored the player, completed another 600 frames and tore down with ASan enabled. All exits were zero. 66 focused checks and 20 host self-tests passed. Canonical validation passed 555 primary and 26 supplemental checks; all 697 ARM steps and the 18-entry package manifest passed. Vita3K installed SELF `31b0973d…0a545e` and verified it without launch. VPK `ae659a85…46674f`; ELF `f42685e4…6ef51`. Daybreak's traced execution wrapper prevents LeakSanitizer completion, so leak-enabled acceptance remains pending under Astra. No physical deployment.
+
 ## Dev292 · 2026-12-17
 
 Release Sakura’s weapons and restore Practice dialog input on the host. See [DEV292_SAKURA_AND_PRACTICE.md](DEV292_SAKURA_AND_PRACTICE.md). Dev287 remains the public release. Dev285 remains the latest physical run.

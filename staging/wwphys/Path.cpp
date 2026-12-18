@@ -1493,7 +1493,7 @@ PathClass::Save (ChunkSaveClass &csave)
 		WRITE_MICRO_CHUNK (csave, VARID_ISLOOPING,				m_IsLooping);
 		WRITE_MICRO_CHUNK (csave, VARID_TOTAL_DIST,				m_TotalDist);
 		
-		uint32 this_ptr_token = static_cast<uint32>(reinterpret_cast<uintptr_t>(this));
+		uint32 this_ptr_token = RV_Save_Pointer_Token(this);
 		WRITE_MICRO_CHUNK (csave, VARID_OLD_PTR,					this_ptr_token);
 
 		//

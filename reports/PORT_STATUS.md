@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Dev315 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+Two assisted [M05 checkpoint runs](campaign/M05_READINESS.md) preserved
+Hotwire and Deadeye rescues and completed Patch's briefing and the cathedral
+battle after reload. Standard M05 reload passed. Dev312 remains the latest
+ARM package and dev306 the physical baseline. Next test Town Square and
+Gunner's departure through the original mid-mission cinematic.
+
 ## Dev314 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

@@ -1,4 +1,39 @@
-# M05 campaign readiness (source and retail-metadata review)
+# M05 campaign readiness
+
+## Dev315 assisted host checkpoint · 2026-12-18
+
+Run the sanitized interactive host with isolated user, cache and mod
+directories, `M05.mix CAMPAIGN_RESUME`, `A31_HOST_M05_CATHEDRAL=1`,
+`A31_HOST_REPLAY_FRAME_MS=16` and `A31_HOST_RESUME_DAMAGE=1`.
+The diagnostic positions Havoc, selects the HUD target and presses Action.
+It supplies lethal damage to cathedral enemies. It never sets objectives,
+spawns reinforcements, refills health or issues mission success.
+
+The host contacted Hotwire (100002), entered zone 1400487 and contacted
+Deadeye (100004). Both rescues were complete before saving and at victory.
+Zone 100046 triggered Patch's radio message. Havoc contacted Patch (100006)
+at frame 4000. At frame 4050 the first Apache existed, objective 504 was
+pending and 506 was absent. After reload, 504 was complete by frame 450
+and 506 was pending by frame 600. Two Apaches, three mobile artillery
+vehicles and eight infantry were targeted. The original controller reported
+success with both objectives complete after 1,891 post-load frames.
+
+The initial test stopped after targeting one infantryman. Filtering out
+dead soldiers and the transports sharing the infantry observer let the
+test follow successive drops. No mission code changed.
+
+The host binary SHA-256 was
+`4489dd71b90559343b3952538532ea78fecde56f128e126b4e85073072027b3a`.
+The run log is `build/dev315-ci/clean-chain-16-onTrnW/host.log`.
+A repeat reached success at the same frame. The standard M05 reload also
+passed with the scenario disabled. Both logs are under `build/dev315-ci/`
+in `clean-repeat-16-ISEmvh` and `clean-standard-16-IUirz3` respectively.
+All three runs exited zero without sanitizer findings.
+
+Town Square, Gunner, continuous traversal, M06 transition from this win
+and physical Vita play remain unverified by this diagnostic.
+
+## Original source and retail metadata review
 
 Evidence class: source inspection and a read-only host audit of user-owned
 retail metadata. No build, emulator or physical Vita run. Nothing here proves
@@ -25,7 +60,10 @@ handles them the same way, and they fail without crashing.
    503 (`:378`).
 2. Rescue objectives:
    - 503 Hotwire: `M05_DEAD6_Engineer`, object 100002, completes at `:912`.
-   - 501 Gunner: `M05_DEAD6_Rocket_Soldier`, object 100003, completes at `:1196`.
+   - 501 Gunner: `M05_DEAD6_Rocket_Soldier`, object 100003. After Town
+     Square, the third poke state starts `X5M_MIDTRO_A.txt`. Its retail
+     frame 215 sends 501/1 to 100001. The 300003 conversation start is
+     commented out, so its completion handler is not the active path.
    - 502 Deadeye: `M05_DEAD6_MiniGunner`, object 100004, completes at `:1281`.
 
    These are not required for success. If any of these characters dies, the

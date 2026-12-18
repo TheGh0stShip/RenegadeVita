@@ -151,6 +151,7 @@
 #include "m03_gunboat_probe.h"
 #include "m04_sabotage_probe.h"
 #include "m04_rescue_probe.h"
+#include "m05_cathedral_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1380,6 +1381,8 @@ int main(int argc, char **argv)
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
 	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
+	const bool cathedral = getenv("A31_HOST_M05_CATHEDRAL") != nullptr;
+	if (cathedral && (!campaign_resume || campaign_auto || stricmp(requested_level_mix, "M05.mix"))) return 2;
 	const bool rescue_chain = rescue && !strcmp(getenv("A31_HOST_M04_RESCUE"), "chain");
 	if (rescue && !rescue_chain && strcmp(getenv("A31_HOST_M04_RESCUE"), "1")) return 2;
 	const bool rescue_handoff = rescue_chain && campaign_handoff;
@@ -1966,7 +1969,7 @@ int main(int argc, char **argv)
 				factory_list.Return_File(level_ldd);
 			}
 			Stage("combat_preload");
-			if (campaign_restart || watch_rescue) A31_Interactive_Begin_Mission_Completion_Observation();
+			if (campaign_restart || watch_rescue || cathedral) A31_Interactive_Begin_Mission_Completion_Observation();
 			if (remote_smoke || practice_round || campaign_restart)
 				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
@@ -2270,9 +2273,11 @@ int main(int argc, char **argv)
 			M03CannonProbe cannon_probe;
 			M04SabotageProbe sabotage_probe;
 			M04RescueProbe rescue_probe;
+			M05CathedralProbe cathedral_probe;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
+			unsigned target_frames = cathedral ? (cycle == 1 ? 4050U : 5000U) :
+				watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
 				run_rescue && cycle == 2 ? 70000U / HostReplayFrameMilliseconds :
 				sabotage && cycle == 1U && !strcmp(sabotage, "missile") ?
 				210U + 10000U / HostReplayFrameMilliseconds :
@@ -2320,6 +2325,11 @@ int main(int argc, char **argv)
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
 				const bool second_phase = rescue_handoff && complete_frames >= 1850U;
+				if (cathedral && !cathedral_probe.Step(cycle, complete_frames)) {
+					Print_Number("m05_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (run_rescue && !rescue_probe.Step(second_phase ? 2 : cycle,
 					second_phase ? complete_frames - 1850U : complete_frames,
 					rescue_handoff ? (second_phase ? 10200U : 1850U) : target_frames, rescue_chain)) {
@@ -2387,6 +2397,10 @@ int main(int argc, char **argv)
 					break;
 				}
 				// Finish rendering the win frame and let the campaign consume it.
+				if (cathedral) {
+					auto result = A31_Interactive_Get_Mission_Completion_State();
+					if (result.completion_observed || result.star_killed_observed) target_frames = complete_frames + 1U;
+				}
 				if (watch_rescue && rescue_probe.success) target_frames = complete_frames + 1U;
 				if (test_cannon && !cannon_probe.Observe(complete_frames, direct_cannon, complete_frames + 1U == target_frames, follow_boat)) {
 					Print("m03_cannon_withdrawal", false);
@@ -2656,6 +2670,18 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (cathedral) {
+				auto result = A31_Interactive_Get_Mission_Completion_State();
+				const int contact = cathedral_probe.Status(504), battle = cathedral_probe.Status(506);
+				printf("a31.cathedral_end cycle=%u frames=%u contact=%d battle=%d success=%d killed=%d\n",
+					cycle, complete_frames, contact, battle, result.mission_succeeded, result.star_killed_observed);
+				passed = passed && !result.star_killed_observed && result.completion_observed == (cycle == 2) &&
+					cathedral_probe.Rescued() &&
+					(cycle == 1 ? contact == ObjectiveManager::STATUS_IS_PENDING && battle == -1 &&
+					cathedral_probe.Find("M05_Cathedral_Apache") != nullptr :
+					result.mission_succeeded && contact == ObjectiveManager::STATUS_ACCOMPLISHED &&
+					battle == ObjectiveManager::STATUS_ACCOMPLISHED);
+			}
 			if (watch_rescue) {
 				const auto result = A31_Interactive_Get_Mission_Completion_State();
 				printf("a31.m04_result cycle=%u observed=%d success=%d killed=%d\n", cycle,
@@ -3171,7 +3197,7 @@ int main(int argc, char **argv)
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
 		if (!remote_admission) Print("one_original_control_think_frame", passed);
 
-			if (campaign_restart || watch_rescue) A31_Interactive_End_Mission_Completion_Observation();
+			if (campaign_restart || watch_rescue || cathedral) A31_Interactive_End_Mission_Completion_Observation();
 			if (stylemgr_initialized && session_ui) {
 				DialogMgrClass::Flush_Dialogs();
 				multiplayer_menu.Deactivate();

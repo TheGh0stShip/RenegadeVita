@@ -5,10 +5,12 @@
 // still checks the interaction distance and dispatches Poked on the server.
 struct M04SabotageProbe {
 	Vector3 origin{0, 0, 0};
-	PhysicalGameObj *Find(const char *name) {
+	PhysicalGameObj *Find(const char *name, bool living_soldier = false) {
 		for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
 			auto *obj = node->Data()->As_ScriptableGameObj();
 			if (!obj || !obj->As_PhysicalGameObj() || obj->Is_Delete_Pending()) continue;
+			if (living_soldier && (!obj->As_PhysicalGameObj()->As_SoldierGameObj() ||
+				obj->As_PhysicalGameObj()->Get_Defense_Object()->Get_Health() <= 0)) continue;
 			const auto &scripts = obj->Get_Observers();
 			for (int i = 0; i < scripts.Count(); ++i) {
 				auto *script = scripts[i];

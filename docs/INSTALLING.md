@@ -73,6 +73,11 @@ private identity, trust-bundle, and one-shot launch setup.
 
 ## Manual VitaShell installation
 
+For an update, back up your saves and close Renegade first. Install the
+full VPK over the existing title to refresh the Home screen icon, LiveArea
+artwork and version label. Replacing only `eboot.bin` leaves the old title
+metadata in place. Keep your existing retail data and saves.
+
 1. Copy the selected `RenegadeVita-<candidate>.vpk` to a VitaShell-visible location, for example `ux0:data/renegade/user/`.
 2. Select the VPK in VitaShell and confirm installation.
 3. If checking the installed executable, compare it to the **eboot.bin** hash above.

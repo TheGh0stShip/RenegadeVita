@@ -814,7 +814,7 @@ add_custom_command(OUTPUT ${RENEGADE_LIVEAREA_FILES}
     --output "${RENEGADE_LIVEAREA_DIR}"
   DEPENDS
     "${RENEGADE_ROOT}/tools/render_livearea.py"
-    "${RENEGADE_ROOT}/assets/branding/renegade-vita-mark.svg"
+    "${RENEGADE_ROOT}/docs/media/brand/renegade-vita-icon.png"
     "${RENEGADE_ROOT}/assets/branding/renegade-vita-banner.svg"
     "${RENEGADE_ROOT}/assets/branding/renegade-vita-startup.svg"
   VERBATIM)

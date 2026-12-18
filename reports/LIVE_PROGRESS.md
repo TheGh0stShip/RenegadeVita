@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev326 LiveArea follow-up · 2026-12-18
+
+The executable-only install left dev79 (03.51) in the installed SFO.
+The full dev326 (03.55) VPK now uses the GitHub PNG verbatim. Only icon0
+changed between packages. The canonical repack, Vita3K install and physical
+VPK upload hash passed. VitaShell installation over the existing title and
+visual confirmation are pending. Do not uninstall the title.
+
 ## Dev326 · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

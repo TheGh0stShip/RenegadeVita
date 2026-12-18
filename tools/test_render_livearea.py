@@ -18,6 +18,8 @@ class LiveAreaRenderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             render("A3.5-dev203", ROOT / "assets", output)
+            self.assertEqual((output / "icon0.png").read_bytes(),
+                             (ROOT / "docs/media/brand/renegade-vita-icon.png").read_bytes())
             for name, dimensions in SIZES.items():
                 self.assertEqual(png_geometry(output / name), (*dimensions, 3))
             self.assertFalse((output / "candidate-banner.svg").exists())

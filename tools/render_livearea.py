@@ -21,7 +21,7 @@ def png_geometry(path: Path) -> tuple[int, int, int]:
 
 def png_geometry_bytes(data: bytes) -> tuple[int, int, int]:
     if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
-        raise ValueError(f"not a PNG: {path}")
+        raise ValueError("invalid PNG header")
     return *struct.unpack(">II", data[16:24]), data[25]
 
 
@@ -43,7 +43,7 @@ def render(candidate: str, assets: Path, output: Path) -> None:
     prepared_startup = output / "candidate-startup.svg"
     prepared_startup.write_text(startup.replace("__CANDIDATE__", candidate), encoding="utf-8")
     sources = {
-        "icon0.png": assets / "branding/renegade-vita-mark.svg",
+        "icon0.png": assets.parent / "docs/media/brand/renegade-vita-icon.png",
         "bg0.png": prepared,
         "startup.png": prepared_startup,
         "pic0.png": prepared,
@@ -51,9 +51,13 @@ def render(candidate: str, assets: Path, output: Path) -> None:
     for name, source in sources.items():
         width, height = SIZES[name]
         target = output / name
-        subprocess.run([convert, "-background", "none", str(source),
-                        "-resize", f"{width}x{height}!", "-strip",
-                        f"PNG8:{target}"], check=True)
+        if name == "icon0.png":
+            # Already indexed at Vita resolution. Preserve the published palette.
+            shutil.copyfile(source, target)
+        else:
+            subprocess.run([convert, "-background", "none", str(source),
+                            "-resize", f"{width}x{height}!", "-strip",
+                            f"PNG8:{target}"], check=True)
         if png_geometry(target) != (width, height, 3):
             raise ValueError(f"invalid Vita indexed-PNG format: {target}")
     prepared.unlink()

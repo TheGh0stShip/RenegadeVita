@@ -12,7 +12,9 @@
     "arm_retry_steps": 675,
     "self_sha256": "eb38741261b0855662866025d419288005b29722b05ab5f03fbf26a3d98466e5",
     "elf_sha256": "db274641eb46f5a777e1e795abdb0dc1b5ec1521b07fa6c6cb888f7c6eae4b93",
-    "vpk_sha256": "805567a49f9e3f31bdd99eb7c8c56577ffe450c469dc481dccbfc5e4f5571bb9"
+    "first_vpk_sha256": "805567a49f9e3f31bdd99eb7c8c56577ffe450c469dc481dccbfc5e4f5571bb9",
+    "livearea": "GITHUB_ICON_VPK_TRANSFER_VERIFIED_VITASHELL_INSTALL_PENDING",
+    "vpk_sha256": "f83efc894d22a90c30e99e215da2ece6aac9f7a44c8c0c5dfdb629d809033760"
   },
   "dev312_20261218": {
     "candidate": "A3.5-dev312",

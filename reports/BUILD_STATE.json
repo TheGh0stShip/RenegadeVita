@@ -1,4 +1,22 @@
 {
+  "dev294_20261217": {
+    "candidate": "A3.5-dev294",
+    "arm_steps": 697,
+    "primary_passed": 554,
+    "primary_skipped": 1,
+    "ttfs_separate_passed": 16,
+    "supplemental_passed": 28,
+    "practice_soak_frames": 7200,
+    "practice_restarts": 2,
+    "campaign_lsan_passed": 11,
+    "campaign_lsan_failed": ["M03"],
+    "vpk_sha256": "fd877c88f1190a60d5a49a62693a575dc322bb8e88b2b31b80c6c6ea48f72aa6",
+    "elf_sha256": "3a0978ad0d65799526bdf8f9ba1d944394b77853316b2a59f388bf2ecdac527f",
+    "map_sha256": "c84b52e54cdefadb54eb6c8f71929269bf0b74913f0c5e28923563171080a2e7",
+    "self_sha256": "68c5285f74c93c51371c410c462363fcff27fc14e2fbd4665f8d9b80ecce479e",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev293_20261217": {
     "candidate": "A3.5-dev293",
     "arm_steps": 697,

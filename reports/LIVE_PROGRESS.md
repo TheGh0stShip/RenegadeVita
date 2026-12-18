@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev294 · 2026-12-17
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Two Skirmish00 restarts and 7,200 soak frames passed ASan and LSan.
+All 697 ARM steps and Vita3K installation passed. No physical deployment.
+Next work covers the M03 reload leak and City base continuity.
+
 ## Dev293 candidate · 2026-12-17
 
 Restore host-verifiable retail-width campaign saves without changing Vita wire semantics. The 64-bit host now assigns deterministic 32-bit tokens to pointer identities, uses the same token for factories and references, and retains native four-byte pointer behavior on Vita. The migrated staging tree also normalizes source-file modes.

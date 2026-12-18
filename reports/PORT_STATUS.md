@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev294 · 2026-12-17
+
+[Practice round results](DEV294_PRACTICE.md) cover UTF-16 score formatting
+and optional online rank handling. Skirmish00 passed two timed restarts
+and a separate 7,200-frame host soak. Vita3K verified installation only.
+M03 reload leaks a path solver. City needs map-specific checks.
+
 ## Dev293 · 2026-12-17
 
 Restore host-verifiable four-byte campaign save identities across all twelve

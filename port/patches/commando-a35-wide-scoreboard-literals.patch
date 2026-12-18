@@ -1,0 +1,44 @@
+--- a/commando/player.cpp
++++ b/commando/player.cpp
+@@ -585,7 +585,7 @@
+ 		if (ktd >= 0) {
+ 			substring.Format(L"%-8.1f", ktd);
+ 		} else {
+-			substring.Format(L"%-8s", "-");
++			substring.Format(L"%-8s", L"-");
+ 		}
+       string += substring;
+    }
+@@ -609,7 +609,7 @@
+ 		if (show) {
+ 	      substring.Format(L"%-8d", (int) Get_Money());
+ 		} else {
+-	      substring.Format(L"%-8s", "-");
++	      substring.Format(L"%-8s", L"-");
+ 		}
+ 
+       string += substring;
+@@ -635 +635,2 @@
+-   if (GameModeManager::Find("WOL")->Is_Active() && is_verbose) {
++   GameModeClass *wol_mode = GameModeManager::Find("WOL");
++   if (wol_mode != NULL && wol_mode->Is_Active() && is_verbose) {
+--- a/commando/team.cpp
++++ b/commando/team.cpp
+@@ -305,7 +305,7 @@
+ 		if (ktd >= 0) {
+ 			substring.Format(L"%-8.1f", ktd);
+ 		} else {
+-			substring.Format(L"%-8s", "-");
++			substring.Format(L"%-8s", L"-");
+ 		}
+       string += substring;
+    }
+@@ -330,7 +330,7 @@
+ 		if (show) {
+ 	      substring.Format(L"%-8d", Tally_Money());
+ 		} else {
+-	      substring.Format(L"%-8s", "-");
++	      substring.Format(L"%-8s", L"-");
+ 		}
+       
+       string += substring;

@@ -2160,6 +2160,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-score-advance-after-close.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a35-logical-sound-id.patch"
+# Scoreboard placeholders are UTF-16 arguments to WideStringClass::Format.
+test "$(sha256sum "$rv_stage/commando/player.cpp" | cut -d' ' -f1)" = "2a8a5d34dad0039f15675c301300d4914d9529a26a03fbafdbc623200ea3a6de"
+test "$(sha256sum "$rv_stage/commando/team.cpp" | cut -d' ' -f1)" = "c7eba4e0e728f17ed16201934e354544aea7132417c24a7dd79f69941f4bcd4b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-wide-scoreboard-literals.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

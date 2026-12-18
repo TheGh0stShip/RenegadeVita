@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev293",
+  "milestone": "A3.5-dev294",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -783,8 +783,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 666,
-  "mechanically_patched_upstream_files": 702,
+  "patch_count": 667,
+  "mechanically_patched_upstream_files": 704,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1330,6 +1330,8 @@
     "patch-target/commando-a35-score-advance-after-close.patch/commando/scorescreen.h",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gamedata.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gameoptionsevent.cpp",
+    "patch-target/commando-a35-wide-scoreboard-literals.patch/commando/player.cpp",
+    "patch-target/commando-a35-wide-scoreboard-literals.patch/commando/team.cpp",
     "patch-target/commando-a36-direct-ip-frontend-dialog.patch/commando/dlgmainmenu.cpp",
     "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.cpp",
     "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.h",
@@ -8163,6 +8165,16 @@
       "upstream_targets": [
         "combat/combatsound.h",
         "scripts/combatsound.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-wide-scoreboard-literals.patch",
+      "stage_directory": "",
+      "sha256": "dbc4843313cf57bf831f2f4c7c9f06af7564c33b6513d85542f2c917baa6b7de",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/player.cpp",
+        "commando/team.cpp"
       ]
     }
   ],

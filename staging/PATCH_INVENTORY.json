@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "4379e4f8dd87ccac9df74c8c823c4a95468d046c4a706ec6c0581fcbbb6ef2eb",
-  "patch_count": 666,
+  "stage_script_sha256": "9b51f8acf5f85678866ecd7bbc5728608f0de6f065446e609c116611cab6e184",
+  "patch_count": 667,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3333,7 +3333,12 @@
       "path": "port/patches/campaign-a35-logical-sound-id.patch",
       "stage_directory": "",
       "sha256": "150c7da4207ebc18ff499f02a125df78e32b4a3c81ea647a741dda116f0c8fb8"
+    },
+    {
+      "path": "port/patches/commando-a35-wide-scoreboard-literals.patch",
+      "stage_directory": "",
+      "sha256": "dbc4843313cf57bf831f2f4c7c9f06af7564c33b6513d85542f2c917baa6b7de"
     }
   ],
-  "registry_sha256": "fe18b71979a375cf7f95d74e33bf569d11603d735300be6912add81b86f5eead"
+  "registry_sha256": "53205d797602e5cbe0869b71d8c847de4dcf8b7ba9aa0978943047b5e665344b"
 }

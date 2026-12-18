@@ -305,7 +305,7 @@ void cTeam::Get_Team_String(int rank, WideStringClass & string) const
 		if (ktd >= 0) {
 			substring.Format(L"%-8.1f", ktd);
 		} else {
-			substring.Format(L"%-8s", "-");
+			substring.Format(L"%-8s", L"-");
 		}
       string += substring;
    }
@@ -330,7 +330,7 @@ void cTeam::Get_Team_String(int rank, WideStringClass & string) const
 		if (show) {
 	      substring.Format(L"%-8d", Tally_Money());
 		} else {
-	      substring.Format(L"%-8s", "-");
+	      substring.Format(L"%-8s", L"-");
 		}
       
       string += substring;

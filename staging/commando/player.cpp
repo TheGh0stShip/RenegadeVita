@@ -585,7 +585,7 @@ void cPlayer::Get_Player_String(int rank, WideStringClass & string, bool force_v
 		if (ktd >= 0) {
 			substring.Format(L"%-8.1f", ktd);
 		} else {
-			substring.Format(L"%-8s", "-");
+			substring.Format(L"%-8s", L"-");
 		}
       string += substring;
    }
@@ -609,7 +609,7 @@ void cPlayer::Get_Player_String(int rank, WideStringClass & string, bool force_v
 		if (show) {
 	      substring.Format(L"%-8d", (int) Get_Money());
 		} else {
-	      substring.Format(L"%-8s", "-");
+	      substring.Format(L"%-8s", L"-");
 		}
 
       string += substring;
@@ -632,7 +632,8 @@ void cPlayer::Get_Player_String(int rank, WideStringClass & string, bool force_v
    //
 	// WOL rank
 	//
-   if (GameModeManager::Find("WOL")->Is_Active() && is_verbose) {
+   GameModeClass *wol_mode = GameModeManager::Find("WOL");
+   if (wol_mode != NULL && wol_mode->Is_Active() && is_verbose) {
       if ((int)WolRank == -1) {
          substring.Format(L"%-8s", L" -");
       } else {

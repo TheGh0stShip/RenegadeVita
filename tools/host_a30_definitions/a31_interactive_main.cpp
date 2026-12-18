@@ -398,8 +398,10 @@ bool Validate_Original_Native_Settings()
 // The direct M00 host harness owns the original CombatManager lifecycle below
 // GameModeManager. This inert registry entry preserves cGameData's existing
 // query contract without pretending to be the Vita frontend implementation.
-class A4HostHarnessCombatMode final : public GameModeClass {
+class A4HostHarnessCombatMode final : public CombatGameModeClass {
 public:
+	void Resume() override { GameModeClass::Resume(); }
+	void Suspend() override { GameModeClass::Suspend(); }
 	const char *Name(void) override { return "Combat"; }
 	void Init(void) override {}
 	void Shutdown(void) override {}
@@ -1144,7 +1146,7 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND]\n", argv[0]);
 		return 2;
 	}
 	const char *level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
@@ -1209,11 +1211,14 @@ int main(int argc, char **argv)
 	const char *resume_path = "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
-	const bool skirmish_smoke = argc == 7 && (strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke) &&
+	const bool practice_soak = argc == 7 && strcmp(argv[6], "PRACTICE_SOAK") == 0;
+	const bool practice_round = argc == 7 && strcmp(argv[6], "PRACTICE_ROUND") == 0;
+	const bool skirmish_smoke = argc == 7 &&
+		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
 	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume) return 2;
 #ifndef __vita__
-	HostFixedSimulationClock = campaign_resume || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
 		char *end = NULL;
@@ -1550,6 +1555,7 @@ int main(int argc, char **argv)
 			if (skirmish_smoke || remote_smoke) combat_mode->Suspend();
 			StringClass map_name(level_mix, true);
 			The_Game()->Set_Map_Name(map_name);
+			if (skirmish_smoke) The_Game()->Set_Map_Cycle(0, map_name);
 			if (remote_smoke) {
 				The_Game()->Set_Ip_Address(htonl(remote_endpoint.Address));
 				The_Game()->Set_Port(remote_port);
@@ -1722,7 +1728,8 @@ int main(int argc, char **argv)
 				factory_list.Return_File(level_ldd);
 			}
 			Stage("combat_preload");
-			if (remote_smoke) CombatGameModeClass::Vita_Begin_Level_Load(nullptr, true);
+			if (remote_smoke || practice_round)
+				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
 			Stage("combat_load");
@@ -1755,13 +1762,13 @@ int main(int argc, char **argv)
 				Print("campaign_resume_loaded", loaded);
 				if (!loaded) { passed = false; level_loaded = true; break; }
 			}
-			if (remote_smoke) {
-				CombatGameModeClass::Vita_Finalize_Loaded_Level(nullptr, true);
+			if (remote_smoke || practice_round) {
+				CombatGameModeClass::Vita_Finalize_Loaded_Level(nullptr, remote_smoke);
 				radar_initialized = true;
 				combat_mode->Resume();
 				level_loaded = true;
 			}
-			if (skirmish_smoke) {
+			if (skirmish_smoke && !practice_round) {
 				The_Game()->Reset_Game(true);
 				GameObjManager::Init_Buildings();
 				The_Game()->On_Game_Begin();
@@ -1921,9 +1928,12 @@ int main(int argc, char **argv)
 				passed = false; break;
 			}
 
-			Stage(campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
+			Stage(practice_round ? "practice_original_round_transition" :
+				practice_soak ? "practice_soak_3600_frame_loop" :
+				campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
-			const unsigned target_frames = campaign_resume ? 600U : m13_intro_smoke ? 5000U :
+			const unsigned target_frames = practice_soak ? 3600U : practice_round ? 600U :
+				campaign_resume ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
 				m01_intro_smoke ? 1800U : 120U;
@@ -1931,6 +1941,8 @@ int main(int argc, char **argv)
 			** matching the Vita adapter's reset immediately before its loop. */
 			RenegadeVitaRenderer::Reset_Statistics();
 			unsigned complete_frames = 0;
+			unsigned practice_round_restarts = 0;
+			bool practice_round_armed = false;
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -1940,6 +1952,35 @@ int main(int argc, char **argv)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
 				if (skirmish_smoke) select_practice_team();
+				if (practice_round && !practice_round_armed &&
+					DialogMgrClass::Get_Active_Dialog() == NULL) {
+					The_Game()->Set_Time_Remaining_Seconds(1.0f);
+					The_Game()->Set_Intermission_Time_Seconds(1);
+					practice_round_armed = true;
+					Print("practice_round_short_limits_armed", true);
+				}
+				if (practice_round && g_a4_host_harness_combat_mode.Process_Core_Restart_Request()) {
+					++practice_round_restarts;
+					if (SaveLoadSystemClass::Has_Reported_Load_Failure() ||
+						stricmp(The_Game()->Get_Map_Name(), level_mix) != 0) {
+						Print("practice_round_reload_failed", true);
+						passed = false;
+						break;
+					}
+					printf("a31.practice_round_restart frame=%u count=%u\n",
+						complete_frames + 1U, practice_round_restarts);
+				}
+				if (practice_soak && (complete_frames + 1U) % 600U == 0U) {
+					const bool session_valid = The_Game() != NULL && The_Game()->Is_Skirmish() &&
+						cPlayerManager::Count() == 1 && cNetwork::Get_My_Player_Object() != NULL &&
+						CombatManager::Get_The_Star() != NULL && CombatManager::Get_Scene() != NULL &&
+						CombatManager::Get_Camera() != NULL;
+					printf("a31.practice_soak_checkpoint frame=%u objects=%ld player_id=%d valid=%s\n",
+						complete_frames + 1U, GameObjManager::Get_Game_Obj_List()->Get_Count(),
+						CombatManager::Get_The_Star() != NULL ? CombatManager::Get_The_Star()->Get_ID() : 0,
+						session_valid ? "true" : "false");
+					if (!session_valid) { passed = false; break; }
+				}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 				audio.On_Frame_Update(HostReplayFrameMilliseconds);
 				bool mixed = true;
@@ -2071,6 +2112,12 @@ int main(int argc, char **argv)
 				}
 				Print_Number("practice_soldier_scripts", soldiers);
 				passed = passed && soldiers > 0;
+			}
+			if (practice_round) {
+				Print_Number("practice_round_restarts", practice_round_restarts);
+				passed = passed && practice_round_armed && practice_round_restarts == 1U &&
+					The_Game() != NULL && The_Game()->Is_Skirmish() &&
+					CombatManager::Get_The_Star() != NULL && cPlayerManager::Count() == 1;
 			}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			RenegadeMilesRuntimeStats audio_stats = {};

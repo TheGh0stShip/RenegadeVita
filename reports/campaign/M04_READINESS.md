@@ -1,5 +1,28 @@
 # M04 cargo ship readiness
 
+## Dev316 assisted combat retest · 2026-12-18
+
+The officer diagnostic now uses the engine's extended damage path for
+smart objects. See [M05](M05_READINESS.md) for the zero-health soldier
+finding. Three M04 handoff attempts without return fire stopped at frames
+7796, 5495 and 7974. The first and third reached the rally. The logs
+do not identify the exact cause of each stop.
+
+For continuous `CAMPAIGN_HANDOFF` only, `A31_HOST_M04_RETURN_FIRE=1`
+allows the host to apply lethal damage to the most recent soldier who
+damaged Havoc. It resolves the ID again on the next frame and checks
+hostility, health and player control. It does not aim or fire a weapon.
+The run used the dev314 settings below plus this option and
+`A31_HOST_RESUME_DAMAGE=1`. Six soldiers were targeted. The original
+success callback arrived at frame 8237 and the M05 inventory check passed.
+No health refills were used. This assisted run does not establish combat
+balance or repeatability without return fire.
+
+Logs under `build/dev316-ci/` are `clean-handoff-16-mTqZ7u`,
+`clean-repeat1-16-s9Y7sn`, `clean-repeat2-16-1kqKsv` and
+`clean-defend-16-ZDnhIo`, each in `host.log`. The successful run used
+host SHA-256 `542bdcbab3e23a5fb54bd78d1b7f9b7d63b09e72a4dc96ab88826dfeac6fc27a`.
+
 ## Dev314 rescue through the M05 handoff · 2026-12-18
 
 The sanitized original host completed the Normal difficulty mission callback

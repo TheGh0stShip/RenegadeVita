@@ -1,5 +1,16 @@
 # Renegade Vita port status
 
+## Dev316 host diagnostics · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete
+
+Two assisted [M05 runs](campaign/M05_READINESS.md) completed Town Square,
+Gunner's cinematic, the other rescues and cathedral victory. M06 loaded
+with all three weapons. [M04](campaign/M04_READINESS.md) reached M05 with
+assisted return fire after three attempts without it stopped. Dev312 is
+the latest ARM package and dev306 the physical baseline. Next test the
+M06 war room computer, keycard, scientists and Sydney's escort.
+
 ## Dev315 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 content evidence gates complete

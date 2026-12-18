@@ -74,14 +74,42 @@ struct M04RescueProbe : M04SabotageProbe {
 		return false;
 	}
 
+	// Match ScriptCommands::Apply_Damage. The base call alone can notify
+	// Killed without transitioning a zero-health soldier out of combat.
+	bool Strike(SoldierGameObj *player, DamageableGameObj *unit) {
+		OffenseObjectClass damage(50000.0f, ArmorWarheadManager::Get_Warhead_Type("STEEL"), player);
+		auto *smart = unit->As_SmartGameObj();
+		if (!smart) {
+			unit->Apply_Damage(damage);
+			return true;
+		}
+		smart->Apply_Damage_Extended(damage);
+		auto *soldier = smart->As_SoldierGameObj();
+		return !soldier || soldier->Get_Defense_Object()->Get_Health() > 0 ||
+			soldier->Is_Dead() || soldier->Is_Destroyed() || soldier->Is_Delete_Pending();
+	}
+
+	// Resolve the last damaging source on the next frame, outside the
+	// observer callback. Never keep a game object pointer across frames.
+	bool Return_Fire(int &attacker_id) {
+		if (!attacker_id) return true;
+		auto *obj = GameObjManager::Find_ScriptableGameObj(attacker_id);
+		attacker_id = 0;
+		auto *player = CombatManager::Get_The_Star();
+		auto *enemy = obj ? obj->As_SoldierGameObj() : nullptr;
+		if (!player || player->Is_Dead() || !player->Is_Control_Enabled() ||
+			!enemy || enemy->Is_Delete_Pending() || !player->Is_Enemy(enemy) ||
+			enemy->Get_Defense_Object()->Get_Health() <= 0) return true;
+		printf("a31.m04_return_fire id=%d preset=%s\n", enemy->Get_ID(), enemy->Get_Definition().Get_Name());
+		return Strike(player, enemy);
+	}
+
 	bool Kill(SoldierGameObj *player, unsigned key) {
 		auto *obj = GameObjManager::Find_ScriptableGameObj(100398 + key);
 		auto *unit = obj ? obj->As_DamageableGameObj() : nullptr;
 		if (!unit || unit->Get_Defense_Object()->Get_Health() <= 0) return false;
 		printf("a31.m04_officer id=%d preset=%s\n", obj->Get_ID(), obj->Get_Definition().Get_Name());
-		OffenseObjectClass damage(50000.0f, ArmorWarheadManager::Get_Warhead_Type("STEEL"), player);
-		unit->Apply_Damage(damage);
-		return true;
+		return Strike(player, unit);
 	}
 
 	bool Step(unsigned cycle, unsigned frame, unsigned frames, bool chain) {

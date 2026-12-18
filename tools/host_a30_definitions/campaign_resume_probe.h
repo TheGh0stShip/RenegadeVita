@@ -13,12 +13,14 @@
 #include <tuple>
 #include <vector>
 
-// Observe only the loaded generation, after comparing its saved observers.
+// Attach after reload or in a continuous handoff run without a mid-save.
 // The probe is never included in the checkpoint.
 struct CampaignDamageProbe final : GameObjObserverClass {
 	unsigned frame = 0, samples = 0;
+	int attacker_id = 0;
 	const char *Get_Name() override { return "HostCampaignDamageProbe"; }
 	void Damaged(GameObject *, GameObject *source, float amount) override {
+		if (source && amount > 0) attacker_id = source->Get_ID();
 		if (samples++ < 32)
 			printf("a31.resume_hit frame=%u source=%d preset=%s amount=%g\n", frame,
 				source ? source->Get_ID() : 0, source ? source->Get_Definition().Get_Name() : "none", amount);

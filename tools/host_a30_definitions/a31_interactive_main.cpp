@@ -1381,11 +1381,15 @@ int main(int argc, char **argv)
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
 	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
-	const bool cathedral = getenv("A31_HOST_M05_CATHEDRAL") != nullptr;
-	if (cathedral && (!campaign_resume || campaign_auto || stricmp(requested_level_mix, "M05.mix"))) return 2;
+	const char *m05_mode = getenv("A31_HOST_M05_CATHEDRAL");
+	const bool town = m05_mode && !strcmp(m05_mode, "town");
+	if (m05_mode && (stricmp(requested_level_mix, "M05.mix") || campaign_auto ||
+		(town ? !campaign_handoff : strcmp(m05_mode, "1") || !campaign_resume))) return 2;
 	const bool rescue_chain = rescue && !strcmp(getenv("A31_HOST_M04_RESCUE"), "chain");
 	if (rescue && !rescue_chain && strcmp(getenv("A31_HOST_M04_RESCUE"), "1")) return 2;
 	const bool rescue_handoff = rescue_chain && campaign_handoff;
+	const bool live_handoff = rescue_handoff || town;
+	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
 		(strcmp(sabotage, "torpedo") && strcmp(sabotage, "early") &&
@@ -1532,6 +1536,7 @@ int main(int argc, char **argv)
 		// original manager alive for that serialized lifecycle.
 		RenegadeCheatMgrClass cheat_manager;
 		const bool run_rescue = rescue && (!rescue_handoff || cycle == 1);
+		const bool cathedral = m05_mode && (!town || cycle == 1);
 		const bool watch_rescue = run_rescue && rescue_chain;
 		do {
 			if (!passed) break;
@@ -2199,7 +2204,8 @@ int main(int argc, char **argv)
 				Print("inventory_valid_weapon_restored", passed);
 				break;
 			}
-			if (campaign_resume && cycle == 2U && getenv("A31_HOST_RESUME_DAMAGE"))
+			if ((return_fire && cycle == 1U) || (((campaign_resume && cycle == 2U) ||
+				(live_handoff && cycle == 1U)) && getenv("A31_HOST_RESUME_DAMAGE")))
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
@@ -2276,7 +2282,7 @@ int main(int argc, char **argv)
 			M05CathedralProbe cathedral_probe;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = cathedral ? (cycle == 1 ? 4050U : 5000U) :
+			unsigned target_frames = cathedral ? (town ? 14250U : cycle == 1 ? 4050U : 5000U) :
 				watch_rescue ? (rescue_handoff ? 12050U : cycle == 1 ? 1850U : 10200U) :
 				run_rescue && cycle == 2 ? 70000U / HostReplayFrameMilliseconds :
 				sabotage && cycle == 1U && !strcmp(sabotage, "missile") ?
@@ -2325,7 +2331,12 @@ int main(int argc, char **argv)
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
 				const bool second_phase = rescue_handoff && complete_frames >= 1850U;
-				if (cathedral && !cathedral_probe.Step(cycle, complete_frames)) {
+				if (return_fire && run_rescue && !rescue_probe.Return_Fire(damage_probe.attacker_id)) {
+					Print_Number("m04_return_fire_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
+				if (cathedral && !cathedral_probe.Step(cycle, complete_frames, town)) {
 					Print_Number("m05_failure_frame", complete_frames);
 					passed = false;
 					break;
@@ -2675,9 +2686,10 @@ int main(int argc, char **argv)
 				const int contact = cathedral_probe.Status(504), battle = cathedral_probe.Status(506);
 				printf("a31.cathedral_end cycle=%u frames=%u contact=%d battle=%d success=%d killed=%d\n",
 					cycle, complete_frames, contact, battle, result.mission_succeeded, result.star_killed_observed);
-				passed = passed && !result.star_killed_observed && result.completion_observed == (cycle == 2) &&
-					cathedral_probe.Rescued() &&
-					(cycle == 1 ? contact == ObjectiveManager::STATUS_IS_PENDING && battle == -1 &&
+				const bool expect_win = town || cycle == 2;
+				passed = passed && !result.star_killed_observed && result.completion_observed == expect_win &&
+					cathedral_probe.Rescued() && (!town || cathedral_probe.TownComplete()) &&
+					(!expect_win ? contact == ObjectiveManager::STATUS_IS_PENDING && battle == -1 &&
 					cathedral_probe.Find("M05_Cathedral_Apache") != nullptr :
 					result.mission_succeeded && contact == ObjectiveManager::STATUS_ACCOMPLISHED &&
 					battle == ObjectiveManager::STATUS_ACCOMPLISHED);
@@ -2778,9 +2790,9 @@ int main(int argc, char **argv)
 				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
 				DefenseObjectClass *defense = star != NULL ?
 					star->Get_Defense_Object() : NULL;
-				WeaponClass *sentinel = !rescue_handoff && bag != NULL ?
+				WeaponClass *sentinel = !live_handoff && bag != NULL ?
 					bag->Add_Weapon("Weapon_AutoRifle_Player", 73, true) : NULL;
-				if (rescue_handoff && defense) {
+				if (live_handoff && defense) {
 					handoff_health = defense->Get_Health();
 					handoff_shield = defense->Get_Shield_Strength();
 				} else if (defense != NULL) {
@@ -2791,9 +2803,10 @@ int main(int argc, char **argv)
 					defense->Set_Shield_Strength_Max(handoff_shield);
 					defense->Set_Shield_Strength(handoff_shield);
 				}
-				const bool sentinel_ready = defense && (rescue_handoff ? bag && handoff_health > 0 :
+				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
 					sentinel && sentinel->Does_Weapon_Exist());
-				Print(rescue_handoff ? "m04_live_inventory_ready" : "campaign_handoff_sentinel_ready", sentinel_ready);
+				Print(town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
+					"campaign_handoff_sentinel_ready", sentinel_ready);
 				if (!sentinel_ready) { passed = false; break; }
 				handoff_weapons.clear();
 				for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {

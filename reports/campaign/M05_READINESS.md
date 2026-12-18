@@ -1,5 +1,52 @@
 # M05 campaign readiness
 
+## Dev316 assisted Town Square and M06 transition · 2026-12-18
+
+The sanitized interactive host ran `M05.mix CAMPAIGN_HANDOFF` with
+`A31_HOST_M05_CATHEDRAL=town`, `A31_HOST_REPLAY_FRAME_MS=16` and
+`A31_HOST_RESUME_DAMAGE=1`. Steam content and isolated save directories
+were used. The host supplied positioning, HUD selection, Action and lethal
+damage. It did not supply objectives, spawns, health, weapons or the win.
+
+- After Hotwire, Havoc crossed zones 100007 and 100009, contacted Gunner
+  and entered roadblock zone 100623. The diagnostic targeted the flame
+  tank, light tank, four placed Nod soldiers and eight dropped soldiers.
+  It excluded resistance fighters sharing the same script. Objective 507
+  was complete by frame 4950.
+- The second contact at frame 5400 started Gunner's cinematic. Control
+  was disabled at frame 5550. Havoc relocated and 501 was complete by
+  frame 5850. Control had returned by frame 5880.
+- Deadeye, Patch and the cathedral battle followed. The mission success
+  callback arrived on the last of 11,141 frames. Two original campaign
+  directives selected M06.mix. The pistol, chaingun and sniper rifle
+  carried across, with chaingun rounds rising from 200 to 300 and sniper
+  rounds from 8 to 12. Health stayed at 100 and shield rose from 95 to
+  100. M06 ran for 600 frames. This does not verify M06 completion,
+  unassisted traversal, cinematic pixels or physical Vita play.
+
+An earlier diagnostic reported kills to the Town Square controller but
+left zero-health soldiers fighting. In `clean-town-16-Y0GSHb`, the rocket
+soldier targeted at frame 4470 damaged Havoc at 5907. The flamethrower
+targeted at 4490 killed him at 6003. The host now follows the engine's
+`ScriptCommands` damage dispatch for smart objects and checks the death
+state. Ordinary bullet hits already use extended damage. No Vita runtime
+change was needed. Earlier assisted kill reports alone do not prove that
+each victim stopped fighting.
+
+The successful log is `build/dev316-ci/clean-town-16-jzSH2F/host.log`.
+Host executable SHA-256
+`c924f736095d24649d82d9cffe9b64a482cfa0c915a95809e04b873abd7e4727`.
+
+The final host executable after the M04 return-fire addition was
+`542bdcbab3e23a5fb54bd78d1b7f9b7d63b09e72a4dc96ab88826dfeac6fc27a`.
+A second run reached victory at the same frame with all three weapons
+restored and shield rising from 70 to 100. The dev315 checkpoint scenario
+won again after 1,891 post-load frames. Standard M05 reload also passed.
+Logs under `build/dev316-ci/` are `clean-town-16-fj8bud/host.log`,
+`clean-repeat-16-H9sbzG/host.log` and `clean-standard-16-1kqmQA/host.log`.
+All three passed without sanitizer findings. The build included local
+Practice edits outside the campaign path.
+
 ## Dev315 assisted host checkpoint · 2026-12-18
 
 Run the sanitized interactive host with isolated user, cache and mod

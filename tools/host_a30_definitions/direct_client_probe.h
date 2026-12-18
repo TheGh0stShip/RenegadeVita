@@ -24,6 +24,8 @@
 #include "pscene.h"
 #include "comnetrcvinst.h"
 #include "gameoptionsevent.h"
+#include "clientbboevent.h"
+#include "rhost.h"
 #include "modpackagemgr.h"
 #include "realcrc.h"
 #include "a31_client_connect_boundary.h"
@@ -491,6 +493,45 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
             NetworkObjectMgrClass::Get_Object_Count() == baseline_objects + 2 :
         !connected && !acceptance_seen && refusal_seen == result && client_id == 0 &&
             cNetwork::PClientConnection->Is_Destroy());
+    if (passed && accepted && !tt_greeting && options_case == 0) {
+        auto *peer = server.Get_Remote_Host(client_id);
+        if (!peer) passed = false;
+        else {
+            const int previous = peer->Get_Maximum_Bps();
+            const int rate = previous == 128000 ? 256000 : 128000;
+            cPacket change;
+            auto *event = new cClientBboEvent;
+            event->Init(rate);
+            const int id = event->Get_Network_ID();
+            change.Add(id);
+            change.Add(static_cast<BYTE>(NetworkObjectClass::BIT_CREATION));
+            change.Add(false);
+            change.Add(static_cast<int>(event->Get_Network_Class_ID()));
+            event->Export_Creation(change);
+            NetworkObjectMgrClass::Delete_Pending();
+
+            cNetwork::PServerConnection = &server;
+            for (int i = 0; i < 3; ++i) {
+                cPacket invalid;
+                invalid.Add(id);
+                invalid.Add(static_cast<BYTE>(NetworkObjectClass::BIT_CREATION));
+                invalid.Add(false);
+                invalid.Add(static_cast<int>(NETCLASSID_CLIENTBBOEVENT));
+                invalid.Add(i == 0 ? client_id + 1 : client_id);
+                if (i != 2) invalid.Add(i == 0 ? rate : 0);
+                cNetwork::Server_Packet_Handler(invalid, client_id);
+                passed = passed && invalid.Is_Flushed() && peer->Get_Maximum_Bps() == previous &&
+                    !NetworkObjectMgrClass::Find_Object(id);
+            }
+            cNetwork::Server_Packet_Handler(change, client_id);
+            NetworkObjectMgrClass::Delete_Pending();
+            passed = passed && change.Is_Flushed() && peer->Get_Maximum_Bps() == rate &&
+                !NetworkObjectMgrClass::Find_Object(id);
+            peer->Set_Maximum_Bps(previous);
+            cNetwork::PServerConnection = nullptr;
+        }
+        printf("direct_client.bandwidth_change=%s\n", passed ? "PASS" : "FAIL");
+    }
     if (passed && options_case == -2) {
         A31ClientConnect pending;
         passed = pending.Begin() && passed;

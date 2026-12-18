@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev326 · 2026-12-18
+
+Dev326 is installed on Vita and Vita3K with matching SELF hashes. Neither
+was launched during deployment. Dev306 remains the last observed gameplay
+baseline. The [remote navigator](DEV305_NAVIGATOR.md) is compiled in.
+The original LAN client bandwidth event passed local loopback and sanitizer
+tests. Live TT interoperability and later campaign gameplay on Vita remain
+open. See [live progress](LIVE_PROGRESS.md).
+
 ## Dev319 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

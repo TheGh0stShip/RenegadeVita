@@ -1,11 +1,11 @@
 {
-  "milestone": "A3.5-dev318",
+  "milestone": "A3.5-dev326",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
   "original_source_manifest": "cmake/A31OriginalSources.cmake",
   "original_source_files_discovered": 1490,
-  "original_source_files_compiled": 635,
+  "original_source_files_compiled": 636,
   "original_translation_units": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitlemanager.cpp",
@@ -146,6 +146,7 @@
     "Code/Commando/buildnum.cpp",
     "Code/Commando/campaign.cpp",
     "Code/Commando/changeteamevent.cpp",
+    "Code/Commando/clientbboevent.cpp",
     "Code/Commando/clientfps.cpp",
     "Code/Commando/clientgoodbyeevent.cpp",
     "Code/Commando/clienthintmanager.cpp",
@@ -783,7 +784,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 680,
+  "patch_count": 681,
   "mechanically_patched_upstream_files": 727,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -8328,6 +8329,15 @@
       "upstream_targets": [
         "textmarqueectrl.cpp"
       ]
+    },
+    {
+      "path": "port/patches/commando-a35-client-bandwidth.patch",
+      "stage_directory": "commando",
+      "sha256": "ed8b5299c68180a601f9ff2f3636a3b52deb25c7791f179122941703a716fce4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pkthandlers.cpp"
+      ]
     }
   ],
   "upstream_files_modified_in_place": 0,
@@ -8394,7 +8404,7 @@
     },
     "Commando": {
       "status": "integrated-a3-world-runtime",
-      "compiled": 119,
+      "compiled": 120,
       "total": 213
     },
     "Scripts": {

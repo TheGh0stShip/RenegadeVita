@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev326 · 2026-12-18
+
+Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete
+
+Original client bandwidth event restored for LAN server receipt. Three
+loopback cycles passed per normal and sanitizer run. The primary suite ran
+568 tests with one skip. All 23 offline TTFS and navigator checks passed
+separately with the engine probe enabled. Dev325 is superseded diagnostic
+evidence only. Dev326 has the remote navigator enabled. Paired VDB verified
+the dev306 backup and three saves with no pending startup or jump request.
+After a segment layout correction the canonical retry passed 675 steps,
+artifact checks and Vita3K installation without launch. Paired VDB installed
+the matching SELF and reverified all saves. No physical gameplay run yet.
+
 ## Dev324 host diagnostics · 2026-12-18
 
 Renegade Vita v3.5 [████████░░] 8/10 current evidence gates complete

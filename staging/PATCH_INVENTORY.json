@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "34ac07e2b674fc6bf6e7cbcef894ff6edcfd391b2e47f51ac53041055a145823",
-  "patch_count": 680,
+  "stage_script_sha256": "026d406013ee65be4a90c1ee51b41da469a67e45457b2ae7e42081a736141106",
+  "patch_count": 681,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3403,7 +3403,12 @@
       "path": "port/patches/wwui-a35-short-wchar-callers.patch",
       "stage_directory": "wwui",
       "sha256": "e1cafff73ee030b0cf6e0aed8671c5a3cd59b31cce2c4da9e440e7ae37133b81"
+    },
+    {
+      "path": "port/patches/commando-a35-client-bandwidth.patch",
+      "stage_directory": "commando",
+      "sha256": "ed8b5299c68180a601f9ff2f3636a3b52deb25c7791f179122941703a716fce4"
     }
   ],
-  "registry_sha256": "addc6beed14106af422c4cdf5aeffd4d58197e88854df8901bc49e360dc6ea50"
+  "registry_sha256": "eb29fba9ae9d5ffacfe48e15117a929b831770fb06405d824e5ae251fb3ab6b0"
 }

@@ -134,6 +134,19 @@ void cNetwork::Server_Packet_Handler(cPacket & packet, int rhost_id)
 	if ((dirty_bits & NetworkObjectClass::BIT_CREATION) == NetworkObjectClass::BIT_CREATION) {
 
 		int net_classid = packet.Get (net_classid);
+		// Import_Creation applies the rate immediately. Check the two retail
+		// fields against this connection before registering the event.
+		if (net_classid == NETCLASSID_CLIENTBBOEVENT) {
+			BitStreamClass fields;
+			fields = packet;
+			int sender = 0, bps = 0;
+			fields.Get(sender);
+			fields.Get(bps);
+			if (fields.Has_Read_Error() || sender != rhost_id || bps <= 0) {
+				packet.Flush();
+				return;
+			}
+		}
 
 		//WWASSERT (object == NULL);
 		if (object != NULL)
@@ -337,6 +350,11 @@ void cNetwork::Client_Packet_Handler(cPacket & packet)
 		//
 		int net_classid = packet.Get (net_classid);
 		if (decode_failed(network_obj_id, "class")) return;
+		// Only a server owns the receiving end of a client rate change.
+		if (net_classid == NETCLASSID_CLIENTBBOEVENT) {
+			packet.Flush();
+			return;
+		}
 		#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 		if (object == NULL && NetworkObjectFactoryMgrClass::Find_Factory(net_classid) == NULL) {
 			// Leave teardown outside packet dispatch. Unknown required events

@@ -1,6 +1,14 @@
 # Dev305 and dev306 live campaign navigation
 
-Use dev306 with checkpoint support enabled. During
+## Selecting a destination on dev306 and dev326
+
+The original **Load Game** screen lists readable saves and ranked campaign
+replays. There is no standalone debug menu. The paired diagnostic helper can
+also select an unranked mission. Choose `M00_Tutorial`, `M13`, or `M01`
+through `M11`. A checkpoint must already exist as a save. There is no
+arbitrary mid-mission chapter selector. Save first if progress matters.
+
+Use a development build with checkpoint support enabled. During
 active campaign gameplay, send one of these commands through the paired bridge.
 Use an existing save name for the checkpoint command.
 

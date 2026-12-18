@@ -1,5 +1,29 @@
 # Native multiplayer compatibility
 
+## Dev326 client bandwidth changes
+
+The released `SetBandwidthBudgetOutConsoleFunctionClass` sends
+`cClientBboEvent` to the server when the client changes its outgoing rate.
+Both native and host targets now register the original event. The server
+checks the sending connection and a complete positive rate before import.
+Only the server applies this event. The client discards it in the opposite
+direction. The Vita UI does not expose a new bandwidth command.
+
+Dev325 was a diagnostic package only. Source review traced seven other
+event creators to the WWDEBUG command list in `consolefunction.cpp`.
+Dev326 excludes those factories. With navigation enabled the first link
+left 3,624 bytes for 4,188 bytes of SCE metadata. Compiling only the capture
+writer with `-Os` for checkpoint builds increased that gap to 5,800 bytes.
+Gameplay and network translation units retain their usual options.
+
+Three accepted loopback sessions per run exercised original client export,
+server packet dispatch, the remote host rate change and event cleanup.
+Mismatched sender, zero rate and missing rate cases left the rate unchanged
+and created no object. Normal and ASan/LSan runs passed. The acceptance
+handshake uses UDP. Event dispatch is in-process on that connection.
+Separate offline TTFS and navigator tests passed with the engine probe
+enabled. Live TT admission and physical multiplayer remain unverified.
+
 ## Original LAN host preset Save/Load
 
 The released LAN host-options screen now opens its original server-settings

@@ -214,7 +214,8 @@ cmake -S "$rv_root/tools/host_a30_definitions" -B "$rv_root/build/host-a30-defin
 	-DRENEGADE_HOST_ORIGINAL_AUDIO=ON \
 	-DRENEGADE_USE_CCACHE=ON
 cmake --build "$rv_root/build/host-a30-definitions" \
-	--target a31_capture_telemetry_selftest \
+	--target a31_interactive_runtime \
+		a31_capture_telemetry_selftest \
 		a31_vita_input_contract_selftest \
 		a35_vita_button_state_contract_selftest \
 		a35_vita_render_state_contract_selftest \
@@ -222,6 +223,8 @@ cmake --build "$rv_root/build/host-a30-definitions" \
 		a35_campaign_flight_recorder_selftest \
 		a35_wwmath_validity_selftest \
 	--parallel "$rv_build_jobs"
+"$rv_root/build/host-a30-definitions/a31_m00_interactive_runtime" \
+	--direct-client-selftest | tee -a "$rv_host_output"
 "$rv_root/build/host-a30-definitions/a31_capture_telemetry_selftest" | tee -a "$rv_host_output"
 "$rv_root/build/host-a30-definitions/a31_vita_input_contract_selftest" | tee -a "$rv_host_output"
 "$rv_root/build/host-a30-definitions/a35_vita_button_state_contract_selftest" | tee -a "$rv_host_output"
@@ -245,6 +248,8 @@ require_host_line "A3.5 Vita ShaderClass render-state contract: 13 checks, 0 fai
 require_host_line "flight recorder append, replacement, ring rollover and owner thread PASS"
 require_host_line "WWMath 32/64-bit validity storage PASS"
 require_host_line "A3.5 DDSFileClass tga-alias contract: 11 checks, 0 failures"
+require_host_line "direct_client.bandwidth_change=PASS"
+require_host_line "direct_client.repeated_accept_refuse_cleanup=PASS"
 require_host_line "A3 renderer process lifecycle: 13 checks, 0 failures; native=1 sessions=2 shutdowns=2"
 require_host_line "A3.2 texture upload contract: PASS (4 checks, 0 failures)"
 require_host_line "runtime.checks=45"

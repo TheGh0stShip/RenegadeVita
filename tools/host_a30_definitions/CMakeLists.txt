@@ -891,6 +891,7 @@ add_executable(a31_interactive_runtime
   ${RV_STAGE}/commando/sctextobj.cpp
   ${RV_STAGE}/commando/netinterface.cpp
   ${RV_STAGE}/commando/netevent.cpp
+  ${RV_STAGE}/commando/clientbboevent.cpp
   ${RV_STAGE}/commando/gamespyscchallengeevent.cpp
   ${RV_STAGE}/commando/gamespycschallengeresponseevent.cpp
   ${RV_STAGE}/wwlib/md5.cpp

@@ -1,4 +1,19 @@
 {
+  "dev326_20261218": {
+    "candidate": "A3.5-dev326",
+    "physical": "INSTALLED_HASH_VERIFIED_SAVES_UNCHANGED_NOT_LAUNCHED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 568,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "offline_ttfs_and_navigator_with_engine_probe": 23,
+    "arm_retry_steps": 675,
+    "self_sha256": "eb38741261b0855662866025d419288005b29722b05ab5f03fbf26a3d98466e5",
+    "elf_sha256": "db274641eb46f5a777e1e795abdb0dc1b5ec1521b07fa6c6cb888f7c6eae4b93",
+    "vpk_sha256": "805567a49f9e3f31bdd99eb7c8c56577ffe450c469dc481dccbfc5e4f5571bb9"
+  },
   "dev312_20261218": {
     "candidate": "A3.5-dev312",
     "physical": "NOT_DEPLOYED",

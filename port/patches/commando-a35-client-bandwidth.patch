@@ -1,0 +1,22 @@
+--- a/pkthandlers.cpp
++++ b/pkthandlers.cpp
+@@ -136,0 +137,13 @@
++		// Import_Creation applies the rate immediately. Check the two retail
++		// fields against this connection before registering the event.
++		if (net_classid == NETCLASSID_CLIENTBBOEVENT) {
++			BitStreamClass fields;
++			fields = packet;
++			int sender = 0, bps = 0;
++			fields.Get(sender);
++			fields.Get(bps);
++			if (fields.Has_Read_Error() || sender != rhost_id || bps <= 0) {
++				packet.Flush();
++				return;
++			}
++		}
+@@ -339,0 +353,5 @@
++		// Only a server owns the receiving end of a client rate change.
++		if (net_classid == NETCLASSID_CLIENTBBOEVENT) {
++			packet.Flush();
++			return;
++		}

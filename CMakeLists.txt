@@ -375,6 +375,7 @@ set(RENEGADE_A31_INTERACTIVE_ORIGINAL_SOURCES
 	${RENEGADE_STAGE}/commando/lanchat.cpp
 	${RENEGADE_STAGE}/commando/commandosaveload.cpp
 	${RENEGADE_STAGE}/commando/textdisplay.cpp
+	${RENEGADE_STAGE}/commando/clientbboevent.cpp
   ${RENEGADE_STAGE}/commando/gamedata.cpp ${RENEGADE_STAGE}/commando/gdsingleplayer.cpp ${RENEGADE_STAGE}/commando/gdcnc.cpp ${RENEGADE_STAGE}/commando/campaign.cpp ${RENEGADE_STAGE}/commando/winevent.cpp ${RENEGADE_STAGE}/commando/renegadecheatmgr.cpp ${RENEGADE_STAGE}/commando/player.cpp ${RENEGADE_STAGE}/commando/playermanager.cpp ${RENEGADE_STAGE}/commando/god.cpp ${RENEGADE_STAGE}/commando/team.cpp ${RENEGADE_STAGE}/commando/teammanager.cpp ${RENEGADE_STAGE}/commando/gamedataupdateevent.cpp ${RENEGADE_STAGE}/commando/sctextobj.cpp ${RENEGADE_STAGE}/commando/netinterface.cpp ${RENEGADE_STAGE}/commando/netevent.cpp ${RENEGADE_STAGE}/commando/cnetwork.cpp ${RENEGADE_STAGE}/commando/comnetrcvinst.cpp ${RENEGADE_STAGE}/commando/nethandler.cpp ${RENEGADE_STAGE}/commando/buildnum.cpp ${RENEGADE_STAGE}/commando/gameinitmgr.cpp ${RENEGADE_STAGE}/commando/pkthandlers.cpp ${RENEGADE_STAGE}/commando/apppacketstats.cpp ${RENEGADE_STAGE}/commando/sbbomanager.cpp ${RENEGADE_STAGE}/commando/gameoptionsevent.cpp ${RENEGADE_STAGE}/commando/evictionevent.cpp ${RENEGADE_STAGE}/commando/clientpingmanager.cpp ${RENEGADE_STAGE}/commando/cspingrequestevent.cpp ${RENEGADE_STAGE}/commando/scpingresponseevent.cpp ${RENEGADE_STAGE}/commando/clienthintmanager.cpp ${RENEGADE_STAGE}/commando/cshint.cpp ${RENEGADE_STAGE}/commando/clientgoodbyeevent.cpp ${RENEGADE_STAGE}/commando/playerkill.cpp ${RENEGADE_STAGE}/commando/serverfps.cpp ${RENEGADE_STAGE}/commando/clientfps.cpp ${RENEGADE_STAGE}/commando/priority.cpp ${RENEGADE_STAGE}/commando/regint.cpp ${RENEGADE_STAGE}/commando/regbool.cpp ${RENEGADE_STAGE}/commando/regfloat.cpp
   ${RENEGADE_STAGE}/wwnet/connect.cpp ${RENEGADE_STAGE}/wwnet/rhost.cpp ${RENEGADE_STAGE}/wwnet/netutil.cpp ${RENEGADE_STAGE}/wwnet/netstats.cpp ${RENEGADE_STAGE}/wwnet/msgstat.cpp ${RENEGADE_STAGE}/wwnet/msgstatlist.cpp ${RENEGADE_STAGE}/wwnet/msgstatlistgroup.cpp ${RENEGADE_STAGE}/wwnet/BWBalance.cpp ${RENEGADE_STAGE}/wwnet/packetmgr.cpp ${RENEGADE_STAGE}/wwnet/singlepl.cpp ${RENEGADE_STAGE}/commando/messages.cpp ${RENEGADE_STAGE}/commando/changeteamevent.cpp ${RENEGADE_STAGE}/combat/inventory.cpp ${RENEGADE_STAGE}/combat/colors.cpp
 	${RENEGADE_A4_FRONTEND_ORIGINAL_SOURCES}
@@ -394,6 +395,12 @@ set(RENEGADE_CAMPAIGN_SCRIPT_SOURCES
   ${RENEGADE_SCRIPT_SOURCE}/Mission10.cpp
   ${RENEGADE_SCRIPT_SOURCE}/Mission11.cpp
 )
+# Keep space between the ARM load segments for vita-elf-create's SCE metadata
+# when the development navigator is enabled. Only the capture writer uses -Os.
+if(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT)
+  set_property(SOURCE ${RENEGADE_ROOT}/port/developer/a31_capture_telemetry.cpp
+    APPEND PROPERTY COMPILE_OPTIONS -Os)
+endif()
 list(LENGTH RENEGADE_CAMPAIGN_SCRIPT_SOURCES RENEGADE_CAMPAIGN_SCRIPT_SOURCE_COUNT)
 if(NOT RENEGADE_CAMPAIGN_SCRIPT_SOURCE_COUNT EQUAL 13)
   message(FATAL_ERROR

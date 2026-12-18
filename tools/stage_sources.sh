@@ -2184,6 +2184,10 @@ test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "6689a3f8cc1
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "e7e10ee7eb0f545ec4eef5be7fa978b4175c200fd7c998dd31e8d3dc1d4369a1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-cache-entry-lifetime.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "5c68832659569e4f87d75c398bfafe63d37fe526a4d4040f2cfb9bc375ea6783"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "1ba654202dcd08d266c01a7c34310fc2b97799666766494949bdc546bcd90bbb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-prime-resident-wave.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

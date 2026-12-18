@@ -236,7 +236,8 @@ class TutorialPrewarmListTests(unittest.TestCase):
         runtime = RUNTIME.read_text(encoding="latin1")
         start = runtime.index("static void Warm_Level_Sound_Pcm(")
         body = runtime[start:runtime.index("\n}\n", start)]
-        self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes)", body)
+        self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes)", body)
+        self.assertIn("Collect_Level_Sound_References()", body)
         self.assertNotIn("Renegade_Miles_Prewarm_Pcm(", body)
         helper_start = runtime.index("static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(")
         helper = runtime[helper_start:runtime.index("\n}\n", helper_start)]

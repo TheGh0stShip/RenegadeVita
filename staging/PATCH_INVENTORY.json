@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "32b72bd34fda6f51e9d4f06d94d73142e731dd24fef33cf1e8b2847ceb210fa6",
-  "patch_count": 672,
+  "stage_script_sha256": "b43bf42b389ab10e8da48a09936527122720d439c406b2ef4da6b9abe225f93c",
+  "patch_count": 673,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3363,7 +3363,12 @@
       "path": "port/patches/wwaudio-a35-cache-entry-lifetime.patch",
       "stage_directory": "",
       "sha256": "8bf74b8a780b8a18c669efd3d706350c29b0971f02e4bbb51e65008d7d959d33"
+    },
+    {
+      "path": "port/patches/wwaudio-a35-prime-resident-wave.patch",
+      "stage_directory": "",
+      "sha256": "48920fad147f58fd023bb88af741433e0530d35d19c4995271dc6c65ef7627b8"
     }
   ],
-  "registry_sha256": "ab9bc0d6d26ba38b48a31f17419daeec98ad30c53d584fb2e53f3271debd7bb0"
+  "registry_sha256": "37cbb8fe35a743a212fd8b66cf56a93a4bf36c5920dba80952358f574b9409be"
 }

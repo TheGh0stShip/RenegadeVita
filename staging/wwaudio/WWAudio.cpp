@@ -463,6 +463,25 @@ WWAudioClass::Close_3D_Device (void)
 
 	return retval;
 }
+// The level loader already has the complete image for PCM preparation.
+// Keep it only when either playback route would use a resident buffer.
+// The cache is shared by filename between 2D and 3D sounds.
+bool WWAudioClass::Prime_Resident_Wave(const char *name, unsigned char *image, int bytes)
+{
+	if (Is_Disabled() || !name || !*name || ::strpbrk(name, "/\\:") ||
+		!image || bytes < 12 || bytes > m_Max2DBufferSize || bytes > m_Max3DBufferSize ||
+		::memcmp(image, "RIFF", 4) || ::memcmp(image + 8, "WAVE", 4)) return false;
+	SoundBufferClass *existing = Find_Cached_Buffer(name);
+	if (existing != NULL) {
+		existing->Release_Ref();
+		return false;
+	}
+	const int before = m_CurrentCacheSize;
+	SoundBufferClass *buffer = Create_Sound_Buffer(image, bytes, name, false);
+	REF_PTR_RELEASE(buffer);
+	return m_CurrentCacheSize - before == bytes;
+}
+
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////

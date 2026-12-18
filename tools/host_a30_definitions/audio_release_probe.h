@@ -118,6 +118,49 @@ inline std::vector<unsigned char> Loop_Wave() {
 	return wave;
 }
 
+inline int Run_Resident_Wave() {
+	struct ProbeAudio : WWAudioClass {
+		ProbeAudio() : WWAudioClass(false) {}
+		using WWAudioClass::Get_Sound_Buffer;
+	} audio;
+	audio.Initialize();
+	auto wave = Loop_Wave();
+	const int bytes = static_cast<int>(wave.size());
+	const char *key = "effect.wav";
+	audio.Set_Max_3D_Sound_Buffer(bytes - 1);
+	if (audio.Prime_Resident_Wave(key, wave.data(), bytes)) return 1;
+	audio.Set_Max_3D_Sound_Buffer(bytes);
+	audio.Set_Max_2D_Sound_Buffer(bytes - 1);
+	if (audio.Prime_Resident_Wave(key, wave.data(), bytes)) return 2;
+	RAMFileClass stream(wave.data(), bytes);
+	auto *original = audio.Get_Sound_Buffer(stream, key, false);
+	if (!original || !original->Is_Streaming()) return 3;
+	audio.Set_Max_2D_Sound_Buffer(bytes);
+	if (audio.Prime_Resident_Wave(key, wave.data(), bytes)) return 4;
+	original->Release_Ref();
+	audio.Flush_Cache();
+	if (audio.Prime_Resident_Wave("path/effect.wav", wave.data(), bytes) ||
+		audio.Prime_Resident_Wave(key, wave.data(), 11) ||
+		!audio.Prime_Resident_Wave(key, wave.data(), bytes)) return 5;
+	auto changed = wave;
+	changed.back() ^= 1;
+	if (audio.Prime_Resident_Wave("EFFECT.WAV", changed.data(), bytes)) return 6;
+	for (bool spatial : {false, true}) {
+		RAMFileClass different(changed.data(), bytes);
+		auto *hit = audio.Get_Sound_Buffer(different, key, spatial);
+		const bool ok = hit && !hit->Is_Streaming() && hit->Get_Raw_Length() == wave.size() &&
+			hit->Get_Raw_Buffer() != wave.data() && !std::memcmp(hit->Get_Raw_Buffer(), wave.data(), bytes);
+		REF_PTR_RELEASE(hit);
+		if (!ok) return 7;
+	}
+	audio.Flush_Cache();
+	if (!audio.Prime_Resident_Wave(key, changed.data(), bytes)) return 8;
+	auto *next = audio.Get_Sound_Buffer(stream, key, true);
+	const bool replaced = next && !std::memcmp(next->Get_Raw_Buffer(), changed.data(), bytes);
+	REF_PTR_RELEASE(next);
+	return replaced ? 0 : 9;
+}
+
 inline int Run_Cache_Growth() {
 	struct ProbeAudio : WWAudioClass {
 		ProbeAudio() : WWAudioClass(false) {}

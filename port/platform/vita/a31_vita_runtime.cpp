@@ -143,6 +143,7 @@
 #include "audiblesound.h"
 #include "weapons.h"
 #include "weaponbag.h"
+#include "a35_level_sounds.h"
 #include "pscene.h"
 #include "camera.h"
 #include "rinfo.h"
@@ -4119,16 +4120,6 @@ static bool Level_Preload_Memory_Floor_Reached()
 		memory.all_free < 24ULL * 1024ULL * 1024ULL;
 }
 
-static void Add_Level_Preload_Reference(std::vector<std::pair<int, unsigned> > &ids, int id,
-	unsigned weight)
-{
-	if (id <= 0) return;
-	for (std::pair<int, unsigned> &entry : ids) {
-		if (entry.first == id) { entry.second += weight; return; }
-	}
-	ids.push_back(std::make_pair(id, weight));
-}
-
 // HumanStateClass::Update_Animation (staging/combat/humanstate.cpp:748-798)
 // loads "S_A_HUMAN.H_A_<torso><leg>" on demand, probing the tilt variants
 // "H_A_<'A'+style>{1,2,3}<leg>" for aiming hold styles, and the wound table
@@ -4249,7 +4240,7 @@ enum LevelSoundPrewarmOutcome {
 // and handed to the provider's content-keyed decoded-PCM cache. Shared by the
 // RVPL1 level sound warm-up and the RVTP1 tutorial warm-up.
 static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
-	uint64_t &read_bytes, uint64_t &retained_bytes)
+	uint64_t &read_bytes, uint64_t &retained_bytes, unsigned *source_bytes = nullptr)
 {
 	DefinitionClass *definition = DefinitionMgrClass::Find_Definition(sound_def_id, false);
 	if (definition == NULL || definition->Get_Class_ID() != CLASSID_SOUND) {
@@ -4282,6 +4273,12 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 	read_bytes += static_cast<uint64_t>(size);
 	size_t retained = 0U;
 	const int result = Renegade_Miles_Prewarm_Pcm(image, static_cast<size_t>(size), &retained);
+	if (source_bytes && static_cast<unsigned>(size) <= LevelWaveBudget - *source_bytes &&
+		(result == RENEGADE_MILES_PREWARM_CACHED || result == RENEGADE_MILES_PREWARM_PRESENT) &&
+		!Level_Preload_Memory_Floor_Reached()) {
+		WWAudioClass *audio = WWAudioClass::Get_Instance();
+		if (audio && audio->Prime_Resident_Wave(name, image, size)) *source_bytes += size;
+	}
 	free(image);
 	if (result == RENEGADE_MILES_PREWARM_CACHED) {
 		retained_bytes += retained;
@@ -4296,50 +4293,13 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 // level's objects, most referenced first. Each WAVE image is read through the
 // original file factory and decoded into the provider's decoded-PCM cache,
 // which is keyed by image content, so the first in-game play of that file is
-// a cache hit. WWAudio buffers, sound objects, priorities, randomisation and
-// playback are untouched; nothing is evicted to make room.
+// a cache hit. Also seed WWAudio's filename cache for small resident sounds
+// without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
-	std::vector<std::pair<int, unsigned> > sound_ids;
-	const auto add_explosion = [&sound_ids](int explosion_id, unsigned weight) {
-		DefinitionClass *definition = DefinitionMgrClass::Find_Definition(explosion_id, false);
-		if (definition != NULL && definition->Get_Class_ID() == CLASSID_DEF_EXPLOSION) {
-			Add_Level_Preload_Reference(sound_ids,
-				static_cast<ExplosionDefinitionClass *>(definition)->SoundDefID, weight);
-		}
-	};
-	for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
-		node != NULL; node = node->Next()) {
-		PhysicalGameObj *physical = node->Data()->As_PhysicalGameObj();
-		if (physical == NULL) continue;
-		add_explosion(physical->Get_Definition().Get_Killed_Explosion_ID(), 1U);
-		ArmedGameObj *armed = physical->As_ArmedGameObj();
-		if (armed == NULL) continue;
-		const int weapon_ids[2] = {
-			armed->Get_Definition().Get_Weapon_Def_ID(),
-			armed->Get_Definition().Get_Secondary_Weapon_Def_ID()
-		};
-		for (int weapon_id : weapon_ids) {
-			const WeaponDefinitionClass *weapon = WeaponManager::Find_Weapon_Definition(weapon_id);
-			if (weapon == NULL) continue;
-			const int ammo_ids[2] = { weapon->PrimaryAmmoDefID, weapon->SecondaryAmmoDefID };
-			for (int ammo_id : ammo_ids) {
-				const AmmoDefinitionClass *ammo = WeaponManager::Find_Ammo_Definition(ammo_id);
-				if (ammo == NULL) continue;
-				// Fire sounds play on every shot; weight them first.
-				Add_Level_Preload_Reference(sound_ids, ammo->FireSoundDefID, 4U);
-				Add_Level_Preload_Reference(sound_ids, ammo->ContinuousSoundDefID, 4U);
-				add_explosion(ammo->ExplosionDefID, 2U);
-			}
-			Add_Level_Preload_Reference(sound_ids, weapon->ReloadSoundDefID, 1U);
-			Add_Level_Preload_Reference(sound_ids, weapon->EmptySoundDefID, 1U);
-		}
-	}
-	std::stable_sort(sound_ids.begin(), sound_ids.end(),
-		[](const std::pair<int, unsigned> &a, const std::pair<int, unsigned> &b) {
-			return a.second > b.second;
-		});
+	const auto sound_ids = Collect_Level_Sound_References();
+	unsigned source_bytes = 0;
 	const unsigned max_sounds = 96U;
 	const uint64_t time_limit_us = 1500000ULL;
 	unsigned attempted = 0U, cached = 0U, present = 0U, skipped = 0U, missing = 0U;
@@ -4348,7 +4308,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 	for (size_t index = 0U; index < sound_ids.size() && attempted < max_sounds; ++index) {
 		if (sceKernelGetProcessTimeWide() - started_us > time_limit_us) { time_limit = true; break; }
 		const LevelSoundPrewarmOutcome outcome =
-			Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes);
+			Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes);
 		if (outcome == LEVEL_SOUND_NOT_ATTEMPTED) continue;
 		++attempted;
 		if (outcome == LEVEL_SOUND_MISSING) { ++missing; continue; }
@@ -4358,6 +4318,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		else ++skipped;
 		if (attempted % 8U == 0U) presenter.Render_Original_Progress("after_sound_pcm_prepare");
 	}
+	A30_Vita_Log("A4 %s WWAudio resident wave bytes=%u budget=%u\n", label, source_bytes, LevelWaveBudget);
 	A30_Vita_Log("A4 %s sound PCM preparation: referenced=%u attempted=%u cached=%u present=%u skipped=%u missing=%u read_bytes=%llu retained_bytes=%llu cache_full=%u time_limit=%u elapsed_us=%llu\n",
 		label, static_cast<unsigned>(sound_ids.size()), attempted, cached, present, skipped,
 		missing, static_cast<unsigned long long>(read_bytes),

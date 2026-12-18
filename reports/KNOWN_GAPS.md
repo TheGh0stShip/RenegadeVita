@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev300 · 2026-12-18
+
+Physical first-play timing and memory remain open. Earlier host save
+fixtures did not check campaign catalog state against the archive at
+admission. Recheck those saves with the same rule as Vita.
+
 ## Dev299 · 2026-12-18
 
 The host death-menu check uses scripted player deletion. Natural deaths,

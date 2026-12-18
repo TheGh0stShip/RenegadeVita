@@ -150,11 +150,14 @@
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
+#include "level_sound_probe.h"
 class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
+	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
 		if (name == NULL || Base == NULL) return NULL;
+		++requests;
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, name);
 		return Base->Get_File(stripped);
@@ -1126,6 +1129,8 @@ int main(int argc, char **argv)
 		return AudioReleaseProbe::Run();
 	if (argc == 2 && strcmp(argv[1], "--audio-cache-growth-selftest") == 0)
 		return AudioReleaseProbe::Run_Cache_Growth();
+	if (argc == 2 && strcmp(argv[1], "--audio-resident-wave-selftest") == 0)
+		return AudioReleaseProbe::Run_Resident_Wave();
 	if (argc == 2 && strcmp(argv[1], "--audio-spatial-reuse-selftest") == 0)
 		return AudioReleaseProbe::Run_Spatial_Reuse();
 	if (argc == 2 && strcmp(argv[1], "--audio-flush-enqueue-selftest") == 0)
@@ -1324,7 +1329,7 @@ int main(int argc, char **argv)
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 		Renegade_Miles_Reset_Runtime_Stats();
 		HostAudioFileFactory audio_factory(&factory_list);
-		WWAudioClass audio(false);
+		HostLevelAudio audio;
 		audio.Initialize();
 		audio.Set_File_Factory(&audio_factory);
 		const bool audio_ready = audio.Get_Sound_Scene() != NULL &&
@@ -1908,6 +1913,14 @@ int main(int argc, char **argv)
 			Stage("god_think");
 			cGod::Think();
 			Print("original_god_created_commando", CombatManager::Get_The_Star() != NULL);
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
+			if (wave_order && !audio.Measure_First_Use(cycle == (!strcmp(wave_order, "BA") ? 1U : 2U),
+				audio_factory.requests)) {
+				passed = false;
+				break;
+			}
+#endif
 			if (m01_intro_smoke) {
 				HumanPhysClass *phys = CombatManager::Get_The_Star() != NULL ?
 					CombatManager::Get_The_Star()->Peek_Human_Phys() : NULL;

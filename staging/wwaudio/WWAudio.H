@@ -355,6 +355,7 @@ public:
 	// the raw sound data the AudibleSoundClass object plays.
 	//
 	bool					Is_Sound_Cached (const char *string_id);
+	bool Prime_Resident_Wave(const char *name, unsigned char *image, int bytes);
 
 	//
 	//	Note:  We differentiate between a 'music' object and

@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev300 · 2026-12-18
+
+[First-use sound preparation](DEV300_RESIDENT_EFFECTS.md) avoided 36 host
+archive requests across twelve campaign maps with matching bytes. The ARM
+package and installed Vita3K executable verified. No physical timing claim.
+
 ## Dev299 · 2026-12-18
 
 [WWAudio and campaign Restart](DEV299_AUDIO_AND_RESTART.md) fixed leaked

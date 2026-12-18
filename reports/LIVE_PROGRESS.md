@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev300 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+The M02 host benchmark avoided 32 first-use archive lookups in eight
+paired trials. All campaign map sound comparisons, Practice rotation,
+offline TT vehicle checks and Vita3K installation passed. Next verify
+campaign identity in host saves.
+
 ## Dev299 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

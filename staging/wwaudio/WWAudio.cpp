@@ -650,15 +650,17 @@ WWAudioClass::Cache_Buffer
 			//
 			int hash_index = ::CRC_Stringi (string_id) & CACHE_HASH_MASK;
 
-			//
-			// Add this buffer to the hash table at the given index.
-			//	Note:  The assignment operator caused by the Add call
-			//			will add a reference to the sound buffer.
-			//
+			// Acquire once on insertion. Free_Cache_Space and Flush_Cache
+			// each release only active entries, even after bucket growth.
 			CACHE_ENTRY_STRUCT info;
-			info.string_id = (char *)string_id;
+			info.string_id = ::strdup (string_id);
+			if (info.string_id == NULL) return false;
 			info.buffer = buffer;
-			m_CachedBuffers[hash_index].Add (info);
+			if (!m_CachedBuffers[hash_index].Add (info)) {
+				SAFE_FREE (info.string_id);
+				return false;
+			}
+			buffer->Add_Ref ();
 
 			// Update our current cache size
 			m_CurrentCacheSize += buffer->Get_Raw_Length ();

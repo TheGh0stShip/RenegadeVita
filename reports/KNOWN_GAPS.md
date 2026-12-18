@@ -1,5 +1,11 @@
 # Known gaps
 
+## Dev299 · 2026-12-18
+
+The host death-menu check uses scripted player deletion. Natural deaths,
+restarts from saved positions and complete mission sequences need further
+evidence. The physical impact of audio cache growth remains unmeasured.
+
 ## Dev298 · 2026-12-17
 
 Practice rotation passed on the host. Physical rotation and live TT delivery

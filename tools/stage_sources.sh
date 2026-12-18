@@ -2180,6 +2180,13 @@ test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = "e67f8f0e546
 test "$(sha256sum "$rv_stage/combat/spawn.h" | cut -d' ' -f1)" = "d2f18ac79026a9f0f670d03e683d3ecab9747dc8aa9f30849f6fb47107870a30"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-release-level-spawners.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "6689a3f8cc1b824ae1e9a3aadc1af3c9457b568e194d30c0ac262362dfe70a42"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "e7e10ee7eb0f545ec4eef5be7fa978b4175c200fd7c998dd31e8d3dc1d4369a1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-cache-entry-lifetime.patch"
+for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
+	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+done
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

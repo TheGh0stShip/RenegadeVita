@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev299 · 2026-12-18
+
+[WWAudio and campaign Restart](DEV299_AUDIO_AND_RESTART.md) fixed leaked
+cache references. Twenty-four host restarts passed across all campaign maps.
+Vita3K verified the ARM installation without launch.
+
 ## Dev298 · 2026-12-17
 
 [Level cleanup and Practice rotation](DEV298_ROUND_ROTATION.md) passed six

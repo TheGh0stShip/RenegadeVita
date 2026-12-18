@@ -1124,6 +1124,8 @@ int main(int argc, char **argv)
 		return Validate_First_Run_Audio();
 	if (argc == 2 && strcmp(argv[1], "--audio-release-selftest") == 0)
 		return AudioReleaseProbe::Run();
+	if (argc == 2 && strcmp(argv[1], "--audio-cache-growth-selftest") == 0)
+		return AudioReleaseProbe::Run_Cache_Growth();
 	if (argc == 2 && strcmp(argv[1], "--audio-spatial-reuse-selftest") == 0)
 		return AudioReleaseProbe::Run_Spatial_Reuse();
 	if (argc == 2 && strcmp(argv[1], "--audio-flush-enqueue-selftest") == 0)
@@ -1151,7 +1153,7 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_RESTART]\n", argv[0]);
 		return 2;
 	}
 	const char *level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
@@ -1209,10 +1211,12 @@ int main(int argc, char **argv)
 	const bool m01_save_replay = argc == 7 &&
 		strcmp(level_mix, "M01.mix") == 0 &&
 		strcmp(argv[6], "M01_SAVE_REPLAY") == 0;
-	const bool campaign_resume = argc == 7 && strcmp(argv[6], "CAMPAIGN_RESUME") == 0 &&
+	const bool campaign_map =
 		strlen(level_mix) == 7 && level_mix[0] == 'M' && !strcmp(level_mix + 3, ".mix") &&
 		((level_mix[1] == '0' && level_mix[2] >= '1' && level_mix[2] <= '9') ||
 		 (level_mix[1] == '1' && (level_mix[2] == '0' || level_mix[2] == '1' || level_mix[2] == '3')));
+	const bool campaign_resume = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESUME");
+	const bool campaign_restart = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESTART");
 	const char *resume_path = "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
@@ -1225,8 +1229,10 @@ int main(int argc, char **argv)
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
-	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume) return 2;
+	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart) return 2;
 #ifndef __vita__
+	// Restart runs Continue_Game's elapsed-time audio service inside a frame.
+	// A frame-stepped timeGetTime cannot advance during that callback.
 	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
@@ -1301,7 +1307,7 @@ int main(int argc, char **argv)
 	bool combat_initialized = false;
 	bool radar_initialized = false;
 		bool stylemgr_initialized = false;
-		const bool multiplayer_ui = skirmish_smoke || remote_smoke;
+		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart;
 		const bool was_exclusive = ConsoleBox.Is_Exclusive();
 		MenuGameModeClass2 multiplayer_menu;
 		bool translatedb_initialized = false;
@@ -1669,7 +1675,7 @@ int main(int argc, char **argv)
 				!menu_gizmo_available || !regatta_font_available || !arial_font_available ||
 				!regatta_glyph_rasterized || !arial_glyph_rasterized) { passed = false; break; }
 			Stage("frontend_stylemgr_init");
-			if (multiplayer_ui) {
+			if (session_ui) {
 				ConsoleBox.Set_Exclusive(false);
 				RenegadeDialogMgrClass::Initialize();
 				GameModeManager::Add(&multiplayer_menu);
@@ -1746,7 +1752,8 @@ int main(int argc, char **argv)
 				factory_list.Return_File(level_ldd);
 			}
 			Stage("combat_preload");
-			if (remote_smoke || practice_round)
+			if (campaign_restart) A31_Interactive_Begin_Mission_Completion_Observation();
+			if (remote_smoke || practice_round || campaign_restart)
 				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
@@ -1781,10 +1788,10 @@ int main(int argc, char **argv)
 				Print("campaign_resume_loaded", loaded);
 				if (!loaded) { passed = false; level_loaded = true; break; }
 			}
-			if (remote_smoke || practice_round) {
+			if (remote_smoke || practice_round || campaign_restart) {
 				CombatGameModeClass::Vita_Finalize_Loaded_Level(nullptr, remote_smoke);
 				radar_initialized = true;
-				combat_mode->Resume();
+				if (combat_mode->Is_Suspended()) combat_mode->Resume();
 				level_loaded = true;
 			}
 			if (skirmish_smoke && !practice_round) {
@@ -1947,7 +1954,8 @@ int main(int argc, char **argv)
 				passed = false; break;
 			}
 
-			Stage(practice_round ? "practice_original_round_transition" :
+			Stage(campaign_restart ? "campaign_death_restart" :
+				practice_round ? "practice_original_round_transition" :
 				practice_soak ? "practice_soak_3600_frame_loop" :
 				campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
@@ -1963,6 +1971,7 @@ int main(int argc, char **argv)
 			unsigned practice_round_restarts = 0;
 			bool practice_round_armed = false;
 			bool death_seen = false;
+			bool restarted = false;
 			bool player_missing = false;
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
@@ -1972,6 +1981,37 @@ int main(int argc, char **argv)
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
 				A31_Interactive_Run_Simulation_Frame();
+				if (campaign_restart && complete_frames == 59U) {
+					// Drive the death notification without relying on enemy timing.
+					SoldierGameObj *star = CombatManager::Get_The_Star();
+					if (!star) { passed = false; break; }
+					star->Set_Delete_Pending();
+					if (!A31_Interactive_Get_Mission_Completion_State().star_killed_observed) {
+						passed = false; break;
+					}
+					cGod::Star_Killed();
+					auto *popup = DialogMgrClass::Get_Active_Dialog();
+					if (!popup || popup->Get_Dlg_ID() != IDD_DEATH_OPTIONS || !combat_mode->Is_Suspended()) {
+						passed = false; break;
+					}
+					popup->Add_Ref();
+					popup->On_Command(IDC_DEATH_OPTION_RESTART, BN_CLICKED, 0);
+					popup->Release_Ref();
+					Print("campaign_restart_pending", cGod::Has_Pending_Restart());
+					if (!combat_mode->Is_Active() || !cGod::Has_Pending_Restart()) {
+						passed = false; break;
+					}
+					TimeManager::Set_Time_Scale(1.0f);
+					cGod::Restart();
+					auto *fresh = CombatManager::Get_The_Star();
+					restarted = A35_Level_Load_Get_Failure() == A35_LOAD_NO_FAILURE &&
+						!cGod::Has_Pending_Restart() && !stricmp(level_mix, The_Game()->Get_Map_Name()) &&
+						cPlayerManager::Count() == 1 && fresh && !fresh->Is_Delete_Pending() &&
+						fresh->Get_Defense_Object()->Get_Health() > 0 &&
+						A31_Player_Bound(cNetwork::Get_My_Player_Object(), fresh, cNetwork::Get_My_Id());
+					Print("campaign_restart_bound", restarted);
+					if (!restarted) { passed = false; break; }
+				}
 				if (campaign_resume) {
 					auto *star = CombatManager::Get_The_Star();
 					const bool dead = star && (star->Is_Dead() || star->Is_Destroyed());
@@ -2141,6 +2181,7 @@ int main(int argc, char **argv)
 				}
 			}
 			Print_Number("hardware_equivalent_complete_frames", complete_frames);
+			if (campaign_restart) passed = passed && restarted && combat_mode->Is_Active();
 			if (skirmish_smoke) {
 				int soldiers = 0;
 				int controllers = 0;
@@ -2435,7 +2476,8 @@ int main(int argc, char **argv)
 		Print("original_star_restored", CombatManager::Get_The_Star() != NULL);
 		if (!remote_admission) Print("one_original_control_think_frame", passed);
 
-			if (stylemgr_initialized && multiplayer_ui) {
+			if (campaign_restart) A31_Interactive_End_Mission_Completion_Observation();
+			if (stylemgr_initialized && session_ui) {
 				DialogMgrClass::Flush_Dialogs();
 				multiplayer_menu.Deactivate();
 				GameModeManager::Safely_Deactivate();

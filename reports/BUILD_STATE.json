@@ -1,4 +1,19 @@
 {
+  "dev299_20261218": {
+    "candidate": "A3.5-dev299",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "supplemental_passed": 31,
+    "campaign_restarts": 24,
+    "audio_selftests": 11,
+    "focused_passed": 23,
+    "vpk_sha256": "7683f9d55b3974dadf637c24cadb2266a35726e34b274ee90e3c8c101e22fe00",
+    "elf_sha256": "8f3354adca7d31ad5e657bb77e81e935805b268e54481233c206f6f33bc61626",
+    "map_sha256": "eb12b03609df67cde6ecf62b0c39b6b19f14543163a47eb5f6523880e2bfe3bd",
+    "self_sha256": "32912ed851cf83b6b9e1151f2a5949add71404d2e0020dda12f7286ee92df86e",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev298_20261217": {
     "candidate": "A3.5-dev298",
     "arm_steps": 697,

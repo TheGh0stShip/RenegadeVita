@@ -1,0 +1,30 @@
+--- a/wwaudio/WWAudio.h
++++ b/wwaudio/WWAudio.h
+@@ -618,1 +618,3 @@
+-		_CACHE_ENTRY_STRUCT &operator= (const _CACHE_ENTRY_STRUCT &src) { string_id = ::strdup (src.string_id); REF_PTR_SET (buffer, src.buffer); return *this; }
++		// The active bucket owns the key and reference. Vector resize and
++		// compaction relocate entries without acquiring another reference.
++		_CACHE_ENTRY_STRUCT &operator= (const _CACHE_ENTRY_STRUCT &) = default;
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -653,9 +653,11 @@
+-			//
+-			// Add this buffer to the hash table at the given index.
+-			//	Note:  The assignment operator caused by the Add call
+-			//			will add a reference to the sound buffer.
+-			//
+-			CACHE_ENTRY_STRUCT info;
+-			info.string_id = (char *)string_id;
+-			info.buffer = buffer;
+-			m_CachedBuffers[hash_index].Add (info);
++			// Acquire once on insertion. Free_Cache_Space and Flush_Cache
++			// each release only active entries, even after bucket growth.
++			CACHE_ENTRY_STRUCT info;
++			info.string_id = ::strdup (string_id);
++			if (info.string_id == NULL) return false;
++			info.buffer = buffer;
++			if (!m_CachedBuffers[hash_index].Add (info)) {
++				SAFE_FREE (info.string_id);
++				return false;
++			}
++			buffer->Add_Ref ();

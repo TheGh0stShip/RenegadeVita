@@ -8,6 +8,7 @@
 #include "LogicalSound.h"
 #include "Sound3D.h"
 #include "SoundBuffer.h"
+#include "realcrc.h"
 #include "sound3dhandle.h"
 #include "Listener.h"
 #include "nullrobj.h"
@@ -115,6 +116,47 @@ inline std::vector<unsigned char> Loop_Wave() {
 	put(40, 960, 4);
 	for (size_t i = 44; i < wave.size(); i += 2) put(i, 4096, 2);
 	return wave;
+}
+
+inline int Run_Cache_Growth() {
+	struct ProbeAudio : WWAudioClass {
+		ProbeAudio() : WWAudioClass(false) {}
+		using WWAudioClass::Find_Cached_Buffer;
+		using WWAudioClass::Free_Cache_Space;
+	} audio;
+	audio.Initialize();
+	auto wave = Loop_Wave();
+	// Two reallocations of one original ten-entry WWAudio hash bucket.
+	for (int pass = 0; pass < 2; ++pass) {
+		int count = 0;
+		char key[48];
+		for (int i = 0; i < 65536 && count < 21; ++i) {
+			std::snprintf(key, sizeof(key), "cache-growth-%d.wav", i);
+			if ((CRC_Stringi(key) & 255U) != 0) continue;
+			++count;
+			for (int lookup = 0; lookup < 2; ++lookup) {
+				auto *sound = audio.Create_Sound_Effect(key, wave.data(), wave.size());
+				if (!sound) return 1;
+				sound->Release_Ref();
+				if (audio.Get_Current_Cache_Size() != int(count * wave.size())) return 2;
+			}
+		}
+		WWAudioThreadsClass::Flush_Delayed_Release_Objects();
+		if (count != 21) return 3;
+		auto *last = audio.Find_Cached_Buffer(key);
+		if (!last) return 4;
+		const bool freed = audio.Free_Cache_Space(20 * wave.size());
+		auto *moved = audio.Find_Cached_Buffer(key);
+		const bool survived = moved == last && audio.Get_Current_Cache_Size() == int(wave.size());
+		REF_PTR_RELEASE(moved);
+		audio.Flush_Cache();
+		const int refs = last->Num_Refs();
+		last->Release_Ref();
+		std::printf("audio_cache_growth pass=%d entries=%d freed=%d survived=%d refs=%d bytes_after_flush=%d\n",
+			pass, count, freed, survived, refs, audio.Get_Current_Cache_Size());
+		if (!freed || !survived || refs != 1 || audio.Get_Current_Cache_Size() != 0) return 5;
+	}
+	return 0;
 }
 
 inline int Run_Spatial_Reuse() {

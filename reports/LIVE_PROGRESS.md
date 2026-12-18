@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev299 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+Fixed WWAudio bucket growth and repeated 24 host campaign restarts under
+sanitizers. ARM packaging and Vita3K verification passed. Next measure
+first-use audio reads on M02.
+
 ## Dev298 · 2026-12-17
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

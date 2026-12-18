@@ -1294,12 +1294,14 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF|CAMPAIGN_FINALE]\n", argv[0]);
 		return 2;
 	}
 	const char *requested_level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
 	const bool handoff_requested = argc == 7 &&
 		!strcmp(argv[6], "CAMPAIGN_HANDOFF");
+	const bool finale_requested = argc == 7 &&
+		!strcmp(argv[6], "CAMPAIGN_FINALE");
 	const char *level_mix = handoff_requested && cycle == 2U &&
 		handoff_next_archive[0] != '\0' ? handoff_next_archive : requested_level_mix;
 	std::string negotiated_map;
@@ -1368,6 +1370,8 @@ int main(int argc, char **argv)
 	const bool campaign_handoff = campaign_map && handoff_requested &&
 		stricmp(requested_level_mix, "M13.mix") &&
 		stricmp(requested_level_mix, "M11.mix");
+	const bool campaign_finale = campaign_map && finale_requested &&
+		!stricmp(level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
 	char skirmish_archive[96];
 	const bool purchase_smoke = argc == 7 && strcmp(argv[6], "PURCHASE_SMOKE") == 0;
@@ -1380,11 +1384,11 @@ int main(int argc, char **argv)
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
-	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff) return 2;
+	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff && !campaign_finale) return 2;
 #ifndef __vita__
 	// Restart runs Continue_Game's elapsed-time audio service inside a frame.
 	// A frame-stepped timeGetTime cannot advance during that callback.
-	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || campaign_handoff || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || campaign_handoff || campaign_finale || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
 		char *end = NULL;
@@ -1458,7 +1462,7 @@ int main(int argc, char **argv)
 	bool combat_initialized = false;
 	bool radar_initialized = false;
 		bool stylemgr_initialized = false;
-		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart || campaign_handoff;
+		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart || campaign_handoff || campaign_finale;
 		const bool was_exclusive = ConsoleBox.Is_Exclusive();
 		MenuGameModeClass2 multiplayer_menu;
 		bool translatedb_initialized = false;
@@ -1735,9 +1739,10 @@ int main(int argc, char **argv)
 			if (PTheGameData == NULL) { passed = false; break; }
 			GameModeClass *combat_mode = GameModeManager::Find("Combat");
 			if (combat_mode == NULL) { passed = false; break; }
-			if ((campaign_resume || campaign_handoff) && cycle == 1U) {
+			if ((campaign_resume || campaign_handoff || campaign_finale) && cycle == 1U) {
 				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto);
 				Print(campaign_handoff ? "campaign_handoff_level_selected" :
+					campaign_finale ? "campaign_finale_level_selected" :
 					"campaign_resume_level_selected", selected);
 				if (!selected) { passed = false; break; }
 			}
@@ -2215,10 +2220,11 @@ int main(int argc, char **argv)
 				practice_round ? "practice_original_round_transition" :
 				practice_soak ? "practice_soak_3600_frame_loop" :
 				campaign_handoff ? "campaign_handoff_600_frame_loop" :
+				campaign_finale ? "campaign_finale_600_frame_loop" :
 				campaign_resume ? "campaign_resume_600_frame_loop" : "hardware_equivalent_120_frame_loop");
 			M13CinematicProbe cinematic_probe;
 			const unsigned target_frames = practice_soak ? 3600U : practice_round ? 600U :
-				(campaign_resume || campaign_handoff) ? 600U : m13_intro_smoke ? 5000U :
+				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
 				m01_intro_smoke ? 1800U : 120U;
@@ -2630,6 +2636,110 @@ int main(int argc, char **argv)
 				passed = state_saved;
 				if (!passed) break;
 			}
+			if (passed && campaign_finale && cycle == 1U) {
+				Stage("campaign_original_m11_finale");
+				MovieGameModeClass movie_mode;
+				ScoreScreenGameModeClass score_mode;
+				GameModeManager::Add(&movie_mode);
+				GameModeManager::Add(&score_mode);
+				const bool main_menu_clear = MainMenuDialogClass::Get_Instance() == NULL;
+				A4_Frontend_Reset_Trace();
+				A4_Frontend_Begin_Menu_Loop();
+				CombatManager::Request_Autosave(false);
+				const bool saved_fixed_clock = HostFixedSimulationClock;
+				HostFixedSimulationClock = false;
+
+				// M11 first advances through the original Score owner. Exercise the
+				// same dialog close and movie-completion callbacks as real input rather
+				// than stepping the campaign catalog directly from the harness.
+				CampaignManager::Continue();
+				const bool original_end_game = combat_mode->Is_Inactive();
+				campaign_handoff_end_game_consumed = original_end_game;
+				GameModeManager::Think();
+				DialogBaseClass *score_dialog = DialogMgrClass::Get_Active_Dialog();
+				const bool score_dialog_active = score_mode.Is_Active() &&
+					score_dialog != NULL && score_dialog->Get_Dlg_ID() == IDD_SCORE_SCREEN;
+				const A4FrontendTrace score_trace = A4_Frontend_Get_Trace();
+				const bool score_boundary = original_end_game && score_dialog_active &&
+					movie_mode.Is_Inactive() && score_trace.movie_play_requests == 0U &&
+					!score_trace.tutorial_start_latched &&
+					!CombatManager::Is_Autosave_Requested();
+				Print("campaign_finale_original_end_game", original_end_game);
+				Print("campaign_finale_score_dialog", score_dialog_active);
+				Print("campaign_finale_score_boundary", score_boundary);
+
+				bool movie_boundary = false;
+				if (score_boundary) {
+					score_dialog->Add_Ref();
+					static_cast<ScoreScreenDialogClass *>(score_dialog)->End_Dialog();
+					score_dialog->Release_Ref();
+					GameModeManager::Think();
+					const A4FrontendTrace movie_trace = A4_Frontend_Get_Trace();
+					const bool movie_playback_pending = movie_mode.Is_Active() &&
+						movie_trace.movie_skip_requests == 0U;
+					const bool movie_fail_closed = movie_mode.Is_Inactive() &&
+						movie_trace.movie_skip_requests == 1U &&
+						MainMenuDialogClass::Get_Instance() != NULL;
+					movie_boundary = score_mode.Is_Inactive() &&
+						movie_trace.movie_play_requests == 1U &&
+						!stricmp(movie_trace.last_movie, "Data\\Movies\\R_Finale.bik") &&
+						(movie_playback_pending || movie_fail_closed) &&
+						!movie_trace.tutorial_start_latched &&
+						!CombatManager::Is_Autosave_Requested();
+					Print_Text("campaign_finale_movie", movie_trace.last_movie);
+					Print_Number("campaign_finale_movie_skip_requests",
+						movie_trace.movie_skip_requests);
+					Print("campaign_finale_movie_playback_pending", movie_playback_pending);
+					Print("campaign_finale_movie_fail_closed", movie_fail_closed);
+					Print("campaign_finale_movie_boundary", movie_boundary);
+				}
+
+				if (movie_boundary && movie_mode.Is_Active()) {
+					movie_mode.Movie_Done();
+					GameModeManager::Think();
+				}
+				HostFixedSimulationClock = saved_fixed_clock;
+				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+				char nonexistent_next[96] = {};
+				unsigned char terminal_state[64] = {};
+				unsigned char reset_state[64] = {};
+				unsigned terminal_size = 0U;
+				unsigned reset_size = 0U;
+				const bool terminal_saved = Save_Campaign_Handoff_State(terminal_state,
+					sizeof(terminal_state), terminal_size);
+				CampaignManager::Reset();
+				const bool reset_saved = Save_Campaign_Handoff_State(reset_state,
+					sizeof(reset_state), reset_size);
+				const bool terminal_state_is_reset = terminal_saved && reset_saved &&
+					terminal_size == reset_size &&
+					!memcmp(terminal_state, reset_state, terminal_size);
+				GameModeClass *menu_mode = GameModeManager::Find("Menu");
+				const bool terminal_menu = main_menu_clear && movie_boundary &&
+					MainMenuDialogClass::Get_Instance() != NULL &&
+					DialogMgrClass::Get_Dialog_Count() > 0 &&
+					menu_mode != NULL && !menu_mode->Is_Inactive() &&
+					movie_mode.Is_Inactive() && score_mode.Is_Inactive() &&
+					!trace.tutorial_start_latched &&
+					!CampaignManager::Current_Level_Matches_Archive("M11.mix") &&
+					!Find_Next_Campaign_Level("M11.mix", nonexistent_next,
+						sizeof(nonexistent_next)) &&
+					terminal_state_is_reset &&
+					!CombatManager::Is_Autosave_Requested();
+				Print_Number("campaign_finale_terminal_state_bytes", terminal_size);
+				Print("campaign_finale_terminal_state_reset", terminal_state_is_reset);
+				Print("campaign_finale_main_menu", terminal_menu);
+				ScoreScreenDialogClass::Set_Forced_Teardown(true);
+				DialogMgrClass::Flush_Dialogs();
+				ScoreScreenDialogClass::Set_Forced_Teardown(false);
+				movie_mode.Deactivate();
+				score_mode.Deactivate();
+				GameModeManager::Safely_Deactivate();
+				GameModeManager::Remove(&score_mode);
+				GameModeManager::Remove(&movie_mode);
+				A4_Frontend_End_Menu_Loop();
+				passed = terminal_menu;
+				if (!passed) break;
+			}
 			if (m13_intro_smoke) {
 				const bool intro_passed = cinematic_probe.Validate();
 				Print("m13_intro_scripted_actor_contract", intro_passed);
@@ -2951,6 +3061,11 @@ int main(int argc, char **argv)
 		printf("A3.1 original remote %s: %s\n", remote_admission ? "admission probe (not gameplay)" :
 			remote_server ? "server runtime" : "client runtime", passed ? "PASS" : "FAIL");
 		return passed ? 0 : 1;
+	}
+	if (campaign_finale) {
+		printf("A3.1 original M11 finale runtime: %s (single terminal cycle)\n",
+			passed && cycle == 1U ? "PASS" : "FAIL");
+		return passed && cycle == 1U ? 0 : 1;
 	}
 	if (passed && cycle < 2U) {
 		Stage("start_equivalent_exit_and_second_cycle");

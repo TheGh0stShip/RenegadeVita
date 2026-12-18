@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev303 · 2026-12-18
+
+[The original M11 finale lifecycle](DEV303_CAMPAIGN_FINALE.md) now passes
+Score dialog closure, exact finale movie routing, terminal campaign reset and
+return to the main menu on the host. Canonical validation passed 555 primary
+and 31 supplemental checks, all 697 ARM steps and title-scoped Vita3K install
+verification without launch. No physical Vita deployment occurred.
+
 ## Dev302 · 2026-12-18
 
 [Original campaign handoffs](DEV302_CAMPAIGN_HANDOFF.md) now pass all ten

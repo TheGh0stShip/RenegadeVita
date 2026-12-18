@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev303 · 2026-12-18
+
+Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete
+
+The original M11 Score dialog, exact finale movie request, terminal campaign
+reset and main-menu return passed under ASan. Sixty-eight focused tests, 555
+canonical tests, 31 supplemental checks and all 697 ARM steps passed. Vita3K
+installed and hash-verified the package without launch. No physical deployment.
+Next close full-mission authored behavior and physical finale playback evidence.
+
 ## Dev301 · 2026-12-18
 
 Renegade Vita v3.5 [███████░░░] 7/10 current evidence gates complete

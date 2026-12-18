@@ -1,4 +1,18 @@
 {
+  "dev303_20261218": {
+    "candidate": "A3.5-dev303",
+    "arm_steps": 697,
+    "primary_passed": 555,
+    "supplemental_passed": 31,
+    "campaign_m11_finale": "PASS_HOST_ORIGINAL_UI_LIFECYCLE",
+    "focused_passed": 68,
+    "vpk_sha256": "17b35d7d36c7324f26b07d32edf370bfb2b0ff5232261c90b3374d9f6254c324",
+    "elf_sha256": "509f3cc90c2880d98db0b62e2c420416a94b6bace58d32330e4036e714c4a443",
+    "map_sha256": "319e4aa8fab5346f071e661be18560cc3e12bce723e099f10380ed953ae882cc",
+    "self_sha256": "ce5ac3b13c6c62abcf3f6509d6ca6560c2d4185a9809968f9af08b2c418aadc9",
+    "vita3k": "INSTALLED_HASH_VERIFIED_NOT_LAUNCHED",
+    "physical_deployment": false
+  },
   "dev302_20261218": {
     "candidate": "A3.5-dev302",
     "arm_steps": 697,

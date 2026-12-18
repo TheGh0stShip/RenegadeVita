@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev303 · 2026-12-18
+
+The M11 Score-to-finale-to-main-menu catalog path now passes on the host. The
+host intentionally used the no-decoder skip branch, so physical finale Bink
+video, subtitle and audio playback remain unverified. Complete mission
+gameplay, visual parity, frame pacing and physical save durability remain
+open. Dev285 remains the latest physical campaign session.
+
 ## Dev302 · 2026-12-18
 
 Adjacent campaign handoffs now pass from M01 through M11 on the host. This

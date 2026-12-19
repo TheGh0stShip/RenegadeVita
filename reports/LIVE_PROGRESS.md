@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev336 · 2026-12-18
+
+Six focused sanitizer probes passed. Canonical checkpoint ran 569 primary
+tests with one skip and 32 supplemental passes, retained dev318 integrated
+validation, built all 699 steps and verified the installed Vita3K SELF
+without launch. Separately rebuilt host trace exercised 14 routes in each
+of four Practice cycles. Physical dev334 returned to menu after 40438 frames.
+32 silent buffers and vehicle views near 15 FPS remain open. No deployment.
+
 ## Dev335 · 2026-12-18
 
 569 primary tests with one skip, 32 supplemental passes, retained dev318

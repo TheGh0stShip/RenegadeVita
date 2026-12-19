@@ -1,5 +1,56 @@
 # Native multiplayer compatibility
 
+## Dev336 Practice investigation · 2026-12-18
+
+Physical dev334 evidence lives under build/device-evidence/dev334-201032.
+In flight-204028 the following windows each cover 120 consecutive frames.
+Frame times are milliseconds. The rows are different views of the same
+session and cannot establish the benefit of a change.
+
+| Ending frame | FPS | Median / p95 / p99 / worst | Median sim / render | Meshes per frame | Dynamic collected at checkpoint |
+|---|---:|---|---|---:|---:|
+| 33840 | 32.27 | 31.247 / 39.634 / 41.868 / 48.660 | 11.489 / 19.120 | 92.97 | 30 |
+| 36480 | 17.11 | 57.708 / 67.502 / 70.498 / 77.595 | 18.118 / 39.520 | 240.51 | 281 |
+| 38640 | 15.05 | 66.053 / 78.309 / 81.674 / 84.537 | 20.560 / 45.175 | 270.48 | 355 |
+
+At 38640 there were 329 draws and 468 texture binds per frame, zero
+backend errors and 28 cumulative silent buffers. The mixer lock sometimes
+missed with zero queued frames. The next measured mutex boundary cannot
+identify the specific holder. A separate fixed-view benchmark in sector
+40 is needed before changing renderer or mixer policy.
+
+The GDI rations announcement is retail preset 163846438 in multiplayer
+barracks random selector 532480183. Skirmish00 has 14 MSK_Soldier spawner
+definitions and 14 corresponding patrol or attack paths. Sydney's spawner
+300064 uses five-point looping route 300065, passing within 2.41 units of
+the observed terminal position. Preserve both behaviors.
+
+Dev336 keeps the active Practice combat playlist across live menus.
+The original purchase screen activates Menu, whose solo rule paused the
+combat playlist while the world continued. Suspended Practice still switches
+pages. The Obelisk's one-second power notifications no longer rearm an
+active charge or cooldown. In an accelerated script test with seven extra
+powered sightings, dev335 produced eight starts and changed target. Dev336
+produced one and retained the initial target for both scripts. Original
+2.0 and 2.5 second charge times remain. Power loss clears the pending
+target. See build/dev336-ci/{probe,power-comparison}.log. Actual sound,
+firing and timing on hardware remain unverified.
+
+The separately rebuilt host driver sampled MSK_Soldier every 30 frames
+with A31_HOST_PRACTICE_AI and A31_HOST_PRACTICE_SWITCH enabled. Each
+of two 3600-frame cycles at each of 16 and 66 ms showed all 14 authored
+paths active. Five and six distinct bots fired at 16 ms. At 66 ms the runs
+showed 24 and 23 unique bot IDs including replacements, with 12 firing
+in each. The script schedules respawns after 20 seconds. Samples do not
+prove every route completed or every target was appropriate. See
+build/dev336-ci/practice-ai and practice-ai-66. Neither run changes Vita timing.
+
+The dev334 shutdown record flight-204226 ends at 40438 frames. The runtime
+returned to the main menu with 32 silent buffers, zero write failures and
+3543 frames over 50 ms. The tester then saw the TT setup hint. The CA
+bundle was present and the identity filename absent. Follow
+[private setup](../docs/MULTIPLAYER.md#private-setup) outside the repository.
+
 ## Dev334 live Practice and dev335 host checks
 
 The tester confirmed both menu backgrounds. Dev334 logged EVA in Practice.

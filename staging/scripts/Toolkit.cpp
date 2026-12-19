@@ -1317,6 +1317,7 @@ DECLARE_SCRIPT(M00_Nod_Obelisk_CNC, "Controller_ID=0:int")
 DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 {
 	bool able_to_fire;
+	bool cycle_active = false;
 	int current_target;
 	int powerup_effect_id;
 	float range;
@@ -1330,6 +1331,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 		SAVE_VARIABLE (powerup_effect_id, 3);
 		SAVE_VARIABLE (range, 4);
 		SAVE_VARIABLE (obelisk_is_dead, 5);
+		SAVE_VARIABLE (cycle_active, 6);
 	}
 
 	void Created (GameObject * obj)
@@ -1370,6 +1372,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 			{
 				Commands->Enable_Enemy_Seen (obj, false);
 				able_to_fire = false;
+				current_target = 0;
 				ActionParamsStruct params;
 				params.Set_Basic (this, 100, 0);
 				params.Set_Attack (obj, 0.0f, 0.0f, true);
@@ -1387,7 +1390,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 		{
 			if (obelisk_is_dead == false)//adding extra safety check here -- 02/12/2002 JDG
 			{
-				if (able_to_fire)
+				if (able_to_fire && !cycle_active)
 				{
 					GameObject * target_obj = Commands->Find_Object (param);
 					if (target_obj)
@@ -1401,7 +1404,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 						if ((difference > 15.0f) && (distance < range))
 						{
 							current_target = param;
-							able_to_fire = false;
+							cycle_active = true;
 							Commands->Start_Timer (obj, this, 2.0f, 1);
 							GameObject * effect = Commands->Find_Object (powerup_effect_id);
 							if (effect)
@@ -1457,20 +1460,20 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon_CNC, "")
 					{
 						Destroy_Obelisk_Effect ();
 						Commands->Action_Reset (obj, 100.0f);
-						able_to_fire = true;
+						cycle_active = false;
 					}
 				}
 				else
 				{
 					Destroy_Obelisk_Effect ();
 					Commands->Action_Reset (obj, 100.0f);
-					able_to_fire = true;
+					cycle_active = false;
 				}
 			}
 			else if (timer_id == 2)
 			{
 				Destroy_Obelisk_Effect ();
-				able_to_fire = true;
+				cycle_active = false;
 			}
 		}
 	}
@@ -1560,6 +1563,7 @@ DECLARE_SCRIPT(M00_Nod_Obelisk, "Controller_ID=0:int")
 DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 {
 	bool able_to_fire;
+	bool cycle_active = false;
 	int current_target;
 	int powerup_effect_id;
 
@@ -1568,6 +1572,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 		SAVE_VARIABLE (able_to_fire, 1);
 		SAVE_VARIABLE (current_target, 2);
 		SAVE_VARIABLE (powerup_effect_id, 3);
+		SAVE_VARIABLE (cycle_active, 4);
 	}
 
 	void Created (GameObject * obj)
@@ -1603,6 +1608,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 			{
 				Commands->Enable_Enemy_Seen (obj, false);
 				able_to_fire = false;
+				current_target = 0;
 				ActionParamsStruct params;
 				params.Set_Basic (this, 100, 0);
 				params.Set_Attack (obj, 0.0f, 0.0f, true);
@@ -1618,7 +1624,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 		}
 		else if (type == 2)
 		{
-			if (able_to_fire)
+			if (able_to_fire && !cycle_active)
 			{
 				GameObject * target_obj = Commands->Find_Object (param);
 				if (target_obj)
@@ -1632,7 +1638,7 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 					if ((difference > 15.0f) && (distance < 70.0f))
 					{
 						current_target = param;
-						able_to_fire = false;
+						cycle_active = true;
 						Commands->Start_Timer (obj, this, 2.5f, 1);
 						GameObject * effect = Commands->Find_Object (powerup_effect_id);
 						if (effect)
@@ -1678,20 +1684,20 @@ DECLARE_SCRIPT (M00_Obelisk_Weapon, "")
 				{
 					Destroy_Obelisk_Effect ();
 					Commands->Action_Reset (obj, 100.0f);
-					able_to_fire = true;
+					cycle_active = false;
 				}
 			}
 			else
 			{
 				Destroy_Obelisk_Effect ();
 				Commands->Action_Reset (obj, 100.0f);
-				able_to_fire = true;
+				cycle_active = false;
 			}
 		}
 		else if (timer_id == 2)
 		{
 			Destroy_Obelisk_Effect ();
-			able_to_fire = true;
+			cycle_active = false;
 		}
 	}
 

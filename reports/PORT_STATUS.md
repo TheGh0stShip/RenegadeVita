@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev336 · 2026-12-18
+
+Obelisk charges survive repeated power notifications without restarting.
+Live Practice terminals retain the gameplay music page. Host checks, ARM
+packaging and Vita3K install passed. See [physical dev334 performance and
+host AI evidence](MULTIPLAYER_COMPATIBILITY.md). Hardware verification is pending.
+
 ## Dev335 · 2026-12-18
 
 Practice now routes to the C&C reference menu. Corrected variadic player

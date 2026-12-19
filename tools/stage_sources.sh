@@ -2123,6 +2123,9 @@ test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "40e237d
 test "$(sha256sum "$rv_stage/scripts/Toolkit.cpp" | cut -d' ' -f1)" = "5dae4242f086d558623a9f6423770e7181eb1366057b40036c00c2e30335946b"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-tank-and-base-defenses.patch"
+test "$(sha256sum "$rv_stage/scripts/Toolkit.cpp" | cut -d' ' -f1)" = "0fe82bbb43269ce2dfb3281e29d5e6b1cc9db416ff17fe9c23f0f28f1fd35750"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-obelisk-charge.patch"
 # Restore mission script state across save reloads without replaying Created.
 test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "4edbc31da1f19e589e2a9404dc203545871dc2e6de4f855392cb02fa6e8075ef"
 test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "62caeeeb9a2ba3c4fe136dc35252eee6da72c73384a57f3cce1969d36db9cd80"
@@ -2251,6 +2254,9 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-weapon-bob-name.patch"
+test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "5a8e6fdeea0556a4d72f9ca75954fc9df5bb33a750d4fe4b589b46eb91e910c3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-practice-live-music.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

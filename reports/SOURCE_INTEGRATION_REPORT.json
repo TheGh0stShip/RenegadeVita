@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev335",
+  "milestone": "A3.5-dev336",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 687,
-  "mechanically_patched_upstream_files": 733,
+  "patch_count": 689,
+  "mechanically_patched_upstream_files": 734,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1387,6 +1387,7 @@
     "patch-target/scripts-a35-m09-camera-bounds.patch/Mission09.cpp",
     "patch-target/scripts-a35-m09-keycard-reentry.patch/scripts/Mission09.cpp",
     "patch-target/scripts-a35-m13-slot19-phases.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a35-obelisk-charge.patch/scripts/Toolkit.cpp",
     "patch-target/scripts-a35-parameter-array-delete.patch/scripts.cpp",
     "patch-target/scripts-a35-rmv-engineer-dead-pointer-roundtrip.patch/Test_RMV_Toolkit.cpp",
     "patch-target/scripts-a35-tank-and-base-defenses.patch/scripts/Mission07.cpp",
@@ -8105,6 +8106,15 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a35-obelisk-charge.patch",
+      "stage_directory": "",
+      "sha256": "9a31031dfecc4fb9bf919d0fd753b438e07cedff4d796c1d0ddf9d891374e4c6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Toolkit.cpp"
+      ]
+    },
+    {
       "path": "port/patches/scripts-a35-campaign-resume.patch",
       "stage_directory": "",
       "sha256": "668d5ec10644adda1dae5a3b74b491f929ca28e547748345a2476edf47060061",
@@ -8410,6 +8420,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "weaponview.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-practice-live-music.patch",
+      "stage_directory": "commando",
+      "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "gamemenu.cpp"
       ]
     }
   ],

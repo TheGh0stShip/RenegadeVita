@@ -169,7 +169,9 @@ MenuGameModeClass2::Think (void)
 		// where necessary
 		//
 		if (Is_Active () && MenuMusic->Is_Playing () == false) {
-			if (IS_SOLOPLAY || GameInitMgrClass::Is_Game_In_Progress () == false) {
+			GameModeClass *combat = IS_SKIRMISH ? GameModeManager::Find ("Combat") : NULL;
+			if (!(combat && combat->Is_Active ()) &&
+					(IS_SOLOPLAY || GameInitMgrClass::Is_Game_In_Progress () == false)) {
 				MenuMusic->Stop ();
 				MenuMusic->Play ();
 			}
@@ -213,7 +215,10 @@ MenuGameModeClass2::Activate (void)
 	//
 	//	Pause game sounds and activate menu sounds
 	//
-	if (IS_SOLOPLAY && WWAudioClass::Get_Instance () != NULL) {
+	// Live Practice terminals share the combat playlist. Pause suspends Combat first.
+	GameModeClass *combat = IS_SKIRMISH ? GameModeManager::Find ("Combat") : NULL;
+	if (IS_SOLOPLAY && !(combat && combat->Is_Active ()) &&
+			WWAudioClass::Get_Instance () != NULL) {
 		WWAudioClass::Get_Instance ()->Set_Active_Sound_Page (WWAudioClass::PAGE_SECONDARY);
 	}
 

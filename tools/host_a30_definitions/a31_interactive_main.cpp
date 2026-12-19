@@ -87,6 +87,8 @@
 #include "a36_round_archive_swap.h"
 #include "a31_player_binding.h"
 #include "spawn.h"
+#include "action.h"
+#include "weapons.h"
 #include "mapmgr.h"
 #include "texture.h"
 #include "netinterface.h"
@@ -2183,6 +2185,7 @@ int main(int argc, char **argv)
 			WideStringClass local_player_name;
 			local_player_name.Convert_From(skirmish_smoke ? "PS Vita" : "Renegade");
 			const bool check_team_switch = practice_soak && getenv("A31_HOST_PRACTICE_SWITCH");
+			const bool trace_practice_ai = practice_soak && getenv("A31_HOST_PRACTICE_AI");
 			const int practice_start = check_team_switch && cycle == 2U ? PLAYERTYPE_NOD : PLAYERTYPE_GDI;
 			Stage("player_create");
 			cPlayer *local_player = cGod::Create_Player(cNetwork::Get_My_Id(),
@@ -2747,6 +2750,32 @@ int main(int argc, char **argv)
 					printf("a31.practice_round_restart frame=%u count=%u\n",
 						complete_frames + 1U, practice_round_restarts);
 					if (rotate) Print_Text("practice_new_map", The_Game()->Get_Map_Name());
+				}
+				if (trace_practice_ai && complete_frames % 30U == 0U) {
+					for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
+						auto *obj = node->Data()->As_ScriptableGameObj();
+						auto *soldier = obj ? obj->As_SoldierGameObj() : NULL;
+						if (!soldier || !soldier->Peek_Human_Phys()) continue;
+						const auto &scripts = soldier->Get_Observers();
+						bool bot = false;
+						for (int i = 0; i < scripts.Count(); ++i) {
+							const char *name = scripts[i]->Get_Name();
+							if (name && !strcmp(name, "MSK_Soldier")) bot = true;
+						}
+						if (!bot) continue;
+						const Vector3 pos = soldier->Peek_Human_Phys()->Get_Position();
+						auto *action = soldier->Get_Action();
+						auto &params = action->Get_Parameters();
+						auto *target = params.AttackObjectRef.Get_Ptr();
+						auto *weapon = soldier->Get_Weapon();
+						printf("a31.practice_ai cycle=%u frame=%u id=%d preset=%s team=%d pos=%.2f,%.2f,%.2f "
+							"health=%.1f acting=%d action=%d priority=%d path=%d target=%d shots=%d\n",
+							cycle, complete_frames + 1U, soldier->Get_ID(), soldier->Get_Definition().Get_Name(),
+							soldier->Get_Player_Type(), pos.X, pos.Y, pos.Z,
+							soldier->Get_Defense_Object()->Get_Health(), int(action->Is_Acting()),
+							params.ActionID, params.Priority, params.WaypathID, target ? target->Get_ID() : 0,
+							weapon ? weapon->Get_Total_Rounds_Fired() : 0);
+					}
 				}
 				if (practice_soak && (complete_frames + 1U) % 600U == 0U) {
 					const bool session_valid = The_Game() != NULL && The_Game()->Is_Skirmish() &&

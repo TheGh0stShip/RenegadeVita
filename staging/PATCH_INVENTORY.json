@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ed2ee1a3bf2933146bb2dea46bab4ca4b51b50dc50e931c2244dfa40220898cd",
-  "patch_count": 687,
+  "stage_script_sha256": "34bccde9c11b7781714757157827bfb8849e7c3bbb32465272663063cd159d64",
+  "patch_count": 689,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3300,6 +3300,11 @@
       "sha256": "49be152ac0c6a63c3172dc00e3e98afc158dc0c5cb0247ccdb401eec46c05f11"
     },
     {
+      "path": "port/patches/scripts-a35-obelisk-charge.patch",
+      "stage_directory": "",
+      "sha256": "9a31031dfecc4fb9bf919d0fd753b438e07cedff4d796c1d0ddf9d891374e4c6"
+    },
+    {
       "path": "port/patches/scripts-a35-campaign-resume.patch",
       "stage_directory": "",
       "sha256": "668d5ec10644adda1dae5a3b74b491f929ca28e547748345a2476edf47060061"
@@ -3438,7 +3443,12 @@
       "path": "port/patches/combat-a35-weapon-bob-name.patch",
       "stage_directory": "combat",
       "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420"
+    },
+    {
+      "path": "port/patches/commando-a35-practice-live-music.patch",
+      "stage_directory": "commando",
+      "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "07ef9b0fc32d54fa85e1350fa8c38725949caef8b16d43371379b0fab452711a"
+  "registry_sha256": "d8b757d50e7f2823ee5cdb79e38a72f697e5966b91ed69fdde4e11d4a8e3f236"
 }

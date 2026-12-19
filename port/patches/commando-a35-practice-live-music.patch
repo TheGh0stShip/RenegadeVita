@@ -1,0 +1,13 @@
+--- a/gamemenu.cpp
++++ b/gamemenu.cpp
+@@ -172,1 +172,3 @@
+-			if (IS_SOLOPLAY || GameInitMgrClass::Is_Game_In_Progress () == false) {
++			GameModeClass *combat = IS_SKIRMISH ? GameModeManager::Find ("Combat") : NULL;
++			if (!(combat && combat->Is_Active ()) &&
++					(IS_SOLOPLAY || GameInitMgrClass::Is_Game_In_Progress () == false)) {
+@@ -216,1 +218,4 @@
+-	if (IS_SOLOPLAY && WWAudioClass::Get_Instance () != NULL) {
++	// Live Practice terminals share the combat playlist. Pause suspends Combat first.
++	GameModeClass *combat = IS_SKIRMISH ? GameModeManager::Find ("Combat") : NULL;
++	if (IS_SOLOPLAY && !(combat && combat->Is_Active ()) &&
++			WWAudioClass::Get_Instance () != NULL) {

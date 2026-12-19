@@ -1,0 +1,56 @@
+--- a/scripts/Toolkit.cpp
++++ b/scripts/Toolkit.cpp
+@@ -1319,1 +1319,2 @@
+-	bool able_to_fire;
++	bool able_to_fire;
++	bool cycle_active = false;
+@@ -1332,1 +1333,2 @@
+-		SAVE_VARIABLE (obelisk_is_dead, 5);
++		SAVE_VARIABLE (obelisk_is_dead, 5);
++		SAVE_VARIABLE (cycle_active, 6);
+@@ -1372,1 +1374,2 @@
+-				able_to_fire = false;
++				able_to_fire = false;
++				current_target = 0;
+@@ -1390,1 +1393,1 @@
+-				if (able_to_fire)
++				if (able_to_fire && !cycle_active)
+@@ -1404,1 +1407,1 @@
+-							able_to_fire = false;
++							cycle_active = true;
+@@ -1460,1 +1463,1 @@
+-						able_to_fire = true;
++						cycle_active = false;
+@@ -1467,1 +1470,1 @@
+-					able_to_fire = true;
++					cycle_active = false;
+@@ -1473,1 +1476,1 @@
+-				able_to_fire = true;
++				cycle_active = false;
+@@ -1562,1 +1565,2 @@
+-	bool able_to_fire;
++	bool able_to_fire;
++	bool cycle_active = false;
+@@ -1570,1 +1574,2 @@
+-		SAVE_VARIABLE (powerup_effect_id, 3);
++		SAVE_VARIABLE (powerup_effect_id, 3);
++		SAVE_VARIABLE (cycle_active, 4);
+@@ -1605,1 +1610,2 @@
+-				able_to_fire = false;
++				able_to_fire = false;
++				current_target = 0;
+@@ -1621,1 +1627,1 @@
+-			if (able_to_fire)
++			if (able_to_fire && !cycle_active)
+@@ -1635,1 +1641,1 @@
+-						able_to_fire = false;
++						cycle_active = true;
+@@ -1681,1 +1687,1 @@
+-					able_to_fire = true;
++					cycle_active = false;
+@@ -1688,1 +1694,1 @@
+-				able_to_fire = true;
++				cycle_active = false;
+@@ -1694,1 +1700,1 @@
+-			able_to_fire = true;
++			cycle_active = false;

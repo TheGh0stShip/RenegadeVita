@@ -8,7 +8,10 @@ See TT_PATCH_INTEGRATION.md. Updated the frontend test to check service
 before world completion and keep the original timeout assertions.
 569 primary tests with one skip, 32 supplemental passes, retained dev318
 integrated log, 699 ARM steps and verified Vita3K install without launch.
-Build log in build/dev338-ci/canonical3.log. Physical dev337 unchanged.
+Build log in build/dev338-ci/canonical3.log. Approved physical dev338
+join reached user-controlled Marathon gameplay on Complex. Frame 358
+took 29.55 s. Broken connection returned to menu after 491 frames.
+Investigating receive queue cost and bounded service under sustained load.
 
 ## Dev337 · 2026-12-18
 

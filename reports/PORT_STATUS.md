@@ -4,8 +4,9 @@
 
 The delayed local client replicated a player and purchased after the
 loading service change. The [comparison](TT_PATCH_INTEGRATION.md) includes
-a failing suspended control. Dev337 remains on Vita. RenCorner Marathon
-gameplay, TT coverage and the new progress display await hardware evidence.
+a failing suspended control. Physical dev338 reached user-controlled
+RenCorner Marathon gameplay on Complex. A 29.55 s frame and subsequent
+disconnect block sustained play. TT coverage and package visuals remain open.
 
 ## Dev337 · 2026-12-18
 

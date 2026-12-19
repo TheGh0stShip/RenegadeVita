@@ -1,7 +1,10 @@
 {
   "dev338_20261218": {
     "candidate": "A3.5-dev338",
-    "physical": "NOT_DEPLOYED",
+    "physical": "MARATHON_COMPLEX_USER_PLAYED_THEN_STALLED_AND_DISCONNECTED",
+    "marathon_gameplay_frames": 491,
+    "worst_frame_us": 29549783,
+    "marathon_avg_fps": 3.835,
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "development_checkpoint": true,
     "retained_integrated_host_log": "A3.5-dev318",

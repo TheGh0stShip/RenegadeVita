@@ -68,8 +68,25 @@ Use tools.test_remote_world with --purchases for the serviced replay.
 Logs are in builder logs/dev338-replays-212303 under control, delay and
 world. The 17 resource scenarios and 14 TT checks passed there. Another
 17 focused TTFS and popup tests passed in build/dev338-ci/tt-fixtures.log.
-No dev338 physical evidence. Verify screen contents, timing, server-assigned
-player and responsive movement separately on hardware.
+
+**Physical dev338** Backed up dev337 and verified all three saves unchanged
+after VDB installation (build/device-backups/dev338-213044). One approved
+Marathon join loaded C&C_Complex.mix. Resource preparation took 75931 ms
+on a different map from dev337. Loading serviced WWNet 156 times, longest
+gap 4115 ms. Initial contact age was 492 ms. Replicated player 29 spawned
+as a Nod minigunner. The tester confirmed play. Stick input, position
+changes and 24 rifle shots were recorded. The VDB analog attempt was
+rejected before delivery. No synthetic input was responsible for movement.
+
+The session averaged 3.835 FPS over 491 frames. Frame 358 took 29549783 us,
+including 29497053 us in simulation and 52728 us in rendering. Over frames
+241–360 the inclusive receive scope averaged 282176 us, client reads
+369265 us, combat 114911 us and WW3D rendering 46869 us. Scopes overlap.
+The tester saw a freeze, Gameplay Pending and a return to menu. The engine
+reported a broken connection and completed teardown. No server-side cause
+is established. Progress screen visuals and sustained TT play remain open.
+Local evidence build/device-evidence/dev338-212455-marathon/game-213536.log
+SHA-256 e1debcb2e2c02702748b31453c81b00d17a47ac71626db086ae3bd4bd95b1118.
 
 ## 2026-09-24 multiplayer reference update
 

@@ -2066,6 +2066,9 @@ test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
 	"5a93e29e2ab087078c092940ceae91da81a07de16f703196c4e4140428d8ba2f"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-editor-startup.patch"
+test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-weapon-bob-name.patch"
 # Keep optional tutorial instrumentation after all Combat correctness patches.
 # RVPF1 (pathfind-cost-v1.flag) bit 0: skip SoldierGameObj's per-frame
 # personal-space probe while the soldier is not ghosted, where the original
@@ -2256,9 +2259,6 @@ test "$(sha256sum "$rv_stage/commando/dlgcncteaminfo.cpp" | cut -d' ' -f1)" = "e
 test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "9f31541d4a8910601b7c8f2a9ab57f8851091e18e21d198442075a821113da14"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-player-name-format.patch"
-test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-weapon-bob-name.patch"
 test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "5a8e6fdeea0556a4d72f9ca75954fc9df5bb33a750d4fe4b589b46eb91e910c3"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-practice-live-music.patch"

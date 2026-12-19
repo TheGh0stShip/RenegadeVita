@@ -4,40 +4,40 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 313,
+  "modules": 326,
   "lanes": {
-   "pure": 180,
+   "pure": 185,
    "retail": 4,
-   "artifact": 6,
-   "compiled": 43,
-   "sanitizer": 80,
+   "artifact": 7,
+   "compiled": 44,
+   "sanitizer": 86,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 307
+   "unittest": 320
   },
   "tags": {
-   "compiles-host-c++": 123,
+   "compiles-host-c++": 130,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
-   "needs-build-artifact": 10,
+   "needs-build-artifact": 12,
    "needs-module:yaml": 1,
    "needs-retail-data": 6,
-   "needs-upstream": 45,
+   "needs-upstream": 47,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 180,
+   "pure-python": 185,
    "runs-build-script": 2,
-   "sanitizer": 80,
+   "sanitizer": 86,
    "sanitizer-optional": 12,
    "skips-without-retail": 5,
    "tsan": 4,
-   "uses-repo-build-dir": 2
+   "uses-repo-build-dir": 3
   }
  },
  "tests": {
@@ -1017,6 +1017,21 @@
     "compiler: c++, g++"
    ]
   },
+  "tools/test_direct_ip_popup.py": {
+   "module": "tools.test_direct_ip_popup",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_eva_map_markers.py": {
    "module": "tools.test_eva_map_markers",
    "kind": "unittest",
@@ -1314,6 +1329,20 @@
    ],
    "reasons": []
   },
+  "tools/test_m03_gunboat.py": {
+   "module": "tools.test_m03_gunboat",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_m03_pointer_exchange.py": {
    "module": "tools.test_m03_pointer_exchange",
    "kind": "unittest",
@@ -1335,6 +1364,16 @@
    "lane": "pure",
    "tags": [
     "needs-upstream",
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_m08_raveshaw_host_contract.py": {
+   "module": "tools.test_m08_raveshaw_host_contract",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
     "pure-python"
    ],
    "reasons": []
@@ -1364,6 +1403,38 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_m09_keycard_reentry.py": {
+   "module": "tools.test_m09_keycard_reentry",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++, g++"
+   ]
+  },
+  "tools/test_m09_mobius_host_contract.py": {
+   "module": "tools.test_m09_mobius_host_contract",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_m10_base_host_contract.py": {
+   "module": "tools.test_m10_base_host_contract",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_m10_follow_up_fixes.py": {
    "module": "tools.test_m10_follow_up_fixes",
    "kind": "unittest",
@@ -1385,6 +1456,16 @@
    "lane": "pure",
    "tags": [
     "needs-upstream",
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_m11_finale_host_contract.py": {
+   "module": "tools.test_m11_finale_host_contract",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
     "pure-python"
    ],
    "reasons": []
@@ -1435,6 +1516,20 @@
   },
   "tools/test_menu_logo_order.py": {
    "module": "tools.test_menu_logo_order",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_menu_scene_clear.py": {
+   "module": "tools.test_menu_scene_clear",
    "kind": "unittest",
    "run": "module",
    "lane": "sanitizer",
@@ -1783,6 +1878,22 @@
    ],
    "reasons": []
   },
+  "tools/test_practice_directory.py": {
+   "module": "tools.test_practice_directory",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-build-artifact",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on",
+    "reads: build/host-deps/usr/include/x86_64-linux-gnu"
+   ]
+  },
   "tools/test_prelit_material_candidates.py": {
    "module": "tools.test_prelit_material_candidates",
    "kind": "unittest",
@@ -2107,6 +2218,16 @@
   },
   "tools/test_runtime_log_contract.py": {
    "module": "tools.test_runtime_log_contract",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_scoreboard_wide_literals.py": {
+   "module": "tools.test_scoreboard_wide_literals",
    "kind": "unittest",
    "run": "module",
    "lane": "pure",
@@ -2508,6 +2629,21 @@
    ],
    "reasons": [
     "reads: build/host-a31-asan/a31_m00_interactive_runtime"
+   ]
+  },
+  "tools/test_tt_receive_service.py": {
+   "module": "tools.test_tt_receive_service",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_tt_resource_preparation.py": {
@@ -2967,6 +3103,19 @@
    ],
    "reasons": []
   },
+  "tools/test_vita_debug_navigator.py": {
+   "module": "tools.test_vita_debug_navigator",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "artifact",
+   "tags": [
+    "needs-build-artifact",
+    "uses-repo-build-dir"
+   ],
+   "reasons": [
+    "reads: build/debug-navigator"
+   ]
+  },
   "tools/test_vita_demo_ending.py": {
    "module": "tools.test_vita_demo_ending",
    "kind": "unittest",
@@ -3109,6 +3258,20 @@
    ],
    "reasons": [
     "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_lan_address.py": {
+   "module": "tools.test_vita_lan_address",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

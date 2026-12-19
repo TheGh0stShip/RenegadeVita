@@ -1,5 +1,6 @@
 """Offline probes of the Practice HUD, sight predicate and W3D Hub provider."""
 from pathlib import Path
+from ctypes.util import find_library
 import os
 import subprocess
 import tempfile
@@ -124,6 +125,8 @@ int main() {
 ''')
 
     def test_directory(self):
+        jsoncpp = find_library("jsoncpp")
+        self.assertIsNotNone(jsoncpp, "Install the host JsonCpp library")
         provider = (PORT / "renegade_network_provider.cpp").read_text()
         start = provider.index("bool Parse_Direct_IP(")
         end = provider.index("} // namespace RenegadeNetworkProvider", start)
@@ -163,7 +166,7 @@ int main() {
     assert(Read_Directory(out)==DirectoryState::MissingCA);
 }
 ''', PORT / "renegade_w3d_directory.cpp", "-I", ROOT / "build/host-deps/usr/include/x86_64-linux-gnu",
-            "-idirafter", sdk / "arm-vita-eabi/include", "-l:libjsoncpp.so.26", "-l:libcurl.so.4", "-pthread")
+            "-idirafter", sdk / "arm-vita-eabi/include", "-l:" + jsoncpp, "-l:libcurl.so.4", "-pthread")
 
     def test_sight(self):
         self.run_cpp(r'''

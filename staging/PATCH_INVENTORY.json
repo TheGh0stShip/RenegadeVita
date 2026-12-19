@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ea1610ef3eceac44c7651d524a6d5a5ea78d5c491b8f89e74cb10c9648e4d58f",
+  "stage_script_sha256": "74ca6f1a45d9d9f372f9280215ffb0cb755a554352a615c4eddb52aae5a8ad2f",
   "patch_count": 692,
   "patches": [
     {
@@ -3255,6 +3255,11 @@
       "sha256": "2428a1f457f1a1392f6ac59ff5f9114ad61e0a96e18b37f60a4317ad64207d06"
     },
     {
+      "path": "port/patches/combat-a35-weapon-bob-name.patch",
+      "stage_directory": "combat",
+      "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420"
+    },
+    {
       "path": "port/patches/combat-tut1-pathfind-cost.patch",
       "stage_directory": "combat",
       "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266"
@@ -3455,15 +3460,10 @@
       "sha256": "91a045186472bc6093d9b33c9a4ada9bfc4df134226d82653fce9361788d4a16"
     },
     {
-      "path": "port/patches/combat-a35-weapon-bob-name.patch",
-      "stage_directory": "combat",
-      "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420"
-    },
-    {
       "path": "port/patches/commando-a35-practice-live-music.patch",
       "stage_directory": "commando",
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "2eff557324a03ab3446d1e509de51485905d92578de81c3ec594a3eddc1b3e0c"
+  "registry_sha256": "6ad2426446298958a87770501316a6e8c903151096be7311a655c41253a9f47a"
 }

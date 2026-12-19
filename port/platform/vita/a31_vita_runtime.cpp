@@ -22,6 +22,7 @@
 #include "dlgmessagebox.h"
 #include "renegade_client_identity.h"
 #include "packetmgr.h"
+#include "wwpacket.h"
 #endif
 #include "renegade_cache_health.h"
 #include "renegade_file_factory.h"
@@ -6713,6 +6714,15 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 									result.frames, host->Get_Reliable_Packet_Rcv_Id(), host->Get_Unreliable_Packet_Rcv_Id(),
 									host->Get_Reliable_Packet_Send_Id(), long(host->Get_Packet_List(RELIABLE_SEND_LIST).Get_Count()),
 									long(host->Get_Packet_List(RELIABLE_RCV_LIST).Get_Count()));
+								const auto *connection = cNetwork::PClientConnection;
+								if (host && connection && connection->Get_TT_Server_Info().Present) {
+									auto &queue = host->Get_Packet_List(RELIABLE_RCV_LIST);
+									A30_Vita_Log("A4 TT transport v1: socket_rx=%d max_datagram=%u large=%u rejected=%u send_errors=%u duplicates=%u expected=%d head=%d tail=%d\n",
+										connection->Get_TT_Receive_Buffer(), PacketManager.WireMax, PacketManager.WireLarge,
+										PacketManager.WireRejected, PacketManager.WireSendErrors, connection->Get_TT_Duplicates(),
+										host->Get_Reliable_Packet_Rcv_Id(), queue.Head() ? queue.Head()->Data()->Get_Id() : -1,
+										queue.Tail() ? queue.Tail()->Data()->Get_Id() : -1);
+								}
 							}
 						}
 #endif

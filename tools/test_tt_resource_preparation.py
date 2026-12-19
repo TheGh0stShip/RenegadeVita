@@ -154,6 +154,21 @@ def run(binary, retail, output, mode):
                                 transport_packet(8, 3, struct.pack('>II', 0, package_id)),
                                 transport_packet(8, 4, struct.pack('>II', 0, package_id + 1)),
                                 transport_packet(1, 5, option_payload, option_bits)]
+                        if mode in ('packed-gap', 'packed-retry'):
+                            # Later reliable records and repeats precede the
+                            # missing group. Every game packet fits 548 bytes.
+                            # Only the combined datagram exceeds that size.
+                            parts = [packets[2], packets[3]] * 30 + [packets[1]]
+                            body = b''.join(struct.pack('<H', struct.unpack_from('<H', item, 4)[0] |
+                                            (0x8000 if i + 1 < len(parts) else 0)) + item[6:]
+                                            for i, item in enumerate(parts))
+                            packed = struct.pack('>I', zlib.crc32(body)) + body
+                            assert 548 < len(packed) < 1473
+                            result['packed_bytes'] = len(packed)
+                            sequence = [packets[0], packets[4], packets[3], packets[2]]
+                            if mode == 'packed-retry':
+                                sequence.append(packed[:-1])
+                            packets = sequence + [packed]
                         for packet in packets:
                             sock.sendto(packet, peer)
 
@@ -183,7 +198,7 @@ def run(binary, retail, output, mode):
     elif mode == 'modern-truncated':
         result['passed'] = clean and result.get('exit') == 1 and (
             'invalid game options layout; session stopped' in log and 'resource set mounted' not in log)
-    elif mode in ('good', 'prefetch', 'options-first', 'retail-overlay', 'stem', 'stem-archive', 'prefetch-first',
+    elif mode in ('good', 'packed-gap', 'packed-retry', 'prefetch', 'options-first', 'retail-overlay', 'stem', 'stem-archive', 'prefetch-first',
                 'archive-mix', 'archive-dat', 'archive-pkg'):
         result['passed'] = clean and result.get('exit') == 0 and all(marker in log for marker in (
             f'resource set mounted map={map_name} packages=2; world not loaded',
@@ -191,6 +206,10 @@ def run(binary, retail, output, mode):
             'direct_admission.prepared_original_start=1', 'direct_admission.prepared_cleanup=1'))
         if mode == 'prefetch':
             result['passed'] &= bool(result.get('update_sent_during_transfer'))
+        if mode in ('packed-gap', 'packed-retry'):
+            retries = int(mode == 'packed-retry')
+            result['passed'] &= (f"direct_admission.transport max={result['packed_bytes']} "
+                                 f"large={1 + retries} rejected={retries} duplicates=60\n" in log)
     else:
         reason = ('client-connect: resource group does not match map options' if mode == 'wrong-map'
                   else 'client-connect: resource preparation failed:')
@@ -213,6 +232,6 @@ if __name__ == '__main__':
                                          'options-first', 'wrong-map', 'corrupt', 'retail-overlay',
                                          'archive-mix', 'archive-dat', 'archive-pkg',
                                          'archive-bad-index', 'stem', 'stem-archive', 'prefetch-first',
-                                         'modern-stem', 'modern-truncated'], default='good')
+                                         'modern-stem', 'modern-truncated', 'packed-gap', 'packed-retry'], default='good')
     args = parser.parse_args()
     raise SystemExit(run(args.binary.resolve(), args.retail.resolve(), args.output.resolve(), args.mode))

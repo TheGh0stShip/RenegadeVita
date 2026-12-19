@@ -1,5 +1,65 @@
 # Tiberian Technologies patch integration
 
+## Dev341 · packed delivery · 2026-12-18
+
+The original Get_Packet read a full UDP datagram directly into one
+548-byte game packet. A local 1,070-byte WWNet datagram carrying the
+missing reliable record and 60 repeats prevented dev340 from finishing
+resource admission. Separate the receive buffer from the caller's output.
+Keep the 540-byte logical payload bound, record count, wrapper checksum,
+address, ordered dispatch and individual packet checks. Reject datagrams
+over 1,500 bytes. No changes to timeouts or wire format.
+
+On TT acceptance request additional receive space if needed, with smaller
+fallbacks and socket readback. Send ACKs even for repeats, flush before
+world processing and suppress exact repeats of queued reliable and
+resource records. Different IDs sharing a cache slot use ordinary queueing.
+The 4,096 tags cost 16 KiB per connection. Five-second development samples
+report receive capacity, expected and queued range, duplicate count and
+process-wide wire counters. Zero socket readback can mean unavailable.
+
+Host evidence in logs/dev341-replays-221728 includes both packed cases.
+In each the original client mounted the two packages, counted 60 duplicate
+records and shut down cleanly. Only packed-retry rejected one datagram
+before receiving the intact copy. The other 17 resource cases, 21 focused
+checks and both two-process purchase runs (including delayed load) passed.
+Dev340 comparison in logs/dev340-replays-215843/packed-gap.log.
+The physical dev340 log lacks datagram sizes and duplicate counts.
+This test establishes a client defect without establishing its prevalence
+on Marathon. Compare continued bidirectional progress past the previous
+loss of contact, queue drainage and actual control in a new match.
+
+The host-only extension to tools/test_remote_world.py adds --purchases
+--soak for the original server and client on loopback. In soak-222256
+both processes exited cleanly after 3,600 verified Skirmish00 frames.
+Every 600 frames the unreliable sequence advanced through 1214, 2404,
+3465, 4482, 5468 and 6320. Reliable sequence samples were 534, 585,
+630, 676, 726 and 815. This uses the local original server, without TT
+server extensions or a live public match.
+
+## Physical dev340 · 2026-12-18
+
+After one successful Configuration visit the tester selected minimum
+detail and manually joined Marathon on C&C_Complex.mix. Static and
+dynamic detail read back as 0, texture reduction as 2. Player 26 loaded
+after 77,178 ms of preparation with 155 service calls and a maximum
+4,255 ms interval. Initial contact age was 830 ms. The first 120 frames
+averaged 6.126 FPS, 133.789 ms simulation including 100.874 ms combat
+(74.766 ms physics) and 32.622 ms network, plus 29.426 ms rendering.
+
+| Elapsed seconds | Next reliable | Queued | Latest unreliable | Contact age ms |
+| --- | --- | --- | --- | --- |
+| 25.511 | 1450 | 8103 | 30399 | 139 |
+| 30.577 | 1450 | 8451 | 32164 | 3464 |
+| 65.932 | 1450 | 8451 | 32164 | 38819 |
+
+The first five-second sample already showed 1450 with 1,005 queued.
+Traffic continued until about 27.1 seconds. The client returned to menu
+after 539 frames with a broken connection. Neither a server kick nor
+a Wi-Fi failure is established. The queue stalled before contact stopped.
+Local evidence in build/device-evidence/dev340-215904-configuration/game-221004.log
+has SHA-256 30ab148292f3acaee5acdf062f489214d56aaced98510ca271b505796128f31f.
+
 ## Physical dev339 · 2026-12-18
 
 Backed up dev338 and verified three unchanged saves after executable

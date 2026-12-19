@@ -1,7 +1,25 @@
 {
+  "dev341_20261218": {
+    "candidate": "A3.5-dev341",
+    "physical": "INSTALLED_VERIFIED_MARATHON_LAUNCH_REQUESTED",
+    "local_purchase_soak_frames": 3600,
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 699,
+    "self_sha256": "49b5c42c6eef7e379d11d6062a3a508bd8456b21a6bc02f112150124f14c0018",
+    "elf_sha256": "129c4bd5b6e0486f2cfc1e9ce41b2f68db1c7c382d39f1d7013bb252eb25c04d",
+    "vpk_sha256": "270214b5121ea5372390d28b20372c38034011493ea1eea306ddcdfeead1fe46"
+  },
   "dev340_20261218": {
     "candidate": "A3.5-dev340",
-    "physical": "NOT_DEPLOYED",
+    "physical": "CONFIGURATION_OPENED_ONCE_MARATHON_COMPLEX_BROKEN_CONNECTION",
+    "marathon_gameplay_frames": 539,
+    "stalled_reliable_rx": 1450,
+    "pending_rx": 8451,
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "development_checkpoint": true,
     "retained_integrated_host_log": "A3.5-dev318",

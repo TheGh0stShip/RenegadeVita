@@ -829,6 +829,20 @@ bool cConnection::Receive_Packet()
 						return false;
 					}
 					LocalId = accepted_id;
+					if (TTServerInfo.Present) {
+						memset(TTQueued, 0, sizeof(TTQueued));
+						TTDuplicates = 0;
+						// Allow a burst between slow simulation frames. Never
+						// shrink an existing larger receive buffer.
+						int len = sizeof(TTReceiveBuffer);
+						if (getsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&TTReceiveBuffer, &len) == 0) {
+							for (int wanted = 250000; wanted > TTReceiveBuffer && wanted >= 31250; wanted /= 2) {
+								if (setsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&wanted, sizeof(wanted)) == 0) break;
+							}
+							len = sizeof(TTReceiveBuffer);
+							getsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&TTReceiveBuffer, &len);
+						}
+					}
                WWDEBUG_SAY(("  Received LocalId:%d\n", LocalId));
                Send_Ack(p_from_address, packet_id);
 
@@ -982,6 +996,18 @@ bool cConnection::Receive_Packet()
             sender_stats.StatSample[STAT_RPktRcv]++;
             sender_stats.StatSample[STAT_RByteRcv] += ret_code;
 
+			// The original ACK above is mandatory even for retransmissions.
+			// Do not accumulate duplicate payloads behind a missing sequence.
+			if (!IsServer && TTServerInfo.Present && sender_id == SERVER_RHOST_ID) {
+				unsigned &tag = TTQueued[unsigned(packet_id) % 4096U];
+				if (packet_id < p_sender_rhost->Get_Reliable_Packet_Rcv_Id() ||
+				    tag == unsigned(packet_id) + 1U) {
+					++TTDuplicates;
+					packet.Flush();
+					return true;
+				}
+				tag = unsigned(packet_id) + 1U;
+			}
             p_sender_rhost->Add_Packet(packet, RELIABLE_RCV_LIST);
 
 				return true;
@@ -1927,6 +1953,7 @@ void cConnection::Service_Read()
    }
 	*/
 
+	if (!IsServer && TTServerInfo.Present) PacketManager.Flush(true);
 	if (!CanProcess) {
 		return;
 	}

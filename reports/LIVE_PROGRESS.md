@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev341 · 2026-12-18
+
+Dev340 reproduced the packed receive failure on loopback. Dev341 passed
+the intact and truncated-then-retried cases plus 17 other TT resource
+scenarios, 21 focused checks and both original client/server purchase
+runs. See TT_PATCH_INTEGRATION.md. Canonical development checkpoint used
+the retained dev318 integrated host log. Current 570 tests with one skip,
+32 supplemental checks, 699 ARM steps and Vita3K installation verified
+without launch. Evidence in build/dev341-ci and logs/dev341-replays-221728.
+The subsequent host-only soak extension passed 3,600 simulation frames
+with active replication and purchases. Physical dev341 executable verified
+against the package after backing up dev340 and all three saves under
+build/device-backups/dev341-222340. The saves matched after replacement.
+One approved Marathon launch requested. No synthetic gameplay input.
+
 ## Dev340 · 2026-12-18
 
 Physical dev339 reached 402 Marathon frames, then a broken connection.
@@ -25,7 +40,11 @@ edits. Live settings tests, both local joins, purchases, 17 TT resource
 cases and 21 focused checks passed in logs/dev340-replays-215843.
 Canonical checkpoint retained dev318's integrated host log.
 570 tests with one skip, 32 supplemental passes, 699 ARM steps and
-Vita3K install with hash verification. No launch or physical dev340 test.
+Vita3K install with hash verification and no emulator launch.
+Backed up dev339 and verified three saves in build/device-backups/dev340-220519.
+Physical dev340 SELF matched. The tester opened Configuration once and
+joined Marathon manually at minimum detail. No synthetic input or retail
+changes. See TT_PATCH_INTEGRATION.md for the reliable stream stall at 1450.
 
 ## Dev339 · 2026-12-18
 

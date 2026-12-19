@@ -35,6 +35,7 @@
 #include "conversationmgr.h"
 #include "pscene.h"
 #include "cnetwork.h"
+#include "rhost.h"
 #include "definitionfactorymgr.h"
 #include "definitionmgr.h"
 #include "definition.h"
@@ -2206,8 +2207,10 @@ int main(int argc, char **argv)
 					!cNetwork::I_Am_Only_Client() || cPlayerManager::Count() != 0 ||
 					!remote_join.Complete_World_Load(1, 0))) { passed = false; break; }
 				Print(remote_server ? "remote_server_ready" : "remote_client_world_loaded", true);
-				const unsigned required_frames = tt_soak ? 3600U : 60U;
-				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(tt_soak ? 180 : 60);
+				const bool local_soak = remote_purchase && getenv("A31_HOST_LOCAL_PURCHASE_SOAK");
+				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : 60U;
+				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds((tt_soak || local_soak) ? 180 : 60);
+				int previous_rx = -1;
 				bool received_player = false;
 				unsigned verified_frames = 0;
 				RemotePurchaseProbe purchase_probe;
@@ -2217,7 +2220,18 @@ int main(int argc, char **argv)
 					PacketManager.Flush(true);
 					if (remote_client) {
 						received_player = remote_join.Poll() == A31ClientConnect::InGame;
-						if (received_player && ++verified_frames >= required_frames &&
+						if (received_player) ++verified_frames;
+						if (local_soak && received_player && verified_frames % 600 == 0) {
+							auto *host = cNetwork::Get_Client_Rhost();
+							if (!host || host->Get_Unreliable_Packet_Rcv_Id() <= previous_rx) {
+								received_player = false;
+								break;
+							}
+							previous_rx = host->Get_Unreliable_Packet_Rcv_Id();
+							Print_Number("local_soak_rx", previous_rx);
+							Print_Number("local_soak_reliable", host->Get_Reliable_Packet_Rcv_Id());
+						}
+						if (received_player && verified_frames >= required_frames &&
 							(!remote_purchase || purchase_probe.Passed())) break;
 						if (remote_join.Poll() == A31ClientConnect::ConnectionLost ||
 							remote_join.Poll() == A31ClientConnect::ProtocolMismatch) break;

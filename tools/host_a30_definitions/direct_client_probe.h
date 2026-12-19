@@ -370,6 +370,10 @@ inline bool Admission(A31ClientConnect &pending, bool resource_fixture = false) 
     printf("direct_admission.tt_metadata=%d revision=%u repository_present=%d\n",
         tt.Present, tt.Revision, tt.Repository[0] != 0);
     const auto &resources = cNetwork::PClientConnection->Get_TT_Resources();
+    if (resource_fixture)
+        printf("direct_admission.transport max=%u large=%u rejected=%u duplicates=%u\n",
+            PacketManager.WireMax, PacketManager.WireLarge, PacketManager.WireRejected,
+            cNetwork::PClientConnection->Get_TT_Duplicates());
     printf("direct_admission.resources groups=%u generation=%u pending=%u error=%s\n",
         static_cast<unsigned>(resources.Get_Groups().size()), resources.Get_Generation(),
         resources.Get_Remaining(), resources.Get_Error() ? resources.Get_Error() : "none");

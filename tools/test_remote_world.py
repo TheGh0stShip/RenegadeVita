@@ -2,13 +2,16 @@
 """Bounded, loopback-only original client/server world integration fixture."""
 import argparse
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
 import time
 
 
-def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False):
+def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False):
+    if soak and not purchases:
+        raise ValueError('The local soak requires --purchases')
     if Path(map_name).name != map_name or not map_name.lower().endswith('.mix'):
         raise ValueError('Expected a retail MIX basename')
     output.mkdir(parents=True, exist_ok=False)
@@ -29,7 +32,12 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False):
             streams.append(log)
             mode = f"REMOTE_{role.upper()}_" + ("PURCHASE_SMOKE" if purchases else "SMOKE")
             command = [str(binary.resolve()), str(retail.resolve()), *roots, map_name, mode, str(port)]
-            proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+            env = os.environ.copy()
+            if soak:
+                env["A31_HOST_LOCAL_PURCHASE_SOAK"] = "1"
+            else:
+                env.pop("A31_HOST_LOCAL_PURCHASE_SOAK", None)
+            proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=env)
             processes.append(proc)
             return proc
 
@@ -45,7 +53,7 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False):
         else:
             raise TimeoutError("server world initialization timed out")
         client = start("client")
-        result["client_exit"] = client.wait(timeout=180)
+        result["client_exit"] = client.wait(timeout=240 if soak else 180)
         result["server_exit"] = server.wait(timeout=75)
         client_log = (output / "client.log").read_text(errors="replace")
         server_log = (output / "server.log").read_text(errors="replace")
@@ -53,6 +61,10 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False):
                             "a31.remote_client_replicated_star=true" in client_log and
                             "a31.remote_server_observed_disconnect=true" in server_log and
                             "a31.remote_server_created_player=true" in server_log)
+        if soak:
+            result["soak"] = True
+            result["passed"] &= ("a31.remote_verified_simulation_frames=3600" in client_log and
+                                 client_log.count("a31.local_soak_rx=") == 6)
         if purchases:
             result["passed"] = (result["passed"] and
                                 "multiplayer.remote_purchase_client=PASS" in client_log and
@@ -82,5 +94,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--map", default="Skirmish00.mix")
     parser.add_argument("--purchases", action="store_true")
+    parser.add_argument("--soak", action="store_true", help="Verify 3,600 frames and continued updates with --purchases")
     args = parser.parse_args()
-    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases))
+    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak))

@@ -1,0 +1,133 @@
+--- a/packetmgr.h
++++ b/packetmgr.h
+@@ -140,3 +140,4 @@
+ 		bool Take_Packet(unsigned char *packet, int packet_len, unsigned char *dest_ip, unsigned short dest_port, SOCKET socket);
+-		int Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port);
++		int Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port);
++		unsigned WireMax = 0, WireLarge = 0, WireRejected = 0, WireSendErrors = 0;
+ 		bool Has_Receive_Remainder(SOCKET socket) {
+--- a/packetmgr.cpp
++++ b/packetmgr.cpp
+@@ -935,3 +935,4 @@
+ 
+-			if (result == SOCKET_ERROR){
++			if (result == SOCKET_ERROR){
++				++WireSendErrors;
+ 				if (WSAGetLastError() != WSAEWOULDBLOCK) {
+@@ -1157,3 +1158,3 @@
+  *=============================================================================================*/
+-int PacketManagerClass::Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port)
++int PacketManagerClass::Get_Packet(SOCKET socket, unsigned char *output, int packet_buffer_size, unsigned char *ip_address, unsigned short &port)
+ {
+@@ -1163,3 +1164,7 @@
+ 
+-	if (NumReceivePackets == 0) {
++	if (NumReceivePackets == 0) {
++		// The wire datagram can contain several independently bounded
++		// application packets. Keep it separate from the 548-byte cPacket.
++		// The extra byte distinguishes over-limit datagrams on recvfrom.
++		unsigned char packet_buffer[1501];
+    	int address_size = sizeof(sockaddr_in);
+@@ -1171,3 +1176,3 @@
+ 		// through libc so its handle and errno translation remains authoritative.
+-		int bytes = recvfrom(socket, (char*)packet_buffer, packet_buffer_size,
++		int bytes = recvfrom(socket, (char*)packet_buffer, sizeof(packet_buffer),
+ 			MSG_DONTWAIT, (LPSOCKADDR) &addr, &address_size);
+@@ -1181,3 +1186,3 @@
+ 
+-			bytes = recvfrom(socket, (char*)packet_buffer, packet_buffer_size, 0, (LPSOCKADDR) &addr, &address_size);
++			bytes = recvfrom(socket, (char*)packet_buffer, sizeof(packet_buffer), 0, (LPSOCKADDR) &addr, &address_size);
+ #endif
+@@ -1184,3 +1189,6 @@
+ 			if (bytes > 0) {
+-#ifndef WRAPPER_CRC
++				if (unsigned(bytes) > WireMax) WireMax = unsigned(bytes);
++				if (bytes > packet_buffer_size) ++WireLarge;
++				if (bytes >= int(sizeof(packet_buffer))) { ++WireRejected; return 0; }
++#ifndef WRAPPER_CRC
+ 				Register_Packet_In((unsigned char*) &addr.sin_addr.s_addr, addr.sin_port, bytes + UDP_HEADER_SIZE, 0);
+@@ -1197,3 +1205,4 @@
+ #endif //(0)
+-				if (crc != Read_Packet_Word(packet_buffer)) {
++				if (crc != Read_Packet_Word(packet_buffer)) {
++					++WireRejected;
+ 					WWDEBUG_SAY(("PMC::Get_Packet: Socket %d, received packet %d bytes long from %s\n", socket, bytes, Addr_As_String(&addr)));
+@@ -1211,3 +1220,4 @@
+ 					bool broken = Break_Packet(packet_buffer, bytes, (unsigned char*) &addr.sin_addr.s_addr, addr.sin_port);
+-					if (!broken) {
++					if (!broken) {
++						++WireRejected;
+ 						WWDEBUG_SAY(("Failed to break packet %d bytes long from %s\n", bytes, Addr_As_String(&addr)));
+@@ -1247,3 +1257,8 @@
+ 		int size = (int)ReceiveBuffers[CurrentPacket].ReceivePacketLength;
+-		memcpy(packet_buffer, &ReceiveBuffers[CurrentPacket].ReceiveHoldingBuffer[0], min(size, packet_buffer_size));
++		if (size > packet_buffer_size) {
++			++WireRejected;
++			CurrentPacket = NumReceivePackets = 0;
++			return 0;
++		}
++		memcpy(output, ReceiveBuffers[CurrentPacket].ReceiveHoldingBuffer, size);
+ 		//if (size < packet_buffer_size) {
+--- a/connect.h
++++ b/connect.h
+@@ -134,3 +134,5 @@
+ 		unsigned Get_TT_Read_Peak() const {return TTReadPeak;}
+-		unsigned Get_TT_Read_Max_Ms() const {return TTReadMaxMs;}
++		unsigned Get_TT_Read_Max_Ms() const {return TTReadMaxMs;}
++		unsigned Get_TT_Duplicates() const {return TTDuplicates;}
++		int Get_TT_Receive_Buffer() const {return TTReceiveBuffer;}
+ 		const RenegadeTTResources &Get_TT_Resources() const {return TTResources;}
+@@ -235,3 +237,8 @@
+ 		RenegadeTTServerInfo TTServerInfo;
+-		unsigned TTReadYields = 0, TTReadPeak = 0, TTReadMaxMs = 0;
++		unsigned TTReadYields = 0, TTReadPeak = 0, TTReadMaxMs = 0;
++		unsigned TTDuplicates = 0;
++		int TTReceiveBuffer = 0;
++		// Exact sequence tags only. A slot collision falls back to ordinary
++		// queueing, never suppressing a different reliable sequence.
++		unsigned TTQueued[4096] = {};
+ 		RenegadeTTResources TTResources;
+--- a/connect.cpp
++++ b/connect.cpp
+@@ -830,3 +830,17 @@
+ 					}
+-					LocalId = accepted_id;
++					LocalId = accepted_id;
++					if (TTServerInfo.Present) {
++						memset(TTQueued, 0, sizeof(TTQueued));
++						TTDuplicates = 0;
++						// Allow a burst between slow simulation frames. Never
++						// shrink an existing larger receive buffer.
++						int len = sizeof(TTReceiveBuffer);
++						if (getsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&TTReceiveBuffer, &len) == 0) {
++							for (int wanted = 250000; wanted > TTReceiveBuffer && wanted >= 31250; wanted /= 2) {
++								if (setsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&wanted, sizeof(wanted)) == 0) break;
++							}
++							len = sizeof(TTReceiveBuffer);
++							getsockopt(Sock, SOL_SOCKET, SO_RCVBUF, (char *)&TTReceiveBuffer, &len);
++						}
++					}
+                WWDEBUG_SAY(("  Received LocalId:%d\n", LocalId));
+@@ -984,3 +998,15 @@
+ 
+-            p_sender_rhost->Add_Packet(packet, RELIABLE_RCV_LIST);
++			// The original ACK above is mandatory even for retransmissions.
++			// Do not accumulate duplicate payloads behind a missing sequence.
++			if (!IsServer && TTServerInfo.Present && sender_id == SERVER_RHOST_ID) {
++				unsigned &tag = TTQueued[unsigned(packet_id) % 4096U];
++				if (packet_id < p_sender_rhost->Get_Reliable_Packet_Rcv_Id() ||
++				    tag == unsigned(packet_id) + 1U) {
++					++TTDuplicates;
++					packet.Flush();
++					return true;
++				}
++				tag = unsigned(packet_id) + 1U;
++			}
++            p_sender_rhost->Add_Packet(packet, RELIABLE_RCV_LIST);
+ 
+@@ -1929,3 +1955,4 @@
+ 
+-	if (!CanProcess) {
++	if (!IsServer && TTServerInfo.Present) PacketManager.Flush(true);
++	if (!CanProcess) {
+ 		return;

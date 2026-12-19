@@ -934,6 +934,7 @@ WWPROFILE("PMgr Flush");
 
 
 			if (result == SOCKET_ERROR){
+				++WireSendErrors;
 				if (WSAGetLastError() != WSAEWOULDBLOCK) {
 					int error_code = 0;
 					error_code = WSAGetLastError();// avoid release build compiler warning
@@ -1155,13 +1156,17 @@ void PacketManagerClass::Clear_Socket_Error(SOCKET socket)
  * HISTORY:                                                                                    *
  *   9/26/2001 2:28PM ST : Created                                                             *
  *=============================================================================================*/
-int PacketManagerClass::Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port)
+int PacketManagerClass::Get_Packet(SOCKET socket, unsigned char *output, int packet_buffer_size, unsigned char *ip_address, unsigned short &port)
 {
 {
 WWPROFILE("Pmgr Get");
 	CriticalSectionClass::LockClass lock(CriticalSection);
 
 	if (NumReceivePackets == 0) {
+		// The wire datagram can contain several independently bounded
+		// application packets. Keep it separate from the 548-byte cPacket.
+		// The extra byte distinguishes over-limit datagrams on recvfrom.
+		unsigned char packet_buffer[1501];
    	int address_size = sizeof(sockaddr_in);
 		sockaddr_in addr;
 		memset(&addr, 0, sizeof(addr));
@@ -1169,7 +1174,7 @@ WWPROFILE("Pmgr Get");
 #if defined(RENEGADE_VITA_PORT)
 		// libc sockets are descriptors, not SceNet socket IDs. Receive directly
 		// through libc so its handle and errno translation remains authoritative.
-		int bytes = recvfrom(socket, (char*)packet_buffer, packet_buffer_size,
+		int bytes = recvfrom(socket, (char*)packet_buffer, sizeof(packet_buffer),
 			MSG_DONTWAIT, (LPSOCKADDR) &addr, &address_size);
 		if (bytes == SOCKET_ERROR && WSAGetLastError() == WSAEWOULDBLOCK) return 0;
 		{
@@ -1179,9 +1184,12 @@ WWPROFILE("Pmgr Get");
 		int bytes = 0;
 		if (result == 0 && available != 0) {
 
-			bytes = recvfrom(socket, (char*)packet_buffer, packet_buffer_size, 0, (LPSOCKADDR) &addr, &address_size);
+			bytes = recvfrom(socket, (char*)packet_buffer, sizeof(packet_buffer), 0, (LPSOCKADDR) &addr, &address_size);
 #endif
 			if (bytes > 0) {
+				if (unsigned(bytes) > WireMax) WireMax = unsigned(bytes);
+				if (bytes > packet_buffer_size) ++WireLarge;
+				if (bytes >= int(sizeof(packet_buffer))) { ++WireRejected; return 0; }
 #ifndef WRAPPER_CRC
 				Register_Packet_In((unsigned char*) &addr.sin_addr.s_addr, addr.sin_port, bytes + UDP_HEADER_SIZE, 0);
 #endif //WRAPPER_CRC
@@ -1196,6 +1204,7 @@ WWPROFILE("Pmgr Get");
 				crc = __builtin_bswap32(crc);
 #endif //(0)
 				if (crc != Read_Packet_Word(packet_buffer)) {
+					++WireRejected;
 					WWDEBUG_SAY(("PMC::Get_Packet: Socket %d, received packet %d bytes long from %s\n", socket, bytes, Addr_As_String(&addr)));
 					WWDEBUG_SAY(("PMC::Get_Packet: *** PACKET WRAPPER CRC ERROR ***"));
 					NumReceivePackets = 0;
@@ -1210,6 +1219,7 @@ WWPROFILE("Pmgr Get");
 					//WWDEBUG_SAY(("Breaking packet %d bytes long from %s\n", bytes, Addr_As_String(&addr)));
 					bool broken = Break_Packet(packet_buffer, bytes, (unsigned char*) &addr.sin_addr.s_addr, addr.sin_port);
 					if (!broken) {
+						++WireRejected;
 						WWDEBUG_SAY(("Failed to break packet %d bytes long from %s\n", bytes, Addr_As_String(&addr)));
 						WWDEBUG_SAY(("Discarding %d suspect packets due to decode failure\n", NumReceivePackets));
 						NumReceivePackets = 0;
@@ -1245,7 +1255,12 @@ WWPROFILE("Pmgr Get");
 		** right. Lordy. FIxed in CRC code now ST - 9/24/2001 3:36PM
 		*/
 		int size = (int)ReceiveBuffers[CurrentPacket].ReceivePacketLength;
-		memcpy(packet_buffer, &ReceiveBuffers[CurrentPacket].ReceiveHoldingBuffer[0], min(size, packet_buffer_size));
+		if (size > packet_buffer_size) {
+			++WireRejected;
+			CurrentPacket = NumReceivePackets = 0;
+			return 0;
+		}
+		memcpy(output, ReceiveBuffers[CurrentPacket].ReceiveHoldingBuffer, size);
 		//if (size < packet_buffer_size) {
 		//	memset(packet_buffer + size, 0, packet_buffer_size - size);
 		//}

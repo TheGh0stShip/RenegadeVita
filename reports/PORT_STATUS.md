@@ -1,12 +1,21 @@
 # Renegade Vita port status
 
+## Dev341 · 2026-12-18
+
+The client now receives packed datagrams separately from individual
+game records. Both [delivery regressions](TT_PATCH_INTEGRATION.md)
+passed locally. ARM packaging and Vita3K install verified. Sustained
+Marathon control still needs physical evidence.
+
 ## Dev340 · 2026-12-18
 
 Dev339 reached 402 frames on [Marathon](TT_PATCH_INTEGRATION.md) before
 the engine reported a broken connection. Configuration then crashed in
 the main menu. Dev340 fixes the missing scene access on open and apply.
 The original dialog passed pre-scene and live-scene host checks.
-Physical verification, reliable sustained play and full TT parity remain open.
+The tester confirmed one successful Configuration visit on dev340.
+Marathon stalled at reliable sequence 1450 before contact stopped.
+Sustained play and full TT parity remain open.
 
 ## Dev339 · 2026-12-18
 

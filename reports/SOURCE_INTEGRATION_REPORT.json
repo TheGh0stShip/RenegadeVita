@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev339",
+  "milestone": "A3.5-dev340",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,7 +786,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 690,
+  "patch_count": 691,
   "mechanically_patched_upstream_files": 735,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -3539,6 +3539,15 @@
       "upstream_targets": [
         "dlgconfigaudiotab.cpp",
         "dlgconfigvideotab.cpp",
+        "dlgconfigperformancetab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-frontend-performance-scene.patch",
+      "stage_directory": "commando",
+      "sha256": "3dc8cd138f0532c9c414c00c81cfc45f035478144b3a184c657d570d97389cc1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
         "dlgconfigperformancetab.cpp"
       ]
     },

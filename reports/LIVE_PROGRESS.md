@@ -1,5 +1,32 @@
 # Live engineering progress
 
+## Dev340 · 2026-12-18
+
+Physical dev339 reached 402 Marathon frames, then a broken connection.
+The later Configuration crash is separate. The temporary PSP2 dump at
+21:52:05 was the only matching entry in two paginated device inventories.
+Local build/device-evidence/dev339-213903-marathon contains the original,
+partial.core, partial-thread-report.json and partial-symbolication.txt.
+Compressed SHA-256 36213680961540cf2229e015deeddf8e9426f3c6e9d30b68949a4428cac2d773.
+
+The 4608-byte truncated gzip retained both thread and register notes.
+RNEGA3101 data abort PC 0x811184d0 matched both records, LR 0x8128eba1,
+r0 zero. The module note is absent. The inferred 0x58000 relocation
+matches independent power and audio thread calls and the main thread's
+branch from DlgConfigPerformanceTabClass::Load_Values to
+PhysicsSceneClass::Are_Static_Projectors_Enabled. The matching dev339
+ELF loads a byte at r0+240 immediately after CombatManager::Get_Scene.
+The earlier provisional process ID was from the preceding build.
+
+Dev340 uses saved/default performance fields when no scene exists.
+The original host dialog opened three times before scene creation,
+saved surface and geometry edits and preserved custom budgets on unrelated
+edits. Live settings tests, both local joins, purchases, 17 TT resource
+cases and 21 focused checks passed in logs/dev340-replays-215843.
+Canonical checkpoint retained dev318's integrated host log.
+570 tests with one skip, 32 supplemental passes, 699 ARM steps and
+Vita3K install with hash verification. No launch or physical dev340 test.
+
 ## Dev339 · 2026-12-18
 
 TT receive scheduling and ordered queue insertion passed sanitizer and

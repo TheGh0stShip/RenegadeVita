@@ -324,9 +324,15 @@ DlgConfigPerformanceTabClass::Load_Values (void)
 		int particle_detail	= registry.Get_Int (VALUE_NAME_PARTICLE_DETAIL, 1);
 		int npatches			= registry.Get_Int (VALUE_NAME_NPATCHES, 0);
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
-		static_shadows = COMBAT_SCENE->Are_Static_Projectors_Enabled();
-		shadow_mode = COMBAT_SCENE->Get_Shadow_Mode();
-		texture_red = WW3D::Get_Texture_Reduction();
+		// Main-menu Configuration has no Combat scene. Read the same
+		// preferences the next scene will apply, without creating a world.
+		const auto saved = RenegadeVitaPerformanceDefaults::Effective(RenegadeVitaUserSettings::State().record);
+		auto *scene = COMBAT_SCENE;
+		if (scene) {
+			static_shadows = scene->Are_Static_Projectors_Enabled();
+			shadow_mode = scene->Get_Shadow_Mode();
+		}
+		texture_red = scene ? WW3D::Get_Texture_Reduction() : int(saved.texture_reduction);
 		npatches = 0;
 		// Original particle-detail registry value is consumed only by the
 		// desktop initializer; no live native setter exists for this control.
@@ -351,7 +357,17 @@ DlgConfigPerformanceTabClass::Load_Values (void)
 		//
 		int dynamic_lod	= 0;
 		int static_lod		= 0;
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		if (scene) {
+			scene->Get_Polygon_Budgets(&static_lod, &dynamic_lod);
+		} else {
+			static_lod = int(saved.static_budget);
+			dynamic_lod = int(saved.dynamic_budget);
+			surface_effect = int(saved.surface_effect_mode);
+		}
+#else
 		PhysicsSceneClass::Get_Instance()->Get_Polygon_Budgets (&static_lod, &dynamic_lod);
+#endif
 
 		//
 		//	Set the slider's positions to reflect the loaded values
@@ -638,6 +654,13 @@ DlgConfigPerformanceTabClass::On_Apply (void)
 		//	Store the values in the registry
 		//
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		if (!COMBAT_SCENE) {
+			auto saved = RenegadeVitaPerformanceDefaults::Effective(RenegadeVitaUserSettings::State().record);
+			if (current[4] != InitialSettings[4]) saved.static_budget = saved.dynamic_budget = lod_budget;
+			saved.texture_reduction = max(2 - texture_red, 0);
+			saved.surface_effect_mode = surface_effect;
+			return RenegadeVitaOptions::Save_Performance(saved);
+		}
 		int static_budget = 0, dynamic_budget = 0;
 		COMBAT_SCENE->Get_Polygon_Budgets(&static_budget, &dynamic_budget);
 		if (current[4] != InitialSettings[4]) static_budget = dynamic_budget = lod_budget;

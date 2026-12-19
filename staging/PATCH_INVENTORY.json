@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "25e18abf1b442ecd3ddd09c42d81239410e22eccda2e1ae58ed2aa5cd833a6de",
-  "patch_count": 690,
+  "stage_script_sha256": "c25f0a2c0e978e69649a6cb72478bf4897d19b62fba72464e448afb4abe4d925",
+  "patch_count": 691,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -993,6 +993,11 @@
       "path": "port/patches/commando-a35-pause-options-persistence.patch",
       "stage_directory": "commando",
       "sha256": "f17af9572eab55342cb0965aeab69a12dea88a48ade4f3351b755cc6a231faa9"
+    },
+    {
+      "path": "port/patches/commando-a35-frontend-performance-scene.patch",
+      "stage_directory": "commando",
+      "sha256": "3dc8cd138f0532c9c414c00c81cfc45f035478144b3a184c657d570d97389cc1"
     },
     {
       "path": "port/patches/wwui-a35-controller-button-focus.patch",
@@ -3455,5 +3460,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "44b75a2c95a8f93de21090e7d64818323f64143b1531766c8ea2abd01447a41b"
+  "registry_sha256": "d679972999018730c52c2bcff10514de4ccb30d8dcbd955b9f2b62fd06199ea0"
 }

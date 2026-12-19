@@ -339,6 +339,44 @@ static int Validate_First_Run_Audio()
 }
 #endif
 
+bool Validate_Pre_Scene_Settings()
+{
+	if (COMBAT_SCENE) return false;
+	char scratch[] = "renegade-pre-scene-XXXXXX";
+	if (!mkdtemp(scratch)) return false;
+	char path[256];
+	snprintf(path, sizeof(path), "%s/options.cfg", scratch);
+	const auto original = RenegadeVitaUserSettings::State();
+	bool valid = RenegadeVitaUserSettings::Configure(path);
+	const int old_texture = WW3D::Get_Texture_Reduction();
+	for (int pass = 0; valid && pass < 3; ++pass) {
+		if (pass == 1)
+			valid = RenegadeVitaOptions::Save_Performance(
+				RenegadeVitaPerformanceDefaults::Performance{12345,6789,1,2});
+		SettingsDialogProbe *dialog = new SettingsDialogProbe;
+		dialog->Start_Dialog();
+		auto *performance = static_cast<DlgConfigPerformanceTabClass *>(dialog->Find_Tab(IDD_CONFIG_PERFORMANCE));
+		valid = valid && performance && performance->On_Apply() && !COMBAT_SCENE;
+		if (valid && pass) {
+			auto *surface = static_cast<SliderCtrlClass *>(performance->Get_Dlg_Item(IDC_SURFACE_DETAIL_SLIDER));
+			auto *geometry = static_cast<SliderCtrlClass *>(performance->Get_Dlg_Item(IDC_GEOMETRY_DETAIL_SLIDER));
+			valid = surface && geometry && surface->Get_Pos() == (pass == 1 ? 2 : 1);
+			if (valid && pass == 1) surface->Set_Pos(1);
+			if (valid && pass == 2) geometry->Set_Pos(1);
+			valid = valid && performance->On_Apply() && RenegadeVitaUserSettings::Configure(path);
+			const auto saved = RenegadeVitaPerformanceDefaults::Effective(RenegadeVitaUserSettings::State().record);
+			valid = valid && saved.surface_effect_mode == 1 && saved.texture_reduction == 1 &&
+				saved.static_budget == (pass == 1 ? 12345U : 5000U) &&
+				saved.dynamic_budget == (pass == 1 ? 6789U : 5000U);
+		}
+		dialog->End_Dialog();
+		REF_PTR_RELEASE(dialog);
+	}
+	RenegadeVitaUserSettings::State() = original;
+	remove(path);
+	return rmdir(scratch) == 0 && valid && !COMBAT_SCENE && WW3D::Get_Texture_Reduction() == old_texture;
+}
+
 bool Validate_Original_Native_Settings()
 {
 	char scratch[] = "renegade-options-ui-XXXXXX";
@@ -890,7 +928,9 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 		++rendered_frames;
 	}
 
-	const bool mode_active = menu_mode.Is_Active() &&
+	const bool settings_before_scene = Validate_Pre_Scene_Settings();
+	Print("frontend_settings_before_scene", settings_before_scene);
+	const bool mode_active = settings_before_scene && menu_mode.Is_Active() &&
 		GameModeManager::Find("Menu") == &menu_mode;
 	// Exercise the original auto-link command after every manager re-entry.
 	// Directly constructing Load would conceal factories deleted at shutdown.

@@ -51,19 +51,26 @@ inline void Apply_Audio(WWAudioClass &audio)
 	audio.Allow_Cinematic_Sound(r.value[8] != 0);
 }
 
-inline bool Save_Performance(PhysicsSceneClass &scene)
+inline bool Save_Performance(const RenegadeVitaPerformanceDefaults::Performance &p)
 {
 	using namespace RenegadeVitaUserSettings;
 	Record r = State().record;
+	r.value[0] |= Performance;
+	r.value[9] = p.static_budget;
+	r.value[10] = p.dynamic_budget;
+	r.value[11] = p.texture_reduction;
+	r.value[12] = p.surface_effect_mode;
+	return Save(r);
+}
+
+inline bool Save_Performance(PhysicsSceneClass &scene)
+{
 	int stat = 0, dynamic = 0;
 	scene.Get_Polygon_Budgets(&stat, &dynamic);
 	if (stat < 0 || dynamic < 0) return false;
-	r.value[0] |= Performance;
-	r.value[9] = stat;
-	r.value[10] = dynamic;
-	r.value[11] = WW3D::Get_Texture_Reduction();
-	r.value[12] = SurfaceEffectsManager::Get_Mode();
-	return Save(r);
+	return Save_Performance(RenegadeVitaPerformanceDefaults::Performance{
+		unsigned(stat), unsigned(dynamic), unsigned(WW3D::Get_Texture_Reduction()),
+		unsigned(SurfaceEffectsManager::Get_Mode())});
 }
 
 // A saved Performance record wins; otherwise the original-option first-run

@@ -1,7 +1,24 @@
 {
+  "dev340_20261218": {
+    "candidate": "A3.5-dev340",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 699,
+    "self_sha256": "3e29bdd9ee8d7792c48d774be97570aba24aa334f93aa87ae4e59d7ecc0af5aa",
+    "elf_sha256": "501199cb232b62684419fa3b61c5394eea8603d38b0d41f0e05a11af2df77993",
+    "vpk_sha256": "aca21a932b8a391ba6bd78bb02bdc6f3e548d2357191b48a90a9a92a20b019fc"
+  },
   "dev339_20261218": {
     "candidate": "A3.5-dev339",
-    "physical": "NOT_DEPLOYED",
+    "physical": "MARATHON_COMPLEX_BROKEN_CONNECTION_THEN_MAIN_MENU_CONFIGURATION_DATA_ABORT",
+    "marathon_gameplay_frames": 402,
+    "worst_frame_us": 405925,
+    "marathon_avg_fps": 6.129,
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "vita3k_install_retry_after_verified_mix_sync": 14,
     "vita3k_matching_source_files": 51,

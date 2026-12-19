@@ -1,5 +1,37 @@
 # Tiberian Technologies patch integration
 
+## Physical dev339 · 2026-12-18
+
+Backed up dev338 and verified three unchanged saves after executable
+replacement. The Vita retained its previous retail data. Only the PC
+and emulator data changed. The tester controlled Marathon player 27 on
+C&C_Complex.mix. No synthetic input. Preparation took 75865 ms. Loading
+serviced WWNet 158 times with a longest interval of 4209 ms. First contact
+age at player assignment wait was 340 ms.
+
+| Same map, different live match conditions | Dev338 | Dev339 |
+| --- | ---: | ---: |
+| FPS through frame 360 | 3.190 | 6.211 |
+| Frames 241–360 median / p95 / p99 ms | 257.69 / 620.82 / 683.03 | 151.49 / 215.37 / 233.16 |
+| Worst frame through frame 360, ms | 29549.78 | 405.93 |
+| Frame 360 heap in use, bytes | 84638024 | 62186368 |
+| Total frames before exit | 491 | 402 |
+
+The receive loop yielded 122 times by frame 120 and 132 by frames 240
+and 360. Peak 294 logical packets and 30 ms per receive pass. These
+counts alone cannot identify the last server update. During frames
+241–360 combat averaged 107.38 ms including 84.73 ms of physics. WW3D
+rendering averaged 41.03 ms. The long stall did not recur in this sample.
+The session still ended with the engine's broken-connection exit at
+6.129 average FPS, then clean teardown. Live traffic, positions and
+the pause differ. No controlled FPS gain or sustained play acceptance.
+Dev340 samples contact age and reliable queue counts every five seconds
+in gameplay for the development checkpoint only.
+
+Local evidence build/device-evidence/dev339-213903-marathon/game-215227.log
+SHA-256 9b92ea63866cc5021eba6279855a8c58fa63f958dd687b3ebba2b62d828450f0.
+Backup build/device-backups/dev339-214814.
+
 ## Retail data change · 2026-12-18
 
 The tester installed TT on Steam after the physical dev338 join. The
@@ -50,10 +82,8 @@ The isolated host replay directory logs/dev339-replays-213855 contains
 bench, 17 TT resource scenarios, 14 offline checks and normal and delayed
 loopback purchases. All passed. The delayed join serviced 897 times with
 a 21 ms maximum gap. These tests cannot establish live server throughput.
-Dev338 had 84,638,024 bytes of heap in use at frame 360. Dev339 physical
-memory, visuals, FPS, control latency and session stability are unmeasured.
-Hold performance acceptance until a comparable Complex test. Compare
-frames 1–120, 121–240 and 241–360 separately, including network and combat.
+The physical comparison above is observational. A controlled benchmark
+and live stability, visual and control-latency checks remain open.
 
 ## RenCorner Marathon · 2026-12-18
 

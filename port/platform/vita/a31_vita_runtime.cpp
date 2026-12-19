@@ -6675,6 +6675,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					bool world_first_render_pending = false;
 					A31InteractiveRenderTrace world_render_baseline = {};
 					bool direct_round_restart_pending = false;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+					const uint64_t direct_start_us = direct_client ? sceKernelGetProcessTimeWide() : 0;
+					uint64_t next_direct_sample_us = direct_start_us;
+#endif
 #endif
 #if RENEGADE_VITA_M00_DEMO
 				A31DemoEndingPresenter demo_ending;
@@ -6698,6 +6702,20 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					extern bool g_b_core_restart;
 					if (direct_client) {
 						A31ClientConnect::State direct_state = remote_join.Poll();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+						if (direct_state == A31ClientConnect::InGame && !g_client_quit) {
+							const uint64_t now = sceKernelGetProcessTimeWide();
+							if (now >= next_direct_sample_us) {
+								next_direct_sample_us = now + 5000000ULL;
+								Log_Direct_Player_State("playing", unsigned((now - direct_start_us) / 1000ULL));
+								auto *host = cNetwork::Get_Client_Rhost();
+								if (host) A30_Vita_Log("A4 direct stream v1: frame=%u reliable_rx=%d unreliable_rx=%d reliable_tx=%d pending_tx=%ld pending_rx=%ld\n",
+									result.frames, host->Get_Reliable_Packet_Rcv_Id(), host->Get_Unreliable_Packet_Rcv_Id(),
+									host->Get_Reliable_Packet_Send_Id(), long(host->Get_Packet_List(RELIABLE_SEND_LIST).Get_Count()),
+									long(host->Get_Packet_List(RELIABLE_RCV_LIST).Get_Count()));
+							}
+						}
+#endif
 						if (direct_state == A31ClientConnect::WaitingRoundResources) {
 							remote_join.Resolve_Round_Source();
 							direct_state = remote_join.Poll();

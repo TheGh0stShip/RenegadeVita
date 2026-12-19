@@ -1,9 +1,17 @@
 # Renegade Vita port status
 
+## Dev340 · 2026-12-18
+
+Dev339 reached 402 frames on [Marathon](TT_PATCH_INTEGRATION.md) before
+the engine reported a broken connection. Configuration then crashed in
+the main menu. Dev340 fixes the missing scene access on open and apply.
+The original dialog passed pre-scene and live-scene host checks.
+Physical verification, reliable sustained play and full TT parity remain open.
+
 ## Dev339 · 2026-12-18
 
 The [receive queue update](TT_PATCH_INTEGRATION.md) passed local tests.
-Physical dev338 remains installed. Live TT stability, frame times, full
+Physical dev339 is installed. Live TT stability, frame times, full
 patch coverage, package visuals and repeat play remain open.
 
 ## Dev338 · 2026-12-18

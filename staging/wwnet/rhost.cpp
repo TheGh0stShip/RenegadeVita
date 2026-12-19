@@ -215,6 +215,12 @@ void cRemoteHost::Add_Packet(cPacket & packet, BYTE list_type)
 
 	if (list_type == RELIABLE_SEND_LIST || list_type == UNRELIABLE_SEND_LIST) {
 		PacketList[list_type].Add_Tail(p_packet);
+	} else if (PacketList[list_type].Tail() &&
+	           PacketList[list_type].Tail()->Data()->Get_Id() <= packet.Get_Id()) {
+		// The original search inserts before the first strictly larger ID.
+		// Equal IDs stay in arrival order. Avoid walking the whole queue for
+		// every packet in an ordered burst.
+		PacketList[list_type].Add_Tail(p_packet);
 	} else {
 
 		//

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "34bccde9c11b7781714757157827bfb8849e7c3bbb32465272663063cd159d64",
-  "patch_count": 689,
+  "stage_script_sha256": "25e18abf1b442ecd3ddd09c42d81239410e22eccda2e1ae58ed2aa5cd833a6de",
+  "patch_count": 690,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -1508,6 +1508,11 @@
       "path": "port/patches/wwnet-a35-tt-purchase-catalog.patch",
       "stage_directory": "wwnet",
       "sha256": "b546588d6b5314614c793c5a865fc939d5b50cd58809adfba6d793e567ddfe9a"
+    },
+    {
+      "path": "port/patches/wwnet-a35-tt-receive-service.patch",
+      "stage_directory": "wwnet",
+      "sha256": "f51c35c56fa9f804f4e224eca1f48a9948ac9d04c2cd93cd0ca6a5701732a874"
     },
     {
       "path": "port/patches/combat-a35-tt-c4-state.patch",
@@ -3450,5 +3455,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "d8b757d50e7f2823ee5cdb79e38a72f697e5966b91ed69fdde4e11d4a8e3f236"
+  "registry_sha256": "44b75a2c95a8f93de21090e7d64818323f64143b1531766c8ea2abd01447a41b"
 }

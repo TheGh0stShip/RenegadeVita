@@ -328,7 +328,7 @@ python3 -m unittest tools.test_runtime_log_contract tools.test_verify_candidate_
 	tools.test_vita_surface_lock \
 	tools.test_audit_tt_reference tools.test_vita_audio_provider \
 	tools.test_query_renegade_server \
-	tools.test_ttfs \
+	tools.test_ttfs tools.test_tt_receive_service \
 	tools.test_vita_open_source_references
 
 echo "Clean-restaging original source pools with the deterministic patch set..."

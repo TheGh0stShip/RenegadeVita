@@ -1897,7 +1897,26 @@ void cConnection::Service_Read()
 
 	{
 	WWPROFILE("Receive Packets");
-   while (Receive_Packet());
+	if (!IsServer && TTServerInfo.Present) {
+		// A busy socket may never become empty. Yield to the original
+		// processing loops between complete datagrams. Leave unread data
+		// on the socket and keep the original reliable/ACK semantics.
+		const unsigned started = TIMEGETTIME();
+		unsigned received = 0;
+		while (Receive_Packet()) {
+			++received;
+			if ((received >= 256U || unsigned(TIMEGETTIME()) - started >= 16U) &&
+			    !PacketManager.Has_Receive_Remainder(Sock)) {
+				++TTReadYields;
+				break;
+			}
+		}
+		const unsigned elapsed = unsigned(TIMEGETTIME()) - started;
+		if (elapsed > TTReadMaxMs) TTReadMaxMs = elapsed;
+		if (received > TTReadPeak) TTReadPeak = received;
+	} else {
+		while (Receive_Packet()) {}
+	}
 	}
 
    /*

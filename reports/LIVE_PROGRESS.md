@@ -1,5 +1,12 @@
 # Live engineering progress
 
+## Dev339 · 2026-12-18
+
+TT receive scheduling and ordered queue insertion passed sanitizer and
+offline fixtures. 570 primary tests with one skip and 32 supplemental
+passes. Retained dev318 integrated host log. 699 ARM steps, Vita3K
+install hash verified without launch. No physical dev339 test yet.
+
 ## Dev338 · 2026-12-18
 
 Host loopback passed player replication and purchases with an 18.25 s

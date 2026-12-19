@@ -130,6 +130,9 @@ class cConnection
 		cRemoteHost * Get_Remote_Host(int rhost);
 		bool Is_Destroy() {return IsDestroy;}
 		const RenegadeTTServerInfo &Get_TT_Server_Info() const {return TTServerInfo;}
+		unsigned Get_TT_Read_Yields() const {return TTReadYields;}
+		unsigned Get_TT_Read_Peak() const {return TTReadPeak;}
+		unsigned Get_TT_Read_Max_Ms() const {return TTReadMaxMs;}
 		const RenegadeTTResources &Get_TT_Resources() const {return TTResources;}
 		bool Has_TT_Client_Greeting() const {return TTClientGreeting;}
 		void Set_TT_Client_Greeting(bool modern) {TTClientGreeting = modern;}
@@ -230,6 +233,7 @@ class cConnection
       int					NumRHosts;
 		bool					IsDestroy;
 		RenegadeTTServerInfo TTServerInfo;
+		unsigned TTReadYields = 0, TTReadPeak = 0, TTReadMaxMs = 0;
 		RenegadeTTResources TTResources;
 		bool TTClientGreeting = false;
 		bool TTOptionsFlag = false;

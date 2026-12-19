@@ -1,5 +1,60 @@
 # Tiberian Technologies patch integration
 
+## Retail data change · 2026-12-18
+
+The tester installed TT on Steam after the physical dev338 join. The
+dev339 canonical build packaged successfully but initially stopped at
+Vita3K coverage. All 14 mismatched archives matched the earlier Steam
+backup on the emulator side. The prior 49-file source digest was reproduced
+locally. With approval, backed up and verified 13 multiplayer MIX files
+and M09.mix before replacing only those emulator copies. All 14 new hashes
+and indexes verified. The canonical installer retry verified the same VPK,
+51 matching source files and two preserved extras, without launch.
+Local receipts under build/dev339-ci and build/vita3k-backups. The physical
+Vita data was untouched. Installing TT on Windows supplies comparison data.
+Its Windows binaries are outside the native ARM implementation.
+
+## Dev339 · TT receive service · 2026-12-18
+
+The physical dev338 stall coincided with 33.86 s of inclusive packet
+receipt over a 120-frame window. This is an aggregate, not a per-frame
+packet trace. A permanently busy socket could previously hold the receive
+loop indefinitely. Sorted insertion also walked every older entry for
+each new arrival. These are demonstrated costs and a possible explanation
+for the stall. The broken connection's server-side cause is unknown.
+
+The staged cRemoteHost now appends arrivals at or above the current tail
+directly. The original search remains for older IDs. The TT client checks
+for a yield at 16 ms or 256 logical packets, finishing the current packed
+datagram first. Unread datagrams remain on the socket. Server and standard
+client service still run to empty. No changes to ACK, player creation,
+physics, packet encoding or replication ownership. This is a soft limit.
+Backlog can raise latency or overflow socket queues. A single slow call
+or expensive dispatch can still stall. The sampled A4 TT receive v1 line
+reports cumulative yields, peak packet count and longest receive time.
+
+The host fixture extracts original and staged insertion bodies, using a
+stand-in linked list and counted packet ID reads. Both receive queues
+matched on ordered, reordered and equal IDs. At 4096 ordered arrivals
+ID reads fell from 16777216 to 12286. The synthetic service test covers
+continued reads, a packed boundary, clock wrap and unaffected roles.
+For 100 alternating paired host trials after warmup, insertion time in
+microseconds was as follows.
+
+| Method | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 9523.707 | 9836.562 | 10025.701 | 10312.165 |
+| Tail shortcut | 51.979 | 54.119 | 63.749 | 64.680 |
+
+The isolated host replay directory logs/dev339-replays-213855 contains
+bench, 17 TT resource scenarios, 14 offline checks and normal and delayed
+loopback purchases. All passed. The delayed join serviced 897 times with
+a 21 ms maximum gap. These tests cannot establish live server throughput.
+Dev338 had 84,638,024 bytes of heap in use at frame 360. Dev339 physical
+memory, visuals, FPS, control latency and session stability are unmeasured.
+Hold performance acceptance until a comparable Complex test. Compare
+frames 1–120, 121–240 and 241–360 separately, including network and combat.
+
 ## RenCorner Marathon · 2026-12-18
 
 **Compatibility target** [TT 4.8 Update 4, revision 9000](https://www.tiberiantechnologies.org/downloads).

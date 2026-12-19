@@ -1,0 +1,61 @@
+--- a/rhost.cpp
++++ b/rhost.cpp
+@@ -216,4 +216,10 @@
+ 	if (list_type == RELIABLE_SEND_LIST || list_type == UNRELIABLE_SEND_LIST) {
+ 		PacketList[list_type].Add_Tail(p_packet);
++	} else if (PacketList[list_type].Tail() &&
++	           PacketList[list_type].Tail()->Data()->Get_Id() <= packet.Get_Id()) {
++		// The original search inserts before the first strictly larger ID.
++		// Equal IDs stay in arrival order. Avoid walking the whole queue for
++		// every packet in an ordered burst.
++		PacketList[list_type].Add_Tail(p_packet);
+ 	} else {
+ 
+--- a/packetmgr.h
++++ b/packetmgr.h
+@@ -141,3 +141,7 @@
+ 		int Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port);
++		bool Has_Receive_Remainder(SOCKET socket) {
++			CriticalSectionClass::LockClass lock(CriticalSection);
++			return NumReceivePackets != 0 && ReceiveSocket == socket;
++		}
+ 		void Flush(bool forced = false);
+ 		void Set_Is_Server(bool is_server);
+--- a/connect.h
++++ b/connect.h
+@@ -132,2 +132,5 @@
+ 		const RenegadeTTServerInfo &Get_TT_Server_Info() const {return TTServerInfo;}
++		unsigned Get_TT_Read_Yields() const {return TTReadYields;}
++		unsigned Get_TT_Read_Peak() const {return TTReadPeak;}
++		unsigned Get_TT_Read_Max_Ms() const {return TTReadMaxMs;}
+ 		const RenegadeTTResources &Get_TT_Resources() const {return TTResources;}
+@@ -232,2 +235,3 @@
+ 		RenegadeTTServerInfo TTServerInfo;
++		unsigned TTReadYields = 0, TTReadPeak = 0, TTReadMaxMs = 0;
+ 		RenegadeTTResources TTResources;
+--- a/connect.cpp
++++ b/connect.cpp
+@@ -1899,3 +1899,22 @@
+ 	WWPROFILE("Receive Packets");
+-   while (Receive_Packet());
++	if (!IsServer && TTServerInfo.Present) {
++		// A busy socket may never become empty. Yield to the original
++		// processing loops between complete datagrams. Leave unread data
++		// on the socket and keep the original reliable/ACK semantics.
++		const unsigned started = TIMEGETTIME();
++		unsigned received = 0;
++		while (Receive_Packet()) {
++			++received;
++			if ((received >= 256U || unsigned(TIMEGETTIME()) - started >= 16U) &&
++			    !PacketManager.Has_Receive_Remainder(Sock)) {
++				++TTReadYields;
++				break;
++			}
++		}
++		const unsigned elapsed = unsigned(TIMEGETTIME()) - started;
++		if (elapsed > TTReadMaxMs) TTReadMaxMs = elapsed;
++		if (received > TTReadPeak) TTReadPeak = received;
++	} else {
++		while (Receive_Packet()) {}
++	}
+ 	}

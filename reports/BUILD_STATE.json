@@ -1,4 +1,20 @@
 {
+  "dev339_20261218": {
+    "candidate": "A3.5-dev339",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "vita3k_install_retry_after_verified_mix_sync": 14,
+    "vita3k_matching_source_files": 51,
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 699,
+    "self_sha256": "77d0a5a6e88d6031ee2c28c73b33a6ec7dfeacfd792d690bd288a3ebb474cd5f",
+    "elf_sha256": "7b3c6ba33129563e9790c3cf515bc923c8ab13f263e402a7e321012fc4b1d9c1",
+    "vpk_sha256": "9a9e9ff0d4a21452b774c9c795aeea71137466061ccec59f407e5ce968cdcec9"
+  },
   "dev338_20261218": {
     "candidate": "A3.5-dev338",
     "physical": "MARATHON_COMPLEX_USER_PLAYED_THEN_STALLED_AND_DISCONNECTED",

@@ -7734,6 +7734,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					Log_Interactive_Player_Effects(render_trace, result.frames,
 						"checkpoint");
 #if !RENEGADE_VITA_M00_DEMO
+					if (direct_client && cNetwork::PClientConnection &&
+						cNetwork::PClientConnection->Get_TT_Server_Info().Present) {
+						const auto *client = cNetwork::PClientConnection;
+						A30_Vita_Log("A4 TT receive v1: frame=%u yields=%u peak_packets=%u peak_ms=%u\n",
+							result.frames, client->Get_TT_Read_Yields(),
+							client->Get_TT_Read_Peak(), client->Get_TT_Read_Max_Ms());
+					}
 					if (stricmp(selected_archive, "M13.mix") == 0) {
 						Log_M13_Nearby_Actor_Snapshot(result.frames);
 					}

@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev339 · 2026-12-18
+
+The [receive queue update](TT_PATCH_INTEGRATION.md) passed local tests.
+Physical dev338 remains installed. Live TT stability, frame times, full
+patch coverage, package visuals and repeat play remain open.
+
 ## Dev338 · 2026-12-18
 
 The delayed local client replicated a player and purchased after the

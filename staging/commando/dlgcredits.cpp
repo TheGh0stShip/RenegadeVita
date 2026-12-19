@@ -62,7 +62,8 @@ CreditsMenuClass::On_Init_Dialog (void)
 	const char *CREDITS_TXT_FILENAME	= "credits.txt";
 	WideStringClass credits(
 		L"<bold>PlayStation Vita Port\nTheGh0stShip\n\n"
-		L"<bold>Graphics\nvitaGL\n\n");
+		L"<bold>Graphics\nvitaGL\n\n"
+		L"<bold>TT Patch\nTiberian Technologies\n\n");
 	// Keep the original credits.txt text and markup intact below the port credit.
 
 	//

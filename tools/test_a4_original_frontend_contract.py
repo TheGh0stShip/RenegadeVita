@@ -19,6 +19,8 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
         self.assertLess(credits.index("PlayStation Vita Port\\nTheGh0stShip"),
                         credits.index("credits += wide_text;"))
         self.assertLess(credits.index("<bold>Graphics\\nvitaGL"),
+                        credits.index("<bold>TT Patch\\nTiberian Technologies"))
+        self.assertLess(credits.index("<bold>TT Patch\\nTiberian Technologies"),
                         credits.index("credits += wide_text;"))
         self.assertLess(credits.index("credits += wide_text;"),
                         credits.index("Set_Dlg_Item_Text (IDC_CREDITS_EDIT, credits)"))

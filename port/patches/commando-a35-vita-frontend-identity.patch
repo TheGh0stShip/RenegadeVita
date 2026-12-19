@@ -13,13 +13,14 @@
 +#endif
 --- a/dlgcredits.cpp
 +++ b/dlgcredits.cpp
-@@ -62,0 +63,4 @@
+@@ -62,0 +63,5 @@
 +	WideStringClass credits(
 +		L"<bold>PlayStation Vita Port\nTheGh0stShip\n\n"
-+		L"<bold>Graphics\nvitaGL\n\n");
++		L"<bold>Graphics\nvitaGL\n\n"
++		L"<bold>TT Patch\nTiberian Technologies\n\n");
 +	// Keep the original credits.txt text and markup intact below the port credit.
-@@ -101,1 +105,1 @@
+@@ -101,1 +106,1 @@
 -			Set_Dlg_Item_Text (IDC_CREDITS_EDIT, wide_text);
 +			credits += wide_text;
-@@ -109,0 +114,1 @@
+@@ -109,0 +115,1 @@
 +	Set_Dlg_Item_Text (IDC_CREDITS_EDIT, credits);

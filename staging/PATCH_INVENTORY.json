@@ -3432,7 +3432,7 @@
     {
       "path": "port/patches/commando-a35-vita-frontend-identity.patch",
       "stage_directory": "commando",
-      "sha256": "5557646c93bb3642b2951aa6f50ed47093f8be9bb9b3575a19355ea1dd5e64cc"
+      "sha256": "4315ebc1d1db129e75ed7a5eeb2d2ad18dda48a37eb9b4bbfab5f23187ac9af9"
     },
     {
       "path": "port/patches/practice-a35-time-stealth.patch",
@@ -3465,5 +3465,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "441091ed9e9c6711844b8052d0c3aa27602fc271612c0f53f05a39d2909b6be9"
+  "registry_sha256": "2eff557324a03ab3446d1e509de51485905d92578de81c3ec594a3eddc1b3e0c"
 }

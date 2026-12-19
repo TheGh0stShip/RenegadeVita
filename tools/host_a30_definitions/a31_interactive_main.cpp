@@ -2149,6 +2149,19 @@ int main(int argc, char **argv)
 				break;
 			}
 			if (remote_smoke) {
+				if (remote_client && remote_purchase && getenv("A31_HOST_REMOTE_LOADING_HOLD")) {
+					const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(18250);
+					while (std::chrono::steady_clock::now() < end) {
+						const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();
+						A31ClientConnect::Service_Loading(uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count()));
+						usleep(5000);
+					}
+					printf("remote_loading_services=%u max_gap_ms=%u\n", remote_join.Loading_Services(),
+						remote_join.Loading_Longest_Gap());
+					if (remote_join.Loading_Services() < 300 || remote_join.Loading_Services() > 914) {
+						passed = false; break;
+					}
+				}
 				if (remote_client && (accepted_connection != cNetwork::PClientConnection ||
 					!cNetwork::I_Am_Only_Client() || cPlayerManager::Count() != 0 ||
 					!remote_join.Complete_World_Load(1, 0))) { passed = false; break; }

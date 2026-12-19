@@ -39,6 +39,7 @@ struct Sink {
     int fd;
     size_t limit, received = 0;
     uLong crc = crc32(0, Z_NULL, 0);
+    const Progress *progress = nullptr;
 };
 int Transfer_Progress(void *opaque, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
     return static_cast<const Progress *>(opaque)->Continue() ? 0 : 1;
@@ -67,6 +68,7 @@ size_t Write(char *data, size_t size, size_t count, void *opaque) {
     }
     sink.crc = crc32(sink.crc, reinterpret_cast<Bytef *>(data), static_cast<uInt>(bytes));
     sink.received += bytes;
+    if (sink.progress) sink.progress->Report(Activity::Download, sink.received, sink.limit);
     return bytes;
 }
 uint64_t Milliseconds() {
@@ -169,6 +171,7 @@ bool Download(const std::string &repository, uint32_t id,
         if (fd < 0) { error = "cache file creation failed: " + name; return finish(false); }
         created.push_back(path);
         Sink sink{nullptr, fd, file.size};
+        sink.progress = &progress;
         bool ok = Get(curl, url, sink, deadline, error);
         if (close(fd) != 0) { error = "cache close failed: " + name; ok = false; }
         if (!ok) return finish(false);

@@ -25,6 +25,7 @@ class DirectIPPopupTests(unittest.TestCase):
 #include <cstdlib>
 #include <string>
 #include "renegade_network_provider.h"
+#include "renegade_tt_progress.h"
 #include "vita/renegade_vita_direct_ip_dialog.h"
 using WCHAR = wchar_t;
 using DWORD = unsigned;
@@ -99,6 +100,23 @@ int main() {
         assert(browser.enabled && browser.ok.focus==&browser.ok && request.empty());
         browser.On_Command(IDOK,0,0);
         assert(request=="tt://192.0.2.1:5001");
+        RenegadeTTProgress ui;
+        auto p=RenegadeTTFS::Progress{nullptr,nullptr,RenegadeTTProgress::Observe,&ui}.With_Pump(nullptr,nullptr);
+        p.Report(RenegadeTTFS::Activity::Package,2,6);
+        p.Report(RenegadeTTFS::Activity::Download,1,4);
+        wchar_t status[64];
+        ui.Text(status);
+        browser.Progress(ui.Title(),status);
+        assert(browser.edit.text==L"Package 2/6  File 25%" && !browser.enabled);
+        assert(browser.hint==L"Circle to cancel");
+        assert(ui.Poll_Due(0xfffffff0) && ui.Draw_Due(0xfffffff0));
+        assert(!ui.Poll_Due(10) && !ui.Draw_Due(10));
+        assert(ui.Poll_Due(20000) && ui.Draw_Due(250000));
+        assert(ui.Continue(true) && ui.Continue(false) && !ui.Continue(true) && !ui.Continue(false));
+        DirectIPPopup automatic(L"",true);
+        automatic.On_Init_Dialog();
+        automatic.Progress(ui.Title(),status);
+        assert(!automatic.enabled && automatic.edit.text==browser.edit.text);
     }
     for (auto input : {L"127.0.0.1", L"  tt://127.0.0.1:5001  "}) {
         request.clear();
@@ -124,5 +142,5 @@ int main() {
             source.write_text(code)
             binary = source.with_suffix("")
             subprocess.run(["g++", "-std=c++17", "-fsanitize=address,undefined",
-                            "-I", PORT, source, "-o", binary], check=True)
+                            "-I", PORT, "-I", ROOT / "port/filesystem", source, "-o", binary], check=True)
             subprocess.run([binary], check=True)

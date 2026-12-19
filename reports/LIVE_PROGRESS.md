@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev338 · 2026-12-18
+
+Host loopback passed player replication and purchases with an 18.25 s
+serviced delay. A suspended control failed with zero verified frames.
+See TT_PATCH_INTEGRATION.md. Updated the frontend test to check service
+before world completion and keep the original timeout assertions.
+569 primary tests with one skip, 32 supplemental passes, retained dev318
+integrated log, 699 ARM steps and verified Vita3K install without launch.
+Build log in build/dev338-ci/canonical3.log. Physical dev337 unchanged.
+
 ## Dev337 · 2026-12-18
 
 569 primary tests with one skip, 32 supplemental passes, 699 ARM steps,

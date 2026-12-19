@@ -7,7 +7,7 @@ The released scripts and update diff are a reference for the native port.
 They do not deliver a complete portable TT client. The native implementation
 uses the original engine, WWNet, Commando, WWUI and MIX factories. Known
 gaps include non-unit soldier model scaling, unsupported weapon hold styles,
-live server feature coverage, and a visible TTFS progress screen. Directory
+live server feature coverage, and Vita verification of TTFS progress. Directory
 membership and resource delivery cannot establish player control.
 
 **Physical dev334** Two approved attempts as PS Vita selected RenCorner
@@ -43,6 +43,33 @@ with no cancellation, clean teardown and zero gameplay frames. Review
 build/device-evidence/dev337-210507-marathon/game-211451.log. The Vita
 WW3D frame path drops the supplied network callback. The server's reason
 for ceasing updates is unknown.
+
+**Dev338** While the original client loads a world or a new round, Vita
+loading presentation points service WWNet reads and sends at most once
+per 20 ms, recording service count and longest interval. The original
+simulation resumes ownership while waiting for the server's player.
+TTFS preparation separately paces redundant network flushes during file
+reads. Initial joins use a WWUI popup for package ordinal, per-file
+progress and archive mounting. Release and press Circle to cancel during
+preparation. Failed joins can now explain the failure at the main menu.
+The earlier Start advice was incorrect for physical input.
+
+**Local comparison** Skirmish00 UDP loopback, two original engine processes,
+same client executable (SHA-256
+`619dfd7d5d8673d73b17f7f7ce975b8e17cf2e2ceea2d43461fa2854562f3f44`).
+The normal purchase run passed. Suspending the test client at combat
+postload for 18.25 seconds left both ends without a player and zero verified
+frames. With A31_HOST_REMOTE_LOADING_HOLD=1 the client waited 18.25 seconds
+just before completing world load, serviced WWNet 897 times (24 ms maximum
+gap), replicated a player, purchased successfully and verified 60 frames.
+Suspension also stops other processing and the hold points differ slightly.
+This supports the loading hypothesis without establishing Marathon's cause.
+Use tools.test_remote_world with --purchases for the serviced replay.
+Logs are in builder logs/dev338-replays-212303 under control, delay and
+world. The 17 resource scenarios and 14 TT checks passed there. Another
+17 focused TTFS and popup tests passed in build/dev338-ci/tt-fixtures.log.
+No dev338 physical evidence. Verify screen contents, timing, server-assigned
+player and responsive movement separately on hardware.
 
 ## 2026-09-24 multiplayer reference update
 

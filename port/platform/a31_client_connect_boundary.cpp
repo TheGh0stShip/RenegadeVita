@@ -23,6 +23,7 @@
 #include "renegade_client_effects.h"
 #include "a35_level_load_status.h"
 #include <new>
+#include <time.h>
 
 extern bool g_is_loading;
 
@@ -125,7 +126,33 @@ bool A31ClientConnect::Begin_World_Load()
 {
     if (Poll() != StartRequested || !Connection->Is_Established()) return false;
     Status = LoadingWorld;
+    LastLoadService = 0;
+    LoadServices = LongestLoadGap = 0;
     return true;
+}
+
+// Vita loads textures synchronously. The DX8 TextureLoader callback is absent,
+// so use the same 20 ms cadence at main-thread loading presentation points.
+// No gameplay Think or object creation by the frontend while awaiting the world.
+void A31ClientConnect::Service_Loading(uint32_t now_ms)
+{
+    auto *self = Active;
+    if (!self || self->ServicingLoad ||
+        (self->Status != LoadingWorld && self->Status != LoadingRound) ||
+        (self->LoadServices && now_ms - self->LastLoadService < 20U) || !self->Matches_Session()) return;
+    const State loading = self->Status;
+    if (self->Poll() != loading) return;
+    const uint32_t gap = now_ms - self->LastLoadService;
+    if (self->LoadServices && gap > self->LongestLoadGap) self->LongestLoadGap = gap;
+    ++self->LoadServices;
+    self->LastLoadService = now_ms;
+    self->ServicingLoad = true;
+    self->Connection->Service_Read();
+    if (Active == self && self->Poll() == loading) {
+        self->Connection->Service_Send(true);
+        PacketManager.Flush(true);
+    }
+    self->ServicingLoad = false;
 }
 
 bool A31ClientConnect::Complete_World_Load(int team, unsigned long clan)
@@ -385,6 +412,15 @@ bool A31ClientConnect::Resource_Pump(void *context)
     const State state = self.Poll();
     if ((state != PreparingResources && state != PreparingRoundResources) ||
         !self.ResourceProgress.Continue()) return false;
+    // Curl and the cache reader can both yield many times in one frame.
+    // Check cancellation every time, but don't flush WWNet for each 32 KiB.
+    if (self.Poll() != state) return false;
+    timespec stamp{};
+    if (clock_gettime(CLOCK_MONOTONIC, &stamp) == 0) {
+        const uint64_t now = uint64_t(stamp.tv_sec) * 1000 + stamp.tv_nsec / 1000000;
+        if (now < self.NextResourceService) return true;
+        self.NextResourceService = now + 20;
+    }
     // No world update or recursive loader: retain the original admission pump
     // while curl/CRC work yields on this same main thread.
     self.Connection->Service_Read();
@@ -441,7 +477,8 @@ bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
     ResourcePackages = group.Packages;
     ResourceProgress = progress;
     Status = PreparingResources;
-    RenegadeTTFS::Progress pump{Resource_Pump, this};
+    NextResourceService = 0;
+    const auto pump = progress.With_Pump(Resource_Pump, this);
     std::vector<RenegadeTTFS::CachedPackage> packages;
     std::string error;
     bool ok = ResourceFactory->Prepare_And_Mount(Connection->Get_TT_Server_Info().Repository,
@@ -463,6 +500,7 @@ bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
         error = "resource set is missing original level files";
         ok = false;
     }
+    NextResourceService = 0;
     if (ok) ok = Resource_Pump(this);
     ResourceProgress = {};
     if (!ok) {
@@ -519,7 +557,8 @@ bool A31ClientConnect::Prepare_Round_Resources(bool stock_base_available,
     }
     ResourceProgress = progress;
     Status = PreparingRoundResources;
-    RenegadeTTFS::Progress pump{Resource_Pump, this};
+    NextResourceService = 0;
+    const auto pump = progress.With_Pump(Resource_Pump, this);
     std::vector<RenegadeTTFS::CachedPackage> packages;
     std::string error;
     bool ok = PendingResourceFactory->Prepare_And_Mount(Connection->Get_TT_Server_Info().Repository,
@@ -537,6 +576,7 @@ bool A31ClientConnect::Prepare_Round_Resources(bool stock_base_available,
         error = "next resource set is missing original level files and stock base";
         ok = false;
     }
+    NextResourceService = 0;
     if (ok) ok = Resource_Pump(this);
     ResourceProgress = {};
     if (!ok) {
@@ -617,6 +657,8 @@ bool A31ClientConnect::Commit_Round_Resources_After_Core_Shutdown()
     PendingOwnsLevel = false;
     PendingStockBaseAvailable = false;
     Status = LoadingRound;
+    LastLoadService = 0;
+    LoadServices = LongestLoadGap = 0;
     return true;
 }
 

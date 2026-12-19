@@ -10,6 +10,7 @@ private:
 public:
 	static bool Take_Cancel_Request();
 	static void Finish_Connection();
+	static void Show_Progress(const wchar_t *title, const wchar_t *text);
 };
 
 #endif

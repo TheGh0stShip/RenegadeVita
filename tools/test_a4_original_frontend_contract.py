@@ -55,8 +55,11 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
 
     def test_remote_player_wait_uses_original_loading_timeout_window(self):
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
-        block = runtime[runtime.index("if (direct_client) {\n\t\t\t\tif (!remote_join.Complete_World_Load"):
-                        runtime.index("local_player = cNetwork::Get_My_Player_Object();")]
+        complete = runtime.index("if (!remote_join.Complete_World_Load")
+        start = runtime.rindex("if (direct_client) {", 0, complete)
+        block = runtime[start:runtime.index("local_player = cNetwork::Get_My_Player_Object();", complete)]
+        self.assertIn("A31ClientConnect::Service_Loading(", runtime[start:complete])
+        self.assertIn('Render_Original_Progress("remote_player_replication", false)', block)
         self.assertIn("cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT", block)
         self.assertIn("cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT_LOADING_ALLOWANCE", block)
         self.assertIn("remote_join.Poll() == A31ClientConnect::WaitingPlayer", block)

@@ -14,9 +14,17 @@ inline int Validate_TTFS_Fixture_Factory(const char *cache) {
     if (path.size() > suffix.size() && path.substr(path.size() - suffix.size()) == suffix) {
         const auto root = path.substr(0, path.size() - suffix.size());
         std::vector<RenegadeTTFS::CachedPackage> packages;
+        struct Events { unsigned packages = 0; bool verified = false, mounting = false; } events;
+        RenegadeTTFS::Progress progress{nullptr, nullptr,
+            [](void *ctx, RenegadeTTFS::Activity stage, uint64_t done, uint64_t total) {
+                auto &e = *static_cast<Events *>(ctx);
+                if (stage == RenegadeTTFS::Activity::Package && done == 1 && total == 1) ++e.packages;
+                if (stage == RenegadeTTFS::Activity::Verify && done && done == total) e.verified = true;
+                if (stage == RenegadeTTFS::Activity::Mount) e.mounting = e.verified;
+            }, &events};
         mounted = factory.Prepare_And_Mount("", {0x2b1cb7bdU, 0x2b1cb7bdU}, root,
-                                             packages, error, nullptr, {});
-        if (mounted && packages.size() != 1) return 2;
+                                             packages, error, nullptr, progress);
+        if (mounted && (packages.size() != 1 || events.packages != 1 || !events.mounting)) return 2;
         if (!mounted && (!packages.empty() || factory.Get_File("vita_bytes.bin"))) return 2;
     } else {
         mounted = factory.Mount(cache, 0x2b1cb7bdU, error);

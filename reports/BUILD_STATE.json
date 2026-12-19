@@ -1,4 +1,21 @@
 {
+  "dev338_20261218": {
+    "candidate": "A3.5-dev338",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "host_serviced_hold_ms": 18250,
+    "host_serviced_verified_frames": 60,
+    "host_suspended_control_verified_frames": 0,
+    "arm_steps": 699,
+    "self_sha256": "e183b42f48ee92d1fe5c4001249e4528ea394c8716a05dd7072910f087d2fb90",
+    "elf_sha256": "a6161858f91f63250897c0dd0a847b5d44a064f8b7228cb19b59d18fa05cd88a",
+    "vpk_sha256": "dcab3cf7b3cca4d65d6c68aced4bb5b38b7b83f9e1d388b5d8a0a7383f966d89"
+  },
   "dev337_20261218": {
     "candidate": "A3.5-dev337",
     "physical": "SELF_VERIFIED_THREE_SAVES_UNCHANGED_AUTUMN_VALLEY_WAITING_PLAYER_TIMEOUT",

@@ -31,6 +31,9 @@ public:
     bool Request_Start(int team, unsigned long clan);
     static bool Is_Direct_Start_Request();
     bool Begin_World_Load();
+    static void Service_Loading(uint32_t now_ms);
+    unsigned Loading_Services() const { return LoadServices; }
+    unsigned Loading_Longest_Gap() const { return LongestLoadGap; }
     bool Complete_World_Load(int team, unsigned long clan);
     void Configure_Resources(const char *cache, const char *ca_file = nullptr);
     bool Prepare_Resources(const RenegadeTTFS::Progress &progress = {});
@@ -94,5 +97,9 @@ private:
     bool Resource_Group_Matches() const;
     bool Round_Resource_Group_Matches() const;
     RenegadeTTFS::Progress ResourceProgress;
+    uint32_t LastLoadService = 0;
+    unsigned LoadServices = 0, LongestLoadGap = 0;
+    bool ServicingLoad = false;
+    uint64_t NextResourceService = 0;
     static A31ClientConnect *Active;
 };

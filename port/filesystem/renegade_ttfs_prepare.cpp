@@ -56,7 +56,7 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
         error = "invalid package set/root/deadline"; return false;
     }
     Preparation preparation{progress, Seconds() + timeout_seconds};
-    Progress bounded{Preparation::Pump, &preparation};
+    Progress bounded = progress.With_Pump(Preparation::Pump, &preparation);
     if (!bounded.Continue()) { error = "preparation cancelled"; return false; }
     CurlScope curl;
     if (curl.result != CURLE_OK) { error = "curl global initialization failed"; return false; }
@@ -69,10 +69,12 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
     }
     std::vector<CachedPackage> candidate;
     std::set<uint32_t> seen;
+    const size_t package_count = std::set<uint32_t>(ids.begin(), ids.end()).size();
     Limits remaining = limits;
     for (uint32_t id : ids) {
         if (!seen.insert(id).second) continue;
         if (!bounded.Continue()) { error = "preparation cancelled/deadline"; return false; }
+        bounded.Report(Activity::Package, seen.size(), package_count);
         char name[9];
         snprintf(name, sizeof(name), "%08x", unsigned(id));
         std::string directory = root + "/" + name;

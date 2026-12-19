@@ -65,7 +65,8 @@ bool Is_Valid_Endpoint(const WCHAR *text, char *endpoint, unsigned capacity)
 
 class DirectIPPopup final : public PopupDialogClass {
 public:
-	explicit DirectIPPopup(const WCHAR *address = L"") : PopupDialogClass(IDD_MP_CHANGE_LAN_NICKNAME), Waiting(false)
+	explicit DirectIPPopup(const WCHAR *address = L"", bool waiting = false) :
+		PopupDialogClass(IDD_MP_CHANGE_LAN_NICKNAME), Waiting(waiting)
 	{
 		unsigned i = 0;
 		while (address[i] && i < 63) { Initial[i] = address[i]; ++i; }
@@ -87,7 +88,7 @@ public:
 		if (edit != NULL) {
 			edit->Set_Text_Limit(63);
 			edit->Set_Text(Initial);
-			edit->Set_Focus();
+			if (!Waiting) edit->Set_Focus();
 		}
 		PopupDialogClass::On_Init_Dialog();
 		if (edit && Initial[0]) On_EditCtrl_Change(edit, IDC_NICKNAME_EDIT);
@@ -139,6 +140,17 @@ public:
 	}
 
 	bool Is_Waiting() const { return Waiting; }
+	void Progress(const WCHAR *title, const WCHAR *text)
+	{
+		if (!Waiting) return;
+		Set_Title(title);
+		Set_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC, L"Progress");
+		Set_Dlg_Item_Text(AddressHint, L"Circle to cancel");
+		Enable_Dlg_Item(IDOK, false);
+		Enable_Dlg_Item(IDC_NICKNAME_EDIT, false);
+		auto *edit = static_cast<EditCtrlClass *>(Get_Dlg_Item(IDC_NICKNAME_EDIT));
+		if (edit) edit->Set_Text(text);
+	}
 	void Finish()
 	{
 		if (!Waiting) return;
@@ -181,6 +193,18 @@ bool RenegadeVitaDirectIPDialog::Take_Cancel_Request()
 void RenegadeVitaDirectIPDialog::Finish_Connection()
 {
 	if (active_popup != NULL && active_popup->Is_Waiting()) active_popup->Finish();
+}
+
+void RenegadeVitaDirectIPDialog::Show_Progress(const wchar_t *title, const wchar_t *text)
+{
+	// A one-shot launch has no address popup. Give it the same WWUI owner.
+	if (!active_popup) {
+		auto *dialog = new DirectIPPopup(L"", true);
+		if (!dialog) return;
+		dialog->Start_Dialog();
+		dialog->Release_Ref();
+	}
+	if (active_popup) active_popup->Progress(title, text);
 }
 
 #ifdef __vita__

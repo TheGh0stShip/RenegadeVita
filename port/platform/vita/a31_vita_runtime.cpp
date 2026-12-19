@@ -18,6 +18,8 @@
 #include "a36_round_archive_swap.h"
 #include "renegade_network_provider.h"
 #include "renegade_vita_direct_ip_dialog.h"
+#include "renegade_tt_progress.h"
+#include "dlgmessagebox.h"
 #include "renegade_client_identity.h"
 #include "packetmgr.h"
 #endif
@@ -1581,6 +1583,10 @@ public:
 		sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
 		Apply_Original_Loading_Presentation_Rect(
 			"loading_presenter_render", false);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		if (update_network)
+			A31ClientConnect::Service_Loading(uint32_t(sceKernelGetProcessTimeWide() / 1000ULL));
+#endif
 		Commando_Render_Original_Loading_Screen(Screen, update_network);
 		unsigned catchup_frames = 0U;
 		if (progress_changed) {
@@ -4790,6 +4796,45 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 #endif
 
 #if !RENEGADE_VITA_M00_DEMO
+static const wchar_t *pending_join_notice = NULL;
+
+static bool Pump_Server_Files(void *context)
+{
+	auto &ui = *static_cast<RenegadeTTProgress *>(context);
+	const uint32_t now = sceKernelGetProcessTimeLow();
+	if (!ui.Poll_Due(now)) return !ui.cancelled;
+	SceCtrlData pad = {};
+	if (sceCtrlPeekBufferPositive(0, &pad, 1) > 0 &&
+		!ui.Continue((pad.buttons & SCE_CTRL_CIRCLE) != 0)) return false;
+	if (Is_Start_Pressed() || RenegadeVitaDirectIPDialog::Take_Cancel_Request()) {
+		ui.cancelled = true;
+		return false;
+	}
+	if (ui.Draw_Due(now)) {
+		sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+		wchar_t text[64];
+		ui.Text(text);
+		RenegadeVitaDirectIPDialog::Show_Progress(ui.Title(), text);
+		// The outer menu frame has not entered Render yet. Draw only, never
+		// reenter GameInitMgr, network polling or menu command dispatch.
+		GameModeManager::Render();
+	}
+	return true;
+}
+
+static const wchar_t *Join_Failure_Text(A31ClientConnect::State state)
+{
+	switch (state) {
+	case A31ClientConnect::ResourceFailed: return L"Could not download or verify the server files.";
+	case A31ClientConnect::MissingMap: return L"The server map is unavailable.";
+	case A31ClientConnect::ProtocolMismatch: return L"The server requires an unsupported game feature.";
+	case A31ClientConnect::ConnectionLost: return L"Lost contact with the game server.";
+	case A31ClientConnect::WaitingPlayer: return L"Map loaded, but the server did not assign a player in time.";
+	case A31ClientConnect::WaitingOptions: return L"The server did not send game settings in time.";
+	default: return L"Could not start the multiplayer session.";
+	}
+}
+
 static void Log_Direct_Player_State(const char *phase, unsigned elapsed_ms)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -4939,6 +4984,12 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 		A30_Vita_Log("A4 LAN: returned to original LAN game list after session teardown\n");
 	} else if (start_at_main_menu) {
 		RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_MAIN_MENU);
+#if !RENEGADE_VITA_M00_DEMO
+		if (pending_join_notice) {
+			DlgMsgBox::DoDialog(L"Multiplayer", pending_join_notice);
+			pending_join_notice = NULL;
+		}
+#endif
 		A30_Vita_Log("A3.5 demo ending: returned to original main menu; startup movies and developer checkpoint bypassed\n");
 	}
 #if !RENEGADE_VITA_M00_DEMO
@@ -4986,33 +5037,28 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 		GameModeManager::Think();
 		if (frontend_frame == 0U) A30_Vita_Log("A4 frontend: first menu loop after GameModeManager::Think\n");
 		if (direct_request == 1) {
-			const bool direct_cancelled =
+			bool direct_cancelled =
 				RenegadeVitaDirectIPDialog::Take_Cancel_Request();
 			// Before Scene_Init, service original packets without world Think.
 			cConnection *connection = cNetwork::PClientConnection;
 			if (connection && !connection->Is_Destroy()) {
 				connection->Service_Read();
-				connection->Service_Send(true);
-				PacketManager.Flush(true);
-				NetworkObjectMgrClass::Delete_Pending();
+				if (connection == cNetwork::PClientConnection && !connection->Is_Destroy()) {
+					connection->Service_Send(true);
+					PacketManager.Flush(true);
+					NetworkObjectMgrClass::Delete_Pending();
+				}
 			}
-			if (remote_join.Poll() == A31ClientConnect::WaitingResources) {
+			if (!direct_cancelled && remote_join.Poll() == A31ClientConnect::WaitingResources) {
+#if !RENEGADE_VITA_M00_DEMO
 				const uint64_t resource_start = sceKernelGetProcessTimeWide();
-				unsigned last_tick = sceKernelGetProcessTimeLow();
-				RenegadeTTFS::Progress progress{
-					[](void *opaque) {
-						auto &last_tick = *static_cast<unsigned *>(opaque);
-						const unsigned now = sceKernelGetProcessTimeLow();
-						if (now - last_tick >= 1000000U) {
-							sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
-							last_tick = now;
-						}
-						Input::Update();
-						return !Is_Start_Pressed();
-					}, &last_tick};
+				RenegadeTTProgress ui;
+				RenegadeTTFS::Progress progress{Pump_Server_Files, &ui, RenegadeTTProgress::Observe, &ui};
 				remote_join.Prepare_Resources(progress);
+				direct_cancelled = ui.cancelled;
 				A30_Vita_Log("A4 direct resources: state=%d elapsed_ms=%u\n", int(remote_join.Poll()),
 					unsigned((sceKernelGetProcessTimeWide() - resource_start) / 1000ULL));
+#endif
 			}
 			const A31ClientConnect::State state = remote_join.Poll();
 			if (direct_cancelled) {
@@ -5024,6 +5070,9 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 				direct_failed = true;
 			}
 			if (direct_failed) {
+#if !RENEGADE_VITA_M00_DEMO
+				if (!direct_cancelled && !Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(state);
+#endif
 				RenegadeVitaDirectIPDialog::Finish_Connection();
 				A4_Frontend_Record_Direct_IP_Failure();
 				A30_Vita_Log("A4 direct client: join stopped state=%d timeout_or_cancel=%d\n",
@@ -5360,6 +5409,7 @@ void A31_Vita_Render_Original_Loading_Callback(const char *phase,
 			CombatManager::Set_Load_Progress(minimum_progress);
 		}
 		Apply_Original_Loading_Presentation_Rect("original-reload-callback", false);
+		A31ClientConnect::Service_Loading(uint32_t(now_us / 1000ULL));
 		Commando_Render_Original_Loading_Screen(g_original_reload_loading_screen, true);
 	} else
 #endif
@@ -6375,6 +6425,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						(selected_source.skirmish_selected ? "Practice" : "campaign"));
 			}
 			if (direct_client) {
+				A31ClientConnect::Service_Loading(uint32_t(sceKernelGetProcessTimeWide() / 1000ULL));
+				A30_Vita_Log("A4 direct loading: services=%u longest_gap_ms=%u\n",
+					remote_join.Loading_Services(), remote_join.Loading_Longest_Gap());
 				if (!remote_join.Complete_World_Load(selected_source.tutorial_team_choice,
 					selected_source.tutorial_clan_id)) {
 					Queue_Local_Load_Failure_Recovery(result,
@@ -6395,11 +6448,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						next_binding_sample = now + 5000000ULL;
 					}
 					A31_Interactive_Run_Simulation_Frame();
-					loading_presenter.Render_Original_Progress("remote_player_replication");
+					loading_presenter.Render_Original_Progress("remote_player_replication", false);
 					audio->On_Frame_Update(0);
 					sceKernelDelayThread(1000);
 				}
 				if (remote_join.Poll() != A31ClientConnect::InGame) {
+					if (!Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(remote_join.Poll());
 					A30_Vita_Log("A4 direct client: server player unavailable state=%d loading_window_ms=%llu cancelled=%d\n",
 						remote_join.Poll(),
 						static_cast<unsigned long long>(loading_window_us / 1000ULL),

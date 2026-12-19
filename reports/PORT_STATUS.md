@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev338 · 2026-12-18
+
+The delayed local client replicated a player and purchased after the
+loading service change. The [comparison](TT_PATCH_INTEGRATION.md) includes
+a failing suspended control. Dev337 remains on Vita. RenCorner Marathon
+gameplay, TT coverage and the new progress display await hardware evidence.
+
 ## Dev337 · 2026-12-18
 
 Physical Marathon joins load Autumn Valley and time out waiting for

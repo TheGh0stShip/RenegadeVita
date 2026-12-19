@@ -42,6 +42,7 @@ bool Validate_Cache(const std::string &directory, uint32_t expected_id,
             total += got;
             if (total > file.size) break;
             crc = crc32(crc, buffer, static_cast<uInt>(got));
+            progress.Report(Activity::Verify, total, file.size);
         }
         ok = !ferror(input) && total == file.size && uint32_t(crc) == file.crc;
         if (fclose(input)) ok = false;

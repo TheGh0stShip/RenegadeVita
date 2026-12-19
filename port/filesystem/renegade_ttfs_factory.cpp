@@ -133,6 +133,7 @@ bool RenegadeTTFSFactory::Mount(const std::vector<RenegadeTTFS::CachedPackage> &
 bool RenegadeTTFSFactory::Commit_Index(PendingIndex &index, std::string &error,
                                        const RenegadeTTFS::Progress &progress) {
     if (!progress.Continue()) { error = "mount cancelled"; return false; }
+    progress.Report(RenegadeTTFS::Activity::Mount, 0, index.archives.size());
     Paths.swap(index.paths);
     uint32_t remaining_entries = 65536;
     for (const auto &name : index.archives) {

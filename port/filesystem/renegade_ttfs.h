@@ -7,12 +7,21 @@
 
 // TT 4.8.4 PackageEditor manifests; no changes to retail MIX formats.
 namespace RenegadeTTFS {
+enum class Activity { Package, Download, Verify, Mount };
 // Called on the requesting thread, outside engine packet dispatch. A false
 // return cancels preparation; no engine ownership is transferred to curl.
 struct Progress {
     bool (*pump)(void *) = nullptr;
     void *context = nullptr;
+    void (*notify)(void *, Activity, uint64_t, uint64_t) = nullptr;
+    void *observer = nullptr;
     bool Continue() const { return !pump || pump(context); }
+    void Report(Activity stage, uint64_t done, uint64_t total) const {
+        if (notify) notify(observer, stage, done, total);
+    }
+    Progress With_Pump(bool (*callback)(void *), void *data) const {
+        return {callback, data, notify, observer};
+    }
 };
 struct File {
     uint32_t crc;

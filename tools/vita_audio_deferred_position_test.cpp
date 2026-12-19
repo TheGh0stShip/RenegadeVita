@@ -14,6 +14,9 @@ static bool Checked_Decode(const uint8_t *data, size_t bytes, DecodedWave *wave,
 }
 }
 #define Decode_Wave_With_Info Checked_Decode
+#define RENEGADE_VITA_DEVELOPMENT_CHECKPOINT 1
+static uint32_t fake_clock_us = 7;
+static uint32_t sceKernelGetProcessTimeLow() { return fake_clock_us; }
 #include "../port/audio/vita/renegade_miles_provider.cpp"
 #undef Decode_Wave_With_Info
 
@@ -547,18 +550,34 @@ int main()
 	AIL_lock();
 	std::thread device([] {
 		CHECK(pthread_mutex_trylock(&g_mutex) == EBUSY);
+		Record_Mix_Miss(UINT32_MAX - 8, UINT32_MAX - 2, 37);
+		Record_Mix_Miss(0, 2, 600);
 		Record_Output_Result(0);
 		Record_Output_Result(1);
 		Record_Output_Result(-1);
 	});
 	device.join();
+	AIL_lock();
+	AIL_unlock();
+	CHECK(g_stats.contention_samples == 0);
 	AIL_unlock();
 	RenegadeMilesRuntimeStats totals = {};
 	Renegade_Miles_Get_Runtime_Stats(&totals);
 	CHECK(totals.output_buffers_written == 2 && totals.output_write_failures == 1);
+	CHECK(totals.contention_samples == 1 && totals.contention_last_queue == 37);
+	CHECK(totals.contention_retry_us == 6 && totals.contention_boundary_us == 10);
+	CHECK(totals.contention_boundary == ApiExit && totals.contention_peak_us == 10);
+	AIL_lock();
+	Record_Mix_Miss(UINT32_MAX, 1, -1);
+	{ SourcePreparation release; }
+	CHECK(g_stats.contention_boundary == PrepareExit && g_stats.contention_samples == 2);
+	CHECK(g_stats.contention_retry_us == 2 && g_stats.contention_last_queue == -1);
+	CHECK(g_stats.contention_boundary_us == 6 && g_stats.contention_peak_us == 10);
+	AIL_unlock();
 	Renegade_Miles_Reset_Runtime_Stats();
 	Renegade_Miles_Get_Runtime_Stats(&totals);
 	CHECK(!totals.output_buffers_written && !totals.output_write_failures);
+	CHECK(!totals.contention_samples && !totals.contention_peak_us);
 	Check_Flight_Sampling();
 	Check_Stream_Read();
 	Check_Effect_Decode();

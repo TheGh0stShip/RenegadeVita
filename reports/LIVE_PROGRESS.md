@@ -1,5 +1,26 @@
 # Live engineering progress
 
+## Dev334 · 2026-12-18
+
+The 699-step build and Vita3K install verified without launch. One of 569
+main tests was skipped and 32 supplemental tests passed. The integrated
+host log was retained from dev318. The fresh LAN sanitizer fixture passed.
+The physical Vita verified the installed dev334 SELF and all three previous
+save hashes. Both startup movies completed, the menu activated and the
+title remained running. No input was sent. LAN enumeration, Practice
+screens and performance are outside this startup result.
+
+## Dev333 · 2026-12-18
+
+699 ARM steps and the package manifest passed. The linked development ELF
+includes the mixer wait diagnostic. Retry timing is unchanged. Three focused
+checks passed, including sanitizer coverage. An isolated assisted M11 host
+route reached terminal reset and menu return. This does not establish normal
+campaign play or activation of the three disabled fodder spawners.
+Vita3K verified the installed SELF without launch. After resumption the
+physical Vita verified the same SELF and all three saves. The title crashed
+before the intro. No dev333 Practice or menu acceptance.
+
 ## Dev330 Practice audio follow-up · 2026-12-18
 
 The physical recording reached 36,360 frames at 47.407 FPS cumulative.

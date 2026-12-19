@@ -1,4 +1,33 @@
 {
+  "dev334_20261218": {
+    "candidate": "A3.5-dev334",
+    "physical": "SELF_VERIFIED_THREE_SAVES_UNCHANGED_BOTH_INTROS_COMPLETE_MAIN_MENU_ACTIVE",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 699,
+    "self_sha256": "21b6f138cf7ad5551e07735a9da93eddd27fec92b89ce24b3df81ff647c565a2",
+    "elf_sha256": "34561a969ea9d177931ae0a40fb67f3c4f4b699fac47b4fb75295935d727e31c",
+    "vpk_sha256": "007b923b45e5e5f0e2a22c5fc9d8ea8688936bb06cd75fd9ccd193507a8eb0d8"
+  },
+  "dev333_20261218": {
+    "candidate": "A3.5-dev333",
+    "physical": "STARTUP_CRASH_BEFORE_INTRO_PARTIAL_CORE",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "focused": 3,
+    "arm_steps": 699,
+    "self_sha256": "02e53a59ff0a8d57ea30d4dc2f96486177225d8e0c821694d1c89d9d9793f69a",
+    "elf_sha256": "3f8ae470f8e8c2501c7ffba15a093b504b35ac353b04977b8215b5e7bd03c8ea",
+    "vpk_sha256": "28580c10e1eac2590c0aae0089d0cafacf508d19dafc1263cf2e6f0e0decc628"
+  },
   "dev332_20261218": {
     "candidate": "A3.5-dev332",
     "physical": "NOT_DEPLOYED",

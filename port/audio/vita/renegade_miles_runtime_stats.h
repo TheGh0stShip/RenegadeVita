@@ -12,6 +12,12 @@ struct RenegadeMilesRuntimeStats {
 	uint32_t output_lock_starvation_buffers;
 	uint32_t output_lock_recovered_buffers;
 	uint32_t output_lock_low_queue_recovered_buffers;
+	uint32_t contention_samples;
+	int32_t contention_last_queue;
+	uint32_t contention_retry_us;
+	uint32_t contention_boundary_us;
+	uint32_t contention_peak_us;
+	uint32_t contention_boundary;
 	uint64_t output_stream_buffers_written;
 	uint64_t output_stream_frames_written;
 	uint64_t output_stream_nonzero_buffers_written;

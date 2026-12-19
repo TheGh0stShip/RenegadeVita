@@ -22,6 +22,7 @@
 #if defined(__vita__)
 #include <psp2/audioout.h>
 #include <psp2/kernel/cpu.h>
+#include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #endif
 
@@ -184,6 +185,43 @@ public:
 SampleRegistry g_samples;
 char g_last_error[160] = "no error";
 RenegadeMilesRuntimeStats g_stats = {};
+
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// One writer (output thread). Readers are serialized by g_mutex. Keep the
+// first unresolved miss if the same long hold spans several output blocks.
+static std::atomic<bool> g_miss_pending{false};
+static uint32_t g_miss_start, g_miss_retry;
+static int g_miss_queue;
+
+static void Record_Mix_Miss(uint32_t start, uint32_t decision, int queued)
+{
+	if (g_miss_pending.load(std::memory_order_acquire)) return;
+	g_miss_start = decision;
+	g_miss_retry = decision - start;
+	g_miss_queue = queued;
+	g_miss_pending.store(true, std::memory_order_release);
+}
+
+// This is the next observed boundary, not proof of which thread held the
+// mutex during trylock. A successful output acquisition can win the race.
+enum MixBoundary : unsigned { ApiExit = 1, PrepareExit, PositionExit, StatsExit, OutputAcquired };
+template<class Clock>
+static void Observe_Mix_Boundary(MixBoundary boundary, Clock now)
+{
+	if (!g_miss_pending.load(std::memory_order_acquire)) return;
+	const uint32_t elapsed = now() - g_miss_start;
+	++g_stats.contention_samples;
+	g_stats.contention_last_queue = g_miss_queue;
+	g_stats.contention_retry_us = g_miss_retry;
+	g_stats.contention_boundary_us = elapsed;
+	g_stats.contention_peak_us = std::max(g_stats.contention_peak_us, elapsed);
+	g_stats.contention_boundary = boundary;
+	g_miss_pending.store(false, std::memory_order_release);
+}
+#define RV_MIX_BOUNDARY(kind) Observe_Mix_Boundary(kind, [] { return sceKernelGetProcessTimeLow(); })
+#else
+#define RV_MIX_BOUNDARY(kind) ((void)0)
+#endif
 AIL_FILE_OPEN_CALLBACK g_file_open = nullptr;
 AIL_FILE_CLOSE_CALLBACK g_file_close = nullptr;
 AIL_FILE_SEEK_CALLBACK g_file_seek = nullptr;
@@ -476,6 +514,7 @@ public:
 	{
 		if (!depth_) return;
 		g_api_depth = 0;
+		RV_MIX_BOUNDARY(PrepareExit);
 		pthread_mutex_unlock(&g_mutex);
 	}
 	~SourcePreparation()
@@ -1117,10 +1156,16 @@ void *Output_Thread(void *)
 		if (!locked && g_audio_port >= 0) {
 			static_assert(kOutputRate == 48000, "Retry margin assumes a 48 kHz port");
 			int queued = -1;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			const uint32_t retry_start = sceKernelGetProcessTimeLow();
+#endif
 			locked = RenegadeRetryAudioLock(
 				[&queued] { return queued = sceAudioOutGetRestSample(g_audio_port); },
 				[](unsigned us) { return sceKernelDelayThread(us); },
 				[] { return pthread_mutex_trylock(&g_mutex) == 0; });
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			if (!locked) Record_Mix_Miss(retry_start, sceKernelGetProcessTimeLow(), queued);
+#endif
 			if (locked) {
 				++g_stats.output_lock_recovered_buffers;
 				if (queued >= 0 && queued < kRenegadeAudioYieldMinimumFrames)
@@ -1134,6 +1179,7 @@ void *Output_Thread(void *)
 			std::fill(output.begin(), output.end(), 0);
 			g_output_lock_starvation_buffers.fetch_add(1U, std::memory_order_relaxed);
 		} else {
+			RV_MIX_BOUNDARY(OutputAcquired);
 			Apply_Pending_Positions_Locked();
 			Mix_Locked(output.data(), kOutputFrames, &mix_summary);
 			pthread_mutex_unlock(&g_mutex);
@@ -1143,6 +1189,7 @@ void *Output_Thread(void *)
 			const int result = sceAudioOutOutput(g_audio_port, output.data());
 			Record_Output_Result(result);
 			if (pthread_mutex_trylock(&g_mutex) == 0) {
+				RV_MIX_BOUNDARY(OutputAcquired);
 				if (result < 0) {
 					Set_Error("sceAudioOutOutput failed");
 				} else {
@@ -1417,7 +1464,10 @@ void AIL_lock(void)
 
 void AIL_unlock(void)
 {
-	if (--g_api_depth == 0) pthread_mutex_unlock(&g_mutex);
+	if (--g_api_depth == 0) {
+		RV_MIX_BOUNDARY(ApiExit);
+		pthread_mutex_unlock(&g_mutex);
+	}
 	pthread_mutex_unlock(&g_api_mutex);
 }
 
@@ -1757,6 +1807,7 @@ void AIL_set_3D_position(H3DSAMPLE sample, F32 x, F32 y, F32 z)
 	}
 	Apply_Pending_Positions_Locked();
 	Apply_3D_Position_Locked(sample, x, y, z);
+	RV_MIX_BOUNDARY(PositionExit);
 	pthread_mutex_unlock(&g_mutex);
 }
 
@@ -2039,6 +2090,9 @@ void Renegade_Miles_Reset_Runtime_Stats()
 {
 	AIL_lock();
 	g_stats = {};
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_miss_pending.store(false, std::memory_order_release);
+#endif
 	g_pcm_live_high_water_bytes = g_pcm_live_bytes;
 	g_output_lock_starvation_buffers.store(0U, std::memory_order_relaxed);
 	g_output_writes.store(0U, std::memory_order_relaxed);
@@ -2112,6 +2166,7 @@ bool Renegade_Miles_Try_Runtime_Stats(RenegadeMilesRuntimeStats *stats)
 	// Don't take the position queue lock or report pre-publication pan.
 	const bool ready = !g_positions_pending.load(std::memory_order_acquire);
 	if (ready) Copy_Runtime_Stats_Locked(stats);
+	RV_MIX_BOUNDARY(StatsExit);
 	pthread_mutex_unlock(&g_mutex);
 	pthread_mutex_unlock(&g_api_mutex);
 	return ready;

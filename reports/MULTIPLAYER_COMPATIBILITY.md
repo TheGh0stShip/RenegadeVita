@@ -1,5 +1,29 @@
 # Native multiplayer compatibility
 
+## Dev333 startup crash and dev334 LAN initialization
+
+The tester saw the pre-intro loading screen. The last persisted log line
+reported campaign catalog initialization. The async writer can lag execution.
+The 3,584-byte partial dump matched the launch PID and device hash. VDB's
+thread parser read the intact THREAD_INFO note and identified a prefetch
+abort at PC zero on RNEGA3101. Missing module and register notes prevent
+attribution to a caller. Local evidence is in
+`build/device-evidence/dev333-161709`. The prior executable and saves
+are in `build/device-backups/dev333-200416`.
+
+The dev330 ELF called gethostname from cNicEnum. Vita newlib initializes
+network services on that path. The dev333 ELF called sceNetCtlInetGetInfo
+directly after a no-op WSAStartup. This is a likely cause, pending evidence
+of the faulting caller. Dev334 postpones enumeration to LAN selection or
+return from a LAN session. The adapter checks the pinned newlib initializer
+and module status before NetCtl. The sanitizer fixture covers both negative
+and positive initialization errors, a missing module and address handling.
+Actual LAN discovery and joining require separate verification.
+
+The paired Vita ran dev334 with enumeration deferred. EA_WW.BIK and
+R_Intro.BIK both completed and the original main menu activated. The
+previous failure did not recur in this single startup check.
+
 ## Dev332 LAN address and input diagnostics
 
 Dev330 displayed the original no-LAN-address message even while W3D Hub

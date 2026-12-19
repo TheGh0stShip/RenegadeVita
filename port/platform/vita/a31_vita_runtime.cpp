@@ -2855,6 +2855,17 @@ void Log_Audio_Runtime_Statistics(const char *reason, uint32_t frame)
 		static_cast<unsigned>(heap.fordblks), static_cast<unsigned>(heap.keepcost));
 	RenegadeMilesRuntimeStats stats = {};
 	Renegade_Miles_Get_Runtime_Stats(&stats);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static uint32_t previous_contention_samples = 0;
+	if (stats.contention_samples != previous_contention_samples) {
+		previous_contention_samples = stats.contention_samples;
+		if (stats.contention_samples)
+			A30_Vita_Log("A3.5 mixer wait v1: frame=%u samples=%u queued_frames=%d retry_us=%u next=%u next_us=%u peak_us=%u\n",
+				frame, stats.contention_samples, int(stats.contention_last_queue),
+				stats.contention_retry_us, stats.contention_boundary,
+				stats.contention_boundary_us, stats.contention_peak_us);
+	}
+#endif
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
 	A30_Vita_Log("A3.5 flight sample peaks: frame=%u memory_us=%u audio_us=%u deferred=%u\n",
 		frame, flight_memory_peak_us, flight_audio_peak_us, flight_audio_deferred);
@@ -5771,10 +5782,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					}
 #if !RENEGADE_VITA_M00_DEMO
 					if (GameModeManager::Find("LAN") == NULL) {
-						cNicEnum::Init();
+						// Normal LAN selection refreshes the list in DlgMainMenu.
+						// Only a return from a LAN session bypasses that button.
+						if (start_at_lan_menu) cNicEnum::Init();
 						GameModeManager::Add(&frontend_lan_mode);
 						frontend_lan_mode_registered = true;
-						A30_Vita_Log("A4 frontend: registered original LAN mode and enumerated local interfaces\n");
+						A30_Vita_Log("A4 frontend: registered original LAN mode enumerate_on_return=%d\n",
+							int(start_at_lan_menu));
 					}
 					if (GameModeManager::Find("ScoreScreen") == NULL) {
 						GameModeManager::Add(&frontend_score_mode);

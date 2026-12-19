@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev334 · 2026-12-18
+
+Dev333 crashed before the intro on physical hardware. Dev334 defers the
+WLAN query to LAN use and checks network initialization first. See
+[startup evidence](MULTIPLAYER_COMPATIBILITY.md). The Practice timer,
+stealth targeting and backgrounds for team selection and purchases still
+need visual verification.
+
 ## Dev332 · 2026-12-18
 
 The original LAN interface enumeration now reads the Vita's current WLAN

@@ -1,4 +1,4 @@
-# Dev302 campaign handoff evidence
+# Dev302 campaign transition evidence
 
 Dev302 adds a host-only original-engine campaign transition diagnostic. It does
 not replace campaign progression or add a Vita gameplay shortcut.

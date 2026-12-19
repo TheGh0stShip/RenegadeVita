@@ -88,7 +88,7 @@ The [physical campaign cycle](DEV326_PHYSICAL_CYCLE.md) verified entry at
 every destination. A release still needs retail coverage review, normal
 progression on a fixed physical build through the finale, restart and restore
 checks, suspend/resume and long-session audio, pacing and memory evidence.
-The [host handoffs](DEV302_CAMPAIGN_HANDOFF.md) used assisted transitions.
+The [host tests](DEV302_CAMPAIGN_TRANSITIONS.md) used assisted transitions.
 The public package must disable development checkpoint entry. Practice and
 online play require separate acceptance.
 
@@ -249,7 +249,7 @@ verification without launch. No physical Vita deployment occurred.
 
 ## Dev302 · 2026-12-18
 
-[Original campaign handoffs](DEV302_CAMPAIGN_HANDOFF.md) now pass all ten
+[Original campaign transitions](DEV302_CAMPAIGN_TRANSITIONS.md) now pass all ten
 adjacent transitions from M01 through M11 on the host, including campaign
 state, carried inventory and the authored M08 captivity reset. Canonical
 validation passed 555 primary and 31 supplemental checks, all 697 ARM steps

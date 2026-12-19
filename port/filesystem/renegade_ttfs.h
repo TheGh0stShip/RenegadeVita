@@ -37,6 +37,13 @@ struct CachedPackage {
     std::string directory;
 };
 
+// Build a pending index as each cache read completes. The caller may only
+// publish it after the entire ordered set has succeeded.
+struct PackageVisitor {
+    void (*verified)(void *, const CachedPackage &, const Manifest &) = nullptr;
+    void *context = nullptr;
+};
+
 // On failure output is cleared; error names the failing field/boundary.
 bool Parse(const void *data, size_t bytes, uint32_t expected_id,
            Manifest &output, std::string &error, const Limits &limits = Limits());
@@ -62,5 +69,5 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
              const std::string &root, std::vector<CachedPackage> &output,
              std::string &error, const Limits &limits = Limits(),
              unsigned timeout_seconds = 120, const char *ca_file = nullptr,
-             const Progress &progress = Progress());
+             const Progress &progress = Progress(), const PackageVisitor &visitor = {});
 }

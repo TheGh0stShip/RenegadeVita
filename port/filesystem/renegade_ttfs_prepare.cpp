@@ -50,7 +50,7 @@ struct CurlScope {
 bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
              const std::string &root, std::vector<CachedPackage> &output,
              std::string &error, const Limits &limits, unsigned timeout_seconds,
-             const char *ca_file, const Progress &progress) {
+             const char *ca_file, const Progress &progress, const PackageVisitor &visitor) {
     output.clear(); error.clear();
     if (ids.size() > 4096 || root.empty() || !timeout_seconds || timeout_seconds > 600) {
         error = "invalid package set/root/deadline"; return false;
@@ -100,6 +100,7 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
         for (const auto &file : manifest.files) remaining.total_bytes -= file.size;
         remaining.file_count -= uint32_t(manifest.files.size());
         candidate.push_back({id, directory});
+        if (visitor.verified) visitor.verified(visitor.context, candidate.back(), manifest);
     }
     if (!bounded.Continue()) { error = "preparation cancelled/deadline"; return false; }
     output.swap(candidate);

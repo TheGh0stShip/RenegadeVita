@@ -1,5 +1,49 @@
 # Tiberian Technologies patch integration
 
+## RenCorner Marathon · 2026-12-18
+
+**Compatibility target** [TT 4.8 Update 4, revision 9000](https://www.tiberiantechnologies.org/downloads).
+The released scripts and update diff are a reference for the native port.
+They do not deliver a complete portable TT client. The native implementation
+uses the original engine, WWNet, Commando, WWUI and MIX factories. Known
+gaps include non-unit soldier model scaling, unsupported weapon hold styles,
+live server feature coverage, and a visible TTFS progress screen. Directory
+membership and resource delivery cannot establish player control.
+
+**Physical dev334** Two approved attempts as PS Vita selected RenCorner
+Marathon, distinct from Timed AOW and Test Euro Marathon. The first installed
+six TTFS packages totalling 369,300,744 bytes including manifests. The second
+used the populated cache. Both prepared C&C_Autumn_Valley.mix and timed out
+after 60 seconds in WaitingPlayer with no cancellation and zero gameplay
+frames. The cached retry also spent about three minutes in preparation.
+Logs are local under build/device-evidence/dev334-201032/marathon
+(game-205756 and retry-210451). No private configuration or server content
+belongs in release artifacts.
+
+**Dev337** Initial and round-change preparation build a private pending
+index from each verified package, eliminating the duplicate payload read.
+Commit still requires the full ordered set and the original MIX checks.
+Standalone mounts still validate independently. Player binding samples
+report contact age, player count and ownership conditions every five
+seconds in development builds. The download loop services the Vita power
+timer and retains Start cancellation.
+
+**Host** 17 focused TTFS and UI tests, 17 separate resource scenarios,
+14 replication and platform checks, plus the two-process Skirmish00
+loopback purchase test passed. Logs are in build/dev337-ci and the
+D-backed builder logs/dev337-replays-210622. These are offline tests.
+The canonical checkpoint retained the dev318 integrated log.
+
+**Physical dev337** Verified executable and three unchanged saves.
+Resource preparation reached Ready in 90449 ms. World preparation took
+13877948 microseconds. At entry to WaitingPlayer contact age was 18227 ms.
+The first simulation step refreshed contact, then age grew with elapsed
+time through 55053 ms with zero players at every sample. Timed out at 60 s
+with no cancellation, clean teardown and zero gameplay frames. Review
+build/device-evidence/dev337-210507-marathon/game-211451.log. The Vita
+WW3D frame path drops the supplied network callback. The server's reason
+for ceasing updates is unknown.
+
 ## 2026-09-24 multiplayer reference update
 
 Continuation: the pinned PackageEditor now runs on self-created MIX fixtures

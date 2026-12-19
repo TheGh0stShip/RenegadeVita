@@ -1,4 +1,20 @@
 {
+  "dev337_20261218": {
+    "candidate": "A3.5-dev337",
+    "physical": "SELF_VERIFIED_THREE_SAVES_UNCHANGED_AUTUMN_VALLEY_WAITING_PLAYER_TIMEOUT",
+    "marathon_resource_ms": 90449,
+    "marathon_gameplay_frames": 0,
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 569,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "arm_steps": 699,
+    "self_sha256": "50252672abd4735c048a9eab82fbd6328f401d83c0c8df36ceb17f9a314b69f6",
+    "elf_sha256": "fdf65c57714546ac0800a269728fed1f2ec9091fe5afead210c90029c2c90bfb",
+    "vpk_sha256": "f4e5355aef9fd873dc070fb538e0c6810689969f95e23326cd41c0d30bdfda65"
+  },
   "dev336_20261218": {
     "candidate": "A3.5-dev336",
     "physical": "NOT_DEPLOYED",

@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev337 · 2026-12-18
+
+Physical Marathon joins load Autumn Valley and time out waiting for
+players. The [TT evidence](TT_PATCH_INTEGRATION.md) separates server
+acceptance, map loading and gameplay. Full TT compatibility remains open.
+
 ## Dev336 · 2026-12-18
 
 Obelisk charges survive repeated power notifications without restarting.

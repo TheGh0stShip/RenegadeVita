@@ -81,34 +81,61 @@ void RenegadeTTFSFactory::Unmount() {
 bool RenegadeTTFSFactory::Mount(const std::string &cache, uint32_t id, std::string &error) {
     return Mount(std::vector<RenegadeTTFS::CachedPackage>{{id, cache}}, error);
 }
+struct RenegadeTTFSFactory::PendingIndex {
+    std::map<std::string, std::string> paths;
+    std::vector<std::string> archives;
+    static void Add(void *context, const RenegadeTTFS::CachedPackage &package,
+                    const RenegadeTTFS::Manifest &manifest) {
+        auto &index = *static_cast<PendingIndex *>(context);
+        for (const auto &file : manifest.files) {
+            const auto name = Fold(file.name.c_str());
+            index.paths[name] = package.directory + "/" + file.Cache_Name();
+            const auto dot = name.rfind('.');
+            if (dot != std::string::npos && (name.substr(dot) == ".mix" || name.substr(dot) == ".dat" ||
+                                           name.substr(dot) == ".pkg"))
+                index.archives.push_back(name);
+        }
+    }
+};
+
+bool RenegadeTTFSFactory::Prepare_And_Mount(const std::string &repository,
+        const std::vector<uint32_t> &ids, const std::string &cache,
+        std::vector<RenegadeTTFS::CachedPackage> &packages, std::string &error,
+        const char *ca, const RenegadeTTFS::Progress &progress) {
+    Unmount();
+    PendingIndex index;
+    if (!RenegadeTTFS::Prepare(repository, ids, cache, packages, error, RenegadeTTFS::Limits(),
+                               600, ca, progress, {PendingIndex::Add, &index})) return false;
+    if (Commit_Index(index, error, progress)) return true;
+    packages.clear();
+    return false;
+}
+
 bool RenegadeTTFSFactory::Mount(const std::vector<RenegadeTTFS::CachedPackage> &packages,
                               std::string &error, const RenegadeTTFS::Progress &progress) {
     // A failed replacement must not leave stale server resources selected.
     Unmount();
     error.clear();
     if (packages.size() > 4096) { error = "mount package count"; return false; }
-    std::map<std::string, std::string> candidate;
-    std::vector<std::string> archives;
+    PendingIndex index;
     RenegadeTTFS::Limits remaining;
     for (const auto &package : packages) {
         RenegadeTTFS::Manifest manifest;
         if (!RenegadeTTFS::Validate_Cache(package.directory, package.id, manifest, error,
                                         remaining, progress)) return false;
-        for (const auto &file : manifest.files) {
-            const auto name = Fold(file.name.c_str());
-            candidate[name] = package.directory + "/" + file.Cache_Name();
-            const auto dot = name.rfind('.');
-            if (dot != std::string::npos && (name.substr(dot) == ".mix" || name.substr(dot) == ".dat" ||
-                                           name.substr(dot) == ".pkg"))
-                archives.push_back(name);
-            remaining.total_bytes -= file.size;
-        }
+        PendingIndex::Add(&index, package, manifest);
+        for (const auto &file : manifest.files) remaining.total_bytes -= file.size;
         remaining.file_count -= uint32_t(manifest.files.size());
     }
+    return Commit_Index(index, error, progress);
+}
+
+bool RenegadeTTFSFactory::Commit_Index(PendingIndex &index, std::string &error,
+                                       const RenegadeTTFS::Progress &progress) {
     if (!progress.Continue()) { error = "mount cancelled"; return false; }
-    Paths.swap(candidate);
+    Paths.swap(index.paths);
     uint32_t remaining_entries = 65536;
-    for (const auto &name : archives) {
+    for (const auto &name : index.archives) {
         std::unique_ptr<FileClass> file(Get_Payload(name.c_str()));
         if (!file || !Validate_Archive(*file, remaining_entries, progress)) {
             error = "invalid or oversized MIX index: " + name;

@@ -143,7 +143,7 @@ class TTFSNativeTests(unittest.TestCase):
 
     def test_download_commit_and_existing_cache_preserved(self):
         _, url = self.repository()
-        target = self.root / "cache"
+        target = self.root / "2b1cb7bd"
         result = self.invoke("download", url, "2b1cb7bd", target)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((target / "manifest.tpi").read_bytes(), ORACLE)
@@ -159,6 +159,11 @@ class TTFSNativeTests(unittest.TestCase):
         self.assertEqual(before, {p.name: p.read_bytes() for p in target.iterdir()})
         (target / "B0C0DF2A.vita_bytes.bin").write_bytes(b"x" * 768)
         self.assertEqual(self.invoke("cache", target, "2b1cb7bd").returncode, 1)
+        if os.environ.get("TTFS_ENGINE_PROBE"):
+            result = subprocess.run([os.environ["TTFS_ENGINE_PROBE"], "--ttfs-cache-selftest", str(target)],
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("cache payload CRC/read", result.stderr)
 
     def test_reference_user_agent_for_manifest_and_payloads(self):
         reference = json.loads((ROOT / 'tools/fixtures/tt_http_b9000.json').read_text())
@@ -318,8 +323,8 @@ class TTFSNativeTests(unittest.TestCase):
                 files['vita_bytes.bin'] = b'x' * 768
             if label == 'last-archive-priority':
                 files['last.mix'] = good
-            cache = self.root / label
-            cache.mkdir()
+            cache = self.root / label / "2b1cb7bd"
+            cache.mkdir(parents=True)
             (cache / 'manifest.tpi').write_bytes(package(files))
             for name, content in files.items():
                 (cache / f'{zlib.crc32(content):08X}.{name}').write_bytes(content)

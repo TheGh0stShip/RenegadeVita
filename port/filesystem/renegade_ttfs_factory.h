@@ -17,10 +17,15 @@ public:
     // only after all payloads validate; a failed replacement clears selection.
     bool Mount(const std::vector<RenegadeTTFS::CachedPackage> &packages,
                std::string &error, const RenegadeTTFS::Progress &progress = {});
+    bool Prepare_And_Mount(const std::string &repository, const std::vector<uint32_t> &ids,
+                           const std::string &cache, std::vector<RenegadeTTFS::CachedPackage> &packages,
+                           std::string &error, const char *ca, const RenegadeTTFS::Progress &progress);
     void Unmount();
     FileClass *Get_File(const char *name) override;
     void Return_File(FileClass *file) override;
 private:
+    struct PendingIndex;
+    bool Commit_Index(PendingIndex &index, std::string &error, const RenegadeTTFS::Progress &progress);
     class PayloadFactory;
     FileClass *Get_Payload(const char *name);
     std::map<std::string, std::string> Paths;

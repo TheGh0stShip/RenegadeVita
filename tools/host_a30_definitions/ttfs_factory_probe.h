@@ -8,7 +8,20 @@
 inline int Validate_TTFS_Fixture_Factory(const char *cache) {
     RenegadeTTFSFactory factory;
     std::string error;
-    if (!factory.Mount(cache, 0x2b1cb7bdU, error)) {
+    const std::string path(cache);
+    const std::string suffix("/2b1cb7bd");
+    bool mounted = false;
+    if (path.size() > suffix.size() && path.substr(path.size() - suffix.size()) == suffix) {
+        const auto root = path.substr(0, path.size() - suffix.size());
+        std::vector<RenegadeTTFS::CachedPackage> packages;
+        mounted = factory.Prepare_And_Mount("", {0x2b1cb7bdU, 0x2b1cb7bdU}, root,
+                                             packages, error, nullptr, {});
+        if (mounted && packages.size() != 1) return 2;
+        if (!mounted && (!packages.empty() || factory.Get_File("vita_bytes.bin"))) return 2;
+    } else {
+        mounted = factory.Mount(cache, 0x2b1cb7bdU, error);
+    }
+    if (!mounted) {
         fprintf(stderr, "ttfs.mount=%s\n", error.c_str()); return 1;
     }
     FileFactoryListClass chain;

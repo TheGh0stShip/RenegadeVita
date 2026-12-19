@@ -61,6 +61,8 @@
 #include "conversationmgr.h"
 #include "consolemode.h"
 #include "cnetwork.h"
+#include "rhost.h"
+#include "systimer.h"
 #include "d3d8.h"
 #include "datasafe.h"
 #include "damage.h"
@@ -1596,6 +1598,8 @@ public:
 			::strstr(phase, "prewarm") != NULL) {
 			LastMirroredLoadProgress = mirrored_progress;
 		}
+		// Binding has its own timed samples. Keep drawing and pumping between them.
+		if (!progress_changed && phase && !strcmp(phase, "remote_player_replication")) return;
 		A30_Vita_Log("A3.5 loading screen: phase=%s original_class=1 original_backdrop=%d progress=%d status_count=%d changed=%d catchup_frames=%u status=%s sub_status=%s\n",
 			phase != NULL ? phase : "unknown", BackdropReady ? 1 : 0,
 			CombatManager::Get_Load_Progress(), status_count,
@@ -4786,6 +4790,26 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 #endif
 
 #if !RENEGADE_VITA_M00_DEMO
+static void Log_Direct_Player_State(const char *phase, unsigned elapsed_ms)
+{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (!cNetwork::I_Am_Client() || !cNetwork::PClientConnection ||
+		!cNetwork::PClientConnection->Is_Established()) return;
+	auto *host = cNetwork::Get_Client_Rhost();
+	auto *player = cNetwork::Get_My_Player_Object();
+	auto *star = CombatManager::Get_The_Star();
+	const unsigned age = host ? unsigned(TIMEGETTIME()) - unsigned(host->Get_Last_Contact_Time()) : 0;
+	A30_Vita_Log("A4 direct binding v1: phase=%s elapsed_ms=%u host=%d contact_age_ms=%u players=%d local=%d body=%d star=%d match=%d owner=%d\n",
+		phase, elapsed_ms, int(host != NULL), age, cPlayerManager::Count(), int(player != NULL),
+		int(player && player->Get_GameObj()), int(star != NULL), int(player && star &&
+			player->Get_GameObj() == star && star->Get_Player_Data() == player),
+		int(star && star->Get_Control_Owner() == cNetwork::Get_My_Id()));
+#else
+	(void)phase;
+	(void)elapsed_ms;
+#endif
+}
+
 int Try_Begin_Direct_Client_Text(const char *text, RenegadeNetworkProvider::Port default_port,
 	A31ClientConnect &join,
 	bool &network_initialized)
@@ -4973,9 +4997,22 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 				NetworkObjectMgrClass::Delete_Pending();
 			}
 			if (remote_join.Poll() == A31ClientConnect::WaitingResources) {
+				const uint64_t resource_start = sceKernelGetProcessTimeWide();
+				unsigned last_tick = sceKernelGetProcessTimeLow();
 				RenegadeTTFS::Progress progress{
-					[](void *) { Input::Update(); return !Is_Start_Pressed(); }, nullptr};
+					[](void *opaque) {
+						auto &last_tick = *static_cast<unsigned *>(opaque);
+						const unsigned now = sceKernelGetProcessTimeLow();
+						if (now - last_tick >= 1000000U) {
+							sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+							last_tick = now;
+						}
+						Input::Update();
+						return !Is_Start_Pressed();
+					}, &last_tick};
 				remote_join.Prepare_Resources(progress);
+				A30_Vita_Log("A4 direct resources: state=%d elapsed_ms=%u\n", int(remote_join.Poll()),
+					unsigned((sceKernelGetProcessTimeWide() - resource_start) / 1000ULL));
 			}
 			const A31ClientConnect::State state = remote_join.Poll();
 			if (direct_cancelled) {
@@ -6347,9 +6384,16 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				const uint64_t loading_window_us = 1000ULL *
 					(static_cast<uint64_t>(cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT) +
 					 static_cast<uint64_t>(cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT_LOADING_ALLOWANCE));
-				const uint64_t deadline = sceKernelGetProcessTimeWide() + loading_window_us;
+				const uint64_t binding_start = sceKernelGetProcessTimeWide();
+				const uint64_t deadline = binding_start + loading_window_us;
+				uint64_t next_binding_sample = binding_start;
 				while (remote_join.Poll() == A31ClientConnect::WaitingPlayer &&
 					sceKernelGetProcessTimeWide() < deadline && !Is_Start_Pressed()) {
+					const uint64_t now = sceKernelGetProcessTimeWide();
+					if (now >= next_binding_sample) {
+						Log_Direct_Player_State("waiting", unsigned((now - binding_start) / 1000ULL));
+						next_binding_sample = now + 5000000ULL;
+					}
 					A31_Interactive_Run_Simulation_Frame();
 					loading_presenter.Render_Original_Progress("remote_player_replication");
 					audio->On_Frame_Update(0);

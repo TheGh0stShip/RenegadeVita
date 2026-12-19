@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev337 · 2026-12-18
+
+569 primary tests with one skip, 32 supplemental passes, 699 ARM steps,
+verified Vita3K install without launch. Two dev334 Marathon attempts timed
+out at player assignment. Dev337 installed by VDB staged replacement with
+three saves verified unchanged. Marathon resources took 90449 ms. Autumn
+Valley reached WaitingPlayer and timed out with no players after 60 seconds.
+
 ## Dev336 · 2026-12-18
 
 Six focused sanitizer probes passed. Canonical checkpoint ran 569 primary

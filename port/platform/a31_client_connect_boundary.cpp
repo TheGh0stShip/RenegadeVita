@@ -444,10 +444,9 @@ bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
     RenegadeTTFS::Progress pump{Resource_Pump, this};
     std::vector<RenegadeTTFS::CachedPackage> packages;
     std::string error;
-    bool ok = RenegadeTTFS::Prepare(Connection->Get_TT_Server_Info().Repository,
-        group.Packages, ResourceCache, packages, error, RenegadeTTFS::Limits(), 600,
+    bool ok = ResourceFactory->Prepare_And_Mount(Connection->Get_TT_Server_Info().Repository,
+        group.Packages, ResourceCache, packages, error,
         CertificateFile.empty() ? nullptr : CertificateFile.c_str(), pump);
-    if (ok) ok = ResourceFactory->Mount(packages, error, pump);
     // Packages may contain flat files or original MIX archives. Require the
     // original level pair through their factory before changing game settings.
     std::string level = ResourceMap.substr(0, ResourceMap.size() - 4);
@@ -523,10 +522,9 @@ bool A31ClientConnect::Prepare_Round_Resources(bool stock_base_available,
     RenegadeTTFS::Progress pump{Resource_Pump, this};
     std::vector<RenegadeTTFS::CachedPackage> packages;
     std::string error;
-    bool ok = RenegadeTTFS::Prepare(Connection->Get_TT_Server_Info().Repository,
-        group.Packages, ResourceCache, packages, error, RenegadeTTFS::Limits(), 600,
+    bool ok = PendingResourceFactory->Prepare_And_Mount(Connection->Get_TT_Server_Info().Repository,
+        group.Packages, ResourceCache, packages, error,
         CertificateFile.empty() ? nullptr : CertificateFile.c_str(), pump);
-    if (ok) ok = PendingResourceFactory->Mount(packages, error, pump);
     std::string level = RoundMap.substr(0, RoundMap.size() - 4);
     bool level_pair = true;
     for (const char *extension : {".ldd", ".lsd"}) {

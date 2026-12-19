@@ -2182,9 +2182,11 @@ int main(int argc, char **argv)
 			}
 			WideStringClass local_player_name;
 			local_player_name.Convert_From(skirmish_smoke ? "PS Vita" : "Renegade");
+			const bool check_team_switch = practice_soak && getenv("A31_HOST_PRACTICE_SWITCH");
+			const int practice_start = check_team_switch && cycle == 2U ? PLAYERTYPE_NOD : PLAYERTYPE_GDI;
 			Stage("player_create");
 			cPlayer *local_player = cGod::Create_Player(cNetwork::Get_My_Id(),
-				local_player_name, skirmish_smoke ? 1 : -1, 0);
+				local_player_name, skirmish_smoke ? practice_start : -1, 0);
 			Print("original_session_player_created", local_player != NULL);
 			Print("original_session_player_registered", cPlayerManager::Count() == 1);
 			const bool eva_player_ready = local_player != NULL &&
@@ -2301,11 +2303,20 @@ int main(int argc, char **argv)
                 if (tt_soldier_smoke) passed = Validate_TT_C4_Runtime(*CombatManager::Get_The_Star()) && passed;
 				break;
 			}
+			int previous_star_id = 0, requested_side = PLAYERTYPE_GDI;
 			auto select_practice_team = [&]() {
 				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
 				if (!skirmish_smoke || !dialog || dialog->Get_Dlg_ID() != IDD_MP_TEAM_SELECT) return;
+				if (check_team_switch) {
+					auto *star = CombatManager::Get_The_Star();
+					if (!star) return;
+					previous_star_id = star->Get_ID();
+					requested_side = star->Get_Player_Type() == PLAYERTYPE_GDI ? PLAYERTYPE_NOD : PLAYERTYPE_GDI;
+					printf("a31.practice_switch old=%d from=%d to=%d\n",
+						previous_star_id, int(star->Get_Player_Type()), requested_side);
+				}
 				dialog->Add_Ref();
-				dialog->On_Command(IDC_TEAM_GDI_CHECK, BN_CLICKED, 0);
+				dialog->On_Command(requested_side == PLAYERTYPE_GDI ? IDC_TEAM_GDI_CHECK : IDC_TEAM_NOD_CHECK, BN_CLICKED, 0);
 				dialog->On_Command(IDC_STARTGAME, BN_CLICKED, 0);
 				dialog->Release_Ref();
 				Print("practice_team_dialog_confirmed", true);
@@ -2657,7 +2668,19 @@ int main(int argc, char **argv)
 					death_seen |= dead;
 					player_missing |= !star;
 				}
-				if (skirmish_smoke) select_practice_team();
+				if (skirmish_smoke && (!check_team_switch || complete_frames >= 120U)) select_practice_team();
+				if (check_team_switch && (complete_frames == 121U || complete_frames == 240U ||
+					complete_frames == 599U)) {
+					bool retained = false;
+					for (auto *n = GameObjManager::Get_Game_Obj_List()->Head(); n; n = n->Next())
+						if (n->Data()->Get_ID() == previous_star_id) retained = true;
+					auto *star = CombatManager::Get_The_Star();
+					const bool switched = previous_star_id != 0 && !retained && star &&
+						star->Get_ID() != previous_star_id && star->Get_Player_Type() == requested_side;
+					printf("a31.practice_switch frame=%u old_present=%d current=%d switched=%d\n",
+						complete_frames + 1U, int(retained), star ? star->Get_ID() : 0, int(switched));
+					if (complete_frames == 599U && !switched) { passed = false; break; }
+				}
 				if (practice_round && !practice_round_armed &&
 					DialogMgrClass::Get_Active_Dialog() == NULL) {
 					The_Game()->Set_Time_Remaining_Seconds(1.0f);

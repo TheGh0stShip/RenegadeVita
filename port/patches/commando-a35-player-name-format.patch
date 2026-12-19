@@ -1,0 +1,35 @@
+--- a/changeteamevent.cpp
++++ b/changeteamevent.cpp
+@@ -169 +169 @@
+-		text.Format(L"%s %s", p_player->Get_Name(), TRANSLATE(IDS_MP_CHANGED_TEAMS));
++		text.Format(L"%s %s", static_cast<const WCHAR *>(p_player->Get_Name()), TRANSLATE(IDS_MP_CHANGED_TEAMS));
+--- a/suicideevent.cpp
++++ b/suicideevent.cpp
+@@ -109 +109 @@
+-	text.Format(L"%s %s", p_player->Get_Name(), TRANSLATE(IDS_MP_COMMITTED_SUICIDE));
++	text.Format(L"%s %s", static_cast<const WCHAR *>(p_player->Get_Name()), TRANSLATE(IDS_MP_COMMITTED_SUICIDE));
+--- a/AnnounceEvent.cpp
++++ b/AnnounceEvent.cpp
+@@ -290 +290 @@
+-					message.Format(L"%s: %s", sender->Get_Name(), string);
++					message.Format(L"%s: %s", static_cast<const WCHAR *>(sender->Get_Name()), string);
+--- a/bioevent.cpp
++++ b/bioevent.cpp
+@@ -126 +126 @@
+-				new_nickname.Format(L"%s(%d)", Nickname, count++);
++				new_nickname.Format(L"%s(%d)", static_cast<const WCHAR *>(Nickname), count++);
+--- a/dlgcncbattleinfo.cpp
++++ b/dlgcncbattleinfo.cpp
+@@ -471 +471 @@
+-				outName.Format(L"%s [%S]", player->Get_Name(), clan->GetAbbr());
++				outName.Format(L"%s [%S]", static_cast<const WCHAR *>(player->Get_Name()), clan->GetAbbr());
+--- a/dlgcncteaminfo.cpp
++++ b/dlgcncteaminfo.cpp
+@@ -447 +447 @@
+-				outName.Format(L"%s [%S]", player->Get_Name(), clan->GetAbbr());
++				outName.Format(L"%s [%S]", static_cast<const WCHAR *>(player->Get_Name()), clan->GetAbbr());
+--- a/dlgcncwinscreen.cpp
++++ b/dlgcncwinscreen.cpp
+@@ -674 +674 @@
+-				outName.Format(L"%s [%S]", player->Get_Name(), clan->GetAbbr());
++				outName.Format(L"%s [%S]", static_cast<const WCHAR *>(player->Get_Name()), clan->GetAbbr());

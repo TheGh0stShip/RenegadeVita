@@ -3035,7 +3035,10 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	GameModeClass *combat_mode = GameModeManager::Find("Combat");
 	if (combat_mode == NULL ||
 		(death_dialog ? !combat_mode->Is_Suspended() : !combat_mode->Is_Active())) return true;
+	// Combat_To_Menu suspends solo play, but only missions use EVA.
+	// Practice has the C&C reference screen with a suspended simulation.
 	const bool multiplayer_menu = !death_dialog && !IS_SOLOPLAY;
+	const bool reference_menu = !death_dialog && !IS_MISSION;
 	A31VitaScopedFrontendRenderResolution frontend_render_resolution;
 	// Released Combat_To_Menu deliberately leaves multiplayer Combat active so
 	// networking and the live match continue behind the C&C reference menu.
@@ -3054,13 +3057,13 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	Input::Update();
 	A4_Frontend_Prime_WWUI_Key_Transitions();
 	menu_mode.Activate();
-	if (multiplayer_menu) {
+	if (reference_menu) {
 		RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_CNC_REFERENCE);
 	} else if (!death_dialog) {
 		EVAEncyclopediaMenuClass::Display();
 	}
 	A30_Vita_Log("A4 pause: original %s entered; Combat suspended=%d; retained WWUI owner\n",
-		death_dialog ? "death dialog" : (multiplayer_menu ? "C&C reference" : "EVA"),
+		death_dialog ? "death dialog" : (reference_menu ? "C&C reference" : "EVA"),
 		combat_mode->Is_Suspended() ? 1 : 0);
 	while ((multiplayer_menu ? combat_mode->Is_Active() && menu_mode.Is_Active()
 		: combat_mode->Is_Suspended()) && !A4_Frontend_Exit_Requested() &&
@@ -3077,7 +3080,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 			A4_Frontend_Get_Trace().reload_requested) break;
 		// Do not run desktop Combat::Think or its focus-loss keyboard handler.
 		cNetwork::Update();
-		if (multiplayer_menu && (g_b_core_restart || g_client_quit ||
+		if (reference_menu && (g_b_core_restart || g_client_quit ||
 			GameInitMgrClass::Has_Pending_Game_Exit())) {
 			A30_Vita_Log("A4 pause: leaving C&C reference for pending round transition restart/quit/exit=%d/%d/%d\n",
 				g_b_core_restart ? 1 : 0, g_client_quit ? 1 : 0,
@@ -3115,7 +3118,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	// Consume the menu button's gameplay edge before control generation resumes.
 	Input::Update();
 	A30_Vita_Log("A4 pause: original %s left; resumed=%d exit=%d\n",
-		multiplayer_menu ? "C&C reference" : "EVA",
+		death_dialog ? "death dialog" : (reference_menu ? "C&C reference" : "EVA"),
 		combat_mode->Is_Active() ? 1 : 0, exit_requested ? 1 : 0);
 	resume_observed = resume_observed || combat_mode->Is_Active();
 	return !exit_requested && !reload_requested;

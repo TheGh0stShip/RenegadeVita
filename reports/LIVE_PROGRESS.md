@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev335 · 2026-12-18
+
+569 primary tests with one skip, 32 supplemental passes, retained dev318
+integrated log, 699 ARM steps, Vita3K installed and SELF verified without
+launch. Rebuilt the host-only driver separately for both switch directions.
+Dev334 Practice artwork confirmed on device. Investigating repeated Obelisk
+charges and stopped music. No dev335 physical deployment.
+
 ## Dev334 · 2026-12-18
 
 The 699-step build and Vita3K install verified without launch. One of 569

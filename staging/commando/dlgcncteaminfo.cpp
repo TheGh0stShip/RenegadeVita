@@ -444,7 +444,7 @@ void CNCTeamInfoDialogClass::Build_Player_Display_Name(const cPlayer* player, Wi
 			RefPtr<WWOnline::SquadData> clan = user->GetSquad();
 
 			if (clan.IsValid()) {
-				outName.Format(L"%s [%S]", player->Get_Name(), clan->GetAbbr());
+				outName.Format(L"%s [%S]", static_cast<const WCHAR *>(player->Get_Name()), clan->GetAbbr());
 				return;
 			}
 		}

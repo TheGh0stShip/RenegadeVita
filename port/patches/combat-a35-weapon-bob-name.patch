@@ -1,0 +1,5 @@
+--- a/weaponview.cpp
++++ b/weaponview.cpp
+@@ -975 +975 @@
+-			anim.Format( "%s.%s", name,name );
++			anim.Format( "%s.%s", name.Peek_Buffer(), name.Peek_Buffer() );

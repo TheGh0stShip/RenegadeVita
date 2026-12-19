@@ -2239,6 +2239,18 @@ test "$(sha256sum "$rv_stage/commando/nicenum.cpp" | cut -d' ' -f1)" = "9cfcca38
 test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "e94d58e4eaea972fad21eedd20a7c997726bd70269caf0676f4c94bdc9b56cd8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-vita-wlan.patch"
+test "$(sha256sum "$rv_stage/commando/changeteamevent.cpp" | cut -d' ' -f1)" = "fc58cfba7adc268a2a112273568a29ba8e11839a685662159f1bacc8d098572f"
+test "$(sha256sum "$rv_stage/commando/suicideevent.cpp" | cut -d' ' -f1)" = "1b4baa3589160fe52bee0d786ebf672ef3f148b127c57f6735f53c6f1f6cd076"
+test "$(sha256sum "$rv_stage/commando/AnnounceEvent.cpp" | cut -d' ' -f1)" = "af582a90acc50ff6fcdd40ddd67982450ccab72d043afab05f2329622cebcf54"
+test "$(sha256sum "$rv_stage/commando/bioevent.cpp" | cut -d' ' -f1)" = "67f94187366c662ba87f62adefb724e370373c51c267c2f0bf2848eb13d548a8"
+test "$(sha256sum "$rv_stage/commando/dlgcncbattleinfo.cpp" | cut -d' ' -f1)" = "3197e6e7e36eb1de889ae634120498028589a68a7968e7956819597fffb66666"
+test "$(sha256sum "$rv_stage/commando/dlgcncteaminfo.cpp" | cut -d' ' -f1)" = "e9fb347b4ce3fa398b877befbf363747b408f63d3a4d411cbf10cae996c1aa5b"
+test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "9f31541d4a8910601b7c8f2a9ab57f8851091e18e21d198442075a821113da14"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-player-name-format.patch"
+test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-weapon-bob-name.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

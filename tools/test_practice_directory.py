@@ -89,11 +89,53 @@ int main(){
 }
 ''', "-include", "initializer_list", "-iquote", COMPAT, "-iquote", ROOT / "staging/combat")
 
+    def test_menu_and_weapon_motion(self):
+        runtime = (PORT / "vita/a31_vita_runtime.cpp").read_text()
+        combat = ROOT / "staging/combat"
+        view = (combat / "weaponview.cpp").read_text()
+        route = runtime[runtime.index("const bool multiplayer_menu ="):runtime.index("A31VitaScopedFrontendRenderResolution frontend_render_resolution;", runtime.index("const bool multiplayer_menu ="))]
+        self.assertIn("if (reference_menu) {\n\t\tRenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_CNC_REFERENCE)", runtime)
+        self.assertIn("if (!death_dialog && !multiplayer_menu) combat_mode->Suspend();", runtime)
+        lookup = next(line for line in view.splitlines() if 'anim.Format( "%s.%s"' in line)
+        self.run_cpp(r'''
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+#include <initializer_list>
+#include "gametype.h"
+GameTypeEnum cGameType::GameType = GAMETYPE_NONE;
+struct Name { const char *s; const char *Peek_Buffer() const {return s;} };
+struct Animation {
+    char text[64]{};
+    void Format(const char *fmt, const char *tree, const char *clip) {
+        snprintf(text,sizeof(text),fmt,tree,clip);
+    }
+};
+int main() {
+    for (auto type : {GAMETYPE_MISSION,GAMETYPE_SKIRMISH,GAMETYPE_MULTIPLAY}) {
+        cGameType::Set_Game_Type(type);
+        for (bool death_dialog : {false,true}) {
+''' + route + r'''
+            assert(reference_menu == (!death_dialog && type!=GAMETYPE_MISSION));
+            assert(multiplayer_menu == (!death_dialog && type==GAMETYPE_MULTIPLAY));
+        }
+    }
+    for (auto s : {"F_CA_IDLE","F_CA_WALK","F_CA_RUN"}) {
+        Name name{s}; Animation anim;
+''' + lookup + r'''
+        char expected[64]; snprintf(expected,sizeof(expected),"%s.%s",s,s);
+        assert(!strcmp(anim.text,expected));
+    }
+}
+''', "-iquote", combat)
+
     def test_time(self):
         compat = (COMPAT / "win32_compat.h").read_text()
         game = (ROOT / "staging/commando/gamedata.cpp").read_text()
         formatter = compat[compat.index("static inline bool rv_utf16_format_append_char"):compat.index("#ifndef _wcsicmp", compat.index("static inline int rv_utf16_vsnprintf"))]
         lines = game[game.index('time_string.Format(L"%02d:%02d:%02d"'):].split(";", 2)
+        change = (ROOT / "staging/commando/changeteamevent.cpp").read_text()
+        announcement = next(line for line in change.splitlines() if "IDS_MP_CHANGED_TEAMS" in line)
         self.run_cpp(r'''
 #include <bits/stdc++.h>
 using WCHAR=wchar_t;
@@ -108,10 +150,18 @@ struct Text {
     }
 };
 #define TRANSLATION(id) L"Time remaining"
+#define TRANSLATE(id) L"changed teams"
+struct Player {
+    Text name{L"Test Player"};
+    const Text &Get_Name() const { return name; }
+};
 int main(){
     Text text, time_string;
     int hours=1, mins=2, seconds=3;
 ''' + lines[0] + ";" + lines[1] + r''';
     assert(!memcmp(text.buf,L"Time remaining: 01:02:03",sizeof(L"Time remaining: 01:02:03")));
+    Player player; Player *p_player=&player;
+''' + announcement + r'''
+    assert(!memcmp(text.buf,L"Test Player changed teams",sizeof(L"Test Player changed teams")));
 }
 ''', "-fshort-wchar")

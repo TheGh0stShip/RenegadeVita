@@ -972,7 +972,7 @@ static void	Set_Bob( int bob_state )
 		if ( !name.Is_Empty() ) {
 			BobHTree = WW3DAssetManager::Get_Instance()->Get_HTree( name );
 			StringClass anim(0,true);
-			anim.Format( "%s.%s", name,name );
+			anim.Format( "%s.%s", name.Peek_Buffer(), name.Peek_Buffer() );
 			BobHAnim = WW3DAssetManager::Get_Instance()->Get_HAnim( anim );
 		}
 	}

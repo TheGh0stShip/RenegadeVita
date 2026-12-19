@@ -1,12 +1,17 @@
 # Renegade Vita port status
 
+## Dev335 · 2026-12-18
+
+Practice now routes to the C&C reference menu. Corrected variadic player
+name and first-person animation lookups. Host and package checks passed.
+The physical Vita remains on dev334. See [Practice findings](MULTIPLAYER_COMPATIBILITY.md).
+
 ## Dev334 · 2026-12-18
 
 Dev333 crashed before the intro on physical hardware. Dev334 defers the
 WLAN query to LAN use and checks network initialization first. See
-[startup evidence](MULTIPLAYER_COMPATIBILITY.md). The Practice timer,
-stealth targeting and backgrounds for team selection and purchases still
-need visual verification.
+[startup evidence](MULTIPLAYER_COMPATIBILITY.md). The tester confirmed artwork
+behind both team selection and purchases. Timer and stealth checks remain open.
 
 ## Dev332 · 2026-12-18
 

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5634bd9d5389215912825001b7a9dcdfab9e9ecbe2872c7cffe4aef97ca0aac2",
-  "patch_count": 685,
+  "stage_script_sha256": "ed2ee1a3bf2933146bb2dea46bab4ca4b51b50dc50e931c2244dfa40220898cd",
+  "patch_count": 687,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3428,7 +3428,17 @@
       "path": "port/patches/commando-a35-vita-wlan.patch",
       "stage_directory": "commando",
       "sha256": "f9ecf7fddac6fa46ece54b0bfe433bc122cad04b8686a519ccdb673dbb1fd8e7"
+    },
+    {
+      "path": "port/patches/commando-a35-player-name-format.patch",
+      "stage_directory": "commando",
+      "sha256": "91a045186472bc6093d9b33c9a4ada9bfc4df134226d82653fce9361788d4a16"
+    },
+    {
+      "path": "port/patches/combat-a35-weapon-bob-name.patch",
+      "stage_directory": "combat",
+      "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420"
     }
   ],
-  "registry_sha256": "c374b9d16141078cb42df09074ceba9e7bdf2411c204277ed7108ba655ff1173"
+  "registry_sha256": "07ef9b0fc32d54fa85e1350fa8c38725949caef8b16d43371379b0fab452711a"
 }

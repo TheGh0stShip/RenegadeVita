@@ -1,5 +1,30 @@
 # Native multiplayer compatibility
 
+## Dev334 live Practice and dev335 host checks
+
+The tester confirmed both menu backgrounds. Dev334 logged EVA in Practice.
+Dev335 separates solo simulation suspension from mission UI selection and
+uses native string pointers for team messages and weapon animation names.
+Check join text separately as its call already passed a typed pointer.
+The final rebuilt host driver switched GDI to Nod and Nod to GDI through
+team selection. At frames 122, 241 and 600 the previous object ID was gone
+and the new soldier belonged to the requested team. This does not exclude
+a transient defense target or a retained visual on hardware.
+
+Local evidence under build/device-evidence/dev334-201032 includes
+flight-202535 (frames 4185–11420, median/p95/p99/max 21.316/35.081/43.606/
+3324.751 ms). Frame 6199 spent 3315.503 ms in simulation around purchases.
+In flight-203149 the final active stream was at 16980. Through 22920 music
+remained selected in sampled logs with no stream output. Check sound pages,
+EVA cue triggers, Sydney movement and targeting before assigning cause.
+Practice has 13 MSK_Soldier attachments at the sampled host checkpoint.
+Route completion and combat decisions need individual verification.
+
+The retail player Tiberium rifle uses Explosion_TiberiumAutoRifle on solid
+hits. It has an empty decal and ag_tib_exp1.w3d references E_TIB_TRAIL,
+E_TIBERIUM4 and E_TIBERIUM3. All three exist in always.dat. Mist rendering
+remains unverified.
+
 ## Dev333 startup crash and dev334 LAN initialization
 
 The tester saw the pre-intro loading screen. The last persisted log line

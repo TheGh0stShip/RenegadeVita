@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev344 · 2026-12-19
+
+Dev344 retains the verified TTFS map during a matching options refresh.
+The original engine processed the updated game timer and kept the same
+file provider in the host reproduction. Physical validation is pending.
+
 ## Dev343 · 2026-12-19
 
 Dev343 maintained two-way Marathon traffic on Hourglass Flying through

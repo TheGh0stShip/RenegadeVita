@@ -1,0 +1,12 @@
+--- a/commando/gameoptionsevent.cpp
++++ b/commando/gameoptionsevent.cpp
+@@ -192,3 +192,8 @@
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+-	A31ClientConnect::Game_Options_Identity(map_name_crc, mod_name_crc, HostedGameNumber);
++	if (A31ClientConnect::Apply_Mounted_Options(The_Game(), map_name_crc,
++		mod_name_crc, HostedGameNumber)) {
++		Set_Delete_Pending();
++		return;
++	}
++	A31ClientConnect::Game_Options_Identity(map_name_crc, mod_name_crc, HostedGameNumber);
+ #endif

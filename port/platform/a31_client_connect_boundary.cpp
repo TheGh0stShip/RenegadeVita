@@ -26,6 +26,7 @@
 #include <time.h>
 
 extern bool g_is_loading;
+extern int A30_Vita_Log(const char *format, ...) __attribute__((weak));
 
 bool Renegade_Client_Disables_Camera_Shake()
 {
@@ -56,6 +57,7 @@ void A31ClientConnect::Reset()
     ResourcesMounted = HaveMapIdentity = ResourceOwnsLevel = false;
     MapCRC = ModCRC = ResourceGroupId = 0;
     ResourceHostedGame = -1;
+    MountedUpdates = 0;
     ResourceCache.clear(); CertificateFile.clear(); ResourceMap.clear(); ResourceGroupName.clear();
     ResourceResult = "unselected";
     ResourcePackages.clear();
@@ -257,6 +259,44 @@ void A31ClientConnect::Game_Options_Identity(unsigned map_crc, unsigned mod_crc,
     Active->ModCRC = mod_crc;
     Active->HaveMapIdentity = true;
     Active->ResourceHostedGame = hosted_game;
+}
+
+// Import_Tier_1_Data resolves names through the stock catalogue, clearing
+// the name of a TTFS-only world. A later options event is not a new join.
+// Preserve the imported settings and timer, restoring just the exact map
+// already verified by this session. cWin still owns round transitions.
+bool A31ClientConnect::Apply_Mounted_Options(cGameData *game, unsigned map_crc,
+    unsigned mod_crc, int hosted_game)
+{
+    auto *self = Active;
+    if (!self || !self->Matches_Session() || self->Game != game ||
+        !self->ResourcesMounted || !self->Connection->Get_TT_Server_Info().Present)
+        return false;
+    const bool current = self->HaveMapIdentity && self->MapCRC == map_crc &&
+        self->ModCRC == mod_crc && !mod_crc && self->ResourceHostedGame == hosted_game;
+    const bool pending = self->HaveRoundIdentity && self->RoundMapCRC == map_crc &&
+        self->RoundModCRC == mod_crc && !mod_crc && self->RoundHostedGame == hosted_game;
+    const bool mounted = self->ResourceChain &&
+        self->ResourceChain == FileFactoryListClass::Get_Instance() &&
+        self->ResourceChain->Peek_Temp_FileFactory() == self->ResourceFactory.get() &&
+        !self->ResourceMap.empty() && self->Resource_Group_Matches();
+    const bool accepted = (current && mounted) ||
+        (pending && !self->RoundMap.empty() &&
+         (self->Status == WaitingRoundResources || self->Status == PreparingRoundResources ||
+          self->Status == RoundReady));
+    if ((++self->MountedUpdates <= 4 || !accepted) && A30_Vita_Log)
+        A30_Vita_Log("A4 TT options v1: state=%d update=%u current=%d pending=%d mounted=%d same_map=%d same_game=%d accepted=%d\n",
+            int(self->Status), self->MountedUpdates, current, pending, mounted,
+            self->MapCRC == map_crc, self->ResourceHostedGame == hosted_game, accepted);
+    if (!accepted) {
+        self->ResourceResult = "options-changed";
+        self->Status = ResourceFailed;
+        return true;
+    }
+    const bool round = self->HaveRoundIdentity && !self->RoundMap.empty();
+    game->Set_Map_Name(round ? self->RoundMap.c_str() : self->ResourceMap.c_str());
+    game->Set_Hosted_Game_Number(round ? self->RoundHostedGame : self->ResourceHostedGame);
+    return true;
 }
 
 bool A31ClientConnect::Observe_Round_Identity(cGameData *game, unsigned map_crc,

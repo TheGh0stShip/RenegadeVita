@@ -1,4 +1,21 @@
 {
+  "dev344_20261219": {
+    "candidate": "A3.5-dev344",
+    "physical": "MARATHON_IN_PROGRESS",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "tt_resource_cases": 24,
+    "focused_tests": 40,
+    "local_purchase_soak_frames": 3600,
+    "arm_steps": 699,
+    "self_sha256": "17e02e7cbb781c8cc267c979b996e4323f6e11fc176d40c88fe34712e0f367b7",
+    "elf_sha256": "05a61c7d5ae177dc0ec69d25c7b30fe867e1e59017e59ec7a119121fd1ea3077",
+    "vpk_sha256": "ee327cc61ce7d9052bd6dd77b4a9b056860fd4921742ec642d2c4faf23f22dce"
+  },
   "dev343_20261219": {
     "candidate": "A3.5-dev343",
     "physical": "HOURGLASS_FLYING_MISSING_MAP_AFTER_PLAYER_BINDING",

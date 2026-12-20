@@ -53,6 +53,8 @@ public:
     }
     bool Round_Reuses_Current_TT() const { return RoundMode == RetainCurrentTT; }
     static void Game_Options_Identity(unsigned map_crc, unsigned mod_crc, int hosted_game);
+    static bool Apply_Mounted_Options(cGameData *game, unsigned map_crc,
+        unsigned mod_crc, int hosted_game);
     static bool Observe_Round_Identity(cGameData *game, unsigned map_crc,
         unsigned mod_crc, int hosted_game, bool map_cycle_over, bool stock_resolved,
         const char *stock_map, StringClass &selected_map);
@@ -77,6 +79,7 @@ private:
     unsigned MessageCount;
     unsigned MapCRC = 0, ModCRC = 0, ResourceGroupId = 0;
     int ResourceHostedGame = -1;
+    unsigned MountedUpdates = 0;
     bool HaveMapIdentity = false, ResourcesMounted = false, ResourceOwnsLevel = false;
     std::string ResourceCache, CertificateFile, ResourceMap, ResourceGroupName;
     std::vector<uint32_t> ResourcePackages;

@@ -1,5 +1,24 @@
 # Tiberian Technologies patch integration
 
+## Dev344 · 2026-12-19
+
+The original tier-one options importer clears the map name if the stock
+catalogue cannot resolve the CRC. The original event then looked in the
+same catalogue again, even after TTFS had mounted a custom level. The
+initial admission handler only claimed that error during WaitingOptions.
+
+Dev344 restores a matching mounted name after the tier import. It checks
+the active session, map, mod, hosted game, provider and package group.
+Pending round selection stays with the original win event and the round
+resource checks. An unrelated identity fails closed. The limited
+A4 TT options v1 event reports matching state without any private data.
+
+The isolated modern-refresh case uses a synthetic custom level with no
+world load. After mounting it sends a second event to the local importer.
+Dev343 with the added probe exited on signal 11. Dev344 preserved the
+provider, map validity and hosted game and applied 123 seconds remaining.
+This does not independently establish the cause of the Vita dialog.
+
 ## Dev343 · 2026-12-19
 
 Remote TT clients now advertise at most 256,000 bits/s. Loopback

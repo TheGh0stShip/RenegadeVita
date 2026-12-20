@@ -190,6 +190,11 @@ cGameOptionsEvent::Import_Creation(BitStreamClass & packet)
 	}
 
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	if (A31ClientConnect::Apply_Mounted_Options(The_Game(), map_name_crc,
+		mod_name_crc, HostedGameNumber)) {
+		Set_Delete_Pending();
+		return;
+	}
 	A31ClientConnect::Game_Options_Identity(map_name_crc, mod_name_crc, HostedGameNumber);
 #endif
 

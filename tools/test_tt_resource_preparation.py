@@ -7,6 +7,7 @@ import argparse
 import functools
 import http.server
 import json
+import os
 from pathlib import Path
 import socket
 import struct
@@ -37,7 +38,7 @@ def run(binary, retail, output, mode):
         map_name = 'C&C_WrongFixture.mix'
     if mode == 'retail-overlay':
         map_name = 'Skirmish00.mix'
-    modern = mode in ('modern-stem', 'modern-truncated')
+    modern = mode in ('modern-stem', 'modern-truncated', 'modern-refresh')
     group_name = map_name[:-4] if modern or mode in ('stem', 'stem-archive', 'prefetch-first') else map_name
     if modern:
         (output / 'user/config').mkdir()
@@ -196,7 +197,10 @@ def run(binary, retail, output, mode):
                        'Skirmish00.mix', 'TT_ADMISSION_PROBE' if modern else 'RESOURCE_ADMISSION_FIXTURE', endpoint]
             try:
                 with (output / 'runtime.log').open('w') as log:
-                    proc = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=90)
+                    env = os.environ.copy()
+                    if mode == 'modern-refresh':
+                        env['A31_TEST_MOUNTED_OPTIONS'] = '1'
+                    proc = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=90, env=env)
                 result['exit'] = proc.returncode
             finally:
                 stop.set()
@@ -208,11 +212,13 @@ def run(binary, retail, output, mode):
     log = (output / 'runtime.log').read_text(errors='replace')
     clean = ('a31.campaign_catalog_shutdown=true' in log and
              'AddressSanitizer' not in log and 'LeakSanitizer' not in log)
-    if mode == 'modern-stem':
+    if mode in ('modern-stem', 'modern-refresh'):
         result['passed'] = clean and result.get('exit') == 0 and all(marker in log for marker in (
             'experimental TT greeting prepared',
             f'resource set mounted map={map_name} packages=2; world not loaded',
             'direct_admission.accepted=1 refusal=0 options=1 state=2 joined=0'))
+        if mode == 'modern-refresh':
+            result['passed'] &= 'direct_admission.mounted_options=1' in log
     elif mode == 'modern-truncated':
         result['passed'] = clean and result.get('exit') == 1 and (
             'invalid game options layout; session stopped' in log and 'resource set mounted' not in log)
@@ -263,7 +269,7 @@ if __name__ == '__main__':
                                          'options-first', 'wrong-map', 'corrupt', 'retail-overlay',
                                          'archive-mix', 'archive-dat', 'archive-pkg',
                                          'archive-bad-index', 'stem', 'stem-archive', 'prefetch-first',
-                                         'modern-stem', 'modern-truncated', 'packed-gap', 'packed-retry',
+                                         'modern-stem', 'modern-truncated', 'modern-refresh', 'packed-gap', 'packed-retry',
                                          'cache-short', 'cache-crc', 'cache-reuse', 'cache-bad-replacement'], default='good')
     args = parser.parse_args()
     raise SystemExit(run(args.binary.resolve(), args.retail.resolve(), args.output.resolve(), args.mode))

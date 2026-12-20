@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev344 · 2026-12-19
+
+The pre-fix host replay ended with signal 11 after mounting the synthetic
+level. Dev344 applied the repeated event and retained the level, provider,
+hosted game and updated timer. All 24 file cases, 40 focused tests,
+three direct-client tests, two local purchase sessions and two 3,600-frame
+Practice cycles passed. Retained dev318 integrated host evidence plus
+570 checks with one skip, 32 supplemental and 699 ARM build steps.
+Vita3K install hash verified without launch.
+
 ## Dev343 · 2026-12-19
 
 Dev342 reached Hourglass Flying after 158,940 ms of file checks on

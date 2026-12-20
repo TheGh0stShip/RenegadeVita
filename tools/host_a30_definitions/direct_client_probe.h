@@ -362,6 +362,30 @@ inline bool Admission(A31ClientConnect &pending, bool resource_fixture = false) 
         if (pending.Poll() == A31ClientConnect::WaitingResources) pending.Prepare_Resources();
         usleep(1000);
     }
+    if (pending.Poll() == A31ClientConnect::Ready && getenv("A31_TEST_MOUNTED_OPTIONS")) {
+        // Replay a later options update through the original event after the
+        // custom level is mounted. Do not transmit anything to the server.
+        auto *chain = FileFactoryListClass::Get_Instance();
+        auto *provider = chain->Peek_Temp_FileFactory();
+        StringClass name(The_Game()->Get_Map_Name());
+        const int hosted = The_Game()->Get_Hosted_Game_Number();
+        cPacket update;
+        The_Game()->Export_Tier_1_Data(update);
+        The_Game()->Export_Tier_2_Data(update);
+        update.Add(123.0f);
+        update.Add(hosted);
+        update.Add(true);
+        auto *event = new cGameOptionsEvent;
+        event->Import_Creation(update);
+        NetworkObjectMgrClass::Delete_Pending();
+        const bool kept = pending.Poll() == A31ClientConnect::Ready && update.Is_Flushed() &&
+            The_Game()->Get_Map_Name() == name && The_Game()->Is_Map_Valid() &&
+            The_Game()->Get_Time_Remaining_Seconds() == 123.0f &&
+            The_Game()->Get_Hosted_Game_Number() == hosted && provider &&
+            chain->Peek_Temp_FileFactory() == provider;
+        printf("direct_admission.mounted_options=%d\n", kept);
+        if (!kept) return false;
+    }
     const auto state = pending.Poll();
     const bool options = state == A31ClientConnect::Ready || state == A31ClientConnect::MissingMap;
     printf("direct_admission.evidence_class=host_original_udp\n");

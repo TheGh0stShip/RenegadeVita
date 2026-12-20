@@ -8,9 +8,30 @@ from unittest.mock import patch
 
 from tools.collect_pstv_runtime_log import collect
 from tools.collect_device_frame import identity, verify
+from tools.record_device_sequence import observe
 
 
 class DeviceFrameTests(unittest.TestCase):
+    def test_sequence_requires_current_mission_control_and_opt_in(self):
+        session = (
+            "[LIFECYCLE] START\nRuntime identity: candidate=A3.5-dev367 display=test\n"
+            "A4 campaign: original selection source=M13.mix archive=M13.mix save=0\n"
+            "A3.5 mission progress: frame=100 star/control=1/1 objectives=0\n"
+            "A3.5 capture policy: SELECT diagnostic enabled=1 by flag\n"
+            "A3.5 perf: frames=120 rolling_samples=120\n"
+            "Capture: PASS candidate=A3.5-dev367 phase=interactive-player-owned "
+            "reason=manual-select-visible-gameplay path=ux0:data/renegade/user/captures/"
+            "manual-select-visible-gameplay-f133-t500 screenshot/state/csv/summary=1/1/1/1\n")
+        self.assertEqual(observe(session, "A3.5-dev367", "M13.mix"),
+                         (120, ["manual-select-visible-gameplay-f133-t500"]))
+        for changed in (session.replace("enabled=1", "enabled=0"),
+                        session.replace("M13.mix", "M02.mix"),
+                        session.replace("1/1 objectives", "1/0 objectives"),
+                        session.replace("dev367", "dev368"), session + "EVA exit queued",
+                        session + "[LIFECYCLE] START\n"):
+            with self.assertRaises(ValueError):
+                observe(changed, "A3.5-dev367", "M13.mix")
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

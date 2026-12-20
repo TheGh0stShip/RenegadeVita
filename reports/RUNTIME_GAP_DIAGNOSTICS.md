@@ -15,7 +15,11 @@ session; it does not mean the retail content or implementation is missing.
 
 ### Paired device frame retrieval
 
-Use the exact bundle basename from a successful runtime capture line.
+From dev368, ordinary loads and exits skip diagnostic screenshots.
+Select capture, input recording and route replay retain automatic
+level-ready and clean-exit capture. Benchmark captures are independent.
+The ordinary flight recorder still runs. Use the exact bundle basename
+from a successful runtime capture line.
 The automatic level-ready frame is separate from gameplay. For a gameplay
 frame on a diagnostic run, opt in with input-capture-select.flag under
 the title's user/config directory before input initialization. Wait for
@@ -45,6 +49,54 @@ loading image showed The Scorpion Hunters. The pre-exit image at frame
 Both transferred intact. Uniform images cannot demonstrate scene content.
 The capture stall belongs to the diagnostic path and should be reported
 separately from normal combat timing.
+
+### Live single frame or sparse sequence
+
+With the same Select opt-in on a running campaign mission, use a new
+private evidence directory. This sends one 180 ms Select pulse per sample.
+The command checks the device, executable, current session, mission,
+control handoff, capture opt-in and advancing performance windows.
+Close any menus before running it. Keep other input sources idle.
+
+```sh
+python3 tools/record_device_sequence.py --device pstv \
+  --profile "$PROFILE" --vdb-src "$VDB_SRC" --candidate "$BUILD" \
+  --expected-eboot-sha256 "$SELF_SHA256" --commit "$BUILD_COMMIT" \
+  --mission M13.mix --scenario m13_spawn_stationary --count 3 \
+  --output-dir "build/device-evidence/$BUILD/m13-spawn-01"
+```
+
+Use count 1 for a single BMP. Counts 2 through 8 use host Pillow to
+encode a lossless animated PNG and decode each frame for comparison.
+Time between samples comes from the device process clock. Retain the
+original files, manifest and log locally. This is an intermittent visual
+sample with synchronous I/O and no audio. Never use it as continuous
+video, evidence of intervening events or a performance benchmark.
+
+### Local scene comparison
+
+Run tools/compare_scene_frames.py with two lossless screenshots. Preserve
+each source, original size and build receipt. Match the mission, difficulty,
+camera, timing, objective and HUD state before interpreting any score.
+For PC evidence record the executable and relevant archive hashes first.
+Keep unmodified PC, patched PC, desktop port, Vita3K, handheld and PSTV
+labels distinct. A TT installation alone cannot qualify a retail scene.
+
+```sh
+python3 tools/compare_scene_frames.py "$BEFORE" "$AFTER" \
+  --reference-rect 117 0 842 544 --labels PSTV-dev197 PSTV-dev367 \
+  --scenario M13_level_ready --output-dir build/comparison-m13-loading
+```
+
+This example crops the older PSTV framebuffer using its state.json
+presentation rectangle. Both rectangle options take left, top, exclusive
+right and exclusive bottom. Omit rectangles for whole-frame comparison.
+The optional host Pillow dependency supports side-by-side, blend and
+absolute difference output. The manifest reports per-channel mean absolute
+error and luminance SSIM averaged over disjoint 8×8 blocks. The two
+physical loading images scored 0.897 after normalization. Dev197 centered
+725 pixels of artwork while dev367 covered 960. The comparison establishes
+a presentation change between two ports. Neither input is a PC screenshot.
 
 Pull the current Renegade log and flight sidecars from a paired PSTV using
 authenticated VDB1. The collector reads the device model, verifies the

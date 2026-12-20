@@ -10,6 +10,27 @@ from tools.compare_capture_bundles import compare
 
 
 class CaptureComparisonTest(unittest.TestCase):
+    def test_scene_rectangles_and_difference(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("optional Pillow unavailable")
+        from tools.compare_scene_frames import compare_images
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            a, b = root / "a.bmp", root / "b.bmp"
+            image = Image.new("RGB", (11, 9))
+            image.paste("white", (1, 0, 10, 9))
+            image.save(a)
+            Image.new("RGB", (9, 9), "white").save(b)
+            args = a, b, ("fixture A", "fixture B"), "crop"
+            same = compare_images(*args, root / "same", ((1, 0, 10, 9), None))
+            self.assertAlmostEqual(same["luminance_ssim_8x8"], 1)
+            self.assertEqual(same["mean_absolute_rgb"], [0, 0, 0])
+            self.assertLess(compare_images(*args, root / "diff")["luminance_ssim_8x8"], 1)
+            with self.assertRaises(ValueError):
+                compare_images(*args, root / "bad", ((0, 0, 12, 9), None))
+
     def write_bundle(self, root: Path, name: str, frame_us: int,
                      user_free: int, triangles: int) -> Path:
         bundle = root / name

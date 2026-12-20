@@ -892,6 +892,20 @@ int main()
 		CHECK(batch.Append(7U, &slot) && slot == 0U);
 		batch.Reset();
 		CHECK(batch.Reserve(10U, 3U) && batch.Append(9U, &slot) && slot == 0U);
+		// Reuse the very first tag after many small meshes. The high source
+		// outside their range must no longer reference the original slot.
+		for (unsigned i = 3; i < 65535U; ++i) {
+			batch.Reset();
+			CHECK(batch.Append(9U, &slot) && slot == 0U);
+		}
+		batch.Reset();
+		CHECK(batch.Reserve(65535U, 65536U));
+		CHECK(batch.Append(65534U, &slot) && slot == 0U);
+		for (unsigned i = 0; i < 65534U; ++i)
+			CHECK(batch.Append(i, &slot) && slot == i + 1U);
+		CHECK(!batch.Append(65533U, &slot) && slot == 65534U);
+		CHECK(batch.Indices()[65535U] == 65534U);
+		CHECK(batch.Bytes() == 65535U * 48U + 65536U * 2U);
 	}
 	std::printf("vertex array submission equivalence: %u runs compared, %u array draws, %u immediate draws in array mode\n",
 		compared, array_draws, immediate_with_arrays);

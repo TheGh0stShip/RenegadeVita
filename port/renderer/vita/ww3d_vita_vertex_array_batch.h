@@ -16,7 +16,7 @@ public:
 	enum { MaxVertices = 65535 };
 	VitaVertexArrayBatch()
 		: positions_(nullptr), colors_(nullptr), uv0_(nullptr), uv1_(nullptr),
-		  remap_(nullptr), sources_(nullptr), indices_(nullptr),
+		  remap_(nullptr), indices_(nullptr), generation_(0x10000U),
 		  vertex_capacity_(0), index_capacity_(0), vertices_(0), count_(0),
 		  last_slot_(0) {}
 	~VitaVertexArrayBatch() { Release(); }
@@ -36,19 +36,18 @@ public:
 			float *uv0 = new (std::nothrow) float[mesh_vertices * 2U];
 			float *uv1 = new (std::nothrow) float[mesh_vertices * 2U];
 			uint32_t *remap = new (std::nothrow) uint32_t[mesh_vertices];
-			uint32_t *sources = new (std::nothrow) uint32_t[mesh_vertices];
 			if (positions == nullptr || colors == nullptr || uv0 == nullptr ||
-				uv1 == nullptr || remap == nullptr || sources == nullptr) {
+				uv1 == nullptr || remap == nullptr) {
 				delete[] positions; delete[] colors; delete[] uv0; delete[] uv1;
-				delete[] remap; delete[] sources;
+				delete[] remap;
 				Release();
 				return false;
 			}
 			for (uint32_t i = 0U; i < mesh_vertices; ++i) remap[i] = 0U;
 			delete[] positions_; delete[] colors_; delete[] uv0_; delete[] uv1_;
-			delete[] remap_; delete[] sources_;
+			delete[] remap_;
 			positions_ = positions; colors_ = colors; uv0_ = uv0; uv1_ = uv1;
-			remap_ = remap; sources_ = sources;
+			remap_ = remap;
 			vertex_capacity_ = mesh_vertices;
 		}
 		if (index_capacity > index_capacity_) {
@@ -65,16 +64,23 @@ public:
 	}
 	void Release() {
 		delete[] positions_; delete[] colors_; delete[] uv0_; delete[] uv1_;
-		delete[] remap_; delete[] sources_; delete[] indices_;
+		delete[] remap_; delete[] indices_;
 		positions_ = colors_ = uv0_ = uv1_ = nullptr;
-		remap_ = sources_ = nullptr;
+		remap_ = nullptr;
 		indices_ = nullptr;
 		vertex_capacity_ = index_capacity_ = 0U;
 		vertices_ = count_ = last_slot_ = 0U;
 	}
-	// Forgets the current batch in O(its vertices); storage stays reserved.
+	// Slots fit in the low 16 bits. Invalidate all mappings by advancing
+	// the high half, clearing the whole capacity only before tag reuse.
 	void Reset() {
-		for (uint32_t i = 0U; i < vertices_; ++i) remap_[sources_[i]] = 0U;
+		if (vertices_ != 0U) {
+			generation_ += 0x10000U;
+			if (generation_ == 0U) {
+				for (uint32_t i = 0U; i < vertex_capacity_; ++i) remap_[i] = 0U;
+				generation_ = 0x10000U;
+			}
+		}
 		vertices_ = count_ = last_slot_ = 0U;
 	}
 	// Appends one corner (source < reserved mesh vertices, at most the
@@ -82,12 +88,9 @@ public:
 	// the batch; the caller must then fill its slot's attributes.
 	bool Append(uint32_t source, uint32_t *slot) {
 		uint32_t &entry = remap_[source];
-		const bool fresh = entry == 0U;
-		if (fresh) {
-			sources_[vertices_] = source;
-			entry = ++vertices_;
-		}
-		last_slot_ = entry - 1U;
+		const bool fresh = (entry & 0xffff0000U) != generation_;
+		if (fresh) entry = generation_ | vertices_++;
+		last_slot_ = entry & 0xffffU;
 		indices_[count_++] = static_cast<uint16_t>(last_slot_);
 		*slot = last_slot_;
 		return fresh;
@@ -106,14 +109,15 @@ public:
 	// Slot of the most recently appended corner (valid when Count() != 0).
 	uint32_t Last_Slot() const { return last_slot_; }
 	uint32_t Bytes() const {
-		return vertex_capacity_ * (11U * sizeof(float) + 2U * sizeof(uint32_t)) +
+		return vertex_capacity_ * (11U * sizeof(float) + sizeof(uint32_t)) +
 			index_capacity_ * sizeof(uint16_t);
 	}
 
 private:
 	float *positions_, *colors_, *uv0_, *uv1_;
-	uint32_t *remap_, *sources_;
+	uint32_t *remap_;
 	uint16_t *indices_;
+	uint32_t generation_;
 	uint32_t vertex_capacity_, index_capacity_, vertices_, count_, last_slot_;
 };
 

@@ -53,6 +53,45 @@ def intro_phases(text):
                 render_percentiles_us=distribution(render))
 
 
+def gameplay_pressure(text, budgets):
+    """Rank sustained misses separately from isolated stalls, on the simulation clock."""
+    snapshots = {}
+    controls = []
+    scopes = {}
+    for line in text.splitlines():
+        actor = re.match(r"A4 M13 actor snapshot: frame=(\d+) .*? soldiers=(\d+) vehicles=(\d+) cinematic_freeze=([01])", line)
+        if actor:
+            frame, soldiers, vehicles, frozen = map(int, actor.groups())
+            snapshots[frame] = dict(soldiers=soldiers, vehicles=vehicles, cinematic_freeze=bool(frozen))
+        progress = re.match(r"A3\.5 mission progress: frame=(\d+) star/control=([01])/([01]) objectives=(\d+)", line)
+        if progress:
+            frame, star, control, objectives = map(int, progress.groups())
+            state = dict(player=bool(star), control=bool(control), objectives=objectives)
+            if not controls or controls[-1][1] != state:
+                controls.append((frame, state))
+        profile = re.match(r"A3\.6 frame-profile: version=2 window=(\d+) .*? top avg_us/calls_per_frame: (.*)", line)
+        if profile:
+            # Only the device's top inclusive scopes are available. Unlisted
+            # scopes have unknown cost. Keep duplicate labels and never sum.
+            scopes[int(profile[1])] = [
+                dict(scope=name, avg_us=int(us), calls_per_frame=float(calls))
+                for name, us, calls in re.findall(r"(\S+?)=(\d+)/([0-9]+(?:\.[0-9]+)?)", profile[2])
+            ]
+    rows = []
+    for i, b in sorted(budgets.items()):
+        if not b["over_33333"]:
+            continue
+        end = (i + 1) * 120
+        rows.append(dict(first_frame=end-119, last_frame=end, missed=b["over_33333"],
+                         excess_us=b["excess_us"], late_stage_us={
+                             stage: b["slow_" + stage + "_us"] for stage in ("sync", "sim", "render")},
+                         actors_at_end=snapshots.get(end),
+                         last_observed_state=next((dict(frame=f, **s) for f, s in reversed(controls)
+                                                   if f <= end), None),
+                         inclusive_scopes=scopes.get(i)))
+    return sorted(rows, key=lambda row: (-row["missed"], -row["excess_us"]))[:10]
+
+
 def summarize(text, first_windows=None, launch=None):
     starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
     if launch is not None:
@@ -313,6 +352,7 @@ def summarize(text, first_windows=None, launch=None):
         "archive_streams_at_end": archive.get(120*(max(budgets)+1)),
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),
+        "windows_by_missed_frames": gameplay_pressure(text, budgets),
         "late_window_worst_frames": {
             "count": len(spikes), "with_read_timing": len(measured),
             "within_budget_if_reads_free": sum(s["excess_without_reads_us"] == 0 for s in measured),

@@ -351,6 +351,24 @@ int main(int argc, char **argv)
 
 
 class FrameProfileHostTests(unittest.TestCase):
+    def test_rank_sustained_pressure_with_gameplay_context(self):
+        from tools.frame_budget_report import gameplay_pressure
+        log = """A3.5 mission progress: frame=0 star/control=1/0 objectives=0
+A4 M13 actor snapshot: frame=120 star=(1,2,3) soldiers=6 vehicles=2 cinematic_freeze=1
+A3.6 frame-profile: version=2 window=0 frames=120 top avg_us/calls_per_frame: Mesh=1234/10.0 Mesh=117/1.0
+A3.5 mission progress: frame=130 star/control=1/1 objectives=1
+A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
+        stages = dict(slow_sync_us=12, slow_sim_us=14000, slow_render_us=86000)
+        rows = gameplay_pressure(log, {0: dict(over_33333=2, excess_us=33346, **stages),
+                                      1: dict(over_33333=1, excess_us=66679, **stages)})
+        self.assertEqual([r["first_frame"] for r in rows], [1, 121])
+        self.assertTrue(rows[0]["actors_at_end"]["cinematic_freeze"])
+        self.assertFalse(rows[0]["last_observed_state"]["control"])
+        self.assertEqual([s["avg_us"] for s in rows[0]["inclusive_scopes"]], [1234, 117])
+        self.assertEqual(rows[1]["last_observed_state"]["objectives"], 1)
+        self.assertIsNone(rows[1]["actors_at_end"])
+        self.assertIsNone(rows[1]["inclusive_scopes"])
+
     def test_intro_order_and_percentiles(self):
         from tools.frame_budget_report import intro_phases
         trace = "".join(f"A4 M01 intro phase: frame={i} phase={phase}\n"

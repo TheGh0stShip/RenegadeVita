@@ -1,5 +1,39 @@
 # M13 readiness (first campaign mission)
 
+## Dev368 · PSTV capture and ordinary startup · 2026-12-20
+
+The 165-second quiet run reached control at frame 3367 with no screenshot
+bundle. The separate diagnostic run reached control at 3365 and captured
+the original loading art and three post-HUD gameplay samples. Both runs
+used the standalone launcher, no movement and the same save backup.
+The saved file matched afterward. The temporary marker was removed.
+See [timing and audio](INPUT_AND_AUDIO.md) for substantial remaining stalls.
+
+| Physical M13 capture cost | Dev367 | Dev368 |
+| --- | ---: | ---: |
+| Loading bundle, seconds | 7.942 | 0.743 |
+| Three gameplay bundles, seconds | 9.848, 10.527, 8.552 | 0.919, 1.231, 2.119 |
+| Gameplay median, seconds | 9.848 | 1.231 |
+| Worst observed, seconds | 10.527 | 2.119 |
+
+The 64 KiB buffered writer reduced the observed median by 87.5%.
+The extra allocation lasts for one BMP at a time. The capture timer
+measures bundle work up to state serialization. It excludes earlier
+GPU readback and later transport. Samples are too few to establish tail
+latency. The level-ready frame matched dev367 byte for byte and passed
+the native loading checks. Normal play now avoids these diagnostic
+images and the associated 960×544 RGBA scratch allocation.
+
+Dev368's [recorder](../RUNTIME_GAP_DIAGNOSTICS.md) fetched frames 3831,
+4334 and 4927, spanning 30.47 seconds with 1094 frames unsampled. Each
+decoded APNG frame exactly matched its BMP. The three images show the
+HUD, weapon and canyon. Neither continuous video nor audio was captured.
+Under build/dev368-ci/pstv, record/series/manifest.json indexes the
+per-frame hashes. Sequence SHA-256 is
+`59f5bae29a0d13998462ff6a2dd1c583406dbac7b6871cedc9313feab93db2b4`.
+The final record/runtime.log hash is
+`c9ad7af91534fd086d423199877c338fee3c33ca961ec7ee8c2a578d62f1b417`.
+
 ## Dev367 · PSTV 3.74 standalone start · 2026-12-20
 
 The original mission launch request selected M13.mix on the physical

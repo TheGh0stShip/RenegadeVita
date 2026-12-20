@@ -1,5 +1,70 @@
 # Campaign input and audio
 
+## Dev368 physical PSTV M13 comparison
+
+With the same 165-second standing start as the quiet dev367 run, the
+ordinary path reached player control at 3367 without an automatic image
+bundle. The first 5160 frames included 244 above 33 ms and 84 above
+50 ms. The last 120 of those measured 22.817/29.671/31.196 ms for
+median/p95/p99. The 1717 ms maximum was worse than dev367's 913 ms.
+One pair of runs cannot establish an FPS improvement.
+
+| Frame | Time in ms | Evidence |
+| --- | ---: | --- |
+| 1 | 916 | Initial simulation and rendering |
+| 2230 | 787 | Add_Static_Sound and sound creation in window 18 |
+| 3367 | 530 | Original player control returned |
+| 3368 | 1717 | PostThink, object creation and sound in window 28 |
+| 3370 | 1434 | Timer 117 on object 1200001 logged 1114 ms nearby |
+| 3502 | 549 | WW3D asset load within PostThink in window 29 |
+
+MissionX0.h identifies timer 117 as EQUIP. MissionX0.cpp starts
+Level0_pt1_music.mp3, grants POW_AutoRifle_Player twice, selects the
+weapon and attaches Havoc_Script. The next stream sample at 3391 reports
+675469 µs on the 414744-byte music read, versus 78960 µs on dev367's
+quiet run. Time those calls separately. Preserve the grant count and
+original event order. Timer 134 is the separate SNIPER_EXCHANGE event.
+
+At frame 5760 output had zero failed submissions and four lock misses
+that produced silent buffers. All four observations reported an empty
+queue. The next API exit was observed 1–9 µs later. This does not
+identify the lock owner. The low-queue path currently makes one immediate
+retry after querying the device. Measure bounded retries against hardware
+deadlines before adopting any scheduling change.
+
+The final quiet log is build/dev368-ci/pstv/quiet/runtime.log with SHA-256
+`655b402be5932922cc4beed3de981afd0cc35a7607fcedef03e1fe0e11785b40`.
+
+## Dev367 physical PSTV M13 comparison
+
+The [first run](M13_READINESS.md) included live log pulls and a manual
+frame. The second ran for 165 seconds without transfers or controller
+input. Both used the standalone mission with the automatic loading
+capture. Neither run moved Havoc. Compare only the first 5160 frames.
+
+| Reading | Live | Quiet |
+| --- | ---: | ---: |
+| Original control enabled at frame | 3338 | 3351 |
+| First frame, ms | 1797 | 913 |
+| Frames above 33 ms | 275 | 261 |
+| Frames above 50 ms | 100 | 87 |
+| Subsequent logged frames at least 500 ms | 6 | 2 |
+| Last 120 median / p95 / p99, ms | 22.931 / 29.039 / 30.673 | 22.391 / 28.755 / 29.933 |
+
+The second run still stalled for 635 ms at frame 494 and 655 ms at 846.
+Both windows include StreamSoundBufferClass::Load_From_File. This path
+opens the archive member, reads up to 4096 bytes and publishes statistics
+under the Miles lock. The PCM prewarm does not eliminate these steps.
+Measure file open, header read and lock wait separately before changing
+the cache. An Add_Static_Sound observation near a conversation does not
+establish that the current spoken line caused the hitch. Do not attribute
+the difference between runs to a single setting or to the dev326 input
+stall. Loading, storage state, mission timing and capture activity vary.
+
+The second session is appended to build/dev367-ci/pstv/quiet/runtime.log,
+SHA-256 `27dd702e4aa122025e8ac5d85a61de003dec2b5cb146a0b7af02d02e1d9a816b`.
+Use the last lifecycle start. The original save hash matched again.
+
 See [dev361 repeated sound measurements](REPEATED_SOUND_LOOKUP.md) for
 the host cache change. The physical trace below predates that work.
 

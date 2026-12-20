@@ -1,5 +1,16 @@
 # M09 readiness — 2026-10-07
 
+## Reference recheck · 2026-12-20
+
+The Steam installer's backup/2/data/M09.mix matches the emulator backup
+hash below. The active Data/M09.mix matches the TT row. The backed-up
+game.exe reports file version 1, 37, 0, 1 and SHA-256
+`7fe262e00f8712361df625fb44c70923fbfe024db86c62eefb3767760702c9cb`.
+This is a different file from the current Game.dat identified in the
+[M13 evidence](M13_READINESS.md). Keep the backup and active install
+separate. Neither file version establishes which executable or script
+library produced a third-party recording.
+
 ## Dev360 entrance and archive comparison · 2026-12-19
 
 The pre-TT emulator backup and updated Steam archive match both

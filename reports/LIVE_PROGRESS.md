@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev368 · 2026-12-20
+
+Dev368 passed 699 ARM steps, 570 primary tests with one skip and
+33 supplemental tests using the retained dev318 integrated log.
+Vita3K installed without launch. The capture tests passed 27 native
+host checks and 37 focused tests. [PSTV](campaign/M13_READINESS.md)
+ran M13 twice. Three lossless samples were transferred and decoded.
+The original save matched after both runs. No campaign completion claim.
+
 ## Dev367 · 2026-12-20
 
 Dev367 passed three assisted M06 host reloads, two M07 handoffs,

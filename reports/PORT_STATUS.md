@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev368 · 2026-12-20
+
+[PSTV M13](campaign/M13_READINESS.md) loaded without automatic image
+writes. Diagnostic captures retained the full-screen image. The median
+of three gameplay bundle writes fell from 9.848 s to 1.231 s. Remaining
+[handoff hitches and audio gaps](campaign/INPUT_AND_AUDIO.md) block
+performance acceptance. No handheld or full playthrough evidence.
+
 ## Dev367 · 2026-12-20
 
 [M06](campaign/M06_READINESS.md) recovered two pending Mendoza

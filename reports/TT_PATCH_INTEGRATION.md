@@ -1,5 +1,24 @@
 # Tiberian Technologies patch integration
 
+## Dev348 · 2026-12-19
+
+The original message window already displays incoming chat by default.
+The client previously required a named recipient for every broadcast.
+Resolve the sender and require a recipient name only for private text.
+Keep the existing language preferences and reject incomplete events.
+Development builds sample up to 48 incoming events with message type,
+window availability and whether its entry count rose. No message body
+or player name is included in that measurement.
+
+Hold Select alone for 500 ms and release for public chat. A short tap
+cycles the player list. Select plus Triangle and Select plus Circle
+remain public and team shortcuts. The original popup opens the system
+keyboard. Confirm the draft, then press Square to send.
+
+The original loopback client received all three test messages in both
+purchase runs. This verifies insertion into the message log on host.
+Live TT delivery and visible Vita text require a device test.
+
 ## Dev347 · 2026-12-19
 
 A validated win with the next round identity can precede the client
@@ -12,6 +31,28 @@ spawned bodies. The tester saw empty health bars while aiming at buildings.
 Dev347 samples remote bodies and defense state alongside the original HUD
 fill width without modifying health. Synthetic defense vectors passed.
 The early scoreboard and the target display need physical verification.
+
+### Dev346 Iceberg exit and performance
+
+The last playing sample was at 708,578 ms with four player records and
+32 ms since contact. A pause exit followed with successful teardown and
+no render error. The client averaged 37.574 FPS over 26,327 frames,
+including 538 over 50 ms. Mean simulation and render time were 9.389
+and 17.222 ms. The last 120 frames had a median of 30.889 ms, p95 of
+34.459 ms and p99 of 34.766 ms. These percentiles cover only that window.
+
+The worst frame took 437.241 ms in profiler window 190. WeaponView
+accounted for an estimated 368.434 ms alongside timed C4 animation
+lookups. Window 175 peaked at 364.331 ms during Post_Think and window
+202 at 303.998 ms during network processing. Scopes are sampled and
+inclusive. Audio reported 39,514 writes, zero failures and three
+starvation events including one at initialization.
+
+The campaign loader prepares weapon models before play. On a direct
+join, level preparation runs before the soldier and inventory arrive.
+Evaluate preparation after binding with a fixed inventory and repeated
+weapon switches. Measure network service gaps, memory and first control
+latency before enabling it. This run is an observation only.
 
 ## Dev346 · 2026-12-19
 

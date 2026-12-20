@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "047ba03d57424c08fde5f67d6b6d82485f5b9e3ad48523ca2b65c630a71fecb1",
-  "patch_count": 697,
+  "stage_script_sha256": "de679e29ec0a2a4265b13586d4f78f76a36bcd1063524c4d6d549b5a5ff16eb3",
+  "patch_count": 698,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3485,10 +3485,15 @@
       "sha256": "5725c3f1d03d1f9e6178df7da8ef1505649fc2d0f9874e17dd57ef6cdda60ca7"
     },
     {
+      "path": "port/patches/commando-a35-chat-broadcast.patch",
+      "stage_directory": "",
+      "sha256": "06adf1a26b56def500bb6647aa7efc1f14a4ed346626aa75b0fd3648e6b53670"
+    },
+    {
       "path": "port/patches/commando-a35-practice-live-music.patch",
       "stage_directory": "commando",
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "794262975199efd54f0e4e2a8bbcf3d206f211ba471152c0b1adae187a2bb204"
+  "registry_sha256": "d9d0904e68c8db2d6d9a78dd7e3212fc5b4a0cf33073d7c7ea2fc320d74b72d0"
 }

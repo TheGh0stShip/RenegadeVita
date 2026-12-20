@@ -39,21 +39,33 @@ class SelectTap
 {
 public:
 	SelectTap() : state(Blocked) {}
-	void Reset() { state = Blocked; }
-	bool Sample(bool select, bool chord, bool enabled)
+	void Reset() { state = Blocked; chat = false; }
+	bool Chat_Released() const { return chat; }
+	bool Sample(bool select, bool chord, bool enabled, bool multiplayer = false,
+		uint32_t now_us = 0U)
 	{
+		chat = false;
 		if (!enabled) { Reset(); return false; }
 		if (!select) {
 			const bool action = state == Pressed && !chord;
+			chat = action && multiplayer && began_in_multiplayer &&
+				uint32_t(now_us - start_us) >= 500000U;
 			state = Ready;
-			return action;
+			return action && !chat;
 		}
-		if (state == Ready) state = Pressed;
+		if (state == Ready) {
+			state = Pressed;
+			start_us = now_us;
+			began_in_multiplayer = multiplayer;
+		}
 		if (chord && state == Pressed) state = Consumed;
 		return false;
 	}
 private:
 	enum State { Blocked, Ready, Pressed, Consumed } state;
+	uint32_t start_us = 0U;
+	bool began_in_multiplayer = false;
+	bool chat = false;
 };
 
 // Handheld Vita crouch: the right thumb cannot hold Circle and aim with the

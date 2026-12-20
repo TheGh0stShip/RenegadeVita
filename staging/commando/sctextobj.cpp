@@ -56,6 +56,9 @@
 #include "mpsettingsmgr.h"
 #if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 #include "a31_client_connect_boundary.h"
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "vita/a30_vita_runtime.h"
+#endif
 #endif
 
 DECLARE_NETWORKOBJECT_FACTORY(cScTextObj, NETCLASSID_SCTEXTOBJ);
@@ -256,7 +259,11 @@ cScTextObj::Act(void)
 			}
 		}
 
-		if (!sender_name.Is_Empty() && !recipient_name.Is_Empty())
+		// Only a private message prints the recipient. A broadcast may use
+		// a server slot with no player record in the client's player list.
+		const bool broadcast = Type == TEXT_MESSAGE_PUBLIC || Type == TEXT_MESSAGE_TEAM;
+		if (!sender_name.Is_Empty() && (broadcast ||
+			(Type == TEXT_MESSAGE_PRIVATE && !recipient_name.Is_Empty())))
 		{
 			StringClass sound_name;
 			Vector3 text_color;
@@ -383,11 +390,28 @@ cScTextObj::Import_Creation(BitStreamClass & packet)
 	packet.Get(RecipientId);
 	packet.Get(IsHostAdminMessage);
 	packet.Get_Wide_Terminated_String(Text.Get_Buffer(256), 256);
+	if (packet.Has_Read_Error() || type > TEXT_MESSAGE_PRIVATE) {
+		Set_Delete_Pending();
+		return;
+	}
 	#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	if (SenderId == HOST_TEXT_SENDER) A31ClientConnect::Server_Message(Text);
 	#endif
 
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	auto *window = CombatManager::Get_Message_Window();
+	const int before = window ? window->Get_Log_Count() : 0;
+#endif
 	Act();
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static unsigned samples = 0;
+	if (samples < 48) {
+		++samples;
+		A30_Vita_Log("A4 chat v1: type=%u window=%d added=%d\n",
+			unsigned(type), int(window != NULL), int(window &&
+				window == CombatManager::Get_Message_Window() && window->Get_Log_Count() > before));
+	}
+#endif
 }
 
 

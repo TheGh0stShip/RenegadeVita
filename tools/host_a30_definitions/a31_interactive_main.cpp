@@ -35,6 +35,8 @@
 #include "conversationmgr.h"
 #include "pscene.h"
 #include "cnetwork.h"
+#include "cstextobj.h"
+#include "messagewindow.h"
 #include "rhost.h"
 #include "definitionfactorymgr.h"
 #include "definitionmgr.h"
@@ -2214,6 +2216,8 @@ int main(int argc, char **argv)
 				bool received_player = false;
 				unsigned verified_frames = 0;
 				RemotePurchaseProbe purchase_probe;
+				bool sent_chat = false, received_chat = false, received_broadcast = false;
+				bool received_team = false;
 				while (std::chrono::steady_clock::now() < deadline) {
 					A31_Interactive_Run_Simulation_Frame();
 					if (remote_purchase) purchase_probe.Tick(remote_server);
@@ -2221,6 +2225,24 @@ int main(int argc, char **argv)
 					if (remote_client) {
 						received_player = remote_join.Poll() == A31ClientConnect::InGame;
 						if (received_player) ++verified_frames;
+						// Purchase fixtures are restricted to the local two-process world.
+						if (remote_purchase && received_player && !sent_chat) {
+							WideStringClass text(L"LocalChat348");
+							(new cCsTextObj)->Init(text, TEXT_MESSAGE_PUBLIC, cNetwork::Get_My_Id(), -1);
+							WideStringClass team_text(L"LocalTeam348");
+							(new cCsTextObj)->Init(team_text, TEXT_MESSAGE_TEAM, cNetwork::Get_My_Id(), -1);
+							sent_chat = true;
+						}
+						if (remote_purchase && sent_chat && (!received_chat || !received_broadcast || !received_team)) {
+							auto *window = CombatManager::Get_Message_Window();
+							for (int i = 0; window && i < window->Get_Log_Count(); ++i) {
+								WideStringClass line(window->Get_Log_Entry(i));
+								line.Trim();
+								if (line == L"PS Vita: LocalChat348") received_chat = true;
+								if (line == L"PS Vita: LocalBroadcast348") received_broadcast = true;
+								if (line == L"PS Vita: LocalTeam348") received_team = true;
+							}
+						}
 						if (local_soak && received_player && verified_frames % 600 == 0) {
 							auto *host = cNetwork::Get_Client_Rhost();
 							if (!host || host->Get_Unreliable_Packet_Rcv_Id() <= previous_rx) {
@@ -2238,6 +2260,13 @@ int main(int argc, char **argv)
 					} else {
 						cPlayer *player = cPlayerManager::Find_Player(L"PS Vita");
 						if (player && player->Get_GameObj()) received_player = true;
+						if (remote_purchase && player && player->Get_GameObj() && !sent_chat) {
+							// A public message has no individual recipient. Slot zero
+							// on this dedicated server has no corresponding player.
+							WideStringClass text(L"LocalBroadcast348");
+							(new cScTextObj)->Init(text, TEXT_MESSAGE_PUBLIC, false, player->Get_Id(), 0);
+							sent_chat = true;
+						}
 						if (received_player && cPlayerManager::Count() == 0) break;
 					}
 					usleep(16000);
@@ -2245,6 +2274,12 @@ int main(int argc, char **argv)
 				passed = received_player && (remote_server ? cPlayerManager::Count() == 0 :
 					verified_frames >= required_frames) && (!remote_purchase || purchase_probe.Passed());
 				if (remote_client) Print_Number("remote_verified_simulation_frames", verified_frames);
+				if (remote_purchase && remote_client) {
+					Print("remote_public_chat_echo", received_chat);
+					Print("remote_public_chat_broadcast", received_broadcast);
+					Print("remote_team_chat_echo", received_team);
+					passed = passed && received_chat && received_broadcast && received_team;
+				}
 				if (remote_server) Print("remote_server_observed_disconnect", passed);
 				Print(remote_server ? "remote_server_created_player" : "remote_client_replicated_star", passed);
 				break;

@@ -35,6 +35,7 @@ bindings still own the action) and `port/platform/renegade_vita_tutorial_help.h`
 
 | Vita input | Original key | Function |
 |---|---|---|
+| Hold Select alone for half a second, then release | DIK_T | Public chat with the Vita keyboard. A short tap still cycles the player list. |
 | Select + Triangle | DIK_T | Public chat |
 | Select + Circle | DIK_Y | Team chat |
 | Select + Square | DIK_F7 | Team info |
@@ -69,6 +70,10 @@ D-pad publish DIK_SPACE/LCONTROL/E/R/arrows as `LastKeyPressed`.
 Save names, player names and chat fields (including the in-game chat popup)
 open the Vita system IME dialog (`port/platform/vita/renegade_vita_text_entry.cpp`);
 game input is blocked while it is open. Confirm/cancel follow the firmware IME.
+
+In multiplayer, incoming messages appear in the HUD without opening the keyboard.
+Confirm the draft in the system keyboard, then press Square in the chat field
+to send. Cross reopens the keyboard and Circle dismisses the popup.
 
 ## Campaign action coverage (2026-10-07, source audit)
 

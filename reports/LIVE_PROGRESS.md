@@ -1,10 +1,24 @@
 # Live engineering progress
 
+## Dev348 · 2026-12-19
+
+Dev348 passed 698-patch staging and 699 ARM steps. Vita3K verified
+the installed executable without launch. The host passed 37 input and
+UI checks, 43 replication checks, 24 file cases, two Practice team
+switch cycles and both Practice rotations. The delayed and 3,600-frame
+loopback runs delivered public and team echoes and a broadcast with no
+named recipient to the original message window.
+
+Assisted M01 through M11 handoffs restored inventory ten times.
+The M11 terminal state returned to the menu without movie decoding.
+Live Marathon chat and full campaign play remain unverified.
+
 ## Dev347 · 2026-12-19
 
-Dev346 reached 608,252 ms on Iceberg with four records and empty reliable
-queues. At frame 23,280 the last 120 frames had p95 66.163 ms. Remote
-bodies and building health need the new dev347 measurements.
+Dev346 reached 708,578 ms on Iceberg with four player records. The
+pause menu exit completed teardown after 26,327 frames. At frame
+23,280 the last 120 frames had p95 66.163 ms. Remote bodies and
+building health need the new dev347 measurements.
 
 Dev347 passed 697-patch staging, 43 replication tests, 47 frontend and
 round checks, three client tests, defense vectors, 24 resource cases,

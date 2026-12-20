@@ -49,6 +49,26 @@ class SelectTapTests(unittest.TestCase):
             assert(sample(select|right)==select);
             assert(sample(0)==0);
             SelectTap tap;
+            assert(!tap.Sample(false,false,true,true,0));
+            for(unsigned duration : {499999U,500000U,2500000U}) {
+                const unsigned start=0xffff0000U;
+                assert(!tap.Sample(true,false,true,true,start));
+                assert(!tap.Sample(true,false,true,true,start+duration));
+                assert(!tap.Chat_Released());
+                assert(tap.Sample(false,false,true,true,start+duration)==(duration<500000U));
+                assert(tap.Chat_Released()==(duration>=500000U));
+                assert(!tap.Sample(false,false,true,true,start+duration+1));
+                assert(!tap.Chat_Released());
+            }
+            assert(!tap.Sample(true,false,true,true,42));
+            assert(!tap.Sample(true,true,true,true,600000));
+            assert(!tap.Sample(false,false,true,true,700000) && !tap.Chat_Released());
+            assert(!tap.Sample(true,false,true,true,42));
+            assert(!tap.Sample(true,false,false,true,600000));
+            assert(!tap.Sample(false,false,true,true,700000) && !tap.Chat_Released());
+            assert(!tap.Sample(true,false,true,false,42));
+            assert(tap.Sample(false,false,true,false,700000) && !tap.Chat_Released());
+            tap.Reset();
             // Holding Select across initialization must never emit an action.
             assert(!tap.Sample(true,false,true));
             assert(!tap.Sample(false,false,true));

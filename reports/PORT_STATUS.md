@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev348 · 2026-12-19
+
+Dev348 adds one-button public chat and fixes a broadcast display
+condition. See [Vita controls](VITA_CONTROLS.md). Local two-process
+chat and purchases passed. The ARM package and Vita3K install verified.
+Live chat, target health, remote bodies and intermission still need
+hardware checks. Dev346 remains the last physical session.
+
 ## Dev347 · 2026-12-19
 
 Dev347 keeps the original scoreboard active when a TT round ends before

@@ -27,6 +27,7 @@
 #include <psp2/io/stat.h>
 #include <psp2/touch.h>
 #include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/processmgr.h>
 #include "vita_runtime_log.h"
 #include "renegade_vita_dev_input.h"
 #include "render2d.h"
@@ -717,15 +718,21 @@ void DirectInput::Read(void)
 			(command == 8U ? controller.ly < 64U : controller.ly > 192U);
 		Set_Button(DIKeyboardButtons, radio_keys[command], radio_input && down);
 	}
-	Set_Button(DIKeyboardButtons, DIK_T, public_chat_chord);
+	bool multiplayer_select = false;
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	multiplayer_select = gameplay_input_active && The_Game() != NULL && !IS_MISSION;
+#endif
+	const bool cycle = g_select_tap.Sample(
+		(buttons & SCE_CTRL_SELECT) != 0U,
+		(controller.buttons & ~SCE_CTRL_SELECT) != 0U || front_touch.down || back_touch.down,
+		gameplay_input_active && !g_select_capture_enabled, multiplayer_select,
+		multiplayer_select ? sceKernelGetProcessTimeLow() : 0U);
+	Set_Button(DIKeyboardButtons, DIK_T, public_chat_chord || g_select_tap.Chat_Released());
 	Set_Button(DIKeyboardButtons, DIK_Y, team_chat_chord);
 	Set_Button(DIKeyboardButtons, DIK_F7, team_info_chord);
 	Set_Button(DIKeyboardButtons, DIK_F8, battle_info_chord);
 	Set_Button(DIKeyboardButtons, DIK_F9, server_info_chord);
-	Set_Button(DIKeyboardButtons, DIK_BACK, g_select_tap.Sample(
-		(buttons & SCE_CTRL_SELECT) != 0U,
-		(controller.buttons & ~SCE_CTRL_SELECT) != 0U || front_touch.down || back_touch.down,
-		gameplay_input_active && !g_select_capture_enabled));
+	Set_Button(DIKeyboardButtons, DIK_BACK, cycle);
 	if ((DIKeyboardButtons[DIK_BACK] & DI_BUTTON_HIT) != 0U) {
 		Vita_Append_A22_Runtime_Breadcrumb("input",
 			"SELECT release feeds original CyclePog; diagnostic capture disabled");

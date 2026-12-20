@@ -54,6 +54,7 @@ option(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 # definition needlessly invalidates every engine object when it changes.
 set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   staging/combat/hud.cpp
+  staging/commando/sctextobj.cpp
   port/audio/vita/renegade_miles_provider.cpp
   port/platform/a4_frontend_lifecycle_boundary.cpp APPEND PROPERTY
   COMPILE_DEFINITIONS

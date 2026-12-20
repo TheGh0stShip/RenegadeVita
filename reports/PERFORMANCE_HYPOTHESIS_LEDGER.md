@@ -1,5 +1,56 @@
 # Performance hypothesis ledger
 
+## Dev384 and dev385 · M13 opening music and archive seeks
+
+Dev384 profiles game-thread WWLib raw seek intervals, including ftell.
+The archive loan keeps size-query and rewind seeks logical until needed.
+For fresh M13 development launches with sound preload, read the measured
+11-ambient beach.mp3 member once via Miles callbacks during preparation.
+Transfer the 2,860,641 bytes on the matching request only. No playback or
+decoder is started early. Release unused bytes after frame one, on callback
+change, reload or shutdown. Both dev384 launches consumed the image and
+recorded both original stream opens. The handoff took 12–13 us after
+284 ms extra preparation. Dev383 frame one was 735–738 ms. This shifts
+storage work into loading. It does not eliminate the work.
+
+Dev384 launch one recorded a 710 ms seek at frame 1960. Dev385 replaces
+the first partial refill of an exclusive immutable loan of at most 16 KiB
+with a full positional read on development builds. Reads on incomplete
+images fall back to WWLib. Handle exposure synchronizes the native cursor.
+The host fixture covers seek/rewind, EOF, short backing files, independent
+readers and native handle access. Additional transient allocation is bounded
+per open member. Both physical trials recorded zero positional fallbacks.
+
+| PSTV M13 no input, frames 1–5160 | 384 | 384 repeat | 385 | 385 repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Preparation including model and music, s | 8.515 | 9.482 | 8.601 | 8.449 |
+| Preparation + active + gaps lower bound, s | 122.610 | 123.700 | 122.494 | 124.273 |
+| First frame, ms | 448.301 | 453.793 | 454.072 | 462.681 |
+| Control frame | 3403 | 3410 | 3434 | 3402 |
+| Raw seeks / positional reads | 411 / 65 | 400 / 62 | 180 / 147 | 190 / 142 |
+| Seek / read wall time, s | 1.874 / 2.543 | 1.057 / 2.545 | 0.305 / 2.523 | 0.952 / 3.812 |
+| Frames over 33.333 / 50 / 100 ms | 233 / 52 / 15 | 226 / 51 / 14 | 219 / 54 / 9 | 221 / 57 / 12 |
+| Last 120 median / p95 / p99, ms | 22.688 / 29.047 / 30.289 | 23.091 / 28.714 / 30.454 | 23.300 / 29.112 / 30.283 | 22.723 / 28.927 / 30.376 |
+| Worst, ms | 784.778 | 494.072 | 454.072 | 747.655 |
+| Excess, s | 5.653 | 4.737 | 4.075 | 6.030 |
+| Late simulation / rendering, s | 6.634 / 6.785 | 5.653 / 6.617 | 5.470 / 5.904 | 7.163 / 6.234 |
+| Sampled heap peak, bytes | 49488032 | 49472352 | 49480872 | 51412112 |
+| vitaGL circular peak, bytes | 4508554 | 4510210 | 4514212 | 4513720 |
+| Starved output buffers | 0 | 1 | 0 | 2 |
+
+Keep both trials development-only. Seek counts fell but combined time
+and starvation varied. The dev385 repeat's frame 1983 spent 426.7 ms in
+reads and 247.4 ms in seeks. The 105,628-byte read overlapped log write
+and sync activity. Investigate writer contention using a controlled
+comparison that preserves fatal flushes. Correlation alone is insufficient.
+All four trials matched position, 16 soldiers and 14 vehicles at 5160.
+The sampled intro and Level0 music names match. No listening test.
+PSTV post-HUD captures 6646 and 7180 followed the measured prefix.
+The first shows the canyon, weapon, reticle, radar and status HUD.
+No retail visual comparison. Logs and APNG are private under
+build/dev385-ci/pstv/repeat. See comparison.json and timings.json
+in the parent directory and baseline logs under build/dev384-ci/pstv.
+
 ## Dev382 and dev383 · Game-thread storage waits and M13 sounds
 
 Dev382 times WWLib fread and the rooted positional read path during gameplay.

@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev385 · 2026-12-20
+
+Dev385 passed 21 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental and 699 ARM steps. Vita3K install verified without launch. Matched two PSTV prefixes, retrieved M13 frames 6646 and 7180, removed the marker and verified the save hash. Handheld untested.
+
+## Dev384 · 2026-12-20
+
+Dev384 packaged and Vita3K install verified. Two quiet M13 runs matched the recorded music names. Seek timing isolated a 710 ms WWLib seek on frame 1960. Compare small-member positional refills against both runs.
+
 ## Dev383 · 2026-12-20
 
 Dev383 passed 18 focused tests, 570 primary with one deferred pass separately, 33 supplemental, 699 ARM steps and Vita3K installation. Both PSTV runs preserved the save hash. See the performance ledger for matched measurements. No handheld or visual acceptance.

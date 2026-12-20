@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev385 · 2026-12-20
+
+Dev385 PSTV M13 measured 180–190 seeks versus 400–411 on dev384 in 5160 frames. Two post-HUD frames retrieved. Combined read and seek time varied and two starved output buffers occurred on the repeat. No general FPS or retail acceptance.
+
+## Dev384 · 2026-12-20
+
+Dev384 moved the beach track read into M13 preparation on both PSTV runs. First frame 448–454 ms, down from 735–738 ms at a cost of 284 ms in preparation. One starved output buffer on the repeat. No claim of better sustained FPS.
+
 ## Dev383 · 2026-12-20
 
 PSTV dev383 now distinguishes the worst frame's I/O from the window's peak read. M13 sound preparation reduced measured late resident loading time in two trials, but more frames missed budget. Public adoption deferred.

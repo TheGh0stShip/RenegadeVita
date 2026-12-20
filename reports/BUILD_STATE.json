@@ -1,4 +1,97 @@
 {
+  "dev385_20261220": {
+    "candidate": "A3.5-dev385",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 21,
+    "source_commit": "c25130293ba2dc6e966b8f8008df0722a6b62e21",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      4075277,
+      6030256
+    ],
+    "late_named_w3d_us": [
+      1353248,
+      1831327
+    ],
+    "seek_calls": [
+      180,
+      190
+    ],
+    "seek_us": [
+      305412,
+      951957
+    ],
+    "first_frame_us": [
+      454072,
+      462681
+    ],
+    "opening_music_prep_us": [
+      286983,
+      283462
+    ],
+    "combined_log_sha256": "3f3ab1b4bc9afbbf46567593764a99cfbb5014edccdca9a96ba567268358a775",
+    "capture_frames": [
+      6646,
+      7180
+    ],
+    "apng_sha256": "3e60bb5636f3b10b5aebfb44168060ef39d7bd9ba0ebe613e65136c30929009a",
+    "self_sha256": "8993c201ba1eddbc296fcc3489e8c71c696f6bff73f8617368579e51ce7620eb",
+    "elf_sha256": "0bff733654c7ff05c1eb336bfaa02367a74570134901938933bae37b0b04dcc9",
+    "vpk_sha256": "2fa54265df40c162dbe85e962f49473acc125458a81535762b25dd3d81f94775"
+  },
+  "dev384_20261220": {
+    "candidate": "A3.5-dev384",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 21,
+    "source_commit": "c15bfc037d118b2d829ee7cb9cb94aab8ff00da5",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      5652663,
+      4736579
+    ],
+    "late_named_w3d_us": [
+      2046639,
+      1435777
+    ],
+    "seek_calls": [
+      411,
+      400
+    ],
+    "seek_us": [
+      1874204,
+      1056576
+    ],
+    "first_frame_us": [
+      448301,
+      453793
+    ],
+    "opening_music_prep_us": [
+      283722,
+      283894
+    ],
+    "combined_log_sha256": "08ddfaa5459ae83e78dbada16cd5541985e7ea2779b0fc83caddd95858f7fd18",
+    "self_sha256": "428a8fcc5494e7c166c250221c03e4dce5509d351e7881b861762de7ed781c12",
+    "elf_sha256": "265d7e13d53d566c059b95299e9932fa9a6eeb256ac96621686c2ae30f6bfba9",
+    "vpk_sha256": "b1e539fc2c8f106e9de31b932c6a092abd517dadb55415c06d5cb6b4f9e3cc0d"
+  },
   "dev383_20261220": {
     "candidate": "A3.5-dev383",
     "physical": "PSTV_M13_TWO_RUNS",

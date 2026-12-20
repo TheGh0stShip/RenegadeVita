@@ -1,5 +1,71 @@
 # Performance hypothesis ledger
 
+## Dev386 and dev387 · M01 opening sequence on PSTV
+
+The dev197 hang locator forced the game thread to wait for the log writer
+and sync the file every frame for the first 120 M01 frames. Dev386 queues
+the same phase records and requests sync from the independent writer.
+Explicit fatal and shutdown flushes still block. Failed writer startup
+retains the blocking path. Development builds also group writes for up
+to 64 ms, bounded by the sync deadline and 16 KiB pressure threshold.
+An abrupt process kill can lose the unsynced tail. A hung simulation
+leaves the writer running. The host fixture exercises a blocked sink,
+producer silence, ordered delivery, sync completion and fatal flush.
+
+Dev387 reads the initial track name from WWAudio after AudioSaveLoad.
+The development preload still applies only to fresh campaign launches with
+sound preparation enabled and memory above the floor. Normal stream
+requests own playback. M01 consumed 2,801,156 bytes in each launch,
+moving 296 ms of reading into loading. Both runs showed
+01-command&conquer.mp3 at frame 120. The first frame fell from
+846–848 ms to 556–563 ms. Do not count this shift as saved time.
+
+| M01 no input, first 120 frames | 385 | 385 repeat | 386 | 386 repeat | 387 | 387 repeat |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Active time, s | 9.108 | 8.468 | 4.608 | 5.363 | 4.351 | 4.445 |
+| Median, ms | 42.854 | 44.271 | 25.009 | 25.464 | 25.780 | 25.322 |
+| p95, ms | 131.637 | 124.335 | 75.670 | 87.528 | 72.471 | 72.407 |
+| p99, ms | 914.649 | 215.252 | 132.800 | 267.076 | 124.768 | 134.330 |
+| Worst, ms | 1008.552 | 1204.538 | 847.504 | 845.826 | 556.232 | 563.380 |
+| Over 33.333 / 100 ms | 120 / 11 | 119 / 12 | 20 / 4 | 20 / 4 | 21 / 3 | 23 / 3 |
+| Late simulation / render, s | 6.697 / 2.411 | 6.063 / 2.372 | 1.393 / 0.764 | 2.058 / 0.767 | 1.364 / 0.473 | 1.493 / 0.515 |
+| Sampled heap high through 2880, bytes | 80551104 | 80331240 | 80465288 | 82281104 | 80199352 | 80599216 |
+| Circular peak through 2880, bytes | 4345552 | 4345552 | 4345552 | 4345552 | 4345552 | 4347058 |
+| Late frames through 4200 | 132 | 134 | 39 | 40 | 42 | 44 |
+| Preparation + active + gaps through 4200, s lower bound | 94.018 | 94.467 | 90.330 | 91.154 | 90.625 | 92.798 |
+
+All six runs retained 480 ordered phase markers and matching signatures
+for the 18 logged X1C_Intro commands, each with a return. Frame counts
+do not align script time exactly. No dropped lines or writer failures
+were reported on the instrumented runs. Dev386 frames 5365 and 6066
+were captured after the comparison. The first shows beach, pistol and
+HUD. No retail visual or listening comparison. Adopt asynchronous M01
+requests. Keep the general batching and opening music trials development-only.
+
+One output starvation was recorded by frame 2280 of dev387 launch one.
+The repeat's frame 3261 took 1226 ms including 1204 ms in three reads.
+The longest read, heli_chinook_start.wav, overlapped a writer sync.
+No causal attribution. Investigate vehicle sound preparation in that
+interval. Compare all six runs in build/dev387-ci/pstv/m01-4200.json.
+The two paired m01-comparison.json and intro-signatures.json files
+are under build/dev386-ci/pstv and build/dev387-ci/pstv. Raw logs and
+captures stay local. No mission completion or handheld acceptance.
+
+| M13 control, 5160 frames | 386 | 386 repeat | 387 | 387 repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Late frames / over 100 ms | 236 / 12 | 220 / 7 | 232 / 11 | 233 / 9 |
+| Last 120 median / p95 / p99, ms | 23.105 / 29.364 / 29.716 | 22.696 / 29.209 / 31.681 | 22.412 / 28.588 / 29.675 | 22.939 / 29.249 / 30.183 |
+| Worst, ms | 979.153 | 538.459 | 424.906 | 451.121 |
+| Late simulation / render, s | 7.145 / 6.244 | 5.108 / 5.947 | 5.388 / 6.459 | 5.246 / 6.319 |
+| Sampled heap high, bytes | 49569784 | 49286976 | 49397024 | 49426992 |
+| Circular peak, bytes | 4493194 | 4506340 | 4509244 | 4508992 |
+| Starved output buffers | 1 | 0 | 0 | 0 |
+
+Dev385 had 219 and 221 late M13 frames. No consistent M13 improvement
+from batching. All four runs matched player position, 16 soldiers and
+14 vehicles. Dev387 consumed the WWAudio-selected opening stream in both
+M13 trials. See build/dev387-ci/pstv/comparison.json and timings.json.
+
 ## Dev384 and dev385 · M13 opening music and archive seeks
 
 Dev384 profiles game-thread WWLib raw seek intervals, including ftell.

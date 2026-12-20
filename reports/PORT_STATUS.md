@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev387 · 2026-12-20
+
+Dev387 prepares the campaign track selected by WWAudio. Two PSTV M01 runs consumed the prepared image, shifting about 296 ms to loading. Through 4200 frames, 42 and 44 missed budget versus 132 and 134 on dev385. A 1.226 s helicopter audio stall remains. M13 verified separately.
+
+## Dev386 · 2026-12-20
+
+Dev386 moved M01 intro syncs to the log writer and grouped development writes. On PSTV 20 of the first 120 frames missed the 30 FPS budget on each launch, down from 120 and 119 on dev385. No consistent M13 improvement. No whole-mission acceptance.
+
 ## Dev385 · 2026-12-20
 
 Dev385 PSTV M13 measured 180–190 seeks versus 400–411 on dev384 in 5160 frames. Two post-HUD frames retrieved. Combined read and seek time varied and two starved output buffers occurred on the repeat. No general FPS or retail acceptance.

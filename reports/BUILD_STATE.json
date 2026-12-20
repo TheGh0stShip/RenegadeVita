@@ -1,4 +1,87 @@
 {
+  "dev387_20261220": {
+    "candidate": "A3.5-dev387",
+    "physical": "PSTV_M01_M13_TWO_RUNS_EACH",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused_unique": 24,
+    "source_commit": "0c29ec1f2e49e079f45d73938f9ae7deab5a935e",
+    "matched_m13_frames": 5160,
+    "m13_excess_us": [
+      4113962,
+      3798218
+    ],
+    "matched_m01_frames": 4200,
+    "m01_intro_missed_30fps": [
+      21,
+      23
+    ],
+    "m01_intro_median_us": [
+      25780,
+      25322
+    ],
+    "m01_phase_records": [
+      480,
+      480
+    ],
+    "combined_log_sha256": "3112a17741a81c0b2f22d2c6be325209d8c8a0c16529808e8cb979ba01e92154",
+    "m01_missed_30fps": [
+      42,
+      44
+    ],
+    "self_sha256": "a6d163006aed0c62f1893786cf9bf4edf7e0be5eada810472c9028261c396b6b",
+    "elf_sha256": "b948d8a747d115e50c5fef699e001e1a9cb9a8ec9d64b5f5b56afd673eef71fa",
+    "vpk_sha256": "ef9cbacad856c856b6630291f88d6e9789b86e511cb03ad26d1bb1da8e5647c0"
+  },
+  "dev386_20261220": {
+    "candidate": "A3.5-dev386",
+    "physical": "PSTV_M01_M13_TWO_RUNS_EACH",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused_unique": 24,
+    "source_commit": "5a3af40a642f0ee3be9b4d501606df867b3e8e8d",
+    "matched_m13_frames": 5160,
+    "m13_excess_us": [
+      5523060,
+      3722632
+    ],
+    "matched_m01_frames": 2880,
+    "m01_intro_missed_30fps": [
+      20,
+      20
+    ],
+    "m01_intro_median_us": [
+      25009,
+      25464
+    ],
+    "m01_phase_records": [
+      480,
+      480
+    ],
+    "combined_log_sha256": "a4a2d5f8ab7f3e9491b13be7c568f7e3cb34c9317acecfbfc22fe4850a3cc6d8",
+    "m01_capture_frames": [
+      5365,
+      6066
+    ],
+    "apng_sha256": "401d933ac672e235ae2849dcbbc6f0222a3af39773b2712c517727a3223d92f5",
+    "self_sha256": "47f23727e5cc24d8ecc4d4eb3eccac41c743544716dc0435aa671c9faad7faf6",
+    "elf_sha256": "f15b9aa11ce756ded1e5ded71a1d2dbfe0c10aacd53ec54aea14fddebbb8ebe6",
+    "vpk_sha256": "d1da3af2a5eef21b2288bef53eed2c0052c500068147998da3397dc9d5b45dc7"
+  },
   "dev385_20261220": {
     "candidate": "A3.5-dev385",
     "physical": "PSTV_M13_TWO_RUNS",

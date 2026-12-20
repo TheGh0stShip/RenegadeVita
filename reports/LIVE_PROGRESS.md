@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev387 · 2026-12-20
+
+Dev387 passed 24 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental, ARM packaging and Vita3K installation verification. Two M01 and two M13 PSTV launches retained all observed intro command signatures and save hashes. No full mission, listening or handheld acceptance.
+
+## Dev386 · 2026-12-20
+
+Dev386 passed ARM, host and Vita3K installation checks. PSTV returned all 480 M01 intro phase records in each run and the same 18 traced X1C_Intro commands in order. Two beach frames retrieved after timing. Both M13 controls retained the same position. No handheld deployment.
+
 ## Dev385 · 2026-12-20
 
 Dev385 passed 21 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental and 699 ARM steps. Vita3K install verified without launch. Matched two PSTV prefixes, retrieved M13 frames 6646 and 7180, removed the marker and verified the save hash. Handheld untested.

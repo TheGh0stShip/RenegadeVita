@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev350",
+  "milestone": "A3.5-dev351",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 698,
-  "mechanically_patched_upstream_files": 749,
+  "patch_count": 699,
+  "mechanically_patched_upstream_files": 750,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1505,6 +1505,7 @@
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-prime-resident-wave.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-prime-resident-wave.patch/wwaudio/WWAudio.h",
+    "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/vehicle.cpp",
@@ -8262,6 +8263,15 @@
         "wwphys/rbody.cpp",
         "wwphys/waypath.cpp",
         "wwphys/waypoint.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a35-host-enum-load.patch",
+      "stage_directory": "",
+      "sha256": "30a889e4f64828bde32e6be7cdc5142be7468307683921f85e57d7cbd10062c7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/chunkio.h"
       ]
     },
     {

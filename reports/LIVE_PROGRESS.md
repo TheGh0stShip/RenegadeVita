@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev351 · 2026-12-19
+
+Both archived replays restored the saved player before cGod ran.
+M01 completed 1,800 frames twice and M13 completed 600 twice. Empty
+profiles failed as expected. Twelve fresh manual reloads, eleven autosave
+reloads and eleven assisted rank writes passed. The M11 finale returned
+to the menu. Assisted transitions leave mission objectives unverified.
+57 focused checks and 699 ARM steps passed. Vita3K install verified.
+
 ## Dev350 · 2026-12-19
 
 The dev350 campaign build passed 48 focused checks and 699 ARM steps.

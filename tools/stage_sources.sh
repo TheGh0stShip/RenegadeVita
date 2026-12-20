@@ -2176,6 +2176,8 @@ test "$(sha256sum "$rv_stage/combat/vehicle.cpp" | cut -d' ' -f1)" = "3b22a02d6c
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-a35-host-save-tokens.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-a35-host-enum-load.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-viseme-range.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-a35-dropdown-cell-height.patch"

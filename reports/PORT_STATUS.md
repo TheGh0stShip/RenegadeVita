@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev351 · 2026-12-19
+
+The host now reads short ARM animation enums in original saves without
+changing Vita serialization. Archived M01 and M13 restored Havoc twice
+each. Manual saves reloaded on all twelve campaign maps. Automatic saves
+reloaded on M01 through M11. Missing saves fail before loading.
+The ARM build and Vita3K installation verified. No hardware run.
+
 ## Dev350 · 2026-12-19
 
 Dev350 prepares carried weapons after the campaign creates Havoc if

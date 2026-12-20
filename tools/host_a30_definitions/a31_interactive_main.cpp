@@ -2145,6 +2145,15 @@ int main(int argc, char **argv)
 			if (level_ldd != NULL) {
 				factory_list.Return_File(level_ldd);
 			}
+			const char *checkpoint = m13_save_replay ? "save\\savegame05.sav" :
+				m01_save_replay ? "save\\savegame04.sav" : nullptr;
+			if (checkpoint) {
+				FileClass *file = root_factory.Get_File(checkpoint);
+				const bool present = file && file->Is_Available() && file->Size() > 0;
+				if (file) root_factory.Return_File(file);
+				Print("campaign_checkpoint_present", present);
+				if (!present) { passed = false; break; }
+			}
 			Stage("combat_preload");
 			if (observe_campaign) A31_Interactive_Begin_Mission_Completion_Observation();
 			if (remote_smoke || practice_round || campaign_restart)
@@ -2153,14 +2162,14 @@ int main(int argc, char **argv)
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
 			Stage("combat_load");
 			CombatManager::Load_Level_Threaded(campaign_resume && cycle == 2U ? resume_path :
-				m13_save_replay ? "save\\savegame05.sav" :
-				m01_save_replay ? "save\\savegame04.sav" : level_mix, false);
+				checkpoint ? checkpoint : level_mix, false);
 			while (!CombatManager::Is_Load_Level_Complete()) {
 				if (remote_smoke) { cNetwork::Update(); usleep(1000); }
 			}
 			Stage("post_load_processing");
-			if (campaign_resume && cycle == 2U && SaveLoadSystemClass::Has_Reported_Load_Failure()) {
+			if ((checkpoint || (campaign_resume && cycle == 2U)) && SaveLoadSystemClass::Has_Reported_Load_Failure()) {
 				Print("campaign_resume_factory_failure", true);
+				SaveLoadSystemClass::Discard_Post_Load_Callbacks();
 				NetworkObjectMgrClass::Set_Is_Level_Loading(false);
 				passed = false;
 				level_loaded = true;
@@ -2184,6 +2193,13 @@ int main(int argc, char **argv)
 			NetworkObjectMgrClass::Set_Is_Level_Loading(false);
 			Stage("combat_postload");
 			CombatManager::Post_Load_Level();
+			if (checkpoint) {
+				auto *player = CombatManager::Get_The_Star();
+				const bool restored = player && player->Peek_Human_Phys() &&
+					!stricmp(SaveGameManager::Get_Current_Game_Filename(), checkpoint);
+				Print("campaign_checkpoint_restored", restored);
+				if (!restored) { passed = false; level_loaded = true; break; }
+			}
 			if (campaign_resume && cycle == 2U) {
 				// Check the restored player before cGod can create a replacement.
 				SoldierGameObj *restored = CombatManager::Get_The_Star();
@@ -3021,6 +3037,7 @@ int main(int argc, char **argv)
 						++checked;
 					}
 					if (!passed) break;
+					if (checkpoint && !checked) { passed = false; break; }
 					if (complete_frames + 1U == target_frames)
 						printf("a31.mission_physics_finite map=%s frames=%u final_objects=%u\n",
 							level_mix, target_frames, checked);

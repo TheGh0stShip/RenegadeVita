@@ -13,6 +13,39 @@ session; it does not mean the retail content or implementation is missing.
 
 ## Commands
 
+### Paired device frame retrieval
+
+Use the exact bundle basename from a successful runtime capture line.
+The automatic level-ready frame is separate from gameplay. For a gameplay
+frame on a diagnostic run, opt in with input-capture-select.flag under
+the title's user/config directory before input initialization. Wait for
+the runtime to report SELECT diagnostic enabled=1 and player control.
+Use one bounded VDB debug input select pulse. Remove only a marker that
+the test created after checking its hash. The next input initialization
+then restores objective cycling.
+
+```sh
+python3 tools/collect_device_frame.py --device pstv \
+  --profile "$PROFILE" --vdb-src "$VDB_SRC" --candidate "$BUILD" \
+  --expected-eboot-sha256 "$SELF_SHA256" --bundle "$BUNDLE" \
+  --output-dir "build/device-evidence/$BUILD/$BUNDLE"
+```
+
+Use ps_vita for the handheld. The output directory must be new. The
+collector verifies the model, installed executable, remote hashes, frame
+number, process clock, event and BMP layout. It preserves the clean
+frame.bmp, frames.csv, state.json and a transfer manifest. Missing
+manifest means incomplete collection. Pair with the runtime log for map
+identity and build receipts for source identity. Do not infer a match
+from the currently installed executable alone.
+
+Two archived dev197 PSTV transfers exercised this distinction. The M13
+loading image showed The Scorpion Hunters. The pre-exit image at frame
+249 was uniformly black. Its history ended before the exit snapshot.
+Both transferred intact. Uniform images cannot demonstrate scene content.
+The capture stall belongs to the diagnostic path and should be reported
+separately from normal combat timing.
+
 Pull the current Renegade log and flight sidecars from a paired PSTV using
 authenticated VDB1. The collector reads the device model, verifies the
 installed `RNEGA3101` executable hash supplied for the candidate, then pulls

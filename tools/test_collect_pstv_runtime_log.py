@@ -1,11 +1,55 @@
 import hashlib
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from tools.collect_pstv_runtime_log import collect
+from tools.collect_device_frame import identity, verify
+
+
+class DeviceFrameTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.label = "pre-clean-exit-f249-t340612756"
+        self.build = "A3.5-dev197"
+        (self.root / "state.json").write_text(json.dumps(dict(
+            milestone=self.build, reason="pre-clean-exit",
+            capture=dict(frame=249, monotonic_us=340612756))))
+        (self.root / "frames.csv").write_text("frame,monotonic_us\n249,235177617\n")
+        self.frame = self.root / "frame.bmp"
+        header = struct.pack("<2sI4xIIiiHHI", b"BM", 1566774, 54, 40, 960, 544, 1, 24, 0)
+        self.frame.write_bytes(header.ljust(1566774, b"\0"))
+
+    def test_uniform_and_nonuniform(self):
+        self.assertTrue(verify(self.root, self.label, self.build)[1])
+        with self.frame.open("r+b") as stream:
+            stream.seek(54)
+            stream.write(b"\x01")
+        self.assertFalse(verify(self.root, self.label, self.build)[1])
+
+    def test_reject_mixed_evidence(self):
+        for label, build in [(self.label, "A3.5-dev367"), (self.label + "1", self.build)]:
+            with self.assertRaisesRegex(ValueError, "identity"):
+                verify(self.root, label, build)
+        (self.root / "frames.csv").write_text("frame,monotonic_us\n248,235177617\n")
+        with self.assertRaisesRegex(ValueError, "history"):
+            verify(self.root, self.label, self.build)
+
+    def test_reject_short_image(self):
+        self.frame.write_bytes(b"BM")
+        with self.assertRaisesRegex(ValueError, "BGR24"):
+            verify(self.root, self.label, self.build)
+
+    def test_named_events_only(self):
+        self.assertEqual(identity("original-loading-screen-level-ready-t45"), ("level-ready", 0, 45))
+        self.assertEqual(identity("manual-select-visible-gameplay-f7-t44")[1:], (7, 44))
+        with self.assertRaises(ValueError):
+            identity("../" + self.label)
 
 
 class CollectPstvRuntimeLogTests(unittest.TestCase):

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev355",
+  "milestone": "A3.5-dev356",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 703,
-  "mechanically_patched_upstream_files": 754,
+  "patch_count": 705,
+  "mechanically_patched_upstream_files": 755,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -903,7 +903,6 @@
     "Code/Combat/soldierfactorygameobj.cpp",
     "Code/Combat/soldierobserver.cpp",
     "Code/Combat/spawn.cpp",
-    "Code/Combat/spawn.h",
     "Code/Combat/specialeffectsgameobj.cpp",
     "Code/Combat/statemachine.h",
     "Code/Combat/teampurchasesettings.cpp",
@@ -1329,6 +1328,8 @@
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainmaterialpass.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainpatch.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/shakeablestaticphys.cpp",
+    "patch-target/combat-a39-host-campaign-snapshots.patch/combat/scriptablegameobj.h",
+    "patch-target/combat-a39-host-campaign-snapshots.patch/combat/spawn.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-early-win-event.patch/commando/dlgcncwinscreen.cpp",
@@ -7920,6 +7921,24 @@
       ]
     },
     {
+      "path": "port/patches/wwaudio-a39-reject-incomplete-reads.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "af5b8cb3e62b80512140d012665fa79d08b9413968334dbe29148348bf50b84f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "SoundBuffer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a39-partial-archive-reads.patch",
+      "stage_directory": "wwlib",
+      "sha256": "805b0c109faf3025bac92fe0966bd074976f7b2c75d6b7f666caf4664e9f8268",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "rawfile.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a36-effect-release.patch",
       "stage_directory": "ww3d2",
       "sha256": "fc30379b99449d08087b8ef3b8c6c718c762f4912a48a41149a0e2c9044e8bb0",
@@ -8403,12 +8422,12 @@
     },
     {
       "path": "port/patches/combat-a39-host-campaign-snapshots.patch",
-      "stage_directory": "combat",
-      "sha256": "4838ed146fb3fccef61e5e07931ffbea9a2c71b63a798dfd1eac1a42292e56f2",
+      "stage_directory": "",
+      "sha256": "48219729cd96597ae34d4f098b456b02b0bff6df47d70062a3592741d46f0032",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
-        "spawn.h",
-        "scriptablegameobj.h"
+        "combat/spawn.h",
+        "combat/scriptablegameobj.h"
       ]
     },
     {

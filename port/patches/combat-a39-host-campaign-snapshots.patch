@@ -1,13 +1,13 @@
 Host-only readback of queued effects and spawner state. No layout changes.
---- a/spawn.h
-+++ b/spawn.h
+--- a/combat/spawn.h
++++ b/combat/spawn.h
 @@ -139,0 +140,4 @@
 +#ifdef RENEGADE_HOST_ABI_TEST
 +	int Diagnostic_Spawn_Count() const { return SpawnCount; }
 +	bool Diagnostic_Enabled() const { return Enabled; }
 +#endif
---- a/scriptablegameobj.h
-+++ b/scriptablegameobj.h
+--- a/combat/scriptablegameobj.h
++++ b/combat/scriptablegameobj.h
 @@ -141,0 +142,4 @@
 +#ifdef RENEGADE_HOST_ABI_TEST
 +	int Diagnostic_Observer_Timers() const { return ObserverTimerList.Count(); }

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ddccafa2d8480432f3bee4bee6a0c66478dc0573d6603fe0c3f05b0a06eb2174",
-  "patch_count": 703,
+  "stage_script_sha256": "d69026477e7c9e69eff770d545240aee6c90222c250d47657ebf7d9918f3e425",
+  "patch_count": 705,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3190,6 +3190,16 @@
       "sha256": "a2443d0ea9cfa32f6ac6e1c77fa2256cb5b2263083928d1f7f233a365a923fa0"
     },
     {
+      "path": "port/patches/wwaudio-a39-reject-incomplete-reads.patch",
+      "stage_directory": "wwaudio",
+      "sha256": "af5b8cb3e62b80512140d012665fa79d08b9413968334dbe29148348bf50b84f"
+    },
+    {
+      "path": "port/patches/wwlib-a39-partial-archive-reads.patch",
+      "stage_directory": "wwlib",
+      "sha256": "805b0c109faf3025bac92fe0966bd074976f7b2c75d6b7f666caf4664e9f8268"
+    },
+    {
       "path": "port/patches/ww3d2-a36-effect-release.patch",
       "stage_directory": "ww3d2",
       "sha256": "fc30379b99449d08087b8ef3b8c6c718c762f4912a48a41149a0e2c9044e8bb0"
@@ -3431,8 +3441,8 @@
     },
     {
       "path": "port/patches/combat-a39-host-campaign-snapshots.patch",
-      "stage_directory": "combat",
-      "sha256": "4838ed146fb3fccef61e5e07931ffbea9a2c71b63a798dfd1eac1a42292e56f2"
+      "stage_directory": "",
+      "sha256": "48219729cd96597ae34d4f098b456b02b0bff6df47d70062a3592741d46f0032"
     },
     {
       "path": "port/patches/wwaudio-a35-cache-entry-lifetime.patch",
@@ -3520,5 +3530,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "baa92805bdb8035fae28d4f083fdfccc7eced6a17b7172db15ff96fd49d7c348"
+  "registry_sha256": "596d987d147939546907532221d34f8cdef46479bc551077ab6a5052997dbb15"
 }

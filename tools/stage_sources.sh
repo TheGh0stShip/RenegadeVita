@@ -1985,6 +1985,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwaudio" -p1 < "$rv_root/port/patches/wwaudio-a36-mixer-file-reads.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwaudio" -p1 < "$rv_root/port/patches/wwaudio-a39-reject-incomplete-reads.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwlib" -p1 < "$rv_root/port/patches/wwlib-a39-partial-archive-reads.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-effect-release.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-medium-gun.patch"
@@ -2215,7 +2219,7 @@ test "$(sha256sum "$rv_stage/combat/spawn.h" | cut -d' ' -f1)" = "d2f18ac79026a9
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-release-level-spawners.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-host-campaign-snapshots.patch"
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-host-campaign-snapshots.patch"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "6689a3f8cc1b824ae1e9a3aadc1af3c9457b568e194d30c0ac262362dfe70a42"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "e7e10ee7eb0f545ec4eef5be7fa978b4175c200fd7c998dd31e8d3dc1d4369a1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

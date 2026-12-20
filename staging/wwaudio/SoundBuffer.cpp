@@ -211,8 +211,9 @@ SoundBufferClass::Load_From_File (FileClass &file)
 	// A MIX read can outlast several output buffers. Keep file I/O and
 	// temporary storage private, then publish the complete state under
 	// the original recursive Miles lock.
-	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
-	const int length = file.Size ();
+	const bool already_open = file.Is_Open ();
+	const bool we_opened = !already_open && file.Open () == TRUE;
+	const int length = already_open || we_opened ? file.Size () : 0;
 	unsigned char *data = length > 0 ? new unsigned char[length] : NULL;
 	const bool retval = data != NULL && file.Read (data, length) == length;
 	if (!retval) {
@@ -226,7 +227,7 @@ SoundBufferClass::Load_From_File (FileClass &file)
 		Set_Filename (file.File_Name ());
 		m_Buffer = data;
 		m_Length = retval ? length : 0;
-		if (length > 0) Determine_Stats (m_Buffer, m_Length);
+		Determine_Stats (m_Buffer, m_Length);
 	}
 
 	// Close the file if necessary
@@ -359,17 +360,19 @@ StreamSoundBufferClass::Load_From_File (FileClass &file)
 	// A MIX read can outlast several output buffers. Keep file I/O and
 	// temporary storage private, then publish the complete state under
 	// the original recursive Miles lock.
-	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
-	const int length = file.Size ();
-	unsigned char buffer[4096] = { 0 };
-	file.Read (buffer, sizeof (buffer));
+	const bool already_open = file.Is_Open ();
+	const bool we_opened = !already_open && file.Open () == TRUE;
+	const int length = already_open || we_opened ? file.Size () : 0;
+	unsigned char buffer[4096];
+	const int header = length < static_cast<int>(sizeof (buffer)) ? length : static_cast<int>(sizeof (buffer));
+	const bool complete = header > 0 && file.Read (buffer, header) == header;
 
 	{
 		MMSLockClass lock;
 		Free_Buffer ();
 		Set_Filename (file.File_Name ());
-		m_Length = length;
-		Determine_Stats (buffer, sizeof (buffer));
+		m_Length = complete ? length : 0;
+		Determine_Stats (complete ? buffer : NULL, complete ? header : 0);
 	}
 
 	// Close the file if necessary
@@ -377,6 +380,6 @@ StreamSoundBufferClass::Load_From_File (FileClass &file)
 		file.Close ();
 	}
 
-	return true;
+	return complete;
 }
 

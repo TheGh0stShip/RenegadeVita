@@ -1,0 +1,32 @@
+Do not publish stale duration or cache an incomplete streamed header.
+The stream retains the full logical length and reads only the header window.
+--- a/SoundBuffer.cpp
++++ b/SoundBuffer.cpp
+@@ -214,2 +214,3 @@
+-	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
+-	const int length = file.Size ();
++	const bool already_open = file.Is_Open ();
++	const bool we_opened = !already_open && file.Open () == TRUE;
++	const int length = already_open || we_opened ? file.Size () : 0;
+@@ -229 +230 @@
+-		if (length > 0) Determine_Stats (m_Buffer, m_Length);
++		Determine_Stats (m_Buffer, m_Length);
+@@ -362,4 +363,6 @@
+-	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
+-	const int length = file.Size ();
+-	unsigned char buffer[4096] = { 0 };
+-	file.Read (buffer, sizeof (buffer));
++	const bool already_open = file.Is_Open ();
++	const bool we_opened = !already_open && file.Open () == TRUE;
++	const int length = already_open || we_opened ? file.Size () : 0;
++	unsigned char buffer[4096];
++	const int header = length < static_cast<int>(sizeof (buffer)) ? length : static_cast<int>(sizeof (buffer));
++	const bool complete = header > 0 && file.Read (buffer, header) == header;
+@@ -371,2 +374,2 @@
+-		m_Length = length;
+-		Determine_Stats (buffer, sizeof (buffer));
++		m_Length = complete ? length : 0;
++		Determine_Stats (complete ? buffer : NULL, complete ? header : 0);
+@@ -380 +383 @@
+-	return true;
++	return complete;

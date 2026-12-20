@@ -6,6 +6,7 @@
 #include "directinput.h"
 #include "dinput.h"
 #include "renegade_vita_bench_hooks.h"
+#include "renegade_vita_frame_profile.h"
 #include "renegade_vita_button_state_contract.h"
 #include "renegade_vita_input_contract.h"
 #include "renegade_vita_input_route.h"
@@ -181,6 +182,7 @@ uint32_t Frame_Delta_Microseconds()
 
 VitaTouchSample Sample_Touch_Port(int port, bool &sampling_initialized)
 {
+	RENEGADE_FRAME_PROFILE(port == SCE_TOUCH_PORT_FRONT ? "Input front touch" : "Input rear touch");
 	if (!sampling_initialized) {
 		sceTouchSetSamplingState(port, SCE_TOUCH_SAMPLING_STATE_START);
 		sampling_initialized = true;
@@ -589,7 +591,12 @@ void DirectInput::Read(void)
 			? g_keyboard.Advance(index, previous, pressed)
 			: RenegadeVitaInput::Advance_Button_State(previous, pressed));
 	};
-	if (!Captured || sceCtrlPeekBufferPositive(0, &controller, 1) <= 0) {
+	int controller_samples = 0;
+	if (Captured) {
+		RENEGADE_FRAME_PROFILE("Input controller");
+		controller_samples = sceCtrlPeekBufferPositive(0, &controller, 1);
+	}
+	if (controller_samples <= 0) {
 		// A lost controller/focus must not leave an original action logically
 		// held. Flush also clears UI virtual keys and analog deltas.
 		Flush();
@@ -600,6 +607,7 @@ void DirectInput::Read(void)
 	static const int s_is_vita_tv =
 		sceKernelGetModel() == SCE_KERNEL_MODEL_VITATV ? 1 : 0;
 	if (s_is_vita_tv) {
+		RENEGADE_FRAME_PROFILE("Input PSTV Ext2");
 		SceCtrlData extended = {};
 		if (sceCtrlPeekBufferPositiveExt2(0, &extended, 1) > 0) {
 			controller.buttons |= extended.buttons &

@@ -43,9 +43,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
    ordinary controls and no bridge input or live file transfers, then
    compare with diagnostics enabled. The development input path checks
    for command changes every 100 ms and its marker once per second when
-   enabled. Ordinary runs skip both. The profiler groups controller,
-   touch, development input and key transitions together. The specific
-   blocking call remains unknown. Separate input polling, storage,
+   enabled. Ordinary runs skip both. [Dev356](INPUT_AND_AUDIO.md) splits
+   controller, touch, development storage and key transition timings.
+   The specific blocking call remains unknown. Separate input polling, storage,
    game logic, GPU work and audio creation. M03 recorded 90,644 µs in
    sound creation on a 148,523 µs frame. Check M03, M02, M11 and M13 for
    starvation after startup. Profile the same locations before and after.

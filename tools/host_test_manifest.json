@@ -1158,7 +1158,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },
@@ -2135,7 +2135,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

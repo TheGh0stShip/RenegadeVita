@@ -39,17 +39,18 @@ static bool output_can_run() {
     return mixed;
 }
 struct FileClass {
-    bool opened = false, short_read = false;
-    int opens = 0, closes = 0, requested = 0;
+    bool opened = false, short_read = false, fail_open = false;
+    int opens = 0, closes = 0, requested = 0, length = 8;
     const char *File_Name() { return "test.wav"; }
     bool Is_Open() { return opened; }
-    int Open() { assert(output_can_run()); ++opens; opened = true; return 1; }
-    int Size() { assert(output_can_run()); return 8; }
+    int Open() { assert(output_can_run()); ++opens; return opened = !fail_open; }
+    int Size() { assert(opened && output_can_run()); return length; }
     int Read(unsigned char *p, int size) {
         assert(opened && output_can_run());
         requested = size;
-        int count = short_read ? 3 : 8;
-        std::memcpy(p, "12345678", count);
+        int count = short_read ? 3 : size;
+        assert(count<=size && count<=length);
+        for (int i=0;i<count;++i) p[i]="12345678"[i%8];
         return count;
     }
     void Close() { assert(output_can_run()); ++closes; opened = false; }
@@ -90,12 +91,25 @@ int main() {
         assert(!sample.Load_From_File(file));
         assert(!sample.m_Buffer && !sample.m_Length && sample.stats.empty());
         StreamSoundBufferClass stream;
+        assert(!stream.Load_From_File(file));
+        assert(!stream.m_Length && stream.stats.empty());
+        file.short_read = false;
         assert(stream.Load_From_File(file));
-        assert(!stream.m_Buffer && stream.m_Length == 8 && file.requested == 4096);
-        assert(stream.stats.size() == 4096 && !std::memcmp(stream.stats.data(), "123", 3));
-        for (unsigned i=3; i<4096; ++i) assert(stream.stats[i] == 0);
+        assert(!stream.m_Buffer && stream.m_Length == 8 && file.requested == 8);
+        assert(stream.stats.size() == 8 && !std::memcmp(stream.stats.data(), "12345678", 8));
+        file.length = 8192;
+        assert(stream.Load_From_File(file) && stream.m_Length == 8192);
+        assert(file.requested == 4096 && stream.stats.size() == 4096 && stream.stats.back() == '8');
+        file.short_read = true;
+        assert(!stream.Load_From_File(file) && !stream.m_Length && stream.stats.empty());
+        file.length = 0; file.requested = 0;
+        assert(!stream.Load_From_File(file) && !file.requested);
         assert(file.opened == already_open);
-        assert(file.opens == (already_open ? 0 : 3) && file.opens == file.closes);
+        assert(file.opens == (already_open ? 0 : 7) && file.opens == file.closes);
+        file.opened = false; file.fail_open = true; file.requested = 0;
+        assert(!stream.Load_From_File(file) && !stream.m_Length && stream.stats.empty());
+        assert(!sample.Load_From_File(file) && !sample.m_Length && sample.stats.empty());
+        assert(!file.requested && !file.opened);
     }
 }
 """
@@ -160,7 +174,7 @@ int main() {
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             replay_to_patch(root, 'wwaudio', ('SoundBuffer.cpp',),
-                            'wwaudio-a36-mixer-file-reads.patch')
+                            'wwaudio-a39-reject-incomplete-reads.patch')
             source = (root / 'SoundBuffer.cpp').read_text(encoding='latin1')
             cpp = root / 'audio-read.cpp'
             cpp.write_text('\n'.join([FIXTURE, *loaders(source), CHECK]))

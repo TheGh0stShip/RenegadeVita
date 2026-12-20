@@ -1,0 +1,15 @@
+Retain the completed prefix of a split read. Return the actual count on a
+stdio error instead of retrying a failed read with no progress.
+--- a/rawfile.cpp
++++ b/rawfile.cpp
+@@ -652,4 +652,6 @@
+-			readok=TRUE;
+-			bytesread=fread(buffer,1,size,Handle);
+-			if ((bytesread == 0)&&( ! feof(Handle)))
+-				readok=ferror(Handle);
++			bytesread = fread(static_cast<unsigned char *>(buffer) + total, 1, size, Handle);
++			if (bytesread < size && ferror(Handle)) {
++				total += bytesread;
++				Error(GetLastError(), false, Filename);
++				break;
++			}

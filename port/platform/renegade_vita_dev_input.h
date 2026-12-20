@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "vita_runtime_log.h"
+#include "renegade_vita_frame_profile.h"
 
 namespace RenegadeVitaDevInput {
 
@@ -43,6 +44,7 @@ inline State &Get_State()
 
 inline int Read_Text(const char *path, char *text, unsigned capacity)
 {
+	RENEGADE_FRAME_PROFILE("Input file read");
 	const SceUID file = sceIoOpen(path, SCE_O_RDONLY, 0);
 	if (file < 0) return -1;
 	const int bytes = sceIoRead(file, text, capacity - 1U);
@@ -54,6 +56,7 @@ inline int Read_Text(const char *path, char *text, unsigned capacity)
 
 inline bool Write_Text(const char *path, const char *text)
 {
+	RENEGADE_FRAME_PROFILE("Input file write");
 	const SceUID file = sceIoOpen(path, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0666);
 	if (file < 0) return false;
 	const unsigned length = static_cast<unsigned>(strlen(text));
@@ -87,6 +90,7 @@ inline bool Same_Time(const SceDateTime &left, const SceDateTime &right)
 
 inline bool Command_File_Changed(State &state)
 {
+	RENEGADE_FRAME_PROFILE("Input file stat");
 	SceIoStat status = {};
 	if (sceIoGetstat(kCommand, &status) < 0) {
 		state.command_stat_valid = false;
@@ -130,7 +134,7 @@ inline void Initialize(bool route_passthrough)
 	if (!Write_Text(kSession, text)) return;
 	state.enabled = true;
 	Vita_Append_A22_Runtime_Breadcrumb("dev-input",
-		"local channel enabled token=%016llx max_hold_ms=3000 poll_hz=20 original_controller_owner=1 benchmark_eligible=0",
+		"local channel enabled token=%016llx max_hold_ms=3000 poll_hz=10 original_controller_owner=1 benchmark_eligible=0",
 		static_cast<unsigned long long>(state.token));
 }
 
@@ -138,24 +142,25 @@ inline void Apply(SceCtrlData &controller)
 {
 	State &state = Get_State();
 	if (!state.enabled) return; // No polling or clock calls in ordinary builds/runs.
+	RENEGADE_FRAME_PROFILE("Input dev");
 	const uint64_t now = sceKernelGetProcessTimeWide();
 	if ((controller.buttons & SCE_CTRL_START) != 0U) {
 		Shutdown(); // Physical abort always wins; original runtime still sees START.
 		return;
 	}
-	if (now >= state.next_enable_check) {
+	const bool check_marker = now >= state.next_enable_check;
+	const bool poll = now >= state.next_poll;
+	if (check_marker) {
 		state.next_enable_check = now + 1000000U;
 		if (!Marker_Enabled()) { Shutdown(); return; }
 	}
-	if (state.active && now >= state.expires) {
-		state.active = false;
-		Write_Ack("RELEASED");
-	}
-	if (now >= state.next_poll) {
-		state.next_poll = now + 100000U;
-		if (!Command_File_Changed(state)) return;
+	// Polling selects a new command. An unchanged file must not drop the
+	// current hold for one frame and generate another button edge.
+	if (poll) state.next_poll = now + 100000U;
+	if (poll && Command_File_Changed(state)) {
 		char text[192];
 		const int length = Read_Text(kCommand, text, sizeof(text));
+		if (length < 0) state.command_stat_valid = false;
 		unsigned long long token = 0;
 		unsigned sequence = 0, buttons = 0, lx = 0, ly = 0, rx = 0, ry = 0, hold = 0;
 		int consumed = 0;
@@ -183,6 +188,14 @@ inline void Apply(SceCtrlData &controller)
 		}
 	}
 	if (!state.active) return;
+	// Storage can complete after the hold deadline. Never apply a stale
+	// sample after a slow stat, marker check or acknowledgement.
+	const uint64_t sample_time = poll || check_marker ? sceKernelGetProcessTimeWide() : now;
+	if (sample_time >= state.expires) {
+		state.active = false;
+		Write_Ack("RELEASED");
+		return;
+	}
 	controller.buttons |= state.buttons;
 	if (state.lx != 128U) controller.lx = state.lx;
 	if (state.ly != 128U) controller.ly = state.ly;

@@ -5,6 +5,7 @@
 // controls do not pull a second desktop message loop into the port.
 
 #include "a4_frontend_lifecycle_boundary.h"
+#include "renegade_vita_frame_profile.h"
 #include "a31_client_connect_boundary.h"
 #include "a31_demo_ending.h"
 
@@ -481,6 +482,7 @@ void A4_Frontend_Record_Bink_Skip(const char *filename)
 
 void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 {
+	RENEGADE_FRAME_PROFILE("Input WWUI keys");
 	static const int keys[] = {
 		VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_RETURN, VK_SPACE,
 		VK_ESCAPE, VK_TAB, VK_F6

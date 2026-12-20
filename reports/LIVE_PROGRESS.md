@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev356 · 2026-12-19
+
+Dev356 passed 222 focused checks, 570 primary tests with one skip,
+33 supplemental checks, 699 ARM steps and Vita3K install readback.
+Twelve fresh sanitized M13 and M03 host cycles reported zero decode
+failures. M01, M03 and M11 host asset traces found the same two absent
+Visceroid sounds. [Trace and reproduction results](campaign/INPUT_AND_AUDIO.md).
+No physical deployment or measured FPS change.
+
 ## Dev355 · 2026-12-19
 
 Dev355 passed 99 focused tests and 699 ARM steps. Vita3K verified the

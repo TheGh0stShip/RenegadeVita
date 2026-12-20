@@ -649,10 +649,12 @@ int RawFileClass::Read(void * buffer, int size)
 		int readok=TRUE;
 
 		#ifdef _UNIX
-			readok=TRUE;
-			bytesread=fread(buffer,1,size,Handle);
-			if ((bytesread == 0)&&( ! feof(Handle)))
-				readok=ferror(Handle);
+			bytesread = fread(static_cast<unsigned char *>(buffer) + total, 1, size, Handle);
+			if (bytesread < size && ferror(Handle)) {
+				total += bytesread;
+				Error(GetLastError(), false, Filename);
+				break;
+			}
 		#else
 			readok=ReadFile(Handle, buffer, size, &(unsigned long&)bytesread, NULL);
 		#endif

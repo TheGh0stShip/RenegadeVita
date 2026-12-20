@@ -274,6 +274,91 @@ int main(int argc, char **argv)
 
 
 class FrameProfileHostTests(unittest.TestCase):
+    def test_development_hold_across_storage_polls(self):
+        with tempfile.TemporaryDirectory(prefix="input-poll-") as tmp:
+            folder = Path(tmp)
+            for header in ("psp2/ctrl.h", "psp2/kernel/processmgr.h", "psp2/io/fcntl.h",
+                           "psp2/io/stat.h", "psp2/rtc.h", "vita_runtime_log.h"):
+                path = folder / header
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            binary = folder / "poll"
+            source = r"""
+#include <cassert>
+#include <cstdint>
+#include <cstring>
+using SceUID = int;
+using SceOff = long long;
+struct SceDateTime { unsigned year, month, day, hour, minute, second, microsecond; };
+struct SceIoStat { SceOff st_size; SceDateTime st_mtime; };
+struct SceRtcTick { uint64_t tick; };
+struct SceCtrlData { unsigned buttons=0; unsigned char lx=128,ly=128,rx=128,ry=128; };
+enum { SCE_CTRL_START=8, SCE_O_RDONLY=1, SCE_O_WRONLY=2, SCE_O_CREAT=4, SCE_O_TRUNC=8 };
+uint64_t clock_us, stat_delay;
+int clocks, stats, reads, writes;
+bool marker=true, fail_read=false;
+uint64_t sceKernelGetProcessTimeWide(){ ++clocks; return clock_us; }
+int sceRtcGetCurrentTick(SceRtcTick*) { return -1; }
+int sceIoOpen(const char *path, int flags, int) {
+    if (flags != SCE_O_RDONLY) return 1;
+    return strstr(path,"enable") ? (marker ? 2 : -1) : 3;
+}
+int sceIoRead(int fd, char *out, unsigned size) {
+    if (fd==3) { ++reads; if (fail_read) return -1; }
+    const char *text=fd==2 ? "RVDEV1\n" : "RVDEV1 1 1 16 255 128 128 128 2000\n";
+    assert(strlen(text)<size);
+    memcpy(out,text,strlen(text));
+    return strlen(text);
+}
+int sceIoGetstat(const char *, SceIoStat *info) {
+    ++stats; clock_us+=stat_delay; info->st_size=40; return 0;
+}
+int sceIoWrite(int, const char *, unsigned n){ ++writes; return n; }
+int sceIoClose(int){ return 0; }
+int sceIoRemove(const char*){ return 0; }
+int Vita_Append_A22_Runtime_Breadcrumb(const char*, const char*, ...){ return 0; }
+#include "renegade_vita_dev_input.h"
+using namespace RenegadeVitaDevInput;
+SceCtrlData read_pad(unsigned buttons=0) {
+    SceCtrlData pad;
+    pad.buttons=buttons;
+    pad.ry=75;
+    Apply(pad);
+    assert(pad.ry==75);
+    return pad;
+}
+int main() {
+    read_pad();
+    assert(!clocks && !stats && !reads && !writes);
+    auto &s=Get_State();
+    s.enabled=true; s.token=1;
+    for(unsigned frame=0;frame<120;++frame) {
+        clock_us=uint64_t(frame)*1000000/60;
+        auto pad=read_pad(32);
+        assert(pad.buttons==48 && pad.lx==255);
+    }
+    assert(stats==20 && reads==1 && writes==1);
+    clock_us=2000000;
+    assert(read_pad(32).buttons==32 && !s.active && writes==2);
+    s.active=true; s.expires=clock_us+150000;
+    clock_us+=100000; stat_delay=80000;
+    assert(read_pad().buttons==0 && !s.active && writes==3);
+    s.active=true; s.expires=clock_us+3000000;
+    assert(read_pad(SCE_CTRL_START).buttons==SCE_CTRL_START && !s.enabled);
+    s.enabled=s.active=true; s.expires=clock_us+3000000; marker=false;
+    assert(read_pad().buttons==0 && !s.enabled);
+    marker=true; s.enabled=true; s.token=1; stat_delay=0; fail_read=true;
+    assert(read_pad().buttons==0 && !s.command_stat_valid);
+    clock_us+=100000; fail_read=false;
+    assert(read_pad().buttons==16 && s.active && reads==3);
+}
+"""
+            subprocess.run(["g++", "-std=c++17", "-O1", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-I", folder, "-I", PROFILE_INCLUDE,
+                            "-I", ROOT / "port/platform", "-x", "c++", "-", "-o", binary],
+                           input=source, text=True, check=True)
+            subprocess.run([binary], check=True, timeout=10)
+
     def _run(self, mode):
         compiler = shutil.which("g++")
         if compiler is None:

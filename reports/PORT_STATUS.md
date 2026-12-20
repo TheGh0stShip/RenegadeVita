@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev356 · 2026-12-19
+
+[Dev356](campaign/INPUT_AND_AUDIO.md) preserves completed bytes across
+split archive reads, rejects incomplete WWAudio stream headers and keeps
+development controls held through unchanged polls. Input profiling now
+separates controller, touch, development I/O and WWUI. Vita3K verified
+the package. M13's physical hitch and audio starvation remain open.
+
 ## Dev355 · 2026-12-19
 
 [Dev355](campaign/M11_READINESS.md) restores the first-floor Obelisk

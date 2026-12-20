@@ -6676,11 +6676,14 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
 			bool opening_music_pending = false;
-			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M13.mix") &&
+			if (IS_MISSION && !multiplayer_client &&
 				!stricmp(load_source, selected_archive) && (Read_Level_Preload_Mode() & LEVEL_PRELOAD_SOUNDS) &&
 				!Level_Preload_Memory_Floor_Reached()) {
+				// AudioSaveLoad restores this name from the mission. Do not
+				// select a track or start playback on behalf of a script.
+				const char *track = audio->Get_Background_Music_Name();
 				const uint64_t begin = sceKernelGetProcessTimeWide();
-				const auto bytes = Renegade_Miles_Prepare_Opening_Stream("11-ambient beach.mp3");
+				const auto bytes = Renegade_Miles_Prepare_Opening_Stream(track);
 				opening_music_pending = bytes != 0;
 				A30_Vita_Log("A4 opening music: bytes=%u elapsed_us=%llu\n", unsigned(bytes),
 					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));

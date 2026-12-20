@@ -2990,6 +2990,10 @@ DECLARE_SCRIPT(M07_Captured_Civ_Resist, "")
 
 	bool poked;
 	bool freed;
+	// Logical sounds are transient. Only a restored timer should replay
+	// the rescue while listeners are still receiving the original call.
+	bool rescue_signal_live = false;
+	Vector3 rescue_origin{0, 0, 0};
 
 	
 
@@ -2999,6 +3003,7 @@ DECLARE_SCRIPT(M07_Captured_Civ_Resist, "")
 	{
 		SAVE_VARIABLE( poked, 1 );
 		SAVE_VARIABLE( freed, 2 );
+		SAVE_VARIABLE( rescue_origin, 3 );
 	}
 
 	void Created (GameObject * obj)
@@ -3016,13 +3021,27 @@ DECLARE_SCRIPT(M07_Captured_Civ_Resist, "")
 
 		if ((Commands->Is_A_Star(poker)) && (!poked) && (!freed))
 		{
-			Commands->Create_Logical_Sound(obj, M07_FREE_CIV_RESIST, Commands->Get_Position(obj), 40.0f);
+			rescue_origin = Commands->Get_Position(obj);
+			Signal_Rescue(obj);
 		}
+	}
+
+	void Signal_Rescue(GameObject *obj)
+	{
+		rescue_signal_live = true;
+		Commands->Create_Logical_Sound(obj, M07_FREE_CIV_RESIST, rescue_origin, 40.0f);
+		Commands->Start_Timer(obj, this, 0.5f, M07_FREE_CIV_RESIST);
+	}
+
+	void Timer_Expired(GameObject *obj, int timer)
+	{
+		if (timer == M07_FREE_CIV_RESIST && !rescue_signal_live)
+			Signal_Rescue(obj);
 	}
 
 	void Sound_Heard(GameObject * obj, const CombatSound &sound)
 	{
-		if (sound.Type == M07_FREE_CIV_RESIST)
+		if (sound.Type == M07_FREE_CIV_RESIST && !freed)
 		{
 			freed = true;
 			Commands->Enable_HUD_Pokable_Indicator( obj, false );

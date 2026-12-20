@@ -18,20 +18,8 @@ struct M01DetentionProbe : M04SabotageProbe {
 	}
 
 	static bool Use(SoldierGameObj *player, int id) {
-		auto *obj = GameObjManager::Find_ScriptableGameObj(id);
-		auto *target = obj ? obj->As_PhysicalGameObj() : nullptr;
-		if (!target || !target->Is_HUD_Pokable_Indicator_Enabled() || !player->Is_Control_Enabled())
-			return false;
-		Vector3 position;
-		target->Get_Position(&position);
-		player->Set_Position(position + Vector3(1, 0, 0));
-		HUDInfo::Set_Info_Object(target);
-		player->Set_Boolean_Control(ControlClass::BOOLEAN_ACTION);
-		player->Apply_Control();
-		player->Set_Boolean_Control(ControlClass::BOOLEAN_ACTION, false);
-		HUDInfo::Set_Info_Object(nullptr);
-		printf("a31.m01_use id=%d indicator=%d\n", id, target->Is_HUD_Pokable_Indicator_Enabled());
-		return id != 107809 || !target->Is_HUD_Pokable_Indicator_Enabled();
+		auto *target = Host_Use_Object(player, id);
+		return target && (id != 107809 || !target->Is_HUD_Pokable_Indicator_Enabled());
 	}
 
 	bool Step(unsigned cycle, unsigned frame) {

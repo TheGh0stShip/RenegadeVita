@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "f37ab7a7b5dc2851283d3aa3189b9e4b02c84dcca1cc47b00d6fac23dcaba096",
-  "patch_count": 712,
+  "stage_script_sha256": "08141a6cf1dd81558ff200922d8a567c3b964901cdcc87d159e4f0e642f11361",
+  "patch_count": 713,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3490,6 +3490,11 @@
       "sha256": "c743722ebc1767d2105e77c6af875dd343ee95f1be511c1925e46afe77667483"
     },
     {
+      "path": "port/patches/scripts-a35-m07-restore-resistance-signal.patch",
+      "stage_directory": "",
+      "sha256": "acc62916f79ee97d902caa5f85e3db6b7203f869b21151cd047a28a0999c1d4c"
+    },
+    {
       "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
       "stage_directory": "",
       "sha256": "2d2fd2f838dc3247c2f137d8e9cdf8ce6fed1b2d6a8e2ee51cb58bbc79311957"
@@ -3565,5 +3570,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "33ea0a05e44c19561767450c0c427430647f389640edb0f204d36c65c7a5be25"
+  "registry_sha256": "2c537d9aa61f68360d9a51942bac0d69dc224f02ee132d4401b7cb3ecdf1bbd4"
 }

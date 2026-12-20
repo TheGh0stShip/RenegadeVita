@@ -244,7 +244,25 @@ static bool Check_C4_View_Cache()
 #include "m10_base_probe.h"
 #include "m11_finale_probe.h"
 #include "m02_rooftop_probe.h"
+static PhysicalGameObj *Host_Use_Object(SoldierGameObj *player, int id) {
+	auto *obj = GameObjManager::Find_ScriptableGameObj(id);
+	auto *target = obj ? obj->As_PhysicalGameObj() : nullptr;
+	if (!target || !target->Is_HUD_Pokable_Indicator_Enabled() || !player->Is_Control_Enabled())
+		return nullptr;
+	Vector3 position;
+	target->Get_Position(&position);
+	player->Set_Position(position + Vector3(1, 0, 0));
+	HUDInfo::Set_Info_Object(target);
+	player->Set_Boolean_Control(ControlClass::BOOLEAN_ACTION);
+	player->Apply_Control();
+	player->Set_Boolean_Control(ControlClass::BOOLEAN_ACTION, false);
+	HUDInfo::Set_Info_Object(nullptr);
+	printf("a31.host_use id=%d indicator=%d\n", id, target->Is_HUD_Pokable_Indicator_Enabled());
+	return target;
+}
+
 #include "m01_detention_probe.h"
+#include "m07_resistance_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1538,6 +1556,9 @@ int main(int argc, char **argv)
 	if (chateau && (stricmp(requested_level_mix, "M06.mix") || campaign_auto ||
 		(m06_reload ? !campaign_resume : (!m06_escort && strcmp(chateau, "1")) || !campaign_handoff))) return 2;
 	const char *evac = getenv("A31_HOST_M07_EVAC");
+	const char *resistance = getenv("A31_HOST_M07_RESCUE");
+	if (resistance && (evac || campaign_auto || !campaign_resume || stricmp(requested_level_mix, "M07.mix") ||
+		(strcmp(resistance, "immediate") && strcmp(resistance, "delayed") && strcmp(resistance, "control")))) return 2;
 	const bool rope = evac && !strcmp(evac, "rope");
 	if (evac && (stricmp(requested_level_mix, "M07.mix") || campaign_auto ||
 		(rope ? !campaign_resume : strcmp(evac, "1") || (!campaign_resume && !campaign_handoff)))) return 2;
@@ -2722,8 +2743,15 @@ int main(int argc, char **argv)
 			};
 			bool player_missing = false;
 			bool first_frame_geometry = false;
+			M07ResistanceProbe fighters{HostReplayFrameMilliseconds, resistance};
+			if (resistance) target_frames = fighters.Frames(cycle);
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (resistance && !fighters.Step(cycle, complete_frames)) {
+					Print_Number("m07_rescue_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (run_pen && !detention.Step(cycle, complete_frames)) {
 					Print_Number("m01_pen_failure_frame", complete_frames);
 					passed = false;

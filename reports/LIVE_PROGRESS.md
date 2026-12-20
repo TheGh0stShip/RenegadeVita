@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev364 · 2026-12-19
+
+Dev364 restored M07 resistance recruitment across an interrupted
+logical sound. Nine rescue cases, one evacuation, nine M01 regressions,
+five host self-tests and 60 focused tests passed. The development build
+ran 570 primary tests with one skip, 33 supplemental tests and 699 ARM
+steps using the retained dev318 integrated validation log. Vita3K
+verified installation without launch. No hardware or public joins.
+
 ## Dev363 · 2026-12-19
 
 The [M01 detention save fix](campaign/M01_READINESS.md) passed

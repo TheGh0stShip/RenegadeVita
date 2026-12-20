@@ -1,0 +1,30 @@
+--- a/scripts/Mission07.cpp
++++ b/scripts/Mission07.cpp
+@@ -2992,0 +2993,4 @@
++	// Logical sounds are transient. Only a restored timer should replay
++	// the rescue while listeners are still receiving the original call.
++	bool rescue_signal_live = false;
++	Vector3 rescue_origin{0, 0, 0};
+@@ -3001,0 +3006 @@
++		SAVE_VARIABLE( rescue_origin, 3 );
+@@ -3019 +3024,2 @@
+-			Commands->Create_Logical_Sound(obj, M07_FREE_CIV_RESIST, Commands->Get_Position(obj), 40.0f);
++			rescue_origin = Commands->Get_Position(obj);
++			Signal_Rescue(obj);
+@@ -3022,0 +3029,13 @@
++	void Signal_Rescue(GameObject *obj)
++	{
++		rescue_signal_live = true;
++		Commands->Create_Logical_Sound(obj, M07_FREE_CIV_RESIST, rescue_origin, 40.0f);
++		Commands->Start_Timer(obj, this, 0.5f, M07_FREE_CIV_RESIST);
++	}
++
++	void Timer_Expired(GameObject *obj, int timer)
++	{
++		if (timer == M07_FREE_CIV_RESIST && !rescue_signal_live)
++			Signal_Rescue(obj);
++	}
++
+@@ -3025 +3044 @@
+-		if (sound.Type == M07_FREE_CIV_RESIST)
++		if (sound.Type == M07_FREE_CIV_RESIST && !freed)

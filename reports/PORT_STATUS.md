@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev364 · 2026-12-19
+
+[M07 resistance recruitment](campaign/M07_READINESS.md) survives an
+immediate host save after Use at 16, 33 and 50 ms. All nine assisted
+cases passed. Existing saves that already lost the signal require a
+pre-interaction save. Natural objective progression and physical
+acceptance remain open. Vita3K verified installation without launch.
+
 ## Dev363 · 2026-12-19
 
 [M01 detention](campaign/M01_READINESS.md) now recovers a logical

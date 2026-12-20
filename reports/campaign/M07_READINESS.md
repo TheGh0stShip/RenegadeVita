@@ -1,5 +1,42 @@
 # M07 campaign readiness
 
+## Dev364 resistance rescue · 2026-12-19
+
+A save immediately after using captive 100751 could interrupt logical
+sound 7044 before both soldiers heard it. The script now saves the signal
+origin. A half-second timer repeats the original 40-unit call only when
+restored before expiry. Each recipient's persisted freed flag prevents
+duplicate weapons, movement orders and custom events. The timer belongs
+to the original actor. Older saves made after a missed signal do not
+contain it. Use a save from before the interaction in that case.
+
+The assisted host test approaches at 3.52 seconds and uses the original
+soldier action at 4 seconds. It checks for two live neutral captives with
+interaction enabled before use. After restoration it watches for each
+fighter to be alive, on GDI, equipped with Weapon_Chaingun_Ai and no
+longer interactive within one second. Subsequent combat can kill them.
+
+| Simulation step | Previous script, immediate reload | Dev364, immediate reload | Dev364, one-second delay | Dev364, no interaction |
+| --- | --- | --- | --- | --- |
+| 16 ms | 100751 only | Both | Both | Neither |
+| 33 ms | Neither | Both | Both | Neither |
+| 50 ms | 115842 only | Both | Both | Neither |
+
+Use M07.mix CAMPAIGN_RESUME with A31_HOST_M07_RESCUE set to immediate,
+delayed or control and A31_HOST_REPLAY_FRAME_MS set as above. The previous
+script passed all controls and the delayed 16 and 33 ms cases. At 50 ms
+both joined before saving but 100751 was absent or dead at reload. Its
+cause is undetermined. In the separate instrumented trial each actor's
+handler ran once per interaction across six runs.
+
+Local sanitizer evidence is in dev364-before-232716 and dev364-rescue-232634.
+The corrected runtime SHA-256 is
+`34199c690fec59699a1cb5407156ead40c2830cfe45d90f7b4f58a71cddf8a03`.
+The M07 rope route also passed in dev364-rope-232821. Verify recruitment
+in a natural encounter with objective 705 active, including interaction
+with the other captive, combat deaths and a cold save reload on Vita.
+These tests establish neither objective completion nor hardware acceptance.
+
 ## Dev360 window troop investigation · 2026-12-19
 
 The installed M07.mix contains no literal x7c_wintroops reference,

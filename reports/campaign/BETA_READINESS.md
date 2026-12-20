@@ -36,6 +36,13 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev364 M07 resistance rescue
+
+The old script lost one or both recruits after all three immediate
+host reloads. The [fixed rescue](M07_READINESS.md) passed nine assisted
+cases, including delayed saves and no interaction. Validate the full
+objective and the subsequent encounter on hardware.
+
 ## Dev363 M01 save recovery
 
 [Detention gate testing](M01_READINESS.md) reproduced a mission stall
@@ -193,7 +200,7 @@ supplement the full retail sequence audit for each map.
 | [M04](M04_READINESS.md) | Prisoners, medlab conversation, rescue, loss, retry and exit |
 | [M05](M05_READINESS.md) | Town encounters, cathedral defenders, squad survival and extraction |
 | [M06](M06_READINESS.md) | Sydney's full escort under fire, movement triggers, failure and recovery |
-| [M07](M07_READINESS.md) | Hotwire, SAMs, rope attachment across reload and evacuation |
+| [M07](M07_READINESS.md) | Resistance recruitment across reload, Hotwire, SAMs, rope attachment and evacuation |
 | [M08](M08_READINESS.md) | Capture, pistol and inventory reset, boss phases and victory |
 | [M09](M09_READINESS.md) | Save with Möbius following, revisit keycard gate, reach surface and evacuate |
 | [M10](M10_READINESS.md) | Obtain key from carrier, use consoles, destroy targets, acquire ion cannon and enter M11 |

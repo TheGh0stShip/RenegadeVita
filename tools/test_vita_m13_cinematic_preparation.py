@@ -74,6 +74,14 @@ def test_m01_finale_assets_are_prepared_during_loading():
     assert '"o_crate_sm"' in m01_block
     assert "Parse_Cinematic_Play_Animation_Name(line, animation)" in text
     assert "Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory);" in text
+    scan = text.split("Warm_Level_Cinematic_Preset_Models(", 1)[1].split("return flyovers;", 1)[0]
+    assert "Add_Tutorial_Prewarm_Model_File(prototypes, model.Peek_Buffer())" in scan
+    for owner in ("weapon", "secondary"):
+        for field in ("Model", "BackModel"):
+            assert f"Add_Tutorial_Prewarm_Model_File(prototypes, {owner}->{field}.Peek_Buffer())" in scan
+    assert scan.count("A35_Vita_Warm_Render_Obj(") == 1
+    assert "A35_Vita_Warm_Render_Obj(prototypes[i].c_str())" in scan
+    assert "flyovers.push_back(static_cast<const VehicleGameObjDef *>(definition))" in scan
 
 
 def test_m01_referenced_textures_prepare_before_first_world_frame():
@@ -314,6 +322,9 @@ def test_m01_first_beach_cinematic_uses_fresh_volatile_render_objects():
 
 
 class RuntimeInstrumentationContracts(unittest.TestCase):
+    def test_campaign_cinematic_model_names_and_flyovers(self):
+        test_m01_finale_assets_are_prepared_during_loading()
+
     def test_raw_animation_samplers_use_portable_lower_key(self):
         text = (ROOT / "staging" / "ww3d2" / "hrawanim.cpp").read_text(encoding="utf-8")
         self.assertEqual(text.count("int frame0 = Raw_Anim_Frame_Floor(frame);"), 3)

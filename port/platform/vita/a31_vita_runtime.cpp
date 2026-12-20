@@ -3916,6 +3916,8 @@ static bool Parse_Cinematic_Play_Animation_Name(const std::string &raw_line,
 	return false;
 }
 
+static void Add_Tutorial_Prewarm_Model_File(std::vector<std::string> &names, const char *filename);
+
 // Dev236 physical M13: the first Create_Real_Object of each new soldier
 // preset in an authored cinematic cost 0.2-0.6 s inside one frame (for
 // example Nod_minigunner_2sf, gdi_rocketsoldier_0, GDI_Engineer_0,
@@ -3925,7 +3927,7 @@ static bool Parse_Cinematic_Play_Animation_Name(const std::string &raw_line,
 // loading screen creates and releases each referenced soldier/vehicle
 // model once. The asset manager keeps the prototype; game objects are not
 // created, and script, timing and spawn behaviour are unchanged.
-void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
+static std::vector<const VehicleGameObjDef *> Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 	const char *archive, FileFactoryClass &root_factory)
 {
 	char path[112];
@@ -3934,7 +3936,7 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 	DynamicVectorClass<StringClass> names;
 	if (!level_factory.Is_Valid() || !level_factory.Build_Filename_List(names)) {
 		A30_Vita_Log("A4 cinematic preset preparation: archive=%s listed=0\n", archive);
-		return;
+		return {};
 	}
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	std::vector<std::string> presets;
@@ -4010,6 +4012,8 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 	// prepare so optional warming never starves the first spawned frames.
 	const uint64_t free_memory_floor = 24ULL * 1024ULL * 1024ULL;
 	bool memory_floor_reached = false;
+	std::vector<const VehicleGameObjDef *> flyovers;
+	std::vector<std::string> prototypes;
 	for (const std::string &preset : presets) {
 		RenegadeVitaRenderer::BackendMemoryStatistics memory = {};
 		if (RenegadeVitaRenderer::Query_Backend_Memory(memory) &&
@@ -4026,6 +4030,12 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 				preset.c_str(), static_cast<unsigned>(class_id));
 			continue;
 		}
+		// Script-created aircraft do not exist in the placed vehicle list yet.
+		if (class_id == CLASSID_GAME_OBJECT_DEF_VEHICLE && !stricmp(archive, "M01.mix") &&
+			(!stricmp(preset.c_str(), "GDI_Transport_Helicopter_Flyover") ||
+			 !stricmp(preset.c_str(), "Nod_Transport_Helicopter_Flyover") ||
+			 !stricmp(preset.c_str(), "Nod_Apache_Flyover")))
+			flyovers.push_back(static_cast<const VehicleGameObjDef *>(definition));
 		const PhysicalGameObjDef *object_definition =
 			static_cast<const PhysicalGameObjDef *>(definition);
 		DefinitionClass *phys_definition = DefinitionMgrClass::Find_Definition(
@@ -4037,7 +4047,9 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 		const StringClass &model =
 			static_cast<PhysDefClass *>(phys_definition)->Get_Model_Name();
 		if (model.Is_Empty()) continue;
-		if (A35_Vita_Warm_Render_Obj(model.Peek_Buffer())) ++warmed;
+		// PhysClass::Init resolves authored paths to WW3D prototype names.
+		const size_t first = prototypes.size();
+		Add_Tutorial_Prewarm_Model_File(prototypes, model.Peek_Buffer());
 		// Soldier and vehicle definitions are ArmedGameObjDefs. Their primary
 		// weapon's third-person and back models load on the same first spawn.
 		// The secondary weapon is warmed too, skipping models the primary
@@ -4047,28 +4059,21 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 		const WeaponDefinitionClass *weapon = WeaponManager::Find_Weapon_Definition(
 			armed_definition->Get_Weapon_Def_ID());
 		if (weapon != NULL) {
-			if (!weapon->Model.Is_Empty() &&
-				A35_Vita_Warm_Render_Obj(weapon->Model.Peek_Buffer())) ++warmed;
-			if (!weapon->BackModel.Is_Empty() &&
-				A35_Vita_Warm_Render_Obj(weapon->BackModel.Peek_Buffer())) ++warmed;
+			Add_Tutorial_Prewarm_Model_File(prototypes, weapon->Model.Peek_Buffer());
+			Add_Tutorial_Prewarm_Model_File(prototypes, weapon->BackModel.Peek_Buffer());
 		}
 		const WeaponDefinitionClass *secondary = WeaponManager::Find_Weapon_Definition(
 			armed_definition->Get_Secondary_Weapon_Def_ID());
 		if (secondary != NULL && secondary != weapon) {
-			const StringClass *secondary_models[2] = { &secondary->Model, &secondary->BackModel };
-			for (const StringClass *secondary_model : secondary_models) {
-				if (secondary_model->Is_Empty()) continue;
-				const char *name = secondary_model->Peek_Buffer();
-				if (weapon != NULL &&
-					((!weapon->Model.Is_Empty() &&
-						strcasecmp(name, weapon->Model.Peek_Buffer()) == 0) ||
-					(!weapon->BackModel.Is_Empty() &&
-						strcasecmp(name, weapon->BackModel.Peek_Buffer()) == 0))) continue;
-				if (secondary_model == &secondary->BackModel &&
-					!secondary->Model.Is_Empty() &&
-					strcasecmp(name, secondary->Model.Peek_Buffer()) == 0) continue;
-				if (A35_Vita_Warm_Render_Obj(name)) ++warmed;
+			Add_Tutorial_Prewarm_Model_File(prototypes, secondary->Model.Peek_Buffer());
+			Add_Tutorial_Prewarm_Model_File(prototypes, secondary->BackModel.Peek_Buffer());
+		}
+		for (size_t i = first; i < prototypes.size(); ++i) {
+			if (RenegadeVitaRenderer::Query_Backend_Memory(memory) && memory.all_free < free_memory_floor) {
+				memory_floor_reached = true;
+				break;
 			}
+			if (A35_Vita_Warm_Render_Obj(prototypes[i].c_str())) ++warmed;
 		}
 		presenter.Render_Original_Progress("after_cinematic_preset_prepare");
 	}
@@ -4111,6 +4116,7 @@ void Warm_Level_Cinematic_Preset_Models(A31VitaLoadingPresenter &presenter,
 		archive, scripts, static_cast<unsigned>(presets.size()), warmed,
 		memory_floor_reached ? 1U : 0U,
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us));
+	return flyovers;
 }
 
 // Generalized from the Dev150-157 M13 preparation. Every placed object's
@@ -4494,7 +4500,8 @@ static void Warm_M13_Prototypes()
 // a cache hit. Also seed WWAudio's filename cache for small resident sounds
 // without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
-	bool fresh_m13, A35VehicleWaves *vehicles, A31AudioFileFactoryClass *sounds)
+	bool fresh_m13, A35VehicleWaves *vehicles, A31AudioFileFactoryClass *sounds,
+	const std::vector<const VehicleGameObjDef *> *flyovers)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -4559,7 +4566,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 			}
 			++vehicle_attempts;
 			return true;
-		});
+		}, flyovers);
 		A30_Vita_Log("A4 %s vehicle waves attempted=%u prepared=%u bytes=%u total_source_bytes=%u\n",
 			label, vehicle_attempts, vehicles->Count(), bytes, source_bytes + bytes);
 	}
@@ -4737,7 +4744,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		owner != NULL ? owner : "(none)", archive, campaign ? 1 : 0);
 	// Persist FFP program keys first used since the last loading screen.
 	RenegadeVitaFfpProgramWarm::Record_Resident_Keys("level-prepare");
-	Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory);
+	const auto flyovers = Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory);
 	// Dev155-157 measured retained aggregate/HLOD templates and the M13 intro
 	// set remain hand-selected: generic per-instance retention is unmeasured.
 	if (m13) {
@@ -4953,7 +4960,8 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
-			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr, sounds);
+			campaign && (m01 || !stricmp(archive, "M03.mix")) ? vehicles : nullptr, sounds,
+			m01 ? &flyovers : nullptr);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (campaign && (m13 || m01) && sounds && _TheFileFactory)
 			Warm_Footsteps(sounds->steps, label);

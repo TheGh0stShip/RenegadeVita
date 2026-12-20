@@ -9,6 +9,7 @@
 #include <cstring>
 #include <initializer_list>
 #include <new>
+#include <vector>
 
 // Hold the original MIX bytes until WWAudio's first filename request.
 // Do not create a voice or populate WWAudio's shared 2D/3D cache early.
@@ -63,15 +64,14 @@ public:
 	}
 
 	template<class CanRead>
-	unsigned Prepare(FileFactoryClass &factory, unsigned budget, CanRead can_read) {
+	unsigned Prepare(FileFactoryClass &factory, unsigned budget, CanRead can_read,
+		const std::vector<const VehicleGameObjDef *> *flyovers = nullptr) {
 		Clear();
 		unsigned used = 0, attempts = 0;
-		for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
-			auto *vehicle = node->Data()->As_VehicleGameObj();
-			if (!vehicle) continue;
+		auto visit = [&](const VehicleGameObjDef &vehicle) {
 			for (int state : {ENGINE_SOUND_STATE_STARTING, ENGINE_SOUND_STATE_RUNNING}) {
-				if (count == 4 || attempts >= 8 || budget - used < 12) return used;
-				int id = vehicle->Get_Definition().Get_Engine_Sound_ID(state);
+				if (count == 4 || attempts >= 8 || budget - used < 12) return false;
+				int id = vehicle.Get_Engine_Sound_ID(state);
 				auto *def = id ? DefinitionMgrClass::Find_Definition(id, false) : nullptr;
 				if (!def || def->Get_Class_ID() != CLASSID_SOUND) continue;
 				const auto &path = static_cast<AudibleSoundDefinitionClass *>(def)->Get_Filename();
@@ -79,7 +79,7 @@ public:
 				if (!name || std::strpbrk(name, "/:")) continue;
 				if (auto *slash = std::strrchr(name, '\\')) name = slash + 1;
 				if (!*name || std::strlen(name) >= 96 || Contains(name)) continue;
-				if (!can_read()) return used;
+				if (!can_read()) return false;
 				++attempts;
 				auto *file = factory.Get_File(name);
 				if (!file) continue;
@@ -100,6 +100,16 @@ public:
 					file->Close();
 				}
 				factory.Return_File(file);
+			}
+			return true;
+		};
+		if (flyovers) {
+			for (const auto *definition : *flyovers)
+				if (!visit(*definition)) break;
+		} else {
+			for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
+				auto *vehicle = node->Data()->As_VehicleGameObj();
+				if (vehicle && !visit(vehicle->Get_Definition())) break;
 			}
 		}
 		return used;

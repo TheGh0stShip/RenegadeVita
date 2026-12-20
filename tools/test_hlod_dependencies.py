@@ -1,4 +1,7 @@
+from pathlib import Path
 import struct
+import subprocess
+import tempfile
 import unittest
 
 from tools.audit_hlod_dependencies import declared_render_names, inspect_hlod
@@ -21,6 +24,60 @@ def hlod(arrays, count=1):
 
 
 class HlodDependencies(unittest.TestCase):
+    def test_original_sibling_load_and_fallback(self):
+        source = (Path(__file__).resolve().parents[1] /
+                  'staging/ww3d2/assetmgr.cpp').read_text()
+        create = source.split('WW3DAssetManager::Create_Render_Obj_For_LOD(', 1)[1]
+        body = create.split('bool loaded = false;', 1)[1].split(
+            'A35_Vita_Static_Load_Trace_Name("asset-load-on-demand-return"', 1)[0]
+        body = body.rsplit('#if defined(__vita__)', 1)[0]
+        probe = r'''
+#include <cassert>
+#include <cstring>
+#include <string>
+#define RENEGADE_VITA_PORT 1
+#define RENEGADE_VITA_M00_DEMO 0
+struct StringClass : std::string {
+    using std::string::string;
+    using std::string::operator=;
+    StringClass(const StringClass& other, bool) : std::string(other) {}
+    const char* Peek_Buffer() const { return c_str(); }
+};
+int primary, fallback;
+bool available, parent;
+bool Load_3D_Assets(const StringClass& file) {
+    if (file.find("..\\") == 0) { ++fallback; return parent; }
+    ++primary;
+    return available;
+}
+bool request(StringClass* parsed_file, const char* filename, bool mesh_name=true) {
+    bool already_parsed_without_prototype=false, loaded=false;
+''' + body + r'''
+    return loaded;
+}
+int main() {
+    StringClass first, second;
+    assert(!request(&first,"A.w3d"));
+    available=true;
+    assert(request(&first,"A.w3d"));
+    assert(!request(&first,"A.w3d"));
+    parent=true;
+    assert(request(&first,"A.w3d"));
+    assert(primary==2 && fallback==3);
+    assert(request(&second,"A.w3d"));
+    assert(request(&first,"A.w3d",false));
+    assert(request(nullptr,"A.w3d"));
+    assert(request(&first,"B.w3d"));
+    assert(request(&first,"A.w3d"));
+    assert(primary==7 && fallback==3);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / 'sibling'
+            subprocess.run(['c++', '-std=c++11', '-x', 'c++', '-', '-o', str(exe)],
+                           input=probe, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_other_prototype_header_names_keep_original_offsets(self):
         data=chunk(0x750,bytes(16)+name('RIG.HIDDEN',32))
         data+=chunk(0x741,chunk(1,bytes(8)+name('SHOCK',32)))

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "d69026477e7c9e69eff770d545240aee6c90222c250d47657ebf7d9918f3e425",
-  "patch_count": 705,
+  "stage_script_sha256": "0b68a6b97d258f630e3ed7a568fccdbda83bef5501a239f3664da802edd77666",
+  "patch_count": 706,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -2805,6 +2805,11 @@
       "sha256": "4816559bb7a7f31625398386c7ee2c6b06a267c0e0e3c78bd17225426208779f"
     },
     {
+      "path": "port/patches/ww3d2-a35-hlod-sibling-load.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "d480e45bf65796d3aac7d8f6543a48e9d9ee86730dc398007d101b60b298b043"
+    },
+    {
       "path": "port/patches/ww3d2-a36-dazzle-load-admission.patch",
       "stage_directory": "ww3d2",
       "sha256": "218dc08671cef1835c846b21d86fa6229065d096f0a2361cf2f809770b7a68d6"
@@ -3530,5 +3535,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "596d987d147939546907532221d34f8cdef46479bc551077ab6a5052997dbb15"
+  "registry_sha256": "a1e1ec665f7fb3291ae9c8ef421c005d15aa059fec7d8bec7dfe63edb31ae9bc"
 }

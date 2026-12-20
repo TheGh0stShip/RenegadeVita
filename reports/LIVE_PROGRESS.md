@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev357 · 2026-12-19
+
+The [campaign model loader](campaign/HLOD_SIBLING_LOAD.md) eliminated
+34 repeated M03 sniper parses in the host comparison. The native build
+passed 699 steps and Vita3K verified the install without launching.
+Sanitized host runs completed 24 cycles across all twelve maps.
+No physical device access.
+
 ## Campaign beta assessment · dev356
 
 [Steam re-audit](campaign/BETA_READINESS.md) found 21 unresolved bindings,

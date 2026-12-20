@@ -1634,6 +1634,15 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a36-campaign-catalog-reinit.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-asset-load-status.patch"
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = \
+	"ec194e5b225961ac5cc9220ed5e4eed0f1ab8caf7e4a185bf85301d3e35860ff"
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.h" | cut -d' ' -f1)" = \
+	"1eb29c09c3de730c32f911daeeda23d0217b6ac7fed9f1a0b0ae39bf0fe346a1"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
+	"7111f65623d13b37fc319065019bcb64f33bd08e38aa36a729dc248e5f3c6747"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-hlod-sibling-load.patch"
+echo "Applied: port/patches/ww3d2-a35-hlod-sibling-load.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-dazzle-load-admission.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

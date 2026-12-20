@@ -224,6 +224,7 @@ public:
 	** create me an instance of one of the prototype render objects
 	*/
 	virtual RenderObjClass *		Create_Render_Obj(const char * name);	
+	RenderObjClass * Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file);
 
 	/*
 	** query if there is a render object with the specified name

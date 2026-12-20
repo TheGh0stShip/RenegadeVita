@@ -1764,7 +1764,9 @@ int main(int argc, char **argv)
 					static_cast<int>(lod), particle_lod_max_screen_sizes[lod]);
 			}
 			Stage("ww3d_init");
-			ww3d_initialized = WW3D::Init(NULL, NULL, true) == WW3D_ERROR_OK;
+			// Match interactive Vita initialization. Lite mode omits DAZZLE.INI
+			// and turns authored vehicle lights into missing HLOD children.
+			ww3d_initialized = WW3D::Init(NULL, NULL, false) == WW3D_ERROR_OK;
 			if (!ww3d_initialized) { passed = false; break; }
 #if defined(RENEGADE_ORIGINAL_SORTING) && defined(RENEGADE_HOST_ABI_TEST)
 			const bool sorting_ready = Check_Original_Sorting_Renderer();

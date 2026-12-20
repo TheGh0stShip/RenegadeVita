@@ -50,6 +50,8 @@ class OriginalDazzleLifecycle(unittest.TestCase):
     def test_interactive_full_init_and_original_layer_owners(self):
         runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text()
         self.assertIn('WW3D::Init(NULL, NULL, false)', runtime)
+        host = (ROOT / 'tools/host_a30_definitions/a31_interactive_main.cpp').read_text()
+        self.assertIn('ww3d_initialized = WW3D::Init(NULL, NULL, false)', host)
         combat = (ROOT / 'staging/combat/combat.cpp').read_text()
         self.assertIn('DazzleLayer = new DazzleLayerClass;', combat)
         self.assertIn('dlayer->Render(COMBAT_CAMERA);', combat)

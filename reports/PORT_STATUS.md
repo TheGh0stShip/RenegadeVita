@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev357 · 2026-12-19
+
+[Dev357](campaign/HLOD_SIBLING_LOAD.md) avoids reparsing an already
+loaded model for missing sibling parts during one HLOD construction.
+Host interactive WW3D now loads vehicle light definitions as on Vita.
+All 12 campaign maps passed fresh sanitized host save and reload checks.
+Vita3K verified the installed SELF. Physical performance and natural
+mission completion remain open.
+
 ## Dev356 · 2026-12-19
 
 [Dev356](campaign/INPUT_AND_AUDIO.md) preserves completed bytes across

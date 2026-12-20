@@ -1137,13 +1137,21 @@ HLodClass::HLodClass(const HLodDefClass & def) :
 	WWASSERT(Value);
 
 	// Add Models to the ModelArrays
+	// Scoped to this construction so later mounts, retries and nested
+	// HLODs always get their own lookup state.
+	StringClass parsed_lod_file;
 	for (int ilod=0; ilod < def.LodCount; ilod++) {
 		
 		Lod[ilod].MaxScreenSize = def.Lod[ilod].MaxScreenSize;
 
 		for (int imodel=0; imodel < def.Lod[ilod].ModelCount; imodel++) {
 
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+			RenderObjClass * robj = WW3DAssetManager::Get_Instance()->Create_Render_Obj_For_LOD(
+				def.Lod[ilod].ModelName[imodel], &parsed_lod_file);
+#else
 			RenderObjClass * robj = WW3DAssetManager::Get_Instance()->Create_Render_Obj(def.Lod[ilod].ModelName[imodel]);
+#endif
 			int boneindex = def.Lod[ilod].BoneIndex[imodel];
 			if (robj != NULL) {
 				add_lod_model(ilod,robj,boneindex);

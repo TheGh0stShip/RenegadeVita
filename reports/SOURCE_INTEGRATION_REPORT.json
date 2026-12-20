@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev356",
+  "milestone": "A3.5-dev357",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 705,
-  "mechanically_patched_upstream_files": 755,
+  "patch_count": 706,
+  "mechanically_patched_upstream_files": 756,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1075,6 +1075,7 @@
     "Code/ww3d2/animatedsoundmgr.cpp",
     "Code/ww3d2/animobj.cpp",
     "Code/ww3d2/assetmgr.cpp",
+    "Code/ww3d2/assetmgr.h",
     "Code/ww3d2/assetstatus.cpp",
     "Code/ww3d2/boxrobj.cpp",
     "Code/ww3d2/collect.h",
@@ -7190,6 +7191,17 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "assetmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-hlod-sibling-load.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "d480e45bf65796d3aac7d8f6543a48e9d9ee86730dc398007d101b60b298b043",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetmgr.h",
+        "assetmgr.cpp",
+        "hlod.cpp"
       ]
     },
     {

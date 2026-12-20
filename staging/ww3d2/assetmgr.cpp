@@ -688,6 +688,11 @@ bool WW3DAssetManager::Load_Prototype(ChunkLoadClass & cload)
  *=============================================================================================*/
 RenderObjClass * WW3DAssetManager::Create_Render_Obj(const char * name)
 {
+	return Create_Render_Obj_For_LOD(name, NULL);
+}
+
+RenderObjClass * WW3DAssetManager::Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file)
+{
 	WWPROFILE( "WW3DAssetManager::Create_Render_Obj" );
 	WWMEMLOG(MEM_GEOMETRY);
 
@@ -736,7 +741,13 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj(const char * name)
 		if (!already_parsed_without_prototype)
 #endif
 		{
-			loaded = Load_3D_Assets(filename);
+			// A previous sibling may have just loaded this entire W3D. Parsing
+			// it again only encounters duplicate prototypes. Still try the
+			// original parent-directory fallback for an unresolved child.
+			if (!parsed_file || !mesh_name || strcmp(parsed_file->Peek_Buffer(), filename) != 0) {
+				loaded = Load_3D_Assets(filename);
+				if (loaded && parsed_file && mesh_name) *parsed_file = filename;
+			}
 			if (!loaded) {
 				StringClass new_filename(StringClass("..\\"), true);
 				new_filename += filename;

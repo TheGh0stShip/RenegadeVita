@@ -1,0 +1,34 @@
+--- a/assetmgr.h
++++ b/assetmgr.h
+@@ -226,0 +227 @@
++	RenderObjClass * Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file);
+--- a/assetmgr.cpp
++++ b/assetmgr.cpp
+@@ -690,0 +691,5 @@
++	return Create_Render_Obj_For_LOD(name, NULL);
++}
++
++RenderObjClass * WW3DAssetManager::Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file)
++{
+@@ -739 +744,7 @@
+-			loaded = Load_3D_Assets(filename);
++			// A previous sibling may have just loaded this entire W3D. Parsing
++			// it again only encounters duplicate prototypes. Still try the
++			// original parent-directory fallback for an unresolved child.
++			if (!parsed_file || !mesh_name || strcmp(parsed_file->Peek_Buffer(), filename) != 0) {
++				loaded = Load_3D_Assets(filename);
++				if (loaded && parsed_file && mesh_name) *parsed_file = filename;
++			}
+--- a/hlod.cpp
++++ b/hlod.cpp
+@@ -1139,0 +1140,3 @@
++	// Scoped to this construction so later mounts, retries and nested
++	// HLODs always get their own lookup state.
++	StringClass parsed_lod_file;
+@@ -1145,0 +1149,4 @@
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++			RenderObjClass * robj = WW3DAssetManager::Get_Instance()->Create_Render_Obj_For_LOD(
++				def.Lod[ilod].ModelName[imodel], &parsed_lod_file);
++#else
+@@ -1146,0 +1154 @@
++#endif

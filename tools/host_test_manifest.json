@@ -6,10 +6,10 @@
  "counts": {
   "modules": 327,
   "lanes": {
-   "pure": 184,
+   "pure": 183,
    "retail": 4,
    "artifact": 7,
-   "compiled": 45,
+   "compiled": 46,
    "sanitizer": 87,
    "device": 0
   },
@@ -20,7 +20,7 @@
    "unittest": 321
   },
   "tags": {
-   "compiles-host-c++": 132,
+   "compiles-host-c++": 133,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,7 +31,7 @@
    "needs-upstream": 47,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 184,
+   "pure-python": 183,
    "runs-build-script": 2,
    "sanitizer": 87,
    "sanitizer-optional": 13,
@@ -1190,11 +1190,13 @@
    "module": "tools.test_hlod_dependencies",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "compiled",
    "tags": [
-    "pure-python"
+    "compiles-host-c++"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++"
+   ]
   },
   "tools/test_host_save_tokens.py": {
    "module": "tools.test_host_save_tokens",

@@ -1,5 +1,12 @@
 # Live engineering progress
 
+## Campaign beta assessment · dev356
+
+[Steam re-audit](campaign/BETA_READINESS.md) found 21 unresolved bindings,
+two additional source calls and ten fewer persisted M09 bindings than the
+earlier audit. M04 and M09 retail outcomes remain unverified. Campaign
+beta remains open. No device access or server join.
+
 ## Dev356 · 2026-12-19
 
 Dev356 passed 222 focused checks, 570 primary tests with one skip,

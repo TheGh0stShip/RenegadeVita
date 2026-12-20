@@ -174,7 +174,7 @@ Kept unchanged.
 | `Create_Sound` names | 32 checked. 30 resolve to a definition with a present wave. 2 do not (see below). |
 | `Create_2D_Sound` names | 3 of 3 resolve |
 | Hard-coded `Find_Object`/`Trigger_Spawner` IDs | 119 checked. 8 are absent from the m04.ldd and m04.lsd bytes. |
-| `M04_ForeDeck_Reinforcement_03_JDG`, attached at `:5352` | No script by this name exists in the released source, so retail fails the same way. `Attach_Script` logs "Unable to create script" and continues (`staging/combat/scriptcommands.cpp:557`–`:571`). |
+| `M04_ForeDeck_Reinforcement_03_JDG`, attached at `:5352` | No registration found in the released source. The port logs an attachment failure. Compare the reinforcement's orders and movement with retail when spawner 100875 fires. |
 
 The 8 absent IDs are 100455 (look target at `:5328`) and 101127/128/130/132/
 133/134/136 (sub-bay battle-music zones at `:7598`–`:7608`). Each one reaches
@@ -270,7 +270,7 @@ the same way it does on the retail PC build.
    gather. Stand in zone 101194 with prisoner 3 (on Normal/Hard). Expect the
    `00-n048e` EVA line and then the mission-complete flow into M05.
 7. Collect the runtime log and check for "Unable to create script:
-   M04_ForeDeck_Reinforcement_03_JDG" (expected, and the same as retail), plus
+   M04_ForeDeck_Reinforcement_03_JDG" when the randomized branch runs, plus
    NULL-script-pointer lines for the 8 absent IDs (expected). There should be
    no audio decode failures other than `steam_med_pressure_01.wav`.
 
@@ -328,7 +328,7 @@ fixing it would change the original design.
 - Every `Attach_Script` literal in Mission04 exists with a matching parameter
   count, including `Test_Cinematic("X4A_MIDTRO.txt")`, with one exception:
   `M04_ForeDeck_Reinforcement_03_JDG` (`:5352`). That script is missing from
-  the released source, so retail fails the same way.
+  the released source. The retail outcome remains open.
 
 ### 2. Custom events, timers and Find_Object IDs
 

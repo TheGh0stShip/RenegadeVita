@@ -8,6 +8,36 @@ Practice and multiplayer experience. This is a proposed milestone within
 the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
+## Dev356 review against TT-patched Steam data
+
+The next campaign milestone is an ordinary M02 exit into M03 with the
+scientists rescued, control restored, progress saved and the next mission
+playable after a cold reload. Resolve the content hold before scheduling
+hardware play. Keep archived saves for reproduction and a separate fresh
+profile for the eventual full run.
+
+The host audits used the current Steam Data directory and dev356 staging.
+Keep the earlier reports intact until the hardware data set is reconciled.
+
+| Evidence | Finding | Action before beta |
+| --- | --- | --- |
+| [Script audit](SCRIPT_BINDING_CLOSURE.md) repeated on Steam | 21 unresolved bindings out of 7,667 and two additional source calls. M09 has 521 persisted bindings versus 531 previously. | Match the installed MIX versions. Trace M01 evacuation, M05 reinforcements, M07 window troops, M11 spawners and shared presets. Compare the [M04 mess hall](M04_READINESS.md) and [M09 entrance fight](M09_READINESS.md) with retail. |
+| [Asset audit](ASSET_CLOSURE.md) repeated on Steam | Both lookup models failed on the same 469 distinct name/category pairs across 12 missions. All 12 movies were located. | Trace reachable references, duplicate providers and actual playback. Inspect geometry and material state even when a texture resolves. |
+| [Frame analysis](INPUT_AND_AUDIO.md) | 14 of 15 dev326 frames lasting at least half a second were first frames. | Measure time to first controllable frame separately from live combat. Compare the M13 input stall with and without diagnostic activity. |
+
+These static counts cannot predict how many visible failures a player
+will encounter. The original-engine checks must cover each affected
+sequence in the [parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md)
+through both build paths. Keep the release blocked while coverage is unknown.
+
+Local outputs under `build/dev356-ci/beta/` from
+`python3 -m tools.audit_campaign_script_closure` and
+`python3 tools/audit_campaign_asset_closure.py` with the Steam Data path
+and default mission lists have these SHA-256 digests.
+
+- `script.json` — `1b23c43e62c5537c7853404069508e9808bf49dbd3cd79bbadb307bafae821af`
+- `assets.json` — `ef0283be101cf2174d80b397eb56346c29ef73d76fab2301af9875f29d07c6b6`
+
 ## What we can substantiate
 
 - [Dev269 on Vita](../DEV269_PHYSICAL_CAMPAIGN.md) finished M01 from a

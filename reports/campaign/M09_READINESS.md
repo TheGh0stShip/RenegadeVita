@@ -105,7 +105,7 @@ evac zone. This is retail behavior.
 | Placed definitions | All 986 placed object, spawner and physics definition IDs resolve. Factories present: powerup, simple, script zone, soldier, vehicle, damage zone, spawner. |
 | Lock 10 | Granted by `M09_Level10Key` zones (4617; 7 occurrences in level data). `M09_Lab_Powerup` (4186) grants it to NPCs. `M09_Havoc_Script` has no binding, so it does not need to run. |
 | Array bounds | Camera overrun already fixed (`port/patches/scripts-a35-m09-camera-bounds.patch`). `CRandom::Get_Int(min,max)` returns values in [min, max), so `exp_point[Get_Random_Int(0,5)]` (4271) and `ambients[Get_Random_Int(0,7)]` (4248) stay in bounds. The retail `Anim_num` values are 0,1,3,5,6,8, which fit `elevators[9]`. `target[10]` loop (4563) is in bounds. |
-| Unknown script name | `M09_Nod_Damage_Mod_1` (2225) is not declared anywhere. This is an authoring defect from the original source. `Attach_Script` logs it and returns null (`scriptcommands.cpp:551`). This is retail behavior and does not affect progression; left unchanged. |
+| Unknown script name | `M09_Entrance_Zone` requests undeclared `M09_Nod_Damage_Mod_1` for soldier 2000236. Soldiers 2000234 and 2000235 receive the registered `_10` variant. Compare health changes under NPC fire and player fire with retail before changing the third soldier's behavior. |
 
 ## Search-start hack (savegame.cpp Pre_Load_Game 327–331 / 357–361)
 
@@ -203,7 +203,7 @@ run. Detailed receipts stay under the ignored `build/m09audit/`.
   fewer values than its descriptor. Every `Attach_Script` call outside comments
   (45; two pass a formatted object id) matches its descriptor count, except `M09_Nod_Damage_Mod_1`
   (`Mission09.cpp:2227`), which is undeclared in the original source and
-  returns null without effect (retail behaviour).
+  fails to attach in the port. Its impact on the entrance fight remains open.
 
 ### 2. Events, timers and object IDs
 

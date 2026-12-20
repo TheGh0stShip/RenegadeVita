@@ -451,6 +451,10 @@ int main() {
             self.assertNotIn("initial_preparation_us", data["timing"])
             prep = "A4 level preparation: complete owner=initial-load archive=M13.mix elapsed_us=700\n"
             timed = summarize(prep + first, 1)
+            extra = "A4 opening member: bytes=16 elapsed_us=45\n"
+            trial = summarize(prep + extra + first, 1)
+            self.assertEqual(trial["timing"]["preparation_active_gaps_min_us"],
+                             timed["timing"]["preparation_active_gaps_min_us"] + 45)
             t = timed["timing"]
             self.assertEqual(t["active_min_us"], (169000 // 120) * 120)
             self.assertEqual(t["active_max_us"], t["active_min_us"] + 119)
@@ -478,6 +482,9 @@ int main() {
             self.assertEqual(data["highest_excess_windows"][0]["w3d_us"], 117)
             self.assertEqual(w3d["window_peaks"][0]["load_return_us"], 80)
             probes = w3d["window_peaks"][0]["failed_probes"]["requests"]
+            self.assertEqual(w3d["failed_by_leaf"][0], dict(leaf="miss", calls=1,
+                             parent_calls=1, found_calls=1, elapsed_us=12))
+            self.assertEqual(w3d["unattributed_failures"], 0)
             self.assertEqual(probes[1], dict(parent=True, found=True, elapsed_us=12, leaf="miss"))
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("first=0 omitted=0", "first=0 omitted=1"))

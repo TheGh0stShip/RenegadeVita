@@ -5716,7 +5716,21 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	Draw_Engine_Setup_Screen(startup_screen_result,
 		"Preparing original FileFactoryList route",
 		"visible pre-cache/pre-warm/pre-compute starts next");
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// Retain only the resolved bytes for the opening frame. Every retry
+	// still goes through WW3D, including duplicates and parent fallbacks.
+	class OpeningFactory final : public FileFactoryListClass {
+	public:
+		A35OpeningMemberBank<1, false> model;
+		FileClass *Get_File(const char *name) override
+		{
+			if (auto *image = model.Get(name)) return image;
+			return FileFactoryListClass::Get_File(name);
+		}
+	} factory_list;
+#else
 	FileFactoryListClass factory_list;
+#endif
 	factory_list.Add_FileFactory(&root_factory, "");
 	factory_list.Add_FileFactory(&data_factory, "Data");
 	factory_list.Add_FileFactory(&always2_factory, "Always2.dat");
@@ -6626,6 +6640,16 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
 				IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 #endif
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M13.mix") &&
+				!stricmp(load_source, selected_archive) && (Read_Level_Preload_Mode() & LEVEL_PRELOAD_GEOMETRY) &&
+				!Level_Preload_Memory_Floor_Reached()) {
+				const uint64_t start = sceKernelGetProcessTimeWide();
+				factory_list.model.Prepare(factory_list, "C_NOD_SNIPER_L1.w3d", 64U * 1024U);
+				A30_Vita_Log("A4 opening member: bytes=%u elapsed_us=%llu\n", factory_list.model.Bytes(),
+					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+			}
+#endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
 			cPlayer *local_player = NULL;
@@ -7173,6 +7197,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 					audio_file_factory.steps.Clear();
 					audio_file_factory.blast.Clear();
+					factory_list.model.Clear();
 #endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
@@ -7969,6 +7994,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				++result.frames;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				if (result.frames == 1 && factory_list.model.Bytes()) {
+					const unsigned hits = factory_list.model.Hits();
+					factory_list.model.Clear();
+					A30_Vita_Log("A4 opening member: released frame=1 hits=%u\n", hits);
+				}
 				if (result.frames % 120U == 0 && audio_file_factory.steps.Bytes())
 					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.steps.Hits());

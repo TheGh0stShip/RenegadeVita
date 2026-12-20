@@ -8,8 +8,8 @@
 
 // Only populate from an already-resolved immutable campaign archive.
 // The normal WWAudio header and Miles stream opens need independent cursors.
-template<unsigned Capacity>
-class A35WaveBank {
+template<unsigned Capacity, bool RequireWave>
+class A35OpeningMemberBank {
     struct Entry {
         unsigned char *data;
         unsigned size;
@@ -31,10 +31,10 @@ class A35WaveBank {
     std::atomic<unsigned> bytes{0};
     unsigned count = 0, hits = 0;
 public:
-    A35WaveBank() = default;
-    A35WaveBank(const A35WaveBank &) = delete;
-    A35WaveBank &operator=(const A35WaveBank &) = delete;
-    ~A35WaveBank() { Clear(); }
+    A35OpeningMemberBank() = default;
+    A35OpeningMemberBank(const A35OpeningMemberBank &) = delete;
+    A35OpeningMemberBank &operator=(const A35OpeningMemberBank &) = delete;
+    ~A35OpeningMemberBank() { Clear(); }
     void Clear() {
         std::lock_guard<std::mutex> lock(guard);
         bytes = 0;
@@ -55,7 +55,7 @@ public:
         if (!name || !*name || !data || count >= Capacity || size < 12 ||
             size > 192U * 1024U || size > 384U * 1024U - bytes ||
             std::strlen(name) >= sizeof(entries[0].name) || std::strpbrk(name, "/\\:") ||
-            std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WAVE", 4)) return false;
+            (RequireWave && (std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WAVE", 4)))) return false;
         for (unsigned i = 0; i < count; ++i)
             if (!stricmp(entries[i].name, name)) return false;
         auto &entry = entries[count++];
@@ -111,4 +111,6 @@ public:
     }
 };
 
+template<unsigned Capacity>
+using A35WaveBank = A35OpeningMemberBank<Capacity, true>;
 using A35OpeningStreams = A35WaveBank<6>;

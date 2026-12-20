@@ -167,12 +167,31 @@ def summarize(text, first_windows=None, launch=None):
     rounding = sum(f["frames"] - 1 for f in frames.values())
     prep = re.findall(r"level preparation: complete owner=initial-load archive=(\S+) elapsed_us=(\d+)", text)
     timing = {"active_min_us": active, "active_max_us": active + rounding}
+    member = re.findall(r"A4 opening member: bytes=(\d+) elapsed_us=(\d+)", text)
+    if len(member) > 1:
+        raise ValueError("Multiple opening member preparations")
     if len(prep) == 1 and max(budgets) + 1 == len(budgets):
         archive_name, elapsed = prep[0]
         combined = int(elapsed) + active + total("gaps_us")
+        # The one-frame trial runs after the initial level preparation timer.
+        if member:
+            size, cost = map(int, member[0])
+            timing.update(opening_member_bytes=size, opening_member_us=cost)
+            combined += cost
         timing.update(archive=archive_name, initial_preparation_us=int(elapsed),
                       preparation_active_gaps_min_us=combined,
                       preparation_active_gaps_max_us=combined + rounding)
+    # Group diagnostic leaf labels, never infer asset identity or a final
+    # missing prototype from a failed named request.
+    costs = {}
+    for group in probes.values():
+        for r in group["requests"]:
+            entry = costs.setdefault(r["leaf"], dict(leaf=r["leaf"], calls=0,
+                                     parent_calls=0, found_calls=0, elapsed_us=0))
+            entry["calls"] += 1
+            entry["parent_calls"] += int(r["parent"])
+            entry["found_calls"] += int(r["found"])
+            entry["elapsed_us"] += r["elapsed_us"]
     return {
         "candidate": identity.group(1) if identity else None,
         "launch": launch if launch is not None else (1 if starts else None),
@@ -196,6 +215,9 @@ def summarize(text, first_windows=None, launch=None):
         "w3d_named_loads": {
             "calls": sum(a["calls"] for a in w3d.values()),
             "failed": sum(a["failed"] for a in w3d.values()),
+            "failed_by_leaf": sorted(costs.values(), key=lambda e: -e["elapsed_us"]),
+            "unattributed_failures": sum(a["failed"] for a in w3d.values())
+                                     - sum(e["calls"] for e in costs.values()),
             "in_slow_us": sum(a["in_slow_us"] for a in w3d.values()),
             "window_peaks": sorted(w3d.values(), key=lambda a: -a["peak_us"]),
         } if w3d else None,

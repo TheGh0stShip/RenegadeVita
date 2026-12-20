@@ -121,6 +121,22 @@ int main()
 		delete sound;
 		bank.Clear();
 		CHECK(!bank.Prepare(factory, "blast.wav", 16) && factory.returns==4);
+		A35OpeningMemberBank<1, false> model;
+		CHECK(!model.Prepare(factory, "test.w3d", 15));
+		CHECK(model.Prepare(factory, "test.w3d", 16));
+		CHECK(!model.Get("../test.w3d") && !model.Get("other.w3d"));
+		auto *one = model.Get("TEST.W3D");
+		auto *two = model.Get("test.w3d");
+		CHECK(one && two && model.Hits()==2);
+		model.Clear();
+		CHECK(!model.Get("test.w3d") && !model.Bytes());
+		CHECK(one->Open() && two->Open());
+		CHECK(one->Read(bytes, 4)==4 && !memcmp(bytes, "?IFF", 4));
+		CHECK(two->Read(bytes, 4)==4 && !memcmp(bytes, "?IFF", 4));
+		one->Close();
+		two->Close();
+		delete one;
+		delete two;
 	}
 	// A reader detached from the cache must survive a mission change.
 	{

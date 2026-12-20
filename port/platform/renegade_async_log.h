@@ -80,6 +80,31 @@ public:
 		return failed;
 	}
 
+	struct Statistics {
+		uint64_t enqueued, written, synced, drops;
+		unsigned writes, syncs, batches;
+		bool failed;
+	};
+	Statistics Snapshot() {
+		pthread_mutex_lock(&mutex_);
+		const Statistics result{enqueued_, written_, synced_, dropped_, writes_, syncs_, batches_, failed_};
+		pthread_mutex_unlock(&mutex_);
+		return result;
+	}
+
+	// The writer continues even if the simulation hangs. A later checkpoint
+	// can share a sync with an earlier one, without delaying an explicit Flush.
+	bool Request_Sync() {
+		pthread_mutex_lock(&mutex_);
+		const bool accepted = running_ && !failed_;
+		if (accepted) {
+			checkpoint_ = enqueued_;
+			pthread_cond_signal(&data_);
+		}
+		pthread_mutex_unlock(&mutex_);
+		return accepted;
+	}
+
 	// Copies one complete line. Never blocks on I/O. A line that does not fit
 	// is counted and reported in order once space is available again.
 	bool Enqueue(const char *data, unsigned length) {
@@ -164,14 +189,16 @@ public:
 
 	// Writer-thread body. Written lines are synced within sync_interval_ms,
 	// immediately when a Flush() is waiting.
-	void Run(uint32_t sync_interval_ms) {
+	void Run(uint32_t sync_interval_ms, uint32_t batch_ms = 0U) {
 		uint64_t last_sync_ms = Now_Ms();
+		uint64_t deadline = 0;
 		pthread_mutex_lock(&mutex_);
 		while (!stop_) {
 			// Producers may keep the ring nonempty indefinitely. Check durability
 			// before draining another span, not only after the ring becomes empty.
 			if (synced_ < written_ &&
-				(flush_target_ > synced_ || Now_Ms() - last_sync_ms >= sync_interval_ms)) {
+				(flush_target_ > synced_ || (checkpoint_ > synced_ && checkpoint_ <= written_) ||
+				 Now_Ms() - last_sync_ms >= sync_interval_ms)) {
 				const uint64_t target = written_;
 				pthread_mutex_unlock(&mutex_);
 				const bool ok = sync_ != NULL && sync_(context_);
@@ -179,6 +206,7 @@ public:
 				pthread_mutex_lock(&mutex_);
 				if (!ok) { failed_ = true; break; }
 				if (target > synced_) synced_ = target;
+				++syncs_;
 				pthread_cond_broadcast(&drained_);
 				continue;
 			}
@@ -199,6 +227,22 @@ public:
 				// [written_, enqueued_) is never overwritten before written_
 				// advances, so the contiguous span is written without a copy.
 				const uint64_t available = enqueued_ - written_;
+				// Never restart the deadline when another producer wakes us.
+				// Drain promptly under pressure, on Flush or before a sync.
+				if (batch_ms && available < 16384U && flush_target_ <= synced_) {
+					const uint64_t now = Now_Ms();
+					if (!deadline) {
+						deadline = now + batch_ms;
+						if (deadline > last_sync_ms + sync_interval_ms)
+							deadline = last_sync_ms + sync_interval_ms;
+						if (deadline > now) ++batches_;
+					}
+					if (now < deadline) {
+						Timed_Wait(static_cast<uint32_t>(deadline - now));
+						continue;
+					}
+				}
+				deadline = 0;
 				const uint32_t start = static_cast<uint32_t>(written_ % Capacity);
 				uint32_t length = available < Capacity - start ?
 					static_cast<uint32_t>(available) : Capacity - start;
@@ -207,6 +251,7 @@ public:
 				pthread_mutex_lock(&mutex_);
 				if (!ok) { failed_ = true; break; }
 				written_ += length;
+				++writes_;
 				continue;
 			}
 			if (synced_ < written_) {
@@ -223,6 +268,7 @@ public:
 				pthread_mutex_lock(&mutex_);
 				if (!ok) { failed_ = true; break; }
 				if (target > synced_) synced_ = target;
+				++syncs_;
 				pthread_cond_broadcast(&drained_);
 				continue;
 			}
@@ -296,6 +342,8 @@ private:
 	uint64_t written_;
 	uint64_t synced_;
 	uint64_t flush_target_;
+	uint64_t checkpoint_ = 0;
+	unsigned writes_ = 0, syncs_ = 0, batches_ = 0;
 	uint64_t dropped_;
 	uint64_t dropped_reported_;
 	uint64_t session_bytes_;
@@ -315,3 +363,5 @@ private:
 bool Renegade_Runtime_Log_Enqueue(const char *line, unsigned length);
 // Blocks until every enqueued line is on the card. No-op without a writer.
 void Renegade_Runtime_Log_Flush();
+bool Renegade_Runtime_Log_Request_Sync();
+RenegadeAsyncLogRing::Statistics Renegade_Runtime_Log_Statistics();

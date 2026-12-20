@@ -3,6 +3,9 @@
 #include <malloc.h>
 
 #include "a30_vita_runtime.h"
+#if !RENEGADE_VITA_M00_DEMO
+#include "renegade_async_log.h"
+#endif
 #include "a31_interactive_runtime_policy.h"
 #include "a31_player_binding.h"
 #include "a31_capture_telemetry.h"
@@ -7529,8 +7532,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				/* M01 intro hang locator. The Dev197 PSTV and Vita3K logs stop
 				** inside the X1C_Intro aircraft sequence with no slow-frame record
 				** for the stalled frame. Mark each phase of the first M01 frames
-				** and sync once per frame, so the last line names the phase that
-				** did not return. */
+				** and request writer-side sync. Keep the blocking fallback
+				** when the writer is unavailable. */
 #if !RENEGADE_VITA_M00_DEMO
 				static const char *const kM01IntroPhaseArchive = "M01.mix";
 				const bool m01_intro_phase_trace = result.frames < 120U &&
@@ -7541,7 +7544,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (m01_intro_phase_trace) {
 					A30_Vita_Log("A4 M01 intro phase: frame=%u phase=simulation-begin t_us=%llu\n",
 						result.frames, static_cast<unsigned long long>(simulation_begin));
-					A30_Vita_Log_Flush();
+#if !RENEGADE_VITA_M00_DEMO
+					if (!Renegade_Runtime_Log_Request_Sync()) A30_Vita_Log_Flush();
+#endif
 				}
 				const bool was_suspended = combat_mode->Is_Suspended();
 				A35_Script_Lookup_Set_Context(A35_LOOKUP_GAMEPLAY, result.frames + 1U);
@@ -8028,6 +8033,14 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				++result.frames;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+				if (result.frames % 120U == 0U) {
+					const auto s = Renegade_Runtime_Log_Statistics();
+					A30_Vita_Log("A4 writer v1: frame=%u writes=%u syncs=%u batches=%u queued=%llu pending_sync=%llu drops=%llu failed=%u\n",
+						result.frames, s.writes, s.syncs, s.batches,
+						static_cast<unsigned long long>(s.enqueued - s.written),
+						static_cast<unsigned long long>(s.written - s.synced),
+						static_cast<unsigned long long>(s.drops), unsigned(s.failed));
+				}
 				if (result.frames == 1 && opening_music_pending)
 					A30_Vita_Log("A4 opening music: frame=1 consumed=%d\n",
 						int(Renegade_Miles_Clear_Opening_Stream()));

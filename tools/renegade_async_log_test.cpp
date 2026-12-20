@@ -167,6 +167,36 @@ void Test_Flush_Without_Writer_Returns()
 	ring.Flush();
 }
 
+void Test_Batched_Checkpoints()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Configure(Write, Sync, &sink);
+	assert(!ring.Request_Sync());
+	sink.blocked = true;
+	ring.Mark_Running();
+	std::thread writer([&]() { ring.Run(10000U, 64U); });
+	// Simulate the producer hanging immediately after the last phase.
+	for (int i = 0; i < 120; ++i) {
+		assert(ring.Enqueue("phase\n", 6));
+		assert(ring.Request_Sync());
+	}
+	assert(!ring.Snapshot().synced);
+	sink.blocked = false;
+	for (int i = 0; i < 200 && ring.Snapshot().synced != 720; ++i)
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	const auto s = ring.Snapshot();
+	assert(s.synced == 720 && s.written == 720 && s.enqueued == 720);
+	assert(s.writes < 120 && s.syncs && s.batches && !s.drops && !s.failed);
+	assert(ring.Enqueue("FATAL\n", 6));
+	ring.Flush();
+	assert(ring.Snapshot().synced == 726);
+	ring.Stop();
+	writer.join();
+	assert(!ring.Request_Sync());
+	assert(sink.written.substr(720) == "FATAL\n");
+}
+
 void Test_Session_Cap_Truncates_In_Order()
 {
 	static RenegadeAsyncLogRing ring;
@@ -206,6 +236,7 @@ int main()
 	Test_Overflow_Never_Blocks_And_Is_Reported();
 	Test_Sync_Cadence_Is_Bounded();
 	Test_Flush_Without_Writer_Returns();
+	Test_Batched_Checkpoints();
 	Test_Session_Cap_Truncates_In_Order();
 	std::puts("Async runtime log ring host contract PASS");
 	return 0;

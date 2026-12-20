@@ -24,6 +24,35 @@ def residual_excess(budget, sound):
     return low, low if late == 1 else excess - mandatory
 
 
+def intro_phases(text):
+    """Check the first 120 M01 frames and measure the 119 start intervals."""
+    rows = re.findall(r"^A4 M01 intro phase: frame=(\d+) phase=(\S+)(.*)$", text, re.M)
+    if not rows:
+        return None
+    if len(rows) < 480:
+        raise ValueError("Incomplete M01 phase trace")
+    starts, simulation, render = [], [], []
+    for i, (frame, phase, fields) in enumerate(rows[:480]):
+        if int(frame) != i // 4 or phase != ("simulation-begin", "render-begin", "audio-begin", "audio-end")[i % 4]:
+            raise ValueError("M01 phase order mismatch")
+        if phase != "audio-end":
+            key, values = (("t_us", starts), ("simulation_us", simulation), ("render_us", render))[i % 4]
+            value = re.fullmatch(rf" {key}=(\d+)", fields)
+            if not value:
+                raise ValueError("Invalid M01 phase time")
+            values.append(int(value[1]))
+    intervals = [b-a for a, b in zip(starts, starts[1:])]
+    if min(intervals) <= 0:
+        raise ValueError("Non-monotonic M01 phase clock")
+    def distribution(samples):
+        ordered = sorted(samples)
+        return {str(p): ordered[(p*len(samples)-1)//100] for p in (50, 95, 99, 100)}
+    return dict(records=480, start_to_start_us=sum(intervals), intervals=len(intervals),
+                interval_percentiles_us=distribution(intervals),
+                simulation_percentiles_us=distribution(simulation),
+                render_percentiles_us=distribution(render))
+
+
 def summarize(text, first_windows=None, launch=None):
     starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
     if launch is not None:
@@ -41,7 +70,16 @@ def summarize(text, first_windows=None, launch=None):
     probes = {}
     reads = {}
     seeks = {}
+    writers = []
     for line in text.splitlines():
+        if line.startswith("A4 writer v1:"):
+            row = {k: int(v) for k, v in re.findall(r" (\w+)=(\d+)(?= |$)", line)}
+            if first_windows is not None and row["frame"] > first_windows * 120:
+                continue
+            if writers and row["frame"] <= writers[-1]["frame"]:
+                raise ValueError("Writer checkpoints out of order")
+            writers.append(row)
+            continue
         if "A4 w3d-probe v1:" in line:
             row = re.fullmatch(r"window=(\d+) first=(\d+) omitted=(\d+) (.+)",
                                line.partition("A4 w3d-probe v1: ")[2])
@@ -241,6 +279,10 @@ def summarize(text, first_windows=None, launch=None):
             entry["elapsed_us"] += r["elapsed_us"]
     return {
         "candidate": identity.group(1) if identity else None,
+        "m01_intro": intro_phases(text) if "archive=M01.mix" in text else None,
+        "runtime_writer": dict(last=writers[-1],
+                               peak_queue=max(w["queued"] for w in writers),
+                               peak_pending_sync=max(w["pending_sync"] for w in writers)) if writers else None,
         "launch": launch if launch is not None else (1 if starts else None),
         "frames": 120*len(budgets),
         "timing": timing,

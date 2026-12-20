@@ -351,6 +351,21 @@ int main(int argc, char **argv)
 
 
 class FrameProfileHostTests(unittest.TestCase):
+    def test_intro_order_and_percentiles(self):
+        from tools.frame_budget_report import intro_phases
+        trace = "".join(f"A4 M01 intro phase: frame={i} phase={phase}\n"
+                        for i in range(120)
+                        for phase in (f"simulation-begin t_us={i*30000}",
+                                      f"render-begin simulation_us={100+i}",
+                                      "audio-begin render_us=2000", "audio-end"))
+        stats = intro_phases(trace)
+        self.assertEqual(stats["start_to_start_us"], 119*30000)
+        self.assertEqual(stats["simulation_percentiles_us"]["95"], 213)
+        with self.assertRaises(ValueError):
+            intro_phases(trace.replace("frame=9 ", "frame=10 "))
+        with self.assertRaises(ValueError):
+            intro_phases(trace[:500])
+
     def test_development_hold_across_storage_polls(self):
         with tempfile.TemporaryDirectory(prefix="input-poll-") as tmp:
             folder = Path(tmp)

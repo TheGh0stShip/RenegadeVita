@@ -133,7 +133,11 @@ void *Runtime_Log_Writer_Thread(void *)
 	// Keep memory-card writes and syncs off the game thread's core.
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_2);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_runtime_log_ring.Run(kRuntimeLogSyncIntervalMs, 64U);
+#else
 	g_runtime_log_ring.Run(kRuntimeLogSyncIntervalMs);
+#endif
 	return NULL;
 }
 
@@ -172,6 +176,16 @@ bool Renegade_Runtime_Log_Enqueue(const char *line, unsigned length)
 void Renegade_Runtime_Log_Flush()
 {
 	if (Start_Runtime_Log_Writer()) g_runtime_log_ring.Flush();
+}
+
+bool Renegade_Runtime_Log_Request_Sync()
+{
+	return g_runtime_log_ring.Request_Sync();
+}
+
+RenegadeAsyncLogRing::Statistics Renegade_Runtime_Log_Statistics()
+{
+	return g_runtime_log_ring.Snapshot();
 }
 #endif
 

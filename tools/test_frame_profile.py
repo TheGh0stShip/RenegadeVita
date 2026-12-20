@@ -483,6 +483,22 @@ int main() {
             self.assertEqual(data["highest_excess_windows"][0]["seek_us"], 2300)
             self.assertEqual(reads["totals"]["slow"], 1)
             self.assertEqual(data["highest_excess_windows"][0]["read_us"], 40041)
+            spikes = data["late_window_worst_frames"]
+            self.assertEqual(spikes["with_read_timing"], 1)
+            self.assertEqual(spikes["within_budget_if_reads_free"], 1)
+            self.assertEqual(spikes["by_remaining_excess"], [])
+            spike = spikes["by_duration"][0]
+            self.assertEqual(spike["frame"], 484)
+            self.assertEqual(spike["frame_us"], sum(spike["stage_us"].values()))
+            self.assertEqual(spike["read_us"], 40041)
+            self.assertEqual(spike["sound_peak_same_frame"], "member.wav")
+            self.assertEqual(spike["w3d_load_us"], 117)
+            self.assertEqual(spike["w3d_largest_member"], "tank_hull.w3d")
+            no_reads = summarize("\n".join(line for line in result.stdout.splitlines()
+                                           if "A4 io v1:" not in line))
+            unmeasured = no_reads["late_window_worst_frames"]
+            self.assertEqual(unmeasured["with_read_timing"], 0)
+            self.assertIsNone(unmeasured["by_duration"][0]["excess_without_reads_us"])
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("worst_read_us=40041", "worst_read_us=60000"))
             self.assertEqual(reads["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync"])

@@ -236,6 +236,30 @@ def summarize(text, first_windows=None, launch=None):
             b["inclusive_scope_estimates_us"] = worst[i]["inclusive_scope_estimates_us"]
         if i in sounds and sounds[i]["peak_frame"] == b["worst_frame"]:
             b["sound_peak_same_frame"] = sounds[i]["name"]
+    # Only one exact frame is retained per window. Reads can sit inside
+    # simulation, rendering and sound scopes. Subtract them once, never
+    # subtract the inclusive scope estimates or infer a cause from overlap.
+    spikes = []
+    for i, b in budgets.items():
+        duration = frames[i]["worst_frame_us"]
+        if duration <= 33333:
+            continue
+        read = b.get("read_us")
+        spikes.append({
+            "frame": b["worst_frame"], "frame_us": duration,
+            "dominant_stage": max(stages, key=b.get),
+            "stage_us": {k: b[k] for k in stages},
+            "read_us": read,
+            "read_calls": reads[i]["worst_calls"] if read is not None else None,
+            "peak_read_overlap": b.get("peak_read_overlap"),
+            "sound_peak_same_frame": b.get("sound_peak_same_frame"),
+            "w3d_peak_same_frame": b.get("w3d_peak_same_frame"),
+            "w3d_calls": w3d[i]["worst_calls"] if i in w3d else None,
+            "w3d_load_us": w3d[i]["worst_load_us"] if i in w3d else None,
+            "w3d_largest_member": b.get("w3d_largest_member"),
+            "excess_without_reads_us": None if read is None else max(0, duration - 33333 - read),
+        })
+    measured = [s for s in spikes if s["read_us"] is not None]
     def total(key):
         return sum(b[key] for b in budgets.values())
     # The device truncates each 120-frame average to whole microseconds.
@@ -289,6 +313,13 @@ def summarize(text, first_windows=None, launch=None):
         "archive_streams_at_end": archive.get(120*(max(budgets)+1)),
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),
+        "late_window_worst_frames": {
+            "count": len(spikes), "with_read_timing": len(measured),
+            "within_budget_if_reads_free": sum(s["excess_without_reads_us"] == 0 for s in measured),
+            "by_duration": sorted(spikes, key=lambda s: -s["frame_us"]),
+            "by_remaining_excess": [s["frame"] for s in sorted(
+                measured, key=lambda s: -s["excess_without_reads_us"]) if s["excess_without_reads_us"]],
+        },
         "over_100ms": total("over_100000"),
         "excess_us": total("excess_us"),
         "excess_after_subtracting_recorded_resident_loads_us": {

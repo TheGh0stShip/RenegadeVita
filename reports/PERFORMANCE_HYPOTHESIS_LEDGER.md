@@ -1,5 +1,25 @@
 # Performance hypothesis ledger
 
+## Dev387 · separating read stalls from model loading
+
+Run `python3 tools/frame_budget_report.py LOG --launch N --first-windows 43`
+for M13 or use 35 windows for M01. The new `late_window_worst_frames`
+section ranks one late frame per 120-frame window. Subtracting only the
+measured game-thread reads from each frame gives a hypothetical residual
+with all other work held fixed. Missing timings remain unknown. W3D and
+sound scopes can include those reads and must never be added to them.
+
+Across two dev387 PSTV M01 launches, 13 of 21 late window maxima would
+fit 33.333 ms under this assumption, including the 1.226 s helicopter
+frame. M13 had 17 of 45 with read measurements and four unknowns.
+M13 frames 3132 and 3135 took 229.397 and 219.829 ms. Both spent over
+200 ms in seven W3D loads with C_GDI_EN_L0.w3d the largest member.
+Even eliminating all 16 measured reads in each frame leaves 122.065
+and 115.531 ms over budget. Trace model creation and preparation at
+this event before tuning storage alone. No causal claim about writer
+overlap. The local 12-log comparison with input hashes is in
+`build/dev387-ci/pstv/spikes.json`.
+
 ## Dev386 and dev387 · M01 opening sequence on PSTV
 
 The dev197 hang locator forced the game thread to wait for the log writer

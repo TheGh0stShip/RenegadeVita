@@ -40,6 +40,7 @@ def summarize(text, first_windows=None, launch=None):
     w3d = {}
     probes = {}
     reads = {}
+    seeks = {}
     for line in text.splitlines():
         if "A4 w3d-probe v1:" in line:
             row = re.fullmatch(r"window=(\d+) first=(\d+) omitted=(\d+) (.+)",
@@ -74,6 +75,7 @@ def summarize(text, first_windows=None, launch=None):
             continue
         kind = next((table for tag, table in (
             ("A4 io v1:", reads),
+            ("A4 seek v1:", seeks),
             ("A4 w3d-load v1:", w3d),
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
             ("A4 sound-load v2:", sounds),
@@ -103,7 +105,7 @@ def summarize(text, first_windows=None, launch=None):
             values["inclusive_scope_estimates_us"] = dict(
                 (k, int(v)) for k, v in re.findall(r" (\S+?)=(\d+)", line.partition(" scope_us:")[2]))
         kind[key] = values
-    if reads.keys() - budgets.keys():
+    if (reads.keys() | seeks.keys()) - budgets.keys():
         raise ValueError("Unmatched read interval")
     if probes.keys() - w3d.keys():
         raise ValueError("Unmatched model probes")
@@ -130,6 +132,14 @@ def summarize(text, first_windows=None, launch=None):
                     or s["slow_seek_us"] > s["slow_phases_us"][0]):
                 raise ValueError(f"Seek time exceeds open phase in window {i}")
         b["worst_frame"] = i*120 + b["worst_index"] + 1
+        if i in seeks:
+            q = seeks[i]
+            if (not i*120 < q["peak_frame"] <= (i+1)*120
+                    or q["peak_us"] > min(q["total_us"], f["worst_frame_us"])
+                    or q["worst_calls"] > q["calls"]
+                    or q["worst_seek_us"] > min(q["total_us"], f["worst_frame_us"])):
+                raise ValueError(f"Invalid seek intervals in window {i}")
+            b["seek_us"] = q["worst_seek_us"]
         if i in reads:
             r = reads[i]
             lanes = ("worker", "stream", "writer", "sync")
@@ -208,6 +218,13 @@ def summarize(text, first_windows=None, launch=None):
             size, cost = map(int, member[0])
             timing.update(opening_member_bytes=size, opening_member_us=cost)
             combined += cost
+        music = re.findall(r"A4 opening music: bytes=(\d+) elapsed_us=(\d+)", text)
+        if len(music) > 1:
+            raise ValueError("Multiple opening music preparations")
+        if music:
+            size, cost = map(int, music[0])
+            timing.update(opening_music_bytes=size, opening_music_us=cost)
+            combined += cost
         timing.update(archive=archive_name, initial_preparation_us=int(elapsed),
                       preparation_active_gaps_min_us=combined,
                       preparation_active_gaps_max_us=combined + rounding)
@@ -241,6 +258,11 @@ def summarize(text, first_windows=None, launch=None):
         "slow_frame_stages_us": {k: total("slow_"+k) for k in stages},
         "outside_frame_us": total("gaps_us"),
         "largest_gap_us": max(b["peak_gap_us"] for b in budgets.values()),
+        "game_thread_seeks": {
+            "calls": sum(q["calls"] for q in seeks.values()),
+            "total_us": sum(q["total_us"] for q in seeks.values()),
+            "window_peaks": sorted(seeks.values(), key=lambda q: -q["peak_us"]),
+        } if seeks else None,
         "game_thread_reads": {
             "totals": {key: sum(r[key] for r in reads.values()) for key in
                        ("calls", "positional", "total_us", "slow", "slow_us",

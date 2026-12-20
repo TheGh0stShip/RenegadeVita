@@ -83,9 +83,21 @@ struct ReadStats {
 	unsigned peak_us, bytes, mask, frame, pread;
 	uint64_t total_us, slow_us, alone_us;
 } g_reads{}, g_read_window{}, g_worst_reads{};
+struct SeekStats {
+	unsigned calls, peak_us, frame;
+	uint64_t total_us;
+} g_seeks{}, g_seek_window{}, g_worst_seeks{};
 
 void Commit_Reads()
 {
+	if (g_seeks.calls) {
+		if (!g_seek_window.calls || g_seeks.peak_us > g_seek_window.peak_us) {
+			g_seek_window.peak_us = g_seeks.peak_us;
+			g_seek_window.frame = g_total_windows * kWindowFrames + g_window_frames + 1;
+		}
+		g_seek_window.calls += g_seeks.calls;
+		g_seek_window.total_us += g_seeks.total_us;
+	}
 	const auto &r = g_reads;
 	auto &w = g_read_window;
 	if (!r.calls) return;
@@ -368,6 +380,13 @@ void Report_Window()
 			g_worst_reads.peak_us, g_worst_reads.mask);
 		g_read_window = {};
 	}
+	if (g_seek_window.calls) {
+		A30_Vita_Log("A4 seek v1: window=%u calls=%u total_us=%llu peak_us=%u peak_frame=%u worst_calls=%u worst_seek_us=%llu\n",
+			g_total_windows, g_seek_window.calls, static_cast<unsigned long long>(g_seek_window.total_us),
+			g_seek_window.peak_us, g_seek_window.frame, g_worst_seeks.calls,
+			static_cast<unsigned long long>(g_worst_seeks.total_us));
+		g_seek_window = {};
+	}
 #endif
 	const auto &b = g_budget;
 	A30_Vita_Log("A4 budget v1: window=%u over_33333=%u over_100000=%u excess_us=%llu slow_sync_us=%llu slow_sim_us=%llu slow_render_us=%llu worst_index=%u sync_us=%u sim_us=%u render_us=%u gaps=%u gaps_us=%llu peak_gap_us=%llu gap_before_index=%u\n",
@@ -542,6 +561,21 @@ void Calibrate_Clock_Cost()
 } // namespace
 
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+RenegadeSeekActivity::RenegadeSeekActivity()
+	: active(sceKernelGetThreadId() == g_read_owner.load())
+{
+	if (active) start = Read_Clock_Us();
+}
+
+RenegadeSeekActivity::~RenegadeSeekActivity()
+{
+	if (!active) return;
+	const unsigned elapsed = Read_Clock_Us() - start;
+	++g_seeks.calls;
+	g_seeks.total_us += elapsed;
+	if (elapsed > g_seeks.peak_us) g_seeks.peak_us = elapsed;
+}
+
 RenegadeIOActivity::RenegadeIOActivity(RenegadeIO op, uint32_t bytes)
 	: kind(op), requested(bytes)
 {
@@ -838,6 +872,7 @@ void Renegade_Frame_Profile_Begin_Frame(void)
 	g_inside_frame = g_renegade_frame_profile_active;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	g_reads = {};
+	g_seeks = {};
 	g_read_owner.store(g_inside_frame ? g_profiled_thread : -1);
 #endif
 	if (g_frame_loads.calls) g_frame_loads = {};
@@ -865,6 +900,7 @@ void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 	if (worst) {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		g_worst_reads = g_reads;
+		g_worst_seeks = g_seeks;
 #endif
 		g_w3d_worst = g_w3d_frame;
 		for (unsigned index = 0U; index < kSlots; ++index) g_slots[index].worst_frame_us = 0U;

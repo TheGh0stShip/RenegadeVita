@@ -3,6 +3,13 @@
 
 // Development-only intervals. Overlap is correlation, never a cause code.
 enum class RenegadeIO { Read, Positional, Worker, Stream, Write, Sync };
+class RenegadeSeekActivity {
+	uint32_t start;
+	bool active;
+public:
+	RenegadeSeekActivity();
+	~RenegadeSeekActivity();
+};
 class RenegadeIOActivity {
 	RenegadeIO kind;
 	uint32_t start, requested, snapshot[4];

@@ -229,6 +229,17 @@ AIL_FILE_OPEN_CALLBACK g_file_open = nullptr;
 AIL_FILE_CLOSE_CALLBACK g_file_close = nullptr;
 AIL_FILE_SEEK_CALLBACK g_file_seek = nullptr;
 AIL_FILE_READ_CALLBACK g_file_read = nullptr;
+#if defined(RENEGADE_OPENING_STREAM_ENABLED)
+// One immutable campaign member, transferred once under the provider lock.
+struct OpeningStream {
+	std::unique_ptr<uint8_t[]> data;
+	char name[96]{};
+	size_t bytes = 0;
+	bool consumed = false;
+};
+OpeningStream g_opening;
+unsigned g_opening_generation = 0;
+#endif
 RenegadeMilesPcm *g_pcm_cache[kPcmCacheSlots] = {};
 size_t g_pcm_cache_bytes = 0U;
 uint64_t g_pcm_cache_clock = 0U;
@@ -1301,7 +1312,7 @@ bool Read_Stream_Image(const char *name, AIL_FILE_OPEN_CALLBACK file_open,
 	AIL_FILE_CLOSE_CALLBACK file_close, AIL_FILE_SEEK_CALLBACK file_seek,
 	AIL_FILE_READ_CALLBACK file_read, std::unique_ptr<uint8_t[]> *image,
 	size_t *image_bytes, const char **error,
-	RenegadeAudioImageLease *lease = nullptr)
+	RenegadeAudioImageLease *lease = nullptr, size_t limit = kMaximumWaveBytes)
 {
 	if (name == nullptr || image == nullptr || image_bytes == nullptr || file_open == nullptr ||
 		file_close == nullptr || file_seek == nullptr || file_read == nullptr) {
@@ -1314,7 +1325,7 @@ bool Read_Stream_Image(const char *name, AIL_FILE_OPEN_CALLBACK file_open,
 		return false;
 	}
 	const S32 file_size = file_seek(handle, 0, AIL_FILE_SEEK_END);
-	if (file_size <= 0 || static_cast<size_t>(file_size) > kMaximumWaveBytes ||
+	if (file_size <= 0 || static_cast<size_t>(file_size) > limit ||
 		file_seek(handle, 0, AIL_FILE_SEEK_BEGIN) < 0) {
 		file_close(handle);
 		if (error != nullptr) *error = "stream source size is invalid";
@@ -1457,6 +1468,10 @@ void AIL_startup(void)
 void AIL_shutdown(void)
 {
 	AIL_lock();
+#if defined(RENEGADE_OPENING_STREAM_ENABLED)
+	g_opening = {};
+	++g_opening_generation;
+#endif
 	Stop_Output();
 	for (RenegadeMilesSample *sample : g_samples) {
 		Forget_Pending_Position_Locked(sample);
@@ -1878,6 +1893,17 @@ HSTREAM AIL_open_stream_by_sample(HDIGDRIVER, HSAMPLE sample,
 	bool image_loaded = false;
 	bool source_prepared = false;
 	const auto read_begin = std::chrono::steady_clock::now();
+#if defined(RENEGADE_OPENING_STREAM_ENABLED)
+	if (sample && name && g_opening.data && !std::strcmp(name, g_opening.name)) {
+		image = std::move(g_opening.data);
+		image_bytes = g_opening.bytes;
+		g_opening.consumed = true;
+		image_loaded = true;
+		SourcePreparation preparation;
+		prepared.image_ready = std::chrono::steady_clock::now();
+		source_prepared = Prepare_Stream_Source(image, image_bytes, &prepared);
+	} else
+#endif
 	if (cost_mode == 0U) {
 		SourcePreparation preparation;
 		image_loaded = sample != nullptr && Read_Stream_Image(name,
@@ -2035,8 +2061,49 @@ void AIL_set_file_callbacks(AIL_FILE_OPEN_CALLBACK open_callback,
 	g_file_close = close_callback;
 	g_file_seek = seek_callback;
 	g_file_read = read_callback;
+#if defined(RENEGADE_OPENING_STREAM_ENABLED)
+	g_opening = {};
+	++g_opening_generation;
+#endif
 	AIL_unlock();
 }
+
+#if defined(RENEGADE_OPENING_STREAM_ENABLED)
+size_t Renegade_Miles_Prepare_Opening_Stream(const char *name)
+{
+	if (!name || !*name || std::strlen(name) >= sizeof(g_opening.name) ||
+		std::strpbrk(name, "/\\:")) return 0;
+	OpeningStream pending;
+	std::strcpy(pending.name, name);
+	AIL_lock();
+	g_opening = {};
+	const unsigned generation = ++g_opening_generation;
+	const auto open = g_file_open;
+	const auto close = g_file_close;
+	const auto seek = g_file_seek;
+	const auto read = g_file_read;
+	AIL_unlock();
+	// No decoder, sample, mixer state or playback is created at load time.
+	if (!Read_Stream_Image(name, open, close, seek, read, &pending.data,
+			&pending.bytes, nullptr, nullptr, 3U * 1024U * 1024U)) return 0;
+	AIL_lock();
+	const bool current = generation == g_opening_generation;
+	if (current) g_opening = std::move(pending);
+	const size_t bytes = current ? g_opening.bytes : 0;
+	AIL_unlock();
+	return bytes;
+}
+
+bool Renegade_Miles_Clear_Opening_Stream()
+{
+	AIL_lock();
+	const bool used = g_opening.consumed;
+	g_opening = {};
+	++g_opening_generation;
+	AIL_unlock();
+	return used;
+}
+#endif
 
 void AIL_stop_timer(HTIMER) {}
 void AIL_release_timer_handle(HTIMER) {}

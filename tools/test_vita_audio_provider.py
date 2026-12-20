@@ -16,6 +16,7 @@ class VitaAudioProviderTest(unittest.TestCase):
         source = r'''
         #include "renegade_wave_decoder.h"
         #include "mss.h"
+        #include "renegade_miles_runtime_stats.h"
         #include <cstdlib>
         #include <new>
         #include <cstring>
@@ -68,6 +69,19 @@ class VitaAudioProviderTest(unittest.TestCase):
             if(closes!=1 || std::strcmp(AIL_last_error(),"stream image allocation failed")) return 8;
             HSTREAM stream=AIL_open_stream_by_sample(nullptr,sample,"fixture.wav",0);
             if(!stream || closes!=2) return 9;
+            AIL_close_stream(stream);
+            if(Renegade_Miles_Prepare_Opening_Stream("../fixture.wav")) return 10;
+            if(Renegade_Miles_Prepare_Opening_Stream("fixture.wav")!=file_bytes || closes!=3) return 11;
+            stream=AIL_open_stream_by_sample(nullptr,sample,"another.wav",0);
+            if(!stream || closes!=4) return 12;
+            AIL_close_stream(stream);
+            stream=AIL_open_stream_by_sample(nullptr,sample,"fixture.wav",0);
+            if(!stream || closes!=4 || !Renegade_Miles_Clear_Opening_Stream()) return 13;
+            AIL_close_stream(stream);
+            if(!Renegade_Miles_Prepare_Opening_Stream("fixture.wav")) return 14;
+            AIL_set_file_callbacks(Open,Close,Seek,Read);
+            stream=AIL_open_stream_by_sample(nullptr,sample,"fixture.wav",0);
+            if(!stream || closes!=6 || Renegade_Miles_Clear_Opening_Stream()) return 15;
             AIL_close_stream(stream); AIL_release_sample_handle(sample); AIL_shutdown();
         }
         '''
@@ -75,7 +89,7 @@ class VitaAudioProviderTest(unittest.TestCase):
             cpp = pathlib.Path(temporary) / "oom.cpp"
             binary = pathlib.Path(temporary) / "oom"
             cpp.write_text(source)
-            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-D_UNIX=1", "-DRENEGADE_MILES_MANUAL_MIX=1", "-I" + str(ROOT / "port/audio/vita"), "-I" + str(ROOT / "port/audio/miles"), "-I" + str(ROOT / "port/compatibility/include"), str(cpp), str(ROOT / "port/audio/vita/renegade_wave_decoder.cpp"), str(ROOT / "port/audio/vita/renegade_miles_provider.cpp"), "-o", str(binary)], check=True)
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-D_UNIX=1", "-DRENEGADE_OPENING_STREAM_TEST=1", "-DRENEGADE_MILES_MANUAL_MIX=1", "-I" + str(ROOT / "port/audio/vita"), "-I" + str(ROOT / "port/audio/miles"), "-I" + str(ROOT / "port/compatibility/include"), str(cpp), str(ROOT / "port/audio/vita/renegade_wave_decoder.cpp"), str(ROOT / "port/audio/vita/renegade_miles_provider.cpp"), "-o", str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
 
     def test_decoder_and_manual_mixer(self) -> None:

@@ -3602,8 +3602,8 @@
     {
       "path": "port/patches/wwlib-a35-profile-refill.patch",
       "stage_directory": "wwlib",
-      "sha256": "280f631889978b16bc76ae04c8922eace0d6c859b6dd8a31ee056912540e73e8"
+      "sha256": "beaca37e26cc0fa1d97968cab2f781b3bfcebeff3fed5d5656bb5fdbaa88b71d"
     }
   ],
-  "registry_sha256": "6b65208c7a58ad8984a098e10bbcb59bdb42c4803d369151dc81ae75d8334458"
+  "registry_sha256": "ff615756f06f92194144e8a95d183fda81298ad71519bf89956e67db59118bae"
 }

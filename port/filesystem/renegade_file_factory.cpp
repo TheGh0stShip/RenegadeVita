@@ -842,6 +842,13 @@ int RenegadeRootedFileClass::Tell(void)
 
 int RenegadeRootedFileClass::Seek(int pos, int dir)
 {
+	// Whole-stream callbacks query the size and rewind before their read.
+	// No bytes are buffered on a deferred exclusive loan. Keep the native
+	// cursor untouched until a partial read, write or handle exposure.
+	if (DeferredCursor && TrackMember && pos == 0 && (dir == SEEK_END || dir == SEEK_SET)) {
+		MemberPosition = dir == SEEK_END ? BiasLength : 0;
+		return MemberPosition;
+	}
 	if (!Sync_Member_Cursor()) return -1;
 	if (DirectReadPending) Apply_Direct_Reads();
 	if (TrackMember) {

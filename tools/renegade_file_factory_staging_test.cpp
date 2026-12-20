@@ -311,6 +311,9 @@ int main()
 		next.Bias(70000, 49157);
 		std::vector<unsigned char> bytes(49157);
 		CHECK(next.Open(FileClass::READ) && next.Tell()==0 && next.Size()==49157);
+		CHECK(next.Seek(0, SEEK_END)==49157 && next.Tell()==49157);
+		CHECK(next.Seek(0, SEEK_SET)==0 && next.Tell()==0);
+		CHECK(ftell(static_cast<FILE *>(next.BufferedFileClass::Get_File_Handle()))==13);
 		CHECK(next.Read(bytes.data(), 49157)==49157 && next.Tell()==49157);
 		CHECK(!memcmp(bytes.data(), archive.data()+70000, 49157));
 		CHECK(ftell(static_cast<FILE *>(next.BufferedFileClass::Get_File_Handle()))==13);

@@ -304,6 +304,7 @@ int main(int argc, char **argv)
                 load(40000, true);
             }
             { RenegadeIOActivity read(RenegadeIO::Read, 12); Work(5); }
+            { RenegadeSeekActivity seek; Work(2300); }
         }
         const uint64_t start = 100000ULL * (frame+1);
         Renegade_Frame_Profile_Stages(start,start+5,start+(frame==3 ? 49000 : 900),
@@ -315,6 +316,7 @@ int main(int argc, char **argv)
     assert(Field(io,"mask")==13 && Field(io,"peak_frame")==484 && Field(io,"calls")==2);
     assert(Field(io,"slow")==1 && Field(io,"alone")==0 && Field(io,"positional")==1);
     puts(io.c_str());
+    puts(Last_Line("A4 seek v1:").c_str());
     assert(Field(sound,"calls")==3 && Field(sound,"failed")==1);
     assert(Field(sound,"peak_us")==40036 && Field(sound,"read_us")==40000);
     assert(Field(sound,"peak_frame")==484 && Field(sound,"frame_us")==50000);
@@ -462,6 +464,8 @@ int main() {
             from tools.frame_budget_report import summarize
             data = summarize(result.stdout)
             reads = data["game_thread_reads"]
+            self.assertEqual(data["game_thread_seeks"]["total_us"], 2300)
+            self.assertEqual(data["highest_excess_windows"][0]["seek_us"], 2300)
             self.assertEqual(reads["totals"]["slow"], 1)
             self.assertEqual(data["highest_excess_windows"][0]["read_us"], 40041)
             with self.assertRaises(ValueError):
@@ -477,6 +481,9 @@ int main() {
             timed = summarize(prep + first, 1)
             extra = "A4 opening member: bytes=16 elapsed_us=45\n"
             trial = summarize(prep + extra + first, 1)
+            music = summarize(prep + extra + "A4 opening music: bytes=15 elapsed_us=57\n" + first, 1)
+            self.assertEqual(music["timing"]["preparation_active_gaps_min_us"],
+                             trial["timing"]["preparation_active_gaps_min_us"] + 57)
             self.assertEqual(trial["timing"]["preparation_active_gaps_min_us"],
                              timed["timing"]["preparation_active_gaps_min_us"] + 45)
             t = timed["timing"]

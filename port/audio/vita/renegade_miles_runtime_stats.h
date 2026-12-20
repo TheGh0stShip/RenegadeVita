@@ -110,6 +110,11 @@ enum {
 	RENEGADE_MILES_PREWARM_FULL = 3
 };
 int Renegade_Miles_Prewarm_Pcm(const void *data, size_t bytes, size_t *retained_bytes);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT || defined(RENEGADE_OPENING_STREAM_TEST)
+#define RENEGADE_OPENING_STREAM_ENABLED 1
+size_t Renegade_Miles_Prepare_Opening_Stream(const char *name);
+bool Renegade_Miles_Clear_Opening_Stream();
+#endif
 
 // RVAU1 audio cost switches (audio-cost-v1.flag; bits in renegade_audio_cost.h).
 // The Vita provider reads the flag in AIL_startup; tests may set the mask.

@@ -6671,6 +6671,18 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			}
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+			bool opening_music_pending = false;
+			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M13.mix") &&
+				!stricmp(load_source, selected_archive) && (Read_Level_Preload_Mode() & LEVEL_PRELOAD_SOUNDS) &&
+				!Level_Preload_Memory_Floor_Reached()) {
+				const uint64_t begin = sceKernelGetProcessTimeWide();
+				const auto bytes = Renegade_Miles_Prepare_Opening_Stream("11-ambient beach.mp3");
+				opening_music_pending = bytes != 0;
+				A30_Vita_Log("A4 opening music: bytes=%u elapsed_us=%llu\n", unsigned(bytes),
+					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));
+			}
+#endif
 
 			cPlayer *local_player = NULL;
 			bool joined_during_intermission = false;
@@ -7218,6 +7230,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.steps.Clear();
 					audio_file_factory.blast.Clear();
 					audio_file_factory.snow.Clear();
+					Renegade_Miles_Clear_Opening_Stream();
 					factory_list.model.Clear();
 #endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
@@ -8014,6 +8027,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						result.world_generations_rendered, load_source);
 				}
 				++result.frames;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+				if (result.frames == 1 && opening_music_pending)
+					A30_Vita_Log("A4 opening music: frame=1 consumed=%d\n",
+						int(Renegade_Miles_Clear_Opening_Stream()));
+#endif
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				if (result.frames == 1 && factory_list.model.Bytes()) {
 					const unsigned hits = factory_list.model.Hits();
@@ -8284,6 +8302,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.steps.Clear();
 				audio_file_factory.blast.Clear();
 				audio_file_factory.snow.Clear();
+				Renegade_Miles_Clear_Opening_Stream();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();

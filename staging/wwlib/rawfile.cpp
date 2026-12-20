@@ -1165,6 +1165,9 @@ int RawFileClass::Raw_Seek(int pos, int dir)
 	}
 
    #ifdef _UNIX
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		RenegadeSeekActivity seek_activity;
+#endif
 		if (fseek(Handle, pos, dir) != 0) {
 			Error(errno, false, Filename);
 			return -1;

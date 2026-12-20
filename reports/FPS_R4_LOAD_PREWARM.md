@@ -1,5 +1,22 @@
 # FPS round 4: LOAD_PREWARM (loading-screen pre-warm and load ordering)
 
+## Dev350 · 2026-12-19
+
+In the dev326 physical cycle, weapon updates took 89–142 ms in sampled
+slow frames on M01, M06, M09, M10 and M13. The fresh campaign load ran
+before cGod created the inventory. The existing preparation now retries
+after validated player binding only if there was no bag or usable slot.
+The selected slot, eight-model limit, 24 MiB floor and 1.5 s budget stay
+in effect. Checkpoints with an existing bag are prepared once.
+
+With A31_HOST_CAMPAIGN_VIEWS=1 the host saw no early inventory in 23
+loads covering M01–M11 and M13. 62 model lookups had identical first
+and repeat resource counts. Per inventory group, first lookup times in
+microseconds were 59791 median, 251857 p95, 260641 p99 and worst.
+Repeat times were 34, 142, 198 and 198. These exclude physical GPU costs.
+Check load duration, peak memory, first frame and weapon switches on
+the same physical route. No Vita performance gain has been established.
+
 ## Dev349 · 2026-12-19
 
 A31_HOST_C4_VIEW_CACHE=1 with Skirmish00.mix SKIRMISH_SMOKE ran

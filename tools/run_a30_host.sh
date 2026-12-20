@@ -21,7 +21,8 @@ rv_ccache_dir=${RENEGADE_CCACHE_DIR:-"$rv_root/build/ccache"}
 export CCACHE_DIR="$rv_ccache_dir"
 export CCACHE_BASEDIR="$rv_root"
 
-mkdir -p "$rv_build" "$rv_runtime/user" "$rv_runtime/cache" \
+# Match the Vita writable roots before the score screen writes mission ranks.
+mkdir -p "$rv_build" "$rv_runtime/user/config" "$rv_runtime/user/save" "$rv_runtime/cache" \
 	"$rv_runtime/mods" "$rv_interactive_build" "$rv_builder_root/logs"
 mkdir -p "$rv_interactive_ubsan_build"
 exec > >(tee "$rv_log") 2>&1

@@ -4454,10 +4454,12 @@ static void Warm_Multiplayer_C4_Views(A31VitaLoadingPresenter &presenter)
 
 // Load just the equipped inventory's WW3D resources. Never select a weapon,
 // advance a reload, create a pickup or alter the saved player.
-static void Warm_Campaign_Weapon_Views(A31VitaLoadingPresenter &presenter, const char *label)
+static void Warm_Campaign_Weapon_Views(A31VitaLoadingPresenter &presenter, const char *label,
+	bool *pending = nullptr)
 {
 	SoldierGameObj *star = CombatManager::Get_The_Star();
 	WeaponBagClass *bag = star ? star->Get_Weapon_Bag() : NULL;
+	if (pending) *pending = !bag || bag->Get_Count() <= 1;
 	if (!bag || bag->Get_Count() <= 1) return;
 	const int count = bag->Get_Count();
 	const int selected = bag->Get_Index();
@@ -4576,7 +4578,8 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 // Order: models/animations/explosions first, then referenced textures so
 // textures held by the newly warmed prototypes are included in the budget.
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
-	const char *archive, FileFactoryClass &root_factory, const char *owner)
+	const char *archive, FileFactoryClass &root_factory, const char *owner,
+	bool *pending_weapon_views = nullptr)
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
@@ -4795,7 +4798,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		Build_Tutorial_Prewarm_Plan(tutorial_plan);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_ANIMATIONS) != 0U) {
-		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label);
+		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label, pending_weapon_views);
 		Warm_Level_Soldier_Animations(presenter, label,
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U);
 	}
@@ -6466,8 +6469,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				break;
 			}
 #if !RENEGADE_VITA_M00_DEMO
+			bool pending_weapon_views = false;
 			Prepare_Original_Level_Loading_Resources(loading_presenter,
-				selected_archive, root_factory, "initial-load");
+				selected_archive, root_factory, "initial-load", &pending_weapon_views);
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
@@ -6687,6 +6691,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			}
 			bool presentation_ready = true;
 #if !RENEGADE_VITA_M00_DEMO
+			// cGod creates Havoc and restores the previous mission's inventory
+			// after level preparation. Checkpoints with a bag already ran there.
+			if (pending_weapon_views && initial_identity_bound && !multiplayer_client &&
+					!lan_host && !selected_source.skirmish_selected) {
+				Warm_Campaign_Weapon_Views(loading_presenter, selected_archive);
+			}
 			if (stricmp(selected_archive, "M00_Tutorial.mix") != 0) {
 				A30_Vita_Log("A4 campaign: skip M00 eager presentation prewarm archive=%s; original textures remain lazy\n",
 					selected_archive);

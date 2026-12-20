@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev350 · 2026-12-19
+
+The dev350 campaign build passed 48 focused checks and 699 ARM steps.
+The isolated M01 to M11 sequence retained all 11 scores after creating
+the same user/config directory as Vita. M13 and M01 fresh intros passed.
+Archived saves failed in host Combat loading. The legacy M01 fixture also
+passed an empty level when its save was missing. Fix both before counting
+any legacy replay. No device or public session.
+
 ## Dev349 · 2026-12-19
 
 Dev349 verified the ARM package and Vita3K installation without launch.

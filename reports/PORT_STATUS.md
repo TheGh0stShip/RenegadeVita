@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev350 · 2026-12-19
+
+Dev350 prepares carried weapons after the campaign creates Havoc if
+the early loading pass had no inventory. 23 host map loads confirmed
+the timing issue. The ARM build and Vita3K install verified. Existing
+M01 and M13 Vita saves expose an animation enum width mismatch in the
+64-bit host reader. Physical checkpoint compatibility needs testing.
+
 ## Dev349 · 2026-12-19
 
 Dev349 shares the first-person model loader between host and Vita.

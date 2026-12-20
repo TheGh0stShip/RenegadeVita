@@ -156,6 +156,49 @@
 #include "htree.h"
 #include "a35_weapon_view_prepare.h"
 
+static bool Check_Campaign_View_Cache(const char *level, bool early_inventory)
+{
+	auto *star = CombatManager::Get_The_Star();
+	auto *bag = star ? star->Get_Weapon_Bag() : nullptr;
+	if (!bag) return false;
+	const int count = bag->Get_Count(), selected = bag->Get_Index();
+	const int first = selected > 0 && selected < count ? selected : 1;
+	printf("a31.view_binding map=%s early=%d count=%d selected=%d\n",
+		level, int(early_inventory), count, selected);
+	const auto clip = [](const char *name) {
+		auto *object = WW3DAssetManager::Get_Instance()->Create_Render_Obj(name);
+		if (!object) return false;
+		object->Release_Ref();
+		return true;
+	};
+	unsigned attempted = 0;
+	for (int offset = 0; offset < count - 1 && attempted < 8; ++offset) {
+		const int index = 1 + (first - 1 + offset) % (count - 1);
+		auto *weapon = bag->Peek_Weapon(index);
+		if (!weapon || !weapon->Get_Definition()) continue;
+		const char *model = weapon->Get_First_Person_Model_Name();
+		if (!model || !*model) continue;
+		++attempted;
+		const int rounds = weapon->Get_Total_Rounds();
+		unsigned expected[3] = {};
+		for (unsigned pass = 0; pass < 2; ++pass) {
+			unsigned stats[3] = {};
+			const auto start = std::chrono::steady_clock::now();
+			const bool found = Prepare_First_Person_Weapon(model, stats[0], stats[1], stats[2], clip);
+			const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+				std::chrono::steady_clock::now() - start).count();
+			printf("a31.campaign_view map=%s pass=%u slot=%d id=%d found=%d models=%u animations=%u misses=%u us=%lld\n",
+				level, pass, index, weapon->Get_ID(), int(found), stats[0], stats[1], stats[2], static_cast<long long>(us));
+			if ((pass && memcmp(stats, expected, sizeof(stats))) ||
+					star != CombatManager::Get_The_Star() || bag != star->Get_Weapon_Bag() ||
+					bag->Get_Count() != count || bag->Get_Index() != selected ||
+					bag->Peek_Weapon(index) != weapon || weapon->Get_Total_Rounds() != rounds) return false;
+			memcpy(expected, stats, sizeof(stats));
+		}
+	}
+	return true;
+}
+
 // Repeat the same asset-manager requests before spawning. No soldier or
 // weapon selection is required. Timings measure host lookups, not Vita FPS.
 static bool Check_C4_View_Cache()
@@ -2337,7 +2380,15 @@ int main(int argc, char **argv)
 			Print("eva_statistics_original_player_available", eva_player_ready);
 			if (!eva_player_ready) { passed = false; break; }
 			Stage("god_think");
+			const bool check_views = campaign_map && getenv("A31_HOST_CAMPAIGN_VIEWS");
+			auto *early_star = check_views ? CombatManager::Get_The_Star() : nullptr;
+			auto *early_bag = early_star ? early_star->Get_Weapon_Bag() : nullptr;
+			const bool early_inventory = early_bag && early_bag->Get_Count() > 1;
 			cGod::Think();
+			if (check_views && !Check_Campaign_View_Cache(level_mix, early_inventory)) {
+				passed = false;
+				break;
+			}
 			Print("original_god_created_commando", CombatManager::Get_The_Star() != NULL);
 			if (campaign_handoff && cycle == 2U) {
 				SoldierGameObj *star = CombatManager::Get_The_Star();

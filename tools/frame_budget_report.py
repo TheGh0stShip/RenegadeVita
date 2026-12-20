@@ -5,9 +5,28 @@ from pathlib import Path
 import re
 
 
-def summarize(text):
+def summarize(text, first_windows=None, launch=None):
+    starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
+    if launch is not None:
+        if not 1 <= launch <= len(starts):
+            raise ValueError("Launch number outside the recorded lifecycle markers")
+        text = text[starts[launch-1]:starts[launch] if launch < len(starts) else None]
+    elif len(starts) > 1:
+        raise ValueError("Multiple launches recorded. Select one with --launch")
+    identity = re.search(r"^\[LIFECYCLE\] START .*?candidate=([^\s]+)", text, re.M)
+    if first_windows is not None and first_windows < 1:
+        raise ValueError("Window count must be positive")
     budgets, sounds, frames, worst = {}, {}, {}, {}
+    archive = {}
     for line in text.splitlines():
+        if "A3.6 load-io: frame=" in line:
+            match = re.search(r"frame=(\d+) .*archive_streams=hit/miss/reject:(\d+)/(\d+)/(\d+)", line)
+            if match:
+                frame, hits, misses, rejects = map(int, match.groups())
+                if frame in archive:
+                    raise ValueError("Duplicate archive sample")
+                archive[frame] = dict(hits=hits, misses=misses, rejects=rejects)
+            continue
         kind = next((table for tag, table in (
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
             ("A4 sound-load v2:", sounds),
@@ -18,6 +37,8 @@ def summarize(text):
         prefix, _, filename = line.partition(" name=")
         values = {k: int(v) for k, v in re.findall(r" (\w+)=(\d+)(?= |$)", prefix)}
         key = values["window"]
+        if first_windows is not None and key >= first_windows:
+            continue
         if key in kind:
             raise ValueError("Select one launch before comparing windows")
         if kind is sounds:
@@ -34,6 +55,8 @@ def summarize(text):
         kind[key] = values
     if not budgets or budgets.keys() != frames.keys() or sounds.keys() - budgets.keys():
         raise ValueError("Missing or unmatched frame budget records")
+    if first_windows is not None and (len(budgets) != first_windows or min(budgets) != 0):
+        raise ValueError("Requested prefix is incomplete")
     stages = ("sync_us", "sim_us", "render_us")
     phases = ("open_us", "alloc_us", "read_us", "lock_us", "publish_us", "close_us")
     for i, b in budgets.items():
@@ -60,7 +83,10 @@ def summarize(text):
     def total(key):
         return sum(b[key] for b in budgets.values())
     return {
+        "candidate": identity.group(1) if identity else None,
+        "launch": launch if launch is not None else (1 if starts else None),
         "frames": 120*len(budgets),
+        "archive_streams_at_end": archive.get(120*(max(budgets)+1)),
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),
         "over_100ms": total("over_100000"),
@@ -83,5 +109,7 @@ def summarize(text):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
+    parser.add_argument("--launch", type=int, help="Select a 1-based launch in an appended device log")
+    parser.add_argument("--first-windows", type=int, help="Require this many consecutive 120-frame windows from startup")
     args = parser.parse_args()
-    print(json.dumps(summarize(args.log.read_text(errors="replace")), indent=2))
+    print(json.dumps(summarize(args.log.read_text(errors="replace"), args.first_windows, args.launch), indent=2))

@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev374 · 2026-12-20
+
+ARM 699, title-only Vita3K install verified. 23 focused checks passed. The separately enabled engine fixture passed all 16 tests. PSTV stopped after two M13 runs. Both save checks matched.
+
 ## Dev373 · 2026-12-20
 
 ARM 699, Vita3K installation verified, 15 focused tests and both M13 host orders passed. PSTV 6000 frames, 50 windows, stopped and save unchanged.

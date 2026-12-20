@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev374 · 2026-12-20
+
+Dev374 development campaign archive reuse reduced long stalls on two quiet PSTV M13 runs. Shorter misses were mixed and silent writes rose. No release or handheld acceptance. See PERFORMANCE_HYPOTHESIS_LEDGER.md.
+
 ## Dev373 · 2026-12-20
 
 Dev373 PSTV M13 used six prepared troop reads. Matched late-frame excess improved but 50 ms count worsened. Archive stalls and one silent write remain. See campaign/INPUT_AND_AUDIO.md.

@@ -1,5 +1,53 @@
 # Performance hypothesis ledger
 
+## Dev374 · exclusive reuse of idle retail streams
+
+Dev373 showed archive opening and closing blocking the game thread.
+Development campaign runs retain at most two idle unbuffered streams
+under the existing direct-read and archive-size flags. Only the game
+thread can borrow them. Each reader owns its stream until close, checks
+the new absolute position and restores the original WWLib member bias.
+The key is the resolved immutable path. Writes, forced native probes,
+worker reads and exposed handles bypass retention. Drop idle handles and
+invalidate previous loans on reload, observed resume and session exit.
+
+Three quiet 165-second standalone PSTV M13 launches used no controller
+input, screenshots or live transfers. At frame 5160 the player position
+matched, with 16 soldiers and 14 vehicles each time. Timing and event
+counts varied. These samples do not establish a deterministic replay.
+
+| First 43 windows | dev373 | dev374 | dev374 repeat |
+| --- | ---: | ---: | ---: |
+| Control frame | 3401 | 3404 | 3411 |
+| Reuse hits / misses / rejected | unavailable | 236 / 2 / 0 | 234 / 2 / 0 |
+| Frames over 33.333 / 50 / 100 ms | 242 / 81 / 22 | 245 / 65 / 8 | 239 / 62 / 13 |
+| Time beyond budget, s | 8.396 | 4.565 | 5.735 |
+| Last 120 median / p95 / p99, ms | 22.900 / 29.560 / 34.038 | 22.625 / 29.160 / 30.875 | 22.710 / 30.199 / 31.280 |
+| Worst frame, ms | 916.539 | 847.547 | 872.266 |
+| Late simulation / render, s | 9.599 / 6.864 | 5.819 / 6.912 | 7.102 / 6.600 |
+| Resident sound loads / failures | 84 / 0 | 84 / 0 | 79 / 0 |
+| Late sound open / read / close, ms | 1466 / 1828 / 380.369 | 526 / 569 / 0.464 | 951 / 1126 / 0.473 |
+| Sampled heap peak, bytes | 48656264 | 48443544 | 48482056 |
+| PCM peak, bytes | 4748984 | 4742520 | 4721502 |
+| Silent audio writes | 1 | 4 | 2 |
+
+Keep the development trial. The two runs reduced long stalls, with mixed
+33 ms counts and more silent writes. Open includes seeking and size
+lookup even on a hit. The repeat's mx0_engineer2_020.wav took 457320 µs
+including 230716 opening, 226573 reading and 10 closing. There is no
+per-call indication that this particular load reused a stream. Measure
+seeks separately. First-frame 3D and audio work remains substantial.
+GPU high-water, visuals, listening, hardware suspend/resume and descriptor
+pressure on long missions remain unverified. Both stops preserved the save.
+
+Reproduce the repeat with `python3 tools/frame_budget_report.py
+build/dev374-ci/pstv/repeat/runtime.log --launch 2 --first-windows 43`.
+The appended log SHA-256 is
+`6b17e13873adddd3f2fbb0a3d7214665480206586a7ed42deaa4f349d6f3a5b9`.
+Local `build/dev374-ci/pstv/comparison.json` contains the three input
+hashes and matched data, SHA-256
+`d38c907a5512becd571dd7b24bc81149747747f3e422ba31ab3630507a3b5da9`.
+
 ## Dev372 · separating archive and requested member
 
 The scoped WWAudio request now carries the original string ID through

@@ -2987,10 +2987,11 @@ void Log_File_Factory_Statistics(uint32_t frame = 0U)
 		statistics.readonly_availability_skips, statistics.readonly_open_skips,
 		statistics.readonly_availability_hits, statistics.staged_write_files,
 		statistics.staged_write_bytes, statistics.staged_write_fallbacks);
-	A30_Vita_Log("A3.6 load-io: frame=%u mask=%u direct_read_streams=%u archive_size reuse/probe=%u/%u wave_hits=%u wave_bytes=%u\n",
+	A30_Vita_Log("A3.6 load-io: frame=%u mask=%u direct_read_streams=%u archive_size reuse/probe=%u/%u wave_hits=%u wave_bytes=%u archive_streams=hit/miss/reject:%u/%u/%u\n",
 		frame, Renegade_File_Factory_Get_Load_Io_Mode(), statistics.direct_read_streams,
 		statistics.archive_size_reuses, statistics.archive_size_probes,
-		statistics.wave_member_hits, statistics.wave_member_bytes);
+		statistics.wave_member_hits, statistics.wave_member_bytes,
+		statistics.archive_stream_hits, statistics.archive_stream_misses, statistics.archive_stream_rejects);
 	A35_Campaign_Flight_Record_Resource_Snapshot(frame,
 		statistics.open_attempts, statistics.open_failures,
 		statistics.availability_attempts, statistics.availability_failures,
@@ -6862,6 +6863,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					RENEGADE_BUILD_CANDIDATE_LABEL, Log_Tutorial_Bench_Line);
 #endif
 				RenegadeVitaTutorialBench::Session_Guard tutorial_bench_guard(tutorial_bench);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+				const bool reuse_archives = IS_MISSION && !multiplayer_client && !lan_host;
+#else
+				const bool reuse_archives = false;
+#endif
+				Renegade_File_Factory_Reset_Archive_Streams(reuse_archives);
 			while (true) {
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 					extern bool g_client_quit;
@@ -7077,6 +7084,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					}
 					A35_Vita_Clear_Prepared_Render_Objs();
 					audio_file_factory.vehicles.Clear();
+					Renegade_File_Factory_Reset_Archive_Streams(false);
 					audio_file_factory.opening.Clear();
 					audio_file_factory.troops.Clear();
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
@@ -7144,6 +7152,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 							IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
 							IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 					}
+					Renegade_File_Factory_Reset_Archive_Streams(reuse_archives);
 					// Original Load_Level restarted the installed observation before
 					// object/script creation. Do not erase callbacks produced there.
 					if (CombatManager::Get_Scene() == NULL ||
@@ -7280,6 +7289,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #endif
 				Tick_Presentation_Keep_Awake(result.frames);
 				if (Consume_Power_Resume(result.frames)) {
+					Renegade_File_Factory_Reset_Archive_Streams(reuse_archives);
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 					// Hand the resumed player the original EVA pause menu.
 					GameModeClass *resumed_combat = GameModeManager::Find("Combat");
@@ -8055,6 +8065,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				A30_Vita_Log("A3.5 breadcrumb: original mission failure transition detected\n");
 			}
 			} while (false);
+			Renegade_File_Factory_Reset_Archive_Streams(false);
 			A35_Campaign_Flight_Shutdown();
 			free(capture_pixels);
 			delete capture_history;

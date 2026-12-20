@@ -427,6 +427,21 @@ int main() {
             self.assertIn("frame profile host checks passed", result.stdout)
             from tools.frame_budget_report import summarize
             data = summarize(result.stdout)
+            self.assertIsNone(data["archive_streams_at_end"])
+            first = result.stdout.replace("window=4 ", "window=0 ").replace("peak_frame=484 ", "peak_frame=4 ")
+            first += "\nA3.6 load-io: frame=120 mask=3 archive_streams=hit/miss/reject:3/2/1\n"
+            self.assertEqual(summarize(first + result.stdout, 1)["archive_streams_at_end"],
+                             dict(hits=3, misses=2, rejects=1))
+            with self.assertRaises(ValueError):
+                summarize(first + result.stdout, 2)
+            launches = ("[LIFECYCLE] START candidate=A\n" + first +
+                        "[LIFECYCLE] START candidate=B\n" + first)
+            with self.assertRaises(ValueError):
+                summarize(launches, 1)
+            with self.assertRaises(ValueError):
+                summarize(launches, 1, 3)
+            self.assertEqual(summarize(launches, 1, 1)["candidate"], "A")
+            self.assertEqual(summarize(launches, 1, 2)["candidate"], "B")
             self.assertEqual(data["sound_inside_slow_frames_us"], 40136)
             self.assertEqual(data["missed_30fps"], 1)
             self.assertEqual(data["largest_sound_per_window"][0]["largest_phase"], "read_us")

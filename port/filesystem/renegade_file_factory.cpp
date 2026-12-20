@@ -50,12 +50,66 @@ struct FileFactoryCounters
 	std::atomic<uint32_t> direct_read_streams;
 	std::atomic<uint32_t> archive_size_reuses;
 	std::atomic<uint32_t> archive_size_probes;
+	std::atomic<uint32_t> archive_stream_hits, archive_stream_misses, archive_stream_rejects;
 	std::atomic<uint32_t> wave_member_hits;
 	std::atomic<uint32_t> wave_member_bytes;
 };
 
 FileFactoryCounters g_file_factory_counters = {};
 std::atomic<unsigned> g_load_io_mode(RENEGADE_LOAD_IO_DEFAULT);
+
+#if defined(_UNIX)
+// A slot holds a closed logical reader's unbuffered native stream. Remove
+// it before reuse so nested reads and worker reads never share a cursor.
+struct IdleArchive {
+	FILE *stream;
+	char path[sizeof(RenegadeResolvedPath::physical)];
+};
+IdleArchive g_idle[2] = {};
+pthread_mutex_t g_archive_mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_t g_archive_owner;
+uint32_t g_archive_generation = 0;
+bool g_archive_enabled = false;
+unsigned g_victim = 0;
+
+FILE *Borrow_Archive(const char *path, uint32_t &generation)
+{
+	FILE *stream = nullptr;
+	pthread_mutex_lock(&g_archive_mutex);
+	if (g_archive_enabled && pthread_equal(pthread_self(), g_archive_owner)) {
+		generation = g_archive_generation;
+		for (auto &slot : g_idle) {
+			if (!slot.stream || strcmp(path, slot.path)) continue;
+			stream = slot.stream;
+			slot.stream = nullptr;
+			break;
+		}
+		if (!stream) ++g_file_factory_counters.archive_stream_misses;
+	}
+	pthread_mutex_unlock(&g_archive_mutex);
+	return stream;
+}
+
+void Return_Archive(FILE *stream, const char *path, uint32_t generation)
+{
+	pthread_mutex_lock(&g_archive_mutex);
+	if (g_archive_enabled && generation == g_archive_generation &&
+		pthread_equal(pthread_self(), g_archive_owner)) {
+		unsigned index = g_victim;
+		for (unsigned i = 0; i < 2; ++i) {
+			if (!g_idle[i].stream) index = i;
+			else if (!strcmp(path, g_idle[i].path)) { index = i; break; }
+		}
+		FILE *old = g_idle[index].stream;
+		g_idle[index].stream = stream;
+		strcpy(g_idle[index].path, path);
+		g_victim = 1U - index;
+		stream = old;
+	}
+	pthread_mutex_unlock(&g_archive_mutex);
+	if (stream && fclose(stream)) ++g_file_factory_counters.archive_stream_rejects;
+}
+#endif
 
 // WWAudio can reopen the same ambient stream each time it becomes audible.
 // Keep the last reused WAVE and a candidate at opposite ends of one slab.
@@ -302,8 +356,26 @@ void Renegade_File_Factory_Set_Atomic_Write_Report_Hook(RenegadeAtomicWriteRepor
 	g_atomic_write_report_hook.store(hook, std::memory_order_release);
 }
 
+void Renegade_File_Factory_Reset_Archive_Streams(bool enabled)
+{
+#if defined(_UNIX)
+	pthread_mutex_lock(&g_archive_mutex);
+	FILE *closing[] = {g_idle[0].stream, g_idle[1].stream};
+	g_idle[0].stream = g_idle[1].stream = nullptr;
+	if (!++g_archive_generation) ++g_archive_generation;
+	g_archive_owner = pthread_self();
+	g_archive_enabled = enabled;
+	pthread_mutex_unlock(&g_archive_mutex);
+	for (auto *file : closing)
+		if (file && fclose(file)) ++g_file_factory_counters.archive_stream_rejects;
+#else
+	(void)enabled;
+#endif
+}
+
 void Renegade_File_Factory_Set_Load_Io_Mode(unsigned mode)
 {
+	Renegade_File_Factory_Reset_Archive_Streams(false);
 	g_load_io_mode.store(mode & RENEGADE_LOAD_IO_ALL, std::memory_order_relaxed);
 }
 
@@ -356,6 +428,9 @@ void Renegade_File_Factory_Reset_Statistics(void)
 	Reset(g_file_factory_counters.direct_read_streams);
 	Reset(g_file_factory_counters.archive_size_reuses);
 	Reset(g_file_factory_counters.archive_size_probes);
+	Reset(g_file_factory_counters.archive_stream_hits);
+	Reset(g_file_factory_counters.archive_stream_misses);
+	Reset(g_file_factory_counters.archive_stream_rejects);
 	Reset(g_file_factory_counters.wave_member_hits);
 	Reset(g_file_factory_counters.wave_member_bytes);
 	pthread_mutex_lock(&g_wave_mutex);
@@ -395,6 +470,9 @@ RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void)
 	result.direct_read_streams = Snapshot(g_file_factory_counters.direct_read_streams);
 	result.archive_size_reuses = Snapshot(g_file_factory_counters.archive_size_reuses);
 	result.archive_size_probes = Snapshot(g_file_factory_counters.archive_size_probes);
+	result.archive_stream_hits = Snapshot(g_file_factory_counters.archive_stream_hits);
+	result.archive_stream_misses = Snapshot(g_file_factory_counters.archive_stream_misses);
+	result.archive_stream_rejects = Snapshot(g_file_factory_counters.archive_stream_rejects);
 	result.wave_member_hits = Snapshot(g_file_factory_counters.wave_member_hits);
 	result.wave_member_bytes = Snapshot(g_file_factory_counters.wave_member_bytes);
 	return result;
@@ -423,6 +501,7 @@ RenegadeRootedFileClass::~RenegadeRootedFileClass(void)
 	// The base destructor closes the handle without reaching this class's
 	// Close, so staged bytes are written here.
 	if (Staging) Close();
+	if (ArchiveGeneration && Is_Open()) Close();
 	free(StagedData);
 }
 
@@ -543,6 +622,32 @@ int RenegadeRootedFileClass::Open(int rights)
 	DirectReadPending = rights == FileClass::READ && Is_Immutable_Retail_Read() &&
 		(g_load_io_mode.load(std::memory_order_relaxed) &
 			RENEGADE_LOAD_IO_DIRECT_READS) != 0U;
+	ArchiveGeneration = 0;
+#if defined(_UNIX)
+	if (DirectReadPending && !NativeProbeForced && BiasStart > 0 && BiasLength > 0 &&
+		BiasStart <= INT_MAX - BiasLength &&
+		(g_load_io_mode.load(std::memory_order_relaxed) & RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE)) {
+		if (FILE *stream = Borrow_Archive(LastResolution.physical, ArchiveGeneration)) {
+			const int start = BiasStart, length = BiasLength;
+			clearerr(stream);
+			if (fseek(stream, start, SEEK_SET) == 0 && ftell(stream) == start) {
+				// Attach resets the physical name, buffer and bias. Restore
+				// all three without a second size probe or a second setvbuf.
+				BufferedFileClass::Attach(stream, rights);
+				BufferedFileClass::Set_Name(LastResolution.physical);
+				BiasStart = start;
+				BiasLength = length;
+				DirectReadPending = NativeOpening = WriteFailed = false;
+				TrackMember = true;
+				MemberPosition = 0;
+				++g_file_factory_counters.archive_stream_hits;
+				return true;
+			}
+			fclose(stream);
+			++g_file_factory_counters.archive_stream_rejects;
+		}
+	}
+#endif
 	const int opened = BufferedFileClass::Open(rights);
 	if (opened && DirectReadPending) Apply_Direct_Reads();
 	DirectReadPending = false;
@@ -649,7 +754,7 @@ void RenegadeRootedFileClass::Apply_Direct_Reads(void)
 	if (handle != NULL && setvbuf(handle, NULL, _IONBF, 0) == 0) {
 		g_file_factory_counters.direct_read_streams.fetch_add(1U,
 			std::memory_order_relaxed);
-	}
+	} else ArchiveGeneration = 0;
 #endif
 }
 
@@ -730,6 +835,20 @@ int RenegadeRootedFileClass::Size(void)
 
 void RenegadeRootedFileClass::Close(void)
 {
+#if defined(_UNIX)
+	if (!NativeOpening && ArchiveGeneration) {
+		const uint32_t generation = ArchiveGeneration;
+		ArchiveGeneration = 0;
+		FILE *stream = static_cast<FILE *>(BufferedFileClass::Get_File_Handle());
+		if (TrackMember && stream && !ferror(stream) && Is_Immutable_Retail_Read()) {
+			const int start = BiasStart, length = BiasLength;
+			BufferedFileClass::Detach();
+			BiasStart = start;
+			BiasLength = length;
+			Return_Archive(stream, LastResolution.physical, generation);
+		}
+	}
+#endif
 	TrackMember = false;
 	if (NativeOpening) {
 		BufferedFileClass::Close();

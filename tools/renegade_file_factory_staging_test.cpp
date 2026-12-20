@@ -9,6 +9,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
+#include <thread>
+#include <fcntl.h>
+#include <cerrno>
 
 #include "bufffile.h"
 #include "chunkio.h"
@@ -181,16 +184,69 @@ int main()
 	Renegade_File_Factory_Set_Load_Io_Mode(initial);
 	Renegade_File_Factory_Reset_Statistics();
 
+	// Reuse must operate on independent WWLib buffered cursors. The native
+	// stream may be positioned thousands of bytes ahead of the logical one.
+	{
+		Renegade_File_Factory_Reset_Archive_Streams(true);
+		RenegadeRootedFileClass a(roots, "Data/M01.mix"), b(roots, "Data/M01.mix");
+		a.Bias(13, 5000);
+		b.Bias(70000, 6000);
+		unsigned char bytes[128];
+		CHECK(a.Open(FileClass::READ) && a.Read(bytes, 7) == 7);
+		CHECK(!memcmp(bytes, archive.data()+13, 7));
+		a.Close();
+		CHECK(b.Open(FileClass::READ) && b.Read(bytes, 127) == 127);
+		CHECK(!memcmp(bytes, archive.data()+70000, 127) && b.Tell()==127);
+		CHECK(a.Open(FileClass::READ) && a.Read(bytes, 23) == 23);
+		CHECK(!memcmp(bytes, archive.data()+13, 23));
+		CHECK(b.Read(bytes, 12) == 12 && !memcmp(bytes, archive.data()+70127, 12));
+		CHECK(a.Tell()==23 && a.Size()==5000);
+		b.Close();
+		a.Close();
+		auto stats = Renegade_File_Factory_Get_Statistics();
+		CHECK(stats.archive_stream_hits == 1 && stats.archive_stream_misses == 2);
+		std::thread other([&] {
+			RenegadeRootedFileClass reader(roots, "Data/M01.mix");
+			reader.Bias(88, 512);
+			CHECK(reader.Open(FileClass::READ) && reader.Read(bytes, 6)==6);
+			CHECK(!memcmp(bytes, archive.data()+88, 6));
+		});
+		other.join();
+		CHECK(Renegade_File_Factory_Get_Statistics().archive_stream_hits == 1);
+		CHECK(a.Open(FileClass::READ) && a.Seek(-7, SEEK_END)==4993);
+		CHECK(a.Read(bytes, sizeof(bytes))==7 && !memcmp(bytes,archive.data()+5006,7));
+		Renegade_File_Factory_Reset_Archive_Streams(true);
+		a.Close(); // outstanding reader from the pre-resume generation
+		CHECK(b.Open(FileClass::READ) && b.Tell()==0);
+		CHECK(b.Get_File_Handle()!=nullptr);
+		b.Close(); // exposed native cursor cannot be reused
+		CHECK(a.Open(FileClass::READ));
+		a.Close();
+		stats = Renegade_File_Factory_Get_Statistics();
+		CHECK(stats.archive_stream_hits==2 && stats.archive_stream_misses==4);
+		CHECK(!stats.archive_stream_rejects);
+		Renegade_File_Factory_Reset_Archive_Streams(false);
+		Renegade_File_Factory_Reset_Statistics();
+	}
+
 	// Whole WAVE members may repeat. Offset, path and current cursor all
 	// matter, even when two members have the same length and header.
 	{
 		Renegade_File_Factory_Set_Load_Io_Mode(3);
 		Renegade_File_Factory_Reset_Statistics();
+		Renegade_File_Factory_Reset_Archive_Streams(true);
+		int descriptors[2] = {-1, -1};
 		// The immutable directory was populated before the first probe.
 		auto read = [&](const char *name, int offset, int pos, int marker, unsigned hits) {
 			RenegadeRootedFileClass file(roots, name);
 			file.Bias(offset, length);
 			CHECK(file.Open(FileClass::READ));
+			// Inspect the base descriptor without requesting native access
+			// through the game-facing override (which opts out of reuse).
+			int &fd = descriptors[strstr(name, "b.mix") ? 1 : 0];
+			const int current = fileno(static_cast<FILE *>(file.BufferedFileClass::Get_File_Handle()));
+			if (fd >= 0) CHECK(current == fd);
+			fd = current;
 			CHECK(file.Seek(0, SEEK_END) == length && file.Seek(pos, SEEK_SET) == pos);
 			std::vector<unsigned char> data(length, 0);
 			CHECK(file.Read(data.data(), length) == length - pos);
@@ -208,7 +264,15 @@ int main()
 		read("Data/b.mix", 13, 0, 56, 1);
 		read("Data/b.mix", 13 + length, 0, 34, 1);
 		read("Data/b.mix", 13 + length, 0, 34, 2);
+		read("Data/a.mix", 13, 1, 12, 2);
+		CHECK(Renegade_File_Factory_Get_Statistics().archive_stream_hits == 5);
+		CHECK(descriptors[0] != descriptors[1]);
+		for (int fd : descriptors) CHECK(fcntl(fd, F_GETFD) >= 0);
 		Renegade_File_Factory_Set_Load_Io_Mode(0);
+		for (int &fd : descriptors) {
+			CHECK(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+			fd = -1;
+		}
 		read("Data/b.mix", 13 + length, 0, 34, 2);
 		Renegade_File_Factory_Set_Load_Io_Mode(initial);
 		Renegade_File_Factory_Reset_Statistics();

@@ -47,6 +47,7 @@ struct RenegadeFileFactoryStatistics
 	uint32_t direct_read_streams;
 	uint32_t archive_size_reuses;
 	uint32_t archive_size_probes;
+	uint32_t archive_stream_hits, archive_stream_misses, archive_stream_rejects;
 	uint32_t wave_member_hits;
 	uint32_t wave_member_bytes;
 };
@@ -63,6 +64,9 @@ RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void);
 // MIX factories are constructed. A zero override restores reference I/O.
 void Renegade_File_Factory_Set_Load_Io_Mode(unsigned mode);
 unsigned Renegade_File_Factory_Get_Load_Io_Mode(void);
+// Drop idle retail handles and invalidate outstanding loans. When enabled,
+// only the calling game thread may reuse streams in this generation.
+void Renegade_File_Factory_Reset_Archive_Streams(bool enabled);
 
 class RenegadeRootedFileClass : public BufferedFileClass
 {
@@ -123,6 +127,7 @@ private:
 	// RVIO1 bit 1: an original Bias is measuring this retail archive's size.
 	bool ArchiveSizeProbe;
 	bool TrackMember = false;
+	uint32_t ArchiveGeneration = 0;
 	int MemberPosition = -1;
 	unsigned long long AtomicStartUs;
 	int AtomicBytes;

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "de679e29ec0a2a4265b13586d4f78f76a36bcd1063524c4d6d549b5a5ff16eb3",
-  "patch_count": 698,
+  "stage_script_sha256": "5eb0c2c56221c120f283612b99d1f534416f891a3d8d49af7f210fe2cb204331",
+  "patch_count": 699,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3360,6 +3360,11 @@
       "sha256": "8fc36a72b8a6c4f721d75e23b8a3727779ac28b1361397379211f4965f02cbc7"
     },
     {
+      "path": "port/patches/wwlib-a35-host-enum-load.patch",
+      "stage_directory": "",
+      "sha256": "30a889e4f64828bde32e6be7cdc5142be7468307683921f85e57d7cbd10062c7"
+    },
+    {
       "path": "port/patches/combat-a35-viseme-range.patch",
       "stage_directory": "",
       "sha256": "3a67d8af8da05ef1ac608d5ffd75b520e0905b8c8e254aae1fbd1346db4d5147"
@@ -3495,5 +3500,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "d9d0904e68c8db2d6d9a78dd7e3212fc5b4a0cf33073d7c7ea2fc320d74b72d0"
+  "registry_sha256": "424f3aff30fb0ccdab09249fa5519c109e54d463a643b50118d7902eac38e713"
 }

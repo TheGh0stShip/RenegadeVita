@@ -369,7 +369,28 @@ template<class T> inline void RV_Write_Micro_Chunk_Value(ChunkSaveClass &csave, 
 **	}
 */
 #if defined(RENEGADE_HOST_ABI_TEST)
-template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value) { cload.Read(&value, sizeof(value)); }
+template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value)
+{
+	// ARM EABI saves can use short enums. Keep full-width PC and host fields.
+	if constexpr (__is_enum(T) && sizeof(T) > 1) {
+		using Base = __underlying_type(T);
+		auto read_enum = [&](auto word) {
+			if (cload.Read(&word, sizeof(word)) == sizeof(word)) value = static_cast<T>(word);
+		};
+		const auto width = cload.Cur_Micro_Chunk_Length();
+		if (width == 1) {
+			if constexpr (Base(-1) < Base(0)) read_enum(int8_t{});
+			else read_enum(uint8_t{});
+			return;
+		}
+		if (width == 2 && sizeof(T) > 2) {
+			if constexpr (Base(-1) < Base(0)) read_enum(int16_t{});
+			else read_enum(uint16_t{});
+			return;
+		}
+	}
+	cload.Read(&value, sizeof(value));
+}
 // PC and Vita store long as four bytes. A host-generated record may use
 // the host width. Only widen an exact retail field, preserving its sign.
 template<class Wire, class Host> inline void RV_Read_Long_Field(ChunkLoadClass &cload, Host &value)

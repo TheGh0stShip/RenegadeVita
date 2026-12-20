@@ -1,5 +1,36 @@
 # FPS round 4: LOAD_PREWARM (loading-screen pre-warm and load ordering)
 
+## Dev352 · 2026-12-19
+
+Dev326 recorded six M13 opening streams from MX0INTRO002 through
+MX0INTRO007. During fresh M13 loading dev352 resolves these remarks
+through the active conversation and translation databases after effect
+preparation. The existing 1.5 s sound budget, 24 MiB memory floor and
+non-evicting PCM admission apply. Checks run between sounds. Saved games
+skip this work. Stream opening, callbacks, data reads and timing stay
+with the engine. Disable the sound preload or stream probe to skip it.
+
+A31_HOST_M13_VOICES=AB and BA each ran three times with M13_INTRO_SMOKE.
+The probe opened each original voice through Miles. It checked 36 cold
+and 36 prepared opens. All frame counts matched by sound ID in both
+orders. Prepared streams hit 36 times versus zero, with 854,824 bytes
+retained. A separate memory run peaked at 105,300 KiB for the uninstrumented
+host process, 105,832 KiB for AB and 105,388 KiB for BA.
+
+| Host cost in µs | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Preparation cold | 248.5 | 353 | 366 | 366 |
+| Preparation cached | 6 | 23 | 23 | 23 |
+| Read cold | 2517.5 | 3001 | 3082 | 3082 |
+| Read with cached decode | 2323 | 2689 | 3098 | 3098 |
+| Combined cold | 2752 | 3276 | 3360 | 3360 |
+| Combined cached | 2329.5 | 2696 | 3102 | 3102 |
+
+Adopted for candidate testing. Storage variance remains. Compare cache
+survival, startup time, frame tails, playback sync and memory on Vita.
+Dev326's 1.329 s M13 frame was dominated by input. This change targets
+voice preparation only. No physical improvement or visual result yet.
+
 ## Dev350 · 2026-12-19
 
 In the dev326 physical cycle, weapon updates took 89–142 ms in sampled

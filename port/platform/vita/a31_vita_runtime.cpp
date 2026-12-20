@@ -34,6 +34,7 @@
 #include "renegade_movie_unlocks.h"
 #include "renegade_vita_options.h"
 #include "renegade_miles_runtime_stats.h"
+#include "renegade_audio_cost.h"
 #include "renegade_vita_input_telemetry.h"
 #include "renegade_build_identity.h"
 #include "renegade_vita_frame_profile.h"
@@ -150,6 +151,7 @@
 #include "weapons.h"
 #include "weaponbag.h"
 #include "a35_level_sounds.h"
+#include "a35_m13_voices.h"
 #include "pscene.h"
 #include "camera.h"
 #include "rinfo.h"
@@ -4396,7 +4398,8 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 // which is keyed by image content, so the first in-game play of that file is
 // a cache hit. Also seed WWAudio's filename cache for small resident sounds
 // without creating voices, changing streaming or evicting existing buffers.
-static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label)
+static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
+	bool fresh_m13)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -4418,6 +4421,26 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		else if (outcome == LEVEL_SOUND_FULL) { cache_full = true; break; }
 		else ++skipped;
 		if (attempted % 8U == 0U) presenter.Render_Original_Progress("after_sound_pcm_prepare");
+	}
+	// Keep effects first. Use only spare PCM slots and the remaining load
+	// budget. Original conversations still open their streams at script time.
+	if (fresh_m13 && !cache_full && !time_limit &&
+		(Renegade_Miles_Get_Audio_Cost_Mode() & RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE)) {
+		unsigned ready = 0;
+		uint64_t voice_reads = 0, voice_pcm = 0;
+		const auto voice_start = sceKernelGetProcessTimeWide();
+		Visit_M13_Opening_Voices([&](int id) {
+			if (Level_Preload_Memory_Floor_Reached() ||
+				sceKernelGetProcessTimeWide() - started_us >= time_limit_us) return false;
+			const auto outcome = Prewarm_Level_Sound_Definition(id, voice_reads, voice_pcm);
+			if (outcome == LEVEL_SOUND_FULL) return false;
+			if (outcome == LEVEL_SOUND_CACHED || outcome == LEVEL_SOUND_PRESENT) ++ready;
+			presenter.Render_Original_Progress("after_m13_voice_prepare");
+			return true;
+		});
+		A30_Vita_Log("A4 M13 opening voices ready=%u read_bytes=%llu retained_bytes=%llu elapsed_us=%llu\n",
+			ready, static_cast<unsigned long long>(voice_reads), static_cast<unsigned long long>(voice_pcm),
+			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - voice_start));
 	}
 	A30_Vita_Log("A4 %s WWAudio resident wave bytes=%u budget=%u\n", label, source_bytes, LevelWaveBudget);
 	A30_Vita_Log("A4 %s sound PCM preparation: referenced=%u attempted=%u cached=%u present=%u skipped=%u missing=%u read_bytes=%llu retained_bytes=%llu cache_full=%u time_limit=%u elapsed_us=%llu\n",
@@ -4579,7 +4602,7 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 // textures held by the newly warmed prototypes are included in the budget.
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
 	const char *archive, FileFactoryClass &root_factory, const char *owner,
-	bool *pending_weapon_views = nullptr)
+	bool *pending_weapon_views = nullptr, bool fresh_campaign = false)
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
@@ -4803,7 +4826,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
-		Warm_Level_Sound_Pcm(presenter, label);
+		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -6471,7 +6494,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if !RENEGADE_VITA_M00_DEMO
 			bool pending_weapon_views = false;
 			Prepare_Original_Level_Loading_Resources(loading_presenter,
-				selected_archive, root_factory, "initial-load", &pending_weapon_views);
+				selected_archive, root_factory, "initial-load", &pending_weapon_views,
+				IS_MISSION && !multiplayer_client && !stricmp(load_source, selected_archive));
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
@@ -7068,7 +7092,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						A30_Vita_Log("A4 %s: level preparation map=%s presenter_ready=%d\n",
 							reload_owner, next_archive, reload_prepare_presenter_ready ? 1 : 0);
 						Prepare_Original_Level_Loading_Resources(reload_prepare_presenter,
-							next_archive, root_factory, reload_owner);
+							next_archive, root_factory, reload_owner, nullptr, !restart_source_is_save);
 					}
 					// Original Load_Level restarted the installed observation before
 					// object/script creation. Do not erase callbacks produced there.

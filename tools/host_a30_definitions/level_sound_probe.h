@@ -1,11 +1,63 @@
 #pragma once
 #include "a35_level_sounds.h"
+#include "a35_m13_voices.h"
+#include "renegade_audio_cost.h"
 #include "audiblesound.h"
 #include <chrono>
 
 class HostLevelAudio : public WWAudioClass {
 public:
 	HostLevelAudio() : WWAudioClass(false) {}
+	bool Measure_Opening_Voices(bool prepare) {
+		const auto mode = Renegade_Miles_Get_Audio_Cost_Mode();
+		Renegade_Miles_Set_Audio_Cost_Mode(mode | RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE);
+		unsigned checked = 0;
+		size_t bytes = 0;
+		Visit_M13_Opening_Voices([&](int id) {
+			printf("a31.voice_lookup id=%d\n", id);
+			auto *def = DefinitionMgrClass::Find_Definition(id, false);
+			if (!def || def->Get_Class_ID() != CLASSID_SOUND) return false;
+			const auto &filename = static_cast<AudibleSoundDefinitionClass *>(def)->Get_Filename();
+			const char *name = filename.Peek_Buffer();
+			const char *delimiter = strrchr(name, '\\');
+			if (delimiter && filename.Get_Length() > 2 && name[1] != ':') name = delimiter + 1;
+			if (prepare) {
+				auto *file = Get_File(name);
+				std::vector<unsigned char> image;
+				if (file && file->Open(FileClass::READ)) {
+					const int length = file->Size();
+					if (length >= 12 && length <= 256 * 1024) {
+						image.resize(length);
+						if (file->Read(image.data(), length) != length) image.clear();
+					}
+					file->Close();
+				}
+				if (file) Return_File(file);
+				size_t retained = 0;
+				const int result = Renegade_Miles_Prewarm_Pcm(image.data(), image.size(), &retained);
+				if (result != RENEGADE_MILES_PREWARM_CACHED && result != RENEGADE_MILES_PREWARM_PRESENT)
+					return false;
+				bytes += retained;
+			}
+			RenegadeMilesAudioCostStats before{}, after{};
+			Renegade_Miles_Get_Audio_Cost_Stats(&before);
+			auto stream = AIL_open_stream(Get_2D_Driver(), name, 0);
+			if (!stream) { printf("a31.voice_error %s %s\n", name, AIL_last_error()); return false; }
+			RenegadeMilesRuntimeStats stats{};
+			Renegade_Miles_Get_Runtime_Stats(&stats);
+			Renegade_Miles_Get_Audio_Cost_Stats(&after);
+			AIL_close_stream(stream);
+			const unsigned hits = after.stream_probe_hits - before.stream_probe_hits;
+			printf("a31.voice prep=%d id=%d frames=%u hits=%u read_us=%u prepare_us=%u retained=%zu\n",
+				prepare, id, stats.last_stream_frames, hits, stats.last_image_read_us,
+				stats.last_source_prepare_us, bytes);
+			if (!stats.last_stream_frames || hits != unsigned(prepare)) return false;
+			++checked;
+			return true;
+		});
+		Renegade_Miles_Set_Audio_Cost_Mode(mode);
+		return checked == 6;
+	}
 	bool Measure_First_Use(bool prepare, const unsigned &requests) {
 		unsigned lookups = 0, eligible = 0, prepared = 0, verified = 0;
 		unsigned bytes_prepared = 0;

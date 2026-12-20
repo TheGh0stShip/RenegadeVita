@@ -2482,6 +2482,12 @@ int main(int argc, char **argv)
 				(live_handoff && cycle == 1U)) && getenv("A31_HOST_RESUME_DAMAGE")))
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+			const char *voice_order = getenv("A31_HOST_M13_VOICES");
+			if (m13_intro_smoke && voice_order &&
+				!audio.Measure_Opening_Voices(cycle == (!strcmp(voice_order, "BA") ? 1U : 2U))) {
+				passed = false;
+				break;
+			}
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
 			if (wave_order && !audio.Measure_First_Use(cycle == (!strcmp(wave_order, "BA") ? 1U : 2U),
 				audio_factory.requests)) {

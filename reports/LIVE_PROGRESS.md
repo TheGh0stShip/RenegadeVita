@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev352 · 2026-12-19
+
+Dev352 passed 75 focused checks and 699 ARM steps. The Vita3K install
+matched the packaged SELF. Twelve isolated campaign death and restart
+runs passed on the host. Six M13 intro streams reused cached PCM in all
+36 prepared trials with matching decoded frame counts. See the
+[campaign beta assessment](campaign/BETA_READINESS.md). No hardware
+deployment or public join. Natural progression remains open.
+
 ## Dev351 · 2026-12-19
 
 Both archived replays restored the saved player before cGod ran.

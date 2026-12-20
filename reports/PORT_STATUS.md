@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev352 · 2026-12-19
+
+[Campaign beta assessment](campaign/BETA_READINESS.md) records the
+remaining progression and content risks. Dev352 uses spare PCM cache
+space for the first six M13 conversations on fresh starts. The host
+verified all six against original streams. Physical playback and timing
+are open. ARM packaging and Vita3K installation verified.
+
 ## Dev351 · 2026-12-19
 
 The host now reads short ARM animation enums in original saves without

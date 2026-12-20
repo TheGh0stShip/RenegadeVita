@@ -1,11 +1,20 @@
 # Renegade Vita port status
 
+## Dev347 · 2026-12-19
+
+Dev347 keeps the original scoreboard active when a TT round ends before
+player assignment. The ARM package and Vita3K install verified. Physical
+testing remains on dev346. On Iceberg the Vita sustained a ten-minute
+session, with empty target bars reported and remote soldiers unconfirmed.
+
 ## Dev346 · 2026-12-19
 
 Dev346 fixes the [win-event crash](TT_PATCH_INTEGRATION.md) located
 using dev344's matching physical dump and ELF. The early-team sanitizer
-regression passed. Joining during intermission, retaining the map on
-a live options refresh and sustained Marathon play remain unverified.
+regression passed. Marathon on Iceberg accepted two live map refreshes
+and maintained two-way traffic beyond three minutes. The tester saw
+empty building health bars when aiming. Intermission and full gameplay
+acceptance remain open.
 
 ## Dev345 · 2026-12-19
 

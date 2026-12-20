@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "92f3bbb347c4ccd07b111716cc7946b25992dd61b3efe6eb0b0d56e7688207a2",
-  "patch_count": 696,
+  "stage_script_sha256": "047ba03d57424c08fde5f67d6b6d82485f5b9e3ad48523ca2b65c630a71fecb1",
+  "patch_count": 697,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3480,10 +3480,15 @@
       "sha256": "aaaba1a5d08660467a687557e3a83a15c18124d88dd9effb3f79165a4bf809fc"
     },
     {
+      "path": "port/patches/combat-a35-building-hud-sample.patch",
+      "stage_directory": "",
+      "sha256": "5725c3f1d03d1f9e6178df7da8ef1505649fc2d0f9874e17dd57ef6cdda60ca7"
+    },
+    {
       "path": "port/patches/commando-a35-practice-live-music.patch",
       "stage_directory": "commando",
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "72b1dc90037c5853625bbd29408d0916ca2e39acaf8fd9db44df9e3feeb9dd06"
+  "registry_sha256": "794262975199efd54f0e4e2a8bbcf3d206f211ba471152c0b1adae187a2bb204"
 }

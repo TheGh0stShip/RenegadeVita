@@ -2267,6 +2267,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-boolean-intersection.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-early-win-event.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-building-hud-sample.patch"
 test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "5a8e6fdeea0556a4d72f9ca75954fc9df5bb33a750d4fe4b589b46eb91e910c3"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-practice-live-music.patch"

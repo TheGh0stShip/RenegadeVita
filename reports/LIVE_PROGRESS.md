@@ -1,6 +1,23 @@
 # Live engineering progress
 
+## Dev347 · 2026-12-19
+
+Dev346 reached 608,252 ms on Iceberg with four records and empty reliable
+queues. At frame 23,280 the last 120 frames had p95 66.163 ms. Remote
+bodies and building health need the new dev347 measurements.
+
+Dev347 passed 697-patch staging, 43 replication tests, 47 frontend and
+round checks, three client tests, defense vectors, 24 resource cases,
+delayed and sustained loopback purchases and two Practice cycles.
+699 ARM steps and the Vita3K install passed. No emulator launch or
+hardware replacement.
+
 ## Dev346 · 2026-12-19
+
+Executable and three saves hash checked on the Vita. Marathon loaded
+Iceberg after 93,556 ms of file verification. The client accepted two
+matching live options refreshes, bound a player and kept two-way traffic
+for at least 222 seconds. Investigating empty building target health bars.
 
 Dev346 includes dev345's collision changes and the early win-event fix.
 All 696 patches staged with zero fuzz. The dedicated team test passed

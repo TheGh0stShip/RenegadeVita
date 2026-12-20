@@ -24,6 +24,82 @@ def script(file, name):
 
 
 class CampaignAndRoundBinding(unittest.TestCase):
+    def test_win_event_while_waiting_for_replication(self):
+        code = (ROOT / 'port/platform/a31_client_connect_boundary.cpp').read_text()
+        start = code.index('    const State observed_state = Active->Poll();',
+                           code.index('bool A31ClientConnect::Observe_Round_Identity'))
+        stop = code.index('    Active->HaveRoundIdentity = true;', start)
+        runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text()
+        begin = runtime.index('joined_during_intermission =\n')
+        end = runtime.index(';', begin)
+        run_cpp(r"""
+#include <cassert>
+#include <cstdio>
+#include <string>
+struct A31ClientConnect {
+    enum State {WaitingOptions, LoadingWorld, WaitingPlayer, WaitingRoundPlayer,
+                InGame, WaitingRoundResources, RoundReady, ResourceFailed, ConnectionLost};
+    struct Peer {
+        bool Present;
+        Peer &Get_TT_Server_Info(){return *this;}
+    } *Connection;
+    State Status;
+    bool HaveRoundIdentity=false;
+    unsigned RoundMapCRC=42, RoundModCRC=0;
+    int RoundHostedGame=8;
+    std::string RoundMap="C&C_Test.mix";
+    State Poll(){return Status;}
+    const char *Round_Map(){return RoundMap.c_str();}
+    bool new_round(unsigned map_crc, unsigned mod_crc, int hosted_game) {
+        auto *Active=this;
+        std::string selected_map;
+""" + code[start:stop] + r"""
+        return false; // fell through to resource lookup
+    }
+};
+struct Game {
+    struct Flag {bool value; bool Is_True(){return value;}} IsIntermission;
+} game;
+Game *The_Game(){return &game;}
+bool cancel;
+bool Is_Start_Pressed(){return cancel;}
+bool scoreboard(A31ClientConnect &remote_join){
+    const auto binding_state=remote_join.Poll();
+    bool """ + runtime[begin:end] + r""";
+    return joined_during_intermission;
+}
+int main(){
+    using C=A31ClientConnect;
+    C::Peer peer{true};
+    C client{&peer,C::WaitingPlayer};
+    for(auto state:{C::WaitingPlayer,C::WaitingRoundPlayer,C::InGame}){
+        client.Status=state;
+        assert(!client.new_round(42,0,8) && client.Status==state);
+    }
+    peer.Present=false;
+    client.Status=C::WaitingPlayer;
+    assert(client.new_round(42,0,8) && client.Status==C::ResourceFailed);
+    peer.Present=true;
+    for(auto state:{C::WaitingOptions,C::LoadingWorld,C::ConnectionLost}){
+        client.Status=state;
+        assert(client.new_round(42,0,8) && client.Status==C::ResourceFailed);
+    }
+    client.Status=C::RoundReady;
+    client.HaveRoundIdentity=true;
+    assert(client.new_round(42,0,8) && client.Status==C::RoundReady);
+    assert(client.new_round(41,0,8) && client.Status==C::ResourceFailed);
+    for(auto state:{C::WaitingPlayer,C::WaitingRoundResources,C::RoundReady,C::ResourceFailed}){
+        client.Status=state;
+        for(int i=0;i<8;++i){
+            cancel=i&1;
+            game.IsIntermission.value=i&2;
+            client.RoundMap=i&4?"C&C_Test.mix":"";
+            assert(scoreboard(client)==(i==6 && (state==C::WaitingRoundResources || state==C::RoundReady)));
+        }
+    }
+}
+""")
+
     def test_win_before_teams(self):
         def body(file, signature):
             src = (ROOT / 'staging/commando' / file).read_text(encoding='latin1')

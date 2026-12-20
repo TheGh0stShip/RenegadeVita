@@ -81,6 +81,7 @@
 #include "gameinitmgr.h"
 #include "gamemode.h"
 #include "gameobjmanager.h"
+#include "building.h"
 #include "physicalgameobj.h"
 #include "phys.h"
 #include "combatchunkid.h"
@@ -4860,6 +4861,27 @@ static void Log_Direct_Player_State(const char *phase, unsigned elapsed_ms)
 		int(player && player->Get_GameObj()), int(star != NULL), int(player && star &&
 			player->Get_GameObj() == star && star->Get_Player_Data() == player),
 		int(star && star->Get_Control_Owner() == cNetwork::Get_My_Id()));
+	unsigned other_active = 0, other_ingame = 0, other_bodies = 0;
+	for (auto *it = cPlayerManager::Get_Player_Object_List()->Head(); it; it = it->Next()) {
+		auto *other = it->Data();
+		if (!other || other == player || !other->Get_Is_Active().Is_True()) continue;
+		++other_active;
+		if (other->Get_Is_In_Game().Is_True()) ++other_ingame;
+		if (other->Get_GameObj()) ++other_bodies;
+	}
+	unsigned buildings = 0, imported = 0, zero = 0, zero_max = 0, destroyed = 0;
+	for (auto *it = GameObjManager::Get_Building_Game_Obj_List()->Head(); it; it = it->Next()) {
+		auto *building = it->Data();
+		if (!building) continue;
+		++buildings;
+		if (building->Get_Import_State_Count() > 0) ++imported;
+		if (building->Is_Destroyed()) ++destroyed;
+		const auto *defense = building->Get_Defense_Object();
+		if (defense->Get_Health() <= 0.0f) ++zero;
+		if (defense->Get_Health_Max() <= 0.0f) ++zero_max;
+	}
+	A30_Vita_Log("A4 direct world v1: other_active=%u other_ingame=%u other_bodies=%u buildings=%u imported=%u destroyed=%u zero=%u zero_max=%u\n",
+		other_active, other_ingame, other_bodies, buildings, imported, destroyed, zero, zero_max);
 #else
 	(void)phase;
 	(void)elapsed_ms;
@@ -6419,6 +6441,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
 			cPlayer *local_player = NULL;
+			bool joined_during_intermission = false;
 			SoldierGameObj *restored_star = NULL;
 			if (!direct_client && !lan_client && !loading_checkpoint) {
 				// GameInitMgr::Start_Game normally owns this post-load Bio event.
@@ -6466,7 +6489,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio->On_Frame_Update(0);
 					sceKernelDelayThread(1000);
 				}
-				if (remote_join.Poll() != A31ClientConnect::InGame) {
+				const auto binding_state = remote_join.Poll();
+				joined_during_intermission =
+					(binding_state == A31ClientConnect::WaitingRoundResources ||
+					 binding_state == A31ClientConnect::RoundReady) &&
+					remote_join.Round_Map()[0] && The_Game() &&
+					The_Game()->IsIntermission.Is_True() && !Is_Start_Pressed();
+				if (binding_state != A31ClientConnect::InGame && !joined_during_intermission) {
 					if (!Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(remote_join.Poll(), remote_join.Resource_Result());
 					A30_Vita_Log("A4 direct client: server player unavailable state=%d loading_window_ms=%llu cancelled=%d\n",
 						remote_join.Poll(),
@@ -6477,8 +6506,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					break;
 				}
 				local_player = cNetwork::Get_My_Player_Object();
-				A30_Vita_Log("A4 direct client: replicated player/star ready id=%d map=%s player=PS Vita\n",
-					cNetwork::Get_My_Id(), load_source);
+				if (joined_during_intermission) {
+					A30_Vita_Log("A4 direct client: win before player binding state=%d next=%s\n",
+						int(binding_state), remote_join.Round_Map());
+				} else {
+					A30_Vita_Log("A4 direct client: replicated player/star ready id=%d map=%s player=PS Vita\n",
+						cNetwork::Get_My_Id(), load_source);
+				}
 			} else if (lan_client) {
 				// The native frontend consumes GameInitMgr::Start_Game before its
 				// desktop body reaches Transmit_Player_Data. Reproduce that original
@@ -6598,8 +6632,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				break;
 			}
 			result.commando_created = initial_star != NULL;
-			if (!result.player_created || !result.player_registered ||
-				!result.commando_created) {
+			if (!joined_during_intermission && (!result.player_created || !result.player_registered ||
+				!result.commando_created)) {
 				A30_Vita_Log("A3.1 interactive: original player creation FAIL player=%d registered=%d commando=%d\n",
 					result.player_created ? 1 : 0, result.player_registered ? 1 : 0,
 					result.commando_created ? 1 : 0);
@@ -6610,7 +6644,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				break;
 			}
 			result.world_generations_started = 1U;
-			result.world_generations_bound = 1U;
+			result.world_generations_bound = joined_during_intermission ? 0U : 1U;
 			if (!loading_checkpoint) {
 				CombatManager::Set_First_Person_Default(true);
 				CombatManager::Set_First_Person(true);
@@ -6645,15 +6679,22 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #endif
 
 				result.initialized = true;
-				A30_Vita_Log("A3.1 breadcrumb: original player/session ready; original mission completion or START exits\n");
+				if (!joined_during_intermission)
+					A30_Vita_Log("A3.1 breadcrumb: original player/session ready; original mission completion or START exits\n");
 				RenegadeVitaRenderer::Reset_Statistics();
 				InteractiveTiming timing = {};
 				if (capture_pixels == NULL) {
 					capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
 				}
-				A35_Campaign_Flight_Record_Event("lifecycle",
-					"interactive_session_ready", result.frames, sceKernelGetProcessTimeWide(),
-					"original player/session ready; entering campaign frame loop");
+				if (joined_during_intermission) {
+					A35_Campaign_Flight_Record_Event("lifecycle",
+						"direct_intermission", result.frames, sceKernelGetProcessTimeWide(),
+						"waiting for original round restart");
+				} else {
+					A35_Campaign_Flight_Record_Event("lifecycle",
+						"interactive_session_ready", result.frames, sceKernelGetProcessTimeWide(),
+						"original player/session ready; entering campaign frame loop");
+				}
 #if !RENEGADE_VITA_M00_DEMO
 				if (direct_client) {
 					const char *const terminal_request =
@@ -6663,7 +6704,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						const bool request_closed = fclose(request) == 0;
 						SoldierGameObj *star = CombatManager::Get_The_Star();
 						PlayerTerminalClass *terminal = PlayerTerminalClass::Get_Instance();
-						if (!request_closed || star == NULL || star->Get_Player_Data() != local_player ||
+						if (joined_during_intermission || !request_closed || star == NULL ||
+							star->Get_Player_Data() != local_player ||
 							(star->Get_Player_Type() != PLAYERTYPE_GDI &&
 							 star->Get_Player_Type() != PLAYERTYPE_NOD) ||
 							terminal == NULL || remove(terminal_request) != 0) {
@@ -7040,6 +7082,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						break;
 					}
 						practice_respawn_pending = !campaign_restart;
+						joined_during_intermission = false;
 						practice_respawn_deadline_us = (lan_client || direct_client)
 						? sceKernelGetProcessTimeWide() + 1000ULL *
 							(static_cast<uint64_t>(cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT) +
@@ -7209,7 +7252,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 #endif
 				const uint64_t simulation_begin = sceKernelGetProcessTimeWide();
-				if (result.frames == 0U) {
+				if (result.frames == 0U && !joined_during_intermission) {
 					A30_Vita_Log("A3.1 breadcrumb: first original input frame\n");
 				}
 				/* M01 intro hang locator. The Dev197 PSTV and Vita3K logs stop
@@ -7253,6 +7296,20 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 				if (direct_client && cNetwork::PClientConnection)
 					cNetwork::PClientConnection->Service_TT_Transport();
+				// Keep the original scoreboard and network clock running until
+				// messages.cpp requests restart. This is not a gameplay frame.
+				if (direct_client && (joined_during_intermission || practice_respawn_pending) &&
+					The_Game() && The_Game()->IsIntermission.Is_True() &&
+					(remote_join.Poll() == A31ClientConnect::WaitingRoundResources ||
+					 remote_join.Poll() == A31ClientConnect::RoundReady)) {
+					const auto score = A31_Interactive_Run_Render_Frame();
+					audio->On_Frame_Update(0);
+					if (!score.end_render_completed || !score.post_render_completed) {
+						result.render_error = true;
+						break;
+					}
+					continue;
+				}
 				if (practice_respawn_pending) {
 					local_player = cNetwork::Get_My_Player_Object();
 					SoldierGameObj *practice_star = CombatManager::Get_The_Star();
@@ -7284,6 +7341,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						continue;
 					} else {
 						practice_respawn_pending = false;
+						result.player_created = true;
+						result.player_registered = true;
 						result.commando_created = true;
 						++result.world_generations_bound;
 						A30_Vita_Log("A4 %s: original round respawn bound player=%p star=%p\n",

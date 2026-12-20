@@ -1,5 +1,18 @@
 # Tiberian Technologies patch integration
 
+## Dev347 · 2026-12-19
+
+A validated win with the next round identity can precede the client
+soldier. Preserve the intermission scoreboard and network updates until
+the original restart. Require actual player binding after load.
+
+On dev346 the Iceberg session accepted two matching TT options updates.
+At 608,252 ms contact age was 63 ms. Four active records cannot establish
+spawned bodies. The tester saw empty health bars while aiming at buildings.
+Dev347 samples remote bodies and defense state alongside the original HUD
+fill width without modifying health. Synthetic defense vectors passed.
+The early scoreboard and the target display need physical verification.
+
 ## Dev346 · 2026-12-19
 
 ### Dev344 physical crash on Uphill RxD

@@ -310,7 +310,12 @@ bool A31ClientConnect::Observe_Round_Identity(cGameData *game, unsigned map_crc,
         return true;
     }
     const State observed_state = Active->Poll();
-    if (observed_state != InGame && !Active->HaveRoundIdentity) {
+    // A TT join can finish loading after the match ends. A verified win
+    // event can select the next world even before a soldier is assigned.
+    const bool awaiting_player = (observed_state == WaitingPlayer ||
+        observed_state == WaitingRoundPlayer) && Active->Connection &&
+        Active->Connection->Get_TT_Server_Info().Present;
+    if (observed_state != InGame && !awaiting_player && !Active->HaveRoundIdentity) {
         fprintf(stderr, "client-connect: next-round identity arrived in invalid state=%d\n",
             int(observed_state));
         Active->Status = ResourceFailed;

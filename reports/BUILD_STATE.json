@@ -1,7 +1,27 @@
 {
+  "dev347_20261219": {
+    "candidate": "A3.5-dev347",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 32,
+    "tt_resource_cases": 24,
+    "focused_tests": 43,
+    "local_purchase_soak_frames": 3600,
+    "arm_steps": 699,
+    "frontend_round_tests": 47,
+    "self_sha256": "c9bb92091a4adf4e545160d84836c6a8dc8888ea4f692a7ccc14ba9da035acde",
+    "elf_sha256": "96d825fc1c8871e29a9a72e5e8ddabc6a9434a735ac83dbaff1f6f741e1fcd16",
+    "vpk_sha256": "8fdee76d6928a533c3318b49bbe8331f758676aa51d3d33fe58c942483ec4f25"
+  },
   "dev346_20261219": {
     "candidate": "A3.5-dev346",
-    "physical": "NOT_DEPLOYED",
+    "physical": "ICEBERG_V3_BOUND_LIVE_OPTIONS_REFRESH_BUILDING_HUD_OPEN",
+    "resource_ms": 93556,
+    "confirmed_connected_ms": 608252,
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "development_checkpoint": true,
     "retained_integrated_host_log": "A3.5-dev318",

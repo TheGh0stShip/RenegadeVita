@@ -1721,6 +1721,22 @@ static	void	Target_Update( void )
 				draw.Right = draw.Left + draw.Width() * health_percent;
 				uv.Right = uv.Left + uv.Width() * health_percent;
 				TargetRenderer->Add_Quad( draw, uv, health_color );
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				if (building && def) {
+					static unsigned samples = 0;
+					static float last = -1.0f;
+					const float now = TimeManager::Get_Total_Seconds();
+					if (samples < 96 && (now < last || now - last >= 1.0f)) {
+						++samples;
+						last = now;
+						A30_Vita_Log("A4 building target v1: id=%d team=%d imports=%d destroyed=%d health=%.2f/%.2f shield=%.2f/%.2f fill=%.3f pixels=%.1f color=%08x\n",
+							building->Get_Network_ID(), building->Get_Player_Type(),
+							building->Get_Import_State_Count(), int(building->Is_Destroyed()),
+							def->Get_Health(), def->Get_Health_Max(), def->Get_Shield_Strength(),
+							def->Get_Shield_Strength_Max(), health_percent, draw.Width(), unsigned(health_color));
+					}
+				}
+#endif
 				// power out
 				if ( power_flash < 1 ) {
 	//				TargetRenderer->Add_Quad( draw3, uv3 );

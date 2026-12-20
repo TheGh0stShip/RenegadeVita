@@ -52,6 +52,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_io_activity.h"
+#endif
 #include	"always.h"
 #include	"rawfile.h"
 #include	<direct.h>
@@ -649,7 +652,12 @@ int RawFileClass::Read(void * buffer, int size)
 		int readok=TRUE;
 
 		#ifdef _UNIX
-			bytesread = fread(static_cast<unsigned char *>(buffer) + total, 1, size, Handle);
+			{
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				RenegadeIOActivity activity(RenegadeIO::Read, size);
+#endif
+				bytesread = fread(static_cast<unsigned char *>(buffer) + total, 1, size, Handle);
+			}
 			if (bytesread < size && ferror(Handle)) {
 				total += bytesread;
 				Error(GetLastError(), false, Filename);

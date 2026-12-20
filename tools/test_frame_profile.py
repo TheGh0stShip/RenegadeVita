@@ -47,6 +47,7 @@ SceInt64 sceKernelGetSystemTimeWide(void);
 
 HARNESS = r'''
 #include "renegade_vita_frame_profile.h"
+#include "renegade_io_activity.h"
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #include <pthread.h>
@@ -279,6 +280,7 @@ int main(int argc, char **argv)
     load(90000, false);
     Renegade_Frame_Profile_Begin_Frame();
     load(80000, false);
+    { RenegadeIOActivity dropped(RenegadeIO::Read, 77); Work(99000); }
     { RenegadeW3DLoadProfile dropped; Work(99999); dropped.Finish("drop.w3d", false); }
     for (unsigned frame=0; frame<120; ++frame) {
         Renegade_Frame_Profile_Begin_Frame();
@@ -292,7 +294,16 @@ int main(int argc, char **argv)
             { RenegadeW3DLoadProfile second; Work(12); second.Found(); second.Finish("../miss", false); }
             RenegadeSoundRequestProfile request("fx/member.wav");
             { RenegadeSoundRequestProfile nested("other.wav"); load(64, true); }
-            load(40000, true);
+            {
+                RenegadeIOActivity sync(RenegadeIO::Sync);
+                RenegadeIOActivity read(RenegadeIO::Positional, 4096);
+                { RenegadeIOActivity write(RenegadeIO::Write); }
+                g_thread_id = main_thread_id + 1;
+                { RenegadeIOActivity worker(RenegadeIO::Read, 100); }
+                g_thread_id = main_thread_id;
+                load(40000, true);
+            }
+            { RenegadeIOActivity read(RenegadeIO::Read, 12); Work(5); }
         }
         const uint64_t start = 100000ULL * (frame+1);
         Renegade_Frame_Profile_Stages(start,start+5,start+(frame==3 ? 49000 : 900),
@@ -300,6 +311,10 @@ int main(int argc, char **argv)
         Renegade_Frame_Profile_End_Frame(frame==3 ? 50000 : 1000);
     }
     const auto sound=Last_Line("A4 sound-load v2:");
+    const auto io=Last_Line("A4 io v1:");
+    assert(Field(io,"mask")==13 && Field(io,"peak_frame")==484 && Field(io,"calls")==2);
+    assert(Field(io,"slow")==1 && Field(io,"alone")==0 && Field(io,"positional")==1);
+    puts(io.c_str());
     assert(Field(sound,"calls")==3 && Field(sound,"failed")==1);
     assert(Field(sound,"peak_us")==40036 && Field(sound,"read_us")==40000);
     assert(Field(sound,"peak_frame")==484 && Field(sound,"frame_us")==50000);
@@ -437,6 +452,7 @@ int main() {
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-DRENEGADE_VITA_FRAME_PROFILE=1",
                 "-DRENEGADE_VITA_FRAME_PROFILE_DEFAULT=1",
+                "-DRENEGADE_VITA_DEVELOPMENT_CHECKPOINT=1",
                 "-I", str(folder), "-I", str(PROFILE_INCLUDE),
                 str(PROFILE_CPP), str(harness), "-o", str(binary), "-pthread",
             ], check=True)
@@ -445,6 +461,11 @@ int main() {
             self.assertIn("frame profile host checks passed", result.stdout)
             from tools.frame_budget_report import summarize
             data = summarize(result.stdout)
+            reads = data["game_thread_reads"]
+            self.assertEqual(reads["totals"]["slow"], 1)
+            self.assertEqual(reads["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync"])
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("mask=13 ", "mask=16 "))
             self.assertIsNone(data["archive_streams_at_end"])
             first = result.stdout.replace("window=4 ", "window=0 ").replace("peak_frame=484 ", "peak_frame=4 ")
             first += "\nA3.6 load-io: frame=120 mask=3 archive_streams=hit/miss/reject:3/2/1\n"

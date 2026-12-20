@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev381",
+  "milestone": "A3.5-dev382",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -700,7 +700,7 @@
     "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 83,
+  "compatibility_headers": 84,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -754,6 +754,7 @@
     "port/compatibility/include/new.h",
     "port/compatibility/include/osdep.h",
     "port/compatibility/include/renegade_campaign_script_defaults.h",
+    "port/compatibility/include/renegade_io_activity.h",
     "port/compatibility/include/renegade_m01_script_defaults.h",
     "port/compatibility/include/renegade_m08_script_defaults.h",
     "port/compatibility/include/renegade_m13_area2_script_defaults.h",
@@ -786,7 +787,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 719,
+  "patch_count": 720,
   "mechanically_patched_upstream_files": 769,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -8755,6 +8756,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "assetmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a35-profile-refill.patch",
+      "stage_directory": "wwlib",
+      "sha256": "280f631889978b16bc76ae04c8922eace0d6c859b6dd8a31ee056912540e73e8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "rawfile.cpp"
       ]
     }
   ],

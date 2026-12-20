@@ -1,4 +1,7 @@
 #include "mss.h"
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_io_activity.h"
+#endif
 
 #include "renegade_audio_cost.h"
 #include "renegade_miles_runtime_stats.h"
@@ -1327,7 +1330,13 @@ bool Read_Stream_Image(const char *name, AIL_FILE_OPEN_CALLBACK file_open,
 		if (error != nullptr) *error = "stream image allocation failed";
 		return false;
 	}
-	const U32 read = file_read(handle, target, static_cast<U32>(file_size));
+	U32 read;
+	{
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		RenegadeIOActivity activity(RenegadeIO::Stream);
+#endif
+		read = file_read(handle, target, static_cast<U32>(file_size));
+	}
 	file_close(handle);
 	if (read != static_cast<U32>(file_size)) {
 		if (slab) g_stream_image_pool.Release(lease);

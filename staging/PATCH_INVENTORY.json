@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "c8ab51e55f4d2995c36c85ab4c34c6663629f634a57db1532fb680b7613906cb",
-  "patch_count": 719,
+  "stage_script_sha256": "05ceeec7e33b60fe1f0d0da3dec5c35376fc8c1212554e75f7d2a5b16e0dc580",
+  "patch_count": 720,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3598,7 +3598,12 @@
       "path": "port/patches/ww3d2-a35-profile-named-load.patch",
       "stage_directory": "ww3d2",
       "sha256": "8987fc31a3831064318c9824beb0d9719a97264956e25f126d29c436de6d876c"
+    },
+    {
+      "path": "port/patches/wwlib-a35-profile-refill.patch",
+      "stage_directory": "wwlib",
+      "sha256": "280f631889978b16bc76ae04c8922eace0d6c859b6dd8a31ee056912540e73e8"
     }
   ],
-  "registry_sha256": "9012394912809e46db0511392b9fb07c7d301e8a45a1c988140e6eef2f4141e2"
+  "registry_sha256": "6b65208c7a58ad8984a098e10bbcb59bdb42c4803d369151dc81ae75d8334458"
 }

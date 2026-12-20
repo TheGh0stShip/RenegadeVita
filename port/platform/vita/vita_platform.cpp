@@ -1,4 +1,7 @@
 #include "vita_platform.h"
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_io_activity.h"
+#endif
 #include "vita_runtime_log.h"
 #include "renegade_build_identity.h"
 
@@ -98,6 +101,9 @@ enum : uint32_t { kRuntimeLogSyncIntervalMs = 1000U };
 
 bool Runtime_Log_Writer_Write(void *, const char *data, unsigned length)
 {
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RenegadeIOActivity activity(RenegadeIO::Write);
+#endif
 	if (g_runtime_log_writer_file < 0) {
 		g_runtime_log_writer_file = sceIoOpen(kLogPath,
 			SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0666);
@@ -115,6 +121,9 @@ bool Runtime_Log_Writer_Write(void *, const char *data, unsigned length)
 
 bool Runtime_Log_Writer_Sync(void *)
 {
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RenegadeIOActivity activity(RenegadeIO::Sync);
+#endif
 	return g_runtime_log_writer_file >= 0 &&
 		sceIoSyncByFd(g_runtime_log_writer_file, 0) >= 0;
 }

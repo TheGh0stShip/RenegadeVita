@@ -2345,6 +2345,10 @@ test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = \
 	"bfc3eda40f6166f1aa06e7c842f97f9d9e90ac063a900713913df01db1bff9b7"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-profile-named-load.patch"
+test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = \
+	"7d38c8d9a259b1b829eb759fa168e04f97314ae383c0de6b0323ea29b27da065"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwlib" -p1 < "$rv_root/port/patches/wwlib-a35-profile-refill.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

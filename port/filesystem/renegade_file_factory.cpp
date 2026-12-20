@@ -2,6 +2,7 @@
 #include "renegade_load_io.h"
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
 #include "renegade_vita_frame_profile.h"
+#include "renegade_io_activity.h"
 #include <psp2/kernel/processmgr.h>
 #endif
 
@@ -951,6 +952,9 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 			// VitaSDK pread owns descriptor translation. Never pass a libc
 			// descriptor directly to sceIoPread. Retry short/error results
 			// through WWLib from the original position, including EOF rules.
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			RenegadeIOActivity activity(RenegadeIO::Positional, size);
+#endif
 			if (pread(fileno(stream), buffer, size, BiasStart) == size) {
 				bytes_read = size;
 				++g_file_factory_counters.positional_reads;

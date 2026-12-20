@@ -1,5 +1,9 @@
 #include "renegade_vita_frame_profile.h"
 #include "renegade_vita_script_cost.h"
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_io_activity.h"
+#include <atomic>
+#endif
 
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
@@ -67,6 +71,41 @@ uint64_t g_window_timed = 0U;
 uint32_t g_frame_scopes = 0U;
 uint32_t g_frame_timed = 0U;
 uint32_t g_total_windows = 0U;
+
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// Only the frame owner writes totals. Background jobs update a single
+// atomic per lane even between frames so already-running jobs are visible.
+// Low byte is the active count, upper 24 bits count starts modulo 2^24.
+std::atomic<int> g_read_owner{-1};
+std::atomic<unsigned> g_activity[4]{};
+struct ReadStats {
+	unsigned calls, positional, slow, alone, overlap[4];
+	unsigned peak_us, bytes, mask, frame, pread;
+	uint64_t total_us, slow_us, alone_us;
+} g_reads{}, g_read_window{};
+
+void Commit_Reads()
+{
+	const auto &r = g_reads;
+	auto &w = g_read_window;
+	if (!r.calls) return;
+	if (!w.calls || r.peak_us > w.peak_us) {
+		w.peak_us = r.peak_us;
+		w.bytes = r.bytes;
+		w.mask = r.mask;
+		w.pread = r.pread;
+		w.frame = g_total_windows * kWindowFrames + g_window_frames + 1;
+	}
+	w.calls += r.calls;
+	w.positional += r.positional;
+	w.total_us += r.total_us;
+	w.slow += r.slow;
+	w.slow_us += r.slow_us;
+	w.alone += r.alone;
+	w.alone_us += r.alone_us;
+	for (unsigned i = 0; i < 4; ++i) w.overlap[i] += r.overlap[i];
+}
+#endif
 
 // Keep SDK runClocks in native units. Neither elapsed time nor a release
 // attributes a wait to a particular device or another thread.
@@ -317,6 +356,17 @@ void Report_Script_Cost_Window()
 
 void Report_Window()
 {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (g_read_window.calls) {
+		const auto &r = g_read_window;
+		A30_Vita_Log("A4 io v1: window=%u calls=%u positional=%u total_us=%llu slow=%u slow_us=%llu alone=%u alone_us=%llu worker=%u stream=%u writer=%u sync=%u peak_frame=%u peak_us=%u requested=%u mask=%u pread=%u\n",
+			g_total_windows, r.calls, r.positional, static_cast<unsigned long long>(r.total_us),
+			r.slow, static_cast<unsigned long long>(r.slow_us), r.alone,
+			static_cast<unsigned long long>(r.alone_us), r.overlap[0], r.overlap[1],
+			r.overlap[2], r.overlap[3], r.frame, r.peak_us, r.bytes, r.mask, r.pread);
+		g_read_window = {};
+	}
+#endif
 	const auto &b = g_budget;
 	A30_Vita_Log("A4 budget v1: window=%u over_33333=%u over_100000=%u excess_us=%llu slow_sync_us=%llu slow_sim_us=%llu slow_render_us=%llu worst_index=%u sync_us=%u sim_us=%u render_us=%u gaps=%u gaps_us=%llu peak_gap_us=%llu gap_before_index=%u\n",
 		g_total_windows, b.misses, b.freezes, static_cast<unsigned long long>(b.excess),
@@ -488,6 +538,50 @@ void Calibrate_Clock_Cost()
 }
 
 } // namespace
+
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+RenegadeIOActivity::RenegadeIOActivity(RenegadeIO op, uint32_t bytes)
+	: kind(op), requested(bytes)
+{
+	if (kind == RenegadeIO::Read || kind == RenegadeIO::Positional) {
+		if (sceKernelGetThreadId() == g_read_owner.load()) {
+			for (unsigned i = 0; i < 4; ++i) snapshot[i] = g_activity[i].load();
+			start = Read_Clock_Us();
+			return;
+		}
+		kind = RenegadeIO::Worker;
+	}
+	g_activity[unsigned(kind) - unsigned(RenegadeIO::Worker)].fetch_add(257U);
+}
+
+RenegadeIOActivity::~RenegadeIOActivity()
+{
+	if (kind >= RenegadeIO::Worker) {
+		--g_activity[unsigned(kind) - unsigned(RenegadeIO::Worker)];
+		return;
+	}
+	const unsigned duration = Read_Clock_Us() - start;
+	unsigned mask = 0;
+	for (unsigned i = 0; i < 4; ++i)
+		if ((snapshot[i] & 255U) || snapshot[i] != g_activity[i].load()) mask |= 1U << i;
+	auto &r = g_reads;
+	const bool positional = kind == RenegadeIO::Positional;
+	if (!r.calls || duration > r.peak_us) {
+		r.peak_us = duration;
+		r.mask = mask;
+		r.bytes = requested;
+		r.pread = positional;
+	}
+	++r.calls;
+	r.positional += positional;
+	r.total_us += duration;
+	if (duration <= 33333U) return;
+	++r.slow;
+	r.slow_us += duration;
+	if (!mask) { ++r.alone; r.alone_us += duration; }
+	for (unsigned i = 0; i < 4; ++i) r.overlap[i] += (mask >> i) & 1U;
+}
+#endif
 
 uint64_t Renegade_Frame_Profile_Begin(const char *name)
 {
@@ -740,6 +834,10 @@ void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 void Renegade_Frame_Profile_Begin_Frame(void)
 {
 	g_inside_frame = g_renegade_frame_profile_active;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_reads = {};
+	g_read_owner.store(g_inside_frame ? g_profiled_thread : -1);
+#endif
 	if (g_frame_loads.calls) g_frame_loads = {};
 	if (g_w3d_frame.calls) g_w3d_frame = {};
 	g_probe_frame.used = 0;
@@ -754,6 +852,10 @@ void Renegade_Frame_Profile_Begin_Frame(void)
 void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 {
 	g_inside_frame = false;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_read_owner.store(-1);
+	if (g_renegade_frame_profile_active) Commit_Reads();
+#endif
 	if (!g_renegade_frame_profile_active) return;
 	Commit_Sound_Loads(frame_us);
 	Commit_W3D_Loads(frame_us);

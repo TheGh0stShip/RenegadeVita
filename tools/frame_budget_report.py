@@ -39,6 +39,7 @@ def summarize(text, first_windows=None, launch=None):
     archive = {}
     w3d = {}
     probes = {}
+    reads = {}
     for line in text.splitlines():
         if "A4 w3d-probe v1:" in line:
             row = re.fullmatch(r"window=(\d+) first=(\d+) omitted=(\d+) (.+)",
@@ -67,11 +68,12 @@ def summarize(text, first_windows=None, launch=None):
                 archive[frame] = dict(hits=hits, misses=misses, rejects=rejects)
                 positional = re.search(r"pread=reads/bytes/fallback:(\d+)/(\d+)/(\d+)", line)
                 if positional:
-                    reads, count, retries = map(int, positional.groups())
-                    archive[frame].update(positional_reads=reads, positional_bytes=count,
+                    positional_count, count, retries = map(int, positional.groups())
+                    archive[frame].update(positional_reads=positional_count, positional_bytes=count,
                                           positional_fallbacks=retries)
             continue
         kind = next((table for tag, table in (
+            ("A4 io v1:", reads),
             ("A4 w3d-load v1:", w3d),
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
             ("A4 sound-load v2:", sounds),
@@ -101,6 +103,8 @@ def summarize(text, first_windows=None, launch=None):
             values["inclusive_scope_estimates_us"] = dict(
                 (k, int(v)) for k, v in re.findall(r" (\S+?)=(\d+)", line.partition(" scope_us:")[2]))
         kind[key] = values
+    if reads.keys() - budgets.keys():
+        raise ValueError("Unmatched read interval")
     if probes.keys() - w3d.keys():
         raise ValueError("Unmatched model probes")
     if not budgets or budgets.keys() != frames.keys() or (sounds.keys() | w3d.keys()) - budgets.keys():
@@ -126,6 +130,24 @@ def summarize(text, first_windows=None, launch=None):
                     or s["slow_seek_us"] > s["slow_phases_us"][0]):
                 raise ValueError(f"Seek time exceeds open phase in window {i}")
         b["worst_frame"] = i*120 + b["worst_index"] + 1
+        if i in reads:
+            r = reads[i]
+            lanes = ("worker", "stream", "writer", "sync")
+            shared = r["slow"] - r["alone"]
+            if (not i*120 < r["peak_frame"] <= (i+1)*120
+                    or r["peak_us"] > min(f["worst_frame_us"], r["total_us"])
+                    or r["mask"] > 15 or r["pread"] > 1 or not r["calls"]
+                    or r["positional"] > r["calls"] or r["slow"] > r["calls"]
+                    or not r["alone_us"] <= r["slow_us"] <= r["total_us"]
+                    or (r["peak_us"] > 33333) != bool(r["slow"])
+                    or r["slow_us"] < r["slow"]*33334 or r["alone_us"] < r["alone"]*33334
+                    or any(r[lane] > shared for lane in lanes)
+                    or sum(r[lane] for lane in lanes) < shared):
+                raise ValueError(f"Invalid I/O intervals in window {i}")
+            r["peak_overlap"] = [k for bit, k in enumerate(lanes) if r["mask"] & (1 << bit)]
+            if r["peak_frame"] == b["worst_frame"]:
+                b["peak_read_us"] = r["peak_us"]
+                b["peak_read_overlap"] = r["peak_overlap"]
         if i in w3d:
             a = w3d[i]
             if i in probes or ("thread_valid" in a and a["failed"]):
@@ -211,6 +233,12 @@ def summarize(text, first_windows=None, launch=None):
         "slow_frame_stages_us": {k: total("slow_"+k) for k in stages},
         "outside_frame_us": total("gaps_us"),
         "largest_gap_us": max(b["peak_gap_us"] for b in budgets.values()),
+        "game_thread_reads": {
+            "totals": {key: sum(r[key] for r in reads.values()) for key in
+                       ("calls", "positional", "total_us", "slow", "slow_us",
+                        "alone", "alone_us", "worker", "stream", "writer", "sync")},
+            "window_peaks": sorted(reads.values(), key=lambda r: -r["peak_us"]),
+        } if reads else None,
         "sound_loads": sum(s["calls"] for s in sounds.values()),
         "w3d_named_loads": {
             "calls": sum(a["calls"] for a in w3d.values()),

@@ -1,5 +1,53 @@
 # M05 campaign readiness
 
+## Park and inn reinforcement replay · 2026-12-19
+
+On the TT-patched Steam data, two shared DAT archives contain
+x5d_c130troopdrop7.txt. With the original FileFactoryList and the
+normal host mount order, both new rocket soldiers acquired
+M05_ParkSniper. This matches Always2.dat and distinguishes the
+new soldiers from the two already placed in the park. The older
+always.dat control requests M05_Park_Unit twice. Keep its displaced
+attachments in the archive inventory for other data installations.
+
+The local diagnostic dev360-town-220504 supplied controller events
+directly. The independent dev360-damage-220633 replay instead supplied
+lethal combat damage to park soldiers 100057 and 100058 and inn APCs
+100247 and 100248 at frame five. Their original Killed handlers,
+controller counters, timers and Test_Cinematic created two rocket
+soldiers, three minigunners and a flamethrower. All six had innate
+AI enabled and an innate observer before and after a manual reload
+at the 40 ms simulation step. The park pair retained M05_ParkSniper.
+
+The four inn attachments to M05_Inn_Reinforcements remain unresolved.
+The name was absent from both installed script DLL token sets. The
+combined scan found all 1,636 selected source names. Neither token
+membership nor the presence of innate AI settles tactical behavior.
+Compare the two drop locations, orders, pathing and combat against
+retail before closing this item. No alias or substitute AI was added.
+
+### Retained host test
+
+Run the sanitized a31_m00_interactive_runtime with isolated user,
+cache and mods directories, M05.mix CAMPAIGN_RESUME,
+A31_HOST_M05_DROPS=1 and A31_HOST_REPLAY_FRAME_MS set to 16 or 40.
+The first unguarded 40 ms test lost Havoc at frame 441 and could
+not write the checkpoint (dev360-drops-220838). The retained probe
+uses assisted return fire against attacking soldiers and requires
+a living player. It removes the damage observer before saving.
+
+Both 600 + 600 frame runs passed under sanitizers in dev360-drops-220939.
+At 16 ms the four inn soldiers survived reload and the pending park
+timer produced both rocket soldiers in the second cycle. At 40 ms all
+six were present at save and reload. The probe compares IDs and presets,
+requires live innate AI and checks the sniper attachment on both rockets.
+It identifies these drops by the fall-damage observer in this isolated
+scenario. Other routes with simultaneous drops require separate fixtures.
+The ordinary M05 reload passed with the probe disabled. M02, autosave
+and handoff requests with it enabled returned usage errors in
+dev360-control-220957. The host executable SHA-256 was
+`18dd483e3d73cf44b5983f01ba474938f28a201025a9117f521e3feabca7b699`.
+
 ## Dev316 assisted Town Square and M06 transition · 2026-12-18
 
 The sanitized interactive host ran `M05.mix CAMPAIGN_HANDOFF` with

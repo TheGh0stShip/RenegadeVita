@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## M05 host follow-up · 2026-12-19
+
+The [park and inn replay](campaign/M05_READINESS.md) verified six
+reinforcements across two checkpoint timings on the sanitizer host.
+The [beta review](campaign/BETA_READINESS.md) separates the displaced
+DAT control from the active park script. No device or VPK changes.
+
 ## Dev359 · 2026-12-19
 
 The [placed M02 and M10 door](campaign/M02_PLACED_PANELS.md) uses

@@ -235,6 +235,7 @@ static bool Check_C4_View_Cache()
 #include "m04_sabotage_probe.h"
 #include "m04_rescue_probe.h"
 #include "m05_cathedral_probe.h"
+#include "m05_reinforcement_probe.h"
 #include "m06_chateau_probe.h"
 #include "m07_evac_probe.h"
 #include "m08_raveshaw_probe.h"
@@ -1512,6 +1513,9 @@ int main(int argc, char **argv)
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
 	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
 	const char *m05_mode = getenv("A31_HOST_M05_CATHEDRAL");
+	const char *drops = getenv("A31_HOST_M05_DROPS");
+	if (drops && (strcmp(drops, "1") || m05_mode || campaign_auto || !campaign_resume ||
+			stricmp(requested_level_mix, "M05.mix"))) return 2;
 	const bool town = m05_mode && !strcmp(m05_mode, "town");
 	if (m05_mode && (stricmp(requested_level_mix, "M05.mix") || campaign_auto ||
 		(town ? !campaign_handoff : strcmp(m05_mode, "1") || !campaign_resume))) return 2;
@@ -1611,6 +1615,7 @@ int main(int argc, char **argv)
 		}
 		HostReplayFrameMilliseconds = static_cast<unsigned>(value);
 	}
+	if (drops && HostReplayFrameMilliseconds != 16 && HostReplayFrameMilliseconds != 40) return 2;
 	if (HostFixedSimulationClock)
 		printf("a31.host_replay_frame_ms=%u native_timing_changed=0\n", HostReplayFrameMilliseconds);
 #else
@@ -2502,7 +2507,7 @@ int main(int argc, char **argv)
 			// Keep the diagnostic observer out of the saved player. Attach it
 			// during live play or after the original reload has been verified.
 			const bool defend_rescue = return_fire && run_rescue && (rescue_handoff || cycle == 2U);
-			if ((run_evac && (!save_evac || rope)) || (run_chateau && !save_chateau) || defend_rescue || (((campaign_resume && cycle == 2U) ||
+			if (drops || (run_evac && (!save_evac || rope)) || (run_chateau && !save_chateau) || defend_rescue || (((campaign_resume && cycle == 2U) ||
 				(live_handoff && cycle == 1U)) && getenv("A31_HOST_RESUME_DAMAGE")))
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -2604,6 +2609,7 @@ int main(int argc, char **argv)
 			}
 			M04RescueProbe rescue_probe;
 			M05CathedralProbe cathedral_probe;
+			static M05ReinforcementProbe drop_probe;
 			static M06ChateauProbe chateau_probe;
 			static M07EvacProbe evac_probe;
 			static M08RaveshawProbe raveshaw_probe;
@@ -2678,6 +2684,11 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (drops && ((cycle == 1 && complete_frames == 5 && !drop_probe.Trigger()) ||
+						(cycle == 2 && !complete_frames && !drop_probe.Restored()))) {
+					passed = false;
+					break;
+				}
 				if (radio_sam && complete_frames == 60U && !cannon_probe.Radio(cycle, atoi(radio_sam))) {
 					Print("m03_radio_matched", false);
 					passed = false;
@@ -2729,8 +2740,8 @@ int main(int argc, char **argv)
 					break;
 				}
 				const bool second_phase = rescue_handoff && complete_frames >= 1850U;
-				if (defend_rescue && !rescue_probe.Return_Fire(damage_probe.attacker_id)) {
-					Print_Number("m04_return_fire_failure_frame", complete_frames);
+				if ((defend_rescue || drops) && !rescue_probe.Return_Fire(damage_probe.attacker_id)) {
+					Print_Number(drops ? "m05_return_fire_failure_frame" : "m04_return_fire_failure_frame", complete_frames);
 					passed = false;
 					break;
 				}
@@ -3203,6 +3214,13 @@ int main(int argc, char **argv)
 			} else if (run_evac) passed = passed && evac_probe.Passed(complete_frames + evac_offset);
 			if (run_chateau) passed = passed && (save_chateau ?
 				complete_frames == m06_save_frame && chateau_probe.Checkpoint(true, lab_save) : chateau_probe.Passed());
+			if (drops) {
+				auto *player = CombatManager::Get_The_Star();
+				if (player) player->Remove_Observer(&damage_probe);
+				damage_probe.attacker_id = 0;
+				passed = passed && player && !player->Is_Dead() && !death_seen &&
+					complete_frames == target_frames && drop_probe.Check(cycle, HostReplayFrameMilliseconds);
+			}
 			if (cathedral) {
 				auto result = A31_Interactive_Get_Mission_Completion_State();
 				const int contact = cathedral_probe.Status(504), battle = cathedral_probe.Status(506);

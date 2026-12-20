@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools import audit_campaign_script_closure as closure
@@ -162,6 +163,31 @@ DECLARE_SCRIPT(Receiver_S, "")
         rows = closure.cinematic_attachments('x.txt', records, 'M01.mix', sends)
         self.assertEqual([(r['name'], r['location']) for r in rows], [('Alpha_Script', 'M01.mix:x.txt:1')])
         self.assertEqual(sends, {40})
+
+    def test_shared_control_precedence_and_fallback(self):
+        class Archive:
+            def __init__(self, path):
+                self.updated = path.name == 'Always2.dat'
+                self.entries = ['Drop.txt'] if self.updated else ['drop.txt', 'other.txt']
+
+            def read_binary(self, member):
+                if member == 'other.txt':
+                    return b'1 Attach_Script, 1, Other\n'
+                if self.updated:
+                    return b'1 Attach_Script, 3, Sniper\n2 Send_Custom, 1, 40, 0\n'
+                return b'1 Attach_Script, 3, Old\n2 Send_Custom, 1, 41, 0\n'
+
+        (self.dir / 'always.dat').touch()
+        with patch.object(closure, 'MixArchive', Archive):
+            sends = set()
+            rows, hidden = closure.shared_cinematics(self.dir, sends)
+            self.assertEqual(([r['name'] for r in rows], hidden, sends), (['Old', 'Other'], [], {41}))
+            (self.dir / 'Always2.dat').touch()
+            sends = set()
+            rows, hidden = closure.shared_cinematics(self.dir, sends)
+            self.assertEqual(([r['name'] for r in rows], sends), (['Sniper', 'Other'], {40}))
+            self.assertEqual(hidden[0]['attachments'][0]['name'], 'Old')
+            self.assertEqual(hidden[0]['send_types'], [41])
 
     def test_dll_membership_requires_a_supplied_dll(self):
         self.assertIsNone(closure.dll_script_names([]))

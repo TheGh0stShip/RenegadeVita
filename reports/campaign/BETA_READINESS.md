@@ -8,6 +8,17 @@ Practice and multiplayer experience. This is a proposed milestone within
 the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
+## Shared archive correction after dev359
+
+The [M05 host replay](M05_READINESS.md) identified two displaced
+references to M05_Park_Unit. The shared DAT audit now selects the
+Always2.dat control first and retains all four displaced attachments
+in the evidence. The current Steam scan counts **19 unresolved bindings
+out of 7,663**, including tutorial and shared scopes. These represent
+16 distinct names. The two additional source calls in M04 and M09
+remain open. This revision reconciles the denominator. It adds no
+replacement scripts or changes to the shipping game.
+
 ## Dev359 evidence update
 
 All twelve campaign maps completed 600 host frames, a manual save and

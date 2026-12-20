@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## M05 host investigation after dev359 · 2026-12-19
+
+[M05](campaign/M05_READINESS.md) passed assisted reinforcement reloads
+at 16 and 40 ms and an ordinary control run. The park uses the updated
+sniper script. The four inn attachments still need retail comparison.
+The [beta audit](campaign/BETA_READINESS.md) now separates displaced
+shared controls, leaving 19 unresolved bindings and two source calls.
+All 23 focused checks passed. Dev359 remains the last Vita package.
+
 ## Dev359 · 2026-12-19
 
 [Placed panel tests](campaign/M02_PLACED_PANELS.md) reduced lost glass

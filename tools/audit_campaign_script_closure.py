@@ -472,16 +472,31 @@ def cinematic_attachments(member, records, archive, sends):
 
 
 def shared_cinematics(data, sends):
+    """Resolve the two shared DAT providers in FileFactoryList order.
+
+    Retain displaced bindings for inspection. A shadowed Send_Custom must
+    not count as a sender for the selected cinematic. Loose files, mission
+    overrides and runtime activation still require independent evidence.
+    """
     result = []
-    for name in SHARED:
+    selected = {}
+    displaced = []
+    for name in ('Always2.dat', 'always.dat'):
         if not (data / name).exists():
             continue
         archive = MixArchive(data / name)
         for member in sorted(archive.entries):
             if member.endswith('.txt'):
                 records, _ = parse_payload(archive.read_binary(member))
-                result.extend(cinematic_attachments(member, records, name, sends))
-    return result
+                winner = selected.setdefault(member.lower(), name)
+                if winner == name:
+                    result.extend(cinematic_attachments(member, records, name, sends))
+                else:
+                    hidden_sends = set()
+                    rows = cinematic_attachments(member, records, name, hidden_sends)
+                    displaced.append({'member': member, 'selected': winner, 'shadowed': name,
+                                      'attachments': rows, 'send_types': sorted(hidden_sends)})
+    return result, displaced
 
 
 def dll_script_names(paths):
@@ -534,7 +549,7 @@ def build_report(root, data, maps, dll_paths):
     schema = reference_fields(root)
     always_defs = definitions(chunks(MixArchive(data / 'always.dbs').read_binary('objects.ddb')), schema)
     cinematic_values = set()
-    shared = shared_cinematics(data, cinematic_values)
+    shared, report['shadowed_shared_controls'] = shared_cinematics(data, cinematic_values)
     all_rows, placed_anywhere = {}, set()
     for name in maps:
         result = mission_rows(data, name, schema, always_defs, cinematic_values)
@@ -653,6 +668,14 @@ def render_markdown(report):
         kinds = '; '.join(f'{k} x{v}' for k, v in row['finding_counts'].items()) or 'none'
         sources = ', '.join(f'{k} {v}' for k, v in row['by_source'].items())
         lines.append(f"| {name} | {row['bindings']} | {row['distinct_scripts']} | {sources} | {len(row['unresolved'])} | {kinds} |")
+    if report.get('shadowed_shared_controls'):
+        lines += ['', '## Shared archive overrides', '',
+                  'Binding totals use the first available shared DAT control. '
+                  'Loose files and mission overrides require a runtime check.', '']
+        for control in report['shadowed_shared_controls']:
+            names = ', '.join(f"`{r['name']}`" for r in control['attachments']) or 'none'
+            lines.append(f"- `{control['member']}` uses `{control['selected']}` ahead of "
+                         f"`{control['shadowed']}`. Displaced attachments include {names}.")
     lines += ['', '## Unresolved bindings', '']
     unresolved = [(name, item) for name, row in report['maps'].items() for item in row.get('unresolved', [])]
     if not unresolved:

@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev381 · 2026-12-20
+
+Dev381 ARM and Vita3K install verified. 570 primary passes, one deferred fixture passed separately, 33 supplemental and 18 focused passes. Two PSTV M13 runs preserved the save hash. See the performance ledger for the 2.226 s stall. Handheld and visual comparison pending.
+
+## Dev380 · 2026-12-20
+
+Dev380 verified ARM packaging, Vita3K installation, deferred host fixture and two 5160-frame PSTV prefixes. The profiler now records native game-thread counters for peak requests and bounded failure labels. No handheld deployment.
+
 ## Dev379 · 2026-12-20
 
 Dev379 passed 18 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental, 699 ARM steps and Vita3K install verification. Both PSTV runs ended with the original save hash intact. Two post-HUD frames captured. Temporary capture marker removed. Further diagnosis needed for 48 opening WW3D misses, variable resident audio reads and weapon handoff.

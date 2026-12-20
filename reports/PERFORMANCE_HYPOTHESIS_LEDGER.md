@@ -1,5 +1,50 @@
 # Performance hypothesis ledger
 
+## Dev380 and dev381 · M13 first-frame archive reads
+
+Dev380 records up to 64 failed outer WW3D requests per 120 frames, with
+omission counts. D and P distinguish direct and parent paths. F means
+available but unsuccessful, M means unavailable. The peak sound and model
+requests include thread releases, preemptions and raw SDK runClocks deltas.
+These counters can exceed the wall microseconds numerically. Do not subtract
+them from wall time or interpret them as measured storage latency.
+
+Dev380 found 17 available C_NOD_SNIPER_L1.w3d requests returning false,
+each followed by an unavailable parent lookup. NULL and P_HEALTHLG made
+the remaining seven pairs. Duplicate prototypes can return false, but
+the exact reason is unresolved. Dev381 tests avoiding repeated storage
+access while preserving all parsing and lookup results. Fresh M13 with
+development geometry preparation retains 48,656 bytes from the mounted
+factory for one frame. Each hit allocates a separate cursor and copy.
+Allocation failure falls through to the original factory.
+
+| PSTV standalone M13, no input, frames 1–5160 | 380 | 380 repeat | 381 | 381 repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Extra preparation, ms | 0 | 0 | 8.267 | 8.290 |
+| Sniper probes including parent, ms | 161.924 | 162.134 | 30.047 | 30.897 |
+| Frame one, ms | 864.789 | 881.170 | 732.904 | 745.253 |
+| Player control frame | 3401 | 3399 | 3410 | 3424 |
+| Over 33.333 / 50 / 100 ms | 236 / 62 / 11 | 223 / 59 / 11 | 225 / 58 / 12 | 217 / 61 / 13 |
+| Last 120 median / p95 / p99, ms | 23.121 / 29.578 / 30.665 | 23.280 / 29.650 / 30.875 | 23.065 / 28.812 / 31.483 | 23.222 / 29.333 / 30.988 |
+| Worst frame, ms | 1230.123 | 881.170 | 2226.286 | 942.654 |
+| Late simulation / render, s | 6.422 / 7.180 | 6.537 / 6.298 | 9.367 / 6.342 | 5.770 / 7.147 |
+| Late named model / resident sound, s | 2.185 / 1.022 | 1.683 / 1.756 | 4.695 / 1.513 | 1.344 / 1.275 |
+| Total excess, s | 5.736 | 5.402 | 8.210 | 5.685 |
+| Preparation + active + gaps lower bound, s | 123.468 | 123.348 | 125.839 | 123.397 |
+| Sampled heap high, bytes | 48871536 | 48846240 | 49046360 | 49047160 |
+| vitaGL circular peak, bytes | 4503142 | 4499080 | 4484116 | 4508974 |
+
+Both trials served 17 reads and released the cache after frame one.
+All four traces agree on failed request order, player location, 16
+soldiers and 14 vehicles at frame 5160. No new visual comparison.
+Keep as a development trial only. The specific gain is reproducible,
+but the full sample shows no consistent speedup. Dev381 frame 3415
+contained 11 outer calls costing 2.125 s. Instrument concurrent file
+reads and writer sync intervals before attributing these spikes to media.
+Raw logs, comparison.json and timings.json live under build/dev381-ci/pstv
+with baseline logs under build/dev380-ci/pstv. Select launches 1 and 2
+of each repeat/runtime.log with tools/frame_budget_report.py --first-windows 43.
+
 ## Dev379 · M13 explosion and weapon preparation
 
 Fresh M13 development launches with geometry preparation enabled now ask

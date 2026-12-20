@@ -1,4 +1,68 @@
 {
+  "dev381_20261220": {
+    "candidate": "A3.5-dev381",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 18,
+    "source_commit": "96be72cb94ed0421b4b0b4aea4c55b80fbfe5dac",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      8209666,
+      5684549
+    ],
+    "late_named_w3d_us": [
+      4694941,
+      1343749
+    ],
+    "opening_sniper_requests_us": [
+      30047,
+      30897
+    ],
+    "combined_log_sha256": "4ee337a4b7b51487171f3df0e6b13a109bd95813a2f6f541b528cd5cc04d9b1a",
+    "self_sha256": "a3ebfc3abd3863839b02cdb799d5c1a26ff96ad6248c1deb9ad88f079939ffd4",
+    "elf_sha256": "c2a499ac8eec8f791fbbd602bdaf4649cd7064cdb65501edeed05d87ac926a2e",
+    "vpk_sha256": "7038bc65501ec4ab44be1e2a78f411e7ce856b96f438744f002df33ee6abc8ad"
+  },
+  "dev380_20261220": {
+    "candidate": "A3.5-dev380",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 18,
+    "source_commit": "844302726fb0913db8ca5642b9cb6055ad8c762f",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      5735839,
+      5401902
+    ],
+    "late_named_w3d_us": [
+      2184799,
+      1683001
+    ],
+    "opening_sniper_requests_us": [
+      161924,
+      162134
+    ],
+    "combined_log_sha256": "ac6b3020381f5cbc96cee09c2d59b4206bdc75373b00a9916d2e13a3af59e510",
+    "self_sha256": "c11c50ec49a52a086f53ca21533d1ef87708f0bd09eb8dfaa7a67fa4447d3f71",
+    "elf_sha256": "ec26bdfea52f72a0024f79f87cb29903b7e2e719de9b5160d9fc080a8e5b8afb",
+    "vpk_sha256": "b93c2f3d1502beeacfb7213596ee32822eed064fab14c62e52940bf9de41dddc"
+  },
   "dev379_20261220": {
     "candidate": "A3.5-dev379",
     "physical": "PSTV_M13_TWO_RUNS_POST_HUD_SEQUENCE",

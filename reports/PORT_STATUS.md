@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev381 · 2026-12-20
+
+Dev381 served 17 first-frame sniper reads from RAM on each of two PSTV M13 launches. First frame 733–745 ms versus 865–881 ms on dev380, plus 8 ms preparation. Overall FPS improvement unproven. Severe later stalls persist.
+
+## Dev380 · 2026-12-20
+
+PSTV M13 tracked all 48 unsuccessful outer WW3D requests on both launches. Seventeen direct sniper probes found the file but returned false. The parent probes also failed. Availability does not establish a valid prototype.
+
 ## Dev379 · 2026-12-20
 
 PSTV M13 dev379 registered all four measured prototypes and reused the prepared explosion sound on both launches. Late-frame named W3D time fell, but frame misses persisted and one run logged a silent write. Two post-HUD images verified the canyon, rifle and HUD only. No physical handheld or campaign completion claim. See PERFORMANCE_HYPOTHESIS_LEDGER.md.

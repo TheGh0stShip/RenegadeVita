@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev357",
+  "milestone": "A3.5-dev358",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,7 +786,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 706,
+  "patch_count": 707,
   "mechanically_patched_upstream_files": 756,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -5475,6 +5475,15 @@
       "path": "port/patches/ww3d2-a36-sorting-depth-sort-and-runs.patch",
       "stage_directory": "ww3d2",
       "sha256": "0bfc987809d41e001e72b4c744ec38086c7d5920e5186b0de77907187557cf4a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "sortingrenderer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-rigid-face-order.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "71287d8e9e91e2c22ab2f5239403e7f33e676eb4003ae73af4c3141761d1b004",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "sortingrenderer.cpp"

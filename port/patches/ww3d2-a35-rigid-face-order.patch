@@ -1,0 +1,33 @@
+--- a/sortingrenderer.cpp
++++ b/sortingrenderer.cpp
+@@ -19,0 +20 @@
++#include "meshgeometry.h"
+@@ -387,0 +389,28 @@
++
++#if defined(RENEGADE_ORIGINAL_SORTING)
++// The Vita immediate mesh boundary needs the same camera-space ordering
++// as Flush_Sorting_Pool, but still owns each face's texture and material.
++bool WW3D_Order_Rigid_Faces(const Matrix4 &view, const Matrix4 &world,
++	const Vector3 *vertices, unsigned vertex_count, const TriIndex *faces,
++	unsigned count, uint32 *order)
++{
++	Matrix4 transform;
++	Matrix4::Multiply(view, world, &transform);
++	float *z = Get_Vertex_Z_Array(vertex_count);
++	float *depths = Get_Polygon_Z_Array(count);
++	TempIndexStruct *items = Get_Temp_Index_Array(count);
++	for (unsigned v = 0; v < vertex_count; ++v) {
++		z[v] = transform[2][0]*vertices[v].X + transform[2][1]*vertices[v].Y +
++			transform[2][2]*vertices[v].Z + transform[2][3];
++	}
++	for (unsigned i = 0; i < count; ++i) {
++		const TriIndex &t = faces[i];
++		if (t.I >= vertex_count || t.J >= vertex_count || t.K >= vertex_count) return false;
++		depths[i] = (z[t.I] + z[t.J] + z[t.K]) / 3.0f;
++		items[i] = TempIndexStruct(ShortVectorIStruct(t.I, t.J, t.K), i);
++	}
++	Depth_Sort(items, depths, count);
++	for (unsigned i = 0; i < count; ++i) order[i] = items[i].idx;
++	return true;
++}
++#endif

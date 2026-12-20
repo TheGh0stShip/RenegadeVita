@@ -1,5 +1,6 @@
 """Read-only stock campaign evidence for the static alpha regression fixture."""
 import os
+import math
 from pathlib import Path
 import struct
 import unittest
@@ -36,6 +37,51 @@ class RetailCatwalk(unittest.TestCase):
             with self.subTest(mission=mission):
                 scene = self.member(mission + '.mix', mission + '.lsd')
                 self.assertIn(b'obl_int_lm003.obl#cat', scene.lower())
+
+    def test_rotating_door_glass_overlaps_rear_frame(self):
+        # Fixed orthographic rays in model space. The nearest glass must
+        # survive opaque metal behind it in both directions. Geometry and
+        # blend state only, independent of texture contents or GPU output.
+        data = self.member('always.dat', 'pwr_rnd_door.w3d')
+        mesh, = [dict(chunks(body)) for kind, body in chunks(data) if kind == 0]
+        points = list(struct.iter_unpack('<3f', mesh[2]))
+        faces = list(struct.iter_unpack('<4I4f', mesh[0x20]))
+        ids = [i for i, in struct.iter_unpack('<I', dict(chunks(mesh[0x38]))[0x3a])]
+        shaders = list(struct.iter_unpack('<16B', mesh[0x29]))
+        self.assertEqual([tuple(s[i] for i in (1, 7, 3, 12)) for s in shaders],
+                         [(0, 2, 5, 0), (1, 1, 0, 0)])
+        self.assertEqual(ids, [0] * 36 + [1] * 110)
+        for angle in (45, 225):
+            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+            projected = [(-s*x+c*y, z, c*x+s*y) for x, y, z in points]
+            rays = {}
+            for i, face in enumerate(faces):
+                if face[4]*c + face[5]*s <= 0:
+                    continue
+                p, q, r = (projected[index] for index in face[:3])
+                a, b, dz = (q[j]-p[j] for j in range(3))
+                d, e, dw = (r[j]-p[j] for j in range(3))
+                det = a*e - b*d
+                if abs(det) < 1e-6:
+                    continue
+                for x in range(-48, 49):
+                    for y in range(75):
+                        dx, dy = x/20-p[0], y/20-p[1]
+                        u, w = (e*dx-d*dy)/det, (a*dy-b*dx)/det
+                        if u > 0 and w > 0 and u+w < 1:
+                            depth = p[2]+u*dz+w*dw
+                            centroid = p[2]+(dz+dw)/3
+                            rays.setdefault((x, y), []).append((depth, centroid, ids[i]))
+            overlaps = 0
+            for hits in rays.values():
+                if len({h[2] for h in hits}) < 2:
+                    continue
+                if max(h[0] for h in hits if h[2]) >= max(h[0] for h in hits if not h[2]):
+                    continue
+                overlaps += 1
+                self.assertEqual(hits[-1][2], 1)
+                self.assertEqual(max(hits, key=lambda h: h[1])[2], 0)
+            self.assertEqual(overlaps, 108)
 
     def test_blend_and_cutout_variants(self):
         data = self.member('always.dat', 'obl_int_lm003.w3d')

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "0b68a6b97d258f630e3ed7a568fccdbda83bef5501a239f3664da802edd77666",
-  "patch_count": 706,
+  "stage_script_sha256": "74a74798c4da816fb258e1819c7992a0bf5cbbec8a271acaa74a44f63c10289b",
+  "patch_count": 707,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -2015,6 +2015,11 @@
       "sha256": "0bfc987809d41e001e72b4c744ec38086c7d5920e5186b0de77907187557cf4a"
     },
     {
+      "path": "port/patches/ww3d2-a35-rigid-face-order.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "71287d8e9e91e2c22ab2f5239403e7f33e676eb4003ae73af4c3141761d1b004"
+    },
+    {
       "path": "port/patches/ww3d2-a36-raw-anim-sampler-inline.patch",
       "stage_directory": "ww3d2",
       "sha256": "10b045af705f5904788b3cafde31db176ccc33d97a88157b880c0e0d37b17d39"
@@ -3535,5 +3540,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "a1e1ec665f7fb3291ae9c8ef421c005d15aa059fec7d8bec7dfe63edb31ae9bc"
+  "registry_sha256": "69c91764e109b36fb1aad0e72a205ef5c95c002e5f0ba20e7d9fb71e416471a4"
 }

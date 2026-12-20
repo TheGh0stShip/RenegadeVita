@@ -31,12 +31,28 @@ struct TempIndexStruct {
 };
 #include "original_sort.inc"
 #include "depth_sort.inc"
+#include "rigid_order.inc"
 
 static unsigned state = 12345U;
 static unsigned Next() { state = state * 1103515245U + 12345U; return state >> 8; }
 
 int main()
 {
+	// A rotating panel overlaps a frame. The face indices also select
+	// the texture and shader, so return the source face, never a new ID.
+	Matrix4 view = {}, world = {};
+	for (unsigned j=0; j<4; ++j) view[j][j] = world[j][j] = 1;
+	const Vector3 points[] = {{0,0,2},{1,0,2},{0,1,-1},{0,0,-3},{1,0,-3},{0,1,-3}};
+	TriIndex faces[] = {{0,1,2},{3,4,5},{0,2,1}};
+	unsigned order[3] = {};
+	auto draw = [&]() { return WW3D_Order_Rigid_Faces(view, world, points, 6, faces, 3, order); };
+	if (!draw() || order[0]!=1 || order[1]!=0 || order[2]!=2) return 2;
+	view[2][2] = -1;
+	if (!draw() || order[0]!=0 || order[1]!=2 || order[2]!=1) return 3;
+	world[2][2] = -1;
+	if (!draw() || order[0]!=1 || order[1]!=0 || order[2]!=2) return 4;
+	faces[1].K = 6;
+	if (draw()) return 5;
 	unsigned cases = 0;
 	for (unsigned round = 0; round < 4000; ++round) {
 		const unsigned count = round < 50 ? round : 1 + Next() % (round % 7 == 0 ? 6000 : 400);
@@ -104,6 +120,26 @@ class SortingDepthSortTests(unittest.TestCase):
                         '#endif\n\n// ----------------------------------------------------------------------------\n\nstruct SortingNodeStruct')
         with tempfile.TemporaryDirectory(prefix='renegade-depth-sort-') as folder:
             directory = Path(folder)
+            rigid = section(source, 'bool WW3D_Order_Rigid_Faces(', '#endif')
+            (directory / 'rigid_order.inc').write_text(r'''
+using uint32 = unsigned;
+struct Vector3 { float X,Y,Z; };
+struct TriIndex { unsigned short I,J,K; };
+struct Matrix4 {
+    float rows[4][4];
+    float *operator[](int i) { return rows[i]; }
+    static void Multiply(const Matrix4 &a, const Matrix4 &b, Matrix4 *out) {
+        *out = {};
+        for (unsigned i=0; i<4; ++i)
+            for (unsigned j=0; j<4; ++j)
+                for (unsigned k=0; k<4; ++k)
+                    out->rows[i][j] += a.rows[i][k]*b.rows[k][j];
+    }
+};
+static float *Get_Vertex_Z_Array(unsigned) { static float v[6]; return v; }
+static float *Get_Polygon_Z_Array(unsigned) { static float p[3]; return p; }
+static TempIndexStruct *Get_Temp_Index_Array(unsigned) { static TempIndexStruct t[3]; return t; }
+''' + rigid)
             (directory / 'original_sort.inc').write_text(original)
             (directory / 'depth_sort.inc').write_text(depth)
             (directory / 'test.cpp').write_text(HARNESS)

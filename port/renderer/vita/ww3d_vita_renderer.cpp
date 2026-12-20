@@ -29,6 +29,13 @@
 #include "frame_pacing.h"
 #include "renegade_vita_frame_alloc.h"
 
+#if defined(RENEGADE_ORIGINAL_SORTING)
+#include "ww3d.h"
+bool WW3D_Order_Rigid_Faces(const Matrix4 &view, const Matrix4 &world,
+	const Vector3 *vertices, unsigned vertex_count, const TriIndex *faces,
+	unsigned count, uint32 *order);
+#endif
+
 // The per-index geometry checksum hashes every referenced vertex of every
 // indexed draw (HUD, text, particles, sorted geometry). It is a host/test
 // diagnostic; native builds keep the bounds validation without the hashing.
@@ -3797,6 +3804,7 @@ bool Submit_Static_Mesh_Cache(MeshClass &mesh, MeshModelClass *model,
 {
 	const uint32_t flush_epoch = g_opaque_sort_flush_epoch;
 	if (!g_static_mesh_cache_enabled ||
+		g_procedural_material_apt.Count() != 0 ||
 		(vertex_count == 4 && triangle_count == 2 && VitaReferenceMenuPlane(mesh.Get_Name()))) {
 		Opaque_Sort_Draw_Now(flush_epoch, transforms);
 		return false;
@@ -5462,6 +5470,23 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 	const int model_pass_count = model->Get_Pass_Count();
 	const int base_pass_count = model_pass_count > 0 ? model_pass_count : 1;
 	const int draw_pass_count = procedural_pass ? 1 : base_pass_count;
+#if defined(RENEGADE_ORIGINAL_SORTING)
+	// Mixed glass/metal movers need a fresh order for each view. Reuse
+	// the active polygon table only outside procedural passes. Cached
+	// streams retain file order, so these draws use the immediate path.
+	if (!procedural_pass && !is_skin && model_pass_count == 1 &&
+		model->Has_Shader_Array(0) && model->Get_Flag(MeshGeometryClass::SORT) &&
+		model->Get_Sort_Level() == SORT_LEVEL_NONE && WW3D::Is_Sorting_Enabled()) {
+		uint32 *order = active_triangles.Add_Multiple(triangle_count);
+		if (!WW3D_Order_Rigid_Faces(Matrix4(render_info.Camera.Get_View_Matrix()),
+				Matrix4(mesh.Get_Transform()), vertices, vertex_count, triangles,
+				triangle_count, order)) {
+			active_triangles.Delete_All(false);
+			++g_statistics.backend_errors;
+			return;
+		}
+	}
+#endif
 	const auto texture_for = [model, material_pass](int triangle_index, int pass,
 		int stage) -> TextureClass * {
 		return material_pass != NULL ? material_pass->Peek_Texture(stage) :

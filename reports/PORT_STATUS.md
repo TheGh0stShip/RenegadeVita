@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev358 · 2026-12-19
+
+[Dev358](campaign/M02_MIXED_GLASS.md) applies WW3D depth order to
+single-pass rigid meshes marked for sorting with per-face shaders.
+The rotating power-plant door passed both host overlap fixtures.
+All 12 campaign maps passed short host save and reload checks.
+The open lift, gantries, physical glass visibility and frame costs
+still require investigation.
+
 ## Dev357 · 2026-12-19
 
 [Dev357](campaign/HLOD_SIBLING_LOAD.md) avoids reparsing an already

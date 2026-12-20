@@ -1,5 +1,12 @@
 # Live engineering progress
 
+## Dev358 · 2026-12-19
+
+[M02 mixed glass](campaign/M02_MIXED_GLASS.md) passed 216 host overlap
+samples. Dev358 passed 31 focused checks, 570 primary tests with one
+skip, 33 supplemental checks, 699 ARM steps and Vita3K install readback.
+The original sorter is linked. No emulator launch or physical access.
+
 ## Dev357 · 2026-12-19
 
 The [campaign model loader](campaign/HLOD_SIBLING_LOAD.md) eliminated

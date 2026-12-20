@@ -15,6 +15,7 @@
 #include "ccamera.h"
 #include "chunkio.h"
 #include "ramfile.h"
+#include "ffactory.h"
 #include "renegade_miles_runtime_stats.h"
 #include "renegade_miles_test.h"
 #include <algorithm>
@@ -119,6 +120,16 @@ inline std::vector<unsigned char> Loop_Wave() {
 }
 
 inline int Run_Resident_Wave() {
+	struct Files : FileFactoryClass {
+		std::vector<unsigned char> wave = Loop_Wave();
+		unsigned requests = 0;
+		bool available = true;
+		FileClass *Get_File(const char *) override {
+			++requests;
+			return available ? new RAMFileClass(wave.data(), int(wave.size())) : nullptr;
+		}
+		void Return_File(FileClass *file) override { delete file; }
+	} first, second;
 	struct ProbeAudio : WWAudioClass {
 		ProbeAudio() : WWAudioClass(false) {}
 		using WWAudioClass::Get_Sound_Buffer;
@@ -158,7 +169,35 @@ inline int Run_Resident_Wave() {
 	auto *next = audio.Get_Sound_Buffer(stream, key, true);
 	const bool replaced = next && !std::memcmp(next->Get_Raw_Buffer(), changed.data(), bytes);
 	REF_PTR_RELEASE(next);
-	return replaced ? 0 : 9;
+	if (!replaced) return 9;
+	auto effect = [&](const char *name) {
+		auto *sound = audio.Create_Sound_Effect(name);
+		const bool success = sound && sound->Get_Filename() && !stricmp(sound->Get_Filename(), name);
+		REF_PTR_RELEASE(sound);
+		return success;
+	};
+	// A memory key is insufficient evidence of an available filename.
+	first.available = false;
+	audio.Set_File_Factory(&first, true);
+	if (effect(key) || first.requests != 1) return 10;
+	audio.Flush_Cache();
+	first.available = true;
+	if (!effect(key) || !effect("EFFECT.WAV") || first.requests != 2) return 11;
+	second.available = false;
+	audio.Set_File_Factory(&second, true);
+	if (effect(key) || second.requests != 1) return 12;
+	audio.Set_File_Factory(&first);
+	if (!effect(key) || first.requests != 3) return 13;
+	audio.Set_File_Factory(&first, true);
+	if (!effect("path/effect.wav") || !effect("path/effect.wav") || first.requests != 5) return 14;
+	audio.Flush_Cache();
+	audio.Set_Max_2D_Sound_Buffer(bytes - 1);
+	if (!effect(key) || !effect(key) || first.requests != 6) return 15;
+	audio.Flush_Cache();
+	first.available = false;
+	if (effect(key) || first.requests != 7) return 16;
+	audio.Set_File_Factory(nullptr);
+	return 0;
 }
 
 inline int Run_Cache_Growth() {

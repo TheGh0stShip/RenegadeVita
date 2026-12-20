@@ -1,4 +1,7 @@
-# Campaign input and audio · dev356
+# Campaign input and audio
+
+See [dev361 repeated sound measurements](REPEATED_SOUND_LOOKUP.md) for
+the host cache change. The physical trace below predates that work.
 
 ## What the physical trace establishes
 

@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev361 · 2026-12-19
+
+[Dev361](campaign/REPEATED_SOUND_LOOKUP.md) passed 41 focused tests,
+12 audio probes and 24 short host campaign cycles with no decode failures.
+A rank capacity test exceeded 30 seconds during concurrent diagnostics.
+It passed alone and in the full rerun without a timeout change. The rerun
+completed 570 primary tests with one skip, 33 supplemental tests and
+699 ARM steps. The canonical build reused the dev318 integrated host log.
+Vita3K verified installation without launch. No device access or joins.
+
 ## Dev360 · 2026-12-19
 
 [Dev360](campaign/BETA_READINESS.md) passed all 12 short host reloads,

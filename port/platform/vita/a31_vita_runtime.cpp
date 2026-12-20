@@ -5745,7 +5745,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		RenegadeVitaOptions::Apply_Audio(application_audio);
 		A30_Vita_Log("A3.5 options: user preferences load=%d sections=%u native_fixed_provider=1\n",
 			options_loaded ? 1 : 0, RenegadeVitaUserSettings::State().record.value[0]);
-		application_audio.Set_File_Factory(&audio_file_factory);
+		// Mounted retail basenames stay available until Combat flushes WWAudio.
+		application_audio.Set_File_Factory(&audio_file_factory, true);
 		WWAudioClass *audio = &application_audio;
 		A30_Vita_Log("Alpha direct M00: original audio initialized over path-stripped Vita retail provider; entering original tutorial runtime\n");
 

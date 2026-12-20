@@ -8,6 +8,41 @@ Practice and multiplayer experience. This is a proposed milestone within
 the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
+## What would change the decision
+
+| Priority | Evidence still needed | Acceptance decision |
+| --- | --- | --- |
+| 1. Content | Reconcile data versions, trace the script groups below and account for 469 unresolved resource pairs. Compare reachable behavior with retail, including failures. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
+| 2. Progress | Check M02 scientists through M03 control, then complete a continuous fresh-profile run on the same release configuration. Repeat from saves across process restarts. | Reject forced progression, corrupted saves, lost objectives, broken transitions or repeatable crashes. |
+| 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
+| 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
+
+### Current script work by scope
+
+The dev360 Steam scan supersedes the older counts below. Its local
+`build/dev360-ci/scripts.json` SHA-256 is
+`0ba8f2a1c1207a53405b3fad31c9d151d2f494f719e63f762a03ec0c82a7d4aa`.
+Several references can belong to the same encounter.
+
+| Scope | Bindings | How to resolve |
+| --- | ---: | --- |
+| M01 evacuation | 3 | Follow the cinematic's helicopter, rope and waypath on the escort branch. |
+| M11 spawners | 3 | Check wall and roof reinforcements on alternate routes and after reload. |
+| Shared cinematics | 6 | Trace the M05 cache tank, four inn attachments and M07 window troops through the winning archive. |
+| Shared presets | 7 | Check mine zone, M01 outro, M08 alarm, failure object and three aircraft presets for actual creation and intended behavior in each applicable mode. |
+
+Two further calls in M04 and M09 sit outside this table. Check the
+mess hall reinforcement orders and entrance fight separately. Record
+the triggering state, original owner, retail outcome and matching port
+result. Keep unobserved branches open.
+
+## Dev361 audio and campaign reloads
+
+The [repeated sound test](REPEATED_SOUND_LOOKUP.md) eliminated 1,536
+duplicate file requests on the host. All 12 short save and reload routes
+passed. Keep the M02 to M03 handoff and first-use combat audio on the
+hardware checklist. These runs do not establish sustained frame rate.
+
 ## Dev360 spawner and progression evidence
 
 The [M04 mess hall](M04_READINESS.md) activates its spawner through

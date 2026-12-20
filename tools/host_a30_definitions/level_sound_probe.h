@@ -8,6 +8,57 @@
 class HostLevelAudio : public WWAudioClass {
 public:
 	HostLevelAudio() : WWAudioClass(false) {}
+	bool Measure_Repeat_2D(FileFactoryClass *factory, unsigned &requests, unsigned cycle) {
+		using Clock = std::chrono::steady_clock;
+		// Fixed retail samples from the campaign lookup trace. Compare
+		// both paths against the same buffer, reversing order each pair.
+		for (const char *name : {"00-n000e.wav", "interface_rollover.wav", "menu.mp3"}) {
+			Flush_Cache();
+			const unsigned before = requests;
+			auto *cold = Create_Sound_Effect(name);
+			if (!cold) return false;
+			const unsigned long duration = cold->Get_Duration();
+			cold->Release_Ref();
+			if (requests != before + 1) return false;
+			bool verified = false;
+			auto *original = Find_Cached_Buffer(name, &verified);
+			if (!original || !verified) {
+				REF_PTR_RELEASE(original);
+				return false;
+			}
+			const bool streaming = original->Is_Streaming();
+			long long timings[2][256];
+			unsigned lookups[2] = {};
+			bool ok = true;
+			for (int i = 0; i < 256 && ok; ++i) {
+				for (int pass = 0; pass < 2; ++pass) {
+					const int fast = (pass + i + cycle) & 1;
+					Set_File_Factory(factory, fast != 0);
+					const unsigned start_count = requests;
+					const auto start = Clock::now();
+					auto *sound = Create_Sound_Effect(name);
+					timings[fast][i] = std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+					lookups[fast] += requests - start_count;
+					if (!sound || !sound->Get_Filename() || stricmp(sound->Get_Filename(), name) ||
+							sound->Get_Duration() != duration) ok = false;
+					REF_PTR_RELEASE(sound);
+				}
+			}
+			Set_File_Factory(factory, true);
+			auto *current = Find_Cached_Buffer(name);
+			ok = ok && current == original && lookups[0] == 256 && !lookups[1];
+			REF_PTR_RELEASE(current);
+			REF_PTR_RELEASE(original);
+			if (!ok) return false;
+			for (int fast = 0; fast < 2; ++fast) {
+				auto *ns = timings[fast];
+				std::sort(ns, ns + 256);
+				printf("a31.repeat2d cycle=%u name=%s stream=%d fast=%d requests=%u median_ns=%lld p95_ns=%lld p99_ns=%lld worst_ns=%lld\n",
+					cycle, name, streaming, fast, lookups[fast], (ns[127] + ns[128]) / 2, ns[243], ns[253], ns[255]);
+			}
+		}
+		return true;
+	}
 	bool Measure_Opening_Voices(bool prepare) {
 		const auto mode = Renegade_Miles_Get_Audio_Cost_Mode();
 		Renegade_Miles_Set_Audio_Cost_Mode(mode | RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE);

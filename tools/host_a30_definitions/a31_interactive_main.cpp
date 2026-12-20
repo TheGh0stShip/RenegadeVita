@@ -1702,7 +1702,7 @@ int main(int argc, char **argv)
 		HostAudioFileFactory audio_factory(&factory_list);
 		HostLevelAudio audio;
 		audio.Initialize();
-		audio.Set_File_Factory(&audio_factory);
+		audio.Set_File_Factory(&audio_factory, true);
 		const bool audio_ready = audio.Get_Sound_Scene() != NULL &&
 			audio.Get_2D_Driver() != NULL && audio.Get_3D_Driver() != 0;
 		Print("host_original_audio_scene_and_drivers", audio_ready);
@@ -2522,6 +2522,11 @@ int main(int argc, char **argv)
 				break;
 			}
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
+			if (getenv("A31_HOST_REPEAT_2D") && !audio.Measure_Repeat_2D(&audio_factory, audio_factory.requests, cycle)) {
+				Print("repeat_2d_verified", false);
+				passed = false;
+				break;
+			}
 			if (wave_order && !audio.Measure_First_Use(cycle == (!strcmp(wave_order, "BA") ? 1U : 2U),
 				audio_factory.requests)) {
 				passed = false;

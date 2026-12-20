@@ -501,7 +501,7 @@ WWAudioClass::Get_Sound_Buffer (const char *filename, bool is_3d)
 	if (buffer == NULL) {
 		FileClass *file = Get_File (filename);
 		if (file != NULL && file->Is_Available ()) {
-			buffer = Create_Sound_Buffer (*file, filename, is_3d);
+			buffer = Create_Sound_Buffer (*file, filename, is_3d, m_StableNames ? m_FileFactory : NULL);
 		} else {
 			static int count = 0;
 			if ( ++count < 10 ) {
@@ -543,9 +543,10 @@ WWAudioClass::Get_Sound_Buffer (FileClass &file, const char *string_id, bool is_
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////
 SoundBufferClass *
-WWAudioClass::Find_Cached_Buffer (const char *string_id)
+WWAudioClass::Find_Cached_Buffer (const char *string_id, bool *verified)
 {
 	WWPROFILE ("Find_Cached_Buffer");
+	if (verified) *verified = false;
 
 	SoundBufferClass *sound_buffer = NULL;
 
@@ -569,6 +570,7 @@ WWAudioClass::Find_Cached_Buffer (const char *string_id)
 			//
 			CACHE_ENTRY_STRUCT &info = m_CachedBuffers[hash_index][index];
 			if (::lstrcmpi (info.string_id, string_id) == 0) {
+				if (verified) *verified = m_StableNames && info.source == m_FileFactory;
 				sound_buffer = info.buffer;
 				sound_buffer->Add_Ref ();
 				break;
@@ -639,7 +641,8 @@ bool
 WWAudioClass::Cache_Buffer
 (
 	SoundBufferClass *buffer,
-	const char *string_id
+	const char *string_id,
+	FileFactoryClass *source
 )
 {
 	WWPROFILE ("Cache_Buffer");
@@ -675,6 +678,7 @@ WWAudioClass::Cache_Buffer
 			info.string_id = ::strdup (string_id);
 			if (info.string_id == NULL) return false;
 			info.buffer = buffer;
+			info.source = source;
 			if (!m_CachedBuffers[hash_index].Add (info)) {
 				SAFE_FREE (info.string_id);
 				return false;
@@ -706,7 +710,8 @@ WWAudioClass::Create_Sound_Buffer
 (
 	FileClass &	file,
 	const char *string_id,
-	bool			is_3d
+	bool			is_3d,
+	FileFactoryClass *source
 )
 {
 	WWPROFILE ("Create_Sound_Buffer");
@@ -739,7 +744,7 @@ WWAudioClass::Create_Sound_Buffer
 	// If we were successful in creating the sound buffer, then
 	// try to cache it as well, otherwise free the buffer and return NULL.
 	if (success && (string_id != NULL)) {
-		Cache_Buffer (sound_buffer, string_id);
+		Cache_Buffer (sound_buffer, string_id, source);
 	} else if (success == false) {
 		REF_PTR_RELEASE (sound_buffer);
 	}
@@ -833,6 +838,24 @@ WWAudioClass::Create_Sound_Effect (const char *filename)
 		// Param OK?
 		WWASSERT (filename != NULL);
 		if (filename != NULL) {
+
+			// Only a filename opened through this stable mount can prove
+			// availability. Arbitrary memory IDs and caller files cannot.
+			if (m_StableNames && *filename && !::strpbrk(filename, "/\\:")) {
+				bool verified;
+				SoundBufferClass *buffer = Find_Cached_Buffer(filename, &verified);
+				FileClass *source = verified ? NULL : Get_File(filename);
+				if (verified || (source && source->Is_Available())) {
+					sound_obj = NEW_REF(AudibleSoundClass, ());
+					if (!buffer) buffer = Create_Sound_Buffer(*source, filename, false, m_FileFactory);
+					sound_obj->Set_Buffer(buffer);
+				} else {
+					WWDEBUG_SAY(( "Sound %s not found\r\n", filename ));
+				}
+				REF_PTR_RELEASE(buffer);
+				if (!verified) Return_File(source);
+				return sound_obj;
+			}
 
 			// Create a file object and pass it onto the appropriate function
 			FileClass *file = Get_File (filename);

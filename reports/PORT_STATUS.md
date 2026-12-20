@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev361 · 2026-12-19
+
+WWAudio now reuses [verified bare filenames](campaign/REPEATED_SOUND_LOOKUP.md)
+on a stable factory. The paired host comparison eliminated 1,536 duplicate
+lookups. Cold 3D loading and Vita timing remain open. The [campaign
+beta review](campaign/BETA_READINESS.md) keeps the project in alpha.
+Dev361 is a development package with checkpoint navigation enabled.
+Vita3K installation verified the SELF. No emulator launch or Vita test.
+
 ## Dev360 · 2026-12-19
 
 The [shared spawner](campaign/M04_READINESS.md) now returns safely

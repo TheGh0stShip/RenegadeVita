@@ -272,7 +272,7 @@ class MissionConversationDiagnosticsContractTests(unittest.TestCase):
         construction = runtime.index("WWAudioClass application_audio(false);", adapter)
         initialization = runtime.index("application_audio.Initialize();", construction)
         file_factory = runtime.index(
-            "application_audio.Set_File_Factory(&audio_file_factory);", initialization
+            "application_audio.Set_File_Factory(&audio_file_factory, true);", initialization
         )
         engine = runtime.index("CombatManager::Init(render_hud);", file_factory)
         self.assertLess(chain, adapter)

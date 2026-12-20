@@ -1,0 +1,65 @@
+--- a/wwaudio/WWAudio.h
++++ b/wwaudio/WWAudio.h
+@@ -277 +277,5 @@
+-	void					Set_File_Factory (FileFactoryClass *ffactory)			{ m_FileFactory = ffactory; }
++	void Set_File_Factory (FileFactoryClass *ffactory, bool stable_names = false)
++	{
++		m_FileFactory = ffactory;
++		m_StableNames = stable_names && ffactory != NULL;
++	}
+@@ -586,2 +590,2 @@
+-	SoundBufferClass *	Find_Cached_Buffer (const char *string_id);
+-	SoundBufferClass *	Create_Sound_Buffer (FileClass &file, const char *string_id, bool is_3d);
++	SoundBufferClass *	Find_Cached_Buffer (const char *string_id, bool *verified = NULL);
++	SoundBufferClass *	Create_Sound_Buffer (FileClass &file, const char *string_id, bool is_3d, FileFactoryClass *source = NULL);
+@@ -589 +593 @@
+-	bool						Cache_Buffer (SoundBufferClass *buffer, const char *string_id);
++	bool Cache_Buffer (SoundBufferClass *buffer, const char *string_id, FileFactoryClass *source = NULL);
+@@ -614,0 +619 @@
++		FileFactoryClass *source = NULL; // Identity only. Never dereferenced.
+@@ -675,0 +681 @@
++	bool m_StableNames = false;
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -504 +504 @@
+-			buffer = Create_Sound_Buffer (*file, filename, is_3d);
++			buffer = Create_Sound_Buffer (*file, filename, is_3d, m_StableNames ? m_FileFactory : NULL);
+@@ -546 +546 @@
+-WWAudioClass::Find_Cached_Buffer (const char *string_id)
++WWAudioClass::Find_Cached_Buffer (const char *string_id, bool *verified)
+@@ -548,0 +549 @@
++	if (verified) *verified = false;
+@@ -571,0 +573 @@
++				if (verified) *verified = m_StableNames && info.source == m_FileFactory;
+@@ -642 +644,2 @@
+-	const char *string_id
++	const char *string_id,
++	FileFactoryClass *source
+@@ -677,0 +681 @@
++			info.source = source;
+@@ -709 +713,2 @@
+-	bool			is_3d
++	bool			is_3d,
++	FileFactoryClass *source
+@@ -742 +747 @@
+-		Cache_Buffer (sound_buffer, string_id);
++		Cache_Buffer (sound_buffer, string_id, source);
+@@ -835,0 +841,18 @@
++
++			// Only a filename opened through this stable mount can prove
++			// availability. Arbitrary memory IDs and caller files cannot.
++			if (m_StableNames && *filename && !::strpbrk(filename, "/\\:")) {
++				bool verified;
++				SoundBufferClass *buffer = Find_Cached_Buffer(filename, &verified);
++				FileClass *source = verified ? NULL : Get_File(filename);
++				if (verified || (source && source->Is_Available())) {
++					sound_obj = NEW_REF(AudibleSoundClass, ());
++					if (!buffer) buffer = Create_Sound_Buffer(*source, filename, false, m_FileFactory);
++					sound_obj->Set_Buffer(buffer);
++				} else {
++					WWDEBUG_SAY(( "Sound %s not found\r\n", filename ));
++				}
++				REF_PTR_RELEASE(buffer);
++				if (!verified) Return_File(source);
++				return sound_obj;
++			}

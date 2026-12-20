@@ -273,6 +273,7 @@ class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
+	A35OpeningStreams troops;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -282,6 +283,7 @@ public:
 		Strip_Path_From_Filename(stripped, name);
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 		return Base->Get_File(stripped);
 	}
 private:
@@ -2562,6 +2564,18 @@ int main(int argc, char **argv)
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			const char *voice_order = getenv("A31_HOST_M13_VOICES");
 			const char *byte_order = getenv("A31_HOST_M13_BYTES");
+			const char *troop_order = getenv("A31_HOST_M13_TROOPS");
+			if (m13_intro_smoke && troop_order) {
+				auto &bank = audio_factory.troops;
+				const bool prepare = cycle == (!strcmp(troop_order, "BA") ? 1U : 2U);
+				if ((strcmp(troop_order, "AB") && strcmp(troop_order, "BA")) ||
+					Prepare_M13_Troop_Voices(bank, factory_list, 11, [] { return true; }) ||
+					Prepare_M13_Troop_Voices(bank, factory_list, 98304, [] { return false; }) ||
+					(prepare && Prepare_M13_Troop_Voices(bank, factory_list, 98304, [] { return true; }) != 6)) {
+					passed = false;
+					break;
+				}
+			}
 			if (m13_intro_smoke && byte_order) {
 				const bool use_bytes = cycle == (!strcmp(byte_order, "BA") ? 1U : 2U);
 				if (voice_order || (strcmp(byte_order, "AB") && strcmp(byte_order, "BA")) ||
@@ -3671,6 +3685,12 @@ int main(int argc, char **argv)
 						audio_factory.opening.Bytes(), audio_factory.opening.Hits());
 					passed = passed && audio_factory.opening.Hits() >= 30;
 					audio_factory.opening.Clear();
+				}
+				if (getenv("A31_HOST_M13_TROOPS")) {
+					auto &bank = audio_factory.troops;
+					printf("a31.troop_bytes cycle=%u bytes=%u requests=%u\n", cycle, bank.Bytes(), bank.Hits());
+					if (bank.Bytes()) passed = passed && bank.Hits() > 0 && bank.Bytes() <= 98304;
+					bank.Clear();
 				}
 #endif
 				Print("m13_intro_scripted_actor_contract", intro_passed);

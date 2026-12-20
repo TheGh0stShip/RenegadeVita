@@ -597,6 +597,7 @@ class A31AudioFileFactoryClass final : public SimpleFileFactoryClass
 public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
+	A35OpeningStreams troops;
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
 	{
@@ -609,6 +610,7 @@ public:
 		Strip_Path_From_Filename(stripped, filename);
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 		return BaseFactory->Get_File(stripped);
 	}
 
@@ -4409,7 +4411,7 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 // a cache hit. Also seed WWAudio's filename cache for small resident sounds
 // without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
-	bool fresh_m13, A35VehicleWaves *vehicles, A35OpeningStreams *opening)
+	bool fresh_m13, A35VehicleWaves *vehicles, A31AudioFileFactoryClass *sounds)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -4442,7 +4444,8 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		Visit_M13_Opening_Voices([&](int id) {
 			if (Level_Preload_Memory_Floor_Reached() ||
 				sceKernelGetProcessTimeWide() - started_us >= time_limit_us) return false;
-			const auto outcome = Prewarm_Level_Sound_Definition(id, voice_reads, voice_pcm, nullptr, opening);
+			const auto outcome = Prewarm_Level_Sound_Definition(id, voice_reads, voice_pcm, nullptr,
+				sounds ? &sounds->opening : nullptr);
 			if (outcome == LEVEL_SOUND_FULL) return false;
 			if (outcome == LEVEL_SOUND_CACHED || outcome == LEVEL_SOUND_PRESENT) ++ready;
 			presenter.Render_Original_Progress("after_m13_voice_prepare");
@@ -4451,6 +4454,17 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		A30_Vita_Log("A4 M13 opening voices ready=%u read_bytes=%llu retained_bytes=%llu elapsed_us=%llu\n",
 			ready, static_cast<unsigned long long>(voice_reads), static_cast<unsigned long long>(voice_pcm),
 			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - voice_start));
+		if (sounds && _TheFileFactory) {
+			const auto start = sceKernelGetProcessTimeWide();
+			const unsigned spare = LevelWaveBudget - source_bytes;
+			const unsigned prepared = Prepare_M13_Troop_Voices(sounds->troops, *_TheFileFactory,
+				spare < 98304U ? spare : 98304U, [&]() {
+					return !Level_Preload_Memory_Floor_Reached() &&
+						sceKernelGetProcessTimeWide() - started_us < time_limit_us;
+				});
+			A30_Vita_Log("A4 M13 troop voices prepared=%u bytes=%u elapsed_us=%llu\n",
+				prepared, sounds->troops.Bytes(), static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+		}
 	}
 	if (vehicles && _TheFileFactory && !time_limit && attempted < max_sounds) {
 		unsigned vehicle_attempts = 0;
@@ -4627,7 +4641,7 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
 	const char *archive, FileFactoryClass &root_factory, const char *owner,
 	bool *pending_weapon_views, bool fresh_campaign, A35VehicleWaves *vehicles,
-	A35OpeningStreams *opening)
+	A31AudioFileFactoryClass *sounds)
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
@@ -4852,7 +4866,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
-			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr, opening);
+			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr, sounds);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -6526,7 +6540,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				selected_archive, root_factory, "initial-load", &pending_weapon_views,
 				IS_MISSION && !multiplayer_client && !stricmp(load_source, selected_archive),
 				IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
-				IS_MISSION && !multiplayer_client ? &audio_file_factory.opening : nullptr);
+				IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
@@ -7064,6 +7078,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A35_Vita_Clear_Prepared_Render_Objs();
 					audio_file_factory.vehicles.Clear();
 					audio_file_factory.opening.Clear();
+					audio_file_factory.troops.Clear();
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
 						A36RoundArchiveSwap round_archive_swap = {
@@ -7127,7 +7142,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						Prepare_Original_Level_Loading_Resources(reload_prepare_presenter,
 							next_archive, root_factory, reload_owner, nullptr, !restart_source_is_save,
 							IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
-							IS_MISSION && !multiplayer_client ? &audio_file_factory.opening : nullptr);
+							IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 					}
 					// Original Load_Level restarted the installed observation before
 					// object/script creation. Do not erase callbacks produced there.
@@ -7856,6 +7871,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						result.world_generations_rendered, load_source);
 				}
 				++result.frames;
+				if (result.frames % 120U == 0 && audio_file_factory.troops.Bytes())
+					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
+						result.frames, audio_file_factory.troops.Hits());
 				Copy_Render_Statistics(result);
 				A31FrameTelemetry capture_frame = {};
 				capture_frame.frame_index = result.frames;
@@ -8104,6 +8122,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						audio_file_factory.vehicles.Hits(), audio_file_factory.vehicles.Count());
 				audio_file_factory.vehicles.Clear();
 				audio_file_factory.opening.Clear();
+				audio_file_factory.troops.Clear();
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();
 				CombatManager::Unload_Level();

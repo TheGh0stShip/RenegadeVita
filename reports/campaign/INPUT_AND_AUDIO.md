@@ -1,5 +1,43 @@
 # Campaign input and audio
 
+## Dev373 · PSTV dialogue after the opening
+
+Fresh M13 prepares six measured troop remarks via the original
+conversation, translation and sound definitions. It uses at most 96 KiB
+of spare level wave budget with the original deadline and memory floor.
+Preserve WWAudio stream selection. Clear on reload and shutdown. Both host
+orders passed two original M13 cycles including blocked and short budgets.
+The intro probe reached two prepared requests per enabled cycle.
+
+The quiet PSTV run prepared 88424 bytes in 55763 µs and served six
+requests by frame 5160. The mission log contains all six conversation
+names. It cannot establish audible quality or exact dialogue timing.
+
+| First 5160 standalone M13 frames | dev372 | dev373 |
+| --- | ---: | ---: |
+| Control frame | 3374 | 3401 |
+| Over 33.333 / 50 / 100 ms | 254 / 76 / 23 | 242 / 81 / 22 |
+| Time beyond budget, seconds | 10.904 | 8.396 |
+| Resident sound time on late frames, seconds | 4.052 | 3.691 |
+| Final 120 median / p95 / p99, ms | 22.786 / 26.811 / 29.648 | 22.900 / 29.560 / 34.038 |
+| Worst frame, ms | 1358.910 | 916.539 |
+| Sampled heap maximum, bytes | 48047936 | 48656264 |
+| PCM peak bytes | 4680866 | 4748984 |
+| Silent writes | 1 | 1 |
+
+Keep as a bounded trial. Timing and AI varied. The increased 50 ms count
+and p99 preclude claiming general FPS improvement. Across 6000 dev373
+frames, open/read/close took 1483056/1841480/380550 µs on late resident
+loads versus 14753 µs in lock acquisition. At frame 4214 an 8764-byte
+engineer line took 704788 µs. Investigate shared immutable archive access
+before growing the list further. Test independent cursors, file handle
+pressure and suspend/resume. Original simulation and event owners remain.
+
+PSTV stopped, save matched. Runtime and report under
+`build/dev373-ci/pstv/quiet/` have SHA-256 values
+`64b5a9b7d1b12736698a59f3f9967d602b9280d2e5acc50d5215937c39e87b8c`
+and `3c392b7767821c2c9e89c54dd1f4b4ab29e9d680f3a92476977b8af36092be43`.
+
 ## Dev370 · M13 opening dialogue
 
 Fresh M13 reuses the six localized WAVE images already read for decoded

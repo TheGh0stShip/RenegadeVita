@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev373 · 2026-12-20
+
+Dev373 PSTV M13 used six prepared troop reads. Matched late-frame excess improved but 50 ms count worsened. Archive stalls and one silent write remain. See campaign/INPUT_AND_AUDIO.md.
+
 ## Dev372 · 2026-12-20
 
 PSTV dev372 resolved WWAudio member names and six load phases. File operations dominated late resident loads. See PERFORMANCE_HYPOTHESIS_LEDGER.md.

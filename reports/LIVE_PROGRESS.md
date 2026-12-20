@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev373 · 2026-12-20
+
+ARM 699, Vita3K installation verified, 15 focused tests and both M13 host orders passed. PSTV 6000 frames, 50 windows, stopped and save unchanged.
+
 ## Dev372 · 2026-12-20
 
 Dev372 ARM and Vita3K install verified. All 48 PSTV windows reconciled. 64 focused tests passed. No handheld run.

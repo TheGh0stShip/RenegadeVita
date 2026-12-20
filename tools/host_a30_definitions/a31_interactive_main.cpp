@@ -153,6 +153,40 @@
 #include <string.h>
 #include <vector>
 #include "movephys.h"
+#include "htree.h"
+#include "a35_weapon_view_prepare.h"
+
+// Repeat the same asset-manager requests before spawning. No soldier or
+// weapon selection is required. Timings measure host lookups, not Vita FPS.
+static bool Check_C4_View_Cache()
+{
+	C4ViewPlan plan;
+	plan.Collect();
+	const auto clip = [](const char *name) {
+		auto *object = WW3DAssetManager::Get_Instance()->Create_Render_Obj(name);
+		if (!object) return false;
+		object->Release_Ref();
+		return true;
+	};
+	unsigned expected[3][3] = {};
+	for (unsigned pass = 0; pass < 2; ++pass) {
+		for (unsigned i = 0; i < 3; ++i) {
+			if (!plan.model[i]) return false;
+			unsigned models = 0, animations = 0, misses = 0;
+			const auto start = std::chrono::steady_clock::now();
+			const bool found = Prepare_First_Person_Weapon(plan.model[i], models, animations, misses, clip);
+			const auto us = std::chrono::duration_cast<std::chrono::microseconds>(
+				std::chrono::steady_clock::now() - start).count();
+			printf("a31.c4_view pass=%u slot=%u models=%u animations=%u misses=%u us=%lld\n",
+				pass, i, models, animations, misses, static_cast<long long>(us));
+			if (!found || !animations || animations + misses != 8) return false;
+			unsigned counts[] = {models, animations, misses};
+			if (pass && memcmp(expected[i], counts, sizeof(counts)) != 0) return false;
+			memcpy(expected[i], counts, sizeof(counts));
+		}
+	}
+	return true;
+}
 
 #include "m03_gunboat_probe.h"
 #include "m04_sabotage_probe.h"
@@ -2126,6 +2160,10 @@ int main(int argc, char **argv)
 				level_loaded = true;
 			}
 			if (skirmish_smoke && !practice_round) {
+				if (getenv("A31_HOST_C4_VIEW_CACHE") && !Check_C4_View_Cache()) {
+					passed = false;
+					break;
+				}
 				The_Game()->Reset_Game(true);
 				GameObjManager::Init_Buildings();
 				The_Game()->On_Game_Begin();

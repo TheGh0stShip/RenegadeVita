@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev349 · 2026-12-19
+
+Dev349 verified the ARM package and Vita3K installation without launch.
+18 preparation and 43 replication checks passed. A local Practice rerun
+stopped at a relative hash path before launch. Ten separate benchmark
+processes completed two Practice cycles each. No public joins.
+Next check the fresh campaign inventory after original player creation.
+
 ## Dev348 · 2026-12-19
 
 Dev348 passed 698-patch staging and 699 ARM steps. Vita3K verified

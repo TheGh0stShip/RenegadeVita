@@ -275,54 +275,15 @@ static void Build_Tutorial_Prewarm_Plan(TutorialPrewarmPlan &plan)
 		});
 }
 
-// WeaponView first-person assets (weaponview.cpp:786-860): the F_GM_ model,
-// its F_CM_ clip model, "<weapon htree>.F_GA_<name>_<IDLE|FIRE|RELOD>" and
-// "F_SKELETON.F_HA_<name>_<IDLE|FIRE|RELOD|ENTER|EXIT>", all loaded when the
-// star first selects the weapon. Same names and asset-manager calls;
-// HAnimManager keeps hits and records misses exactly as first use would.
+#include "a35_weapon_view_prepare.h"
+
 static void Warm_First_Person_Weapon(const char *filename, unsigned &models,
 	unsigned &animations, unsigned &animation_misses)
 {
-	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
-	if (assets == NULL || filename == NULL || filename[0] == '\0') return;
-	StringClass name(true);
-	Get_Render_Obj_Name_From_Filename(name, filename);
-	RenderObjClass *model = assets->Create_Render_Obj(name.Peek_Buffer());
-	if (model == NULL) {
-		A30_Vita_Log("A4 first-person preparation: model=%s created=0\n",
-			name.Peek_Buffer());
-		return;
+	if (!Prepare_First_Person_Weapon(filename, models, animations, animation_misses,
+			A35_Vita_Warm_Render_Obj) && filename && *filename) {
+		A30_Vita_Log("A4 first-person preparation: model=%s created=0\n", filename);
 	}
-	++models;
-	const char *model_name = model->Get_Name();
-	if (model_name != NULL && strlen(model_name) > 5U) {
-		char clip_name[64];
-		snprintf(clip_name, sizeof(clip_name), "%s", model_name);
-		clip_name[2] = 'C';
-		clip_name[3] = 'M';
-		if (A35_Vita_Warm_Render_Obj(clip_name)) ++models;
-		const char *weapon_name = model_name + 5;
-		const HTreeClass *htree = model->Get_HTree();
-		const char *htree_name = htree != NULL ? htree->Get_Name() : "";
-		static const char *const weapon_states[] = { "IDLE", "FIRE", "RELOD" };
-		static const char *const hands_states[] = { "IDLE", "FIRE", "RELOD", "ENTER", "EXIT" };
-		char animation_name[128];
-		for (const char *state : weapon_states) {
-			snprintf(animation_name, sizeof(animation_name), "%s.F_GA_%s_%s",
-				htree_name, weapon_name, state);
-			HAnimClass *animation = assets->Get_HAnim(animation_name);
-			if (animation != NULL) { ++animations; animation->Release_Ref(); }
-			else ++animation_misses;
-		}
-		for (const char *state : hands_states) {
-			snprintf(animation_name, sizeof(animation_name), "F_SKELETON.F_HA_%s_%s",
-				weapon_name, state);
-			HAnimClass *animation = assets->Get_HAnim(animation_name);
-			if (animation != NULL) { ++animations; animation->Release_Ref(); }
-			else ++animation_misses;
-		}
-	}
-	model->Release_Ref();
 }
 
 // Loads the plan on the loading screen, most valuable first: first-person

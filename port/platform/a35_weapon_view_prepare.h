@@ -1,0 +1,79 @@
+#pragma once
+
+// Inspect actual weapon definitions without resolving twiddlers or consuming
+// game RNG. A map can contain many soldier variants using the same C4 model.
+// Prefer timed, then proximity, then remote. Limit to one model per type.
+struct C4ViewPlan {
+	const char *model[3] = {};
+	void Collect()
+	{
+		for (auto *def = DefinitionMgrClass::Get_First(CLASSID_DEF_WEAPON); def;
+				def = DefinitionMgrClass::Get_Next(def, CLASSID_DEF_WEAPON)) {
+			const auto *weapon = static_cast<const WeaponDefinitionClass *>(def);
+			if (!weapon->PrimaryAmmoDefID || weapon->FirstPersonModel.Is_Empty()) continue;
+			auto *ammo = DefinitionMgrClass::Find_Definition(weapon->PrimaryAmmoDefID, false);
+			if (!ammo || ammo->Get_Class_ID() != CLASSID_DEF_AMMO) continue;
+			unsigned slot;
+			switch (int(static_cast<const AmmoDefinitionClass *>(ammo)->AmmoType)) {
+				case AmmoDefinitionClass::AMMO_TYPE_C4_TIMED: slot = 0; break;
+				case AmmoDefinitionClass::AMMO_TYPE_C4_PROXIMITY: slot = 1; break;
+				case AmmoDefinitionClass::AMMO_TYPE_C4_REMOTE: slot = 2; break;
+				default: continue;
+			}
+			if (!model[slot]) model[slot] = weapon->FirstPersonModel;
+		}
+		for (unsigned i = 1; i < 3; ++i) {
+			for (unsigned j = 0; j < i && model[i]; ++j) {
+				if (model[j] && !stricmp(model[i], model[j])) model[i] = nullptr;
+			}
+		}
+	}
+};
+
+// WeaponView first-person assets (weaponview.cpp:786-860): the F_GM_ model,
+// its F_CM_ clip model, "<weapon htree>.F_GA_<name>_<IDLE|FIRE|RELOD>" and
+// "F_SKELETON.F_HA_<name>_<IDLE|FIRE|RELOD|ENTER|EXIT>", all loaded when the
+// star first selects the weapon. Same names and asset-manager calls;
+// HAnimManager keeps hits and records misses exactly as first use would.
+template <typename ClipLoader>
+static bool Prepare_First_Person_Weapon(const char *filename, unsigned &models,
+	unsigned &animations, unsigned &animation_misses, ClipLoader warm_clip)
+{
+	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
+	if (assets == NULL || filename == NULL || filename[0] == '\0') return false;
+	StringClass name(true);
+	Get_Render_Obj_Name_From_Filename(name, filename);
+	RenderObjClass *model = assets->Create_Render_Obj(name.Peek_Buffer());
+	if (model == NULL) return false;
+	++models;
+	const char *model_name = model->Get_Name();
+	if (model_name != NULL && strlen(model_name) > 5U) {
+		char clip_name[64];
+		snprintf(clip_name, sizeof(clip_name), "%s", model_name);
+		clip_name[2] = 'C';
+		clip_name[3] = 'M';
+		if (warm_clip(clip_name)) ++models;
+		const char *weapon_name = model_name + 5;
+		const HTreeClass *htree = model->Get_HTree();
+		const char *htree_name = htree != NULL ? htree->Get_Name() : "";
+		static const char *const weapon_states[] = { "IDLE", "FIRE", "RELOD" };
+		static const char *const hands_states[] = { "IDLE", "FIRE", "RELOD", "ENTER", "EXIT" };
+		char animation_name[128];
+		for (const char *state : weapon_states) {
+			snprintf(animation_name, sizeof(animation_name), "%s.F_GA_%s_%s",
+				htree_name, weapon_name, state);
+			HAnimClass *animation = assets->Get_HAnim(animation_name);
+			if (animation != NULL) { ++animations; animation->Release_Ref(); }
+			else ++animation_misses;
+		}
+		for (const char *state : hands_states) {
+			snprintf(animation_name, sizeof(animation_name), "F_SKELETON.F_HA_%s_%s",
+				weapon_name, state);
+			HAnimClass *animation = assets->Get_HAnim(animation_name);
+			if (animation != NULL) { ++animations; animation->Release_Ref(); }
+			else ++animation_misses;
+		}
+	}
+	model->Release_Ref();
+	return true;
+}

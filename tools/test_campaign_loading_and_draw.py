@@ -109,9 +109,14 @@ uint64_t sceKernelGetProcessTimeWide(){return now;}
 bool Level_Preload_Memory_Floor_Reached(){return floor_hit;}
 std::string warmed;
 void Warm_First_Person_Weapon(const char *n,unsigned&,unsigned&,unsigned&){ warmed+=n; now+=cost; }
+struct C4ViewPlan {
+    const char *model[3] = {"T", nullptr, "R"};
+    void Collect() {}
+};
 """
         src += function("staging/wwphys/pscene.cpp","void PhysicsSceneClass::Render_Objects(")
         src += '\n'+function("port/platform/vita/a31_vita_runtime.cpp","static void Warm_Campaign_Weapon_Views(")
+        src += '\n'+function("port/platform/vita/a31_vita_runtime.cpp","static void Warm_Multiplayer_C4_Views(")
         src += r"""
 int main(){
     PhysicsSceneClass scene;
@@ -155,6 +160,10 @@ int main(){
     floor_hit=true;run();assert(warmed.empty());
     cost=0;floor_hit=false;bag.index=-1;run();assert(warmed=="RS");
     bag.items.assign(12,&rifle);run();assert(warmed.size()==8);
+    auto c4=[&](){warmed.clear(); presenter.refreshes=0; Warm_Multiplayer_C4_Views(presenter);};
+    floor_hit=true;c4();assert(warmed.empty() && !presenter.refreshes);
+    floor_hit=false;cost=1000000;c4();assert(warmed=="T" && presenter.refreshes==1);
+    cost=1;c4();assert(warmed=="TR" && presenter.refreshes==2);
 }
 """
         with tempfile.TemporaryDirectory() as temp:

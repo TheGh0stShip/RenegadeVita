@@ -1,5 +1,17 @@
 # FPS round 4: LOAD_PREWARM (loading-screen pre-warm and load ordering)
 
+## Dev349 · 2026-12-19
+
+A31_HOST_C4_VIEW_CACHE=1 with Skirmish00.mix SKIRMISH_SMOKE ran
+20 host cycles in 10 processes. For three weapons the first lookup
+total in microseconds was 53277.5 median, 56035 p95 and 56528 p99
+and worst. Immediate repeats measured 43.5, 54, 78 and 78 respectively.
+Model and animation hit and miss counts matched. Maximum process RSS
+was 87632 KiB. These are asset lookups, not rendered frame timings.
+The opt-in path services the loading presenter after each model group.
+Check memory and connection timing on Vita before adopting it.
+The routine checks its one-second budget and 24 MiB floor between groups.
+
 Status: implemented, host-tested (audio) and ARM-compiled; nothing measured on
 hardware. All three new warm-ups default ON, gated by `preload-v1.flag`.
 
@@ -55,8 +67,10 @@ after killed explosions; geometry after textures):
   3 s, 24 MiB floor (every 16 objects), 3/4 of the 24 MiB cache budget.
   Log: `A4 <lvl> static geometry preparation: ...`.
 - `Read_Level_Preload_Mode`: `ux0:data/renegade/user/config/preload-v1.flag`
-  exactly `"RVPL1 <d>\n"`, d=0..7 mask (1 anims, 2 sounds, 4 geometry); default
-  7; `RVPL1 0` disables all three. Logged once per level (`round-4 preload:`).
+  accepts exactly one hexadecimal digit in `"RVPL1 <d>\n"`. Bits 1, 2
+  and 4 select animations, sounds and geometry. The default remains 7.
+  Dev349 adds bit 8 for an optional C4 view experiment on C&C and
+  Practice maps. Use F for all four or 0 for none.
   Existing cinematic/explosion/texture warm-ups are not gated by it.
 
 `port/renderer/vita/ww3d_vita_renderer.{h,cpp}`: `Prebuild_Static_Mesh`

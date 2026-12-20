@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev349 · 2026-12-19
+
+Dev349 shares the first-person model loader between host and Vita.
+The optional C4 preparation experiment remains disabled by default.
+The ARM package and Vita3K install verified. Work has returned to the
+campaign. No new public joins or physical deployment.
+
 ## Dev348 · 2026-12-19
 
 Dev348 adds one-button public chat and fixes a broadcast display

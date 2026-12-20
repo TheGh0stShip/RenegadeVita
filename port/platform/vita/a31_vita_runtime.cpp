@@ -4181,15 +4181,17 @@ static void Warm_Original_HUD_Font_Glyphs(const char *label)
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us));
 }
 
-// Round-4 loading-screen pre-warm switches. Default all on; a user config
+// Round-4 loading-screen pre-warm switches. Default original three on; a user config
 // file containing exactly "RVPL1 <hex>\n" selects a mask: bit 0 soldier
 // locomotion/hit animations, bit 1 decoded-PCM sound effects, bit 2 static
-// world geometry streams. "RVPL1 0\n" disables all three. Pre-existing
+// world geometry streams. Bit 3 opts into multiplayer C4 view preparation.
+// "RVPL1 0\n" disables all four. Pre-existing
 // cinematic/explosion/texture preparation is not affected by this flag.
 enum {
 	LEVEL_PRELOAD_ANIMATIONS = 1U,
 	LEVEL_PRELOAD_SOUNDS = 2U,
 	LEVEL_PRELOAD_GEOMETRY = 4U,
+	LEVEL_PRELOAD_C4_VIEWS = 8U,
 	LEVEL_PRELOAD_DEFAULT = 7U
 };
 
@@ -4203,7 +4205,10 @@ static unsigned Read_Level_Preload_Mode()
 		const bool read_ok = !ferror(file);
 		fclose(file);
 		if (read_ok && size == 8U && memcmp(value, "RVPL1 ", 6U) == 0 && value[7] == '\n') {
-			if (value[6] >= '0' && value[6] <= '7') mode = static_cast<unsigned>(value[6] - '0');
+			const char digit = value[6];
+			if (digit >= '0' && digit <= '9') mode = unsigned(digit - '0');
+			else if (digit >= 'A' && digit <= 'F') mode = 10U + unsigned(digit - 'A');
+			else if (digit >= 'a' && digit <= 'f') mode = 10U + unsigned(digit - 'a');
 		}
 	}
 	return mode;
@@ -4424,6 +4429,28 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 }
 
 #include "a35_tutorial_prewarm.inc"
+
+// The replicated soldier does not exist during initial map preparation.
+// Read authored C4 definitions before referenced textures are prepared,
+// while the loading presenter still services the client connection.
+static void Warm_Multiplayer_C4_Views(A31VitaLoadingPresenter &presenter)
+{
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	C4ViewPlan plan;
+	plan.Collect();
+	unsigned attempted = 0, models = 0, animations = 0, misses = 0;
+	for (const char *filename : plan.model) {
+		if (!filename) continue;
+		if (sceKernelGetProcessTimeWide() - start >= 1000000ULL ||
+				Level_Preload_Memory_Floor_Reached()) break;
+		++attempted;
+		Warm_First_Person_Weapon(filename, models, animations, misses);
+		presenter.Render_Original_Progress("after_c4_view_prepare");
+	}
+	A30_Vita_Log("A4 C4 view preparation v1: attempted=%u models=%u animations=%u misses=%u elapsed_us=%llu\n",
+		attempted, models, animations, misses,
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
 
 // Load just the equipped inventory's WW3D resources. Never select a weapon,
 // advance a reload, create a pickup or alter the saved player.
@@ -4774,6 +4801,10 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label);
+	}
+	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
+			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
+		Warm_Multiplayer_C4_Views(presenter);
 	}
 	if (tutorial_mode != 0U) {
 		Warm_Tutorial_First_Use_Resources(presenter, label, tutorial_mode, tutorial_plan);

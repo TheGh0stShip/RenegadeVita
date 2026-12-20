@@ -396,8 +396,11 @@ class AudioCostSourceContractTest(unittest.TestCase):
                       '\t\t\timage, image_bytes, &prepared);', default)
         self.assertNotIn('lease', default)
         read = body(self.provider, 'bool Read_Stream_Image(')
-        self.assertIn('RenegadeAudioImageLease *lease = nullptr)',
-                      self.provider[self.provider.index('bool Read_Stream_Image('):])
+        start = self.provider.index('bool Read_Stream_Image(')
+        signature = self.provider[start:self.provider.index('{', start)]
+        self.assertIn('RenegadeAudioImageLease *lease = nullptr, size_t limit = kMaximumWaveBytes)',
+                      signature)
+        self.assertIn('static_cast<size_t>(file_size) > limit', read)
         self.assertIn('new (std::nothrow) uint8_t[static_cast<size_t>(file_size)]', read)
         self.assertIn('"stream image allocation failed"', read)
         # Admission is a no-op unless bit 2 marked the prepared source.

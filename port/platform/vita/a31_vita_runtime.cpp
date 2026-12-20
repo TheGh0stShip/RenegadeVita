@@ -6437,35 +6437,37 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				A30_Vita_Log("A3.5 CombatGameMode: original post-load finalization complete radar_initialized=1\n");
 				Warm_Original_M00_Presentation_Cache(loading_presenter);
 				loading_presenter.Render_Original_Progress("level_ready", true, 7);
-				if (capture_pixels == NULL) {
-					capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
+				if (Renegade_Vita_Session_Capture_Enabled()) {
+					if (capture_pixels == NULL) {
+						capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
+					}
+					const uint64_t loading_capture_us = sceKernelGetProcessTimeWide();
+					const bool loading_readback = capture_pixels != NULL &&
+						RenegadeVitaRenderer::Capture_Resolved_Frame_RGBA(capture_pixels, kCaptureBytes, true);
+					A31FrameTelemetry loading_capture_frame = {};
+					loading_capture_frame.frame_index = 0U;
+					loading_capture_frame.monotonic_us = loading_capture_us;
+					Copy_Renderer_Statistics(loading_capture_frame.renderer);
+					capture_history->Reset();
+					capture_history->Push(loading_capture_frame);
+					char loading_capture_label[96];
+					snprintf(loading_capture_label, sizeof(loading_capture_label),
+						"original-loading-screen-level-ready-t%llu",
+						static_cast<unsigned long long>(loading_capture_us));
+					const A31StateSnapshot loading_capture_state =
+						Make_Loading_Capture_State(loading_capture_us, "level-ready");
+					const A31CaptureBundleResult loading_capture = Capture_Interactive_Frame(
+						loading_capture_state, *capture_history,
+						loading_readback ? capture_pixels : NULL, loading_capture_label);
+					A30_Vita_Log("Capture: %s candidate=%s phase=original-loading-screen reason=level-ready path=%s screenshot/state/csv/summary=%d/%d/%d/%d error_code=%d\n",
+						loading_capture.passed ? "PASS" : "FAIL",
+						RENEGADE_BUILD_CANDIDATE_LABEL, loading_capture.bundle_path,
+						loading_capture.screenshot_written ? 1 : 0,
+						loading_capture.state_written ? 1 : 0,
+						loading_capture.history_written ? 1 : 0,
+						loading_capture.summary_written ? 1 : 0,
+						loading_capture.first_error_code);
 				}
-				const uint64_t loading_capture_us = sceKernelGetProcessTimeWide();
-				const bool loading_readback = capture_pixels != NULL &&
-					RenegadeVitaRenderer::Capture_Resolved_Frame_RGBA(capture_pixels, kCaptureBytes, true);
-				A31FrameTelemetry loading_capture_frame = {};
-				loading_capture_frame.frame_index = 0U;
-				loading_capture_frame.monotonic_us = loading_capture_us;
-				Copy_Renderer_Statistics(loading_capture_frame.renderer);
-				capture_history->Reset();
-				capture_history->Push(loading_capture_frame);
-				char loading_capture_label[96];
-				snprintf(loading_capture_label, sizeof(loading_capture_label),
-					"original-loading-screen-level-ready-t%llu",
-					static_cast<unsigned long long>(loading_capture_us));
-				const A31StateSnapshot loading_capture_state =
-					Make_Loading_Capture_State(loading_capture_us, "level-ready");
-				const A31CaptureBundleResult loading_capture = Capture_Interactive_Frame(
-					loading_capture_state, *capture_history,
-					loading_readback ? capture_pixels : NULL, loading_capture_label);
-				A30_Vita_Log("Capture: %s candidate=%s phase=original-loading-screen reason=level-ready path=%s screenshot/state/csv/summary=%d/%d/%d/%d error_code=%d\n",
-					loading_capture.passed ? "PASS" : "FAIL",
-					RENEGADE_BUILD_CANDIDATE_LABEL, loading_capture.bundle_path,
-					loading_capture.screenshot_written ? 1 : 0,
-					loading_capture.state_written ? 1 : 0,
-					loading_capture.history_written ? 1 : 0,
-					loading_capture.summary_written ? 1 : 0,
-					loading_capture.first_error_code);
 				capture_history->Reset();
 				if (!Apply_Original_Gameplay_Render_Resolution(
 					"post-loading-capture", true)) {
@@ -6768,7 +6770,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A3.1 breadcrumb: original player/session ready; original mission completion or START exits\n");
 				RenegadeVitaRenderer::Reset_Statistics();
 				InteractiveTiming timing = {};
-				if (capture_pixels == NULL) {
+				if (Renegade_Vita_Session_Capture_Enabled() && capture_pixels == NULL) {
 					capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
 				}
 				if (joined_during_intermission) {
@@ -7715,6 +7717,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						&bench_viewpoint)) {
 						// "RVTB1 C": one bundle of the held view; the readback stall
 						// lands in the next viewpoint's unmeasured settle frames.
+						if (!capture_pixels) capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
 						const bool readback = capture_pixels != NULL &&
 							RenegadeVitaRenderer::Capture_Resolved_Frame_RGBA(capture_pixels,
 								kCaptureBytes, true);
@@ -7962,23 +7965,25 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					last_render_trace.star_available && last_render_trace.camera_available) {
 					char label[96];
 					const uint64_t exit_us = sceKernelGetProcessTimeWide();
-					snprintf(label, sizeof(label), "pre-clean-exit-f%u-t%llu", result.frames,
-						static_cast<unsigned long long>(exit_us));
-					const A31StateSnapshot state = Make_Interactive_Capture_State(last_render_trace,
-						result.frames, exit_us, "pre-clean-exit");
-					const bool readback = capture_pixels != NULL &&
-						RenegadeVitaRenderer::Capture_Resolved_Frame_RGBA(capture_pixels,
-							kCaptureBytes, true);
-					const A31CaptureBundleResult capture = Capture_Interactive_Frame(state,
-						*capture_history, readback ? capture_pixels : NULL, label);
-					A30_Vita_Log("Capture flush: %s candidate=%s phase=interactive-player-owned reason=pre-clean-exit path=%s screenshot/state/csv/summary=%d/%d/%d/%d error_code=%d\n",
-						capture.passed ? "PASS" : "FAIL", RENEGADE_BUILD_CANDIDATE_LABEL,
-						capture.bundle_path, capture.screenshot_written ? 1 : 0,
-						capture.state_written ? 1 : 0,
-						capture.history_written ? 1 : 0, capture.summary_written ? 1 : 0,
-						capture.first_error_code);
+					if (Renegade_Vita_Session_Capture_Enabled()) {
+						snprintf(label, sizeof(label), "pre-clean-exit-f%u-t%llu", result.frames,
+							static_cast<unsigned long long>(exit_us));
+						const A31StateSnapshot state = Make_Interactive_Capture_State(last_render_trace,
+							result.frames, exit_us, "pre-clean-exit");
+						const bool readback = capture_pixels != NULL &&
+							RenegadeVitaRenderer::Capture_Resolved_Frame_RGBA(capture_pixels,
+								kCaptureBytes, true);
+						const A31CaptureBundleResult capture = Capture_Interactive_Frame(state,
+							*capture_history, readback ? capture_pixels : NULL, label);
+						A30_Vita_Log("Capture flush: %s candidate=%s phase=interactive-player-owned reason=pre-clean-exit path=%s screenshot/state/csv/summary=%d/%d/%d/%d error_code=%d\n",
+							capture.passed ? "PASS" : "FAIL", RENEGADE_BUILD_CANDIDATE_LABEL,
+							capture.bundle_path, capture.screenshot_written ? 1 : 0,
+							capture.state_written ? 1 : 0,
+							capture.history_written ? 1 : 0, capture.summary_written ? 1 : 0,
+							capture.first_error_code);
+					}
 					A35_Campaign_Flight_Record_Event("lifecycle", "pre_clean_exit",
-						result.frames, exit_us, "interactive capture flushed");
+						result.frames, exit_us, "interactive session ending");
 					A35_Campaign_Flight_Flush("pre-clean-exit");
 				} else if (result.render_error && capture_history->Count() != 0U) {
 					char label[96];

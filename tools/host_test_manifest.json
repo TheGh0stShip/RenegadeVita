@@ -1145,7 +1145,7 @@
     "compiles-host-c++"
    ],
    "reasons": [
-    "compiler: g++"
+    "compiler: c++, g++"
    ]
   },
   "tools/test_frame_profile.py": {

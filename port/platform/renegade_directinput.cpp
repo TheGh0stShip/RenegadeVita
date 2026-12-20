@@ -473,6 +473,17 @@ bool Renegade_Vita_Select_Capture_Enabled()
 	return g_select_capture_enabled;
 }
 
+bool Renegade_Vita_Session_Capture_Enabled()
+{
+#if !defined(RENEGADE_HOST_ABI_TEST)
+	return g_select_capture_enabled ||
+		g_route_mode == RenegadeVitaInputRoute::MODE_RECORD ||
+		g_route_mode == RenegadeVitaInputRoute::MODE_REPLAY;
+#else
+	return false;
+#endif
+}
+
 const RenegadeVitaInputTelemetry &Renegade_Vita_Last_Input_Telemetry()
 {
 	return g_vita_input_telemetry;

@@ -80,7 +80,11 @@ int main()
 {
 	unsigned checks = 0U;
 	unsigned failures = 0U;
-	char directory[] = "/tmp/renegade-a31-capture-XXXXXX";
+	char directory[384];
+	const char *root = getenv("TMPDIR");
+	const int length = snprintf(directory, sizeof(directory),
+		"%s/renegade-a31-capture-XXXXXX", root && *root ? root : "/tmp");
+	if (length < 0 || static_cast<size_t>(length) >= sizeof(directory)) return 1;
 	Check(mkdtemp(directory) != NULL, "temporary capture root", checks, failures);
 
 	A31FrameHistory history;
@@ -230,6 +234,17 @@ int main()
 		"overlay formats ordinary and maximum fixed-width telemetry", checks, failures);
 
 	A31CaptureBundleInput failed_input = input;
+	char full_dir[512], full_frame[512];
+	snprintf(full_dir, sizeof(full_dir), "%s/full", directory);
+	snprintf(full_frame, sizeof(full_frame), "%s/full/frame.bmp", directory);
+	if (access("/dev/full", W_OK) == 0 && mkdir(full_dir, 0700) == 0 &&
+		symlink("/dev/full", full_frame) == 0) {
+		failed_input.bundle_label = "full";
+		const A31CaptureBundleResult full = A31_Write_Capture_Bundle(failed_input);
+		Check(!full.passed && !full.screenshot_written && full.failure_marker_written,
+			"delayed bitmap flush failure rejects the bundle", checks, failures);
+		unlink(full_frame);
+	}
 	failed_input.bundle_label = "missing-parent/bundle";
 	const A31CaptureBundleResult failed_bundle = A31_Write_Capture_Bundle(failed_input);
 	Check(!failed_bundle.passed && failed_bundle.failure_marker_written,

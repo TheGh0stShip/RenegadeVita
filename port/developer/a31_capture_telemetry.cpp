@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <inttypes.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -201,16 +202,29 @@ bool Annotation_Pixel(const char *text, uint32_t x, uint32_t y)
 	return (row_bits & (1U << (4U - glyph_column))) != 0U;
 }
 
+bool Finish_Capture_File(FILE *file)
+{
+	// A full volume must not leak an open stream on each diagnostic write.
+	const bool flushed = fflush(file) == 0 && !ferror(file);
+	const bool closed = fclose(file) == 0;
+	return flushed && closed;
+}
+
 bool Write_Bmp(const char *path, const uint8_t *rgba, uint32_t width,
 	uint32_t height, const char *annotation)
 {
-	if (rgba == NULL || width == 0U || height == 0U) {
+	if (rgba == NULL || width == 0U || width > 4096U || height == 0U) {
 		return false;
 	}
 	FILE *file = fopen(path, "wb");
 	if (file == NULL) {
 		return false;
 	}
+	// Batch scanlines while keeping only one small scratch allocation live.
+	// If memory is tight the original stdio buffering remains available.
+	const size_t buffer_bytes = 64U * 1024U;
+	char *buffer = static_cast<char *>(malloc(buffer_bytes));
+	if (buffer) (void)setvbuf(file, buffer, _IOFBF, buffer_bytes);
 	const uint32_t row_bytes = (width * 3U + 3U) & ~3U;
 	const uint32_t image_bytes = row_bytes * height;
 	fwrite("BM", 1U, 2U, file);
@@ -221,10 +235,6 @@ bool Write_Bmp(const char *path, const uint8_t *rgba, uint32_t width,
 	Write_U32(file, image_bytes); Write_U32(file, 2835U); Write_U32(file, 2835U);
 	Write_U32(file, 0U); Write_U32(file, 0U);
 	unsigned char row[4096U * 3U + 4U];
-	if (width > 4096U) {
-		fclose(file);
-		return false;
-	}
 	for (uint32_t y = 0U; y < height; ++y) {
 		for (uint32_t x = 0U; x < width; ++x) {
 			const uint8_t *source = rgba + (static_cast<size_t>(y) * width + x) * 4U;
@@ -248,10 +258,13 @@ bool Write_Bmp(const char *path, const uint8_t *rgba, uint32_t width,
 		memset(row + width * 3U, 0, row_bytes - width * 3U);
 		if (fwrite(row, 1U, row_bytes, file) != row_bytes) {
 			fclose(file);
+			free(buffer);
 			return false;
 		}
 	}
-	return fflush(file) == 0 && fclose(file) == 0;
+	const bool success = Finish_Capture_File(file);
+	free(buffer);
+	return success;
 }
 
 void Json_String(FILE *file, const char *value)
@@ -405,7 +418,7 @@ bool Write_State(const char *path, const A31StateSnapshot &state)
 	fprintf(file, ",\"point\":%u},\n  \"sensors\":{\"available\":%s,\"battery_percent\":%.9g,\"battery_temperature_c\":%.9g}\n}\n",
 		state.benchmark_point, state.sensors.available ? "true" : "false",
 		state.sensors.battery_percent, state.sensors.battery_temperature_c);
-	return fflush(file) == 0 && fclose(file) == 0;
+	return Finish_Capture_File(file);
 }
 
 bool Write_History(const char *path, const A31FrameHistory &history)
@@ -462,7 +475,7 @@ bool Write_History(const char *path, const A31FrameHistory &history)
 			(unsigned long long)f.physics_update_count,
 			(unsigned long long)f.input_action_count);
 	}
-	return fflush(file) == 0 && fclose(file) == 0;
+	return Finish_Capture_File(file);
 }
 
 uint64_t Ordinary_Frame_Percentile(const A31FrameHistory &history,
@@ -567,7 +580,7 @@ bool Write_Summary(const char *path, const A31StateSnapshot &state,
 		(unsigned long long)state.memory.vitagl_all_free_low_water,
 		state.benchmark_active ? "active" : "inactive", state.benchmark_route,
 		state.benchmark_point);
-	return fflush(file) == 0 && fclose(file) == 0;
+	return Finish_Capture_File(file);
 }
 
 const A31BenchmarkPoint kM00Route[] = {

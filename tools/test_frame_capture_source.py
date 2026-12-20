@@ -8,6 +8,41 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FrameCaptureSourceTests(unittest.TestCase):
+    def test_session_capture_is_opt_in(self):
+        source = (ROOT / "port/platform/renegade_directinput.cpp").read_text()
+        start = source.index("bool Renegade_Vita_Session_Capture_Enabled()")
+        function = source[start:source.index("\n}", start) + 2]
+        program = """
+#include <cassert>
+namespace RenegadeVitaInputRoute { enum { MODE_PASSTHROUGH, MODE_RECORD, MODE_REPLAY, MODE_REJECTED }; }
+bool g_select_capture_enabled = false;
+unsigned g_route_mode = 0;
+""" + function + """
+int main() {
+    using namespace RenegadeVitaInputRoute;
+    assert(!Renegade_Vita_Session_Capture_Enabled());
+    g_route_mode = MODE_REJECTED;
+    assert(!Renegade_Vita_Session_Capture_Enabled());
+    g_route_mode = MODE_RECORD;
+    assert(Renegade_Vita_Session_Capture_Enabled());
+    g_route_mode = MODE_REPLAY;
+    assert(Renegade_Vita_Session_Capture_Enabled());
+    g_route_mode = MODE_PASSTHROUGH;
+    g_select_capture_enabled = true;
+    assert(Renegade_Vita_Session_Capture_Enabled());
+}
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / "capture-policy"
+            subprocess.run(["g++", "-std=c++17", "-x", "c++", "-", "-o", str(exe)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        for marker in ('Render_Original_Progress("level_ready", true, 7)',
+                       'const uint64_t exit_us = sceKernelGetProcessTimeWide()'):
+            block = runtime.split(marker, 1)[1].split("Capture_Resolved_Frame_RGBA", 1)[0]
+            self.assertIn("if (Renegade_Vita_Session_Capture_Enabled())", block)
+
     def test_presented_pending_and_failed_readback(self):
         source = (ROOT / "port/renderer/vita/ww3d_vita_renderer.cpp").read_text()
         function = source.split("bool Capture_Resolved_Frame_RGBA(", 1)[1]

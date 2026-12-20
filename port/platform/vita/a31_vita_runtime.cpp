@@ -152,6 +152,7 @@
 #include "weaponbag.h"
 #include "a35_level_sounds.h"
 #include "a35_vehicle_waves.h"
+#include "a35_opening_streams.h"
 #include "a35_m13_voices.h"
 #include "pscene.h"
 #include "camera.h"
@@ -595,6 +596,7 @@ class A31AudioFileFactoryClass final : public SimpleFileFactoryClass
 {
 public:
 	A35VehicleWaves vehicles;
+	A35OpeningStreams opening;
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
 	{
@@ -606,6 +608,7 @@ public:
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, filename);
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
+		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		return BaseFactory->Get_File(stripped);
 	}
 
@@ -4346,7 +4349,8 @@ enum LevelSoundPrewarmOutcome {
 // and handed to the provider's content-keyed decoded-PCM cache. Shared by the
 // RVPL1 level sound warm-up and the RVTP1 tutorial warm-up.
 static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
-	uint64_t &read_bytes, uint64_t &retained_bytes, unsigned *source_bytes = nullptr)
+	uint64_t &read_bytes, uint64_t &retained_bytes, unsigned *source_bytes = nullptr,
+	A35OpeningStreams *opening = nullptr)
 {
 	DefinitionClass *definition = DefinitionMgrClass::Find_Definition(sound_def_id, false);
 	if (definition == NULL || definition->Get_Class_ID() != CLASSID_SOUND) {
@@ -4385,6 +4389,9 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 		WWAudioClass *audio = WWAudioClass::Get_Instance();
 		if (audio && audio->Prime_Resident_Wave(name, image, size)) *source_bytes += size;
 	}
+	if (opening && (result == RENEGADE_MILES_PREWARM_CACHED ||
+			result == RENEGADE_MILES_PREWARM_PRESENT) && !Level_Preload_Memory_Floor_Reached())
+		opening->Remember(name, image, size);
 	free(image);
 	if (result == RENEGADE_MILES_PREWARM_CACHED) {
 		retained_bytes += retained;
@@ -4402,7 +4409,7 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 // a cache hit. Also seed WWAudio's filename cache for small resident sounds
 // without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
-	bool fresh_m13, A35VehicleWaves *vehicles)
+	bool fresh_m13, A35VehicleWaves *vehicles, A35OpeningStreams *opening)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -4435,7 +4442,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		Visit_M13_Opening_Voices([&](int id) {
 			if (Level_Preload_Memory_Floor_Reached() ||
 				sceKernelGetProcessTimeWide() - started_us >= time_limit_us) return false;
-			const auto outcome = Prewarm_Level_Sound_Definition(id, voice_reads, voice_pcm);
+			const auto outcome = Prewarm_Level_Sound_Definition(id, voice_reads, voice_pcm, nullptr, opening);
 			if (outcome == LEVEL_SOUND_FULL) return false;
 			if (outcome == LEVEL_SOUND_CACHED || outcome == LEVEL_SOUND_PRESENT) ++ready;
 			presenter.Render_Original_Progress("after_m13_voice_prepare");
@@ -4619,7 +4626,8 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 // textures held by the newly warmed prototypes are included in the budget.
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
 	const char *archive, FileFactoryClass &root_factory, const char *owner,
-	bool *pending_weapon_views, bool fresh_campaign, A35VehicleWaves *vehicles)
+	bool *pending_weapon_views, bool fresh_campaign, A35VehicleWaves *vehicles,
+	A35OpeningStreams *opening)
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
@@ -4844,7 +4852,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
-			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr);
+			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr, opening);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -6517,7 +6525,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			Prepare_Original_Level_Loading_Resources(loading_presenter,
 				selected_archive, root_factory, "initial-load", &pending_weapon_views,
 				IS_MISSION && !multiplayer_client && !stricmp(load_source, selected_archive),
-				IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr);
+				IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
+				IS_MISSION && !multiplayer_client ? &audio_file_factory.opening : nullptr);
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
@@ -7054,6 +7063,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					}
 					A35_Vita_Clear_Prepared_Render_Objs();
 					audio_file_factory.vehicles.Clear();
+					audio_file_factory.opening.Clear();
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
 						A36RoundArchiveSwap round_archive_swap = {
@@ -7116,7 +7126,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 							reload_owner, next_archive, reload_prepare_presenter_ready ? 1 : 0);
 						Prepare_Original_Level_Loading_Resources(reload_prepare_presenter,
 							next_archive, root_factory, reload_owner, nullptr, !restart_source_is_save,
-							IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr);
+							IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr,
+							IS_MISSION && !multiplayer_client ? &audio_file_factory.opening : nullptr);
 					}
 					// Original Load_Level restarted the installed observation before
 					// object/script creation. Do not erase callbacks produced there.
@@ -7677,6 +7688,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					if (!tutorial_control_ready_observed &&
 						mission_progress.player_control_enabled) {
 						tutorial_control_ready_observed = true;
+						if (audio_file_factory.opening.Bytes()) {
+							A30_Vita_Log("A4 M13 original voice bytes=%u requests=%u frame=%u\n",
+								audio_file_factory.opening.Bytes(), audio_file_factory.opening.Hits(), result.frames);
+							audio_file_factory.opening.Clear();
+						}
 						Renegade_Vita_Input_Route_Set_Gameplay_Active(true,
 							result.frames);
 						A30_Vita_Log("A3.5 mission progress: original player control available for route activation frame=%u objectives=%u status_1=%d\n",
@@ -8086,6 +8102,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A4 vehicle waves used=%u prepared=%u\n",
 						audio_file_factory.vehicles.Hits(), audio_file_factory.vehicles.Count());
 				audio_file_factory.vehicles.Clear();
+				audio_file_factory.opening.Clear();
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();
 				CombatManager::Unload_Level();

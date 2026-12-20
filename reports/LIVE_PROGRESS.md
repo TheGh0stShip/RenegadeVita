@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev370 · 2026-12-20
+
+ARM 699 and Vita3K install verified. Host M13 AB/BA and lifetime checks passed. Quiet PSTV reached control at 3395 and save matched. See campaign/INPUT_AND_AUDIO.md.
+
 ## Dev369 · 2026-12-20
 
 13 focused tests and both M13 voice orders passed. ARM 699 steps, Vita3K install verified. PSTV save unchanged. See campaign/INPUT_AND_AUDIO.md for frame tails and limits.

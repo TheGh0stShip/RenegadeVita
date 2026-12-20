@@ -272,6 +272,7 @@ static unsigned HostReplayFrameMilliseconds = 16U;
 class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
 	A35VehicleWaves vehicles;
+	A35OpeningStreams opening;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -280,6 +281,7 @@ public:
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, name);
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
+		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		return Base->Get_File(stripped);
 	}
 private:
@@ -2559,7 +2561,16 @@ int main(int argc, char **argv)
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			const char *voice_order = getenv("A31_HOST_M13_VOICES");
-			if (m13_intro_smoke && voice_order &&
+			const char *byte_order = getenv("A31_HOST_M13_BYTES");
+			if (m13_intro_smoke && byte_order) {
+				const bool use_bytes = cycle == (!strcmp(byte_order, "BA") ? 1U : 2U);
+				if (voice_order || (strcmp(byte_order, "AB") && strcmp(byte_order, "BA")) ||
+					!audio.Check_Opening_Lifetime() ||
+					!audio.Measure_Opening_Voices(true, use_bytes ? &audio_factory.opening : nullptr)) {
+					passed = false;
+					break;
+				}
+			} else if (m13_intro_smoke && voice_order &&
 				!audio.Measure_Opening_Voices(cycle == (!strcmp(voice_order, "BA") ? 1U : 2U))) {
 				passed = false;
 				break;
@@ -3654,6 +3665,14 @@ int main(int argc, char **argv)
 			}
 			if (m13_intro_smoke) {
 				const bool intro_passed = cinematic_probe.Validate();
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+				if (audio_factory.opening.Bytes()) {
+					printf("a31.voice_bytes cycle=%u bytes=%u requests=%u\n", cycle,
+						audio_factory.opening.Bytes(), audio_factory.opening.Hits());
+					passed = passed && audio_factory.opening.Hits() >= 30;
+					audio_factory.opening.Clear();
+				}
+#endif
 				Print("m13_intro_scripted_actor_contract", intro_passed);
 				passed = passed && intro_passed;
 			}

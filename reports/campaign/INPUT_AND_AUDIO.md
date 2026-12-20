@@ -1,5 +1,33 @@
 # Campaign input and audio
 
+## Dev370 · M13 opening dialogue
+
+Fresh M13 reuses the six localized WAVE images already read for decoded
+PCM preparation. The audio factory hands out detached RAM files. Keep the
+384 KiB total and 192 KiB per-file caps and ordinary archive fallback.
+Clear at control, level change and shutdown. Two host orders passed two
+cycles each with identical sound IDs and frame counts, 30 requests and
+independent cursors. Eight simultaneous readers outlived clear under
+ASan/UBSan with leak detection in a separate probe.
+
+| Quiet PSTV M13, same six lines | dev369 | dev370 |
+| --- | ---: | ---: |
+| Total stream read time, µs | 156589 | 981 |
+| Median / peak read, µs | 25315 / 34883 | 110.5 / 458 |
+| Preparation during loading, µs | 148398 | 1003864 |
+| Sampled heap peak through 840, bytes | 42318624 | 42642752 |
+| Frames over 50 ms through 840 | 10 | 3 |
+| Worst frames in windows 3–6, ms | 77.6 / 62.9 / 69.4 / 59.4 | 48.3 / 27.6 / 22.3 / 34.2 |
+
+The 323414 bytes served 12 requests by control at 3395. Keep the stream
+reuse for the observed playback reduction. Loading was slower in this run.
+At 5160 the last 120 frames measured 22.704/26.665/29.332 ms median/p95/p99.
+Worst cumulative frame was 1089.112 ms. Counts above 33/50 ms were 241/84.
+PCM peaked at 4754618 bytes with six recoveries and no silent or failed
+writes. One run does not prove overall speedup, audible quality or retail
+parity. The PSTV title stopped and the save matched. Quiet runtime SHA-256
+`edac26f90c9aaec032a52da0ac91e126362a9584542950337ba98ce4bcd23dad`.
+
 ## Dev369 low queue recovery on PSTV
 
 Dev368 recorded four silent writes after mixer lock misses with an empty

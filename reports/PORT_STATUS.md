@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev370 · 2026-12-20
+
+Dev370 PSTV opening dialogue read time fell from 156589 to 981 µs across six lines. Initial preparation took longer. Full campaign and retail comparison remain open.
+
 ## Dev369 · 2026-12-20
 
 PSTV M13 reached control with six low-queue recoveries and no silent writes through frame 5160. Audible quality and campaign progression remain open.

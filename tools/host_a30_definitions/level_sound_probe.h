@@ -1,6 +1,7 @@
 #pragma once
 #include "a35_level_sounds.h"
 #include "a35_m13_voices.h"
+#include "a35_opening_streams.h"
 #include "renegade_audio_cost.h"
 #include "audiblesound.h"
 #include <chrono>
@@ -59,7 +60,28 @@ public:
 		}
 		return true;
 	}
-	bool Measure_Opening_Voices(bool prepare) {
+	bool Check_Opening_Lifetime() {
+		A35OpeningStreams opening;
+		unsigned char data[] = {'R','I','F','F',4,0,0,0,'W','A','V','E'};
+		auto *owned = static_cast<unsigned char *>(std::malloc(sizeof(data)));
+		if (!owned) return false;
+		std::memcpy(owned, data, sizeof(data));
+		if (!opening.Remember("one.wav", owned, sizeof(data))) {
+			std::free(owned);
+			return false;
+		}
+		auto *copy = opening.Get("ONE.WAV");
+		opening.Clear();
+		unsigned char result[sizeof(data)]{};
+		auto *stale = opening.Get("one.wav");
+		const bool ok = !owned && !stale && !opening.Bytes() && !opening.Hits() &&
+			copy && copy->Open() && copy->Read(result, sizeof(result)) == sizeof(result) &&
+			!std::memcmp(result, data, sizeof(result));
+		if (copy) Return_File(copy);
+		if (stale) Return_File(stale);
+		return ok;
+	}
+	bool Measure_Opening_Voices(bool prepare, A35OpeningStreams *opening = nullptr) {
 		const auto mode = Renegade_Miles_Get_Audio_Cost_Mode();
 		Renegade_Miles_Set_Audio_Cost_Mode(mode | RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE);
 		unsigned checked = 0;
@@ -89,6 +111,26 @@ public:
 				if (result != RENEGADE_MILES_PREWARM_CACHED && result != RENEGADE_MILES_PREWARM_PRESENT)
 					return false;
 				bytes += retained;
+				if (opening) {
+					auto *owned = static_cast<unsigned char *>(std::malloc(image.size()));
+					if (!owned) return false;
+					std::memcpy(owned, image.data(), image.size());
+					if (!opening->Remember(name, owned, image.size())) {
+						std::free(owned);
+						return false;
+					}
+					if (owned) return false;
+					auto *a = opening->Get(name);
+					auto *b = opening->Get(name);
+					std::vector<unsigned char> copy(image.size());
+					const bool valid = a && b && a->Open() && b->Open() &&
+						a->Read(copy.data(), 4096) == 4096 && b->Seek(0, SEEK_CUR) == 0 &&
+						b->Read(copy.data(), int(copy.size())) == int(copy.size()) &&
+						copy == image && a->Seek(0, SEEK_CUR) == 4096;
+					if (a) Return_File(a);
+					if (b) Return_File(b);
+					if (!valid) return false;
+				}
 			}
 			RenegadeMilesAudioCostStats before{}, after{};
 			Renegade_Miles_Get_Audio_Cost_Stats(&before);
@@ -107,7 +149,7 @@ public:
 			return true;
 		});
 		Renegade_Miles_Set_Audio_Cost_Mode(mode);
-		return checked == 6;
+		return checked == 6 && (!opening || opening->Hits() == 3 * checked);
 	}
 	bool Measure_First_Use(bool prepare, const unsigned &requests) {
 		unsigned lookups = 0, eligible = 0, prepared = 0, verified = 0;

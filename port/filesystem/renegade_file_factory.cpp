@@ -517,6 +517,7 @@ RenegadeRootedFileClass::~RenegadeRootedFileClass(void)
 	// Close, so staged bytes are written here.
 	if (Staging) Close();
 	if (ArchiveGeneration && Is_Open()) Close();
+	free(MemberImage);
 	free(StagedData);
 }
 
@@ -791,6 +792,8 @@ bool RenegadeRootedFileClass::Sync_Member_Cursor(void)
 	// an untouched loan to the pool on Close requires no seek at all.
 	if (BufferedFileClass::Seek(MemberPosition, SEEK_SET) != MemberPosition)
 		return false;
+	free(MemberImage);
+	MemberImage = nullptr;
 	DeferredCursor = false;
 	return true;
 }
@@ -842,6 +845,14 @@ int RenegadeRootedFileClass::Tell(void)
 
 int RenegadeRootedFileClass::Seek(int pos, int dir)
 {
+	if (MemberImage && (dir == SEEK_SET || dir == SEEK_CUR || dir == SEEK_END)) {
+		const long long base = dir == SEEK_SET ? 0 : dir == SEEK_CUR ? MemberPosition : BiasLength;
+		const long long offset = base + pos;
+		if (offset >= 0 && offset <= BiasLength) {
+			MemberPosition = static_cast<int>(offset);
+			return MemberPosition;
+		}
+	}
 	// Whole-stream callbacks query the size and rewind before their read.
 	// No bytes are buffered on a deferred exclusive loan. Keep the native
 	// cursor untouched until a partial read, write or handle exposure.
@@ -882,6 +893,8 @@ int RenegadeRootedFileClass::Size(void)
 
 void RenegadeRootedFileClass::Close(void)
 {
+	free(MemberImage);
+	MemberImage = nullptr;
 	DeferredCursor = false;
 #if defined(_UNIX)
 	if (!NativeOpening && ArchiveGeneration) {
@@ -954,7 +967,34 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 	} else {
 		bytes_read = 0;
 #if defined(_UNIX)
-		if (DeferredCursor && start == 0 && size == BiasLength && buffer) {
+		// A first small read normally refills the entire member through
+		// fseek + fread. Use a positional refill on the exclusive loan.
+		// Only publish a complete image. A short read falls back to WWLib.
+#if !defined(__vita__) || RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (!MemberImage && DeferredCursor && start == 0 && size > 0 &&
+			size < BiasLength && BiasLength <= 16384 && buffer) {
+			auto *image = static_cast<unsigned char *>(malloc(BiasLength));
+			if (image) {
+				FILE *stream = static_cast<FILE *>(BufferedFileClass::Get_File_Handle());
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				RenegadeIOActivity activity(RenegadeIO::Positional, BiasLength);
+#endif
+				if (pread(fileno(stream), image, BiasLength, BiasStart) == BiasLength) {
+					MemberImage = image;
+					++g_file_factory_counters.positional_reads;
+					g_file_factory_counters.positional_bytes.fetch_add(BiasLength, std::memory_order_relaxed);
+				} else {
+					free(image);
+					++g_file_factory_counters.positional_fallbacks;
+				}
+			}
+		}
+#endif
+		if (MemberImage && buffer && size > 0 && start >= 0 && start <= BiasLength) {
+			if (start == BiasLength) return 0;
+			bytes_read = size < BiasLength - start ? size : BiasLength - start;
+			memcpy(buffer, MemberImage + start, bytes_read);
+		} else if (DeferredCursor && start == 0 && size == BiasLength && buffer) {
 			FILE *stream = static_cast<FILE *>(BufferedFileClass::Get_File_Handle());
 			// VitaSDK pread owns descriptor translation. Never pass a libc
 			// descriptor directly to sceIoPread. Retry short/error results

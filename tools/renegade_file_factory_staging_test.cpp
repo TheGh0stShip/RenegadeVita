@@ -270,6 +270,13 @@ int main()
 		CHECK(a.Open(FileClass::READ) && a.Read(bytes, 23) == 23);
 		CHECK(!memcmp(bytes, archive.data()+13, 23));
 		CHECK(b.Read(bytes, 12) == 12 && !memcmp(bytes, archive.data()+70127, 12));
+		CHECK(Renegade_File_Factory_Get_Statistics().positional_reads == 1);
+		CHECK(b.Seek(-5, SEEK_CUR)==134 && b.Read(bytes, 7)==7);
+		CHECK(!memcmp(bytes, archive.data()+70134, 7));
+		CHECK(b.Seek(-4, SEEK_END)==5996 && b.Read(bytes, 9)==4);
+		CHECK(!memcmp(bytes, archive.data()+75996, 4) && b.Read(bytes, 1)==0);
+		CHECK(b.Seek(0, SEEK_SET)==0 && b.Read(bytes, 4)==4);
+		CHECK(!memcmp(bytes, archive.data()+70000, 4));
 		CHECK(a.Tell()==23 && a.Size()==5000);
 		b.Close();
 		a.Close();
@@ -331,6 +338,13 @@ int main()
 		auto stats = Renegade_File_Factory_Get_Statistics();
 		CHECK(stats.positional_reads==2 && stats.positional_bytes==49669);
 		CHECK(stats.positional_fallbacks==1);
+		CHECK(tail.Open(FileClass::READ) && tail.Read(bytes.data(), 2)==2);
+		CHECK(!memcmp(bytes.data(), archive.data()+131070, 2));
+		CHECK(tail.Read(bytes.data(), 5)==1 && tail.Tell()==3);
+		tail.Close();
+		CHECK(first.Open(FileClass::READ) && first.Read(bytes.data(), 4)==4);
+		CHECK(ftell(static_cast<FILE *>(first.Get_File_Handle()))==17);
+		first.Close();
 		Renegade_File_Factory_Reset_Archive_Streams(false);
 	}
 

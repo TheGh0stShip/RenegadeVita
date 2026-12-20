@@ -130,6 +130,9 @@ private:
 	bool ArchiveSizeProbe;
 	bool TrackMember = false;
 	bool DeferredCursor = false;
+	// Optional first refill for immutable members no larger than the
+	// original 16 KiB WWLib buffer. Owned only while the cursor is deferred.
+	unsigned char *MemberImage = nullptr;
 	uint32_t ArchiveGeneration = 0;
 	int MemberPosition = -1;
 	unsigned long long AtomicStartUs;

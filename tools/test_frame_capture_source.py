@@ -8,6 +8,60 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FrameCaptureSourceTests(unittest.TestCase):
+    def test_camera_pose_survives_delayed_capture(self):
+        boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
+        pose = boundary.split("trace.camera_z = camera_position.Z;", 1)[1].split("#endif", 1)[0]
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        copy = runtime[runtime.index("state.camera.player_owned ="):runtime.index("state.camera.position[0]")]
+        program = """
+#include <cassert>
+#include <cstring>
+#include "a31_interactive_runtime_policy.h"
+using Matrix3D = float[3][4];
+struct Vector3 { float X, Y, Z; };
+struct Camera {
+    Matrix3D pose = {{0,-1,0,14},{1,0,0,23},{0,0,1,8}};
+    bool cinematic = false;
+    const Matrix3D &Get_Transform() const { return pose; }
+    bool Is_In_Cinematic() const { return cinematic; }
+};
+struct Player {
+    bool control = true;
+    bool Is_Control_Enabled() const { return control; }
+    Vector3 Get_Targeting_Pos() const { return {7,8,9}; }
+};
+A31InteractiveRenderTrace observe(Camera *camera, Player *star) {
+    A31InteractiveRenderTrace trace = {};
+""" + pose + """
+#endif
+    return trace;
+}
+int main() {
+    Camera camera;
+    Player player;
+    auto trace = observe(&camera, &player);
+    camera.pose[0][3] = 50;
+    struct { struct { bool player_owned; float transform[12], target[3]; } camera; } state{};
+""" + copy + """
+    assert(state.camera.player_owned && state.camera.transform[3] == 14);
+    assert(state.camera.transform[1] == -1 && state.camera.transform[4] == 1);
+    assert(state.camera.transform[7] == 23 && state.camera.transform[11] == 8);
+    assert(state.camera.target[0] == 7 && state.camera.target[2] == 9);
+    assert(!observe(&camera, nullptr).camera_player_owned);
+    player.control = false;
+    assert(!observe(&camera, &player).camera_player_owned);
+    player.control = true;
+    camera.cinematic = true;
+    assert(!observe(&camera, &player).camera_player_owned);
+}
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / "capture-pose"
+            subprocess.run(["g++", "-std=c++17", "-DRENEGADE_VITA_DEVELOPMENT_CHECKPOINT=1",
+                            "-I", str(ROOT / "port/platform"), "-x", "c++", "-", "-o", str(exe)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_session_capture_is_opt_in(self):
         source = (ROOT / "port/platform/renegade_directinput.cpp").read_text()
         start = source.index("bool Renegade_Vita_Session_Capture_Enabled()")

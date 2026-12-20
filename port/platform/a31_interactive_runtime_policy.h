@@ -56,6 +56,9 @@ struct A31InteractiveRenderTrace
 	float camera_x;
 	float camera_y;
 	float camera_z;
+	float camera_transform[12];
+	float camera_target[3];
+	bool camera_player_owned;
 	float player_x;
 	float player_y;
 	float player_z;

@@ -1036,6 +1036,22 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 	trace.camera_x = camera_position.X;
 	trace.camera_y = camera_position.Y;
 	trace.camera_z = camera_position.Z;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// Keep the rendered pose with this frame. Capture may serialize a previous
+	// trace after combat has advanced or the camera host has changed.
+	const Matrix3D &pose = camera->Get_Transform();
+	for (unsigned row = 0; row < 3; ++row) {
+		for (unsigned column = 0; column < 4; ++column)
+			trace.camera_transform[row * 4 + column] = pose[row][column];
+	}
+	trace.camera_player_owned = star && star->Is_Control_Enabled() && !camera->Is_In_Cinematic();
+	if (trace.camera_player_owned) {
+		const Vector3 aim = star->Get_Targeting_Pos();
+		trace.camera_target[0] = aim.X;
+		trace.camera_target[1] = aim.Y;
+		trace.camera_target[2] = aim.Z;
+	}
+#endif
 	if (star != NULL) {
 		Vector3 player_position;
 		star->Get_Position(&player_position);

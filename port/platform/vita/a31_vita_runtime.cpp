@@ -616,7 +616,13 @@ public:
 		if (BaseFactory == NULL || filename == NULL) return NULL;
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, filename);
-		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
+		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			A30_Vita_Log("A4 vehicle wave handoff used=%u prepared=%u name=%s\n",
+				vehicles.Hits(), vehicles.Count(), image->File_Name());
+#endif
+			return image;
+		}
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -1703,7 +1709,9 @@ private:
 	state.world.vis_sector_count = trace.visibility_table_count;
 	state.camera.present = trace.camera_available;
 	state.camera.original_camera_class = trace.camera_available;
-	state.camera.player_owned = trace.camera_available && trace.star_available;
+	state.camera.player_owned = trace.camera_player_owned;
+	memcpy(state.camera.transform, trace.camera_transform, sizeof(state.camera.transform));
+	memcpy(state.camera.target, trace.camera_target, sizeof(state.camera.target));
 	state.camera.position[0] = trace.camera_x;
 	state.camera.position[1] = trace.camera_y;
 	state.camera.position[2] = trace.camera_z;

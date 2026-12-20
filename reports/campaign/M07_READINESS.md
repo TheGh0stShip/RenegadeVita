@@ -1,5 +1,28 @@
 # M07 campaign readiness
 
+## Dev360 window troop investigation · 2026-12-19
+
+The installed M07.mix contains no literal x7c_wintroops reference,
+M07_Nod_Window_Unit name or placed object or spawner 100938. The
+shared always.dat contains the control x7c_wintroops01.txt and its
+attachment to a minigunner with parameter 100938. The only filename
+stem match in that archive is the member name. Neither Always2.dat
+nor always.dbs supplied another match. No matching call was found
+in staged Mission07.cpp. M04 independently uses spawner 100938.
+
+The two 600-frame M07 cycles in dev360-routes-221345 sampled 28
+points with no live object 100938 or window observer. A missing
+registration alone would also prevent the observer from appearing.
+Keep the binding open for indirect references and retail observation.
+No troop placement or orders have been inferred from the filename.
+
+The dev360-extended-221824 assisted route used A31_HOST_M07_EVAC=rope
+at 16 ms. It saved at frame 16,265 with climber 100658, verified the
+same climber on restoration, logged departure at 16,338, counted all
+five climbs and reached success at 18,197 with Havoc alive. The route
+verifies evacuation continuity. It cannot determine whether the window
+cinematic should play elsewhere.
+
 ## Dev318 integrated host evidence · 2026-12-18
 
 Evidence class: original-engine host runtime under ASan/LSan, source and retail

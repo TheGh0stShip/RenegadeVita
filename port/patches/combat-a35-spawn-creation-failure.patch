@@ -1,0 +1,12 @@
+--- a/spawn.cpp
++++ b/spawn.cpp
+@@ -597,1 +596,0 @@
+-		WWASSERT( def );
+@@ -693,2 +692,5 @@
+-	PhysicalGameObj * obj = Create_Spawned_Object( obj_id );
+-	WWASSERT( obj );
++	PhysicalGameObj * obj = Create_Spawned_Object( obj_id );
++	// Missing definitions, empty choices and failed factories produce
++	// no actor. Keep the same failure result as an unavailable location
++	// without touching placement, observers, counters or the last spawn.
++	if ( obj == NULL ) return NULL;

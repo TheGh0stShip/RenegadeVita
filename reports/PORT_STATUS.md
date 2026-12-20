@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev360 · 2026-12-19
+
+The [shared spawner](campaign/M04_READINESS.md) now returns safely
+when actor creation fails. Both M04 mess-hall replays preserved counts
+across reload and then produced a soldier. The [campaign review](campaign/BETA_READINESS.md)
+records assisted success in M04, M07 and both M09 map versions.
+The native package passed Vita3K readback without launch. Physical
+play, performance and content acceptance remain open.
+
 ## M05 host follow-up · 2026-12-19
 
 The [park and inn replay](campaign/M05_READINESS.md) verified six

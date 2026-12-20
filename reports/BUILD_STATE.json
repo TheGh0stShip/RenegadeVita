@@ -1,4 +1,36 @@
 {
+  "dev360_20261219": {
+    "candidate": "A3.5-dev360",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "host_campaign_reload_maps": 12,
+    "host_campaign_cycles": 24,
+    "host_campaign_frames": 14400,
+    "host_m04_mess_replay_ms": [
+      16,
+      20
+    ],
+    "host_m05_drops_replay_ms": [
+      16,
+      40
+    ],
+    "host_assisted_checkpoint_success": [
+      "M04 rescue",
+      "M07 rope",
+      "M09 Steam escort",
+      "M09 archived map escort"
+    ],
+    "hardware_performance": "unverified",
+    "self_sha256": "5950d27a3d77d5cf7351a8abe70602368abd3dd2636396b3fa1f6e6139e413de",
+    "elf_sha256": "1db16d27349c9499aeee92523c5d75bd32a5575e78f85aed5ee68e9d07d7beca",
+    "vpk_sha256": "6bb6ddbeddad9861f1b2dfdf7f9113e8023f3a309c578b65a5a34bb83be44d69"
+  },
   "dev359_20261219": {
     "candidate": "A3.5-dev359",
     "physical": "NOT_DEPLOYED",

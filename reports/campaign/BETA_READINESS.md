@@ -8,6 +8,23 @@ Practice and multiplayer experience. This is a proposed milestone within
 the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
+## Dev360 spawner and progression evidence
+
+The [M04 mess hall](M04_READINESS.md) activates its spawner through
+guard deaths. Missing actor definitions now return before placement.
+The reinforcement's unregistered orders still require retail review.
+The [M07 window troop](M07_READINESS.md) and [M09 entrance](M09_READINESS.md)
+investigations found no direct trigger on the installed maps. Preserve
+the outstanding findings until indirect use and retail behavior are known.
+
+The sanitized host executable with SHA-256
+`ac53a7c9e9e2a00db60faeabf21b07fb31bbfb65273059c40cfee7af65481d76`
+passed all 12 short campaign reloads (dev360-campaign-221647),
+both M05 reinforcement timings (dev360-m05-222050) and assisted M04,
+M07 and M09 checkpoint routes to victory (dev360-extended-221824).
+The preserved M09 archive also passed. No natural campaign or hardware
+acceptance follows from these results.
+
 ## Shared archive correction after dev359
 
 The [M05 host replay](M05_READINESS.md) identified two displaced

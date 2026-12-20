@@ -595,7 +595,6 @@ PhysicalGameObj * SpawnerClass::Create_Spawned_Object( int obj_id )
 		if ( def == NULL ) {
 			Debug_Say(( "Spawner %s failed to create a spawn id %d\n", Get_Definition().Get_Name(), spawn_id ));
 		}
-		WWASSERT( def );
 		if ( def != NULL ) {
 			obj = (PhysicalGameObj *)def->Create();
 
@@ -692,7 +691,10 @@ PhysicalGameObj * SpawnerClass::Spawn( int obj_id )
 
 	// Pick what will be spawned
 	PhysicalGameObj * obj = Create_Spawned_Object( obj_id );
-	WWASSERT( obj );
+	// Missing definitions, empty choices and failed factories produce
+	// no actor. Keep the same failure result as an unavailable location
+	// without touching placement, observers, counters or the last spawn.
+	if ( obj == NULL ) return NULL;
 
 	//	Choose a spawn location
 	bool spawnable = Determine_Spawn_TM( obj );

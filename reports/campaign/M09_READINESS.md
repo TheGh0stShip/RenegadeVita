@@ -1,5 +1,46 @@
 # M09 readiness — 2026-10-07
 
+## Dev360 entrance and archive comparison · 2026-12-19
+
+The pre-TT emulator backup and updated Steam archive match both
+M09 hashes in the dev339 comparison receipt. Neither contains a
+literal M09_Entrance_Zone or serialized soldiers 2000234–2000236
+and 2000216–2000218. The shared DAT and DBS searches also found
+no literal zone name. The host diagnostic dev360-routes-221345
+sampled 28 points across two 600-frame cycles on the installed data
+with no live zone observer or target IDs. This narrows the source
+finding. It does not exclude dynamic creation later in the mission.
+
+Comparing persisted bindings as multisets accounts for the difference
+between 531 and 521. The old M09 archive has eight extra
+M00_Soldier_Powerup_Grant records and two extra
+M00_Play_Sound_Object_Bone_DAY records on zero-ID owners. None
+is the entrance zone. Keep M09_Nod_Damage_Mod_1 under review and
+preserve the original damage rules pending evidence of activation.
+
+| M09 archive | SHA-256 |
+| --- | --- |
+| Emulator backup | `3132c75426a357ddff60bf2b1c8f2810d27172978b763bc587310f83797d76d7` |
+| TT-patched Steam | `059fc7de0c06c31e2aa69e1ab7768de81f3377e18c971ba8f98f41e15f1705c1` |
+
+On the current Steam archive, dev360-extended-221824 restored Möbius
+at frame 7,200 with action 40046, all four observers, 300 health and
+zero displacement. The assisted route reached the surface at 11,245,
+evacuation at 12,527 and mission success at 12,744. The host continued
+to frame 20,000 with Havoc alive. This run used A31_HOST_M09_MOBIUS=escort,
+defensive fire and a 16 ms simulation step.
+
+The preserved map passed the same assisted scenario in
+dev360-m09-backup-222030. The first isolated view omitted a required
+font and stopped before mission loading. The corrected view linked
+both Steam fonts and current Data members except M09.mix, which came
+from the verified dev339 backup. This isolates the map change only.
+The frame 7,200 checkpoint restored the same actor invariants at route
+index 19 on the backup and index 20 on Steam. The backup reached the
+surface at 13,411, evacuation at 14,741 and success at 14,958. Both
+maps completed 20,000 simulated frames. Combat and path timing can
+vary between replays. These times do not measure physical frame rate.
+
 ## Dev321 active-escort reload evidence — 2026-12-18
 
 Two isolated ASan/LSan runs saved M09 at frame 7,200 while Mobius was still

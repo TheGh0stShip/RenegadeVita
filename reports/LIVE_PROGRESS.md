@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev360 · 2026-12-19
+
+[Dev360](campaign/BETA_READINESS.md) passed all 12 short host reloads,
+the M04 and M05 reinforcement checks and four assisted checkpoint
+routes to victory. The canonical run completed 570 primary tests with
+one skip, 33 supplemental tests and 699 ARM steps. Vita3K installed
+the matching SELF without launch. No physical access or server joins.
+
 ## M05 host investigation after dev359 · 2026-12-19
 
 [M05](campaign/M05_READINESS.md) passed assisted reinforcement reloads

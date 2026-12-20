@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev359",
+  "milestone": "A3.5-dev360",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,7 +786,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 708,
+  "patch_count": 709,
   "mechanically_patched_upstream_files": 756,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -6358,6 +6358,15 @@
       "path": "port/patches/combat-a36-spawner-field-admission.patch",
       "stage_directory": "combat",
       "sha256": "e336a67f8b35865aaeaa0cf5389e51b43a25b3aa9a7794f009341aec125d4920",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "spawn.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-spawn-creation-failure.patch",
+      "stage_directory": "combat",
+      "sha256": "52fe4549ff284445f24ad41e972f6effd656f31fffac449f380f11d52d5d7efb",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "spawn.cpp"

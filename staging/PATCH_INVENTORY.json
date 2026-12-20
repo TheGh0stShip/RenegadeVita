@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9e8e190043166fcc903e2c964ba9030f9ac5e74584036fef78e8676484e739ba",
-  "patch_count": 708,
+  "stage_script_sha256": "80cb0018e436d27a3e83a25b78cfc831c06854ac2daa604f24b68cbca15a7aed",
+  "patch_count": 709,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -2465,6 +2465,11 @@
       "sha256": "e336a67f8b35865aaeaa0cf5389e51b43a25b3aa9a7794f009341aec125d4920"
     },
     {
+      "path": "port/patches/combat-a35-spawn-creation-failure.patch",
+      "stage_directory": "combat",
+      "sha256": "52fe4549ff284445f24ad41e972f6effd656f31fffac449f380f11d52d5d7efb"
+    },
+    {
       "path": "port/patches/combat-a36-gameobj-observer-admission.patch",
       "stage_directory": "combat",
       "sha256": "efa1a1a44b9d1fd5848ee4dd6796ee27e10627cab617125b090e2e7abdc4b998"
@@ -3545,5 +3550,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "27b43554a36f95925def54ed65e8e55a07d343bfd9f6298bb0a111c28109604c"
+  "registry_sha256": "657e60e845b1a3286e273420de772c738c82ffa65c09b5379c551a437f8167b0"
 }

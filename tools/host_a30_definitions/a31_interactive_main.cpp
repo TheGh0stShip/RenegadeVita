@@ -234,6 +234,7 @@ static bool Check_C4_View_Cache()
 #include "m03_gunboat_probe.h"
 #include "m04_sabotage_probe.h"
 #include "m04_rescue_probe.h"
+#include "m04_mess_hall_probe.h"
 #include "m05_cathedral_probe.h"
 #include "m05_reinforcement_probe.h"
 #include "m06_chateau_probe.h"
@@ -1512,6 +1513,9 @@ int main(int argc, char **argv)
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
 	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
+	const char *mess = getenv("A31_HOST_M04_MESS");
+	if (mess && (strcmp(mess, "1") || rescue || sabotage || campaign_auto || !campaign_resume ||
+			stricmp(requested_level_mix, "M04.mix"))) return 2;
 	const char *m05_mode = getenv("A31_HOST_M05_CATHEDRAL");
 	const char *drops = getenv("A31_HOST_M05_DROPS");
 	if (drops && (strcmp(drops, "1") || m05_mode || campaign_auto || !campaign_resume ||
@@ -2601,6 +2605,7 @@ int main(int argc, char **argv)
 			const unsigned village_entry = route_frame(3840U);
 			M03CannonProbe cannon_probe;
 			M04SabotageProbe sabotage_probe;
+			static M04MessHallProbe mess_probe;
 			static M02RooftopProbe rooftop_probe;
 			if (run_rooftop && cycle == 1) rooftop_probe = M02RooftopProbe{};
 			if (run_rooftop && rooftop_archive && !rooftop_probe.Resume_Dam()) {
@@ -2684,6 +2689,11 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (mess && !mess_probe.Step(cycle, complete_frames)) {
+					Print_Number("m04_mess_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (drops && ((cycle == 1 && complete_frames == 5 && !drop_probe.Trigger()) ||
 						(cycle == 2 && !complete_frames && !drop_probe.Restored()))) {
 					passed = false;
@@ -3325,7 +3335,7 @@ int main(int argc, char **argv)
 				CombatManager::Get_Camera() != NULL &&
 				campaign_player_outcome_valid;
 			if (passed && campaign_resume && !campaign_auto && cycle == 1U) {
-				passed = save_checkpoint();
+				passed = (!mess || mess_probe.Checkpoint()) && save_checkpoint();
 				Print("campaign_resume_written", passed);
 			}
 			if (run_rooftop) passed = (save_rooftop ? rooftop_probe.At_Checkpoint() : rooftop_probe.Passed()) && passed;

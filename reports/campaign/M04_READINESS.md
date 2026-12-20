@@ -1,5 +1,40 @@
 # M04 cargo ship readiness
 
+## Dev360 mess hall and spawner recovery · 2026-12-19
+
+The Steam mission places exit zone 100857, controller 100790 and
+spawner 100875. The private diagnostic dev360-routes-221345 crossed
+the zone at frame 5. All five Black Hand guards were present by frame
+15. Lethal host damage produced three reinforcements from the original
+random branch. The count survived reload. This establishes that the
+branch requesting M04_ForeDeck_Reinforcement_03_JDG can run. Its
+orders still need an independent retail comparison. The spawner
+can choose one of three infantry presets. No script alias was added.
+
+The shared Spawn path previously passed a null creation result into
+Determine_Spawn_TM, which immediately read the actor's physics object.
+Dev360 returns the existing failed-spawn result before placement or
+observer initialization. It leaves successful selection, placement,
+randomization and respawn timing with SpawnerClass. A local traversal
+of the 12 Steam campaign maps found 633 placed spawners and 1,025
+listed actor choices, all with definitions. This is a failure-path
+fix. The scan does not demonstrate an actual retail factory failure.
+
+Use A31_HOST_M04_MESS=1 with M04.mix CAMPAIGN_RESUME and a separate
+empty user directory. The test moves Havoc into the zone and supplies
+combat damage. It requests an absent definition before entry, before
+save and immediately after reload. Each request must return no actor
+and preserve count and enabled state. A direct positive control runs
+only after checking the restored count. In dev360-mess-221605 both
+16 and 20 ms runs had one random reinforcement, restored the same
+count and then produced a valid soldier. Zero random reinforcements
+is also legal. The test does not force a random outcome.
+
+The separate assisted rescue chain in dev360-extended-221824 saved
+after 1,850 frames, restored inventory, vitals and mission state,
+and recorded mission success with Havoc alive after a further 6,437
+frames. This uses A31_HOST_M04_RESCUE=chain and return fire at 16 ms.
+
 ## Dev354 · 2026-12-19
 
 The third prisoner's interaction now consumes the existing saved flag

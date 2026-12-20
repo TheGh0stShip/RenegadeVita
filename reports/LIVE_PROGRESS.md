@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev383 · 2026-12-20
+
+Dev383 passed 18 focused tests, 570 primary with one deferred pass separately, 33 supplemental, 699 ARM steps and Vita3K installation. Both PSTV runs preserved the save hash. See the performance ledger for matched measurements. No handheld or visual acceptance.
+
+## Dev382 · 2026-12-20
+
+Dev382 packaged and installed in Vita3K without launch. Two quiet M13 PSTV runs through frame 5160. A 9,834-byte ricoflsh3.wav read took 556 ms at frame 4855 with no tracked overlap. Test preloading sounds and distinguish the worst frame from the peak read.
+
 ## Dev381 · 2026-12-20
 
 Dev381 ARM and Vita3K install verified. 570 primary passes, one deferred fixture passed separately, 33 supplemental and 18 focused passes. Two PSTV M13 runs preserved the save hash. See the performance ledger for the 2.226 s stall. Handheld and visual comparison pending.

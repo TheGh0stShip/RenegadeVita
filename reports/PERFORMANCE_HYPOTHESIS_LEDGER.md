@@ -1,5 +1,52 @@
 # Performance hypothesis ledger
 
+## Dev382 and dev383 · Game-thread storage waits and M13 sounds
+
+Dev382 times WWLib fread and the rooted positional read path during gameplay.
+The four mask bits track other reads through those paths (1), Miles stream
+file callbacks (2), runtime log writes (4) and writer sync calls (8).
+Overlaps include jobs active at entry and those starting during the sample.
+The stream callback may enclose the game thread's own read. Counts can
+overlap and do not identify the cause of a wait. Other device traffic,
+seeks, opens and scheduling delays are not isolated. At frame 4855 a
+9,834-byte ricoflsh3.wav read took 556,284 us with mask zero.
+
+Dev383 adds the read total for the worst frame in each 120-frame window.
+In launch one frame 4277 took 742 ms, including 448 ms in six reads.
+The window peak read occurred at frame 4280. The older peak alone
+cannot establish read time on another frame, including dev382 frame 2038.
+
+The M13 development trial prepares rocket_launcher_fire.wav and reads
+the flesh, sand and snow sound choices from original definitions without
+calling Twiddle. The existing sound preparation option and memory floor
+apply. Both runs prepared 7 impact and 9 snow choices, adding 485,060
+bytes of payload. Preparation took 163 and 164 ms including the rocket
+and impact work. The two affected banks served 11 and 9 requests in total,
+including the existing explosion. Failed preparation falls back to WWAudio.
+
+| PSTV M13 no input, frames 1–5160 | 382 | 382 repeat | 383 | 383 repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Preparation, s excluding separate opening model | 7.972 | 7.889 | 8.089 | 8.122 |
+| Preparation + opening + active + gaps lower bound, s | 124.019 | 121.402 | 123.673 | 122.456 |
+| Control frame | 3404 | 3434 | 3405 | 3383 |
+| Frames over 33.333 / 50 / 100 ms | 232 / 61 / 16 | 223 / 52 / 8 | 233 / 60 / 19 | 243 / 55 / 8 |
+| Last 120 median / p95 / p99, ms | 22.740 / 28.840 / 30.199 | 23.327 / 29.341 / 30.234 | 22.592 / 28.701 / 30.281 | 22.968 / 29.344 / 30.775 |
+| Worst, ms | 1129.155 | 746.417 | 742.000 | 737.922 |
+| Excess, s | 6.933 | 4.624 | 6.706 | 4.561 |
+| Late simulation / rendering, s | 8.055 / 6.611 | 5.966 / 6.091 | 7.914 / 6.558 | 5.660 / 7.001 |
+| Late resident sound / named models, s | 2.446 / 2.460 | 0.954 / 1.856 | 1.992 / 2.218 | 0.770 / 1.535 |
+| Reads over 33.333 ms / without tracked overlap | 19 / 10 | 5 / 2 | 21 / 10 | 6 / 3 |
+| Sampled heap peak, bytes | 48872968 | 49169552 | 49333016 | 49135208 |
+| vitaGL circular peak, bytes | 4503172 | 4516852 | 4484458 | 4503214 |
+
+Defer public adoption. No consistent overall gain. Matched player position,
+16 soldiers, 14 vehicles and zero recorded output failures or starvation
+at frame 5160. No visual or audible acceptance. Instrument seek latency
+next and inspect the recurring 2,860,641-byte music read on frame one.
+See build/dev383-ci/pstv/{comparison,timings}.json and the quiet and repeat
+logs in both candidate directories. Select the final launch in each log
+with tools/frame_budget_report.py and --first-windows 43.
+
 ## Dev380 and dev381 · M13 first-frame archive reads
 
 Dev380 records up to 64 failed outer WW3D requests per 120 frames, with

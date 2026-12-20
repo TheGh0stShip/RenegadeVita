@@ -1,4 +1,76 @@
 {
+  "dev383_20261220": {
+    "candidate": "A3.5-dev383",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 18,
+    "source_commit": "4b745d7a028b5e7ac70bb7b02d4cc6b3af4a801d",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      6705829,
+      4561351
+    ],
+    "late_named_w3d_us": [
+      2217961,
+      1534545
+    ],
+    "slow_reads": [
+      21,
+      6
+    ],
+    "slow_without_tracked_overlap": [
+      10,
+      3
+    ],
+    "combined_log_sha256": "1f1980b330eba372fbc7df5c2bdcd68eb50c74066e1f346ed2b4846d748721f8",
+    "self_sha256": "c0b163f09cc6c0dd040a8b2fbbf69409e28b4e09d84c8ff97be50db16c9f29b5",
+    "elf_sha256": "1c86d253c8f77bc2e4596e30eabd70fdb4b6c5e73dfde2eeec6f84e361b9ab17",
+    "vpk_sha256": "69731f86628402e4e50312514d1c928bba7f0ae45ff75482469f9272d6d318f3"
+  },
+  "dev382_20261220": {
+    "candidate": "A3.5-dev382",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "engine_ttfs_tests": 1,
+    "focused": 18,
+    "source_commit": "b817f1f54338c1de2829e3fd70712fcf32e33572",
+    "matched_frames": 5160,
+    "m13_excess_us": [
+      6933224,
+      4623758
+    ],
+    "late_named_w3d_us": [
+      2460133,
+      1856116
+    ],
+    "slow_reads": [
+      19,
+      5
+    ],
+    "slow_without_tracked_overlap": [
+      10,
+      2
+    ],
+    "combined_log_sha256": "c98b9c3b85797bb1ce0b581004d4c292ce57e3d25c2d9eb82b3f5875244728e8",
+    "self_sha256": "967d2b81f7beae44db236989fa85cc52277b12bd2ca46ee4787ee9d253a8e129",
+    "elf_sha256": "cd66422eea954488aa1bde1b14faaec294e5fa3755e398aac3f153fb4de100b7",
+    "vpk_sha256": "8448b1197cd2b919416066b242268c824b9b41ddcaca71edd948fb78dc7fe0bc"
+  },
   "dev381_20261220": {
     "candidate": "A3.5-dev381",
     "physical": "PSTV_M13_TWO_RUNS",

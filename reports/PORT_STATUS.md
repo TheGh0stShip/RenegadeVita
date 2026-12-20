@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev383 · 2026-12-20
+
+PSTV dev383 now distinguishes the worst frame's I/O from the window's peak read. M13 sound preparation reduced measured late resident loading time in two trials, but more frames missed budget. Public adoption deferred.
+
+## Dev382 · 2026-12-20
+
+PSTV M13 dev382 traced WWLib fread and positional reads on the game thread. Of 24 calls above 33.333 ms across two matched launches, 12 had no other tracked activity. The peak read and worst frame can differ within a window.
+
 ## Dev381 · 2026-12-20
 
 Dev381 served 17 first-frame sniper reads from RAM on each of two PSTV M13 launches. First frame 733–745 ms versus 865–881 ms on dev380, plus 8 ms preparation. Overall FPS improvement unproven. Severe later stalls persist.

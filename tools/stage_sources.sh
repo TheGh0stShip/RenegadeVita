@@ -2264,6 +2264,9 @@ test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "69f00251b1
 test "$(sha256sum "$rv_stage/combat/ccamera.h" | cut -d' ' -f1)" = "52189507bb5a6050e0aa47f50eb94a15b62305778015f3bd1277fa81a3f0cdc8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-camera-return-state.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission02.cpp" | cut -d' ' -f1)" = "961796e66c15265c0e3c3cb27c9a7e5a19d2659caa1c4f4b2dc1bd2d0fb0dbf8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-m02-secure-zone-reload.patch"
 # Every selected original caller must use the engine's 16-bit wide-string
 # boundary directly.  Host libc implements these symbols for four-byte
 # wchar_t and cannot safely inspect the original Windows/Vita buffers.

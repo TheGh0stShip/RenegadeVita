@@ -516,6 +516,9 @@ DECLARE_SCRIPT(M02_Objective_Controller, "")
 
 DECLARE_SCRIPT(M02_Objective_Zone, "")
 {
+	// Listener delivery is transient. A restored timer may outlive the
+	// sound that asked surviving soldiers to report their presence.
+	bool soldier_query_live = false;
 	bool enemies_defeated;
 	bool was_entered;
 	bool gave_secure_warning;
@@ -1800,6 +1803,7 @@ DECLARE_SCRIPT(M02_Objective_Zone, "")
 
 	void Check_For_Soldiers (GameObject* obj, int timer_id)
 	{
+		soldier_query_live = true;
 		enemies_defeated = true;
 		Vector3 obj_position = Commands->Get_Position (obj);
 		Commands->Create_Logical_Sound (obj, 1000, obj_position, 70.0f);	
@@ -1808,6 +1812,11 @@ DECLARE_SCRIPT(M02_Objective_Zone, "")
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
+		if (timer_id >= 3 && timer_id <= 7 && enemies_defeated && !soldier_query_live)
+		{
+			Check_For_Soldiers(obj, timer_id);
+			return;
+		}
 		if (timer_id == 3)
 		{
 			Send_and_Destroy (obj, 207);
@@ -1976,7 +1985,7 @@ DECLARE_SCRIPT(M02_Objective_Zone, "")
 	{
 		// Custom received from living units in an area. 
 
-		if ((type == 100) && (param == 1))
+		if ((type == 100) && (param == 1) && sender && Commands->Get_Health(sender) > 0.0f)
 		{
 			enemies_defeated = false;
 		}

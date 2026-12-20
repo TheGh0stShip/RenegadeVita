@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev366 · 2026-12-20
+
+Dev366 passed 40 stationary M02 checks, four fresh-process M03
+handoffs, five host self-tests and 81 focused tests. Seven scenarios
+used shield assistance. See [M02](campaign/M02_READINESS.md) for nine
+separate long-distance teleport discrepancies. The canonical development
+build ran 570 primary tests with one skip, 33 supplemental tests and 699
+ARM steps using retained dev318 integrated validation. Vita3K verified
+installation without launch. No physical device or public joins.
+
 ## Dev365 · 2026-12-19
 
 A fresh process lost the pre-scene zoom despite passing the same

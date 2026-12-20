@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev366 · 2026-12-20
+
+[M02 area objectives](campaign/M02_READINESS.md) now recheck interrupted
+defender reports after reload and ignore reports from dead units. All
+40 stationary scenarios and four M03 handoffs passed on the host.
+Movement away from the trigger and physical play remain unverified.
+
 ## Dev365 · 2026-12-19
 
 [M02 camera recovery](campaign/M02_READINESS.md) now retains return

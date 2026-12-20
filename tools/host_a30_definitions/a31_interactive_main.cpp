@@ -244,6 +244,7 @@ static bool Check_C4_View_Cache()
 #include "m10_base_probe.h"
 #include "m11_finale_probe.h"
 #include "m02_rooftop_probe.h"
+#include "m02_secure_probe.h"
 static PhysicalGameObj *Host_Use_Object(SoldierGameObj *player, int id) {
 	auto *obj = GameObjManager::Find_ScriptableGameObj(id);
 	auto *target = obj ? obj->As_PhysicalGameObj() : nullptr;
@@ -1581,6 +1582,10 @@ int main(int argc, char **argv)
 	if (m11_route && (stricmp(requested_level_mix, "M11.mix") ||
 		(m11_reload ? !campaign_resume : strcmp(m11_route, "1") || !campaign_finale))) return 2;
 	const char *rooftop = getenv("A31_HOST_M02_ROOFTOP");
+	static M02SecureProbe secure;
+	if (cycle == 1) secure = M02SecureProbe{};
+	const char *area = getenv("A31_HOST_M02_SECURE");
+	if (area && (rooftop || !campaign_resume || campaign_auto || stricmp(requested_level_mix, "M02.mix"))) return 2;
 	const bool rooftop_scene = rooftop && (!strcmp(rooftop, "lock") || !strcmp(rooftop, "sniper"));
 	const bool rooftop_reload = rooftop && (rooftop_scene || !strcmp(rooftop, "checkpoint"));
 	const bool rooftop_cold = rooftop && (!strcmp(rooftop, "cold") || !strcmp(rooftop, "legacy"));
@@ -1658,6 +1663,7 @@ int main(int argc, char **argv)
 #else
 	if (m13_intro_smoke || m01_intro_smoke) return 2;
 #endif
+	if (area && !secure.Configure(area, HostReplayFrameMilliseconds)) return 2;
 	char level_archive[96] = {};
 	char level_ldd_name[96] = {};
 	snprintf(level_archive, sizeof(level_archive), "Data\\%s", level_mix);
@@ -2752,8 +2758,14 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			M07ResistanceProbe fighters{HostReplayFrameMilliseconds, resistance};
 			if (resistance) target_frames = fighters.Frames(cycle);
+			if (area) target_frames = secure.Frames(cycle);
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (area && !secure.Step(rooftop_probe, cycle, complete_frames)) {
+					Print_Number("m02_secure_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (resistance && !fighters.Step(cycle, complete_frames)) {
 					Print_Number("m07_rescue_failure_frame", complete_frames);
 					passed = false;

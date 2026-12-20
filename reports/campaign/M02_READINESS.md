@@ -1,5 +1,46 @@
 # M02 readiness (source, retail data and assisted host evidence)
 
+## Dev366 · 2026-12-20 · Area clearance across reloads
+
+In the 16 ms baseline, saving immediately on entering the clearance
+zone completed 207, 209, 210 and 211 despite defenders being present.
+Waiting 1.6 seconds before saving left all five pending, including 208.
+The script saved the timer and the presumed clearance flag. Outstanding
+logical sound 1000 deliveries to defenders did not survive the reload.
+An independent trace of 211 also recorded replies from Nod minigunners
+with zero health.
+
+M02_Objective_Zone now repeats its original 70-unit call and one-second
+wait when a restored clearance timer expires without a surviving reply.
+This can add one second after a reload. An uninterrupted timer keeps its
+original deadline. Only live senders count. Completed objectives in
+existing saves are unchanged.
+
+| Step | Defended, pending zone retained | Cleared, zone removed |
+| --- | ---: | ---: |
+| 16 ms, immediate and delayed | 10/10 | 10/10 |
+| 33 ms, immediate | 5/5 | 5/5 |
+| 50 ms, immediate | 5/5 | 5/5 |
+
+The host placed Havoc at the authored start and check zones. Cleared
+cases used engine damage against nearby scripted defenders. Seven
+defended cases used one player shield refill each. A stationary test
+without that assistance lost Havoc in 211. A separate experiment
+teleporting him back to the approach produced nine unexpected results
+in forty cases. Sleeping units unregister sound listeners. Confirm
+actual movement and enemy activation against retail before attributing
+those results to hibernation or changing the engine.
+
+Reproduce with M02.mix CAMPAIGN_RESUME, A31_HOST_REPLAY_FRAME_MS and
+A31_HOST_M02_SECURE set to an objective number from 207 through 211
+followed by -early, -late, -cleared or -cleared-late. Evidence directories
+are dev365-secure-234742, dev366-response-235338, dev366-capture-235800
+and dev366-stationary-235927. The final sanitized host runtime SHA-256 is
+`e13a8cd7c74f76f1bd7628f11ebc8eed3e0f887498d67004fa83776040b66d5f`.
+Four separate fresh processes reached M03 from the dev365 camera saves
+and the older save with inventory and vitals intact (dev366-cold-000030).
+Normal travel, combat, retreat and physical acceptance remain open.
+
 ## Dev365 · 2026-12-19 · Scientist cinematic across process restarts
 
 The previous rooftop checkpoint covered the period after X2K released

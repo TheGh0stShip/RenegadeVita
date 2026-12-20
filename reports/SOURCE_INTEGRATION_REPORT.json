@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev365",
+  "milestone": "A3.5-dev366",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 714,
-  "mechanically_patched_upstream_files": 763,
+  "patch_count": 715,
+  "mechanically_patched_upstream_files": 764,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1398,6 +1398,7 @@
     "patch-target/scripts-a35-host-m03-pointer-exchange.patch/Mission03.cpp",
     "patch-target/scripts-a35-m01-duncan-beacon-handoff.patch/Mission01.cpp",
     "patch-target/scripts-a35-m01-restore-gate-signal.patch/scripts/Mission01.cpp",
+    "patch-target/scripts-a35-m02-secure-zone-reload.patch/scripts/Mission02.cpp",
     "patch-target/scripts-a35-m07-restore-resistance-signal.patch/scripts/Mission07.cpp",
     "patch-target/scripts-a35-m09-camera-bounds.patch/Mission09.cpp",
     "patch-target/scripts-a35-m09-keycard-reentry.patch/scripts/Mission09.cpp",
@@ -8541,6 +8542,15 @@
       "upstream_targets": [
         "combat/ccamera.cpp",
         "combat/ccamera.h"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a35-m02-secure-zone-reload.patch",
+      "stage_directory": "",
+      "sha256": "68e255770cbeff88bbff8d8fd2a14f27cfd5a39cdc6e0a18b53631380d062a6c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission02.cpp"
       ]
     },
     {

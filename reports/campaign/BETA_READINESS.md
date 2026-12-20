@@ -68,6 +68,13 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev366 M02 area objectives
+
+[Five area checks](M02_READINESS.md) now repeat an interrupted defender
+query on reload. All 40 stationary host cases passed. Check the warning,
+reinforcements and objective state while moving away and returning in
+normal play. A long-distance teleport changed the result in nine cases.
+
 ## Dev365 M02 cinematic recovery
 
 [M02 fresh-process reloads](M02_READINESS.md) reproduced a lost camera

@@ -463,6 +463,9 @@ int main() {
             data = summarize(result.stdout)
             reads = data["game_thread_reads"]
             self.assertEqual(reads["totals"]["slow"], 1)
+            self.assertEqual(data["highest_excess_windows"][0]["read_us"], 40041)
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("worst_read_us=40041", "worst_read_us=60000"))
             self.assertEqual(reads["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync"])
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("mask=13 ", "mask=16 "))

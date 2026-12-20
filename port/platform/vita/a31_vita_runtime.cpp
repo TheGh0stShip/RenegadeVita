@@ -600,7 +600,8 @@ public:
 	A35OpeningStreams troops;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	A35WaveBank<20> steps;
-	A35WaveBank<1> blast;
+	A35WaveBank<9> blast;
+	A35WaveBank<9> snow;
 #endif
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
@@ -618,6 +619,7 @@ public:
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = snow.Get(stripped.Peek_Buffer())) return image;
 #endif
 		return BaseFactory->Get_File(stripped);
 	}
@@ -4418,18 +4420,19 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 // Resolve the observed groups without calling Twiddle. WWAudio still selects
 // the actual sound when the original surface event occurs.
-static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
+template<unsigned Capacity, size_t N>
+static void Warm_Surface_Group(A35WaveBank<Capacity> &bank, const char *label,
+	const char *category, const char *const (&groups)[N], unsigned max_member,
+	unsigned budget, uint64_t start)
 {
-	const uint64_t start = sceKernelGetProcessTimeWide();
 	unsigned prepared = 0, attempts = 0;
-	const char *groups[] = { "Run in Grass Twiddler", "Run on Dirt Twiddler",
-		"Walk on Stone Twiddler", "Run on Stone Twiddler" };
 	for (const char *group : groups) {
 		auto *def = DefinitionMgrClass::Find_Named_Definition(group, false);
 		if (!def || def->Get_Class_ID() != CLASSID_TWIDDLERS) continue;
 		auto *choices = static_cast<TwiddlerClass *>(def);
 		for (int i = 0; i < choices->Get_Referenced_Definition_Count() && i < 32; ++i) {
-			if (attempts >= 20 || sceKernelGetProcessTimeWide() - start >= 500000U ||
+			if (attempts >= Capacity || bank.Bytes() >= budget ||
+				sceKernelGetProcessTimeWide() - start >= 500000U ||
 				Level_Preload_Memory_Floor_Reached()) break;
 			auto *sound = DefinitionMgrClass::Find_Definition(
 				choices->Get_Referenced_Definition_ID(i), false);
@@ -4440,14 +4443,22 @@ static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
 			if (const auto *slash = strrchr(name, '\\')) name = slash + 1;
 			if (!*name || bank.Contains(name)) continue;
 			++attempts;
-			const unsigned spare = 320U * 1024U - bank.Bytes();
-			if (bank.Prepare(*_TheFileFactory, name, spare < 32768U ? spare : 32768U))
+			const unsigned spare = budget - bank.Bytes();
+			if (bank.Prepare(*_TheFileFactory, name, spare < max_member ? spare : max_member))
 				++prepared;
 		}
 	}
-	A30_Vita_Log("A4 %s footsteps: attempted=%u prepared=%u bytes=%u elapsed_us=%llu\n",
-		label, attempts, prepared, bank.Bytes(),
+	A30_Vita_Log("A4 %s %s: attempted=%u prepared=%u bytes=%u elapsed_us=%llu\n",
+		label, category, attempts, prepared, bank.Bytes(),
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
+
+static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
+{
+	const char *groups[] = { "Run in Grass Twiddler", "Run on Dirt Twiddler",
+		"Walk on Stone Twiddler", "Run on Stone Twiddler" };
+	Warm_Surface_Group(bank, label, "footsteps", groups, 32768U, 320U * 1024U,
+		sceKernelGetProcessTimeWide());
 }
 
 // These named requests appeared on late PSTV frames. Register prototypes
@@ -4949,6 +4960,15 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			sounds->blast.Prepare(*_TheFileFactory, "intro_explode_short.wav", 128U * 1024U);
 			A30_Vita_Log("A4 M13 blast: bytes=%u elapsed_us=%llu\n", sounds->blast.Bytes(),
 				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+			// Resolve only authored choices. Keep the normal WWAudio trigger,
+			// Twiddle and mixer path. Both groups share a half-second deadline.
+			const uint64_t begin = sceKernelGetProcessTimeWide();
+			if (!Level_Preload_Memory_Floor_Reached())
+				sounds->blast.Prepare(*_TheFileFactory, "rocket_launcher_fire.wav", 96U * 1024U);
+			const char *impacts[] = { "Flesh_Ricochet_Sounds_Twiddler", "Sand_Ricochet_Sounds_Twiddler" };
+			const char *snow[] = { "Run in Snow Twiddler", "Walk in Snow Twiddler" };
+			Warm_Surface_Group(sounds->blast, label, "impacts", impacts, 32768U, 320U * 1024U, begin);
+			Warm_Surface_Group(sounds->snow, label, "snow", snow, 49152U, 320U * 1024U, begin);
 		}
 #endif
 	}
@@ -7197,6 +7217,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 					audio_file_factory.steps.Clear();
 					audio_file_factory.blast.Clear();
+					audio_file_factory.snow.Clear();
 					factory_list.model.Clear();
 #endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
@@ -8003,8 +8024,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.steps.Hits());
 				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
-					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u\n",
-						result.frames, audio_file_factory.blast.Hits());
+					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u snow=%u\n",
+						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.snow.Hits());
 #endif
 				if (result.frames % 120U == 0 && audio_file_factory.troops.Bytes())
 					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
@@ -8262,6 +8283,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				audio_file_factory.steps.Clear();
 				audio_file_factory.blast.Clear();
+				audio_file_factory.snow.Clear();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();

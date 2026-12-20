@@ -145,6 +145,14 @@ def summarize(text, first_windows=None, launch=None):
                     or sum(r[lane] for lane in lanes) < shared):
                 raise ValueError(f"Invalid I/O intervals in window {i}")
             r["peak_overlap"] = [k for bit, k in enumerate(lanes) if r["mask"] & (1 << bit)]
+            if "worst_read_us" in r:
+                if (r["worst_read_us"] > min(f["worst_frame_us"], r["total_us"])
+                        or r["worst_calls"] > r["calls"] or r["worst_mask"] > 15
+                        or r["worst_peak_us"] > min(r["peak_us"], r["worst_read_us"])):
+                    raise ValueError(f"Inconsistent worst-frame reads in window {i}")
+                b["read_us"] = r["worst_read_us"]
+                b["peak_read_us"] = r["worst_peak_us"]
+                b["peak_read_overlap"] = [k for bit, k in enumerate(lanes) if r["worst_mask"] & (1 << bit)]
             if r["peak_frame"] == b["worst_frame"]:
                 b["peak_read_us"] = r["peak_us"]
                 b["peak_read_overlap"] = r["peak_overlap"]

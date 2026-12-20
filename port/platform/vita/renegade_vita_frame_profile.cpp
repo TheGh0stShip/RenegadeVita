@@ -82,7 +82,7 @@ struct ReadStats {
 	unsigned calls, positional, slow, alone, overlap[4];
 	unsigned peak_us, bytes, mask, frame, pread;
 	uint64_t total_us, slow_us, alone_us;
-} g_reads{}, g_read_window{};
+} g_reads{}, g_read_window{}, g_worst_reads{};
 
 void Commit_Reads()
 {
@@ -359,11 +359,13 @@ void Report_Window()
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (g_read_window.calls) {
 		const auto &r = g_read_window;
-		A30_Vita_Log("A4 io v1: window=%u calls=%u positional=%u total_us=%llu slow=%u slow_us=%llu alone=%u alone_us=%llu worker=%u stream=%u writer=%u sync=%u peak_frame=%u peak_us=%u requested=%u mask=%u pread=%u\n",
+		A30_Vita_Log("A4 io v1: window=%u calls=%u positional=%u total_us=%llu slow=%u slow_us=%llu alone=%u alone_us=%llu worker=%u stream=%u writer=%u sync=%u peak_frame=%u peak_us=%u requested=%u mask=%u pread=%u worst_calls=%u worst_read_us=%llu worst_peak_us=%u worst_mask=%u\n",
 			g_total_windows, r.calls, r.positional, static_cast<unsigned long long>(r.total_us),
 			r.slow, static_cast<unsigned long long>(r.slow_us), r.alone,
 			static_cast<unsigned long long>(r.alone_us), r.overlap[0], r.overlap[1],
-			r.overlap[2], r.overlap[3], r.frame, r.peak_us, r.bytes, r.mask, r.pread);
+			r.overlap[2], r.overlap[3], r.frame, r.peak_us, r.bytes, r.mask, r.pread,
+			g_worst_reads.calls, static_cast<unsigned long long>(g_worst_reads.total_us),
+			g_worst_reads.peak_us, g_worst_reads.mask);
 		g_read_window = {};
 	}
 #endif
@@ -861,6 +863,9 @@ void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 	Commit_W3D_Loads(frame_us);
 	const bool worst = g_window_frames == 0U || frame_us > g_window_worst_us;
 	if (worst) {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		g_worst_reads = g_reads;
+#endif
 		g_w3d_worst = g_w3d_frame;
 		for (unsigned index = 0U; index < kSlots; ++index) g_slots[index].worst_frame_us = 0U;
 		g_window_worst_us = frame_us;

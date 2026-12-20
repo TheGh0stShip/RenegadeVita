@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev369 · 2026-12-20
+
+PSTV M13 reached control with six low-queue recoveries and no silent writes through frame 5160. Audible quality and campaign progression remain open.
+
 ## Dev368 · 2026-12-20
 
 [PSTV M13](campaign/M13_READINESS.md) loaded without automatic image

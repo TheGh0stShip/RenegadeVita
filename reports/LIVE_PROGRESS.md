@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev369 · 2026-12-20
+
+13 focused tests and both M13 voice orders passed. ARM 699 steps, Vita3K install verified. PSTV save unchanged. See campaign/INPUT_AND_AUDIO.md for frame tails and limits.
+
 ## Dev368 · 2026-12-20
 
 Dev368 passed 699 ARM steps, 570 primary tests with one skip and

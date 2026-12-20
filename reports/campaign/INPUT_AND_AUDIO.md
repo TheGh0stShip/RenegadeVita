@@ -1,5 +1,25 @@
 # Campaign input and audio
 
+## Dev369 low queue recovery on PSTV
+
+Dev368 recorded four silent writes after mixer lock misses with an empty
+queue. The next API exit was observed 1–9 µs later. This does not identify
+the lock holder. Below 768 queued frames, retry without sleeping for up
+to 16 µs or 32 attempts. Retain the silence fallback and cap attempts even
+if the clock stops. The tradeoff is bounded CPU use on the output thread.
+
+In one quiet 165-second standalone M13 run, control arrived at frame 3378.
+At 5160, six recoveries and 6558 writes had zero failures and zero silent
+writes. PCM peaked at 4710676 bytes. Median/p95/p99 over the last 120
+frames were 22.716/29.132/33.501 ms. Cumulative worst was 1207.073 ms,
+with 253 frames over 33 ms and 79 over 50 ms. Keep the audio change for
+retesting. Tail latency varied and the Level0 read alone changed from
+675469 to 59319 µs. No FPS or listening verdict follows from this pair.
+
+Local log `build/dev369-ci/pstv/quiet/runtime.log` SHA-256
+`40b3f1e809e3863fbed36e4525d16ebbb9a23b756b7d67806b2f1cc31c9ae52d`.
+The title stopped and the save matched the backup.
+
 ## Dev368 physical PSTV M13 comparison
 
 With the same 165-second standing start as the quiet dev367 run, the

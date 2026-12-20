@@ -1,4 +1,23 @@
 {
+  "dev369_20261220": {
+    "candidate": "A3.5-dev369",
+    "physical": "PSTV_M13_STANDALONE_AUDIO_ONLY",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "focused": 13,
+    "host_m13_audio_orders": 2,
+    "pstv_m13_control_frame": 3378,
+    "silent_writes_at_5160": 0,
+    "self_sha256": "7195b39a52e6118b1a3637c0ee6a3a56c5ea2d33e207a8e798c059ba9e576d66",
+    "elf_sha256": "bd62193c35e0c96ac56e6244a7544fa1a68ddb8b904d00bc015dec53e15597d3",
+    "vpk_sha256": "b8de6bb3bebb44dbc49826fb1d5d8ad895217f1d1fec8b8d896efa6d7b944c13"
+  },
   "dev368_20261220": {
     "candidate": "A3.5-dev368",
     "physical": "PSTV_M13_STANDALONE_CAPTURE_ONLY",

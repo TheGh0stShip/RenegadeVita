@@ -1162,7 +1162,8 @@ void *Output_Thread(void *)
 			locked = RenegadeRetryAudioLock(
 				[&queued] { return queued = sceAudioOutGetRestSample(g_audio_port); },
 				[](unsigned us) { return sceKernelDelayThread(us); },
-				[] { return pthread_mutex_trylock(&g_mutex) == 0; });
+				[] { return pthread_mutex_trylock(&g_mutex) == 0; },
+				[] { return sceKernelGetProcessTimeLow(); });
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			if (!locked) Record_Mix_Miss(retry_start, sceKernelGetProcessTimeLow(), queued);
 #endif

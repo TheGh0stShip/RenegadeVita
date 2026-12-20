@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev366",
+  "milestone": "A3.5-dev367",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 715,
-  "mechanically_patched_upstream_files": 764,
+  "patch_count": 716,
+  "mechanically_patched_upstream_files": 767,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1309,6 +1309,9 @@
     "patch-target/combat-a35-delayed-vehicle-owners.patch/combat/vehicle.h",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/commando/pkthandlers.cpp",
     "patch-target/combat-a35-inventory-restore-missing-weapon.patch/combat/inventory.cpp",
+    "patch-target/combat-a35-m06-listener-recovery.patch/combat/smartgameobj.cpp",
+    "patch-target/combat-a35-m06-listener-recovery.patch/combat/smartgameobj.h",
+    "patch-target/combat-a35-m06-listener-recovery.patch/scripts/Mission06.cpp",
     "patch-target/combat-a35-release-level-spawners.patch/combat/combat.cpp",
     "patch-target/combat-a35-release-level-spawners.patch/combat/spawn.h",
     "patch-target/combat-a35-sakura-weapon-lifetime.patch/combat/sakurabossgameobj.cpp",
@@ -8712,6 +8715,17 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "gamemenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-m06-listener-recovery.patch",
+      "stage_directory": "",
+      "sha256": "37bd76faf680d15c050731120deed54df0cd70473e76280d9576a4608266af1e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/smartgameobj.h",
+        "combat/smartgameobj.cpp",
+        "scripts/Mission06.cpp"
       ]
     }
   ],

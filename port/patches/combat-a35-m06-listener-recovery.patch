@@ -1,0 +1,54 @@
+--- a/combat/smartgameobj.h
++++ b/combat/smartgameobj.h
+@@ -246,0 +247 @@
++	friend void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -926,0 +927,21 @@
++// Called only for scripted one-shot events whose recipients must survive
++// an interrupted delivery. Match the WWAudio listener set and scaled radius
++// before a load can wake sleeping actors. Custom only arms an observer timer.
++void A35_Arm_Listener_Checkpoints(const char *script, const Vector3 &origin, float radius, int type)
++{
++	if (!CombatManager::Are_Observers_Active()) return;
++	for (auto *node = GameObjManager::Get_Smart_Game_Obj_List()->Head(); node; node = node->Next()) {
++		auto *unit = node->Data();
++		auto *listener = unit->Listener;
++		if (unit->Is_Delete_Pending() || !listener || !listener->Is_In_Scene()) continue;
++		const auto &observers = unit->Get_Observers();
++		for (int i = 0; i < observers.Count(); ++i) {
++			auto *observer = observers[i];
++			if (!observer || !observer->Get_Name() || stricmp(observer->Get_Name(), script)) continue;
++			const float reach = radius * listener->Get_Effective_Scale();
++			if ((listener->Get_Position() - origin).Length2() <= reach * reach)
++				observer->Custom(unit, type, 0, nullptr);
++		}
++	}
++}
++
+--- a/scripts/Mission06.cpp
++++ b/scripts/Mission06.cpp
+@@ -40,0 +41 @@
++extern void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
+@@ -533 +534,3 @@
+-				Commands->Create_Logical_Sound(obj, M06_CLEAR_FOR_MENDOZA, Commands->Get_Position(obj), 2500.0f);
++				const Vector3 origin = Commands->Get_Position(obj);
++				if (Commands->Create_Logical_Sound(obj, M06_CLEAR_FOR_MENDOZA, origin, 2500.0f))
++					A35_Arm_Listener_Checkpoints("M06_Clear_For_Mendoza", origin, 2500.0f, M06_CLEAR_FOR_MENDOZA);
+@@ -5745,0 +5749,16 @@
++	// Only a restored timer may substitute for the transient sound.
++	bool delivery_live = false;
++
++	void Custom(GameObject *obj, int type, int, GameObject *sender)
++	{
++		if (type == M06_CLEAR_FOR_MENDOZA && !sender) {
++			delivery_live = true;
++			Commands->Start_Timer(obj, this, 0.25f, type);
++		}
++	}
++
++	void Timer_Expired(GameObject *obj, int timer)
++	{
++		if (timer == M06_CLEAR_FOR_MENDOZA && !delivery_live)
++			Commands->Destroy_Object(obj);
++	}

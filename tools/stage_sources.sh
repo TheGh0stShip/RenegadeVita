@@ -2327,6 +2327,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "5a8e6fdeea0556a4d72f9ca75954fc9df5bb33a750d4fe4b589b46eb91e910c3"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-practice-live-music.patch"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.h" | cut -d' ' -f1)" = "b05b21c1d60f4a75c3035423234fd5c71baf1745aa3a83f4bce2b01569ea506b"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "835a18ebfffcebddec4ea87cdde690cc4eb5af864de231090eebae59dfdc4a4e"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "95c5b8ec5e07c855c6eab3dd233fffa45e82224b56daaafd710672ce0da3f3bc"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-m06-listener-recovery.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

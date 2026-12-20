@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "58d52d489be42d4facb0e48d0bad2fe7a89a4a581af402c70efc230bb6e4e770",
-  "patch_count": 715,
+  "stage_script_sha256": "5268aa1d1403098bdabb915c4d12d141cc9f44b076a2a1f9e42e357ccc4fae6b",
+  "patch_count": 716,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3578,7 +3578,12 @@
       "path": "port/patches/commando-a35-practice-live-music.patch",
       "stage_directory": "commando",
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
+    },
+    {
+      "path": "port/patches/combat-a35-m06-listener-recovery.patch",
+      "stage_directory": "",
+      "sha256": "37bd76faf680d15c050731120deed54df0cd70473e76280d9576a4608266af1e"
     }
   ],
-  "registry_sha256": "b13657bb48c44de20181c869679a229d8c57b3c826283bedcfe5fbe55408b4dc"
+  "registry_sha256": "2c664f1550aaf602462bcfa23104125da87abbe0895d06ea118b93e6628feef8"
 }

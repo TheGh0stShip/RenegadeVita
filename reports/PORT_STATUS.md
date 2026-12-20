@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev367 · 2026-12-20
+
+[M06](campaign/M06_READINESS.md) recovered two pending Mendoza
+cleanup callbacks after host reload. [M13 on PSTV](campaign/M13_READINESS.md)
+reached player control and returned loading and gameplay images. Six
+post-start frames exceeded 500 ms. No handheld or full campaign acceptance.
+
 ## Dev366 · 2026-12-20
 
 [M02 area objectives](campaign/M02_READINESS.md) now recheck interrupted

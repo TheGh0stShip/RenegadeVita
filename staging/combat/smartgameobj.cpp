@@ -924,6 +924,27 @@ void	SmartGameObj::On_Logical_Heard (LogicalListenerClass *listener, LogicalSoun
 }
 
 
+// Called only for scripted one-shot events whose recipients must survive
+// an interrupted delivery. Match the WWAudio listener set and scaled radius
+// before a load can wake sleeping actors. Custom only arms an observer timer.
+void A35_Arm_Listener_Checkpoints(const char *script, const Vector3 &origin, float radius, int type)
+{
+	if (!CombatManager::Are_Observers_Active()) return;
+	for (auto *node = GameObjManager::Get_Smart_Game_Obj_List()->Head(); node; node = node->Next()) {
+		auto *unit = node->Data();
+		auto *listener = unit->Listener;
+		if (unit->Is_Delete_Pending() || !listener || !listener->Is_In_Scene()) continue;
+		const auto &observers = unit->Get_Observers();
+		for (int i = 0; i < observers.Count(); ++i) {
+			auto *observer = observers[i];
+			if (!observer || !observer->Get_Name() || stricmp(observer->Get_Name(), script)) continue;
+			const float reach = radius * listener->Get_Effective_Scale();
+			if ((listener->Get_Position() - origin).Length2() <= reach * reach)
+				observer->Custom(unit, type, 0, nullptr);
+		}
+	}
+}
+
 void SmartGameObj::Register_Listener(void)
 {
 	if (Listener != NULL) {

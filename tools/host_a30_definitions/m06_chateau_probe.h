@@ -13,6 +13,25 @@ struct M06ChateauProbe : M04RescueProbe {
 	unsigned courtyard = 0, hits = 0;
 	int saved_boss_id = 0;
 	float saved_health = 0;
+	unsigned appearance = 0;
+	bool clearance_checked = false;
+
+	// The uninterrupted 16 ms route removes exactly these two listeners.
+	// Check identities as well as victory so a global replay cannot silently
+	// remove newly awake actors after the checkpoint.
+	bool Check_Clearance(unsigned frame, int attacker) {
+		if (attacker == 101154 || attacker == 101397) return false;
+		if (frame != 40) return true;
+		for (int id : {101154, 101397})
+			if (GameObjManager::Find_ScriptableGameObj(id)) return false;
+		for (int id : {101391, 101393, 101396, 101398, 101399, 101400, 101403, 101502, 101503}) {
+			auto *unit = GameObjManager::Find_ScriptableGameObj(id);
+			if (!unit || unit->Is_Delete_Pending()) return false;
+		}
+		printf("a31.m06_clearance appearance=%u removed=2 retained=9\n", appearance);
+		clearance_checked = true;
+		return true;
+	}
 	unsigned escort_target = 0, target_start = 0;
 	unsigned missed = 0, previous_arrivals = 0;
 	CampaignDamageProbe sydney_damage;
@@ -93,7 +112,7 @@ struct M06ChateauProbe : M04RescueProbe {
 			Status(601) != ObjectiveManager::STATUS_ACCOMPLISHED) return false;
 		if (lab) return !star->Is_Control_Enabled() && !boss && !courtyard &&
 			Status(603) == ObjectiveManager::STATUS_IS_PENDING;
-		if (!boss || !hits || Status(611) != ObjectiveManager::STATUS_ACCOMPLISHED ||
+		if (!boss || (!appearance && (!hits || Status(611) != ObjectiveManager::STATUS_ACCOMPLISHED)) ||
 			Status(604) != ObjectiveManager::STATUS_IS_PENDING) return false;
 		auto *defense = boss->Get_Defense_Object();
 		if (saving) {
@@ -102,7 +121,9 @@ struct M06ChateauProbe : M04RescueProbe {
 		}
 		printf("a31.m06_checkpoint saving=%d id=%d health=%g max=%g\n", saving,
 			boss->Get_ID(), defense->Get_Health(), defense->Get_Health_Max());
-		return saved_health > 0 && saved_health <= 0.25f * defense->Get_Health_Max() &&
+		const bool expected = appearance ? !hits && saved_health == defense->Get_Health_Max() :
+			saved_health > 0 && saved_health <= 0.25f * defense->Get_Health_Max();
+		return expected &&
 			saved_health == defense->Get_Health() && saved_boss_id == boss->Get_ID();
 	}
 

@@ -68,6 +68,12 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev367 M06 interrupted encounter
+
+[Mendoza arrival](M06_READINESS.md) now survives a host save before
+listener delivery. Three assisted checkpoint routes and two assisted M07
+handoffs passed. The real-time encounter and retail comparison remain open.
+
 ## Dev366 M02 area objectives
 
 [Five area checks](M02_READINESS.md) now repeat an interrupted defender

@@ -244,6 +244,7 @@ private:
 	float						MovingSoundTimer;
 
 	LogicalListenerClass* Listener;
+	friend void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
 
 	void Register_Listener(void);
 

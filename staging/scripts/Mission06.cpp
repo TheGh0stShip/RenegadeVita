@@ -38,6 +38,7 @@
 #include "scripts.h"
 #include "toolkit.h"
 #include "mission6.h"
+extern void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
 #include <string.h>
 #include <stdio.h>
 
@@ -530,7 +531,9 @@ DECLARE_SCRIPT(M06_Sydney_Mobius, "")
 				//
 				//  Create logical sound to remove all other players in fight with Mendoza
 				//
-				Commands->Create_Logical_Sound(obj, M06_CLEAR_FOR_MENDOZA, Commands->Get_Position(obj), 2500.0f);
+				const Vector3 origin = Commands->Get_Position(obj);
+				if (Commands->Create_Logical_Sound(obj, M06_CLEAR_FOR_MENDOZA, origin, 2500.0f))
+					A35_Arm_Listener_Checkpoints("M06_Clear_For_Mendoza", origin, 2500.0f, M06_CLEAR_FOR_MENDOZA);
 			
 			}
 
@@ -5743,6 +5746,22 @@ DECLARE_SCRIPT(M06_Activate_MidtroC, "")
 
 DECLARE_SCRIPT (M06_Clear_For_Mendoza, "")
 {
+	// Only a restored timer may substitute for the transient sound.
+	bool delivery_live = false;
+
+	void Custom(GameObject *obj, int type, int, GameObject *sender)
+	{
+		if (type == M06_CLEAR_FOR_MENDOZA && !sender) {
+			delivery_live = true;
+			Commands->Start_Timer(obj, this, 0.25f, type);
+		}
+	}
+
+	void Timer_Expired(GameObject *obj, int timer)
+	{
+		if (timer == M06_CLEAR_FOR_MENDOZA && !delivery_live)
+			Commands->Destroy_Object(obj);
+	}
 	bool open;
 	const char * anim;
 

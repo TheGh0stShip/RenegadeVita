@@ -1,5 +1,44 @@
 # M13 readiness (first campaign mission)
 
+## Dev367 · PSTV 3.74 standalone start · 2026-12-20
+
+The original mission launch request selected M13.mix on the physical
+PSTV. The installed SELF matched the [build receipt](../BUILD_STATE.json).
+The archive SHA-256 on PSTV and Steam was
+`54d41ea011bf7c4d273064422de961af76ccc38f32dd9b5368ebfbca365bbfc4`.
+The Steam installation has TT b9000. Its Game.dat reports file version
+1, 38, 0, 1 and hashes to
+`486d3e2eeb02fe6c6aea0faaad0b95c7863414f7406d84ad175c9a09b2e3c46c`.
+Matching archives do not establish an unmodified PC runtime reference.
+
+Player control returned at frame 3338. One remote Select pulse produced
+a clean 960×544 frame at 3358 with the first-person rifle, friendly
+soldiers, radar, health and ammo visible. The loading frame filled the
+display and passed the loading validator. The hardware run stopped
+after frame 5225. No movement, mission completion, normal transition,
+handheld validation or retail comparison is claimed.
+
+| Evidence under build/dev367-ci/pstv | SHA-256 |
+| --- | --- |
+| original-loading-screen-level-ready-t30581572/frame.bmp | `a87e7334a38ac83dd0d8b2c84909881501963d46a079960e7e687b0ca62ce121` |
+| manual-select-visible-gameplay-f3358-t122320345/frame.bmp | `e4d9f438d490617418d8d807ae78f3ef621295d9e95c42c3598377a3a8333895` |
+| stop2.log | `ed6cdc4e40b2525f9bfbd4a89e0ac639a8531cd8cec2235a740f7e81a051182f` |
+
+The last 120-frame window ending at 5160 reported 22.931/29.039/30.673 ms
+median/p95/p99. Through that checkpoint 275 frames exceeded 33 ms and
+100 exceeded 50 ms. Frame one took 1797 ms. Frames 1917, 3293, 3501,
+4137, 4221 and 4315 took 754, 670, 597, 525, 681 and 708 ms respectively.
+Window 27 includes emitter loading and sound in Handle_Legs. Windows
+15, 29, 34 and 35 implicate sound creation. These are sampled scopes.
+Repeat without live transfers before attributing cost to any one subsystem.
+Bundle writing independently recorded 7.942 s at load and 8.251 s
+during play. Exclude diagnostic writes from ordinary play benchmarks.
+
+VDB reported running=false even while engine logs advanced. Use live log
+progress for liveness. The title-scoped stop was followed by two identical
+log pulls six seconds apart. The original save hash was unchanged and
+the temporary Select marker was removed.
+
 ## Retail-parity qualification — 2026-11-04
 
 The audit below is static evidence, not verified retail gameplay equivalence.

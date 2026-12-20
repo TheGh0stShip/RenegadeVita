@@ -1,5 +1,33 @@
 # M06 completion readiness
 
+## Dev367 · Mendoza arrival and interrupted sound delivery
+
+At a 16 ms step, saving immediately after Mendoza appeared interrupted
+logical sound 16609. Before the fix, all eleven cleanup recipients survived
+reload and rocket soldier 101154 appeared in six attack observations before
+Havoc died. With uninterrupted delivery, the original scene removed only
+101154 and 101397. Replaying the sound after loading could reach sleeping
+actors that had since awakened.
+
+The successful sound command now arms a quarter-second observer timer on
+in-scene listeners with the original script and scaled hearing radius.
+Live instances still use Sound_Heard. Only an observer restored with the
+pending timer recovers missed cleanup. Older saves without this timer
+require an earlier checkpoint. The recovery delay is a port accommodation
+pending comparison with unmodified retail.
+
+Run M06.mix in CAMPAIGN_RESUME with A31_HOST_REPLAY_FRAME_MS=16 and
+A31_HOST_M06_CHATEAU set to appearance, boss or lab. In the appearance
+case at frame 8519, the test checked the original boss identity and health,
+the two removed and nine retained actors after 40 frames and absence of
+attacks by either removed actor. All three assisted runs reached success.
+Two CAMPAIGN_HANDOFF runs restored inventory in M07. Sydney reached
+all thirteen destinations on the escort route. Positioning, damage
+assistance and movie completion limit these tests to host diagnostics.
+
+Managed logs include dev367-before-094104, dev367-integrated-094805 and
+dev367-escort-094816. Physical M06 progression remains unverified.
+
 ## Dev317 assisted host runs · 2026-12-18
 
 ### Sydney's escort through M07 load

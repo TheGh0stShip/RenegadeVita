@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev367 · 2026-12-20
+
+Dev367 passed three assisted M06 host reloads, two M07 handoffs,
+nine M01/M02/M07 rechecks, five self-tests and 81 focused checks.
+The build ran 570 primary tests with one skip, 33 supplemental tests
+and 699 ARM steps using the retained dev318 integrated validation log.
+Vita3K installed without launch. [PSTV M13](campaign/M13_READINESS.md)
+returned two verified frames. The original save hash matched afterward.
+
 ## Dev366 · 2026-12-20
 
 Dev366 passed 40 stationary M02 checks, four fresh-process M03

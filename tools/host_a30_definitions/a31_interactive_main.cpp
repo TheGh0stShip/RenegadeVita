@@ -1552,8 +1552,10 @@ int main(int argc, char **argv)
 	const char *chateau = getenv("A31_HOST_M06_CHATEAU");
 	const bool lab_save = chateau && !strcmp(chateau, "lab");
 	const bool m06_escort = chateau && !strcmp(chateau, "escort");
-	const bool m06_reload = lab_save || (chateau && !strcmp(chateau, "boss"));
-	const unsigned m06_save_frame = lab_save ? 4500U : 8800U;
+	const bool m06_appearance = chateau && !strcmp(chateau, "appearance");
+	const bool m06_reload = lab_save || m06_appearance || (chateau && !strcmp(chateau, "boss"));
+	static unsigned m06_save_frame;
+	if (cycle == 1) m06_save_frame = lab_save ? 4500U : 8800U;
 	if (chateau && (stricmp(requested_level_mix, "M06.mix") || campaign_auto ||
 		(m06_reload ? !campaign_resume : (!m06_escort && strcmp(chateau, "1")) || !campaign_handoff))) return 2;
 	const char *evac = getenv("A31_HOST_M07_EVAC");
@@ -1664,6 +1666,7 @@ int main(int argc, char **argv)
 	if (m13_intro_smoke || m01_intro_smoke) return 2;
 #endif
 	if (area && !secure.Configure(area, HostReplayFrameMilliseconds)) return 2;
+	if (m06_appearance && HostReplayFrameMilliseconds != 16) return 2;
 	char level_archive[96] = {};
 	char level_ldd_name[96] = {};
 	snprintf(level_archive, sizeof(level_archive), "Data\\%s", level_mix);
@@ -2830,7 +2833,13 @@ int main(int argc, char **argv)
 					passed = false;
 					break;
 				}
+				if (m06_appearance && save_chateau && !chateau_probe.appearance &&
+					chateau_probe.Status(604) == ObjectiveManager::STATUS_IS_PENDING) {
+					chateau_probe.appearance = complete_frames;
+					m06_save_frame = target_frames = complete_frames + 1U;
+				}
 				if (run_chateau && ((m06_offset && !complete_frames && !chateau_probe.Checkpoint(false, lab_save)) ||
+					(m06_appearance && cycle == 2 && !chateau_probe.Check_Clearance(complete_frames, damage_probe.attacker_id)) ||
 					!chateau_probe.Step(complete_frames + m06_offset, damage_probe.attacker_id, m06_escort))) {
 					Print_Number("m06_failure_frame", complete_frames);
 					passed = false;
@@ -3310,7 +3319,9 @@ int main(int argc, char **argv)
 				passed = passed && complete_frames == target_frames && evac_probe.Checkpoint(rope);
 			} else if (run_evac) passed = passed && evac_probe.Passed(complete_frames + evac_offset);
 			if (run_chateau) passed = passed && (save_chateau ?
-				complete_frames == m06_save_frame && chateau_probe.Checkpoint(true, lab_save) : chateau_probe.Passed());
+				(!m06_appearance || chateau_probe.appearance) && complete_frames == m06_save_frame &&
+				chateau_probe.Checkpoint(true, lab_save) :
+				(!m06_appearance || chateau_probe.clearance_checked) && chateau_probe.Passed());
 			if (drops) {
 				auto *player = CombatManager::Get_The_Star();
 				if (player) player->Remove_Observer(&damage_probe);

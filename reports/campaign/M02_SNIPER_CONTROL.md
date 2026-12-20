@@ -1,7 +1,7 @@
 # M02 midtro: Sniper_Control trace and hand-off audit
 
-Source audit only. Nothing was built, run on the host, or run on a Vita. All
-statements about on-screen result are unverified until a physical test.
+The original source audit is supplemented by the [dev365 host
+comparison](M02_READINESS.md). All on-screen results remain unverified.
 
 ## Call chain (all original code except where marked)
 
@@ -58,9 +58,11 @@ The overlay is the original `SniperHUDClass` (`staging/combat/sniper.cpp`) on
 Timeline (original `Mission02.cpp:843-851`, `:1840`): zone 400193 calls
 `Control_Enable(STAR, false)`, starts timer 9 (1 s) and attaches
 `Test_Cinematic X2K_Midtro.txt`. `Control_Camera` in the cinematic also disables
-star control and the HUD. Timer 9 then teleports the star and calls
-`Control_Enable(STAR, true)` while the midtro still owns the camera.
-`Control_Camera -1` at the end re-enables control and the HUD again.
+star control and the HUD. Timer 9 teleports the star and calls
+`Control_Enable(STAR, true)`. Its duration is measured in zone updates.
+GameObjManager skips frozen objects during Think. Dev365 observed control
+locked throughout the sampled midtro frames and rooftop arrival after
+camera release. `Control_Camera -1` restores control and the HUD.
 
 Findings:
 
@@ -74,13 +76,10 @@ Findings:
   `INPUT_FUNCTION_ZOOM_IN/OUT` when `!Is_Using_Host_Model() && Is_Star_Sniping()`.
   D-pad Up/Down are bound to those functions
   (`a31_gameplay_boundary.cpp:584-587`).
-- **Look stick: leak (fixed).** `Handle_Input` returns early only when star
-  control is disabled. With control re-enabled at 1 s, `Tilt` and `Heading`
-  accumulated from the right stick for the rest of the midtro even though the
-  host camera ignores them. `Heading` is forced back to the star's facing when
-  the host is dropped, but `Tilt` was not, so the player could leave the
-  midtro with a pitched camera (clamped to +/-80 degrees). The original PC
-  code has the same ordering; a mouse is rarely moved for 39 s, a held stick is.
+- **Look stick.** The port skips look input while the host owns the camera,
+  including any interval in which a script enables control before release.
+  This prevents accumulated tilt from changing the view after a cinematic.
+  The assisted M02 runs did not establish an early control unlock.
 
 ## Sniper state after the cinematic
 

@@ -195,6 +195,11 @@ protected:
 	void				Apply_Weapon_Help( void );
 	void				Update_Sniper_Listener_Pos( void );
 	void				Handle_Snap_Shot_Mode( void );
+
+private:
+	// Return state belongs to this camera even when the level is reloaded.
+	StringClass SavedProfileName;
+	float SavedSniperZoom = 0.0f;
 };
 
 

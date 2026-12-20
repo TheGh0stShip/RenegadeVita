@@ -410,12 +410,18 @@ enum	{
 	MICROCHUNKID_SNAP_SHOT_MODE,			
 	MICROCHUNKID_CINEMATIC_SNIPING_ENABLED,				
 	MICROCHUNKID_CINEMATIC_SNIPING_DESIRED_ZOOM,				
+	MICROCHUNKID_RETURN_PROFILE,
+	MICROCHUNKID_RETURN_SNIPER_ZOOM,
 };
 
 //------------------------------------------------------------------------------------
 bool	CCameraClass::Save( ChunkSaveClass & csave )
 {
 	csave.Begin_Chunk( CHUNKID_VARIABLES );
+		if (HostModel != NULL) {
+			WRITE_MICRO_CHUNK_WWSTRING( csave, MICROCHUNKID_RETURN_PROFILE, SavedProfileName );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_RETURN_SNIPER_ZOOM, SavedSniperZoom );
+		}
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_HOST_MODEL,					HostModel );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_ANCHOR_POSITION,			AnchorPosition );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_VALID,					IsValid );
@@ -467,6 +473,9 @@ bool	CCameraClass::Load( ChunkLoadClass &cload )
 	StringClass	current_name;
 	StringClass	last_name;
 	StringClass	default_name;
+	// Legacy saves have no return state. Never borrow it from the last level.
+	SavedProfileName = "";
+	SavedSniperZoom = 0.0f;
 	while (cload.Open_Chunk()) {
 		switch(cload.Cur_Chunk_ID()) {
 
@@ -490,6 +499,8 @@ bool	CCameraClass::Load( ChunkLoadClass &cload )
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_LAST_ANCHOR_POSITION,		LastAnchorPosition );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_LAST_HEADING,				LastHeading );
 						READ_MICRO_CHUNK_WWSTRING( cload, MICROCHUNKID_CURRENT_PROFILE,current_name );
+						READ_MICRO_CHUNK_WWSTRING( cload, MICROCHUNKID_RETURN_PROFILE, SavedProfileName );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_RETURN_SNIPER_ZOOM, SavedSniperZoom );
 						READ_MICRO_CHUNK_WWSTRING( cload, MICROCHUNKID_LAST_PROFILE,	last_name );
 						READ_MICRO_CHUNK_WWSTRING( cload, MICROCHUNKID_DEFAULT_PROFILE,default_name );
 // (gth) don't save and load NearClipPlane and FarClipPlane
@@ -537,6 +548,7 @@ bool	CCameraClass::Load( ChunkLoadClass &cload )
 	}
 
 	if ( HostModel != NULL ) {
+		if (!(SavedSniperZoom >= 0.0f && SavedSniperZoom <= 1.0f)) SavedSniperZoom = 0.0f;
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HostModel);
 
 	}
@@ -557,12 +569,9 @@ void	CCameraClass::Set_Host_Model( RenderObjClass * host )
 {
 	DisableLag = true;
 
-	static	StringClass		SavedProfileName;
-	static	float				SavedSniperZoom = 0.0f;
-
 	// If dropping host
 	if ( HostModel != NULL && host == NULL ) {
-		if ( SavedProfileName.Is_Empty() ) {
+		if ( SavedProfileName.Is_Empty() || !CCameraProfileClass::Find(SavedProfileName) ) {
 			Use_Default_Profile();
 		} else {
 			Use_Profile( SavedProfileName );		// Return to saved profile

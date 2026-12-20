@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "08141a6cf1dd81558ff200922d8a567c3b964901cdcc87d159e4f0e642f11361",
-  "patch_count": 713,
+  "stage_script_sha256": "592d880215d3fb23fdf5aa6e4822cf2fbd032ede084eb91a6a298445fbac9340",
+  "patch_count": 714,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3495,6 +3495,11 @@
       "sha256": "acc62916f79ee97d902caa5f85e3db6b7203f869b21151cd047a28a0999c1d4c"
     },
     {
+      "path": "port/patches/combat-a35-camera-return-state.patch",
+      "stage_directory": "",
+      "sha256": "6a05166fdd91cfacc542e193f8489b2b8c23c185ea6cf7e43d96e97354fa1f24"
+    },
+    {
       "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
       "stage_directory": "",
       "sha256": "2d2fd2f838dc3247c2f137d8e9cdf8ce6fed1b2d6a8e2ee51cb58bbc79311957"
@@ -3570,5 +3575,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "2c537d9aa61f68360d9a51942bac0d69dc224f02ee132d4401b7cb3ecdf1bbd4"
+  "registry_sha256": "69587bbe11f51a125fd9badc6a8f1c1af272683793213d429312599fdb29ec7e"
 }

@@ -1,4 +1,47 @@
-# M02 readiness (source + retail-data evidence)
+# M02 readiness (source, retail data and assisted host evidence)
+
+## Dev365 · 2026-12-19 · Scientist cinematic across process restarts
+
+The previous rooftop checkpoint covered the period after X2K released
+the camera. A new comparison saved during sniper control. In-process
+reload restored the pre-scene zoom of 0.375. Starting a new process with
+the identical save restored zero on camera release. The diagnostic stopped
+at this discrepancy. It did not demonstrate a progression failure.
+
+CCameraClass now owns the previous profile name and zoom for the duration
+of camera control. Two additional optional fields store them only for a
+hosted camera. Older saves use the default profile and zero for missing
+return state. The active cinematic zoom remains a separate field.
+
+| Fixed step | Saved cinematic zoom | Zoom after release | Roof frame after fresh load | Exit frame |
+| --- | ---: | ---: | ---: | ---: |
+| 16 ms | 0.391 | 0.375 | 2225 | 3725 |
+| 33 ms | 0.408 | 0.375 | 1078 | 1805 |
+| 50 ms | 0.425 | 0.375 | 712 | 1193 |
+
+The three new saves and the pre-fix 16 ms save completed the original
+M02 win and reached M03 in separate processes. Each retained inventory,
+health and shield. The pre-fix save returned to zero as expected. All
+nine same-process reloads also passed with leak detection enabled.
+
+Use A31_HOST_M02_ROOFTOP with CAMPAIGN_RESUME and M02.mix. The lock and
+sniper routes seed zoom through camera interpolation before zone entry.
+They save during camera control before and after sniper activation,
+respectively. The existing checkpoint route saves after release. Use
+CAMPAIGN_HANDOFF with cold and a copy of the sniper save at
+user/save/m02route.sav in a new isolated directory. The legacy route
+expects the older sniper save without the optional fields. All routes
+assist proximity and terminal damage. The handoff supplies movie completion.
+No inputs or camera commands are injected during the cinematic.
+
+Local baseline runs dev365-roof-234127 and dev365-cold-234144 both used
+save SHA-256 `a04999a88dea306d6410d51c60f3246c45f8ff75becbd3ca77223fb4a0267bca`.
+Corrected runs dev365-roof-234311 and dev365-cold-234344 used runtime
+`3c28080a9a06679c0671a45683b79f1323b4ec635e268fd37c9c6f665636ccae`.
+The host checks zoom, control and freeze state. Verify profile appearance,
+scope rendering, the complete scientist sequence and ordinary traversal
+on hardware. This forced save does not establish that the retail UI
+allows manual saves during a cinematic.
 
 ## Dev353 · 2026-12-19 · Assisted rooftop and M03 transition
 
@@ -180,9 +223,9 @@ The critical path has these single points of failure:
   draws correctly on the physical Vita is still an open item in KNOWN_GAPS.
   Source trace, input-leak audit and the hand-off fix are in
   `M02_SNIPER_CONTROL.md`.
-- **Input during the midtro:** timer 9 re-enables star control at 1 s while
-  the midtro camera still has control. This is the original ordering; confirm
-  that player input does not leak through during the cinematic.
+- **Input during the midtro:** timer 9 requests one second of zone time.
+  The host observed control locked during the cinematic freeze. Confirm
+  that player input does not leak through on hardware.
 - **Textures:** the M02 texture fallback (`l02_ice`) and the DDS format rows
   are still open gap items.
 - **Stale tests:** the pinned-hash tests in
@@ -197,7 +240,8 @@ The critical path has these single points of failure:
    and grep the log for `A4 slow campaign cinematic command: file=X2`.
 3. Reach zone 400193 (the dam rooftop approach). The midtro should play with
    letterbox, fades and sniper zoom. Afterwards the star should be on the
-   rooftop, 201 done, 205 shown, and the keycard granted at about 25 s.
+   rooftop, 201 done, 205 shown, and the keycard granted about 24 s
+   after reaching the roof in the host comparison.
 4. Fight Mendoza until he runs and is evacuated by the rope cinematic.
 5. Enter end zone 400194. Expect Mission_Complete, then score/intermission,
    then the M03 handoff. Pull the runtime log and any `psp2core-*.psp2dmp`.
@@ -445,10 +489,9 @@ secondaries, and even a pending primary 203, cannot stop the mission ending.
     the star's `KeyRing` are all saved by the engine.
   - M02 has no `Mission_Failed`. Death uses the normal reload or restart, and
     either one restores a consistent state.
-  - Saving mid-midtro (control returns at 1 s, and `Control_Camera -1`
-    arrives at frame 1170) is cinematic and camera persistence that all
-    missions share. It is tracked in `M02_SNIPER_CONTROL.md` and
-    CINEMATIC_PRESENTATION, not here.
+  - The dev365 comparison above covers camera persistence during the
+    midtro. `Control_Camera -1` arrives at frame 1170. See also
+    [Sniper control](M02_SNIPER_CONTROL.md).
 
 ### Deferred
 

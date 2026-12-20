@@ -68,6 +68,14 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev365 M02 cinematic recovery
+
+[M02 fresh-process reloads](M02_READINESS.md) reproduced a lost camera
+zoom that same-process tests missed. Three new saves restored the original
+zoom and one old save used the default. All four reached M03 with inventory
+and vitals preserved. The assisted route still needs a continuous physical
+playthrough with the correct scope, dialogue and control handoff.
+
 ## Dev364 M07 resistance rescue
 
 The old script lost one or both recruits after all three immediate

@@ -1581,8 +1581,10 @@ int main(int argc, char **argv)
 	if (m11_route && (stricmp(requested_level_mix, "M11.mix") ||
 		(m11_reload ? !campaign_resume : strcmp(m11_route, "1") || !campaign_finale))) return 2;
 	const char *rooftop = getenv("A31_HOST_M02_ROOFTOP");
-	const bool rooftop_reload = rooftop && !strcmp(rooftop, "checkpoint");
-	const bool rooftop_archive = rooftop && !strcmp(rooftop, "archive");
+	const bool rooftop_scene = rooftop && (!strcmp(rooftop, "lock") || !strcmp(rooftop, "sniper"));
+	const bool rooftop_reload = rooftop && (rooftop_scene || !strcmp(rooftop, "checkpoint"));
+	const bool rooftop_cold = rooftop && (!strcmp(rooftop, "cold") || !strcmp(rooftop, "legacy"));
+	const bool rooftop_archive = rooftop_cold || (rooftop && !strcmp(rooftop, "archive"));
 	if (rooftop && (stricmp(requested_level_mix, "M02.mix") ||
 		(rooftop_reload ? !campaign_resume || campaign_auto :
 			(!rooftop_archive && strcmp(rooftop, "1")) || !campaign_handoff))) return 2;
@@ -2659,6 +2661,11 @@ int main(int argc, char **argv)
 			static M04MessHallProbe mess_probe;
 			static M02RooftopProbe rooftop_probe;
 			if (run_rooftop && cycle == 1) rooftop_probe = M02RooftopProbe{};
+			if (rooftop_scene) rooftop_probe.scene = rooftop;
+			if (run_rooftop && rooftop_cold) {
+				rooftop_probe.cold = true;
+				rooftop_probe.legacy = !strcmp(rooftop, "legacy");
+			}
 			if (run_rooftop && rooftop_archive && !rooftop_probe.Resume_Dam()) {
 				passed = false;
 				break;

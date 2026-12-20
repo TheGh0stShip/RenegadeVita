@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev365 · 2026-12-19
+
+A fresh process lost the pre-scene zoom despite passing the same
+save in-process. Dev365 stores camera return state in new cinematic
+saves. Nine M02 reloads and four fresh-process M03 handoffs passed,
+plus 12 short map reloads, five self-tests and 59 focused tests with
+Steam data. The canonical development build ran 570 primary tests
+with one skip, 33 supplemental tests and 699 ARM steps using retained
+dev318 integrated validation. Vita3K verified installation without launch.
+
 ## Campaign resource audit · 2026-12-19
 
 Two identical scans of twelve Steam maps found 206 unresolved

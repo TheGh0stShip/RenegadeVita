@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev365 · 2026-12-19
+
+[M02 camera recovery](campaign/M02_READINESS.md) now retains return
+zoom across process restarts. Nine assisted same-process runs and four
+fresh-process handoffs passed, including one older save using default
+zoom. All twelve maps passed short host reloads. Visual fidelity and
+normal physical progression remain open. No device deployment.
+
 The [campaign Beta review](campaign/BETA_READINESS.md) records 206
 unresolved resource pairs after correcting an audit offset. Keep the
 campaign in alpha pending content review and natural hardware progression.

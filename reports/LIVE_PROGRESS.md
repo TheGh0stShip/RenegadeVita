@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev372 · 2026-12-20
+
+Dev372 ARM and Vita3K install verified. All 48 PSTV windows reconciled. 64 focused tests passed. No handheld run.
+
 ## Dev371 · 2026-12-20
 
 64 focused checks passed. ARM 699, Vita3K install verified, PSTV stopped and save matched. All 50 M13 windows reconciled with tools/frame_budget_report.py.

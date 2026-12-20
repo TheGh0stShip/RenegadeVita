@@ -1,0 +1,22 @@
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -56,6 +56,9 @@
+ #include "definitionclassids.h"
+ #include "wwmemlog.h"
+ #include "wwprofile.h"
++#if defined(RENEGADE_VITA_FRAME_PROFILE)
++#include "renegade_vita_frame_profile.h"
++#endif
+ #include "Ini.h"
+ 
+ 
+@@ -737,6 +740,9 @@
+ 	//
+ 	// Create a new sound buffer from the provided file
+ 	//
++#if defined(RENEGADE_VITA_FRAME_PROFILE)
++	RenegadeSoundRequestProfile request(string_id);
++#endif
+ 	bool success = sound_buffer->Load_From_File (file);
+ 	sound_buffer->Set_Filename (string_id);
+ 	WWASSERT (success);

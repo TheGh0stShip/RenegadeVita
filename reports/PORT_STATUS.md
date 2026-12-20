@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev372 · 2026-12-20
+
+PSTV dev372 resolved WWAudio member names and six load phases. File operations dominated late resident loads. See PERFORMANCE_HYPOTHESIS_LEDGER.md.
+
 ## Dev371 · 2026-12-20
 
 Dev371 measured 6000 PSTV M13 frames. Resident sound file operations blocked multiple late frames. Archive member identity remains unresolved. See PERFORMANCE_HYPOTHESIS_LEDGER.md.

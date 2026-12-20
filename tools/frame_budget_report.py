@@ -10,6 +10,7 @@ def summarize(text):
     for line in text.splitlines():
         kind = next((table for tag, table in (
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
+            ("A4 sound-load v2:", sounds),
             ("A3.6 frame-profile: version=2 ", frames),
             ("A3.6 frame-profile-worst:", worst)) if tag in line), None)
         if kind is None:
@@ -21,6 +22,11 @@ def summarize(text):
             raise ValueError("Select one launch before comparing windows")
         if kind is sounds:
             values["name"] = filename
+            if "A4 sound-load v2:" in line:
+                counts, values["source"] = prefix.split(" slow_phases_us=")[1].split(" source=")
+                values["slow_phases_us"] = [int(n) for n in counts.split("/")]
+                if len(values["slow_phases_us"]) != 6 or sum(values["slow_phases_us"]) != values["in_slow_us"]:
+                    raise ValueError(f"Inconsistent slow load phases in window {key}")
         if kind is worst:
             # Nested estimates overlap. Keep the individual labels and never sum them.
             values["inclusive_scope_estimates_us"] = dict(
@@ -65,6 +71,10 @@ def summarize(text):
         "sound_loads": sum(s["calls"] for s in sounds.values()),
         "sound_failures": sum(s["failed"] for s in sounds.values()),
         "sound_inside_slow_frames_us": sum(s["in_slow_us"] for s in sounds.values()),
+        "late_sound_phases_us": {
+            name: sum(s["slow_phases_us"][i] for s in sounds.values())
+            for i, name in enumerate(phases)
+        } if sounds and all("slow_phases_us" in s for s in sounds.values()) else None,
         "largest_sound_per_window": sorted(sounds.values(), key=lambda s: -s["peak_us"]),
         "highest_excess_windows": sorted(budgets.values(), key=lambda b: -b["excess_us"])[:10],
     }

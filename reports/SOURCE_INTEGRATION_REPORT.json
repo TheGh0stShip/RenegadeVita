@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev371",
+  "milestone": "A3.5-dev372",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 717,
-  "mechanically_patched_upstream_files": 768,
+  "patch_count": 718,
+  "mechanically_patched_upstream_files": 769,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1521,6 +1521,7 @@
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
     "patch-target/wwaudio-a35-prime-resident-wave.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-prime-resident-wave.patch/wwaudio/WWAudio.h",
+    "patch-target/wwaudio-a35-profile-member.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-verified-filenames.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-verified-filenames.patch/wwaudio/WWAudio.h",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
@@ -8518,6 +8519,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwaudio/SoundBuffer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a35-profile-member.patch",
+      "stage_directory": "",
+      "sha256": "68f3c815f77a7a9552f2e3efbb338846baceda19b8e65ef38d9f93e028ba4204",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/WWAudio.cpp"
       ]
     },
     {

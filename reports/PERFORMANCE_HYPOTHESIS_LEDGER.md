@@ -1,5 +1,31 @@
 # Performance hypothesis ledger
 
+## Dev372 · separating archive and requested member
+
+The scoped WWAudio request now carries the original string ID through
+the load. Version 2 records both leaf names and every phase total on late
+frames. Nested requests restore their parent. The report still accepts v1,
+where phase totals are unavailable. Compare only completed windows.
+
+Quiet standalone PSTV M13 reached control at 3374. All 48 windows reconciled.
+Of 5760 frames, 257 exceeded 33333 µs, 77 exceeded 50 ms and 23 exceeded
+100 ms. Excess was 10.938 s. Late frames spent 12.062 s simulating and
+7.443 s rendering. Peak inter-frame gap was 2.717 ms. Median/p95/p99
+over the last 120 were 22.449/27.906/29.346 ms. Worst was 1358.910 ms.
+There were ten mixer recoveries and one silent write. Save matched.
+
+All 75 resident loads succeeded. Of 4090625 µs in late frames, open
+accounted for 1956156, allocation 263, read 1756173, lock 11240,
+publication 954 and close 365839. The largest measured loads included
+Mx0_GDITROOPER1_063.wav (648511 µs), Mx0_GDITROOPER2_014.wav (574445 µs),
+stpdrtr7.wav (420068 µs) and Mx0_GDITROOPER3_064.wav (242218 µs).
+Test original localized conversation bytes before touching mixer policy.
+Separate asset and animation stalls remain. This is not an FPS improvement.
+
+Local dev372 PSTV quiet runtime and report SHA-256 digests are
+`f0bdbbb445e6305c262a01e0ac52487731cfca8497c3077f9d93035a1eecbc7e` and
+`b8fa2d35bac76d44b0fdba60b8465c66f964d94909da267e04508b3548f5c901`.
+
 ## Dev371 · attributing missed frames on Vita and PSTV
 
 Standalone M13 on the dedicated PSTV reached control at 3375. All 50

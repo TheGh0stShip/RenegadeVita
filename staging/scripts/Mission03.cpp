@@ -1232,11 +1232,14 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 		last_health = Commands->Get_Health(obj);
 		Check_Health();
 
-		if (damager == Commands->Find_Object (1100002))
+		if (damager && damager == Commands->Find_Object (1100002))
 		{
 			if (++dam_count > 1 && dam_count <= 3)
 			{
-				if (Commands->Get_Health (Commands->Find_Object (300058)) > 0 || Commands->Get_Health (Commands->Find_Object (300058)) > 0)
+				GameObject *first_sam = Commands->Find_Object (300058);
+				GameObject *second_sam = Commands->Find_Object (300059);
+				if ((first_sam && Commands->Get_Health (first_sam) > 0) ||
+					(second_sam && Commands->Get_Health (second_sam) > 0))
 				{
 					int id = Commands->Create_Conversation("M03CON029", 99, 2000, true);
 					Commands->Join_Conversation(NULL, id);
@@ -1261,7 +1264,7 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 	{
 		Commands->Create_Explosion_At_Bone("Ground Explosions Twiddler", obj, "TURRET");
 		
-		if (killer == Commands->Find_Object (1100002))
+		if (killer && killer == Commands->Find_Object (1100002))
 		{
 			int id = Commands->Create_Conversation("M03CON031");
 			Commands->Join_Conversation(NULL, id);
@@ -1274,7 +1277,7 @@ DECLARE_SCRIPT(M03_Gunboat_Controller_RMV, "Receive_Type:int, Receive_Param_For_
 			//Commands->Send_Custom_Event(obj, Commands->Find_Object (1100004), 304, 2);
 		}
 
-		if (killer != Commands->Find_Object (1100002))
+		else
 		{
 			int id = Commands->Create_Conversation("M03CON018");
 			Commands->Join_Conversation(NULL, id);

@@ -1,0 +1,19 @@
+The two shore SAMs are separate M03 targets. Keep the original hit schedule.
+An unowned hit or kill cannot be attributed to a cannon that no longer exists.
+--- a/Mission03.cpp
++++ b/Mission03.cpp
+@@ -1235 +1235 @@
+-		if (damager == Commands->Find_Object (1100002))
++		if (damager && damager == Commands->Find_Object (1100002))
+@@ -1239 +1239,4 @@
+-				if (Commands->Get_Health (Commands->Find_Object (300058)) > 0 || Commands->Get_Health (Commands->Find_Object (300058)) > 0)
++				GameObject *first_sam = Commands->Find_Object (300058);
++				GameObject *second_sam = Commands->Find_Object (300059);
++				if ((first_sam && Commands->Get_Health (first_sam) > 0) ||
++					(second_sam && Commands->Get_Health (second_sam) > 0))
+@@ -1264 +1267 @@
+-		if (killer == Commands->Find_Object (1100002))
++		if (killer && killer == Commands->Find_Object (1100002))
+@@ -1277 +1280 @@
+-		if (killer != Commands->Find_Object (1100002))
++		else

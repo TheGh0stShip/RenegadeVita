@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5eb0c2c56221c120f283612b99d1f534416f891a3d8d49af7f210fe2cb204331",
-  "patch_count": 699,
+  "stage_script_sha256": "a4d70f8bd15eeaf6df006455f0474db36f14941046effeed9a565e9db1f41e4a",
+  "patch_count": 701,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3150,6 +3150,11 @@
       "sha256": "de5a93eded6948d53bf191df947b301bfe41bec31a6730852e263a3e03d0b076"
     },
     {
+      "path": "port/patches/scripts-a39-m03-gunboat-radio.patch",
+      "stage_directory": "scripts",
+      "sha256": "e9dd3aabf39d10327f7dc97fb2af5283705a8654ac7ff1cb10e94bfdb3ac4565"
+    },
+    {
       "path": "port/patches/wwaudio-a39-moving-listeners.patch",
       "stage_directory": "wwaudio",
       "sha256": "0600d01753d56e17353d347649efe5ea94a8aeba2a0641a57be9b112f9b1850f"
@@ -3330,6 +3335,11 @@
       "sha256": "668d5ec10644adda1dae5a3b74b491f929ca28e547748345a2476edf47060061"
     },
     {
+      "path": "port/patches/scripts-a39-m04-prisoner-rally.patch",
+      "stage_directory": "scripts",
+      "sha256": "904ab31762bba3eb45c9fc632860e1abd46554e4803a3bff6c871afa4b6f65dd"
+    },
+    {
       "path": "port/patches/combat-a35-sakura-weapon-lifetime.patch",
       "stage_directory": "",
       "sha256": "8f0f94843f55ac7a14377b8108f68b36fec7b4762ed8529dcce4289f2bffd30d"
@@ -3500,5 +3510,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "424f3aff30fb0ccdab09249fa5519c109e54d463a643b50118d7902eac38e713"
+  "registry_sha256": "4e969894298d6a15f025b6f4386c00ccd9893a0c5b69588735251418ddef3f81"
 }

@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev354 · 2026-12-19
+
+Dev354 passed 92 focused tests, 570 primary tests with one skip,
+33 supplemental checks, 699 ARM steps and Vita3K install hash readback.
+The checkpoint build retained dev318's integrated host log. Fresh
+sanitized runs covered both M03 shore warnings, six assisted withdrawal
+routes, M04 to M05 and M04 checkpoint recovery with combat assistance.
+Three of four runs without return fire ended in player death. No Vita
+deployment or frame-rate claim.
+
 ## Dev353 · 2026-12-19
 
 Dev353 passed 80 focused tests, 699 ARM steps and Vita3K hash readback.

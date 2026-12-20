@@ -79,6 +79,62 @@ def monitored_start(text, variable):
 
 
 class M04ConversationGateTests(unittest.TestCase):
+    def test_prisoner_accepts_one_call_and_keeps_one_rally_timer(self):
+        from tools.test_campaign_and_round_binding import run_cpp
+        src = MISSION04.read_text('latin1').split('DECLARE_SCRIPT(M04_Firefight_Prisoner,', 1)[1]
+        poke = src[src.index('void Poked('):src.index('void Killed(')]
+        custom = src[src.index('void Custom('):src.index('\n};')]
+        run_cpp(r"""
+#include <cassert>
+#include <initializer_list>
+struct GameObject {} prisoner, controller, *STAR = &controller;
+struct Vector3 { Vector3(float,float,float) {} };
+const float RUN = 1.0f;
+struct ActionParamsStruct {
+    int priority;
+    void Set_Basic(void *, int p, int id) { priority = p; assert(id == 100); }
+    void Set_Movement(Vector3,float,float) {}
+};
+struct Recorder {
+    int calls = 0, delayed = 0, refresh = 0, last_priority = 0;
+    bool prompt = false;
+    void Enable_HUD_Pokable_Indicator(GameObject *, bool on) { prompt = on; }
+    int Create_Conversation(const char *,int,int,bool) { return ++calls; }
+    void Join_Conversation(GameObject *,int,bool,bool) {}
+    void Start_Conversation(int,int) {}
+    void Action_Goto(GameObject *,ActionParamsStruct &p) { last_priority = p.priority; }
+    void Set_Innate_Soldier_Home_Location(GameObject *,Vector3,float) {}
+    void Send_Custom_Event(GameObject *from,GameObject *to,int type,int param,int delay) {
+        assert(from == to && !type);
+        if (param == 667) { assert(delay == 2); ++delayed; }
+        else { assert(param == 666 && delay == 1); ++refresh; }
+    }
+} events, *Commands = &events;
+struct Prisoner {
+    bool rallying = false, pokable = false;
+""" + poke + custom + r"""
+};
+int main() {
+    for (bool gather_first : {false,true}) {
+        Prisoner p;
+        events = {};
+        p.Custom(&prisoner,0,1,&controller);
+        assert(events.prompt);
+        p.Poked(&prisoner,STAR);
+        p.Poked(&prisoner,STAR);
+        assert(!events.prompt && events.calls == 1 && events.delayed == 1);
+        assert(!p.pokable && !p.rallying);
+        if (gather_first) p.Custom(&prisoner,0,666,&controller);
+        p.Custom(&prisoner,0,667,&prisoner);
+        assert(events.last_priority == 100 && events.refresh == 1);
+        p.Custom(&prisoner,0,666,&controller);
+        assert(events.refresh == 1);
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh == 2 && events.last_priority == 50);
+    }
+}
+""")
+
     @classmethod
     def setUpClass(cls):
         cls.source = MISSION04.read_text(errors='replace')

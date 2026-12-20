@@ -1,5 +1,27 @@
 # M04 cargo ship readiness
 
+## Dev354 · 2026-12-19
+
+The third prisoner's interaction now consumes the existing saved flag
+before starting dialogue. Repeated use during the two-second delay no
+longer starts duplicate dialogue. A controller gather and delayed run
+order share one one-second refresh chain. The staged callback test
+reproduced duplicate dispatch before correction and covers both orders
+overlapping. No new save fields.
+
+An assisted continuous host run reached mission success at frame 8306
+and entered M05 with the stored pistol. Four assisted checkpoint runs
+restored the save. One completed at frame 6428. Nod minigunners killed
+Havoc at frames 3523, 4677 and 4687 in the others. All four used scripted
+positioning and mission actions without returning fire.
+
+A31_HOST_M04_RESCUE=chain with A31_HOST_M04_RETURN_FIRE=1 now also
+works after verified checkpoint reload. The host probe targets the
+last attacking enemy soldier with lethal damage. It leaves the saved
+player untouched. Three trial runs and the integrated sanitizer rebuild
+passed at 16 ms. This host-only extension followed packaging. It grants
+no Vita combat assistance and does not establish normal playability.
+
 ## Dev316 assisted combat retest · 2026-12-18
 
 The officer diagnostic now uses the engine's extended damage path for

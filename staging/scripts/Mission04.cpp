@@ -9166,6 +9166,7 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 	{
 		if (rallying == false && pokable == true)
 		{
+			pokable = false;
 			Commands->Enable_HUD_Pokable_Indicator ( obj, false );
 			int medlabConversation = Commands->Create_Conversation( "M04_Firefight_POW_Poke_Conversation", 100, 50, false);
 			Commands->Join_Conversation( STAR, medlabConversation, false, true );
@@ -9194,6 +9195,12 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 
 			else if (param == 666)//everybody rally in front of the sub
 			{
+				// Only our own timer renews an existing rally.
+				if (rallying && sender != obj) return;
+				if (pokable) {
+					pokable = false;
+					Commands->Enable_HUD_Pokable_Indicator ( obj, false );
+				}
 				rallying = true;
 				ActionParamsStruct params;
 				Vector3 rally_spot (-8.57f,-0.72f,-9.00f);
@@ -9207,6 +9214,7 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 
 			else if (param == 667)//everybody rally in front of the sub
 			{
+				const bool start_refresh = !rallying;
 				rallying = true;
 				ActionParamsStruct params;
 				Vector3 rally_spot (-8.57f,-0.72f,-9.00f);
@@ -9215,7 +9223,7 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 				Commands->Action_Goto (obj, params);
 				Commands->Set_Innate_Soldier_Home_Location ( obj, rally_spot, 1.0f );
 
-				Commands->Send_Custom_Event( obj, obj, 0, 666, 1 );
+				if (start_refresh) Commands->Send_Custom_Event( obj, obj, 0, 666, 1 );
 			}
 		}
 	}

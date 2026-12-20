@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev354 · 2026-12-19
+
+Dev354 corrects the [M03](campaign/M03_READINESS.md) gunboat's radio
+branch and prevents duplicate [M04](campaign/M04_READINESS.md) rescue
+orders. Both changes passed focused and assisted host checks. The
+[campaign beta criteria](campaign/BETA_READINESS.md) still require
+continuous play on Vita. No device changes or public joins.
+
 ## Dev353 · 2026-12-19
 
 [M02](campaign/M02_READINESS.md) reached M03 from three archived saves

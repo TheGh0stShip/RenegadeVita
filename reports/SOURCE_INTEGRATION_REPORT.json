@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev353",
+  "milestone": "A3.5-dev354",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 699,
-  "mechanically_patched_upstream_files": 750,
+  "patch_count": 701,
+  "mechanically_patched_upstream_files": 752,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1481,8 +1481,10 @@
     "patch-target/scripts-a39-autosave-enum-width.patch/Toolkit_Triggers.cpp",
     "patch-target/scripts-a39-m03-gunboat-navigation.patch/Mission03.cpp",
     "patch-target/scripts-a39-m03-gunboat-orders.patch/Mission03.cpp",
+    "patch-target/scripts-a39-m03-gunboat-radio.patch/Mission03.cpp",
     "patch-target/scripts-a39-m03-gunboat-withdrawal.patch/Mission03.cpp",
     "patch-target/scripts-a39-m03-speaker9-save-id.patch/Mission03.cpp",
+    "patch-target/scripts-a39-m04-prisoner-rally.patch/Mission04.cpp",
     "patch-target/scripts-a39-m05-deadeye-rearm-alive-only.patch/Mission05.cpp",
     "patch-target/scripts-a39-m09-catchup-timer-restart.patch/Mission09.cpp",
     "patch-target/scripts-a39-m09-keycard-single-dist-loop.patch/Mission09.cpp",
@@ -7841,6 +7843,15 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a39-m03-gunboat-radio.patch",
+      "stage_directory": "scripts",
+      "sha256": "e9dd3aabf39d10327f7dc97fb2af5283705a8654ac7ff1cb10e94bfdb3ac4565",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission03.cpp"
+      ]
+    },
+    {
       "path": "port/patches/wwaudio-a39-moving-listeners.patch",
       "stage_directory": "wwaudio",
       "sha256": "0600d01753d56e17353d347649efe5ea94a8aeba2a0641a57be9b112f9b1850f",
@@ -8186,6 +8197,15 @@
         "scripts/Mission09.cpp",
         "scripts/MissionX0.cpp",
         "scripts/Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-m04-prisoner-rally.patch",
+      "stage_directory": "scripts",
+      "sha256": "904ab31762bba3eb45c9fc632860e1abd46554e4803a3bff6c871afa4b6f65dd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission04.cpp"
       ]
     },
     {

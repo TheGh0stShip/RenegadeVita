@@ -1,4 +1,30 @@
 {
+  "dev354_20261219": {
+    "candidate": "A3.5-dev354",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "focused": 92,
+    "host_m03_radio_reloads": 2,
+    "host_m03_assisted_withdrawals": 6,
+    "host_m04_assisted_handoff": true,
+    "host_m04_checkpoint_without_return_fire": {
+      "completed": 1,
+      "player_deaths": 3
+    },
+    "host_m04_checkpoint_with_return_fire": {
+      "trial_passed": 3,
+      "integrated_passed": 1
+    },
+    "self_sha256": "333e23edc84b8a1fff14762e12517c144d86e73c87d05b6629dedd5879756125",
+    "elf_sha256": "1218b5012e53d619e752758226c1af30c074de91d3f664c79eca374f128d4159",
+    "vpk_sha256": "877ff68e79642e36d2602dbcb14f397012f2d8a3ca91c445b2e725a49dc52b3e"
+  },
   "dev353_20261219": {
     "candidate": "A3.5-dev353",
     "physical": "NOT_DEPLOYED",

@@ -1555,7 +1555,7 @@ int main(int argc, char **argv)
 			(!rooftop_archive && strcmp(rooftop, "1")) || !campaign_handoff))) return 2;
 	const bool live_handoff = rooftop || rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
-	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
+	const bool return_fire = rescue_chain && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
 	if (sabotage && (!campaign_resume || campaign_auto || stricmp(level_mix, "M04.mix") ||
 		(strcmp(sabotage, "torpedo") && strcmp(sabotage, "early") &&
@@ -1565,6 +1565,10 @@ int main(int argc, char **argv)
 	const bool routes_m03 = getenv("A31_HOST_M03_ROUTES") != NULL;
 	const bool arrivals_m03 = getenv("A31_HOST_M03_ARRIVALS") != NULL;
 	const char *cannon_mode = getenv("A31_HOST_M03_CANNON");
+	const char *radio_sam = getenv("A31_HOST_M03_RADIO");
+	if (radio_sam && ((!campaign_resume || campaign_auto || stricmp(level_mix, "M03.mix")) ||
+		cannon_mode || routes_m03 || trace_m03 || gunboat_m03 ||
+		(strcmp(radio_sam, "300058") && strcmp(radio_sam, "300059")))) return 2;
 	const bool direct_cannon = cannon_mode && !strcmp(cannon_mode, "direct");
 	const bool save_strike = cannon_mode && !strcmp(cannon_mode, "orca-save");
 	if (cannon_mode && ((!direct_cannon && !save_strike && strcmp(cannon_mode, "orca")) ||
@@ -2493,7 +2497,10 @@ int main(int argc, char **argv)
 				Print("inventory_valid_weapon_restored", passed);
 				break;
 			}
-			if ((run_evac && (!save_evac || rope)) || (run_chateau && !save_chateau) || (return_fire && cycle == 1U) || (((campaign_resume && cycle == 2U) ||
+			// Keep the diagnostic observer out of the saved player. Attach it
+			// during live play or after the original reload has been verified.
+			const bool defend_rescue = return_fire && run_rescue && (rescue_handoff || cycle == 2U);
+			if ((run_evac && (!save_evac || rope)) || (run_chateau && !save_chateau) || defend_rescue || (((campaign_resume && cycle == 2U) ||
 				(live_handoff && cycle == 1U)) && getenv("A31_HOST_RESUME_DAMAGE")))
 				CombatManager::Get_The_Star()->Add_Observer(&damage_probe);
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
@@ -2669,6 +2676,11 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (radio_sam && complete_frames == 60U && !cannon_probe.Radio(cycle, atoi(radio_sam))) {
+					Print("m03_radio_matched", false);
+					passed = false;
+					break;
+				}
 				if (run_rooftop && ((rooftop_reload && cycle == 2 && !complete_frames &&
 					!rooftop_probe.At_Checkpoint()) || !rooftop_probe.Step(complete_frames))) {
 					Print_Number("m02_failure_frame", complete_frames);
@@ -2715,7 +2727,7 @@ int main(int argc, char **argv)
 					break;
 				}
 				const bool second_phase = rescue_handoff && complete_frames >= 1850U;
-				if (return_fire && run_rescue && !rescue_probe.Return_Fire(damage_probe.attacker_id)) {
+				if (defend_rescue && !rescue_probe.Return_Fire(damage_probe.attacker_id)) {
 					Print_Number("m04_return_fire_failure_frame", complete_frames);
 					passed = false;
 					break;

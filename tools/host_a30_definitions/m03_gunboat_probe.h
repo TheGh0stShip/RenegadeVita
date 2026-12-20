@@ -13,6 +13,35 @@ struct M03CannonProbe {
 		return direct ? Hit(1100002) : Hit(300058) && Hit(300059);
 	}
 
+	// One cannon hit on either side of the save exercises the script's
+	// persisted damage counter and the remaining shore SAM lookup together.
+	bool Radio(unsigned cycle, int destroyed) {
+		if (cycle == 1 && !Hit(destroyed)) return false;
+		auto *removed = GameObjManager::Find_ScriptableGameObj(destroyed);
+		auto *remaining = GameObjManager::Find_ScriptableGameObj(destroyed == 300058 ? 300059 : 300058);
+		auto *sam = remaining ? remaining->As_DamageableGameObj() : nullptr;
+		if (!sam || sam->Get_Defense_Object()->Get_Health() <= 0 ||
+			(removed && !removed->Is_Delete_Pending() && (!removed->As_DamageableGameObj() ||
+				removed->As_DamageableGameObj()->Get_Defense_Object()->Get_Health() > 0))) return false;
+		auto *source = GameObjManager::Find_ScriptableGameObj(1100002);
+		auto *gun = source && source->As_PhysicalGameObj() ? source->As_PhysicalGameObj()->As_ArmedGameObj() : nullptr;
+		auto *target = GameObjManager::Find_ScriptableGameObj(1100003);
+		auto *boat = target ? target->As_SmartGameObj() : nullptr;
+		if (!gun || !boat) return false;
+		const float before = boat->Get_Defense_Object()->Get_Health();
+		OffenseObjectClass hit(1.0f, ArmorWarheadManager::Get_Warhead_Type("STEEL"), gun);
+		boat->Apply_Damage_Extended(hit);
+		const float after = boat->Get_Defense_Object()->Get_Health();
+		bool warning = false;
+		for (int i = 0; i < ConversationMgrClass::Get_Active_Conversation_Count(); ++i) {
+			auto *active = ConversationMgrClass::Peek_Active_Conversation_For_Diagnostics(i);
+			if (active && active->Get_Action_ID_For_Diagnostics() == 100029) warning = true;
+		}
+		printf("a31.m03_radio cycle=%u destroyed=%d health=%g/%g warning=%d\n",
+			cycle, destroyed, before, after, warning);
+		return after > 0 && warning == (cycle == 2);
+	}
+
 	bool Hit(int id) {
 		auto *obj = GameObjManager::Find_ScriptableGameObj(id);
 		auto *unit = obj ? obj->As_DamageableGameObj() : nullptr;

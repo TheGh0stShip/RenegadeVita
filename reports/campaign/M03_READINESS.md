@@ -1,5 +1,22 @@
 # M03 readiness: source and retail-data trace
 
+## Dev354 · 2026-12-19
+
+The gunboat damage callback checked SAM 300058 twice. It now checks
+300058 and 300059 independently. A missing cannon cannot match a null
+damage source or killer. The original hit counter and withdrawal logic
+remain intact. Retail M03CON029 and M03CON030 distinguish remaining SAM
+sites from the other warning. The callback test reproduced the wrong
+selection before the patch.
+
+In two sanitized host runs, A31_HOST_M03_RADIO selected one shore SAM
+to destroy before firing the cannon. Each run recorded 700 → 699 health
+without the warning, then 699 → 698 with action 100029 after reload.
+Six separate assisted runs passed the late withdrawal with direct and
+Orca damage at 16, 33 and 50 ms. They used trigger 1100014, health
+refills and supplied damage. Natural early destruction and actual radio
+playback on Vita remain unverified.
+
 ## Dev353 host follow-up · 2026-12-19
 
 M03 route triggers and the initial checkpoint now use elapsed simulation

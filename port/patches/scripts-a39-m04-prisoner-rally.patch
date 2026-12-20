@@ -1,0 +1,21 @@
+Consume the saved interaction flag before starting dialogue. The controller's
+gather order and the delayed player call both lead to the same refresh timer.
+--- a/Mission04.cpp
++++ b/Mission04.cpp
+@@ -9169 +9169,2 @@
++			pokable = false;
+ 			Commands->Enable_HUD_Pokable_Indicator ( obj, false );
+@@ -9197 +9198,7 @@
++				// Only our own timer renews an existing rally.
++				if (rallying && sender != obj) return;
++				if (pokable) {
++					pokable = false;
++					Commands->Enable_HUD_Pokable_Indicator ( obj, false );
++				}
+ 				rallying = true;
+@@ -9210 +9217,2 @@
++				const bool start_refresh = !rallying;
+ 				rallying = true;
+@@ -9218 +9226 @@
+-				Commands->Send_Custom_Event( obj, obj, 0, 666, 1 );
++				if (start_refresh) Commands->Send_Custom_Event( obj, obj, 0, 666, 1 );

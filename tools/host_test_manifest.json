@@ -6,11 +6,11 @@
  "counts": {
   "modules": 327,
   "lanes": {
-   "pure": 185,
+   "pure": 184,
    "retail": 4,
    "artifact": 7,
    "compiled": 45,
-   "sanitizer": 86,
+   "sanitizer": 87,
    "device": 0
   },
   "kinds": {
@@ -20,7 +20,7 @@
    "unittest": 321
   },
   "tags": {
-   "compiles-host-c++": 131,
+   "compiles-host-c++": 132,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 47,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 185,
+   "pure-python": 184,
    "runs-build-script": 2,
-   "sanitizer": 86,
+   "sanitizer": 87,
    "sanitizer-optional": 13,
    "skips-without-retail": 5,
    "tsan": 4,
@@ -1361,12 +1361,16 @@
    "module": "tools.test_m04_conversation_gate_preempt",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
+    "compiles-host-c++",
     "needs-upstream",
-    "pure-python"
+    "sanitizer"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_m08_raveshaw_host_contract.py": {
    "module": "tools.test_m08_raveshaw_host_contract",

@@ -20,6 +20,11 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
   all eleven mission ranks. Movie completion at a provider boundary cannot
   verify a movie on the display. Dev352 passed host death and restart
   checks on all twelve maps. Vita3K installation verifies packaging.
+- Dev354 corrected the [gunboat radio branch](M03_READINESS.md) and
+  [prisoner rally](M04_READINESS.md). Both shore SAM variants passed
+  after host reload. The scripted M04 run reached M05 with assisted
+  combat. Enemy fire killed the player in three of four checkpoint runs
+  without return fire. Track survival separately from save restoration.
 - The decisive missing evidence is a complete natural campaign on one
   identified candidate. A percentage based on map loads would overstate
   readiness. Keep results for each executed sequence and build separately.

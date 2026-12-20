@@ -1,5 +1,29 @@
 # M03 readiness: source and retail-data trace
 
+## Dev353 host follow-up · 2026-12-19
+
+M03 route triggers and the initial checkpoint now use elapsed simulation
+time. The earlier fixed 240 and 600 frame schedule took 12 and 30 seconds
+at 50 ms. The unattended player died on frames 422 and 479, before any
+checkpoint, in the direct and Orca runs. Those failures cannot establish a
+gunboat defect. The corrected driver retains the reference 16 ms schedule,
+entering at 3.84 seconds and saving at 9.6 seconds rounded up to a frame.
+
+With the dev312 route settings plus A31_HOST_M03_ALT_CANNON=1, both
+arrivals and the final idle state passed via 1100000 and 1100014.
+
+| Step | Direct exit distance | Orca exit distance |
+| --- | ---: | ---: |
+| 16 ms | 4.119 | 4.119 |
+| 33 ms | 4.054 | 4.055 |
+| 50 ms | 3.990 | 3.994 |
+
+All distances are within the authored five-unit radius. Direct destruction
+credited 1006. The Orca route left it absent. These runs supply player
+positions, direct target damage and health refills after reload. The
+driver never moved the boat. Earlier destruction, unassisted survival,
+objective parity and physical navigation remain open.
+
 ## Dev313 host sightlines
 
 Before inducing early damage, cast the same projectile ray used by

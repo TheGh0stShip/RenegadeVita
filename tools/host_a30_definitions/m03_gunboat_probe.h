@@ -110,7 +110,7 @@ static bool Enter_M03_Route_Zone(unsigned route)
 	return true;
 }
 
-static bool Check_M03_Route(unsigned route, unsigned frame, float &initial_distance)
+static bool Check_M03_Route(unsigned route, unsigned frame, float &initial_distance, bool entered, bool last)
 {
 	auto *obj = GameObjManager::Find_ScriptableGameObj(1100003);
 	auto *boat = obj ? obj->As_SmartGameObj() : nullptr;
@@ -123,10 +123,10 @@ static bool Check_M03_Route(unsigned route, unsigned frame, float &initial_dista
 		route, frame, pos.X, pos.Y, params.MoveLocation.X, params.MoveLocation.Y, params.MoveSpeed,
 		boat->Get_Action()->Is_Acting(), params.MovePathfind);
 	const float distance = (pos - expected).Length();
-	if (frame == 240U) initial_distance = distance;
+	if (entered) initial_distance = distance;
 	return boat->Get_Action()->Is_Acting() && !params.MovePathfind &&
 		(params.MoveLocation - expected).Length() < 0.01f && params.MoveSpeed > 0 &&
-		(frame != 599U || distance < initial_distance);
+		(!last || distance < initial_distance);
 }
 
 static bool M03_Boat_Arrived(unsigned route, unsigned frame)

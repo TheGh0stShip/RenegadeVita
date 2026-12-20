@@ -1,5 +1,47 @@
 # M02 readiness (source + retail-data evidence)
 
+## Dev353 · 2026-12-19 · Assisted rooftop and M03 transition
+
+The original M02 controller completed objectives 201 and 205. On a
+fresh start the diagnostic placed Havoc in dam zone 400269 and
+applied damage to terminal 1111116. The game retained the terminal
+at 0.10 health, completed 203 and issued key 6. The host then placed
+Havoc in zone 400193. The original cinematic took control, the script
+moved Havoc to the roof and returned control. The diagnostic waited
+for key 1 before placing Havoc in 400194. The original win callback,
+Score and campaign transition selected M03. The host supplied movie
+completion. No victory, objectives, key grants or inventory were injected.
+
+| Fixed simulation step | Roof frame | Exit frame | Exit frame after rooftop reload |
+| --- | ---: | ---: | ---: |
+| 16 ms | 2620 | 4120 | 1499 |
+| 33 ms | 1333 | 2060 | 726 |
+| 50 ms | 922 | 1403 | 480 |
+
+The new checkpoint was written one simulation update after the roof
+observation, with key 6 present, key 1 absent and objective 205 pending.
+The delayed event survived the reload. Each timing had a separate fresh
+handoff and a save/reload run ending at the M02 win.
+
+Copies of the dev326 physical QuickSave B, QuickSave A and Autosave
+carried 9, 8 and 7 weapons respectively into M03 with matching ownership
+and ammunition. Both quicksaves already had key 6. The autosave exercised
+the terminal. M03 advanced 600 frames. The three archived runs and two
+fresh 16 ms routes passed under AddressSanitizer with leak detection.
+The original backup hashes were unchanged.
+
+Use A31_HOST_M02_ROOFTOP=1 with M02.mix CAMPAIGN_HANDOFF for a fresh
+route. Use checkpoint with CAMPAIGN_RESUME to save before the delayed
+keycard grant. Use archive with CAMPAIGN_HANDOFF and a disposable copy
+at user/save/m02route.sav for a pre-rooftop M02 save. Keep all save
+directories isolated.
+
+The earlier static review below predates these host runs. Natural travel,
+the optional Mendoza evacuation, physical presentation, combat survival
+and unassisted M02 completion still require verification.
+
+## Earlier source review
+
 2026-10-07. This is based on host source inspection and a read-only scan of
 retail `M02.mix` (the Vita3K ux0 copy; its hash is in
 `CAMPAIGN_SOURCE_MAP_RECONCILIATION.md`). Nothing was built, Vita3K was not

@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev353 · 2026-12-19
+
+[M02](campaign/M02_READINESS.md) reached M03 from three archived saves
+in assisted host runs. The pending rooftop keycard survived a reload.
+[M03](campaign/M03_READINESS.md) passed both late gunboat withdrawals
+at 16, 33 and 50 ms. These host diagnostics leave normal progression and
+hardware behavior open. The ARM package and Vita3K install verified.
+
 ## Dev352 · 2026-12-19
 
 [Campaign beta assessment](campaign/BETA_READINESS.md) records the

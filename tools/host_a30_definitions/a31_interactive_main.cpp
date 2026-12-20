@@ -241,6 +241,7 @@ static bool Check_C4_View_Cache()
 #include "m09_mobius_probe.h"
 #include "m10_base_probe.h"
 #include "m11_finale_probe.h"
+#include "m02_rooftop_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1546,7 +1547,13 @@ int main(int argc, char **argv)
 	const bool m11_reload = m11_route && !strcmp(m11_route, "checkpoint");
 	if (m11_route && (stricmp(requested_level_mix, "M11.mix") ||
 		(m11_reload ? !campaign_resume : strcmp(m11_route, "1") || !campaign_finale))) return 2;
-	const bool live_handoff = rescue_handoff || town ||
+	const char *rooftop = getenv("A31_HOST_M02_ROOFTOP");
+	const bool rooftop_reload = rooftop && !strcmp(rooftop, "checkpoint");
+	const bool rooftop_archive = rooftop && !strcmp(rooftop, "archive");
+	if (rooftop && (stricmp(requested_level_mix, "M02.mix") ||
+		(rooftop_reload ? !campaign_resume || campaign_auto :
+			(!rooftop_archive && strcmp(rooftop, "1")) || !campaign_handoff))) return 2;
+	const bool live_handoff = rooftop || rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
 	const bool return_fire = rescue_handoff && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
@@ -1709,7 +1716,9 @@ int main(int argc, char **argv)
 		const bool save_m10_base = m10_reload && cycle == 1;
 		const bool run_m11_finale = m11_route && (m11_reload || cycle == 1);
 		const bool save_m11_finale = m11_reload && cycle == 1;
-		const bool observe_campaign = campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
+		const bool run_rooftop = rooftop && (rooftop_reload || cycle == 1);
+		const bool save_rooftop = rooftop_reload && cycle == 1;
+		const bool observe_campaign = run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2145,7 +2154,8 @@ int main(int argc, char **argv)
 			if (level_ldd != NULL) {
 				factory_list.Return_File(level_ldd);
 			}
-			const char *checkpoint = m13_save_replay ? "save\\savegame05.sav" :
+			const char *checkpoint = run_rooftop && rooftop_archive ? "save\\m02route.sav" :
+				m13_save_replay ? "save\\savegame05.sav" :
 				m01_save_replay ? "save\\savegame04.sav" : nullptr;
 			if (checkpoint) {
 				FileClass *file = root_factory.Get_File(checkpoint);
@@ -2153,6 +2163,11 @@ int main(int argc, char **argv)
 				if (file) root_factory.Return_File(file);
 				Print("campaign_checkpoint_present", present);
 				if (!present) { passed = false; break; }
+				if (rooftop_archive) {
+					StringClass map;
+					if (!SaveGameManager::Peek_Map_Name(checkpoint, map) ||
+						stricmp(map, "M02.lsd")) { passed = false; break; }
+				}
 			}
 			Stage("combat_preload");
 			if (observe_campaign) A31_Interactive_Begin_Mission_Completion_Observation();
@@ -2565,8 +2580,19 @@ int main(int argc, char **argv)
 			unsigned arrival_route = 1;
 			unsigned route_refills = 0;
 			const bool follow_boat = arrivals_m03 && cycle == 2U;
+			// Preserve the reference 16 ms route's trigger and save times.
+			const auto route_frame = [](unsigned ms) {
+				return (ms + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds;
+			};
+			const unsigned village_entry = route_frame(3840U);
 			M03CannonProbe cannon_probe;
 			M04SabotageProbe sabotage_probe;
+			static M02RooftopProbe rooftop_probe;
+			if (run_rooftop && cycle == 1) rooftop_probe = M02RooftopProbe{};
+			if (run_rooftop && rooftop_archive && !rooftop_probe.Resume_Dam()) {
+				passed = false;
+				break;
+			}
 			M04RescueProbe rescue_probe;
 			M05CathedralProbe cathedral_probe;
 			static M06ChateauProbe chateau_probe;
@@ -2584,7 +2610,7 @@ int main(int argc, char **argv)
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_m11_finale ?
+			unsigned target_frames = run_rooftop ? 120U + 90000U / HostReplayFrameMilliseconds : run_m11_finale ?
 				(save_m11_finale ? 60000U : 120000U - m11_offset) : run_m10_base ?
 				(save_m10_base ? 224U : (m10_reload ? 2000U - m10_offset : 30000U)) : run_mobius ?
 				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
@@ -2598,6 +2624,7 @@ int main(int argc, char **argv)
 				210U + 10000U / HostReplayFrameMilliseconds :
 				test_cannon ? (follow_boat ? 210000U : 36000U) / HostReplayFrameMilliseconds :
 				follow_boat ? 150000U / HostReplayFrameMilliseconds :
+				routes_m03 ? route_frame(9600U) :
 				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
 				practice_soak ? 3600U : practice_round ? 600U :
@@ -2642,6 +2669,12 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_rooftop && ((rooftop_reload && cycle == 2 && !complete_frames &&
+					!rooftop_probe.At_Checkpoint()) || !rooftop_probe.Step(complete_frames))) {
+					Print_Number("m02_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (run_m11_finale && ((m11_offset && !complete_frames && !m11_finale_probe.Checkpoint(false)) ||
 					!m11_finale_probe.Step(m11_offset + complete_frames, damage_probe.attacker_id))) {
 					Print_Number("m11_failure_frame", m11_offset + complete_frames);
@@ -2723,7 +2756,7 @@ int main(int argc, char **argv)
 					passed = false;
 					break;
 				}
-				if (routes_m03 && !follow_boat && complete_frames == 240U && !Enter_M03_Route_Zone(cycle)) {
+				if (routes_m03 && !follow_boat && complete_frames == village_entry && !Enter_M03_Route_Zone(cycle)) {
 					Print("m03_route_zone_found", false);
 					passed = false;
 					break;
@@ -2761,7 +2794,8 @@ int main(int argc, char **argv)
 				// Finish rendering the win frame and let the campaign consume it.
 				if (save_evac && rope && evac_probe.rope_start)
 					target_frames = evac_probe.rope_start + 45;
-				if (cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
+				if (save_rooftop && rooftop_probe.At_Checkpoint()) target_frames = complete_frames + 1U;
+				if (run_rooftop || cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
 					// M10's probe observes the original completion at the start of the
 					// following frame. Do not stop on the win frame before it can record
@@ -2790,10 +2824,11 @@ int main(int argc, char **argv)
 						break;
 					}
 				}
-				if (routes_m03 && !follow_boat && ((cycle == 2 && complete_frames == 15U) ||
-					complete_frames == 240U || complete_frames == 241U ||
-					complete_frames == 299U || complete_frames == 599U) &&
-					!Check_M03_Route(complete_frames < 240U ? 1U : cycle, complete_frames, route_initial_distance)) {
+				if (routes_m03 && !follow_boat && ((cycle == 2 && complete_frames + 1U == route_frame(256U)) ||
+					complete_frames == village_entry || complete_frames == village_entry + 1U ||
+					complete_frames + 1U == route_frame(4800U) || complete_frames + 1U == target_frames) &&
+					!Check_M03_Route(complete_frames < village_entry ? 1U : cycle, complete_frames, route_initial_distance,
+						complete_frames == village_entry, complete_frames + 1U == target_frames)) {
 					Print("m03_route_order", false);
 					passed = false;
 					break;
@@ -3256,6 +3291,7 @@ int main(int argc, char **argv)
 				passed = save_checkpoint();
 				Print("campaign_resume_written", passed);
 			}
+			if (run_rooftop) passed = (save_rooftop ? rooftop_probe.At_Checkpoint() : rooftop_probe.Passed()) && passed;
 			if (passed && campaign_handoff && cycle == 1U) {
 				Stage("campaign_original_score_movie_level_handoff");
 				SoldierGameObj *star = CombatManager::Get_The_Star();

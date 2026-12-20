@@ -26,9 +26,10 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ## First engineering priorities
 
-1. Protect the first incomplete route. Reproduce M02 from the existing
-   saves on copies. Check objective IDs, inventory, the scientist sequence,
-   transitions and return of control after cutscenes. Verify the M03
+1. Protect the first incomplete route. Three archived M02 saves now
+   transition to M03 in assisted host runs with matching inventories.
+   Verify unassisted travel, combat, the scientist sequence and control
+   after cutscenes on hardware. Verify the M03
    gunboat's early-destruction branch against authored movement before
    changing its destination. Resolve M11 spawner reachability in parallel
    with the source audit.

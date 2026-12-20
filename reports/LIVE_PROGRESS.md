@@ -1,5 +1,12 @@
 # Live engineering progress
 
+## Dev353 · 2026-12-19
+
+Dev353 passed 80 focused tests, 699 ARM steps and Vita3K hash readback.
+Five sanitized M02 runs passed. The host-only M03 timing adjustment
+followed packaging and was linked and tested separately. No Vita change.
+Early cannon reachability and physical progression remain open.
+
 ## Dev352 · 2026-12-19
 
 Dev352 passed 75 focused checks and 699 ARM steps. The Vita3K install

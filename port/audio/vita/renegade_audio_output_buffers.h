@@ -7,16 +7,30 @@
 
 constexpr int kRenegadeAudioYieldMinimumFrames = 768;
 
-// An empty queue cannot afford a thread sleep. On PSTV the next observed
-// API exit was often 1-9 us after a miss. Allow less than one 48 kHz sample
-// interval for the other core to release the lock. Bound a stalled clock too.
+// Only the development mixer supplies the extended budget. Record whether
+// the original cutoff was actually crossed before a successful attempt.
+struct RenegadeLowQueueTrial {
+    bool extended = false;
+    uint32_t elapsed_us = 0;
+};
+
+// No sleeping with a low queue. Bound both elapsed time and attempts in
+// case the clock stalls. The default path retains the original 16 us.
 template<class Clock, class TryLock>
-bool RenegadeRetryLowQueue(Clock now, TryLock try_lock)
+bool RenegadeRetryLowQueue(Clock now, TryLock try_lock, RenegadeLowQueueTrial *trial = nullptr)
 {
     const uint32_t start = now();
-    for (unsigned attempt = 0; attempt < 32; ++attempt) {
-        if (try_lock()) return true;
-        if (static_cast<uint32_t>(now() - start) >= 16U) break;
+    uint32_t elapsed = 0;
+    for (unsigned attempt = 0; attempt < (trial ? 128U : 32U); ++attempt) {
+        if (try_lock()) {
+            if (trial) {
+                trial->extended = elapsed >= 16U || attempt >= 32U;
+                trial->elapsed_us = now() - start;
+            }
+            return true;
+        }
+        elapsed = now() - start;
+        if (elapsed >= (trial ? 96U : 16U)) break;
     }
     return false;
 }
@@ -26,13 +40,15 @@ bool RenegadeRetryLowQueue(Clock now, TryLock try_lock)
 // A failed query retains the silence fallback. A low queue cannot afford
 // a yield, but the owner may have released the mutex during the query.
 template<class Remaining, class Delay, class TryLock, class Clock>
-bool RenegadeRetryAudioLock(Remaining remaining, Delay delay, TryLock try_lock, Clock now)
+bool RenegadeRetryAudioLock(Remaining remaining, Delay delay, TryLock try_lock, Clock now,
+    RenegadeLowQueueTrial *trial = nullptr)
 {
+    if (trial) *trial = {};
     for (unsigned attempt = 0; attempt < 3; ++attempt) {
         const int queued = remaining();
         if (queued < 0) return false;
         if (queued < kRenegadeAudioYieldMinimumFrames)
-            return RenegadeRetryLowQueue(now, try_lock);
+            return RenegadeRetryLowQueue(now, try_lock, trial);
         if (delay(300) < 0) return false;
         if (try_lock()) return true;
     }

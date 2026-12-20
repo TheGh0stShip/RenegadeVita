@@ -1,5 +1,9 @@
 #include "renegade_file_factory.h"
 #include "renegade_load_io.h"
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
+#include "renegade_vita_frame_profile.h"
+#include <psp2/kernel/processmgr.h>
+#endif
 
 #include <limits.h>
 #include <pthread.h>
@@ -630,7 +634,13 @@ int RenegadeRootedFileClass::Open(int rights)
 		if (FILE *stream = Borrow_Archive(LastResolution.physical, ArchiveGeneration)) {
 			const int start = BiasStart, length = BiasLength;
 			clearerr(stream);
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
+			const uint32_t seek_start = sceKernelGetProcessTimeLow();
+#endif
 			if (fseek(stream, start, SEEK_SET) == 0 && ftell(stream) == start) {
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
+				Renegade_Frame_Profile_Archive_Seek(sceKernelGetProcessTimeLow() - seek_start);
+#endif
 				// Attach resets the physical name, buffer and bias. Restore
 				// all three without a second size probe or a second setvbuf.
 				BufferedFileClass::Attach(stream, rights);

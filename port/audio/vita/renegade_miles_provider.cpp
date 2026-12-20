@@ -1156,16 +1156,22 @@ void *Output_Thread(void *)
 		if (!locked && g_audio_port >= 0) {
 			static_assert(kOutputRate == 48000, "Retry margin assumes a 48 kHz port");
 			int queued = -1;
+			RenegadeLowQueueTrial *trial = nullptr;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			RenegadeLowQueueTrial measurement;
+			trial = &measurement;
 			const uint32_t retry_start = sceKernelGetProcessTimeLow();
 #endif
 			locked = RenegadeRetryAudioLock(
 				[&queued] { return queued = sceAudioOutGetRestSample(g_audio_port); },
 				[](unsigned us) { return sceKernelDelayThread(us); },
 				[] { return pthread_mutex_trylock(&g_mutex) == 0; },
-				[] { return sceKernelGetProcessTimeLow(); });
+				[] { return sceKernelGetProcessTimeLow(); }, trial);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			if (!locked) Record_Mix_Miss(retry_start, sceKernelGetProcessTimeLow(), queued);
+			if (locked && measurement.extended) ++g_stats.output_lock_extended_recoveries;
+			if (locked && measurement.elapsed_us > g_stats.output_lock_recovery_peak_us)
+				g_stats.output_lock_recovery_peak_us = measurement.elapsed_us;
 #endif
 			if (locked) {
 				++g_stats.output_lock_recovered_buffers;

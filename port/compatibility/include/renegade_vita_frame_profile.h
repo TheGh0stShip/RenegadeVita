@@ -58,6 +58,8 @@ private:
 	const char *previous;
 };
 
+// A successful idle-stream reposition is included in the Open interval.
+void Renegade_Frame_Profile_Archive_Seek(uint32_t elapsed_us);
 class RenegadeSoundLoadProfile {
 public:
 	enum Phase { Open, Allocate, Read, Lock, Publish, Close, Count };
@@ -68,6 +70,7 @@ private:
 	bool active;
 	uint32_t last;
 	uint32_t elapsed[Count];
+	uint32_t seeks, seek_us;
 };
 
 class RenegadeVitaFrameProfileScope {

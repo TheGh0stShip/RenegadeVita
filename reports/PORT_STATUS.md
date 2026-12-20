@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev375 · 2026-12-20
+
+PSTV M13 recorded 2.715 s in reused archive positioning during slow frames. No silent mixer writes at 5160, but 20 frames over 100 ms. No speedup established. One standalone PSTV M01 run passed aircraft cleanup and produced three post-HUD beach images. Campaign progression, handheld behavior and retail comparison remain open. See PERFORMANCE_HYPOTHESIS_LEDGER.md and campaign/M01_READINESS.md.
+
 ## Dev374 · 2026-12-20
 
 Dev374 development campaign archive reuse reduced long stalls on two quiet PSTV M13 runs. Shorter misses were mixed and silent writes rose. No release or handheld acceptance. See PERFORMANCE_HYPOTHESIS_LEDGER.md.

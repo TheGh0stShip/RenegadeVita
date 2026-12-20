@@ -72,6 +72,9 @@ def summarize(text, first_windows=None, launch=None):
                     or s["peak_us"] > s["frame_us"] or s["in_slow_us"] > s["total_us"]):
                 raise ValueError(f"Sound timing mismatch in window {i}")
             s["largest_phase"] = max(phases, key=s.get)
+            if "seeks" in s and (s["seek_us"] > s["open_us"]
+                    or s["slow_seek_us"] > s["slow_phases_us"][0]):
+                raise ValueError(f"Seek time exceeds open phase in window {i}")
         b["worst_frame"] = i*120 + b["worst_index"] + 1
         if i in worst:
             if (worst[i]["frame_index"] != b["worst_index"]
@@ -97,6 +100,10 @@ def summarize(text, first_windows=None, launch=None):
         "sound_loads": sum(s["calls"] for s in sounds.values()),
         "sound_failures": sum(s["failed"] for s in sounds.values()),
         "sound_inside_slow_frames_us": sum(s["in_slow_us"] for s in sounds.values()),
+        "late_sound_reuse": {
+            "seeks": sum(s["slow_seeks"] for s in sounds.values()),
+            "seek_us_inside_open": sum(s["slow_seek_us"] for s in sounds.values()),
+        } if sounds and all("slow_seek_us" in s for s in sounds.values()) else None,
         "late_sound_phases_us": {
             name: sum(s["slow_phases_us"][i] for s in sounds.values())
             for i, name in enumerate(phases)

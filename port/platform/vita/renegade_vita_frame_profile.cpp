@@ -69,6 +69,8 @@ uint32_t g_frame_timed = 0U;
 uint32_t g_total_windows = 0U;
 
 struct SoundLoads {
+	uint32_t peak_seeks, peak_seek_us, slow_seeks;
+	uint64_t slow_seek_us;
 	unsigned calls, failures, peak_us, peak_bytes, frame, frame_us;
 	uint64_t total_us, in_missed_frames_us;
 	uint32_t phases[RenegadeSoundLoadProfile::Count];
@@ -76,6 +78,7 @@ struct SoundLoads {
 	char name[80], source[80];
 };
 const char *g_requested_sound = nullptr;
+uint32_t g_archive_seeks = 0, g_archive_seek_us = 0;
 SoundLoads g_frame_loads{}, g_window_loads{};
 bool g_inside_frame = false;
 
@@ -97,6 +100,8 @@ void Commit_Sound_Loads(uint32_t duration)
 	if (!w.calls || f.peak_us > w.peak_us) {
 		w.peak_us = f.peak_us;
 		w.peak_bytes = f.peak_bytes;
+		w.peak_seeks = f.peak_seeks;
+		w.peak_seek_us = f.peak_seek_us;
 		w.frame = g_total_windows * kWindowFrames + g_window_frames + 1U;
 		w.frame_us = duration;
 		memcpy(w.phases, f.phases, sizeof(w.phases));
@@ -108,6 +113,8 @@ void Commit_Sound_Loads(uint32_t duration)
 	w.total_us += f.total_us;
 	if (duration > 33333U) {
 		w.in_missed_frames_us += f.total_us;
+		w.slow_seeks += f.slow_seeks;
+		w.slow_seek_us += f.slow_seek_us;
 		for (unsigned i = 0; i < RenegadeSoundLoadProfile::Count; ++i)
 			w.slow_phases[i] += f.slow_phases[i];
 	}
@@ -261,11 +268,12 @@ void Report_Window()
 	const auto &w = g_window_loads;
 	if (w.calls) {
 		const auto *s = w.slow_phases;
-		A30_Vita_Log("A4 sound-load v2: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u bytes=%u open_us=%u alloc_us=%u read_us=%u lock_us=%u publish_us=%u close_us=%u slow_phases_us=%llu/%llu/%llu/%llu/%llu/%llu source=%s name=%s\n",
+		A30_Vita_Log("A4 sound-load v2: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u bytes=%u open_us=%u alloc_us=%u read_us=%u lock_us=%u publish_us=%u close_us=%u seeks=%u seek_us=%u slow_seeks=%u slow_seek_us=%llu slow_phases_us=%llu/%llu/%llu/%llu/%llu/%llu source=%s name=%s\n",
 			g_total_windows, w.calls, w.failures, static_cast<unsigned long long>(w.total_us),
 			static_cast<unsigned long long>(w.in_missed_frames_us), w.frame, w.frame_us,
 			w.peak_us, w.peak_bytes, w.phases[0], w.phases[1], w.phases[2],
 			w.phases[3], w.phases[4], w.phases[5],
+			w.peak_seeks, w.peak_seek_us, w.slow_seeks, static_cast<unsigned long long>(w.slow_seek_us),
 			static_cast<unsigned long long>(s[0]), static_cast<unsigned long long>(s[1]),
 			static_cast<unsigned long long>(s[2]), static_cast<unsigned long long>(s[3]),
 			static_cast<unsigned long long>(s[4]), static_cast<unsigned long long>(s[5]),
@@ -533,10 +541,21 @@ RenegadeSoundRequestProfile::~RenegadeSoundRequestProfile()
 	if (active) g_requested_sound = previous;
 }
 
+void Renegade_Frame_Profile_Archive_Seek(uint32_t elapsed_us)
+{
+	if (!g_renegade_frame_profile_active || !On_Profiled_Thread() || !g_inside_frame) return;
+	++g_archive_seeks;
+	g_archive_seek_us += elapsed_us;
+}
+
 RenegadeSoundLoadProfile::RenegadeSoundLoadProfile()
 	: active(g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame)
 {
-	if (active) last = Read_Clock_Us();
+	if (active) {
+		seeks = g_archive_seeks;
+		seek_us = g_archive_seek_us;
+		last = Read_Clock_Us();
+	}
 }
 
 void RenegadeSoundLoadProfile::Mark(Phase phase)
@@ -544,6 +563,10 @@ void RenegadeSoundLoadProfile::Mark(Phase phase)
 	if (!active) return;
 	const uint32_t now = Read_Clock_Us();
 	elapsed[phase] = now - last;
+	if (phase == Open) {
+		seeks = g_archive_seeks - seeks;
+		seek_us = g_archive_seek_us - seek_us;
+	}
 	last = now;
 }
 
@@ -557,9 +580,13 @@ void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 	++f.calls;
 	if (!ok) ++f.failures;
 	f.total_us += total;
+	f.slow_seeks += seeks;
+	f.slow_seek_us += seek_us;
 	for (unsigned i = 0; i < Count; ++i) f.slow_phases[i] += elapsed[i];
 	if (f.calls > 1 && total <= f.peak_us) return;
 	f.peak_us = total;
+	f.peak_seeks = seeks;
+	f.peak_seek_us = seek_us;
 	f.peak_bytes = bytes > 0 ? static_cast<unsigned>(bytes) : 0;
 	memcpy(f.phases, elapsed, sizeof(elapsed));
 	auto copy_leaf = [](char (&out)[80], const char *value) {

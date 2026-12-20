@@ -1,5 +1,32 @@
 # Performance hypothesis ledger
 
+## Dev375 · archive position and mixer contention
+
+The quiet PSTV M13 procedure below ran for 165 seconds. Control started
+at frame 3405. Position and counts matched at 5160. Of 90 resident loads
+none failed. The cache recorded 242 hits, two misses and no rejections.
+The last 120 frames measured 23.109 / 29.333 / 30.616 ms median / p95 /
+p99. Worst across the run was 857.739 ms. 234 / 76 / 20 frames exceeded
+33.333 / 50 / 100 ms. Excess reached 7.545 s, worse than both dev374
+runs. Late simulation and rendering took 8.289 and 7.055 s respectively.
+Sampled heap peaked at 48,770,480 bytes and PCM at 4,745,188 bytes.
+
+Slow frames spent 3.806092 s loading resident sounds. Of 2,715,863 µs
+opening files, 67 reused stream fseek/ftell pairs took 2,715,039 µs.
+Reads took 1,085,881 µs separately. M00TFEA_008IN_NEMG_SND.WAV spent
+576,513 µs repositioning out of 583,753 µs total. The timer includes
+waiting and preemption. It cannot separate storage from scheduling.
+Test positional reads against the same member bytes and offsets, measuring
+total load and frame time in case the same wait moves into read.
+
+The development mixer trial permits at most 128 low-queue attempts
+with a 96 µs clock threshold. One of nine recoveries exceeded the old
+limit, peak 91 µs. 6,489 writes, zero failed or silent at 5160 versus
+four and two silent on dev374. More retries can compete with simulation.
+Keep experimental pending repeats and listening checks. No FPS or audible
+quality claim. Evidence in build/dev375-ci/pstv/comparison.json and
+quiet/runtime.log. No screenshots taken in this benchmark.
+
 ## Dev374 · exclusive reuse of idle retail streams
 
 Dev373 showed archive opening and closing blocking the game thread.

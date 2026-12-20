@@ -1,4 +1,21 @@
-# M01 readiness (source/data evidence only)
+# M01 readiness
+
+## Dev375 · 2026-12-20 · Standalone PSTV beach
+
+One standalone M01.mix launch passed the historical dev197 stop point.
+X1C_Intro.txt dispatched both explosion sounds at 4.049 s and object
+cleanup at 12.006 s. The recorder reached 9,360 frames. Post-HUD images
+at 4204, 5131 and 5853 show the beach, sky, cliff, pistol in different
+poses, radar, health and ammunition. No retail comparison or audible
+verification. This did not test M13 transition, movement or objectives.
+
+Before remote captures, the first 2,880 frames missed 33.333 ms 129
+times, including ten over 100 ms. Frame 8 took 1.253 s. Slow frames spent
+494.490 ms repositioning streams and 724.121 ms reading sounds. No load
+failures in 62 requests. Reproduce with tools/frame_budget_report.py
+on build/dev375-ci/pstv/m01/runtime.log using --launch 2 --first-windows 24.
+The later series/manifest.json identifies a sparse 960×544 APNG without
+audio. Capture writes affect timing. Original save hash verified after exit.
 
 ## Dev363 · 2026-12-19 · Checkpoint immediately after opening the pen
 
@@ -274,7 +291,7 @@ on the primary path.
 
 1. M01 intro/beach freeze. KNOWN_GAPS/PORT_STATUS report a native freeze
    during the M01 intro aircraft sequence (issue #1 PSTV; "M01 beach freeze").
-   It is still unresolved, and source audit cannot close it.
+   Dev375 passed this point once on PSTV. Repeat and transition runs remain open.
    Retained-log boundary (read-only, 2026-10-07): the Dev197 PSTV log
    (`build/device-evidence/a35-dev197-pstv-20260927/a35-dev197-m01-freeze-runtime.log`)
    and the Dev197 Vita3K log

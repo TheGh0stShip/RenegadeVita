@@ -86,6 +86,23 @@ int main() {
         assert(acquired == (release < 16U));
         assert(attempts == std::min(release + 1U, 16U));
     }
+    for (unsigned release : {0U,15U,16U,70U,95U,96U,311U}) {
+        RenegadeLowQueueTrial trial;
+        unsigned attempts = 0;
+        uint32_t tick = UINT32_MAX - 10U;
+        const bool acquired = RenegadeRetryAudioLock([] { return 0; },
+            [](unsigned) { assert(false); return -1; },
+            [&] { return attempts++ == release; }, [&] { return tick++; }, &trial);
+        assert(acquired == (release < 96U));
+        assert(trial.extended == (acquired && release >= 16U));
+        assert(trial.elapsed_us == (acquired ? release+1U : 0U));
+        assert(attempts == std::min(release+1U,96U));
+    }
+    RenegadeLowQueueTrial frozen;
+    unsigned tries = 0;
+    assert(!RenegadeRetryAudioLock([] { return 767; }, [](unsigned) { return -1; },
+        [&] { ++tries; return false; }, [] { return 0U; }, &frozen));
+    assert(tries == 128U);
     // Both producer and consumer wrap; final hardware block is partial/padded.
     for (size_t offset : {0U,1U,2047U,6999U}) {
         g_audio_ring.assign(7000,0);

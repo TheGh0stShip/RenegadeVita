@@ -263,7 +263,10 @@ int main(int argc, char **argv)
     // A discarded iteration and a load outside a frame must not leak in.
     auto load = [](unsigned read, bool ok) {
         RenegadeSoundLoadProfile p;
-        Work(2); p.Mark(RenegadeSoundLoadProfile::Open);
+        Work(2);
+        if (ok) Renegade_Frame_Profile_Archive_Seek(2);
+        p.Mark(RenegadeSoundLoadProfile::Open);
+        Renegade_Frame_Profile_Archive_Seek(99); // outside the open interval
         Work(3); p.Mark(RenegadeSoundLoadProfile::Allocate);
         Work(read); p.Mark(RenegadeSoundLoadProfile::Read);
         Work(7); p.Mark(RenegadeSoundLoadProfile::Lock);
@@ -447,6 +450,10 @@ int main() {
             self.assertEqual(data["largest_sound_per_window"][0]["largest_phase"], "read_us")
             self.assertEqual(data["highest_excess_windows"][0]["sound_peak_same_frame"], "member.wav")
             self.assertEqual(data["late_sound_phases_us"]["read_us"], 40064)
+            self.assertEqual(data["late_sound_reuse"], dict(seeks=2, seek_us_inside_open=4))
+            self.assertEqual(data["largest_sound_per_window"][0]["seek_us"], 2)
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("seek_us=2 ", "seek_us=3 "))
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("peak_us=40036", "peak_us=40037"))
             with self.assertRaises(ValueError):

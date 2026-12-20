@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev375 · 2026-12-20
+
+Dev375 passed 35 focused tests, 571 primary with one skip, 33 supplemental and the deferred engine fixture separately. ARM 699 steps and Vita3K install hash verified without emulator launch. PSTV quiet M13 and standalone M01 captures retrieved. Original save hash matched and temporary capture marker removed. Next compare end-to-end archive access on identical offsets.
+
 ## Dev374 · 2026-12-20
 
 ARM 699, title-only Vita3K install verified. 23 focused checks passed. The separately enabled engine fixture passed all 16 tests. PSTV stopped after two M13 runs. Both save checks matched.

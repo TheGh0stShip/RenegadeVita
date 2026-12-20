@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5dfbccaa8f6ecac4625c78df49c19d54f2c7f8bd598f05e626135f0e55e07c74",
-  "patch_count": 711,
+  "stage_script_sha256": "f37ab7a7b5dc2851283d3aa3189b9e4b02c84dcca1cc47b00d6fac23dcaba096",
+  "patch_count": 712,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3485,6 +3485,11 @@
       "sha256": "6d3a57ca5a6ac95166ac5ce1e2cc17d14573ba08bfe24828e5019db495493277"
     },
     {
+      "path": "port/patches/scripts-a35-m01-restore-gate-signal.patch",
+      "stage_directory": "",
+      "sha256": "c743722ebc1767d2105e77c6af875dd343ee95f1be511c1925e46afe77667483"
+    },
+    {
       "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
       "stage_directory": "",
       "sha256": "2d2fd2f838dc3247c2f137d8e9cdf8ce6fed1b2d6a8e2ee51cb58bbc79311957"
@@ -3560,5 +3565,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "e7b5e5d677dfb669a9bc80598dabeddfb2cf317d4175d43f0359b70e8d9b2292"
+  "registry_sha256": "33ea0a05e44c19561767450c0c427430647f389640edb0f204d36c65c7a5be25"
 }

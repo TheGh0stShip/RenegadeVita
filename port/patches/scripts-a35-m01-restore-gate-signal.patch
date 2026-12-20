@@ -1,0 +1,42 @@
+--- a/scripts/Mission01.cpp
++++ b/scripts/Mission01.cpp
+@@ -51,0 +52 @@
++#define M01_RESTORE_GATE_SIGNAL_JDG 438004
+@@ -87,0 +89,3 @@
++	// Deliberately transient. A restored controller has no pending WWAudio
++	// single-shot queue, even when its original gate timer was saved.
++	bool gate_signal_live = false;
+@@ -277,0 +282,10 @@
++	void Signal_Detention_Pen(GameObject *obj)
++	{
++		gate_signal_live = true;
++		Commands->Create_Logical_Sound(obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG,
++			Vector3(-315.383f, 572.805f, 27.623f), 50.0f);
++		// A save can interrupt the four-listener batches. Keep a short
++		// persisted recovery window, including if saved again after replay.
++		Commands->Send_Custom_Event(obj, obj, 0, M01_RESTORE_GATE_SIGNAL_JDG, 2.0f);
++	}
++
+@@ -1412,0 +1427,10 @@
++				case M01_RESTORE_GATE_SIGNAL_JDG:
++					if (!gate_signal_live && gate_objective_done && prisoners_are_freed &&
++						commcenter_sam_destroyed && !commcenter_sam_objective_active &&
++						!final_conv_played && !Commands->Find_Object(M01_COMMCENTER_SAM_JDG))
++					{
++						A30_Vita_Log("A4 M01 restored interrupted detention gate signal\n");
++						Signal_Detention_Pen(obj);
++					}
++					break;
++
+@@ -1450 +1474 @@
+-								Commands->Create_Logical_Sound ( obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG, Vector3 (-315.383f, 572.805f, 27.623f), 50.0f );
++								Signal_Detention_Pen(obj);
+@@ -1560 +1584 @@
+-							Commands->Create_Logical_Sound ( obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG, Vector3 (-315.383f, 572.805f, 27.623f), 50.0f );
++							Signal_Detention_Pen(obj);
+@@ -14388 +14412 @@
+-		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG)
++		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG && !sam_is_destroyed)
+@@ -14701 +14725 @@
+-		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG )
++		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG && !sam_is_destroyed)

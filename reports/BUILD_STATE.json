@@ -1,4 +1,29 @@
 {
+  "dev363_20261219": {
+    "candidate": "A3.5-dev363",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "focused": 60,
+    "host_selftests": 5,
+    "host_m01_routes": 7,
+    "host_m01_steps_ms": [
+      16,
+      33,
+      50
+    ],
+    "host_m01_runs": 21,
+    "host_m01_gate_reloads_passed": 3,
+    "host_m01_expected_failures_observed": 6,
+    "self_sha256": "2581813e55c109ceaa88d11032c0694571c4f79ac65140f4d6333574e2e12175",
+    "elf_sha256": "adcf5ff84254e547496aa7556b6bef6cc7913107e2336d0e1cfb9c9e465f78ba",
+    "vpk_sha256": "c042d09e11bebc003153f50653ea9ac775101cf6cc0c899a85d8fc3f5b784f4d"
+  },
   "dev362_20261219": {
     "candidate": "A3.5-dev362",
     "physical": "NOT_DEPLOYED",

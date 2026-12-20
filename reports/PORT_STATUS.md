@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev363 · 2026-12-19
+
+[M01 detention](campaign/M01_READINESS.md) now recovers a logical
+gate signal interrupted by saving. In 21 assisted sanitizer runs, all
+three immediate gate reloads finished and all six prisoner deaths
+produced the original mission failure. Previously stranded saves lack
+the recovery timer. Physical acceptance and the separate Hand of Nod
+escort investigation remain open. Vita3K verified installation without launch.
+
 ## Dev362 · 2026-12-19
 
 [M03 vehicle sound preparation](campaign/M03_VEHICLE_AUDIO.md)

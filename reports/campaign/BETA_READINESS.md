@@ -36,6 +36,14 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev363 M01 save recovery
+
+[Detention gate testing](M01_READINESS.md) reproduced a mission stall
+when a save interrupted delivery of a logical sound to the prisoners.
+The corrected controller passed 21 assisted host cases. Keep a physical
+save immediately after gate activation on the campaign checklist.
+The unrelated Hand of Nod escort control file remains unresolved.
+
 ## Dev362 first-use vehicle sounds
 
 Three [M02 to M03 transitions](M03_VEHICLE_AUDIO.md) preserved inventory

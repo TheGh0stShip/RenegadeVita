@@ -244,6 +244,7 @@ static bool Check_C4_View_Cache()
 #include "m10_base_probe.h"
 #include "m11_finale_probe.h"
 #include "m02_rooftop_probe.h"
+#include "m01_detention_probe.h"
 static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
@@ -1564,7 +1565,13 @@ int main(int argc, char **argv)
 	if (rooftop && (stricmp(requested_level_mix, "M02.mix") ||
 		(rooftop_reload ? !campaign_resume || campaign_auto :
 			(!rooftop_archive && strcmp(rooftop, "1")) || !campaign_handoff))) return 2;
-	const bool live_handoff = rooftop || rescue_handoff || town ||
+	const char *pen = getenv("A31_HOST_M01_PEN");
+	const bool pen_handoff = pen && !strcmp(pen, "handoff");
+	if (pen && (stricmp(requested_level_mix, "M01.mix") || campaign_auto ||
+		(pen_handoff ? !campaign_handoff : !campaign_resume ||
+			(strcmp(pen, "terminal") && strcmp(pen, "sam") && strcmp(pen, "gate") &&
+			 strcmp(pen, "finale") && strcmp(pen, "soldier") && strcmp(pen, "civilian"))))) return 2;
+	const bool live_handoff = pen_handoff || rooftop || rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
 	const bool return_fire = rescue_chain && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
@@ -1734,7 +1741,8 @@ int main(int argc, char **argv)
 		const bool save_m11_finale = m11_reload && cycle == 1;
 		const bool run_rooftop = rooftop && (rooftop_reload || cycle == 1);
 		const bool save_rooftop = rooftop_reload && cycle == 1;
-		const bool observe_campaign = run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
+		const bool run_pen = pen && (cycle == 1 || !pen_handoff);
+		const bool observe_campaign = run_pen || run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2652,7 +2660,12 @@ int main(int argc, char **argv)
 			const unsigned m06_offset = m06_reload && cycle == 2 ? m06_save_frame : 0U;
 			const bool test_cannon = cannon_mode && cycle == 2U;
 			// Wait for the missile briefing to enable the racks before using them.
-			unsigned target_frames = run_rooftop ? 120U + 90000U / HostReplayFrameMilliseconds : run_m11_finale ?
+			M01DetentionProbe detention;
+			detention.route = pen;
+			detention.step = HostReplayFrameMilliseconds;
+			const bool save_pen = run_pen && campaign_resume && cycle == 1;
+			unsigned target_frames = run_pen ? (save_pen ? detention.SaveFrame() : detention.Frame(90000)) :
+				run_rooftop ? 120U + 90000U / HostReplayFrameMilliseconds : run_m11_finale ?
 				(save_m11_finale ? 60000U : 120000U - m11_offset) : run_m10_base ?
 				(save_m10_base ? 224U : (m10_reload ? 2000U - m10_offset : 30000U)) : run_mobius ?
 				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
@@ -2711,6 +2724,11 @@ int main(int argc, char **argv)
 			bool first_frame_geometry = false;
 			for (; complete_frames < target_frames; ++complete_frames) {
 				damage_probe.frame = complete_frames + 1U;
+				if (run_pen && !detention.Step(cycle, complete_frames)) {
+					Print_Number("m01_pen_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (mess && !mess_probe.Step(cycle, complete_frames)) {
 					Print_Number("m04_mess_failure_frame", complete_frames);
 					passed = false;
@@ -2857,7 +2875,7 @@ int main(int argc, char **argv)
 				if (save_evac && rope && evac_probe.rope_start)
 					target_frames = evac_probe.rope_start + 45;
 				if (save_rooftop && rooftop_probe.At_Checkpoint()) target_frames = complete_frames + 1U;
-				if (run_rooftop || cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
+				if (run_pen || run_rooftop || cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
 					// M10's probe observes the original completion at the start of the
 					// following frame. Do not stop on the win frame before it can record
@@ -3363,6 +3381,7 @@ int main(int argc, char **argv)
 				CombatManager::Get_Scene() != NULL &&
 				CombatManager::Get_Camera() != NULL &&
 				campaign_player_outcome_valid;
+			if (run_pen) passed = detention.Check(save_pen) && passed;
 			if (passed && campaign_resume && !campaign_auto && cycle == 1U) {
 				passed = (!mess || mess_probe.Checkpoint()) && save_checkpoint();
 				Print("campaign_resume_written", passed);

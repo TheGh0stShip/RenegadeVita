@@ -49,6 +49,7 @@ extern int A30_Vita_Log(const char *format, ...);
 #define M01_A38_OPEN_GATE_OBJECTIVE_FALLBACK_JDG	438002
 // Fallback for the turrets secondary objective (see its controller case).
 #define M01_A38_TURRETS_OBJECTIVE_FALLBACK_JDG		438003
+#define M01_RESTORE_GATE_SIGNAL_JDG 438004
 
 DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 {
@@ -85,6 +86,9 @@ DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 	bool players_first_time_by_commcenter;
 	bool first_time_at_barn;
 	bool gate_objective_done;
+	// Deliberately transient. A restored controller has no pending WWAudio
+	// single-shot queue, even when its original gate timer was saved.
+	bool gate_signal_live = false;
 	bool church_guard_is_dead;
 	bool loveshack_guard_is_dead;
 	bool player_has_an_escort;
@@ -273,6 +277,16 @@ DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 		SAVE_VARIABLE(commcenter_sam_destroyed, 89);
 		SAVE_VARIABLE(open_gate_objective_added, 90);
 		SAVE_VARIABLE(turrets_objective_added, 91);
+	}
+
+	void Signal_Detention_Pen(GameObject *obj)
+	{
+		gate_signal_live = true;
+		Commands->Create_Logical_Sound(obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG,
+			Vector3(-315.383f, 572.805f, 27.623f), 50.0f);
+		// A save can interrupt the four-listener batches. Keep a short
+		// persisted recovery window, including if saved again after replay.
+		Commands->Send_Custom_Event(obj, obj, 0, M01_RESTORE_GATE_SIGNAL_JDG, 2.0f);
 	}
 
 	// Vita port: "Open the gate" objective, shared by the conversation-end
@@ -1410,6 +1424,16 @@ DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 					}
 					break;
 
+				case M01_RESTORE_GATE_SIGNAL_JDG:
+					if (!gate_signal_live && gate_objective_done && prisoners_are_freed &&
+						commcenter_sam_destroyed && !commcenter_sam_objective_active &&
+						!final_conv_played && !Commands->Find_Object(M01_COMMCENTER_SAM_JDG))
+					{
+						A30_Vita_Log("A4 M01 restored interrupted detention gate signal\n");
+						Signal_Detention_Pen(obj);
+					}
+					break;
+
 				case M01_PLAYER_HAS_POKED_PEN_GATE_JDG:
 					{
 						if (player_has_unlocked_pen != true)
@@ -1447,7 +1471,7 @@ DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 
 							else 
 							{
-								Commands->Create_Logical_Sound ( obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG, Vector3 (-315.383f, 572.805f, 27.623f), 50.0f );
+								Signal_Detention_Pen(obj);
 							}
 
 							if (prisoners_are_freed == false)
@@ -1557,7 +1581,7 @@ DECLARE_SCRIPT(M01_Mission_Controller_JDG, "")//this guys ID number is 100376
 						
 						if (prisoners_are_freed == true)
 						{
-							Commands->Create_Logical_Sound ( obj, M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG, Vector3 (-315.383f, 572.805f, 27.623f), 50.0f );
+							Signal_Detention_Pen(obj);
 							Commands->Send_Custom_Event( obj, obj, 0, M01_DO_END_MISSION_CHECK_JDG, 60 );
 						}
 					}
@@ -14385,7 +14409,7 @@ DECLARE_SCRIPT(M01_PrisonPen_POW_JDG, "")
 			}
 		}
 
-		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG)
+		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG && !sam_is_destroyed)
 		{
 			sam_is_destroyed = true;
 			Commands->Set_Innate_Is_Stationary ( obj, false );
@@ -14698,7 +14722,7 @@ DECLARE_SCRIPT(M01_PrisonPen_Civilian_JDG, "")
 			}
 		}
 
-		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG )
+		else if (sound.Type == M01_DETENTION_GATE_DOWN_SAM_DEAD_JDG && !sam_is_destroyed)
 		{
 			sam_is_destroyed = true;
 			Commands->Set_Innate_Is_Stationary ( obj, false );

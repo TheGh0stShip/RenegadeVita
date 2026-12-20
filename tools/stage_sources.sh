@@ -2254,6 +2254,9 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "71bf963133ab3d9dfe54f307bd5a4af8552d0b787bb20ea123ec0e6db72ba94f"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-vehicle-sound-reference.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission01.cpp" | cut -d' ' -f1)" = "fadc1a636b76c6f4e76c6fd1d5d36645f046c16fcdf3ec3d3ab7ae6ac2cf30cb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-m01-restore-gate-signal.patch"
 # Every selected original caller must use the engine's 16-bit wide-string
 # boundary directly.  Host libc implements these symbols for four-byte
 # wchar_t and cannot safely inspect the original Windows/Vita buffers.

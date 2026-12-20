@@ -1,5 +1,69 @@
 # M01 readiness (source/data evidence only)
 
+## Dev363 · 2026-12-19 · Checkpoint immediately after opening the pen
+
+**Reproduced and corrected on the host.** The old claim below that the
+mission can finish independently of the prisoners is incorrect. The six
+placed actors have death monitors. Killing either a GDI prisoner or a
+civilian caused mission failure. Neither outcome permits a victory.
+The three Hand of Nod escort bindings are a separate unresolved question.
+
+The controller checks completion synchronously before setting
+`prisoners_are_freed`. A later civilian movement callback normally
+checks again. The gate emits logical sound 400005. SoundScene processes
+at most four listeners per frame, and Save_Dynamic does not store the
+single-shot queue. Saving one simulation update after gate activation
+can interrupt delivery. In a trace at 16, 33 and 50 ms, three, zero and
+one GDI prisoners respectively heard the sound before saving. No civilian
+heard it in any of the three runs. After reload objective 113 was
+accomplished, a civilian remained at the pen and M01 did not finish
+during 90 seconds of simulation.
+
+The controller now schedules a two-second custom event alongside the
+original notification. A transient flag suppresses replay on uninterrupted
+play. A restored timer resends the original logical sound only with the
+gate open, prisoners freed, SAM destroyed and absent, SAM objective
+inactive and finale not started. The soldiers and civilians use their
+existing saved `sam_is_destroyed` flags to ignore repeat orders. This
+preserves the movement, dialogue and mission result owners. No new save
+fields or forced success. Older saves already stuck at the gate lack
+this timer. Use a pre-gate save to recover that case.
+
+### Host reproduction
+
+Use M01.mix with A31_HOST_M01_PEN and A31_HOST_REPLAY_FRAME_MS set
+to 16, 33 or 50. All seven cases passed at all three steps under ASan
+with leak detection. All 42 cycles reported zero audio decode failures.
+
+| A31_HOST_M01_PEN | Host mode | Required result |
+| --- | --- | --- |
+| handoff | CAMPAIGN_HANDOFF | Gate and finale, original Score, inventory and vitals restored in M02 |
+| terminal | CAMPAIGN_RESUME | Save during the EVA chain, recover the unlock and win |
+| sam | CAMPAIGN_RESUME | Save two seconds into the five-second SAM delay, open the gate and win |
+| gate | CAMPAIGN_RESUME | Save after one gate update, restore the signal once and win |
+| finale | CAMPAIGN_RESUME | Save after prisoner cleanup, complete the finale without reissuing the signal |
+| soldier | CAMPAIGN_RESUME | After reload a GDI prisoner death fails the mission while Havoc lives |
+| civilian | CAMPAIGN_RESUME | After reload a civilian death fails the mission while Havoc lives |
+
+The probe places the player, selects HUD targets, applies the original
+soldier action control and supplies damage. It supplies movie completion
+at handoff. No direct mission-controller commands or injected wins.
+Approaching the gate at least one step before use mattered in the
+diagnostic. Same-frame teleport and activation produced no listener
+callbacks. Do not count that as evidence of a normal walking failure.
+
+The local Steam M01.mix SHA-256 was
+`3d814a11fb306b425da74d40648f17053644e6a58ce521182d7c178683b354eb`.
+The corrected sanitizer executable SHA-256 was
+`a095d0e6eb17b6655490035665405fb3c93efbb64d91ca040383b20e1ae6ca9f`.
+Private builder logs with verified manifests include dev363-pen-230647
+and dev363-near-230813 for approach timing, dev363-detention-231036
+and dev363-gatetrace-231145 for reproduction, dev363-restored-231404
+and dev363-steps-231510 for regression. The original exploratory harness
+expected victory in the death cases. The retained probe checks failure.
+Natural play, prisoner movement on screen and a real Vita save/restart
+at the gate still need verification.
+
 ## Dev259 host correction, 2026-12-16
 
 The original audit below overstates independence from detention actors.

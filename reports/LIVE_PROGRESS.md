@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev363 · 2026-12-19
+
+The [M01 detention save fix](campaign/M01_READINESS.md) passed
+seven cases each at 16, 33 and 50 ms, five host self-tests and 60
+focused tests. The canonical build ran 570 primary tests with one
+skip, 33 supplemental tests and 699 ARM steps, with the retained
+dev318 integrated host log. Vita3K verified installation without
+launch. No hardware access or server joins. A separate M07 host
+comparison found missed resistance rescue signals after immediate saves.
+
 ## Dev362 · 2026-12-19
 
 [Dev362](campaign/M03_VEHICLE_AUDIO.md) passed three assisted

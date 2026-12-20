@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev376 · 2026-12-20
+
+ARM 699 steps and Vita3K install verified. 570 primary passes, one skip subsequently passed separately, 33 supplemental passes. Focused reruns covered 13 archive/profile and eight sound audit cases. PSTV M13, M01 and M13 repeat stopped with original save hash verified. Next measure W3D loads at control handoff and test surface sound caching without changing randomized selection.
+
 ## Dev375 · 2026-12-20
 
 Dev375 passed 35 focused tests, 571 primary with one skip, 33 supplemental and the deferred engine fixture separately. ARM 699 steps and Vita3K install hash verified without emulator launch. PSTV quiet M13 and standalone M01 captures retrieved. Original save hash matched and temporary capture marker removed. Next compare end-to-end archive access on identical offsets.

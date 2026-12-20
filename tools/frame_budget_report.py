@@ -5,6 +5,25 @@ from pathlib import Path
 import re
 
 
+def residual_excess(budget, sound):
+    """Bound lateness after subtracting measured resident loads, holding all else fixed."""
+    excess = budget["excess_us"]
+    late = budget["over_33333"]
+    loads = sound["in_slow_us"] if sound else 0
+    # Loads might span multiple late frames. Each can absorb at most one
+    # frame budget before its load time necessarily overlaps excess time.
+    mandatory = max(0, loads - late * 33333)
+    if sound and sound["frame_us"] > 33333:
+        if sound["peak_us"] > loads:
+            raise ValueError("Late peak missing from slow sound total")
+        mandatory = max(mandatory, sound["peak_us"] - 33333)
+    if mandatory > excess or (not late and (loads or excess)):
+        raise ValueError("Resident load time exceeds late frames")
+    low = max(0, excess - loads)
+    # When only one frame was late, the entire slow total belongs to it.
+    return low, low if late == 1 else excess - mandatory
+
+
 def summarize(text, first_windows=None, launch=None):
     starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
     if launch is not None:
@@ -26,6 +45,11 @@ def summarize(text, first_windows=None, launch=None):
                 if frame in archive:
                     raise ValueError("Duplicate archive sample")
                 archive[frame] = dict(hits=hits, misses=misses, rejects=rejects)
+                positional = re.search(r"pread=reads/bytes/fallback:(\d+)/(\d+)/(\d+)", line)
+                if positional:
+                    reads, count, retries = map(int, positional.groups())
+                    archive[frame].update(positional_reads=reads, positional_bytes=count,
+                                          positional_fallbacks=retries)
             continue
         kind = next((table for tag, table in (
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
@@ -76,6 +100,7 @@ def summarize(text, first_windows=None, launch=None):
                     or s["slow_seek_us"] > s["slow_phases_us"][0]):
                 raise ValueError(f"Seek time exceeds open phase in window {i}")
         b["worst_frame"] = i*120 + b["worst_index"] + 1
+        b["residual_min_us"], b["residual_max_us"] = residual_excess(b, sounds.get(i))
         if i in worst:
             if (worst[i]["frame_index"] != b["worst_index"]
                     or worst[i]["frame_us"] != f["worst_frame_us"]):
@@ -94,6 +119,12 @@ def summarize(text, first_windows=None, launch=None):
         "missed_30fps": total("over_33333"),
         "over_100ms": total("over_100000"),
         "excess_us": total("excess_us"),
+        "excess_after_subtracting_recorded_resident_loads_us": {
+            "min": total("residual_min_us"), "max": total("residual_max_us"),
+        },
+        "highest_residual_windows": sorted(
+            (b for b in budgets.values() if b["residual_min_us"]),
+            key=lambda b: -b["residual_min_us"])[:5],
         "slow_frame_stages_us": {k: total("slow_"+k) for k in stages},
         "outside_frame_us": total("gaps_us"),
         "largest_gap_us": max(b["peak_gap_us"] for b in budgets.values()),

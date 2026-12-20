@@ -435,6 +435,10 @@ int main() {
             first += "\nA3.6 load-io: frame=120 mask=3 archive_streams=hit/miss/reject:3/2/1\n"
             self.assertEqual(summarize(first + result.stdout, 1)["archive_streams_at_end"],
                              dict(hits=3, misses=2, rejects=1))
+            positional = first.rstrip() + " pread=reads/bytes/fallback:2/49152/1\n"
+            self.assertEqual(summarize(positional, 1)["archive_streams_at_end"],
+                             dict(hits=3, misses=2, rejects=1, positional_reads=2,
+                                  positional_bytes=49152, positional_fallbacks=1))
             with self.assertRaises(ValueError):
                 summarize(first + result.stdout, 2)
             launches = ("[LIFECYCLE] START candidate=A\n" + first +
@@ -462,6 +466,19 @@ int main() {
 
     def test_stack_range_thread_test(self):
         self._run("stack-range")
+
+    def test_residual_excess_bounds(self):
+        from tools.frame_budget_report import residual_excess
+        b = dict(over_33333=2, excess_us=80000)
+        s = dict(in_slow_us=70000, peak_us=60000, frame_us=90000)
+        self.assertEqual(residual_excess(b, None), (80000, 80000))
+        self.assertEqual(residual_excess(b, s), (10000, 53333))
+        self.assertEqual(residual_excess(dict(b, over_33333=1), s), (10000, 10000))
+        self.assertEqual(residual_excess(dict(b, over_33333=1, excess_us=56667), s), (0, 0))
+        with self.assertRaises(ValueError):
+            residual_excess(b, dict(s, in_slow_us=59000))
+        with self.assertRaises(ValueError):
+            residual_excess(b, dict(s, in_slow_us=150000))
 
     def test_thread_id_fallback(self):
         self._run("thread-id")

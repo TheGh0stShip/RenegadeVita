@@ -229,6 +229,38 @@ int main()
 		Renegade_File_Factory_Reset_Statistics();
 	}
 
+	// Exclusive loans may leave the native cursor untouched until exposure.
+	{
+		Renegade_File_Factory_Reset_Statistics();
+		Renegade_File_Factory_Reset_Archive_Streams(true);
+		RenegadeRootedFileClass first(roots, "Data/M01.mix");
+		first.Bias(13, 512);
+		CHECK(first.Open(FileClass::READ));
+		first.Close();
+		RenegadeRootedFileClass next(roots, "Data/M01.mix");
+		next.Bias(70000, 49157);
+		std::vector<unsigned char> bytes(49157);
+		CHECK(next.Open(FileClass::READ) && next.Tell()==0 && next.Size()==49157);
+		CHECK(next.Read(bytes.data(), 49157)==49157 && next.Tell()==49157);
+		CHECK(!memcmp(bytes.data(), archive.data()+70000, 49157));
+		CHECK(ftell(static_cast<FILE *>(next.BufferedFileClass::Get_File_Handle()))==13);
+		CHECK(next.Seek(-11, SEEK_CUR)==49146 && next.Read(bytes.data(), 20)==11);
+		CHECK(!memcmp(bytes.data(), archive.data()+119146, 11));
+		next.Close();
+		RenegadeRootedFileClass tail(roots, "Data/M01.mix");
+		tail.Bias(131070, 19);
+		CHECK(tail.Open(FileClass::READ) && tail.Read(bytes.data(),19)==3);
+		CHECK(!memcmp(bytes.data(),archive.data()+131070,3) && tail.Tell()==3);
+		tail.Close();
+		CHECK(first.Open(FileClass::READ) && first.Read(bytes.data(),512)==512);
+		CHECK(ftell(static_cast<FILE *>(first.Get_File_Handle()))==525);
+		first.Close();
+		auto stats = Renegade_File_Factory_Get_Statistics();
+		CHECK(stats.positional_reads==2 && stats.positional_bytes==49669);
+		CHECK(stats.positional_fallbacks==1);
+		Renegade_File_Factory_Reset_Archive_Streams(false);
+	}
+
 	// Whole WAVE members may repeat. Offset, path and current cursor all
 	// matter, even when two members have the same length and header.
 	{

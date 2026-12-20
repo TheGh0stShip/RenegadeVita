@@ -20,6 +20,7 @@ This is metadata evidence only, not a playback or audibility claim.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import struct
 import sys
@@ -485,6 +486,72 @@ def sound_definitions(data_root):
     return summary
 
 
+def surface_wave_sources(ddb, ini, waves, sizes=None):
+    """Trace measured WAV leaves to possible surface triggers without rolling a Twiddler."""
+    leaves = {basename(w).lower(): [] for w in waves}
+    definitions, groups = {}, []
+    # SimplePersistFactory payload. Twiddler variables can repeat field 1.
+    for kind, start, end in find_chunks(ddb, 0, len(ddb), {0x102, 0x30000}):
+        for tag, _, left, right in walk_chunks(ddb, start, end):
+            if tag != 0x100101:
+                continue
+            base, variables = {}, []
+            for child, _, a, b in walk_chunks(ddb, left, right):
+                if child == 0x100:
+                    variables.extend(micro_chunks(ddb, a, b))
+                elif child == 0x200:
+                    for inner, _, lo, hi in walk_chunks(ddb, a, b):
+                        if inner == 0x100:
+                            base.update(micro_chunks(ddb, lo, hi))
+            if len(base.get(1, b'')) != 4 or 3 not in base:
+                continue
+            name = c_string(base[3])
+            if kind == 0x102:
+                groups.append((name, [int.from_bytes(v, 'little') for k, v in variables
+                                      if k == 1 and len(v) == 4]))
+            else:
+                key = basename(c_string(dict(variables).get(11, b''))).lower()
+                if key:
+                    definitions[int.from_bytes(base[1], 'little')] = (key, name)
+
+    # WWLib INIClass requires both brackets for a section and ignores lines
+    # without '='. Stock data includes an unterminated Wood landing header.
+    effects, current = {}, None
+    for raw in ini.decode('latin1').splitlines():
+        line = raw.strip()
+        if line.startswith('[') and ']' in line:
+            current = effects.setdefault(line[1:line.index(']')].strip(), {})
+            continue
+        key, _, value = line.partition(';')[0].partition('=')
+        if current is not None and value.strip():
+            current[key.strip().lower()] = value.strip()
+    triggers = {}
+    for section, entries in effects.items():
+        index = 0
+        while value := entries.get(f'sound{index}'):
+            triggers.setdefault(value.lower(), []).append(section)
+            index += 1
+    for identifier, (key, name) in definitions.items():
+        if key not in leaves:
+            continue
+        for preset in [name] + [group for group, ids in groups if identifier in ids]:
+            for section in triggers.get(preset.lower(), []):
+                leaves[key].append(dict(section=section, preset=preset, sound=name, id=identifier))
+    matched = {row['preset'] for rows in leaves.values() for row in rows}
+    variants = {group: sorted({definitions[i][0] for i in ids if i in definitions})
+                for group, ids in groups if group in matched}
+    members = {key for keys in variants.values() for key in keys}
+    sizes = sizes or {}
+    return {'objects_sha256': hashlib.sha256(ddb).hexdigest(),
+            'surfaceeffects_sha256': hashlib.sha256(ini).hexdigest(),
+            'matched_twiddler_variants': variants,
+            'unresolved_variant_ids': sorted({i for group, ids in groups if group in matched
+                                              for i in ids if i not in definitions}),
+            'distinct_resolved_bytes': sum(sizes.get(key, 0) for key in members),
+            'missing_member_sizes': sorted(members - sizes.keys()),
+            'direct_or_one_twiddler_candidates': leaves}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, required=True, help='retail Data directory (read-only)')
@@ -492,11 +559,22 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, help='optional JSON receipt path')
     parser.add_argument('--definitions', action='store_true',
                         help='also scan AudibleSoundDefinitionClass entries in always.dbs')
+    parser.add_argument('--surface-waves', nargs='+',
+                        help='trace WAV names through stock surfaceeffects.ini and objects.ddb')
     args = parser.parse_args(argv)
     result = {'schema': 'renegade-vita-level-static-sounds-1', 'evidence_class': 'host_retail_metadata',
               'missions': [audit_mission(args.data, mission) for mission in args.missions]}
     if args.definitions:
         result['sound_definitions'] = sound_definitions(args.data)
+    if args.surface_waves:
+        sizes = {}
+        for archive in ('Always2.dat', 'always.dat'):
+            for key, (_, _, size) in MixArchive(args.data / archive).entries.items():
+                sizes.setdefault(key, size)
+        result['surface_waves'] = surface_wave_sources(
+            MixArchive(args.data / 'always.dbs').read_binary('objects.ddb'),
+            MixArchive(args.data / 'always.dat').read_binary('surfaceeffects.ini'),
+            args.surface_waves, sizes)
     text = json.dumps(result, indent=1, sort_keys=True)
     if args.output:
         args.output.write_text(text + '\n')

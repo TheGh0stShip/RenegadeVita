@@ -37,6 +37,30 @@ def wave(tag=1, channels=1, rate=22050, bits=16, frames=100):
 
 
 class LevelStaticSoundTests(unittest.TestCase):
+    def test_surface_wave_reverse_lookup(self):
+        def preset(kind, index, name, variables):
+            base = micro(1, struct.pack('<I', index)) + micro(3, name + b'\0')
+            payload = chunk(0x100, variables) + chunk(0x200, chunk(0x100, base), True)
+            return chunk(kind, chunk(0x100101, payload, True), True)
+
+        sounds = preset(0x30000, 51, b'Step One', micro(11, b'STEP.wav\0'))
+        sounds += preset(0x30000, 52, b'Step Two', micro(11, b'other.wav\0'))
+        group = preset(0x102, 91, b'Random Step',
+                       micro(1, struct.pack('<I', 51)) + micro(1, struct.pack('<I', 52)))
+        ini = (b'[Wood_Footstep Land\r\n[Grass_Footstep Run]\r\n'
+               b'Sound0=random step ; comment\r\nSound2=Step One\r\n'
+               b'[Stone_Footstep Walk]\r\nsound0=Step One\r\n')
+        rows = audit.surface_wave_sources(group + sounds, ini, ['Step.wav', 'missing.wav'],
+                                          {'step.wav': 101})
+        self.assertEqual(rows['distinct_resolved_bytes'], 101)
+        self.assertEqual(rows['missing_member_sizes'], ['other.wav'])
+        self.assertEqual(rows['matched_twiddler_variants']['Random Step'], ['other.wav', 'step.wav'])
+        leaves = rows['direct_or_one_twiddler_candidates']
+        self.assertEqual(leaves['missing.wav'], [])
+        self.assertEqual({(v['section'], v['id']) for v in leaves['step.wav']},
+                         {('Grass_Footstep Run', 51), ('Stone_Footstep Walk', 51)})
+        self.assertEqual(len(leaves['step.wav']), 2)
+
     def test_static_sound_parsing_and_classes(self):
         sounds = (sound_record(audit.CHUNKID_SOUND3D, 'amb_a.wav') +
                   sound_record(audit.CHUNKID_PSEUDO_SOUND3D, 'amb_b.wav', loop=-1))

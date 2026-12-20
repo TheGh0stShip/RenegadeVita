@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev376 · 2026-12-20
+
+Dev376 positional reads remain experimental. In two standalone PSTV M13 runs and one M01 run, 207 whole members read without fallback in matched windows. Sound load time declined versus dev375 but total lateness varied. M13 stalled one frame after player control returned both times. No handheld, retail visual or campaign completion claim. See PERFORMANCE_HYPOTHESIS_LEDGER.md.
+
 ## Dev375 · 2026-12-20
 
 PSTV M13 recorded 2.715 s in reused archive positioning during slow frames. No silent mixer writes at 5160, but 20 frames over 100 ms. No speedup established. One standalone PSTV M01 run passed aircraft cleanup and produced three post-HUD beach images. Campaign progression, handheld behavior and retail comparison remain open. See PERFORMANCE_HYPOTHESIS_LEDGER.md and campaign/M01_READINESS.md.

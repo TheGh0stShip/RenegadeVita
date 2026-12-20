@@ -13,6 +13,9 @@
 #include <chrono>
 #include <string.h>
 #include <sys/stat.h>
+#if defined(_UNIX)
+#include <unistd.h>
+#endif
 
 namespace {
 
@@ -55,6 +58,7 @@ struct FileFactoryCounters
 	std::atomic<uint32_t> archive_size_reuses;
 	std::atomic<uint32_t> archive_size_probes;
 	std::atomic<uint32_t> archive_stream_hits, archive_stream_misses, archive_stream_rejects;
+	std::atomic<uint32_t> positional_reads, positional_bytes, positional_fallbacks;
 	std::atomic<uint32_t> wave_member_hits;
 	std::atomic<uint32_t> wave_member_bytes;
 };
@@ -433,6 +437,9 @@ void Renegade_File_Factory_Reset_Statistics(void)
 	Reset(g_file_factory_counters.archive_size_reuses);
 	Reset(g_file_factory_counters.archive_size_probes);
 	Reset(g_file_factory_counters.archive_stream_hits);
+	Reset(g_file_factory_counters.positional_reads);
+	Reset(g_file_factory_counters.positional_bytes);
+	Reset(g_file_factory_counters.positional_fallbacks);
 	Reset(g_file_factory_counters.archive_stream_misses);
 	Reset(g_file_factory_counters.archive_stream_rejects);
 	Reset(g_file_factory_counters.wave_member_hits);
@@ -475,6 +482,9 @@ RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void)
 	result.archive_size_reuses = Snapshot(g_file_factory_counters.archive_size_reuses);
 	result.archive_size_probes = Snapshot(g_file_factory_counters.archive_size_probes);
 	result.archive_stream_hits = Snapshot(g_file_factory_counters.archive_stream_hits);
+	result.positional_reads = Snapshot(g_file_factory_counters.positional_reads);
+	result.positional_bytes = Snapshot(g_file_factory_counters.positional_bytes);
+	result.positional_fallbacks = Snapshot(g_file_factory_counters.positional_fallbacks);
 	result.archive_stream_misses = Snapshot(g_file_factory_counters.archive_stream_misses);
 	result.archive_stream_rejects = Snapshot(g_file_factory_counters.archive_stream_rejects);
 	result.wave_member_hits = Snapshot(g_file_factory_counters.wave_member_hits);
@@ -516,6 +526,7 @@ char const *RenegadeRootedFileClass::File_Name(void) const
 
 char const *RenegadeRootedFileClass::Set_Name(char const *filename)
 {
+	if (!Sync_Member_Cursor()) Close();
 	TrackMember = false;
 	if (filename == NULL || strlen(filename) >= sizeof(LogicalName)) {
 		LogicalName[0] = 0;
@@ -637,9 +648,12 @@ int RenegadeRootedFileClass::Open(int rights)
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
 			const uint32_t seek_start = sceKernelGetProcessTimeLow();
 #endif
-			if (fseek(stream, start, SEEK_SET) == 0 && ftell(stream) == start) {
+			// A single whole-member read can use pread on this exclusive,
+			// unbuffered loan. Leave its native cursor alone until needed.
+			const bool defer = fileno(stream) >= 0;
+			if (defer || (fseek(stream, start, SEEK_SET) == 0 && ftell(stream) == start)) {
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
-				Renegade_Frame_Profile_Archive_Seek(sceKernelGetProcessTimeLow() - seek_start);
+				if (!defer) Renegade_Frame_Profile_Archive_Seek(sceKernelGetProcessTimeLow() - seek_start);
 #endif
 				// Attach resets the physical name, buffer and bias. Restore
 				// all three without a second size probe or a second setvbuf.
@@ -649,6 +663,7 @@ int RenegadeRootedFileClass::Open(int rights)
 				BiasLength = length;
 				DirectReadPending = NativeOpening = WriteFailed = false;
 				TrackMember = true;
+				DeferredCursor = defer;
 				MemberPosition = 0;
 				++g_file_factory_counters.archive_stream_hits;
 				return true;
@@ -768,8 +783,20 @@ void RenegadeRootedFileClass::Apply_Direct_Reads(void)
 #endif
 }
 
+bool RenegadeRootedFileClass::Sync_Member_Cursor(void)
+{
+	if (!DeferredCursor) return true;
+	// No BufferedFileClass refill can occur until this succeeds. Returning
+	// an untouched loan to the pool on Close requires no seek at all.
+	if (BufferedFileClass::Seek(MemberPosition, SEEK_SET) != MemberPosition)
+		return false;
+	DeferredCursor = false;
+	return true;
+}
+
 void RenegadeRootedFileClass::Bias(int start, int length)
 {
+	if (!Sync_Member_Cursor()) { Close(); return; }
 	TrackMember = false;
 	// RVIO1 bit 1. Original RawFileClass::Bias calls RawFileClass::Size(),
 	// which opens, measures and closes this closed archive file before every
@@ -798,6 +825,7 @@ void RenegadeRootedFileClass::Bias(int start, int length)
 
 void *RenegadeRootedFileClass::Get_File_Handle(void)
 {
+	if (!Sync_Member_Cursor()) return nullptr;
 	// The caller can reposition the native handle independently of FileClass.
 	TrackMember = false;
 	return BufferedFileClass::Get_File_Handle();
@@ -813,6 +841,7 @@ int RenegadeRootedFileClass::Tell(void)
 
 int RenegadeRootedFileClass::Seek(int pos, int dir)
 {
+	if (!Sync_Member_Cursor()) return -1;
 	if (DirectReadPending) Apply_Direct_Reads();
 	if (TrackMember) {
 		MemberPosition = BufferedFileClass::Seek(pos, dir);
@@ -845,6 +874,7 @@ int RenegadeRootedFileClass::Size(void)
 
 void RenegadeRootedFileClass::Close(void)
 {
+	DeferredCursor = false;
 #if defined(_UNIX)
 	if (!NativeOpening && ArchiveGeneration) {
 		const uint32_t generation = ArchiveGeneration;
@@ -906,16 +936,32 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 		size <= static_cast<int>(sizeof(g_wave_data)) && BiasStart > 0 &&
 		BiasStart <= INT_MAX - size && buffer && Is_Open() && Is_Immutable_Retail_Read() &&
 		(g_load_io_mode.load(std::memory_order_relaxed) & RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE) &&
-		BufferedFileClass::Seek(0, SEEK_CUR) == 0;
+		(DeferredCursor ? start == 0 : BufferedFileClass::Seek(0, SEEK_CUR) == 0);
 	int bytes_read;
 	if (eligible && Copy_Wave_Member(LastResolution.physical, BiasStart, size, buffer)) {
-		// A successful read must leave the real file cursor at member EOF.
-		if (Seek(size, SEEK_SET) != size) return 0;
+		if (!DeferredCursor && Seek(size, SEEK_SET) != size) return 0;
 		bytes_read = size;
 		g_file_factory_counters.wave_member_hits.fetch_add(1U, std::memory_order_relaxed);
 		g_file_factory_counters.wave_member_bytes.fetch_add(size, std::memory_order_relaxed);
 	} else {
-		bytes_read = BufferedFileClass::Read(buffer, size);
+		bytes_read = 0;
+#if defined(_UNIX)
+		if (DeferredCursor && start == 0 && size == BiasLength && buffer) {
+			FILE *stream = static_cast<FILE *>(BufferedFileClass::Get_File_Handle());
+			// VitaSDK pread owns descriptor translation. Never pass a libc
+			// descriptor directly to sceIoPread. Retry short/error results
+			// through WWLib from the original position, including EOF rules.
+			if (pread(fileno(stream), buffer, size, BiasStart) == size) {
+				bytes_read = size;
+				++g_file_factory_counters.positional_reads;
+				g_file_factory_counters.positional_bytes.fetch_add(size, std::memory_order_relaxed);
+			} else ++g_file_factory_counters.positional_fallbacks;
+		}
+#endif
+		if (!bytes_read) {
+			if (!Sync_Member_Cursor()) return 0;
+			bytes_read = BufferedFileClass::Read(buffer, size);
+		}
 		if (eligible && bytes_read == size)
 			Remember_Wave_Member(LastResolution.physical, BiasStart, size, buffer);
 	}
@@ -934,6 +980,7 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 
 int RenegadeRootedFileClass::Write(void const *buffer, int size)
 {
+	if (!Sync_Member_Cursor()) return 0;
 	TrackMember = false;
 	if (Staging && !WriteFailed && Stage_Write(buffer, size)) {
 		++StagedCalls;

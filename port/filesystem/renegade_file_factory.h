@@ -48,6 +48,7 @@ struct RenegadeFileFactoryStatistics
 	uint32_t archive_size_reuses;
 	uint32_t archive_size_probes;
 	uint32_t archive_stream_hits, archive_stream_misses, archive_stream_rejects;
+	uint32_t positional_reads, positional_bytes, positional_fallbacks;
 	uint32_t wave_member_hits;
 	uint32_t wave_member_bytes;
 };
@@ -101,6 +102,7 @@ private:
 	bool Flush_Staged_Writes(void);
 	bool Is_Immutable_Retail_Read(void) const;
 	void Apply_Direct_Reads(void);
+	bool Sync_Member_Cursor(void);
 
 	RenegadePathRoots Roots;
 	char LogicalName[768];
@@ -127,6 +129,7 @@ private:
 	// RVIO1 bit 1: an original Bias is measuring this retail archive's size.
 	bool ArchiveSizeProbe;
 	bool TrackMember = false;
+	bool DeferredCursor = false;
 	uint32_t ArchiveGeneration = 0;
 	int MemberPosition = -1;
 	unsigned long long AtomicStartUs;

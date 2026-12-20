@@ -1,5 +1,31 @@
 # M01 readiness
 
+## Dev376 · 2026-12-20 · Standalone PSTV repeat
+
+The intro dispatched both explosion sounds at 4.025 s and completed
+cleanup command 41 at 12.004 s. The log reached 4,200 frames. At 2,880
+the player position matched dev375. There were 61 positional reads
+(2,876,812 bytes), no fallback, 61 resident loads with zero failures,
+4,619 output writes and no failed or starved writes. No new visual or
+listening check. These are independent counters.
+
+| First 2,880 frames | dev375 | dev376 |
+| --- | ---: | ---: |
+| Over 33.333 / 50 / 100 ms | 129 / 32 / 10 | 130 / 31 / 11 |
+| Excess, s | 4.470 | 3.840 |
+| First 120 frames excess, s | 4.222 | 3.058 |
+| First 120 late sound time, s | 1.087 | 0.330 |
+| Late simulation / render, s | 6.055 / 2.714 | 5.567 / 2.606 |
+| Final 120 median / p95 / p99, ms | 16.541 / 18.982 / 19.202 | 16.434 / 19.029 / 19.833 |
+| Worst frame, ms | 1252.898 | 899.409 |
+| Sampled heap peak, bytes | 82,340,752 | 80,363,520 |
+
+At frame 887, reading 12,896 bytes of stpgrr5.wav took 658.614 ms
+of a 676.668 ms frame. The local stock archive definition maps to
+Run in Grass Twiddler. The emitter was not identified. See
+build/dev376-ci/pstv/m01/comparison.json and build/dev376-ci/surface.json.
+This repeat did not test normal campaign entry from M13.
+
 ## Dev375 · 2026-12-20 · Standalone PSTV beach
 
 One standalone M01.mix launch passed the historical dev197 stop point.

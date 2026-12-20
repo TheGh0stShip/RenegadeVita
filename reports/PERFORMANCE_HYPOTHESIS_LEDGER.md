@@ -1,5 +1,54 @@
 # Performance hypothesis ledger
 
+## Dev376 · positional reads on PSTV
+
+Only the development campaign stream reuse path is eligible. On an
+exclusive unbuffered loan, defer the initial seek and use VitaSDK
+pread for a whole biased member at offset zero. Its libc wrapper maps
+the descriptor to sceIoPread. Partial reads, failed or short transfers,
+native handle exposure and explicit seeks synchronize the WWLib cursor.
+Host checks include byte agreement, unchanged native offset, EOF, relative
+seek and short transfer retry. The risk is moving latency into reads.
+
+Three separate 165-second standalone M13 launches, no input, screenshots
+or live transfers. Frame 5160 matched position, 16 soldiers and 14 vehicles.
+Events and storage delays varied. No fixed RNG or visual comparison.
+
+| First 43 windows | dev375 | dev376 | dev376 repeat |
+| --- | ---: | ---: | ---: |
+| Control frame | 3405 | 3396 | 3386 |
+| Over 33.333 / 50 / 100 ms | 234 / 76 / 20 | 239 / 65 / 15 | 239 / 56 / 11 |
+| Excess, s | 7.545 | 8.214 | 6.051 |
+| Last 120 median / p95 / p99, ms | 23.109 / 29.333 / 30.616 | 22.909 / 29.038 / 30.795 | 23.044 / 29.372 / 30.318 |
+| Worst, ms | 857.739 | 2000.712 | 847.603 |
+| Late simulation / render, s | 8.289 / 7.055 | 9.317 / 6.863 | 6.278 / 7.739 |
+| Resident loads / failures | 90 / 0 | 82 / 0 | 76 / 0 |
+| Late resident sound time, s | 3.806 | 1.907 | 1.213 |
+| Late open / read, ms | 2715.863 / 1085.881 | 0.833 / 1897.690 | 0.654 / 1200.780 |
+| Sampled heap peak, bytes | 48770480 | 48553904 | 48357720 |
+| PCM peak, bytes | 4745188 | 4763112 | 4741022 |
+
+Dev376 performed 76 and 70 positional reads with no retries. Zero silent
+mixer writes or observed vitaGL pool overruns. Immediate / circular
+peaks were 69,660 / 4,514,248 and 66,852 / 4,520,074 bytes. No audible
+assessment. Late resident load cost also varied from 1.103 to 2.086 s on
+dev374. Defer production adoption. No consistent end-to-end speedup.
+
+Frames 3397 and 3387 immediately followed control and took 2000.712
+and 674.354 ms. Simulation accounted for 1984.393 and 657.374 ms.
+Post Think and WW3DAssetManager::Load_3D_Assets ranked highly both times.
+These inclusive estimates do not establish a file identity. Measure the
+peak in-frame W3D load by member, duration and frame before preloading.
+
+M01 timings are in campaign/M01_READINESS.md. Reproduce the read-only
+stock metadata lookup using tools/audit_level_static_sounds.py with
+`--data retail-pc/Data --missions M13 M01 --surface-waves stpgrr5.wav stpdrtr5.wav stpsto5.wav`.
+The four matching grass, dirt and stone presets refer to 19 distinct
+members totaling 312,834 bytes. Preserve TwiddlerClass::Twiddle at play
+time. Candidate sources do not establish the active emitter or the exact
+PSTV data revision. Local receipts under build/dev376-ci include
+surface.json, pstv/comparison.json and pstv/m01/comparison.json.
+
 ## Dev375 · archive position and mixer contention
 
 The quiet PSTV M13 procedure below ran for 165 seconds. Control started
@@ -149,6 +198,18 @@ Window and index start at zero. Profile frame numbers start at one.
   elapsed time. Never sum them or add sound time to simulation time.
   The sound total inside slow frames is time spent there, not a prediction
   of time recoverable. Do not attribute between-frame gaps to file reads.
+* To look beyond resident audio, inspect `highest_residual_windows`.
+  For each 120-frame window, subtract the recorded resident load intervals
+  while holding every other cost fixed. Only the window total on late
+  frames is known. Excess can drop by at most that total. At least the
+  portion exceeding 33,333 µs per late frame must overlap excess, as must
+  the part of any single late peak exceeding one frame budget. Use the
+  larger of those two lower bounds. With one late frame the result is
+  exact. Missing sound lines subtract nothing. These bounds describe
+  the recorded work only. They cannot predict changes to scheduling,
+  asset order, audio streaming, or the simulation after an optimization.
+  Archive counters cover all readers eligible for reuse, not just audio.
+  Positional read counts are absent in logs before dev376.
 * Existing development control `frame-profile-v1.flag` with `RVFP1 0`
   and a newline disables frame collection on next launch. Seven clock
   reads per profiled resident load and up to two additional log lines per

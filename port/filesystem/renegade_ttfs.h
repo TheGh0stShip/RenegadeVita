@@ -51,6 +51,8 @@ struct CachedPackage {
 struct PackageVisitor {
     void (*verified)(void *, const CachedPackage &, const Manifest &) = nullptr;
     void *context = nullptr;
+    // Only the game mount path opts into a separate replacement download.
+    bool recover_payload = false;
 };
 
 // On failure output is cleared; error names the failing field/boundary.
@@ -58,7 +60,7 @@ bool Parse(const void *data, size_t bytes, uint32_t expected_id,
            Manifest &output, std::string &error, const Limits &limits = Limits());
 bool Validate_Cache(const std::string &directory, uint32_t expected_id,
                     Manifest &output, std::string &error, const Limits &limits = Limits(),
-                    const Progress &progress = Progress());
+                    const Progress &progress = Progress(), bool *payload_mismatch = nullptr);
 
 // Operator-selected HTTP(S) repository only. Caller owns curl global/network
 // initialization and must run outside simulation. No redirects or credentials.

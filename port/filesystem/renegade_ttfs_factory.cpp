@@ -105,7 +105,7 @@ bool RenegadeTTFSFactory::Prepare_And_Mount(const std::string &repository,
     Unmount();
     PendingIndex index;
     if (!RenegadeTTFS::Prepare(repository, ids, cache, packages, error, RenegadeTTFS::Limits(),
-                               600, ca, progress, {PendingIndex::Add, &index})) return false;
+                               600, ca, progress, {PendingIndex::Add, &index, !repository.empty()})) return false;
     if (Commit_Index(index, error, progress)) return true;
     packages.clear();
     return false;

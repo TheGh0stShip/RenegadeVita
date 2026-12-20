@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev341",
+  "milestone": "A3.5-dev342",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -8024,6 +8024,15 @@
       ]
     },
     {
+      "path": "port/patches/combat-a35-weapon-bob-name.patch",
+      "stage_directory": "combat",
+      "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "weaponview.cpp"
+      ]
+    },
+    {
       "path": "port/patches/combat-tut1-pathfind-cost.patch",
       "stage_directory": "combat",
       "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266",
@@ -8394,7 +8403,7 @@
     {
       "path": "port/patches/commando-a35-vita-frontend-identity.patch",
       "stage_directory": "commando",
-      "sha256": "5557646c93bb3642b2951aa6f50ed47093f8be9bb9b3575a19355ea1dd5e64cc",
+      "sha256": "4315ebc1d1db129e75ed7a5eeb2d2ad18dda48a37eb9b4bbfab5f23187ac9af9",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dlgmainmenu.cpp",
@@ -8445,15 +8454,6 @@
         "dlgcncbattleinfo.cpp",
         "dlgcncteaminfo.cpp",
         "dlgcncwinscreen.cpp"
-      ]
-    },
-    {
-      "path": "port/patches/combat-a35-weapon-bob-name.patch",
-      "stage_directory": "combat",
-      "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420",
-      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
-      "upstream_targets": [
-        "weaponview.cpp"
       ]
     },
     {

@@ -4823,10 +4823,20 @@ static bool Pump_Server_Files(void *context)
 	return true;
 }
 
-static const wchar_t *Join_Failure_Text(A31ClientConnect::State state)
+static const wchar_t *Join_Failure_Text(A31ClientConnect::State state, const char *reason)
 {
 	switch (state) {
-	case A31ClientConnect::ResourceFailed: return L"Could not download or verify the server files.";
+	case A31ClientConnect::ResourceFailed:
+		if (!strcmp(reason, "offer-changed")) return L"The server changed its file list. Please rejoin.";
+		if (!strcmp(reason, "transfer")) return L"Could not download the server files.";
+		if (!strcmp(reason, "cache-io")) return L"Could not read or save the server files on the memory card.";
+		if (!strcmp(reason, "download-crc")) return L"The downloaded file did not match the server manifest.";
+		if (!strcmp(reason, "cache-size") || !strcmp(reason, "cache-crc"))
+			return L"The cached file did not match the server manifest.";
+		if (!strcmp(reason, "level")) return L"The server package is missing required map files.";
+		if (!strcmp(reason, "archive")) return L"Could not open the server map archive.";
+		if (!strcmp(reason, "deadline")) return L"Server file preparation timed out.";
+		return L"Could not download or verify the server files.";
 	case A31ClientConnect::MissingMap: return L"The server map is unavailable.";
 	case A31ClientConnect::ProtocolMismatch: return L"The server requires an unsupported game feature.";
 	case A31ClientConnect::ConnectionLost: return L"Lost contact with the game server.";
@@ -5057,6 +5067,9 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 				RenegadeTTFS::Progress progress{Pump_Server_Files, &ui, RenegadeTTProgress::Observe, &ui};
 				remote_join.Prepare_Resources(progress);
 				direct_cancelled = ui.cancelled;
+				A30_Vita_Log("A4 TT files v1: result=%s stage=%u package=%u/%u progress=%llu/%llu\n",
+					remote_join.Resource_Result(), unsigned(ui.stage), ui.package, ui.count,
+					(unsigned long long)ui.done, (unsigned long long)ui.total);
 				A30_Vita_Log("A4 direct resources: state=%d elapsed_ms=%u\n", int(remote_join.Poll()),
 					unsigned((sceKernelGetProcessTimeWide() - resource_start) / 1000ULL));
 #endif
@@ -5072,7 +5085,7 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 			}
 			if (direct_failed) {
 #if !RENEGADE_VITA_M00_DEMO
-				if (!direct_cancelled && !Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(state);
+				if (!direct_cancelled && !Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(state, remote_join.Resource_Result());
 #endif
 				RenegadeVitaDirectIPDialog::Finish_Connection();
 				A4_Frontend_Record_Direct_IP_Failure();
@@ -6454,7 +6467,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					sceKernelDelayThread(1000);
 				}
 				if (remote_join.Poll() != A31ClientConnect::InGame) {
-					if (!Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(remote_join.Poll());
+					if (!Is_Start_Pressed()) pending_join_notice = Join_Failure_Text(remote_join.Poll(), remote_join.Resource_Result());
 					A30_Vita_Log("A4 direct client: server player unavailable state=%d loading_window_ms=%llu cancelled=%d\n",
 						remote_join.Poll(),
 						static_cast<unsigned long long>(loading_window_us / 1000ULL),
@@ -6743,6 +6756,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 							RenegadeTTFS::Progress progress{
 								[](void *) { Input::Update(); return !Is_Start_Pressed(); }, nullptr};
 							remote_join.Prepare_Round_Resources(stock_base_available, progress);
+							A30_Vita_Log("A4 TT round files v1: result=%s\n", remote_join.Resource_Result());
 						}
 						if (g_b_core_restart) {
 							direct_round_restart_pending = true;

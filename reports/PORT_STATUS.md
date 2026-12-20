@@ -1,11 +1,19 @@
 # Renegade Vita port status
 
+## Dev342 · 2026-12-19
+
+The new [TT package recovery](TT_PATCH_INTEGRATION.md) preserved the
+damaged original and rejected an invalid replacement on loopback.
+The linked ARM build includes the Tiberian Technologies credit.
+Vita3K installed and verified the executable without launch. Physical
+file preparation and sustained Marathon control remain unverified.
+
 ## Dev341 · 2026-12-18
 
 The client now receives packed datagrams separately from individual
 game records. Both [delivery regressions](TT_PATCH_INTEGRATION.md)
-passed locally. ARM packaging and Vita3K install verified. Sustained
-Marathon control still needs physical evidence.
+passed locally. ARM packaging and Vita3K install verified. On the Vita,
+Marathon stopped during file preparation before entering gameplay.
 
 ## Dev340 · 2026-12-18
 

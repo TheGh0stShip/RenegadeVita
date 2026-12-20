@@ -1,5 +1,45 @@
 # Tiberian Technologies patch integration
 
+## Dev342 · 2026-12-19
+
+On loopback the frozen dev341 host failed to mount a synthetic package
+after one byte of an existing payload changed. The dev341 physical log
+cannot establish whether this caused the live failure. The original
+engine now requests a separate .recovered copy for a missing, truncated
+or mismatched cached payload when a repository is configured. The
+original committed directory stays intact. Recovery uses the same
+package ID, remaining limits, deadline, offer checks and validation
+before the pending index can become visible. Offline mounts retain the
+original error. A replacement failing validation is never mounted.
+
+Final host evidence in logs/dev342-replays-175900 used executable
+50086fb6f4954fb9106a05f048da3dd8acfecc6d87a2d9c94c96eff637ed5d73.
+All 23 resource cases passed, including reuse, bad replacement rejection
+and an offer removed during transfer. The 37 focused tests passed with
+TTFS sanitizer and factory probes enabled. Two original client/server
+purchase runs passed, one with a loading delay and one with 3,600 verified
+frames. Reliable sequence samples every 600 frames were 530, 577, 622,
+667, 715 and 778. Unreliable samples advanced from 1080 to 5360.
+These were isolated local sessions.
+
+For device evidence inspect A4 TT files v1 for the fixed result label,
+stage, package ordinal and progress. If the join succeeds, compare
+A4 TT transport v1 with A4 direct stream v1 and the player's experience.
+No evidence yet of sustained control on Marathon.
+
+## Physical dev341 · 2026-12-18
+
+The installed executable matched the package. The approved Marathon
+join stopped in ResourceFailed (13) after 45,526 ms of preparation.
+The tester saw Checking files before the generic server file error.
+No gameplay frames ran. All six existing package directories contained
+manifests. The metadata listing cannot verify the payloads. There is
+no evidence yet of a particular damaged file, successful delivery of
+sequence 1450 in a live match, or sustained play.
+
+Local build/device-evidence/dev341-221743-marathon/game-222525.log
+SHA-256 86268320262db879fe3ccd3e14b3f069a0a5df699291a3c28123e2c782505383.
+
 ## Dev341 · packed delivery · 2026-12-18
 
 The original Get_Packet read a full UDP datagram directly into one

@@ -1,4 +1,5 @@
 #include "renegade_ttfs.h"
+#include <errno.h>
 #include <stdio.h>
 #include <sys/stat.h>
 #include <zlib.h>
@@ -6,7 +7,8 @@
 namespace RenegadeTTFS {
 bool Validate_Cache(const std::string &directory, uint32_t expected_id,
                     Manifest &output, std::string &error, const Limits &limits,
-                    const Progress &progress) {
+                    const Progress &progress, bool *payload_mismatch) {
+    if (payload_mismatch) *payload_mismatch = false;
     output = Manifest(); error.clear();
     if (!progress.Continue()) { error = "cache validation cancelled"; return false; }
     std::string path = directory + "/manifest.tpi";
@@ -26,8 +28,10 @@ bool Validate_Cache(const std::string &directory, uint32_t expected_id,
     unsigned char buffer[32768];
     for (const File &file : candidate.files) {
         path = directory + "/" + file.Cache_Name();
-        if (stat(path.c_str(), &info) || !S_ISREG(info.st_mode) ||
-            info.st_size < 0 || uint64_t(info.st_size) != file.size) {
+        const int status = stat(path.c_str(), &info);
+        if (status || !S_ISREG(info.st_mode) || info.st_size < 0 || uint64_t(info.st_size) != file.size) {
+            if (payload_mismatch)
+                *payload_mismatch = status ? errno == ENOENT : S_ISREG(info.st_mode) && info.st_size >= 0;
             error = "cache payload size/type: " + file.name; return false;
         }
         input = fopen(path.c_str(), "rb");
@@ -44,9 +48,12 @@ bool Validate_Cache(const std::string &directory, uint32_t expected_id,
             crc = crc32(crc, buffer, static_cast<uInt>(got));
             progress.Report(Activity::Verify, total, file.size);
         }
-        ok = !ferror(input) && total == file.size && uint32_t(crc) == file.crc;
-        if (fclose(input)) ok = false;
-        if (!ok) { error = "cache payload CRC/read: " + file.name; return false; }
+        const bool read_error = ferror(input);
+        if (fclose(input) || read_error) { error = "cache payload read: " + file.name; return false; }
+        if (total != file.size || uint32_t(crc) != file.crc) {
+            if (payload_mismatch) *payload_mismatch = true;
+            error = "cache payload CRC/read: " + file.name; return false;
+        }
     }
     if (!progress.Continue()) { error = "cache validation cancelled"; return false; }
     output = std::move(candidate);

@@ -57,6 +57,7 @@ void A31ClientConnect::Reset()
     MapCRC = ModCRC = ResourceGroupId = 0;
     ResourceHostedGame = -1;
     ResourceCache.clear(); CertificateFile.clear(); ResourceMap.clear(); ResourceGroupName.clear();
+    ResourceResult = "unselected";
     ResourcePackages.clear();
     ResourceProgress = {};
     if (Active == this) Active = nullptr;
@@ -430,8 +431,29 @@ bool A31ClientConnect::Resource_Pump(void *context)
     PacketManager.Flush(true);
     NetworkObjectMgrClass::Delete_Pending();
     const State after = self.Poll();
-    return (after == PreparingResources && self.Resource_Group_Matches()) ||
+    const bool matches = (after == PreparingResources && self.Resource_Group_Matches()) ||
         (after == PreparingRoundResources && self.Round_Resource_Group_Matches());
+    if (!matches && after == state) self.ResourceResult = "offer-changed";
+    return matches;
+}
+
+void A31ClientConnect::Record_Resource_Failure(const std::string &error)
+{
+    // The transfer library can include a repository URL in its error.
+    // Limit the persistent device log to fixed categories.
+    if (Status == ConnectionLost) ResourceResult = "contact-lost";
+    else if (!strcmp(ResourceResult, "offer-changed")) return;
+    else if (error.find("deadline") != std::string::npos) ResourceResult = "deadline";
+    else if (error.find("cancel") != std::string::npos) ResourceResult = "cancelled";
+    else if (error.find("cache payload CRC") == 0) ResourceResult = "cache-crc";
+    else if (error.find("cache payload size") == 0) ResourceResult = "cache-size";
+    else if (error.find("payload length/CRC") == 0) ResourceResult = "download-crc";
+    else if (error.find(": HTTP ") != std::string::npos || error.find("curl") == 0)
+        ResourceResult = "transfer";
+    else if (error.find("cache") != std::string::npos) ResourceResult = "cache-io";
+    else if (error.find("MIX") != std::string::npos) ResourceResult = "archive";
+    else if (error.find("missing original level") != std::string::npos) ResourceResult = "level";
+    else ResourceResult = "package";
 }
 
 bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
@@ -477,6 +499,7 @@ bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
     ResourcePackages = group.Packages;
     ResourceProgress = progress;
     Status = PreparingResources;
+    ResourceResult = "preparing";
     NextResourceService = 0;
     const auto pump = progress.With_Pump(Resource_Pump, this);
     std::vector<RenegadeTTFS::CachedPackage> packages;
@@ -506,9 +529,11 @@ bool A31ClientConnect::Prepare_Resources(const RenegadeTTFS::Progress &progress)
     if (!ok) {
         ResourceFactory->Unmount();
         if (Status == PreparingResources) Status = ResourceFailed;
+        Record_Resource_Failure(error);
         fprintf(stderr, "client-connect: resource preparation failed: %.512s\n", error.c_str());
         return false;
     }
+    ResourceResult = "verified";
     ResourceChain = FileFactoryListClass::Get_Instance();
     // Pre_Load_Game resets the normal search index. The original temporary
     // override remains first across that reset and is detached with this join.
@@ -557,6 +582,7 @@ bool A31ClientConnect::Prepare_Round_Resources(bool stock_base_available,
     }
     ResourceProgress = progress;
     Status = PreparingRoundResources;
+    ResourceResult = "preparing";
     NextResourceService = 0;
     const auto pump = progress.With_Pump(Resource_Pump, this);
     std::vector<RenegadeTTFS::CachedPackage> packages;
@@ -583,11 +609,13 @@ bool A31ClientConnect::Prepare_Round_Resources(bool stock_base_available,
         PendingResourceFactory->Unmount();
         PendingResourceFactory.reset();
         if (Status == PreparingRoundResources) Status = ResourceFailed;
+        Record_Resource_Failure(error);
         fprintf(stderr, "client-connect: next-round resource preparation failed: %.512s\n",
             error.c_str());
         return false;
     }
     PendingOwnsLevel = level_pair;
+    ResourceResult = "verified";
     PendingStockBaseAvailable = stock_base_available;
     Status = RoundReady;
     fprintf(stderr, "client-connect: next-round resources prepared map=%s packages=%u owns_level=%d; unpublished\n",

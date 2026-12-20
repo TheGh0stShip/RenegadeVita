@@ -88,7 +88,8 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
                 }
             }
         }
-        if (lstat(directory.c_str(), &info) != 0) {
+        const bool missing = lstat(directory.c_str(), &info) != 0;
+        if (missing) {
             if (errno != ENOENT) { error = "package cache stat failed"; return false; }
             uint64_t now = Seconds();
             if (now >= preparation.deadline) { error = "preparation deadline"; return false; }
@@ -98,7 +99,24 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
             error = "package cache is not a directory"; return false;
         }
         Manifest manifest;
-        if (!Validate_Cache(directory, id, manifest, error, remaining, bounded)) return false;
+        bool mismatch = false;
+        if (!Validate_Cache(directory, id, manifest, error, remaining, bounded, &mismatch)) {
+            // Recover only existing payload mismatches. Keep the original
+            // committed package intact. Never retry cancellation, I/O errors,
+            // invalid metadata or an unsuccessful first download.
+            if (!visitor.recover_payload || missing || !mismatch || !bounded.Continue()) return false;
+            directory += ".recovered";
+            if (lstat(directory.c_str(), &info) != 0) {
+                if (errno != ENOENT) { error = "recovery cache stat failed"; return false; }
+                const uint64_t now = Seconds();
+                if (now >= preparation.deadline) { error = "preparation deadline"; return false; }
+                if (!Download(repository, id, directory, error, remaining,
+                              unsigned(preparation.deadline - now), ca_file, bounded)) return false;
+            } else if (!S_ISDIR(info.st_mode)) {
+                error = "recovery cache is not a directory"; return false;
+            }
+            if (!Validate_Cache(directory, id, manifest, error, remaining, bounded)) return false;
+        }
         for (const auto &file : manifest.files) remaining.total_bytes -= file.size;
         remaining.file_count -= uint32_t(manifest.files.size());
         candidate.push_back({id, directory});

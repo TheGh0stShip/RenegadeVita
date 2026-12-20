@@ -364,6 +364,7 @@ inline bool Admission(A31ClientConnect &pending, bool resource_fixture = false) 
     const auto state = pending.Poll();
     const bool options = state == A31ClientConnect::Ready || state == A31ClientConnect::MissingMap;
     printf("direct_admission.evidence_class=host_original_udp\n");
+    printf("direct_admission.file_result=%s\n", pending.Resource_Result());
     printf("direct_admission.player=PS Vita\n");
     printf("direct_admission.exe_key=%d\n", cNetwork::Get_Exe_Key());
     const auto &tt = cNetwork::PClientConnection->Get_TT_Server_Info();

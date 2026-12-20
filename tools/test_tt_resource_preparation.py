@@ -68,6 +68,24 @@ def run(binary, retail, output, mode):
             manifest += chunk(b'ELIF', struct.pack('<II', crc, len(data)) + text(name))
             (output / 'repository/files' / f'{crc:08X}.{name}').write_bytes(data)
         (output / 'repository/packages' / f'{id_value:08x}.tpi').write_bytes(manifest)
+    if mode in ('cache-crc', 'cache-short', 'cache-reuse', 'cache-bad-replacement'):
+        original = output / 'cache/ttfs/abcdef01'
+        original.mkdir(parents=True)
+        manifest = (output / 'repository/packages/abcdef01.tpi').read_bytes()
+        (original / 'manifest.tpi').write_bytes(manifest)
+        payload = next((output / 'repository/files').glob('*.ldd'))
+        good = payload.read_bytes()
+        damaged = good[:-1] if mode == 'cache-short' else bytes([good[0] ^ 1]) + good[1:]
+        (original / payload.name).write_bytes(damaged)
+        recovery = original.with_suffix('.recovered')
+        if mode == 'cache-reuse':
+            recovery.mkdir()
+            (recovery / 'manifest.tpi').write_bytes(manifest)
+            for name, data in files.items():
+                (recovery / f'{zlib.crc32(data):08X}.{name}').write_bytes(data)
+            payload.unlink()
+        if mode == 'cache-bad-replacement':
+            payload.write_bytes(damaged)
     if mode == 'corrupt':
         payload = next((output / 'repository/files').glob('*.ldd'))
         payload.write_bytes(b'corrupt payload')
@@ -199,7 +217,7 @@ def run(binary, retail, output, mode):
         result['passed'] = clean and result.get('exit') == 1 and (
             'invalid game options layout; session stopped' in log and 'resource set mounted' not in log)
     elif mode in ('good', 'packed-gap', 'packed-retry', 'prefetch', 'options-first', 'retail-overlay', 'stem', 'stem-archive', 'prefetch-first',
-                'archive-mix', 'archive-dat', 'archive-pkg'):
+                'archive-mix', 'archive-dat', 'archive-pkg', 'cache-short', 'cache-crc', 'cache-reuse'):
         result['passed'] = clean and result.get('exit') == 0 and all(marker in log for marker in (
             f'resource set mounted map={map_name} packages=2; world not loaded',
             'direct_admission.prepared_overrides_retail_after_search_reset=1',
@@ -218,6 +236,19 @@ def run(binary, retail, output, mode):
             'resource set mounted' not in log)
         if mode == 'removed':
             result['passed'] &= bool(result.get('update_sent_during_transfer'))
+    reasons = {'removed': 'offer-changed', 'missing-level': 'level',
+               'archive-bad-index': 'archive', 'corrupt': 'download-crc'}
+    if mode in reasons:
+        result['passed'] &= f"direct_admission.file_result={reasons[mode]}\n" in log
+    if mode.startswith('cache-'):
+        expected = 'download-crc' if mode == 'cache-bad-replacement' else 'verified'
+        result['passed'] &= f'direct_admission.file_result={expected}\n' in log
+        result['passed'] &= (original / payload.name).read_bytes() == damaged
+        result['passed'] &= (original / 'manifest.tpi').read_bytes() == manifest
+        if mode == 'cache-bad-replacement':
+            result['passed'] &= not recovery.exists() and 'payload length/CRC mismatch' in log
+        else:
+            result['passed'] &= recovery.is_dir() and (recovery / payload.name).read_bytes() == good
     (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
     return 0 if result['passed'] else 1
@@ -232,6 +263,7 @@ if __name__ == '__main__':
                                          'options-first', 'wrong-map', 'corrupt', 'retail-overlay',
                                          'archive-mix', 'archive-dat', 'archive-pkg',
                                          'archive-bad-index', 'stem', 'stem-archive', 'prefetch-first',
-                                         'modern-stem', 'modern-truncated', 'packed-gap', 'packed-retry'], default='good')
+                                         'modern-stem', 'modern-truncated', 'packed-gap', 'packed-retry',
+                                         'cache-short', 'cache-crc', 'cache-reuse', 'cache-bad-replacement'], default='good')
     args = parser.parse_args()
     raise SystemExit(run(args.binary.resolve(), args.retail.resolve(), args.output.resolve(), args.mode))

@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev342 · 2026-12-19
+
+The host CI corrections passed 1,757 local tests with 19 skips.
+For the subsequent TT changes, 23 isolated resource cases, 37 focused
+tests and two local purchase sessions passed. The longer session received
+updates through 3,600 frames. See TT_PATCH_INTEGRATION.md for scope.
+The development checkpoint retained dev318 integrated evidence and ran
+570 current checks with one skip, 32 supplemental checks and 699 ARM steps.
+Verified the TT credit, diagnostics and error text in the linked ELF.
+VPK executable matched the build and the Vita3K install. No emulator
+launch or physical dev342 deployment. Logs in build/dev342-ci.
+
 ## Dev341 · 2026-12-18
 
 Dev340 reproduced the packed receive failure on loopback. Dev341 passed
@@ -13,7 +25,8 @@ The subsequent host-only soak extension passed 3,600 simulation frames
 with active replication and purchases. Physical dev341 executable verified
 against the package after backing up dev340 and all three saves under
 build/device-backups/dev341-222340. The saves matched after replacement.
-One approved Marathon launch requested. No synthetic gameplay input.
+The approved Marathon join ended before gameplay after 45,526 ms in
+server file preparation. No synthetic gameplay input. See TT_PATCH_INTEGRATION.md.
 
 ## Dev340 · 2026-12-18
 

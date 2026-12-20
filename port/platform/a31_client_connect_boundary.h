@@ -36,6 +36,7 @@ public:
     unsigned Loading_Longest_Gap() const { return LongestLoadGap; }
     bool Complete_World_Load(int team, unsigned long clan);
     void Configure_Resources(const char *cache, const char *ca_file = nullptr);
+    const char *Resource_Result() const { return ResourceResult; }
     bool Prepare_Resources(const RenegadeTTFS::Progress &progress = {});
     bool Prepare_Round_Resources(bool stock_base_available,
         const RenegadeTTFS::Progress &progress = {});
@@ -97,6 +98,8 @@ private:
     bool Resource_Group_Matches() const;
     bool Round_Resource_Group_Matches() const;
     RenegadeTTFS::Progress ResourceProgress;
+    const char *ResourceResult = "unselected";
+    void Record_Resource_Failure(const std::string &error);
     uint32_t LastLoadService = 0;
     unsigned LoadServices = 0, LongestLoadGap = 0;
     bool ServicingLoad = false;

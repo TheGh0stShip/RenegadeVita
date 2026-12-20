@@ -1,5 +1,53 @@
 # Tiberian Technologies patch integration
 
+## Dev343 · 2026-12-19
+
+Remote TT clients now advertise at most 256,000 bits/s. Loopback
+inspection verified that budget and the original 2,000,000 bits/s for
+the ordinary direct client. The remote server chooses its actual rate.
+On long frames, a second read after simulation acknowledges and queues
+packets without dispatching the world twice. Its soft limit of 128
+messages or 6 ms finishes the current datagram. Traffic counters include
+bytes, datagrams, acknowledgements and additional read work every five
+seconds. Connection termination rules are unchanged.
+
+Physical Vita verified six packages in 86,076 ms. On Hourglass Flying,
+the observed inbound rate for the first 30.442 seconds was 486 kbit/s
+(1,847,620 bytes). The advertised rate is not a measured throughput cap.
+The first 120 frames averaged 5.879 FPS with 29 initial players. Median,
+p95, p99 and worst were 142.584, 249.394, 381.671 and 1022.013 ms.
+Physics averaged 74.111 ms and network update 44.331 ms. The different
+population and simulation workload preclude an isolated speedup claim.
+At 65.755 s there were 26 players, contact age 24 ms, 96 ACKs since join,
+zero pending sends and 20 queued receives starting at the expected ID.
+The tester saw Missing map. The runtime exited at frame 451 in state 5
+with no round restart. No timeout was logged. Investigate repeated
+options and the mounted map before attributing the disconnect to a cause.
+
+## Physical dev342 · 2026-12-19
+
+The first attempt included sleep and a menu return. The separately
+approved retry ran on the same verified executable with no gameplay
+input from the operator. On C&C_Hourglass_Flying_RK.mix, all six packages
+verified in 158,940 ms. The loader serviced WWNet 269 times with a 4,285 ms
+maximum gap. Player 23 bound among 33 players. Reliable 306 advanced to
+1228 with no queue at 5.019 seconds. At 10.121 seconds the client needed
+1324 with 1326 at the head. By 25.372 seconds it needed 1346 with 1361
+at the head and 2,256 queued. Contact ceased near 21.569 seconds. The
+original broken-connection exit returned to menu after 326 frames.
+
+The maximum datagram was 543 bytes, with zero oversized records, decode
+rejections and send errors recorded. The socket reported 250,000 bytes.
+969 repeats were filtered. The first 120 frames included 93 receive
+yields. Mean 4.591 FPS, frame median/p95/p99/worst 198.679/285.019/
+337.509/1678.071 ms. Physics averaged 101.504 ms inclusive, vehicle
+stepping 66.187 ms, networking 40.697 ms. No sustained play acceptance.
+
+Evidence under build/device-evidence/dev342-175940-marathon. The retry
+log appends the second process starting at line 671.
+First game-181330.log SHA-256 8715b7a4a5e81222a1842d2c7e784875126f88af1b5d6cf0789bd148547f97ec.
+Retry retry/game-181818.log SHA-256 3418e54a197dd3b38cc1c6c11d7a4d345699926dc96c7c6e514ecac0c60d4425.
+
 ## Dev342 · 2026-12-19
 
 On loopback the frozen dev341 host failed to mount a synthetic package

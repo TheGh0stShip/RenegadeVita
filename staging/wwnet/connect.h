@@ -135,6 +135,10 @@ class cConnection
 		unsigned Get_TT_Read_Max_Ms() const {return TTReadMaxMs;}
 		unsigned Get_TT_Duplicates() const {return TTDuplicates;}
 		int Get_TT_Receive_Buffer() const {return TTReceiveBuffer;}
+		void Service_TT_Transport();
+		unsigned Get_TT_Extra_Reads() const {return TTExtraReads;}
+		unsigned Get_TT_Extra_Packets() const {return TTExtraPackets;}
+		unsigned Get_TT_Acks() const {return TTAcks;}
 		const RenegadeTTResources &Get_TT_Resources() const {return TTResources;}
 		bool Has_TT_Client_Greeting() const {return TTClientGreeting;}
 		void Set_TT_Client_Greeting(bool modern) {TTClientGreeting = modern;}
@@ -237,6 +241,7 @@ class cConnection
 		RenegadeTTServerInfo TTServerInfo;
 		unsigned TTReadYields = 0, TTReadPeak = 0, TTReadMaxMs = 0;
 		unsigned TTDuplicates = 0;
+		unsigned TTExtraReads = 0, TTExtraPackets = 0, TTAcks = 0;
 		int TTReceiveBuffer = 0;
 		// Exact sequence tags only. A slot collision falls back to ordinary
 		// queueing, never suppressing a different reliable sequence.

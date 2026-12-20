@@ -334,7 +334,8 @@ static REFUSAL_CODE Accept_Request(cPacket &packet) {
         request_seen = request_seen && marker == 0x21545421u && version == 0x4099999au &&
             revision == 9000 && !strcmp(serial, expected) && !hardware[0];
     }
-    request_seen = request_seen && bandwidth > 0 && extension.Is_Flushed();
+    request_seen = request_seen && bandwidth == (expect_tt_greeting ? 256000U : 2000000U) &&
+                   extension.Is_Flushed();
     return request_seen ? response : REFUSAL_BY_APPLICATION;
 }
 static void Connected(int id) { client_id = id; }
@@ -474,7 +475,7 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
     game.Set_Ip_Address(htonl(INADDR_LOOPBACK));
     game.Set_Port(port);
     if (tt_greeting) Renegade_Arm_TT_Greeting_Probe();
-    cNetwork::Init_Client();
+    cNetwork::Init_Client(0, tt_greeting);
     cNetwork::PClientConnection->Install_Accept_Handler(Accepted);
     cNetwork::PClientConnection->Install_Refusal_Handler(Refused);
     bool connected = false;

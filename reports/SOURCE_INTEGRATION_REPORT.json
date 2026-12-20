@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev342",
+  "milestone": "A3.5-dev343",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 692,
-  "mechanically_patched_upstream_files": 735,
+  "patch_count": 693,
+  "mechanically_patched_upstream_files": 741,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1518,6 +1518,12 @@
     "patch-target/wwlib-a36-chunk-string-termination.patch/chunkio.h\t2026-10-06 21:13:34.613703499 -0500",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
+    "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
+    "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
+    "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
+    "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.h",
+    "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.cpp",
+    "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.h",
     "patch-target/wwphys-a35-grates.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-a35-translucent-movers.patch/wwphys/pscene.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
@@ -8454,6 +8460,20 @@
         "dlgcncbattleinfo.cpp",
         "dlgcncteaminfo.cpp",
         "dlgcncwinscreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwnet-a35-tt-frame-service.patch",
+      "stage_directory": "",
+      "sha256": "f4bf4ccd57aa6b58936d1d569c8e225d7f34b973201ae8217f2e77a2e29b142d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/cnetwork.h",
+        "commando/cnetwork.cpp",
+        "wwnet/packetmgr.h",
+        "wwnet/packetmgr.cpp",
+        "wwnet/connect.h",
+        "wwnet/connect.cpp"
       ]
     },
     {

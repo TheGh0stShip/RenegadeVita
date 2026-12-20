@@ -1,12 +1,19 @@
 # Renegade Vita port status
 
+## Dev343 · 2026-12-19
+
+Dev343 maintained two-way Marathon traffic on Hourglass Flying through
+65.755 seconds before a reported Missing map dialog and menu return.
+See [TT integration](TT_PATCH_INTEGRATION.md) for the measurements.
+
 ## Dev342 · 2026-12-19
 
 The new [TT package recovery](TT_PATCH_INTEGRATION.md) preserved the
 damaged original and rejected an invalid replacement on loopback.
 The linked ARM build includes the Tiberian Technologies credit.
-Vita3K installed and verified the executable without launch. Physical
-file preparation and sustained Marathon control remain unverified.
+Vita3K installed and verified the executable without launch. The physical
+Marathon retry verified six packages and assigned player 23, then lost
+contact on Hourglass Flying. Sustained control remains unverified.
 
 ## Dev341 · 2026-12-18
 

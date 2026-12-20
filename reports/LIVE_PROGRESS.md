@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev343 · 2026-12-19
+
+Dev342 reached Hourglass Flying after 158,940 ms of file checks on
+the uninterrupted retry. It lost contact after about 22 seconds.
+Dev343 passed 38 focused checks, 23 resource scenarios, three client
+self-tests and two loopback purchases including a 3,600-frame soak.
+The development checkpoint retained dev318 integrated host evidence.
+570 current checks ran with one skip. All 32 supplemental checks and
+699 ARM steps passed. Vita3K installation verified without launch.
+The Vita executable and three saves were backed up and checked.
+Marathon on Hourglass Flying reached 451 gameplay frames. At 65.755 s
+the local soldier was bound with fresh contact and zero pending sends.
+The tester reported Missing map and the runtime returned to the menu.
+
 ## Dev342 · 2026-12-19
 
 The host CI corrections passed 1,757 local tests with 19 skips.
@@ -10,7 +24,24 @@ The development checkpoint retained dev318 integrated evidence and ran
 570 current checks with one skip, 32 supplemental checks and 699 ARM steps.
 Verified the TT credit, diagnostics and error text in the linked ELF.
 VPK executable matched the build and the Vita3K install. No emulator
-launch or physical dev342 deployment. Logs in build/dev342-ci.
+launch. Logs in build/dev342-ci.
+
+Current Steam data with the TT updates passed all ten assisted mission
+transitions M01 through M11, inventory restoration and the terminal
+M11 menu route. The host does not decode the finale movie. Both directions
+of the City and Skirmish00 rotation passed twice. All 25 unloads had zero
+spawners. Local logs/dev342-replays-175900/transitions-180707 contains
+the map and log hashes. In practice-180745, two 3,600-frame cycles at a
+simulated 150 ms per frame each sampled 14 paths and 23 distinct bots
+firing. Both old player objects were absent by frame 122 after switching.
+The initial isolated M09 save attempt lacked user/save. With Vita's
+directory layout, m09-escort-180934 restored Mobius at frame 7200 with
+zero displacement, action 40046 and four observers. Victory at frame
+13370. Assisted host evidence only.
+
+Physical dev342 installed and launched with one Marathon request.
+Verified dev341 backup and three unchanged saves in
+build/device-backups/dev342-181005. No synthetic gameplay input.
 
 ## Dev341 · 2026-12-18
 

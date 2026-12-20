@@ -1914,7 +1914,7 @@ int main(int argc, char **argv)
 			if (!remote_client) cNetwork::Init_Server();
 			Stage("network_client_init");
 			if (tt_admission || tt_world || tt_client_request) Renegade_Arm_TT_Greeting_Probe();
-			if (!remote_server) cNetwork::Init_Client();
+			if (!remote_server) cNetwork::Init_Client(0, tt_admission || tt_world || tt_client_request);
 			if (remote_client && !remote_join.Begin()) { passed = false; break; }
 			if (remote_client) remote_join.Configure_Resources((std::string(argv[3]) + "/ttfs").c_str());
 			PacketManager.Set_Is_Server(!remote_client);

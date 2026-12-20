@@ -148,7 +148,7 @@ bool												cNetwork::SensibleUpdates					= true;
 static const unsigned RetailNetworkBuild = 838;
 static bool NetworkDataCRCValid = false;
 
-void cNetwork::Init_Client(unsigned short my_port)
+void cNetwork::Init_Client(unsigned short my_port, bool tt_remote)
 {
 	WWMEMLOG(MEM_NETWORK);
 
@@ -217,6 +217,11 @@ void cNetwork::Init_Client(unsigned short my_port)
 		}
 	}
 
+	// The direct TT provider runs on a slow-frame client. Advertise its
+	// sustainable link budget through the original WWNet maximum-bps field.
+	// Never raise a lower user-selected rate or alter LAN or solo sessions.
+	if (tt_remote && !IS_SOLOPLAY && I_Am_Only_Client() && bbo > 256000U)
+		bbo = 256000U;
 	PClientConnection->Set_Bandwidth_Budget_Out(bbo);
 
    BOOL is_flow_control_enabled = !IS_SOLOPLAY;

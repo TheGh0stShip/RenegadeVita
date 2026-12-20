@@ -4880,7 +4880,7 @@ int Try_Begin_Direct_Client_Text(const char *text, RenegadeNetworkProvider::Port
 	The_Game()->Set_Ip_Address(htonl(endpoint.Address));
 	The_Game()->Set_Port(endpoint.PortNumber);
 	if (tt_client) Renegade_Arm_TT_Greeting_Probe();
-	cNetwork::Init_Client();
+	cNetwork::Init_Client(0, tt_client);
 	PacketManager.Set_Is_Server(false);
 	A30_Vita_Log("A4 direct client: original UDP requested endpoint=%s player=PS Vita profile=%s\n",
 		text, tt_client ? "TT-experimental" : "legacy");
@@ -6730,6 +6730,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 								const auto *connection = cNetwork::PClientConnection;
 								if (host && connection && connection->Get_TT_Server_Info().Present) {
 									auto &queue = host->Get_Packet_List(RELIABLE_RCV_LIST);
+									A30_Vita_Log("A4 TT traffic v1: bps=%u in=%u/%u out=%u/%u ack_rx=%u extra_reads=%u extra_packets=%u\n",
+										unsigned(connection->Get_Bandwidth_Budget_Out()),
+										PacketManager.WireInCount, PacketManager.WireInBytes,
+										PacketManager.WireOutCount, PacketManager.WireOutBytes,
+										connection->Get_TT_Acks(), connection->Get_TT_Extra_Reads(), connection->Get_TT_Extra_Packets());
 									A30_Vita_Log("A4 TT transport v1: socket_rx=%d max_datagram=%u large=%u rejected=%u send_errors=%u duplicates=%u expected=%d head=%d tail=%d\n",
 										connection->Get_TT_Receive_Buffer(), PacketManager.WireMax, PacketManager.WireLarge,
 										PacketManager.WireRejected, PacketManager.WireSendErrors, connection->Get_TT_Duplicates(),
@@ -7246,6 +7251,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 #endif
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+				if (direct_client && cNetwork::PClientConnection)
+					cNetwork::PClientConnection->Service_TT_Transport();
 				if (practice_respawn_pending) {
 					local_player = cNetwork::Get_My_Player_Object();
 					SoldierGameObj *practice_star = CombatManager::Get_The_Star();

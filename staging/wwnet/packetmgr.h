@@ -140,6 +140,7 @@ class PacketManagerClass
 		bool Take_Packet(unsigned char *packet, int packet_len, unsigned char *dest_ip, unsigned short dest_port, SOCKET socket);
 		int Get_Packet(SOCKET socket, unsigned char *packet_buffer, int packet_buffer_size, unsigned char *ip_address, unsigned short &port);
 		unsigned WireMax = 0, WireLarge = 0, WireRejected = 0, WireSendErrors = 0;
+		unsigned WireInBytes = 0, WireOutBytes = 0, WireInCount = 0, WireOutCount = 0;
 		bool Has_Receive_Remainder(SOCKET socket) {
 			CriticalSectionClass::LockClass lock(CriticalSection);
 			return NumReceivePackets != 0 && ReceiveSocket == socket;

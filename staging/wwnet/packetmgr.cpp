@@ -949,6 +949,9 @@ WWPROFILE("PMgr Flush");
 					Sleep(0);
 					ErrorState = STATE_WS_BUFFERS_FULL;
 				}
+			} else if (result > 0) {
+				WireOutBytes += unsigned(result);
+				++WireOutCount;
 			}
 
 			/*
@@ -1187,6 +1190,8 @@ WWPROFILE("Pmgr Get");
 			bytes = recvfrom(socket, (char*)packet_buffer, sizeof(packet_buffer), 0, (LPSOCKADDR) &addr, &address_size);
 #endif
 			if (bytes > 0) {
+				WireInBytes += unsigned(bytes);
+				++WireInCount;
 				if (unsigned(bytes) > WireMax) WireMax = unsigned(bytes);
 				if (bytes > packet_buffer_size) ++WireLarge;
 				if (bytes >= int(sizeof(packet_buffer))) { ++WireRejected; return 0; }

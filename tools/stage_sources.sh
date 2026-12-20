@@ -2259,6 +2259,8 @@ test "$(sha256sum "$rv_stage/commando/dlgcncteaminfo.cpp" | cut -d' ' -f1)" = "e
 test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "9f31541d4a8910601b7c8f2a9ab57f8851091e18e21d198442075a821113da14"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-player-name-format.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwnet-a35-tt-frame-service.patch"
 test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "5a8e6fdeea0556a4d72f9ca75954fc9df5bb33a750d4fe4b589b46eb91e910c3"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-practice-live-music.patch"

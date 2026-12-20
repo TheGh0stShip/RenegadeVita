@@ -19,6 +19,8 @@ class ReceiveTest(unittest.TestCase):
         src = (staged / "wwnet/connect.cpp").read_text(encoding="latin1")
         start = src.index('WWPROFILE("Receive Packets");') + len('WWPROFILE("Receive Packets");')
         receive = src[start:src.index("\n\t}\n\n   /*", start)]
+        start = src.index("void cConnection::Service_TT_Transport()")
+        transport = src[start:src.index("\n}", start) + 2].replace("cConnection::", "")
         code = r"""
 #include <algorithm>
 #include <cassert>
@@ -69,6 +71,10 @@ struct Host {
 struct Connection {
     unsigned now=0, remaining=0, cost=0, group=1, count=0;
     unsigned TTReadYields=0, TTReadPeak=0, TTReadMaxMs=0;
+    unsigned TTExtraReads=0, TTExtraPackets=0, ThisFrameTimeMs=0, flushes=0;
+    bool IsDestroy=false, CanProcess=true, established=true;
+    bool Is_Established() const { return established; }
+    void Flush(bool urgent) { assert(urgent); ++flushes; }
     bool IsServer=false;
     struct { bool Present=true; } TTServerInfo;
     int Sock=0;
@@ -82,6 +88,7 @@ struct Connection {
     void read() {
 """ + receive + r"""
     }
+""" + transport + r"""
 };
 int main() {
     for (int type=0; type<4; ++type) for (bool mixed : {false,true}) {
@@ -119,6 +126,24 @@ int main() {
     assert(slow.count==8 && slow.TTReadMaxMs==24);
     slow.read(); slow.read(); slow.read();
     assert(slow.count==21 && slow.TTReadYields==2);
+    Connection extra;
+    extra.remaining=500; extra.group=5; extra.now=31;
+    extra.Service_TT_Transport();
+    assert(!extra.count && !extra.flushes);
+    extra.now=32;
+    extra.Service_TT_Transport();
+    assert(extra.count==130 && extra.flushes==1 && extra.TTExtraPackets==130);
+    extra.cost=2; extra.ThisFrameTimeMs=0xfffffff0u;
+    extra.Service_TT_Transport();
+    assert(extra.count==135 && extra.flushes==2 && extra.TTExtraReads==2);
+    for(int guard=0;guard<5;++guard) {
+        Connection off;
+        off.remaining=128; off.now=150;
+        off.IsServer=guard==0; off.TTServerInfo.Present=guard!=1;
+        off.IsDestroy=guard==2; off.CanProcess=guard!=3; off.established=guard!=4;
+        off.Service_TT_Transport();
+        assert(!off.count && !off.flushes && !off.TTExtraReads);
+    }
     for(bool server : {false,true}) {
         Connection stock;
         stock.IsServer=server; stock.TTServerInfo.Present=server;

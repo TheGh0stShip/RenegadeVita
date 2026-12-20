@@ -173,7 +173,7 @@ public:
 
 	static void Set_Graphing_Y(float y)						{GraphingY = y;}
 
-   static void Init_Client(unsigned short my_port = 0);
+   static void Init_Client(unsigned short my_port = 0, bool tt_remote = false);
    static void Init_Server(void);
 
    static void Cleanup_Server(void);

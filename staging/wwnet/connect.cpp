@@ -1024,6 +1024,7 @@ bool cConnection::Receive_Packet()
             WWASSERT(p_sender_rhost != NULL);
 				cNetStats & sender_stats = p_sender_rhost->Get_Stats();
             sender_stats.StatSample[STAT_AckCountRcv]++;
+			if (!IsServer && TTServerInfo.Present) ++TTAcks;
 
             p_sender_rhost->Remove_Packet(packet_id, RELIABLE_SEND_LIST);
 
@@ -1891,6 +1892,26 @@ bool cConnection::Demultiplex_R_Or_U_Packet(cPacket * p_packet, int rhost_id)
 
 //-----------------------------------------------------------------------------
 //
+// Service only the established TT transport after an expensive simulation.
+// Receive_Packet validates, ACKs and queues. Application dispatch, timeouts
+// and world updates stay in their normal once-per-frame owners.
+void cConnection::Service_TT_Transport()
+{
+	if (IsServer || !TTServerInfo.Present || IsDestroy || !CanProcess ||
+	    !Is_Established()) return;
+	const unsigned start = TIMEGETTIME();
+	if (start - unsigned(ThisFrameTimeMs) < 32U) return;
+	++TTExtraReads;
+	unsigned received = 0;
+	while (Receive_Packet()) {
+		++received;
+		if ((received >= 128U || unsigned(TIMEGETTIME()) - start >= 6U) &&
+		    !PacketManager.Has_Receive_Remainder(Sock)) break;
+	}
+	TTExtraPackets += received;
+	if (received) PacketManager.Flush(true);
+}
+
 // Service_Read() should be called once per frame on both C & S
 //
 void cConnection::Service_Read()

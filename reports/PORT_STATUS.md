@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev355 · 2026-12-19
+
+[Dev355](campaign/M11_READINESS.md) restores the first-floor Obelisk
+effects on return and prevents accumulating exterior audio timers.
+Assisted M11 checkpoint runs finished at 16 and 33 ms. At 50 ms Sydney
+could stop alongside an idle Havoc on the second lift after rally 03b.
+Moving Havoc cleared the observed obstruction. Keep this in the
+[Vita test plan](campaign/BETA_READINESS.md). No device deployment.
+
 ## Dev354 · 2026-12-19
 
 Dev354 corrects the [M03](campaign/M03_READINESS.md) gunboat's radio

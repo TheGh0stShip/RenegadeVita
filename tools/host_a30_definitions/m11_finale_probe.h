@@ -223,10 +223,79 @@ struct M11FinaleProbe : M04RescueProbe {
 		return route_index == 1 && sydney_started && !victory;
 	}
 
-	bool Step(unsigned frame, int &attacker) {
+	void Spawners(const char *phase) {
+		const auto list = SpawnManager::Get_Spawner_List();
+		for (int i = 0; i < list.Count(); ++i) {
+			auto *spawner = list[i];
+			if (!spawner) continue;
+			const int id = spawner->Get_ID();
+			if (id == 100581 || id == 100582 || id == 100586 || id == 100323 || id == 105889)
+				printf("a31.m11_spawner phase=%s id=%d enabled=%d count=%d\n",
+					phase, id, spawner->Diagnostic_Enabled(), spawner->Diagnostic_Spawn_Count());
+		}
+	}
+
+	// Exercise the real floor-zone observers without moving Havoc off the finale route.
+	bool Floor(SoldierGameObj *star, bool active) {
+		const char *name = active ? "M11_Turn_On_FirstFloor_Stuff_JDG" : "M11_Turn_Off_FirstFloor_Stuff_JDG";
+		auto *zone = Zone(name);
+		if (!zone) return false;
+		const auto &scripts = zone->Get_Observers();
+		for (int i = 0; i < scripts.Count(); ++i) {
+			auto *script = scripts[i];
+			if (script && script->Get_Name() && !strcmp(script->Get_Name(), name)) {
+				script->Entered(zone, star);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool Ambience(const char *phase) {
+		int sounds = 0;
+		for (int id = 100569; id <= 100576; ++id) {
+			auto *obj = GameObjManager::Find_ScriptableGameObj(id);
+			if (obj && obj->Diagnostic_Observer_Timers() == 1) ++sounds;
+		}
+		auto *battle = GameObjManager::Find_ScriptableGameObj(101805);
+		const int events = battle ? battle->Diagnostic_Custom_Timers() : -1;
+		printf("a31.m11_ambience phase=%s single_sound_timers=%d battle_events=%d\n", phase, sounds, events);
+		return sounds == 8 && events == 1;
+	}
+
+	// Optional player input only. Keep the stationary route available for comparison.
+	bool Strafe_On_Second_Lift(unsigned frame, unsigned frame_ms) {
+		if (route_index != 6 || !route_reached || !getenv("A31_HOST_M11_MOVE")) return false;
+		const unsigned elapsed = (frame - route_reached) * frame_ms;
+		if (elapsed < 5000 || elapsed >= 5400) return false;
+		auto *star = CombatManager::Get_The_Star();
+		auto *sydney = Sydney();
+		if (!star || !star->Is_Control_Enabled() || !sydney) return false;
+		Vector3 player, escort;
+		star->Get_Position(&player);
+		sydney->Get_Position(&escort);
+		printf("a31.m11_strafe frame=%u elapsed_ms=%u path=%d player=%g,%g escort=%g,%g\n",
+			frame, elapsed, sydney->Get_Action()->Get_Parameters().WaypathID,
+			player.X, player.Y, escort.X, escort.Y);
+		return true;
+	}
+
+	bool Step(unsigned frame, int &attacker, unsigned frame_ms) {
 		auto *star = CombatManager::Get_The_Star();
 		auto *sydney = Sydney();
 		if (!star || star->Is_Dead() || star->Is_Destroyed()) return false;
+		if (!frame) Spawners("start");
+		if (getenv("A31_HOST_M11_FLOOR")) {
+			auto due = [frame, frame_ms](unsigned ms) { return frame == (ms + frame_ms - 1) / frame_ms; };
+			if (due(960) && !Floor(star, false)) return false;
+			if (due(12800)) {
+				if (!Floor(star, true) || !Ambience("return")) return false;
+				for (int n = 0; n < 8; ++n)
+					if (!Floor(star, false) || !Floor(star, true)) return false;
+				if (!Ambience("rapid")) return false;
+			}
+			if (due(24000) && !Ambience("renewed")) return false;
+		}
 		auto mission = A31_Interactive_Get_Mission_Completion_State();
 		if (!victory && mission.completion_observed) {
 			if (!mission.mission_succeeded || mission.star_killed_observed) return false;
@@ -312,6 +381,13 @@ struct M11FinaleProbe : M04RescueProbe {
 	}
 
 	bool Checkpoint(bool saving) {
+		Spawners(saving ? "save" : "reload");
+		if (getenv("A31_HOST_M11_FLOOR")) {
+			auto *star = CombatManager::Get_The_Star();
+			if (!star || !Ambience(saving ? "save" : "reload")) return false;
+			if (!saving && (!Floor(star, false) || !Floor(star, true) || !Ambience("restored_return")))
+				return false;
+		}
 		auto *sydney = Sydney();
 		if (!sydney || !Ready_To_Save() ||
 			Status(kFirstObjective) != ObjectiveManager::STATUS_ACCOMPLISHED ||
@@ -342,6 +418,7 @@ struct M11FinaleProbe : M04RescueProbe {
 	}
 
 	bool Passed(unsigned frame) {
+		Spawners("end");
 		auto state = A31_Interactive_Get_Mission_Completion_State();
 		printf("a31.m11_end frame=%u museum=%u third=%u core=%u/%u clearance=%u petrova=%u hits=%u key=%u sydney=%u route=%u victory=%u observed=%d success=%d killed=%d\n",
 			frame, museum, third_objective, power_core, power_core_complete, midtro_clearance, petrova_trigger, petrova_hits,

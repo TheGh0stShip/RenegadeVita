@@ -1,0 +1,65 @@
+Keep one first-floor callback across rapid zone transitions. The Obelisk
+uses Custom for its recurring effects and has no observer timer handler.
+--- a/Mission11.cpp
++++ b/Mission11.cpp
+@@ -1048,0 +1049 @@
++	bool pending = false;
+@@ -1052,0 +1054 @@
++		SAVE_VARIABLE( pending, 2 );
+@@ -1057,0 +1060 @@
++		pending = true;
+@@ -1071,0 +1075,2 @@
++			if (pending) return;
++			pending = true;
+@@ -1078,0 +1084 @@
++		pending = commandClearance;
+@@ -1096,0 +1103 @@
++	bool pending = false;
+@@ -1100,0 +1108 @@
++		SAVE_VARIABLE( pending, 2 );
+@@ -1105,0 +1114 @@
++		pending = true;
+@@ -1119,0 +1129,2 @@
++			if (pending) return;
++			pending = true;
+@@ -1126,0 +1138 @@
++		pending = commandClearance;
+@@ -1144,0 +1157 @@
++	bool pending = false;
+@@ -1148,0 +1162 @@
++		SAVE_VARIABLE( pending, 2 );
+@@ -1153,0 +1168 @@
++		pending = true;
+@@ -1167,0 +1183,2 @@
++			if (pending) return;
++			pending = true;
+@@ -1174,0 +1192 @@
++		pending = commandClearance;
+@@ -1192,0 +1211 @@
++	bool pending = false;
+@@ -1196,0 +1216 @@
++		SAVE_VARIABLE( pending, 2 );
+@@ -1201,0 +1222 @@
++		pending = true;
+@@ -1215,0 +1237,2 @@
++			if (pending) return;
++			pending = true;
+@@ -1222,0 +1246 @@
++		pending = commandClearance;
+@@ -7319,0 +7344 @@
++	bool pending = false;
+@@ -7324,0 +7350 @@
++		SAVE_VARIABLE( pending, 3 );
+@@ -7330,0 +7357,2 @@
++		pending = true;
++		last = 20;
+@@ -7333 +7360,0 @@
+-		last = 20;	
+@@ -7347,0 +7375,2 @@
++			if (pending) return;
++			pending = true;
+@@ -7349 +7378 @@
+-			Commands->Start_Timer(obj, this, delayTimer, 0);
++			Commands->Send_Custom_Event ( obj, obj, 0, M01_START_ATTACKING_01_JDG, delayTimer );
+@@ -7353,0 +7383 @@
++			pending = commandClearance;

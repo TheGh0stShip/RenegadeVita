@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev354",
+  "milestone": "A3.5-dev355",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 701,
-  "mechanically_patched_upstream_files": 752,
+  "patch_count": 703,
+  "mechanically_patched_upstream_files": 754,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -903,6 +903,7 @@
     "Code/Combat/soldierfactorygameobj.cpp",
     "Code/Combat/soldierobserver.cpp",
     "Code/Combat/spawn.cpp",
+    "Code/Combat/spawn.h",
     "Code/Combat/specialeffectsgameobj.cpp",
     "Code/Combat/statemachine.h",
     "Code/Combat/teampurchasesettings.cpp",
@@ -1490,6 +1491,7 @@
     "patch-target/scripts-a39-m09-keycard-single-dist-loop.patch/Mission09.cpp",
     "patch-target/scripts-a39-m09-midtro-reposition-fallback.patch/Mission09.cpp",
     "patch-target/scripts-a39-m09-one-way-lift-mobius-recovery.patch/Mission09.cpp",
+    "patch-target/scripts-a39-m11-first-floor-ambience.patch/Mission11.cpp",
     "patch-target/scripts-a45-m13-intro-camera-trace.patch/Test_Cinematic.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -8209,6 +8211,15 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a39-m11-first-floor-ambience.patch",
+      "stage_directory": "scripts",
+      "sha256": "8ee4cfdbed71f46df4f3a5a95bbb1c75d578d0e40fa2e09f3d9b561974309594",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission11.cpp"
+      ]
+    },
+    {
       "path": "port/patches/combat-a35-sakura-weapon-lifetime.patch",
       "stage_directory": "",
       "sha256": "8f0f94843f55ac7a14377b8108f68b36fec7b4762ed8529dcce4289f2bffd30d",
@@ -8388,6 +8399,16 @@
       "upstream_targets": [
         "combat/spawn.h",
         "combat/combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-host-campaign-snapshots.patch",
+      "stage_directory": "combat",
+      "sha256": "4838ed146fb3fccef61e5e07931ffbea9a2c71b63a798dfd1eac1a42292e56f2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "spawn.h",
+        "scriptablegameobj.h"
       ]
     },
     {

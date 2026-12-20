@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "a4d70f8bd15eeaf6df006455f0474db36f14941046effeed9a565e9db1f41e4a",
-  "patch_count": 701,
+  "stage_script_sha256": "ddccafa2d8480432f3bee4bee6a0c66478dc0573d6603fe0c3f05b0a06eb2174",
+  "patch_count": 703,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3340,6 +3340,11 @@
       "sha256": "904ab31762bba3eb45c9fc632860e1abd46554e4803a3bff6c871afa4b6f65dd"
     },
     {
+      "path": "port/patches/scripts-a39-m11-first-floor-ambience.patch",
+      "stage_directory": "scripts",
+      "sha256": "8ee4cfdbed71f46df4f3a5a95bbb1c75d578d0e40fa2e09f3d9b561974309594"
+    },
+    {
       "path": "port/patches/combat-a35-sakura-weapon-lifetime.patch",
       "stage_directory": "",
       "sha256": "8f0f94843f55ac7a14377b8108f68b36fec7b4762ed8529dcce4289f2bffd30d"
@@ -3423,6 +3428,11 @@
       "path": "port/patches/combat-a35-release-level-spawners.patch",
       "stage_directory": "",
       "sha256": "503041a96c81dfe078280cc1257e9e491e6439516a4904fea9d9733467d8fe3e"
+    },
+    {
+      "path": "port/patches/combat-a39-host-campaign-snapshots.patch",
+      "stage_directory": "combat",
+      "sha256": "4838ed146fb3fccef61e5e07931ffbea9a2c71b63a798dfd1eac1a42292e56f2"
     },
     {
       "path": "port/patches/wwaudio-a35-cache-entry-lifetime.patch",
@@ -3510,5 +3520,5 @@
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "4e969894298d6a15f025b6f4386c00ccd9893a0c5b69588735251418ddef3f81"
+  "registry_sha256": "baa92805bdb8035fae28d4f083fdfccc7eced6a17b7172db15ff96fd49d7c348"
 }

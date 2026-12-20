@@ -77,11 +77,13 @@ supplement the full retail sequence audit for each map.
 | [M10](M10_READINESS.md) | Obtain key from carrier, use consoles, destroy targets, acquire ion cannon and enter M11 |
 | [M11](M11_READINESS.md) | Petrova, Sydney's rally variants, four lifts, missiles, final score, actual finale playback and profile reset |
 
-Investigate [M11 spawners](SCRIPT_BINDING_CLOSURE.md) 100581, 100582 and
-100586. Their count and enabled fields were zero in the inspected Steam
-data. Direct triggers can still activate spawners. Determine reachability
-and actual behavior before implementing missing actors or declaring them
-unused. No observed campaign lock has been attributed to these bindings.
+[Dev355](M11_READINESS.md) found no explicit calls to spawners 100581,
+100582 or 100586 in Mission11.cpp. They remained inactive at sampled
+points in both assisted rally branches. Verify alternative routes and
+retail behavior before closing the [bindings](SCRIPT_BINDING_CLOSURE.md).
+Test floor re-entry and the second silo lift on Vita. At a 50 ms host
+simulation step Sydney stopped next to stationary Havoc after rally 03b.
+Record whether making room lets her walk off without restarting.
 
 ## Proposed admission criteria
 

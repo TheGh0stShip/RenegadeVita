@@ -398,8 +398,9 @@ reviews are noted where they exist.
   miss, `ScriptManager::Create_Script` (`staging/combat/scripts.cpp`) logs
   "native provider missing script", `SpawnerClass`
   (`staging/combat/spawn.cpp`) attaches only non-NULL scripts, and save/load
-  skips unknown names. The soldiers spawn without per-unit scripted behavior;
-  absence from the released source does not establish retail PC behavior.
+  skips unknown names. If triggered, these soldiers would lack their per-unit
+  script. [Dev355](campaign/M11_READINESS.md) observed no spawns from these
+  three IDs in either assisted rally branch. Retail reachability remains open.
   Verify matching retail script-library/reference evidence and determine the
   omitted gameplay before classifying the discrepancy. Null-safe handling is
   not a content-parity pass. Not physically checked in M11.

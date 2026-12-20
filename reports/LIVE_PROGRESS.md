@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev355 · 2026-12-19
+
+Dev355 passed 99 focused tests and 699 ARM steps. Vita3K verified the
+installed executable without launching. Both M11 callback failures
+reproduced before correction. Eight emitters and one explosion controller
+maintained single queues through rapid floor changes and reload in the
+host diagnostic. Stationary 50 ms lift failures remain recorded separately
+from assisted successes. No Vita timing or audiovisual acceptance.
+
 ## Dev354 · 2026-12-19
 
 Dev354 passed 92 focused tests, 570 primary tests with one skip,

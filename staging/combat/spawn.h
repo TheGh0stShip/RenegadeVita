@@ -137,6 +137,10 @@ public:
 	Matrix3D	Get_TM( void )				{ return TM; }
 	void	Set_TM( Matrix3D & tm )		{ TM = tm; }
 	int	Get_ID( void )					{ return ID; }
+#ifdef RENEGADE_HOST_ABI_TEST
+	int Diagnostic_Spawn_Count() const { return SpawnCount; }
+	bool Diagnostic_Enabled() const { return Enabled; }
+#endif
 	void	Set_ID( int id )				{ ID = id; }
 
 	// Needed for Level Editor

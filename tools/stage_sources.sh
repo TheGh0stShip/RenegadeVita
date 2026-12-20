@@ -2149,6 +2149,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a35-campaign-resume.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m04-prisoner-rally.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a39-m11-first-floor-ambience.patch"
 # Release the private helicopter weapon instances before replacement and teardown.
 test "$(sha256sum "$rv_stage/combat/sakurabossgameobj.cpp" | cut -d' ' -f1)" = "18768cfc68b2e9c726dc0fc3c87a860a54c856208a547b5379208056d78e019b"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -2212,6 +2214,8 @@ test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = "e67f8f0e546
 test "$(sha256sum "$rv_stage/combat/spawn.h" | cut -d' ' -f1)" = "d2f18ac79026a9f0f670d03e683d3ecab9747dc8aa9f30849f6fb47107870a30"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-release-level-spawners.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-host-campaign-snapshots.patch"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "6689a3f8cc1b824ae1e9a3aadc1af3c9457b568e194d30c0ac262362dfe70a42"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "e7e10ee7eb0f545ec4eef5be7fa978b4175c200fd7c998dd31e8d3dc1d4369a1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

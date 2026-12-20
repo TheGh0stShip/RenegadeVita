@@ -24,6 +24,67 @@ def script(file, name):
 
 
 class CampaignAndRoundBinding(unittest.TestCase):
+    def test_m11_first_floor_sound(self):
+        self.check_m11_floor(False)
+
+    def test_m11_first_floor_obelisk(self):
+        self.check_m11_floor(True)
+
+    def check_m11_floor(self, obelisk):
+        sounds = ['M11_ExternalSound_Controller_' + side + '_JDG'
+                  for side in ('NodTanks', 'GDITanks', 'NodTroops', 'GDITroops')]
+        battle = 'M11_ObeliskBattle_Contoller_JDG'
+        names = [battle] if obelisk else sounds
+        bodies = [script('Mission11.cpp', name) for name in names]
+        run_cpp(r"""
+#include <cassert>
+#include <cstddef>
+struct GameObject {} obj;
+struct Vector3 { float X, Y, Z; } m11ObeliskExplosionLocs[13];
+enum { M01_GOTO_IDLE_JDG=1, M01_START_ACTING_JDG, M01_START_ATTACKING_01_JDG };
+struct Base { void Timer_Expired(GameObject*, int) {} };
+#define DECLARE_SCRIPT(name,desc) struct name : Base
+#define REGISTER_VARIABLES() void Register()
+#define SAVE_VARIABLE(field,id)
+struct Recorder {
+    int timers=0, events=0, effects=0, choice=0;
+    void Enable_Hibernation(GameObject*,bool) {}
+    float Get_Random(float a,float b) { return (a+b)/2; }
+    int Get_Random_Int(int,int) { return choice++ % 13; }
+    Vector3 Get_Position(GameObject*) { return {}; }
+    void Start_Timer(GameObject*, Base*, float, int) { ++timers; }
+    void Send_Custom_Event(GameObject*, GameObject*, int, int p, float delay) {
+        assert(p==M01_START_ATTACKING_01_JDG && delay>0); ++events;
+    }
+    void Create_Sound(const char*, Vector3, GameObject*) { ++effects; }
+    void Create_Explosion(const char*, Vector3, GameObject*) { ++effects; }
+} queue, *Commands=&queue;
+""" + '\n'.join(bodies) + r"""
+template<class T> void exercise() {
+    queue={};
+    T script{};
+    script.Created(&obj);
+    auto expire=[&] {
+        assert(queue.timers + queue.events == 1);
+        if (queue.timers) { --queue.timers; script.Timer_Expired(&obj,0); }
+        else { --queue.events; script.Custom(&obj,0,M01_START_ATTACKING_01_JDG,&obj); }
+    };
+    script.Custom(&obj,0,M01_GOTO_IDLE_JDG,&obj);
+    expire();
+    assert(!queue.effects && !queue.timers && !queue.events);
+    script.Custom(&obj,0,M01_START_ACTING_JDG,&obj);
+    expire();
+    assert(queue.effects==1);
+    for(int i=0;i<32;++i) {
+        script.Custom(&obj,0,M01_GOTO_IDLE_JDG,&obj);
+        script.Custom(&obj,0,M01_START_ACTING_JDG,&obj);
+    }
+    expire();
+    assert(queue.effects==2 && queue.timers+queue.events==1);
+}
+int main() {
+""" + ''.join('exercise<' + name + '>();\n' for name in names) + '}')
+
     def test_win_event_while_waiting_for_replication(self):
         code = (ROOT / 'port/platform/a31_client_connect_boundary.cpp').read_text()
         start = code.index('    const State observed_state = Active->Poll();',

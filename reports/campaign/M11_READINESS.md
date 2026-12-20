@@ -1,5 +1,74 @@
 # M11 readiness (final campaign mission)
 
+## Dev355 · 2026-12-19
+
+Two first-floor effects failed staged callback tests before this change.
+The Obelisk battle controller 101805 started an observer timer on return
+but had no timer handler. It now reuses its original custom event and
+initializes the last explosion index before a possible zero-delay dispatch.
+Eight exterior sound emitters (four script classes on 100569–100576) could
+add another repeating timer on every quick return. The five classes now
+save a pending flag and reuse queued callbacks. The original sounds,
+locations and delay ranges are unchanged. Older saves without this flag
+cannot establish how many callbacks were already queued.
+
+With A31_HOST_M11_ROUTE=checkpoint and A31_HOST_M11_FLOOR=1 the host
+driver invokes the original floor zones' Entered callbacks using Havoc.
+It waits 11.84 simulation seconds between leaving and returning, cycles
+eight more times and checks again at 24 seconds. The second 16 ms run
+recorded exactly one observer timer on each emitter and one custom
+event on the battle object at return, after the burst, after renewal,
+at save, after reload and after another return. This checks scheduling.
+Physical effect visibility, mix and performance require hardware.
+
+## Spawner reachability · dev355
+
+The Steam M11 archive (SHA-256
+`f29a8a4bf4e94d928b8e49c0d4eecade0d35f54ff683ec0fd5b2e4bedbac80eb`)
+contains three instances of definition 82050281. The missing script
+bindings are attached to spawners 100581, 100582 and 100586. The fourth
+header ID 100583 was absent. The named controller 100588 exists with
+definition 81960001 with no persisted script attached to it. The active
+floor controller 100593 and explosion controller 101805 have distinct
+persisted observers. Across 138 members the three IDs appeared only in
+their own records as 32-bit values, with no decimal ASCII or UTF-16LE
+references. None of the 69 enable calls or 28 trigger calls in staged
+Mission11.cpp target the three IDs after resolving header constants.
+
+The two assisted 16 ms runs took different third rally zones (100133 and
+100134). The three spawners stayed disabled with zero counts at start,
+save, reload and mission end. Petrova spawner 105889 provided a positive
+control, reaching two at save and retaining that count through victory.
+Counts can decrease on hibernation cleanup. These snapshots and the
+source trace cannot exclude every possible activation or establish retail
+behavior. No replacement actors or alias scripts were added.
+
+Managed logs for the two runs are `dev355-m11-204326` and
+`dev355-m11-204433`. The second run added explicit timer checks at
+the save boundary. Both used the existing assisted finale driver.
+The local archive trace and its result are in `build/dev355-ci/spawners.py`
+and `spawners.log`.
+
+## Second lift at slower simulation rates
+
+The assisted 33 ms run finished. At 50 ms the first stationary run,
+a control without floor cycling and a private trace all stopped on lift
+167621 after rally 03b. Both riders reached the target. Sydney stopped
+on waypath 104845 next to Havoc and stayed at (-5.901, 40.528, -17.981)
+until timeout. Preserve the failures in managed logs `dev355-m11-50ms-204712`,
+`dev355-control-50ms-204808` and `dev355-trace-50ms-204932`.
+
+The post-package host-only input option A31_HOST_M11_MOVE=1 presses
+right on the left stick for up to 400 ms if Sydney remains inside the
+second top zone for five seconds. In `dev355-final-50ms-205330` she
+arrived at frame 2384, Havoc strafed at frames 2484 and 2485, she left
+at 2486 and the run passed at 2968. In `dev355-final-50ms-205311`
+the other rally branch cleared the lift without strafe input and passed.
+This is evidence of recoverable player obstruction in this host setup.
+Do not force Sydney through collision, skip her path or move the player
+on Vita. Recheck on hardware with ordinary boarding and with Havoc
+standing near the exit. Simulation step sizes are not hardware FPS.
+
 ## Dev323 integrated host evidence · 2026-12-18
 
 Evidence class: assisted original-engine host runtime using the unchanged local
@@ -40,8 +109,8 @@ Retained acceptance logs and hashes:
 | `build/dev323-ci-m11-asan-noleak-16-ikttBY/host.log` | `f534a8ece433f2ca10beab055d2fb26a5b58948dd0989c4e019a6d0b85ac1030` | — |
 
 Physical rendering, input feel, audio continuity, memory high-water and campaign
-completion on Vita remain open. Dev318 is still the latest packaged ARM/Vita3K
-candidate; dev306 is still the last physical baseline.
+completion on Vita remain open. See [port status](../PORT_STATUS.md) for
+current build evidence.
 
 ## Earlier source-only baseline
 

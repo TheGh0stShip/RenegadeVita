@@ -2688,7 +2688,7 @@ int main(int argc, char **argv)
 					break;
 				}
 				if (run_m11_finale && ((m11_offset && !complete_frames && !m11_finale_probe.Checkpoint(false)) ||
-					!m11_finale_probe.Step(m11_offset + complete_frames, damage_probe.attacker_id))) {
+					!m11_finale_probe.Step(m11_offset + complete_frames, damage_probe.attacker_id, HostReplayFrameMilliseconds))) {
 					Print_Number("m11_failure_frame", m11_offset + complete_frames);
 					passed = false;
 					break;
@@ -2797,7 +2797,12 @@ int main(int argc, char **argv)
 #endif
 				if (!m13_inventory && !m13_intro_smoke && !m01_intro_smoke)
 					WW3D::Sync((complete_frames + 1U) * HostReplayFrameMilliseconds);
+				const bool strafe_m11 = run_m11_finale && m11_finale_probe.Strafe_On_Second_Lift(
+					m11_offset + complete_frames, HostReplayFrameMilliseconds);
+				extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
+				if (strafe_m11) A31_Host_Set_Left_Stick(255, 128);
 				A31_Interactive_Run_Simulation_Frame();
+				if (strafe_m11) A31_Host_Set_Left_Stick(128, 128);
 				if (watch_rescue && !rescue_probe.Observe(complete_frames)) {
 					Print_Number("m04_unexpected_outcome_frame", complete_frames);
 					passed = false;

@@ -1046,15 +1046,18 @@ DECLARE_SCRIPT(M11_IonCannon_Guy_JDG, "")
 DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTanks_JDG, "")
 {
 	bool commandClearance;
+	bool pending = false;
 
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( commandClearance, 1 );
+		SAVE_VARIABLE( pending, 2 );
 	}
 
 	void Created( GameObject * obj ) 
 	{
 		commandClearance = true;
+		pending = true;
 		float delayTimer = Commands->Get_Random ( 0, 3 );
 		Commands->Start_Timer(obj, this, delayTimer, 0);
 	}
@@ -1069,6 +1072,8 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTanks_JDG, "")
 		else if (param == M01_START_ACTING_JDG)
 		{
 			commandClearance = true;
+			if (pending) return;
+			pending = true;
 			float delayTimer = Commands->Get_Random ( 0, 3 );
 			Commands->Start_Timer(obj, this, delayTimer, 0);
 		}
@@ -1076,6 +1081,7 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTanks_JDG, "")
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
+		pending = commandClearance;
 		if (commandClearance == true)
 		{
 			Vector3 soundLocation = Commands->Get_Position ( obj );
@@ -1094,15 +1100,18 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTanks_JDG, "")
 DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITanks_JDG, "")
 {
 	bool commandClearance;
+	bool pending = false;
 
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( commandClearance, 1 );
+		SAVE_VARIABLE( pending, 2 );
 	}
 
 	void Created( GameObject * obj ) 
 	{
 		commandClearance = true;
+		pending = true;
 		float delayTimer = Commands->Get_Random ( 0, 3 );
 		Commands->Start_Timer(obj, this, delayTimer, 0);
 	}
@@ -1117,6 +1126,8 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITanks_JDG, "")
 		else if (param == M01_START_ACTING_JDG)
 		{
 			commandClearance = true;
+			if (pending) return;
+			pending = true;
 			float delayTimer = Commands->Get_Random ( 0, 3 );
 			Commands->Start_Timer(obj, this, delayTimer, 0);
 		}
@@ -1124,6 +1135,7 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITanks_JDG, "")
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
+		pending = commandClearance;
 		if (commandClearance == true)
 		{
 			Vector3 soundLocation = Commands->Get_Position ( obj );
@@ -1142,15 +1154,18 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITanks_JDG, "")
 DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTroops_JDG, "")
 {
 	bool commandClearance;
+	bool pending = false;
 
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( commandClearance, 1 );
+		SAVE_VARIABLE( pending, 2 );
 	}
 
 	void Created( GameObject * obj ) 
 	{
 		commandClearance = true;
+		pending = true;
 		float delayTimer = Commands->Get_Random ( 0, 3 );
 		Commands->Start_Timer(obj, this, delayTimer, 0);
 	}
@@ -1165,6 +1180,8 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTroops_JDG, "")
 		else if (param == M01_START_ACTING_JDG)
 		{
 			commandClearance = true;
+			if (pending) return;
+			pending = true;
 			float delayTimer = Commands->Get_Random ( 0, 3 );
 			Commands->Start_Timer(obj, this, delayTimer, 0);
 		}
@@ -1172,6 +1189,7 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTroops_JDG, "")
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
+		pending = commandClearance;
 		if (commandClearance == true)
 		{
 			Vector3 soundLocation = Commands->Get_Position ( obj );
@@ -1190,15 +1208,18 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_NodTroops_JDG, "")
 DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITroops_JDG, "")
 {
 	bool commandClearance;
+	bool pending = false;
 
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( commandClearance, 1 );
+		SAVE_VARIABLE( pending, 2 );
 	}
 
 	void Created( GameObject * obj ) 
 	{
 		commandClearance = true;
+		pending = true;
 		float delayTimer = Commands->Get_Random ( 0, 3 );
 		Commands->Start_Timer(obj, this, delayTimer, 0);
 	}
@@ -1213,6 +1234,8 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITroops_JDG, "")
 		else if (param == M01_START_ACTING_JDG)
 		{
 			commandClearance = true;
+			if (pending) return;
+			pending = true;
 			float delayTimer = Commands->Get_Random ( 0, 3 );
 			Commands->Start_Timer(obj, this, delayTimer, 0);
 		}
@@ -1220,6 +1243,7 @@ DECLARE_SCRIPT(M11_ExternalSound_Controller_GDITroops_JDG, "")
 
 	void Timer_Expired(GameObject * obj, int timer_id)
 	{
+		pending = commandClearance;
 		if (commandClearance == true)
 		{
 			Vector3 soundLocation = Commands->Get_Position ( obj );
@@ -7317,20 +7341,23 @@ DECLARE_SCRIPT(M11_ObeliskBattle_Contoller_JDG, "")//101805
 {
 	int last;
 	bool commandClearance;
+	bool pending = false;
 
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( last, 1 );
 		SAVE_VARIABLE( commandClearance, 2 );
+		SAVE_VARIABLE( pending, 3 );
 	}
 
 	void Created( GameObject * obj ) 
 	{
 		Commands->Enable_Hibernation( obj, false );
 		commandClearance = true;
+		pending = true;
+		last = 20;
 		float delayTimer = Commands->Get_Random ( 0, 5 );
 		Commands->Send_Custom_Event ( obj, obj, 0, M01_START_ATTACKING_01_JDG, delayTimer );
-		last = 20;	
 	}
 
 	void Custom( GameObject * obj, int type, int param, GameObject * sender ) 
@@ -7345,12 +7372,15 @@ DECLARE_SCRIPT(M11_ObeliskBattle_Contoller_JDG, "")//101805
 		{
 			commandClearance = true;
 			Commands->Enable_Hibernation( obj, false );
+			if (pending) return;
+			pending = true;
 			float delayTimer = Commands->Get_Random ( 0, 5 );
-			Commands->Start_Timer(obj, this, delayTimer, 0);
+			Commands->Send_Custom_Event ( obj, obj, 0, M01_START_ATTACKING_01_JDG, delayTimer );
 		}
 
 		else if (param == M01_START_ATTACKING_01_JDG)
 		{
+			pending = commandClearance;
 			if (commandClearance == true)
 			{
 				int random = Commands->Get_Random_Int(0, 13);

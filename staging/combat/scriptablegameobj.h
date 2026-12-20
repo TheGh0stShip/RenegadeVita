@@ -139,6 +139,10 @@ public:
 	// Observers added in other cases will already have Created called.
 	void Start_Observers( void );
 	const GameObjObserverList & Get_Observers( void )	{ return Observers; }
+#ifdef RENEGADE_HOST_ABI_TEST
+	int Diagnostic_Observer_Timers() const { return ObserverTimerList.Count(); }
+	int Diagnostic_Custom_Timers() const { return CustomTimerList.Count(); }
+#endif
 	// This just adds to the list and calls attached, does not call Created
 	void Insert_Observer( GameObjObserverClass * observer );
 

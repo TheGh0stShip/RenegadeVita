@@ -1,5 +1,58 @@
 # Performance hypothesis ledger
 
+## Dev371 · attributing missed frames on Vita and PSTV
+
+Standalone M13 on the dedicated PSTV reached control at 3375. All 50
+windows reconciled (6000 frames). 241 exceeded 33333 µs and 16 exceeded
+100 ms, spending 7.792 s over budget. Late frames spent 8.991 s in
+simulation and 6.834 s rendering. Outside-frame gaps totaled 739 ms with
+a 4.657 ms maximum. Final 120 median/p95/p99 were 22.561/29.755/31.040 ms.
+Worst frame was 917.835 ms. Nine mixer recoveries and one silent write
+were recorded. Save hash matched after stop.
+
+81 resident loads succeeded. They occupied 3.191 s inside late frames.
+Frame 2183 took 601330 µs including one 90200-byte load at 580061 µs
+(open 218296, allocation 5, read 361477, lock 5, publish 16, close 262).
+Frame 3655 spent 277871 µs in close alone. The loader reports Always.dat
+before WWAudio sets the member name. The desktop archive has one 90200-byte
+WAVE but 121 at 11324 bytes. Never infer exact identity from byte length.
+Measure the caller's string ID before deciding which assets to retain.
+
+Local files in `build/dev371-ci/pstv/quiet/` have SHA-256 digests
+`647153b0c56dcbaad9271268787723ec5647e8381de0e0e960264f07b449e34d`
+(runtime.log) and
+`416b0f261d3f2ec557aa18fc7c3aa1e2695cdc0867b0de30059154b3bbbb4fc7`
+(budget.json).
+
+Use `python3 tools/frame_budget_report.py RUN.log > budget.json` on a
+single launch with the development frame profiler enabled. Keep the
+original log. The tool checks frame and phase totals and rejects duplicate
+or unmatched records. Only completed 120-frame windows are available.
+Window and index start at zero. Profile frame numbers start at one.
+
+* Each budget line sums elapsed time beyond 33333 µs, counts frames above
+  that budget and above 100 ms, and splits the full cost of late frames
+  into sync/input, simulation and render. The render interval includes
+  host-side submission and waits. It cannot measure GPU execution alone.
+* Gap time runs from the previous frame end to the next frame start.
+  Capture, logging, pauses and transitions can all count. Compare quiet
+  runs separately from instrumented captures.
+* The sound line counts game-thread resident loads inside frames, including
+  failures. The largest call in each window has six sequential intervals.
+  Open includes size lookup. Read includes work inside the file provider.
+  Lock includes failed-read cleanup. Publish includes metadata and buffer
+  replacement. Close includes lock release. Streamed music and dialogue
+  have separate counters. Only the leaf filename is retained.
+* Read the largest excess windows first. Match the peak sound only by
+  frame number. The inclusive WWPROFILE estimates overlap and can exceed
+  elapsed time. Never sum them or add sound time to simulation time.
+  The sound total inside slow frames is time spent there, not a prediction
+  of time recoverable. Do not attribute between-frame gaps to file reads.
+* Existing development control `frame-profile-v1.flag` with `RVFP1 0`
+  and a newline disables frame collection on next launch. Seven clock
+  reads per profiled resident load and up to two additional log lines per
+  window have a cost. Keep comparison inputs and profiler mode fixed.
+
 ## 2026-10-07 Tutorial round 1 (unmeasured)
 
 Source evidence and dev230 tutorial logs put render far ahead of simulation

@@ -42,6 +42,9 @@
 #include "ffactory.h"
 #include "win.h"
 #include "wwprofile.h"
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+#include "renegade_vita_frame_profile.h"
+#endif
 
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -207,6 +210,9 @@ bool
 SoundBufferClass::Load_From_File (FileClass &file)
 {
 	WWPROFILE ("SoundBufferClass::Load_From_File");
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+	RenegadeSoundLoadProfile timing;
+#endif
 
 	// A MIX read can outlast several output buffers. Keep file I/O and
 	// temporary storage private, then publish the complete state under
@@ -214,8 +220,17 @@ SoundBufferClass::Load_From_File (FileClass &file)
 	const bool already_open = file.Is_Open ();
 	const bool we_opened = !already_open && file.Open () == TRUE;
 	const int length = already_open || we_opened ? file.Size () : 0;
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+	timing.Mark(RenegadeSoundLoadProfile::Open);
+#endif
 	unsigned char *data = length > 0 ? new unsigned char[length] : NULL;
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+	timing.Mark(RenegadeSoundLoadProfile::Allocate);
+#endif
 	const bool retval = data != NULL && file.Read (data, length) == length;
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+	timing.Mark(RenegadeSoundLoadProfile::Read);
+#endif
 	if (!retval) {
 		delete [] data;
 		data = NULL;
@@ -223,11 +238,17 @@ SoundBufferClass::Load_From_File (FileClass &file)
 
 	{
 		MMSLockClass lock;
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+		timing.Mark(RenegadeSoundLoadProfile::Lock);
+#endif
 		Free_Buffer ();
 		Set_Filename (file.File_Name ());
 		m_Buffer = data;
 		m_Length = retval ? length : 0;
 		Determine_Stats (m_Buffer, m_Length);
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+		timing.Mark(RenegadeSoundLoadProfile::Publish);
+#endif
 	}
 
 	// Close the file if necessary
@@ -235,6 +256,9 @@ SoundBufferClass::Load_From_File (FileClass &file)
 		file.Close ();
 	}
 
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+	timing.Finish(Get_Filename(), length, retval);
+#endif
 	// Return the true/false result code
 	return retval;
 }

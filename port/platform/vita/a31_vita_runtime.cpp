@@ -7705,6 +7705,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					static_cast<uint32_t>(frame_end - render_begin),
 					static_cast<uint32_t>(frame_end - frame_begin));
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
+				Renegade_Frame_Profile_Stages(frame_begin, simulation_begin, render_begin, frame_end);
 				Renegade_Frame_Profile_End_Frame(static_cast<uint32_t>(frame_end - frame_begin));
 #endif
 				if (tutorial_bench.Enabled()) {

@@ -42,6 +42,22 @@ void Renegade_Frame_Profile_Configure(void);
 void Renegade_Frame_Profile_Begin_Frame(void);
 // Closes one game frame; logs every 120 profiled frames.
 void Renegade_Frame_Profile_End_Frame(uint32_t frame_us);
+void Renegade_Frame_Profile_Stages(uint64_t begin, uint64_t simulation,
+	uint64_t render, uint64_t end);
+
+// Sequential boundaries in the resident WWAudio loader. Only the game
+// thread measures loads during a profiled frame. No file writes in the loader.
+class RenegadeSoundLoadProfile {
+public:
+	enum Phase { Open, Allocate, Read, Lock, Publish, Close, Count };
+	RenegadeSoundLoadProfile();
+	void Mark(Phase phase);
+	void Finish(const char *name, int bytes, bool ok);
+private:
+	bool active;
+	uint32_t last;
+	uint32_t elapsed[Count];
+};
 
 class RenegadeVitaFrameProfileScope {
 public:

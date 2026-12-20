@@ -68,6 +68,44 @@ uint32_t g_frame_scopes = 0U;
 uint32_t g_frame_timed = 0U;
 uint32_t g_total_windows = 0U;
 
+struct SoundLoads {
+	unsigned calls, failures, peak_us, peak_bytes, frame, frame_us;
+	uint64_t total_us, in_missed_frames_us;
+	uint32_t phases[RenegadeSoundLoadProfile::Count];
+	char name[80];
+};
+SoundLoads g_frame_loads{}, g_window_loads{};
+bool g_inside_frame = false;
+
+// Non-overlapping wall intervals. The inter-frame gap includes telemetry,
+// menus and transitions, so keep it separate from active simulation cost.
+struct FrameBudget {
+	unsigned misses, freezes, worst_index, worst_sync, worst_sim, worst_render;
+	unsigned gap_count, gap_index;
+	uint64_t excess, sync, sim, render, gaps, peak_gap;
+};
+FrameBudget g_budget{};
+uint64_t g_previous_end = 0;
+
+void Commit_Sound_Loads(uint32_t duration)
+{
+	const auto &f = g_frame_loads;
+	auto &w = g_window_loads;
+	if (!f.calls) return;
+	if (!w.calls || f.peak_us > w.peak_us) {
+		w.peak_us = f.peak_us;
+		w.peak_bytes = f.peak_bytes;
+		w.frame = g_total_windows * kWindowFrames + g_window_frames + 1U;
+		w.frame_us = duration;
+		memcpy(w.phases, f.phases, sizeof(w.phases));
+		memcpy(w.name, f.name, sizeof(w.name));
+	}
+	w.calls += f.calls;
+	w.failures += f.failures;
+	w.total_us += f.total_us;
+	if (duration > 33333U) w.in_missed_frames_us += f.total_us;
+}
+
 // RVSC1 script-cost watch (TUT-R1-03). The window report names only the top
 // kReportedScopes scopes; with RVSC1 on each window also logs these scopes
 // whatever their rank, from the window totals already accumulated. The first
@@ -205,6 +243,23 @@ void Report_Script_Cost_Window()
 
 void Report_Window()
 {
+	const auto &b = g_budget;
+	A30_Vita_Log("A4 budget v1: window=%u over_33333=%u over_100000=%u excess_us=%llu slow_sync_us=%llu slow_sim_us=%llu slow_render_us=%llu worst_index=%u sync_us=%u sim_us=%u render_us=%u gaps=%u gaps_us=%llu peak_gap_us=%llu gap_before_index=%u\n",
+		g_total_windows, b.misses, b.freezes, static_cast<unsigned long long>(b.excess),
+		static_cast<unsigned long long>(b.sync), static_cast<unsigned long long>(b.sim),
+		static_cast<unsigned long long>(b.render), b.worst_index, b.worst_sync, b.worst_sim,
+		b.worst_render, b.gap_count, static_cast<unsigned long long>(b.gaps),
+		static_cast<unsigned long long>(b.peak_gap), b.gap_index);
+	g_budget = {};
+	const auto &w = g_window_loads;
+	if (w.calls) {
+		A30_Vita_Log("A4 sound-load v1: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u bytes=%u open_us=%u alloc_us=%u read_us=%u lock_us=%u publish_us=%u close_us=%u name=%s\n",
+			g_total_windows, w.calls, w.failures, static_cast<unsigned long long>(w.total_us),
+			static_cast<unsigned long long>(w.in_missed_frames_us), w.frame, w.frame_us,
+			w.peak_us, w.peak_bytes, w.phases[0], w.phases[1], w.phases[2],
+			w.phases[3], w.phases[4], w.phases[5], w.name);
+		g_window_loads = {};
+	}
 	unsigned order[kReportedScopes];
 	unsigned order_count = 0U;
 	for (unsigned index = 0U; index < kSlots; ++index) {
@@ -421,8 +476,78 @@ void Renegade_Frame_Profile_Configure(void)
 	}
 }
 
+void Renegade_Frame_Profile_Stages(uint64_t begin, uint64_t simulation,
+	uint64_t render, uint64_t end)
+{
+	if (!g_inside_frame || simulation < begin || render < simulation || end < render) return;
+	auto &b = g_budget;
+	if (g_previous_end && begin >= g_previous_end) {
+		const uint64_t gap = begin - g_previous_end;
+		++b.gap_count;
+		b.gaps += gap;
+		if (gap > b.peak_gap) {
+			b.peak_gap = gap;
+			b.gap_index = g_window_frames;
+		}
+	}
+	g_previous_end = end;
+	const uint64_t duration = end - begin;
+	if (!g_window_frames || duration > g_window_worst_us) {
+		b.worst_index = g_window_frames;
+		b.worst_sync = static_cast<uint32_t>(simulation - begin);
+		b.worst_sim = static_cast<uint32_t>(render - simulation);
+		b.worst_render = static_cast<uint32_t>(end - render);
+	}
+	if (duration <= 33333U) return;
+	++b.misses;
+	if (duration > 100000U) ++b.freezes;
+	b.excess += duration - 33333U;
+	b.sync += simulation - begin;
+	b.sim += render - simulation;
+	b.render += end - render;
+}
+
+RenegadeSoundLoadProfile::RenegadeSoundLoadProfile()
+	: active(g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame)
+{
+	if (active) last = Read_Clock_Us();
+}
+
+void RenegadeSoundLoadProfile::Mark(Phase phase)
+{
+	if (!active) return;
+	const uint32_t now = Read_Clock_Us();
+	elapsed[phase] = now - last;
+	last = now;
+}
+
+void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
+{
+	if (!active) return;
+	Mark(Close);
+	unsigned total = 0;
+	for (auto us : elapsed) total += us;
+	auto &f = g_frame_loads;
+	++f.calls;
+	if (!ok) ++f.failures;
+	f.total_us += total;
+	if (f.calls > 1 && total <= f.peak_us) return;
+	f.peak_us = total;
+	f.peak_bytes = bytes > 0 ? static_cast<unsigned>(bytes) : 0;
+	memcpy(f.phases, elapsed, sizeof(elapsed));
+	const char *leaf = name ? name : "unknown";
+	for (const char *p = leaf; *p; ++p)
+		if (*p == '/' || *p == '\\' || *p == ':') leaf = p + 1;
+	unsigned i = 0;
+	for (; i + 1 < sizeof(f.name) && leaf[i]; ++i)
+		f.name[i] = static_cast<unsigned char>(leaf[i]) < 32 ? '_' : leaf[i];
+	f.name[i] = 0;
+}
+
 void Renegade_Frame_Profile_Begin_Frame(void)
 {
+	g_inside_frame = g_renegade_frame_profile_active;
+	if (g_frame_loads.calls) g_frame_loads = {};
 	// Discard scopes recorded since the previous frame closed. Calls reach
 	// the window only in End_Frame, so nothing needs withdrawing.
 	for (unsigned i = 0U; i < g_touched_count; ++i) Clear_Frame(g_slots[g_touched[i]]);
@@ -433,7 +558,9 @@ void Renegade_Frame_Profile_Begin_Frame(void)
 
 void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 {
+	g_inside_frame = false;
 	if (!g_renegade_frame_profile_active) return;
+	Commit_Sound_Loads(frame_us);
 	const bool worst = g_window_frames == 0U || frame_us > g_window_worst_us;
 	if (worst) {
 		for (unsigned index = 0U; index < kSlots; ++index) g_slots[index].worst_frame_us = 0U;

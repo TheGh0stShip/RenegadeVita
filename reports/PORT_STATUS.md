@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev371 · 2026-12-20
+
+Dev371 measured 6000 PSTV M13 frames. Resident sound file operations blocked multiple late frames. Archive member identity remains unresolved. See PERFORMANCE_HYPOTHESIS_LEDGER.md.
+
 ## Dev370 · 2026-12-20
 
 Dev370 PSTV opening dialogue read time fell from 156589 to 981 µs across six lines. Initial preparation took longer. Full campaign and retail comparison remain open.

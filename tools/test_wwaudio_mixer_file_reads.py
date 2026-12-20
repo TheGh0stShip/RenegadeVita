@@ -66,6 +66,7 @@ struct SoundBufferClass {
         delete[] m_Buffer; m_Buffer = nullptr; m_Length = 0;
     }
     void Set_Filename(const char *s) { assert(!std::strcmp(s, "test.wav")); }
+    const char *Get_Filename() const { return "test.wav"; }
     void Determine_Stats(unsigned char *p, unsigned long n) {
         assert(!output_can_run());
         MMSLockClass nested;
@@ -174,10 +175,29 @@ int main() {
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
             replay_to_patch(root, 'wwaudio', ('SoundBuffer.cpp',),
-                            'wwaudio-a39-reject-incomplete-reads.patch')
+                            'wwaudio-a35-load-profile.patch')
             source = (root / 'SoundBuffer.cpp').read_text(encoding='latin1')
             cpp = root / 'audio-read.cpp'
-            cpp.write_text('\n'.join([FIXTURE, *loaders(source), CHECK]))
+            profile = r"""
+#define RENEGADE_VITA_FRAME_PROFILE 1
+struct RenegadeSoundLoadProfile {
+    enum Phase { Open, Allocate, Read, Lock, Publish, Close };
+    unsigned next = 0;
+    void Mark(Phase phase) {
+        assert(phase == next++);
+        assert(output_can_run() == (phase != Lock && phase != Publish));
+    }
+    void Finish(const char *name, int, bool) {
+        assert(!std::strcmp(name,"test.wav"));
+        Mark(Close);
+    }
+    ~RenegadeSoundLoadProfile() { assert(next == 6); }
+};
+"""
+            resident, stream = loaders(source)
+            self.assertIn('RenegadeSoundLoadProfile timing;', resident)
+            self.assertNotIn('RenegadeSoundLoadProfile', stream)
+            cpp.write_text('\n'.join([FIXTURE, profile, resident, stream, CHECK]))
             subprocess.run(['g++', '-std=c++17', '-pthread', '-no-pie',
                             '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                             str(cpp), '-o', str(root / 'audio-read')], check=True)

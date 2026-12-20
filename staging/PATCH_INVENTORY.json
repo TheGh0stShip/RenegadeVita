@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5268aa1d1403098bdabb915c4d12d141cc9f44b076a2a1f9e42e357ccc4fae6b",
-  "patch_count": 716,
+  "stage_script_sha256": "2c772bf97689e6c6d95903587cd7a631373be8a181241502d4d2ab0cfdb0dcc2",
+  "patch_count": 717,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3480,6 +3480,11 @@
       "sha256": "4f758a5a0ba4d9fa7096ae4298bc46e9a95441f71c12d8b7e8a4d7d4c8b452ce"
     },
     {
+      "path": "port/patches/wwaudio-a35-load-profile.patch",
+      "stage_directory": "",
+      "sha256": "9470c5e0b95ddfe08ef9bbe279f84fd8c8efcbcdbec224c171112f4ab48cadb0"
+    },
+    {
       "path": "port/patches/combat-a35-vehicle-sound-reference.patch",
       "stage_directory": "",
       "sha256": "6d3a57ca5a6ac95166ac5ce1e2cc17d14573ba08bfe24828e5019db495493277"
@@ -3585,5 +3590,5 @@
       "sha256": "37bd76faf680d15c050731120deed54df0cd70473e76280d9576a4608266af1e"
     }
   ],
-  "registry_sha256": "2c664f1550aaf602462bcfa23104125da87abbe0895d06ea118b93e6628feef8"
+  "registry_sha256": "d6c76bc1c609a1b55865f44c984d5e0514eeb192a46628bbb7ac8f3554199526"
 }

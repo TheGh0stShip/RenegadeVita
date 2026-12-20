@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev371 · 2026-12-20
+
+64 focused checks passed. ARM 699, Vita3K install verified, PSTV stopped and save matched. All 50 M13 windows reconciled with tools/frame_budget_report.py.
+
 ## Dev370 · 2026-12-20
 
 ARM 699 and Vita3K install verified. Host M13 AB/BA and lifetime checks passed. Quiet PSTV reached control at 3395 and save matched. See campaign/INPUT_AND_AUDIO.md.

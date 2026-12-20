@@ -260,9 +260,47 @@ int main(int argc, char **argv)
     assert(Field(full,"overflow") == 0U);
     assert(Field(full,"timed_per_frame") == 320U);
 
+    // A discarded iteration and a load outside a frame must not leak in.
+    auto load = [](unsigned read, bool ok) {
+        RenegadeSoundLoadProfile p;
+        Work(2); p.Mark(RenegadeSoundLoadProfile::Open);
+        Work(3); p.Mark(RenegadeSoundLoadProfile::Allocate);
+        Work(read); p.Mark(RenegadeSoundLoadProfile::Read);
+        Work(7); p.Mark(RenegadeSoundLoadProfile::Lock);
+        Work(11); p.Mark(RenegadeSoundLoadProfile::Publish);
+        Work(13); p.Finish("dir/test.wav", 42, ok);
+    };
+    load(90000, false);
+    Renegade_Frame_Profile_Begin_Frame();
+    load(80000, false);
+    for (unsigned frame=0; frame<120; ++frame) {
+        Renegade_Frame_Profile_Begin_Frame();
+        if (frame==0) load(4, false);
+        if (frame==3) { load(40000, true); load(64, true); }
+        const uint64_t start = 100000ULL * (frame+1);
+        Renegade_Frame_Profile_Stages(start,start+5,start+(frame==3 ? 49000 : 900),
+            start+(frame==3 ? 50000 : 1000));
+        Renegade_Frame_Profile_End_Frame(frame==3 ? 50000 : 1000);
+    }
+    const auto sound=Last_Line("A4 sound-load v1:");
+    assert(Field(sound,"calls")==3 && Field(sound,"failed")==1);
+    assert(Field(sound,"peak_us")==40036 && Field(sound,"read_us")==40000);
+    assert(Field(sound,"peak_frame")==484 && Field(sound,"frame_us")==50000);
+    assert(Field(sound,"total_us")==40176 && Field(sound,"in_slow_us")==40136);
+    assert(Field(sound,"lock_us")==7 && sound.find("name=test.wav")!=std::string::npos);
+    const auto budget=Last_Line("A4 budget v1:");
+    assert(Field(budget,"over_33333")==1 && Field(budget,"excess_us")==16667);
+    assert(Field(budget,"slow_sim_us")==48995 && Field(budget,"slow_render_us")==1000);
+    assert(Field(budget,"worst_index")==3 && Field(budget,"sync_us")==5);
+    assert(Field(budget,"gaps")==119 && Field(budget,"peak_gap_us")==99000);
+    puts(sound.c_str());
+    puts(budget.c_str());
+    puts(Last_Line("A3.6 frame-profile: version=2").c_str());
+    puts(Last_Line("A3.6 frame-profile-worst:").c_str());
     // Disabled again: no clock read per scope.
     g_renegade_frame_profile_active = false;
     const unsigned disabled_reads = g_clock_reads;
+    load(123, true);
     for (unsigned call = 0U; call < 1000U; ++call) {
         RENEGADE_FRAME_PROFILE(kHotName);
     }
@@ -383,6 +421,16 @@ int main() {
             result = subprocess.run([str(binary), mode], check=True,
                 capture_output=True, text=True)
             self.assertIn("frame profile host checks passed", result.stdout)
+            from tools.frame_budget_report import summarize
+            data = summarize(result.stdout)
+            self.assertEqual(data["sound_inside_slow_frames_us"], 40136)
+            self.assertEqual(data["missed_30fps"], 1)
+            self.assertEqual(data["largest_sound_per_window"][0]["largest_phase"], "read_us")
+            self.assertEqual(data["highest_excess_windows"][0]["sound_peak_same_frame"], "test.wav")
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("peak_us=40036", "peak_us=40037"))
+            with self.assertRaises(ValueError):
+                summarize(result.stdout * 2)
             return result.stdout
 
     def test_stack_range_thread_test(self):

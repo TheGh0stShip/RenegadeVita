@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev379 · 2026-12-20
+
+Dev379 passed 18 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental, 699 ARM steps and Vita3K install verification. Both PSTV runs ended with the original save hash intact. Two post-HUD frames captured. Temporary capture marker removed. Further diagnosis needed for 48 opening WW3D misses, variable resident audio reads and weapon handoff.
+
 ## Dev378 · 2026-12-20
 
 Verified the dev378 ARM timer symbols and named W3D loads on PSTV. Both builds passed 699 ARM steps, Vita3K install verification and the native MIX fixture after its suite skip. Original save hash verified. No handheld change or public adoption.

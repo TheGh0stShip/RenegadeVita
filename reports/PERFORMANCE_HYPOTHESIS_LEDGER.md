@@ -1,5 +1,54 @@
 # Performance hypothesis ledger
 
+## Dev379 · M13 explosion and weapon preparation
+
+Fresh M13 development launches with geometry preparation enabled now ask
+the original WW3D manager to register four previously late prototypes
+if absent. No emitter instance is created. The sound preparation option
+also retains the original intro_explode_short.wav through the mounted
+factory. Risks include earlier residency and longer loading. Both runs
+registered all four prototypes in 57–58 ms and loaded 124,398 sound bytes
+in 25–26 ms. Each recorded one hit for that sound by frame 5160.
+
+| PSTV M13 through frame 5160 | dev378 | dev378 repeat | dev379 | dev379 repeat |
+| --- | ---: | ---: | ---: | ---: |
+| Preparation, s | 8.890 | 7.822 | 8.006 | 8.024 |
+| Preparation + active + gaps, s (lower bound) | 123.878 | 123.633 | 123.045 | 123.539 |
+| Control frame | 3435 | 3409 | 3409 | 3401 |
+| Over 33.333 / 50 / 100 ms | 229 / 58 / 10 | 220 / 53 / 13 | 222 / 55 / 12 | 229 / 62 / 14 |
+| Excess, s | 6.342 | 6.927 | 5.607 | 6.443 |
+| Last 120 median / p95 / p99, ms | 22.728 / 28.886 / 29.836 | 22.536 / 28.317 / 31.033 | 22.582 / 28.648 / 29.627 | 22.771 / 29.374 / 32.014 |
+| Worst, ms | 1004.278 | 893.901 | 863.945 | 858.224 |
+| Late simulation / render, s | 7.598 / 6.377 | 8.019 / 6.241 | 6.777 / 6.230 | 7.508 / 6.567 |
+| Late named W3D calls, s | 2.359 | 3.766 | 1.715 | 1.499 |
+| Late resident sound calls, s | 2.035 | 1.191 | 1.968 | 2.352 |
+| Sampled heap peak, bytes | 49080624 | 48797008 | 48738392 | 51108592 |
+| vitaGL circular peak, bytes | 4504024 | 4510252 | 4502836 | 4487884 |
+
+Same idle position, 16 soldiers and 14 vehicles. No input or transfers
+in the timed prefixes. The repeat had SELECT capture enabled. Event
+order and asset selection varied. Keep the trial development-only.
+Mean late W3D time fell 47.5%, but the combined count above 33.333 ms
+was 449 then 451. The worst dev379 frames were both frame one.
+All four runs had 48 failed named requests in the opening window.
+Identify the names and fallback outcomes before treating these as missing.
+
+The first dev379 run loaded w_pist_b.w3d for 335.893 ms at control+1.
+SoldierGameObj::Update_Back_Gun uses Get_Next_Weapon and Get_Back_Model_Name.
+Warm_Campaign_Weapon_Views prepares only the first-person model. Check the
+actual owner and inventory at transition before changing it. Wall time for
+rifle_reload.wav reached 572.993 ms, and ricosand1.wav reached 770.455 ms
+on repeat. The latter run first logged one silent mixer write at 2160.
+Separate time waiting for storage from time descheduled before expanding
+the cache. No listening check.
+
+Local build/dev379-ci/pstv holds comparison.json, timings.json and the
+quiet and repeat logs. repeat/series/manifest.json binds two 960×544
+post-HUD frames (6608 and 7134) to source 333ccf8. Both show canyon
+terrain, rifle, reticle, radar, health and ammo. The lossless APNG omits
+525 intervening frames and audio. It does not verify the earlier blast
+or retail equivalence. No changes to handheld storage.
+
 ## Dev377–378 · surface sounds and named W3D calls
 
 Development M13 and M01 only. Read up to 20 original RIFF members from

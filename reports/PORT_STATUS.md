@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev379 · 2026-12-20
+
+PSTV M13 dev379 registered all four measured prototypes and reused the prepared explosion sound on both launches. Late-frame named W3D time fell, but frame misses persisted and one run logged a silent write. Two post-HUD images verified the canyon, rifle and HUD only. No physical handheld or campaign completion claim. See PERFORMANCE_HYPOTHESIS_LEDGER.md.
+
 ## Dev378 · 2026-12-20
 
 PSTV M13 and M01 trials confirm independent cached footstep reads. Named WW3D timing now links and reports actual request names. Two requests took 932 ms on M13 frame 3580. Next measure loading explosion prototypes before control. See PERFORMANCE_HYPOTHESIS_LEDGER.md for costs and limitations.

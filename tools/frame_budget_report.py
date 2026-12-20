@@ -38,7 +38,26 @@ def summarize(text, first_windows=None, launch=None):
     budgets, sounds, frames, worst = {}, {}, {}, {}
     archive = {}
     w3d = {}
+    probes = {}
     for line in text.splitlines():
+        if "A4 w3d-probe v1:" in line:
+            row = re.fullmatch(r"window=(\d+) first=(\d+) omitted=(\d+) (.+)",
+                               line.partition("A4 w3d-probe v1: ")[2])
+            if not row:
+                raise ValueError("Malformed model probe")
+            key, first, omitted = map(int, row.groups()[:3])
+            if first_windows is not None and key >= first_windows:
+                continue
+            group = probes.setdefault(key, dict(omitted=omitted, requests=[]))
+            if first != len(group["requests"]) or omitted != group["omitted"]:
+                raise ValueError(f"Model probe sequence mismatch in window {key}")
+            for item in row[4].split():
+                record = re.fullmatch(r"([DP])([FM]):(\d+):(\S*)", item)
+                if not record:
+                    raise ValueError(f"Malformed model request in window {key}")
+                group["requests"].append(dict(parent=record[1] == "P", found=record[2] == "F",
+                                              elapsed_us=int(record[3]), leaf=record[4]))
+            continue
         if "A3.6 load-io: frame=" in line:
             match = re.search(r"frame=(\d+) .*archive_streams=hit/miss/reject:(\d+)/(\d+)/(\d+)", line)
             if match:
@@ -82,6 +101,8 @@ def summarize(text, first_windows=None, launch=None):
             values["inclusive_scope_estimates_us"] = dict(
                 (k, int(v)) for k, v in re.findall(r" (\S+?)=(\d+)", line.partition(" scope_us:")[2]))
         kind[key] = values
+    if probes.keys() - w3d.keys():
+        raise ValueError("Unmatched model probes")
     if not budgets or budgets.keys() != frames.keys() or (sounds.keys() | w3d.keys()) - budgets.keys():
         raise ValueError("Missing or unmatched frame budget records")
     if first_windows is not None and (len(budgets) != first_windows or min(budgets) != 0):
@@ -107,6 +128,12 @@ def summarize(text, first_windows=None, launch=None):
         b["worst_frame"] = i*120 + b["worst_index"] + 1
         if i in w3d:
             a = w3d[i]
+            if i in probes or ("thread_valid" in a and a["failed"]):
+                group = probes.get(i)
+                if (not group or len(group["requests"]) + group["omitted"] != a["failed"]
+                        or sum(r["elapsed_us"] for r in group["requests"]) > a["total_us"]):
+                    raise ValueError(f"Incomplete model probes in window {i}")
+                a["failed_probes"] = group
             if (a["lookup_us"] + a["load_return_us"] != a["peak_us"]
                     or a["worst_load_us"] > min(f["worst_frame_us"], a["total_us"])
                     or a["worst_peak_us"] > min(a["peak_us"], a["worst_load_us"])

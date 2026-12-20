@@ -31,7 +31,12 @@
 extern bool g_renegade_frame_profile_active;
 
 // Named WW3D requests may recurse. Record the outer interval only.
+struct RenegadeLoadCounters {
+	uint64_t clocks;
+	uint32_t releases, preemptions, valid;
+};
 class RenegadeW3DLoadProfile {
+	RenegadeLoadCounters before;
 	bool active;
 	bool found = false;
 	uint32_t start = 0, lookup = 0;
@@ -85,6 +90,7 @@ private:
 	uint32_t last;
 	uint32_t elapsed[Count];
 	uint32_t seeks, seek_us;
+	RenegadeLoadCounters before;
 };
 
 class RenegadeVitaFrameProfileScope {

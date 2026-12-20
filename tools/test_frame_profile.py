@@ -37,6 +37,8 @@ typedef struct SceKernelThreadInfo {
     size_t size;
     void *stack;
     SceInt32 stackSize;
+    unsigned long long runClocks;
+    unsigned threadReleaseCount, threadPreemptCount, intrPreemptCount;
 } SceKernelThreadInfo;
 SceUID sceKernelGetThreadId(void);
 int sceKernelGetThreadInfo(SceUID thid, SceKernelThreadInfo *info);
@@ -71,6 +73,7 @@ SceUID sceKernelGetThreadId(void) { return g_thread_id; }
 int sceKernelGetThreadInfo(SceUID, SceKernelThreadInfo *info)
 {
     if (!g_thread_info_ok) return -1;
+    info->runClocks = g_now * 2;
     pthread_attr_t attr;
     void *stack = nullptr;
     size_t size = 0U;
@@ -286,7 +289,7 @@ int main(int argc, char **argv)
               Work(25); outer.Found();
               { RenegadeW3DLoadProfile nested; Work(30); nested.Finish("inner", false); }
               Work(50); outer.Finish("dir/tank hull.w3d", true); }
-            { RenegadeW3DLoadProfile second; Work(12); second.Finish("miss", false); }
+            { RenegadeW3DLoadProfile second; Work(12); second.Found(); second.Finish("../miss", false); }
             RenegadeSoundRequestProfile request("fx/member.wav");
             { RenegadeSoundRequestProfile nested("other.wav"); load(64, true); }
             load(40000, true);
@@ -308,6 +311,10 @@ int main(int argc, char **argv)
     assert(Field(budget,"worst_index")==3 && Field(budget,"sync_us")==5);
     assert(Field(budget,"gaps")==119 && Field(budget,"peak_gap_us")==99000);
     puts(sound.c_str());
+    puts(Last_Line("A4 w3d-probe v1:").c_str());
+    assert(Last_Line("A4 w3d-probe v1:").find("first=0 omitted=0 DM:10:none PF:12:miss")!=std::string::npos);
+    assert(Field(sound,"thread_valid")==unsigned(g_thread_info_ok));
+    assert(Field(sound,"run_clocks")==unsigned(g_thread_info_ok ? 80072 : 0));
     puts(Last_Line("A4 w3d-load v1:").c_str());
     puts(budget.c_str());
     puts(Last_Line("A3.6 frame-profile: version=2").c_str());
@@ -470,6 +477,10 @@ int main() {
             self.assertEqual((w3d["calls"], w3d["failed"], w3d["in_slow_us"]), (3, 2, 117))
             self.assertEqual(data["highest_excess_windows"][0]["w3d_us"], 117)
             self.assertEqual(w3d["window_peaks"][0]["load_return_us"], 80)
+            probes = w3d["window_peaks"][0]["failed_probes"]["requests"]
+            self.assertEqual(probes[1], dict(parent=True, found=True, elapsed_us=12, leaf="miss"))
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("first=0 omitted=0", "first=0 omitted=1"))
             self.assertEqual(data["highest_excess_windows"][0]["w3d_peak_same_frame"], "tank_hull.w3d")
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("lookup_us=25 ", "lookup_us=24 "))

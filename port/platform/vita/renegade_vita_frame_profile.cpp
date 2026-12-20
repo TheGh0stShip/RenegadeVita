@@ -68,7 +68,30 @@ uint32_t g_frame_scopes = 0U;
 uint32_t g_frame_timed = 0U;
 uint32_t g_total_windows = 0U;
 
+// Keep SDK runClocks in native units. Neither elapsed time nor a release
+// attributes a wait to a particular device or another thread.
+RenegadeLoadCounters Counters()
+{
+	SceKernelThreadInfo info{};
+	info.size = sizeof(info);
+	if (sceKernelGetThreadInfo(g_profiled_thread, &info) < 0) return {};
+	return {info.runClocks, info.threadReleaseCount,
+		info.threadPreemptCount + info.intrPreemptCount, 1};
+}
+
+RenegadeLoadCounters Delta(const RenegadeLoadCounters &start)
+{
+	if (!start.valid) return {};
+	auto end = Counters();
+	if (!end.valid || end.clocks < start.clocks) return {};
+	end.clocks -= start.clocks;
+	end.releases -= start.releases;
+	end.preemptions -= start.preemptions;
+	return end;
+}
+
 struct SoundLoads {
+	RenegadeLoadCounters counters;
 	uint32_t peak_seeks, peak_seek_us, slow_seeks;
 	uint64_t slow_seek_us;
 	unsigned calls, failures, peak_us, peak_bytes, frame, frame_us;
@@ -83,17 +106,29 @@ SoundLoads g_frame_loads{}, g_window_loads{};
 bool g_inside_frame = false;
 unsigned g_w3d_depth = 0;
 struct W3DLoads {
+	RenegadeLoadCounters counters;
 	unsigned calls, failures, peak_us, lookup_us, frame, frame_us;
 	uint64_t total_us, slow_us;
 	char name[80];
 } g_w3d_frame{}, g_w3d_window{}, g_w3d_worst{};
+
+// One record per failed outer request. Keep repeats and original order,
+// including primary and parent-directory probes. Never retain a path.
+struct ProbeList {
+	struct Entry { char name[80]; char route, result; unsigned us; };
+	Entry entries[64];
+	unsigned used;
+} g_probe_frame{}, g_probe_window{};
 
 void Commit_W3D_Loads(uint32_t duration)
 {
 	const auto &f = g_w3d_frame;
 	auto &w = g_w3d_window;
 	if (!f.calls) return;
+	for (unsigned i = 0; i < g_probe_frame.used && g_probe_window.used < 64; ++i)
+		g_probe_window.entries[g_probe_window.used++] = g_probe_frame.entries[i];
 	if (!w.calls || f.peak_us > w.peak_us) {
+		w.counters = f.counters;
 		w.peak_us = f.peak_us;
 		w.lookup_us = f.lookup_us;
 		w.frame = g_total_windows * kWindowFrames + g_window_frames + 1U;
@@ -122,6 +157,7 @@ void Commit_Sound_Loads(uint32_t duration)
 	auto &w = g_window_loads;
 	if (!f.calls) return;
 	if (!w.calls || f.peak_us > w.peak_us) {
+		w.counters = f.counters;
 		w.peak_us = f.peak_us;
 		w.peak_bytes = f.peak_bytes;
 		w.peak_seeks = f.peak_seeks;
@@ -291,19 +327,35 @@ void Report_Window()
 	g_budget = {};
 	if (g_w3d_window.calls) {
 		const auto &a = g_w3d_window;
-		A30_Vita_Log("A4 w3d-load v1: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u lookup_us=%u load_return_us=%u worst_calls=%u worst_load_us=%llu worst_peak_us=%u worst_member=%s name=%s\n",
-			g_total_windows, a.calls, a.failures, static_cast<unsigned long long>(a.total_us),
+		A30_Vita_Log("A4 w3d-load v1: window=%u thread_valid=%u run_clocks=%llu releases=%u preemptions=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u lookup_us=%u load_return_us=%u worst_calls=%u worst_load_us=%llu worst_peak_us=%u worst_member=%s name=%s\n",
+			g_total_windows, a.counters.valid, static_cast<unsigned long long>(a.counters.clocks),
+			a.counters.releases, a.counters.preemptions,
+			a.calls, a.failures, static_cast<unsigned long long>(a.total_us),
 			static_cast<unsigned long long>(a.slow_us), a.frame, a.frame_us,
 			a.peak_us, a.lookup_us, a.peak_us - a.lookup_us, g_w3d_worst.calls,
 			static_cast<unsigned long long>(g_w3d_worst.total_us), g_w3d_worst.peak_us,
 			g_w3d_worst.calls ? g_w3d_worst.name : "-", a.name);
+		for (unsigned i = 0; i < g_probe_window.used;) {
+			char line[640]{};
+			size_t n = 0;
+			Appendf(line, sizeof(line), n, "A4 w3d-probe v1: window=%u first=%u omitted=%u",
+				g_total_windows, i, a.failures - g_probe_window.used);
+			for (unsigned j = 0; j < 6 && i < g_probe_window.used; ++j, ++i) {
+				const auto &e = g_probe_window.entries[i];
+				Appendf(line, sizeof(line), n, " %c%c:%u:%s", e.route, e.result, e.us, e.name);
+			}
+			A30_Vita_Log("%s\n", line);
+		}
+		g_probe_window.used = 0;
 		g_w3d_window = {};
 	}
 	const auto &w = g_window_loads;
 	if (w.calls) {
 		const auto *s = w.slow_phases;
-		A30_Vita_Log("A4 sound-load v2: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u bytes=%u open_us=%u alloc_us=%u read_us=%u lock_us=%u publish_us=%u close_us=%u seeks=%u seek_us=%u slow_seeks=%u slow_seek_us=%llu slow_phases_us=%llu/%llu/%llu/%llu/%llu/%llu source=%s name=%s\n",
-			g_total_windows, w.calls, w.failures, static_cast<unsigned long long>(w.total_us),
+		A30_Vita_Log("A4 sound-load v2: window=%u thread_valid=%u run_clocks=%llu releases=%u preemptions=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u bytes=%u open_us=%u alloc_us=%u read_us=%u lock_us=%u publish_us=%u close_us=%u seeks=%u seek_us=%u slow_seeks=%u slow_seek_us=%llu slow_phases_us=%llu/%llu/%llu/%llu/%llu/%llu source=%s name=%s\n",
+			g_total_windows, w.counters.valid, static_cast<unsigned long long>(w.counters.clocks),
+			w.counters.releases, w.counters.preemptions,
+			w.calls, w.failures, static_cast<unsigned long long>(w.total_us),
 			static_cast<unsigned long long>(w.in_missed_frames_us), w.frame, w.frame_us,
 			w.peak_us, w.peak_bytes, w.phases[0], w.phases[1], w.phases[2],
 			w.phases[3], w.phases[4], w.phases[5],
@@ -588,6 +640,7 @@ RenegadeSoundLoadProfile::RenegadeSoundLoadProfile()
 	if (active) {
 		seeks = g_archive_seeks;
 		seek_us = g_archive_seek_us;
+		before = Counters();
 		last = Read_Clock_Us();
 	}
 }
@@ -618,7 +671,10 @@ static void Copy_Profile_Leaf(char (&out)[80], const char *value)
 RenegadeW3DLoadProfile::RenegadeW3DLoadProfile()
 	: active(g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame)
 {
-	if (active && ++g_w3d_depth == 1) start = Read_Clock_Us();
+	if (active && ++g_w3d_depth == 1) {
+		before = Counters();
+		start = Read_Clock_Us();
+	}
 }
 
 RenegadeW3DLoadProfile::~RenegadeW3DLoadProfile()
@@ -639,9 +695,19 @@ void RenegadeW3DLoadProfile::Finish(const char *name, bool ok)
 	const uint32_t elapsed = Read_Clock_Us() - start;
 	auto &f = g_w3d_frame;
 	++f.calls;
-	if (!ok) ++f.failures;
+	if (!ok) {
+		++f.failures;
+		if (g_probe_frame.used < 64) {
+			auto &e = g_probe_frame.entries[g_probe_frame.used++];
+			e.route = name && (!strncmp(name, "../", 3) || !strncmp(name, "..\\", 3)) ? 'P' : 'D';
+			e.result = found ? 'F' : 'M';
+			e.us = elapsed;
+			Copy_Profile_Leaf(e.name, name);
+		}
+	}
 	f.total_us += elapsed;
 	if (f.calls > 1 && elapsed <= f.peak_us) return;
+	f.counters = Delta(before);
 	f.peak_us = elapsed;
 	f.lookup_us = found ? lookup : elapsed;
 	Copy_Profile_Leaf(f.name, name);
@@ -661,6 +727,7 @@ void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 	f.slow_seek_us += seek_us;
 	for (unsigned i = 0; i < Count; ++i) f.slow_phases[i] += elapsed[i];
 	if (f.calls > 1 && total <= f.peak_us) return;
+	f.counters = Delta(before);
 	f.peak_us = total;
 	f.peak_seeks = seeks;
 	f.peak_seek_us = seek_us;
@@ -675,6 +742,7 @@ void Renegade_Frame_Profile_Begin_Frame(void)
 	g_inside_frame = g_renegade_frame_profile_active;
 	if (g_frame_loads.calls) g_frame_loads = {};
 	if (g_w3d_frame.calls) g_w3d_frame = {};
+	g_probe_frame.used = 0;
 	// Discard scopes recorded since the previous frame closed. Calls reach
 	// the window only in End_Frame, so nothing needs withdrawing.
 	for (unsigned i = 0U; i < g_touched_count; ++i) Clear_Frame(g_slots[g_touched[i]]);

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev344",
+  "milestone": "A3.5-dev346",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -786,8 +786,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 694,
-  "mechanically_patched_upstream_files": 742,
+  "patch_count": 696,
+  "mechanically_patched_upstream_files": 747,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1328,6 +1328,9 @@
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainpatch.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/shakeablestaticphys.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
+    "patch-target/commando-a35-early-win-event.patch/commando/dlgcncwinscreen.cpp",
+    "patch-target/commando-a35-early-win-event.patch/commando/teammanager.cpp",
+    "patch-target/commando-a35-early-win-event.patch/commando/winevent.cpp",
     "patch-target/commando-a35-loading-animation-varargs.patch/commando/loadingscreen.cpp",
     "patch-target/commando-a35-loading-presentation-clock.patch/loadingscreen.cpp",
     "patch-target/commando-a35-loading-presentation-clock.patch/loadingscreen.h",
@@ -1525,6 +1528,8 @@
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.h",
+    "patch-target/wwphys-a35-boolean-intersection.patch/ww3d2/aabtree.cpp",
+    "patch-target/wwphys-a35-boolean-intersection.patch/wwphys/rbody.cpp",
     "patch-target/wwphys-a35-grates.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-a35-translucent-movers.patch/wwphys/pscene.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
@@ -8484,6 +8489,27 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/gameoptionsevent.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a35-boolean-intersection.patch",
+      "stage_directory": "",
+      "sha256": "b7d1a115624e2e29acf029682c89a5a905029dade11e211a9639aa8f02108626",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/aabtree.cpp",
+        "wwphys/rbody.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-early-win-event.patch",
+      "stage_directory": "",
+      "sha256": "aaaba1a5d08660467a687557e3a83a15c18124d88dd9effb3f79165a4bf809fc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/teammanager.cpp",
+        "commando/winevent.cpp",
+        "commando/dlgcncwinscreen.cpp"
       ]
     },
     {

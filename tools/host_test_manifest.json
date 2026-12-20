@@ -4,12 +4,12 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 326,
+  "modules": 327,
   "lanes": {
    "pure": 185,
    "retail": 4,
    "artifact": 7,
-   "compiled": 44,
+   "compiled": 45,
    "sanitizer": 86,
    "device": 0
   },
@@ -17,10 +17,10 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 320
+   "unittest": 321
   },
   "tags": {
-   "compiles-host-c++": 130,
+   "compiles-host-c++": 131,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -34,7 +34,7 @@
    "pure-python": 185,
    "runs-build-script": 2,
    "sanitizer": 86,
-   "sanitizer-optional": 12,
+   "sanitizer-optional": 13,
    "skips-without-retail": 5,
    "tsan": 4,
    "uses-repo-build-dir": 3
@@ -1728,6 +1728,20 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_obbox_traversal.py": {
+   "module": "tools.test_obbox_traversal",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer-optional"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize behind a condition or in an invoked script"
    ]
   },
   "tools/test_objective_early_status.py": {

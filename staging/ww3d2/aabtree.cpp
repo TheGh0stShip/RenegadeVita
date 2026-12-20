@@ -687,26 +687,20 @@ bool AABTreeClass::Cast_OBBox_Recursive(CullNodeStruct * node,OBBoxCollisionTest
  *=============================================================================================*/
 bool AABTreeClass::Intersect_OBBox_Recursive(AABTreeClass::CullNodeStruct * node,OBBoxIntersectionTestClass & test)
 {
-	/*
-	** Cull the collision test against the bounding volume of this node
-	** If it is culled, stop descending the tree.
-	*/
-	if (test.Cull(node->Min,node->Max)) {
-		return false;
-	}
-
-	bool res = false;
-	if (node->Is_Leaf()) {
-
-		return Intersect_OBBox_With_Polys(node,test);
-		
-	} else {
-
-		res = res | Intersect_OBBox_Recursive(&(Nodes[node->Get_Front_Child()]),test);
-		res = res | Intersect_OBBox_Recursive(&(Nodes[node->Get_Back_Child()]),test);
-	}
-
-	return res;
+	// A boolean intersection has no closest-hit or material output. Keep
+	// cast traversal unchanged. The query bounds are constant for all nodes.
+	Vector3 lo, hi;
+	Vector3::Subtract(test.BoundingBox.Center,test.BoundingBox.Extent,&lo);
+	Vector3::Add(test.BoundingBox.Center,test.BoundingBox.Extent,&hi);
+	const auto visit = [&](const auto & descend, CullNodeStruct * current) -> bool {
+		if (lo.X > current->Max.X || hi.X < current->Min.X ||
+		    lo.Y > current->Max.Y || hi.Y < current->Min.Y ||
+		    lo.Z > current->Max.Z || hi.Z < current->Min.Z) return false;
+		if (current->Is_Leaf()) return Intersect_OBBox_With_Polys(current,test);
+		return descend(descend,&Nodes[current->Get_Front_Child()]) ||
+		       descend(descend,&Nodes[current->Get_Back_Child()]);
+	};
+	return visit(visit,node);
 }
 
 

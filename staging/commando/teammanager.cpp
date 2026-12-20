@@ -275,11 +275,13 @@ void cTeamManager::Log_Team_List(void)
 //-----------------------------------------------------------------------------
 WideStringClass cTeamManager::Get_Team_Name(int team_number)
 {
-   WWASSERT(team_number >= 0 && team_number < MAX_TEAMS);
-
-   cTeam * p_team = cTeamManager::Find_Team(team_number);
-   WWASSERT(p_team != NULL);
-   return p_team->Get_Name();
+   // A win can arrive before the replicated teams during intermission.
+   if (team_number != PLAYERTYPE_NOD && team_number != PLAYERTYPE_GDI)
+      return WideStringClass();
+   cTeam *team = Find_Team(team_number);
+   if (team) return team->Get_Name();
+   return WideStringClass(TRANSLATION(team_number == PLAYERTYPE_NOD ?
+      IDS_MP_TEAMNAME_MISSIONS_TEAM_0 : IDS_MP_TEAMNAME_MISSIONS_TEAM_1));
 }
 
 //-----------------------------------------------------------------------------

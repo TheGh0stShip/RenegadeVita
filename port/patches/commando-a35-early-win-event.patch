@@ -1,0 +1,81 @@
+--- a/commando/teammanager.cpp
++++ b/commando/teammanager.cpp
+@@ -276,9 +284,11 @@
+ WideStringClass cTeamManager::Get_Team_Name(int team_number)
+ {
+-   WWASSERT(team_number >= 0 && team_number < MAX_TEAMS);
+-
+-   cTeam * p_team = cTeamManager::Find_Team(team_number);
+-   WWASSERT(p_team != NULL);
+-   return p_team->Get_Name();
++   // A win can arrive before the replicated teams during intermission.
++   if (team_number != PLAYERTYPE_NOD && team_number != PLAYERTYPE_GDI)
++      return WideStringClass();
++   cTeam *team = Find_Team(team_number);
++   if (team) return team->Get_Name();
++   return WideStringClass(TRANSLATION(team_number == PLAYERTYPE_NOD ?
++      IDS_MP_TEAMNAME_MISSIONS_TEAM_0 : IDS_MP_TEAMNAME_MISSIONS_TEAM_1));
+ }
+ 
+--- a/commando/winevent.cpp
++++ b/commando/winevent.cpp
+@@ -113,10 +113,10 @@
+ 	champ_text.Format(
+ 		L"%s %s",
+-		The_Game()->Get_Team_Word(),
+-		cTeamManager::Get_Team_Name(Winner));
++		The_Game()->Get_Team_Word().Peek_Buffer(),
++		cTeamManager::Get_Team_Name(Winner).Peek_Buffer());
+ 
+ 	win_text.Format(
+ 		L"%s %s",
+-		champ_text,
++		champ_text.Peek_Buffer(),
+ 		TRANSLATION(IDS_MP_WIN_FORMATTING));
+ 
+--- a/commando/dlgcncwinscreen.cpp
++++ b/commando/dlgcncwinscreen.cpp
+@@ -68,5 +68,13 @@
+ CNCWinScreenMenuClass *	CNCWinScreenMenuClass::_TheInstance		= NULL;
+ const float					CNCWinScreenMenuClass::UpdateIntervalS	= 0.2f;
+-
++
++// Leave the field empty until the original team object is available.
++// On_Frame_Update refreshes both scores every 200 ms.
++static void Format_Win_Score(WideStringClass &text, int id, int label)
++{
++	cTeam *team = cTeamManager::Find_Team(id);
++	if (team) text.Format(TRANSLATE(label), (int)team->Get_Score());
++	else text = L"";
++}
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -200,7 +208,7 @@
+ 		//
+ 		WideStringClass team_score_string;
+-		team_score_string.Format (TRANSLATE (IDS_MENU_GDI_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_GDI)->Get_Score ());
++		Format_Win_Score(team_score_string, PLAYERTYPE_GDI, IDS_MENU_GDI_SCORE);
+ 		Set_Dlg_Item_Text (IDC_WINNER_TEAM_SCORE_TEXT, team_score_string);
+-		team_score_string.Format (TRANSLATE (IDS_MENU_NOD_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_NOD)->Get_Score ());
++		Format_Win_Score(team_score_string, PLAYERTYPE_NOD, IDS_MENU_NOD_SCORE);
+ 		Set_Dlg_Item_Text (IDC_LOSER_TEAM_SCORE_TEXT, team_score_string);
+ 
+@@ -224,7 +232,7 @@
+ 		//
+ 		WideStringClass team_score_string;
+-		team_score_string.Format (TRANSLATE (IDS_MENU_NOD_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_NOD)->Get_Score ());
++		Format_Win_Score(team_score_string, PLAYERTYPE_NOD, IDS_MENU_NOD_SCORE);
+ 		Set_Dlg_Item_Text (IDC_WINNER_TEAM_SCORE_TEXT, team_score_string);
+-		team_score_string.Format (TRANSLATE (IDS_MENU_GDI_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_GDI)->Get_Score ());
++		Format_Win_Score(team_score_string, PLAYERTYPE_GDI, IDS_MENU_GDI_SCORE);
+ 		Set_Dlg_Item_Text (IDC_LOSER_TEAM_SCORE_TEXT, team_score_string);
+ 	}
+@@ -356,6 +364,6 @@
+ 		WideStringClass gdi_score_string;
+ 		WideStringClass nod_score_string;
+-		gdi_score_string.Format (TRANSLATE (IDS_MENU_GDI_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_GDI)->Get_Score ());
+-		nod_score_string.Format (TRANSLATE (IDS_MENU_NOD_SCORE), (int)cTeamManager::Find_Team (PLAYERTYPE_NOD)->Get_Score ());
++		Format_Win_Score(gdi_score_string, PLAYERTYPE_GDI, IDS_MENU_GDI_SCORE);
++		Format_Win_Score(nod_score_string, PLAYERTYPE_NOD, IDS_MENU_NOD_SCORE);
+ 		if (The_Game ()->Get_Winner_ID () == PLAYERTYPE_GDI) {
+ 			Set_Dlg_Item_Text (IDC_WINNER_TEAM_SCORE_TEXT, gdi_score_string);

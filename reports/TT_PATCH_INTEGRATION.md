@@ -1,5 +1,33 @@
 # Tiberian Technologies patch integration
 
+## Dev346 · 2026-12-19
+
+### Dev344 physical crash on Uphill RxD
+
+Six files verified in 172,398 ms. World loading recorded 204 service
+passes with a longest gap of 4,262 ms. The last binding sample was
+waiting, zero players, contact age 120 ms. The log ended during setup
+of dialog 248. This is separate from dev343's Missing map report.
+
+The complete device dump matched the VDB hash recorded in BUILD_STATE.
+The generic note parser does not support this thread schema. VDB's
+source-derived thread and register PCs agreed at 0x811f41c4 with a
+data abort. The module segment starts at 0x81004000 and dev344 ELF
+text at 0x81000000. Applying that relocation gives 0x811f01c4 in
+cTeamManager::Get_Team_Name, teammanager.cpp line 282. The instruction
+reads from r2 plus 1716 after the null branch sets r2 to zero. LR maps
+to cWinEvent::Act at winevent.cpp line 116. These are derived locations,
+not an independently verified full stack.
+
+Dev346 resolves missing team names from the same translation IDs as
+cTeam initialization. Unknown teams return empty text. The win event
+passes string buffers to the variadic formatter. Six scoreboard sites
+now leave an absent score blank and refresh from live teams every 200 ms.
+No team, winner or score is synthesized. The isolated sanitizer test
+covers absent teams, each team arriving and disappearing and invalid IDs.
+Hardware acceptance requires a join during intermission and a subsequent
+round with replicated player control.
+
 ## Dev344 · 2026-12-19
 
 The original tier-one options importer clears the map name if the stock

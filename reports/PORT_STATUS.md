@@ -1,10 +1,24 @@
 # Renegade Vita port status
 
+## Dev346 · 2026-12-19
+
+Dev346 fixes the [win-event crash](TT_PATCH_INTEGRATION.md) located
+using dev344's matching physical dump and ELF. The early-team sanitizer
+regression passed. Joining during intermission, retaining the map on
+a live options refresh and sustained Marathon play remain unverified.
+
+## Dev345 · 2026-12-19
+
+Dev345 passed host checks and Vita3K install. Physical deployment was
+held after dev344 crashed during an intermission. Dev345 contains the
+same win-event code as dev344.
+
 ## Dev344 · 2026-12-19
 
 Dev344 retains the verified TTFS map during a matching options refresh.
 The original engine processed the updated game timer and kept the same
-file provider in the host reproduction. Physical validation is pending.
+file provider in the host reproduction. The Vita crashed in a different
+path before player binding on Uphill RxD. Refresh acceptance remains open.
 
 ## Dev343 · 2026-12-19
 

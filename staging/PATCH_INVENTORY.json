@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "26935735cc314da5230b7f09e6de30434335be4b081f1c3af920f7abe25f35b6",
-  "patch_count": 694,
+  "stage_script_sha256": "92f3bbb347c4ccd07b111716cc7946b25992dd61b3efe6eb0b0d56e7688207a2",
+  "patch_count": 696,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3470,10 +3470,20 @@
       "sha256": "c2aa2d69a988dc5fd966f1e7db11ce0d25b3c7cd1aedc1c3964f8f81ff559dbd"
     },
     {
+      "path": "port/patches/wwphys-a35-boolean-intersection.patch",
+      "stage_directory": "",
+      "sha256": "b7d1a115624e2e29acf029682c89a5a905029dade11e211a9639aa8f02108626"
+    },
+    {
+      "path": "port/patches/commando-a35-early-win-event.patch",
+      "stage_directory": "",
+      "sha256": "aaaba1a5d08660467a687557e3a83a15c18124d88dd9effb3f79165a4bf809fc"
+    },
+    {
       "path": "port/patches/commando-a35-practice-live-music.patch",
       "stage_directory": "commando",
       "sha256": "5cfc7ec19d34a832eca5e6670dd49d2ea32e00b4e75afa7240d078eed334bb01"
     }
   ],
-  "registry_sha256": "e60ceea66e871fb3e184b66b2319d70d0d2333db487f16380d764dca19abc1d9"
+  "registry_sha256": "72b1dc90037c5853625bbd29408d0916ca2e39acaf8fd9db44df9e3feeb9dd06"
 }

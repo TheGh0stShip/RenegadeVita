@@ -1,6 +1,45 @@
 # Live engineering progress
 
+## Dev346 · 2026-12-19
+
+Dev346 includes dev345's collision changes and the early win-event fix.
+All 696 patches staged with zero fuzz. The dedicated team test passed
+under ASan/UBSan. Three client self-tests, 24 resource cases, 41 focused
+tests, two local purchase sessions and two Practice cycles passed.
+Canonical development checkpoint retained dev318 integrated evidence.
+570 current tests with one skip, 32 supplemental and 699 ARM steps passed.
+Verified the Vita3K install without launching the emulator.
+
+## Dev345 · 2026-12-19
+
+Dev345 passed 24 TT file cases, 41 focused checks, three connection
+tests, both purchase sessions, 570 canonical checks with one skip and
+32 supplemental checks. All 699 ARM steps and Vita3K installation passed.
+No physical run. Retained dev318 integrated evidence.
+
+The boolean oriented-box tree search computes query bounds once and
+stops at the first hit. Nearest-hit casts and contact calculation are
+unchanged. ARM disassembly shows the original history update remains
+without the two debug transform calls in release Timestep.
+
+On 200 fixed batches of 2,048 synthetic queries with deterministic leaf
+outcomes, all results matched the upstream traversal including an ASan
+and UBSan run. Leaves tested per batch fell from 29,148 to 14,352.
+Optimized host p50/p95/p99/worst in microseconds were 265.866/289.846/
+316.645/413.094 before and 165.088/182.728/210.294/224.697 after.
+This isolates traversal and does not benchmark actual triangle tests.
+Three two-cycle Skirmish00 Practice runs per build at 150 ms fixed steps
+passed. AI snapshots varied even within a build. Host user CPU time
+was 8.47/8.75/8.72 s before and 8.60/9.00/13.58 s after under varying
+build load. Peak RSS reached 130,044 and 130,324 KiB respectively.
+Retain the reduction in redundant work for evaluation. No whole-game
+speedup, physical FPS improvement or visual result established.
+
 ## Dev344 · 2026-12-19
+
+The physical Vita verified six files in 172,398 ms and loaded Uphill RxD.
+The win event arrived before player binding. The tester reported a dump.
+Matching dev344 symbols identify a null team read. See TT_PATCH_INTEGRATION.md.
 
 The pre-fix host replay ended with signal 11 after mounting the synthetic
 level. Dev344 applied the repeated event and retained the level, provider,

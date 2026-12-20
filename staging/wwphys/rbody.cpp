@@ -827,9 +827,11 @@ void RigidBodyClass::Network_Latency_State_Update
 	const Vector3 & new_avel
 )
 {
+#ifdef WWDEBUG
 	OBBoxClass debug_box;
 	ContactBox->Get_Inner_Box(&debug_box,new_orientation,new_pos);
 	DEBUG_RENDER_OBBOX(debug_box,Vector3(1.0f,0,0),0.3f);
+#endif
 
 	/*
 	** Set up the input state
@@ -1603,6 +1605,7 @@ Vector3 avel0 = AngularVelocity;
 	if (History != NULL) {
 		History->Update_History(State,dt);
 
+#ifdef WWDEBUG
 		/*
 		** Debugging, Draw our history if present
 		*/
@@ -1613,6 +1616,7 @@ Vector3 avel0 = AngularVelocity;
 			ContactBox->Get_Inner_Box(&box,state.Orientation,state.Position);
 			DEBUG_RENDER_OBBOX(box,Vector3(0,1.0f,0),0.05f);
 		}
+#endif
 	}
 
 	/*

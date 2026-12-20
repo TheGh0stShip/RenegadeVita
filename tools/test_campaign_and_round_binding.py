@@ -24,6 +24,60 @@ def script(file, name):
 
 
 class CampaignAndRoundBinding(unittest.TestCase):
+    def test_win_before_teams(self):
+        def body(file, signature):
+            src = (ROOT / 'staging/commando' / file).read_text(encoding='latin1')
+            start = src.index(signature)
+            return src[start:src.index('\n}', start)+2]
+
+        name = body('teammanager.cpp', 'WideStringClass cTeamManager::Get_Team_Name(')
+        score = body('dlgcncwinscreen.cpp', 'static void Format_Win_Score(')
+        win = body('winevent.cpp', 'cWinEvent::Act(void)')
+        self.assertIn('Get_Team_Name(Winner).Peek_Buffer()', win)
+        self.assertIn('Get_Team_Word().Peek_Buffer()', win)
+        self.assertIn('champ_text.Peek_Buffer()', win)
+        run_cpp(r"""
+#include <cassert>
+#include <string>
+struct WideStringClass : std::wstring {
+    using std::wstring::wstring;
+    using std::wstring::operator=;
+    void Format(const wchar_t *s, int score) { assign(s); append(std::to_wstring(score)); }
+};
+enum { PLAYERTYPE_NOD=0, PLAYERTYPE_GDI=1, IDS_MP_TEAMNAME_MISSIONS_TEAM_0=2,
+       IDS_MP_TEAMNAME_MISSIONS_TEAM_1=3 };
+const wchar_t *TRANSLATION(int id) { return id==2 ? L"Nod" : L"GDI"; }
+const wchar_t *TRANSLATE(int) { return L"Score "; }
+struct cTeam {
+    WideStringClass Get_Name() const { return L"Replicated name"; }
+    float Get_Score() const { return 24.9f; }
+};
+cTeam *teams[2]={};
+struct cTeamManager {
+    static cTeam *Find_Team(int i) { assert(i>=0 && i<2); return teams[i]; }
+    static WideStringClass Get_Team_Name(int);
+};
+""" + name + "\n" + score + r"""
+int main() {
+    assert(cTeamManager::Get_Team_Name(-1).empty());
+    assert(cTeamManager::Get_Team_Name(2).empty());
+    cTeam actual;
+    for(int id=0;id<2;++id) {
+        assert(cTeamManager::Get_Team_Name(id)==(id ? L"GDI" : L"Nod"));
+        WideStringClass text(L"stale");
+        Format_Win_Score(text,id,10);
+        assert(text.empty());
+        teams[id]=&actual;
+        assert(cTeamManager::Get_Team_Name(id)==L"Replicated name");
+        Format_Win_Score(text,id,10);
+        assert(text==L"Score 24");
+        teams[id]=nullptr;
+        Format_Win_Score(text,id,10);
+        assert(text.empty());
+    }
+}
+""")
+
     def test_delayed_player_and_round(self):
         code = (ROOT / 'port/platform/a31_client_connect_boundary.cpp').read_text()
         begin = code.index('    if (Status == WaitingPlayer || Status == WaitingRoundPlayer)')

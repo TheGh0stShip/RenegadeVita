@@ -1,0 +1,65 @@
+--- a/ww3d2/aabtree.cpp
++++ b/ww3d2/aabtree.cpp
+@@ -689,22 +689,16 @@
+ {
+-	/*
+-	** Cull the collision test against the bounding volume of this node
+-	** If it is culled, stop descending the tree.
+-	*/
+-	if (test.Cull(node->Min,node->Max)) {
+-		return false;
+-	}
+-
+-	bool res = false;
+-	if (node->Is_Leaf()) {
+-
+-		return Intersect_OBBox_With_Polys(node,test);
+-		
+-	} else {
+-
+-		res = res | Intersect_OBBox_Recursive(&(Nodes[node->Get_Front_Child()]),test);
+-		res = res | Intersect_OBBox_Recursive(&(Nodes[node->Get_Back_Child()]),test);
+-	}
+-
+-	return res;
++	// A boolean intersection has no closest-hit or material output. Keep
++	// cast traversal unchanged. The query bounds are constant for all nodes.
++	Vector3 lo, hi;
++	Vector3::Subtract(test.BoundingBox.Center,test.BoundingBox.Extent,&lo);
++	Vector3::Add(test.BoundingBox.Center,test.BoundingBox.Extent,&hi);
++	const auto visit = [&](const auto & descend, CullNodeStruct * current) -> bool {
++		if (lo.X > current->Max.X || hi.X < current->Min.X ||
++		    lo.Y > current->Max.Y || hi.Y < current->Min.Y ||
++		    lo.Z > current->Max.Z || hi.Z < current->Min.Z) return false;
++		if (current->Is_Leaf()) return Intersect_OBBox_With_Polys(current,test);
++		return descend(descend,&Nodes[current->Get_Front_Child()]) ||
++		       descend(descend,&Nodes[current->Get_Back_Child()]);
++	};
++	return visit(visit,node);
+ }
+--- a/wwphys/rbody.cpp
++++ b/wwphys/rbody.cpp
+@@ -829,3 +829,4 @@
+ {
+-	OBBoxClass debug_box;
++#ifdef WWDEBUG
++	OBBoxClass debug_box;
+ 	ContactBox->Get_Inner_Box(&debug_box,new_orientation,new_pos);
+@@ -832,3 +833,4 @@
+ 	DEBUG_RENDER_OBBOX(debug_box,Vector3(1.0f,0,0),0.3f);
+-
++#endif
++
+ 	/*
+@@ -1605,3 +1607,4 @@
+ 
+-		/*
++#ifdef WWDEBUG
++		/*
+ 		** Debugging, Draw our history if present
+@@ -1614,3 +1617,4 @@
+ 			DEBUG_RENDER_OBBOX(box,Vector3(0,1.0f,0),0.05f);
+-		}
++		}
++#endif
+ 	}

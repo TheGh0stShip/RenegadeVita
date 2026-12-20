@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev359 · 2026-12-19
+
+The [placed M02 and M10 door](campaign/M02_PLACED_PANELS.md) uses
+PWR_GLASS_DOOR. This corrects the dev358 sample identification.
+Dev359 orders adjacent mixed panels and draws eligible solid faces
+before glass. Host coverage passed. The [campaign beta review](campaign/BETA_READINESS.md)
+remains open pending content parity and physical play.
+
 ## Dev358 · 2026-12-19
 
 [Dev358](campaign/M02_MIXED_GLASS.md) applies WW3D depth order to

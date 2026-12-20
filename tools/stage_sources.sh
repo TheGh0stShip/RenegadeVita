@@ -1647,6 +1647,10 @@ test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-hlod-sibling-load.patch"
 echo "Applied: port/patches/ww3d2-a35-hlod-sibling-load.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
+	"726975c40516c787a00e00d2ea58f0546e515c02628ecfe7681d960e83547111"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-panel-order.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-dazzle-load-admission.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

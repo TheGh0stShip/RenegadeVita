@@ -1,5 +1,11 @@
 # M02 mixed glass and solid materials · dev358
 
+**Dev359 correction.** The 216 overlap samples below used the standalone
+PWR_RND_DOOR model. The original M02 and M10 scene lists identify
+PWR_GLASS_DOOR as the placed door with two animated panels. The earlier
+fixture supports the face-order finding only. See the
+[placed panel comparison](M02_PLACED_PANELS.md) for the actual movers.
+
 ## Finding
 
 The [dev286 mover change](../DEV286_CAMPAIGN_LOADING.md) delayed the

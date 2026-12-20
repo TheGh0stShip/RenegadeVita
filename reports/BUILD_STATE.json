@@ -1,4 +1,26 @@
 {
+  "dev359_20261219": {
+    "candidate": "A3.5-dev359",
+    "physical": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 570,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "arm_steps": 699,
+    "focused": 32,
+    "host_campaign_reload_maps": 12,
+    "host_campaign_cycles": 24,
+    "host_campaign_frames": 14400,
+    "host_placed_door_overlap_samples": 2544,
+    "host_placed_door_order_errors_before": 1272,
+    "host_placed_door_order_errors_after": 0,
+    "hardware_performance": "unverified",
+    "self_sha256": "9053243451f64d06cd88916f5090f454b3f738583327ff92f54767c8805267ef",
+    "elf_sha256": "525a466bf4b629d2669352712042f94a554fdc1fa75f95f5303abd0de87b7bc9",
+    "vpk_sha256": "4a997ab53f4d872496cd783cb6d2a45d8444b686d5bdd895f3723ab69c3aa292"
+  },
   "dev358_20261219": {
     "candidate": "A3.5-dev358",
     "physical": "NOT_DEPLOYED",

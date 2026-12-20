@@ -137,6 +137,13 @@
 #include <win.h>
 #include "sphere.h"
 #include "boxrobj.h"
+#if defined(RENEGADE_ORIGINAL_SORTING)
+#include "camera.h"
+#include "mesh.h"
+#include "meshmdl.h"
+#include "ww3d.h"
+#include "ww3d_vita_mixed_order.h"
+#endif
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 static const HLodDefClass *s_vita_m13_fiery_hlod_owner = NULL;
 static RenderObjClass *s_vita_m13_fiery_hlod_model = NULL;
@@ -2185,6 +2192,29 @@ void HLodClass::Render(RenderInfoClass & rinfo)
 
 	Animatable3DObjClass::Render(rinfo);
 
+#if defined(RENEGADE_ORIGINAL_SORTING)
+	// Each child submits immediately. Keep adjacent mixed-material panels
+	// in camera order without moving any other child or changing the LOD.
+	if (Lod[CurLod].Count() > 1 && Is_Translucent() && WW3D::Is_Sorting_Enabled() &&
+			!rinfo.Current_Override_Flags() && !rinfo.Additional_Pass_Count()) {
+		RenegadeVitaRenderer::Render_Mixed_Children(Lod[CurLod].Count(),
+			[&](int index, float &depth) {
+				RenderObjClass *child = Lod[CurLod][index].Model;
+				if (child->Class_ID() != RenderObjClass::CLASSID_MESH ||
+						!child->Is_Translucent() || !child->Is_Not_Hidden_At_All()) return false;
+				MeshModelClass *model = static_cast<MeshClass *>(child)->Peek_Model();
+				if (!model || model->Get_Flag(MeshGeometryClass::SKIN) ||
+						!model->Get_Flag(MeshGeometryClass::SORT) ||
+						model->Get_Sort_Level() != SORT_LEVEL_NONE ||
+						model->Get_Pass_Count() != 1 || !model->Has_Shader_Array(0)) return false;
+				Vector3 center;
+				rinfo.Camera.Transform_To_View_Space(center, child->Get_Bounding_Sphere().Center);
+				depth = center.Z;
+				return true;
+			},
+			[&](int index) { Lod[CurLod][index].Model->Render(rinfo); });
+	} else
+#endif
 	for (i = 0; i < Lod[CurLod].Count(); i++) {
 		Lod[CurLod][i].Model->Render(rinfo);
 	}

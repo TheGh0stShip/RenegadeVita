@@ -8,6 +8,20 @@ Practice and multiplayer experience. This is a proposed milestone within
 the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
+## Dev359 evidence update
+
+All twelve campaign maps completed 600 host frames, a manual save and
+another 600 frames after reload under sanitizers. This checks early
+state restoration. The route through the M02 scientists and the later
+mission transitions still require normal play.
+
+The [model loader](HLOD_SIBLING_LOAD.md) eliminated repeated parses in
+the M03 sniper case. The [placed power plant panels](M02_PLACED_PANELS.md)
+supersede the standalone door sample for M02 and M10. Both changes
+need physical frame timings and visual checks. Include both sides of
+the rotating door, the open lift while moving and the Obelisk walkway
+in the M02 route. Record the exact build, save and camera position.
+
 ## Dev356 review against TT-patched Steam data
 
 The next campaign milestone is an ordinary M02 exit into M03 with the

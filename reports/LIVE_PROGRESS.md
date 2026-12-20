@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev359 · 2026-12-19
+
+[Placed panel tests](campaign/M02_PLACED_PANELS.md) reduced lost glass
+contributions from 1,272 to zero across 2,544 overlap samples. The lift
+had worse host p99. All 12 host reloads, 32 focused checks, 570 primary
+tests with one skip, 33 supplemental checks, 699 ARM steps and Vita3K
+install verification completed. No emulator launch or physical access.
+
 ## Dev358 · 2026-12-19
 
 [M02 mixed glass](campaign/M02_MIXED_GLASS.md) passed 216 host overlap

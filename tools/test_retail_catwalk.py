@@ -6,6 +6,7 @@ import struct
 import unittest
 
 from tools.audit_campaign_asset_closure import Archive
+from tools.audit_hlod_dependencies import inspect_hlod
 
 
 def chunks(data):
@@ -38,7 +39,26 @@ class RetailCatwalk(unittest.TestCase):
                 scene = self.member(mission + '.mix', mission + '.lsd')
                 self.assertIn(b'obl_int_lm003.obl#cat', scene.lower())
 
-    def test_rotating_door_glass_overlaps_rear_frame(self):
+    def test_power_plant_moving_panels(self):
+        data = self.member('always.dat', 'pwr_glass_door.w3d')
+        model, = inspect_hlod(data)
+        lod, = model['arrays']
+        self.assertEqual([(o['name'], o['bone_index']) for o in lod['objects']],
+                         [('PWR_GLASS_DOOR.DOOR_GLASS03', 3),
+                          ('PWR_GLASS_DOOR.DOOR_GLASS02', 2)])
+        for mission in ('m02', 'm10'):
+            scene = self.member(mission + '.mix', mission + '.lsd')
+            self.assertIn(b'pwr_glass_door', scene.lower())
+        meshes = [dict(chunks(body)) for kind, body in chunks(data) if kind == 0]
+        self.assertEqual(len(meshes), 2)
+        for mesh in meshes:
+            shaders = list(struct.iter_unpack('<16B', mesh[0x29]))
+            self.assertEqual([tuple(s[i] for i in (0, 1, 7, 3, 12)) for s in shaders],
+                             [(3, 0, 2, 5, 0), (3, 1, 1, 0, 0)])
+            ids = dict(chunks(mesh[0x38]))[0x3a]
+            self.assertEqual([x for x, in struct.iter_unpack('<I', ids)], [0]*4 + [1]*14)
+
+    def test_round_door_glass_overlaps_rear_frame(self):
         # Fixed orthographic rays in model space. The nearest glass must
         # survive opaque metal behind it in both directions. Geometry and
         # blend state only, independent of texture contents or GPU output.

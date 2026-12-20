@@ -5,6 +5,7 @@
 #include "category_fvf_layout.h"
 #include "normal_transform.h"
 #include "ww3d_vita_skin_deform_cache.h"
+#include "ww3d_vita_mixed_order.h"
 
 #include "camera.h"
 #include "d3d8.h"
@@ -5484,6 +5485,21 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			active_triangles.Delete_All(false);
 			++g_statistics.backend_errors;
 			return;
+		}
+		if (!render_info.Current_Override_Flags() && !render_info.Additional_Pass_Count()) {
+			Group_Mixed_Faces(order, triangle_count, [model](uint32 face) {
+				const ShaderClass shader = model->Get_Shader(face, 0);
+				if (shader.Get_Depth_Compare() != ShaderClass::PASS_LEQUAL ||
+					shader.Get_Alpha_Test() != ShaderClass::ALPHATEST_DISABLE ||
+					shader.Get_Color_Mask() != ShaderClass::COLOR_WRITE_ENABLE) return KeepOrder;
+				if (shader.Get_Depth_Mask() == ShaderClass::DEPTH_WRITE_ENABLE &&
+					shader.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_ONE &&
+					shader.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ZERO) return SolidFace;
+				if (shader.Get_Depth_Mask() == ShaderClass::DEPTH_WRITE_DISABLE &&
+					shader.Get_Src_Blend_Func() == ShaderClass::SRCBLEND_SRC_ALPHA &&
+					shader.Get_Dst_Blend_Func() == ShaderClass::DSTBLEND_ONE_MINUS_SRC_ALPHA) return BlendedFace;
+				return KeepOrder;
+			});
 		}
 	}
 #endif

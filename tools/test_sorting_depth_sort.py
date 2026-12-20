@@ -32,12 +32,41 @@ struct TempIndexStruct {
 #include "original_sort.inc"
 #include "depth_sort.inc"
 #include "rigid_order.inc"
+#include "ww3d_vita_mixed_order.h"
 
 static unsigned state = 12345U;
 static unsigned Next() { state = state * 1103515245U + 12345U; return state >> 8; }
 
 int main()
 {
+	using namespace RenegadeVitaRenderer;
+	// Stable ties and boundaries between independent sibling runs.
+	std::vector<int> children;
+	float z[] = {-1,-4,-4,0,-2,-3};
+	Render_Mixed_Children(6, [&](int i,float &v) { v=z[i]; return i!=3; },
+		[&](int i) { children.push_back(i); });
+	if (children!=std::vector<int>({1,2,0,3,5,4})) return 6;
+	children.clear();
+	Render_Mixed_Children(38, [](int i,float &v) { v=-float(i); return i!=35; },
+		[&](int i) { children.push_back(i); });
+	if (children.size()!=38) return 7;
+	for (int i=0;i<36;++i) if (children[i]!=i) return 8;
+	if (children[36]!=37 || children[37]!=36) return 9;
+	for (unsigned n=1; n<=257; ++n) {
+		std::vector<unsigned> faces(n);
+		for (unsigned i=0; i<n; ++i) faces[i]=n-i-1;
+		const auto original=faces;
+		if (Group_Mixed_Faces(faces.data(),n,[](unsigned i) {
+			return i==0 ? KeepOrder : i%2 ? SolidFace : BlendedFace;
+		}) || faces!=original) return 10;
+		auto expected=original;
+		if (n<=256) std::stable_partition(expected.begin(),expected.end(),
+			[](unsigned i) { return i%2!=0; });
+		bool grouped=Group_Mixed_Faces(faces.data(),n,[](unsigned i) {
+			return i%2 ? SolidFace : BlendedFace;
+		});
+		if (grouped!=(n>1 && n<=256) || faces!=expected) return 11;
+	}
 	// A rotating panel overlaps a frame. The face indices also select
 	// the texture and shader, so return the source face, never a new ID.
 	Matrix4 view = {}, world = {};
@@ -145,7 +174,8 @@ static TempIndexStruct *Get_Temp_Index_Array(unsigned) { static TempIndexStruct 
             (directory / 'test.cpp').write_text(HARNESS)
             subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
                             '-fno-omit-frame-pointer', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function',
-                            '-I' + folder, str(directory / 'test.cpp'), '-o', str(directory / 'test')],
+                            '-I' + folder, '-I' + str(ROOT / 'port/renderer/vita'),
+                            str(directory / 'test.cpp'), '-o', str(directory / 'test')],
                            check=True)
             completed = subprocess.run([str(directory / 'test')], check=True,
                                        capture_output=True, text=True, timeout=300)

@@ -1,0 +1,7 @@
+--- a/combat/vehicle.h
++++ b/combat/vehicle.h
+@@ -113,0 +114,4 @@
++	int Get_Engine_Sound_ID(int state) const
++	{
++		return state >= 0 && state < MAX_ENGINE_SOUND_STATES ? EngineSound[state] : 0;
++	}

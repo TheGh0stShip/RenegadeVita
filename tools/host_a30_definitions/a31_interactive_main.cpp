@@ -248,8 +248,10 @@ static unsigned HostReplayFrameMilliseconds = 16U;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 // Same basename adapter as the native Commando/WWAudio boundary.
 #include "level_sound_probe.h"
+#include "a35_vehicle_waves.h"
 class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
+	A35VehicleWaves vehicles;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -257,6 +259,7 @@ public:
 		++requests;
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, name);
+		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		return Base->Get_File(stripped);
 	}
 private:
@@ -2522,6 +2525,20 @@ int main(int argc, char **argv)
 				break;
 			}
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
+			if (getenv("A31_HOST_VEHICLE_WAVES") && !stricmp(level_mix, "M03.mix")) {
+				auto &waves = audio_factory.vehicles;
+				if (waves.Prepare(factory_list, 11, [] { return true; }) ||
+					waves.Prepare(factory_list, LevelWaveBudget, [] { return false; })) {
+					passed = false;
+					break;
+				}
+				const unsigned bytes = waves.Prepare(factory_list, LevelWaveBudget, [] { return true; });
+				printf("a31.vehicle_waves cycle=%u bytes=%u count=%u\n", cycle, bytes, waves.Count());
+				if (!bytes || bytes > LevelWaveBudget || waves.Count() > 4) {
+					passed = false;
+					break;
+				}
+			}
 			if (getenv("A31_HOST_REPEAT_2D") && !audio.Measure_Repeat_2D(&audio_factory, audio_factory.requests, cycle)) {
 				Print("repeat_2d_verified", false);
 				passed = false;
@@ -3315,6 +3332,13 @@ int main(int argc, char **argv)
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			RenegadeMilesRuntimeStats audio_stats = {};
 			Renegade_Miles_Get_Runtime_Stats(&audio_stats);
+			if (getenv("A31_HOST_VEHICLE_WAVES") && !stricmp(level_mix, "M03.mix")) {
+				auto &waves = audio_factory.vehicles;
+				printf("a31.vehicle_waves cycle=%u hits=%u\n", cycle, waves.Hits());
+				passed = passed && waves.Hits() > 0 && waves.Hits() <= waves.Count();
+				waves.Clear();
+				passed = passed && !waves.Count() && !waves.Hits();
+			}
 			printf("a31.host_audio starts=%u mixed_nonzero=%llu decode_failures=%u active_samples=%u manual_clock=%d\n",
 				audio_stats.sample_start_successes,
 				static_cast<unsigned long long>(audio_stats.mixed_nonzero_buffers),

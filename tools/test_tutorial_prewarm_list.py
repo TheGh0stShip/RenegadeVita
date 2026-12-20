@@ -225,7 +225,8 @@ class TutorialPrewarmListTests(unittest.TestCase):
         body = body[:body.index("\n}\n")]
         self.assertIn('const bool tutorial = stricmp(archive, "M00_Tutorial.mix") == 0;', body)
         self.assertIn("tutorial ? Read_Tutorial_Prewarm_Mode() : 0U", body)
-        sounds = body.index("Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign);")
+        sounds = body.index("Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,")
+        self.assertIn('campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr', body)
         warm = body.index("Warm_Tutorial_First_Use_Resources(presenter, label, tutorial_mode, tutorial_plan);")
         glyphs = body.index("Warm_Original_HUD_Font_Glyphs(label);")
         self.assertLess(sounds, warm)
@@ -238,6 +239,7 @@ class TutorialPrewarmListTests(unittest.TestCase):
         body = runtime[start:runtime.index("\n}\n", start)]
         self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes)", body)
         self.assertIn("Collect_Level_Sound_References()", body)
+        self.assertIn("vehicles->Prepare(*_TheFileFactory, LevelWaveBudget - source_bytes", body)
         self.assertLess(body.index("Collect_Level_Sound_References()"), body.index("Visit_M13_Opening_Voices"))
         self.assertIn("fresh_m13 && !cache_full && !time_limit", body)
         self.assertIn("RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE", body)

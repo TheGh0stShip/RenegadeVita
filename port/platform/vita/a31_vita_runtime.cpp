@@ -151,6 +151,7 @@
 #include "weapons.h"
 #include "weaponbag.h"
 #include "a35_level_sounds.h"
+#include "a35_vehicle_waves.h"
 #include "a35_m13_voices.h"
 #include "pscene.h"
 #include "camera.h"
@@ -593,6 +594,7 @@ bool Apply_Original_Frontend_Presentation_Rect(const char *reason,
 class A31AudioFileFactoryClass final : public SimpleFileFactoryClass
 {
 public:
+	A35VehicleWaves vehicles;
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
 	{
@@ -603,6 +605,7 @@ public:
 		if (BaseFactory == NULL || filename == NULL) return NULL;
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, filename);
+		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		return BaseFactory->Get_File(stripped);
 	}
 
@@ -4399,7 +4402,7 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 // a cache hit. Also seed WWAudio's filename cache for small resident sounds
 // without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
-	bool fresh_m13)
+	bool fresh_m13, A35VehicleWaves *vehicles)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -4441,6 +4444,20 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		A30_Vita_Log("A4 M13 opening voices ready=%u read_bytes=%llu retained_bytes=%llu elapsed_us=%llu\n",
 			ready, static_cast<unsigned long long>(voice_reads), static_cast<unsigned long long>(voice_pcm),
 			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - voice_start));
+	}
+	if (vehicles && _TheFileFactory && !time_limit && attempted < max_sounds) {
+		unsigned vehicle_attempts = 0;
+		const unsigned bytes = vehicles->Prepare(*_TheFileFactory, LevelWaveBudget - source_bytes, [&]() {
+			if (attempted + vehicle_attempts >= max_sounds || Level_Preload_Memory_Floor_Reached()) return false;
+			if (sceKernelGetProcessTimeWide() - started_us >= time_limit_us) {
+				time_limit = true;
+				return false;
+			}
+			++vehicle_attempts;
+			return true;
+		});
+		A30_Vita_Log("A4 %s vehicle waves attempted=%u prepared=%u bytes=%u total_source_bytes=%u\n",
+			label, vehicle_attempts, vehicles->Count(), bytes, source_bytes + bytes);
 	}
 	A30_Vita_Log("A4 %s WWAudio resident wave bytes=%u budget=%u\n", label, source_bytes, LevelWaveBudget);
 	A30_Vita_Log("A4 %s sound PCM preparation: referenced=%u attempted=%u cached=%u present=%u skipped=%u missing=%u read_bytes=%llu retained_bytes=%llu cache_full=%u time_limit=%u elapsed_us=%llu\n",
@@ -4602,7 +4619,7 @@ static void Prebuild_Level_Static_Geometry(A31VitaLoadingPresenter &presenter, c
 // textures held by the newly warmed prototypes are included in the budget.
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
 	const char *archive, FileFactoryClass &root_factory, const char *owner,
-	bool *pending_weapon_views = nullptr, bool fresh_campaign = false)
+	bool *pending_weapon_views, bool fresh_campaign, A35VehicleWaves *vehicles)
 {
 	if (archive == NULL || archive[0] == '\0') return;
 	const uint64_t level_prepare_started_us = sceKernelGetProcessTimeWide();
@@ -4826,7 +4843,8 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
-		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign);
+		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
+			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -6496,7 +6514,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			bool pending_weapon_views = false;
 			Prepare_Original_Level_Loading_Resources(loading_presenter,
 				selected_archive, root_factory, "initial-load", &pending_weapon_views,
-				IS_MISSION && !multiplayer_client && !stricmp(load_source, selected_archive));
+				IS_MISSION && !multiplayer_client && !stricmp(load_source, selected_archive),
+				IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr);
 #endif
 			A30_Vita_Log("A3.1 breadcrumb: original M00 level loaded\n");
 
@@ -7032,6 +7051,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						text_window_scene_initialized = false;
 					}
 					A35_Vita_Clear_Prepared_Render_Objs();
+					audio_file_factory.vehicles.Clear();
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
 						A36RoundArchiveSwap round_archive_swap = {
@@ -7093,7 +7113,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						A30_Vita_Log("A4 %s: level preparation map=%s presenter_ready=%d\n",
 							reload_owner, next_archive, reload_prepare_presenter_ready ? 1 : 0);
 						Prepare_Original_Level_Loading_Resources(reload_prepare_presenter,
-							next_archive, root_factory, reload_owner, nullptr, !restart_source_is_save);
+							next_archive, root_factory, reload_owner, nullptr, !restart_source_is_save,
+							IS_MISSION && !multiplayer_client ? &audio_file_factory.vehicles : nullptr);
 					}
 					// Original Load_Level restarted the installed observation before
 					// object/script creation. Do not erase callbacks produced there.
@@ -8056,6 +8077,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			 * shutdown and keeps the original ownership hierarchy intact. */
 			if (level_unload_pending) {
 				A30_Vita_Log("A4 breadcrumb: original Combat level unload entry\n");
+				if (audio_file_factory.vehicles.Count())
+					A30_Vita_Log("A4 vehicle waves used=%u prepared=%u\n",
+						audio_file_factory.vehicles.Hits(), audio_file_factory.vehicles.Count());
+				audio_file_factory.vehicles.Clear();
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();
 				CombatManager::Unload_Level();

@@ -111,6 +111,10 @@ public:
 
 	int Get_Damage_Report(int team) const;
 	int Get_Destroy_Report(int team) const;
+	int Get_Engine_Sound_ID(int state) const
+	{
+		return state >= 0 && state < MAX_ENGINE_SOUND_STATES ? EngineSound[state] : 0;
+	}
 
 protected:
 

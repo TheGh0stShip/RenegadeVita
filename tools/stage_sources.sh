@@ -2251,6 +2251,9 @@ test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "4da4ce222c1
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "3bd679326ef25ddb57cf2f1dda84086a26289d72b1fb0601440bafabd842ef6d"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-verified-filenames.patch"
+test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "71bf963133ab3d9dfe54f307bd5a4af8552d0b787bb20ea123ec0e6db72ba94f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-vehicle-sound-reference.patch"
 # Every selected original caller must use the engine's 16-bit wide-string
 # boundary directly.  Host libc implements these symbols for four-byte
 # wchar_t and cannot safely inspect the original Windows/Vita buffers.

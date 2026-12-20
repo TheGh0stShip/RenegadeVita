@@ -1,5 +1,12 @@
 # M03 readiness: source and retail-data trace
 
+## Dev362 · M03 first-use vehicle audio
+
+The [vehicle sound comparison](M03_VEHICLE_AUDIO.md) covers the
+gunboat start, idle and truck start across fresh play, reload and M02
+handoffs. The ship's radio branches passed host regression checks.
+Timing on the physical Vita still needs verification.
+
 ## Dev354 · 2026-12-19
 
 The gunboat damage callback checked SAM 300058 twice. It now checks

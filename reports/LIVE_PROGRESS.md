@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev362 · 2026-12-19
+
+[Dev362](campaign/M03_VEHICLE_AUDIO.md) passed three assisted
+M02 transitions, both M03 radio cases, six assisted withdrawals and
+24 original-byte comparisons. All twelve audio probes and 56 focused
+tests passed. The canonical build ran 570 primary tests with one skip,
+33 supplemental tests and 699 ARM steps. The retained integrated
+host log is dev318. Vita3K verified installation without launch.
+No hardware access or server joins.
+
 ## Dev361 · 2026-12-19
 
 [Dev361](campaign/REPEATED_SOUND_LOOKUP.md) passed 41 focused tests,

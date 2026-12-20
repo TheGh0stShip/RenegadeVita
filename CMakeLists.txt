@@ -756,6 +756,9 @@ endif()
 target_link_options(${PROJECT_NAME} PRIVATE
   -fshort-wchar
   -Wl,--gc-sections
+  # vita-elf-create appends SCE metadata to the executable segment.
+  # Account for it before the Vita linker script aligns writable data.
+  -Wl,--defsym=__sce_headroom=0x2000
   -Wl,--wrap=shark_init
 	"-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/RenegadeVita-${RENEGADE_CANDIDATE_LABEL}.map"
 )

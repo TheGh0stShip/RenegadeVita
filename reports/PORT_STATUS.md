@@ -1,5 +1,22 @@
 # Renegade Vita port status
 
+## Dev362 · 2026-12-19
+
+[M03 vehicle sound preparation](campaign/M03_VEHICLE_AUDIO.md)
+moves the first reads of three vehicle sounds into loading on the
+tested host route. Each of three assisted M02 handoffs preserved
+inventory and vitals. Host median buffer load fell from 2.22 ms to
+0.040 ms. The tradeoff is added loading work and temporary memory.
+The development package installed in Vita3K without launch.
+Campaign beta, visual fidelity and physical performance remain open.
+
+The initial dev362 link left 2,476 bytes for 4,188 bytes of SCE metadata.
+VitaSDK aborted at step 693. The Vita target now defines
+`__sce_headroom=0x2000` before the linker aligns writable data.
+A separate relink of the same objects moved writable data from
+`0x818a0000` to `0x818b0000` and converted successfully. Keep the
+failed 225104 artifacts distinct from the rebuilt 225733 package.
+
 ## Dev361 · 2026-12-19
 
 WWAudio now reuses [verified bare filenames](campaign/REPEATED_SOUND_LOOKUP.md)

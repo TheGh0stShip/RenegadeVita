@@ -36,6 +36,13 @@ mess hall reinforcement orders and entrance fight separately. Record
 the triggering state, original owner, retail outcome and matching port
 result. Keep unobserved branches open.
 
+## Dev362 first-use vehicle sounds
+
+Three [M02 to M03 transitions](M03_VEHICLE_AUDIO.md) preserved inventory
+and vitals on the host. The M03 sound adapter moved three vehicle reads
+into loading on each route. Verify load time, free memory and the first
+controllable frame on hardware. Natural campaign progression remains open.
+
 ## Dev361 audio and campaign reloads
 
 The [repeated sound test](REPEATED_SOUND_LOOKUP.md) eliminated 1,536

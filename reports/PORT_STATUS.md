@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+The [campaign Beta review](campaign/BETA_READINESS.md) records 206
+unresolved resource pairs after correcting an audit offset. Keep the
+campaign in alpha pending content review and natural hardware progression.
+
 ## Dev364 · 2026-12-19
 
 [M07 resistance recruitment](campaign/M07_READINESS.md) survives an

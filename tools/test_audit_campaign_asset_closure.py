@@ -80,6 +80,21 @@ class PathEmulation(unittest.TestCase):
 
 
 class ParsersAndModel(unittest.TestCase):
+    def test_aggregate_subobjects_follow_36_byte_info(self):
+        head = chunk(0x601, struct.pack('<I', 1) + fixed('effect', 16))
+        base = fixed('root', 32)
+        parts = fixed('fire', 32) + fixed('joint1', 32) + fixed('smoke', 32) + fixed('joint2', 32)
+
+        def parse(count, records):
+            info = chunk(0x602, base + struct.pack('<I', count) + records)
+            return closure_audit.parse_w3d(chunk(0x600, head + info, nested=True))
+
+        expected = [('root', 'aggregate-base')]
+        self.assertEqual(parse(0, b'')['aggregates'][0]['children'], expected)
+        self.assertEqual(parse(2, parts)['aggregates'][0]['children'],
+                         expected + [('fire', 'aggregate'), ('smoke', 'aggregate')])
+        self.assertIn('truncated', parse(2, parts[:-1])['parse_error'])
+
     def test_dep_records_and_placeholders(self):
         names, issues = closure_audit.read_dep(dep(['A.w3d', '.w3d', 'COM^SAT.w3d']))
         self.assertEqual(names, ['A.w3d', '.w3d', 'COM^SAT.w3d'])

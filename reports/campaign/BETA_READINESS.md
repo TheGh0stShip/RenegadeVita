@@ -12,10 +12,42 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | Priority | Evidence still needed | Acceptance decision |
 | --- | --- | --- |
-| 1. Content | Reconcile data versions, trace the script groups below and account for 469 unresolved resource pairs. Compare reachable behavior with retail, including failures. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
+| 1. Content | Reconcile data versions, trace the script groups below and account for 206 unresolved resource pairs. Compare reachable behavior with retail, including failures. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
 | 2. Progress | Check M02 scientists through M03 control, then complete a continuous fresh-profile run on the same release configuration. Repeat from saves across process restarts. | Reject forced progression, corrupted saves, lost objectives, broken transitions or repeatable crashes. |
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
+
+### Resource review after dev364
+
+The corrected Steam scan supersedes the earlier 469 count. The native
+reader in ww3d2/agg_def.cpp reads a 32-byte model and a four-byte count
+before the first child. The Python audit read the count and each child
+four bytes late. Correcting the audit removed 270 entries and exposed
+seven names. It changes no game code or graphics.
+
+Across twelve maps, 625 mission-level misses reduce to **206 distinct
+name/category pairs**. Both lookup models missed all 206. There were
+zero reported parse errors. This is a list for investigation, not a
+count of player-visible defects.
+
+| Area | Pairs | First comparison |
+| --- | ---: | --- |
+| Preload dependencies | 71 | Check actual requests, including placeholders and alternate providers. |
+| Cinematic animations, models and audio | 49 + 13 + 4 | Separate reachable scenes from unused controls such as the [M02 Mammoth delivery](M02_READINESS.md). |
+| Model children | 52 | Check the shared explosion and SAM effects first, then M03 lava, M05 civilian and M06 emitter models. |
+| Textures | 14 | Trace 13 shared interface and loading names separately from M03 X3_Ocean. Keep M01 waterfall and M02 transparency checks independent. |
+| Preset sounds | 3 | Verify whether Visceroid attack, death and idle use the qualified path or a basename fallback in M01, M03 and M11. |
+
+The seven newly identified child names are p_19_nsphere1, p_exsphere1,
+ag_lavaball, w_rocktl, e_d-devil, e-dust and e_smolder3. Compare the
+active prototype, attachment bone and resulting effect before assigning
+a cause to the reported vehicle explosions.
+
+Reproduce with the [asset audit command](ASSET_CLOSURE.md) using the
+current Steam Data directory and fresh local outputs. Preserve the
+older scan as historical evidence. The corrected local report at
+`build/dev364-ci/assets/assets.json` has SHA-256
+`eb41276f3e9de06155984cf6da00b838b15811fa01a600b6a2e759c32d42f9cc`.
 
 ### Current script work by scope
 

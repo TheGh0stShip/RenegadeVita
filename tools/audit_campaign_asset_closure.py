@@ -390,13 +390,18 @@ def parse_w3d(data: bytes):
                     info['declared'].append(name)
                     subs = []
                     for k, b in siblings(body):
-                        if k == W3D_AGGREGATE_INFO and len(b) >= 40:
-                            count = struct.unpack_from('<I', b, 36)[0]
-                            subs.append((cstr(b[:32]), 'aggregate-base'))
-                            for i in range(min(count, 512)):
-                                base = 40 + i * 64
-                                if base + 32 <= len(b):
-                                    subs.append((cstr(b[base:base + 32]), 'aggregate'))
+                        if k == W3D_AGGREGATE_INFO:
+                            # W3dAggregateInfoStruct followed by SubobjectCount
+                            # W3dAggregateSubobjectStruct records (w3d_file.h).
+                            header = struct.Struct('<32sI')
+                            child = struct.Struct('<32s32s')
+                            model, count = header.unpack_from(b)
+                            if count > (len(b) - header.size) // child.size:
+                                raise ValueError('truncated W3D aggregate subobjects')
+                            subs.append((cstr(model), 'aggregate-base'))
+                            for i in range(count):
+                                part, _bone = child.unpack_from(b, header.size + i * child.size)
+                                subs.append((cstr(part), 'aggregate'))
                     info['aggregates'].append({'name': name, 'children': subs})
             elif kind in (0x740, 0x741, 0x742, 0x750, 0x900, 0xA00, 0x300, 0x400, 0x420):
                 # Names for these kinds are handled by the reviewed declaration

@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Campaign resource audit · 2026-12-19
+
+Two identical scans of twelve Steam maps found 206 unresolved
+name/category pairs after correcting the W3D aggregate header offset.
+All 18 asset and geometry tests passed with retail data. The
+[Beta review](campaign/BETA_READINESS.md) separates these references
+from observed gameplay issues. The packaged executable is unchanged.
+
 ## Dev364 · 2026-12-19
 
 Dev364 restored M07 resistance recruitment across an interrupted

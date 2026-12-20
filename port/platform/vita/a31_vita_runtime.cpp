@@ -600,6 +600,7 @@ public:
 	A35OpeningStreams troops;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	A35WaveBank<20> steps;
+	A35WaveBank<1> blast;
 #endif
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
@@ -616,6 +617,7 @@ public:
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
 #endif
 		return BaseFactory->Get_File(stripped);
 	}
@@ -4438,24 +4440,36 @@ static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
 			if (const auto *slash = strrchr(name, '\\')) name = slash + 1;
 			if (!*name || bank.Contains(name)) continue;
 			++attempts;
-			FileClass *file = _TheFileFactory->Get_File(name);
-			if (!file) continue;
-			if (file->Open(FileClass::READ)) {
-				const int size = file->Size();
-				if (size >= 12 && size <= 32768 && unsigned(size) <= 320U * 1024U - bank.Bytes()) {
-					auto *data = static_cast<unsigned char *>(malloc(size));
-					if (data && file->Read(data, size) == size && bank.Remember(name, data, size))
-						++prepared;
-					free(data);
-				}
-				file->Close();
-			}
-			_TheFileFactory->Return_File(file);
+			const unsigned spare = 320U * 1024U - bank.Bytes();
+			if (bank.Prepare(*_TheFileFactory, name, spare < 32768U ? spare : 32768U))
+				++prepared;
 		}
 	}
 	A30_Vita_Log("A4 %s footsteps: attempted=%u prepared=%u bytes=%u elapsed_us=%llu\n",
 		label, attempts, prepared, bank.Bytes(),
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
+
+// These named requests appeared on late PSTV frames. Register prototypes
+// only. Creating a live emitter here would advance state before its event.
+static void Warm_M13_Prototypes()
+{
+	auto *assets = WW3DAssetManager::Get_Instance();
+	if (!assets) return;
+	const uint64_t begin = sceKernelGetProcessTimeWide();
+	const char *names[] = { "E_FIERY_EX10MTR", "ag_0_rockexp01", "f_gm_rifl", "w_rock" };
+	for (const char *name : names) {
+		const uint64_t start = sceKernelGetProcessTimeWide();
+		if (start - begin >= 500000U || Level_Preload_Memory_Floor_Reached()) break;
+		const bool present = assets->Render_Obj_Exists(name);
+		char member[64];
+		snprintf(member, sizeof(member), "%s.w3d", name);
+		const bool loaded = !present && assets->Load_3D_Assets(member);
+		const bool ready = assets->Render_Obj_Exists(name);
+		A30_Vita_Log("A4 M13 prototype: name=%s present=%d loaded=%d ready=%d elapsed_us=%llu\n",
+			name, int(present), int(loaded), int(ready),
+			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+	}
 }
 #endif
 
@@ -4893,6 +4907,10 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		Warm_Level_World_Killed_Explosions(presenter, label);
 	}
 	const unsigned preload_mode = Read_Level_Preload_Mode();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (m13 && campaign && fresh_campaign && (preload_mode & LEVEL_PRELOAD_GEOMETRY))
+		Warm_M13_Prototypes();
+#endif
 	A30_Vita_Log("A4 %s round-4 preload: mode=%u animations=%u sounds=%u geometry=%u flag=preload-v1.flag\n",
 		label, preload_mode, preload_mode & LEVEL_PRELOAD_ANIMATIONS ? 1U : 0U,
 		preload_mode & LEVEL_PRELOAD_SOUNDS ? 1U : 0U,
@@ -4925,6 +4943,13 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (campaign && (m13 || m01) && sounds && _TheFileFactory)
 			Warm_Footsteps(sounds->steps, label);
+		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
+			!Level_Preload_Memory_Floor_Reached()) {
+			const uint64_t start = sceKernelGetProcessTimeWide();
+			sounds->blast.Prepare(*_TheFileFactory, "intro_explode_short.wav", 128U * 1024U);
+			A30_Vita_Log("A4 M13 blast: bytes=%u elapsed_us=%llu\n", sounds->blast.Bytes(),
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+		}
 #endif
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
@@ -7147,6 +7172,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.troops.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 					audio_file_factory.steps.Clear();
+					audio_file_factory.blast.Clear();
 #endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
@@ -7946,6 +7972,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (result.frames % 120U == 0 && audio_file_factory.steps.Bytes())
 					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.steps.Hits());
+				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
+					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u\n",
+						result.frames, audio_file_factory.blast.Hits());
 #endif
 				if (result.frames % 120U == 0 && audio_file_factory.troops.Bytes())
 					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
@@ -8202,6 +8231,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.troops.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				audio_file_factory.steps.Clear();
+				audio_file_factory.blast.Clear();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();

@@ -72,6 +72,26 @@ public:
             if (!stricmp(entries[i].name, name)) return true;
         return false;
     }
+    // Preparation happens during level loading before gameplay. The
+    // original factory still selects the mounted member and owns the file.
+    template<class Factory>
+    bool Prepare(Factory &factory, const char *name, unsigned limit) {
+        if (!name || !*name || std::strpbrk(name, "/\\:") || Contains(name)) return false;
+        FileClass *file = factory.Get_File(name);
+        if (!file) return false;
+        bool stored = false;
+        if (file->Open(FileClass::READ)) {
+            const int size = file->Size();
+            if (size >= 12 && unsigned(size) <= limit && size <= 192 * 1024) {
+                auto *data = static_cast<unsigned char *>(std::malloc(size));
+                stored = data && file->Read(data, size) == size && Remember(name, data, size);
+                std::free(data);
+            }
+            file->Close();
+        }
+        factory.Return_File(file);
+        return stored;
+    }
     // Detached files may outlive the level. Preserve ordinary Return_File ownership.
     FileClass *Get(const char *name) {
         if (!name || !Bytes()) return nullptr;

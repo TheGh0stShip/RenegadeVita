@@ -94,6 +94,34 @@ void Write_Chunks(FileClass &file, unsigned seed)
 
 int main()
 {
+	{
+		struct Factory {
+			char source[17] = "RIFF1234WAVEtest";
+			int opens = 0, returns = 0;
+			FileClass *Get_File(const char *) {
+				++opens;
+				return new RAMFileClass(source, 16);
+			}
+			void Return_File(FileClass *file) {
+				CHECK(!file->Is_Open());
+				++returns;
+				delete file;
+			}
+		} factory;
+		A35WaveBank<1> bank;
+		CHECK(!bank.Prepare(factory, "../bad.wav", 16) && !factory.opens);
+		CHECK(!bank.Prepare(factory, "blast.wav", 15) && !bank.Bytes());
+		CHECK(bank.Prepare(factory, "blast.wav", 16) && bank.Bytes()==16);
+		CHECK(!bank.Prepare(factory, "BLAST.WAV", 16) && factory.opens==2);
+		CHECK(!bank.Prepare(factory, "other.wav", 16) && factory.returns==3);
+		factory.source[0]='?';
+		auto *sound = bank.Get("blast.wav");
+		char bytes[4];
+		CHECK(sound && sound->Open() && sound->Read(bytes, 4)==4 && !memcmp(bytes,"RIFF",4));
+		delete sound;
+		bank.Clear();
+		CHECK(!bank.Prepare(factory, "blast.wav", 16) && factory.returns==4);
+	}
 	// A reader detached from the cache must survive a mission change.
 	{
 		A35WaveBank<20> bank;

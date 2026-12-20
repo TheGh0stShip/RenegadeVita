@@ -598,6 +598,9 @@ public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
 	A35OpeningStreams troops;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	A35WaveBank<20> steps;
+#endif
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
 	{
@@ -611,6 +614,9 @@ public:
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
+#endif
 		return BaseFactory->Get_File(stripped);
 	}
 
@@ -4407,6 +4413,52 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 	return LEVEL_SOUND_SKIPPED;
 }
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// Resolve the observed groups without calling Twiddle. WWAudio still selects
+// the actual sound when the original surface event occurs.
+static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
+{
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	unsigned prepared = 0, attempts = 0;
+	const char *groups[] = { "Run in Grass Twiddler", "Run on Dirt Twiddler",
+		"Walk on Stone Twiddler", "Run on Stone Twiddler" };
+	for (const char *group : groups) {
+		auto *def = DefinitionMgrClass::Find_Named_Definition(group, false);
+		if (!def || def->Get_Class_ID() != CLASSID_TWIDDLERS) continue;
+		auto *choices = static_cast<TwiddlerClass *>(def);
+		for (int i = 0; i < choices->Get_Referenced_Definition_Count() && i < 32; ++i) {
+			if (attempts >= 20 || sceKernelGetProcessTimeWide() - start >= 500000U ||
+				Level_Preload_Memory_Floor_Reached()) break;
+			auto *sound = DefinitionMgrClass::Find_Definition(
+				choices->Get_Referenced_Definition_ID(i), false);
+			if (!sound || sound->Get_Class_ID() != CLASSID_SOUND) continue;
+			const auto &path = static_cast<AudibleSoundDefinitionClass *>(sound)->Get_Filename();
+			const char *name = path.Peek_Buffer();
+			if (!name || strpbrk(name, "/:")) continue;
+			if (const auto *slash = strrchr(name, '\\')) name = slash + 1;
+			if (!*name || bank.Contains(name)) continue;
+			++attempts;
+			FileClass *file = _TheFileFactory->Get_File(name);
+			if (!file) continue;
+			if (file->Open(FileClass::READ)) {
+				const int size = file->Size();
+				if (size >= 12 && size <= 32768 && unsigned(size) <= 320U * 1024U - bank.Bytes()) {
+					auto *data = static_cast<unsigned char *>(malloc(size));
+					if (data && file->Read(data, size) == size && bank.Remember(name, data, size))
+						++prepared;
+					free(data);
+				}
+				file->Close();
+			}
+			_TheFileFactory->Return_File(file);
+		}
+	}
+	A30_Vita_Log("A4 %s footsteps: attempted=%u prepared=%u bytes=%u elapsed_us=%llu\n",
+		label, attempts, prepared, bank.Bytes(),
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+}
+#endif
+
 // Weapon fire/reload/empty and explosion sound definitions referenced by this
 // level's objects, most referenced first. Each WAVE image is read through the
 // original file factory and decoded into the provider's decoded-PCM cache,
@@ -4870,6 +4922,10 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
 			campaign && !stricmp(archive, "M03.mix") ? vehicles : nullptr, sounds);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (campaign && (m13 || m01) && sounds && _TheFileFactory)
+			Warm_Footsteps(sounds->steps, label);
+#endif
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -7089,6 +7145,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					Renegade_File_Factory_Reset_Archive_Streams(false);
 					audio_file_factory.opening.Clear();
 					audio_file_factory.troops.Clear();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+					audio_file_factory.steps.Clear();
+#endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
 						A36RoundArchiveSwap round_archive_swap = {
@@ -7883,6 +7942,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						result.world_generations_rendered, load_source);
 				}
 				++result.frames;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				if (result.frames % 120U == 0 && audio_file_factory.steps.Bytes())
+					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
+						result.frames, audio_file_factory.steps.Hits());
+#endif
 				if (result.frames % 120U == 0 && audio_file_factory.troops.Bytes())
 					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.troops.Hits());
@@ -8136,6 +8200,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.vehicles.Clear();
 				audio_file_factory.opening.Clear();
 				audio_file_factory.troops.Clear();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				audio_file_factory.steps.Clear();
+#endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();
 				CombatManager::Unload_Level();

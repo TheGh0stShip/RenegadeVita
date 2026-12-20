@@ -37,6 +37,7 @@ def summarize(text, first_windows=None, launch=None):
         raise ValueError("Window count must be positive")
     budgets, sounds, frames, worst = {}, {}, {}, {}
     archive = {}
+    w3d = {}
     for line in text.splitlines():
         if "A3.6 load-io: frame=" in line:
             match = re.search(r"frame=(\d+) .*archive_streams=hit/miss/reject:(\d+)/(\d+)/(\d+)", line)
@@ -52,6 +53,7 @@ def summarize(text, first_windows=None, launch=None):
                                           positional_fallbacks=retries)
             continue
         kind = next((table for tag, table in (
+            ("A4 w3d-load v1:", w3d),
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
             ("A4 sound-load v2:", sounds),
             ("A3.6 frame-profile: version=2 ", frames),
@@ -65,6 +67,9 @@ def summarize(text, first_windows=None, launch=None):
             continue
         if key in kind:
             raise ValueError("Select one launch before comparing windows")
+        if kind is w3d:
+            values["name"] = filename
+            values["worst_member"] = prefix.split(" worst_member=")[1]
         if kind is sounds:
             values["name"] = filename
             if "A4 sound-load v2:" in line:
@@ -77,7 +82,7 @@ def summarize(text, first_windows=None, launch=None):
             values["inclusive_scope_estimates_us"] = dict(
                 (k, int(v)) for k, v in re.findall(r" (\S+?)=(\d+)", line.partition(" scope_us:")[2]))
         kind[key] = values
-    if not budgets or budgets.keys() != frames.keys() or sounds.keys() - budgets.keys():
+    if not budgets or budgets.keys() != frames.keys() or (sounds.keys() | w3d.keys()) - budgets.keys():
         raise ValueError("Missing or unmatched frame budget records")
     if first_windows is not None and (len(budgets) != first_windows or min(budgets) != 0):
         raise ValueError("Requested prefix is incomplete")
@@ -100,6 +105,24 @@ def summarize(text, first_windows=None, launch=None):
                     or s["slow_seek_us"] > s["slow_phases_us"][0]):
                 raise ValueError(f"Seek time exceeds open phase in window {i}")
         b["worst_frame"] = i*120 + b["worst_index"] + 1
+        if i in w3d:
+            a = w3d[i]
+            if (a["lookup_us"] + a["load_return_us"] != a["peak_us"]
+                    or a["worst_load_us"] > min(f["worst_frame_us"], a["total_us"])
+                    or a["worst_peak_us"] > min(a["peak_us"], a["worst_load_us"])
+                    or a["worst_calls"] > a["calls"]
+                    or not i*120 < a["peak_frame"] <= (i+1)*120
+                    or a["peak_us"] > a["frame_us"] or a["frame_us"] > f["worst_frame_us"]
+                    or a["failed"] > a["calls"] or a["in_slow_us"] > a["total_us"]
+                    or a["peak_us"] > a["total_us"]):
+                raise ValueError(f"W3D timing mismatch in window {i}")
+            if a["worst_calls"]:
+                b["w3d_us"] = a["worst_load_us"]
+                b["w3d_largest_member"] = a["worst_member"]
+            if a["peak_frame"] == b["worst_frame"]:
+                if a["frame_us"] != f["worst_frame_us"]:
+                    raise ValueError(f"W3D frame mismatch in window {i}")
+                b["w3d_peak_same_frame"] = a["name"]
         b["residual_min_us"], b["residual_max_us"] = residual_excess(b, sounds.get(i))
         if i in worst:
             if (worst[i]["frame_index"] != b["worst_index"]
@@ -110,10 +133,24 @@ def summarize(text, first_windows=None, launch=None):
             b["sound_peak_same_frame"] = sounds[i]["name"]
     def total(key):
         return sum(b[key] for b in budgets.values())
+    # The device truncates each 120-frame average to whole microseconds.
+    # Exclude gaps and loading from active time. Only report a combined
+    # interval for a contiguous prefix with a single initial preparation.
+    active = sum(f["avg_frame_us"] * f["frames"] for f in frames.values())
+    rounding = sum(f["frames"] - 1 for f in frames.values())
+    prep = re.findall(r"level preparation: complete owner=initial-load archive=(\S+) elapsed_us=(\d+)", text)
+    timing = {"active_min_us": active, "active_max_us": active + rounding}
+    if len(prep) == 1 and max(budgets) + 1 == len(budgets):
+        archive_name, elapsed = prep[0]
+        combined = int(elapsed) + active + total("gaps_us")
+        timing.update(archive=archive_name, initial_preparation_us=int(elapsed),
+                      preparation_active_gaps_min_us=combined,
+                      preparation_active_gaps_max_us=combined + rounding)
     return {
         "candidate": identity.group(1) if identity else None,
         "launch": launch if launch is not None else (1 if starts else None),
         "frames": 120*len(budgets),
+        "timing": timing,
         "archive_streams_at_end": archive.get(120*(max(budgets)+1)),
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),
@@ -129,6 +166,12 @@ def summarize(text, first_windows=None, launch=None):
         "outside_frame_us": total("gaps_us"),
         "largest_gap_us": max(b["peak_gap_us"] for b in budgets.values()),
         "sound_loads": sum(s["calls"] for s in sounds.values()),
+        "w3d_named_loads": {
+            "calls": sum(a["calls"] for a in w3d.values()),
+            "failed": sum(a["failed"] for a in w3d.values()),
+            "in_slow_us": sum(a["in_slow_us"] for a in w3d.values()),
+            "window_peaks": sorted(w3d.values(), key=lambda a: -a["peak_us"]),
+        } if w3d else None,
         "sound_failures": sum(s["failed"] for s in sounds.values()),
         "sound_inside_slow_frames_us": sum(s["in_slow_us"] for s in sounds.values()),
         "late_sound_reuse": {

@@ -2341,6 +2341,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = \
+	"bfc3eda40f6166f1aa06e7c842f97f9d9e90ac063a900713913df01db1bff9b7"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-profile-named-load.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

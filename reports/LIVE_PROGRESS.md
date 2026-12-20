@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev378 · 2026-12-20
+
+Verified the dev378 ARM timer symbols and named W3D loads on PSTV. Both builds passed 699 ARM steps, Vita3K install verification and the native MIX fixture after its suite skip. Original save hash verified. No handheld change or public adoption.
+
+## Dev377 · 2026-12-20
+
+Dev377 PSTV M13 and M01 loaded all 19 measured footstep variants. File reader and frame profile checks passed. One silent M13 write by frame 120. No visual acceptance.
+
 ## Dev376 · 2026-12-20
 
 ARM 699 steps and Vita3K install verified. 570 primary passes, one skip subsequently passed separately, 33 supplemental passes. Focused reruns covered 13 archive/profile and eight sound audit cases. PSTV M13, M01 and M13 repeat stopped with original save hash verified. Next measure W3D loads at control handoff and test surface sound caching without changing randomized selection.

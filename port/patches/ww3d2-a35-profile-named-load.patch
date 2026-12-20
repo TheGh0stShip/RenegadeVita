@@ -1,0 +1,22 @@
+--- a/assetmgr.cpp
++++ b/assetmgr.cpp
+@@ -522,2 +522,8 @@
++#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++#include "renegade_vita_frame_profile.h"
++#endif
+ bool WW3DAssetManager::Load_3D_Assets( const char * filename )
+ {
++#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++	RenegadeW3DLoadProfile load_profile;
++#endif
+@@ -529,1 +535,4 @@
++#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++			load_profile.Found();
++#endif
+ 			result = WW3DAssetManager::Load_3D_Assets( *file );
+@@ -534,2 +543,5 @@
++#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++	load_profile.Finish(filename, result);
++#endif
+ 	return result;
+ }

@@ -1,5 +1,28 @@
 # M01 readiness
 
+## Dev377–378 · 2026-12-20 · PSTV sound cache comparison
+
+Independent quiet launches reached the same beach position through
+frame 2880. Intro command 41 ran at 12.016 and 12.012 s. The cache
+served 10 and 12 requests. stpgrr4.wav took 141 µs on dev377 versus
+8288 µs on dev376. No failed resident loads or silent writes in either
+prefix. No new visual, listening, movement or objective check.
+
+| First 2880 frames | dev377 | dev378 |
+| --- | ---: | ---: |
+| Preparation / preparation + active + gaps, s | 13.063 / 70.465 | 12.981 / 68.961 |
+| Late frames / over 100 ms | 127 / 11 | 128 / 10 |
+| Excess, s | 4.649 | 3.464 |
+| Final 120 median / p95 / p99, ms | 16.443 / 19.087 / 19.624 | 16.552 / 18.687 / 19.808 |
+| Worst, ms | 986.396 | 890.444 |
+| Late simulation / render, s | 6.271 / 2.611 | 5.182 / 2.549 |
+| Sampled heap peak, bytes | 80239776 | 80604272 |
+
+Dev378 named W3D calls took 411.743 ms on late frames. The first 120
+frames included 59 requests, 22 unsuccessful. Optional fallback and
+actual missing assets remain to be distinguished. No general speedup
+claim. Evidence under build/dev378-ci/pstv/m01/comparison.json.
+
 ## Dev376 · 2026-12-20 · Standalone PSTV repeat
 
 The intro dispatched both explosion sounds at 4.025 s and completed

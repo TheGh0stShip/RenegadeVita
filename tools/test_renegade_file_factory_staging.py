@@ -78,6 +78,7 @@ int main(){
                             str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
                             str(ROOT / 'port/filesystem/renegade_paths.cpp'),
                             str(STAGE / 'wwlib/rawfile.cpp'), str(STAGE / 'wwlib/bufffile.cpp'),
+                            str(STAGE / 'wwlib/ramfile.cpp'),
                             str(STAGE / 'wwlib/wwstring.cpp'), str(STAGE / 'wwlib/chunkio.cpp'),
                             '-o', str(binary)], check=True)
             (Path(folder) / 'build').mkdir()

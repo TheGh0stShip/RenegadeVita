@@ -276,10 +276,17 @@ int main(int argc, char **argv)
     load(90000, false);
     Renegade_Frame_Profile_Begin_Frame();
     load(80000, false);
+    { RenegadeW3DLoadProfile dropped; Work(99999); dropped.Finish("drop.w3d", false); }
     for (unsigned frame=0; frame<120; ++frame) {
         Renegade_Frame_Profile_Begin_Frame();
         if (frame==0) load(4, false);
+        if (frame==1) { RenegadeW3DLoadProfile missing; Work(10); missing.Finish("none", false); }
         if (frame==3) {
+            { RenegadeW3DLoadProfile outer;
+              Work(25); outer.Found();
+              { RenegadeW3DLoadProfile nested; Work(30); nested.Finish("inner", false); }
+              Work(50); outer.Finish("dir/tank hull.w3d", true); }
+            { RenegadeW3DLoadProfile second; Work(12); second.Finish("miss", false); }
             RenegadeSoundRequestProfile request("fx/member.wav");
             { RenegadeSoundRequestProfile nested("other.wav"); load(64, true); }
             load(40000, true);
@@ -301,6 +308,7 @@ int main(int argc, char **argv)
     assert(Field(budget,"worst_index")==3 && Field(budget,"sync_us")==5);
     assert(Field(budget,"gaps")==119 && Field(budget,"peak_gap_us")==99000);
     puts(sound.c_str());
+    puts(Last_Line("A4 w3d-load v1:").c_str());
     puts(budget.c_str());
     puts(Last_Line("A3.6 frame-profile: version=2").c_str());
     puts(Last_Line("A3.6 frame-profile-worst:").c_str());
@@ -433,6 +441,14 @@ int main() {
             self.assertIsNone(data["archive_streams_at_end"])
             first = result.stdout.replace("window=4 ", "window=0 ").replace("peak_frame=484 ", "peak_frame=4 ")
             first += "\nA3.6 load-io: frame=120 mask=3 archive_streams=hit/miss/reject:3/2/1\n"
+            self.assertNotIn("initial_preparation_us", data["timing"])
+            prep = "A4 level preparation: complete owner=initial-load archive=M13.mix elapsed_us=700\n"
+            timed = summarize(prep + first, 1)
+            t = timed["timing"]
+            self.assertEqual(t["active_min_us"], (169000 // 120) * 120)
+            self.assertEqual(t["active_max_us"], t["active_min_us"] + 119)
+            self.assertEqual(t["preparation_active_gaps_max_us"],
+                             700 + timed["outside_frame_us"] + t["active_max_us"])
             self.assertEqual(summarize(first + result.stdout, 1)["archive_streams_at_end"],
                              dict(hits=3, misses=2, rejects=1))
             positional = first.rstrip() + " pread=reads/bytes/fallback:2/49152/1\n"
@@ -450,6 +466,13 @@ int main() {
             self.assertEqual(summarize(launches, 1, 1)["candidate"], "A")
             self.assertEqual(summarize(launches, 1, 2)["candidate"], "B")
             self.assertEqual(data["sound_inside_slow_frames_us"], 40136)
+            w3d = data["w3d_named_loads"]
+            self.assertEqual((w3d["calls"], w3d["failed"], w3d["in_slow_us"]), (3, 2, 117))
+            self.assertEqual(data["highest_excess_windows"][0]["w3d_us"], 117)
+            self.assertEqual(w3d["window_peaks"][0]["load_return_us"], 80)
+            self.assertEqual(data["highest_excess_windows"][0]["w3d_peak_same_frame"], "tank_hull.w3d")
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("lookup_us=25 ", "lookup_us=24 "))
             self.assertEqual(data["missed_30fps"], 1)
             self.assertEqual(data["largest_sound_per_window"][0]["largest_phase"], "read_us")
             self.assertEqual(data["highest_excess_windows"][0]["sound_peak_same_frame"], "member.wav")

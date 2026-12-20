@@ -1,5 +1,44 @@
 # Performance hypothesis ledger
 
+## Dev377–378 · surface sounds and named W3D calls
+
+Development M13 and M01 only. Read up to 20 original RIFF members from
+the four measured groups, under 320 KiB and the existing memory floor.
+Stop starting new loads after 500 ms. Never call Twiddle during preparation.
+Independent WWLib RAMFile readers own their copies. Clear cached originals
+on level change. This trades memory and loading time for fewer synchronous
+archive accesses. In dev377 the W3D hook was compiled out of assetmgr.cpp,
+so only dev378 has named telemetry. Verified the dev378 compile definition,
+linked functions and PSTV lines.
+
+| PSTV M13, 5,160 frames | dev376 | dev376 repeat | dev377 | dev378 |
+| --- | ---: | ---: | ---: | ---: |
+| Preparation, s | 8.489 | 7.739 | 7.889 | 8.890 |
+| Preparation + active + gaps, s (lower bound) | 126.881 | 123.755 | 122.767 | 123.878 |
+| Over 33.333 / 50 / 100 ms | 239 / 65 / 15 | 239 / 56 / 11 | 243 / 57 / 10 | 229 / 58 / 10 |
+| Excess, s | 8.214 | 6.051 | 5.343 | 6.342 |
+| Last 120 median / p95 / p99, ms | 22.909 / 29.038 / 30.795 | 23.044 / 29.372 / 30.318 | 22.488 / 29.154 / 30.958 | 22.728 / 28.886 / 29.836 |
+| Worst frame, ms | 2000.712 | 847.603 | 865.555 | 1004.278 |
+| Late simulation / render, s | 9.317 / 6.863 | 6.278 / 7.739 | 6.701 / 6.742 | 7.598 / 6.377 |
+| Late resident sound time, s | 1.907 | 1.213 | 1.343 | 2.035 |
+| Sampled heap peak, bytes | 48553904 | 48357720 | 48618728 | 49080624 |
+
+The two new 165-second quiet launches matched position and actor counts.
+19 variants (312,834 bytes) took 151 and 152 ms to prepare. Six and seven
+requests hit respectively. stpdrtr2.wav took 71 µs on dev377 versus 6,730
+on dev376 repeat. The dev377 mixer counted one silent write by frame 120,
+none further through 5160. Dev378 had zero. No listening or visual check.
+Defer adoption until repeats establish a consistent end-to-end gain.
+
+Dev378 recorded 143 outer named requests, including 48 unsuccessful
+calls in window zero. Fallback success for each is unknown. At frame
+3453 the largest of 12 calls was f_gm_rifl.w3d. At 3580 two calls
+took 932.008 ms of 996.684 ms, including E_FIERY_EX10MTR.w3d at
+609.408 ms. At 3606 ag_0_rockexp01.w3d took 304.258 ms and
+intro_explode_short.wav took 661.290 ms in a 1004.278 ms frame.
+Source data under build/dev378-ci/pstv/comparison.json. The previous
+two-second handoff cannot be attributed to a particular member retroactively.
+
 ## Dev376 · positional reads on PSTV
 
 Only the development campaign stream reuse path is eligible. On an
@@ -187,6 +226,22 @@ Window and index start at zero. Profile frame numbers start at one.
 * Gap time runs from the previous frame end to the next frame start.
   Capture, logging, pauses and transitions can all count. Compare quiet
   runs separately from instrumented captures.
+* The timing section bounds active time using each window's truncated
+  mean. At most 119 µs per 120 frames are lost to truncation. A contiguous
+  prefix with one initial level preparation also reports preparation plus
+  active time plus gaps. This excludes earlier initialization and any
+  unmeasured interval between preparation and frame one.
+* Dev378 development builds time outermost named WW3D requests on the
+  game thread inside frames. Nested requests contribute to their parent.
+  Lookup ends after file availability succeeds. Remaining time includes
+  opening, parsing, nested work, closing and returning the file. An
+  unavailable file counts entirely as lookup. Failed attempts include
+  optional probes and can precede successful fallback. The largest single
+  request in the window can differ from the largest one on the slowest
+  frame. Use worst_calls, worst_load_us and worst_member for that frame.
+  A missing line indicates no recorded samples, including older builds.
+  Calls through only the FileClass overload are outside the named timer.
+  Never sum WW3D or sound intervals into frame stages already containing them.
 * The sound line counts game-thread resident loads inside frames, including
   failures. The largest call in each window has six sequential intervals.
   Open includes size lookup. Read includes work inside the file provider.

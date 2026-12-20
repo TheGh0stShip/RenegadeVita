@@ -8,7 +8,8 @@
 
 // Only populate from an already-resolved immutable campaign archive.
 // The normal WWAudio header and Miles stream opens need independent cursors.
-class A35OpeningStreams {
+template<unsigned Capacity>
+class A35WaveBank {
     struct Entry {
         unsigned char *data;
         unsigned size;
@@ -25,15 +26,15 @@ class A35OpeningStreams {
         ~Image() override { std::free(data); }
         const char *File_Name() const override { return name; }
     };
-    Entry entries[6]{};
+    Entry entries[Capacity]{};
     mutable std::mutex guard;
     std::atomic<unsigned> bytes{0};
     unsigned count = 0, hits = 0;
 public:
-    A35OpeningStreams() = default;
-    A35OpeningStreams(const A35OpeningStreams &) = delete;
-    A35OpeningStreams &operator=(const A35OpeningStreams &) = delete;
-    ~A35OpeningStreams() { Clear(); }
+    A35WaveBank() = default;
+    A35WaveBank(const A35WaveBank &) = delete;
+    A35WaveBank &operator=(const A35WaveBank &) = delete;
+    ~A35WaveBank() { Clear(); }
     void Clear() {
         std::lock_guard<std::mutex> lock(guard);
         bytes = 0;
@@ -51,7 +52,7 @@ public:
     // On success take the original malloc allocation from the PCM prewarm.
     bool Remember(const char *name, unsigned char *&data, unsigned size) {
         std::lock_guard<std::mutex> lock(guard);
-        if (!name || !*name || !data || count >= 6 || size < 12 ||
+        if (!name || !*name || !data || count >= Capacity || size < 12 ||
             size > 192U * 1024U || size > 384U * 1024U - bytes ||
             std::strlen(name) >= sizeof(entries[0].name) || std::strpbrk(name, "/\\:") ||
             std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WAVE", 4)) return false;
@@ -64,6 +65,12 @@ public:
         bytes += size;
         data = nullptr;
         return true;
+    }
+    bool Contains(const char *name) const {
+        std::lock_guard<std::mutex> lock(guard);
+        for (unsigned i = 0; i < count; ++i)
+            if (!stricmp(entries[i].name, name)) return true;
+        return false;
     }
     // Detached files may outlive the level. Preserve ordinary Return_File ownership.
     FileClass *Get(const char *name) {
@@ -83,3 +90,5 @@ public:
         return nullptr;
     }
 };
+
+using A35OpeningStreams = A35WaveBank<6>;

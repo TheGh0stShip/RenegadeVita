@@ -30,6 +30,20 @@
 
 extern bool g_renegade_frame_profile_active;
 
+// Named WW3D requests may recurse. Record the outer interval only.
+class RenegadeW3DLoadProfile {
+	bool active;
+	bool found = false;
+	uint32_t start = 0, lookup = 0;
+public:
+	RenegadeW3DLoadProfile();
+	~RenegadeW3DLoadProfile();
+	RenegadeW3DLoadProfile(const RenegadeW3DLoadProfile &) = delete;
+	RenegadeW3DLoadProfile &operator=(const RenegadeW3DLoadProfile &) = delete;
+	void Found();
+	void Finish(const char *name, bool ok);
+};
+
 // Counts one scope entry on the profiled thread. Returns 0 when this entry
 // is not timed, otherwise an opaque token to pass to End.
 uint64_t Renegade_Frame_Profile_Begin(const char *name);

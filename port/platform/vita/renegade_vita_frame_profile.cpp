@@ -81,6 +81,30 @@ const char *g_requested_sound = nullptr;
 uint32_t g_archive_seeks = 0, g_archive_seek_us = 0;
 SoundLoads g_frame_loads{}, g_window_loads{};
 bool g_inside_frame = false;
+unsigned g_w3d_depth = 0;
+struct W3DLoads {
+	unsigned calls, failures, peak_us, lookup_us, frame, frame_us;
+	uint64_t total_us, slow_us;
+	char name[80];
+} g_w3d_frame{}, g_w3d_window{}, g_w3d_worst{};
+
+void Commit_W3D_Loads(uint32_t duration)
+{
+	const auto &f = g_w3d_frame;
+	auto &w = g_w3d_window;
+	if (!f.calls) return;
+	if (!w.calls || f.peak_us > w.peak_us) {
+		w.peak_us = f.peak_us;
+		w.lookup_us = f.lookup_us;
+		w.frame = g_total_windows * kWindowFrames + g_window_frames + 1U;
+		w.frame_us = duration;
+		memcpy(w.name, f.name, sizeof(w.name));
+	}
+	w.calls += f.calls;
+	w.failures += f.failures;
+	w.total_us += f.total_us;
+	if (duration > 33333U) w.slow_us += f.total_us;
+}
 
 // Non-overlapping wall intervals. The inter-frame gap includes telemetry,
 // menus and transitions, so keep it separate from active simulation cost.
@@ -265,6 +289,16 @@ void Report_Window()
 		b.worst_render, b.gap_count, static_cast<unsigned long long>(b.gaps),
 		static_cast<unsigned long long>(b.peak_gap), b.gap_index);
 	g_budget = {};
+	if (g_w3d_window.calls) {
+		const auto &a = g_w3d_window;
+		A30_Vita_Log("A4 w3d-load v1: window=%u calls=%u failed=%u total_us=%llu in_slow_us=%llu peak_frame=%u frame_us=%u peak_us=%u lookup_us=%u load_return_us=%u worst_calls=%u worst_load_us=%llu worst_peak_us=%u worst_member=%s name=%s\n",
+			g_total_windows, a.calls, a.failures, static_cast<unsigned long long>(a.total_us),
+			static_cast<unsigned long long>(a.slow_us), a.frame, a.frame_us,
+			a.peak_us, a.lookup_us, a.peak_us - a.lookup_us, g_w3d_worst.calls,
+			static_cast<unsigned long long>(g_w3d_worst.total_us), g_w3d_worst.peak_us,
+			g_w3d_worst.calls ? g_w3d_worst.name : "-", a.name);
+		g_w3d_window = {};
+	}
 	const auto &w = g_window_loads;
 	if (w.calls) {
 		const auto *s = w.slow_phases;
@@ -570,6 +604,49 @@ void RenegadeSoundLoadProfile::Mark(Phase phase)
 	last = now;
 }
 
+static void Copy_Profile_Leaf(char (&out)[80], const char *value)
+{
+	const char *leaf = value ? value : "unknown";
+	for (const char *p = leaf; *p; ++p)
+		if (*p == '/' || *p == '\\' || *p == ':') leaf = p + 1;
+	unsigned i = 0;
+	for (; i + 1 < sizeof(out) && leaf[i]; ++i)
+		out[i] = static_cast<unsigned char>(leaf[i]) <= 32 ? '_' : leaf[i];
+	out[i] = 0;
+}
+
+RenegadeW3DLoadProfile::RenegadeW3DLoadProfile()
+	: active(g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame)
+{
+	if (active && ++g_w3d_depth == 1) start = Read_Clock_Us();
+}
+
+RenegadeW3DLoadProfile::~RenegadeW3DLoadProfile()
+{
+	if (active) --g_w3d_depth;
+}
+
+void RenegadeW3DLoadProfile::Found()
+{
+	if (!active || g_w3d_depth != 1) return;
+	found = true;
+	lookup = Read_Clock_Us() - start;
+}
+
+void RenegadeW3DLoadProfile::Finish(const char *name, bool ok)
+{
+	if (!active || g_w3d_depth != 1) return;
+	const uint32_t elapsed = Read_Clock_Us() - start;
+	auto &f = g_w3d_frame;
+	++f.calls;
+	if (!ok) ++f.failures;
+	f.total_us += elapsed;
+	if (f.calls > 1 && elapsed <= f.peak_us) return;
+	f.peak_us = elapsed;
+	f.lookup_us = found ? lookup : elapsed;
+	Copy_Profile_Leaf(f.name, name);
+}
+
 void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 {
 	if (!active) return;
@@ -589,23 +666,15 @@ void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 	f.peak_seek_us = seek_us;
 	f.peak_bytes = bytes > 0 ? static_cast<unsigned>(bytes) : 0;
 	memcpy(f.phases, elapsed, sizeof(elapsed));
-	auto copy_leaf = [](char (&out)[80], const char *value) {
-		const char *leaf = value ? value : "unknown";
-		for (const char *p = leaf; *p; ++p)
-			if (*p == '/' || *p == '\\' || *p == ':') leaf = p + 1;
-		unsigned i = 0;
-		for (; i + 1 < sizeof(out) && leaf[i]; ++i)
-			out[i] = static_cast<unsigned char>(leaf[i]) <= 32 ? '_' : leaf[i];
-		out[i] = 0;
-	};
-	copy_leaf(f.source, name);
-	copy_leaf(f.name, g_requested_sound);
+	Copy_Profile_Leaf(f.source, name);
+	Copy_Profile_Leaf(f.name, g_requested_sound);
 }
 
 void Renegade_Frame_Profile_Begin_Frame(void)
 {
 	g_inside_frame = g_renegade_frame_profile_active;
 	if (g_frame_loads.calls) g_frame_loads = {};
+	if (g_w3d_frame.calls) g_w3d_frame = {};
 	// Discard scopes recorded since the previous frame closed. Calls reach
 	// the window only in End_Frame, so nothing needs withdrawing.
 	for (unsigned i = 0U; i < g_touched_count; ++i) Clear_Frame(g_slots[g_touched[i]]);
@@ -619,8 +688,10 @@ void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 	g_inside_frame = false;
 	if (!g_renegade_frame_profile_active) return;
 	Commit_Sound_Loads(frame_us);
+	Commit_W3D_Loads(frame_us);
 	const bool worst = g_window_frames == 0U || frame_us > g_window_worst_us;
 	if (worst) {
+		g_w3d_worst = g_w3d_frame;
 		for (unsigned index = 0U; index < kSlots; ++index) g_slots[index].worst_frame_us = 0U;
 		g_window_worst_us = frame_us;
 		g_window_worst_index = g_window_frames;

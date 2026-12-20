@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev378 · 2026-12-20
+
+PSTV M13 and M01 trials confirm independent cached footstep reads. Named WW3D timing now links and reports actual request names. Two requests took 932 ms on M13 frame 3580. Next measure loading explosion prototypes before control. See PERFORMANCE_HYPOTHESIS_LEDGER.md for costs and limitations.
+
+## Dev377 · 2026-12-20
+
+Dev377 isolated the surface sound cache. The original asset manager lacked the development compile definition, so named timing was unavailable in this build.
+
 ## Dev376 · 2026-12-20
 
 Dev376 positional reads remain experimental. In two standalone PSTV M13 runs and one M01 run, 207 whole members read without fallback in matched windows. Sound load time declined versus dev375 but total lateness varied. M13 stalled one frame after player control returned both times. No handheld, retail visual or campaign completion claim. See PERFORMANCE_HYPOTHESIS_LEDGER.md.

@@ -519,18 +519,30 @@ void WW3DAssetManager::Release_Unused_Assets(void)
  * HISTORY:                                                                                    *
  *   10/22/98   BMG : Created.                                                                 *
  *=============================================================================================*/
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_vita_frame_profile.h"
+#endif
 bool WW3DAssetManager::Load_3D_Assets( const char * filename )
 {
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RenegadeW3DLoadProfile load_profile;
+#endif
 	bool result = false;
 
 	FileClass * file = _TheFileFactory->Get_File( filename );
 	if ( file ) {
 		if ( file->Is_Available() ) {
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			load_profile.Found();
+#endif
 			result = WW3DAssetManager::Load_3D_Assets( *file );
 		}
 		_TheFileFactory->Return_File( file );
 	}
 
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	load_profile.Finish(filename, result);
+#endif
 	return result;
 }
 

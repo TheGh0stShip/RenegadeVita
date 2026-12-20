@@ -17,6 +17,7 @@
 #include "chunkio.h"
 #include "renegade_file_factory.h"
 #include "renegade_load_io.h"
+#include "../port/platform/a35_opening_streams.h"
 
 namespace {
 
@@ -93,6 +94,31 @@ void Write_Chunks(FileClass &file, unsigned seed)
 
 int main()
 {
+	// A reader detached from the cache must survive a mission change.
+	{
+		A35WaveBank<20> bank;
+		for (int i = 0; i <= 20; ++i) {
+			char name[32];
+			snprintf(name, sizeof(name), "step%d.wav", i);
+			auto *data = static_cast<unsigned char *>(malloc(16));
+			CHECK(data);
+			memcpy(data, "RIFF1234WAVEtest", 16);
+			CHECK(bank.Remember(name, data, 16) == (i < 20));
+			CHECK((data == nullptr) == (i < 20));
+			free(data);
+		}
+		CHECK(bank.Bytes() == 320 && bank.Contains("STEP19.wav"));
+		FileClass *a = bank.Get("Step19.wav"), *b = bank.Get("step19.wav");
+		CHECK(a && b && a != b && a->Open() && b->Open());
+		CHECK(bank.Hits() == 2 && a->Seek(8, SEEK_SET) == 8);
+		bank.Clear();
+		CHECK(!bank.Get("step19.wav") && !bank.Bytes() && !bank.Hits());
+		char bytes[4];
+		CHECK(a->Read(bytes, 4) == 4 && !memcmp(bytes, "WAVE", 4));
+		CHECK(b->Read(bytes, 4) == 4 && !memcmp(bytes, "RIFF", 4));
+		delete a;
+		delete b;
+	}
 	char base[] = "build/renegade-staging-XXXXXX";
 	CHECK(mkdtemp(base) != NULL);
 	const std::string root(base);

@@ -3723,7 +3723,32 @@ int main(int argc, char **argv)
 				if (getenv("A31_HOST_M13_TROOPS")) {
 					auto &bank = audio_factory.troops;
 					printf("a31.troop_bytes cycle=%u bytes=%u requests=%u\n", cycle, bank.Bytes(), bank.Hits());
-					if (bank.Bytes()) passed = passed && bank.Hits() > 0 && bank.Bytes() <= M13TroopBudget;
+					// Measure real requests before opening anything for this comparison.
+					const bool prepared = cycle == (!strcmp(getenv("A31_HOST_M13_TROOPS"), "BA") ? 1U : 2U);
+					if (prepared) passed = passed && bank.Hits() > 0 && bank.Bytes() <= M13TroopBudget;
+					unsigned patrol = 0, identical = 0;
+					Visit_M13_Remarks({"MX0_GDITROOPER4_060", "MX0_GDITROOPER2_056",
+						"MX0_GDITROOPER1_057", "MX0_GDITROOPER4_054"}, [&](int id) {
+						const char *name = M13_Remark_Member(id);
+						if (!name) return false;
+						++patrol;
+						FileClass *copy = bank.Get(name);
+						if (!copy) return !prepared;
+						FileClass *original = factory_list.Get_File(name);
+						if (original && original->Open(FileClass::READ) && copy->Open(FileClass::READ)) {
+							const int size = original->Size();
+							if (size >= 12 && size <= 32768 && copy->Size() == size) {
+								std::vector<unsigned char> a(size), b(size);
+								if (original->Read(a.data(), size) == size &&
+									copy->Read(b.data(), size) == size && a == b) ++identical;
+							}
+						}
+						if (original) factory_list.Return_File(original);
+						audio_factory.Return_File(copy);
+						return prepared;
+					});
+					printf("a31.patrol_remarks cycle=%u resolved=%u identical=%u\n", cycle, patrol, identical);
+					passed = passed && patrol == 4 && identical == (prepared ? 4U : 0U);
 					bank.Clear();
 				}
 #endif

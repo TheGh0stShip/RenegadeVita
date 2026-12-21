@@ -43,8 +43,8 @@ static void Visit_M13_Opening_Voices(Visitor visit)
 
 // Short resident lines measured on the PSTV before and after control.
 // Preserve the normal WWAudio decision between 2D, 3D and streaming.
-using A35TroopWaves = A35WaveBank<14>;
-constexpr unsigned M13TroopBudget = 160U * 1024U;
+using A35TroopWaves = A35WaveBank<18>;
+constexpr unsigned M13TroopBudget = 216U * 1024U;
 
 static const char *M13_Remark_Member(int id)
 {
@@ -62,19 +62,28 @@ static unsigned Prepare_M13_Troop_Voices(A35TroopWaves &bank, FileFactoryClass &
 	unsigned budget, CanRead can_read)
 {
 	unsigned ready = 0;
-	Visit_M13_Remarks({"MX0INTRO014", "MX0_GDITROOPER1_063", "MX0_GDITROOPER3_064",
-		"MX0_GDITROOPER2_062", "MX0_GDITROOPER4_058", "MX0_GDITROOPER3_053",
-		"M00STOC_002IN_NEMG_SND", "MX0INTRO015", "MX0CON001", "MX0CON002",
-		"MX0INTRO008b", "MX0INTRO008", "MX0INTRO012"}, [&](int id) {
-		if (budget < 12 || !can_read()) return false;
+	// Preserve the opening allocation before spending remaining level bytes
+	// on the short patrol lines heard after the rifle handoff.
+	unsigned remaining = budget < 160U * 1024U ? budget : 160U * 1024U;
+	const auto prepare = [&](int id) {
+		if (remaining < 12 || !can_read()) return false;
 		const char *name = M13_Remark_Member(id);
 		if (!name) return true;
 		const unsigned before = bank.Bytes();
-		if (bank.Prepare(factory, name, budget < 32768U ? budget : 32768U)) {
-			budget -= bank.Bytes() - before;
+		if (bank.Prepare(factory, name, remaining < 32768U ? remaining : 32768U)) {
+			const unsigned added = bank.Bytes() - before;
+			remaining -= added;
+			budget -= added;
 			++ready;
 		}
 		return true;
-	}, true);
+	};
+	Visit_M13_Remarks({"MX0INTRO014", "MX0_GDITROOPER1_063", "MX0_GDITROOPER3_064",
+		"MX0_GDITROOPER2_062", "MX0_GDITROOPER4_058", "MX0_GDITROOPER3_053",
+		"M00STOC_002IN_NEMG_SND", "MX0INTRO015", "MX0CON001", "MX0CON002",
+		"MX0INTRO008b", "MX0INTRO008", "MX0INTRO012"}, prepare, true);
+	remaining = budget;
+	Visit_M13_Remarks({"MX0_GDITROOPER4_060", "MX0_GDITROOPER2_056",
+		"MX0_GDITROOPER1_057", "MX0_GDITROOPER4_054"}, prepare);
 	return ready;
 }

@@ -4597,6 +4597,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 					return !Level_Preload_Memory_Floor_Reached() &&
 						sceKernelGetProcessTimeWide() - started_us < time_limit_us;
 				});
+			source_bytes += sounds->troops.Bytes();
 			A30_Vita_Log("A4 M13 troop voices prepared=%u bytes=%u elapsed_us=%llu\n",
 				prepared, sounds->troops.Bytes(), static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
 		}

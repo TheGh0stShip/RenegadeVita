@@ -602,6 +602,7 @@ public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
 	A35TroopWaves troops;
+	A35EquipMusic equip_music;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
@@ -626,6 +627,7 @@ public:
 		}
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = equip_music.Get(stripped.Peek_Buffer())) return image;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
@@ -5048,6 +5050,13 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			}
 		}
 #endif
+		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
+			!Level_Preload_Memory_Floor_Reached()) {
+			const uint64_t start = sceKernelGetProcessTimeWide();
+			sounds->equip_music.Prepare(*_TheFileFactory, M13EquipTrack, M13EquipLimit);
+			A30_Vita_Log("A4 M13 equip music: bytes=%u elapsed_us=%llu\n", sounds->equip_music.Bytes(),
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+		}
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -7306,6 +7315,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					Renegade_File_Factory_Reset_Archive_Streams(false);
 					audio_file_factory.opening.Clear();
 					audio_file_factory.troops.Clear();
+					audio_file_factory.equip_music.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 					audio_file_factory.steps.Clear();
 					audio_file_factory.blast.Clear();
@@ -8109,6 +8119,15 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						result.world_generations_rendered, load_source);
 				}
 				++result.frames;
+				// WWAudio's header and Miles' stream own separate copies. Bound
+				// residency even when music is disabled or EQUIP is skipped.
+				if (result.frames % 120U == 0U && audio_file_factory.equip_music.Bytes()) {
+					const unsigned hits = audio_file_factory.equip_music.Hits();
+					if (hits >= 2U || result.frames >= 5160U) {
+						A30_Vita_Log("A4 M13 equip music: release frame=%u hits=%u\n", result.frames, hits);
+						audio_file_factory.equip_music.Clear();
+					}
+				}
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
 				if (result.frames % 120U == 0U) {
 					const auto s = Renegade_Runtime_Log_Statistics();
@@ -8388,6 +8407,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.vehicles.Clear();
 				audio_file_factory.opening.Clear();
 				audio_file_factory.troops.Clear();
+				audio_file_factory.equip_music.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				audio_file_factory.steps.Clear();
 				audio_file_factory.blast.Clear();

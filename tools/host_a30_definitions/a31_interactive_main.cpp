@@ -274,6 +274,7 @@ public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
 	A35TroopWaves troops;
+	A35EquipMusic equip_music;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -284,6 +285,7 @@ public:
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = equip_music.Get(stripped.Peek_Buffer())) return image;
 		return Base->Get_File(stripped);
 	}
 private:
@@ -2568,6 +2570,12 @@ int main(int argc, char **argv)
 			if (m13_intro_smoke && troop_order) {
 				auto &bank = audio_factory.troops;
 				const bool prepare = cycle == (!strcmp(troop_order, "BA") ? 1U : 2U);
+				auto &music = audio_factory.equip_music;
+				if (music.Bytes() || music.Hits() || music.Prepare(factory_list, M13EquipTrack, 4096U) ||
+					(prepare && !music.Prepare(factory_list, M13EquipTrack, M13EquipLimit))) {
+					passed = false;
+					break;
+				}
 				if (prepare) {
 					auto *star = CombatManager::Get_The_Star();
 					auto *bag = star ? star->Get_Weapon_Bag() : nullptr;
@@ -3726,6 +3734,30 @@ int main(int argc, char **argv)
 					// Measure real requests before opening anything for this comparison.
 					const bool prepared = cycle == (!strcmp(getenv("A31_HOST_M13_TROOPS"), "BA") ? 1U : 2U);
 					if (prepared) passed = passed && bank.Hits() > 0 && bank.Bytes() <= M13TroopBudget;
+					auto &music = audio_factory.equip_music;
+					const unsigned requests = music.Hits(), bytes = music.Bytes();
+					FileClass *header = audio_factory.Get_File(M13EquipTrack);
+					FileClass *stream = audio_factory.Get_File(M13EquipTrack);
+					FileClass *source = factory_list.Get_File(M13EquipTrack);
+					const bool served = music.Hits() == requests + (prepared ? 2U : 0U);
+					music.Clear(); // Both cursors must survive cache retirement.
+					bool match = false;
+					if (source && header && stream && source->Open(FileClass::READ) &&
+						header->Open(FileClass::READ) && stream->Open(FileClass::READ)) {
+						const int n = source->Size();
+						if (n > 4096 && unsigned(n) <= M13EquipLimit && header->Size() == n &&
+							stream->Size() == n && bytes == (prepared ? unsigned(n) : 0U)) {
+							std::vector<unsigned char> a(n), b(n), prefix(4096);
+							match = source->Read(a.data(), n) == n && header->Read(prefix.data(), 4096) == 4096 &&
+								stream->Read(b.data(), n) == n && a == b && !memcmp(a.data(), prefix.data(), 4096);
+						}
+					}
+					if (source) factory_list.Return_File(source);
+					if (header) audio_factory.Return_File(header);
+					if (stream) audio_factory.Return_File(stream);
+					printf("a31.equip_music cycle=%u bytes=%u requests=%u served=%d match=%d\n",
+						cycle, bytes, requests, served, match);
+					passed = passed && requests == (prepared ? 2U : 0U) && served && match;
 					unsigned patrol = 0, identical = 0;
 					Visit_M13_Remarks({"MX0_GDITROOPER4_060", "MX0_GDITROOPER2_056",
 						"MX0_GDITROOPER1_057", "MX0_GDITROOPER4_054"}, [&](int id) {

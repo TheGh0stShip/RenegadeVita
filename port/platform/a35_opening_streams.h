@@ -8,7 +8,8 @@
 
 // Only populate from an already-resolved immutable campaign archive.
 // The normal WWAudio header and Miles stream opens need independent cursors.
-template<unsigned Capacity, bool RequireWave>
+template<unsigned Capacity, bool RequireWave, unsigned MemberLimit = 192U * 1024U,
+         unsigned TotalLimit = 384U * 1024U>
 class A35OpeningMemberBank {
     struct Entry {
         unsigned char *data;
@@ -53,7 +54,7 @@ public:
     bool Remember(const char *name, unsigned char *&data, unsigned size) {
         std::lock_guard<std::mutex> lock(guard);
         if (!name || !*name || !data || count >= Capacity || size < 12 ||
-            size > 192U * 1024U || size > 384U * 1024U - bytes ||
+            size > MemberLimit || size > TotalLimit - bytes ||
             std::strlen(name) >= sizeof(entries[0].name) || std::strpbrk(name, "/\\:") ||
             (RequireWave && (std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WAVE", 4)))) return false;
         for (unsigned i = 0; i < count; ++i)
@@ -82,7 +83,7 @@ public:
         bool stored = false;
         if (file->Open(FileClass::READ)) {
             const int size = file->Size();
-            if (size >= 12 && unsigned(size) <= limit && size <= 192 * 1024) {
+            if (size >= 12 && unsigned(size) <= limit && unsigned(size) <= MemberLimit) {
                 auto *data = static_cast<unsigned char *>(std::malloc(size));
                 stored = data && file->Read(data, size) == size && Remember(name, data, size);
                 std::free(data);
@@ -114,3 +115,7 @@ public:
 template<unsigned Capacity>
 using A35WaveBank = A35OpeningMemberBank<Capacity, true>;
 using A35OpeningStreams = A35WaveBank<6>;
+// MissionX0 EQUIP starts this track after the opening beach music.
+constexpr char M13EquipTrack[] = "Level0_pt1_music.mp3";
+constexpr unsigned M13EquipLimit = 512U * 1024U;
+using A35EquipMusic = A35OpeningMemberBank<1, false, M13EquipLimit, M13EquipLimit>;

@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev413 · 2026-12-21
+
+Dev413 passed 95 focused checks plus archive probe, canonical 573 (one skip) and 36 supplemental, 699 ARM steps and Vita3K install verification. PSTV M01 trials and M13 captures retained under build/dev413-ci/pstv. Target MX0CON003 alternatives and w_chem next.
+
 ## Dev412 · 2026-12-21
 
 Dev412 passed 92 focused checks, the separate archive probe and 699 ARM steps. Vita3K installed without launch. Two M01 runs and an M13 capture on PSTV retained in build/dev412-ci/pstv. The worst M01 frame spent 693 of 739 ms in reads. Revert the table experiment for dev413.

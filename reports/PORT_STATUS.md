@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev413 · 2026-12-21
+
+Dev413 improved PSTV M01 first-frame reads from 33 to 29 twice. Three M13 ambush voices served from RAM. A later engineer line still took 844 ms to read. Handheld and full campaign acceptance remain open.
+
 ## Dev412 · 2026-12-21
 
 PSTV M01 and M13 showed no repeatable mesh gain from replacing byte-to-float divisions. Rejected the dev412 renderer experiment. Exact nested mesh times now appear in frame_budget_report.py with --workload-frames.

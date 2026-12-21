@@ -1,5 +1,48 @@
 # Performance hypothesis ledger
 
+## Dev413 · M01 opening geometry and M13 ambush speech
+
+Development checkpoint only. On PSTV the RPRG model was the largest
+W3D request on the worst opening frame of 18 of 20 M01 trials across
+dev403–412. The dev412 outlier was a gold tracer. Both tracers and
+the weapon exist in the local always.dat and are absent from M01.dep.
+Use the existing bounded WW3D prototype preparation path. Original
+object creation, script order and renderer arithmetic stay intact.
+
+| Trial | Preparation s | First frame ms | First frame reads | W3D loads / ms on first frame | FPS / missed through 4200 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 411 A | 13.581 | 447.12 | 33 | 14 / 68.78 | 54.674 / 42 |
+| 411 B | 13.579 | 446.04 | 33 | 14 / 68.58 | 54.749 / 39 |
+| 413 A | 13.603 | 431.30 | 29 | 13 / 54.43 | 54.974 / 38 |
+| 413 B | 13.639 | 435.56 | 29 | 13 / 57.05 | 55.063 / 37 |
+
+| Trial | Intro total ms | Median / p95 / p99 / worst ms | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- |
+| 413 A | 4087 | 25.05 / 73.12 / 130.40 / 433.07 | 1184 / 457 | 82950608 / 4345576 |
+| 413 B | 4132 | 25.58 / 74.85 / 119.04 / 437.29 | 1203 / 484 | 82971552 / 4345552 |
+
+Keep the measured first-frame reduction. The extra prototypes cost
+about 27 ms to prepare. Both runs still had three frames above 100 ms.
+First-frame W3D peak is now w_chem.w3d. Flyover windows had 2/1
+late frames and no reads on either worst frame. Both trials matched
+480 intro markers, 38 X1C/X1H and 80 X1A commands per run by owner.
+No output starvation through 4200. No general FPS claim.
+
+M13 prepared four localized remarks (76176 bytes) using M01's idle wave
+bank. Three reads served by frame 2160. Control at frame 3424, zero
+starvation through 5160. FPS 45.86, missed 228 including five over 100 ms.
+Final 120 median/p95/p99 22.64/29.00/29.71 ms. Late sim/render 4.78/6.44 s.
+Sampled heap/pool 52318280/4515940 bytes. Frame 4907 took 870.54 ms.
+The 9276-byte mx0_engineer2_025.wav read took 843.52 ms during writer
+sync. Overlap does not establish cause. Prepare all four authored
+MX0CON003 alternatives without invoking random selection. Frames 6469
+and 7071 captured on PSTV, matched dev411 camera transforms and block
+SSIM 0.936/0.929 at different animation times. Desert, HUD and rifle visible.
+
+Local reproduction with `bash build/dev413-ci/compare-pstv.sh`.
+The retail inputs are the owner's installed data, including previously
+reported TT changes. No clean retail PC comparison or handheld test.
+
 ## Dev412 · exact byte color lookup rejected
 
 The Cortex-A9 Thumb hard-float ELF reduced VDIV.F32 sites in

@@ -240,14 +240,14 @@ class TutorialPrewarmListTests(unittest.TestCase):
         helper = runtime[start:runtime.index("\n}\n", start)]
         table = helper.split("const char *m01_intro[] = {", 1)[1].split("}", 1)[0]
         names = re.findall(r'"([^"]+)"', table)
-        self.assertEqual(names, ["ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red"])
+        self.assertEqual(names, ["ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red", "w_chem"])
         self.assertIn("m13 ? names : m01_intro", helper)
         self.assertIn("Level_Preload_Memory_Floor_Reached()", helper)
         self.assertIn("!present && assets->Load_3D_Assets(member)", helper)
         self.assertNotIn("Create_Render_Obj(", helper)
 
     def test_m01_retail_prototype_members(self):
-        names = ("ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red")
+        names = ("ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red", "w_chem")
         override = os.environ.get("RENEGADE_RETAIL_DATA")
         data_dir = Path(override) if override else find_upwards("retail-pc/Data")
         if not data_dir or not (data_dir / "M01.mix").is_file():
@@ -262,8 +262,13 @@ class TutorialPrewarmListTests(unittest.TestCase):
 
     def test_ambush_preparation_shares_storage_without_starting_conversations(self):
         runtime = RUNTIME.read_text(encoding="latin1")
-        start = runtime.index('Visit_M13_Remarks({"Mx0_GDITROOPER1_DieBurn1"')
+        start = runtime.index("const auto prepare_remark =")
         plan = runtime[start:runtime.index("A4 M13 ambush voices", start)]
+        source = (ROOT / "staging/scripts/MissionX0.cpp").read_text(encoding="latin1")
+        choices = source.split("char *conv3[4]", 1)[1].split("};", 1)[0]
+        self.assertEqual(re.findall(r'"(MX0CON003\w*)"', plan), re.findall(r'"([^"]+)"', choices))
+        self.assertNotIn("Get_Random", plan)
+        self.assertIn("A35ExplosionLimit, sceKernelGetProcessTimeWide(), 4U", runtime)
         self.assertIn("M13_Remark_Member(id)", plan)
         self.assertIn("Level_Preload_Memory_Floor_Reached()", plan)
         self.assertIn("begin >= 500000U", plan)

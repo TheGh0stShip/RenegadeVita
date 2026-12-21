@@ -608,7 +608,7 @@ public:
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
 	// M01 explosion choices and M13 ambush remarks never coexist.
-	A35ExplosionWaves mission_waves;
+	A35OpeningMemberBank<8, true, 192U * 1024U, A35ExplosionLimit> mission_waves;
 	// Mutually exclusive level-specific surfaces share one bounded bank.
 	A35WaveBank<9> mission_steps;
 #endif
@@ -4514,7 +4514,7 @@ template<unsigned Capacity, unsigned MemberLimit, unsigned TotalLimit, size_t N>
 static void Warm_Surface_Group(A35OpeningMemberBank<Capacity, true, MemberLimit, TotalLimit> &bank,
 	const char *label,
 	const char *category, const char *const (&groups)[N], unsigned max_member,
-	unsigned budget, uint64_t start)
+	unsigned budget, uint64_t start, unsigned attempt_limit = Capacity)
 {
 	unsigned prepared = 0, attempts = 0;
 	for (const char *group : groups) {
@@ -4522,7 +4522,7 @@ static void Warm_Surface_Group(A35OpeningMemberBank<Capacity, true, MemberLimit,
 		if (!def || def->Get_Class_ID() != CLASSID_TWIDDLERS) continue;
 		auto *choices = static_cast<TwiddlerClass *>(def);
 		for (int i = 0; i < choices->Get_Referenced_Definition_Count() && i < 32; ++i) {
-			if (attempts >= Capacity || bank.Bytes() >= budget ||
+			if (attempts >= attempt_limit || bank.Bytes() >= budget ||
 				sceKernelGetProcessTimeWide() - start >= 500000U ||
 				Level_Preload_Memory_Floor_Reached()) break;
 			auto *sound = DefinitionMgrClass::Find_Definition(
@@ -4563,7 +4563,7 @@ static void Warm_Intro_Prototypes(bool m13)
 	// M01's opening battle requests these Always.dat members on the game
 	// thread. Prepare only the prototypes, leaving creation to the scripts.
 	const char *m01_intro[] = {
-		"ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red", nullptr
+		"ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red", "w_chem", nullptr
 	};
 	for (auto entry = m13 ? names : m01_intro; *entry; ++entry) {
 		const char *name = *entry;
@@ -5087,7 +5087,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			// normal archive path, including on memory or deadline pressure.
 			const char *explosions[] = { "Medium Explosion Sounds Twiddler" };
 			Warm_Surface_Group(sounds->mission_waves, label, "explosions", explosions,
-				192U * 1024U, A35ExplosionLimit, sceKernelGetProcessTimeWide());
+				192U * 1024U, A35ExplosionLimit, sceKernelGetProcessTimeWide(), 4U);
 		}
 		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
 			!Level_Preload_Memory_Floor_Reached()) {
@@ -5117,15 +5117,19 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			// Resolve the mounted language through the original conversation
 			// definitions. Only the game decides which lines actually play.
 			unsigned ready = 0;
-			Visit_M13_Remarks({"Mx0_GDITROOPER1_DieBurn1", "M00ITOC_010IN_NEMG_SND",
-				"Mx0_GDITROOPER1_DieExplo2", "Mx0_GDITROOPER2_Die2"}, [&](int id) {
+			const auto prepare_remark = [&](int id) {
 				if (sceKernelGetProcessTimeWide() - begin >= 500000U ||
 					Level_Preload_Memory_Floor_Reached()) return false;
 				const char *name = M13_Remark_Member(id);
 				if (name && !sounds->troops.Contains(name) &&
 					sounds->mission_waves.Prepare(*_TheFileFactory, name, 32768U)) ++ready;
 				return true;
-			});
+			};
+			Visit_M13_Remarks({"Mx0_GDITROOPER1_DieBurn1", "M00ITOC_010IN_NEMG_SND",
+				"Mx0_GDITROOPER1_DieExplo2", "Mx0_GDITROOPER2_Die2"}, prepare_remark);
+			// MissionX0 event 100003 owns the random choice after control.
+			Visit_M13_Remarks({"MX0CON003", "MX0CON003alt1", "MX0CON003alt2",
+				"MX0CON003alt3"}, prepare_remark);
 			A30_Vita_Log("A4 M13 ambush voices prepared=%u bytes=%u group_us=%llu\n",
 				ready, sounds->mission_waves.Bytes(),
 				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));

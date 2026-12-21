@@ -1,5 +1,30 @@
 # Performance hypothesis ledger
 
+## Dev414 · M01 weapon and M13 engineer alternatives
+
+PSTV M01 prepared w_chem in 12 ms. First frames fell from dev411's
+447/446 ms and 33 reads each to 421/420 ms and 25 reads each.
+The next largest first-frame W3D request was w_gren. No sustained FPS
+gain established. Both matched 480 intro markers and 38 X1C/X1H commands.
+Trial A matched 80 X1A commands. B logged 78 in order. Two scheduled
+Apache 02 destruction commands were unverified when the trial ended.
+
+PSTV m01 and m01b through frame 4200. M13 repeat through 5160.
+Median, p95 and p99 cover the last 120 frames. Worst is cumulative.
+
+| Trial | Preparation s | FPS | Late / above 100 ms | Median / p95 / p99 / worst ms | Late sim / render s | Sampled heap / pool bytes | Starvation |
+| --- | ---: | ---: | ---: | --- | --- | --- | ---: |
+| m01 | 13.659 | 54.978 | 42 / 3 | 16.3 / 19.57 / 20.55 / 421.46 | 1.74 / 0.8 | 83138888 / 4345552 | 1 |
+| m01b | 13.63 | 54.698 | 41 / 2 | 16.44 / 19.58 / 19.99 / 420.37 | 1.71 / 0.8 | 82894256 / 4345552 | 0 |
+| repeat | 8.73 | 46.340 | 214 / 5 | 22.66 / 27.54 / 29.44 / 337.33 | 3.71 / 5.85 | 52522520 / 4512748 | 0 |
+
+M13 served seven requests from eight prepared remarks. All four
+engineer variants appeared. Control at 3446, captures at 5474 and 6040.
+Worst frame 337 ms in this one run. Save hash unchanged.
+
+Local comparison in build/dev414-ci/compare-pstv.sh. Development checkpoint only.
+No clean retail PC comparison, handheld acceptance or campaign completion.
+
 ## Dev413 · M01 opening geometry and M13 ambush speech
 
 Development checkpoint only. On PSTV the RPRG model was the largest

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev414 · 2026-12-21
+
+PSTV M01 prepared w_chem in 12 ms. First frames fell from dev411's 447/446 ms and 33 reads each to 421/420 ms and 25 reads each. The next largest first-frame W3D request was w_gren. No sustained FPS gain established. Both matched 480 intro markers and 38 X1C/X1H commands. Trial A matched 80 X1A commands. B logged 78 in order. Two scheduled Apache 02 destruction commands were unverified when the trial ended.
+
 ## Dev413 · 2026-12-21
 
 Dev413 improved PSTV M01 first-frame reads from 33 to 29 twice. Three M13 ambush voices served from RAM. A later engineer line still took 844 ms to read. Handheld and full campaign acceptance remain open.

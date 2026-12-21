@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev414 · 2026-12-21
+
+Dev414 passed 95 focused checks, the original archive probe, canonical 573 (one skip) plus 36 supplemental, 699 ARM steps and Vita3K install verification. PSTV M01 paired runs and M13 capture retained under build/dev414-ci/pstv. M13 served seven requests from eight prepared remarks. All four engineer variants appeared. Control at 3446, captures at 5474 and 6040. Worst frame 337 ms in this one run. Save hash unchanged.
+
 ## Dev413 · 2026-12-21
 
 Dev413 passed 95 focused checks plus archive probe, canonical 573 (one skip) and 36 supplemental, 699 ARM steps and Vita3K install verification. PSTV M01 trials and M13 captures retained under build/dev413-ci/pstv. Target MX0CON003 alternatives and w_chem next.

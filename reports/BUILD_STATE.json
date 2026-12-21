@@ -1,4 +1,35 @@
 {
+  "dev414_20261221": {
+    "candidate": "A3.5-dev414",
+    "physical": "PSTV_M01_TWO_RUNS_M13_CAPTURE",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 95,
+    "source_commit": "3910d57d8ab6708f7edec49d714a1068975d6db6",
+    "m01_first_frame_us": [
+      421464,
+      420367
+    ],
+    "m01_first_frame_reads": [
+      25,
+      25
+    ],
+    "m01_audio_starvation": [
+      1,
+      0
+    ],
+    "m13_mission_wave_hits": 7,
+    "self_sha256": "826dfe3ef5a04cfe08b4ae18231bc1b9141f97ccfda849175c6babc0ec5abcb9",
+    "elf_sha256": "c613b1f7fdf72ea8fc004d79a25c31d5e8a72d60c814872a50807fec76b64728",
+    "vpk_sha256": "30bacf8988c18ed7f4157f0eccce95c4859f21a21931a5a4dc682afd0ec7bd55"
+  },
   "dev413_20261221": {
     "candidate": "A3.5-dev413",
     "physical": "PSTV_M01_TWO_RUNS_M13_CAPTURE",

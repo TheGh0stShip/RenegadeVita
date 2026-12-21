@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev408 · 2026-12-20
+
+Dev408 passed 60 focused tests, 699 ARM steps and Vita3K installation checks. Both M01 trials matched 480 markers and 38 X1C/X1H commands. M13 reached control and used the snow cache. One M01 trial stalled during an explosion sound and the following draw. See performance ledger.
+
 ## Dev407 · 2026-12-20
 
 Dev407 passed 55 focused tests, 699 ARM steps and Vita3K installation verification. Both PSTV M01 runs reached 5040 frames. Through frame 4200 neither run recorded writer drops, failures or audio starvation. M01 start intervals and residual stalls are in the performance ledger.

@@ -1,4 +1,28 @@
 {
+  "dev408_20261220": {
+    "candidate": "A3.5-dev408",
+    "physical": "PSTV_M01_TWO_RUNS_M13_ONE_RUN",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 60,
+    "source_commit": "62f818bd1978292e4d0b21de16abdaea1de3ef48",
+    "m01_concrete_bytes": 110220,
+    "m01_concrete_hits_4200": [
+      5,
+      7
+    ],
+    "m13_snow_hits_5160": 5,
+    "self_sha256": "9c59f067000a31fe98bdea4a95cb2884650191988187cc0be642801c63462f54",
+    "elf_sha256": "c59929c74a642269c8881ad65359fd0a1da294d87084f8481b8ab2e5181df375",
+    "vpk_sha256": "1f8dabf57245efd747bcb87b07ff834b7320510bdcc4f260cce1a6fad6fb04cd"
+  },
   "dev407_20261220": {
     "candidate": "A3.5-dev407",
     "physical": "PSTV_M01_TWO_RUNS",

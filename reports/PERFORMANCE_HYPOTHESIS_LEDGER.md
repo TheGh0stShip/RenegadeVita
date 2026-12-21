@@ -1,5 +1,30 @@
 # Performance hypothesis ledger
 
+## Dev408 · M01 concrete footsteps
+
+Reuse the mission bank for seven original Walk on Concrete alternatives.
+Keep WWAudio selection, triggers and ordinary fallback. Development build
+only. Two PSTV runs prepared 110220 bytes in 66.73/59.61 ms during load.
+Through frame 4200 the bank served 5/7 requests. Same 13834-byte stpccw3.wav
+read took 17 µs versus 6667 µs on dev407 B. Keep for first-use latency.
+No consistent improvement in whole-frame timing. M13 launch 3 prepared all
+nine snow choices and served five requests by frame 5160, as in dev406.
+
+Same M01 intervals and units as dev407 below. Late time covers frames 1–120.
+
+| Trial | Total | Median / p95 / p99 / worst | Writes / syncs | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- | --- |
+| 408 A | 4233 | 25.45 / 74.13 / 141.50 / 454.07 | 47 / 44 | 1302 / 473 | 82126224 / 4345576 |
+| 408 B | 4123 | 25.31 / 71.88 / 129.78 / 453.38 | 47 / 44 | 1202 / 479 | 82005440 / 4345552 |
+
+No recorded audio starvation through 4200. Same 480 phase markers and
+38 X1C/X1H commands. Aircraft choices varied. No new visual acceptance.
+A frame 3560 spent 415 ms reading explodemedium3lightdebris.wav. Frame
+3561 lasted 543 ms with a sampled sorted draw estimate of 482 ms. Three
+DDS uploads occurred in that window only in A among dev407/408 trials.
+Do not infer exact frame or cause from window counters. See private
+build/dev408-ci/pstv/{concrete-trial,m01-repeat-4200}.json and m01/settled.log.
+
 ## Dev407 · M01 phase logging
 
 Keep all 480 phase records. Request accelerated writer sync at the first

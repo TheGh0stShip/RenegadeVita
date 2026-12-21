@@ -1,4 +1,64 @@
 {
+  "dev405_20261220": {
+    "candidate": "A3.5-dev405",
+    "decision": "EXPERIMENT_REJECTED",
+    "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 48,
+    "source_base": "cade2ed2f2babb164cf6ecc0da5930dd075cdda1",
+    "experiment_patch_sha256": "4ca7eda0bae143ccbef1650fa06b67dbec0f5d5b2451d999d20acf70158b71b4",
+    "ambush_misses": [
+      125,
+      151
+    ],
+    "ambush_estimated_us_per_mesh_pass": [
+      169.57,
+      166.75
+    ],
+    "pstv_after_trials": "A3.5-dev403",
+    "save_unchanged": true,
+    "self_sha256": "292dd408ed62b6510eb47a3274a897f5b8bcc6085d7ae444488b867911134570",
+    "elf_sha256": "e1dd5e8633a97864ef6601a7c4d82e094b1c88fec4bbb416405fdf83d37f7bb4",
+    "vpk_sha256": "35a84a709296b11d85106d5cc6edb9d5ef9b680c2b8bcecae8ae7f54a4d81527"
+  },
+  "dev404_20261220": {
+    "candidate": "A3.5-dev404",
+    "decision": "EXPERIMENT_REJECTED",
+    "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 48,
+    "source_base": "cade2ed2f2babb164cf6ecc0da5930dd075cdda1",
+    "experiment_patch_sha256": "8de9df3c84ad2daf299d7832ed44d0fb258ecdb3c7a815adbfa80145ee9883e0",
+    "ambush_misses": [
+      144,
+      132
+    ],
+    "ambush_estimated_us_per_mesh_pass": [
+      166.49,
+      157.47
+    ],
+    "pstv_after_trials": "A3.5-dev403",
+    "save_unchanged": true,
+    "self_sha256": "f693eae56ddb3e55f523feeb3566d92b1e9f36dccb0e299014c72ee38bd50dc3",
+    "elf_sha256": "abc769003072090797d3c235859594aa8369ab1d4f7e013d9d2f77ac6df7ce1c",
+    "vpk_sha256": "2d4f09c1fee7cd8eac6daddf0253c30da75ff968a9ab0239b691f05743d6fa65"
+  },
   "dev403_20261220": {
     "candidate": "A3.5-dev403",
     "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev405 · 2026-12-20
+
+Dev404 and dev405 were rejected material reuse experiments. The source renderer and idle PSTV are back on dev403. Dev405 reduced M01 mesh time but both experiments missed more combined M13 ambush frame budgets than dev403. The retained profiler supports --workload-frames FIRST LAST. No new release or handheld test.
+
 ## Dev403 · 2026-12-20
 
 Dev403 prepared three original first-person camera animations and the two measured intro effects. Both PSTV launches per mission consumed the prepared sound. M01 first 119 intervals took 4.24/4.26 s. M13 had three and eleven frames above 100 ms. No overall smoothness gain established. First-use storage delays remain in both missions. No handheld or mission completion claim.

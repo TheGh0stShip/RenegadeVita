@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev405 · 2026-12-20
+
+Dev404 and dev405 each passed 48 focused tests, 699 ARM steps and Vita3K installation checks. Two M13 and two M01 runs each preserved the recorded commands and post-control visuals. Both experiments rejected after timing comparison. Restored and verified dev403 on PSTV and passed 48 tests again. The profiler now compares complete intervals across 12 hardware logs. Save unchanged.
+
 ## Dev403 · 2026-12-20
 
 Dev403 passed both orders on the host for M13 and M01, 86 focused tests, 699 ARM steps and Vita3K install verification. Four PSTV runs had no observed audio starvation or writer drops through the comparison frames. Both M01 runs matched the recorded intro command sequence. Later thunder cost 633 ms in one. See the performance ledger.

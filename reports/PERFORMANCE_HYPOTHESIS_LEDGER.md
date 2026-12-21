@@ -1,5 +1,51 @@
 # Performance hypothesis ledger
 
+## Dev404 and dev405 · rejected material reuse experiments
+
+Dev404 cached four material getters per immediate pass. Dev405 read
+the cached fields directly and reused color source selections. Both
+reset on pass and material changes. Host comparisons passed 192000
+colors and 15360 alpha cases each. In 360 ambush frames the versions
+avoided roughly 2.0 and 3.7 million getter calls respectively, but the
+extra cache checks, storage and counters had no proven net benefit.
+
+PSTV stationary M13 through 5160 frames, same nine shader keys.
+Median, p95 and p99 cover the final 120 frames only.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 403 A | 46.83 | 200 / 3 | 21.95 / 28.42 / 30.05 | 343.76 | 3.73 / 5.42 | 50118992 / 4507402 |
+| 403 B | 46.22 | 200 / 11 | 22.10 / 28.18 / 29.96 | 526.74 | 5.66 / 5.63 | 52267808 / 4507456 |
+| 404 A | 46.67 | 213 / 4 | 22.83 / 28.31 / 30.22 | 337.40 | 3.75 / 5.89 | 50305456 / 4501456 |
+| 404 B | 45.81 | 203 / 12 | 22.14 / 28.22 / 29.54 | 1103.68 | 6.30 / 5.38 | 52141000 / 4515082 |
+| 405 A | 46.84 | 196 / 7 | 21.92 / 29.10 / 30.30 | 339.97 | 4.19 / 5.49 | 50398272 / 4515790 |
+| 405 B | 46.53 | 216 / 8 | 22.31 / 29.78 / 30.48 | 718.42 | 4.90 / 5.94 | 52526064 / 4521472 |
+
+Use `python3 -B tools/frame_budget_report.py LOG --launch 2 --session 1 --first-windows 43 --workload-frames 2041 2400`
+for M13 repeat logs. Use launch 1 for quiet, 3/4 and frames 361–4200
+with 35 windows for M01. Includes windows with zero misses. Ratios
+use summed sampled times divided by summed rounded call counts.
+Inclusive scope estimates overlap. Camera matches do not fix actor
+counts, script time or I/O.
+
+| Build | Ambush missed frames | M13 immediate µs/pass | M01 immediate ms/frame |
+| --- | --- | --- | --- |
+| 403 | 127 / 132 | 154.21 / 155.92 | 4.43 / 4.39 |
+| 404 | 144 / 132 | 166.49 / 157.47 | 4.33 / 4.32 |
+| 405 | 125 / 151 | 169.57 / 166.75 | 4.14 / 4.13 |
+
+Reject both changes. Keep the interval profiler. M13 B on dev404 spent
+1079 ms reading two animation assets at frame 4587. Dev405 B spent
+688 ms reading at 2052. Dev403 and dev404 M01 B both stalled during
+thunder04.wav playback setup. Do not attribute these delays to rendering.
+All four new M01 runs matched 480 markers and 18 logged X1C commands.
+Post-control M13 captures retained the desert, rifle and HUD. Camera
+transforms matched with successive block SSIM 0.992/0.976 and 0.953/0.965.
+No retail or handheld comparison. Private patches are under
+build/dev404-ci and build/dev405-ci as experiment.patch. See each pstv
+directory for route-4.json, materials-4.json and paired-images.json.
+Dev405 also contains interval-12.json and the dev403 restoration receipts.
+
 ## Dev403 · first-person camera and vehicle effects
 
 Fresh development campaign launches request WeaponView's three camera

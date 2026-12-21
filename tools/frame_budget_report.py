@@ -143,6 +143,20 @@ def window_workloads(text):
     return combat, delta, rolling
 
 
+def mesh_costs(rows):
+    """Keep nested timings separate. Silent windows cannot be assumed idle."""
+    if not rows or not all(rows):
+        return None
+    costs = {}
+    for scope in ("submit", "immediate"):
+        elapsed = sum(r[scope + "_us"] for r in rows)
+        calls = sum(r[scope + "_calls"] for r in rows)
+        costs[scope] = dict(total_us=elapsed, calls=calls,
+                            us_per_frame=round(elapsed/(120*len(rows)), 2),
+                            us_per_call=round(elapsed/calls, 3) if calls else None)
+    return costs
+
+
 def workload_interval(rows, first, last):
     """Aggregate complete 120-frame windows. Scope costs overlap and are sampled."""
     if first < 1 or first > last or (first-1) % 120 or last % 120:
@@ -161,6 +175,7 @@ def workload_interval(rows, first, last):
                                calls_per_frame=round(calls/len(samples), 2),
                                us_per_call=round(us/calls, 2) if calls else None)
     return dict(first_frame=first, last_frame=last,
+                inclusive_mesh_exact=mesh_costs([r.get("mesh_counters") for r in selected]),
                 missed=sum(r["missed"] for r in selected),
                 excess_us=sum(r["excess_us"] for r in selected),
                 late_stage_us={s: sum(r["late_stage_us"][s] for r in selected)
@@ -175,7 +190,21 @@ def gameplay_pressure(text, budgets, interval=None):
     controls = []
     scopes = {}
     workload = {}
+    mesh = {}
     for line in text.splitlines():
+        if line.startswith("A4 mesh-exact v1:"):
+            match = re.fullmatch(r"A4 mesh-exact v1: window=(\d+) submit_us=(\d+) submit_calls=(\d+) "
+                                 r"immediate_us=(\d+) immediate_calls=(\d+)", line)
+            if not match:
+                raise ValueError("Malformed exact mesh timing")
+            index, submit, submits, immediate, passes = map(int, match.groups())
+            if index in mesh:
+                raise ValueError("Duplicate exact mesh timing")
+            if (submit and not submits) or (immediate and not passes) or immediate > submit:
+                raise ValueError("Inconsistent nested mesh timing")
+            mesh[index] = dict(submit_us=submit, submit_calls=submits,
+                               immediate_us=immediate, immediate_calls=passes)
+            continue
         detail = re.fullmatch(r"A4 workload: version=1 window=(\d+) frames=120 avg_frame_us=\d+ "
                               r"inclusive=1 avg_us/calls_per_frame: (.+)", line)
         if detail:
@@ -217,6 +246,7 @@ def gameplay_pressure(text, budgets, interval=None):
                          actors_at_end=snapshots.get(end),
                          combat=combat.get(end), render_counts=draws.get(end),
                          frame_percentiles_us=rolling.get(end),
+                         mesh_counters=mesh.get(i),
                          inclusive_workload_estimates=workload.get(i),
                          last_observed_state=next((dict(frame=f, **s) for f, s in reversed(controls)
                                                    if f <= end), None),

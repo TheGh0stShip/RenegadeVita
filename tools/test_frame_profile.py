@@ -456,6 +456,18 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
         self.assertEqual(costs["Vita_Render_Immediate_Mesh_Pass"],
                          dict(avg_us=100, calls_per_frame=2, us_per_call=50))
         self.assertIsNone(costs["Scene_Cast_OBBox"]["us_per_call"])
+        self.assertIsNone(span["inclusive_mesh_exact"])
+        first = "\nA4 mesh-exact v1: window=0 submit_us=600 submit_calls=2 immediate_us=450 immediate_calls=3"
+        last = "\nA4 mesh-exact v1: window=1 submit_us=120 submit_calls=1 immediate_us=0 immediate_calls=0"
+        self.assertIsNone(gameplay_pressure(both + first, budgets, (1, 240))["inclusive_mesh_exact"])
+        measured = gameplay_pressure(both + first + last, budgets, (1, 240))["inclusive_mesh_exact"]
+        self.assertEqual(measured["submit"], dict(total_us=720, calls=3, us_per_frame=3, us_per_call=240))
+        self.assertEqual(measured["immediate"]["us_per_call"], 150)
+        self.assertIsNone(gameplay_pressure(both + last, budgets, (121, 240))
+                          ["inclusive_mesh_exact"]["immediate"]["us_per_call"])
+        for bad in (first + first, first[:-1], first.replace("450", "700"), first.replace("calls=3", "calls=0")):
+            with self.assertRaises(ValueError):
+                gameplay_pressure(both + bad, budgets, (1, 120))
         for text, bounds in [(log, (1, 240)), (both, (1, 360)), (both, (2, 120)),
                              (both, (1, 239)), (both + "\n" + second, (1, 240))]:
             with self.assertRaises(ValueError):

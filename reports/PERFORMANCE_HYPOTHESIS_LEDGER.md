@@ -1,5 +1,49 @@
 # Performance hypothesis ledger
 
+## Dev400 · short M13 patrol remarks
+
+Keep the original 160 KiB opening priority and allow the troop bank up to
+216 KiB within the 256 KiB shared wave budget. Four additional localized
+conversation remarks resolve through TranslateDB and the original sound
+definitions. Both host AB and BA orders matched all four files byte for
+byte after the prepared cycle. No early playback. Both PSTV runs prepared
+17 waves in 137/135 ms against 13 in 102/101 ms. Including prior resident
+waves, usage was 254672 of 262144 bytes.
+
+Stationary M13 through frame 5160, nine shader programs already loaded.
+Median, p95 and p99 cover the last 120 frames only. All other frame and
+memory statistics cover the prefix. A and B are separate dev400 launches.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 398 warm | 46.17 | 214 / 5 | 22.57 / 28.46 / 29.88 | 1015.64 | 5.03 / 5.76 | 50061296 / 4504018 |
+| 399 | 46.46 | 201 / 6 | 22.05 / 28.61 / 29.78 | 950.72 | 4.75 / 5.39 | 52381112 / 4509238 |
+| A | 46.24 | 208 / 5 | 22.28 / 28.67 / 30.79 | 950.59 | 4.50 / 5.74 | 50194040 / 4505692 |
+| B | 45.39 | 187 / 9 | 22.86 / 29.43 / 30.04 | 951.16 | 6.88 / 5.22 | 51941664 / 4500112 |
+
+Adopt the targeted read reduction. The engine recorded each of the four
+lines playing in both runs. Troop requests served in frames 3841–5160
+rose from four to eight. The two recorded window peaks for troop 4 line
+060 and troop 2 line 056 took 17/18 µs on A and 15/24 µs on B. Previous
+outliers were 987653 and 923136 µs. These are individual observations.
+The other two lines have no isolated read timings. No overall FPS gain.
+B spent 884 ms reading mx0_engineer2_026.wav. A had one audio starvation
+by frame 120, B had none. No output failures or writer drops.
+
+Control returned at 3457/3453. Both engineers appeared, and the rifle had
+200/100 rounds at 3600. HUD, desert and rifle visible in post-control
+captures. Camera transforms matched dev398, block SSIM 0.992/0.940.
+Script times differ. No retail or handheld comparison.
+
+Both runs spent about 920 ms reading on a single frame at rifle handoff.
+The largest reads requested 4096 bytes and took 784/459 ms. Sampled
+StreamSoundBufferClass::Load_From_File cost 785/460 ms, while the named
+W3D load took 5.9/8.6 ms. MissionX0 EQUIP sets Level0_pt1_music.mp3 and
+the next Miles sample reported 130/453 ms reading its 414744 bytes.
+The header probe lacks file identity. Check this stream before attributing
+all handoff reads to it. See build/dev400-ci/pstv/route-4.json, music-16.json,
+paired-images.json and 400-quiet.json / 400-repeat.json.
+
 ## Dev399 · campaign replay and shader persistence
 
 On dev398 the M13 replay after 7599 frames retained 39 old frames.

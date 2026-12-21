@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev400 · 2026-12-20
+
+Dev400 PSTV M13 played the four prepared patrol lines. The two previously slowest reads took 15–24 µs. Both runs still had a 951 ms hitch during the scripted rifle and music handoff. No general FPS gain, natural campaign completion or handheld acceptance.
+
 ## Dev399 · 2026-12-20
 
 Dev399 PSTV ran M13 and restarted into M01 by debug replay. Both frame profiles start cleanly. The 18 M01 intro commands matched dev397. M01 recorded one starvation by frame 120. This does not verify a campaign win, natural transition or handheld behavior.

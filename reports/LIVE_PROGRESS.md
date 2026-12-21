@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev400 · 2026-12-20
+
+Dev400 passed 48 focused tests, both host playback orders with original wave byte checks, 699 ARM steps and Vita3K install verification. Two PSTV runs verified the four patrol lines, rifle state and control. One startup starvation on A. The performance ledger separates voice improvements from the stream hitch.
+
 ## Dev399 · 2026-12-20
 
 Dev399 passed 33 focused tests, the 699-step ARM build and Vita3K install verification. PSTV replay from M13 to M01 returned two captures and independent frame profiles. See the performance ledger for the earlier mixed window, shader key persistence and remaining stalls.

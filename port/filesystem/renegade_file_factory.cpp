@@ -650,7 +650,7 @@ int RenegadeRootedFileClass::Open(int rights)
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE)
 			const uint32_t seek_start = sceKernelGetProcessTimeLow();
 #endif
-			// A single whole-member read can use pread on this exclusive,
+			// A whole member or stream header can use pread on this exclusive,
 			// unbuffered loan. Leave its native cursor alone until needed.
 			const bool defer = fileno(stream) >= 0;
 			if (defer || (fseek(stream, start, SEEK_SET) == 0 && ftell(stream) == start)) {
@@ -994,7 +994,12 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 			if (start == BiasLength) return 0;
 			bytes_read = size < BiasLength - start ? size : BiasLength - start;
 			memcpy(buffer, MemberImage + start, bytes_read);
-		} else if (DeferredCursor && start == 0 && size == BiasLength && buffer) {
+		} else if (DeferredCursor && start == 0 && buffer &&
+			(size == BiasLength || (size == 4096 && BiasLength > 16384))) {
+			// StreamSoundBufferClass reads a 4 KiB header and closes. For
+			// members above the image limit avoid positioning the loan just
+			// for that probe. A later buffered read synchronizes to the
+			// logical position advanced below, including after a rewind.
 			FILE *stream = static_cast<FILE *>(BufferedFileClass::Get_File_Handle());
 			// VitaSDK pread owns descriptor translation. Never pass a libc
 			// descriptor directly to sceIoPread. Retry short/error results

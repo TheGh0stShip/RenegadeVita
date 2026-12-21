@@ -338,6 +338,32 @@ int main()
 		auto stats = Renegade_File_Factory_Get_Statistics();
 		CHECK(stats.positional_reads==2 && stats.positional_bytes==49669);
 		CHECK(stats.positional_fallbacks==1);
+		// StreamSoundBufferClass probes a 4 KiB prefix, then normally closes.
+		// A reader that continues must still see the next member byte.
+		CHECK(first.Open(FileClass::READ));
+		first.Close(); // Replace the loan discarded after native handle exposure.
+		CHECK(next.Open(FileClass::READ));
+		FILE *loan = static_cast<FILE *>(next.BufferedFileClass::Get_File_Handle());
+		const long before = ftell(loan);
+		CHECK(next.Read(bytes.data(),4096)==4096 && next.Tell()==4096);
+		CHECK(ftell(loan)==before && !memcmp(bytes.data(),archive.data()+70000,4096));
+		CHECK(next.Read(bytes.data(),37)==37 && next.Tell()==4133);
+		CHECK(!memcmp(bytes.data(),archive.data()+74096,37));
+		next.Close();
+		CHECK(next.Open(FileClass::READ) && next.Read(bytes.data(),4096)==4096);
+		CHECK(next.Seek(0,SEEK_SET)==0 && next.Read(bytes.data(),4096)==4096);
+		CHECK(ftell(static_cast<FILE *>(next.Get_File_Handle()))==74096);
+		next.Close();
+		stats = Renegade_File_Factory_Get_Statistics();
+		CHECK(stats.positional_reads==5 && stats.positional_bytes==49669+3*4096);
+		CHECK(first.Open(FileClass::READ));
+		first.Close();
+		RenegadeRootedFileClass truncated(roots, "Data/M01.mix");
+		truncated.Bias(131070, 20000);
+		CHECK(truncated.Open(FileClass::READ) && truncated.Read(bytes.data(),4096)==3);
+		CHECK(truncated.Tell()==3 && !memcmp(bytes.data(),archive.data()+131070,3));
+		truncated.Close();
+		CHECK(Renegade_File_Factory_Get_Statistics().positional_fallbacks==2);
 		CHECK(tail.Open(FileClass::READ) && tail.Read(bytes.data(), 2)==2);
 		CHECK(!memcmp(bytes.data(), archive.data()+131070, 2));
 		CHECK(tail.Read(bytes.data(), 5)==1 && tail.Tell()==3);

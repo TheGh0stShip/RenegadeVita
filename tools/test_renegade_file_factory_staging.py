@@ -82,8 +82,9 @@ int main(){
                             str(STAGE / 'wwlib/wwstring.cpp'), str(STAGE / 'wwlib/chunkio.cpp'),
                             '-o', str(binary)], check=True)
             (Path(folder) / 'build').mkdir()
-            completed = subprocess.run([str(binary)], check=True, cwd=folder,
+            completed = subprocess.run([str(binary)], cwd=folder,
                                        capture_output=True, text=True, timeout=300)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertIn('write staging PASS', completed.stdout)
 
     def test_sanitized(self):

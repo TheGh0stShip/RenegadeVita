@@ -5664,7 +5664,12 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		bool primitive_open = false;
 		// MeshMatDescClass returns the single pass values when none of
 		// these arrays exists. Only that case has one invariant batch.
-		bool uniform_pass = !procedural_pass && !model->Has_Material_Array(pass) &&
+		// MeshMatDescClass::Peek_Material ignores the vertex index when
+		// MaterialArray is absent. Reuse even a null material for this pass,
+		// independently of texture and shader changes between triangles.
+		const bool single_material = !procedural_pass && !model->Has_Material_Array(pass);
+		VertexMaterialClass *const pass_material = single_material ? material_for(0, pass) : NULL;
+		bool uniform_pass = single_material &&
 			!model->Has_Shader_Array(pass) && !model->Has_Texture_Array(pass, 0) &&
 			!model->Has_Texture_Array(pass, 1);
 		const bool cache_material_colors = Begin_Material_Color_Pass(vertex_count);
@@ -5710,7 +5715,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			** valid NPC skin textures.  The current path now evaluates original
 			** VertexMaterial lighting and color-source state below the WW3D
 			** boundary before handing the result to vitaGL for texture modulation. */
-			VertexMaterialClass *material =
+			VertexMaterialClass *material = single_material ? pass_material :
 				material_for(static_cast<int>(vertex_index), pass);
 			const bool skin_color_passthrough = batch_skin_color_passthrough;
 			const bool record_original_skin_color = skin_color_passthrough &&
@@ -5764,7 +5769,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				uv[0] = detail_uvs[vertex_index].X;
 				uv[1] = detail_uvs[vertex_index].Y;
 			}
-			VertexMaterialClass *material =
+			VertexMaterialClass *material = single_material ? pass_material :
 				material_for(static_cast<int>(vertex_index), pass);
 			const MaterialVertexColor vertex_color = Evaluate_Material_Vertex_Color(
 				cache_material_colors, material, color1, color2, vertex_index,
@@ -5826,7 +5831,8 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				const TriIndex &group_triangle = triangles[triangle_index];
 				VertexMaterialClass *triangle_material =
 					group_triangle[0] < vertex_count ?
-						material_for(static_cast<int>(group_triangle[0]), pass) :
+						(single_material ? pass_material :
+							material_for(static_cast<int>(group_triangle[0]), pass)) :
 						NULL;
 				const ShaderClass triangle_shader = shader_for(triangle_index, pass);
 				const unsigned triangle_shader_bits = triangle_shader.Get_Bits();

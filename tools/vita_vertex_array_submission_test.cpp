@@ -147,12 +147,14 @@ static const T *Data_Or_Null(const std::vector<T> &values)
 	return values.empty() ? nullptr : values.data();
 }
 
+static bool force_material_array = false;
+static unsigned material_lookups = 0U;
 struct MeshModelClass {
 	template<class T> static bool Varies(const std::vector<T> &values) {
 		for (const T &value : values) if (value != values.front()) return true;
 		return false;
 	}
-	bool Has_Material_Array(int pass) const { return Varies(fixture->materials[pass]); }
+	bool Has_Material_Array(int pass) const { return force_material_array || Varies(fixture->materials[pass]); }
 	bool Has_Shader_Array(int pass) const { return Varies(fixture->shaders[pass]); }
 	bool Has_Texture_Array(int pass, int stage) const { return Varies(fixture->textures[pass][stage]); }
 	const Fixture *fixture;
@@ -663,6 +665,7 @@ static void Run_Pass_Loop(MeshModelClass *model, MeshClass &mesh,
 		return ShaderClass{fixture.shaders[pass][triangle]};
 	};
 	const auto material_for = [&fixture](int vertex, int pass) {
+		++material_lookups;
 		CHECK(vertex >= 0 && vertex < fixture.vertex_count);
 		return fixture.materials[pass][vertex];
 	};
@@ -842,6 +845,26 @@ int main()
 		Compare(Run(logo, options, false), direct);
 		logo.name = "IF_BACK01.PLANE05";
 		CHECK(Run(logo, options, true).array_draws == 1U);
+	}
+
+	// A repeated array entry and a single material have identical values.
+	// Keep mixed texture and shader runs, including an absent material.
+	for (bool skin : {false, true}) {
+		Fixture f = Make_Fixture("single-material", world, 37U, skin, 64, 220, 2, true);
+		for (auto &m : f.materials[0]) m = &world.materials[1];
+		for (auto &m : f.materials[1]) m = nullptr;
+		const Options options = {true, false, true};
+		for (bool arrays : {false, true}) {
+			force_material_array = true;
+			material_lookups = 0;
+			const Recording reference = Run(f, options, false);
+			CHECK(material_lookups > 440U);
+			force_material_array = false;
+			material_lookups = 0;
+			const Recording actual = Run(f, options, arrays);
+			CHECK(material_lookups == 2U);
+			Compare(reference, actual);
+		}
 	}
 
 	struct Shape { const char *name; uint32_t seed; bool skin; int vertices, triangles, passes; bool invalid; };

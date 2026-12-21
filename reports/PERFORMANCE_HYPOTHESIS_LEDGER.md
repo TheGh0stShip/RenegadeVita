@@ -1,5 +1,30 @@
 # Performance hypothesis ledger
 
+## Dev407 · M01 phase logging
+
+Keep all 480 phase records. Request accelerated writer sync at the first
+simulation marker and final audio marker only. Intermediate records use
+the regular one-second writer deadline. A process crash can lose more
+recent markers. A game-thread hang still lets the writer drain, as tested
+by the host mid-frame stall case. Orderly exit and fatal flush unchanged.
+
+PSTV stationary M01, first 119 simulation start intervals in ms. Writes and
+syncs cumulative through frame 120 include loading. Late simulation/render
+time covers the first 120 frames. Heap and pool peaks sampled through 4200.
+
+| Trial | Total | Median / p95 / p99 / worst | Writes / syncs | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- | --- |
+| 406 A | 5734 | 26.05 / 138.01 / 482.67 / 662.10 | 86 / 68 | 2394 / 982 | 81873584 / 4345576 |
+| 406 B | 4170 | 24.89 / 72.59 / 134.08 / 454.98 | 88 / 71 | 1267 / 457 | 81801600 / 4345552 |
+| 407 A | 4078 | 25.38 / 71.20 / 129.71 / 456.28 | 46 / 43 | 1189 / 475 | 81789944 / 4345552 |
+| 407 B | 4123 | 24.62 / 73.43 / 130.96 / 457.51 | 47 / 44 | 1261 / 453 | 81982488 / 4345552 |
+
+Adopt for reduced writer traffic. Both runs matched the 18 recorded X1C
+commands and no slow opening read overlapped the runtime writer. Two trials
+cannot prove a sustained FPS gain. First frame A spent 183 ms in 34 reads
+and 306 ms in simulation. Timings overlap. No pixel comparison this cycle.
+Private results in build/dev407-ci/pstv/{sync-trial,m01-repeat-4200}.json.
+
 ## Dev406 · PSTV recorder activity during asset reads
 
 Test whether recorder flushes coincide with game-thread reads over 33.33 ms.

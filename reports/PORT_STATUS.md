@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev407 · 2026-12-20
+
+Dev407 limits M01 phase sync requests to trace boundaries. Both PSTV runs matched 480 markers and 18 logged X1C commands with 46/47 writes by frame 120 versus 86/88 on dev406. A 455 ms initial hitch remains. No general FPS, handheld or mission completion claim.
+
 ## Dev406 · 2026-12-20
 
 PSTV dev406 reached M13 control twice and matched 18 M01 intro commands twice. None of 14 slow reads overlapped campaign recorder activity. Five coincided with runtime log writes. No general frame pacing gain established. Internal user storage unavailable for comparison. No handheld or campaign completion claim.

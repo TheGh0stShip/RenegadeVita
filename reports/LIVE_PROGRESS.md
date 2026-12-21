@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev407 · 2026-12-20
+
+Dev407 passed 55 focused tests, 699 ARM steps and Vita3K installation verification. Both PSTV M01 runs reached 5040 frames. Through frame 4200 neither run recorded writer drops, failures or audio starvation. M01 start intervals and residual stalls are in the performance ledger.
+
 ## Dev406 · 2026-12-20
 
 Dev406 passed 54 focused checks, 699 ARM steps and Vita3K installation verification. Two PSTV runs per mission. M13 averaged 46.79/46.90 engine FPS through frame 5160. M01 first 119 intervals took 5.73/4.17 s. Verified wrapped checkpoint against frame 5040 and 11 validator tests. See performance ledger.

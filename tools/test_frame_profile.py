@@ -411,6 +411,43 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
         with self.assertRaises(ValueError):
             gameplay_pressure(log.replace(" Phys3::Timestep=80/7.0", ""), {})
 
+    def test_storage_floor(self):
+        from tools.frame_budget_report import storage_floor
+        budget = dict(sync_us=0, sim_us=30000, render_us=23333,
+                      over_33333=5, excess_us=50000)
+        read = dict(calls=4, worst_calls=3, total_us=50000, worst_read_us=20000)
+        seek = dict(calls=1, worst_calls=1, total_us=10, worst_seek_us=10)
+        # Three reads in one frame cannot rescue three different frames.
+        self.assertEqual(storage_floor(budget, read, seek),
+                         dict(min_missed=3, min_excess_us=3, read_us=50000, seek_us=10))
+        read.update(calls=20, total_us=1200, worst_read_us=200)
+        row = storage_floor(budget, read, seek)
+        self.assertEqual((row["min_missed"], row["min_excess_us"]), (3, 48790))
+        self.assertIsNone(storage_floor(budget, read, None))
+        self.assertIsNone(storage_floor(budget, {}, seek))
+        with self.assertRaises(ValueError):
+            storage_floor(dict(budget, over_33333=1), read, seek)
+
+        # Exhaustive small windows include ties, on-time frames, both
+        # probes and costs that leave a frame exactly on budget.
+        from itertools import product
+        for frames in product(((33333, 5, 0), (33334, 0, 0), (33340, 7, 0),
+                               (33340, 0, 2), (33345, 9, 5)), repeat=3):
+            worst = max(frames, key=lambda f: f[0])
+            if worst[0] <= 33333:
+                continue
+            budget = dict(sync_us=0, sim_us=worst[0], render_us=0,
+                          over_33333=sum(t > 33333 for t, _, _ in frames),
+                          excess_us=sum(t - 33333 for t, _, _ in frames))
+            def probe(index, key):
+                return dict(calls=sum(f[index] > 0 for f in frames),
+                            worst_calls=int(worst[index] > 0),
+                            total_us=sum(f[index] for f in frames), **{key: worst[index]})
+            bounds = storage_floor(budget, probe(1, "worst_read_us"), probe(2, "worst_seek_us"))
+            actual = [max(0, t - r - s - 33333) for t, r, s in frames]
+            self.assertLessEqual(bounds["min_missed"], sum(x > 0 for x in actual))
+            self.assertLessEqual(bounds["min_excess_us"], sum(actual))
+
     def test_intro_order_and_percentiles(self):
         from tools.frame_budget_report import intro_phases
         trace = "".join(f"A4 M01 intro phase: frame={i} phase={phase}\n"
@@ -539,6 +576,8 @@ int main() {
             from tools.frame_budget_report import summarize
             data = summarize(result.stdout)
             reads = data["game_thread_reads"]
+            floor = data["windows_by_missed_frames"][0]["if_measured_reads_and_seeks_free"]
+            self.assertEqual(floor["seek_us"], 2300)
             self.assertEqual(data["game_thread_seeks"]["total_us"], 2300)
             self.assertEqual(data["highest_excess_windows"][0]["seek_us"], 2300)
             self.assertEqual(reads["totals"]["slow"], 1)

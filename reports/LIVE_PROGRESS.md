@@ -1,5 +1,10 @@
 # Live engineering progress
 
+Dev397 profiling follow-up · The ten PSTV M13 windows at 2161–2280 missed
+612 deadlines. Even free measured reads and seeks leave at least 388 misses
+with other costs unchanged. Rendering accounted for 65.5% of late wall time.
+See the performance ledger for the tested method and limitations.
+
 ## Dev397 · 2026-12-20
 
 Dev397 passed 33 focused checks, 699 ARM steps and Vita3K install verification. Two M13 and one M01 PSTV tests returned four post-HUD captures. Rifle and ammo matched, but 35/47 M13 frames exceeded 50 ms. See the performance ledger and campaign beta readiness for scope.

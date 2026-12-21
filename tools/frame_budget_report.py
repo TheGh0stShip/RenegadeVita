@@ -24,6 +24,32 @@ def residual_excess(budget, sound):
     return low, low if late == 1 else excess - mandatory
 
 
+def storage_floor(budget, read, seek):
+    """Lower bounds with measured game-thread reads and seeks made free.
+
+    Keep all other wall times fixed. Reserve the worst frame's calls for
+    that frame. Each remaining call could rescue at most one late frame.
+    Charging even on-time calls against lateness keeps the bounds conservative.
+    """
+    if not read or not seek or "worst_read_us" not in read:
+        return None  # Missing lines cannot distinguish zero calls from missing probes.
+    worst = sum(budget[k] for k in ("sync_us", "sim_us", "render_us"))
+    excess = worst - 33333
+    if excess <= 0 or excess > budget["excess_us"]:
+        raise ValueError("Invalid late frame duration")
+    worst_io = read["worst_read_us"] + seek["worst_seek_us"]
+    other_io = read["total_us"] + seek["total_us"] - worst_io
+    calls = sum(x["calls"] - x["worst_calls"] for x in (read, seek))
+    remaining = max(0, budget["excess_us"] - excess - other_io)
+    # No other frame has more excess than the worst one.
+    count = max(budget["over_33333"] - 1 - calls, (remaining + excess - 1) // excess)
+    if count >= budget["over_33333"]:
+        raise ValueError("Inconsistent late frame count")
+    return dict(min_missed=count + int(excess > worst_io),
+                min_excess_us=max(count, remaining) + max(0, excess - worst_io),
+                read_us=read["total_us"], seek_us=seek["total_us"])
+
+
 def intro_phases(text):
     """Check the first 120 M01 frames and measure the 119 start intervals."""
     rows = re.findall(r"^A4 M01 intro phase: frame=(\d+) phase=(\S+)(.*)$", text, re.M)
@@ -131,6 +157,7 @@ def gameplay_pressure(text, budgets):
             continue
         end = (i + 1) * 120
         rows.append(dict(first_frame=end-119, last_frame=end, missed=b["over_33333"],
+                         if_measured_reads_and_seeks_free=b.get("storage_floor"),
                          excess_us=b["excess_us"], late_stage_us={
                              stage: b["slow_" + stage + "_us"] for stage in ("sync", "sim", "render")},
                          actors_at_end=snapshots.get(end),
@@ -294,6 +321,8 @@ def summarize(text, first_windows=None, launch=None):
             if r["peak_frame"] == b["worst_frame"]:
                 b["peak_read_us"] = r["peak_us"]
                 b["peak_read_overlap"] = r["peak_overlap"]
+        if b["over_33333"]:
+            b["storage_floor"] = storage_floor(b, reads.get(i), seeks.get(i))
         if i in w3d:
             a = w3d[i]
             if i in probes or ("thread_valid" in a and a["failed"]):

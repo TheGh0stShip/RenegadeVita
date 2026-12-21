@@ -1,5 +1,32 @@
 # Performance hypothesis ledger
 
+## Dev397 follow-up · M13 ambush frame budget
+
+Replayed the timing logs from ten PSTV runs on dev393–397, two per build.
+Use `python3 -B tools/frame_budget_report.py LOG --launch N --first-windows 43`
+with the last launch number (one-based). In windows_by_missed_frames,
+find first_frame 2161. Each row now includes lower bounds assuming zero
+time for recorded game-thread reads and seeks with other costs held fixed.
+Missing either probe leaves the estimate unavailable. Reserve the worst
+frame's own operations before accounting for remaining calls. A call
+can rescue at most one late frame. Remaining excess divided by the largest
+individual frame excess also bounds how many frames must still be late.
+
+| M13 frames 2161–2280 | Missed | Minimum still late | Late sim / render seconds |
+| --- | ---: | ---: | ---: |
+| Ten runs | 612 | 388 | 9.52 / 18.09 |
+| Dev397 A | 51 | 36 | 0.70 / 1.59 |
+| Dev397 B | 61 | 44 | 0.80 / 1.75 |
+
+Rendering accounted for 65.5% of late wall time across the ten windows,
+including any nested I/O or waits. This does not measure GPU utilization.
+Dev397 immediate mesh passes averaged an estimated 6.70/8.94 ms per
+frame and combat averaged 9.28/9.36 ms across the whole window. Prioritize
+mesh submission and combat alongside storage. Keep the hypotheses separate.
+The frame interval matches across runs, but actor counts and effects vary.
+Private evidence in build/dev397-ci/pstv/ambush.json includes log digests.
+Ten profiler tests passed. This analysis changes no device code.
+
 ## Dev397 · M13 rifle handoff and localized voices
 
 MissionX0 grants the rifle after the inventory scan. Resolve its first-person

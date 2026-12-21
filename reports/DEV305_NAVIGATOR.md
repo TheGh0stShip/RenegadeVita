@@ -1,5 +1,32 @@
 # Dev305 and dev306 live campaign navigation
 
+## Selecting a paired PSTV or handheld explicitly
+
+With a development build running in campaign gameplay, use the same
+device, profile and executable identity as the frame collector. Set the
+variables below from the local bridge installation and matching build
+receipt. Keep the profile private. Omit `--execute` to prepare files locally.
+
+```sh
+python3 -B tools/vita_debug_navigator.py --mission M13 --device pstv \
+  --vdb-src "$VDB_SRC" --profile "$PSTV_PROFILE" --candidate "$CANDIDATE" \
+  --expected-eboot-sha256 "$SELF_SHA256" --execute
+```
+
+All five target options must be supplied together. The navigator checks
+the model, installed executable digest and live Renegade target before
+writing files. The candidate label describes the expected build. Confirm
+it in the returned runtime log. Omitting all five retains the original
+handheld wrapper. Do not run the legacy command for a PSTV test.
+
+On PSTV, process-status and app status returned a negative result while
+debug targets listed Renegade and its log was advancing. Check debug
+targets before replacing a build or assuming a crash. The dev398 replay
+consumed the request and recorded seven new shader keys during renderer
+shutdown. The navigator enable flag persists until removed. Remove only
+a matching flag created for the current test, after request consumption.
+Save and verify the prior executable and saves before testing.
+
 ## Selecting a destination on dev306 and dev326
 
 The original **Load Game** screen lists readable saves and ranked campaign

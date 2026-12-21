@@ -12,6 +12,45 @@ from tools.vita_debug_navigator import (
 
 
 class VitaDebugNavigatorTests(unittest.TestCase):
+    def test_selected_target_never_falls_back_to_handheld(self):
+        for failure in ("model", "hash", "stopped", "missing", None):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "receipt"
+                argv = ["navigator", "--execute", "--mission", "M13", "--device", "pstv",
+                        "--candidate", "A3.5-dev398", "--vdb-src", tmp, "--profile", "private.toml",
+                        "--evidence-dir", str(out)]
+                if failure != "missing":
+                    argv.extend(["--expected-eboot-sha256", "a" * 64])
+                calls = []
+
+                def send(src, profile, *args):
+                    self.assertEqual((src, profile), (Path(tmp), Path("private.toml")))
+                    calls.append(args)
+                    if args[1] == "device-info":
+                        return {"model": "ps_vita" if failure == "model" else "pstv"}
+                    if args[1] == "hash":
+                        return {"sha256": ("b" if failure == "hash" else "a") * 64}
+                    if args[1] == "targets":
+                        return {"targets": [] if failure == "stopped" else [
+                            {"title_id": "RNEGA3101", "pid": 123}]}
+                    return {"state": "absent"}
+
+                with patch("sys.argv", argv), patch.object(navigator, "run_vdb") as default, \
+                        patch.object(navigator, "command", send), \
+                        patch("builtins.print"), \
+                        patch("tools.collect_device_frame.command", send), patch("sys.stderr"):
+                    if failure:
+                        with self.assertRaises((ValueError, RuntimeError, SystemExit)):
+                            navigator.main()
+                        self.assertFalse(any(c[1] in ("input", "push") for c in calls))
+                    else:
+                        navigator.main()
+                        self.assertEqual(calls[-1], ("debug", "input", "start", "--duration-ms", "180"))
+                        receipt = (out / "receipt.json").read_text()
+                        self.assertEqual(json.loads(receipt)["device"], "pstv")
+                        self.assertNotIn("private.toml", receipt)
+                    default.assert_not_called()
+
     def test_title_local_start(self):
         calls = []
 

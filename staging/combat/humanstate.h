@@ -147,6 +147,8 @@ public:
 	void				Set_Human_Anim_Override( const char * name );
 	void				Set_Human_Anim_Override( int def_id );
 	void				Set_Human_Loiter_Collection( int def_id );
+	const HumanLoiterGlobalSettingsDef * Get_Loiter_Collection() const { return HumanLoiterCollection; }
+	HumanAnimControlClass * Get_Loiter_Anim_Control() const { return AnimControl; }
 
 	bool 				Save( ChunkSaveClass & csave );
 	bool				Load( ChunkLoadClass & cload );

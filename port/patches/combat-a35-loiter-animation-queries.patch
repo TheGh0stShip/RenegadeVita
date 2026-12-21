@@ -1,0 +1,13 @@
+--- a/humanstate.h
++++ b/humanstate.h
+@@ -149,2 +149,4 @@
+ 	void				Set_Human_Loiter_Collection( int def_id );
++	const HumanLoiterGlobalSettingsDef * Get_Loiter_Collection() const { return HumanLoiterCollection; }
++	HumanAnimControlClass * Get_Loiter_Anim_Control() const { return AnimControl; }
+
+--- a/globalsettings.h
++++ b/globalsettings.h
+@@ -168,2 +168,3 @@
+ 	const char *	Pick_Animation( void );
++	const DynamicVectorClass<StringClass> & Get_Loiter_Animations() const { return LoiterAnimList; }
+

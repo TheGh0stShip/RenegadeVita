@@ -268,6 +268,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-humanstate-weapon-style-table.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-loiter-animation-queries.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-observer-load-diagnostics.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-vita-main-thread-level-load.patch"
@@ -598,6 +600,7 @@ echo "Applied: port/patches/combat-a35-objective-message-varargs.patch"
 echo "Applied: port/patches/combat-a31-ccamera-silent-listener.patch"
 echo "Applied: port/patches/combat-a31-encyclopedia-zero-read.patch"
 echo "Applied: port/patches/combat-a35-humanstate-weapon-style-table.patch"
+echo "Applied: port/patches/combat-a35-loiter-animation-queries.patch"
 echo "Applied: port/patches/combat-a35-observer-load-diagnostics.patch"
 echo "Applied: port/patches/combat-a35-vita-main-thread-level-load.patch"
 echo "Applied: port/patches/combat-a35-vita-durable-loader-trace.patch"

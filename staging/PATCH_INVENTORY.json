@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "05ceeec7e33b60fe1f0d0da3dec5c35376fc8c1212554e75f7d2a5b16e0dc580",
-  "patch_count": 720,
+  "stage_script_sha256": "5ebc3d1098301046a2c65f3ee321c60d4ceb358721ee90c54a09e2d55293ffb8",
+  "patch_count": 721,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -373,6 +373,11 @@
       "path": "port/patches/combat-a35-humanstate-weapon-style-table.patch",
       "stage_directory": "combat",
       "sha256": "e76be82ddaf212146890574ca8a3a46e4fb46782c3c023fecf1ff6239d94bf4c"
+    },
+    {
+      "path": "port/patches/combat-a35-loiter-animation-queries.patch",
+      "stage_directory": "combat",
+      "sha256": "004751346f6e8729aa9cfda643c39eac4957482121873fe5770a2d5b7b777216"
     },
     {
       "path": "port/patches/combat-a35-observer-load-diagnostics.patch",
@@ -3605,5 +3610,5 @@
       "sha256": "beaca37e26cc0fa1d97968cab2f781b3bfcebeff3fed5d5656bb5fdbaa88b71d"
     }
   ],
-  "registry_sha256": "ff615756f06f92194144e8a95d183fda81298ad71519bf89956e67db59118bae"
+  "registry_sha256": "7d2f7a10c8cc7682c0812ac854f45c02da49123853a0fcd5892751daca7b9d58"
 }

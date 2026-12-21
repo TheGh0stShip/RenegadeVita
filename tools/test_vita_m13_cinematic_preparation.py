@@ -322,6 +322,19 @@ def test_m01_first_beach_cinematic_uses_fresh_volatile_render_objects():
 
 
 class RuntimeInstrumentationContracts(unittest.TestCase):
+    def test_soldier_idle_preparation_preserves_rng_and_budgets(self):
+        text = A31_RUNTIME.read_text()
+        body = text.split("static void Warm_Level_Soldier_Animations(", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("Pick_Animation(", body)
+        self.assertNotIn("Set_Animation(", body)
+        self.assertIn("state->Get_Loiter_Collection()", body)
+        self.assertIn("control->Get_Skeleton()", body)
+        self.assertLess(body.index("add_legs(secondary_legs"), body.index("Get_Loiter_Animations()"))
+        self.assertIn("names.size() < max_attempts", body)
+        self.assertIn("Level_Preload_Memory_Floor_Reached()", body)
+        self.assertIn("started_us > time_limit_us", body)
+        self.assertIn("animation->Release_Ref()", body)
+
     def test_airborne_animation_variants_follow_original_hold_styles(self):
         original = (ROOT / "staging/combat/humanstate.cpp").read_text(errors="replace")
         self.assertIn("leg_style = LEG_STYLE_JUMP_UP;", original)

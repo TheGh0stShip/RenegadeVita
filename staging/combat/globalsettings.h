@@ -166,6 +166,7 @@ public:
 
 	float		Get_Activation_Delay( void )	{ return ActivationDelay; }
 	const char *	Pick_Animation( void );
+	const DynamicVectorClass<StringClass> & Get_Loiter_Animations() const { return LoiterAnimList; }
 
 	static	HumanLoiterGlobalSettingsDef * Get_Default_Loiters( void );
 	static	HumanLoiterGlobalSettingsDef * Get_Weapon_Loiters( void );

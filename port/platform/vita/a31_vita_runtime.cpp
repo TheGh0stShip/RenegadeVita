@@ -93,6 +93,7 @@
 #include "weaponmanager.h"
 #include "powerup.h"
 #include "globalsettings.h"
+#include "animcontrol.h"
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 #include "dialogmgr.h"
 #include "dlgevaencyclopedia.h"
@@ -4272,7 +4273,7 @@ static bool Level_Preload_Memory_Floor_Reached()
 // extra_style_mask (bit n = hold style n) adds styles of weapons that no
 // placed soldier carries yet, such as RVTP1 tutorial grants; 0 = level only.
 static void Warm_Level_Soldier_Animations(A31VitaLoadingPresenter &presenter, const char *label,
-	unsigned extra_style_mask = 0U)
+	unsigned extra_style_mask, bool campaign)
 {
 	static const char *const torso_names[NUM_WEAPON_HOLD_STYLES] = {
 		"A0", "A0", "C2", "D2", "E2", "F2", "A0", "A0", "B0", "A0"
@@ -4290,6 +4291,7 @@ static void Warm_Level_Soldier_Animations(A31VitaLoadingPresenter &presenter, co
 	};
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	bool styles[NUM_WEAPON_HOLD_STYLES] = {};
+	std::vector<std::pair<const HumanLoiterGlobalSettingsDef *, char>> loiters;
 	unsigned soldiers = 0U;
 	for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
 		node != NULL; node = node->Next()) {
@@ -4298,6 +4300,16 @@ static void Warm_Level_Soldier_Animations(A31VitaLoadingPresenter &presenter, co
 		ArmedGameObj *armed = physical->As_ArmedGameObj();
 		if (armed == NULL) continue;
 		++soldiers;
+		if (campaign) {
+			const auto *state = physical->As_SoldierGameObj()->Get_Human_State();
+			const auto *collection = state->Get_Loiter_Collection();
+			auto *control = state->Get_Loiter_Anim_Control();
+			if (collection && control) {
+				const auto key = std::make_pair(collection, control->Get_Skeleton());
+				if (std::find(loiters.begin(), loiters.end(), key) == loiters.end())
+					loiters.push_back(key);
+			}
+		}
 		const int weapon_ids[2] = {
 			armed->Get_Definition().Get_Weapon_Def_ID(),
 			armed->Get_Definition().Get_Secondary_Weapon_Def_ID()
@@ -4343,6 +4355,29 @@ static void Warm_Level_Soldier_Animations(A31VitaLoadingPresenter &presenter, co
 		add_legs(secondary_legs, sizeof(secondary_legs) / sizeof(secondary_legs[0]));
 	}
 	const unsigned max_attempts = 160U;
+	// Read the authored list without calling Pick_Animation or consuming RNG.
+	// HumanState strips the file path and HumanAnimControl prefixes the
+	// live skeleton for unqualified names. Leave other formats on demand.
+	const size_t before_loiters = names.size();
+	for (const auto &entry : loiters) {
+		const char skeleton = entry.second;
+		if (skeleton != 'A' && skeleton != 'B') continue;
+		const auto &files = entry.first->Get_Loiter_Animations();
+		for (int i = 0; i < files.Count() && names.size() < max_attempts; ++i) {
+			const char *filename = files[i].Peek_Buffer();
+			if (!filename || !*filename) continue;
+			StringClass leaf(true);
+			Strip_Path_From_Filename(leaf, filename);
+			const int length = leaf.Get_Length();
+			if (length <= 4 || stricmp(leaf.Peek_Buffer() + length - 4, ".w3d") ||
+				strnicmp(leaf.Peek_Buffer(), "H_", 2)) continue;
+			leaf.Erase(length - 4, 4);
+			add_name(std::string("S_") + skeleton + "_HUMAN." + leaf.Peek_Buffer());
+		}
+	}
+	if (!loiters.empty())
+		A30_Vita_Log("A4 %s loiter preparation: collections=%u unique_added=%u\n",
+			label, unsigned(loiters.size()), unsigned(names.size() - before_loiters));
 	const uint64_t time_limit_us = 2500000ULL;
 	unsigned attempted = 0U, loaded = 0U, missing = 0U;
 	bool memory_floor = false, time_limit = false;
@@ -4966,7 +5001,8 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	if ((preload_mode & LEVEL_PRELOAD_ANIMATIONS) != 0U) {
 		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label, pending_weapon_views);
 		Warm_Level_Soldier_Animations(presenter, label,
-			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U);
+			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U,
+			campaign && !tutorial);
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,

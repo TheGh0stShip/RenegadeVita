@@ -8131,11 +8131,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
 				if (result.frames % 120U == 0U) {
 					const auto s = Renegade_Runtime_Log_Statistics();
-					A30_Vita_Log("A4 writer v1: frame=%u writes=%u syncs=%u batches=%u queued=%llu pending_sync=%llu drops=%llu failed=%u\n",
+					A30_Vita_Log("A4 writer v1: frame=%u writes=%u syncs=%u batches=%u queued=%llu pending_sync=%llu drops=%llu failed=%u write_us=%llu sync_us=%llu peak_write_us=%llu peak_sync_us=%llu\n",
 						result.frames, s.writes, s.syncs, s.batches,
 						static_cast<unsigned long long>(s.enqueued - s.written),
 						static_cast<unsigned long long>(s.written - s.synced),
-						static_cast<unsigned long long>(s.drops), unsigned(s.failed));
+						static_cast<unsigned long long>(s.drops), unsigned(s.failed),
+						static_cast<unsigned long long>(s.write_us), static_cast<unsigned long long>(s.sync_us),
+						static_cast<unsigned long long>(s.peak_write_us), static_cast<unsigned long long>(s.peak_sync_us));
 				}
 				if (result.frames == 1 && opening_music_pending)
 					A30_Vita_Log("A4 opening music: frame=1 consumed=%d\n",

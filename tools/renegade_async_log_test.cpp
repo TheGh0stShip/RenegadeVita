@@ -197,6 +197,36 @@ void Test_Batched_Checkpoints()
 	assert(sink.written.substr(720) == "FATAL\n");
 }
 
+void Test_Checkpoint_Shortens_Pending_Batch()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	sink.write_delay_us = 3000;
+	ring.Configure(Write, Sync, &sink);
+	ring.Mark_Running();
+	std::thread writer([&]() { ring.Run(10000U, 10000U); });
+	assert(ring.Enqueue("ordinary\n", 9));
+	for (int i = 0; i < 200 && !ring.Snapshot().batches; ++i)
+		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	assert(ring.Snapshot().batches && !ring.Snapshot().writes);
+	assert(ring.Enqueue("phase\n", 6));
+	assert(ring.Request_Sync());
+	for (int i = 0; i < 200 && !ring.Snapshot().synced; ++i)
+		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	const auto s = ring.Snapshot();
+	assert(s.synced == 15 && s.writes == 1 && s.syncs == 1);
+	assert(s.write_us >= 3000 && s.write_us == s.peak_write_us);
+	assert(s.sync_us == s.peak_sync_us);
+	assert(ring.Enqueue("exit\n", 5));
+	ring.Flush();
+	const auto end = ring.Snapshot();
+	assert(end.synced == 20 && end.write_us >= s.write_us + 3000);
+	assert(end.sync_us >= end.peak_sync_us && end.syncs == 2);
+	ring.Stop();
+	writer.join();
+	assert(sink.written == "ordinary\nphase\nexit\n");
+}
+
 void Test_Session_Cap_Truncates_In_Order()
 {
 	static RenegadeAsyncLogRing ring;
@@ -237,6 +267,7 @@ int main()
 	Test_Sync_Cadence_Is_Bounded();
 	Test_Flush_Without_Writer_Returns();
 	Test_Batched_Checkpoints();
+	Test_Checkpoint_Shortens_Pending_Batch();
 	Test_Session_Cap_Truncates_In_Order();
 	std::puts("Async runtime log ring host contract PASS");
 	return 0;

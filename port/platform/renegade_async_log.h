@@ -84,10 +84,12 @@ public:
 		uint64_t enqueued, written, synced, drops;
 		unsigned writes, syncs, batches;
 		bool failed;
+		uint64_t write_us, sync_us, peak_write_us, peak_sync_us;
 	};
 	Statistics Snapshot() {
 		pthread_mutex_lock(&mutex_);
-		const Statistics result{enqueued_, written_, synced_, dropped_, writes_, syncs_, batches_, failed_};
+		const Statistics result{enqueued_, written_, synced_, dropped_, writes_, syncs_, batches_, failed_,
+			write_us_, sync_us_, peak_write_us_, peak_sync_us_};
 		pthread_mutex_unlock(&mutex_);
 		return result;
 	}
@@ -199,15 +201,7 @@ public:
 			if (synced_ < written_ &&
 				(flush_target_ > synced_ || (checkpoint_ > synced_ && checkpoint_ <= written_) ||
 				 Now_Ms() - last_sync_ms >= sync_interval_ms)) {
-				const uint64_t target = written_;
-				pthread_mutex_unlock(&mutex_);
-				const bool ok = sync_ != NULL && sync_(context_);
-				last_sync_ms = Now_Ms();
-				pthread_mutex_lock(&mutex_);
-				if (!ok) { failed_ = true; break; }
-				if (target > synced_) synced_ = target;
-				++syncs_;
-				pthread_cond_broadcast(&drained_);
+				if (!Sync_Locked(last_sync_ms)) break;
 				continue;
 			}
 			// Report drops ahead of later lines, preserving the gap's position.
@@ -237,6 +231,10 @@ public:
 							deadline = last_sync_ms + sync_interval_ms;
 						if (deadline > now) ++batches_;
 					}
+					// Keep explicit phase requests on the original short batch
+					// even when they arrive during a longer background batch.
+					if (checkpoint_ > synced_ && deadline > now + 64U)
+						deadline = now + 64U;
 					if (now < deadline) {
 						Timed_Wait(static_cast<uint32_t>(deadline - now));
 						continue;
@@ -247,8 +245,12 @@ public:
 				uint32_t length = available < Capacity - start ?
 					static_cast<uint32_t>(available) : Capacity - start;
 				pthread_mutex_unlock(&mutex_);
+				const uint64_t begin = Now_Us();
 				const bool ok = write_ != NULL && write_(context_, ring_ + start, length);
+				const uint64_t elapsed = Now_Us() - begin;
 				pthread_mutex_lock(&mutex_);
+				write_us_ += elapsed;
+				if (elapsed > peak_write_us_) peak_write_us_ = elapsed;
 				if (!ok) { failed_ = true; break; }
 				written_ += length;
 				++writes_;
@@ -261,15 +263,7 @@ public:
 					Timed_Wait(static_cast<uint32_t>(sync_interval_ms - (now - last_sync_ms)));
 					continue;
 				}
-				const uint64_t target = written_;
-				pthread_mutex_unlock(&mutex_);
-				const bool ok = sync_ != NULL && sync_(context_);
-				last_sync_ms = Now_Ms();
-				pthread_mutex_lock(&mutex_);
-				if (!ok) { failed_ = true; break; }
-				if (target > synced_) synced_ = target;
-				++syncs_;
-				pthread_cond_broadcast(&drained_);
+				if (!Sync_Locked(last_sync_ms)) break;
 				continue;
 			}
 			pthread_cond_wait(&data_, &mutex_);
@@ -294,6 +288,24 @@ public:
 	}
 
 private:
+	// Called with mutex_ held. Only the writer advances written_.
+	bool Sync_Locked(uint64_t &last_sync_ms) {
+		const uint64_t target = written_;
+		pthread_mutex_unlock(&mutex_);
+		const uint64_t begin = Now_Us();
+		const bool ok = sync_ != NULL && sync_(context_);
+		const uint64_t end = Now_Us();
+		last_sync_ms = end / 1000U;
+		pthread_mutex_lock(&mutex_);
+		sync_us_ += end - begin;
+		if (end - begin > peak_sync_us_) peak_sync_us_ = end - begin;
+		if (!ok) { failed_ = true; return false; }
+		synced_ = target;
+		++syncs_;
+		pthread_cond_broadcast(&drained_);
+		return true;
+	}
+
 	static int Format_Drop_Note(char *output, unsigned capacity, uint64_t dropped) {
 		return Format_Count_Note(output, capacity,
 			"[runtime-log] dropped lines while the writer was behind: ", dropped);
@@ -313,11 +325,12 @@ private:
 		return static_cast<int>(length);
 	}
 
-	static uint64_t Now_Ms() {
+	static uint64_t Now_Ms() { return Now_Us() / 1000U; }
+	static uint64_t Now_Us() {
 		struct timespec now;
 		clock_gettime(CLOCK_MONOTONIC, &now);
-		return static_cast<uint64_t>(now.tv_sec) * 1000U +
-			static_cast<uint64_t>(now.tv_nsec) / 1000000U;
+		return static_cast<uint64_t>(now.tv_sec) * 1000000U +
+			static_cast<uint64_t>(now.tv_nsec) / 1000U;
 	}
 
 	void Timed_Wait(uint32_t milliseconds) {
@@ -344,6 +357,7 @@ private:
 	uint64_t flush_target_;
 	uint64_t checkpoint_ = 0;
 	unsigned writes_ = 0, syncs_ = 0, batches_ = 0;
+	uint64_t write_us_ = 0, sync_us_ = 0, peak_write_us_ = 0, peak_sync_us_ = 0;
 	uint64_t dropped_;
 	uint64_t dropped_reported_;
 	uint64_t session_bytes_;

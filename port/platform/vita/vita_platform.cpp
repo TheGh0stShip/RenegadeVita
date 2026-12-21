@@ -134,7 +134,9 @@ void *Runtime_Log_Writer_Thread(void *)
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_2);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
-	g_runtime_log_ring.Run(kRuntimeLogSyncIntervalMs, 64U);
+	// Combine routine diagnostics at the existing durability deadline.
+	// Queue pressure, intro checkpoints and explicit flushes drain earlier.
+	g_runtime_log_ring.Run(kRuntimeLogSyncIntervalMs, kRuntimeLogSyncIntervalMs);
 #else
 	g_runtime_log_ring.Run(kRuntimeLogSyncIntervalMs);
 #endif

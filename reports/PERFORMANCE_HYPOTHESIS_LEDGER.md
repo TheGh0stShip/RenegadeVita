@@ -1,5 +1,43 @@
 # Performance hypothesis ledger
 
+## Dev399 · campaign replay and shader persistence
+
+On dev398 the M13 replay after 7599 frames retained 39 old frames.
+The new mission's first frame was reported at index 39 of window 63.
+The host replay fixture failed in both thread modes before the fix.
+Clear partial timing, gap and I/O totals at session configuration.
+Keep shared background activity counters and scope identities. Report
+the first shader sample even when the renderer reused all programs.
+
+PSTV dev399 replayed M01 from M13 through the navigator. For the retained
+log use `python3 -B tools/frame_budget_report.py LOG --launch 1 --session 1 --first-windows 43`
+and select session 2 with 35 windows for M01. Both started with window 0
+and 119 gaps. There were 53 and 65 complete windows respectively. Use only
+the prefixes below to exclude capture overhead. Quantiles cover the last
+120 frames of each prefix.
+
+| Mission / frames | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | --- | --- | ---: | --- | --- |
+| M13 / 5160 | 46.46 | 201 / 6 | 22.05 / 28.61 / 29.78 | 950.72 | 4.75 / 5.39 | 52381112 / 4509238 |
+| M01 / 4200 | 55.02 | 45 / 5 | 16.57 / 19.89 / 20.57 | 455.80 | 1.99 / 0.96 | 84445216 / 4347460 |
+
+Adopt the measurement fix. No general speedup inferred. The dev398
+controlled replay saved seven more program keys on shutdown. Next boot
+loaded 2 vertex and 7 fragment programs in 24.344 ms. Dev399 loaded all
+nine in 21.383 ms. The first M13 sample recorded zero disk loads. M01
+loaded one fragment program in 2.148 ms. Neither sample had rejects.
+M13 frame 4017 spent 923 ms reading during Mx0_GDITROOPER2_056.wav.
+M01 had one starvation by frame 120, still one at 4200. No output failures
+or dropped writer messages at either prefix. The 18 M01 intro commands
+returned in the same order as dev397. Beach, HUD and pistol were visible.
+Camera transforms matched with block SSIM 0.935/0.940 at different times.
+This covers diagnostic replay, with natural progression and retail comparison open.
+
+Private evidence under build/dev398-ci/pstv includes replay/runtime.log and
+warm/comparison.json. See build/dev399-ci/pstv/profile-2.json, paired-images.json
+and trooper-peaks.json. The latter tracks sound window peaks across 14
+prefixes, not all requests. No retail files changed.
+
 ## Dev398 · independent shader and texture slots
 
 MeshMatDescClass returns per-pass state for each missing array. Keep

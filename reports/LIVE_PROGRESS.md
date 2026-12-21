@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev399 · 2026-12-20
+
+Dev399 passed 33 focused tests, the 699-step ARM build and Vita3K install verification. PSTV replay from M13 to M01 returned two captures and independent frame profiles. See the performance ledger for the earlier mixed window, shader key persistence and remaining stalls.
+
 ## Dev398 · 2026-12-20
 
 Dev398 passed 699 ARM steps, Vita3K install verification and two PSTV M13 opening checks. Both runs had more frames above 50 ms than dev397. The host report now lists VitaGL shader cache deltas separately. See the performance ledger for details.

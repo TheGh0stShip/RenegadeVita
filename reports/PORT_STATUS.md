@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev399 · 2026-12-20
+
+Dev399 PSTV ran M13 and restarted into M01 by debug replay. Both frame profiles start cleanly. The 18 M01 intro commands matched dev397. M01 recorded one starvation by frame 120. This does not verify a campaign win, natural transition or handheld behavior.
+
 ## Dev398 · 2026-12-20
 
 Dev398 resolves invariant WW3D shader and texture slots once per pass. Host draw equivalence passed. Two PSTV M13 runs reached control with both engineers and the rifle. No demonstrated FPS gain. The handheld remains untested on this build.

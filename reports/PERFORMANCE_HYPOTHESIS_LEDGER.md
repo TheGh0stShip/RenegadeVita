@@ -1,5 +1,46 @@
 # Performance hypothesis ledger
 
+## Dev401 · M13 rifle and music handoff
+
+Fresh campaign sound preparation reads the mounted Level0_pt1_music.mp3
+once, subject to the memory floor and a separate 512 KiB cap. The original
+EQUIP timer still starts playback. WWAudio and Miles receive detached
+files. Both host orders matched the original header and full stream after
+cache retirement. Allocation failure retains ordinary archive access.
+Risk includes transient copies and extra loading time. Both PSTV launches
+read 414744 bytes during loading in 48 ms and released the cache at frame
+3480 after two hits.
+
+Stationary M13 through 5160 frames with nine shader keys loaded. Median,
+p95 and p99 cover only the last 120 frames. Heap peaks are sampled.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 400 A | 46.24 | 208 / 5 | 22.28 / 28.67 / 30.79 | 950.59 | 4.50 / 5.74 | 50194040 / 4505692 |
+| 400 B | 45.39 | 187 / 9 | 22.86 / 29.43 / 30.04 | 951.16 | 6.88 / 5.22 | 51941664 / 4500112 |
+| 401 A | 46.40 | 217 / 7 | 22.21 / 28.75 / 29.03 | 605.62 | 4.86 / 5.87 | 50380016 / 4520362 |
+| 401 B | 45.75 | 201 / 9 | 22.27 / 28.68 / 29.60 | 1088.93 | 6.33 / 5.70 | 52073568 / 4507768 |
+
+Adopt the targeted change. Miles read time fell from 130/453 ms to
+1.51/1.57 ms. No comparable pause at the music cue. Frames 3241–3720
+still had 15 late frames in each run vs 10/7. Their worst frames took
+236 ms at 3396 (dirt emitter) and 787 ms at 3668 (speech). No general
+FPS or stability claim. No writer drops, output failures or starvation.
+Control returned at 3433/3454 with both engineers and 200/100 rifle
+rounds by 3600. Post-control captures show desert, rifle and HUD.
+Camera transforms matched dev400, block SSIM 0.951/0.980. Script times
+vary. No retail, listening or handheld comparison.
+
+At frame 2005 in B, dedman8.wav took 802 ms and H_A_632A.w3d took
+233 ms. Across 18 PSTV launches on dev393–401, 23 of 54 window peak
+reads lasting at least 100 ms overlapped diagnostic sync. Longer calls
+have more opportunity for overlap. Test writer scheduling independently
+before inferring causation. Ambush frames 2041–2400 still spent 4.14/3.54 s
+rendering late frames and 1.85/1.66 s in late simulation. These wall times
+include waits. Private evidence in build/dev401-ci/pstv includes route-4.json,
+handoff-4.json, music-18.json, asset-peaks-18.json, overlap-18.json and
+paired-images.json.
+
 ## Dev400 · short M13 patrol remarks
 
 Keep the original 160 KiB opening priority and allow the troop bank up to

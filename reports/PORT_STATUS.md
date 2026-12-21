@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev401 · 2026-12-20
+
+Dev401 served both M13 music requests in each PSTV run. The track read took 1.51/1.57 ms after about 48 ms of preparation. Both runs returned control with the rifle. Separate storage stalls reached 1089 ms. No sustained FPS gain established. Handheld, retail comparison and full campaign completion remain open.
+
 ## Dev400 · 2026-12-20
 
 Dev400 PSTV M13 played the four prepared patrol lines. The two previously slowest reads took 15–24 µs. Both runs still had a 951 ms hitch during the scripted rifle and music handoff. No general FPS gain, natural campaign completion or handheld acceptance.

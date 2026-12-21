@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev401 · 2026-12-20
+
+Dev401 passed both host test orders, 48 focused tests, the independent archive test, 699 ARM steps and Vita3K installation verification. Updated the dev399 CI assertion for the shared profile reset and passed all 18 script-cost tests locally. Two PSTV runs verified the M13 music handoff and original save hash. Continue with diagnostic writer contention and ambush rendering measurements.
+
 ## Dev400 · 2026-12-20
 
 Dev400 passed 48 focused tests, both host playback orders with original wave byte checks, 699 ARM steps and Vita3K install verification. Two PSTV runs verified the four patrol lines, rifle state and control. One startup starvation on A. The performance ledger separates voice improvements from the stream hitch.

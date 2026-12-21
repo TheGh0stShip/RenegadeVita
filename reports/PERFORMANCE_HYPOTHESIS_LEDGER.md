@@ -1,5 +1,26 @@
 # Performance hypothesis ledger
 
+## Dev411 · M01 aircraft starts and loops
+
+The development checkpoint prepares eight original sounds (536720 bytes)
+and shares flight preparation across level entries. Both fresh PSTV runs
+used all eight sounds and ten cached script requests. The flyover window
+dropped from four reads and two late frames per trial to 0/1 reads and
+one late frame each. Worst 55.183/53.539 ms with no reads on either
+worst frame. Keep the reduction. No general FPS gain established.
+
+| Trial | Intro total ms | Median / p95 / p99 / worst ms | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- |
+| 411 A | 4206 | 25.88 / 75.24 / 132.11 / 448.86 | 1272 / 509 | 83018272 / 4345552 |
+| 411 B | 4208 | 25.80 / 76.74 / 129.61 / 447.82 | 1276 / 544 | 82800200 / 4345552 |
+
+Through 4200 frames, FPS 54.674/54.749, missed budgets 42/39,
+starvation 1/0. Both matched the 480 intro markers, 38 X1C/X1H
+commands and 80 X1A commands by owner. M01 debug re-entry reached
+6120 frames and used eight sounds again. It exercises session teardown,
+leaving death-menu restart untested. No pixel comparison. See
+build/dev411-ci/pstv including m01b/before-jump.log for B.
+
 ## Dev410 · M01 flyover scripts
 
 All 128 authored X1A text members prepared through mounted factories,

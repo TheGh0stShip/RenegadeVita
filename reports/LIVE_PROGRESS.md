@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev411 · 2026-12-21
+
+Dev411 passed 68 focused tests and the engine archive probe. Canonical suite ran 573 (one skip) plus 36 supplemental, reused dev318 integrated validation and completed 699 ARM steps. Vita3K installed and verified without launch. PSTV paired M01 trials and debug replay retained under build/dev411-ci/pstv. Save unchanged. Check exact mesh costs against arithmetic in the ARM binary.
+
 ## Dev410 · 2026-12-20
 
 Dev410 passed 60 focused checks and 699 ARM steps. Vita3K installed and verified. Two PSTV M01 launches reached 4920 frames, each with four flyover window reads versus a median of twelve on dev402–409. Preloading cost 0.78 seconds. Vehicle startup sounds remain on the critical path.

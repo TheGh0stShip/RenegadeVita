@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev411 · 2026-12-21
+
+PSTV dev411 prepared eight aircraft sounds in M01. Both fresh trials used all eight, with one late flyover frame each. The debug replay reloaded the assets in the same process. Death-menu restart, campaign completion, pixels and handheld remain unverified.
+
 ## Dev410 · 2026-12-20
 
 Dev410 M01 PSTV read all ten observed aircraft scripts from RAM in each trial. Matched 80/88 command texts against the installed archives. Flyover window worst frames 77/59 ms. One output starvation in A. Fresh sessions only. No uninterrupted playthrough or handheld test.

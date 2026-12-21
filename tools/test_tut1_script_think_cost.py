@@ -238,8 +238,11 @@ class ScriptCostWatchTests(unittest.TestCase):
     def test_watch_reports_before_the_window_reset(self):
         report = function_body(self.source, 'void Report_Window()')
         call = report.index('if (g_renegade_script_cost_active) Report_Script_Cost_Window();')
-        self.assertLess(call, report.index('g_slots[index].window_us = 0U;'))
-        self.assertLess(call, report.index('g_window_frames = 0U;'))
+        self.assertLess(call, report.index('Clear_Profile_Window();'))
+        reset = function_body(self.source, 'void Clear_Profile_Window()')
+        self.assertIn('for (auto &slot : g_slots)', reset)
+        self.assertIn('slot.window_us = slot.window_calls = slot.worst_frame_us = 0U;', reset)
+        self.assertIn('g_window_frames = g_window_worst_us = g_window_worst_index = 0U;', reset)
 
     def test_watched_scopes_are_original_combat_scopes(self):
         names = self.watched_names()

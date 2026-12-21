@@ -114,13 +114,34 @@ int main()
 		CHECK(bank.Prepare(factory, "blast.wav", 16) && bank.Bytes()==16);
 		CHECK(!bank.Prepare(factory, "BLAST.WAV", 16) && factory.opens==2);
 		CHECK(!bank.Prepare(factory, "other.wav", 16) && factory.returns==3);
+		// M13 snow and M01 concrete reuse storage across level changes.
+		A35WaveBank<9> steps;
+		CHECK(steps.Prepare(factory, "stpsnowr1.wav", 16));
+		auto *old = steps.Get("STPSNOWR1.WAV");
+		steps.Clear();
+		CHECK(!steps.Get("stpsnowr1.wav") && !steps.Hits());
+		factory.source[12] = 'c';
+		for (int i = 1; i <= 7; ++i) {
+			char name[32];
+			snprintf(name, sizeof(name), "stpccw%d.wav", i);
+			CHECK(steps.Prepare(factory, name, 16));
+		}
+		auto *current = steps.Get("STPCCW7.WAV");
+		CHECK(steps.Hits() == 1 && !steps.Get("stpccw8.wav"));
+		char marker;
+		CHECK(old && old->Open() && old->Seek(12, SEEK_SET)==12 && old->Read(&marker,1)==1 && marker=='t');
+		CHECK(current && current->Open() && current->Seek(12, SEEK_SET)==12 &&
+			current->Read(&marker,1)==1 && marker=='c');
+		delete old;
+		delete current;
+		CHECK(factory.returns == 11);
 		factory.source[0]='?';
 		auto *sound = bank.Get("blast.wav");
 		char bytes[4];
 		CHECK(sound && sound->Open() && sound->Read(bytes, 4)==4 && !memcmp(bytes,"RIFF",4));
 		delete sound;
 		bank.Clear();
-		CHECK(!bank.Prepare(factory, "blast.wav", 16) && factory.returns==4);
+		CHECK(!bank.Prepare(factory, "blast.wav", 16) && factory.returns==12);
 		A35OpeningMemberBank<1, false> model;
 		CHECK(!model.Prepare(factory, "test.w3d", 15));
 		CHECK(model.Prepare(factory, "test.w3d", 16));

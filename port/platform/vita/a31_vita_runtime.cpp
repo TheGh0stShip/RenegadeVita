@@ -607,7 +607,8 @@ public:
 	A35EffectWave effect_wave;
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
-	A35WaveBank<9> snow;
+	// Mutually exclusive level-specific surfaces share one bounded bank.
+	A35WaveBank<9> mission_steps;
 #endif
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
 		BaseFactory(base_factory)
@@ -633,7 +634,7 @@ public:
 		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
-		if (auto *image = snow.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = mission_steps.Get(stripped.Peek_Buffer())) return image;
 #endif
 		return BaseFactory->Get_File(stripped);
 	}
@@ -5035,6 +5036,14 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (campaign && (m13 || m01) && sounds && _TheFileFactory)
 			Warm_Footsteps(sounds->steps, label);
+		if (campaign && m01 && sounds && _TheFileFactory &&
+			!Level_Preload_Memory_Floor_Reached()) {
+			// Resolve all available alternatives without invoking Twiddle.
+			// WWAudio still selects the sound at the actual footfall.
+			const char *concrete[] = { "Walk on Concrete Twiddler" };
+			Warm_Surface_Group(sounds->mission_steps, label, "concrete", concrete,
+				32768U, 160U * 1024U, sceKernelGetProcessTimeWide());
+		}
 		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
 			!Level_Preload_Memory_Floor_Reached()) {
 			const uint64_t start = sceKernelGetProcessTimeWide();
@@ -5049,7 +5058,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			const char *impacts[] = { "Flesh_Ricochet_Sounds_Twiddler", "Sand_Ricochet_Sounds_Twiddler" };
 			const char *snow[] = { "Run in Snow Twiddler", "Walk in Snow Twiddler" };
 			Warm_Surface_Group(sounds->blast, label, "impacts", impacts, 32768U, 320U * 1024U, begin);
-			Warm_Surface_Group(sounds->snow, label, "snow", snow, 49152U, 320U * 1024U, begin);
+			Warm_Surface_Group(sounds->mission_steps, label, "snow", snow, 49152U, 320U * 1024U, begin);
 			// Only spend remaining time and blast capacity after the authored
 			// choices. WWAudio still decides when and whether the weapon reloads.
 			if (sceKernelGetProcessTimeWide() - begin < 500000U &&
@@ -7342,7 +7351,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.steps.Clear();
 					audio_file_factory.effect_wave.Clear();
 					audio_file_factory.blast.Clear();
-					audio_file_factory.snow.Clear();
+					audio_file_factory.mission_steps.Clear();
 					Renegade_Miles_Clear_Opening_Stream();
 					factory_list.model.Clear();
 #endif
@@ -8190,7 +8199,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
 					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u snow=%u\n",
-						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.snow.Hits());
+						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.mission_steps.Hits());
+				if (result.frames % 120U == 0 && audio_file_factory.mission_steps.Bytes() &&
+					!stricmp(selected_archive, "M01.mix"))
+					A30_Vita_Log("A4 M01 concrete reads frame=%u requests=%u\n",
+						result.frames, audio_file_factory.mission_steps.Hits());
 #endif
 				if (result.frames % 120U == 0 && audio_file_factory.troops.Bytes())
 					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
@@ -8450,7 +8463,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.steps.Clear();
 				audio_file_factory.effect_wave.Clear();
 				audio_file_factory.blast.Clear();
-				audio_file_factory.snow.Clear();
+				audio_file_factory.mission_steps.Clear();
 				Renegade_Miles_Clear_Opening_Stream();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();

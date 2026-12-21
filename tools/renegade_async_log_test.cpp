@@ -197,6 +197,27 @@ void Test_Batched_Checkpoints()
 	assert(sink.written.substr(720) == "FATAL\n");
 }
 
+void Test_Intro_Hang_Between_Checkpoints()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Configure(Write, Sync, &sink);
+	ring.Mark_Running();
+	std::thread writer([&]() { ring.Run(100U, 100U); });
+	assert(ring.Enqueue("start\n", 6) && ring.Request_Sync());
+	ring.Flush();
+	// No further request or Flush. The producer stalls mid-frame.
+	for (int i = 0; i < 4 * 62 + 1; ++i)
+		assert(ring.Enqueue("phase\n", 6));
+	for (int i = 0; i < 200 && ring.Snapshot().synced != 1500; ++i)
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	const auto s = ring.Snapshot();
+	assert(s.synced == 1500 && !s.drops && !s.failed);
+	ring.Stop();
+	writer.join();
+	assert(sink.written.size() == 1500);
+}
+
 void Test_Checkpoint_Shortens_Pending_Batch()
 {
 	static RenegadeAsyncLogRing ring;
@@ -267,6 +288,7 @@ int main()
 	Test_Sync_Cadence_Is_Bounded();
 	Test_Flush_Without_Writer_Returns();
 	Test_Batched_Checkpoints();
+	Test_Intro_Hang_Between_Checkpoints();
 	Test_Checkpoint_Shortens_Pending_Batch();
 	Test_Session_Cap_Truncates_In_Order();
 	std::puts("Async runtime log ring host contract PASS");

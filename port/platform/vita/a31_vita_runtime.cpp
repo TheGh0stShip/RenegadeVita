@@ -7642,8 +7642,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				/* M01 intro hang locator. The Dev197 PSTV and Vita3K logs stop
 				** inside the X1C_Intro aircraft sequence with no slow-frame record
 				** for the stalled frame. Mark each phase of the first M01 frames
-				** and request writer-side sync. Keep the blocking fallback
-				** when the writer is unavailable. */
+				** and request writer-side sync at the trace boundaries. The
+				** independent writer drains intermediate markers even on a hang.
+				** Avoid a short-deadline sync competing with every asset read. */
 #if !RENEGADE_VITA_M00_DEMO
 				static const char *const kM01IntroPhaseArchive = "M01.mix";
 				const bool m01_intro_phase_trace = result.frames < 120U &&
@@ -7655,7 +7656,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A4 M01 intro phase: frame=%u phase=simulation-begin t_us=%llu\n",
 						result.frames, static_cast<unsigned long long>(simulation_begin));
 #if !RENEGADE_VITA_M00_DEMO
-					if (!Renegade_Runtime_Log_Request_Sync()) A30_Vita_Log_Flush();
+					if (result.frames == 0U && !Renegade_Runtime_Log_Request_Sync())
+						A30_Vita_Log_Flush();
 #endif
 				}
 				const bool was_suspended = combat_mode->Is_Suspended();
@@ -7935,6 +7937,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (m01_intro_phase_trace) {
 					A30_Vita_Log("A4 M01 intro phase: frame=%u phase=audio-end\n",
 						result.frames);
+#if !RENEGADE_VITA_M00_DEMO
+					if (result.frames == 119U && !Renegade_Runtime_Log_Request_Sync())
+						A30_Vita_Log_Flush();
+#endif
 				}
 				/* M13 diagnostic: during cinematic freeze, log the WWAudio listener
 				** against the CombatManager camera at most once per second. */

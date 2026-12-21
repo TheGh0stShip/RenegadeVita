@@ -1,4 +1,63 @@
 {
+  "dev403_20261220": {
+    "candidate": "A3.5-dev403",
+    "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 86,
+    "source_commit": "3c470c88c7fcaf95257297f1c99b76e5c13ffeaa",
+    "m13": {
+      "frames_per_launch": 5160,
+      "control": [
+        3469,
+        3439
+      ],
+      "tank_wave_hits": [
+        1,
+        1
+      ],
+      "worst_frame_us": [
+        343764,
+        526741
+      ],
+      "engine_fps": [
+        46.827,
+        46.222
+      ],
+      "capture_frames": [
+        6502,
+        7051
+      ],
+      "starvations": [
+        0,
+        0
+      ]
+    },
+    "m01": {
+      "frames_per_launch": 4200,
+      "intro_records_each": 480,
+      "x1c_commands_each": 18,
+      "aircraft_wave_hits": [
+        1,
+        1
+      ],
+      "intro_119_intervals_us": [
+        4244879,
+        4257316
+      ]
+    },
+    "save_unchanged": true,
+    "self_sha256": "46e4c46abd16cc6768525b1f78deae4b5897e5321e6a1ee239e7d8c7893d4e49",
+    "elf_sha256": "3d87f9ed784162fd552fe3943581ae14726edadd193c2ed13655ce73a86f6b8a",
+    "vpk_sha256": "53f7eda9b7884ef66ba5f928813ac31efc25cf97d5f89f421a4adf764aacbd3d"
+  },
   "dev402_20261220": {
     "candidate": "A3.5-dev402",
     "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",

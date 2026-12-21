@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev403 · 2026-12-20
+
+Dev403 passed both orders on the host for M13 and M01, 86 focused tests, 699 ARM steps and Vita3K install verification. Four PSTV runs had no observed audio starvation or writer drops through the comparison frames. Both M01 runs matched the recorded intro command sequence. Later thunder cost 633 ms in one. See the performance ledger.
+
 ## Dev402 · 2026-12-20
 
 Dev402 passed 67 focused tests including ASan/UBSan and TSan log checks, 699 ARM steps and Vita3K install verification. Two PSTV M13 and two M01 trials had zero writer drops or failures. M13 B recorded one early starvation. Save unchanged. Keep development batching and continue first-use asset work. See the performance ledger.

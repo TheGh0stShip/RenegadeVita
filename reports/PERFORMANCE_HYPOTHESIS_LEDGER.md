@@ -1,5 +1,47 @@
 # Performance hypothesis ledger
 
+## Dev403 · first-person camera and vehicle effects
+
+Fresh development campaign launches request WeaponView's three camera
+trees and clips without advancing animation state. Both M13 and M01
+host test orders found all three CAMERA bones and matched the requested
+wave to the archive byte for byte. A single extra wave up to 64 KiB
+survives until the first 120-frame checkpoint after use or frame 3600.
+The M01 explosion prototype registers without creating an instance.
+Risks are earlier residency and longer loading. Keep in development.
+
+Stationary PSTV M13 through 5160 frames. Median, p95 and p99 cover the
+last 120 frames. Both builds loaded the same nine shader keys.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 402 A | 46.57 | 210 / 5 | 22.18 / 28.66 / 30.97 | 345.55 | 4.17 / 5.82 | 50101152 / 4520950 |
+| 402 B | 46.43 | 217 / 5 | 22.30 / 28.27 / 29.68 | 344.00 | 4.44 / 5.88 | 52208624 / 4500190 |
+| 403 A | 46.83 | 200 / 3 | 21.95 / 28.42 / 30.05 | 343.76 | 3.73 / 5.42 | 50118992 / 4507402 |
+| 403 B | 46.22 | 200 / 11 | 22.10 / 28.18 / 29.96 | 526.74 | 5.66 / 5.63 | 52267808 / 4507456 |
+
+Camera preparation took 17/27 ms. Both tank sounds were served by 2280.
+Rifle interval 3241–3720 worst frames took 141/160 ms vs 346/152 ms.
+Control returned at 3469/3439, both engineers appeared and rifle rounds
+were 200/100 at 3600. Captures showed desert, rifle and HUD. Matching
+camera transforms, block SSIM 0.936/0.931. Frames 2041–2400 missed
+127/132 budgets. Sampled mesh submission averaged 9.10/8.59 ms including
+5.24/5.02 ms in immediate passes. Combat averaged 9.12/9.89 ms.
+M13 B still stalled reading stpmtlr1.wav, dedman4.wav and engineer 023.
+Defer any general FPS claim.
+
+PSTV M01 preparation took 12.70/12.70 s vs 12.65/12.65 s. Both runs
+registered ag_explosion_1 in 5 ms, served vehicle_explo_air1.wav by
+120 and matched 480 phase markers and 18 logged X1C_Intro commands
+and returns. First 119 intervals took 4.245/4.257 s vs 5.201/4.350 s.
+First 120 median/p95/p99 were 25.46/69.69/124.33 and 25.76/67.83/122.17
+ms. Through 4200 frames both missed 43 budgets. B frame 1845 took
+668 ms including 633 ms loading thunder04.wav. Across all four runs
+no recorded audio starvation or writer drops through measured prefixes.
+No handheld, retail, listening or mission completion acceptance.
+Private evidence in build/dev403-ci/pstv includes effects-4.json,
+ambush-4.json, route-4.json, paired-images.json and m01-repeat-4200.json.
+
 ## Dev402 · group routine diagnostic writes
 
 Retain the one-second sync cadence and 16 KiB pressure threshold. In

@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev403 · 2026-12-20
+
+Dev403 prepared three original first-person camera animations and the two measured intro effects. Both PSTV launches per mission consumed the prepared sound. M01 first 119 intervals took 4.24/4.26 s. M13 had three and eleven frames above 100 ms. No overall smoothness gain established. First-use storage delays remain in both missions. No handheld or mission completion claim.
+
 ## Dev402 · 2026-12-20
 
 Dev402 batched development log writes at the existing sync deadline. Two PSTV M13 trials recorded 107 writes each from frame 120 to 5160 versus 270/275. Worst frames fell to 346/344 ms. Ambush and first-use stalls remain. Both M01 trials matched 18 recorded intro commands. One had a 575 ms explosion hitch. No handheld or mission completion claim.

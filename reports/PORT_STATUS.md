@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev398 · 2026-12-20
+
+Dev398 resolves invariant WW3D shader and texture slots once per pass. Host draw equivalence passed. Two PSTV M13 runs reached control with both engineers and the rifle. No demonstrated FPS gain. The handheld remains untested on this build.
+
 ## Dev397 · 2026-12-20
 
 Dev397 PSTV reduced model loading around M13 rifle selection to 63/62 ms from 176/179 ms. Whole-route FPS varied and a 638 ms stall remains. M01 intro command sequence matched dev393. All 12 early desktop save/reload cases passed. Handheld and full campaign validation remain open.

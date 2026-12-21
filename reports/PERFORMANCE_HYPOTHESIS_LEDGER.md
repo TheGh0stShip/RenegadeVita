@@ -1,5 +1,46 @@
 # Performance hypothesis ledger
 
+## Dev398 · independent shader and texture slots
+
+MeshMatDescClass returns per-pass state for each missing array. Keep
+that slot local to the pass even when other slots vary. Procedural draws
+retain original lookups. For each constant slot, two passes in the host
+fixture queried twice versus at least 440 times with forced arrays. The
+production draw loop matched expanded corners and state across seven
+combinations, rigid and skinned geometry, immediate and array submissions.
+
+PSTV M13 through 5160. Quantiles cover the final 120 frames, worst and
+late totals the prefix. Compare dev397 below.
+
+| Trial | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | --- | --- | --- | --- | --- |
+| A | 213 / 9 | 22.53 / 29.19 / 31.33 | 447.24 | 4.75 / 6.24 | 50421920 / 4513240 |
+| B | 183 / 15 | 23.17 / 29.18 / 33.08 | 542.26 | 7.39 / 5.19 | 52028264 / 4515520 |
+
+Keep the lookup reduction in development. Defer performance acceptance.
+Frames 2041–2400 averaged 5.75/5.23 ms in sampled immediate passes vs
+5.62/5.80 ms on dev397. Estimated time per pass was 170/167 vs 158/174 µs.
+The first 120 frames submitted 1063/1008 meshes vs 1004/1004. Script time
+and workloads vary. Engine FPS 46.25/45.09 vs 47.14/46.23 and frames over
+50 ms 48/59 vs 35/47. Measured reads took 2.21/5.01 s. B frame 2294 spent
+478 ms reading during tank fire. No recorded backend errors, skin failures,
+writer drops or output starvation. Control returned at 3461/3410, with
+both engineers observed and 200/100 rifle rounds at 3600. The two captures
+show desert, HUD and rifle with matching camera transforms against dev397.
+Block SSIM 0.938/0.943. No time alignment, retail or handheld comparison.
+
+A frame 61 spent 441 ms rendering with zero instrumented engine reads
+or seeks. VitaGL separately reported 448.584 ms of program disk time in
+the first sample vs 13.417 ms in B. These are counter deltas and may
+include loading work. No exact frame attribution. Both runs started with
+one vertex and one fragment key. Forced stops before another level load
+or renderer shutdown skip the next key persistence opportunity. Compare
+against a clean shutdown before tuning prewarm or drawing conclusions
+about normal player sessions.
+
+Private evidence under build/dev398-ci/pstv includes summary-4.json,
+mesh-8.json, shader-49.json, render.json, paired-images.json and ambush.json.
+
 ## Dev397 follow-up · M13 ambush frame budget
 
 Replayed the timing logs from ten PSTV runs on dev393–397, two per build.

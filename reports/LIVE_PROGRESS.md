@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev398 · 2026-12-20
+
+Dev398 passed 699 ARM steps, Vita3K install verification and two PSTV M13 opening checks. Both runs had more frames above 50 ms than dev397. The host report now lists VitaGL shader cache deltas separately. See the performance ledger for details.
+
 Dev397 profiling follow-up · The ten PSTV M13 windows at 2161–2280 missed
 612 deadlines. Even free measured reads and seeks leave at least 388 misses
 with other costs unchanged. Rendering accounted for 65.5% of late wall time.

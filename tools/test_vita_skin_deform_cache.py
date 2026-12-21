@@ -113,8 +113,7 @@ class SkinDeformCacheTests(unittest.TestCase):
         # Statistics are unchanged by reuse; the original scratch path remains.
         self.assertEqual(submit.count('++g_statistics.skinned_mesh_submissions;'), 2)
         self.assertIn('} else if (is_skin) {\n\t\tif (!Ensure_Deformed_Skin_Scratch(vertex_count)) {', submit)
-        self.assertIn('mesh.Get_Deformed_Vertices(g_deformed_skin_vertices,\n\t\t\tg_deformed_skin_normals);',
-                      submit)
+        self.assertRegex(submit, r'mesh\.Get_Deformed_Vertices\(g_deformed_skin_vertices,\s+g_deformed_skin_normals\);')
 
     def test_store_predicate_matches_original_material_pass_queueing(self):
         mesh = (ROOT / 'staging/ww3d2/mesh.cpp').read_text(errors='replace')

@@ -282,7 +282,7 @@
     {
       "path": "port/patches/wwphys-a36-scene-cast-counters.patch",
       "stage_directory": "wwphys",
-      "sha256": "f5f35644c07df0fc305da339aefb254a8567756636164355780563d9ac07499d"
+      "sha256": "e64f8bb6a9779df61086d12eaaddf5711c0ea1dcc2a5cf6c110181946f579a88"
     },
     {
       "path": "port/patches/combat-a30-pointer-tokens.patch",
@@ -3610,5 +3610,5 @@
       "sha256": "beaca37e26cc0fa1d97968cab2f781b3bfcebeff3fed5d5656bb5fdbaa88b71d"
     }
   ],
-  "registry_sha256": "7d2f7a10c8cc7682c0812ac854f45c02da49123853a0fcd5892751daca7b9d58"
+  "registry_sha256": "3c1d8a71919ed80e90fb3c51d584426086f1e8566623a95ac77d1a10c0d6c1b7"
 }

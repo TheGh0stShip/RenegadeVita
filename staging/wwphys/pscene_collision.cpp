@@ -47,6 +47,9 @@
 #include "staticphys.h"
 
 #if defined(__vita__)
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_vita_frame_profile.h"
+#endif
 // Vita diagnostics only: scene cast counts by kind (ray, AABox, OBBox) and by
 // path (even = culling systems, odd = cached collision region). The native
 // frame boundary reads them at its 120-frame checkpoint. Results unchanged.
@@ -154,6 +157,9 @@ bool PhysicsSceneClass::Cast_Ray(PhysRayCollisionTestClass & raytest,bool use_co
 	assert(raytest.Result->StartBad == false);
 	raytest.CollidedPhysObj = NULL;
 	RENEGADE_COUNT_PHYS_CAST(0, use_collision_region);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RENEGADE_FRAME_PROFILE("Scene Cast Ray");
+#endif
 
 	/*
 	** Check against physical objects in our vicinity
@@ -208,6 +214,9 @@ bool PhysicsSceneClass::Cast_AABox(PhysAABoxCollisionTestClass & boxtest,bool us
 	WWASSERT(boxtest.Result->StartBad == false);
 	boxtest.CollidedPhysObj = NULL;
 	RENEGADE_COUNT_PHYS_CAST(1, use_collision_region);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RENEGADE_FRAME_PROFILE("Scene Cast AABox");
+#endif
 	
 	/*
 	** Check against physical objects in our vicinity
@@ -261,6 +270,9 @@ bool PhysicsSceneClass::Cast_OBBox(PhysOBBoxCollisionTestClass & boxtest,bool us
 	assert(boxtest.Result->StartBad == false);
 	boxtest.CollidedPhysObj = NULL;
 	RENEGADE_COUNT_PHYS_CAST(2, use_collision_region);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RENEGADE_FRAME_PROFILE("Scene Cast OBBox");
+#endif
 	
 	/*
 	** Check against physical objects in our vicinity

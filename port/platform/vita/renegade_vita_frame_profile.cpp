@@ -338,16 +338,16 @@ void Appendf(char *line, size_t size, size_t &length, const char *format, ...)
 
 // Same window estimates as the report line. A name entered through several
 // pointers (one per translation unit) is summed by string comparison.
-void Report_Script_Cost_Window()
+template<unsigned N>
+void Report_Watched_Window(const char *header, const char *const (&names)[N])
 {
 	char line[1024];
 	size_t length = 0U;
 	line[0] = 0;
-	Appendf(line, sizeof(line), length,
-		"A3.6 script-cost: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
+	Appendf(line, sizeof(line), length, header,
 		g_total_windows, g_window_frames,
 		static_cast<unsigned long long>(g_window_frame_us / g_window_frames));
-	for (const char *watched : kScriptCostScopes) {
+	for (const char *watched : names) {
 		uint64_t window_us = 0U;
 		uint64_t window_calls = 0U;
 		for (unsigned index = 0U; index < kSlots; ++index) {
@@ -364,6 +364,13 @@ void Report_Script_Cost_Window()
 			static_cast<double>(window_calls) / g_window_frames);
 	}
 	A30_Vita_Log("%s\n", line);
+}
+
+void Report_Script_Cost_Window()
+{
+	Report_Watched_Window(
+		"A3.6 script-cost: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
+		kScriptCostScopes);
 }
 
 void Report_Window()
@@ -504,6 +511,18 @@ void Report_Window()
 	}
 	A30_Vita_Log("%s\n", line);
 	if (g_renegade_script_cost_active) Report_Script_Cost_Window();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// These costs can fall outside the top 16 even in a busy scene. The
+	// cache path includes its deformation. Do not sum nested estimates.
+	static const char *const workload[] = {
+		"Scene Cast Ray", "Scene Cast AABox", "Scene Cast OBBox",
+		"Skin Cache Path", "Skin Deform Cached", "Skin Deform Scratch",
+		"Vita Render Immediate Mesh Pass", "Phys3::Timestep"
+	};
+	Report_Watched_Window(
+		"A4 workload: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
+		workload);
+#endif
 
 	for (unsigned index = 0U; index < kSlots; ++index) {
 		g_slots[index].window_us = 0U;

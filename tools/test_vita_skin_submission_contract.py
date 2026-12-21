@@ -13,10 +13,9 @@ class VitaSkinSubmissionContractTests(unittest.TestCase):
         original = (ROOT / "staging/ww3d2/dx8renderer.cpp").read_text(
             encoding="utf-8", errors="replace"
         )
-        self.assertIn(
-            "mesh.Get_Deformed_Vertices(g_deformed_skin_vertices,\n"
-            "\t\t\tg_deformed_skin_normals);",
+        self.assertRegex(
             renderer,
+            r"mesh\.Get_Deformed_Vertices\(g_deformed_skin_vertices,\s+g_deformed_skin_normals\);",
         )
         self.assertIn("if (is_skin) original_world_transform.Make_Identity();", renderer)
         self.assertIn("vertices = g_deformed_skin_vertices;", renderer)

@@ -96,7 +96,17 @@ def gameplay_pressure(text, budgets):
     combat, draws, rolling = window_workloads(text)
     controls = []
     scopes = {}
+    workload = {}
     for line in text.splitlines():
+        detail = re.fullmatch(r"A4 workload: version=1 window=(\d+) frames=120 avg_frame_us=\d+ "
+                              r"inclusive=1 avg_us/calls_per_frame: (.+)", line)
+        if detail:
+            entries = re.findall(r"(\S+?)=(\d+)/(\d+\.\d+)", detail[2])
+            if len(entries) != 8 or len({name for name, _, _ in entries}) != 8:
+                raise ValueError("Incomplete workload scope report")
+            workload[int(detail[1])] = {
+                name: dict(avg_us=int(us), calls_per_frame=float(calls))
+                for name, us, calls in entries}
         actor = re.match(r"A4 M13 actor snapshot: frame=(\d+) .*? soldiers=(\d+) vehicles=(\d+) cinematic_freeze=([01])", line)
         if actor:
             frame, soldiers, vehicles, frozen = map(int, actor.groups())
@@ -126,6 +136,7 @@ def gameplay_pressure(text, budgets):
                          actors_at_end=snapshots.get(end),
                          combat=combat.get(end), render_counts=draws.get(end),
                          frame_percentiles_us=rolling.get(end),
+                         inclusive_workload_estimates=workload.get(i),
                          last_observed_state=next((dict(frame=f, **s) for f, s in reversed(controls)
                                                    if f <= end), None),
                          inclusive_scopes=scopes.get(i)))

@@ -212,6 +212,9 @@ bool Fetch_Cached_Deformed_Skin(MeshClass &mesh, MeshModelClass *model,
 	const Vector3 *&vertices, const Vector3 *&normals)
 {
 	if (!g_skin_deform_cache_enabled) return false;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RENEGADE_FRAME_PROFILE("Skin Cache Path");
+#endif
 	const RenderObjClass *container = mesh.Get_Container();
 	const HTreeClass *htree = container != NULL ? container->Get_HTree() : NULL;
 	if (htree == NULL) return false;
@@ -232,7 +235,12 @@ bool Fetch_Cached_Deformed_Skin(MeshClass &mesh, MeshModelClass *model,
 		&deformed_vertices, &deformed_normals)) {
 		return false;
 	}
-	mesh.Get_Deformed_Vertices(deformed_vertices, deformed_normals);
+	{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		RENEGADE_FRAME_PROFILE("Skin Deform Cached");
+#endif
+		mesh.Get_Deformed_Vertices(deformed_vertices, deformed_normals);
+	}
 	g_skin_deform_cache.Commit(model->Get_Vertex_Bone_Links(), vertex_count,
 		htree->Num_Pivots(), transform_at);
 	vertices = deformed_vertices;
@@ -5415,8 +5423,13 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		** through its owning HTree before drawing it with an identity world
 		** transform. Preserve that ownership here; model-space source vertices
 		** are not a renderable substitute for animated character geometry. */
-		mesh.Get_Deformed_Vertices(g_deformed_skin_vertices,
-			g_deformed_skin_normals);
+		{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			RENEGADE_FRAME_PROFILE("Skin Deform Scratch");
+#endif
+			mesh.Get_Deformed_Vertices(g_deformed_skin_vertices,
+				g_deformed_skin_normals);
+		}
 		vertices = g_deformed_skin_vertices;
 		normals = g_deformed_skin_normals;
 		++g_statistics.skinned_mesh_submissions;

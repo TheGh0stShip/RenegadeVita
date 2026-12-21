@@ -223,10 +223,25 @@ int main(int argc, char **argv)
             RENEGADE_FRAME_PROFILE(kHotName);
             Work(3);
         }
+        {
+            RENEGADE_FRAME_PROFILE("Scene Cast AABox");
+            Work(17);
+        }
+        {
+            RENEGADE_FRAME_PROFILE("Skin Cache Path");
+            Work(5);
+            RENEGADE_FRAME_PROFILE("Skin Deform Cached");
+            Work(11);
+        }
         Renegade_Frame_Profile_End_Frame(static_cast<uint32_t>(g_now - frame_begin));
     }
     const std::string constant = Last_Line("A3.6 frame-profile: version=2");
     assert(static_cast<unsigned>(Scope_Avg(constant, "Hot_Per_Object")) == 1500U);
+    const std::string detail = Last_Line("A4 workload: version=1");
+    assert(detail.find("Scene_Cast_AABox=17/1.0") != std::string::npos);
+    assert(detail.find("Skin_Cache_Path=16/1.0") != std::string::npos);
+    assert(detail.find("Skin_Deform_Cached=11/1.0") != std::string::npos);
+    assert(detail.find("Skin_Deform_Scratch=0/0.0") != std::string::npos);
 
     // Scopes recorded outside a frame (loading, pause) are discarded.
     {
@@ -377,6 +392,7 @@ class FrameProfileHostTests(unittest.TestCase):
         from tools.frame_budget_report import gameplay_pressure
         log = """A3.5 mission progress: frame=0 star/control=1/0 objectives=0
 A4 M13 actor snapshot: frame=120 star=(1,2,3) soldiers=6 vehicles=2 cinematic_freeze=1
+A4 workload: version=1 window=0 frames=120 avg_frame_us=33333 inclusive=1 avg_us/calls_per_frame: Scene_Cast_Ray=10/2.0 Scene_Cast_AABox=70/4.0 Scene_Cast_OBBox=0/0.0 Skin_Cache_Path=15/1.0 Skin_Deform_Cached=13/1.0 Skin_Deform_Scratch=50/4.0 Vita_Render_Immediate_Mesh_Pass=120/3.0 Phys3::Timestep=80/7.0
 A3.6 frame-profile: version=2 window=0 frames=120 top avg_us/calls_per_frame: Mesh=1234/10.0 Mesh=117/1.0
 A3.5 mission progress: frame=130 star/control=1/1 objectives=1
 A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
@@ -390,6 +406,10 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
         self.assertEqual(rows[1]["last_observed_state"]["objectives"], 1)
         self.assertIsNone(rows[1]["actors_at_end"])
         self.assertIsNone(rows[1]["inclusive_scopes"])
+        self.assertEqual(rows[0]["inclusive_workload_estimates"]["Scene_Cast_AABox"]["avg_us"], 70)
+        self.assertIsNone(rows[1]["inclusive_workload_estimates"])
+        with self.assertRaises(ValueError):
+            gameplay_pressure(log.replace(" Phys3::Timestep=80/7.0", ""), {})
 
     def test_intro_order_and_percentiles(self):
         from tools.frame_budget_report import intro_phases

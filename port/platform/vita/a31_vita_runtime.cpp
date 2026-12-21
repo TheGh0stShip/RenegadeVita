@@ -607,6 +607,7 @@ public:
 	A35EffectWave effect_wave;
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
+	A35ExplosionWaves explosions;
 	// Mutually exclusive level-specific surfaces share one bounded bank.
 	A35WaveBank<9> mission_steps;
 #endif
@@ -634,6 +635,7 @@ public:
 		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = explosions.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = mission_steps.Get(stripped.Peek_Buffer())) return image;
 #endif
 		return BaseFactory->Get_File(stripped);
@@ -4479,8 +4481,9 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 // Resolve the observed groups without calling Twiddle. WWAudio still selects
 // the actual sound when the original surface event occurs.
-template<unsigned Capacity, size_t N>
-static void Warm_Surface_Group(A35WaveBank<Capacity> &bank, const char *label,
+template<unsigned Capacity, unsigned MemberLimit, unsigned TotalLimit, size_t N>
+static void Warm_Surface_Group(A35OpeningMemberBank<Capacity, true, MemberLimit, TotalLimit> &bank,
+	const char *label,
 	const char *category, const char *const (&groups)[N], unsigned max_member,
 	unsigned budget, uint64_t start)
 {
@@ -5043,6 +5046,11 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			const char *concrete[] = { "Walk on Concrete Twiddler" };
 			Warm_Surface_Group(sounds->mission_steps, label, "concrete", concrete,
 				32768U, 160U * 1024U, sceKernelGetProcessTimeWide());
+			// Keep all choices for later encounters. A miss still uses the
+			// normal archive path, including on memory or deadline pressure.
+			const char *explosions[] = { "Medium Explosion Sounds Twiddler" };
+			Warm_Surface_Group(sounds->explosions, label, "explosions", explosions,
+				192U * 1024U, A35ExplosionLimit, sceKernelGetProcessTimeWide());
 		}
 		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
 			!Level_Preload_Memory_Floor_Reached()) {
@@ -7351,6 +7359,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.steps.Clear();
 					audio_file_factory.effect_wave.Clear();
 					audio_file_factory.blast.Clear();
+					audio_file_factory.explosions.Clear();
 					audio_file_factory.mission_steps.Clear();
 					Renegade_Miles_Clear_Opening_Stream();
 					factory_list.model.Clear();
@@ -8200,6 +8209,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
 					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u snow=%u\n",
 						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.mission_steps.Hits());
+				if (result.frames % 120U == 0 && audio_file_factory.explosions.Bytes())
+					A30_Vita_Log("A4 M01 explosion reads frame=%u requests=%u\n",
+						result.frames, audio_file_factory.explosions.Hits());
 				if (result.frames % 120U == 0 && audio_file_factory.mission_steps.Bytes() &&
 					!stricmp(selected_archive, "M01.mix"))
 					A30_Vita_Log("A4 M01 concrete reads frame=%u requests=%u\n",
@@ -8463,6 +8475,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.steps.Clear();
 				audio_file_factory.effect_wave.Clear();
 				audio_file_factory.blast.Clear();
+				audio_file_factory.explosions.Clear();
 				audio_file_factory.mission_steps.Clear();
 				Renegade_Miles_Clear_Opening_Stream();
 #endif

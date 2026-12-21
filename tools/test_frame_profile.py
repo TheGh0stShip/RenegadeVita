@@ -223,6 +223,14 @@ int main(int argc, char **argv)
             RENEGADE_FRAME_PROFILE(kHotName);
             Work(3);
         }
+        for (unsigned i = 0; i < 10; ++i) {
+            RENEGADE_FRAME_PROFILE("Vita Render Submit Mesh");
+            Work(2);
+            {
+                RENEGADE_FRAME_PROFILE("Vita Render Immediate Mesh Pass");
+                Work(i + 1);
+            }
+        }
         {
             RENEGADE_FRAME_PROFILE("Scene Cast AABox");
             Work(17);
@@ -238,6 +246,9 @@ int main(int argc, char **argv)
     const std::string constant = Last_Line("A3.6 frame-profile: version=2");
     assert(static_cast<unsigned>(Scope_Avg(constant, "Hot_Per_Object")) == 1500U);
     const std::string detail = Last_Line("A4 workload: version=1");
+    const auto mesh = Last_Line("A4 mesh-exact v1:");
+    assert(Field(mesh,"submit_us")==9000 && Field(mesh,"immediate_us")==6600);
+    assert(Field(mesh,"submit_calls")==1200 && Field(mesh,"immediate_calls")==1200);
     assert(detail.find("Scene_Cast_AABox=17/1.0") != std::string::npos);
     assert(detail.find("Skin_Cache_Path=16/1.0") != std::string::npos);
     assert(detail.find("Skin_Deform_Cached=11/1.0") != std::string::npos);

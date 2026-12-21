@@ -48,6 +48,9 @@ struct ProfileSlot {
 	uint32_t frame_samples;
 	uint32_t worst_frame_us;   // this scope's share of the window's worst frame
 	bool touched;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	unsigned char mesh_kind;
+#endif
 };
 
 ProfileSlot g_slots[kSlots];
@@ -302,6 +305,11 @@ ProfileSlot *Find_Slot(const char *name)
 			// Keep a few slots free so lookups always terminate quickly.
 			if (g_used_slots >= kSlots - 8U) return NULL;
 			slot.name = name;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			// Independent sampling of nested scopes can invert their costs.
+			slot.mesh_kind = !strcmp(name, "Vita Render Submit Mesh") ? 1 :
+				!strcmp(name, "Vita Render Immediate Mesh Pass") ? 2 : 0;
+#endif
 			++g_used_slots;
 			return &slot;
 		}
@@ -531,6 +539,16 @@ void Report_Window()
 	Report_Watched_Window(
 		"A4 workload: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
 		workload);
+	unsigned long long us[3] = {};
+	unsigned calls[3] = {};
+	for (const auto &slot : g_slots) {
+		if (!slot.mesh_kind) continue;
+		us[slot.mesh_kind] += slot.window_us;
+		calls[slot.mesh_kind] += slot.window_calls;
+	}
+	if (calls[1] || calls[2])
+		A30_Vita_Log("A4 mesh-exact v1: window=%u submit_us=%llu submit_calls=%u immediate_us=%llu immediate_calls=%u\n",
+			g_total_windows, us[1], calls[1], us[2], calls[2]);
 #endif
 
 	Clear_Profile_Window();
@@ -651,7 +669,12 @@ uint64_t Renegade_Frame_Profile_Begin(const char *name)
 	if (++slot->frame_calls > kExactCallsPerFrame) {
 		// LCG; its top bits decide, so 1 in 2^kSampleShift entries is timed.
 		g_sample_state = g_sample_state * 1664525U + 1013904223U;
-		if ((g_sample_state >> (32U - kSampleShift)) != 0U) return 0U;
+		const bool skip = (g_sample_state >> (32U - kSampleShift)) != 0U;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (skip && !slot->mesh_kind) return 0U;
+#else
+		if (skip) return 0U;
+#endif
 		flags = kTokenSampled;
 	}
 	++g_frame_timed;

@@ -115,6 +115,9 @@ public:
 template<unsigned Capacity>
 using A35WaveBank = A35OpeningMemberBank<Capacity, true>;
 using A35OpeningStreams = A35WaveBank<6>;
+// Four authored medium explosion variants share this limit on M01.
+constexpr unsigned A35ExplosionLimit = 704U * 1024U;
+using A35ExplosionWaves = A35OpeningMemberBank<4, true, 192U * 1024U, A35ExplosionLimit>;
 // Only one of these first-use effects is prepared per level.
 constexpr unsigned A35EffectLimit = 64U * 1024U;
 using A35EffectWave = A35OpeningMemberBank<1, true, A35EffectLimit, A35EffectLimit>;

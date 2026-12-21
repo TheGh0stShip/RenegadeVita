@@ -95,6 +95,26 @@ void Write_Chunks(FileClass &file, unsigned seed)
 int main()
 {
 	{
+		A35ExplosionWaves bank;
+		const unsigned sizes[] = {185830, 168056, 190886, 154776};
+		for (unsigned i = 0; i < 4; ++i) {
+			auto *data = static_cast<unsigned char *>(calloc(sizes[i], 1));
+			CHECK(data);
+			memcpy(data, "RIFF1234WAVE", 12);
+			data[sizes[i]-1] = i + 1;
+			char name[32];
+			snprintf(name, sizeof(name), "blast%u.wav", i);
+			CHECK(bank.Remember(name, data, sizes[i]) && !data);
+		}
+		CHECK(bank.Bytes() == 699548 && !bank.Get("missing.wav"));
+		auto *last = bank.Get("BLAST3.wav");
+		CHECK(last && last->Open() && last->Size() == 154776);
+		bank.Clear();
+		unsigned char marker = 0;
+		CHECK(last->Seek(154775, SEEK_SET) == 154775 && last->Read(&marker, 1) == 1 && marker == 4);
+		delete last;
+	}
+	{
 		struct Factory {
 			char source[17] = "RIFF1234WAVEtest";
 			int opens = 0, returns = 0;

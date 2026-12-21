@@ -313,6 +313,7 @@ int main(int argc, char **argv)
                 RenegadeIOActivity sync(RenegadeIO::Sync);
                 RenegadeIOActivity read(RenegadeIO::Positional, 4096);
                 { RenegadeIOActivity write(RenegadeIO::Write); }
+                { RenegadeIOActivity flight(RenegadeIO::Flight); }
                 g_thread_id = main_thread_id + 1;
                 { RenegadeIOActivity worker(RenegadeIO::Read, 100); }
                 g_thread_id = main_thread_id;
@@ -327,8 +328,8 @@ int main(int argc, char **argv)
         Renegade_Frame_Profile_End_Frame(frame==3 ? 50000 : 1000);
     }
     const auto sound=Last_Line("A4 sound-load v2:");
-    const auto io=Last_Line("A4 io v1:");
-    assert(Field(io,"mask")==13 && Field(io,"peak_frame")==484 && Field(io,"calls")==2);
+    const auto io=Last_Line("A4 io v2:");
+    assert(Field(io,"mask")==29 && Field(io,"flight")==1 && Field(io,"peak_frame")==484 && Field(io,"calls")==2);
     assert(Field(io,"slow")==1 && Field(io,"alone")==0 && Field(io,"positional")==1);
     puts(io.c_str());
     puts(Last_Line("A4 seek v1:").c_str());
@@ -371,8 +372,8 @@ int main(int argc, char **argv)
     const auto replay=Last_Line("A4 budget v1:");
     assert(Field(replay,"window")==0 && Field(replay,"over_33333")==0);
     assert(Field(replay,"gaps")==119 && Field(replay,"peak_gap_us")==1000);
-    assert(Field(Last_Line("A4 io v1:"),"calls")==1);
-    assert(Field(Last_Line("A4 io v1:"),"peak_frame")==1);
+    assert(Field(Last_Line("A4 io v2:"),"calls")==1);
+    assert(Field(Last_Line("A4 io v2:"),"peak_frame")==1);
     assert(Field(Last_Line("A3.6 frame-profile: version=2"),"worst_frame_us")==1000);
     // Disabled again: no clock read per scope.
     g_renegade_frame_profile_active = false;
@@ -654,15 +655,24 @@ int main() {
             self.assertEqual(spike["w3d_load_us"], 117)
             self.assertEqual(spike["w3d_largest_member"], "tank_hull.w3d")
             no_reads = summarize("\n".join(line for line in result.stdout.splitlines()
-                                           if "A4 io v1:" not in line))
+                                           if "A4 io v2:" not in line))
             unmeasured = no_reads["late_window_worst_frames"]
             self.assertEqual(unmeasured["with_read_timing"], 0)
             self.assertIsNone(unmeasured["by_duration"][0]["excess_without_reads_us"])
             with self.assertRaises(ValueError):
                 summarize(result.stdout.replace("worst_read_us=40041", "worst_read_us=60000"))
-            self.assertEqual(reads["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync"])
+            self.assertEqual(reads["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync", "flight"])
+            self.assertEqual(reads["totals"]["flight"], 1)
+            legacy = result.stdout.replace("A4 io v2:", "A4 io v1:").replace(" flight=1", "").replace("mask=29", "mask=13")
+            old = summarize(legacy)["game_thread_reads"]
+            self.assertNotIn("flight", old["totals"])
+            self.assertEqual(old["window_peaks"][0]["peak_overlap"], ["worker", "writer", "sync"])
             with self.assertRaises(ValueError):
-                summarize(result.stdout.replace("mask=13 ", "mask=16 "))
+                summarize(legacy.replace("mask=13 ", "mask=16 "))
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace(" flight=1", ""))
+            with self.assertRaises(ValueError):
+                summarize(result.stdout.replace("mask=29 ", "mask=32 "))
             self.assertIsNone(data["archive_streams_at_end"])
             first = result.stdout.replace("window=4 ", "window=0 ").replace("peak_frame=484 ", "peak_frame=4 ")
             first += "\nA3.6 load-io: frame=120 mask=3 archive_streams=hit/miss/reject:3/2/1\n"

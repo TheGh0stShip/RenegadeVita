@@ -7,6 +7,26 @@ from tools.validate_campaign_flight_bundle import BundleError, validate_bundle
 
 
 class CampaignFlightBundleTests(unittest.TestCase):
+    def test_wrapped_checkpoint_needs_independent_end_and_contiguous_rows(self):
+        summary = self.root / "campaign-flight-summary.json"
+        data = json.loads(summary.read_text())
+        data.update(schema=1, reason="checkpoint", archive="M01.mix", frames_recorded=4096)
+        summary.write_text(json.dumps(data))
+        csv = self.root / "campaign-flight-frames.csv"
+        csv.write_text("candidate,archive,frame,monotonic_us,frame_us,render_us,simulation_us\n" +
+                       "".join(f"A3.5-dev188,M01.mix,{i},{i*100},{99999 if i==105 else 20000},12000,7000\n"
+                               for i in range(105, 5041)))
+        with self.assertRaises(BundleError):
+            validate_bundle(self.root)
+        report = validate_bundle(self.root, checkpoint_end=5040)
+        self.assertEqual((report["csv_frames"], report["frames"], report["first_frame"],
+                          report["frame_us"]["max"]), (4936, 4096, 945, 20000))
+        with self.assertRaises(BundleError):
+            validate_bundle(self.root, checkpoint_end=5041)
+        csv.write_text("".join(csv.read_text().splitlines(True)[:5] + csv.read_text().splitlines(True)[6:]))
+        with self.assertRaises(BundleError):
+            validate_bundle(self.root, checkpoint_end=5040)
+
     def test_export_uses_ring_sequence_not_frame_as_identity(self):
         source = Path(__file__).resolve().parents[1] / 'port/developer/a35_campaign_flight_recorder.cpp'
         body = source.read_text().split('void Write_Events(', 1)[1].split('void Write_Frames', 1)[0]

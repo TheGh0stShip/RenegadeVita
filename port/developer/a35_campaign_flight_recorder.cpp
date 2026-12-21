@@ -1,5 +1,8 @@
 #include "a35_campaign_flight_recorder.h"
 #include "a35_script_lookup_telemetry.h"
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_io_activity.h"
+#endif
 
 #include <errno.h>
 #include <stddef.h>
@@ -220,7 +223,20 @@ FILE *Open_Flight_File(const char *path, bool append)
 		if (remove(path) != 0 && errno != ENOENT) return NULL;
 #endif
 	}
-	return fopen(path, append ? "ab" : "wb");
+	FILE *file = fopen(path, append ? "ab" : "wb");
+	// One file at a time. Final snapshots wait for the sole worker to
+	// close its last file. Group CSV rows and JSON fragments into larger
+	// writes without changing the flush schedule or the ring contents.
+	static char buffer[32U * 1024U];
+	if (file) (void)setvbuf(file, buffer, _IOFBF, sizeof(buffer));
+	return file;
+}
+
+bool Close_Flight_File(FILE *file)
+{
+	// A previous buffer flush may have failed even if the final close succeeds.
+	const bool written = ferror(file) == 0;
+	return fclose(file) == 0 && written;
 }
 
 void Json_String(FILE *file, const char *text)
@@ -544,6 +560,10 @@ void Write_Lookups(FlightRecorder &r, FILE *file)
 
 bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 {
+#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// Includes formatting, open and close time as well as card writes.
+	RenegadeIOActivity flight(RenegadeIO::Flight);
+#endif
 	const bool full_snapshot = reason != NULL &&
 		(strcmp(reason, "shutdown") == 0 ||
 		 strcmp(reason, "pre-clean-exit") == 0 ||
@@ -572,23 +592,25 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 	const uint64_t event_start = replace_events ?
 		Ring_First_Sequence(r.event_sequence, kFlightEventCapacity) :
 		r.persisted_event_sequence;
-	if (Build_Path(path, sizeof(path), "campaign-flight-events.jsonl")) {
+	if ((replace_events || event_start != r.event_sequence) &&
+		Build_Path(path, sizeof(path), "campaign-flight-events.jsonl")) {
 		FILE *file = Open_Flight_File(path, !replace_events);
 		if (file != NULL) {
 			Write_Events(r, file, event_start, r.event_sequence);
-			ok = fclose(file) == 0 && ok;
+			ok = Close_Flight_File(file) && ok;
 			if (ok) r.persisted_event_sequence =
 				r.event_sequence;
 		} else {
 			ok = false;
 		}
 	}
-	if (Build_Path(path, sizeof(path), "campaign-flight-frames.csv")) {
+	if ((replace_frames || frame_start != r.frame_sequence) &&
+		Build_Path(path, sizeof(path), "campaign-flight-frames.csv")) {
 		FILE *file = Open_Flight_File(path, !replace_frames);
 		if (file != NULL) {
 			if (replace_frames) Write_Frames_Header(file);
 			Write_Frames(r, file, frame_start, r.frame_sequence);
-			ok = fclose(file) == 0 && ok;
+			ok = Close_Flight_File(file) && ok;
 			if (ok) r.persisted_frame_sequence =
 				r.frame_sequence;
 		} else {
@@ -605,7 +627,7 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 						kFlightLogCapacity) :
 					r.persisted_log_sequence;
 				Write_Log_Tail(r, file, log_start, r.log_sequence);
-				ok = fclose(file) == 0 && ok;
+				ok = Close_Flight_File(file) && ok;
 				if (ok) r.persisted_log_sequence =
 					r.log_sequence;
 			} else {
@@ -653,7 +675,7 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 			Write_Mission(r, file);
 			Write_Lookups(r, file);
 			fputs("\n}\n", file);
-			ok = fclose(file) == 0 && ok;
+			ok = Close_Flight_File(file) && ok;
 		} else {
 			ok = false;
 		}

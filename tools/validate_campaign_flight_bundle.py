@@ -22,7 +22,8 @@ def read_json(path: Path):
         raise BundleError(f"{path.name}: invalid JSON: {error}") from error
 
 
-def validate_bundle(root: Path, expected_candidate: str | None = None) -> dict:
+def validate_bundle(root: Path, expected_candidate: str | None = None,
+                    *, checkpoint_end: int | None = None) -> dict:
     summary_path = root / "campaign-flight-summary.json"
     frames_path = root / "campaign-flight-frames.csv"
     events_path = root / "campaign-flight-events.jsonl"
@@ -44,7 +45,18 @@ def validate_bundle(root: Path, expected_candidate: str | None = None) -> dict:
         raise BundleError(f"{frames_path.name}: {error}") from error
     if not rows:
         raise BundleError("frame sidecar is empty")
-    if summary.get("frames_recorded") != len(rows):
+    if checkpoint_end is not None:
+        # Write_Flight_Files replaces the CSV at each ring boundary, then
+        # appends until the next wrap. Require an independent runtime frame.
+        capacity = 4096
+        if (summary.get("reason") != "checkpoint" or summary.get("schema") != 1
+                or summary.get("frames_recorded") != capacity
+                or not capacity <= len(rows) < 2 * capacity
+                or checkpoint_end < len(rows)
+                or any(row.get("archive") != summary.get("archive") or not row.get("archive")
+                       for row in rows)):
+            raise BundleError("invalid rolling checkpoint metadata")
+    elif summary.get("frames_recorded") != len(rows):
         raise BundleError(
             f"summary says {summary.get('frames_recorded')} frames, sidecar has {len(rows)}"
         )
@@ -71,6 +83,11 @@ def validate_bundle(root: Path, expected_candidate: str | None = None) -> dict:
         raise BundleError("frame numbers are not strictly increasing")
     if any(later <= earlier for earlier, later in zip(monotonic, monotonic[1:])):
         raise BundleError("frame monotonic timestamps are not strictly increasing")
+    if checkpoint_end is not None:
+        if frame_ids != list(range(checkpoint_end - len(rows) + 1, checkpoint_end + 1)):
+            raise BundleError("checkpoint frames do not match runtime interval")
+        for values in (frame_ids, frame_times, render_times, simulation_times):
+            del values[:-capacity]
 
     event_count = 0
     sequence_mode, last_event_sequence = None, None
@@ -125,7 +142,8 @@ def validate_bundle(root: Path, expected_candidate: str | None = None) -> dict:
 
     return {
         "candidate": candidate,
-        "frames": len(rows),
+        "frames": len(frame_ids),
+        **({"csv_frames": len(rows)} if checkpoint_end is not None else {}),
         "events": event_count,
         "frame_us": {
             "median": int(statistics.median(frame_times)),
@@ -144,9 +162,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path)
     parser.add_argument("--candidate")
+    parser.add_argument("--checkpoint-end", type=int,
+                        help="Last frame confirmed by the runtime log for a wrapped checkpoint")
     args = parser.parse_args()
     try:
-        result = validate_bundle(args.bundle, args.candidate)
+        result = validate_bundle(args.bundle, args.candidate, checkpoint_end=args.checkpoint_end)
     except BundleError as error:
         print(f"flight bundle rejected: {error}", file=sys.stderr)
         return 2

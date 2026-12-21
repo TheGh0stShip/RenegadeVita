@@ -298,6 +298,7 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
             continue
         kind = next((table for tag, table in (
             ("A4 io v1:", reads),
+            ("A4 io v2:", reads),
             ("A4 seek v1:", seeks),
             ("A4 w3d-load v1:", w3d),
             ("A4 budget v1:", budgets), ("A4 sound-load v1:", sounds),
@@ -313,6 +314,8 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
             continue
         if key in kind:
             raise ValueError("Select one launch before comparing windows")
+        if kind is reads and ("flight" in values) != ("A4 io v2:" in line):
+            raise ValueError("Flight recorder activity does not match I/O telemetry version")
         if kind is w3d:
             values["name"] = filename
             values["worst_member"] = prefix.split(" worst_member=")[1]
@@ -365,11 +368,12 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
             b["seek_us"] = q["worst_seek_us"]
         if i in reads:
             r = reads[i]
-            lanes = ("worker", "stream", "writer", "sync")
+            lanes = ("worker", "stream", "writer", "sync") + (("flight",) if "flight" in r else ())
+            mask_limit = 1 << len(lanes)
             shared = r["slow"] - r["alone"]
             if (not i*120 < r["peak_frame"] <= (i+1)*120
                     or r["peak_us"] > min(f["worst_frame_us"], r["total_us"])
-                    or r["mask"] > 15 or r["pread"] > 1 or not r["calls"]
+                    or r["mask"] >= mask_limit or r["pread"] > 1 or not r["calls"]
                     or r["positional"] > r["calls"] or r["slow"] > r["calls"]
                     or not r["alone_us"] <= r["slow_us"] <= r["total_us"]
                     or (r["peak_us"] > 33333) != bool(r["slow"])
@@ -380,7 +384,7 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
             r["peak_overlap"] = [k for bit, k in enumerate(lanes) if r["mask"] & (1 << bit)]
             if "worst_read_us" in r:
                 if (r["worst_read_us"] > min(f["worst_frame_us"], r["total_us"])
-                        or r["worst_calls"] > r["calls"] or r["worst_mask"] > 15
+                        or r["worst_calls"] > r["calls"] or r["worst_mask"] >= mask_limit
                         or r["worst_peak_us"] > min(r["peak_us"], r["worst_read_us"])):
                     raise ValueError(f"Inconsistent worst-frame reads in window {i}")
                 b["read_us"] = r["worst_read_us"]
@@ -539,7 +543,8 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
         "game_thread_reads": {
             "totals": {key: sum(r[key] for r in reads.values()) for key in
                        ("calls", "positional", "total_us", "slow", "slow_us",
-                        "alone", "alone_us", "worker", "stream", "writer", "sync")},
+                        "alone", "alone_us", "worker", "stream", "writer", "sync")
+                       + (("flight",) if all("flight" in r for r in reads.values()) else ())},
             "window_peaks": sorted(reads.values(), key=lambda r: -r["peak_us"]),
         } if reads else None,
         "sound_loads": sum(s["calls"] for s in sounds.values()),

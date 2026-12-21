@@ -77,9 +77,9 @@ uint32_t g_total_windows = 0U;
 // atomic per lane even between frames so already-running jobs are visible.
 // Low byte is the active count, upper 24 bits count starts modulo 2^24.
 std::atomic<int> g_read_owner{-1};
-std::atomic<unsigned> g_activity[4]{};
+std::atomic<unsigned> g_activity[RenegadeIOLanes]{};
 struct ReadStats {
-	unsigned calls, positional, slow, alone, overlap[4];
+	unsigned calls, positional, slow, alone, overlap[RenegadeIOLanes];
 	unsigned peak_us, bytes, mask, frame, pread;
 	uint64_t total_us, slow_us, alone_us;
 } g_reads{}, g_read_window{}, g_worst_reads{};
@@ -115,7 +115,7 @@ void Commit_Reads()
 	w.slow_us += r.slow_us;
 	w.alone += r.alone;
 	w.alone_us += r.alone_us;
-	for (unsigned i = 0; i < 4; ++i) w.overlap[i] += r.overlap[i];
+	for (unsigned i = 0; i < RenegadeIOLanes; ++i) w.overlap[i] += r.overlap[i];
 }
 #endif
 
@@ -387,11 +387,11 @@ void Report_Window()
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (g_read_window.calls) {
 		const auto &r = g_read_window;
-		A30_Vita_Log("A4 io v1: window=%u calls=%u positional=%u total_us=%llu slow=%u slow_us=%llu alone=%u alone_us=%llu worker=%u stream=%u writer=%u sync=%u peak_frame=%u peak_us=%u requested=%u mask=%u pread=%u worst_calls=%u worst_read_us=%llu worst_peak_us=%u worst_mask=%u\n",
+		A30_Vita_Log("A4 io v2: window=%u calls=%u positional=%u total_us=%llu slow=%u slow_us=%llu alone=%u alone_us=%llu worker=%u stream=%u writer=%u sync=%u flight=%u peak_frame=%u peak_us=%u requested=%u mask=%u pread=%u worst_calls=%u worst_read_us=%llu worst_peak_us=%u worst_mask=%u\n",
 			g_total_windows, r.calls, r.positional, static_cast<unsigned long long>(r.total_us),
 			r.slow, static_cast<unsigned long long>(r.slow_us), r.alone,
 			static_cast<unsigned long long>(r.alone_us), r.overlap[0], r.overlap[1],
-			r.overlap[2], r.overlap[3], r.frame, r.peak_us, r.bytes, r.mask, r.pread,
+			r.overlap[2], r.overlap[3], r.overlap[4], r.frame, r.peak_us, r.bytes, r.mask, r.pread,
 			g_worst_reads.calls, static_cast<unsigned long long>(g_worst_reads.total_us),
 			g_worst_reads.peak_us, g_worst_reads.mask);
 		g_read_window = {};
@@ -599,7 +599,7 @@ RenegadeIOActivity::RenegadeIOActivity(RenegadeIO op, uint32_t bytes)
 {
 	if (kind == RenegadeIO::Read || kind == RenegadeIO::Positional) {
 		if (sceKernelGetThreadId() == g_read_owner.load()) {
-			for (unsigned i = 0; i < 4; ++i) snapshot[i] = g_activity[i].load();
+			for (unsigned i = 0; i < RenegadeIOLanes; ++i) snapshot[i] = g_activity[i].load();
 			start = Read_Clock_Us();
 			return;
 		}
@@ -616,7 +616,7 @@ RenegadeIOActivity::~RenegadeIOActivity()
 	}
 	const unsigned duration = Read_Clock_Us() - start;
 	unsigned mask = 0;
-	for (unsigned i = 0; i < 4; ++i)
+	for (unsigned i = 0; i < RenegadeIOLanes; ++i)
 		if ((snapshot[i] & 255U) || snapshot[i] != g_activity[i].load()) mask |= 1U << i;
 	auto &r = g_reads;
 	const bool positional = kind == RenegadeIO::Positional;
@@ -633,7 +633,7 @@ RenegadeIOActivity::~RenegadeIOActivity()
 	++r.slow;
 	r.slow_us += duration;
 	if (!mask) { ++r.alone; r.alone_us += duration; }
-	for (unsigned i = 0; i < 4; ++i) r.overlap[i] += (mask >> i) & 1U;
+	for (unsigned i = 0; i < RenegadeIOLanes; ++i) r.overlap[i] += (mask >> i) & 1U;
 }
 #endif
 

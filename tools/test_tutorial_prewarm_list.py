@@ -234,6 +234,44 @@ class TutorialPrewarmListTests(unittest.TestCase):
         self.assertLess(warm, glyphs)
         self.assertIn("? tutorial_plan.style_mask : 0U", body)
 
+    def test_m01_opening_prototypes(self):
+        runtime = RUNTIME.read_text(encoding="latin1")
+        start = runtime.index("static void Warm_Intro_Prototypes(")
+        helper = runtime[start:runtime.index("\n}\n", start)]
+        table = helper.split("const char *m01_intro[] = {", 1)[1].split("}", 1)[0]
+        names = re.findall(r'"([^"]+)"', table)
+        self.assertEqual(names, ["ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red"])
+        self.assertIn("m13 ? names : m01_intro", helper)
+        self.assertIn("Level_Preload_Memory_Floor_Reached()", helper)
+        self.assertIn("!present && assets->Load_3D_Assets(member)", helper)
+        self.assertNotIn("Create_Render_Obj(", helper)
+
+    def test_m01_retail_prototype_members(self):
+        names = ("ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red")
+        override = os.environ.get("RENEGADE_RETAIL_DATA")
+        data_dir = Path(override) if override else find_upwards("retail-pc/Data")
+        if not data_dir or not (data_dir / "M01.mix").is_file():
+            self.skipTest("read-only M01 data not present")
+        from tools.renegade_cinematic_dependency_scan import MixArchive
+        always = MixArchive(data_dir / "always.dat")
+        dep = MixArchive(data_dir / "M01.mix").read_binary("M01.dep").lower()
+        for name in names:
+            member = name + ".w3d"
+            self.assertNotIn(member.encode(), dep)
+            self.assertIn(name.encode() + b"\0", always.read_binary(member)[:128].lower())
+
+    def test_ambush_preparation_shares_storage_without_starting_conversations(self):
+        runtime = RUNTIME.read_text(encoding="latin1")
+        start = runtime.index('Visit_M13_Remarks({"Mx0_GDITROOPER1_DieBurn1"')
+        plan = runtime[start:runtime.index("A4 M13 ambush voices", start)]
+        self.assertIn("M13_Remark_Member(id)", plan)
+        self.assertIn("Level_Preload_Memory_Floor_Reached()", plan)
+        self.assertIn("begin >= 500000U", plan)
+        self.assertIn("!sounds->troops.Contains(name)", plan)
+        self.assertIn("mission_waves.Prepare(*_TheFileFactory, name, 32768U)", plan)
+        self.assertIn("Warm_Surface_Group(sounds->mission_waves", runtime)
+        self.assertEqual(runtime.count("audio_file_factory.mission_waves.Clear()"), 2)
+
     def test_m01_restart_prepares_flyovers_and_session_exit_releases_them(self):
         runtime = RUNTIME.read_text(encoding="latin1")
         start = runtime.index("void Prepare_Original_Level_Loading_Resources(")

@@ -607,7 +607,8 @@ public:
 	A35EffectWave effect_wave;
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
-	A35ExplosionWaves explosions;
+	// M01 explosion choices and M13 ambush remarks never coexist.
+	A35ExplosionWaves mission_waves;
 	// Mutually exclusive level-specific surfaces share one bounded bank.
 	A35WaveBank<9> mission_steps;
 #endif
@@ -635,7 +636,7 @@ public:
 		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
-		if (auto *image = explosions.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = mission_waves.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = mission_steps.Get(stripped.Peek_Buffer())) return image;
 #endif
 		return BaseFactory->Get_File(stripped);
@@ -4559,8 +4560,12 @@ static void Warm_Intro_Prototypes(bool m13)
 	if (!assets) return;
 	const uint64_t begin = sceKernelGetProcessTimeWide();
 	const char *names[] = { "E_FIERY_EX10MTR", "ag_0_rockexp01", "f_gm_rifl", "w_rock", nullptr };
-	const char *aircraft[] = { "ag_explosion_1", nullptr };
-	for (auto entry = m13 ? names : aircraft; *entry; ++entry) {
+	// M01's opening battle requests these Always.dat members on the game
+	// thread. Prepare only the prototypes, leaving creation to the scripts.
+	const char *m01_intro[] = {
+		"ag_explosion_1", "w_rprg", "tracer_gold", "tracer_red", nullptr
+	};
+	for (auto entry = m13 ? names : m01_intro; *entry; ++entry) {
 		const char *name = *entry;
 		const uint64_t start = sceKernelGetProcessTimeWide();
 		if (start - begin >= 500000U || Level_Preload_Memory_Floor_Reached()) break;
@@ -5081,7 +5086,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			// Keep all choices for later encounters. A miss still uses the
 			// normal archive path, including on memory or deadline pressure.
 			const char *explosions[] = { "Medium Explosion Sounds Twiddler" };
-			Warm_Surface_Group(sounds->explosions, label, "explosions", explosions,
+			Warm_Surface_Group(sounds->mission_waves, label, "explosions", explosions,
 				192U * 1024U, A35ExplosionLimit, sceKernelGetProcessTimeWide());
 		}
 		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
@@ -5109,6 +5114,21 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 					ready ? 1U : 0U, sounds->blast.Bytes(),
 					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));
 			}
+			// Resolve the mounted language through the original conversation
+			// definitions. Only the game decides which lines actually play.
+			unsigned ready = 0;
+			Visit_M13_Remarks({"Mx0_GDITROOPER1_DieBurn1", "M00ITOC_010IN_NEMG_SND",
+				"Mx0_GDITROOPER1_DieExplo2", "Mx0_GDITROOPER2_Die2"}, [&](int id) {
+				if (sceKernelGetProcessTimeWide() - begin >= 500000U ||
+					Level_Preload_Memory_Floor_Reached()) return false;
+				const char *name = M13_Remark_Member(id);
+				if (name && !sounds->troops.Contains(name) &&
+					sounds->mission_waves.Prepare(*_TheFileFactory, name, 32768U)) ++ready;
+				return true;
+			});
+			A30_Vita_Log("A4 M13 ambush voices prepared=%u bytes=%u group_us=%llu\n",
+				ready, sounds->mission_waves.Bytes(),
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));
 		}
 #endif
 		if (campaign && m13 && fresh_campaign && sounds && _TheFileFactory &&
@@ -7408,7 +7428,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.steps.Clear();
 					audio_file_factory.effect_wave.Clear();
 					audio_file_factory.blast.Clear();
-					audio_file_factory.explosions.Clear();
+					audio_file_factory.mission_waves.Clear();
 					audio_file_factory.mission_steps.Clear();
 					Renegade_Miles_Clear_Opening_Stream();
 					factory_list.model.Clear();
@@ -8262,9 +8282,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
 					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u snow=%u\n",
 						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.mission_steps.Hits());
-				if (result.frames % 120U == 0 && audio_file_factory.explosions.Bytes())
-					A30_Vita_Log("A4 M01 explosion reads frame=%u requests=%u\n",
-						result.frames, audio_file_factory.explosions.Hits());
+				if (result.frames % 120U == 0 && audio_file_factory.mission_waves.Bytes())
+					A30_Vita_Log("A4 %s reads frame=%u requests=%u\n",
+						!stricmp(selected_archive, "M13.mix") ? "M13 ambush" : "M01 explosion",
+						result.frames, audio_file_factory.mission_waves.Hits());
 				if (result.frames % 120U == 0 && audio_file_factory.mission_steps.Bytes() &&
 					!stricmp(selected_archive, "M01.mix"))
 					A30_Vita_Log("A4 M01 concrete reads frame=%u requests=%u\n",
@@ -8528,7 +8549,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.steps.Clear();
 				audio_file_factory.effect_wave.Clear();
 				audio_file_factory.blast.Clear();
-				audio_file_factory.explosions.Clear();
+				audio_file_factory.mission_waves.Clear();
 				audio_file_factory.mission_steps.Clear();
 				Renegade_Miles_Clear_Opening_Stream();
 #endif

@@ -433,6 +433,21 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
         self.assertIsNone(rows[1]["inclusive_workload_estimates"])
         with self.assertRaises(ValueError):
             gameplay_pressure(log.replace(" Phys3::Timestep=80/7.0", ""), {})
+        second = log.splitlines()[2].replace("window=0", "window=1").replace("120/3.0", "80/1.0")
+        both = log + "\n" + second
+        budgets = {0: dict(over_33333=2, excess_us=33346, **stages),
+                   1: dict(over_33333=0, excess_us=0, slow_sync_us=0, slow_sim_us=0, slow_render_us=0)}
+        span = gameplay_pressure(both, budgets, (1, 240))
+        self.assertEqual(span["missed"], 2)
+        self.assertEqual(span["late_stage_us"]["render"], 86000)
+        costs = span["inclusive_workload_estimates"]
+        self.assertEqual(costs["Vita_Render_Immediate_Mesh_Pass"],
+                         dict(avg_us=100, calls_per_frame=2, us_per_call=50))
+        self.assertIsNone(costs["Scene_Cast_OBBox"]["us_per_call"])
+        for text, bounds in [(log, (1, 240)), (both, (1, 360)), (both, (2, 120)),
+                             (both, (1, 239)), (both + "\n" + second, (1, 240))]:
+            with self.assertRaises(ValueError):
+                gameplay_pressure(text, budgets, bounds)
 
     def test_storage_floor(self):
         from tools.frame_budget_report import storage_floor

@@ -143,7 +143,32 @@ def window_workloads(text):
     return combat, delta, rolling
 
 
-def gameplay_pressure(text, budgets):
+def workload_interval(rows, first, last):
+    """Aggregate complete 120-frame windows. Scope costs overlap and are sampled."""
+    if first < 1 or first > last or (first-1) % 120 or last % 120:
+        raise ValueError("Workload range must start and end on whole 120-frame windows")
+    selected = [r for r in rows if first <= r["first_frame"] <= last]
+    if len(selected) != (last-first+1)//120:
+        raise ValueError("Missing window in workload range")
+    samples = [r["inclusive_workload_estimates"] for r in selected]
+    if not all(samples) or any(s.keys() != samples[0].keys() for s in samples):
+        raise ValueError("Missing or inconsistent workload scopes in range")
+    estimates = {}
+    for name in samples[0]:
+        us = sum(s[name]["avg_us"] for s in samples)
+        calls = sum(s[name]["calls_per_frame"] for s in samples)
+        estimates[name] = dict(avg_us=round(us/len(samples), 2),
+                               calls_per_frame=round(calls/len(samples), 2),
+                               us_per_call=round(us/calls, 2) if calls else None)
+    return dict(first_frame=first, last_frame=last,
+                missed=sum(r["missed"] for r in selected),
+                excess_us=sum(r["excess_us"] for r in selected),
+                late_stage_us={s: sum(r["late_stage_us"][s] for r in selected)
+                               for s in ("sync", "sim", "render")},
+                inclusive_workload_estimates=estimates)
+
+
+def gameplay_pressure(text, budgets, interval=None):
     """Rank sustained misses separately from isolated stalls, on the simulation clock."""
     snapshots = {}
     combat, draws, rolling = window_workloads(text)
@@ -157,6 +182,8 @@ def gameplay_pressure(text, budgets):
             entries = re.findall(r"(\S+?)=(\d+)/(\d+\.\d+)", detail[2])
             if len(entries) != 8 or len({name for name, _, _ in entries}) != 8:
                 raise ValueError("Incomplete workload scope report")
+            if int(detail[1]) in workload:
+                raise ValueError("Duplicate workload window")
             workload[int(detail[1])] = {
                 name: dict(avg_us=int(us), calls_per_frame=float(calls))
                 for name, us, calls in entries}
@@ -180,7 +207,7 @@ def gameplay_pressure(text, budgets):
             ]
     rows = []
     for i, b in sorted(budgets.items()):
-        if not b["over_33333"]:
+        if not b["over_33333"] and interval is None:
             continue
         end = (i + 1) * 120
         rows.append(dict(first_frame=end-119, last_frame=end, missed=b["over_33333"],
@@ -194,10 +221,12 @@ def gameplay_pressure(text, budgets):
                          last_observed_state=next((dict(frame=f, **s) for f, s in reversed(controls)
                                                    if f <= end), None),
                          inclusive_scopes=scopes.get(i)))
+    if interval is not None:
+        return workload_interval(rows, *interval)
     return sorted(rows, key=lambda row: (-row["missed"], -row["excess_us"]))[:10]
 
 
-def summarize(text, first_windows=None, launch=None, session=None):
+def summarize(text, first_windows=None, launch=None, session=None, workload_frames=None):
     starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
     if launch is not None:
         if not 1 <= launch <= len(starts):
@@ -482,6 +511,8 @@ def summarize(text, first_windows=None, launch=None, session=None):
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),
         "windows_by_missed_frames": gameplay_pressure(text, budgets),
+        **({"workload_interval": gameplay_pressure(text, budgets, workload_frames)}
+           if workload_frames is not None else {}),
         "late_window_worst_frames": {
             "count": len(spikes), "with_read_timing": len(measured),
             "within_budget_if_reads_free": sum(s["excess_without_reads_us"] == 0 for s in measured),
@@ -542,6 +573,8 @@ if __name__ == "__main__":
     parser.add_argument("--launch", type=int, help="Select a 1-based launch in an appended device log")
     parser.add_argument("--session", type=int, help="Select a 1-based profiler session within a launch")
     parser.add_argument("--first-windows", type=int, help="Require this many consecutive 120-frame windows from startup")
+    parser.add_argument("--workload-frames", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Compare sampled work over whole windows, e.g. 2041 2400. Includes on-time frames")
     args = parser.parse_args()
     print(json.dumps(summarize(args.log.read_text(errors="replace"), args.first_windows,
-                               args.launch, args.session), indent=2))
+                               args.launch, args.session, args.workload_frames), indent=2))

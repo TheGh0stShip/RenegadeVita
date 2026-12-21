@@ -1,5 +1,36 @@
 # Performance hypothesis ledger
 
+## Dev395 · distinguish mesh, deformation and collision work
+
+PSTV, M13 launch with no movement, same 5160-frame prefix as dev394.
+Development instrumentation adds eight watched inclusive estimates per
+120 frames. Timing is sampled after two calls per scope per frame. Cache
+time includes cached deformation. Cast time includes simulation and any
+other game-thread callers. Do not sum nested times or treat them as GPU
+measurements. These builds measure cost and do not change the simulation.
+
+| Trial | Late / over 100 ms | Final 120 median / p95 / p99 ms | Worst ms | Late sim / render s | Heap / circular pool peak bytes |
+| --- | --- | --- | --- | --- | --- |
+| A | 227 / 8 | 22.73 / 29.23 / 30.83 | 354.94 | 5.24 / 6.18 | 50233944 / 4520290 |
+| B | 225 / 5 | 22.49 / 28.58 / 29.92 | 799.53 | 4.85 / 6.03 | 51806488 / 4507612 |
+
+In frames 2161–2280, immediate mesh passes averaged 8.12/8.97 ms,
+scratch deformation 1.11/1.07 ms, the skin cache path 0.042/0.032 ms,
+scene ray casts 2.55/3.41 ms and AABox casts 1.36/1.32 ms. At 5041–5160
+mesh passes cost 5.18/3.12 ms and AABox casts 0.16/0.16 ms. Prioritize
+the immediate mesh loop. Retain the original collision and animation
+owners. Late counts increased versus dev394 and probe overhead is not
+isolated. Keep these scopes development-only.
+
+A recorded one starvation between checkpoints 1920 and 2040. B recorded
+none. B frame 2257 spent 779 ms in a 90200-byte positional read for
+rocket_launcher_reload_1.wav. Writer overlap does not establish causation.
+Both engineers appeared, control returned at 3440/3466 and the two HUD
+captures at 6408/6956 matched dev394 camera transforms. Desert, rifle and
+HUD were visible. Cross-build block SSIM 0.933/0.938 is not time-aligned
+or retail validation. Evidence in build/dev395-ci/pstv/summary-4.json,
+scope-2.json and paired-images.json. Both runs returned all 43 windows.
+
 ## Dev394 · M13 archive headers and sustained combat workload
 
 The streamed sound path requests 4096 bytes to determine format and then

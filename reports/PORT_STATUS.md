@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev395 · 2026-12-20
+
+PSTV M13 two trials. All eight watched scopes returned in 86 windows. Immediate mesh passes cost 8.12/8.97 ms in frames 2161–2280. No performance acceptance. One audio starvation and one separate 779 ms positional read remain open.
+
 ## Dev394 · 2026-12-20
 
 PSTV M13 reached control twice. Reading 4 KiB stream headers positionally reduced measured seeks. Overall frame misses were similar and one trial had nine frames over 100 ms. Both post-HUD camera poses matched dev393. No handheld deployment or campaign completion test.

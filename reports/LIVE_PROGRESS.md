@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev395 · 2026-12-20
+
+Dev395 passed 42 focused checks and the 699-step ARM build. Both PSTV captures matched dev394 camera poses. Control returned twice. Compare immediate mesh processing before changing deformation or collision.
+
 ## Dev394 · 2026-12-20
 
 M13 dev394 recorded 47/51 seeks versus 65/61, with 210/214 late frames. Both trials missed 64 budgets during frames 2161–2280. The host report now pairs those windows with combat casts, awake soldiers, deformed vertices, draw counters and percentiles. See the performance ledger for timing and limitations.

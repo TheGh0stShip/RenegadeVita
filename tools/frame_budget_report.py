@@ -197,7 +197,7 @@ def gameplay_pressure(text, budgets):
     return sorted(rows, key=lambda row: (-row["missed"], -row["excess_us"]))[:10]
 
 
-def summarize(text, first_windows=None, launch=None):
+def summarize(text, first_windows=None, launch=None, session=None):
     starts = [m.start() for m in re.finditer(r"^\[LIFECYCLE\] START ", text, re.M)]
     if launch is not None:
         if not 1 <= launch <= len(starts):
@@ -206,6 +206,18 @@ def summarize(text, first_windows=None, launch=None):
     elif len(starts) > 1:
         raise ValueError("Multiple launches recorded. Select one with --launch")
     identity = re.search(r"^\[LIFECYCLE\] START .*?candidate=([^\s]+)", text, re.M)
+    sessions = [m.start() for m in re.finditer(r"^A3\.6 frame-profile: configured ", text, re.M)]
+    if session is not None:
+        if not 1 <= session <= len(sessions):
+            raise ValueError("Session number outside the selected launch")
+        text = text[sessions[session-1]:sessions[session] if session < len(sessions) else None]
+        # Older builds carried partial windows across replays. Renumbering
+        # would silently mix the outgoing scene with the new mission.
+        first = re.search(r"^A4 budget v1: window=(\d+) ", text, re.M)
+        if session > 1 and (not first or first[1] != "0"):
+            raise ValueError("Replay lacks a fresh profiler window")
+    elif len(sessions) > 1:
+        raise ValueError("Multiple profiler sessions recorded. Select one with --session")
     if first_windows is not None and first_windows < 1:
         raise ValueError("Window count must be positive")
     budgets, sounds, frames, worst = {}, {}, {}, {}
@@ -462,6 +474,7 @@ def summarize(text, first_windows=None, launch=None):
                                peak_queue=max(w["queued"] for w in writers),
                                peak_pending_sync=max(w["pending_sync"] for w in writers)) if writers else None,
         "launch": launch if launch is not None else (1 if starts else None),
+        "session": session if session is not None else (1 if sessions else None),
         "frames": 120*len(budgets),
         "timing": timing,
         "vitagl_shader_cache_samples": shader_cache_samples(text, budgets),
@@ -527,6 +540,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--launch", type=int, help="Select a 1-based launch in an appended device log")
+    parser.add_argument("--session", type=int, help="Select a 1-based profiler session within a launch")
     parser.add_argument("--first-windows", type=int, help="Require this many consecutive 120-frame windows from startup")
     args = parser.parse_args()
-    print(json.dumps(summarize(args.log.read_text(errors="replace"), args.first_windows, args.launch), indent=2))
+    print(json.dumps(summarize(args.log.read_text(errors="replace"), args.first_windows,
+                               args.launch, args.session), indent=2))

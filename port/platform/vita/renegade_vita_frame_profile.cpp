@@ -373,6 +373,15 @@ void Report_Script_Cost_Window()
 		kScriptCostScopes);
 }
 
+void Clear_Profile_Window()
+{
+	for (auto &slot : g_slots) {
+		slot.window_us = slot.window_calls = slot.worst_frame_us = 0U;
+	}
+	g_window_frames = g_window_worst_us = g_window_worst_index = 0U;
+	g_window_frame_us = g_window_scopes = g_window_timed = 0U;
+}
+
 void Report_Window()
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -524,17 +533,7 @@ void Report_Window()
 		workload);
 #endif
 
-	for (unsigned index = 0U; index < kSlots; ++index) {
-		g_slots[index].window_us = 0U;
-		g_slots[index].window_calls = 0U;
-		g_slots[index].worst_frame_us = 0U;
-	}
-	g_window_frames = 0U;
-	g_window_frame_us = 0U;
-	g_window_worst_us = 0U;
-	g_window_worst_index = 0U;
-	g_window_scopes = 0U;
-	g_window_timed = 0U;
+	Clear_Profile_Window();
 	++g_total_windows;
 }
 
@@ -678,6 +677,23 @@ void Renegade_Frame_Profile_End(uint64_t token)
 
 void Renegade_Frame_Profile_Configure(void)
 {
+	// A live replay reuses the process but renderer frame numbers restart.
+	// Discard the old partial window and gap origin. Keep slot identities
+	// and the background I/O activity counters alive across the transition.
+	g_inside_frame = false;
+	Clear_Profile_Window();
+	g_total_windows = 0U;
+	g_previous_end = 0;
+	g_budget = {};
+	g_window_loads = {};
+	g_w3d_window = g_w3d_worst = {};
+	g_probe_window.used = 0;
+	g_overflow_scopes = 0U;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_read_owner.store(-1);
+	g_read_window = g_worst_reads = {};
+	g_seek_window = g_worst_seeks = {};
+#endif
 	bool enabled = RENEGADE_VITA_FRAME_PROFILE_DEFAULT != 0;
 	FILE *file = fopen("ux0:data/renegade/user/config/frame-profile-v1.flag", "rb");
 	if (file != NULL) {

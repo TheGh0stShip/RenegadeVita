@@ -182,7 +182,9 @@ void Sample_Window(unsigned frame)
 		Delta(now, STAT_DISK_REJECTS);
 	// First-use windows always; otherwise a steady-state sample every tenth
 	// window for the per-draw key-change and re-patch rates.
-	if ((first_use != 0U || g_windows % 10U == 1U) && g_window_lines < kMaxWindowLines) {
+	// Include the first window after the renderer frame counter restarts.
+	// An explicitly warm window is distinguishable from a missing sample.
+	if ((frame == 120U || first_use != 0U || g_windows % 10U == 1U) && g_window_lines < kMaxWindowLines) {
 		++g_window_lines;
 		const unsigned compile_us = Delta(now, STAT_COMPILE_US);
 		const unsigned disk_us = Delta(now, STAT_DISK_US);

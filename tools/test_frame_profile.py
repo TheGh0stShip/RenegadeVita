@@ -351,6 +351,29 @@ int main(int argc, char **argv)
     puts(budget.c_str());
     puts(Last_Line("A3.6 frame-profile: version=2").c_str());
     puts(Last_Line("A3.6 frame-profile-worst:").c_str());
+    // M13 was replayed after 7599 frames on PSTV. Its 39-frame tail
+    // must not shift frame numbers or add teardown time to the new scene.
+    for (unsigned i=0; i<39; ++i) {
+        Renegade_Frame_Profile_Begin_Frame();
+        { RenegadeIOActivity read(RenegadeIO::Read, 12); Work(41000); }
+        uint64_t t=20000000ULL+i*100000;
+        Renegade_Frame_Profile_Stages(t,t,t+45000,t+50000);
+        Renegade_Frame_Profile_End_Frame(50000);
+    }
+    Renegade_Frame_Profile_Configure();
+    for (unsigned i=0; i<120; ++i) {
+        Renegade_Frame_Profile_Begin_Frame();
+        if (i == 0) { RenegadeIOActivity read(RenegadeIO::Read, 12); Work(10); }
+        uint64_t t=90000000ULL+i*2000;
+        Renegade_Frame_Profile_Stages(t,t,t+500,t+1000);
+        Renegade_Frame_Profile_End_Frame(1000);
+    }
+    const auto replay=Last_Line("A4 budget v1:");
+    assert(Field(replay,"window")==0 && Field(replay,"over_33333")==0);
+    assert(Field(replay,"gaps")==119 && Field(replay,"peak_gap_us")==1000);
+    assert(Field(Last_Line("A4 io v1:"),"calls")==1);
+    assert(Field(Last_Line("A4 io v1:"),"peak_frame")==1);
+    assert(Field(Last_Line("A3.6 frame-profile: version=2"),"worst_frame_us")==1000);
     // Disabled again: no clock read per scope.
     g_renegade_frame_profile_active = false;
     const unsigned disabled_reads = g_clock_reads;
@@ -659,6 +682,16 @@ int main() {
                 summarize(launches, 1, 3)
             self.assertEqual(summarize(launches, 1, 1)["candidate"], "A")
             self.assertEqual(summarize(launches, 1, 2)["candidate"], "B")
+            boundary = "A3.6 frame-profile: configured enabled=1\n"
+            replay = launches.replace("candidate=B\n", "candidate=B\n" + boundary) + boundary + first
+            with self.assertRaisesRegex(ValueError, "Multiple profiler sessions"):
+                summarize(replay, 1, 2)
+            with self.assertRaisesRegex(ValueError, "outside"):
+                summarize(replay, 1, 2, 3)
+            with self.assertRaisesRegex(ValueError, "fresh profiler"):
+                summarize(replay.rsplit(boundary, 1)[0] + boundary + result.stdout, 1, 2, 2)
+            second = summarize(replay, 1, 2, 2)
+            self.assertEqual((second["candidate"], second["launch"], second["session"]), ("B", 2, 2))
             self.assertEqual(data["sound_inside_slow_frames_us"], 40136)
             w3d = data["w3d_named_loads"]
             self.assertEqual((w3d["calls"], w3d["failed"], w3d["in_slow_us"]), (3, 2, 117))

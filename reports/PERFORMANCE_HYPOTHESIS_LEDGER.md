@@ -1,5 +1,35 @@
 # Performance hypothesis ledger
 
+## Dev406 · PSTV recorder activity during asset reads
+
+Test whether recorder flushes coincide with game-thread reads over 33.33 ms.
+Buffer one serialized file at a time (32 KiB), skip empty appends and measure
+the full flush including formatting. Retain diagnostics, defer any speed claim.
+M13 stationary through 5160 frames. Percentiles cover the last 120 frames.
+Compare dev403 A/B below. Late simulation/render totals include storage waits.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 406 A | 46.79 | 204 / 4 | 22.36 / 28.61 / 30.99 | 346.81 | 3.68 / 5.61 | 50308080 / 4519858 |
+| 406 B | 46.90 | 205 / 6 | 21.99 / 28.64 / 30.79 | 341.65 | 3.67 / 5.77 | 52454408 / 4503124 |
+
+M13 retained both engineers and rifle. Desert scene and HUD visible on
+PSTV frames 6532 and 7071. M01 matched 480 markers and 18 X1C commands
+both times. First 119 intervals 5.734/4.170 s versus 4.245/4.257 s on dev403.
+No recorder overlap for 5/2 slow M13 reads or 6/1 slow M01 reads through
+frame 4200 of M01. Five M01 A reads overlapped runtime writes, including
+an 11064-byte request taking 336353 µs. Correlation alone cannot assign cause.
+
+Private evidence under build/dev406-ci/pstv includes route-4.json,
+m01-repeat-4200.json, paired-images.json, mounts.json and flight/.
+Use validate_campaign_flight_bundle.py with --candidate A3.5-dev406
+and --checkpoint-end 5040 verified from launch 4. The CSV holds 105–5040,
+the ring holds 945–5040. No edits to the raw evidence.
+Only ux0 reported capacity. imc0 unavailable. Internal flash comparison
+still unmeasured. For the same 414744-byte music request dev400 read in
+130/453 ms and dev406 served prepared data in 1.49/1.61 ms after about
+48 ms preparation. Different builds and read paths preclude a media benchmark.
+
 ## Dev404 and dev405 · rejected material reuse experiments
 
 Dev404 cached four material getters per immediate pass. Dev405 read

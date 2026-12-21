@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev406 · 2026-12-20
+
+PSTV dev406 reached M13 control twice and matched 18 M01 intro commands twice. None of 14 slow reads overlapped campaign recorder activity. Five coincided with runtime log writes. No general frame pacing gain established. Internal user storage unavailable for comparison. No handheld or campaign completion claim.
+
 ## Dev405 · 2026-12-20
 
 Dev404 and dev405 were rejected material reuse experiments. The source renderer and idle PSTV are back on dev403. Dev405 reduced M01 mesh time but both experiments missed more combined M13 ambush frame budgets than dev403. The retained profiler supports --workload-frames FIRST LAST. No new release or handheld test.

@@ -1,4 +1,25 @@
 {
+  "dev406_20261220": {
+    "candidate": "A3.5-dev406",
+    "physical": "PSTV_M13_TWO_RUNS_M01_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 573,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_tests": 54,
+    "post_capture_validator_suite": 11,
+    "source_commit": "627e2be0fe2bebda8ea85af9eb048b3f5cd63ae0",
+    "slow_reads": 14,
+    "flight_overlap": 0,
+    "self_sha256": "4cd4e3725d26ddcbc547aa5712626605b38362ee8114db6bb9666e0dade52ecc",
+    "elf_sha256": "29114be7794798921654dbf14cc25d4323d5dbb954ffdc2213046a22edc447a1",
+    "vpk_sha256": "424c9fc07b24a22eb3fbd4b66c7797d65c2aee02155a2b6d35d1ef2fdb0260aa"
+  },
   "dev405_20261220": {
     "candidate": "A3.5-dev405",
     "decision": "EXPERIMENT_REJECTED",

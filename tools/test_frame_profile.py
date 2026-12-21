@@ -351,6 +351,28 @@ int main(int argc, char **argv)
 
 
 class FrameProfileHostTests(unittest.TestCase):
+    def test_match_render_deltas_and_combat_only_on_complete_windows(self):
+        from tools.frame_budget_report import window_workloads
+        def checkpoint(frame, meshes):
+            return (f"A3.5 perf: frames={frame} rolling_samples=120 avg_fps=30 frame_us "
+                    f"min/p50/p95/p99/max=1/10/25/30/80 draws meshes={meshes} triangles=100 backend_errors=0\n"
+                    "A3.5 skin: submissions=20 deformed_vertices=120 deformation_failures=0\n"
+                    "A3.5 indexed: submissions=60 triangles=90 state_applications=60 rejected=0\n")
+        text = checkpoint(120, 80) + checkpoint(240, 95) + checkpoint(360, 10)
+        text += checkpoint(480, 15).replace("A3.5 skin:", "lost:")
+        text += checkpoint(600, 40)
+        casts = ("A4 combat casts: frames=240 window=120 combat_avg_us=9241 "
+                 "soldiers_awake/hibernating_per_frame=12.8/0.0 per_frame "
+                 "ray_cull/ray_region/aabox_cull/aabox_region/obbox_cull/obbox_region=8.8/0.0/27.3/0.0/0.0/0.0\n")
+        combat, draws, perf = window_workloads(text + casts + casts.replace("240 window=120", "360 window=240"))
+        self.assertEqual(list(draws), [240])
+        self.assertEqual(draws[240]["meshes"], 15)
+        self.assertEqual(draws[240]["deformed_vertices"], 0)
+        self.assertEqual(list(combat), [240])
+        self.assertEqual(combat[240]["casts_per_frame"]["aabox_cull"], 27.3)
+        self.assertEqual(perf[240], dict(p50=10, p95=25, p99=30))
+        self.assertNotIn(480, perf)
+
     def test_rank_sustained_pressure_with_gameplay_context(self):
         from tools.frame_budget_report import gameplay_pressure
         log = """A3.5 mission progress: frame=0 star/control=1/0 objectives=0

@@ -1,5 +1,51 @@
 # Performance hypothesis ledger
 
+## Dev394 · M13 archive headers and sustained combat workload
+
+The streamed sound path requests 4096 bytes to determine format and then
+closes the member. On an exclusive, unbuffered immutable archive loan above
+the 16 KiB image limit, read that prefix positionally. Keep the logical
+cursor and synchronize before buffered reads or native handle exposure.
+The optimized and sanitizer fixtures cover continuation, rewind, handle
+exposure, truncated input and fallbacks. The dev393 slow seek had no file
+label, so the hypothesis concerned the call pattern, not a specific file.
+
+PSTV M13 launch, no movement input, first 5160 frames. Frames above
+33333 µs are late. Quantiles cover the last 120 frames. Heap is sampled
+in use, pool is the reported vitaGL circular peak. Compare the dev393
+table below. Captures followed the measured interval.
+
+| Trial | Late / over 100 ms | Final median / p95 / p99 ms | Worst ms | Late sim / render s | Heap / pool bytes |
+| --- | --- | --- | --- | --- | --- |
+| A | 210 / 6 | 22.07 / 28.51 / 28.99 | 354.08 | 4.00 / 5.66 | 49844840 / 4514176 |
+| B | 214 / 9 | 22.30 / 28.03 / 29.95 | 387.61 | 5.03 / 5.73 | 51906184 / 4512406 |
+
+Dev393 pool peaks were 4505716 and 4513948 bytes. Seek counts fell from
+65/61 to 47/51. Seek time fell from 122/1044 to 46/96 ms, while read
+time rose from 1423/1368 to 1551/2366 ms. Control returned at 3486/3445.
+Compare frames 3361–3600 to include both handoffs. Both trials removed
+two of 13 seeks, with zero positional fallbacks. Excess time there was
+358/380 ms versus 303/1262 ms. Retain for fewer seeks in development.
+Defer any overall speed claim. A single 388 ms frame at 2295 still spent
+334 ms reading. F_GA_RIFL_RELOD.w3d appeared in both handoff spikes.
+
+Both trials missed 64 budgets in frames 2161–2280. Window p95 was
+56.53/48.88 ms. The combat interval averaged 10.52/11.12 ms with
+12.7/12.4 awake soldiers and 28.2/26.1 culled AABox queries per frame.
+The renderer deformed 343950/358730 vertices per window. Frames 5041–5160
+had four awake soldiers, three such queries and 121920 deformed vertices
+in each run. Total triangle counts in A were similar across those windows
+(701443 versus 700320). Profile deformation and collision execution time
+before tuning. These counts alone do not attribute elapsed time to either.
+
+Both engineers appeared. Post-HUD frames 6447/7010 showed the desert,
+weapon and HUD at the same camera transforms as dev393. Block SSIM was
+0.988/0.937 without script-time alignment. Retail and handheld comparisons
+remain open. Private receipts are in build/dev394-ci/pstv/summary-4.json,
+handoff-5.json and paired-images.json. The host frame report now joins
+combat counters and renderer deltas to exact 120-frame windows, leaving
+gaps and counter resets unmeasured.
+
 ## Dev393 · soldier idle animation loads and M13 frame costs
 
 Dev392 spent 831 ms loading h_a_a0a0_l42.w3d during M13 and 396 ms on

@@ -53,9 +53,47 @@ def intro_phases(text):
                 render_percentiles_us=distribution(render))
 
 
+def window_workloads(text):
+    """Match exact simulation intervals. Never difference across missing checkpoints."""
+    combat, draws, rolling = {}, {}, {}
+    for match in re.finditer(
+            r"^A4 combat casts: frames=(\d+) window=120 combat_avg_us=(\d+) "
+            r"soldiers_awake/hibernating_per_frame=([\d.]+)/([\d.]+) per_frame "
+            r"ray_cull/ray_region/aabox_cull/aabox_region/obbox_cull/obbox_region=([\d./]+)$",
+            text, re.M):
+        frame, cost, awake, asleep, values = match.groups()
+        casts = values.split("/")
+        if len(casts) != 6:
+            continue
+        combat[int(frame)] = dict(avg_us=int(cost), awake_per_frame=float(awake),
+                                  hibernating_per_frame=float(asleep), casts_per_frame=dict(zip(
+                                      ("ray_cull", "ray_region", "aabox_cull", "aabox_region",
+                                       "obbox_cull", "obbox_region"), map(float, casts))))
+    # The skin and indexed lines have no frame number. Require an intact
+    # block from Log_Timing_Statistics instead of carrying a stale label.
+    for match in re.finditer(
+            r"^A3\.5 perf: frames=(\d+) rolling_samples=120 .*?min/p50/p95/p99/max="
+            r"\d+/(\d+)/(\d+)/(\d+)/\d+ .*?draws meshes=(\d+) triangles=(\d+) .*?backend_errors=(\d+)\n"
+            r"A3\.5 skin: submissions=(\d+) deformed_vertices=(\d+) deformation_failures=(\d+)\n"
+            r"A3\.5 indexed: submissions=(\d+) triangles=(\d+) state_applications=(\d+) rejected=(\d+)$",
+            text, re.M):
+        frame, median, p95, p99, *counts = map(int, match.groups())
+        rolling[frame] = dict(p50=median, p95=p95, p99=p99)
+        draws[frame] = dict(zip(("meshes", "triangles", "backend_errors", "skins",
+                                 "deformed_vertices", "deformation_failures", "indexed",
+                                 "indexed_triangles", "state_applications", "rejected"), counts))
+    delta = {}
+    for frame, current in draws.items():
+        prior = draws.get(frame - 120)
+        if prior and all(current[k] >= prior[k] for k in current):
+            delta[frame] = {k: current[k] - prior[k] for k in current}
+    return combat, delta, rolling
+
+
 def gameplay_pressure(text, budgets):
     """Rank sustained misses separately from isolated stalls, on the simulation clock."""
     snapshots = {}
+    combat, draws, rolling = window_workloads(text)
     controls = []
     scopes = {}
     for line in text.splitlines():
@@ -86,6 +124,8 @@ def gameplay_pressure(text, budgets):
                          excess_us=b["excess_us"], late_stage_us={
                              stage: b["slow_" + stage + "_us"] for stage in ("sync", "sim", "render")},
                          actors_at_end=snapshots.get(end),
+                         combat=combat.get(end), render_counts=draws.get(end),
+                         frame_percentiles_us=rolling.get(end),
                          last_observed_state=next((dict(frame=f, **s) for f, s in reversed(controls)
                                                    if f <= end), None),
                          inclusive_scopes=scopes.get(i)))

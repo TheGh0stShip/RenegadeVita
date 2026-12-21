@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev394 · 2026-12-20
+
+M13 dev394 recorded 47/51 seeks versus 65/61, with 210/214 late frames. Both trials missed 64 budgets during frames 2161–2280. The host report now pairs those windows with combat casts, awake soldiers, deformed vertices, draw counters and percentiles. See the performance ledger for timing and limitations.
+
 ## Dev393 · 2026-12-20
 
 PSTV M13 had 214/212 late frames through 5160, M01 had 47 through 4200. All 26 authored idle files matched and none appeared among recorded load peaks. The host report exposes per-frame seeks alongside reads and engine scopes. Eight report tests passed. See the performance ledger for the regression and scene costs.

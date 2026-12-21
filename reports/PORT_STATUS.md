@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev394 · 2026-12-20
+
+PSTV M13 reached control twice. Reading 4 KiB stream headers positionally reduced measured seeks. Overall frame misses were similar and one trial had nine frames over 100 ms. Both post-HUD camera poses matched dev393. No handheld deployment or campaign completion test.
+
 ## Dev393 · 2026-12-20
 
 Dev393 is installed on PSTV. Both M13 trials returned control with both engineers present. M01 returned all 18 intro commands. Four post-HUD captures matched dev392 camera poses. The sustained M13 slowdown and a 966 ms seek-heavy hitch remain open. No handheld or full campaign acceptance.

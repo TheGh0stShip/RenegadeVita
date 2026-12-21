@@ -115,6 +115,38 @@ public:
 template<unsigned Capacity>
 using A35WaveBank = A35OpeningMemberBank<Capacity, true>;
 using A35OpeningStreams = A35WaveBank<6>;
+
+// Collect names while the startup MIX directory is already in memory.
+// Resolve bytes through the mounted factory list for each fresh M01 session.
+class A35FlyoverScripts {
+    enum : unsigned { Capacity = 128, MemberLimit = 4096 };
+    char names[Capacity][96]{};
+    unsigned count = 0;
+    A35OpeningMemberBank<Capacity, false, MemberLimit, 256U * 1024U> bank;
+public:
+    void Reset_Index() { bank.Clear(); count = 0; }
+    void Index(const char *name) {
+        if (count == Capacity || !name || strnicmp(name, "X1A_", 4)) return;
+        const size_t length = std::strlen(name);
+        if (length <= 8 || length >= sizeof(names[0]) || stricmp(name + length - 4, ".txt") ||
+            std::strpbrk(name, "/\\:")) return;
+        for (unsigned i = 0; i < count; ++i)
+            if (!stricmp(name, names[i])) return;
+        std::strcpy(names[count++], name);
+    }
+    unsigned Count() const { return count; }
+    unsigned Bytes() const { return bank.Bytes(); }
+    unsigned Hits() const { return bank.Hits(); }
+    void Clear() { bank.Clear(); }
+    template<class Factory>
+    bool Prepare(Factory &factory, unsigned index) {
+        return index < count && bank.Prepare(factory, names[index], MemberLimit);
+    }
+    FileClass *Get(const char *name) {
+        return name && (name[0] == 'x' || name[0] == 'X') && !strnicmp(name, "X1A_", 4)
+            ? bank.Get(name) : nullptr;
+    }
+};
 // Four authored medium explosion variants share this limit on M01.
 constexpr unsigned A35ExplosionLimit = 704U * 1024U;
 using A35ExplosionWaves = A35OpeningMemberBank<4, true, 192U * 1024U, A35ExplosionLimit>;

@@ -959,6 +959,11 @@ void Draw_Startup_Precache_Screen(int startup_screen_result, const char *phase,
 	psvDebugScreenPrintf("Receipt: %s\n", kStartupPrecacheReceiptPath);
 }
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// Index and member metadata stay off the game thread's stack.
+static A35FlyoverScripts g_flyover_scripts;
+#endif
+
 bool Startup_Index_Mix_Archive(const char *name, MixFileFactoryClass &factory,
 	A31StartupPrecacheResult &state)
 {
@@ -966,6 +971,13 @@ bool Startup_Index_Mix_Archive(const char *name, MixFileFactoryClass &factory,
 	DynamicVectorClass<StringClass> names;
 	names.Set_Growth_Step(1000);
 	const bool listed = factory.Is_Valid() && factory.Build_Filename_List(names);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (name == kAlwaysArchive) {
+		g_flyover_scripts.Reset_Index();
+		if (listed)
+			for (int i = 0; i < names.Count(); ++i) g_flyover_scripts.Index(names[i]);
+	}
+#endif
 	const unsigned count = listed && names.Count() > 0 ?
 		static_cast<unsigned>(names.Count()) : 0U;
 	if (count != 0U) {
@@ -5870,6 +5882,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		FileClass *Get_File(const char *name) override
 		{
 			if (auto *image = model.Get(name)) return image;
+			if (auto *script = g_flyover_scripts.Get(name)) return script;
 			return FileFactoryListClass::Get_File(name);
 		}
 	} factory_list;
@@ -6786,6 +6799,21 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 #endif
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M01.mix") &&
+				(Read_Level_Preload_Mode() & LEVEL_PRELOAD_GEOMETRY)) {
+				const uint64_t start = sceKernelGetProcessTimeWide();
+				unsigned prepared = 0;
+				for (unsigned i = 0; i < g_flyover_scripts.Count(); ++i) {
+					if (sceKernelGetProcessTimeWide() - start >= 1500000U ||
+						Level_Preload_Memory_Floor_Reached()) break;
+					if (g_flyover_scripts.Prepare(factory_list, i)) ++prepared;
+					if ((i + 1) % 32 == 0)
+						loading_presenter.Render_Original_Progress("flyover_scripts");
+				}
+				A30_Vita_Log("A4 M01 scripts: listed=%u prepared=%u bytes=%u elapsed_us=%llu\n",
+					g_flyover_scripts.Count(), prepared, g_flyover_scripts.Bytes(),
+					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+			}
 			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M13.mix") &&
 				!stricmp(load_source, selected_archive) && (Read_Level_Preload_Mode() & LEVEL_PRELOAD_GEOMETRY) &&
 				!Level_Preload_Memory_Floor_Reached()) {
@@ -7363,6 +7391,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.mission_steps.Clear();
 					Renegade_Miles_Clear_Opening_Stream();
 					factory_list.model.Clear();
+					g_flyover_scripts.Clear();
 #endif
 					// Multiplayer rounds can rotate maps and must wait until Core_Shutdown has
 					// released every object backed by the old MIX factory.
@@ -8196,6 +8225,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					factory_list.model.Clear();
 					A30_Vita_Log("A4 opening member: released frame=1 hits=%u\n", hits);
 				}
+				if (result.frames % 120U == 0 && g_flyover_scripts.Bytes())
+					A30_Vita_Log("A4 M01 script reads frame=%u requests=%u\n",
+						result.frames, g_flyover_scripts.Hits());
 				if (result.frames % 120U == 0 && audio_file_factory.steps.Bytes())
 					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.steps.Hits());
@@ -8478,6 +8510,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.explosions.Clear();
 				audio_file_factory.mission_steps.Clear();
 				Renegade_Miles_Clear_Opening_Stream();
+				g_flyover_scripts.Clear();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();

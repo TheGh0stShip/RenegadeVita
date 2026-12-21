@@ -95,6 +95,41 @@ void Write_Chunks(FileClass &file, unsigned seed)
 int main()
 {
 	{
+		struct Factory {
+			char text[32] = "1\tcommand, 1\r\n; test\r\n";
+			FileClass *Get_File(const char *name) {
+				if (stricmp(name, "x1a_demo.txt")) return nullptr;
+				return new RAMFileClass(text, strlen(text));
+			}
+			void Return_File(FileClass *file) { delete file; }
+		} factory;
+		A35FlyoverScripts scripts;
+		for (auto name : {"X1A_demo.txt", "x1a_demo.TXT", "x1a_missing.txt",
+			"X1A_../bad.txt", "X1A_bad.w3d", "x1h_other.txt", "X1A_"})
+			scripts.Index(name);
+		CHECK(scripts.Count()==2 && scripts.Prepare(factory,0));
+		CHECK(!scripts.Prepare(factory,1) && !scripts.Prepare(factory,2));
+		CHECK(!scripts.Get("x1a_missing.txt") && !scripts.Get("data/x1a_demo.txt"));
+		auto *a = scripts.Get("x1a_demo.txt");
+		auto *b = scripts.Get("X1A_DEMO.TXT");
+		CHECK(a && b && a->Open() && a->Is_Available() && b->Open() && scripts.Hits()==2);
+		scripts.Clear();
+		CHECK(!scripts.Bytes() && !scripts.Hits() && !scripts.Get("x1a_demo.txt"));
+		char c;
+		for (unsigned i=0; i<strlen(factory.text); ++i)
+			CHECK(a->Read(&c,1)==1 && c==factory.text[i]);
+		CHECK(!a->Read(&c,1) && b->Read(&c,1)==1 && c=='1');
+		delete a;
+		delete b;
+		factory.text[0]='2';
+		CHECK(scripts.Prepare(factory,0));
+		a = scripts.Get("x1a_demo.txt");
+		CHECK(a && a->Open() && a->Read(&c,1)==1 && c=='2');
+		delete a;
+		scripts.Reset_Index();
+		CHECK(!scripts.Count() && !scripts.Bytes());
+	}
+	{
 		A35ExplosionWaves bank;
 		const unsigned sizes[] = {185830, 168056, 190886, 154776};
 		for (unsigned i = 0; i < 4; ++i) {

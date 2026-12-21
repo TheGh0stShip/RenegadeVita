@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Dev389 · 2026-12-20
+
+Two M13 trials, controls restored and both engineers present. H_A_D3J0.w3d took 747 ms in the repeat. Investigate animation warmup. Frame report now ranks sustained misses with sampled combat and rendering context.
+
+## Dev388 · 2026-12-20
+
+Two PSTV runs per mission. M13 late frames fell from 232/233 to 213/223 through 5160. M01 stayed near baseline at 45/40 through 4200. One M13 audio starvation and an M01 animation stall remain. See the performance ledger.
+
 ## Dev387 · 2026-12-20
 
 Dev387 passed 24 focused tests, 570 primary plus one deferred fixture separately, 33 supplemental, ARM packaging and Vita3K installation verification. Two M01 and two M13 PSTV launches retained all observed intro command signatures and save hashes. No full mission, listening or handheld acceptance.

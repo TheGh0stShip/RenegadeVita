@@ -1,5 +1,70 @@
 # Performance hypothesis ledger
 
+## Dev389 · vertex remap lifetime on PSTV
+
+During M13 frames 1441–2880, dev388 cleared 3.41 and 3.21 million
+vertex entries through a second source array. Dev389 stores a generation
+alongside each 16-bit slot, clearing capacity at tag reuse. The desktop
+fixture compares submitted corner streams and tests wrap after a smaller
+mesh, duplicate sources and maximum slot. The host report ranks windows
+by missed frames, alongside exact late stage totals, sampled actor counts,
+last observed player control and inclusive estimates. Never sum those
+estimates or treat a presentation counter as a game frame number.
+
+| M13 through 5160 | Late / over 100 ms | Last 120 median / p95 / p99 ms | Worst ms | Late sim / render s | Heap peak bytes |
+| --- | --- | --- | --- | --- | --- |
+| Dev389 A | 212 / 4 | 22.17 / 28.25 / 29.13 | 391.65 | 4.18 / 5.68 | 49630864 |
+| Dev389 B | 209 / 6 | 22.35 / 25.68 / 29.84 | 799.88 | 4.84 / 5.74 | 51607144 |
+
+In frames 1441–2880 alone, 170/162 missed budget versus 174/166 on
+dev388. Render time in those late frames was 4.81/4.75 s versus
+4.99/4.84 s. The workload varied. Retain for the measured reduction
+from 48084 to 44700 scratch bytes and removal of the per-vertex clear.
+No sustained FPS claim. Both engineers appeared, control returned and
+the HUD and canyon remained visible. Post-HUD pairs at equal camera
+positions measured 0.934/0.933 block SSIM against dev388. Neither
+orientation nor animation time was verified. Both builds ran on PSTV.
+Local evidence under build/dev389-ci/pstv, including renderer-4.json,
+compare-4.json and paired-images.json. H_A_D3J0.w3d took 747 ms at
+frame 3618 of the repeat. The sampled inclusive animation scope
+overestimated duration, so the measured W3D load is used here.
+
+## Dev388 · authored model names and aircraft on PSTV
+
+The cinematic scan had passed raw authoring paths to Create_Render_Obj.
+Both mission logs showed zero successful preparations. Resolve names
+through the same original filename helper as the tutorial and deduplicate
+the resulting prototypes. Keep the 24 MiB floor and release each instance.
+The M01 scan also passes the actual three flyover presets to the bounded
+vehicle wave reader. M03 retains placed vehicles. No script or spawn edits.
+
+| No input, last 120 median/p95/p99 and full prefix worst in ms | Late / over 100 ms | Median / p95 / p99 / worst | Late sim/render s | Sampled heap peak bytes |
+| --- | --- | --- | --- | --- |
+| M13 dev387 A | 232 / 11 | 22.41 / 28.59 / 29.68 / 424.91 | 5.39 / 6.46 | 49397024 |
+| M13 dev387 B | 233 / 9 | 22.94 / 29.25 / 30.18 / 451.12 | 5.25 / 6.32 | 49426992 |
+| M13 dev388 A | 213 / 5 | 22.48 / 28.83 / 30.29 / 385.07 | 4.06 / 5.82 | 49475848 |
+| M13 dev388 B | 223 / 6 | 23.10 / 29.01 / 30.23 / 634.38 | 4.77 / 6.06 | 51827640 |
+| M01 dev387 A | 42 / 5 | 16.48 / 18.94 / 20.10 / 556.23 | 2.17 / 0.83 | 80876096 |
+| M01 dev387 B | 44 / 7 | 16.47 / 19.24 / 20.21 / 1226.30 | 4.61 / 0.91 | 81331952 |
+| M01 dev388 A | 45 / 8 | 16.22 / 19.68 / 20.09 / 650.58 | 3.38 / 0.88 | 81231248 |
+| M01 dev388 B | 40 / 5 | 16.49 / 19.49 / 19.72 / 524.11 | 2.39 / 0.80 | 83348192 |
+
+M13 prepared 37 models in 1.22–1.23 s versus 0.80 s before. Both engineers
+were in the nearby list at 3360. No late frames in window 26 on either
+launch. Control returned by 3484, with 16 soldiers and 14 vehicles at 5160.
+One repeat starvation. Keep the name fix for the spawn stalls. Rendering
+still dominates late frame time during the earlier battle. M01 prepared 28
+models and two waves totaling 172754 bytes. All 18 observed X1C_Intro
+commands matched and returned. The 4200-frame prefix showed no starvation.
+An animation load coincided with a 376 ms frame. No overall M01 FPS claim.
+
+PSTV images after the timed prefixes show canyon/rifle and beach/pistol with
+HUD. Capture metadata lacked camera orientation. No retail comparison.
+Private inputs and receipts under build/dev388-ci/pstv, compare-8.json and
+intro-signatures.json. Host M01 and M03 save/reload each ran two isolated
+cycles. M03 used three of four wave images each time. Host decal mesh
+rendering reported unsupported. The host tests establish no visual parity.
+
 ## Dev387 · separating read stalls from model loading
 
 Run `python3 tools/frame_budget_report.py LOG --launch N --first-windows 43`

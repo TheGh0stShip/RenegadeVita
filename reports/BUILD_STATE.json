@@ -1,4 +1,60 @@
 {
+  "dev389_20261220": {
+    "candidate": "A3.5-dev389",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 34,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_unique": 34,
+    "source_commit": "b0473a80829d8ce12e9259227fb8b8b404325f70",
+    "m13_missed_5160": [
+      212,
+      209
+    ],
+    "vertex_array_scratch_bytes_5160": [
+      44700,
+      44700
+    ],
+    "local_results": "build/dev389-ci/pstv/compare-4.json",
+    "self_sha256": "11329812ab81025855c60bffa480b0a5412dec3a75d1918ee2cdad86282055d3",
+    "elf_sha256": "317cab72e96f614f4e4fe408ca62e4f436e0c25da6d595821ec241bb2ce0de6e",
+    "vpk_sha256": "f59ccc20c8511fffb0a1e8e034ebaf24cbab201882c3e032bbd1e336509aa0f4"
+  },
+  "dev388_20261220": {
+    "candidate": "A3.5-dev388",
+    "physical": "PSTV_M13_M01_TWO_RUNS_EACH",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 571,
+    "primary_skipped": 1,
+    "supplemental": 33,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_unique": 33,
+    "source_commit": "a59c425b84b9a0df5dc1928b174f4c85e331226d",
+    "m13_missed_5160": [
+      213,
+      223
+    ],
+    "m01_missed_4200": [
+      45,
+      40
+    ],
+    "m13_warmed": 37,
+    "m01_warmed": 28,
+    "local_results": "build/dev388-ci/pstv/compare-8.json",
+    "self_sha256": "53d16ff5b0c2c9cd70e27bd6bd5cfb9f25504bb030c82b88d97075155265ad42",
+    "elf_sha256": "04305547e4e20a5acd6a8a8c35c417e85442996a395c81eb8ea410dffc5ac43c",
+    "vpk_sha256": "3f65742a497616cfc0ddf0553c61cfeee69f5c63056be5844afa357c6f4c0d2a"
+  },
   "dev387_20261220": {
     "candidate": "A3.5-dev387",
     "physical": "PSTV_M01_M13_TWO_RUNS_EACH",

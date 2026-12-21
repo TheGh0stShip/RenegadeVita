@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev389 · 2026-12-20
+
+PSTV M13 vertex table scratch reduced from 48084 to 44700 bytes. 212 and 209 late frames through 5160. Camera and script timing were not identical. No guaranteed FPS gain.
+
+## Dev388 · 2026-12-20
+
+PSTV prepared 37 M13 and 28 M01 prototypes from authored names. Both M13 engineers arrived and control returned. M01 reached the beach. Two frames retrieved per scene. No full mission or handheld acceptance.
+
 ## Dev387 · 2026-12-20
 
 Dev387 prepares the campaign track selected by WWAudio. Two PSTV M01 runs consumed the prepared image, shifting about 296 ms to loading. Through 4200 frames, 42 and 44 missed budget versus 132 and 134 on dev385. A 1.226 s helicopter audio stall remains. M13 verified separately.

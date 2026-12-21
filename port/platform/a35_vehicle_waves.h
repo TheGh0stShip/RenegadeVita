@@ -25,7 +25,12 @@ class A35VehicleWaves {
 		const char *File_Name() const override { return name; }
 	};
 
-	Image *pending[4]{};
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static constexpr unsigned Capacity = 8;
+#else
+	static constexpr unsigned Capacity = 4;
+#endif
+	Image *pending[Capacity]{};
 	unsigned count = 0;
 	unsigned hits = 0;
 
@@ -70,7 +75,7 @@ public:
 		unsigned used = 0, attempts = 0;
 		auto visit = [&](const VehicleGameObjDef &vehicle) {
 			for (int state : {ENGINE_SOUND_STATE_STARTING, ENGINE_SOUND_STATE_RUNNING}) {
-				if (count == 4 || attempts >= 8 || budget - used < 12) return false;
+				if (count == (flyovers ? Capacity : 4U) || attempts >= 8 || budget - used < 12) return false;
 				int id = vehicle.Get_Engine_Sound_ID(state);
 				auto *def = id ? DefinitionMgrClass::Find_Definition(id, false) : nullptr;
 				if (!def || def->Get_Class_ID() != CLASSID_SOUND) continue;

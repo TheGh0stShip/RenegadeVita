@@ -4041,6 +4041,20 @@ static std::vector<const VehicleGameObjDef *> Warm_Level_Cinematic_Preset_Models
 	const uint64_t free_memory_floor = 24ULL * 1024ULL * 1024ULL;
 	bool memory_floor_reached = false;
 	std::vector<const VehicleGameObjDef *> flyovers;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// The X1A control files live in Always.dat, outside the level script
+	// scan. Resolve only engine sound references, without creating vehicles.
+	if (!stricmp(archive, "M01.mix")) {
+		const char *aircraft[] = {"GDI_Transport_Helicopter_Flyover",
+			"Nod_Transport_Helicopter_Flyover", "Nod_Apache_Flyover",
+			"GDI_Orca_Flyover", "GDI_A10_Flyover"};
+		for (const char *name : aircraft) {
+			auto *def = DefinitionMgrClass::Find_Named_Definition(name, false);
+			if (def && def->Get_Class_ID() == CLASSID_GAME_OBJECT_DEF_VEHICLE)
+				flyovers.push_back(static_cast<const VehicleGameObjDef *>(def));
+		}
+	}
+#endif
 	std::vector<std::string> prototypes;
 	for (const std::string &preset : presets) {
 		RenegadeVitaRenderer::BackendMemoryStatistics memory = {};
@@ -4058,12 +4072,14 @@ static std::vector<const VehicleGameObjDef *> Warm_Level_Cinematic_Preset_Models
 				preset.c_str(), static_cast<unsigned>(class_id));
 			continue;
 		}
+#if !RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		// Script-created aircraft do not exist in the placed vehicle list yet.
 		if (class_id == CLASSID_GAME_OBJECT_DEF_VEHICLE && !stricmp(archive, "M01.mix") &&
 			(!stricmp(preset.c_str(), "GDI_Transport_Helicopter_Flyover") ||
 			 !stricmp(preset.c_str(), "Nod_Transport_Helicopter_Flyover") ||
 			 !stricmp(preset.c_str(), "Nod_Apache_Flyover")))
 			flyovers.push_back(static_cast<const VehicleGameObjDef *>(definition));
+#endif
 		const PhysicalGameObjDef *object_definition =
 			static_cast<const PhysicalGameObjDef *>(definition);
 		DefinitionClass *phys_definition = DefinitionMgrClass::Find_Definition(
@@ -4626,7 +4642,11 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 	}
 	if (vehicles && _TheFileFactory && !time_limit && attempted < max_sounds) {
 		unsigned vehicle_attempts = 0;
-		const unsigned bytes = vehicles->Prepare(*_TheFileFactory, LevelWaveBudget - source_bytes, [&]() {
+		unsigned vehicle_budget = LevelWaveBudget - source_bytes;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (flyovers) vehicle_budget = 640U * 1024U - source_bytes;
+#endif
+		const unsigned bytes = vehicles->Prepare(*_TheFileFactory, vehicle_budget, [&]() {
 			if (attempted + vehicle_attempts >= max_sounds || Level_Preload_Memory_Floor_Reached()) return false;
 			if (sceKernelGetProcessTimeWide() - started_us >= time_limit_us) {
 				time_limit = true;
@@ -5129,6 +5149,22 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	if ((preload_mode & LEVEL_PRELOAD_GEOMETRY) != 0U) {
 		Prebuild_Level_Static_Geometry(presenter, label);
 	}
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (campaign && m01 && sounds && _TheFileFactory && (preload_mode & LEVEL_PRELOAD_GEOMETRY)) {
+		const uint64_t start = sceKernelGetProcessTimeWide();
+		unsigned prepared = 0;
+		for (unsigned i = 0; i < g_flyover_scripts.Count(); ++i) {
+			if (sceKernelGetProcessTimeWide() - start >= 1500000U ||
+				Level_Preload_Memory_Floor_Reached()) break;
+			if (g_flyover_scripts.Prepare(*_TheFileFactory, i)) ++prepared;
+			if ((i + 1) % 32 == 0)
+				presenter.Render_Original_Progress("flyover_scripts");
+		}
+		A30_Vita_Log("A4 M01 scripts: listed=%u prepared=%u bytes=%u elapsed_us=%llu\n",
+			g_flyover_scripts.Count(), prepared, g_flyover_scripts.Bytes(),
+			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+	}
+#endif
 	A30_Vita_Log("A4 level preparation: complete owner=%s archive=%s elapsed_us=%llu\n",
 		owner != NULL ? owner : "(none)", archive,
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - level_prepare_started_us));
@@ -6799,21 +6835,6 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				IS_MISSION && !multiplayer_client ? &audio_file_factory : nullptr);
 #endif
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
-			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M01.mix") &&
-				(Read_Level_Preload_Mode() & LEVEL_PRELOAD_GEOMETRY)) {
-				const uint64_t start = sceKernelGetProcessTimeWide();
-				unsigned prepared = 0;
-				for (unsigned i = 0; i < g_flyover_scripts.Count(); ++i) {
-					if (sceKernelGetProcessTimeWide() - start >= 1500000U ||
-						Level_Preload_Memory_Floor_Reached()) break;
-					if (g_flyover_scripts.Prepare(factory_list, i)) ++prepared;
-					if ((i + 1) % 32 == 0)
-						loading_presenter.Render_Original_Progress("flyover_scripts");
-				}
-				A30_Vita_Log("A4 M01 scripts: listed=%u prepared=%u bytes=%u elapsed_us=%llu\n",
-					g_flyover_scripts.Count(), prepared, g_flyover_scripts.Bytes(),
-					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
-			}
 			if (IS_MISSION && !multiplayer_client && !stricmp(selected_archive, "M13.mix") &&
 				!stricmp(load_source, selected_archive) && (Read_Level_Preload_Mode() & LEVEL_PRELOAD_GEOMETRY) &&
 				!Level_Preload_Memory_Floor_Reached()) {
@@ -8510,7 +8531,6 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.explosions.Clear();
 				audio_file_factory.mission_steps.Clear();
 				Renegade_Miles_Clear_Opening_Stream();
-				g_flyover_scripts.Clear();
 #endif
 				if (remote_network_initialized) The_Game()->On_Game_End();
 				else cGod::Exit();
@@ -8523,6 +8543,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			 * survive into the next session (campaign advance, restart, M13 -> M01):
 			 * they pin models/textures from the previous level's MIX factory. */
 			A35_Vita_Clear_Prepared_Render_Objs();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			g_flyover_scripts.Clear();
+#endif
 			if (radar_initialized) {
 				RadarManager::Shutdown();
 				A30_Vita_Log("A4 breadcrumb: original RadarManager shutdown complete\n");

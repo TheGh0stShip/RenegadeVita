@@ -234,13 +234,29 @@ class TutorialPrewarmListTests(unittest.TestCase):
         self.assertLess(warm, glyphs)
         self.assertIn("? tutorial_plan.style_mask : 0U", body)
 
+    def test_m01_restart_prepares_flyovers_and_session_exit_releases_them(self):
+        runtime = RUNTIME.read_text(encoding="latin1")
+        start = runtime.index("void Prepare_Original_Level_Loading_Resources(")
+        shared = runtime[start:runtime.index("\n}\n", start)]
+        self.assertIn("g_flyover_scripts.Prepare(*_TheFileFactory, i)", shared)
+        self.assertEqual(runtime.count("g_flyover_scripts.Prepare("), 1)
+        restart = runtime.index("Prepare_Original_Level_Loading_Resources(reload_prepare_presenter")
+        self.assertLess(runtime.index("g_flyover_scripts.Clear()"), restart)
+        exit_block = runtime[runtime.index("original Combat level unload complete"):]
+        self.assertLess(exit_block.index("g_flyover_scripts.Clear()"), exit_block.index("RadarManager::Shutdown"))
+        for name in ("Nod_Apache_Flyover", "GDI_Orca_Flyover", "GDI_A10_Flyover",
+                     "GDI_Transport_Helicopter_Flyover", "Nod_Transport_Helicopter_Flyover"):
+            self.assertIn('"' + name + '"', runtime[runtime.index("const char *aircraft[]"):start])
+
     def test_rvpl1_sound_warm_uses_the_shared_helper(self):
         runtime = RUNTIME.read_text(encoding="latin1")
         start = runtime.index("static void Warm_Level_Sound_Pcm(")
         body = runtime[start:runtime.index("\n}\n", start)]
         self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes)", body)
         self.assertIn("Collect_Level_Sound_References()", body)
-        self.assertIn("vehicles->Prepare(*_TheFileFactory, LevelWaveBudget - source_bytes", body)
+        self.assertIn("unsigned vehicle_budget = LevelWaveBudget - source_bytes;", body)
+        self.assertIn("if (flyovers) vehicle_budget = 640U * 1024U - source_bytes;", body)
+        self.assertIn("vehicles->Prepare(*_TheFileFactory, vehicle_budget", body)
         self.assertLess(body.index("Collect_Level_Sound_References()"), body.index("Visit_M13_Opening_Voices"))
         self.assertIn("fresh_m13 && !cache_full && !time_limit", body)
         self.assertIn("RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE", body)

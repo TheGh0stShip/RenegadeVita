@@ -77,3 +77,17 @@ static bool Prepare_First_Person_Weapon(const char *filename, unsigned &models,
 	model->Release_Ref();
 	return true;
 }
+
+// MissionX0.cpp's EQUIP timer grants the rifle after the initial bag
+// scan. Resolve only its authored definition, without granting a pickup
+// or consuming a twiddler choice before the timer fires.
+template <typename ClipLoader>
+static bool Prepare_M13_Equip_View(unsigned &models, unsigned &animations,
+	unsigned &misses, ClipLoader warm_clip)
+{
+	auto *def = DefinitionMgrClass::Find_Named_Definition("Weapon_AutoRifle_Player", false);
+	if (!def || def->Get_Class_ID() != CLASSID_DEF_WEAPON) return false;
+	const auto *rifle = static_cast<const WeaponDefinitionClass *>(def);
+	return Prepare_First_Person_Weapon(rifle->FirstPersonModel.Peek_Buffer(),
+		models, animations, misses, warm_clip);
+}

@@ -273,7 +273,7 @@ class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
-	A35OpeningStreams troops;
+	A35TroopWaves troops;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -2568,10 +2568,44 @@ int main(int argc, char **argv)
 			if (m13_intro_smoke && troop_order) {
 				auto &bank = audio_factory.troops;
 				const bool prepare = cycle == (!strcmp(troop_order, "BA") ? 1U : 2U);
+				if (prepare) {
+					auto *star = CombatManager::Get_The_Star();
+					auto *bag = star ? star->Get_Weapon_Bag() : nullptr;
+					if (!bag) { passed = false; break; }
+					const int count = bag->Get_Count(), selected = bag->Get_Index();
+					unsigned models = 0, animations = 0, misses = 0;
+					const bool ready = Prepare_M13_Equip_View(models, animations, misses, [](const char *name) {
+						auto *clip = WW3DAssetManager::Get_Instance()->Create_Render_Obj(name);
+						if (!clip) return false;
+						clip->Release_Ref();
+						return true;
+					});
+					printf("a31.equip_view cycle=%u models=%u animations=%u misses=%u\n",
+						cycle, models, animations, misses);
+					if (!ready || models != 2 || animations != 8 || misses ||
+						bag != star->Get_Weapon_Bag() || count != bag->Get_Count() ||
+						selected != bag->Get_Index()) { passed = false; break; }
+				}
+				unsigned single = 0, multi = 0, matched = 0;
+				Visit_M13_Remarks({"MX0CON002"}, [&](int) { ++single; return true; });
 				if ((strcmp(troop_order, "AB") && strcmp(troop_order, "BA")) ||
 					Prepare_M13_Troop_Voices(bank, factory_list, 11, [] { return true; }) ||
-					Prepare_M13_Troop_Voices(bank, factory_list, 98304, [] { return false; }) ||
-					(prepare && Prepare_M13_Troop_Voices(bank, factory_list, 98304, [] { return true; }) != 6)) {
+					Prepare_M13_Troop_Voices(bank, factory_list, M13TroopBudget, [] { return false; }) ||
+					(prepare && Prepare_M13_Troop_Voices(bank, factory_list, M13TroopBudget, [] { return true; }) <= 6)) {
+					passed = false;
+					break;
+				}
+				// Both participants of this scripted exchange must resolve via
+				// the mounted language, without creating a playback request.
+				Visit_M13_Remarks({"MX0CON002"}, [&](int id) {
+					++multi;
+					const char *name = M13_Remark_Member(id);
+					if (name && bank.Contains(name)) ++matched;
+					return true;
+				}, true);
+				printf("a31.engineer_remarks cycle=%u single=%u multi=%u prepared=%u\n",
+					cycle, single, multi, matched);
+				if (single || multi != 2 || matched != (prepare ? 2U : 0U) || bank.Hits()) {
 					passed = false;
 					break;
 				}
@@ -3689,7 +3723,7 @@ int main(int argc, char **argv)
 				if (getenv("A31_HOST_M13_TROOPS")) {
 					auto &bank = audio_factory.troops;
 					printf("a31.troop_bytes cycle=%u bytes=%u requests=%u\n", cycle, bank.Bytes(), bank.Hits());
-					if (bank.Bytes()) passed = passed && bank.Hits() > 0 && bank.Bytes() <= 98304;
+					if (bank.Bytes()) passed = passed && bank.Hits() > 0 && bank.Bytes() <= M13TroopBudget;
 					bank.Clear();
 				}
 #endif

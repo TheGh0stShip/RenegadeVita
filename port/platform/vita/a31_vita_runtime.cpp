@@ -601,10 +601,10 @@ class A31AudioFileFactoryClass final : public SimpleFileFactoryClass
 public:
 	A35VehicleWaves vehicles;
 	A35OpeningStreams opening;
-	A35OpeningStreams troops;
+	A35TroopWaves troops;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	A35WaveBank<20> steps;
-	A35WaveBank<9> blast;
+	A35WaveBank<10> blast;
 	A35WaveBank<9> snow;
 #endif
 	explicit A31AudioFileFactoryClass(FileFactoryClass *base_factory) :
@@ -4593,7 +4593,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 			const auto start = sceKernelGetProcessTimeWide();
 			const unsigned spare = LevelWaveBudget - source_bytes;
 			const unsigned prepared = Prepare_M13_Troop_Voices(sounds->troops, *_TheFileFactory,
-				spare < 98304U ? spare : 98304U, [&]() {
+				spare < M13TroopBudget ? spare : M13TroopBudget, [&]() {
 					return !Level_Preload_Memory_Floor_Reached() &&
 						sceKernelGetProcessTimeWide() - started_us < time_limit_us;
 				});
@@ -5000,6 +5000,15 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_ANIMATIONS) != 0U) {
 		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label, pending_weapon_views);
+		if (campaign && m13 && fresh_campaign && !Level_Preload_Memory_Floor_Reached()) {
+			const uint64_t started = sceKernelGetProcessTimeWide();
+			unsigned models = 0, animations = 0, misses = 0;
+			const bool ready = Prepare_M13_Equip_View(models, animations, misses, A35_Vita_Warm_Render_Obj);
+			A30_Vita_Log("A4 M13 EQUIP view: ready=%u models=%u animations=%u misses=%u elapsed_us=%llu\n",
+				ready ? 1U : 0U, models, animations, misses,
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started));
+			presenter.Render_Original_Progress("after_weapon_view_prepare");
+		}
 		Warm_Level_Soldier_Animations(presenter, label,
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U,
 			campaign && !tutorial);
@@ -5026,6 +5035,16 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			const char *snow[] = { "Run in Snow Twiddler", "Walk in Snow Twiddler" };
 			Warm_Surface_Group(sounds->blast, label, "impacts", impacts, 32768U, 320U * 1024U, begin);
 			Warm_Surface_Group(sounds->snow, label, "snow", snow, 49152U, 320U * 1024U, begin);
+			// Only spend remaining time and blast capacity after the authored
+			// choices. WWAudio still decides when and whether the weapon reloads.
+			if (sceKernelGetProcessTimeWide() - begin < 500000U &&
+				!Level_Preload_Memory_Floor_Reached()) {
+				const bool ready = sounds->blast.Prepare(*_TheFileFactory,
+					"rocket_launcher_reload_1.wav", 96U * 1024U);
+				A30_Vita_Log("A4 M13 launcher reload: ready=%u blast_bytes=%u elapsed_us=%llu\n",
+					ready ? 1U : 0U, sounds->blast.Bytes(),
+					static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));
+			}
 		}
 #endif
 	}

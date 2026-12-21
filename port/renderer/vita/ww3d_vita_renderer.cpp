@@ -5669,9 +5669,15 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		// independently of texture and shader changes between triangles.
 		const bool single_material = !procedural_pass && !model->Has_Material_Array(pass);
 		VertexMaterialClass *const pass_material = single_material ? material_for(0, pass) : NULL;
-		bool uniform_pass = single_material &&
-			!model->Has_Shader_Array(pass) && !model->Has_Texture_Array(pass, 0) &&
-			!model->Has_Texture_Array(pass, 1);
+		// MeshMatDescClass selects each of these independently. A varying
+		// material or base texture need not re-query the other slots.
+		const bool single_shader = !procedural_pass && !model->Has_Shader_Array(pass);
+		const bool single_base = !procedural_pass && !model->Has_Texture_Array(pass, 0);
+		const bool single_detail = !procedural_pass && !model->Has_Texture_Array(pass, 1);
+		const ShaderClass pass_shader = single_shader ? shader_for(0, pass) : ShaderClass();
+		TextureClass *const pass_base = single_base ? texture_for(0, pass, 0) : NULL;
+		TextureClass *const pass_detail = single_detail ? texture_for(0, pass, 1) : NULL;
+		bool uniform_pass = single_material && single_shader && single_base && single_detail;
 		const bool cache_material_colors = Begin_Material_Color_Pass(vertex_count);
 		MaterialLightDirections light_directions;
 		if (cache_material_colors) {
@@ -5825,8 +5831,8 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			if (!uniform_pass || !primitive_open || triangle[0] >= vertex_count) {
 				if (uniform_pass && triangle[0] >= vertex_count) uniform_pass = false;
 				TextureClass *triangle_textures[MeshMatDescClass::MAX_TEX_STAGES] = {
-					texture_for(triangle_index, pass, 0),
-					texture_for(triangle_index, pass, 1)
+					single_base ? pass_base : texture_for(triangle_index, pass, 0),
+					single_detail ? pass_detail : texture_for(triangle_index, pass, 1)
 				};
 				const TriIndex &group_triangle = triangles[triangle_index];
 				VertexMaterialClass *triangle_material =
@@ -5834,7 +5840,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 						(single_material ? pass_material :
 							material_for(static_cast<int>(group_triangle[0]), pass)) :
 						NULL;
-				const ShaderClass triangle_shader = shader_for(triangle_index, pass);
+				const ShaderClass triangle_shader = single_shader ? pass_shader : shader_for(triangle_index, pass);
 				const unsigned triangle_shader_bits = triangle_shader.Get_Bits();
 				const bool detail_stage =
 					triangle_shader.Uses_Post_Detail_Texture() &&

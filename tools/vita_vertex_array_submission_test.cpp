@@ -148,6 +148,8 @@ static const T *Data_Or_Null(const std::vector<T> &values)
 }
 
 static bool force_material_array = false;
+static bool force_state_arrays = false;
+static unsigned shader_queries, texture_queries[2];
 static unsigned material_lookups = 0U;
 struct MeshModelClass {
 	template<class T> static bool Varies(const std::vector<T> &values) {
@@ -155,8 +157,8 @@ struct MeshModelClass {
 		return false;
 	}
 	bool Has_Material_Array(int pass) const { return force_material_array || Varies(fixture->materials[pass]); }
-	bool Has_Shader_Array(int pass) const { return Varies(fixture->shaders[pass]); }
-	bool Has_Texture_Array(int pass, int stage) const { return Varies(fixture->textures[pass][stage]); }
+	bool Has_Shader_Array(int pass) const { return force_state_arrays || Varies(fixture->shaders[pass]); }
+	bool Has_Texture_Array(int pass, int stage) const { return force_state_arrays || Varies(fixture->textures[pass][stage]); }
 	const Fixture *fixture;
 	const Vector2 *Get_UV_Array(int pass, int stage) const {
 		CHECK(pass >= 0 && pass < fixture->pass_count && stage >= 0 && stage < 2);
@@ -658,10 +660,12 @@ static void Run_Pass_Loop(MeshModelClass *model, MeshClass &mesh,
 	const Matrix3D original_view_transform = {kViewOffset};
 	const auto triangle_at = [](int draw_index) { return draw_index; };
 	const auto texture_for = [&fixture](int triangle, int pass, int stage) {
+		++texture_queries[stage];
 		g_current_pass = pass;
 		return fixture.textures[pass][stage][triangle];
 	};
 	const auto shader_for = [&fixture](int triangle, int pass) {
+		++shader_queries;
 		return ShaderClass{fixture.shaders[pass][triangle]};
 	};
 	const auto material_for = [&fixture](int vertex, int pass) {
@@ -864,6 +868,31 @@ int main()
 			const Recording actual = Run(f, options, arrays);
 			CHECK(material_lookups == 2U);
 			Compare(reference, actual);
+		}
+	}
+
+	for (bool skin : {false, true}) {
+		for (unsigned mask = 1; mask < 8; ++mask) {
+			Fixture f = Make_Fixture("mixed-state", world, 37U, skin, 64, 220, 2, true);
+			for (int pass = 0; pass < 2; ++pass) {
+				if (mask & 1) for (auto &s : f.shaders[pass]) s = SHADER_TEXTURING | SHADER_POST_DETAIL;
+				if (mask & 2) for (auto &t : f.textures[pass][0]) t = &world.textures[0];
+				if (mask & 4) for (auto &t : f.textures[pass][1]) t = pass ? nullptr : &world.textures[1];
+			}
+			const Options options = {true, false, true};
+			force_state_arrays = true;
+			shader_queries = texture_queries[0] = texture_queries[1] = 0;
+			const Recording reference = Run(f, options, false);
+			CHECK(shader_queries >= 440 && texture_queries[0] >= 440 && texture_queries[1] >= 440);
+			force_state_arrays = false;
+			for (bool arrays : {false, true}) {
+				shader_queries = texture_queries[0] = texture_queries[1] = 0;
+				const Recording actual = Run(f, options, arrays);
+				if (mask & 1) CHECK(shader_queries == 2);
+				if (mask & 2) CHECK(texture_queries[0] == 2);
+				if (mask & 4) CHECK(texture_queries[1] == 2);
+				Compare(reference, actual);
+			}
 		}
 	}
 

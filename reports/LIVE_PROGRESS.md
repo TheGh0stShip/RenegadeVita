@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev402 · 2026-12-20
+
+Dev402 passed 67 focused tests including ASan/UBSan and TSan log checks, 699 ARM steps and Vita3K install verification. Two PSTV M13 and two M01 trials had zero writer drops or failures. M13 B recorded one early starvation. Save unchanged. Keep development batching and continue first-use asset work. See the performance ledger.
+
 ## Dev401 · 2026-12-20
 
 Dev401 passed both host test orders, 48 focused tests, the independent archive test, 699 ARM steps and Vita3K installation verification. Updated the dev399 CI assertion for the shared profile reset and passed all 18 script-cost tests locally. Two PSTV runs verified the M13 music handoff and original save hash. Continue with diagnostic writer contention and ambush rendering measurements.

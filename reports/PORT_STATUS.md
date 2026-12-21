@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev402 · 2026-12-20
+
+Dev402 batched development log writes at the existing sync deadline. Two PSTV M13 trials recorded 107 writes each from frame 120 to 5160 versus 270/275. Worst frames fell to 346/344 ms. Ambush and first-use stalls remain. Both M01 trials matched 18 recorded intro commands. One had a 575 ms explosion hitch. No handheld or mission completion claim.
+
 ## Dev401 · 2026-12-20
 
 Dev401 served both M13 music requests in each PSTV run. The track read took 1.51/1.57 ms after about 48 ms of preparation. Both runs returned control with the rifle. Separate storage stalls reached 1089 ms. No sustained FPS gain established. Handheld, retail comparison and full campaign completion remain open.

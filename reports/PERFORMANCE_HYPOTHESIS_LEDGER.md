@@ -1,5 +1,47 @@
 # Performance hypothesis ledger
 
+## Dev402 · group routine diagnostic writes
+
+Retain the one-second sync cadence and 16 KiB pressure threshold. In
+development builds hold routine lines until that deadline. Explicit M01
+phase requests shorten the pending batch to at most 64 ms. Fatal and
+exit flushes still bypass batching. An abrupt kill can lose the queued
+tail. Save writes are independent. New cumulative and peak sink wall
+times measure the writer thread and cannot be added to frame times.
+
+Stationary PSTV M13 through 5160 frames. Median, p95 and p99 describe
+the last 120 frames only. Both builds loaded the same nine shader keys.
+
+| Trial | FPS | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| 401 A | 46.40 | 217 / 7 | 22.21 / 28.75 / 29.03 | 605.62 | 4.86 / 5.87 | 50380016 / 4520362 |
+| 401 B | 45.75 | 201 / 9 | 22.27 / 28.68 / 29.60 | 1088.93 | 6.33 / 5.70 | 52073568 / 4507768 |
+| 402 A | 46.57 | 210 / 5 | 22.18 / 28.66 / 30.97 | 345.55 | 4.17 / 5.82 | 50101152 / 4520950 |
+| 402 B | 46.43 | 217 / 5 | 22.30 / 28.27 / 29.68 | 344.00 | 4.44 / 5.88 | 52208624 / 4500190 |
+
+Adopt development batching. From frame 120 to 5160 writes fell from
+270/275 to 107/107, syncs from 107/109 to 107/107. Writer time spent
+writing was 1.52/1.87 s and syncing 1.91/2.30 s. Sampled queued bytes
+peaked at 11487/12720. No drops or writer failures. Full prefix measured
+reads took 1.64/1.80 s vs 2.19/4.10 s. Workload varies. Two runs do
+not establish causation or a sustained FPS gain. Ambush frames 2041–2400
+still missed 138/145 budgets. Frame 3472 in A spent 312 ms reading
+F_CA_IDLE.w3d and frame 2244 in B spent 300 ms reading tank_light_start.wav.
+Neither peak overlapped tracked background I/O. One starvation by frame
+120 in B. Both engineers appeared, control returned at 3453/3440, rifle
+rounds 200/100 at 3600. Post-control captures show the rifle, desert and
+HUD. Camera transforms matched dev401, block SSIM 0.962/0.932.
+
+PSTV M01 first 119 frame intervals took 5.201/4.350 s vs dev388
+4.376/4.238 s. Both launches retained all 480 phase markers and matched
+the 18 logged X1C_Intro commands and returns. Frame 68 in A took 575 ms,
+including vehicle_explo_air1.wav at 262 ms and ag_explosion_1.w3d at
+116 ms. B did not reproduce that peak. Through 4200 frames 46/39 missed
+budget, no audio starvation or writer failures. No retail, listening,
+handheld or mission completion acceptance. Private evidence under
+build/dev402-ci/pstv includes writer-4.json, route-4.json, handoff-4.json,
+paired-images.json and m01-repeat-4200.json.
+
 ## Dev401 · M13 rifle and music handoff
 
 Fresh campaign sound preparation reads the mounted Level0_pt1_music.mp3

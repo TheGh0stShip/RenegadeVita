@@ -3,7 +3,7 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from tools.audit_m13_level_owners import chunks, definitions, level_records, microchunks, u32
+from tools.audit_m13_level_owners import chunks, definitions, level_records, microchunks, reference_fields, u32
 from tools.renegade_cinematic_dependency_scan import parse_enum_constants, parse_int_expression
 
 
@@ -26,6 +26,22 @@ def definition(factory, identity, body):
 
 
 class M13LevelOwnersTests(unittest.TestCase):
+    def test_soldier_and_powerup_share_chunks_but_not_field_meanings(self):
+        root = Path(__file__).resolve().parents[1]
+        if not (root / "staging/combat/soldier.cpp").exists():
+            self.skipTest("requires staged original definition enums")
+        schema = reference_fields(root)
+        body = chunk(909991656, b"", True) + chunk(909991657,
+            micro(8, integer(80)) + micro(16, integer(160)) + micro(17, integer(170)))
+        def references(factory):
+            row = definitions(chunks(definition(factory, 1, body)), schema)[1]
+            return {r["id"]: r["field_name"] for r in row["definition_reference_provenance"]}
+        self.assertEqual(references(0x4010f), {160: "MICROCHUNKID_DEF_DEATH_SOUND_PRESET",
+                                             170: "MICROCHUNKID_DEF_HUMAN_LOITER_COLLECTION_DEF_ID"})
+        self.assertEqual(references(0x40107), {80: "MICROCHUNKID_DEF_GRANT_WEAPON_ID",
+                                             160: "MICROCHUNKID_DEF_IDLE_SOUNDID"})
+        self.assertEqual(references(0x40601), {})
+
     def test_loiter_animation_entries_preserve_order_duplicates_and_factory_scope(self):
         body = chunk(803001812, b'', True) + chunk(803001813,
             micro(3, b'anim.w3d\0') + micro(3, b'anim.w3d\0') + micro(3, b'\0'))

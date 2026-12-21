@@ -200,11 +200,23 @@ def reference_fields(root: Path) -> dict:
         ("weaponmanager.cpp", "CHUNKID_WEAPON_DEF", ["MICROCHUNKID_WEAPON_DEF_EJECT_PHYS_DEF_ID", "MICROCHUNKID_WEAPON_DEF_MUZZLE_FLASH_PHYS_DEF_ID", "MICROCHUNKID_WEAPON_DEF_RELOAD_SOUND_DEFID", "MICROCHUNKID_WEAPON_DEF_PRIMARY_AMMO_DEF_ID", "MICROCHUNKID_WEAPON_DEF_SECONDARY_AMMO_DEF_ID", "MICROCHUNKID_WEAPON_DEF_EMPTY_SOUND_DEFID"]),
         ("weaponmanager.cpp", "CHUNKID_AMMO_DEF", ["MICROCHUNKID_AMMO_DEF_EXPLOSION_DEF_ID", "MICROCHUNKID_AMMO_DEF_CONTINUOUS_SOUND_DEF_ID", "MICROCHUNKID_AMMO_DEF_C4_TIMING_SOUND_1_ID", "MICROCHUNKID_AMMO_DEF_C4_TIMING_SOUND_2_ID", "MICROCHUNKID_AMMO_DEF_C4_TIMING_SOUND_3_ID", "MICROCHUNKID_AMMO_DEF_BEACON_DEFID", "MICROCHUNKID_AMMO_DEF_FIRE_SOUND_DEFID"]),
     ]
+    factory_symbols = {}
+    parse_enum_constants(root / 'staging/wwsaveload/saveloadids.h', factory_symbols)
+    parse_enum_constants(root / 'staging/combat/combatchunkid.h', factory_symbols)
+    # These factories reuse the same local parent and variables chunks.
+    # Their microchunk 16 is a death sound or an idle sound respectively.
+    scoped = {"soldier.cpp": "CHUNKID_GAME_OBJECT_DEF_SOLDIER",
+              "powerup.cpp": "CHUNKID_GAME_OBJECT_DEF_POWERUP"}
     result = {}
     for name, prefix, fields in specs:
         symbols = {}
         parse_enum_constants(root / "staging/combat" / name, symbols)
-        result[(symbols[prefix + "_PARENT"], symbols[prefix + "_VARIABLES"])] = {symbols[n]: n for n in fields}
+        key = (symbols[prefix + "_PARENT"], symbols[prefix + "_VARIABLES"])
+        if name in scoped:
+            key = (factory_symbols[scoped[name]], *key)
+        if key in result:
+            raise ValueError(f"ambiguous definition schema for {name}: {key}")
+        result[key] = {symbols[n]: n for n in fields}
     # Original explosion.cpp uses a C++ octal literal, not decimal.
     source = (root / "staging/combat/explosion.cpp").read_text(encoding="latin1")
     match = re.search(r'CHUNKID_EXPLOSION_DEF_VARIABLES\s*=\s*(0[0-7]+)\s*,', source)
@@ -216,9 +228,6 @@ def reference_fields(root: Path) -> dict:
     # layouts. Scope general sound fields to its original persist factory.
     general_symbols = {}
     parse_enum_constants(root / 'staging/combat/globalsettings.cpp', general_symbols)
-    factory_symbols = {}
-    parse_enum_constants(root / 'staging/wwsaveload/saveloadids.h', factory_symbols)
-    parse_enum_constants(root / 'staging/combat/combatchunkid.h', factory_symbols)
     general_fields = ('MICROCHUNKID_DEF_DEATH_SOUND', 'MICROCHUNKID_DEF_EVA_MO_SOUND',
                       'MICROCHUNKID_DEF_HELP_TXT_SOUND')
     result[(factory_symbols['CHUNKID_GLOBAL_SETTINGS_DEF_GENERAL'], general_symbols['CHUNKID_DEF_PARENT'], general_symbols['CHUNKID_DEF_VARIABLES'])] = {

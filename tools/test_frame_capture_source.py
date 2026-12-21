@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class FrameCaptureSourceTests(unittest.TestCase):
     def test_camera_pose_survives_delayed_capture(self):
+        cmake = (ROOT / "CMakeLists.txt").read_text()
+        diagnostic_sources = cmake.split(
+            'RENEGADE_VITA_DEVELOPMENT_CHECKPOINT=$<BOOL:', 1)[0].rsplit('set_property(SOURCE ', 1)[1]
+        self.assertIn('port/platform/a31_gameplay_boundary.cpp', diagnostic_sources.split())
+        self.assertIn('port/platform/vita/a31_vita_runtime.cpp', diagnostic_sources.split())
         boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
         pose = boundary.split("trace.camera_z = camera_position.Z;", 1)[1].split("#endif", 1)[0]
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()

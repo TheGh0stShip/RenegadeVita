@@ -53,6 +53,7 @@ option(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 # Limit development diagnostics to their consumers. A directory-wide
 # definition needlessly invalidates every engine object when it changes.
 set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
+  port/platform/a31_gameplay_boundary.cpp
   staging/wwlib/rawfile.cpp
   port/filesystem/renegade_file_factory.cpp
   port/platform/vita/vita_platform.cpp

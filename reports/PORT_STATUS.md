@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev397 · 2026-12-20
+
+Dev397 PSTV reduced model loading around M13 rifle selection to 63/62 ms from 176/179 ms. Whole-route FPS varied and a 638 ms stall remains. M01 intro command sequence matched dev393. All 12 early desktop save/reload cases passed. Handheld and full campaign validation remain open.
+
 ## Dev396 · 2026-12-20
 
 Dev396 PSTV M13 averaged 46.38/46.82 engine FPS through frame 5160 after single-material reuse. Two runs recorded 36/40 frames above 50 ms. No full campaign or handheld acceptance.

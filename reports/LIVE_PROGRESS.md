@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev397 · 2026-12-20
+
+Dev397 passed 33 focused checks, 699 ARM steps and Vita3K install verification. Two M13 and one M01 PSTV tests returned four post-HUD captures. Rifle and ammo matched, but 35/47 M13 frames exceeded 50 ms. See the performance ledger and campaign beta readiness for scope.
+
 ## Dev396 · 2026-12-20
 
 Dev396 passed 65 focused checks, 699 ARM steps and Vita3K install verification. PSTV M13 control returned twice. Median frames above 50 ms fell from 84 on dev367–370 to 40 on dev393–396. See performance ledger for limitations.

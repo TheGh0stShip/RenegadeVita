@@ -1,5 +1,60 @@
 # Performance hypothesis ledger
 
+## Dev397 · M13 rifle handoff and localized voices
+
+MissionX0 grants the rifle after the inventory scan. Resolve its first-person
+definition during loading, leaving inventory, random choices and the EQUIP
+timer alone. Both desktop AB and BA runs preserved selection and bag size,
+loaded two models and eight animations, and resolved both MX0CON002 voices.
+The troop bank used 159580 bytes within 160 KiB and the shared level limit.
+The development blast bank also admitted the launcher reload sample.
+Preparation on PSTV took 8.856/8.864 s against dev396 8.740/8.735 s.
+
+PSTV, stationary M13 through frame 5160. Quantiles cover the last 120
+frames only. Worst and late-frame totals cover the whole prefix.
+
+| Trial | Late / over 100 ms | Median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | --- | --- | --- | --- | --- |
+| A | 198 / 5 | 21.92 / 28.15 / 29.02 | 356.38 | 3.70 / 5.39 | 49968576 / 4500316 |
+| B | 216 / 9 | 22.78 / 28.36 / 30.10 | 638.41 | 5.18 / 5.91 | 52032208 / 4495276 |
+
+Keep the targeted preparation. In frames 3361–3600, W3D loads fell
+from 15/14 to 5/4 and took 63/62 ms against 176/179 ms. Cumulative
+time above the 33.33 ms budget fell from 334/349 to 216/230 ms.
+Two frames per run still exceeded 100 ms there. Control returned at
+3488/3464. Both engineers appeared. The player had no weapon at 3360
+and the automatic rifle with 200/100 rounds at 3600. Both runs served
+12 troop requests against six before. No recorded output starvation.
+The post-HUD captures show the desert, HUD and rifle at 6568/7115.
+Camera transforms matched dev396 with block SSIM 0.939/0.965. Script
+time varies. No retail comparison or handheld deployment.
+
+Whole-route results were mixed at 47.139/46.234 engine FPS and 35/47
+frames over 50 ms against dev396 46.377/46.817 and 36/40. B frame 4093
+spent 606 ms reading 21564 bytes for Mx0_GDITROOPER1_057.wav during a
+writer sync. Across ten dev393–397 prefixes, 53 of 1373 measured reads
+exceeded 33.33 ms. Of those, 39 overlapped writes, eight overlapped
+sync and seven had no recorded overlap. Categories can overlap. Longer
+reads have more opportunity for overlap. Test writer scheduling separately
+before assigning cause. During B frames 2161–2280, 61 frames missed budget,
+with median 33.34 and p95 50.02 ms. Rendering and simulation still matter.
+
+For the earlier day-49 comparison below, median initial preparation rose
+from 7.682 to 8.712 s while the gameplay clock decreased by 6.016 s.
+These phases exclude other startup work. Private evidence under
+build/dev397-ci/pstv includes loading.json, overlap.json, summary-4.json,
+scope-2.json and paired-images.json.
+
+M01 control run through frame 4200, dev393 versus dev397. Late counts
+47 to 45, over 100 ms 7 to 8, worst 687.69 to 476.38 ms. Final 120
+median/p95/p99 went from 16.50/19.82/20.25 to 16.54/19.02/20.16 ms.
+Late simulation/render totals were 2.87/1.28 versus 2.66/0.92 s. Sampled
+heap rose from 83952248 to 83998936 bytes, circular peak stayed 4345552.
+The 18 X1C_Intro commands matched in order and all returned. Beach, pistol
+and HUD visible. Matching camera transforms with block SSIM 0.940/0.939
+at different script times. One run each cannot establish a gain. See
+trial-6.json and paired-beach.json in the same directory.
+
 ## Dev396 · reuse single materials in immediate mesh passes
 
 MeshMatDescClass::Peek_Material returns Material[pass] when the pass has

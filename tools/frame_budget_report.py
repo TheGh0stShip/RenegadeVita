@@ -50,6 +50,33 @@ def storage_floor(budget, read, seek):
                 read_us=read["total_us"], seek_us=seek["total_us"])
 
 
+def shader_cache_samples(text, budgets):
+    """Separate vitaGL counter deltas from engine reads and per-frame costs.
+
+    Loading screens reuse renderer frame numbers. Only expose samples
+    following a unique level preparation boundary. The first delta can
+    include activity since the last loading-screen sample.
+    """
+    parts = text.split("A4 level preparation: complete owner=initial-load ")
+    if len(parts) != 2:
+        return None
+    samples = {}
+    for match in re.finditer(
+            r"^\[\S+ ffp-program-cache \d+\] window: version=1 frame=(\d+) window=120 "
+            r"compiles=(\d+)/(\d+) compile_ms=(\d+\.\d{3}) "
+            r"disk_loads=(\d+)/(\d+) disk_ms=(\d+\.\d{3}) rejects=(\d+)\b", parts[1], re.M):
+        end, vc, fc, compile_us, vd, fd, disk_us, rejects = (
+            int(field.replace(".", "")) for field in match.groups())
+        if end % 120 or end // 120 - 1 not in budgets:
+            continue
+        if end in samples:
+            return None  # Ambiguous renderer restart.
+        samples[end] = dict(renderer_frame=end, vertex_loads=vd, fragment_loads=fd,
+                            disk_us=disk_us, compiles=vc+fc, compile_us=compile_us,
+                            rejects=rejects)
+    return list(samples.values()) or None
+
+
 def intro_phases(text):
     """Check the first 120 M01 frames and measure the 119 start intervals."""
     rows = re.findall(r"^A4 M01 intro phase: frame=(\d+) phase=(\S+)(.*)$", text, re.M)
@@ -437,6 +464,7 @@ def summarize(text, first_windows=None, launch=None):
         "launch": launch if launch is not None else (1 if starts else None),
         "frames": 120*len(budgets),
         "timing": timing,
+        "vitagl_shader_cache_samples": shader_cache_samples(text, budgets),
         "archive_streams_at_end": archive.get(120*(max(budgets)+1)),
         "missing_windows": max(budgets)+1-len(budgets),
         "missed_30fps": total("over_33333"),

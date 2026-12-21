@@ -448,6 +448,19 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
             self.assertLessEqual(bounds["min_missed"], sum(x > 0 for x in actual))
             self.assertLessEqual(bounds["min_excess_us"], sum(actual))
 
+    def test_shader_cache_renderer_restart_and_prefix(self):
+        from tools.frame_budget_report import shader_cache_samples
+        sample = ("[A3.5-dev398 ffp-program-cache 142] window: version=1 frame=120 window=120 "
+                  "compiles=0/1 compile_ms=0.005 disk_loads=1/5 disk_ms=448.584 rejects=0\n")
+        marker = "A4 level preparation: complete owner=initial-load archive=M13.mix elapsed_us=8889511\n"
+        log = sample + marker + sample + sample.replace("frame=120", "frame=240")
+        self.assertEqual(shader_cache_samples(log, {0}), [
+            dict(renderer_frame=120, vertex_loads=1, fragment_loads=5,
+                 disk_us=448584, compiles=1, compile_us=5, rejects=0)])
+        self.assertIsNone(shader_cache_samples(sample, {0}))
+        self.assertIsNone(shader_cache_samples(log + sample, {0}))
+        self.assertIsNone(shader_cache_samples(log + marker, {0}))
+
     def test_intro_order_and_percentiles(self):
         from tools.frame_budget_report import intro_phases
         trace = "".join(f"A4 M01 intro phase: frame={i} phase={phase}\n"

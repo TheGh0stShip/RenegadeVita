@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev412 · 2026-12-21
+
+PSTV M01 and M13 showed no repeatable mesh gain from replacing byte-to-float divisions. Rejected the dev412 renderer experiment. Exact nested mesh times now appear in frame_budget_report.py with --workload-frames.
+
 ## Dev411 · 2026-12-21
 
 PSTV dev411 prepared eight aircraft sounds in M01. Both fresh trials used all eight, with one late flyover frame each. The debug replay reloaded the assets in the same process. Death-menu restart, campaign completion, pixels and handheld remain unverified.

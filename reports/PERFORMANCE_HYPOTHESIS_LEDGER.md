@@ -1,5 +1,52 @@
 # Performance hypothesis ledger
 
+## Dev412 · exact byte color lookup rejected
+
+The Cortex-A9 Thumb hard-float ELF reduced VDIV.F32 sites in
+Evaluate_Original_Material_Vertex_Color from 25 to 12 and VCVT.F32.S32
+from 13 to zero. Six VSQRT.F32 sites remained. These static counts
+cannot establish dynamic frequency. The indexed vertex table reproduced
+all byte values bitwise on host plus 192000 material and 15360 alpha
+comparisons under sanitizers. No fast math or approximate normalization.
+
+PSTV M01 frames 361–4200. Every submission and immediate pass is timed.
+Immediate is nested in submit. Do not sum them. Run
+`python3 -B tools/frame_budget_report.py LOG --launch 1 --session 1 --first-windows 35 --workload-frames 361 4200`
+and inspect workload_interval.inclusive_mesh_exact. For trial B use launch
+2 and dev411's before-jump.log or dev412's runtime.log.
+
+| Trial | Submit µs/call | Immediate µs/pass | Immediate µs/frame | FPS through 4200 | Missed | Starvation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 411 A | 241.078 | 235.401 | 3702.24 | 54.674 | 42 | 1 |
+| 411 B | 242.020 | 235.714 | 3734.71 | 54.749 | 39 | 0 |
+| 412 A | 242.372 | 237.142 | 3737.88 | 55.100 | 39 | 0 |
+| 412 B | 241.649 | 236.466 | 3733.09 | 54.525 | 39 | 1 |
+
+| Trial | Intro total ms | Median / p95 / p99 / worst ms | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- |
+| 412 A | 4103 | 25.75 / 76.56 / 131.05 / 445.71 | 1174 / 495 | 82938504 / 4345552 |
+| 412 B | 4781 | 25.33 / 73.77 / 448.56 / 739.20 | 1864 / 498 | 83108832 / 4345552 |
+
+Both retained 480 markers and matched 38 X1C/X1H plus 80 X1A commands.
+No repeatable improvement even where mesh counts match. Restore dev411
+arithmetic for dev413. Keep the color regression and the timing report.
+Dev412 B frame 16 used 693319 µs of 739004 µs in reads. A single 776-byte
+request took 629530 µs during tracer_gold.w3d loading. M01's flyover still
+had one late frame per trial without reads in that window.
+
+M13 stationary ambush frames 2041–2400 were also inconclusive. Submit
+153.339 → 153.465 µs/call and immediate 166.303 → 167.280 µs/pass.
+Through 5160 frames dev411/dev412 FPS 46.007/46.255, missed 228/216,
+late sim 5.62/4.43 s and render 6.22/5.89 s. Final 120-frame median,
+p95 and p99 22.48/28.67/29.71 vs 22.61/30.00/31.15 ms. Run worst
+624.69/504.90 ms. Sampled heap/pool peaks 52377112/4510738 and
+52179128/4496638 bytes. Direct PSTV captures showed the scene, rifle
+and HUD. Matched camera transforms, block SSIM 0.932 and 0.981.
+Animation and capture times differ. No retail comparison.
+
+Private evidence in build/dev412-ci includes experiment.patch,
+instructions-dev412.json, equal-count.json, paired-mesh.json and pstv/.
+
 ## Dev411 · M01 aircraft starts and loops
 
 The development checkpoint prepares eight original sounds (536720 bytes)

@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev412 · 2026-12-21
+
+Dev412 passed 92 focused checks, the separate archive probe and 699 ARM steps. Vita3K installed without launch. Two M01 runs and an M13 capture on PSTV retained in build/dev412-ci/pstv. The worst M01 frame spent 693 of 739 ms in reads. Revert the table experiment for dev413.
+
 ## Dev411 · 2026-12-21
 
 Dev411 passed 68 focused tests and the engine archive probe. Canonical suite ran 573 (one skip) plus 36 supplemental, reused dev318 integrated validation and completed 699 ARM steps. Vita3K installed and verified without launch. PSTV paired M01 trials and debug replay retained under build/dev411-ci/pstv. Save unchanged. Check exact mesh costs against arithmetic in the ARM binary.

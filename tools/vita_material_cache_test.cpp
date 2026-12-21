@@ -68,6 +68,15 @@ void equal(const MaterialVertexColor &a, const MaterialVertexColor &b) {
     assert(a.lighting==b.lighting && a.light_count==b.light_count);
 }
 int main() {
+    for (unsigned i = 0; i < 256; ++i) {
+        const unsigned pixel = (i << 24) | ((255U-i) << 16) |
+                               (((i+71U)&255U) << 8) | (i^0x5aU);
+        const Vector3 rgb = Decode_DX8_ARGB_Color(pixel);
+        const float decoded[] = {rgb.X, rgb.Y, rgb.Z, Decode_DX8_ARGB_Alpha(pixel)};
+        const float expected[] = {(255U-i)/255.0f, ((i+71U)&255U)/255.0f,
+                                  (i^0x5aU)/255.0f, i/255.0f};
+        assert(std::memcmp(decoded, expected, sizeof(expected)) == 0);
+    }
     // A normal must remain perpendicular to transformed surface tangents.
     // Rotation plus nonuniform scale requires inverse transpose, not rotation.
     Matrix3D normal_world;

@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev410 · 2026-12-20
+
+Dev410 passed 60 focused checks and 699 ARM steps. Vita3K installed and verified. Two PSTV M01 launches reached 4920 frames, each with four flyover window reads versus a median of twelve on dev402–409. Preloading cost 0.78 seconds. Vehicle startup sounds remain on the critical path.
+
 ## Dev409 · 2026-12-20
 
 Dev409 passed 60 focused tests, 699 ARM steps and Vita3K installation checks. M01 PSTV runs reached frames 4920/4800. Explosion waves served from RAM, mesh timings consistent. Two delayed timer calls at frame 3266 coincided with runtime logging. See performance ledger.

@@ -1,5 +1,28 @@
 # Performance hypothesis ledger
 
+## Dev410 · M01 flyover scripts
+
+All 128 authored X1A text members prepared through mounted factories,
+237665 bytes in 784/781 ms. Both PSTV launches served one initial and
+nine later requests. Match the first solo fighter or transport creation
+to its 120-frame window. Across 16 prior launches median reads 12,
+worst frame 66.34 ms and 3 missed budgets. Dev410 reads 4/4, worst
+76.87/59.00 ms and 2/2 misses. Keep the read reduction. Neither run
+reproduced the 1.85 s stall. A still had 54.8 ms reads on an aircraft
+sound frame. Through 4200 frames FPS 54.43/54.67, output starvation 1/0.
+
+| Trial | Intro total ms | Median / p95 / p99 / worst ms | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- |
+| 410 A | 4193 | 26.05 / 71.05 / 130.61 / 451.56 | 1230 / 490 | 83106552 / 4345552 |
+| 410 B | 4180 | 25.83 / 67.30 / 129.60 / 447.28 | 1223 / 506 | 82967936 / 4345552 |
+
+Same intervals as dev409. Matched all 80/88 observed X1A commands
+by owner against the local Steam Always.dat in authored time order,
+plus 38 X1C/X1H commands across runs. No pixel or retail PC play comparison.
+Restarts clear but do not reprepare. Some exit paths keep bytes until
+the next startup index reset. See build/dev410-ci/pstv/{flyover-windows,
+flyover-trial,script-order,m01-repeat-4200}.json.
+
 ## Dev409 · M01 medium explosions and nested mesh timings
 
 Keep original Twiddler selection and archive fallback. Four waves cost

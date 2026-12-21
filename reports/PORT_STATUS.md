@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev410 · 2026-12-20
+
+Dev410 M01 PSTV read all ten observed aircraft scripts from RAM in each trial. Matched 80/88 command texts against the installed archives. Flyover window worst frames 77/59 ms. One output starvation in A. Fresh sessions only. No uninterrupted playthrough or handheld test.
+
 ## Dev409 · 2026-12-20
 
 Dev409 served two and three M01 medium explosion requests on PSTV. Both runs retained 480 intro markers and 18 X1C commands. Exact immediate mesh pass timing averaged 3.82 ms per frame over frames 361–4200. Run B froze for 1.85 seconds around nine aircraft script reads. Overall pacing, handheld and full playthrough remain open.

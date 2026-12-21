@@ -604,6 +604,7 @@ public:
 	A35TroopWaves troops;
 	A35EquipMusic equip_music;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	A35EffectWave effect_wave;
 	A35WaveBank<20> steps;
 	A35WaveBank<10> blast;
 	A35WaveBank<9> snow;
@@ -629,6 +630,7 @@ public:
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = equip_music.Get(stripped.Peek_Buffer())) return image;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = steps.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = blast.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = snow.Get(stripped.Peek_Buffer())) return image;
@@ -4519,13 +4521,15 @@ static void Warm_Footsteps(A35WaveBank<20> &bank, const char *label)
 
 // These named requests appeared on late PSTV frames. Register prototypes
 // only. Creating a live emitter here would advance state before its event.
-static void Warm_M13_Prototypes()
+static void Warm_Intro_Prototypes(bool m13)
 {
 	auto *assets = WW3DAssetManager::Get_Instance();
 	if (!assets) return;
 	const uint64_t begin = sceKernelGetProcessTimeWide();
-	const char *names[] = { "E_FIERY_EX10MTR", "ag_0_rockexp01", "f_gm_rifl", "w_rock" };
-	for (const char *name : names) {
+	const char *names[] = { "E_FIERY_EX10MTR", "ag_0_rockexp01", "f_gm_rifl", "w_rock", nullptr };
+	const char *aircraft[] = { "ag_explosion_1", nullptr };
+	for (auto entry = m13 ? names : aircraft; *entry; ++entry) {
+		const char *name = *entry;
 		const uint64_t start = sceKernelGetProcessTimeWide();
 		if (start - begin >= 500000U || Level_Preload_Memory_Floor_Reached()) break;
 		const bool present = assets->Render_Obj_Exists(name);
@@ -4533,8 +4537,8 @@ static void Warm_M13_Prototypes()
 		snprintf(member, sizeof(member), "%s.w3d", name);
 		const bool loaded = !present && assets->Load_3D_Assets(member);
 		const bool ready = assets->Render_Obj_Exists(name);
-		A30_Vita_Log("A4 M13 prototype: name=%s present=%d loaded=%d ready=%d elapsed_us=%llu\n",
-			name, int(present), int(loaded), int(ready),
+		A30_Vita_Log("A4 %s prototype: name=%s present=%d loaded=%d ready=%d elapsed_us=%llu\n",
+			m13 ? "M13" : "M01", name, int(present), int(loaded), int(ready),
 			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
 	}
 }
@@ -4977,8 +4981,8 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	const unsigned preload_mode = Read_Level_Preload_Mode();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
-	if (m13 && campaign && fresh_campaign && (preload_mode & LEVEL_PRELOAD_GEOMETRY))
-		Warm_M13_Prototypes();
+	if ((m13 || m01) && campaign && fresh_campaign && (preload_mode & LEVEL_PRELOAD_GEOMETRY))
+		Warm_Intro_Prototypes(m13);
 #endif
 	A30_Vita_Log("A4 %s round-4 preload: mode=%u animations=%u sounds=%u geometry=%u flag=preload-v1.flag\n",
 		label, preload_mode, preload_mode & LEVEL_PRELOAD_ANIMATIONS ? 1U : 0U,
@@ -5015,6 +5019,14 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		Warm_Level_Soldier_Animations(presenter, label,
 			(tutorial_mode & TUTORIAL_PREWARM_HOLD_STYLES) != 0U ? tutorial_plan.style_mask : 0U,
 			campaign && !tutorial);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (campaign && !tutorial && fresh_campaign && !Level_Preload_Memory_Floor_Reached()) {
+			const uint64_t start = sceKernelGetProcessTimeWide();
+			const unsigned ready = Prepare_Camera_Bob();
+			A30_Vita_Log("A4 camera bob: ready=%u elapsed_us=%llu\n", ready,
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+		}
+#endif
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
@@ -5057,6 +5069,16 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 			A30_Vita_Log("A4 M13 equip music: bytes=%u elapsed_us=%llu\n", sounds->equip_music.Bytes(),
 				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
 		}
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (campaign && (m13 || m01) && fresh_campaign && sounds && _TheFileFactory &&
+			!Level_Preload_Memory_Floor_Reached()) {
+			const uint64_t start = sceKernelGetProcessTimeWide();
+			const char *name = m13 ? M13TankStart : M01AircraftBlast;
+			sounds->effect_wave.Prepare(*_TheFileFactory, name, A35EffectLimit);
+			A30_Vita_Log("A4 intro effect: name=%s bytes=%u elapsed_us=%llu\n", name,
+				sounds->effect_wave.Bytes(), static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+		}
+#endif
 	}
 	if ((preload_mode & LEVEL_PRELOAD_C4_VIEWS) && !campaign && !tutorial &&
 			The_Game() && (The_Game()->Is_Cnc() || The_Game()->Is_Skirmish())) {
@@ -7318,6 +7340,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.equip_music.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 					audio_file_factory.steps.Clear();
+					audio_file_factory.effect_wave.Clear();
 					audio_file_factory.blast.Clear();
 					audio_file_factory.snow.Clear();
 					Renegade_Miles_Clear_Opening_Stream();
@@ -8152,6 +8175,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (result.frames % 120U == 0 && audio_file_factory.steps.Bytes())
 					A30_Vita_Log("A4 footstep reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.steps.Hits());
+				if (result.frames % 120U == 0 && audio_file_factory.effect_wave.Bytes()) {
+					const unsigned hits = audio_file_factory.effect_wave.Hits();
+					if (hits || result.frames >= 3600U) {
+						A30_Vita_Log("A4 intro effect: release frame=%u hits=%u\n", result.frames, hits);
+						audio_file_factory.effect_wave.Clear();
+					}
+				}
 				if (result.frames % 120U == 0 && audio_file_factory.blast.Bytes())
 					A30_Vita_Log("A4 M13 blast reads frame=%u requests=%u snow=%u\n",
 						result.frames, audio_file_factory.blast.Hits(), audio_file_factory.snow.Hits());
@@ -8412,6 +8442,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio_file_factory.equip_music.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				audio_file_factory.steps.Clear();
+				audio_file_factory.effect_wave.Clear();
 				audio_file_factory.blast.Clear();
 				audio_file_factory.snow.Clear();
 				Renegade_Miles_Clear_Opening_Stream();

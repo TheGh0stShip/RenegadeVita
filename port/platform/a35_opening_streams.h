@@ -115,6 +115,11 @@ public:
 template<unsigned Capacity>
 using A35WaveBank = A35OpeningMemberBank<Capacity, true>;
 using A35OpeningStreams = A35WaveBank<6>;
+// Only one of these first-use effects is prepared per level.
+constexpr unsigned A35EffectLimit = 64U * 1024U;
+using A35EffectWave = A35OpeningMemberBank<1, true, A35EffectLimit, A35EffectLimit>;
+constexpr char M13TankStart[] = "tank_light_start.wav";
+constexpr char M01AircraftBlast[] = "vehicle_explo_air1.wav";
 // MissionX0 EQUIP starts this track after the opening beach music.
 constexpr char M13EquipTrack[] = "Level0_pt1_music.mp3";
 constexpr unsigned M13EquipLimit = 512U * 1024U;

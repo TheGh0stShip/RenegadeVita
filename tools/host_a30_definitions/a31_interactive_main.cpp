@@ -275,6 +275,7 @@ public:
 	A35OpeningStreams opening;
 	A35TroopWaves troops;
 	A35EquipMusic equip_music;
+	A35EffectWave effect_wave;
 	unsigned requests = 0;
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
@@ -286,6 +287,7 @@ public:
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = equip_music.Get(stripped.Peek_Buffer())) return image;
+		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
 		return Base->Get_File(stripped);
 	}
 private:
@@ -2567,6 +2569,20 @@ int main(int argc, char **argv)
 			const char *voice_order = getenv("A31_HOST_M13_VOICES");
 			const char *byte_order = getenv("A31_HOST_M13_BYTES");
 			const char *troop_order = getenv("A31_HOST_M13_TROOPS");
+			const char *effect_order = getenv("A31_HOST_INTRO_EFFECTS");
+			if (effect_order && (m13_intro_smoke || m01_intro_smoke) &&
+				cycle == (!strcmp(effect_order, "BA") ? 1U : 2U)) {
+				auto *assets = WW3DAssetManager::Get_Instance();
+				const unsigned bob = Prepare_Camera_Bob();
+				const char *name = m13_intro_smoke ? M13TankStart : M01AircraftBlast;
+				auto &wave = audio_factory.effect_wave;
+				const bool explosion = m13_intro_smoke || (assets &&
+					(assets->Render_Obj_Exists("ag_explosion_1") ||
+					 (assets->Load_3D_Assets("ag_explosion_1.w3d") && assets->Render_Obj_Exists("ag_explosion_1"))));
+				const bool ready = wave.Prepare(factory_list, name, A35EffectLimit);
+				printf("a31.intro_effects cycle=%u bob=%u explosion=%d bytes=%u\n", cycle, bob, explosion, wave.Bytes());
+				if (bob != 3 || !explosion || !ready || wave.Hits()) { passed = false; break; }
+			}
 			if (m13_intro_smoke && troop_order) {
 				auto &bank = audio_factory.troops;
 				const bool prepare = cycle == (!strcmp(troop_order, "BA") ? 1U : 2U);
@@ -3475,6 +3491,27 @@ int main(int argc, char **argv)
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			RenegadeMilesRuntimeStats audio_stats = {};
 			Renegade_Miles_Get_Runtime_Stats(&audio_stats);
+			if (effect_order && (m13_intro_smoke || m01_intro_smoke)) {
+				auto &wave = audio_factory.effect_wave;
+				const bool prepared = cycle == (!strcmp(effect_order, "BA") ? 1U : 2U);
+				const char *name = m13_intro_smoke ? M13TankStart : M01AircraftBlast;
+				const unsigned hits = wave.Hits();
+				FileClass *image = wave.Get(name);
+				FileClass *original = factory_list.Get_File(name);
+				bool match = !prepared && !image && !hits && !wave.Bytes();
+				if (prepared && image && original && original->Open(FileClass::READ) &&
+					image->Open(FileClass::READ) && original->Size() == int(wave.Bytes()) &&
+					image->Size() == original->Size()) {
+					const int n = original->Size();
+					std::vector<unsigned char> a(n), b(n);
+					match = image->Read(a.data(), n) == n && original->Read(b.data(), n) == n && a == b;
+				}
+				if (image) audio_factory.Return_File(image);
+				if (original) factory_list.Return_File(original);
+				printf("a31.effect_wave cycle=%u name=%s requests=%u match=%d\n", cycle, name, hits, match);
+				passed = passed && match && (prepared ? hits > 0 : hits == 0);
+				wave.Clear();
+			}
 			if (getenv("A31_HOST_VEHICLE_WAVES") && !stricmp(level_mix, "M03.mix")) {
 				auto &waves = audio_factory.vehicles;
 				printf("a31.vehicle_waves cycle=%u hits=%u\n", cycle, waves.Hits());

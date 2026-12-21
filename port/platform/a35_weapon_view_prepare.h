@@ -1,5 +1,27 @@
 #pragma once
 
+// Resolve WeaponView's Set_Bob resources without changing BobState, the
+// animation frame, recoil or the transforms of the shared camera trees.
+static unsigned Prepare_Camera_Bob()
+{
+	auto *assets = WW3DAssetManager::Get_Instance();
+	if (!assets) return 0;
+	unsigned ready = 0;
+	for (const char *name : {"F_CA_IDLE", "F_CA_WALK", "F_CA_RUN"}) {
+		auto *tree = assets->Get_HTree(name);
+		if (!tree) continue;
+		char key[48];
+		snprintf(key, sizeof(key), "%s.%s", name, name);
+		auto *animation = assets->Get_HAnim(key);
+		if (!animation) continue;
+		const int camera = tree->Get_Bone_Index("CAMERA");
+		if (camera >= 0 && camera < tree->Num_Pivots() &&
+			!stricmp(tree->Get_Bone_Name(camera), "CAMERA")) ++ready;
+		animation->Release_Ref();
+	}
+	return ready;
+}
+
 // Inspect actual weapon definitions without resolving twiddlers or consuming
 // game RNG. A map can contain many soldier variants using the same C4 model.
 // Prefer timed, then proximity, then remote. Limit to one model per type.

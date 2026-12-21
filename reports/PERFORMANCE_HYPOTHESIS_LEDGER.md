@@ -1,5 +1,30 @@
 # Performance hypothesis ledger
 
+## Dev409 · M01 medium explosions and nested mesh timings
+
+Keep original Twiddler selection and archive fallback. Four waves cost
+699548 bytes and 88.57/88.46 ms during loading. Two/three RAM requests
+through 4200. No such sound was a window peak versus 24 in 14 earlier
+runs (median 20.52 ms read, all associated frames above 33.33 ms).
+This does not measure individual cached durations. Keep for read avoidance.
+
+PSTV M01 intro start intervals as below, heap/pool sampled through 4200.
+
+| Trial | Total | Median / p95 / p99 / worst | Writes / syncs | Late sim / render ms | Heap / pool bytes |
+| --- | ---: | --- | --- | --- | --- |
+| 409 A | 4153 | 25.75 / 76.03 / 130.15 / 459.02 | 48 / 45 | 1197 / 500 | 82606480 / 4345582 |
+| 409 B | 4183 | 25.14 / 75.19 / 140.54 / 460.39 | 48 / 45 | 1252 / 468 | 82825456 / 4345552 |
+
+All calls timed for two mesh scopes. Across frames 361–4200 submission
+averaged 4.879/4.864 ms including immediate passes 3.824/3.816 ms.
+Every measured window respected nesting. Both clocks per call cost about
+52 µs per frame combined at measured rates, excluding other instrumentation.
+Through frame 4200 runs averaged 54.14/53.63 FPS. No general speed claim.
+No new pixel comparison. B frame 3266 took 1849911 µs, 1814590 µs in nine
+reads. Two slow timer callbacks at 990051/787312 µs. The 1855-byte peak
+matches Apache script sizes. Writer overlap does not prove causation.
+See build/dev409-ci/pstv/{mesh-and-effects,explosion-trial,m01-repeat-4200}.json.
+
 ## Dev408 · M01 concrete footsteps
 
 Reuse the mission bank for seven original Walk on Concrete alternatives.

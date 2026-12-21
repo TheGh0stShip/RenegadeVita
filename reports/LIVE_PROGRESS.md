@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev409 · 2026-12-20
+
+Dev409 passed 60 focused tests, 699 ARM steps and Vita3K installation checks. M01 PSTV runs reached frames 4920/4800. Explosion waves served from RAM, mesh timings consistent. Two delayed timer calls at frame 3266 coincided with runtime logging. See performance ledger.
+
 ## Dev408 · 2026-12-20
 
 Dev408 passed 60 focused tests, 699 ARM steps and Vita3K installation checks. Both M01 trials matched 480 markers and 38 X1C/X1H commands. M13 reached control and used the snow cache. One M01 trial stalled during an explosion sound and the following draw. See performance ledger.

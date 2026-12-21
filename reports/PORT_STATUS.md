@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev409 · 2026-12-20
+
+Dev409 served two and three M01 medium explosion requests on PSTV. Both runs retained 480 intro markers and 18 X1C commands. Exact immediate mesh pass timing averaged 3.82 ms per frame over frames 361–4200. Run B froze for 1.85 seconds around nine aircraft script reads. Overall pacing, handheld and full playthrough remain open.
+
 ## Dev408 · 2026-12-20
 
 Dev408 prepares seven M01 concrete footstep alternatives using the mission cache. PSTV stpccw3.wav read took 17 µs versus 6667 µs in dev407. No consistent overall frame time improvement. M13 retained five snow requests. Separate launches do not verify natural transitions. No handheld or retail comparison.

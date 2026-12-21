@@ -17,6 +17,22 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
 
+### Dev397 desktop save and reload
+
+With the interactive host binary built and retail-pc/Data mounted, run
+`python3 -B tools/run_campaign_resume.py build/dev397-ci/final-resume`
+using a fresh output directory each time. The runner creates private
+save, cache and mod directories per mission and strips inherited host
+scenario overrides. Its manifest records binary, log and save hashes.
+
+M13 and M01–M11 passed both 600-frame cycles. The engine admitted and
+reloaded each new save. Vitals, inventory, mission and observer counts
+matched, and both player outcomes passed the engine checks. The first
+manual attempt failed to write because the host lacked user/save.
+The runner creates it as the device does. This covers early in-process
+restoration only. Cross-process saves, full event history, mission endings
+and device restoration still require independent tests.
+
 ### Dev392 evidence update
 
 The current Steam scan found 19 unresolved attachments among 7663

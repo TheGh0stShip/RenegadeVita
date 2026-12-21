@@ -4277,7 +4277,9 @@ static void Warm_Level_Soldier_Animations(A31VitaLoadingPresenter &presenter, co
 	static const char *const torso_names[NUM_WEAPON_HOLD_STYLES] = {
 		"A0", "A0", "C2", "D2", "E2", "F2", "A0", "A0", "B0", "A0"
 	};
-	static const char *const primary_legs[] = { "A0", "A1", "B1" };
+	// HumanStateClass also selects LEG_STYLE_JUMP_UP for airborne actors.
+	// This occurs at initial spawn and again as scripted soldiers land.
+	static const char *const primary_legs[] = { "A0", "A1", "B1", "J0" };
 	static const char *const secondary_legs[] = { "A2", "A3", "A4", "A5", "A6", "C0", "C1" };
 	static const char *const wound_names[] = {
 		"S_A_HUMAN.H_A_811A", "S_A_HUMAN.H_A_812A", "S_A_HUMAN.H_A_821A",

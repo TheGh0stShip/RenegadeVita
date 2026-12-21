@@ -322,6 +322,18 @@ def test_m01_first_beach_cinematic_uses_fresh_volatile_render_objects():
 
 
 class RuntimeInstrumentationContracts(unittest.TestCase):
+    def test_airborne_animation_variants_follow_original_hold_styles(self):
+        original = (ROOT / "staging/combat/humanstate.cpp").read_text(errors="replace")
+        self.assertIn("leg_style = LEG_STYLE_JUMP_UP;", original)
+        self.assertRegex(original, r'"J0",\s*// LEG_STYLE_JUMP_UP')
+        source = A31_RUNTIME.read_text()
+        body = source.split("static void Warm_Level_Soldier_Animations(", 1)[1].split("\n}", 1)[0]
+        self.assertRegex(body, r'primary_legs\[\] = \{[^}]*"J0"')
+        self.assertLess(body.index("add_legs(primary_legs"), body.index("add_legs(secondary_legs"))
+        self.assertIn("if (!styles[style]) continue;", body)
+        self.assertIn("for (char tilt = '1'; tilt <= '3'; ++tilt)", body)
+        self.assertIn('assets->Get_HAnim(names[index].c_str())', body)
+
     def test_campaign_cinematic_model_names_and_flyovers(self):
         test_m01_finale_assets_are_prepared_during_loading()
 

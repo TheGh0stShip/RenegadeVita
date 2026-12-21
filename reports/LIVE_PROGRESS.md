@@ -1,5 +1,21 @@
 # Live engineering progress
 
+## Dev393 · 2026-12-20
+
+PSTV M13 had 214/212 late frames through 5160, M01 had 47 through 4200. All 26 authored idle files matched and none appeared among recorded load peaks. The host report exposes per-frame seeks alongside reads and engine scopes. Eight report tests passed. See the performance ledger for the regression and scene costs.
+
+## Dev392 · 2026-12-20
+
+Both ARM capture units received the development flag. PSTV M01 frames 4881/5502 and M13 frames 6248/6768 have orthogonal transforms and matching positions. Script audit still has 19 unresolved attachments. Asset scan still reports 206 unresolved pairs.
+
+## Dev391 · 2026-12-20
+
+M13 jump-up variants were loaded in both runs. At frame 1254 the repeat spent 517 ms on h_a_a0a0_l70.w3d. Investigate the original animation owner. No claim of steady-state FPS improvement.
+
+## Dev390 · 2026-12-20
+
+Verified both Chinook file handoffs and rejected two zero camera matrices in M01. Inspect the ARM build.ninja rule for a31_gameplay_boundary.cpp. Capture test used a forced flag and missed this integration defect.
+
 ## Dev389 · 2026-12-20
 
 Two M13 trials, controls restored and both engineers present. H_A_D3J0.w3d took 747 ms in the repeat. Investigate animation warmup. Frame report now ranks sustained misses with sampled combat and rendering context.

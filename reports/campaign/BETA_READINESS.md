@@ -1,4 +1,4 @@
-# Campaign beta readiness · 2026-12-19
+# Campaign beta readiness · 2026-12-20
 
 **Decision — remain in alpha.** A campaign beta should let a player install
 the game, start a new profile, finish the campaign through normal play,
@@ -16,6 +16,28 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 | 2. Progress | Check M02 scientists through M03 control, then complete a continuous fresh-profile run on the same release configuration. Repeat from saves across process restarts. | Reject forced progression, corrupted saves, lost objectives, broken transitions or repeatable crashes. |
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
+
+### Dev392 evidence update
+
+The current Steam scan found 19 unresolved attachments among 7663
+authored bindings in 15 scopes. All 12 campaign movies were located.
+The resource scan still lists 206 distinct unresolved name/category
+pairs. Neither lookup model resolved those pairs. Presence in an archive
+does not establish playback. These scans used the local Steam installation
+after TT installation, so keep original retail behavior comparisons separate.
+
+The soldier and power-up factories share local chunk numbers. Scoping the
+audit to their actual factories restored the references to male idle clips
+in M13 and both male and female collections in M01. All 12 missions and the
+tutorial reach the 19-entry male collection. This identifies candidates for
+loading tests. It does not establish which entries a particular NPC played.
+The corrected private receipts are in `build/dev392-ci/owner-corrected`.
+
+Both PSTV sequences reached player control. Dev392 retrieved two post-HUD
+frames per mission in M13 and M01. Camera transforms were checked against
+position and orthogonality. Earlier interactive captures through dev391
+cannot establish orientation from the zero-filled matrix field. No normal
+mission completion or uninterrupted playthrough was tested in this series.
 
 ### Resource review after dev364
 

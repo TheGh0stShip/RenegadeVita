@@ -1,5 +1,87 @@
 # Performance hypothesis ledger
 
+## Dev393 · soldier idle animation loads and M13 frame costs
+
+Dev392 spent 831 ms loading h_a_a0a0_l42.w3d during M13 and 396 ms on
+h_b_a0a0.w3d in M01. Read the original loiter collections from the
+soldiers present at startup. Use their authored animation and skeleton
+names without choosing an animation, consuming randomness or changing
+an actor's state. All 27 entries matched headers in 26 distinct files.
+The extra work competes for the existing preparation budget and memory.
+
+PSTV mission launch, no movement input. Compare M13 through 5160 and
+M01 through 4200. Frame quantiles cover the final 120 frames only.
+Worst and late counts cover the whole prefix. Late means over 33333 µs.
+Heap is the highest observed checkpoint, so transient peaks can be higher.
+
+| Mission and build | Late / over 100 ms | Final median / p95 / p99 ms | Worst ms | Late sim / render s | Heap peak bytes |
+| --- | --- | --- | --- | --- | --- |
+| M01 dev392 | 39 / 8 | 16.66 / 19.73 / 20.46 | 693.13 | 3.52 / 0.79 | 83567344 |
+| M01 dev393 | 47 / 7 | 16.50 / 19.82 / 20.25 | 687.69 | 2.87 / 1.28 | 83952248 |
+| M13 dev392 | 227 / 12 | 23.19 / 29.59 / 29.97 | 876.94 | 5.54 / 7.17 | 51854632 |
+| M13 dev393 A | 214 / 6 | 21.97 / 27.94 / 30.21 | 360.28 | 4.02 / 6.19 | 50204120 |
+| M13 dev393 B | 212 / 5 | 21.93 / 27.66 / 28.70 | 965.50 | 4.87 / 5.69 | 52105200 |
+
+M13 prepared 131 clips in 909/929 ms versus 112 in 741 ms. Keep the
+bounded preparation for the targeted first uses. None of the 26 exact
+names appeared as logged W3D peaks on dev393, versus four in M13 and
+three in M01 on dev392. Peaks cannot establish zero runtime loads.
+L32 is outside that set and took 225 ms on frame 3469. The overall
+worst frame regressed on M13 B and M01 had more late frames.
+
+On M13 frames 1441–2880, 169/173 frames were late. Late rendering took
+4.97/4.90 s and simulation 2.54/2.55 s. On frames 2041–2280 the two
+runs averaged 34.53/33.23 ms. Dynamic objects averaged 11.69/10.99 ms,
+the immediate mesh pass 7.54/7.10 ms at 43.0/40.8 calls per frame, and
+CombatManager Think 9.68/9.86 ms. On frames 3841–5160 the latter two
+scopes averaged 5.13/5.08 ms at 11.3/11.2 calls and 4.53/4.63 ms
+respectively. These are sampled inclusive CPU scopes in different scenes.
+Do not add them or infer GPU duration. Separate mesh state and vertex work
+and combat update costs at the same camera before changing either path.
+
+M13 B frame 3477 spent 757 ms in two seeks and 173 ms in reads. Stream
+buffer loading occupied 765 ms inclusive. No seek filename is established.
+The host frame report now retains seek and scope data beside read costs.
+Both engineers appeared, control returned at 3448/3466 and the snapshots
+at 5160 counted 16 soldiers and 14 vehicles. Desert, rifle and HUD are
+visible. Matched camera pairs scored 0.934 and 0.932 block SSIM. These
+are cross-build comparisons with different script times, without a retail
+reference. Private evidence is in build/dev393-ci/pstv including
+seek-report-7.json, exact-7.json, stages-7.json and profile-15.json.
+
+M01 prepared 138 clips in 1001 ms versus 112 in 768 ms. All 18
+X1C_Intro commands returned in the same order. The beach, pistol, radar
+and health indicators are visible. The two camera-matched beach pairs
+scored 0.955 and 0.961 block SSIM. Frame 80 still took 688 ms, including
+657 ms in four reads. EXPLOSION_2.w3d and healer1.wav peaked together.
+Read time overlaps the engine stages. The writer was active during the
+peak read, which alone cannot establish contention. Frame 3410 still
+took 408 ms with orca_loop.wav. Investigate asset handoff before
+treating the entire 415 ms render stage on frame 80 as drawing work.
+
+## Dev391 · airborne soldiers in M13
+
+Dev389 repeat frame 3618 spent 747 ms in H_A_D3J0.w3d. HumanStateClass
+uses J0 for a vertical airborne state, including initial spawn. Use the
+same existing hold-style expansion as the other leg states. Nine more
+variants fit the existing 160-attempt and 2.5 s budget in both trials.
+Animation selection, transition time and physics remain engine-owned.
+
+| PSTV through frame 5160 | Late / over 100 ms | Last 120 median / p95 / p99 ms | Worst ms | Late sim / render s | Heap peak bytes |
+| --- | --- | --- | --- | --- | --- |
+| Dev390 | 232 / 12 | 23.70 / 29.45 / 30.92 | 736.73 | 6.45 / 6.25 | 49571672 |
+| Dev391 A | 222 / 4 | 23.28 / 29.61 / 30.72 | 355.17 | 4.30 / 5.98 | 49688768 |
+| Dev391 B | 247 / 8 | 23.55 / 29.46 / 30.62 | 558.38 | 5.34 / 6.56 | 49885744 |
+
+First-frame W3D work fell from 67.0 to 32.1/32.4 ms. Animation preparation
+increased from 712 to 746/742 ms. Keep the shift into loading for the
+observed first-use hitch. Overall late counts varied. All three runs
+reported zero starvation through 5160. Both dev391 runs reached 16 soldiers
+and 14 vehicles after the cinematic. No dev391 visual acceptance. Local
+receipts in build/dev391-ci/pstv/compare-4.json. Dev391 B spent 517 ms in
+h_a_a0a0_l70.w3d at frame 1254. Do not call Pick_Animation to prewarm
+loiter entries because doing so would advance the original random stream.
+
 ## Dev389 · vertex remap lifetime on PSTV
 
 During M13 frames 1441–2880, dev388 cleared 3.41 and 3.21 million

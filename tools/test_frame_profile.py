@@ -509,6 +509,15 @@ int main() {
             self.assertEqual(spike["frame"], 484)
             self.assertEqual(spike["frame_us"], sum(spike["stage_us"].values()))
             self.assertEqual(spike["read_us"], 40041)
+            self.assertEqual(spike["seek_us"], 2300)
+            self.assertGreater(spike["seek_calls"], 0)
+            self.assertGreater(spike["peak_seek_same_frame_us"], 0)
+            self.assertEqual(spike["inclusive_scope_estimates_us"],
+                             data["highest_excess_windows"][0]["inclusive_scope_estimates_us"])
+            no_seeks = summarize("\n".join(line for line in result.stdout.splitlines()
+                                           if "A4 seek v1:" not in line))
+            for key in ("seek_us", "seek_calls", "peak_seek_same_frame_us"):
+                self.assertIsNone(no_seeks["late_window_worst_frames"]["by_duration"][0][key])
             self.assertEqual(spike["sound_peak_same_frame"], "member.wav")
             self.assertEqual(spike["w3d_load_us"], 117)
             self.assertEqual(spike["w3d_largest_member"], "tank_hull.w3d")

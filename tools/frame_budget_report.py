@@ -290,6 +290,14 @@ def summarize(text, first_windows=None, launch=None):
             "stage_us": {k: b[k] for k in stages},
             "read_us": read,
             "read_calls": reads[i]["worst_calls"] if read is not None else None,
+            # A slow seek can dominate a frame with ordinary read costs.
+            # Keep both separate from the nested engine scope estimates.
+            "seek_us": b.get("seek_us"),
+            "seek_calls": seeks[i]["worst_calls"] if i in seeks else None,
+            "peak_seek_same_frame_us": (
+                seeks[i]["peak_us"] if i in seeks and
+                seeks[i]["peak_frame"] == b["worst_frame"] else None),
+            "inclusive_scope_estimates_us": b.get("inclusive_scope_estimates_us"),
             "peak_read_overlap": b.get("peak_read_overlap"),
             "sound_peak_same_frame": b.get("sound_peak_same_frame"),
             "w3d_peak_same_frame": b.get("w3d_peak_same_frame"),

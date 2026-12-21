@@ -1,5 +1,21 @@
 # Renegade Vita port status
 
+## Dev393 · 2026-12-20
+
+Dev393 is installed on PSTV. Both M13 trials returned control with both engineers present. M01 returned all 18 intro commands. Four post-HUD captures matched dev392 camera poses. The sustained M13 slowdown and a 966 ms seek-heavy hitch remain open. No handheld or full campaign acceptance.
+
+## Dev392 · 2026-12-20
+
+Four post-HUD PSTV snapshots returned valid world transforms and aim points in M13 and M01. Dev390 and dev391 camera matrices were invalid. One M13 frame spent 831 ms on a soldier idle clip. No handheld or full campaign acceptance.
+
+## Dev391 · 2026-12-20
+
+M13 PSTV loaded all 112 soldier animation variants. First-frame W3D time fell to 32 ms on both runs. Overall late counts varied. The separate camera compile flag defect remained.
+
+## Dev390 · 2026-12-20
+
+PSTV M01 consumed both original Chinook waves. M13 reached control. M01 camera evidence failed because the gameplay boundary lacked the per-source development definition. Images remain valid, pose fields do not.
+
 ## Dev389 · 2026-12-20
 
 PSTV M13 vertex table scratch reduced from 48084 to 44700 bytes. 212 and 209 late frames through 5160. Camera and script timing were not identical. No guaranteed FPS gain.

@@ -1,5 +1,54 @@
 # Performance hypothesis ledger
 
+## Dev396 · reuse single materials in immediate mesh passes
+
+MeshMatDescClass::Peek_Material returns Material[pass] when the pass has
+no MaterialArray. Fetch that pointer once per nonprocedural pass, including
+nulls. Leave vertex colors, UVs, shader runs, invalid index handling and
+array-backed material selection unchanged. The host fixture forced the
+original array lookup for the same repeated entries. Lookups fell from
+over 440 to two for two passes. Expanded corners, color evaluations and
+state calls matched on rigid and skinned fixtures under ASan and UBSan.
+
+PSTV M13 with no movement, through frame 5160. Quantiles cover only the
+last 120 frames. Both dev395 and dev396 have the same scope probes.
+
+| Trial | Late / over 100 ms | Final median / p95 / p99 ms | Worst ms | Late sim / render s | Sampled heap / circular pool bytes |
+| --- | --- | --- | --- | --- | --- |
+| A | 194 / 7 | 22.14 / 28.83 / 31.59 | 500.15 | 4.44 / 5.33 | 49872472 / 4512496 |
+| B | 215 / 5 | 22.70 / 29.25 / 31.35 | 354.21 | 4.08 / 5.62 | 51840328 / 4502806 |
+
+Immediate mesh estimates at 2161–2280 were 8.11/7.28 ms against dev395
+8.12/8.97 ms. Keep the redundant lookup removal. Workload and script times
+vary and two trials do not isolate a fixed FPS gain. Both engineers appeared
+and control returned at 3453/3493. No output failures or starvation recorded.
+A frame 2019 spent 475 ms reading during M00STOC_002IN_NEMG_SND.WAV.
+The post-HUD desert, rifle and HUD remained visible at frames 6524/7117.
+Camera transforms matched dev395 with block SSIM 0.941/0.964. No retail
+or handheld comparison. Evidence in build/dev396-ci/pstv/summary-4.json,
+scope-2.json and paired-images.json.
+
+### Same-day comparison across builds
+
+The private day-49.json indexes 49 PSTV M13 logs by digest. Compare the
+earliest four builds dev367–370 (four runs) to the latest four dev393–396
+(eight runs). All figures below are medians of the same 5160-frame prefix,
+except the stationary post-control interval. Engine FPS is the reported
+mean per run. The stationary rate uses the real campaign clock delta.
+
+| Measure | Early | Recent |
+| --- | ---: | ---: |
+| Engine FPS | 43.97 | 46.37 |
+| Frames over 33.33 ms | 248.5 | 214 |
+| Frames over 50 ms | 84 | 40 |
+| Worst frame per run, ms | 1148 | 374 |
+| Campaign clock, s | 117.97 | 111.95 |
+| Frames 3841–5160 per real second | 41.01 | 42.25 |
+
+The largest improvement is in long frames. Build changes include preloading
+and profiling. This excludes startup loading and does not establish a
+sustained 30 FPS minimum, active combat play or campaign-wide performance.
+
 ## Dev395 · distinguish mesh, deformation and collision work
 
 PSTV, M13 launch with no movement, same 5160-frame prefix as dev394.

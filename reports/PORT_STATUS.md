@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Dev396 · 2026-12-20
+
+Dev396 PSTV M13 averaged 46.38/46.82 engine FPS through frame 5160 after single-material reuse. Two runs recorded 36/40 frames above 50 ms. No full campaign or handheld acceptance.
+
 ## Dev395 · 2026-12-20
 
 PSTV M13 two trials. All eight watched scopes returned in 86 windows. Immediate mesh passes cost 8.12/8.97 ms in frames 2161–2280. No performance acceptance. One audio starvation and one separate 779 ms positional read remain open.

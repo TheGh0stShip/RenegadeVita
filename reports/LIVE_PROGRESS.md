@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dev396 · 2026-12-20
+
+Dev396 passed 65 focused checks, 699 ARM steps and Vita3K install verification. PSTV M13 control returned twice. Median frames above 50 ms fell from 84 on dev367–370 to 40 on dev393–396. See performance ledger for limitations.
+
 ## Dev395 · 2026-12-20
 
 Dev395 passed 42 focused checks and the 699-step ARM build. Both PSTV captures matched dev394 camera poses. Control returned twice. Compare immediate mesh processing before changing deformation or collision.

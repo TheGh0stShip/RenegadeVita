@@ -1,4 +1,50 @@
 {
+  "dev396_20261220": {
+    "candidate": "A3.5-dev396",
+    "physical": "PSTV_M13_TWO_RUNS",
+    "handheld": "NOT_DEPLOYED",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "development_checkpoint": true,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "primary_run": 572,
+    "primary_skipped": 1,
+    "supplemental": 36,
+    "engine_ttfs_tests": 1,
+    "arm_steps": 699,
+    "focused_unique": 65,
+    "source_commit": "224ff75e583c28244d620e4ca869b7e2e5c6b2c1",
+    "m13_missed_5160": [
+      194,
+      215
+    ],
+    "m13_over_100ms": [
+      7,
+      5
+    ],
+    "camera_pose_valid": true,
+    "post_hud_frames": {
+      "M13": [
+        6524,
+        7117
+      ]
+    },
+    "m13_control_frames": [
+      3453,
+      3493
+    ],
+    "m13_worst_us": [
+      500146,
+      354211
+    ],
+    "m13_starved": [
+      0,
+      0
+    ],
+    "retail_compared": false,
+    "self_sha256": "c572a1c46e74802e28cf8e7de86a4d86a6b7f40cc59931895f3007b06d896c51",
+    "elf_sha256": "bf7820feca17faf4379a9f87656ea4404f0bce65e28d97132a6489453e7a5dfb",
+    "vpk_sha256": "f6c3c95114e4d541034fccfb4fb713dc09c4843a62e53c9c8feef9d25f7cf98d"
+  },
   "dev395_20261220": {
     "candidate": "A3.5-dev395",
     "physical": "PSTV_M13_TWO_RUNS",

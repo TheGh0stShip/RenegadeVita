@@ -1,0 +1,61 @@
+name: Building, packaging or emulator problems
+description: Report a compiler, VPK installer, desktop test or Vita3K failure.
+title: "[Bug] "
+labels: [bug]
+assignees: [TheGh0stShip]
+body:
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Which step failed?
+      options:
+        - Source checkout, dependencies or configuration
+        - Host compilation or tests
+        - Native Vita build or packaging
+        - VPK installation on Vita or PSTV
+        - Vita3K installation or gameplay
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Which version are you building or running?
+      description: Give the VPK filename, release tag or commit. Enter "unknown" if you can't tell.
+      placeholder: A3.5-dev287, a different build number or a commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device or operating system and tool versions
+      description: Include the VitaSDK, compiler, VitaShell or Vita3K version where relevant.
+      placeholder: Windows 11, WSL 2, Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I reproduce this?
+      description: Include commands or menu actions in order. Remove private information first.
+      placeholder: I installed the VPK over an older build, opened Vita3K and loaded my M01 save.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the last step that worked and whether it happens again after a restart.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Remove names, IP addresses and private paths from evidence.
+        Never upload keys, identity files, saves, game files or raw crash dumps.
+  - type: textarea
+    id: error
+    attributes:
+      label: First error or relevant log lines
+      description: Paste the first error and a few lines around it. For a package issue, include the VPK SHA-256 if available.
+      render: text

@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Installation and game files
+    url: https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md#filesystem-boundary
+    about: Check where the PC game files, fonts and movies belong.
   - name: Current engineering status
     url: https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md
-    about: Check accepted baseline, candidate limits, and active blockers first.
+    about: See which builds and missions have been tested.
   - name: Evidence and capture policy
     url: https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/EVIDENCE.md
-    about: Read before sharing screenshots, logs, recorder video, or crash data.
+    about: Check what you can safely share in a public report.

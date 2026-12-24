@@ -1,48 +1,80 @@
-name: Visual or capture regression
-description: Report an observed Vita visual, HUD, text, movie, or capture issue.
+name: Graphics, HUD, text or video
+description: Report missing geometry, incorrect textures, menus, subtitles, movies or captures.
 title: "[Visual] "
-labels:
-  - visual
-  - evidence
+labels: [visual, evidence]
+assignees: [TheGh0stShip]
 body:
-  - type: markdown
+  - type: dropdown
+    id: platform
     attributes:
-      value: |
-        Report only what was actually observed. A runtime log alone is not visual proof. Do not attach retail data, credentials, raw dumps, or unrelated personal media.
+      label: What are you playing on?
+      options:
+        - PS Vita 1000
+        - PS Vita 2000
+        - PS Vita (model unknown)
+        - PlayStation TV (PSTV)
+        - Vita3K
+    validations:
+      required: true
   - type: input
-    id: candidate
+    id: build
     attributes:
-      label: Candidate label and VPK SHA-256
-      placeholder: A3.5-devNN — SHA-256
+      label: Which build are you running?
+      description: Check the VPK filename, startup screen or runtime log. Enter "unknown" if you can't tell.
+      placeholder: A3.5-dev287, a different build number or a commit
     validations:
       required: true
   - type: dropdown
     id: surface
     attributes:
-      label: Affected surface
+      label: Where did you see it?
       options:
-        - Startup / pre-cache
-        - Intro movie / audio
-        - Main menu / WWUI text
-        - Loading screen / progress
-        - Dialogue / subtitles
-        - HUD / pickup feedback
-        - World / NPC / texture
-        - Capture or recorder
+        - World, character or vehicle
+        - Weapon, particle or lighting effect
+        - HUD, text or subtitles
+        - Menu or purchase terminal
+        - Loading screen or intro movie
+        - Cutscene
+        - Screenshot or video capture
         - Other
+    validations:
+      required: true
+  - type: textarea
+    id: scene
+    attributes:
+      label: How can I get the same view?
+      description: Give the mission, map or menu, a landmark, and which way you were looking. Include any changes to graphics settings.
+      placeholder: M02, standing inside the power plant facing the revolving door on my way out.
     validations:
       required: true
   - type: textarea
     id: observed
     attributes:
-      label: Exact visible behavior
-      description: State where it appeared and what action preceded it.
+      label: What looked wrong?
+      description: Describe what you saw and what you expected. Does it change when you move closer, turn around or switch camera?
     validations:
       required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Happened once
+        - Only tried once
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Remove names, IP addresses and private paths from evidence.
+        Never upload keys, identity files, saves, game files or raw crash dumps.
   - type: textarea
     id: evidence
     attributes:
-      label: Matching evidence
-      description: Link or describe the candidate log, reviewed screenshot/VDB frame, finalized video, or PSP2 dump. Omit sensitive/raw data.
-    validations:
-      required: true
+      label: Screenshot, photo or short clip
+      description: A cropped picture helps. Say whether it came from the device screen, a capture or Vita3K. If the screen and capture differ, tell us how.
+  - type: input
+    id: setup
+    attributes:
+      label: Setup details
+      description: Include firmware or Vita3K version, controller, mods or TT patch if relevant. Add the VPK SHA-256 if you have it.

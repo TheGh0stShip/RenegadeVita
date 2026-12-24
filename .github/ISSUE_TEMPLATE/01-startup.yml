@@ -1,0 +1,105 @@
+name: Game won't start
+description: Black screen, startup failure, crash before the menu or return to LiveArea.
+title: "[Startup] "
+labels: [bug]
+assignees: [TheGh0stShip]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Keep your installation and saves.** If the startup text disappears too quickly, film it on your phone and pause on the last screen. A cropped photo or the three status lines below will help.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: What are you playing on?
+      options:
+        - PS Vita 1000
+        - PS Vita 2000
+        - PS Vita (model unknown)
+        - PlayStation TV (PSTV)
+        - Vita3K
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Which build are you running?
+      description: Check the VPK filename, startup screen or runtime log. Enter "unknown" if you can't tell.
+      placeholder: A3.5-dev287, a different build number or a commit
+    validations:
+      required: true
+  - type: dropdown
+    id: data
+    attributes:
+      label: Which PC game files did you copy?
+      options:
+        - Steam
+        - EA app or Origin
+        - Original CDs
+        - Tutorial demo files
+        - No game files copied yet
+        - Other or unsure
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install this build?
+      options:
+        - First installation
+        - Updated an existing VPK
+        - Replaced eboot.bin only
+        - Installed after the tutorial demo
+        - Other or unsure
+  - type: dropdown
+    id: last_screen
+    attributes:
+      label: Last thing you saw
+      options:
+        - No text or image
+        - Startup text or file checks
+        - Loading or pre-cache screen
+        - Intro movie
+        - Main menu
+        - Error message or crash screen
+        - Something else or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened next?
+      description: Include how long you waited, any error code and whether it closed, froze or recovered.
+      placeholder: The screen went black for two seconds and I was back in LiveArea.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        In VitaShell, open `ux0:data/renegade/retail/Data/`. The three **Mission data** checks are `always.dat`, `Always2.dat` and `always.dbs`, in that order. Watch for a second `Data` folder. [Check the installation layout](https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/INSTALLING.md#filesystem-boundary).
+
+        **This report is public.** Crop out personal details. Never upload keys, identity files, saves, game files or raw crash dumps.
+  - type: textarea
+    id: checks
+    attributes:
+      label: Startup checks or a cropped photo
+      description: Fill in what you saw. Leave anything you couldn't check blank. Crop out personal details.
+      value: |
+        Retail/Data:
+        Mission data:
+        Persistent log:
+        Files or folders I see inside Data:
+        ur0:/data/libshacccg.suprx present:
+  - type: textarea
+    id: log
+    attributes:
+      label: Last few lines of the matching runtime log
+      description: |
+        Look under `ux0:data/renegade/user/logs/` for your build, for example `a35-dev287-runtime.log`.
+        Remove names, IP addresses and private paths. Paste about 10 relevant lines. Skip this if no log was created.
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Setup details
+      description: Include firmware or Vita3K version, controller, mods or TT patch if relevant. Add the VPK SHA-256 if you have it.

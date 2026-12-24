@@ -1,0 +1,109 @@
+name: Vita or PSTV gameplay, controls, audio or crashes
+description: Report a mission blocker, save problem, hitch, crash or test result after the menu opens.
+title: "[Gameplay] "
+labels: [physical-test]
+assignees: [TheGh0stShip]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: What are you playing on?
+      options:
+        - PS Vita 1000
+        - PS Vita 2000
+        - PS Vita (model unknown)
+        - PlayStation TV (PSTV)
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Which build are you running?
+      description: Check the VPK filename, startup screen or runtime log. Enter "unknown" if you can't tell.
+      placeholder: A3.5-dev287, a different build number or a commit
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: What are you reporting?
+      options:
+        - Mission objective, script or AI
+        - Crash, freeze or unexpected exit
+        - Frame drops, hitches or loading
+        - Dialogue, music or sound
+        - Controls or menus
+        - Save, reload or checkpoint
+        - Multiplayer or connection
+        - Successful retest
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where were you in the game?
+      description: Mission name or number, last objective, map, menu or mode. A landmark is fine.
+      placeholder: M02, entering the power plant reactor room
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How did you get there?
+      options:
+        - New campaign or tutorial
+        - Continued from the previous mission
+        - Loaded a manual save
+        - Resumed a checkpoint or autosave
+        - Mission jump
+        - Practice or multiplayer
+        - Menus or other
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do just before it happened?
+      description: Include button presses, camera view and any dialogue, vehicle or effect that started at the same time.
+      placeholder: I switched to first person and walked back through the revolving door.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: For a hitch or freeze, include how long it lasted and whether you could keep playing.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Happened once
+        - Only tried once
+        - Haven't seen a failure
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Remove names, IP addresses and private paths from evidence.
+        Never upload keys, identity files, saves, game files or raw crash dumps.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Time, error code or screenshot
+      description: A cropped screenshot or an approximate time helps match the log. If a dump was created, give only its filename.
+  - type: textarea
+    id: log
+    attributes:
+      label: Last few lines of the matching runtime log
+      description: |
+        Look under `ux0:data/renegade/user/logs/` for your build, for example `a35-dev287-runtime.log`.
+        Paste about 10 relevant lines after removing private details. Skip this if no log was created.
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Setup details
+      description: Include firmware, PC game edition, controller, mods or TT patch if relevant. Add the VPK SHA-256 if you have it.

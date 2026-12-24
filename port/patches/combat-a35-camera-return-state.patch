@@ -1,6 +1,6 @@
 --- a/combat/ccamera.cpp
 +++ b/combat/ccamera.cpp
-@@ -412,0 +413,2 @@
+@@ -412,0 +413,2 @@ Combat camera handoff [iFAP2D73U_ejV]
 +	MICROCHUNKID_RETURN_PROFILE,
 +	MICROCHUNKID_RETURN_SNIPER_ZOOM,
 @@ -418,0 +421,4 @@

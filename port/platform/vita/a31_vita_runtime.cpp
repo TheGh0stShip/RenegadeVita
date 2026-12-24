@@ -4630,9 +4630,9 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 			presenter.Render_Original_Progress("after_m13_voice_prepare");
 			return true;
 		});
-		A30_Vita_Log("A4 M13 opening voices ready=%u read_bytes=%llu retained_bytes=%llu elapsed_us=%llu\n",
+		A30_Vita_Log("A4 M13 opening voices ready=%u read_bytes=%llu retained_bytes=%llu elapsed_us=%llu remarks=%s\n",
 			ready, static_cast<unsigned long long>(voice_reads), static_cast<unsigned long long>(voice_pcm),
-			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - voice_start));
+			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - voice_start), M13RemarkSet);
 		if (sounds && _TheFileFactory) {
 			const auto start = sceKernelGetProcessTimeWide();
 			const unsigned spare = LevelWaveBudget - source_bytes;
@@ -4661,8 +4661,8 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 			++vehicle_attempts;
 			return true;
 		}, flyovers);
-		A30_Vita_Log("A4 %s vehicle waves attempted=%u prepared=%u bytes=%u total_source_bytes=%u\n",
-			label, vehicle_attempts, vehicles->Count(), bytes, source_bytes + bytes);
+		A30_Vita_Log("A4 %s vehicle waves attempted=%u prepared=%u bytes=%u total_source_bytes=%u bank=%s\n",
+			label, vehicle_attempts, vehicles->Count(), bytes, source_bytes + bytes, vehicles->Bank_ID());
 	}
 	A30_Vita_Log("A4 %s WWAudio resident wave bytes=%u budget=%u\n", label, source_bytes, LevelWaveBudget);
 	A30_Vita_Log("A4 %s sound PCM preparation: referenced=%u attempted=%u cached=%u present=%u skipped=%u missing=%u read_bytes=%llu retained_bytes=%llu cache_full=%u time_limit=%u elapsed_us=%llu\n",
@@ -5065,8 +5065,8 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		if (campaign && !tutorial && fresh_campaign && !Level_Preload_Memory_Floor_Reached()) {
 			const uint64_t start = sceKernelGetProcessTimeWide();
 			const unsigned ready = Prepare_Camera_Bob();
-			A30_Vita_Log("A4 camera bob: ready=%u elapsed_us=%llu\n", ready,
-				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+			A30_Vita_Log("A4 camera bob: ready=%u elapsed_us=%llu resources=%s\n", ready,
+				static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start), CameraBobResources);
 		}
 #endif
 	}
@@ -8074,8 +8074,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						mission_progress.player_control_enabled) {
 						tutorial_control_ready_observed = true;
 						if (audio_file_factory.opening.Bytes()) {
-							A30_Vita_Log("A4 M13 original voice bytes=%u requests=%u frame=%u\n",
-								audio_file_factory.opening.Bytes(), audio_file_factory.opening.Hits(), result.frames);
+							A30_Vita_Log("A4 M13 original voice bytes=%u requests=%u frame=%u cursor=%s\n",
+								audio_file_factory.opening.Bytes(), audio_file_factory.opening.Hits(), result.frames,
+								audio_file_factory.opening.Cursor_ID());
 							audio_file_factory.opening.Clear();
 						}
 						Renegade_Vita_Input_Route_Set_Gameplay_Active(true,

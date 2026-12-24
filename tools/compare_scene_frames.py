@@ -60,7 +60,7 @@ def compare_images(before, after, labels, scenario, output, boxes=(None, None)):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Scene comparison · 5BRziwzw5uaHZ")
     for side in ("reference", "target"):
         parser.add_argument(side, type=Path)
         parser.add_argument("--" + side + "-rect", type=int, nargs=4, metavar=("X", "Y", "RIGHT", "BOTTOM"))

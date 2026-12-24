@@ -12,11 +12,15 @@
 // Storage is sized per mesh and reused; it never outlives the draw that
 // consumes it (vitaGL copies client arrays and indices before returning).
 class VitaVertexArrayBatch {
+	// The high half is an equality tag. Keep all 65535 usable tags before
+	// clearing the remap, with the low half reserved for the vertex slot.
+	static constexpr uint32_t TagStep = 0x9fU << 16;
+	static_assert((TagStep & 0x1ffffU) == 0x10000U, "rzAb4a6XtTfOT requires odd high half, zero low half");
 public:
 	enum { MaxVertices = 65535 };
 	VitaVertexArrayBatch()
 		: positions_(nullptr), colors_(nullptr), uv0_(nullptr), uv1_(nullptr),
-		  remap_(nullptr), indices_(nullptr), generation_(0x10000U),
+		  remap_(nullptr), indices_(nullptr), generation_(TagStep),
 		  vertex_capacity_(0), index_capacity_(0), vertices_(0), count_(0),
 		  last_slot_(0) {}
 	~VitaVertexArrayBatch() { Release(); }
@@ -75,10 +79,10 @@ public:
 	// the high half, clearing the whole capacity only before tag reuse.
 	void Reset() {
 		if (vertices_ != 0U) {
-			generation_ += 0x10000U;
+			generation_ += TagStep;
 			if (generation_ == 0U) {
 				for (uint32_t i = 0U; i < vertex_capacity_; ++i) remap_[i] = 0U;
-				generation_ = 0x10000U;
+				generation_ = TagStep;
 			}
 		}
 		vertices_ = count_ = last_slot_ = 0U;

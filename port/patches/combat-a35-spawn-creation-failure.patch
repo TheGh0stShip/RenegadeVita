@@ -1,6 +1,6 @@
 --- a/spawn.cpp
 +++ b/spawn.cpp
-@@ -597,1 +596,0 @@
+@@ -597,1 +596,0 @@ Spawn failure path [0PIPPdOgMSTS]
 -		WWASSERT( def );
 @@ -693,2 +692,5 @@
 -	PhysicalGameObj * obj = Create_Spawned_Object( obj_id );

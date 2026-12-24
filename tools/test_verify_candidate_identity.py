@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 from tools.render_livearea import SIZES
-from tools.native_source_index import generate
+from tools.native_source_index import component_id, generate
 
 
 TOOL = Path(__file__).with_name("verify_candidate_identity.py")
@@ -39,12 +39,18 @@ class CandidateIdentityTests(unittest.TestCase):
             for name, digest in flattened.items():
                 self.assertEqual(digest, hashlib.sha256(name.encode() + b"\n").hexdigest())
             self.assertEqual(sum(n.endswith(".h") for n in initial), 2)
+            headers = b"".join(data for name, data in initial.items() if name.endswith(".h"))
+            for name in flattened:
+                self.assertEqual(headers.count(f'"{component_id(name)}"'.encode()), 1)
+            self.assertNotIn(component_id("retail-pc/private.cpp").encode(), headers)
+            self.assertEqual(component_id("tools/test_verify_candidate_identity.py"), "ovS9cfyVjxjTG2")
             (root / alias).write_bytes(alias.encode() + b"\n")
             generate(root, out, units[::-1])
             self.assertEqual(initial, {p.name: p.read_bytes() for p in out.iterdir()})
             (root / alias).write_bytes(b"edited")
             generate(root, out, units)
             self.assertEqual(sum(p.read_bytes() != initial[p.name] for p in out.glob("*.h")), 1)
+            self.assertIn(component_id(alias).encode(), b"".join(p.read_bytes() for p in out.glob("*.h")))
             with self.assertRaises(ValueError):
                 generate(root, out, ["retail-pc/private.cpp"])
 

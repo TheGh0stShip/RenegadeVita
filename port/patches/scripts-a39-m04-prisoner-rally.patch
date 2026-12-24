@@ -2,7 +2,7 @@ Consume the saved interaction flag before starting dialogue. The controller's
 gather order and the delayed player call both lead to the same refresh timer.
 --- a/Mission04.cpp
 +++ b/Mission04.cpp
-@@ -9169 +9169,2 @@
+@@ -9169 +9169,2 @@ M04 prisoner rally [iDVxJIN1mQly]
 +			pokable = false;
  			Commands->Enable_HUD_Pokable_Indicator ( obj, false );
 @@ -9197 +9198,7 @@

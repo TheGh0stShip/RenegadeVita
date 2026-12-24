@@ -3,6 +3,7 @@
 
 // Development-only intervals. Overlap is correlation, never a cause code.
 enum class RenegadeIO { Read, Positional, Worker, Stream, Write, Sync, Flight };
+constexpr char RenegadeIOLaneLayout[] = "I2zsWIRf_sgTpTe";
 constexpr unsigned RenegadeIOLanes = unsigned(RenegadeIO::Flight) - unsigned(RenegadeIO::Worker) + 1U;
 class RenegadeSeekActivity {
 	uint32_t start;

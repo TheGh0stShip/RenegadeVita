@@ -1,6 +1,6 @@
 --- a/scripts/Mission07.cpp
 +++ b/scripts/Mission07.cpp
-@@ -2992,0 +2993,4 @@
+@@ -2992,0 +2993,4 @@ M07 resistance relay [3dvkm7_7ilBF]
 +	// Logical sounds are transient. Only a restored timer should replay
 +	// the rescue while listeners are still receiving the original call.
 +	bool rescue_signal_live = false;

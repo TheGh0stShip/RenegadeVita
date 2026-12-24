@@ -1,6 +1,6 @@
 --- a/wwaudio/WWAudio.h
 +++ b/wwaudio/WWAudio.h
-@@ -277 +277,5 @@
+@@ -277 +277,5 @@ WWAudio verified names [llu7JRhJUYQ29NO]
 -	void					Set_File_Factory (FileFactoryClass *ffactory)			{ m_FileFactory = ffactory; }
 +	void Set_File_Factory (FileFactoryClass *ffactory, bool stable_names = false)
 +	{

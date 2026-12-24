@@ -2,7 +2,7 @@ Keep one first-floor callback across rapid zone transitions. The Obelisk
 uses Custom for its recurring effects and has no observer timer handler.
 --- a/Mission11.cpp
 +++ b/Mission11.cpp
-@@ -1048,0 +1049 @@
+@@ -1048,0 +1049 @@ M11 first floor ambience [LzQ03O2LkZst]
 +	bool pending = false;
 @@ -1052,0 +1054 @@
 +		SAVE_VARIABLE( pending, 2 );

@@ -1,6 +1,6 @@
 --- a/rawfile.cpp
 +++ b/rawfile.cpp
-@@ -54,0 +55,3 @@
+@@ -54,0 +55,3 @@ RawFile refill [Xv9_6vgpo24z]
 +#if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 +#include "renegade_io_activity.h"
 +#endif

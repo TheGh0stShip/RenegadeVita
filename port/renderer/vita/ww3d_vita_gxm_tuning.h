@@ -85,16 +85,19 @@ inline bool Parse_VitaGL_Sizing_Flag(const char *text, size_t length, VitaGLSizi
 		uint32_t multiple;
 	};
 	static const Key kKeys[] = {
+		{ "bufs", VitaGLSizing::BUFFERS, 2U, 3U, 0U, 1U },
+		// Pools and reserves in MiB.
 		{ "imm", VitaGLSizing::IMMEDIATE, 1U, 16U, 20U, 1U },
 		{ "circ", VitaGLSizing::CIRCULAR, 16U, 64U, 20U, 1U },
-		{ "bufs", VitaGLSizing::BUFFERS, 2U, 3U, 0U, 1U },
+		{ "pb", VitaGLSizing::PARAMETER, 8U, 64U, 20U, 1U },
+		{ "ramres", VitaGLSizing::RAM_RESERVE, 16U, 64U, 20U, 1U },
+		// GPU rings in KiB.
 		{ "vdm", VitaGLSizing::VDM, 128U, 1024U, 10U, 4U },
 		{ "vtx", VitaGLSizing::VERTEX, 2048U, 8192U, 10U, 4U },
 		{ "frag", VitaGLSizing::FRAGMENT, 512U, 4096U, 10U, 4U },
 		{ "usse", VitaGLSizing::USSE, 16U, 64U, 10U, 4U },
-		{ "pb", VitaGLSizing::PARAMETER, 8U, 64U, 20U, 1U },
-		{ "ramres", VitaGLSizing::RAM_RESERVE, 16U, 64U, 20U, 1U },
 	};
+	static_assert(sizeof(kKeys) / sizeof(kKeys[0]) <= 32U, "w_FIKGRo2JYMj: sizing flags exceed the seen mask");
 	VitaGLSizing sizing = *out;
 	uint32_t seen = 0U;
 	size_t position = prefix_length;

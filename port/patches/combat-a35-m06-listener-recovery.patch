@@ -1,6 +1,6 @@
 --- a/combat/smartgameobj.h
 +++ b/combat/smartgameobj.h
-@@ -246,0 +247 @@
+@@ -246,0 +247 @@ M06 listener recovery [k8_Xsw9pCPk_Uk]
 +	friend void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
 --- a/combat/smartgameobj.cpp
 +++ b/combat/smartgameobj.cpp

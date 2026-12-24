@@ -2,7 +2,7 @@ Do not publish stale duration or cache an incomplete streamed header.
 The stream retains the full logical length and reads only the header window.
 --- a/SoundBuffer.cpp
 +++ b/SoundBuffer.cpp
-@@ -214,2 +214,3 @@
+@@ -214,2 +214,3 @@ SoundBuffer short reads [FyKilaY-76Ot4]
 -	const bool we_opened = !file.Is_Open () && file.Open () == TRUE;
 -	const int length = file.Size ();
 +	const bool already_open = file.Is_Open ();

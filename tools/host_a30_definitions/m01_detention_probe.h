@@ -5,6 +5,7 @@
 // The host supplies proximity, HUD selection and damage. The original
 // soldier dispatches Poked, and M01 owns gate timing and mission results.
 struct M01DetentionProbe : M04SabotageProbe {
+	static constexpr const char *Probe_ID() { return "lQL57ltvXp1k73K"; }
 	const char *route;
 	unsigned step;
 	unsigned Frame(unsigned ms) const { return (ms + step - 1) / step; }

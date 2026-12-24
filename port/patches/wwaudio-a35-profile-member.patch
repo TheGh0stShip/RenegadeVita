@@ -1,6 +1,6 @@
 --- a/wwaudio/WWAudio.cpp
 +++ b/wwaudio/WWAudio.cpp
-@@ -56,6 +56,9 @@
+@@ -56,6 +56,9 @@ WWAudio member request [fDgofPUsy6Xfv6w]
  #include "definitionclassids.h"
  #include "wwmemlog.h"
  #include "wwprofile.h"

@@ -1,6 +1,6 @@
 --- a/hlod.cpp
 +++ b/hlod.cpp
-@@ -139,0 +140,7 @@
+@@ -139,0 +140,7 @@ Panel submission [k5eEjIBIqjaLGI]
 +#if defined(RENEGADE_ORIGINAL_SORTING)
 +#include "camera.h"
 +#include "mesh.h"

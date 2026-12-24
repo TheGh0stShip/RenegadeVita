@@ -1,6 +1,6 @@
 --- a/sortingrenderer.cpp
 +++ b/sortingrenderer.cpp
-@@ -19,0 +20 @@
+@@ -19,0 +20 @@ Rigid mesh face order [5ZELC1fe9YXP]
 +#include "meshgeometry.h"
 @@ -387,0 +389,28 @@
 +

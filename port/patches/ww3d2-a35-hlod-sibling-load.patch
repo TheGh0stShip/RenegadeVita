@@ -1,6 +1,6 @@
 --- a/assetmgr.h
 +++ b/assetmgr.h
-@@ -226,0 +227 @@
+@@ -226,0 +227 @@ HLOD sibling selection [p5O6PZC3lcz0RBM]
 +	RenderObjClass * Create_Render_Obj_For_LOD(const char *name, StringClass *parsed_file);
 --- a/assetmgr.cpp
 +++ b/assetmgr.cpp

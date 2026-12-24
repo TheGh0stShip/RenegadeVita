@@ -1,6 +1,6 @@
 --- a/humanstate.h
 +++ b/humanstate.h
-@@ -149,2 +149,4 @@
+@@ -149,2 +149,4 @@ HumanState loiter queries [MeLWrSvUqfrOro]
  	void				Set_Human_Loiter_Collection( int def_id );
 +	const HumanLoiterGlobalSettingsDef * Get_Loiter_Collection() const { return HumanLoiterCollection; }
 +	HumanAnimControlClass * Get_Loiter_Anim_Control() const { return AnimControl; }

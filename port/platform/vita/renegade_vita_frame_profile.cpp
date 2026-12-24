@@ -759,10 +759,15 @@ void Renegade_Frame_Profile_Configure(void)
 	Calibrate_Clock_Cost();
 	g_renegade_frame_profile_active = enabled;
 	g_renegade_script_cost_active = script_cost_enabled;
-	A30_Vita_Log("A3.6 frame-profile: configured enabled=%d window_frames=%u slots=%u thread=%08X thread_test=%s exact_calls=%u sample=1/%u\n",
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	const char *io_layout = RenegadeIOLaneLayout;
+#else
+	const char *io_layout = "off";
+#endif
+	A30_Vita_Log("A3.6 frame-profile: configured enabled=%d window_frames=%u slots=%u thread=%08X thread_test=%s exact_calls=%u sample=1/%u io_layout=%s\n",
 		enabled ? 1 : 0, kWindowFrames, kSlots, static_cast<unsigned>(g_profiled_thread),
 		g_profiled_stack_size != 0U ? "stack-range" : "thread-id",
-		static_cast<unsigned>(kExactCallsPerFrame), 1U << kSampleShift);
+		static_cast<unsigned>(kExactCallsPerFrame), 1U << kSampleShift, io_layout);
 	if (script_cost_enabled) {
 		A30_Vita_Log("A3.6 script-cost: configured enabled=1 collection=%d scopes=%u frames_per_report=%u\n",
 			enabled ? 1 : 0,

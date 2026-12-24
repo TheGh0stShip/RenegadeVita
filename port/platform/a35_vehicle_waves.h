@@ -41,6 +41,7 @@ class A35VehicleWaves {
 	}
 
 public:
+	static constexpr const char *Bank_ID() { return "9RgLp4DChUs_J"; }
 	A35VehicleWaves() = default;
 	A35VehicleWaves(const A35VehicleWaves &) = delete;
 	A35VehicleWaves &operator=(const A35VehicleWaves &) = delete;

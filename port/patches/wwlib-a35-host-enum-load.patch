@@ -1,6 +1,6 @@
 --- a/wwlib/chunkio.h
 +++ b/wwlib/chunkio.h
-@@ -372 +372,22 @@
+@@ -372 +372,22 @@ Host enum loading [nz0ldEt7oj6O]
 -template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value) { cload.Read(&value, sizeof(value)); }
 +template<class T> inline void RV_Read_Micro_Chunk_Value(ChunkLoadClass &cload, T &value)
 +{

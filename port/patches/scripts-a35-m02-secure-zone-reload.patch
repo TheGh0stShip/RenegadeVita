@@ -1,6 +1,6 @@
 --- a/scripts/Mission02.cpp
 +++ b/scripts/Mission02.cpp
-@@ -518,0 +519,3 @@
+@@ -518,0 +519,3 @@ M02 secure zone re-entry [iYB3DEliSTzK]
 +	// Listener delivery is transient. A restored timer may outlive the
 +	// sound that asked surviving soldiers to report their presence.
 +	bool soldier_query_live = false;

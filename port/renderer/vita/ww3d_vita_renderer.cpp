@@ -499,11 +499,11 @@ void Read_Render_Work_Cache_Mode()
 		}
 	}
 	Vita_Append_A22_Runtime_Breadcrumb("render-work-cache",
-		"version=1 mode=%u sampler=%u material=%u direct_atlas_and_dds=%u indexed_work=%u default=15 acceptance=unassessed",
+		"version=1 mode=%u sampler=%u material=%u direct_atlas_and_dds=%u indexed_work=%u default=15 acceptance=unassessed mixed_order=%s",
 		g_render_work_cache_mode, g_render_work_cache_mode & 1U,
 		(g_render_work_cache_mode >> 1U) & 1U,
 		(g_render_work_cache_mode >> 2U) & 1U,
-		(g_render_work_cache_mode >> 3U) & 1U);
+		(g_render_work_cache_mode >> 3U) & 1U, MixedOrderPolicy);
 }
 bool g_original_shader_state_known = false;
 uint32_t g_original_shader_state_bits = 0U;

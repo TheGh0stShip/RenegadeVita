@@ -20,9 +20,13 @@ public:
     enum { Slots = 8192, IndexCapacity = 12288 };
     VitaIndexedMeshBatch() : entries_{}, generation_(0), count_(0), vertices_(0), last_(0) {}
     void Reset() {
-        if (++generation_ == 0) {
+        // Full-period unsigned addition. Zero belongs to cleared entries.
+        constexpr uint32_t step = 0x00990099U;
+        static_assert(step % 2U == 1U, "no repeated tags before rollover [LfabYs7TuhyHyVH]");
+        generation_ += step;
+        if (generation_ == 0) {
             std::memset(entries_, 0, sizeof(entries_));
-            generation_ = 1;
+            generation_ = step;
         }
         count_ = vertices_ = 0;
     }

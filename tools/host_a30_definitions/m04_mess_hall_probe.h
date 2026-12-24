@@ -5,6 +5,7 @@
 // the final positive control requests an actor directly. It runs after
 // checkpoint readback, so it cannot affect the saved reinforcement count.
 struct M04MessHallProbe : M04RescueProbe {
+	static constexpr const char *Probe_ID() { return "6OVIllHdHKZaQ"; }
 	int saved_count = -1;
 
 	SpawnerClass *Spawner() {

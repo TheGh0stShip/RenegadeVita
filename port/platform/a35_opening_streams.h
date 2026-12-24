@@ -32,6 +32,7 @@ class A35OpeningMemberBank {
     std::atomic<unsigned> bytes{0};
     unsigned count = 0, hits = 0;
 public:
+    static constexpr const char *Cursor_ID() { return "xvo3K7RD-Y5PLig"; }
     A35OpeningMemberBank() = default;
     A35OpeningMemberBank(const A35OpeningMemberBank &) = delete;
     A35OpeningMemberBank &operator=(const A35OpeningMemberBank &) = delete;

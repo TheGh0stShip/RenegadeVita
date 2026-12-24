@@ -3,6 +3,7 @@
 // Assist positioning, combat and player shield only. The original zone checks nearby
 // defenders, runs its timer and decides whether to award the objective.
 struct M02SecureProbe {
+	static constexpr const char *Probe_ID() { return "J4VaKUaInakvP"; }
 	unsigned step = 0;
 	int objective = 0, start = 0, zone = 0;
 	bool clear = false, delayed = false;

@@ -1,6 +1,6 @@
 --- a/scripts/Mission01.cpp
 +++ b/scripts/Mission01.cpp
-@@ -51,0 +52 @@
+@@ -51,0 +52 @@ M01 detention gate [c-09yfS2D6nmx4]
 +#define M01_RESTORE_GATE_SIGNAL_JDG 438004
 @@ -87,0 +89,3 @@
 +	// Deliberately transient. A restored controller has no pending WWAudio

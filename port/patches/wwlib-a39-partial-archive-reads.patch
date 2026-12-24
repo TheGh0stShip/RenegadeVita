@@ -2,7 +2,7 @@ Retain the completed prefix of a split read. Return the actual count on a
 stdio error instead of retrying a failed read with no progress.
 --- a/rawfile.cpp
 +++ b/rawfile.cpp
-@@ -652,4 +652,6 @@
+@@ -652,4 +652,6 @@ MIX partial reads [h_LKe0Wgx77Sfv3]
 -			readok=TRUE;
 -			bytesread=fread(buffer,1,size,Handle);
 -			if ((bytesread == 0)&&( ! feof(Handle)))

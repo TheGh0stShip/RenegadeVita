@@ -63,7 +63,7 @@ def run_map(binary, retail, folder, mission):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Campaign resume · ttfkArJj1Z79CS8")
     parser.add_argument("output", type=Path, help="Fresh private evidence directory under build/")
     parser.add_argument("--binary", type=Path, default=ROOT / "build/host-a30-definitions/a31_m00_interactive_runtime")
     parser.add_argument("--retail", type=Path, default=ROOT / "retail-pc")

@@ -1,6 +1,6 @@
 --- a/assetmgr.cpp
 +++ b/assetmgr.cpp
-@@ -522,2 +522,8 @@
+@@ -522,2 +522,8 @@ WW3D named asset load [aFfST0clapGr]
 +#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 +#include "renegade_vita_frame_profile.h"
 +#endif

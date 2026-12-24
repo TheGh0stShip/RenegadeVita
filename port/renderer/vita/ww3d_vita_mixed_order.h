@@ -2,6 +2,8 @@
 
 namespace RenegadeVitaRenderer {
 
+constexpr char MixedOrderPolicy[] = "Gsm4hcvpENATAn";
+
 // Only order adjacent participating children. An intervening opaque mesh,
 // effect, or animation remains a barrier. No reference survives this call.
 template<class Depth, class Draw>

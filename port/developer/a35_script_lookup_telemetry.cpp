@@ -14,7 +14,11 @@ static_assert(sizeof(A35ScriptLookupSnapshot) <= 10240U,
 namespace {
 pthread_mutex_t gLookupMutex = PTHREAD_MUTEX_INITIALIZER;
 std::atomic<uint32_t> gLookupEpoch(0U);
-uint32_t gNextEpoch = 0U; // under the mutex; exhaustion leaves collection off
+// Epochs are opaque equality tokens. An odd step visits every nonzero
+// uint32_t once before reaching zero, where collection stays disabled.
+constexpr uint32_t kEpochStep = 0x7e49408dU;
+static_assert(kEpochStep & 1U, "lookup epochs need a full cycle (wa9Zel2MewSOmH9)");
+uint32_t gNextEpoch = kEpochStep; // protected by gLookupMutex
 A35ScriptLookupSnapshot gLookups = {};
 
 void Increment(uint32_t &value, bool &saturated)
@@ -45,10 +49,13 @@ void A35_Script_Lookup_Reset(bool enabled)
 	gLookupEpoch.store(0U);
 	pthread_mutex_lock(&gLookupMutex);
 	memset(&gLookups, 0, sizeof(gLookups));
-	gLookups.enabled = enabled && gNextEpoch != UINT32_MAX;
+	gLookups.enabled = enabled && gNextEpoch != 0U;
 	gLookups.collection_active = gLookups.enabled;
 	gLookups.phase = A35_LOOKUP_LEVEL_LOAD;
-	if (gLookups.enabled) gLookupEpoch.store(++gNextEpoch);
+	if (gLookups.enabled) {
+		gLookupEpoch.store(gNextEpoch);
+		gNextEpoch += kEpochStep;
+	}
 	pthread_mutex_unlock(&gLookupMutex);
 }
 

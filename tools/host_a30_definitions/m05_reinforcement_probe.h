@@ -6,6 +6,7 @@
 // timer, inn controllers, transport animations and script attachments
 // run through the game. Keep only IDs and preset names across the reload.
 struct M05ReinforcementProbe {
+	static constexpr const char *Probe_ID() { return "kl6ksfOoAj_8way"; }
 	using Units = std::map<int, std::string>;
 	Units checkpoint;
 

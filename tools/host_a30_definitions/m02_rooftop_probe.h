@@ -3,6 +3,7 @@
 // Supply positions and damage at the dam. Zone entry, the midtro, keycards, objective changes
 // and the win must all come from the loaded M02 scripts.
 struct M02RooftopProbe : M04RescueProbe {
+	static constexpr const char *Probe_ID() { return "t_Dv4oyr-9Cta0"; }
 	const char *scene = nullptr;
 	bool cold = false, legacy = false;
 	static constexpr float entry_zoom = 0.375f;

@@ -88,7 +88,7 @@ def collect(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Frame retrieval · CP3rbJHPgr9D")
     for option in ("vdb-src", "profile", "output-dir"):
         parser.add_argument("--" + option, required=True, type=Path)
     parser.add_argument("--device", required=True, choices=("ps_vita", "pstv"))

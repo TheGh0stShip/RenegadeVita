@@ -2,7 +2,7 @@ The two shore SAMs are separate M03 targets. Keep the original hit schedule.
 An unowned hit or kill cannot be attributed to a cannon that no longer exists.
 --- a/Mission03.cpp
 +++ b/Mission03.cpp
-@@ -1235 +1235 @@
+@@ -1235 +1235 @@ M03 gunboat radio [ORDh0qxkvE-uF6]
 -		if (damager == Commands->Find_Object (1100002))
 +		if (damager && damager == Commands->Find_Object (1100002))
 @@ -1239 +1239,4 @@

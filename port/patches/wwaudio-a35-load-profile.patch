@@ -1,6 +1,6 @@
 --- a/wwaudio/SoundBuffer.cpp
 +++ b/wwaudio/SoundBuffer.cpp
-@@ -42,6 +42,9 @@
+@@ -42,6 +42,9 @@ SoundBuffer read scope [pqsmug14gdFaIUE]
  #include "ffactory.h"
  #include "win.h"
  #include "wwprofile.h"

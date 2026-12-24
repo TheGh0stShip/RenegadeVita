@@ -15,16 +15,14 @@ enum : uint8_t {
 
 inline uint8_t Advance_Button_State(uint8_t previous_state, bool pressed)
 {
-	static const uint8_t transition_table[4] = {
-		0U,
-		static_cast<uint8_t>(BUTTON_HIT | BUTTON_HELD),
-		BUTTON_RELEASED,
-		BUTTON_HELD
+	static_assert((BUTTON_HELD | BUTTON_HIT | BUTTON_RELEASED) == 7U,
+		"Unexpected polling state layout [PZv8t7b5MquvG]");
+	// Rows are the current physical state, columns the prior held bit.
+	static const uint8_t transition_table[2][2] = {
+		{ 0U, BUTTON_RELEASED },
+		{ static_cast<uint8_t>(BUTTON_HIT | BUTTON_HELD), BUTTON_HELD }
 	};
-	const unsigned int index =
-		((previous_state & BUTTON_HELD) != 0U ? 2U : 0U) +
-		(pressed ? 1U : 0U);
-	return transition_table[index];
+	return transition_table[pressed ? 1U : 0U][(previous_state & BUTTON_HELD) != 0U];
 }
 
 // The PC keyboard consumed buffered edges. Flushing its state did not

@@ -1,7 +1,7 @@
 Host-only readback of queued effects and spawner state. No layout changes.
 --- a/combat/spawn.h
 +++ b/combat/spawn.h
-@@ -139,0 +140,4 @@
+@@ -139,0 +140,4 @@ Host campaign state [3D0uezZx0GT4M]
 +#ifdef RENEGADE_HOST_ABI_TEST
 +	int Diagnostic_Spawn_Count() const { return SpawnCount; }
 +	bool Diagnostic_Enabled() const { return Enabled; }

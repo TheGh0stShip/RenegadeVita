@@ -3,6 +3,7 @@
 // Only proximity and player input are assisted. Watch each actor as it
 // joins so a later combat death is distinguishable from a missed signal.
 struct M07ResistanceProbe {
+	static constexpr const char *Probe_ID() { return "cdvSKY4m0OeG1S2"; }
 	unsigned step;
 	const char *route;
 	unsigned joined = 0;

@@ -10,6 +10,8 @@
 #include "a35_opening_streams.h"
 #include <initializer_list>
 
+constexpr char M13RemarkSet[] = "23DBjTHwFkv90";
+
 // Inspect authored remarks without creating an active conversation or
 // advancing its speaker, timing or random selection. The opening stream
 // probe intentionally accepts only single-remark conversations.

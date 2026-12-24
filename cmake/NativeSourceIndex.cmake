@@ -4,7 +4,7 @@ function(renegade_native_source_index target output)
   list(REMOVE_DUPLICATES units)
   list(SORT units)
   if(NOT units)
-    message(FATAL_ERROR "No native sources for ${target}")
+    message(FATAL_ERROR "No native sources for ${target} (input selection LDMWbELvm5awD8)")
   endif()
 
   foreach(unit IN LISTS units)

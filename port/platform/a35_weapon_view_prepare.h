@@ -1,5 +1,7 @@
 #pragma once
 
+constexpr char CameraBobResources[] = "1k3n_d3I9eIOe0";
+
 // Resolve WeaponView's Set_Bob resources without changing BobState, the
 // animation frame, recoil or the transforms of the shared camera trees.
 static unsigned Prepare_Camera_Bob()

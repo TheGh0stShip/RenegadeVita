@@ -127,7 +127,7 @@ def record(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Capture sequence · K4SW9lwZFIZ7")
     for option in ("vdb-src", "profile", "output-dir"):
         parser.add_argument("--" + option, type=Path, required=True)
     for option in ("candidate", "expected-eboot-sha256", "mission", "scenario"):

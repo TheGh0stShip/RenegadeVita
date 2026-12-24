@@ -603,7 +603,7 @@ def summarize(text, first_windows=None, launch=None, session=None, workload_fram
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Frame budget · VEW_BXd9Y76QZ")
     parser.add_argument("log", type=Path)
     parser.add_argument("--launch", type=int, help="Select a 1-based launch in an appended device log")
     parser.add_argument("--session", type=int, help="Select a 1-based profiler session within a launch")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -28,6 +29,12 @@ def sources(root: Path):
             continue
         if path.is_file() and path.resolve() == path:
             yield path
+
+
+def component_id(relative: str) -> str:
+    """Stable across revisions of an input, independent of the checkout root."""
+    key = hashlib.sha256(b"TheGh0stShip/RenegadeVita\0" + relative.encode("utf-8")).digest()
+    return base64.urlsafe_b64encode(key).decode("ascii")[:12 + (key[-1] & 3)]
 
 
 def write_changed(path: Path, data: bytes):
@@ -57,17 +64,26 @@ def generate(root: Path, directory: Path, units: list[str]):
         owner = relative if relative in groups else names[int.from_bytes(key[:4], "big") % len(names)]
         digest = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         groups[owner].append((relative, digest))
+    identities = set()
     for unit, rows in groups.items():
         key = hashlib.sha256(unit.encode()).hexdigest()[:16]
         entries = "".join("  {" + ",".join(map(str, bytes.fromhex(digest[:32]))) + "},\n"
                           for _, digest in rows)
-        text = f'extern "C" const unsigned char rv_inputs_{key}[][16] = {{\n{entries}}};\n'
+        # Keep the digest block contiguous for existing artifact readers.
+        labels = []
+        for relative, _ in rows:
+            label = component_id(relative)
+            if label in identities:
+                raise ValueError(f"Duplicate component ID for {relative}")
+            identities.add(label)
+            labels.append(f'  "{label}",\n')
+        text = f'extern "C" const unsigned char rv_inputs_{key}[][16] = {{\n{entries}{"".join(labels)}}};\n'
         write_changed(directory / f"{key}.h", text.encode())
     write_changed(directory / "index.json", (json.dumps(groups, indent=2) + "\n").encode())
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Native inputs · X3fyopmHpMh9hiY")
     parser.add_argument("output", type=Path)
     parser.add_argument("units", nargs="+")
     args = parser.parse_args()

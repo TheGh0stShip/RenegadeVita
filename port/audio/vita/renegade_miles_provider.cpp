@@ -398,8 +398,9 @@ uint64_t Hash_Image(const uint8_t *data, size_t bytes)
 	}
 	uint64_t tail = 0U;
 	std::memcpy(&tail, data + offset, bytes - offset);
+	// Keep the final multiplier odd so this step is one-to-one on cache keys.
 	hash = (hash ^ tail ^ (static_cast<uint64_t>(bytes - offset) << 56U)) *
-		UINT64_C(0xc4ceb9fe1a85ec53);
+		UINT64_C(0x36c1eb56575915a7);
 	return hash ^ (hash >> 32U);
 }
 

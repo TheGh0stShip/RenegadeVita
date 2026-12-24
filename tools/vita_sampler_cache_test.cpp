@@ -356,7 +356,18 @@ int run_random(unsigned seed) {
 	return 0;
 }
 
+static void Check_Sampler_Slots() {
+	bool seen[TEXTURE_OBJECT_SAMPLER_SLOTS] = {};
+	for (uint32_t name = 0; name < TEXTURE_OBJECT_SAMPLER_SLOTS; ++name) {
+		const uint32_t slot = Texture_Object_Sampler_Slot(name);
+		assert(slot < TEXTURE_OBJECT_SAMPLER_SLOTS && !seen[slot]);
+		seen[slot] = true;
+		assert(Texture_Object_Sampler_Slot(name + TEXTURE_OBJECT_SAMPLER_SLOTS) == slot);
+	}
+}
+
 int main(int argc, char **argv) {
+	Check_Sampler_Slots();
 	assert(argc >= 2 && argc <= 4);
 	if (argc >= 3) {
 		// "1n": cache bit set, TextureClass applies not bracketed by a batch.

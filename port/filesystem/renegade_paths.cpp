@@ -303,7 +303,7 @@ RenegadeResolvedPath Renegade_Resolve_Path(const RenegadePathRoots &roots,
 	if (strchr(normalized, '/') == NULL && name_length > 4U &&
 		strcasecmp(normalized + name_length - 4U, ".sav") == 0) {
 		if (name_length + 6U > sizeof(result.normalized_logical)) {
-			Set_Error(result, "save filename exceeds logical path capacity");
+			Set_Error(result, "no room for the save/ prefix in the logical path");
 			return result;
 		}
 		memmove(normalized + 5, normalized, name_length + 1U);

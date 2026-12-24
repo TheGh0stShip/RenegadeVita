@@ -300,7 +300,7 @@ private:
 	}
 
 	static uint32_t Hash(const StaticMeshBatch &batch) {
-		uint32_t hash = 2166136261U;
+		uint32_t hash = 0x947da597U;
 		const uintptr_t words[2] = {
 			reinterpret_cast<uintptr_t>(batch.texture0),
 			reinterpret_cast<uintptr_t>(batch.texture1)

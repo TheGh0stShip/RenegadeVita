@@ -246,7 +246,8 @@ bool A35_Vita_Retain_Prepared_Render_Obj(const char *name)
 		}
 	}
 	if (slot < 0) {
-		A30_Vita_Log("A4 prepared render object: retain failed no slot model=%s\n", name);
+		A30_Vita_Log("A4 prepared render object: retain failed, all %u slots occupied model=%s\n",
+			static_cast<unsigned>(sizeof(g_A35PreparedRenderObjects) / sizeof(g_A35PreparedRenderObjects[0])), name);
 		return false;
 	}
 	const uint64_t start_us = sceKernelGetProcessTimeWide();

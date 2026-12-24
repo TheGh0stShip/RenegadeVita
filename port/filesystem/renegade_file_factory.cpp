@@ -196,7 +196,8 @@ pthread_mutex_t g_available_retail_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 uint32_t Path_Hash(const char *path)
 {
-	uint32_t hash = 2166136261U;
+	// Process-local prefilter only. A hit still requires the full path.
+	uint32_t hash = 0x8c2ee512U;
 	for (; *path != 0; ++path) hash = (hash ^ static_cast<unsigned char>(*path)) * 16777619U;
 	return hash;
 }

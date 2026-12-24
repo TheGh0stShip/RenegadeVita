@@ -447,7 +447,8 @@ uint64_t g_texture_env_skips = 0U;
 
 uint32_t Texture_Object_Sampler_Slot(uint32_t texture)
 {
-	return (texture * 2654435761U) & (TEXTURE_OBJECT_SAMPLER_SLOTS - 1U);
+	// An odd stride permutes all 1024 slots without changing which names collide.
+	return (texture * 459U) & (TEXTURE_OBJECT_SAMPLER_SLOTS - 1U);
 }
 
 void Invalidate_Texture_Object_Samplers()

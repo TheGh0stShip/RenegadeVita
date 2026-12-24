@@ -680,7 +680,7 @@ A31CaptureBundleResult A31_Write_Capture_Bundle(const A31CaptureBundleInput &inp
 			Verify_Artifact(path, "frame,", history_error);
 	}
 	if (!result.history_written)
-		Set_Error(result, "frame history write/verify failed", history_error != 0 ? history_error : errno);
+		Set_Error(result, "could not write or verify frame history in frames.csv", history_error != 0 ? history_error : errno);
 	A31StateSnapshot final_state = input.state;
 	final_state.capture_stall_us += Monotonic_Us() - start_us;
 	if (Open_Path(path, sizeof(path), result.bundle_path, "state.json")) {
@@ -688,7 +688,7 @@ A31CaptureBundleResult A31_Write_Capture_Bundle(const A31CaptureBundleInput &inp
 		result.state_written = result.state_written && Verify_Artifact(path, "{", state_error);
 	}
 	if (!result.state_written)
-		Set_Error(result, "state snapshot write/verify failed", state_error != 0 ? state_error : errno);
+		Set_Error(result, "could not write or verify the state.json snapshot", state_error != 0 ? state_error : errno);
 	if (Open_Path(path, sizeof(path), result.bundle_path, "summary.txt")) {
 		result.summary_written = Write_Summary(path, final_state, *input.history);
 		result.summary_written = result.summary_written && Verify_Artifact(path,

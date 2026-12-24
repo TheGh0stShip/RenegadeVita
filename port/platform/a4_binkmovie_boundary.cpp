@@ -1194,7 +1194,7 @@ void BINKMovie::Play(const char *filename, const char *subtitle_name, FontCharsC
 	g_packet = av_packet_alloc();
 	g_packet_pending = false;
 	if (g_video_frame == NULL || g_audio_frame == NULL || g_packet == NULL) {
-		Mark_Failed("decoder allocation failed");
+		Mark_Failed("could not allocate Bink frame or packet storage");
 		return;
 	}
 

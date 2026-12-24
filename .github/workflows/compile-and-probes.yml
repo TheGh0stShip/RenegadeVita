@@ -114,6 +114,10 @@ jobs:
           RENEGADE_VITASDK: /usr/local/vitasdk
           RENEGADE_BUILDER_ROOT: /tmp/renegade-ci-evidence
         run: |
+          # The runner owns the checkout mounted into the VitaSDK container.
+          # Limit Git's ownership exception to this checkout and build step.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$GITHUB_WORKSPACE"
+          git ls-files --error-unmatch -- CMakeLists.txt tools/native_source_index.py >/dev/null
           mkdir -p /tmp/renegade-ci-evidence
           bash tools/build_fast_candidate.sh
       - name: Compile changed original texture worker

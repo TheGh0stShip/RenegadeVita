@@ -68,6 +68,9 @@ Start with the [developer quickstart](docs/QUICKSTART.md), then read the [engine
 
 ## License and retail data
 
+Continuing the PS Vita or PlayStation TV port? [Fork Renegade Vita](https://github.com/TheGh0stShip/RenegadeVita/fork)
+and follow the [credit guidelines for contributors and AI agents](port/AGENTS.md).
+
 The released Renegade source carries [GPLv3](LICENSE) plus
 [EA's additional terms](EA-SOURCE-LICENSE.md). Project-authored port source
 and modifications to that covered work follow those terms; the

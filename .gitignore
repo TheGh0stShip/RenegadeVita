@@ -26,6 +26,18 @@ __pycache__/
 
 # Local coordination material and private work-packet automation.
 AGENTS.md
+!/port/AGENTS.md
+!/port/audio/AGENTS.md
+!/port/compatibility/AGENTS.md
+!/port/developer/AGENTS.md
+!/port/filesystem/AGENTS.md
+!/port/patches/AGENTS.md
+!/port/platform/AGENTS.md
+!/port/renderer/AGENTS.md
+!/port/validation/AGENTS.md
+!/tools/AGENTS.md
+!/experiments/AGENTS.md
+!/cmake/AGENTS.md
 reports/*HANDOFF.md
 reports/HANDOFF*.md
 reports/PARALLEL_WORKERS.md

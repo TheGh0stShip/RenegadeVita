@@ -377,7 +377,7 @@
     {
       "path": "port/patches/combat-a35-loiter-animation-queries.patch",
       "stage_directory": "combat",
-      "sha256": "004751346f6e8729aa9cfda643c39eac4957482121873fe5770a2d5b7b777216"
+      "sha256": "fdb195704f1d0c8fd2190af9ae65ae61cef3b8d78db0072f4795f199d25d0a8f"
     },
     {
       "path": "port/patches/combat-a35-observer-load-diagnostics.patch",
@@ -2022,7 +2022,7 @@
     {
       "path": "port/patches/ww3d2-a35-rigid-face-order.patch",
       "stage_directory": "ww3d2",
-      "sha256": "71287d8e9e91e2c22ab2f5239403e7f33e676eb4003ae73af4c3141761d1b004"
+      "sha256": "2556bc182f23cde3d27c136c6cbfd5cfa6b6e6ab9657233f174371ea75e14654"
     },
     {
       "path": "port/patches/ww3d2-a36-raw-anim-sampler-inline.patch",
@@ -2472,7 +2472,7 @@
     {
       "path": "port/patches/combat-a35-spawn-creation-failure.patch",
       "stage_directory": "combat",
-      "sha256": "52fe4549ff284445f24ad41e972f6effd656f31fffac449f380f11d52d5d7efb"
+      "sha256": "e7acaae4baefe83b7afa4f933a7c6f1725bb15f25e8d3b1d1b1ad98885cc934b"
     },
     {
       "path": "port/patches/combat-a36-gameobj-observer-admission.patch",
@@ -2822,12 +2822,12 @@
     {
       "path": "port/patches/ww3d2-a35-hlod-sibling-load.patch",
       "stage_directory": "ww3d2",
-      "sha256": "d480e45bf65796d3aac7d8f6543a48e9d9ee86730dc398007d101b60b298b043"
+      "sha256": "4f6bd0c8007120eb257929024aa9c4a65d61780ad0375fca03c077f70960e887"
     },
     {
       "path": "port/patches/ww3d2-a35-panel-order.patch",
       "stage_directory": "ww3d2",
-      "sha256": "30581d8dbd00378283d8a536aa1e93404a08262ae3f46fe4b3923f2ebe62cb85"
+      "sha256": "45f745d0625884da71b911ae85d62cf930d98a93393e1445eb613b15b55a7ec1"
     },
     {
       "path": "port/patches/ww3d2-a36-dazzle-load-admission.patch",
@@ -3177,7 +3177,7 @@
     {
       "path": "port/patches/scripts-a39-m03-gunboat-radio.patch",
       "stage_directory": "scripts",
-      "sha256": "e9dd3aabf39d10327f7dc97fb2af5283705a8654ac7ff1cb10e94bfdb3ac4565"
+      "sha256": "a9105dfb121155abff36bc7f59346e17a0a1a22f41c785479d5cc78ce0fba80d"
     },
     {
       "path": "port/patches/wwaudio-a39-moving-listeners.patch",
@@ -3217,12 +3217,12 @@
     {
       "path": "port/patches/wwaudio-a39-reject-incomplete-reads.patch",
       "stage_directory": "wwaudio",
-      "sha256": "af5b8cb3e62b80512140d012665fa79d08b9413968334dbe29148348bf50b84f"
+      "sha256": "3fe892bb4e9bde9428d61c020ce3942a5153982fff41fd7975513bf902d00c7e"
     },
     {
       "path": "port/patches/wwlib-a39-partial-archive-reads.patch",
       "stage_directory": "wwlib",
-      "sha256": "805b0c109faf3025bac92fe0966bd074976f7b2c75d6b7f666caf4664e9f8268"
+      "sha256": "a07b0ca61f6b8b690fae1fcff34cabe6dffea9f7efabf96b583df147a07f54b9"
     },
     {
       "path": "port/patches/ww3d2-a36-effect-release.patch",
@@ -3372,12 +3372,12 @@
     {
       "path": "port/patches/scripts-a39-m04-prisoner-rally.patch",
       "stage_directory": "scripts",
-      "sha256": "904ab31762bba3eb45c9fc632860e1abd46554e4803a3bff6c871afa4b6f65dd"
+      "sha256": "fa898593644e71d7353ae6be2e89b8ed56d7802179a027ba40ea4766642ea533"
     },
     {
       "path": "port/patches/scripts-a39-m11-first-floor-ambience.patch",
       "stage_directory": "scripts",
-      "sha256": "8ee4cfdbed71f46df4f3a5a95bbb1c75d578d0e40fa2e09f3d9b561974309594"
+      "sha256": "28cb1b885700e9e63b569cb7dd295a94e3d4f522559628b798eabfc238504b68"
     },
     {
       "path": "port/patches/combat-a35-sakura-weapon-lifetime.patch",
@@ -3412,7 +3412,7 @@
     {
       "path": "port/patches/wwlib-a35-host-enum-load.patch",
       "stage_directory": "",
-      "sha256": "30a889e4f64828bde32e6be7cdc5142be7468307683921f85e57d7cbd10062c7"
+      "sha256": "61fab4737ab061b35f4cb1e0e56894fef9f00bb8d3b3cade066b4608c9eb8a7c"
     },
     {
       "path": "port/patches/combat-a35-viseme-range.patch",
@@ -3467,7 +3467,7 @@
     {
       "path": "port/patches/combat-a39-host-campaign-snapshots.patch",
       "stage_directory": "",
-      "sha256": "48219729cd96597ae34d4f098b456b02b0bff6df47d70062a3592741d46f0032"
+      "sha256": "6d470dc6820ec976b804971d61744d89df1516259cd323d3b1f947b287a8e60c"
     },
     {
       "path": "port/patches/wwaudio-a35-cache-entry-lifetime.patch",
@@ -3482,42 +3482,42 @@
     {
       "path": "port/patches/wwaudio-a35-verified-filenames.patch",
       "stage_directory": "",
-      "sha256": "4f758a5a0ba4d9fa7096ae4298bc46e9a95441f71c12d8b7e8a4d7d4c8b452ce"
+      "sha256": "9c6a59dd9ae4ab36f9872430c4e30b6963e5242e12e633389cf105dde085a3d7"
     },
     {
       "path": "port/patches/wwaudio-a35-load-profile.patch",
       "stage_directory": "",
-      "sha256": "9470c5e0b95ddfe08ef9bbe279f84fd8c8efcbcdbec224c171112f4ab48cadb0"
+      "sha256": "8ef4a71508803ce0b35fb18c8436008dace5dc89f93ace6c1464589d11b53338"
     },
     {
       "path": "port/patches/wwaudio-a35-profile-member.patch",
       "stage_directory": "",
-      "sha256": "68f3c815f77a7a9552f2e3efbb338846baceda19b8e65ef38d9f93e028ba4204"
+      "sha256": "6730b4e63d985b36da60e4725af45b83675409509aff90e4e4e7b68b644a3023"
     },
     {
       "path": "port/patches/combat-a35-vehicle-sound-reference.patch",
       "stage_directory": "",
-      "sha256": "6d3a57ca5a6ac95166ac5ce1e2cc17d14573ba08bfe24828e5019db495493277"
+      "sha256": "b9089682a04dc78b82cd1983159fe1625fb987c05b8ae1f1611d5bd5d704e177"
     },
     {
       "path": "port/patches/scripts-a35-m01-restore-gate-signal.patch",
       "stage_directory": "",
-      "sha256": "c743722ebc1767d2105e77c6af875dd343ee95f1be511c1925e46afe77667483"
+      "sha256": "1adbbc2d525fdd1dcf5cd09817a80831d0fd339d8d51dabdbe8eb2ac7e0c94c5"
     },
     {
       "path": "port/patches/scripts-a35-m07-restore-resistance-signal.patch",
       "stage_directory": "",
-      "sha256": "acc62916f79ee97d902caa5f85e3db6b7203f869b21151cd047a28a0999c1d4c"
+      "sha256": "a22d8a83fcf6a31a864308c41d2fc1ce3db7851af6a6475b14b58c790ca0aa6e"
     },
     {
       "path": "port/patches/combat-a35-camera-return-state.patch",
       "stage_directory": "",
-      "sha256": "6a05166fdd91cfacc542e193f8489b2b8c23c185ea6cf7e43d96e97354fa1f24"
+      "sha256": "97990807b88e137994d77402deff46221e80d628fac8857ebaf21d1d6a52c250"
     },
     {
       "path": "port/patches/scripts-a35-m02-secure-zone-reload.patch",
       "stage_directory": "",
-      "sha256": "68e255770cbeff88bbff8d8fd2a14f27cfd5a39cdc6e0a18b53631380d062a6c"
+      "sha256": "15953a2f80e33137ca80599429c925ac8259d34778bb1da155107c6746276417"
     },
     {
       "path": "port/patches/runtime-a35-utf16-libc-boundaries.patch",
@@ -3597,18 +3597,18 @@
     {
       "path": "port/patches/combat-a35-m06-listener-recovery.patch",
       "stage_directory": "",
-      "sha256": "37bd76faf680d15c050731120deed54df0cd70473e76280d9576a4608266af1e"
+      "sha256": "28f7ed3ef9555d751137b06abd40ed621420eaffc4b7a75b057eaad59deac8cb"
     },
     {
       "path": "port/patches/ww3d2-a35-profile-named-load.patch",
       "stage_directory": "ww3d2",
-      "sha256": "8987fc31a3831064318c9824beb0d9719a97264956e25f126d29c436de6d876c"
+      "sha256": "e1877d8f75cdcbf9df96cdb62cd3528499bdf618a7cc6222c0d565d5c102128f"
     },
     {
       "path": "port/patches/wwlib-a35-profile-refill.patch",
       "stage_directory": "wwlib",
-      "sha256": "beaca37e26cc0fa1d97968cab2f781b3bfcebeff3fed5d5656bb5fdbaa88b71d"
+      "sha256": "1fbd93adf151b532358d8231b13dc366f07907e99168fde8b29396376bd297a3"
     }
   ],
-  "registry_sha256": "3c1d8a71919ed80e90fb3c51d584426086f1e8566623a95ac77d1a10c0d6c1b7"
+  "registry_sha256": "154616d6b5a94814a65d7286bcd2cb73bb20950e277e0231635976ab7b061f43"
 }

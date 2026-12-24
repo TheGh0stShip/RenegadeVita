@@ -761,6 +761,8 @@ if(RENEGADE_VITA_SIM_O3)
   list(LENGTH rv_sim_o3_sources rv_sim_o3_source_count)
   message(STATUS "Simulation -O3 translation units (A/B): ${rv_sim_o3_source_count}")
 endif()
+include(cmake/NativeSourceIndex.cmake)
+renegade_native_source_index(${PROJECT_NAME} "${RENEGADE_GENERATED_INCLUDE}")
 target_link_options(${PROJECT_NAME} PRIVATE
   -fshort-wchar
   -Wl,--gc-sections

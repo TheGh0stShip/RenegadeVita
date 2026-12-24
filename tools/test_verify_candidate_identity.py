@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import json
 import struct
 import subprocess
@@ -10,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from tools.render_livearea import SIZES
+from tools.native_source_index import generate
 
 
 TOOL = Path(__file__).with_name("verify_candidate_identity.py")
@@ -18,6 +20,34 @@ LOG_PATH = "ux0:data/renegade/user/logs/a35-dev9-runtime.log"
 
 
 class CandidateIdentityTests(unittest.TestCase):
+    def test_native_inputs_are_relocatable_and_incremental(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            units = ["port/audio/main.cpp", "port/video/main.cpp"]
+            alias = r"port/compatibility/WWLib\Notify.h"
+            for name in units + [alias, "port/patches/intro.patch", "retail-pc/private.cpp"]:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode() + b"\r\n")
+            out = root / "build"
+            generate(root, out, units)
+            initial = {p.name: p.read_bytes() for p in out.iterdir()}
+            rows = json.loads(initial["index.json"])
+            self.assertEqual(set(rows), set(units))
+            flattened = {p: d for group in rows.values() for p, d in group}
+            self.assertEqual(set(flattened), {*units, alias, "port/patches/intro.patch"})
+            for name, digest in flattened.items():
+                self.assertEqual(digest, hashlib.sha256(name.encode() + b"\n").hexdigest())
+            self.assertEqual(sum(n.endswith(".h") for n in initial), 2)
+            (root / alias).write_bytes(alias.encode() + b"\n")
+            generate(root, out, units[::-1])
+            self.assertEqual(initial, {p.name: p.read_bytes() for p in out.iterdir()})
+            (root / alias).write_bytes(b"edited")
+            generate(root, out, units)
+            self.assertEqual(sum(p.read_bytes() != initial[p.name] for p in out.glob("*.h")), 1)
+            with self.assertRaises(ValueError):
+                generate(root, out, ["retail-pc/private.cpp"])
+
     def run_tool(
         self,
         elf_bytes: bytes,

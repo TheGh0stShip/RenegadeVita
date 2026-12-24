@@ -6,10 +6,10 @@
  "counts": {
   "modules": 327,
   "lanes": {
-   "pure": 183,
+   "pure": 182,
    "retail": 4,
    "artifact": 7,
-   "compiled": 46,
+   "compiled": 47,
    "sanitizer": 87,
    "device": 0
   },
@@ -20,7 +20,7 @@
    "unittest": 321
   },
   "tags": {
-   "compiles-host-c++": 133,
+   "compiles-host-c++": 134,
    "compiles-vita-arm": 7,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,7 +31,7 @@
    "needs-upstream": 47,
    "optional-build-artifact": 3,
    "override": 3,
-   "pure-python": 183,
+   "pure-python": 182,
    "runs-build-script": 2,
    "sanitizer": 87,
    "sanitizer-optional": 13,
@@ -2895,11 +2895,13 @@
    "module": "tools.test_verify_candidate_identity",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "compiled",
    "tags": [
-    "pure-python"
+    "compiles-host-c++"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: cmake"
+   ]
   },
   "tools/test_verify_public_docs.py": {
    "module": "tools.test_verify_public_docs",

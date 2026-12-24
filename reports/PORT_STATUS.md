@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## Dev419 · 2026-12-23
+
+The PS Vita reached the main menu after the owner confirmed the paused
+startup checks. Both loose TTF paths were absent at the retail root.
+The engine read 30,093 bytes of Regatta and the fallback Arial file matched
+the PC copy by SHA-256. All 30 glyph probes passed. The startup display
+checks individual paths before the engine resolves fonts.
+
+The executable carries 18 version-matched vitaGL programs. This handheld
+already had all 18. No cold-cache hardware timing, gameplay speedup or
+resolution of issue #15 has been established. This is a development build.
+
 ## Dev414 · 2026-12-21
 
 PSTV M01 prepared w_chem in 12 ms. First frames fell from dev411's 447/446 ms and 33 reads each to 421/420 ms and 25 reads each. The next largest first-frame W3D request was w_gren. No sustained FPS gain established. Both matched 480 intro markers and 38 X1C/X1H commands. Trial A matched 80 X1A commands. B logged 78 in order. Two scheduled Apache 02 destruction commands were unverified when the trial ended.

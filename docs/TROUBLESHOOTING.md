@@ -11,6 +11,45 @@
 | A floor or glass door disappears | Record the building, viewing direction and whether collision still works. Check the M02 lift from both levels and the reactor door from both sides. |
 | The site and installed version differ | Compare the [dev287 digest](INSTALLING.md) with your VPK and check the build label in the runtime log. |
 
+## The game returns to LiveArea during startup
+
+On the **dev419 development build**, press **Triangle** once on the file
+results screen to stop the timer. The screen will say **Timer stopped**.
+Take a photo or copy the details, then press **X** to continue or close.
+Without input, passing checks stay visible for 15 seconds. A controlled
+failure before the renderer takes over stays visible for 90 seconds.
+A crash can still cut the display short. On dev287, record a short video
+and pause it just before the screen goes black.
+
+| Screen entry | What to check |
+| --- | --- |
+| Retail/Data | Look for `ux0:data/renegade/retail/Data/`. An extra `Data/Data/` folder can put the files one level too deep. |
+| Mission data | The three results correspond to `always.dat`, `Always2.dat` and `always.dbs` in order. For `PASS/FAIL/PASS`, check `Always2.dat`. |
+| User folders or Persistent log | Copy the failing path and the hexadecimal return code. The log might be missing if storage failed. |
+| Additional files | These lines show file presence only. A loose file may load from an archive. The two shader compiler paths are alternatives. |
+| STARTUP STOPPED | Include the stage name and the file or subsystem shown beside it. |
+
+**If both TTF lines say unavailable**, check the heading first. A pass
+means you can continue with **X**. Those two lines check loose files in
+`ux0:data/renegade/retail/` before the game opens its archives. The engine
+can still find `54251___.TTF` through its file factory and look for
+`ARI_____.TTF` in `ux0:data/renegade/user/fonts/`. If text looks wrong,
+check the [recommended font locations](INSTALLING.md#filesystem-boundary)
+and include the log lines containing `font probe` and `.TTF` in your report.
+
+If the checks pass and the game still closes, include the last
+`[STARTUP]` lines from the matching runtime log in
+`ux0:data/renegade/user/logs/`. Remove personal details before posting
+a [startup report](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=01-startup.yml).
+Keep the original installation, saves and crash dumps locally.
+
+Dev419 includes 18 compiled vitaGL fixed-function programs. Only a matching
+shader generator can use them. Existing local files take precedence and
+other variants can still compile during play. Keep `libshacccg.suprx`
+installed. If reporting a first-use hitch, compare the same scene on a
+second launch and include the `ffp-program-cache` starter and prewarm lines
+when available. Leave the cache in place.
+
 ## Reporting a dev287 campaign problem
 
 Check [package identity](INSTALLING.md) first. Include the mission, last

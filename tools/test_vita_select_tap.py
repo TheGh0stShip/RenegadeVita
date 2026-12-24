@@ -8,6 +8,55 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SelectTapTests(unittest.TestCase):
+    def test_startup_photo_timer_and_required_files(self):
+        source = r'''
+        #include "vita_startup_report.h"
+        #include <cassert>
+        #include <cstring>
+        using namespace VitaStartup;
+        int main() {
+            static_assert(ReadyMs == 15000 && FailureMs == 90000);
+            DisplayTimer t{};
+            assert(!t.Done(0, ReadyMs, true, true, true));
+            assert(!t.Done(3, ReadyMs, false, false, false));
+            assert(!t.Done(10, ReadyMs, true, true, true) && !t.paused);
+            assert(!t.Done(20, ReadyMs, true, false, false));
+            assert(!t.Done(30, ReadyMs, true, false, true) && t.paused);
+            assert(!t.Done(300000, ReadyMs, true, false, false));
+            assert(t.Done(300001, ReadyMs, true, true, false));
+            t = {};
+            assert(!t.Done(FailureMs - 1, FailureMs, false, false, false));
+            assert(t.Done(FailureMs, FailureMs, false, false, false));
+            assert(t.Done(ReadyMs, ReadyMs, true, false, false));
+            for (unsigned bits = 0; bits < 128; ++bits) {
+                Report r{};
+                unsigned index = 0;
+                Inspect(r, [&](const char *path) {
+                    unsigned i = index++;
+                    bool present = i <= Database && (bits & (1u << i));
+                    return Entry{path, present ? 0 : -1, 0,
+                                 present && i >= Always, present && i < Always};
+                });
+                if (!(bits & 32)) r.directory_failure = "user/save";
+                assert(index == Count);
+                assert((r.Failure(bits & 64 ? 0 : -1) == nullptr) == (bits == 127));
+                if (bits == 127) {
+                    assert(strstr(r.paths[Always2].path, "/Data/Always2.dat"));
+                    r.paths[Always2].regular = false;
+                    assert(!strcmp(r.Failure(0), "mission-file"));
+                    r.paths[Nested].directory = true;
+                    assert(!strcmp(r.Failure(0), "nested-data"));
+                }
+            }
+        }
+        '''
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "startup"
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror",
+                            "-I", str(ROOT / "port/platform/vita"), "-x", "c++", "-",
+                            "-o", str(binary)], input=source, text=True, check=True)
+            subprocess.run([binary], check=True)
+
     def test_tap_chords_and_focus_release(self):
         source = r'''
         #include "renegade_vita_input_contract.h"

@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev419 · 2026-12-23
+
+Issue #15 startup diagnostics and fixed-function shader prewarming. All 31
+focused host tests passed. A separate sanitizer harness exercised 512 screen
+and timeout cases. The canonical host suite ran 574 tests with one skip and
+37 supplemental tests passed. The integrated host replay log is retained
+from dev318. All 700 ARM steps passed and the Vita3K installation matched
+the packaged executable. The emulator was not launched.
+
+On the handheld, Triangle held the display and X continued after 50.432 s.
+All 15 required files and 30 font probes passed. The main menu activated.
+The three saves, 18 cached programs and key list matched their backups.
+The 41.096 ms prewarm used an existing cache. Cold startup and the reported
+exit to LiveArea remain unverified.
+
 ## Dev414 · 2026-12-21
 
 Dev414 passed 95 focused checks, the original archive probe, canonical 573 (one skip) plus 36 supplemental, 699 ARM steps and Vita3K install verification. PSTV M01 paired runs and M13 capture retained under build/dev414-ci/pstv. M13 served seven requests from eight prepared remarks. All four engineer variants appeared. Control at 3446, captures at 5474 and 6040. Worst frame 337 ms in this one run. Save hash unchanged.

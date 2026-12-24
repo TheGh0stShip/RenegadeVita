@@ -3174,7 +3174,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++, gcc",
+    "compiler: c++, g++, gcc",
     "-fsanitize always on",
     "reads when present (module uses skips): build/deps/vitagl-demo/source.tar.gz"
    ]
@@ -3554,7 +3554,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

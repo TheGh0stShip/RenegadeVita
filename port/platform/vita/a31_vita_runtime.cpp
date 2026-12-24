@@ -3,6 +3,7 @@
 #include <malloc.h>
 
 #include "a30_vita_runtime.h"
+#include "vita_startup_report.h"
 #if !RENEGADE_VITA_M00_DEMO
 #include "renegade_async_log.h"
 #endif
@@ -490,6 +491,7 @@ struct A31NativePresentationRect
 struct A31StartupPrecacheResult
 {
 	bool passed;
+	const char *failed_archive;
 	unsigned archives_valid;
 	unsigned archives_total;
 	unsigned entries_indexed;
@@ -832,6 +834,22 @@ void Draw_Engine_Setup_Screen(int startup_screen_result, const char *phase,
 	Flush_Debug_Status(1U);
 }
 
+// Only before vitaGL owns the framebuffer, with the repaint worker stopped.
+void Show_Startup_Stop(int screen, const char *stage, const char *detail)
+{
+	A30_Vita_Log("[STARTUP] v=1 stage=%s result=stop detail=%s hold_ms=%u\n",
+		stage, detail, screen >= 0 ? VitaStartup::FailureMs : 0U);
+	A30_Vita_Log_Flush();
+	if (screen < 0) return;
+	psvDebugScreenClear(0x102030);
+	psvDebugScreenSetFgColor(0xFFFFFF);
+	psvDebugScreenPrintf("%s\nSTARTUP STOPPED   %s\n\n", RENEGADE_BUILD_DISPLAY_LABEL, stage);
+	psvDebugScreenPrintf("Check: %.76s\n", detail);
+	psvDebugScreenPrintf("Log: %s\n", RENEGADE_BUILD_RUNTIME_LOG_PATH);
+	Flush_Debug_Status(2U);
+	VitaStartup::Wait_For_Photo(true);
+}
+
 int Startup_Status_Repaint_Thread(SceSize, void *)
 {
 	unsigned tick = 0U;
@@ -985,6 +1003,8 @@ bool Startup_Index_Mix_Archive(const char *name, MixFileFactoryClass &factory,
 	if (count != 0U) {
 		++state.archives_valid;
 		state.entries_indexed += count;
+	} else if (!state.failed_archive) {
+		state.failed_archive = name;
 	}
 	A30_Vita_Log("A3.5 prewarm: startup-precache archive=%s valid=%d listed=%d entries=%u retained_factory=1 original_mix_owner=1\n",
 		name != NULL ? name : "unknown", factory.Is_Valid() ? 1 : 0,
@@ -1344,6 +1364,15 @@ bool Run_Visible_Startup_Precache_Phase(int startup_screen_result,
 			state.first_missing_optional : "none",
 		state.first_cache_failure[0] != 0 ?
 			state.first_cache_failure : "none");
+	if (!state.passed) {
+		if (state.failed_archive)
+			Show_Startup_Stop(startup_screen_result, "archive-index", state.failed_archive);
+		else if (state.first_missing_required[0])
+			Show_Startup_Stop(startup_screen_result, "required-read", state.first_missing_required);
+		else
+			Show_Startup_Stop(startup_screen_result, "cache-index",
+				state.first_cache_failure[0] ? state.first_cache_failure : "M00_Tutorial.mix");
+	}
 	return state.passed;
 }
 
@@ -5965,6 +5994,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	if (!retail_mix_mounts.Mount()) {
 		A30_Vita_Log("A4 retail MIX: mount FAIL archive=%s count=%u\n",
 			retail_mix_mounts.Failed_Archive(), static_cast<unsigned>(retail_mix_mounts.Count()));
+		startup_status_repaint.Stop("mount-failure");
+		Show_Startup_Stop(startup_screen_result, "archive-mount", retail_mix_mounts.Failed_Archive());
 		result.render_error = true;
 		return result;
 	}
@@ -5976,7 +6007,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	FileFactoryClass *previous_write_factory = _TheWritingFileFactory;
 	_TheFileFactory = &factory_list;
 	_TheWritingFileFactory = &root_factory;
-	bool retail_probes_ok = true;
+	const char *failed_probe = nullptr;
 	const char *const retail_probe_names[] = {
 		"stylemgr.ini", "WWAudio.ini", "hd_reticle.dds"
 	};
@@ -5995,16 +6026,14 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			if (opened) file->Close();
 			factory_list.Return_File(file);
 		}
-		retail_probes_ok = retail_probes_ok && readable;
+		if (!readable && !failed_probe) failed_probe = name;
 	}
 	startup_status_repaint.Stop("visible-startup-precache-begin");
-	const bool startup_precache_ok = retail_probes_ok && Run_Visible_Startup_Precache_Phase(
+	const bool startup_precache_ok = !failed_probe && Run_Visible_Startup_Precache_Phase(
 		startup_screen_result, factory_list, always2_factory,
 		always_dbs_factory, always_factory, m00_factory);
 	if (!startup_precache_ok) {
-		Draw_Engine_Setup_Screen(startup_screen_result,
-			"Startup pre-cache/pre-compute failed",
-			"required retail archives or cache receipts were not ready");
+		if (failed_probe) Show_Startup_Stop(startup_screen_result, "retail-lookup", failed_probe);
 		A30_Vita_Log("A3.5 prewarm: FAIL startup precache/precompute phase before frontend\n");
 		result.render_error = true;
 		Log_File_Factory_Statistics();
@@ -6074,6 +6103,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			"WWAudio sees the installed retail/MIX file factory");
 		A30_Vita_Log("A3.1 breadcrumb: application audio construction entry singleton=%p\n",
 			static_cast<void *>(WWAudioClass::Get_Instance()));
+		A30_Vita_Log("[STARTUP] v=1 stage=audio result=enter\n");
+		A30_Vita_Log_Flush();
 		Renegade_Miles_Reset_Runtime_Stats();
 		WWAudioClass application_audio(false);
 		application_audio.Initialize();
@@ -6124,6 +6155,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				audio != NULL ? static_cast<void *>(audio->Get_Sound_Scene()) : NULL,
 				audio != NULL ? static_cast<void *>(audio->Get_2D_Driver()) : NULL,
 				audio != NULL ? static_cast<unsigned long>(audio->Get_3D_Driver()) : 0UL);
+			Show_Startup_Stop(startup_screen_result, "audio", "WWAudio sound scene or Vita audio driver");
 			Log_File_Factory_Statistics();
 			_TheFileFactory = previous_read_factory;
 			_TheWritingFileFactory = previous_write_factory;
@@ -6149,11 +6181,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		do {
 			if (capture_history == NULL) {
 				A30_Vita_Log("A3.5 capture: FAIL frame history heap allocation unavailable\n");
+				Show_Startup_Stop(startup_screen_result, "frame-history", "Insufficient memory");
 				break;
 			}
 			if (!always2_factory.Is_Valid() || !always_dbs_factory.Is_Valid() ||
 				!always_factory.Is_Valid() || !m00_factory.Is_Valid()) {
 				A30_Vita_Log("A3.1 interactive: retail factory chain FAIL\n");
+				Show_Startup_Stop(startup_screen_result, "archive-recheck", "Original retail file factories");
 				break;
 			}
 
@@ -6191,8 +6225,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					"Starting vitaGL renderer",
 					"visible status remains until vitaGL replaces the framebuffer");
 				A30_Vita_Log("A3.5 startup: retaining bootstrap framebuffer through WW3D::Init to avoid black display handoff\n");
+				A30_Vita_Log("[STARTUP] v=1 stage=renderer result=enter\n");
+				A30_Vita_Log_Flush();
 				// Interactive rendering requires original dazzle type/lensflare setup.
 				ww3d_initialized = WW3D::Init(NULL, NULL, false) == WW3D_ERROR_OK;
+				A30_Vita_Log("[STARTUP] v=1 stage=renderer result=%s\n", ww3d_initialized ? "ready" : "failed");
+				A30_Vita_Log_Flush();
 				if (!ww3d_initialized) {
 					A30_Vita_Log("A3.1 interactive: WW3D init FAIL\n");
 					break;

@@ -21,30 +21,33 @@
 
 namespace {
 
-const char *const kRetailRoot = "ux0:data/renegade/retail";
 const char *const kLogPath = RENEGADE_BUILD_RUNTIME_LOG_PATH;
 const char *const kRendererMilestone = RENEGADE_BUILD_CANDIDATE_LABEL;
 unsigned g_renderer_breadcrumb_sequence = 0;
 SceUID g_renderer_breadcrumb_log = -1;
 
-bool Is_Directory(const char *path)
+VitaStartup::Entry Inspect_Path(const char *path)
 {
 	SceIoStat status = {};
-	return sceIoGetstat(path, &status) >= 0 && SCE_S_ISDIR(status.st_mode);
+	const int rc = sceIoGetstat(path, &status);
+	return {path, rc, rc < 0 ? -1 : static_cast<int64_t>(status.st_size),
+		rc >= 0 && SCE_S_ISREG(status.st_mode), rc >= 0 && SCE_S_ISDIR(status.st_mode)};
 }
 
-bool Is_Regular_File(const char *path)
+bool Ensure_Directory(const char *path, VitaStartup::Report &report)
 {
-	SceIoStat status = {};
-	return sceIoGetstat(path, &status) >= 0 && SCE_S_ISREG(status.st_mode);
-}
-
-bool Ensure_Directory(const char *path)
-{
-	if (Is_Directory(path)) {
-		return true;
+	if (Inspect_Path(path).directory) return true;
+	int rc = sceIoMkdir(path, 0777);
+	if (rc >= 0) {
+		const auto created = Inspect_Path(path);
+		if (created.directory) return true;
+		rc = created.result;
 	}
-	return sceIoMkdir(path, 0777) >= 0 && Is_Directory(path);
+	if (!report.directory_failure) {
+		report.directory_failure = path;
+		report.directory_result = rc;
+	}
+	return false;
 }
 
 void Write_Line(SceUID file, const char *format, ...)
@@ -259,16 +262,18 @@ VitaBootstrapStatus Vita_Initialize_Filesystem()
 	};
 
 	for (unsigned i = 0; i < sizeof(writable_directories) / sizeof(writable_directories[0]); ++i) {
-		if (!Ensure_Directory(writable_directories[i])) {
+		if (!Ensure_Directory(writable_directories[i], status.report)) {
 			++status.directory_errors;
 		}
 	}
 	status.user_tree_ready = status.directory_errors == 0;
-	status.retail_root_found = Is_Directory(kRetailRoot);
-	status.data_directory_found = Is_Directory("ux0:data/renegade/retail/Data");
-	status.always_dat_found = Is_Regular_File("ux0:data/renegade/retail/Data/always.dat");
-	status.always2_dat_found = Is_Regular_File("ux0:data/renegade/retail/Data/Always2.dat");
-	status.always_dbs_found = Is_Regular_File("ux0:data/renegade/retail/Data/always.dbs");
+	VitaStartup::Inspect(status.report, Inspect_Path);
+	const auto &paths = status.report.paths;
+	status.retail_root_found = paths[VitaStartup::Retail].directory;
+	status.data_directory_found = paths[VitaStartup::Data].directory;
+	status.always_dat_found = paths[VitaStartup::Always].regular;
+	status.always2_dat_found = paths[VitaStartup::Always2].regular;
+	status.always_dbs_found = paths[VitaStartup::Database].regular;
 	status.log_result = -1;
 	return status;
 }

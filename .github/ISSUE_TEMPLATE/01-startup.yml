@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Keep your installation and saves.** If the startup text disappears too quickly, film it on your phone and pause on the last screen. A cropped photo or the three status lines below will help.
+        **Keep your installation and saves.** If the screen offers **Triangle**, press it once to stop the timer. Take a photo, then press **X**. On older builds, film startup on your phone and pause on the last screen of text.
   - type: dropdown
     id: platform
     attributes:
@@ -85,9 +85,13 @@ body:
       label: Startup checks or a cropped photo
       description: Fill in what you saw. Leave anything you couldn't check blank. Crop out personal details.
       value: |
+        STARTUP STOPPED stage and error code (if shown):
         Retail/Data:
         Mission data:
         Persistent log:
+        User folders:
+        Failed filename and rc (if shown):
+        Additional files marked unavailable (optional checks):
         Files or folders I see inside Data:
         ur0:/data/libshacccg.suprx present:
   - type: textarea

@@ -1,4 +1,24 @@
 {
+  "dev419_20261223": {
+    "candidate": "A3.5-dev419",
+    "development_checkpoint": true,
+    "arm_steps_completed": 700,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "handheld": "EXECUTABLE_VERIFIED_STARTUP_TO_MENU",
+    "pstv": "NOT_TESTED",
+    "held_display_ms": 50432,
+    "font_probes_passed": 30,
+    "existing_programs_loaded": 18,
+    "prewarm_us": 41096,
+    "cold_cache_hardware": "UNTESTED",
+    "issue_15": "NOT_REPRODUCED",
+    "sha256": {
+      "vpk": "df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f",
+      "elf": "7e581f3550241a265d830682940c7dbc028b2d389e83a848be4ac2143d707d52",
+      "eboot.bin": "18e4fd6642f7912d064f1f5ef9bceadfd9f53b9d5975b0acf981f089b3966503"
+    }
+  },
   "dev414_20261221": {
     "candidate": "A3.5-dev414",
     "physical": "PSTV_M01_TWO_RUNS_M13_CAPTURE",

@@ -3,6 +3,7 @@
 #include "wwbitpack_selftest.h"
 #include "a21_filesystem_selftest.h"
 #include "a22_w3d_selftest.h"
+#include "vita_startup_report.h"
 
 struct VitaBootstrapStatus
 {
@@ -14,6 +15,7 @@ struct VitaBootstrapStatus
 	bool always_dbs_found;
 	int directory_errors;
 	int log_result;
+	VitaStartup::Report report;
 };
 
 VitaBootstrapStatus Vita_Initialize_Filesystem();

@@ -87,44 +87,80 @@ void Print_Bootstrap_Progress(int screen_result)
 	psvDebugScreenPrintf("Starting native Vita runtime...\n");
 	psvDebugScreenPrintf("Now: initializing the writable user tree\n");
 	psvDebugScreenPrintf("Then: checking the user-supplied retail Data files\n");
-	psvDebugScreenPrintf("Next: visible pre-cache / pre-warm / pre-compute\n\n");
+	psvDebugScreenPrintf("Checking game files before pre-cache...\n\n");
 	psvDebugScreenPrintf("This status remains visible while startup work begins.\n");
 	Hold_Bootstrap_Display(750U);
 }
 
-void Print_Startup(const VitaBootstrapStatus &status, int screen_result)
+void Print_Startup(const VitaBootstrapStatus &status, const char *failure)
 {
+	const auto &report = status.report;
+	const auto &paths = report.paths;
 	psvDebugScreenClear(0x102030);
 	psvDebugScreenSetFgColor(0xFFFFFF);
-	psvDebugScreenPrintf("%s\nFirst-mission alpha development build\n\n",
-		RENEGADE_BUILD_DISPLAY_LABEL);
-	psvDebugScreenPrintf("Framebuffer:     %s (%08X)\n",
-		Vita_Pass_Fail(screen_result >= 0),
-		static_cast<unsigned>(screen_result));
+	psvDebugScreenPrintf("%s\n", RENEGADE_BUILD_DISPLAY_LABEL);
+	if (failure) psvDebugScreenPrintf("STARTUP STOPPED   %s\n", failure);
+	else psvDebugScreenPrintf("Initial file checks passed. Opening archives next.\n");
 	psvDebugScreenPrintf("Retail/Data:     %s/%s\n",
-		Vita_Pass_Fail(status.retail_root_found),
-		Vita_Pass_Fail(status.data_directory_found));
+		Vita_Pass_Fail(status.retail_root_found), Vita_Pass_Fail(status.data_directory_found));
 	psvDebugScreenPrintf("Mission data:    %s/%s/%s\n",
-		Vita_Pass_Fail(status.always_dat_found),
-		Vita_Pass_Fail(status.always2_dat_found),
+		Vita_Pass_Fail(status.always_dat_found), Vita_Pass_Fail(status.always2_dat_found),
 		Vita_Pass_Fail(status.always_dbs_found));
-	psvDebugScreenPrintf("Persistent log:  %s\n\n",
-		Vita_Pass_Fail(status.log_result >= 0));
-	psvDebugScreenPrintf("Next: visible pre-cache/pre-warm/pre-compute.\n");
-	psvDebugScreenPrintf("Then original intro movies, menu, and M00 tutorial.\n");
-	psvDebugScreenPrintf("Controls pass through original Input/Combat:\n");
-	psvDebugScreenPrintf("  left stick = movement mappings\n");
-	psvDebugScreenPrintf("  right stick = look mappings\n");
-	psvDebugScreenPrintf("  D-pad = weapons/sniper zoom in gameplay, WWUI focus in menu\n");
-	psvDebugScreenPrintf("  X/O/Triangle/Square/L/R = original action mappings\n");
-	psvDebugScreenPrintf("  touch = mouse cursor/click, rear touch = camera toggle\n");
-	psvDebugScreenPrintf("  START        = runtime exit poll only\n\n");
-	psvDebugScreenPrintf("Avoid START during gameplay unless exit evidence is requested\n");
+	psvDebugScreenPrintf("Persistent log:  %s  rc=%08X\n", Vita_Pass_Fail(status.log_result >= 0),
+		static_cast<unsigned>(status.log_result));
+	psvDebugScreenPrintf("User folders     %s  errors=%d\n", Vita_Pass_Fail(status.user_tree_ready),
+		status.directory_errors);
+	if (report.directory_failure)
+		psvDebugScreenPrintf("Check %s  rc=%08X\n", report.directory_failure,
+			static_cast<unsigned>(report.directory_result));
+	psvDebugScreenPrintf("\nGame files in %s/\n", paths[VitaStartup::Data].path);
+	for (unsigned i = VitaStartup::Always; i <= VitaStartup::Database; ++i) {
+		const auto &p = paths[i];
+		const char *name = strrchr(p.path, '/') + 1;
+		if (p.regular) psvDebugScreenPrintf("  %s   %lld bytes\n", name, static_cast<long long>(p.bytes));
+		else psvDebugScreenPrintf("  FAIL  %s   %s  rc=%08X\n", name, p.Type(),
+			static_cast<unsigned>(p.result));
+	}
+	if (!status.data_directory_found)
+		psvDebugScreenPrintf("Check Data folder   rc=%08X\n", static_cast<unsigned>(paths[VitaStartup::Data].result));
+	if (paths[VitaStartup::Nested].directory)
+		psvDebugScreenPrintf("Found Data/Data. Check for an extra folder level.\n");
+	psvDebugScreenPrintf("\nAdditional files (presence only, not a load test)\n");
+	for (unsigned i = VitaStartup::Tutorial; i < VitaStartup::Count; ++i) {
+		const auto &p = paths[i];
+		if (p.regular) psvDebugScreenPrintf("%s   %lld bytes\n", p.path, static_cast<long long>(p.bytes));
+		else psvDebugScreenPrintf("%s   %s  rc=%08X\n", p.path, p.Type(), static_cast<unsigned>(p.result));
+	}
 	psvDebugScreenPrintf("Log: %s\n", RENEGADE_BUILD_RUNTIME_LOG_PATH);
-	Hold_Bootstrap_Display(750U);
 }
 
 } // namespace
+
+void VitaStartup::Wait_For_Photo(bool failed)
+{
+	const unsigned limit_ms = failed ? FailureMs : ReadyMs;
+	const char *action = failed ? "close" : "continue";
+	psvDebugScreenPrintf("\nTRIANGLE  hold this screen    X  %s now    Auto-%s in %u seconds\n",
+		action, action, limit_ms / 1000U);
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	DisplayTimer timer = {};
+	for (;;) {
+		SceCtrlData pad = {};
+		const bool valid = sceCtrlPeekBufferPositive(0, &pad, 1) > 0;
+		const unsigned elapsed_ms = static_cast<unsigned>((sceKernelGetProcessTimeWide() - start) / 1000ULL);
+		const bool was_paused = timer.paused;
+		if (timer.Done(elapsed_ms, limit_ms, valid, (pad.buttons & SCE_CTRL_CROSS) != 0,
+			(pad.buttons & SCE_CTRL_TRIANGLE) != 0)) {
+			A30_Vita_Log("[STARTUP] v=1 stage=display wait_ms=%u held=%d action=%s\n",
+				elapsed_ms, timer.paused ? 1 : 0, action);
+			A30_Vita_Log_Flush();
+			return;
+		}
+		if (!was_paused && timer.paused)
+			psvDebugScreenPrintf("Timer stopped. Take a photo or copy these details. Press X to %s.\n", action);
+		if (sceDisplayWaitVblankStart() < 0) sceKernelDelayThread(16000U);
+	}
+}
 
 int main()
 {
@@ -183,10 +219,20 @@ int main()
 		screen_result >= 0 ? 1 : 0,
 		static_cast<unsigned long long>((filesystem_completed_us - startup_started_us) / 1000U),
 		static_cast<unsigned long long>((filesystem_completed_us - filesystem_started_us) / 1000U));
-	const bool mission_data_ready = status.user_tree_ready && status.retail_root_found &&
-		status.data_directory_found && status.always_dat_found &&
-		status.always2_dat_found && status.always_dbs_found &&
-		status.log_result >= 0;
+	const char *failure = status.report.Failure(status.log_result);
+	const bool mission_data_ready = failure == nullptr;
+	const unsigned hold_ms = failure ? VitaStartup::FailureMs : VitaStartup::ReadyMs;
+	for (unsigned i = 0; i < VitaStartup::Count; ++i) {
+		const auto &p = status.report.paths[i];
+		A30_Vita_Log("[STARTUP] v=1 check=%s path=%s type=%s bytes=%lld stat_rc=%08X\n",
+			i <= VitaStartup::Database ? "required" : "diagnostic", p.path, p.Type(),
+			static_cast<long long>(p.bytes), static_cast<unsigned>(p.result));
+	}
+	A30_Vita_Log("[STARTUP] v=1 stage=filesystem result=%s directory_errors=%d first_directory=%s dir_rc=%08X display_rc=%08X log_rc=%08X hold_ms=%u\n",
+		failure ? failure : "pass", status.directory_errors,
+		status.report.directory_failure ? status.report.directory_failure : "none",
+		static_cast<unsigned>(status.report.directory_result), static_cast<unsigned>(screen_result),
+		static_cast<unsigned>(status.log_result), screen_result >= 0 ? hold_ms : 0U);
 	A30_Vita_Log(
 		"Alpha direct M00 preflight: %s framebuffer=%08X retail/data=%d/%d always/always2/dbs=%d/%d/%d writable/log=%d/%d log_rc=%08X\n",
 		mission_data_ready ? "PASS" : "FAIL", static_cast<unsigned>(screen_result),
@@ -199,22 +245,20 @@ int main()
 		status.log_result >= 0 ? 1 : 0,
 		static_cast<unsigned>(status.log_result));
 
-	if (screen_result >= 0) {
-		Print_Startup(status, screen_result);
-		Flush_Bootstrap_Display(2U);
-		sceKernelDelayThread(250 * 1000);
-	}
+	Write_Boot_Trace(failure ? failure : "retail-checks-pass", static_cast<unsigned>(status.directory_errors));
+	if (screen_result >= 0) Print_Startup(status, failure);
+	A30_Vita_Log_Flush();
+	if (screen_result >= 0) VitaStartup::Wait_For_Photo(!mission_data_ready);
 	if (!mission_data_ready) {
 		A30_Vita_Log("[LIFECYCLE] END status=controlled-failure phase=retail-preflight candidate=%s\n",
 			RENEGADE_BUILD_CANDIDATE_LABEL);
-		if (screen_result >= 0) {
-			psvDebugScreenFinish();
-		}
 		A30_Vita_Log_Flush();
+		if (screen_result >= 0) psvDebugScreenFinish();
 		sceKernelExitProcess(1);
 		return 1;
 	}
-
+	Write_Boot_Trace("engine-enter-ms", static_cast<unsigned>(
+		(sceKernelGetProcessTimeWide() - startup_started_us) / 1000ULL));
 	sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
 	/* The direct runtime owns the retail MIX chain and therefore constructs
 	** WWAudio there, after the chain exists but before engine/world setup. */

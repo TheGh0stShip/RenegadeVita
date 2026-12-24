@@ -125,6 +125,91 @@ class FfpProgramCacheTests(unittest.TestCase):
         for name in ['ffp.c', 'shaders/ffp_v.h', 'shaders/ffp_f.h', 'texture_combiners/']:
             self.assertIn(name, digest)
 
+    def test_starter_cold_warm_and_fallback(self):
+        directory = ROOT / 'port/renderer/vita'
+        warm = (directory / 'ww3d_vita_ffp_program_warm.cpp').read_text()
+        starter = warm[warm.index('bool Key_File_Path('):warm.index('bool Read_Prewarm_Enabled(')]
+        harness = r'''
+        #include "ww3d_vita_ffp_program_keys.h"
+        #include <cassert>
+        #include <cstdio>
+        #include <cstring>
+        #include <set>
+        #include <string>
+        using namespace RenegadeVitaFfpProgramKeys;
+        using SceUID = int;
+        using SceGxmProgram = unsigned char;
+        struct SceIoStat { int st_mode; };
+        enum { SCE_GXM_VERTEX_PROGRAM, SCE_GXM_FRAGMENT_PROGRAM,
+               SCE_O_WRONLY=2, SCE_O_CREAT=4, SCE_O_EXCL=8 };
+        static std::set<std::string> files;
+        static const char *tag="other";
+        static unsigned creates, removes;
+        static bool vertex, short_write, invalid;
+        const char *vglRenegadeGetFfpCachePath(){ return "root"; }
+        const char *vglRenegadeGetFfpCacheTag(){ return tag; }
+        void Vita_Append_A22_Runtime_Breadcrumb(const char*, const char*, ...) {}
+        int sceIoGetstat(const char *path, SceIoStat *st) {
+            vertex = path[5]=='v';
+            st->st_mode=1;
+            return files.count(path) ? 0 : -1;
+        }
+        int SCE_S_ISREG(int mode){ return mode; }
+        int sceGxmProgramCheck(const unsigned char *p){ return invalid || memcmp(p,"GXP\0",4); }
+        unsigned sceGxmProgramGetSize(const unsigned char *p){
+            unsigned size;
+            memcpy(&size,p+8,4);
+            return size;
+        }
+        int sceGxmProgramGetType(const unsigned char *){ return vertex ? 0 : 1; }
+        int sceIoOpen(const char *path,int flags,int) {
+            assert(flags & SCE_O_EXCL);
+            assert(files.insert(path).second);
+            return ++creates;
+        }
+        int sceIoWrite(int,const unsigned char *p,unsigned n){
+            assert(((sceGxmProgramGetSize(p)+3u)&~3u)==n);
+            return short_write ? 1 : n;
+        }
+        int sceIoClose(int){return 0;}
+        void sceIoRemove(const char *path){assert(files.erase(path)==1); ++removes;}
+        ''' + starter + r'''
+        int main() {
+            KeySet keys{};
+            Add_Starter(keys);
+            assert(!creates && !keys.vertex_count && !keys.fragment_count);
+            tag=StarterTag;
+            invalid=true; Add_Starter(keys);
+            assert(!creates && !keys.vertex_count && !keys.fragment_count);
+            invalid=false; short_write=true; Add_Starter(keys);
+            assert(creates==18 && removes==18 && files.empty());
+            assert(!keys.vertex_count && !keys.fragment_count);
+            creates=0; short_write=false;
+            files.insert("root/v/00000028-0.gxp");
+            Add_Starter(keys);
+            assert(creates==17 && files.size()==18);
+            assert(keys.vertex_count==4 && keys.fragment_count==14);
+            Add_Starter(keys);
+            assert(creates==17 && removes==18);
+            keys={}; Add_Starter(keys);
+            assert(creates==17 && keys.vertex_count==4 && keys.fragment_count==14);
+            for (const auto &entry : Starter) {
+                char path[100];
+                if (entry.leaf[0]=='v') snprintf(path,sizeof(path),"v/%08X-0.gxp",entry.key.mask);
+                else snprintf(path,sizeof(path),"f/%08X-%08X%08X.gxp",entry.key.mask,
+                              entry.key.combiner_high,entry.key.combiner_low);
+                assert(!strcmp(path,entry.leaf));
+            }
+        }
+        '''
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'starter'
+            subprocess.run(['g++', '-std=c++17', '-Wall', '-Wextra', '-Werror',
+                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
+                            '-I', str(directory), '-x', 'c++', '-', '-o', str(binary)],
+                           input=harness, text=True, check=True)
+            subprocess.run([binary], check=True)
+
     def test_renderer_and_runtime_wiring(self):
         renderer = (ROOT / 'port/renderer/vita/ww3d_vita_renderer.cpp').read_text()
         self.assertIn('vglSetShaderCachePath(shader_cache_path);', renderer)

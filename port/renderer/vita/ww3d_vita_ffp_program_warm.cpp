@@ -4,7 +4,9 @@
 #if defined(__vita__)
 #include "vita_runtime_log.h"
 
+#include <psp2/gxm.h>
 #include <psp2/io/fcntl.h>
+#include <psp2/io/stat.h>
 #include <psp2/kernel/processmgr.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -43,6 +45,64 @@ bool Key_File_Path(char *path, size_t capacity, const char *leaf)
 {
 	const int written = snprintf(path, capacity, "%s/%s", vglRenegadeGetFfpCachePath(), leaf);
 	return written > 0 && static_cast<size_t>(written) < capacity;
+}
+
+struct StarterProgram {
+	const char *leaf;
+	FragmentKey key;
+	const unsigned char *bytes;
+	unsigned size;
+};
+#include "ffp_starter.inc"
+
+// Stage only missing outputs of the pinned vitaGL shader generator. A
+// different generator or a failed write falls back to normal first use.
+// Existing files always belong to vitaGL, including its recovery of bad GXPs.
+bool Ensure_Starter(const StarterProgram &entry, bool vertex, unsigned &created)
+{
+	char path[256];
+	if (!Key_File_Path(path, sizeof(path), entry.leaf)) return false;
+	SceIoStat st = {};
+	if (sceIoGetstat(path, &st) >= 0) return SCE_S_ISREG(st.st_mode);
+	const auto *program = reinterpret_cast<const SceGxmProgram *>(entry.bytes);
+	if (sceGxmProgramCheck(program) != 0 || sceGxmProgramGetSize(program) > entry.size ||
+		sceGxmProgramGetType(program) != (vertex ? SCE_GXM_VERTEX_PROGRAM : SCE_GXM_FRAGMENT_PROGRAM))
+		return false;
+	const SceUID file = sceIoOpen(path, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_EXCL, 0666);
+	if (file < 0) return false;
+	const int written = sceIoWrite(file, entry.bytes, entry.size);
+	const int closed = sceIoClose(file);
+	if (written != static_cast<int>(entry.size) || closed < 0) {
+		sceIoRemove(path);
+		return false;
+	}
+	++created;
+	return true;
+}
+
+void Add_Starter(KeySet &keys)
+{
+	const bool compatible = strcmp(vglRenegadeGetFfpCacheTag(), StarterTag) == 0;
+	unsigned created = 0, skipped = 0, failed = 0;
+	if (compatible) {
+		for (const auto &entry : Starter) {
+			const bool vertex = entry.leaf[0] == 'v';
+			if (vertex ? keys.vertex_count >= kMaxVertexKeys || Has_Vertex(keys, entry.key.mask)
+			           : keys.fragment_count >= kMaxFragmentKeys || Has_Fragment(keys, entry.key)) {
+				++skipped;
+				continue;
+			}
+			if (!Ensure_Starter(entry, vertex, created)) {
+				++failed;
+				continue;
+			}
+			if (vertex) Add_Vertex(keys, entry.key.mask);
+			else Add_Fragment(keys, entry.key);
+		}
+	}
+	Vita_Append_A22_Runtime_Breadcrumb("ffp-program-cache",
+		"starter: version=1 compatible=%d created=%u skipped=%u failed=%u",
+		compatible ? 1 : 0, created, skipped, failed);
 }
 
 bool Read_Prewarm_Enabled()
@@ -126,17 +186,21 @@ void Prewarm_From_Record(const char *owner)
 	g_cache_configured = true;
 	const char *status = Load_Record();
 	const bool enabled = Read_Prewarm_Enabled();
+	// Keep the persistent record tied to programs actually registered by
+	// vitaGL. This temporary list is discarded after the normal warm-up.
+	KeySet keys = g_record;
+	if (enabled) Add_Starter(keys);
 	int vertex_loaded = 0;
 	int fragment_loaded = 0;
-	if (enabled && (g_record.vertex_count != 0U || g_record.fragment_count != 0U)) {
+	if (enabled && (keys.vertex_count != 0U || keys.fragment_count != 0U)) {
 		uint32_t fragment[kMaxFragmentKeys * 3];
-		for (unsigned i = 0U; i < g_record.fragment_count; ++i) {
-			fragment[i * 3U + 0U] = g_record.fragment[i].mask;
-			fragment[i * 3U + 1U] = g_record.fragment[i].combiner_low;
-			fragment[i * 3U + 2U] = g_record.fragment[i].combiner_high;
+		for (unsigned i = 0U; i < keys.fragment_count; ++i) {
+			fragment[i * 3U + 0U] = keys.fragment[i].mask;
+			fragment[i * 3U + 1U] = keys.fragment[i].combiner_low;
+			fragment[i * 3U + 2U] = keys.fragment[i].combiner_high;
 		}
-		vglRenegadePrewarmFfpPrograms(g_record.vertex, static_cast<int>(g_record.vertex_count),
-			fragment, static_cast<int>(g_record.fragment_count), &vertex_loaded, &fragment_loaded);
+		vglRenegadePrewarmFfpPrograms(keys.vertex, static_cast<int>(keys.vertex_count),
+			fragment, static_cast<int>(keys.fragment_count), &vertex_loaded, &fragment_loaded);
 	}
 	uint32_t stats[STAT_COUNT] = {};
 	vglRenegadeGetFfpStats(stats, STAT_COUNT);
@@ -145,7 +209,7 @@ void Prewarm_From_Record(const char *owner)
 	Vita_Append_A22_Runtime_Breadcrumb("ffp-program-cache",
 		"prewarm: version=1 owner=%s enabled=%d path=%s tag=%s record=%s keys=%u/%u loaded=%d/%d bytes=%u disk_us=%u rejects=%u elapsed_us=%llu",
 		owner != NULL ? owner : "(none)", enabled ? 1 : 0, vglRenegadeGetFfpCachePath(),
-		vglRenegadeGetFfpCacheTag(), status, g_record.vertex_count, g_record.fragment_count,
+		vglRenegadeGetFfpCacheTag(), status, keys.vertex_count, keys.fragment_count,
 		vertex_loaded, fragment_loaded, stats[STAT_PREWARM_BYTES], stats[STAT_DISK_US],
 		stats[STAT_DISK_REJECTS],
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us));

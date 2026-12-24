@@ -186,8 +186,11 @@ bool Download(const std::string &repository, uint32_t id,
     if (!output) { error = "manifest cache creation failed"; return finish(false); }
     bool ok = fwrite(bytes.data(), 1, bytes.size(), output) == bytes.size();
     if (fclose(output) != 0) ok = false;
-    if (!ok || !Replace_Manifest(pending.c_str(), (destination + "/manifest.tpi").c_str())) {
-        error = "manifest cache commit failed"; return finish(false);
+    if (!ok) {
+        error = "manifest cache commit failed while writing manifest.part"; return finish(false);
+    }
+    if (!Replace_Manifest(pending.c_str(), (destination + "/manifest.tpi").c_str())) {
+        error = "manifest cache commit failed while publishing manifest.tpi"; return finish(false);
     }
     return finish(true);
 }

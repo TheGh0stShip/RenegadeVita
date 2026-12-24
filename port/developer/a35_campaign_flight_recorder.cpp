@@ -335,7 +335,8 @@ void Drain_Conversation_Queue()
 	}
 	if (gConversationDropped != 0U) {
 		char detail[64];
-		snprintf(detail, sizeof(detail), "unretained=%" PRIu32, gConversationDropped);
+		snprintf(detail, sizeof(detail), "unretained=%" PRIu32 " queued_transitions=%" PRIu32,
+			gConversationDropped, gConversationCount);
 		Push_Event("conversation", "queue_overflow", 0U, Monotonic_Us(), detail);
 	}
 	gConversationCount = 0U;

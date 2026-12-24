@@ -321,7 +321,8 @@ void Initialize_Route_Mode()
 		if (g_route_samples == NULL) {
 			g_route_mode = RenegadeVitaInputRoute::MODE_REJECTED;
 			Vita_Append_A22_Runtime_Breadcrumb("input-route",
-				"record rejected: bounded sample allocation failed");
+				"record rejected: no space for %u timed input samples",
+				static_cast<unsigned>(RenegadeVitaInputRoute::MAX_SAMPLES));
 			return;
 		}
 		g_route_mode = RenegadeVitaInputRoute::MODE_RECORD;

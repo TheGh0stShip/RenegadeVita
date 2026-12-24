@@ -203,13 +203,14 @@ int Vita_Append_A22_Runtime_Breadcrumb(const char *subsystem,
 		return -1;
 	}
 
+	const char *source = subsystem != NULL ? subsystem : "renderer-unspecified";
 #if !RENEGADE_VITA_M00_DEMO
 	const unsigned queued_sequence = __atomic_add_fetch(
 		&g_renderer_breadcrumb_sequence, 1U, __ATOMIC_RELAXED);
 	char queued[640];
 	const int queued_count = snprintf(queued, sizeof(queued),
 		"[%s %s %03u] %s\n", kRendererMilestone,
-		subsystem != NULL ? subsystem : "renderer", queued_sequence, message);
+		source, queued_sequence, message);
 	if (queued_count > 0) {
 		const unsigned length = static_cast<unsigned>(
 			queued_count < static_cast<int>(sizeof(queued)) ? queued_count :
@@ -226,7 +227,7 @@ int Vita_Append_A22_Runtime_Breadcrumb(const char *subsystem,
 	char line[640];
 	const int line_count = snprintf(line, sizeof(line),
 		"[%s %s %03u] %s\n", kRendererMilestone,
-		subsystem != NULL ? subsystem : "renderer", sequence, message);
+		source, sequence, message);
 	int result = 0;
 	if (line_count > 0) {
 		const unsigned length = static_cast<unsigned>(

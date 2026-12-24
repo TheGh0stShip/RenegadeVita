@@ -2013,7 +2013,8 @@ void Submit_Bound_Triangles(const RenderStateStruct &state,
 	IDirect3DIndexBuffer8 *index_handle = index_buffer->Get_DX8_Index_Buffer();
 	if (vertex_handle == NULL || index_handle == NULL) {
 		RenegadeVitaRenderer::Reject_Indexed_Submission(
-			"CPU buffer backing is unavailable", state.vertex_buffer->FVF_Info().Get_FVF());
+			vertex_handle == NULL ? "indexed draw has no CPU vertex storage" :
+				"indexed draw has no CPU index storage", state.vertex_buffer->FVF_Info().Get_FVF());
 		return;
 	}
 

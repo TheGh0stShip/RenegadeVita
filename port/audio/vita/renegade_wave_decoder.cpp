@@ -633,7 +633,7 @@ try {
 					return Fail("invalid PCM layout", error);
 				}
 			} else if (parsed.bits_per_sample != 4U) {
-				return Fail("invalid ADPCM bit depth", error);
+				return Fail("expected four bits per sample in the ADPCM format chunk", error);
 			}
 			if (encoding != static_cast<uint16_t>(WaveEncoding::Pcm)) {
 				if (chunk_bytes < 20U) return Fail("truncated ADPCM extension", error);

@@ -17,7 +17,7 @@ void A35_Level_Load_Record_Failure(A35LevelLoadFailure failure)
 {
     if (failure == A35_LOAD_NO_FAILURE) return;
     // Every gate is logged; only the first is kept as the load result.
-    if (A30_Vita_Log != nullptr) A30_Vita_Log("A3.9 level load: failure recorded code=%u first=%u\n",
+    if (A30_Vita_Log != nullptr) A30_Vita_Log("A3.9 level load: failure recorded code=%u first=%u (before latch update)\n",
         static_cast<unsigned>(failure),
         static_cast<unsigned>(first_failure.load(std::memory_order_acquire)));
     uint32_t expected = A35_LOAD_NO_FAILURE;

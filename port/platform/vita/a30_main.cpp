@@ -325,8 +325,8 @@ int main()
 	if (campaign_recovery_ready) {
 		start_at_lan_menu = false;
 		start_at_main_menu = true;
-		A30_Vita_Log("A4 campaign: failed handoff code=%u cleanup complete; reopening original main menu\n",
-			interactive.campaign_handoff_failure);
+		A30_Vita_Log("A4 campaign: failed handoff code=%u cleanup complete; reopening original main menu after %u world starts\n",
+			interactive.campaign_handoff_failure, static_cast<unsigned>(interactive.world_generations_started));
 		continue;
 	}
 	if (runtime_ok && interactive.reload_source[0] != '\0') {

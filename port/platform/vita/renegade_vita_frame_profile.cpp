@@ -764,9 +764,10 @@ void Renegade_Frame_Profile_Configure(void)
 		g_profiled_stack_size != 0U ? "stack-range" : "thread-id",
 		static_cast<unsigned>(kExactCallsPerFrame), 1U << kSampleShift);
 	if (script_cost_enabled) {
-		A30_Vita_Log("A3.6 script-cost: configured enabled=1 collection=%d scopes=%u\n",
+		A30_Vita_Log("A3.6 script-cost: configured enabled=1 collection=%d scopes=%u frames_per_report=%u\n",
 			enabled ? 1 : 0,
-			static_cast<unsigned>(sizeof(kScriptCostScopes) / sizeof(kScriptCostScopes[0])));
+			static_cast<unsigned>(sizeof(kScriptCostScopes) / sizeof(kScriptCostScopes[0])),
+			static_cast<unsigned>(kWindowFrames));
 	}
 }
 

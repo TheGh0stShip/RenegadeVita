@@ -1800,7 +1800,7 @@ void DX8Wrapper::Set_Render_Target(IDirect3DSurface8 *surface, bool)
 	if (texture == NULL || surface->Get_Texture_Owner_Level() != 0U ||
 		!texture->RenderTarget || texture->NativeFramebuffer == 0U) {
 		RenegadeVitaRenderer::Reject_Indexed_Submission(
-			"surface is not a native level-zero render target", 0U);
+			"offscreen drawing requires a framebuffer on texture level zero", 0U);
 		return;
 	}
 	if (surface == g_current_render_target_surface) return;

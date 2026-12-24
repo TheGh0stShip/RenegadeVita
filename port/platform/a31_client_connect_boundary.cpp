@@ -205,7 +205,7 @@ void A31ClientConnect::Invalid_Game_Options()
 
 void A31ClientConnect::Object_Creation_Failed(int class_id, int object_id)
 {
-    fprintf(stderr, "client-connect: object creation failed class=%d object=%d; session stopped\n",
+    fprintf(stderr, "client-connect: object creation failed class=%d object=%d; cannot begin replication for this object\n",
         class_id, object_id);
     if (Active && Active->Matches_Session()) Active->Status = ProtocolMismatch;
 }

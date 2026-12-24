@@ -146,7 +146,7 @@ bool RenegadeTTFSFactory::Commit_Index(PendingIndex &index, std::string &error,
         file.reset();
         std::unique_ptr<MixFileFactoryClass> archive(new MixFileFactoryClass(name.c_str(), Payload.get()));
         if (!archive->Is_Valid()) {
-            error = "original MIX factory rejected: " + name;
+            error = "MIX index passed preflight but the archive factory rejected " + name;
             Unmount();
             return false;
         }

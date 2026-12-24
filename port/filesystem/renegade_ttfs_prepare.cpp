@@ -84,7 +84,7 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
             if (lstat(manifest_path.c_str(), &committed) != 0) {
                 if (errno != ENOENT) { error = "package manifest stat failed"; return false; }
                 if (!Discard_Uncommitted(directory)) {
-                    error = "uncommitted package cache cleanup failed"; return false;
+                    error = "could not clear a package directory without manifest.tpi"; return false;
                 }
             }
         }

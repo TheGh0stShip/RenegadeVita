@@ -70,7 +70,7 @@ const char *Load_Record()
 	g_record_loaded = true;
 	Clear(g_record);
 	char path[256];
-	if (!Key_File_Path(path, sizeof(path), "program-keys.txt")) return "path-too-long";
+	if (!Key_File_Path(path, sizeof(path), "program-keys.txt")) return "program-key-path-too-long";
 	const SceUID file = sceIoOpen(path, SCE_O_RDONLY, 0);
 	if (file < 0) return "absent";
 	const SceOff end = sceIoLseek(file, 0, SCE_SEEK_END);

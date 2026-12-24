@@ -212,7 +212,8 @@ void RegistryClass::Set_Int(const char *name, int value)
 		if (IsValid && RenegadeQuicksave::Matches(g_registry[Key].path, name)) {
 			if (!RenegadeQuicksave::Set(value != 0)) {
 #if defined(__vita__)
-				A30_Vita_Log("A3.5 quicksave slot preference write failed\n");
+				A30_Vita_Log("A3.5 quicksave slot preference write failed, requested state=%d\n",
+					value != 0 ? 1 : 0);
 #else
 				fprintf(stderr, "Renegade quicksave slot preference write failed\n");
 #endif

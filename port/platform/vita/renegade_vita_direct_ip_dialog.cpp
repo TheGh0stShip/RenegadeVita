@@ -236,7 +236,8 @@ class ServerBrowser final : public MenuDialogClass {
 	void Choose(int index)
 	{
 		if (index < 0 || unsigned(index) >= directory.count || active_popup) return;
-		A30_Vita_Log("A4 browser: reviewing row=%d join_pending=0\n", index);
+		A30_Vita_Log("A4 browser: reviewing row=%d join_pending=0 directory_rows=%u\n",
+			index, static_cast<unsigned>(directory.count));
 		WCHAR address[64];
 		Widen(directory.rows[index].address, address);
 		RenegadeVitaDirectIPDialog::Open_Address(address);

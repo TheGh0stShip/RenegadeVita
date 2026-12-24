@@ -65,7 +65,8 @@ bool Parse(const void *data, size_t bytes, uint32_t expected_id,
            Manifest &output, std::string &error, const Limits &limits) {
     output = Manifest(); error.clear();
     auto fail = [&error](const char *why) { error = why; return false; };
-    if (!data || bytes > limits.manifest_bytes) return fail("manifest byte limit/null input");
+    if (!data) return fail("no input buffer for the package manifest");
+    if (bytes > limits.manifest_bytes) return fail("manifest exceeds the package reader's byte limit");
     Reader input(data, bytes), chunk(nullptr, 0);
     Manifest parsed;
     uint32_t count = 0;

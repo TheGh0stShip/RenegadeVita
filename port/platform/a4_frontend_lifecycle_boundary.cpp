@@ -499,7 +499,8 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
 				DialogControlClass *focus = DialogMgrClass::Get_Focus();
 				if (dialog && focus && dialog->Get_Dlg_ID() == IDD_MENU_MAIN)
-					A30_Vita_Log("A4 main menu: focus=%d\n", int(focus->Get_ID()));
+					A30_Vita_Log("A4 main menu: focus=%d navigation_key=%d\n",
+						int(focus->Get_ID()), int(key));
 			}
 #endif
 		} else if (!pressed && g_frontend_previous_keys[key]) {

@@ -484,7 +484,7 @@ void A35_Vita_Static_Load_Trace_Begin(uint32_t object_index,
 				static_cast<unsigned long long>(memory.all_free));
 		} else {
 			A30_Vita_Log(
-				"A3.5 static direct: index=%u factory=%u phase=factory-load-entry memory=unavailable\n",
+				"A3.5 static direct: index=%u factory=%u phase=factory-load-entry memory=unavailable snapshot=before-static-load\n",
 				static_cast<unsigned>(object_index),
 				static_cast<unsigned>(factory_id));
 		}

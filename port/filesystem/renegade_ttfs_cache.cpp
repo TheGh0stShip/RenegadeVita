@@ -22,7 +22,7 @@ bool Validate_Cache(const std::string &directory, uint32_t expected_id,
     if (!input) { error = "cache manifest open failed"; return false; }
     bool ok = fread(bytes.data(), 1, bytes.size(), input) == bytes.size() && fgetc(input) == EOF && !ferror(input);
     if (fclose(input)) ok = false;
-    if (!ok) { error = "cache manifest read failed"; return false; }
+    if (!ok) { error = "could not read manifest.tpi as a complete cache record"; return false; }
     Manifest candidate;
     if (!Parse(bytes.data(), bytes.size(), expected_id, candidate, error, limits)) return false;
     unsigned char buffer[32768];

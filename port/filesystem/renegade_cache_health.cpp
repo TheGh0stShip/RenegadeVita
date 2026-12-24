@@ -135,7 +135,7 @@ RenegadeCacheHealth Renegade_Inspect_Mix_Index_Cache(
 	}
 	if (valid && fgets(line, static_cast<int>(sizeof(line)), input) != NULL) {
 		valid = false;
-		Set_Detail(result, "cache index has trailing data");
+		Set_Detail(result, "cache index continues past its declared entry count");
 	}
 	const bool closed = fclose(input) == 0;
 	if (!closed) {

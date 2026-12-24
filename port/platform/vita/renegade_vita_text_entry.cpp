@@ -42,7 +42,9 @@ struct NativeKeyboard {
             config.enterButtonAssign = static_cast<SceSystemParamEnterButtonAssign>(enter);
             const int result = sceCommonDialogSetConfigParam(&config);
             if (result < 0) {
-                Vita_Append_A22_Runtime_Breadcrumb("text-entry", "common dialog config failed code=%08X", result);
+                Vita_Append_A22_Runtime_Breadcrumb("text-entry",
+                    "common dialog config failed code=%08X language=%d enter_assignment=%d",
+                    result, language, enter);
                 return false;
             }
             config_ready = true;

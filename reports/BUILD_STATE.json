@@ -5800,11 +5800,11 @@
     "physical_acceptance": false
   },
   "public_candidate": {
-    "label": "A3.5-dev287",
-    "report": "reports/DEV287_STATIC_ALPHA.md",
-    "evidence_class": "host_arm_vita3k_installed_no_hardware",
-    "source_commit": "7ab4ee018c7465a1302c29e6947857426eebed1f",
-    "release_tag": "A3.5-dev287",
+    "label": "A3.5-dev419",
+    "report": "docs/releases/A3.5-dev419.md",
+    "evidence_class": "host_arm_vita3k_installed_handheld_startup_to_menu",
+    "source_commit": "2cab6114d6ce26135474e3c8c4620ee865dc67d0",
+    "release_tag": "A3.5-dev419",
     "physical_acceptance": false
   },
   "issue1_dev197_candidate": {

@@ -2,6 +2,14 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## A3.5-dev419 · December 23, 2026
+
+[Release notes and checksum](docs/releases/A3.5-dev419.md) · [Install](docs/INSTALLING.md)
+
+- Press Triangle to pause startup checks and X to continue or close. The report includes paths, file sizes and error codes.
+- Added 18 compiled vitaGL programs for matching shader versions. Existing cache entries take priority.
+- The matching executable reached the main menu on a physical PS Vita. The test used an existing cache and covered startup only.
+
 ## A3.5-dev287 · December 17, 2026
 
 [Release notes and hashes](docs/releases/A3.5-dev287.md) · [Install](docs/INSTALLING.md)

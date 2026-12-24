@@ -22,7 +22,7 @@ body:
     attributes:
       label: Which version are you building or running?
       description: Give the VPK filename, release tag or commit. Enter "unknown" if you can't tell.
-      placeholder: A3.5-dev287, a different build number or a commit
+      placeholder: A3.5-dev419, a different build number or a commit
     validations:
       required: true
   - type: input

@@ -1,6 +1,6 @@
 # Install Renegade Vita on PS Vita or PSTV
 
-[Download A3.5-dev287](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev287/RenegadeVita-A3.5-dev287.vpk) · [Release notes](releases/A3.5-dev287.md)
+[Download A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk) · [Release notes](releases/A3.5-dev419.md)
 
 This experimental build requires the full retail game. The
 [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
@@ -8,15 +8,15 @@ has separate instructions. Keep your original game files and saves.
 
 | File | SHA-256 |
 | --- | --- |
-| RenegadeVita-A3.5-dev287.vpk | `d0e6af0f310da1aef914ad2b27a01175c75b229ae39fcac65e4e17250e63e04c` |
-| eboot.bin inside the VPK | `4c231b84bca68f0c2b54e8700b16f63348a11cf1a8dd385a5dcc7db5aab3084c` |
+| RenegadeVita-A3.5-dev419.vpk | `df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f` |
+| eboot.bin inside the VPK | `18e4fd6642f7912d064f1f5ef9bceadfd9f53b9d5975b0acf981f089b3966503` |
 
-On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev287.vpk -Algorithm SHA256`
+On Windows, run `Get-FileHash .\RenegadeVita-A3.5-dev419.vpk -Algorithm SHA256`
 in PowerShell from your download folder. On Linux, run
-`sha256sum RenegadeVita-A3.5-dev287.vpk`. Compare the full VPK digest
+`sha256sum RenegadeVita-A3.5-dev419.vpk`. Compare the full VPK digest
 before installation. The title ID is `RNEGA3101`.
 
-[Check the VPK locally in your browser](https://thegh0stship.github.io/RenegadeVita/#install) or [download the checksum file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev287/RenegadeVita-A3.5-dev287.vpk.sha256).
+[Check the VPK locally in your browser](https://thegh0stship.github.io/RenegadeVita/#install) or [download the checksum file](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk.sha256).
 
 ## Installation checklist
 
@@ -102,7 +102,7 @@ ux0:/data/renegade/user/<vpk-file-name>
 Keep each item bound to the exact candidate hash:
 
 - runtime log under `ux0:data/renegade/user/logs/`;
-- for Dev287, `a35-dev287-runtime.log` and matching startup diagnostics from
+- for Dev419, `a35-dev419-runtime.log` and matching startup diagnostics from
   that directory (use the matching label for other candidates);
 - title-owned captures under `ux0:data/renegade/user/captures/`;
 - a PSP2 dump if a crash occurred; and

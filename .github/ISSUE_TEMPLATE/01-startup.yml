@@ -25,7 +25,7 @@ body:
     attributes:
       label: Which build are you running?
       description: Check the VPK filename, startup screen or runtime log. Enter "unknown" if you can't tell.
-      placeholder: A3.5-dev287, a different build number or a commit
+      placeholder: A3.5-dev419, a different build number or a commit
     validations:
       required: true
   - type: dropdown
@@ -99,7 +99,7 @@ body:
     attributes:
       label: Last few lines of the matching runtime log
       description: |
-        Look under `ux0:data/renegade/user/logs/` for your build, for example `a35-dev287-runtime.log`.
+        Look under `ux0:data/renegade/user/logs/` for your build, for example `a35-dev419-runtime.log`.
         Remove names, IP addresses and private paths. Paste about 10 relevant lines. Skip this if no log was created.
       render: text
   - type: input

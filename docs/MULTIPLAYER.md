@@ -1,6 +1,6 @@
 # Experimental Multiplayer
 
-[A3.5-dev287](releases/A3.5-dev287.md) is the public campaign build. [Dev282 startup testing](../reports/DEV282_PHYSICAL_STARTUP.md) did not include online play or Practice.
+[A3.5-dev419](releases/A3.5-dev419.md) is the public campaign build. Its handheld startup test ended at the main menu. Online play and Practice need separate verification on this build.
 The earlier Dev202 Vita3K run entered Practice, showed its original loading screen and
 rendered `Skirmish00.mix` with brief movement input. Earlier native RenCorner
 tests joined live maps, downloaded server packages, and completed a purchase

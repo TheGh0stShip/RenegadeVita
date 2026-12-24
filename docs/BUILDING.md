@@ -2,7 +2,7 @@
 
 `tools/build.sh` is the canonical build path. Use it for every candidate that may be handed to physical hardware.
 The current published candidate is
-[A3.5-dev287](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev287).
+[A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419).
 
 ## First checkout
 

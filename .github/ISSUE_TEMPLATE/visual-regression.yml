@@ -21,7 +21,7 @@ body:
     attributes:
       label: Which build are you running?
       description: Check the VPK filename, startup screen or runtime log. Enter "unknown" if you can't tell.
-      placeholder: A3.5-dev287, a different build number or a commit
+      placeholder: A3.5-dev419, a different build number or a commit
     validations:
       required: true
   - type: dropdown

@@ -9,11 +9,11 @@
 | A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |
 | An NPC stops or a mission stalls | Note the last objective, dialogue and location. Compare a fresh start only after backing up your saves. |
 | A floor or glass door disappears | Record the building, viewing direction and whether collision still works. Check the M02 lift from both levels and the reactor door from both sides. |
-| The site and installed version differ | Compare the [dev287 digest](INSTALLING.md) with your VPK and check the build label in the runtime log. |
+| The site and installed version differ | Compare the [dev419 digest](INSTALLING.md) with your VPK and check the build label in the runtime log. |
 
 ## The game returns to LiveArea during startup
 
-On the **dev419 development build**, press **Triangle** once on the file
+On the **dev419 release**, press **Triangle** once on the file
 results screen to stop the timer. The screen will say **Timer stopped**.
 Take a photo or copy the details, then press **X** to continue or close.
 Without input, passing checks stay visible for 15 seconds. A controlled
@@ -50,7 +50,7 @@ installed. If reporting a first-use hitch, compare the same scene on a
 second launch and include the `ffp-program-cache` starter and prewarm lines
 when available. Leave the cache in place.
 
-## Reporting a dev287 campaign problem
+## Reporting a dev419 campaign problem
 
 Check [package identity](INSTALLING.md) first. Include the mission, last
 objective, camera view, Vita or PSTV and whether you loaded a save or
@@ -61,7 +61,7 @@ the material. A short sequence from one viewpoint helps isolate the change.
 
 If Quit leaves a blank screen, note whether the confirmation appeared.
 Wait for save activity to finish before closing the app through LiveArea.
-Keep the matching `ux0:data/renegade/user/logs/a35-dev287-runtime.log`
+Keep the matching `ux0:data/renegade/user/logs/a35-dev419-runtime.log`
 locally. Share only relevant redacted details in [an issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose).
 Do not upload saves, retail assets, credentials or private crash data.
 

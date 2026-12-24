@@ -25,20 +25,20 @@ root = Path(__file__).resolve().parents[1]
 page = (root / "index.html").read_text(encoding="utf-8")
 parser = Links()
 parser.feed(page)
-assert "Latest published build: A3.5-dev287" in page
-assert "A3.5-dev287/RenegadeVita-A3.5-dev287.vpk" in page
-assert "d0e6af0f310da1aef914ad2b27a01175c75b229ae39fcac65e4e17250e63e04c" in page
+assert "Latest published build: A3.5-dev419" in page
+assert "A3.5-dev419/RenegadeVita-A3.5-dev419.vpk" in page
+assert "df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f" in page
 assert "Dev265 · Physical Vita" in page
 assert "Armored Assault (M02)" in page
 assert "DEV265_PHYSICAL_CAMPAIGN.md" in page
-assert 'data-size="6022489" data-build="dev287"' in page
-assert 'Dev285 · Physical Vita' in page and 'Hardware results are pending' in page
-assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=287' in page
+assert 'data-size="6401638" data-build="dev419"' in page
+assert 'Dev285 · Physical Vita' in page and 'Dev419 · Public VPK' in page
+assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=419' in page
 assert "Dev207 download" not in page
 assert "108 numbered builds plus A3.1" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page
 assert "Issue #1 remains open" in page
-for build in (205, 206, 207, 265, 287):
+for build in (205, 206, 207, 265, 287, 419):
     assert f"releases/tag/A3.5-dev{build}" in page
 assert "Dev204 LiveArea in Vita3K" in page
 assert "Historical Dev87" in page
@@ -77,4 +77,4 @@ for name, digest in {
     "dev202-practice-gameplay.png": "041a76808d9fe611b7176d660a718f3541e4212b84f77791537128eb0e04e9f2",
 }.items():
     assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-print("PASS: Dev287 package, timeline links, evidence caveats and unchanged historical media hashes")
+print("PASS: Dev419 package, timeline links, evidence caveats and unchanged historical media hashes")

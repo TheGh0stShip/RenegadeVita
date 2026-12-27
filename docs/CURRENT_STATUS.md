@@ -4,6 +4,8 @@ Updated December 23, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
+**[Dev433](releases/A3.5-dev433.md) is available for development testing.** See the mission results, longer load times and memory observations before installing.
+
 **[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
 | Build | Physical Vita evidence | Limits |

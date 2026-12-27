@@ -2,6 +2,8 @@
 
 [Download A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk) · [Release notes](releases/A3.5-dev419.md)
 
+For the **[dev433 prerelease](releases/A3.5-dev433.md)**, use its separate download and checksums. The table below applies to dev419.
+
 This experimental build requires the full retail game. The
 [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
 has separate instructions. Keep your original game files and saves.

@@ -6,6 +6,8 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 **[Download A3.5-dev419 · VPK · 6.11 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev419.md)
 
+**[Try the dev433 prerelease](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433)** · [Test results and known issues](docs/releases/A3.5-dev433.md). Back up saves before testing.
+
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
 ## Get playing

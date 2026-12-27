@@ -2,6 +2,13 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## A3.5-dev433 · December 25, 2026 · Prerelease
+
+[Development build and checksums](docs/releases/A3.5-dev433.md)
+
+- Changed campaign asset loading, shadows, audio and save handling.
+- Several handheld missions showed shorter worst frames. Load times and memory use across restarts still need testing.
+
 ## A3.5-dev419 · December 23, 2026
 
 [Release notes and checksum](docs/releases/A3.5-dev419.md) · [Install](docs/INSTALLING.md)

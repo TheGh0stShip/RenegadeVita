@@ -325,6 +325,52 @@ SoundSceneClass::Collect_Audible_Sounds
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 //
+//	Collect_Audible_Buffers
+//
+////////////////////////////////////////////////////////////////////////////////////////////////
+int
+SoundSceneClass::Collect_Audible_Buffers
+(
+	const Vector3 &		position,
+	SoundBufferClass **	list,
+	int						max_count
+)
+{
+	int count = 0;
+
+	auto collect = [&] (auto &culling_system) {
+		culling_system.Reset_Collection ();
+		culling_system.Collect_Objects (position);
+		for (	SoundCullObjClass *cull_obj = culling_system.Get_First_Collected_Object ();
+				cull_obj != NULL && count < max_count;
+				cull_obj = culling_system.Get_Next_Collected_Object (cull_obj))
+		{
+			AudibleSoundClass *sound_obj = (AudibleSoundClass *)cull_obj->Peek_Sound_Obj ();
+			SoundBufferClass *buffer = sound_obj->Peek_Buffer ();
+			float radius = sound_obj->Get_DropOff_Radius ();
+			if (	buffer == NULL || buffer->Get_Raw_Buffer () == NULL ||
+					(sound_obj->Get_Position () - position).Length2 () > radius * radius)
+			{
+				continue;
+			}
+
+			int index = 0;
+			while (index < count && list[index] != buffer) {
+				index ++;
+			}
+			if (index == count) {
+				list[count ++] = buffer;
+			}
+		}
+	};
+	collect (m_StaticCullingSystem);
+	collect (m_DynamicCullingSystem);
+	return count;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+//
 //	On_Frame_Update
 //
 //	Note:  This method could be made more efficient by using another data structure besides

@@ -32,6 +32,7 @@ def original_auto_config(dxtc, tnl, high_end, rtt):
 
 HARNESS = r'''
 #include "renegade_vita_performance_defaults.h"
+#include <initializer_list>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -45,6 +46,7 @@ int main() {
  }
  const Performance d = Vita_Default();
  printf("default %u %u %u %u\n", d.static_budget, d.dynamic_budget, d.texture_reduction, d.surface_effect_mode);
+ printf("shadows %u %u\n", d.shadow_mode, d.static_projectors);
  // No Performance record (fresh install or audio-only record) -> defaults.
  RenegadeVitaUserSettings::Record r;
  Performance e = Effective(r);
@@ -58,11 +60,31 @@ int main() {
  e = Effective(r);
  assert(e.static_budget == 12345 && e.dynamic_budget == 6789 &&
   e.texture_reduction == 1 && e.surface_effect_mode == 0);
+ // It may be older than the shadow options and then says nothing about them.
+ assert(e.shadow_mode == d.shadow_mode && e.static_projectors == d.static_projectors);
+ r.value[0] |= RenegadeVitaUserSettings::Shadows;
+ r.value[13] = 3; r.value[14] = 0;
+ e = Effective(r);
+ assert(e.shadow_mode == 3 && e.static_projectors == 0 && e.static_budget == 12345);
  // Defaults must be storable unchanged by the existing record validator.
  RenegadeVitaUserSettings::Record stored;
  stored.value[0] = RenegadeVitaUserSettings::Performance;
  stored.value[9] = d.static_budget; stored.value[10] = d.dynamic_budget;
  stored.value[11] = d.texture_reduction; stored.value[12] = d.surface_effect_mode;
+ Performance test = e;
+ assert(Parse_Shadow_Override("RVSH1 0 1\n", 10, test) && test.shadow_mode == 0 && test.static_projectors == 1);
+ assert(test.static_budget == e.static_budget && test.surface_effect_mode == e.surface_effect_mode);
+ // Without memory for rendered shadows a level shows blobs and keeps the choice.
+ for (unsigned stored = 0; stored < 4; ++stored) {
+  const unsigned shown = Shadow_Mode_Shown(stored, true);
+  assert(shown == (stored > 1 ? 1U : stored) && Shadow_Mode_To_Store(shown, stored, true) == stored);
+  assert(Shadow_Mode_Shown(stored, false) == stored);
+  for (unsigned chosen = 0; chosen < 4; ++chosen) assert(Shadow_Mode_To_Store(chosen, stored, false) == chosen);
+ }
+ assert(Shadow_Mode_To_Store(0, 3, true) == 0 && Shadow_Mode_To_Store(2, 3, true) == 2);
+ for (const char *bad : {"RVSH1 4 1\n", "RVSH1 1 2\n", "RVSH1 1 1 ", "RVSH2 1 1\n"}) assert(!Parse_Shadow_Override(bad, 10, test));
+ assert(!Parse_Shadow_Override("RVSH1 1 1\n\n", 11, test) && !Parse_Shadow_Override("RVSH1 1 1", 9, test));
+ stored.value[13] = d.shadow_mode; stored.value[14] = d.static_projectors;
  assert(RenegadeVitaUserSettings::Valid(stored));
  for (int g = 0; g <= 2; ++g) printf("geometry %d %d\n", g, Original_Geometry_Detail_Budget(g));
  return 0;
@@ -98,6 +120,8 @@ class VitaPerformanceDefaultsTests(unittest.TestCase):
         expected = original_auto_config(True, False, False, True)
         self.assertEqual(lines[16], f'default {expected[2]} {expected[1]} {expected[0]} 2')
         self.assertEqual(lines[16], 'default 0 0 0 2')
+        # Shadows as on a PC without registry entries; see the next test.
+        self.assertEqual(lines[17], 'shadows 3 1')
         # The original Performance tab shows budgets below 1000 as Geometry "Low".
         self.assertLess(expected[1], 1000)
 
@@ -107,7 +131,10 @@ class VitaPerformanceDefaultsTests(unittest.TestCase):
         self.assertEqual(self.build_and_run(['-DRENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL=2',
                                              '-DRENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL=1'])[16],
                          'default 10000 10000 0 1')
-        for bad in ('-DRENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL=3', '-DRENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL=3'):
+        self.assertEqual(self.build_and_run(['-DRENEGADE_VITA_DEFAULT_SHADOW_MODE=0',
+                                             '-DRENEGADE_VITA_DEFAULT_STATIC_PROJECTORS=0'])[17], 'shadows 0 0')
+        for bad in ('-DRENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL=3', '-DRENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL=3',
+                    '-DRENEGADE_VITA_DEFAULT_SHADOW_MODE=4', '-DRENEGADE_VITA_DEFAULT_STATIC_PROJECTORS=2'):
             with self.assertRaises(subprocess.CalledProcessError):
                 with open(os.devnull, 'w') as sink:
                     with tempfile.TemporaryDirectory(prefix='vita-perf-defaults-bad-') as folder:
@@ -116,6 +143,12 @@ class VitaPerformanceDefaultsTests(unittest.TestCase):
                         subprocess.run(['g++', '-std=c++17', '-fsyntax-only', bad,
                                         '-I' + str(ROOT / 'port/platform'), str(source)],
                                        check=True, stderr=sink)
+
+    @unittest.skipUnless(AUTOCONFIG.is_file(), 'upstream sources not present')
+    def test_shadow_defaults_are_those_of_a_pc_without_registry_entries(self):
+        tab = (UPSTREAM / 'Commando/dlgconfigperformancetab.cpp').read_text(encoding='latin1')
+        self.assertRegex(tab, r'Get_Int\s*\(VALUE_NAME_STATIC_SHADOWS,\s*1\)')
+        self.assertRegex(tab, r'Get_Int\s*\(VALUE_NAME_SHADOW_MODE,\s*PhysicsSceneClass::SHADOW_MODE_BLOBS_PLUS\)')
 
     @unittest.skipUnless(AUTOCONFIG.is_file(), 'upstream WWConfig source not present')
     def test_upstream_auto_config_constants_unchanged(self):

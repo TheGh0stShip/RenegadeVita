@@ -1,0 +1,27 @@
+# M13, derived from MissionX0.cpp, Test_RAD.cpp and Test_DLS.cpp.
+# The numbers are zone and object IDs of the original level.
+# Beach: the engineers lead the way through these zones.
+goto 1200002 # first engineer zone
+goto 1200014
+goto 1200019
+goto 1200024
+goto 1200015
+goto 1200016
+# Base entrance: the zone starts the second area.
+goto 1100022 # second area
+# The soldiers act when Havoc comes near; the engineer then repairs the tank.
+goto MX0_GDI_Medium_Tank_Dec value=9 # GDI soldiers at the wrecked tank
+until-present GDI_Medium_Tank_Player limit=400
+board GDI_Medium_Tank_Player limit=400
+until-gone Simple_Level_x0_A02_Blockage limit=60 # rubble
+goto 1400143
+goto 1400004
+goto 1400069
+# Last area: the fourth zone starts the timed ending.
+goto 1500006
+goto 1500001
+goto 1500003
+goto 1500002
+goto 1500004
+goto 1500005
+wait value=300 limit=400 # ending plays on its own

@@ -1252,7 +1252,7 @@ PersistClass *	RenderObjPersistFactoryClass::Load(ChunkLoadClass & cload) const
 	}
 	
 
-	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
+	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,SaveLoadSystemClass::KIND_RENDER_OBJ);
 #if defined(__vita__)
 	A35_Vita_Static_Load_Trace_Step("render-persist-return", 0U);
 #endif

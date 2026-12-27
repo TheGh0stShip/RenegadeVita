@@ -15,11 +15,42 @@
 //     (0=Low, 1=Medium, 2=High); unset uses the AutoConfigSettings budget.
 //   RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL  SurfaceEffectsManager mode
 //     (0=Off, 1=No Emitters, 2=Full).
+//   RENEGADE_VITA_DEFAULT_SHADOW_MODE  original Shadow_Mode
+//     (0=None, 1=Blobs, 2=Blobs plus, 3=Rendered).
+//   RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS  original Static_Projectors (0, 1).
+// A PC without registry entries used blobs plus and static projectors, both in
+// SystemSettings and in the Performance tab. Blobs plus adds a rendered shadow
+// only for objects that ask for one. No object does, so blobs draws the same
+// picture without the unused shadow texture and its depth buffer.
 #ifndef RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL
 #define RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL 2
 #endif
 static_assert(RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL >= 0 &&
 	RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL <= 2, "original surface effect mode");
+// Particle buffers share the dynamic budget with characters and vehicles. With
+// the Low budget of 0 every buffer stays at the least detail its size on screen
+// allows, which for bullet impacts, footsteps and small explosions is no
+// particle at all, while their emitters still run. PhysicsSceneClass gives
+// particle buffers this budget of their own whenever the dynamic budget is
+// smaller. 0 restores the shared budget.
+#ifndef RENEGADE_VITA_PARTICLE_LOD_BUDGET
+#define RENEGADE_VITA_PARTICLE_LOD_BUDGET 2000
+#endif
+static_assert(RENEGADE_VITA_PARTICLE_LOD_BUDGET >= 0 &&
+	RENEGADE_VITA_PARTICLE_LOD_BUDGET <= 10000, "original budget range");
+// Rendered (3) gives soldiers and vehicles a shadow of their own shape. On the
+// console the slowest missions lost no more by it than two equal runs differ;
+// the opening film of M13, with 26 shadow parts in view, 2.7 ms a frame. A level
+// without memory for the shadow textures shows blobs.
+#ifndef RENEGADE_VITA_DEFAULT_SHADOW_MODE
+#define RENEGADE_VITA_DEFAULT_SHADOW_MODE 3
+#endif
+#ifndef RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS
+#define RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS 1
+#endif
+static_assert(RENEGADE_VITA_DEFAULT_SHADOW_MODE >= 0 && RENEGADE_VITA_DEFAULT_SHADOW_MODE <= 3 &&
+	RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS >= 0 && RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS <= 1,
+	"original shadow options");
 #if defined(RENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL)
 static_assert(RENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL >= 0 &&
 	RENEGADE_VITA_DEFAULT_GEOMETRY_DETAIL <= 2, "original geometry detail position");
@@ -89,12 +120,14 @@ inline int Original_Geometry_Detail_Budget(int geometry_detail)
 	return geometry_detail <= 0 ? 0 : (geometry_detail == 1 ? 5000 : 10000);
 }
 
-// Fields of the persisted Performance record (value[9..12]).
+// Fields of the persisted Performance record (value[9..14]).
 struct Performance {
 	unsigned static_budget;
 	unsigned dynamic_budget;
 	unsigned texture_reduction;
 	unsigned surface_effect_mode;
+	unsigned shadow_mode;       // PhysicsSceneClass::ShadowEnum
+	unsigned static_projectors; // projected shadows of trees and other scenery
 };
 
 inline Performance Vita_Default()
@@ -113,15 +146,54 @@ inline Performance Vita_Default()
 	// Off would also silence footstep/impact/tread sounds and decals, so the
 	// engine's own MODE_FULL initializer stays unless deliberately changed.
 	p.surface_effect_mode = RENEGADE_VITA_DEFAULT_SURFACE_EFFECT_DETAIL;
+	p.shadow_mode = RENEGADE_VITA_DEFAULT_SHADOW_MODE;
+	p.static_projectors = RENEGADE_VITA_DEFAULT_STATIC_PROJECTORS;
 	return p;
 }
 
 // A saved Performance record always overrides the first-run defaults.
 inline Performance Effective(const RenegadeVitaUserSettings::Record &r)
 {
-	if ((r.value[0] & RenegadeVitaUserSettings::Performance) == 0) return Vita_Default();
-	Performance p = {r.value[9], r.value[10], r.value[11], r.value[12]};
+	Performance p = Vita_Default();
+	if ((r.value[0] & RenegadeVitaUserSettings::Performance) != 0) {
+		p.static_budget = r.value[9];
+		p.dynamic_budget = r.value[10];
+		p.texture_reduction = r.value[11];
+		p.surface_effect_mode = r.value[12];
+	}
+	// A record from before the shadow options holds no choice about them.
+	if ((r.value[0] & RenegadeVitaUserSettings::Shadows) != 0) {
+		p.shadow_mode = r.value[13];
+		p.static_projectors = r.value[14];
+	}
 	return p;
 }
 
+// Rendered shadows need textures of their own. A level that has no memory for
+// them shows blobs, and the stored choice waits for the next level: saving what
+// the scene shows must not replace it.
+inline unsigned Shadow_Mode_Shown(unsigned wanted, bool no_memory)
+{
+	return no_memory && wanted > 1U ? 1U : wanted;
+}
+inline unsigned Shadow_Mode_To_Store(unsigned shown, unsigned stored, bool no_memory)
+{
+	return no_memory && shown == 1U && stored > 1U ? stored : shown;
+}
+
+// "RVSH1 M S\n" in shadow-mode-v1.flag replaces both shadow values for a test
+// run, so that one build can be compared with and without shadows. The options
+// record stays as it is.
+inline bool Parse_Shadow_Override(const char *text, size_t size, Performance &p)
+{
+	if (size != 10U || memcmp(text, "RVSH1 ", 6U) != 0 || text[6] < '0' || text[6] > '3' ||
+		text[7] != ' ' || text[8] < '0' || text[8] > '1' || text[9] != '\n') return false;
+	p.shadow_mode = static_cast<unsigned>(text[6] - '0');
+	p.static_projectors = static_cast<unsigned>(text[8] - '0');
+	return true;
+}
+
 } // namespace RenegadeVitaPerformanceDefaults
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

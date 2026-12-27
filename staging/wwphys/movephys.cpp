@@ -491,6 +491,8 @@ bool MoveablePhysClass::Load(ChunkLoadClass &cload)
 
 	if (Controller != NULL) {
 		REQUEST_POINTER_REMAP((void**)&Controller);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&Controller,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONTROLLER> );
 	}
 
 	if (Carrier != NULL) {

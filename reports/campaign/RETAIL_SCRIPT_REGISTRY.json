@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "dlls": [
+    {
+      "file": "Scripts2.dll",
+      "sha256": "a0439b3bfe6cb497f402291548a312a9f43c0d38bdaf26c83e21dbd3f4d55702",
+      "bytes": 2088960,
+      "linked_utc": "2002-12-10",
+      "linker_major": 6,
+      "registrations": 1636,
+      "registry_sha256": "3f60fe24c73f66c8a0396f7056a9b757a0cc09f1eba95abb9589eee7daf36ee0"
+    },
+    {
+      "file": "scripts.dll",
+      "sha256": "2c7c08525af4446ca3f5d851d12027ab885928d61a7806e827cdb8987517ef0f",
+      "bytes": 2281536,
+      "linked_utc": "2025-02-18",
+      "linker_major": 6,
+      "registrations": 1636,
+      "registry_sha256": "3f60fe24c73f66c8a0396f7056a9b757a0cc09f1eba95abb9589eee7daf36ee0"
+    }
+  ]
+}

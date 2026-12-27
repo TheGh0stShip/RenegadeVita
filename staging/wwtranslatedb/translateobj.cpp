@@ -72,6 +72,11 @@ enum
 };
 
 
+#if defined(RENEGADE_VITA_PORT)
+TDBObjClass::DeviceTextFunction	TDBObjClass::DeviceText	= NULL;
+#endif
+
+
 ///////////////////////////////////////////////////////////////////////
 //
 //	TDBObjClass
@@ -400,6 +405,16 @@ TDBObjClass::Get_String (void)
 	//
 	//	Lookup the translated string based on the current language
 	//
+#if defined(RENEGADE_VITA_PORT)
+	uint32 lang_id = TranslateDBClass::Get_Current_Language ();
+	if (DeviceText != NULL && (lang_id == TranslateDBClass::LANGID_ENGLISH ||
+			lang_id >= (uint32)TranslatedStrings.Count ())) {
+		const WideStringClass *text = DeviceText (Get_ID ());
+		if (text != NULL) {
+			return *text;
+		}
+	}
+#endif
 	return Get_String (TranslateDBClass::Get_Current_Language ());
 }
 

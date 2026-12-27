@@ -8,26 +8,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SelectTapTests(unittest.TestCase):
-    def test_startup_photo_timer_and_required_files(self):
+    def test_startup_failure_timer_and_required_files(self):
         source = r'''
         #include "vita_startup_report.h"
         #include <cassert>
         #include <cstring>
         using namespace VitaStartup;
         int main() {
-            static_assert(ReadyMs == 15000 && FailureMs == 90000);
+            static_assert(FailureMs == 90000);
             DisplayTimer t{};
-            assert(!t.Done(0, ReadyMs, true, true, true));
-            assert(!t.Done(3, ReadyMs, false, false, false));
-            assert(!t.Done(10, ReadyMs, true, true, true) && !t.paused);
-            assert(!t.Done(20, ReadyMs, true, false, false));
-            assert(!t.Done(30, ReadyMs, true, false, true) && t.paused);
-            assert(!t.Done(300000, ReadyMs, true, false, false));
-            assert(t.Done(300001, ReadyMs, true, true, false));
+            assert(!t.Done(0, FailureMs, true, true, true));
+            assert(!t.Done(3, FailureMs, false, false, false));
+            assert(!t.Done(10, FailureMs, true, true, true) && !t.paused);
+            assert(!t.Done(20, FailureMs, true, false, false));
+            assert(!t.Done(30, FailureMs, true, false, true) && t.paused);
+            assert(!t.Done(300000, FailureMs, true, false, false));
+            assert(t.Done(300001, FailureMs, true, true, false));
             t = {};
             assert(!t.Done(FailureMs - 1, FailureMs, false, false, false));
             assert(t.Done(FailureMs, FailureMs, false, false, false));
-            assert(t.Done(ReadyMs, ReadyMs, true, false, false));
+            assert(t.Done(FailureMs, FailureMs, true, false, false));
             for (unsigned bits = 0; bits < 128; ++bits) {
                 Report r{};
                 unsigned index = 0;

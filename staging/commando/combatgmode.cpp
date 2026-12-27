@@ -120,6 +120,9 @@
 #include "dialogtests.h"
 #include "dialogmgr.h"
 #include "a4_gameinit_online_boundary.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_file_factory.h"
+#endif
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 #include "a31_vita_runtime.h"
 #endif
@@ -849,7 +852,7 @@ void CombatGameModeClass::Load_Level( void )
 	WWMEMLOG(MEM_GAMEDATA);
 	Debug_Say(("CombatGameModeClass::Load_Level\n"));
 
-	ConsoleBox.Print("Loading level %s\n", The_Game()->Get_Map_Name());
+	ConsoleBox.Print("Loading level %s\n", (const char *)The_Game()->Get_Map_Name());
 
 	CombatManager::Set_Load_Progress(0);
 	LoadingScreenClass loading_screen;	// Try moving this to very start of loading
@@ -921,7 +924,7 @@ void CombatGameModeClass::Load_Level( void )
 	preload_assets = cDevOptions::PreloadAssets.Get();
 #endif
 
-	DIAG_LOG(( "LOAD", "%s", map_name ));
+	DIAG_LOG(( "LOAD", "%s", (const char *)map_name ));
 
 	NetworkObjectMgrClass::Set_Is_Level_Loading (true);
 
@@ -1783,12 +1786,43 @@ void	CombatGameModeClass::Suspend(void)
 /*
 **
 */
+#if defined(RENEGADE_VITA_PORT)
+// The slot that is being written.
+static enum { QUICK_SAVE_NONE, QUICK_SAVE_A, QUICK_SAVE_B } _QuickSaveInProgress = QUICK_SAVE_NONE;
+
+void	CombatGameModeClass::Process_Quick_Save( bool wait )
+{
+	if ( _QuickSaveInProgress == QUICK_SAVE_NONE ) return;
+	if ( wait ) Renegade_File_Factory_Finish_Write();
+	const RenegadeSaveWriteState state = Renegade_File_Factory_Poll_Write();
+	if ( state == RENEGADE_SAVE_WRITE_RUNNING ) return;
+	const bool saved_a = _QuickSaveInProgress == QUICK_SAVE_A;
+	_QuickSaveInProgress = QUICK_SAVE_NONE;
+	// After a failure the next quick save uses the same slot again.
+	if ( state != RENEGADE_SAVE_WRITE_DONE ) return;
+
+	RegistryClass registry( APPLICATION_SUB_KEY_NAME_OPTIONS );
+	if ( registry.Is_Valid() ) {
+		registry.Set_Bool( "QuicksaveA", !saved_a );
+	}
+
+	// Display "Quick Saved"
+	HUDInfo::Set_HUD_Help_Text( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
+}
+#endif
+
 void	CombatGameModeClass::Quick_Save( void )
 {
 	if (!cGod::Can_Save_Current_State()) {
 		Debug_Say(( "Quicksave rejected outside the running single-player state\n" ));
 		return;
 	}
+#if defined(RENEGADE_VITA_PORT)
+	// The slot of this one depends on the one before. A card that still has not
+	// finished that one gets no second.
+	Process_Quick_Save( true );
+	if ( _QuickSaveInProgress != QUICK_SAVE_NONE ) return;
+#endif
 
 	bool	saveA = true;
 
@@ -1811,25 +1845,25 @@ void	CombatGameModeClass::Quick_Save( void )
 
 	if ( saveA ) {
 		SaveGameManager::Set_Description( TRANSLATE(IDS_SAVE_QUICKSAVE_A) );
-		SaveGameManager::Save_Game( SAVEGAME_NAME_A, &_CommandoSaveLoad, NULL );
 #if defined(RENEGADE_VITA_PORT)
-		if (!SaveGameManager::Last_Save_Write_Succeeded()) {
-			delete registry;
-			return;
-		}
+		Renegade_File_Factory_Write_Next_Beside_Play();
 #endif
+		SaveGameManager::Save_Game( SAVEGAME_NAME_A, &_CommandoSaveLoad, NULL );
 		Debug_Say(( "Quicksaved A\n" ));
 	} else {
 		SaveGameManager::Set_Description( TRANSLATE(IDS_SAVE_QUICKSAVE_B) );
-		SaveGameManager::Save_Game( SAVEGAME_NAME_B, &_CommandoSaveLoad, NULL );
 #if defined(RENEGADE_VITA_PORT)
-		if (!SaveGameManager::Last_Save_Write_Succeeded()) {
-			delete registry;
-			return;
-		}
+		Renegade_File_Factory_Write_Next_Beside_Play();
 #endif
+		SaveGameManager::Save_Game( SAVEGAME_NAME_B, &_CommandoSaveLoad, NULL );
 		Debug_Say(( "Quicksaved B\n" ));
 	}
+#if defined(RENEGADE_VITA_PORT)
+	// Process_Quick_Save goes to the next slot and tells the player, once the
+	// file is complete.
+	_QuickSaveInProgress = saveA ? QUICK_SAVE_A : QUICK_SAVE_B;
+	delete registry;
+#else
 	saveA = !saveA;
 
 	if ( registry->Is_Valid() ) {
@@ -1839,6 +1873,7 @@ void	CombatGameModeClass::Quick_Save( void )
 
 	// Display "Quick Saved"
 	HUDInfo::Set_HUD_Help_Text( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
+#endif
 
 }
 

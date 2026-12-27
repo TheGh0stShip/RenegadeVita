@@ -1,0 +1,8 @@
+# M01, derived from Mission01.cpp (controller 100376).
+# Only the primary chain: hack the terminal, destroy the SAM site, open the pen.
+use 107809 limit=1500 # Communications Center terminal
+until-objective 108 limit=120 # announced once the data is taken
+kill 100034 limit=600 # SAM site beside the Communications Center
+until-objective 113 limit=120 # the gate can be opened now
+use 101117 limit=400 # detention pen gate
+wait value=120 limit=150 # the finale plays on its own

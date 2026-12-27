@@ -248,13 +248,13 @@ private:
 			for (; j > 0U && sorted[j - 1U] > value; --j) sorted[j] = sorted[j - 1U];
 			sorted[j] = value;
 		}
-		return sorted[(WINDOW * 95U) / 100U];
+		return sorted[(95U * WINDOW) / 100U];
 	}
 
 	void Lock_Up()
 	{
 		up_lock_ = backoff_;
-		backoff_ = backoff_ * 2U > BACKOFF_MAX ? static_cast<uint32_t>(BACKOFF_MAX) : backoff_ * 2U;
+		backoff_ = backoff_ * 2U > BACKOFF_MAX ? static_cast<uint32_t>(BACKOFF_MAX) : 2U * backoff_;
 	}
 
 	DecisionKind Decide(uint32_t p95_interval, uint32_t p95_busy)
@@ -303,3 +303,6 @@ private:
 };
 
 } // namespace RenegadeVitaFramePacing
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

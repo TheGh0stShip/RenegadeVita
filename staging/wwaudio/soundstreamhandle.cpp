@@ -279,6 +279,12 @@ SoundStreamHandleClass::Get_Sample_MS_Position (S32 *len, S32 *pos)
 {
 	if (StreamHandle != (HSTREAM)INVALID_MILES_HANDLE) {
 		::AIL_stream_ms_position (StreamHandle, len, pos);
+
+		// As for 3D samples: a stream that could not be opened has no
+		// length, but the sound still has to end when its data would have.
+		if (len != NULL && *len == 0 && Buffer != NULL) {
+			*len = static_cast<S32>(Buffer->Get_Duration ());
+		}
 	}
 
 	return ;

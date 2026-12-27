@@ -1,0 +1,11 @@
+--- a/commando/dlgconfigperformancetab.cpp
++++ b/commando/dlgconfigperformancetab.cpp
+@@ -342,6 +342,4 @@
+ 		Enable_Dlg_Item(IDC_NPATCH_CHECK, false);
+-	for (int i = 0; i < Get_Control_Count(); ++i) {
+-		if (WideStringClass(Get_Control(i)->Get_Text()) == TRANSLATE(IDS_READ_ONLY))
+-			Get_Control(i)->Set_Text(L"Lighting, texture filtering and unavailable effects use fixed settings in this Vita build.");
+-	}
++		// The graphics chip has no curved surfaces.
++		Get_Dlg_Item(IDC_NPATCH_CHECK)->Show(false);
+ 

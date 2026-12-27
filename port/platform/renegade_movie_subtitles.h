@@ -35,3 +35,6 @@ inline uint32_t Renegade_Movie_Subtitle_Ticks(uint64_t elapsed,
 		(scaled % denominator) * UINT64_C(60) / denominator;
 	return ticks > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(ticks);
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

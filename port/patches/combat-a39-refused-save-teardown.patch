@@ -1,0 +1,169 @@
+--- a/combat/cinematicgameobj.cpp
++++ b/combat/cinematicgameobj.cpp
+@@ -187,7 +187,10 @@
+ {
+ 	Set_Sound( 0 );
+ 
+-	COMBAT_SCENE->Remove_From_Dirty_Cull_List( Peek_Physical_Object() );
++	// The object of a refused save may have no physics body.
++	if ( Peek_Physical_Object() != NULL ) {
++		COMBAT_SCENE->Remove_From_Dirty_Cull_List( Peek_Physical_Object() );
++	}
+ }
+ 
+ /*
+--- a/combat/humanstate.cpp
++++ b/combat/humanstate.cpp
+@@ -423,6 +423,12 @@
+ 		return;
+ 	}
+ 
++	// A soldier of a refused save may leave his vehicle or stop burning
++	// without a body.
++	if ( HumanPhys == NULL ) {
++		return;
++	}
++
+ //	Debug_Say(( "%p Set State %d, %x from %d\n", this, state, sub_state, State ));
+ 	State = state;
+ 	SubState = sub_state;
+--- a/combat/physicalgameobj.h
++++ b/combat/physicalgameobj.h
+@@ -146,7 +146,8 @@
+ 	float					Get_Facing(void) const;
+ 
+ 	// Display
+-	WWINLINE RenderObjClass	*	Peek_Model( void ) { return Peek_Physical_Object()->Peek_Model(); }
++	// Objects of a refused save are cleared away without a body.
++	WWINLINE RenderObjClass	*	Peek_Model( void ) { return PhysObj != NULL ? PhysObj->Peek_Model() : NULL; }
+ 
+ 	AnimControlClass*	Get_Anim_Control( void );
+ 	void					Set_Anim_Control( AnimControlClass * anim_control );
+--- a/combat/scriptablegameobj.cpp
++++ b/combat/scriptablegameobj.cpp
+@@ -324,7 +324,8 @@
+ */
+ ScriptableGameObj::ScriptableGameObj( void ) :
+ 	ReferenceableGameObj( this ),
+-	ObserverCreatedPending( false )
++	ObserverCreatedPending( false ),
++	LoadRefused( false )
+ {
+ }
+ 
+@@ -433,7 +434,9 @@
+ void	ScriptableGameObj::Set_Delete_Pending( void )
+ {
+ 	if ( !Is_Delete_Pending() ) {
+-		if ( CombatManager::Are_Observers_Active() ) {
++		// Scripts of a refused save find objects that were never fully restored,
++		// so clearing that level is not an event for them.
++		if ( CombatManager::Are_Observers_Active() && !LoadRefused ) {
+ 			const GameObjObserverList & observer_list = Get_Observers();
+ 			for( int index = 0; index < observer_list.Count(); index++ ) {
+ 				observer_list[ index ]->Destroyed( this );
+@@ -675,6 +678,7 @@
+ void ScriptableGameObj::On_Post_Load_Discarded( void )
+ {
+ 	BaseGameObj::On_Post_Load_Discarded();
++	LoadRefused = true;
+ 
+ 	GameObjObserverList & observer_list = (GameObjObserverList &)Get_Observers();
+ 	for( int index = 0; index < observer_list.Count(); index++ ) {
+--- a/combat/scriptablegameobj.h
++++ b/combat/scriptablegameobj.h
+@@ -173,6 +173,7 @@
+ 
+ protected:
+ 	bool															ObserverCreatedPending;
++	bool															LoadRefused;	// set when the save it came from was refused
+ 	GameObjObserverList										Observers;
+ 	DynamicVectorClass<GameObjObserverTimerClass *>	ObserverTimerList;
+ 	DynamicVectorClass<GameObjCustomTimerClass *>	CustomTimerList;
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -362,7 +362,7 @@
+ SoldierGameObj::~SoldierGameObj()
+ {
+ 	if ( HealingEffect != NULL ) {
+-		Peek_Human_Phys()->Remove_Effect_From_Me( HealingEffect );
++		if (Peek_Physical_Object() != NULL) Peek_Human_Phys()->Remove_Effect_From_Me( HealingEffect );
+ 		REF_PTR_RELEASE( HealingEffect );
+ 	}
+ 
+@@ -380,13 +380,13 @@
+ 	Set_Weapon_Model( NULL );
+ 
+ 	if ( BackWeaponRenderModel != NULL ) {
+-		Peek_Model()->Remove_Sub_Object(BackWeaponRenderModel);
++		if (Peek_Model() != NULL) Peek_Model()->Remove_Sub_Object(BackWeaponRenderModel);
+ 		BackWeaponRenderModel->Release_Ref();
+ 		BackWeaponRenderModel = NULL;
+ 	}
+ 
+ 	if ( BackFlagRenderModel != NULL ) {
+-		Peek_Model()->Remove_Sub_Object(BackFlagRenderModel);
++		if (Peek_Model() != NULL) Peek_Model()->Remove_Sub_Object(BackFlagRenderModel);
+ 		BackFlagRenderModel->Release_Ref();
+ 		BackFlagRenderModel = NULL;
+ 	}
+@@ -4244,7 +4244,7 @@
+ //------------------------------------------------------------------------------------
+ void	SoldierGameObj::Exit_Vehicle( void ) 
+ {
+-	if ( this == COMBAT_STAR && Vehicle  != NULL ) {
++	if ( this == COMBAT_STAR && Vehicle  != NULL && Vehicle->Peek_Physical_Object() != NULL ) {
+ 		Vector3 pos;
+ 		Vehicle->Get_Position( &pos );
+ 		int ammo = 0;
+@@ -4263,6 +4263,9 @@
+ {
+ 	Vehicle = NULL;
+ 	HumanState.Set_State( HumanStateClass::UPRIGHT );
++	if ( Peek_Physical_Object() == NULL ) {
++		return;
++	}
+ 
+ 	Vector3 extent = Peek_Human_Phys()->Get_Collision_Box().Extent;
+ 	float width = MAX( extent.X, extent.Y ) * 1.1f;
+@@ -4731,7 +4734,7 @@
+ 
+ 		// remove all subobjs from the bones used
+ 		for ( int emitter = 0; emitter < NUM_SPECIAL_DAMAGE_EMITTERS; emitter++ ) {
+-			if ( _SpecialDamageEmitters[emitter].Mode == SpecialDamageMode ) {
++			if ( _SpecialDamageEmitters[emitter].Mode == SpecialDamageMode && Peek_Model() != NULL ) {
+ 				int bone = Peek_Model()->Get_Bone_Index( _SpecialDamageEmitters[emitter].BoneName );
+ 				int sub_count = Peek_Model()->Get_Num_Sub_Objects_On_Bone( bone );
+ 				while ( --sub_count >= 0 ) {
+--- a/wwphys/pscene.cpp
++++ b/wwphys/pscene.cpp
+@@ -745,6 +745,8 @@
+ 		dynamic_proj = DynamicProjectorList.Peek_Head();
+ 	}
+ 
++	RejectedObjList.Reset_List();
++
+ 	Pathfinder->Reset_Sectors ();
+ }
+ 
+--- a/wwphys/pscene.h
++++ b/wwphys/pscene.h
+@@ -1248,6 +1248,7 @@
+ 	RefPhysListClass			ObjList;
+ 	RefPhysListClass			StaticObjList;
+ 	RefPhysListClass			StaticLightList;
++	RefPhysListClass			RejectedObjList;		// of a refused save: other objects may point to them
+ 	TexProjListClass			StaticProjectorList;
+ 	TexProjListClass			DynamicProjectorList;
+ 
+--- a/wwphys/pscene_saveload.cpp
++++ b/wwphys/pscene_saveload.cpp
+@@ -704,6 +704,8 @@
+ 			*/
+ 			if (obj != NULL) {
+ 				if (object_loaded) Internal_Add_Dynamic_Object(obj);
++				// Pointers to and in this object are only converted after loading.
++				else RejectedObjList.Add(obj);
+ 				obj->Release_Ref();
+ 			}
+ 

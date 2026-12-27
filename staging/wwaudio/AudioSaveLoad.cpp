@@ -70,7 +70,8 @@ enum
 	VARID_CAMERA_TM,
 	VARID_BACK_COLOR,
 	VARID_LOGICAL_LISTENER_GLOBAL_SCALE,
-	VARID_BACKGROUND_MUSIC_NAME
+	VARID_BACKGROUND_MUSIC_NAME,
+	VARID_NEXT_SOUND_ID
 };
 
 
@@ -219,6 +220,10 @@ DynamicAudioSaveLoadClass::Save (ChunkSaveClass &csave)
 
 			WRITE_MICRO_CHUNK				(csave, VARID_LOGICAL_LISTENER_GLOBAL_SCALE, global_scale);
 			WRITE_MICRO_CHUNK_WWSTRING (csave, VARID_BACKGROUND_MUSIC_NAME,			filename);			
+
+			// Optional: older saves lack it and older readers skip it.
+			uint32 next_sound_id	= SoundSceneObjClass::Get_Next_Available_ID ();
+			WRITE_MICRO_CHUNK				(csave, VARID_NEXT_SOUND_ID, next_sound_id);
 		csave.End_Chunk ();
 		
 		csave.Begin_Chunk (CHUNKID_DYNAMIC_SCENE);
@@ -282,6 +287,19 @@ DynamicAudioSaveLoadClass::Load (ChunkLoadClass &cload)
 							music_seen = true;
 							break;
 						}						
+
+						//
+						//	Keep new sounds clear of the IDs held by loaded scripts
+						//
+						case VARID_NEXT_SOUND_ID:
+						{
+							uint32 next_sound_id = 0;
+							if (cload.Cur_Micro_Chunk_Length() == sizeof(next_sound_id) &&
+								cload.Read(&next_sound_id, sizeof(next_sound_id)) == sizeof(next_sound_id)) {
+								SoundSceneObjClass::Reserve_IDs_Below (next_sound_id);
+							}
+							break;
+						}
 
 					}
 

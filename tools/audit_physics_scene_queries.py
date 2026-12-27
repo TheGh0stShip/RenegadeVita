@@ -44,6 +44,40 @@ SKIPPED_DIRS = ('port/patches', 'port/renderer/vita/dependency-patches')
 
 REGISTERED = (
     {
+        'path': 'port/developer/campaign_pilot.cpp',
+        'api': 'Cast_AABox',
+        'count': 1,
+        'kind': 'diagnostic',
+        'per_frame': True,
+        'flag': 'dev-campaign-pilot-v1.txt RVPL1',
+        'cadence': 'while the pilot searches a way past a gap in the path grid',
+    },
+    {
+        'path': 'port/developer/campaign_pilot.cpp',
+        'api': 'Cast_OBBox',
+        'count': 1,
+        'kind': 'diagnostic',
+        'per_frame': True,
+        'flag': 'dev-campaign-pilot-v1.txt RVPL1',
+        'cadence': 'while the pilot steers around an obstacle',
+        'note': ('Finds the object in the way of the player or the vehicle. '
+                 'Host and checkpoint builds only, and only while the '
+                 'diagnostic campaign pilot plays.'),
+    },
+    {
+        'path': 'port/developer/campaign_pilot.cpp',
+        'api': 'Cast_Ray',
+        'count': 10,
+        'kind': 'diagnostic',
+        'per_frame': True,
+        'flag': 'dev-campaign-pilot-v1.txt RVPL1',
+        'cadence': 'per target candidate while the pilot fights',
+        'note': ('Line of sight to an enemy or a piece of scenery (at most 16 rays a '
+                 'frame), to a control terminal and from a balcony; the ground at '
+                 'a teleport target; the open side of a lift. Host and checkpoint '
+                 'builds only, and only while the diagnostic campaign pilot plays.'),
+    },
+    {
         'path': 'port/platform/a31_gameplay_boundary.cpp',
         'api': 'Get_Vis_Table_For_Rendering',
         'count': 1,
@@ -56,6 +90,31 @@ REGISTERED = (
                  'for the same camera this frame: one StaticAABTreeCullClass::'
                  'Find_Vis_Tile (one AABox and one ray cast against the static '
                  'tree) plus a cached table fetch. Sampled; no per-frame cost.'),
+    },
+    {
+        'path': 'port/patches/wwaudio-a45-audible-buffers.patch',
+        'api': 'Collect_Objects',
+        'count': 1,
+        'kind': 'loading',
+        'per_frame': False,
+        'flag': None,
+        'cadence': 'once per level load, on the loading screen',
+        'note': ('SoundSceneClass::Collect_Audible_Buffers walks the sound '
+                 'scene, not the physics scene: the placed and the moving '
+                 'sounds around the start position, which the first audio '
+                 'update would collect itself.'),
+    },
+    {
+        'path': 'port/patches/wwphys-a39-settled-ray-end.patch',
+        'api': 'Cast_Ray',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'once per nested model that a settled sight or lamp ray meets',
+        'note': ('Refresh_Part_For_Ray in HLodClass::Cast_Ray: no new query. The '
+                 'ray that the original passes to every part goes on only to '
+                 'parts that are models themselves, to refresh their pose.'),
     },
 )
 

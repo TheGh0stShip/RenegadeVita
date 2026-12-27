@@ -1,0 +1,216 @@
+--- a/source/gxm.c
++++ b/source/gxm.c
+@@ -101,12 +101,17 @@
+ float *legacy_pool_end = NULL; // Address of the end of the GL1 immediate draw pipeline vertex pool
+ uint32_t vgl_framecount = 0; // Current frame number since application started
+ 
+-void *frame_purge_list[FRAME_PURGE_FREQ][FRAME_PURGE_LIST_SIZE]; // Purge list for internal elements
+-void *frame_rt_purge_list[FRAME_PURGE_FREQ][FRAME_PURGE_RENDERTARGETS_LIST_SIZE]; // Purge list for rendertargets
++void *frame_purge_list[FRAME_PURGE_LISTS][FRAME_PURGE_LIST_SIZE]; // Purge list for internal elements
++void *frame_rt_purge_list[FRAME_PURGE_LISTS][FRAME_PURGE_RENDERTARGETS_LIST_SIZE]; // Purge list for rendertargets
+ int frame_purge_idx = 0; // Index for currently populatable purge list
+ int frame_elem_purge_idx = 0; // Index for currently populatable purge list element
+ int frame_rt_purge_idx = 0; // Index for currently populatable purge list rendertarget
+-static int frame_purge_clean_idx = 1;
++static int frame_purge_clean_idx = FRAME_PURGE_LISTS - FRAME_PURGE_FREQ + 1; // Owned by the collector
++uint32_t frame_purge_dropped = 0;
++static uint32_t frame_purge_cycles_started = 0; // Owned by the drawing thread
++static uint32_t frame_purge_cycles_done = 0; // Owned by the collector
++static uint32_t frame_purge_late[FRAME_PURGE_FREQ + 1]; // Swaps by number of unfinished cycles
++static uint32_t frame_purge_most = 0; // Most elements marked in one frame
+ SceUID gc_mutex[2];
+ static int gc_thread_priority = 0x10000100;
+ static int gc_thread_affinity = 0;
+@@ -288,10 +293,8 @@
+ 			} else
+ 				break;
+ 		}
+-		frame_purge_clean_idx = (frame_purge_clean_idx + 1) % FRAME_PURGE_FREQ;
+-		frame_purge_idx = (frame_purge_idx + 1) % FRAME_PURGE_FREQ;
+-		frame_elem_purge_idx = 0;
+-		frame_rt_purge_idx = 0;
++		frame_purge_clean_idx = (frame_purge_clean_idx + 1) % FRAME_PURGE_LISTS;
++		__atomic_store_n(&frame_purge_cycles_done, frame_purge_cycles_done + 1, __ATOMIC_RELAXED);
+ #ifndef HAVE_SINGLE_THREADED_GC
+ 		sceKernelSignalSema(gc_mutex[1], 1);
+ 	}
+@@ -301,6 +304,39 @@
+ #endif
+ }
+ 
++// Only the drawing thread moves the list it writes to. The collector used to do
++// this at the end of its cycle: a cycle that ran late then left the elements of
++// several frames in one list, and that list was freed without waiting for the
++// GPU. At most FRAME_PURGE_FREQ cycles can be unfinished here, so cycle n, which
++// frees the list of frame n - FRAME_PURGE_FREQ, never meets the open list.
++void vgl_purge_next_frame(void) {
++#ifndef HAVE_SINGLE_THREADED_GC
++	frame_purge_late[frame_purge_cycles_started - __atomic_load_n(&frame_purge_cycles_done, __ATOMIC_RELAXED)]++;
++	sceKernelWaitSema(gc_mutex[1], 1, NULL);
++#endif
++	if (frame_elem_purge_idx > frame_purge_most)
++		frame_purge_most = frame_elem_purge_idx;
++	frame_purge_idx = (frame_purge_idx + 1) % FRAME_PURGE_LISTS;
++	frame_elem_purge_idx = 0;
++	frame_rt_purge_idx = 0;
++	frame_purge_cycles_started++;
++#ifdef HAVE_SINGLE_THREADED_GC
++	garbage_collector(0, NULL);
++#else
++	sceKernelSignalSema(gc_mutex[0], 1);
++#endif
++}
++
++// Renegade platform extension: swaps, most elements marked in one
++// frame, elements dropped, then swaps by number of unfinished cycles.
++uint32_t vglRenegadeGetPurgeStats(uint32_t *out, uint32_t max_count) {
++	const uint32_t head[3] = {frame_purge_cycles_started, frame_purge_most, frame_purge_dropped};
++	uint32_t count = 0;
++	for (; count < max_count && count < 3 + FRAME_PURGE_FREQ + 1; count++)
++		out[count] = count < 3 ? head[count] : frame_purge_late[count - 3];
++	return count;
++}
++
+ GLboolean start_shader_compiler(void) {
+ 	shark_set_allocators(vglMalloc, vglFree);
+ 	is_shark_online = shark_init(NULL) >= 0;
+@@ -946,12 +982,7 @@
+ 	}
+ 
+ 	// Starting garbage collector job
+-#ifdef HAVE_SINGLE_THREADED_GC
+-	garbage_collector(0, NULL);
+-#else
+-	sceKernelWaitSema(gc_mutex[1], 1, NULL);
+-	sceKernelSignalSema(gc_mutex[0], 1);
+-#endif
++	vgl_purge_next_frame();
+ }
+ 
+ void glFinish(void) {
+--- a/source/shared.h
++++ b/source/shared.h
+@@ -47,6 +47,7 @@
+ #define FRAME_PURGE_LIST_SIZE 16384 // Number of elements a single frame can hold
+ #define FRAME_PURGE_RENDERTARGETS_LIST_SIZE 128 // Number of rendertargets a single frame can hold
+ #define FRAME_PURGE_FREQ 4 // Frequency in frames for garbage collection
++#define FRAME_PURGE_LISTS (FRAME_PURGE_FREQ * 2) // Lists in the ring: FRAME_PURGE_FREQ frames of age plus FRAME_PURGE_FREQ cycles the collector may be late
+ #define BUFFERS_NUM 256 // Maximum amount of framebuffers objects usable
+ #ifdef HAVE_HIGH_FFP_TEXUNITS
+ #define FFP_VERTEX_ATTRIBS_NUM 9 // Number of attributes used in ffp shaders
+--- a/source/utils/gpu_utils.c
++++ b/source/utils/gpu_utils.c
+@@ -159,11 +159,8 @@
+ 	if (unsafe_allocator_counter == 1) {
+ 		glFinish();
+ 	}
+-#if defined(HAVE_SINGLE_THREADED_GC) && !defined(HAVE_PTHREAD)
+-	garbage_collector(0, NULL);
+-#else
+-	sceKernelWaitSema(gc_mutex[1], 1, NULL);
+-	sceKernelSignalSema(gc_mutex[0], 1);
++	vgl_purge_next_frame();
++#if !defined(HAVE_SINGLE_THREADED_GC) || defined(HAVE_PTHREAD)
+ 	sceKernelDelayThread(1000000);
+ #endif
+ 
+@@ -185,11 +182,8 @@
+ 		// Ideally we'd want glFinish here, but this would cause a circular dependency if the allocation failing is related to a depthstencil surface allocation
+ 		sceGxmFinish(gxm_context);
+ 	}
+-#if defined(HAVE_SINGLE_THREADED_GC) && !defined(HAVE_PTHREAD)
+-	garbage_collector(0, NULL);
+-#else
+-	sceKernelWaitSema(gc_mutex[1], 1, NULL);
+-	sceKernelSignalSema(gc_mutex[0], 1);
++	vgl_purge_next_frame();
++#if !defined(HAVE_SINGLE_THREADED_GC) || defined(HAVE_PTHREAD)
+ 	sceKernelDelayThread(1000000);
+ #endif
+ 
+--- a/source/utils/mem_utils.h
++++ b/source/utils/mem_utils.h
+@@ -44,22 +44,32 @@
+ #endif
+ 
+ // Garbage collector related stuffs
+-extern void *frame_purge_list[FRAME_PURGE_FREQ][FRAME_PURGE_LIST_SIZE]; // Purge list for internal elements
+-extern void *frame_rt_purge_list[FRAME_PURGE_FREQ][FRAME_PURGE_RENDERTARGETS_LIST_SIZE]; // Purge list for rendertargets
++extern void *frame_purge_list[FRAME_PURGE_LISTS][FRAME_PURGE_LIST_SIZE]; // Purge list for internal elements
++extern void *frame_rt_purge_list[FRAME_PURGE_LISTS][FRAME_PURGE_RENDERTARGETS_LIST_SIZE]; // Purge list for rendertargets
+ extern int frame_purge_idx; // Index for currently populatable purge list
+ extern int frame_elem_purge_idx; // Index for currently populatable purge list element
+ extern int frame_rt_purge_idx; // Index for currently populatable purge list rendertarget
+ 
+-// Macro to mark a pointer or a rendertarget as dirty for garbage collection
+-#ifdef DEBUG_GC
+-#define mark_as_dirty(x) \
+-	if (frame_elem_purge_idx >= FRAME_PURGE_LIST_SIZE) { \
+-		vgl_log("%s:%d Garbage collector overflow. Consider increasing FRAME_PURGE_LIST_SIZE.\n", __FILE__, __LINE__); \
+-	} \
+-	frame_purge_list[frame_purge_idx][frame_elem_purge_idx++] = x
+-#else
+-#define mark_as_dirty(x) frame_purge_list[frame_purge_idx][frame_elem_purge_idx++] = x
+-#endif
++extern uint32_t frame_purge_dropped; // Elements that found their list full
++
++void vgl_purge_next_frame(void); // Closes the list of the ending frame and starts one collector cycle
++
++// Functions to mark a pointer or a rendertarget as dirty for garbage collection.
++// The lists belong to the drawing thread until vgl_purge_next_frame hands them
++// over. An element that does not fit is never freed: writing past the end would
++// place it in the list of another frame and free it while the GPU can read it.
++static inline __attribute__((always_inline)) void mark_as_dirty(void *x) {
++	if (frame_elem_purge_idx < FRAME_PURGE_LIST_SIZE)
++		frame_purge_list[frame_purge_idx][frame_elem_purge_idx++] = x;
++	else
++		frame_purge_dropped++;
++}
++static inline __attribute__((always_inline)) void _mark_rt_as_dirty(void *x) {
++	if (frame_rt_purge_idx < FRAME_PURGE_RENDERTARGETS_LIST_SIZE)
++		frame_rt_purge_list[frame_purge_idx][frame_rt_purge_idx++] = x;
++	else
++		frame_purge_dropped++;
++}
+ #ifdef HAVE_SHARED_RENDERTARGETS
+ typedef struct {
+ 	SceGxmRenderTarget *rt;
+@@ -72,26 +82,9 @@
+ #endif
+ } render_target;
+ void __mark_rt_as_dirty(render_target *rt);
+-#ifdef DEBUG_GC
+-#define _mark_rt_as_dirty(x) \
+-	if (frame_rt_purge_idx >= FRAME_PURGE_RENDERTARGETS_LIST_SIZE) { \
+-		vgl_log("%s:%d Garbage collector overflow. Consider increasing FRAME_PURGE_RENDERTARGETS_LIST_SIZE.\n", __FILE__, __LINE__); \
+-	} \
+-	frame_rt_purge_list[frame_purge_idx][frame_rt_purge_idx++] = x
+-#else
+-#define _mark_rt_as_dirty(x) frame_rt_purge_list[frame_purge_idx][frame_rt_purge_idx++] = x
+-#endif
+ #define mark_rt_as_dirty(x) __mark_rt_as_dirty((render_target *)x)
+ #else
+-#ifdef DEBUG_GC
+-#define mark_rt_as_dirty(x) \
+-	if (frame_rt_purge_idx >= FRAME_PURGE_RENDERTARGETS_LIST_SIZE) { \
+-		vgl_log("%s:%d Garbage collector overflow. Consider increasing FRAME_PURGE_RENDERTARGETS_LIST_SIZE.\n", __FILE__, __LINE__); \
+-	} \
+-	frame_rt_purge_list[frame_purge_idx][frame_rt_purge_idx++] = x
+-#else
+-#define mark_rt_as_dirty(x) frame_rt_purge_list[frame_purge_idx][frame_rt_purge_idx++] = x
+-#endif
++#define mark_rt_as_dirty(x) _mark_rt_as_dirty(x)
+ #endif
+ 
+ void vgl_mem_init(size_t size_ram, size_t size_cdram, size_t size_phycont, size_t size_cdlg);
+--- a/source/vgl.c
++++ b/source/vgl.c
+@@ -520,7 +520,7 @@
+ 	}
+ 
+ 	// Init purge lists
+-	for (int i = 0; i < FRAME_PURGE_FREQ; i++) {
++	for (int i = 0; i < FRAME_PURGE_LISTS; i++) {
+ 		frame_purge_list[i][0] = NULL;
+ 		frame_rt_purge_list[i][0] = NULL;
+ 	}

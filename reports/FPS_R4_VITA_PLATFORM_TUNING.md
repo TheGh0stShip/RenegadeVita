@@ -105,7 +105,11 @@ vitaGL/GXM sizing, thread placement or blocking Vita calls cost game-thread time
     overruns; circular peak, slice and overruns; and the CPU.
   - vitaGL internals are read through read-only `extern "C"` declarations. Their types are
     checked against the pinned source.
-- **Default-on:** telemetry only. **Flag-gated:** all sizing.
+- **Default-on:** telemetry, and since dev430 a smaller circular pool: `circ=16`. No console
+  log of dev420 to dev424 (M01, M02, M13, menus) used more than 0.41 MB of a slice beside the
+  immediate pool. This frees 16 MiB. The immediate pool stays at 4 MiB: nothing catches an
+  overrun there, and a count on the desktop gives M11 about 1.2 MB in its first frame.
+- **Flag-gated:** all other sizing.
 
 ## Runtime switch
 `ux0:data/renegade/user/config/vitagl-sizing-v1.flag` holds one line: `RVGX1`, then one or
@@ -114,7 +118,7 @@ more ` key=value` tokens, then `\n`.
 | Key | Size | Range | Default |
 | --- | --- | --- | --- |
 | `imm` | immediate pool, MiB | 1-16 | 4 |
-| `circ` | circular pool, MiB | 16-64 | 32 |
+| `circ` | circular pool, MiB | 16-64 | 16 |
 | `bufs` | display buffers | 2-3 | 3 |
 | `vdm` | VDM ring, KiB | 128-1024 | 128 |
 | `vtx` | vertex ring, KiB | 2048-8192 | 2048 |
@@ -160,9 +164,9 @@ Rules:
 1. **Run with no flag.**
    - Record `vitagl-effective` and `game-thread`. Expect affinity 00010000 and cpu=0.
    - Record the `vitagl-pools` series.
-   - If `immediate_overruns` is above 0, test `RVGX1 imm=8\n` and consider making it the
-     default.
-   - If `circular_overruns` is above 0, test `RVGX1 circ=48\n`.
+   - If `immediate_overruns` is above 0, test `RVGX1 imm=8 circ=32\n` and consider making it
+     the default.
+   - If `circular_overruns` is above 0, test `RVGX1 circ=32\n`, the size used up to dev424.
 2. **Compare `RVGX1 bufs=2\n` with the default.** Use frame p50/p95/p99, `Vita Swap
    Buffers` p50/p95 and `frame-vblank` missed vblanks.
 3. **Compare `RVGX1 vdm=512 vtx=4096 frag=1024 pb=32\n` with the default.** Adopt it only

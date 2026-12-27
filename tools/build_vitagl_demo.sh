@@ -14,6 +14,9 @@ projective_patch="$root/port/renderer/vita/dependency-patches/vitagl-projective-
 attribute_patch="$root/port/renderer/vita/dependency-patches/vitagl-attribute-invalidation.patch"
 records_patch="$root/port/renderer/vita/dependency-patches/vitagl-immediate-vertex-records.patch"
 program_cache_patch="$root/port/renderer/vita/dependency-patches/vitagl-ffp-program-cache.patch"
+program_set_patch="$root/port/renderer/vita/dependency-patches/vitagl-ffp-program-set.patch"
+purge_patch="$root/port/renderer/vita/dependency-patches/vitagl-purge-lists.patch"
+draw_state_patch="$root/port/renderer/vita/dependency-patches/vitagl-draw-state.patch"
 work="$root/build/deps/vitagl-demo"
 mkdir -p "$work"
 exec 9>"$work/build.lock"
@@ -36,7 +39,7 @@ fi
 # Command-line CFLAGS replace the upstream defaults and feature appends.
 # Keep these defines explicit. Do not inherit upstream global fast-math.
 flags='-g -Wl,-q -O3 -mtune=cortex-a9 -mfpu=neon -mfp16-format=ieee -Wno-incompatible-pointer-types -Wno-stringop-overflow -fno-math-errno -fno-trapping-math -DVGL_GIT_HASH=\"6e7fe40\" -Isource -DSKIP_ERROR_HANDLING -DSKIP_SPLASHSCREEN -DHAVE_SHADER_CACHE -DHAVE_VITA3K_SUPPORT -DDISABLE_HW_ETC1'
-identity=$( { sha256sum "$root/tools/build_vitagl_demo.sh" "$work/source.tar.gz" "$layout_patch" "$indexed_patch" "$upload_patch" "$dds_patch" "$projective_patch" "$attribute_patch" "$records_patch" "$program_cache_patch"; arm-vita-eabi-gcc --version; printf '%s\n' "$flags"; } | sha256sum | cut -d' ' -f1)
+identity=$( { sha256sum "$root/tools/build_vitagl_demo.sh" "$work/source.tar.gz" "$layout_patch" "$indexed_patch" "$upload_patch" "$dds_patch" "$projective_patch" "$attribute_patch" "$records_patch" "$program_cache_patch" "$program_set_patch" "$purge_patch" "$draw_state_patch"; arm-vita-eabi-gcc --version; printf '%s\n' "$flags"; } | sha256sum | cut -d' ' -f1)
 if [[ -f "$work/libvitaGL.a" && -f "$work/build.identity" &&
       $(cat "$work/build.identity") == "$identity" ]]; then
     printf 'Pinned demo vitaGL already built: %s\n' "$work/libvitaGL.a"
@@ -48,7 +51,10 @@ tar -xzf "$work/source.tar.gz" --strip-components=1 -C "$work/source" \
     "vitaGL-$revision/source/ffp.c" "vitaGL-$revision/source/textures.c" \
     "vitaGL-$revision/source/gxm.c" "vitaGL-$revision/source/shared.h" \
     "vitaGL-$revision/source/vgl.c" \
+    "vitaGL-$revision/source/utils/gpu_utils.c" "vitaGL-$revision/source/utils/mem_utils.h" \
     "vitaGL-$revision/source/shaders/ffp_v.h" "vitaGL-$revision/source/shaders/ffp_f.h"
+# Files the patches add are not in the archive; an earlier build may have left them.
+rm -f "$work/source/source/ffp_program_key.h" "$work/source/source/ffp_program_text.h"
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$layout_patch"
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$indexed_patch"
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$upload_patch"
@@ -57,11 +63,17 @@ patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$project
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$attribute_patch"
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$records_patch"
 patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$program_cache_patch"
-# The persistent FFP GXP cache directory is versioned by this digest of the
-# patched FFP shader generator and shader sources, so any patch that can
-# change generated FFP shader text invalidates previously compiled GXPs.
-ffp_cache_digest=$(cat "$work/source/source/ffp.c" "$work/source/source/shaders/ffp_v.h" \
-    "$work/source/source/shaders/ffp_f.h" "$work/source/source/shaders/texture_combiners/"*.h |
+patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$program_set_patch"
+patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$purge_patch"
+rm -f "$work/source/source/draw_state.h"
+patch --batch --fuzz=0 --no-backup-if-mismatch -d "$work/source" -p1 < "$draw_state_patch"
+# The persistent FFP GXP cache directory and the shipped program pack are
+# versioned by this digest of the program key, the text generator and the
+# shader sources: everything that decides the generated FFP shader text, and
+# nothing else, so unrelated ffp.c changes keep both valid.
+ffp_cache_digest=$(cat "$work/source/source/ffp_program_key.h" "$work/source/source/ffp_program_text.h" \
+    "$work/source/source/shaders/ffp_v.h" "$work/source/source/shaders/ffp_f.h" \
+    "$work/source/source/shaders/texture_combiners/"*.h |
     sha256sum | cut -c1-12)
 # The cache key hashes the exact compiled tree (pinned archive plus ordered
 # patches as applied above), the compiler identity and the flags, never paths.
@@ -71,7 +83,7 @@ if rv_depcache_enabled && rv_depcache_compute_key vitagl-demo \
         --source "$work/source.tar.gz" \
         --patch "$layout_patch" --patch "$indexed_patch" --patch "$upload_patch" --patch "$dds_patch" \
         --patch "$projective_patch" --patch "$attribute_patch" --patch "$records_patch" \
-        --patch "$program_cache_patch" \
+        --patch "$program_cache_patch" --patch "$program_set_patch" --patch "$purge_patch" --patch "$draw_state_patch" \
         --tree-exclude '*.o' --tree-exclude '*.a' --tree "compiled_tree=$work/source" \
         --value "sdk_root=$(realpath -e -- "$sdk")" --file "gcc_driver=$sdk/bin/arm-vita-eabi-gcc" \
         --file "sdk_version_info=$sdk/version_info.txt" \
@@ -98,8 +110,11 @@ fi
     printf 'attribute_invalidation=array_immediate_layout_transition_full_vertex_repatch\n'
     printf 'immediate_vertex_records=unlit_nonprojective_packed_append_same_stream_current_attributes_unchanged\n'
     printf 'ffp_program_cache=app_root_versioned_gxp_cache_validated_reads_loading_prewarm_telemetry\n'
+    printf 'ffp_program_set=pure_text_generator_canonical_keys_application_programs_hashed_lookup_patched_variant_memo_event_log\n'
+    printf 'purge_lists=drawing_thread_owned_ring_of_eight_bounded_lists_minimum_age_four_swaps\n'
+    printf 'draw_state=opt_in_skip_of_equal_programs_textures_and_streams_scene_start_forgets\n'
     printf 'ffp_cache_digest=%s\n' "$ffp_cache_digest"
-    sha256sum "$layout_patch" "$indexed_patch" "$upload_patch" "$dds_patch" "$projective_patch" "$attribute_patch" "$records_patch" "$program_cache_patch" "$work/source/source/ffp.c" "$work/source/source/textures.c" "$work/source/source/gxm.c" "$work/source/source/shared.h" "$work/source/source/vgl.c" "$work/source/source/shaders/ffp_v.h" "$work/source/source/shaders/ffp_f.h"
+    sha256sum "$layout_patch" "$indexed_patch" "$upload_patch" "$dds_patch" "$projective_patch" "$attribute_patch" "$records_patch" "$program_cache_patch" "$program_set_patch" "$purge_patch" "$draw_state_patch" "$work/source/source/ffp.c" "$work/source/source/ffp_program_key.h" "$work/source/source/ffp_program_text.h" "$work/source/source/textures.c" "$work/source/source/draw_state.h" "$work/source/source/gxm.c" "$work/source/source/shared.h" "$work/source/source/vgl.c" "$work/source/source/utils/gpu_utils.c" "$work/source/source/utils/mem_utils.h" "$work/source/source/shaders/ffp_v.h" "$work/source/source/shaders/ffp_f.h"
     sha256sum "$work/source.tar.gz" "$work/libvitaGL.a" "$work/source/source/vitaGL.h"
     arm-vita-eabi-gcc --version
 } > "$work/provenance.txt"

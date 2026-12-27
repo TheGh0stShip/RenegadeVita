@@ -62,9 +62,25 @@ class PortQueryAuditTests(unittest.TestCase):
         self.assertEqual(result['count_mismatch'], [])
         self.assertEqual(result['stale_registrations'], [])
         self.assertTrue(result['passed'])
-        self.assertEqual([(h['path'], h['api']) for h in result['hits']],
+        self.assertEqual(sorted((h['path'], h['api']) for h in result['hits']),
+                         [('port/developer/campaign_pilot.cpp', 'Cast_AABox')] +
+                         [('port/developer/campaign_pilot.cpp', 'Cast_OBBox')] +
+                         [('port/developer/campaign_pilot.cpp', 'Cast_Ray')] * 10 +
+                         [('port/patches/wwaudio-a45-audible-buffers.patch',
+                           'Collect_Objects')] +
+                         [('port/patches/wwphys-a39-settled-ray-end.patch',
+                           'Cast_Ray')] +
                          [('port/platform/a31_gameplay_boundary.cpp',
                            'Get_Vis_Table_For_Rendering')])
+
+    def test_campaign_pilot_queries_are_compiled_out_of_release_builds(self):
+        lines = [line.strip() for line in (ROOT / 'port/developer/campaign_pilot.cpp')
+                 .read_text(encoding='utf-8').splitlines()]
+        code = [line for line in lines if line and not line.startswith('//')]
+        self.assertEqual(code[:2], ['#include "campaign_pilot.h"',
+                                    '#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT || '
+                                    'defined(RENEGADE_HOST_ABI_TEST)'])
+        self.assertTrue(code[-1].startswith('#endif'))
 
     def test_registered_census_query_stays_sampled_and_bounded(self):
         source = BOUNDARY.read_text(encoding='utf-8')

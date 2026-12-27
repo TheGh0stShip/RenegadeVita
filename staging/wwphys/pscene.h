@@ -565,6 +565,17 @@ public:
 	bool Contains(PhysClass * obj);
 
 	RefPhysListIterator	Get_Dynamic_Object_Iterator(void);
+	// Number of objects the last Pre_Render_Processing put in its visible lists.
+	void							Count_Visible_Objects(unsigned & statics,unsigned & ws_meshes,unsigned & dynamics)
+	{
+		RefPhysListClass * lists[3] = { &VisibleStaticObjectList, &VisibleWSMeshList, &VisibleDynamicObjectList };
+		unsigned * counts[3] = { &statics, &ws_meshes, &dynamics };
+		for (int i=0; i<3; i++) {
+			RefPhysListIterator it(lists[i]);
+			*counts[i] = 0;
+			for (it.First(); !it.Is_Done(); it.Next()) ++*counts[i];
+		}
+	}
 	RefPhysListIterator	Get_Static_Object_Iterator(void);
 	RefPhysListIterator	Get_Static_Anim_Object_Iterator(void);
 	RefPhysListIterator	Get_Static_Light_Iterator(void);
@@ -1237,6 +1248,7 @@ protected:
 	RefPhysListClass			ObjList;
 	RefPhysListClass			StaticObjList;
 	RefPhysListClass			StaticLightList;
+	RefPhysListClass			RejectedObjList;		// of a refused save: other objects may point to them
 	TexProjListClass			StaticProjectorList;
 	TexProjListClass			DynamicProjectorList;
 

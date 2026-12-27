@@ -1,0 +1,83 @@
+--- a/wwaudio/SoundBuffer.cpp
++++ b/wwaudio/SoundBuffer.cpp
+@@ -63,6 +63,11 @@
+ 
+ static DynamicVectorClass<FileMappingClass> MappingList;
+ 
++// Playing time of a sound whose file exists but could not be read. It is the
++// two seconds that dialogue already gives a line without a sound, so whoever
++// waits for the end of this sound continues instead of waiting forever.
++static const unsigned long UNREADABLE_SOUND_MS = 2000;
++
+ 
+ 
+ /////////////////////////////////////////////////////////////////////////////////
+@@ -246,6 +251,9 @@
+ 		m_Buffer = data;
+ 		m_Length = retval ? length : 0;
+ 		Determine_Stats (m_Buffer, m_Length);
++		if (!retval) {
++			m_Duration = UNREADABLE_SOUND_MS;
++		}
+ #if defined(RENEGADE_VITA_FRAME_PROFILE)
+ 		timing.Mark(RenegadeSoundLoadProfile::Publish);
+ #endif
+@@ -397,6 +405,9 @@
+ 		Set_Filename (file.File_Name ());
+ 		m_Length = complete ? length : 0;
+ 		Determine_Stats (complete ? buffer : NULL, complete ? header : 0);
++		if (!complete) {
++			m_Duration = UNREADABLE_SOUND_MS;
++		}
+ 	}
+ 
+ 	// Close the file if necessary
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -747,12 +747,12 @@
+ 	sound_buffer->Set_Filename (string_id);
+ 	WWASSERT (success);
+ 
+-	// If we were successful in creating the sound buffer, then
+-	// try to cache it as well, otherwise free the buffer and return NULL.
++	// If we were successful in creating the sound buffer, then try to cache it
++	// as well. A buffer that could not be read is silent but has a playing
++	// time, so its sound still ends. It is not cached: the next sound with
++	// this file reads again.
+ 	if (success && (string_id != NULL)) {
+ 		Cache_Buffer (sound_buffer, string_id, source);
+-	} else if (success == false) {
+-		REF_PTR_RELEASE (sound_buffer);
+ 	}
+ 
+ 	// Return a pointer to the new sound buffer
+--- a/wwaudio/sound2dhandle.cpp
++++ b/wwaudio/sound2dhandle.cpp
+@@ -285,6 +285,12 @@
+ {
+ 	if (SampleHandle != (HSAMPLE)INVALID_MILES_HANDLE) {
+ 		::AIL_sample_ms_position (SampleHandle, len, pos);
++
++		// As for 3D samples: a voice that could not open its data has no
++		// length, but the sound still has to end when its data would have.
++		if (len != NULL && *len == 0 && Buffer != NULL) {
++			*len = static_cast<S32>(Buffer->Get_Duration ());
++		}
+ 	}
+ 
+ 	return ;
+--- a/wwaudio/soundstreamhandle.cpp
++++ b/wwaudio/soundstreamhandle.cpp
+@@ -279,6 +279,12 @@
+ {
+ 	if (StreamHandle != (HSTREAM)INVALID_MILES_HANDLE) {
+ 		::AIL_stream_ms_position (StreamHandle, len, pos);
++
++		// As for 3D samples: a stream that could not be opened has no
++		// length, but the sound still has to end when its data would have.
++		if (len != NULL && *len == 0 && Buffer != NULL) {
++			*len = static_cast<S32>(Buffer->Get_Duration ());
++		}
+ 	}
+ 
+ 	return ;

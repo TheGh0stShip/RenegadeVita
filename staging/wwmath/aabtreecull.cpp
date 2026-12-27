@@ -42,6 +42,7 @@
 #include "sphere.h"
 #include "colmath.h"
 #include "colmathinlines.h"
+#include "renegade_box_faces.h"
 
 
 
@@ -216,6 +217,24 @@ void AABTreeCullSystemClass::Collect_Objects(const AABoxClass & box)
 void AABTreeCullSystemClass::Collect_Objects(const OBBoxClass & box)
 {
 	Collect_Objects_Recursive(RootNode,box);
+}
+
+void AABTreeCullSystemClass::Collect_Objects_Near(const OBBoxClass & box)
+{
+	const RenegadeBoxFaces faces(box);
+	const auto visit = [&](const auto & descend,AABTreeNodeClass * node) -> void {
+		if (faces.Apart(node->Box)) {
+			NODE_REJECTED();
+			return;
+		}
+		NODE_ACCEPTED();
+		for (CullableClass * obj = get_first_object(node); obj != NULL; obj = get_next_object(obj)) {
+			if (!faces.Apart(obj->Get_Cull_Box())) Add_To_Collection(obj);
+		}
+		if (node->Back) descend(descend,node->Back);
+		if (node->Front) descend(descend,node->Front);
+	};
+	visit(visit,RootNode);
 }
 
 void AABTreeCullSystemClass::Collect_Objects(const FrustumClass & frustum)

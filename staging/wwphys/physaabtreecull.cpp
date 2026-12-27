@@ -83,6 +83,30 @@ bool PhysAABTreeCullClass::Verify(StringClass & error_report)
 }
 
 
+/*
+** A ray whose answer is known has no use for a plain mesh. A model with parts still sees it,
+** to bring its pose up to date.
+*/
+static inline bool Has_Pose(PhysClass * obj)
+{
+	RenderObjClass * model = obj->Peek_Model();
+	return model != NULL && model->Class_ID() != RenderObjClass::CLASSID_MESH;
+}
+
+
+/*
+** Whether the ray reaches the first box before the second. Only the order of the search
+** depends on it.
+*/
+static inline bool Is_Nearer(const AABoxClass & first,const AABoxClass & second,const Vector3 & dir)
+{
+	const Vector3 center = first.Center - second.Center;
+	const Vector3 extent = first.Extent - second.Extent;
+	return Vector3::Dot_Product(center,dir) < WWMath::Fabs(dir.X)*extent.X +
+				WWMath::Fabs(dir.Y)*extent.Y + WWMath::Fabs(dir.Z)*extent.Z;
+}
+
+
 bool PhysAABTreeCullClass::Cast_Ray_Recursive
 (
 	AABTreeNodeClass *				node,
@@ -93,7 +117,7 @@ bool PhysAABTreeCullClass::Cast_Ray_Recursive
 	** Cull the collision test against the bounding volume of this node
 	** If it is culled, stop descending the tree.
 	*/
-	if (raytest.Cull(node->Box)) {
+	if (raytest.NearestFirst ? raytest.Cull_Box(node->Box) : raytest.Cull(node->Box)) {
 		return false;
 	}
 
@@ -105,12 +129,36 @@ bool PhysAABTreeCullClass::Cast_Ray_Recursive
 		PhysClass * obj = get_first_object(node);
 		while (obj) {
 			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),raytest.CollisionGroup) && 
-					!obj->Is_Ignore_Me()) 
+					!obj->Is_Ignore_Me() &&
+					(!raytest.Is_Enough() || Has_Pose(obj))) 
 			{
 				res |= obj->Cast_Ray(raytest);
 			}
 			obj = get_next_object(obj);
 		}
+	}
+
+	/*
+	** The original searches the back first and keeps the first of several hits at the same
+	** distance. When the front comes first here, a hit of the back at the same distance still
+	** has to win: the back is searched up to the next larger fraction.
+	*/
+	if (	raytest.NearestFirst && node->Back && node->Front &&
+			Is_Nearer(node->Front->Box,node->Back->Box,raytest.Ray.Get_Dir())	)
+	{
+		const float before = raytest.Result->Fraction;
+		res = res | Cast_Ray_Recursive(node->Front,raytest);
+		const float nearest = raytest.Result->Fraction;
+		if (nearest < before) {
+			const float limit = nextafterf(nearest,1.0f);
+			raytest.Result->Fraction = limit;
+			res = res | Cast_Ray_Recursive(node->Back,raytest);
+			if (raytest.Result->Fraction == limit) {
+				raytest.Result->Fraction = nearest;
+			}
+			return res;
+		}
+		return res | Cast_Ray_Recursive(node->Back,raytest);
 	}
 
 	/*

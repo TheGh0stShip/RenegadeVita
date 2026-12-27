@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5ebc3d1098301046a2c65f3ee321c60d4ceb358721ee90c54a09e2d55293ffb8",
-  "patch_count": 721,
+  "stage_script_sha256": "ebd9040664fcf901992d077fdd06a22ecfdfdb9ca605ddf09575b7dea552f7f1",
+  "patch_count": 820,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -143,6 +143,11 @@
       "path": "port/patches/wwtranslatedb-a36-load-admission.patch",
       "stage_directory": "wwtranslatedb",
       "sha256": "4edfd782d4e17c4e4708dd2c46a76c3e9b992d447fa3655cc571eb94adb13d92"
+    },
+    {
+      "path": "port/patches/wwtranslatedb-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "513d6a9cc40025c5bddd8bf3547cca2f1ae3c40bddaaa25c92bf61955fb54132"
     },
     {
       "path": "port/patches/ww3d2-a22-gcc15.patch",
@@ -325,6 +330,16 @@
       "sha256": "660d88c54f57a2a65f6ddfa9344794a9582c46d78fd6fe9ded289dd9a37dbe65"
     },
     {
+      "path": "port/patches/combat-a39-lightning-phase-range.patch",
+      "stage_directory": "combat",
+      "sha256": "4eea175329a0093e07d54a9f2f7aaaa9a5ae4bb13fd0c919c49118da06cb4424"
+    },
+    {
+      "path": "port/patches/combat-a39-lightning-branch-delete.patch",
+      "stage_directory": "combat",
+      "sha256": "7f4ba9f4b9a52186ec9af3ac177da6e85174dc7bfe3ce3cd81dbdbc20f8e8158"
+    },
+    {
       "path": "port/patches/combat-a31-hud-gcc15.patch",
       "stage_directory": "combat",
       "sha256": "ad25bba5c53f94006003d67709c2a21b6a55cd784d4395e4e66df52bb997ebbe"
@@ -432,12 +447,12 @@
     {
       "path": "port/patches/combat-a35-weaponview-reload-latch.patch",
       "stage_directory": "combat",
-      "sha256": "229943dbeded38136b34fcb014f0f6d1eee70207dfff1b2369b3fe8d9317b38e"
+      "sha256": "242df11d87ca0618fc9b1d8b08b90a832a0ce91703fd5497746b323ffff5a2bc"
     },
     {
       "path": "port/patches/combat-a35-m00-ui-hud-subtitles.patch",
       "stage_directory": "combat",
-      "sha256": "2c579197f02c024e178a1e4c40f2e81df951d2782e6a198a384c48f509720907"
+      "sha256": "11aa271342a72c21f03b493b34f770a2b039870e535fa1bbe595b4aaa6873c46"
     },
     {
       "path": "port/patches/combat-a35-vita-hud-presentation-boundary.patch",
@@ -2015,6 +2030,11 @@
       "sha256": "64517e68670ffba2266189d2dc979dea25c87d8b49c475c80526d82fdc3361ba"
     },
     {
+      "path": "port/patches/wwmath-a39-slerp-short-path.patch",
+      "stage_directory": "",
+      "sha256": "4efde5bb2eb2091051c787d50478d18f702629e097dbb0bade6e05d8aa95ed7a"
+    },
+    {
       "path": "port/patches/ww3d2-a36-sorting-depth-sort-and-runs.patch",
       "stage_directory": "ww3d2",
       "sha256": "0bfc987809d41e001e72b4c744ec38086c7d5920e5186b0de77907187557cf4a"
@@ -2767,7 +2787,7 @@
     {
       "path": "port/patches/wwsaveload-a36-definition-admission.patch",
       "stage_directory": "wwsaveload",
-      "sha256": "7eff57729c5200a091649928739b855a9557e0afcc8d43f546e33904b1c16c23"
+      "sha256": "e6107a8eda58201cd96fa067775023631262e3a8a0cf5840475be1d3532e2a2c"
     },
     {
       "path": "port/patches/combat-a36-definition-hierarchy-load-status.patch",
@@ -3065,6 +3085,11 @@
       "sha256": "5a443ebf6a3eb814d1e19af9afe44985ea9958b82bf3e026425cb86ce04a9d2f"
     },
     {
+      "path": "port/patches/combat-a37-radar-hud-coordinate-range.patch",
+      "stage_directory": "combat",
+      "sha256": "78cfa5a36669075247d36707b4db6743ea1bc12a86094eb69b716e00df70b715"
+    },
+    {
       "path": "port/patches/combat-a38-objective-early-status.patch",
       "stage_directory": "combat",
       "sha256": "697034527aad683cfdb2562f65ab1f9f5962967fae75e7b3a7a615e6753ce7cc"
@@ -3300,9 +3325,44 @@
       "sha256": "46b483fd0b0fe756861fd55e0cbfdfe883c83837397717bfa913cd9980c5b420"
     },
     {
+      "path": "port/patches/combat-a35-turret-camera-setting.patch",
+      "stage_directory": "combat",
+      "sha256": "48cbca004136a24c121d242c91ce9bcd8ee67c93badf34cc5556280f86c0c86a"
+    },
+    {
+      "path": "port/patches/combat-a45-tutorial-captions.patch",
+      "stage_directory": "combat",
+      "sha256": "255da5cd403e5bd289d8f79e05d221f717cac993304227cb0c886765706744e5"
+    },
+    {
+      "path": "port/patches/combat-a45-help-text-reading-time.patch",
+      "stage_directory": "combat",
+      "sha256": "a08ba7bbb7e860050ed4ad6a3ec8b81bc000dd0f3806b0d1bbbd04a6a519cf8a"
+    },
+    {
+      "path": "port/patches/scripts-a45-tutorial-lessons.patch",
+      "stage_directory": "scripts",
+      "sha256": "c95154d7fecd7d95182fff3dfa919e204570564c0eeece637174aa1cdfcc46c1"
+    },
+    {
+      "path": "port/patches/commando-a45-help-screen-pad-controls.patch",
+      "stage_directory": "commando",
+      "sha256": "6a43c48b1f06d165716b777a530ddb1c73b6947435863f96a9fe9bc61a2a7007"
+    },
+    {
+      "path": "port/patches/combat-a45-viseme-sentence-end.patch",
+      "stage_directory": "combat",
+      "sha256": "9353768a58fe999bf64e081f6f19939bb2875b5ed1ed753bb2b3f075773c1027"
+    },
+    {
       "path": "port/patches/combat-tut1-pathfind-cost.patch",
       "stage_directory": "combat",
-      "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266"
+      "sha256": "569a0e6c40aa3775552aa8daba83be49b4e0489e5f853d88c287ee186392738e"
+    },
+    {
+      "path": "port/patches/combat-a36-weather-draw-timing.patch",
+      "stage_directory": "combat",
+      "sha256": "38def635dea269f856faa54ef50f0489215a4565616a02378d387e2f0731e835"
     },
     {
       "path": "port/patches/combat-tut1-script-cost-scopes.patch",
@@ -3317,7 +3377,7 @@
     {
       "path": "port/patches/combat-tut1-hud-target-name-temp.patch",
       "stage_directory": "combat",
-      "sha256": "58a420baee7123ddfb65001a459594ee77028bf24ee99b109daf68344c523ab7"
+      "sha256": "f4f600769d89f79335f1ea8e40b243eb9beeb0ae8a42ab104492b244a232ff44"
     },
     {
       "path": "port/patches/combat-tut1-bench-camera.patch",
@@ -3495,6 +3555,26 @@
       "sha256": "6730b4e63d985b36da60e4725af45b83675409509aff90e4e4e7b68b644a3023"
     },
     {
+      "path": "port/patches/wwaudio-a45-release-on-game-thread.patch",
+      "stage_directory": "",
+      "sha256": "86d569f2aae7637fbc84ca74322f8f77fdcdc3adcb5d523af2c66cfff785326f"
+    },
+    {
+      "path": "port/patches/wwaudio-a45-unplayable-sound-ends.patch",
+      "stage_directory": "",
+      "sha256": "dedf26c3f1969cb3e9274852333348f31a6aee3840272477cb8e6c2932667aea"
+    },
+    {
+      "path": "port/patches/wwaudio-a45-audible-buffers.patch",
+      "stage_directory": "",
+      "sha256": "ac3ee95d19f0c9d7e735b13a2bccb75ca418a66b2fd3f317ac8bcdb2793d2a8e"
+    },
+    {
+      "path": "port/patches/combat-a45-active-script-access.patch",
+      "stage_directory": "",
+      "sha256": "3acffa9e2df36abeaa07808f0b0e4864800d4cc0736293d3165ad846a44b0cf4"
+    },
+    {
       "path": "port/patches/combat-a35-vehicle-sound-reference.patch",
       "stage_directory": "",
       "sha256": "b9089682a04dc78b82cd1983159fe1625fb987c05b8ae1f1611d5bd5d704e177"
@@ -3528,6 +3608,36 @@
       "path": "port/patches/wwui-a35-short-wchar-callers.patch",
       "stage_directory": "wwui",
       "sha256": "e1cafff73ee030b0cf6e0aed8671c5a3cd59b31cce2c4da9e440e7ae37133b81"
+    },
+    {
+      "path": "port/patches/wwui-a35-controller-dialog-controls.patch",
+      "stage_directory": "wwui",
+      "sha256": "11062b1e045b67a4478ba83ae7a6fb101d3f64a13be5e5cbdbfa963d094454e4"
+    },
+    {
+      "path": "port/patches/wwui-a35-binding-row-waiting-state.patch",
+      "stage_directory": "wwui",
+      "sha256": "072fdad3d4141bb0ea541f3cbd58cf0d1438130749ec18f9f2137f5bc4348910"
+    },
+    {
+      "path": "port/patches/wwui-a35-map-cloud-array-delete.patch",
+      "stage_directory": "wwui",
+      "sha256": "99088d87b47352ba8796d447c8b3c2f600925293f4304639b91c2746b6703934"
+    },
+    {
+      "path": "port/patches/wwui-a35-menu-entry-arrow-focus.patch",
+      "stage_directory": "wwui",
+      "sha256": "6787c089fed449142979038f39539144ccf2a6e5640b8cde8bf578a0eb828b68"
+    },
+    {
+      "path": "port/patches/commando-a35-control-profile-durability.patch",
+      "stage_directory": "commando",
+      "sha256": "87ace75b99e72c6688fd3e79ca1cab24fcc31fe75f3743c98d91b96bc1a4d9a5"
+    },
+    {
+      "path": "port/patches/commando-a35-control-profile-open-failure.patch",
+      "stage_directory": "commando",
+      "sha256": "55a7e17f81d56b9d9baf4f5329daba96a46a574d884b576c701a4fa65b86b25e"
     },
     {
       "path": "port/patches/commando-a35-client-bandwidth.patch",
@@ -3600,6 +3710,36 @@
       "sha256": "28f7ed3ef9555d751137b06abd40ed621420eaffc4b7a75b057eaad59deac8cb"
     },
     {
+      "path": "port/patches/wwphys-a35-long-step-contact.patch",
+      "stage_directory": "",
+      "sha256": "3c6de390f59be53133bc285fee71f4600d970efa5c3599696128ecdd7f0e193d"
+    },
+    {
+      "path": "port/patches/wwphys-a35-air-steering-step.patch",
+      "stage_directory": "",
+      "sha256": "9904cc6a690cf2b82a3a6d7963a74863053ed149f6b04ce86a9f58867dc6c9ac"
+    },
+    {
+      "path": "port/patches/wwmath-a35-touching-box-contact.patch",
+      "stage_directory": "",
+      "sha256": "50e93e237a02e0ba3bc0e035a658f82655ca506f50ea6d674aa1fe06009a1169"
+    },
+    {
+      "path": "port/patches/wwaudio-a39-saved-sound-ids.patch",
+      "stage_directory": "",
+      "sha256": "cf60308acbd41ac5a8d1aced393d5a9df6c680c6aab4523dc77e6231e99acd9d"
+    },
+    {
+      "path": "port/patches/combat-a39-save-signals-in-flight.patch",
+      "stage_directory": "",
+      "sha256": "cc9b05868f0b16e45c7062471f19d1f19f29b22626639a8b77b52d19933bf207"
+    },
+    {
+      "path": "port/patches/combat-a39-save-hidden-objects.patch",
+      "stage_directory": "",
+      "sha256": "b129b4cafe709b88d6a6647f5816b4d81088cda074a7e89f9e48ee3482f558b4"
+    },
+    {
       "path": "port/patches/ww3d2-a35-profile-named-load.patch",
       "stage_directory": "ww3d2",
       "sha256": "e1877d8f75cdcbf9df96cdb62cd3528499bdf618a7cc6222c0d565d5c102128f"
@@ -3608,7 +3748,362 @@
       "path": "port/patches/wwlib-a35-profile-refill.patch",
       "stage_directory": "wwlib",
       "sha256": "1fbd93adf151b532358d8231b13dc366f07907e99168fde8b29396376bd297a3"
+    },
+    {
+      "path": "port/patches/combat-a35-camera-target-inside-object.patch",
+      "stage_directory": "",
+      "sha256": "2a069f3916cbfc23c2ef84bddea1838da68cf2ee7be0c1ae736204abd585e9af"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-ray-geometry-cull.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "cc63949aec90716e6c56307e2ff3b4cbb7b60e2216855f470c466f5c83a0b920"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-failed-load-memo.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "252cbf8aece2590d7a343df9d0be42353af54579ddcf1e4dd2d6d40c57e2d73d"
+    },
+    {
+      "path": "port/patches/ww3d2-a36-sound-object-copy-definition.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "3c375032af1efa3a2a064a27ec33c2773803aaed08e1adfde438e671d9b2f072"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-sorted-mesh-order.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "3ac3216e98cfdc5e471ebb2245a26c8f6093c2ddbbac2cefeae11b44200d944a"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-unused-instance-templates.patch",
+      "stage_directory": "",
+      "sha256": "cc5ef5bf04a0e4812ba36434602b94f4a30a746b7114f6f26b6e6f69b1366edd"
+    },
+    {
+      "path": "port/patches/combat-a36-original-explosion-instances.patch",
+      "stage_directory": "",
+      "sha256": "1e140c2dd427915a65b455eba4ad3b724a0f5efbddcbbc8266a1bc4d3f254921"
+    },
+    {
+      "path": "port/patches/wwphys-a39-particle-lod-budget.patch",
+      "stage_directory": "",
+      "sha256": "a2f34807a7f419ebdfbb842b9a11403e5759bf8fb74672b5c4359bb0c5fcd7d4"
+    },
+    {
+      "path": "port/patches/ww3d2-a39-tree-builder-extents.patch",
+      "stage_directory": "",
+      "sha256": "7678c0b60c2ab3c3e74b960428b4af20dad7cb981c6ac3637d6f813938e1b14c"
+    },
+    {
+      "path": "port/patches/ww3d2-a45-tree-builder-numbers.patch",
+      "stage_directory": "",
+      "sha256": "5e8c1d913ca9a9871fa43789792be599bb812bbea6100b6974c974207965d78a"
+    },
+    {
+      "path": "port/patches/wwnet-a39-known-dirty-bits.patch",
+      "stage_directory": "",
+      "sha256": "fad1730f2f24d3a750340d5bcfcb7ae4995ec277b1e5ea840e6ac6742e36997e"
+    },
+    {
+      "path": "port/patches/wwmath-a39-box-face-axes-first.patch",
+      "stage_directory": "",
+      "sha256": "b08a3e565644a0ff829d059e0d9f4636b12f06d14beee5d1260e3a9811596953"
+    },
+    {
+      "path": "port/patches/wwmath-a39-shadow-boxes.patch",
+      "stage_directory": "",
+      "sha256": "f310194d76c24b02e605c83e9b307e6e1c4693f5addb9ae8a32b52d71a73dd6d"
+    },
+    {
+      "path": "port/patches/ww3d2-a39-shadow-triangles.patch",
+      "stage_directory": "",
+      "sha256": "6843873bdd3acb79b8240251074a38bc4bc95083b0f981af12dba7d66d40065b"
+    },
+    {
+      "path": "port/patches/commando-a35-datasafe-solo-play.patch",
+      "stage_directory": "",
+      "sha256": "5ed9102249b23d4aeb106b4960e1f10adaedd34b2c944311e24379475597258f"
+    },
+    {
+      "path": "port/patches/commando-a35-printf-string-arguments.patch",
+      "stage_directory": "",
+      "sha256": "534a0b4babf8f2edd1428b0febf5d58a6782bfeef5c4eae810651f7029064269"
+    },
+    {
+      "path": "port/patches/combat-a39-sleeping-soldier-in-the-way.patch",
+      "stage_directory": "",
+      "sha256": "a791f44bb1c3478d7e66846c9934d335d1d479bac2563d95ec64b4d8e9539d7d"
+    },
+    {
+      "path": "port/patches/scripts-a39-slow-scene-commands.patch",
+      "stage_directory": "",
+      "sha256": "a7fbe4c8c4560258b1cf77307efc25b611116f674afc0f1f3cff8fbbd20d138b"
+    },
+    {
+      "path": "port/patches/combat-a39-restart-without-always-list.patch",
+      "stage_directory": "",
+      "sha256": "2cbb50590feabfa6663328b8feb09b4a9e33e0c2d4fd863c4585b2d9e7d95fc2"
+    },
+    {
+      "path": "port/patches/ww3d2-a36-valid-pose-reuse.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "26010573d7085e70e452b340b0481f0dca188cf5740c6e355a9cf5f2db9d24a2"
+    },
+    {
+      "path": "port/patches/wwphys-a36-host-path-clock.patch",
+      "stage_directory": "wwphys",
+      "sha256": "f1b5982e14f2b810b9864df0c05ac77769840e0009fa7a2f094e97b5732bff47"
+    },
+    {
+      "path": "port/patches/ww3d2-a36-ray-cull-margin.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "0fe57d7119a2a82b6d7f65c417b0379d55aa95cfbbe140db78af04d4614abe0f"
+    },
+    {
+      "path": "port/patches/wwphys-a36-ray-caller-timing.patch",
+      "stage_directory": "wwphys",
+      "sha256": "d0e03820a54419787271cacc58517817c8919c018204c9b49ddc367ddaa901d6"
+    },
+    {
+      "path": "port/patches/wwphys-a39-settled-ray-end.patch",
+      "stage_directory": "",
+      "sha256": "223d6713a81e1bf1b39534175d17a5fa5a36ecbad74b1a6eaa2746f4a3454e2c"
+    },
+    {
+      "path": "port/patches/wwphys-a39-wheel-update-region.patch",
+      "stage_directory": "",
+      "sha256": "65dd5aeea268f9d7e1b6a972d323b50e54a14e94e90b3bdafacef87ebdf8bc21"
+    },
+    {
+      "path": "port/patches/wwphys-a39-visible-list-lengths.patch",
+      "stage_directory": "",
+      "sha256": "d0064bb98cbe46a5eb83ffaebc44a90658f5fe39db55560fdb6915a972f50f22"
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-early-outs.patch",
+      "stage_directory": "",
+      "sha256": "bd5ad4733d8b1ca5cff066a9a6ee5983e1d95789c16b2f4974c3f486d135ebff"
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-work-counters.patch",
+      "stage_directory": "",
+      "sha256": "b2798cebe32314f57bdadafda905fb44bc089b3f4270a067236de9d7b5578bcd"
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-receivers.patch",
+      "stage_directory": "",
+      "sha256": "8cc2ef5c8d5127419b4c2eff1e2c8d29268918277a18e85e9dff0ace8ed5ec54"
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-outline-count.patch",
+      "stage_directory": "",
+      "sha256": "6e3c6ce3b7f8170096f820fefca4e516f9edbbeea647b047b167765879177c2c"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-single-object-camera.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "7bac7829bc80462530745b674e3c8d8f56d4c4e55962204dcc924caa8ebd92f3"
+    },
+    {
+      "path": "port/patches/commando-a35-shadow-options.patch",
+      "stage_directory": "",
+      "sha256": "c61208688c039fb96c1af05038e91db0cc9d83d70c504c210f89acf916ec8b87"
+    },
+    {
+      "path": "port/patches/commando-a39-save-with-unknown-space.patch",
+      "stage_directory": "",
+      "sha256": "897d392e2961eb0b56b86a31f77afdbb1e87bac289d589737ddf61a54f78aab7"
+    },
+    {
+      "path": "port/patches/commando-a39-quick-save-beside-play.patch",
+      "stage_directory": "",
+      "sha256": "6c8d5d4f36d1b5357359837b7a3455c7dbddbd0cc5b6386da88ae1782e606154"
+    },
+    {
+      "path": "port/patches/ww3d2-a35-steady-lod.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "568e7bf71b8c31cf04abc83d1ae09296fd53a8ed63e2d0c6b9aaa40cdf24dbf5"
+    },
+    {
+      "path": "port/patches/wwphys-a39-lod-change-log.patch",
+      "stage_directory": "",
+      "sha256": "a5fae1885b9e4d36a7bce9d9140055a25aceefa3695060f3d1cfc3bdb5351e80"
+    },
+    {
+      "path": "port/patches/combat-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "a52de826f7560c59a22f95ce0f5edcc0dbb8ab17d80f606915f509c67f060d38"
+    },
+    {
+      "path": "port/patches/commando-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "b364412b271078cfee86eb0f48971bf8412c46548762cfbd17a837785f598197"
+    },
+    {
+      "path": "port/patches/commando-a45-curved-surfaces-hidden.patch",
+      "stage_directory": "",
+      "sha256": "6b2dc2e9c4eb6cf87189aea1e01c395066621b6ecae1cc99a21dd3301db592d3"
+    },
+    {
+      "path": "port/patches/commando-a45-help-current-buttons.patch",
+      "stage_directory": "",
+      "sha256": "fb45d0627e882f4191f81d79b181f08bd3f7b216a971a1ac051fea2466518cb6"
+    },
+    {
+      "path": "port/patches/ww3d2-a45-people-root-vertices.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "dd294093d75a591e39ab4a2db28e5eb04586e2b0573775b205fe59ed31f4b814"
+    },
+    {
+      "path": "port/patches/commando-a45-loading-text.patch",
+      "stage_directory": "",
+      "sha256": "c3671dc9e33d59124420affbd71136d094657222b4d42c734a37e00b8dc83a2f"
+    },
+    {
+      "path": "port/patches/wwmath-a39-matrix-kernels.patch",
+      "stage_directory": "",
+      "sha256": "f3edb6d6d6e0474b7d17d362f0f2c4c1d55f21b366eaa2bbc5013a5e7884d000"
+    },
+    {
+      "path": "port/patches/wwmath-a39-segment-box-kernel.patch",
+      "stage_directory": "",
+      "sha256": "60c7595e9eeb6ff16aa30812056a11ac527333f9651960400bc4876018758ed0"
+    },
+    {
+      "path": "port/patches/ww3d2-a39-skin-kernel.patch",
+      "stage_directory": "",
+      "sha256": "872eddf4d2c8f42460544bcd8c221fafed29574698f49ce92a2d637dbd0e7491"
+    },
+    {
+      "path": "port/patches/ww3d2-a39-marked-light-map-missing.patch",
+      "stage_directory": "",
+      "sha256": "ca3bdc605c4bcc72c1d5900768eeb1ed2342e10b4b600dfc2cf3adb135adea3f"
+    },
+    {
+      "path": "port/patches/ww3d2-a45-static-mesh-instance-lifetime.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "9d85afd3dd0b9d44a92f7f0d701b9af326fe2b4b25f8c667b1054e43a2b51009"
+    },
+    {
+      "path": "port/patches/combat-a45-idle-emitters-end-with-level.patch",
+      "stage_directory": "",
+      "sha256": "80cc8f2f5607dabc563b6ebb07e7a830d1002c21712acd1b927fa6dcb80d22de"
+    },
+    {
+      "path": "port/patches/commando-a45-help-long-names.patch",
+      "stage_directory": "",
+      "sha256": "db4fe4a55ac91933694a24ed1d861a1eb67a51f6cbb2e14135d751815cab5e9b"
+    },
+    {
+      "path": "port/patches/wwui-a45-pointer-after-first-move.patch",
+      "stage_directory": "",
+      "sha256": "a0c6a22e1a5b5661be099d17576fdcfbbf5b734d2e1d83cf12ac810a8e892785"
+    },
+    {
+      "path": "port/patches/combat-a45-finished-load-no-wait.patch",
+      "stage_directory": "",
+      "sha256": "38dff6f6f77cf297323f578feb26f0134ff7dead8c32ddd0bf25f8b2045e7a99"
+    },
+    {
+      "path": "port/patches/ww3d2-a45-dds-single-read.patch",
+      "stage_directory": "",
+      "sha256": "f2665c17536ff22ab99e480051b080b4fe5e84955f841fbf8e6d9b20ea86b737"
+    },
+    {
+      "path": "port/patches/scripts-a45-m13-target-lists.patch",
+      "stage_directory": "",
+      "sha256": "d5adee2c156f572d89b51b309bed3519cbfd0570bf60b46e74457870523f3ee1"
+    },
+    {
+      "path": "port/patches/ww3d2-a45-emitter-copy-flags.patch",
+      "stage_directory": "",
+      "sha256": "28d595b4536e112889e680106e629caaff222721f926e6b3c49e0764b8065d11"
+    },
+    {
+      "path": "port/patches/combat-a45-map-cover-bits.patch",
+      "stage_directory": "",
+      "sha256": "f62b604218617ea81b675b8b7e45ae12bbdd058b549d4dc882679b2d3ab2ebdf"
+    },
+    {
+      "path": "port/patches/wwmath-a45-grid-used-cells.patch",
+      "stage_directory": "",
+      "sha256": "9ba0fe672e90eba12eae86291e4e188ccd79aec6600f752dbfee6941cdd6e961"
+    },
+    {
+      "path": "port/patches/combat-a47-weather-rays-nearest-first.patch",
+      "stage_directory": "",
+      "sha256": "1e4a98701595340e976a1bf8ead6061b28cbc7f3f18967845530e0b726dc6e6a"
+    },
+    {
+      "path": "port/patches/combat-a45-film-clip-over-loiter.patch",
+      "stage_directory": "",
+      "sha256": "f91599cf8231dbc63eb76d422c7ca2c46f6a25a6cf6385429e4b9e9609c4f33b"
+    },
+    {
+      "path": "port/patches/combat-a39-refused-save-teardown.patch",
+      "stage_directory": "",
+      "sha256": "a390e760b395ebf999b28ae7b7f40da3e6b1cc8ed55d92f41153c91bf19ceb64"
+    },
+    {
+      "path": "port/patches/combat-a39-sealed-save.patch",
+      "stage_directory": "",
+      "sha256": "e4919a07445af72d8963bed2a42d1180b62fd6795fefce87664ec06bde0ff71e"
+    },
+    {
+      "path": "port/patches/combat-a39-damaged-save-content.patch",
+      "stage_directory": "",
+      "sha256": "b17faa1300fcc0ac53c731fea5c4f574ab01edea72f9eb9609c0aabf16636638"
+    },
+    {
+      "path": "port/patches/scripts-a47-scripts-by-name.patch",
+      "stage_directory": "",
+      "sha256": "fcdaeace208cc86f56988aae7abe016766b648e2a8c562bf0e9fba930e4206cd"
+    },
+    {
+      "path": "port/patches/wwsaveload-a47-definitions-by-name.patch",
+      "stage_directory": "",
+      "sha256": "3df6ce6d56555a82fd04c52561dc255352a3e645d79315a088946c45556232dd"
+    },
+    {
+      "path": "port/patches/commando-a47-datasafe-open-lists.patch",
+      "stage_directory": "",
+      "sha256": "1a903f61cd582abb3320371a7135e92e141a35a277c1707c8175ce7cf75d7557"
+    },
+    {
+      "path": "port/patches/combat-a47-text-file-read-ahead.patch",
+      "stage_directory": "",
+      "sha256": "0d20cb8e3455ee039e8c14305bfcb700120077184e62761c8904003f65f8253a"
+    },
+    {
+      "path": "port/patches/wwphys-a47-track-name-first-letter.patch",
+      "stage_directory": "",
+      "sha256": "f0cd7e8acac9b5d0dd509ba3ed69742bc0a1aedf9159d3ff0c91414c84cd89fd"
+    },
+    {
+      "path": "port/patches/combat-a47-doors-ask-who-is-near.patch",
+      "stage_directory": "",
+      "sha256": "99c4c7ebc9f0e89b2064a77931a0b12b91af40cce3a03d1a631bcc13cff239ee"
+    },
+    {
+      "path": "port/patches/combat-a47-fight-scopes.patch",
+      "stage_directory": "",
+      "sha256": "c658c03a95ddaba170064c984cb5d7de297bfab9c3d4b16ffb5d6b07e2f854bf"
+    },
+    {
+      "path": "port/patches/wwlib-a45-archive-place.patch",
+      "stage_directory": "",
+      "sha256": "3f79ba8e0ff74af1888ba0a31d7efb6aa7339427a084994b2c4fef3465e7ae41"
+    },
+    {
+      "path": "port/patches/wwaudio-a45-arriving-sounds.patch",
+      "stage_directory": "",
+      "sha256": "12b6feb7e88fc33cc5e76e5bd72d23ae952bcf3917596bc41d02f894309c3b27"
+    },
+    {
+      "path": "port/patches/campaign-a45-save-chunk-window.patch",
+      "stage_directory": "",
+      "sha256": "aa1502f1932a618bcade1e7276158db7ccc41aa85e2159cce41e88721495e55b"
     }
   ],
-  "registry_sha256": "154616d6b5a94814a65d7286bcd2cb73bb20950e277e0231635976ab7b061f43"
+  "registry_sha256": "05224d18fee30e2845a863539de38e681a986624d703f28a5ca3088155946f2c"
 }

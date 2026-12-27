@@ -1,0 +1,119 @@
+--- a/ww3d2/ddsfile.cpp
++++ b/ww3d2/ddsfile.cpp
+@@ -23,10 +23,11 @@
+ #include "dx8wrapper.h"
+ #include "bitmaphandler.h"
+ #include <string.h>
++#include <new>
+ 
+ // ----------------------------------------------------------------------------
+ 
+-DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor)
++DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor,bool whole_file)
+ 	:
+ 	DDSMemory(NULL),
+ 	Width(0),
+@@ -38,7 +38,9 @@
+ 	MipLevels(0),
+ 	ReductionFactor(reduction_factor),
+ 	Format(WW3D_FORMAT_UNKNOWN),
+-	DateTime(0)
++	DateTime(0),
++	FileMemory(NULL),
++	FileSize(0)
+ {
+ 	strncpy(Name,name,sizeof(Name));
+ 	// The name could be given in .tga or .dds format, so ensure we're opening .dds...
+@@ -54,10 +56,29 @@
+ 
+ 	file->Open();
+ 	DateTime=file->Get_Date_Time();
++	const int header_size=4+(int)sizeof(LegacyDDSURFACEDESC2);
++	const int whole_size=whole_file ? file->Size() : 0;
++	if (whole_size>=header_size) {
++		FileMemory=new(std::nothrow) unsigned char[whole_size];
++		if (FileMemory && file->Read(FileMemory,whole_size)==whole_size) {
++			FileSize=whole_size;
++		} else {
++			// No room or not all of it came: go the way of two accesses.
++			delete[] FileMemory;
++			FileMemory=NULL;
++			file->Seek(0,SEEK_SET);
++		}
++	}
+ 	char header[4];
+-	file->Read(header,4);
+-	// Now, we read DDSURFACEDESC2 defining the compressed data
+-	unsigned read_bytes=file->Read(&SurfaceDesc,sizeof(LegacyDDSURFACEDESC2));
++	unsigned read_bytes;
++	if (FileMemory) {
++		memcpy(&SurfaceDesc,FileMemory+4,sizeof(LegacyDDSURFACEDESC2));
++		read_bytes=sizeof(LegacyDDSURFACEDESC2);
++	} else {
++		file->Read(header,4);
++		// Now, we read DDSURFACEDESC2 defining the compressed data
++		read_bytes=file->Read(&SurfaceDesc,sizeof(LegacyDDSURFACEDESC2));
++	}
+ 	// Verify the structure size matches the read size
+ 	if (read_bytes!=SurfaceDesc.Size) {
+ 		StringClass tmp(0,true);
+@@ -116,7 +137,8 @@
+ 
+ DDSFileClass::~DDSFileClass()
+ {
+-	delete[] DDSMemory;
++	if (FileMemory) delete[] FileMemory;
++	else delete[] DDSMemory;
+ 	delete[] LevelSizes;
+ 	delete[] LevelOffsets;
+ }
+@@ -174,6 +196,19 @@
+ 	if (DDSMemory) return false;
+ 	if (!LevelSizes || !LevelOffsets) return false;
+ 
++	if (FileMemory) {
++		// The same skipped levels and checks as below, without another access.
++		unsigned offset=SurfaceDesc.Size+4;
++		unsigned level_size=Calculate_DXTC_Surface_Size(SurfaceDesc.Width,SurfaceDesc.Height,Format);
++		for (unsigned i=0;i<ReductionFactor;++i) {
++			if (level_size>FileSize-offset) return false;
++			offset+=level_size;
++			if (level_size>16) level_size/=4;
++		}
++		if (offset<FileSize) DDSMemory=FileMemory+offset;
++		return true;
++	}
++
+ 	file_auto_ptr file(_TheFileFactory,Name);	
+ 	if (!file->Is_Available()) {
+ 		return false;
+--- a/ww3d2/ddsfile.h
++++ b/ww3d2/ddsfile.h
+@@ -180,13 +180,17 @@
+ 	unsigned* LevelOffsets;
+ 	LegacyDDSURFACEDESC2 SurfaceDesc;
+ 	char Name[256];
++	unsigned char* FileMemory;	// The whole file, DDSMemory then points into it
++	unsigned FileSize;
+ 
+ 	static unsigned Calculate_DXTC_Surface_Size(unsigned width, unsigned height, WW3DFormat format);
+ 
+ public:
+ 	// You can pass the name in .tga or .dds format, the class will automatically try and load .dds file.
+ 	// Note that creating the object will only give you image info - call Load() to load the surfaces.
+-	DDSFileClass(const char* name,unsigned reduction_factor);
++	// With whole_file the constructor reads the complete file at once and Load() needs no second
++	// access. For callers that load the surfaces in any case.
++	DDSFileClass(const char* name,unsigned reduction_factor,bool whole_file=false);
+ 	~DDSFileClass();
+ 
+ 	unsigned Get_Width(unsigned level) const;
+@@ -226,6 +230,8 @@
+ 
+ 	bool Load();
+ 	bool Is_Available() const { return !!LevelSizes; }
++	// Size of a file that was read whole, otherwise 0.
++	unsigned Get_File_Size() const { return FileSize; }
+ };
+ 
+ // ----------------------------------------------------------------------------

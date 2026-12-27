@@ -55,6 +55,7 @@ typedef void GLvoid;
 enum : DWORD {
 	D3DTSS_TCI_PASSTHRU = 0x00000000U,
 	D3DTSS_TCI_CAMERASPACENORMAL = 0x00010000U,
+	D3DTSS_TCI_CAMERASPACEPOSITION = 0x00020000U,
 	D3DTTFF_DISABLE = 0U,
 	D3DTTFF_COUNT1 = 1U,
 	D3DTTFF_COUNT2 = 2U,
@@ -147,6 +148,8 @@ static const T *Data_Or_Null(const std::vector<T> &values)
 	return values.empty() ? nullptr : values.data();
 }
 
+static bool g_model_triangle_order = true;
+static bool g_procedural_pass = false;
 static bool force_material_array = false;
 static bool force_state_arrays = false;
 static unsigned shader_queries, texture_queries[2];
@@ -367,6 +370,8 @@ static unsigned g_client_unit = 0U;
 static const float *g_vertex_pointer = nullptr, *g_color_pointer = nullptr;
 static const float *g_texture_pointer[2] = {};
 static unsigned g_bound_buffer[2] = {};
+// Draws fed directly by the model's own positions.
+static unsigned g_model_stream_draws = 0U;
 
 static void Record(const std::string &call)
 {
@@ -475,13 +480,33 @@ void Capture_Original_Texture_Coordinate_State(unsigned stage,
 	*state = g_dx8_coordinates[stage];
 }
 
+// The real coefficients are checked by test_vita_projective_coordinates.py.
+void Prepare_Position_Coordinates(const OriginalTextureCoordinateState &state,
+	const Matrix3D &world_transform, const Matrix3D &view_transform, float rows[2][4])
+{
+	CHECK(world_transform.offset == kWorldOffset && view_transform.offset == kViewOffset);
+	const float unit = static_cast<float>(state.texcoord_index & 0xffffU);
+	for (unsigned row = 0U; row < 2U; ++row)
+		for (unsigned i = 0U; i < 4U; ++i)
+			rows[row][i] = 0.375f * static_cast<float>(row * 4U + i) - 0.75f + unit;
+}
+static float Position_Coordinate(const float *row, const Vector3 &position);
+
 bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
-	const OriginalTextureCoordinateState &state, const Vector2 *uvs, const Vector3 *,
+	const OriginalTextureCoordinateState &state, const Vector2 *uvs, const Vector3 *positions,
 	const Vector3 *, unsigned vertex_index, const Matrix3D &world_transform,
 	const Matrix3D &view_transform, const char *)
 {
 	CHECK(stage < 2U && texture_unit == (stage == 0U ? GL_TEXTURE0 : GL_TEXTURE1));
 	CHECK(world_transform.offset == kWorldOffset && view_transform.offset == kViewOffset);
+	if (Texture_Coordinate_Mode(state) == D3DTSS_TCI_CAMERASPACEPOSITION &&
+		state.texture_transform_flags == D3DTTFF_COUNT2) {
+		float rows[2][4];
+		Prepare_Position_Coordinates(state, world_transform, view_transform, rows);
+		g_uv[stage][0] = Position_Coordinate(rows[0], positions[vertex_index]);
+		g_uv[stage][1] = Position_Coordinate(rows[1], positions[vertex_index]);
+		return true;
+	}
 	if (uvs == nullptr) return false;
 	if (Texture_Coordinate_Mode(state) == D3DTSS_TCI_PASSTHRU &&
 		state.texture_transform_flags == D3DTTFF_DISABLE) {
@@ -604,9 +629,19 @@ void glTexCoordPointer(int size, unsigned type, int stride, const void *pointer)
 	CHECK(size == 2 && type == GL_FLOAT && stride == 0 && g_bound_buffer[0] == 0U);
 	g_texture_pointer[g_client_unit] = static_cast<const float *>(pointer);
 }
-void glDrawElements(unsigned mode, int count, unsigned type, const void *pointer)
+// vitaGL copies [0, end] of every enabled array when the range is given.
+void glDrawRangeElements(unsigned mode, unsigned start, unsigned end, int count,
+	unsigned type, const void *pointer)
 {
 	CHECK(!g_primitive_open && mode == GL_TRIANGLES && type == GL_UNSIGNED_SHORT);
+	CHECK(start == 0U && end < static_cast<unsigned>(g_fixture->vertex_count));
+	const std::vector<float> copies[] = {
+		{g_vertex_pointer, g_vertex_pointer + (end + 1U) * 3U},
+		{g_color_pointer, g_color_pointer + (end + 1U) * 4U},
+		{g_texture_pointer[0], g_texture_pointer[0] + (g_client_texture[0] ? (end + 1U) * 2U : 0U)},
+		{g_texture_pointer[1], g_texture_pointer[1] + (g_client_texture[1] ? (end + 1U) * 2U : 0U)},
+	};
+	if (g_vertex_pointer == &g_fixture->positions[0].X) ++g_model_stream_draws;
 	CHECK(count > 0 && count % 3 == 0);
 	CHECK(g_bound_buffer[0] == 0U && g_bound_buffer[1] == 0U);
 	CHECK(g_client_vertex && g_client_color);
@@ -622,14 +657,15 @@ void glDrawElements(unsigned mode, int count, unsigned type, const void *pointer
 	event.draw = true;
 	for (int i = 0; i < count; ++i) {
 		const unsigned index = indices[i];
+		CHECK(index <= end);
 		Corner corner;
 		std::memset(&corner, 0, sizeof(corner));
-		std::memcpy(corner.position, g_vertex_pointer + index * 3U, sizeof(corner.position));
-		std::memcpy(corner.color, g_color_pointer + index * 4U, sizeof(corner.color));
+		std::memcpy(corner.position, copies[0].data() + index * 3U, sizeof(corner.position));
+		std::memcpy(corner.color, copies[1].data() + index * 4U, sizeof(corner.color));
 		for (unsigned stage = 0U; stage < 2U; ++stage) {
 			corner.has_uv[stage] = g_client_texture[stage];
 			if (corner.has_uv[stage])
-				std::memcpy(corner.uv[stage], g_texture_pointer[stage] + index * 2U,
+				std::memcpy(corner.uv[stage], copies[2U + stage].data() + index * 2U,
 					sizeof(corner.uv[stage]));
 		}
 		event.corners.push_back(corner);
@@ -654,8 +690,10 @@ static void Run_Pass_Loop(MeshModelClass *model, MeshClass &mesh,
 	const int vertex_count = fixture.vertex_count;
 	const int submitted_triangle_count = static_cast<int>(fixture.triangles.size());
 	const bool is_skin = fixture.is_skin;
-	const bool procedural_pass = false;
+	const bool procedural_pass = g_procedural_pass;
 	const int draw_pass_count = fixture.pass_count;
+	const int triangle_count = submitted_triangle_count;
+	const bool model_triangle_order = g_model_triangle_order;
 	const Matrix3D original_world_transform = {kWorldOffset};
 	const Matrix3D original_view_transform = {kViewOffset};
 	const auto triangle_at = [](int draw_index) { return draw_index; };
@@ -786,7 +824,7 @@ static Recording Run(const Fixture &fixture, const Options &options, bool arrays
 	return recording;
 }
 
-static void Compare(const Recording &reference, const Recording &arrays)
+static void Compare(const Fixture &fixture, const Recording &reference, const Recording &arrays)
 {
 	CHECK(reference.array_draws == 0U);
 	CHECK(reference.events.size() == arrays.events.size());
@@ -812,7 +850,16 @@ static void Compare(const Recording &reference, const Recording &arrays)
 			CHECK(Same_Bytes(left.corners[c], right.corners[c]));
 		}
 	}
-	CHECK(reference.evaluations == arrays.evaluations);
+	// A pass drawn from the model's own arrays also evaluates vertices that no
+	// triangle uses. Nothing else may be added, and nothing may be missing.
+	std::set<unsigned> used;
+	for (const TriIndex &triangle : fixture.triangles)
+		for (unsigned index : triangle) used.insert(index);
+	for (const auto &evaluation : reference.evaluations)
+		CHECK(arrays.evaluations.count(evaluation) == 1U);
+	for (const auto &evaluation : arrays.evaluations)
+		CHECK(reference.evaluations.count(evaluation) == 1U ||
+			used.count(std::get<1>(evaluation)) == 0U);
 }
 
 int main()
@@ -826,7 +873,7 @@ int main()
 		TextureClass{1U, true}, TextureClass{2U, true}, TextureClass{3U, true},
 		TextureClass{4U, false},  // failed texture: unit stays disabled
 	};
-	world.materials.resize(6);
+	world.materials.resize(9);
 	for (unsigned i = 0U; i < world.materials.size(); ++i) world.materials[i].id = i + 1U;
 	world.materials[1].uv_source[0] = 3;
 	world.materials[1].uv_source[1] = 6;
@@ -834,6 +881,16 @@ int main()
 	world.materials[3].mode[0] = D3DTSS_TCI_CAMERASPACENORMAL;  // generated stage 0
 	world.materials[4].flags[1] = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;  // projective stage 1
 	world.materials[5].flags[0] = D3DTTFF_COUNT2;  // transformed stage 0
+	// Projectors: texture from above, with and without a depth gradient.
+	world.materials[6].mode[0] = D3DTSS_TCI_CAMERASPACEPOSITION;
+	world.materials[6].flags[0] = D3DTTFF_COUNT2;
+	world.materials[7] = world.materials[6];
+	world.materials[7].id = 8U;
+	world.materials[7].mode[1] = D3DTSS_TCI_CAMERASPACEPOSITION;
+	world.materials[7].flags[1] = D3DTTFF_COUNT2;
+	world.materials[8] = world.materials[7];  // perspective projector
+	world.materials[8].id = 9U;
+	world.materials[8].flags[0] = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;
 	{
 		Fixture logo = Make_Fixture("IF_RENLOGO.PLANE05", world, 11U, false, 4, 2, 1, false);
 		for (auto &m : logo.materials[0]) m = &world.materials[0];
@@ -846,7 +903,7 @@ int main()
 		const Options options = {true, false, true};
 		const Recording direct = Run(logo, options, true);
 		CHECK(direct.immediate_draws == 1U && direct.array_draws == 0U);
-		Compare(Run(logo, options, false), direct);
+		Compare(logo, Run(logo, options, false), direct);
 		logo.name = "IF_BACK01.PLANE05";
 		CHECK(Run(logo, options, true).array_draws == 1U);
 	}
@@ -867,7 +924,7 @@ int main()
 			material_lookups = 0;
 			const Recording actual = Run(f, options, arrays);
 			CHECK(material_lookups == 2U);
-			Compare(reference, actual);
+			Compare(f, reference, actual);
 		}
 	}
 
@@ -891,9 +948,74 @@ int main()
 				if (mask & 1) CHECK(shader_queries == 2);
 				if (mask & 2) CHECK(texture_queries[0] == 2);
 				if (mask & 4) CHECK(texture_queries[1] == 2);
-				Compare(reference, actual);
+				Compare(f, reference, actual);
 			}
 		}
+	}
+
+	// One material, shader and texture set: a single batch per pass, drawn from
+	// the model's own arrays unless an index has to be skipped or the triangles
+	// were reordered. Vertex 5 is unused.
+	for (unsigned variant = 0U; variant < 32U; ++variant) {
+		const bool skin = (variant & 1U) != 0U, detail = (variant & 2U) != 0U;
+		const bool invalid = (variant & 4U) != 0U, ordered = (variant & 8U) == 0U;
+		Fixture f = Make_Fixture("uniform", world, 71U + variant, skin, 64, 220, 2, false);
+		g_fixture_name = "uniform";
+		for (TriIndex &triangle : f.triangles) for (uint16_t &index : triangle)
+			if (index == 5U) index = 6U;
+		if (invalid) f.triangles[7][1] = 64U;
+		for (int pass = 0; pass < 2; ++pass) {
+			for (auto &m : f.materials[pass]) m = &world.materials[pass];
+			for (auto &t : f.textures[pass][0])
+				t = (variant & 16U) != 0U && !detail ? nullptr : &world.textures[0];
+			for (auto &t : f.textures[pass][1]) t = detail ? &world.textures[1] : nullptr;
+			for (auto &bits : f.shaders[pass])
+				bits = SHADER_POST_DETAIL | ((variant & 16U) != 0U && !detail ? 0U : SHADER_TEXTURING);
+		}
+		for (bool cached : {false, true}) {
+			const Options options = {true, cached, true};
+			const Recording reference = Run(f, options, false);
+			g_model_triangle_order = ordered;
+			g_model_stream_draws = 0U;
+			const Recording arrays = Run(f, options, true);
+			g_model_triangle_order = true;
+			CHECK(arrays.array_draws == 2U && arrays.immediate_draws == 0U);
+			CHECK(g_model_stream_draws == (ordered && !invalid ? 2U : 0U));
+			Compare(f, reference, arrays);
+		}
+	}
+
+	// One material pass over chosen triangles of a mesh whose own passes vary.
+	for (unsigned variant = 0U; variant < 16U; ++variant) {
+		const bool skin = (variant & 1U) != 0U, bare = (variant & 2U) != 0U;
+		Fixture f = Make_Fixture("material-pass", world, 91U + variant, skin, 64, 220, 1, false);
+		g_fixture_name = "material-pass";
+		const unsigned kind = 6U + (variant >> 2U) % 3U;
+		for (auto &m : f.materials[0]) m = &world.materials[kind];
+		for (auto &t : f.textures[0][0]) t = &world.textures[0];
+		for (auto &t : f.textures[0][1]) t = kind == 6U ? nullptr : &world.textures[1];
+		for (auto &bits : f.shaders[0]) bits = SHADER_TEXTURING | SHADER_POST_DETAIL;
+		if (bare) {  // a receiver without texture coordinates of its own
+			for (auto &uvs : f.uv_by_index) uvs.clear();
+			for (auto &uvs : f.pass_uvs[0]) uvs.clear();
+		}
+		const Options options = {true, true, true};
+		// The varying-state path of the same values is the reference. A skin
+		// needs the material pass there too: only its base pass is white.
+		force_state_arrays = force_material_array = true;
+		g_procedural_pass = skin;
+		const Recording reference = Run(f, options, false);
+		g_procedural_pass = true;
+		g_model_triangle_order = (variant & 1U) != 0U;
+		material_lookups = shader_queries = texture_queries[0] = texture_queries[1] = 0U;
+		g_model_stream_draws = 0U;
+		const Recording arrays = Run(f, options, true);
+		CHECK(material_lookups == 1U && shader_queries == 1U && texture_queries[0] == 1U &&
+			texture_queries[1] == 1U && g_model_stream_draws == 0U);
+		CHECK(arrays.array_draws == (kind == 8U ? 0U : 1U));
+		g_procedural_pass = force_state_arrays = force_material_array = false;
+		g_model_triangle_order = true;
+		if (kind != 8U || !bare) Compare(f, reference, arrays);
 	}
 
 	struct Shape { const char *name; uint32_t seed; bool skin; int vertices, triangles, passes; bool invalid; };
@@ -913,7 +1035,7 @@ int main()
 			const Options options = {(mode & 1U) != 0U, (mode & 2U) != 0U, (mode & 4U) != 0U};
 			const Recording reference = Run(fixture, options, false);
 			const Recording arrays = Run(fixture, options, true);
-			Compare(reference, arrays);
+			Compare(fixture, reference, arrays);
 			if (options.logged) {
 				CHECK(arrays.array_draws != 0U);
 				// Ineligible batches (generated, transformed or projective

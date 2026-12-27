@@ -370,6 +370,7 @@ CollisionReactionType BulletDataClass::Bullet_Collision_Occurred( const Collisio
 				  ( ++SoftPierceCount >= AmmoDefinition->SoftPierceLimit ) ) {
 
 				if ( AmmoDefinition->ExplosionDefID ) {
+					WWPROFILE( "Bullet Explosion" );
 					ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, collision_point, Get_Owner(), -collision_normal, other );
 				}
 
@@ -413,6 +414,7 @@ CollisionReactionType BulletDataClass::Bullet_Collision_Occurred( const Collisio
 				if ( AmmoDefinition->TerrainActivated ) {
 
 					if ( AmmoDefinition->ExplosionDefID ) {
+						WWPROFILE( "Bullet Explosion" );
 						ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, collision_point, Get_Owner(), -collision_normal, building );
 						DidExplode = true;
 					}
@@ -445,6 +447,7 @@ ExpirationReactionType	BulletDataClass::Bullet_Expired( void )
 	Destroy = true;
 
 	if ( AmmoDefinition->TimeActivated && AmmoDefinition->ExplosionDefID && !DidExplode ) {
+		WWPROFILE( "Bullet Explosion" );
 		ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, Position, Get_Owner() );
 	}
 
@@ -718,6 +721,8 @@ bool	BulletClass::Load( ChunkLoadClass & cload )
 					REF_PTR_RELEASE(Projectile);
 					Projectile = reinterpret_cast<ProjectileClass *>(static_cast<uintptr_t>(projectile_token));
 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Projectile );
+					SaveLoadSystemClass::Expect_Pointer( (void **)&Projectile,
+						SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_PROJECTILE> );
 				}
 
 				break;
@@ -756,7 +761,12 @@ bool	BulletClass::Load( ChunkLoadClass & cload )
 void BulletClass::On_Post_Load (void)
 {
 	// Plug ourselves back into the physics object as an observer
-	WWASSERT(Projectile != NULL);
+	if (Projectile == NULL) {
+		// Lost in a damaged save. The bullet ends at the next update, like one that has hit.
+		Projectile = NEW_REF( ProjectileClass, () );
+		Projectile->Set_Collision_Group( BULLET_COLLISION_GROUP );
+		BulletData.Destroy = true;
+	}
 	Projectile->Set_Observer(this);
 	return ;
 }

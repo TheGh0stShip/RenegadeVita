@@ -16,8 +16,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = Path(os.environ.get('RENEGADE_RETAIL_DATA',
-    '/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/retail/Data'))
+DATA = Path(os.environ.get('RENEGADE_RETAIL_DATA', ROOT / 'retail-pc/Data'))
 ARCHIVES = ['M01.mix', 'M02.mix', 'M03.mix', 'M04.mix', 'M05.mix', 'M06.mix', 'M07.mix', 'M08.mix',
             'M09.mix', 'M10.mix', 'M11.mix', 'M13.mix', 'always.dat', 'Always2.dat']
 KEY_MEMBERS = ['M13.mix:x0z_finale.txt', 'M08.mix:x8a_midtro.txt', 'M11.mix:x11n_midtro.txt',

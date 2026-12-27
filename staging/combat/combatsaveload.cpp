@@ -54,6 +54,7 @@
 #include "weaponview.h"
 #include "hud.h"
 #include "screenfademanager.h"
+#include "smartgameobj.h"
 
 /*
 **
@@ -79,6 +80,7 @@ enum	{
 	CHUNKID_DYNAMIC_WEATHER,
 	CHUNKID_HUD,
 	CHUNKID_SCREEN_FADE,
+	CHUNKID_LOGICAL_SOUNDS,		// optional
 };
 
 /*
@@ -114,6 +116,8 @@ bool	CombatSaveLoadClass::Save( ChunkSaveClass &csave )
 	SAVE_REQUIRED_COMBAT_CHUNK(CHUNKID_HUD, HUDClass::Save(csave));
 	SAVE_REQUIRED_COMBAT_CHUNK(CHUNKID_SCREEN_FADE, ScreenFadeManager::Save(csave));
 
+	saved = SmartGameObj::Save_Logical_Sounds(csave, CHUNKID_LOGICAL_SOUNDS) && saved;
+
 	#undef SAVE_REQUIRED_COMBAT_CHUNK
 	return saved && !csave.Has_Error();
 }
@@ -123,6 +127,7 @@ bool	CombatSaveLoadClass::Load( ChunkLoadClass &cload )
 	WWMEMLOG(MEM_GAMEDATA);
 	uint32 loaded_chunks = 0U;
 	bool loaded = true;
+	SmartGameObj::Prepare_Logical_Sound_Load();
 	#define LOAD_REQUIRED_COMBAT_CHUNK(bit, expression) \
 		do { \
 			const uint32 chunk_bit = 1U << (bit); \
@@ -195,6 +200,10 @@ bool	CombatSaveLoadClass::Load( ChunkLoadClass &cload )
 
 			case CHUNKID_SCREEN_FADE:
 				LOAD_REQUIRED_COMBAT_CHUNK(14, ScreenFadeManager::Load( cload ));
+				break;
+
+			case CHUNKID_LOGICAL_SOUNDS:
+				loaded = SmartGameObj::Load_Logical_Sounds( cload ) && loaded;
 				break;
 
 			default:

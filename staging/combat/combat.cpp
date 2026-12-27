@@ -53,7 +53,6 @@
 #include "bones.h"
 #include "humanstate.h"
 #include "surfaceeffects.h"
-#include "explosion.h"
 #include "debug.h"
 #include "backgroundmgr.h"
 #include "cover.h"
@@ -263,8 +262,6 @@ void	CombatManager::Shutdown( void )
 
 	ObjectiveManager::Shutdown();
 
-	ExplosionManager::Shutdown();
-
 	SurfaceEffectsManager::Shutdown();
 
 	CCameraClass::Shutdown();
@@ -453,8 +450,9 @@ public:
 		//
 		if ( _preload_assets ) {
 			INIT_STATUS("Preload assets");
-			AssetDependencyManager::Load_Always_Assets();
-			WWLOG_INTERMEDIATE("Preload always assets");
+			// The first start of a level leaves the 1521 models and animations of
+			// the always list to their first use. A restart comes through here and
+			// does the same, instead of reading them all again and keeping them.
 
 			CombatManager::Inc_Load_Progress();
 			VITA_LEVEL_LOAD_PRESENT("preload-always-assets-return", 4);
@@ -513,6 +511,10 @@ void	CombatManager::Load_Level_Threaded( const char * map_name, bool preload_ass
 
 bool	CombatManager::Is_Load_Level_Complete( void )
 {
+#if defined(__vita__)
+	// The load has run inside Load_Level_Threaded: nothing is left to wait for.
+	if (thread.Is_Running() == false) return true;
+#endif
 	ThreadClass::Sleep_Ms(50);
 	return (thread.Is_Running() == false);
 }

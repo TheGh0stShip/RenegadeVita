@@ -48,6 +48,7 @@
 #endif
 
 #include "always.h"
+#include "bittype.h"
 #include "vector.h"
 
 class RefCountClass;
@@ -61,9 +62,14 @@ class PointerRemapClass
 		~PointerRemapClass(void);
 
 		void		Reset(void);
-		bool		Process(void);
+		bool		Process(bool loaded = true, bool player_save = false);
 
-		void		Register_Pointer (void *old_pointer, void *new_pointer);
+		// The kind is the chunk number of the class; 0 where nobody asks for it.
+		void		Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind = 0);
+
+		// What a pointer of a player save must lead to. 'needed': it must lead somewhere.
+		typedef bool (*KindTest)(uint32 kind);
+		void		Expect_Pointer (void **pointer, KindTest test, bool needed);
 
 #ifdef WWDEBUG
 		void		Request_Pointer_Remap (void **pointer_to_convert,const char * file,int line);
@@ -78,12 +84,23 @@ class PointerRemapClass
 		struct PtrPairStruct
 		{
 			PtrPairStruct(void) {}
-			PtrPairStruct(void * oldptr,void * newptr) : OldPointer(oldptr),NewPointer(newptr) {}
+			PtrPairStruct(void * oldptr,void * newptr,uint32 kind) : OldPointer(oldptr),NewPointer(newptr),Kind(kind) {}
 			bool operator == (const PtrPairStruct & that) { return ((OldPointer == that.OldPointer) && (NewPointer == that.NewPointer)); } 
 			bool operator != (const PtrPairStruct & that) { return !(*this == that); } 
 			
 			void *		OldPointer;
 			void *		NewPointer;
+			uint32		Kind;
+		};
+
+		struct PtrExpectStruct
+		{
+			bool operator == (const PtrExpectStruct & that) { return Pointer == that.Pointer; }
+			bool operator != (const PtrExpectStruct & that) { return !(*this == that); }
+
+			void **		Pointer;
+			KindTest		Test;
+			bool			Needed;
 		};
 		
 		struct PtrRemapStruct
@@ -99,6 +116,7 @@ class PointerRemapClass
 #endif
 		};
 
+		bool		Is_As_Expected(const PtrExpectStruct & expected) const;
 		bool		Process_Request_Table(DynamicVectorClass<PtrRemapStruct> & request_table,bool refcount);
 		static int __cdecl ptr_pair_compare_function(void const * ptr1, void const * ptr2);
 		static int __cdecl ptr_request_compare_function(void const * ptr1, void const * ptr2);
@@ -109,6 +127,7 @@ class PointerRemapClass
 		DynamicVectorClass<PtrPairStruct>	PointerPairTable;
 		DynamicVectorClass<PtrRemapStruct>	PointerRequestTable;
 		DynamicVectorClass<PtrRemapStruct>	RefCountRequestTable;
+		DynamicVectorClass<PtrExpectStruct>	ExpectTable;
 };
 
 

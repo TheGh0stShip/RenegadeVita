@@ -46,6 +46,7 @@
 #include "light.h"
 #include "texture.h"
 #include "physresourcemgr.h"
+#include "hlod.h"
 
 
 #define SINGLE_SHADOW_CODE 1
@@ -88,6 +89,33 @@ void DynamicShadowManagerClass::Update_Shadow(void)
 
 	RenderObjClass * model = Parent.Peek_Model();
 
+#if defined(RENEGADE_VITA_PORT)
+	/*
+	** Decide everything that needs no box first. The box of an animated model
+	** costs a whole pose, for every object in the level. Posing also plays the
+	** sounds in the animations, so those are kept where the box was read. A
+	** model inside another one keeps the original order: reading its box also
+	** brings the outer model up to date.
+	*/
+	const bool contained = (model != NULL) && (model->Get_Container() != NULL);
+	HLodClass * posed = NULL;
+	if (	(model != NULL) && (model->Class_ID() == RenderObjClass::CLASSID_HLOD) &&
+			!ForceUseBlobBox && (shadow_mode != PhysicsSceneClass::SHADOW_MODE_BLOBS) &&
+			((shadow_mode != PhysicsSceneClass::SHADOW_MODE_BLOBS_PLUS) || Parent.Is_Force_Projection_Shadow_Enabled()) )
+	{
+		posed = (HLodClass *)model;
+	}
+	if (	!contained && ((model == NULL) || model->Is_Hidden() ||
+			(shadow_mode == PhysicsSceneClass::SHADOW_MODE_NONE) ||
+			(Parent.Is_Shadow_Generation_Enabled() == false) ||
+			(Parent.Do_Any_Effects_Suppress_Shadows())) )
+	{
+		if (posed != NULL) posed->Play_Bounding_Box_Sounds();
+		Release_Shadow();
+		return;
+	}
+#endif
+
 	/*
 	** Grab the bounding box info based on whether we are using blobs or real projections
 	** use blobs  IF(the mode is BLOBS or (the mode is BLOBS_PLUS and we're not the 'star'))
@@ -104,6 +132,21 @@ void DynamicShadowManagerClass::Update_Shadow(void)
 			Parent.Get_Shadow_Blob_Box(&objbox);
 			objbox.Extent.Scale(BlobBoxProjectionScale);
 		} else {
+#if defined(RENEGADE_VITA_PORT)
+			/*
+			** The cull box encloses the model, so if all of it is beyond the
+			** cutoff below, the center of the exact box is as well.
+			*/
+			if (!contained) {
+				const AABoxClass & cullbox = Parent.Get_Cull_Box();
+				float reach = far_atten * 1.3f + cullbox.Extent.Length();
+				if ((cullbox.Center - scene->Get_Last_Camera_Position()).Length2() > reach * reach) {
+					if (posed != NULL) posed->Play_Bounding_Box_Sounds();
+					Release_Shadow();
+					return;
+				}
+			}
+#endif
 			model->Get_Obj_Space_Bounding_Box(objbox);
 		}
 	}

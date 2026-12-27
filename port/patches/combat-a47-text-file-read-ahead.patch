@@ -1,0 +1,70 @@
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -3195,6 +3195,38 @@
+ #endif
+ }
+ 
++/*
++** Characters read ahead of the lines that a script takes. A control file has
++** thousands of them, and each was a read of its own. One file at a time: when
++** another one is read in between, the first goes back to where its script is.
++*/
++static struct {
++	FileClass * File;
++	int At, Length;
++	char Data[ 1024 ];
++} _TextAhead;
++
++static bool	Text_File_Get_Char( FileClass * file, char & ch )
++{
++	if ( _TextAhead.File != file ) {
++		if ( _TextAhead.File != NULL && _TextAhead.At < _TextAhead.Length ) {
++			_TextAhead.File->Seek( _TextAhead.At - _TextAhead.Length, SEEK_CUR );
++		}
++		_TextAhead.File = file;
++		_TextAhead.At = _TextAhead.Length = 0;
++	}
++	if ( _TextAhead.At >= _TextAhead.Length ) {
++		_TextAhead.At = 0;
++		_TextAhead.Length = file->Read( _TextAhead.Data, sizeof( _TextAhead.Data ) );
++		if ( _TextAhead.Length <= 0 ) {
++			_TextAhead.Length = 0;
++			return false;
++		}
++	}
++	ch = _TextAhead.Data[ _TextAhead.At++ ];
++	return true;
++}
++
+ bool	Text_File_Get_String( int handle, char * buffer, int size )
+ {
+ 	if (buffer == NULL) return false;
+@@ -3206,14 +3238,14 @@
+ 	// A failed Text_File_Open returns 0; reading it would deref NULL.
+ 	if (file == NULL) return false;
+ #endif
+-	char ch[4];
++	char ch;
+ 	char *b = buffer;
+-	while ( file->Read( &ch[0], 1 ) == 1 ) {
++	while ( Text_File_Get_Char( file, ch ) ) {
+ 		if ( size > 0 ) {
+-			*b++ = ch[0];
++			*b++ = ch;
+ 			size--;
+ 		}
+-		if ( ch[0] == '\n' ) {
++		if ( ch == '\n' ) {
+ 			break;
+ 		}
+ 	}
+@@ -3229,6 +3261,9 @@
+ 	FileClass * file = (FileClass *)handle;
+ #endif
+ 	if ( file != NULL ) {
++		if ( _TextAhead.File == file ) {
++			_TextAhead.File = NULL;
++		}
+ 		file->Close();
+ 		_TheFileFactory->Return_File( file );
+ 	}

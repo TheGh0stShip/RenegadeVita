@@ -1,0 +1,33 @@
+--- a/ww3d2/meshmdlio.cpp
++++ b/ww3d2/meshmdlio.cpp
+@@ -221,6 +221,20 @@
+ };
+ 
+ 
++/*
++** The cage and the ceiling grate of the Hand of Nod's interior (always.dat, HND_INT_LM005) are
++** marked as having their light map in a second texture, but the file holds only the vertex lit
++** variant. Taken at their word they would load without any material and never be drawn. All
++** other models of the game have what their marks say.
++*/
++static bool Marked_Light_Map_Is_Missing(const W3dMeshHeader3Struct &header)
++{
++	return strnicmp(header.ContainerName, "HND_INT_LM005", W3D_NAME_LEN) == 0 &&
++		(strnicmp(header.MeshName, "HND#ALPH_CAGE", W3D_NAME_LEN) == 0 ||
++		 strnicmp(header.MeshName, "HND#ALPHA_CIL01", W3D_NAME_LEN) == 0);
++}
++
++
+ /***********************************************************************************************
+  * MeshModelClass::Load_W3D -- Load a mesh from a W3D file                                     *
+  *                                                                                             *
+@@ -336,7 +350,8 @@
+ 		switch (WW3D::Get_Prelit_Mode()) {
+ 
+ 			case WW3D::PRELIT_MODE_LIGHTMAP_MULTI_TEXTURE:
+-				if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) {
++				if ((context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) &&
++						!Marked_Light_Map_Is_Missing(context->Header)) {
+ 					context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_TEXTURE;
+ 					Set_Flag (PRELIT_LIGHTMAP_MULTI_TEXTURE, true);
+ 					break;

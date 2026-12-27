@@ -52,6 +52,10 @@
 #include "aabox.h"
 #include "obbox.h"
 #include "wwdebug.h"
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+#include "renegade_vita_kernels.h"
+#endif
+#include <float.h>
 
 
 /***********************************************************************************************
@@ -143,6 +147,14 @@ CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,co
  *=============================================================================================*/
 CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,const LineSegClass & line)
 {
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SEGMENT_BOX)) {
+		static_assert(sizeof(AABoxClass) == 6 * sizeof(float),"box layout");
+		static_assert(sizeof(LineSegClass) == 13 * sizeof(float),"segment layout");
+		static const OverlapType result[3] = { OUTSIDE,OVERLAPPED,INSIDE };
+		return result[Renegade_Kernel_Segment_Box(&box.Center.X,&line.Get_P0().X)];
+	}
+#endif
 	// If both endpoints are in, return INSIDE
 	// If either was inside, return OVERLAPPED
 	int inside_point_count = 0;
@@ -441,7 +453,10 @@ struct AABCollisionStruct
 	AABCollisionStruct(const AABoxClass &box0,const Vector3 &move0,const AABoxClass & box1,const Vector3 &move1) :
 		StartBad(true),													// Startbad is true until one of the axes clears it
 		AxisId(-1),															// AxisId will be the axis that allowed the longest move
-		MaxFrac(0.0f),														// MaxFrac is the longest allowed move so far
+		// Vita port: start below zero so that boxes which already touch record their
+		// axis.  Without one, the normal was written to Normal[-1], the fraction.
+		MaxFrac(-FLT_MAX),												// MaxFrac is the longest allowed move so far
+		Side(0),
 		Box0(box0),															
 		Box1(box1)
 	{
@@ -503,7 +518,7 @@ static inline bool aab_separation_test
 
 	if ( u0 + WWMATH_EPSILON > rsum ) { 
 		context.StartBad = false; 
-		if ( u1 > rsum ) { 
+		if (( u1 > rsum ) || ( u1 == u0 )) { 
 			context.MaxFrac = 1.0f; 
 			return true;
 		} else { 
@@ -516,7 +531,7 @@ static inline bool aab_separation_test
 		}
 	} else if ( u0 - WWMATH_EPSILON < -rsum ) {
 		context.StartBad = false;
-		if ( u1 < -rsum ) {
+		if (( u1 < -rsum ) || ( u1 == u0 )) {
 			context.MaxFrac = 1.0f; 
 			return true;
 		} else {
@@ -573,10 +588,18 @@ bool CollisionMath::Collide(const AABoxClass & box,const Vector3 & move,const AA
 
 exit:
 
+	if ((context.AxisId < 0) && (context.MaxFrac < 1.0f)) {
+		context.StartBad = true;
+	}
+
 	if (context.StartBad) {
 		result->StartBad = true;
 		result->Fraction = 0.0f;
 		return true;
+	}
+
+	if (context.MaxFrac < 0.0f) {
+		context.MaxFrac = 0.0f;
 	}
 
 	if (context.MaxFrac < result->Fraction) {

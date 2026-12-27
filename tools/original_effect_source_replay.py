@@ -27,15 +27,17 @@ def replay(directory):
     for name in NAMES:
         directory.joinpath(name).write_bytes((ROOT / 'upstream/CnC_Renegade/Code/ww3d2' / name).read_bytes())
     stage = (ROOT / 'tools/stage_sources.sh').read_text()
-    paths = re.findall(r'-d "\$rv_stage/ww3d2" -p1 < "\$rv_root/port/patches/([^"]+)"', stage)
+    # A patch for several directories is applied one level higher and names ww3d2/ itself.
+    paths = re.findall(r'-d "\$rv_stage(/ww3d2)?" -p1 < "\$rv_root/port/patches/([^"]+)"', stage)
     seen = set()
     receipt = []
-    for name in paths:
+    for inside, name in paths:
+        prefix = '' if inside else 'ww3d2/'
         path = ROOT / 'port/patches' / name
         selected = []
         for block in re.split(r'(?=^--- )', path.read_text(), flags=re.M):
             match = re.match(r'--- (?:a/)?([^\s]+)', block)
-            if match and match.group(1) in NAMES:
+            if match and match.group(1) in [prefix + owner for owner in NAMES]:
                 selected.append(block)
         if not selected:
             continue
@@ -44,7 +46,7 @@ def replay(directory):
             if actual != expected:
                 raise ValueError(f'{name}: input identity mismatch for {file}: {actual}')
         result = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0',
-                                 '--no-backup-if-mismatch', '-p1', '-d', str(directory)],
+                                 '--no-backup-if-mismatch', '-p1' if inside else '-p2', '-d', str(directory)],
                                 input=''.join(selected).encode(), capture_output=True, check=True)
         offset = b'offset' in result.stdout
         if name in ANCHORS:

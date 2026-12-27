@@ -324,7 +324,7 @@ class OpaqueSortWiringTests(unittest.TestCase):
         barrier = submit.index('if (material_pass != NULL || is_skin) Opaque_Sort_Barrier();')
         self.assertLess(barrier, submit.index('Fetch_Cached_Deformed_Skin('))
         self.assertLess(barrier, submit.index('Shadow_Load_Transforms(transform_matrices.projection'))
-        self.assertIn('original_world_transform, transform_matrices)) {', submit)
+        self.assertIn('original_world_transform, transform_matrices, camera_facing)) {', submit)
         cache = function_body(source, 'bool Submit_Static_Mesh_Cache(')
         self.assertEqual(cache.count('Opaque_Sort_Draw_Now(flush_epoch, transforms);'), 3)
         self.assertLess(cache.index('if (Opaque_Sort_Enqueue(*entry, transforms)) return true;'),

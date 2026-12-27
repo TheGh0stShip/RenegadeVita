@@ -512,7 +512,7 @@ void Check_Pcm_Cache()
 	for (unsigned image = 0; image < 40U; ++image) {
 		const std::vector<uint8_t> other = Pcm_Wave(2U, 44100U, 100000U, 100U + image);
 		CHECK(AIL_set_named_sample_file(a, nullptr, other.data(), static_cast<U32>(other.size()), 0));
-		CHECK(g_pcm_cache_bytes <= kPcmCacheBudgetBytes);
+		CHECK(g_pcm_cache_bytes <= g_pcm_cache_budget);
 	}
 	Renegade_Miles_Get_Runtime_Stats(&stats);
 	CHECK(stats.pcm_cache_evictions != 0U && kept->cached && keep->pcm == kept);

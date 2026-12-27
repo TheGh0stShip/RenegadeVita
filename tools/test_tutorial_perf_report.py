@@ -723,7 +723,7 @@ class EmitterContractTests(unittest.TestCase):
              ("raster_calls", "raster_skips", "transform_loads", "transform_skips")),
             (RENDERER_CPP, "texture-state", "version=1 frame=",
              ("sampler_updates", "sampler_skips", "texenv_writes", "binds", "bind_skips")),
-            (RENDERER_CPP, "frame-vblank", "version=1 frame=", ("missed_vblanks", "max_delta")),
+            (RENDERER_CPP, "frame-vblank", "version=2 frame=", ("missed_vblanks", "max_delta")),
             (FFP_CPP, "ffp-program-cache", "window: ", ("compiles", "compile_ms", "disk_loads", "max_compile_ms")),
         )
         for path, subsystem, lookahead, keys in cases:
@@ -767,7 +767,7 @@ class EmitterContractTests(unittest.TestCase):
             breadcrumb_line(RENDERER_CPP, "vertex-array", "frame="),
             breadcrumb_line(RENDERER_CPP, "gl-state-shadow", "version=1 frame="),
             breadcrumb_line(RENDERER_CPP, "texture-state", "version=1 frame="),
-            breadcrumb_line(RENDERER_CPP, "frame-vblank", "version=1 frame="),
+            breadcrumb_line(RENDERER_CPP, "frame-vblank", "version=2 frame="),
             breadcrumb_line(FFP_CPP, "ffp-program-cache", "window: "),
         ]
         report = tpr.analyze_log(TempLogs(self).write("emitters.log", "\n".join(lines) + "\n"))

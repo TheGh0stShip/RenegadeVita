@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "weaponview.h"
+#include "wwphysids.h"
 #include "assets.h"
 #include "hanim.h"
 #include "combat.h"
@@ -281,6 +282,8 @@ bool	WeaponViewClass::Load( ChunkLoadClass &cload )
 	HandsPhysObj = reinterpret_cast<DecorationPhysClass *>(static_cast<uintptr_t>(hands_token));
 	if ( HandsPhysObj != NULL ) {
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HandsPhysObj);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&HandsPhysObj,
+			SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_DECORATIONPHYS, CHUNKID_WWPHYS_BEGIN + 0xFFFF> );
 	}
 
 	return loaded;

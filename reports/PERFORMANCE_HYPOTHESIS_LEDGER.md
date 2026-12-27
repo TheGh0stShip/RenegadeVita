@@ -1,5 +1,353 @@
 # Performance hypothesis ledger
 
+## Poses for boxes nobody reads, frames that were never shown, and honest counters (host tested, unmeasured on hardware)
+
+1. After every simulation step each awake object asked its model for an exact
+   bounding box, for a shadow that no build has drawn yet. For a soldier that is
+   a whole pose. Handheld logs of M01 show 2.8 to 3.2 ms a frame for this step
+   (Post_Timestep). A model with blended animations now keeps its pose until its
+   animation, a controlled bone, its transform or its skeleton changes. The
+   shadow code itself skips the box in a change of its own. What it must not
+   skip: posing plays the sounds embedded in an animation, so
+   HLodClass::Play_Bounding_Box_Sounds still poses a blend that has any.
+   Host engine, old and new path alternating frame by frame, both changes
+   together, cycles of the whole step per frame:
+
+   | Run | frames | before | after |
+   | --- | ---: | ---: | ---: |
+   | M01, driven through the level | 17400 | 599864 | 63288 |
+   | M13, intro and battle | 9600 | 50532 | 6355 |
+
+   Of the reused poses 61127 were computed again and compared bit by bit: none
+   differed and none played a sound twice. No sound was lost for 1.3 million
+   skipped boxes. In these runs none of the 72 embedded sounds came from the box.
+   The share of the kept poses alone was not timed: in a build without the change
+   of the shadow code the gain is smaller than the table.
+2. The renderer counted every off-screen scene as a frame. Cache ages, the 120
+   frame log windows and the resolution control now follow the frames that are
+   shown (Statistics::presented_frames). That matters once shadows are rendered
+   into textures.
+3. missed_vblanks summed what each swap took beyond one vblank. With buffers
+   queued ahead, a swap can return early and the next one late although the
+   display missed nothing; such a run reported 60 misses in 120 frames. The line
+   (version=2) now gives the vblanks of the window minus its frames. Figures of
+   older logs are too high and must not be compared with new ones.
+4. The profiler starts only in development checkpoint builds. RVFP1 0 or 1 still
+   switches it in every build. Its clock cost was 0.45 to 0.8 ms a frame. Scopes
+   with at most eight calls a frame are timed completely (calls of 20, 9 and
+   0.1 ms used to be able to report 43.5), and the clock read is the cheaper one.
+5. New lines whatever the rank: "A4 fixed" (physics update, Timestep, Post
+   Timestep, Pre_Render_Processing, weather update and drawing, dazzle, sound
+   environment) and "A4 rays" (calls, time in the static world and time in the
+   moving objects for each place in the code that casts rays). tools/ray_callers.py
+   names the places with the ELF file of the build.
+6. Correction to the shortened rays below: a triangle accepts points a little
+   outside its edges, and its box does not hold them. A ray within micrometres
+   beside a box could lose a hit that the original finds. Such a box now stays as
+   long as the original keeps it, unless the ray up to the hit misses it by more
+   than 2 cm. An independent check cast 22.2 million rays of ten kinds at the
+   meshes of six levels: 2857 differed from the original before this repair and
+   98 do after it, 15 along an edge and 83 nearly in the plane of a polygon. All
+   other kinds, and 360000 casts through whole scenes, give none.
+   Cost on the host engine, both variants on every ray: M01 5552 cycles a ray
+   before and 5673 after (2.2 % more, 320000 rays), M13 11678 and 11974 (2.5 %
+   more, 100000 rays), no result different in either run. The entry below
+   measured 14 to 29 % less per cast on the host; this takes back the share given
+   here.
+
+Next: M01 on a real walk and M13 without capture and without the input channel.
+Post_Timestep in "A4 fixed" (2.8 to 3.2 ms before in M01), Scene_Cast_Ray per
+call (104 us before), missed_vblanks against the average frame time, and soldiers
+waking, firing and dying off screen with sound.
+
+## Heap walks in the frame, loading-time geometry and objective markers (host tested, unmeasured on hardware)
+
+Four causes of single slow frames, found in the handheld logs of the day:
+
+1. Each static mesh upload asked vitaGL for the free graphics memory. That walks
+   every block of the pool through uncached headers. In 144 windows with one
+   build, upload time followed the time of a pool query (r = 0.993, mean 2.8 ms)
+   and not the size. The worst frames were 26.7 ms in M13 and 36.6 ms in M02 for
+   10 to 100 KB. Now the last measurement answers, less the own uploads, as long
+   as 8 MiB remain above the 16 MiB reserve and it is under 600 frames old. Freed
+   memory is not counted, so the figure is only ever too low, except for other
+   users such as textures, for which the 8 MiB are kept.
+2. The loading screen prepared no static geometry: the result of the first
+   successful upload was read as a failure (0 is success), and the walk stopped
+   there. All logged loads say built=0 budget_full=1. Mostly unlit meshes
+   qualify, at most about 230 in M13 and 175 in M01.
+3. With cheap uploads the 2 ms budget per frame would no longer limit anything,
+   so the time to build a mesh counts now, too. The parts of an object that
+   comes to rest were all rebuilt in the same frame without regard to the budget
+   (11 parts in the 36.6 ms frame). They are now spread over frames and drawn the
+   immediate way until then, as before.
+4. The flight recorder made the same pool walk every 30 frames, 0.7 to 4.9 ms.
+   It now does so at the level start and every 1800 frames.
+5. A new objective loaded its marker texture in the frame that showed it: 45 and
+   36 ms of HUD_Think in two M01 frames, 35 to 37 ms of them reads of 5.6 KB
+   files. The 101 markers that scripts name are loaded with their mission, 3 to
+   17 files and under 100 KB each time.
+
+The profiler took the third WW3D::Render of a frame, a small overlay, for the mean
+of the two scenes before it. The scope read about 44 ms where 30 ms were spent.
+A frame without a sample now uses recent samples of the later calls. Do not
+compare this scope, or others with 3 to 40 calls a frame, with older logs.
+
+Host evidence: simulated pools with uploads, releases and unreported textures
+never admit an upload without room; 3000 frames of uploads take 5 walks instead
+of 3000. The tests for 2 to 5 and for the profiler fail on the previous code.
+
+Measure: M13, M01 and M02, parent and this build. static-mesh-cache max_upload_us
+(26.7 and 36.6 ms before) and pool_walks, "static geometry preparation" built,
+flight memory_us, HUD_Think in the frame after an objective, loading time.
+Loading grows by at most 3 s. The geometry preparation runs to its end for the
+first time, so compare pictures of the start areas for wrong materials.
+RVPL1 3 in preload-v1.flag (without the geometry bit) switches it off.
+
+## Recorded first loads and files that never load (host tested, unmeasured on hardware)
+
+The definitions of a level do not name script effects, scripted animations and
+similar parts, so the first-use preparation cannot find them. Every run that
+passes there shows them. The frame profiler now logs each file that play loads
+("A4 play-load v1", with frame, kind, time and name; before, only the longest
+two of a window). tools/merge_play_loads.py merges the logs of any number of
+runs into port/platform/recorded_first_use.txt and writes the table that the
+loading screen goes through after the first-use preparation, for 2 s at most and
+down to the 24 MiB graphics memory floor. It leaves out soldier animations
+that are always prepared, and first-person and ion cannon files after a test run
+was handed all weapons. The host engine prints the same lines with
+A31_HOST_PLAY_LOADS=1, for maps no console has visited. It does not prepare
+cinematics as the console does, so its lists need a look before they are merged.
+
+First table, from six handheld logs: M01 31 names, M02 11, M13 19. Their
+recorded loads add up to 0.52 s, 0.16 s and 0.23 s, which is the upper bound for
+the added loading time, apart from textures. Sounds are listed, but not loaded.
+
+Extended with the model and animation names of eight unassisted PSTV logs of
+dev422 and dev424: M13 23 more names with 0.56 s of recorded loads, M01 16 with
+0.64 s, the tutorial 9 with 0.09 s. Logs of assisted runs are left out, because
+the weapons they hand out bring their own effects.
+
+The logs also showed files that are read again at every request, because the
+load fails and nothing remembers it: e_19_aflame1 7 times for 40.9 ms in one
+session and 5 times for 49.1 ms in another, sfx_gdi_orca 4 times for 27.7 ms,
+sfx_nod_heli twice for 22.0 ms, c130_loop 4 times for 5.5 ms. Two causes:
+
+- The aircraft and explosion sound objects in W3D files have definition ID 0,
+  which our definition reader refused. That is corrected separately; until then
+  the names stay in the table and fail there.
+- e_19_aflame1 announces a rotation key that the file does not hold, so the
+  original reader refuses it, too. A request that failed twice is now answered
+  without the archive until the assets are freed.
+
+Host evidence: the new tests fail on the previous sources. In M01, M02 and M13
+all recorded names but e_19_aflame1 load in the engine.
+
+Measure: M01 and M13 with this build. Compare the A4 w3d-load v1 in_slow_us
+total after frame 30, "recorded first-use preparation" elapsed_us and loading
+time. e_19_aflame1 must not appear as :DF: in w3d-probe lines after frame 30.
+Listen for the Orca and the helicopter in M01.
+
+## The console's own list of late loads (host tested, unmeasured on hardware)
+
+The table above holds what a few recorded runs met. Each console now keeps its
+own list for the rest: while a mission is played, every model, animation and
+sound that has to be read from an archive is noted by member name, with the
+time of the model or animation load (a35_first_use_list.h, 2048 names, no
+allocation). The list goes to user/cache/<mission>.first-use when the game is
+paused, when the player dies, when the console resumes, and at the end or
+restart of a mission, never while a frame of play runs. The next loading screen
+of that mission reads the models and animations after the recorded table, the
+longest load first, for 1.5 s at most and within the first-use memory budget,
+and puts the sounds first in the read-ahead. A name that the archives no longer
+hold leaves the list; a damaged file is ignored and written anew. After test
+help handed out all weapons, first-person and ion cannon files are not noted.
+Suspending does not write: the callback runs beside the game, so what a closed
+title had not saved yet is lost.
+
+The file holds names and times only. tools/merge_play_loads.py reads it like a
+log, so lists from consoles can extend the table that is shipped.
+
+What is there to gain at most: in the longer PSTV logs of dev424, loads in frames
+over 33 ms add up to 0.10 to 3.4 s for models and animations and 1.9 to 4.9 s
+for sounds per attempt at M01 or M13. dev429 has the read-ahead for sounds. In
+its assisted M13 run 223 sounds came from memory in 0.05 s, and the 73 that were
+still read from the card took 1.04 s; 166 models and animations took 1.39 s, none
+of them twice. Those are what the second run of a mission should no longer show.
+The frame profiler names a sound read from the card after its archive
+(Always.dat); the list holds the name that the game asked for.
+
+Measure: the same route of M13 and M02 twice with this build, first after
+deleting user/cache/*.first-use. "first-use list: read=1 names=", "noted
+first-use preparation: ... loaded= stopped= elapsed_us=", "first-use list
+written: reason=", then in_slow_us of w3d-load and sound-load in both runs, and
+the loading time of both.
+
+## Ray casts stop at the nearest hit (host tested, unmeasured on hardware)
+
+Scene_Cast_Ray takes 12.1 of 70.9 ms in a handheld M13 fight, 126 casts of
+about 96 us. Profiling M13 on the host, the casts come from suspension springs
+(45 %), the sight checks of soldiers (34 %) and targeting (14 %). Per cast, 15
+meshes are transformed into and 77 collision tree nodes are tested. Two thirds
+of the meshes are nowhere near the ray, and the rest is tested along the whole
+ray even when a nearer wall was already hit.
+
+Change: a mesh whose bounding sphere misses the ray is skipped before the
+inverse transform. The collision trees of meshes ignore the part of the ray
+behind the nearest hit so far, plus 2 cm and a thousandth of the ray. Order is
+unchanged, and a triangle only ever counted when it was nearer, so the result
+is the same (not for every ray beside an edge; see point 6 of the newest entry).
+The scene's own trees still use the whole ray, because an animated
+object can reach outside its box.
+
+Host evidence: old and new casts were run on the same calls in the engine. In
+431544 casts of M13 and three practice maps, 360393 with a hit, the
+returned object, mesh, fraction, normal, contact point and surface were equal
+every time. All 41709 different retail meshes were read; every one with a
+collision type lies in its stored sphere. Time stamp counter cycles per cast,
+second of the two in warm caches: M13 10389 to 8078, Field 8944 to 6386, Under
+8274 to 6325, Hourglass 6822 to 5843. That is 14 to 29 %. Tree nodes per cast
+fall by 25 to 48 %.
+
+Measure: M13 fight, parent and this build, two launches each. Compare the
+Scene_Cast_Ray time per call. Expect 96 us to fall to about 75 us, 2 to 3 ms a
+frame. Reject if it does not fall by 10 us. Left: each soldier in the area of
+a sight ray still has all its parts visited and its pose updated. The pose
+update also triggers the sounds of an animation, so it has to stay.
+
+## First use of weapons and soldier animations (host tested, unmeasured on hardware)
+
+The model and animation load counters of six device logs
+hold 134 windows of 120 frames in which something loaded after frame 30. The loads took 3.07 s
+together, 2.80 s of it in slow frames. The longest load of a window names its
+file. 77 of 134 are soldier animations that HumanStateClass picks from its own
+tables, but that the loading screen did not prepare: the chest torso that every
+crouching soldier takes, walking and crouched legs, sideways jumps, landings,
+ladders, the eight deaths and burning. The largest single stall is M01 frame
+1088, 180.7 ms: the mission hands over remote mines, and 170 ms of the window's
+loads are their first-person model, clip and animations.
+
+The PC game read always.dep before play, 1524 files. At about 7 ms a file that
+is over ten seconds here, so only what the level can use is prepared:
+
+- all leg styles for the hold styles in the level plus chest and empty hands,
+  and the fixed landing, ladder, fire, chemical and death names. About 170
+  more animations, 1.8 MB, about 1.2 s of loading. The limits are 384 names
+  and 4 s; before, they were 160 and 2.5 s.
+- from the definitions of placed objects and spawners: first-person sets of
+  pick-ups, then weapon, flash, shell and projectile models, then explosions.
+  2 to 11 views, 21 to 65 models and 5 to 20 explosions per mission. The
+  estimate is 0.5 to 1.6 s of loading. It stops after 3 s or at the 24 MiB
+  graphics memory floor.
+
+Twiddlers are expanded, never drawn, so the game's random numbers do not move.
+In twelve missions every named model exists on the host and the object count
+does not change. Emitters of explosions that scripts create by name still
+load at first use, as do scripted idle animations.
+
+Measure: M01 to frame 4200 and M02 for five minutes, parent and this build.
+Compare the A4 w3d-load v1 in_slow_us total after frame 30 and the frame time at
+the remote mine hand-over (180.7 ms before), and the loading time of both.
+RVPL1 6 in preload-v1.flag turns the animations and weapons off in the same
+build. Reject if in_slow_us does not fall by half or loading grows by over 4 s.
+
+## Array batches drawn from the model's own arrays (host tested, unmeasured on hardware)
+
+In a handheld M13 fight one 70.9 ms frame spends 14.1 ms in 95 immediate mesh
+passes: 86 vertex-array batches, 9119 corners, 5120 vertices and 4699 lighting
+evaluations. Fitted over 646 logged windows of M13, M01 and M02, evaluations
+cost about 1.85 us each and explain about two thirds of the pass.
+
+Two causes. Every vertex repeated the light, material and colour source setup
+that is the same for the whole pass. And every corner went through a lookup that
+copied position and coordinates into a batch, although a pass with one
+material, shader and texture set already has them in that form.
+
+Change: the setup is made once per material and pass. Such a pass now fills
+only colours and draws from the model's positions, coordinates and indices.
+The draw gives vitaGL the vertex range, so it no longer scans the indices.
+Reordered triangles, procedural passes, mixed state and meshes with an index
+out of range use the previous path. Vertices that no triangle uses are lit
+too; they are not drawn.
+
+Host evidence: expanded corners, state calls and current attributes are
+byte-identical to immediate submission, and colours are bitwise equal in
+192000 comparisons. Instructions for a batch of 60 vertices and 105 corners,
+x86 -O2, without the colour evaluation and the GL calls: 7436 before, 2465
+after. The evaluation of one lit vertex: 324 before, 260 after. Together that
+is about a third less per lit vertex.
+
+Measure: the same fight or the same save in M13, parent and this build, two
+launches each. Compare A4 mesh-exact immediate_us per frame at an equal
+render-work-cache material_evaluations count, plus one capture of soldiers in
+view. Expect 14 ms to fall to about 10 ms. Reject if the picture differs or
+the fall is under 2 ms.
+
+## Roadblock hull batches in M13 (host tested, unmeasured on hardware)
+
+After control returns on stationary M13, dev414 spends 8.9 to 9.1 ms per frame
+in 12 immediate mesh passes, about 745 us each, against 1 to 4 ms around the rifle
+handoff. The vertex-array counters show 263 batches per frame there with an
+average of 26 corners. M01 needs 8 batches for 4653 corners.
+
+One mesh explains it. ag_l0_blockage1.w3d V_NODTNK_HULL, the wrecked tank that
+blocks the tutorial road, has 542 solid faces in two textures and six blended
+faces. It takes the depth-ordered path for mixed movers, but the grouping that
+separates solid from blended faces gave up above 256 faces and never grouped by
+texture. In eight view directions its depth order changes state 249 to 290
+times. Each change repeats the full texture, shader and draw submission.
+
+Change: no face limit, and solid faces are drawn one state run at a time.
+Blended faces keep their depth order after the solids. The hull needs three
+batches. Depth testing settles the order of solid faces, except for coplanar
+overlapping faces in different states. None of the 83 retail meshes on this
+path has such a pair. Tank hatches and the powerplant lift gain a few batches.
+
+Measure: M13 stationary through 5160 frames, two launches each of the parent
+and this build. Compare A4 mesh-exact immediate_us from window 30 on, the
+vertex-array batches per frame (expect 263 to fall below 25), the final
+120-frame median, and a capture of the wreck. Reject if the picture differs or
+immediate_us per frame does not fall by at least 3 ms.
+
+## Quiet storage during play (host tested, unmeasured on hardware)
+
+Hypothesis: routine diagnostics make archive reads on the game thread
+slower. The log writer appends and syncs about once a second and the flight
+recorder reopens four sidecar files every 120 frames, on every conversation
+step and after every slow frame. They share the device with the archives.
+
+Replay of the dev393-414 PSTV logs, 1208 distinct windows and 7798 game-thread
+reads: 276 reads over 33.33 ms used 53.3 of 115.1 s. The remaining reads
+averaged 8.2 ms. Window peak reads, compared with the
+overlap that their length alone predicts at the observed write cadence:
+
+| Builds | Peak read ms | Reads | Overlapped log I/O | Expected from length |
+| --- | --- | ---: | ---: | ---: |
+| 393-401 | 33-100 | 34 | 16 | 6.3 |
+| 393-401 | 100-300 | 46 | 39 | 20.7 |
+| 393-401 | over 300 | 21 | 20 | 20.4 |
+| 402-414 | 33-100 | 36 | 5 | 2.2 |
+| 402-414 | 100-300 | 29 | 9 | 4.9 |
+| 402-414 | over 300 | 21 | 12 | 10.8 |
+
+Reads of 33 to 300 ms overlap log I/O about twice as often as chance. For
+the longest reads the overlap says nothing either way. The writer's own peak
+append or sync reached 279 to 876 ms in several runs, so the device itself
+pauses. The profiler cannot see a pause caused by an earlier write.
+
+Opt-in trial: with quiet-storage-v1.flag set to RVQS1 1, ordinary log lines
+stay in the 256 KiB ring for up to 30 s or 128 KiB while gameplay frames tick,
+and recorder writes requested by play are at least 30 s apart. FATAL and
+lifecycle lines, explicit flushes and exit still write at once, and the log
+resumes its cadence 2 to 3 s after the game thread stops. Saves are unchanged.
+An abrupt kill can lose up to 30 s of lines, so the default stays off. Before
+it could become the default, a title closed while suspended must keep its tail.
+
+Measure: M13 stationary, launches alternating RVQS1 0 and 1, at least three
+each through frame 5160, then M01 through 4200. Compare A4 io v2 slow and
+slow_us totals, worst frame, and A4 writer v1 writes and syncs (expect about
+137 and 135 to fall below 15 each through 5160). Reject if slow_us does not fall.
+
 ## Dev414 · M01 weapon and M13 engineer alternatives
 
 PSTV M01 prepared w_chem in 12 ms. First frames fell from dev411's

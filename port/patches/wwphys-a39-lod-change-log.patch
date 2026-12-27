@@ -1,0 +1,54 @@
+--- a/wwphys/pscene.cpp
++++ b/wwphys/pscene.cpp
+@@ -106,6 +106,7 @@
+ #include "predlod.h"
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_vita_performance_defaults.h"
++#include "renegade_vita_lod_log.h"
+ #endif
+ #include "widgets.h"
+ #include "renderobjphys.h"
+@@ -1222,6 +1223,9 @@
+ 	// process the dynamic objects
+ 	PredictiveLODOptimizerClass::Clear();
+ 	RefPhysListIterator it(dyn_objs);
++#if defined(RENEGADE_VITA_LOD_LOG)
++	const RenegadeVitaLodLog lod_log(dyn_objs);
++#endif
+ #if defined(RENEGADE_VITA_PORT)
+ 	// Low geometry detail must not switch off impacts and small explosions:
+ 	// below this budget, particle buffers are optimized on their own.
+@@ -1248,6 +1252,9 @@
+ 	}
+ #endif
+ 
++#if defined(RENEGADE_VITA_LOD_LOG)
++	lod_log.Report(camera);
++#endif
+ 	// process the static objects
+ 	PredictiveLODOptimizerClass::Clear();
+ 	for (it.First(static_objs); !it.Is_Done(); it.Next()) {
+--- a/wwphys/phys.cpp
++++ b/wwphys/phys.cpp
+@@ -50,6 +50,9 @@
+ #include "physcoltest.h"
+ #include "lightenvironment.h"
+ #include "umbrasupport.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_lod_log.h"
++#endif
+ #if (UMBRASUPPORT)
+ #include <umbra.hpp>
+ #endif
+@@ -397,6 +400,11 @@
+ 	}	
+ 	Dec_Ignore_Counter();
+ 
++#if defined(RENEGADE_VITA_LOD_LOG)
++	if ((sunresult.Fraction == 1.0f) != Is_In_The_Sun()) {
++		RenegadeVitaLodLog::Report_Sun(*this, sunresult.Fraction == 1.0f, sunraytest.CollidedPhysObj);
++	}
++#endif
+ 	Enable_Is_In_The_Sun(sunresult.Fraction == 1.0f);
+ }
+ 

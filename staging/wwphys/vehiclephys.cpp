@@ -47,6 +47,7 @@
 #include "pscene.h"
 #include "wwprofile.h"
 #include "vehicledazzle.h"
+#include "coltest.h"
 
 // Vehicles will sit rolled over for this long before exploding!
 const float		EXPIRE_SECONDS								= 4.0f;
@@ -151,7 +152,10 @@ void VehiclePhysClass::Update_Wheels (void)
 	/*
 	** update the wheels graphically
 	*/
-	Set_Stationary_Collision_Region();
+	if (!(g_renegade_ray_options & RAY_OPTION_WHEEL_RAYS)) {
+		// Only the spring rays below could use the region, and they search the whole scene.
+		Set_Stationary_Collision_Region();
+	}
 	Inc_Ignore_Counter();
 
 	for (int i=0; i<Wheels.Length(); i++) {
@@ -389,7 +393,7 @@ bool VehiclePhysClass::Can_Go_To_Sleep(float dt)
 
 void VehiclePhysClass::Update_Cached_Model_Parameters(void)
 {
-	if (Model == NULL) return;
+	if (Model == NULL || Definition == NULL) return;
 
 	// capture the wheels
 	Release_Wheels();
@@ -743,6 +747,9 @@ bool VehiclePhysClass::Load(ChunkLoadClass &cload)
 		
 		cload.Close_Chunk();
 	}
+
+	// Wheels and engine have all their values from the definition.
+	if (Definition == NULL) loaded = false;
 
 	return loaded && !cload.Has_Error();
 }

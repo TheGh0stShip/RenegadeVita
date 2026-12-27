@@ -2,7 +2,7 @@ if(NOT DEFINED RENEGADE_STAGE)
   message(FATAL_ERROR "RENEGADE_STAGE must be defined before A31OriginalSources.cmake")
 endif()
 
-# A3.0 remains an independently valid 248-TU static-world closure.  A3.1
+# A3.0 remains an independently valid 249-TU static-world closure.  A3.1
 # starts by replacing only the temporary scalar gameplay closures with their
 # original owning translation units.  Keep this seed explicit and direct: the
 # legacy factory registrations in these TUs must not be hidden in an archive.
@@ -140,7 +140,6 @@ set(RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCES
   ${RENEGADE_STAGE}/combat/dynamicspeechanim.cpp
   ${RENEGADE_STAGE}/combat/effectrecycler.cpp
   ${RENEGADE_STAGE}/combat/evasettings.cpp
-  ${RENEGADE_STAGE}/combat/gametype.cpp
   ${RENEGADE_STAGE}/combat/globalsettings.cpp
   ${RENEGADE_STAGE}/combat/hudinfo.cpp
   ${RENEGADE_STAGE}/combat/humanrecoil.cpp
@@ -163,7 +162,7 @@ set(RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCES
 )
 list(LENGTH RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCES
   RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCE_COUNT)
-if(NOT RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCE_COUNT EQUAL 51)
+if(NOT RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCE_COUNT EQUAL 50)
   message(FATAL_ERROR
     "A3.1 gameplay link-closure manifest changed unexpectedly: ${RENEGADE_A31_GAMEPLAY_LINK_CLOSURE_SOURCE_COUNT}")
 endif()

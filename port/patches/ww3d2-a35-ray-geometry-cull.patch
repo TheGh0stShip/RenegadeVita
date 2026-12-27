@@ -1,0 +1,163 @@
+--- a/aabtree.cpp
++++ b/aabtree.cpp
+@@ -511,7 +511,7 @@
+ 	** Cull the collision test against the bounding volume of this node
+ 	** If it is culled, stop descending the tree.
+ 	*/
+-	if (raytest.Cull(node->Min,node->Max)) {
++	if (raytest.Cull_Geometry(node->Min,node->Max)) {
+ 		return false;
+ 	}
+ 	
+--- a/coltest.h
++++ b/coltest.h
+@@ -131,12 +131,28 @@
+ 	bool Cull(const AABoxClass & box);
+ 	bool Cast_To_Triangle(const TriClass & tri);
+ 
++	/*
++	** The same culling for volumes that hold the tested triangles themselves. A triangle
++	** only counts when it is hit before Result->Fraction, so the part of the ray behind the
++	** nearest hit so far cannot change the result.
++	*/
++	bool Cull_Geometry(const Vector3 & min,const Vector3 & max);
++	bool Cull_Geometry(const Vector3 & center,float radius) const;
++
+ public:
+ 
+ 	LineSegClass 		Ray;
+ 	bool IgnoreTranslucentMeshes;
+ 
+ private:
++
++	float Useful_Fraction(void) const;
++	bool Cull_Move(const Vector3 & center,const Vector3 & extent,const Vector3 & move,bool whole_ray) const;
++	static bool Separated(float offset,float extent,float move);
++
++	float					UsefulFor;			// the Result->Fraction that UsefulMove was made for
++	bool					UsefulWhole;
++	Vector3				UsefulMove;
+ 	
+ 	// not implemented
+ 	RayCollisionTestClass(const RayCollisionTestClass &);
+@@ -148,14 +164,16 @@
+ inline RayCollisionTestClass::RayCollisionTestClass(const LineSegClass & ray,CastResultStruct * res,int collision_type,bool ignore_translucent_meshes) :
+ 	CollisionTestClass(res,collision_type),
+ 	Ray(ray),
+-	IgnoreTranslucentMeshes(ignore_translucent_meshes)
++	IgnoreTranslucentMeshes(ignore_translucent_meshes),
++	UsefulFor(-1.0f)
+ {
+ }
+ 
+ inline RayCollisionTestClass::RayCollisionTestClass(const RayCollisionTestClass & raytest,const Matrix3D & tm) :
+ 	CollisionTestClass(raytest),
+ 	Ray(raytest.Ray,tm),
+-	IgnoreTranslucentMeshes(raytest.IgnoreTranslucentMeshes)
++	IgnoreTranslucentMeshes(raytest.IgnoreTranslucentMeshes),
++	UsefulFor(-1.0f)
+ {
+ }
+ 		
+@@ -169,6 +187,75 @@
+ 	return (CollisionMath::Overlap_Test(box,Ray) == CollisionMath::POS);
+ }
+ 
++inline float RayCollisionTestClass::Useful_Fraction(void) const
++{
++	/*
++	** The allowance is far above the rounding of an intersection: 2 cm and a thousandth of
++	** the ray.
++	*/
++	float length = Ray.Get_Length();
++	if (Result->Fraction >= 1.0f || !(length > 0.0f)) return 1.0f;
++	return WWMath::Min(Result->Fraction + 0.001f + 0.02f / length,1.0f);
++}
++
++inline bool RayCollisionTestClass::Separated(float offset,float extent,float move)
++{
++	return (offset > 0) ?	(offset > extent - WWMath::Min(move,0.0f)) :
++									(-offset > extent + WWMath::Max(move,0.0f));
++}
++
++/*
++** CollisionMath::Overlap_Test for a box and a line, with the separating axes first: the end
++** points only matter once an axis separates. Every expression is the original one, so the
++** whole ray gives the original answer and a shorter move never keeps a box that the
++** original drops.
++*/
++inline bool RayCollisionTestClass::Cull_Move(const Vector3 & center,const Vector3 & extent,const Vector3 & move,bool whole_ray) const
++{
++	const Vector3 & dir = Ray.Get_Dir();
++	Vector3 offset = Ray.Get_P0() - center;
++
++	if (	!Separated(offset.X,extent.X,move.X) &&
++			!Separated(offset.Y,extent.Y,move.Y) &&
++			!Separated(offset.Z,extent.Z,move.Z) &&
++			!(WWMath::Fabs(dir.Y*offset.Z - dir.Z*offset.Y) > WWMath::Fabs(dir.Z*extent.Y) + WWMath::Fabs(dir.Y*extent.Z)) &&
++			!(WWMath::Fabs(dir.Z*offset.X - dir.X*offset.Z) > WWMath::Fabs(dir.Z*extent.X) + WWMath::Fabs(dir.X*extent.Z)) &&
++			!(WWMath::Fabs(dir.X*offset.Y - dir.Y*offset.X) > WWMath::Fabs(dir.Y*extent.X) + WWMath::Fabs(dir.X*extent.Y))	)
++	{
++		return false;
++	}
++
++	if (	WWMath::Fabs(offset.X) <= extent.X && WWMath::Fabs(offset.Y) <= extent.Y &&
++			WWMath::Fabs(offset.Z) <= extent.Z	)
++	{
++		return false;
++	}
++	if (!whole_ray) return true;
++	offset = Ray.Get_P1() - center;
++	return !(	WWMath::Fabs(offset.X) <= extent.X && WWMath::Fabs(offset.Y) <= extent.Y &&
++					WWMath::Fabs(offset.Z) <= extent.Z	);
++}
++
++inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & min,const Vector3 & max) 
++{ 
++	if (UsefulFor != Result->Fraction) {
++		float fraction = Useful_Fraction();
++		UsefulFor = Result->Fraction;
++		UsefulWhole = (fraction >= 1.0f);
++		UsefulMove = Ray.Get_DP();
++		if (!UsefulWhole) UsefulMove *= fraction;
++	}
++	return Cull_Move((max + min) * 0.5f,(max - min) * 0.5f,UsefulMove,UsefulWhole);
++}
++
++inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & center,float radius) const
++{ 
++	Vector3 offset = center - Ray.Get_P0();
++	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Ray.Get_Length() * Useful_Fraction());
++	offset -= along * Ray.Get_Dir();
++	return offset.Length2() > radius * radius;
++}
++
+ inline bool RayCollisionTestClass::Cast_To_Triangle(const TriClass & tri) 
+ {
+ 	return CollisionMath::Collide(Ray,tri,Result);
+--- a/mesh.cpp
++++ b/mesh.cpp
+@@ -1204,6 +1204,23 @@
+ 	if (Is_Animation_Hidden()) return false;
+ 	if (raytest.Result->StartBad) return false;
+ 
++	/*
++	** Most meshes lie nowhere near the ray. The bounding sphere shows that without the
++	** inverse transform and the first node of the collision tree. Every collision mesh of
++	** the game lies inside its stored sphere. Meshes that only answer to a cast against
++	** everything need not.
++	*/
++	if (	raytest.CollisionType != COLLISION_TYPE_ALL &&
++			!Model->Get_Flag(MeshModelClass::ALIGNED) &&
++			!Model->Get_Flag(MeshModelClass::ORIENTED)	)
++	{
++		SphereClass sphere;
++		Model->Get_Bounding_Sphere(&sphere);
++		Vector3 center;
++		Matrix3D::Transform_Vector(Get_Transform(),sphere.Center,&center);
++		if (raytest.Cull_Geometry(center,sphere.Radius * 1.001f + 0.02f)) return false;
++	}
++
+ 	Matrix3D world_to_obj;
+ 	Matrix3D world=Get_Transform();
+ 

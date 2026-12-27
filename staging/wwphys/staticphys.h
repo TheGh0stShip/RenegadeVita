@@ -265,6 +265,18 @@ inline bool StaticPhysClass::Intersection_Test(PhysMeshIntersectionTestClass & t
 
 inline bool StaticPhysClass::Intersects(const OBBoxClass & obbox)
 {
+#if defined(RENEGADE_VITA_PORT)
+	/*
+	** A sweep that does not move starts bad exactly when one of the triangles meets the box, and that
+	** is what the test without a sweep asks, up to the first triangle. Objects made of several parts
+	** may contain boxes, which the two treat differently; they keep the sweep.
+	*/
+	WWASSERT(Model);
+	if (Model->Class_ID() == RenderObjClass::CLASSID_MESH) {
+		OBBoxIntersectionTestClass test(obbox,1);
+		return Model->Intersect_OBBox(test);
+	}
+#endif
 	CastResultStruct result;
 	PhysOBBoxCollisionTestClass boxtest(	obbox,
 														Vector3(0,0,0),

@@ -211,6 +211,26 @@ DlgConfigAudioTabClass::On_Init_Dialog (void)
 	Enable_Dlg_Item(IDC_RATE_COMBO, false);
 	Enable_Dlg_Item(IDC_SPEAKER_SETUP_COMBO, false);
 	Enable_Dlg_Item(IDC_STEREO_CHECK, false);
+	// Leave out what cannot be chosen: the drivers above the volume controls
+	// and the formats below them. The volume block takes the free place.
+	DialogControlClass *drivers = Get_Dlg_Item(IDC_DRIVER_LIST);
+	DialogControlClass *volume = Get_Dlg_Item(IDC_CINEMATIC_SLIDER);
+	const RectClass list = drivers->Get_Window_Rect();
+	const RectClass last = volume->Get_Window_Rect();
+	float top = list.Top;
+	for (int i = 0; i < Get_Control_Count(); ++i) top = min(top, Get_Control(i)->Get_Window_Rect().Top);
+	const float move = list.Bottom - top;
+	for (int i = 0; i < Get_Control_Count(); ++i) {
+		DialogControlClass *control = Get_Control(i);
+		RectClass rect = control->Get_Window_Rect();
+		if (control->Get_ID() == IDC_DEFAULTS_BUTTON) continue;
+		if (rect.Top <= list.Top || rect.Top > last.Bottom) {
+			control->Show(false);
+		} else {
+			rect -= Vector2(0, move);
+			control->Set_Window_Rect(rect);
+		}
+	}
 #endif
 	
 	//

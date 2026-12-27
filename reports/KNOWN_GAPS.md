@@ -202,7 +202,7 @@ Verify gun shading, natural destruction, audio, waterfall, controls, frame spike
 
 ## Dev264 — 2026-12-16
 
-Tank effects resolve directly but fail at recycler lookup. Waterfall visibility differs by camera sector. Audio stutter and medium tank barrel shading need hardware comparison.
+Tank effects resolve directly but fail at recycler lookup (explosions no longer use that recycler; on the host every explosion type shows its emitters on repeated firing, hardware confirmation is open). Waterfall visibility differs by camera sector. Audio stutter and medium tank barrel shading need hardware comparison.
 
 ## Dev262 — 2026-12-16
 

@@ -342,11 +342,10 @@ void AABTreeClass::Generate_OBBox_APT_Recursive(CullNodeStruct * node,OBBoxAPTCo
 	/*
 	** Test the volume against the bounding volume of this node
 	** If it is outside, stop descending the tree.
+	** Vita port: the bounds only save work, each polygon is tested itself. A gap
+	** along the faces is found without the edges, which cost ten times as much.
 	*/
-	AABoxClass nodebox;
-	nodebox.Init_Min_Max(node->Min,node->Max);				// NOTE: too bad we have to compute the nodebox!!!
-	
-	if (!CollisionMath::Intersection_Test(context.Box,nodebox)) {
+	if (context.Faces.Apart(node->Min,node->Max)) {
 		return;
 	}
 	
@@ -437,11 +436,10 @@ void AABTreeClass::Generate_OBBox_APT_Recursive(CullNodeStruct * node, OBBoxRayA
 	/*
 	** Test the volume against the bounding volume of this node
 	** If it is outside, stop descending the tree.
+	** Vita port: the bounds only save work, each polygon is tested itself. A gap
+	** along the faces is found without the edges, which cost ten times as much.
 	*/
-	AABoxClass nodebox;
-	nodebox.Init_Min_Max(node->Min,node->Max);				// NOTE: too bad we have to compute the nodebox!!!
-	
-	if (!CollisionMath::Intersection_Test(context.Box,nodebox)) {
+	if (context.Faces.Apart(node->Min,node->Max)) {
 		return;
 	}
 	
@@ -511,7 +509,7 @@ bool AABTreeClass::Cast_Ray_Recursive(CullNodeStruct * node,RayCollisionTestClas
 	** Cull the collision test against the bounding volume of this node
 	** If it is culled, stop descending the tree.
 	*/
-	if (raytest.Cull(node->Min,node->Max)) {
+	if (raytest.Cull_Geometry(node->Min,node->Max)) {
 		return false;
 	}
 	

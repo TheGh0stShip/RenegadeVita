@@ -87,6 +87,9 @@ float CombatDazzleClass::Compute_Dazzle_Visibility
 	CastResultStruct res;
 	LineSegClass ray(rinfo.Camera.Get_Position(),point);
 	PhysRayCollisionTestClass raytest(ray,&res,0,COLLISION_TYPE_PROJECTILE);
+	if (g_renegade_ray_options & RAY_OPTION_LAMP_ENDS) {
+		raytest.EnoughBelow = 1.0f;		// whatever covers the lamp, it need not be the nearest
+	}
 
 	PhysicsSceneClass * scene = PhysicsSceneClass::Get_Instance();
 	if (scene != NULL) {

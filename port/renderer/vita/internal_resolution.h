@@ -100,7 +100,7 @@ inline void Expand_Capture_In_Place(uint8_t *pixels, uint32_t physical_width,
 	uint32_t physical_height, uint32_t logical_width, uint32_t logical_height)
 {
 	if (pixels == NULL || physical_width == 0U || physical_height == 0U ||
-		physical_width > logical_width || physical_height > logical_height ||
+		physical_width > logical_width || logical_height < physical_height ||
 		(physical_width == logical_width && physical_height == logical_height)) {
 		return;
 	}
@@ -182,7 +182,7 @@ public:
 	void Reset(uint32_t level, uint32_t lowest_level)
 	{
 		lowest_level_ = lowest_level < LEVEL_COUNT ? lowest_level : LEVEL_50;
-		level_ = level <= lowest_level_ ? level : lowest_level_;
+		level_ = lowest_level_ >= level ? level : lowest_level_;
 		count_ = 0U;
 		probation_ = PROBATION_NONE;
 		since_change_ = 0U;
@@ -225,7 +225,7 @@ public:
 		}
 		count_ = 0U;
 		const uint32_t p50 = sorted[WINDOW / 2U];
-		const uint32_t p95 = sorted[(WINDOW * 95U) / 100U];
+		const uint32_t p95 = sorted[(95U * WINDOW) / 100U];
 		decision.p50_us = p50;
 		decision.p95_us = p95;
 		decision.kind = Decide(p50, p95);
@@ -241,7 +241,7 @@ private:
 	void Lock(uint32_t &lock)
 	{
 		lock = backoff_;
-		backoff_ = backoff_ * 2U > BACKOFF_MAX ? BACKOFF_MAX : backoff_ * 2U;
+		backoff_ = 2U * backoff_ > BACKOFF_MAX ? BACKOFF_MAX : backoff_ * 2U;
 	}
 
 	DecisionKind Decide(uint32_t p50, uint32_t p95)
@@ -298,3 +298,6 @@ private:
 };
 
 } // namespace RenegadeVitaInternalResolution
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

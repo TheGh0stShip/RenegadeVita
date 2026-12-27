@@ -350,7 +350,15 @@ void glTexCoord2f(float, float) {}
 void glVertex3f(float, float, float) { ++g_quad_vertices; }
 void glEnd() { CHECK(g_quad_vertices == 4U); ++g_quad_draws; }
 
+// The boundary asks for a plain opaque picture; the fixture only counts it.
+struct ShaderClass { static ShaderClass _PresetOpaque2DShader; };
+ShaderClass ShaderClass::_PresetOpaque2DShader;
+unsigned g_plain_picture_states = 0;
 namespace RenegadeVitaRenderer {
+void Apply_Indexed_Shader_State(const ShaderClass &shader, bool stage0, bool stage1)
+{
+    if (&shader == &ShaderClass::_PresetOpaque2DShader && stage0 && !stage1) ++g_plain_picture_states;
+}
 void Get_Physical_Display_Size(uint32_t &width, uint32_t &height)
 { width = 640U; height = 360U; }
 void Invalidate_Texture_State_Cache() {}

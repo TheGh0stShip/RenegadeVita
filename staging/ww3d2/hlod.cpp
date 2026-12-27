@@ -137,6 +137,9 @@
 #include <win.h>
 #include "sphere.h"
 #include "boxrobj.h"
+#include "coltest.h"
+#include "mesh.h"
+#include "meshmdl.h"
 #if defined(RENEGADE_ORIGINAL_SORTING)
 #include "camera.h"
 #include "mesh.h"
@@ -144,7 +147,8 @@
 #include "ww3d.h"
 #include "ww3d_vita_mixed_order.h"
 #endif
-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+// Never handed out, so that every instance is a copy of an unused one.
 static const HLodDefClass *s_vita_m13_fiery_hlod_owner = NULL;
 static RenderObjClass *s_vita_m13_fiery_hlod_model = NULL;
 
@@ -269,19 +273,19 @@ PrototypeClass *HLodLoaderClass::Load_W3D( ChunkLoadClass &cload )
  *=============================================================================================*/
 RenderObjClass * HLodPrototypeClass::Create(void)			
 { 
-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	const bool vita_fiery = stricmp(Definition->Get_Name(), "ag_fiery_ex06") == 0;
 	if (vita_fiery && s_vita_m13_fiery_hlod_owner == Definition && s_vita_m13_fiery_hlod_model != NULL) {
 		return s_vita_m13_fiery_hlod_model->Clone();
 	}
 #endif
 	HLodClass * hlod = NEW_REF( HLodClass , ( *Definition ) );
-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	if (hlod != NULL && vita_fiery) {
 		if (s_vita_m13_fiery_hlod_model != NULL) s_vita_m13_fiery_hlod_model->Release_Ref();
 		s_vita_m13_fiery_hlod_owner = Definition;
 		s_vita_m13_fiery_hlod_model = hlod;
-		hlod->Add_Ref();
+		return hlod->Clone();
 	}
 #endif
 	return hlod;
@@ -351,7 +355,7 @@ HLodDefClass::HLodDefClass(HLodClass &src_lod) :
  *=============================================================================================*/
 HLodDefClass::~HLodDefClass(void)
 {
-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	Vita_Release_M13_HLod_Template(this);
 #endif
 	Free ();
@@ -1505,6 +1509,35 @@ void HLodClass::Get_Obj_Space_Bounding_Box(AABoxClass & box) const
 
 	} else {
 		Animatable3DObjClass::Get_Obj_Space_Bounding_Box (box);
+	}
+}
+
+
+/***********************************************************************************************
+ * HLodClass::Play_Bounding_Box_Sounds -- The sounds of Get_Obj_Space_Bounding_Box, no box.    *
+ *                                                                                             *
+ * A soldier nobody sees is posed only by the queries for its bounding box.  The sounds in     *
+ * its animations depend on that, the rest of the pose is only needed if they have any.        *
+ *=============================================================================================*/
+void HLodClass::Play_Bounding_Box_Sounds(void)
+{
+	// Part of another object, reading the box also fetches the transform from there.
+	if (Get_Container () != NULL) {
+		AABoxClass box;
+		Get_Obj_Space_Bounding_Box (box);
+		return;
+	}
+
+	if (!Has_Blended_Animation_Sounds ()) {
+		return;
+	}
+
+	ModelArrayClass &high_lod = Lod[LodCount - 1];
+	if (BoundingBoxIndex >= 0 && BoundingBoxIndex < high_lod.Count ()) {
+		RenderObjClass *mesh = high_lod[BoundingBoxIndex].Model;
+		if (mesh != NULL && mesh->Class_ID () == RenderObjClass::CLASSID_OBBOX) {
+			Validate_Pose ();
+		}
 	}
 }
 
@@ -2727,6 +2760,20 @@ void HLodClass::Set_Animation(HAnimComboClass * anim_combo)
 }
 
 
+unsigned int g_renegade_ray_options = RAY_OPTIONS_ALL;
+
+
+/***********************************************************************************************
+ * Refresh_Part_For_Ray -- pass a settled ray on to parts that have parts of their own          *
+ *=============================================================================================*/
+static inline bool Refresh_Part_For_Ray(RenderObjClass * part,RayCollisionTestClass & raytest)
+{
+	int id = part->Class_ID();
+	return	id != RenderObjClass::CLASSID_OBBOX && id != RenderObjClass::CLASSID_MESH &&
+				id != RenderObjClass::CLASSID_AABOX && part->Cast_Ray(raytest);
+}
+
+
 /***********************************************************************************************
  * HLodClass::Cast_Ray -- cast a ray against this HLod                                         *
  *                                                                                             *
@@ -2750,6 +2797,21 @@ bool HLodClass::Cast_Ray(RayCollisionTestClass & raytest)
 
 	// collide against the top LOD
 	int top = LodCount-1;
+
+	/*
+	** The answer is known already. The pose is brought up to date above as by any other ray,
+	** because sounds in an animation are started there, but no part is tested any more.
+	*/
+	if (raytest.Is_Enough()) {
+		for (i = 0; i < Lod[top].Count(); i++) {
+			res |= Refresh_Part_For_Ray(Lod[top][i].Model,raytest);
+		}
+		for (i = 0; i < AdditionalModels.Count(); i++) {
+			res |= Refresh_Part_For_Ray(AdditionalModels[i].Model,raytest);
+		}
+		return res;
+	}
+
 	for (i = 0; i < Lod[top].Count(); i++) {
 		res |= Lod[top][i].Model->Cast_Ray(raytest);
 	}
@@ -2759,6 +2821,114 @@ bool HLodClass::Cast_Ray(RayCollisionTestClass & raytest)
 	}
 
 	return res;
+}
+
+
+/***********************************************************************************************
+ * Add_Part_Ray_Box -- widen a box by one part, false if the part has no proven box             *
+ *=============================================================================================*/
+static bool Axes_Are_Square(const Vector3 & x_row,const Vector3 & y_row,const Vector3 & z_row,float tolerance)
+{
+	for (int i=0; i<3; i++) {
+		for (int j=i; j<3; j++) {
+			float dot = x_row[i]*x_row[j] + y_row[i]*y_row[j] + z_row[i]*z_row[j];
+			if (!(WWMath::Fabs(dot - ((i == j) ? 1.0f : 0.0f)) < tolerance)) return false;
+		}
+	}
+	return true;
+}
+
+static bool Add_Part_Ray_Box(RenderObjClass * part,int collision_type,Vector3 & min,Vector3 & max)
+{
+	const float ALLOWANCE = 0.05f;
+	Vector3 center,extent;
+
+	// a model in a model has types of its own for each part
+	int id = part->Class_ID();
+	if (id == RenderObjClass::CLASSID_HLOD) {
+		return ((HLodClass *)part)->Add_Ray_Box(collision_type,min,max);
+	}
+
+	if (id == RenderObjClass::CLASSID_OBBOX) {
+
+		if (!(part->Get_Collision_Type() & collision_type)) return true;
+
+		// The box test turns the ray by the transposed axes. That is only a rotation as
+		// long as the axes have unit length and right angles.
+		const OBBoxClass & box = ((OBBoxRenderObjClass *)part)->Peek_Cached_Box();
+		const Matrix3 & axes = box.Basis;
+		if (!Axes_Are_Square(axes[0],axes[1],axes[2],0.01f)) return false;
+		center = box.Center;
+		for (int row=0; row<3; row++) {
+			extent[row] = (	WWMath::Fabs(axes[row][0]) * box.Extent.X +
+									WWMath::Fabs(axes[row][1]) * box.Extent.Y +
+									WWMath::Fabs(axes[row][2]) * box.Extent.Z	);
+		}
+		// two hundredths of the diagonal cover axes that are off by one hundredth
+		float skew = 0.02f * (box.Extent.X + box.Extent.Y + box.Extent.Z);
+		extent += Vector3(skew,skew,skew);
+
+	} else if (id == RenderObjClass::CLASSID_AABOX) {
+
+		if (!(part->Get_Collision_Type() & collision_type)) return true;
+		const AABoxClass & box = ((AABoxRenderObjClass *)part)->Peek_Cached_Box();
+		center = box.Center;
+		extent = box.Extent;
+
+	} else if (id == RenderObjClass::CLASSID_MESH) {
+
+		// every collision mesh of the game lies inside its stored sphere
+		if (!(part->Get_Collision_Type() & collision_type)) return true;
+		MeshModelClass * model = ((MeshClass *)part)->Peek_Model();
+		if (	model == NULL || model->Get_Flag(MeshModelClass::ALIGNED) ||
+				model->Get_Flag(MeshModelClass::ORIENTED) || model->Get_Flag(MeshModelClass::SKIN)	)
+		{
+			return false;
+		}
+		SphereClass sphere;
+		model->Get_Bounding_Sphere(&sphere);
+		bool identity;
+		const Matrix3D & tm = part->Get_Transform_No_Validity_Check(identity);
+		if (!Axes_Are_Square(	Vector3(tm[0][0],tm[0][1],tm[0][2]),Vector3(tm[1][0],tm[1][1],tm[1][2]),
+										Vector3(tm[2][0],tm[2][1],tm[2][2]),0.002f	)) return false;
+		Matrix3D::Transform_Vector(tm,sphere.Center,&center);
+		float radius = sphere.Radius * 1.01f + 0.01f * (	WWMath::Fabs(sphere.Center.X) +
+									WWMath::Fabs(sphere.Center.Y) + WWMath::Fabs(sphere.Center.Z)	);
+		extent.Set(radius,radius,radius);
+
+	} else {
+		// lights, emitters and the like have no type that a ray asks for
+		return !(part->Get_Collision_Type() & collision_type);
+	}
+
+	for (int axis=0; axis<3; axis++) {
+		min[axis] = WWMath::Min(min[axis],center[axis] - extent[axis] - ALLOWANCE);
+		max[axis] = WWMath::Max(max[axis],center[axis] + extent[axis] + ALLOWANCE);
+	}
+	return true;
+}
+
+
+/***********************************************************************************************
+ * HLodClass::Add_Ray_Box -- widen a world space box by all that a ray of these types can hit  *
+ *                                                                                             *
+ * Limbs and barrels stick out of the cull box of an object, so this asks every part. False if *
+ * the pose is not up to date or if there is a part without a proven box.                      *
+ *=============================================================================================*/
+bool HLodClass::Add_Ray_Box(int collision_type,Vector3 & min,Vector3 & max)
+{
+	// Refreshing the pose here would do so earlier than the ray does.
+	if (Are_Sub_Object_Transforms_Dirty ()) return false;
+
+	int i;
+	int top = LodCount-1;
+	for (i = 0; i < Lod[top].Count(); i++) {
+		if (!Add_Part_Ray_Box(Lod[top][i].Model,collision_type,min,max)) return false;
+	}
+	for (i = 0; i < AdditionalModels.Count(); i++) {
+		if (!Add_Part_Ray_Box(AdditionalModels[i].Model,collision_type,min,max)) return false;
+	}
+	return true;
 }
 
 
@@ -2935,6 +3105,9 @@ void HLodClass::Prepare_LOD(CameraClass &camera)
 		** Prepare cost and value arrays (and ensure current LOD doesn't violate clamping):
 		*/
 		int minlod = Calculate_Cost_Value_Arrays(norm_area, Value, Cost);
+#if defined(RENEGADE_VITA_PORT)
+		minlod = Settle_Min_LOD(norm_area, minlod);
+#endif
 		if (CurLod < minlod) Set_LOD_Level(minlod);
 
 
@@ -2961,6 +3134,37 @@ void HLodClass::Prepare_LOD(CameraClass &camera)
 	}
 
 }
+
+
+#if defined(RENEGADE_VITA_PORT)
+/***********************************************************************************************
+ * HLodClass::Settle_Min_LOD -- the lowest allowed LOD, without needless switches              *
+ *                                                                                             *
+ * With a low polygon budget every model stays at the lowest LOD that its screen size allows,  *
+ * so it switches each time it crosses an authored limit. The LODs of a vehicle carry their    *
+ * own baked vertex colors, and a switch shows as a jump of the shading.                       *
+ *  - A model that shrinks keeps its LOD until it is 20 percent below the limit.               *
+ *  - A higher LOD that costs hardly more replaces the lower one: no more meshes, no more      *
+ *    skinned vertices and only a few more triangles. This leaves out all characters.          *
+ *=============================================================================================*/
+int HLodClass::Settle_Min_LOD(float screen_area, int minlod)
+{
+	const float HYSTERESIS = 0.8f;
+	const int FEW_TRIANGLES = 200;
+
+	int keep = minlod;
+	while (keep < CurLod && Lod[keep].MaxScreenSize * HYSTERESIS < screen_area) keep++;
+	const ModelArrayClass & lowest = Lod[keep];
+	while (keep + 1 < LodCount && Lod[keep].MaxScreenSize != NO_MAX_SCREEN_SIZE &&
+		Lod[keep + 1].DrawnMeshes > 0 && Lod[keep + 1].DrawnMeshes <= lowest.DrawnMeshes &&
+		Lod[keep + 1].SkinVertices <= lowest.SkinVertices &&
+		Lod[keep + 1].MeshPolys <= lowest.MeshPolys + FEW_TRIANGLES) keep++;
+
+	// The optimizer may not go below it either.
+	for (int lod = minlod; lod <= keep; lod++) Value[lod] = AT_MIN_LOD;
+	return keep;
+}
+#endif
 
 
 /***********************************************************************************************
@@ -2994,9 +3198,16 @@ void HLodClass::Recalculate_Static_LOD_Factors(void)
 		// Sum polycount over all non-hidden models in array
 		int model_count = Lod[i].Count();
 		int polycount = 0;
+		Lod[i].DrawnMeshes = Lod[i].MeshPolys = Lod[i].SkinVertices = 0;
 		for (int j = 0; j < model_count; j++) {
 			if (Lod[i][j].Model->Is_Not_Hidden_At_All()) {
 				polycount += Lod[i][j].Model->Get_Num_Polys();
+				if (Lod[i][j].Model->Class_ID() == CLASSID_MESH) {
+					MeshModelClass * mesh = static_cast<MeshClass *>(Lod[i][j].Model)->Peek_Model();
+					Lod[i].DrawnMeshes++;
+					Lod[i].MeshPolys += Lod[i][j].Model->Get_Num_Polys();
+					if (mesh->Get_Flag(MeshGeometryClass::SKIN)) Lod[i].SkinVertices += mesh->Get_Vertex_Count();
+				}
 			}
 		}
 		// If polycount is zero set Cost to a small nonzero amount to avoid divisions by zero.

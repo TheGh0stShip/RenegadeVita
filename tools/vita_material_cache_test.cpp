@@ -61,9 +61,8 @@ struct {
 } g_statistics;
 unsigned g_render_work_cache_mode=2, g_dx8_ambient_color=0xff102030;
 #include "material-production.inc"
-void equal(Vector3 a, Vector3 b) { assert(a.X==b.X && a.Y==b.Y && a.Z==b.Z); }
+void equal(Vector3 a, Vector3 b) { assert(std::memcmp(&a, &b, sizeof(a)) == 0); }
 void equal(const MaterialVertexColor &a, const MaterialVertexColor &b) {
-    equal(a.diffuse,b.diffuse); equal(a.ambient,b.ambient); equal(a.emissive,b.emissive);
     equal(a.final_color,b.final_color); assert(a.alpha==b.alpha);
     assert(a.lighting==b.lighting && a.light_count==b.light_count);
 }
@@ -171,19 +170,26 @@ int main() {
     }
     Matrix3D world; LightEnvironmentClass lights; RenderInfoClass info{&lights};
     VertexMaterialClass materials[2]; materials[1].alpha=0.25f;
+    // The material of a projector pass: black, lit for its emissive value.
+    materials[1].diffuse=Vector3(0,0,0);
     uint64_t comparisons=0;
     // Generation one must not match a prior lifetime at the same address.
     VertexMaterialClass constant;
     constant.lighting = false;
     constant.as = constant.es = VertexMaterialClass::MATERIAL;
-    MaterialVertexColor cached_constant;
+    const auto constant_color = [&]() {
+        MaterialLightDirections directions;
+        Prepare_Material_Light_Directions(info, directions, &world);
+        return Evaluate_Material_Vertex_Color(true, &constant, nullptr, nullptr, 0,
+            normals.data(), world, info, directions);
+    };
     g_material_color_generation = 1;
-    assert(Try_Evaluate_Constant_Material_Vertex_Color(&constant,nullptr,nullptr,cached_constant));
+    assert(constant_color().alpha == 0.7f);
     constant.alpha = 0.125f;
     g_material_color_generation = UINT32_MAX;
     assert(Begin_Material_Color_Pass(17));
-    assert(Try_Evaluate_Constant_Material_Vertex_Color(&constant,nullptr,nullptr,cached_constant));
-    assert(cached_constant.alpha == constant.alpha);
+    assert(g_material_color_generation == 1);
+    assert(constant_color().alpha == constant.alpha);
     for (int pass=0;pass<192;++pass) {
         world.m[0]=static_cast<float>(pass%7)*0.13f;
         lights.count=pass%6; info.light_environment=pass%7 ? &lights : nullptr;

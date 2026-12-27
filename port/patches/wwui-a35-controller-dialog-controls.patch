@@ -1,0 +1,493 @@
+--- a/checkboxctrl.cpp
++++ b/checkboxctrl.cpp
+@@ -378,6 +378,9 @@
+ 
+ 	switch (key_id)
+ 	{
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_RETURN:	// Cross; the controller has no space bar
++#endif
+ 		case VK_SPACE:
+ 			Internal_Set_Check (!IsChecked, true);
+ 			handled = true;
+--- a/comboboxctrl.cpp
++++ b/comboboxctrl.cpp
+@@ -488,14 +488,24 @@
+ 			Set_Sel (DropDownCtrl.Get_Count () - 1, true);
+ 			break;
+ 
+-		case VK_UP:
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_UP:	// up and down leave the closed box on a controller
++#endif
+ 		case VK_LEFT:
+ 			Set_Sel (max<int>(0, (DropDownCtrl.Get_Curr_Sel () - 1)), true);
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++			handled = true;
++#endif
+ 			break;
+ 
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+ 		case VK_DOWN:
++#endif
+ 		case VK_RIGHT:
+ 			Set_Sel (DropDownCtrl.Get_Curr_Sel () + 1, true);
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++			handled = true;
++#endif
+ 			break;
+ 
+ 		default:
+--- a/dialogbase.cpp
++++ b/dialogbase.cpp
+@@ -1010,6 +1010,19 @@
+ 	DialogControlClass *input_capture	= DialogMgrClass::Get_Capture ();
+ 	DialogControlClass *input				= input_capture ? input_capture : DialogMgrClass::Get_Focus ();
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	// Bit 30 marks a held key, as in the desktop message. Held arrows step
++	// lists, sliders and text; they never run the focus through a menu.
++	const bool is_arrow = key_id == VK_UP || key_id == VK_DOWN ||
++		key_id == VK_LEFT || key_id == VK_RIGHT;
++	const bool is_repeat = (key_data & 0x40000000) != 0;
++	if (is_repeat && (input == NULL || input->As_ButtonCtrlClass () != NULL ||
++		input->As_MenuEntryCtrlClass () != NULL)) {
++		Release_Ref ();
++		return true;
++	}
++#endif
++
+ 	//
+ 	//	Special case some of the keys
+ 	//
+@@ -1018,8 +1031,9 @@
+ 		handled = true;
+ 	} else if (key_id == VK_TAB
+ #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+-		|| (input_capture == NULL && input != NULL && input->As_ButtonCtrlClass() != NULL &&
+-			(key_id == VK_UP || key_id == VK_DOWN || key_id == VK_LEFT || key_id == VK_RIGHT))
++		// A tap on empty space clears the focus. Let any arrow recover it.
++		|| (input_capture == NULL && is_arrow &&
++			(input == NULL || input->As_ButtonCtrlClass() != NULL))
+ #endif
+ 	) {
+ 
+@@ -1073,18 +1087,52 @@
+ 		//	Send out the standard On_OK notification if the user
+ 		// pressed enter
+ 		//
+-		if (	input->As_ButtonCtrlClass () == NULL &&
++		if (
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++				// Cross toggles a check box and arms a key binding.
++				input->As_CheckBoxCtrlClass () == NULL &&
++				input->As_InputCtrlClass () == NULL &&
++#endif
++				input->As_ButtonCtrlClass () == NULL &&
+ 				input->As_MenuEntryCtrlClass () == NULL &&
+ 				key_id == VK_RETURN)
+ 		{
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++			const int dialog_count = DialogMgrClass::Get_Dialog_Count ();
++#endif
+ 			On_Command (IDOK, 0, 0);
+ 			handled = true;
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++			// The command opened a dialog. A list would now report the same
++			// press as a double click and open a second one on top.
++			if (DialogMgrClass::Get_Dialog_Count () != dialog_count) {
++				Release_Ref ();
++				return true;
++			}
++#endif
+ 		}
+ 
+ 		//
+ 		//	Pass keyboard input onto the control
+ 		//
+ 		handled = input->On_Key_Down (key_id, key_data);
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++
++		//
++		//	An arrow the control has no use for moves the focus
++		//
++		if (handled == false && is_arrow && is_repeat == false && input_capture == NULL &&
++			input->As_TreeCtrlClass () == NULL &&
++			DialogMgrClass::Get_Focus () == input && input->Peek_Parent () != NULL)
++		{
++			DialogControlClass *control = Find_Next_Control (input,
++				(key_id == VK_UP || key_id == VK_LEFT) ? -1 : 1);
++			if (control != NULL) {
++				DialogMgrClass::Set_Focus (control);
++				handled = true;
++			}
++		}
++#endif
+ 	}
+ 
+ 	Release_Ref ();
+--- a/imagectrl.cpp
++++ b/imagectrl.cpp
+@@ -52,6 +52,11 @@
+ 	//
+ 	StyleMgrClass::Configure_Renderer (&ControlRenderer);
+ 	StyleMgrClass::Configure_Renderer (&TextureRenderer);	
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	// A picture shows no focus and takes no input. The EVA data page has
++	// thirteen of them between the tabs and the first button.
++	Set_Wants_Focus (false);
++#endif
+ 	return ;
+ }
+ 
+--- a/inputctrl.cpp
++++ b/inputctrl.cpp
+@@ -57,6 +57,9 @@
+ 	MouseIgnoreTime (0),
+ 	UserData (0),
+ 	PendingKeyID (-1)
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	, IsWaitingForKey (false)
++#endif
+ {
+ 	//
+ 	//	Set the font for the text renderers
+@@ -98,7 +101,12 @@
+ 	//
+ 	//	Draw the text
+ 	//
+-	StyleMgrClass::Render_Text (Title, &TextRenderer, ClientRect, true, true,
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	const WCHAR *text = IsWaitingForKey ? L"..." : (const WCHAR *)Title;
++#else
++	const WCHAR *text = Title;
++#endif
++	StyleMgrClass::Render_Text (text, &TextRenderer, ClientRect, true, true,
+ 							StyleMgrClass::CENTER_JUSTIFY, IsEnabled);
+ 
+ 	//
+@@ -237,7 +245,13 @@
+ InputCtrlClass::On_LButton_Down (const Vector2 &mouse_pos)
+ {
+ 	if (HasFocus && DialogMgrClass::Get_Time () > MouseIgnoreTime) {
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		// A touch is the left button. Tapping the row asks for a button too.
++		IsWaitingForKey = true;
++		Set_Dirty ();
++#else
+ 		On_New_Key (VK_LBUTTON);
++#endif
+ 	}
+ 
+ 	return ;
+@@ -314,6 +328,9 @@
+ void
+ InputCtrlClass::On_Kill_Focus (DialogControlClass *focus)
+ {
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	IsWaitingForKey = false;
++#endif
+ 	Set_Dirty ();
+ 
+ 	DialogControlClass::On_Kill_Focus (focus);
+@@ -372,8 +389,27 @@
+ bool
+ InputCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
+ {
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	// The buttons that move the focus are also bindable. Cross asks for the
++	// new button first, so passing over a row leaves its binding alone.
++	if (IsWaitingForKey == false) {
++		if (key_id != VK_RETURN) {
++			return false;
++		}
++		IsWaitingForKey = true;
++		Set_Dirty ();
++		return true;
++	}
++	if ((key_data & 0x40000000) == 0) {
++		IsWaitingForKey = false;
++		PendingKeyID = key_id;
++		Set_Dirty ();
++	}
++	return true;
++#else
+ 	PendingKeyID = key_id;
+ 	return false;
++#endif
+ }
+ 
+ 
+--- a/inputctrl.h
++++ b/inputctrl.h
+@@ -69,6 +69,13 @@
+ 	InputCtrlClass (void);
+ 	virtual ~InputCtrlClass (void);
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	RTTI
++	//
++	InputCtrlClass *	As_InputCtrlClass (void)	{ return this; }
++#endif
++
+ 	////////////////////////////////////////////////////////////////
+ 	//	Public methods
+ 	////////////////////////////////////////////////////////////////
+@@ -122,6 +129,9 @@
+ 	int							MouseIgnoreTime;
+ 	uint32						UserData;	
+ 	int							PendingKeyID;
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	bool							IsWaitingForKey;
++#endif
+ };
+ 
+ 
+--- a/listctrl.cpp
++++ b/listctrl.cpp
+@@ -1024,15 +1024,33 @@
+ {
+ 	bool handled = true;
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	A controller has no tab key: up on the first entry and down on the
++	// last one leave the list. A held key stops there.
++	//
++	if (key_id == VK_UP || key_id == VK_DOWN) {
++		const bool at_end = (IsSelectionAllowed == false) ||
++			((key_id == VK_UP) ? (CurrSel <= 0) : (CurrSel >= Get_Entry_Count () - 1));
++		if (at_end) {
++			return (key_data & 0x40000000) != 0;
++		}
++	}
++#endif
++
+ 	switch (key_id)
+ 	{
+ 		case VK_UP:
+-		case VK_LEFT:
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_LEFT:	// left and right leave the list on a controller
++#endif
+ 			Set_Sel (CurrSel - 1, true);
+ 			break;
+ 
+ 		case VK_DOWN:
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+ 		case VK_RIGHT:
++#endif
+ 			Set_Sel (CurrSel + 1, true);
+ 			break;
+ 
+--- a/mapctrl.cpp
++++ b/mapctrl.cpp
+@@ -88,6 +88,9 @@
+ 	CloudSize (0, 0),
+ 	OverlayOpacity (1.0F),
+ 	PulseDirection (-1.0F)
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	, KeyMarkerIndex (-1)
++#endif
+ {
+ 	//
+ 	//	Configure the renderers
+@@ -816,6 +819,42 @@
+ }
+ 
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++////////////////////////////////////////////////////////////////
++//
++//	On_Key_Down
++//
++////////////////////////////////////////////////////////////////
++bool
++MapCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
++{
++	//
++	//	A controller has no pointer to drag the map or hover a marker with.
++	// Cross steps through the markers; the shoulders zoom.
++	//
++	switch (key_id)
++	{
++		case VK_RETURN:
++			if (MarkerList.Count () > 0) {
++				KeyMarkerIndex = (KeyMarkerIndex + 1) % MarkerList.Count ();
++				Center_View_About_Marker (KeyMarkerIndex);
++				ADVISE_NOTIFY (On_MapCtrl_Marker_Hilighted (this, Get_ID (), KeyMarkerIndex));
++			}
++			return true;
++
++		case VK_PRIOR:
++		case VK_NEXT:
++			Zoom = WWMath::Clamp (Zoom + (key_id == VK_NEXT ? 0.25F : -0.25F), 0.5F, 1.5F);
++			Clamp_Scroll_Pos ();
++			Set_Dirty ();
++			return true;
++	}
++
++	return false;
++}
++#endif
++
++
+ ////////////////////////////////////////////////////////////////
+ //
+ //	On_Frame_Update
+--- a/mapctrl.h
++++ b/mapctrl.h
+@@ -192,6 +192,9 @@
+ 	void				On_Set_Focus (void);
+ 	void				On_Kill_Focus (DialogControlClass *focus);
+ 	void				On_Frame_Update (void);
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	bool				On_Key_Down (uint32 key_id, uint32 key_data);
++#endif
+ 	void				Update_Client_Rect (void);
+ 
+ 	void				Create_Control_Renderers (void);
+@@ -241,6 +244,9 @@
+ 	Vector2i					CloudSize;
+ 
+ 	DynamicVectorClass<MapMarkerClass>	MarkerList;
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	int						KeyMarkerIndex;
++#endif
+ };
+ 
+ 
+--- a/menuentryctrl.h
++++ b/menuentryctrl.h
+@@ -61,6 +61,13 @@
+ 	MenuEntryCtrlClass (void);
+ 	virtual ~MenuEntryCtrlClass (void);
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	RTTI
++	//
++	MenuEntryCtrlClass *	As_MenuEntryCtrlClass (void)	{ return this; }
++#endif
++
+ 	////////////////////////////////////////////////////////////////
+ 	//	Public methods
+ 	////////////////////////////////////////////////////////////////
+--- a/sliderctrl.h
++++ b/sliderctrl.h
+@@ -62,6 +62,13 @@
+ 	SliderCtrlClass (void);
+ 	virtual ~SliderCtrlClass (void);
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	RTTI
++	//
++	SliderCtrlClass *	As_SliderCtrlClass (void)	{ return this; }
++#endif
++
+ 	////////////////////////////////////////////////////////////////
+ 	//	Public methods
+ 	////////////////////////////////////////////////////////////////
+--- a/tabctrl.h
++++ b/tabctrl.h
+@@ -78,6 +78,13 @@
+ 	TabCtrlClass (void);
+ 	virtual ~TabCtrlClass (void);
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	RTTI
++	//
++	TabCtrlClass *	As_TabCtrlClass (void)	{ return this; }
++#endif
++
+ 	////////////////////////////////////////////////////////////////
+ 	//	Public methods
+ 	////////////////////////////////////////////////////////////////
+--- a/comboboxctrl.h
++++ b/comboboxctrl.h
+@@ -69,6 +69,13 @@
+ 	ComboBoxCtrlClass (void);
+ 	virtual ~ComboBoxCtrlClass (void);
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	RTTI
++	//
++	ComboBoxCtrlClass *	As_ComboBoxCtrlClass (void)	{ return this; }
++#endif
++
+ 	////////////////////////////////////////////////////////////////
+ 	//	Public methods
+ 	////////////////////////////////////////////////////////////////
+--- a/multilinetextctrl.cpp
++++ b/multilinetextctrl.cpp
+@@ -390,8 +390,26 @@
+ bool
+ MultiLineTextCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
+ {
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++	//
++	//	Up at the start of the text and down at its end leave it, as in a
++	// list. A held key stops there.
++	//
++	if (	(key_id == VK_UP && ScrollPos <= 0) ||
++			(key_id == VK_DOWN && ScrollPos >= RowCount - RowsPerPage))
++	{
++		return (key_data & 0x40000000) != 0;
++	}
++#endif
++
+ 	switch (key_id)
+ 	{
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_LEFT:	// left and right leave the text on a controller
++		case VK_RIGHT:
++			return false;
++#endif
++
+ 		case VK_UP:
+ 			Set_Scroll_Pos (ScrollPos - 1);
+ 			break;
+--- a/sliderctrl.cpp
++++ b/sliderctrl.cpp
+@@ -312,12 +312,16 @@
+ 
+ 	switch (key_id)
+ 	{
+-		case VK_DOWN:
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_DOWN:	// up and down leave the slider on a controller
++#endif
+ 		case VK_LEFT:
+ 			Set_Pos (CurrPos - 1);
+ 			break;
+ 
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+ 		case VK_UP:
++#endif
+ 		case VK_RIGHT:
+ 			Set_Pos (CurrPos + 1);
+ 			break;
+--- a/tabctrl.cpp
++++ b/tabctrl.cpp
+@@ -606,12 +606,16 @@
+ 
+ 	switch (key_id)
+ 	{
+-		case VK_UP:
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		case VK_UP:	// up and down leave the tabs on a controller
++#endif
+ 		case VK_LEFT:
+ 			Set_Curr_Tab (CurrTabIndex - 1);
+ 			break;
+ 
++#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+ 		case VK_DOWN:
++#endif
+ 		case VK_RIGHT:
+ 			Set_Curr_Tab (CurrTabIndex + 1);
+ 			break;

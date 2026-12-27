@@ -346,6 +346,7 @@ bool	ArmedGameObj::Load( ChunkLoadClass &cload )
 void	ArmedGameObj::On_Post_Load( void )
 {
 	PhysicalGameObj::On_Post_Load();
+	if ( WeaponBag != NULL ) WeaponBag->Restore_Owner();
 	Init_Muzzle_Bones();
 }
 

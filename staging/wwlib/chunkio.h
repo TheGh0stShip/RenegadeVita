@@ -158,7 +158,17 @@ public:
 
 private:
 
-	enum { MAX_STACK_DEPTH = 256 };
+	enum { MAX_STACK_DEPTH = 256, WINDOW_SIZE = 2048 };
+
+	// The end of the open chunks waits in the window. Their headers are completed
+	// there, and the file gets whole pieces instead of seven calls for each variable.
+	// It has everything when the outermost chunk ends.
+	int					Position(void);
+	bool					Append(const void *buf, uint32 nbytes);
+	bool					Complete_Header(int position, const void *header, uint32 nbytes);
+	bool					Append_To_Empty_Window(const void *buf, uint32 nbytes);
+	bool					Complete_Header_In_File(int position, const void *header, uint32 nbytes);
+	bool					Flush_Window(void);
 
 	FileClass *			File;
 
@@ -172,6 +182,11 @@ private:
 	int					MicroChunkPosition;
 	MicroChunkHeader	MCHeader;
 	bool					Error;
+
+	bool					FileFailed;
+	int					WindowPosition;
+	uint32				WindowUsed;
+	uint8					Window[WINDOW_SIZE];
 };
 
 

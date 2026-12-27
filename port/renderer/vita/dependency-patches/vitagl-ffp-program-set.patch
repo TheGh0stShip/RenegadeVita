@@ -1,0 +1,1404 @@
+diff --git a/source/ffp.c b/source/ffp.c
+index b55c26d..0a74dfc 100644
+--- a/source/ffp.c
++++ b/source/ffp.c
+@@ -20,22 +20,8 @@
+  * ffp.c:
+  * Implementation for fixed function pipeline (GL1)
+  */
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-#include "shaders/ffp_ext_f.h"
+-#include "shaders/ffp_ext_v.h"
+-#else
+-#include "shaders/ffp_f.h"
+-#include "shaders/ffp_v.h"
+-#endif
+-#include "shaders/texture_combiners/add.h"
+-#include "shaders/texture_combiners/blend.h"
+-#include "shaders/texture_combiners/decal.h"
+-#include "shaders/texture_combiners/modulate.h"
+-#include "shaders/texture_combiners/replace.h"
+-#ifndef DISABLE_TEXTURE_COMBINER
+-#include "shaders/texture_combiners/combine.h"
+-#endif
+ #include "shared.h"
++#include "ffp_program_text.h"
+ 
+ #define setup_lighting_attributes(type, type2, attr) \
+ 	if (mask.has_colors && color_material_state && (color_material_mode == type || color_material_mode == type2)) { \
+@@ -54,6 +40,10 @@
+ 	ffp_vertex_stream[ffp_vertex_num_params++].indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
+ 
+ #define SHADER_CACHE_SIZE 256
++// Renegade: room for every fragment program the title can select, so a
++// program that is resident once stays resident.
++#define FRAG_SHADER_CACHE_SIZE 1536
++#define FRAG_SHADER_INDEX_SIZE 4096 // power of two, above twice the ring
+ 
+ #ifdef HAVE_WVP_ON_GPU
+ #define WVP_ON_GPU 1
+@@ -61,12 +51,6 @@
+ #define WVP_ON_GPU 0
+ #endif
+ 
+-enum {
+-	TEX0_ENV_PASS_COMBINE = 50,
+-	TEX1_ENV_PASS_COMBINE,
+-	TEX2_ENV_PASS_COMBINE
+-};
+-
+ #define set_interleaved_comp(fmt, size, _stride, offs, attrib) \
+ 	ffp_vertex_attrib_offsets[attrib] = (uint32_t)pointer + offs; \
+ 	ffp_vertex_attrib_vbo[attrib] = vertex_array_unit; \
+@@ -175,76 +159,6 @@ uint16_t ffp_vertex_attrib_state = 0;
+ uint8_t ffp_vertex_attrib_fixed_mask = 0;
+ uint8_t ffp_vertex_attrib_fixed_pos_mask = 0;
+ 
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-typedef union {
+-	struct {
+-		uint64_t alpha_test_mode : 3; // Frag
+-		uint64_t num_textures : 2; // Frag/Vert
+-		uint64_t has_colors : 1; // Frag/Vert
+-		uint64_t fog_mode : 2; // Frag
+-		uint64_t clip_planes_num : 3; // Vert
+-		uint64_t lights_num : 4; // Frag/Vert
+-		uint64_t tex_env_mode_pass0 : 3; // Frag
+-		uint64_t tex_env_mode_pass1 : 3; // Frag
+-		uint64_t shading_mode : 1; // Frag/Vert
+-		uint64_t normalize : 1; // Vert
+-		uint64_t tex_env_mode_pass2 : 3; // Frag
+-		uint64_t fixed_mask : 4; // Vert
+-		uint64_t pos_fixed_mask : 2; // Vert
+-		uint64_t point_sprite : 1; // Frag
+-		uint64_t fast_perspective_correction : 1; // Frag/Vert
+-		uint64_t srgb_mode : 1; // Frag
+-		uint64_t UNUSED : 29;
+-	};
+-	uint64_t raw;
+-} shader_mask;
+-#define VERTEX_SHADER_MASK   (0b0000000000000000000000000000001011111100011000000111111100111000)
+-#define FRAGMENT_SHADER_MASK (0b0000000000000000000000000000011100000011101111111111100011111111)
+-#else
+-typedef union {
+-	struct {
+-		uint32_t alpha_test_mode : 3; // Frag
+-		uint32_t num_textures : 2; // Frag/Vert
+-		uint32_t has_colors : 1; // Frag/Vert
+-		uint32_t fog_mode : 2; // Frag
+-		uint32_t clip_planes_num : 3; // Vert
+-		uint32_t lights_num : 4; // Frag/Vert
+-		uint32_t tex_env_mode_pass0 : 3; // Frag
+-		uint32_t tex_env_mode_pass1 : 3; // Frag
+-		uint32_t shading_mode : 1; // Frag/Vert
+-		uint32_t normalize : 1; // Vert
+-		uint32_t fixed_mask : 3; // Vert
+-		uint32_t pos_fixed_mask : 2; // Vert
+-		uint32_t point_sprite : 1; // Frag
+-		uint32_t fast_perspective_correction : 1; // Frag/Vert
+-		uint32_t srgb_mode : 1; // Frag
+-		uint32_t projective : 1; // Frag/Vert, reserved high bit
+-	};
+-	uint32_t raw;
+-} shader_mask;
+-#define VERTEX_SHADER_MASK   (0b0101111111000000111111100111000 | 0x80000000U)
+-#define FRAGMENT_SHADER_MASK (0b1110000001111111111100011111111 | 0x80000000U)
+-#endif
+-#ifndef DISABLE_TEXTURE_COMBINER
+-typedef union {
+-	struct {
+-		combiner_state pass0;
+-		combiner_state pass1;
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-		combiner_state pass2;
+-#endif
+-	};
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-	struct {
+-		uint64_t raw_high;
+-		uint32_t raw_low;
+-	};
+-#else
+-	uint64_t raw;
+-#endif
+-} combiner_mask;
+-#endif
+-
+ typedef struct {
+ 	SceGxmProgram *prog;
+ 	uint32_t unif_buf_size;
+@@ -255,6 +169,7 @@ typedef struct {
+ #ifndef DISABLE_TEXTURE_COMBINER
+ 	combiner_mask cmb_mask;
+ #endif
++	GLboolean builtin; // Program memory belongs to the application
+ } cached_fragment_shader;
+ typedef struct {
+ 	SceGxmProgram *prog;
+@@ -264,8 +179,9 @@ typedef struct {
+ 	int attributes[FFP_ATTRIBS_NUM];
+ 	SceGxmShaderPatcherId id;
+ 	shader_mask mask;
++	GLboolean builtin; // Program memory belongs to the application
+ } cached_vertex_shader;
+-cached_fragment_shader frag_shader_cache[SHADER_CACHE_SIZE];
++cached_fragment_shader frag_shader_cache[FRAG_SHADER_CACHE_SIZE];
+ cached_vertex_shader vert_shader_cache[SHADER_CACHE_SIZE];
+ // Renegade: uint16_t so the 256-entry ring can report "full" and evict; a
+ // uint8_t count wrapped to 0 on the 256th insert and leaked the cache.
+@@ -371,81 +287,6 @@ void reload_fragment_uniforms(int *fragment_params) {
+ 	ffp_fragment_params = fragment_params;
+ }
+ 
+-#ifndef DISABLE_TEXTURE_COMBINER
+-void setup_combiner_pass(int i, char *dst) {
+-	char tmp[2048];
+-	char arg0_rgb[32], arg1_rgb[32], arg2_rgb[32];
+-	char arg0_a[32], arg1_a[32], arg2_a[32];
+-	char *args[7] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+-	int extra_args_count;
+-	texture_unit *tex_unit = &texture_units[base_texture_id + i];
+-
+-	// Note: arg0_rgb is implicit cause it's always used
+-	// Note: We append arg0_a at the end of RGB pass since always used
+-	if (tex_unit->combiner.rgb_func == INTERPOLATE) { // Arg0, Arg1, Arg2
+-		sprintf(arg2_rgb, op_modes[tex_unit->combiner.op_mode_rgb_2], operands[tex_unit->combiner.op_rgb_2]);
+-		args[0] = arg2_rgb;
+-		args[1] = arg1_rgb;
+-		args[2] = arg2_rgb;
+-		args[3] = arg0_a;
+-		extra_args_count = 4;
+-	}
+-	if (tex_unit->combiner.rgb_func != REPLACE) { // Arg0, Arg1
+-		sprintf(arg1_rgb, op_modes[tex_unit->combiner.op_mode_rgb_1], operands[tex_unit->combiner.op_rgb_1]);
+-		if (tex_unit->combiner.rgb_func != INTERPOLATE) {
+-			args[0] = arg1_rgb;
+-			args[1] = arg0_a;
+-			extra_args_count = 2;
+-		}
+-	} else { // Arg0
+-		args[0] = arg0_a;
+-		extra_args_count = 1;
+-	}
+-	if (tex_unit->combiner.a_func == INTERPOLATE) { // Arg0, Arg1, Arg2
+-		sprintf(arg2_a, op_modes[tex_unit->combiner.op_mode_a_2], operands[tex_unit->combiner.op_a_2]);
+-		args[extra_args_count++] = arg2_a;
+-		args[extra_args_count++] = arg1_a;
+-		args[extra_args_count++] = arg2_a;
+-	}
+-	if (tex_unit->combiner.a_func != REPLACE) { // Arg0, Arg1
+-		sprintf(arg1_a, op_modes[tex_unit->combiner.op_mode_a_1], operands[tex_unit->combiner.op_a_1]);
+-		if (tex_unit->combiner.a_func != INTERPOLATE) {
+-			args[extra_args_count++] = arg1_a;
+-		}
+-	}
+-	// Common arguments
+-	sprintf(arg0_rgb, op_modes[tex_unit->combiner.op_mode_rgb_0], operands[tex_unit->combiner.op_rgb_0]);
+-	sprintf(arg0_a, op_modes[tex_unit->combiner.op_mode_a_0], operands[tex_unit->combiner.op_a_0]);
+-
+-	sprintf(tmp, combine_src, i, calc_funcs[tex_unit->combiner.rgb_func], 'O' + i, i, calc_funcs[tex_unit->combiner.a_func], 'O' + i, i);
+-	switch (extra_args_count) {
+-	case 1:
+-		sprintf(dst, tmp, arg0_rgb, args[0]);
+-		break;
+-	case 2:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1]);
+-		break;
+-	case 3:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2]);
+-		break;
+-	case 4:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3]);
+-		break;
+-	case 5:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4]);
+-		break;
+-	case 6:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4], args[5]);
+-		break;
+-	case 7:
+-		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
+-		break;
+-	default:
+-		break;
+-	}
+-}
+-#endif
+-
+ // Renegade platform extension: application-owned FFP GXP cache directory,
+ // first-use telemetry and loading-time pre-warm. vglInit points the cache at
+ // <vglSetShaderCachePath root>/ffp-<tag>; the default stays upstream's.
+@@ -476,6 +317,15 @@ enum {
+ 	RENEGADE_FFP_STAT_FRAG_CACHE_SIZE,
+ 	RENEGADE_FFP_STAT_COMPILE_MAX_US,
+ 	RENEGADE_FFP_STAT_PREWARM_BYTES,
++	RENEGADE_FFP_STAT_VERT_BUILTIN,
++	RENEGADE_FFP_STAT_FRAG_BUILTIN,
++	RENEGADE_FFP_STAT_BUILTIN_US,
++	RENEGADE_FFP_STAT_VERT_LINKS,
++	RENEGADE_FFP_STAT_FRAG_LINKS,
++	RENEGADE_FFP_STAT_LINK_US,
++	RENEGADE_FFP_STAT_LINK_MAX_US,
++	RENEGADE_FFP_STAT_LINK_FAILURES,
++	RENEGADE_FFP_STAT_EVENTS_LOST,
+ 	RENEGADE_FFP_STAT_COUNT
+ };
+ char vgl_renegade_ffp_cache_path[256] = "ux0:data/shader_cache/v" RENEGADE_FFP_STR(FFP_SHADER_CACHE_MAGIC);
+@@ -510,6 +360,49 @@ static void renegade_ffp_count_build(int stat, uint32_t start_us) {
+ 	}
+ }
+ 
++// First uses, in order, until the application takes them. Nothing is logged
++// from inside a draw; the application decides which of them are too late.
++enum {
++	RENEGADE_FFP_EVENT_BUILTIN,
++	RENEGADE_FFP_EVENT_STORAGE,
++	RENEGADE_FFP_EVENT_COMPILE,
++	RENEGADE_FFP_EVENT_LINK
++};
++#define RENEGADE_FFP_EVENTS 64
++#define RENEGADE_FFP_EVENT_WORDS 6 // kind | fragment << 8, mask, combiner low, combiner high, blend, us
++static uint32_t renegade_ffp_events[RENEGADE_FFP_EVENTS][RENEGADE_FFP_EVENT_WORDS];
++static uint32_t renegade_ffp_event_count = 0;
++
++static void renegade_ffp_event(uint32_t kind, uint32_t fragment, uint32_t mask, uint64_t combiner, uint32_t blend, uint32_t us) {
++	if (renegade_ffp_event_count >= RENEGADE_FFP_EVENTS) {
++		renegade_ffp_stats[RENEGADE_FFP_STAT_EVENTS_LOST]++;
++		return;
++	}
++	uint32_t *e = renegade_ffp_events[renegade_ffp_event_count++];
++	e[0] = kind | (fragment << 8);
++	e[1] = mask;
++	e[2] = (uint32_t)combiner;
++	e[3] = (uint32_t)(combiner >> 32);
++	e[4] = blend;
++	e[5] = us;
++}
++
++uint32_t vglRenegadeTakeFfpEvents(uint32_t *out, uint32_t max_events) {
++	uint32_t count = renegade_ffp_event_count < max_events ? renegade_ffp_event_count : max_events;
++	for (uint32_t i = 0; i < count * RENEGADE_FFP_EVENT_WORDS; i++)
++		out[i] = renegade_ffp_events[i / RENEGADE_FFP_EVENT_WORDS][i % RENEGADE_FFP_EVENT_WORDS];
++	renegade_ffp_event_count = 0;
++	return count;
++}
++
++// Programs shipped with the application. The source returns memory that stays
++// valid for the life of the process, or NULL for a key it does not hold.
++static const void *(*renegade_ffp_source)(int fragment, uint32_t mask, uint32_t combiner_low, uint32_t combiner_high) = NULL;
++
++void vglRenegadeSetFfpProgramSource(const void *(*source)(int, uint32_t, uint32_t, uint32_t)) {
++	renegade_ffp_source = source;
++}
++
+ // Reads one cached GXP. A missing, empty, oversized, short-read or
+ // structurally invalid file returns NULL so the caller recompiles and
+ // rewrites it, instead of registering a truncated program.
+@@ -534,6 +427,278 @@ static SceGxmProgram *renegade_load_cached_ffp_program(const char *fname) {
+ 	return prog;
+ }
+ 
++static void renegade_ffp_cache_name(char *dst, size_t size, int fragment, uint32_t key, uint64_t combiner) {
++	if (fragment)
++		snprintf(dst, size, "%s/f/%08X-%016llX.gxp", vgl_renegade_ffp_cache_path, key, combiner);
++	else
++		snprintf(dst, size, "%s/v/%08X-%d.gxp", vgl_renegade_ffp_cache_path, key, WVP_ON_GPU);
++}
++
++// Text and compiler options of one program, shared by first use and by the
++// batch entry point below. The result is a vglMalloc copy, or NULL.
++static SceGxmProgram *renegade_compile_ffp_program(int fragment, uint32_t key, uint64_t combiner, uint32_t *out_size) {
++	// Restarting vitaShaRK if we released it before
++	if (!is_shark_online && !start_shader_compiler())
++		return NULL;
++	char text[FFP_PROGRAM_TEXT_SIZE];
++	int length = fragment ? renegade_ffp_fragment_text(text, key, combiner) : renegade_ffp_vertex_text(text, key, WVP_ON_GPU);
++	if (length <= 0 || length >= (int)sizeof(text))
++		return NULL;
++	uint32_t size = length;
++	SceGxmProgram *t = shark_compile_shader_extended(text, &size, fragment ? SHARK_FRAGMENT_SHADER : SHARK_VERTEX_SHADER, compiler_opts, compiler_fastmath, compiler_fastprecision, compiler_fastint);
++	SceGxmProgram *prog = t ? (SceGxmProgram *)vglMalloc(size) : NULL;
++	if (prog)
++		vgl_fast_memcpy((void *)prog, (void *)t, size);
++	shark_clear_output();
++	*out_size = size;
++	return prog;
++}
++
++// One program by key: shipped with the application, then the persistent
++// cache, then (first use only) the compiler, whose output is stored.
++static SceGxmProgram *renegade_obtain_ffp_program(int fragment, uint32_t key, uint64_t combiner, GLboolean prewarm, GLboolean *builtin) {
++	uint32_t start = sceKernelGetProcessTimeLow();
++	uint32_t kind = RENEGADE_FFP_EVENT_BUILTIN;
++	SceGxmProgram *prog = renegade_ffp_source ? (SceGxmProgram *)renegade_ffp_source(fragment, key, (uint32_t)combiner, (uint32_t)(combiner >> 32)) : NULL;
++	*builtin = prog != NULL;
++	if (prog) {
++		renegade_ffp_stats[fragment ? RENEGADE_FFP_STAT_FRAG_BUILTIN : RENEGADE_FFP_STAT_VERT_BUILTIN]++;
++		renegade_ffp_stats[RENEGADE_FFP_STAT_BUILTIN_US] += sceKernelGetProcessTimeLow() - start;
++	} else {
++		char fname[256];
++		renegade_ffp_cache_name(fname, sizeof(fname), fragment, key, combiner);
++		prog = renegade_load_cached_ffp_program(fname);
++		if (prog) {
++			kind = RENEGADE_FFP_EVENT_STORAGE;
++			renegade_ffp_count_build(fragment ? RENEGADE_FFP_STAT_FRAG_DISK_LOADS : RENEGADE_FFP_STAT_VERT_DISK_LOADS, start);
++		} else if (!prewarm) {
++			uint32_t size = 0;
++			kind = RENEGADE_FFP_EVENT_COMPILE;
++			prog = renegade_compile_ffp_program(fragment, key, combiner, &size);
++			if (prog) {
++				// Saving compiled shader in filesystem cache
++				SceUID f = sceIoOpen(fname, SCE_O_WRONLY | SCE_O_TRUNC | SCE_O_CREAT, 0777);
++				sceIoWrite(f, prog, size);
++				sceIoClose(f);
++			}
++			renegade_ffp_count_build(fragment ? RENEGADE_FFP_STAT_FRAG_COMPILES : RENEGADE_FFP_STAT_VERT_COMPILES, start);
++		}
++	}
++	if (prog && !prewarm)
++		renegade_ffp_event(kind, fragment, key, combiner, 0, sceKernelGetProcessTimeLow() - start);
++	return prog;
++}
++
++// Fragment programs by key. Rebuilt from the ring after an eviction.
++static uint16_t renegade_frag_index[FRAG_SHADER_INDEX_SIZE];
++
++static uint32_t renegade_ffp_hash(uint32_t a, uint32_t b, uint32_t c) {
++	uint32_t h = a * 0x9E3779B1u ^ b * 0x85EBCA77u ^ c * 0xC2B2AE3Du;
++	return h ^ (h >> 15);
++}
++
++static int renegade_find_fragment(uint32_t key, uint64_t combiner) {
++	uint32_t slot = renegade_ffp_hash(key, (uint32_t)combiner, (uint32_t)(combiner >> 32));
++	for (;; slot++) {
++		int entry = renegade_frag_index[slot & (FRAG_SHADER_INDEX_SIZE - 1)];
++		if (!entry)
++			return -1;
++		if (frag_shader_cache[entry - 1].mask.raw == key && frag_shader_cache[entry - 1].cmb_mask.raw == combiner)
++			return entry - 1;
++	}
++}
++
++static void renegade_index_fragment(int entry) {
++	uint64_t combiner = frag_shader_cache[entry].cmb_mask.raw;
++	uint32_t slot = renegade_ffp_hash(frag_shader_cache[entry].mask.raw, (uint32_t)combiner, (uint32_t)(combiner >> 32));
++	while (renegade_frag_index[slot & (FRAG_SHADER_INDEX_SIZE - 1)])
++		slot++;
++	renegade_frag_index[slot & (FRAG_SHADER_INDEX_SIZE - 1)] = entry + 1;
++}
++
++// Patched programs by everything the shader patcher selects them with. The
++// patcher finds an existing one by itself, but every call pays for its lock
++// and search; here a miss is a program that did not exist yet.
++#define RENEGADE_FRAG_LINKS 4096 // power of two
++#define RENEGADE_VERT_LINKS 128 // power of two
++typedef struct {
++	SceGxmFragmentProgram *program;
++	SceGxmShaderPatcherId id;
++	const SceGxmProgram *vertex;
++	uint32_t blend;
++} renegade_frag_link;
++typedef struct {
++	SceGxmVertexProgram *program;
++	SceGxmShaderPatcherId id;
++	uint32_t count;
++	uint32_t layout[FFP_VERTEX_ATTRIBS_NUM * 3];
++} renegade_vert_link;
++static renegade_frag_link renegade_frag_links[RENEGADE_FRAG_LINKS];
++static renegade_vert_link renegade_vert_links[RENEGADE_VERT_LINKS];
++static uint32_t renegade_frag_link_count = 0;
++static uint32_t renegade_vert_link_count = 0;
++_Static_assert(sizeof(SceGxmVertexAttribute) == 8 && sizeof(SceGxmVertexStream) == 4, "vertex layout words");
++
++static void renegade_forget_links(void) {
++	sceClibMemset(renegade_frag_links, 0, sizeof(renegade_frag_links));
++	sceClibMemset(renegade_vert_links, 0, sizeof(renegade_vert_links));
++	renegade_frag_link_count = renegade_vert_link_count = 0;
++}
++
++static void renegade_count_link(int fragment, uint32_t start) {
++	uint32_t elapsed = sceKernelGetProcessTimeLow() - start;
++	renegade_ffp_stats[fragment ? RENEGADE_FFP_STAT_FRAG_LINKS : RENEGADE_FFP_STAT_VERT_LINKS]++;
++	renegade_ffp_stats[RENEGADE_FFP_STAT_LINK_US] += elapsed;
++	if (elapsed > renegade_ffp_stats[RENEGADE_FFP_STAT_LINK_MAX_US])
++		renegade_ffp_stats[RENEGADE_FFP_STAT_LINK_MAX_US] = elapsed;
++}
++
++// Returns GL_TRUE when a patched program had to be created. On a patcher
++// error *out keeps its previous program, as before.
++static GLboolean renegade_link_fragment(SceGxmShaderPatcherId id, const SceGxmProgram *vertex, uint32_t blend, SceGxmFragmentProgram **out) {
++	const uint32_t home = renegade_ffp_hash((uint32_t)id, (uint32_t)vertex, blend);
++	uint32_t slot = home;
++	renegade_frag_link *link;
++	for (;; slot++) {
++		link = &renegade_frag_links[slot & (RENEGADE_FRAG_LINKS - 1)];
++		if (!link->program)
++			break;
++		if (link->id == id && link->vertex == vertex && link->blend == blend) {
++			*out = link->program;
++			return GL_FALSE;
++		}
++	}
++	uint32_t start = sceKernelGetProcessTimeLow();
++	blend_config config = {.raw = blend};
++	SceGxmFragmentProgram *program = NULL;
++	if (sceGxmShaderPatcherCreateFragmentProgram(gxm_shader_patcher, id, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4, msaa_mode, &config.info, vertex, &program) < 0 || !program) {
++		renegade_ffp_stats[RENEGADE_FFP_STAT_LINK_FAILURES]++;
++		return GL_FALSE;
++	}
++	renegade_count_link(1, start);
++	*out = program;
++	if (renegade_frag_link_count >= RENEGADE_FRAG_LINKS / 2) {
++		renegade_forget_links();
++		link = &renegade_frag_links[home & (RENEGADE_FRAG_LINKS - 1)];
++	}
++	link->program = program;
++	link->id = id;
++	link->vertex = vertex;
++	link->blend = blend;
++	renegade_frag_link_count++;
++	return GL_TRUE;
++}
++
++static GLboolean renegade_link_vertex(SceGxmShaderPatcherId id, const SceGxmVertexAttribute *attrs, const SceGxmVertexStream *streams, uint32_t count, SceGxmVertexProgram **out) {
++	uint32_t layout[FFP_VERTEX_ATTRIBS_NUM * 3] = {0};
++	sceClibMemcpy(layout, attrs, count * sizeof(SceGxmVertexAttribute));
++	sceClibMemcpy(layout + count * 2, streams, count * sizeof(SceGxmVertexStream));
++	uint32_t slot = (uint32_t)id ^ count;
++	for (uint32_t i = 0; i < count * 3; i++)
++		slot = (slot ^ layout[i]) * 0x01000193u;
++	slot ^= slot >> 15;
++	const uint32_t home = slot;
++	renegade_vert_link *link;
++	for (;; slot++) {
++		link = &renegade_vert_links[slot & (RENEGADE_VERT_LINKS - 1)];
++		if (!link->program)
++			break;
++		if (link->id == id && link->count == count && !sceClibMemcmp(link->layout, layout, count * 12)) {
++			*out = link->program;
++			return GL_FALSE;
++		}
++	}
++	uint32_t start = sceKernelGetProcessTimeLow();
++	SceGxmVertexProgram *program = NULL;
++	if (sceGxmShaderPatcherCreateVertexProgram(gxm_shader_patcher, id, attrs, count, streams, count, &program) < 0 || !program) {
++		renegade_ffp_stats[RENEGADE_FFP_STAT_LINK_FAILURES]++;
++		return GL_FALSE;
++	}
++	renegade_count_link(0, start);
++	*out = program;
++	if (renegade_vert_link_count >= RENEGADE_VERT_LINKS / 2) {
++		renegade_forget_links();
++		link = &renegade_vert_links[home & (RENEGADE_VERT_LINKS - 1)];
++	}
++	link->program = program;
++	link->id = id;
++	link->count = count;
++	sceClibMemcpy(link->layout, layout, sizeof(layout));
++	renegade_vert_link_count++;
++	return GL_TRUE;
++}
++
++// Registers a program and makes it resident. Shared by first use and
++// pre-warm; the caller selects or restores the active program. NULL when the
++// patcher refuses it.
++static cached_vertex_shader *renegade_insert_vertex_program(uint32_t key, SceGxmProgram *prog, GLboolean builtin) {
++	SceGxmShaderPatcherId id;
++	if (sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, prog, &id) < 0) {
++		if (!builtin)
++			vgl_free(prog);
++		return NULL;
++	}
++	vert_shader_cache_idx = (vert_shader_cache_idx + 1) % SHADER_CACHE_SIZE;
++	cached_vertex_shader *entry = &vert_shader_cache[vert_shader_cache_idx];
++	if (vert_shader_cache_size < SHADER_CACHE_SIZE) {
++		vert_shader_cache_size++;
++	} else {
++		renegade_forget_links();
++		sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, entry->id);
++		if (!entry->builtin)
++			vgl_free(entry->prog);
++		vgl_free(entry->unif_buf);
++	}
++	entry->mask.raw = key;
++	entry->prog = prog;
++	entry->builtin = builtin;
++	entry->id = id;
++	entry->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(prog);
++	entry->unif_buf = vglMalloc(entry->unif_buf_size);
++	ffp_vertex_program = prog;
++	reload_vertex_uniforms_and_attributes(entry->vert_unifs, entry->attributes);
++	return entry;
++}
++
++static cached_fragment_shader *renegade_insert_fragment_program(uint32_t key, uint64_t combiner, SceGxmProgram *prog, GLboolean builtin) {
++	SceGxmShaderPatcherId id;
++	if (sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, prog, &id) < 0) {
++		if (!builtin)
++			vgl_free(prog);
++		return NULL;
++	}
++	frag_shader_cache_idx = (frag_shader_cache_idx + 1) % FRAG_SHADER_CACHE_SIZE;
++	cached_fragment_shader *entry = &frag_shader_cache[frag_shader_cache_idx];
++	GLboolean evict = frag_shader_cache_size >= FRAG_SHADER_CACHE_SIZE;
++	if (!evict) {
++		frag_shader_cache_size++;
++	} else {
++		renegade_forget_links();
++		sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, entry->id);
++		if (!entry->builtin)
++			vgl_free(entry->prog);
++		if (entry->unif_buf)
++			vgl_free(entry->unif_buf);
++	}
++	entry->mask.raw = key;
++	entry->cmb_mask.raw = combiner;
++	entry->prog = prog;
++	entry->builtin = builtin;
++	entry->id = id;
++	entry->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(prog);
++	entry->unif_buf = entry->unif_buf_size ? vglMalloc(entry->unif_buf_size) : NULL;
++	if (evict) {
++		sceClibMemset(renegade_frag_index, 0, sizeof(renegade_frag_index));
++		for (int i = 0; i < frag_shader_cache_size; i++)
++			renegade_index_fragment(i);
++	} else {
++		renegade_index_fragment(frag_shader_cache_idx);
++	}
++	ffp_fragment_program = prog;
++	reload_fragment_uniforms(entry->frag_unifs);
++	return entry;
++}
++
+ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *streams, SceGxmIndexSource index_type) {
+ #ifdef HAVE_PROFILING
+ 	uint32_t reload_ffp_shaders_start = sceKernelGetProcessTimeLow();
+@@ -590,14 +755,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 				mask.tex_env_mode_pass0 = texture_units[base_texture_id].env_mode;
+ #ifndef DISABLE_TEXTURE_COMBINER
+ 				if (mask.tex_env_mode_pass0 == COMBINE)
+-					cmb_mask.pass0.raw = texture_units[base_texture_id].combiner.raw;
++					cmb_mask.pass0.raw = renegade_ffp_canonical_combiner(texture_units[base_texture_id].combiner.raw);
+ #endif
+ 				break;
+ 			case 1:
+ 				mask.tex_env_mode_pass1 = texture_units[base_texture_id + 1].env_mode;
+ #ifndef DISABLE_TEXTURE_COMBINER
+ 				if (mask.tex_env_mode_pass1 == COMBINE)
+-					cmb_mask.pass1.raw = texture_units[base_texture_id + 1].combiner.raw;
++					cmb_mask.pass1.raw = renegade_ffp_canonical_combiner(texture_units[base_texture_id + 1].combiner.raw);
+ #endif
+ 				break;
+ #ifdef HAVE_HIGH_FFP_TEXUNITS
+@@ -617,6 +782,13 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 		}
+ 	}
+ 
++	// The program samples only its first num_textures stages, so what a stage
++	// beyond them would do is not part of the key.
++	if (mask.num_textures < 2) {
++		mask.tex_env_mode_pass1 = 0;
++		cmb_mask.pass1.raw = 0;
++	}
++
+ 	vector4f *clip_planes;
+ 	vector4f temp_clip_planes[MAX_CLIP_PLANES_NUM];
+ 	if (clip_planes_aligned) {
+@@ -723,16 +895,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 		if (is_ffp_mask_matching(ffp_mask.raw & FRAGMENT_SHADER_MASK, frag_shader_mask)) {
+ 			ffp_dirty_frag = GL_FALSE;
+ 		} else {
+-			for (int i = 0; i < frag_shader_cache_size; i++) {
+-				if (is_cached_mask_matching(frag_shader_cache[i].mask.raw, frag_shader_mask, frag_shader_cache[i].cmb_mask, cmb_mask)) {
+-					ffp_fragment_program = frag_shader_cache[i].prog;
+-					ffp_fragment_program_id = frag_shader_cache[i].id;
+-					ffp_fragment_unif_buf_size = frag_shader_cache[i].unif_buf_size;
+-					ffp_fragment_unif_buf = frag_shader_cache[i].unif_buf;
+-					ffp_fragment_params = frag_shader_cache[i].frag_unifs;
+-					ffp_dirty_frag = GL_FALSE;
+-					break;
+-				}
++			int i = renegade_find_fragment(frag_shader_mask, cmb_mask.raw);
++			if (i >= 0) {
++				ffp_fragment_program = frag_shader_cache[i].prog;
++				ffp_fragment_program_id = frag_shader_cache[i].id;
++				ffp_fragment_unif_buf_size = frag_shader_cache[i].unif_buf_size;
++				ffp_fragment_unif_buf = frag_shader_cache[i].unif_buf;
++				ffp_fragment_params = frag_shader_cache[i].frag_unifs;
++				ffp_dirty_frag = GL_FALSE;
+ 			}
+ 			dirty_frag_unifs = 0xFFFFFFFF;
+ 		}
+@@ -750,59 +920,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 
+ 	// Checking if vertex shader requires a recompilation
+ 	if (ffp_dirty_vert) {
+-		char fname[256];
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-		sprintf(fname, "ux0:data/shader_cache/v%d/v/%016llX-%d.gxp", FFP_SHADER_CACHE_MAGIC, vert_shader_mask, WVP_ON_GPU);
+-#else
+-		snprintf(fname, sizeof(fname), "%s/v/%08X-%d.gxp", vgl_renegade_ffp_cache_path, vert_shader_mask, WVP_ON_GPU);
+-#endif
+-		SceUID f;
+-		uint32_t renegade_build_start = sceKernelGetProcessTimeLow();
+-		ffp_vertex_program = renegade_load_cached_ffp_program(fname);
+-		if (ffp_vertex_program) {
+-			// Gathering the precompiled shader from cache
+-			renegade_ffp_count_build(RENEGADE_FFP_STAT_VERT_DISK_LOADS, renegade_build_start);
+-		} else {
+-			// Restarting vitaShaRK if we released it before
+-			if (!is_shark_online)
+-				start_shader_compiler();
+-
+-			// Compiling the new shader
+-			char vshader[8192];
+-			sprintf(vshader, ffp_vert_src, mask.clip_planes_num, mask.num_textures, mask.has_colors, mask.lights_num, mask.shading_mode, mask.normalize, mask.fixed_mask, mask.pos_fixed_mask, WVP_ON_GPU, mask.fast_perspective_correction, mask.projective);
+-			uint32_t size = strlen(vshader);
+-			SceGxmProgram *t = shark_compile_shader_extended(vshader, &size, SHARK_VERTEX_SHADER, compiler_opts, compiler_fastmath, compiler_fastprecision, compiler_fastint);
+-			ffp_vertex_program = (SceGxmProgram *)vglMalloc(size);
+-			vgl_fast_memcpy((void *)ffp_vertex_program, (void *)t, size);
+-			shark_clear_output();
+-				
+-			// Saving compiled shader in filesystem cache
+-			f = sceIoOpen(fname, SCE_O_WRONLY | SCE_O_TRUNC | SCE_O_CREAT, 0777);
+-			sceIoWrite(f, ffp_vertex_program, size);
+-			sceIoClose(f);
+-			renegade_ffp_count_build(RENEGADE_FFP_STAT_VERT_COMPILES, renegade_build_start);
++		GLboolean builtin;
++		SceGxmProgram *prog = renegade_obtain_ffp_program(0, vert_shader_mask, 0, GL_FALSE, &builtin);
++		cached_vertex_shader *entry = prog ? renegade_insert_vertex_program(vert_shader_mask, prog, builtin) : NULL;
++		if (entry) { // Without a program the previous one stays selected
++			ffp_vertex_program_id = entry->id;
++			ffp_vertex_unif_buf_size = entry->unif_buf_size;
++			ffp_vertex_unif_buf = entry->unif_buf;
+ 		}
+-		sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, ffp_vertex_program, &ffp_vertex_program_id);
+-		ffp_vertex_unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(ffp_vertex_program);
+-		ffp_vertex_unif_buf = vglMalloc(ffp_vertex_unif_buf_size);
+-
+-		// Adding new shader to RAM cache
+-		vert_shader_cache_idx = (vert_shader_cache_idx + 1) % SHADER_CACHE_SIZE;
+-		if (vert_shader_cache_size < SHADER_CACHE_SIZE) {
+-			vert_shader_cache_size++;
+-		} else {
+-			sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, vert_shader_cache[vert_shader_cache_idx].id);
+-			vgl_free(vert_shader_cache[vert_shader_cache_idx].prog);
+-			vgl_free(vert_shader_cache[vert_shader_cache_idx].unif_buf);
+-		}
+-		vert_shader_cache[vert_shader_cache_idx].mask.raw = vert_shader_mask;
+-		vert_shader_cache[vert_shader_cache_idx].prog = ffp_vertex_program;
+-		vert_shader_cache[vert_shader_cache_idx].id = ffp_vertex_program_id;
+-		vert_shader_cache[vert_shader_cache_idx].unif_buf_size = ffp_vertex_unif_buf_size;
+-		vert_shader_cache[vert_shader_cache_idx].unif_buf = ffp_vertex_unif_buf;
+-
+-		// Reload existing uniform references
+-		reload_vertex_uniforms_and_attributes(vert_shader_cache[vert_shader_cache_idx].vert_unifs, vert_shader_cache[vert_shader_cache_idx].attributes);
+ 
+ 		// Clearing dirty flags
+ 		ffp_dirty_vert = GL_FALSE;
+@@ -951,7 +1076,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 		
+ 		// Creating patched vertex shader
+ 		renegade_ffp_stats[RENEGADE_FFP_STAT_VERT_REPATCHES]++;
+-		patch_vertex_program(gxm_shader_patcher, ffp_vertex_program_id, attrs, ffp_vertex_num_params, streams, ffp_vertex_num_params, &ffp_vertex_program_patched);
++		uint32_t renegade_link_start = sceKernelGetProcessTimeLow();
++		if (renegade_link_vertex(ffp_vertex_program_id, attrs, streams, ffp_vertex_num_params, &ffp_vertex_program_patched))
++			renegade_ffp_event(RENEGADE_FFP_EVENT_LINK, 0, vert_shader_mask, 0, 0, sceKernelGetProcessTimeLow() - renegade_link_start);
+ 		
+ #ifndef INDICES_SPEEDHACK
+ 		for (int i = 0; i < ffp_vertex_num_params; i++) {
+@@ -962,141 +1089,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 
+ 	// Checking if fragment shader requires a recompilation
+ 	if (ffp_dirty_frag) {
+-		char fname[256];
+-#ifndef DISABLE_TEXTURE_COMBINER
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-		sprintf(fname, "ux0:data/shader_cache/v%d/f/%016llX-%016llX-%08X.gxp", FFP_SHADER_CACHE_MAGIC, frag_shader_mask, cmb_mask.raw_high, cmb_mask.raw_low);
+-#else
+-		snprintf(fname, sizeof(fname), "%s/f/%08X-%016llX.gxp", vgl_renegade_ffp_cache_path, frag_shader_mask, cmb_mask.raw);
+-#endif
+-#else
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-		sprintf(fname, "ux0:data/shader_cache/v%d/f/%016llX-0000000000000000.gxp", FFP_SHADER_CACHE_MAGIC, frag_shader_mask);
+-#else
+-		sprintf(fname, "ux0:data/shader_cache/v%d/f/%08X-0000000000000000.gxp", FFP_SHADER_CACHE_MAGIC, frag_shader_mask);
+-#endif
+-#endif
+-		SceUID f;
+-		uint32_t renegade_build_start = sceKernelGetProcessTimeLow();
+-		ffp_fragment_program = renegade_load_cached_ffp_program(fname);
+-		if (ffp_fragment_program) {
+-			// Gathering the precompiled shader from cache
+-			renegade_ffp_count_build(RENEGADE_FFP_STAT_FRAG_DISK_LOADS, renegade_build_start);
+-		} else {
+-			// Restarting vitaShaRK if we released it before
+-			if (!is_shark_online)
+-				start_shader_compiler();
+-
+-			// Compiling the new shader
+-			char fshader[8192];
+-			char texenv_shad[8192] = {0};
+-			GLboolean unused_mode[5] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
+-			for (int i = 0; i < mask.num_textures; i++) {
+-#ifndef DISABLE_TEXTURE_COMBINER
+-				char tmp[1024];
+-#endif
+-				switch (texture_units[base_texture_id + i].env_mode) {
+-				case MODULATE:
+-					if (unused_mode[MODULATE]) {
+-						sprintf(texenv_shad, "%s\n%s", texenv_shad, modulate_src);
+-						unused_mode[MODULATE] = GL_FALSE;
+-					}
+-					break;
+-				case DECAL:
+-					if (unused_mode[DECAL]) {
+-						sprintf(texenv_shad, "%s\n%s", texenv_shad, decal_src);
+-						unused_mode[DECAL] = GL_FALSE;
+-					}
+-					break;
+-				case BLEND:
+-					if (unused_mode[BLEND]) {
+-						sprintf(texenv_shad, "%s\n%s", texenv_shad, blend_src);
+-						unused_mode[BLEND] = GL_FALSE;
+-					}
+-					break;
+-				case ADD:
+-					if (unused_mode[ADD]) {
+-						sprintf(texenv_shad, "%s\n%s", texenv_shad, add_src);
+-						unused_mode[ADD] = GL_FALSE;
+-					}
+-					break;
+-				case REPLACE:
+-					if (unused_mode[REPLACE]) {
+-						sprintf(texenv_shad, "%s\n%s", texenv_shad, replace_src);
+-						unused_mode[REPLACE] = GL_FALSE;
+-					}
+-					break;
+-#ifndef DISABLE_TEXTURE_COMBINER
+-				case COMBINE:
+-					setup_combiner_pass(i, tmp);
+-					sprintf(texenv_shad, "%s\n%s", texenv_shad, tmp);
+-					break;
+-#endif
+-				default:
+-					break;
+-				}
+-			}
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-			sprintf(fshader, ffp_frag_src, texenv_shad, alpha_op,
+-				mask.num_textures, mask.has_colors, mask.fog_mode,
+-				(mask.tex_env_mode_pass0 != COMBINE) ? mask.tex_env_mode_pass0 : TEX0_ENV_PASS_COMBINE,
+-				(mask.tex_env_mode_pass1 != COMBINE) ? mask.tex_env_mode_pass1 : TEX1_ENV_PASS_COMBINE,
+-				(mask.tex_env_mode_pass2 != COMBINE) ? mask.tex_env_mode_pass2 : TEX2_ENV_PASS_COMBINE,
+-				mask.lights_num, mask.shading_mode, mask.point_sprite, mask.fast_perspective_correction, mask.srgb_mode, mask.projective);
+-#else
+-			sprintf(fshader, ffp_frag_src, texenv_shad, alpha_op,
+-				mask.num_textures, mask.has_colors, mask.fog_mode,
+-				(mask.tex_env_mode_pass0 != COMBINE) ? mask.tex_env_mode_pass0 : TEX0_ENV_PASS_COMBINE,
+-				(mask.tex_env_mode_pass1 != COMBINE) ? mask.tex_env_mode_pass1 : TEX1_ENV_PASS_COMBINE,
+-				mask.lights_num, mask.shading_mode, mask.point_sprite, mask.fast_perspective_correction, mask.srgb_mode, mask.projective);
+-#endif
+-			uint32_t size = strlen(fshader);
+-			SceGxmProgram *t = shark_compile_shader_extended(fshader, &size, SHARK_FRAGMENT_SHADER, compiler_opts, compiler_fastmath, compiler_fastprecision, compiler_fastint);
+-			ffp_fragment_program = (SceGxmProgram *)vglMalloc(size);
+-			vgl_fast_memcpy((void *)ffp_fragment_program, (void *)t, size);
+-			shark_clear_output();
+-
+-			// Saving compiled shader in filesystem cache
+-			f = sceIoOpen(fname, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+-			sceIoWrite(f, ffp_fragment_program, size);
+-			sceIoClose(f);
+-			renegade_ffp_count_build(RENEGADE_FFP_STAT_FRAG_COMPILES, renegade_build_start);
+-		}
+-		sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, ffp_fragment_program, &ffp_fragment_program_id);
+-		ffp_fragment_unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(ffp_fragment_program);
+-		if (ffp_fragment_unif_buf_size) {
+-			ffp_fragment_unif_buf = vglMalloc(ffp_fragment_unif_buf_size);
+-		} else {
+-			ffp_fragment_unif_buf = NULL;
++		GLboolean builtin;
++		SceGxmProgram *prog = renegade_obtain_ffp_program(1, frag_shader_mask, cmb_mask.raw, GL_FALSE, &builtin);
++		cached_fragment_shader *entry = prog ? renegade_insert_fragment_program(frag_shader_mask, cmb_mask.raw, prog, builtin) : NULL;
++		if (entry) { // Without a program the previous one stays selected
++			ffp_fragment_program_id = entry->id;
++			ffp_fragment_unif_buf_size = entry->unif_buf_size;
++			ffp_fragment_unif_buf = entry->unif_buf;
+ 		}
+-		
+-		// Adding new shader to RAM cache
+-		frag_shader_cache_idx = (frag_shader_cache_idx + 1) % SHADER_CACHE_SIZE;
+-		if (frag_shader_cache_size < SHADER_CACHE_SIZE) {
+-			frag_shader_cache_size++;
+-		} else {
+-			sceGxmShaderPatcherForceUnregisterProgram(gxm_shader_patcher, frag_shader_cache[frag_shader_cache_idx].id);
+-			vgl_free(frag_shader_cache[frag_shader_cache_idx].prog);
+-			if (frag_shader_cache[frag_shader_cache_idx].unif_buf) {
+-				vgl_free(frag_shader_cache[frag_shader_cache_idx].unif_buf);
+-			}
+-		}
+-		frag_shader_cache[frag_shader_cache_idx].mask.raw = frag_shader_mask;
+-#ifndef DISABLE_TEXTURE_COMBINER
+-#ifdef HAVE_HIGH_FFP_TEXUNITS
+-		frag_shader_cache[frag_shader_cache_idx].cmb_mask.raw_low = cmb_mask.raw_low;
+-		frag_shader_cache[frag_shader_cache_idx].cmb_mask.raw_high = cmb_mask.raw_high;
+-#else
+-		frag_shader_cache[frag_shader_cache_idx].cmb_mask.raw = cmb_mask.raw;
+-#endif
+-#endif
+-		frag_shader_cache[frag_shader_cache_idx].prog = ffp_fragment_program;
+-		frag_shader_cache[frag_shader_cache_idx].id = ffp_fragment_program_id;
+-		frag_shader_cache[frag_shader_cache_idx].unif_buf_size = ffp_fragment_unif_buf_size;
+-		frag_shader_cache[frag_shader_cache_idx].unif_buf = ffp_fragment_unif_buf;
+-
+-		// Reload existing uniform references
+-		reload_fragment_uniforms(frag_shader_cache[frag_shader_cache_idx].frag_unifs);
+ 
+ 		// Clearing dirty flags
+ 		ffp_dirty_frag = GL_FALSE;
+@@ -1105,7 +1105,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+ 	// Checking if fragment shader requires a blend settings change
+ 	if (ffp_dirty_frag_blend) {
+ 		renegade_ffp_stats[RENEGADE_FFP_STAT_FRAG_REPATCHES]++;
+-		rebuild_frag_shader(ffp_fragment_program_id, &ffp_fragment_program_patched, ffp_vertex_program, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4);
++		uint32_t renegade_link_start = sceKernelGetProcessTimeLow();
++		if (renegade_link_fragment(ffp_fragment_program_id, ffp_vertex_program, blend_info.raw, &ffp_fragment_program_patched))
++			renegade_ffp_event(RENEGADE_FFP_EVENT_LINK, 1, frag_shader_mask, cmb_mask.raw, blend_info.raw, sceKernelGetProcessTimeLow() - renegade_link_start);
+ 
+ 		// Updating current fixed function pipeline blend config
+ 		ffp_blend_info.raw = blend_info.raw;
+@@ -4104,17 +4106,16 @@ void vglRenegadeGetFfpKeys(uint32_t *vert, int max_vert, int *n_vert, uint32_t *
+ }
+ 
+ // Renegade platform extension: loading-time pre-warm. Each key that is not
+-// yet resident and whose GXP is already in the persistent cache is loaded,
+-// registered and inserted exactly as reload_ffp_shaders would on first use.
+-// Keys without a cached GXP are skipped (first use compiles them as before),
+-// the RAM cache never wraps here, and the active program state is restored.
++// yet resident is taken from the application's own programs or the persistent
++// cache, registered and inserted exactly as reload_ffp_shaders would on first
++// use. Unknown keys are skipped (first use compiles them as before), the RAM
++// cache never wraps here, and the active program state is restored.
+ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint32_t *frag, int n_frag, int *vert_loaded, int *frag_loaded) {
+ 	SceGxmProgram *saved_vertex_program = ffp_vertex_program;
+ 	int *saved_vertex_params = ffp_vertex_params;
+ 	int *saved_vertex_attribs = ffp_vertex_attribs;
+ 	SceGxmProgram *saved_fragment_program = ffp_fragment_program;
+ 	int *saved_fragment_params = ffp_fragment_params;
+-	char fname[256];
+ 	int nv = 0, nf = 0;
+ 	for (int k = 0; k < n_vert && vert_shader_cache_size < SHADER_CACHE_SIZE; k++) {
+ 		uint32_t key = vert[k];
+@@ -4123,61 +4124,27 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
+ 			resident = vert_shader_cache[i].mask.raw == key;
+ 		if (resident)
+ 			continue;
+-		snprintf(fname, sizeof(fname), "%s/v/%08X-%d.gxp", vgl_renegade_ffp_cache_path, key, WVP_ON_GPU);
+-		uint32_t start = sceKernelGetProcessTimeLow();
+-		SceGxmProgram *prog = renegade_load_cached_ffp_program(fname);
+-		SceGxmShaderPatcherId id;
+-		if (!prog)
++		GLboolean builtin;
++		SceGxmProgram *prog = renegade_obtain_ffp_program(0, key, 0, GL_TRUE, &builtin);
++		cached_vertex_shader *entry = prog ? renegade_insert_vertex_program(key, prog, builtin) : NULL;
++		if (!entry)
+ 			continue;
+-		if (sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, prog, &id) < 0) {
+-			vgl_free(prog);
+-			continue;
+-		}
+-		renegade_ffp_count_build(RENEGADE_FFP_STAT_PREWARM_VERT, start);
+-		vert_shader_cache_idx = (vert_shader_cache_idx + 1) % SHADER_CACHE_SIZE;
+-		vert_shader_cache_size++;
+-		cached_vertex_shader *entry = &vert_shader_cache[vert_shader_cache_idx];
+-		entry->mask.raw = key;
+-		entry->prog = prog;
+-		entry->id = id;
+-		entry->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(prog);
+-		entry->unif_buf = vglMalloc(entry->unif_buf_size);
+-		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_BYTES] += sceGxmProgramGetSize(prog) + entry->unif_buf_size;
+-		ffp_vertex_program = prog;
+-		reload_vertex_uniforms_and_attributes(entry->vert_unifs, entry->attributes);
++		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_VERT]++;
++		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_BYTES] += (builtin ? 0 : sceGxmProgramGetSize(prog)) + entry->unif_buf_size;
+ 		nv++;
+ 	}
+-	for (int k = 0; k < n_frag && frag_shader_cache_size < SHADER_CACHE_SIZE; k++) {
++	for (int k = 0; k < n_frag && frag_shader_cache_size < FRAG_SHADER_CACHE_SIZE; k++) {
+ 		uint32_t key = frag[k * 3 + 0];
+-		uint64_t cmb = (uint64_t)frag[k * 3 + 1] | ((uint64_t)frag[k * 3 + 2] << 32);
+-		int resident = (key & FRAGMENT_SHADER_MASK) != key;
+-		for (int i = 0; i < frag_shader_cache_size && !resident; i++)
+-			resident = frag_shader_cache[i].mask.raw == key && frag_shader_cache[i].cmb_mask.raw == cmb;
+-		if (resident)
+-			continue;
+-		snprintf(fname, sizeof(fname), "%s/f/%08X-%016llX.gxp", vgl_renegade_ffp_cache_path, key, cmb);
+-		uint32_t start = sceKernelGetProcessTimeLow();
+-		SceGxmProgram *prog = renegade_load_cached_ffp_program(fname);
+-		SceGxmShaderPatcherId id;
+-		if (!prog)
++		uint64_t cmb = (uint64_t)renegade_ffp_canonical_combiner(frag[k * 3 + 1]) | ((uint64_t)renegade_ffp_canonical_combiner(frag[k * 3 + 2]) << 32);
++		if ((key & FRAGMENT_SHADER_MASK) != key || renegade_find_fragment(key, cmb) >= 0)
+ 			continue;
+-		if (sceGxmShaderPatcherRegisterProgram(gxm_shader_patcher, prog, &id) < 0) {
+-			vgl_free(prog);
++		GLboolean builtin;
++		SceGxmProgram *prog = renegade_obtain_ffp_program(1, key, cmb, GL_TRUE, &builtin);
++		cached_fragment_shader *entry = prog ? renegade_insert_fragment_program(key, cmb, prog, builtin) : NULL;
++		if (!entry)
+ 			continue;
+-		}
+-		renegade_ffp_count_build(RENEGADE_FFP_STAT_PREWARM_FRAG, start);
+-		frag_shader_cache_idx = (frag_shader_cache_idx + 1) % SHADER_CACHE_SIZE;
+-		frag_shader_cache_size++;
+-		cached_fragment_shader *entry = &frag_shader_cache[frag_shader_cache_idx];
+-		entry->mask.raw = key;
+-		entry->cmb_mask.raw = cmb;
+-		entry->prog = prog;
+-		entry->id = id;
+-		entry->unif_buf_size = sceGxmProgramGetDefaultUniformBufferSize(prog);
+-		entry->unif_buf = entry->unif_buf_size ? vglMalloc(entry->unif_buf_size) : NULL;
+-		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_BYTES] += sceGxmProgramGetSize(prog) + entry->unif_buf_size;
+-		ffp_fragment_program = prog;
+-		reload_fragment_uniforms(entry->frag_unifs);
++		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_FRAG]++;
++		renegade_ffp_stats[RENEGADE_FFP_STAT_PREWARM_BYTES] += (builtin ? 0 : sceGxmProgramGetSize(prog)) + entry->unif_buf_size;
+ 		nf++;
+ 	}
+ 	ffp_vertex_program = saved_vertex_program;
+@@ -4188,3 +4155,29 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
+ 	*vert_loaded = nv;
+ 	*frag_loaded = nf;
+ }
++
++// Creates the blended variants of resident programs ahead of their first draw.
++// A link is {vertex mask, fragment mask, combiner low, combiner high, blend}.
++int vglRenegadePrewarmFfpLinks(const uint32_t *links, int n_links) {
++	int created = 0;
++	for (int k = 0; k < n_links; k++, links += 5) {
++		int f = renegade_find_fragment(links[1], (uint64_t)links[2] | ((uint64_t)links[3] << 32));
++		int v = 0;
++		while (v < vert_shader_cache_size && vert_shader_cache[v].mask.raw != links[0])
++			v++;
++		SceGxmFragmentProgram *unused;
++		if (f >= 0 && v < vert_shader_cache_size)
++			created += renegade_link_fragment(frag_shader_cache[f].id, vert_shader_cache[v].prog, links[4], &unused);
++	}
++	return created;
++}
++
++// Compiles one program by key and hands out its bytes, without registering or
++// storing it. Returns the size, 0 on failure; the caller frees *out with
++// vglFree.
++uint32_t vglRenegadeCompileFfpProgram(int fragment, uint32_t mask, uint32_t combiner_low, uint32_t combiner_high, void **out) {
++	uint32_t size = 0;
++	uint64_t combiner = (uint64_t)renegade_ffp_canonical_combiner(combiner_low) | ((uint64_t)renegade_ffp_canonical_combiner(combiner_high) << 32);
++	*out = renegade_compile_ffp_program(fragment, mask, fragment ? combiner : 0, &size);
++	return *out ? size : 0;
++}
+diff --git a/source/ffp_program_key.h b/source/ffp_program_key.h
+new file mode 100644
+index 0000000..4e84122
+--- /dev/null
++++ b/source/ffp_program_key.h
+@@ -0,0 +1,155 @@
++#ifndef _FFP_PROGRAM_KEY_H_
++#define _FFP_PROGRAM_KEY_H_
++/*
++ * ffp_program_key.h:
++ * Everything that selects one fixed function pipeline program: the shader
++ * mask, the texture combiner state and the enums stored in them. Free of any
++ * platform header, so host tools list and test the same keys as the library.
++ */
++#include <stdint.h>
++
++// Alpha operations for alpha testing
++typedef enum {
++	GREATER_EQUAL,
++	GREATER,
++	NOT_EQUAL,
++	EQUAL,
++	LESS_EQUAL,
++	LESS,
++	NEVER,
++	ALWAYS
++} alpha_op_mode;
++
++// Fog modes
++typedef enum {
++	LINEAR,
++	EXP,
++	EXP2,
++	DISABLED
++} fog_type;
++
++typedef union {
++	struct {
++		uint32_t rgb_func : 3;
++		uint32_t a_func : 3;
++		uint32_t op_mode_rgb_0 : 2;
++		uint32_t op_mode_a_0 : 2;
++		uint32_t op_rgb_0 : 2;
++		uint32_t op_a_0 : 2; // This can be ideally reduced to 1 bit if necessary
++		uint32_t op_mode_rgb_1 : 2;
++		uint32_t op_mode_a_1 : 2;
++		uint32_t op_rgb_1 : 2;
++		uint32_t op_a_1 : 2; // This can be ideally reduced to 1 bit if necessary
++		uint32_t op_mode_rgb_2 : 2;
++		uint32_t op_mode_a_2 : 2;
++		uint32_t op_rgb_2 : 2;
++		uint32_t op_a_2 : 2; // This can be ideally reduced to 1 bit if necessary
++		uint32_t UNUSED : 2;
++	};
++	uint32_t raw;
++} combiner_state;
++
++// Texture environment mode
++typedef enum {
++	MODULATE = 0,
++	DECAL,
++	BLEND,
++	ADD,
++	REPLACE,
++	SUBTRACT,
++	COMBINE,
++	ADD_SIGNED = 1,
++	INTERPOLATE = 2,
++} texenv_mode;
++
++#ifdef HAVE_HIGH_FFP_TEXUNITS
++typedef union {
++	struct {
++		uint64_t alpha_test_mode : 3; // Frag
++		uint64_t num_textures : 2; // Frag/Vert
++		uint64_t has_colors : 1; // Frag/Vert
++		uint64_t fog_mode : 2; // Frag
++		uint64_t clip_planes_num : 3; // Vert
++		uint64_t lights_num : 4; // Frag/Vert
++		uint64_t tex_env_mode_pass0 : 3; // Frag
++		uint64_t tex_env_mode_pass1 : 3; // Frag
++		uint64_t shading_mode : 1; // Frag/Vert
++		uint64_t normalize : 1; // Vert
++		uint64_t tex_env_mode_pass2 : 3; // Frag
++		uint64_t fixed_mask : 4; // Vert
++		uint64_t pos_fixed_mask : 2; // Vert
++		uint64_t point_sprite : 1; // Frag
++		uint64_t fast_perspective_correction : 1; // Frag/Vert
++		uint64_t srgb_mode : 1; // Frag
++		uint64_t UNUSED : 29;
++	};
++	uint64_t raw;
++} shader_mask;
++#define VERTEX_SHADER_MASK   (0b0000000000000000000000000000001011111100011000000111111100111000)
++#define FRAGMENT_SHADER_MASK (0b0000000000000000000000000000011100000011101111111111100011111111)
++#else
++typedef union {
++	struct {
++		uint32_t alpha_test_mode : 3; // Frag
++		uint32_t num_textures : 2; // Frag/Vert
++		uint32_t has_colors : 1; // Frag/Vert
++		uint32_t fog_mode : 2; // Frag
++		uint32_t clip_planes_num : 3; // Vert
++		uint32_t lights_num : 4; // Frag/Vert
++		uint32_t tex_env_mode_pass0 : 3; // Frag
++		uint32_t tex_env_mode_pass1 : 3; // Frag
++		uint32_t shading_mode : 1; // Frag/Vert
++		uint32_t normalize : 1; // Vert
++		uint32_t fixed_mask : 3; // Vert
++		uint32_t pos_fixed_mask : 2; // Vert
++		uint32_t point_sprite : 1; // Frag
++		uint32_t fast_perspective_correction : 1; // Frag/Vert
++		uint32_t srgb_mode : 1; // Frag
++		uint32_t projective : 1; // Frag/Vert, reserved high bit
++	};
++	uint32_t raw;
++} shader_mask;
++#define VERTEX_SHADER_MASK   (0b0101111111000000111111100111000 | 0x80000000U)
++#define FRAGMENT_SHADER_MASK (0b1110000001111111111100011111111 | 0x80000000U)
++#endif
++#ifndef DISABLE_TEXTURE_COMBINER
++typedef union {
++	struct {
++		combiner_state pass0;
++		combiner_state pass1;
++#ifdef HAVE_HIGH_FFP_TEXUNITS
++		combiner_state pass2;
++#endif
++	};
++#ifdef HAVE_HIGH_FFP_TEXUNITS
++	struct {
++		uint64_t raw_high;
++		uint32_t raw_low;
++	};
++#else
++	uint64_t raw;
++#endif
++} combiner_mask;
++#endif
++
++#ifndef DISABLE_TEXTURE_COMBINER
++// The generated text reads Arg1 only for functions other than GL_REPLACE and
++// Arg2 only for GL_INTERPOLATE. glTexEnv leaves older values in the unread
++// fields; without this step one program is known under many keys and the set
++// of reachable keys depends on the order of draws.
++static inline uint32_t renegade_ffp_canonical_combiner(uint32_t raw) {
++	combiner_state s = {.raw = raw};
++	if (s.rgb_func == REPLACE)
++		s.op_mode_rgb_1 = s.op_rgb_1 = 0;
++	if (s.a_func == REPLACE)
++		s.op_mode_a_1 = s.op_a_1 = 0;
++	if (s.rgb_func != INTERPOLATE)
++		s.op_mode_rgb_2 = s.op_rgb_2 = 0;
++	if (s.a_func != INTERPOLATE)
++		s.op_mode_a_2 = s.op_a_2 = 0;
++	s.UNUSED = 0;
++	return s.raw;
++}
++#endif
++
++#endif
+diff --git a/source/ffp_program_text.h b/source/ffp_program_text.h
+new file mode 100644
+index 0000000..12810d3
+--- /dev/null
++++ b/source/ffp_program_text.h
+@@ -0,0 +1,166 @@
++#ifndef _FFP_PROGRAM_TEXT_H_
++#define _FFP_PROGRAM_TEXT_H_
++/*
++ * ffp_program_text.h:
++ * Cg text of one fixed function pipeline program as a pure function of its
++ * key. No GL state and no platform header is used: the library, the host
++ * tools and the tests produce the same text from this one implementation.
++ */
++#include <stdint.h>
++#include <stdio.h>
++#include <string.h>
++
++#include "ffp_program_key.h"
++#ifdef HAVE_HIGH_FFP_TEXUNITS
++#include "shaders/ffp_ext_f.h"
++#include "shaders/ffp_ext_v.h"
++#else
++#include "shaders/ffp_f.h"
++#include "shaders/ffp_v.h"
++#endif
++#include "shaders/texture_combiners/add.h"
++#include "shaders/texture_combiners/blend.h"
++#include "shaders/texture_combiners/decal.h"
++#include "shaders/texture_combiners/modulate.h"
++#include "shaders/texture_combiners/replace.h"
++#ifndef DISABLE_TEXTURE_COMBINER
++#include "shaders/texture_combiners/combine.h"
++#endif
++
++#if defined(HAVE_HIGH_FFP_TEXUNITS) || defined(DISABLE_TEXTURE_COMBINER)
++#error The program text generator covers the pinned two-stage combiner configuration
++#endif
++
++#define FFP_PROGRAM_TEXT_SIZE 8192
++
++enum {
++	TEX0_ENV_PASS_COMBINE = 50,
++	TEX1_ENV_PASS_COMBINE,
++	TEX2_ENV_PASS_COMBINE
++};
++
++#ifndef DISABLE_TEXTURE_COMBINER
++static void setup_combiner_pass(int i, combiner_state combiner, char *dst) {
++	char tmp[2048];
++	char arg0_rgb[32], arg1_rgb[32], arg2_rgb[32];
++	char arg0_a[32], arg1_a[32], arg2_a[32];
++	char *args[7] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL};
++	int extra_args_count = 0;
++
++	// Note: arg0_rgb is implicit cause it's always used
++	// Note: We append arg0_a at the end of RGB pass since always used
++	if (combiner.rgb_func == INTERPOLATE) { // Arg0, Arg1, Arg2
++		sprintf(arg2_rgb, op_modes[combiner.op_mode_rgb_2], operands[combiner.op_rgb_2]);
++		args[0] = arg2_rgb;
++		args[1] = arg1_rgb;
++		args[2] = arg2_rgb;
++		args[3] = arg0_a;
++		extra_args_count = 4;
++	}
++	if (combiner.rgb_func != REPLACE) { // Arg0, Arg1
++		sprintf(arg1_rgb, op_modes[combiner.op_mode_rgb_1], operands[combiner.op_rgb_1]);
++		if (combiner.rgb_func != INTERPOLATE) {
++			args[0] = arg1_rgb;
++			args[1] = arg0_a;
++			extra_args_count = 2;
++		}
++	} else { // Arg0
++		args[0] = arg0_a;
++		extra_args_count = 1;
++	}
++	if (combiner.a_func == INTERPOLATE) { // Arg0, Arg1, Arg2
++		sprintf(arg2_a, op_modes[combiner.op_mode_a_2], operands[combiner.op_a_2]);
++		args[extra_args_count++] = arg2_a;
++		args[extra_args_count++] = arg1_a;
++		args[extra_args_count++] = arg2_a;
++	}
++	if (combiner.a_func != REPLACE) { // Arg0, Arg1
++		sprintf(arg1_a, op_modes[combiner.op_mode_a_1], operands[combiner.op_a_1]);
++		if (combiner.a_func != INTERPOLATE) {
++			args[extra_args_count++] = arg1_a;
++		}
++	}
++	// Common arguments
++	sprintf(arg0_rgb, op_modes[combiner.op_mode_rgb_0], operands[combiner.op_rgb_0]);
++	sprintf(arg0_a, op_modes[combiner.op_mode_a_0], operands[combiner.op_a_0]);
++
++	sprintf(tmp, combine_src, i, calc_funcs[combiner.rgb_func], 'O' + i, i, calc_funcs[combiner.a_func], 'O' + i, i);
++	switch (extra_args_count) {
++	case 1:
++		sprintf(dst, tmp, arg0_rgb, args[0]);
++		break;
++	case 2:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1]);
++		break;
++	case 3:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2]);
++		break;
++	case 4:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3]);
++		break;
++	case 5:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4]);
++		break;
++	case 6:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4], args[5]);
++		break;
++	case 7:
++		sprintf(dst, tmp, arg0_rgb, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
++		break;
++	default:
++		break;
++	}
++}
++#endif
++
++static int renegade_ffp_vertex_text(char *dst, uint32_t key, int calculate_wvp) {
++	shader_mask mask = {.raw = key};
++	return snprintf(dst, FFP_PROGRAM_TEXT_SIZE, ffp_vert_src, mask.clip_planes_num, mask.num_textures, mask.has_colors, mask.lights_num, mask.shading_mode, mask.normalize, mask.fixed_mask, mask.pos_fixed_mask, calculate_wvp, mask.fast_perspective_correction, mask.projective);
++}
++
++static int renegade_ffp_fragment_text(char *dst, uint32_t key, uint64_t combiner) {
++	shader_mask mask = {.raw = key};
++	combiner_mask cmb = {.raw = combiner};
++	char texenv[4096] = {0};
++	uint32_t used = 0, defined = 0;
++	for (uint32_t i = 0; i < mask.num_textures; i++) {
++		const uint32_t mode = i ? mask.tex_env_mode_pass1 : mask.tex_env_mode_pass0;
++		const char *src = NULL;
++		char pass[1024];
++		switch (mode) {
++		case MODULATE:
++			src = modulate_src;
++			break;
++		case DECAL:
++			src = decal_src;
++			break;
++		case BLEND:
++			src = blend_src;
++			break;
++		case ADD:
++			src = add_src;
++			break;
++		case REPLACE:
++			src = replace_src;
++			break;
++		case COMBINE:
++			setup_combiner_pass(i, i ? cmb.pass1 : cmb.pass0, pass);
++			src = pass;
++			break;
++		default:
++			break;
++		}
++		// Both stages may share one plain function; combiners are per stage
++		if (!src || (mode != COMBINE && (defined & (1u << mode))))
++			continue;
++		defined |= 1u << mode;
++		used += snprintf(texenv + used, sizeof(texenv) - used, "\n%s", src);
++	}
++	return snprintf(dst, FFP_PROGRAM_TEXT_SIZE, ffp_frag_src, texenv, mask.alpha_test_mode,
++		mask.num_textures, mask.has_colors, mask.fog_mode,
++		(mask.tex_env_mode_pass0 != COMBINE) ? mask.tex_env_mode_pass0 : TEX0_ENV_PASS_COMBINE,
++		(mask.tex_env_mode_pass1 != COMBINE) ? mask.tex_env_mode_pass1 : TEX1_ENV_PASS_COMBINE,
++		mask.lights_num, mask.shading_mode, mask.point_sprite, mask.fast_perspective_correction, mask.srgb_mode, mask.projective);
++}
++
++#endif
+diff --git a/source/shared.h b/source/shared.h
+index f1e4a38..ea2d02a 100644
+--- a/source/shared.h
++++ b/source/shared.h
+@@ -524,46 +524,8 @@ typedef struct {
+ 	int h;
+ } viewport;
+ 
+-// Alpha operations for alpha testing
+-typedef enum {
+-	GREATER_EQUAL,
+-	GREATER,
+-	NOT_EQUAL,
+-	EQUAL,
+-	LESS_EQUAL,
+-	LESS,
+-	NEVER,
+-	ALWAYS
+-} alpha_op_mode;
+-
+-// Fog modes
+-typedef enum {
+-	LINEAR,
+-	EXP,
+-	EXP2,
+-	DISABLED
+-} fog_type;
+-
+-typedef union {
+-	struct {
+-		uint32_t rgb_func : 3;
+-		uint32_t a_func : 3;
+-		uint32_t op_mode_rgb_0 : 2;
+-		uint32_t op_mode_a_0 : 2;
+-		uint32_t op_rgb_0 : 2;
+-		uint32_t op_a_0 : 2; // This can be ideally reduced to 1 bit if necessary
+-		uint32_t op_mode_rgb_1 : 2;
+-		uint32_t op_mode_a_1 : 2;
+-		uint32_t op_rgb_1 : 2;
+-		uint32_t op_a_1 : 2; // This can be ideally reduced to 1 bit if necessary
+-		uint32_t op_mode_rgb_2 : 2;
+-		uint32_t op_mode_a_2 : 2;
+-		uint32_t op_rgb_2 : 2;
+-		uint32_t op_a_2 : 2; // This can be ideally reduced to 1 bit if necessary
+-		uint32_t UNUSED : 2;
+-	};
+-	uint32_t raw;
+-} combiner_state;
++// Alpha test, fog and combiner fields of the fixed function program key
++#include "ffp_program_key.h"
+ 
+ // Texture unit struct
+ typedef struct {
+@@ -625,19 +587,6 @@ typedef struct {
+ 	uint32_t lod_bias;
+ } sampler;
+ 
+-// Texture environment mode
+-typedef enum {
+-	MODULATE = 0,
+-	DECAL,
+-	BLEND,
+-	ADD,
+-	REPLACE,
+-	SUBTRACT,
+-	COMBINE,
+-	ADD_SIGNED = 1,
+-	INTERPOLATE = 2,
+-} texenv_mode;
+-
+ #ifndef DISABLE_TEXTURE_COMBINER
+ typedef enum {
+ 	TEXTURE,

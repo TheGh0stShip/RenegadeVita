@@ -1,0 +1,61 @@
+--- a/combat/doors.cpp
++++ b/combat/doors.cpp
+@@ -597,6 +597,47 @@
+ }
+ 
+ 
++/*
++** Vita port: all doors of a level ask in the same frame, three times a second, and each of
++** them compared both of its trigger zones with every object of the level. Only a soldier with
++** a player or a vehicle can open a door. As long as none of them is anywhere near a zone, by
++** more than any rounding, the answer is known. The full test does not look along an axis on
++** which the box of the object has no size, so this one does not either.
++*/
++static bool Is_Near( const AABoxClass &box, const OBBoxClass &zone, const Vector3 &reach )
++{
++	for ( int axis = 0; axis < 3; axis++ ) {
++		if ( box.Extent[axis] > 0.0f &&
++				WWMath::Fabs( box.Center[axis] - zone.Center[axis] ) > reach[axis] + box.Extent[axis] + 0.1f ) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static bool Is_Anyone_Near( const OBBoxClass &zone1, const OBBoxClass &zone2 )
++{
++	Vector3 reach1;
++	Vector3 reach2;
++	zone1.Compute_Axis_Aligned_Extent( &reach1 );
++	zone2.Compute_Axis_Aligned_Extent( &reach2 );
++
++	SLNode<SmartGameObj> *objnode;
++	for ( objnode = GameObjManager::Get_Smart_Game_Obj_List()->Head(); objnode; objnode = objnode->Next() ) {
++		SmartGameObj *obj = objnode->Data();
++		PhysClass *phys_obj = obj->Peek_Physical_Object();
++		if ( phys_obj == NULL ) continue;
++
++		const AABoxClass &box = phys_obj->Get_Cull_Box();
++		if ( !Is_Near( box, zone1, reach1 ) && !Is_Near( box, zone2, reach2 ) ) continue;
++
++		if ( obj->As_VehicleGameObj() != NULL || obj->Is_Human_Controlled() ) {
++			return true;
++		}
++	}
++	return false;
++}
++
+ int DoorPhysClass::Can_Open_Door( void )
+ {
+ 	//
+@@ -606,6 +647,10 @@
+ 	OBBoxClass trigger_zone2;
+ 	OBBoxClass::Transform( Get_Transform(), Get_DoorPhysDef()->TriggerZone1, &trigger_zone1 );
+ 	OBBoxClass::Transform( Get_Transform(), Get_DoorPhysDef()->TriggerZone2, &trigger_zone2 );
++
++	if ( !Is_Anyone_Near( trigger_zone1, trigger_zone2 ) ) {
++		return DOOR_OPEN_NOONE;
++	}
+ 
+ 	//
+ 	//	Check the zone's to see if we should open the door

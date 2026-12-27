@@ -65,3 +65,6 @@ int main(int argc, char **argv)
 		w3d.unsupported_render_objects, w3d.rendered_geometry_checksum);
 	return w3d.passed ? 0 : 1;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

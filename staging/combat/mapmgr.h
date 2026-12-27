@@ -201,7 +201,7 @@ MapMgrClass::Clear_Cloud_Cell (const Vector3 &pos)
 	//
 	int bit_offset	= (cell_y * CLOUD_WIDTH) + cell_x;
 	int index		= bit_offset / 32;
-	int bit			= (bit_offset - (index * 32)) + 1;
+	int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 
 	//
 	//	Clear the bit
@@ -226,15 +226,15 @@ MapMgrClass::Clear_Cloud_Cell (int x_pos, int y_pos)
 	//
 	int cell_x	= max (x_pos, 0);
 	int cell_y	= max (y_pos, 0);
-	cell_x		= min (x_pos, CLOUD_WIDTH - 1);
-	cell_y		= min (y_pos, CLOUD_HEIGHT - 1);
+	cell_x		= min (cell_x, CLOUD_WIDTH - 1);
+	cell_y		= min (cell_y, CLOUD_HEIGHT - 1);
 
 	//
 	//	Determine which bit we need to clear
 	//
 	int bit_offset	= (cell_y * CLOUD_WIDTH) + cell_x;
 	int index		= bit_offset / 32;
-	int bit			= (bit_offset - (index * 32)) + 1;
+	int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 
 	//
 	//	Clear the bit
@@ -273,7 +273,7 @@ MapMgrClass::Clear_Cloud_Cell_By_Pixel (int x_pos, int y_pos)
 	//
 	int bit_offset	= (cell_y * CLOUD_WIDTH) + cell_x;
 	int index		= bit_offset / 32;
-	int bit			= (bit_offset - (index * 32)) + 1;
+	int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 
 	//
 	//	Clear the bit
@@ -291,7 +291,7 @@ MapMgrClass::Is_Cell_Visible (int x_pos, int y_pos)
 {
 	int bit_offset	= (y_pos * CLOUD_WIDTH) + x_pos;
 	int index		= bit_offset / 32;
-	int bit			= (bit_offset - (index * 32)) + 1;
+	int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 	
 	//
 	//	Index into the vector to see if this cell is clouded or not

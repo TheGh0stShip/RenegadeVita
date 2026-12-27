@@ -12,14 +12,14 @@
 //              messages). See textwindow.cpp, Can_Keep_Measured_Build.
 //
 // Bits 1-3 are reserved and ignored. A missing, short, long or otherwise
-// malformed file selects RENEGADE_VITA_HUD_COST_DEFAULT (all off). The file
+// malformed file selects RENEGADE_VITA_HUD_COST_DEFAULT (bit 0 on). The file
 // is read once, on the first query.
 
 #include <stdio.h>
 #include <string.h>
 
 #if !defined(RENEGADE_VITA_HUD_COST_DEFAULT)
-#define RENEGADE_VITA_HUD_COST_DEFAULT 0U
+#define RENEGADE_VITA_HUD_COST_DEFAULT 1U
 #endif
 
 enum
@@ -78,3 +78,6 @@ inline bool Renegade_Vita_HUD_Cost_Enabled(unsigned bit)
 }
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

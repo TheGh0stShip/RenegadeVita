@@ -1,0 +1,88 @@
+--- a/hud.cpp
++++ b/hud.cpp
+@@ -711,7 +711,11 @@
+ static	void	HUD_Help_Text_Render( void )
+ {
+ 	const float HUD_HELP_TEXT_FADE_TIME = 2.0F;
++#if defined(RENEGADE_VITA_PORT)
++	const float HUD_HELP_TEXT_DISPLAY_TIME = HUDInfo::Get_HUD_Help_Text_Display_Time();
++#else
+ 	const float HUD_HELP_TEXT_DISPLAY_TIME = 2.0F;
++#endif
+ 
+ 	const WideStringClass &string = HUDInfo::Get_HUD_Help_Text();
+ 	bool is_empty = string.Is_Empty();
+--- a/hudinfo.cpp
++++ b/hudinfo.cpp
+@@ -52,6 +52,9 @@
+ bool					HUDInfo::IsHUDHelpTextDirty	= true;
+ WideStringClass	HUDInfo::HUDHelpText;
+ Vector3				HUDInfo::HUDHelpTextColor (1.0F, 1.0F, 1.0F);
++#if defined(RENEGADE_VITA_PORT)
++float					HUDInfo::HUDHelpTextDisplayTime = 2.0F;
++#endif
+ bool					HUDInfo::IsMCT	 = false;
+ 
+ 
+--- a/hudinfo.h
++++ b/hudinfo.h
+@@ -80,7 +80,13 @@
+ 	static	float	Get_Action_Status_Value( void )							{ return ActionStatusValue; }
+ 	static	void	Set_Action_Status_Value( float value )					{ ActionStatusValue = value; }
+ 
++#if defined(RENEGADE_VITA_PORT)
++	// Retail shows every help text for 2 seconds and then fades it out.
++	static	void	Set_HUD_Help_Text( const WCHAR *string, const Vector3 &color = Vector3 (1.0F, 1.0F, 1.0F), float display_time = 2.0F) { HUDHelpText = string; HUDHelpTextColor = color; HUDHelpTextDisplayTime = display_time; IsHUDHelpTextDirty = true; }
++	static	float	Get_HUD_Help_Text_Display_Time( void )		{ return HUDHelpTextDisplayTime; }
++#else
+ 	static	void	Set_HUD_Help_Text( const WCHAR *string, const Vector3 &color = Vector3 (1.0F, 1.0F, 1.0F)) { HUDHelpText = string; HUDHelpTextColor = color; IsHUDHelpTextDirty = true; }
++#endif
+ 	static	void	Set_Is_HUD_Help_Text_Dirty( bool onoff )				{ IsHUDHelpTextDirty = onoff; }
+ 	static	bool	Is_HUD_Help_Text_Dirty( void )							{ return IsHUDHelpTextDirty; }
+ 	static	const WideStringClass &Get_HUD_Help_Text( void )			{ return HUDHelpText; }
+@@ -102,6 +108,9 @@
+ 	static	WideStringClass	HUDHelpText;
+ 	static	bool					IsHUDHelpTextDirty;
+ 	static	Vector3				HUDHelpTextColor;
++#if defined(RENEGADE_VITA_PORT)
++	static	float					HUDHelpTextDisplayTime;
++#endif
+ 	static	bool					IsMCT;
+ };
+ 
+--- a/scriptcommands.cpp
++++ b/scriptcommands.cpp
+@@ -42,6 +42,7 @@
+ #include "a35_script_lookup_telemetry.h"
+ #endif
+ #if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_device.h"
+ #include "renegade_vita_tutorial_help.h"
+ #endif
+ #include "debug.h"
+@@ -3397,14 +3398,21 @@
+ 		//
+ #if defined(RENEGADE_VITA_PORT)
+ 		WideStringClass native_help;
+-		const WCHAR *help_text = TRANSLATE( string_id );
+-		const char *replacement = Renegade_Vita_Tutorial_Help(
+-			string_id, TranslateDBClass::Get_Current_Language());
++		const bool port_hint = Renegade_Vita_Is_Port_Hint(string_id);
++		const WCHAR *help_text = port_hint ? NULL : TRANSLATE( string_id );
++		const char *replacement = Renegade_Vita_Tutorial_Help(string_id,
++			TranslateDBClass::Get_Current_Language(), Renegade_Vita_Is_PSTV());
+ 		if (replacement != NULL) {
+ 			native_help.Convert_From(replacement);
+ 			help_text = native_help;
++		} else if (port_hint) {
++			return;	// this language has no text for it
+ 		}
+-		HUDInfo::Set_HUD_Help_Text(help_text, color);
++		// A sentence that names a control needs longer than the 2 seconds
++		// that retail gives a short notice.
++		const bool instruction = replacement != NULL ||
++			Renegade_Vita_Is_Tutorial_Hint(string_id);
++		HUDInfo::Set_HUD_Help_Text(help_text, color, instruction ? 6.0F : 2.0F);
+ #else
+ 		HUDInfo::Set_HUD_Help_Text( TRANSLATE( string_id ), color );
+ #endif

@@ -606,12 +606,16 @@ TabCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 
 	switch (key_id)
 	{
-		case VK_UP:
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_UP:	// up and down leave the tabs on a controller
+#endif
 		case VK_LEFT:
 			Set_Curr_Tab (CurrTabIndex - 1);
 			break;
 
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 		case VK_DOWN:
+#endif
 		case VK_RIGHT:
 			Set_Curr_Tab (CurrTabIndex + 1);
 			break;

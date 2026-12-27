@@ -134,6 +134,9 @@ static NullPrototypeClass _NullPrototype;
 // those names until Free_Assets; Find_Prototype still runs on every request.
 static DynamicVectorClass<StringClass> s_unresolved_loaded_prototypes;
 static const int kMaxUnresolvedLoadedPrototypes = 256;
+// Requests whose file is absent or does not load. The second failure settles
+// it until Free_Assets; before, every request read the archive again.
+static DynamicVectorClass<StringClass> s_failed_prototype_loads;
 #endif
 
 /*
@@ -455,6 +458,7 @@ void WW3DAssetManager::Free_Assets(void)
 
 #if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
 	s_unresolved_loaded_prototypes.Delete_All();
+	s_failed_prototype_loads.Delete_All();
 #endif
 	// delete all of the prototypes
 	int count = Prototypes.Count();
@@ -734,6 +738,11 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj_For_LOD(const char *name, S
 				break;
 			}
 		}
+		int failures = 0;
+		for (int index = 0; index < s_failed_prototype_loads.Count(); ++index) {
+			if (stricmp(s_failed_prototype_loads[index].Peek_Buffer(), name) == 0) ++failures;
+		}
+		if (failures >= 2) already_parsed_without_prototype = true;
 #endif
 		char filename [MAX_PATH];
 		const char *mesh_name = ::strchr (name, '.');
@@ -776,6 +785,10 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj_For_LOD(const char *name, S
 		if (loaded && proto == NULL &&
 			s_unresolved_loaded_prototypes.Count() < kMaxUnresolvedLoadedPrototypes) {
 			s_unresolved_loaded_prototypes.Add(StringClass(name));
+		}
+		if (!loaded && proto == NULL && !already_parsed_without_prototype &&
+			s_failed_prototype_loads.Count() < kMaxUnresolvedLoadedPrototypes) {
+			s_failed_prototype_loads.Add(StringClass(name));
 		}
 #endif
 #if defined(__vita__)

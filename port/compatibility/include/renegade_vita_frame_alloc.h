@@ -84,3 +84,6 @@ inline bool Use_Texture_Scratch(size_t bytes, size_t scratch_capacity)
 }
 
 } // namespace RenegadeVitaFrameAlloc
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

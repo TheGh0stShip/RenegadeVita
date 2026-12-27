@@ -174,6 +174,20 @@ CNCPurchaseMainMenuClass::On_Init_Dialog (void)
 	Get_Dlg_Item (IDC_HOTKEY_TEXT_06)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
 	Get_Dlg_Item (IDC_HOTKEY_TEXT_07)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
 	Get_Dlg_Item (IDC_HOTKEY_TEXT_08)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
+#if defined(RENEGADE_VITA_PORT)
+	//
+	//	These are number keys. The pad moves over the entries instead.
+	//
+	for (int hotkey = 0; hotkey < Get_Control_Count (); hotkey ++) {
+		switch (Get_Control (hotkey)->Get_ID ()) {
+			case IDC_HOTKEY_TEXT_01: case IDC_HOTKEY_TEXT_02: case IDC_HOTKEY_TEXT_03:
+			case IDC_HOTKEY_TEXT_04: case IDC_HOTKEY_TEXT_05: case IDC_HOTKEY_TEXT_06:
+			case IDC_HOTKEY_TEXT_07: case IDC_HOTKEY_TEXT_08:
+				Get_Control (hotkey)->Show (false);
+				break;
+		}
+	}
+#endif
 
 	//
 	//	Configure the message log list ctrl

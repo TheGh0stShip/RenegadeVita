@@ -1,0 +1,367 @@
+--- a/combat/combatdazzle.cpp
++++ b/combat/combatdazzle.cpp
+@@ -87,6 +87,9 @@
+ 	CastResultStruct res;
+ 	LineSegClass ray(rinfo.Camera.Get_Position(),point);
+ 	PhysRayCollisionTestClass raytest(ray,&res,0,COLLISION_TYPE_PROJECTILE);
++	if (g_renegade_ray_options & RAY_OPTION_LAMP_ENDS) {
++		raytest.EnoughBelow = 1.0f;		// whatever covers the lamp, it need not be the nearest
++	}
+ 
+ 	PhysicsSceneClass * scene = PhysicsSceneClass::Get_Instance();
+ 	if (scene != NULL) {
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -56,6 +56,8 @@
+ #include "scripts.h"
+ #include "pscene.h"
+ #include "physcoltest.h"
++#include "hlod.h"
++#include <float.h>
+ #include "chunkio.h"
+ #include "weaponbag.h"
+ #include "matinfo.h"
+@@ -873,6 +875,21 @@
+ 			CastResultStruct res;
+ 			LineSegClass ray( me, him );
+ 			PhysRayCollisionTestClass raytest(ray, &res, BULLET_COLLISION_GROUP);
++			/*
++			** Only a free way or the target itself count below. Once anything is hit before
++			** the ray can reach the target, neither is possible any more.
++			*/
++			if (g_renegade_ray_options & RAY_OPTION_SIGHT_ENDS) {
++				RenderObjClass * target = obj->Peek_Physical_Object()->Peek_Model();
++				Vector3 box_min(FLT_MAX,FLT_MAX,FLT_MAX);
++				Vector3 box_max(-FLT_MAX,-FLT_MAX,-FLT_MAX);
++				if (	target != NULL && target->Class_ID() == RenderObjClass::CLASSID_HLOD &&
++						((HLodClass *)target)->Add_Ray_Box(raytest.CollisionType,box_min,box_max) &&
++						box_min.X <= box_max.X	)
++				{
++					raytest.EnoughBelow = raytest.Entry_Fraction(box_min,box_max);
++				}
++			}
+ { WWPROFILE( "Cast Ray" );
+ 			PhysicsSceneClass::Get_Instance()->Cast_Ray(raytest);
+ }
+--- a/ww3d2/boxrobj.h
++++ b/ww3d2/boxrobj.h
+@@ -165,6 +165,7 @@
+ 	// AABoxRenderObjClass Interface 
+ 	/////////////////////////////////////////////////////////////////////////////
+ 	const AABoxClass &			Get_Box(void);
++	const AABoxClass &			Peek_Cached_Box(void) const						{ return CachedBox; }
+ 
+ protected:
+ 	
+@@ -215,6 +216,7 @@
+ 	// OBBoxRenderObjClass Interface 
+ 	/////////////////////////////////////////////////////////////////////////////
+ 	OBBoxClass &					Get_Box(void);
++	const OBBoxClass &			Peek_Cached_Box(void) const						{ return CachedBox; }
+ 
+ protected:
+ 	
+--- a/ww3d2/coltest.h
++++ b/ww3d2/coltest.h
+@@ -120,6 +120,18 @@
+ // pointer to a CollisionStruct for the result
+ //
+ /////////////////////////////////////////////////////////////////////////////////////////////////////////////
++/*
++** Ways to end a ray cast early that give the same answer. They are chosen once at the start,
++** see port/platform/renegade_ray_options.h.
++*/
++enum
++{
++	RAY_OPTION_SIGHT_ENDS	= 0x01,		// a sight check is settled by a wall in front of its target
++	RAY_OPTION_LAMP_ENDS		= 0x02,		// a lamp is covered by the first thing in front of it
++	RAY_OPTIONS_ALL			= 0x03,
++};
++extern unsigned int g_renegade_ray_options;
++
+ class RayCollisionTestClass : public CollisionTestClass
+ {
+ public:
+@@ -132,6 +144,18 @@
+ 	bool Cast_To_Triangle(const TriClass & tri);
+ 
+ 	/*
++	** Some callers only ask whether the way is free. For them any hit before EnoughBelow
++	** settles the answer, and the nearest hit is then not known. 0 always finds the nearest.
++	*/
++	bool Is_Enough(void) const				{ return Result->Fraction < EnoughBelow; }
++
++	/*
++	** Where the ray enters a box, as a fraction of its length and less an allowance of two
++	** centimetres. 1 when it misses the box, 0 when it starts in the box or next to it.
++	*/
++	float Entry_Fraction(const Vector3 & min,const Vector3 & max) const;
++
++	/*
+ 	** The same culling for volumes that hold the tested triangles themselves. A triangle
+ 	** only counts when it is hit before Result->Fraction, so the part of the ray behind the
+ 	** nearest hit so far cannot change the result.
+@@ -143,6 +167,7 @@
+ 
+ 	LineSegClass 		Ray;
+ 	bool IgnoreTranslucentMeshes;
++	float					EnoughBelow;
+ 
+ private:
+ 
+@@ -165,6 +190,7 @@
+ 	CollisionTestClass(res,collision_type),
+ 	Ray(ray),
+ 	IgnoreTranslucentMeshes(ignore_translucent_meshes),
++	EnoughBelow(0.0f),
+ 	UsefulFor(-1.0f)
+ {
+ }
+@@ -173,6 +199,7 @@
+ 	CollisionTestClass(raytest),
+ 	Ray(raytest.Ray,tm),
+ 	IgnoreTranslucentMeshes(raytest.IgnoreTranslucentMeshes),
++	EnoughBelow(raytest.EnoughBelow),
+ 	UsefulFor(-1.0f)
+ {
+ }
+@@ -273,6 +300,29 @@
+ 	return offset.Length2() > radius * radius;
+ }
+ 
++inline float RayCollisionTestClass::Entry_Fraction(const Vector3 & min,const Vector3 & max) const
++{
++	float length = Ray.Get_Length();
++	if (!(length > 0.0f)) return 0.0f;
++	float enter = 0.0f;
++	float leave = 1.0f;
++	for (int axis=0; axis<3; axis++) {
++		float start = Ray.Get_P0()[axis];
++		float move = Ray.Get_DP()[axis];
++		if (WWMath::Fabs(move) < 0.001f) {
++			// along the box: only the axes that move can tell
++			if (start < min[axis] - 0.01f || start > max[axis] + 0.01f) return 1.0f;
++		} else {
++			float t0 = (min[axis] - start) / move;
++			float t1 = (max[axis] - start) / move;
++			enter = WWMath::Max(enter,WWMath::Min(t0,t1));
++			leave = WWMath::Min(leave,WWMath::Max(t0,t1));
++		}
++	}
++	if (enter > leave) return 1.0f;
++	return WWMath::Max(enter - 0.001f - 0.02f / length,0.0f);
++}
++
+ inline bool RayCollisionTestClass::Cast_To_Triangle(const TriClass & tri) 
+ {
+ 	return CollisionMath::Collide(Ray,tri,Result);
+--- a/ww3d2/hlod.cpp
++++ b/ww3d2/hlod.cpp
+@@ -137,6 +137,9 @@
+ #include <win.h>
+ #include "sphere.h"
+ #include "boxrobj.h"
++#include "coltest.h"
++#include "mesh.h"
++#include "meshmdl.h"
+ #if defined(RENEGADE_ORIGINAL_SORTING)
+ #include "camera.h"
+ #include "mesh.h"
+@@ -2757,6 +2760,20 @@
+ }
+ 
+ 
++unsigned int g_renegade_ray_options = RAY_OPTIONS_ALL;
++
++
++/***********************************************************************************************
++ * Refresh_Part_For_Ray -- pass a settled ray on to parts that have parts of their own          *
++ *=============================================================================================*/
++static inline bool Refresh_Part_For_Ray(RenderObjClass * part,RayCollisionTestClass & raytest)
++{
++	int id = part->Class_ID();
++	return	id != RenderObjClass::CLASSID_OBBOX && id != RenderObjClass::CLASSID_MESH &&
++				id != RenderObjClass::CLASSID_AABOX && part->Cast_Ray(raytest);
++}
++
++
+ /***********************************************************************************************
+  * HLodClass::Cast_Ray -- cast a ray against this HLod                                         *
+  *                                                                                             *
+@@ -2780,6 +2797,21 @@
+ 
+ 	// collide against the top LOD
+ 	int top = LodCount-1;
++
++	/*
++	** The answer is known already. The pose is brought up to date above as by any other ray,
++	** because sounds in an animation are started there, but no part is tested any more.
++	*/
++	if (raytest.Is_Enough()) {
++		for (i = 0; i < Lod[top].Count(); i++) {
++			res |= Refresh_Part_For_Ray(Lod[top][i].Model,raytest);
++		}
++		for (i = 0; i < AdditionalModels.Count(); i++) {
++			res |= Refresh_Part_For_Ray(AdditionalModels[i].Model,raytest);
++		}
++		return res;
++	}
++
+ 	for (i = 0; i < Lod[top].Count(); i++) {
+ 		res |= Lod[top][i].Model->Cast_Ray(raytest);
+ 	}
+@@ -2792,6 +2824,114 @@
+ }
+ 
+ 
++/***********************************************************************************************
++ * Add_Part_Ray_Box -- widen a box by one part, false if the part has no proven box             *
++ *=============================================================================================*/
++static bool Axes_Are_Square(const Vector3 & x_row,const Vector3 & y_row,const Vector3 & z_row,float tolerance)
++{
++	for (int i=0; i<3; i++) {
++		for (int j=i; j<3; j++) {
++			float dot = x_row[i]*x_row[j] + y_row[i]*y_row[j] + z_row[i]*z_row[j];
++			if (!(WWMath::Fabs(dot - ((i == j) ? 1.0f : 0.0f)) < tolerance)) return false;
++		}
++	}
++	return true;
++}
++
++static bool Add_Part_Ray_Box(RenderObjClass * part,int collision_type,Vector3 & min,Vector3 & max)
++{
++	const float ALLOWANCE = 0.05f;
++	Vector3 center,extent;
++
++	// a model in a model has types of its own for each part
++	int id = part->Class_ID();
++	if (id == RenderObjClass::CLASSID_HLOD) {
++		return ((HLodClass *)part)->Add_Ray_Box(collision_type,min,max);
++	}
++
++	if (id == RenderObjClass::CLASSID_OBBOX) {
++
++		if (!(part->Get_Collision_Type() & collision_type)) return true;
++
++		// The box test turns the ray by the transposed axes. That is only a rotation as
++		// long as the axes have unit length and right angles.
++		const OBBoxClass & box = ((OBBoxRenderObjClass *)part)->Peek_Cached_Box();
++		const Matrix3 & axes = box.Basis;
++		if (!Axes_Are_Square(axes[0],axes[1],axes[2],0.01f)) return false;
++		center = box.Center;
++		for (int row=0; row<3; row++) {
++			extent[row] = (	WWMath::Fabs(axes[row][0]) * box.Extent.X +
++									WWMath::Fabs(axes[row][1]) * box.Extent.Y +
++									WWMath::Fabs(axes[row][2]) * box.Extent.Z	);
++		}
++		// two hundredths of the diagonal cover axes that are off by one hundredth
++		float skew = 0.02f * (box.Extent.X + box.Extent.Y + box.Extent.Z);
++		extent += Vector3(skew,skew,skew);
++
++	} else if (id == RenderObjClass::CLASSID_AABOX) {
++
++		if (!(part->Get_Collision_Type() & collision_type)) return true;
++		const AABoxClass & box = ((AABoxRenderObjClass *)part)->Peek_Cached_Box();
++		center = box.Center;
++		extent = box.Extent;
++
++	} else if (id == RenderObjClass::CLASSID_MESH) {
++
++		// every collision mesh of the game lies inside its stored sphere
++		if (!(part->Get_Collision_Type() & collision_type)) return true;
++		MeshModelClass * model = ((MeshClass *)part)->Peek_Model();
++		if (	model == NULL || model->Get_Flag(MeshModelClass::ALIGNED) ||
++				model->Get_Flag(MeshModelClass::ORIENTED) || model->Get_Flag(MeshModelClass::SKIN)	)
++		{
++			return false;
++		}
++		SphereClass sphere;
++		model->Get_Bounding_Sphere(&sphere);
++		bool identity;
++		const Matrix3D & tm = part->Get_Transform_No_Validity_Check(identity);
++		if (!Axes_Are_Square(	Vector3(tm[0][0],tm[0][1],tm[0][2]),Vector3(tm[1][0],tm[1][1],tm[1][2]),
++										Vector3(tm[2][0],tm[2][1],tm[2][2]),0.002f	)) return false;
++		Matrix3D::Transform_Vector(tm,sphere.Center,&center);
++		float radius = sphere.Radius * 1.01f + 0.01f * (	WWMath::Fabs(sphere.Center.X) +
++									WWMath::Fabs(sphere.Center.Y) + WWMath::Fabs(sphere.Center.Z)	);
++		extent.Set(radius,radius,radius);
++
++	} else {
++		// lights, emitters and the like have no type that a ray asks for
++		return !(part->Get_Collision_Type() & collision_type);
++	}
++
++	for (int axis=0; axis<3; axis++) {
++		min[axis] = WWMath::Min(min[axis],center[axis] - extent[axis] - ALLOWANCE);
++		max[axis] = WWMath::Max(max[axis],center[axis] + extent[axis] + ALLOWANCE);
++	}
++	return true;
++}
++
++
++/***********************************************************************************************
++ * HLodClass::Add_Ray_Box -- widen a world space box by all that a ray of these types can hit  *
++ *                                                                                             *
++ * Limbs and barrels stick out of the cull box of an object, so this asks every part. False if *
++ * the pose is not up to date or if there is a part without a proven box.                      *
++ *=============================================================================================*/
++bool HLodClass::Add_Ray_Box(int collision_type,Vector3 & min,Vector3 & max)
++{
++	// Refreshing the pose here would do so earlier than the ray does.
++	if (Are_Sub_Object_Transforms_Dirty ()) return false;
++
++	int i;
++	int top = LodCount-1;
++	for (i = 0; i < Lod[top].Count(); i++) {
++		if (!Add_Part_Ray_Box(Lod[top][i].Model,collision_type,min,max)) return false;
++	}
++	for (i = 0; i < AdditionalModels.Count(); i++) {
++		if (!Add_Part_Ray_Box(AdditionalModels[i].Model,collision_type,min,max)) return false;
++	}
++	return true;
++}
++
++
+ /***********************************************************************************************
+  * HLodClass::Cast_AABox -- Cast a swept AABox against this HLod                               *
+  *                                                                                             *
+--- a/ww3d2/hlod.h
++++ b/ww3d2/hlod.h
+@@ -168,6 +168,7 @@
+ 	// Render Object Interface - Collision Detection, Ray Tracing
+ 	/////////////////////////////////////////////////////////////////////////////
+ 	virtual bool					Cast_Ray(RayCollisionTestClass & raytest);
++	bool								Add_Ray_Box(int collision_type,Vector3 & min,Vector3 & max);
+ 	virtual bool					Cast_AABox(AABoxCollisionTestClass & boxtest);
+ 	virtual bool					Cast_OBBox(OBBoxCollisionTestClass & boxtest);
+ 	virtual bool					Intersect_AABox(AABoxIntersectionTestClass & boxtest);
+--- a/wwphys/physaabtreecull.cpp
++++ b/wwphys/physaabtreecull.cpp
+@@ -83,6 +83,17 @@
+ }
+ 
+ 
++/*
++** A ray whose answer is known has no use for a plain mesh. A model with parts still sees it,
++** to bring its pose up to date.
++*/
++static inline bool Has_Pose(PhysClass * obj)
++{
++	RenderObjClass * model = obj->Peek_Model();
++	return model != NULL && model->Class_ID() != RenderObjClass::CLASSID_MESH;
++}
++
++
+ bool PhysAABTreeCullClass::Cast_Ray_Recursive
+ (
+ 	AABTreeNodeClass *				node,
+@@ -105,7 +116,8 @@
+ 		PhysClass * obj = get_first_object(node);
+ 		while (obj) {
+ 			if (	Scene->Do_Groups_Collide(obj->Get_Collision_Group(),raytest.CollisionGroup) && 
+-					!obj->Is_Ignore_Me()) 
++					!obj->Is_Ignore_Me() &&
++					(!raytest.Is_Enough() || Has_Pose(obj))) 
+ 			{
+ 				res |= obj->Cast_Ray(raytest);
+ 			}

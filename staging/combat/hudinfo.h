@@ -80,7 +80,13 @@ public:
 	static	float	Get_Action_Status_Value( void )							{ return ActionStatusValue; }
 	static	void	Set_Action_Status_Value( float value )					{ ActionStatusValue = value; }
 
+#if defined(RENEGADE_VITA_PORT)
+	// Retail shows every help text for 2 seconds and then fades it out.
+	static	void	Set_HUD_Help_Text( const WCHAR *string, const Vector3 &color = Vector3 (1.0F, 1.0F, 1.0F), float display_time = 2.0F) { HUDHelpText = string; HUDHelpTextColor = color; HUDHelpTextDisplayTime = display_time; IsHUDHelpTextDirty = true; }
+	static	float	Get_HUD_Help_Text_Display_Time( void )		{ return HUDHelpTextDisplayTime; }
+#else
 	static	void	Set_HUD_Help_Text( const WCHAR *string, const Vector3 &color = Vector3 (1.0F, 1.0F, 1.0F)) { HUDHelpText = string; HUDHelpTextColor = color; IsHUDHelpTextDirty = true; }
+#endif
 	static	void	Set_Is_HUD_Help_Text_Dirty( bool onoff )				{ IsHUDHelpTextDirty = onoff; }
 	static	bool	Is_HUD_Help_Text_Dirty( void )							{ return IsHUDHelpTextDirty; }
 	static	const WideStringClass &Get_HUD_Help_Text( void )			{ return HUDHelpText; }
@@ -102,6 +108,9 @@ private:
 	static	WideStringClass	HUDHelpText;
 	static	bool					IsHUDHelpTextDirty;
 	static	Vector3				HUDHelpTextColor;
+#if defined(RENEGADE_VITA_PORT)
+	static	float					HUDHelpTextDisplayTime;
+#endif
 	static	bool					IsMCT;
 };
 

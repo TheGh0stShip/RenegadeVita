@@ -1,0 +1,94 @@
+--- a/scripts/ScriptRegistrar.cpp
++++ b/scripts/ScriptRegistrar.cpp
+@@ -37,12 +37,24 @@
+ #include "scriptregistrar.h"
+ #include "scriptfactory.h"
+ #include "dprint.h"
++#include "renegade_name_index.h"
+ #include <string.h>
+ #include <assert.h>
+ 
+ // ScriptFactory list
+ ScriptFactory* ScriptRegistrar::mScriptFactories = NULL;
+ 
++// The same list by name, and the factories in its order. Built by the first search.
++static RenegadeNameIndex _ScriptNames;
++static ScriptFactory** _ScriptsInOrder = NULL;
++
++static void Forget_Script_Names(void)
++{
++	_ScriptNames.Clear();
++	delete [] _ScriptsInOrder;
++	_ScriptsInOrder = NULL;
++}
++
+ /******************************************************************************
+ *
+ * NAME
+@@ -61,6 +73,8 @@
+ 
+ void ScriptRegistrar::RegisterScript(ScriptFactory* factory)
+ {
++	Forget_Script_Names();
++
+ 	if (factory != NULL) {
+ //		DebugPrint("Registering Script '%s'\n", factory->GetName());
+ 
+@@ -88,6 +102,8 @@
+ 
+ void ScriptRegistrar::UnregisterScript(ScriptFactory* factory)
+ {
++	Forget_Script_Names();
++
+ 	ScriptFactory* previous = NULL;
+ 	ScriptFactory* current = mScriptFactories;
+ 
+@@ -133,15 +149,11 @@
+ 	assert(scriptName != NULL);
+ 
+ 	if (scriptName != NULL) {
+-		ScriptFactory* factory = mScriptFactories;
+-
+-		while (factory != NULL) {
+-			if (stricmp(factory->GetName(), scriptName) == 0) {
+-//				DebugPrint("Creating Script '%s'\n", factory->GetName());
+-				return factory->Create();
+-			}
+-
+-			factory = factory->GetNext();
++		ScriptFactory* factory = GetScriptFactory(scriptName);
++
++		if (factory != NULL) {
++//			DebugPrint("Creating Script '%s'\n", factory->GetName());
++			return factory->Create();
+ 		}
+ 	}
+ 
+@@ -172,6 +184,27 @@
+ 
+ 	if (name != NULL) {
+ 		ScriptFactory* factory = mScriptFactories;
++
++		if (!_ScriptNames.Is_Built()) {
++			Forget_Script_Names();
++			const int count = Count();
++			_ScriptsInOrder = new ScriptFactory*[count + 1];
++			for (int index = 0; index < count; index++) {
++				_ScriptsInOrder[index] = factory;
++				factory = factory->GetNext();
++			}
++			factory = mScriptFactories;
++			_ScriptNames.Build(count, [](unsigned index) { return _ScriptsInOrder[index]->GetName(); });
++		}
++
++		if (_ScriptNames.Is_Built()) {
++			for (unsigned index = _ScriptNames.First(name); index != RenegadeNameIndex::None; index = _ScriptNames.Next(index)) {
++				if (stricmp(_ScriptsInOrder[index]->GetName(), name) == 0) {
++					return _ScriptsInOrder[index];
++				}
++			}
++			return NULL;
++		}
+ 
+ 		while (factory != NULL) {
+ 			if (stricmp(factory->GetName(), name) == 0) {

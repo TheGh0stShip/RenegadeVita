@@ -512,7 +512,7 @@ int main()
 			CHECK(Renegade_File_Factory_Get_Statistics().wave_member_hits == hits);
 			file.Close();
 		};
-		const int small = 320 * 1024 - length;
+		const int small = 512 * 1024 - length;
 		whole(13, length, 12, 0);
 		whole(13 + length, small, 34, 0);
 		whole(13, length, 12, 1);

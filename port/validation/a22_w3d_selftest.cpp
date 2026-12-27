@@ -287,3 +287,6 @@ A22W3DSelfTestResult Run_A22_W3D_Self_Test(const RenegadePathRoots &roots,
 	}
 	return result;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

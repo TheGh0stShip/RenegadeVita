@@ -1440,6 +1440,11 @@ WWINLINE void Matrix3D::In_Place_Pre_Rotate_Z(float s,float c)
 WWINLINE Matrix3D operator * (const Matrix3D &A,const Matrix3D &B)
 {
 	Matrix3D C;
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+	// One call to the product that computes four values at a time.
+	Matrix3D::Multiply(A,B,&C);
+	return C;
+#else
 	float tmp1,tmp2,tmp3;
 
 	tmp1 = B[0][0];
@@ -1475,6 +1480,7 @@ WWINLINE Matrix3D operator * (const Matrix3D &A,const Matrix3D &B)
 	C[2][3] = (float)(A[2][0]*tmp1 + A[2][1]*tmp2 + A[2][2]*tmp3 + A[2][3]);
 
 	return C;
+#endif
 }
 
 /*********************************************************************************************** 

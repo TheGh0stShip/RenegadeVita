@@ -1,0 +1,29 @@
+--- a/scripts/MissionX0.cpp
++++ b/scripts/MissionX0.cpp
+@@ -2134,7 +2134,7 @@
+ 		if ( action_id == 0 ) // humvee at end of first waypath. begin attacking buggie.
+ 		{
+ 			// Commands->Debug_Message( "***** DAK ***** finding Object Buggie.\n" );
+-			Current_Target = Target_Id[target];
++			Current_Target = target < 3 ? Target_Id[target] : 0; // 0: none left
+ 			GameObject *target = Commands->Find_Object( Current_Target );
+ 
+ 			if ( target ) 
+@@ -2148,7 +2148,7 @@
+ 		if ( action_id == 1 ) // humvee done with target. attack next target
+ 		{
+ 			target = target + 1;
+-			Current_Target = Target_Id[target];
++			Current_Target = target < 3 ? Target_Id[target] : 0; // 0: none left
+ 			GameObject *target = Commands->Find_Object( Current_Target );
+ 
+ 			if ( target )
+@@ -2254,7 +2254,7 @@
+ 	{
+ 		if ( type == 0 ) // attack Target_Id[target]
+ 		{
+-			Current_Target = Target_Id[target];
++			Current_Target = target < 5 ? Target_Id[target] : 0; // 0: none left
+ 			GameObject *target = Commands->Find_Object ( Current_Target );
+ 			if ( target )
+ 			{

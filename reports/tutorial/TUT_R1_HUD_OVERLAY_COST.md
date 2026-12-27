@@ -39,8 +39,8 @@ is no per-frame UTF-16 `Format` on the single-player HUD.
 
 ### 2. Biggest remaining text cost: the message window builds twice per message
 
-Dialogue subtitles (`soldier.cpp` Say_Dynamic_Dialogue; the Vita patch
-forces `display_text`) and objective messages all go through
+Dialogue subtitles (`soldier.cpp` Say_Dynamic_Dialogue, for lines
+whose speaker is in earshot) and objective messages all go through
 `MessageWindowClass::Add_Message`. The tutorial has more of these than any
 other mission.
 

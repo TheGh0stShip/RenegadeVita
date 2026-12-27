@@ -26,3 +26,6 @@ int Vita_Write_A22_Startup_Log(const VitaBootstrapStatus &status,
 int Vita_Append_A22_Result_Log(const A22W3DSelfTestResult &w3d);
 
 const char *Vita_Pass_Fail(bool value);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

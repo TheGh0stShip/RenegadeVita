@@ -175,6 +175,9 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwtranslatedb" -p1 < "$rv_root/port/patches/wwtranslatedb-a35-empty-string-wide-abi.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwtranslatedb" -p1 < "$rv_root/port/patches/wwtranslatedb-a36-load-admission.patch"
+# The wording of the device answers before the string of the database.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwtranslatedb-a45-device-text.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a22-gcc15.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -247,6 +250,12 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a31-weather-gcc15.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a31-backgroundmgr-gcc15.patch"
+# Lightning and war blitz flashes have seven phases; an eighth was looked up.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-lightning-phase-range.patch"
+# The branches of a lightning bolt come from new [].
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-lightning-branch-delete.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a31-hud-gcc15.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -1317,6 +1326,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwmath" -p1 < "$rv_root/port/patches/wwmath-a36-arm-int-floor-helpers.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwmath" -p1 < "$rv_root/port/patches/wwmath-a36-quat-matrix-single-precision.patch"
+# Bone interpolation skips range checks that cannot fail; same bits.
+test "$(sha256sum "$rv_stage/wwmath/quat.cpp" | cut -d' ' -f1)" = \
+	"ddcf626da2431b05000c9a3cbe15dedc4d23515eec31c24e51405b37f543c6e9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a39-slerp-short-path.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-sorting-depth-sort-and-runs.patch"
 test "$(sha256sum "$rv_stage/ww3d2/sortingrenderer.cpp" | cut -d' ' -f1)" = \
@@ -1847,6 +1861,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a37-hud-objective-index-bounds.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a37-encyclopedia-save-bit-cache-flush.patch"
+# The radar takes its 2D coordinate range from the resolution the HUD is built
+# with, not from the loading screen a restart initializes it under.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a37-radar-hud-coordinate-range.patch"
 # Objective completion before activation: remember an accomplished/failed status
 # set on a not-yet-added objective ID and replay it when the ID is added as
 # pending (bounded, cleared by Reset, saved as an optional micro-chunk).  See
@@ -2097,12 +2115,33 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-weapon-bob-name.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-turret-camera-setting.patch"
+# Tutorial: captions for the lessons that retail only speaks, help texts that
+# stay as long as an instruction takes to read, hints that follow the player,
+# and the pad on the EVA Help screen.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a45-tutorial-captions.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a45-help-text-reading-time.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a45-tutorial-lessons.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a45-help-screen-pad-controls.patch"
+# A sentence of 127 letters or more that ends in a vowel read past its copy.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a45-viseme-sentence-end.patch"
 # Keep optional tutorial instrumentation after all Combat correctness patches.
 # RVPF1 (pathfind-cost-v1.flag) bit 0: skip SoldierGameObj's per-frame
 # personal-space probe while the soldier is not ghosted, where the original
 # Enable_Ghost_Collision(false) would discard its answer. Vita-only.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-tut1-pathfind-cost.patch"
+# Weather Render: profile scope around the drawing of rain, snow and ash.
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = \
+	"7e901797e53456e15132ccc9bd7ef1695642995049bbc0d5748e602abbc05bcf"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a36-weather-draw-timing.patch"
 # TUT-R1-03 script-cost attribution: RVSC1-gated profile scopes around the
 # script-driven once-per-frame calls in CombatManager::Think that had none
 # (ObjectiveManager::Update, ConversationMgrClass::Think, SpawnManager::Update).
@@ -2260,6 +2299,26 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "975f7e0fa5301ff4aae3c42019535978c1873f49120a04b4b0d0df338131197c"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a35-profile-member.patch"
+test "$(sha256sum "$rv_stage/wwaudio/Threads.cpp" | cut -d' ' -f1)" = "05c9c8c1b7677f99a3fe799f229fc3cd1175ba61d1e7bca1f415aaf4d0b07ed6"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "0f68569aca51e3c52d4da76c0b0c95231ec1d51604c8583ffdefd6349d02b662"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-release-on-game-thread.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-unplayable-sound-ends.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-audible-buffers.patch"
+for rv_alias in SoundScene.H soundscene.h soundscene.H; do
+	cp -- "$rv_stage/wwaudio/SoundScene.h" "$rv_stage/wwaudio/$rv_alias"
+done
+for rv_alias in AudibleSound.H audiblesound.h audiblesound.H; do
+	cp -- "$rv_stage/wwaudio/AudibleSound.h" "$rv_stage/wwaudio/$rv_alias"
+done
+# The sound plan reads which sounds the scripts of placed objects play.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-active-script-access.patch"
+for rv_alias in Threads.H threads.h threads.H; do
+	cp -- "$rv_stage/wwaudio/Threads.h" "$rv_stage/wwaudio/$rv_alias"
+done
 test "$(sha256sum "$rv_stage/combat/vehicle.h" | cut -d' ' -f1)" = "71bf963133ab3d9dfe54f307bd5a4af8552d0b787bb20ea123ec0e6db72ba94f"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-vehicle-sound-reference.patch"
@@ -2292,6 +2351,18 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/runtime-a35-utf16-libc-boundaries.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-short-wchar-callers.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-controller-dialog-controls.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-binding-row-waiting-state.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-map-cloud-array-delete.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwui" -p1 < "$rv_root/port/patches/wwui-a35-menu-entry-arrow-focus.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-control-profile-durability.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-control-profile-open-failure.patch"
 test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "d12d0898291373f1a6f8322453c1d3e14048df516ca7bec68dbb6d2320a715c1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-client-bandwidth.patch"
@@ -2341,6 +2412,24 @@ test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "835a1
 test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "95c5b8ec5e07c855c6eab3dd233fffa45e82224b56daaafd710672ce0da3f3bc"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-m06-listener-recovery.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-long-step-contact.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a35-air-steering-step.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a35-touching-box-contact.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a39-saved-sound-ids.patch"
+for rv_alias in SoundScene.H soundscene.h soundscene.H; do
+	cp -- "$rv_stage/wwaudio/SoundScene.h" "$rv_stage/wwaudio/$rv_alias"
+done
+for rv_alias in SoundSceneObj.H soundsceneobj.h soundsceneobj.H; do
+	cp -- "$rv_stage/wwaudio/SoundSceneObj.h" "$rv_stage/wwaudio/$rv_alias"
+done
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-save-signals-in-flight.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-save-hidden-objects.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done
@@ -2352,6 +2441,347 @@ test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = \
 	"7d38c8d9a259b1b829eb759fa168e04f97314ae383c0de6b0323ea29b27da065"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwlib" -p1 < "$rv_root/port/patches/wwlib-a35-profile-refill.patch"
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = \
+	"5ca3852fb937034bb67d7c2e39265466bf835bfd09b73d171a93466fff68e322"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-camera-target-inside-object.patch"
+test "$(sha256sum "$rv_stage/ww3d2/aabtree.cpp" | cut -d' ' -f1)" = \
+	"c5e5dc1a0091825b4fe9cc154cadb285873afd918e8cd18c04d92c823d5fd588"
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = \
+	"2a105cccf6c64d81cde47763ff6a533a3c4bdadcdefe2e4564193aaf54883033"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = \
+	"74ddeab0bed7a5f36be472c734dd90c48dc2b1c182df6248cd39098b15d6dab9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-ray-geometry-cull.patch"
+test "$(sha256sum "$rv_stage/ww3d2/assetmgr.cpp" | cut -d' ' -f1)" = \
+	"6456ced3de10dd08a165176743b808d5bf7adff35d27e263196d9b1e35f644f4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-failed-load-memo.patch"
+# A copied sound object kept a pointer to a definition on the stack.
+test "$(sha256sum "$rv_stage/ww3d2/soundrobj.cpp" | cut -d' ' -f1)" = \
+	"a525fa6b2d75c1cd5b7935729e25bb4acea0c510c30125bed649de579e895136"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-sound-object-copy-definition.patch"
+# Draw blended meshes where the original sorting renderer would.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-sorted-mesh-order.patch"
+# A retained aggregate or HLOD template stays out of play. Copying one that was
+# also in the scene carried along whatever the game had attached to it.
+test "$(sha256sum "$rv_stage/ww3d2/agg_def.cpp" | cut -d' ' -f1)" = \
+	"2d72161d15080aac46cf470516dc1dd210688b9118040db2a8cc1a11b37d634a"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
+	"1f435e537ce2deb5e4457889c6c421b4c1813bdfccca4280ef4a8312868dc964"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a35-unused-instance-templates.patch"
+# Each explosion creates its own model and physics object, as the original
+# does. The reuse pool marked every explosion as pre-lit and restarted
+# emitters that the original keeps hidden.
+test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
+	"026c19ccdfd8c52d2908fcbbc8ab92ab80308d58b2386c6911f3f28967e162ca"
+test "$(sha256sum "$rv_stage/combat/explosion.cpp" | cut -d' ' -f1)" = \
+	"6b20b986a0beb8b376e5e8fbdadc9473d8aec126ad4cb71c9e40ddd8294848fa"
+test "$(sha256sum "$rv_stage/combat/explosion.h" | cut -d' ' -f1)" = \
+	"4eded635a63aea9cc9d0e0fea7a91233a6c4d66ec32510dcf929b5691cf048c6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a36-original-explosion-instances.patch"
+# Particle buffers keep a budget of their own at Low geometry detail.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-particle-lod-budget.patch"
+# Collision trees of meshes without one are built from triangle extents.
+test "$(sha256sum "$rv_stage/ww3d2/aabtreebuilder.cpp" | cut -d' ' -f1)" = \
+	"4c21f3ee95919eceb16ee9f889b6b9e44ac5b9906271ce4ec02000a34660a237"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a39-tree-builder-extents.patch"
+# A collision tree takes none of the game's random numbers.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a45-tree-builder-numbers.patch"
+# Every thinking object marked itself for all 127 clients again in every frame
+# although the bit was set since the first one.
+test "$(sha256sum "$rv_stage/wwnet/networkobject.cpp" | cut -d' ' -f1)" = \
+	"9479631021835ba1bf933c3d6f4fdfe8335910df2f3fd956af61807db32d47f3"
+test "$(sha256sum "$rv_stage/wwnet/networkobject.h" | cut -d' ' -f1)" = \
+	"ec45c3c9457c24bb72c1d9e2f9103e54eb63bb09d0027842213a6615b5a50946"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwnet-a39-known-dirty-bits.patch"
+# Zones, doors and shadows ask for all objects near them; a face axis of one
+# box rules most of them out before the general test of two oriented boxes.
+test "$(sha256sum "$rv_stage/wwmath/colmathobbobb.cpp" | cut -d' ' -f1)" = \
+	"11359a411ae1d074cd1faa817e3d26e04317d84ce94eaaa6d029af5891483fe6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a39-box-face-axes-first.patch"
+# A shadow asks for the objects and the triangles near it: gaps along the faces
+# of its box first, the edges only for what is left.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a39-shadow-boxes.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a39-shadow-triangles.patch"
+# Protected values keep their keys while nobody else plays: moving and
+# re-keying all of them took a whole frame every few hundred frames.
+test "$(sha256sum "$rv_stage/commando/datasafe.cpp" | cut -d' ' -f1)" = \
+	"8a93653ccef16a3255cb97562b010ce3bd3a19a463043fa9eafe915dd4daa21e"
+test "$(sha256sum "$rv_stage/commando/datasafe.h" | cut -d' ' -f1)" = \
+	"175f4b4485acc0305ceddbff6360dc984d15a910bfda8cac65a44c605af987a7"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-datasafe-solo-play.patch"
+# String objects handed to printf-style calls arrive as an address there, not
+# as text: animations named without a model, team names, radio command keys.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-printf-string-arguments.patch"
+# Deliberate difference from the original, with a switch: somebody who is not an
+# enemy of the player does not wait for a sleeping soldier for good.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-sleeping-soldier-in-the-way.patch"
+# Scene commands of every mission are reported from 10 ms on, not of three only from 100.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a39-slow-scene-commands.patch"
+# A restart loads the same asset lists as the first start of the level.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-restart-without-always-list.patch"
+# A blended pose that is still valid is not computed again for each bounding box.
+test "$(sha256sum "$rv_stage/ww3d2/animobj.cpp" | cut -d' ' -f1)" = \
+	"7d33c554989781cbba13b6738d8e1b259c7977e6e93241b30c8ca6e2248fdd60"
+test "$(sha256sum "$rv_stage/ww3d2/animobj.h" | cut -d' ' -f1)" = \
+	"b75ecdb69cf4694f7922f78107c8b5abd288d6406d583eb16cd85c5bc317343b"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
+	"102f48b7e090c973a3aed1d99eded2a63e4d6b42719f89bc128cbad1f3f48f6b"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.h" | cut -d' ' -f1)" = \
+	"1261a9a4feada62f05f2f9e53b37d9a0b4a278b83f0104c3d556d0259e9fc4c4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-valid-pose-reuse.patch"
+# Host runs in equal frames may give the path finder a counted share of a frame.
+test "$(sha256sum "$rv_stage/wwphys/pathmgr.cpp" | cut -d' ' -f1)" = \
+	"a2a43259ca1ea31785ae340a317981cc99829e0e5ef33c16c5a312a359f6123c"
+test "$(sha256sum "$rv_stage/wwphys/pathsolve.cpp" | cut -d' ' -f1)" = \
+	"396933bbfde93ff15549d831903c138c4c1d842cd5b99f353adad58676947949"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwphys" -p1 < "$rv_root/port/patches/wwphys-a36-host-path-clock.patch"
+# Boxes beside the ray stay as long as the original would keep them near the hit.
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = \
+	"9fd1510cfebcec3364e372bcc1585977bfe0bfe1ec6a463ac7fb1bbe8d13d7ef"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a36-ray-cull-margin.patch"
+# Development builds log who casts rays through the scene, and the drawing of weather.
+test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = \
+	"759db85bced6696cf054b44eb2074e00015cd786c2d3f04558552f7ceb3b921c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwphys" -p1 < "$rv_root/port/patches/wwphys-a36-ray-caller-timing.patch"
+# A sight check or a lamp only asks whether the way is free. Their rays end at
+# the first hit that settles it; every pose is still refreshed on the way.
+test "$(sha256sum "$rv_stage/combat/combatdazzle.cpp" | cut -d' ' -f1)" = \
+	"8baf8566931a77a14c2a52a9f01c2b7c855d4c8112c4c4d807e163334babd4f4"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = \
+	"13124f1e86c52fa1f083f6f704bca9a6ed5ff5758ff6c390c99e5e27966370cd"
+test "$(sha256sum "$rv_stage/ww3d2/boxrobj.h" | cut -d' ' -f1)" = \
+	"d4e87b8a343604d1e9071f8468baf14dd75e9c345759d950959bed10011434d6"
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = \
+	"05c98968af32901a0fdf6ca428e0c7a0804dcb985247dcc306cb8f6a332a481b"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = \
+	"715f6e8afabee07be5d3e5329f0d8a4b99ee77395f3ab7b3474a723716897cde"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.h" | cut -d' ' -f1)" = \
+	"3a2599af16d3f58f9a668c7b913aed3ecadb78c845c963e0ffa4de115042ab33"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = \
+	"57e10235b7ca922ee6edb6fff0b83a27a2d486ba9a149750c23b3aecff9a4471"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-settled-ray-end.patch"
+# A wheel update collected the objects around the vehicle and released them again
+# without one ray using them: the spring rays search the whole scene.
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = \
+	"b5cfba866ee2182f9b8650671fb54bac1f3976f42e9f10f1660c669536b911df"
+test "$(sha256sum "$rv_stage/wwphys/vehiclephys.cpp" | cut -d' ' -f1)" = \
+	"65d58589f8ea8b6c5045812f158b54b07ec70279327d7b28fd43f0bfedd084df"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-wheel-update-region.patch"
+# Diagnostic only: the visibility census reports how long the visible lists are.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-visible-list-lengths.patch"
+# Shadows: decide without a box first, frame a single object with its own
+# camera, and offer the shadow options that the port stores.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-shadow-early-outs.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-shadow-work-counters.patch"
+# What a shadow falls on: out of view first, then the exact tests.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-shadow-receivers.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-shadow-outline-count.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-single-object-camera.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a35-shadow-options.patch"
+# An unknown amount of free space does not forbid a save.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a39-save-with-unknown-space.patch"
+# A quick save is written by a thread; the slot and the message follow when
+# the file is complete.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a39-quick-save-beside-play.patch"
+# Levels of detail: no switching back and forth, and a log line per switch.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a35-steady-lod.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-lod-change-log.patch"
+# Texts, dialogs and loading pictures name the controls of the device.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-device-text.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-device-text.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-curved-surfaces-hidden.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-help-current-buttons.patch"
+# Four retail people have body vertices on the root of the skeleton; films that
+# move the body away from it drew them out into spikes.
+test "$(sha256sum "$rv_stage/ww3d2/meshmdlio.cpp" | cut -d' ' -f1)" = \
+	"6f0ad339b8241e3a4ed2d80a7131a6d7d36c28cc1c2872176a92cd1258a847fd"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a45-people-root-vertices.patch"
+# The texts of the loading pictures stand inside their frames, at the pixels
+# of the display.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-loading-text.patch"
+# Matrix products, skin runs and the segment against box test four values at
+# a time on the console, bit for bit equal to the code they stand in for.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a39-matrix-kernels.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a39-segment-box-kernel.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a39-skin-kernel.patch"
+# Two directories carry matrix3d.h under a mixed-case name; keep them equal.
+cp -- "$rv_stage/wwmath/matrix3d.h" "$rv_stage/wwaudio/Matrix3D.H"
+cp -- "$rv_stage/wwmath/matrix3d.h" "$rv_stage/combat/matrix3D.h"
+# Two retail models are marked with a light map that their file does not hold.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a39-marked-light-map-missing.patch"
+# Lit static streams belong to one mesh and leave graphics memory with it.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/ww3d2" -p1 < "$rv_root/port/patches/ww3d2-a45-static-mesh-instance-lifetime.patch"
+# Idle surface effect emitters and their textures end with the level.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-idle-emitters-end-with-level.patch"
+# A button name with SELECT breaks into two lines in the boxes of the help page.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-help-long-names.patch"
+# The mouse pointer of the dialogs appears once the stick or a finger has moved it.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-a45-pointer-after-first-move.patch"
+# Shorter loading: no wait for a load that has finished, one access for a texture.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-finished-load-no-wait.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a45-dds-single-read.patch"
+# The Humvee and the tank of M13 stop at the end of their lists of targets.
+test "$(sha256sum "$rv_stage/scripts/MissionX0.cpp" | cut -d' ' -f1)" = \
+	"8cef9a5651f38694c349eac1ceb7e31ee22aaa8aabf60864570c07c011c3939f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a45-m13-target-lists.patch"
+# Whether a finished effect leaves the scene goes with it into every copy.
+test "$(sha256sum "$rv_stage/ww3d2/part_emt.cpp" | cut -d' ' -f1)" = \
+	"017191ecd04552ae42f290fe4bc73b99d3e1c62f8302af8b02b50d76326eaf8c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a45-emitter-copy-flags.patch"
+# The cover of the map keeps a bit for each of its squares: a shift by 32 is
+# nothing on ARM, and a square left of or above the map counts as its edge.
+test "$(sha256sum "$rv_stage/combat/mapmgr.h" | cut -d' ' -f1)" = \
+	"00b68180a53215fc8224611473f425e7101bb12f3f30f3c0829661d94cdd0422"
+test "$(sha256sum "$rv_stage/wwui/mapctrl.h" | cut -d' ' -f1)" = \
+	"85e1c703456c2affb01dfa67bc816291531edc13ef722c4db0998c2154e9831b"
+test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = \
+	"5b82581e32fd31795e4b6c0e62db561b119602b0a139baa61598793be5bce238"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-map-cover-bits.patch"
+# The grid of moving objects keeps a bit for each of its cells: a lookup opens
+# the cells which hold something, in the order it always had, not all of them.
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = \
+	"0037e021fbd46bb0a6de60e57341e744e19c56617a093ecb714e10a7fd6e0a4d"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = \
+	"91ec1271bdff09b3610a1e4bca48ac033605c784fcf832a71b22daf789928b8b"
+test "$(sha256sum "$rv_stage/wwphys/physgridcull.cpp" | cut -d' ' -f1)" = \
+	"25735a163e5593f25857c70a07a76333149c2e17070dee8da8e68aa221ef8860"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a45-grid-used-cells.patch"
+# The rays of rain and snow search the nearer branch of the level first, with the
+# answer of the original order. The log times the rays and the drops apart.
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = \
+	"a9dedc13c0832abe5fd2ef58a173f89a99e160b5ee0e760b5af17326595539a0"
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = \
+	"37ad004f18570c18984adb4ecaa0d8cd43db432dd9235bd7e7121b93922d05f4"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = \
+	"645b88d88b0c997b448be7c4fa5c9430d86d09ba68e792aa0bfa831ba70f8d24"
+test "$(sha256sum "$rv_stage/wwphys/physcoltest.h" | cut -d' ' -f1)" = \
+	"f2e82240b20c834ab73ef0f617a0e768744c5272258b290c9d14f8b510a660e9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-weather-rays-nearest-first.patch"
+# Whoever is carried by a film keeps its clip when an idle movement is due.
+test "$(sha256sum "$rv_stage/combat/humanstate.cpp" | cut -d' ' -f1)" = \
+	"c14ecc46afab78963209a90f275abeec7a28e7e161251567cd57820106985c03"
+test "$(sha256sum "$rv_stage/combat/humanstate.h" | cut -d' ' -f1)" = \
+	"54fa846bdc3dbffd371e21f91e44eb02e7377d86d0d7135c4b7f1350c9b9213c"
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = \
+	"2e24f844bc40d0a4feb850916d553d09db85252353963218b58e5322fbd9d4eb"
+test "$(sha256sum "$rv_stage/combat/animcontrol.h" | cut -d' ' -f1)" = \
+	"bf950f0835e010eb3284e0aa269201027c14e12a8fae66edba323b3a512a5bf1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-film-clip-over-loiter.patch"
+# Clearing the level of a refused save is no event for its scripts, and its
+# objects may have no physics body.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-refused-save-teardown.patch"
+# Saves carry the length and checksum of their file, and a damaged one is
+# refused in the menu, before the current game ends.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-sealed-save.patch"
+# Damaged content of a save: text without its end, an object without a model,
+# a pointer that leads to an object of another class.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-damaged-save-content.patch"
+# A new soldier or tank: scripts and definitions are found by their name and a
+# protected value finds room in the data safe without a walk through all of them;
+# a scene reads its control text in blocks; a bone is compared with the names of
+# tracks where its letters begin like one.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a47-scripts-by-name.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwsaveload-a47-definitions-by-name.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a47-datasafe-open-lists.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-text-file-read-ahead.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a47-track-name-first-letter.patch"
+# Every door compared both of its sides with all objects of the level, all doors in
+# the same frame: first it asks whether a player or a vehicle is near.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-doors-ask-who-is-near.patch"
+# Development builds name the parts of a shot, the explosion of a bullet and script events.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-fight-scopes.patch"
+# During play a sound is created from its header; another thread reads the file.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-a45-archive-place.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = \
+	"e27db31b389da763128d3f4bf0d5ef84d362a0e02c98ad7fd70e935d19852049"
+test "$(sha256sum "$rv_stage/wwaudio/SoundBuffer.cpp" | cut -d' ' -f1)" = \
+	"1534df0b5e3e58967fd49c90134bdd6eaee7bc5248268b6584f8b3398a460dc0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-arriving-sounds.patch"
+for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
+	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+done
+for rv_alias in SoundBuffer.H soundbuffer.h soundbuffer.H; do
+	cp -- "$rv_stage/wwaudio/SoundBuffer.h" "$rv_stage/wwaudio/$rv_alias"
+done
+# A save collects its open chunks before the file gets them: seven calls of the
+# file for each variable were most of the time the picture stood.
+test "$(sha256sum "$rv_stage/wwlib/chunkio.cpp" | cut -d' ' -f1)" = \
+	"731a85befcca65ebf3e94f7b199bc4999f37457d069c15232f772241a7b2d9ae"
+test "$(sha256sum "$rv_stage/wwlib/chunkio.h" | cut -d' ' -f1)" = \
+	"d93d9239e5a0e8950f04463d09c30eeb9fc1dc91cf2b66de36b748c44ee077f8"
+test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
+	"e112769506a0947fb02690e29dc03df3efdedd24d08a69b6373a940d3c712707"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a45-save-chunk-window.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

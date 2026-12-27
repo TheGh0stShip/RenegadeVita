@@ -68,6 +68,35 @@ unsigned Renegade_File_Factory_Get_Load_Io_Mode(void);
 // Drop idle retail handles and invalidate outstanding loans. When enabled,
 // only the calling game thread may reuse streams in this generation.
 void Renegade_File_Factory_Reset_Archive_Streams(bool enabled);
+// Shared files that are already in memory, see renegade_asset_store.h. Set once
+// and never taken back: any thread may be reading one of them.
+class RenegadeAssetStore;
+void Renegade_File_Factory_Set_Asset_Store(const RenegadeAssetStore *store);
+#if !defined(__vita__)
+// For tests: told of every archive member that is opened on storage.
+typedef void (*RenegadeMemberOpenHook)(const char *archive, int start, int length);
+void Renegade_File_Factory_Set_Member_Open_Hook(RenegadeMemberOpenHook hook);
+#endif
+
+// A quick save is collected in memory in one frame. Writing it, closing the
+// file and moving it into its slot takes the card another 85 ms, and that part
+// can run on a thread beside the game. Game thread only:
+enum RenegadeSaveWriteState {
+	RENEGADE_SAVE_WRITE_NONE,
+	RENEGADE_SAVE_WRITE_RUNNING,
+	RENEGADE_SAVE_WRITE_DONE,
+	RENEGADE_SAVE_WRITE_FAILED
+};
+// The next write-only file that is closed goes to the thread. Without a thread
+// it is written by Close as usual, with the same result here.
+void Renegade_File_Factory_Write_Next_Beside_Play(void);
+// Reports the end of a write once, then NONE. Also withdraws a request that
+// met no file, so that it cannot reach a later one.
+RenegadeSaveWriteState Renegade_File_Factory_Poll_Write(void);
+// Waits until the card has the file, five seconds at most; false when it still
+// has not. Opening, probing or deleting anything in a writable folder waits by
+// itself; a search through a folder and leaving the game have to ask.
+bool Renegade_File_Factory_Finish_Write(void);
 
 class RenegadeRootedFileClass : public BufferedFileClass
 {
@@ -80,6 +109,8 @@ public:
 	virtual int Create(void);
 	virtual int Delete(void);
 	virtual bool Is_Available(int forced = false);
+	virtual bool Is_Open(void) const;
+	virtual unsigned long Get_Date_Time(void);
 	virtual int Open(char const *filename, int rights = READ);
 	virtual int Open(int rights = READ);
 	virtual int Read(void *buffer, int size);
@@ -91,18 +122,23 @@ public:
 	virtual void Close(void);
 	virtual void Error(int error, int canretry = false, char const *filename = NULL);
 	virtual void Bias(int start, int length = -1);
+	virtual bool Get_Place(char const **archive, int *start, int *size) const;
 
 	const RenegadeResolvedPath &Get_Last_Resolution(void) const { return LastResolution; }
 	bool Has_Write_Failed(void) const { return WriteFailed; }
 	void Abort_Write(void) { WriteFailed = true; }
+	unsigned char const *Peek_Staged_Write(int &size) const { size = Staging ? StagedSize : 0; return Staging ? StagedData : NULL; }
 
 private:
 	bool Resolve_And_Set_Physical_Name(int rights);
 	bool Stage_Write(void const *buffer, int size);
 	bool Flush_Staged_Writes(void);
+	bool Hand_To_Writer(unsigned long long flush_start);
 	bool Is_Immutable_Retail_Read(void) const;
 	void Apply_Direct_Reads(void);
 	bool Sync_Member_Cursor(void);
+	bool Leave_Asset_Store(void);
+	int Read_Stored(void *buffer, int size);
 
 	RenegadePathRoots Roots;
 	char LogicalName[768];
@@ -133,6 +169,9 @@ private:
 	// Optional first refill for immutable members no larger than the
 	// original 16 KiB WWLib buffer. Owned only while the cursor is deferred.
 	unsigned char *MemberImage = nullptr;
+	// Set while this file is read from the asset store. No native handle is
+	// open then; whatever the store cannot do opens one at the same position.
+	const unsigned char *StoredMember = nullptr;
 	uint32_t ArchiveGeneration = 0;
 	int MemberPosition = -1;
 	unsigned long long AtomicStartUs;
@@ -159,3 +198,6 @@ public:
 private:
 	RenegadePathRoots Roots;
 };
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

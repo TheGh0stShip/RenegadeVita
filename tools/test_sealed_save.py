@@ -1,0 +1,168 @@
+"""A save carries the length and checksum of its file; a damaged one is found before it is loaded."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGE = ROOT / 'staging'
+
+HARNESS = r'''
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <sys/stat.h>
+#include "wwstring.h"
+#include "widestring.h"
+#include "chunkio.h"
+#include "realcrc.h"
+#include "renegade_file_factory.h"
+FileFactoryClass *_TheFileFactory = NULL;
+FileFactoryClass *_TheWritingFileFactory = NULL;
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
+enum { CHUNKID_LEVEL_INFO = 1011991648, CHUNKID_LEVEL_DATA, MICROCHUNKID_MAP_FILENAME = 1,
+	MICROCHUNKID_MISSION_DESCRIPTION, MICROCHUNKID_DESCRIPTION, MICROCHUNKID_SEAL };
+struct SaveGameManager { static bool Is_Intact(const char *); };
+@SOURCE@
+
+static void Save(const char *name, bool sealed, bool finished)
+{
+	FileClass *file = _TheWritingFileFactory->Get_File(name);
+	CHECK(file->Open(FileClass::WRITE));
+	ChunkSaveClass csave(file);
+	csave.Begin_Chunk(CHUNKID_LEVEL_INFO);
+		csave.Begin_Micro_Chunk(MICROCHUNKID_MAP_FILENAME); csave.Write("M01.lsd", 8); csave.End_Micro_Chunk();
+		const int id = 7; const WCHAR text[] = { 'A', 0 };
+		csave.Begin_Micro_Chunk(MICROCHUNKID_DESCRIPTION); csave.Write(text, sizeof(text)); csave.End_Micro_Chunk();
+		csave.Begin_Micro_Chunk(MICROCHUNKID_MISSION_DESCRIPTION); csave.Write(&id, 4); csave.End_Micro_Chunk();
+		if (sealed) {
+			const SaveSeal no_seal = { 0U, 0U };
+			csave.Begin_Micro_Chunk(MICROCHUNKID_SEAL);
+			csave.Write(&no_seal, sizeof(no_seal)); csave.End_Micro_Chunk();
+		}
+	csave.End_Chunk();
+	csave.Begin_Chunk(CHUNKID_LEVEL_DATA);
+		for (int i = 0; i < 20000; i++) csave.Write(&i, 4);
+	csave.End_Chunk();
+	const int size = file->Tell();
+	int staged = 0;
+	const unsigned char *content = file->Peek_Staged_Write(staged);
+	const int place = content ? Find_Seal(content, staged) : -1;
+	CHECK(staged == size && (place > 0) == sealed);
+	for (int cut = 0; sealed && cut < place + (int)sizeof(SaveSeal); cut++) CHECK(Find_Seal(content, cut) == 0);
+	if (sealed && finished) Seal_Save(*file);
+	CHECK(file->Tell() == size && file->Size() == size);
+	file->Close();
+	_TheWritingFileFactory->Return_File(file);
+}
+
+static std::string Bytes(const char *path)
+{
+	std::string all; char part[4096]; size_t count; FILE *file = fopen(path, "rb"); CHECK(file);
+	while ((count = fread(part, 1, sizeof(part), file)) > 0) all.append(part, count);
+	fclose(file); return all;
+}
+static void Put(const char *path, const std::string &all)
+{
+	FILE *file = fopen(path, "wb"); CHECK(file && fwrite(all.data(), 1, all.size(), file) == all.size()); fclose(file);
+}
+
+int main()
+{
+	for (const char *folder : {"retail", "retail/data", "user", "user/save", "cache", "mods"}) mkdir(folder, 0777);
+	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
+	RenegadeRootedFileFactoryClass factory(roots);
+	_TheFileFactory = &factory; _TheWritingFileFactory = &factory;
+	const char *const NAME = "data/save/one.sav", *const PATH = "user/save/one.sav";
+	Save(NAME, true, true);
+	const std::string good = Bytes(PATH);
+	CHECK(good.size() > 65536 && SaveGameManager::Is_Intact(NAME));
+
+	// The four values an earlier version reads are unchanged, and it accepts the file.
+	StringClass map; WideStringClass description; int mission = 0;
+	FileClass *file = _TheFileFactory->Get_File(NAME); CHECK(file->Open(FileClass::READ));
+	{ ChunkLoadClass cload(file); CHECK(Read_Player_Save_Envelope(cload, map, description, mission)); }
+	CHECK(!strcmp(map, "M01.lsd") && mission == 7 && description.Get_Length() == 1);
+	file->Close(); _TheFileFactory->Return_File(file);
+
+	// Any changed byte is found: every one in the header, samples in the data.
+	unsigned unsealed = 0;
+	for (size_t at = 0; at < good.size(); at += at < 80 ? 1 : 997) {
+		std::string bad = good; bad[at] ^= 0x10; Put(PATH, bad);
+		if (SaveGameManager::Is_Intact(NAME)) ++unsealed;
+	}
+	// Only damage to the few bytes that announce the checksum hides it; the loader checks those chunks itself.
+	CHECK(unsealed <= 16);
+	Put(PATH, good.substr(0, good.size() - 1)); CHECK(!SaveGameManager::Is_Intact(NAME));
+	Put(PATH, good.substr(0, 300)); CHECK(!SaveGameManager::Is_Intact(NAME));
+	Put(PATH, good + "x"); CHECK(!SaveGameManager::Is_Intact(NAME));
+
+	// Every single bit of the header, as the list of the Load menu reads it: a
+	// text without its end is refused, nothing is read past it.
+	for (int sealed = 0; sealed < 2; sealed++) {
+		Save(NAME, sealed != 0, true);
+		const std::string whole = Bytes(PATH);
+		unsigned header = 0; memcpy(&header, &whole[4], 4); header = 8 + (header & 0x7fffffff);
+		unsigned listed = 0, hidden = 0;
+		for (size_t bit = 0; bit < header * 8; bit++) {
+			std::string bad = whole; bad[bit / 8] ^= 1 << (bit % 8); Put(PATH, bad);
+			StringClass name(0, true); WideStringClass text; int id = 0;
+			FileClass *changed = _TheFileFactory->Get_File(NAME); CHECK(changed->Open(FileClass::READ));
+			{ ChunkLoadClass cload(changed); if (Read_Player_Save_Envelope(cload, name, text, id)) ++listed; }
+			changed->Close(); _TheFileFactory->Return_File(changed);
+			if (SaveGameManager::Is_Intact(NAME)) ++hidden;
+		}
+		CHECK(listed > 0 && listed < header * 8);
+		// As above, now by the bit: what announces the checksum, 16 bytes at most.
+		CHECK(!sealed || hidden <= 16 * 8);
+		printf("header bits %u listed %u hidden %u\n", header * 8, listed, hidden);
+		for (unsigned tries = 0; sealed && tries < 4000; tries++) {
+			std::string bad = whole; const size_t bit = header * 8 + tries * 7919u % ((whole.size() - header) * 8);
+			bad[bit / 8] ^= 1 << (bit % 8); Put(PATH, bad); CHECK(!SaveGameManager::Is_Intact(NAME));
+		}
+	}
+
+	// A save of an earlier version, or one whose checksum was never filled in, is left to the loader.
+	Save(NAME, false, false); CHECK(SaveGameManager::Is_Intact(NAME));
+	Save(NAME, true, false); CHECK(SaveGameManager::Is_Intact(NAME));
+	CHECK(!SaveGameManager::Is_Intact("data/save/none.sav"));
+	printf("unsealed %u\nPASS\n", unsealed);
+}
+'''
+
+
+class SealedSaveTests(unittest.TestCase):
+    def test_damage_is_found_and_older_saves_stay_readable(self):
+        text = (STAGE / 'combat/savegame.cpp').read_text('latin1')
+        start = text.index('// The checksum covers the whole file')
+        source = text[start:text.index('#endif', text.index('static bool Read_Player_Save_Envelope', start))]
+        with tempfile.TemporaryDirectory(prefix='renegade-seal-') as folder:
+            work = Path(folder)
+            (work / 'test.cpp').write_text(HARNESS.replace('@SOURCE@', source), 'latin1')
+            wwlib = [str(STAGE / 'wwlib' / name) for name in ('rawfile.cpp', 'bufffile.cpp', 'wwstring.cpp',
+                                                              'widestring.cpp', 'chunkio.cpp', 'realcrc.cpp')]
+            subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=address,undefined', '-g', '-D_UNIX=1',
+                            '-DRENEGADE_VITA_PORT=1', '-DNDEBUG=1', '-fno-strict-aliasing', '-fshort-wchar', '-w',
+                            '-include', str(ROOT / 'port/compatibility/include/msvc_compat.h'),
+                            '-I' + str(ROOT / 'port/compatibility/include'), '-I' + str(ROOT / 'port/filesystem'),
+                            '-I' + str(STAGE / 'wwlib'), '-I' + str(STAGE / 'wwmath'), '-I' + str(STAGE / 'wwdebug'),
+                            str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
+                            str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
+                            '-o', str(work / 'test')], check=True)
+            done = subprocess.run([str(work / 'test')], cwd=work, capture_output=True, text=True, timeout=300)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('PASS', done.stdout)
+
+    def test_a_damaged_save_is_refused_before_the_current_game_ends(self):
+        dialog = (STAGE / 'commando/dlgloadspgame.cpp').read_text('latin1')
+        load = dialog[dialog.index('StringClass save_name(filename->Peek_Buffer(),true);'):]
+        self.assertLess(load.index('!SaveGameManager::Is_Intact(save_name)'), load.index('GameInitMgrClass::Start_Game'))
+        self.assertLess(load.index('!SaveGameManager::Is_Intact(save_name)'), load.index('Reset_Inventory'))
+        saving = (STAGE / 'combat/savegame.cpp').read_text('latin1')
+        saving = saving[saving.index('void _cdecl SaveGameManager::Save_Game'):]
+        self.assertLess(saving.index('Seal_Save(*file);'), saving.index('file->Close();'))
+
+
+if __name__ == '__main__':
+    unittest.main()

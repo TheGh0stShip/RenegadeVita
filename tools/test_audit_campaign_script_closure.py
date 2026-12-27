@@ -119,6 +119,24 @@ class ClosureTests(unittest.TestCase):
         attach = closure.attachment_findings(registry, attachments, compiled)
         self.assertEqual([(f['target'], f['severity']) for f in attach], [('Missing_Script', 'blocks completion')])
 
+    def test_only_an_equal_retail_registry_settles_an_unknown_name(self):
+        compiled = [row for row in self.rows if row['compiled']]
+        table = {row['name']: row['descriptor'] for row in compiled}
+        receipt = {'dlls': [{'registrations': len(table), 'registry_sha256': closure.digest(table)}]}
+        retail = closure.retail_names(self.rows, receipt, {})
+        self.assertEqual(retail, {'alpha_script', 'beta_script'})
+        for changed in ({**table, 'Extra_Script': ''}, {**table, 'Beta_Script': 'A:int'}):
+            other = {'dlls': [{'registrations': len(changed), 'registry_sha256': closure.digest(changed)}]}
+            self.assertIsNone(closure.retail_names(self.rows, other, {}))
+        self.assertIsNone(closure.retail_names(self.rows, None, {}))
+        _, registry = closure.registry_findings(self.rows)
+        binding = {'name': 'Nope_Script', 'parameters': ''}
+        self.assertEqual(closure.classify_binding(binding, [], None, True, retail)[0]['severity'], 'matches retail')
+        self.assertEqual(closure.classify_binding(binding, [], None, True, None)[0]['severity'], 'blocks completion')
+        gamma = {'name': 'Gamma_Script', 'parameters': '1'}
+        self.assertEqual(closure.classify_binding(gamma, registry['gamma_script'], None, True, retail)[0]['severity'],
+                         'blocks completion')
+
     def test_legacy_report_requires_rescan(self):
         with self.assertRaisesRegex(ValueError, 'Rescan'):
             closure.render_markdown({'schema_version': 1})

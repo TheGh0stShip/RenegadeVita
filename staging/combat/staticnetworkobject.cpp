@@ -519,7 +519,7 @@ DoorNetworkObjectClass::Get_Description (StringClass & description)
 		default:								DIE;
 	}
 
-   line.Format("DoorState:  %d (%s)\n", DoorState, state_string);
+   line.Format("DoorState:  %d (%s)\n", DoorState, (const char *)state_string);
 	description += line;
 
 	if (PhysObj != NULL) {
@@ -718,7 +718,7 @@ ElevatorNetworkObjectClass::Get_Description (StringClass & description)
 		default:													DIE;
 	}
 
-	line.Format("State:            %d (%s)\n", State, state_string);
+	line.Format("State:            %d (%s)\n", State, (const char *)state_string);
 	description += line;
 
 	//
@@ -731,7 +731,7 @@ ElevatorNetworkObjectClass::Get_Description (StringClass & description)
 		default:															DIE;
 	}
 
-	line.Format("DoorStateTop:     %d (%s)\n", DoorStateTop, state_string);
+	line.Format("DoorStateTop:     %d (%s)\n", DoorStateTop, (const char *)state_string);
 	description += line;
 
 	//
@@ -744,7 +744,7 @@ ElevatorNetworkObjectClass::Get_Description (StringClass & description)
 		default:															DIE;
 	}
 
-	line.Format("DoorStateBottom:  %d (%s)\n", DoorStateBottom, state_string);
+	line.Format("DoorStateBottom:  %d (%s)\n", DoorStateBottom, (const char *)state_string);
 		description += line;
 
 

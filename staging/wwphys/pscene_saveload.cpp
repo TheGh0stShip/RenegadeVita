@@ -37,6 +37,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "pscene.h"
+#include "wwphysids.h"
 #include "chunkio.h"
 #include "staticaabtreecull.h"
 #include "dynamicaabtreecull.h"
@@ -676,7 +677,11 @@ bool PhysicsSceneClass::Load_Dynamic_Objects(ChunkLoadClass & cload)
 			const bool factory_chunk_open = cload.Open_Chunk();
 			PhysClass * obj = NULL;
 			if (factory_chunk_open) {
-				PersistFactoryClass * fact = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
+				PersistFactoryClass * fact = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(), [](uint32 kind) {
+					return (kind >= PHYSICS_CHUNKID_DECORATIONPHYS && kind <= PHYSICS_CHUNKID_ACCESSIBLEPHYS &&
+							kind != PHYSICS_CHUNKID_WAYPATH && kind != PHYSICS_CHUNKID_WAYPOINT) ||
+						(kind >= PHYSICS_CHUNKID_DOORPHYS && kind <= PHYSICS_CHUNKID_BUILDINGAGGREGATE);
+				});
 				if (fact != NULL) obj = (PhysClass *)fact->Load(cload);
 				else object_loaded = false;
 				cload.Close_Chunk();
@@ -688,7 +693,8 @@ bool PhysicsSceneClass::Load_Dynamic_Objects(ChunkLoadClass & cload)
 				cload.Close_Chunk();
 			}
 			cload.Close_Chunk();
-			object_loaded = obj != NULL && !cload.Has_Error() && object_loaded;
+			// Every object in the scene has a model.
+			object_loaded = obj != NULL && obj->Peek_Model() != NULL && !cload.Has_Error() && object_loaded;
 			loaded = object_loaded && loaded;
 			
 			/* 
@@ -704,6 +710,8 @@ bool PhysicsSceneClass::Load_Dynamic_Objects(ChunkLoadClass & cload)
 			*/
 			if (obj != NULL) {
 				if (object_loaded) Internal_Add_Dynamic_Object(obj);
+				// Pointers to and in this object are only converted after loading.
+				else RejectedObjList.Add(obj);
 				obj->Release_Ref();
 			}
 

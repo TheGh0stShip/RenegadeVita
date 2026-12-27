@@ -49,7 +49,7 @@ bool Validate_Archive(FileClass &file, uint32_t &remaining,
     if (index < 12 || index > uint32_t(size - 4) || names < 12 || names > uint32_t(size - 4) ||
         file.Seek(int(index), SEEK_SET) != int(index) || file.Read(word, 4) != 4) return false;
     const uint32_t count = LE32(word);
-    if (count > remaining || count > (uint32_t(size) - index - 4) / 12) return false;
+    if (remaining < count || count > (uint32_t(size) - index - 4) / 12) return false;
     for (uint32_t i = 0; i < count; ++i) {
         if ((i % 1024 == 0 && !progress.Continue()) || file.Read(entry, 12) != 12) return false;
         const uint32_t offset = LE32(entry + 4), bytes = LE32(entry + 8);
@@ -167,3 +167,6 @@ FileClass *RenegadeTTFSFactory::Get_Payload(const char *name) {
     return item == Paths.end() ? nullptr : new CachedFile(item->second.c_str(), name);
 }
 void RenegadeTTFSFactory::Return_File(FileClass *file) { delete file; }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

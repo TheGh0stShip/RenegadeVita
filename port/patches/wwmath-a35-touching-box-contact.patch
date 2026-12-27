@@ -1,0 +1,177 @@
+Boxes that already touch get a contact normal.
+
+A sweep of one box against another accepts boxes up to 0.1 mm inside each other
+as touching. The move allowed along the touching axis is then zero or slightly
+less, but only a move above zero recorded its axis. The normal was built from a
+Side that had never been set and the contact point was not written at all:
+
+- Turned boxes (vehicle hulls): the normal was the moving box's own X axis times
+  whatever the stack held. A Humvee driven against a parked Mammoth tank got a
+  normal of length 1.1e9 and was thrown 1e15 m away, out of the level. With
+  smaller leftovers it was pushed in a wrong direction.
+- Aligned boxes: AxisId was still -1, so the value was written to Normal[-1],
+  which is the fraction of the move.
+
+The search for the axis now starts below zero and the result is raised to zero,
+as the box-triangle sweep already does. Results that were defined before are
+unchanged bit for bit. Edge axes of nearly parallel edges are not used for a
+touching contact, and boxes that no axis separates are reported as overlapping.
+An aligned box that does not move towards the touching face has no contact on
+either side; so far that held on one side only.
+
+--- a/wwmath/colmathaabox.cpp
++++ b/wwmath/colmathaabox.cpp
+@@ -52,6 +52,7 @@
+ #include "aabox.h"
+ #include "obbox.h"
+ #include "wwdebug.h"
++#include <float.h>
+ 
+ 
+ /***********************************************************************************************
+@@ -441,7 +442,10 @@
+ 	AABCollisionStruct(const AABoxClass &box0,const Vector3 &move0,const AABoxClass & box1,const Vector3 &move1) :
+ 		StartBad(true),													// Startbad is true until one of the axes clears it
+ 		AxisId(-1),															// AxisId will be the axis that allowed the longest move
+-		MaxFrac(0.0f),														// MaxFrac is the longest allowed move so far
++		// Vita port: start below zero so that boxes which already touch record their
++		// axis.  Without one, the normal was written to Normal[-1], the fraction.
++		MaxFrac(-FLT_MAX),												// MaxFrac is the longest allowed move so far
++		Side(0),
+ 		Box0(box0),															
+ 		Box1(box1)
+ 	{
+@@ -503,7 +507,7 @@
+ 
+ 	if ( u0 + WWMATH_EPSILON > rsum ) { 
+ 		context.StartBad = false; 
+-		if ( u1 > rsum ) { 
++		if (( u1 > rsum ) || ( u1 == u0 )) { 
+ 			context.MaxFrac = 1.0f; 
+ 			return true;
+ 		} else { 
+@@ -516,7 +520,7 @@
+ 		}
+ 	} else if ( u0 - WWMATH_EPSILON < -rsum ) {
+ 		context.StartBad = false;
+-		if ( u1 < -rsum ) {
++		if (( u1 < -rsum ) || ( u1 == u0 )) {
+ 			context.MaxFrac = 1.0f; 
+ 			return true;
+ 		} else {
+@@ -573,12 +577,20 @@
+ 
+ exit:
+ 
++	if ((context.AxisId < 0) && (context.MaxFrac < 1.0f)) {
++		context.StartBad = true;
++	}
++
+ 	if (context.StartBad) {
+ 		result->StartBad = true;
+ 		result->Fraction = 0.0f;
+ 		return true;
+ 	}
+ 
++	if (context.MaxFrac < 0.0f) {
++		context.MaxFrac = 0.0f;
++	}
++
+ 	if (context.MaxFrac < result->Fraction) {
+ 
+ 		result->Fraction = context.MaxFrac;
+--- a/wwmath/colmathobbobb.cpp
++++ b/wwmath/colmathobbobb.cpp
+@@ -57,6 +57,7 @@
+ #include "obbox.h"
+ #include "aabox.h"
+ #include "wwdebug.h"
++#include <float.h>
+ 
+ 
+ /*
+@@ -518,7 +519,11 @@
+ 	ObbCollisionStruct(const OBBoxClass &box0,const Vector3 &move0,const OBBoxClass & box1,const Vector3 &move1) :
+ 		StartBad(true),													// Startbad is true until one of the axes clears it
+ 		AxisId(INTERSECTION),											// AxisId will be the axis that allowed the longest move
+-		MaxFrac(0.0f),														// MaxFrac is the longest allowed move so far
++		// Vita port: boxes that already touch allow a move of zero or slightly less.
++		// The search starts below that so the touching axis is recorded, as the
++		// box-triangle sweep does; collide_obb_obb raises the result to zero.
++		MaxFrac(-FLT_MAX),												// MaxFrac is the longest allowed move so far
++		Side(0),
+ 		Box0(box0),															
+ 		Move0(move0),
+ 		Box1(box1),
+@@ -576,6 +581,16 @@
+  * HISTORY:                                                                                    *
+  *   4/8/99     GTH : Created.                                                                 *
+  *=============================================================================================*/
++// Vita port: boxes that touch take their contact from an axis that allows no move.
++// The tolerance is not scaled by the length of an edge axis, so the short axis of
++// two nearly parallel edges would report boxes that overlap by centimetres, with a
++// contact point far outside both.
++static inline bool obb_touch_axis_valid(const ObbCollisionStruct & context)
++{
++	const float MIN_TOUCH_AXISLEN2 = 0.04f;
++	return (context.TestAxisId < AXIS_A0B0) || (context.TestAxis.Length2() > MIN_TOUCH_AXISLEN2);
++}
++
+ static inline bool obb_separation_test
+ (
+  	ObbCollisionStruct & context,
+@@ -595,11 +610,14 @@
+ 			return true;
+ 		} else if (WWMath::Fabs(u1-u0) > 0.0f) {
+ 			tmp = (rsum-u0)/(u1-u0);
+-			if ( tmp > context.MaxFrac ) {
++			if (( tmp > context.MaxFrac ) && (( tmp > 0.0f ) || obb_touch_axis_valid(context))) {
+ 				context.MaxFrac = tmp; 
+ 				context.AxisId = context.TestAxisId;
+ 				context.Side = +1;
+ 			}
++		} else if ((context.AxisId == INTERSECTION) && obb_touch_axis_valid(context)) {
++			context.AxisId = context.TestAxisId;	// touching, and not moving along this axis
++			context.Side = +1;
+ 		}
+ 	} else if ( u0 - WWMATH_EPSILON < -rsum ) {
+ 		context.StartBad = false;
+@@ -608,11 +626,14 @@
+ 			return true;
+ 		} else if (WWMath::Fabs(u1-u0) > 0.0f) {
+ 			tmp = (-rsum-u0)/(u1-u0);
+-			if ( tmp > context.MaxFrac ) {
++			if (( tmp > context.MaxFrac ) && (( tmp > 0.0f ) || obb_touch_axis_valid(context))) {
+ 				context.MaxFrac = tmp;
+ 				context.AxisId = context.TestAxisId;
+ 				context.Side = -1;
+ 			} 
++		} else if ((context.AxisId == INTERSECTION) && obb_touch_axis_valid(context)) {
++			context.AxisId = context.TestAxisId;
++			context.Side = -1;
+ 		} 
+ 	} 
+ 	return false;
+@@ -1270,6 +1291,10 @@
+ 		if (obb_check_axis(context,ra,rb)) goto exit;
+ 	}
+ 
++	if (context.MaxFrac < 0.0f) {
++		context.MaxFrac = 0.0f;
++	}
++
+ 	if (!result->StartBad) {
+ 	
+ 		context.TestAxisId = context.AxisId;
+@@ -1305,6 +1330,11 @@
+ 	
+ exit:
+ 
++	// Vita port: no box axis separates the boxes, so there is no contact normal.
++	if ((context.AxisId == INTERSECTION) && (context.MaxFrac < 1.0f)) {
++		context.StartBad = true;
++	}
++
+ 	if (context.StartBad) {
+ 		result->StartBad = true;
+ 		result->Fraction = 0.0f;

@@ -119,6 +119,13 @@ class SoundSceneObjClass : public MultiListObjectClass, public PersistClass, pub
 		//	Identification methods
 		//////////////////////////////////////////////////////////////////////
 		virtual uint32			Get_ID (void) const	{ return m_ID; }
+
+		//
+		//	Scripts keep sound IDs in their saved variables, so a loaded game must
+		// not hand those IDs out again.
+		//
+		static uint32			Get_Next_Available_ID (void)			{ return m_NextAvailableID; }
+		static void				Reserve_IDs_Below (uint32 id)			{ if (id > m_NextAvailableID) m_NextAvailableID = id; }
 		virtual void			Set_ID (uint32 id);
 
 		//////////////////////////////////////////////////////////////////////

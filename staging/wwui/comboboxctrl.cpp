@@ -488,14 +488,24 @@ ComboBoxCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 			Set_Sel (DropDownCtrl.Get_Count () - 1, true);
 			break;
 
-		case VK_UP:
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_UP:	// up and down leave the closed box on a controller
+#endif
 		case VK_LEFT:
 			Set_Sel (max<int>(0, (DropDownCtrl.Get_Curr_Sel () - 1)), true);
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			handled = true;
+#endif
 			break;
 
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 		case VK_DOWN:
+#endif
 		case VK_RIGHT:
 			Set_Sel (DropDownCtrl.Get_Curr_Sel () + 1, true);
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			handled = true;
+#endif
 			break;
 
 		default:

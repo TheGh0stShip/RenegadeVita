@@ -24,6 +24,10 @@
 #include "ww3d.h"
 #include "wwmath.h"
 #include "wwmemlog.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_loading_caps.h"
+#include "renegade_vita_text.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>
@@ -36,6 +40,11 @@ LoadingScreenClass::LoadingScreenClass()
 	int color = 0xFFFFFFFF;
 
 	WWMEMLOG(MEM_GAMEDATA);
+#if defined(RENEGADE_VITA_PORT)
+	TextWrap[0] = TextWrap[1] = 0;
+	const RectClass logical_screen = Render2DClass::Get_Screen_Resolution();
+	Render2DClass::Set_Screen_Resolution( RectClass( 0, 0, RENEGADE_VITA_LOADING_WIDTH, RENEGADE_VITA_LOADING_HEIGHT ) );
+#endif
 
 	backdropText.Set_Texture_Size_Hint( 256 );
 	backdropText2.Set_Texture_Size_Hint( 256 );
@@ -56,6 +65,9 @@ LoadingScreenClass::LoadingScreenClass()
 
 	FontCharsClass *font	= StyleMgrClass::Peek_Font( StyleMgrClass::FONT_INGAME_TXT );
 	backdropText.Set_Font( font );
+#if defined(RENEGADE_VITA_PORT)
+	backdropText.Set_Font( StyleMgrClass::Peek_Font( StyleMgrClass::FONT_CREDITS ) );
+#endif
 #if RENEGADE_VITA_M00_DEMO
 	statusText.Set_Font( font );
 #endif
@@ -83,6 +95,11 @@ LoadingScreenClass::LoadingScreenClass()
 				str = ::strchr( str+1, ',' );
 				if ( str != NULL ) {
 					WideStringClass wide_str = TranslateDBClass::Get_String( str+1 );
+#if defined(RENEGADE_VITA_PORT)
+					Add_Text( true, wide_str, x, y, color );
+					color=0xFFFFFFFF;
+					continue;
+#endif
 					backdropText2.Build_Sentence( wide_str );
 					// Scale
 					x *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
@@ -106,6 +123,11 @@ LoadingScreenClass::LoadingScreenClass()
 				str = ::strchr( str+1, ',' );
 				if ( str != NULL ) {
 					WideStringClass wide_str = TranslateDBClass::Get_String( str+1 );
+#if defined(RENEGADE_VITA_PORT)
+					Add_Text( false, wide_str, x, y, color );
+					color=0xFFFFFFFF;
+					continue;
+#endif
 					backdropText.Build_Sentence( wide_str );
 					// Scale
 					x *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
@@ -124,6 +146,10 @@ LoadingScreenClass::LoadingScreenClass()
 			while ( desc.Get_Length() && desc[0] <= ' ' ) desc.Erase( 0, 1 );
 			float w;
 			::sscanf( desc, "%f,", &w );
+#if defined(RENEGADE_VITA_PORT)
+			TextWrap[true] = w;
+			continue;
+#endif
 			// Scale
 			w *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
 			backdropText2.Set_Wrapping_Width( w );
@@ -136,6 +162,10 @@ LoadingScreenClass::LoadingScreenClass()
 			while ( desc.Get_Length() && desc[0] <= ' ' ) desc.Erase( 0, 1 );
 			float w;
 			::sscanf( desc, "%f,", &w );
+#if defined(RENEGADE_VITA_PORT)
+			TextWrap[false] = w;
+			continue;
+#endif
 			// Scale
 			w *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
 			backdropText.Set_Wrapping_Width( w );
@@ -175,6 +205,10 @@ LoadingScreenClass::LoadingScreenClass()
 			anim_name.Format( "%s.%s", static_cast<const char *>(desc), static_cast<const char *>(desc) );
 			backdrop.Set_Animation( anim_name );
 			backdrop.Set_Animation_Percentage( 0 );
+#if defined(RENEGADE_VITA_PORT)
+			BackdropName = desc;
+			Add_Pad_Caps( desc );
+#endif
 		}
 
 		if ( ::strnicmp( "Color", desc, 5 ) == 0 ) {
@@ -189,8 +223,41 @@ LoadingScreenClass::LoadingScreenClass()
 
 
 	}
+#if defined(RENEGADE_VITA_PORT)
+	Draw_Texts();
+	Render2DClass::Set_Screen_Resolution( logical_screen );
+#endif
 	SaveLoadStatus::Reset_Status_Count();
 }
+
+#if defined(RENEGADE_VITA_PORT)
+void LoadingScreenClass::Add_Text(bool big, const WCHAR *text, float x, float y, int color)
+{
+	TextLayout.Add( big, text, x, y, TextWrap[big], color );
+	TextWrap[big] = 0;
+}
+
+void LoadingScreenClass::Draw_Texts(void)
+{
+	TextLayout.Settle( BackdropName );
+	TextPainter.Draw( TextLayout );
+}
+
+void LoadingScreenClass::Add_Pad_Caps(const char *model)
+{
+	const RectClass &screen = Render2DClass::Get_Screen_Resolution();
+	const float x = screen.Width() / 960.0f;
+	const float y = screen.Height() / 544.0f;
+	for (unsigned index = 0; index < RENEGADE_VITA_LOADING_CAP_COUNT; ++index) {
+		const RenegadeVitaLoadingCap &cap = Renegade_Vita_Loading_Caps[index];
+		if (::stricmp(cap.model, model) != 0) continue;
+		WideStringClass name;
+		Renegade_Vita_Name_Buttons(cap.button, name);
+		PadCaps.Add_Key(RectClass(cap.left * x, cap.top * y, cap.right * x, cap.bottom * y), L"");
+		TextLayout.Add_Cap(cap.left, cap.top, cap.right, cap.bottom, name);
+	}
+}
+#endif
 
 LoadingScreenClass::~LoadingScreenClass()
 {
@@ -308,6 +375,10 @@ void LoadingScreenClass::Render(bool update_network)
 	backdrop.Render();
 	backdropText.Render();
 	backdropText2.Render();
+#if defined(RENEGADE_VITA_PORT)
+	PadCaps.Render();
+	TextPainter.Render();
+#endif
 #if RENEGADE_VITA_M00_DEMO
 	statusText.Render();
 #endif

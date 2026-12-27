@@ -1,0 +1,10 @@
+--- a/wwphys/pscene_projectors.cpp
++++ b/wwphys/pscene_projectors.cpp
+@@ -679,6 +679,7 @@
+ 	RenegadeVitaShadowStatistics & shadow_stats = g_renegade_vita_shadow_statistics;
+ 	shadow_stats.scenery = shadow_stats.objects = shadow_stats.rendered = shadow_stats.receivers = 0;
+ 	shadow_stats.joined_passes = shadow_stats.joined_draws = 0;
++	shadow_stats.outline_meshes = shadow_stats.outline_draws = 0;
+ #endif
+ 
+ 	Vector3 view_pos;

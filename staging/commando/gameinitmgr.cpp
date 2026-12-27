@@ -85,6 +85,9 @@
 #endif
 
 #include "translatedb.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_device.h"
+#endif
 #include "damage.h"
 #include "ccamera.h"
 #include "bones.h"
@@ -938,7 +941,7 @@ bool GameInitMgrClass::Initialize_Direct_IP(bool dedicated_server)
 	cGameType::Set_Game_Type(GAMETYPE_MULTIPLAY);
 	PTheGameData = new cGameDataCnc;
 	PTheGameData->IsDedicated.Set(dedicated_server);
-	WideStringClass name(L"PS Vita");
+	WideStringClass name(Renegade_Vita_Is_PSTV() ? L"PS TV" : L"PS Vita");
 	cNetInterface::Set_Nickname(name);
 	IsClientRequired = !dedicated_server;
 	IsServerRequired = dedicated_server;

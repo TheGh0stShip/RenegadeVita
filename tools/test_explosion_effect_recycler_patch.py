@@ -7,6 +7,14 @@ from tools.original_owner_source_replay import replay_to_patch
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "tools/stage_sources.sh"
 RUNTIME = ROOT / "port/platform/vita/a31_vita_runtime.cpp"
+ORIGINAL = ROOT / "upstream/CnC_Renegade/Code/Combat/explosion.cpp"
+STAGED = ROOT / "staging/combat/explosion.cpp"
+
+
+def spawn_code(path):
+    """Return everything the original explosion manager defines."""
+    text = path.read_text(encoding="latin1")
+    return text[text.index("ExplosionManager::Create_Explosion_At("):].rstrip()
 
 
 class ExplosionEffectRecyclerPatchTests(unittest.TestCase):
@@ -65,6 +73,10 @@ int main() {
         self.assertNotIn("combat-a35-explosion-effect-recycler.patch", stage)
         self.assertNotIn("Prepare_Explosion_Render_Objects", runtime)
         self.assertIn("original_spawn_path=1", runtime)
+        # The reuse pool marks every object as pre-lit and restarts emitters
+        # that the original keeps hidden, so explosions must not use it.
+        self.assertEqual(spawn_code(STAGED), spawn_code(ORIGINAL))
+        self.assertNotIn("EffectRecycler", STAGED.read_text(encoding="latin1"))
 
 
 if __name__ == "__main__":

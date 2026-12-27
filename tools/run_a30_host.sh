@@ -57,7 +57,7 @@ cmake --build "$rv_build" --target a30_wwphys_definition_runtime \
 "$rv_build/a36_cache_health_contract_selftest"
 "$rv_build/a36_file_factory_telemetry_contract_selftest"
 "$rv_build/a31_m00_interactive_runtime" --network-selftest
-for rv_sorting_case in basic nodes vertices indices zero index-limit vertex-limit interleaved; do
+for rv_sorting_case in basic nodes vertices indices zero index-limit vertex-limit interleaved mesh-order mesh-facing mesh-static-lights; do
 	timeout 30s "$rv_build/a31_m00_interactive_runtime" --sorting-selftest "$rv_sorting_case"
 done
 "$rv_build/a31_m00_interactive_runtime" --local-session-selftest
@@ -149,7 +149,7 @@ cmake -S "$rv_root/tools/host_a30_definitions" -B "$rv_interactive_build" -G Nin
 	-DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address" \
 	-DRENEGADE_USE_CCACHE=ON
 cmake --build "$rv_interactive_build" --target a31_interactive_runtime --parallel 4
-for rv_sorting_case in basic nodes vertices indices zero index-limit vertex-limit interleaved; do
+for rv_sorting_case in basic nodes vertices indices zero index-limit vertex-limit interleaved mesh-order mesh-facing mesh-static-lights; do
 	ASAN_OPTIONS='abort_on_error=1:detect_leaks=1:halt_on_error=1' timeout 30s \
 		"$rv_interactive_build/a31_m00_interactive_runtime" --sorting-selftest "$rv_sorting_case"
 done
@@ -179,6 +179,34 @@ ASAN_OPTIONS='abort_on_error=1:detect_leaks=1:halt_on_error=1' \
 ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:halt_on_error=1' timeout 120s \
 	"$rv_interactive_build/a31_m00_interactive_runtime" "$rv_retail_root" \
 	"$rv_runtime/user" "$rv_runtime/cache" "$rv_runtime/mods"
+
+# Drive the original single-player dialogs with the controller's keys and with
+# the right stick as the pointer. The run edits control settings and mission
+# ranks, so it gets its own user folder.
+rm -rf -- "$rv_runtime/user-dialogs"
+mkdir -p "$rv_runtime/user-dialogs/config"
+RENEGADE_HOST_DIALOG_CONTROLS=1 A31_HOST_MENU_POINTER=1 \
+ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:halt_on_error=1' timeout 300s \
+	"$rv_interactive_build/a31_m00_interactive_runtime" "$rv_retail_root" \
+	"$rv_runtime/user-dialogs" "$rv_runtime/cache" "$rv_runtime/mods" | tee "$rv_runtime/dialog-controls.log"
+grep -Fqx 'a31.dialog_controls_valid=1' "$rv_runtime/dialog-controls.log"
+grep -Fqx 'a31.menu_pointer_original_dialogs=true' "$rv_runtime/dialog-controls.log"
+# The texts, button names and key caps once more as a PSTV shows them.
+A31_HOST_PSTV=1 RENEGADE_HOST_DEVICE_TEXT=1 RENEGADE_HOST_DIALOG_CONTROLS=1 \
+ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:halt_on_error=1' timeout 300s \
+	"$rv_interactive_build/a31_m00_interactive_runtime" "$rv_retail_root" \
+	"$rv_runtime/user-dialogs" "$rv_runtime/cache" "$rv_runtime/mods" | tee "$rv_runtime/device-text-pstv.log"
+grep -Fqx 'a31.dialog_controls_device_texts_pstv=1' "$rv_runtime/device-text-pstv.log"
+
+# The pause screen with all its tabs and the score screen, inside a mission.
+rm -rf -- "$rv_runtime/user-mission-dialogs"
+mkdir -p "$rv_runtime/user-mission-dialogs/config" "$rv_runtime/user-mission-dialogs/save"
+RENEGADE_HOST_MISSION_DIALOG_CONTROLS=1 \
+ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:halt_on_error=1' timeout 300s \
+	"$rv_interactive_build/a31_m00_interactive_runtime" "$rv_retail_root" \
+	"$rv_runtime/user-mission-dialogs" "$rv_runtime/cache" "$rv_runtime/mods" \
+	M01.mix CAMPAIGN_RESUME | tee "$rv_runtime/mission-dialog-controls.log"
+grep -Fqx 'a31.dialog_controls_mission_valid=1' "$rv_runtime/mission-dialog-controls.log"
 
 # The direct M00 route now follows the original Combat/GameInit level and
 # session teardown. Keep LeakSanitizer enabled in the canonical gate so a

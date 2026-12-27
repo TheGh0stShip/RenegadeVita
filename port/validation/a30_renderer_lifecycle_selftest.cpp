@@ -117,3 +117,6 @@ int main()
 		final_state.logical_sessions, final_state.logical_shutdowns);
 	return failures == 0U ? 0 : 1;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

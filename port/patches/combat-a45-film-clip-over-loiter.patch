@@ -1,0 +1,199 @@
+--- a/combat/humanstate.cpp
++++ b/combat/humanstate.cpp
+@@ -561,6 +561,7 @@
+ 
+ 	Set_State( ANIMATION );
+ 
++	FilmClipKept = false;
+ 	float blend_time = blend ? 0.2 : 0;
+ 	AnimControl->Set_Animation( anim_name, blend_time );
+ 	AnimControl->Set_Mode( looping ? ANIM_MODE_LOOP : ANIM_MODE_ONCE );
+@@ -586,6 +587,7 @@
+ void	HumanStateClass::Force_Animation( const char * anim_name, bool blend )
+ {
+ 	//Debug_Say(( "Forcing Animation to %s\n", anim_name ));
++	FilmClipKept = false;
+ 	float blend_time = blend ? 0.2 : 0;
+ 	AnimControl->Set_Animation( anim_name, blend_time );
+ 	AnimControl->Update( 0 );	// update 
+@@ -700,6 +702,16 @@
+ 		// if you change your animn when locked, death state may clear a scripted anim
+ 	}
+ 
++	// Vita port: standing, or a dip in the ground under the bone's way, does not end the film's clip
++	if ( FilmClipKept && State != LOITER ) {
++		FilmClipKept = Carried && !AnimControl->Is_Complete() &&
++			( State == LAND || State == UPRIGHT || State == AIRBORNE );
++		if ( FilmClipKept && State != LAND ) {
++			Unseen.Set_Mode( ANIM_MODE_LOOP );
++			return;
++		}
++	}
++
+ 	if (NetworkHoldStyle == 14 && State != DEATH) {
+ 		WeaponHoldStyle = 14;
+ 		return;
+@@ -869,6 +881,10 @@
+ 
+ 		StringClass anim_name(0,true);
+ 		anim_name.Format( "S_A_HUMAN.H_A_A0L%d", dir );
++		if ( FilmClipKept ) {
++			Set_Unseen( anim_name );
++			return;
++		}
+ 		AnimControl->Set_Animation( anim_name, 0.2f );
+ 		AnimControl->Set_Mode( ANIM_MODE_ONCE );
+ 
+@@ -929,6 +945,30 @@
+ 	}
+ }
+ 
++void	HumanStateClass::Set_Unseen( const char * anim_name )
++{
++	StringClass clip(true);
++	AnimControl->Build_Skeleton_Anim_Name( clip, anim_name );
++	Unseen.Set_Animation( (const char *)NULL );	// the same clip again starts from its beginning
++	Unseen.Set_Animation( clip );
++	Unseen.Set_Mode( ANIM_MODE_ONCE );
++}
++
++void	HumanStateClass::Set_Carried( bool carried )
++{
++	Carried = carried;
++	if ( FilmClipKept && !Carried ) {
++		// On his own feet again he shows what the original shows.
++		FilmClipKept = false;
++		if ( Unseen.Get_Mode() == ANIM_MODE_ONCE && Unseen.Peek_Animation() != NULL ) {
++			AnimControl->Set_Animation( Unseen.Get_Animation_Name(), 0.2f );
++			AnimControl->Set_Mode( ANIM_MODE_ONCE, Unseen.Get_Frame() );
++		} else {
++			Update_Animation();
++		}
++	}
++}
++
+ #define	MOVING_THRESHHOLD			0.2
+ //#define	WALKING_THRESHHOLD		4.5
+ #define	WALKING_THRESHHOLD		3.21f
+@@ -988,9 +1028,18 @@
+ 					if ( new_anim.Get_Length() >= 5 ) {
+ 						new_anim.Erase( new_anim.Get_Length()-4, 4 );
+ 					}
+-					AnimControl->Set_Animation( new_anim, 0.2f );
+-					AnimControl->Set_Mode( ANIM_MODE_ONCE );
+-					AnimControl->Update( 0 );	// update 
++					// Vita port: whoever hangs on a film's bone walks only in the film's clip, and an
++					// idle movement in its place shows him gliding along. The end of a remark allows
++					// idle movements again, also in a film. So he has this one unseen: it takes the
++					// same time and random numbers, and the film's clip goes on.
++					FilmClipKept = Carried && ( StateLocked || FilmClipKept ) && !AnimControl->Is_Complete();
++					if ( FilmClipKept ) {
++						Set_Unseen( new_anim );
++					} else {
++						AnimControl->Set_Animation( new_anim, 0.2f );
++						AnimControl->Set_Mode( ANIM_MODE_ONCE );
++						AnimControl->Update( 0 );	// update 
++					}
+ 				}
+ 			}
+ 		} else {
+@@ -1002,7 +1051,15 @@
+ 	}
+ 
+ 	// Get out of locked states
+-	if ( AnimControl->Is_Complete() ) {	// Time to unlock
++	bool complete = AnimControl->Is_Complete();
++	if ( FilmClipKept ) {
++		complete = Unseen.Is_Complete();
++	} else if ( State == LOITER && StateLocked && AnimControl->Get_Mode() == ANIM_MODE_LOOP ) {
++		// Saved during an unseen one, and that is not in the save: a loop would never end it.
++		StateLocked = false;
++		Set_State( UPRIGHT );
++	}
++	if ( complete ) {	// Time to unlock
+ //		if ( StateLocked && State != LOCKED_ANIMATION ) {
+ 		if ( (StateLocked && State != LOCKED_ANIMATION) || (State == DEATH) ) {
+ 
+@@ -1265,6 +1322,10 @@
+ 		HumanPhys->Reset_Animation_Move();
+ 
+ 	}
++
++	if ( FilmClipKept ) {
++		Unseen.Update( TimeManager::Get_Frame_Seconds() * AnimControl->Get_Anim_Speed_Scale() );
++	}
+ }
+ 
+ /*
+--- a/combat/humanstate.h
++++ b/combat/humanstate.h
+@@ -49,6 +49,10 @@
+ 	#include "matrix3D.h"
+ #endif
+ 
++#ifndef	ANIMCONTROL_H
++	#include "animcontrol.h"
++#endif
++
+ class	HumanAnimControlClass;
+ class	HumanPhysClass;
+ class	WeaponClass;
+@@ -195,6 +199,8 @@
+ 
+ 	void				Reset_Loiter_Delay( void );
+ 	void				Set_Loiters_Allowed( bool allowed )						{ LoitersAllowed = allowed; }
++	// Vita port: another object's bone moves him, as in a film
++	void				Set_Carried( bool carried );
+ 
+ 	void				Get_Information( StringClass & string );
+ 
+@@ -211,6 +217,12 @@
+ 	float					WeaponHoldTimer;		// How long until we lower the weapon?
+ 	bool					LoitersAllowed;
+ 	float					LoiterDelay;
++	// Vita port: while a bone carries him a film's clip stays on show, and Unseen is what
++	// the original shows instead. The states follow Unseen; only the picture differs.
++	bool					Carried = false;
++	bool					FilmClipKept = false;
++	AnimChannelClass	Unseen;
++	void					Set_Unseen( const char * anim_name );
+ 	float					AimingTilt;
+ 	float					AimingTurn;
+ 	HumanPhysClass	*	HumanPhys;				// Our local copy	// Physical Object for Human
+--- a/combat/animcontrol.h
++++ b/combat/animcontrol.h
+@@ -281,6 +281,7 @@
+ 	virtual	float	Get_Current_Frame( void )			{ return Channel1.Get_Frame(); }
+ 
+ 	virtual	void	Set_Anim_Speed_Scale( float speed )		{ AnimSpeedScale = speed; }
++	float				Get_Anim_Speed_Scale( void )			{ return AnimSpeedScale; }
+ 
+ 	virtual	void	Update( float dtime );
+ 
+@@ -289,6 +290,7 @@
+ 	void				Get_Information( StringClass & string );
+ 
+ 	char				Get_Skeleton( void )					{ return Skeleton; }
++	void				Build_Skeleton_Anim_Name( StringClass& new_name, const char * name );
+ 
+ private:
+ 
+@@ -301,8 +303,6 @@
+ 	AnimationDataList				DataList;
+ 	HAnimComboClass				AnimCombo;
+ 	char								Skeleton;
+-
+-	void								Build_Skeleton_Anim_Name( StringClass& new_name, const char * name );
+ };
+ 
+ #endif		// ANIMCONTROL_H
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -2582,6 +2582,7 @@
+ 		}
+ 
+ //		HumanState.Update_Aiming( Get_Weapon_Tilt(), Get_Weapon_Turn() );
++		HumanState.Set_Carried( Is_Attached_To_An_Object() );
+ 		HumanState.Update_State(); 
+ 
+ 		// Remove C4 from hand if empty

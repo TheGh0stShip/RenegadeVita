@@ -22,7 +22,8 @@ def timestamp():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def run_map(binary, retail, folder, mission):
+def run_map(binary, retail, folder, mission, signals=False, fresh_process=False, frame=600, vehicle=None,
+            play_storage=None):
     user = folder / "user"
     for subdir in (user / "save", folder / "cache", folder / "mods"):
         subdir.mkdir(parents=True)
@@ -30,20 +31,33 @@ def run_map(binary, retail, folder, mission):
     # or enter other probes. Baseline runs must not inherit these overrides.
     env = {key: value for key, value in os.environ.items() if not key.startswith("A31_HOST_")}
     env["TMPDIR"] = str(folder)
+    env["A31_HOST_SAVE_FRAME"] = str(frame)
+    if vehicle:
+        env["A31_HOST_SAVE_VEHICLE"] = vehicle
+    if signals:
+        env["A31_HOST_SIGNAL_RELOAD"] = "1"
+    if play_storage:
+        env["A31_HOST_PLAY_STORAGE"] = play_storage
     log = folder / "run.log"
     start = timestamp()
     with log.open("xb") as stream:
-        try:
-            status = subprocess.run(
-                [binary, retail, user, folder / "cache", folder / "mods",
-                 mission + ".mix", "CAMPAIGN_RESUME"],
-                env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT,
-                timeout=180, check=False).returncode
-        except subprocess.TimeoutExpired:
-            status = "timeout"
+        for step in ("save", "load") if fresh_process else (None,):
+            if step:
+                env["A31_HOST_FRESH_PROCESS"] = step
+            try:
+                status = subprocess.run(
+                    [binary, retail, user, folder / "cache", folder / "mods",
+                     mission + ".mix", "CAMPAIGN_RESUME"],
+                    env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT,
+                    timeout=600 + frame // 2 if signals or fresh_process or frame > 600 else 180, check=False).returncode
+            except subprocess.TimeoutExpired:
+                status = "timeout"
+            if status != 0:
+                break
     text = log.read_text(errors="replace")
     lines = text.splitlines()
     save = user / "save" / "hostresume.sav"
+    objects = re.findall(r"^a31\.resume_objects saved=.*$", text, re.M)
     observers = re.findall(r"^a31\.resume_observers saved=(\d+) loaded=(\d+) match=1$", text, re.M)
     checks = {
         "exit": status == 0,
@@ -54,11 +68,24 @@ def run_map(binary, retail, folder, mission):
         "state": any(line.startswith("a31.resume_state ") and line.endswith(
             " vitals_match=1 inventory_match=1 mission_match=1") for line in lines),
         "observers": len(observers) == 1 and observers[0][0] == observers[0][1],
-        "frames": lines.count("a31.hardware_equivalent_complete_frames=600") == 2,
+        "frames": re.findall(r"^a31\.hardware_equivalent_complete_frames=(\d+)$", text, re.M) == [str(frame), "600"],
         "teardown": f"A3.1 original {mission}.mix interactive runtime: PASS (two in-process cycles)" in lines,
     }
+    if fresh_process:
+        checks["fresh_process"] = "a31.campaign_resume_fresh_process_written=true" in lines
+    if vehicle:
+        checks["vehicle"] = "a31.resume_vehicle_exit out=1 " in text and re.search(
+            r"^a31\.resume_moment conversations=\d+ vehicle=([1-9]\d*)/\1 ", text, re.M) is not None
+    if signals:
+        # Signals under way at the save arrive after the load, no more often
+        # than the original repeats them, and the sound IDs saved by scripts are
+        # not handed out again.
+        signal = re.search(
+            r"^a31\.signal_reload listeners=[1-9]\d* late=\d+ lost=0 repeated=(\d+) allowed=(\d+) excess=0 control=\d+ gone=\d+ "
+            r"ended=1 other=\d+ ended_frame=\d+ new_id=1$", text, re.M)
+        checks["signals"] = signal is not None and int(signal[1]) <= int(signal[2])
     return dict(mission=mission, start=start, end=timestamp(), status=status,
-                passed=all(checks.values()), checks=checks, observers=observers,
+                passed=all(checks.values()), checks=checks, observers=observers, objects=objects,
                 log_sha256=digest(log), save_sha256=digest(save) if save.is_file() else None)
 
 
@@ -67,6 +94,14 @@ def main():
     parser.add_argument("output", type=Path, help="Fresh private evidence directory under build/")
     parser.add_argument("--binary", type=Path, default=ROOT / "build/host-a30-definitions/a31_m00_interactive_runtime")
     parser.add_argument("--retail", type=Path, default=ROOT / "retail-pc")
+    parser.add_argument("--signals", action="store_true",
+                        help="Save while script signals and a monitored sound are still under way")
+    parser.add_argument("--fresh-process", action="store_true", help="Load each save in a new process")
+    parser.add_argument("--frame", type=int, default=600, help="Save after this many frames (default 600)")
+    parser.add_argument("--vehicle", help="Save from the driver's seat of this type, for example GDI_Humm-vee_Player")
+    parser.add_argument("--play-storage", choices=("on", "off"),
+                        help="Prepare each mission as the console does, with the shared files in memory or without")
+    parser.add_argument("--mission", action="append", choices=MISSIONS, help="Only this map; may be repeated")
     args = parser.parse_args()
     folder = args.output.resolve()
     if (ROOT / "build").resolve() not in folder.parents or folder.exists():
@@ -78,11 +113,14 @@ def main():
     os.umask(0o077)
     folder.mkdir(parents=True)
     runs = []
-    report = dict(platform="desktop", probe="CAMPAIGN_RESUME", binary_sha256=digest(binary),
+    report = dict(platform="desktop", probe="CAMPAIGN_RESUME", signals=args.signals,
+                  fresh_process=args.fresh_process, save_frame=args.frame, vehicle=args.vehicle,
+                  play_storage=args.play_storage, binary_sha256=digest(binary),
                   limitations="Fixed-step early save and reload. No mission completion or hardware validation.",
                   runs=runs)
-    for mission in MISSIONS:
-        result = run_map(binary, retail, folder / mission, mission)
+    for mission in args.mission or MISSIONS:
+        result = run_map(binary, retail, folder / mission, mission, args.signals, args.fresh_process, args.frame,
+                         args.vehicle, args.play_storage)
         runs.append(result)
         (folder / "manifest.json").write_text(json.dumps(report, indent=2) + "\n")
         print(mission, "PASS" if result["passed"] else "FAIL", flush=True)

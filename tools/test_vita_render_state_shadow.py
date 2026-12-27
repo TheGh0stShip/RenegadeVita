@@ -132,7 +132,7 @@ class VitaRenderStateShadowTests(unittest.TestCase):
         initialize = function_body(source, 'bool Initialize()')
         self.assertLess(initialize.index('Read_GL_State_Shadow_Mode();'),
                         initialize.index('Invalidate_Native_State_Cache();'))
-        self.assertIn('Log_GL_State_Shadow_Window(g_statistics.frames);', function_body(source, 'void End_Frame(bool present)'))
+        self.assertIn('Log_GL_State_Shadow_Window(Shown_Frame());', function_body(source, 'void End_Frame(bool present)'))
         self.assertIn('gl-state-shadow-v1.flag', block)
         self.assertIn('"RVGS1 "', block)
 

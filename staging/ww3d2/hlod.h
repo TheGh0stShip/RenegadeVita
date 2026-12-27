@@ -106,6 +106,9 @@ public:
 	/////////////////////////////////////////////////////////////////////////////
 	virtual void					Set_Max_Screen_Size(int lod_index, float size);
 	virtual float					Get_Max_Screen_Size(int lod_index) const;
+#if defined(RENEGADE_VITA_PORT)
+	int								Settle_Min_LOD(float screen_area, int minlod);
+#endif
 	
 	virtual int						Get_Lod_Count(void) const;
 	virtual int						Get_Lod_Model_Count (int lod_index) const;
@@ -168,6 +171,7 @@ public:
 	// Render Object Interface - Collision Detection, Ray Tracing
 	/////////////////////////////////////////////////////////////////////////////
 	virtual bool					Cast_Ray(RayCollisionTestClass & raytest);
+	bool								Add_Ray_Box(int collision_type,Vector3 & min,Vector3 & max);
 	virtual bool					Cast_AABox(AABoxCollisionTestClass & boxtest);
 	virtual bool					Cast_OBBox(OBBoxCollisionTestClass & boxtest);
 	virtual bool					Intersect_AABox(AABoxIntersectionTestClass & boxtest);
@@ -197,6 +201,10 @@ public:
 	virtual const AABoxClass &		Get_Bounding_Box(void) const;
 	virtual void						Get_Obj_Space_Bounding_Sphere(SphereClass & sphere) const;
 	virtual void						Get_Obj_Space_Bounding_Box(AABoxClass & box) const;
+
+	// Reading the bounding box poses blended animations, and posing plays the sounds
+	// embedded in them.  For callers that have no use for the box itself.
+	void									Play_Bounding_Box_Sounds(void);
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Render Object Interface - Decals
@@ -242,11 +250,15 @@ protected:
 	{
 	public:
 		ModelArrayClass(void) : MaxScreenSize(NO_MAX_SCREEN_SIZE), NonPixelCost(0.0f),
-			PixelCostPerArea(0.0f), BenefitFactor(0.0f) {}
+			PixelCostPerArea(0.0f), BenefitFactor(0.0f), DrawnMeshes(0),
+			MeshPolys(0), SkinVertices(0) {}
 		float							MaxScreenSize;		// Maximum screen size for this LOD
 		float							NonPixelCost;		// Cost heuristics of LODS (w/o per-pixel cost)
 		float							PixelCostPerArea;	// PixelCostPerArea * area(normalized) + NonPixelCost = total Cost
 		float							BenefitFactor;		// BenefitFactor * area(normalized) = Benefit
+		int							DrawnMeshes;		// meshes that are not hidden
+		int							MeshPolys;			// their polygons; the cost also counts the boxes
+		int							SkinVertices;		// vertices of the skins among them
 	};
 	
 	// Lod Render Objects, basically one of the LOD Models will be rendered. Typically

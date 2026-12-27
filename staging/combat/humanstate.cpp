@@ -56,6 +56,7 @@
 #include "humanrecoil.h"
 #include "globalsettings.h"
 #include "combatchunkid.h"
+#include "wwphysids.h"
 #include "wwprofile.h"
 #include "surfaceeffects.h"
 #include "crandom.h"
@@ -220,6 +221,7 @@ bool	HumanStateClass::Load( ChunkLoadClass &cload )
 {
 	int human_anim_override_def_id = 0;
 	int human_loiter_collection_def_id = 0;
+	bool loaded = true;
 
 	WWASSERT( HumanPhys == NULL );
 	
@@ -258,10 +260,13 @@ bool	HumanStateClass::Load( ChunkLoadClass &cload )
 					cload.Close_Micro_Chunk();
 				}
 
+				if ( (unsigned)State > HIGHEST_HUMAN_STATE ) loaded = false;
 				WWASSERT( HumanPhys != NULL );
 
 				if ( HumanPhys != NULL ) {
 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&HumanPhys );
+					SaveLoadSystemClass::Expect_Pointer( (void **)&HumanPhys,
+						SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_HUMANPHYS>, true );
 				}
 
 				break;
@@ -282,7 +287,7 @@ bool	HumanStateClass::Load( ChunkLoadClass &cload )
 		Set_Human_Loiter_Collection( human_loiter_collection_def_id );
 	}
 
-	return true;
+	return loaded;
 }
 
 /*
@@ -420,6 +425,12 @@ void	HumanStateClass::Set_State( HumanStateType state, int sub_state )
 		if (CombatManager::I_Am_Server()) {
 			Debug_Say(( "Already in this state\n" ));
 		}
+		return;
+	}
+
+	// A soldier of a refused save may leave his vehicle or stop burning
+	// without a body.
+	if ( HumanPhys == NULL ) {
 		return;
 	}
 
@@ -561,6 +572,7 @@ void	HumanStateClass::Start_Scripted_Animation( const char * anim_name, bool ble
 
 	Set_State( ANIMATION );
 
+	FilmClipKept = false;
 	float blend_time = blend ? 0.2 : 0;
 	AnimControl->Set_Animation( anim_name, blend_time );
 	AnimControl->Set_Mode( looping ? ANIM_MODE_LOOP : ANIM_MODE_ONCE );
@@ -586,6 +598,7 @@ void	HumanStateClass::Stop_Scripted_Animation( void )
 void	HumanStateClass::Force_Animation( const char * anim_name, bool blend )
 {
 	//Debug_Say(( "Forcing Animation to %s\n", anim_name ));
+	FilmClipKept = false;
 	float blend_time = blend ? 0.2 : 0;
 	AnimControl->Set_Animation( anim_name, blend_time );
 	AnimControl->Update( 0 );	// update 
@@ -698,6 +711,16 @@ void	HumanStateClass::Update_Animation( void )
 //		Debug_Say(( "ERROR: updating animation when locked\n" ));
 		return;
 		// if you change your animn when locked, death state may clear a scripted anim
+	}
+
+	// Vita port: standing, or a dip in the ground under the bone's way, does not end the film's clip
+	if ( FilmClipKept && State != LOITER ) {
+		FilmClipKept = Carried && !AnimControl->Is_Complete() &&
+			( State == LAND || State == UPRIGHT || State == AIRBORNE );
+		if ( FilmClipKept && State != LAND ) {
+			Unseen.Set_Mode( ANIM_MODE_LOOP );
+			return;
+		}
 	}
 
 	if (NetworkHoldStyle == 14 && State != DEATH) {
@@ -869,6 +892,10 @@ void	HumanStateClass::Update_Animation( void )
 
 		StringClass anim_name(0,true);
 		anim_name.Format( "S_A_HUMAN.H_A_A0L%d", dir );
+		if ( FilmClipKept ) {
+			Set_Unseen( anim_name );
+			return;
+		}
 		AnimControl->Set_Animation( anim_name, 0.2f );
 		AnimControl->Set_Mode( ANIM_MODE_ONCE );
 
@@ -926,6 +953,30 @@ void	HumanStateClass::Update_Animation( void )
 	} else {
 		Debug_Say(( "Uncoded Human State %d\n", State ));
 		AnimControl->Set_Animation( (const char *)NULL );
+	}
+}
+
+void	HumanStateClass::Set_Unseen( const char * anim_name )
+{
+	StringClass clip(true);
+	AnimControl->Build_Skeleton_Anim_Name( clip, anim_name );
+	Unseen.Set_Animation( (const char *)NULL );	// the same clip again starts from its beginning
+	Unseen.Set_Animation( clip );
+	Unseen.Set_Mode( ANIM_MODE_ONCE );
+}
+
+void	HumanStateClass::Set_Carried( bool carried )
+{
+	Carried = carried;
+	if ( FilmClipKept && !Carried ) {
+		// On his own feet again he shows what the original shows.
+		FilmClipKept = false;
+		if ( Unseen.Get_Mode() == ANIM_MODE_ONCE && Unseen.Peek_Animation() != NULL ) {
+			AnimControl->Set_Animation( Unseen.Get_Animation_Name(), 0.2f );
+			AnimControl->Set_Mode( ANIM_MODE_ONCE, Unseen.Get_Frame() );
+		} else {
+			Update_Animation();
+		}
 	}
 }
 
@@ -988,9 +1039,18 @@ void	HumanStateClass::Update_State( void )
 					if ( new_anim.Get_Length() >= 5 ) {
 						new_anim.Erase( new_anim.Get_Length()-4, 4 );
 					}
-					AnimControl->Set_Animation( new_anim, 0.2f );
-					AnimControl->Set_Mode( ANIM_MODE_ONCE );
-					AnimControl->Update( 0 );	// update 
+					// Vita port: whoever hangs on a film's bone walks only in the film's clip, and an
+					// idle movement in its place shows him gliding along. The end of a remark allows
+					// idle movements again, also in a film. So he has this one unseen: it takes the
+					// same time and random numbers, and the film's clip goes on.
+					FilmClipKept = Carried && ( StateLocked || FilmClipKept ) && !AnimControl->Is_Complete();
+					if ( FilmClipKept ) {
+						Set_Unseen( new_anim );
+					} else {
+						AnimControl->Set_Animation( new_anim, 0.2f );
+						AnimControl->Set_Mode( ANIM_MODE_ONCE );
+						AnimControl->Update( 0 );	// update 
+					}
 				}
 			}
 		} else {
@@ -1002,7 +1062,15 @@ void	HumanStateClass::Update_State( void )
 	}
 
 	// Get out of locked states
-	if ( AnimControl->Is_Complete() ) {	// Time to unlock
+	bool complete = AnimControl->Is_Complete();
+	if ( FilmClipKept ) {
+		complete = Unseen.Is_Complete();
+	} else if ( State == LOITER && StateLocked && AnimControl->Get_Mode() == ANIM_MODE_LOOP ) {
+		// Saved during an unseen one, and that is not in the save: a loop would never end it.
+		StateLocked = false;
+		Set_State( UPRIGHT );
+	}
+	if ( complete ) {	// Time to unlock
 //		if ( StateLocked && State != LOCKED_ANIMATION ) {
 		if ( (StateLocked && State != LOCKED_ANIMATION) || (State == DEATH) ) {
 
@@ -1264,6 +1332,10 @@ void	HumanStateClass::Post_Think( void )
 
 		HumanPhys->Reset_Animation_Move();
 
+	}
+
+	if ( FilmClipKept ) {
+		Unseen.Update( TimeManager::Get_Frame_Seconds() * AnimControl->Get_Anim_Speed_Scale() );
 	}
 }
 

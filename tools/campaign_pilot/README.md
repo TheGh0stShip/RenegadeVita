@@ -1,0 +1,132 @@
+# Campaign pilot
+
+Plays a mission of the unmodified game through ordinary controller input, to
+find out what stops a player. It reads engine state (positions, objectives,
+enemies in sight, the original path solver) and answers with one controller
+sample per frame. It collects useful pickups on
+the way, sidesteps while shooting, holds its fire when a friend is in the line
+of fire, and rides lifts. Where the path grid has a gap it looks for a walkable
+way with the engine's own collision (`explore`). Without `--assist` it never teleports, changes health or grants
+items; it never calls scripts. After a death or a failed mission it
+can press Restart in the original popup (`--restarts N`);
+otherwise a death or a failed mission ends the run and is reported.
+
+    python3 tools/run_campaign_pilot.py M13 --step 33 [--step 16 --step 50] [--survey]
+
+`port/developer/campaign_pilot.h` is the interface: `Campaign_Pilot_Start` with
+the route text after the level is loaded, `Campaign_Pilot_Frame` once per frame
+before input is read, `Campaign_Pilot_Stop` before the level is unloaded.
+`DirectInput::Read` takes the sample through `Renegade_Set_Pad_Source`. Console
+builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
+
+## Assisted runs
+
+`--assist` keeps health, armour and ammunition full and gives all weapons and
+key cards at the start of each mission and after each restart. When a goal
+blocks twice it teleports next to the target, and if that does not help it
+skips the goal. The game refuses a key card the player already holds, and
+scripts wait for the pickup, so within 5 m of a card its key is withheld until
+the card is taken or left behind. Each use is logged as `assist ...`; a teleport marks a place where a player may be stuck. Scripts,
+objectives and damage dealt are never touched. Report assisted and unassisted
+results separately: only an unassisted run shows that a mission can be finished.
+
+## Soldiers who slide
+
+`--slides` compares, on the host, how fast each soldier moves over the ground
+with what his animation shows. More than 10 frames at over 0.5 m/s in a standing
+animation give a line `slide watch: begins` and one with `ends`: the soldier, his
+scripts, his state, the animation and, for someone carried by a film, the
+animation the film gave him. `--slide-trace -1` adds every change of state of
+those a film carries, `--slide-trace ID` of one soldier. Idle movements come at
+random: `--random-start N` begins elsewhere in the random numbers, and
+`--steps 33,50,33` gives uneven frame times. Example, the opening film of M13:
+
+    python3 tools/run_campaign_pilot.py M13 --seconds 44 --slides --slide-trace=-1 --random-start 31677
+
+## Routes
+
+`Mxx.route` holds one goal per line: `verb target [limit=SECONDS] [value=N] # note`.
+A target is an object ID, a preset name or a script name; a name means the
+nearest match. A goal that is not reached within its limit (120 s by default)
+is reported as `goal_blocked` and tried again up to four times: from where it
+started, after clearing the enemies nearby, and by two detours. When hurt it
+collects health and armour close to its way. After that the
+route ends as blocked. While it waits for something, the player goes after
+enemies within 60 m. In a vehicle that stays stuck, the player gets out and walks.
+
+Without help the player stands and shoots at a gun that can reach him while the
+gun loses health and he does not, leaves alone what his weapons cannot break,
+walks through Tiberium without stopping, and fetches ammunition when little is
+left. In a tank the view follows the hull and the stick moves the crosshair, so
+the player turns the tank towards tanks, launchers and fixed guns.
+
+| Verb | Done when |
+| --- | --- |
+| `goto T` | the player stands in the zone, or within `value` metres of the object |
+| `at X Y Z` | the player is within `value` metres of the point |
+| `board T` / `exit` | the player sits in the vehicle / is on foot |
+| `kill T` | the object has no health left or is gone; a building is attacked through its master control terminal |
+| `take T` | the pickup is gone; the player walks onto it and jumps when it lies higher |
+| `jump X Y Z` | as `at` (within 1 m by default); the player turns to the point, runs and jumps, for the top of a crate |
+| `use T` | the action key was pressed on the object |
+| `with T` | the companion is within `value` metres (8); after 10 s the player walks back for them |
+| `escort T` | the zone with ID `value` is gone; until then the player stays beside T and enters the zone once T waits near it |
+| `ride Z` | the lift has carried the player to height Z |
+| `unaided` / `aided` | at once; switches the help off or on in assisted runs, for scenes that need Havoc hurt or disarmed |
+| `keys-not N M` | not a goal: assisted runs start without keys N and M |
+| `grant-key N` | at once; gives key N in assisted runs, for use after a pickup that may have failed |
+| `wait value=S` | S seconds have passed |
+| `until-present T` / `until-gone T` | such an object exists / no longer exists |
+| `until-objective ID` / `until-objective-done ID` | the objective exists / is accomplished |
+
+`--survey` lists every scripted object, zone and spawner with its parameters.
+
+Where a walker gets lost, two questions help to place `at` points:
+
+- `--paths "X,Y,Z;X,Y,Z;..."` asks the path solver for every pair, once without
+  a key card, with card 1, 2 and 3, and with all of them. Each answer is five
+  digits: 1 solved, 2 no sector at the start, 3 none at the goal, 4 no way.
+  The path data of the levels has gaps that can be walked, such as the outside
+  stairs of the ship in M04 and the valley behind the beach in M03.
+- `--floors X0,Y0,X1,Y1,STEP,TOP,BOTTOM` lists the heights a soldier can stand
+  on under a grid. `*` marks a place without room for one.
+
+Two more for companions that stay behind:
+
+- `--walkers NAME` logs every two seconds where soldiers of that preset are,
+  where they want to go, whether they give way to another one, and who is near.
+- `--walk "PRESET;X,Y,Z;X,Y,Z;..."` sends a new soldier to the first point from
+  each of the others, one after the other, 20 seconds each. `*PRESET` repeats
+  the order every second, as some mission scripts do. A path along a waypath can
+  cut the corner of a wall, and a single order then never ends: in M04 from
+  (9.8,-12.9,-9) to (-8.57,-0.72,-9).
+
+The host also logs `death` lines: who died where, and by whose hand.
+
+## Log
+
+Lines start with `A4 campaign pilot: t=GAMETIME pos=X,Y,Z`: `goal_begin`, `goal_done`,
+`goal_blocked`, `objective`, `engage`, `hurt`, `stuck`, `path_failed`, `explore`,
+`trail_lost`, `lift_left`, `no_effect` (shots that hurt nobody, so another place is tried), a
+`status` line every ten seconds, and the reason for the end. `ladder_on` and
+`ladder_done` give the time since the foot of the ladder and the number of
+presses, `lift_moves` and `lift_exit` follow a lift, `go_round` names the wreck
+or vehicle that is being passed.
+
+`killed` with `threat` lines names whoever stood near the player when he died:
+distance, health, reach of the weapon, how much the player could do against it,
+and speed (an enemy vehicle kills whoever it touches at speed). `duel` explains
+every two seconds why a fight has no effect yet: line of sight, aiming error,
+a friend in the way or an empty clip. `dodge` is a step out of a vehicle's way.
+
+`hint "..."` and `message "..."` are the help texts and the captions
+as the player gets them.
+
+`stop seconds=S reason=R` reports each stop longer than 0.2 s, and `pace` sums
+up a mission: seconds walking and standing (waiting for a path, for the
+mission, in a fight, on a ladder, held up by an obstacle, at the goal), number
+of stops, metres, mean speed and the speed that was possible.
+
+`--missions N` goes on through the original score screen into the next missions.
+`Campaign_Pilot_Enter_Level` puts a mission started from the menu into the
+original campaign flow, so that a console session goes on the same way.

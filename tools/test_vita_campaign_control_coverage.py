@@ -26,6 +26,7 @@ CAMPAIGN_FUNCTIONS = (
     'FIRE_WEAPON_PRIMARY', 'FIRE_WEAPON_SECONDARY',
     'ZOOM_IN', 'ZOOM_OUT',
     'FIRST_PERSON_TOGGLE', 'MENU_TOGGLE', 'CYCLE_POG', 'QUICKSAVE',
+    'EVA_MAP_SCREEN', 'EVA_OBJECTIVES_SCREEN',
 )
 SLIDERS = {
     'Input::SLIDER_JOYSTICK_UP', 'Input::SLIDER_JOYSTICK_DOWN',
@@ -104,6 +105,68 @@ class CampaignControlCoverageTests(unittest.TestCase):
         text = (ROOT / 'staging/combat/input.cpp').read_text(encoding='latin-1')
         self.assertRegex(text, r'function_id == INPUT_FUNCTION_FIRE_WEAPON_SECONDARY \) \{\s*'
                          r'Set_Primary_Key_For_Function \( INPUT_FUNCTION_USE_WEAPON, key_id \);')
+
+    def test_select_and_a_direction_opens_an_eva_page(self):
+        run_cpp('evapage', r'''
+        #include "renegade_vita_input_contract.h"
+        #include <assert.h>
+        using namespace RenegadeVitaInput;
+        int main() {
+            const uint32_t SELECT = 1U, UP = 0x10U, DOWN = 0x40U;
+            for (int bits = 0; bits < 16; ++bits) {
+                const bool play = bits & 1, select = bits & 2, up = bits & 4, down = bits & 8;
+                const EvaPageChord page = Eva_Page_Chord(play, select, up, down);
+                assert(page.map == (play && select && up));
+                assert(page.objectives == (play && select && down && !up));
+            }
+            // The consumed direction stays quiet until it is let go, also when
+            // Select goes first, and the press is no tap for the objective.
+            const uint32_t ways[] = {UP, DOWN};
+            for (uint32_t way : ways) {
+                SelectChord chord; SelectTap tap;
+                tap.Sample(false, false, true);
+                assert(chord.Filter(SELECT | way, SELECT, 0U, true) == (SELECT | way));
+                assert(!tap.Sample(true, true, true));
+                chord.Consume(SELECT | way);
+                assert(chord.Filter(way, SELECT, 0U, true) == 0U);
+                assert(!tap.Sample(false, true, true));
+                assert(chord.Filter(0U, SELECT, 0U, true) == 0U);
+                assert(chord.Filter(way, SELECT, 0U, true) == way);
+            }
+        }
+        ''')
+        source = DIRECTINPUT.read_text()
+        self.assertIn('ordinary_gameplay_input && The_Game() != NULL && IS_MISSION,', source)
+        self.assertIn('Set_Button(DIKeyboardButtons, DIK_M, eva_page.map);', source)
+        self.assertIn('Set_Button(DIKeyboardButtons, DIK_O, eva_page.objectives);', source)
+        self.assertIn('if (server_info_chord || eva_page.map) consumed |= SCE_CTRL_UP;', source)
+        self.assertIn('if (eva_page.objectives) consumed |= SCE_CTRL_DOWN;', source)
+
+    def test_each_eva_key_opens_its_own_page(self):
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        start = runtime.index("void A31_Vita_Request_Eva_Page(bool map)")
+        request = runtime[start:runtime.index("\n}", start) + 2]
+        header = (ROOT / "staging/commando/dlgevaencyclopedia.h").read_text(encoding="latin1")
+        tabs = re.search(r"typedef enum\s*\{[^}]*TAB_OBJECTIVES[^}]*\}\s*TAB_ID;", header)[0]
+        program = """#include <cassert>
+class EVAEncyclopediaMenuClass { public: """ + tabs + """ };
+static int g_gameplay_pause_page = -1; static bool g_gameplay_pause_requested = false;
+""" + request + """
+int main() {
+    A31_Vita_Request_Eva_Page(true);
+    assert(g_gameplay_pause_requested && g_gameplay_pause_page == EVAEncyclopediaMenuClass::TAB_MAP);
+    g_gameplay_pause_requested = false;
+    A31_Vita_Request_Eva_Page(false);
+    assert(g_gameplay_pause_requested && g_gameplay_pause_page == EVAEncyclopediaMenuClass::TAB_OBJECTIVES);
+}"""
+        with tempfile.TemporaryDirectory() as folder:
+            source, binary = Path(folder) / "page.cpp", Path(folder) / "page"
+            source.write_text(program)
+            subprocess.run(["g++", "-std=gnu++17", str(source), "-o", str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+        # The boundary hands over the state of the map key, not of the other.
+        boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
+        self.assertIn("const bool map = Input::Get_State(INPUT_FUNCTION_EVA_MAP_SCREEN);", boundary)
 
     def test_crouch_latch_keeps_hold_and_adds_solo_tap_toggle(self):
         source = r'''

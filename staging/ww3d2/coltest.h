@@ -120,6 +120,19 @@ inline CollisionTestClass::CollisionTestClass(const CollisionTestClass & that) :
 // pointer to a CollisionStruct for the result
 //
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+** Shorter ways through the ray casts that give the same answer. They are chosen once at the start,
+** see port/platform/renegade_ray_options.h.
+*/
+enum
+{
+	RAY_OPTION_SIGHT_ENDS	= 0x01,		// a sight check is settled by a wall in front of its target
+	RAY_OPTION_LAMP_ENDS		= 0x02,		// a lamp is covered by the first thing in front of it
+	RAY_OPTION_WHEEL_RAYS	= 0x04,		// a wheel update collects no region, its rays never use one
+	RAY_OPTIONS_ALL			= 0x07,
+};
+extern unsigned int g_renegade_ray_options;
+
 class RayCollisionTestClass : public CollisionTestClass
 {
 public:
@@ -131,12 +144,46 @@ public:
 	bool Cull(const AABoxClass & box);
 	bool Cast_To_Triangle(const TriClass & tri);
 
+	/*
+	** Some callers only ask whether the way is free. For them any hit before EnoughBelow
+	** settles the answer, and the nearest hit is then not known. 0 always finds the nearest.
+	*/
+	bool Is_Enough(void) const				{ return Result->Fraction < EnoughBelow; }
+
+	/*
+	** Where the ray enters a box, as a fraction of its length and less an allowance of two
+	** centimetres. 1 when it misses the box, 0 when it starts in the box or next to it.
+	*/
+	float Entry_Fraction(const Vector3 & min,const Vector3 & max) const;
+
+	/*
+	** The same culling for volumes that hold the tested triangles themselves. A triangle
+	** only counts when it is hit before Result->Fraction, so the part of the ray behind the
+	** nearest hit so far cannot change the result.
+	*/
+	bool Cull_Geometry(const Vector3 & min,const Vector3 & max);
+	bool Cull_Geometry(const Vector3 & center,float radius) const;
+
+	/*
+	** The answer of Cull for a box, with the separating axes first.
+	*/
+	bool Cull_Box(const AABoxClass & box) const	{ return Cull_Whole_Ray(box.Center,box.Extent); }
+
 public:
 
 	LineSegClass 		Ray;
 	bool IgnoreTranslucentMeshes;
+	float					EnoughBelow;
 
 private:
+
+	float Useful_Fraction(void) const;
+	bool Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const;
+	static bool Separated(float offset,float extent,float move);
+
+	float					UsefulFor;			// the Result->Fraction that UsefulMove was made for
+	bool					UsefulWhole;
+	Vector3				UsefulMove;
 	
 	// not implemented
 	RayCollisionTestClass(const RayCollisionTestClass &);
@@ -148,14 +195,18 @@ private:
 inline RayCollisionTestClass::RayCollisionTestClass(const LineSegClass & ray,CastResultStruct * res,int collision_type,bool ignore_translucent_meshes) :
 	CollisionTestClass(res,collision_type),
 	Ray(ray),
-	IgnoreTranslucentMeshes(ignore_translucent_meshes)
+	IgnoreTranslucentMeshes(ignore_translucent_meshes),
+	EnoughBelow(0.0f),
+	UsefulFor(-1.0f)
 {
 }
 
 inline RayCollisionTestClass::RayCollisionTestClass(const RayCollisionTestClass & raytest,const Matrix3D & tm) :
 	CollisionTestClass(raytest),
 	Ray(raytest.Ray,tm),
-	IgnoreTranslucentMeshes(raytest.IgnoreTranslucentMeshes)
+	IgnoreTranslucentMeshes(raytest.IgnoreTranslucentMeshes),
+	EnoughBelow(raytest.EnoughBelow),
+	UsefulFor(-1.0f)
 {
 }
 		
@@ -167,6 +218,115 @@ inline bool RayCollisionTestClass::Cull(const Vector3 & min,const Vector3 & max)
 inline bool RayCollisionTestClass::Cull(const AABoxClass & box) 
 { 
 	return (CollisionMath::Overlap_Test(box,Ray) == CollisionMath::POS);
+}
+
+inline float RayCollisionTestClass::Useful_Fraction(void) const
+{
+	/*
+	** The allowance is far above the rounding of an intersection: 2 cm and a thousandth of
+	** the ray.
+	*/
+	float length = Ray.Get_Length();
+	if (Result->Fraction >= 1.0f || !(length > 0.0f)) return 1.0f;
+	return WWMath::Min(Result->Fraction + 0.001f + 0.02f / length,1.0f);
+}
+
+inline bool RayCollisionTestClass::Separated(float offset,float extent,float move)
+{
+	return (offset > 0) ?	(offset > extent - WWMath::Min(move,0.0f)) :
+									(-offset > extent + WWMath::Max(move,0.0f));
+}
+
+/*
+** CollisionMath::Overlap_Test for a box and a line, with the separating axes first: the end
+** points only matter once an axis separates. Every expression is the original one, so the
+** answer is too.
+*/
+inline bool RayCollisionTestClass::Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const
+{
+	const Vector3 & move = Ray.Get_DP();
+	const Vector3 & dir = Ray.Get_Dir();
+	Vector3 offset = Ray.Get_P0() - center;
+
+	if (	!Separated(offset.X,extent.X,move.X) &&
+			!Separated(offset.Y,extent.Y,move.Y) &&
+			!Separated(offset.Z,extent.Z,move.Z) &&
+			!(WWMath::Fabs(dir.Y*offset.Z - dir.Z*offset.Y) > WWMath::Fabs(dir.Z*extent.Y) + WWMath::Fabs(dir.Y*extent.Z)) &&
+			!(WWMath::Fabs(dir.Z*offset.X - dir.X*offset.Z) > WWMath::Fabs(dir.Z*extent.X) + WWMath::Fabs(dir.X*extent.Z)) &&
+			!(WWMath::Fabs(dir.X*offset.Y - dir.Y*offset.X) > WWMath::Fabs(dir.Y*extent.X) + WWMath::Fabs(dir.X*extent.Y))	)
+	{
+		return false;
+	}
+
+	if (	WWMath::Fabs(offset.X) <= extent.X && WWMath::Fabs(offset.Y) <= extent.Y &&
+			WWMath::Fabs(offset.Z) <= extent.Z	)
+	{
+		return false;
+	}
+	offset = Ray.Get_P1() - center;
+	return !(	WWMath::Fabs(offset.X) <= extent.X && WWMath::Fabs(offset.Y) <= extent.Y &&
+					WWMath::Fabs(offset.Z) <= extent.Z	);
+}
+
+inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & min,const Vector3 & max) 
+{ 
+	if (UsefulFor != Result->Fraction) {
+		float fraction = Useful_Fraction();
+		UsefulFor = Result->Fraction;
+		UsefulWhole = (fraction >= 1.0f);
+		UsefulMove = Ray.Get_DP();
+		if (!UsefulWhole) UsefulMove *= fraction;
+	}
+	const Vector3 center = (max + min) * 0.5f;
+	const Vector3 extent = (max - min) * 0.5f;
+
+	/*
+	** A triangle also accepts points a little outside its edges, the more the shorter the
+	** edge. Its box does not hold those points. The original keeps such a box when the ray
+	** touches it anywhere, so the part of the ray up to the hit has to miss it clearly.
+	*/
+	if (!UsefulWhole) {
+		const float margin = 0.02f;
+		const Vector3 offset = Ray.Get_P0() - center;
+		if (	Separated(offset.X,extent.X + margin,UsefulMove.X) ||
+				Separated(offset.Y,extent.Y + margin,UsefulMove.Y) ||
+				Separated(offset.Z,extent.Z + margin,UsefulMove.Z)	)
+		{
+			return true;
+		}
+	}
+	return Cull_Whole_Ray(center,extent);
+}
+
+inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & center,float radius) const
+{ 
+	Vector3 offset = center - Ray.Get_P0();
+	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Ray.Get_Length() * Useful_Fraction());
+	offset -= along * Ray.Get_Dir();
+	return offset.Length2() > radius * radius;
+}
+
+inline float RayCollisionTestClass::Entry_Fraction(const Vector3 & min,const Vector3 & max) const
+{
+	float length = Ray.Get_Length();
+	if (!(length > 0.0f)) return 0.0f;
+	float enter = 0.0f;
+	float leave = 1.0f;
+	for (int axis=0; axis<3; axis++) {
+		float start = Ray.Get_P0()[axis];
+		float move = Ray.Get_DP()[axis];
+		if (WWMath::Fabs(move) < 0.001f) {
+			// along the box: only the axes that move can tell
+			if (start < min[axis] - 0.01f || start > max[axis] + 0.01f) return 1.0f;
+		} else {
+			float t0 = (min[axis] - start) / move;
+			float t1 = (max[axis] - start) / move;
+			enter = WWMath::Max(enter,WWMath::Min(t0,t1));
+			leave = WWMath::Min(leave,WWMath::Max(t0,t1));
+		}
+	}
+	if (enter > leave) return 1.0f;
+	return WWMath::Max(enter - 0.001f - 0.02f / length,0.0f);
 }
 
 inline bool RayCollisionTestClass::Cast_To_Triangle(const TriClass & tri) 

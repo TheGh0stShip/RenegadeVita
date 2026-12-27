@@ -1,0 +1,163 @@
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -586,6 +586,8 @@
+ 
+ 	// Iterate over all rays...
+ 	spawncountfraction = 0.0f;
++	{
++	WWPROFILE("Weather Rays");
+ 	rayptr = RayHead;
+ 	while (rayptr != NULL) {
+ 
+@@ -648,6 +650,8 @@
+ 			CastResultStruct			  rayresult;
+ 			PhysRayCollisionTestClass raytest (raycast, &rayresult, TERRAIN_ONLY_COLLISION_GROUP, COLLISION_TYPE_PROJECTILE);
+ 
++			// The ray begins above the level and ends below it: what lies on top comes first.
++			raytest.NearestFirst = true;
+ 			Scene->Cast_Ray (raytest);
+ 			raycast.Compute_Point (raytest.Result->Fraction, &(rayptr->EndPosition));
+ 			if (raytest.Result->Fraction < 1.0f) {
+@@ -687,12 +691,14 @@
+ 		// Next ray.
+ 		rayptr = rayptr->Next;
+ 	}
++	}
+ 
+ 	// Now iterate over rayupdatecount rays and randomize them so that the ray 'pattern' is
+ 	// not discernable to the user (because it is constantly changing) and also to take
+ 	// account of the new particle velocity.
+ 	if (RayUpdatePtr != NULL) {
+ 
++		WWPROFILE("Weather Rays");
+ 		for (unsigned r = 0; r < rayupdatecount; r++) {
+ 
+ 			// NOTE: Only need to randomize those rays that have not just been relocated inside the emitter.
+@@ -714,6 +720,7 @@
+ 					CastResultStruct			  rayresult;
+ 					PhysRayCollisionTestClass raytest (raycast, &rayresult, TERRAIN_ONLY_COLLISION_GROUP, COLLISION_TYPE_PROJECTILE);
+ 
++					raytest.NearestFirst = true;
+ 					Scene->Cast_Ray (raytest);
+ 					raycast.Compute_Point (raytest.Result->Fraction, &(RayUpdatePtr->EndPosition));
+ 					if (raytest.Result->Fraction < 1.0f) {
+@@ -754,6 +761,8 @@
+ 
+ 	// Iterate over all particles...
+ 	time = WW3D::Get_Frame_Time() * 0.001f;
++	{
++	WWPROFILE("Weather Drops");
+ 	particleptr = ParticleHead;
+ 	while (particleptr != NULL) {
+ 
+@@ -805,6 +814,7 @@
+ 
+ 		particleptr = nextparticleptr;
+ 	}
++	}
+ 
+ 
+ 	// Spawn any new particles that need to be spawned on this update.
+--- a/ww3d2/coltest.h
++++ b/ww3d2/coltest.h
+@@ -164,6 +164,11 @@
+ 	bool Cull_Geometry(const Vector3 & min,const Vector3 & max);
+ 	bool Cull_Geometry(const Vector3 & center,float radius) const;
+ 
++	/*
++	** The answer of Cull for a box, with the separating axes first.
++	*/
++	bool Cull_Box(const AABoxClass & box) const	{ return Cull_Whole_Ray(box.Center,box.Extent); }
++
+ public:
+ 
+ 	LineSegClass 		Ray;
+--- a/wwphys/physaabtreecull.cpp
++++ b/wwphys/physaabtreecull.cpp
+@@ -94,6 +94,19 @@
+ }
+ 
+ 
++/*
++** Whether the ray reaches the first box before the second. Only the order of the search
++** depends on it.
++*/
++static inline bool Is_Nearer(const AABoxClass & first,const AABoxClass & second,const Vector3 & dir)
++{
++	const Vector3 center = first.Center - second.Center;
++	const Vector3 extent = first.Extent - second.Extent;
++	return Vector3::Dot_Product(center,dir) < WWMath::Fabs(dir.X)*extent.X +
++				WWMath::Fabs(dir.Y)*extent.Y + WWMath::Fabs(dir.Z)*extent.Z;
++}
++
++
+ bool PhysAABTreeCullClass::Cast_Ray_Recursive
+ (
+ 	AABTreeNodeClass *				node,
+@@ -104,7 +117,7 @@
+ 	** Cull the collision test against the bounding volume of this node
+ 	** If it is culled, stop descending the tree.
+ 	*/
+-	if (raytest.Cull(node->Box)) {
++	if (raytest.NearestFirst ? raytest.Cull_Box(node->Box) : raytest.Cull(node->Box)) {
+ 		return false;
+ 	}
+ 
+@@ -126,6 +139,29 @@
+ 	}
+ 
+ 	/*
++	** The original searches the back first and keeps the first of several hits at the same
++	** distance. When the front comes first here, a hit of the back at the same distance still
++	** has to win: the back is searched up to the next larger fraction.
++	*/
++	if (	raytest.NearestFirst && node->Back && node->Front &&
++			Is_Nearer(node->Front->Box,node->Back->Box,raytest.Ray.Get_Dir())	)
++	{
++		const float before = raytest.Result->Fraction;
++		res = res | Cast_Ray_Recursive(node->Front,raytest);
++		const float nearest = raytest.Result->Fraction;
++		if (nearest < before) {
++			const float limit = nextafterf(nearest,1.0f);
++			raytest.Result->Fraction = limit;
++			res = res | Cast_Ray_Recursive(node->Back,raytest);
++			if (raytest.Result->Fraction == limit) {
++				raytest.Result->Fraction = nearest;
++			}
++			return res;
++		}
++		return res | Cast_Ray_Recursive(node->Back,raytest);
++	}
++
++	/*
+ 	** If it wasn't culled, collision test on to the children
+ 	*/
+ 	if (node->Back) {
+--- a/wwphys/physcoltest.h
++++ b/wwphys/physcoltest.h
+@@ -69,7 +69,8 @@
+ 		CollidedPhysObj(NULL),
+ 		CollisionGroup(group),
+ 		CheckStaticObjs(true),
+-		CheckDynamicObjs(true)
++		CheckDynamicObjs(true),
++		NearestFirst(false)
+ 	{
+ 	}
+ 
+@@ -78,6 +79,15 @@
+ 	bool				CheckStaticObjs;
+ 	bool				CheckDynamicObjs;
+ 
++	/*
++	** Search the static objects from the start of the ray on. Distance, normal and object
++	** are those of the original order; a long ray that hits early leaves out most of the
++	** geometry behind the hit. Only for rays that start clear of every object: a box round
++	** the start (StartBad) ends the original search, so there its order decides the answer.
++	** SurfaceType can differ when a box is hit, because boxes do not set it.
++	*/
++	bool				NearestFirst;
++
+ private:
+ 
+ 	// not implemented:

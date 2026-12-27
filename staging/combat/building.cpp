@@ -496,7 +496,7 @@ BuildingGameObj::Load (ChunkLoadClass &cload)
 	}
 
 	// Fix player_type (legacy)
-	Set_Player_Type( Get_Definition().DefaultPlayerType );
+	if ( Has_Definition() ) Set_Player_Type( Get_Definition().DefaultPlayerType );
 
 	//
 	//	Hack to get legacy code to work...

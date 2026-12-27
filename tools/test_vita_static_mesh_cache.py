@@ -63,6 +63,37 @@ class StaticMeshCacheTests(unittest.TestCase):
                             '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
 
+    def test_loading_preparation_reads_the_upload_result(self):
+        source = RENDERER.read_text()
+        prebuild = source[source.index('StaticMeshPrebuildResult Prebuild_Static_Mesh('):]
+        prebuild = prebuild[prebuild.index('Upload_Static_Mesh_Entry(') - 60:]
+        body = prebuild[prebuild.index('\tconst StaticMeshUploadResult'):prebuild.index('\tentry->built_frame')]
+        header = (ROOT / 'port/renderer/vita/ww3d_vita_static_mesh_cache.h').read_text()
+        enum = header[header.index('enum StaticMeshUploadResult {'):]
+        enum = enum[:enum.index('};') + 2]
+        program = '#include <cassert>\n#include <cstdint>\n' + enum + """
+enum StaticMeshPrebuildResult { STATIC_MESH_PREBUILD_SKIPPED, STATIC_MESH_PREBUILD_BUILT, STATIC_MESH_PREBUILD_BUDGET_FULL };
+enum { STATIC_MESH_ENTRY_READY = 7 };
+struct Entry { int state = 0; bool live = true; } one, *entry = &one;
+struct { void Remove(Entry &e) { e.live = false; } void Set_State(Entry &e, int s) { e.state = s; } } g_static_mesh_cache;
+StaticMeshUploadResult next;
+StaticMeshUploadResult Upload_Static_Mesh_Entry(Entry &, uint32_t) { return next; }
+StaticMeshPrebuildResult Run(StaticMeshUploadResult result) {
+    const uint32_t frame = 0; one = Entry(); next = result;
+""" + body + """
+    return STATIC_MESH_PREBUILD_BUILT; }
+int main() {
+    assert(Run(STATIC_MESH_UPLOAD_OK) == STATIC_MESH_PREBUILD_BUILT && one.live && one.state == STATIC_MESH_ENTRY_READY);
+    assert(Run(STATIC_MESH_UPLOAD_OVERSIZE) == STATIC_MESH_PREBUILD_SKIPPED && !one.live && one.state == 0);
+    assert(Run(STATIC_MESH_UPLOAD_FAILED) == STATIC_MESH_PREBUILD_BUDGET_FULL && !one.live && one.state == 0);
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / 'prebuild'
+            subprocess.run(['g++', '-std=c++17', '-Wall', '-Werror', '-x', 'c++', '-', '-o', str(binary)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_lookup_wiring_and_thrash_telemetry(self):
         source = RENDERER.read_text()
         submit = source[source.index('bool Submit_Static_Mesh_Cache('):]
@@ -110,6 +141,37 @@ class StaticMeshCacheTests(unittest.TestCase):
         free = mesh[mesh.index('void MeshClass::Free(void)'):]
         self.assertLess(free.index('Forget_Static_Mesh_User_Lighting'),
                         free.index('REF_PTR_RELEASE(Model);'))
+
+    def test_lit_streams_leave_with_their_mesh(self):
+        # Nothing looks an instance entry up again after its mesh is gone, so
+        # every way out of the key (model, lighting array, mesh) drops it.
+        mesh = (ROOT / 'staging/ww3d2/mesh.cpp').read_text(errors='replace')
+        call = 'RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);'
+        self.assertEqual(mesh.count(call), 4)
+        for start, change in (
+                ('MeshClass & MeshClass::operator = (const MeshClass & that)', 'REF_PTR_SET(Model,that.Model);'),
+                ('void MeshClass::Free(void)', 'REF_PTR_RELEASE(Model);'),
+                ('void MeshClass::Make_Unique()', 'REF_PTR_SET(Model,newmesh);'),
+                ('unsigned int * MeshClass::Get_User_Lighting_Array(bool alloc)', 'UserLighting = new')):
+            body = mesh[mesh.index(start):]
+            body = body[:body.index('\n}\n')]
+            self.assertEqual(body.count(call), 1, start)
+            self.assertLess(body.index(call), body.index(change), start)
+        self.assertEqual(mesh.count('REF_PTR_SET(Model,'), 3)  # the copy constructor has no entry yet
+        source = RENDERER.read_text()
+        forget = source[source.index('void Forget_Static_Mesh_Instance('):]
+        forget = forget[:forget.index('\n}\n')]
+        self.assertIn('if (model == NULL || g_static_mesh_cache.Live() == 0U) return;', forget)
+        # Queued replays name the buffers; draw them before the release.
+        self.assertLess(forget.index('Opaque_Sort_Barrier();'),
+                        forget.index('g_static_mesh_cache.Forget_Instance(model, user_lighting, instance);'))
+
+    def test_resident_bytes_survive_a_statistics_reset(self):
+        source = RENDERER.read_text()
+        reset = source[source.index('void Reset_Statistics()'):]
+        reset = reset[:reset.index('\n}\n')]
+        for field in ('texture_resident', 'texture_bytes_resident'):
+            self.assertIn('g_statistics.%s = before.%s;' % (field, field), reset)
 
     def test_array_and_immediate_layout_transitions_repatch(self):
         source = RENDERER.read_text()

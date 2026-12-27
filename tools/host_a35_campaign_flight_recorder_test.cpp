@@ -67,6 +67,7 @@ int main()
 		"load-only worker observation serialized")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 1U &&
 		contents.find("candidate-A") != std::string::npos, "first event")) return 1;
+	// Loading writes all four files. What play writes is in host_a35_flight_background_test.cpp.
 	A31FrameTelemetry frame = {};
 	A35CampaignFlightRenderState render = {};
 	A35CampaignFlightAudioState audio = {};
@@ -75,12 +76,12 @@ int main()
 		A35_Campaign_Flight_Record_Frame(frame, render, audio);
 	}
 	A35_Campaign_Flight_Record_Event("mission", "sam", 2U, 2U, "alive");
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "append checkpoint")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "append checkpoint")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 2U,
 		"event append")) return 1;
 	if (!Check(Read_File(frames, contents) && Line_Count(contents) == 3U,
 		"frame append")) return 1;
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint") &&
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process") &&
 		Read_File(frames, contents) && Line_Count(contents) == 3U,
 		"empty checkpoint")) return 1;
 	A35_Campaign_Flight_Record_Log_Line("owner line\n", 11U);
@@ -88,14 +89,14 @@ int main()
 		A35_Campaign_Flight_Record_Log_Line("worker line\n", 12U);
 	});
 	worker.join();
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint") &&
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process") &&
 		Read_File(log_tail, contents) &&
 		contents.find("owner line") != std::string::npos &&
 		contents.find("worker line") == std::string::npos,
 		"owner-only flight log")) return 1;
 
 	A35_Campaign_Flight_Reset("candidate-B", directory, "", "M13.mix", "M13.mix");
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "candidate replacement")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "candidate replacement")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 1U &&
 		contents.find("candidate-B") != std::string::npos &&
 		contents.find("candidate-A") == std::string::npos,
@@ -112,7 +113,7 @@ int main()
 	for (unsigned index = 0U; index < 769U; ++index) {
 		A35_Campaign_Flight_Record_Event("mission", "sam", index, index, "event");
 	}
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "event ring rollover")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "event ring rollover")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 768U &&
 		contents.find("candidate-B") != std::string::npos,
 		"bounded event snapshot")) return 1;
@@ -122,7 +123,7 @@ int main()
 	const uint64_t first_instance = A35_Campaign_Flight_Allocate_Conversation_Instance();
 	A35_Campaign_Flight_Reset("conversation-off", directory, "", "M13.mix", "M13.mix");
 	A35_Campaign_Flight_Conversation_Transition(false, first_instance, 1, 7, 0, 100, 0.0F, 0);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "disabled conversation flush")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "disabled conversation flush")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 1U &&
 		contents.find("remark_scheduled") == std::string::npos,
 		"conversation collection is disabled by default")) return 1;
@@ -144,7 +145,7 @@ int main()
 	producer_one.join();
 	producer_two.join();
 	A35_Campaign_Flight_Conversation_Transition(true, second_instance, 1, 7, 64, 0, 0.0F, 3);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "concurrent conversation flush")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "concurrent conversation flush")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 130U &&
 		contents.find("queue_overflow") != std::string::npos &&
 		contents.find("unretained=1") != std::string::npos &&
@@ -153,14 +154,14 @@ int main()
 		contents.find("event_sequence") != std::string::npos,
 		"concurrent producers retain128 transitions and report overflow")) return 1;
 	A35_Campaign_Flight_Conversation_Transition(true, second_instance, 1, 7, 64, 0, 0.0F, 3);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "completion after drain")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "completion after drain")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 131U &&
 		contents.find("owner_finished") != std::string::npos &&
 		contents.find("reason=3") != std::string::npos,
 		"completion reason retained after queue drain")) return 1;
 	for (uint32_t outcome = 0U; outcome < 5U; ++outcome)
 		A35_Campaign_Flight_Conversation_Monitor(outcome, second_instance, 1, 7, 100, 0, 3);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "monitor outcomes flush")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "monitor outcomes flush")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 135U &&
 		contents.find("monitor_inserted") != std::string::npos &&
 		contents.find("monitor_present") != std::string::npos &&
@@ -168,13 +169,13 @@ int main()
 		contents.find("observer_call_attempted") != std::string::npos,
 		"four monitor outcomes retained and invalid kind ignored")) return 1;
 	A35_Campaign_Flight_Observer_Timer_Miss(100, 9, -1);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "timer miss flush")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "timer miss flush")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 136U &&
 		contents.find("observer_absent_at_expiry") != std::string::npos &&
 		contents.find("object_id=100 observer_id=9 timer_id=-1") != std::string::npos,
 		"timer miss retains numeric identity")) return 1;
 	A35_Campaign_Flight_Action_Observer_Miss(100, 9, -1, 3);
-	if (!Check(A35_Campaign_Flight_Flush("checkpoint"), "action miss flush")) return 1;
+	if (!Check(A35_Campaign_Flight_Flush("level-load-post-process"), "action miss flush")) return 1;
 	if (!Check(Read_File(events, contents) && Line_Count(contents) == 137U &&
 		contents.find("observer_absent_at_completion") != std::string::npos &&
 		contents.find("object_id=100 observer_id=9 action_id=-1 reason=3") != std::string::npos,

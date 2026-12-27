@@ -126,6 +126,30 @@ void
 ControlsListTabClass::On_Init_Dialog (void)
 {
 	Load_Key_Mappings ();
+#if defined(RENEGADE_VITA_PORT)
+	//
+	//	The name of a button is longer than that of a key. Use the free space
+	// around the two columns, which are 40 dialog units wide.
+	//
+	for (int index = 0; index < PrimaryCtrlIDList.Count (); index ++) {
+		DialogControlClass *control = Get_Dlg_Item (PrimaryCtrlIDList[index]);
+		if (control != NULL) {
+			RectClass rect = control->Get_Window_Rect ();
+			const float unit = rect.Width () / 40.0F;
+			rect.Left -= int(2 * unit);
+			rect.Right += int(24 * unit);
+			control->Set_Window_Rect (rect);
+		}
+		control = Get_Dlg_Item (SecondaryCtrlIDList[index]);
+		if (control != NULL) {
+			RectClass rect = control->Get_Window_Rect ();
+			const float unit = rect.Width () / 40.0F;
+			rect.Left += int(8 * unit);
+			rect.Right += int(7 * unit);
+			control->Set_Window_Rect (rect);
+		}
+	}
+#endif
 
 	ChildDialogClass::On_Init_Dialog ();
 	return ;

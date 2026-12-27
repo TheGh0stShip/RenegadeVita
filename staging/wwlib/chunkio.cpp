@@ -110,7 +110,10 @@ ChunkSaveClass::ChunkSaveClass(FileClass * file) :
 	StackIndex(0),
 	InMicroChunk(false),
 	MicroChunkPosition(0),
-	Error(false)
+	Error(false),
+	FileFailed(false),
+	WindowPosition(0),
+	WindowUsed(0)
 {
 	memset(PositionStack,0,sizeof(PositionStack));
 	memset(HeaderStack,0,sizeof(HeaderStack));
@@ -119,6 +122,70 @@ ChunkSaveClass::ChunkSaveClass(FileClass * file) :
 #endif
 
 	memset(&MCHeader,0,sizeof(MCHeader));
+}
+
+
+// The file stands at WindowPosition as long as bytes wait in the window. Once it
+// has refused bytes no position is valid any more, and it gets nothing else.
+inline int ChunkSaveClass::Position(void)
+{
+	return WindowUsed != 0 ? WindowPosition + (int)WindowUsed : File->Seek(0);
+}
+
+inline bool ChunkSaveClass::Append(const void * buf, uint32 nbytes)
+{
+	if (WindowUsed == 0 || nbytes > sizeof(Window) - WindowUsed) return Append_To_Empty_Window(buf,nbytes);
+
+	// Numbers, flags and places are most of a save.
+	uint8 * end = Window + WindowUsed;
+	switch (nbytes) {
+		case 1: memcpy(end,buf,1); break;
+		case 4: memcpy(end,buf,4); break;
+		case 12: memcpy(end,buf,12); break;
+		default: memcpy(end,buf,nbytes); break;
+	}
+	WindowUsed += nbytes;
+	return true;
+}
+
+// Append never divides a header, so it waits in the window whole or not at all.
+inline bool ChunkSaveClass::Complete_Header(int position, const void * header, uint32 nbytes)
+{
+	if (WindowUsed == 0 || position < WindowPosition) return Complete_Header_In_File(position,header,nbytes);
+	memcpy(Window + (position - WindowPosition),header,nbytes);
+	return true;
+}
+
+bool ChunkSaveClass::Append_To_Empty_Window(const void * buf, uint32 nbytes)
+{
+	if (!Flush_Window()) return false;
+	if (nbytes > sizeof(Window)) {
+		FileFailed = File->Write(buf,nbytes) != (int)nbytes;
+	} else if (nbytes != 0) {
+		WindowPosition = File->Seek(0);
+		memcpy(Window,buf,nbytes);
+		WindowUsed = nbytes;
+	}
+	return !FileFailed;
+}
+
+bool ChunkSaveClass::Complete_Header_In_File(int position, const void * header, uint32 nbytes)
+{
+	if (FileFailed) return false;
+	const int end = WindowUsed != 0 ? WindowPosition : File->Seek(0);
+	File->Seek(position,SEEK_SET);
+	FileFailed = File->Write(header,nbytes) != (int)nbytes;
+	if (FileFailed) WindowUsed = 0;
+	File->Seek(end,SEEK_SET);
+	return !FileFailed;
+}
+
+bool ChunkSaveClass::Flush_Window(void)
+{
+	const int bytes = (int)WindowUsed;
+	WindowUsed = 0;
+	if (bytes != 0 && !FileFailed) FileFailed = File->Write(Window,bytes) != bytes;
+	return !FileFailed;
 }
 
 
@@ -149,14 +216,14 @@ bool ChunkSaveClass::Begin_Chunk(uint32 id)
 	// for the call to End_Chunk.
 	chunkh.Set_Type(id);
 	chunkh.Set_Size(0);
-	filepos = File->Seek(0); 
+	filepos = Position();
 	
 	PositionStack[StackIndex] = filepos;
 	HeaderStack[StackIndex] = chunkh;	
 	StackIndex++;
 	
 	// write a temporary chunk header (size = 0)
-	if (File->Write(&chunkh,sizeof(chunkh)) != sizeof(chunkh)) {
+	if (!Append(&chunkh,sizeof(chunkh))) {
 		Error = true;
 		return false;
 	}
@@ -181,17 +248,13 @@ bool ChunkSaveClass::End_Chunk(void)
 	// If the user didn't close his micro chunks bad things are gonna happen
 	assert(!InMicroChunk);
 
-	// Save the current position
-	int curpos = File->Seek(0);
-
 	// Pop the position and chunk header off the stacks
 	StackIndex--;
 	int chunkpos = PositionStack[StackIndex];
 	ChunkHeader chunkh = HeaderStack[StackIndex];
 	
 	// write the completed header
-	File->Seek(chunkpos,SEEK_SET);
-	if (File->Write(&chunkh,sizeof(chunkh)) != sizeof(chunkh)) {
+	if (!Complete_Header(chunkpos,&chunkh,sizeof(chunkh))) {
 		Error = true;
 		return false;
 	}
@@ -199,10 +262,9 @@ bool ChunkSaveClass::End_Chunk(void)
 	// Add the total bytes written to any encompasing chunk
 	if (StackIndex != 0) {
 		HeaderStack[StackIndex-1].Add_Size(chunkh.Get_Size() + sizeof(chunkh));
+	} else if (!Flush_Window()) {
+		Error = true;
 	}
-	
-	// Go back to the end of the file
-	File->Seek(curpos,SEEK_SET);
 
 	return !Error;
 }
@@ -235,7 +297,7 @@ bool ChunkSaveClass::Begin_Micro_Chunk(uint32 id)
 	// for the call to End_Micro_Chunk.
 	MCHeader.Set_Type(id);
 	MCHeader.Set_Size(0);
-	MicroChunkPosition = File->Seek(0); 
+	MicroChunkPosition = Position();
 	
 	// Write a temporary chunk header 
 	// NOTE: I'm calling the ChunkSaveClass::Write method so that the bytes for
@@ -266,18 +328,12 @@ bool ChunkSaveClass::End_Micro_Chunk(void)
 {
 	assert(InMicroChunk);
 	
-	// Save the current position
-	int curpos = File->Seek(0);
-
-	// Seek back and write the micro chunk header
-	File->Seek(MicroChunkPosition,SEEK_SET);
-	if (File->Write(&MCHeader,sizeof(MCHeader)) != sizeof(MCHeader)) {
+	// Complete the micro chunk header
+	if (!Complete_Header(MicroChunkPosition,&MCHeader,sizeof(MCHeader))) {
 		Error = true;
 		return false;
 	}
 
-	// Go back to the end of the file
-	File->Seek(curpos,SEEK_SET);
 	InMicroChunk = false;
 	return !Error;
 }
@@ -303,7 +359,7 @@ uint32 ChunkSaveClass::Write(const void * buf, uint32 nbytes)
 	assert(StackIndex > 0);
 
 	// write the bytes into the file
-	if (File->Write(buf,nbytes) != (int)nbytes) {
+	if (!Append(buf,nbytes)) {
 		Error = true;
 		return 0;
 	}

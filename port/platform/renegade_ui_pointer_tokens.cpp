@@ -61,3 +61,6 @@ void *Renegade_Ui_Take_Pointer_Token(uint32_t token)
 	return reinterpret_cast<void *>(static_cast<uintptr_t>(token));
 #endif
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

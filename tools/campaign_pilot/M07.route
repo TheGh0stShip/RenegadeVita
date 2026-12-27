@@ -1,0 +1,35 @@
+# M07, derived from Mission07.cpp. Numbers are zone and object IDs of the original level.
+until-objective 710 limit=90 # briefing ends, two minutes to impact
+goto 100686 # calls the team to the evacuation site
+goto 124572 # outside the blast radius
+until-objective-done 710 limit=200
+until-objective 702 limit=400 # evacuation site cleared
+goto 100810 # each zone leads Hotwire on
+goto 100824
+goto 100825
+goto 100842
+goto 100850
+goto 100851
+goto 100866
+goto 100882
+goto 100684 limit=200 # inn
+kill 100905 limit=300 # Hotwire waits until this vehicle is gone
+until-objective-done 702 limit=300
+until-objective 703 limit=300
+goto 100910
+goto 100940
+goto 100951
+goto 100968
+goto 100971
+goto 100986
+goto 100987
+goto 100754
+goto 101045
+goto 101072
+goto 100756
+goto 101151
+goto 100803
+goto 100804
+kill 100796 value=80 limit=400
+kill 100798 value=80 limit=400
+wait value=30 limit=60

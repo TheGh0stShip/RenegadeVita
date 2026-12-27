@@ -23,10 +23,11 @@
 #include "dx8wrapper.h"
 #include "bitmaphandler.h"
 #include <string.h>
+#include <new>
 
 // ----------------------------------------------------------------------------
 
-DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor)
+DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor,bool whole_file)
 	:
 	DDSMemory(NULL),
 	Width(0),
@@ -38,7 +39,9 @@ DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor)
 	MipLevels(0),
 	ReductionFactor(reduction_factor),
 	Format(WW3D_FORMAT_UNKNOWN),
-	DateTime(0)
+	DateTime(0),
+	FileMemory(NULL),
+	FileSize(0)
 {
 	strncpy(Name,name,sizeof(Name));
 	// The name could be given in .tga or .dds format, so ensure we're opening .dds...
@@ -54,10 +57,29 @@ DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor)
 
 	file->Open();
 	DateTime=file->Get_Date_Time();
+	const int header_size=4+(int)sizeof(LegacyDDSURFACEDESC2);
+	const int whole_size=whole_file ? file->Size() : 0;
+	if (whole_size>=header_size) {
+		FileMemory=new(std::nothrow) unsigned char[whole_size];
+		if (FileMemory && file->Read(FileMemory,whole_size)==whole_size) {
+			FileSize=whole_size;
+		} else {
+			// No room or not all of it came: go the way of two accesses.
+			delete[] FileMemory;
+			FileMemory=NULL;
+			file->Seek(0,SEEK_SET);
+		}
+	}
 	char header[4];
-	file->Read(header,4);
-	// Now, we read DDSURFACEDESC2 defining the compressed data
-	unsigned read_bytes=file->Read(&SurfaceDesc,sizeof(LegacyDDSURFACEDESC2));
+	unsigned read_bytes;
+	if (FileMemory) {
+		memcpy(&SurfaceDesc,FileMemory+4,sizeof(LegacyDDSURFACEDESC2));
+		read_bytes=sizeof(LegacyDDSURFACEDESC2);
+	} else {
+		file->Read(header,4);
+		// Now, we read DDSURFACEDESC2 defining the compressed data
+		read_bytes=file->Read(&SurfaceDesc,sizeof(LegacyDDSURFACEDESC2));
+	}
 	// Verify the structure size matches the read size
 	if (read_bytes!=SurfaceDesc.Size) {
 		StringClass tmp(0,true);
@@ -116,7 +138,8 @@ DDSFileClass::DDSFileClass(const char* name,unsigned reduction_factor)
 
 DDSFileClass::~DDSFileClass()
 {
-	delete[] DDSMemory;
+	if (FileMemory) delete[] FileMemory;
+	else delete[] DDSMemory;
 	delete[] LevelSizes;
 	delete[] LevelOffsets;
 }
@@ -173,6 +196,19 @@ bool DDSFileClass::Load()
 {
 	if (DDSMemory) return false;
 	if (!LevelSizes || !LevelOffsets) return false;
+
+	if (FileMemory) {
+		// The same skipped levels and checks as below, without another access.
+		unsigned offset=SurfaceDesc.Size+4;
+		unsigned level_size=Calculate_DXTC_Surface_Size(SurfaceDesc.Width,SurfaceDesc.Height,Format);
+		for (unsigned i=0;i<ReductionFactor;++i) {
+			if (level_size>FileSize-offset) return false;
+			offset+=level_size;
+			if (level_size>16) level_size/=4;
+		}
+		if (offset<FileSize) DDSMemory=FileMemory+offset;
+		return true;
+	}
 
 	file_auto_ptr file(_TheFileFactory,Name);	
 	if (!file->Is_Available()) {

@@ -48,6 +48,7 @@
 #include "pathmgr.h"
 #include "wwmemlog.h"
 #include "systimer.h"
+#include "renegade_path_clock.h"
 
 
 
@@ -90,7 +91,7 @@ static inline __int64
 Get_Time (void)
 {
 	__int64 curr_time = 0;
-	::QueryPerformanceCounter ((LARGE_INTEGER *)&curr_time);
+	Renegade_Path_Clock ((LARGE_INTEGER *)&curr_time);
 	return curr_time;
 }
 
@@ -1977,7 +1978,7 @@ PathSolveClass::Load_Variables (ChunkLoadClass &cload)
 	if (old_ptr_token != 0U) {
 		SaveLoadSystemClass::Register_Pointer (
 			reinterpret_cast<PathSolveClass *>(static_cast<uintptr_t>(old_ptr_token)),
-			this);
+			this, SaveLoadSystemClass::KIND_PATH_SOLVE);
 	}
 
 	return true;

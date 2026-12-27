@@ -58,6 +58,12 @@ W3D_TEXTURE_NAME = 0x32
 W3D_HIERARCHY, W3D_HIERARCHY_HEADER = 0x100, 0x101
 W3D_ANIMATION, W3D_ANIMATION_HEADER = 0x200, 0x201
 W3D_COMPRESSED_ANIMATION, W3D_COMPRESSED_ANIMATION_HEADER = 0x280, 0x281
+W3D_MORPH_ANIMATION, W3D_MORPHANIM_HEADER = 0x2C0, 0x2C1
+# The original loader sends all three kinds to HAnimManager. Their headers
+# begin with the version, the animation name and the hierarchy name.
+ANIMATION_HEADERS = {W3D_ANIMATION: W3D_ANIMATION_HEADER,
+                     W3D_COMPRESSED_ANIMATION: W3D_COMPRESSED_ANIMATION_HEADER,
+                     W3D_MORPH_ANIMATION: W3D_MORPHANIM_HEADER}
 W3D_EMITTER, W3D_EMITTER_INFO = 0x500, 0x503
 W3D_AGGREGATE, W3D_AGGREGATE_INFO = 0x600, 0x602
 W3D_HLOD, W3D_HLOD_HEADER = 0x700, 0x701
@@ -354,8 +360,8 @@ def parse_w3d(data: bytes):
                 head = [b for k, b in siblings(body) if k == W3D_HIERARCHY_HEADER]
                 if head and len(head[0]) >= 20:
                     info['htrees'].append(cstr(head[0][4:20]))
-            elif kind in (W3D_ANIMATION, W3D_COMPRESSED_ANIMATION):
-                want = W3D_ANIMATION_HEADER if kind == W3D_ANIMATION else W3D_COMPRESSED_ANIMATION_HEADER
+            elif kind in ANIMATION_HEADERS:
+                want = ANIMATION_HEADERS[kind]
                 head = [b for k, b in siblings(body) if k == want]
                 if head and len(head[0]) >= 36:
                     info['anims'].append(cstr(head[0][20:36]) + '.' + cstr(head[0][4:20]))
@@ -1250,6 +1256,14 @@ def render_markdown(summary):
                   'the factory swap in port/platform/vita/a31_vita_runtime.cpp). Until then the Vita draws the',
                   'MissingTexture placeholder (or omits the sub-object) where the PC shows the real asset.']
     lines += ['', '## Unresolved in both lookup models', '']
+    absent = [g for g in shared if not any(
+        r.get('fuzzy_candidates') or r.get('declared_in_unloaded_files') or r.get('in_unmounted_always3')
+        for r in g['rows'])]
+    lines += ['%d of these %d names have no provider or look-alike in any scanned archive.' % (
+                  len(absent), len(shared)),
+              'The original lookups compare the whole name without case and have no other spelling rule:',
+              '`WW3DAssetManager::Find_Prototype`, `HAnimManagerClass::Get_Anim` and `MixFileFactoryClass`.',
+              'Retail therefore omits the same model, animation, texture or sound. Do not substitute assets.', '']
     by_category = defaultdict(list)
     for g in shared:
         by_category[g['category']].append(g)

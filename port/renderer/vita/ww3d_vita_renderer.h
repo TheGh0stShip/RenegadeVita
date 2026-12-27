@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+class CameraClass;
 class MeshClass;
 class MaterialPassClass;
 class RenderInfoClass;
@@ -10,12 +11,19 @@ class RenderObjClass;
 class ShaderClass;
 class TextureClass;
 struct RenderStateStruct;
+#if defined(RENEGADE_HOST_ABI_TEST)
+#include "bittype.h"
+class Matrix3D;
+class Vector3;
+class Vector3i16;
+#endif
 
 namespace RenegadeVitaRenderer {
 
 struct Statistics {
 	bool initialized;
-	uint32_t frames;
+	uint32_t frames;            // every Begin_Frame, off-screen scenes included
+	uint32_t presented_frames;  // End_Frame calls that showed a picture
 	uint32_t mesh_submissions;
 	uint32_t skinned_mesh_submissions;
 	uint32_t deformed_skin_vertices;
@@ -169,14 +177,26 @@ void Begin_Frame(bool clear_color, bool clear_depth, float red, float green,
 void Clear_Scene(bool clear_color, bool clear_depth, float red, float green, float blue);
 void End_Frame(bool present);
 void Submit_Mesh(MeshClass &mesh, RenderInfoClass &render_info);
+// Submit_Mesh keeps SORT meshes for WW3D::Flush, which draws them far to near
+// after the static sort lists. Discard drops them undrawn at a renderer reset.
+void Flush_Sorted_Meshes(RenderInfoClass &render_info);
+void Discard_Sorted_Meshes();
 bool Submit_Material_Pass(MeshClass &mesh, MaterialPassClass &material_pass,
 	RenderInfoClass &render_info);
+// Around the passes of one queue. Neighbouring projector passes may share a
+// draw; End draws what is still collected.
+void Begin_Material_Pass_Queue(const CameraClass &camera);
+void End_Material_Pass_Queue();
 // GPU-resident static mesh streams follow the original DX8 mesh renderer's
 // registration lifetime: DX8MeshRendererClass::Invalidate() drops all of
 // them, and model or user-lighting destruction drops the matching entries.
+// Lit streams belong to one MeshClass (instance) and are dropped with it.
 void Invalidate_Static_Mesh_Cache();
 void Forget_Static_Mesh_Model(const void *model);
 void Forget_Static_Mesh_User_Lighting(const void *model, const void *user_lighting);
+void Forget_Static_Mesh_Instance(const void *model, const void *user_lighting,
+	const void *instance);
+uint32_t Static_Mesh_Cache_Bytes();
 // render-sort-v1 (render-sort-v1.flag, RVSO1, default off): while open,
 // eligible static-cache replays are queued and drawn pass-major at the next
 // barrier (any other draw or state entry point) or at End. Called around
@@ -192,6 +212,9 @@ enum StaticMeshPrebuildResult {
 	STATIC_MESH_PREBUILD_BUILT,
 	STATIC_MESH_PREBUILD_BUDGET_FULL
 };
+// Time a frame may spend on new static meshes, in microseconds; 0 is no limit.
+// Returns the limit that applied before.
+uint32_t Set_Static_Mesh_Upload_Limit(uint32_t microseconds);
 StaticMeshPrebuildResult Prebuild_Static_Mesh(MeshClass &mesh, RenderInfoClass &render_info,
 	uint32_t &bytes);
 // Dynamic DX8 submissions (including original Render2D glyph quads) retain
@@ -209,6 +232,20 @@ bool Evaluate_Indexed_Primary_Color(const IndexedTriangleSubmission &submission,
 #if defined(RENEGADE_HOST_ABI_TEST)
 // Synchronous observation of validated submissions; absent from native builds.
 void Set_Host_Indexed_Submission_Observer(void (*observer)(const IndexedTriangleSubmission &));
+// One mesh or material pass exactly as the draw loop receives it: resolved
+// world transform, deformed vertices and draw order (faces == NULL keeps file
+// order).
+struct HostMeshSubmission {
+	MeshClass *mesh;
+	MaterialPassClass *material_pass;
+	RenderInfoClass *render_info;
+	const Matrix3D *world_transform;
+	const Vector3 *vertices;
+	const Vector3i16 *triangles;
+	const uint32 *faces;
+	int face_count;
+};
+void Set_Host_Mesh_Submission_Observer(void (*observer)(const HostMeshSubmission &));
 #endif
 bool Build_Indexed_Transform_Matrices(const float *world_transform,
 	const float *view_transform, const float *projection_transform,
@@ -253,6 +290,11 @@ void Invalidate_Texture_State_Cache();
 // A GL_TEXTURE matrix load outside the renderer (the DX8 boundary's
 // D3DTS_TEXTUREn path) ends the renderer's known-identity state for that stage.
 void Invalidate_Texture_Matrix_Shadow(uint32_t stage);
+// Makes the texture matrix of a stage identity unless it is known to be; false
+// when the caller has to load it itself.
+bool Load_Texture_Identity_Once(uint32_t stage);
+// True while a cached batch is about to apply a combiner of its own.
+bool Texture_Combiner_Follows();
 bool Bind_Offscreen_Render_Target(uint32_t framebuffer, uint32_t width,
 	uint32_t height);
 bool Restore_Default_Render_Target();
@@ -291,8 +333,17 @@ void Submit_Decals_Unsupported();
 bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	bool presented_frame = false);
 bool Query_Backend_Memory(BackendMemoryStatistics &memory);
+// Main memory for the whole session from the pool that vitaGL sets aside for
+// pictures which find no room in graphics memory. NULL unless that much and
+// another keep_free bytes are left. Slow to read in small pieces: not cached.
+void *Allocate_Session_Memory(size_t bytes, size_t keep_free);
 void Reset_Statistics();
 const Statistics &Get_Statistics();
+// False only while the diagnostic switch RVVS1 turns the wait for the display off.
+bool Display_Waits();
 const BackendLifecycleStatistics &Get_Backend_Lifecycle_Statistics();
 
 } // namespace RenegadeVitaRenderer
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

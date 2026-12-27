@@ -57,6 +57,9 @@ InputCtrlClass::InputCtrlClass (void)	:
 	MouseIgnoreTime (0),
 	UserData (0),
 	PendingKeyID (-1)
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	, IsWaitingForKey (false)
+#endif
 {
 	//
 	//	Set the font for the text renderers
@@ -98,7 +101,12 @@ InputCtrlClass::Create_Text_Renderers (void)
 	//
 	//	Draw the text
 	//
-	StyleMgrClass::Render_Text (Title, &TextRenderer, ClientRect, true, true,
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	const WCHAR *text = IsWaitingForKey ? L"..." : (const WCHAR *)Title;
+#else
+	const WCHAR *text = Title;
+#endif
+	StyleMgrClass::Render_Text (text, &TextRenderer, ClientRect, true, true,
 							StyleMgrClass::CENTER_JUSTIFY, IsEnabled);
 
 	//
@@ -237,7 +245,13 @@ void
 InputCtrlClass::On_LButton_Down (const Vector2 &mouse_pos)
 {
 	if (HasFocus && DialogMgrClass::Get_Time () > MouseIgnoreTime) {
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		// A touch is the left button. Tapping the row asks for a button too.
+		IsWaitingForKey = true;
+		Set_Dirty ();
+#else
 		On_New_Key (VK_LBUTTON);
+#endif
 	}
 
 	return ;
@@ -314,6 +328,9 @@ InputCtrlClass::On_Set_Focus (void)
 void
 InputCtrlClass::On_Kill_Focus (DialogControlClass *focus)
 {
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	IsWaitingForKey = false;
+#endif
 	Set_Dirty ();
 
 	DialogControlClass::On_Kill_Focus (focus);
@@ -372,8 +389,27 @@ InputCtrlClass::Set_Key_Assignment (int game_key_id, const WideStringClass &key_
 bool
 InputCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 {
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	// The buttons that move the focus are also bindable. Cross asks for the
+	// new button first, so passing over a row leaves its binding alone.
+	if (IsWaitingForKey == false) {
+		if (key_id != VK_RETURN) {
+			return false;
+		}
+		IsWaitingForKey = true;
+		Set_Dirty ();
+		return true;
+	}
+	if ((key_data & 0x40000000) == 0) {
+		IsWaitingForKey = false;
+		PendingKeyID = key_id;
+		Set_Dirty ();
+	}
+	return true;
+#else
 	PendingKeyID = key_id;
 	return false;
+#endif
 }
 
 

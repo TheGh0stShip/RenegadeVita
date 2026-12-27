@@ -83,11 +83,20 @@ int main() {
             A31MemoryTelemetry mem = {};
             Copy_Flight_Memory(mem);
             auto audio = Make_Flight_Audio_State(frame);
-            assert(mem.available && mem.vitagl_all_free == 1000*level+(frame<31 ? 1:31));
+            assert(mem.available && mem.vitagl_all_free == 1000*level+1);
             assert(audio.active_stream_position_ms == 1000*level+(frame<33 ? 1:33));
         }
-        assert(blocking==1 && queries==2 && attempts==3);
+        assert(blocking==1 && queries==1 && attempts==3);
     }
     assert(flight_audio_deferred==6);
+    // The walk of the graphics pools stalls a frame: once a minute, not more.
+    flight_memory_age = queries = 0;
+    for (unsigned frame=1;frame<=5400;++frame) {
+        A31MemoryTelemetry mem = {};
+        free_now = frame;
+        Copy_Flight_Memory(mem);
+        assert(mem.vitagl_all_free == (frame-1)/1800*1800+1);
+    }
+    assert(queries==3);
 }
 """

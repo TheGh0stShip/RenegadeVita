@@ -2,14 +2,20 @@
 
 Pure Python: the C++ re-pack expressions are read from the header text and
 evaluated exhaustively over all 65,536 16-bit inputs, so the proof follows the
-source the ARM build compiles. No compiler is invoked.
+source the ARM build compiles. Only the rule for files without alpha is compiled.
 """
+import os
 import pathlib
 import re
+import subprocess
+import tempfile
 import unittest
+
+from tools.renegade_cinematic_dependency_scan import MixArchive
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+RETAIL = pathlib.Path(os.environ.get('RENEGADE_RETAIL_ROOT', ROOT / 'retail-pc')) / 'Data'
 HEADER = ROOT / 'port/renderer/vita/texture_upload_packing.h'
 BOUNDARY = ROOT / 'port/renderer/vita/ww3d_dx8_boundary.cpp'
 
@@ -90,6 +96,65 @@ class TexturePackingProofs(unittest.TestCase):
     def test_linear_storage_estimate_pads_rows_to_eight_texels(self):
         self.assertIn('static_cast<uint64_t>((width + 7U) & ~7U) * height * bytes_per_texel',
                       self.header)
+
+
+class TargaWithoutAlphaTests(unittest.TestCase):
+    """A 16-bit Targa that declares no alpha bits is opaque."""
+
+    def test_header_rule_and_row(self):
+        with tempfile.TemporaryDirectory(prefix='renegade-targa-alpha-') as folder:
+            source = pathlib.Path(folder) / 'test.cpp'
+            source.write_text(r'''
+#include "texture_upload_packing.h"
+#include <assert.h>
+#include <string.h>
+int main()
+{
+    using namespace RenegadeVitaTexturePacking;
+    // The low four bits count; 0x20 is the origin, which the loader turns.
+    assert(Targa_Lacks_Alpha(16U, 0x00U) && Targa_Lacks_Alpha(16U, 0x20U));
+    assert(!Targa_Lacks_Alpha(16U, 0x01U) && !Targa_Lacks_Alpha(16U, 0x21U));
+    assert(!Targa_Lacks_Alpha(8U, 0x00U) && !Targa_Lacks_Alpha(24U, 0x00U) && !Targa_Lacks_Alpha(32U, 0x00U));
+    for (unsigned pixel = 0U; pixel < 0x10000U; ++pixel) {
+        unsigned char row[6] = {0x5aU, 0x5aU, static_cast<unsigned char>(pixel),
+            static_cast<unsigned char>(pixel >> 8U), 0x5aU, 0x5aU};
+        Set_A1R5G5B5_Row_Opaque(row + 2, 1U);
+        assert((row[2] | row[3] << 8U) == static_cast<int>(pixel | 0x8000U)); // the colour stays
+        assert(row[0] == 0x5aU && row[1] == 0x5aU && row[4] == 0x5aU && row[5] == 0x5aU);
+    }
+}
+''')
+            binary = pathlib.Path(folder) / 'test'
+            subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', '-I', str(HEADER.parent),
+                            str(source), '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
+    def test_the_decoder_applies_it_to_every_row(self):
+        # The one place where archive Targas become surfaces, for the first
+        # upload and for a later read back alike.
+        boundary = BOUNDARY.read_text(encoding='utf-8')
+        self.assertEqual(boundary.count('targa.Load('), 1)
+        decode = boundary[boundary.index('targa.Load('):]
+        decode = decode[:decode.index('\n}\n')]
+        self.assertLess(decode.index('memcpy(row, '), decode.index(
+            'if (lacks_alpha) RenegadeVitaTexturePacking::Set_A1R5G5B5_Row_Opaque(row, targa.Header.Width);'))
+
+    @unittest.skipUnless((RETAIL / 'M08.mix').is_file(), 'retail data unavailable')
+    def test_retail_light_maps_are_the_files_it_applies_to(self):
+        found = {}
+        for level in ('M04.mix', 'M08.mix', 'M09.mix', 'M10.mix', 'always.dat', 'Always2.dat'):
+            archive = MixArchive(RETAIL / level)
+            for name in archive.entries:
+                if not name.lower().endswith('.tga'):
+                    continue
+                data = archive.read_binary(name)
+                if data[16] != 16:
+                    continue
+                light_map = re.search(r'\+\\\d+\.tga$', name.lower()) is not None
+                self.assertEqual(data[17] & 15, 0 if light_map else 1, name)
+                found[light_map] = found.get(light_map, 0) + 1
+        self.assertGreater(found.get(True, 0), 0)
+        self.assertGreater(found.get(False, 0), 0)
 
 
 class TexturePackingBoundaryContract(unittest.TestCase):

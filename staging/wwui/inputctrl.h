@@ -69,6 +69,16 @@ public:
 	InputCtrlClass (void);
 	virtual ~InputCtrlClass (void);
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	RTTI
+	//
+	InputCtrlClass *	As_InputCtrlClass (void)	{ return this; }
+
+	// The next button is bound to this row, also when a pointer is in use.
+	bool					Is_Waiting_For_Key (void) const	{ return IsWaitingForKey; }
+#endif
+
 	////////////////////////////////////////////////////////////////
 	//	Public methods
 	////////////////////////////////////////////////////////////////
@@ -122,6 +132,9 @@ protected:
 	int							MouseIgnoreTime;
 	uint32						UserData;	
 	int							PendingKeyID;
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	bool							IsWaitingForKey;
+#endif
 };
 
 

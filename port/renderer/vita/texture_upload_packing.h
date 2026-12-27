@@ -65,6 +65,21 @@ inline uint32_t Pack_A1R5G5B5_Row(const unsigned char *source, unsigned width,
 	return checksum;
 }
 
+// The low four bits of a Targa descriptor count the alpha bits of a texel. A
+// 16-bit file that declares none has no alpha, whatever its top bit holds. The
+// 16-bit light maps of the retail archives (M04, M08, M09) declare none and
+// leave the bit clear: read as A1R5G5B5 they would be fully transparent, and a
+// light map drawn as a second texture multiplies its alpha into the surface's.
+inline bool Targa_Lacks_Alpha(unsigned pixel_depth, unsigned descriptor)
+{
+	return pixel_depth == 16U && (descriptor & 0x0fU) == 0U;
+}
+
+inline void Set_A1R5G5B5_Row_Opaque(unsigned char *row, unsigned width)
+{
+	for (unsigned x = 0U; x < width; ++x) row[x * 2U + 1U] |= 0x80U;
+}
+
 // vitaGL gpu_alloc_texture storage for a linear level: rows padded to 8 texels.
 inline uint64_t Linear_Texture_Bytes(unsigned width, unsigned height,
 	unsigned bytes_per_texel)
@@ -73,3 +88,6 @@ inline uint64_t Linear_Texture_Bytes(unsigned width, unsigned height,
 }
 
 } // namespace RenegadeVitaTexturePacking
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,141 @@
+--- a/combat/bullet.cpp
++++ b/combat/bullet.cpp
+@@ -370,6 +370,7 @@
+ 				  ( ++SoftPierceCount >= AmmoDefinition->SoftPierceLimit ) ) {
+ 
+ 				if ( AmmoDefinition->ExplosionDefID ) {
++					WWPROFILE( "Bullet Explosion" );
+ 					ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, collision_point, Get_Owner(), -collision_normal, other );
+ 				}
+ 
+@@ -413,6 +414,7 @@
+ 				if ( AmmoDefinition->TerrainActivated ) {
+ 
+ 					if ( AmmoDefinition->ExplosionDefID ) {
++						WWPROFILE( "Bullet Explosion" );
+ 						ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, collision_point, Get_Owner(), -collision_normal, building );
+ 						DidExplode = true;
+ 					}
+@@ -445,6 +447,7 @@
+ 	Destroy = true;
+ 
+ 	if ( AmmoDefinition->TimeActivated && AmmoDefinition->ExplosionDefID && !DidExplode ) {
++		WWPROFILE( "Bullet Explosion" );
+ 		ExplosionManager::Create_Explosion_At( AmmoDefinition->ExplosionDefID, Position, Get_Owner() );
+ 	}
+ 
+--- a/combat/weapons.cpp
++++ b/combat/weapons.cpp
+@@ -1037,6 +1037,7 @@
+ #if 01
+ 		// create muzzle flash
+ 		if ( Definition->MuzzleFlashPhysDefID != 0 ) {
++			WWPROFILE( "Muzzle Flash" );
+ 
+ 			DefinitionClass * def = DefinitionMgrClass::Find_Definition( Definition->MuzzleFlashPhysDefID );
+ 			if ( def != NULL ) {
+@@ -1077,6 +1078,7 @@
+ 	}
+ 
+ 	// Make the Gunshot sound
++	{ WWPROFILE( "Firing Sound" );
+ 
+ 	//
+ 	//	Determine which sound to play, the primary or secondary firing sound?
+@@ -1201,6 +1203,7 @@
+ 			FiringSound->Attach_To_Object( Model );
+ 			FiringSound->Add_To_Scene( true );
+ 		}
++	}
+ 	}
+ 
+ 	// (gth) Apply an Impulse to tanks when they fires a bullet
+--- a/combat/damageablegameobj.cpp
++++ b/combat/damageablegameobj.cpp
+@@ -39,6 +39,7 @@
+ #include "armedgameobj.h"
+ #include "playertype.h"
+ #include "colors.h"
++#include "wwprofile.h"
+ 
+ /*
+ ** DamageableGameObjDef - Defintion class for a DamageableGameObj
+@@ -322,12 +323,14 @@
+ 	const GameObjObserverList & observer_list = Get_Observers();
+ 
+ 	for( int index = 0; index < observer_list.Count(); index++ ) {
++		WWPROFILE( "Script Damaged" );
+ 		observer_list[ index ]->Damaged( this, damager.Get_Owner(), diff );
+ 	}
+ 
+ 	if ( DefenseObject.Get_Health() <= 0 ) {
+ 		// notify the observers
+ 		for( int index = 0; index < observer_list.Count(); index++ ) {
++			WWPROFILE( "Script Killed" );
+ 			observer_list[ index ]->Killed( this, damager.Get_Owner() );
+ 		}			
+ 
+--- a/combat/scriptablegameobj.cpp
++++ b/combat/scriptablegameobj.cpp
+@@ -693,6 +693,7 @@
+ 	// If we just came from the editor, call created on all out observers
+ 	const GameObjObserverList & observer_list = Get_Observers();
+ 	for( int index = 0; index < observer_list.Count(); index++ ) {
++		WWPROFILE( "Script Created" );
+ 		observer_list[ index ]->Created( this );
+ 	}
+ }
+@@ -705,6 +706,7 @@
+ 
+ 	// Don't call created if in the editor
+ 	if ( CombatManager::Are_Observers_Active() ) {
++		WWPROFILE( "Script Created" );
+ 		observer->Created( this );
+ 	}
+ }
+@@ -822,7 +824,9 @@
+ 				const int vita_observer_id = observer_list[index]->Get_ID();
+ 				const int vita_timer_id = ObserverTimerList[i]->TimerID;
+ #endif
++					{ WWPROFILE( "Script Timer" );
+ 					observer_list[ index ]->Timer_Expired( this, ObserverTimerList[i]->TimerID );
++					}
+ #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+ 				const uint64_t vita_timer_us = sceKernelGetProcessTimeWide() - vita_timer_start_us;
+ 				static unsigned vita_slow_timer_reports = 0U;
+@@ -862,6 +866,7 @@
+ 
+ 			const GameObjObserverList & observer_list = Get_Observers();
+ 			for( int index = 0; index < observer_list.Count(); index++ ) {
++				WWPROFILE( "Script Custom" );
+ 				observer_list[ index ]->Custom( this, CustomTimerList[i]->Type, CustomTimerList[i]->Param, sender );
+ 			}
+ 
+--- a/combat/scripts.cpp
++++ b/combat/scripts.cpp
+@@ -296,6 +296,7 @@
+ 	ScriptClass* script = NULL;
+ 
+ 	if (EnableScriptCreation && ScriptCreateFunct != NULL) {
++		WWPROFILE( "Create Script" );
+ 		script = ScriptCreateFunct(script_name);
+ 
+ 		if (script != NULL) {
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -97,6 +97,7 @@
+ #include "hudinfo.h"
+ #include "globalsettings.h"
+ #include "screenfademanager.h"
++#include "wwprofile.h"
+ 
+ 
+ #define	SCRIPT_TRACE(x)	if (ScriptTrace) {Debug_Say(x);}
+@@ -494,6 +495,7 @@
+ GameObject* Create_Object(const char* name, const Matrix3D& tm)
+ {
+ 	assert(name != NULL);
++	WWPROFILE( "Create Object" );
+ 	GameObject* object = ObjectLibraryManager::Create_Object(name);
+ 
+ 	if (object != NULL) {

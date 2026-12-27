@@ -1,0 +1,20 @@
+--- a/backgroundmgr.cpp
++++ b/backgroundmgr.cpp
+@@ -1940,7 +1940,7 @@
+   		Vector3	color;
+ 
+   		phase = (((float) Time) / lightningtime) * (phasecount + 1);
+-  		phase = MIN (phase, phasecount);
++  		phase = MIN (phase, phasecount - 1);
+ 
+   		additivecolor = blue * _intensities [phase] * MAX (1.0f - Distance, minglowintensity);
+ 		LightningGlow->Configure (Direction, additivecolor, coldintensity);
+@@ -2109,7 +2109,7 @@
+   		unsigned phase;
+ 
+   		phase = (((float) Time) / warblitztime) * (phasecount + 1);
+-  		phase = MIN (phase, phasecount);
++  		phase = MIN (phase, phasecount - 1);
+   		additivecolor = red * _intensities [phase] * MAX (1.0f - Distance, minglowintensity);
+ 		WarBlitzGlow->Configure (Direction, additivecolor, coldintensity);
+ 

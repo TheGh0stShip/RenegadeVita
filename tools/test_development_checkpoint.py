@@ -83,6 +83,35 @@ int main() {
         assert(A31DevelopmentCheckpoint::Parse_Mission(value, strlen(value), output, sizeof(output)));
         assert(strcmp(output + strlen(output) - 4, ".mix") == 0);
     }
+    const char *pilot[] = {"RVPL1 M13.mix\n", "RVPL1 M01.mix\r\n",
+        "RVPL1 M13.mix unassisted\n", "RVPL1 M11.mix unassisted\r\n"};
+    for (int i = 0; i < 4; ++i) {
+        bool assisted = i >= 2;
+        assert(A31DevelopmentCheckpoint::Parse_Campaign_Pilot(pilot[i], strlen(pilot[i]), output, sizeof(output), assisted));
+        assert(strncmp(output, pilot[i] + 6, 7) == 0 && output[7] == 0 && assisted == (i < 2));
+        assert(!A31DevelopmentCheckpoint::Parse_Mission(pilot[i], strlen(pilot[i]), output, sizeof(output)));
+    }
+    const char *tutorial[] = {"RVPL1 M00_Tutorial.mix\n", "RVPL1 M00_Tutorial.mix\r\n",
+        "RVPL1 M00_Tutorial.mix unassisted\n", "RVPL1 M00_Tutorial.mix unassisted\r\n"};
+    for (int i = 0; i < 4; ++i) {
+        bool assisted = i >= 2;
+        // The caller reads the file into a buffer of this size.
+        assert(strlen(tutorial[i]) < A31DevelopmentCheckpoint::PILOT_REQUEST_CAPACITY);
+        assert(A31DevelopmentCheckpoint::Parse_Campaign_Pilot(tutorial[i], strlen(tutorial[i]), output, sizeof(output), assisted));
+        assert(strcmp(output, "M00_Tutorial.mix") == 0 && assisted == (i < 2));
+        assert(!A31DevelopmentCheckpoint::Parse_Campaign_Pilot(tutorial[i], strlen(tutorial[i]), output, 16, assisted));
+    }
+    const char *bad_pilot[] = {"RVPL1 M13.mix\r unassisted\n", "RVPL1 M13.mix\r\r\n",
+        "RVPL1 M00_Tutorial.mix", "RVPL1 M00_Tutorial\n", "RVPL1 M01_Tutorial.mix\n",
+        "RVPL1 M00_Tutorial.mix unassisted unassisted\n", "RVPL1  unassisted\n",
+        "RVPL1 M13.mix", "RVPL1 M13.mix \n", "RVPL1 M13.mix assisted\n",
+        "RVPL1 M13.mix unassisted", "RVPL1 M13.mix unassisted x\n", "RVPL1 M13.mix\nunassisted\n",
+        "RVPL1 M13.mix  unassisted\n", "RVPL1 m13.mix\n", "RVPL1 M13.sav\n", "RVPL1 \n", "RVMS1 M13.mix\n"};
+    for (auto value : bad_pilot) {
+        bool assisted = false;
+        assert(!A31DevelopmentCheckpoint::Parse_Campaign_Pilot(value, strlen(value), output, sizeof(output), assisted));
+        assert(output[0] == 0);
+    }
     const char *bad_missions[] = {"RVMS1 ../M01.mix\n", "RVMS1 M01.sav\n",
         "RVMS1 M01.mix\nextra", "RVMS1 m01.mix\n", "RVMS1 M0x.mix\n",
         "RVMS1 M01.mix\r\r\n", "RVMS1 M01.mix", "RVMS1 M01.mix \n"};

@@ -48,7 +48,7 @@ SIGNATURES = [
     ("m08_fallback_missing", "warn", "M01,M04", r"A4 campaign: retail M08\.mix unavailable", "A4 campaign: retail M08.mix unavailable", "supplement mount failed"),
     ("anim_prep", "mission", "all", r"A4 cinematic animation preparation: archive=(?P<archive>\S+) named=(?P<named>\d+) attempted=(?P<att>\d+) loaded=(?P<loaded>\d+) memory_floor=(?P<floor>\d+)", "A4 cinematic animation preparation: archive=", "cinematic anim prewarm (want memory_floor=0, loaded==named)"),
     ("preset_prep", "mission", "all", r"A4 cinematic preset preparation: archive=(?P<archive>\S+) scripts=(?P<scripts>\d+) presets=(?P<presets>\d+) warmed=(?P<warmed>\d+) memory_floor=(?P<floor>\d+)", "A4 cinematic preset preparation: archive=", "preset warm (memory_floor=1 means it stopped early)"),
-    ("slow_cmd", "warn", "all", r"A4 slow campaign cinematic command: file=(?P<file>\S+) owner_id=(?P<owner>-?\d+) us=(?P<us>\d+)", "A4 slow campaign cinematic command: file=", ">=100 ms cinematic command (first 48 per run)"),
+    ("slow_cmd", "warn", "all", r"A4 slow campaign cinematic command: file=(?P<file>\S+) owner_id=(?P<owner>-?\d+) us=(?P<us>\d+)", "A4 slow campaign cinematic command: file=", ">=10 ms cinematic command (first 128 per run)"),
     ("m01_cmd", "mission", "M01", r"A4 M01 cinematic command (?P<phase>begin|end): n=(?P<n>\d+) file=(?P<file>\S+)", "A4 M01 cinematic command begin", "M01 intro breadcrumbs (first 160 X1* commands)"),
     ("m01_phase", "mission", "M01", r"A4 M01 intro phase: frame=(?P<frame>\d+) phase=(?P<phase>\S+)", "A4 M01 intro phase: frame=", "M01 intro frame stage (first 120 frames)"),
     ("m01_prep", "mission", "M01", r"A4 M01 (?P<what>\w+) preparation:", "A4 M01 %s preparation: model=", "M01 retained render-object preparation"),

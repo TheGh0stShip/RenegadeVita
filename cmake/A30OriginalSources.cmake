@@ -187,15 +187,17 @@ endif()
 
 # Original DataSafe remains part of the game runtime.  Only its multiplayer
 # chat/reporting side effect is redirected at the optional-services boundary;
-# the original encryption, shuffling, handles, checksums, and random source are
-# compiled unchanged apart from explicit ILP32-width portability patches.
+# the original encryption, handles, checksums, and random source are compiled
+# unchanged apart from explicit ILP32-width portability patches. Shuffling and
+# the walk over the whole safe rest in solo play, hence the game type here.
 set(RENEGADE_A30_DATASAFE_ORIGINAL_SOURCES
   ${RENEGADE_STAGE}/commando/datasafe.cpp
   ${RENEGADE_STAGE}/combat/crandom.cpp
+  ${RENEGADE_STAGE}/combat/gametype.cpp
 )
 list(LENGTH RENEGADE_A30_DATASAFE_ORIGINAL_SOURCES
   RENEGADE_A30_DATASAFE_ORIGINAL_SOURCE_COUNT)
-if(NOT RENEGADE_A30_DATASAFE_ORIGINAL_SOURCE_COUNT EQUAL 2)
+if(NOT RENEGADE_A30_DATASAFE_ORIGINAL_SOURCE_COUNT EQUAL 3)
   message(FATAL_ERROR
     "A3.0 DataSafe source manifest changed unexpectedly: ${RENEGADE_A30_DATASAFE_ORIGINAL_SOURCE_COUNT}")
 endif()
@@ -207,7 +209,7 @@ set(RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCES
 )
 list(LENGTH RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCES
   RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCE_COUNT)
-if(NOT RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCE_COUNT EQUAL 220)
+if(NOT RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCE_COUNT EQUAL 221)
   message(FATAL_ERROR
     "A3.0 aggregate compile-frontier manifest changed unexpectedly: ${RENEGADE_A30_COMPILE_FRONTIER_ORIGINAL_SOURCE_COUNT}")
 endif()
@@ -257,7 +259,7 @@ set(RENEGADE_A30_WORLD_ORIGINAL_SOURCES
 )
 list(LENGTH RENEGADE_A30_WORLD_ORIGINAL_SOURCES
   RENEGADE_A30_WORLD_ORIGINAL_SOURCE_COUNT)
-if(NOT RENEGADE_A30_WORLD_ORIGINAL_SOURCE_COUNT EQUAL 248)
+if(NOT RENEGADE_A30_WORLD_ORIGINAL_SOURCE_COUNT EQUAL 249)
   message(FATAL_ERROR
     "A3.0 M00 world source closure changed unexpectedly: ${RENEGADE_A30_WORLD_ORIGINAL_SOURCE_COUNT}")
 endif()

@@ -508,7 +508,7 @@ class DependencyScriptContractTests(unittest.TestCase):
                              r'-d "\$work/source" -p1 < "\$(\w+_patch)"$', script, re.M)
         keyed = re.findall(r'--patch "\$(\w+_patch)"', script)
         self.assertEqual(keyed, applied)
-        self.assertEqual(len(applied), 8)
+        self.assertEqual(len(applied), 11)
         self.assert_order(script, 'Pinned demo vitaGL already built',
                           f'< "${applied[-1]}"', 'ffp_cache_digest=$(',
                           'rv_depcache_enabled && rv_depcache_compute_key vitagl-demo',

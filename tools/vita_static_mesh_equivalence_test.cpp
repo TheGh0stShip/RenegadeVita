@@ -289,6 +289,16 @@ DWORD Texture_Coordinate_Mode(const OriginalTextureCoordinateState &state)
 	return state.texcoord_index & 0xffff0000U;
 }
 
+// These fixtures have no projector passes; vita_vertex_array_submission_test
+// compares that path with the per-vertex one.
+bool Position_Coordinates(const OriginalTextureCoordinateState &) { return false; }
+void Prepare_Position_Coordinates(const OriginalTextureCoordinateState &, const Matrix3D &,
+	const Matrix3D &, float (*)[4])
+{
+	std::abort();
+}
+float Position_Coordinate(const float *, const Vector3 &) { std::abort(); }
+
 // Mirrors the production resolution of a stage's UV source index.
 const Vector2 *Resolve_UV_Array_For_Texture_State(MeshModelClass *model,
 	const OriginalTextureCoordinateState &state, const Vector2 *fallback)
@@ -565,6 +575,19 @@ bool Vertex_Array_Batch_Eligible(const OriginalTextureCoordinateState *, bool, b
 {
 	return false;
 }
+struct VertexArrayStreams {
+	const float *positions, *colors, *uv0, *uv1;
+	const uint16_t *indices;
+	uint32_t index_count, vertices, last;
+};
+bool Mesh_Indices_In_Range(const TriIndex *, int, int)
+{
+	std::abort();  // only an array batch asks
+}
+void Draw_Vertex_Arrays(const VertexArrayStreams &, bool, bool, const char *, bool)
+{
+	std::abort();
+}
 void Draw_Vertex_Array_Batch(VitaVertexArrayBatch &, bool, bool, const char *, bool)
 {
 	CHECK(false && "vertex-array batches are disabled in this harness");
@@ -596,6 +619,7 @@ static void Run_Immediate(MeshModelClass *model, MeshClass &mesh,
 	const bool procedural_pass = false;
 	const int draw_pass_count = base_pass_count;
 	const int submitted_triangle_count = triangle_count;
+	const bool model_triangle_order = true;
 	const auto triangle_at = [](int draw_index) { return draw_index; };
 	const auto texture_for = [model](int triangle_index, int pass, int stage) {
 		return model->Peek_Texture(triangle_index, pass, stage);

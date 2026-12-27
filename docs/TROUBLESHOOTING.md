@@ -27,7 +27,7 @@ and pause it just before the screen goes black.
 | Mission data | The three results correspond to `always.dat`, `Always2.dat` and `always.dbs` in order. For `PASS/FAIL/PASS`, check `Always2.dat`. |
 | User folders or Persistent log | Copy the failing path and the hexadecimal return code. The log might be missing if storage failed. |
 | Additional files | These lines show file presence only. A loose file may load from an archive. The two shader compiler paths are alternatives. |
-| STARTUP STOPPED | Include the stage name and the file or subsystem shown beside it. |
+| The game cannot start | The screen says what is missing and what to do. Include its last two lines, `Error` and `Log`. Older builds show `STARTUP STOPPED` with the stage and the file. |
 
 **If both TTF lines say unavailable**, check the heading first. A pass
 means you can continue with **X**. Those two lines check loose files in
@@ -49,6 +49,11 @@ other variants can still compile during play. Keep `libshacccg.suprx`
 installed. If reporting a first-use hitch, compare the same scene on a
 second launch and include the `ffp-program-cache` starter and prewarm lines
 when available. Leave the cache in place.
+
+After the first visit to a mission the game also remembers which files it had
+to read during play and prepares them on the next loading screen. These lists
+are `ux0:data/renegade/user/cache/*.first-use`. They hold file names only and
+can be deleted at any time.
 
 ## Reporting a dev419 campaign problem
 
@@ -104,12 +109,14 @@ Preserve the matching VPK, ELF, map, symbols, runtime log, and any `psp2core-*.p
 
 ## Experimental multiplayer fails
 
-In dev330, **Missing cacert.pem** means the browser could not read the CA
-bundle under `ux0:data/renegade/user/config/`. **Directory unavailable**
-means the refresh failed. Check Wi-Fi, the system clock and the trusted
+**The server list needs the file** `cacert.pem` (older builds: **Missing
+cacert.pem**) means the browser could not read the CA bundle under
+`ux0:data/renegade/user/config/`. **The server list is not available** (older
+builds: **Directory unavailable**) means the refresh failed. Check Wi-Fi, the system clock and the trusted
 bundle before retrying. **Direct IP** remains available from this screen.
 
-If dev331 or newer shows **Missing config/tt-identity-v1.txt**, follow
+If the address dialog says that the server needs the file `tt-identity-v1.txt`
+(older builds: **Missing config/tt-identity-v1.txt**), follow
 [Private Setup](MULTIPLAYER.md#private-setup) locally. Browsing requires
 only the CA bundle. The native TT greeting also needs your private identity.
 Do not post its contents or your serial in a bug report.

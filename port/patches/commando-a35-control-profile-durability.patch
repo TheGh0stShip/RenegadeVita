@@ -1,0 +1,36 @@
+--- a/inputconfigmgr.cpp
++++ b/inputconfigmgr.cpp
+@@ -37,6 +37,10 @@
+ #include "inputconfigmgr.h"
+ #include "dlgcontrols.h"
+ #include "input.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "useroptions.h"
++#include "vehicle.h"
++#endif
+ #include "rawfile.h"
+ #include "ffactory.h"
+ #include "registry.h"
+@@ -403,6 +407,8 @@
+ 	if (config.Is_Default ()) {
+ 		A31_Interactive_Configure_Vita_Controls ();
+ 	}
++	//	The Controls menu and the campaign read this one through the user options
++	cUserOptions::CameraLockedToTurret.Set (VehicleGameObj::Get_Camera_Locked_To_Turret ());
+ #endif
+ 
+ 	//
+@@ -441,6 +447,13 @@
+ 		if (CurrentConfigIndex != -1) {
+ 			ConfigList[CurrentConfigIndex] = config;
+ 		}
++#if defined(RENEGADE_VITA_PORT)
++		//
++		//	The list names the profile to load next time. Closing the program
++		// from the home screen never reaches Shutdown, so write it now.
++		//
++		Save ();
++#endif
+ 
+ 	} else {
+ 

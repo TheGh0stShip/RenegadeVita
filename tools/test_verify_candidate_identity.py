@@ -20,6 +20,27 @@ LOG_PATH = "ux0:data/renegade/user/logs/a35-dev9-runtime.log"
 
 
 class CandidateIdentityTests(unittest.TestCase):
+    def test_native_unit_selection_ignores_checkout_folder_name(self):
+        module = TOOL.parents[1] / "cmake/NativeSourceIndex.cmake"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve() / "port"
+            for name in ("port/main.cpp", "staging/engine.cpp"):
+                (root / name).parent.mkdir(parents=True)
+                (root / name).write_text("int x;\n")
+            (root / "CMakeLists.txt").write_text(
+                "cmake_minimum_required(VERSION 3.20)\nproject(sample CXX)\n"
+                "set(RENEGADE_ROOT ${CMAKE_SOURCE_DIR})\nset(Python3_EXECUTABLE python3)\n"
+                f'include("{module}")\n'
+                "add_library(sample OBJECT ${CMAKE_SOURCE_DIR}/port/main.cpp ${CMAKE_SOURCE_DIR}/staging/engine.cpp)\n"
+                "renegade_native_source_index(sample ${CMAKE_BINARY_DIR}/generated)\n"
+                "get_source_file_property(own ${CMAKE_SOURCE_DIR}/port/main.cpp COMPILE_OPTIONS)\n"
+                "get_source_file_property(engine ${CMAKE_SOURCE_DIR}/staging/engine.cpp COMPILE_OPTIONS)\n"
+                'message(STATUS "own=${own} engine=${engine}")\n')
+            result = subprocess.run(["cmake", "-S", root, "-B", root / "build"],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertRegex(result.stdout, r"own=-include\S+\.h engine=NOTFOUND")
+
     def test_native_inputs_are_relocatable_and_incremental(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

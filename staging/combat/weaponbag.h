@@ -68,6 +68,7 @@ public:
 
 	bool				Save( ChunkSaveClass & csave );
 	bool				Load( ChunkLoadClass & cload );
+	void				Restore_Owner( void );
 
 	bool				Is_Weapon_Owned( int weapon_id );
 	bool				Is_Ammo_Full( int weapon_id );

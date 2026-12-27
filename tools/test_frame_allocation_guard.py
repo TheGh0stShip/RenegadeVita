@@ -336,6 +336,11 @@ class FrameAllocationGuardTests(unittest.TestCase):
         tool = shutil.which("patch")
         if tool is None:
             self.skipTest("patch unavailable")
+        # Later patches add their own include next to this one, so only the copy
+        # itself is reversed; the include is checked above.
+        head, include, copy = re.split(r"(?m)^(?=@@ )", patch)
+        self.assertIn('+#include "renegade_vita_frame_alloc.h"\n', include)
+        patch = head + copy
         with tempfile.TemporaryDirectory(prefix="rval1-hud-") as folder:
             target = Path(folder) / "hud.cpp"
             target.write_text(hud, encoding="utf-8")

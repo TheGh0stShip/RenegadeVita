@@ -401,6 +401,8 @@ bool BuildingAggregateClass::Load( ChunkLoadClass &cload )
 void BuildingAggregateClass::On_Post_Load(void)
 {
 	StaticAnimPhysClass::On_Post_Load();
+	// The state is the index into the tables of the definition.
+	if ((unsigned)CurrentState >= BuildingStateClass::STATE_COUNT) CurrentState = BuildingStateClass::HEALTH100_POWERON;
 	Set_Current_State(CurrentState,true);
 }
 

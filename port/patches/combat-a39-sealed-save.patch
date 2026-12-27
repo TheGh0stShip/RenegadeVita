@@ -1,0 +1,171 @@
+--- a/combat/savegame.cpp
++++ b/combat/savegame.cpp
+@@ -64,6 +64,7 @@
+ #include "texturethumbnail.h"
+ #include "systeminfolog.h"
+ #include "wwprofile.h"
++#include "realcrc.h"
+ #include <stdlib.h>
+ #include "specialbuilds.h"
+ #if defined(__vita__)
+@@ -100,9 +101,90 @@
+ 	MICROCHUNKID_MAP_FILENAME			=	1,
+ 	MICROCHUNKID_MISSION_DESCRIPTION,
+ 	MICROCHUNKID_DESCRIPTION,
++	MICROCHUNKID_SEAL,							// length and CRC of the whole file; readers skip unknown ids
+ };
+ 
+ #if defined(RENEGADE_VITA_PORT)
++// The checksum covers the whole file, with zeros in place of these eight bytes.
++struct SaveSeal {
++	uint32 length;
++	uint32 crc;
++};
++
++// Its place in the finished file, asked there and not while writing: the position
++// of the file says nothing about bytes that still wait in front of it.
++static int Find_Seal(const unsigned char *content, int size)
++{
++	uint32 header[2] = { 0U, 0U };
++	if (content != NULL && size >= (int)sizeof(header)) memcpy(header, content, sizeof(header));
++	if (header[0] != CHUNKID_LEVEL_INFO || header[1] > (uint32)size - sizeof(header)) return 0;
++	const int end = (int)(header[1] + sizeof(header));
++	for (int at = sizeof(header); at + 2 <= end; at += 2 + content[at + 1]) {
++		if (content[at] == MICROCHUNKID_SEAL && content[at + 1] == sizeof(SaveSeal) &&
++			at + 2 + (int)sizeof(SaveSeal) <= end) return at + 2;
++	}
++	return 0;
++}
++
++static void Seal_Save(FileClass &file)
++{
++	int size = 0;
++	const unsigned char *content = file.Peek_Staged_Write(size);
++	const int position = Find_Seal(content, size);
++	if (position == 0) return;
++	const SaveSeal seal = { (uint32)size, (uint32)CRC_Memory(content, size) };
++	const int end = file.Tell();
++	file.Seek(position, SEEK_SET);
++	file.Write(&seal, sizeof(seal));
++	file.Seek(end, SEEK_SET);
++}
++
++bool SaveGameManager::Is_Intact(const char *filename)
++{
++	FileClass *file = _TheFileFactory->Get_File(filename);
++	if (file == NULL) return false;
++	if (!file->Open(FileClass::READ)) {
++		_TheFileFactory->Return_File(file);
++		return false;
++	}
++
++	SaveSeal seal = { 0U, 0U };
++	int position = -1;
++	ChunkLoadClass cload(file);
++	if (cload.Open_Chunk()) {
++		while (cload.Cur_Chunk_ID() == CHUNKID_LEVEL_INFO && cload.Open_Micro_Chunk()) {
++			if (cload.Cur_Micro_Chunk_ID() == MICROCHUNKID_SEAL &&
++				cload.Cur_Micro_Chunk_Length() == sizeof(seal)) {
++				position = file->Tell();
++				if (cload.Read(&seal, sizeof(seal)) != sizeof(seal)) seal.length = 0U;
++			}
++			cload.Close_Micro_Chunk();
++		}
++		cload.Close_Chunk();
++	}
++
++	bool intact = true;
++	if (seal.length != 0U) {
++		const int block_size = 32768;
++		unsigned char *block = new unsigned char[block_size];
++		unsigned long crc = 0;
++		int done = 0;
++		file->Seek(0, SEEK_SET);
++		for (int count; (count = file->Read(block, block_size)) > 0; done += count) {
++			for (int i = max(position - done, 0); i < min(position + (int)sizeof(seal) - done, count); i++) {
++				block[i] = 0;
++			}
++			crc = CRC_Memory(block, count, crc);
++		}
++		delete [] block;
++		intact = (uint32)done == seal.length && (uint32)crc == seal.crc;
++	}
++
++	file->Close();
++	_TheFileFactory->Return_File(file);
++	return intact;
++}
++
+ static bool Read_Player_Save_Level_Info(ChunkLoadClass &cload,
+ 	StringClass &map_filename, WideStringClass &description, int &mission_description)
+ {
+@@ -218,6 +300,12 @@
+ 		WRITE_MICRO_CHUNK_WWSTRING( csave,		MICROCHUNKID_MAP_FILENAME,			MapFilename );
+ 		WRITE_MICRO_CHUNK_WIDESTRING( csave,	MICROCHUNKID_DESCRIPTION,			Description );
+ 		WRITE_MICRO_CHUNK( csave,				MICROCHUNKID_MISSION_DESCRIPTION,	MissionDescriptionID );
++#if defined(RENEGADE_VITA_PORT)
++	const SaveSeal no_seal = { 0U, 0U };
++	csave.Begin_Micro_Chunk( MICROCHUNKID_SEAL );
++		csave.Write( &no_seal, sizeof(no_seal) );
++	csave.End_Micro_Chunk();
++#endif
+ 	csave.End_Chunk();
+ 
+ 	csave.Begin_Chunk( CHUNKID_LEVEL_DATA );
+@@ -264,6 +352,7 @@
+ 	if (!save_succeeded) {
+ 		file->Abort_Write();
+ 	}
++	Seal_Save(*file);
+ #endif
+ 	file->Close();
+ 	RV_SAVE_PHASE("close-end");
+--- a/combat/savegame.h
++++ b/combat/savegame.h
+@@ -71,6 +71,9 @@
+ #if defined(RENEGADE_VITA_PORT)
+ 	static bool Last_Save_Write_Succeeded(void) { return LastSaveWriteSucceeded; }
+ 	static bool LastSaveWriteSucceeded;
++	// False only for a save whose content no longer matches its own checksum.
++	// Saves of earlier versions carry none and are left to the loader.
++	static bool Is_Intact( const char * filename );
+ #endif
+ 	static void	Load_Game( const char * filename );
+ 	static void	Pre_Load_Game( const char * filename, StringClass &filename_to_load, StringClass &lsd_filename );
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -56,6 +56,7 @@
+ #include "_globals.h"
+ #include "dialogtests.h"
+ #include "specialbuilds.h"
++#include "dlgmessagebox.h"
+ 
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -555,6 +556,15 @@
+ 		StringClass *filename	= static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 2)) );
+ 		if (filename == NULL) return;
+ 		StringClass save_name(filename->Peek_Buffer(),true);
++#if defined(RENEGADE_VITA_PORT)
++		// Loading ends the current game, so a damaged save has to be found first.
++		if (save_name.Get_Length() > 4 &&
++			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0 &&
++			!SaveGameManager::Is_Intact(save_name)) {
++			DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
++			return;
++		}
++#endif
+ #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && RENEGADE_VITA_M00_DEMO
+ 		// Start_Game records the request. The native outer owner tears down
+ 		// this dialog and the suspended session before loading another world.
+--- a/wwlib/wwfile.h
++++ b/wwlib/wwfile.h
+@@ -97,6 +97,8 @@
+ 		virtual bool Has_Write_Failed(void) const { return false; }
+ 		// Reject a logically incomplete staged stream before Close can publish it.
+ 		virtual void Abort_Write(void) {}
++		// What was written so far, while it is still in memory.
++		virtual unsigned char const * Peek_Staged_Write(int & size) const { size = 0; return NULL; }
+ #endif
+ 		virtual void * Get_File_Handle(void) { return reinterpret_cast<void *>(-1); } 
+ 		virtual void Bias(int start, int length=-1) = 0;

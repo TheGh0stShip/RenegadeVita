@@ -280,6 +280,8 @@ OratorClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (Conversation != NULL) {
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&Conversation);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&Conversation,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
 
 	}
 

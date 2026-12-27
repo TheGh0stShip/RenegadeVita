@@ -189,10 +189,10 @@ class StaticContractTests(unittest.TestCase):
         self.assertIn('if (item_index + 1 < item_count) {', update)
         self.assertIn('const float row_bottom = (y_pos + row_height);', update)
 
-    def test_flag_header_is_strict_and_default_off(self):
+    def test_flag_header_is_strict_and_default_on(self):
         header = HEADER.read_text()
         self.assertIn('"ux0:data/renegade/user/config/hud-cost-v1.flag"', header)
-        self.assertIn('#define RENEGADE_VITA_HUD_COST_DEFAULT 0U', header)
+        self.assertIn('#define RENEGADE_VITA_HUD_COST_DEFAULT 1U', header)
         self.assertIn('size != 8U || memcmp(value, "RVHD1 ", 6U) != 0 ||', header)
         self.assertIn("value[7] != '\\n'", header)
         self.assertIn('static const unsigned mode = Renegade_Vita_HUD_Cost_Read();', header)

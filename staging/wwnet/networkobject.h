@@ -258,6 +258,9 @@ private:
 	bool					IsDeletePending;
 	BYTE					AppPacketType;
 
+	// Vita port: bits that every client from 1 up is known to hold; there may be more.
+	BYTE					KnownDirtyBits;
+
 	int					LastObjectIdIDamaged;
 	int					LastObjectIdIGotDamagedBy;
 

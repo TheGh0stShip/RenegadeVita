@@ -46,10 +46,14 @@
 #include "cullsys.h"
 #include "chunkio.h"
 #include "saveload.h"
+#include "saveloadids.h"
 #include "persistfactory.h"
 #include "physcoltest.h"
 #include "lightenvironment.h"
 #include "umbrasupport.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_lod_log.h"
+#endif
 #if (UMBRASUPPORT)
 #include <umbra.hpp>
 #endif
@@ -397,6 +401,11 @@ void PhysClass::Update_Sun_Status(void)
 	}	
 	Dec_Ignore_Counter();
 
+#if defined(RENEGADE_VITA_LOD_LOG)
+	if ((sunresult.Fraction == 1.0f) != Is_In_The_Sun()) {
+		RenegadeVitaLodLog::Report_Sun(*this, sunresult.Fraction == 1.0f, sunraytest.CollidedPhysObj);
+	}
+#endif
 	Enable_Is_In_The_Sun(sunresult.Fraction == 1.0f);
 }
 
@@ -588,7 +597,7 @@ bool PhysClass::Load (ChunkLoadClass &cload)
 						READ_MICRO_CHUNK(cload,PHYS_VARIABLE_INSTANCEID,InstanceID);
 						
 						case PHYS_VARIABLE_NAME:
-							cload.Read(tmpstring,cload.Cur_Micro_Chunk_Length());
+							tmpstring[cload.Read(tmpstring,cload.Cur_Micro_Chunk_Length())] = 0;
 							break;
 					}
 					cload.Close_Micro_Chunk();	
@@ -603,7 +612,8 @@ bool PhysClass::Load (ChunkLoadClass &cload)
 #if defined(__vita__)
 				A35_Vita_Static_Load_Trace_Step("render-factory-lookup", cload.Cur_Chunk_ID());
 #endif
-				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
+				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(),
+					SaveLoadSystemClass::Is_Kind<CHUNKID_WW3D_BEGIN, CHUNKID_WW3D_BEGIN + 0xFF>);
 				WWASSERT(factory != NULL);
 				if (factory != NULL) {
 #if defined(__vita__)
@@ -675,7 +685,7 @@ bool PhysClass::Load (ChunkLoadClass &cload)
 	if (cullable_ptr_token != 0) {
 		SaveLoadSystemClass::Register_Pointer(
 			reinterpret_cast<CullableClass *>(static_cast<uintptr_t>(cullable_ptr_token)),
-			(CullableClass *)this);
+			(CullableClass *)this, Get_Factory().Chunk_ID());		// how a game object names its body
 	}
 	if (widgetuser_ptr_token != 0) {
 		SaveLoadSystemClass::Register_Pointer(

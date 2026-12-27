@@ -35,3 +35,6 @@ void A35_Level_Load_Record_Failure(A35LevelLoadFailure failure);
 A35LevelLoadFailure A35_Level_Load_Get_Failure();
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

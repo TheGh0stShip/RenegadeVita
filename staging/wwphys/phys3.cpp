@@ -424,6 +424,15 @@ static const float GROUND_DISTANCE = 0.1f;							// On ground if within this dis
 static const float GROUND_EPSILON = (GROUND_DISTANCE) / 5.0f;	// Stop at this distance from ground
 static const float WALL_EPSILON = 0.5f;//(GROUND_DISTANCE - 0.001f);	// Stop at this distance from walls/slides
 
+// Vita port: WALL_EPSILON is longer than any step a character takes at 60 fps,
+// so there a step that touches a wall or another character is not taken at all
+// and the character stops less than one 60 fps step away.  A 20 fps step is
+// three times as long and used to be thrown away in the same manner.
+static const float WALL_REFERENCE_TIMESTEP = 1.0f / 60.0f;	// step the original wall distance was tuned at
+static const float WALL_LONG_TIMESTEP = 0.0175f;				// 16 and 17 ms steps keep the original path
+static const float WALL_MAX_TIMESTEP = 0.07f;					// above the scene's 1/15 s; Push and Collide pass 1.0
+static const float WALL_REFERENCE_MARGIN = 0.001f;				// never end a partial step in contact
+
 static const float MIN_STEP_MOVE = 0.25f;								// only try to step if we could move this distance
 static const float MAX_STEP_MOVE_ANGLE_TAN = 1.0f;					// only step if moving at an angle close to the x-y plane
 
@@ -1706,6 +1715,31 @@ bool Phys3Class::Apply_Move
 				** Try to move up to the obstacle
 				*/
 				float move_len = result.Fraction * move.Length();
+
+				/*
+				** Vita port: during a long step, first take the whole 60 fps steps that
+				** fit in front of the wall, then resolve the contact with what is left.
+				*/
+				if (	(epsilon == WALL_EPSILON) &&
+						(dt > WALL_LONG_TIMESTEP) &&
+						(dt < WALL_MAX_TIMESTEP))
+				{
+					float reference_len = move.Length() * (WALL_REFERENCE_TIMESTEP / dt);
+					if ((reference_len > WALL_REFERENCE_MARGIN) && (reference_len < WALL_EPSILON)) {
+						int whole_steps = (int)((move_len - WALL_REFERENCE_MARGIN) / reference_len);
+						if (whole_steps > 0) {
+							float fraction = (float)whole_steps * (WALL_REFERENCE_TIMESTEP / dt);
+							State.Position += fraction * move;
+							move -= fraction * move;
+							dt -= fraction * dt;
+							moved = true;
+							contact_count = 0;				// since we moved, reset the contacts
+							total_iterations--;				// each pass uses up at least one 60 fps step
+							continue;
+						}
+					}
+				}
+
 				if (move_len > epsilon) {
 					move_len -= epsilon;
 					Vector3 direction = move;

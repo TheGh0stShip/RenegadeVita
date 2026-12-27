@@ -14,8 +14,8 @@ class UserSettingsTests(unittest.TestCase):
         # Run the staged engine function with real registry, path and file
         # replacement code. Only the game world, HUD and serializer are absent.
         game = (STAGE/'commando/combatgmode.cpp').read_text()
-        start = game.index('CombatGameModeClass::Quick_Save( void )')
-        quick_save = 'void ' + game[start:game.index('\n}', start) + 2]
+        start = game.index('#if defined(RENEGADE_VITA_PORT)\n// The slot that is being written.')
+        quick_save = game[start:game.index('\n}', game.index('CombatGameModeClass::Quick_Save( void )', start)) + 2]
         source = r'''
 #include "renegade_quicksave_slot.h"
 #include "renegade_file_factory.h"
@@ -31,11 +31,6 @@ struct HUDInfo { static void Set_HUD_Help_Text(int, Vector3) {} };
 static int _CommandoSaveLoad;
 static RenegadePathRoots roots;
 static bool fail;
-static std::string Physical(const char *name) {
-    auto path = Renegade_Resolve_Path(roots, name, RENEGADE_PATH_WRITE);
-    if (!path.success || !path.writable_namespace) abort();
-    return path.physical;
-}
 struct cMiscUtil {
     static bool File_Exists(const char *name) {
         RenegadeRootedFileClass file(roots, name);
@@ -48,11 +43,12 @@ struct SaveGameManager {
     static void Save_Game(const char *name, ...) {
         puts(name);
         if (fail) return;
-        FILE *f = fopen(Physical(name).c_str(), "wb");
-        if (!f || fputs("test", f) < 0 || fclose(f)) abort();
+        RenegadeRootedFileClass file(roots, name);
+        if (!file.Open(FileClass::WRITE) || file.Write("test", 4) != 4) abort();
+        file.Close();
     }
 };
-struct CombatGameModeClass { static void Quick_Save(); };
+struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick_Save(bool wait); };
 ''' + quick_save + r'''
 int main(int argc, char **argv) {
     roots = {argv[1], argv[1], argv[1], argv[1]};
@@ -64,6 +60,7 @@ int main(int argc, char **argv) {
         fail = *p == 'f';
         CombatGameModeClass::Quick_Save();
     }
+    CombatGameModeClass::Process_Quick_Save(true);	// as at the end of a session
 }
 '''
         with tempfile.TemporaryDirectory(prefix='vita-quicksave-') as folder:
@@ -151,8 +148,24 @@ int main(int argc, char **argv) {
  assert(Configure(path.c_str()));
  assert(State().record.value[1] == 37 && State().record.value[3] == 65);
  assert(State().record.value[9] == 12345 && State().record.value[10] == 6789);
+ // A record of an earlier build stays readable and holds no shadow choice.
+ Record shadows;
+ assert(Parse("RVOPT1 3 37 22 50 100 1 0 1 1 12345 6789 0 2\n",shadows));
+ assert(shadows.value[0] == (Audio | Performance) && shadows.value[12] == 2);
+ assert(Parse("RVOPT2 7 37 22 50 100 1 0 1 1 12345 6789 0 2 3 1\n",shadows));
+ assert(shadows.value[0] == (Audio | Performance | Shadows) && shadows.value[13] == 3 && shadows.value[14] == 1);
+ const std::string second = path + "2";
+ assert(Configure(second.c_str()) && Save(shadows));
+ State().record = Record{};
+ assert(Configure(second.c_str()) && memcmp(&State().record, &shadows, sizeof(shadows)) == 0);
+ assert(remove(second.c_str()) == 0 && Configure(path.c_str()));
  const char *invalid[] = {
   "RVOPT2 3 37 22 50 100 1 0 1 1 12345 6789 0 2\n",
+  "RVOPT2 7 37 22 50 100 1 0 1 1 12345 6789 0 2 4 1\n",
+  "RVOPT2 7 37 22 50 100 1 0 1 1 12345 6789 0 2 3 2\n",
+  "RVOPT2 8 37 22 50 100 1 0 1 1 12345 6789 0 2 3 1\n",
+  "RVOPT1 3 37 22 50 100 1 0 1 1 12345 6789 0 2 3 1\n",
+  "RVOPT3 3 37 22 50 100 1 0 1 1 12345 6789 0 2\n",
   "RVOPT1 4 37 22 50 100 1 0 1 1 12345 6789 0 2\n",
   "RVOPT1 3 101 22 50 100 1 0 1 1 12345 6789 0 2\n",
   "RVOPT1 3 -1 22 50 100 1 0 1 1 12345 6789 0 2\n",

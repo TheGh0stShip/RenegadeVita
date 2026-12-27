@@ -1,0 +1,161 @@
+--- a/animobj.cpp
++++ b/animobj.cpp
+@@ -651,6 +651,7 @@
+ { 
+ 	if (HTree) {
+ 		HTree->Capture_Bone(boneindex); 
++		PoseOutdated = true;
+ 	}
+ }
+ 
+@@ -671,6 +672,7 @@
+ { 
+ 	if (HTree) {
+ 		HTree->Release_Bone(boneindex); 
++		PoseOutdated = true;
+ 	}
+ }
+ 
+@@ -744,6 +746,7 @@
+ 	** to update if we are not valid yet
+ 	*/
+ 	CompositeRenderObjClass::Update_Sub_Object_Transforms();
++	PoseOutdated = false;
+ 
+ 	/*
+ 	** Update the transforms
+@@ -847,7 +850,12 @@
+ 	
+ 	} else {
+ 		
+-		const_cast <Animatable3DObjClass *>(this)->Update_Sub_Object_Transforms();
++		//
++		//	The bounding boxes ask for this several times a frame.  Every change
++		// of the animation, of a bone or of a transform is marked, so an
++		// unchanged pose can be read as it is.
++		//
++		const_cast <Animatable3DObjClass *>(this)->Validate_Pose();
+ 		*tm = HTree && boneindex >= 0 && boneindex < HTree->Num_Pivots()
+ 			? HTree->Get_Transform(boneindex) : Get_Transform();
+ 
+@@ -1025,6 +1033,46 @@
+ 		delete HTree;
+ 	}
+ 	HTree = new HTreeClass(*new_htree);
++
++	// the new tree has not been posed yet
++	PoseOutdated = true;
++}
++
++/*
++** Validate_Pose - pose the hierarchy if anything changed since the last time.
++** Part of another object, it is always posed: a container that moved hands us our
++** new transform at any call of Get_Transform, even in the middle of posing.
++*/
++void Animatable3DObjClass::Validate_Pose(void)
++{
++	if (Get_Container() != NULL || PoseOutdated || !Is_Hierarchy_Valid() || Are_Sub_Object_Transforms_Dirty()) {
++		Update_Sub_Object_Transforms();
++	}
++}
++
++/*
++** Has_Blended_Animation_Sounds - do any of the animations being blended carry sounds?
++*/
++bool Animatable3DObjClass::Has_Blended_Animation_Sounds(void) const
++{
++	switch (CurMotionMode) {
++
++		case DOUBLE_ANIM:
++			return	(ModeInterp.Motion0 != NULL && ModeInterp.Motion0->Has_Embedded_Sounds()) ||
++						(ModeInterp.Motion1 != NULL && ModeInterp.Motion1->Has_Embedded_Sounds());
++
++		case MULTIPLE_ANIM:
++			for (int index = 0; index < ModeCombo.AnimCombo->Get_Num_Anims(); index ++) {
++				HAnimClass *motion = ModeCombo.AnimCombo->Peek_Motion(index);
++				if (motion != NULL && motion->Has_Embedded_Sounds()) {
++					return true;
++				}
++			}
++			return false;
++
++		default:
++			return false;
++	}
+ }
+ 
+ 
+--- a/animobj.h
++++ b/animobj.h
+@@ -125,6 +125,12 @@
+ 	// Update the sub-object transforms according to the current anim state and root transform.
+ 	virtual	void					Update_Sub_Object_Transforms(void);
+ 
++	// Pose the hierarchy unless the pose of the current animation state is still in place.
++	void								Validate_Pose(void);
++
++	// Does posing the current blend of animations have to look for sounds?
++	bool								Has_Blended_Animation_Sounds(void) const;
++
+ 	// Update the transforms using the base pose only
+ 	void								Base_Update(const Matrix3D & root);
+ 
+@@ -159,6 +165,7 @@
+ 
+ 	// Is the hierarchy tree currently valid
+ 	mutable bool  					IsTreeValid;
++	bool								PoseOutdated = false;	// has the tree or one of its bones changed since the last pose?
+ 
+ 	// Hierarchy Tree
+ 	HTreeClass *					HTree;
+--- a/hlod.cpp
++++ b/hlod.cpp
+@@ -1511,6 +1511,35 @@
+ 
+ 
+ /***********************************************************************************************
++ * HLodClass::Play_Bounding_Box_Sounds -- The sounds of Get_Obj_Space_Bounding_Box, no box.    *
++ *                                                                                             *
++ * A soldier nobody sees is posed only by the queries for its bounding box.  The sounds in     *
++ * its animations depend on that, the rest of the pose is only needed if they have any.        *
++ *=============================================================================================*/
++void HLodClass::Play_Bounding_Box_Sounds(void)
++{
++	// Part of another object, reading the box also fetches the transform from there.
++	if (Get_Container () != NULL) {
++		AABoxClass box;
++		Get_Obj_Space_Bounding_Box (box);
++		return;
++	}
++
++	if (!Has_Blended_Animation_Sounds ()) {
++		return;
++	}
++
++	ModelArrayClass &high_lod = Lod[LodCount - 1];
++	if (BoundingBoxIndex >= 0 && BoundingBoxIndex < high_lod.Count ()) {
++		RenderObjClass *mesh = high_lod[BoundingBoxIndex].Model;
++		if (mesh != NULL && mesh->Class_ID () == RenderObjClass::CLASSID_OBBOX) {
++			Validate_Pose ();
++		}
++	}
++}
++
++
++/***********************************************************************************************
+  * HLodClass::Get_Obj_Space_Bounding_Sphere -- Use the bounding box mesh to calculate a sphere.* 
+  *                                                                                             *
+  * INPUT:                                                                                      *
+--- a/hlod.h
++++ b/hlod.h
+@@ -198,6 +198,10 @@
+ 	virtual void						Get_Obj_Space_Bounding_Sphere(SphereClass & sphere) const;
+ 	virtual void						Get_Obj_Space_Bounding_Box(AABoxClass & box) const;
+ 
++	// Reading the bounding box poses blended animations, and posing plays the sounds
++	// embedded in them.  For callers that have no use for the box itself.
++	void									Play_Bounding_Box_Sounds(void);
++
+ 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ 	// Render Object Interface - Decals
+ 	///////////////////////////////////////////////////////////////////////////////////////////////////////////////

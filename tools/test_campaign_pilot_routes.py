@@ -1,0 +1,166 @@
+"""Route files may only use what the campaign pilot understands."""
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "port/developer/campaign_pilot.cpp").read_text()
+ROUTES = sorted((ROOT / "tools/campaign_pilot").glob("M*.route"))
+VERBS = set(re.findall(r'\bis\("([a-z-]+)"\)', SOURCE)) | {"keys-not"}
+NO_TARGET = {"wait", "exit", "aided", "unaided"}
+
+
+def goals(route):
+    for number, line in enumerate(route.read_text().splitlines(), 1):
+        words = line.split("#")[0].split()
+        if words:
+            yield number, words[0], [w for w in words[1:] if not re.fullmatch(r"(limit|value)=[\d.]+", w)]
+
+
+class RouteTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("cmake"), "needs cmake")
+    def test_the_route_table_uses_the_names_of_the_level_archives(self):
+        build = (ROOT / "CMakeLists.txt").read_text()
+        block = build[build.index("  foreach(route_file IN LISTS RENEGADE_PILOT_ROUTE_FILES)"):]
+        block = block[:block.index("endif()\ninclude(")]
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / "routes.cmake"
+            script.write_text(
+                f'set(RENEGADE_ROOT "{ROOT}")\nset(RENEGADE_GENERATED_INCLUDE "{directory}")\n'
+                f'set(RENEGADE_PILOT_ROUTE_FILES "{";".join(map(str, ROUTES))}")\n{block}')
+            subprocess.run(["cmake", "-P", str(script)], check=True, capture_output=True, text=True)
+            table = (Path(directory) / "campaign_pilot_routes.h").read_text()
+        names = re.findall(r'(?m)^\t\{"([^"]+)", R"route\(', table)
+        # The tutorial is the one level whose archive is not named Mxx.mix.
+        self.assertEqual(names, ["M00_Tutorial.mix" if route.stem == "M00" else f"{route.stem}.mix"
+                                 for route in ROUTES])
+
+    def test_every_goal_is_understood(self):
+        self.assertTrue(ROUTES)
+        for route in ROUTES:
+            for number, verb, target in goals(route):
+                with self.subTest(route=route.name, line=number):
+                    self.assertIn(verb, VERBS)
+                    self.assertEqual(bool(target), verb not in NO_TARGET)
+                    if verb == "at":
+                        self.assertEqual(len([float(value) for value in target]), 3)
+
+    def test_routes_fit_the_goal_table(self):
+        most = int(re.search(r"MAX_GOALS = (\d+);", SOURCE)[1])
+        for route in ROUTES:
+            self.assertLessEqual(len(list(goals(route))), most, route.name)
+
+    def test_the_guide_lists_every_verb(self):
+        guide = (ROOT / "tools/campaign_pilot/README.md").read_text()
+        for verb in VERBS:
+            self.assertRegex(guide, r"(?m)^\|.*`%s\b" % re.escape(verb))
+
+    def test_a_failed_mission_is_restarted_from_its_own_popup(self):
+        """M07 fails the mission in the frame the player dies: the death popup never comes."""
+        host = (ROOT / "tools/host_a30_definitions/a31_interactive_main.cpp").read_text()
+        start = host.index("static bool Restart_Mission_After_Death")
+        restart = host[start:host.index("\n}\n", start)]
+        for used in ("cGod::Mission_Failed()", "IDD_FAILED_OPTIONS", "IDC_FAILED_OPTION_RESTART",
+                     "cGod::Star_Killed()", "IDD_DEATH_OPTIONS", "IDC_DEATH_OPTION_RESTART"):
+            self.assertIn(used, restart)
+        self.assertRegex(host, r"failed\) && \+\+deaths <= lives")
+
+    def test_m02_boards_the_tank_the_mission_drops(self):
+        # Mission02.cpp creates it when the player enters zone 405120.
+        route = [(verb, target[0] if target else "") for _, verb, target in
+                 goals(ROOT / "tools/campaign_pilot/M02.route")]
+        self.assertLess(route.index(("goto", "405120")), route.index(("board", "GDI_Mammoth_Tank_Player")))
+        self.assertLess(route.index(("board", "GDI_Mammoth_Tank_Player")), route.index(("goto", "405121")))
+
+    def test_tanks_are_aimed_with_the_crosshair(self):
+        # The original view follows the hull there, so turning the view hits nothing.
+        look = SOURCE[SOURCE.index("void Pilot::Look_Along("):]
+        self.assertLess(look.index("Move_Crosshair(direction)"), look.index("Pad.rx ="))
+        self.assertIn("Is_2D_Targeting()", SOURCE)
+
+    def test_a_zone_counts_when_the_game_sees_the_player_in_it(self):
+        # In a tank the soldier sits off its middle. The last zone of M13 is
+        # thinner than that, and the ending waits until the game reports it.
+        goto = SOURCE[SOURCE.index('if (is("goto")) {'):]
+        goto = goto[:goto.index("Go_To(floor")]
+        self.assertIn("Star->Get_Position(&body)", goto)
+        self.assertRegex(goto, r"Overlap_Test\(box, body\) == CollisionMath::INSIDE\) return true")
+        self.assertNotIn("Overlap_Test(box, Position)", goto)
+
+    def test_a_won_m11_goes_on_to_the_end_of_the_campaign(self):
+        host = (ROOT / "tools/host_a30_definitions/a31_interactive_main.cpp").read_text()
+        won = host[host.index('Print("campaign_pilot_mission_won", passed);'):]
+        self.assertRegex(won[:300], r'level_mix, "M11\.mix"\)\) \{\s*passed = finish_campaign\(\);')
+        finish = host[host.index("const auto finish_campaign"):]
+        finish = finish[:finish.index("const auto hand_off_mission")]
+        for step in ("CampaignManager::Continue()", "IDD_SCORE_SCREEN", "R_Finale.bik", "MainMenuDialogClass::Get_Instance() != NULL"):
+            self.assertIn(step, finish)
+
+    def test_the_search_for_a_way_looks_towards_the_goal_first(self):
+        # Spread evenly, the ways of M10 took 21277 and 22566 places; the console stops at 6000.
+        search = SOURCE[SOURCE.index("bool Pilot::Search_Step("):]
+        search = search[:search.index("\nbool Pilot::Follow_Trail(")]
+        self.assertIn("std::pop_heap(Next_Places.begin()", search)
+        self.assertRegex(search, r"walked \+ \(goal - stand\)\.Length\(\)")
+        self.assertNotIn("Places[Looked]", search)
+
+    def test_an_escort_does_not_wait_for_an_enemy_shots_cannot_reach(self):
+        escort = SOURCE[SOURCE.index('if (is("escort")) {'):]
+        escort = escort[:escort.index('if (is("with")) {')]
+        self.assertRegex(escort, r"const bool busy = [^;]*Now - Spared_Until > 10")
+        self.assertIn("Now - Escort_Still > 4", escort)  # and walks up to whoever waits
+
+    def test_a_passenger_steps_aside_when_the_lift_stands_between_floors(self):
+        # M09 moves its cars by script; caught at the wall of the shaft they wait for the passenger.
+        ride = SOURCE[SOURCE.index('if (is("ride"))'):]
+        self.assertRegex(ride[:1100], r"Now - Car_Still > 4 &&[^{]*\{[^}]*Move_Towards\(Car_Place")
+        # But never off the platform: Sydney rode on alone and died.
+        self.assertRegex(ride[:1100], r"if \(Floor_Under\([^;]*Floor_Under\([^;]*\) Move_Towards\(Car_Place")
+
+    def test_a_lift_with_its_lower_zones_on_top_is_ridden_too(self):
+        # M10, power plant: he stood before the open car, and got out when it started.
+        ride = SOURCE[SOURCE.index("bool Pilot::Ride_Lift()"):]
+        ride = ride[:ride.index("\n}\n")]
+        self.assertRegex(ride, r"foot\.Z > std::min\(low\.Center\.Z, high\.Center\.Z\)")
+        self.assertRegex(ride, r"foot\.Z < std::max\(low\.Center\.Z, high\.Center\.Z\)")
+        reach = SOURCE[SOURCE.index("bool Pilot::Reach_Car("):]
+        reach = reach[:reach.index("\n}\n")]
+        self.assertRegex(reach, r"const bool waiting = fabsf\(Wanted\.Z - Position\.Z\) > 3[^;]*Overlap_Test\(call,")
+        self.assertIn("Flat(Wanted - middle) > edge && !waiting", reach)
+
+    def test_he_goes_straight_into_a_revolving_door(self):
+        # M10, refinery: 0.4 m beside the middle he stood at the jambs until a teleport.
+        gate = SOURCE[SOURCE.index("bool Pilot::Pass_Gate("):]
+        self.assertIn("return Line_Up(lift, low.Center);", gate[:gate.index("\n}\n")])
+        line = SOURCE[SOURCE.index("bool Pilot::Line_Up("):]
+        line = line[:line.index("\n}\n")]
+        self.assertRegex(line, r"straight = beside < 0\.12f;\s*Move_Towards\(straight \? middle : before")
+        self.assertIn("Now - Line_Begin > 6", line)  # never for good
+
+    def test_a_useless_shot_is_not_tried_again_from_the_same_place(self):
+        # Two visceroids behind the rim of their pen took turns for 220 seconds.
+        self.assertIn("std::map<int, Spare> Spares", SOURCE)
+        spared = SOURCE[SOURCE.index("bool Pilot::Spared(int id)"):]
+        spared = spared[:spared.index("\n}\n")]
+        self.assertIn("(Position - spare->second.from).Length() < 1", spared)
+        self.assertIn("(Where(object) - spare->second.at).Length() < 1", spared)
+
+    def test_m11_meets_the_new_guards_before_sydney_is_led_out(self):
+        # Mission11.cpp creates them at these places when she is freed.
+        route = [(verb, " ".join(target)) for _, verb, target in goals(ROOT / "tools/campaign_pilot/M11.route")]
+        free = route.index(("until-objective", "14"))
+        led = next(i for i, (verb, _) in enumerate(route) if verb == "escort")
+        between = [target for verb, target in route[free:led] if verb == "at"]
+        for guard in range(100662, 100668):  # M11_PowerCore_StealthSoldier_Group2_JDG
+            self.assertLess(route.index(("kill", str(guard))), free)
+        for x, y, z in ((-0.7, 20.6, -34.2), (9.5, 28.2, -39.5), (-1.2, 31.7, -39.5)):
+            near = [t for t in between if abs(float(t.split()[0]) - x) < 3 and abs(float(t.split()[1]) - y) < 3 and
+                    abs(float(t.split()[2]) - z) < 1]
+            self.assertTrue(near, (x, y, z))
+
+
+if __name__ == "__main__":
+    unittest.main()

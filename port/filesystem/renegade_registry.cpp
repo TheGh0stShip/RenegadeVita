@@ -80,7 +80,7 @@ int g_registry_count = 0;
 
 bool Is_Mission_Rank_Key(int key)
 {
-	return key >= 0 && key < g_registry_count &&
+	return key >= 0 && g_registry_count > key &&
 		RenegadeMissionRanks::Matches_Key(g_registry[key].path);
 }
 
@@ -128,7 +128,7 @@ int Find_Key(const char *path, bool create)
 
 RegistryValue *Find_Value(int key, const char *name, bool create)
 {
-	if (key < 0 || key >= g_registry_count || name == NULL || name[0] == 0) {
+	if (key < 0 || g_registry_count <= key || name == NULL || name[0] == 0) {
 		return NULL;
 	}
 	RegistryStore &store = g_registry[key];
@@ -367,7 +367,7 @@ void RegistryClass::Get_Value_List(DynamicVectorClass<StringClass> &list)
 			list.Add(StringClass(name));
 		return;
 	}
-	if (Key < 0 || Key >= g_registry_count) return;
+	if (Key < 0 || g_registry_count <= Key) return;
 	RegistryStore &store = g_registry[Key];
 	for (int index = 0; index < store.value_count; ++index) {
 		list.Add(StringClass(store.values[index].name));
@@ -376,7 +376,7 @@ void RegistryClass::Get_Value_List(DynamicVectorClass<StringClass> &list)
 
 void RegistryClass::Delete_Value(const char *name)
 {
-	if (IsLocked || Key < 0 || Key >= g_registry_count || name == NULL) return;
+	if (IsLocked || Key < 0 || g_registry_count <= Key || name == NULL) return;
 	if (Is_Mission_Rank_Key(Key)) {
 		Report_Mission_Rank_Write(RenegadeMissionRanks::Delete(name), "delete", name, 0);
 		return;
@@ -404,7 +404,7 @@ void RegistryClass::Deleta_All_Values(void)
 		RenegadeMovieUnlocks::Clear();
 		return;
 	}
-	if (!IsLocked && Key >= 0 && Key < g_registry_count) g_registry[Key].value_count = 0;
+	if (!IsLocked && Key >= 0 && g_registry_count > Key) g_registry[Key].value_count = 0;
 }
 
 void RegistryClass::Delete_Registry_Tree(char *) {}
@@ -413,3 +413,6 @@ void RegistryClass::Save_Registry(const char *, char *) {}
 void RegistryClass::Delete_Registry_Values(HKEY) {}
 void RegistryClass::Save_Registry_Tree(char *, INIClass *) {}
 void RegistryClass::Save_Registry_Values(HKEY, char *, INIClass *) {}
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -41,6 +41,7 @@ struct Animatable3DObjClass {
     void Validate_Transform() {}
     bool Is_Hierarchy_Valid() { return true; }
     void Update_Sub_Object_Transforms() {}
+    void Validate_Pose() { if (!Is_Hierarchy_Valid()) Update_Sub_Object_Transforms(); }
     float Compute_Current_Frame() const { return 50; }
     const Matrix3D &Get_Transform() const { return Transform; }
     Tree *Get_HTree() { return HTree; }

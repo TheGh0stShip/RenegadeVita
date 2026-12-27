@@ -60,3 +60,6 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void);
 void A4_Frontend_Set_Test_WWUI_Key_State(int virtual_key, bool pressed);
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -296,6 +296,7 @@ ScriptClass* ScriptManager::Create_Script(const char* script_name)
 	ScriptClass* script = NULL;
 
 	if (EnableScriptCreation && ScriptCreateFunct != NULL) {
+		WWPROFILE( "Create Script" );
 		script = ScriptCreateFunct(script_name);
 
 		if (script != NULL) {
@@ -559,11 +560,13 @@ bool	ScriptManager::Load( ChunkLoadClass & cload )
 		GameObjObserverClass *game_obj_observer_ptr = reinterpret_cast<GameObjObserverClass *>(
 			static_cast<uintptr_t>(game_obj_observer_token));
 		if (entry_loaded && script != NULL) {
-			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)script);
+			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)script,
+				SaveLoadSystemClass::KIND_OBSERVER);
 			*(script->Get_Owner_Ptr()) = reinterpret_cast<ScriptableGameObj *>(static_cast<uintptr_t>(owner_token));
 			REQUEST_POINTER_REMAP( (void **)script->Get_Owner_Ptr() );
 		} else if (entry_loaded) {
-			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)NULL);
+			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)NULL,
+				SaveLoadSystemClass::KIND_OBSERVER);
 		} else {
 			loaded = false;
 			if (script != NULL) {

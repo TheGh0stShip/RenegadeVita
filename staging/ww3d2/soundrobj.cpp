@@ -119,6 +119,14 @@ SoundRenderObjClass::operator= (const SoundRenderObjClass &src)
 	//
 	Set_Sound (&definition);
 
+#if defined(RENEGADE_VITA_PORT)
+	//	The definition above ends with this call. The one of the source belongs
+	//	to its prototype and stays.
+	if (Sound != NULL) {
+		Sound->Set_Definition (src.Sound != NULL ? src.Sound->Get_Definition () : NULL);
+	}
+#endif
+
 	//
 	//	Copy the other misc settings
 	//

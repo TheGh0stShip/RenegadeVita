@@ -13,6 +13,7 @@
 #include "dx8wrapper.h"
 #include "lightenvironment.h"
 #include "sortingrenderer.h"
+#include "ww3d_vita_renderer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,6 +34,10 @@ unsigned g_default_render_target_resets = 0;
 }
 
 } // namespace
+
+// The shadow probe draws silhouettes: every pass runs up to the GL calls, into
+// a target without pixels. All other host programs leave this off.
+bool g_renegade_host_render_targets = false;
 
 extern "C" unsigned Renegade_A30_Host_Unsupported_GPU_Call_Count()
 {
@@ -70,6 +75,8 @@ void DX8Wrapper::Set_Render_Target(TextureClass *texture)
 		++g_default_render_target_resets;
 		return;
 	}
+	if (g_renegade_host_render_targets && RenegadeVitaRenderer::Bind_Offscreen_Render_Target(1U,
+		texture->Get_Width(), texture->Get_Height())) return;
 	Unsupported_GPU_Call("DX8Wrapper::Set_Render_Target(TextureClass*)");
 }
 
@@ -80,6 +87,7 @@ void DX8Wrapper::Set_Render_Target(IDirect3DSurface8 *surface, bool)
 	** resource to emulate on this host; every non-default surface stays fatal. */
 	if (surface == NULL) {
 		++g_default_render_target_resets;
+		if (g_renegade_host_render_targets) RenegadeVitaRenderer::Restore_Default_Render_Target();
 		return;
 	}
 	Unsupported_GPU_Call("DX8Wrapper::Set_Render_Target(IDirect3DSurface8*,bool)");

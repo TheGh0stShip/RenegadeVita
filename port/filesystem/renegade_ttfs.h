@@ -82,3 +82,6 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
              unsigned timeout_seconds = 120, const char *ca_file = nullptr,
              const Progress &progress = Progress(), const PackageVisitor &visitor = {});
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

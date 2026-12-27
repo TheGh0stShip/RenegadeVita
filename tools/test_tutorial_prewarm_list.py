@@ -3,7 +3,7 @@
 Checks that every root in port/platform/vita/a35_tutorial_prewarm.h comes
 from the tutorial's own scripts or reviewed discovery evidence, that every
 preset the tutorial scripts create is covered (or explicitly excluded), and
-that the runtime wiring keeps the flag default-off. When the M00 discovery
+that the runtime prepares them by default and can be told not to. When the M00 discovery
 receipt (build/dev208-m00-aggressive-typed.json) or the read-only retail data
 (retail-pc/Data) is present in this checkout or a parent checkout, names are
 also resolved against them; otherwise those checks are skipped.
@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "port/platform/vita/a35_tutorial_prewarm.h"
+PLAN = ROOT / "port/platform/vita/a35_tutorial_prewarm_plan.h"
 IMPL = ROOT / "port/platform/vita/a35_tutorial_prewarm.inc"
 RUNTIME = ROOT / "port/platform/vita/a31_vita_runtime.cpp"
 MISSION00 = ROOT / "staging/scripts/Mission00.cpp"
@@ -200,19 +201,27 @@ class TutorialPrewarmListTests(unittest.TestCase):
                 hands_idle = "f_ha_" + first_person[len("f_gm_"):-len(".w3d")] + "_idle.w3d"
                 self.assertIn(hands_idle, always)
 
-    def test_runtime_wiring_is_default_off_and_reuses_level_preparation(self):
+    def test_runtime_wiring_is_default_on_and_reuses_level_preparation(self):
         runtime = RUNTIME.read_text(encoding="latin1")
         impl = IMPL.read_text(encoding="latin1")
-        self.assertIn('#include "a35_tutorial_prewarm.h"', runtime)
+        plan = PLAN.read_text(encoding="latin1")
+        self.assertIn('#include "a35_tutorial_prewarm.h"', plan)
+        self.assertIn('#include "a35_tutorial_prewarm_plan.h"', impl)
         self.assertIn('#include "a35_tutorial_prewarm.inc"', runtime)
         self.assertIn('"ux0:data/renegade/user/config/tutorial-prewarm-v1.flag"', impl)
         self.assertIn('memcmp(value, "RVTP1 ", 6U) == 0', impl)
-        self.assertRegex(impl, r"TUTORIAL_PREWARM_DEFAULT\s*=\s*0U")
+        masks = {name: int(value) for name, value in
+                 re.findall(r"TUTORIAL_PREWARM_(\w+)\s*=\s*(\d+)U", impl)}
+        self.assertEqual(masks.pop("DEFAULT"), sum(masks.values()))
+        self.assertEqual(len(masks), 4)
         for key in self.lists:
-            self.assertIn(key, impl)
+            self.assertIn(key, plan)
+        # The plan is a walk over definitions.
+        for call in ("Create_Render_Obj", "Get_HAnim", "Create_Object", "Get_File", "Twiddle(", "Get_Random"):
+            self.assertNotIn(call, re.sub(r"//[^\n]*", "", plan))
         # The implementation is included after the RVPL1 helpers it reuses.
         include_at = runtime.index('#include "a35_tutorial_prewarm.inc"')
-        for helper in ("static bool Level_Preload_Memory_Floor_Reached()",
+        for helper in ("static bool Level_Preload_Memory_Floor_Reached(",
                        "static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(",
                        "bool Prepare_Explosion_Choice(", "bool A35_Vita_Warm_Render_Obj("):
             self.assertLess(runtime.index(helper), include_at, helper)
@@ -225,14 +234,42 @@ class TutorialPrewarmListTests(unittest.TestCase):
         body = body[:body.index("\n}\n")]
         self.assertIn('const bool tutorial = stricmp(archive, "M00_Tutorial.mix") == 0;', body)
         self.assertIn("tutorial ? Read_Tutorial_Prewarm_Mode() : 0U", body)
+        # Sounds of what the scripts create join the read-ahead before it starts.
+        self.assertIn("(campaign || (tutorial_mode & TUTORIAL_PREWARM_SOUNDS) != 0U)", body)
+        presets = body.index("For_Each_Tutorial_Preset([sounds](int id) { sounds->foresight.plan.Add_Object(id); });")
+        self.assertLess(body.index("sounds->foresight.Clear()"), presets)
+        ahead = body.index("Read_Level_Sounds_Ahead(label, sounds->foresight, flyovers);")
+        self.assertLess(presets, ahead)
+        # The tutorial's first-use step plays from what the read-ahead has fetched.
+        finished = body.index("if (plan_sounds) Finish_Level_Sounds(presenter, label, sounds->foresight);")
+        self.assertLess(ahead, finished)
         sounds = body.index("Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,")
         self.assertIn('campaign && (m01 || !stricmp(archive, "M03.mix")) ? vehicles : nullptr', body)
         self.assertIn('m01 ? &flyovers : nullptr', body)
-        warm = body.index("Warm_Tutorial_First_Use_Resources(presenter, label, tutorial_mode, tutorial_plan);")
+        warm = body.index("Warm_Tutorial_First_Use_Resources(presenter, label, tutorial_mode, tutorial_plan,\n"
+                          "\t\t\tsounds != nullptr ? &sounds->foresight.ahead : nullptr);")
         glyphs = body.index("Warm_Original_HUD_Font_Glyphs(label);")
         self.assertLess(sounds, warm)
+        self.assertLess(finished, warm)
         self.assertLess(warm, glyphs)
         self.assertIn("? tutorial_plan.style_mask : 0U", body)
+
+    def test_every_step_asks_for_time_and_memory(self):
+        impl = IMPL.read_text(encoding="latin1")
+        warm = impl[impl.index("static void Warm_Tutorial_First_Use_Resources("):]
+        gate = warm[warm.index("const auto may_continue"):warm.index("WW3DAssetManager *assets")]
+        self.assertIn("Level_Preload_Memory_Floor_Reached()", gate)
+        self.assertIn("> time_limit_us", gate)
+        for loop in re.findall(r"for \((?:const [^;)]*|int id) : plan\.\w+\) \{(.*?)\n\t\t\}", warm, re.DOTALL):
+            self.assertIn("!may_continue()", loop)
+        self.assertEqual(warm.count("!may_continue()"), 5)
+
+    def test_plan_holds_the_engine_of_every_vehicle(self):
+        plan = PLAN.read_text(encoding="latin1")
+        preset = plan[plan.index("static void Add_Tutorial_Prewarm_Preset("):plan.index("static void Build_Tutorial_Prewarm_Plan(")]
+        self.assertIn("class_id == CLASSID_GAME_OBJECT_DEF_VEHICLE", preset)
+        self.assertIn("state < MAX_ENGINE_SOUND_STATES", preset)
+        self.assertIn("vehicle->Get_Engine_Sound_ID(state)", preset)
 
     def test_m01_opening_prototypes(self):
         runtime = RUNTIME.read_text(encoding="latin1")
@@ -295,7 +332,8 @@ class TutorialPrewarmListTests(unittest.TestCase):
         runtime = RUNTIME.read_text(encoding="latin1")
         start = runtime.index("static void Warm_Level_Sound_Pcm(")
         body = runtime[start:runtime.index("\n}\n", start)]
-        self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes)", body)
+        self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes,\n"
+                      "\t\t\t\tnullptr, sounds != nullptr ? &sounds->foresight.ahead : nullptr);", body)
         self.assertIn("Collect_Level_Sound_References()", body)
         self.assertIn("unsigned vehicle_budget = LevelWaveBudget - source_bytes;", body)
         self.assertIn("if (flyovers) vehicle_budget = 640U * 1024U - source_bytes;", body)

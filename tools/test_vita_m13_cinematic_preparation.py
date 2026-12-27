@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import unittest
 import subprocess
 import tempfile
@@ -73,13 +74,17 @@ def test_m01_finale_assets_are_prepared_during_loading():
     # Create_Object model it cannot discover is listed explicitly.
     assert '"o_crate_sm"' in m01_block
     assert "Parse_Cinematic_Play_Animation_Name(line, animation)" in text
-    assert "Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory);" in text
+    # The same walk also collects the sounds that the scripts name.
+    assert ("Warm_Level_Cinematic_Preset_Models(presenter, archive, root_factory,\n"
+            "\t\tplan_sounds ? &sounds->foresight.plan : nullptr);") in text
     scan = text.split("Warm_Level_Cinematic_Preset_Models(", 1)[1].split("return flyovers;", 1)[0]
     assert "Add_Tutorial_Prewarm_Model_File(prototypes, model.Peek_Buffer())" in scan
     for owner in ("weapon", "secondary"):
         for field in ("Model", "BackModel"):
             assert f"Add_Tutorial_Prewarm_Model_File(prototypes, {owner}->{field}.Peek_Buffer())" in scan
-    assert scan.count("A35_Vita_Warm_Render_Obj(") == 1
+    assert scan.count("A35_Vita_Warm_Render_Obj(") == 2
+    assert 'Parse_Cinematic_Play_Animation_Name(line, animation, "Create_Object")' in scan
+    assert "A35_Vita_Warm_Render_Obj(name.c_str())" in scan
     assert "A35_Vita_Warm_Render_Obj(prototypes[i].c_str())" in scan
     assert "flyovers.push_back(static_cast<const VehicleGameObjDef *>(definition))" in scan
 
@@ -263,21 +268,29 @@ def test_m13_real_object_library_phases_are_traced():
     assert 'stricmp(name, "GDI_Engineer_0_B") == 0' in text
 
 
-def test_m13_intro_sniper_aggregate_is_retained():
-    text = AGG_DEF.read_text(encoding="utf-8")
-    assert '{"c_ag_nod_sniper", NULL, NULL}' in text
-    assert "A4 M13 aggregate template clone" in text
+def test_retained_templates_are_never_handed_out():
+    # The game attaches weapons and effects to a live model. A template that
+    # is also in play passes them on to every later instance, so both
+    # factories keep theirs and return copies.
+    for path, factory, retained in (
+            (AGG_DEF, "AggregateDefClass::Create (void)", "vita_slot->model = pmodel;"),
+            (HLOD, "RenderObjClass * HLodPrototypeClass::Create(void)",
+             "s_vita_m13_fiery_hlod_model = hlod;")):
+        text = path.read_text(encoding="latin1")
+        body = text[text.index(factory):]
+        body = body[:body.index("\n}")]
+        after = body[body.index(retained) + len(retained):]
+        after = after[:after.index("#endif")]
+        assert "->Clone();" in after
+        assert "Add_Ref" not in after
+        # The host engine compiles the same code as the console.
+        assert "defined(__vita__)" not in body
+    assert '{"c_ag_nod_sniper", NULL, NULL}' in AGG_DEF.read_text(encoding="latin1")
 
 
 def test_generic_slow_asset_logger_is_not_in_runtime_candidate():
     text = (ROOT / "staging" / "ww3d2" / "assetmgr.cpp").read_text(encoding="utf-8")
     assert "A4 slow WW3D create" not in text
-
-
-def test_existing_m13_fiery_hlod_template_is_preserved():
-    text = HLOD.read_text(encoding="utf-8")
-    assert 'stricmp(Definition->Get_Name(), "ag_fiery_ex06") == 0' in text
-    assert "s_vita_m13_fiery_hlod_model->Clone();" in text
 
 
 def test_tracked_vehicle_accepts_direct_track_mesh_names():
@@ -331,7 +344,7 @@ class RuntimeInstrumentationContracts(unittest.TestCase):
         self.assertIn("control->Get_Skeleton()", body)
         self.assertLess(body.index("add_legs(secondary_legs"), body.index("Get_Loiter_Animations()"))
         self.assertIn("names.size() < max_attempts", body)
-        self.assertIn("Level_Preload_Memory_Floor_Reached()", body)
+        self.assertIn("Level_Preload_Memory_Floor_Reached(RenegadeMemoryBudget::SOLDIER_ANIMATIONS)", body)
         self.assertIn("started_us > time_limit_us", body)
         self.assertIn("animation->Release_Ref()", body)
 
@@ -346,6 +359,32 @@ class RuntimeInstrumentationContracts(unittest.TestCase):
         self.assertIn("if (!styles[style]) continue;", body)
         self.assertIn("for (char tilt = '1'; tilt <= '3'; ++tilt)", body)
         self.assertIn('assets->Get_HAnim(names[index].c_str())', body)
+
+    def test_soldier_preparation_covers_every_state_animation(self):
+        """The names HumanStateClass can ask for are all in the prepared set."""
+        original = (ROOT / "staging/combat/humanstate.cpp").read_text(errors="replace")
+        body = A31_RUNTIME.read_text().split(
+            "static void Warm_Level_Soldier_Animations(", 1)[1].split("\n}", 1)[0]
+        table = lambda text, name: re.findall(
+            r'"([^"]+)"', re.search(name + r'\s*\[[^\]]*\]\s*=\s*\{(.*?)\};', text, re.S)[1])
+        prepared = [leg for name in ("primary_legs", "secondary_legs", "remaining_legs")
+                    for leg in table(body, name)]
+        self.assertEqual(sorted(prepared), sorted(table(original, "LegAnimNames")))
+        self.assertEqual(table(body, "torso_names"), table(original, "_weapon_style_names"))
+        fixed = {name.upper() for name in table(body, "wound_names") + table(body, "state_names")}
+        used = table(original, "_WoundAnims") + table(original, "_DeathAnims")
+        update = original.split("::Update_Animation(", 1)[1]
+        update = update[update.index("State == LAND )"):update.index("State == ON_CNC_CHEM )")]
+        used += [name for name in re.findall(r'"(S_A_HUMAN\.[^"]+)"', update) if "%" not in name]
+        used += ["S_A_HUMAN.H_A_A0L%d" % direction for direction in range(5)]
+        self.assertEqual({name.upper() for name in used} - fixed, set())
+        # Crouching forces the chest torso; no weapon at all selects empty hands.
+        self.assertIn("hold_style = WEAPON_HOLD_STYLE_AT_CHEST;", original)
+        self.assertIn(
+            "styles[WEAPON_HOLD_STYLE_EMPTY_HANDS] = styles[WEAPON_HOLD_STYLE_AT_CHEST] = true;", body)
+        # Four aiming styles with three tilts, two plain torsos and the fixed names.
+        largest = (4 * 3 + 2) * len(prepared) + len(fixed)
+        self.assertLessEqual(largest, int(re.search(r"max_attempts = (\d+)U", body)[1]))
 
     def test_campaign_cinematic_model_names_and_flyovers(self):
         test_m01_finale_assets_are_prepared_during_loading()
@@ -377,6 +416,9 @@ class RuntimeInstrumentationContracts(unittest.TestCase):
 
     def test_campaign_cinematic_dispatch_completes_authored_due_batch(self):
         test_campaign_cinematic_dispatch_completes_authored_due_batch()
+
+    def test_retained_templates_are_never_handed_out(self):
+        test_retained_templates_are_never_handed_out()
 
 
 def test_vita_texture_transform_boundary_caches_identical_mapper_state():

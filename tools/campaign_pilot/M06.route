@@ -1,0 +1,27 @@
+# M06, derived from Mission06.cpp. Numbers are zone and object IDs of the original level.
+until-objective 601 limit=60
+goto 101055 # gate: exterior courtyard and alarm
+goto 101149 # hedge maze to chateau door
+goto 101362 # ground floor library
+goto 101373 limit=300 # war room
+use 101546 limit=120 # war room computer
+at 35.3 16.4 13.4 # keycard dropped by the computer
+until-objective 603 limit=60
+goto 101011 limit=300 # laboratory; starts the first movie
+until-objective 611 limit=300
+# Havoc's own way out. Every zone orders Sydney to her next stop.
+goto 101568
+goto 101570
+goto 101572
+goto 101574
+goto 101576
+goto 101578
+goto 101580
+goto 101324
+goto 101583
+goto 101585
+goto 101390
+goto 101389
+goto 108285 # courtyard; starts the second movie
+until-objective 604 limit=200
+kill Mendoza Boss limit=900

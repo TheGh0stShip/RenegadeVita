@@ -53,6 +53,10 @@
 #include "input.h"
 #include "string_ids.h"
 #include "translatedb.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_control_labels.h"
+#include "renegade_vita_pad_cap.h"
+#endif
 #include "useroptions.h"
 #include <gamespyadmin.h>
 #include "dialogtests.h"
@@ -92,6 +96,51 @@ CnCReferenceMenuClass::~CnCReferenceMenuClass (void)
 	_TheInstance = NULL;
 	return ;
 }
+
+
+#if defined(RENEGADE_VITA_PORT)
+////////////////////////////////////////////////////////////////
+//
+//	Show_Pad_Buttons
+//
+//	The picture behind this page shows small keys. Draw a wider cap over each
+//	key and its arrow, and one line over the keys of the radio commands.
+//
+////////////////////////////////////////////////////////////////
+static void
+Show_Pad_Buttons (DialogBaseClass *dialog)
+{
+	static const int KEY_IDS[6] = {
+		IDC_KEY_NAME_01, IDC_KEY_NAME_02, IDC_KEY_NAME_03,
+		IDC_KEY_NAME_04, IDC_KEY_NAME_05, IDC_KEY_NAME_06
+	};
+	const float x_scale = Render2DClass::Get_Screen_Resolution ().Width () / 960.0F;
+	const float y_scale = Render2DClass::Get_Screen_Resolution ().Height () / 544.0F;
+
+	//
+	//	The scores are on the button that cycles the objectives of a mission.
+	//
+	static const int KEY_FUNCTIONS[6] = {
+		INPUT_FUNCTION_TEAM_INFO_TOGGLE, INPUT_FUNCTION_BATTLE_INFO_TOGGLE, INPUT_FUNCTION_ACTION,
+		INPUT_FUNCTION_CYCLE_POG, INPUT_FUNCTION_BEGIN_PUBLIC_MESSAGE, INPUT_FUNCTION_BEGIN_TEAM_MESSAGE
+	};
+
+	for (int index = 0; index < 6; index ++) {
+		DialogControlClass *key = dialog->Get_Dlg_Item (KEY_IDS[index]);
+		key->Set_Text (Renegade_Vita_Function_Label (KEY_FUNCTIONS[index]));
+		const float middle = 187.0F + index * 41.6F;
+		const RectClass area (500 * x_scale, (middle - 18) * y_scale, 600 * x_scale, (middle + 18) * y_scale);
+		dialog->Add_Control (new RenegadeVitaPadCapCtrl (area, key->Get_Text (), false));
+		key->Show (false);
+	}
+
+	DialogControlClass *radio = dialog->Get_Dlg_Item (IDC_STATIC_TEXT_14);
+	const RectClass row (500 * x_scale, 440 * y_scale, 916 * x_scale, 477 * y_scale);
+	dialog->Add_Control (new RenegadeVitaPadCapCtrl (row, radio->Get_Text (), true));
+	radio->Show (false);
+	return ;
+}
+#endif
 
 
 ////////////////////////////////////////////////////////////////
@@ -161,6 +210,9 @@ CnCReferenceMenuClass::On_Init_Dialog (void)
 
 	Input::Get_Translated_Key_Name (Input::Get_Primary_Key_For_Function (INPUT_FUNCTION_BEGIN_TEAM_MESSAGE), name);
 	Set_Dlg_Item_Text (IDC_KEY_NAME_06, name);
+#if defined(RENEGADE_VITA_PORT)
+	Show_Pad_Buttons (this);
+#endif
 
 	Timer = 0.5F;
 	MenuDialogClass::On_Init_Dialog ();

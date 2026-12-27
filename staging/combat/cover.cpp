@@ -293,7 +293,8 @@ bool	CoverEntryClass::Load( ChunkLoadClass & cload )
 	loaded = loaded && variables_seen && loaded_values == 15U && old_me_token != 0U && !cload.Has_Error();
 	if (loaded) {
 		SaveLoadSystemClass::Register_Pointer(
-			reinterpret_cast<CoverEntryClass *>(static_cast<uintptr_t>(old_me_token)), this);
+			reinterpret_cast<CoverEntryClass *>(static_cast<uintptr_t>(old_me_token)), this,
+			SaveLoadSystemClass::KIND_COVER);
 	}
 
 	return loaded;

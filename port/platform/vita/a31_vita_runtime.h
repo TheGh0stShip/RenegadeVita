@@ -104,3 +104,6 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	int reload_replay_difficulty = -1,
 	const char *deferred_frontend_source = nullptr,
 	bool deferred_frontend_skirmish = false);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

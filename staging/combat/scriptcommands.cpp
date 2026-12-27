@@ -42,6 +42,8 @@
 #include "a35_script_lookup_telemetry.h"
 #endif
 #if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_device.h"
+#include "renegade_vita_text.h"
 #include "renegade_vita_tutorial_help.h"
 #endif
 #include "debug.h"
@@ -95,6 +97,7 @@
 #include "hudinfo.h"
 #include "globalsettings.h"
 #include "screenfademanager.h"
+#include "wwprofile.h"
 
 
 #define	SCRIPT_TRACE(x)	if (ScriptTrace) {Debug_Say(x);}
@@ -492,6 +495,7 @@ const char * Get_Preset_Name( GameObject * obj )
 GameObject* Create_Object(const char* name, const Matrix3D& tm)
 {
 	assert(name != NULL);
+	WWPROFILE( "Create Object" );
 	GameObject* object = ObjectLibraryManager::Create_Object(name);
 
 	if (object != NULL) {
@@ -1246,6 +1250,17 @@ void Stop_Sound( int sound_id, bool destroy_sound )
 			}
 		}
 	}
+	//
+	//	A sound from before a load survives only as its pending end event
+	//
+	SLNode<BaseGameObj> *node;
+	for ( node = GameObjManager::Get_Game_Obj_List()->Head(); node != NULL; node = node->Next() ) {
+		ScriptableGameObj *obj = node->Data()->As_ScriptableGameObj();
+		if ( obj != NULL ) {
+			obj->Cancel_Sound_Ended_Timer( sound_id );
+		}
+	}
+
 
 	return ;
 }
@@ -2875,6 +2890,7 @@ void	Set_Is_Rendered( GameObject * object, bool rendered )
 	PhysicalGameObj * physgo = object->As_PhysicalGameObj();
 	if ( physgo ) {
 		SCRIPT_PTR_CHECK( physgo->Peek_Model() );
+		physgo->Set_Hidden_By_Script( !rendered );
 		physgo->Peek_Model()->Set_Hidden( !rendered );
 		physgo->Set_Object_Dirty_Bit (NetworkObjectClass::BIT_RARE, true);
 	} else {
@@ -3181,6 +3197,38 @@ int	Text_File_Open( const char * filename )
 #endif
 }
 
+/*
+** Characters read ahead of the lines that a script takes. A control file has
+** thousands of them, and each was a read of its own. One file at a time: when
+** another one is read in between, the first goes back to where its script is.
+*/
+static struct {
+	FileClass * File;
+	int At, Length;
+	char Data[ 1024 ];
+} _TextAhead;
+
+static bool	Text_File_Get_Char( FileClass * file, char & ch )
+{
+	if ( _TextAhead.File != file ) {
+		if ( _TextAhead.File != NULL && _TextAhead.At < _TextAhead.Length ) {
+			_TextAhead.File->Seek( _TextAhead.At - _TextAhead.Length, SEEK_CUR );
+		}
+		_TextAhead.File = file;
+		_TextAhead.At = _TextAhead.Length = 0;
+	}
+	if ( _TextAhead.At >= _TextAhead.Length ) {
+		_TextAhead.At = 0;
+		_TextAhead.Length = file->Read( _TextAhead.Data, sizeof( _TextAhead.Data ) );
+		if ( _TextAhead.Length <= 0 ) {
+			_TextAhead.Length = 0;
+			return false;
+		}
+	}
+	ch = _TextAhead.Data[ _TextAhead.At++ ];
+	return true;
+}
+
 bool	Text_File_Get_String( int handle, char * buffer, int size )
 {
 	if (buffer == NULL) return false;
@@ -3192,14 +3240,14 @@ bool	Text_File_Get_String( int handle, char * buffer, int size )
 	// A failed Text_File_Open returns 0; reading it would deref NULL.
 	if (file == NULL) return false;
 #endif
-	char ch[4];
+	char ch;
 	char *b = buffer;
-	while ( file->Read( &ch[0], 1 ) == 1 ) {
+	while ( Text_File_Get_Char( file, ch ) ) {
 		if ( size > 0 ) {
-			*b++ = ch[0];
+			*b++ = ch;
 			size--;
 		}
-		if ( ch[0] == '\n' ) {
+		if ( ch == '\n' ) {
 			break;
 		}
 	}
@@ -3215,6 +3263,9 @@ void	Text_File_Close( int handle )
 	FileClass * file = (FileClass *)handle;
 #endif
 	if ( file != NULL ) {
+		if ( _TextAhead.File == file ) {
+			_TextAhead.File = NULL;
+		}
 		file->Close();
 		_TheFileFactory->Return_File( file );
 	}
@@ -3384,15 +3435,20 @@ void	Set_HUD_Help_Text( int string_id, const Vector3 &color )
 		//	Set the help text
 		//
 #if defined(RENEGADE_VITA_PORT)
-		WideStringClass native_help;
-		const WCHAR *help_text = TRANSLATE( string_id );
-		const char *replacement = Renegade_Vita_Tutorial_Help(
-			string_id, TranslateDBClass::Get_Current_Language());
+		const bool port_hint = Renegade_Vita_Is_Port_Hint(string_id);
+		const WCHAR *help_text = port_hint ? NULL : TRANSLATE( string_id );
+		const WideStringClass *replacement = Renegade_Vita_Text(string_id,
+			TranslateDBClass::Get_Current_Language());
 		if (replacement != NULL) {
-			native_help.Convert_From(replacement);
-			help_text = native_help;
+			help_text = *replacement;
+		} else if (port_hint) {
+			return;	// this language has no text for it
 		}
-		HUDInfo::Set_HUD_Help_Text(help_text, color);
+		// A sentence that names a control needs longer than the 2 seconds
+		// that retail gives a short notice.
+		const bool instruction = replacement != NULL ||
+			Renegade_Vita_Is_Tutorial_Hint(string_id);
+		HUDInfo::Set_HUD_Help_Text(help_text, color, instruction ? 6.0F : 2.0F);
 #else
 		HUDInfo::Set_HUD_Help_Text( TRANSLATE( string_id ), color );
 #endif

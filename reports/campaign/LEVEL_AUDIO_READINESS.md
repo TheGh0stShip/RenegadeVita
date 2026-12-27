@@ -124,7 +124,9 @@ All four are CBR (one bitrate), no ID3 header, no Xing/Info/VBRI header, zero
 resync bytes, rate 44,100 Hz (provider limit 48,000), 2 channels. They are the
 same container class as `menu.mp3` (1,477,848 bytes, 44.1 kHz stereo), whose
 native playback was observed on hardware (`DEV120_ORIGINAL_LOADING_AND_MENU_AUDIO.md`).
-They are larger, so the stream open reads 2.8 to 3.8 MB and `Open_Mpeg_Playback`
+(Since then the file is read and scanned in the background; see "Music opens in
+the background" in `INPUT_AND_AUDIO.md`.) They are larger, so the stream open
+read 2.8 to 3.8 MB and `Open_Mpeg_Playback`
 keeps its own encoded copy and runs `mpg123_scan` over 6,600 to 9,100 frames;
 transient peak is roughly 2x the file size (under 8 MB) and steady state one
 copy. This is a cost and stall question already tracked in

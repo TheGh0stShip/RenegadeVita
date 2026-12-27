@@ -111,7 +111,8 @@ bool	PersistentGameObjObserverClass::Load( ChunkLoadClass &cload )
 
 	WWASSERT( old_observer_ptr != NULL );
 	if ( old_observer_ptr != NULL ) {
-		SaveLoadSystemClass::Register_Pointer( old_observer_ptr, (GameObjObserverClass*)this );
+		SaveLoadSystemClass::Register_Pointer( old_observer_ptr, (GameObjObserverClass*)this,
+			SaveLoadSystemClass::KIND_OBSERVER );
 	}
 
 	return true;

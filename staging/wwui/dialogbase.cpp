@@ -1010,6 +1010,19 @@ DialogBaseClass::On_Key_Down (uint32 key_id, uint32 key_data)
 	DialogControlClass *input_capture	= DialogMgrClass::Get_Capture ();
 	DialogControlClass *input				= input_capture ? input_capture : DialogMgrClass::Get_Focus ();
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	// Bit 30 marks a held key, as in the desktop message. Held arrows step
+	// lists, sliders and text; they never run the focus through a menu.
+	const bool is_arrow = key_id == VK_UP || key_id == VK_DOWN ||
+		key_id == VK_LEFT || key_id == VK_RIGHT;
+	const bool is_repeat = (key_data & 0x40000000) != 0;
+	if (is_repeat && (input == NULL || input->As_ButtonCtrlClass () != NULL ||
+		input->As_MenuEntryCtrlClass () != NULL)) {
+		Release_Ref ();
+		return true;
+	}
+#endif
+
 	//
 	//	Special case some of the keys
 	//
@@ -1018,8 +1031,9 @@ DialogBaseClass::On_Key_Down (uint32 key_id, uint32 key_data)
 		handled = true;
 	} else if (key_id == VK_TAB
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
-		|| (input_capture == NULL && input != NULL && input->As_ButtonCtrlClass() != NULL &&
-			(key_id == VK_UP || key_id == VK_DOWN || key_id == VK_LEFT || key_id == VK_RIGHT))
+		// A tap on empty space clears the focus. Let any arrow recover it.
+		|| (input_capture == NULL && is_arrow &&
+			(input == NULL || input->As_ButtonCtrlClass() != NULL))
 #endif
 	) {
 
@@ -1073,18 +1087,67 @@ DialogBaseClass::On_Key_Down (uint32 key_id, uint32 key_data)
 		//	Send out the standard On_OK notification if the user
 		// pressed enter
 		//
-		if (	input->As_ButtonCtrlClass () == NULL &&
+		if (
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+				// Cross toggles a check box and arms a key binding.
+				input->As_CheckBoxCtrlClass () == NULL &&
+				input->As_InputCtrlClass () == NULL &&
+#endif
+				input->As_ButtonCtrlClass () == NULL &&
 				input->As_MenuEntryCtrlClass () == NULL &&
 				key_id == VK_RETURN)
 		{
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			const int dialog_count = DialogMgrClass::Get_Dialog_Count ();
+#endif
 			On_Command (IDOK, 0, 0);
 			handled = true;
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			// The command opened a dialog. A list would now report the same
+			// press as a double click and open a second one on top.
+			if (DialogMgrClass::Get_Dialog_Count () != dialog_count) {
+				Release_Ref ();
+				return true;
+			}
+#endif
 		}
 
 		//
 		//	Pass keyboard input onto the control
 		//
 		handled = input->On_Key_Down (key_id, key_data);
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+
+		//
+		//	An arrow the control has no use for moves the focus
+		//
+		if (handled == false && is_arrow && is_repeat == false && input_capture == NULL &&
+			input->As_TreeCtrlClass () == NULL &&
+			DialogMgrClass::Get_Focus () == input && input->Peek_Parent () != NULL)
+		{
+			DialogControlClass *control = Find_Next_Control (input,
+				(key_id == VK_UP || key_id == VK_LEFT) ? -1 : 1);
+
+			//
+			//	Up and down leave a row of menu entries at once
+			//
+			if (input->As_MenuEntryCtrlClass () != NULL && (key_id == VK_UP || key_id == VK_DOWN)) {
+				DialogControlClass *first = control;
+				while (control != NULL && WWMath::Fabs (control->Get_Window_Rect ().Top -
+						input->Get_Window_Rect ().Top) < 1.0F)
+				{
+					control = Find_Next_Control (control, (key_id == VK_UP) ? -1 : 1);
+					if (control == first) {
+						break;
+					}
+				}
+			}
+			if (control != NULL) {
+				DialogMgrClass::Set_Focus (control);
+				handled = true;
+			}
+		}
+#endif
 	}
 
 	Release_Ref ();

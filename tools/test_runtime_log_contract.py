@@ -69,19 +69,17 @@ class RuntimeLogContractTest(unittest.TestCase):
         self.assertIn("Runtime identity: candidate=%s display=%s path=%s", main)
         self.assertIn("#include <psp2/display.h>", main)
         self.assertIn("void Flush_Bootstrap_Display(unsigned frames)", main)
-        self.assertIn("void Hold_Bootstrap_Display(unsigned milliseconds)", main)
         self.assertIn("sceDisplayWaitVblankStart();", main)
         self.assertIn("void Print_Bootstrap_Progress(int screen_result)", main)
-        self.assertIn("Starting native Vita runtime...", main)
+        self.assertIn("Starting the game", main)
         self.assertIn("visible bootstrap status precedes retail pre-cache", main)
         self.assertLess(
             main.index("Print_Bootstrap_Progress(screen_result);"),
             main.index("Vita_Initialize_Filesystem();"),
         )
-        self.assertLess(
-            main.index("Hold_Bootstrap_Display(250U);"),
-            main.index("Vita_Initialize_Filesystem();"),
-        )
+        # The first screen is shown before the work starts and never holds it up.
+        self.assertIn("Flush_Bootstrap_Display(2U);", main)
+        self.assertNotIn("Hold_Bootstrap_Display", main)
         self.assertIn("Stage: loaded-world callback entry", world)
         self.assertIn("#include <psp2/display.h>", interactive)
         self.assertIn("#include <atomic>", interactive)
@@ -96,9 +94,7 @@ class RuntimeLogContractTest(unittest.TestCase):
         self.assertIn("verbose status repaint active tick=%u", interactive)
         self.assertIn("visible-startup-precache-begin", interactive)
         self.assertIn("void Draw_Engine_Setup_Screen", interactive)
-        self.assertIn("Original engine setup / frontend handoff", interactive)
-        self.assertIn("This screen stays active until vitaGL owns display.", interactive)
-        self.assertIn("visible status remains until vitaGL replaces the framebuffer", interactive)
+        self.assertIn('"Starting the graphics"', interactive)
         self.assertIn("retaining bootstrap framebuffer through WW3D::Init", interactive)
         self.assertLess(
             interactive.index("Run_Visible_Startup_Precache_Phase("),

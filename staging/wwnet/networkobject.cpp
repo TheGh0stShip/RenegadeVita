@@ -47,6 +47,7 @@
 //	Static member initializtaion
 ////////////////////////////////////////////////////////////////
 bool		NetworkObjectClass::IsServer		= false;
+bool		g_renegade_skip_known_dirty_bits	= true;
 
 
 ////////////////////////////////////////////////////////////////
@@ -155,6 +156,7 @@ void
 NetworkObjectClass::Set_Object_Dirty_Bits (int client_id, BYTE bits)
 {
 	ClientStatus[client_id] = bits;
+	if (client_id != 0) KnownDirtyBits &= bits;
 }
 
 
@@ -181,6 +183,7 @@ NetworkObjectClass::Clear_Object_Dirty_Bits (void)
 	//
 	//	Reset the status for each client
 	//
+	KnownDirtyBits = 0;
 	for (int index = 0; index < MAX_CLIENT_COUNT; index ++) {
 		ClientStatus[index] = 0;
 		UpdateInfo[index].LastUpdateTime = 0;
@@ -204,6 +207,7 @@ NetworkObjectClass::Set_Object_Dirty_Bit (int client_id, DIRTY_BIT dirty_bit, bo
 		ClientStatus[client_id] |= dirty_bit;
 	} else {
 		ClientStatus[client_id] &= (~dirty_bit);
+		if (client_id != 0) KnownDirtyBits &= (~dirty_bit);
 	}
 
 	return ;
@@ -221,6 +225,17 @@ NetworkObjectClass::Set_Object_Dirty_Bit (DIRTY_BIT dirty_bit, bool onoff)
 	if (!IsServer)
 	{
 		return;
+	}
+
+	//
+	// Vita port: thinking objects set the same bit every frame. Once all clients hold it
+	// there is nothing left to write.
+	//
+	if (onoff) {
+		if (g_renegade_skip_known_dirty_bits && (KnownDirtyBits & dirty_bit) == dirty_bit) return;
+		KnownDirtyBits |= dirty_bit;
+	} else {
+		KnownDirtyBits &= (~dirty_bit);
 	}
 
 	//

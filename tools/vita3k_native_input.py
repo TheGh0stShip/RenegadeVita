@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 import time
 
-DEFAULT_USER = Path("/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/user")
+DEFAULT_USER = Path("/mnt/c/Users") / os.environ.get("USER", "user") / "AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/user"
 BUTTONS = {"Select": 0x1, "Start": 0x8, "Up": 0x10, "Right": 0x20,
            "Down": 0x40, "Left": 0x80, "L": 0x100, "R": 0x200,
            "Triangle": 0x1000, "Circle": 0x2000, "Cross": 0x4000, "Square": 0x8000}

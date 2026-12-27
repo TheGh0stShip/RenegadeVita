@@ -37,3 +37,6 @@ RenegadeCacheHealth Renegade_Inspect_Mix_Index_Cache(
 	const char *cache_logical);
 
 const char *Renegade_Cache_Health_Name(RenegadeCacheHealthState state);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

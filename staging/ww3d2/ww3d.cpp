@@ -1068,6 +1068,9 @@ WW3DErrorType WW3D::Render(
 	}
 
 #if defined(RENEGADE_VITA_PORT)
+	// The viewport of a projector camera keeps the border texels of its
+	// render target clear, so that a clamped shadow ends at its edge.
+	rinfo.Camera.Apply();
 	obj.Render(rinfo);
 	Flush(rinfo);
 	return WW3D_ERROR_OK;
@@ -1121,6 +1124,7 @@ void WW3D::Flush(RenderInfoClass & rinfo)
 	TheDX8MeshRenderer.Flush();
 	WW3D::Render_And_Clear_Static_Sort_Lists(rinfo);
 #if defined(RENEGADE_ORIGINAL_SORTING)
+	RenegadeVitaRenderer::Flush_Sorted_Meshes(rinfo);
 	SortingRendererClass::Flush();
 #endif
 #else

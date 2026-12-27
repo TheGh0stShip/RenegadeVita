@@ -634,6 +634,51 @@ static void Test_Forgotten_Family_Is_Retired_Unread()
 	table.Clear();
 }
 
+// One life of a mission after the other: every mesh of a life is gone before
+// the next one starts, and the addresses of the next are new.
+static void Test_Instance_Entries_Go_With_Their_Mesh()
+{
+	static StaticMeshCacheTable table;
+	table.Set_Release_Callback(Release);
+	StaticMeshCacheStatistics stats = {};
+	MockInputs lit;
+	lit.lit = true;
+	assert(Draw(table, stats, lit, kMeshA, 1U) != NULL);
+	assert(Draw(table, stats, lit, kMeshB, 1U) != NULL);
+	released.clear();
+	assert(table.Live() == 3U && table.Bytes() == 2000U);
+	assert(table.Forget_Instance(kModel, NULL, kMeshA) == 1U);
+	assert(released.size() == 1U && table.Live() == 2U && table.Bytes() == 1000U);
+	// The other mesh of the model and the family marker stay.
+	assert(table.Find(kModel, NULL, kMeshB) != NULL && table.Find(kModel, NULL) != NULL);
+	assert(table.Forget_Instance(kModel, NULL, kMeshA) == 0U);
+	// Without an instance nothing is meant, least of all the shared entry.
+	assert(table.Forget_Instance(kModel, NULL, NULL) == 0U && table.Live() == 2U);
+	table.Clear();
+
+	uint32_t frame = 10U;
+	for (uint32_t life = 0U; life < 3U; ++life) {
+		const uintptr_t base = 0x100000U + life * 0x10000U;
+		for (uint32_t i = 0U; i < 200U; ++i, ++frame) {
+			const void *mesh = reinterpret_cast<const void *>(base + i * 64U);
+			assert(Draw(table, stats, lit, mesh, frame) != NULL);
+		}
+		assert(table.Live() == 201U && table.Bytes() == 200000U);
+		// A level ends: meshes first, then their model.
+		for (uint32_t i = 0U; i < 200U; ++i)
+			assert(table.Forget_Instance(kModel, NULL,
+				reinterpret_cast<const void *>(base + i * 64U)) == 1U);
+		assert(table.Forget_Model(kModel) == 1U);
+		assert(table.Live() == 0U && table.Bytes() == 0U);
+	}
+	// A model that is forgotten first (material switch) changes nothing: the
+	// mesh still finds its own entry by its key.
+	assert(Draw(table, stats, lit, kMeshA, frame) != NULL);
+	assert(table.Forget_Model(kModel) == 1U && table.Bytes() == 1000U);
+	assert(table.Forget_Instance(kModel, NULL, kMeshA) == 1U && table.Bytes() == 0U);
+	table.Clear();
+}
+
 static void Test_Oversize_And_Allocation_Failures()
 {
 	static StaticMeshCacheTable table;
@@ -728,11 +773,52 @@ static void Test_Upload_Budget()
 	}
 	assert(stats.deferred_misses == 544U && stats.builds == 68U);
 	table.Clear();
+
+	// Building counts, too: once uploads are cheap, it is most of the work.
+	stats = {};
+	stats.admission_budget_us = 2000U;
+	assert(Draw_Full(table, stats, in, kMeshA, 1U).built);
+	stats.frame_build_us = 1500U;
+	stats.frame_upload_us = 500U;
+	assert(!Draw_Full(table, stats, in, kMeshB, 1U).built && stats.deferred_misses == 1U);
+	assert(Draw_Full(table, stats, in, kMeshB, 2U).built && stats.frame_build_us == 0U);
+	table.Clear();
+}
+
+// The parts of an object that comes to rest settle in the same frame. They are
+// built over several, and each is drawn the immediate way until then.
+static void Test_Settled_Parts_Follow_The_Budget()
+{
+	static StaticMeshCacheTable table;
+	StaticMeshCacheStatistics stats = {};
+	MockInputs in;
+	in.lit = true;
+	const unsigned parts = 11U;
+	unsigned most = 0U, rebuilt = 0U;
+	uint32_t ready_at = 0U;
+	for (uint32_t frame = 1U; frame < 1000U && ready_at == 0U; ++frame) {
+		if (frame < 200U) in.world = static_cast<float>(frame);
+		else stats.admission_budget_us = 2000U;  // all parts began in one frame
+		unsigned built = 0U, cached = 0U;
+		for (uintptr_t i = 0U; i < parts; ++i) {
+			DrawResult draw = Draw_Full(table, stats, in, reinterpret_cast<void *>(0xb000U + i * 16U), frame);
+			if (draw.entry != NULL) ++cached;
+			if (draw.built) { stats.frame_upload_us += 1000U; ++built; }
+		}
+		if (frame < 200U) continue;
+		if (built > most) most = built;
+		rebuilt += built;
+		if (cached == parts) ready_at = frame;
+	}
+	assert(rebuilt == parts && most == 2U && stats.volatile_recoveries == parts);
+	assert(ready_at != 0U && ready_at < 200U + 6U * STATIC_MESH_VOLATILE_SAMPLE_FRAMES);
+	table.Clear();
 }
 
 int main()
 {
 	Test_Upload_Budget();
+	Test_Settled_Parts_Follow_The_Budget();
 	Test_Builder_Batches_And_Reuse();
 	Test_Builder_Splits_At_Sixteen_Bit_Windows();
 	Test_Windows_Merge_Small_And_Split_Large();
@@ -746,6 +832,7 @@ int main()
 	Test_Volatile_Recovers_With_Hysteresis();
 	Test_Repeated_Rebuilds_Reach_The_Limit();
 	Test_Forgotten_Family_Is_Retired_Unread();
+	Test_Instance_Entries_Go_With_Their_Mesh();
 	Test_Oversize_And_Allocation_Failures();
 	std::puts("Static mesh cache host contract PASS");
 	return 0;

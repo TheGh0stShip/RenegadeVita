@@ -42,7 +42,7 @@
  
  	//
  	//	Loop through all the microchunks that define the variables
-@@ -128,14 +137,34 @@
+@@ -128,14 +137,36 @@
  	while (cload.Open_Micro_Chunk ()) {
  		switch (cload.Cur_Micro_Chunk_ID ()) {
  			
@@ -71,7 +71,9 @@
  	}
  
 -	return retval;
-+	loaded = loaded && fields_seen == 0x03U && loaded_id != 0 && !cload.Has_Error();
++	// Sound objects in W3D files embed an unregistered definition with ID 0.
++	// The manager checks the IDs of the definitions that it registers.
++	loaded = loaded && fields_seen == 0x03U && !cload.Has_Error();
 +	if (loaded) {
 +		m_ID = loaded_id;
 +		m_Name = loaded_name;

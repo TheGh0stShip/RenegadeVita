@@ -101,6 +101,13 @@ class ParsersAndModel(unittest.TestCase):
         self.assertEqual(issues, [])
         self.assertEqual(closure_audit.read_dep(b'\0' * 8)[1], ['unexpected dependency root chunk 0x00000000'])
 
+    def test_every_animation_kind_the_original_loader_registers_is_declared(self):
+        for kind, header in ((0x200, 0x201), (0x280, 0x281), (0x2C0, 0x2C1)):
+            payload = struct.pack('<I', 0) + fixed('X6B_HAV_FACIAL', 16) + fixed('S_A_HEAD', 16) + bytes(12)
+            info = closure_audit.parse_w3d(chunk(kind, chunk(header, payload), True))
+            self.assertEqual(info['anims'], ['S_A_HEAD.X6B_HAV_FACIAL'])
+            self.assertIsNone(info['parse_error'])
+
     def test_w3d_hlod_children_and_textures(self):
         data = hlod('TANK', 'S_TANK', ['TANK.BODY', 'NULL']) + mesh('BODY', 'TANK', ['body.tga'])
         info = closure_audit.parse_w3d(data)

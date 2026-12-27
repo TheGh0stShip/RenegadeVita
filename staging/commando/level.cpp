@@ -47,6 +47,7 @@
 #include "wwprofile.h"
 #include "phys.h"
 #include "rendobj.h"
+#include "surfaceeffects.h"
 
 /*
 ** Release all objects and resources loaded for this level
@@ -75,6 +76,9 @@ WWPROFILE( "Release Level" );
 {WWPROFILE( "Scene remove" );
 	COMBAT_SCENE->Remove_All();
 }
+
+	// Remove_All has handed the last running emitters back to their pool.
+	SurfaceEffectsManager::Release_Idle_Emitters();
 
 {WWPROFILE( "Free assets" );
 	WW3DAssetManager::Get_Instance()->Free_Assets();	

@@ -1,0 +1,35 @@
+# M02, derived from Mission02.cpp (controller 1111112).
+# Objective zones of the original level, in the order of the road to the dam.
+goto 405119 limit=240
+goto 400316 limit=240
+goto 400185 limit=240
+goto 401029 limit=240
+goto 400197 limit=240
+goto 405120 limit=240
+goto 400186 limit=240
+board GDI_Mammoth_Tank_Player limit=120 # dropped for the player by zone 405120
+goto 405121 limit=300
+goto 400188 limit=240
+goto 400991 limit=240
+goto 400990 limit=240
+goto 400187 limit=240
+goto 400992 limit=240
+goto 400201 limit=240
+goto 400501 limit=240
+goto 400269 limit=400 # road up to the dam
+goto 401982 limit=300
+goto 405116 limit=240
+goto 405117 limit=240
+goto 400192 limit=240 # power plant
+at 1141 902 35.7 limit=60 # through the station beside the cable car
+goto 401196 limit=90 # its door to the outside
+at 1154.2 858.5 28.2 value=3 limit=90
+at 1160.1 819.4 27.3 value=3 limit=90
+at 1178 789.1 28.2 value=3 limit=90
+at 1194.9 782.4 27.1 value=3 limit=90
+goto 401080 limit=200 # same trigger as 401079, which lies in the closed tram tunnel
+goto 401102 limit=300
+goto 400193 limit=300 # start of the middle cinematic
+until-objective 205 limit=180 # moved to the rooftop by the cinematic
+goto 400194 limit=600 # helipad, ends the mission
+wait value=30 limit=60

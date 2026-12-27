@@ -104,6 +104,11 @@ public:
 	//
 	virtual const WideStringClass &	Get_String (uint32 lang_id);
 	virtual const WideStringClass &	Get_String (void);
+#if defined(RENEGADE_VITA_PORT)
+	// What an English text says on this device. NULL keeps the database text.
+	typedef const WideStringClass *	(*DeviceTextFunction) (uint32 id);
+	static void								Set_Device_Text (DeviceTextFunction function)	{ DeviceText = function; }
+#endif
 	virtual const StringClass &		Get_English_String (void)			{ return EnglishString; }
 	virtual uint32							Get_ID (void)							{ return ID; }
 	virtual const StringClass &		Get_ID_Desc (void)					{ return IDDesc; }
@@ -142,6 +147,9 @@ protected:
 	uint32										CategoryID;
 	StringClass									AnimationName;
 	DynamicVectorClass<WideStringClass>	TranslatedStrings;
+#if defined(RENEGADE_VITA_PORT)
+	static DeviceTextFunction				DeviceText;
+#endif
 };
 
 

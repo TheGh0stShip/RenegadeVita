@@ -184,7 +184,7 @@ inline uint8_t Static_Mesh_Color_Byte(float value)
 {
 	if (!(value > 0.0f)) return 0U;
 	if (value >= 1.0f) return 255U;
-	return static_cast<uint8_t>(value * 255.0f + 0.5f);
+	return static_cast<uint8_t>(255.0f * value + 0.5f);
 }
 
 // Allocation failure is an ordinary "not cacheable" outcome; never abort.
@@ -245,7 +245,7 @@ public:
 		materials_.Clear();
 		open_ = false;
 		failed_ = false;
-		if (source_vertex_count > map_capacity_) {
+		if (map_capacity_ < source_vertex_count) {
 			std::free(map_generation_);
 			std::free(map_local_);
 			map_generation_ = static_cast<uint32_t *>(
@@ -295,7 +295,7 @@ public:
 	// Returns the vertex slot to fill when the source vertex is new to this
 	// batch, NULL when it was already present. Check Failed() afterwards.
 	StaticMeshVertex *Append(uint32_t source_vertex) {
-		if (!open_ || failed_ || source_vertex >= source_vertex_count_) {
+		if (!open_ || failed_ || source_vertex_count_ <= source_vertex) {
 			failed_ = true;
 			return NULL;
 		}
@@ -470,6 +470,7 @@ struct StaticMeshCacheStatistics {
 	uint32_t max_frame_upload_bytes;
 	uint32_t admission_budget_us;
 	uint64_t frame_upload_us;
+	uint64_t frame_build_us;
 	uint64_t max_frame_upload_us;
 	uint64_t deferred_misses;
 };
@@ -507,7 +508,7 @@ public:
 	// the given one. Any insertion may compact the table and move entries.
 	StaticMeshEntry *Insert(const void *model, const void *user_lighting,
 		const void *instance = NULL, uint32_t family = 0U) {
-		if (used_ >= (Capacity * 3U) / 4U) Compact();
+		if (used_ >= (3U * Capacity) / 4U) Compact();
 		if (used_ >= (Capacity * 3U) / 4U) return NULL;
 		uint32_t slot = Hash(model, instance);
 		StaticMeshEntry *reuse = NULL;
@@ -595,6 +596,17 @@ public:
 	// entries are retired through their family id.
 	uint32_t Forget_User_Lighting(const void *model, const void *user_lighting) {
 		StaticMeshEntry *entry = Find(model, user_lighting);
+		if (entry == NULL) return 0U;
+		Remove(*entry);
+		return 1U;
+	}
+
+	// Mirrors Unregister_Mesh_Type of one MeshClass. Nothing looks an instance
+	// entry up again once its mesh is gone, so it must go with the mesh.
+	uint32_t Forget_Instance(const void *model, const void *user_lighting,
+		const void *instance) {
+		StaticMeshEntry *entry = instance != NULL ?
+			Find(model, user_lighting, instance) : NULL;
 		if (entry == NULL) return 0U;
 		Remove(*entry);
 		return 1U;
@@ -794,6 +806,12 @@ inline bool Static_Mesh_Retain_Materials(StaticMeshEntry &entry,
 	return true;
 }
 
+inline bool Static_Mesh_Budget_Spent(const StaticMeshCacheStatistics &statistics)
+{
+	return statistics.admission_budget_us != 0U &&
+		statistics.frame_upload_us + statistics.frame_build_us >= statistics.admission_budget_us;
+}
+
 inline void Static_Mesh_Statistics_Frame(StaticMeshCacheStatistics &statistics, uint32_t frame)
 {
 	if (statistics.frame == frame) return;
@@ -801,6 +819,7 @@ inline void Static_Mesh_Statistics_Frame(StaticMeshCacheStatistics &statistics, 
 	statistics.frame_builds = 0U;
 	statistics.frame_upload_bytes = 0U;
 	statistics.frame_upload_us = 0U;
+	statistics.frame_build_us = 0U;
 }
 
 // Insert, reclaiming entries not drawn for stale_frames when the table is full.
@@ -875,6 +894,13 @@ StaticMeshEntry *Static_Mesh_Cache_Lookup(StaticMeshCacheTable &table,
 			if (entry->stable_samples != 0xffffU) ++entry->stable_samples;
 			if (entry->stable_samples <
 				Static_Mesh_Volatile_Required_Samples(entry->volatile_level)) return NULL;
+			// It was drawn by the immediate path until now, so one more frame
+			// costs nothing. All parts of an object settle in the same frame.
+			if (Static_Mesh_Budget_Spent(statistics)) {
+				++statistics.deferred_misses;
+				entry->retry_frame = frame + 1U;
+				return NULL;
+			}
 			// Settled: rebuild once with no headroom left, so an input that
 			// changes again sends it straight back with a longer wait.
 			++statistics.volatile_recoveries;
@@ -919,8 +945,7 @@ StaticMeshEntry *Static_Mesh_Cache_Lookup(StaticMeshCacheTable &table,
 		// Only defer a fresh miss. Leave no negative entry or retry timer:
 		// the caller draws the original immediate path now and the next
 		// frame can try again. Hits and necessary invalidations still run.
-		if (statistics.admission_budget_us != 0U &&
-			statistics.frame_upload_us >= statistics.admission_budget_us) {
+		if (Static_Mesh_Budget_Spent(statistics)) {
 			++statistics.deferred_misses;
 			return NULL;
 		}
@@ -1000,3 +1025,6 @@ StaticMeshEntry *Static_Mesh_Cache_Lookup(StaticMeshCacheTable &table,
 } // namespace RenegadeVitaRenderer
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

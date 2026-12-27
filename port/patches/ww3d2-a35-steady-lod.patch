@@ -1,0 +1,96 @@
+--- a/hlod.h
++++ b/hlod.h
+@@ -106,6 +106,9 @@
+ 	/////////////////////////////////////////////////////////////////////////////
+ 	virtual void					Set_Max_Screen_Size(int lod_index, float size);
+ 	virtual float					Get_Max_Screen_Size(int lod_index) const;
++#if defined(RENEGADE_VITA_PORT)
++	int								Settle_Min_LOD(float screen_area, int minlod);
++#endif
+ 	
+ 	virtual int						Get_Lod_Count(void) const;
+ 	virtual int						Get_Lod_Model_Count (int lod_index) const;
+@@ -242,11 +245,15 @@
+ 	{
+ 	public:
+ 		ModelArrayClass(void) : MaxScreenSize(NO_MAX_SCREEN_SIZE), NonPixelCost(0.0f),
+-			PixelCostPerArea(0.0f), BenefitFactor(0.0f) {}
++			PixelCostPerArea(0.0f), BenefitFactor(0.0f), DrawnMeshes(0),
++			MeshPolys(0), SkinVertices(0) {}
+ 		float							MaxScreenSize;		// Maximum screen size for this LOD
+ 		float							NonPixelCost;		// Cost heuristics of LODS (w/o per-pixel cost)
+ 		float							PixelCostPerArea;	// PixelCostPerArea * area(normalized) + NonPixelCost = total Cost
+ 		float							BenefitFactor;		// BenefitFactor * area(normalized) = Benefit
++		int							DrawnMeshes;		// meshes that are not hidden
++		int							MeshPolys;			// their polygons; the cost also counts the boxes
++		int							SkinVertices;		// vertices of the skins among them
+ 	};
+ 	
+ 	// Lod Render Objects, basically one of the LOD Models will be rendered. Typically
+--- a/hlod.cpp
++++ b/hlod.cpp
+@@ -2935,6 +2935,9 @@
+ 		** Prepare cost and value arrays (and ensure current LOD doesn't violate clamping):
+ 		*/
+ 		int minlod = Calculate_Cost_Value_Arrays(norm_area, Value, Cost);
++#if defined(RENEGADE_VITA_PORT)
++		minlod = Settle_Min_LOD(norm_area, minlod);
++#endif
+ 		if (CurLod < minlod) Set_LOD_Level(minlod);
+ 
+ 
+@@ -2963,6 +2966,37 @@
+ }
+ 
+ 
++#if defined(RENEGADE_VITA_PORT)
++/***********************************************************************************************
++ * HLodClass::Settle_Min_LOD -- the lowest allowed LOD, without needless switches              *
++ *                                                                                             *
++ * With a low polygon budget every model stays at the lowest LOD that its screen size allows,  *
++ * so it switches each time it crosses an authored limit. The LODs of a vehicle carry their    *
++ * own baked vertex colors, and a switch shows as a jump of the shading.                       *
++ *  - A model that shrinks keeps its LOD until it is 20 percent below the limit.               *
++ *  - A higher LOD that costs hardly more replaces the lower one: no more meshes, no more      *
++ *    skinned vertices and only a few more triangles. This leaves out all characters.          *
++ *=============================================================================================*/
++int HLodClass::Settle_Min_LOD(float screen_area, int minlod)
++{
++	const float HYSTERESIS = 0.8f;
++	const int FEW_TRIANGLES = 200;
++
++	int keep = minlod;
++	while (keep < CurLod && Lod[keep].MaxScreenSize * HYSTERESIS < screen_area) keep++;
++	const ModelArrayClass & lowest = Lod[keep];
++	while (keep + 1 < LodCount && Lod[keep].MaxScreenSize != NO_MAX_SCREEN_SIZE &&
++		Lod[keep + 1].DrawnMeshes > 0 && Lod[keep + 1].DrawnMeshes <= lowest.DrawnMeshes &&
++		Lod[keep + 1].SkinVertices <= lowest.SkinVertices &&
++		Lod[keep + 1].MeshPolys <= lowest.MeshPolys + FEW_TRIANGLES) keep++;
++
++	// The optimizer may not go below it either.
++	for (int lod = minlod; lod <= keep; lod++) Value[lod] = AT_MIN_LOD;
++	return keep;
++}
++#endif
++
++
+ /***********************************************************************************************
+  * HLodClass::Recalculate_Static_LOD_Factors -- compute lod factors                            *
+  *                                                                                             *
+@@ -2994,9 +3028,16 @@
+ 		// Sum polycount over all non-hidden models in array
+ 		int model_count = Lod[i].Count();
+ 		int polycount = 0;
++		Lod[i].DrawnMeshes = Lod[i].MeshPolys = Lod[i].SkinVertices = 0;
+ 		for (int j = 0; j < model_count; j++) {
+ 			if (Lod[i][j].Model->Is_Not_Hidden_At_All()) {
+ 				polycount += Lod[i][j].Model->Get_Num_Polys();
++				if (Lod[i][j].Model->Class_ID() == CLASSID_MESH) {
++					MeshModelClass * mesh = static_cast<MeshClass *>(Lod[i][j].Model)->Peek_Model();
++					Lod[i].DrawnMeshes++;
++					Lod[i].MeshPolys += Lod[i][j].Model->Get_Num_Polys();
++					if (mesh->Get_Flag(MeshGeometryClass::SKIN)) Lod[i].SkinVertices += mesh->Get_Vertex_Count();
++				}
+ 			}
+ 		}
+ 		// If polycount is zero set Cost to a small nonzero amount to avoid divisions by zero.

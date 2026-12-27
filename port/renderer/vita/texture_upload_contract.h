@@ -43,8 +43,11 @@ inline void Build_Checkerboard_RGBA(unsigned char *destination)
 		0xffff00ffU, 0xff000000U, 0xff000000U, 0xffff00ffU
 	};
 	for (unsigned index = 0U; index < 4U; ++index) {
-		Store_RGBA_From_ARGB(pixels[index], destination + index * 4U);
+		Store_RGBA_From_ARGB(pixels[index], destination + 4U * index);
 	}
 }
 
 } // namespace RenegadeVitaTextureUpload
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -143,6 +143,7 @@ public:
 
 	void				Set_Model( RenderObjClass *model );
 	void				Set_Owner( ArmedGameObj *owner );
+	void				Restore_Owner( ArmedGameObj *owner );
 	ArmedGameObj	*Get_Owner( void )				{ return (ArmedGameObj *)Owner.Get_Ptr();	}
 
 	enum {

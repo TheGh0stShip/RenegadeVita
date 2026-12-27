@@ -49,6 +49,10 @@
 	#include "matrix3D.h"
 #endif
 
+#ifndef	ANIMCONTROL_H
+	#include "animcontrol.h"
+#endif
+
 class	HumanAnimControlClass;
 class	HumanPhysClass;
 class	WeaponClass;
@@ -142,6 +146,7 @@ public:
 	~HumanStateClass( void );
 
 	void				Init( HumanPhysClass	* human_phys );
+	bool				Has_Human_Phys( void ) const		{ return HumanPhys != NULL; }
 	void				Reset(void);
 	void				Set_Anim_Control( HumanAnimControlClass * anim_control );
 	void				Set_Human_Anim_Override( const char * name );
@@ -195,6 +200,8 @@ public:
 
 	void				Reset_Loiter_Delay( void );
 	void				Set_Loiters_Allowed( bool allowed )						{ LoitersAllowed = allowed; }
+	// Vita port: another object's bone moves him, as in a film
+	void				Set_Carried( bool carried );
 
 	void				Get_Information( StringClass & string );
 
@@ -211,6 +218,12 @@ private:
 	float					WeaponHoldTimer;		// How long until we lower the weapon?
 	bool					LoitersAllowed;
 	float					LoiterDelay;
+	// Vita port: while a bone carries him a film's clip stays on show, and Unseen is what
+	// the original shows instead. The states follow Unseen; only the picture differs.
+	bool					Carried = false;
+	bool					FilmClipKept = false;
+	AnimChannelClass	Unseen;
+	void					Set_Unseen( const char * anim_name );
 	float					AimingTilt;
 	float					AimingTurn;
 	HumanPhysClass	*	HumanPhys;				// Our local copy	// Physical Object for Human

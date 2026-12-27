@@ -1,0 +1,68 @@
+# M11, derived from Mission11.cpp and the level's zones.
+until-objective 4 limit=120 # briefing: find the way down
+goto 100254 limit=240 # stairs to the museum
+goto 100102 limit=120 # museum floor, first objective done
+until-objective-done 4 limit=30
+kill 100100 limit=240 # officer in Kane's room
+take 100774 limit=60 # level 1 key card
+at -3.9 -16.8 -34.2 value=4 limit=180 # down the war room lift
+at -4.5 -22.9 -34.2 value=0.8 limit=60 # square to the side door, which stands at an angle
+at -7.9 -21 -34.2 value=1 limit=60
+at -7.2 -18 -34.2 value=2 limit=60
+kill 101403 limit=240 # visceroid holding the level 2 key card
+take Level_02_Keycard limit=60
+goto 100104 limit=240 # laboratory level, behind the level 2 doors
+until-objective 11 limit=60
+goto 100533 limit=180 # power core
+goto 100688 limit=120
+until-objective-done 11 limit=30
+# Sydney takes the left or the right side of the laboratory, by chance. Fifteen
+# mutants wait there and do not come back. Clear both sides before she is free:
+# until then nothing can hurt her, afterwards every fight costs her health.
+at -6.5 50.4 -34.2 value=2 limit=180
+at -16.1 31.3 -34.2 value=2 limit=60
+wait value=8 limit=20
+at -17.6 19.8 -34.2 value=2 limit=60
+at -18.1 31.5 -39.5 value=2 limit=60
+wait value=10 limit=30
+at 12.4 35.8 -39.5 value=2 limit=60
+wait value=10 limit=30
+at 16.8 20 -34.2 value=2 limit=60
+at 12.2 38.5 -34.2 value=2 limit=60
+wait value=10 limit=30
+goto 101449 limit=180 # Petrova
+kill 300303 limit=300
+# The six guards of the power core hunt whoever fires. Left alive they come to
+# Sydney while she waits alone.
+kill 100662 limit=90
+kill 100663 limit=90
+kill 100664 limit=90
+kill 100665 limit=90
+kill 100666 limit=90
+kill 100667 limit=90
+take Level_03_Keycard limit=60
+until-objective 14 limit=240 # Sydney is free
+# Her release puts new guards into the laboratory and the silo. She waits at the first
+# rally point until the player comes to her, so meet those on the ground floor alone.
+at -0.7 22 -34.2 value=3 limit=120
+wait value=5 limit=20
+at 9.5 30 -39.5 value=3 limit=90
+wait value=5 limit=20
+at -1.2 32.5 -39.5 value=3 limit=90
+wait value=5 limit=20
+with 100644 value=5 limit=60
+escort 100644 value=100132 limit=120 # first rally point
+escort 100644 value=100109 limit=180 # second rally point
+escort 100644 value=100133 limit=240 # third rally point, one of two at random
+escort 100644 value=100699 limit=180 # first silo lift
+ride -29.9 limit=120
+escort 100644 value=100700 limit=180
+ride -18 limit=120
+escort 100644 value=100701 limit=180
+ride -10.1 limit=120
+at 4 32.9 -10 value=2 limit=60 # onto the last platform; its zone reaches beyond it
+escort 100644 value=100702 limit=180
+ride 0 limit=120
+goto 100712 limit=60
+with 100644 value=8 limit=120
+wait value=300 limit=310 # Sydney works the missile console

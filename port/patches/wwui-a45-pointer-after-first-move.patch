@@ -1,0 +1,20 @@
+--- a/wwui/mousemgr.cpp
++++ b/wwui/mousemgr.cpp
+@@ -37,6 +37,7 @@
+ 
+ #include "mousemgr.h"
+ #include "screencursor.h"
++#include "dialogmgr.h"
+ #include "assetmgr.h"
+ #include "texture.h"
+ 
+@@ -209,7 +210,8 @@
+ void
+ MouseMgrClass::Render (void)
+ {
+-	if (MouseCursor != NULL) {
++	// Without a mouse the pointer stands in the corner until a stick or a finger moves it.
++	if (MouseCursor != NULL && DialogMgrClass::Get_Mouse_Pos () != Vector3 (0, 0, 0)) {
+ 		MouseCursor->Render ();
+ 	}
+ 

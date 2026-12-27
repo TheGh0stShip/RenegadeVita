@@ -1,0 +1,41 @@
+--- a/wwaudio/SoundScene.h
++++ b/wwaudio/SoundScene.h
+@@ -163,0 +164,3 @@ Keep saved sound IDs unique
++		// Single-shot logical sounds that listeners are still being told about
++		LOGICAL_SOUND_LIST *	Peek_Single_Shot_Logical_Sounds (void)	{ return &m_SingleShotLogicalSounds; }
++
+--- a/wwaudio/SoundSceneObj.h
++++ b/wwaudio/SoundSceneObj.h
+@@ -121,0 +122,7 @@
++
++		//
++		//	Scripts keep sound IDs in their saved variables, so a loaded game must
++		// not hand those IDs out again.
++		//
++		static uint32			Get_Next_Available_ID (void)			{ return m_NextAvailableID; }
++		static void				Reserve_IDs_Below (uint32 id)			{ if (id > m_NextAvailableID) m_NextAvailableID = id; }
+--- a/wwaudio/AudioSaveLoad.cpp
++++ b/wwaudio/AudioSaveLoad.cpp
+@@ -73 +73,2 @@
+-	VARID_BACKGROUND_MUSIC_NAME
++	VARID_BACKGROUND_MUSIC_NAME,
++	VARID_NEXT_SOUND_ID
+@@ -221,0 +223,4 @@
++
++			// Optional: older saves lack it and older readers skip it.
++			uint32 next_sound_id	= SoundSceneObjClass::Get_Next_Available_ID ();
++			WRITE_MICRO_CHUNK				(csave, VARID_NEXT_SOUND_ID, next_sound_id);
+@@ -284,0 +290,13 @@
++
++						//
++						//	Keep new sounds clear of the IDs held by loaded scripts
++						//
++						case VARID_NEXT_SOUND_ID:
++						{
++							uint32 next_sound_id = 0;
++							if (cload.Cur_Micro_Chunk_Length() == sizeof(next_sound_id) &&
++								cload.Read(&next_sound_id, sizeof(next_sound_id)) == sizeof(next_sound_id)) {
++								SoundSceneObjClass::Reserve_IDs_Below (next_sound_id);
++							}
++							break;
++						}

@@ -1,0 +1,20 @@
+--- a/viseme.cpp
++++ b/viseme.cpp
+@@ -129,11 +129,14 @@
+ 	int i;
+ 	int offset;
+ 	int num_visemes = 0;
+-	char local_buf[128];
++	// The letter rules look two letters ahead, also from the last letter of a
++	// sentence that fills the copy, so that three zeros follow it.
++	const int MAX_LETTERS = 127;
++	char local_buf[MAX_LETTERS + 3];
+ 
+ 	// make a local copy of the word in lower case
+-	strncpy(local_buf, word, sizeof(local_buf)-1);
+-	local_buf[sizeof(local_buf)-1] = 0;
++	strncpy(local_buf, word, MAX_LETTERS);
++	local_buf[MAX_LETTERS] = local_buf[MAX_LETTERS + 1] = local_buf[MAX_LETTERS + 2] = 0;
+ 	_strlwr(local_buf);
+ 
+ 	const char *pchar = local_buf;

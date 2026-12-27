@@ -701,6 +701,18 @@ MenuEntryCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 			Set_State (DOWN);
 			break;
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && !RENEGADE_VITA_M00_DEMO
+		//
+		//	The arrows went around inside the group, and only Tab left it. Leave
+		// them to the dialog, which walks through all of its controls.
+		//
+		case VK_LEFT:
+		case VK_UP:
+		case VK_RIGHT:
+		case VK_DOWN:
+			handled = false;
+			break;
+#else
 		case VK_LEFT:
 		case VK_UP:
 		{
@@ -738,6 +750,8 @@ MenuEntryCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 			}
 			break;
 		}
+
+#endif
 
 		default:
 			handled = false;

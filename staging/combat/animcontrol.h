@@ -281,6 +281,7 @@ public:
 	virtual	float	Get_Current_Frame( void )			{ return Channel1.Get_Frame(); }
 
 	virtual	void	Set_Anim_Speed_Scale( float speed )		{ AnimSpeedScale = speed; }
+	float				Get_Anim_Speed_Scale( void )			{ return AnimSpeedScale; }
 
 	virtual	void	Update( float dtime );
 
@@ -289,6 +290,7 @@ public:
 	void				Get_Information( StringClass & string );
 
 	char				Get_Skeleton( void )					{ return Skeleton; }
+	void				Build_Skeleton_Anim_Name( StringClass& new_name, const char * name );
 
 private:
 
@@ -301,8 +303,6 @@ private:
 	AnimationDataList				DataList;
 	HAnimComboClass				AnimCombo;
 	char								Skeleton;
-
-	void								Build_Skeleton_Anim_Name( StringClass& new_name, const char * name );
 };
 
 #endif		// ANIMCONTROL_H

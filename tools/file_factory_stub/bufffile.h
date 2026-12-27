@@ -57,6 +57,8 @@ public:
 		BiasLength = length;
 	}
 	virtual void *Get_File_Handle(void) { return NULL; }
+	virtual unsigned long Get_Date_Time(void) { return 0; }
+	virtual void Detach(void) {}
 	int BiasStart = 0;
 	int BiasLength = -1;
 

@@ -66,3 +66,6 @@ static std::vector<std::pair<int, unsigned> > Collect_Level_Sound_References()
 		});
 	return sound_ids;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

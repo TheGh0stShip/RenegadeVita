@@ -21,6 +21,11 @@ Nothing is built, launched or executed.  Retail archives and the optional retail
 Scripts2.dll are opened read-only; the generated JSON/Markdown contain script
 names, counts, member names and offsets only (no parameter values or payloads).
 Unresolved bindings block content acceptance regardless of DLL token evidence.
+The one exception is a registry receipt (tools/retail_script_registry.py). It
+identifies every registration in the original DLL, not strings. When the
+Vita-selected registrations equal it, apart from the port's own scripts named in
+PORT_SCRIPTS, a name missing from both cannot be created by the retail game
+either and is reported as matching retail.
 """
 from __future__ import annotations
 
@@ -39,11 +44,12 @@ from tools.audit_mission_text_routes import constant_id
 from tools.audit_script_parameter_reads import descriptor_names, reads
 from tools.check_m13_script_coverage import DECLARE, selected_owners
 from tools.renegade_cinematic_dependency_scan import MixArchive
+from tools.retail_script_registry import RECEIPT, digest
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / 'retail-pc' / 'Data'
 SCOPE = ['M00_Tutorial.mix'] + CAMPAIGN
-SEVERITIES = ('blocks completion', 'requires review')
+SEVERITIES = ('blocks completion', 'requires review', 'matches retail')
 MISSION_OWNERS = {'Mission00.cpp': 'M00', 'Mission01.cpp': 'M01', 'Mission02.cpp': 'M02',
                   'Mission03.cpp': 'M03', 'Mission04.cpp': 'M04', 'Mission05.cpp': 'M05',
                   'Mission06.cpp': 'M06', 'Mission07.cpp': 'M07', 'mission08.cpp': 'M08',
@@ -51,6 +57,13 @@ MISSION_OWNERS = {'Mission00.cpp': 'M00', 'Mission01.cpp': 'M01', 'Mission02.cpp
                   'MissionX0.cpp': 'M13'}
 # CUSTOM_EVENT_SYSTEM_FIRST (gameobjobserver.h): engine-originated events.
 SYSTEM_EVENT_FIRST = 1000000000
+# Scripts that the port adds and the retail DLL does not have: exact name and
+# parameter descriptor. No retail level, preset or cinematic can name them.
+PORT_SCRIPTS = {
+    # Attached to the tutorial's controller by Mission00.cpp. It shows hints for
+    # the controls of the Vita; the retail script and voices name the keyboard's.
+    'MTU_Lesson_Hints': '',
+}
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.MULTILINE)
 CUSTOM_DEF = re.compile(r'\bCustom\s*\(\s*GameObject\s*\*\s*\w+\s*,\s*int\s+(\w+)\s*,\s*int\s+(\w+)\s*,[^)]*\)\s*(?:const\s*)?\{')
@@ -240,7 +253,26 @@ def scan_events(directory, registrations):
     return senders, receivers, names_used, attachments
 
 
-def attachment_findings(registry, attachments, compiled):
+def retail_names(registrations, receipt, port_scripts=PORT_SCRIPTS):
+    """Lower-case retail registry, or None unless the compiled registry equals it.
+
+    The receipt keeps a digest of every retail name and descriptor. Equality
+    makes the compiled source list a faithful copy of the retail list. The
+    port's own scripts have to be there exactly as listed and are then left out.
+    """
+    table = {row['name']: row['descriptor'] for row in registrations if row['compiled']}
+    for name, descriptor in port_scripts.items():
+        if table.pop(name, None) != descriptor:
+            return None
+    if not receipt or not receipt.get('dlls') or None in table.values():
+        return None
+    if any(row['registry_sha256'] != digest(table) or row['registrations'] != len(table)
+           for row in receipt['dlls']):
+        return None
+    return {name.lower() for name in table}
+
+
+def attachment_findings(registry, attachments, compiled, retail=None):
     """Literal Commands->Attach_Script(obj, "Name", ...) in compiled script units."""
     findings = []
     for row in attachments:
@@ -249,7 +281,8 @@ def attachment_findings(registry, attachments, compiled):
         group = registry.get(row['target'].lower())
         if not group:
             findings.append({'kind': 'literal_attach_unregistered', 'script': row['script'],
-                             'owner': row['owner'], 'target': row['target'], 'severity': 'blocks completion'})
+                             'owner': row['owner'], 'target': row['target'],
+                             'severity': unknown_severity(row['target'], retail)})
         elif not any(item['compiled'] for item in group):
             findings.append({'kind': 'literal_attach_uncompiled', 'script': row['script'],
                              'owner': row['owner'], 'target': row['target'], 'severity': 'blocks completion'})
@@ -347,16 +380,24 @@ def cached_reads(row, descriptor):
     return _READS[key]
 
 
-def classify_binding(binding, group, dll_names, placed):
+def unknown_severity(name, retail):
+    """ScriptRegistrar returns NULL for an unknown name and every caller skips it."""
+    return 'matches retail' if retail is not None and name.lower() not in retail else 'blocks completion'
+
+
+def classify_binding(binding, group, dll_names, placed, retail=None):
     """Findings for one authored binding. `group` = registrations sharing the name."""
     findings = []
     name = binding['name']
     in_dll = None if dll_names is None else name.lower() in dll_names
+    if retail is not None:
+        in_dll = name.lower() in retail
     compiled = [row for row in group if row['compiled']]
     if not group or not compiled:
         # Token scans cannot exclude another provider or dynamic attachment.
         # Placement only covers direct references, not script-created presets.
-        severity = 'blocks completion'
+        # Only the complete retail registry settles an unknown name.
+        severity = 'blocks completion' if group else unknown_severity(name, retail)
         findings.append({'kind': 'unregistered_script' if not group else 'registered_in_uncompiled_unit',
                          'severity': severity, 'in_retail_dll': in_dll, 'placed': placed,
                          'owners': sorted({row['owner'] for row in group})})
@@ -528,12 +569,13 @@ def event_surface(rows):
     return result
 
 
-def build_report(root, data, maps, dll_paths):
+def build_report(root, data, maps, dll_paths, receipt=None):
     scripts_dir = root / 'staging/scripts'
     selected = selected_owners(root)['vita']
     registrations = scan_registrations(scripts_dir, selected)
     collisions, registry = registry_findings(registrations)
     dll_names = dll_script_names(dll_paths)
+    retail = retail_names(registrations, receipt)
     compiled = set(selected)
     report = {'schema_version': 2, 'evidence_class': 'static_authored_metadata_and_cmake_selection',
               'content_inventory_complete': False, 'play_test_ready': False,
@@ -545,7 +587,7 @@ def build_report(root, data, maps, dll_paths):
     report['findings'].extend({**item, 'scope': 'registry'} for item in collisions)
     senders, receivers, names_used, attachments = scan_events(scripts_dir, registrations)
     report['findings'].extend({**item, 'scope': 'source'} for item in attachment_findings(
-        registry, attachments, compiled))
+        registry, attachments, compiled, retail))
     schema = reference_fields(root)
     always_defs = definitions(chunks(MixArchive(data / 'always.dbs').read_binary('objects.ddb')), schema)
     cinematic_values = set()
@@ -593,7 +635,7 @@ def build_report(root, data, maps, dll_paths):
             per_source[row['source']] += 1
             distinct.add(row['name'].lower())
             group = registry.get(row['name'].lower(), [])
-            for finding in classify_binding(row, group, dll_names, row['placed']):
+            for finding in classify_binding(row, group, dll_names, row['placed'], retail):
                 counts[(finding['kind'], finding['severity'])] += 1
                 if finding['kind'] in ('unregistered_script', 'registered_in_uncompiled_unit',
                                        'descriptor_not_literal'):
@@ -615,6 +657,8 @@ def build_report(root, data, maps, dll_paths):
     for name, row in report['maps'].items():
         for item in row.get('unresolved', []):
             report['severity_totals'][item['severity']] = report['severity_totals'].get(item['severity'], 0) + 1
+    report['retail_registry'] = None if not receipt else {
+        'matches_compiled': retail is not None, 'port_scripts': sorted(PORT_SCRIPTS), 'dlls': receipt['dlls']}
     report['dll'] = None if dll_names is None else {
         'files': {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in dll_paths if path.exists()},
         'tokens': len(dll_names),
@@ -623,7 +667,8 @@ def build_report(root, data, maps, dll_paths):
         'compiled_source_names': sum(row['compiled'] for row in registrations)}
     report['uncompiled_registrations'] = [
         {'name': row['name'], 'owner': row['owner'],
-         'in_retail_dll': None if dll_names is None else row['name'].lower() in dll_names}
+         'in_retail_dll': row['name'].lower() in retail if retail is not None else
+         None if dll_names is None else row['name'].lower() in dll_names}
         for row in registrations if not row['compiled']]
     report['limits'] = [
         'Static joins only: authored bindings do not prove instantiation, zone entry or callback execution.',
@@ -643,9 +688,25 @@ def headline(report):
     blocking = by_severity.get('blocks completion', 0) + sum(
         item['severity'] == 'blocks completion' for item in report['findings'])
     return (f"Of {sum(row['bindings'] for row in maps)} authored bindings across {len(maps)} scopes, "
-            f"**{len(unresolved)} remain unresolved**. "
+            f"**{len(unresolved) - by_severity.get('matches retail', 0)} remain unresolved** and "
+            f"{by_severity.get('matches retail', 0)} name scripts that the retail game cannot create either. "
             f"This audit found {blocking} blockers to content acceptance. "
             'DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.')
+
+
+def retail_lines(report):
+    row = report.get('retail_registry')
+    if not row:
+        return []
+    names = ', '.join(f"`{d['file']}` linked {d['linked_utc']} (SHA-256 `{d['sha256']}`)" for d in row['dlls'])
+    own = ', '.join(f'`{name}`' for name in row.get('port_scripts', []))
+    state = ('equal the Vita-selected registrations in name and parameter descriptor' if row['matches_compiled']
+             else '**differ** from the Vita-selected registrations') + (f", apart from the port's own {own}" if own else '')
+    return ['## Retail registry', '',
+            f"The {row['dlls'][0]['registrations']} registrations decoded from {names} {state}. "
+            'The receipt comes from `tools/retail_script_registry.py`. ScriptRegistrar::CreateScript returns NULL '
+            'for a name outside its list. Object presets, spawners, cinematics, Attach_Script and save loading '
+            'all skip that script and continue.', '']
 
 
 def render_markdown(report):
@@ -660,6 +721,7 @@ def render_markdown(report):
              f"- Registrations in `staging/scripts`: **{report['registrations']['total']}**; in Vita-selected units: **{report['registrations']['compiled']}**.",
              f"- Vita-selected script units: {report['registrations']['compiled_units']}; units with registrations that are not selected: "
              + (', '.join(f'`{u}`' for u in report['registrations']['uncompiled_units']) or 'none') + '.', '',
+             *retail_lines(report),
              '## Per mission', '',
              '| Map | Bindings | Distinct scripts | Sources | Unresolved | Findings by kind [severity] |', '| --- | --- | --- | --- | --- | --- |']
     for name, row in report['maps'].items():
@@ -724,6 +786,7 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--data', type=Path, default=DEFAULT_DATA)
     parser.add_argument('--retail-dll', type=Path, action='append', dest='dlls')
+    parser.add_argument('--registry', type=Path, default=RECEIPT, help='retail registry receipt')
     parser.add_argument('--map', action='append', dest='maps')
     parser.add_argument('--json', type=Path)
     parser.add_argument('--render-json', type=Path, help='render --markdown from a saved --json without rescanning')
@@ -732,7 +795,8 @@ def main():
     if args.render_json:
         args.markdown.write_text(render_markdown(json.loads(args.render_json.read_text())))
         return
-    report = build_report(args.root, args.data, args.maps or SCOPE, args.dlls)
+    receipt = json.loads(args.registry.read_text()) if args.registry.exists() else None
+    report = build_report(args.root, args.data, args.maps or SCOPE, args.dlls, receipt)
     if args.json:
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     if args.markdown:

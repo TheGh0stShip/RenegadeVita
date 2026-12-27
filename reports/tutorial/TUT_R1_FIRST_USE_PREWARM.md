@@ -1,5 +1,28 @@
 # Tutorial round 1: FIRST_USE_PREWARM (RVTP1)
 
+> **Now on by default** (absent flag = `RVTP1 F`, `RVTP1 0` switches it off).
+> The sections below describe the first version, when it was off.
+>
+> Added since: engine sounds of the vehicles; the free-memory floor also in
+> the sound step; the campaign's first-use and recorded steps; the read-ahead
+> of level sounds, which also knows what the scripts create later; and a
+> hidden tour of the 11 benchmark places and the player's own view
+> (`a35_hidden_tour.h`) instead of 60 equal frames.
+>
+> On a PSTV (dev424) those 60 frames took 1158 ms, 1000 ms of it waiting, and
+> drew 4 meshes each: the game moves its camera to the player with the first
+> step of play. On the host, which skips the preparation of textures, the tour
+> shows 249 of the 495 static models and loads 139 textures; turning round at
+> each place adds no model and 3 textures. Afterwards the position and health
+> of every game object and the camera are the same as before.
+>
+> Host check, two cycles in which every preset of the scripts is created,
+> used and destroyed: 300 models and animations loaded during play without the
+> preparation, 33 with it. The 33 are soldier animations that the level's own
+> animation step prepares on the console; the host does not run that step.
+> Sound files read on the game thread: 21 and 25 without, 8 and 9 with.
+> Times on the console are not measured yet.
+
 Status: implemented on branch `tut-r1-02-first-use-prewarm` (base `45c6cf5`),
 pure-Python tested, **not compiled** (round rule: no building), not run on
 Vita3K or hardware. Every gain below is an unmeasured hypothesis. Flag

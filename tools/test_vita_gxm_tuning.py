@@ -10,7 +10,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 RENDERER = ROOT / 'port/renderer/vita/ww3d_vita_renderer.cpp'
 HEADER = ROOT / 'port/renderer/vita/ww3d_vita_gxm_tuning.h'
-MAIN_TREE = Path('/home/steve/projects/RenegadeVitaBuilder/workspace/active')
 SDK_GXM = Path(os.environ.get('VITASDK', '/usr/local/vitasdk')) / 'arm-vita-eabi/include/psp2/gxm.h'
 
 HARNESS = r'''
@@ -49,7 +48,7 @@ int main() {
     const VitaGLSizing d = Default_VitaGL_Sizing();
     assert(d.immediate_pool_bytes == 4U * 1024U * 1024U);
     assert(d.ram_reserve_bytes == 0x1000000U);
-    assert(d.circular_pool_bytes == 32U * 1024U * 1024U && d.display_buffers == 3U);
+    assert(d.circular_pool_bytes == 16U * 1024U * 1024U && d.display_buffers == 3U);
     assert(d.vdm_ring_bytes == 131072U && d.vertex_ring_bytes == 2097152U);
     assert(d.fragment_ring_bytes == 524288U && d.fragment_usse_ring_bytes == 16384U);
     assert(d.parameter_buffer_bytes == 16777216U && d.overridden == 0U);
@@ -72,7 +71,7 @@ int main() {
 
     // Boundary values on both sides of every range.
     const char *good[] = {
-        "RVGX1 imm=1\n", "RVGX1 imm=9\n", "RVGX1 circ=16\n", "RVGX1 circ=64\n",
+        "RVGX1 imm=1\n", "RVGX1 imm=2\n", "RVGX1 circ=32\n", "RVGX1 imm=9 circ=32\n", "RVGX1 circ=16\n", "RVGX1 circ=64\n",
         "RVGX1 vdm=128\n", "RVGX1 vdm=1024\n", "RVGX1 vtx=2048\n", "RVGX1 vtx=8192\n",
         "RVGX1 frag=512\n", "RVGX1 frag=4096\n", "RVGX1 usse=16\n", "RVGX1 usse=64\n",
         "RVGX1 pb=8\n", "RVGX1 pb=64\n", "RVGX1 ramres=16\n", "RVGX1 ramres=64\n",
@@ -213,16 +212,18 @@ class VitaGxmTuningTests(unittest.TestCase):
                         init.index('vglInitExtended('))
         apply = source[source.index('void Apply_VitaGL_Sizing('):]
         apply = apply[:apply.index('\n}\n')]
-        # Every setter is conditional on its overridden bit: no flag, no change.
+        # The circular pool is always set, because the library's default is
+        # larger. The other setters depend on their overridden bit.
+        self.assertIn('\tvglSetCircularPoolSize(sizing.circular_pool_bytes);', apply)
         setters = re.findall(r'\tif \(sizing\.overridden & VitaGLSizing::(\w+)\) (vglSet\w+)\(', apply)
-        self.assertEqual(len(setters), 7)
+        self.assertEqual(len(setters), 6)
         self.assertEqual(apply.count('vglSet'), 7)
         end_frame = source[source.index('void End_Frame(bool present)'):]
-        self.assertLess(end_frame.index('Sample_VitaGL_Transient_Pools(g_statistics.frames);'),
+        self.assertLess(end_frame.index('Sample_VitaGL_Transient_Pools(Shown_Frame());'),
                         end_frame.index('vglSwapBuffers('))
 
     def test_extern_types_match_pinned_vitagl(self):
-        vitagl = MAIN_TREE / 'build/deps/vitagl-demo/source/source'
+        vitagl = ROOT / 'build/deps/vitagl-demo/source/source'
         if not (vitagl / 'gxm.c').exists():
             self.skipTest('pinned vitaGL source not present')
         definitions = '\n'.join((vitagl / name).read_text(errors='replace') for name in

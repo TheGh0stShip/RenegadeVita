@@ -1346,6 +1346,49 @@ static inline bool obbtri_check_intersection_normal_axis
 }
 
 
+/*
+** Vita port: a point of the triangle that lies in the box, ten times deeper than the tolerance of
+** the tests, leaves no gap along any axis. Three points are tried at the corners and one where the
+** third axis of the box crosses the triangle; for a shadow that is the middle of its picture.
+** AE of the first two edges must be there. False says nothing: slivers, and edges almost parallel to
+** an axis of the box, make a test axis out of rounding errors and are left to the tests themselves.
+*/
+static inline bool obbtri_point_well_inside(const BTIntersectStruct & context)
+{
+	const float depth = 10.0f * COLLISION_EPSILON;
+	const Vector3 room(context.Box.Extent.X - depth,context.Box.Extent.Y - depth,context.Box.Extent.Z - depth);
+	const auto inside = [&room](const Vector3 & p) {
+		return (WWMath::Fabs(p.X) <= room.X) && (WWMath::Fabs(p.Y) <= room.Y) && (WWMath::Fabs(p.Z) <= room.Z);
+	};
+
+	// the corners as the box sees them
+	const Vector3 e0(context.AE[0][0],context.AE[1][0],context.AE[2][0]);
+	const Vector3 e1(context.AE[0][1],context.AE[1][1],context.AE[2][1]);
+	const Vector3 p0(	Vector3::Dot_Product(context.D,context.A[0]),
+							Vector3::Dot_Product(context.D,context.A[1]),
+							Vector3::Dot_Product(context.D,context.A[2]));
+	const Vector3 p1 = p0 + e0;
+	const Vector3 p2 = p0 + e1;
+	if (!inside(p0) && !inside(p1) && !inside(p2)) {
+		const float w0 = p1.X*p2.Y - p2.X*p1.Y;
+		const float w1 = p2.X*p0.Y - p0.X*p2.Y;
+		const float w2 = p0.X*p1.Y - p1.X*p0.Y;
+		const float sum = w0 + w1 + w2;
+		if (!((w0*sum >= 0.0f) && (w1*sum >= 0.0f) && (w2*sum >= 0.0f) && (sum*sum > 0.0f))) return false;
+		if (!inside((w0/sum)*p0 + (w1/sum)*p1 + (w2/sum)*p2)) return false;
+	}
+
+	const float limit = 1.0e-4f;
+	const auto oblique = [limit](const Vector3 & e) {
+		const float x = e.X*e.X, y = e.Y*e.Y, z = e.Z*e.Z;
+		const float least = limit*(x + y + z);
+		return (y + z > least) && (x + z > least) && (x + y > least);
+	};
+	return oblique(e0) && oblique(e1) && oblique(e1 - e0) &&
+		(context.N.Length2() > limit*e0.Length2()*e1.Length2());
+}
+
+
 /***********************************************************************************************
  * CollisionMath::Intersection_Test -- Intersection check for an OBBox and a triangle          *
  *                                                                                             *
@@ -1369,13 +1412,10 @@ bool CollisionMath::Intersection_Test(const OBBoxClass & box,const TriClass & tr
 	BTIntersectStruct	context(box,tri);
 
 	/*
-	** AXIS_N
+	** Vita port: the answer does not depend on the order of the axes. Shadows ask this for every
+	** triangle near them, and most of those that miss do so along an axis of the box, so these come
+	** before the normal.
 	*/
-	context.TestAxis = context.N;
-	context.AN[0] = Vector3::Dot_Product(context.A[0],context.N);
-	context.AN[1] = Vector3::Dot_Product(context.A[1],context.N);
-	context.AN[2] = Vector3::Dot_Product(context.A[2],context.N);
-	if (obbtri_check_intersection_normal_axis(context)) return false;
 
 	/*
 	** AXIS_A0
@@ -1400,6 +1440,17 @@ bool CollisionMath::Intersection_Test(const OBBoxClass & box,const TriClass & tr
 	context.AE[2][0] = Vector3::Dot_Product(context.A[2],context.E[0]);
 	context.AE[2][1] = Vector3::Dot_Product(context.A[2],context.E[1]);
 	if (obbtri_check_intersection_basis_axis(context,box.Extent.Z,context.AE[2][0],context.AE[2][1])) return false;
+
+	if (obbtri_point_well_inside(context)) return true;
+
+	/*
+	** AXIS_N
+	*/
+	context.TestAxis = context.N;
+	context.AN[0] = Vector3::Dot_Product(context.A[0],context.N);
+	context.AN[1] = Vector3::Dot_Product(context.A[1],context.N);
+	context.AN[2] = Vector3::Dot_Product(context.A[2],context.N);
+	if (obbtri_check_intersection_normal_axis(context)) return false;
 
 	/*
 	** AXIS_A0xE0

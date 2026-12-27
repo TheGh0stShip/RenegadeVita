@@ -39,6 +39,7 @@
 #include "armedgameobj.h"
 #include "playertype.h"
 #include "colors.h"
+#include "wwprofile.h"
 
 /*
 ** DamageableGameObjDef - Defintion class for a DamageableGameObj
@@ -322,12 +323,14 @@ void	DamageableGameObj::Apply_Damage( const OffenseObjectClass & damager, float 
 	const GameObjObserverList & observer_list = Get_Observers();
 
 	for( int index = 0; index < observer_list.Count(); index++ ) {
+		WWPROFILE( "Script Damaged" );
 		observer_list[ index ]->Damaged( this, damager.Get_Owner(), diff );
 	}
 
 	if ( DefenseObject.Get_Health() <= 0 ) {
 		// notify the observers
 		for( int index = 0; index < observer_list.Count(); index++ ) {
+			WWPROFILE( "Script Killed" );
 			observer_list[ index ]->Killed( this, damager.Get_Owner() );
 		}			
 

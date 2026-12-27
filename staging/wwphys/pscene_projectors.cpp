@@ -59,6 +59,9 @@
 #include "targa.h"
 #include "bitmaphandler.h"
 #include "dx8caps.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_shadow_statistics.h"
+#endif
 #include "vertmaterial.h"
 
 
@@ -672,6 +675,12 @@ void PhysicsSceneClass::Apply_Projectors
 )
 {
 	WWPROFILE("pscene::Apply_Projectors");
+#if defined(RENEGADE_VITA_PORT)
+	RenegadeVitaShadowStatistics & shadow_stats = g_renegade_vita_shadow_statistics;
+	shadow_stats.scenery = shadow_stats.objects = shadow_stats.rendered = shadow_stats.receivers = 0;
+	shadow_stats.joined_passes = shadow_stats.joined_draws = 0;
+	shadow_stats.outline_meshes = shadow_stats.outline_draws = 0;
+#endif
 
 	Vector3 view_pos;
 	Vector3 view_dir;
@@ -714,6 +723,9 @@ void PhysicsSceneClass::Apply_Projectors
 					}
 
 					Apply_Projector_To_Objects(static_projector,camera);
+#if defined(RENEGADE_VITA_PORT)
+					++shadow_stats.scenery;
+#endif
 				}
 			}
 			static_projector = StaticProjectorCullingSystem->Get_Next_Collected_Object(static_projector);
@@ -769,6 +781,9 @@ void PhysicsSceneClass::Apply_Projectors
 						count++;
 					} else {
 						Apply_Projector_To_Objects(dynamic_projector,camera);
+#if defined(RENEGADE_VITA_PORT)
+						++shadow_stats.objects;
+#endif
 					}
 				}
 			}
@@ -823,6 +838,10 @@ void PhysicsSceneClass::Apply_Projectors
 
 		if (projector->Peek_Render_Target() != NULL) {
 			Apply_Projector_To_Objects(projector,camera);
+#if defined(RENEGADE_VITA_PORT)
+			++shadow_stats.objects;
+			++shadow_stats.rendered;
+#endif
 		}
 
 		it.Next();
@@ -846,7 +865,13 @@ void PhysicsSceneClass::Apply_Projector_To_Objects
 	*/
 	if (tex_proj->Is_Affect_Static_Objects_Enabled()) {
 		StaticCullingSystem->Reset_Collection();
+#if defined(RENEGADE_VITA_PORT)
+		// Three of four objects near the projector are out of view; the exact
+		// test of the bounds waits until that is known.
+		StaticCullingSystem->Collect_Objects_Near(tex_proj->Get_Bounding_Volume());
+#else
 		StaticCullingSystem->Collect_Objects(tex_proj->Get_Bounding_Volume());
+#endif
 
 		StaticPhysClass * static_obj = (StaticPhysClass *)StaticCullingSystem->Get_First_Collected_Object();
 		while (static_obj) {
@@ -858,8 +883,16 @@ void PhysicsSceneClass::Apply_Projector_To_Objects
 			if (VisibleStaticObjectList.Contains(static_obj) || VisibleWSMeshList.Is_In_List(static_obj)) {
 
 				// check if our volume actually intersects the mesh!
+#if defined(RENEGADE_VITA_PORT)
+				if (CollisionMath::Intersection_Test(tex_proj->Get_Bounding_Volume(),static_obj->Get_Cull_Box()) &&
+						static_obj->Intersects(tex_proj->Get_Bounding_Volume())) {
+#else
 				if (static_obj->Intersects(tex_proj->Get_Bounding_Volume())) {
+#endif
 					static_obj->Add_Effect_To_Me(effect);
+#if defined(RENEGADE_VITA_PORT)
+					++g_renegade_vita_shadow_statistics.receivers;
+#endif
 					projector_update_needed = true;
 				}
 			}
@@ -884,6 +917,9 @@ void PhysicsSceneClass::Apply_Projector_To_Objects
 			if ((VisibleDynamicObjectList.Contains(dyn_obj)) && (dyn_obj != tex_proj->Get_Projection_Object_ID())) {
 
 				dyn_obj->Add_Effect_To_Me(effect);
+#if defined(RENEGADE_VITA_PORT)
+				++g_renegade_vita_shadow_statistics.receivers;
+#endif
 				projector_update_needed = true;
 			}
 			dyn_obj = DynamicCullingSystem->Get_Next_Collected_Object(dyn_obj);
@@ -1127,6 +1163,11 @@ void PhysicsSceneClass::Generate_Static_Shadow_Projectors(void)
 	** Release all of the textures we were using for static shadows
 	*/
 	_StaticShadowTexMgr.Reset();
+#if defined(RENEGADE_VITA_PORT)
+	g_renegade_vita_shadow_statistics.scenery_casters = shadow_gen_list.Count();
+	g_renegade_vita_shadow_statistics.scenery_total = 0;
+	g_renegade_vita_shadow_statistics.scenery_textures = 0;
+#endif
 
 	/*
 	** Allocate a render target texture for all of the static shadows to share
@@ -1283,12 +1324,18 @@ void PhysicsSceneClass::Setup_Static_Directional_Shadow
 		REF_PTR_RELEASE(new_texture);
 
 		_StaticShadowTexMgr.Add_Shadow_Texture(type_id,obj_orientation,shadow_projector->Peek_Texture());
+#if defined(RENEGADE_VITA_PORT)
+		++g_renegade_vita_shadow_statistics.scenery_textures;
+#endif
 	}
 
 	/*
 	** Give the projector to the object
 	*/
 	obj.Set_Shadow(shadow_projector);
+#if defined(RENEGADE_VITA_PORT)
+	++g_renegade_vita_shadow_statistics.scenery_total;
+#endif
 
 	/*
 	** Release resources

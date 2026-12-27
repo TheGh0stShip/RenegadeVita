@@ -112,6 +112,9 @@ const char *DEFAULT_INPUT_FILENAME = "DEFAULT_INPUT.CFG";
 #define	ENTRY_MOUSE_INVERT			"MouseInvert"
 #define	ENTRY_MOUSE_2D_INVERT		"Mouse2DInvert"
 #define	ENTRY_TARGET_STEERING		"TargetSteering"
+#if defined(RENEGADE_VITA_PORT)
+#define	ENTRY_CAMERA_LOCKED			"CameraLockedToTurret"
+#endif
 
 
 typedef struct {
@@ -1628,12 +1631,11 @@ void
 Input::Get_Translated_Key_Name (int dik_id, WideStringClass &name)
 {	
 #if defined(RENEGADE_VITA_PORT)
-	const WCHAR *vita_name = Renegade_Vita_Key_Label(dik_id);
-	if (vita_name != NULL) {
-		name = vita_name;
-		return;
-	}
-#endif
+	// No key of a PC has a name here: it has a button, or nothing works it.
+	const WCHAR *vita_name = dik_id != 0 ? Renegade_Vita_Key_Label(dik_id) : L"";
+	name = vita_name != NULL ? vita_name : Renegade_Vita_Unbound_Label();
+	return;
+#else
 	for (int index = 0; index < KEYNAME_MAP_COUNT; index ++) {
 
 		//
@@ -1648,6 +1650,7 @@ Input::Get_Translated_Key_Name (int dik_id, WideStringClass &name)
 	}
 
 	return ;
+#endif
 }
 
 
@@ -1665,6 +1668,12 @@ Input::Load_Misc_Settings (INIClass *input_ini)
 
 	bool is_target_steering	= input_ini->Get_Bool (SECTION_MISC_SETTINGS, ENTRY_TARGET_STEERING, false);
 	VehicleGameObj::Set_Target_Steering (is_target_steering);
+#if defined(RENEGADE_VITA_PORT)
+	// The Controls menu edits this with the settings above. The registry that
+	// held it on the desktop does not outlive the program here.
+	VehicleGameObj::Set_Camera_Locked_To_Turret (
+		input_ini->Get_Bool (SECTION_MISC_SETTINGS, ENTRY_CAMERA_LOCKED, false));
+#endif
 
 	//
 	//	Apply the settings
@@ -1686,6 +1695,9 @@ Input::Save_Misc_Settings (INIClass	*input_ini)
 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_MOUSE_INVERT, MouseInvert);
 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_MOUSE_2D_INVERT, Mouse2DInvert);
 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_TARGET_STEERING, VehicleGameObj::Is_Target_Steering ());
+#if defined(RENEGADE_VITA_PORT)
+	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_CAMERA_LOCKED, VehicleGameObj::Get_Camera_Locked_To_Turret ());
+#endif
 	return ;
 }
 

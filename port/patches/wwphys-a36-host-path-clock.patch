@@ -1,0 +1,22 @@
+--- a/pathmgr.cpp
++++ b/pathmgr.cpp
+@@ -43,2 +43,3 @@
+ #include "systimer.h"
++#include "renegade_path_clock.h"
+ 
+@@ -330,3 +331,3 @@
+ 	__int64 curr_time = 0;
+-	::QueryPerformanceCounter ((LARGE_INTEGER *)&curr_time);
++	Renegade_Path_Clock ((LARGE_INTEGER *)&curr_time);
+ 	return curr_time;
+--- a/pathsolve.cpp
++++ b/pathsolve.cpp
+@@ -50,2 +50,3 @@
+ #include "systimer.h"
++#include "renegade_path_clock.h"
+ 
+@@ -92,3 +93,3 @@
+ 	__int64 curr_time = 0;
+-	::QueryPerformanceCounter ((LARGE_INTEGER *)&curr_time);
++	Renegade_Path_Clock ((LARGE_INTEGER *)&curr_time);
+ 	return curr_time;

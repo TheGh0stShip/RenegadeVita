@@ -147,6 +147,10 @@ protected:
 	//	3D array of pointers to objects in each cell
 	CullableClass **	Cells;	
 
+	// one bit per cell, set while the cell holds an object, so that the
+	// collection functions can step over the empty cells of a row
+	unsigned int *		UsedCells;
+
 	// list of objs that were outside or too big for the grid.
 	CullableClass *	NoGridList;
 
@@ -182,6 +186,8 @@ protected:
 	void					clamp_indices_to_grid(int * i,int * j,int * k);
 
 	int					total_cell_count(void);
+	void					allocate_cells(void);
+	WWINLINE int			next_used_cell(int address,int end) const;
 	void					compute_box(int i,int j,int k,AABoxClass * set_box);
 	void					compute_box(const VolumeStruct & area, AABoxClass * set_box);
 
@@ -207,12 +213,14 @@ protected:
 #define GRIDCULL_NODE_ACCEPTED						Stats.NodesAccepted ++;
 #define GRIDCULL_NODE_TRIVIALLY_ACCEPTED			Stats.NodesTriviallyAccepted ++;
 #define GRIDCULL_NODE_REJECTED						Stats.NodesRejected ++;
+#define GRIDCULL_ROW_TRIVIALLY_ACCEPTED(count)	Stats.NodesTriviallyAccepted += (count);
 
 #else
 
 #define GRIDCULL_NODE_ACCEPTED						
 #define GRIDCULL_NODE_TRIVIALLY_ACCEPTED		
 #define GRIDCULL_NODE_REJECTED						
+#define GRIDCULL_ROW_TRIVIALLY_ACCEPTED(count)
 
 #endif
 
@@ -378,6 +386,30 @@ WWINLINE bool GridCullSystemClass::map_point_to_address(const Vector3 & pt,int &
 WWINLINE int GridCullSystemClass::map_indices_to_address(int i,int j,int k)
 {
 	return i + j*CellCount[0] + k*CellCount[0]*CellCount[1];
+}
+
+
+/***********************************************************************************************
+ * GridCullSystemClass::next_used_cell -- first cell in [address,end) which holds an object    *
+ *                                                                                             *
+ * INPUT:                                                                                      *
+ * address - cell to start with                                                                *
+ * end - cell after the last one of interest                                                   *
+ *                                                                                             *
+ * OUTPUT:                                                                                     *
+ * address of the cell, 'end' if all of them are empty                                         *
+ *=============================================================================================*/
+WWINLINE int GridCullSystemClass::next_used_cell(int address,int end) const
+{
+	while (address < end) {
+		unsigned int bits = UsedCells[address >> 5] >> (address & 31);
+		if (bits != 0) {
+			address += __builtin_ctz(bits);
+			return (address < end) ? address : end;
+		}
+		address = (address | 31) + 1;
+	}
+	return end;
 }
 
 

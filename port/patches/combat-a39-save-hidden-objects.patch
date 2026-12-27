@@ -1,0 +1,45 @@
+--- a/combat/physicalgameobj.h
++++ b/combat/physicalgameobj.h
+@@ -206,0 +207 @@ Save objects hidden by scripts
++	void				Set_Hidden_By_Script( bool onoff )	{ HiddenByScript = onoff; }
+@@ -288,0 +290 @@
++	bool					HiddenByScript;			// Set_Is_Rendered, saved with the object
+--- a/combat/physicalgameobj.cpp
++++ b/combat/physicalgameobj.cpp
+@@ -280 +280,2 @@
+-	IsInnateConversationsEnabled( true )
++	IsInnateConversationsEnabled( true ),
++	HiddenByScript( false )
+@@ -432,0 +434 @@
++	MICROCHUNKID_IS_MODEL_HIDDEN,
+@@ -454,0 +457,9 @@
++		// A model is saved as its name and transform, without the hidden state
++		// scripts set. Engine owners that hide a model for a while (the combat
++		// mode for the star, the airstrip for a delivery) manage it themselves.
++		bool is_model_hidden = HiddenByScript && Peek_Model() != NULL &&
++			Peek_Model()->Is_Hidden() && this != COMBAT_STAR;
++		if ( is_model_hidden ) {
++			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_MODEL_HIDDEN, is_model_hidden );
++		}
++
+@@ -517,0 +529 @@
++						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_MODEL_HIDDEN, HiddenByScript );
+@@ -585,0 +598,4 @@
++
++	if ( HiddenByScript && Peek_Model() != NULL ) {
++		Peek_Model()->Set_Hidden( true );
++	}
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -630 +630,2 @@
+-	MICROCHUNKID_IS_USING_GHOST_COLLISION
++	MICROCHUNKID_IS_USING_GHOST_COLLISION,
++	MICROCHUNKID_IS_VISIBLE
+@@ -676,0 +678 @@
++		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_VISIBLE, IsVisible );
+@@ -775,0 +778 @@
++						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_VISIBLE, IsVisible );
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -2889,0 +2890 @@
++		physgo->Set_Hidden_By_Script( !rendered );

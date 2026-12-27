@@ -769,7 +769,8 @@ ActiveConversationClass::Load (ChunkLoadClass &cload)
 		cload.Close_Chunk ();
 	}
 
-	return loaded && variables_seen && !cload.Has_Error();
+	// The manager asks every active conversation for its definition.
+	return loaded && variables_seen && Conversation != NULL && !cload.Has_Error();
 }
 
 
@@ -819,7 +820,7 @@ ActiveConversationClass::Load_Variables (ChunkLoadClass &cload)
 	//	Register our old pointer so other objects can safely remap to it
 	//
 	WWASSERT (old_ptr != NULL);
-	SaveLoadSystemClass::Register_Pointer (old_ptr, this);
+	SaveLoadSystemClass::Register_Pointer (old_ptr, this, SaveLoadSystemClass::KIND_CONVERSATION);
 	return ;
 }
 

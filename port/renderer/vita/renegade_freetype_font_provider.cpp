@@ -1,14 +1,19 @@
 #include "renegade_freetype_font_provider.h"
+#include "renegade_gdi_font_cell.h"
 
 #include "ffactory.h"
 #include "wwfile.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_ADVANCES_H
+#include FT_OUTLINE_H
 #include FT_SYNTHESIS_H
+#include FT_TRUETYPE_TABLES_H
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstring>
 #include <vector>
 
@@ -18,6 +23,8 @@ struct FontFace {
 	char family[64];
 	std::vector<unsigned char> data;
 	FT_Face face = nullptr;
+	std::vector<unsigned char> vdmx;
+	GdiFontCell cell = {};
 	int selected_point_size = 0;
 	uint16_t loaded_character = 0;
 	bool loaded_bold = false;
@@ -150,10 +157,24 @@ FontFace *Find_Face(const char *family)
 		g_missing_faces.push_back(face_key);
 		return nullptr;
 	}
+	FT_ULong vdmx_size = 0;
+	const FT_ULong vdmx_tag = FT_MAKE_TAG('V', 'D', 'M', 'X');
+	if (FT_Load_Sfnt_Table(entry.face, vdmx_tag, 0, nullptr, &vdmx_size) == 0 &&
+		vdmx_size > 0 && vdmx_size <= entry.data.size()) {
+		entry.vdmx.resize(vdmx_size);
+		if (FT_Load_Sfnt_Table(entry.face, vdmx_tag, 0, entry.vdmx.data(), &vdmx_size) != 0) {
+			entry.vdmx.clear();
+		}
+	}
 	std::strncpy(entry.family, face_key, sizeof(entry.family) - 1);
 	entry.family[sizeof(entry.family) - 1] = '\0';
 	g_faces.push_back(std::move(entry));
 	return &g_faces.back();
+}
+
+int Rounded_26_6(FT_Pos value)
+{
+	return static_cast<int>((value + 32) >> 6);
 }
 
 bool Select_Size(FontFace *font, int point_size)
@@ -163,15 +184,24 @@ bool Select_Size(FontFace *font, int point_size)
 	font->selected_point_size = 0;
 	font->glyph_valid = false;
 	// Original GDI chose a 96-DPI logical font. Keep that point-to-pixel
-	// contract independent of Vita's physical display density.
-	if (FT_Set_Char_Size(font->face, 0, point_size * 64, 96, 96) != 0) return false;
+	// contract, whole pixels included, independent of Vita's display density.
+	const int pixels_per_em = Gdi_Font_Pixels_Per_Em(point_size);
+	if (FT_Set_Pixel_Sizes(font->face, 0, static_cast<FT_UInt>(pixels_per_em)) != 0) return false;
+	if (!Gdi_Read_VDMX(font->vdmx.data(), font->vdmx.size(), pixels_per_em, &font->cell)) {
+		const TT_OS2 *os2 = static_cast<const TT_OS2 *>(
+			FT_Get_Sfnt_Table(font->face, FT_SFNT_OS2));
+		const unsigned units = font->face->units_per_EM;
+		if (os2 != nullptr && os2->version != 0xFFFFU && units != 0U &&
+			os2->usWinAscent + os2->usWinDescent != 0) {
+			font->cell.ascent = Gdi_Scale_Metric(os2->usWinAscent, pixels_per_em, units);
+			font->cell.descent = Gdi_Scale_Metric(os2->usWinDescent, pixels_per_em, units);
+		} else {
+			font->cell.ascent = Rounded_26_6(font->face->size->metrics.ascender);
+			font->cell.descent = Rounded_26_6(-font->face->size->metrics.descender);
+		}
+	}
 	font->selected_point_size = point_size;
 	return true;
-}
-
-int Rounded_26_6(FT_Pos value)
-{
-	return static_cast<int>((value + 32) >> 6);
 }
 
 int Glyph_Cell_Width(FT_GlyphSlot glyph)
@@ -209,14 +239,48 @@ bool Load_Glyph(FontFace *font, uint16_t character, bool bold)
 	return true;
 }
 
+// The hints of the font put the strokes of a line on whole rows. FreeType
+// leaves the widths alone while it does so.
+constexpr FT_Int32 kVitaFontLineLoadFlags = FT_LOAD_NO_BITMAP | FT_LOAD_NO_AUTOHINT;
+
+// Lines have a size in pixels. A glyph of a cell selects its own size again.
+bool Select_Pixels(FontFace *font, int pixels)
+{
+	if (font == nullptr || font->face == nullptr || pixels <= 0) return false;
+	font->selected_point_size = 0;
+	font->glyph_valid = false;
+	return FT_Set_Pixel_Sizes(font->face, 0, static_cast<FT_UInt>(pixels)) == 0;
+}
+
+// The way from a letter to the next in units of the font.
+long Line_Step(FontFace *font, uint16_t character, uint16_t next)
+{
+	const FT_UInt glyph = FT_Get_Char_Index(font->face, character);
+	FT_Fixed step = 0;
+	if (FT_Get_Advance(font->face, glyph, FT_LOAD_NO_SCALE, &step) != 0) return 0;
+	FT_Vector pair = {0, 0};
+	if (character > ' ' && next > ' ' && FT_HAS_KERNING(font->face) &&
+		FT_Get_Kerning(font->face, glyph, FT_Get_Char_Index(font->face, next),
+			FT_KERNING_UNSCALED, &pair) == 0) step += pair.x;
+	return static_cast<long>(step);
+}
+
+float Line_Width(FontFace *font, int pixels, int weight, const uint16_t *text, int length)
+{
+	long units = 0;
+	for (int index = 0; index < length; ++index) {
+		units += Line_Step(font, text[index], index + 1 < length ? text[index + 1] : 0);
+	}
+	return static_cast<float>(units) * pixels / font->face->units_per_EM + length * weight / 128.0f;
+}
+
 } // namespace
 
 int RenegadeVita_Font_Height(const char *family, int point_size, bool)
 {
 	FontFace *font = Find_Face(family);
 	if (!Select_Size(font, point_size)) return 0;
-	const int height = Rounded_26_6(font->face->size->metrics.height);
-	return std::max(height, 1);
+	return std::max(font->cell.ascent + font->cell.descent, 1);
 }
 
 bool RenegadeVita_Font_Measure_Glyph(const char *family, int point_size,
@@ -228,7 +292,7 @@ bool RenegadeVita_Font_Measure_Glyph(const char *family, int point_size,
 	FontFace *font = Find_Face(family);
 	if (!Select_Size(font, point_size) || !Load_Glyph(font, character, bold)) return false;
 	*width = Glyph_Cell_Width(font->face->glyph);
-	*height = std::max(Rounded_26_6(font->face->size->metrics.height), 1);
+	*height = std::max(font->cell.ascent + font->cell.descent, 1);
 	return *height > 0;
 }
 
@@ -245,7 +309,7 @@ bool RenegadeVita_Font_Rasterize_Glyph(const char *family, int point_size,
 		return true;
 	}
 	if (bitmap.pixel_mode != FT_PIXEL_MODE_GRAY) return false;
-	const int baseline = Rounded_26_6(font->face->size->metrics.ascender);
+	const int baseline = font->cell.ascent;
 	const int unclipped_top = baseline - glyph->bitmap_top;
 	const int unclipped_left = Glyph_Bitmap_Target_Left(glyph);
 	const int top = std::max(0, unclipped_top);
@@ -277,6 +341,69 @@ bool RenegadeVita_Font_Rasterize_Glyph(const char *family, int point_size,
 	return true;
 }
 
+bool RenegadeVita_Font_Line_Rows(const char *family, int pixels, int *above, int *below)
+{
+	FontFace *font = Find_Face(family);
+	if (above == nullptr || below == nullptr || !Select_Pixels(font, pixels)) return false;
+	const FT_GlyphSlot glyph = font->face->glyph;
+	if (FT_Load_Char(font->face, 'H', kVitaFontLineLoadFlags | FT_LOAD_RENDER) != 0) return false;
+	*above = glyph->bitmap_top;
+	if (FT_Load_Char(font->face, 'p', kVitaFontLineLoadFlags | FT_LOAD_RENDER) != 0) return false;
+	*below = static_cast<int>(glyph->bitmap.rows) - glyph->bitmap_top;
+	return true;
+}
+
+float RenegadeVita_Font_Line_Width(const char *family, int pixels, int weight,
+	const uint16_t *text, int length)
+{
+	FontFace *font = Find_Face(family);
+	if (font == nullptr || text == nullptr) return 0.0f;
+	return Line_Width(font, pixels, weight, text, length);
+}
+
+bool RenegadeVita_Font_Draw_Line(const char *family, int pixels, int weight,
+	const uint16_t *text, int length, float start, int baseline,
+	unsigned char *cover, int width, int height)
+{
+	FontFace *font = Find_Face(family);
+	if (text == nullptr || cover == nullptr || !Select_Pixels(font, pixels)) return false;
+	bool drawn = true;
+	long units = 0;	// up to the letter
+	for (int index = 0; index < length; ++index) {
+		const float at = start + static_cast<float>(units) * pixels / font->face->units_per_EM + index * weight / 128.0f;
+		units += Line_Step(font, text[index], index + 1 < length ? text[index + 1] : 0);
+		if (text[index] <= ' ') continue;
+		if (FT_Load_Char(font->face, text[index], kVitaFontLineLoadFlags) != 0 ||
+			font->face->glyph->format != FT_GLYPH_FORMAT_OUTLINE) {
+			drawn = false;
+			continue;
+		}
+		const int whole = static_cast<int>(std::floor(at));
+		const FT_GlyphSlot glyph = font->face->glyph;
+		if (weight > 0) FT_Outline_EmboldenXY(&glyph->outline, weight, 0);
+		FT_Outline_Translate(&glyph->outline, static_cast<FT_Pos>((at - whole) * 64.0f) - weight / 4, 0);
+		if (FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL) != 0 ||
+			glyph->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY) {
+			drawn = false;
+			continue;
+		}
+		const FT_Bitmap &bitmap = glyph->bitmap;
+		for (int row = 0; row < static_cast<int>(bitmap.rows); ++row) {
+			const int y = baseline - glyph->bitmap_top + row;
+			if (y < 0 || y >= height) continue;
+			for (int column = 0; column < static_cast<int>(bitmap.width); ++column) {
+				const int x = whole + glyph->bitmap_left + column;
+				if (x < 0 || x >= width) continue;
+				// Letters of a pair can overlap.
+				unsigned char &pixel = cover[y * width + x];
+				const int ink = bitmap.buffer[row * bitmap.pitch + column];
+				pixel = static_cast<unsigned char>(pixel + ink - pixel * ink / 255);
+			}
+		}
+	}
+	return drawn;
+}
+
 void RenegadeVita_Font_Shutdown(void)
 {
 	for (FontFace &entry : g_faces) {
@@ -287,3 +414,6 @@ void RenegadeVita_Font_Shutdown(void)
 	if (g_library != nullptr) FT_Done_FreeType(g_library);
 	g_library = nullptr;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

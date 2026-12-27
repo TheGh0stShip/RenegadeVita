@@ -89,6 +89,8 @@ bool	ReferencerClass::Load( ChunkLoadClass & cload )
 
 	if ( ReferenceTarget != NULL ) {
 		REQUEST_POINTER_REMAP( (void **)&ReferenceTarget );
+		SaveLoadSystemClass::Expect_Pointer( (void **)&ReferenceTarget,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_REFERENCEABLE> );
 		SaveLoadSystemClass::Register_Post_Load_Callback( this );
 	}
 
@@ -114,6 +116,16 @@ void	ReferencerClass::On_Post_Load_Discarded(void)
 {
 	ReferenceTarget = NULL;
 	TargetReferencerListNext = NULL;
+}
+
+
+void	ReferencerClass::Replace_Loaded_Ptr( ScriptableGameObj * reference_target )
+{
+	if ( Is_Post_Load_Registered() ) {
+		ReferenceTarget = reference_target;		// not linked yet, On_Post_Load does it
+	} else {
+		*this = reference_target;
+	}
 }
 
 

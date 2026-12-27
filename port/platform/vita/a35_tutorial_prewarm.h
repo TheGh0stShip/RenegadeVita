@@ -1,8 +1,8 @@
 #ifndef RENEGADE_A35_TUTORIAL_PREWARM_H
 #define RENEGADE_A35_TUTORIAL_PREWARM_H
 
-// RVTP1 tutorial first-use roots (M00_Tutorial.mix only). Included once by
-// a31_vita_runtime.cpp; tools/test_tutorial_prewarm_list.py checks every name
+// RVTP1 tutorial first-use roots (M00_Tutorial.mix only). Read by
+// a35_tutorial_prewarm_plan.h; tools/test_tutorial_prewarm_list.py checks every name
 // against Scripts/Mission00.cpp and the M00 discovery receipt.
 //
 // The Vita level loader reads only the mission dependency list
@@ -67,3 +67,6 @@ static const char *const kTutorialPrewarmSounds[] = {
 };
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

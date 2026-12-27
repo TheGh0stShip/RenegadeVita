@@ -61,6 +61,7 @@
 #include "gameobjmanager.h"
 #include "pscene.h"
 #include "soundsceneobj.h"
+#include "audiblesound.h"
 #include "wwprofile.h"
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 #include "a30_vita_runtime.h"
@@ -230,7 +231,7 @@ class	GameObjCustomTimerClass {
 public:
 
 	GameObjCustomTimerClass( ScriptableGameObj *sender = NULL, float time = 0, int type = 0, int param = 0 ) :
-		RemainingTime( time ), Type( type ), Param( param)		{ if ( sender != NULL ) Sender = sender; }
+		RemainingTime( time ), Type( type ), Param( param), Cancelled( false )		{ if ( sender != NULL ) Sender = sender; }
 
 	bool	Save( ChunkSaveClass & csave );
 	bool	Load( ChunkLoadClass & cload );
@@ -242,6 +243,7 @@ public:
 	GameObjReference	Sender;
 	int					Type;
 	int					Param;
+	bool					Cancelled;
 };
 
 bool	GameObjCustomTimerClass::Save( ChunkSaveClass & csave )
@@ -322,7 +324,8 @@ bool	GameObjCustomTimerClass::Load( ChunkLoadClass & cload )
 */
 ScriptableGameObj::ScriptableGameObj( void ) :
 	ReferenceableGameObj( this ),
-	ObserverCreatedPending( false )
+	ObserverCreatedPending( false ),
+	LoadRefused( false )
 {
 }
 
@@ -431,7 +434,9 @@ const ScriptableGameObjDef & ScriptableGameObj::Get_Definition( void ) const
 void	ScriptableGameObj::Set_Delete_Pending( void )
 {
 	if ( !Is_Delete_Pending() ) {
-		if ( CombatManager::Are_Observers_Active() ) {
+		// Scripts of a refused save find objects that were never fully restored,
+		// so clearing that level is not an event for them.
+		if ( CombatManager::Are_Observers_Active() && !LoadRefused ) {
 			const GameObjObserverList & observer_list = Get_Observers();
 			for( int index = 0; index < observer_list.Count(); index++ ) {
 				observer_list[ index ]->Destroyed( this );
@@ -494,13 +499,41 @@ bool	ScriptableGameObj::Save( ChunkSaveClass & csave )
 	}
 
 	for ( i = 0; i < CustomTimerList.Count(); i++ ) {
+		if (CustomTimerList[i] != NULL && CustomTimerList[i]->Cancelled) continue;
 		csave.Begin_Chunk( CHUNKID_CUSTOM_TIMER );
 			if (CustomTimerList[i] == NULL ||
 				!CustomTimerList[i]->Save(csave)) csave.Report_Error();
 		csave.End_Chunk();
 	}
 
+	Save_Monitored_Sounds( csave );
+
 	return !csave.Has_Error();
+}
+
+/*
+** Playing sounds are not part of a saved game, so a script waiting for one it
+** monitors would never hear that it ended. Write the event as the custom timer
+** that delivers the same call when the sound would have finished.
+*/
+void	ScriptableGameObj::Save_Monitored_Sounds( ChunkSaveClass & csave )
+{
+	for ( int i = 0; i < SoundList.Count(); i++ ) {
+		AudibleSoundClass * sound = SoundList[i]->As_AudibleSoundClass();
+
+		// Stopped, endless and empty sounds never report an end
+		if ( sound == NULL || sound->Get_State() == AudibleSoundClass::STATE_STOPPED ||
+			  sound->Get_Loop_Count() == INFINITE_LOOPS || sound->Get_Duration() == 0 ) {
+			continue;
+		}
+
+		float length = sound->Get_Duration() * 0.001f;
+		float remaining = length * sound->Get_Loops_Left() - sound->Get_Play_Position() * 0.001f;
+		GameObjCustomTimerClass timer( NULL, WWMath::Max( remaining, 0.0f ), CUSTOM_EVENT_SOUND_ENDED, sound->Get_ID() );
+		csave.Begin_Chunk( CHUNKID_CUSTOM_TIMER );
+			if (!timer.Save(csave)) csave.Report_Error();
+		csave.End_Chunk();
+	}
 }
 
 bool	ScriptableGameObj::Load( ChunkLoadClass &cload )
@@ -603,12 +636,14 @@ bool	ScriptableGameObj::Load( ChunkLoadClass &cload )
 	// Request a remap on all the observers
 	for ( int ob_idx = 0; ob_idx < Observers.Count(); ob_idx++ ) {
 		REQUEST_POINTER_REMAP( (void **)&(Observers[ ob_idx ]) );
+		SaveLoadSystemClass::Expect_Pointer( (void **)&(Observers[ ob_idx ]),
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_OBSERVER> );
 	}
 
 	if (referenceable_token_seen && referenceable_token != 0) {
 		SaveLoadSystemClass::Register_Pointer(
 			reinterpret_cast<void *>(static_cast<uintptr_t>(referenceable_token)),
-			(ReferenceableGameObj *)this);
+			(ReferenceableGameObj *)this, SaveLoadSystemClass::KIND_REFERENCEABLE);
 	} else {
 		loaded = false;
 	}
@@ -645,6 +680,7 @@ void ScriptableGameObj::On_Post_Load( void )
 void ScriptableGameObj::On_Post_Load_Discarded( void )
 {
 	BaseGameObj::On_Post_Load_Discarded();
+	LoadRefused = true;
 
 	GameObjObserverList & observer_list = (GameObjObserverList &)Get_Observers();
 	for( int index = 0; index < observer_list.Count(); index++ ) {
@@ -663,6 +699,7 @@ void ScriptableGameObj::Start_Observers( void )
 	// If we just came from the editor, call created on all out observers
 	const GameObjObserverList & observer_list = Get_Observers();
 	for( int index = 0; index < observer_list.Count(); index++ ) {
+		WWPROFILE( "Script Created" );
 		observer_list[ index ]->Created( this );
 	}
 }
@@ -675,6 +712,7 @@ void ScriptableGameObj::Add_Observer( GameObjObserverClass * observer )
 
 	// Don't call created if in the editor
 	if ( CombatManager::Are_Observers_Active() ) {
+		WWPROFILE( "Script Created" );
 		observer->Created( this );
 	}
 }
@@ -709,6 +747,44 @@ void	ScriptableGameObj::Start_Observer_Timer( int observer_id, float duration, i
 void	ScriptableGameObj::Start_Custom_Timer( ScriptableGameObj * from, float delay, int type, int param )
 {
 	CustomTimerList.Add( new GameObjCustomTimerClass( from, delay, type, param ) );
+}
+
+/*
+** A sound that was playing when the game was saved exists only as its pending
+** end event. Stopping it must drop that event, as stopping the sound would.
+*/
+void	ScriptableGameObj::Cancel_Sound_Ended_Timer( int sound_id )
+{
+	for ( int i = CustomTimerList.Count() - 1; i >= 0; i-- ) {
+		if ( CustomTimerList[i]->Type == CUSTOM_EVENT_SOUND_ENDED && CustomTimerList[i]->Param == sound_id ) {
+			// Scripts can call this while the list is being walked; the walk removes it
+			CustomTimerList[i]->Cancelled = true;
+			CustomTimerList[i]->RemainingTime = 0;
+		}
+	}
+}
+
+/*
+** WWAudio reports the end of a sound even while its object is hibernating or
+** frozen by a cinematic, so these events cannot wait for Post_Think.
+*/
+void	ScriptableGameObj::Update_Sound_Ended_Timers( void )
+{
+	for ( int i = CustomTimerList.Count() - 1; i >= 0; i-- ) {
+		if ( CustomTimerList[i]->Type != CUSTOM_EVENT_SOUND_ENDED || !CustomTimerList[i]->Update() ) {
+			continue;
+		}
+
+		const bool cancelled = CustomTimerList[i]->Cancelled;
+		const int sound_id = CustomTimerList[i]->Param;
+		delete CustomTimerList[i];
+		CustomTimerList.Delete( i );
+
+		const GameObjObserverList & observer_list = Get_Observers();
+		for( int index = 0; index < observer_list.Count() && !cancelled; index++ ) {
+			observer_list[ index ]->Custom( this, CUSTOM_EVENT_SOUND_ENDED, sound_id, NULL );
+		}
+	}
 }
 
 void	ScriptableGameObj::Think( void )
@@ -754,7 +830,9 @@ void	ScriptableGameObj::Post_Think( void )
 				const int vita_observer_id = observer_list[index]->Get_ID();
 				const int vita_timer_id = ObserverTimerList[i]->TimerID;
 #endif
+					{ WWPROFILE( "Script Timer" );
 					observer_list[ index ]->Timer_Expired( this, ObserverTimerList[i]->TimerID );
+					}
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 				const uint64_t vita_timer_us = sceKernelGetProcessTimeWide() - vita_timer_start_us;
 				static unsigned vita_slow_timer_reports = 0U;
@@ -787,12 +865,14 @@ void	ScriptableGameObj::Post_Think( void )
 	}
 
 	for ( i = CustomTimerList.Count() - 1; i >= 0; i-- ) {
+		if ( CustomTimerList[i]->Type == CUSTOM_EVENT_SOUND_ENDED ) continue;
 		if ( CustomTimerList[i]->Update() ) {
 
 			ScriptableGameObj *sender = CustomTimerList[i]->Sender;
 
 			const GameObjObserverList & observer_list = Get_Observers();
 			for( int index = 0; index < observer_list.Count(); index++ ) {
+				WWPROFILE( "Script Custom" );
 				observer_list[ index ]->Custom( this, CustomTimerList[i]->Type, CustomTimerList[i]->Param, sender );
 			}
 

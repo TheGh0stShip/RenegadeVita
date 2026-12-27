@@ -40,6 +40,9 @@
 #include "font3d.h"
 #include "objectives.h"
 #include "translatedb.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_control_labels.h"
+#endif
 #include "wwaudio.h"
 #include "globalsettings.h"
 #include "scene.h"
@@ -188,7 +191,12 @@ RadioCommandDisplayClass::Update (DISPLAY_TYPE type)
 		}
 
 		WideStringClass command_key (0, true);
-		command_key.Format (L"%s + %d", access_key, key_id);
+#if defined(RENEGADE_VITA_PORT)
+		// The player holds the buttons of this page; name the one that sends.
+		command_key = Renegade_Vita_Radio_Command_Label (index);
+#else
+		command_key.Format (L"%s + %d", (const WCHAR *)access_key, key_id);
+#endif
 		
 		//
 		//	Insert an item for this radio command

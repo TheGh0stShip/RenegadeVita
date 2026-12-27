@@ -871,6 +871,8 @@ public:
 									// PathMgr owns the solver across both lists. Returning a
 									// borrowed solver moves it without releasing a reference.
 									REQUEST_POINTER_REMAP( (void **)&PathSolver );
+									SaveLoadSystemClass::Expect_Pointer( (void **)&PathSolver,
+										SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH_SOLVE> );
 								}
 								break;
 
@@ -2468,6 +2470,8 @@ public:
 								//
 								if (Conversation != NULL) {
 									REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Conversation );
+									SaveLoadSystemClass::Expect_Pointer( (void **)&Conversation,
+										SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
 								}
 								break;
 
@@ -3488,7 +3492,8 @@ bool	ActionClass::Load( ChunkLoadClass &cload )
 
 			case CHUNKID_ACTION_CODE:
 				while (cload.Open_Chunk()) {
-					PersistFactoryClass * factory = SaveLoadSystemClass::Find_Persist_Factory( cload.Cur_Chunk_ID() );
+					PersistFactoryClass * factory = SaveLoadSystemClass::Find_Persist_Factory( cload.Cur_Chunk_ID(),
+						SaveLoadSystemClass::Is_Kind<CHUNKID_ACTION_CODE_BEGIN, CHUNKID_ACTION_CODE_BEGIN + 0xFF> );
 					if ( factory ) {
 						ActionCode = (ActionCodeClass *)factory->Load( cload );
 						if (ActionCode != NULL) {

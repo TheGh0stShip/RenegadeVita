@@ -56,6 +56,7 @@
 #include "soundenvironment.h"
 #include "wwaudio.h"
 #include "wwmemlog.h"
+#include "wwprofile.h"
 
 
 // Singletons.
@@ -585,6 +586,8 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 
 	// Iterate over all rays...
 	spawncountfraction = 0.0f;
+	{
+	WWPROFILE("Weather Rays");
 	rayptr = RayHead;
 	while (rayptr != NULL) {
 
@@ -647,6 +650,8 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 			CastResultStruct			  rayresult;
 			PhysRayCollisionTestClass raytest (raycast, &rayresult, TERRAIN_ONLY_COLLISION_GROUP, COLLISION_TYPE_PROJECTILE);
 
+			// The ray begins above the level and ends below it: what lies on top comes first.
+			raytest.NearestFirst = true;
 			Scene->Cast_Ray (raytest);
 			raycast.Compute_Point (raytest.Result->Fraction, &(rayptr->EndPosition));
 			if (raytest.Result->Fraction < 1.0f) {
@@ -686,12 +691,14 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 		// Next ray.
 		rayptr = rayptr->Next;
 	}
+	}
 
 	// Now iterate over rayupdatecount rays and randomize them so that the ray 'pattern' is
 	// not discernable to the user (because it is constantly changing) and also to take
 	// account of the new particle velocity.
 	if (RayUpdatePtr != NULL) {
 
+		WWPROFILE("Weather Rays");
 		for (unsigned r = 0; r < rayupdatecount; r++) {
 
 			// NOTE: Only need to randomize those rays that have not just been relocated inside the emitter.
@@ -713,6 +720,7 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 					CastResultStruct			  rayresult;
 					PhysRayCollisionTestClass raytest (raycast, &rayresult, TERRAIN_ONLY_COLLISION_GROUP, COLLISION_TYPE_PROJECTILE);
 
+					raytest.NearestFirst = true;
 					Scene->Cast_Ray (raytest);
 					raycast.Compute_Point (raytest.Result->Fraction, &(RayUpdatePtr->EndPosition));
 					if (raytest.Result->Fraction < 1.0f) {
@@ -753,6 +761,8 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 
 	// Iterate over all particles...
 	time = WW3D::Get_Frame_Time() * 0.001f;
+	{
+	WWPROFILE("Weather Drops");
 	particleptr = ParticleHead;
 	while (particleptr != NULL) {
 
@@ -803,6 +813,7 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 		}
 
 		particleptr = nextparticleptr;
+	}
 	}
 
 
@@ -1008,6 +1019,8 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 		WW3D::Add_To_Static_Sort_List (this, sortlevel);
 
 	} else {
+
+		WWPROFILE("Weather Render");
 
 		const Vector3 zero  (0.0f, 0.0f, 0.0f);
 		const Vector3 white (1.0f, 1.0f, 1.0f);

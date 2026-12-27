@@ -1,6 +1,6 @@
 --- a/soldier.cpp
 +++ b/soldier.cpp
-@@ -99,6 +99,9 @@
+@@ -103,6 +103,9 @@
  #include "weaponview.h"
  #include "ffactory.h"
  #include "realcrc.h"
@@ -10,7 +10,7 @@
  
  /*
  **
-@@ -2466,6 +2469,13 @@
+@@ -2470,6 +2473,13 @@
  			Get_Position( &position );
  			if ( UnitCoordinationZoneMgr::Is_Unit_In_Zone( position ) ) {
  				Enable_Ghost_Collision( true );

@@ -1,0 +1,144 @@
+--- b/source/draw_state.h
++++ c/source/draw_state.h
+@@ -0,0 +1,110 @@
++/*
++ * draw_state.h:
++ * Renegade platform extension: does not set draw state that is already set.
++ *
++ * Every fixed function draw sets both programs, each texture and each vertex
++ * stream, also when the draw before used the same ones. With
++ * vglRenegadeSetDrawState(1) a value equal to the current one is skipped. GXM
++ * keeps programs, textures and streams until they are set again; to depend on
++ * that as little as possible, a change of program forgets the textures or
++ * streams that belong to it, and the start of a scene forgets everything.
++ *
++ * The calls are replaced by name, so that clears, blits and custom shaders
++ * keep the remembered state right as well.
++ */
++#ifndef _DRAW_STATE_H_
++#define _DRAW_STATE_H_
++
++typedef struct {
++	const SceGxmVertexProgram *vertex_program;
++	const SceGxmFragmentProgram *fragment_program;
++	const void *streams[16];
++	uint32_t textures[16][4];
++	uint32_t streams_known; // One bit for each valid entry of streams
++	uint32_t textures_known; // One bit for each valid entry of textures
++	uint32_t enabled;
++	uint32_t sets; // Programs, textures and streams handed to GXM
++} draw_state_record;
++
++extern draw_state_record draw_state;
++
++static inline __attribute__((always_inline)) void draw_state_forget(void) {
++	draw_state.vertex_program = NULL;
++	draw_state.fragment_program = NULL;
++	draw_state.streams_known = 0;
++	draw_state.textures_known = 0;
++}
++
++static inline __attribute__((always_inline)) void draw_state_set_vertex_program(SceGxmContext *context, const SceGxmVertexProgram *program) {
++	if (draw_state.vertex_program == program)
++		return;
++	if (draw_state.enabled)
++		draw_state.vertex_program = program;
++	draw_state.streams_known = 0;
++	draw_state.sets++;
++	sceGxmSetVertexProgram(context, program);
++}
++
++static inline __attribute__((always_inline)) void draw_state_set_fragment_program(SceGxmContext *context, const SceGxmFragmentProgram *program) {
++	if (draw_state.fragment_program == program)
++		return;
++	if (draw_state.enabled)
++		draw_state.fragment_program = program;
++	draw_state.textures_known = 0;
++	draw_state.sets++;
++	sceGxmSetFragmentProgram(context, program);
++}
++
++static inline __attribute__((always_inline)) int draw_state_set_vertex_stream(SceGxmContext *context, unsigned int index, const void *data) {
++	const uint32_t bit = 1u << index;
++	if ((draw_state.streams_known & bit) && draw_state.streams[index] == data)
++		return 0;
++	if (draw_state.enabled) {
++		draw_state.streams_known |= bit;
++		draw_state.streams[index] = data;
++	}
++	draw_state.sets++;
++	return sceGxmSetVertexStream(context, index, data);
++}
++
++// The control words are compared, not the address of the texture: filters,
++// addressing and data of one texture change in place.
++static inline __attribute__((always_inline)) int draw_state_set_fragment_texture(SceGxmContext *context, unsigned int unit, const SceGxmTexture *texture) {
++	const uint32_t bit = 1u << unit;
++	const uint32_t *now = (const uint32_t *)texture;
++	uint32_t *known = draw_state.textures[unit];
++	if ((draw_state.textures_known & bit) &&
++			!((known[0] ^ now[0]) | (known[1] ^ now[1]) | (known[2] ^ now[2]) | (known[3] ^ now[3])))
++		return 0;
++	if (draw_state.enabled) {
++		draw_state.textures_known |= bit;
++		known[0] = now[0];
++		known[1] = now[1];
++		known[2] = now[2];
++		known[3] = now[3];
++	}
++	draw_state.sets++;
++	return sceGxmSetFragmentTexture(context, unit, texture);
++}
++
++static inline __attribute__((always_inline)) int draw_state_begin_scene(SceGxmContext *context, unsigned int flags, const SceGxmRenderTarget *target,
++	const SceGxmValidRegion *region, SceGxmSyncObject *vertex_sync, SceGxmSyncObject *fragment_sync,
++	const SceGxmColorSurface *color, const SceGxmDepthStencilSurface *depth) {
++	draw_state_forget();
++	return sceGxmBeginScene(context, flags, target, region, vertex_sync, fragment_sync, color, depth);
++}
++
++// An unregistered program may give its address to the next one.
++static inline __attribute__((always_inline)) int draw_state_unregister_program(SceGxmShaderPatcher *patcher, SceGxmShaderPatcherId id) {
++	draw_state_forget();
++	return sceGxmShaderPatcherForceUnregisterProgram(patcher, id);
++}
++
++#define sceGxmSetVertexProgram draw_state_set_vertex_program
++#define sceGxmSetFragmentProgram draw_state_set_fragment_program
++#define sceGxmSetVertexStream draw_state_set_vertex_stream
++#define sceGxmSetFragmentTexture draw_state_set_fragment_texture
++#define sceGxmBeginScene draw_state_begin_scene
++#define sceGxmShaderPatcherForceUnregisterProgram draw_state_unregister_program
++
++#endif
+--- b/source/gxm.c
++++ c/source/gxm.c
+@@ -337,6 +337,18 @@
+ 	return count;
+ }
+ 
++// Renegade platform extension: see draw_state.h. Mode 0 hands every call to GXM.
++draw_state_record draw_state;
++
++void vglRenegadeSetDrawState(uint32_t enabled) {
++	draw_state_forget();
++	draw_state.enabled = enabled;
++}
++
++uint32_t vglRenegadeGetDrawStateSets(void) {
++	return draw_state.sets;
++}
++
+ GLboolean start_shader_compiler(void) {
+ 	shark_set_allocators(vglMalloc, vglFree);
+ 	is_shark_online = shark_init(NULL) >= 0;
+--- b/source/shared.h
++++ c/source/shared.h
+@@ -287,6 +287,7 @@
+ #include <psp2/sharedfb.h>
+ #include <psp2/sysmodule.h>
+ 
++#include "draw_state.h"
+ #include "utils/atitc_utils.h"
+ #include "utils/eac_utils.h"
+ #include "utils/etc1_utils.h"

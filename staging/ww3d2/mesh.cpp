@@ -233,6 +233,7 @@ MeshClass & MeshClass::operator = (const MeshClass & that)
 		if (UserLighting != NULL) {
 			RenegadeVitaRenderer::Forget_Static_Mesh_User_Lighting(Model, UserLighting);
 		}
+		RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
 #endif
 
 		RenderObjClass::operator = (that);
@@ -314,6 +315,9 @@ void MeshClass::Free(void)
 	if (UserLighting != NULL) {
 		RenegadeVitaRenderer::Forget_Static_Mesh_User_Lighting(Model, UserLighting);
 	}
+	// The destructor's Unregister_Mesh_Type: streams that only this mesh draws
+	// would otherwise keep their graphics memory after it.
+	RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
 #endif
 	REF_PTR_RELEASE(Model);
 	REF_PTR_RELEASE(DecalMesh);
@@ -1111,6 +1115,9 @@ void MeshClass::Make_Unique()
 {
 	if (Model->Num_Refs()==1) return;
 
+#if defined(RENEGADE_VITA_PORT)
+	RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
+#endif
 	MeshModelClass *newmesh=NEW_REF(MeshModelClass,(*Model));
 	REF_PTR_SET(Model,newmesh);
 	REF_PTR_RELEASE(newmesh);
@@ -1203,6 +1210,23 @@ bool MeshClass::Cast_Ray(RayCollisionTestClass & raytest)
 	if (raytest.IgnoreTranslucentMeshes && Is_Translucent()!=0) return false;
 	if (Is_Animation_Hidden()) return false;
 	if (raytest.Result->StartBad) return false;
+
+	/*
+	** Most meshes lie nowhere near the ray. The bounding sphere shows that without the
+	** inverse transform and the first node of the collision tree. Every collision mesh of
+	** the game lies inside its stored sphere. Meshes that only answer to a cast against
+	** everything need not.
+	*/
+	if (	raytest.CollisionType != COLLISION_TYPE_ALL &&
+			!Model->Get_Flag(MeshModelClass::ALIGNED) &&
+			!Model->Get_Flag(MeshModelClass::ORIENTED)	)
+	{
+		SphereClass sphere;
+		Model->Get_Bounding_Sphere(&sphere);
+		Vector3 center;
+		Matrix3D::Transform_Vector(Get_Transform(),sphere.Center,&center);
+		if (raytest.Cull_Geometry(center,sphere.Radius * 1.001f + 0.02f)) return false;
+	}
 
 	Matrix3D world_to_obj;
 	Matrix3D world=Get_Transform();
@@ -1554,6 +1578,9 @@ void MeshClass::Set_Sort_Level(int level)
 unsigned int * MeshClass::Get_User_Lighting_Array(bool alloc)
 {
 	if (alloc && (UserLighting == NULL)) {
+#if defined(RENEGADE_VITA_PORT)
+		RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
+#endif
 		UserLighting = new unsigned int[Model->Get_Vertex_Count()];
 	}
 	return UserLighting;

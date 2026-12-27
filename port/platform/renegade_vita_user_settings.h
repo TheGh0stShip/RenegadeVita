@@ -13,26 +13,31 @@ bool Renegade_Replace_File(const char *source, const char *destination);
 bool Renegade_Recover_Interrupted_Replace(const char *destination);
 
 namespace RenegadeVitaUserSettings {
-enum { Audio = 1, Performance = 2, Count = 13 };
+// RVOPT1 records end before the shadow values. They stay readable; without the
+// Shadows bit the reader applies the default for those two values only.
+enum { Audio = 1, Performance = 2, Shadows = 4, CountV1 = 13, Count = 15 };
 struct Record { unsigned value[Count] = {}; };
 struct Store { Record record; char path[1024] = {}; };
 inline Store &State() { static Store state; return state; }
 
 inline bool Valid(const Record &r)
 {
-	if (r.value[0] > 3) return false;
+	if (r.value[0] > 7) return false;
 	for (int i = 1; i <= 4; ++i) if (r.value[i] > 100) return false;
 	for (int i = 5; i <= 8; ++i) if (r.value[i] > 1) return false;
 	return r.value[9] <= 1000000 && r.value[10] <= 1000000 &&
-		r.value[11] <= 2 && r.value[12] <= 2;
+		r.value[11] <= 2 && r.value[12] <= 2 && r.value[13] <= 3 && r.value[14] <= 1;
 }
 
 inline bool Parse(const char *text, Record &result)
 {
-	if (text == NULL || strncmp(text, "RVOPT1 ", 7) != 0) return false;
+	if (text == NULL) return false;
+	const bool first_version = strncmp(text, "RVOPT1 ", 7) == 0;
+	if (!first_version && strncmp(text, "RVOPT2 ", 7) != 0) return false;
+	const int count = first_version ? CountV1 : Count;
 	const char *cursor = text + 7;
 	Record candidate;
-	for (int i = 0; i < Count; ++i) {
+	for (int i = 0; i < count; ++i) {
 		if (*cursor < '0' || *cursor > '9') return false;
 		unsigned value = 0;
 		do {
@@ -40,9 +45,10 @@ inline bool Parse(const char *text, Record &result)
 			value = value * 10U + static_cast<unsigned>(*cursor++ - '0');
 		} while (*cursor >= '0' && *cursor <= '9');
 		candidate.value[i] = value;
-		if (i + 1 < Count && *cursor++ != ' ') return false;
+		if (i + 1 < count && *cursor++ != ' ') return false;
 	}
 	if (strcmp(cursor, "\n") != 0 || !Valid(candidate)) return false;
+	if (first_version && candidate.value[0] > (Audio | Performance)) return false;
 	result = candidate;
 	return true;
 }
@@ -74,7 +80,7 @@ inline bool Save(const Record &record)
 	snprintf(temporary, sizeof(temporary), "%s.tmp", state.path);
 	FILE *file = fopen(temporary, "wb");
 	if (file == NULL) return false;
-	bool ok = fputs("RVOPT1", file) >= 0;
+	bool ok = fputs("RVOPT2", file) >= 0;
 	for (int i = 0; i < Count; ++i) ok = fprintf(file, " %u", record.value[i]) > 0 && ok;
 	ok = fputc('\n', file) != EOF && ok;
 	ok = fflush(file) == 0 && ok;
@@ -86,3 +92,6 @@ inline bool Save(const Record &record)
 	return true;
 }
 } // namespace RenegadeVitaUserSettings
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,76 @@
+--- a/commando/loadingscreen.cpp
++++ b/commando/loadingscreen.cpp
+@@ -206,6 +206,7 @@
+ 			backdrop.Set_Animation( anim_name );
+ 			backdrop.Set_Animation_Percentage( 0 );
+ #if defined(RENEGADE_VITA_PORT)
++			BackdropName = desc;
+ 			Add_Pad_Caps( desc );
+ #endif
+ 		}
+@@ -232,25 +233,14 @@
+ #if defined(RENEGADE_VITA_PORT)
+ void LoadingScreenClass::Add_Text(bool big, const WCHAR *text, float x, float y, int color)
+ {
+-	const RectClass &screen = Render2DClass::Get_Screen_Resolution();
+-	TextLayout.Add( (big ? backdropText2 : backdropText).Peek_Font(),
+-		big, text, x, y, TextWrap[big], color, screen.Right / 640.0f, screen.Bottom / 480.0f );
++	TextLayout.Add( big, text, x, y, TextWrap[big], color );
+ 	TextWrap[big] = 0;
+ }
+ 
+ void LoadingScreenClass::Draw_Texts(void)
+ {
+-	TextLayout.Settle();
+-	for ( int index = 0; index < TextLayout.Get_Count(); index++ ) {
+-		const RenegadeVitaLoadingText &text = TextLayout.Get( index );
+-		Render2DSentenceClass &sentence = text.big ? backdropText2 : backdropText;
+-		sentence.Set_Wrapping_Width( text.wrap );
+-		sentence.Build_Sentence( text.text );
+-		sentence.Set_Location( Vector2( (int)text.x, (int)text.y ) );
+-		sentence.Draw_Sentence( text.color );
+-	}
+-	backdropText.Set_Wrapping_Width( 0 );
+-	backdropText2.Set_Wrapping_Width( 0 );
++	TextLayout.Settle( BackdropName );
++	TextPainter.Draw( TextLayout );
+ }
+ 
+ void LoadingScreenClass::Add_Pad_Caps(const char *model)
+@@ -263,7 +253,8 @@
+ 		if (::stricmp(cap.model, model) != 0) continue;
+ 		WideStringClass name;
+ 		Renegade_Vita_Name_Buttons(cap.button, name);
+-		PadCaps.Add_Key(RectClass(cap.left * x, cap.top * y, cap.right * x, cap.bottom * y), name);
++		PadCaps.Add_Key(RectClass(cap.left * x, cap.top * y, cap.right * x, cap.bottom * y), L"");
++		TextLayout.Add_Cap(cap.left, cap.top, cap.right, cap.bottom, name);
+ 	}
+ }
+ #endif
+@@ -386,6 +377,7 @@
+ 	backdropText2.Render();
+ #if defined(RENEGADE_VITA_PORT)
+ 	PadCaps.Render();
++	TextPainter.Render();
+ #endif
+ #if RENEGADE_VITA_M00_DEMO
+ 	statusText.Render();
+--- a/commando/loadingscreen.h
++++ b/commando/loadingscreen.h
+@@ -15,6 +15,7 @@
+ #include "render2dsentence.h"
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_vita_loading_layout.h"
++#include "renegade_vita_loading_painter.h"
+ #include "renegade_vita_pad_cap.h"
+ #endif
+ 
+@@ -28,6 +29,8 @@
+ 	RenegadeVitaPadCap PadCaps;	// over the keys in the picture
+ 	void Add_Pad_Caps(const char *model);
+ 	RenegadeVitaLoadingLayout TextLayout;
++	RenegadeVitaLoadingPainter TextPainter;
++	StringClass BackdropName;
+ 	float TextWrap[2];	// for the next text of each size
+ 	void Add_Text(bool big, const WCHAR *text, float x, float y, int color);
+ 	void Draw_Texts(void);

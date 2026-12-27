@@ -142,13 +142,13 @@ bool SaveLoadSystemClass::Load (ChunkLoadClass &cload,bool auto_post_load,
 	if (require_player_save_subsystems) ok = !ReportedLoadFailure && ok;
 
 	// Process all of the pointer remap requests
-	ok = PointerRemapper.Process() && ok;
+	ok = PointerRemapper.Process(ok, require_player_save_subsystems);
 	WWLOG_INTERMEDIATE("PointerRemapper.Process()");
 	PointerRemapper.Reset();
 	WWLOG_INTERMEDIATE("PointerRemapper.Reset()");
 
-	// A rejected load still remaps pointer tokens above so partially created
-	// objects can be destroyed safely, but it must never execute their post-load
+	// A rejected load sets its pointers to NULL above so partially created
+	// objects can be destroyed safely, and it must never execute their post-load
 	// behavior. Remove registrations while every registered object is alive.
 	if (!ok) {
 		Discard_Post_Load_Callbacks();
@@ -288,9 +288,14 @@ void SaveLoadSystemClass::Register_Post_Load_Callback(PostLoadableClass * obj)
 	}
 }
 
-void SaveLoadSystemClass::Register_Pointer (void *old_pointer, void *new_pointer)
+void SaveLoadSystemClass::Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind)
 {
-	PointerRemapper.Register_Pointer(old_pointer,new_pointer);
+	PointerRemapper.Register_Pointer(old_pointer,new_pointer,kind);
+}
+
+void SaveLoadSystemClass::Expect_Pointer (void **pointer, PointerRemapClass::KindTest test, bool needed)
+{
+	PointerRemapper.Expect_Pointer(pointer,test,needed);
 }
 
 #ifdef WWDEBUG

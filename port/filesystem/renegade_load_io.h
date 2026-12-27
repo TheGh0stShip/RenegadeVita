@@ -26,10 +26,13 @@
 **         file is still opened and its cursor advances on a cache hit.
 **  bit 2  loading presenter cadence. Sub-status (minimum_progress < 0) repaints
 **         of the synchronous loading screen are spaced 250 ms instead of 50 ms.
-**         Milestone repaints and their catch-up frames are unchanged, so the
-**         original progress bar still advances on every milestone.
+**         The other calls of the presenter keep the same distance, and a
+**         milestone is shown at once with one catch-up frame instead of three
+**         behind a vblank wait each, so the original progress bar still
+**         advances on every milestone.
 **
-** Gains are hypotheses until measured on hardware.
+** All three are on by default. "RVIO1 3" gives the former repaints for a
+** comparison. Gains are hypotheses until measured on hardware.
 */
 
 #include <stddef.h>
@@ -41,8 +44,7 @@ enum {
 	RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE = 2U,
 	RENEGADE_LOAD_IO_REPAINT_CADENCE = 4U,
 	RENEGADE_LOAD_IO_ALL = 7U,
-	RENEGADE_LOAD_IO_DEFAULT = RENEGADE_LOAD_IO_DIRECT_READS |
-		RENEGADE_LOAD_IO_ARCHIVE_SIZE_REUSE
+	RENEGADE_LOAD_IO_DEFAULT = RENEGADE_LOAD_IO_ALL
 };
 
 #define RENEGADE_LOAD_IO_FLAG_PATH "ux0:data/renegade/user/config/load-io-v1.flag"
@@ -77,3 +79,6 @@ inline unsigned Renegade_Load_Io_Substatus_Repaint_Interval_Us(unsigned mask)
 	return (mask & RENEGADE_LOAD_IO_REPAINT_CADENCE) != 0U ?
 		kRenegadeLoadIoCadenceRepaintUs : kRenegadeLoadIoDefaultRepaintUs;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,42 @@
+--- a/commando/dlghelpscreen.cpp
++++ b/commando/dlghelpscreen.cpp
+@@ -122,14 +122,28 @@
+ 
+ // The table names the default buttons; the page shows the ones that are
+ // assigned now. A line may start with the mark of its text style, like %s.
++// A name with SELECT is wider than a box: it goes on in a second line behind
++// the letter that is given.
+ static void
+-Set_Pad_Text (DialogControlClass *control, const WCHAR *text)
++Set_Pad_Text (DialogControlClass *control, const WCHAR *text, WCHAR break_behind = 0)
+ {
+ 	WideStringClass shown;
+ 	StringClass sentence;
+ 	const bool style = text[0] == L'%' && text[1] != 0;
+ 	WideStringClass (style ? text + 2 : text).Convert_To (sentence);
+ 	Renegade_Vita_Name_Buttons (sentence, shown);
++	bool with_select = false;
++	for (int letter = 0; break_behind != 0 && letter < shown.Get_Length (); letter ++) {
++		with_select = with_select || shown[letter] == L'+';
++	}
++	if (with_select) {
++		WideStringClass broken;
++		for (int letter = 0; letter < shown.Get_Length (); letter ++) {
++			broken += shown[letter];
++			if (shown[letter] == break_behind) broken += L' ';
++		}
++		shown = broken;
++	}
+ 	if (style) {
+ 		WideStringClass marked;
+ 		marked += text[0];
+@@ -148,7 +162,8 @@
+ 
+ 	for (unsigned index = 0; index < RENEGADE_VITA_HELP_KEY_COUNT; index ++) {
+ 		const RenegadeVitaHelpKey &key = Renegade_Vita_Help_Keys[index];
+-		Set_Pad_Text (dialog->Get_Dlg_Item (key.control_id), pstv ? key.pstv : key.vita);
++		Set_Pad_Text (dialog->Get_Dlg_Item (key.control_id), pstv ? key.pstv : key.vita,
++			key.box.width != 0 ? L'/' : L'+');
+ 		if (key.box.width != 0) {
+ 			Place_Text (dialog, dialog->Get_Dlg_Item (key.control_id), key.box);
+ 		}

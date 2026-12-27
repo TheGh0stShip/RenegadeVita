@@ -9,10 +9,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PATCHES = ROOT / 'port/renderer/vita/dependency-patches'
 ORDER = ['compact-unlit', 'indexed-immediate', 'full-rgba-upload', 'dds-chain',
-         'projective-immediate', 'attribute-invalidation', 'ffp-program-cache']
+         'projective-immediate', 'attribute-invalidation', 'immediate-vertex-records',
+         'ffp-program-cache', 'ffp-program-set']
 TARBALL = Path(os.environ.get('RENEGADE_VITAGL_TARBALL',
                               ROOT / 'build/deps/vitagl-demo/source.tar.gz'))
-PATCH = PATCHES / 'vitagl-ffp-program-cache.patch'
 WARM_H = ROOT / 'port/renderer/vita/ww3d_vita_ffp_program_warm.h'
 
 
@@ -34,29 +34,33 @@ class FfpProgramCacheTests(unittest.TestCase):
                                cwd=folder, check=True, capture_output=True)
             ffp = (Path(folder) / 'source/ffp.c').read_text()
             vgl = (Path(folder) / 'source/vgl.c').read_text()
-        # Active (two-stage, combiner) lazy paths and the pre-warm use the
-        # application-owned directory; only the #error'd HIGH branches keep
-        # upstream's literal.
-        active = re.sub(r'#ifdef HAVE_HIGH_FFP_TEXUNITS\n\t\tsprintf\(fname, "ux0:data/shader_cache[^\n]*\n#else\n', '', ffp)
-        self.assertEqual(ffp.count('"%s/v/%08X-%d.gxp", vgl_renegade_ffp_cache_path'), 2)
-        self.assertEqual(ffp.count('"%s/f/%08X-%016llX.gxp", vgl_renegade_ffp_cache_path'), 2)
-        reload = active[active.index('uint8_t reload_ffp_shaders('):
-                        active.index('void _glDrawArrays_FixedFunctionIMPL(')]
-        self.assertNotIn('sprintf(fname, "ux0:data/shader_cache/v%d/v/%08X', reload)
-        self.assertNotIn('sprintf(fname, "ux0:data/shader_cache/v%d/f/%08X-%016llX', reload)
-        # Both first-use reads go through the validating loader; compiles and
-        # writes are unchanged and counted.
-        self.assertEqual(reload.count('renegade_load_cached_ffp_program(fname)'), 2)
-        self.assertEqual(reload.count('shark_compile_shader_extended('), 2)
+        # One function names, loads, compiles and stores a program, for first
+        # use as for the pre-warm, in the application-owned directory.
+        self.assertEqual(ffp.count('"%s/v/%08X-%d.gxp", vgl_renegade_ffp_cache_path'), 1)
+        self.assertEqual(ffp.count('"%s/f/%08X-%016llX.gxp", vgl_renegade_ffp_cache_path'), 1)
+        self.assertNotIn('sprintf(fname, "ux0:data/shader_cache', ffp)
+        self.assertEqual(ffp.count('shark_compile_shader_extended('), 1)
+        self.assertEqual(ffp.count('renegade_load_cached_ffp_program(fname)'), 1)
         self.assertIn('sceGxmProgramCheck(prog) != 0', ffp)
-        self.assertIn('renegade_ffp_count_build(RENEGADE_FFP_STAT_VERT_COMPILES', reload)
-        self.assertIn('renegade_ffp_count_build(RENEGADE_FFP_STAT_FRAG_COMPILES', reload)
+        reload = ffp[ffp.index('uint8_t reload_ffp_shaders('):
+                     ffp.index('void _glDrawArrays_FixedFunctionIMPL(')]
+        self.assertEqual(reload.count('renegade_obtain_ffp_program('), 2)
+        self.assertEqual(reload.count('GL_FALSE, &builtin)'), 2)
+        obtain = ffp[ffp.index('static SceGxmProgram *renegade_obtain_ffp_program('):]
+        obtain = obtain[:obtain.index('\n}\n')]
+        self.assertLess(obtain.index('renegade_ffp_source('),
+                        obtain.index('renegade_load_cached_ffp_program('))
+        self.assertLess(obtain.index('else if (!prewarm)'),
+                        obtain.index('renegade_compile_ffp_program('))
+        # The key alone decides the text: the draw path no longer builds any.
+        self.assertNotIn('ffp_frag_src', ffp)
+        self.assertNotIn('ffp_vert_src', ffp)
         # Pre-warm never evicts and restores the active program globals.
-        prewarm = ffp[ffp.index('void vglRenegadePrewarmFfpPrograms('):]
+        prewarm = ffp[ffp.index('void vglRenegadePrewarmFfpPrograms('):
+                      ffp.index('int vglRenegadePrewarmFfpLinks(')]
         self.assertIn('vert_shader_cache_size < SHADER_CACHE_SIZE', prewarm)
-        self.assertIn('frag_shader_cache_size < SHADER_CACHE_SIZE', prewarm)
-        self.assertNotIn('ForceUnregister', prewarm)
-        self.assertNotIn('shark_compile', prewarm)
+        self.assertIn('frag_shader_cache_size < FRAG_SHADER_CACHE_SIZE', prewarm)
+        self.assertEqual(prewarm.count('GL_TRUE, &builtin)'), 2)
         for name in ['ffp_vertex_program', 'ffp_vertex_params', 'ffp_vertex_attribs',
                      'ffp_fragment_program', 'ffp_fragment_params']:
             self.assertIn('%s = saved_%s;' % (name, name.replace('ffp_', '')), prewarm)
@@ -75,7 +79,9 @@ class FfpProgramCacheTests(unittest.TestCase):
     def test_prewarm_and_loader_against_mocks(self):
         """Compile the patched cache types, loader, key export and pre-warm
         with GXM/IO mocks: exact file bytes inserted, invalid files rejected,
-        resident and out-of-mask keys skipped, no wrap, globals restored."""
+        resident and out-of-mask keys skipped, no wrap, globals restored. Also
+        the order of program sources, first-use events, the memo of patched
+        programs and eviction from the full ring."""
         with tempfile.TemporaryDirectory(prefix='renegade-ffp-prewarm-') as folder:
             subprocess.run(['tar', '-xzf', str(TARBALL), '--strip-components=1', '-C', folder],
                            check=True)
@@ -84,17 +90,18 @@ class FfpProgramCacheTests(unittest.TestCase):
                                 str(PATCHES / ('vitagl-' + name + '.patch'))],
                                cwd=folder, check=True, capture_output=True)
             ffp = (Path(folder) / 'source/ffp.c').read_text()
-            start = ffp.index('typedef union {\n\tstruct {\n\t\tuint32_t alpha_test_mode')
+            start = ffp.index('#define SHADER_CACHE_SIZE 256')
+            sizes = ffp[start:ffp.index('#ifdef HAVE_WVP_ON_GPU', start)]
+            start = ffp.index('typedef struct {\n\tSceGxmProgram *prog;')
             types = ffp[start:ffp.index('uint8_t ffp_vertex_num_params', start)]
-            mask_end = types.index('#define FRAGMENT_SHADER_MASK')
-            types = types[:mask_end] + types[mask_end:].replace('#endif\n', '', 1)
             start = ffp.index('// Renegade platform extension: application-owned FFP GXP cache')
             loader = ffp[start:ffp.index('uint8_t reload_ffp_shaders(', start)]
             tail = ffp[ffp.index('// Renegade platform extension: export the FFP program keys'):]
-            (Path(folder) / 'ffp_extract.inc').write_text(types + loader + tail)
+            (Path(folder) / 'ffp_extract.inc').write_text(sizes + types + loader + tail)
             binary = Path(folder) / 'prewarm'
             subprocess.run(['gcc', '-std=gnu11', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
                             '-Wno-format', '-Wno-unused-function',
+                            '-Wno-pointer-to-int-cast', '-Wno-int-to-pointer-cast',
                             '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                             '-fno-omit-frame-pointer', '-I' + folder,
                             str(ROOT / 'tools/vitagl_ffp_prewarm_test.c'), '-o', str(binary)],
@@ -102,11 +109,14 @@ class FfpProgramCacheTests(unittest.TestCase):
             result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
             self.assertIn('OK', result.stdout)
 
-    def test_stat_indices_match_between_patch_and_port(self):
-        patch_names = stat_names(PATCH.read_text(), 'RENEGADE_FFP_STAT_')
+    def test_stat_indices_match_between_patches_and_port(self):
+        added = ''.join(line[1:] for name in ('ffp-program-cache', 'ffp-program-set')
+                        for line in (PATCHES / ('vitagl-%s.patch' % name)).read_text().splitlines(True)
+                        if line.startswith('+\tRENEGADE_FFP_STAT_') and line.endswith(',\n'))
+        patch_names = re.findall(r'^\tRENEGADE_FFP_STAT_([A-Z_]+),$', added, re.M)
         port_names = stat_names(WARM_H.read_text(), 'STAT_')
         self.assertEqual(patch_names, port_names)
-        self.assertGreater(len(port_names), 10)
+        self.assertGreater(len(port_names), 20)
 
     def test_build_script_applies_versions_and_reextracts(self):
         script = (ROOT / 'tools/build_vitagl_demo.sh').read_text()
@@ -122,93 +132,12 @@ class FfpProgramCacheTests(unittest.TestCase):
         self.assertIn('source/ffp.c', extract)
         self.assertIn('-DRENEGADE_VGL_FFP_CACHE_DIGEST=', script)
         digest = script[script.index('ffp_cache_digest=$('):script.index('make -C')]
-        for name in ['ffp.c', 'shaders/ffp_v.h', 'shaders/ffp_f.h', 'texture_combiners/']:
-            self.assertIn(name, digest)
-
-    def test_starter_cold_warm_and_fallback(self):
-        directory = ROOT / 'port/renderer/vita'
-        warm = (directory / 'ww3d_vita_ffp_program_warm.cpp').read_text()
-        starter = warm[warm.index('bool Key_File_Path('):warm.index('bool Read_Prewarm_Enabled(')]
-        harness = r'''
-        #include "ww3d_vita_ffp_program_keys.h"
-        #include <cassert>
-        #include <cstdio>
-        #include <cstring>
-        #include <set>
-        #include <string>
-        using namespace RenegadeVitaFfpProgramKeys;
-        using SceUID = int;
-        using SceGxmProgram = unsigned char;
-        struct SceIoStat { int st_mode; };
-        enum { SCE_GXM_VERTEX_PROGRAM, SCE_GXM_FRAGMENT_PROGRAM,
-               SCE_O_WRONLY=2, SCE_O_CREAT=4, SCE_O_EXCL=8 };
-        static std::set<std::string> files;
-        static const char *tag="other";
-        static unsigned creates, removes;
-        static bool vertex, short_write, invalid;
-        const char *vglRenegadeGetFfpCachePath(){ return "root"; }
-        const char *vglRenegadeGetFfpCacheTag(){ return tag; }
-        void Vita_Append_A22_Runtime_Breadcrumb(const char*, const char*, ...) {}
-        int sceIoGetstat(const char *path, SceIoStat *st) {
-            vertex = path[5]=='v';
-            st->st_mode=1;
-            return files.count(path) ? 0 : -1;
-        }
-        int SCE_S_ISREG(int mode){ return mode; }
-        int sceGxmProgramCheck(const unsigned char *p){ return invalid || memcmp(p,"GXP\0",4); }
-        unsigned sceGxmProgramGetSize(const unsigned char *p){
-            unsigned size;
-            memcpy(&size,p+8,4);
-            return size;
-        }
-        int sceGxmProgramGetType(const unsigned char *){ return vertex ? 0 : 1; }
-        int sceIoOpen(const char *path,int flags,int) {
-            assert(flags & SCE_O_EXCL);
-            assert(files.insert(path).second);
-            return ++creates;
-        }
-        int sceIoWrite(int,const unsigned char *p,unsigned n){
-            assert(((sceGxmProgramGetSize(p)+3u)&~3u)==n);
-            return short_write ? 1 : n;
-        }
-        int sceIoClose(int){return 0;}
-        void sceIoRemove(const char *path){assert(files.erase(path)==1); ++removes;}
-        ''' + starter + r'''
-        int main() {
-            KeySet keys{};
-            Add_Starter(keys);
-            assert(!creates && !keys.vertex_count && !keys.fragment_count);
-            tag=StarterTag;
-            invalid=true; Add_Starter(keys);
-            assert(!creates && !keys.vertex_count && !keys.fragment_count);
-            invalid=false; short_write=true; Add_Starter(keys);
-            assert(creates==18 && removes==18 && files.empty());
-            assert(!keys.vertex_count && !keys.fragment_count);
-            creates=0; short_write=false;
-            files.insert("root/v/00000028-0.gxp");
-            Add_Starter(keys);
-            assert(creates==17 && files.size()==18);
-            assert(keys.vertex_count==4 && keys.fragment_count==14);
-            Add_Starter(keys);
-            assert(creates==17 && removes==18);
-            keys={}; Add_Starter(keys);
-            assert(creates==17 && keys.vertex_count==4 && keys.fragment_count==14);
-            for (const auto &entry : Starter) {
-                char path[100];
-                if (entry.leaf[0]=='v') snprintf(path,sizeof(path),"v/%08X-0.gxp",entry.key.mask);
-                else snprintf(path,sizeof(path),"f/%08X-%08X%08X.gxp",entry.key.mask,
-                              entry.key.combiner_high,entry.key.combiner_low);
-                assert(!strcmp(path,entry.leaf));
-            }
-        }
-        '''
-        with tempfile.TemporaryDirectory() as tmp:
-            binary = Path(tmp) / 'starter'
-            subprocess.run(['g++', '-std=c++17', '-Wall', '-Wextra', '-Werror',
-                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
-                            '-I', str(directory), '-x', 'c++', '-', '-o', str(binary)],
-                           input=harness, text=True, check=True)
-            subprocess.run([binary], check=True)
+        # The tag names the program text and nothing else, so that a change
+        # elsewhere in vitaGL does not disown the shipped programs.
+        for name in ['ffp_program_key.h', 'ffp_program_text.h', 'shaders/ffp_v.h',
+                     'shaders/ffp_f.h', 'texture_combiners/']:
+            self.assertIn(name, digest[:digest.index('sha256sum')])
+        self.assertNotIn('ffp.c', digest[:digest.index('sha256sum')])
 
     def test_renderer_and_runtime_wiring(self):
         renderer = (ROOT / 'port/renderer/vita/ww3d_vita_renderer.cpp').read_text()
@@ -227,6 +156,11 @@ class FfpProgramCacheTests(unittest.TestCase):
                       prepare[:prepare.index('Warm_Level_Cinematic_Preset_Models(')])
         cmake = (ROOT / 'CMakeLists.txt').read_text()
         self.assertIn('port/renderer/vita/ww3d_vita_ffp_program_warm.cpp', cmake)
+        self.assertIn('port/renderer/vita/ww3d_vita_ffp_program_pack.cpp', cmake)
+        warm = (ROOT / 'port/renderer/vita/ww3d_vita_ffp_program_warm.cpp').read_text()
+        opened = warm.index('RenegadeVitaFfpProgramPack::Open(vglRenegadeGetFfpCacheTag())')
+        self.assertLess(opened, warm.index('vglRenegadeSetFfpProgramSource(Pack_Source);'))
+        self.assertLess(opened, warm.index('if (enabled) Prewarm_Pack();'))
 
     def test_key_record_harness(self):
         with tempfile.TemporaryDirectory(prefix='renegade-ffp-keys-') as folder:

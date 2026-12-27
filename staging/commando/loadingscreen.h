@@ -13,6 +13,11 @@
 
 #include "menubackdrop.h"
 #include "render2dsentence.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_loading_layout.h"
+#include "renegade_vita_loading_painter.h"
+#include "renegade_vita_pad_cap.h"
+#endif
 
 class LoadingScreenClass
 {
@@ -20,6 +25,16 @@ class LoadingScreenClass
 	Render2DSentenceClass backdropText;
 	Render2DSentenceClass backdropText2;	// The BIG text
 	Render2DSentenceClass statusText;
+#if defined(RENEGADE_VITA_PORT)
+	RenegadeVitaPadCap PadCaps;	// over the keys in the picture
+	void Add_Pad_Caps(const char *model);
+	RenegadeVitaLoadingLayout TextLayout;
+	RenegadeVitaLoadingPainter TextPainter;
+	StringClass BackdropName;
+	float TextWrap[2];	// for the next text of each size
+	void Add_Text(bool big, const WCHAR *text, float x, float y, int color);
+	void Draw_Texts(void);
+#endif
 	float	LoadTime;
 	float	LoadPercentage;
 	float	LoadPercentageDrawn;
@@ -38,6 +53,9 @@ public:
 	~LoadingScreenClass();
 
 	bool Has_Backdrop_Model( void ) const;
+#if defined(RENEGADE_VITA_PORT)
+	const RenegadeVitaLoadingLayout &Get_Text_Layout( void ) const { return TextLayout; }
+#endif
 	float	Get_Predicted_Percentage( int state );
 	void Render(bool update_network = false);
 	void Set_Presentation_Progress(float progress);

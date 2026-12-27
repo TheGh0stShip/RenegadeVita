@@ -25,7 +25,7 @@ public:
         const unsigned end = packet.Get_Bit_Write_Position();
         auto read = [&](unsigned bits, uint32_t &value) {
             const unsigned start = packet.Get_Bit_Read_Position();
-            if (start > end || end > packet.Get_Buffer_Size() * 8U || bits > end - start) return false;
+            if (end < start || end > packet.Get_Buffer_Size() * 8U || bits > end - start) return false;
             ULONG word = 0;
             packet.Get_Bits(word, bits);
             value = static_cast<uint32_t>(word);
@@ -63,7 +63,7 @@ public:
             if (group.Id == next.Id) replacing = true;
             else total += group.Packages.size();
         }
-        if (total > MaxPackages || (!replacing && Groups.size() >= MaxGroups))
+        if (MaxPackages < total || (!replacing && Groups.size() >= MaxGroups))
             return Fail("resource group limit");
         next.Packages.reserve(count);
         Pending = std::move(next);
@@ -96,3 +96,6 @@ private:
     uint32_t Remaining = 0, Generation = 0;
     const char *Error = nullptr;
 };
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

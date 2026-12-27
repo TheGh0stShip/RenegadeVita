@@ -1,0 +1,88 @@
+--- a/wwmath/matrix3d.cpp
++++ b/wwmath/matrix3d.cpp
+@@ -53,6 +53,9 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "matrix3d.h"
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++#include "renegade_vita_kernels.h"
++#endif
+ 
+ #include <math.h>
+ #include <assert.h>
+@@ -588,6 +591,13 @@
+ {
+ 	assert(set_res != NULL);
+ 
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX)) {
++		Renegade_Kernel_Matrix3D_Multiply(&A[0][0],&B[0][0],&(*set_res)[0][0]);
++		return;
++	}
++#endif
++
+ 	Matrix3D tmp;
+ 	Matrix3D * Aptr;
+ 	float tmp1,tmp2,tmp3;
+--- a/wwmath/matrix3d.h
++++ b/wwmath/matrix3d.h
+@@ -1440,6 +1440,11 @@
+ WWINLINE Matrix3D operator * (const Matrix3D &A,const Matrix3D &B)
+ {
+ 	Matrix3D C;
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++	// One call to the product that computes four values at a time.
++	Matrix3D::Multiply(A,B,&C);
++	return C;
++#else
+ 	float tmp1,tmp2,tmp3;
+ 
+ 	tmp1 = B[0][0];
+@@ -1475,6 +1480,7 @@
+ 	C[2][3] = (float)(A[2][0]*tmp1 + A[2][1]*tmp2 + A[2][2]*tmp3 + A[2][3]);
+ 
+ 	return C;
++#endif
+ }
+ 
+ /*********************************************************************************************** 
+--- a/wwmath/matrix3.cpp
++++ b/wwmath/matrix3.cpp
+@@ -36,6 +36,9 @@
+ 
+ 
+ #include "matrix3.h"
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++#include "renegade_vita_kernels.h"
++#endif
+ #include "matrix3d.h"
+ #include "matrix4.h"
+ #include "quat.h"
+@@ -192,6 +195,14 @@
+ 
+ void Matrix3::Multiply(const Matrix3D & a, const Matrix3 & b,Matrix3 * res)
+ {
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++	// The scalar code writes before it has read all of b. Should a caller pass
++	// b as the output, it gets what it always got.
++	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX) && res != &b) {
++		Renegade_Kernel_Matrix3_Multiply(&a[0][0],4,&b[0][0],&(*res)[0][0]);
++		return;
++	}
++#endif
+ 	#define ROWCOL(i,j) a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j]
+     
+ 	(*res)[0][0] = ROWCOL(0,0);
+@@ -288,6 +299,12 @@
+ 
+ void Matrix3::Multiply(const Matrix3 & A,const Matrix3 & B,Matrix3 * set_res)
+ {
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX)) {
++		Renegade_Kernel_Matrix3_Multiply(&A[0][0],3,&B[0][0],&(*set_res)[0][0]);
++		return;
++	}
++#endif
+ 	Matrix3 tmp;
+ 	Matrix3 * Aptr;
+ 	float tmp1,tmp2,tmp3;

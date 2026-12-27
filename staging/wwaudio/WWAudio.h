@@ -600,6 +600,7 @@ protected:
 	static void AILCALLBACK	File_Close_Callback (AIL_FILE_HANDLE file_handle);
 	static S32 AILCALLBACK	File_Seek_Callback (AIL_FILE_HANDLE file_handle, S32 offset, U32 type);
 	static U32 AILCALLBACK	File_Read_Callback (AIL_FILE_HANDLE file_handle, void *buffer, U32 bytes);
+	static int					File_Place_Callback (char const *filename, struct RenegadeSoundPlace *place);
 
 private:
 

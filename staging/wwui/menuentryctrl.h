@@ -61,6 +61,13 @@ public:
 	MenuEntryCtrlClass (void);
 	virtual ~MenuEntryCtrlClass (void);
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	RTTI
+	//
+	MenuEntryCtrlClass *	As_MenuEntryCtrlClass (void)	{ return this; }
+#endif
+
 	////////////////////////////////////////////////////////////////
 	//	Public methods
 	////////////////////////////////////////////////////////////////

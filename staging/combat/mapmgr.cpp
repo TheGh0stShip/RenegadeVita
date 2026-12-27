@@ -317,7 +317,8 @@ MapMgrClass::Load_Variables (ChunkLoadClass &cload)
 void
 MapMgrClass::On_Post_Load (void)
 {
-	Set_Map_Texture (MapTextureName);
+	// A copy: the name is assigned again in there.
+	Set_Map_Texture (StringClass (MapTextureName.Peek_Buffer ()));
 	return ;
 }
 

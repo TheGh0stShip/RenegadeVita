@@ -29,7 +29,7 @@ inline bool Renegade_Inspect_Client_Options(const BitStreamClass &packet,
     uint32_t ignored = 0;
     auto wide = [&](unsigned capacity, bool empty) {
         uint32_t length = 0, value = 0;
-        if (!read(16, length) || length >= capacity || (!empty && !length)) return false;
+        if (!read(16, length) || capacity <= length || (!empty && !length)) return false;
         for (uint32_t i = 0; i < length; ++i)
             if (!read(16, value) || !value) return false;
         return true;
@@ -55,3 +55,6 @@ inline bool Renegade_Inspect_Client_Options(const BitStreamClass &packet,
     result = pending;
     return true;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

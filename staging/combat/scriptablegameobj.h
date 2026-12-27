@@ -149,6 +149,8 @@ public:
 	// Timers
 	void	Start_Observer_Timer( int observer_id, float duration, int timer_id );
 	void	Start_Custom_Timer( ScriptableGameObj * from, float delay, int type, int param );
+	void	Cancel_Sound_Ended_Timer( int sound_id );
+	void	Update_Sound_Ended_Timers( void );
 
 	// Type identification
 	virtual	ScriptableGameObj	*As_ScriptableGameObj( void )	{ return this; };
@@ -171,9 +173,12 @@ public:
 
 protected:
 	bool															ObserverCreatedPending;
+	bool															LoadRefused;	// set when the save it came from was refused
 	GameObjObserverList										Observers;
 	DynamicVectorClass<GameObjObserverTimerClass *>	ObserverTimerList;
 	DynamicVectorClass<GameObjCustomTimerClass *>	CustomTimerList;
+
+	void	Save_Monitored_Sounds( ChunkSaveClass & csave );
 };
 
 

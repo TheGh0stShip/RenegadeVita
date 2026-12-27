@@ -187,7 +187,10 @@ CinematicGameObj::~CinematicGameObj()
 {
 	Set_Sound( 0 );
 
-	COMBAT_SCENE->Remove_From_Dirty_Cull_List( Peek_Physical_Object() );
+	// The object of a refused save may have no physics body.
+	if ( Peek_Physical_Object() != NULL ) {
+		COMBAT_SCENE->Remove_From_Dirty_Cull_List( Peek_Physical_Object() );
+	}
 }
 
 /*

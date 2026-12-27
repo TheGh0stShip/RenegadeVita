@@ -1,13 +1,13 @@
 # Controls
 
-In M01 on dev265, the ladder hint displays E. Press **Triangle** near the ladder and move with the left stick.
+At a ladder, press **Triangle** near it and move with the left stick.
 Use this table for the source mappings. Full physical verification is pending.
 
 | Vita input | Intended function |
 | --- | --- |
 | Left stick | Original movement sliders: forward/back and strafe |
-| Right stick | Original camera/look sliders |
-| Cross | Jump / confirm |
+| Right stick | Original camera/look sliders in the world; moves the mouse cursor in menus and open dialogs |
+| Cross | Jump / confirm; clicks under the cursor when the right stick was used last |
 | Circle | Crouch (hold, or quick tap to toggle) / back in UI contexts |
 | Square | Reload |
 | Triangle | Action/use/interact |
@@ -17,14 +17,22 @@ Use this table for the source mappings. Full physical verification is pending.
 | Right shoulder | Original joystick button 1 / primary-fire path |
 | Front touch | Move the WWUI mouse cursor and tap to left-click |
 | Rear touch pad | First-person / third-person camera toggle |
-| Select | Next UI focus group in menus; not a system screenshot control |
+| Select | Tap in campaign: next objective marker. In menus: next UI focus group. Not a system screenshot control |
 | Select + Square | Campaign quicksave |
 | Select + Circle | Campaign camera toggle on Vita and PSTV |
+| Select + D-pad Up / Down | Campaign: EVA map / EVA objectives |
 | Start | Open EVA in campaign |
+| L3 / R3 | PSTV only: crouch while held / camera toggle |
 
 ## Campaign and menus
 
 - In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
+- Or move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
+- A stick that is still tilted when a menu opens or closes does nothing until you release it.
+- In a list, Up and Down select and Left and Right leave the list. On a slider, Left and Right change the value. Hold a direction to repeat it.
+- Start opens the EVA and closes it again.
+- The EVA Help button shows these controls for the device in use. The tutorial names the same buttons.
+- Cross toggles a check box. On a key binding, press Cross and then the button you want.
 - On physical dev282, Circle opened the main menu Quit confirmation and Cross exited cleanly. [Startup test](../reports/DEV282_PHYSICAL_STARTUP.md)
 - A physical dev265 quicksave succeeded in M02. Dev269 reloaded M02 separately. Back up `ux0:data/renegade/user/save/` before changing packages.
 - The table describes Vita mappings. Touch input and controller behavior on PSTV need separate confirmation.

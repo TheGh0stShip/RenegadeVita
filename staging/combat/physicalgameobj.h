@@ -146,7 +146,8 @@ public:
 	float					Get_Facing(void) const;
 
 	// Display
-	WWINLINE RenderObjClass	*	Peek_Model( void ) { return Peek_Physical_Object()->Peek_Model(); }
+	// Objects of a refused save are cleared away without a body.
+	WWINLINE RenderObjClass	*	Peek_Model( void ) { return PhysObj != NULL ? PhysObj->Peek_Model() : NULL; }
 
 	AnimControlClass*	Get_Anim_Control( void );
 	void					Set_Anim_Control( AnimControlClass * anim_control );
@@ -204,6 +205,7 @@ public:
 
 	// Hibernation
 	virtual	bool	Is_Hibernating( void )					{ return HibernationTimer <= 0; }
+	void				Set_Hidden_By_Script( bool onoff )	{ HiddenByScript = onoff; }
 	void				Enable_Hibernation( bool enable )	{ HibernationEnable = enable; if ( Is_Hibernating() ) HibernationTimer = 1;}
 	void				Reset_Hibernating( void );
 	void				Do_Not_Hibernate( void )				{ if ( HibernationTimer < 1 ) HibernationTimer = 1; }
@@ -286,6 +288,7 @@ private:
 
 	bool					HUDPokableIndicatorEnabled;
 	bool					IsInnateConversationsEnabled;
+	bool					HiddenByScript;			// Set_Is_Rendered, saved with the object
 };
 
 

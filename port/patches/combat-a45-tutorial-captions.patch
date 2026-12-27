@@ -1,0 +1,38 @@
+--- a/soldier.cpp
++++ b/soldier.cpp
+@@ -83,6 +83,10 @@
+ #include "bones.h"
+ #include "dynamicspeechanim.h"
+ #include "hudinfo.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_device.h"
++#include "renegade_vita_tutorial_help.h"
++#endif
+ #include "powerup.h"
+ #include "diaglog.h"
+ #include "vistable.h"
+@@ -3653,6 +3657,24 @@
+ 		//
+ 		//	Check to see if this string is commented out.
+ 		//
++#if defined(RENEGADE_VITA_PORT)
++		//
++		//	The tutorial only speaks most of its lessons, and the voice names PC
++		// controls. Print what applies here, or the line itself, for as long as
++		// the speaker can be heard.
++		//
++		WideStringClass control_text;
++		WCHAR lesson_text[512];
++		const unsigned language = TranslateDBClass::Get_Current_Language();
++		const char *replacement = Renegade_Vita_Tutorial_Help( text_id, language, Renegade_Vita_Is_PSTV() );
++		if ( replacement != NULL ) {
++			control_text.Convert_From( replacement );
++			string = control_text;
++		} else if ( language == TranslateDBClass::LANGID_ENGLISH && Renegade_Vita_Is_Tutorial_Lesson( text_id ) &&
++				Renegade_Vita_Spoken_Line_Text( string, lesson_text, sizeof(lesson_text) / sizeof(lesson_text[0]) ) ) {
++			string = lesson_text;
++		} else
++#endif
+ 		if( string != NULL && string[0] == L'/' && string[1] == L'/' ) {
+ 			string			+= 2;
+ 			display_text	= false;

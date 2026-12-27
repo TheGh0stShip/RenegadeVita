@@ -5,7 +5,6 @@
 // Snapshot the actual filesystem checks. A later diagnostic must never
 // silently replace a failed check with a successful second stat.
 namespace VitaStartup {
-constexpr unsigned ReadyMs = 15000U;
 constexpr unsigned FailureMs = 90000U;
 
 // Ignore buttons already down when this screen appears, including the
@@ -25,7 +24,8 @@ struct DisplayTimer {
 	}
 };
 
-void Wait_For_Photo(bool failed);
+// Keeps the screen of a failure for FailureMs, or for as long as the player wants.
+void Wait_For_Photo();
 
 struct Entry {
 	const char *path;
@@ -82,3 +82,6 @@ void Inspect(Report &report, Stat stat)
 	for (unsigned i = 0; i < Count; ++i) report.paths[i] = stat(names[i]);
 }
 } // namespace VitaStartup
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

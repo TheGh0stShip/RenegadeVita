@@ -165,6 +165,7 @@ public:
 	// AABoxRenderObjClass Interface 
 	/////////////////////////////////////////////////////////////////////////////
 	const AABoxClass &			Get_Box(void);
+	const AABoxClass &			Peek_Cached_Box(void) const						{ return CachedBox; }
 
 protected:
 	
@@ -215,6 +216,7 @@ public:
 	// OBBoxRenderObjClass Interface 
 	/////////////////////////////////////////////////////////////////////////////
 	OBBoxClass &					Get_Box(void);
+	const OBBoxClass &			Peek_Cached_Box(void) const						{ return CachedBox; }
 
 protected:
 	

@@ -68,11 +68,37 @@ bool Is_Pressed_Key(int virtual_key)
 		(RenegadeVitaWWUIKeyState[virtual_key] & 0x80U) != 0U;
 }
 
-void Dispatch_Key_Message(UINT message, int virtual_key)
+void Dispatch_Key_Message(UINT message, int virtual_key, LPARAM data = 0)
 {
 	LRESULT result = 0;
 	g_frontend_key_dispatcher.ProcessMessage(NULL, message,
-		static_cast<WPARAM>(virtual_key), 0, result);
+		static_cast<WPARAM>(virtual_key), data, result);
+}
+
+// The desktop repeats WM_KEYDOWN while a key is held and marks the repeats
+// with bit 30. The original lists, sliders and text rely on that to scroll.
+const LPARAM kRepeatedKey = 0x40000000;
+const int kRepeatDelayMs = 400;
+const int kRepeatPeriodMs = 40;
+int g_frontend_repeat_key = 0;
+int g_frontend_repeat_time = 0;
+
+// START opens the pause screen as the original menu key, and on the desktop the
+// same key closed it. The release closes it here, so the press that does so is
+// over before gameplay reads the menu key again.
+DialogBaseClass *g_frontend_start_dialog = NULL;
+
+DialogBaseClass *Pause_Screen()
+{
+	DialogBaseClass *dialog = g_frontend_trace.pause_loop_active ?
+		DialogMgrClass::Get_Active_Dialog() : NULL;
+	return dialog != NULL && (dialog->Get_Dlg_ID() == IDD_MENU_EVA_ENCYCLOPEDIA ||
+		dialog->Get_Dlg_ID() == IDD_MENU_CNC_REFERENCE) ? dialog : NULL;
+}
+
+bool Is_Arrow_Key(int key)
+{
+	return key == VK_UP || key == VK_DOWN || key == VK_LEFT || key == VK_RIGHT;
 }
 
 } // namespace
@@ -204,6 +230,8 @@ void A4_Frontend_Reset_Trace(void)
 {
 	::memset(&g_frontend_trace, 0, sizeof(g_frontend_trace));
 	::memset(g_frontend_previous_keys, 0, sizeof(g_frontend_previous_keys));
+	g_frontend_repeat_key = 0;
+	g_frontend_start_dialog = NULL;
 	g_next_start_game_is_campaign_level = false;
 }
 
@@ -227,6 +255,8 @@ void A4_Frontend_Begin_Menu_Loop(void)
 	g_frontend_trace.tutorial_team_choice = 0;
 	g_frontend_trace.tutorial_clan_id = 0;
 	::memset(g_frontend_previous_keys, 0, sizeof(g_frontend_previous_keys));
+	g_frontend_repeat_key = 0;
+	g_frontend_start_dialog = NULL;
 }
 
 void A4_Frontend_End_Menu_Loop(void)
@@ -234,6 +264,8 @@ void A4_Frontend_End_Menu_Loop(void)
 	g_frontend_trace.menu_loop_active = false;
 	g_frontend_trace.pause_loop_active = false;
 	::memset(g_frontend_previous_keys, 0, sizeof(g_frontend_previous_keys));
+	g_frontend_repeat_key = 0;
+	g_frontend_start_dialog = NULL;
 }
 
 void A4_Frontend_Begin_Pause_Loop(void)
@@ -249,6 +281,8 @@ void A4_Frontend_Begin_Pause_Loop(void)
 void A4_Frontend_Prime_WWUI_Key_Transitions(void)
 {
 	// Call after Input::Update in menu mode: held Start must not dismiss EVA.
+	g_frontend_repeat_key = 0;
+	g_frontend_start_dialog = NULL;
 	for (int key = 0; key < 256; ++key) {
 		g_frontend_previous_keys[key] = Is_Pressed_Key(key);
 	}
@@ -365,7 +399,7 @@ bool A4_Frontend_Resolve_Skirmish_Archive(const char *source,
 {
 	if (source == NULL || archive == NULL) return false;
 	const size_t length = strlen(source);
-	if (length <= 4U || length >= archive_size ||
+	if (length <= 4U || archive_size <= length ||
 		stricmp(source + length - 4U, ".mix") != 0) return false;
 	// Keep custom multiplayer basenames valid without sending a campaign
 	// level through the skirmish or multiplayer initialization path.
@@ -485,29 +519,53 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 	RENEGADE_FRAME_PROFILE("Input WWUI keys");
 	static const int keys[] = {
 		VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT, VK_RETURN, VK_SPACE,
-		VK_ESCAPE, VK_TAB, VK_F6
+		VK_ESCAPE, VK_TAB, VK_F6, VK_F7, VK_PRIOR, VK_NEXT
 	};
 
 	for (unsigned index = 0U; index < sizeof(keys) / sizeof(keys[0]); ++index) {
 		const int key = keys[index];
 		const bool pressed = Is_Pressed_Key(key);
 		if (pressed && !g_frontend_previous_keys[key]) {
+			if (Is_Arrow_Key(key)) {
+				g_frontend_repeat_key = key;
+				g_frontend_repeat_time = DialogMgrClass::Get_Time() + kRepeatDelayMs;
+			}
 			Dispatch_Key_Message(WM_KEYDOWN, key);
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			// IDs only. Never record typed text or the contents of controls.
 			if (key == VK_UP || key == VK_DOWN || key == VK_LEFT || key == VK_RIGHT) {
 				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
 				DialogControlClass *focus = DialogMgrClass::Get_Focus();
-				if (dialog && focus && dialog->Get_Dlg_ID() == IDD_MENU_MAIN)
-					A30_Vita_Log("A4 main menu: focus=%d navigation_key=%d\n",
+				if (dialog && focus && (dialog->Get_Dlg_ID() == IDD_MENU_MAIN ||
+					dialog->Get_Dlg_ID() == IDD_MENU_EVA_ENCYCLOPEDIA))
+					A30_Vita_Log("A4 %s menu: focus=%d navigation_key=%d\n",
+						dialog->Get_Dlg_ID() == IDD_MENU_MAIN ? "main" : "pause",
 						int(focus->Get_ID()), int(key));
 			}
 #endif
 		} else if (!pressed && g_frontend_previous_keys[key]) {
+			if (g_frontend_repeat_key == key) g_frontend_repeat_key = 0;
 			Dispatch_Key_Message(WM_KEYUP, key);
+		} else if (pressed && g_frontend_repeat_key == key &&
+			DialogMgrClass::Get_Time() - g_frontend_repeat_time >= 0) {
+			// One step per pass, so a slow frame cannot jump several rows.
+			g_frontend_repeat_time = DialogMgrClass::Get_Time() + kRepeatPeriodMs;
+			Dispatch_Key_Message(WM_KEYDOWN, key, kRepeatedKey);
 		}
 		g_frontend_previous_keys[key] = pressed;
 	}
+
+	const bool start = Is_Pressed_Key(VK_PAUSE);
+	if (start && !g_frontend_previous_keys[VK_PAUSE]) {
+		g_frontend_start_dialog = Pause_Screen();
+	} else if (!start && g_frontend_previous_keys[VK_PAUSE]) {
+		if (g_frontend_start_dialog != NULL && g_frontend_start_dialog == Pause_Screen()) {
+			Dispatch_Key_Message(WM_KEYDOWN, VK_ESCAPE);
+			Dispatch_Key_Message(WM_KEYUP, VK_ESCAPE);
+		}
+		g_frontend_start_dialog = NULL;
+	}
+	g_frontend_previous_keys[VK_PAUSE] = start;
 }
 
 void A4_Frontend_Set_Test_WWUI_Key_State(int virtual_key, bool pressed)
@@ -515,3 +573,6 @@ void A4_Frontend_Set_Test_WWUI_Key_State(int virtual_key, bool pressed)
 	if (virtual_key < 0 || virtual_key >= 256) return;
 	RenegadeVitaWWUIKeyState[virtual_key] = pressed ? 0x80U : 0U;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

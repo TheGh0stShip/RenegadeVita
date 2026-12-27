@@ -131,7 +131,7 @@ port block is named.
 | `Set_HUD_Help_Text(unknown)` | scriptcommands.cpp:3315-3328 | shows `TDBER`; Vita tutorial caption override only for known IDs in language 0 (ASCII) |
 | `Display_Text(unknown)` | scriptcommands.cpp:1566 | no-op |
 | `Say_Dynamic_Dialogue(unknown text)` | soldier.cpp:3575 | skips body, returns 2.0 s; conversation advances |
-| Sound def absent (text 1905) | `WWAudioClass::Create_Sound` -> `Find_Definition` NULL | NULL sound; duration stays 2.0 s; `speaker->CurrentSpeech = NULL`; text still shown (Vita forces `display_text = true`) |
+| Sound def absent (text 1905) | `WWAudioClass::Create_Sound` -> `Find_Definition` NULL | NULL sound; duration stays 2.0 s; `speaker->CurrentSpeech = NULL`; text still shown (`display_text` starts true and only a culled sound clears it) |
 | Empty text string | soldier.cpp:3620 guard `string[0] != 0` | no message |
 | `Create_Conversation(unknown)` | scriptcommands.cpp:2456 | returns -1 |
 | `Join/Start/Stop/Monitor_Conversation(-1)` | `Find_Active_Conversation(-1)` | NULL, each command no-op |

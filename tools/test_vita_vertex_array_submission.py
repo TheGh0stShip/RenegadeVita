@@ -27,8 +27,14 @@ def extract_function(source, signature):
 def production_text():
     source = RENDERER.read_text()
     helpers = '\n'.join(extract_function(source, signature) for signature in (
+        'static bool Position_Coordinates(',
+        'static float Position_Coordinate(',
         'static bool Vertex_Array_Batch_Eligible(',
-        'static void Draw_Vertex_Array_Batch('))
+        'static void Draw_Vertex_Arrays(',
+        'static void Draw_Vertex_Array_Batch(',
+        'static bool Mesh_Indices_In_Range('))
+    streams = source.index('struct VertexArrayStreams {')
+    helpers = source[streams:source.index('};', streams) + 3] + helpers
     submit = source.index('static void Submit_Mesh_Internal(')
     anchor = source.index('Submit_Static_Mesh_Cache(mesh, model, render_info', submit)
     start = source.index('\tfor (int pass = 0; pass < draw_pass_count; ++pass) {', anchor)
@@ -65,20 +71,36 @@ MUTATIONS = (
      'normals, original_world_transform, render_info, light_directions,\n\t\t\t\tbatch_skin_color_passthrough, uniform_pass);',
      'normals, original_world_transform, render_info, light_directions,\n\t\t\t\tfalse, uniform_pass);'),
     ('detail stage reads stage-0 coordinates',
-     'float *uv = g_vertex_array_batch.Uv1(slot);\n\t\t\t\tuv[0] = detail_uvs[vertex_index].X;',
-     'float *uv = g_vertex_array_batch.Uv1(slot);\n\t\t\t\tuv[0] = current_uvs[0][vertex_index].X;'),
+     'uv[0] = detail_uvs[vertex_index].X;', 'uv[0] = current_uvs[0][vertex_index].X;'),
     ('texture-unit enable check removed',
      'if (!unit.enabled_known || unit.enabled != active[stage]) return false;',
      'if (!unit.enabled_known) return false;'),
     ('generated/transformed coordinates admitted',
-     "if (active[stage] ? Texture_Coordinate_Mode(states[stage]) != D3DTSS_TCI_PASSTHRU ||\n\t\t\t\tflags != D3DTTFF_DISABLE :",
+     "if (active[stage] ? !Position_Coordinates(states[stage]) &&\n\t\t\t\t(Texture_Coordinate_Mode(states[stage]) != D3DTSS_TCI_PASSTHRU ||\n\t\t\t\tflags != D3DTTFF_DISABLE) :",
      "if (active[stage] ? false :"),
+    ('perspective projector drawn without its divisor',
+     'state.texture_transform_flags == D3DTTFF_COUNT2;', 'state.texture_transform_flags != D3DTTFF_DISABLE;'),
+    ('projector coordinates taken from the mesh',
+     'position_coordinates[stage] = array_batch &&', 'position_coordinates[stage] = false && array_batch &&'),
+    ('model streams used for projector coordinates',
+     '!position_coordinates[0] && !position_coordinates[1] &&', ''),
     ('attribute invalidation after the array draw removed',
      '\t\t// Later immediate draws must re-patch for their own layout.\n\t\tvglRenegadeInvalidateVertexAttributes();\n',
      '\n'),
     ('pending material-lighting breadcrumb ignored',
      'array_batch = array_pass && g_logged_first_material_lighting &&',
      'array_batch = array_pass &&'),
+    ('model streams used although an index is out of range',
+     'return static_cast<int>(highest) < vertex_count;', 'return true;'),
+    ('model streams used for reordered triangles',
+     'uniform_pass && model_triangle_order &&', 'uniform_pass &&'),
+    ('model streams used although the state varies',
+     'if (array_batch && uniform_pass && model_triangle_order &&',
+     'if (array_batch && model_triangle_order &&'),
+    ('wrong final corner after a model stream draw',
+     'triangles[triangle_count - 1][2] };', 'triangles[triangle_count - 1][1] };'),
+    ('detail coordinates taken from stage 0 in a model stream draw',
+     'current_detail_stage ? &detail_uvs->X : NULL', 'current_detail_stage ? &current_uvs[0]->X : NULL'),
 )
 
 

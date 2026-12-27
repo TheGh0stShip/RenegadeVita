@@ -721,7 +721,11 @@ StringClass::Allocate_Buffer (int length)
 	//	Allocate a buffer that is 'length' characters long, plus the
 	// bytes required to hold the header.
 	//
-	char *buffer = new char[(sizeof (TCHAR) * length) + sizeof (StringClass::_HEADER)];
+	// One more character stays zero. Text is read from files straight into
+	// this buffer, and damaged text may come without its end.
+	//
+	char *buffer = new char[(sizeof (TCHAR) * (length + 1)) + sizeof (StringClass::_HEADER)];
+	reinterpret_cast<TCHAR *>(buffer + sizeof (StringClass::_HEADER))[length] = 0;
 	
 	//
 	//	Fill in the fields of the header

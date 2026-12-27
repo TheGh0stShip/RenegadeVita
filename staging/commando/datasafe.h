@@ -156,6 +156,7 @@
 //#include "mmsys.h"
 //#endif	//MMSYS_H
 #include "systimer.h"
+#include "wwprofile.h"
 
 /*
 ** Use Renegade assert.
@@ -579,6 +580,7 @@ class GenericDataSafeClass
 		** Security
 		*/
 		static void Shuffle(bool forced = false);
+		static bool Is_Solo_Play(void);
 		static void Swap_Entries(DataSafeEntryClass *first, DataSafeEntryClass *second, int type);
 		static void Encrypt(void *data, int size, DWORD key = SimpleKey, bool do_checksum = true);
 		static void Decrypt(void *data, int size, DWORD key = SimpleKey, bool do_checksum = true);
@@ -592,6 +594,7 @@ class GenericDataSafeClass
 		** Insertion support.
 		*/
 		static int Get_Random_List_For_Insertion(int type);
+		static void Update_Open_List(int list);
 		static void Random_Insertion(DataSafeEntryClass *entry, int list, int type, bool is_slop = false);
 		static int Create_Safe_List(int type);
 		static int Get_Handle_ID(int list);
@@ -1101,6 +1104,14 @@ __forceinline void GenericDataSafeClass::Security_Check(void)
 		return;
 	}
 	_calls = 0;
+
+	/*
+	** The walk over the whole safe takes a frame. Solo play has no other players to protect.
+	*/
+	WWPROFILE("DataSafe Security_Check");
+	if (Is_Solo_Play()) {
+		return;
+	}
 
 	/*
 	** See if SimpleKey has been zeroed out.

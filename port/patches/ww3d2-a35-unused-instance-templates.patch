@@ -1,0 +1,122 @@
+--- a/ww3d2/agg_def.cpp
++++ b/ww3d2/agg_def.cpp
+@@ -42,10 +42,6 @@
+ #include "matinfo.h"
+ #include "texture.h"
+ #include "wwstring.h"
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+-#include "a30_vita_runtime.h"
+-#include <psp2/kernel/processmgr.h>
+-#endif
+ 
+ #include <windows.h>
+ 
+@@ -63,7 +59,10 @@
+ //
+ AggregateLoaderClass	_AggregateLoader;
+ 
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++// Assembling these takes long because absent children are looked up again
++// each time. The template is never handed out: the game attaches weapons
++// and effects to a live instance, and every later copy would include them.
+ struct VitaAggregateTemplateSlot {
+ 	const char *name;
+ 	AggregateDefClass *owner;
+@@ -154,7 +153,7 @@
+ //
+ AggregateDefClass::~AggregateDefClass (void)
+ {
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	Vita_Release_M13_Template(this);
+ #endif
+ 	// Free the name buffer if necessary
+@@ -179,7 +178,7 @@
+ {
+ 	int index;
+ 
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	Vita_Release_M13_Template(this);
+ #endif
+ 
+@@ -245,15 +244,10 @@
+ RenderObjClass *
+ AggregateDefClass::Create (void)
+ {
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	VitaAggregateTemplateSlot *vita_slot = Vita_Find_M13_Template(m_pName);
+ 	if (vita_slot != NULL && vita_slot->owner == this && vita_slot->model != NULL) {
+-		const uint64_t clone_started_us = sceKernelGetProcessTimeWide();
+-		RenderObjClass *instance = vita_slot->model->Clone();
+-		A30_Vita_Log("A4 M13 aggregate template clone: name=%s result=%d elapsed_us=%llu\n",
+-			m_pName, instance != NULL ? 1 : 0,
+-			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - clone_started_us));
+-		return instance;
++		return vita_slot->model->Clone();
+ 	}
+ #endif
+ 	// Attempt to create an instance of the hierarchy
+@@ -272,14 +266,12 @@
+ 		WWDEBUG_SAY (("Unable to load aggregate %s.\r\n", m_Info.BaseModelName));
+ 	}
+ 
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	if (pmodel != NULL && vita_slot != NULL) {
+ 		if (vita_slot->model != NULL) vita_slot->model->Release_Ref();
+ 		vita_slot->owner = this;
+ 		vita_slot->model = pmodel;
+-		pmodel->Add_Ref();
+-		A30_Vita_Log("A4 M13 aggregate template retained: name=%s subobjects=%d\n",
+-			m_pName, m_SubobjectList.Count());
++		pmodel = pmodel->Clone();
+ 	}
+ #endif
+ 
+--- a/ww3d2/hlod.cpp
++++ b/ww3d2/hlod.cpp
+@@ -144,7 +144,8 @@
+ #include "ww3d.h"
+ #include "ww3d_vita_mixed_order.h"
+ #endif
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
++// Never handed out, so that every instance is a copy of an unused one.
+ static const HLodDefClass *s_vita_m13_fiery_hlod_owner = NULL;
+ static RenderObjClass *s_vita_m13_fiery_hlod_model = NULL;
+ 
+@@ -269,19 +270,19 @@
+  *=============================================================================================*/
+ RenderObjClass * HLodPrototypeClass::Create(void)			
+ { 
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	const bool vita_fiery = stricmp(Definition->Get_Name(), "ag_fiery_ex06") == 0;
+ 	if (vita_fiery && s_vita_m13_fiery_hlod_owner == Definition && s_vita_m13_fiery_hlod_model != NULL) {
+ 		return s_vita_m13_fiery_hlod_model->Clone();
+ 	}
+ #endif
+ 	HLodClass * hlod = NEW_REF( HLodClass , ( *Definition ) );
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	if (hlod != NULL && vita_fiery) {
+ 		if (s_vita_m13_fiery_hlod_model != NULL) s_vita_m13_fiery_hlod_model->Release_Ref();
+ 		s_vita_m13_fiery_hlod_owner = Definition;
+ 		s_vita_m13_fiery_hlod_model = hlod;
+-		hlod->Add_Ref();
++		return hlod->Clone();
+ 	}
+ #endif
+ 	return hlod;
+@@ -351,7 +352,7 @@
+  *=============================================================================================*/
+ HLodDefClass::~HLodDefClass(void)
+ {
+-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++#if defined(RENEGADE_VITA_PORT) && !RENEGADE_VITA_M00_DEMO
+ 	Vita_Release_M13_HLod_Template(this);
+ #endif
+ 	Free ();

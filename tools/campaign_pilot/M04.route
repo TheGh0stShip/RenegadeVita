@@ -1,0 +1,75 @@
+# M04: cargo ship. Prisoners, bridge, missiles, engines, torpedoes, captain, rescue
+# The pathfinder does not know the outside stairs, hence the walked points
+keys-not 1 2 3 # each card pickup is an objective
+until-objective 100 limit=60
+goto 101034 limit=400 # speak to the prisoners
+until-objective 110 limit=120
+kill 100399 limit=300 # warden with the first key card
+goto M04_L01_Keycard value=0.4 limit=120
+goto 101146 limit=300 # cell door
+until-objective-done 100 limit=180
+at 11.5 -77.0 3.0 value=0.8 # outside stairs, starboard
+at 11.5 -82.6 6.5 value=0.8
+kill 100400 limit=400 # first mate with the second key card
+goto M04_L02_Keycard value=0.4 limit=120
+at 8.7 -85.1 9.2 value=1 # down the way he came
+at 9.3 -98.4 9.2 value=1
+at 10.2 -100.2 6.2 value=1
+at 9.6 -82.5 6.2 value=1
+at 11.8 -82.2 6.4 value=0.8
+at 11.5 -77.0 2.8 value=0.8
+goto 100429 limit=400 # missile room
+use 100420 limit=180
+use 100421 limit=180
+use 100422 limit=180
+use 100423 limit=180
+until-objective-done 300 limit=60
+goto 100425 limit=500 # engine room
+at 0.0 -82.0 -15.0 value=0.8 # gallery, then the stairs between the engines
+at 0.0 -75.0 -18.0 value=0.8
+at 5.5 -75.0 -18.0 value=0.8
+kill 100416 limit=240
+at 10.3 -75.0 -18.0 value=0.8 # outer aisles, the engines move
+at 10.3 -100.0 -18.0 value=0.8
+kill 100417 limit=240
+at 10.3 -75.0 -18.0 value=0.8
+at 0.0 -71.2 -18.0 value=0.8
+kill 100419 limit=240
+at -10.3 -75.0 -18.0 value=0.8
+at -10.3 -100.0 -18.0 value=0.8
+kill 100418 limit=240
+until-objective-done 200 limit=60
+at -10.3 -75.0 -18.0 value=0.8
+at 0.0 -74.8 -18.0 value=0.8
+at 0.0 -82.0 -15.0 value=0.8
+goto 105238 limit=400 # torpedo room
+use 100409 limit=240
+use 100410 limit=240
+until-objective-done 400 limit=60
+at 11.5 78.0 3.0 value=0.8 # up the outside stairs, starboard then port
+at 11.5 82.8 6.5 value=0.8
+at -11.5 77.5 6.0 value=0.8
+at -11.5 83.2 9.5 value=0.8
+kill 100401 limit=500 # captain with the third key card
+goto M04_L03_Keycard value=0.4 limit=120
+at 11.5 82.6 0.3 value=0.8 # down again, starboard then amidships
+at 11.5 77.0 -3.2 value=0.8
+at 3.2 83.0 -3.0 value=0.8
+at -3.0 83.0 -6.2 value=0.8
+at -6.2 83.2 -6.0 value=0.8
+at -6.2 86.5 -6.0 value=0.8
+goto 101137 limit=400 # sub access: the prisoners arrive
+until-present GDI_Prisoner_v2b limit=120
+use GDI_Prisoner_v2b limit=240 # tell him to go to the submarine
+with GDI_Prisoner_v2b value=8 limit=240
+goto 101194 limit=240 # rally point: it counts only while he and all three prisoners stand in it
+at -9.0 2.0 -9.0 value=2 limit=120
+with GDI_Prisoner_v2b value=8 limit=120
+wait value=30
+at -9.0 2.0 -9.0 value=2 limit=120
+with GDI_Prisoner_v2b value=8 limit=120
+wait value=30
+at -9.0 2.0 -9.0 value=2 limit=120
+wait value=60
+at -9.0 2.0 -9.0 value=2 limit=120
+wait value=120

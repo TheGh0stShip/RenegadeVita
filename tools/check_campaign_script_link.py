@@ -16,7 +16,7 @@ import shlex
 import struct
 import subprocess
 
-from tools.audit_campaign_script_closure import brace_body, masked, scan_registrations
+from tools.audit_campaign_script_closure import PORT_SCRIPTS, brace_body, masked, scan_registrations
 from tools.audit_campaign_source_surface import dsp_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,7 +128,13 @@ def surface_hash(scripts):
     return hashlib.sha256(json.dumps(records, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
-def compare(original, staged):
+def compare(original, staged, port_scripts=PORT_SCRIPTS):
+    """Original scripts unchanged; only the port's own listed ones are added."""
+    staged = dict(staged)
+    for name, descriptor in port_scripts.items():
+        require(name not in original, f"port script {name} has an original name")
+        own = staged.pop(name, None)
+        require(own is not None and own.descriptor == descriptor, f"port script {name} is not as listed")
     require(original.keys() == staged.keys(), f"registration drift {sorted(original.keys() ^ staged.keys())}")
     added = {}
     for name, ref in original.items():
@@ -277,7 +283,7 @@ def check(root, commands, elf, readelf):
         "original_overrides": sum(len(item.callbacks) for item in original.values()),
         "staged_overrides": sum(len(item.callbacks) for item in candidate.values()),
         "staged_additions_for_review": additions, "original_non_overrides": sorted(OVERLOADS),
-        "off_manifest": skipped,
+        "off_manifest": skipped, "port_scripts": sorted(PORT_SCRIPTS),
         "limits": "No runtime registration, data binding, callback behavior or hardware acceptance inferred.",
     }
 

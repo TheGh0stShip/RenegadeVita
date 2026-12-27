@@ -4,39 +4,39 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 327,
+  "modules": 425,
   "lanes": {
-   "pure": 182,
-   "retail": 4,
-   "artifact": 7,
-   "compiled": 47,
-   "sanitizer": 87,
+   "pure": 190,
+   "retail": 9,
+   "artifact": 8,
+   "compiled": 75,
+   "sanitizer": 143,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 321
+   "unittest": 419
   },
   "tags": {
-   "compiles-host-c++": 134,
-   "compiles-vita-arm": 7,
+   "compiles-host-c++": 218,
+   "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
-   "needs-build-artifact": 12,
+   "needs-build-artifact": 13,
    "needs-module:yaml": 1,
-   "needs-retail-data": 6,
-   "needs-upstream": 47,
-   "optional-build-artifact": 3,
+   "needs-retail-data": 17,
+   "needs-upstream": 64,
+   "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 182,
+   "pure-python": 190,
    "runs-build-script": 2,
-   "sanitizer": 87,
+   "sanitizer": 143,
    "sanitizer-optional": 13,
-   "skips-without-retail": 5,
-   "tsan": 4,
+   "skips-without-retail": 16,
+   "tsan": 6,
    "uses-repo-build-dir": 3
   }
  },
@@ -129,6 +129,21 @@
     "compiler: g++"
    ]
   },
+  "tools/test_air_steering.py": {
+   "module": "tools.test_air_steering",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_analyze_runtime_gaps.py": {
    "module": "tools.test_analyze_runtime_gaps",
    "kind": "unittest",
@@ -149,6 +164,20 @@
    ],
    "reasons": []
   },
+  "tools/test_animation_name_argument.py": {
+   "module": "tools.test_animation_name_argument",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_archive_literal_references.py": {
    "module": "tools.test_archive_literal_references",
    "kind": "unittest",
@@ -168,6 +197,49 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_asset_store.py": {
+   "module": "tools.test_asset_store",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_audio_release_owner.py": {
+   "module": "tools.test_audio_release_owner",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "artifact",
+   "tags": [
+    "needs-build-artifact"
+   ],
+   "reasons": [
+    "reads: build/host-a31-asan/a31_m00_interactive_runtime"
+   ]
+  },
+  "tools/test_audio_sound_ends.py": {
+   "module": "tools.test_audio_sound_ends",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "needs-upstream",
+    "optional-build-artifact",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: retail-pc, retail-pc/Data/M02.mix",
+    "reads when present (module uses skips): build/host-a31-asan/a31_m00_interactive_runtime"
+   ]
   },
   "tools/test_audit_all_hlod_names.py": {
    "module": "tools.test_audit_all_hlod_names",
@@ -547,6 +619,18 @@
    ],
    "reasons": []
   },
+  "tools/test_box_face_axes.py": {
+   "module": "tools.test_box_face_axes",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
   "tools/test_build_cache_opt_in_contract.py": {
    "module": "tools.test_build_cache_opt_in_contract",
    "kind": "unittest",
@@ -583,6 +667,18 @@
    "reasons": [
     "compiler: c++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_camera_target_inside_object.py": {
+   "module": "tools.test_camera_target_inside_object",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: g++"
    ]
   },
   "tools/test_campaign_and_round_binding.py": {
@@ -642,6 +738,30 @@
    "reasons": [
     "compiler: c++, g++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_campaign_pilot_pad.py": {
+   "module": "tools.test_campaign_pilot_pad",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: g++"
+   ]
+  },
+  "tools/test_campaign_pilot_routes.py": {
+   "module": "tools.test_campaign_pilot_routes",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: cmake"
    ]
   },
   "tools/test_campaign_profile_defaults.py": {
@@ -789,7 +909,7 @@
    "reasons": [
     "compiler: c++",
     "-fsanitize always on",
-    "retail: <absolute>/retail/Data, RENEGADE_RETAIL_DATA"
+    "retail: RENEGADE_RETAIL_DATA, retail-pc/Data"
    ]
   },
   "tools/test_cinematic_presentation_contract.py": {
@@ -838,6 +958,18 @@
     "compiler: c++"
    ]
   },
+  "tools/test_code_layout_options.py": {
+   "module": "tools.test_code_layout_options",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: cmake"
+   ]
+  },
   "tools/test_collect_latest_vita_crash_dump.py": {
    "module": "tools.test_collect_latest_vita_crash_dump",
    "kind": "unittest",
@@ -869,6 +1001,20 @@
    ],
    "reasons": []
   },
+  "tools/test_combat_name_searches.py": {
+   "module": "tools.test_combat_name_searches",
+   "kind": "unittest",
+   "run": "discover",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_compare_capture_bundles.py": {
    "module": "tools.test_compare_capture_bundles",
    "kind": "unittest",
@@ -878,6 +1024,56 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_compiler_profile.py": {
+   "module": "tools.test_compiler_profile",
+   "kind": "unittest",
+   "run": "discover",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_condition_waiters.py": {
+   "module": "tools.test_condition_waiters",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_console_bench.py": {
+   "module": "tools.test_console_bench",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_console_condition_waits.py": {
+   "module": "tools.test_console_condition_waits",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "compiles-vita-arm",
+    "needs-upstream"
+   ],
+   "reasons": [
+    "compiler: arm-vita-eabi-g++, g++"
+   ]
   },
   "tools/test_consolidate_sweep_gaps.py": {
    "module": "tools.test_consolidate_sweep_gaps",
@@ -922,6 +1118,20 @@
    ],
    "reasons": [
     "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_datasafe_solo.py": {
+   "module": "tools.test_datasafe_solo",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
     "-fsanitize always on"
    ]
   },
@@ -1015,6 +1225,31 @@
    ],
    "reasons": [
     "compiler: c++, g++"
+   ]
+  },
+  "tools/test_development_checkpoint_define.py": {
+   "module": "tools.test_development_checkpoint_define",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_dialogue_text_audibility.py": {
+   "module": "tools.test_dialogue_text_audibility",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_direct_ip_popup.py": {
@@ -1126,6 +1361,47 @@
    ],
    "reasons": []
   },
+  "tools/test_ffp_program_census.py": {
+   "module": "tools.test_ffp_program_census",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: RENEGADE_RETAIL_ROOT, retail-pc/Data, retail-pc/Data/always.dat"
+   ]
+  },
+  "tools/test_first_frames_behind_picture.py": {
+   "module": "tools.test_first_frames_behind_picture",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_first_use_list.py": {
+   "module": "tools.test_first_use_list",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_frame_allocation_guard.py": {
    "module": "tools.test_frame_allocation_guard",
    "kind": "unittest",
@@ -1148,6 +1424,20 @@
     "compiler: c++, g++"
    ]
   },
+  "tools/test_frame_load.py": {
+   "module": "tools.test_frame_load",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_frame_profile.py": {
    "module": "tools.test_frame_profile",
    "kind": "unittest",
@@ -1158,7 +1448,22 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: c++, g++",
+    "compiler: c++, cmake, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_game_random.py": {
+   "module": "tools.test_game_random",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "compiles-vita-arm",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: arm-vita-eabi-g++, arm-vita-eabi-gcc, g++",
     "-fsanitize always on"
    ]
   },
@@ -1173,6 +1478,51 @@
    ],
    "reasons": [
     "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_gdi_font_cell.py": {
+   "module": "tools.test_gdi_font_cell",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on",
+    "retail: RENEGADE_RETAIL_ROOT"
+   ]
+  },
+  "tools/test_grid_used_cells.py": {
+   "module": "tools.test_grid_used_cells",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_hidden_tour.py": {
+   "module": "tools.test_hidden_tour",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: clang++, g++",
     "-fsanitize always on"
    ]
   },
@@ -1196,6 +1546,30 @@
    ],
    "reasons": [
     "compiler: c++"
+   ]
+  },
+  "tools/test_host_clock.py": {
+   "module": "tools.test_host_clock",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: g++"
+   ]
+  },
+  "tools/test_host_path_clock.py": {
+   "module": "tools.test_host_path_clock",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++, g++"
    ]
   },
   "tools/test_host_save_tokens.py": {
@@ -1226,6 +1600,16 @@
     "override: the build/ path it reaches is the runner's optional classification cache, which is rebuilt when absent"
    ]
   },
+  "tools/test_hot_function_order.py": {
+   "module": "tools.test_hot_function_order",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_hud_cost_textwindow.py": {
    "module": "tools.test_hud_cost_textwindow",
    "kind": "unittest",
@@ -1235,6 +1619,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_hud_pictures.py": {
+   "module": "tools.test_hud_pictures",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_hud_powerup_text_once.py": {
    "module": "tools.test_hud_powerup_text_once",
@@ -1307,6 +1705,73 @@
    ],
    "reasons": []
   },
+  "tools/test_known_dirty_bits.py": {
+   "module": "tools.test_known_dirty_bits",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_level_first_use.py": {
+   "module": "tools.test_level_first_use",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_light_map_mode.py": {
+   "module": "tools.test_light_map_mode",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "retail: RENEGADE_RETAIL_ROOT, retail-pc/Data, retail-pc/Data/M01.mix, retail-pc/Data/always.dat"
+   ]
+  },
+  "tools/test_lightning_phase_range.py": {
+   "module": "tools.test_lightning_phase_range",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_list_lock.py": {
+   "module": "tools.test_list_lock",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
   "tools/test_loading_animation_abi.py": {
    "module": "tools.test_loading_animation_abi",
    "kind": "unittest",
@@ -1330,6 +1795,35 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_long_step_contact.py": {
+   "module": "tools.test_long_step_contact",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_m01_flight_preparation.py": {
+   "module": "tools.test_m01_flight_preparation",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "needs-upstream",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: retail-pc/Data, retail-pc/Data/always.dat"
+   ]
   },
   "tools/test_m03_gunboat.py": {
    "module": "tools.test_m03_gunboat",
@@ -1507,6 +2001,48 @@
    ],
    "reasons": []
   },
+  "tools/test_m13_targets_and_emitter_copies.py": {
+   "module": "tools.test_m13_targets_and_emitter_copies",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_manual_save.py": {
+   "module": "tools.test_manual_save",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_map_cover_bits.py": {
+   "module": "tools.test_map_cover_bits",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_medium_gun_material.py": {
    "module": "tools.test_medium_gun_material",
    "kind": "unittest",
@@ -1518,6 +2054,20 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_memory_budget.py": {
+   "module": "tools.test_memory_budget",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: clang++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_menu_logo_order.py": {
@@ -1545,6 +2095,30 @@
    ],
    "reasons": [
     "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_merge_play_loads.py": {
+   "module": "tools.test_merge_play_loads",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_mesh_draw_order.py": {
+   "module": "tools.test_mesh_draw_order",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
     "-fsanitize always on"
    ]
   },
@@ -1660,6 +2234,33 @@
    ],
    "reasons": []
   },
+  "tools/test_mixed_face_order_retail.py": {
+   "module": "tools.test_mixed_face_order_retail",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: retail-pc/Data/always.dat"
+   ]
+  },
+  "tools/test_model_request_failures.py": {
+   "module": "tools.test_model_request_failures",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_movie_subtitle_abi.py": {
    "module": "tools.test_movie_subtitle_abi",
    "kind": "unittest",
@@ -1672,6 +2273,18 @@
    "reasons": [
     "compiler: g++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_nearest_first_ray.py": {
+   "module": "tools.test_nearest_first_ray",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
    ]
   },
   "tools/test_nested_w3d_references.py": {
@@ -1761,6 +2374,18 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_objective_markers.py": {
+   "module": "tools.test_objective_markers",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++, g++"
    ]
   },
   "tools/test_objective_message_abi.py": {
@@ -1878,6 +2503,20 @@
    ],
    "reasons": []
   },
+  "tools/test_particle_lod_budget.py": {
+   "module": "tools.test_particle_lod_budget",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_pathfind_cost_contract.py": {
    "module": "tools.test_pathfind_cost_contract",
    "kind": "unittest",
@@ -1888,6 +2527,24 @@
    ],
    "reasons": []
   },
+  "tools/test_people_root_vertices.py": {
+   "module": "tools.test_people_root_vertices",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data, retail-pc/Data/always.dat"
+   ]
+  },
   "tools/test_physics_cost_tooling.py": {
    "module": "tools.test_physics_cost_tooling",
    "kind": "unittest",
@@ -1897,6 +2554,34 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_play_storage.py": {
+   "module": "tools.test_play_storage",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "optional-build-artifact",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: retail-pc/Data",
+    "reads when present (module uses skips): build/host-a31-asan/a31_m00_interactive_runtime"
+   ]
+  },
+  "tools/test_pose_and_shadow_box.py": {
+   "module": "tools.test_pose_and_shadow_box",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
   },
   "tools/test_practice_directory.py": {
    "module": "tools.test_practice_directory",
@@ -1979,6 +2664,35 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_projected_pass_joining.py": {
+   "module": "tools.test_projected_pass_joining",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_projected_shadows.py": {
+   "module": "tools.test_projected_shadows",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_query_renegade_server.py": {
    "module": "tools.test_query_renegade_server",
    "kind": "unittest",
@@ -1989,8 +2703,60 @@
    ],
    "reasons": []
   },
+  "tools/test_quick_save_writer.py": {
+   "module": "tools.test_quick_save_writer",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_radar_hud_coordinate_range.py": {
+   "module": "tools.test_radar_hud_coordinate_range",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_raw_animation.py": {
    "module": "tools.test_raw_animation",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_ray_callers.py": {
+   "module": "tools.test_ray_callers",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: g++"
+   ]
+  },
+  "tools/test_ray_geometry_cull.py": {
+   "module": "tools.test_ray_geometry_cull",
    "kind": "unittest",
    "run": "module",
    "lane": "compiled",
@@ -2013,6 +2779,18 @@
    "reasons": [
     "compiler: c++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_reload_hands.py": {
+   "module": "tools.test_reload_hands",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: g++"
    ]
   },
   "tools/test_remote_world.py": {
@@ -2189,6 +2967,16 @@
    ],
    "reasons": []
   },
+  "tools/test_restart_asset_lists.py": {
+   "module": "tools.test_restart_asset_lists",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_retail_catwalk.py": {
    "module": "tools.test_retail_catwalk",
    "kind": "unittest",
@@ -2219,6 +3007,17 @@
     "retail: RENEGADE_RETAIL_MIX_REFERENCE"
    ]
   },
+  "tools/test_retail_script_registry.py": {
+   "module": "tools.test_retail_script_registry",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "needs-upstream",
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_run_host_tests.py": {
    "module": "tools.test_run_host_tests",
    "kind": "unittest",
@@ -2236,6 +3035,20 @@
     "override: imports this runner, whose compiler and device names are classification data; its fixtures only start Python unittest children"
    ]
   },
+  "tools/test_run_recorder.py": {
+   "module": "tools.test_run_recorder",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_runtime_log_contract.py": {
    "module": "tools.test_runtime_log_contract",
    "kind": "unittest",
@@ -2245,6 +3058,21 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_save_chunk_window.py": {
+   "module": "tools.test_save_chunk_window",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_scoreboard_wide_literals.py": {
    "module": "tools.test_scoreboard_wide_literals",
@@ -2365,6 +3193,19 @@
    ],
    "reasons": []
   },
+  "tools/test_script_presets.py": {
+   "module": "tools.test_script_presets",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "retail",
+   "tags": [
+    "needs-retail-data",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "retail: retail-pc/Data"
+   ]
+  },
   "tools/test_script_provider_contract.py": {
    "module": "tools.test_script_provider_contract",
    "kind": "unittest",
@@ -2415,6 +3256,59 @@
    ],
    "reasons": []
   },
+  "tools/test_sealed_save.py": {
+   "module": "tools.test_sealed_save",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_settled_ray.py": {
+   "module": "tools.test_settled_ray",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_shadow_box_tests.py": {
+   "module": "tools.test_shadow_box_tests",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_shared_files.py": {
+   "module": "tools.test_shared_files",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_sim_hotpaths_contract.py": {
    "module": "tools.test_sim_hotpaths_contract",
    "kind": "unittest",
@@ -2425,6 +3319,45 @@
    ],
    "reasons": [
     "compiler: c++, g++"
+   ]
+  },
+  "tools/test_sleeping_soldier_in_the_way.py": {
+   "module": "tools.test_sleeping_soldier_in_the_way",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_slerp_short_path.py": {
+   "module": "tools.test_slerp_short_path",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
+  "tools/test_soldier_film_loiter.py": {
+   "module": "tools.test_soldier_film_loiter",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream"
+   ],
+   "reasons": [
+    "compiler: g++"
    ]
   },
   "tools/test_sorting_depth_sort.py": {
@@ -2469,6 +3402,42 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_sound_arrivals.py": {
+   "module": "tools.test_sound_arrivals",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "optional-build-artifact",
+    "sanitizer",
+    "skips-without-retail",
+    "tsan"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on",
+    "retail: retail-pc",
+    "reads when present (module uses skips): build/host-a31-asan/a31_m00_interactive_runtime"
+   ]
+  },
+  "tools/test_sound_readahead.py": {
+   "module": "tools.test_sound_readahead",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer",
+    "tsan"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_squad_movement.py": {
    "module": "tools.test_squad_movement",
    "kind": "unittest",
@@ -2503,8 +3472,46 @@
    ],
    "reasons": []
   },
+  "tools/test_static_light_census.py": {
+   "module": "tools.test_static_light_census",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_steady_lod.py": {
+   "module": "tools.test_steady_lod",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_subtitle_parser.py": {
    "module": "tools.test_subtitle_parser",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_surface_emitter_pool.py": {
+   "module": "tools.test_surface_emitter_pool",
    "kind": "unittest",
    "run": "module",
    "lane": "sanitizer",
@@ -2562,6 +3569,18 @@
    ],
    "reasons": []
   },
+  "tools/test_touching_box_sweep.py": {
+   "module": "tools.test_touching_box_sweep",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
   "tools/test_trackedvehicle_uv_time_units.py": {
    "module": "tools.test_trackedvehicle_uv_time_units",
    "kind": "unittest",
@@ -2575,6 +3594,18 @@
    "reasons": [
     "compiler: c++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_tree_builder_boxes.py": {
+   "module": "tools.test_tree_builder_boxes",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
    ]
   },
   "tools/test_triangle_strip_indices.py": {
@@ -2788,6 +3819,20 @@
    ],
    "reasons": []
   },
+  "tools/test_tutorial_lessons.py": {
+   "module": "tools.test_tutorial_lessons",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_tutorial_perf_report.py": {
    "module": "tools.test_tutorial_perf_report",
    "kind": "unittest",
@@ -2933,6 +3978,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_viseme_sentence_end.py": {
+   "module": "tools.test_viseme_sentence_end",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_vita3k_build_install_contract.py": {
    "module": "tools.test_vita3k_build_install_contract",
@@ -3150,6 +4209,38 @@
     "compiler: g++"
    ]
   },
+  "tools/test_vita_dev_input.py": {
+   "module": "tools.test_vita_dev_input",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_device_text.py": {
+   "module": "tools.test_vita_device_text",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on",
+    "retail: RENEGADE_RETAIL_ROOT, retail-pc/Data, retail-pc/Data/always.dat, retail-pc/Data/always.dbs"
+   ]
+  },
   "tools/test_vita_diagnostic_hotpath.py": {
    "module": "tools.test_vita_diagnostic_hotpath",
    "kind": "unittest",
@@ -3174,7 +4265,23 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: c++, g++, gcc",
+    "compiler: g++, gcc",
+    "-fsanitize always on",
+    "reads when present (module uses skips): build/deps/vitagl-demo/source.tar.gz"
+   ]
+  },
+  "tools/test_vita_ffp_program_set.py": {
+   "module": "tools.test_vita_ffp_program_set",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "optional-build-artifact",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++, gcc",
     "-fsanitize always on",
     "reads when present (module uses skips): build/deps/vitagl-demo/source.tar.gz"
    ]
@@ -3203,6 +4310,20 @@
    ],
    "reasons": []
   },
+  "tools/test_vita_free_space.py": {
+   "module": "tools.test_vita_free_space",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_vita_gxm_tuning.py": {
    "module": "tools.test_vita_gxm_tuning",
    "kind": "unittest",
@@ -3216,7 +4337,7 @@
    "reasons": [
     "compiler: g++",
     "-fsanitize behind a condition or in an invoked script",
-    "reads when present (module uses skips): <absolute>/build/deps/vitagl-demo/source/source, <absolute>/build/deps/vitagl-demo/source/source/gxm.c"
+    "reads when present (module uses skips): build/deps/vitagl-demo/source/source, build/deps/vitagl-demo/source/source/gxm.c"
    ]
   },
   "tools/test_vita_hanim_combo_guard.py": {
@@ -3283,6 +4404,18 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_vita_kernels.py": {
+   "module": "tools.test_vita_kernels",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++"
+   ]
+  },
   "tools/test_vita_lan_address.py": {
    "module": "tools.test_vita_lan_address",
    "kind": "unittest",
@@ -3301,13 +4434,22 @@
    "module": "tools.test_vita_load_io",
    "kind": "unittest",
    "run": "module",
-   "lane": "retail",
+   "lane": "pure",
    "tags": [
-    "needs-retail-data",
-    "skips-without-retail"
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_vita_loading_pace.py": {
+   "module": "tools.test_vita_loading_pace",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
    ],
    "reasons": [
-    "retail: <absolute>/Data"
+    "compiler: g++"
    ]
   },
   "tools/test_vita_loading_screen_contract.py": {
@@ -3319,6 +4461,21 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_vita_loading_text.py": {
+   "module": "tools.test_vita_loading_text",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_vita_m13_cinematic_preparation.py": {
    "module": "tools.test_vita_m13_cinematic_preparation",
@@ -3344,6 +4501,32 @@
    "reasons": [
     "compiler: g++",
     "-fsanitize behind a condition or in an invoked script"
+   ]
+  },
+  "tools/test_vita_menu_pace.py": {
+   "module": "tools.test_vita_menu_pace",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "compiled",
+   "tags": [
+    "compiles-host-c++"
+   ],
+   "reasons": [
+    "compiler: c++, g++"
+   ]
+  },
+  "tools/test_vita_menu_pointer.py": {
+   "module": "tools.test_vita_menu_pointer",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_mesh_batch.py": {
@@ -3386,6 +4569,20 @@
    "reasons": [
     "compiler: g++",
     "-fsanitize behind a condition or in an invoked script"
+   ]
+  },
+  "tools/test_vita_music_background_load.py": {
+   "module": "tools.test_vita_music_background_load",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_opaque_sort.py": {
@@ -3459,6 +4656,34 @@
    ],
    "reasons": [
     "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_physical_input.py": {
+   "module": "tools.test_vita_physical_input",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_pointer_first_move.py": {
+   "module": "tools.test_vita_pointer_first_move",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },
@@ -3568,6 +4793,20 @@
    ],
    "reasons": []
   },
+  "tools/test_vita_shown_frames.py": {
+   "module": "tools.test_vita_shown_frames",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_vita_skin_deform_cache.py": {
    "module": "tools.test_vita_skin_deform_cache",
    "kind": "unittest",
@@ -3604,6 +4843,20 @@
     "compiler: c++"
    ]
   },
+  "tools/test_vita_startup_text.py": {
+   "module": "tools.test_vita_startup_text",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_vita_static_mesh_cache.py": {
    "module": "tools.test_vita_static_mesh_cache",
    "kind": "unittest",
@@ -3614,7 +4867,7 @@
     "sanitizer-optional"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize behind a condition or in an invoked script"
    ]
   },
@@ -3692,11 +4945,16 @@
    "module": "tools.test_vita_texture_packing_contract",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "compiled",
    "tags": [
-    "pure-python"
+    "compiles-host-c++",
+    "needs-retail-data",
+    "skips-without-retail"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++",
+    "retail: RENEGADE_RETAIL_ROOT, retail-pc/Data, retail-pc/Data/M08.mix"
+   ]
   },
   "tools/test_vita_texture_provenance_contract.py": {
    "module": "tools.test_vita_texture_provenance_contract",
@@ -3707,6 +4965,20 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_vita_texture_stage_once.py": {
+   "module": "tools.test_vita_texture_stage_once",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_vita_texture_surface_contract.py": {
    "module": "tools.test_vita_texture_surface_contract",
@@ -3805,6 +5077,20 @@
     "reads: build/deps/vitagl-demo/source.tar.gz"
    ]
   },
+  "tools/test_vitagl_draw_state.py": {
+   "module": "tools.test_vitagl_draw_state",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: gcc",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_vitagl_full_upload.py": {
    "module": "tools.test_vitagl_full_upload",
    "kind": "unittest",
@@ -3821,6 +5107,22 @@
     "reads: build/deps/vitagl-demo/source.tar.gz"
    ]
   },
+  "tools/test_vitagl_purge_lists.py": {
+   "module": "tools.test_vitagl_purge_lists",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "optional-build-artifact",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: gcc",
+    "-fsanitize always on",
+    "reads when present (module uses skips): build/deps/vitagl-demo/source.tar.gz"
+   ]
+  },
   "tools/test_w3d_animation_channel_audit.py": {
    "module": "tools.test_w3d_animation_channel_audit",
    "kind": "unittest",
@@ -3831,8 +5133,32 @@
    ],
    "reasons": []
   },
+  "tools/test_w3d_sound_definitions.py": {
+   "module": "tools.test_w3d_sound_definitions",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_wave_archive_probe.py": {
    "module": "tools.test_wave_archive_probe",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_wave_decoder_cache.py": {
+   "module": "tools.test_wave_decoder_cache",
    "kind": "unittest",
    "run": "module",
    "lane": "sanitizer",

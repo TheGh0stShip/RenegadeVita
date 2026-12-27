@@ -58,7 +58,10 @@ class SkinDeformCacheTests(unittest.TestCase):
                         submit.index('Fetch_Cached_Deformed_Skin(mesh, model, render_info,'))
         self.assertIn('uint16 * bonelink = VertexBoneLink->Get_Array();', deform)
         self.assertIn('const Matrix3D & tm = htree->Get_Transform(bonelink[vi]);', deform)
-        self.assertEqual(deform.count('htree->'), 1)
+        # The four-lane path reads the same arrays and the same transforms.
+        self.assertIn('const int idx=bonelink[vi];', deform)
+        self.assertIn('&src_vert[vi].X,&src_norm[vi].X,&htree->Get_Transform(idx)[0][0],cnt-vi);', deform)
+        self.assertEqual(deform.count('htree->'), 2)
 
     def test_model_hooks_precede_every_geometry_change(self):
         model = (ROOT / 'staging/ww3d2/meshmdl.cpp').read_text(errors='replace')
@@ -94,11 +97,13 @@ class SkinDeformCacheTests(unittest.TestCase):
         self.assertIn('const HTreeClass *htree = container != NULL ? container->Get_HTree() : NULL;', fetch)
         self.assertIn('return &htree->Get_Transform(pivot);', fetch)
         # Every submission first tries a verified reuse; only submissions that
-        # another one of the same mesh follows store their deformation.
+        # another one of the same mesh follows store their deformation. A caster
+        # rendered into its shadow texture is one: the display frame follows.
+        self.assertIn('g_skin_deform_cache.Begin_Frame(Shown_Frame());', fetch)
         self.assertIn('if (g_skin_deform_cache.Find(&mesh, model, vertex_count,\n'
                       '\t\thtree->Num_Pivots(), transform_at, &vertices, &normals)) {\n'
                       '\t\treturn true;\n\t}', fetch)
-        self.assertIn('if (!material_pass && !Skin_Material_Pass_Follows(mesh, render_info)) return false;',
+        self.assertIn('if (!offscreen && !material_pass && !Skin_Material_Pass_Follows(mesh, render_info)) return false;',
                       fetch)
         self.assertLess(fetch.index('g_skin_deform_cache.Find('),
                         fetch.index('g_skin_deform_cache.Reserve('))

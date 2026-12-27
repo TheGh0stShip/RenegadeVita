@@ -77,6 +77,30 @@ inline bool Parse_Mission(const char *data, size_t bytes, char *source,
 	return true;
 }
 
+// "RVPL1 Mxx.mix\n" plays assisted, "RVPL1 Mxx.mix unassisted\n" without help.
+// The missions are those of Parse_Mission, the tutorial included.
+enum { PILOT_REQUEST_CAPACITY = 40 }; // longest request: 35 bytes
+inline bool Parse_Campaign_Pilot(const char *data, size_t bytes, char *source,
+	size_t capacity, bool &assisted)
+{
+	if (source == NULL || capacity == 0U) return false;
+	source[0] = '\0';
+	if (data == NULL || bytes < 14U || bytes >= PILOT_REQUEST_CAPACITY ||
+		memcmp(data, "RVPL1 ", 6U) != 0 || data[bytes - 1U] != '\n') return false;
+	size_t end = bytes - 1U;
+	if (data[end - 1U] == '\r') --end;
+	static const char unassisted[] = " unassisted";
+	const size_t option = sizeof(unassisted) - 1U;
+	assisted = end < 13U + option ||
+		memcmp(data + end - option, unassisted, option) != 0;
+	if (!assisted) end -= option;
+	if (data[end - 1U] == '\r') return false;
+	char mission[PILOT_REQUEST_CAPACITY] = "RVMS1 ";
+	memcpy(mission + 6U, data + 6U, end - 6U);
+	mission[end] = '\n';
+	return Parse_Mission(mission, end + 1U, source, capacity);
+}
+
 inline bool Parse_M13_Completion(const char *data, size_t bytes)
 {
 	static const char request[] = "RVMC1 M13.mix\n";
@@ -100,3 +124,6 @@ inline bool Parse_M13_A03_Field(const char *data, size_t bytes)
 } // namespace A31DevelopmentCheckpoint
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

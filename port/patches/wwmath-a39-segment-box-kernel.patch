@@ -1,0 +1,27 @@
+--- a/wwmath/colmathaabox.cpp
++++ b/wwmath/colmathaabox.cpp
+@@ -52,6 +52,9 @@
+ #include "aabox.h"
+ #include "obbox.h"
+ #include "wwdebug.h"
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++#include "renegade_vita_kernels.h"
++#endif
+ #include <float.h>
+ 
+ 
+@@ -144,6 +147,14 @@
+  *=============================================================================================*/
+ CollisionMath::OverlapType CollisionMath::Overlap_Test(const AABoxClass & box,const LineSegClass & line)
+ {
++#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
++	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SEGMENT_BOX)) {
++		static_assert(sizeof(AABoxClass) == 6 * sizeof(float),"box layout");
++		static_assert(sizeof(LineSegClass) == 13 * sizeof(float),"segment layout");
++		static const OverlapType result[3] = { OUTSIDE,OVERLAPPED,INSIDE };
++		return result[Renegade_Kernel_Segment_Box(&box.Center.X,&line.Get_P0().X)];
++	}
++#endif
+ 	// If both endpoints are in, return INSIDE
+ 	// If either was inside, return OVERLAPPED
+ 	int inside_point_count = 0;

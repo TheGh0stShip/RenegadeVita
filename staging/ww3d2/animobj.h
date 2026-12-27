@@ -125,6 +125,12 @@ protected:
 	// Update the sub-object transforms according to the current anim state and root transform.
 	virtual	void					Update_Sub_Object_Transforms(void);
 
+	// Pose the hierarchy unless the pose of the current animation state is still in place.
+	void								Validate_Pose(void);
+
+	// Does posing the current blend of animations have to look for sounds?
+	bool								Has_Blended_Animation_Sounds(void) const;
+
 	// Update the transforms using the base pose only
 	void								Base_Update(const Matrix3D & root);
 
@@ -159,6 +165,7 @@ protected:
 
 	// Is the hierarchy tree currently valid
 	mutable bool  					IsTreeValid;
+	bool								PoseOutdated = false;	// has the tree or one of its bones changed since the last pose?
 
 	// Hierarchy Tree
 	HTreeClass *					HTree;

@@ -53,3 +53,6 @@ inline bool Commit_Round_Archive_Swap_After_Core_Shutdown(void *opaque)
 	}
 	return true;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

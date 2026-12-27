@@ -5,10 +5,21 @@
 
 #include <algorithm>
 #include <cstring>
+#include <new>
 #include <stdio.h>
 #include <string>
 #include <utility>
 #include <vector>
+
+static unsigned g_opens = 0, g_reads = 0;
+static int g_longest_read = 0x7fffffff;	// a storage that delivers less than asked
+
+// A read of the whole file asks for memory that may be refused.
+static bool g_refuse_memory = false;
+void *operator new[](size_t size, const std::nothrow_t &) noexcept
+{
+	return g_refuse_memory ? NULL : ::operator new[](size);
+}
 
 class MemoryFileClass : public FileClass
 {
@@ -47,11 +58,14 @@ public:
 		if (!available_) return 0;
 		open_ = true;
 		position_ = 0;
+		++g_opens;
 		return 1;
 	}
 	int Read(void *buffer, int size) override
 	{
 		if (!open_ || buffer == NULL || size <= 0) return 0;
+		++g_reads;
+		size = std::min(size, g_longest_read);
 		const int remaining = static_cast<int>(bytes_.size() - std::min(position_, bytes_.size()));
 		const int count = std::min(size, remaining);
 		if (count > 0) {
@@ -158,6 +172,68 @@ static std::vector<unsigned char> Make_DXT1_DDS()
 	return bytes;
 }
 
+// 64x32, five levels, every byte of the data different from its neighbours.
+static std::vector<unsigned char> Make_Mipmapped_DDS()
+{
+	std::vector<unsigned char> bytes = Make_DXT1_DDS();
+	bytes.resize(128);
+	bytes[12] = 32;
+	bytes[16] = 64;
+	bytes[28] = 5;
+	unsigned size = (64 / 4) * (32 / 4) * 8;
+	unsigned total = 0;
+	for (unsigned level = 0; level < 5; ++level) {
+		total += size;
+		if (size > 16) size /= 4;
+	}
+	for (unsigned index = 0; index < total; ++index)
+		bytes.push_back(static_cast<unsigned char>(index * 37U + (index >> 8)));
+	return bytes;
+}
+
+struct Loaded {
+	bool available, loaded;
+	std::vector<std::vector<unsigned char> > levels;
+	unsigned width, height, opens, reads;
+	bool operator==(const Loaded &other) const
+	{
+		return available == other.available && loaded == other.loaded && levels == other.levels &&
+			width == other.width && height == other.height;
+	}
+};
+
+static Loaded Read_DDS(const std::vector<unsigned char> &bytes, unsigned reduction, bool whole_file)
+{
+	CapturingDDSFactory factory(bytes);
+	_TheFileFactory = &factory;
+	g_opens = g_reads = 0;
+	Loaded result = {};
+	{
+		DDSFileClass dds("l02_mnt02.tga", reduction, whole_file);
+		result.available = dds.Is_Available();
+		result.loaded = result.available && dds.Load();
+		if (result.available) {
+			result.width = dds.Get_Full_Width();
+			result.height = dds.Get_Full_Height();
+		}
+		// Only levels the file holds; a short one is judged by its size.
+		size_t held = bytes.size() - std::min<size_t>(bytes.size(), 128);
+		for (unsigned level = 0; result.loaded && level < dds.Get_Mip_Level_Count(); ++level) {
+			const unsigned char *data = dds.Get_Memory_Pointer(level);
+			const unsigned size = dds.Get_Level_Size(level);
+			if (reduction != 0 || size > held) break;
+			held -= size;
+			result.levels.push_back(std::vector<unsigned char>(data, data + size));
+		}
+		if (reduction != 0 && result.loaded)
+			result.levels.push_back(std::vector<unsigned char>(dds.Get_Memory_Pointer(0),
+				dds.Get_Memory_Pointer(0) + dds.Get_Level_Size(0)));
+	}
+	result.opens = g_opens;
+	result.reads = g_reads;
+	return result;
+}
+
 static bool Check(bool value, const char *label, unsigned &checks)
 {
 	++checks;
@@ -188,6 +264,32 @@ int main()
 	failures += !Check(loaded, "DDS payload load succeeds through same dds filename", checks);
 	failures += !Check(factory.Last_Request() == "l02_mnt02.dds" && factory.Request_Count() == 2, "Load reuses dds factory lookup", checks);
 	failures += !Check(loaded && dds.Get_Memory_Pointer(0) != NULL && dds.Get_Level_Size(0) == 8, "DXT1 block payload is resident", checks);
+
+	// A caller that loads the surfaces in any case reads the file once.
+	const std::vector<unsigned char> chain = Make_Mipmapped_DDS();
+	for (unsigned reduction = 0; reduction < 3; ++reduction) {
+		const Loaded two = Read_DDS(chain, reduction, false), one = Read_DDS(chain, reduction, true);
+		failures += !Check(two.loaded && !two.levels.empty(), "mipmapped DDS loads with two accesses", checks);
+		failures += !Check(one == two, "one access gives the same levels", checks);
+		failures += !Check(two.opens == 2 && two.reads == 3, "former way: two opens, three reads", checks);
+		failures += !Check(one.opens == 1 && one.reads == 1, "whole file: one open, one read", checks);
+	}
+	// Files that end early, from no header at all to a missing last level.
+	for (size_t size : {size_t(0), size_t(3), size_t(100), size_t(127), size_t(128), size_t(700), chain.size() - 1}) {
+		const std::vector<unsigned char> cut(chain.begin(), chain.begin() + size);
+		failures += !Check(Read_DDS(cut, 0, true) == Read_DDS(cut, 0, false),
+			"a file that ends early is judged alike", checks);
+	}
+	// The one large read fails, the small ones of the former way work.
+	g_longest_read = static_cast<int>(chain.size()) - 100;
+	const Loaded again = Read_DDS(chain, 0, true);
+	g_longest_read = 0x7fffffff;
+	failures += !Check(again == Read_DDS(chain, 0, false) && again.opens == 2, "a short read goes the former way", checks);
+
+	g_refuse_memory = true;
+	const Loaded refused = Read_DDS(chain, 0, true);
+	g_refuse_memory = false;
+	failures += !Check(refused == Read_DDS(chain, 0, false) && refused.opens == 2, "refused memory goes the former way", checks);
 
 	_TheFileFactory = previous_factory;
 	printf("A3.5 DDSFileClass tga-alias contract: %u checks, %u failures\n", checks, failures);

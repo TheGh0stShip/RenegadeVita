@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Right stick as the menu pointer, through the console's DirectInput::Read().
+
+The shipped renegade_directinput.cpp is compiled unchanged for the console
+branch against small stand-ins for the firmware pad/touch calls and the few
+engine queries it makes. Each case feeds raw pad samples and checks what the
+original WWUI input class and Combat read back: cursor, left button, virtual
+keys and mouse axes.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PLATFORM = ROOT / 'port/platform'
+SOURCE = Path(os.environ.get('RENEGADE_DIRECTINPUT_SOURCE',
+                             PLATFORM / 'renegade_directinput.cpp'))
+REAL_HEADERS = (
+    'renegade_vita_device.h', 'renegade_vita_button_state_contract.h', 'renegade_vita_input_contract.h',
+    'renegade_vita_input_route.h', 'renegade_vita_input_telemetry.h',
+    'renegade_vita_menu_pointer.h', 'renegade_vita_physical_input.h',
+)
+
+STUBS = {
+    'always.h': '''#pragma once
+#include <stdint.h>
+#include <string.h>
+#define WWINLINE inline
+''',
+    'vector2.h': '''#pragma once
+struct Vector2 { float X, Y; Vector2(float x, float y) : X(x), Y(y) {} };
+''',
+    'vector3.h': '''#pragma once
+struct Vector3 { float X, Y, Z; Vector3(float x=0, float y=0, float z=0) : X(x), Y(y), Z(z) {} };
+''',
+    'dinput.h': '',  # filled from the compatibility header's DIK values below
+    'timemgr.h': '''#pragma once
+extern float g_dt;
+struct TimeManager { static float Get_Frame_Real_Seconds() { return g_dt; } };
+''',
+    'dialogcontrol.h': '''#pragma once
+struct InputCtrlClass { bool waiting; bool Is_Waiting_For_Key() const { return waiting; } };
+struct DialogControlClass { InputCtrlClass *row; InputCtrlClass *As_InputCtrlClass() { return row; } };
+''',
+    'inputctrl.h': '#pragma once\n#include "dialogcontrol.h"\n',
+    'dialogmgr.h': '''#pragma once
+struct DialogControlClass;
+extern int g_dialogs; extern DialogControlClass *g_focus;
+struct DialogMgrClass {
+    static int Get_Dialog_Count() { return g_dialogs; }
+    static DialogControlClass *Get_Focus() { return g_focus; }
+};
+''',
+    'gamedata.h': '#pragma once\nextern void *g_game; inline void *The_Game() { return g_game; }\n',
+    'gametype.h': '#pragma once\n#define IS_MISSION true\n',
+    'render2d.h': '''#pragma once
+struct RectClass { float Left, Top, Right, Bottom;
+    float Width() const { return Right-Left; } float Height() const { return Bottom-Top; } };
+extern RectClass g_screen;
+struct Render2DClass { static const RectClass &Get_Screen_Resolution() { return g_screen; } };
+''',
+    'a4_frontend_lifecycle_boundary.h': '''#pragma once
+extern bool g_menu_loop; inline bool A4_Frontend_Is_Menu_Loop_Active() { return g_menu_loop; }
+''',
+    'renegade_vita_bench_hooks.h': '''#pragma once
+struct Hooks { bool input_suppressed; }; inline Hooks g_renegade_vita_bench_hooks = {};
+''',
+    'renegade_vita_frame_profile.h': '#pragma once\n#define RENEGADE_FRAME_PROFILE(name) do {} while (0)\n',
+    'renegade_vita_text_entry.h': '''#pragma once
+extern bool g_keyboard_open;
+namespace RenegadeVitaTextEntry { inline bool Block_Input(bool) { return g_keyboard_open; } inline void Shutdown() {} }
+''',
+    'vita_runtime_log.h': '#pragma once\ninline void Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *, ...) {}\n',
+    'renegade_vita_dev_input.h': '''#pragma once
+namespace RenegadeVitaDevInput { inline void Initialize(bool) {} inline void Shutdown() {} inline void Apply(SceCtrlData &) {} }
+''',
+    'ww3d_vita_renderer.h': '''#pragma once
+namespace RenegadeVitaRenderer {
+enum { DISPLAY_WIDTH = 960, DISPLAY_HEIGHT = 544 };
+inline bool Map_Native_Pixel_To_Logical(float x, float y, float w, float h, float &lx, float &ly)
+{ lx = x*w/960; ly = y*h/544; return true; }
+}
+''',
+    'psp2/ctrl.h': '''#pragma once
+#include <stdint.h>
+struct SceCtrlData { uint64_t timeStamp; unsigned int buttons; unsigned char lx, ly, rx, ry; };
+enum { SCE_CTRL_SELECT=1, SCE_CTRL_L3=2, SCE_CTRL_R3=4, SCE_CTRL_START=8, SCE_CTRL_UP=0x10,
+ SCE_CTRL_RIGHT=0x20, SCE_CTRL_DOWN=0x40, SCE_CTRL_LEFT=0x80, SCE_CTRL_LTRIGGER=0x100,
+ SCE_CTRL_L2=0x100, SCE_CTRL_RTRIGGER=0x200, SCE_CTRL_R2=0x200, SCE_CTRL_TRIANGLE=0x1000,
+ SCE_CTRL_CIRCLE=0x2000, SCE_CTRL_CROSS=0x4000, SCE_CTRL_SQUARE=0x8000 };
+extern SceCtrlData g_pad;
+inline int sceCtrlPeekBufferPositive(int, SceCtrlData *out, int) { *out = g_pad; return 1; }
+inline int sceCtrlPeekBufferPositiveExt2(int, SceCtrlData *, int) { return 0; }
+''',
+    'psp2/touch.h': '''#pragma once
+enum { SCE_TOUCH_PORT_FRONT, SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START, SCE_TOUCH_MAX_REPORT = 8 };
+struct SceTouchData { unsigned reportNum; struct { unsigned char id; short x, y; } report[8]; };
+extern SceTouchData g_touch;
+inline int sceTouchSetSamplingState(int, int) { return 0; }
+inline int sceTouchPeek(int port, SceTouchData *out, int)
+{ if (port == SCE_TOUCH_PORT_FRONT) *out = g_touch; return 1; }
+''',
+    'psp2/io/fcntl.h': '''#pragma once
+typedef int SceUID; typedef long long SceOff;
+enum { SCE_O_RDONLY, SCE_O_WRONLY, SCE_O_CREAT = 0, SCE_O_TRUNC = 0 };
+inline SceUID sceIoOpen(const char *, int, int) { return -1; }
+inline int sceIoClose(SceUID) { return 0; }
+inline int sceIoRead(SceUID, void *, unsigned long) { return -1; }
+inline int sceIoWrite(SceUID, const void *, unsigned long) { return -1; }
+inline int sceIoSyncByFd(SceUID, int) { return -1; }
+inline int sceIoRemove(const char *) { return -1; }
+inline int sceIoRename(const char *, const char *) { return -1; }
+''',
+    'psp2/io/stat.h': '''#pragma once
+struct SceIoStat { int st_mode; SceOff st_size; };
+#define SCE_S_ISREG(mode) false
+inline int sceIoGetstat(const char *, SceIoStat *) { return -1; }
+''',
+    'psp2/kernel/sysmem.h': '#pragma once\nenum { SCE_KERNEL_MODEL_VITATV = 1 };\ninline int sceKernelGetModel() { return 0; }\n',
+    'psp2/kernel/processmgr.h': '#pragma once\ninline unsigned sceKernelGetProcessTimeLow() { return 0; }\n',
+}
+
+HARNESS = r'''
+#include "directinput.h"
+#include "dinput.h"
+#include "dialogcontrol.h"
+#include "dialogmgr.h"
+#include "render2d.h"
+#include "renegade_vita_input_contract.h"
+#include <psp2/ctrl.h>
+#include <psp2/touch.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+float g_dt = 1.0f / 60.0f;
+int g_dialogs = 0;
+DialogControlClass *g_focus = 0;
+bool g_menu_loop = false, g_keyboard_open = false;
+void *g_game = NULL;
+RectClass g_screen = {0, 0, 800, 600};
+SceCtrlData g_pad = {0, 0, 128, 128, 128, 128};
+SceTouchData g_touch = {};
+bool A31_Interactive_Sample_Crouch_Player_Context(RenegadeVitaInput::CrouchPlayerContext &context)
+{ context = {}; return false; }
+
+#define CHECK(x) do { if (!(x)) { printf("line %d: %s cursor=%.2f,%.2f\n", __LINE__, #x, \
+	Cursor().X, Cursor().Y); exit(1); } } while (0)
+static Vector3 Cursor() { Vector3 p; DirectInput::Get_Cursor_Pos(&p); return p; }
+static void Place(float x, float y) { DirectInput::Reset_Cursor_Pos(Vector2(x, y)); }
+static void Poll(int rx = 128, int ry = 128, unsigned buttons = 0, int count = 1)
+{
+	g_pad.rx = rx; g_pad.ry = ry; g_pad.buttons = buttons;
+	for (int i = 0; i < count; ++i) DirectInput::Read();
+}
+static bool Mouse() { return DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_HELD; }
+static bool Key(int key) { return RenegadeVitaWWUIKeyState[key] != 0; }
+static bool Aim() { return DirectInput::Get_Mouse_Axis(DirectInput::MOUSE_X_AXIS) != 0 ||
+	DirectInput::Get_Mouse_Axis(DirectInput::MOUSE_Y_AXIS) != 0; }
+static void Menu(bool open) { g_menu_loop = open; }
+static void Finger(bool down, int x = 0, int y = 0)
+{ g_touch.reportNum = down; g_touch.report[0].id = 1; g_touch.report[0].x = x; g_touch.report[0].y = y; }
+
+int main(int argc, char **argv)
+{
+	if (argc != 2) return 2;
+	const char *test = argv[1];
+	DirectInput::Init();
+	Poll();
+	if (!strcmp(test, "moves")) {
+		// Frontend and pause loops, and a dialog opened over the running world.
+		for (int popup = 0; popup < 2; ++popup) {
+			Menu(!popup); g_dialogs = popup;
+			Poll(); Place(400, 300);
+			Poll(255, 128, 0, 10); CHECK(Cursor().X > 410 && Cursor().Y == 300 && !Aim());
+			Poll(); Place(400, 300);
+			Poll(128, 0, 0, 10); CHECK(Cursor().Y < 290 && Cursor().X == 400);
+			Poll(); Menu(false); g_dialogs = 0; Poll();
+		}
+	} else if (!strcmp(test, "frame_rate")) {
+		Menu(true);
+		float x[3], y[3]; const int rates[3] = {60, 30, 20};
+		for (int i = 0; i < 3; ++i) {
+			g_dt = 1.0f / rates[i];
+			Poll(); Place(100, 100);
+			Poll(230, 200, 0, rates[i] / 2); Poll();
+			x[i] = Cursor().X; y[i] = Cursor().Y;
+			CHECK(fabsf(x[i] - x[0]) < 0.1f && fabsf(y[i] - y[0]) < 0.1f);
+		}
+		CHECK(x[0] > 150);
+		// Same speed on the glass in both axes although 800x600 is stretched.
+		Poll(); Place(100, 100); Poll(255, 128, 0, 10); const float right = (Cursor().X - 100) * 960 / 800;
+		Poll(); Place(100, 100); Poll(128, 255, 0, 10); const float down = (Cursor().Y - 100) * 544 / 600;
+		CHECK(fabsf(right - down) < 0.1f);
+		// It starts slowly and speeds up; a stall does not throw the pointer.
+		g_dt = 1.0f / 60; Poll(); Place(0, 100); Poll(255, 128); const float first = Cursor().X;
+		Poll(255, 128, 0, 30); const float before = Cursor().X; Poll(255, 128);
+		CHECK(first > 1 && (Cursor().X - before) > 2 * first);
+		g_dt = 5.0f; Poll(); Place(100, 100); Poll(255, 128); CHECK(Cursor().X < 170);
+	} else if (!strcmp(test, "noise")) {
+		Menu(true); Poll(); Place(400, 300);
+		for (int i = 0; i < 600; ++i) Poll(128 + (i * 7919) % 25 - 12, 128 + (i * 104729) % 25 - 12);
+		CHECK(Cursor().X == 400 && Cursor().Y == 300);
+		// Noise never takes Cross away from the focused control.
+		Poll(134, 121, SCE_CTRL_CROSS); CHECK(Key(VK_RETURN) && !Mouse());
+	} else if (!strcmp(test, "clamp")) {
+		Menu(true); Poll(); Place(400, 300);
+		Poll(255, 255, 0, 300); CHECK(Cursor().X == 795 && Cursor().Y == 595);
+		Poll(0, 0, 0, 300); CHECK(Cursor().X == 0 && Cursor().Y == 0);
+	} else if (!strcmp(test, "confirm")) {
+		Menu(true); Poll(); Place(400, 300);
+		Poll(128, 128, SCE_CTRL_CROSS); CHECK(Key(VK_RETURN) && !Mouse());
+		Poll(255, 128, SCE_CTRL_CROSS, 5); CHECK(Key(VK_RETURN) && !Mouse()); // keeps its meaning
+		Poll(); CHECK(!Key(VK_RETURN));
+		Poll(255, 128, 0, 5); Poll();
+		Poll(128, 128, SCE_CTRL_CROSS); CHECK(Mouse() && !Key(VK_RETURN));
+		CHECK(DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_HIT);
+		const float x = Cursor().X;
+		Poll(0, 128, SCE_CTRL_CROSS, 5); CHECK(Mouse() && Cursor().X < x); // drag
+		Poll(); CHECK(!Mouse() && (DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_RELEASED));
+		// D-pad and Select take Cross back, the pointer stays where it is.
+		const unsigned navigation[] = {SCE_CTRL_UP, SCE_CTRL_DOWN, SCE_CTRL_LEFT, SCE_CTRL_RIGHT, SCE_CTRL_SELECT};
+		for (unsigned button : navigation) {
+			Poll(255, 128, 0, 3); Poll(); Poll(128, 128, button); Poll();
+			const float rest = Cursor().X;
+			Poll(128, 128, SCE_CTRL_CROSS); CHECK(Key(VK_RETURN) && !Mouse() && Cursor().X == rest);
+			Poll();
+		}
+		// Only a key-binding row that waits for a button receives Cross as a key.
+		InputCtrlClass row = {false}; DialogControlClass control = {&row};
+		Poll(255, 128, 0, 3); Poll(); g_focus = &control; DirectInput::Set_Last_Key_Pressed(0);
+		Poll(128, 128, SCE_CTRL_CROSS); CHECK(Mouse() && !Key(VK_RETURN) && DirectInput::Get_Last_Key_Pressed() == 0);
+		Poll(); row.waiting = true;
+		Poll(128, 128, SCE_CTRL_CROSS);
+		CHECK(Key(VK_RETURN) && !Mouse() && DirectInput::Get_Last_Key_Pressed() == DIK_SPACE);
+	} else if (!strcmp(test, "touch")) {
+		Menu(true); Poll(); Poll(255, 128, 0, 5);
+		Finger(true, 960, 544); Poll(255, 128, 0, 3);
+		CHECK(Mouse() && fabsf(Cursor().X - 400) < 1 && fabsf(Cursor().Y - 300) < 1);
+		Finger(false); Poll(); CHECK(!Mouse());
+		Poll(128, 128, SCE_CTRL_CROSS); CHECK(Key(VK_RETURN) && !Mouse());
+	} else if (!strcmp(test, "handover")) {
+		// Aiming while the menu opens moves nothing until the stick is released.
+		Poll(255, 128, 0, 5); CHECK(Aim());
+		Place(400, 300); Menu(true);
+		Poll(255, 128, 0, 20); CHECK(Cursor().X == 400 && !Aim());
+		Poll(180, 128); Poll(); Poll(255, 128, 0, 5); CHECK(Cursor().X > 400);
+		// The same in the other direction, for the stick and for a held click.
+		Poll(255, 128, SCE_CTRL_CROSS); CHECK(Mouse());
+		Menu(false);
+		for (int i = 0; i < 20; ++i) { Poll(255, 128, SCE_CTRL_CROSS);
+			CHECK(!Aim() && !Mouse() && !(DirectInput::Get_Button_Value(DIK_SPACE) & DirectInput::DI_BUTTON_HIT)); }
+		Poll(170, 128); CHECK(!Aim()); // springs back through the middle
+		Poll(); Poll(255, 128, 0, 3); CHECK(Aim());
+		// Closed and opened again with Cross still down: no click on the new dialog.
+		Poll(); Menu(true); Poll(); Poll(255, 128, 0, 5); Poll(128, 128, SCE_CTRL_CROSS); CHECK(Mouse());
+		Menu(false); Poll(128, 128, SCE_CTRL_CROSS); Menu(true);
+		Poll(128, 128, SCE_CTRL_CROSS, 3); CHECK(!Mouse() && !Key(VK_RETURN));
+		// The system keyboard flushes input; its confirm press is not a click.
+		Poll(); Poll(255, 128, 0, 5); Poll(128, 128, SCE_CTRL_CROSS); CHECK(Mouse());
+		g_keyboard_open = true; Poll(128, 128, SCE_CTRL_CROSS); g_keyboard_open = false;
+		Poll(128, 128, SCE_CTRL_CROSS); CHECK(!Mouse());
+	} else if (!strcmp(test, "worn_stick")) {
+		// A stick that rests outside the dead zone is not locked out forever.
+		Poll(154, 128, 0, 5); Menu(true); Place(400, 300);
+		Poll(154, 128, 0, 60); CHECK(Cursor().X == 400);
+		Poll(255, 128, 0, 5); CHECK(Cursor().X > 400);
+		Poll(154, 128, 0, 5); Menu(false);
+		Poll(154, 128, 0, 5); CHECK(!Aim());
+		Poll(0, 128, 0, 3); CHECK(Aim());
+	} else if (!strcmp(test, "eva_pages")) {
+		// Select and the D-pad open the map and the objectives in play only.
+		const auto hit = [](int key) { return (DirectInput::Get_Button_Value(key) & DirectInput::DI_BUTTON_HIT) != 0; };
+		Poll(); Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_UP); CHECK(!hit(DIK_M) && !hit(DIK_O));
+		g_game = &g_game;
+		Poll(); Poll(128, 128, SCE_CTRL_UP); CHECK(!hit(DIK_M) && !hit(DIK_O));
+		Poll(); Poll(128, 128, SCE_CTRL_SELECT); CHECK(!hit(DIK_M) && !hit(DIK_O));
+		Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_UP); CHECK(hit(DIK_M) && !hit(DIK_O));
+		Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_UP); CHECK(!hit(DIK_M));
+		Poll(); Poll(128, 128, SCE_CTRL_SELECT);
+		Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_DOWN); CHECK(hit(DIK_O) && !hit(DIK_M));
+		Poll(); Menu(true); Poll(128, 128, SCE_CTRL_SELECT);
+		Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_UP); CHECK(!hit(DIK_M) && !hit(DIK_O));
+	} else return 2;
+	return 0;
+}
+'''
+
+CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick', 'eva_pages')
+
+
+class VitaMenuPointerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix='renegade-menu-pointer-')
+        folder = Path(cls.temporary.name) / 'platform'
+        developer = Path(cls.temporary.name) / 'developer'
+        folder.mkdir()
+        developer.mkdir()
+        shutil.copy(ROOT / 'port/developer/campaign_pilot.h', developer)
+        for name, text in STUBS.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        for name in REAL_HEADERS:
+            shutil.copy(PLATFORM / name, folder / name)
+        shutil.copy(ROOT / 'staging/combat/directinput.h', folder / 'directinput.h')
+        shutil.copy(SOURCE, folder / 'renegade_directinput.cpp')
+        dik = (ROOT / 'port/compatibility/include/dinput.h').read_text()
+        keys = [line for line in dik.splitlines() if line.startswith('#define DIK_')]
+        win32 = (ROOT / 'port/compatibility/include/win32_compat.h').read_text()
+        keys += [line for line in win32.splitlines() if line.startswith('#define VK_')]
+        (folder / 'dinput.h').write_text('#pragma once\ntypedef unsigned char BYTE;\n'
+            'extern BYTE RenegadeVitaWWUIKeyState[256];\n' + '\n'.join(keys) + '\n')
+        (folder / 'harness.cpp').write_text(HARNESS)
+        cls.binary = folder / 'pointer'
+        subprocess.run(['g++', '-std=gnu++17', '-g', '-fsanitize=address,undefined', '-D__vita__',
+            '-DRENEGADE_VITA_PORT=1', '-DRENEGADE_A4_ORIGINAL_FRONTEND=1', '-DRENEGADE_VITA_M00_DEMO=0',
+            '-DRENEGADE_VITA_FRONTEND_SINGLEPLAYER=1',
+            '-I', str(folder), str(folder / 'harness.cpp'), str(folder / 'renegade_directinput.cpp'),
+            '-o', str(cls.binary)], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temporary.cleanup()
+
+    def test_menu_pointer(self):
+        for case in CASES:
+            with self.subTest(case=case):
+                result = subprocess.run([str(self.binary), case], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,50 @@
+--- a/wwphys/pscene_projectors.cpp
++++ b/wwphys/pscene_projectors.cpp
+@@ -864,7 +864,13 @@
+ 	*/
+ 	if (tex_proj->Is_Affect_Static_Objects_Enabled()) {
+ 		StaticCullingSystem->Reset_Collection();
++#if defined(RENEGADE_VITA_PORT)
++		// Three of four objects near the projector are out of view; the exact
++		// test of the bounds waits until that is known.
++		StaticCullingSystem->Collect_Objects_Near(tex_proj->Get_Bounding_Volume());
++#else
+ 		StaticCullingSystem->Collect_Objects(tex_proj->Get_Bounding_Volume());
++#endif
+ 
+ 		StaticPhysClass * static_obj = (StaticPhysClass *)StaticCullingSystem->Get_First_Collected_Object();
+ 		while (static_obj) {
+@@ -876,7 +882,12 @@
+ 			if (VisibleStaticObjectList.Contains(static_obj) || VisibleWSMeshList.Is_In_List(static_obj)) {
+ 
+ 				// check if our volume actually intersects the mesh!
++#if defined(RENEGADE_VITA_PORT)
++				if (CollisionMath::Intersection_Test(tex_proj->Get_Bounding_Volume(),static_obj->Get_Cull_Box()) &&
++						static_obj->Intersects(tex_proj->Get_Bounding_Volume())) {
++#else
+ 				if (static_obj->Intersects(tex_proj->Get_Bounding_Volume())) {
++#endif
+ 					static_obj->Add_Effect_To_Me(effect);
+ #if defined(RENEGADE_VITA_PORT)
+ 					++g_renegade_vita_shadow_statistics.receivers;
+--- a/wwphys/staticphys.h
++++ b/wwphys/staticphys.h
+@@ -265,6 +265,18 @@
+ 
+ inline bool StaticPhysClass::Intersects(const OBBoxClass & obbox)
+ {
++#if defined(RENEGADE_VITA_PORT)
++	/*
++	** A sweep that does not move starts bad exactly when one of the triangles meets the box, and that
++	** is what the test without a sweep asks, up to the first triangle. Objects made of several parts
++	** may contain boxes, which the two treat differently; they keep the sweep.
++	*/
++	WWASSERT(Model);
++	if (Model->Class_ID() == RenderObjClass::CLASSID_MESH) {
++		OBBoxIntersectionTestClass test(obbox,1);
++		return Model->Intersect_OBBox(test);
++	}
++#endif
+ 	CastResultStruct result;
+ 	PhysOBBoxCollisionTestClass boxtest(	obbox,
+ 														Vector3(0,0,0),

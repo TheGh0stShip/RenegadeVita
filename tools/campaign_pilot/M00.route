@@ -1,0 +1,119 @@
+# M00, the tutorial, derived from Mission00.cpp and mission00.h.
+# The numbers are zone and object IDs of the original level.
+# Obstacle course: the first gates open when Logan has finished his welcome.
+keys-not 1 # the green card is a lesson
+wait value=30
+goto 400014 # first part of the course
+goto 400015 # ladder and jump lesson
+goto 300001 # on the first crate, up the ladder
+jump -53.9 -11.5 2.6 limit=15 # opposite crate
+goto 400016 # objectives lesson
+use 400006 limit=60 # guard at the last gate
+goto 400017 # outside the course
+goto 400018 # key card lesson
+goto Level_01_Keycard value=0.4 # green key card
+# Advanced Guard Tower: Sydney is one lift down.
+at -12.3 17.8 0 value=0.8 # lift
+ride -9.8 limit=60
+goto 400020 # Sydney
+unaided # she shows damage and the two power-ups
+wait value=60 limit=400 # takes both power-ups by itself, then the radar lesson
+aided
+at -12.3 20.6 -9.8 value=0.4 # where the lift is called
+wait value=3
+jump -12.3 17.8 -9.8 value=0.8 limit=20 # lift
+ride 0 limit=60
+goto 400005 value=3 # Logan
+# Infantry Barracks: the gunner's range, one weapon after the other.
+goto 400021
+goto 400026 # gunner, pistol
+until-present MTU_Range_Target limit=120
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # sniper rifle
+until-present MTU_Range_Target limit=60
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # automatic rifle
+until-present MTU_Range_Target limit=60
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # rocket launcher
+until-present MTU_Range_Target limit=60
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # C4
+until-present MTU_Range_Target limit=60
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # ion cannon beacon
+until-present MTU_Range_Target limit=60
+until-gone MTU_Range_Target limit=240
+at -26 79 1 value=1.5
+goto 400026 # end of the range
+goto 400005 value=3 # Logan
+# Weapons Factory: both vehicles.
+goto 400028
+goto 400031 # Hotwire
+until-present GDI_Humm-vee_Player limit=120
+at -2.3 -40.7 0 # out by the side door
+at 2.7 -45.4 0
+at -11 -44 0 value=3
+board GDI_Humm-vee_Player
+goto 400033 # checkpoint 1
+goto 400034 # checkpoint 2
+goto 400035 # checkpoint 3
+goto 400036 # checkpoint 4
+at -10.5 -31 0 value=8 # back at the factory
+exit
+at -11 -44 0 value=3
+at 2.7 -45.4 0 # in by the side door
+at -2.3 -40.7 0
+goto 400031 # Hotwire
+until-present GDI_Medium_Tank_Player limit=120
+at -2.3 -40.7 0 # out by the side door
+at 2.7 -45.4 0
+at -11 -44 0 value=3
+board GDI_Medium_Tank_Player
+goto 400005 value=15 # Logan at the refinery
+exit
+goto 400005 value=2
+# Tiberium Refinery and Power Plant
+at 21.8 33 0 value=2
+at 19.2 29 0 value=1 # the door of the refinery looks north
+at 19.2 26.8 0 value=0.6
+wait value=1
+at 19.2 20.5 0 value=1
+goto 400037
+goto 400038 # lift
+at 23.7 11.6 0 value=0.4 # where the lift is called
+wait value=3
+jump 26.8 11.6 0 value=0.8 limit=20
+ride -9.6 limit=60
+goto 400039 # Mobius
+wait value=60
+at 23.9 11.6 -9.8 value=0.4
+wait value=3
+jump 26.8 11.6 -9.8 value=0.8 limit=20 # lift
+ride 0 limit=60
+at 22.5 11.6 0
+goto 400005 value=2 # Logan
+goto 400040
+goto 400041 # lift
+at -43.8 19.8 2 value=0.4 # where the lift is called
+wait value=3
+jump -40.7 19.8 2 value=0.8 limit=20
+ride -7.8 limit=60
+goto 400042 # Petrova
+wait value=60
+at -43.6 19.8 -8 value=0.4
+wait value=3
+jump -40.7 19.8 -8 value=0.8 limit=20 # lift
+ride 2 limit=60
+at -45 19.8 2
+goto 400005 value=1.2 # Logan, starts the last part
+# Attack on the base: two officers. They come after the barracks fell.
+until-present Nod_Minigunner_1Off limit=400
+kill Nod_Minigunner_1Off limit=300
+kill Nod_Minigunner_1Off limit=300
+until-objective-done 6 limit=300

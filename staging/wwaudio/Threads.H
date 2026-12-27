@@ -75,6 +75,9 @@ class WWAudioThreadsClass
 		static void			Add_Delayed_Release_Object (RefCountClass *object, DWORD delay = 2000);
 		static void			Flush_Delayed_Release_Objects (void);
 
+		// Releases what has waited long enough. Call from the game thread.
+		static void			Release_Expired_Objects (void);
+
 	private:
 
 		//////////////////////////////////////////////////////////////////////

@@ -157,6 +157,17 @@ class SoundSceneClass
 		void						Set_Batch_Mode (bool batch_mode)	{ m_IsBatchMode = batch_mode; }
 
 		//////////////////////////////////////////////////////////////////////
+		//	Preparation
+		//////////////////////////////////////////////////////////////////////		
+
+		//	Data in memory of the sounds that reach a listener at 'position',
+		// Single-shot logical sounds that listeners are still being told about
+		LOGICAL_SOUND_LIST *	Peek_Single_Shot_Logical_Sounds (void)	{ return &m_SingleShotLogicalSounds; }
+
+		// each buffer once. Returns how many entries of 'list' are filled.
+		int						Collect_Audible_Buffers (const Vector3 &position, SoundBufferClass **list, int max_count);
+
+		//////////////////////////////////////////////////////////////////////
 		//	Debugging
 		//////////////////////////////////////////////////////////////////////		
 		bool						Is_Sound_In_Scene (AudibleSoundClass *sound_obj, bool all = true);

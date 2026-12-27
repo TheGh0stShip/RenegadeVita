@@ -100,6 +100,7 @@ public:
 	static	void				Enable_Script_Creation( bool enable ) { EnableScriptCreation = enable; }
 	static	bool				Is_Provider_Active( void ) { return ScriptCreateFunct != NULL && ScriptDestroyFunct != NULL; }
 	static	int				Get_Active_Script_Count( void ) { return ActiveScriptList.Count(); }
+	static	ScriptClass	*	Peek_Active_Script( int index ) { return ActiveScriptList[index]; }
 
 private:
 	static void Load_Scripts(const char * dll_filename);

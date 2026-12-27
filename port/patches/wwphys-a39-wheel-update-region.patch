@@ -1,0 +1,42 @@
+--- a/ww3d2/coltest.h
++++ b/ww3d2/coltest.h
+@@ -121,14 +121,15 @@
+ //
+ /////////////////////////////////////////////////////////////////////////////////////////////////////////////
+ /*
+-** Ways to end a ray cast early that give the same answer. They are chosen once at the start,
++** Shorter ways through the ray casts that give the same answer. They are chosen once at the start,
+ ** see port/platform/renegade_ray_options.h.
+ */
+ enum
+ {
+ 	RAY_OPTION_SIGHT_ENDS	= 0x01,		// a sight check is settled by a wall in front of its target
+ 	RAY_OPTION_LAMP_ENDS		= 0x02,		// a lamp is covered by the first thing in front of it
+-	RAY_OPTIONS_ALL			= 0x03,
++	RAY_OPTION_WHEEL_RAYS	= 0x04,		// a wheel update collects no region, its rays never use one
++	RAY_OPTIONS_ALL			= 0x07,
+ };
+ extern unsigned int g_renegade_ray_options;
+ 
+--- a/wwphys/vehiclephys.cpp
++++ b/wwphys/vehiclephys.cpp
+@@ -47,6 +47,7 @@
+ #include "pscene.h"
+ #include "wwprofile.h"
+ #include "vehicledazzle.h"
++#include "coltest.h"
+ 
+ // Vehicles will sit rolled over for this long before exploding!
+ const float		EXPIRE_SECONDS								= 4.0f;
+@@ -151,7 +152,10 @@
+ 	/*
+ 	** update the wheels graphically
+ 	*/
+-	Set_Stationary_Collision_Region();
++	if (!(g_renegade_ray_options & RAY_OPTION_WHEEL_RAYS)) {
++		// Only the spring rays below could use the region, and they search the whole scene.
++		Set_Stationary_Collision_Region();
++	}
+ 	Inc_Ignore_Counter();
+ 
+ 	for (int i=0; i<Wheels.Length(); i++) {

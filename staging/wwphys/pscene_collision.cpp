@@ -165,6 +165,9 @@ bool PhysicsSceneClass::Cast_Ray(PhysRayCollisionTestClass & raytest,bool use_co
 	** Check against physical objects in our vicinity
 	*/
 	bool res = false;
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RenegadeRayProfile ray_profile(__builtin_return_address(0));
+#endif
 
 	if (use_collision_region) {
 
@@ -190,6 +193,9 @@ bool PhysicsSceneClass::Cast_Ray(PhysRayCollisionTestClass & raytest,bool use_co
 			res |= StaticCullingSystem->Cast_Ray(raytest);
 			if (raytest.Result->StartBad) return true;
 		}
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		ray_profile.Moving_Objects();
+#endif
 		
 		if (raytest.CheckDynamicObjs) {
 			res |= DynamicCullingSystem->Cast_Ray(raytest);

@@ -71,6 +71,9 @@ public:
 #if defined(RENEGADE_VITA_PORT)
 	static bool Last_Save_Write_Succeeded(void) { return LastSaveWriteSucceeded; }
 	static bool LastSaveWriteSucceeded;
+	// False only for a save whose content no longer matches its own checksum.
+	// Saves of earlier versions carry none and are left to the loader.
+	static bool Is_Intact( const char * filename );
 #endif
 	static void	Load_Game( const char * filename );
 	static void	Pre_Load_Game( const char * filename, StringClass &filename_to_load, StringClass &lsd_filename );

@@ -52,6 +52,9 @@ float			 		HUDInfo::ActionStatusValue		= 0;
 bool					HUDInfo::IsHUDHelpTextDirty	= true;
 WideStringClass	HUDInfo::HUDHelpText;
 Vector3				HUDInfo::HUDHelpTextColor (1.0F, 1.0F, 1.0F);
+#if defined(RENEGADE_VITA_PORT)
+float					HUDInfo::HUDHelpTextDisplayTime = 2.0F;
+#endif
 bool					HUDInfo::IsMCT	 = false;
 
 

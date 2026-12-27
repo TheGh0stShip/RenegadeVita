@@ -1,0 +1,13 @@
+--- a/combat/combat.cpp
++++ b/combat/combat.cpp
+@@ -511,6 +511,10 @@
+ 
+ bool	CombatManager::Is_Load_Level_Complete( void )
+ {
++#if defined(__vita__)
++	// The load has run inside Load_Level_Threaded: nothing is left to wait for.
++	if (thread.Is_Running() == false) return true;
++#endif
+ 	ThreadClass::Sleep_Ms(50);
+ 	return (thread.Is_Running() == false);
+ }

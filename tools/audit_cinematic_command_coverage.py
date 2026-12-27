@@ -24,7 +24,7 @@ from tools.audit_cinematic_slots import ASCII_SPACE, integer, runtime_parameters
 from tools.renegade_cinematic_dependency_scan import MixArchive
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA = Path('/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/retail/Data')
+DEFAULT_DATA = Path(__file__).resolve().parents[1] / 'retail-pc/Data'
 DEFAULT_UPSTREAM = ROOT / 'upstream/CnC_Renegade'
 CAMPAIGN = ['M01.mix', 'M02.mix', 'M03.mix', 'M04.mix', 'M05.mix', 'M06.mix', 'M07.mix',
             'M08.mix', 'M09.mix', 'M10.mix', 'M11.mix', 'M13.mix']

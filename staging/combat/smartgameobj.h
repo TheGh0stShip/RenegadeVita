@@ -219,6 +219,13 @@ public:
 	static	float	Get_Global_Sight_Range_Scale( void )			{ return GlobalSightRangeScale; }
 	static	void	Set_Global_Sight_Range_Scale( float scale )	{ GlobalSightRangeScale = scale; }
 
+	// Logical sounds are handed to a few listeners per frame. These keep the
+	// unfinished deliveries, and who is still owed one, across a saved game.
+	static	bool	Save_Logical_Sounds( ChunkSaveClass & csave, uint32 chunk_id );
+	static	bool	Load_Logical_Sounds( ChunkLoadClass & cload );
+	static	void	Prepare_Logical_Sound_Load( void );
+	static	void	Restore_Logical_Sounds( void );
+
 protected:
 
 	ControlClass			Control;
@@ -247,6 +254,7 @@ private:
 	friend void A35_Arm_Listener_Checkpoints(const char *, const Vector3 &, float, int);
 
 	void Register_Listener(void);
+	void Rejoin_Listener_Queue(void);
 
 	static	float			GlobalSightRangeScale;
 };

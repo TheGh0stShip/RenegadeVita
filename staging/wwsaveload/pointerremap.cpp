@@ -48,6 +48,7 @@ const int POINTER_TABLES_GROWTH_STEP = 4096;
 PointerRemapClass::PointerRemapClass(void)
 {
 	PointerPairTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
+	ExpectTable.Set_Growth_Step(256);
 	PointerRequestTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
 	RefCountRequestTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
 }
@@ -64,13 +65,37 @@ void PointerRemapClass::Reset(void)
 	PointerPairTable.Clear();
 	PointerRequestTable.Clear();
 	RefCountRequestTable.Clear();
+	ExpectTable.Clear();
 }
 
-bool PointerRemapClass::Process(void)
+bool PointerRemapClass::Process(bool loaded, bool player_save)
 {
 	bool remapped = true;
 	if ( PointerPairTable.Count() > 0 ) {
 		qsort(&PointerPairTable[0], PointerPairTable.Count(), sizeof(PointerPairTable[0]), ptr_pair_compare_function);
+	}
+	// A save names every object once, and its pointers lead to the right class.
+	for (int index = 1; player_save && index < PointerPairTable.Count(); index++) {
+		if (PointerPairTable[index].OldPointer == PointerPairTable[index - 1].OldPointer &&
+			PointerPairTable[index].NewPointer != PointerPairTable[index - 1].NewPointer) loaded = false;
+	}
+	for (int index = 0; player_save && index < ExpectTable.Count(); index++) {
+		if (Is_As_Expected(ExpectTable[index])) continue;
+		if (loaded && A30_Vita_Log != NULL) {
+			A30_Vita_Log("A3.9 saveload: pointer leads to the wrong object old=%08X needed=%d\n",
+				(unsigned)(uintptr_t)*ExpectTable[index].Pointer, ExpectTable[index].Needed ? 1 : 0);
+		}
+		// Also a save that is in order can hold the address of an object that is gone,
+		// where another object stands by now. It counts as one that leads nowhere.
+		if (ExpectTable[index].Needed) loaded = false;
+		else *ExpectTable[index].Pointer = NULL;
+	}
+	if (!loaded) {
+		// Damaged data can name an object of another class. What was loaded is
+		// only cleared again now, and that needs no connections.
+		for (int index = 0; index < PointerRequestTable.Count(); index++) *PointerRequestTable[index].PointerToRemap = NULL;
+		for (int index = 0; index < RefCountRequestTable.Count(); index++) *RefCountRequestTable[index].PointerToRemap = NULL;
+		return false;
 	}
 
 	if ( PointerRequestTable.Count() > 0 ) {
@@ -84,6 +109,23 @@ bool PointerRemapClass::Process(void)
 		remapped = Process_Request_Table(RefCountRequestTable,true) && remapped;
 	}
 	return remapped;
+}
+
+bool PointerRemapClass::Is_As_Expected(const PtrExpectStruct & expected) const
+{
+	const void *wanted = *expected.Pointer;
+	int low = 0;
+	for (int high = PointerPairTable.Count(); low < high; ) {
+		const int middle = (low + high) / 2;
+		if (PointerPairTable[middle].OldPointer < wanted) low = middle + 1; else high = middle;
+	}
+	// The first part of an object can have the same address as the object.
+	bool found = false;
+	for (; low < PointerPairTable.Count() && PointerPairTable[low].OldPointer == wanted; low++) {
+		if (expected.Test(PointerPairTable[low].Kind)) return true;
+		found = true;
+	}
+	return !found && !expected.Needed;
 }
 
 bool PointerRemapClass::Process_Request_Table(DynamicVectorClass<PtrRemapStruct> & request_table,bool refcount)
@@ -145,9 +187,18 @@ bool PointerRemapClass::Process_Request_Table(DynamicVectorClass<PtrRemapStruct>
 	return remapped;
 }
 
-void PointerRemapClass::Register_Pointer (void *old_pointer, void *new_pointer)
+void PointerRemapClass::Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind)
 {
-	PointerPairTable.Add(PtrPairStruct(old_pointer,new_pointer));
+	PointerPairTable.Add(PtrPairStruct(old_pointer,new_pointer,kind));
+}
+
+void PointerRemapClass::Expect_Pointer (void **pointer, KindTest test, bool needed)
+{
+	PtrExpectStruct expected;
+	expected.Pointer = pointer;
+	expected.Test = test;
+	expected.Needed = needed;
+	ExpectTable.Add(expected);
 }
 
 #ifdef WWDEBUG

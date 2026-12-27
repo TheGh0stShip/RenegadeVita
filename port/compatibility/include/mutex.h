@@ -4,6 +4,9 @@
 
 #include <assert.h>
 #include <pthread.h>
+#include <unistd.h>
+
+#include "renegade_frame_savings.h"
 
 class MutexClass
 {
@@ -104,12 +107,30 @@ public:
 	friend class LockClass;
 };
 
+/*
+** As in the original engine this is a flag taken with one atomic exchange, not
+** a mutex: every node of every list is allocated and freed under it, about a
+** thousand times a frame in the M13 tank battle. A thread that finds the flag
+** taken tries again for about a microsecond, which is longer than the section
+** lasts, and then sleeps, because the holder may be a thread of lower priority
+** on the same core.
+*/
 class FastCriticalSectionClass
 {
 	pthread_mutex_t Handle;
+	int Flag;
+
+	__attribute__((noinline, cold)) void Wait()
+	{
+		for (unsigned turn = 0; ; ++turn) {
+			if (turn >= 200U) usleep(50);
+			if (__atomic_load_n(&Flag, __ATOMIC_RELAXED) == 0 &&
+				__atomic_exchange_n(&Flag, 1, __ATOMIC_ACQUIRE) == 0) return;
+		}
+	}
 
 public:
-	FastCriticalSectionClass()
+	FastCriticalSectionClass() : Flag(0)
 	{
 		pthread_mutex_init(&Handle, NULL);
 	}
@@ -122,15 +143,18 @@ public:
 	class LockClass
 	{
 		FastCriticalSectionClass &CriticalSection;
+		const bool Atomic;
 	public:
 		explicit LockClass(FastCriticalSectionClass &critical_section)
-			: CriticalSection(critical_section)
+			: CriticalSection(critical_section), Atomic(Renegade_Frame_Saving(RENEGADE_SAVE_LIST_LOCKS))
 		{
-			pthread_mutex_lock(&CriticalSection.Handle);
+			if (!Atomic) pthread_mutex_lock(&CriticalSection.Handle);
+			else if (__atomic_exchange_n(&CriticalSection.Flag, 1, __ATOMIC_ACQUIRE) != 0) CriticalSection.Wait();
 		}
 		~LockClass()
 		{
-			pthread_mutex_unlock(&CriticalSection.Handle);
+			if (!Atomic) pthread_mutex_unlock(&CriticalSection.Handle);
+			else __atomic_store_n(&CriticalSection.Flag, 0, __ATOMIC_RELEASE);
 		}
 	private:
 		LockClass &operator=(const LockClass &);

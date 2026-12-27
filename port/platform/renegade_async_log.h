@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <pthread.h>
 #include <stdint.h>
 #include <string.h>
@@ -18,13 +19,26 @@
 // before a game-thread hang still reach the card. Flush() blocks until every
 // line enqueued before it is written and synced, for orderly exit and fatal
 // paths. If the writer cannot start, the caller falls back to direct writes.
+//
+// Frame hold: with Set_Frame_Hold the writer leaves ordinary lines in memory
+// while Frame_Tick keeps arriving, because each append and sync can make the
+// card stall a later archive read on the game thread. The hold ends when the
+// ticks stop for Frame_Stall_Ms, so a hang or a loading screen is still
+// recorded at the usual cadence.
 class RenegadeAsyncLogRing {
 public:
 	enum { Capacity = 256U * 1024U };
 	// Per-session byte cap on lines accepted into the log. Past the soft cap
 	// only priority lines ([LIFECYCLE], FATAL, crash, Teardown, Overall:) are
 	// accepted, from a reserve. Existing log files are never pruned/rotated.
-	enum { Session_Soft_Cap = 4U * 1024U * 1024U, Session_Reserve = 256U * 1024U };
+	enum { Session_Soft_Cap = 4U * 1024U * 1024U, Session_Reserve = 256U * 1024U,
+		Session_Kept_Share = 384U * 1024U };
+	// A held ring drains at half capacity, leaving room for lines that arrive
+	// during a slow append. Ticks older than Frame_Stall_Ms end the hold.
+	enum : uint32_t { Hold_Pressure = Capacity / 2U, Frame_Stall_Ms = 2000U, Hold_Poll_Ms = 500U };
+
+	// Chooses further lines that pass the cap, see Set_Kept_Lines.
+	typedef bool (*KeptLine)(const char *data, unsigned length);
 
 	// Sink callbacks run only on the writer thread (or inside Flush when the
 	// writer never started). They return false on an unrecoverable failure.
@@ -52,6 +66,18 @@ public:
 		pthread_mutex_lock(&mutex_);
 		soft_cap_ = soft_cap;
 		reserve_ = reserve;
+		pthread_mutex_unlock(&mutex_);
+	}
+	// Lines by which a run is judged afterwards. They pass the cap from a share
+	// of their own, so they cannot use up the reserve of the priority lines.
+	// Unlike those they never cause an early write during play. names goes into
+	// the log, which tells a reader what the rest of it still shows. Before the
+	// first line; without a call only priority lines pass.
+	void Set_Kept_Lines(KeptLine kept, const char *names, uint64_t share = Session_Kept_Share) {
+		pthread_mutex_lock(&mutex_);
+		kept_ = kept;
+		kept_names_ = names;
+		kept_share_ = share;
 		pthread_mutex_unlock(&mutex_);
 	}
 	uint64_t Suppressed() {
@@ -94,6 +120,27 @@ public:
 		return result;
 	}
 
+	// Zero restores the ordinary cadence.
+	void Set_Frame_Hold(uint32_t hold_ms) {
+		pthread_mutex_lock(&mutex_);
+		hold_ms_ = hold_ms;
+		pthread_cond_signal(&data_);
+		pthread_mutex_unlock(&mutex_);
+	}
+	// Once per gameplay frame. No lock and no wakeup.
+	void Frame_Tick() {
+		const uint32_t now = static_cast<uint32_t>(Now_Ms());
+		last_frame_ms_.store(now != 0U ? now : 1U, std::memory_order_relaxed);
+	}
+
+	// True while frames keep ordinary lines in memory.
+	bool Holds_Play() {
+		pthread_mutex_lock(&mutex_);
+		const bool held = Held();
+		pthread_mutex_unlock(&mutex_);
+		return held;
+	}
+
 	// The writer continues even if the simulation hangs. A later checkpoint
 	// can share a sync with an earlier one, without delaying an explicit Flush.
 	bool Request_Sync() {
@@ -118,20 +165,41 @@ public:
 		}
 		if (session_bytes_ + length > soft_cap_) {
 			const bool priority = Is_Priority(data, length);
+			const bool kept = !priority && kept_ != NULL && kept_(data, length);
 			if (!truncated_) {
 				truncated_ = true;
 				static const char marker[] =
 					"[runtime-log] TRUNCATED: session log cap reached; only priority lines follow\n";
 				Append_Locked(marker, sizeof(marker) - 1U);
+				if (kept_ != NULL) {
+					Append_Locked(kKeptNote, sizeof(kKeptNote) - 1U);
+					Append_Locked(kept_names_, static_cast<unsigned>(strlen(kept_names_)));
+					Append_Locked("\n", 1U);
+				}
 			}
-			if (!priority || session_bytes_ + length > soft_cap_ + reserve_) {
+			if (kept && kept_bytes_ + length <= kept_share_) {
+				const uint64_t before = session_bytes_;
+				const bool ok = Append_Locked(data, length);
+				kept_bytes_ += session_bytes_ - before;
+				pthread_mutex_unlock(&mutex_);
+				return ok;
+			}
+			if (kept && !kept_ended_) {
+				kept_ended_ = true;
+				static const char ended[] = "[runtime-log] kept lines end here: their share is used up\n";
+				Append_Locked(ended, sizeof(ended) - 1U);
+			}
+			if (!priority || session_bytes_ - kept_bytes_ + length > soft_cap_ + reserve_) {
 				++suppressed_;
 				pthread_mutex_unlock(&mutex_);
 				// Suppression is a policy outcome, not a failure needing fallback.
 				return true;
 			}
 		}
-		const bool ok = Append_Locked(data, length);
+		// Important lines keep the prompt path while ordinary ones are held.
+		const bool prompt = hold_ms_ != 0U && Is_Priority(data, length);
+		const bool ok = Append_Locked(data, length, prompt);
+		if (ok && prompt) checkpoint_ = enqueued_;
 		pthread_mutex_unlock(&mutex_);
 		return ok;
 	}
@@ -152,13 +220,14 @@ public:
 			pthread_mutex_unlock(&mutex_);
 			return;
 		}
-		if (target > flush_target_) flush_target_ = target;
+		if (flush_target_ < target) flush_target_ = target;
 		pthread_cond_signal(&data_);
 		while (running_ && synced_ < target) pthread_cond_wait(&drained_, &mutex_);
 		pthread_mutex_unlock(&mutex_);
 	}
 
 private:
+	static constexpr char kKeptNote[] = "[runtime-log] kept after the cap: ";
 	static bool Contains(const char *data, unsigned length, const char *needle) {
 		const unsigned n = static_cast<unsigned>(strlen(needle));
 		for (unsigned i = 0U; i + n <= length; ++i)
@@ -171,9 +240,9 @@ private:
 			Contains(data, length, "Overall:");
 	}
 	// Caller holds mutex_. Copies into the ring without blocking.
-	bool Append_Locked(const char *data, unsigned length) {
+	bool Append_Locked(const char *data, unsigned length, bool wake = false) {
 		const uint64_t used = enqueued_ - written_;
-		if (length > Capacity || used + length > Capacity) {
+		if (Capacity < length || used + length > Capacity) {
 			++dropped_;
 			return false;
 		}
@@ -181,9 +250,11 @@ private:
 		const uint32_t start = static_cast<uint32_t>(enqueued_ % Capacity);
 		const uint32_t first = length < Capacity - start ? length : Capacity - start;
 		memcpy(ring_ + start, data, first);
-		if (first < length) memcpy(ring_, data + first, length - first);
+		if (length > first) memcpy(ring_, data + first, length - first);
 		enqueued_ += length;
-		pthread_cond_signal(&data_);
+		// A holding writer polls the clock itself. Waking it for every line
+		// would only cost the game thread a kernel call.
+		if (wake || !holding_ || used + length >= Hold_Pressure) pthread_cond_signal(&data_);
 		return true;
 	}
 
@@ -193,14 +264,14 @@ public:
 	// immediately when a Flush() is waiting.
 	void Run(uint32_t sync_interval_ms, uint32_t batch_ms = 0U) {
 		uint64_t last_sync_ms = Now_Ms();
-		uint64_t deadline = 0;
+		uint64_t pending_since = 0, urgent = 0;
 		pthread_mutex_lock(&mutex_);
 		while (!stop_) {
 			// Producers may keep the ring nonempty indefinitely. Check durability
 			// before draining another span, not only after the ring becomes empty.
 			if (synced_ < written_ &&
-				(flush_target_ > synced_ || (checkpoint_ > synced_ && checkpoint_ <= written_) ||
-				 Now_Ms() - last_sync_ms >= sync_interval_ms)) {
+				(synced_ < flush_target_ || (synced_ < checkpoint_ && checkpoint_ <= written_) ||
+				 Now_Ms() - last_sync_ms >= Held_Or(sync_interval_ms))) {
 				if (!Sync_Locked(last_sync_ms)) break;
 				continue;
 			}
@@ -221,26 +292,35 @@ public:
 				// [written_, enqueued_) is never overwritten before written_
 				// advances, so the contiguous span is written without a copy.
 				const uint64_t available = enqueued_ - written_;
-				// Never restart the deadline when another producer wakes us.
+				// Never restart the batch when another producer wakes us.
 				// Drain promptly under pressure, on Flush or before a sync.
-				if (batch_ms && available < 16384U && flush_target_ <= synced_) {
+				const bool held = Held();
+				const uint32_t batch = held ? hold_ms_ : batch_ms;
+				if (batch && available < (held ? Hold_Pressure : 16384U) &&
+					flush_target_ <= synced_) {
 					const uint64_t now = Now_Ms();
-					if (!deadline) {
-						deadline = now + batch_ms;
-						if (deadline > last_sync_ms + sync_interval_ms)
-							deadline = last_sync_ms + sync_interval_ms;
-						if (deadline > now) ++batches_;
-					}
+					const bool started = pending_since != 0U;
+					if (!started) pending_since = now;
+					uint64_t deadline = pending_since + batch;
+					const uint64_t sync_due = last_sync_ms + (held ? hold_ms_ : sync_interval_ms);
+					if (deadline > sync_due) deadline = sync_due;
+					if (!started && now < deadline) ++batches_;
 					// Keep explicit phase requests on the original short batch
 					// even when they arrive during a longer background batch.
-					if (checkpoint_ > synced_ && deadline > now + 64U)
-						deadline = now + 64U;
+					if (checkpoint_ > synced_) {
+						if (!urgent) urgent = now + 64U;
+						if (deadline > urgent) deadline = urgent;
+					}
 					if (now < deadline) {
-						Timed_Wait(static_cast<uint32_t>(deadline - now));
+						uint64_t wait = deadline - now;
+						if (held && Hold_Poll_Ms < wait) wait = Hold_Poll_Ms;
+						holding_ = held;
+						Timed_Wait(static_cast<uint32_t>(wait));
+						holding_ = false;
 						continue;
 					}
 				}
-				deadline = 0;
+				pending_since = urgent = 0;
 				const uint32_t start = static_cast<uint32_t>(written_ % Capacity);
 				uint32_t length = available < Capacity - start ?
 					static_cast<uint32_t>(available) : Capacity - start;
@@ -257,10 +337,13 @@ public:
 				continue;
 			}
 			if (synced_ < written_) {
-				const bool flush_waiting = flush_target_ > synced_;
+				const bool flush_waiting = synced_ < flush_target_;
 				const uint64_t now = Now_Ms();
-				if (!flush_waiting && now - last_sync_ms < sync_interval_ms) {
-					Timed_Wait(static_cast<uint32_t>(sync_interval_ms - (now - last_sync_ms)));
+				const uint32_t interval = Held_Or(sync_interval_ms);
+				if (!flush_waiting && now - last_sync_ms < interval) {
+					uint64_t wait = interval - (now - last_sync_ms);
+					if (interval != sync_interval_ms && wait > Hold_Poll_Ms) wait = Hold_Poll_Ms;
+					Timed_Wait(static_cast<uint32_t>(wait));
 					continue;
 				}
 				if (!Sync_Locked(last_sync_ms)) break;
@@ -288,6 +371,14 @@ public:
 	}
 
 private:
+	// Caller holds mutex_.
+	bool Held() const {
+		const uint32_t tick = last_frame_ms_.load(std::memory_order_relaxed);
+		return hold_ms_ != 0U && tick != 0U &&
+			static_cast<uint32_t>(Now_Ms()) - tick < Frame_Stall_Ms;
+	}
+	uint32_t Held_Or(uint32_t interval_ms) const { return Held() ? hold_ms_ : interval_ms; }
+
 	// Called with mutex_ held. Only the writer advances written_.
 	bool Sync_Locked(uint64_t &last_sync_ms) {
 		const uint64_t target = written_;
@@ -362,9 +453,16 @@ private:
 	uint64_t dropped_reported_;
 	uint64_t session_bytes_;
 	uint64_t soft_cap_;
+	KeptLine kept_ = NULL;
+	const char *kept_names_ = "";
+	uint64_t kept_share_ = 0U, kept_bytes_ = 0U;
+	bool kept_ended_ = false;
 	uint64_t reserve_;
 	uint64_t suppressed_;
 	uint64_t suppressed_reported_;
+	uint32_t hold_ms_ = 0;
+	std::atomic<uint32_t> last_frame_ms_{0};
+	bool holding_ = false;
 	bool truncated_;
 	bool stop_;
 	bool running_;
@@ -378,4 +476,10 @@ bool Renegade_Runtime_Log_Enqueue(const char *line, unsigned length);
 // Blocks until every enqueued line is on the card. No-op without a writer.
 void Renegade_Runtime_Log_Flush();
 bool Renegade_Runtime_Log_Request_Sync();
+// Holds ordinary lines in memory while gameplay frames tick (0 disables).
+void Renegade_Runtime_Log_Set_Frame_Hold(uint32_t hold_ms);
+void Renegade_Runtime_Log_Frame_Tick();
 RenegadeAsyncLogRing::Statistics Renegade_Runtime_Log_Statistics();
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,75 @@
+--- a/commando/dlgcncreference.cpp
++++ b/commando/dlgcncreference.cpp
+@@ -120,10 +120,14 @@
+ 	//
+ 	//	The scores are on the button that cycles the objectives of a mission.
+ 	//
+-	dialog->Set_Dlg_Item_Text (IDC_KEY_NAME_04, Renegade_Vita_Function_Label (INPUT_FUNCTION_CYCLE_POG));
++	static const int KEY_FUNCTIONS[6] = {
++		INPUT_FUNCTION_TEAM_INFO_TOGGLE, INPUT_FUNCTION_BATTLE_INFO_TOGGLE, INPUT_FUNCTION_ACTION,
++		INPUT_FUNCTION_CYCLE_POG, INPUT_FUNCTION_BEGIN_PUBLIC_MESSAGE, INPUT_FUNCTION_BEGIN_TEAM_MESSAGE
++	};
+ 
+ 	for (int index = 0; index < 6; index ++) {
+ 		DialogControlClass *key = dialog->Get_Dlg_Item (KEY_IDS[index]);
++		key->Set_Text (Renegade_Vita_Function_Label (KEY_FUNCTIONS[index]));
+ 		const float middle = 187.0F + index * 41.6F;
+ 		const RectClass area (500 * x_scale, (middle - 18) * y_scale, 600 * x_scale, (middle + 18) * y_scale);
+ 		dialog->Add_Control (new RenegadeVitaPadCapCtrl (area, key->Get_Text (), false));
+--- a/commando/dlghelpscreen.cpp
++++ b/commando/dlghelpscreen.cpp
+@@ -58,6 +58,8 @@
+ #include "dialogtext.h"
+ #include "translatedb.h"
+ #include "renegade_vita_help_screen.h"
++#include "renegade_vita_text.h"
++#include "wwstring.h"
+ #endif
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -118,6 +120,27 @@
+ 	return ;
+ }
+ 
++// The table names the default buttons; the page shows the ones that are
++// assigned now. A line may start with the mark of its text style, like %s.
++static void
++Set_Pad_Text (DialogControlClass *control, const WCHAR *text)
++{
++	WideStringClass shown;
++	StringClass sentence;
++	const bool style = text[0] == L'%' && text[1] != 0;
++	WideStringClass (style ? text + 2 : text).Convert_To (sentence);
++	Renegade_Vita_Name_Buttons (sentence, shown);
++	if (style) {
++		WideStringClass marked;
++		marked += text[0];
++		marked += text[1];
++		marked += (const WCHAR *)shown;
++		shown = marked;
++	}
++	control->Set_Text (shown);
++	return ;
++}
++
+ static void
+ Show_Pad_Controls (DialogBaseClass *dialog)
+ {
+@@ -125,7 +148,7 @@
+ 
+ 	for (unsigned index = 0; index < RENEGADE_VITA_HELP_KEY_COUNT; index ++) {
+ 		const RenegadeVitaHelpKey &key = Renegade_Vita_Help_Keys[index];
+-		dialog->Set_Dlg_Item_Text (key.control_id, pstv ? key.pstv : key.vita);
++		Set_Pad_Text (dialog->Get_Dlg_Item (key.control_id), pstv ? key.pstv : key.vita);
+ 		if (key.box.width != 0) {
+ 			Place_Text (dialog, dialog->Get_Dlg_Item (key.control_id), key.box);
+ 		}
+@@ -147,7 +170,7 @@
+ 	for (unsigned index = 0; index < RENEGADE_VITA_HELP_LINE_COUNT; index ++) {
+ 		const RenegadeVitaHelpLine &line = Renegade_Vita_Help_Lines[index];
+ 		HelpLineClass *text = new HelpLineClass;
+-		text->Set_Text (pstv ? line.pstv : line.vita);
++		Set_Pad_Text (text, pstv ? line.pstv : line.vita);
+ 		text->Set_Style (WS_VISIBLE | SS_LEFTNOWORDWRAP);
+ 		text->Set_ID (HELP_STATIC_ID);
+ 		Place_Text (dialog, text, line.box);

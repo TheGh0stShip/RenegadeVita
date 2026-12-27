@@ -52,21 +52,55 @@ int main()
 	if (children.size()!=38) return 7;
 	for (int i=0;i<36;++i) if (children[i]!=i) return 8;
 	if (children[36]!=37 || children[37]!=36) return 9;
-	for (unsigned n=1; n<=257; ++n) {
-		std::vector<unsigned> faces(n);
+	// Large movers use the same rule as small ones.
+	for (unsigned n=1; n<=1200; n+=n<=300?1:97) {
+		std::vector<unsigned> faces(n), scratch(n);
 		for (unsigned i=0; i<n; ++i) faces[i]=n-i-1;
 		const auto original=faces;
-		if (Group_Mixed_Faces(faces.data(),n,[](unsigned i) {
+		const auto one_state=[](unsigned) { return 0; };
+		if (Group_Mixed_Faces(faces.data(),scratch.data(),n,[](unsigned i) {
 			return i==0 ? KeepOrder : i%2 ? SolidFace : BlendedFace;
-		}) || faces!=original) return 10;
+		},one_state) || faces!=original) return 10;
+		const auto odd_solid=[](unsigned i) { return i%2 ? SolidFace : BlendedFace; };
 		auto expected=original;
-		if (n<=256) std::stable_partition(expected.begin(),expected.end(),
+		std::stable_partition(expected.begin(),expected.end(),
 			[](unsigned i) { return i%2!=0; });
-		bool grouped=Group_Mixed_Faces(faces.data(),n,[](unsigned i) {
-			return i%2 ? SolidFace : BlendedFace;
-		});
-		if (grouped!=(n>1 && n<=256) || faces!=expected) return 11;
+		bool grouped=Group_Mixed_Faces(faces.data(),scratch.data(),n,odd_solid,one_state);
+		if (grouped!=(n>1) || (n>1 && faces!=expected)) return 11;
+		// More solid states than the table holds: depth order is kept.
+		faces=original;
+		grouped=Group_Mixed_Faces(faces.data(),scratch.data(),n,odd_solid,
+			[](unsigned i) { return i; });
+		if (n>2*MixedStateLimit+2 && (!grouped || faces!=expected)) return 12;
+		// Two solid textures alternating in depth order become two runs, in
+		// an order that does not depend on the view. Glass keeps its order.
+		const auto solid=[](unsigned i) { return i%8==7 ? BlendedFace : SolidFace; };
+		const auto texture=[](unsigned i) { return i/3%2; };
+		for (unsigned view=0; view<2; ++view) {
+			faces=original;
+			if (view) std::reverse(faces.begin(),faces.end());
+			const auto depth=faces;
+			grouped=Group_Mixed_Faces(faces.data(),scratch.data(),n,solid,texture);
+			if (grouped!=(n>=8)) return 13;
+			if (!grouped) continue;
+			std::vector<unsigned> wanted;
+			for (unsigned layer=0; layer<3; ++layer) for (unsigned i : depth)
+				if (layer==2 ? solid(i)==BlendedFace : solid(i)==SolidFace && texture(i)==layer)
+					wanted.push_back(i);
+			if (faces!=wanted) return 14;
+			unsigned runs=1;
+			for (unsigned i=1; i<n; ++i) runs += solid(faces[i])!=solid(faces[i-1]) ||
+				(solid(faces[i])==SolidFace && texture(faces[i])!=texture(faces[i-1]));
+			if (runs!=3) return 15;
+		}
 	}
+	// A broken permutation leaves the order alone.
+	unsigned broken[]={0,3,1}, spare[3];
+	if (Group_Mixed_Faces(broken,spare,3U,[](unsigned i) { return i ? SolidFace : BlendedFace; },
+		[](unsigned) { return 0; }) || broken[0]!=0 || broken[1]!=3 || broken[2]!=1) return 16;
+	unsigned repeated[]={0,0,1};
+	if (Group_Mixed_Faces(repeated,spare,3U,[](unsigned i) { return i ? SolidFace : BlendedFace; },
+		[](unsigned) { return 0; }) || repeated[0]!=0 || repeated[1]!=0 || repeated[2]!=1) return 17;
 	// A rotating panel overlaps a frame. The face indices also select
 	// the texture and shader, so return the source face, never a new ID.
 	Matrix4 view = {}, world = {};

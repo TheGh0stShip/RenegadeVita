@@ -46,7 +46,7 @@ bool Parse_Count(const char *value, uint32_t &count)
 	uint64_t parsed = 0U;
 	for (const char *cursor = value; *cursor != 0; ++cursor) {
 		if (!isdigit(static_cast<unsigned char>(*cursor))) return false;
-		parsed = parsed * 10U + static_cast<unsigned>(*cursor - '0');
+		parsed = 10U * parsed + static_cast<unsigned>(*cursor - '0');
 		if (parsed > kMaximumEntries) return false;
 	}
 	count = static_cast<uint32_t>(parsed);
@@ -147,3 +147,6 @@ RenegadeCacheHealth Renegade_Inspect_Mix_Index_Cache(
 	if (valid) Set_Detail(result, "optional cache index is structurally valid");
 	return result;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

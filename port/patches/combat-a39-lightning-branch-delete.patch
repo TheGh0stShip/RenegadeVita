@@ -1,0 +1,11 @@
+--- a/backgroundmgr.cpp
++++ b/backgroundmgr.cpp
+@@ -1682,7 +1682,7 @@
+ 	}
+ 
+ 	if (Branches != NULL) {
+-		delete Branches;
++		delete [] Branches;
+ 	}
+ }
+ 

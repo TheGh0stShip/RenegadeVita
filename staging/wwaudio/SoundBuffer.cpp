@@ -42,6 +42,20 @@
 #include "ffactory.h"
 #include "win.h"
 #include "wwprofile.h"
+#include "renegade_sound_arrivals.h"
+
+// What the header of a sound says, as the sound library reports it.
+static AILSOUNDINFO
+Info_Of (const RenegadeSoundFormat &format)
+{
+	AILSOUNDINFO info = { 0 };
+	info.rate = format.rate;
+	info.channels = format.channels;
+	info.bits = format.bits;
+	info.format = format.type;
+	info.samples = format.samples;
+	return info;
+}
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 #include "renegade_vita_frame_profile.h"
 #endif
@@ -63,6 +77,11 @@ public:
 
 static DynamicVectorClass<FileMappingClass> MappingList;
 
+// Playing time of a sound whose file exists but could not be read. It is the
+// two seconds that dialogue already gives a line without a sound, so whoever
+// waits for the end of this sound continues instead of waiting forever.
+static const unsigned long UNREADABLE_SOUND_MS = 2000;
+
 
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -77,7 +96,8 @@ SoundBufferClass::SoundBufferClass (void)
 	  m_Rate (0),
 	  m_Bits (0),
 	  m_Channels (0),
-	  m_Type (WAVE_FORMAT_IMA_ADPCM)
+	  m_Type (WAVE_FORMAT_IMA_ADPCM),
+	  m_Load (NULL)
 {
 	return ;
 }
@@ -103,7 +123,11 @@ void
 SoundBufferClass::Free_Buffer (void)
 {
 	// Free the buffer's memory
-	if (m_Buffer != NULL) {
+	if (m_Load != NULL) {
+		::Renegade_Sound_Load_Release (m_Load);
+		m_Load = NULL;
+		m_Buffer = NULL;
+	} else if (m_Buffer != NULL) {
 		delete [] m_Buffer;
 		m_Buffer = NULL;
 	}
@@ -135,20 +159,33 @@ SoundBufferClass::Determine_Stats (unsigned char *buffer, unsigned long availabl
 	AILSOUNDINFO info = { 0 };
 	if ((buffer != NULL) && (::AIL_WAV_info_bounded (buffer, available_bytes, &info) != 0)) {
 
-		// Cache this information
-		m_Rate = info.rate;
-		m_Channels = info.channels;
-		m_Bits = info.bits;
-		m_Type = info.format;
+		Set_Stats (info);
+	}
 
-		// Determine how long this sound will play for.
-		if (info.samples != 0 && m_Rate != 0) {
-			m_Duration = (unsigned long)((static_cast<double>(info.samples) *
-				1000.0) / static_cast<double>(m_Rate));
-		} else {
-			float bytes_sec = float((m_Channels * m_Rate * m_Bits) >> 3);
-			m_Duration = (unsigned long)((((float)m_Length) / bytes_sec) * 1000.0F);
-		}
+	return ;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////
+//
+//	Set_Stats
+//
+void
+SoundBufferClass::Set_Stats (const AILSOUNDINFO &info)
+{
+	// Cache this information
+	m_Rate = info.rate;
+	m_Channels = info.channels;
+	m_Bits = info.bits;
+	m_Type = info.format;
+
+	// Determine how long this sound will play for.
+	if (info.samples != 0 && m_Rate != 0) {
+		m_Duration = (unsigned long)((static_cast<double>(info.samples) *
+			1000.0) / static_cast<double>(m_Rate));
+	} else {
+		float bytes_sec = float((m_Channels * m_Rate * m_Bits) >> 3);
+		m_Duration = (unsigned long)((((float)m_Length) / bytes_sec) * 1000.0F);
 	}
 
 	return ;
@@ -210,6 +247,25 @@ bool
 SoundBufferClass::Load_From_File (FileClass &file)
 {
 	WWPROFILE ("SoundBufferClass::Load_From_File");
+
+	// During play the storage must not hold up the game. What the engine needs
+	// now is in the file's header, which is known; the bytes arrive later.
+	char const *archive = NULL;
+	int start = 0;
+	int size = 0;
+	RenegadeSoundFormat format;
+	if (m_Filename != NULL && file.Get_Place (&archive, &start, &size)) {
+		RenegadeSoundLoad *load = ::Renegade_Sound_Load_Begin (m_Filename, archive, start, size, &format);
+		if (load != NULL) {
+			MMSLockClass lock;
+			Free_Buffer ();
+			m_Load = load;
+			m_Buffer = ::Renegade_Sound_Load_Image (load);
+			m_Length = size;
+			Set_Stats (Info_Of (format));
+			return true;
+		}
+	}
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 	RenegadeSoundLoadProfile timing;
 #endif
@@ -242,10 +298,14 @@ SoundBufferClass::Load_From_File (FileClass &file)
 		timing.Mark(RenegadeSoundLoadProfile::Lock);
 #endif
 		Free_Buffer ();
+		m_Load = retval ? ::Renegade_Sound_Load_Adopt (m_Filename, data, length) : NULL;
 		Set_Filename (file.File_Name ());
 		m_Buffer = data;
 		m_Length = retval ? length : 0;
 		Determine_Stats (m_Buffer, m_Length);
+		if (!retval) {
+			m_Duration = UNREADABLE_SOUND_MS;
+		}
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 		timing.Mark(RenegadeSoundLoadProfile::Publish);
 #endif
@@ -381,6 +441,21 @@ StreamSoundBufferClass::Load_From_File (FileClass &file)
 {
 	WWPROFILE ("StreamSoundBufferClass::Load_From_File");
 
+	// The header is known, and the stream's own open reads the file.
+	char const *archive = NULL;
+	int start = 0;
+	int size = 0;
+	RenegadeSoundFormat format;
+	if (m_Filename != NULL && file.Get_Place (&archive, &start, &size) &&
+		::Renegade_Sound_Describe (m_Filename, archive, start, size, &format))
+	{
+		MMSLockClass lock;
+		Free_Buffer ();
+		m_Length = size;
+		Set_Stats (Info_Of (format));
+		return true;
+	}
+
 	// A MIX read can outlast several output buffers. Keep file I/O and
 	// temporary storage private, then publish the complete state under
 	// the original recursive Miles lock.
@@ -397,6 +472,9 @@ StreamSoundBufferClass::Load_From_File (FileClass &file)
 		Set_Filename (file.File_Name ());
 		m_Length = complete ? length : 0;
 		Determine_Stats (complete ? buffer : NULL, complete ? header : 0);
+		if (!complete) {
+			m_Duration = UNREADABLE_SOUND_MS;
+		}
 	}
 
 	// Close the file if necessary

@@ -69,6 +69,13 @@ public:
 	ComboBoxCtrlClass (void);
 	virtual ~ComboBoxCtrlClass (void);
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	RTTI
+	//
+	ComboBoxCtrlClass *	As_ComboBoxCtrlClass (void)	{ return this; }
+#endif
+
 	////////////////////////////////////////////////////////////////
 	//	Public methods
 	////////////////////////////////////////////////////////////////

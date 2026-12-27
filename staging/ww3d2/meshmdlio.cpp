@@ -96,6 +96,91 @@
 #include "osdep/osdep.h"
 #endif
 
+#if defined(__vita__)
+#include "a30_vita_runtime.h"
+#endif
+
+/*
+** Four people meshes in the retail archive have body vertices bound to the root
+** of the skeleton: the exporter writes a vertex that was given no bone that way
+** (max2w3d, meshsave.cpp). The other levels of the first three have the same
+** points on the bone named here; in the fourth it is the whole pelvis. A film
+** that moves the body away from the root drew them out into spikes of hundreds
+** of metres. Each matrix leads from the base pose of S_A_HUMAN into the space of
+** the bone, so the vertices keep their place in the base pose.
+*/
+struct RootBoundSkinStruct
+{
+	const char *	Name;
+	int				PolygonCount;
+	int				VertexCount;
+	int				RootVertexCount;
+	uint16			Bone;
+	float				ToBone[12];
+};
+
+static const RootBoundSkinStruct _RootBoundSkins[] = {
+	{ "C_CIV1_L2.BODY_2", 182, 214, 2, 1, {
+		0.0f, 0.0f, 1.0f, -0.965760887f,
+		1.0f, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f, 0.0f, 3.26056033e-06f } },
+	{ "C_GDI_MGO_L2.C_MGO_LOD_2", 198, 201, 1, 16, {
+		-0.0567536517f, 0.0422290618f, -0.99749483f, 0.959781926f,
+		0.998270983f, 0.017710517f, -0.0560480408f, 0.052636275f,
+		0.0152992912f, -0.998951076f, -0.0431611835f, 0.125887039f } },
+	{ "C_NOD_RAV_L2.BODY_2", 194, 210, 1, 2, {
+		0.000796206481f, 0.0f, 0.999999683f, -1.06270003f,
+		0.999999683f, 0.0f, -0.000796206481f, 0.00102064705f,
+		0.0f, 1.0f, 0.0f, 3.30727062e-06f } },
+	{ "C_NOD_KSMA_L0.OBJECT01T2", 572, 506, 49, 1, {
+		0.0f, 0.0f, 1.0f, -0.965760887f,
+		1.0f, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f, 0.0f, 3.26056033e-06f } },
+};
+
+static int Rebind_Root_Vertices(const char * name,int polygon_count,int vertex_count,
+	uint16 * links,Vector3 * points,Vector3 * normals)
+{
+	if (links == NULL) {
+		return 0;
+	}
+	for (size_t entry = 0; entry < sizeof(_RootBoundSkins) / sizeof(_RootBoundSkins[0]); entry++) {
+		const RootBoundSkinStruct & skin = _RootBoundSkins[entry];
+		if (	skin.PolygonCount != polygon_count || skin.VertexCount != vertex_count ||
+				stricmp(skin.Name,name) != 0) {
+			continue;
+		}
+
+		// Only the complete known pattern: a changed model stays as it is.
+		int found = 0;
+		for (int vi = 0; vi < vertex_count; vi++) {
+			found += (links[vi] == 0);
+		}
+		if (found != skin.RootVertexCount) {
+			return 0;
+		}
+
+		const float * m = skin.ToBone;
+		for (int vi = 0; vi < vertex_count; vi++) {
+			if (links[vi] != 0) {
+				continue;
+			}
+			const Vector3 p = points[vi];
+			const Vector3 n = normals[vi];
+			points[vi].Set(	m[0]*p.X + m[1]*p.Y + m[2]*p.Z + m[3],
+									m[4]*p.X + m[5]*p.Y + m[6]*p.Z + m[7],
+									m[8]*p.X + m[9]*p.Y + m[10]*p.Z + m[11]);
+			normals[vi].Set(	m[0]*n.X + m[1]*n.Y + m[2]*n.Z,
+									m[4]*n.X + m[5]*n.Y + m[6]*n.Z,
+									m[8]*n.X + m[9]*n.Y + m[10]*n.Z);
+			links[vi] = skin.Bone;
+		}
+		return found;
+	}
+	return 0;
+}
+
+
 /**
 ** MeshLoadContextClass
 ** This class is just used as a temporary scratchpad while a mesh is being
@@ -221,6 +306,20 @@ public:
 };
 
 
+/*
+** The cage and the ceiling grate of the Hand of Nod's interior (always.dat, HND_INT_LM005) are
+** marked as having their light map in a second texture, but the file holds only the vertex lit
+** variant. Taken at their word they would load without any material and never be drawn. All
+** other models of the game have what their marks say.
+*/
+static bool Marked_Light_Map_Is_Missing(const W3dMeshHeader3Struct &header)
+{
+	return strnicmp(header.ContainerName, "HND_INT_LM005", W3D_NAME_LEN) == 0 &&
+		(strnicmp(header.MeshName, "HND#ALPH_CAGE", W3D_NAME_LEN) == 0 ||
+		 strnicmp(header.MeshName, "HND#ALPHA_CIL01", W3D_NAME_LEN) == 0);
+}
+
+
 /***********************************************************************************************
  * MeshModelClass::Load_W3D -- Load a mesh from a W3D file                                     *
  *                                                                                             *
@@ -336,7 +435,8 @@ WW3DErrorType MeshModelClass::Load_W3D(ChunkLoadClass & cload)
 		switch (WW3D::Get_Prelit_Mode()) {
 
 			case WW3D::PRELIT_MODE_LIGHTMAP_MULTI_TEXTURE:
-				if (context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) {
+				if ((context->Header.Attributes & W3D_MESH_FLAG_PRELIT_LIGHTMAP_MULTI_TEXTURE) &&
+						!Marked_Light_Map_Is_Missing(context->Header)) {
 					context->PrelitChunkID = W3D_CHUNK_PRELIT_LIGHTMAP_MULTI_TEXTURE;
 					Set_Flag (PRELIT_LIGHTMAP_MULTI_TEXTURE, true);
 					break;
@@ -390,6 +490,22 @@ WW3DErrorType MeshModelClass::Load_W3D(ChunkLoadClass & cload)
 		
 		for (int bi = 0; bi < Get_Vertex_Count(); bi++) {
 			links[bi] += 1;
+		}
+	}
+
+	/*
+	** Give the known stray root vertices of the retail people their bone. A mesh
+	** without bone links must stay without them: they decide how it is drawn.
+	*/
+	if (Get_Flag(SKIN)) {
+		const int rebound = Rebind_Root_Vertices(Get_Name(),Get_Polygon_Count(),Get_Vertex_Count(),
+			get_bone_links(false),Get_Vertex_Array(),get_vert_normals());
+		if (rebound > 0) {
+#if defined(__vita__)
+			A30_Vita_Log("A4 skin: %d root vertices rebound in %s\n",rebound,Get_Name());
+#elif defined(RENEGADE_HOST_ABI_TEST)
+			printf("A4 skin: %d root vertices rebound in %s\n",rebound,Get_Name());
+#endif
 		}
 	}
 

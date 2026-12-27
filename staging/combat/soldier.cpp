@@ -83,6 +83,11 @@
 #include "bones.h"
 #include "dynamicspeechanim.h"
 #include "hudinfo.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_device.h"
+#include "renegade_vita_text.h"
+#include "renegade_vita_tutorial_help.h"
+#endif
 #include "powerup.h"
 #include "diaglog.h"
 #include "vistable.h"
@@ -358,7 +363,7 @@ SoldierGameObj::SoldierGameObj() :
 SoldierGameObj::~SoldierGameObj()
 {
 	if ( HealingEffect != NULL ) {
-		Peek_Human_Phys()->Remove_Effect_From_Me( HealingEffect );
+		if (Peek_Physical_Object() != NULL) Peek_Human_Phys()->Remove_Effect_From_Me( HealingEffect );
 		REF_PTR_RELEASE( HealingEffect );
 	}
 
@@ -376,13 +381,13 @@ SoldierGameObj::~SoldierGameObj()
 	Set_Weapon_Model( NULL );
 
 	if ( BackWeaponRenderModel != NULL ) {
-		Peek_Model()->Remove_Sub_Object(BackWeaponRenderModel);
+		if (Peek_Model() != NULL) Peek_Model()->Remove_Sub_Object(BackWeaponRenderModel);
 		BackWeaponRenderModel->Release_Ref();
 		BackWeaponRenderModel = NULL;
 	}
 
 	if ( BackFlagRenderModel != NULL ) {
-		Peek_Model()->Remove_Sub_Object(BackFlagRenderModel);
+		if (Peek_Model() != NULL) Peek_Model()->Remove_Sub_Object(BackFlagRenderModel);
 		BackFlagRenderModel->Release_Ref();
 		BackFlagRenderModel = NULL;
 	}
@@ -627,7 +632,8 @@ enum	{
 	MICROCHUNKID_WEAPON_MODEL,
 	MICROCHUNKID_SPECIAL_DAMAGE_MODE, 
 	MICROCHUNKID_SPECIAL_DAMAGE_TIMER,
-	MICROCHUNKID_IS_USING_GHOST_COLLISION
+	MICROCHUNKID_IS_USING_GHOST_COLLISION,
+	MICROCHUNKID_IS_VISIBLE
 };
 
 //------------------------------------------------------------------------------------
@@ -656,9 +662,7 @@ bool	SoldierGameObj::Save( ChunkSaveClass & csave )
 			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_VEHICLE, Vehicle );
 		}
 		csave.Begin_Micro_Chunk( MICROCHUNKID_ANIMATION_NAME );
-		char anim_string[80];
-		strcpy( anim_string, AnimationName );
-		csave.Write( anim_string, strlen( anim_string ) + 1);
+		csave.Write( AnimationName.Peek_Buffer(), strlen( AnimationName ) + 1);
 		csave.End_Micro_Chunk();
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_INNATE_ENABLE_BITS, InnateEnableBits );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_INNATE_OBSERVER_PTR, InnateObserver );		
@@ -674,6 +678,7 @@ bool	SoldierGameObj::Save( ChunkSaveClass & csave )
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_AI_STATE, AIState );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_WEAPON_MODEL, WeaponRenderModel );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_USING_GHOST_COLLISION, IsUsingGhostCollision );
+		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_VISIBLE, IsVisible );
 				
 	csave.End_Chunk();
 
@@ -713,7 +718,6 @@ bool	SoldierGameObj::Save( ChunkSaveClass & csave )
 //------------------------------------------------------------------------------------
 bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 {
-	char anim_string[80];
 	int dialog_index = 0;
 	bool loaded = true;
 
@@ -745,8 +749,7 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 //						READ_MICRO_CHUNK( cload, MICROCHUNKID_FORCE_FACING, ForceFacing );
 
 						case MICROCHUNKID_ANIMATION_NAME:
-							cload.Read( anim_string, cload.Cur_Micro_Chunk_Length() );
-							AnimationName = anim_string;
+							LOAD_MICRO_CHUNK_WWSTRING( cload, AnimationName );
 							break;
 
 						case MICROCHUNKID_INNATE_OBSERVER_PTR:
@@ -757,6 +760,8 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 #endif
 							if ( InnateObserver != NULL ) {
 								REQUEST_POINTER_REMAP( (void **)&InnateObserver );
+								SaveLoadSystemClass::Expect_Pointer( (void **)&InnateObserver,
+									SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN + 0xFF> );
 							}
 							break;
 
@@ -773,6 +778,7 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_AI_STATE, AIState );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_WEAPON_MODEL, WeaponRenderModel );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_USING_GHOST_COLLISION, IsUsingGhostCollision );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_VISIBLE, IsVisible );
 
 						default:
 							Debug_Say(( "Unrecognized Soldier Variable chunkID\n" ));
@@ -783,6 +789,8 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 				}
 				if ( Vehicle != NULL ) {
 					REQUEST_POINTER_REMAP( (void **)&Vehicle );
+					SaveLoadSystemClass::Expect_Pointer( (void **)&Vehicle,
+						[](uint32 kind) { return kind == CHUNKID_GAME_OBJECT_VEHICLE || kind == CHUNKID_GAME_OBJECT_SAKURA_BOSS; } );
 				}
 				break;
 
@@ -801,7 +809,8 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 					break;
 				}
 				PersistFactoryClass * factory;
-				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
+				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(),
+					SaveLoadSystemClass::Is_Kind<CHUNKID_WW3D_BEGIN, CHUNKID_WW3D_BEGIN + 0xFF>);
 				WWASSERT(factory != NULL);
 				if (factory != NULL) {
 					RenderObjClass * robj = (RenderObjClass *)factory->Load(cload);
@@ -835,8 +844,13 @@ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
 		cload.Close_Chunk();
 	}
 
+	// Nothing of a soldier works without the body.
+	if ( !HumanState.Has_Human_Phys() ) loaded = false;
+
 	if ( WeaponRenderModel != NULL ) {
 		REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&WeaponRenderModel );
+		SaveLoadSystemClass::Expect_Pointer( (void **)&WeaponRenderModel,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
 	}
 
 
@@ -860,6 +874,10 @@ void	SoldierGameObj::On_Post_Load( void )
 
 	// Fixup BackWeaponRenderModel
 	Update_Back_Gun();
+
+	// A seat and its soldier know each other; a damaged save can have lost one side.
+	if ( Vehicle != NULL && !Vehicle->Contains_Occupant( this ) ) Vehicle = NULL;
+	if ( Is_In_Vehicle() && Vehicle == NULL ) HumanState.Set_State( HumanStateClass::UPRIGHT );
 
 	// Hide if in vehicle
 	if ( Is_In_Vehicle() && Peek_Model() != NULL ) {
@@ -2574,6 +2592,7 @@ void	SoldierGameObj::Think( void )
 		}
 
 //		HumanState.Update_Aiming( Get_Weapon_Tilt(), Get_Weapon_Turn() );
+		HumanState.Set_Carried( Is_Attached_To_An_Object() );
 		HumanState.Update_State(); 
 
 		// Remove C4 from hand if empty
@@ -3650,13 +3669,25 @@ float SoldierGameObj::Say_Dynamic_Dialogue
 			}
 		}
 
-#if defined(RENEGADE_VITA_PORT)
-		display_text = true;
-#endif
-
 		//
 		//	Check to see if this string is commented out.
 		//
+#if defined(RENEGADE_VITA_PORT)
+		//
+		//	The tutorial only speaks most of its lessons, and the voice names PC
+		// controls. Print what applies here, or the line itself, for as long as
+		// the speaker can be heard.
+		//
+		WCHAR lesson_text[512];
+		const unsigned language = TranslateDBClass::Get_Current_Language();
+		const WideStringClass *replacement = Renegade_Vita_Text( text_id, language );
+		if ( replacement != NULL ) {
+			string = *replacement;
+		} else if ( language == TranslateDBClass::LANGID_ENGLISH && Renegade_Vita_Is_Tutorial_Lesson( text_id ) &&
+				Renegade_Vita_Spoken_Line_Text( string, lesson_text, sizeof(lesson_text) / sizeof(lesson_text[0]) ) ) {
+			string = lesson_text;
+		} else
+#endif
 		if( string != NULL && string[0] == L'/' && string[1] == L'/' ) {
 			string			+= 2;
 			display_text	= false;
@@ -4223,7 +4254,7 @@ void	SoldierGameObj::Enter_Vehicle( VehicleGameObj * vehicle, const char * anim_
 //------------------------------------------------------------------------------------
 void	SoldierGameObj::Exit_Vehicle( void ) 
 {
-	if ( this == COMBAT_STAR && Vehicle  != NULL ) {
+	if ( this == COMBAT_STAR && Vehicle  != NULL && Vehicle->Peek_Physical_Object() != NULL ) {
 		Vector3 pos;
 		Vehicle->Get_Position( &pos );
 		int ammo = 0;
@@ -4242,6 +4273,9 @@ void	SoldierGameObj::Exit_Destroyed_Vehicle( int seat_num, const Vector3 & vehic
 {
 	Vehicle = NULL;
 	HumanState.Set_State( HumanStateClass::UPRIGHT );
+	if ( Peek_Physical_Object() == NULL ) {
+		return;
+	}
 
 	Vector3 extent = Peek_Human_Phys()->Get_Collision_Box().Extent;
 	float width = MAX( extent.X, extent.Y ) * 1.1f;
@@ -4627,7 +4661,7 @@ void SoldierGameObj::Get_Description(StringClass & description)
 	line += "\n";
 	description += line;
 
-	line.Format("ANIM:  %s\n", AnimationName);
+	line.Format("ANIM:  %s\n", (const char *)AnimationName);
 	description += line;
 
    if (Vehicle != NULL) {
@@ -4710,7 +4744,7 @@ void	SoldierGameObj::Set_Special_Damage_Mode( ArmorWarheadManager::SpecialDamage
 
 		// remove all subobjs from the bones used
 		for ( int emitter = 0; emitter < NUM_SPECIAL_DAMAGE_EMITTERS; emitter++ ) {
-			if ( _SpecialDamageEmitters[emitter].Mode == SpecialDamageMode ) {
+			if ( _SpecialDamageEmitters[emitter].Mode == SpecialDamageMode && Peek_Model() != NULL ) {
 				int bone = Peek_Model()->Get_Bone_Index( _SpecialDamageEmitters[emitter].BoneName );
 				int sub_count = Peek_Model()->Get_Num_Sub_Objects_On_Bone( bone );
 				while ( --sub_count >= 0 ) {
@@ -5334,6 +5368,7 @@ bool	SoldierGameObj::Is_Soldier_Blocked( const Vector3 &curr_pos )
 
 	uint32 my_id			= Get_ID ();
 	uint32 smallest_id	= my_id;
+	bool blocker_awake	= false;
 
 	//
 	//	Loop over all the collected objects
@@ -5380,6 +5415,9 @@ bool	SoldierGameObj::Is_Soldier_Blocked( const Vector3 &curr_pos )
 						if (curr_id < smallest_id) {
 							smallest_id = curr_id;
 						}
+						if (curr_id < my_id && !game_obj->Is_Hibernating ()) {
+							blocker_awake = true;
+						}
 
 						//
 						//	Push the other guy out of the way (a little)
@@ -5398,7 +5436,27 @@ bool	SoldierGameObj::Is_Soldier_Blocked( const Vector3 &curr_pos )
 		}
 	}
 
-	return (smallest_id != my_id);
+	//
+	//	Deliberate difference from the original: somebody who is not an enemy of
+	// the player does not wait for a sleeping soldier for good.
+	//
+	const bool blocked		= (smallest_id != my_id);
+	const bool as_original	= blocked && (blocker_awake || COMBAT_STAR == NULL ||
+		Is_Enemy (COMBAT_STAR) || !Renegade_Sleeping_Blocker_Enabled ());
+	const bool was_passing	= SleepingBlocker.Is_Passing ();
+	const bool must_wait		= SleepingBlocker.Must_Wait (blocked, as_original,
+		curr_pos.X, curr_pos.Y, curr_pos.Z, TimeManager::Get_Frame_Seconds ());
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+	static unsigned vita_reports = 0U;
+	if (SleepingBlocker.Is_Passing () && !was_passing && vita_reports++ < 32U) {
+		A30_Vita_Log ("A4 sleeping soldier passed v1: obj=%d def=%s sleeper=%u at=(%.2f,%.2f,%.2f)\n",
+			Get_ID (), Get_Definition ().Get_Name (), static_cast<unsigned>(smallest_id),
+			curr_pos.X, curr_pos.Y, curr_pos.Z);
+	}
+#else
+	(void)was_passing;
+#endif
+	return must_wait;
 }
 
 

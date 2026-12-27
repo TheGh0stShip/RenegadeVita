@@ -56,6 +56,7 @@
 #include "definitionclassids.h"
 #include "wwmemlog.h"
 #include "wwprofile.h"
+#include "renegade_sound_arrivals.h"
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 #include "renegade_vita_frame_profile.h"
 #endif
@@ -743,16 +744,17 @@ WWAudioClass::Create_Sound_Buffer
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 	RenegadeSoundRequestProfile request(string_id);
 #endif
+	sound_buffer->Set_Filename (string_id);
 	bool success = sound_buffer->Load_From_File (file);
 	sound_buffer->Set_Filename (string_id);
 	WWASSERT (success);
 
-	// If we were successful in creating the sound buffer, then
-	// try to cache it as well, otherwise free the buffer and return NULL.
+	// If we were successful in creating the sound buffer, then try to cache it
+	// as well. A buffer that could not be read is silent but has a playing
+	// time, so its sound still ends. It is not cached: the next sound with
+	// this file reads again.
 	if (success && (string_id != NULL)) {
 		Cache_Buffer (sound_buffer, string_id, source);
-	} else if (success == false) {
-		REF_PTR_RELEASE (sound_buffer);
 	}
 
 	// Return a pointer to the new sound buffer
@@ -1589,6 +1591,9 @@ WWAudioClass::On_Frame_Update (unsigned int milliseconds)
 	// Free any sounds we completed last frame
 	//
 	Free_Completed_Sounds ();
+#if defined(_UNIX)
+	WWAudioThreadsClass::Release_Expired_Objects ();
+#endif
 
 	//
 	// Calculate the time in ms since the last frame
@@ -2513,6 +2518,7 @@ WWAudioClass::Initialize (const char *registry_subkey_name)
 	//
 	::AIL_set_file_callbacks (File_Open_Callback, File_Close_Callback,
 		File_Seek_Callback, File_Read_Callback);
+	::Renegade_Sound_Arrivals_Set_Places (File_Place_Callback);
 	return ;
 }
 
@@ -2552,6 +2558,7 @@ WWAudioClass::Initialize
 	//
 	::AIL_set_file_callbacks (File_Open_Callback, File_Close_Callback,
 		File_Seek_Callback, File_Read_Callback);
+	::Renegade_Sound_Arrivals_Set_Places (File_Place_Callback);
 
 	return;
 }
@@ -3420,6 +3427,52 @@ WWAudioClass::File_Read_Callback (AIL_FILE_HANDLE file_handle, void *buffer, U32
 		retval = file->Read (buffer, bytes);
 	}
 
+	return retval;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//
+//	File_Place_Callback
+//
+//	Tells the provider's reading thread where a stream lies, instead of reading
+// it here. A wave that has been read ahead is handed over as it is.
+//
+////////////////////////////////////////////////////////////////////////////////////////////
+int
+WWAudioClass::File_Place_Callback (char const *filename, RenegadeSoundPlace *place)
+{
+	int retval = 0;
+	WWAudioClass *audio = Get_Instance ();
+	FileClass *file = audio != NULL ? audio->Get_File (filename) : NULL;
+	if (file != NULL && file->Is_Available ()) {
+		char const *archive = NULL;
+		int start = 0;
+		int size = 0;
+		const char *extension = ::strrchr (filename, '.');
+		if (file->Get_Place (&archive, &start, &size)) {
+			if (::strlen (archive) < sizeof (place->archive)) {
+				::strcpy (place->archive, archive);
+				place->start = start;
+				place->bytes = size;
+				retval = 1;
+			}
+		} else if (extension != NULL && ::stricmp (extension, ".wav") == 0 && file->Open ()) {
+			size = file->Size ();
+			place->image = size > 0 ? new unsigned char[size] : NULL;
+			if (place->image != NULL && file->Read (place->image, size) == size) {
+				place->bytes = size;
+				retval = 1;
+			} else {
+				delete [] place->image;
+				place->image = NULL;
+			}
+			file->Close ();
+		}
+	}
+	if (file != NULL) {
+		audio->Return_File (file);
+	}
 	return retval;
 }
 

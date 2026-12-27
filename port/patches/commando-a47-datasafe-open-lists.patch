@@ -1,0 +1,179 @@
+--- a/commando/datasafe.cpp
++++ b/commando/datasafe.cpp
+@@ -110,7 +110,34 @@
+ int GenericDataSafeClass::NumShuffles = 0;
+ #endif	//WWDEBUG
+ 
+-static DynamicVectorClass<int> random_list_contenders;
++/*
++** The lists that have room, one bit for each list: a set for the lists without a type and a set for every type. A new soldier
++** puts a dozen values into the safe, and for each of them the whole of a thousand lists was visited.
++*/
++enum {
++	OPEN_LIST_WORDS = (MAX_DATASAFE_LISTS + 31) / 32,
++	NOT_OPEN = 0,		// full, or not there
++	OPEN_TO_ALL = 1,	// EntryType is -1
++	OPEN_TO_TYPE = 2	// and the type
++};
++static unsigned int *open_lists[OPEN_TO_TYPE + MAX_DATASAFE_TYPES];
++static unsigned char open_set_of_list[MAX_DATASAFE_LISTS];
++
++static unsigned int *Get_Open_Lists(int set)
++{
++	if (open_lists[set] == NULL) {
++		open_lists[set] = new unsigned int [OPEN_LIST_WORDS];
++		memset(open_lists[set], 0, sizeof(unsigned int) * OPEN_LIST_WORDS);
++	}
++	return(open_lists[set]);
++}
++
++static int Count_Bits(unsigned int bits)
++{
++	bits -= (bits >> 1) & 0x55555555;
++	bits = (bits & 0x33333333) + ((bits >> 2) & 0x33333333);
++	return((((bits + (bits >> 4)) & 0x0f0f0f0f) * 0x01010101) >> 24);
++}
+ 
+ /*
+ ** Buffer to return a reference to in error cases.
+@@ -293,6 +320,11 @@
+ 			delete Safe[i];
+ 		}
+ 		NumLists = 0;
++		for (int set=0 ; set<OPEN_TO_TYPE + MAX_DATASAFE_TYPES ; set++) {
++			delete [] open_lists[set];
++			open_lists[set] = NULL;
++		}
++		memset(open_set_of_list, NOT_OPEN, sizeof(open_set_of_list));
+ 
+ #ifdef THREAD_SAFE_DATA_SAFE
+ 		CloseHandle(SafeMutex);
+@@ -646,6 +678,27 @@
+ 
+ 
+ 
++/*
++** Call after every change to the number or the type of the entries of a list.
++*/
++void GenericDataSafeClass::Update_Open_List(int list)
++{
++	const DataSafeEntryListClass *entries = Safe[list];
++	const int set = entries->EntryCount < MAX_ENTRIES_PER_LIST ? OPEN_TO_TYPE + entries->EntryType : NOT_OPEN;
++	const int old_set = open_set_of_list[list];
++	if (set != old_set) {
++		const unsigned int bit = 1u << (list % 32);
++		if (old_set != NOT_OPEN) {
++			open_lists[old_set][list / 32] &= ~bit;
++		}
++		if (set != NOT_OPEN) {
++			Get_Open_Lists(set)[list / 32] |= bit;
++		}
++		open_set_of_list[list] = (unsigned char)set;
++	}
++}
++
++
+ /***********************************************************************************************
+  * GenericDataSafeClass::Get_Random_List_For_Insertion -- Get a random list to insert an item  *
+  *                                                                                             *
+@@ -664,22 +717,21 @@
+ {
+ 	ThreadLockClass locker;
+ 
+-	random_list_contenders.Reset_Active();
+-
+-	/*
+-	** Build a list of lists that contain the appropriate size data and have room for extra entries.
+-	*/
+-	for (int i=0 ; i<NumLists ; i++) {
+-		ds_assert(Safe[i] != NULL);
+-		if (Safe[i] != NULL && (Safe[i]->EntryType == type || Safe[i]->EntryType == -1) && Safe[i]->EntryCount < MAX_ENTRIES_PER_LIST) {
+-			random_list_contenders.Add(i);
+-		}
++	/*
++	** Count the lists that contain the appropriate size data and have room for extra entries.
++	*/
++	const unsigned int *typed = Get_Open_Lists(OPEN_TO_TYPE + type);
++	const unsigned int *untyped = Get_Open_Lists(OPEN_TO_ALL);
++	const int words = (NumLists + 31) / 32;
++	int contenders = 0;
++	for (int i=0 ; i<words ; i++) {
++		contenders += Count_Bits(typed[i] | untyped[i]);
+ 	}
+ 
+ 	/*
+ 	** If no lists are available then we need to create one.
+ 	*/
+-	if (random_list_contenders.Count() == 0) {
++	if (contenders == 0) {
+ 		int safe_index = Create_Safe_List(type);
+ 		ds_assert(safe_index != -1);
+ 		ds_assert(Safe[safe_index] != NULL);
+@@ -690,19 +742,28 @@
+ 	** Choose a random list from the possible contenders.
+ 	*/
+ 	int pick = 0;
+-	if (random_list_contenders.Count() > 1) {
+-		pick = FreeRandom.Get_Int(0, random_list_contenders.Count()-1);
+-	}
+-	ds_assert(pick >= 0 && pick < random_list_contenders.Count());
++	if (contenders > 1) {
++		pick = FreeRandom.Get_Int(0, contenders-1);
++	}
++	ds_assert(pick >= 0 && pick < contenders);
+ 
+ 	/*
+ 	** If the list we picked is currently empty then we might need to do some fixup before we can use it.
+ 	*/
+-	int list_index = random_list_contenders[pick];
++	int word = 0;
++	for (int count ; pick >= (count = Count_Bits(typed[word] | untyped[word])) ; word++) {
++		pick -= count;
++	}
++	unsigned int bits = typed[word] | untyped[word];
++	while (pick--) {
++		bits &= bits - 1;
++	}
++	int list_index = word * 32 + __builtin_ctz(bits);
+ 	ds_assert(Safe[list_index] != NULL);
+ 	if (Safe[list_index]->EntryType == -1 || Safe[list_index]->SafeList == NULL) {
+ 		Safe[list_index]->EntryType = type;
+ 		Safe[list_index]->SlopCount = 0;
++		Update_Open_List(list_index);
+ 	}
+ 
+ 	return(list_index);
+@@ -741,6 +802,7 @@
+ 	ds_assert(NumLists < MAX_DATASAFE_LISTS);
+ 	if (NumLists < MAX_DATASAFE_LISTS) {
+ 		Safe[NumLists++] = safe_list;
++		Update_Open_List(NumLists-1);
+ 		return(NumLists-1);
+ 	}
+ 
+@@ -815,6 +877,7 @@
+ 		Safe[list]->EntryCount++;
+ 	}
+ 	Safe[list]->SlopCount += (is_slop ? 1 : 0);
++	Update_Open_List(list);
+ }
+ 
+ 
+@@ -955,6 +1018,7 @@
+ 		if (entry_ptr->IsSlop) {
+ 			Safe[list]->SlopCount--;
+ 		}
++		Update_Open_List(list);
+ 
+ 		/*
+ 		** Muss up the memory so the data value isn't hanging around.
+--- a/commando/datasafe.h
++++ b/commando/datasafe.h
+@@ -594,6 +594,7 @@
+ 		** Insertion support.
+ 		*/
+ 		static int Get_Random_List_For_Insertion(int type);
++		static void Update_Open_List(int list);
+ 		static void Random_Insertion(DataSafeEntryClass *entry, int list, int type, bool is_slop = false);
+ 		static int Create_Safe_List(int type);
+ 		static int Get_Handle_ID(int list);

@@ -240,3 +240,6 @@ inline void Power_Thread_Wake(WatchdogState &state, uint32_t resume_events)
 #endif // __vita__
 
 #endif // RENEGADE_VITA_CLOCKS_H
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

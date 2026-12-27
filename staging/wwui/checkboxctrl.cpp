@@ -378,6 +378,9 @@ CheckBoxCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 
 	switch (key_id)
 	{
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_RETURN:	// Cross; the controller has no space bar
+#endif
 		case VK_SPACE:
 			Internal_Set_Check (!IsChecked, true);
 			handled = true;

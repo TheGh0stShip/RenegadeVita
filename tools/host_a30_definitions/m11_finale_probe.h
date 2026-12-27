@@ -97,6 +97,13 @@ struct M11FinaleProbe : M04RescueProbe {
 		auto *physical = star->Peek_Physical_Object();
 		auto *moveable = physical ? physical->As_MoveablePhysClass() : nullptr;
 		if (moveable) moveable->Link_To_Carrier(nullptr, nullptr);
+		// Optional stance on the second lift, relative to the zone centre.
+		if (route_index == 5) {
+			if (const char *stance = getenv("A31_HOST_M11_STANCE")) {
+				float x = 0.0f, y = 0.0f;
+				if (sscanf(stance, "%f,%f", &x, &y) == 2) center += Vector3(x, y, 0.0f);
+			}
+		}
 		star->Set_Position(center);
 		printf("a31.m11_route_enter index=%u frame=%u zone=%d script=%s center=%g,%g,%g\n",
 			route_index, frame, zone->Get_ID(), name, center.X, center.Y, center.Z);
@@ -280,7 +287,25 @@ struct M11FinaleProbe : M04RescueProbe {
 		return true;
 	}
 
+	// Optional rider positions while the second lift is boarded, ridden and left.
+	void Trace_Second_Lift(unsigned frame, unsigned frame_ms) {
+		if (route_index < 5 || route_index > 6 || !getenv("A31_HOST_M11_TRACE")) return;
+		const unsigned interval = 200 / frame_ms ? 200 / frame_ms : 1;
+		if (frame % interval) return;
+		auto *star = CombatManager::Get_The_Star();
+		auto *sydney = Sydney();
+		if (!star || !sydney) return;
+		Vector3 player, escort;
+		star->Get_Position(&player);
+		sydney->Get_Position(&escort);
+		printf("a31.m11_ride index=%u ms=%u path=%d busy=%d player=%.3f,%.3f,%.3f escort=%.3f,%.3f,%.3f\n",
+			route_index, frame * frame_ms, sydney->Get_Action()->Get_Parameters().WaypathID,
+			sydney->Get_Action()->Is_Busy(), player.X, player.Y, player.Z,
+			escort.X, escort.Y, escort.Z);
+	}
+
 	bool Step(unsigned frame, int &attacker, unsigned frame_ms) {
+		Trace_Second_Lift(frame, frame_ms);
 		auto *star = CombatManager::Get_The_Star();
 		auto *sydney = Sydney();
 		if (!star || star->Is_Dead() || star->Is_Destroyed()) return false;

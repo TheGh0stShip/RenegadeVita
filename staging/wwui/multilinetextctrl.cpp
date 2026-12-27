@@ -390,8 +390,26 @@ MultiLineTextCtrlClass::Calculate_Row_Count (void)
 bool
 MultiLineTextCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 {
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	Up at the start of the text and down at its end leave it, as in a
+	// list. A held key stops there.
+	//
+	if (	(key_id == VK_UP && ScrollPos <= 0) ||
+			(key_id == VK_DOWN && ScrollPos >= RowCount - RowsPerPage))
+	{
+		return (key_data & 0x40000000) != 0;
+	}
+#endif
+
 	switch (key_id)
 	{
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_LEFT:	// left and right leave the text on a controller
+		case VK_RIGHT:
+			return false;
+#endif
+
 		case VK_UP:
 			Set_Scroll_Pos (ScrollPos - 1);
 			break;

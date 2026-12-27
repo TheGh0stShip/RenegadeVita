@@ -78,6 +78,13 @@ public:
 	TabCtrlClass (void);
 	virtual ~TabCtrlClass (void);
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	RTTI
+	//
+	TabCtrlClass *	As_TabCtrlClass (void)	{ return this; }
+#endif
+
 	////////////////////////////////////////////////////////////////
 	//	Public methods
 	////////////////////////////////////////////////////////////////

@@ -33,7 +33,7 @@ set(RENEGADE_COMPAT "${RENEGADE_ROOT}/port/compatibility/include")
 set(VITASDK_DEBUG_SCREEN "${VITASDK}/share/gcc-arm-vita-eabi/samples/common")
 include("${RENEGADE_ROOT}/cmake/A30OriginalSources.cmake")
 
-# The 248-TU M00 world closure is owned by the shared manifest. Keep this
+# The 249-TU M00 world closure is owned by the shared manifest. Keep this
 # transition target consuming exactly the same direct-object set as canonical
 # Vita and host validation so static factory registration cannot drift.
 

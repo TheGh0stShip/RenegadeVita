@@ -1,0 +1,78 @@
+--- a/ww3d2/aabtreebuilder.h
++++ b/ww3d2/aabtreebuilder.h
+@@ -211,6 +211,11 @@
+ 	void								Compute_Poly_Boxes(void);
+ 	SplitChoiceStruct				Compute_Plane_Score_From_Boxes(int polycount,const int * polyindices,const AAPlaneClass & plane);
+ 	PolyBoxStruct *				PolyBoxes;
++	/*
++	** The planes to try, the same ones each time a tree is built
++	*/
++	int								Plane_Random(void);
++	unsigned long long			PlaneRandom;
+ #endif
+ 
+ 	friend class AABTreeClass;
+--- a/ww3d2/aabtreebuilder.cpp
++++ b/ww3d2/aabtreebuilder.cpp
+@@ -91,7 +91,8 @@
+ 	VertCount(0),
+ 	Verts(NULL)
+ #if defined(RENEGADE_VITA_PORT)
+-	, PolyBoxes(NULL)
++	, PolyBoxes(NULL),
++	PlaneRandom(1)
+ #endif
+ {
+ }
+@@ -198,6 +199,7 @@
+ 	Root = new CullNodeStruct;
+ #if defined(RENEGADE_VITA_PORT)
+ 	Compute_Poly_Boxes();
++	PlaneRandom = 1;
+ #endif
+ 	Build_Tree(Root,PolyCount,polyindices);
+ #if defined(RENEGADE_VITA_PORT)
+@@ -338,15 +340,24 @@
+ 		/*
+ 		** Select a random poly and vertex index;
+ 		*/
++#if defined(RENEGADE_VITA_PORT)
++		int poly_index = polyindices[Plane_Random() % polycount];
++		int vert_index = Plane_Random() % 3;
++#else
+ 		int poly_index = polyindices[rand() % polycount];
+ 		int vert_index = rand() % 3;
++#endif
+ 		const TriIndex * polyverts = Polys + poly_index;
+ 		const Vector3 * vert = Verts + (*polyverts)[vert_index];
+ 		
+ 		/*
+ 		** Select a random plane
+ 		*/
++#if defined(RENEGADE_VITA_PORT)
++		switch(Plane_Random() % 3) {
++#else
+ 		switch(rand() % 3) {
++#endif
+ 			case 0:	plane.Set(AAPlaneClass::XNORMAL,vert->X);	break;
+ 			case 1:	plane.Set(AAPlaneClass::YNORMAL,vert->Y);	break;
+ 			case 2:	plane.Set(AAPlaneClass::ZNORMAL,vert->Z);	break;
+@@ -380,6 +391,18 @@
+  *=============================================================================================*/
+ #if defined(RENEGADE_VITA_PORT)
+ /*
++** The original took the planes to try from rand(). The same numbers choose the
++** spawner of a soldier, the end of a path and the tumbling of a projectile, so
++** reading a mesh at another moment changed the fight that followed. Now every
++** tree has numbers of its own, and reading a mesh leaves the game's alone.
++*/
++int AABTreeBuilderClass::Plane_Random(void)
++{
++	PlaneRandom = PlaneRandom * 6364136223846793005ULL + 1ULL;
++	return int((PlaneRandom >> 32) & 0x7FFFFFFFU);
++}
++
++/*
+ ** Up to fifty planes are tried for every node of the tree, each against all
+ ** three vertices of every triangle in it: most of the time that a weapon takes
+ ** to load when it is first drawn during play. Here the extents of each triangle

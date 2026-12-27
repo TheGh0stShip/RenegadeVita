@@ -378,7 +378,7 @@ class InternalResolutionTests(unittest.TestCase):
         # new request; evaluation runs on the shared 120-frame checkpoint.
         self.assertLess(update.index('Commit_Pending_Internal_Resolution();'),
                         update.index('vglSwapResolution('))
-        self.assertIn('g_statistics.frames % Controller::WINDOW', update)
+        self.assertIn('Shown_Frame() % Controller::WINDOW', update)
         self.assertLess(update.index('RenegadeVitaTextEntry::Active()'),
                         update.index('Record_Frame('))
         # Every full-display viewport uses the physical buffer, never 960x544.

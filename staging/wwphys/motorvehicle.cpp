@@ -279,6 +279,10 @@ bool MotorVehicleClass::Load (ChunkLoadClass &cload)
 		cload.Close_Chunk();
 	}
 
+	// The gear is the index into the table of the definition.
+	const MotorVehicleDefClass * def = Get_MotorVehicleDef();
+	if (CurrentGear < 0 || (CurrentGear > 0 && (def == NULL || CurrentGear >= def->GearCount))) loaded = false;
+
 	return loaded && !cload.Has_Error();
 }
 

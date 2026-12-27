@@ -1602,7 +1602,8 @@ PathClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (old_ptr_token != 0) {
 		SaveLoadSystemClass::Register_Pointer(
-			reinterpret_cast<PathClass *>(static_cast<uintptr_t>(old_ptr_token)), this );
+			reinterpret_cast<PathClass *>(static_cast<uintptr_t>(old_ptr_token)), this,
+			SaveLoadSystemClass::KIND_PATH );
 	}
 
 	return ;

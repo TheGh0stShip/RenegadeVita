@@ -36,6 +36,9 @@
 
 
 #include "matrix3.h"
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+#include "renegade_vita_kernels.h"
+#endif
 #include "matrix3d.h"
 #include "matrix4.h"
 #include "quat.h"
@@ -192,6 +195,14 @@ Matrix3 & Matrix3::operator = (const Matrix4 & m)
 
 void Matrix3::Multiply(const Matrix3D & a, const Matrix3 & b,Matrix3 * res)
 {
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+	// The scalar code writes before it has read all of b. Should a caller pass
+	// b as the output, it gets what it always got.
+	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX) && res != &b) {
+		Renegade_Kernel_Matrix3_Multiply(&a[0][0],4,&b[0][0],&(*res)[0][0]);
+		return;
+	}
+#endif
 	#define ROWCOL(i,j) a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j]
     
 	(*res)[0][0] = ROWCOL(0,0);
@@ -288,6 +299,12 @@ void Matrix3::Symmetric_Eigen_Solve(void)
 
 void Matrix3::Multiply(const Matrix3 & A,const Matrix3 & B,Matrix3 * set_res)
 {
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX)) {
+		Renegade_Kernel_Matrix3_Multiply(&A[0][0],3,&B[0][0],&(*set_res)[0][0]);
+		return;
+	}
+#endif
 	Matrix3 tmp;
 	Matrix3 * Aptr;
 	float tmp1,tmp2,tmp3;

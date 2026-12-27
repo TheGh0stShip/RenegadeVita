@@ -133,17 +133,16 @@ void PhysGridCullClass::Collect_Visible_Objects(const FrustumClass & frustum,Vis
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
-		int i,j,k;
+		int j,k;
 		int address = map_indices_to_address(vol.Min[0],vol.Min[1],vol.Min[2]);
 		
 		for (k=vol.Min[2]; k<vol.Max[2]; k++) {
 			for (j=vol.Min[1]; j<vol.Max[1]; j++) {
-				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
-					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
-					collect_visible_objects_in_leaf(frustum,*pvs,address);
-					address++;
+				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_visible_objects_in_leaf(frustum,*pvs,cell);
 				}
-				address -= delta_x;
 				address += CellCount[0];
 			}
 			address = map_indices_to_address(vol.Min[0],vol.Min[1],k+1);

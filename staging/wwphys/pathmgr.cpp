@@ -41,6 +41,7 @@
 #include "win.h"
 #include "wwmemlog.h"
 #include "systimer.h"
+#include "renegade_path_clock.h"
 
 
 ////////////////////////////////////////////////////////////////
@@ -299,12 +300,9 @@ PathMgrClass::Load (ChunkLoadClass &cload)
 				//	Allocate the path object, load its state, and add it to our list
 				//
 				PathSolveClass *path_object = new PathSolveClass;
-				if (path_object->Load (cload)) {
-					UsedPathList.Add (path_object);
-				} else {
-					loaded = false;
-					path_object->Release_Ref ();
-				}
+				// A refused path stays too: it is registered for the end of the load.
+				if (!path_object->Load (cload)) loaded = false;
+				UsedPathList.Add (path_object);
 			}
 			break;
 		}
@@ -328,7 +326,7 @@ static inline __int64
 Get_Time (void)
 {
 	__int64 curr_time = 0;
-	::QueryPerformanceCounter ((LARGE_INTEGER *)&curr_time);
+	Renegade_Path_Clock ((LARGE_INTEGER *)&curr_time);
 	return curr_time;
 }
 

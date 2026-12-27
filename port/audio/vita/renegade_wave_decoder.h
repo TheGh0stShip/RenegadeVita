@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <atomic>
 #include <vector>
 #include <memory>
 
@@ -27,6 +28,10 @@ public:
 		*frames = 0;
 		return nullptr;
 	}
+	// Whether a mix starting at `frame` finds its encoded bytes in memory. A
+	// voice that is not ready keeps its cursor and contributes nothing. May
+	// refine Frame_Count(), so the mixer asks before it reads the length.
+	virtual bool Ready(size_t) { return true; }
 };
 bool Is_Mpeg_Media(const uint8_t *data, size_t bytes);
 std::unique_ptr<MpegPlayback> Open_Mpeg_Playback(const uint8_t *data,
@@ -35,6 +40,32 @@ std::unique_ptr<MpegPlayback> Open_Mpeg_Playback(const uint8_t *data,
 // copying it. The image is released on failure.
 std::unique_ptr<MpegPlayback> Open_Mpeg_Playback(std::unique_ptr<uint8_t[]> image,
 	size_t bytes, const char **error = nullptr);
+
+// A large MPEG file that is still being read. Playback starts from the head of
+// the file while one loader thread appends the rest, so opening a music track
+// does not hold the game for the whole file. The owner fills `head` bytes from
+// the start and the last kMpegTailBytes before playback opens; afterwards only
+// the loader writes, and `resident` publishes what it has written.
+constexpr size_t kMpegHeadBytes = 64U * 1024U;
+constexpr size_t kMpegTailBytes = 128U; // an ID3v1 tag, which mpg123 reads first
+struct MpegDecoder;
+struct MpegLoad {
+	enum State { Loading, Complete, Failed };
+	std::unique_ptr<uint8_t[]> data;
+	size_t bytes = 0;
+	std::atomic<size_t> resident{0};
+	std::atomic<int> state{Loading};
+	std::atomic<bool> cancelled{false}; // the playback is gone
+	// Published with Complete: exact length, and a decoder with its seek index.
+	size_t frame_count = 0;
+	std::unique_ptr<MpegDecoder> scanned;
+	MpegLoad();
+	~MpegLoad();
+};
+std::unique_ptr<MpegPlayback> Open_Mpeg_Playback(std::shared_ptr<MpegLoad> load,
+	const char **error = nullptr);
+// Loader thread, once every byte is in place.
+void Finish_Mpeg_Load(MpegLoad &load);
 
 enum class WaveEncoding : uint16_t {
 	Pcm = 0x0001,
@@ -106,3 +137,6 @@ bool Decode_Ms_Block(const uint8_t *block, size_t bytes, const WaveInfo &info,
 	const char **error = nullptr);
 
 } // namespace RenegadeVitaAudio
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

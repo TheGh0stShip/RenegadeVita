@@ -224,6 +224,8 @@ extern HINSTANCE ProgramInstance;
 #define VK_F1 0x70
 #define VK_F5 0x74
 #define VK_F6 0x75
+#define VK_F7 0x76
+#define VK_PAUSE 0x13
 #define VK_SPACE 0x20
 #define VK_CONTROL 0x11
 #define VK_DELETE 0x2E
@@ -1487,3 +1489,6 @@ static_assert(sizeof(WCHAR) == 2, "Win32 WCHAR must be UTF-16 code-unit sized");
 #endif
 
 #endif // RENEGADE_WIN32_COMPAT_H
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

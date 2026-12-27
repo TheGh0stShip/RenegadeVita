@@ -192,6 +192,9 @@ protected:
 	void				On_Set_Focus (void);
 	void				On_Kill_Focus (DialogControlClass *focus);
 	void				On_Frame_Update (void);
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	bool				On_Key_Down (uint32 key_id, uint32 key_data);
+#endif
 	void				Update_Client_Rect (void);
 
 	void				Create_Control_Renderers (void);
@@ -241,6 +244,9 @@ protected:
 	Vector2i					CloudSize;
 
 	DynamicVectorClass<MapMarkerClass>	MarkerList;
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	int						KeyMarkerIndex;
+#endif
 };
 
 
@@ -260,7 +266,7 @@ MapCtrlClass::Is_Cell_Shrouded (int cell_x, int cell_y)
 	{
 		int bit_offset	= (cell_y * CloudSize.I) + cell_x;
 		int index		= bit_offset / 32;
-		int bit			= (bit_offset - (index * 32)) + 1;
+		int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 
 		//
 		//	Check this bit

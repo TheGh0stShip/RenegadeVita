@@ -48,6 +48,7 @@
 #include <windows.h>
 
 #include "vehiclecurve.h"
+#include "combatchunkid.h"
 
 ////////////////////////////////////////////////////////////////
 //	Save/Load constants
@@ -250,6 +251,9 @@ bool
 VehicleDriverClass::Drive (void)
 {
 	bool retval = false;
+
+	// The save did not say any more which vehicle or path this was.
+	if (m_GameObj == NULL || m_CurrentPath == NULL) return true;
 
 	//
 	//	Get the turn radius of the current vehicle
@@ -948,6 +952,8 @@ VehicleDriverClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (m_GameObj != NULL) {
 		REQUEST_POINTER_REMAP ((void **)&m_GameObj);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&m_GameObj,
+			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
 	}
 
 	//
@@ -956,6 +962,8 @@ VehicleDriverClass::Load_Variables (ChunkLoadClass &cload)
 	if (m_CurrentPath != NULL) {
 		// Initialize borrows the action's path; Reset does not release it.
 		REQUEST_POINTER_REMAP ((void **)&m_CurrentPath);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&m_CurrentPath,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
 	}
 
 	return ;

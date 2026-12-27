@@ -1,0 +1,44 @@
+# M05: ruined town. Hotwire, Gunner, Deadeye, then Patch and the cathedral
+until-objective 503 limit=120
+at -496.5 -65.5 14.4 value=0.8 # supplies
+goto 100656 limit=240
+goto 100633 limit=300 # triangle
+kill 100608 limit=180 # APC on the road, its script fires up to 250 m, also into the house
+at -548.0 -88.5 14.3 value=1 # the way into Hotwire's house
+at -553.0 -88.2 14.6 value=0.8
+kill M05_X5A_AG_DLoiter limit=60 # rubble from the collapse, it has to be shot
+goto 107478 limit=60 # inside, she speaks in a scene
+until-objective-done 503 limit=120
+goto 107478 limit=60 # and out again
+at -553.0 -88.2 14.6 value=0.8
+at -548.0 -88.5 14.3 value=1
+goto 100007 limit=300
+goto 100623 limit=300 # roadblock
+goto 100009 limit=300
+goto 100664 limit=240 # town square
+kill 100023 limit=400 # light tank
+until-objective-done 507 limit=600 # town square cleared
+use 100003 limit=300 # Gunner
+until-objective-done 501 limit=120
+goto 100027 limit=400 # overlook
+goto 101228 limit=400 # bridge
+goto 100046 limit=500 # alley
+goto 100669 limit=240
+kill 100247 limit=240 # APC below the inn: Deadeye can die once he is free, and that loses the mission
+goto 100045 limit=400 # inn
+use 100004 limit=300 # Deadeye
+until-objective-done 502 limit=120
+goto 100274 limit=500
+goto 101335 limit=400
+use 100006 limit=500 # Patch
+until-objective 506 limit=120
+until-present Nod_Apache limit=60
+at -165.0 119.0 28.8 value=3 limit=180 # out to the square, they do not show from inside
+kill Nod_Apache value=80 limit=300 # two gunships, 506 stays open until both are down
+kill Nod_Apache value=80 limit=300
+until-present Nod_Mobile_Artillery limit=60 # three are dropped by transports
+kill Nod_Mobile_Artillery limit=300
+kill Nod_Mobile_Artillery limit=300
+kill Nod_Mobile_Artillery limit=300
+at -190.0 120.0 28.8 value=6 limit=180 # the last soldiers may stand here, out of sight from the cathedral
+until-objective-done 506 limit=600 # and eight of the infantry that lands

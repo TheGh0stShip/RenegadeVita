@@ -104,6 +104,10 @@
 #include "wwphystrig.h"
 #include "vertmaterial.h"
 #include "predlod.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_vita_performance_defaults.h"
+#include "renegade_vita_lod_log.h"
+#endif
 #include "widgets.h"
 #include "renderobjphys.h"
 #include "pathfind.h"
@@ -741,6 +745,8 @@ void PhysicsSceneClass::Remove_All(void)
 		dynamic_proj = DynamicProjectorList.Peek_Head();
 	}
 
+	RejectedObjList.Reset_List();
+
 	Pathfinder->Reset_Sectors ();
 }
 
@@ -1219,12 +1225,38 @@ void PhysicsSceneClass::Optimize_LODs
 	// process the dynamic objects
 	PredictiveLODOptimizerClass::Clear();
 	RefPhysListIterator it(dyn_objs);
+#if defined(RENEGADE_VITA_LOD_LOG)
+	const RenegadeVitaLodLog lod_log(dyn_objs);
+#endif
+#if defined(RENEGADE_VITA_PORT)
+	// Low geometry detail must not switch off impacts and small explosions:
+	// below this budget, particle buffers are optimized on their own.
+	const bool separate_particles = DynamicPolyBudget < RENEGADE_VITA_PARTICLE_LOD_BUDGET;
+#endif
 	for (it.First(); !it.Is_Done(); it.Next()) {
+#if defined(RENEGADE_VITA_PORT)
+		if (separate_particles &&
+				it.Peek_Obj()->Peek_Model()->Class_ID() == RenderObjClass::CLASSID_PARTICLEBUFFER) continue;
+#endif
 		it.Peek_Obj()->Peek_Model()->Prepare_LOD(camera);
 		it.Peek_Obj()->Set_Last_Visible_Frame(CurrentFrameNumber);
 	}
 	PredictiveLODOptimizerClass::Optimize_LODs(DynamicPolyBudget);
+#if defined(RENEGADE_VITA_PORT)
+	if (separate_particles) {
+		PredictiveLODOptimizerClass::Clear();
+		for (it.First(); !it.Is_Done(); it.Next()) {
+			if (it.Peek_Obj()->Peek_Model()->Class_ID() != RenderObjClass::CLASSID_PARTICLEBUFFER) continue;
+			it.Peek_Obj()->Peek_Model()->Prepare_LOD(camera);
+			it.Peek_Obj()->Set_Last_Visible_Frame(CurrentFrameNumber);
+		}
+		PredictiveLODOptimizerClass::Optimize_LODs(RENEGADE_VITA_PARTICLE_LOD_BUDGET);
+	}
+#endif
 
+#if defined(RENEGADE_VITA_LOD_LOG)
+	lod_log.Report(camera);
+#endif
 	// process the static objects
 	PredictiveLODOptimizerClass::Clear();
 	for (it.First(static_objs); !it.Is_Done(); it.Next()) {

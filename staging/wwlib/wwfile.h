@@ -97,6 +97,11 @@ class FileClass
 		virtual bool Has_Write_Failed(void) const { return false; }
 		// Reject a logically incomplete staged stream before Close can publish it.
 		virtual void Abort_Write(void) {}
+		// What was written so far, while it is still in memory.
+		virtual unsigned char const * Peek_Staged_Write(int & size) const { size = 0; return NULL; }
+		// The member of an unchanging archive behind this file, so that another
+		// thread can read it without this object. Opens nothing.
+		virtual bool Get_Place(char const ** /*archive*/, int * /*start*/, int * /*size*/) const { return false; }
 #endif
 		virtual void * Get_File_Handle(void) { return reinterpret_cast<void *>(-1); } 
 		virtual void Bias(int start, int length=-1) = 0;

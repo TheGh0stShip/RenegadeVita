@@ -118,3 +118,6 @@ inline unsigned long Renegade_Server_Config_Mod_Time(const char *name)
 	}
 	return 0;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -64,6 +64,7 @@
 #include "texturethumbnail.h"
 #include "systeminfolog.h"
 #include "wwprofile.h"
+#include "realcrc.h"
 #include <stdlib.h>
 #include "specialbuilds.h"
 #if defined(__vita__)
@@ -100,9 +101,90 @@ enum	{
 	MICROCHUNKID_MAP_FILENAME			=	1,
 	MICROCHUNKID_MISSION_DESCRIPTION,
 	MICROCHUNKID_DESCRIPTION,
+	MICROCHUNKID_SEAL,							// length and CRC of the whole file; readers skip unknown ids
 };
 
 #if defined(RENEGADE_VITA_PORT)
+// The checksum covers the whole file, with zeros in place of these eight bytes.
+struct SaveSeal {
+	uint32 length;
+	uint32 crc;
+};
+
+// Its place in the finished file, asked there and not while writing: the position
+// of the file says nothing about bytes that still wait in front of it.
+static int Find_Seal(const unsigned char *content, int size)
+{
+	uint32 header[2] = { 0U, 0U };
+	if (content != NULL && size >= (int)sizeof(header)) memcpy(header, content, sizeof(header));
+	if (header[0] != CHUNKID_LEVEL_INFO || header[1] > (uint32)size - sizeof(header)) return 0;
+	const int end = (int)(header[1] + sizeof(header));
+	for (int at = sizeof(header); at + 2 <= end; at += 2 + content[at + 1]) {
+		if (content[at] == MICROCHUNKID_SEAL && content[at + 1] == sizeof(SaveSeal) &&
+			at + 2 + (int)sizeof(SaveSeal) <= end) return at + 2;
+	}
+	return 0;
+}
+
+static void Seal_Save(FileClass &file)
+{
+	int size = 0;
+	const unsigned char *content = file.Peek_Staged_Write(size);
+	const int position = Find_Seal(content, size);
+	if (position == 0) return;
+	const SaveSeal seal = { (uint32)size, (uint32)CRC_Memory(content, size) };
+	const int end = file.Tell();
+	file.Seek(position, SEEK_SET);
+	file.Write(&seal, sizeof(seal));
+	file.Seek(end, SEEK_SET);
+}
+
+bool SaveGameManager::Is_Intact(const char *filename)
+{
+	FileClass *file = _TheFileFactory->Get_File(filename);
+	if (file == NULL) return false;
+	if (!file->Open(FileClass::READ)) {
+		_TheFileFactory->Return_File(file);
+		return false;
+	}
+
+	SaveSeal seal = { 0U, 0U };
+	int position = -1;
+	ChunkLoadClass cload(file);
+	if (cload.Open_Chunk()) {
+		while (cload.Cur_Chunk_ID() == CHUNKID_LEVEL_INFO && cload.Open_Micro_Chunk()) {
+			if (cload.Cur_Micro_Chunk_ID() == MICROCHUNKID_SEAL &&
+				cload.Cur_Micro_Chunk_Length() == sizeof(seal)) {
+				position = file->Tell();
+				if (cload.Read(&seal, sizeof(seal)) != sizeof(seal)) seal.length = 0U;
+			}
+			cload.Close_Micro_Chunk();
+		}
+		cload.Close_Chunk();
+	}
+
+	bool intact = true;
+	if (seal.length != 0U) {
+		const int block_size = 32768;
+		unsigned char *block = new unsigned char[block_size];
+		unsigned long crc = 0;
+		int done = 0;
+		file->Seek(0, SEEK_SET);
+		for (int count; (count = file->Read(block, block_size)) > 0; done += count) {
+			for (int i = max(position - done, 0); i < min(position + (int)sizeof(seal) - done, count); i++) {
+				block[i] = 0;
+			}
+			crc = CRC_Memory(block, count, crc);
+		}
+		delete [] block;
+		intact = (uint32)done == seal.length && (uint32)crc == seal.crc;
+	}
+
+	file->Close();
+	_TheFileFactory->Return_File(file);
+	return intact;
+}
+
 static bool Read_Player_Save_Level_Info(ChunkLoadClass &cload,
 	StringClass &map_filename, WideStringClass &description, int &mission_description)
 {
@@ -218,6 +300,12 @@ void _cdecl SaveGameManager::Save_Game( const char * filename, ... )
 		WRITE_MICRO_CHUNK_WWSTRING( csave,		MICROCHUNKID_MAP_FILENAME,			MapFilename );
 		WRITE_MICRO_CHUNK_WIDESTRING( csave,	MICROCHUNKID_DESCRIPTION,			Description );
 		WRITE_MICRO_CHUNK( csave,				MICROCHUNKID_MISSION_DESCRIPTION,	MissionDescriptionID );
+#if defined(RENEGADE_VITA_PORT)
+	const SaveSeal no_seal = { 0U, 0U };
+	csave.Begin_Micro_Chunk( MICROCHUNKID_SEAL );
+		csave.Write( &no_seal, sizeof(no_seal) );
+	csave.End_Micro_Chunk();
+#endif
 	csave.End_Chunk();
 
 	csave.Begin_Chunk( CHUNKID_LEVEL_DATA );
@@ -257,13 +345,14 @@ void _cdecl SaveGameManager::Save_Game( const char * filename, ... )
 		}
 		va_end (arg_list);
 
-	csave.End_Chunk();
+	save_succeeded = csave.End_Chunk() && save_succeeded;
 
 	RV_SAVE_PHASE("close-begin");
 #if defined(RENEGADE_VITA_PORT)
 	if (!save_succeeded) {
 		file->Abort_Write();
 	}
+	Seal_Save(*file);
 #endif
 	file->Close();
 	RV_SAVE_PHASE("close-end");
@@ -484,7 +573,9 @@ void	SaveGameManager::Load_Game( const char * filename )
 						A35_Level_Load_Record_Failure(A35_LOAD_DYNAMIC_SUBSYSTEM_FAILED);
 					}
 #else
-					SaveLoadSystemClass::Load( cload, false, rv_player_save );
+					if (!SaveLoadSystemClass::Load( cload, false, rv_player_save )) {
+						SaveLoadSystemClass::Report_Load_Failure();
+					}
 #endif
 				}
 				WWLOG_INTERMEDIATE("Load");

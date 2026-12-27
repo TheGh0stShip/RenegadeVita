@@ -1,0 +1,12 @@
+--- a/ww3d.cpp
++++ b/ww3d.cpp
+@@ -1068,6 +1068,9 @@
+ 	}
+ 
+ #if defined(RENEGADE_VITA_PORT)
++	// The viewport of a projector camera keeps the border texels of its
++	// render target clear, so that a clamped shadow ends at its edge.
++	rinfo.Camera.Apply();
+ 	obj.Render(rinfo);
+ 	Flush(rinfo);
+ 	return WW3D_ERROR_OK;

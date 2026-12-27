@@ -127,12 +127,9 @@ bool	WeaponBagClass::Load( ChunkLoadClass &cload )
 				while (cload.Open_Chunk()) {
 					WWASSERT( cload.Cur_Chunk_ID() == CHUNKID_WEAPON_ENTRY );
 					WeaponClass *weapon = new WeaponClass;
-					if (weapon->Load(cload)) {
-						WeaponList.Add(weapon);
-					} else {
-						delete weapon;
-						loaded = false;
-					}
+					// A refused weapon stays too: its pointers wait to be converted.
+					if (!weapon->Load(cload)) loaded = false;
+					WeaponList.Add(weapon);
 					cload.Close_Chunk();
 				}
 				break;
@@ -149,6 +146,18 @@ bool	WeaponBagClass::Load( ChunkLoadClass &cload )
 	HUDIsChanged = true;
 	if (WeaponIndex < 0 || WeaponIndex >= WeaponList.Count()) loaded = false;
 	return loaded && variables_seen && weapon_list_seen && !cload.Has_Error();
+}
+
+/*
+** Every weapon in the bag belongs to the owner of the bag; a damaged save can say otherwise.
+*/
+void	WeaponBagClass::Restore_Owner( void )
+{
+	for ( int index = 1; index < WeaponList.Count(); index++ ) {
+		if ( WeaponList[ index ] != NULL && WeaponList[ index ]->Get_Owner() != Owner ) {
+			WeaponList[ index ]->Restore_Owner( Owner );
+		}
+	}
 }
 
 

@@ -109,7 +109,7 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
             if (lstat(directory.c_str(), &info) != 0) {
                 if (errno != ENOENT) { error = "recovery cache stat failed"; return false; }
                 const uint64_t now = Seconds();
-                if (now >= preparation.deadline) { error = "preparation deadline"; return false; }
+                if (preparation.deadline <= now) { error = "preparation deadline"; return false; }
                 if (!Download(repository, id, directory, error, remaining,
                               unsigned(preparation.deadline - now), ca_file, bounded)) return false;
             } else if (!S_ISDIR(info.st_mode)) {
@@ -127,3 +127,6 @@ bool Prepare(const std::string &repository, const std::vector<uint32_t> &ids,
     return true;
 }
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

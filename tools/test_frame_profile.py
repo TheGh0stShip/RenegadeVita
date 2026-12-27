@@ -95,6 +95,11 @@ int A30_Vita_Log(const char *format, ...)
     g_lines.push_back(buffer);
     return 0;
 }
+// port/developer/frame_load.cpp: the GPU time of the same frames.
+void Frame_Load_Profile_Fields(char *text, size_t capacity)
+{
+    snprintf(text, capacity, " gpu_busy_us=8123 gpu_max_us=9456 gpu_frames=119");
+}
 
 static const char kFrameName[] = "Once Per Frame";
 static const char kHotName[] = "Hot Per Object";
@@ -197,6 +202,9 @@ int main(int argc, char **argv)
     assert(timed_entries / 120U == timed);
     assert(Field(report, "exact_calls") == 2U);
     assert(Field(report, "overflow") == 0U);
+    // Behind the scopes, where the readers of the scopes pass over it.
+    const std::string gpu = " gpu_busy_us=8123 gpu_max_us=9456 gpu_frames=119\n";
+    assert(report.size() > gpu.size() && report.substr(report.size() - gpu.size()) == gpu);
     assert(report.find(" sample=1/16 ") != std::string::npos);
 
     // The once-per-frame scope is exact; hot scopes are unbiased estimates.
@@ -235,6 +243,26 @@ int main(int argc, char **argv)
             RENEGADE_FRAME_PROFILE("Scene Cast AABox");
             Work(17);
         }
+        // Few calls of very different length are all timed.
+        for (const unsigned us : {200U, 90U, 1U}) {
+            RENEGADE_FRAME_PROFILE("Post Timestep");
+            Work(us);
+        }
+        // One frame with more calls than before, and maybe none of the later sampled.
+        for (unsigned call = 0U; call < (frame == 119U ? 9U : 1U); ++call) {
+            RENEGADE_FRAME_PROFILE("Weather");
+            Work(100U);
+        }
+        {
+            // Smaller than sixteen others, so only the fixed line can show it.
+            RENEGADE_FRAME_PROFILE("Campaign Pilot");
+            Work(7U);
+            RENEGADE_FRAME_PROFILE("Scene Cast Ray");
+            Work(3U);
+        }
+        {
+            RENEGADE_FRAME_PROFILE("Shared CS Think");
+        }
         {
             RENEGADE_FRAME_PROFILE("Skin Cache Path");
             Work(5);
@@ -253,6 +281,17 @@ int main(int argc, char **argv)
     assert(detail.find("Skin_Cache_Path=16/1.0") != std::string::npos);
     assert(detail.find("Skin_Deform_Cached=11/1.0") != std::string::npos);
     assert(detail.find("Skin_Deform_Scratch=0/0.0") != std::string::npos);
+    const std::string fixed = Last_Line("A4 fixed: version=1");
+    assert(fixed.find("Post_Timestep=291/3.0") != std::string::npos);
+    assert(fixed.find("Weather_Render=0/0.0") != std::string::npos);
+    assert(fixed.find("Weather_Rays=0/0.0") != std::string::npos);
+    assert(fixed.find("Weather_Drops=0/0.0") != std::string::npos);
+    assert(fixed.find("Weather=106/1.1") != std::string::npos);  // (119 * 100 + 900) / 120
+    assert(fixed.find("Campaign_Pilot=10/1.0") != std::string::npos);  // its rays included
+    const std::string rest = Last_Line("A4 rest: version=1");
+    assert(rest.find("Shared_CS_Think=0/1.0") != std::string::npos);
+    assert(rest.find("Mission_Progress_State=0/0.0") != std::string::npos);  // the whole list fits
+    assert(Field(constant, "exact_up_to") == 8U);
 
     // Scopes recorded outside a frame (loading, pause) are discarded.
     {
@@ -350,6 +389,9 @@ int main(int argc, char **argv)
     assert(Field(sound,"total_us")==40176 && Field(sound,"in_slow_us")==40136);
     assert(Field(sound,"lock_us")==7 && sound.find("source=test.wav name=member.wav")!=std::string::npos);
     const auto budget=Last_Line("A4 budget v1:");
+    const auto frames=Last_Line("A4 frames:");
+    assert(Field(frames,"n")==120 && Field(frames,"max")==50000 && frames.find(" late=1/0\n")!=std::string::npos);
+    assert(frames.size()<60U); // for every window of a run of hours
     assert(Field(budget,"over_33333")==1 && Field(budget,"excess_us")==16667);
     assert(Field(budget,"slow_sim_us")==48995 && Field(budget,"slow_render_us")==1000);
     assert(Field(budget,"worst_index")==3 && Field(budget,"sync_us")==5);
@@ -363,6 +405,29 @@ int main(int argc, char **argv)
     puts(budget.c_str());
     puts(Last_Line("A3.6 frame-profile: version=2").c_str());
     puts(Last_Line("A3.6 frame-profile-worst:").c_str());
+    // Two scenes and a small overlay in one scope: 20 + 9 + 0.1 ms, not 43.5.
+    static const char kScenes[] = "WW3D::Render";
+    for (unsigned window=0; window<2; ++window) for (unsigned i=0; i<120; ++i) {
+        Renegade_Frame_Profile_Begin_Frame();
+        for (unsigned us : { 20000U, 9000U, 100U }) { RENEGADE_FRAME_PROFILE(kScenes); Work(us); }
+        Renegade_Frame_Profile_End_Frame(30000);
+    }
+    const double scenes = Scope_Avg(Last_Line("A3.6 frame-profile: version=2"), "WW3D::Render");
+    assert(scenes >= 29099 && scenes <= 29101);
+    // Every successful load is listed once with its frame, failed ones are not.
+    Renegade_Frame_Profile_Configure();
+    for (unsigned i=0; i<120; ++i) {
+        Renegade_Frame_Profile_Begin_Frame();
+        if (i == 4) for (unsigned n=0; n<70; ++n) {
+            RenegadeW3DLoadProfile one; one.Found(); Work(7);
+            one.Finish("..\\H_A_D3B4.w3d", n != 1);
+        }
+        Renegade_Frame_Profile_End_Frame(1000);
+    }
+    const auto plays=Last_Line("A4 play-load v1:");
+    assert(Field(plays,"window")==0 && Field(plays,"first")==60 && Field(plays,"omitted")==5);
+    assert(plays.find(" 5:m:") != std::string::npos && plays.find(":H_A_D3B4.w3d") != std::string::npos);
+    assert(plays.find("..") == std::string::npos);
     // M13 was replayed after 7599 frames on PSTV. Its 39-frame tail
     // must not shift frame numbers or add teardown time to the new scene.
     for (unsigned i=0; i<39; ++i) {
@@ -472,6 +537,30 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
                              (both, (1, 239)), (both + "\n" + second, (1, 240))]:
             with self.assertRaises(ValueError):
                 gameplay_pressure(text, budgets, bounds)
+
+    def test_every_watched_scope_exists(self):
+        # A name that nobody measures would be printed as 0 for ever.
+        profile = (ROOT / "port/platform/vita/renegade_vita_frame_profile.cpp").read_text(encoding="utf-8")
+        watched = {}
+        for name in ("fixed", "rest"):
+            body = profile.split("static const char *const %s[] = {" % name, 1)[1].split("};", 1)[0]
+            watched[name] = re.findall(r'"([^"]+)"', body)
+        self.assertEqual(len(watched["rest"]), 15)
+        measured = set()
+        for folder in ("port/platform", "port/renderer", "staging/combat", "staging/commando",
+                       "staging/wwphys", "staging/ww3d2"):
+            for path in (ROOT / folder).rglob("*.cpp"):
+                measured.update(re.findall(r'(?:WWPROFILE|RENEGADE_FRAME_PROFILE)\s*\(\s*"([^"]+)"\s*\)',
+                                           path.read_text(encoding="latin-1")))
+        for name in watched["fixed"] + watched["rest"]:
+            self.assertIn(name, measured)
+
+    def test_campaign_pilot_scope_covers_only_the_pilot(self):
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text(encoding="latin-1")
+        scoped = re.findall(r'\{\s*RENEGADE_FRAME_PROFILE\("Campaign Pilot"\);\s*'
+                            r'state = Campaign_Pilot_Frame\(\);\s*\}', runtime)
+        self.assertEqual(len(scoped), 1)
+        self.assertEqual(runtime.count("Campaign_Pilot_Frame()"), 1)
 
     def test_storage_floor(self):
         from tools.frame_budget_report import storage_floor
@@ -814,6 +903,27 @@ int main() {
         self.assertIn("probability 1/16", header)
         self.assertTrue(re.search(r"kExactCallsPerFrame = 2U", source))
         self.assertTrue(re.search(r"kSampleShift = 4U", source))
+
+    def test_builds_for_play_start_without_it(self):
+        cmake = shutil.which("cmake")
+        if cmake is None:
+            self.skipTest("cmake unavailable")
+        lines = (PROFILE_INCLUDE.parents[2] / "CMakeLists.txt").read_text()
+        value = re.search(r"  RENEGADE_VITA_FRAME_PROFILE_DEFAULT=(\$<.*>)\)", lines)[1]
+        self.assertEqual(lines.count("RENEGADE_VITA_FRAME_PROFILE_DEFAULT="), 1)
+        with tempfile.TemporaryDirectory(prefix="frame-profile-default-") as folder:
+            Path(folder, "CMakeLists.txt").write_text(
+                "cmake_minimum_required(VERSION 3.16)\nproject(t NONE)\n"
+                f'file(GENERATE OUTPUT ${{CMAKE_BINARY_DIR}}/value CONTENT "{value}")\n')
+            for wanted, checkpoint, expected in (("ON", "ON", "1"), ("ON", "OFF", "0"), ("OFF", "ON", "0")):
+                subprocess.run([cmake, "-S", folder, "-B", folder + "/b",
+                                "-DRENEGADE_VITA_FRAME_PROFILE_DEFAULT=" + wanted,
+                                "-DRENEGADE_VITA_DEVELOPMENT_CHECKPOINT=" + checkpoint],
+                               check=True, capture_output=True)
+                self.assertEqual(Path(folder, "b/value").read_text(), expected)
+        # The switch works in both directions, whatever the build starts with.
+        source = PROFILE_CPP.read_text()
+        self.assertIn("enabled = value[6] == '1';", source)
 
 
 if __name__ == "__main__":

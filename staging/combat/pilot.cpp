@@ -46,6 +46,7 @@
 #include "soldier.h"
 #include "heightdb.h"
 #include "debug.h"
+#include "combatchunkid.h"
 
 
 ////////////////////////////////////////////////////////////////
@@ -322,6 +323,9 @@ PilotClass::Calculate_Desired_Relative_Facing (void)
 bool
 PilotClass::Think (void)
 {
+	// The save did not say any more which aircraft this was.
+	if (m_GameObj == NULL) return true;
+
 	//
 	//	Update the current
 	//
@@ -1189,6 +1193,8 @@ PilotClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (m_GameObj != NULL) {
 		REQUEST_POINTER_REMAP ((void **)&m_GameObj);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&m_GameObj,
+			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
 	}
 
 	//
@@ -1196,6 +1202,8 @@ PilotClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (m_CurrentPath != NULL) {
 		REQUEST_POINTER_REMAP ((void **)&m_CurrentPath);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&m_CurrentPath,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
 	}	
 
 	return ;

@@ -1,0 +1,111 @@
+--- a/wwmath/colmathobbobb.cpp
++++ b/wwmath/colmathobbobb.cpp
+@@ -281,14 +281,13 @@
+  * HISTORY:                                                                                    *
+  *   5/4/99     GTH : Created.                                                                 *
+  *=============================================================================================*/
++static bool intersect_on_cross_axes(ObbIntersectionStruct & context);
++
+ bool intersect_obb_obb
+ (
+ 	ObbIntersectionStruct & context
+ )
+ {
+-	Vector3 axis;
+-	float ra,rb;
+-	
+ 	/////////////////////////////////////////////////////////////////////////
+ 	// Axis = A0
+ 	/////////////////////////////////////////////////////////////////////////
+@@ -336,6 +335,17 @@
+ 		if (obb_intersect_box1_basis(context,2)) return false;
+ 	}
+ 
++	return intersect_on_cross_axes(context);
++}
++
++/*
++** Vita port: the second half of the function above, the nine cross products of the edges.
++*/
++static bool intersect_on_cross_axes(ObbIntersectionStruct & context)
++{
++	Vector3 axis;
++	float ra,rb;
++
+ 	/////////////////////////////////////////////////////////////////////////
+ 	// Axis = A0xB0
+ 	/////////////////////////////////////////////////////////////////////////
+@@ -430,6 +440,43 @@
+ }
+ 
+ 
++/*
++** Vita port: an oriented box against an aligned one, asked by zones, doors and shadows for every
++** object near them. The six face axes come first, with the sums of obb_intersect_box0_basis and
++** obb_intersect_box1_basis after the unit basis of the aligned box has been filled in, so they
++** find a gap exactly when those do. Without a gap only the cross products are left to test.
++** Anything that is not finite is left to the full test.
++*/
++bool g_renegade_box_face_axes_first = true;
++
++enum { FACES_GAP, FACES_NO_GAP, FACES_UNKNOWN };
++
++static inline int test_face_axes(const OBBoxClass & obbox,const AABoxClass & aabox)
++{
++	const Matrix3 & basis = obbox.Basis;
++	const Vector3 & extent = obbox.Extent;
++	const Vector3 & other = aabox.Extent;
++	const float dx = aabox.Center.X - obbox.Center.X;
++	const float dy = aabox.Center.Y - obbox.Center.Y;
++	const float dz = aabox.Center.Z - obbox.Center.Z;
++	const float rx = WWMath::Fabs(extent.X*basis[0][0]) + WWMath::Fabs(extent.Y*basis[0][1]) + WWMath::Fabs(extent.Z*basis[0][2]);
++	const float ry = WWMath::Fabs(extent.X*basis[1][0]) + WWMath::Fabs(extent.Y*basis[1][1]) + WWMath::Fabs(extent.Z*basis[1][2]);
++	const float rz = WWMath::Fabs(extent.X*basis[2][0]) + WWMath::Fabs(extent.Y*basis[2][1]) + WWMath::Fabs(extent.Z*basis[2][2]);
++	const float sum = dx + dy + dz + rx + ry + rz;
++	if (!(sum - sum == 0.0f)) return FACES_UNKNOWN;
++
++	if ((other.X > 0.0f) && (WWMath::Fabs(dx) > rx + other.X)) return FACES_GAP;
++	if ((other.Y > 0.0f) && (WWMath::Fabs(dy) > ry + other.Y)) return FACES_GAP;
++	if ((other.Z > 0.0f) && (WWMath::Fabs(dz) > rz + other.Z)) return FACES_GAP;
++	for (int i = 0; i < 3; i++) {
++		const float reach = WWMath::Fabs(other.X*basis[0][i]) + WWMath::Fabs(other.Y*basis[1][i]) + WWMath::Fabs(other.Z*basis[2][i]);
++		const float u = dx*basis[0][i] + dy*basis[1][i] + dz*basis[2][i];
++		if ((extent[i] > 0.0f) && (WWMath::Fabs(u) > extent[i] + reach)) return FACES_GAP;
++	}
++	return FACES_NO_GAP;
++}
++
++
+ /***********************************************************************************************
+  * CollisionMath::Intersection_Test -- test two obb's for intersection                         *
+  *                                                                                             *
+@@ -465,8 +512,14 @@
+  *=============================================================================================*/
+ bool CollisionMath::Intersection_Test(const OBBoxClass & box0,const AABoxClass & box1)
+ {
++	const int faces = g_renegade_box_face_axes_first ? test_face_axes(box0,box1) : FACES_UNKNOWN;
++	if (faces == FACES_GAP) return false;
+ 	OBBoxClass obbox1(box1.Center,box1.Extent);
+ 	ObbIntersectionStruct context(box0,obbox1);
++	if (faces == FACES_NO_GAP) {
++		for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) context.AB[i][j] = box0.Basis[j][i];
++		return intersect_on_cross_axes(context);
++	}
+ 	return intersect_obb_obb(context);
+ }
+ 
+@@ -485,8 +538,14 @@
+  *=============================================================================================*/
+ bool CollisionMath::Intersection_Test(const AABoxClass & box0,const OBBoxClass & box1)
+ {
++	const int faces = g_renegade_box_face_axes_first ? test_face_axes(box1,box0) : FACES_UNKNOWN;
++	if (faces == FACES_GAP) return false;
+ 	OBBoxClass obbox0(box0.Center,box0.Extent);
+ 	ObbIntersectionStruct context(obbox0,box1);
++	if (faces == FACES_NO_GAP) {
++		for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) context.AB[i][j] = box1.Basis[i][j];
++		return intersect_on_cross_axes(context);
++	}
+ 	return intersect_obb_obb(context);
+ }
+ 

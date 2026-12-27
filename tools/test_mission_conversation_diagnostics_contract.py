@@ -249,6 +249,8 @@ class MissionConversationDiagnosticsContractTests(unittest.TestCase):
             self.assertIn("missing first-person hands reload anim", source)
         for source in (patch, weapons):
             self.assertIn("WeaponViewClass::Notify_Reload_Started(this);", source)
+            # A reload without a duration is over before the view is drawn.
+            self.assertIn("if ( Get_Owner() == COMBAT_STAR && StateTimer > 0 ) {", source)
         # Genuine weapon/hand animations own reload; the old synthetic bob
         # masked malformed animation names and repeatedly restarted reload.
         self.assertNotIn("WWMath::Sin(phase * WWMATH_PI)", weaponview)

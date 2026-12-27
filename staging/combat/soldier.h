@@ -60,6 +60,7 @@
 
 struct TransitionCompletionDataStruct;
 #include "renegade_soldier_rare.h"
+#include "renegade_sleeping_blocker.h"
 class	PrivateTimerClass;
 class DynamicSpeechAnimClass;
 class	TransitionEffectClass;
@@ -414,6 +415,7 @@ protected:
 	int						InnateEnableBits;
 	SoldierObserverClass *InnateObserver;
 	SoldierAIState			AIState;	
+	RenegadeSleepingBlocker	SleepingBlocker;
 	
 	DynamicSpeechAnimClass *SpeechAnim;
 	float						GenerateIdleFacialAnimTimer;

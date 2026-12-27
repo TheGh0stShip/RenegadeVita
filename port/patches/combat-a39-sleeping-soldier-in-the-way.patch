@@ -1,0 +1,57 @@
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -5334,4 +5334,5 @@
+ 	uint32 my_id			= Get_ID ();
+ 	uint32 smallest_id	= my_id;
++	bool blocker_awake	= false;
+ 
+ 	//
+@@ -5380,4 +5381,7 @@
+ 							smallest_id = curr_id;
+ 						}
++						if (curr_id < my_id && !game_obj->Is_Hibernating ()) {
++							blocker_awake = true;
++						}
+ 
+ 						//
+@@ -5398,5 +5402,25 @@
+ 	}
+ 
+-	return (smallest_id != my_id);
++	//
++	//	Deliberate difference from the original: somebody who is not an enemy of
++	// the player does not wait for a sleeping soldier for good.
++	//
++	const bool blocked		= (smallest_id != my_id);
++	const bool as_original	= blocked && (blocker_awake || COMBAT_STAR == NULL ||
++		Is_Enemy (COMBAT_STAR) || !Renegade_Sleeping_Blocker_Enabled ());
++	const bool was_passing	= SleepingBlocker.Is_Passing ();
++	const bool must_wait		= SleepingBlocker.Must_Wait (blocked, as_original,
++		curr_pos.X, curr_pos.Y, curr_pos.Z, TimeManager::Get_Frame_Seconds ());
++#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
++	static unsigned vita_reports = 0U;
++	if (SleepingBlocker.Is_Passing () && !was_passing && vita_reports++ < 32U) {
++		A30_Vita_Log ("A4 sleeping soldier passed v1: obj=%d def=%s sleeper=%u at=(%.2f,%.2f,%.2f)\n",
++			Get_ID (), Get_Definition ().Get_Name (), static_cast<unsigned>(smallest_id),
++			curr_pos.X, curr_pos.Y, curr_pos.Z);
++	}
++#else
++	(void)was_passing;
++#endif
++	return must_wait;
+ }
+ 
+--- a/combat/soldier.h
++++ b/combat/soldier.h
+@@ -61,4 +61,5 @@
+ struct TransitionCompletionDataStruct;
+ #include "renegade_soldier_rare.h"
++#include "renegade_sleeping_blocker.h"
+ class	PrivateTimerClass;
+ class DynamicSpeechAnimClass;
+@@ -415,4 +416,5 @@
+ 	SoldierObserverClass *InnateObserver;
+ 	SoldierAIState			AIState;	
++	RenegadeSleepingBlocker	SleepingBlocker;
+ 	
+ 	DynamicSpeechAnimClass *SpeechAnim;

@@ -14,7 +14,9 @@ class ProjectiveCoordinatesTest(unittest.TestCase):
         end=source.index('bool Emit_Original_Texture_Coordinate(',begin)
         with tempfile.TemporaryDirectory(prefix='renegade-projective-') as folder:
             p=Path(folder)
-            (p/'projective-production.inc').write_text(source[begin:end])
+            rows=source.index('static void Prepare_Position_Coordinates(')
+            (p/'projective-production.inc').write_text(source[begin:end]+
+                source[rows:source.index('\n}\n',rows)+3])
             subprocess.run(['g++','-std=c++17','-O1','-g','-Wall','-Wextra','-Werror',
                 '-fsanitize=address,undefined','-fno-omit-frame-pointer','-I'+folder,
                 '-I'+str(ROOT/'port/renderer/vita'),str(ROOT/'tools/vita_projective_coordinates_test.cpp'),

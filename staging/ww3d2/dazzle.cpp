@@ -1471,7 +1471,10 @@ PersistClass *	DazzlePersistFactoryClass::Load(ChunkLoadClass & cload) const
 	if (strlen(dazzle_type) > 0) {
 		type_index = DazzleRenderObjClass::Get_Type_ID(dazzle_type);
 	}
-	RenderObjClass * new_obj = NEW_REF(DazzleRenderObjClass,(dazzle_type));
+	RenderObjClass * new_obj = NULL;
+	if (DazzleRenderObjClass::Get_Type_ID(dazzle_type) < type_count) {	// the name is a known one
+		new_obj = NEW_REF(DazzleRenderObjClass,(dazzle_type));
+	}
 
 	/*
 	** If we failed to create it, replace it with a NULL
@@ -1493,7 +1496,7 @@ PersistClass *	DazzlePersistFactoryClass::Load(ChunkLoadClass & cload) const
 	/*
 	** Register the old pointer for re-mapping to the new pointer
 	*/
-	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
+	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,SaveLoadSystemClass::KIND_RENDER_OBJ);
 	return new_obj;
 }
 

@@ -435,6 +435,11 @@ void	RadarManager::Update( const Matrix3D & player_tm, const Vector2 & center )
 	RadarIntensity = 1-HiddenTimer;
 	RadarColor = ((int)((1-HiddenTimer) * 255) << 24) | 0x00FFFFFF;
 
+	// The rings and blips are placed from the HUD's radar center, so convert them
+	// with the resolution the HUD is built with. Init runs inside the loading
+	// screen's own 640x480 resolution when a mission restarts; keeping that range
+	// would stretch and shift the radar against its frame for the whole level.
+	Renderer->Set_Coordinate_Range( Render2DClass::Get_Screen_Resolution() );
 	Renderer->Reset();
 
 	if ( RadarIntensity == 0 ) {

@@ -62,3 +62,6 @@ bool A30_Vita_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 
 void A30_Vita_Log_World_Result(const A30WorldRuntimeResult &world_result,
 	const A30VitaWorldRenderResult &render_result);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

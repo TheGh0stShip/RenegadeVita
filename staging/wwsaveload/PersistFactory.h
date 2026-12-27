@@ -147,7 +147,7 @@ SimplePersistFactoryClass<T,CHUNKID>::Load(ChunkLoadClass & cload) const
 	if (!loaded) SaveLoadSystemClass::Report_Load_Failure();
 
 	T * old_obj = reinterpret_cast<T *>(static_cast<uintptr_t>(old_obj_token));
-	if (old_obj != NULL) SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
+	if (old_obj != NULL) SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,CHUNKID);
 	return new_obj;
 }
 

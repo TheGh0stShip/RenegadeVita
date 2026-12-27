@@ -42,6 +42,9 @@
 #include "dx8wrapper.h"
 #include "cardinalspline.h"
 #include "string_ids.h"
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+#include "renegade_vita_text.h"
+#endif
 
 
 ////////////////////////////////////////////////////////////////
@@ -88,7 +91,7 @@ DlgConfigVideoTabClass::On_Init_Dialog (void)
 	//	Get the name of the render device
 	//
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
-	StringClass ascii_device_name = "PlayStation Vita";
+	StringClass ascii_device_name = Renegade_Vita_Device_Name ();
 #else
 	int curr_device					= WW3D::Get_Render_Device ();
 	StringClass ascii_device_name	= WW3D::Get_Render_Device_Name (curr_device);
@@ -164,14 +167,19 @@ DlgConfigVideoTabClass::On_Init_Dialog (void)
 	Enable_Dlg_Item(IDC_GAMMA_SLIDER, false);
 	Enable_Dlg_Item(IDC_BRIGHTNESS_SLIDER, false);
 	Enable_Dlg_Item(IDC_CONTRAST_SLIDER, false);
-	Set_Dlg_Item_Text(IDC_GAMMA_SETTING, L"Fixed");
-	Set_Dlg_Item_Text(IDC_BRIGHTNESS_SETTING, L"Fixed");
-	Set_Dlg_Item_Text(IDC_CONTRAST_SETTING, L"Fixed");
+	// Leave out what a console does not have: the row of the color depth, and
+	// everything below the note, which are the three sliders.
+	const RectClass depth = Get_Dlg_Item(IDC_BIT_DEPTH)->Get_Window_Rect();
+	float note_bottom = Get_Dlg_Item(IDC_GAMMA_SLIDER)->Get_Window_Rect().Top;
 	for (int i = 0; i < Get_Control_Count(); ++i) {
 		if (WideStringClass(Get_Control(i)->Get_Text()) == TRANSLATE(IDS_MENU_TEXT745))
-			Get_Control(i)->Set_Text(L"PlayStation Vita uses a fixed 960 x 544 display. Adjust screen brightness with the PS button quick menu.");
+			note_bottom = Get_Control(i)->Get_Window_Rect().Bottom;
 	}
-
+	for (int i = 0; i < Get_Control_Count(); ++i) {
+		const RectClass &rect = Get_Control(i)->Get_Window_Rect();
+		if (rect.Top >= note_bottom || (rect.Top <= depth.Center().Y && rect.Bottom >= depth.Center().Y))
+			Get_Control(i)->Show(false);
+	}
 #endif
 
 	ChildDialogClass::On_Init_Dialog ();

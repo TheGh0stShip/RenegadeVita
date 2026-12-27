@@ -157,8 +157,10 @@ ParticleEmitterClass::ParticleEmitterClass(const ParticleEmitterClass & src) :
 	Active = true;	// default to on
 	FirstTime = true;
 	IsComplete = false;
+	RemoveOnComplete = src.RemoveOnComplete;
 
 	NameString = ::_strdup (src.NameString);
+	UserString = NULL;
 }
 
 

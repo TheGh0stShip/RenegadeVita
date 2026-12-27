@@ -35,9 +35,12 @@ inline bool Decode_Category_FVF(uint32_t fvf, CategoryFVFLayout &output)
 	for (uint32_t channel = 0; channel < 8U; ++channel)
 		layout.uv_offsets[channel] = uv_start + channel * 8U;
 	layout.uv_count = uv_count;
-	layout.stride = uv_start + uv_count * 8U;
+	layout.stride = uv_start + 8U * uv_count;
 	output = layout;
 	return true;
 }
 
 } // namespace RenegadeVitaRenderer
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

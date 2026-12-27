@@ -62,6 +62,13 @@ public:
 	SliderCtrlClass (void);
 	virtual ~SliderCtrlClass (void);
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	RTTI
+	//
+	SliderCtrlClass *	As_SliderCtrlClass (void)	{ return this; }
+#endif
+
 	////////////////////////////////////////////////////////////////
 	//	Public methods
 	////////////////////////////////////////////////////////////////

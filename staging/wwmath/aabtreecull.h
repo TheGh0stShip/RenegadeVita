@@ -107,6 +107,12 @@ public:
 	virtual void		Collect_Objects(const SphereClass & sphere);
 
 	/*
+	** Vita port: every object whose bounds no face of the box keeps apart from it. That is all of
+	** Collect_Objects and a few more, in the same order, for a caller that looks closer itself.
+	*/
+	void					Collect_Objects_Near(const OBBoxClass & box);
+
+	/*
 	** Load and Save a description of this AAB-Tree and its contents
 	*/
 	virtual void		Load(ChunkLoadClass & cload);

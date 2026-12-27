@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -101,6 +102,19 @@ bool Vertex_Array_Batch_Eligible(const OriginalTextureCoordinateState *,bool,boo
     assert(false && "vertex-array batches are disabled in this fixture");
     return false;
 }
+struct VertexArrayStreams {
+	const float *positions, *colors, *uv0, *uv1;
+	const uint16_t *indices;
+	uint32_t index_count, vertices, last;
+};
+bool Mesh_Indices_In_Range(const TriIndex *, int, int)
+{
+	std::abort();  // only an array batch asks
+}
+void Draw_Vertex_Arrays(const VertexArrayStreams &, bool, bool, const char *, bool)
+{
+	std::abort();
+}
 void Draw_Vertex_Array_Batch(VitaVertexArrayBatch &,bool,bool,const char *,bool) {
     assert(false && "vertex-array batches are disabled in this fixture");
 }
@@ -135,6 +149,11 @@ void Capture_Original_Texture_Coordinate_State(unsigned stage,OriginalTextureCoo
 }
 const Vector2 *Resolve_UV_Array_For_Texture_State(MeshModelClass*,const OriginalTextureCoordinateState&,const Vector2 *uv) { return uv; }
 unsigned Texture_Coordinate_Mode(const OriginalTextureCoordinateState&) { return 0; }
+// These fixtures have no projector passes; vita_vertex_array_submission_test
+// compares that path with the per-vertex one.
+bool Position_Coordinates(const OriginalTextureCoordinateState&) { return false; }
+void Prepare_Position_Coordinates(const OriginalTextureCoordinateState&,const Matrix3D&,const Matrix3D&,float (*)[4]) { std::abort(); }
+float Position_Coordinate(const float*,const Vector3&) { std::abort(); }
 bool Emit_Original_Texture_Coordinate(unsigned stage,unsigned,const OriginalTextureCoordinateState &s,
     const Vector2 *uv,const Vector3 *p,const Vector3 *n,unsigned i,
     const Matrix3D &world,const Matrix3D &view,const char*) {
@@ -230,6 +249,7 @@ static void run(MeshModelClass *model,MeshClass &mesh,RenderInfoClass &render_in
     // triangles in authored order, with their original per-model owners.
     const bool procedural_pass=false;
     const int draw_pass_count=base_pass_count,submitted_triangle_count=triangle_count;
+    const bool model_triangle_order=true;
     const auto triangle_at=[](int draw_index) { return draw_index; };
     const auto texture_for=[model](int triangle,int pass,int stage) {
         return model->Peek_Texture(triangle,pass,stage);

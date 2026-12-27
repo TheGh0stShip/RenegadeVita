@@ -112,6 +112,7 @@ void DynamicAnimPhysClass::Update_Cached_Model_Parameters(void)
 	** Set up our shadow manager
 	*/
 	const DynamicAnimPhysDefClass * def = Get_DynamicAnimPhysDef();
+	if (def == NULL) return;		// damaged save, refused after this
 	Enable_Shadow_Generation(def->CastsShadows);
 	ShadowManager.Set_Shadow_Planes(def->ShadowNearZ,def->ShadowFarZ);
 }
@@ -199,7 +200,7 @@ bool DynamicAnimPhysClass::Load(ChunkLoadClass &cload)
 	}
 
 	SaveLoadSystemClass::Register_Post_Load_Callback(this);
-	return loaded && !cload.Has_Error();
+	return loaded && Get_DynamicAnimPhysDef() != NULL && !cload.Has_Error();
 }
 
 void DynamicAnimPhysClass::On_Post_Load(void)

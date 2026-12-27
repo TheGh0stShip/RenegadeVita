@@ -27,6 +27,7 @@ HARNESS = r'''
 
 static std::atomic<uint32_t> g_power_resume_events(0U);
 static std::atomic<uint32_t> g_power_app_resume_events(0U);
+static std::atomic<uint32_t> g_power_notices(0U);
 static std::vector<std::string> g_log;
 
 static void A30_Vita_Log(const char *format, ...)
@@ -39,6 +40,8 @@ static void A30_Vita_Log(const char *format, ...)
 	g_log.push_back(buffer);
 }
 
+#include "a35_first_frames.h"
+static A35FirstFrames g_first_frames;
 #include "hook.inc"
 
 static int g_now = 0;
@@ -99,8 +102,10 @@ int main()
 
 	// Process clock frozen across suspend: nothing to cap.
 	g_power_app_resume_events.fetch_add(1U);
+	g_power_notices.fetch_or(0x00600000U); // left to the home screen and back
 	Frame(33);
 	CHECK(TimeManager::RealFrameTicks == 33);
+	CHECK(Last_Log_Has("app_resumes=1 notices=00600000"));
 	CHECK(Last_Log_Has("pending_real_ms=33") && Last_Log_Has("action=unchanged"));
 
 	// System and application resume coalesced into one update: one cap.
@@ -188,7 +193,7 @@ class SuspendResumeFrameClock(unittest.TestCase):
             subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
                             '-D__vita__=1', '-DRENEGADE_VITA_PORT=1',
                             '-fsanitize=address,undefined', '-fno-omit-frame-pointer',
-                            '-I' + folder, str(path / 'harness.cpp'), '-o', str(path / 'test')],
+                            '-I' + folder, '-I' + str(ROOT / 'port/platform'), str(path / 'harness.cpp'), '-o', str(path / 'test')],
                            check=True)
             result = subprocess.run([str(path / 'test')], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)

@@ -1,0 +1,11 @@
+--- a/mapctrl.cpp
++++ b/mapctrl.cpp
+@@ -1198,7 +1198,7 @@
+ MapCtrlClass::Free_Cloud_Data (void)
+ {
+ 	if (CloudVector != NULL) {
+-		delete CloudVector;
++		delete [] CloudVector;
+ 		CloudVector = NULL;
+ 	}
+ 

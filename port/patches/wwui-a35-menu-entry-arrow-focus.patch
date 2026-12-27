@@ -1,0 +1,54 @@
+--- a/dialogbase.cpp
++++ b/dialogbase.cpp
+@@ -1127,6 +1127,21 @@
+ 		{
+ 			DialogControlClass *control = Find_Next_Control (input,
+ 				(key_id == VK_UP || key_id == VK_LEFT) ? -1 : 1);
++
++			//
++			//	Up and down leave a row of menu entries at once
++			//
++			if (input->As_MenuEntryCtrlClass () != NULL && (key_id == VK_UP || key_id == VK_DOWN)) {
++				DialogControlClass *first = control;
++				while (control != NULL && WWMath::Fabs (control->Get_Window_Rect ().Top -
++						input->Get_Window_Rect ().Top) < 1.0F)
++				{
++					control = Find_Next_Control (control, (key_id == VK_UP) ? -1 : 1);
++					if (control == first) {
++						break;
++					}
++				}
++			}
+ 			if (control != NULL) {
+ 				DialogMgrClass::Set_Focus (control);
+ 				handled = true;
+--- a/menuentryctrl.cpp
++++ b/menuentryctrl.cpp
+@@ -701,6 +701,18 @@
+ 			Set_State (DOWN);
+ 			break;
+ 
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && !RENEGADE_VITA_M00_DEMO
++		//
++		//	The arrows went around inside the group, and only Tab left it. Leave
++		// them to the dialog, which walks through all of its controls.
++		//
++		case VK_LEFT:
++		case VK_UP:
++		case VK_RIGHT:
++		case VK_DOWN:
++			handled = false;
++			break;
++#else
+ 		case VK_LEFT:
+ 		case VK_UP:
+ 		{
+@@ -739,6 +751,8 @@
+ 			break;
+ 		}
+ 
++#endif
++
+ 		default:
+ 			handled = false;
+ 			break;

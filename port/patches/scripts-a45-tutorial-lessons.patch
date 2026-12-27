@@ -1,0 +1,1217 @@
+--- a/Mission00.cpp
++++ b/Mission00.cpp
+@@ -39,6 +39,557 @@
+ #include "mission00.h"
+ 
+ 
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_lesson_state.h"
++#include "renegade_vita_tutorial_help.h"
++
++// Tells the hints which lesson has begun, or that none is open.
++
++static void Set_Lesson (GameObject * obj, int lesson)
++{
++	GameObject * controller = Commands->Find_Object (MTU_CONTROLLER);
++	if (controller)
++	{
++		Commands->Send_Custom_Event (obj, controller, MTU_TYPE_LESSON, lesson);
++	}
++}
++
++// MTU_Lesson_Hints - The controller gets this second script. The tutorial shows
++// each hint once, and Havoc's controls are not the ones that the voices name.
++// This repeats the hint of the open lesson until the player has done what it
++// asks, and adds the controls that no lesson mentions. It only sets help texts:
++// gates, speech, objectives and control stay with the original scripts.
++
++DECLARE_SCRIPT (MTU_Lesson_Hints, "")
++{
++	int lesson;
++	int step;
++	int wait;
++	int shown;
++	int vehicle_id;
++	int checkpoints;
++	int start_view;
++	bool view_taught;
++	int tips;
++	float start_x;
++	float start_y;
++	float start_z;
++
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE (lesson, 1);
++		SAVE_VARIABLE (step, 2);
++		SAVE_VARIABLE (wait, 3);
++		SAVE_VARIABLE (shown, 4);
++		SAVE_VARIABLE (vehicle_id, 5);
++		SAVE_VARIABLE (checkpoints, 6);
++		SAVE_VARIABLE (start_view, 7);
++		SAVE_VARIABLE (view_taught, 8);
++		SAVE_VARIABLE (start_x, 9);
++		SAVE_VARIABLE (start_y, 10);
++		SAVE_VARIABLE (start_z, 11);
++		SAVE_VARIABLE (tips, 12);
++	}
++
++	void Created (GameObject * obj)
++	{
++		lesson = MTU_LESSON_NONE;
++		step = 0;
++		wait = 0;
++		shown = 0;
++		vehicle_id = 0;
++		checkpoints = 0;
++		start_view = -1;
++		view_taught = false;
++		tips = 0;
++		start_x = 0.0f;
++		start_y = 0.0f;
++		start_z = 0.0f;
++		Commands->Start_Timer (obj, this, 1.0f, MTU_TIMER_LESSON);
++	}
++
++	// The delay leaves the hint that the original scripts show at the start of
++	// the lesson on the screen first.
++
++	void Begin (int new_lesson, int delay)
++	{
++		if ((lesson == MTU_LESSON_GUARD) != (new_lesson == MTU_LESSON_GUARD))
++		{
++			GameObject * guard = Commands->Find_Object (MTU_GATE_GUARD);
++			if (guard)
++			{
++				Commands->Enable_HUD_Pokable_Indicator (guard, (new_lesson == MTU_LESSON_GUARD));
++			}
++		}
++		lesson = new_lesson;
++		Go_To_Step (0, delay);
++		RenegadeVitaLessonState state;
++		if (Renegade_Vita_Sample_Lesson_State (state))
++		{
++			start_view = state.first_person ? 1 : 0;
++			Vector3 position = Commands->Get_Position (STAR);
++			start_x = position.X;
++			start_y = position.Y;
++			start_z = position.Z;
++		}
++	}
++
++	void Go_To_Step (int new_step, int delay)
++	{
++		step = new_step;
++		wait = delay;
++		shown = 0;
++	}
++
++	void Show (int string_id, int repeat)
++	{
++		Commands->Set_HUD_Help_Text (string_id, TEXT_COLOR_OBJECTIVE_PRIMARY);
++		wait = repeat;
++		shown++;
++	}
++
++	void Custom (GameObject * obj, int type, int param, GameObject * sender)
++	{
++		switch (type)
++		{
++		case (MTU_TYPE_LESSON):
++			{
++				if (param == MTU_LESSON_EVA)
++				{
++					tips |= (MTU_TIP_OBJECTIVES | MTU_TIP_MAP | MTU_TIP_CYCLE);
++					param = MTU_LESSON_LOGAN;
++				}
++				Begin (param, (param == MTU_LESSON_CROUCH) ? 0 : 14);
++				break;
++			}
++		case (MTU_TYPE_LESSON_VEHICLE):
++			{
++				vehicle_id = param;
++				break;
++			}
++		case (MTU_TYPE_HEALTH_POWERUP_SUBTRACT):
++		case (MTU_TYPE_ARMOR_POWERUP_SUBTRACT):
++			{
++				Begin (MTU_LESSON_NONE, 4);
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_HANDGUN):
++			{
++				Begin (MTU_LESSON_PISTOL, 10);
++				if (!view_taught)
++				{
++					tips |= MTU_TIP_VIEW;
++				}
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_SNIPER_RIFLE):
++			{
++				Begin (MTU_LESSON_SNIPER_RIFLE, 10);
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_AUTORIFLE):
++			{
++				Begin (MTU_LESSON_AUTORIFLE, 10);
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_ROCKET):
++			{
++				Begin (MTU_LESSON_ROCKET, 10);
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_C4):
++			{
++				Begin (MTU_LESSON_C4, 10);
++				break;
++			}
++		case (MTU_TYPE_RANGE_SETUP_ION):
++			{
++				Begin (MTU_LESSON_BEACON, 10);
++				break;
++			}
++		case (MTU_TYPE_RANGE_CLEANUP_TARGETS):
++			{
++				if ((lesson >= MTU_LESSON_PISTOL) && (lesson <= MTU_LESSON_BEACON))
++				{
++					Begin (MTU_LESSON_NONE, 4);
++				}
++				break;
++			}
++		case (MTU_TYPE_WEAP_CREATE_HUMMVEE):
++			{
++				Begin (MTU_LESSON_HUMMVEE, 14);
++				break;
++			}
++		case (MTU_TYPE_WEAP_CREATE_MEDTANK):
++			{
++				Begin (MTU_LESSON_TANK, 14);
++				break;
++			}
++		case (MTU_TYPE_RESET_CHECKPOINT_COUNT):
++			{
++				checkpoints = 0;
++				break;
++			}
++		case (MTU_TYPE_ADD_CHECKPOINT):
++			{
++				checkpoints++;
++				break;
++			}
++		case (MTU_TYPE_WEAP_FORCE_RESET):
++			{
++				if ((lesson == MTU_LESSON_HUMMVEE) || (lesson == MTU_LESSON_TANK))
++				{
++					Begin (MTU_LESSON_NONE, 4);
++				}
++				break;
++			}
++		case (MTU_TYPE_ACTIVATE_FINALE):
++			{
++				tips = 0;
++				Begin (MTU_LESSON_NONE, 4);
++				break;
++			}
++		}
++	}
++
++	void Timer_Expired (GameObject * obj, int timer_id)
++	{
++		if (timer_id != MTU_TIMER_LESSON)
++		{
++			return;
++		}
++		Commands->Start_Timer (obj, this, 1.0f, MTU_TIMER_LESSON);
++
++		RenegadeVitaLessonState state;
++		if ((!Renegade_Vita_Sample_Lesson_State (state)) || (!state.in_control))
++		{
++			return;
++		}
++		// The first look at the player: the view he starts with is no change.
++		if (start_view < 0)
++		{
++			start_view = state.first_person ? 1 : 0;
++		}
++		if ((state.first_person ? 1 : 0) != start_view)
++		{
++			view_taught = true;
++			tips &= ~MTU_TIP_VIEW;
++		}
++		if ((lesson == MTU_LESSON_NONE) && (tips == 0))
++		{
++			return;
++		}
++		if (wait > 0)
++		{
++			wait--;
++		}
++		// The player stands at the low passage: its hint replaces an older one.
++		bool now = ((lesson == MTU_LESSON_CROUCH) && (shown == 0));
++		Teach (state, (wait <= 0) && ((!state.hint_visible) || (now)));
++	}
++
++	// Called once a second while the player has control. Hints appear when one
++	// is due; a step ends as soon as the player has done it.
++
++	void Teach (const RenegadeVitaLessonState & state, bool due)
++	{
++		Vector3 position = Commands->Get_Position (STAR);
++		switch (lesson)
++		{
++		case (MTU_LESSON_NONE):
++			{
++				if (due)
++				{
++					Show_Tip ();
++				}
++				break;
++			}
++		case (MTU_LESSON_MOVE):
++			{
++				if (Commands->Get_Distance (position, Vector3 (start_x, start_y, start_z)) > 3.0f)
++				{
++					tips |= MTU_TIP_VIEW;
++					Begin (MTU_LESSON_NONE, 5);
++				}
++				else if (due)
++				{
++					Show (IDS_M01DSGN_DSGN0515I1DSGN_TXT, 14);
++				}
++				break;
++			}
++		case (MTU_LESSON_CROUCH):
++			{
++				if (state.crouched)
++				{
++					Begin (MTU_LESSON_NONE, 4);
++				}
++				else if (due)
++				{
++					Show (IDS_MTUDSGN_DSGN0382I1DSGN_TXT, 12);
++				}
++				break;
++			}
++		case (MTU_LESSON_CLIMB):
++			{
++				if ((due) && (!state.climbing))
++				{
++					bool on_crate = (position.Z > (start_z + 1.0f));
++					Show (on_crate ? RENEGADE_VITA_HINT_JUMP_ACROSS : IDS_MTUDSGN_DSGN0383I1DSGN_TXT, 12);
++				}
++				break;
++			}
++		case (MTU_LESSON_GUARD):
++			{
++				if (due)
++				{
++					Show (IDS_MTUDSGN_DSGN0385I1DSGN_TXT, 12);
++				}
++				break;
++			}
++		case (MTU_LESSON_KEYCARD):
++			{
++				if (step == 0)
++				{
++					if (Commands->Has_Key (STAR, 1))
++					{
++						tips |= MTU_TIP_QUICKSAVE;
++						Go_To_Step (1, 6);
++					}
++					else if (due)
++					{
++						Show (IDS_MTUDSGN_DSGN0386I1DSGN_TXT, 12);
++					}
++				}
++				else if ((due) && (!Show_Tip ()))
++				{
++					// Sydney waits one lift down.
++					Show (IDS_M00DSGN_DSGN1013I1EVAG_TXT, 20);
++				}
++				break;
++			}
++		case (MTU_LESSON_HEALTH):
++			{
++				if (due)
++				{
++					Show (IDS_MTUDSGN_DSGN0387I1DSGN_TXT, 12);
++				}
++				break;
++			}
++		case (MTU_LESSON_ARMOR):
++			{
++				if (due)
++				{
++					Show (IDS_MTUDSGN_DSGN0388I1DSGN_TXT, 12);
++				}
++				break;
++			}
++		case (MTU_LESSON_LOGAN):
++			{
++				if ((due) && (((shown % 2) != 0) || (!Show_Tip ())))
++				{
++					GameObject * logan = Commands->Find_Object (MTU_LOGAN);
++					bool stop_here = ((state.in_vehicle) && (logan) && (Get_Obj_Distance (logan, STAR) < 20.0f));
++					Show (stop_here ? RENEGADE_VITA_HINT_MEET_LOGAN : IDS_MTUDSGN_DSGN0389I1DSGN_TXT, stop_here ? 12 : 25);
++				}
++				break;
++			}
++		case (MTU_LESSON_PISTOL):
++			{
++				Teach_Weapon (state, due, "Weapon_Pistol_Player", IDS_MTUDSGN_DSGN0390I1DSGN_TXT, MX0_HELPTEXT_04, 2);
++				break;
++			}
++		case (MTU_LESSON_SNIPER_RIFLE):
++			{
++				Teach_Weapon (state, due, "Weapon_SniperRifle_Player", IDS_M01DSGN_DSGN0518I1DSGN_TXT, RENEGADE_VITA_HINT_SCOPE, 3);
++				break;
++			}
++		case (MTU_LESSON_AUTORIFLE):
++			{
++				Teach_Weapon (state, due, "Weapon_AutoRifle_Player", IDS_MTUDSGN_DSGN0392I1DSGN_TXT, RENEGADE_VITA_HINT_RELOAD, 1);
++				break;
++			}
++		case (MTU_LESSON_ROCKET):
++			{
++				Teach_Weapon (state, due, "Weapon_RocketLauncher_Player", IDS_MTUDSGN_DSGN0393I1DSGN_TXT, 0, 0);
++				break;
++			}
++		case (MTU_LESSON_C4):
++			{
++				Teach_Weapon (state, due, "Weapon_MineRemote_Player", IDS_M01DSGN_DSGN0519I1DSGN_TXT, RENEGADE_VITA_HINT_C4, 5);
++				break;
++			}
++		case (MTU_LESSON_BEACON):
++			{
++				Teach_Weapon (state, due, "Weapon_IonCannonBeacon_Player", IDS_MTUDSGN_DSGN0394I1DSGN_TXT, RENEGADE_VITA_HINT_BEACON, 5);
++				break;
++			}
++		case (MTU_LESSON_HUMMVEE):
++		case (MTU_LESSON_TANK):
++			{
++				Teach_Vehicle (state, due);
++				break;
++			}
++		case (MTU_LESSON_OFFICERS):
++			{
++				if (due)
++				{
++					Show (IDS_MTUDSGN_DSGN0398I1DSGN_TXT, 45);
++				}
++				break;
++			}
++		}
++	}
++
++	// What every player should hear of once, and what fits no single step. It
++	// waits for a quiet moment, also behind a player who is faster than the
++	// hints. The view comes a second time at the range, unless the player has
++	// changed it.
++
++	bool Show_Tip ()
++	{
++		static const int tip_text[][2] =
++		{
++			{MTU_TIP_VIEW, RENEGADE_VITA_HINT_VIEW},
++			{MTU_TIP_QUICKSAVE, IDS_M01DSGN_DSGN0525I1DSGN_TXT},
++			{MTU_TIP_OBJECTIVES, IDS_M01DSGN_DSGN0516I1DSGN_TXT},
++			{MTU_TIP_MAP, IDS_M01DSGN_DSGN0517I1DSGN_TXT},
++			{MTU_TIP_CYCLE, RENEGADE_VITA_HINT_CYCLE_OBJECTIVES}
++		};
++		for (int index = 0; index < 5; index++)
++		{
++			if (tips & tip_text[index][0])
++			{
++				tips &= ~tip_text[index][0];
++				Show (tip_text[index][1], 14);
++				return true;
++			}
++		}
++		return false;
++	}
++
++	void Teach_Weapon (const RenegadeVitaLessonState & state, bool due, const char * weapon, int select_hint, int use_hint, int use_count)
++	{
++		bool in_hand = (stricmp (state.weapon, weapon) == 0);
++		bool empty = (Renegade_Vita_Player_Rounds (weapon) == 0);
++		if (step == 3)
++		{
++			if (!empty)
++			{
++				Go_To_Step (0, 2);
++			}
++			else if (due)
++			{
++				Show (RENEGADE_VITA_HINT_AMMUNITION, 20);
++			}
++			return;
++		}
++		if ((empty) && ((!in_hand) || (lesson != MTU_LESSON_C4)))
++		{
++			// The last shot or the planted beacon may still end the round. When
++			// it does not, there is more on the range. C4 in hand has to be
++			// detonated first.
++			Go_To_Step (3, 30);
++			return;
++		}
++		if (step == 0)
++		{
++			if (in_hand)
++			{
++				Go_To_Step (1, 2);
++			}
++			else if (due)
++			{
++				Show (select_hint, 12);
++			}
++		}
++		else if (step == 1)
++		{
++			if (shown >= use_count)
++			{
++				if (due)
++				{
++					Go_To_Step (2, 0);
++				}
++			}
++			else if (!in_hand)
++			{
++				Go_To_Step (0, 8);
++			}
++			else if (due)
++			{
++				Show (use_hint, 14);
++			}
++		}
++		else if (due)
++		{
++			Show_Tip ();
++		}
++	}
++
++	void Teach_Vehicle (const RenegadeVitaLessonState & state, bool due)
++	{
++		if ((lesson == MTU_LESSON_HUMMVEE) && (step < 2) && (checkpoints > 3))
++		{
++			Go_To_Step (2, 4);
++		}
++		else if (step == 0)
++		{
++			if (state.in_vehicle)
++			{
++				Go_To_Step (1, 10);
++			}
++			else if (due)
++			{
++				GameObject * vehicle = Commands->Find_Object (vehicle_id);
++				if ((vehicle) && (Get_Obj_Distance (vehicle, STAR) < 8.0f))
++				{
++					Show ((lesson == MTU_LESSON_TANK) ? IDS_MTUDSGN_DSGN0397I1DSGN_TXT : IDS_M02DSGN_DSGN0186I1DSGN_TXT, 10);
++				}
++				else
++				{
++					Show (IDS_MTUDSGN_DSGN0395I1DSGN_TXT, 20);
++				}
++			}
++		}
++		else if (step == 1)
++		{
++			if (!state.in_vehicle)
++			{
++				Go_To_Step (0, 8);
++			}
++			else if (lesson == MTU_LESSON_TANK)
++			{
++				Begin (MTU_LESSON_LOGAN, 20);
++			}
++			else if (due)
++			{
++				if (shown == 0)
++				{
++					Show (RENEGADE_VITA_HINT_DRIVE, 25);
++				}
++				else
++				{
++					Show (IDS_MTUDSGN_DSGN0396I1DSGN_TXT, 40);
++				}
++			}
++		}
++		else if (due)
++		{
++			GameObject * hotwire = Commands->Find_Object (MTU_HOTWIRE);
++			if ((state.in_vehicle) && (hotwire) && (Get_Obj_Distance (hotwire, STAR) < 40.0f))
++			{
++				Show (RENEGADE_VITA_HINT_VEHICLE_EXIT, 12);
++			}
++			else
++			{
++				Show (RENEGADE_VITA_HINT_BACK_TO_FACTORY, 20);
++			}
++		}
++	}
++};
++
++#endif
++
+ // MTU_Tutorial_Controller - This script handles all mission objectives and state switches for Tutorial.
+ 
+ DECLARE_SCRIPT (MTU_Tutorial_Controller, "")
+@@ -65,6 +616,9 @@
+ 	int squish_target_06;
+ 	int lieutenant_id;
+ 	int officer_count;
++#if defined(RENEGADE_VITA_PORT)
++	bool lesson_hints;
++#endif
+ 	
+ 	REGISTER_VARIABLES()
+ 	{
+@@ -90,6 +644,9 @@
+ 		SAVE_VARIABLE (finale_active, 20);
+ 		SAVE_VARIABLE (lieutenant_id, 21);
+ 		SAVE_VARIABLE (officer_count, 22);
++#if defined(RENEGADE_VITA_PORT)
++		SAVE_VARIABLE (lesson_hints, 23);
++#endif
+ 	}
+ 
+ 	void Created (GameObject *obj)
+@@ -116,6 +673,9 @@
+ 		squish_target_06 = 0;
+ 		lieutenant_id = 0;
+ 		officer_count = 0;
++#if defined(RENEGADE_VITA_PORT)
++		lesson_hints = false;
++#endif
+ 
+ 		Commands->Reveal_Map ();
+ 
+@@ -165,6 +725,17 @@
+ 		}
+ 	}
+ 
++#if defined(RENEGADE_VITA_PORT)
++	void Attach_Lesson_Hints (GameObject * obj)
++	{
++		if (!lesson_hints)
++		{
++			lesson_hints = true;
++			Commands->Attach_Script (obj, "MTU_Lesson_Hints", "");
++		}
++	}
++#endif
++
+ 	void Timer_Expired (GameObject * obj, int timer_id)
+ 	{
+ 		Vector3 powerup_loc = Vector3(-36.504f,75.985f,1.006f);
+@@ -173,6 +744,9 @@
+ 		{
+ 		case (MTU_TIMER_MISSION_START):
+ 			{
++#if defined(RENEGADE_VITA_PORT)
++				Attach_Lesson_Hints (obj);
++#endif
+ 				// Tell Logan Sheppard to begin the tutorial.
+ 
+ 				GameObject* logan = Commands->Find_Object(MTU_LOGAN);
+@@ -277,6 +851,10 @@
+ 			}
+ 		case (MTU_TIMER_FLYOVERS):
+ 			{
++#if defined(RENEGADE_VITA_PORT)
++				// A game that was saved without the hints gets them here.
++				Attach_Lesson_Hints (obj);
++#endif
+ 				const char * vehicle = "";
+ 
+ 				if (Get_Int_Random (0, 2))
+@@ -970,6 +1548,9 @@
+ 					Commands->Set_Facing (vehicle, -90.0f);
+ 					Commands->Attach_Script (vehicle, "MTU_GDI_Vehicle", "1");
+ 					hotwire_vehicle = Commands->Get_ID (vehicle);
++#if defined(RENEGADE_VITA_PORT)
++					Commands->Send_Custom_Event (obj, obj, MTU_TYPE_LESSON_VEHICLE, hotwire_vehicle);
++#endif
+ 				}
+ 				break;
+ 			}
+@@ -981,6 +1562,9 @@
+ 					Commands->Set_Facing (vehicle, -90.0f);
+ 					Commands->Attach_Script (vehicle, "MTU_GDI_Vehicle", "2");
+ 					hotwire_vehicle = Commands->Get_ID (vehicle);
++#if defined(RENEGADE_VITA_PORT)
++					Commands->Send_Custom_Event (obj, obj, MTU_TYPE_LESSON_VEHICLE, hotwire_vehicle);
++#endif
+ 				}
+ 				break;
+ 			}
+@@ -1235,6 +1819,9 @@
+ 	bool logan_wait_infantry;
+ 	int gunner_range_state;
+ 	int engineer_id;
++#if defined(RENEGADE_VITA_PORT)
++	int sydney_shot_due;
++#endif
+ 
+ 	REGISTER_VARIABLES()
+ 	{
+@@ -1257,11 +1844,17 @@
+ 		SAVE_VARIABLE (logan_wait_power, 17);
+ 		SAVE_VARIABLE (logan_wait_agt, 18);
+ 		SAVE_VARIABLE (logan_wait_infantry, 19);
++#if defined(RENEGADE_VITA_PORT)
++		SAVE_VARIABLE (sydney_shot_due, 20);
++#endif
+ 	}
+ 
+ 	void Created (GameObject * obj)
+ 	{
+ 		engineer_id = 0;
++#if defined(RENEGADE_VITA_PORT)
++		sydney_shot_due = 0;
++#endif
+ 		gunner_range_state = MTU_RANGE_STATE_DEFAULT;
+ 		Commands->Set_Loiters_Allowed (obj, false);
+ 		Commands->Innate_Disable (obj);
+@@ -1324,6 +1917,9 @@
+ 				case (MTU_PARAM_SPEECH_EVA): // Logan is told to start the eva training speech.
+ 					{
+ 						Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_DISABLE);
++#if defined(RENEGADE_VITA_PORT)
++						Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 						Say_Something (obj, MTU_SPEECH_LOGAN_EVA);
+ 						break;
+ 					}
+@@ -1460,11 +2056,18 @@
+ 				case (MTU_PARAM_SPEECH_SYDNEY_START):
+ 					{
+ 						Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_DISABLE);
++#if defined(RENEGADE_VITA_PORT)
++						sydney_shot_due = 0;
++						Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 						Say_Something (obj, MTU_SPEECH_SYDNEY_START);
+ 						break;
+ 					}
+ 				case (MTU_PARAM_SPEECH_HEALTH):
+ 					{
++#if defined(RENEGADE_VITA_PORT)
++						sydney_shot_due = 0;
++#endif
+ 						Commands->Action_Reset (obj, 100);
+ 						Say_Something (obj, MTU_SPEECH_SYDNEY_HEALTH);
+ 						break;
+@@ -1483,6 +2086,9 @@
+ 					}
+ 				case (MTU_PARAM_SPEECH_LAST_TIME):
+ 					{
++#if defined(RENEGADE_VITA_PORT)
++						sydney_shot_due = 0;
++#endif
+ 						Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_DISABLE);
+ 						Commands->Action_Reset (obj, 100);
+ 						Say_Something (obj, MTU_SPEECH_SYDNEY_LAST_TIME);
+@@ -1704,6 +2310,9 @@
+ 					{
+ 						if (!check_wait_for_havoc)
+ 						{
++#if defined(RENEGADE_VITA_PORT)
++							Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 							Say_Something (obj, MTU_SPEECH_LOGAN_WHATSNEXT);
+ 							check_wait_for_havoc = true;
+ 						}
+@@ -1723,6 +2332,9 @@
+ 					{
+ 						if (!check_wait_refinery)
+ 						{
++#if defined(RENEGADE_VITA_PORT)
++							Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 							Say_Something (obj, MTU_SPEECH_LOGAN_PREPARE_POWER);
+ 							check_wait_refinery = true;
+ 						}
+@@ -1773,6 +2385,9 @@
+ 					{
+ 						if (!check_wait_agt)
+ 						{
++#if defined(RENEGADE_VITA_PORT)
++							Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 							Say_Something (obj, MTU_SPEECH_LOGAN_PREPARE_INFANTRY);
+ 							check_wait_agt = true;
+ 						}
+@@ -1792,6 +2407,9 @@
+ 					{
+ 						if (!check_wait_infantry)
+ 						{
++#if defined(RENEGADE_VITA_PORT)
++							Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
+ 							Commands->Set_HUD_Help_Text(IDS_M00DSGN_DSGN1003I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
+ 							Move_Somewhere (obj, MTU_MOVE_LOGAN_WEAPONS, MTU_ACTION_DEFAULT);
+ 							check_wait_infantry = true;
+@@ -1804,6 +2422,20 @@
+ 				}
+ 				break;
+ 			}
++#if defined(RENEGADE_VITA_PORT)
++		// Sydney shoots at Havoc while his control is off, and only her hit
++		// goes on with the lesson. When no hit came, it goes on without one.
++		case (MTU_TIMER_SYDNEY_SHOT_01):
++		case (MTU_TIMER_SYDNEY_SHOT_02):
++			{
++				if (sydney_shot_due == timer_id)
++				{
++					sydney_shot_due = 0;
++					Commands->Send_Custom_Event (obj, STAR, MTU_TYPE_STAR, MTU_PARAM_SYDNEY_SHOT_MISSED);
++				}
++				break;
++			}
++#endif
+ 		case (MTU_TIMER_LIEUTENANT_WAIT):
+ 			{
+ 				Say_Something (obj, MTU_SPEECH_LIEUTENANT_LETIN);
+@@ -2213,6 +2845,15 @@
+ 		Commands->Monitor_Conversation (obj, conversation);
+ 	}
+ 
++#if defined(RENEGADE_VITA_PORT)
++	void Expect_Shot (GameObject * obj, int timer_id)
++	{
++		sydney_shot_due = timer_id;
++		Commands->Send_Custom_Event (obj, STAR, MTU_TYPE_STAR, MTU_PARAM_SYDNEY_SHOT_NEXT);
++		Commands->Start_Timer (obj, this, 10.0f, timer_id);
++	}
++#endif
++
+ 	void Move_Somewhere (GameObject * obj, int destination_id, int action_id)
+ 	{
+ 		Vector3 destination = Vector3 (0,0,0);
+@@ -2331,6 +2972,9 @@
+ 					{
+ 						Commands->Set_Animation (course_gate, "CHT_JAIL.CHT_JAIL", false, NULL, 0.0f, 2.0f);
+ 					}
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_MOVE);
++#endif
+ 					break;
+ 				}
+ 			case (MTU_SPEECH_LOGAN_CROUCH): // Logan finished introducing crouch and sneak. Turn on commando and start test.
+@@ -2363,6 +3007,9 @@
+ 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0383I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
+ 					Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_ENABLE);
+ 					Move_Somewhere (obj, MTU_MOVE_LOGAN_EVA_TRAINING, MTU_ACTION_LOGAN_EVA_TRAIN);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_CLIMB);
++#endif
+ 					GameObject * course_gate = Commands->Find_Object (MTU_GATE_03);
+ 					if (course_gate)
+ 					{
+@@ -2384,6 +3031,9 @@
+ 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0385I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
+ 					Commands->Select_Weapon (STAR, "Weapon_Pistol_Player");
+ 					Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_ENABLE);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_GUARD);
++#endif
+ 					break;
+ 				}
+ 			case (MTU_SPEECH_LOGAN_COURSE_DONE): // Logan finished telling the commando about the course. Move to the AGT.
+@@ -2399,6 +3049,9 @@
+ 					Commands->Create_Object ("Level_01_Keycard", Vector3(-12.637f,24.426f,0.0f));
+ 					Say_Something (obj, MTU_SPEECH_LOGAN_GO_INSIDE);
+ 					Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_ENABLE);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_KEYCARD);
++#endif
+ 					break;
+ 				}
+ 			case (MTU_SPEECH_LOGAN_WHATSNEXT): // Logan gave the Whats Next dialog.
+@@ -2435,6 +3088,9 @@
+ 
+ 			case (MTU_SPEECH_SYDNEY_START): // Sydney finished introducing HUD, shoot the commando.
+ 				{
++#if defined(RENEGADE_VITA_PORT)
++					Expect_Shot (obj, MTU_TIMER_SYDNEY_SHOT_01);
++#endif
+ 					ActionParamsStruct params;
+ 					params.Set_Basic(this, 100, MTU_ACTION_DEFAULT);
+ 					params.Set_Attack(STAR, 150.0f, 0.0f, true);
+@@ -2472,16 +3128,25 @@
+ 							Commands->Send_Custom_Event(obj, controller, MTU_TYPE_ARMOR_POWERUP_ADD, pow_id);
+ 						}
+ 						Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_ENABLE);
++#if defined(RENEGADE_VITA_PORT)
++						Set_Lesson (obj, MTU_LESSON_ARMOR);
++#endif
+ 					}
+ 					break;
+ 				}
+ 			case (MTU_SPEECH_SYDNEY_PICKUP):
+ 				{
+ 					Commands->Send_Custom_Event(obj, STAR, MTU_TYPE_STAR, MTU_PARAM_CONTROL_ENABLE);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_HEALTH);
++#endif
+ 					break;
+ 				}
+ 			case (MTU_SPEECH_SYDNEY_SHOOT_AGAIN):
+ 				{
++#if defined(RENEGADE_VITA_PORT)
++					Expect_Shot (obj, MTU_TIMER_SYDNEY_SHOT_02);
++#endif
+ 					ActionParamsStruct params;
+ 					params.Set_Basic(this, 100, MTU_ACTION_DEFAULT);
+ 					params.Set_Attack(STAR, 150.0f, 0.0f, true);
+@@ -2512,6 +3177,9 @@
+ 					{
+ 						Commands->Send_Custom_Event(obj, logan, MTU_TYPE_LOGAN, MTU_PARAM_ACTION_PREPARE_INFANTRY);
+ 					}
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_EVA);
++#endif
+ 					break;
+ 				}
+ 
+@@ -2539,6 +3207,9 @@
+ 					Commands->Set_Objective_Status (MTU_OBJECTIVE_03, OBJECTIVE_STATUS_PENDING);
+ 					Commands->Set_Objective_Radar_Blip (MTU_OBJECTIVE_03, Vector3(-0.687f,-18.630f,0.100f));
+ 					Commands->Set_Objective_HUD_Info_Position (MTU_OBJECTIVE_03, 99, "POG_M00_1_03.tga", IDS_POG_LOCATE, Vector3 (-0.687f,-18.630f,0.100f));
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_LOGAN);
++#endif
+ 					break;
+ 				}
+ 
+@@ -2595,6 +3266,9 @@
+ 			case (MTU_SPEECH_MOBIUS_REFINERY):
+ 				{
+ 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0389I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_LOGAN);
++#endif
+ 					break;
+ 				}
+ 
+@@ -2613,6 +3287,9 @@
+ 			case (MTU_SPEECH_PETROVA_POWER_END):
+ 				{
+ 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0389I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_LOGAN);
++#endif
+ 					GameObject * powerplant = Commands->Find_Object (MTU_POWERPLANT);
+ 					if (powerplant)
+ 					{
+@@ -2672,6 +3349,9 @@
+ 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0398I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
+ 					Commands->Set_Objective_Status (MTU_OBJECTIVE_06, OBJECTIVE_STATUS_PENDING);
+ 					Commands->Set_Objective_HUD_Info (MTU_OBJECTIVE_06, 99, "POG_M00_1_06.tga", IDS_POG_ELIMINATE);
++#if defined(RENEGADE_VITA_PORT)
++					Set_Lesson (obj, MTU_LESSON_OFFICERS);
++#endif
+ 					ActionParamsStruct params;
+ 					params.Set_Basic(this, 100, MTU_ACTION_LIEUTENANT_LEAVE);
+ 					params.Set_Movement(Vector3(-63.745f,-38.599f,0.495f), WALK, 1.0f);
+@@ -2785,6 +3465,15 @@
+ 				destroy_zone = true;
+ 				break;
+ 			}
++#if defined(RENEGADE_VITA_PORT)
++		// The crouch lesson below was cut. Its place still tells the control.
++		case (MTU_ZONE_TRIGGER_SNEAK_TRAINING):
++			{
++				Set_Lesson (obj, MTU_LESSON_CROUCH);
++				destroy_zone = true;
++				break;
++			}
++#endif
+ 		/*case (MTU_ZONE_TRIGGER_SNEAK_TRAINING):
+ 			{
+ 				GameObject * logan = Commands->Find_Object(MTU_LOGAN);
+@@ -3227,10 +3916,16 @@
+ DECLARE_SCRIPT (MTU_GDI_Soldier, "")
+ {
+ 	bool gate_guard_opened;
++#if defined(RENEGADE_VITA_PORT)
++	bool gate_open;
++#endif
+ 
+ 	REGISTER_VARIABLES()
+ 	{
+ 		SAVE_VARIABLE(gate_guard_opened, 1);
++#if defined(RENEGADE_VITA_PORT)
++		SAVE_VARIABLE(gate_open, 2);
++#endif
+ 	}
+ 
+ 	void Created (GameObject * obj)
+@@ -3239,6 +3934,9 @@
+ 		Commands->Set_Loiters_Allowed (obj, false);
+ 		Commands->Enable_Enemy_Seen (obj, false);
+ 		gate_guard_opened = false;
++#if defined(RENEGADE_VITA_PORT)
++		gate_open = false;
++#endif
+ 		Commands->Innate_Disable (obj);
+ 		int my_id = Commands->Get_ID (obj);
+ 		if (my_id != MTU_GATE_GUARD)
+@@ -3276,7 +3974,18 @@
+ 			Commands->Join_Conversation(STAR, conversation, false, true);
+ 			Commands->Start_Conversation (conversation, MTU_SPEECH_GATEGUARD_POKE);
+ 			Commands->Monitor_Conversation (obj, conversation);
++#if defined(RENEGADE_VITA_PORT)
++			// Only the end of this conversation opens the gate, and one that
++			// stops before the guard listens to it reports nothing.
++			Commands->Start_Timer (obj, this, 5.0f, MTU_TIMER_GATE_OPEN);
++#endif
++		}
++#if defined(RENEGADE_VITA_PORT)
++		else if (timer_id == MTU_TIMER_GATE_OPEN)
++		{
++			Open_Gate (obj);
+ 		}
++#endif
+ 	}
+ 
+ 	void Poked (GameObject * obj, GameObject * poker)
+@@ -3285,6 +3994,32 @@
+ 		if ((my_id == MTU_GATE_GUARD) && (!gate_guard_opened))
+ 		{
+ 			Commands->Start_Timer (obj, this, 1.5f, MTU_TIMER_POKE_DELAY);
++#if defined(RENEGADE_VITA_PORT)
++			Set_Lesson (obj, MTU_LESSON_NONE);
++#endif
++		}
++	}
++
++	void Open_Gate (GameObject * obj)
++	{
++#if defined(RENEGADE_VITA_PORT)
++		// The conversation can still end after the timer has opened the gate.
++		if (gate_open)
++		{
++			return;
++		}
++#endif
++		GameObject * course_gate = Commands->Find_Object (MTU_GATE_04);
++		if (course_gate)
++		{
++#if defined(RENEGADE_VITA_PORT)
++			gate_open = true;
++#endif
++			Commands->Set_Animation_Frame (course_gate, "CHT_JAIL.CHT_JAIL", 1);
++			ActionParamsStruct params;
++			params.Set_Basic(this, 100, MTU_ACTION_GATEGUARD_OUTSIDE);
++			params.Set_Movement(Vector3(-20.148f,-19.637f,0.0f), WALK, 1.0f);
++			Commands->Action_Goto(obj, params);
+ 		}
+ 	}
+ 
+@@ -3294,17 +4029,18 @@
+ 		{
+ 			if (action_id == MTU_SPEECH_GATEGUARD_POKE)
+ 			{
+-				GameObject * course_gate = Commands->Find_Object (MTU_GATE_04);
+-				if (course_gate)
+-				{
+-					Commands->Set_Animation_Frame (course_gate, "CHT_JAIL.CHT_JAIL", 1);
+-					ActionParamsStruct params;
+-					params.Set_Basic(this, 100, MTU_ACTION_GATEGUARD_OUTSIDE);
+-					params.Set_Movement(Vector3(-20.148f,-19.637f,0.0f), WALK, 1.0f);
+-					Commands->Action_Goto(obj, params);
+-				}
++				Open_Gate (obj);
+ 			}
+ 		}
++#if defined(RENEGADE_VITA_PORT)
++		else if ((complete_reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED) || (complete_reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT))
++		{
++			if (action_id == MTU_SPEECH_GATEGUARD_POKE)
++			{
++				Open_Gate (obj);
++			}
++		}
++#endif
+ 		else
+ 		{
+ 			if (action_id == MTU_ACTION_GATEGUARD_OUTSIDE)
+@@ -3345,10 +4081,16 @@
+ DECLARE_SCRIPT (MTU_Commando, "")
+ {
+ 	bool sydney_shot;
++#if defined(RENEGADE_VITA_PORT)
++	bool sydney_hit_counted;
++#endif
+ 
+ 	REGISTER_VARIABLES()
+ 	{
+ 		SAVE_VARIABLE(sydney_shot, 1);
++#if defined(RENEGADE_VITA_PORT)
++		SAVE_VARIABLE(sydney_hit_counted, 2);
++#endif
+ 	}
+ 
+ 	void Created (GameObject * obj)
+@@ -3356,6 +4098,9 @@
+ 		Commands->Reveal_Encyclopedia_Weapon (14);
+ 		Commands->Select_Weapon (obj, NULL);
+ 		sydney_shot = false;
++#if defined(RENEGADE_VITA_PORT)
++		sydney_hit_counted = false;
++#endif
+ 	}
+ 
+ 	void Custom (GameObject * obj, int type, int param, GameObject * sender)
+@@ -3380,8 +4125,23 @@
+ 			case (MTU_PARAM_SYDNEY_SHOT_RESET):
+ 				{
+ 					sydney_shot = false;
++#if defined(RENEGADE_VITA_PORT)
++					sydney_hit_counted = false;
++#endif
+ 					break;
+ 				}
++#if defined(RENEGADE_VITA_PORT)
++			case (MTU_PARAM_SYDNEY_SHOT_NEXT):
++				{
++					sydney_hit_counted = false;
++					break;
++				}
++			case (MTU_PARAM_SYDNEY_SHOT_MISSED):
++				{
++					Sydney_Hit (obj, Commands->Find_Object (MTU_SYDNEY));
++					break;
++				}
++#endif
+ 			}
+ 		}
+ 		else if (type == MTU_TYPE_STAR_FACING)
+@@ -3435,18 +4195,34 @@
+ 		GameObject * sydney = Commands->Find_Object (MTU_SYDNEY);
+ 		if (damager == sydney)
+ 		{
+-			if (!sydney_shot)
++#if defined(RENEGADE_VITA_PORT)
++			// Each demonstration is one hit. Another round of the same burst
++			// would skip the power-ups and go to the last speech.
++			if (sydney_hit_counted)
+ 			{
+-				Commands->Set_Health (obj, 25.0f);
+-				sydney_shot = true;
+-				Commands->Send_Custom_Event(obj, sydney, MTU_TYPE_SYDNEY, MTU_PARAM_SPEECH_HEALTH);
+-			}
+-			else
+-			{
+-				Commands->Set_Health (obj, 50.0f);
+-				Commands->Set_Shield_Strength (obj, 50.0f);
+-				Commands->Send_Custom_Event(obj, sydney, MTU_TYPE_SYDNEY, MTU_PARAM_SPEECH_LAST_TIME);
++				return;
+ 			}
++#endif
++			Sydney_Hit (obj, sydney);
++		}
++	}
++
++	void Sydney_Hit (GameObject * obj, GameObject * sydney)
++	{
++#if defined(RENEGADE_VITA_PORT)
++		sydney_hit_counted = true;
++#endif
++		if (!sydney_shot)
++		{
++			Commands->Set_Health (obj, 25.0f);
++			sydney_shot = true;
++			Commands->Send_Custom_Event(obj, sydney, MTU_TYPE_SYDNEY, MTU_PARAM_SPEECH_HEALTH);
++		}
++		else
++		{
++			Commands->Set_Health (obj, 50.0f);
++			Commands->Set_Shield_Strength (obj, 50.0f);
++			Commands->Send_Custom_Event(obj, sydney, MTU_TYPE_SYDNEY, MTU_PARAM_SPEECH_LAST_TIME);
+ 		}
+ 	}
+ };
+--- a/mission00.h
++++ b/mission00.h
+@@ -171,7 +171,9 @@
+ 	MTU_TYPE_TRIGGER_SPAWNER,
+ 	MTU_TYPE_COUNT_OFFICERS,
+ 	MTU_TYPE_STAR_FACING,
+-	MTU_TYPE_REMOVE_OBJECTIVES
++	MTU_TYPE_REMOVE_OBJECTIVES,
++	MTU_TYPE_LESSON,
++	MTU_TYPE_LESSON_VEHICLE
+ };
+ 
+ // Enumerated Constant Custom Parameters
+@@ -222,7 +224,9 @@
+ 	MTU_PARAM_ACTION_GOTO_POWER,
+ 	MTU_PARAM_ACTION_PREPARE_WEAPONS,
+ 	MTU_PARAM_ACTION_GOTO_HAVOC,
+-	MTU_PARAM_SPEECH_RETICULE
++	MTU_PARAM_SPEECH_RETICULE,
++	MTU_PARAM_SYDNEY_SHOT_NEXT,
++	MTU_PARAM_SYDNEY_SHOT_MISSED
+ };
+ 
+ // Enumerated Constant Timers
+@@ -257,7 +261,11 @@
+ 	MTU_TIMER_ANOTHER_APACHE,
+ 	MTU_TIMER_MCT_ATTACK,
+ 	MTU_TIMER_POKE_DELAY,
+-	MTU_TIMER_NOD_SOLDIER_REMOVAL
++	MTU_TIMER_NOD_SOLDIER_REMOVAL,
++	MTU_TIMER_LESSON,
++	MTU_TIMER_GATE_OPEN,
++	MTU_TIMER_SYDNEY_SHOT_01,
++	MTU_TIMER_SYDNEY_SHOT_02
+ };
+ 
+ // Enumerated Constant Action and Conversation Identifiers
+@@ -332,6 +340,41 @@
+ 	MTU_ACTION_LIEUTENANT_LEAVE
+ };
+ 
++// Lessons that the hints follow. Saved games hold the numbers, so new ones go
++// to the end.
++
++enum
++{
++	MTU_LESSON_NONE,
++	MTU_LESSON_MOVE,
++	MTU_LESSON_CROUCH,
++	MTU_LESSON_CLIMB,
++	MTU_LESSON_GUARD,
++	MTU_LESSON_KEYCARD,
++	MTU_LESSON_HEALTH,
++	MTU_LESSON_ARMOR,
++	MTU_LESSON_EVA,
++	MTU_LESSON_LOGAN,
++	MTU_LESSON_PISTOL,
++	MTU_LESSON_SNIPER_RIFLE,
++	MTU_LESSON_AUTORIFLE,
++	MTU_LESSON_ROCKET,
++	MTU_LESSON_C4,
++	MTU_LESSON_BEACON,
++	MTU_LESSON_HUMMVEE,
++	MTU_LESSON_TANK,
++	MTU_LESSON_OFFICERS
++};
++
++enum
++{
++	MTU_TIP_VIEW = 1,
++	MTU_TIP_QUICKSAVE = 2,
++	MTU_TIP_OBJECTIVES = 4,
++	MTU_TIP_MAP = 8,
++	MTU_TIP_CYCLE = 16
++};
++
+ // Movement Destination Identifiers
+ 
+ enum

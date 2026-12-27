@@ -158,6 +158,9 @@ public:
 	** Look up the persist factory for a given chunk id
 	*/
 	static PersistFactoryClass * Find_Persist_Factory(uint32 chunk_id);
+	// NULL also where the number belongs to another kind of class than the caller casts to.
+	static PersistFactoryClass * Find_Persist_Factory(uint32 chunk_id, PointerRemapClass::KindTest test)
+		{ return test(chunk_id) ? Find_Persist_Factory(chunk_id) : NULL; }
 
 	/*
 	** Post-Load interface.  An object being loaded can ask for a callback after
@@ -169,7 +172,16 @@ public:
 	** Pointer Remapping interface.  NOTE: use the macros defined below to 
 	** get debug info with your pointers when doing a debug build.
 	*/
-	static void		Register_Pointer (void *old_pointer, void *new_pointer);
+	static void		Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind = 0);
+	// Kinds besides the chunk numbers of the classes.
+	enum { KIND_REFERENCEABLE = 1, KIND_OBSERVER, KIND_CONVERSATION, KIND_PATH, KIND_PATH_SOLVE,
+		KIND_COVER, KIND_CONTROLLER, KIND_RENDER_OBJ, KIND_PLAYER_DATA };
+	template <uint32 FIRST, uint32 LAST = FIRST> static bool Is_Kind (uint32 kind) { return kind >= FIRST && kind <= LAST; }
+
+	// For a pointer whose conversion is requested as well. Where it leads to another
+	// class in a player save, it becomes NULL; a 'needed' one has to lead to its
+	// class, or the save is refused.
+	static void		Expect_Pointer (void **pointer, PointerRemapClass::KindTest test, bool needed = false);
 
 #ifdef WWDEBUG
 	static void		Request_Pointer_Remap (void **pointer_to_convert,const char * file = NULL,int line = 0);

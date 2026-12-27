@@ -52,6 +52,11 @@ ImageCtrlClass::ImageCtrlClass (void)
 	//
 	StyleMgrClass::Configure_Renderer (&ControlRenderer);
 	StyleMgrClass::Configure_Renderer (&TextureRenderer);	
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	// A picture shows no focus and takes no input. The EVA data page has
+	// thirteen of them between the tabs and the first button.
+	Set_Wants_Focus (false);
+#endif
 	return ;
 }
 

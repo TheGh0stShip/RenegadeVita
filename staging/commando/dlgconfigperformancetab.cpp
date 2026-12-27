@@ -328,22 +328,16 @@ DlgConfigPerformanceTabClass::Load_Values (void)
 		// preferences the next scene will apply, without creating a world.
 		const auto saved = RenegadeVitaPerformanceDefaults::Effective(RenegadeVitaUserSettings::State().record);
 		auto *scene = COMBAT_SCENE;
-		if (scene) {
-			static_shadows = scene->Are_Static_Projectors_Enabled();
-			shadow_mode = scene->Get_Shadow_Mode();
-		}
+		static_shadows = scene ? int(scene->Are_Static_Projectors_Enabled()) : int(saved.static_projectors);
+		shadow_mode = scene ? int(scene->Get_Shadow_Mode()) : int(saved.shadow_mode);
 		texture_red = scene ? WW3D::Get_Texture_Reduction() : int(saved.texture_reduction);
 		npatches = 0;
 		// Original particle-detail registry value is consumed only by the
 		// desktop initializer; no live native setter exists for this control.
 		Enable_Dlg_Item(IDC_PARTICLE_DETAIL_SLIDER, false);
-		Enable_Dlg_Item(IDC_CHAR_SHADOWS_SLIDER, false);
-		Enable_Dlg_Item(IDC_TERRAIN_SHADOW_CHECK, false);
 		Enable_Dlg_Item(IDC_NPATCH_CHECK, false);
-	for (int i = 0; i < Get_Control_Count(); ++i) {
-		if (WideStringClass(Get_Control(i)->Get_Text()) == TRANSLATE(IDS_READ_ONLY))
-			Get_Control(i)->Set_Text(L"Lighting, texture filtering and unavailable effects use fixed settings in this Vita build.");
-	}
+		// The graphics chip has no curved surfaces.
+		Get_Dlg_Item(IDC_NPATCH_CHECK)->Show(false);
 
 #endif
 
@@ -659,6 +653,8 @@ DlgConfigPerformanceTabClass::On_Apply (void)
 			if (current[4] != InitialSettings[4]) saved.static_budget = saved.dynamic_budget = lod_budget;
 			saved.texture_reduction = max(2 - texture_red, 0);
 			saved.surface_effect_mode = surface_effect;
+			saved.shadow_mode = shadow_mode;
+			saved.static_projectors = static_shadows != 0;
 			return RenegadeVitaOptions::Save_Performance(saved);
 		}
 		int static_budget = 0, dynamic_budget = 0;
@@ -697,7 +693,10 @@ DlgConfigPerformanceTabClass::On_Apply (void)
 		// creation may have problems if the card is running low on
 		// texture memory!
 		if (COMBAT_SCENE->Get_Shadow_Mode()!=(PhysicsSceneClass::ShadowEnum)shadow_mode) {
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			// Here every texture of the running level would be decoded again in play.
 			WW3D::_Invalidate_Textures();
+#endif
 			COMBAT_SCENE->Set_Shadow_Mode ((PhysicsSceneClass::ShadowEnum)shadow_mode);
 		}
 		WW3D::Set_Texture_Reduction (max (2 - texture_red, 0));

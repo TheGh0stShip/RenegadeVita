@@ -1024,15 +1024,33 @@ ListCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 {
 	bool handled = true;
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	//
+	//	A controller has no tab key: up on the first entry and down on the
+	// last one leave the list. A held key stops there.
+	//
+	if (key_id == VK_UP || key_id == VK_DOWN) {
+		const bool at_end = (IsSelectionAllowed == false) ||
+			((key_id == VK_UP) ? (CurrSel <= 0) : (CurrSel >= Get_Entry_Count () - 1));
+		if (at_end) {
+			return (key_data & 0x40000000) != 0;
+		}
+	}
+#endif
+
 	switch (key_id)
 	{
 		case VK_UP:
-		case VK_LEFT:
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_LEFT:	// left and right leave the list on a controller
+#endif
 			Set_Sel (CurrSel - 1, true);
 			break;
 
 		case VK_DOWN:
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 		case VK_RIGHT:
+#endif
 			Set_Sel (CurrSel + 1, true);
 			break;
 

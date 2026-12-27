@@ -36,12 +36,25 @@ class OriginalRegistryTests(unittest.TestCase):
         item = original["Example"]
         for change in (dict(owner="Other.cpp"), dict(descriptor="q:int"), dict(callbacks=frozenset())):
             with self.assertRaises(ValueError):
-                compare(original, {"Example": replace(item, **change)})
+                compare(original, {"Example": replace(item, **change)}, {})
         added = {"Example": replace(item, callbacks=item.callbacks | {"Save"})}
-        self.assertEqual(compare(original, added), {"Example": ["Save"]})
+        self.assertEqual(compare(original, added, {}), {"Example": ["Save"]})
         self.assertNotEqual(surface_hash(original), surface_hash(added))
         with self.assertRaisesRegex(ValueError, "registration"):
-            compare(original, {})
+            compare(original, {}, {})
+
+    def test_only_the_listed_port_script_may_be_added(self):
+        original = registry([self.row()])[0]
+        own = replace(original["Example"], descriptor="")
+        port = {"Port_Hints": ""}
+        self.assertEqual(compare(original, {**original, "Port_Hints": own}, port), {})
+        for staged in (original, {"Port_Hints": own}, {**original, "Port_Hints": own, "Port_Hints_2": own},
+                       {**original, "port_hints": own},
+                       {**original, "Port_Hints": replace(own, descriptor="Text:int")}):
+            with self.assertRaises(ValueError):
+                compare(original, staged, port)
+        with self.assertRaisesRegex(ValueError, "original name"):
+            compare(original, original, {"Example": own.descriptor})
 
     def test_real_target_commands_and_case_collisions(self):
         with tempfile.TemporaryDirectory() as folder:

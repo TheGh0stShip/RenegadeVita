@@ -1,0 +1,64 @@
+--- a/wwnet/networkobject.cpp
++++ b/wwnet/networkobject.cpp
+@@ -47,6 +47,7 @@
+ //	Static member initializtaion
+ ////////////////////////////////////////////////////////////////
+ bool		NetworkObjectClass::IsServer		= false;
++bool		g_renegade_skip_known_dirty_bits	= true;
+ 
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -155,6 +156,7 @@
+ NetworkObjectClass::Set_Object_Dirty_Bits (int client_id, BYTE bits)
+ {
+ 	ClientStatus[client_id] = bits;
++	if (client_id != 0) KnownDirtyBits &= bits;
+ }
+ 
+ 
+@@ -181,6 +183,7 @@
+ 	//
+ 	//	Reset the status for each client
+ 	//
++	KnownDirtyBits = 0;
+ 	for (int index = 0; index < MAX_CLIENT_COUNT; index ++) {
+ 		ClientStatus[index] = 0;
+ 		UpdateInfo[index].LastUpdateTime = 0;
+@@ -204,6 +207,7 @@
+ 		ClientStatus[client_id] |= dirty_bit;
+ 	} else {
+ 		ClientStatus[client_id] &= (~dirty_bit);
++		if (client_id != 0) KnownDirtyBits &= (~dirty_bit);
+ 	}
+ 
+ 	return ;
+@@ -224,6 +228,17 @@
+ 	}
+ 
+ 	//
++	// Vita port: thinking objects set the same bit every frame. Once all clients hold it
++	// there is nothing left to write.
++	//
++	if (onoff) {
++		if (g_renegade_skip_known_dirty_bits && (KnownDirtyBits & dirty_bit) == dirty_bit) return;
++		KnownDirtyBits |= dirty_bit;
++	} else {
++		KnownDirtyBits &= (~dirty_bit);
++	}
++
++	//
+ 	//	Change the status for each client
+ 	// N.B. Client 0 is actually the server.
+ 	//
+--- a/wwnet/networkobject.h
++++ b/wwnet/networkobject.h
+@@ -258,6 +258,9 @@
+ 	bool					IsDeletePending;
+ 	BYTE					AppPacketType;
+ 
++	// Vita port: bits that every client from 1 up is known to hold; there may be more.
++	BYTE					KnownDirtyBits;
++
+ 	int					LastObjectIdIDamaged;
+ 	int					LastObjectIdIGotDamagedBy;
+ 

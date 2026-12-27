@@ -115,6 +115,7 @@ class SoundBufferClass : public RefCountClass
 		//////////////////////////////////////////////////////////////////////
 		virtual void			Free_Buffer (void);
 		virtual void			Determine_Stats (unsigned char *buffer, unsigned long available_bytes);
+		void						Set_Stats (const AILSOUNDINFO &info);
 
 		//////////////////////////////////////////////////////////////////////
 		//	Protected member data
@@ -127,6 +128,9 @@ class SoundBufferClass : public RefCountClass
 		unsigned long			m_Bits;
 		unsigned long			m_Channels;
 		unsigned long			m_Type;
+
+		// Owns m_Buffer if set: its bytes may still be on their way.
+		struct RenegadeSoundLoad *	m_Load;
 };
 
 

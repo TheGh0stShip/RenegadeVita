@@ -1,0 +1,69 @@
+--- a/ww3d2/aabtree.cpp
++++ b/ww3d2/aabtree.cpp
+@@ -342,11 +342,10 @@
+ 	/*
+ 	** Test the volume against the bounding volume of this node
+ 	** If it is outside, stop descending the tree.
++	** Vita port: the bounds only save work, each polygon is tested itself. A gap
++	** along the faces is found without the edges, which cost ten times as much.
+ 	*/
+-	AABoxClass nodebox;
+-	nodebox.Init_Min_Max(node->Min,node->Max);				// NOTE: too bad we have to compute the nodebox!!!
+-	
+-	if (!CollisionMath::Intersection_Test(context.Box,nodebox)) {
++	if (context.Faces.Apart(node->Min,node->Max)) {
+ 		return;
+ 	}
+ 	
+@@ -437,11 +436,10 @@
+ 	/*
+ 	** Test the volume against the bounding volume of this node
+ 	** If it is outside, stop descending the tree.
++	** Vita port: the bounds only save work, each polygon is tested itself. A gap
++	** along the faces is found without the edges, which cost ten times as much.
+ 	*/
+-	AABoxClass nodebox;
+-	nodebox.Init_Min_Max(node->Min,node->Max);				// NOTE: too bad we have to compute the nodebox!!!
+-	
+-	if (!CollisionMath::Intersection_Test(context.Box,nodebox)) {
++	if (context.Faces.Apart(node->Min,node->Max)) {
+ 		return;
+ 	}
+ 	
+--- a/ww3d2/aabtree.h
++++ b/ww3d2/aabtree.h
+@@ -52,6 +52,7 @@
+ #include "wwdebug.h"
+ #include "aabtreebuilder.h"
+ #include "obbox.h"
++#include "renegade_box_faces.h"
+ #include <tri.h>
+ #include <float.h>
+ 
+@@ -157,10 +158,11 @@
+ 	struct OBBoxAPTContextStruct
+ 	{
+ 		OBBoxAPTContextStruct(const OBBoxClass & box,SimpleDynVecClass<uint32> & apt) : 
+-			Box(box), APT(apt)
++			Box(box), Faces(Box), APT(apt)
+ 		{ }
+ 
+ 		OBBoxClass							Box;
++		RenegadeBoxFaces					Faces;
+ 		SimpleDynVecClass<uint32> &	APT;
+ 	};
+ 
+@@ -172,11 +174,13 @@
+ 	{
+ 		OBBoxRayAPTContextStruct(const OBBoxClass & box,const Vector3 & viewdir,SimpleDynVecClass<uint32> & apt) :
+ 			Box(box),
++			Faces(Box),
+ 			ViewVector(viewdir),
+ 			APT(apt)
+ 		{ }
+ 
+ 		OBBoxClass							Box;
++		RenegadeBoxFaces					Faces;
+ 		Vector3								ViewVector;
+ 		SimpleDynVecClass<uint32> &	APT;
+ 	};

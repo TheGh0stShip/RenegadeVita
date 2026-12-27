@@ -1,0 +1,75 @@
+--- a/commando/datasafe.cpp
++++ b/commando/datasafe.cpp
+@@ -37,6 +37,7 @@
+ #include "always.h"
+ #include "crandom.h"
+ #include "datasafe.h"
++#include "gametype.h"
+ #include "vector.h"
+ 
+ #include <malloc.h>
+@@ -964,6 +965,16 @@
+ 
+ 
+ 
++/*
++** The values are the same with and without the guarding. Entries keep their checksum up to
++** date in both cases, so a network game after solo play starts with a sound safe.
++*/
++bool GenericDataSafeClass::Is_Solo_Play(void)
++{
++	return(IS_SOLOPLAY);
++}
++
++
+ /***********************************************************************************************
+  * GenericDataSafeClass::Shuffle -- Move stuff around in the safe, maybe change the key        *
+  *                                                                                             *
+@@ -995,6 +1006,14 @@
+ 	_calls = 0;
+ 
+ 	/*
++	** Moving and re-keying everything takes a frame. In solo play the keys stay.
++	*/
++	WWPROFILE("DataSafe Shuffle");
++	if (Is_Solo_Play()) {
++		return;
++	}
++
++	/*
+ 	** Locals.
+ 	*/
+ 	DWORD new_key;
+--- a/commando/datasafe.h
++++ b/commando/datasafe.h
+@@ -156,6 +156,7 @@
+ //#include "mmsys.h"
+ //#endif	//MMSYS_H
+ #include "systimer.h"
++#include "wwprofile.h"
+ 
+ /*
+ ** Use Renegade assert.
+@@ -579,6 +580,7 @@
+ 		** Security
+ 		*/
+ 		static void Shuffle(bool forced = false);
++		static bool Is_Solo_Play(void);
+ 		static void Swap_Entries(DataSafeEntryClass *first, DataSafeEntryClass *second, int type);
+ 		static void Encrypt(void *data, int size, DWORD key = SimpleKey, bool do_checksum = true);
+ 		static void Decrypt(void *data, int size, DWORD key = SimpleKey, bool do_checksum = true);
+@@ -1103,6 +1105,14 @@
+ 	_calls = 0;
+ 
+ 	/*
++	** The walk over the whole safe takes a frame. Solo play has no other players to protect.
++	*/
++	WWPROFILE("DataSafe Security_Check");
++	if (Is_Solo_Play()) {
++		return;
++	}
++
++	/*
+ 	** See if SimpleKey has been zeroed out.
+ 	*/
+ 	if (HandleKey - SimpleKey == HandleKey) {

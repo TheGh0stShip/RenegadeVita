@@ -34,22 +34,11 @@
 #include "Threads.h"
 #include "refcount.h"
 #include "Utils.h"
-#if defined(_UNIX)
-#include <errno.h>
-#include <pthread.h>
-#include <time.h>
-#else
+#if !defined(_UNIX)
 #include <Process.h>
 #endif
 #include "wwdebug.h"
 #include "systimer.h"
-
-#if defined(_UNIX)
-static pthread_t g_WWAudioReleaseThread;
-static pthread_mutex_t g_WWAudioReleaseSignalMutex = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t g_WWAudioReleaseSignal = PTHREAD_COND_INITIALIZER;
-static bool g_WWAudioReleaseStop = false;
-#endif
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 //	Static member initialization
@@ -93,28 +82,18 @@ WWAudioThreadsClass::Create_Delayed_Release_Thread (LPVOID param)
 	//
 	//	If the thread isn't already running, then
 	//
+	// The released objects own models, game object references and sounds that
+	// the game thread uses without a lock. It has to release them itself, see
+	// Release_Expired_Objects.
+	//
+#if !defined(_UNIX)
 	if (m_hDelayedReleaseThread == (HANDLE)-1) {
-#if defined(_UNIX)
-		pthread_mutex_lock (&g_WWAudioReleaseSignalMutex);
-		g_WWAudioReleaseStop = false;
-		pthread_mutex_unlock (&g_WWAudioReleaseSignalMutex);
-		const int create_result = pthread_create (&g_WWAudioReleaseThread, NULL,
-			[](void *thread_param) -> void * {
-				WWAudioThreadsClass::Delayed_Release_Thread_Proc (thread_param);
-				return NULL;
-			}, param);
-		if (create_result == 0) {
-			m_hDelayedReleaseEvent = (HANDLE)1;
-			m_hDelayedReleaseThread = (HANDLE)1;
-		} else {
-			m_hDelayedReleaseEvent = (HANDLE)-1;
-			m_hDelayedReleaseThread = (HANDLE)-1;
-		}
-#else
 		m_hDelayedReleaseEvent	= ::CreateEvent (NULL, FALSE, FALSE, NULL);
 		m_hDelayedReleaseThread = (HANDLE)::_beginthread (Delayed_Release_Thread_Proc, 0, param);
-#endif
 	}
+#else
+	(void)param;
+#endif
 
 	return m_hDelayedReleaseThread;
 }
@@ -130,25 +109,19 @@ WWAudioThreadsClass::End_Delayed_Release_Thread (DWORD timeout)
 {
 #if defined(_UNIX)
 	(void)timeout;
-#endif
+	Flush_Delayed_Release_Objects ();
+#else
 	//
 	//	If the thread is running, then wait for it to finish
 	//
 	if (m_hDelayedReleaseThread != (HANDLE)-1) {
-#if defined(_UNIX)
-		pthread_mutex_lock (&g_WWAudioReleaseSignalMutex);
-		g_WWAudioReleaseStop = true;
-		pthread_cond_broadcast (&g_WWAudioReleaseSignal);
-		pthread_mutex_unlock (&g_WWAudioReleaseSignalMutex);
-		pthread_join (g_WWAudioReleaseThread, NULL);
-#else
 		::SetEvent (m_hDelayedReleaseEvent);
 		::WaitForSingleObject (m_hDelayedReleaseThread, timeout);
-#endif
 
 		m_hDelayedReleaseEvent	= (HANDLE)-1;
 		m_hDelayedReleaseThread	= (HANDLE)-1;
 	}
+#endif
 
 	return ;
 }
@@ -248,98 +221,91 @@ WWAudioThreadsClass::Flush_Delayed_Release_Objects (void)
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 //
+//	Release_Expired_Objects
+//
+///////////////////////////////////////////////////////////////////////////////////////////
+void
+WWAudioThreadsClass::Release_Expired_Objects (void)
+{
+	DELAYED_RELEASE_INFO *release_head = NULL;
+	DELAYED_RELEASE_INFO *release_tail = NULL;
+	{
+		CriticalSectionClass::LockClass lock(m_ListMutex);
+
+		//
+		//	Loop through all the objects in our delay list, and
+		// free any that have expired.
+		//
+		DWORD current_time			= TIMEGETTIME ();
+		DELAYED_RELEASE_INFO *curr = NULL;
+		DELAYED_RELEASE_INFO *prev	= NULL;
+		DELAYED_RELEASE_INFO *next	= NULL;
+		for (curr = m_ReleaseListHead; curr != NULL; curr = next) {
+			next = curr->next;
+			prev = curr->prev;
+
+			//
+			//	If the time has expired, free the object
+			//
+			if ((S32)(current_time - curr->time) >= 0) {
+
+				//
+				//	Unlink the object
+				//
+				if (curr == m_ReleaseListHead) {
+					m_ReleaseListHead = next;
+				}
+
+				if (prev != NULL) {
+					prev->next = next;
+				}
+
+				if (next != NULL) {
+					next->prev = prev;
+				}
+
+				//
+				//	Free the object
+				//
+				curr->next = NULL;
+				curr->prev = NULL;
+				if (release_tail != NULL) release_tail->next = curr;
+				else release_head = curr;
+				release_tail = curr;
+			}
+		}
+	}
+
+	// Destructors can acquire the audio lock or enqueue another release.
+	// Never run them while holding the list lock (opposite audio lock order).
+	while (release_head != NULL) {
+		DELAYED_RELEASE_INFO *info = release_head;
+		release_head = info->next;
+		REF_PTR_RELEASE (info->object);
+		SAFE_DELETE (info);
+	}
+
+	return ;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////////////
+//
 //	Delayed_Release_Thread_Proc
 //
 ///////////////////////////////////////////////////////////////////////////////////////////
 void __cdecl
 WWAudioThreadsClass::Delayed_Release_Thread_Proc (LPVOID /*param*/)
 {
+#if !defined(_UNIX)
 	const DWORD base_timeout = 2000;
 	DWORD timeout = base_timeout + rand () % 1000;
 
 	//
 	//	Keep looping forever until we are singalled to quit (or an error occurs)
 	//
-#if defined(_UNIX)
-	for (;;) {
-		struct timespec deadline;
-		clock_gettime (CLOCK_REALTIME, &deadline);
-		deadline.tv_sec += timeout / 1000;
-		deadline.tv_nsec += (long)(timeout % 1000) * 1000000L;
-		if (deadline.tv_nsec >= 1000000000L) {
-			deadline.tv_sec ++;
-			deadline.tv_nsec -= 1000000000L;
-		}
-		pthread_mutex_lock (&g_WWAudioReleaseSignalMutex);
-		while (!g_WWAudioReleaseStop) {
-			const int wait_result = pthread_cond_timedwait (
-				&g_WWAudioReleaseSignal, &g_WWAudioReleaseSignalMutex, &deadline);
-			if (wait_result == ETIMEDOUT) break;
-		}
-		const bool stop_requested = g_WWAudioReleaseStop;
-		pthread_mutex_unlock (&g_WWAudioReleaseSignalMutex);
-		if (stop_requested) break;
-#else
 	while (::WaitForSingleObject (m_hDelayedReleaseEvent, timeout) == WAIT_TIMEOUT) {
-#endif
-
-		DELAYED_RELEASE_INFO *release_head = NULL;
-		DELAYED_RELEASE_INFO *release_tail = NULL;
-		{
-			CriticalSectionClass::LockClass lock(m_ListMutex);
-
-			//
-			//	Loop through all the objects in our delay list, and
-			// free any that have expired.
-			//
-			DWORD current_time			= TIMEGETTIME ();
-			DELAYED_RELEASE_INFO *curr = NULL;
-			DELAYED_RELEASE_INFO *prev	= NULL;
-			DELAYED_RELEASE_INFO *next	= NULL;
-			for (curr = m_ReleaseListHead; curr != NULL; curr = next) {
-				next = curr->next;
-				prev = curr->prev;
-
-				//
-				//	If the time has expired, free the object
-				//
-				if ((S32)(current_time - curr->time) >= 0) {
-
-					//
-					//	Unlink the object
-					//
-					if (curr == m_ReleaseListHead) {
-						m_ReleaseListHead = next;
-					}
-
-					if (prev != NULL) {
-						prev->next = next;
-					}
-
-					if (next != NULL) {
-						next->prev = prev;
-					}
-
-					//
-					//	Free the object
-					//
-					curr->next = NULL;
-					curr->prev = NULL;
-					if (release_tail != NULL) release_tail->next = curr;
-					else release_head = curr;
-					release_tail = curr;
-				}
-			}
-		}
-
-		// Destructors can acquire the audio lock or enqueue another release.
-		// Never run them while holding the list lock (opposite audio lock order).
-		while (release_head != NULL) {
-			DELAYED_RELEASE_INFO *info = release_head;
-			release_head = info->next;
-			REF_PTR_RELEASE (info->object);
-			SAFE_DELETE (info);
-		}
+		Release_Expired_Objects ();
 
 		//
 		//	To avoid 'periodic' releases, randomize our timeout
@@ -348,6 +314,7 @@ WWAudioThreadsClass::Delayed_Release_Thread_Proc (LPVOID /*param*/)
 	}
 
 	Flush_Delayed_Release_Objects ();
+#endif
 	return ;
 }
 

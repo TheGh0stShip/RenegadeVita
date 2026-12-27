@@ -199,6 +199,24 @@ private:
 	TriIndex *						Polys;
 	int								VertCount;
 	Vector3 *						Verts;
+#if defined(RENEGADE_VITA_PORT)
+	/*
+	** Extents of each triangle while a tree is built, NULL for the original way
+	*/
+	struct PolyBoxStruct
+	{
+		Vector3						Min;
+		Vector3						Max;
+	};
+	void								Compute_Poly_Boxes(void);
+	SplitChoiceStruct				Compute_Plane_Score_From_Boxes(int polycount,const int * polyindices,const AAPlaneClass & plane);
+	PolyBoxStruct *				PolyBoxes;
+	/*
+	** The planes to try, the same ones each time a tree is built
+	*/
+	int								Plane_Random(void);
+	unsigned long long			PlaneRandom;
+#endif
 
 	friend class AABTreeClass;
 };

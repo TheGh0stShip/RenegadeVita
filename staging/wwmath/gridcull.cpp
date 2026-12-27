@@ -154,6 +154,7 @@ GridCullSystemClass::GridCullSystemClass(void) :
 	Origin(-100,-100,-100),
 	CellDim(10,10,10),
 	Cells(NULL),
+	UsedCells(NULL),
 	NoGridList(NULL),
 	ObjCount(0),
 	TerminationCellCount(TERMINATION_CELL_COUNT)
@@ -182,6 +183,8 @@ GridCullSystemClass::~GridCullSystemClass(void)
 		delete[] Cells;
 		Cells = NULL;
 	}
+	delete[] UsedCells;
+	UsedCells = NULL;
 }
 
 
@@ -207,17 +210,16 @@ void GridCullSystemClass::Collect_Objects(const Vector3 & point)
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
-		int i,j,k;
+		int j,k;
 		int address = map_indices_to_address(vol.Min[0],vol.Min[1],vol.Min[2]);
 		
 		for (k=vol.Min[2]; k<vol.Max[2]; k++) {
 			for (j=vol.Min[1]; j<vol.Max[1]; j++) {
-				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
-					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
-					collect_objects_in_leaf(point,Cells[address]);
-					address++;
+				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_objects_in_leaf(point,Cells[cell]);
 				}
-				address -= delta_x;
 				address += CellCount[0];
 			}
 			address = map_indices_to_address(vol.Min[0],vol.Min[1],k+1);
@@ -254,17 +256,16 @@ void GridCullSystemClass::Collect_Objects(const AABoxClass & box)
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
-		int i,j,k;
+		int j,k;
 		int address = map_indices_to_address(vol.Min[0],vol.Min[1],vol.Min[2]);
 		
 		for (k=vol.Min[2]; k<vol.Max[2]; k++) {
 			for (j=vol.Min[1]; j<vol.Max[1]; j++) {
-				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
-					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
-					collect_objects_in_leaf(box,Cells[address]);
-					address++;
+				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_objects_in_leaf(box,Cells[cell]);
 				}
-				address -= delta_x;
 				address += CellCount[0];
 			}
 			address = map_indices_to_address(vol.Min[0],vol.Min[1],k+1);
@@ -301,17 +302,16 @@ void GridCullSystemClass::Collect_Objects(const OBBoxClass & box)
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
-		int i,j,k;
+		int j,k;
 		int address = map_indices_to_address(vol.Min[0],vol.Min[1],vol.Min[2]);
 
 		for (k=vol.Min[2]; k<vol.Max[2]; k++) {
 			for (j=vol.Min[1]; j<vol.Max[1]; j++) {
-				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
-					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
-					collect_objects_in_leaf(box,Cells[address]);
-					address++;
+				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_objects_in_leaf(box,Cells[cell]);
 				}
-				address -= delta_x;
 				address += CellCount[0];
 			}
 			address = map_indices_to_address(vol.Min[0],vol.Min[1],k+1);
@@ -348,17 +348,16 @@ void GridCullSystemClass::Collect_Objects(const FrustumClass & frustum)
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
-		int i,j,k;
+		int j,k;
 		int address = map_indices_to_address(vol.Min[0],vol.Min[1],vol.Min[2]);
 		
 		for (k=vol.Min[2]; k<vol.Max[2]; k++) {
 			for (j=vol.Min[1]; j<vol.Max[1]; j++) {
-				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
-					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
-					collect_objects_in_leaf(frustum,Cells[address]);
-					address++;
+				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_objects_in_leaf(frustum,Cells[cell]);
 				}
-				address -= delta_x;
 				address += CellCount[0];
 			}
 			address = map_indices_to_address(vol.Min[0],vol.Min[1],k+1);
@@ -470,11 +469,7 @@ void GridCullSystemClass::Re_Partition(const Vector3 & input_min,const Vector3 &
 	OOCellDim.Y = 1.0f / CellDim.Y;
 	OOCellDim.Z = 1.0f / CellDim.Z;
 
-	if (Cells != NULL) {
-		delete[] Cells;
-	}
-	Cells = new CullableClass * [total_cell_count()];
-	memset(&(Cells[0]),0,total_cell_count() * sizeof(CullableClass *));
+	allocate_cells();
 
 	/*
 	** iterate the collection list and re-insert all objects into the grid
@@ -486,6 +481,24 @@ void GridCullSystemClass::Re_Partition(const Vector3 & input_min,const Vector3 &
 	{
 		link_object(obj);
 	}
+}
+
+
+/***********************************************************************************************
+ * GridCullSystemClass::allocate_cells -- empty cells for the current CellCount                *
+ *=============================================================================================*/
+void GridCullSystemClass::allocate_cells(void)
+{
+	delete[] Cells;
+	delete[] UsedCells;
+
+	int cells = total_cell_count();
+	Cells = new CullableClass * [cells];
+	memset(Cells,0,cells * sizeof(CullableClass *));
+
+	int words = (cells + 31) / 32;
+	UsedCells = new unsigned int [words];
+	memset(UsedCells,0,words * sizeof(unsigned int));
 }
 
 
@@ -634,13 +647,7 @@ void GridCullSystemClass::Load(ChunkLoadClass & cload)
 	OOCellDim.Y = 1.0f / CellDim.Y;
 	OOCellDim.Z = 1.0f / CellDim.Z;
 
-	if (Cells != NULL) {
-		delete [] Cells;
-		Cells = NULL;
-	}
-
-	Cells = new CullableClass * [total_cell_count()];
-	memset(&(Cells[0]),0,total_cell_count() * sizeof(CullableClass *));
+	allocate_cells();
 
 	/*
 	** re-link the objects in
@@ -843,6 +850,7 @@ void GridCullSystemClass::link_object(CullableClass * obj,int address)
 	} else {
 		link->GridAddress = address;
 		link_object_to_list(&(Cells[address]),obj);
+		UsedCells[address >> 5] |= 1u << (address & 31);
 	}
 }
 
@@ -867,7 +875,11 @@ void GridCullSystemClass::unlink_object(CullableClass * obj)
 	if (link->GridAddress == UNGRIDDED_ADDRESS) {
 		unlink_object_from_list(&NoGridList,obj);
 	} else {
-		unlink_object_from_list(&(Cells[link->GridAddress]),obj);
+		int address = link->GridAddress;
+		unlink_object_from_list(&(Cells[address]),obj);
+		if (Cells[address] == NULL) {
+			UsedCells[address >> 5] &= ~(1u << (address & 31));
+		}
 	}
 }
 
@@ -1000,10 +1012,33 @@ void GridCullSystemClass::collect_objects_in_leaf(const AABoxClass & box,Cullabl
 void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,CullableClass * head)
 {
 	if (head != NULL) {
+		/*
+		** The reach of the box along the axes of the world is the same for every object. A gap
+		** along one of these axes is a gap for Overlap_Test as well, which takes the same sums,
+		** so only the objects without one need it. Anything that is not finite is left to it.
+		*/
+		Vector3 reach;
+		obbox.Compute_Axis_Aligned_Extent(&reach);
+		const float reach_sum = reach.X + reach.Y + reach.Z;
+		const bool finite = (reach_sum - reach_sum == 0.0f);
+
 		GridListIterator it(head);
 		for (;!it.Is_Done(); it.Next()) {
 			CullableClass * obj = it.Peek_Obj();
-			if (CollisionMath::Overlap_Test(obbox,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) {
+			const AABoxClass & box = obj->Get_Cull_Box();
+			const float dx = box.Center.X - obbox.Center.X;
+			const float dy = box.Center.Y - obbox.Center.Y;
+			const float dz = box.Center.Z - obbox.Center.Z;
+			if (	((box.Extent.X > 0.0f) && (WWMath::Fabs(dx) > reach.X + box.Extent.X)) ||
+					((box.Extent.Y > 0.0f) && (WWMath::Fabs(dy) > reach.Y + box.Extent.Y)) ||
+					((box.Extent.Z > 0.0f) && (WWMath::Fabs(dz) > reach.Z + box.Extent.Z))	)
+			{
+				const float sum = dx + dy + dz;
+				if (finite && (sum - sum == 0.0f)) {
+					continue;
+				}
+			}
+			if (CollisionMath::Overlap_Test(obbox,box) != CollisionMath::OUTSIDE) {
 				Add_To_Collection(obj);
 			}
 		}

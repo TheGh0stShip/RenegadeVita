@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "pathaction.h"
+#include "combatchunkid.h"
 #include "smartgameobj.h"
 #include "soldier.h"
 #include "doors.h"
@@ -169,6 +170,9 @@ PathActionClass::Initialize
 bool
 PathActionClass::Process (void)
 {
+	// The save did not say any more who moves here, or on which path.
+	if (GameObj == NULL || Path == NULL) Set_Finished ();
+
 	switch (Type)
 	{
 		case TYPE_JUMPING:
@@ -756,6 +760,8 @@ PathActionClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (GameObj != NULL) {
 		REQUEST_POINTER_REMAP ((void **)&GameObj);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&GameObj,
+			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
 	}
 
 	//
@@ -770,6 +776,8 @@ PathActionClass::Load_Variables (ChunkLoadClass &cload)
 	//
 	if (Path != NULL) {
 		REQUEST_POINTER_REMAP ((void **)&Path);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&Path,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
 	}
 
 	return ;

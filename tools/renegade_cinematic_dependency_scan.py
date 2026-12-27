@@ -23,7 +23,7 @@ else:
 
 DEFAULT_ARCHIVES = (
     Path("build/dev136-host/retail/Data/M13.mix"),
-    Path("/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/retail/Data/M13.mix"),
+    Path(__file__).resolve().parents[1] / "retail-pc/Data/M13.mix",
 )
 
 

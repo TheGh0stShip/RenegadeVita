@@ -52,6 +52,7 @@
 #include "wwdebug.h"
 #include "aabtreebuilder.h"
 #include "obbox.h"
+#include "renegade_box_faces.h"
 #include <tri.h>
 #include <float.h>
 
@@ -157,10 +158,11 @@ private:
 	struct OBBoxAPTContextStruct
 	{
 		OBBoxAPTContextStruct(const OBBoxClass & box,SimpleDynVecClass<uint32> & apt) : 
-			Box(box), APT(apt)
+			Box(box), Faces(Box), APT(apt)
 		{ }
 
 		OBBoxClass							Box;
+		RenegadeBoxFaces					Faces;
 		SimpleDynVecClass<uint32> &	APT;
 	};
 
@@ -172,11 +174,13 @@ private:
 	{
 		OBBoxRayAPTContextStruct(const OBBoxClass & box,const Vector3 & viewdir,SimpleDynVecClass<uint32> & apt) :
 			Box(box),
+			Faces(Box),
 			ViewVector(viewdir),
 			APT(apt)
 		{ }
 
 		OBBoxClass							Box;
+		RenegadeBoxFaces					Faces;
 		Vector3								ViewVector;
 		SimpleDynVecClass<uint32> &	APT;
 	};

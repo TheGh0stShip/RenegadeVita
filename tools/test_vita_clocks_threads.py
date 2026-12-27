@@ -88,7 +88,15 @@ class VitaClockContractTests(unittest.TestCase):
         self.assertIn('(power_info & SCE_POWER_CB_SYSTEM_RESUME) != 0', callback)
         self.assertIn('(power_info & RenegadeVitaClocks::kResumeEventMask) != 0', callback)
         self.assertIn('g_power_clock_events.fetch_add(1U', callback)
-        # Callback context: counters only, never a log line or a clock call.
+        # Leaving to the home screen or standby may be the last moment of the
+        # process, so every kind of suspend asks the writers for their data.
+        suspend = callback[callback.index('SCE_POWER_CB_APP_SUSPEND'):callback.index('Request_Standby_Flush')]
+        for bit in ('SYSTEM_SUSPEND', 'THERMAL_SUSPEND', 'LOW_BATTERY_SUSPEND'):
+            self.assertIn('SCE_POWER_CB_' + bit, suspend)
+        self.assertIn('Renegade_Runtime_Log_Request_Sync();', suspend)
+        self.assertNotIn('_Flush();', callback.replace('Request_Standby_Flush();', ''))
+        self.assertIn('g_power_notices.fetch_or(static_cast<uint32_t>(power_info)', callback)
+        # Callback context: never a log line, a wait for storage or a clock call.
         self.assertNotIn('A30_Vita_Log', callback)
         self.assertNotIn('scePowerSet', callback)
         mask = self.clocks[self.clocks.index('const int kResumeEventMask'):]

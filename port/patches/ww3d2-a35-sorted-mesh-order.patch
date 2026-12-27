@@ -1,0 +1,4 @@
+--- a/ww3d.cpp
++++ b/ww3d.cpp
+@@ -1123,0 +1124 @@
++	RenegadeVitaRenderer::Flush_Sorted_Meshes(rinfo);

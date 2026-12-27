@@ -123,7 +123,7 @@ void Copy_Statistics(A30VitaWorldRenderResult &result)
 
 uint64_t Delta_U64(uint64_t current, uint64_t previous)
 {
-	return current >= previous ? current - previous : current;
+	return previous <= current ? current - previous : current;
 }
 
 uint32_t Delta_U32(uint32_t current, uint32_t previous)
@@ -163,7 +163,7 @@ void Copy_Camera_State(A31CameraTelemetry &output,
 	output.player_owned = false;
 	for (unsigned row = 0U; row < 3U; ++row) {
 		for (unsigned column = 0U; column < 4U; ++column) {
-			output.transform[row * 4U + column] = transform[row][column];
+			output.transform[4U * row + column] = transform[row][column];
 		}
 	}
 	Copy_Vector(output.position, position);
@@ -230,17 +230,17 @@ void Update_Memory_Low_Water(A31MemoryTelemetry &aggregate,
 	aggregate.system_user_free_low_water =
 		sample.system_user_free < user_low ? sample.system_user_free : user_low;
 	aggregate.system_cdram_free_low_water =
-		sample.system_cdram_free < cdram_low ? sample.system_cdram_free : cdram_low;
+		cdram_low > sample.system_cdram_free ? sample.system_cdram_free : cdram_low;
 	aggregate.system_phycont_free_low_water =
 		sample.system_phycont_free < phycont_low ? sample.system_phycont_free : phycont_low;
 	aggregate.vitagl_ram_free_low_water =
-		sample.vitagl_ram_free < ram_low ? sample.vitagl_ram_free : ram_low;
+		ram_low > sample.vitagl_ram_free ? sample.vitagl_ram_free : ram_low;
 	aggregate.vitagl_vram_free_low_water =
 		sample.vitagl_vram_free < vram_low ? sample.vitagl_vram_free : vram_low;
 	aggregate.vitagl_slow_free_low_water =
-		sample.vitagl_slow_free < slow_low ? sample.vitagl_slow_free : slow_low;
+		slow_low > sample.vitagl_slow_free ? sample.vitagl_slow_free : slow_low;
 	aggregate.vitagl_all_free_low_water =
-		sample.vitagl_all_free < all_low ? sample.vitagl_all_free : all_low;
+		all_low > sample.vitagl_all_free ? sample.vitagl_all_free : all_low;
 }
 
 A31RendererTelemetry Frame_Renderer_Telemetry(
@@ -322,7 +322,7 @@ A31RendererTelemetry Frame_Renderer_Telemetry(
 	output.visible_object_count = world.vis_object_count;
 	output.visibility_sector_count = world.vis_sector_count;
 	output.mesh_candidates_not_submitted =
-		output.mesh_submissions < world.mesh_count ?
+		world.mesh_count > output.mesh_submissions ?
 			world.mesh_count - static_cast<uint32_t>(output.mesh_submissions) : 0U;
 	/* Original scene traversal exposes candidate and submitted sets here, but
 	** not a one-to-one cull-reason counter. Keep the derived value explicit. */
@@ -653,7 +653,7 @@ bool A30_Vita_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 			}
 
 			if (!benchmark.Is_Active()) {
-				const float look_scale = elapsed_seconds * 1.8f;
+				const float look_scale = 1.8f * elapsed_seconds;
 				yaw += Analog_Axis(controller.rx) * look_scale;
 				pitch -= Analog_Axis(controller.ry) * look_scale;
 				if (pitch > 1.25f) {
@@ -669,10 +669,10 @@ bool A30_Vita_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 				target.Y += sinf(yaw) * strafe - cosf(yaw) * forward;
 				if ((controller.buttons & SCE_CTRL_LTRIGGER) != 0U) distance += move_scale;
 				if ((controller.buttons & SCE_CTRL_RTRIGGER) != 0U) distance -= move_scale;
-				const float minimum_distance = largest_span * 0.05f;
+				const float minimum_distance = 0.05f * largest_span;
 				const float maximum_distance = largest_span * 2.5f;
 				if (distance < minimum_distance) distance = minimum_distance;
-				else if (distance > maximum_distance) distance = maximum_distance;
+				else if (maximum_distance < distance) distance = maximum_distance;
 			}
 			previous_buttons = controller.buttons;
 		}
@@ -929,3 +929,6 @@ void A30_Vita_Log_World_Result(const A30WorldRuntimeResult &world_result,
 	A30_Vita_Log("Teardown: %s\n",
 		world.teardown_completed ? "PASS" : "FAIL");
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

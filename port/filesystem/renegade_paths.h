@@ -36,3 +36,6 @@ struct RenegadeResolvedPath
 // absolute host paths, and drive/device paths are rejected.
 RenegadeResolvedPath Renegade_Resolve_Path(const RenegadePathRoots &roots,
 	const char *logical_path, RenegadePathAccess access);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

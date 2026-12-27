@@ -72,6 +72,8 @@ public:
 
 	static	void	Init( void );
 	static	void	Shutdown( void );
+	// Between two levels, once the scene is empty and before the assets go.
+	static	void	Release_Idle_Emitters( void );
 
 	static	void	Enable_Effects( bool enable )			{ Mode = MODE_FULL; }
 	static	bool	Are_Effects_Enabled( void )			{ return (Mode != MODE_OFF); }

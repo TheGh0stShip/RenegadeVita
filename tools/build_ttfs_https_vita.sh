@@ -79,6 +79,9 @@ for option in MBEDTLS_NET_C MBEDTLS_TIMING_C; do
     fi
 done
 rv_flags="-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -ffunction-sections -fdata-sections"
+# Both libraries keep source file names in their messages; without this the
+# program would carry the build machine's folder names.
+rv_flags+=" -ffile-prefix-map=$rv_work/="
 cmake -S "$rv_mbed" -B "$rv_work/mbed-build" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$rv_sdk/share/vita.toolchain.cmake" \
     -DCMAKE_INSTALL_PREFIX="$rv_prefix" -DCMAKE_BUILD_TYPE=Release \

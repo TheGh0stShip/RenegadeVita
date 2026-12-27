@@ -106,7 +106,7 @@ public:
 
 	void Release(RenegadeAudioImageLease *lease)
 	{
-		if (lease == nullptr || lease->data == nullptr || lease->slot >= Slabs) return;
+		if (lease == nullptr || lease->data == nullptr || Slabs <= lease->slot) return;
 		lease->data = nullptr;
 		claimed[lease->slot].store(false, std::memory_order_release);
 	}
@@ -139,3 +139,6 @@ public:
 		return allocation_failures.load(std::memory_order_relaxed);
 	}
 };
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

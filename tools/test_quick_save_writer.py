@@ -1,0 +1,300 @@
+"""A quick save is written by a thread beside the game; it is complete or the old one stays."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGE = ROOT / 'staging'
+
+HARNESS = r'''
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <pthread.h>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "renegade_file_factory.h"
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
+
+static std::atomic<bool> hold(false);
+static std::atomic<int> reports(0), good_reports(0);
+static pthread_t game;
+// The writer reports before it is done, so holding this holds the write.
+static void Report(const char *, int bytes, unsigned long long, bool success, unsigned long long, unsigned long long, bool)
+{
+	++reports; if (success && bytes > 0) ++good_reports;
+	while (hold.load() && !pthread_equal(pthread_self(), game)) usleep(500);
+}
+// Holds the thread INSIDE the write: half of the save is in the temporary file.
+static std::atomic<bool> hold_inside(false), inside(false);
+extern "C" size_t __real_fwrite(const void *data, size_t size, size_t count, FILE *stream);
+extern "C" size_t __wrap_fwrite(const void *data, size_t size, size_t count, FILE *stream)
+{
+	if (!hold_inside.load() || pthread_equal(pthread_self(), game)) return __real_fwrite(data, size, count, stream);
+	const size_t half = count / 2;
+	if (__real_fwrite(data, size, half, stream) != half || fflush(stream) != 0) return 0;
+	inside = true;
+	while (hold_inside.load()) usleep(500);
+	return half + __real_fwrite(static_cast<const char *>(data) + half * size, size, count - half, stream);
+}
+static RenegadeRootedFileFactoryClass *factory;
+
+static bool Save(const char *name, char letter, int size, bool beside, bool abort_it = false)
+{
+	if (beside) Renegade_File_Factory_Write_Next_Beside_Play();
+	FileClass *file = factory->Get_File(name);
+	if (!file->Open(FileClass::WRITE)) { factory->Return_File(file); return false; }
+	const std::string half(size / 2, letter);
+	file->Write("head", 4); file->Write(half.data(), size / 2); file->Write(half.data(), size / 2);
+	file->Seek(0, SEEK_SET); file->Write("HEAD", 4);	// as a chunk header is completed
+	if (abort_it) file->Abort_Write();
+	file->Close();
+	const bool written = !file->Has_Write_Failed();
+	factory->Return_File(file);
+	return written;
+}
+static std::string Read(const char *name)
+{
+	FileClass *file = factory->Get_File(name);
+	if (!file->Open(FileClass::READ)) { factory->Return_File(file); return "missing"; }
+	std::string all(file->Size(), 0); CHECK(file->Read(&all[0], all.size()) == (int)all.size());
+	file->Close(); factory->Return_File(file); return all;
+}
+static RenegadeSaveWriteState Wait()
+{
+	Renegade_File_Factory_Finish_Write();
+	const RenegadeSaveWriteState state = Renegade_File_Factory_Poll_Write();
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);	// told once
+	return state;
+}
+static bool Is_Whole(const char *name, char letter, int size)
+{
+	const std::string all = Read(name);
+	return all.size() == size + 4u && all.compare(0, 4, "HEAD") == 0 && all.find_first_not_of(letter, 4) == std::string::npos;
+}
+static void *Release_Later(void *) { usleep(100000); hold_inside = false; return NULL; }
+static bool Exists(const char *path) { struct stat status; return stat(path, &status) == 0; }
+
+int main()
+{
+	game = pthread_self();
+	for (const char *folder : {"retail", "retail/data", "user", "user/save", "cache", "mods"}) mkdir(folder, 0777);
+	FILE *retail = fopen("retail/data/sound.wav", "wb"); CHECK(retail && fwrite("retail", 1, 6, retail) == 6); fclose(retail);
+	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
+	RenegadeRootedFileFactoryClass files(roots); factory = &files;
+	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report);
+	const char *const A = "data/save/a.sav", *const B = "data/save/b.sav";
+	const int SIZE = 1200000;
+
+	// The thread leaves the same bytes as the ordinary way.
+	CHECK(Save(B, 'x', SIZE, false) && Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);
+	CHECK(Save(A, 'x', SIZE, true) && Wait() == RENEGADE_SAVE_WRITE_DONE);
+	CHECK(Read(A) == Read(B) && Read(A).size() == SIZE + 4u && !Exists("user/save/a.sav.pending"));
+
+	// While it writes, the game polls and reads retail files; the save itself is read whole.
+	hold = true;
+	CHECK(Save(A, 'y', SIZE, true));
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	CHECK(Read("data/sound.wav") == "retail");
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	hold = false;
+	CHECK(Read(A)[10] == 'y' && Wait() == RENEGADE_SAVE_WRITE_DONE);
+
+	// Saves one after the other: the later one waits, nothing is lost.
+	for (int i = 0; i < 20; i++) CHECK(Save(i & 1 ? A : B, 'a' + i, 70000 + i, true));
+	CHECK(Wait() == RENEGADE_SAVE_WRITE_DONE && Read(A)[10] == 'a' + 19 && Read(B)[10] == 'a' + 18);
+
+	// Failures keep the old save and leave no temporary file: a save that was
+	// not collected completely, and a slot that cannot be replaced.
+	CHECK(!Save(A, 'z', SIZE, true, true) && Wait() == RENEGADE_SAVE_WRITE_FAILED);
+	CHECK(Read(A)[10] == 'a' + 19 && !Exists("user/save/a.sav.pending"));
+	mkdir("user/save/c.sav", 0777);
+	Save("data/save/c.sav", 'z', SIZE, true);
+	CHECK(Wait() == RENEGADE_SAVE_WRITE_FAILED && !Exists("user/save/c.sav.pending"));
+
+	// A card that does not answer: nobody waits longer than the limit, the next
+	// save is written the ordinary way, and the first one still arrives.
+	hold = true;
+	CHECK(Save(A, 'p', SIZE, true) && !Renegade_File_Factory_Finish_Write());
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	CHECK(Save(B, 'q', SIZE, true) && Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_DONE);
+	hold = false;
+	RenegadeSaveWriteState late;
+	while ((late = Renegade_File_Factory_Poll_Write()) == RENEGADE_SAVE_WRITE_RUNNING) usleep(1000);
+	CHECK(late == RENEGADE_SAVE_WRITE_DONE && Read(A)[10] == 'p' && Read(B)[10] == 'q');
+
+	// The same with the thread inside the write, and a save by hand over the slot
+	// that is being written: refused, also in other letters and for a direct
+	// session or a deletion. The old save can be read, and the first one arrives.
+	hold_inside = true;
+	CHECK(Save(A, 's', SIZE, true));
+	while (!inside) usleep(500);
+	const int reported = good_reports;
+	CHECK(!Save(A, 'h', SIZE, false) && !Save("data/save/A.SAV", 'h', SIZE, false) && !Save(A, 'h', SIZE, true));
+	FileClass *same = factory->Get_File(A);
+	CHECK(!same->Open(FileClass::READ | FileClass::WRITE) && !same->Create() && !same->Delete());
+	factory->Return_File(same);
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	CHECK(good_reports == reported && Is_Whole(A, 'p', SIZE) && Save(B, 'o', SIZE, false) && Is_Whole(B, 'o', SIZE));
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	hold_inside = false;
+	while ((late = Renegade_File_Factory_Poll_Write()) == RENEGADE_SAVE_WRITE_RUNNING) usleep(1000);
+	CHECK(late == RENEGADE_SAVE_WRITE_DONE && Is_Whole(A, 's', SIZE) && !Exists("user/save/a.sav.pending"));
+	CHECK(Save(A, 'h', SIZE, false) && Is_Whole(A, 'h', SIZE));
+
+	// The same file object again, at once: its known path does not skip the wait.
+	Renegade_File_Factory_Write_Next_Beside_Play();
+	same = factory->Get_File(A);
+	const std::string first(SIZE, 'f'), second(SIZE, 'g');
+	hold_inside = true;
+	CHECK(same->Open(FileClass::WRITE) && same->Write(first.data(), SIZE) == SIZE); same->Close();
+	pthread_t later; CHECK(pthread_create(&later, NULL, Release_Later, NULL) == 0);
+	CHECK(same->Open(FileClass::WRITE) && same->Write(second.data(), SIZE) == SIZE); same->Close();
+	CHECK(!same->Has_Write_Failed()); factory->Return_File(same); pthread_join(later, NULL);
+	CHECK(Wait() == RENEGADE_SAVE_WRITE_DONE && Read(A) == second);
+
+	// A load of the slot while the thread is inside the write waits, and reads the new save whole.
+	inside = false; hold_inside = true;
+	CHECK(Save(A, 't', SIZE, true));
+	while (!inside) usleep(500);
+	CHECK(pthread_create(&later, NULL, Release_Later, NULL) == 0);
+	CHECK(Is_Whole(A, 't', SIZE)); pthread_join(later, NULL);
+	CHECK(Wait() == RENEGADE_SAVE_WRITE_DONE && Is_Whole(A, 't', SIZE));
+
+	// A request that found no file to write does not reach the next one.
+	Renegade_File_Factory_Write_Next_Beside_Play();
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);
+	const int before = reports;
+	CHECK(Save(B, 'c', 100, false) && reports == before + 1);
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);
+	printf("reports %d good %d\nPASS\n", (int)reports, (int)good_reports);
+}
+'''
+
+
+# The two functions of the game mode, with everything around them replaced.
+SLOTS = r'''
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+#define RENEGADE_VITA_PORT 1
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
+#define Debug_Say(x) ((void)0)
+#define WWASSERT(x) CHECK(x)
+#define TRANSLATE(x) x
+#define APPLICATION_SUB_KEY_NAME_OPTIONS ""
+enum { IDS_SAVE_QUICKSAVE_A = 1, IDS_SAVE_QUICKSAVE_B, IDS_M00DSGN_DSGN1017I1DSGN_TXT };
+enum RenegadeSaveWriteState { RENEGADE_SAVE_WRITE_NONE, RENEGADE_SAVE_WRITE_RUNNING, RENEGADE_SAVE_WRITE_DONE, RENEGADE_SAVE_WRITE_FAILED };
+struct Vector3 { Vector3(float, float, float) {} };
+static int texts = 0, waits = 0, running_seen = 0; static bool can_save = true, slot_a = true, exists = false;
+static std::string last; static bool fails = false, hangs = false; static int frames = 0;	// until the card is done
+static RenegadeSaveWriteState state = RENEGADE_SAVE_WRITE_NONE; static bool armed = false;
+static void Renegade_File_Factory_Finish_Write() { ++waits; if (hangs) return; frames = 0; if (state == RENEGADE_SAVE_WRITE_RUNNING) state = fails ? RENEGADE_SAVE_WRITE_FAILED : RENEGADE_SAVE_WRITE_DONE; }
+static void Renegade_File_Factory_Write_Next_Beside_Play() { CHECK(state != RENEGADE_SAVE_WRITE_RUNNING); armed = true; }
+static RenegadeSaveWriteState Renegade_File_Factory_Poll_Write()
+{
+	armed = false;
+	if (state == RENEGADE_SAVE_WRITE_RUNNING && frames-- <= 0) state = fails ? RENEGADE_SAVE_WRITE_FAILED : RENEGADE_SAVE_WRITE_DONE;
+	const RenegadeSaveWriteState now = state; if (now != RENEGADE_SAVE_WRITE_RUNNING) state = RENEGADE_SAVE_WRITE_NONE; else ++running_seen;
+	return now;
+}
+struct cGod { static bool Can_Save_Current_State() { return can_save; } };
+struct cMiscUtil { static bool File_Exists(const char *) { return exists; } };
+struct HUDInfo { static void Set_HUD_Help_Text(int, Vector3) { ++texts; } };
+struct RegistryClass {
+	RegistryClass(const char *) {} bool Is_Valid() { return true; }
+	bool Get_Bool(const char *, bool) { return slot_a; } void Set_Bool(const char *, bool value) { slot_a = value; }
+};
+static int _CommandoSaveLoad;
+struct SaveGameManager {
+	static bool Last_Save_Write_Succeeded() { return state != RENEGADE_SAVE_WRITE_FAILED; }
+	static void Set_Description(int) {}
+	static void Save_Game(const char *name, ...) { CHECK(armed); armed = false; last = name; state = RENEGADE_SAVE_WRITE_RUNNING; frames = 3; }
+};
+struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick_Save(bool wait); };
+@SOURCE@
+int main()
+{
+	const std::string A = "save\\quicksaveA.sav", B = "save\\quicksaveB.sav";
+	CombatGameModeClass::Process_Quick_Save(false); CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(texts == 0 && waits == 0);
+	exists = true;
+	CombatGameModeClass::Quick_Save(); CHECK(last == A && slot_a && texts == 0);
+	// The text and the next slot come with the finished file, once.
+	for (int i = 0; i < 10; i++) { CombatGameModeClass::Process_Quick_Save(false); CHECK((texts == 1) == !slot_a && texts <= 1); }
+	CHECK(running_seen == 3 && texts == 1 && !slot_a && waits == 0);
+	// Pressed again while the card is busy: it waits and takes the other slot.
+	CombatGameModeClass::Quick_Save(); CHECK(last == B);
+	CombatGameModeClass::Quick_Save(); CHECK(last == A && waits == 1 && texts == 2);
+	CombatGameModeClass::Process_Quick_Save(true); CHECK(!slot_a && texts == 3 && waits == 2);
+	// After a failure the slot stays and no text is shown.
+	fails = true; CombatGameModeClass::Quick_Save(); CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(last == B && !slot_a && texts == 3);
+	fails = false; CombatGameModeClass::Quick_Save(); CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(last == B && slot_a && texts == 4);
+	// The card hangs: no second save over the first, and its end still counts.
+	CombatGameModeClass::Quick_Save(); CHECK(last == A);
+	hangs = true; frames = 100; last.clear(); CombatGameModeClass::Quick_Save(); CHECK(last.empty() && slot_a && texts == 4);
+	hangs = false; CombatGameModeClass::Process_Quick_Save(true); CHECK(!slot_a && texts == 5);
+	can_save = false; last.clear(); CombatGameModeClass::Quick_Save(); CHECK(last.empty());
+	puts("PASS");
+}
+'''
+
+
+class QuickSaveWriterTests(unittest.TestCase):
+    def run_with(self, sanitizer, *defines, prefix=()):
+        with tempfile.TemporaryDirectory(prefix='renegade-quick-save-') as folder:
+            work = Path(folder)
+            (work / 'test.cpp').write_text(HARNESS)
+            wwlib = [str(STAGE / 'wwlib' / name) for name in ('rawfile.cpp', 'bufffile.cpp', 'wwstring.cpp')]
+            subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=' + sanitizer, '-g', '-D_UNIX=1', '-pthread',
+                            '-DRENEGADE_VITA_PORT=1', '-DNDEBUG=1', '-fno-strict-aliasing', '-fshort-wchar', '-w', *defines,
+                            '-include', str(ROOT / 'port/compatibility/include/msvc_compat.h'),
+                            '-I' + str(ROOT / 'port/compatibility/include'), '-I' + str(ROOT / 'port/filesystem'),
+                            '-I' + str(STAGE / 'wwlib'), '-I' + str(STAGE / 'wwmath'), '-I' + str(STAGE / 'wwdebug'),
+                            str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
+                            str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
+                            '-Wl,--wrap=fwrite', '-o', str(work / 'test')], check=True)
+            done = subprocess.run([*prefix, str(work / 'test')], cwd=work, capture_output=True, text=True, timeout=300)
+        self.assertEqual(done.returncode, 0, done.stderr[-4000:])
+        self.assertIn('PASS', done.stdout)
+
+    def test_memory_and_files(self):
+        self.run_with('address,undefined')
+
+    def test_threads(self):
+        # Its shadow memory does not fit every randomised address layout.
+        self.run_with('thread', prefix=('setarch', '-R'))
+
+    def test_slot_and_message_follow_the_finished_file(self):
+        text = (STAGE / 'commando/combatgmode.cpp').read_text('latin1').replace('\r\n', '\n')
+        start = text.index('#if defined(RENEGADE_VITA_PORT)\n// The slot that is being written.')
+        source = text[start:text.index('\n}\n', text.index('CombatGameModeClass::Quick_Save( void )', start)) + 3]
+        with tempfile.TemporaryDirectory(prefix='renegade-quick-slot-') as folder:
+            work = Path(folder)
+            (work / 'test.cpp').write_text(SLOTS.replace('@SOURCE@', source), 'latin1')
+            subprocess.run(['g++', '-std=c++17', '-g', '-w', '-fsanitize=address,undefined', str(work / 'test.cpp'),
+                            '-o', str(work / 'test')], check=True)
+            done = subprocess.run([str(work / 'test')], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+
+    def test_menu_and_session_end_wait_for_the_file(self):
+        runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text('latin1')
+        menu = runtime[runtime.index('bool Run_Original_Gameplay_Pause_Menu('):]
+        self.assertLess(menu.index('Process_Quick_Save(true);'), menu.index('combat_mode->Suspend();'))
+        self.assertRegex(runtime, r'Process_Quick_Save\(true\);\s+Renegade_File_Factory_Reset_Archive_Streams\(false\);\s+A35_Campaign_Flight_Shutdown')
+        frame = (ROOT / 'port/platform/a31_gameplay_boundary.cpp').read_text('latin1')
+        self.assertLess(frame.index('CombatGameModeClass::Quick_Save();'), frame.index('CombatGameModeClass::Process_Quick_Save(false);'))
+
+    def test_a_platform_that_does_not_replace_files(self):
+        self.run_with('address,undefined', '-DRENEGADE_TEST_REFUSING_RENAME=1')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -53,6 +53,7 @@
 #include "combat.h"
 #include "persistfactory.h"
 #include "combatchunkid.h"
+#include "wwphysids.h"
 #include "parameter.h"
 #include "radar.h"
 #include "playertype.h"
@@ -277,7 +278,8 @@ PhysicalGameObj::PhysicalGameObj( void ) :
 	ActiveConversation( NULL ),
 	PendingHostObjID( 0 ),
 	HUDPokableIndicatorEnabled( false ),
-	IsInnateConversationsEnabled( true )
+	IsInnateConversationsEnabled( true ),
+	HiddenByScript( false )
 {
    Reset_Server_Skips(255);
 	return ;
@@ -430,6 +432,7 @@ enum	{
 	MICROCHUNKID_ACTIVE_CONVERSATION,
 	MICROCHUNKID_HUD_POKABLE_INDICATOR,
 	MICROCHUNKID_IS_INNATE_CONVERSATIONS_ENABLED,
+	MICROCHUNKID_IS_MODEL_HIDDEN,
 };
 
 bool	PhysicalGameObj::Save( ChunkSaveClass & csave )
@@ -451,6 +454,15 @@ bool	PhysicalGameObj::Save( ChunkSaveClass & csave )
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_ACTIVE_CONVERSATION, ActiveConversation );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_HUD_POKABLE_INDICATOR, HUDPokableIndicatorEnabled );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_INNATE_CONVERSATIONS_ENABLED, IsInnateConversationsEnabled );
+
+		// A model is saved as its name and transform, without the hidden state
+		// scripts set. Engine owners that hide a model for a while (the combat
+		// mode for the star, the airstrip for a delivery) manage it themselves.
+		bool is_model_hidden = HiddenByScript && Peek_Model() != NULL &&
+			Peek_Model()->Is_Hidden() && this != COMBAT_STAR;
+		if ( is_model_hidden ) {
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_IS_MODEL_HIDDEN, is_model_hidden );
+		}
 
 	csave.End_Chunk();
 
@@ -515,6 +527,7 @@ bool	PhysicalGameObj::Load( ChunkLoadClass &cload )
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_ACTIVE_CONVERSATION, ActiveConversation );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_HUD_POKABLE_INDICATOR, HUDPokableIndicatorEnabled );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_INNATE_CONVERSATIONS_ENABLED, IsInnateConversationsEnabled );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_IS_MODEL_HIDDEN, HiddenByScript );
 
 
 						default:
@@ -557,12 +570,17 @@ bool	PhysicalGameObj::Load( ChunkLoadClass &cload )
 
 	if (PhysObj != NULL) {
 		REQUEST_REF_COUNTED_POINTER_REMAP((RefCountClass **)&PhysObj);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&PhysObj, As_SoldierGameObj() != NULL
+			? SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_HUMANPHYS>
+			: SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_DECORATIONPHYS, CHUNKID_WWPHYS_BEGIN + 0xFFFF>, true );
 	} else {
 		loaded = false;
 	}
 
 	if ( ActiveConversation != NULL ) {
 		REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&ActiveConversation );
+		SaveLoadSystemClass::Expect_Pointer( (void **)&ActiveConversation,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
 	}
 
 	// Register the multiple-inheritance versions of our this pointer.
@@ -583,6 +601,10 @@ void PhysicalGameObj::On_Post_Load (void)
 	// Plug ourselves back into the physics object as an observer
 	WWASSERT(PhysObj != NULL);
 	PhysObj->Set_Observer(this);
+
+	if ( HiddenByScript && Peek_Model() != NULL ) {
+		Peek_Model()->Set_Hidden( true );
+	}
 
 	Hide_Muzzle_Flashes();
 	DamageableGameObj::On_Post_Load ();

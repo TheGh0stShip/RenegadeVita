@@ -3,16 +3,23 @@
 // ordering; the only local implementation is the offline transport contract
 // required below CombatManager's existing network-handler seam.
 
+#include "host_frame_counters.h"
+#include "../../port/developer/compiler_profile.h"
+#include "renegade_light_map_mode.h"
 #include "renegade_file_factory.h"
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 #include "assets.h"
 #include "renegade_miles_test.h"
 #include "renegade_miles_runtime_stats.h"
+#include "renegade_sound_arrivals.h"
+#include <unistd.h>
 #include "audio_release_probe.h"
+#include "host_stepped_time.h"
 #endif
 #include "renegade_find_files.h"
 #include "renegade_mission_ranks.h"
 #include "renegade_vita_options.h"
+#include "renegade_vita_text.h"
 #include "a31_interactive_runtime_policy.h"
 #include "a4_frontend_lifecycle_boundary.h"
 
@@ -23,6 +30,8 @@
 #include "sphereobj.h"
 #include "ringobj.h"
 #include "soundrobj.h"
+#include "a35_hud_pictures.h"
+#include "a35_level_texts.h"
 #include "_globals.h"
 #include "campaign.h"
 #include "scorescreen.h"
@@ -32,8 +41,10 @@
 #include "combatgmode.h"
 #include "savegame.h"
 #include "commandosaveload.h"
+#include "renegade_sim_options.h"
 #include "conversationmgr.h"
 #include "pscene.h"
+#include "coltest.h"
 #include "cnetwork.h"
 #include "cstextobj.h"
 #include "messagewindow.h"
@@ -59,8 +70,15 @@
 #include "tt_vehicle_probe.h"
 #include <memory>
 #include <atomic>
+#include <fstream>
+#include <iterator>
+#include <string>
 #include "purchase_probe.h"
+#include "asset_corpus_probe.h"
+#include "explosion_repeat_probe.h"
 #include "campaign_resume_probe.h"
+#include "damaged_save_sweep.h"
+#include "signal_reload_probe.h"
 #include "activeconversation.h"
 #include "tt_purchase_probe.h"
 #include "tt_c4_probe.h"
@@ -96,7 +114,16 @@
 #include "texture.h"
 #include "netinterface.h"
 #include "pathmgr.h"
+#include "crandom.h"
 #include "Path.h"
+#include "../../port/developer/campaign_pilot.h"
+#include "soldier_slide_watch.h"
+void Campaign_Pilot_Survey();
+void Campaign_Pilot_Survey_Paths(const char *points);
+void Campaign_Pilot_Survey_Floors(const char *area);
+void Campaign_Pilot_Watch_Deaths();
+void Campaign_Pilot_Watch_Walkers(const char *name, unsigned milliseconds);
+void Campaign_Pilot_Survey_Walk(const char *spec, unsigned milliseconds);
 #include "playermanager.h"
 #include "radar.h"
 #include "renegadedialogmgr.h"
@@ -131,6 +158,8 @@
 #include "dlgmessagebox.h"
 #include "dlgconfigaudiotab.h"
 #include "dlgconfigperformancetab.h"
+#include "dlgcontrols.h"
+#include "inputctrl.h"
 #include "dlgcncwinscreen.h"
 #include "childdialog.h"
 #include "sliderctrl.h"
@@ -155,12 +184,129 @@
 #include "movephys.h"
 #include "htree.h"
 #include "a35_weapon_view_prepare.h"
+#include "spawn.h"
+#include "powerup.h"
+#include "a35_level_first_use.h"
+#include "a31_play_loads.h"
+#include "a31_shared_files.h"
+#include "first_use_list_probe.h"
+#include "a35_recorded_first_use.h"
+
+static HostPlayLoads play_loads;
+
+// The loading screen's first-use plan on a real level: every model it names
+// exists, and collecting and loading leave the objects and the star alone.
+static bool Check_Level_First_Use(const char *level)
+{
+	LevelFirstUsePlan plan, again;
+	const int objects = GameObjManager::Get_Game_Obj_List()->Get_Count();
+	plan.Collect();
+	again.Collect();
+	unsigned missing = 0, animations = 0, misses = 0, view_models = 0;
+	const auto load = [](const char *name) {
+		auto *object = WW3DAssetManager::Get_Instance()->Create_Render_Obj(name);
+		if (!object) return false;
+		object->Release_Ref();
+		return true;
+	};
+	for (const auto &view : plan.views) {
+		printf("a31.first_use map=%s view=%s uses=%u\n", level, view.value.c_str(), view.uses);
+		if (!Prepare_First_Person_Weapon(view.value.c_str(), view_models, animations, misses, load)) ++missing;
+	}
+	for (const auto &model : plan.models) {
+		const bool found = load(model.value.c_str());
+		printf("a31.first_use map=%s model=%s uses=%u found=%d\n",
+			level, model.value.c_str(), model.uses, int(found));
+		if (!found) ++missing;
+	}
+	for (const auto &explosion : plan.explosions) {
+		auto *definition = DefinitionMgrClass::Find_Definition(explosion.value, false);
+		printf("a31.first_use map=%s explosion=%s uses=%u\n",
+			level, definition ? definition->Get_Name() : "?", explosion.uses);
+		if (!definition) ++missing;
+	}
+	unsigned recorded = 0;
+	for (const auto &entry : RecordedFirstUseNames) {
+		if (stricmp(entry.mission, level)) continue;
+		++recorded;
+		HAnimClass *animation = entry.animation ? WW3DAssetManager::Get_Instance()->Get_HAnim(entry.name) : nullptr;
+		if (entry.animation ? animation == nullptr : !load(entry.name)) {
+			printf("a31.first_use map=%s recorded=%s found=0\n", level, entry.name);
+			// This retail emitter announces a rotation key that it does not hold.
+			if (stricmp(entry.name, "E_19_AFLAME1")) ++missing;
+		}
+		if (animation) animation->Release_Ref();
+	}
+	printf("a31.first_use map=%s recorded=%u\n", level, recorded);
+	printf("a31.first_use map=%s views=%zu models=%zu explosions=%zu animations=%u missing=%u\n",
+		level, plan.views.size(), plan.models.size(), plan.explosions.size(), animations, missing);
+	return !missing && again.views.size() == plan.views.size() &&
+		again.models.size() == plan.models.size() && again.explosions.size() == plan.explosions.size() &&
+		objects == GameObjManager::Get_Game_Obj_List()->Get_Count();
+}
+#include "soundrobj.h"
+#include "a35_hud_pictures.h"
+#include "a35_level_texts.h"
+
+// Everything the HUD and the weather show is found, stays loaded after the
+// loading screen let go of it, and a copied sound object has a live definition.
+static bool Check_Hud_Pictures(const char *level)
+{
+	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
+	std::vector<std::pair<std::string, TextureClass::MipCountType> > names;
+	For_Each_Hud_Picture([&](const char *name) { names.push_back({ name, TextureClass::MIP_LEVELS_1 }); });
+	const unsigned weather = For_Each_Weather_Picture(level, [&](const char *name, TextureClass::MipCountType levels) {
+		names.push_back({ name, levels }); });
+	unsigned before = 0U, ready = 0U, held = 0U;
+	const auto In_Archives = [](std::string name) {
+		bool there = false;
+		for (const char *type : { ".tga", ".dds" }) {
+			name.replace(name.rfind('.'), std::string::npos, type);
+			FileClass *file = _TheFileFactory->Get_File(name.c_str());
+			there = there || (file && file->Is_Available());
+			if (file) _TheFileFactory->Return_File(file);
+		}
+		return there;
+	};
+	for (int pass = 0; pass < 2; ++pass) for (const auto &entry : names) {
+		const std::string &name = entry.first;
+		TextureClass *texture = assets->Get_Texture(name.c_str(), entry.second);
+		const bool loaded = texture->Is_Initialized();
+		(pass ? held : before) += loaded;
+		if (!pass) {
+			texture->Init();
+			const bool found = texture->Is_Initialized() && In_Archives(name);
+			ready += found;
+			printf("a31.hud_picture map=%s name=%s width=%d found=%d before=%d\n", level, name.c_str(),
+				texture->Get_Width(), int(found), int(loaded));
+		}
+		texture->Release_Ref();
+	}
+	bool copies = true;
+	for (const char *name : { "orca_loop", "a10_loop", "chinook loop" }) {
+		auto *object = static_cast<SoundRenderObjClass *>(assets->Create_Render_Obj(name));
+		if (object == NULL) { copies = false; continue; }
+		auto *copy = static_cast<SoundRenderObjClass *>(object->Clone());
+		const bool same = object->Peek_Sound() && copy->Peek_Sound() &&
+			copy->Peek_Sound()->Get_Definition() == object->Peek_Sound()->Get_Definition();
+		printf("a31.sound_copy name=%s same_definition=%d\n", name, int(same));
+		copies = copies && same;
+		copy->Release_Ref();
+		object->Release_Ref();
+	}
+	printf("a31.hud_pictures map=%s weather=%u named=%zu before=%u ready=%u held=%u copies=%d\n",
+		level, weather, names.size(), before, ready, held, int(copies));
+	return ready == names.size() && held == names.size() && copies;
+}
+#include "a35_level_sound_plan.h"
+#include "tutorial_probe.h"
+#include "mesh_draw_probe.h"
 
 static bool Check_Campaign_View_Cache(const char *level, bool early_inventory)
 {
 	auto *star = CombatManager::Get_The_Star();
 	auto *bag = star ? star->Get_Weapon_Bag() : nullptr;
-	if (!bag) return false;
+	if (!bag || !Check_Level_First_Use(level)) return false;
 	const int count = bag->Get_Count(), selected = bag->Get_Index();
 	const int first = selected > 0 && selected < count ? selected : 1;
 	printf("a31.view_binding map=%s early=%d count=%d selected=%d\n",
@@ -269,6 +415,31 @@ static unsigned HostReplayFrameMilliseconds = 16U;
 // Same basename adapter as the native Commando/WWAudio boundary.
 #include "level_sound_probe.h"
 #include "a35_vehicle_waves.h"
+#include "a35_sound_foresight.h"
+#include "a35_start_sounds.h"
+// A sound file of the level that cannot be used, for A31_HOST_SOUND_REFUSE:
+// "cut" loses the end of its data, "short" cannot be read at all.
+class HostRefusedWave final : public RAMFileClass {
+public:
+	static FileClass *Create(FileClass *file, const char *how) {
+		std::vector<unsigned char> data;
+		if (file != NULL && file->Is_Available() && file->Open()) {
+			data.resize(file->Size());
+			file->Read(data.data(), int(data.size()));
+			file->Close();
+		}
+		if (data.size() < 128) return NULL;
+		if (!strcmp(how, "cut")) data.resize(data.size() / 2);
+		return new HostRefusedWave(std::move(data), !strcmp(how, "short"));
+	}
+	int Read(void *buffer, int bytes) override { return Unreadable ? 0 : RAMFileClass::Read(buffer, bytes); }
+private:
+	HostRefusedWave(std::vector<unsigned char> &&data, bool unreadable) :
+		RAMFileClass(data.data(), int(data.size())), Data(std::move(data)), Unreadable(unreadable) {}
+	std::vector<unsigned char> Data;
+	bool Unreadable;
+};
+
 class HostAudioFileFactory final : public SimpleFileFactoryClass {
 public:
 	A35VehicleWaves vehicles;
@@ -276,19 +447,63 @@ public:
 	A35TroopWaves troops;
 	A35EquipMusic equip_music;
 	A35EffectWave effect_wave;
+	A35SoundForesight foresight;
 	unsigned requests = 0;
+	// Reads of WAVE members on the game thread while the level runs.
+	bool playing = false, trace_reads = getenv("A31_HOST_SOUND_READS") != nullptr;
+	unsigned archive_waves = 0;
+	// Files the game thread opened for sounds of any kind while the level runs,
+	// by the file layer's own count.
+	unsigned opened = 0;
+	FileClass *watched = NULL;
+	uint32_t opens_before = 0;
+	void Return_File(FileClass *file) override {
+		if (file != NULL && file == watched) {
+			const unsigned now = Renegade_File_Factory_Get_Statistics().open_attempts - opens_before;
+			if (now && trace_reads) printf("a31.sound_open name=%s opens=%u\n", file->File_Name(), now);
+			opened += now;
+			watched = NULL;
+		}
+		SimpleFileFactoryClass::Return_File(file);
+	}
+	// A31_HOST_SOUND_REFUSE=<start of the file name>:<absent|short|cut>
+	const char *refuse = Refused_Sounds();
+	const size_t refuse_length = refuse ? strcspn(refuse, ":") : 0U;
+	static const char *Refused_Sounds() {
+		const char *value = getenv("A31_HOST_SOUND_REFUSE");
+		return value && strchr(value, ':') ? value : nullptr;
+	}
 	explicit HostAudioFileFactory(FileFactoryClass *base) : Base(base) {}
 	FileClass *Get_File(const char *name) override {
 		if (name == NULL || Base == NULL) return NULL;
 		++requests;
 		StringClass stripped(true);
 		Strip_Path_From_Filename(stripped, name);
+		if (refuse && !strnicmp(stripped.Peek_Buffer(), refuse, refuse_length)) {
+			const char *how = refuse + refuse_length + 1;
+			printf("a31.sound_refused name=%s how=%s\n", stripped.Peek_Buffer(), how);
+			if (!strcmp(how, "absent")) return NULL;
+			FileClass *file = Base->Get_File(stripped);
+			FileClass *refused = HostRefusedWave::Create(file, how);
+			Base->Return_File(file);
+			return refused;
+		}
 		if (auto *image = vehicles.Take(stripped.Peek_Buffer())) return image;
 		if (auto *image = opening.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = troops.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = equip_music.Get(stripped.Peek_Buffer())) return image;
 		if (auto *image = effect_wave.Get(stripped.Peek_Buffer())) return image;
-		return Base->Get_File(stripped);
+		if (auto *image = foresight.ahead.Get(stripped.Peek_Buffer())) return image;
+		if (playing && stripped.Get_Length() > 4 &&
+			!stricmp(stripped.Peek_Buffer() + stripped.Get_Length() - 4, ".wav")) {
+			++archive_waves;
+			if (trace_reads) printf("a31.sound_read name=%s\n", stripped.Peek_Buffer());
+		}
+		opens_before = Renegade_File_Factory_Get_Statistics().open_attempts;
+		FileClass *const file = Base->Get_File(stripped);
+		watched = playing ? file : NULL;
+		A35FirstUseRecorder::Get().Sound_File(stripped.Peek_Buffer(), file);
+		return file;
 	}
 private:
 	FileFactoryClass *Base;
@@ -298,13 +513,39 @@ private:
 static bool HostFixedSimulationClock = false;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 static std::atomic<uint32_t> HostAudioClockMilliseconds{1U};
+// The stepped clock stands still between frames. Work that waits for elapsed
+// time gets one of these: the same clock runs on in real time while it exists.
+struct RunningClock {
+	const std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
+	RunningClock();
+	~RunningClock();
+	uint32_t Elapsed() const { return uint32_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::steady_clock::now() - begin).count()); }
+};
+static std::atomic<const RunningClock *> HostRunningClock{nullptr};
+RunningClock::RunningClock() { HostRunningClock = this; }
+RunningClock::~RunningClock() { HostAudioClockMilliseconds += Elapsed(); HostRunningClock = nullptr; }
 extern "C" int Renegade_Host_Audio_Clock(DWORD *milliseconds)
 {
 	if (!HostFixedSimulationClock) return 0;
-	*milliseconds = HostAudioClockMilliseconds.load(std::memory_order_relaxed);
+	const RunningClock *clock = HostRunningClock;
+	*milliseconds = HostAudioClockMilliseconds.load(std::memory_order_relaxed) +
+		(clock ? clock->Elapsed() : 0U);
 	return 1;
 }
 #endif
+// Equal frames alone do not make equal runs: the path finder works for 5 ms of real
+// time. Each reading counts as 2 us here, about what a node takes on a free machine.
+// A31_HOST_REAL_PATH_CLOCK=1 goes back to real time.
+extern "C" int Renegade_Host_Path_Clock(LARGE_INTEGER *counter)
+{
+	static const bool real_time = getenv("A31_HOST_REAL_PATH_CLOCK") != NULL;
+	if (!HostFixedSimulationClock || real_time) return 0;
+	static LARGE_INTEGER counted = 0;
+	counted += 2000;
+	*counter = counted;
+	return 1;
+}
 extern "C" float __real__ZN4WW3D28Get_Movie_Capture_Frame_RateEv();
 extern "C" float __wrap__ZN4WW3D28Get_Movie_Capture_Frame_RateEv()
 {
@@ -324,6 +565,10 @@ extern void _Force_Link_Soldier(void);
  * campaign.ini through the original FileFactory/MIX route; it does not invent
  * a campaign sequence or bypass GameInitMgrClass::Start_Game. */
 extern DynamicVectorClass<StringClass> CampaignFlowDescriptions;
+extern void A31_Host_Set_Menu_Pad(bool, unsigned char, unsigned char, bool, int, float);
+
+bool Host_Validate_Dialog_Controls();
+bool Host_Validate_Mission_Dialog_Controls();
 
 namespace {
 
@@ -466,7 +711,7 @@ bool Validate_Pre_Scene_Settings()
 	for (int pass = 0; valid && pass < 3; ++pass) {
 		if (pass == 1)
 			valid = RenegadeVitaOptions::Save_Performance(
-				RenegadeVitaPerformanceDefaults::Performance{12345,6789,1,2});
+				RenegadeVitaPerformanceDefaults::Performance{12345,6789,1,2,3,0});
 		SettingsDialogProbe *dialog = new SettingsDialogProbe;
 		dialog->Start_Dialog();
 		auto *performance = static_cast<DlgConfigPerformanceTabClass *>(dialog->Find_Tab(IDD_CONFIG_PERFORMANCE));
@@ -477,11 +722,17 @@ bool Validate_Pre_Scene_Settings()
 			valid = surface && geometry && surface->Get_Pos() == (pass == 1 ? 2 : 1);
 			if (valid && pass == 1) surface->Set_Pos(1);
 			if (valid && pass == 2) geometry->Set_Pos(1);
+			auto *shadows = static_cast<SliderCtrlClass *>(performance->Get_Dlg_Item(IDC_CHAR_SHADOWS_SLIDER));
+			valid = valid && shadows && shadows->Get_Pos() == (pass == 1 ? 3 : 1) &&
+				performance->Is_Dlg_Button_Checked(IDC_TERRAIN_SHADOW_CHECK) == (pass == 2);
+			if (valid) shadows->Set_Pos(pass == 1 ? 1 : 0);
+			if (valid) performance->Check_Dlg_Button(IDC_TERRAIN_SHADOW_CHECK, true);
 			valid = valid && performance->On_Apply() && RenegadeVitaUserSettings::Configure(path);
 			const auto saved = RenegadeVitaPerformanceDefaults::Effective(RenegadeVitaUserSettings::State().record);
 			valid = valid && saved.surface_effect_mode == 1 && saved.texture_reduction == 1 &&
 				saved.static_budget == (pass == 1 ? 12345U : 5000U) &&
-				saved.dynamic_budget == (pass == 1 ? 6789U : 5000U);
+				saved.dynamic_budget == (pass == 1 ? 6789U : 5000U) &&
+				saved.shadow_mode == (pass == 1 ? 1U : 0U) && saved.static_projectors == 1U;
 		}
 		dialog->End_Dialog();
 		REF_PTR_RELEASE(dialog);
@@ -510,6 +761,10 @@ bool Validate_Original_Native_Settings()
 	COMBAT_SCENE->Set_Polygon_Budgets(12345, 6789);
 	const int texture_reduction = WW3D::Get_Texture_Reduction();
 	const SurfaceEffectsManager::MODE old_surface = SurfaceEffectsManager::Get_Mode();
+	const PhysicsSceneClass::ShadowEnum old_shadows = COMBAT_SCENE->Get_Shadow_Mode();
+	const bool old_projectors = COMBAT_SCENE->Are_Static_Projectors_Enabled();
+	COMBAT_SCENE->Set_Shadow_Mode(PhysicsSceneClass::SHADOW_MODE_BLOBS_PLUS);
+	COMBAT_SCENE->Enable_Static_Projectors(true);
 	const float old_volume = WWAudioClass::Get_Instance()->Get_Sound_Effects_Volume();
 	SettingsDialogProbe *dialog = new SettingsDialogProbe;
 	dialog->Start_Dialog();
@@ -521,8 +776,8 @@ bool Validate_Original_Native_Settings()
 	if (valid) {
 		valid = !audio->Is_Dlg_Item_Enabled(IDC_RATE_COMBO) &&
 			!video->Is_Dlg_Item_Enabled(IDC_GAMMA_SLIDER) &&
-			!performance->Is_Dlg_Item_Enabled(IDC_CHAR_SHADOWS_SLIDER) &&
-			!performance->Is_Dlg_Item_Enabled(IDC_TERRAIN_SHADOW_CHECK) && performance->On_Apply();
+			performance->Is_Dlg_Item_Enabled(IDC_CHAR_SHADOWS_SLIDER) &&
+			performance->Is_Dlg_Item_Enabled(IDC_TERRAIN_SHADOW_CHECK) && performance->On_Apply();
 		SliderCtrlClass *volume = static_cast<SliderCtrlClass *>(audio->Get_Dlg_Item(IDC_SOUND_EFFECTS_SLIDER));
 		valid = valid && volume != NULL;
 		if (volume) {
@@ -547,14 +802,22 @@ bool Validate_Original_Native_Settings()
 	// then restore through the same boundary used by a native session reload.
 	valid = RenegadeVitaUserSettings::Configure(settings_path) && valid;
 	COMBAT_SCENE->Set_Polygon_Budgets(111, 222);
+	COMBAT_SCENE->Set_Shadow_Mode(PhysicsSceneClass::SHADOW_MODE_NONE);
+	COMBAT_SCENE->Enable_Static_Projectors(false);
+	COMBAT_SCENE->Enable_Dynamic_Projectors(false);
 	WWAudioClass::Get_Instance()->Set_Sound_Effects_Volume(1.0F);
 	RenegadeVitaOptions::Apply_Audio(*WWAudioClass::Get_Instance());
 	RenegadeVitaOptions::Apply_Performance(*COMBAT_SCENE);
 	COMBAT_SCENE->Get_Polygon_Budgets(&after_static, &after_dynamic);
 	valid = valid && after_static == 12345 && after_dynamic == 6789 &&
+		COMBAT_SCENE->Get_Shadow_Mode() == PhysicsSceneClass::SHADOW_MODE_BLOBS_PLUS &&
+		COMBAT_SCENE->Are_Static_Projectors_Enabled() && COMBAT_SCENE->Are_Dynamic_Projectors_Enabled() &&
 		WWMath::Fabs(WWAudioClass::Get_Instance()->Get_Sound_Effects_Volume() - 0.37F) < 0.001F;
 	COMBAT_SCENE->Set_Polygon_Budgets(old_static, old_dynamic);
 	SurfaceEffectsManager::Set_Mode(old_surface);
+	COMBAT_SCENE->Set_Shadow_Mode(old_shadows);
+	COMBAT_SCENE->Enable_Dynamic_Projectors(old_shadows != PhysicsSceneClass::SHADOW_MODE_NONE);
+	COMBAT_SCENE->Enable_Static_Projectors(old_projectors);
 	WWAudioClass::Get_Instance()->Set_Sound_Effects_Volume(old_volume);
 	RenegadeVitaUserSettings::Configure(NULL);
 	remove(settings_path);
@@ -625,38 +888,6 @@ bool Validate_Frontend_Campaign_First_Latch()
 // inferred from this isolated intermission-to-level fixture.
 static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosave)
 {
-	int level = -1;
-	for (int i = 0; i < CampaignFlowDescriptions.Count(); ++i) {
-		const char *entry = CampaignFlowDescriptions[i];
-		if (!strncmp(entry, "Level ", 6) && !stricmp(entry + 6, archive)) {
-			if (level != -1) return false;
-			level = i;
-		}
-	}
-	if (level < 0) return false;
-	if (level > 0) {
-		if (strncmp(CampaignFlowDescriptions[level - 1], "Movie ", 6)) return false;
-		unsigned char seed[64] = {};
-		RAMFileClass file(seed, sizeof(seed));
-		if (!file.Open(FileClass::WRITE)) return false;
-		ChunkSaveClass save(&file);
-		const int previous = level - 1;
-		const int backdrop = 0;
-		save.Begin_Chunk(906011356);
-		WRITE_MICRO_CHUNK(save, 1, previous);
-		WRITE_MICRO_CHUNK(save, 2, backdrop);
-		save.End_Chunk();
-		const int length = file.Size();
-		file.Close();
-		if (save.Has_Error() || length <= 0 || length > int(sizeof(seed))) return false;
-		RAMFileClass input(seed, length);
-		if (!input.Open(FileClass::READ)) return false;
-		ChunkLoadClass reader(&input);
-		const bool loaded = CampaignManager::Load(reader);
-		input.Close();
-		if (!loaded || CampaignManager::Current_Level_Matches_Archive(archive)) return false;
-	}
-
 	MovieGameModeClass movie;
 	ScoreScreenGameModeClass score;
 	GameModeManager::Add(&movie);
@@ -664,18 +895,18 @@ static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosav
 	A4_Frontend_Reset_Trace();
 	A4_Frontend_Begin_Menu_Loop();
 	CombatManager::Request_Autosave(false);
-	if (level == 0) CampaignManager::Start_Campaign(1);
-	else CampaignManager::Continue();
+	const bool entered = Campaign_Pilot_Enter_Level(archive);
 	const A4FrontendTrace trace = A4_Frontend_Get_Trace();
 	A4_Frontend_End_Menu_Loop();
 	GameModeManager::Remove(&score);
 	GameModeManager::Remove(&movie);
 	const bool requested = CombatManager::Is_Autosave_Requested();
 	if (!consume_autosave) CombatManager::Request_Autosave(false);
+	const bool first = CampaignFlowDescriptions.Count() > 0 && !stricmp(CampaignFlowDescriptions[0], StringClass("Level ") + archive);
 	printf("a31.campaign_request index=%d archive=%s autosave=%d campaign=%d\n",
-		level, trace.tutorial_map, requested, trace.campaign_level_start);
-	if (!trace.campaign_level_start || !trace.tutorial_start_latched ||
-		stricmp(trace.tutorial_map, archive) || requested != (level != 0) ||
+		first ? 0 : 1, trace.tutorial_map, requested, trace.campaign_level_start);
+	if (!entered || !trace.campaign_level_start || !trace.tutorial_start_latched ||
+		stricmp(trace.tutorial_map, archive) || requested == first ||
 		!CampaignManager::Current_Level_Matches_Archive(archive)) return false;
 
 	// Use the same bounded transfer as the native intermission.
@@ -833,6 +1064,7 @@ unsigned Count_Definitions(uint32 class_id)
 		if (version_out != NULL) {
 			*version_out = static_cast<unsigned>(TranslateDBClass::Get_Version_Number());
 		}
+		if (loaded) Renegade_Vita_Install_Text();
 		return loaded && TranslateDBClass::Is_Loaded();
 	}
 
@@ -1153,6 +1385,8 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 		A4_Frontend_Set_Test_WWUI_Key_State(VK_UP, false);
 		A4_Frontend_Pump_WWUI_Key_Transitions();
 		DialogMgrClass::On_Frame_Update();
+		const bool dialog_controls = ::getenv("RENEGADE_HOST_DIALOG_CONTROLS") == NULL ||
+			Host_Validate_Dialog_Controls();
 		A4_Frontend_End_Menu_Loop();
 
 		if (DialogMgrClass::Get_Active_Dialog() != NULL) {
@@ -1171,10 +1405,13 @@ bool Validate_Frontend_Font_Glyph(WW3DAssetManager *asset_manager,
 		RenegadeDialogMgrClass::Shutdown();
 		ConsoleBox.Set_Exclusive(true);
 
-		return menu != NULL && initial_focus != NULL &&
+		return dialog_controls && menu != NULL && initial_focus != NULL &&
 			after_down_focus != NULL && after_down_focus != initial_focus &&
 			after_up_focus == initial_focus;
 	}
+
+#include "menu_pointer_probe.h"
+#include "memory_growth_probe.h"
 
 	bool Validate_Frontend_Movie_Provider_Route(unsigned *play_requests_out,
 		unsigned *skip_requests_out, char *last_movie_out, unsigned last_movie_size)
@@ -1323,7 +1560,40 @@ int Run_Vehicle_Animation_Probe();
 #endif
 #endif
 
+// What a player does after dying or failing: press Restart in the original popup.
+static bool Restart_Mission_After_Death(GameModeClass *combat_mode, const char *level_mix, bool failed = false)
+{
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+	const RunningClock clock; // Continue_Game waits for elapsed time
+#endif
+	if (failed) cGod::Mission_Failed(); else cGod::Star_Killed();
+	DialogBaseClass *popup = DialogMgrClass::Get_Active_Dialog();
+	if (!popup || popup->Get_Dlg_ID() != (failed ? IDD_FAILED_OPTIONS : IDD_DEATH_OPTIONS)) return false;
+	popup->Add_Ref();
+	popup->On_Command(failed ? IDC_FAILED_OPTION_RESTART : IDC_DEATH_OPTION_RESTART, BN_CLICKED, 0);
+	popup->Release_Ref();
+	if (!combat_mode->Is_Active() || !cGod::Has_Pending_Restart()) return false;
+	TimeManager::Set_Time_Scale(1.0f);
+	cGod::Restart();
+	SoldierGameObj *star = CombatManager::Get_The_Star();
+	return A35_Level_Load_Get_Failure() == A35_LOAD_NO_FAILURE && star &&
+		!stricmp(level_mix, The_Game()->Get_Map_Name()) &&
+		A31_Interactive_Restart_Mission_Completion_Observation();
+}
+
+// Every session returns before the next one starts, as on the console, so that
+// its archives do not stay open and count as growth.
+constexpr int kNextSession = -1;
+static int Run_Session(int argc, char **argv);
+
 int main(int argc, char **argv)
+{
+	int result;
+	do result = Run_Session(argc, argv); while (result == kNextSession);
+	return result;
+}
+
+static int Run_Session(int argc, char **argv)
 {
 #if !defined(__vita__)
 	if (argc == 2 && strcmp(argv[1], "--m01-reinforcements-selftest") == 0)
@@ -1355,6 +1625,7 @@ int main(int argc, char **argv)
 		if (strcmp(argv[2], "interleaved") == 0) passed = Check_Original_Sorting_Capacity(1000, 72, 2, true);
 		if (strcmp(argv[2], "merge") == 0) passed = Check_Sorting_Run_Merge(0U) &&
 			Check_Sorting_Run_Merge(1U) && Check_Sorting_Run_Merge(2U);
+		if (strncmp(argv[2], "mesh-", 5) == 0) passed = Check_Mesh_Draw_Contract(argv[2] + 5);
 		WW3D::Shutdown();
 		return passed ? 0 : 1;
 	}
@@ -1412,6 +1683,10 @@ int main(int argc, char **argv)
 	static CampaignResumeProbe saved_state;
 	static CampaignDamageProbe damage_probe;
 	static Vector3 saved_position(0, 0, 0);
+	static SignalReloadProbe signals;
+	// "save" ends after writing the game and "load" starts from that file.
+	const char *fresh_process = getenv("A31_HOST_FRESH_PROCESS");
+	if (fresh_process && !strcmp(fresh_process, "load") && !interactive_cycle) interactive_cycle = 1;
 	struct HandoffWeapon {
 		int id;
 		int rounds;
@@ -1431,6 +1706,12 @@ int main(int argc, char **argv)
 		return Validate_First_Run_Audio();
 	if (argc == 2 && strcmp(argv[1], "--audio-release-selftest") == 0)
 		return AudioReleaseProbe::Run();
+	if (argc == 2 && strcmp(argv[1], "--audio-release-owner-selftest") == 0)
+		return AudioReleaseProbe::Run_Release_Owner();
+	if (argc == 2 && strcmp(argv[1], "--audio-sound-end-selftest") == 0)
+		return AudioReleaseProbe::Run_Sound_Ends();
+	if (argc == 2 && strcmp(argv[1], "--audio-start-sounds-selftest") == 0)
+		return AudioReleaseProbe::Run_Start_Sounds();
 	if (argc == 2 && strcmp(argv[1], "--audio-cache-growth-selftest") == 0)
 		return AudioReleaseProbe::Run_Cache_Growth();
 	if (argc == 2 && strcmp(argv[1], "--audio-resident-wave-selftest") == 0)
@@ -1462,16 +1743,23 @@ int main(int argc, char **argv)
 		return Validate_TTFS_Fixture_Factory(argv[2]);
 	const unsigned cycle = ++interactive_cycle;
 	if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
-		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF|CAMPAIGN_FINALE]\n", argv[0]);
+		fprintf(stderr, "usage: %s RETAIL_ROOT USER_ROOT CACHE_ROOT MODS_ROOT [LEVEL_MIX] [M13_INVENTORY|M13_INTRO_SMOKE|M13_SAM_DAMAGE_SMOKE|M13_SAM_PREWARM_SMOKE|SKIRMISH_SMOKE|PRACTICE_SOAK|PRACTICE_ROUND|PRACTICE_ROTATE|CAMPAIGN_RESUME|CAMPAIGN_AUTOSAVE|CAMPAIGN_RESTART|CAMPAIGN_HANDOFF|CAMPAIGN_FINALE|CAMPAIGN_PILOT]\n", argv[0]);
 		return 2;
 	}
 	const char *requested_level_mix = argc >= 6 ? argv[5] : "M00_Tutorial.mix";
+	if (argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESTART"))
+		requested_level_mix = MemoryGrowthProbe::Map(cycle, requested_level_mix);
 	const bool handoff_requested = argc == 7 &&
 		!strcmp(argv[6], "CAMPAIGN_HANDOFF");
 	const bool finale_requested = argc == 7 &&
 		!strcmp(argv[6], "CAMPAIGN_FINALE");
-	const char *level_mix = handoff_requested && cycle == 2U &&
-		handoff_next_archive[0] != '\0' ? handoff_next_archive : requested_level_mix;
+	// A pilot run may carry on through the campaign, one mission per cycle.
+	const char *pilot_missions = argc == 7 && !strcmp(argv[6], "CAMPAIGN_PILOT") ?
+		getenv("A31_HOST_PILOT_MISSIONS") : nullptr;
+	const unsigned pilot_mission_count = pilot_missions ? unsigned(atoi(pilot_missions)) : 1U;
+	const std::string arrival_archive = handoff_next_archive;
+	const char *level_mix = ((handoff_requested && cycle == 2U) || (pilot_missions && cycle > 1U)) &&
+		!arrival_archive.empty() ? arrival_archive.c_str() : requested_level_mix;
 	std::string negotiated_map;
 	const bool remote_purchase = argc == 8 && (strcmp(argv[6], "REMOTE_SERVER_PURCHASE_SMOKE") == 0 ||
 		strcmp(argv[6], "REMOTE_CLIENT_PURCHASE_SMOKE") == 0);
@@ -1535,12 +1823,32 @@ int main(int argc, char **argv)
 	const bool campaign_resume = campaign_auto ||
 		(campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESUME"));
 	const bool campaign_restart = campaign_map && argc == 7 && !strcmp(argv[6], "CAMPAIGN_RESTART");
+	const bool campaign_pilot = (campaign_map || !strcmp(level_mix, "M00_Tutorial.mix")) &&
+		argc == 7 && !strcmp(argv[6], "CAMPAIGN_PILOT");
+	const char *pilot_route = getenv("A31_HOST_PILOT_ROUTE");
+	const char *pilot_save = campaign_pilot ? getenv("A31_HOST_PILOT_SAVE") : nullptr;
+	if (campaign_pilot && !pilot_route) return 2;
 	const bool campaign_handoff = campaign_map && handoff_requested &&
 		stricmp(requested_level_mix, "M13.mix") &&
 		stricmp(requested_level_mix, "M11.mix");
+	const bool handoff_arrival = cycle > 1U && (campaign_pilot || (campaign_handoff && cycle == 2U));
 	const bool campaign_finale = campaign_map && finale_requested &&
 		!stricmp(level_mix, "M11.mix");
 	const char *resume_path = campaign_auto ? "save\\autosave.sav" : "save\\hostresume.sav";
+	const char *signal_mode = getenv("A31_HOST_SIGNAL_RELOAD");
+	if (signal_mode && !campaign_resume) return 2;
+	signals.stop_after_load = signal_mode && !strcmp(signal_mode, "stop");
+	const std::string resume_notes = std::string(argv[2]) + "/save/hostresume.txt";
+	if (fresh_process && (!campaign_resume || campaign_auto ||
+		(strcmp(fresh_process, "save") && strcmp(fresh_process, "load")))) return 2;
+	if (fresh_process && cycle == 2U) {
+		FILE *notes = fopen(resume_notes.c_str(), "r");
+		const bool read = notes && fscanf(notes, "%d %a %a %a", &saved_player_id,
+			&saved_position.X, &saved_position.Y, &saved_position.Z) == 4 &&
+			saved_state.Read(notes) && (!signal_mode || signals.Read(notes));
+		if (notes) fclose(notes);
+		if (!read) return 2;
+	}
 	const bool trace_m03 = getenv("A31_HOST_M03_BRIEFING") != NULL;
 	const char *sabotage = getenv("A31_HOST_M04_SABOTAGE");
 	const bool rescue = getenv("A31_HOST_M04_RESCUE") != nullptr;
@@ -1609,7 +1917,7 @@ int main(int argc, char **argv)
 		(pen_handoff ? !campaign_handoff : !campaign_resume ||
 			(strcmp(pen, "terminal") && strcmp(pen, "sam") && strcmp(pen, "gate") &&
 			 strcmp(pen, "finale") && strcmp(pen, "soldier") && strcmp(pen, "civilian"))))) return 2;
-	const bool live_handoff = pen_handoff || rooftop || rescue_handoff || town ||
+	const bool live_handoff = campaign_pilot || pen_handoff || rooftop || rescue_handoff || town ||
 		((chateau || evac || (raveshaw && !m08_reload) || mobius || m10_base) && campaign_handoff);
 	const bool return_fire = rescue_chain && getenv("A31_HOST_M04_RETURN_FIRE");
 	if (rescue && (sabotage || (!campaign_resume && !rescue_handoff) || campaign_auto || stricmp(requested_level_mix, "M04.mix"))) return 2;
@@ -1651,11 +1959,29 @@ int main(int argc, char **argv)
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
-	if (argc >= 7 && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff && !campaign_finale) return 2;
+	if (argc >= 7 && !campaign_pilot && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff && !campaign_finale) return 2;
 #ifndef __vita__
 	// Restart runs Continue_Game's elapsed-time audio service inside a frame.
 	// A frame-stepped timeGetTime cannot advance during that callback.
-	HostFixedSimulationClock = practice_soak || practice_round || campaign_resume || campaign_handoff || campaign_finale || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+	HostFixedSimulationClock = campaign_pilot || practice_soak || practice_round || campaign_resume || campaign_handoff || campaign_finale || m13_inventory || m13_intro_smoke || m13_save_replay || m01_intro_smoke || m01_save_replay;
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+	const char *clock_start = getenv("A31_HOST_CLOCK_START_MS");
+	if (HostFixedSimulationClock ? !Host_Start_Stepped_Time(HostAudioClockMilliseconds, clock_start) : clock_start != NULL) {
+		fprintf(stderr, "A31_HOST_CLOCK_START_MS requires a replay mode and 1..1000000000 milliseconds\n");
+		return 2;
+	}
+	if (HostFixedSimulationClock) printf("a31.host_clock_start_ms=%lu\n", (unsigned long)SystemTime.Get());
+#endif
+	const char *sim_options = getenv("A31_HOST_SIM_OPTIONS");
+	if (sim_options != NULL) {
+		char *end = NULL;
+		const unsigned long value = strtoul(sim_options, &end, 10);
+		if (sim_options[0] == '\0' || *end != '\0' || value > RENEGADE_SIM_OPTIONS_ALL) {
+			fprintf(stderr, "A31_HOST_SIM_OPTIONS requires 0..%d\n", (int)RENEGADE_SIM_OPTIONS_ALL);
+			return 2;
+		}
+		Renegade_Sim_Options_Apply((unsigned)value);
+	}
 	const char *replay_frame_ms = getenv("A31_HOST_REPLAY_FRAME_MS");
 	if (replay_frame_ms != NULL) {
 		char *end = NULL;
@@ -1666,6 +1992,15 @@ int main(int argc, char **argv)
 			return 2;
 		}
 		HostReplayFrameMilliseconds = static_cast<unsigned>(value);
+	}
+	const char *ray_options = getenv("A31_HOST_RAY_OPTIONS");
+	if (ray_options != NULL) {
+		char *end = NULL;
+		g_renegade_ray_options = strtoul(ray_options, &end, 10);
+		if (ray_options[0] == '\0' || *end != '\0' || g_renegade_ray_options > RAY_OPTIONS_ALL) {
+			fprintf(stderr, "A31_HOST_RAY_OPTIONS requires 0..%u\n", (unsigned)RAY_OPTIONS_ALL);
+			return 2;
+		}
 	}
 	if (drops && HostReplayFrameMilliseconds != 16 && HostReplayFrameMilliseconds != 40) return 2;
 	if (HostFixedSimulationClock)
@@ -1707,7 +2042,7 @@ int main(int argc, char **argv)
 		if (!round_factory->Is_Valid()) return 1;
 	}
 	std::unique_ptr<MixFileFactoryClass> negotiated_factory;
-	FileFactoryListClass factory_list;
+	A35FileFactoryList factory_list;
 	factory_list.Add_FileFactory(&root_factory, "");
 	factory_list.Add_FileFactory(&always2_factory, "Always2.dat");
 	factory_list.Add_FileFactory(&always_dbs_factory, "Always.dbs");
@@ -1720,6 +2055,7 @@ int main(int argc, char **argv)
 	FileFactoryClass *previous_write_factory = _TheWritingFileFactory;
 	_TheFileFactory = &factory_list;
 	_TheWritingFileFactory = &root_factory;
+	HostSharedFiles::Start(roots);
 
 	bool passed = always2_factory.Is_Valid() && always_dbs_factory.Is_Valid() &&
 		always_factory.Is_Valid() && (tt_world || level_factory->Is_Valid());
@@ -1732,7 +2068,8 @@ int main(int argc, char **argv)
 	bool combat_initialized = false;
 	bool radar_initialized = false;
 		bool stylemgr_initialized = false;
-		const bool session_ui = skirmish_smoke || remote_smoke || campaign_restart || campaign_handoff || campaign_finale;
+		const bool session_ui = campaign_pilot || skirmish_smoke || remote_smoke || campaign_restart || campaign_handoff || campaign_finale ||
+			(campaign_resume && ::getenv("RENEGADE_HOST_MISSION_DIALOG_CONTROLS") != NULL);
 		const bool was_exclusive = ConsoleBox.Is_Exclusive();
 		MenuGameModeClass2 multiplayer_menu;
 		bool translatedb_initialized = false;
@@ -1782,7 +2119,7 @@ int main(int argc, char **argv)
 		const bool run_rooftop = rooftop && (rooftop_reload || cycle == 1);
 		const bool save_rooftop = rooftop_reload && cycle == 1;
 		const bool run_pen = pen && (cycle == 1 || !pen_handoff);
-		const bool observe_campaign = run_pen || run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
+		const bool observe_campaign = campaign_pilot || run_pen || run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -1804,7 +2141,7 @@ int main(int argc, char **argv)
 				Print("zero_length_original_path_completes", zero_path_valid);
 				if (!zero_path_valid) { passed = false; break; }
 			}
-			asset_manager = new WW3DAssetManager;
+			asset_manager = new A35RecordingAssetManager;
 			asset_manager->Set_WW3D_Load_On_Demand(true);
 			// Mirror the Vita startup before any level or aggregate is loaded.
 			asset_manager->Register_Prototype_Loader(&_ParticleEmitterLoader);
@@ -1827,6 +2164,12 @@ int main(int argc, char **argv)
 			// Match interactive Vita initialization. Lite mode omits DAZZLE.INI
 			// and turns authored vehicle lights into missing HLOD children.
 			ww3d_initialized = WW3D::Init(NULL, NULL, false) == WW3D_ERROR_OK;
+			WW3D::Enable_Static_Sort_Lists(true); // as Game_Init and the console runtime do
+			// The console's light map mode; the variable takes the digit of its file.
+			const char *light_maps = getenv("A31_HOST_LIGHT_MAPS");
+			const std::string light_map_flag = std::string("RVLM1 ") + (light_maps != nullptr ? light_maps : "") + "\n";
+			WW3D::Set_Prelit_Mode(static_cast<WW3D::PrelitModeEnum>(
+				Renegade_Light_Map_Mode_Parse(light_map_flag.data(), light_map_flag.size())));
 			if (!ww3d_initialized) { passed = false; break; }
 #if defined(RENEGADE_ORIGINAL_SORTING) && defined(RENEGADE_HOST_ABI_TEST)
 			const bool sorting_ready = Check_Original_Sorting_Renderer();
@@ -1950,10 +2293,10 @@ int main(int argc, char **argv)
 			// half of the handoff proof has already crossed that boundary through
 			// the original M01 End_Game, so do not run the unrelated new-campaign
 			// frontend probe over the inventory under test.
-			const bool campaign_first_latch = campaign_handoff && cycle == 2U ?
+			const bool campaign_first_latch = handoff_arrival ?
 				true : Validate_Frontend_Campaign_First_Latch();
 			Print("frontend_campaign_first_latched", campaign_first_latch);
-			if (campaign_handoff && cycle == 2U)
+			if (handoff_arrival)
 				Print("campaign_handoff_new_campaign_reset_skipped", true);
 			if (!campaign_first_latch) { passed = false; break; }
 				unsigned main_menu_control_count = 0;
@@ -1981,6 +2324,12 @@ int main(int argc, char **argv)
 				Print_Number("frontend_controller_navigation_controls",
 					frontend_navigation_controls);
 				if (!frontend_controller_navigation) { passed = false; break; }
+				if (getenv("A31_HOST_MENU_POINTER") != NULL) {
+					Stage("menu_pointer");
+					const bool menu_pointer = Validate_Menu_Pointer();
+					Print("menu_pointer_original_dialogs", menu_pointer);
+					if (!menu_pointer) { passed = false; break; }
+				}
 				Stage("frontend_movie_provider_route");
 				unsigned frontend_movie_play_requests = 0;
 				unsigned frontend_movie_skip_requests = 0;
@@ -1997,11 +2346,11 @@ int main(int argc, char **argv)
 				if (!frontend_movie_route) { passed = false; break; }
 				Stage("frontend_tutorial_start_latch");
 				char frontend_tutorial_map[96] = {};
-				const bool frontend_tutorial_latch = campaign_handoff && cycle == 2U ?
+				const bool frontend_tutorial_latch = handoff_arrival ?
 					true : Validate_Frontend_Tutorial_Start_Latch(frontend_tutorial_map,
 						sizeof(frontend_tutorial_map));
 				Print("frontend_tutorial_start_latched", frontend_tutorial_latch);
-				if (campaign_handoff && cycle == 2U)
+				if (handoff_arrival)
 					Print("campaign_handoff_new_tutorial_reset_skipped", true);
 				Print_Text("frontend_tutorial_latched_map", frontend_tutorial_map);
 				if (!frontend_tutorial_latch) { passed = false; break; }
@@ -2030,14 +2379,15 @@ int main(int argc, char **argv)
 			if (PTheGameData == NULL) { passed = false; break; }
 			GameModeClass *combat_mode = GameModeManager::Find("Combat");
 			if (combat_mode == NULL) { passed = false; break; }
-			if ((campaign_resume || campaign_handoff || campaign_finale) && cycle == 1U) {
+			// The tutorial was already chosen in the original menu above.
+			if (((campaign_pilot && campaign_map) || campaign_resume || campaign_handoff || campaign_finale) && cycle == 1U) {
 				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto);
 				Print(campaign_handoff ? "campaign_handoff_level_selected" :
 					campaign_finale ? "campaign_finale_level_selected" :
 					"campaign_resume_level_selected", selected);
 				if (!selected) { passed = false; break; }
 			}
-			if (campaign_handoff && cycle == 2U) {
+			if (handoff_arrival) {
 				const bool restored = Load_Campaign_Handoff_State(handoff_state,
 					handoff_state_size, level_mix);
 				Print("campaign_handoff_state_restored", restored);
@@ -2220,7 +2570,7 @@ int main(int argc, char **argv)
 			if (level_ldd != NULL) {
 				factory_list.Return_File(level_ldd);
 			}
-			const char *checkpoint = run_rooftop && rooftop_archive ? "save\\m02route.sav" :
+			const char *checkpoint = pilot_save ? pilot_save : run_rooftop && rooftop_archive ? "save\\m02route.sav" :
 				m13_save_replay ? "save\\savegame05.sav" :
 				m01_save_replay ? "save\\savegame04.sav" : nullptr;
 			if (checkpoint) {
@@ -2237,11 +2587,12 @@ int main(int argc, char **argv)
 			}
 			Stage("combat_preload");
 			if (observe_campaign) A31_Interactive_Begin_Mission_Completion_Observation();
-			if (remote_smoke || practice_round || campaign_restart)
+			if (campaign_pilot || remote_smoke || practice_round || campaign_restart)
 				CombatGameModeClass::Vita_Begin_Level_Load(nullptr, remote_smoke);
 			CombatManager::Pre_Load_Level(false);
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
 			Stage("combat_load");
+			if (campaign_resume && cycle == 2U) g_damaged_save.Begin(resume_path);
 			CombatManager::Load_Level_Threaded(campaign_resume && cycle == 2U ? resume_path :
 				checkpoint ? checkpoint : level_mix, false);
 			while (!CombatManager::Is_Load_Level_Complete()) {
@@ -2291,9 +2642,10 @@ int main(int argc, char **argv)
 					(position - saved_position).Length2() < 0.0001f &&
 					saved_state.Matches(*restored);
 				Print("campaign_resume_loaded", loaded);
-				if (!loaded) { passed = false; level_loaded = true; break; }
+				// The player of a damaged save may be another one or missing; the game goes on, as on the console.
+				if (!loaded && !g_damaged_save.Is_Case()) { passed = false; level_loaded = true; break; }
 			}
-			if (remote_smoke || practice_round || campaign_restart) {
+			if (campaign_pilot || remote_smoke || practice_round || campaign_restart) {
 				CombatGameModeClass::Vita_Finalize_Loaded_Level(nullptr, remote_smoke);
 				radar_initialized = true;
 				if (combat_mode->Is_Suspended()) combat_mode->Resume();
@@ -2486,8 +2838,23 @@ int main(int argc, char **argv)
 				passed = false;
 				break;
 			}
+			const char *tutorial_probe = !strcmp(level_mix, "M00_Tutorial.mix") ? getenv("A31_HOST_TUTORIAL") : nullptr;
+			TutorialProbe tutorial;
+			if (tutorial_probe && (!TutorialProbe::Prepare(!strcmp(tutorial_probe, "prepared")) || !TutorialProbe::Tour()))
+				passed = false;
+			if (getenv("A31_HOST_PLAY_LOADS")) {
+				// What the console's loading screen prepares is no first use.
+				if (!tutorial_probe || !strcmp(tutorial_probe, "prepared")) Check_Level_First_Use(level_mix);
+				play_loads.Begin();
+			}
+			if (HostSharedFiles::Wanted()) {
+				if (!HostSharedFiles::Prepare(level_mix, root_factory)) passed = false;
+				const A35KeepGameRandom keep_random;	// this check is not part of the game
+				Check_Level_First_Use(level_mix);
+			}
+			if (getenv("A31_HOST_FIRST_USE") && !Prepare_First_Use_List(level_mix, roots.user)) passed = false;
 			Print("original_god_created_commando", CombatManager::Get_The_Star() != NULL);
-			if (campaign_handoff && cycle == 2U) {
+			if (handoff_arrival) {
 				SoldierGameObj *star = CombatManager::Get_The_Star();
 				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
 				DefenseObjectClass *defense = star != NULL ?
@@ -2553,6 +2920,336 @@ int main(int argc, char **argv)
 					Print("campaign_handoff_m08_authored_inventory_reset", weapons_match);
 				Print("campaign_handoff_inventory_restored", inventory_restored);
 				if (!inventory_restored) { passed = false; break; }
+			}
+			if (const char *corpus = getenv("A31_HOST_ASSET_CORPUS")) {
+				passed = AssetCorpusProbe::Run(corpus);
+				break;
+			}
+			if (const char *repeat = getenv("A31_HOST_EXPLOSION_REPEAT")) {
+				passed = ExplosionRepeatProbe::Run(static_cast<unsigned>(atoi(repeat)),
+					HostReplayFrameMilliseconds);
+				break;
+			}
+			// The original end of the campaign after M11: score, finale and main menu.
+			const auto finish_campaign = [&]() -> bool {
+				Stage("campaign_original_m11_finale");
+				MovieGameModeClass movie_mode;
+				ScoreScreenGameModeClass score_mode;
+				GameModeManager::Add(&movie_mode);
+				GameModeManager::Add(&score_mode);
+				const bool main_menu_clear = MainMenuDialogClass::Get_Instance() == NULL;
+				A4_Frontend_Reset_Trace();
+				A4_Frontend_Begin_Menu_Loop();
+				CombatManager::Request_Autosave(false);
+				const bool saved_fixed_clock = HostFixedSimulationClock;
+				HostFixedSimulationClock = false;
+
+				// M11 first advances through the original Score owner. Exercise the
+				// same dialog close and movie-completion callbacks as real input rather
+				// than stepping the campaign catalog directly from the harness.
+				CampaignManager::Continue();
+				const bool original_end_game = combat_mode->Is_Inactive();
+				campaign_handoff_end_game_consumed = original_end_game;
+				GameModeManager::Think();
+				DialogBaseClass *score_dialog = DialogMgrClass::Get_Active_Dialog();
+				const bool score_dialog_active = score_mode.Is_Active() &&
+					score_dialog != NULL && score_dialog->Get_Dlg_ID() == IDD_SCORE_SCREEN;
+				const A4FrontendTrace score_trace = A4_Frontend_Get_Trace();
+				const bool score_boundary = original_end_game && score_dialog_active &&
+					movie_mode.Is_Inactive() && score_trace.movie_play_requests == 0U &&
+					!score_trace.tutorial_start_latched &&
+					!CombatManager::Is_Autosave_Requested();
+				Print("campaign_finale_original_end_game", original_end_game);
+				Print("campaign_finale_score_dialog", score_dialog_active);
+				Print("campaign_finale_score_boundary", score_boundary);
+
+				bool movie_boundary = false;
+				if (score_boundary) {
+					score_dialog->Add_Ref();
+					static_cast<ScoreScreenDialogClass *>(score_dialog)->End_Dialog();
+					score_dialog->Release_Ref();
+					GameModeManager::Think();
+					const A4FrontendTrace movie_trace = A4_Frontend_Get_Trace();
+					const bool movie_playback_pending = movie_mode.Is_Active() &&
+						movie_trace.movie_skip_requests == 0U;
+					const bool movie_fail_closed = movie_mode.Is_Inactive() &&
+						movie_trace.movie_skip_requests == 1U &&
+						MainMenuDialogClass::Get_Instance() != NULL;
+					movie_boundary = score_mode.Is_Inactive() &&
+						movie_trace.movie_play_requests == 1U &&
+						!stricmp(movie_trace.last_movie, "Data\\Movies\\R_Finale.bik") &&
+						(movie_playback_pending || movie_fail_closed) &&
+						!movie_trace.tutorial_start_latched &&
+						!CombatManager::Is_Autosave_Requested();
+					Print_Text("campaign_finale_movie", movie_trace.last_movie);
+					Print_Number("campaign_finale_movie_skip_requests",
+						movie_trace.movie_skip_requests);
+					Print("campaign_finale_movie_playback_pending", movie_playback_pending);
+					Print("campaign_finale_movie_fail_closed", movie_fail_closed);
+					Print("campaign_finale_movie_boundary", movie_boundary);
+				}
+
+				if (movie_boundary && movie_mode.Is_Active()) {
+					movie_mode.Movie_Done();
+					GameModeManager::Think();
+				}
+				HostFixedSimulationClock = saved_fixed_clock;
+				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+				char nonexistent_next[96] = {};
+				unsigned char terminal_state[64] = {};
+				unsigned char reset_state[64] = {};
+				unsigned terminal_size = 0U;
+				unsigned reset_size = 0U;
+				const bool terminal_saved = Save_Campaign_Handoff_State(terminal_state,
+					sizeof(terminal_state), terminal_size);
+				CampaignManager::Reset();
+				const bool reset_saved = Save_Campaign_Handoff_State(reset_state,
+					sizeof(reset_state), reset_size);
+				const bool terminal_state_is_reset = terminal_saved && reset_saved &&
+					terminal_size == reset_size &&
+					!memcmp(terminal_state, reset_state, terminal_size);
+				GameModeClass *menu_mode = GameModeManager::Find("Menu");
+				const bool terminal_menu = main_menu_clear && movie_boundary &&
+					MainMenuDialogClass::Get_Instance() != NULL &&
+					DialogMgrClass::Get_Dialog_Count() > 0 &&
+					menu_mode != NULL && !menu_mode->Is_Inactive() &&
+					movie_mode.Is_Inactive() && score_mode.Is_Inactive() &&
+					!trace.tutorial_start_latched &&
+					!CampaignManager::Current_Level_Matches_Archive("M11.mix") &&
+					!Find_Next_Campaign_Level("M11.mix", nonexistent_next,
+						sizeof(nonexistent_next)) &&
+					terminal_state_is_reset &&
+					!CombatManager::Is_Autosave_Requested();
+				Print_Number("campaign_finale_terminal_state_bytes", terminal_size);
+				Print("campaign_finale_terminal_state_reset", terminal_state_is_reset);
+				Print("campaign_finale_main_menu", terminal_menu);
+				ScoreScreenDialogClass::Set_Forced_Teardown(true);
+				DialogMgrClass::Flush_Dialogs();
+				ScoreScreenDialogClass::Set_Forced_Teardown(false);
+				movie_mode.Deactivate();
+				score_mode.Deactivate();
+				GameModeManager::Safely_Deactivate();
+				GameModeManager::Remove(&score_mode);
+				GameModeManager::Remove(&movie_mode);
+				A4_Frontend_End_Menu_Loop();
+				return terminal_menu;
+			};
+			// Original End_Game, score, movie and next level latch.
+			const auto hand_off_mission = [&]() -> bool {
+				Stage("campaign_original_score_movie_level_handoff");
+				SoldierGameObj *star = CombatManager::Get_The_Star();
+				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
+				DefenseObjectClass *defense = star != NULL ?
+					star->Get_Defense_Object() : NULL;
+				WeaponClass *sentinel = !live_handoff && bag != NULL ?
+					bag->Add_Weapon("Weapon_AutoRifle_Player", 73, true) : NULL;
+				if (live_handoff && defense) {
+					handoff_health = defense->Get_Health();
+					handoff_shield = defense->Get_Shield_Strength();
+				} else if (defense != NULL) {
+					handoff_health = 137.0f;
+					handoff_shield = 119.0f;
+					defense->Set_Health_Max(handoff_health);
+					defense->Set_Health(handoff_health);
+					defense->Set_Shield_Strength_Max(handoff_shield);
+					defense->Set_Shield_Strength(handoff_shield);
+				}
+				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
+					sentinel && sentinel->Does_Weapon_Exist());
+				Print(m10_base ? "m10_live_inventory_ready" : mobius ? "m09_live_inventory_ready" : raveshaw ? "m08_live_inventory_ready" : evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
+					"campaign_handoff_sentinel_ready", sentinel_ready);
+				if (!sentinel_ready) return false;
+				handoff_weapons.clear();
+				for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {
+					WeaponClass *weapon = bag->Peek_Weapon(i);
+					if (weapon == NULL || weapon->Get_Definition() == NULL) {
+						return false;
+					}
+					if (!weapon->Does_Weapon_Exist()) continue;
+					handoff_weapons.push_back({weapon->Get_ID(),
+						weapon->Get_Total_Rounds(), true,
+						weapon->Get_Definition()->Get_Name()});
+				}
+				Print_Number("campaign_handoff_weapons_stored",
+					static_cast<unsigned>(handoff_weapons.size()));
+				char expected_next[96] = {};
+				if (handoff_weapons.empty() || !Find_Next_Campaign_Level(level_mix, expected_next,
+						sizeof(expected_next))) return false;
+
+				MovieGameModeClass movie_mode;
+				ScoreScreenGameModeClass score_mode;
+				GameModeManager::Add(&movie_mode);
+				GameModeManager::Add(&score_mode);
+				A4_Frontend_Reset_Trace();
+				A4_Frontend_Begin_Menu_Loop();
+				CombatManager::Request_Autosave(false);
+				bool original_end_game = false;
+				unsigned directives = 0U;
+				// End_Game drains the original audio provider against elapsed wall
+				// time. A frame-stepped clock cannot advance inside that synchronous
+				// owner, so use the normal host clock only for the intermission.
+				const bool saved_fixed_clock = HostFixedSimulationClock;
+				HostFixedSimulationClock = false;
+				while (directives++ < static_cast<unsigned>(CampaignFlowDescriptions.Count())) {
+					CampaignManager::Continue();
+					if (directives == 1U) {
+						original_end_game = combat_mode->Is_Inactive();
+						campaign_handoff_end_game_consumed = original_end_game;
+						// The host Combat registry entry is deliberately inert. Original
+						// End_Game owns session/player cleanup here, while the direct
+						// harness still owns the scene and radar it loaded below that mode.
+						const int stale = SpawnManager::Get_Spawner_List().Count();
+						Print("campaign_handoff_original_end_game", original_end_game);
+						Print_Number("campaign_handoff_host_spawners_before_unload", stale);
+						if (!original_end_game) break;
+					}
+					if (A4_Frontend_Get_Trace().tutorial_start_latched) break;
+				}
+				HostFixedSimulationClock = saved_fixed_clock;
+				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
+				const bool source_latched = original_end_game &&
+					trace.tutorial_start_latched && trace.campaign_level_start &&
+					!stricmp(trace.tutorial_map, expected_next) &&
+					CampaignManager::Current_Level_Matches_Archive(expected_next) &&
+					CombatManager::Is_Autosave_Requested();
+				if (source_latched) {
+					strncpy(handoff_next_archive, trace.tutorial_map,
+						sizeof(handoff_next_archive) - 1U);
+					handoff_next_archive[sizeof(handoff_next_archive) - 1U] = '\0';
+				}
+				const bool state_saved = source_latched &&
+					Save_Campaign_Handoff_State(handoff_state,
+						sizeof(handoff_state), handoff_state_size);
+				Print_Number("campaign_handoff_directives", directives);
+				Print_Text("campaign_handoff_next_archive", trace.tutorial_map);
+				Print("campaign_handoff_source_latched", source_latched);
+				Print_Number("campaign_handoff_state_bytes", handoff_state_size);
+				Print("campaign_handoff_state_saved", state_saved);
+				DialogMgrClass::Flush_Dialogs();
+				movie_mode.Deactivate();
+				score_mode.Deactivate();
+				GameModeManager::Safely_Deactivate();
+				GameModeManager::Remove(&score_mode);
+				GameModeManager::Remove(&movie_mode);
+				A4_Frontend_End_Menu_Loop();
+				return state_saved;
+			};
+			if (campaign_pilot) {
+				Stage("campaign_pilot");
+				if (getenv("A31_HOST_PILOT_SURVEY")) Campaign_Pilot_Survey();
+				if (const char *points = getenv("A31_HOST_PILOT_PATHS")) Campaign_Pilot_Survey_Paths(points);
+				if (const char *area = getenv("A31_HOST_PILOT_FLOORS")) Campaign_Pilot_Survey_Floors(area);
+				const char *limit = getenv("A31_HOST_PILOT_SECONDS");
+				const unsigned last = (limit ? unsigned(atoi(limit)) : 3600U) * 1000U / HostReplayFrameMilliseconds;
+				std::string route_path = pilot_route;
+				if (cycle > 1U) route_path = route_path.substr(0, route_path.find_last_of('/') + 1) +
+					std::string(level_mix, 3) + ".route";
+				std::ifstream route_file(route_path);
+				const std::string route((std::istreambuf_iterator<char>(route_file)), std::istreambuf_iterator<char>());
+				const char *ending = "time_limit";
+				const bool assisted = getenv("A31_HOST_PILOT_ASSIST") != NULL;
+				passed = Campaign_Pilot_Start(route.c_str(), level_mix, assisted);
+				Print("campaign_pilot_route_loaded", passed);
+				const char *restarts = getenv("A31_HOST_PILOT_RESTARTS");
+				unsigned lives = restarts ? unsigned(atoi(restarts)) : 0U;
+				unsigned deaths = 0U;
+				// "first,count": only these frames are counted, then the run ends.
+				HostFrameCounters counters;
+				unsigned count_first = 0U, count_frames = 0U;
+				if (const char *window = getenv("A31_HOST_COUNT_FRAMES")) {
+					if (sscanf(window, "%u,%u", &count_first, &count_frames) != 2) passed = false;
+				}
+				// "16,50,33": these steps in turn instead of one, as on the console.
+				std::vector<unsigned> steps;
+				if (const char *list = getenv("A31_HOST_PILOT_STEPS")) {
+					for (const char *at = list; *at; at += strcspn(at, ","), at += *at == ',') {
+						steps.push_back(unsigned(strtoul(at, NULL, 10)));
+						if (steps.back() < 1U || steps.back() > 200U) passed = false;
+					}
+				}
+				// Another place in the free random numbers, as after a longer or shorter time in the menus.
+				if (const char *drawn = getenv("A31_HOST_RANDOM_START"))
+					for (int left = atoi(drawn); left > 0; --left) FreeRandom.Get_Int();
+				const char *slide_watch = getenv("A31_HOST_SLIDE_WATCH");
+				if (const char *trace = getenv("A31_HOST_SLIDE_TRACE")) Soldier_Slide_Watch_Trace(atoi(trace));
+				unsigned game_milliseconds = 0U;
+				for (unsigned frame = 0; passed && frame < last; ++frame) {
+					if (!steps.empty()) {
+						HostReplayFrameMilliseconds = steps[frame % steps.size()];
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+						audio_mix.assign(HostReplayFrameMilliseconds * 48U * 2U, 0);
+#endif
+					}
+					game_milliseconds += HostReplayFrameMilliseconds;
+					HostSharedFiles::Playing(true, frame);
+					if (frame == 0U) MemoryGrowthProbe::Report("mission_start", cycle, frame);
+					MemoryGrowthProbe::Watch(frame, 1000U / HostReplayFrameMilliseconds);
+					MemoryGrowthProbe::In_Play(cycle, frame);
+					if (count_frames && frame == count_first) {
+						counters.Start();
+					} else if (count_frames && frame == count_first + count_frames) {
+						counters.Stop(count_frames);
+						ending = "frames_counted";
+						break;
+					}
+					if (frame % 8U == 0U) Campaign_Pilot_Watch_Deaths();
+					if (const char *shadows = getenv("A31_HOST_SHADOW_WATCH")) Watch_Campaign_Shadows(shadows, frame);
+					if (const char *walk = getenv("A31_HOST_PILOT_WALK")) Campaign_Pilot_Survey_Walk(walk, frame * HostReplayFrameMilliseconds);
+					if (const char *walker = getenv("A31_HOST_PILOT_WALKERS")) Campaign_Pilot_Watch_Walkers(walker, frame * HostReplayFrameMilliseconds);
+					if (Campaign_Pilot_Frame() == PILOT_BLOCKED) { ending = "blocked"; break; }
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+					HostAudioClockMilliseconds += HostReplayFrameMilliseconds;
+#endif
+					WW3D::Sync(game_milliseconds);
+					A31_Interactive_Run_Simulation_Frame();
+					if (slide_watch) Soldier_Slide_Watch_Frame(slide_watch[0] == '2');
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+					audio.On_Frame_Update(HostReplayFrameMilliseconds);
+					for (size_t offset = 0; offset < audio_mix.size() / 2U; ) {
+						const size_t frames = std::min<size_t>(1024U, audio_mix.size() / 2U - offset);
+						if (!Renegade_Miles_Mix_For_Test(audio_mix.data() + offset * 2U, frames)) passed = false;
+						offset += frames;
+					}
+#endif
+					const A31InteractiveRenderTrace drawn = A31_Interactive_Run_Render_Frame();
+					if (!drawn.end_render_completed || !drawn.post_render_completed) passed = false;
+					const A31MissionCompletionState state = A31_Interactive_Get_Mission_Completion_State();
+					const bool failed = state.completion_observed && !state.mission_succeeded;
+					if ((state.star_killed_observed || failed) && ++deaths <= lives) {
+						HostSharedFiles::Playing(false);
+						Campaign_Pilot_Stop(failed ? "restart_failed_mission" : "restart");
+						passed = Restart_Mission_After_Death(combat_mode, level_mix, failed) &&
+							Campaign_Pilot_Start(route.c_str(), level_mix, assisted);
+						Print("campaign_pilot_restarted", passed);
+						continue;
+					}
+					if (state.completion_observed || state.star_killed_observed) {
+						ending = state.completion_observed && state.mission_succeeded ? "mission_won" :
+							state.star_killed_observed ? "star_killed" : "mission_failed";
+						break;
+					}
+					if (frame % 256U == 0U) fflush(stdout);
+				}
+				HostSharedFiles::Playing(false);
+				if (!passed) ending = "engine_stopped";
+				Campaign_Pilot_Stop(ending);
+				if (slide_watch) Soldier_Slide_Watch_End();
+				if (const char *folder = getenv("A31_HOST_PROFILE_FOLDER"))
+					Print_Number("compiler_profile_units", Renegade_Write_Compiler_Profile(folder, "profile.bin"));
+				MemoryGrowthProbe::Report_Highest(cycle);
+				Print_Number("campaign_pilot_deaths", deaths);
+				passed = passed && !strcmp(ending, "mission_won");
+				Print("campaign_pilot_mission_won", passed);
+				if (passed && !stricmp(level_mix, "M11.mix")) {
+					passed = finish_campaign();
+					Print("campaign_pilot_campaign_finished", passed);
+					break;
+				}
+				if (passed && cycle < pilot_mission_count) {
+					passed = hand_off_mission();
+					Print("campaign_pilot_handed_off", passed);
+				}
+				break;
 			}
 			if (getenv("A31_HOST_INVENTORY_PROBE")) {
 				passed = Probe_Campaign_Inventory(CombatManager::Get_The_Star());
@@ -2647,6 +3344,75 @@ int main(int argc, char **argv)
 				passed = false;
 				break;
 			}
+			if (getenv("A31_HOST_HUD_PICTURES") && !Check_Hud_Pictures(level_mix)) passed = false;
+			const char *foresight_megabytes = getenv("A31_HOST_SOUND_AHEAD");
+			if (foresight_megabytes) {
+				auto &foresight = audio_factory.foresight;
+				foresight.Clear();
+				foresight.ahead.Set_Budget(size_t(atoi(foresight_megabytes)) << 20);
+				if (const char *decoded = getenv("A31_HOST_DECODED_SOUNDS"))
+					Renegade_Miles_Begin_Pcm_Cache(size_t(atoi(decoded)) << 20);
+				DynamicVectorClass<StringClass> members;
+				if (level_factory && level_factory->Build_Filename_List(members)) for (int i = 0; i < members.Count(); ++i) {
+					const char *member = members[i];
+					if (strlen(member) < 4 || stricmp(member + strlen(member) - 4, ".txt")) continue;
+					FileClass *file = level_factory->Get_File(member);
+					if (!file) continue;
+					std::string text;
+					if (file->Open() && file->Size() > 0) {
+						text.resize(file->Size());
+						if (file->Read(&text[0], int(text.size())) != int(text.size())) text.clear();
+						file->Close();
+					}
+					level_factory->Return_File(file);
+					foresight.plan.Add_Script(text);
+				}
+				foresight.plan.Set_Mission(level_mix);
+				if (tutorial_probe) For_Each_Tutorial_Preset([&foresight](int id) { foresight.plan.Add_Object(id); });
+				if (getenv("A31_HOST_FIRST_USE")) A35FirstUseRecorder::Get().For_Each_Sound(
+					[&foresight](const char *name) { foresight.plan.Add_Noted(name); });
+				foresight.Begin_Level(factory_list);
+				if (getenv("A31_HOST_SOUND_PLAN")) for (const auto &sound : foresight.plan.Sounds()) {
+					FileClass *file = factory_list.Get_File(sound.name.c_str());
+					const int size = file && file->Is_Available() && file->Open(FileClass::READ) ? file->Size() : -1;
+					if (file) { if (size >= 0) file->Close(); factory_list.Return_File(file); }
+					printf("a31.sound_plan group=%s positional=%d bytes=%d name=%s\n",
+						A35LevelSoundPlan::Group_Name(sound.group), sound.positional, size, sound.name.c_str());
+				}
+				const unsigned ready = foresight.Prepare(factory_list, [] { return true; });
+				printf("a31.sound_ahead cycle=%u planned=%u ready=%u bytes=%zu\n", cycle,
+					foresight.ahead.Stats().planned, ready, foresight.ahead.Stats().bytes);
+			}
+			// 1 prepares the first audio update as the console does, 0 only counts.
+			if (const char *start_sounds = getenv("A31_HOST_START_SOUNDS")) {
+				Vector3 position(0.0f, 0.0f, 0.0f);
+				SoldierGameObj *star = CombatManager::Get_The_Star();
+				if (star) star->Get_Position(&position);
+				A35StartSounds sounds;
+				if (atoi(start_sounds)) {
+					A35_Release_Previous_Level_Sounds();
+					if (star) sounds = A35_Prepare_Start_Sounds(position);
+				}
+				printf("a31.start_sounds cycle=%u star=%d audible=%u decoded=%u present=%u left=%u bytes=%zu\n", cycle,
+					star != nullptr, sounds.audible, sounds.decoded, sounds.present, sounds.left, sounds.retained_bytes);
+			}
+			// The sounds of the level arrive as on the console.
+			if (const char *index = getenv("A31_HOST_SOUND_ARRIVE")) {
+				Renegade_Sound_Index_Open(index);
+				Renegade_Sound_Index_Add_Archive(Renegade_Resolve_Path(roots, kAlwaysArchive, RENEGADE_PATH_READ).physical);
+				Renegade_Sound_Index_Add_Archive(Renegade_Resolve_Path(roots, level_archive, RENEGADE_PATH_READ).physical);
+				RenegadeSoundArrivalStats known;
+				do {
+					usleep(2000);
+					Renegade_Sound_Arrivals_Get_Stats(&known);
+				} while (known.index_scanning);
+				printf("a31.sound_index cycle=%u entries=%u archives=%u bytes=%u\n", cycle,
+					known.index_entries, known.index_archives, known.index_bytes);
+				Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_ARRIVE);
+			}
+			audio_factory.playing = true;
+			audio_factory.archive_waves = 0;
+			audio_factory.opened = 0;
 			const char *wave_order = getenv("A31_HOST_WAVE_FIRST_USE");
 			if (getenv("A31_HOST_VEHICLE_WAVES") && !stricmp(level_mix, "M03.mix")) {
 				auto &waves = audio_factory.vehicles;
@@ -2806,7 +3572,7 @@ int main(int argc, char **argv)
 				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
-				m01_intro_smoke ? 1800U : 120U;
+				m01_intro_smoke ? 1800U : campaign_restart ? MemoryGrowthProbe::Frames() : 120U;
 			/* Make each cycle's first-frame geometry a per-cycle measurement,
 			** matching the Vita adapter's reset immediately before its loop. */
 			RenegadeVitaRenderer::Reset_Statistics();
@@ -2845,8 +3611,39 @@ int main(int argc, char **argv)
 			M07ResistanceProbe fighters{HostReplayFrameMilliseconds, resistance};
 			if (resistance) target_frames = fighters.Frames(cycle);
 			if (area) target_frames = secure.Frames(cycle);
+			// Save at another moment, such as inside a cinematic or conversation.
+			if (const char *frame = getenv("A31_HOST_SAVE_FRAME"); frame && campaign_resume && cycle == 1U)
+				target_frames = strtoul(frame, nullptr, 10);
+			if (tutorial_probe) target_frames = tutorial.Frames();
+			target_frames = g_damaged_save.Frames_To_Play(target_frames);
 			for (; complete_frames < target_frames; ++complete_frames) {
+				MemoryGrowthProbe::In_Play(cycle, complete_frames);
+				A35FirstUseRecorder::Get().Playing(true);
+				HostSharedFiles::Playing(true, complete_frames);
+				if (tutorial_probe) tutorial.Step(complete_frames);
+				if (complete_frames == 60U && getenv("A31_HOST_DRAW_ORDER"))
+					Report_Campaign_Draw_Order(level_mix, atoi(getenv("A31_HOST_DRAW_ORDER")), getenv("A31_HOST_DRAW_TARGET"));
+				if (complete_frames == 60U && getenv("A31_HOST_LIGHT_MAP_ALPHA")) Report_Light_Map_Alpha(level_mix);
+				if (complete_frames == 60U && getenv("A31_HOST_EFFECTS")) Report_Campaign_Effects(level_mix);
+				if (complete_frames == 60U && getenv("A31_HOST_HUD_PICTURES")) {
+					// Which files does the first rain ask for on the game thread?
+					WeatherMgrClass::Set_Wind(60.0f, 3.0f, 0.5f, 0.0f);
+					WeatherMgrClass::Set_Precipitation(WeatherMgrClass::PRECIPITATION_RAIN, 0.75f, 0.0f);
+					BackgroundMgrClass::Set_Lightning(1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
+				}
+				if (complete_frames == 60U && getenv("A31_HOST_SHADOWS")) Report_Campaign_Shadows(level_mix);
+				if (complete_frames == 60U && getenv("A31_HOST_LODS")) Report_LOD_Census(getenv("A31_HOST_LODS"));
 				damage_probe.frame = complete_frames + 1U;
+				if (signal_mode && !signals.Step(cycle, complete_frames, target_frames)) {
+					passed = false;
+					break;
+				}
+				if (const char *type = getenv("A31_HOST_SAVE_VEHICLE"); type && campaign_resume &&
+						!CampaignResumeProbe::Vehicle_Step(type, cycle, complete_frames, target_frames)) {
+					Print_Number("save_vehicle_failure_frame", complete_frames);
+					passed = false;
+					break;
+				}
 				if (area && !secure.Step(rooftop_probe, cycle, complete_frames)) {
 					Print_Number("m02_secure_failure_frame", complete_frames);
 					passed = false;
@@ -3062,7 +3859,8 @@ int main(int argc, char **argv)
 					Print("campaign_autosave_written", passed);
 					if (!passed) break;
 				}
-				if (campaign_restart && complete_frames == 59U) {
+				if (campaign_restart && MemoryGrowthProbe::Due(complete_frames)) {
+					MemoryGrowthProbe::Report("before_restart", cycle, complete_frames);
 					// Drive the death notification without relying on enemy timing.
 					SoldierGameObj *star = CombatManager::Get_The_Star();
 					if (!star) { passed = false; break; }
@@ -3094,6 +3892,7 @@ int main(int argc, char **argv)
 					if (!restarted) { passed = false; break; }
 				}
 				if (campaign_resume) {
+					if (g_damaged_save.Seen_Enough(complete_frames)) break;
 					if (trace_m03) {
 						unsigned state = 0;
 						for (int i = 0; i < ConversationMgrClass::Get_Active_Conversation_Count(); ++i) {
@@ -3256,7 +4055,17 @@ int main(int argc, char **argv)
 					if (!session_valid) { passed = false; break; }
 				}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+				RenegadeMilesRuntimeStats before_update = {};
+				const bool first_update = complete_frames == 0U && getenv("A31_HOST_START_SOUNDS");
+				if (first_update) Renegade_Miles_Get_Runtime_Stats(&before_update);
 				audio.On_Frame_Update(HostReplayFrameMilliseconds);
+				if (first_update) {
+					RenegadeMilesRuntimeStats after_update = {};
+					Renegade_Miles_Get_Runtime_Stats(&after_update);
+					printf("a31.first_audio_update cycle=%u decodes=%u\n", cycle,
+						after_update.pcm_decodes - before_update.pcm_decodes);
+				}
+				if (getenv("A31_HOST_SOUND_AHEAD")) audio_factory.foresight.Frame(factory_list);
 				bool mixed = true;
 				// Match the provider's bounded output blocks, including long replay steps.
 				for (size_t offset = 0; offset < audio_mix.size() / 2U; ) {
@@ -3445,7 +4254,10 @@ int main(int argc, char **argv)
 				Print("m03_both_arrivals", arrival_route == 3);
 				passed = passed && arrival_route == 3;
 			}
-			if (campaign_restart) passed = passed && restarted && combat_mode->Is_Active();
+			if (campaign_restart) {
+				MemoryGrowthProbe::Report("after_restarts", cycle, complete_frames);
+				passed = passed && restarted && combat_mode->Is_Active();
+			}
 			if (skirmish_smoke) {
 				int soldiers = 0;
 				int controllers = 0;
@@ -3544,216 +4356,24 @@ int main(int argc, char **argv)
 				CombatManager::Get_Camera() != NULL &&
 				campaign_player_outcome_valid;
 			if (run_pen) passed = detention.Check(save_pen) && passed;
+			if (signal_mode && cycle == 1U) signals.Before_Save();
+			if (signal_mode && cycle == 2U) passed = signals.Passed() && passed;
 			if (passed && campaign_resume && !campaign_auto && cycle == 1U) {
 				passed = (!mess || mess_probe.Checkpoint()) && save_checkpoint();
+				if (passed && ::getenv("RENEGADE_HOST_MISSION_DIALOG_CONTROLS") != NULL) {
+					HostFixedSimulationClock = false;
+					passed = Host_Validate_Mission_Dialog_Controls();
+					HostFixedSimulationClock = true;
+				}
 				Print("campaign_resume_written", passed);
 			}
 			if (run_rooftop) passed = (save_rooftop ? rooftop_probe.At_Checkpoint() : rooftop_probe.Passed()) && passed;
 			if (passed && campaign_handoff && cycle == 1U) {
-				Stage("campaign_original_score_movie_level_handoff");
-				SoldierGameObj *star = CombatManager::Get_The_Star();
-				WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
-				DefenseObjectClass *defense = star != NULL ?
-					star->Get_Defense_Object() : NULL;
-				WeaponClass *sentinel = !live_handoff && bag != NULL ?
-					bag->Add_Weapon("Weapon_AutoRifle_Player", 73, true) : NULL;
-				if (live_handoff && defense) {
-					handoff_health = defense->Get_Health();
-					handoff_shield = defense->Get_Shield_Strength();
-				} else if (defense != NULL) {
-					handoff_health = 137.0f;
-					handoff_shield = 119.0f;
-					defense->Set_Health_Max(handoff_health);
-					defense->Set_Health(handoff_health);
-					defense->Set_Shield_Strength_Max(handoff_shield);
-					defense->Set_Shield_Strength(handoff_shield);
-				}
-				const bool sentinel_ready = defense && (live_handoff ? bag && handoff_health > 0 :
-					sentinel && sentinel->Does_Weapon_Exist());
-				Print(m10_base ? "m10_live_inventory_ready" : mobius ? "m09_live_inventory_ready" : raveshaw ? "m08_live_inventory_ready" : evac ? "m07_live_inventory_ready" : chateau ? "m06_live_inventory_ready" : town ? "m05_live_inventory_ready" : rescue_handoff ? "m04_live_inventory_ready" :
-					"campaign_handoff_sentinel_ready", sentinel_ready);
-				if (!sentinel_ready) { passed = false; break; }
-				handoff_weapons.clear();
-				for (int i = 1; bag != NULL && i < bag->Get_Count(); ++i) {
-					WeaponClass *weapon = bag->Peek_Weapon(i);
-					if (weapon == NULL || weapon->Get_Definition() == NULL) {
-						passed = false;
-						break;
-					}
-					if (!weapon->Does_Weapon_Exist()) continue;
-					handoff_weapons.push_back({weapon->Get_ID(),
-						weapon->Get_Total_Rounds(), true,
-						weapon->Get_Definition()->Get_Name()});
-				}
-				Print_Number("campaign_handoff_weapons_stored",
-					static_cast<unsigned>(handoff_weapons.size()));
-				char expected_next[96] = {};
-				passed = passed && !handoff_weapons.empty() &&
-					Find_Next_Campaign_Level(level_mix, expected_next,
-						sizeof(expected_next));
-				if (!passed) break;
-
-				MovieGameModeClass movie_mode;
-				ScoreScreenGameModeClass score_mode;
-				GameModeManager::Add(&movie_mode);
-				GameModeManager::Add(&score_mode);
-				A4_Frontend_Reset_Trace();
-				A4_Frontend_Begin_Menu_Loop();
-				CombatManager::Request_Autosave(false);
-				bool original_end_game = false;
-				unsigned directives = 0U;
-				// End_Game drains the original audio provider against elapsed wall
-				// time. A frame-stepped clock cannot advance inside that synchronous
-				// owner, so use the normal host clock only for the intermission.
-				const bool saved_fixed_clock = HostFixedSimulationClock;
-				HostFixedSimulationClock = false;
-				while (directives++ < static_cast<unsigned>(CampaignFlowDescriptions.Count())) {
-					CampaignManager::Continue();
-					if (directives == 1U) {
-						original_end_game = combat_mode->Is_Inactive();
-						campaign_handoff_end_game_consumed = original_end_game;
-						// The host Combat registry entry is deliberately inert. Original
-						// End_Game owns session/player cleanup here, while the direct
-						// harness still owns the scene and radar it loaded below that mode.
-						const int stale = SpawnManager::Get_Spawner_List().Count();
-						Print("campaign_handoff_original_end_game", original_end_game);
-						Print_Number("campaign_handoff_host_spawners_before_unload", stale);
-						if (!original_end_game) break;
-					}
-					if (A4_Frontend_Get_Trace().tutorial_start_latched) break;
-				}
-				HostFixedSimulationClock = saved_fixed_clock;
-				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
-				const bool source_latched = original_end_game &&
-					trace.tutorial_start_latched && trace.campaign_level_start &&
-					!stricmp(trace.tutorial_map, expected_next) &&
-					CampaignManager::Current_Level_Matches_Archive(expected_next) &&
-					CombatManager::Is_Autosave_Requested();
-				if (source_latched) {
-					strncpy(handoff_next_archive, trace.tutorial_map,
-						sizeof(handoff_next_archive) - 1U);
-					handoff_next_archive[sizeof(handoff_next_archive) - 1U] = '\0';
-				}
-				const bool state_saved = source_latched &&
-					Save_Campaign_Handoff_State(handoff_state,
-						sizeof(handoff_state), handoff_state_size);
-				Print_Number("campaign_handoff_directives", directives);
-				Print_Text("campaign_handoff_next_archive", trace.tutorial_map);
-				Print("campaign_handoff_source_latched", source_latched);
-				Print_Number("campaign_handoff_state_bytes", handoff_state_size);
-				Print("campaign_handoff_state_saved", state_saved);
-				DialogMgrClass::Flush_Dialogs();
-				movie_mode.Deactivate();
-				score_mode.Deactivate();
-				GameModeManager::Safely_Deactivate();
-				GameModeManager::Remove(&score_mode);
-				GameModeManager::Remove(&movie_mode);
-				A4_Frontend_End_Menu_Loop();
-				passed = state_saved;
+				passed = hand_off_mission();
 				if (!passed) break;
 			}
 			if (passed && campaign_finale && cycle == 1U) {
-				Stage("campaign_original_m11_finale");
-				MovieGameModeClass movie_mode;
-				ScoreScreenGameModeClass score_mode;
-				GameModeManager::Add(&movie_mode);
-				GameModeManager::Add(&score_mode);
-				const bool main_menu_clear = MainMenuDialogClass::Get_Instance() == NULL;
-				A4_Frontend_Reset_Trace();
-				A4_Frontend_Begin_Menu_Loop();
-				CombatManager::Request_Autosave(false);
-				const bool saved_fixed_clock = HostFixedSimulationClock;
-				HostFixedSimulationClock = false;
-
-				// M11 first advances through the original Score owner. Exercise the
-				// same dialog close and movie-completion callbacks as real input rather
-				// than stepping the campaign catalog directly from the harness.
-				CampaignManager::Continue();
-				const bool original_end_game = combat_mode->Is_Inactive();
-				campaign_handoff_end_game_consumed = original_end_game;
-				GameModeManager::Think();
-				DialogBaseClass *score_dialog = DialogMgrClass::Get_Active_Dialog();
-				const bool score_dialog_active = score_mode.Is_Active() &&
-					score_dialog != NULL && score_dialog->Get_Dlg_ID() == IDD_SCORE_SCREEN;
-				const A4FrontendTrace score_trace = A4_Frontend_Get_Trace();
-				const bool score_boundary = original_end_game && score_dialog_active &&
-					movie_mode.Is_Inactive() && score_trace.movie_play_requests == 0U &&
-					!score_trace.tutorial_start_latched &&
-					!CombatManager::Is_Autosave_Requested();
-				Print("campaign_finale_original_end_game", original_end_game);
-				Print("campaign_finale_score_dialog", score_dialog_active);
-				Print("campaign_finale_score_boundary", score_boundary);
-
-				bool movie_boundary = false;
-				if (score_boundary) {
-					score_dialog->Add_Ref();
-					static_cast<ScoreScreenDialogClass *>(score_dialog)->End_Dialog();
-					score_dialog->Release_Ref();
-					GameModeManager::Think();
-					const A4FrontendTrace movie_trace = A4_Frontend_Get_Trace();
-					const bool movie_playback_pending = movie_mode.Is_Active() &&
-						movie_trace.movie_skip_requests == 0U;
-					const bool movie_fail_closed = movie_mode.Is_Inactive() &&
-						movie_trace.movie_skip_requests == 1U &&
-						MainMenuDialogClass::Get_Instance() != NULL;
-					movie_boundary = score_mode.Is_Inactive() &&
-						movie_trace.movie_play_requests == 1U &&
-						!stricmp(movie_trace.last_movie, "Data\\Movies\\R_Finale.bik") &&
-						(movie_playback_pending || movie_fail_closed) &&
-						!movie_trace.tutorial_start_latched &&
-						!CombatManager::Is_Autosave_Requested();
-					Print_Text("campaign_finale_movie", movie_trace.last_movie);
-					Print_Number("campaign_finale_movie_skip_requests",
-						movie_trace.movie_skip_requests);
-					Print("campaign_finale_movie_playback_pending", movie_playback_pending);
-					Print("campaign_finale_movie_fail_closed", movie_fail_closed);
-					Print("campaign_finale_movie_boundary", movie_boundary);
-				}
-
-				if (movie_boundary && movie_mode.Is_Active()) {
-					movie_mode.Movie_Done();
-					GameModeManager::Think();
-				}
-				HostFixedSimulationClock = saved_fixed_clock;
-				const A4FrontendTrace trace = A4_Frontend_Get_Trace();
-				char nonexistent_next[96] = {};
-				unsigned char terminal_state[64] = {};
-				unsigned char reset_state[64] = {};
-				unsigned terminal_size = 0U;
-				unsigned reset_size = 0U;
-				const bool terminal_saved = Save_Campaign_Handoff_State(terminal_state,
-					sizeof(terminal_state), terminal_size);
-				CampaignManager::Reset();
-				const bool reset_saved = Save_Campaign_Handoff_State(reset_state,
-					sizeof(reset_state), reset_size);
-				const bool terminal_state_is_reset = terminal_saved && reset_saved &&
-					terminal_size == reset_size &&
-					!memcmp(terminal_state, reset_state, terminal_size);
-				GameModeClass *menu_mode = GameModeManager::Find("Menu");
-				const bool terminal_menu = main_menu_clear && movie_boundary &&
-					MainMenuDialogClass::Get_Instance() != NULL &&
-					DialogMgrClass::Get_Dialog_Count() > 0 &&
-					menu_mode != NULL && !menu_mode->Is_Inactive() &&
-					movie_mode.Is_Inactive() && score_mode.Is_Inactive() &&
-					!trace.tutorial_start_latched &&
-					!CampaignManager::Current_Level_Matches_Archive("M11.mix") &&
-					!Find_Next_Campaign_Level("M11.mix", nonexistent_next,
-						sizeof(nonexistent_next)) &&
-					terminal_state_is_reset &&
-					!CombatManager::Is_Autosave_Requested();
-				Print_Number("campaign_finale_terminal_state_bytes", terminal_size);
-				Print("campaign_finale_terminal_state_reset", terminal_state_is_reset);
-				Print("campaign_finale_main_menu", terminal_menu);
-				ScoreScreenDialogClass::Set_Forced_Teardown(true);
-				DialogMgrClass::Flush_Dialogs();
-				ScoreScreenDialogClass::Set_Forced_Teardown(false);
-				movie_mode.Deactivate();
-				score_mode.Deactivate();
-				GameModeManager::Safely_Deactivate();
-				GameModeManager::Remove(&score_mode);
-				GameModeManager::Remove(&movie_mode);
-				A4_Frontend_End_Menu_Loop();
-				passed = terminal_menu;
+				passed = finish_campaign();
 				if (!passed) break;
 			}
 			if (m13_intro_smoke) {
@@ -4063,11 +4683,36 @@ int main(int argc, char **argv)
 			if (level_loaded) {
 				cGod::Exit();
 				if (skirmish_smoke || remote_smoke) The_Game()->On_Game_End();
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+				{
+					const auto &ahead = audio_factory.foresight.ahead.Stats();
+					RenegadeMilesRuntimeStats decoded_sounds = {};
+					Renegade_Miles_Get_Runtime_Stats(&decoded_sounds);
+					printf("a31.decoded_sounds cycle=%u decodes=%u evicted=%u cached=%u bytes=%u\n", cycle,
+						decoded_sounds.pcm_decodes, decoded_sounds.pcm_cache_evictions,
+						decoded_sounds.pcm_cache_entries, decoded_sounds.pcm_cache_bytes);
+					printf("a31.sound_reads cycle=%u on_game_thread=%u ahead read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u peak_bytes=%zu\n",
+						cycle, audio_factory.archive_waves, ahead.read, ahead.used, ahead.overtaken, ahead.late,
+						ahead.failed, ahead.evicted, ahead.peak_bytes);
+					RenegadeSoundArrivalStats arrivals;
+					Renegade_Sound_Arrivals_Get_Stats(&arrivals);
+					printf("a31.sound_arrivals cycle=%u opened_by_game_thread=%u described=%u unknown=%u waited=%u arrived=%u failed=%u replayed=%u\n",
+						cycle, audio_factory.opened, arrivals.described, arrivals.unknown, arrivals.waited,
+						arrivals.arrived, arrivals.failed, arrivals.replayed);
+					Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_READ_AT_ONCE);
+					audio_factory.playing = false;
+					audio_factory.foresight.Clear();
+				}
+#endif
+				HostSharedFiles::Playing(false);
+				play_loads.Report(level_mix);
+				if (getenv("A31_HOST_FIRST_USE") && !Save_First_Use_List(cycle)) passed = false;
 				CombatManager::Unload_Level();
 				const int stale_spawners = SpawnManager::Get_Spawner_List().Count();
 				Print_Number("spawners_after_unload", stale_spawners);
 				passed = passed && stale_spawners == 0;
 				level_loaded = false;
+				g_damaged_save.Finish();
 			}
 			if (radar_initialized) RadarManager::Shutdown();
 			if (session_initialized && !campaign_handoff_end_game_consumed) {
@@ -4133,6 +4778,7 @@ int main(int argc, char **argv)
 	if (wwsaveload_initialized) WWSaveLoad::Shutdown();
 	if (ww3d_initialized) WW3D::Shutdown();
 	if (wwphys_initialized) WWPhys::Shutdown();
+	if (campaign_restart || campaign_pilot) MemoryGrowthProbe::Report("session_end", cycle, 0U);
 	_TheFileFactory = previous_read_factory;
 	_TheWritingFileFactory = previous_write_factory;
 
@@ -4141,16 +4787,44 @@ int main(int argc, char **argv)
 			remote_server ? "server runtime" : "client runtime", passed ? "PASS" : "FAIL");
 		return passed ? 0 : 1;
 	}
+	if (campaign_pilot) {
+		printf("A3.1 original %s pilot runtime: %s\n", level_mix, passed ? "PASS" : "FAIL");
+		if (passed && cycle < pilot_mission_count && stricmp(level_mix, "M11.mix")) return kNextSession;
+		return passed ? 0 : 1;
+	}
+	// These stop before the first cycle writes its save, so there is no second.
+	if (getenv("A31_HOST_ASSET_CORPUS") || getenv("A31_HOST_EXPLOSION_REPEAT")) {
+		printf("A3.1 original %s resource probe: %s\n", level_mix, passed ? "PASS" : "FAIL");
+		return passed ? 0 : 1;
+	}
 	if (campaign_finale) {
 		printf("A3.1 original M11 finale runtime: %s (single terminal cycle)\n",
 			passed && cycle == 1U ? "PASS" : "FAIL");
 		return passed && cycle == 1U ? 0 : 1;
 	}
-	if (passed && cycle < 2U) {
+	if (fresh_process && cycle == 1U) {
+		FILE *notes = passed ? fopen(resume_notes.c_str(), "w") : nullptr;
+		passed = notes && fprintf(notes, "%d %a %a %a ", saved_player_id,
+			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&
+			saved_state.Write(notes) && (!signal_mode || signals.Write(notes));
+		if (notes) passed = !fclose(notes) && passed;
+		Print("campaign_resume_fresh_process_written", passed);
+		return passed ? 0 : 1;
+	}
+	// Load the same saved game a second time in one process.
+	static bool loaded_again = false;
+	if (passed && fresh_process && !loaded_again && getenv("A31_HOST_LOAD_AGAIN")) {
+		loaded_again = true;
+		interactive_cycle = 1U;
+		Stage("campaign_resume_second_load");
+		return kNextSession;
+	}
+	const unsigned sessions = campaign_restart ? MemoryGrowthProbe::Sessions() : 2U;
+	if (passed && cycle < sessions) {
 		Stage("start_equivalent_exit_and_second_cycle");
-		return main(argc, argv);
+		return kNextSession;
 	}
 	printf("A3.1 original %s interactive runtime: %s (two in-process cycles)\n",
-		level_mix, passed && cycle == 2U ? "PASS" : "FAIL");
-	return passed && cycle == 2U ? 0 : 1;
+		level_mix, passed && cycle == sessions ? "PASS" : "FAIL");
+	return passed && cycle == sessions ? 0 : 1;
 }

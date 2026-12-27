@@ -108,7 +108,13 @@ void A35_Campaign_Flight_Record_Resource_Snapshot(uint32_t frame,
 // reasons are queued to a background writer on Vita (synchronous on host
 // unless enabled below), so periodic checkpoints never block the game thread.
 bool A35_Campaign_Flight_Flush(const char *reason);
+// Asks the background writer for all four files without waiting. Any thread.
+bool A35_Campaign_Flight_Request_Standby_Flush(void);
+// False, as in a package for players: only exit, failure and standby write.
+void A35_Campaign_Flight_Set_Writes_During_Play(bool enabled);
 void A35_Campaign_Flight_Set_Background_Flush(bool enabled);
+// Shortest time between sidecar writes requested by play. Zero writes each time.
+void A35_Campaign_Flight_Set_Gameplay_Flush_Interval(uint32_t milliseconds);
 void A35_Campaign_Flight_Wait_For_Background_Flush(void);
 // Bounded thread-safe transition collection; owner-thread drain only.
 // Enabled with existing script coverage opt-in. Frame 0 means unavailable.
@@ -129,3 +135,6 @@ void A35_Campaign_Flight_Conversation_Transition(bool completed, uint64_t instan
 	int32_t conversation_id,
 	int32_t action_id, int32_t remark, int32_t text_id,
 	float next_seconds, int32_t reason);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

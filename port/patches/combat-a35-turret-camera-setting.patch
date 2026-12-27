@@ -1,0 +1,35 @@
+--- a/input.cpp
++++ b/input.cpp
+@@ -112,6 +112,9 @@
+ #define	ENTRY_MOUSE_INVERT			"MouseInvert"
+ #define	ENTRY_MOUSE_2D_INVERT		"Mouse2DInvert"
+ #define	ENTRY_TARGET_STEERING		"TargetSteering"
++#if defined(RENEGADE_VITA_PORT)
++#define	ENTRY_CAMERA_LOCKED			"CameraLockedToTurret"
++#endif
+ 
+ 
+ typedef struct {
+@@ -1665,6 +1668,12 @@
+ 
+ 	bool is_target_steering	= input_ini->Get_Bool (SECTION_MISC_SETTINGS, ENTRY_TARGET_STEERING, false);
+ 	VehicleGameObj::Set_Target_Steering (is_target_steering);
++#if defined(RENEGADE_VITA_PORT)
++	// The Controls menu edits this with the settings above. The registry that
++	// held it on the desktop does not outlive the program here.
++	VehicleGameObj::Set_Camera_Locked_To_Turret (
++		input_ini->Get_Bool (SECTION_MISC_SETTINGS, ENTRY_CAMERA_LOCKED, false));
++#endif
+ 
+ 	//
+ 	//	Apply the settings
+@@ -1686,6 +1695,9 @@
+ 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_MOUSE_INVERT, MouseInvert);
+ 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_MOUSE_2D_INVERT, Mouse2DInvert);
+ 	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_TARGET_STEERING, VehicleGameObj::Is_Target_Steering ());
++#if defined(RENEGADE_VITA_PORT)
++	input_ini->Put_Bool (SECTION_MISC_SETTINGS, ENTRY_CAMERA_LOCKED, VehicleGameObj::Get_Camera_Locked_To_Turret ());
++#endif
+ 	return ;
+ }
+ 

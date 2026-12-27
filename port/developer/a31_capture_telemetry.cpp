@@ -622,6 +622,12 @@ bool A31_Format_Capture_Overlay(char *output, size_t capacity,
 	return count > 0 && static_cast<size_t>(count) < capacity;
 }
 
+bool A31_Write_Bmp(const char *path, const uint8_t *rgba_bottom_up,
+	uint32_t width, uint32_t height)
+{
+	return Write_Bmp(path, rgba_bottom_up, width, height, NULL);
+}
+
 A31CaptureBundleResult A31_Write_Capture_Bundle(const A31CaptureBundleInput &input)
 {
 	A31CaptureBundleResult result = {};
@@ -716,3 +722,6 @@ uint32_t A31M00BenchmarkRoute::Point_Index(uint64_t frame) const { uint64_t offs
 bool A31M00BenchmarkRoute::Is_Capture_Frame(uint64_t frame) const { if (!Active || Is_Complete(frame)) return false; uint64_t offset = frame - StartFrame; const uint32_t point = Point_Index(frame); for (uint32_t index = 0U; index < point; ++index) offset -= kM00Route[index].duration_frames; return offset == kM00Route[point].capture_frame; }
 const A31BenchmarkPoint &A31M00BenchmarkRoute::Point(uint64_t frame) const { return kM00Route[Point_Index(frame)]; }
 uint64_t A31M00BenchmarkRoute::Starting_Frame() const { return StartFrame; }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

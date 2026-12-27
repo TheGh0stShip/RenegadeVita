@@ -89,6 +89,10 @@ public:
 	static	AudibleSoundClass	* BackgroundMusic;
 
 	static	void	Quick_Save( void );
+#if defined(RENEGADE_VITA_PORT)
+	// Completes the quick save that is being written beside the game.
+	static	void	Process_Quick_Save( bool wait );
+#endif
 	static	void	Process_Overlay_Update();
 	static	void	Render_Overlays();
 	static	void	Process_Player_List_Input();

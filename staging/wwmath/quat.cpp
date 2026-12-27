@@ -58,6 +58,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include <assert.h>
+#if defined(RENEGADE_VITA_PORT)
+#include <string.h>
+#include "renegade_frame_savings.h"
+#endif
 
 #define SLERP_EPSILON		0.001
 
@@ -438,6 +442,56 @@ no_negative:
 	}
 }
 #else
+
+#if defined(RENEGADE_VITA_PORT)
+/*
+** Fast_Slerp for the arguments an animation gives it: both quaternions of unit
+** length and 0 <= alpha <= 1. The angle then lies between 0 and pi/2, so the
+** table index is never negative, never wraps and needs no floor, and the arc
+** cosine needs none of the checks of the C library. Every operation that
+** produces a value is the one Fast_Slerp performs below, in the same order, so
+** the result is the same to the last bit.
+*/
+static WWINLINE unsigned Slerp_Bits(float val)
+{
+	unsigned bits;
+	memcpy(&bits, &val, sizeof(bits));
+	return bits;
+}
+
+static WWINLINE float Slerp_Table_Sin(float val)
+{
+	val*=float(SIN_TABLE_SIZE) / (2.0f * WWMATH_PI);
+	const int idx=(int)val;
+	const float frac=val-(float)idx;
+	return (1.0f - frac) * _FastSinTable[idx] + frac * _FastSinTable[idx+1];
+}
+
+static WWINLINE float Slerp_Arc_Cosine(float val)
+{
+	if (Slerp_Bits(val) > 0x3f79999aU) {	// 0.975
+		// acosf of the C library (Sun Microsystems, fdlibm) for 0.5 < val < 1
+		const float z = (1.0f - val) * 0.5f;
+		const float s = __builtin_sqrtf(z);
+		const unsigned bits = Slerp_Bits(s) & 0xfffff000U;
+		float df;
+		memcpy(&df, &bits, sizeof(df));
+		const float c = (z - df * df) / (s + df);
+		const float p = z * (1.6666667163e-01f + z * (-3.2556581497e-01f + z * (2.0121252537e-01f +
+			z * (-4.0055535734e-02f + z * (7.9153501429e-04f + z * 3.4793309169e-05f)))));
+		const float q = 1.0f + z * (-2.4033949375e+00f + z * (2.0209457874e+00f +
+			z * (-6.8828397989e-01f + z * 7.7038154006e-02f)));
+		const float w = p / q * s + c;
+		return 2.0f * (df + w);
+	}
+
+	val*=float(ARC_TABLE_SIZE/2);
+	const int idx=(int)val;
+	const float frac=val-(float)idx;
+	return (1.0f - frac) * _FastAcosTable[idx+ARC_TABLE_SIZE/2] + frac * _FastAcosTable[idx+1+ARC_TABLE_SIZE/2];
+}
+#endif
+
 void __cdecl Fast_Slerp(Quaternion& res, const Quaternion & p,const Quaternion & q,float alpha)
 {		
 	float beta;			// complementary interploation parameter
@@ -463,6 +517,16 @@ void __cdecl Fast_Slerp(Quaternion& res, const Quaternion & p,const Quaternion &
 		// between the two.
 		beta = 1.0f - alpha;
 
+#if defined(RENEGADE_VITA_PORT)
+	} else if (Slerp_Bits(cos_t) < 0x3f800000U && Slerp_Bits(alpha) <= 0x3f800000U &&
+			Renegade_Frame_Saving(RENEGADE_SAVE_SLERP)) {
+		// Both compared as integers: 0 <= cos_t < 1, 0 <= alpha <= 1, no NaN.
+
+		theta = Slerp_Arc_Cosine(cos_t);
+		oo_sin_t = 1.0f / Slerp_Table_Sin(theta);
+		beta = Slerp_Table_Sin(theta - alpha*theta) * oo_sin_t;
+		alpha = Slerp_Table_Sin(alpha*theta) * oo_sin_t;
+#endif
 	} else {
 
 		theta = WWMath::Fast_Acos(cos_t);

@@ -136,8 +136,8 @@ bool	AnimChannelClass::Load( ChunkLoadClass &cload )
 
 						case MICROCHUNKID_ANIMATION_NAME:
 						{
-							char anim_name[80];
-							cload.Read( anim_name, cload.Cur_Micro_Chunk_Length() );
+							StringClass anim_name( 0, true );
+							LOAD_MICRO_CHUNK_WWSTRING( cload, anim_name );
 							Set_Animation( anim_name );
 							break;
 						}
@@ -576,6 +576,8 @@ bool	AnimControlClass::Load( ChunkLoadClass &cload )
 
 				if ( Model != NULL ) {
 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Model );
+					SaveLoadSystemClass::Expect_Pointer( (void **)&Model,
+						SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
 				} else {
 					Debug_Say(( "Loaded NULL model\n" ));
 				}

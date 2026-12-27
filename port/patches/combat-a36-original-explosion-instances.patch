@@ -1,0 +1,143 @@
+--- a/combat/combat.cpp
++++ b/combat/combat.cpp
+@@ -53,7 +53,6 @@
+ #include "bones.h"
+ #include "humanstate.h"
+ #include "surfaceeffects.h"
+-#include "explosion.h"
+ #include "debug.h"
+ #include "backgroundmgr.h"
+ #include "cover.h"
+@@ -263,8 +262,6 @@
+ 
+ 	ObjectiveManager::Shutdown();
+ 
+-	ExplosionManager::Shutdown();
+-
+ 	SurfaceEffectsManager::Shutdown();
+ 
+ 	CCameraClass::Shutdown();
+--- a/combat/explosion.cpp
++++ b/combat/explosion.cpp
+@@ -54,7 +54,6 @@
+ #include "smartgameobj.h"
+ #include "building.h"
+ #include "scexplosionevent.h"
+-#include "effectrecycler.h"
+ 
+ /*
+ ** ExplosionDefinitionClass
+@@ -63,8 +62,6 @@
+ 
+ DECLARE_DEFINITION_FACTORY(ExplosionDefinitionClass, CLASSID_DEF_EXPLOSION, "Explosion") _ExplosionDefDefFactory;
+ 
+-static EffectRecyclerClass _ExplosionEffectRecycler;
+-
+ uint32	ExplosionDefinitionClass::Get_Class_ID (void) const	{ return CLASSID_DEF_EXPLOSION; }
+ const PersistFactoryClass & ExplosionDefinitionClass::Get_Factory (void) const { return _ExplosionDefPersistFactory; }
+ 
+@@ -197,29 +194,6 @@
+ 	return loaded && !cload.Has_Error();
+ }
+ 
+-void	ExplosionManager::Shutdown( void )
+-{
+-	_ExplosionEffectRecycler.Reset();
+-}
+-
+-bool	ExplosionManager::Prepare_Explosion_Render_Objects( int explosion_def_id, int count )
+-{
+-	ExplosionDefinitionClass * explosion_def = (ExplosionDefinitionClass *)DefinitionMgrClass::Find_Definition( explosion_def_id );
+-	if ( explosion_def == NULL || explosion_def->PhysDefID == 0 || count <= 0 ) {
+-		return false;
+-	}
+-
+-	PhysDefClass * phys_def = (PhysDefClass *)DefinitionMgrClass::Find_Definition( explosion_def->PhysDefID );
+-	if ( phys_def == NULL || !phys_def->Is_Type( "TimedDecorationPhysDef" ) ) {
+-		return false;
+-	}
+-
+-	TimedDecorationPhysDefClass * timed_def = (TimedDecorationPhysDefClass *)phys_def;
+-	Matrix3D tm(1);
+-	_ExplosionEffectRecycler.Preload_Effect( timed_def, tm, count );
+-	return true;
+-}
+-
+ /*
+ **
+ */
+@@ -261,37 +235,34 @@
+ 		if ( phys_def != NULL ) {
+ 			WWASSERT( phys_def );
+ 			WWASSERT( phys_def->Is_Type( "TimedDecorationPhysDef" ) );
+-			if ( explosion_def->AnimatedExplosion && phys_def->Is_Type( "TimedDecorationPhysDef" ) ) {
+-				_ExplosionEffectRecycler.Spawn_Effect( (TimedDecorationPhysDefClass *)phys_def, up_tm );
+-			} else {
+-				TimedDecorationPhysClass * explosion = (TimedDecorationPhysClass *)phys_def->Create();
+-				if ( explosion ) {
+-					RenderObjClass * model = explosion->Peek_Model();
+-					WWASSERT(model != NULL);
+-					if (model != NULL) {
+-
+-						explosion->Set_Transform( up_tm );
+-
+-						if (model->Get_HTree() != NULL && explosion_def->AnimatedExplosion) {
+-
+-							// Auto play an explosion anim if we find it
+-							StringClass	exp_anim_name;
+-							exp_anim_name.Format( "%s.%s",
+-								model->Get_HTree()->Get_Name(),
+-								model->Get_HTree()->Get_Name() );
+-							WWASSERT(WW3DAssetManager::Get_Instance() != NULL);
+-							HAnimClass * anim = WW3DAssetManager::Get_Instance()->Get_HAnim( exp_anim_name );
+-							if ( anim != NULL ) {
+-								model->Set_Animation( anim, 0, RenderObjClass::ANIM_MODE_ONCE );
+-								anim->Release_Ref();
+-							}
++			TimedDecorationPhysClass * explosion = (TimedDecorationPhysClass *)phys_def->Create();
++			if ( explosion ) {
++				RenderObjClass * model = explosion->Peek_Model();
++				WWASSERT(model != NULL);
++				if (model != NULL) {
++
++					explosion->Set_Transform( up_tm );
++
++					if (model->Get_HTree() != NULL && explosion_def->AnimatedExplosion) {
++
++						// Auto play an explosion anim if we find it
++						StringClass	exp_anim_name;
++						exp_anim_name.Format( "%s.%s",
++							model->Get_HTree()->Get_Name(),
++							model->Get_HTree()->Get_Name() );
++						WWASSERT(WW3DAssetManager::Get_Instance() != NULL);
++						HAnimClass * anim = WW3DAssetManager::Get_Instance()->Get_HAnim( exp_anim_name );
++						if ( anim != NULL ) {
++							model->Set_Animation( anim, 0, RenderObjClass::ANIM_MODE_ONCE );
++							anim->Release_Ref();
+ 						}
+-
+-						WWASSERT(COMBAT_SCENE != NULL);
+-						COMBAT_SCENE->Add_Dynamic_Object( explosion );
+ 					}
+-					explosion->Release_Ref();
++
++					WWASSERT(COMBAT_SCENE != NULL);
++					COMBAT_SCENE->Add_Dynamic_Object( explosion );
+ 				}
++				explosion->Release_Ref();
++
+ 			}
+ 		}
+ 	}
+--- a/combat/explosion.h
++++ b/combat/explosion.h
+@@ -86,9 +86,6 @@
+ class	ExplosionManager {
+ 
+ public:
+-	static	void	Shutdown( void );
+-	static	bool	Prepare_Explosion_Render_Objects( int explosion_id, int count = 1 );
+-
+ 	static	void	Create_Explosion_At( int exlosion_id, const Vector3 & pos, ArmedGameObj * damager, const Vector3 & blast_direction = Vector3( 0,0,-1), DamageableGameObj * force_victim = NULL );
+ 	static	void	Create_Explosion_At( int exlosion_id, const Matrix3D & tm, ArmedGameObj * damager, const Vector3 & blast_direction = Vector3( 0,0,-1), DamageableGameObj * force_victim = NULL  );
+ 

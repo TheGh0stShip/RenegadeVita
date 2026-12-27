@@ -69,7 +69,8 @@ public:
 		CollidedPhysObj(NULL),
 		CollisionGroup(group),
 		CheckStaticObjs(true),
-		CheckDynamicObjs(true)
+		CheckDynamicObjs(true),
+		NearestFirst(false)
 	{
 	}
 
@@ -77,6 +78,15 @@ public:
 	int				CollisionGroup;
 	bool				CheckStaticObjs;
 	bool				CheckDynamicObjs;
+
+	/*
+	** Search the static objects from the start of the ray on. Distance, normal and object
+	** are those of the original order; a long ray that hits early leaves out most of the
+	** geometry behind the hit. Only for rays that start clear of every object: a box round
+	** the start (StartBad) ends the original search, so there its order decides the answer.
+	** SurfaceType can differ when a box is hit, because boxes do not set it.
+	*/
+	bool				NearestFirst;
 
 private:
 

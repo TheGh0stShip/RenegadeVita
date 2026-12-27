@@ -23,6 +23,80 @@ PRISTINE_VIS_FILES = (
     "physgridcull.cpp", "vistable.cpp", "vistable.h", "vistablemgr.cpp",
     "vistablemgr.h",
 )
+# The tree also carries rays. A sight ray whose answer is known skips plain
+# meshes, a ray of the weather searches the nearer branch first, and the grid of
+# moving objects steps over its empty cells; these places are the whole difference,
+# and none is visibility.
+RAY_CHANGES = {"physaabtreecull.cpp": (
+    (b"""/*
+** A ray whose answer is known has no use for a plain mesh. A model with parts still sees it,
+** to bring its pose up to date.
+*/
+static inline bool Has_Pose(PhysClass * obj)
+{
+	RenderObjClass * model = obj->Peek_Model();
+	return model != NULL && model->Class_ID() != RenderObjClass::CLASSID_MESH;
+}
+
+
+""", b""),
+    (b"""!obj->Is_Ignore_Me() &&
+					(!raytest.Is_Enough() || Has_Pose(obj))) """, b"!obj->Is_Ignore_Me()) "),
+    (b"""/*
+** Whether the ray reaches the first box before the second. Only the order of the search
+** depends on it.
+*/
+static inline bool Is_Nearer(const AABoxClass & first,const AABoxClass & second,const Vector3 & dir)
+{
+	const Vector3 center = first.Center - second.Center;
+	const Vector3 extent = first.Extent - second.Extent;
+	return Vector3::Dot_Product(center,dir) < WWMath::Fabs(dir.X)*extent.X +
+				WWMath::Fabs(dir.Y)*extent.Y + WWMath::Fabs(dir.Z)*extent.Z;
+}
+
+
+""", b""),
+    (b"raytest.NearestFirst ? raytest.Cull_Box(node->Box) : raytest.Cull(node->Box)", b"raytest.Cull(node->Box)"),
+    (b"""	/*
+	** The original searches the back first and keeps the first of several hits at the same
+	** distance. When the front comes first here, a hit of the back at the same distance still
+	** has to win: the back is searched up to the next larger fraction.
+	*/
+	if (	raytest.NearestFirst && node->Back && node->Front &&
+			Is_Nearer(node->Front->Box,node->Back->Box,raytest.Ray.Get_Dir())	)
+	{
+		const float before = raytest.Result->Fraction;
+		res = res | Cast_Ray_Recursive(node->Front,raytest);
+		const float nearest = raytest.Result->Fraction;
+		if (nearest < before) {
+			const float limit = nextafterf(nearest,1.0f);
+			raytest.Result->Fraction = limit;
+			res = res | Cast_Ray_Recursive(node->Back,raytest);
+			if (raytest.Result->Fraction == limit) {
+				raytest.Result->Fraction = nearest;
+			}
+			return res;
+		}
+		return res | Cast_Ray_Recursive(node->Back,raytest);
+	}
+
+""", b""),
+), "physgridcull.cpp": (
+    # A row steps over its empty cells: same cells with objects, same order.
+    (b"\t\tint j,k;\n\t\tint address = map_indices", b"\t\tint i,j,k;\n\t\tint address = map_indices"),
+    (b"""				const int row_end = address + delta_x;
+				GRIDCULL_ROW_TRIVIALLY_ACCEPTED(delta_x);
+				for (int cell=next_used_cell(address,row_end); cell<row_end; cell=next_used_cell(cell+1,row_end)) {
+					collect_visible_objects_in_leaf(frustum,*pvs,cell);
+				}
+""", b"""				for (i=vol.Min[0]; i<vol.Max[0]; i++) {
+					GRIDCULL_NODE_TRIVIALLY_ACCEPTED;
+					collect_visible_objects_in_leaf(frustum,*pvs,address);
+					address++;
+				}
+				address -= delta_x;
+"""),
+)}
 
 
 def read(rel):
@@ -94,6 +168,9 @@ class VisCullingContractTests(unittest.TestCase):
         for name in PRISTINE_VIS_FILES:
             up = (UPSTREAM / name).read_bytes().replace(b"\r", b"")
             st = (ROOT / "staging/wwphys" / name).read_bytes().replace(b"\r", b"")
+            for port, original in RAY_CHANGES.get(name, ()):
+                self.assertEqual(st.count(port), 1, name)
+                st = st.replace(port, original)
             self.assertEqual(up, st, name)
 
 

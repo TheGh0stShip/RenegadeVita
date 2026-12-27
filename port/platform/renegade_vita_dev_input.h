@@ -19,7 +19,9 @@ static const char *const kEnable = "ux0:data/renegade/user/config/dev-input-enab
 static const char *const kSession = "ux0:data/renegade/user/config/dev-input-session.txt";
 static const char *const kCommand = "ux0:data/renegade/user/config/dev-input-command.txt";
 static const char *const kAck = "ux0:data/renegade/user/config/dev-input-ack.txt";
-static const uint32_t kButtonMask = 0x0000f3f9U;
+// SELECT, L3, R3, START, the D-pad, both triggers and the four symbols. L3 and
+// R3 exist on a DualShock at a PlayStation TV only.
+static const uint32_t kButtonMask = 0x0000f3ffU;
 
 struct State {
 	bool enabled;
@@ -184,6 +186,12 @@ inline void Apply(SceCtrlData &controller)
 				Vita_Append_A22_Runtime_Breadcrumb("dev-input",
 					"accepted sequence=%u buttons=%08X axes=%u/%u/%u/%u hold_ms=%u active=%d gameplay_effect_unassessed=1",
 					sequence, buttons, lx, ly, rx, ry, hold, state.active ? 1 : 0);
+			} else if (tail_valid && token == state.token && sequence > state.sequence) {
+				// The sender sees in the log why nothing happened. The next one may
+				// use the same sequence number.
+				Vita_Append_A22_Runtime_Breadcrumb("dev-input",
+					"refused sequence=%u buttons=%08X unknown_buttons=%08X axes=%u/%u/%u/%u hold_ms=%u",
+					sequence, buttons, buttons & ~kButtonMask, lx, ly, rx, ry, hold);
 			}
 		}
 	}
@@ -204,3 +212,6 @@ inline void Apply(SceCtrlData &controller)
 }
 
 } // namespace RenegadeVitaDevInput
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

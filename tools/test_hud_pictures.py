@@ -1,0 +1,153 @@
+"""The loading screen knows the pictures and sounds that play shows without warning."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HEADER = ROOT / "port/platform/a35_hud_pictures.h"
+RUNTIME = ROOT / "port/platform/vita/a31_vita_runtime.cpp"
+PLAN = ROOT / "port/platform/a35_level_sound_plan.h"
+COMBAT = ROOT / "staging/combat"
+
+STUBS = r"""
+#include <cassert>
+#include <cstring>
+#include <string>
+#include <vector>
+struct StringClass {
+	std::string text; StringClass(bool) {} StringClass(const char *t = "") : text(t) {}
+	const char *Peek_Buffer() const { return text.c_str(); }
+	bool Is_Empty() const { return text.empty(); }
+};
+enum { CLASSID_DEF_WEAPON = 7 };
+struct DefinitionClass { int type; };
+struct WeaponDefinitionClass : DefinitionClass { StringClass IconTextureName; WeaponDefinitionClass(const char *i) : DefinitionClass{ 7 }, IconTextureName(i) {} };
+static std::vector<DefinitionClass *> definitions;
+struct DefinitionMgrClass {
+	static DefinitionClass *From(size_t i, int type)
+	{ for (; i < definitions.size(); ++i) if (definitions[i]->type == type) return definitions[i]; return NULL; }
+	static DefinitionClass *Get_First(int type) { return From(0, type); }
+	static DefinitionClass *Get_Next(DefinitionClass *d, int type)
+	{ size_t i = 0; while (definitions[i] != d) ++i; return From(i + 1, type); }
+};
+static void Strip_Path_From_Filename(StringClass &name, const char *) { name.text.clear(); }
+static void Strip_Path_From_Filename(StringClass &name, const StringClass &path)
+{ name.text = path.text.substr(path.text.find_last_of('\\') + 1); }
+static float wind, fall[3], storm;
+struct TextureClass { enum MipCountType { MIP_LEVELS_ALL, MIP_LEVELS_1, MIP_LEVELS_3 = 3, MIP_LEVELS_5 = 5 }; };
+struct BackgroundMgrClass {
+	static void Get_Lightning(float &intensity, float &, float &, float &, float &) { intensity = storm; }
+};
+struct WeatherMgrClass {
+	enum PrecipitationEnum { PRECIPITATION_FIRST, PRECIPITATION_COUNT = 3 };
+	static void Get_Wind(float &, float &speed, float &) { speed = wind; }
+	static void Get_Precipitation(PrecipitationEnum kind, float &density) { density = fall[kind]; }
+};
+"""
+
+MAIN = r"""
+#include "a35_hud_pictures.h"
+int main() {
+	WeaponDefinitionClass rifle("always\\hud\\weapon\\hud_autoguns.tga"), same("HUD_Autoguns.TGA"), none("");
+	DefinitionClass other{ 3 };
+	definitions = { &other, &rifle, &none, &same };
+	unsigned rifles = 0, calls = 0;
+	const unsigned count = For_Each_Hud_Picture([&](const char *name) {
+		++calls; rifles += strcasecmp(name, "hud_autoguns.tga") == 0; assert(*name && !strchr(name, '\\')); });
+	assert(calls == count && rifles == 1);
+	assert(count == sizeof(HudEventPictures) / sizeof(HudEventPictures[0]) + 1);
+	for (const char *level : { "M01.mix", "m03.MIX", "M07.mix", "M09.mix" }) assert(Level_Has_Weather(level));
+	assert(!Level_Has_Weather("M10.mix") && !Level_Has_Weather("C&C_Field.mix") && !Level_Has_Weather(NULL));
+	wind = 1; assert(Level_Has_Weather("M02.mix")); wind = 0;
+	fall[2] = 0.5f; assert(Level_Has_Weather("M02.mix"));
+	std::string pictures;
+	const auto add = [&](const char *name, TextureClass::MipCountType levels) { pictures += name + std::to_string(levels) + ' '; };
+	assert(For_Each_Weather_Picture("M02.mix", add) == 1 && pictures == "WeatherParticles.tga5 "); fall[2] = 0;
+	assert(For_Each_Weather_Picture("M02.mix", add) == 0 && !Level_Has_Lightning("M07.mix"));
+	assert(Level_Has_Lightning("M01.mix") && Level_Has_Lightning("M09.mix") && !Level_Has_Lightning(NULL));
+	pictures.clear(); storm = 1;
+	assert(For_Each_Weather_Picture("M02.mix", add) == 2 && pictures == "LightningBolt.tga3 LightningSource.tga0 ");
+}
+"""
+
+
+def source(path):
+    text = path.read_text(encoding="latin-1")
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+
+
+class HudPictureTests(unittest.TestCase):
+    def names(self, table):
+        block = HEADER.read_text().split(table)[1].split("};")[0].split(";")[0]
+        return re.findall(r'"([^"]+)"', block)
+
+    def test_table_is_what_the_hud_names_during_play(self):
+        text = source(COMBAT / "hud.cpp")
+        play = text[text.index("::Add_Powerup_Weapon"):] + text.split("_Seat_Textures[3]")[1].split("}")[0]
+        used = {n.lower() for n in re.findall(r'"([^"]+\.tga)"', play, re.I)}
+        used.add(re.search(r'define\s+HUD_WEAPONS_TEXTURE\s+"([^"]+)"', text)[1].lower())
+        self.assertGreater(len(used), 15)
+        self.assertEqual({n.lower() for n in self.names("HudEventPictures[]")}, used)
+
+    def missions(self, command):
+        found = set()
+        for path in (ROOT / "staging/scripts").glob("*.cpp"):
+            if re.search(r"Commands->Set_(?:%s)\s*\(" % command, source(path)):
+                found.add("M" + re.search(r"(\d\d)\.cpp$", path.name)[1])
+        return sorted(found)
+
+    def test_weather_is_what_the_engine_and_the_scripts_name(self):
+        weather, sky = source(COMBAT / "WeatherMgr.cpp"), source(COMBAT / "backgroundmgr.cpp")
+        header = HEADER.read_text()
+        loads = dict(re.findall(r'load\("([^"]+)", TextureClass::(\w+)\)', header))
+        self.assertEqual(loads, {
+            re.search(r'texturename\s*=\s*"(Weather[^"]+)"', weather)[1]: re.search(r"mipcount\s*=.*?(MIP_LEVELS_\w+)", weather)[1],
+            re.search(r'texturename\s*=\s*"(Lightning[^"]+)"', sky)[1]: re.search(r"Get_Texture \(texturename, TextureClass::(MIP_LEVELS_3)\)", sky)[1],
+            re.search(r'lightningsourcetexturename\s*=\s*"([^"]+)"', sky)[1]: "MIP_LEVELS_ALL"})
+        self.assertEqual(sorted(re.findall(r'samplename\s*=\s*"([^"]+)"', weather)),
+            sorted(self.names("WeatherSoundPresets[]")))
+        self.assertEqual(re.findall(r'"(Thunder\d+)"', sky), self.names("ThunderSoundPresets[]"))
+        self.assertEqual(self.missions("Rain|Snow|Ash|Wind"), self.names("const char *mission :"))
+        self.assertEqual(self.missions("Lightning"), self.names("const char *stormy :"))
+
+    def test_collects_each_icon_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            for name in ("assets.h", "combatchunkid.h", "definitionmgr.h", "weaponmanager.h", "weathermgr.h",
+                "backgroundmgr.h", "texture.h"):
+                (folder / name).write_text("")
+            (folder / "main.cpp").write_text(STUBS + MAIN)
+            subprocess.run(["g++", "-std=gnu++14", "-Wall", "-Werror", "-Wno-unused-function",
+                "-Wno-unused-variable", "-fsanitize=address,undefined", "-I", str(folder),
+                "-I", str(ROOT / "port/platform"), str(folder / "main.cpp"), "-o", str(folder / "main")], check=True)
+            subprocess.run([str(folder / "main")], check=True)
+
+    def test_loading_screen_and_sound_plan_use_it(self):
+        text = RUNTIME.read_text()
+        prepare = text[text.index("void Prepare_Original_Level_Loading_Resources"):]
+        self.assertEqual(prepare.count("\tWarm_Hud_Pictures(label, archive);"), 1)
+        warm = text.split("static void Warm_Hud_Pictures")[1].split("\n}\n")[0]
+        self.assertIn("Level_Preload_Memory_Floor_Reached()", warm)
+        self.assertIn("For_Each_Weather_Picture(archive, load)", warm)
+        # Effects are looked up among the models, so these come first.
+        self.assertEqual(prepare.count("\tWarm_Effect_Pictures(presenter, label);"), 1)
+        self.assertLess(prepare.index("\tWarm_Shared_List(presenter, label);"),
+            prepare.index("\tWarm_Effect_Pictures(presenter, label);"))
+        effects = text.split("static void Warm_Effect_Pictures")[1].split("\n}\n")[0]
+        self.assertIn("Loading_Must_Stop(RenegadeMemoryBudget::LEVEL_TEXTURES)", effects)
+        self.assertIn("texture.Init();", effects)
+        # The mission's scene texts are read first and given back with the level.
+        self.assertLess(prepare.index("A35LevelTexts::Get().Prepare("), prepare.index("\tRead_Level_Sounds_Ahead("))
+        self.assertEqual(text.count("A35LevelTexts::Get().Clear();"), 2)
+        self.assertEqual(text.count("FileFactoryListClass factory_list;"), 0)
+        plan = PLAN.read_text()
+        self.assertIn("if (Level_Has_Weather(archive)) Add_Weather();", plan)
+        self.assertIn("if (Level_Has_Lightning(archive)) for (const char *preset : ThunderSoundPresets)", plan)
+        self.assertIn("Add_Model_Sounds(archive);", plan)
+        self.assertLess(plan.index("Add_Weather();"), plan.index("Add_Weapons(definition);"))
+
+
+if __name__ == "__main__":
+    unittest.main()

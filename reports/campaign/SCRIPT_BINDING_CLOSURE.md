@@ -5,19 +5,23 @@ Scope: M00, M01..M11, M13 level data, objects.ddb presets with mission overlays,
 
 ## Headline
 
-Of 7677 authored bindings across 15 scopes, **21 remain unresolved**. This audit found 23 blockers to content acceptance. DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.
+Of 7663 authored bindings across 15 scopes, **0 remain unresolved** and 19 name scripts that the retail game cannot create either. This audit found 0 blockers to content acceptance. DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.
 
 ## Registry and CMake selection
 
 - Registrations in `staging/scripts`: **1639**; in Vita-selected units: **1636**.
 - Vita-selected script units: 44; units with registrations that are not selected: `GroupScript.cpp`, `MissionS04.cpp`, `unitcombat.cpp`.
 
+## Retail registry
+
+The 1636 registrations decoded from `Scripts2.dll` linked 2002-12-10 (SHA-256 `a0439b3bfe6cb497f402291548a312a9f43c0d38bdaf26c83e21dbd3f4d55702`), `scripts.dll` linked 2025-02-18 (SHA-256 `2c7c08525af4446ca3f5d851d12027ab885928d61a7806e827cdb8987517ef0f`) equal the Vita-selected registrations in name and parameter descriptor. The receipt comes from `tools/retail_script_registry.py`. ScriptRegistrar::CreateScript returns NULL for a name outside its list. Object presets, spawners, cinematics, Attach_Script and save loading all skip that script and continue.
+
 ## Per mission
 
 | Map | Bindings | Distinct scripts | Sources | Unresolved | Findings by kind [severity] |
 | --- | --- | --- | --- | --- | --- |
 | M00_Tutorial.mix | 67 | 8 | level:combat_start_script 1, level:persisted_script 60, preset 6 | 0 | excess_supplied_values [requires review] x62 |
-| M01.mix | 585 | 232 | cinematic 34, level:persisted_script 525, level:spawner_script 3, preset 23 | 3 | excess_supplied_values [requires review] x521; read_name_absent_from_descriptor [requires review] x23; unregistered_script [blocks completion] x3 |
+| M01.mix | 585 | 232 | cinematic 34, level:persisted_script 525, level:spawner_script 3, preset 23 | 3 | excess_supplied_values [requires review] x521; read_name_absent_from_descriptor [requires review] x23; unregistered_script [matches retail] x3 |
 | M02.mix | 838 | 35 | cinematic 114, level:combat_start_script 1, level:persisted_script 684, preset 39 | 0 | excess_supplied_values [requires review] x414; fewer_supplied_values [requires review] x3; read_beyond_supplied_values [requires review] x3; read_name_absent_from_descriptor [requires review] x18 |
 | M03.mix | 512 | 89 | level:persisted_script 438, level:spawner_script 30, preset 44 | 0 | excess_supplied_values [requires review] x225; fewer_supplied_values [requires review] x1; read_beyond_supplied_values [requires review] x1; read_name_absent_from_descriptor [requires review] x24 |
 | M04.mix | 316 | 98 | cinematic 6, level:persisted_script 295, level:spawner_script 2, preset 13 | 0 | excess_supplied_values [requires review] x279; read_name_absent_from_descriptor [requires review] x11 |
@@ -25,47 +29,51 @@ Of 7677 authored bindings across 15 scopes, **21 remain unresolved**. This audit
 | M06.mix | 651 | 90 | cinematic 17, level:combat_start_script 1, level:persisted_script 546, level:spawner_script 60, preset 27 | 0 | excess_supplied_values [requires review] x370; read_name_absent_from_descriptor [requires review] x110 |
 | M07.mix | 558 | 104 | level:combat_start_script 1, level:persisted_script 438, level:spawner_script 83, preset 36 | 0 | excess_supplied_values [requires review] x322; read_name_absent_from_descriptor [requires review] x57 |
 | M08.mix | 766 | 81 | cinematic 10, level:combat_start_script 1, level:persisted_script 627, level:spawner_script 86, preset 42 | 0 | excess_supplied_values [requires review] x412; read_name_absent_from_descriptor [requires review] x98 |
-| M09.mix | 569 | 55 | level:persisted_script 531, level:spawner_script 2, preset 36 | 0 | excess_supplied_values [requires review] x332; read_name_absent_from_descriptor [requires review] x35 |
+| M09.mix | 559 | 55 | level:persisted_script 521, level:spawner_script 2, preset 36 | 0 | excess_supplied_values [requires review] x324; read_name_absent_from_descriptor [requires review] x33 |
 | M10.mix | 680 | 70 | level:persisted_script 600, level:spawner_script 28, preset 52 | 0 | excess_supplied_values [requires review] x323; read_name_absent_from_descriptor [requires review] x99 |
-| M11.mix | 532 | 151 | cinematic 19, level:persisted_script 465, level:spawner_script 8, preset 40 | 3 | excess_supplied_values [requires review] x443; read_name_absent_from_descriptor [requires review] x44; unregistered_script [blocks completion] x3 |
+| M11.mix | 532 | 151 | cinematic 19, level:persisted_script 465, level:spawner_script 8, preset 40 | 3 | excess_supplied_values [requires review] x443; read_name_absent_from_descriptor [requires review] x44; unregistered_script [matches retail] x3 |
 | M13.mix | 221 | 47 | cinematic 107, level:persisted_script 94, level:spawner_script 6, preset 14 | 0 | excess_supplied_values [requires review] x62; read_name_absent_from_descriptor [requires review] x21 |
-| objects.ddb (all presets) | 531 | 54 | preset 531 | 7 | excess_supplied_values [requires review] x257; fewer_supplied_values [requires review] x3; read_beyond_supplied_values [requires review] x3; read_name_absent_from_descriptor [requires review] x17; unregistered_script [blocks completion] x7 |
-| always.dat+Always2.dat | 387 | 72 | cinematic 387 | 8 | excess_supplied_values [requires review] x147; fewer_supplied_values [requires review] x7; read_beyond_supplied_values [requires review] x7; read_name_absent_from_descriptor [requires review] x4; unregistered_script [blocks completion] x8 |
+| always.dat+Always2.dat | 383 | 71 | cinematic 383 | 6 | excess_supplied_values [requires review] x147; fewer_supplied_values [requires review] x7; read_beyond_supplied_values [requires review] x7; read_name_absent_from_descriptor [requires review] x4; unregistered_script [matches retail] x6 |
+| objects.ddb (all presets) | 531 | 54 | preset 531 | 7 | excess_supplied_values [requires review] x257; fewer_supplied_values [requires review] x3; read_beyond_supplied_values [requires review] x3; read_name_absent_from_descriptor [requires review] x17; unregistered_script [matches retail] x7 |
+
+## Shared archive overrides
+
+Binding totals use the first available shared DAT control. Loose files and mission overrides require a runtime check.
+
+- `x5d_c130troopdrop7.txt` uses `Always2.dat` ahead of `always.dat`. Displaced attachments include `M05_Park_Unit`, `M00_No_Falling_Damage_DME`, `M05_Park_Unit`, `M00_No_Falling_Damage_DME`.
 
 ## Unresolved bindings
 
 | Map | Script | Source | Location | Kind | Severity | In retail Scripts DLLs |
 | --- | --- | --- | --- | --- | --- | --- |
-| M01.mix | `M01_HONEscort_Air_Evac_Chopper_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:45 | unregistered_script | blocks completion | False |
-| M01.mix | `M01_HONEscort_Air_Evac_Rope_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:52 | unregistered_script | blocks completion | False |
-| M01.mix | `M01_HONEscort_Air_Evac_Waypath_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:37 | unregistered_script | blocks completion | False |
-| M11.mix | `M11_ObeliskWall_FodderGuy01_JDG` | level:spawner_script | m11.ldd@650090 | unregistered_script | blocks completion | False |
-| M11.mix | `M11_ObeliskWall_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650279 | unregistered_script | blocks completion | False |
-| M11.mix | `M11_TempleRoof_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650468 | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `M00_LandMine_DLS` | preset | definition 82060001 (LandMineZone) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `M01_Outro` | preset | definition 1075 (Level01_Outro) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `M08_Alarm_Switch` | preset | definition 81960078 (M08_Alarm_Switch) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `MPR_A02_Apache_Dogfight` | preset | definition 2068 (Apache Dogfight) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `MPR_A02_Orca_Dogfight_RMV` | preset | definition 2066 (Orca Dogfight) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `MPR_A05_A10_Air_Strike_RMV` | preset | definition 1986 (A-10 with bomb dropper) | unregistered_script | blocks completion | False |
-| objects.ddb (all presets) | `ScriptCommandoFailure` | preset | definition 1078 (MissionFailureObject) | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Cache_Tank` | cinematic | always.dat:m05_xg_vehicledrop3.txt:58 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:72 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:79 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:72 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:79 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Park_Unit` | cinematic | always.dat:x5d_c130troopdrop7.txt:71 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M05_Park_Unit` | cinematic | always.dat:x5d_c130troopdrop7.txt:78 | unregistered_script | blocks completion | False |
-| always.dat+Always2.dat | `M07_Nod_Window_Unit` | cinematic | always.dat:x7c_wintroops01.txt:50 | unregistered_script | blocks completion | False |
+| M01.mix | `M01_HONEscort_Air_Evac_Chopper_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:45 | unregistered_script | matches retail | False |
+| M01.mix | `M01_HONEscort_Air_Evac_Rope_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:52 | unregistered_script | matches retail | False |
+| M01.mix | `M01_HONEscort_Air_Evac_Waypath_JDG` | cinematic | M01.mix:xg_m01_honescort_evacanim.txt:37 | unregistered_script | matches retail | False |
+| M11.mix | `M11_ObeliskWall_FodderGuy01_JDG` | level:spawner_script | m11.ldd@650090 | unregistered_script | matches retail | False |
+| M11.mix | `M11_ObeliskWall_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650279 | unregistered_script | matches retail | False |
+| M11.mix | `M11_TempleRoof_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650468 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Cache_Tank` | cinematic | always.dat:m05_xg_vehicledrop3.txt:58 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:72 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:79 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:72 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:79 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M07_Nod_Window_Unit` | cinematic | always.dat:x7c_wintroops01.txt:50 | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `M00_LandMine_DLS` | preset | definition 82060001 (LandMineZone) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `M01_Outro` | preset | definition 1075 (Level01_Outro) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `M08_Alarm_Switch` | preset | definition 81960078 (M08_Alarm_Switch) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `MPR_A02_Apache_Dogfight` | preset | definition 2068 (Apache Dogfight) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `MPR_A02_Orca_Dogfight_RMV` | preset | definition 2066 (Orca Dogfight) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `MPR_A05_A10_Air_Strike_RMV` | preset | definition 1986 (A-10 with bomb dropper) | unregistered_script | matches retail | False |
+| objects.ddb (all presets) | `ScriptCommandoFailure` | preset | definition 1078 (MissionFailureObject) | unregistered_script | matches retail | False |
 
 ## Registry, source-attachment and custom-event findings
 
 | Scope | Kind | Severity | Detail |
 | --- | --- | --- | --- |
-| custom_events | patched_event_surface_added | requires review | `{"count": 12, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:param_exact:37", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438003", "Mission02.cpp:M02_Respawn_Controller:range:101:109", "Mission03.cpp:M03_Objective_Controller:exact:300", "Mission04.cpp:M04_Objective_Controller_JDG:param_exact:441", "Mission06.cpp:M06_Objective_Controller:exact:603", "Mission11.cpp:M11_Sydney_Script_JDG:param_exact:32"], "which": "receivers"}` |
-| custom_events | patched_event_surface_added | requires review | `{"count": 8, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:send:0:37", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438001", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438002", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438003", "Mission03.cpp:M03_Mission_Complete_Zone:send:310:None", "Mission04.cpp:M04_Objective_Controller_JDG:send:0:441", "Mission09.cpp:M09_Elevator_All_Controller:send:40071:None", "Mission11.cpp:M11_Sydney_Script_JDG:send:0:32"], "which": "senders"}` |
-| source | literal_attach_unregistered | blocks completion | `{"owner": "Mission04.cpp", "script": "M04_BH_MessHall_Guy_JDG", "target": "M04_ForeDeck_Reinforcement_03_JDG"}` |
-| source | literal_attach_unregistered | blocks completion | `{"owner": "Mission09.cpp", "script": "M09_Entrance_Zone", "target": "M09_Nod_Damage_Mod_1"}` |
+| custom_events | patched_event_surface_added | requires review | `{"count": 14, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:param_exact:37", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438004", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438004", "Mission02.cpp:M02_Respawn_Controller:range:101:109", "Mission03.cpp:M03_Objective_Controller:exact:300", "Mission04.cpp:M04_Objective_Controller_JDG:param_exact:441", "Mission06.cpp:M06_Objective_Controller:exact:603", "Mission11.cpp:M11_Sydney_Script_JDG:param_exact:32"], "which": "receivers"}` |
+| custom_events | patched_event_surface_added | requires review | `{"count": 9, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:send:0:37", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438001", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438002", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438003", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438004", "Mission03.cpp:M03_Mission_Complete_Zone:send:310:None", "Mission04.cpp:M04_Objective_Controller_JDG:send:0:441", "Mission09.cpp:M09_Elevator_All_Controller:send:40071:None", "Mission11.cpp:M11_Sydney_Script_JDG:send:0:32"], "which": "senders"}` |
+| source | literal_attach_unregistered | matches retail | `{"owner": "Mission04.cpp", "script": "M04_BH_MessHall_Guy_JDG", "target": "M04_ForeDeck_Reinforcement_03_JDG"}` |
+| source | literal_attach_unregistered | matches retail | `{"owner": "Mission09.cpp", "script": "M09_Entrance_Zone", "target": "M09_Nod_Damage_Mod_1"}` |
 
 ## Custom-event closure per script unit
 
@@ -75,16 +83,16 @@ Staged and upstream event sets match **False**. The comparison excludes multipli
 | --- | --- | --- | --- | --- | --- |
 | Group.cpp | 0 | 1 | 0 | 0 | 0 |
 | Mission00.cpp | 143 | 0 | 105 | 0 | 0 |
-| Mission01.cpp | 752 | 0 | 544 | 3 | 0 |
+| Mission01.cpp | 753 | 0 | 545 | 3 | 0 |
 | Mission02.cpp | 369 | 3 | 45 | 0 | 2 |
 | Mission03.cpp | 188 | 2 | 93 | 2 | 2 |
 | Mission04.cpp | 302 | 0 | 188 | 6 | 0 |
 | Mission05.cpp | 100 | 0 | 86 | 2 | 0 |
 | Mission06.cpp | 121 | 0 | 100 | 6 | 1 |
 | Mission07.cpp | 124 | 0 | 103 | 0 | 0 |
-| Mission09.cpp | 94 | 0 | 86 | 8 | 0 |
+| Mission09.cpp | 93 | 0 | 86 | 8 | 0 |
 | Mission10.cpp | 160 | 0 | 68 | 3 | 1 |
-| Mission11.cpp | 454 | 0 | 280 | 0 | 0 |
+| Mission11.cpp | 455 | 0 | 280 | 0 | 0 |
 | MissionDemo.cpp | 13 | 0 | 27 | 0 | 0 |
 | MissionX0.cpp | 89 | 2 | 95 | 0 | 0 |
 | Test_Cinematic.cpp | 3 | 1 | 1 | 0 | 1 |
@@ -122,13 +130,11 @@ Constant names reused with different values across translation units include `AC
 | `MS04_Gunboat_Waypath_Movement` | MissionS04.cpp | False |
 | `Unit_Combat` | unitcombat.cpp | False |
 
-Retail DLL token calibration: 1636 of 1636 Vita-compiled source registrations are recognised in Scripts.dll.
-
 ## Severity totals
 
 ```json
 {
-  "blocks completion": 23,
+  "matches retail": 21,
   "requires review": 2
 }
 ```
@@ -137,11 +143,11 @@ Binding findings include unresolved registrations and parameter reads requiring 
 
 ```json
 {
-  "excess_supplied_values [requires review]": 4458,
+  "excess_supplied_values [requires review]": 4450,
   "fewer_supplied_values [requires review]": 14,
   "read_beyond_supplied_values [requires review]": 14,
-  "read_name_absent_from_descriptor [requires review]": 618,
-  "unregistered_script [blocks completion]": 21
+  "read_name_absent_from_descriptor [requires review]": 616,
+  "unregistered_script [matches retail]": 19
 }
 ```
 

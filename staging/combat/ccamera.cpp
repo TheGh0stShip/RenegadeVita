@@ -550,6 +550,8 @@ bool	CCameraClass::Load( ChunkLoadClass &cload )
 	if ( HostModel != NULL ) {
 		if (!(SavedSniperZoom >= 0.0f && SavedSniperZoom <= 1.0f)) SavedSniperZoom = 0.0f;
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HostModel);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&HostModel,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
 
 	}
 
@@ -1000,6 +1002,21 @@ void CCameraClass::Update()
 
 }
 
+//
+// How far along the aiming ray the target has to move to be in front of the player.
+// A ray that starts inside an object hits at its own start.  The distance to that
+// target is zero, and dividing by it made the aiming point infinite.
+//
+static float Distance_Past_Player( const Vector3 & direction, float player_dist2, float target_dist2 )
+{
+	if ( target_dist2 > WWMATH_EPSILON * WWMATH_EPSILON ) {
+		return 1.1f * WWMath::Sqrt( player_dist2 ) / WWMath::Sqrt( target_dist2 );
+	}
+
+	float flat = WWMath::Sqrt( direction.X * direction.X + direction.Y * direction.Y );
+	return ( flat > WWMATH_EPSILON ) ? 1.1f * WWMath::Sqrt( player_dist2 ) / flat : 0.0f;
+}
+
 /*
 ** Determine_Targeting_Position finds the World position and object the player is looking/pointing at
 ** The details get stored in HUDInfo
@@ -1098,8 +1115,8 @@ bool	CCameraClass::Determine_Targeting_Position( void )
 				
 				// Move the point along the raycast until until
 				// target is in front of player.
-				float ray_parameter = 1.1f * WWMath::Sqrt(xy_dist_to_player2) / WWMath::Sqrt(xy_dist_to_target2);
-				StarTargetingPosition = ray.Get_P0() + ray.Get_Dir() * ray_parameter;
+				StarTargetingPosition = ray.Get_P0() + ray.Get_Dir() *
+					Distance_Past_Player(ray.Get_Dir(), xy_dist_to_player2, xy_dist_to_target2);
 			}
 		}
 

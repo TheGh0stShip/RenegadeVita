@@ -760,6 +760,10 @@ bool	VehicleGameObj::Load( ChunkLoadClass &cload )
 
 			case	CHUNKID_SEAT_LIST:
 			{
+				if ( !Has_Definition() ) {
+					loaded = false;
+					break;
+				}
 				if ( (num_seats == 0) || (num_seats != Get_Definition().NumSeats)) {
 					SeatOccupants.Resize(Get_Definition().NumSeats);
 					for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
@@ -786,6 +790,9 @@ bool	VehicleGameObj::Load( ChunkLoadClass &cload )
 				for ( int i = 0; i < num_seats; i++ ) {
 					if ( SeatOccupants[i] != NULL ) {
 						REQUEST_POINTER_REMAP( (void **)&SeatOccupants[i] );
+						SaveLoadSystemClass::Expect_Pointer( (void **)&SeatOccupants[i],
+							[](uint32 kind) { return kind == CHUNKID_GAME_OBJECT_SOLDIER ||
+								kind == CHUNKID_GAME_OBJECT_MENDOZA_BOSS || kind == CHUNKID_GAME_OBJECT_RAVESHAW_BOSS; } );
 					}
 				}
 				break;
@@ -810,6 +817,10 @@ void	VehicleGameObj::On_Post_Load( void )
 	Init_Wheel_Effects();
 	Aquire_Turret_Bones();
 	SmartGameObj::On_Post_Load();
+	for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
+		if ( SeatOccupants[i] != NULL && SeatOccupants[i]->Get_Vehicle() != this ) SeatOccupants[i] = NULL;
+	}
+	OccupiedSeats = Get_Occupant_Count();
 	Create_And_Destroy_Transitions();
 	Update_Damage_Meshes();
 

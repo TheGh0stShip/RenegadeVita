@@ -65,6 +65,9 @@ static bool _has_track_token(const char *name, const char *token)
 	if (name == NULL || token == NULL || *token == '\0') return false;
 	const size_t token_length = strlen(token);
 	for (const char *cursor = name; *cursor != '\0'; ++cursor) {
+		// All tokens are letters. Twelve full comparisons at each letter of the
+		// name of each mesh made a new tank expensive.
+		if ((*cursor | 0x20) != (*token | 0x20)) continue;
 		if (strnicmp(cursor, token, token_length) == 0) return true;
 	}
 	return false;

@@ -1,0 +1,28 @@
+# M10, derived from Mission10.cpp and the level's zones and buildings.
+# The Hand of Nod is a secondary objective. Until the construction yard falls it is
+# repaired faster than rapid fire can hurt it, so the route passes it by.
+goto 2000798 limit=240 # hill above the base
+goto 1110056 limit=180
+goto 2014069 limit=180 # first briefing in the base
+goto 1110014 limit=180
+kill 2000890 limit=300 # officer with the first key card, in the refinery
+take Level_01_Keycard limit=60
+until-objective-done 1012 limit=30
+kill 1153940 limit=300 # refinery
+use 1100166 limit=180 # south-eastern gate
+until-objective-done 1005 limit=60
+use 1100170 limit=180 # eastern gate, the way to the northern half; no objective tells of it
+use 1100169 limit=240 # north-western gate
+until-objective-done 1007 limit=60
+use 2017706 limit=240 # north-eastern gate
+until-objective-done 1006 limit=60
+kill 1153933 limit=400 # construction yard
+until-objective-done 1002 limit=60
+kill 1153931 limit=400 # power plant
+until-objective-done 1001 limit=60
+kill 1153932 limit=400 # communications centre
+until-objective-done 1004 limit=60
+at 146.6 67.5 -5.3 limit=300 # ion cannon beacon drop
+until-present POW_IonCannonBeacon_Player_Grant limit=60
+take POW_IonCannonBeacon_Player_Grant limit=120 # taking it completes the mission
+wait value=60

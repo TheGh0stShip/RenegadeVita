@@ -63,6 +63,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_frame_savings.h"
+#endif
 
 #undef WWASSERT
 #define WWASSERT	assert					// can't use WWASSERT because we use this module in the MAX plugin...
@@ -87,6 +90,10 @@ AABTreeBuilderClass::AABTreeBuilderClass(void) :
 	Polys(NULL),
 	VertCount(0),
 	Verts(NULL)
+#if defined(RENEGADE_VITA_PORT)
+	, PolyBoxes(NULL),
+	PlaneRandom(1)
+#endif
 {
 }
 
@@ -190,7 +197,15 @@ void AABTreeBuilderClass::Build_AABTree(int polycount,TriIndex * polys,int vertc
 	** deleted by the Build_Tree function.
 	*/
 	Root = new CullNodeStruct;
+#if defined(RENEGADE_VITA_PORT)
+	Compute_Poly_Boxes();
+	PlaneRandom = 1;
+#endif
 	Build_Tree(Root,PolyCount,polyindices);
+#if defined(RENEGADE_VITA_PORT)
+	delete[] PolyBoxes;
+	PolyBoxes = NULL;
+#endif
 	polyindices = NULL;
 
 	/*
@@ -325,15 +340,24 @@ AABTreeBuilderClass::Select_Splitting_Plane(int polycount,int * polyindices)
 		/*
 		** Select a random poly and vertex index;
 		*/
+#if defined(RENEGADE_VITA_PORT)
+		int poly_index = polyindices[Plane_Random() % polycount];
+		int vert_index = Plane_Random() % 3;
+#else
 		int poly_index = polyindices[rand() % polycount];
 		int vert_index = rand() % 3;
+#endif
 		const TriIndex * polyverts = Polys + poly_index;
 		const Vector3 * vert = Verts + (*polyverts)[vert_index];
 		
 		/*
 		** Select a random plane
 		*/
+#if defined(RENEGADE_VITA_PORT)
+		switch(Plane_Random() % 3) {
+#else
 		switch(rand() % 3) {
+#endif
 			case 0:	plane.Set(AAPlaneClass::XNORMAL,vert->X);	break;
 			case 1:	plane.Set(AAPlaneClass::YNORMAL,vert->Y);	break;
 			case 2:	plane.Set(AAPlaneClass::ZNORMAL,vert->Z);	break;
@@ -365,6 +389,87 @@ AABTreeBuilderClass::Select_Splitting_Plane(int polycount,int * polyindices)
  * HISTORY:                                                                                    *
  *   6/19/98    GTH : Created.                                                                 *
  *=============================================================================================*/
+#if defined(RENEGADE_VITA_PORT)
+/*
+** The original took the planes to try from rand(). The same numbers choose the
+** spawner of a soldier, the end of a path and the tumbling of a projectile, so
+** reading a mesh at another moment changed the fight that followed. Now every
+** tree has numbers of its own, and reading a mesh leaves the game's alone.
+*/
+int AABTreeBuilderClass::Plane_Random(void)
+{
+	PlaneRandom = PlaneRandom * 6364136223846793005ULL + 1ULL;
+	return int((PlaneRandom >> 32) & 0x7FFFFFFFU);
+}
+
+/*
+** Up to fifty planes are tried for every node of the tree, each against all
+** three vertices of every triangle in it: most of the time that a weapon takes
+** to load when it is first drawn during play. Here the extents of each triangle
+** are worked out once. A triangle lies behind a plane when no vertex is in front
+** of it and one is behind it, which its extents on that axis answer exactly, so
+** the tree is the same to the last bit.
+*/
+void AABTreeBuilderClass::Compute_Poly_Boxes(void)
+{
+	PolyBoxes = NULL;
+	if (!Renegade_Frame_Saving(RENEGADE_SAVE_TREE_BOXES) || PolyCount <= MIN_POLYS_PER_NODE) {
+		return;
+	}
+	PolyBoxes = new PolyBoxStruct[PolyCount];
+	for (int poly_index=0; poly_index<PolyCount; poly_index++) {
+		PolyBoxStruct & box = PolyBoxes[poly_index];
+		box.Min = box.Max = Verts[Polys[poly_index][0]];
+		for (int vert_index=0; vert_index<3; vert_index++) {
+			const Vector3 & point = Verts[Polys[poly_index][vert_index]];
+			// Not a number, or infinite: extents would not answer as the vertices do.
+			if (!(point.X - point.X == 0.0f && point.Y - point.Y == 0.0f && point.Z - point.Z == 0.0f)) {
+				delete[] PolyBoxes;
+				PolyBoxes = NULL;
+				return;
+			}
+		}
+		Update_Min_Max(poly_index,box.Min,box.Max);
+	}
+}
+
+AABTreeBuilderClass::SplitChoiceStruct 
+AABTreeBuilderClass::Compute_Plane_Score_From_Boxes(int polycount,const int * polyindices,const AAPlaneClass & plane)
+{
+	SplitChoiceStruct sc;
+	sc.Plane = plane;
+
+	const int axis = plane.Normal;
+	const float dist = plane.Dist;
+	Vector3 min[2] = { sc.FMin, sc.BMin };
+	Vector3 max[2] = { sc.FMax, sc.BMax };
+	int back_count = 0;
+
+	for (int i=0; i<polycount; i++) {
+		const PolyBoxStruct & box = PolyBoxes[polyindices[i]];
+		const int back = !((&box.Max.X)[axis] - dist > COINCIDENCE_EPSILON) &&
+			((&box.Min.X)[axis] - dist < -COINCIDENCE_EPSILON);
+		back_count += back;
+		Vector3 & low = min[back];
+		Vector3 & high = max[back];
+		if (box.Min.X < low.X) low.X = box.Min.X;
+		if (box.Min.Y < low.Y) low.Y = box.Min.Y;
+		if (box.Min.Z < low.Z) low.Z = box.Min.Z;
+		if (box.Max.X > high.X) high.X = box.Max.X;
+		if (box.Max.Y > high.Y) high.Y = box.Max.Y;
+		if (box.Max.Z > high.Z) high.Z = box.Max.Z;
+	}
+
+	sc.FrontCount = polycount - back_count;
+	sc.BackCount = back_count;
+	sc.FMin = min[0];
+	sc.FMax = max[0];
+	sc.BMin = min[1];
+	sc.BMax = max[1];
+	return sc;
+}
+#endif
+
 AABTreeBuilderClass::SplitChoiceStruct 
 AABTreeBuilderClass::Compute_Plane_Score(int polycount,int * polyindices,const AAPlaneClass & plane)
 {
@@ -374,9 +479,15 @@ AABTreeBuilderClass::Compute_Plane_Score(int polycount,int * polyindices,const A
 	** - the number of polys in each child volume
 	*/
 	SplitChoiceStruct sc;
+#if defined(RENEGADE_VITA_PORT)
+	const int first = PolyBoxes ? polycount : 0;
+	if (PolyBoxes) sc = Compute_Plane_Score_From_Boxes(polycount,polyindices,plane);
+#else
+	const int first = 0;
+#endif
 	sc.Plane = plane;
 
-	for (int i=0; i<polycount; i++) {
+	for (int i=first; i<polycount; i++) {
 
 		switch(Which_Side(plane,polyindices[i])) {
 

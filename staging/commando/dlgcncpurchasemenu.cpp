@@ -177,7 +177,8 @@ CNCPurchaseMenuClass::On_Init_Dialog (void)
 				//
                 const bool visible = !Definition->Get_Page_Hidden() && !Definition->Get_Hidden(index);
                 ctrl->Show(visible);
-                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(visible);
+                // The digits are keys of a PC; the pad moves over the entries.
+                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(false);
 				if (!Definition->Is_Available(index) || (IsProductionDisabled && (cost > 0)) || (player_data->Get_Money () < cost)) {
 					ctrl->Enable (false);
 				}
@@ -849,7 +850,8 @@ CNCPurchaseMenuClass::Update_Enabled_Status (void)
 				//
                 const bool visible = !Definition->Get_Page_Hidden() && !Definition->Get_Hidden(index);
                 ctrl->Show(visible);
-                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(visible);
+                // The digits are keys of a PC; the pad moves over the entries.
+                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(false);
 				if (!Definition->Is_Available(index) || (IsProductionDisabled && (cost > 0)) || (player_data->Get_Money () < cost)) {
 					ctrl->Enable (false);
 				} else {

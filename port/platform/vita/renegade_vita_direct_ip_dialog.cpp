@@ -2,6 +2,7 @@
 
 #include "a4_frontend_lifecycle_boundary.h"
 #include "renegade_network_provider.h"
+#include "renegade_vita_network_text.h"
 #include "resource.h"
 #include "popupdialog.h"
 #include "editctrl.h"
@@ -11,6 +12,7 @@
 #include "dialogresource.h"
 #include "menudialog.h"
 #include "listctrl.h"
+#include "renegade_vita_server_list.h"
 #include "renegade_w3d_directory.h"
 #include <unistd.h>
 #endif
@@ -30,7 +32,7 @@ class DirectIPPopup;
 DirectIPPopup *active_popup = NULL;
 // The shared LAN template stores IDC_STATIC (-1) as an unsigned WORD.
 constexpr int AddressHint = 0xffff;
-const WCHAR AddressFormat[] = L"Enter IPv4[:port] or tt://IPv4:port";
+const WCHAR AddressFormat[] = RENEGADE_VITA_ADDRESS_FORMAT;
 
 bool Is_Endpoint_Space(unsigned long c)
 {
@@ -121,11 +123,11 @@ public:
 		const bool valid = Is_Valid_Endpoint(edit->Get_Text(), endpoint, sizeof(endpoint));
 		if (valid && !strncmp(endpoint, "tt://", 5) && !TT_Setup_Ready()) {
 			Enable_Dlg_Item(IDOK, false);
-			Set_Dlg_Item_Text(AddressHint, L"Missing config/tt-identity-v1.txt");
+			Set_Dlg_Item_Text(AddressHint, RENEGADE_VITA_ADDRESS_NEEDS_IDENTITY);
 			return;
 		}
 		Enable_Dlg_Item(IDOK, valid);
-		Set_Dlg_Item_Text(AddressHint, valid ? L"Select OK to connect" : AddressFormat);
+		Set_Dlg_Item_Text(AddressHint, valid ? RENEGADE_VITA_ADDRESS_READY : AddressFormat);
 		// Cross on the edit field reopens the IME. Return it to the button
 		// after a valid edit, leaving connection initiation to the player.
 		if (valid) {
@@ -228,7 +230,7 @@ class ServerBrowser final : public MenuDialogClass {
 		list->Delete_All_Entries();
 		Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, false);
 		Enable_Dlg_Item(IDC_REFRESH_GAME_LIST, false);
-		Set_Dlg_Item_Text(AddressHint, L"Loading servers...");
+		Set_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC, RENEGADE_VITA_SERVERS_LOADING);
 		Refresh_Directory();
 		loading = true;
 	}
@@ -248,9 +250,7 @@ public:
 	{
 		list = static_cast<ListCtrlClass *>(Get_Dlg_Item(IDC_GAME_LIST_CTRL));
 		Set_Dlg_Item_Text(IDC_MENU_MP_LAN_HOST_BUTTON, L"Direct IP");
-		for (int id : {IDC_NICKNAME_EDIT, IDC_MP_NICKNAME_STATIC}) {
-			if (auto *control = Get_Dlg_Item(id)) { control->Enable(false); control->Show(false); }
-		}
+		Renegade_Vita_Set_Up_Server_List(this);
 		MenuDialogClass::On_Init_Dialog();
 		if (!list) { Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, false); return; }
 		list->Add_Column(L"Server", 0.51f, Vector3(1,1,1));
@@ -266,9 +266,9 @@ public:
 		if (status == DirectoryState::Loading) return;
 		loading = false;
 		Enable_Dlg_Item(IDC_REFRESH_GAME_LIST, true);
-		Set_Dlg_Item_Text(AddressHint, status == DirectoryState::MissingCA ? L"Missing cacert.pem" :
-			status != DirectoryState::Ready ? L"Directory unavailable" :
-			directory.count ? L"W3D Hub Servers" : L"No Renegade servers");
+		Set_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC, status == DirectoryState::MissingCA ? RENEGADE_VITA_SERVERS_NEED_CA :
+			status != DirectoryState::Ready ? RENEGADE_VITA_SERVERS_UNAVAILABLE :
+			directory.count ? RENEGADE_VITA_SERVERS_READY : RENEGADE_VITA_SERVERS_NONE);
 		for (unsigned i = 0; i < directory.count; ++i) {
 			const auto &row = directory.rows[i];
 			WCHAR text[64];
@@ -309,3 +309,6 @@ bool RenegadeVitaDirectIPDialog::Open_Server_Browser()
 	return true;
 }
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

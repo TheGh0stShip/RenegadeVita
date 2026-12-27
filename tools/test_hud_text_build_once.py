@@ -280,13 +280,15 @@ float TimeManager::Seconds = 1.0f / 30.0f;
 
 struct HUDInfo {
 	static WideStringClass Text; static Vector3 Color; static bool Dirty;
-	static void Set_HUD_Help_Text(const WCHAR *s, const Vector3 &c = Vector3(1, 1, 1)) { Text = s; Color = c; Dirty = true; }
+	static void Set_HUD_Help_Text(const WCHAR *s, const Vector3 &c = Vector3(1, 1, 1), float t = 2.0f) { Text = s; Color = c; Seconds = t; Dirty = true; }
+	static float Seconds;
+	static float Get_HUD_Help_Text_Display_Time() { return Seconds; }
 	static void Set_Is_HUD_Help_Text_Dirty(bool d) { Dirty = d; }
 	static bool Is_HUD_Help_Text_Dirty() { return Dirty; }
 	static const WideStringClass &Get_HUD_Help_Text() { return Text; }
 	static const Vector3 &Get_HUD_Help_Text_Color() { return Color; }
 };
-WideStringClass HUDInfo::Text; Vector3 HUDInfo::Color; bool HUDInfo::Dirty = false;
+WideStringClass HUDInfo::Text; Vector3 HUDInfo::Color; bool HUDInfo::Dirty = false; float HUDInfo::Seconds = 2.0f;
 
 struct CameraMock { Vector2 Get_Camera_Target_2D_Offset() { return Vector2(0, 0); } };
 static CameraMock CameraInstance;
@@ -372,6 +374,15 @@ int main()
 		StarInstance.TM.Position = Vector3(float(f) * 0.9f, 0, 0);
 		Frame(f);
 	}
+	// How long a text stays: 2 seconds and the fade, or as long as it asks.
+	const std::string compared = Trace;
+	for (float seconds : {2.0f, 6.0f}) {
+		HUDInfo::Set_HUD_Help_Text(L"Press R and stand still", Vector3(0, 1, 0), seconds);
+		int frames = 0;
+		while (!HUDInfo::Get_HUD_Help_Text().Is_Empty() && frames < 1000) { HUD_Help_Text_Render(); ++frames; }
+		fprintf(stderr, "%.0f:%.1f ", seconds, frames * TimeManager::Seconds);
+	}
+	Trace = compared;	// the comparison of the frames ends above
 	HUD_Help_Text_Shutdown();
 	Objective_Shutdown();
 	assert(LiveTextures == 0);
@@ -393,6 +404,7 @@ class HudTextBuildOnceTests(unittest.TestCase):
                             '/*\n** Info Display')
         program = MOCK + help_text + objective + SCRIPT
         cls.results = {}
+        cls.stay = {}
         with tempfile.TemporaryDirectory(prefix='renegade-hud-text-') as folder:
             cpp = Path(folder) / 'hud_text.cpp'
             cpp.write_text(program)
@@ -405,6 +417,7 @@ class HudTextBuildOnceTests(unittest.TestCase):
                 run = subprocess.run([str(exe)], check=True, capture_output=True, text=True)
                 first, _, trace = run.stdout.partition('\n')
                 cls.results[name] = (int(first.split()[1]), trace)
+                cls.stay[name] = [float(item.split(':')[1]) for item in run.stderr.split()]
 
     def test_rendered_frames_identical(self):
         original = self.results['original'][1].splitlines()
@@ -419,6 +432,14 @@ class HudTextBuildOnceTests(unittest.TestCase):
         # Same length as the first message, so only the string differs.
         self.assertIn('text:Destroy the SAM Base|Range: ', joined)
         self.assertIn('text:Reach the extraction point|Range: ', joined)
+
+    def test_an_instruction_stays_long_enough_to_read(self):
+        # Retail takes every text away after two seconds and a fade of two.
+        for seconds in self.stay['original']:
+            self.assertAlmostEqual(seconds, 4.0, delta=0.2)
+        notice, instruction = self.stay['port']
+        self.assertAlmostEqual(notice, 4.0, delta=0.2)
+        self.assertAlmostEqual(instruction, 8.0, delta=0.2)
 
     def test_port_creates_fewer_text_textures(self):
         original = self.results['original'][0]

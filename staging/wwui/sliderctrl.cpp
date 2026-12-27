@@ -312,12 +312,16 @@ SliderCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 
 	switch (key_id)
 	{
-		case VK_DOWN:
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_DOWN:	// up and down leave the slider on a controller
+#endif
 		case VK_LEFT:
 			Set_Pos (CurrPos - 1);
 			break;
 
+#if !defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 		case VK_UP:
+#endif
 		case VK_RIGHT:
 			Set_Pos (CurrPos + 1);
 			break;

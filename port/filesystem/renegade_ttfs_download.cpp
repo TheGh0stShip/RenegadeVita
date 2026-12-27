@@ -85,7 +85,7 @@ bool Option(CURL *curl, CURLoption option, T value, std::string &error) {
 }
 bool Get(CURL *curl, const std::string &url, Sink &sink, uint64_t deadline, std::string &error) {
     uint64_t now = Milliseconds();
-    if (now >= deadline) { error = "package deadline exceeded"; return false; }
+    if (deadline <= now) { error = "package deadline exceeded"; return false; }
     if (!Option(curl, CURLOPT_URL, url.c_str(), error) ||
         !Option(curl, CURLOPT_WRITEFUNCTION, Write, error) ||
         !Option(curl, CURLOPT_WRITEDATA, &sink, error) ||
@@ -195,3 +195,6 @@ bool Download(const std::string &repository, uint32_t id,
     return finish(true);
 }
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

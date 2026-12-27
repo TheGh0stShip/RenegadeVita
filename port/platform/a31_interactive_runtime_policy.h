@@ -155,11 +155,12 @@ struct A31MissionProgressState
 
 bool A31_Interactive_Render_HUD_Available();
 A31InteractiveHUDState A31_Interactive_Get_HUD_State();
-/* Render-to-texture projectors create additional material passes.  The Vita
-** backend has no render-target projector implementation at this milestone;
-** retain original scene traversal while centrally selecting its original
-** no-projector performance mode. */
+/* Hand the stored performance options, shadows included, to the live scene. */
 void A31_Interactive_Apply_Render_Capabilities();
+/* Load what projected shadows need while the loading screen is up. The question
+** whether memory is too short is asked only for rendered shadows; a level that
+** has none left for them shows blobs. */
+void A31_Interactive_Prepare_Shadows(bool (*memory_is_short)());
 // Bind the Vita controller only through original Input functions and slider
 // identifiers.  Player, camera, action, and simulation ownership remains in
 // Commando/Combat.
@@ -195,3 +196,6 @@ void A31_Interactive_End_Mission_Completion_Observation();
 /* Observe only original ObjectiveManager, ConversationMgr, and Star state.
 ** This API cannot advance scripts, objectives, or player control. */
 A31MissionProgressState A31_Interactive_Get_Mission_Progress_State();
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

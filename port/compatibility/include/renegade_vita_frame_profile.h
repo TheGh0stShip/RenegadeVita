@@ -12,14 +12,16 @@
 //
 // Many original scopes sit on per-object, per-wheel, per-integration-step or
 // per-draw paths, so one frame can open thousands of them. Every scope is
-// counted, but only the first few calls of a scope in a frame are timed
-// exactly; later calls are timed with probability 1/16 and the scope's frame
-// time is the exact part plus the sampled mean times the remaining calls.
+// counted, but only the first two calls of a scope in a frame are timed
+// exactly, or the first eight if the previous frame had no more than eight;
+// later calls are timed with probability 1/16 and the scope's frame time is
+// the exact part plus the sampled mean times the remaining calls.
 // Once-per-frame subsystem scopes therefore stay exact, while the clock (a
 // kernel call on Vita) is read for a bounded share of hot scopes.
 //
-// Collection is enabled at startup (build default, overridable with
-// ux0:data/renegade/user/config/frame-profile-v1.flag = "RVFP1 0|1\n").
+// Development checkpoint builds collect from the start, builds for play do
+// not. ux0:data/renegade/user/config/frame-profile-v1.flag = "RVFP1 0|1\n"
+// switches either kind at launch.
 // Every 120 profiled frames one "A3.6 frame-profile:" line reports the top
 // scopes by window time plus the breakdown of the window's worst frame.
 // Disabled collection costs one load and branch per scope.
@@ -93,6 +95,21 @@ private:
 	RenegadeLoadCounters before;
 };
 
+// One ray through the whole scene, charged to the code that cast it. Time up
+// to Moving_Objects() is the static world, the rest the moving objects. The
+// few rays through a collected collision region count as static.
+class RenegadeRayProfile {
+public:
+	explicit RenegadeRayProfile(const void *caller);
+	~RenegadeRayProfile();
+	void Moving_Objects();
+	RenegadeRayProfile(const RenegadeRayProfile &) = delete;
+	RenegadeRayProfile &operator=(const RenegadeRayProfile &) = delete;
+private:
+	int record;
+	uint32_t start, moving;
+};
+
 class RenegadeVitaFrameProfileScope {
 public:
 	explicit RenegadeVitaFrameProfileScope(const char *name)
@@ -118,3 +135,6 @@ private:
 #define RENEGADE_FRAME_PROFILE(name) do {} while (0)
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

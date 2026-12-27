@@ -7,6 +7,7 @@
 // original WWAudio runtime is brought in as its own coherent closure.
 
 #include "renegade_vita_frame_profile.h"
+#include "renegade_frame_savings.h"
 #include "dx8wrapper.h"
 #include "lightenvironment.h"
 #include "debug.h"
@@ -50,6 +51,7 @@
 #include "definition.h"
 #include "definitionmgr.h"
 #include "hud.h"
+#include "hudinfo.h"
 #include "input.h"
 #include "messagewindow.h"
 #include "objectives.h"
@@ -58,6 +60,7 @@
 #include "dinput.h"
 #include "renegade_vita_input_contract.h"
 #include "renegade_vita_input_telemetry.h"
+#include "renegade_vita_lesson_state.h"
 #include "pscene.h"
 #include "render2d.h"
 #include "renegade_vita_frontend_layout.h"
@@ -68,13 +71,18 @@
 #include "translateobj.h"
 #include "translatedb.h"
 #include "weapons.h"
+#include "weaponbag.h"
 #include "wwaudio.h"
 #include "ww3d.h"
 #include "renegade_vita_options.h"
+#include "renegade_vita_shadow_statistics.h"
+#include "assetmgr.h"
+#include "texture.h"
 #include "ww3d_vita_renderer.h"
 #include "a31_vita_hud_presentation.h"
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 #include <psp2/kernel/processmgr.h>
+#include "a30_vita_runtime.h"
 static A31SimulationStageTotals g_campaign_simulation_stages = {};
 // Defined by the staged WWPhys pscene_collision.cpp (diagnostic counters).
 extern unsigned int g_renegade_phys_cast_counts[6];
@@ -509,13 +517,52 @@ void A31_Interactive_Apply_Render_Capabilities()
 {
 	PhysicsSceneClass *scene = CombatManager::Get_Scene();
 	if (scene != NULL) {
-		/* Original system settings and the scene own projector enablement and
-		** shadow mode. The native material-pass path can render projectors that
-		** already own textures; suppressing both lists here also removed authored
-		** non-render-target effects. Unsupported render-target allocation remains
-		** explicit at DX8Wrapper::Create_Render_Target. */
+		/* The desktop system settings are not part of this build, so the stored
+		** options also own the shadow mode and both projector lists. */
 		RenegadeVitaOptions::Apply_Performance(*scene);
 	}
+}
+
+void A31_Interactive_Prepare_Shadows(bool (*memory_is_short)())
+{
+	PhysicsSceneClass *scene = CombatManager::Get_Scene();
+	WW3DAssetManager *assets = WW3DAssetManager::Get_Instance();
+	if (scene == NULL || assets == NULL) return;
+	// The projectors of scenery do not ask. They are small, and a tree without
+	// one keeps the sun from every vehicle behind it.
+	// Rendered shadows ask before the mode is set, because that makes their textures.
+	const bool refused = RenegadeVitaOptions::Wanted_Shadows().shadow_mode > PhysicsSceneClass::SHADOW_MODE_BLOBS &&
+		memory_is_short != NULL && memory_is_short();
+	RenegadeVitaOptions::No_Rendered_Shadows() = refused;
+	RenegadeVitaOptions::Apply_Shadows(*scene);
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+	if (refused) A30_Vita_Log("A4 shadow preparation: no memory for rendered shadows, this level shows blobs\n");
+#endif
+	// The projectors ask for these by name; the first shadow in view would
+	// otherwise load them during play. The asset manager keeps them.
+	const char *const names[] = {"shadowblob.tga", "MultProjectorGradient.tga",
+		"AddProjectorGradient.tga"};
+	unsigned loaded = 0U;
+	for (const char *name : names) {
+		TextureClass *texture = assets->Get_Texture(name);
+		if (texture == NULL) continue;
+		texture->Init();
+		if (texture->Peek_DX8_Texture() != NULL) ++loaded;
+		REF_PTR_RELEASE(texture);
+	}
+	// The scene does this at the start of its first update.
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+	const uint64_t start = sceKernelGetProcessTimeWide();
+#endif
+	scene->Generate_Static_Shadow_Projectors();
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+	const RenegadeVitaShadowStatistics &made = g_renegade_vita_shadow_statistics;
+	A30_Vita_Log("A4 shadow preparation: textures=%u/3 scenery=%u/%u scenery_textures=%u elapsed_us=%llu\n",
+		loaded, made.scenery_total, made.scenery_casters, made.scenery_textures,
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+#else
+	(void)loaded;
+#endif
 }
 
 void A31_Interactive_Configure_Vita_Controls()
@@ -550,6 +597,10 @@ void A31_Interactive_Configure_Vita_Controls()
 #endif
 	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_QUICKSAVE, DIK_F5);
 	Input::Set_Secondary_Key_For_Function(INPUT_FUNCTION_QUICKSAVE, 0);
+	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_EVA_MAP_SCREEN, DIK_M);
+	Input::Set_Secondary_Key_For_Function(INPUT_FUNCTION_EVA_MAP_SCREEN, 0);
+	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_EVA_OBJECTIVES_SCREEN, DIK_O);
+	Input::Set_Secondary_Key_For_Function(INPUT_FUNCTION_EVA_OBJECTIVES_SCREEN, 0);
 	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_CYCLE_POG, DIK_BACK);
 	Input::Set_Secondary_Key_For_Function(INPUT_FUNCTION_CYCLE_POG, 0);
 	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_MOVE_FORWARD,
@@ -643,6 +694,41 @@ bool A31_Interactive_Sample_Crouch_Player_Context(
 	return true;
 }
 
+bool Renegade_Vita_Sample_Lesson_State(RenegadeVitaLessonState &state)
+{
+	state = RenegadeVitaLessonState();
+	state.weapon = "";
+	SoldierGameObj *star = CombatManager::Get_The_Star();
+	if (star == NULL) return false;
+	CCameraClass *camera = CombatManager::Get_Camera();
+	state.in_control = star->Is_Control_Enabled() && !star->Is_Dead() &&
+		!star->Is_Destroyed() && !(camera != NULL && camera->Is_In_Cinematic());
+	state.in_vehicle = star->Get_Vehicle() != NULL || star->Is_In_Vehicle();
+	state.climbing = star->Is_On_Ladder();
+	state.crouched = star->Is_Crouched();
+	state.first_person = CombatManager::Is_First_Person();
+	state.hint_visible = !HUDInfo::Get_HUD_Help_Text().Is_Empty();
+	WeaponClass *weapon = star->Get_Weapon();
+	if (weapon != NULL && weapon->Get_Definition() != NULL) {
+		state.weapon = weapon->Get_Definition()->Get_Name();
+	}
+	return true;
+}
+
+int Renegade_Vita_Player_Rounds(const char *name)
+{
+	SoldierGameObj *star = CombatManager::Get_The_Star();
+	WeaponBagClass *bag = star != NULL ? star->Get_Weapon_Bag() : NULL;
+	if (bag == NULL) return 0;
+	for (int index = 0; index < bag->Get_Count(); ++index) {
+		WeaponClass *weapon = bag->Peek_Weapon(index);
+		if (weapon == NULL || weapon->Get_Definition() == NULL ||
+			stricmp(weapon->Get_Definition()->Get_Name(), name) != 0) continue;
+		return weapon->Get_Total_Rounds();
+	}
+	return 0;
+}
+
 void A31_Interactive_Begin_Mission_Completion_Observation()
 {
 	g_mission_completion_observation_active = true;
@@ -671,6 +757,7 @@ void A31_Interactive_End_Mission_Completion_Observation()
 
 A31MissionProgressState A31_Interactive_Get_Mission_Progress_State()
 {
+	RENEGADE_FRAME_PROFILE("Mission Progress State");
 	A31MissionProgressState state = {};
 	state.active_conversation_id = -1;
 	state.active_conversation_state = -1;
@@ -796,6 +883,19 @@ void A31_Interactive_Run_Simulation_Frame()
 		}
 #endif
 	}
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND)
+	// Original objectives and map keys (combatgmode.cpp): the EVA opens on
+	// their page. Combat_To_Menu belongs to the native outer loop here too.
+	if (combat_mode != NULL && combat_mode->Is_Active() && IS_MISSION) {
+		const bool map = Input::Get_State(INPUT_FUNCTION_EVA_MAP_SCREEN);
+		if (map || Input::Get_State(INPUT_FUNCTION_EVA_OBJECTIVES_SCREEN)) {
+			extern void A31_Vita_Request_Eva_Page(bool map);
+			A31_Vita_Request_Eva_Page(map);
+			cNetwork::Update();
+			return;
+		}
+	}
+#endif
 	/* Match the desktop main loop: suspended Combat returns before control and
 	** simulation, while cNetwork still services the local session. The missing
 	** desktop menu is presentation-only and does not become a second pause
@@ -815,6 +915,7 @@ void A31_Interactive_Run_Simulation_Frame()
 		Vita_Append_A22_Runtime_Breadcrumb("save", "original quicksave requested; file and reload success unassessed");
 		CombatGameModeClass::Quick_Save();
 	}
+	CombatGameModeClass::Process_Quick_Save(false);
 #endif
 	// Original Commando mainloop.cpp services queued paths before game-mode
 	// control/Think. Without this, Goto actions wait forever in THINKING.
@@ -936,9 +1037,11 @@ uint32_t Count_Physics_Objects(RefPhysListIterator iterator)
 ** same sample point yields the same sector id, LastValidVisId and
 ** VisSectorMissing values that the render pass just stored.  Counts mirror
 ** the original per-object tests (PVS bit of Get_Vis_Object_ID plus
-** Overlap_Test of Get_Cull_Box); hierarchical node rejection and the dynamic
-** grid's no-grid list are not replicated, so the collected figures are upper
-** bounds of what Collect_Visible_Objects returned. */
+** Overlap_Test of Get_Cull_Box).  For moving objects that is what the grid
+** collects, apart from its no-grid list.  For static objects the figure is a
+** lower bound: the tree keeps the frustum planes a box has passed for all
+** branches that follow, so it also collects objects outside the view, whose
+** meshes are rejected later.  lists= has the true lengths. */
 static void Sample_Original_Visibility_Census(PhysicsSceneClass &scene,
 	CameraClass &camera)
 {
@@ -947,6 +1050,8 @@ static void Sample_Original_Visibility_Census(PhysicsSceneClass &scene,
 	if (++sample_frame % 120U != 0U || census_logs >= 1024U) return;
 	++census_logs;
 	const uint64_t census_start_us = sceKernelGetProcessTimeWide();
+	unsigned listed_static = 0U, listed_ws = 0U, listed_dynamic = 0U;
+	scene.Count_Visible_Objects(listed_static, listed_ws, listed_dynamic);
 
 	VisTableClass *pvs = scene.Get_Vis_Table_For_Rendering(camera);
 	const int pvs_bits = pvs != NULL ? pvs->Get_Bit_Count() : 0;
@@ -983,7 +1088,7 @@ static void Sample_Original_Visibility_Census(PhysicsSceneClass &scene,
 		"sector=%d missing=%d fallback=%d pvs_true=%d/%d "
 		"static total/ws/in_frustum/pvs_hidden/vis_saved/collected=%u/%u/%u/%u/%u/%u "
 		"dynamic total/in_frustum/pvs_hidden/vis_saved/collected=%u/%u/%u/%u/%u "
-		"census_us=%llu\n",
+		"census_us=%llu lists=%u/%u/%u\n",
 		sample_frame, scene.Is_Vis_Enabled() ? 1 : 0,
 		scene.Is_Vis_Inverted() ? 1 : 0, sector,
 		scene.Is_Vis_Sector_Missing() ? 1 : 0,
@@ -993,7 +1098,8 @@ static void Sample_Original_Visibility_Census(PhysicsSceneClass &scene,
 		d.total, d.in_frustum, d.pvs_hidden, d.vis_saved,
 		d.in_frustum - d.vis_saved,
 		static_cast<unsigned long long>(
-			sceKernelGetProcessTimeWide() - census_start_us));
+			sceKernelGetProcessTimeWide() - census_start_us),
+		listed_static, listed_ws, listed_dynamic);
 }
 #endif
 
@@ -1020,15 +1126,18 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 	static uint32_t census_age = 0U;
 	static uint32_t census_static = 0U;
 	static uint32_t census_dynamic = 0U;
+	static uint32_t census_lights = 0U;
 	if (census_scene != scene || census_age == 0U) {
 		census_scene = scene;
 		census_static = Count_Physics_Objects(scene->Get_Static_Object_Iterator());
 		census_dynamic = Count_Physics_Objects(scene->Get_Dynamic_Object_Iterator());
+		census_lights = static_cast<uint32_t>(scene->Get_Static_Light_Count());
 	}
 	census_age = (census_age + 1U) % 120U;
 	trace.static_object_count = census_static;
 	trace.dynamic_object_count = census_dynamic;
-	trace.static_light_count = static_cast<uint32_t>(scene->Get_Static_Light_Count());
+	trace.static_light_count = Renegade_Frame_Saving(RENEGADE_SAVE_LIGHT_CENSUS) ? census_lights :
+		static_cast<uint32_t>(scene->Get_Static_Light_Count());
 	trace.visibility_table_size = static_cast<uint32_t>(scene->Get_Vis_Table_Size());
 	trace.visibility_table_count = static_cast<uint32_t>(scene->Get_Vis_Table_Count());
 	const Vector3 camera_position = camera->Get_Position();
@@ -1147,6 +1256,18 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 			trace.input_buttons = input.buttons;
 		}
 
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	// Of the frame before this one.
+	static unsigned shadow_frame = 0U;
+	if (++shadow_frame % 120U == 0U) {
+		const RenegadeVitaShadowStatistics &shadows = g_renegade_vita_shadow_statistics;
+		A30_Vita_Log("A4 shadows: mode=%d scenery=%d/%u objects=%u rendered=%u receivers=%u joined=%u/%u outlines=%u/%u\n",
+			int(scene->Get_Shadow_Mode()), scene->Are_Static_Projectors_Enabled() ? int(shadows.scenery) : -1,
+			shadows.scenery_total, shadows.objects, shadows.rendered, shadows.receivers,
+			shadows.joined_passes, shadows.joined_draws,
+			shadows.outline_meshes, shadows.outline_draws);
+	}
+#endif
 	/* Match the original GameModeManager::Render envelope.  PhysicsScene's
 	** render method consumes its visible lists; without this pre-pass an intact
 	** Combat frame can legally traverse zero objects. */
@@ -1186,6 +1307,7 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 			CombatManager::Get_Message_Window();
 		trace.message_window_available = message_window != NULL;
 		if (message_window != NULL) {
+			RENEGADE_FRAME_PROFILE("Message Window Render");
 			message_window->Render();
 			trace.message_window_render_called = true;
 		}
@@ -1845,3 +1967,6 @@ void SortingRendererClass::Insert_Triangles(unsigned short, unsigned short,
 /* The original profiler only needs the calibrated reciprocal.  CPU feature
  * probing is x86/Win32 assembly and stays behind the platform boundary. */
 double CPUDetectClass::InvProcessorTicksPerSecond = 1.0e-9;
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

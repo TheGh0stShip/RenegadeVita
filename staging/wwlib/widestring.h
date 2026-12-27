@@ -151,7 +151,7 @@ private:
 	{
 		MAX_TEMP_STRING	= 4,
 		MAX_TEMP_LEN		= 256,
-		MAX_TEMP_BYTES		= (MAX_TEMP_LEN * sizeof (WCHAR)) + sizeof (HEADER),
+		MAX_TEMP_BYTES		= ((MAX_TEMP_LEN + 2) * sizeof (WCHAR)) + sizeof (HEADER),	// the rest stays zero
 	};
 
 	////////////////////////////////////////////////////////////
@@ -707,7 +707,11 @@ WideStringClass::Allocate_Buffer (int length)
 	//	Allocate a buffer that is 'length' characters long, plus the
 	// bytes required to hold the header.
 	//
-	char *buffer = new char[(sizeof (WCHAR) * length) + sizeof (WideStringClass::_HEADER)];
+	// One more character stays zero. Text is read from files straight into
+	// this buffer, and damaged text may come without its end.
+	//
+	char *buffer = new char[(sizeof (WCHAR) * (length + 1)) + sizeof (WideStringClass::_HEADER)];
+	reinterpret_cast<WCHAR *>(buffer + sizeof (WideStringClass::_HEADER))[length] = 0;
 	
 	//
 	//	Fill in the fields of the header

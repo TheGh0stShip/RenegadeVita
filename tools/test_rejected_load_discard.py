@@ -87,6 +87,86 @@ class RejectedLoadDiscardContract(unittest.TestCase):
         self.assertTrue({'ReferencerClass', 'ScriptableGameObj', 'MoveablePhysClass'} <= overrides, overrides)
 
 
+REFUSED = r'''
+#undef NDEBUG
+#include <cassert>
+#include <vector>
+struct ScriptableGameObj;
+struct GameObjObserverClass { int destroyed = 0; void Destroyed(ScriptableGameObj *) { ++destroyed; } };
+struct GameObjObserverList : std::vector<GameObjObserverClass *> {
+	int Count() const { return int(size()); }
+	void Delete(int index) { erase(begin() + index); }
+};
+struct BaseGameObj {
+	bool pending = false;
+	bool Is_Delete_Pending() { return pending; }
+	void Set_Delete_Pending() { pending = true; }
+	void On_Post_Load_Discarded() {}
+};
+struct CombatManager {
+	static bool Are_Observers_Active() { return true; }
+	static void Star_Killed() {}
+};
+#define COMBAT_STAR nullptr
+struct ScriptableGameObj : BaseGameObj {
+	bool LoadRefused = false;
+	GameObjObserverList Observers;
+	const GameObjObserverList &Get_Observers() { return Observers; }
+	void Set_Delete_Pending() SET_DELETE_PENDING
+	void On_Post_Load_Discarded() DISCARDED
+};
+int main()
+{
+	GameObjObserverClass played, refused;
+	ScriptableGameObj object, partial;
+	object.Observers.push_back(&played);
+	partial.Observers.push_back(nullptr);
+	partial.Observers.push_back(&refused);
+	partial.On_Post_Load_Discarded();
+	for (ScriptableGameObj *each : { &object, &partial }) {
+		each->Set_Delete_Pending();
+		each->Set_Delete_Pending();
+		assert(each->pending);
+	}
+	// A level that was played tells its scripts once, a refused one never.
+	assert(played.destroyed == 1);
+	assert(refused.destroyed == 0 && partial.Observers.Count() == 1);
+	return 0;
+}
+'''
+
+
+class RejectedLoadScripts(unittest.TestCase):
+    def test_clearing_a_refused_level_is_no_event_for_scripts(self):
+        text = read('combat/scriptablegameobj.cpp').replace('\r\n', '\n')
+        program = REFUSED.replace('SET_DELETE_PENDING', body(text, 'void	ScriptableGameObj::Set_Delete_Pending')) \
+                         .replace('DISCARDED', body(text, 'void ScriptableGameObj::On_Post_Load_Discarded'))
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'refused.cpp'
+            source.write_text(program)
+            subprocess.run(['c++', '-std=c++17', '-g', '-fsanitize=address,undefined',
+                            '-fno-sanitize-recover=all', str(source), '-o', str(source.with_suffix(''))], check=True)
+            subprocess.run([str(source.with_suffix(''))], check=True, timeout=20)
+        self.assertRegex(text, r'LoadRefused\( false \)')
+
+
+class RejectedLoadNotice(unittest.TestCase):
+    def test_the_main_menu_says_why_it_is_there(self):
+        runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text('latin1')
+        queue = body(runtime, 'void Queue_Local_Load_Failure_Recovery(')
+        self.assertIn('if (g_loading_saved_game && !return_to_lan_menu)', queue)
+        self.assertIn('L"This saved game is damaged and cannot be loaded."', queue)
+        menu = body(runtime, 'bool Run_Original_Frontend_Intro_And_Menu(')
+        location = menu.index('} else if (start_at_main_menu) {')
+        shown = menu.index('DlgMsgBox::DoDialog(L"Load failed", g_refused_save_notice);')
+        self.assertLess(location, menu.index('LOC_MAIN_MENU', location))
+        self.assertLess(menu.index('LOC_MAIN_MENU', location), shown)
+        self.assertLess(shown, menu.index('g_refused_save_notice = NULL;'))
+        # Known before anything of the save is read.
+        self.assertLess(runtime.index('g_loading_saved_game = loading_checkpoint;'),
+                        runtime.index('CombatManager::Load_Level_Threaded(load_source, false);'))
+
+
 class RejectedLoadDiscardHost(unittest.TestCase):
     def test_rejected_load_unwinds_under_asan(self):
         retained = os.environ.get('RENEGADE_REJECTED_LOAD_PROBE_DIRECTORY')
@@ -124,7 +204,109 @@ class RejectedLoadDiscardHost(unittest.TestCase):
                 (path / 'runtime.log').write_text(result.stdout + result.stderr)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr[-6000:])
             self.assertIn('negative control: unlinked referencer destruction crashed as expected', result.stdout)
-            self.assertIn('PASS rejected_load_discard accepted=2 rejected=2 negative_control=crash', result.stdout)
+            self.assertIn('PASS rejected_load_discard accepted=3 rejected=3 negative_control=crash', result.stdout)
+
+
+class RejectedLoadBodies(unittest.TestCase):
+    """Objects of a refused save may lack a physics body, or point to one that was refused."""
+
+    def test_refused_bodies_live_until_the_scene_is_cleared(self):
+        loader = (ROOT / 'staging/wwphys/pscene_saveload.cpp').read_text('latin1')
+        load = loader[loader.index('bool PhysicsSceneClass::Load_Dynamic_Objects'):]
+        keep = load.index('else RejectedObjList.Add(obj);')
+        self.assertLess(load.index('if (object_loaded) Internal_Add_Dynamic_Object(obj);'), keep)
+        self.assertLess(load.index('obj->Peek_Model() != NULL'), load.index('DynamicCullingSystem->Add_Object(obj)'))
+        self.assertLess(keep, load.index('obj->Release_Ref();', keep))
+        scene = (ROOT / 'staging/wwphys/pscene.cpp').read_text('latin1')
+        clear = scene[scene.index('void PhysicsSceneClass::Remove_All(void)'):]
+        self.assertIn('RejectedObjList.Reset_List();', clear[:clear.index('\n}')])
+
+    def test_refused_objects_stay_while_the_loader_knows_them(self):
+        bag = body(read('combat/weaponbag.cpp'), 'WeaponBagClass::Load')
+        self.assertIn('if (!weapon->Load(cload)) loaded = false;', bag)
+        self.assertNotIn('delete', bag)
+        paths = body(read('wwphys/pathmgr.cpp'), 'PathMgrClass::Load (')
+        self.assertIn('if (!path_object->Load (cload)) loaded = false;', paths)
+        self.assertNotIn('Release_Ref', paths)
+
+    def test_the_most_used_pointers_must_lead_to_their_class(self):
+        # Requests that ask for no class: level data, or a target without a kind of its own.
+        free = {'m_Waypoints[index]', 'm_EnterPortal', 'm_ExitPortal', 'Observer', 'Carrier', 'script->Get_Owner_Ptr()',
+                'PlayerData', 'pointer', 'ArcObjects[index]', 'ThrownObject', 'Mechanism'}
+        asked = 0
+        for path in sorted([*STAGE.glob('combat/*.cpp'), *STAGE.glob('wwphys/*.cpp')]):
+            text = path.read_text('latin1')
+            for request in re.finditer(r'^\s*REQUEST_\w*POINTER_REMAP\s*\((?:\s*\([\w ]+\*\*\))?\s*&?(.+?)\s*\);', text, re.M):
+                if request[1] in free:
+                    continue
+                self.assertRegex(text[request.end():request.end() + 80],
+                                 r'^\s*SaveLoadSystemClass::Expect_Pointer\( \(void \*\*\)&' + re.escape(request[1]) + ',',
+                                 f'{path.name}: {request[1]}')
+                asked += 1
+        self.assertEqual(asked, 25)
+        # And an object is only made by a factory whose class the caller casts to.
+        for name in ('wwphys/pscene_saveload.cpp', 'wwphys/phys.cpp', 'combat/soldier.cpp', 'combat/action.cpp'):
+            self.assertRegex(read(name), r'Find_Persist_Factory\( ?cload\.Cur_Chunk_ID\(\),\s*(SaveLoadSystemClass::Is_Kind<|\[\])', name)
+        self.assertIn('new_obj,CHUNKID);', read('wwsaveload/persistfactory.h'))
+        self.assertIn('(CullableClass *)this, Get_Factory().Chunk_ID());', read('wwphys/phys.cpp'))
+        self.assertIn('if (!node->Data()->Has_Definition()) loaded = false;', body(read('combat/gameobjmanager.cpp'), 'GameObjManager::Load('))
+
+    def test_a_pointer_that_leads_nowhere_is_harmless_in_play(self):
+        for name, function, guard, use in (
+                ('combat/vehicledriver.cpp', 'VehicleDriverClass::Drive (void)', 'if (m_GameObj == NULL || m_CurrentPath == NULL) return true;', 'm_CurrentPath->'),
+                ('combat/pilot.cpp', 'PilotClass::Think (void)', 'if (m_GameObj == NULL) return true;', 'Process_Hover ();'),
+                ('combat/pathaction.cpp', 'PathActionClass::Process (void)', 'if (GameObj == NULL || Path == NULL) Set_Finished ();', 'switch (Type)'),
+                ('combat/bullet.cpp', 'BulletClass::On_Post_Load (void)', 'if (Projectile == NULL) {', 'Projectile->Set_Observer(this);'),
+                # A seat and its soldier must not keep each other when one side is lost.
+                ('combat/soldier.cpp', 'SoldierGameObj::On_Post_Load( void )', '!Vehicle->Contains_Occupant( this ) ) Vehicle = NULL;', '// Hide if in vehicle'),
+                ('combat/vehicle.cpp', 'VehicleGameObj::On_Post_Load( void )', 'SeatOccupants[i]->Get_Vehicle() != this ) SeatOccupants[i] = NULL;', 'Create_And_Destroy_Transitions();')):
+            text = body(read(name), function)
+            self.assertLess(text.index(guard), text.index(use), name)
+        vehicle = body(read('combat/vehicle.cpp'), 'VehicleGameObj::On_Post_Load( void )')
+        self.assertLess(vehicle.index('SeatOccupants[i] = NULL;'), vehicle.index('OccupiedSeats = Get_Occupant_Count();'))
+
+    def test_unknown_states_and_missing_definitions_are_refused(self):
+        weapon = body(read('combat/weapons.cpp'), 'WeaponClass::Load(')
+        self.assertIn('if ((unsigned)State > STATE_END_SWITCH) loaded = false;', weapon)
+        human = body(read('combat/humanstate.cpp'), 'HumanStateClass::Load(')
+        self.assertIn('if ( (unsigned)State > HIGHEST_HUMAN_STATE ) loaded = false;', human)
+        self.assertIn('return loaded;', human)
+        vehicle = body(read('combat/vehicle.cpp'), 'VehicleGameObj::Load(')
+        self.assertLess(vehicle.index('if ( !Has_Definition() )'), vehicle.index('Get_Definition().NumSeats'))
+        self.assertIn('if ( Has_Definition() ) Set_Player_Type(', read('combat/building.cpp'))
+
+    def test_damaged_values_do_not_become_an_index_or_a_wild_pointer(self):
+        gear = body(read('wwphys/motorvehicle.cpp'), 'bool MotorVehicleClass::Load')
+        self.assertIn('if (CurrentGear < 0 || (CurrentGear > 0 && (def == NULL || CurrentGear >= def->GearCount))) loaded = false;', gear)
+        vehicle = read('wwphys/vehiclephys.cpp')
+        self.assertIn('if (Definition == NULL) loaded = false;', body(vehicle, 'bool VehiclePhysClass::Load'))
+        wheels = body(vehicle, 'void VehiclePhysClass::Update_Cached_Model_Parameters')
+        self.assertLess(wheels.index('Definition == NULL) return;'), wheels.index('Create_Wheels();'))
+        dazzle = body(read('ww3d2/dazzle.cpp'), 'DazzlePersistFactoryClass::Load(')
+        self.assertLess(dazzle.index('Get_Type_ID(dazzle_type) < type_count'), dazzle.index('NEW_REF(DazzleRenderObjClass'))
+        part = body(read('combat/buildingaggregate.cpp'), 'void BuildingAggregateClass::On_Post_Load(void)')
+        self.assertLess(part.index('(unsigned)CurrentState >= BuildingStateClass::STATE_COUNT'), part.index('Set_Current_State('))
+        self.assertIn('if ( !HumanState.Has_Human_Phys() ) loaded = false;', body(read('combat/soldier.cpp'), 'SoldierGameObj::Load('))
+        self.assertIn('Conversation != NULL && !cload.Has_Error()', body(read('combat/activeconversation.cpp'), 'ActiveConversationClass::Load ('))
+        self.assertIn('Is_Kind<SaveLoadSystemClass::KIND_PLAYER_DATA>', read('combat/smartgameobj.cpp'))
+        self.assertIn('SaveLoadSystemClass::KIND_PLAYER_DATA);', body(read('commando/player.cpp'), 'cPlayer::Load('))
+        self.assertIn('if ( WeaponBag != NULL ) WeaponBag->Restore_Owner();', body(read('combat/armedgameobj.cpp'), 'ArmedGameObj::On_Post_Load('))
+
+    def test_clearing_asks_for_the_body_first(self):
+        combat = ROOT / 'staging/combat'
+        cinematic = (combat / 'cinematicgameobj.cpp').read_text('latin1')
+        end = cinematic[cinematic.index('CinematicGameObj::~CinematicGameObj()'):]
+        self.assertLess(end.index('if ( Peek_Physical_Object() != NULL )'), end.index('Remove_From_Dirty_Cull_List'))
+        header = (combat / 'physicalgameobj.h').read_text('latin1')
+        self.assertIn('Peek_Model( void ) { return PhysObj != NULL ? PhysObj->Peek_Model() : NULL; }', header)
+        state = body(read('combat/humanstate.cpp'), 'void	HumanStateClass::Set_State')
+        self.assertLess(state.index('if ( HumanPhys == NULL )'), state.index('State = state;'))
+        self.assertLess(state.index('if ( HumanPhys == NULL )'), state.index('HumanPhys->'))
+        soldier = read('combat/soldier.cpp')
+        leave = body(soldier, 'void	SoldierGameObj::Exit_Destroyed_Vehicle')
+        self.assertLess(leave.index('if ( Peek_Physical_Object() == NULL )'), leave.index('Peek_Human_Phys()->'))
+        burning = body(soldier, 'void	SoldierGameObj::Set_Special_Damage_Mode')
+        self.assertLess(burning.index('Peek_Model() != NULL'), burning.index('Peek_Model()->'))
 
 
 if __name__ == '__main__':

@@ -11,21 +11,6 @@ index 04a8c4f..9b39e48 100644
  			break;
  		}		
  		
-diff --git a/soldier.cpp b/soldier.cpp
-index 23ff0b4..0f0610d 100644
---- a/soldier.cpp
-+++ b/soldier.cpp
-@@ -3470,6 +3470,10 @@ float SoldierGameObj::Say_Dynamic_Dialogue
- 			}
- 		}
- 
-+#if defined(RENEGADE_VITA_PORT)
-+		display_text = true;
-+#endif
-+
- 		//
- 		//	Check to see if this string is commented out.
- 		//
 diff --git a/sniper.cpp b/sniper.cpp
 index be98abc..85af67c 100644
 --- a/sniper.cpp

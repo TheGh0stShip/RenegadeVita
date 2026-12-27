@@ -1,5 +1,245 @@
 # Campaign input and audio
 
+## First use of a sound
+
+WWAudio reads a sound when it is first played, on the game thread. The
+handheld owner session (dev420) holds 555 such reads during play, 6.4 s in
+all, with 6.2 s of it in frames that were already late; one read took 309 ms.
+The loading screen had read 26 to 31 weapon and explosion sounds per level,
+but kept only those up to 20,000 bytes, so the rest was read again in play.
+
+`A35LevelSoundPlan` lists the sounds of a level from its objects, spawners,
+weapons, vehicles, pickups, cinematic scripts, conversations and surface
+effects. `A35SoundReadahead` reads them on a background thread, one file at a
+time, and hands the image over at the first use. `A35SoundForesight` reads
+the shared sounds on the loading screen, at most 1.5 s, and the rest during
+play. The next lines of a running conversation, and those of soldiers within
+50 m, go first. Up to 12 MB hold images that were not used yet, less if the
+heap would keep under 64 MB free. A sound that is not ready takes the old
+path. What is played, and when, is not changed.
+
+When the memory is full, the sounds many objects share (weapons, vehicles,
+scripts) stay, unless a line of a conversation finds no other room. A
+soldier's remark may take the place of a planned single sound and is left out
+if there is none. The next line of a conversation may take that of a remark
+too. A line that has been spoken goes first. Without a budget no file is
+opened, and one frame opens one file at most, also when files are missing.
+
+`tools/list_script_sounds.py` writes the table of sounds that only the code of
+the mission scripts names, 113 in all. The largest is the 2D mix of the Orca
+crash in M13. The limit for one file is 512 KB, because the sliding tank of
+M02 (`x2d_mtank_slip.wav`) has 425,020 bytes.
+
+Scripts on placed objects (`M00_Play_Sound` and others with "Sound" in their
+name) get the sound as a parameter. The plan did not know them, and most play
+in the first frame. On the handheld (dev429) M02 read 13 files in that frame,
+7 to 17 ms each, 169 ms together. The figure of 945 ms for `Create_Sound` in
+the same line of the profile is a projection from a few timed calls. The plan
+now reads the parameters of the active scripts (`Add_Script_Parameters`). What
+these scripts play at once (in M02 25 files, 1.8 MB) is read before everything
+else, because the loading screen has time for about 50 files only. This frame
+lies before the first picture, so it shortens the loading screen. Spoken ones
+that do not loop, such as the announcements of destroyed buildings, come with
+the lines of the mission. In the host engine M02 then reads 30 instead of 44
+files on the game thread after loading, and 7 as before after a reload.
+
+Files requested on the game thread by the host engine, with the read-ahead
+off and on (requests for files that do not exist are included):
+
+- M13 intro, several runs: 90 to 103 off, 14 to 23 on.
+- M01 intro: 58 to 62 off, 28 on.
+- M02 resume: 51 and 52 off, 44 on in the first cycle; 11 and 7 in the second.
+- M11 restart: 93 and 102 off, 77 and 84 on.
+
+The rest of the log output is the same on all four levels. The number of sample starts varies from
+run to run in both settings and the ranges overlap. Host storage is fast, so
+these runs show the count, not the time saved.
+
+Of the sound names in the handheld log the plan contains 60 of 63 for M13,
+45 of 58 for M01 and 34 of 60 for M02. Missing are mainly random ambient
+sounds, thunder, flyover aircraft of M01 (the console runtime adds the ones it
+knows), and on M02 twelve EVA lines, building announcements and the buggy.
+
+Later additions: rain, wind and thunder on levels that begin with them or
+whose scripts start them, and the sounds inside the flying models of the M01
+and M03 scenes, which no definition names. On the host, rain started in M09 by
+the check asked for its two files on the game thread; with the plan it does not.
+
+Hardware has not run this. On the same route, compare the `sound-load v2`
+calls and total time, late frames, loading time and free heap with the
+preparation of sounds off and on, and read the `sound read-ahead v1` lines.
+
+## Decoding
+
+A sound is decoded as a whole when its voice starts. The loops appended one
+sample at a time. They now write whole blocks into output of the right size.
+All 10,241 retail WAVE files (538 million samples) decode to the same samples;
+on the host the time fell from 31.6 to 11.7 ns per sample. The console time is
+not measured.
+
+The cache of decoded sounds held 4 MB for the whole session. It was full after
+the first level, and since the loading screen evicts nothing, the preparation
+of the next level stopped after a few sounds. Now each level starts without
+the idle sounds of the previous one, with 4 to 16 MB, depending on what the
+heap can spare beside 64 MB for the level and 12 MB for the read-ahead. The
+buffer for WAVE files that start again and again grew from 320 to 512 KB, so
+that both surf loops of M01 (494,808 bytes) stay in it.
+
+## Missions and the end of a sound
+
+Mission scripts continue on three kinds of events. What happens to each when
+the sound cannot be heard:
+
+- **End of a conversation.** Each line has a time, and the conversation goes on
+  when it is up. It never waits for the sound. A line without text, preset or
+  sound takes 2 s.
+- **Logical sounds** (`Create_Logical_Sound`, heard by scripts). They need no
+  file, no voice and no driver, and stay until every listener has been asked.
+- **End of a sound** (`Monitor_Sound`, `CUSTOM_EVENT_SOUND_ENDED`). The scene
+  counts the play time itself, so distance, culling, a stolen voice, a starved
+  mixer, switched-off effects and the pause menu do not matter. Saves keep it.
+
+One case did not end: a sound whose data could not be read or decoded. The
+voice reports the length 0, this replaced the known length, and a sound of
+length 0 is never counted. Such a sound now keeps the length of its data, or
+gets 2 s when that is unknown, as a line without sound does. Missing files are
+unchanged: the original game creates no 2D sound for them at all, and lets a
+3D sound wait silently. 64 retail presets name files that were never shipped,
+and about 150 ambient sounds use them.
+
+| Mission | Steps that wait for the end of a sound |
+| --- | --- |
+| M01 | The five EVA lines at the detention terminal open the pen. The bombing ambience and the Comm Center engineer also use it |
+| M04 | The torpedo sabotage repeats its warning; the objective is counted directly. The submarine set piece (gun, impact, explosion) |
+| M05, M11 | Artillery ambience |
+| M13 | Battle ambience |
+| All others, tutorial | None apart from placed ambient sounds |
+
+Only the pen in M01 is progress. Without its event the controller opens it
+after 30 s. Host runs with the voice files of that chain refused:
+
+| `A31_HOST_SOUND_REFUSE` | Pen opens, before | now |
+| --- | --- | --- |
+| `00-n:short`, files cannot be read | after 30 s | after the five lines, 2 s each |
+| `00-n:cut`, the end is missing | after the lines | after the lines |
+| `00-n:absent`, files are missing | after 30 s | after 30 s |
+
+The mission is won in every case (`A31_HOST_M01_PEN=terminal`).
+
+With every sound of the game unreadable (`A31_HOST_SOUND_REFUSE=:short`) the
+host probes gave these results:
+
+| Mission | Probe | Result without sound |
+| --- | --- | --- |
+| M01 | `A31_HOST_M01_PEN=terminal` | won |
+| M02 | `A31_HOST_M02_SECURE=207` to `211`, each `-cleared-late` | all five pass |
+| M03 to M08, M10, M11 | the mission probes of `a31_interactive_main.cpp` | pass |
+| M09 | `A31_HOST_M09_MOBIUS=1` | differs between equal runs, see below |
+| M13 | `M13_INTRO_SMOKE` | the scripted scene completes; the probe itself demands audible sound and says so |
+| Tutorial | loading and reload | pass |
+
+In M09, one of four runs without sound won (33 ms steps, victory at frame
+6367). In two Mobius stopped on his walk until the probe gave up, at two
+different places. The fourth was ended by a time limit at frame 7800, when he
+had hardly moved for 1,600 frames. Runs with normal sound won in 16 and 33 ms steps, a run with all
+files missing too. The mission can therefore be won without sound and no
+script of that part waits for one. Why Mobius stops is not known; the probe
+moves the player by position, which may be the cause.
+
+## The first audio update of a level
+
+The first update after loading M02 took 325 ms and after restarting M01 330 ms
+on the handheld (dev420). Of the 325 ms, 292 ms were the music file, which now
+loads in the background. The rest is decoding the ambient sounds around the
+player, 15 to 31 ms, and releasing the sounds of the previous level.
+
+Both now happen on the loading screen: `A35_Release_Previous_Level_Sounds` and
+`A35_Prepare_Start_Sounds`. Sounds decoded in the first update, host engine:
+
+| Level | Before, load / reload | Now |
+| --- | --- | --- |
+| M02 | 3 / 3 | 0 / 0 |
+| M11 | 2 / 2 | 0 / 1 |
+| M01, M13 | 1 / 1 | 1 / 1 |
+
+In M01 and M13 a script creates that sound in the first frame, so there is
+nothing to prepare while loading; only the releases move. This remains open:
+in dev424 the first update of M01 took 62,562 us on the handheld. On hardware
+read `A4 <level> start sounds v1` and `Vita_WWAudio_Frame_Update` in window 0
+of the frame profile.
+
+## Sounds released on the wrong thread
+
+WWAudio waits two seconds before it releases a sound that left the scene.
+Until now a separate thread did the release. With the sound it also dropped
+the last references to the attached model, the emitting game object and the
+callback, all of which the game thread uses without a lock.
+
+A thread-sanitizer build of the host engine, running the retail M01 intro,
+reported four data races, each between that thread and the game thread:
+
+- `ReferencerClass::operator=`: the thread unlinked a soldier's finished
+  footstep sound from his reference list while `SoldierGameObj::Handle_Legs`
+  was linking the next one.
+- `RefCountClass::Add_Ref` on a vehicle model against `Release_Ref`.
+- Two on a particle buffer that the thread retired, by destroying a whole
+  model, while the renderer walked it.
+
+`WWAudioClass::On_Frame_Update` now releases what has waited long enough.
+The delay is unchanged. The same build then reports no race on the M01 or
+the M13 intro. `tools/test_audio_release_owner.py` fails with the previous
+thread and passes now.
+
+A handheld crash in `AudibleSoundClass::Play` (dev420, M01) read a user
+object pointer that was not an object. Damage of this kind can produce that,
+but the dump holds no stack or heap, so the cause of that crash is inferred.
+Hardware has not run this change yet.
+
+## Music opens in the background
+
+Every music start, and every return from the pause or EVA menu, opens an MP3
+of 1.5 to 4.5 MB: `Set_Active_Sound_Page` releases the paused track's handle
+and `Resume` opens the file again. The provider read the whole file and ran
+`mpg123_scan` over it on the game thread. The only console figures are for the
+414,744-byte `level0_pt1_music.mp3`, 59 to 675 ms, so a level track up to ten
+times that size stops the game for longer. Miles read streams in the
+background from a small buffer.
+
+`AIL_open_stream_by_sample` now reads the first 64 KB and the last 128 bytes
+of an MP3 of at least 128 KB, starts playback from that, and hands the open
+file to one loader thread. The thread reads the rest in 64 KB pieces and then
+scans it. It takes neither provider mutex. The game thread opens and closes the
+file, because the file factory lends archive handles to that thread only. A
+voice whose next bytes are not in memory is silent and keeps its place. A
+track resumed in its middle starts when the scan has built the seek index. A
+failed read is retried for one second.
+
+| Host check | Result |
+| --- | --- |
+| Generated CBR, VBR and MPEG-2 mono tracks, sanitizers | Output bit-identical to whole-file playback, from the start, from the middle and through the loop point |
+| 44 of the 47 retail MP3s (three are under the test's 256 KB) | Same |
+| Open time, `onyourfeet.mp3`, 3.7 MB, cached disk | 0.3 to 0.9 ms, was 7.6 to 38.5 ms |
+| M11 `CAMPAIGN_RESUME`, original WWAudio | Two cycles pass, no decode failure |
+
+Until the scan is done, the length of a file without a Xing tag is an estimate
+from its rate, at most 0.23% above the scan on the retail tracks. The memory
+held per track is unchanged, apart from a second decoder until the first seek.
+On the handheld the opening of the M13 track fell from 23,579 to 872 us of
+preparation, and the whole first audio update from 39,972 to 16,123 us.
+
+The host engine decodes MP3 when the machine has libmpg123, so its runs cover
+the music too.
+
+## Sound of the movies
+
+In all 14 movies the sound track is 0 to 40 ms longer than the picture, and
+both start at 0. The handheld (dev424) played EA_WW and R_Intro in 15,354 and
+31,641 ms with 15,360 and 31,659 ms of sound, without waiting for sound once
+and with one of 705 frames left out. The clock of the picture starts with the
+first drawn frame, and the sound with it. Nothing was changed. The mission
+movies have not been logged on hardware: `audio_waits` in the `playback stats`
+line must stay 0, because sound that once arrived late stays behind.
+
 ## Dev373 · PSTV dialogue after the opening
 
 Fresh M13 prepares six measured troop remarks via the original

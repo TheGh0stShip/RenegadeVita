@@ -1,0 +1,47 @@
+# M03: beach, village, cannon hill, Nod base, volcano tunnel
+keys-not 1 2 5 6 20 # card 1 is an objective, the others are granted by the scripts
+at -91.5 -98.0 -0.3 value=0.8 # sniper rifle and remote mines on the beach
+kill 1144731 limit=180
+kill 1144448 limit=180
+kill 1144732 limit=180
+kill 1144677 limit=240 # beach turret
+until-objective-done 1001 limit=60
+goto 1100013 limit=240 # beach exit
+goto 1100000 limit=240 # gunboat moves to the village
+at -25.0 -34.0 10.1 value=2 # the valley bends round, the pathfinder does not know the far half
+at -17.0 -21.0 10.0 value=2
+at -7.5 -22.0 10.0 value=2
+at -7.0 -43.0 10.0 value=2
+goto 1100006 limit=240 # village
+kill 1144679 limit=240 # village turret
+kill 300056 limit=240 # village SAM site
+kill 1144678 limit=240 # village turret
+kill 1100020 limit=240 # village SAM site
+until-objective-done 1002 limit=60
+goto 1100001 limit=240 # up to the cannon
+kill 1145881 value=60 limit=180 # cannon emplacement above the climb, it holds the whole road
+goto 1100007 limit=240
+at 45.0 70.7 23.4 value=1.5 limit=120
+kill 300058 limit=120 # first cannon SAM site
+at 33.0 46.3 26.9 value=1.5 limit=120 # the rim, where the cannon shows
+kill 1100002 limit=240 # shore cannon; the Orcas take it once both SAM sites are gone
+kill 300059 limit=300 # second cannon SAM site
+until-objective-done 1004 limit=60
+goto 1144625 limit=240
+goto 1100014 limit=240 # down to the junction
+goto 1144628 limit=300 # Nod base entry
+goto 1100005 limit=240
+at -124.5 71.5 9.0 value=1 limit=300 # round the corner of the construction yard
+at -124.5 78.5 8.9 value=1
+goto 1144502 limit=300 # construction yard side
+kill 1144682 limit=400 # officer with the level 1 card
+goto Level_01_Keycard value=0.4 limit=120
+goto 2013087 limit=300 # Comm Center basement door
+use 1100009 limit=300 # Comm Center mainframe
+until-objective-done 1008 limit=60
+until-present Boss limit=120
+at -108.5 -11.0 9.0 value=2 limit=300 # outside again, she flies over the base
+kill Boss limit=600 # Sakura
+until-objective 1010 limit=120
+goto 1141149 limit=400 # construction yard rear exit
+goto 2000817 limit=400 # submarine pen tunnel

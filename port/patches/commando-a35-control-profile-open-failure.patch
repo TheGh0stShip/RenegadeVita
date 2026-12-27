@@ -1,0 +1,18 @@
+--- a/inputconfigmgr.cpp
++++ b/inputconfigmgr.cpp
+@@ -540,7 +540,15 @@
+ 	//
+ 	//	Open the file for writing
+ 	//
++#if defined(RENEGADE_VITA_PORT)
++	// The Controls menu saves too. A card that takes no file must not end the game.
++	if (file->Open (FileClass::WRITE) == 0) {
++		_TheWritingFileFactory->Return_File (file);
++		return ;
++	}
++#else
+ 	file->Open (FileClass::WRITE);
++#endif
+ 	ChunkSaveClass csave(file);
+ 
+ 	//

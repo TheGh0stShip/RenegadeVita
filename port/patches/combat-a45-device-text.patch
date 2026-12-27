@@ -1,0 +1,104 @@
+--- a/combat/hud.cpp
++++ b/combat/hud.cpp
+@@ -74,6 +74,7 @@
+ #include "a31_vita_hud_presentation.h"
+ #include "dx8wrapper.h"
+ #include "ww3d.h"
++#include "renegade_vita_control_labels.h"
+ #include "renegade_vita_frame_alloc.h"
+ #endif
+ 
+@@ -1164,6 +1165,11 @@
+ 		// Add column header
+ 		int key = Input::Get_Primary_Key_For_Function(INPUT_FUNCTION_SELECT_WEAPON_0 + (column%10) );
+ 		WideStringClass name(0,true);
++#if defined(RENEGADE_VITA_PORT)
++		// The number keys of a PC head these columns. A pad has none of them, so
++		// a head appears only when the player gave the function a button.
++		if ( Renegade_Vita_Key_Label( key ) != NULL )
++#endif
+ 		Input::Get_Translated_Key_Name( key, name );
+ 		WeaponChartKeynameRenderer->Build_Sentence( name );
+ 		Vector2 text_size = WeaponChartKeynameRenderer->Get_Text_Extents( name );
+--- a/combat/input.cpp
++++ b/combat/input.cpp
+@@ -1631,12 +1631,11 @@
+ Input::Get_Translated_Key_Name (int dik_id, WideStringClass &name)
+ {	
+ #if defined(RENEGADE_VITA_PORT)
+-	const WCHAR *vita_name = Renegade_Vita_Key_Label(dik_id);
+-	if (vita_name != NULL) {
+-		name = vita_name;
+-		return;
+-	}
+-#endif
++	// No key of a PC has a name here: it has a button, or nothing works it.
++	const WCHAR *vita_name = dik_id != 0 ? Renegade_Vita_Key_Label(dik_id) : L"";
++	name = vita_name != NULL ? vita_name : Renegade_Vita_Unbound_Label();
++	return;
++#else
+ 	for (int index = 0; index < KEYNAME_MAP_COUNT; index ++) {
+ 
+ 		//
+@@ -1651,6 +1650,7 @@
+ 	}
+ 
+ 	return ;
++#endif
+ }
+ 
+ 
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -43,6 +43,7 @@
+ #endif
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_vita_device.h"
++#include "renegade_vita_text.h"
+ #include "renegade_vita_tutorial_help.h"
+ #endif
+ #include "debug.h"
+@@ -3397,14 +3398,12 @@
+ 		//	Set the help text
+ 		//
+ #if defined(RENEGADE_VITA_PORT)
+-		WideStringClass native_help;
+ 		const bool port_hint = Renegade_Vita_Is_Port_Hint(string_id);
+ 		const WCHAR *help_text = port_hint ? NULL : TRANSLATE( string_id );
+-		const char *replacement = Renegade_Vita_Tutorial_Help(string_id,
+-			TranslateDBClass::Get_Current_Language(), Renegade_Vita_Is_PSTV());
++		const WideStringClass *replacement = Renegade_Vita_Text(string_id,
++			TranslateDBClass::Get_Current_Language());
+ 		if (replacement != NULL) {
+-			native_help.Convert_From(replacement);
+-			help_text = native_help;
++			help_text = *replacement;
+ 		} else if (port_hint) {
+ 			return;	// this language has no text for it
+ 		}
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -85,6 +85,7 @@
+ #include "hudinfo.h"
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_vita_device.h"
++#include "renegade_vita_text.h"
+ #include "renegade_vita_tutorial_help.h"
+ #endif
+ #include "powerup.h"
+@@ -3666,13 +3667,11 @@
+ 		// controls. Print what applies here, or the line itself, for as long as
+ 		// the speaker can be heard.
+ 		//
+-		WideStringClass control_text;
+ 		WCHAR lesson_text[512];
+ 		const unsigned language = TranslateDBClass::Get_Current_Language();
+-		const char *replacement = Renegade_Vita_Tutorial_Help( text_id, language, Renegade_Vita_Is_PSTV() );
++		const WideStringClass *replacement = Renegade_Vita_Text( text_id, language );
+ 		if ( replacement != NULL ) {
+-			control_text.Convert_From( replacement );
+-			string = control_text;
++			string = *replacement;
+ 		} else if ( language == TranslateDBClass::LANGID_ENGLISH && Renegade_Vita_Is_Tutorial_Lesson( text_id ) &&
+ 				Renegade_Vita_Spoken_Line_Text( string, lesson_text, sizeof(lesson_text) / sizeof(lesson_text[0]) ) ) {
+ 			string = lesson_text;

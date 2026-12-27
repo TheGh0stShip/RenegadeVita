@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import struct
 from collections import defaultdict
@@ -599,8 +600,8 @@ def write_inventory() -> None:
         ("active_logs", ROOT / "logs", "logs"),
         ("active_dist", ROOT / "dist", "dist"),
         ("migrated_local_builder", ROOT / "local-builder", MANAGED_BUILDER_LABEL),
-        ("vita3k_user_appdata", Path("/mnt/c/Users/steve/AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/user"), VITA3K_USER_LABEL),
-        ("missing_c_local_builder_root", Path("/mnt/c/Users/steve/AppData/Local/RenegadeVitaBuilder"), MANAGED_BUILDER_LABEL),
+        ("vita3k_user_appdata", Path("/mnt/c/Users") / os.environ.get("USER", "user") / "AppData/Roaming/Vita3K/Vita3K/ux0/data/renegade/user", VITA3K_USER_LABEL),
+        ("missing_c_local_builder_root", Path("/mnt/c/Users") / os.environ.get("USER", "user") / "AppData/Local/RenegadeVitaBuilder", MANAGED_BUILDER_LABEL),
         ("e_vita_logs", Path("/mnt/e/Projects/RenegadeVitaBuilder/Vita Logs"), HISTORICAL_VITA_LOGS_LABEL),
         ("e_project_logs", Path("/mnt/e/Projects/RenegadeVitaBuilder/workspace/active/logs"), f"{HISTORICAL_PROJECT_LABEL}/logs"),
         ("e_project_dist", Path("/mnt/e/Projects/RenegadeVitaBuilder/dist"), "<historical-evidence-root>/dist"),

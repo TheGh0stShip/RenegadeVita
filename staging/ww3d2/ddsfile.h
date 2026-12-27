@@ -180,13 +180,17 @@ class DDSFileClass
 	unsigned* LevelOffsets;
 	LegacyDDSURFACEDESC2 SurfaceDesc;
 	char Name[256];
+	unsigned char* FileMemory;	// The whole file, DDSMemory then points into it
+	unsigned FileSize;
 
 	static unsigned Calculate_DXTC_Surface_Size(unsigned width, unsigned height, WW3DFormat format);
 
 public:
 	// You can pass the name in .tga or .dds format, the class will automatically try and load .dds file.
 	// Note that creating the object will only give you image info - call Load() to load the surfaces.
-	DDSFileClass(const char* name,unsigned reduction_factor);
+	// With whole_file the constructor reads the complete file at once and Load() needs no second
+	// access. For callers that load the surfaces in any case.
+	DDSFileClass(const char* name,unsigned reduction_factor,bool whole_file=false);
 	~DDSFileClass();
 
 	unsigned Get_Width(unsigned level) const;
@@ -226,6 +230,8 @@ public:
 
 	bool Load();
 	bool Is_Available() const { return !!LevelSizes; }
+	// Size of a file that was read whole, otherwise 0.
+	unsigned Get_File_Size() const { return FileSize; }
 };
 
 // ----------------------------------------------------------------------------

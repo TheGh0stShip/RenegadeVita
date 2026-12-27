@@ -110,14 +110,15 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertIn("void Render_Original_Progress(const char *phase, bool update_network = true,", runtime)
         self.assertIn("SaveLoadStatus::Get_Status_Count();", runtime)
         self.assertIn("CombatManager::Set_Load_Progress(mirrored_progress);", runtime)
-        self.assertIn("kLoadingProgressCatchupFrames = 3U", runtime)
+        self.assertIn("kLoadingProgressCatchupFrames = 1U", runtime)
+        self.assertIn("kLoadingProgressReferenceCatchupFrames = 3U", runtime)
         self.assertIn("LastMirroredLoadProgress != mirrored_progress", runtime)
         self.assertIn("sceDisplayWaitVblankStart();", runtime)
         self.assertIn("catchup_frames=%u", runtime)
         self.assertIn("Warm_Original_M00_Presentation_Cache", runtime)
         self.assertIn("Run_Visible_Startup_Precache_Phase", runtime)
-        self.assertIn("kStartupPrecacheVisibleSteps = 6U", runtime)
-        self.assertIn("kStartupPrecacheMinimumVisibleUs = 1000000ULL", runtime)
+        # The menu comes as soon as the work is done.
+        self.assertNotIn("kStartupPrecacheMinimumVisibleUs", runtime)
         self.assertIn("kStartupPrecacheRequiredReadBytes = 32768U", runtime)
         self.assertIn("kStartupPrecacheMovieReadBytes = 65536U", runtime)
         self.assertIn("kStartupPrecacheReceiptPath", runtime)
@@ -128,12 +129,14 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertIn("cache/m00-tutorial-mix-index-v1.txt", runtime)
         self.assertNotIn("cache/m01-mix-index-v1.txt", runtime)
         self.assertNotIn("a35-dev82-startup-precache.txt", runtime)
-        self.assertIn("Pre-cache / pre-warm / pre-compute", runtime)
-        self.assertIn("Required startup:      %u/%u", runtime)
-        self.assertIn("Optional startup:      %u/%u", runtime)
-        self.assertIn("Movie files:           %u/%u", runtime)
-        self.assertIn("Cache indexes:         %u/%u (%u entries)", runtime)
-        self.assertIn("Receipt: %s", runtime)
+        # The screen says that the game is being prepared. The numbers are in
+        # the log line and in the receipt.
+        self.assertIn("Preparing the game", runtime)
+        complete = runtime[runtime.index("startup-precache complete pass=%d"):]
+        complete = complete[:complete.index("\\n")]
+        for number in ("archives=%u/%u entries=%u", "required_files=%u/%u", "optional_files=%u/%u", "movie_files=%u/%u",
+                       "cache_indexes=%u/%u cache_entries=%u", "receipt=%s", "missing_required=%s", "missing_optional=%s", "cache_issue=%s"):
+            self.assertIn(number, complete)
         self.assertIn("Startup_Index_Mix_Archive", runtime)
         self.assertIn("Startup_Write_Mix_Index_Cache", runtime)
         self.assertIn("Safe_Startup_Cache_Entry_Name", runtime)
@@ -149,8 +152,6 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertIn("state.cache_indexes_written", runtime)
         self.assertIn("state.cache_entries_written", runtime)
         self.assertIn("Draw_Engine_Setup_Screen", runtime)
-        self.assertIn("Original engine setup / frontend handoff", runtime)
-        self.assertIn("This screen stays active until vitaGL owns display.", runtime)
         self.assertIn("Opening original retail data factories", runtime)
         self.assertIn("pre-cache visibility before MIX factory construction", runtime)
         self.assertIn("Opening original Always2.dat archive", runtime)
@@ -168,9 +169,9 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         )
         self.assertLess(
             runtime.index('"Preparing original FileFactoryList route"'),
-            runtime.index("FileFactoryListClass factory_list;"),
+            runtime.index("A35FileFactoryList factory_list;"),
         )
-        self.assertIn("visible status remains until vitaGL replaces the framebuffer", runtime)
+        self.assertIn('"Starting the graphics"', runtime)
         self.assertIn("retaining bootstrap framebuffer through WW3D::Init", runtime)
         self.assertIn("Starting vitaGL renderer", runtime)
         self.assertLess(
@@ -208,17 +209,21 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertIn("m00_cache_ok", runtime)
         self.assertIn("state.required_files_opened == state.required_files_touched", runtime)
         self.assertIn("Write_Startup_Precache_Receipt(state,", runtime)
-        self.assertLess(
-            runtime.index("startup-precache visible hold remaining_ms=%llu"),
-            runtime.index("Write_Startup_Precache_Receipt(state,"),
-        )
+        # A thread of its own writes it; the menu waits neither for the storage
+        # nor for a minimum time.
+        receipt = runtime[runtime.index("void Write_Startup_Precache_Receipt("):
+                          runtime.index("bool Run_Visible_Startup_Precache_Phase(")]
+        self.assertIn("Startup_Precache_Receipt_Thread, 0x10000100", receipt)
+        self.assertNotIn("sceIoOpen(", receipt)
+        phase = runtime[runtime.index("bool Run_Visible_Startup_Precache_Phase("):
+                        runtime.index("Write_Startup_Precache_Receipt(state,")]
+        self.assertNotIn("sceKernelDelayThread(", phase)
         self.assertIn("first_missing_required=%s", runtime)
         self.assertIn("first_missing_optional=%s", runtime)
         self.assertIn("cache_indexes=%u/%u", runtime)
         self.assertIn("cache_entries=%u", runtime)
         self.assertIn("cache_issue=%s", runtime)
-        self.assertIn("startup-precache visible hold remaining_ms=%llu", runtime)
-        self.assertIn("visible_minimum_ms=%llu", runtime)
+        self.assertNotIn("visible hold", runtime)
         self.assertNotIn("sceKernelDelayThread(300000)", runtime)
         self.assertNotIn("sceKernelDelayThread(250000)", runtime)
         self.assertNotIn("sceKernelDelayThread(180000)", runtime)
@@ -240,7 +245,6 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
             runtime,
         )
         self.assertIn("kLoadingPrewarmFrames = 1U", runtime)
-        self.assertIn("kM00ScenePrewarmFrames = 60U", runtime)
         self.assertIn('"Prewarming loading cache"', runtime)
         self.assertIn('"Prewarming M00 scene cache"', runtime)
         self.assertIn("TextureLoader::Suspend_Texture_Load();", runtime)
@@ -357,6 +361,10 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertIn("Present_M00_Prewarm_Progress(loading_presenter,", scene_prewarm)
         self.assertIn("last_trace.post_render_completed", scene_prewarm)
         self.assertNotIn("A31_Interactive_Run_Simulation_Frame();", scene_prewarm)
+        # One frame at each station of the route, then the view play starts with.
+        self.assertIn("A35HiddenTour tour(*camera);", scene_prewarm)
+        self.assertLess(scene_prewarm.index("tour.Run("), scene_prewarm.index("tour.Show_Start(star->Get_Transform(), draw)"))
+        self.assertNotIn("sceKernelDelayThread", scene_prewarm)
         self.assertNotIn(
             'loading_presenter.Render_Original_Progress("prewarm_m00_scene"',
             scene_prewarm,

@@ -28,9 +28,11 @@ option(RENEGADE_VITA_M00_DEMO "Interim M00 community showcase; not the full-port
 # geometry. ux0:data/renegade/user/config/msaa-v1.flag ("RVMSAA1 0|2|4")
 # overrides it at launch without a rebuild.
 # Per-frame game-thread subsystem timing (original WWPROFILE scopes). It is
-# compiled in and starts enabled by default while frame pacing is the active
-# work item; frame-profile-v1.flag ("RVFP1 0") disables it at runtime.
-option(RENEGADE_VITA_FRAME_PROFILE_DEFAULT "Start per-frame subsystem timing enabled" ON)
+# compiled in everywhere. Development checkpoint builds start with it enabled;
+# a build for play does not pay for it. frame-profile-v1.flag ("RVFP1 0" or
+# "RVFP1 1") switches either kind of build at launch.
+option(RENEGADE_VITA_FRAME_PROFILE_DEFAULT
+  "Start per-frame subsystem timing enabled in development checkpoint builds" ON)
 set(RENEGADE_VITA_CAMPAIGN_MSAA_SAMPLES "2" CACHE STRING
   "Full-port framebuffer MSAA samples: 0, 2 or 4")
 if(NOT RENEGADE_VITA_CAMPAIGN_MSAA_SAMPLES MATCHES "^(0|2|4)$")
@@ -55,7 +57,10 @@ option(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   port/platform/a31_gameplay_boundary.cpp
   port/renderer/vita/ww3d_vita_renderer.cpp
+  port/renderer/vita/ww3d_vita_ffp_program_warm.cpp
   staging/wwphys/pscene_collision.cpp
+  staging/wwphys/pscene.cpp
+  staging/wwphys/phys.cpp
   staging/wwlib/rawfile.cpp
   port/filesystem/renegade_file_factory.cpp
   port/platform/vita/vita_platform.cpp
@@ -64,12 +69,24 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   staging/combat/hud.cpp
   staging/commando/sctextobj.cpp
   port/audio/vita/renegade_miles_provider.cpp
+  port/platform/renegade_directinput.cpp
+  port/developer/a35_campaign_flight_recorder.cpp
+  port/developer/campaign_pilot.cpp
+  port/developer/run_recorder.cpp
+  port/developer/run_recorder_video.cpp
+  port/developer/run_recorder_vita.cpp
+  port/developer/console_bench.cpp
+  port/developer/frame_load.cpp
+  port/developer/storage_time.cpp
   port/platform/a4_frontend_lifecycle_boundary.cpp APPEND PROPERTY
   COMPILE_DEFINITIONS
   RENEGADE_VITA_DEVELOPMENT_CHECKPOINT=$<BOOL:${RENEGADE_VITA_DEVELOPMENT_CHECKPOINT}>)
 set_property(SOURCE port/renderer/vita/ww3d_vita_renderer.cpp APPEND PROPERTY
   COMPILE_DEFINITIONS
   RENEGADE_VITA_CAMPAIGN_MSAA_SAMPLES=${RENEGADE_VITA_CAMPAIGN_MSAA_SAMPLES})
+set_property(SOURCE port/platform/vita/renegade_vita_frame_profile.cpp APPEND PROPERTY
+  COMPILE_DEFINITIONS
+  RENEGADE_VITA_FRAME_PROFILE_DEFAULT=$<AND:$<BOOL:${RENEGADE_VITA_FRAME_PROFILE_DEFAULT}>,$<BOOL:${RENEGADE_VITA_DEVELOPMENT_CHECKPOINT}>>)
 if(RENEGADE_VITA_M00_DEMO)
   set(RENEGADE_BUILD_PROFILE "M00-DEMO")
 else()
@@ -230,6 +247,24 @@ configure_file(
   "${RENEGADE_ROOT}/port/platform/vita/build_identity.h.in"
   "${RENEGADE_GENERATED_INCLUDE}/renegade_build_identity.h"
   @ONLY)
+if(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT)
+  # The diagnostic campaign pilot carries its routes in the executable.
+  file(GLOB RENEGADE_PILOT_ROUTE_FILES CONFIGURE_DEPENDS
+    "${RENEGADE_ROOT}/tools/campaign_pilot/*.route")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${RENEGADE_PILOT_ROUTE_FILES})
+  set(RENEGADE_CAMPAIGN_PILOT_ROUTES "")
+  foreach(route_file IN LISTS RENEGADE_PILOT_ROUTE_FILES)
+    get_filename_component(route_name "${route_file}" NAME_WE)
+    if(route_name STREQUAL "M00")
+      set(route_name "M00_Tutorial")
+    endif()
+    file(READ "${route_file}" route_text)
+    string(APPEND RENEGADE_CAMPAIGN_PILOT_ROUTES
+      "\t{\"${route_name}.mix\", R\"route(${route_text})route\"},\n")
+  endforeach()
+  configure_file("${RENEGADE_ROOT}/port/developer/campaign_pilot_routes.h.in"
+    "${RENEGADE_GENERATED_INCLUDE}/campaign_pilot_routes.h" @ONLY)
+endif()
 include("${RENEGADE_ROOT}/cmake/A31OriginalSources.cmake")
 
 if(RENEGADE_A4_ORIGINAL_FRONTEND)
@@ -410,9 +445,12 @@ set(RENEGADE_CAMPAIGN_SCRIPT_SOURCES
   ${RENEGADE_SCRIPT_SOURCE}/Mission11.cpp
 )
 # Keep space between the ARM load segments for vita-elf-create's SCE metadata
-# when the development navigator is enabled. Only the capture writer uses -Os.
+# when the development navigator is enabled. Only the capture writers use -Os.
 if(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT)
   set_property(SOURCE ${RENEGADE_ROOT}/port/developer/a31_capture_telemetry.cpp
+    ${RENEGADE_ROOT}/port/developer/run_recorder.cpp
+    ${RENEGADE_ROOT}/port/developer/run_recorder_video.cpp
+    ${RENEGADE_ROOT}/port/developer/run_recorder_vita.cpp
     APPEND PROPERTY COMPILE_OPTIONS -Os)
 endif()
 list(LENGTH RENEGADE_CAMPAIGN_SCRIPT_SOURCES RENEGADE_CAMPAIGN_SCRIPT_SOURCE_COUNT)
@@ -503,6 +541,13 @@ set(RENEGADE_A30_PORT_SOURCES
 	${RENEGADE_ROOT}/port/developer/a31_capture_telemetry.cpp
 	${RENEGADE_ROOT}/port/developer/a35_campaign_flight_recorder.cpp
 	${RENEGADE_ROOT}/port/developer/a35_script_lookup_telemetry.cpp
+	${RENEGADE_ROOT}/port/developer/campaign_pilot.cpp
+	${RENEGADE_ROOT}/port/developer/run_recorder.cpp
+	${RENEGADE_ROOT}/port/developer/run_recorder_video.cpp
+	${RENEGADE_ROOT}/port/developer/run_recorder_vita.cpp
+	${RENEGADE_ROOT}/port/developer/console_bench.cpp
+	${RENEGADE_ROOT}/port/developer/frame_load.cpp
+	${RENEGADE_ROOT}/port/developer/storage_time.cpp
 	${RENEGADE_ROOT}/port/audio/vita/renegade_miles_provider.cpp
 	${RENEGADE_ROOT}/port/audio/vita/renegade_wave_decoder.cpp
 	${RENEGADE_ROOT}/port/filesystem/renegade_cache_health.cpp
@@ -513,10 +558,12 @@ set(RENEGADE_A30_PORT_SOURCES
   ${RENEGADE_ROOT}/port/filesystem/renegade_ttfs_factory.cpp
   ${RENEGADE_ROOT}/port/filesystem/renegade_registry.cpp
   ${RENEGADE_ROOT}/port/platform/renegade_directinput.cpp
+  ${RENEGADE_ROOT}/port/platform/renegade_vita_text.cpp
   ${RENEGADE_ROOT}/port/platform/renegade_optional_services.cpp
   ${RENEGADE_ROOT}/port/platform/renegade_network_provider.cpp
 	${RENEGADE_ROOT}/port/renderer/vita/ww3d_vita_renderer.cpp
 	${RENEGADE_ROOT}/port/renderer/vita/ww3d_vita_ffp_program_warm.cpp
+	${RENEGADE_ROOT}/port/renderer/vita/ww3d_vita_ffp_program_pack.cpp
 	${RENEGADE_ROOT}/port/renderer/vita/ww3d_dx8_boundary.cpp
 	${RENEGADE_ROOT}/port/renderer/vita/surface_boundary.cpp
 	${RENEGADE_ROOT}/port/renderer/vita/renegade_freetype_font_provider.cpp
@@ -530,6 +577,8 @@ set(RENEGADE_A30_PORT_SOURCES
 	${RENEGADE_ROOT}/port/platform/vita/a31_vita_runtime.cpp
 	${RENEGADE_ROOT}/port/platform/vita/a35_level_load_status.cpp
 	${RENEGADE_ROOT}/port/platform/vita/renegade_vita_frame_profile.cpp
+	${RENEGADE_ROOT}/port/platform/vita/renegade_vita_kernels.cpp
+	${RENEGADE_ROOT}/port/platform/vita/renegade_vita_kernel_start.cpp
   ${RENEGADE_ROOT}/port/platform/a31_gameplay_boundary.cpp
   ${RENEGADE_ROOT}/port/platform/a31_miscutil_boundary.cpp
 	${RENEGADE_ROOT}/port/platform/a31_network_options_boundary.cpp
@@ -628,7 +677,6 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
   RENEGADE_RUNTIME_READ_ONLY=1
   RENEGADE_VITA_PORT=1
   RENEGADE_VITA_FRAME_PROFILE=1
-  RENEGADE_VITA_FRAME_PROFILE_DEFAULT=$<BOOL:${RENEGADE_VITA_FRAME_PROFILE_DEFAULT}>
   RENEGADE_VITA_A30=1
   RENEGADE_VITA_A31=1
   RENEGADE_VITA_LAN_FRONTEND=1
@@ -752,6 +800,12 @@ if(RENEGADE_VITA_HOT_PATH_O3)
   list(LENGTH rv_hot_path_sources rv_hot_path_source_count)
   message(STATUS "Hot-path -O3 translation units: ${rv_hot_path_source_count}")
 endif()
+# The four-lane kernels alone, whatever the options above say. No fast-math
+# option here: the kernels must keep every operation and its order. The
+# register pressure heuristic puts dependent steps next to each other again,
+# and an in-order vector unit then waits for each of them.
+set_property(SOURCE ${RENEGADE_ROOT}/port/platform/vita/renegade_vita_kernels.cpp
+  APPEND PROPERTY COMPILE_OPTIONS -O3 -fno-sched-pressure)
 # -O3 adds no aliasing or overflow assumption that -O2 lacks: the target keeps
 # -fno-strict-aliasing (original float/int punning) and random.cpp -fwrapv.
 if(RENEGADE_VITA_SIM_O3)
@@ -761,6 +815,8 @@ if(RENEGADE_VITA_SIM_O3)
   list(LENGTH rv_sim_o3_sources rv_sim_o3_source_count)
   message(STATUS "Simulation -O3 translation units (A/B): ${rv_sim_o3_source_count}")
 endif()
+include(cmake/RenegadeCodeLayout.cmake)
+renegade_code_layout(${PROJECT_NAME} "${RENEGADE_ROOT}")
 include(cmake/NativeSourceIndex.cmake)
 renegade_native_source_index(${PROJECT_NAME} "${RENEGADE_GENERATED_INCLUDE}")
 target_link_options(${PROJECT_NAME} PRIVATE
@@ -772,6 +828,19 @@ target_link_options(${PROJECT_NAME} PRIVATE
   -Wl,--wrap=shark_init
 	"-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/RenegadeVita-${RENEGADE_CANDIDATE_LABEL}.map"
 )
+if(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT AND NOT RENEGADE_VITA_M00_DEMO)
+  # port/developer/frame_load.cpp times the GPU jobs, the display queue and the
+  # threads of the title. port/developer/storage_time.cpp times the reads of the
+  # game thread. Release packages call the system directly.
+  target_link_options(${PROJECT_NAME} PRIVATE
+    -Wl,--wrap=sceGxmEndScene
+    -Wl,--wrap=sceGxmDisplayQueueAddEntry
+    -Wl,--wrap=sceDisplaySetFrameBuf
+    -Wl,--wrap=sceDisplayWaitVblankStartMulti
+    -Wl,--wrap=sceKernelCreateThread
+    -Wl,--wrap=sceIoRead
+    -Wl,--wrap=sceIoPread)
+endif()
 target_include_directories(${PROJECT_NAME} BEFORE PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/build/deps/vitagl-demo/source/source")
 target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -784,6 +853,8 @@ target_link_libraries(${PROJECT_NAME}
   $<$<BOOL:${RENEGADE_A4_ORIGINAL_FRONTEND}>:${RENEGADE_BINK_FFMPEG_ROOT}/lib/libswresample.a>
   $<$<BOOL:${RENEGADE_A4_ORIGINAL_FRONTEND}>:${RENEGADE_BINK_FFMPEG_ROOT}/lib/libavutil.a>
   "${RENEGADE_VITAGL_LIBRARY}"
+  # Weak: a missing encoder must not keep the title from starting.
+  $<$<BOOL:${RENEGADE_VITA_DEVELOPMENT_CHECKPOINT}>:SceJpegEnc_stub_weak>
   stdc++
   SceLibKernel_stub
   SceAppMgr_stub

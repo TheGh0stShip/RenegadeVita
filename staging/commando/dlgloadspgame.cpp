@@ -56,6 +56,7 @@
 #include "_globals.h"
 #include "dialogtests.h"
 #include "specialbuilds.h"
+#include "dlgmessagebox.h"
 
 
 ////////////////////////////////////////////////////////////////
@@ -555,6 +556,15 @@ LoadSPGameMenuClass::Load_Game (void)
 		StringClass *filename	= static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 2)) );
 		if (filename == NULL) return;
 		StringClass save_name(filename->Peek_Buffer(),true);
+#if defined(RENEGADE_VITA_PORT)
+		// Loading ends the current game, so a damaged save has to be found first.
+		if (save_name.Get_Length() > 4 &&
+			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0 &&
+			!SaveGameManager::Is_Intact(save_name)) {
+			DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
+			return;
+		}
+#endif
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && RENEGADE_VITA_M00_DEMO
 		// Start_Game records the request. The native outer owner tears down
 		// this dialog and the suspended session before loading another world.

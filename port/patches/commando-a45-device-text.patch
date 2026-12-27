@@ -1,0 +1,462 @@
+--- a/commando/dlgcncpurchasemainmenu.cpp
++++ b/commando/dlgcncpurchasemainmenu.cpp
+@@ -174,6 +174,20 @@
+ 	Get_Dlg_Item (IDC_HOTKEY_TEXT_06)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
+ 	Get_Dlg_Item (IDC_HOTKEY_TEXT_07)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
+ 	Get_Dlg_Item (IDC_HOTKEY_TEXT_08)->Set_Text_Color (Vector3 (1.0F, 1.0F, 1.0F));
++#if defined(RENEGADE_VITA_PORT)
++	//
++	//	These are number keys. The pad moves over the entries instead.
++	//
++	for (int hotkey = 0; hotkey < Get_Control_Count (); hotkey ++) {
++		switch (Get_Control (hotkey)->Get_ID ()) {
++			case IDC_HOTKEY_TEXT_01: case IDC_HOTKEY_TEXT_02: case IDC_HOTKEY_TEXT_03:
++			case IDC_HOTKEY_TEXT_04: case IDC_HOTKEY_TEXT_05: case IDC_HOTKEY_TEXT_06:
++			case IDC_HOTKEY_TEXT_07: case IDC_HOTKEY_TEXT_08:
++				Get_Control (hotkey)->Show (false);
++				break;
++		}
++	}
++#endif
+ 
+ 	//
+ 	//	Configure the message log list ctrl
+--- a/commando/dlgcncpurchasemenu.cpp
++++ b/commando/dlgcncpurchasemenu.cpp
+@@ -177,7 +177,8 @@
+ 				//
+                 const bool visible = !Definition->Get_Page_Hidden() && !Definition->Get_Hidden(index);
+                 ctrl->Show(visible);
+-                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(visible);
++                // The digits are keys of a PC; the pad moves over the entries.
++                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(false);
+ 				if (!Definition->Is_Available(index) || (IsProductionDisabled && (cost > 0)) || (player_data->Get_Money () < cost)) {
+ 					ctrl->Enable (false);
+ 				}
+@@ -849,7 +850,8 @@
+ 				//
+                 const bool visible = !Definition->Get_Page_Hidden() && !Definition->Get_Hidden(index);
+                 ctrl->Show(visible);
+-                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(visible);
++                // The digits are keys of a PC; the pad moves over the entries.
++                if (auto *hotkey = Get_Dlg_Item(HOTKEY_CTRL_IDS[index])) hotkey->Show(false);
+ 				if (!Definition->Is_Available(index) || (IsProductionDisabled && (cost > 0)) || (player_data->Get_Money () < cost)) {
+ 					ctrl->Enable (false);
+ 				} else {
+--- a/commando/dlgcncreference.cpp
++++ b/commando/dlgcncreference.cpp
+@@ -53,6 +53,10 @@
+ #include "input.h"
+ #include "string_ids.h"
+ #include "translatedb.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_control_labels.h"
++#include "renegade_vita_pad_cap.h"
++#endif
+ #include "useroptions.h"
+ #include <gamespyadmin.h>
+ #include "dialogtests.h"
+@@ -94,6 +98,47 @@
+ }
+ 
+ 
++#if defined(RENEGADE_VITA_PORT)
++////////////////////////////////////////////////////////////////
++//
++//	Show_Pad_Buttons
++//
++//	The picture behind this page shows small keys. Draw a wider cap over each
++//	key and its arrow, and one line over the keys of the radio commands.
++//
++////////////////////////////////////////////////////////////////
++static void
++Show_Pad_Buttons (DialogBaseClass *dialog)
++{
++	static const int KEY_IDS[6] = {
++		IDC_KEY_NAME_01, IDC_KEY_NAME_02, IDC_KEY_NAME_03,
++		IDC_KEY_NAME_04, IDC_KEY_NAME_05, IDC_KEY_NAME_06
++	};
++	const float x_scale = Render2DClass::Get_Screen_Resolution ().Width () / 960.0F;
++	const float y_scale = Render2DClass::Get_Screen_Resolution ().Height () / 544.0F;
++
++	//
++	//	The scores are on the button that cycles the objectives of a mission.
++	//
++	dialog->Set_Dlg_Item_Text (IDC_KEY_NAME_04, Renegade_Vita_Function_Label (INPUT_FUNCTION_CYCLE_POG));
++
++	for (int index = 0; index < 6; index ++) {
++		DialogControlClass *key = dialog->Get_Dlg_Item (KEY_IDS[index]);
++		const float middle = 187.0F + index * 41.6F;
++		const RectClass area (500 * x_scale, (middle - 18) * y_scale, 600 * x_scale, (middle + 18) * y_scale);
++		dialog->Add_Control (new RenegadeVitaPadCapCtrl (area, key->Get_Text (), false));
++		key->Show (false);
++	}
++
++	DialogControlClass *radio = dialog->Get_Dlg_Item (IDC_STATIC_TEXT_14);
++	const RectClass row (500 * x_scale, 440 * y_scale, 916 * x_scale, 477 * y_scale);
++	dialog->Add_Control (new RenegadeVitaPadCapCtrl (row, radio->Get_Text (), true));
++	radio->Show (false);
++	return ;
++}
++#endif
++
++
+ ////////////////////////////////////////////////////////////////
+ //
+ //	On_Init_Dialog
+@@ -161,6 +206,9 @@
+ 
+ 	Input::Get_Translated_Key_Name (Input::Get_Primary_Key_For_Function (INPUT_FUNCTION_BEGIN_TEAM_MESSAGE), name);
+ 	Set_Dlg_Item_Text (IDC_KEY_NAME_06, name);
++#if defined(RENEGADE_VITA_PORT)
++	Show_Pad_Buttons (this);
++#endif
+ 
+ 	Timer = 0.5F;
+ 	MenuDialogClass::On_Init_Dialog ();
+--- a/commando/dlgconfigaudiotab.cpp
++++ b/commando/dlgconfigaudiotab.cpp
+@@ -211,6 +211,26 @@
+ 	Enable_Dlg_Item(IDC_RATE_COMBO, false);
+ 	Enable_Dlg_Item(IDC_SPEAKER_SETUP_COMBO, false);
+ 	Enable_Dlg_Item(IDC_STEREO_CHECK, false);
++	// Leave out what cannot be chosen: the drivers above the volume controls
++	// and the formats below them. The volume block takes the free place.
++	DialogControlClass *drivers = Get_Dlg_Item(IDC_DRIVER_LIST);
++	DialogControlClass *volume = Get_Dlg_Item(IDC_CINEMATIC_SLIDER);
++	const RectClass list = drivers->Get_Window_Rect();
++	const RectClass last = volume->Get_Window_Rect();
++	float top = list.Top;
++	for (int i = 0; i < Get_Control_Count(); ++i) top = min(top, Get_Control(i)->Get_Window_Rect().Top);
++	const float move = list.Bottom - top;
++	for (int i = 0; i < Get_Control_Count(); ++i) {
++		DialogControlClass *control = Get_Control(i);
++		RectClass rect = control->Get_Window_Rect();
++		if (control->Get_ID() == IDC_DEFAULTS_BUTTON) continue;
++		if (rect.Top <= list.Top || rect.Top > last.Bottom) {
++			control->Show(false);
++		} else {
++			rect -= Vector2(0, move);
++			control->Set_Window_Rect(rect);
++		}
++	}
+ #endif
+ 	
+ 	//
+--- a/commando/dlgconfigvideotab.cpp
++++ b/commando/dlgconfigvideotab.cpp
+@@ -42,6 +42,9 @@
+ #include "dx8wrapper.h"
+ #include "cardinalspline.h"
+ #include "string_ids.h"
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++#include "renegade_vita_text.h"
++#endif
+ 
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -88,7 +91,7 @@
+ 	//	Get the name of the render device
+ 	//
+ #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+-	StringClass ascii_device_name = "PlayStation Vita";
++	StringClass ascii_device_name = Renegade_Vita_Device_Name ();
+ #else
+ 	int curr_device					= WW3D::Get_Render_Device ();
+ 	StringClass ascii_device_name	= WW3D::Get_Render_Device_Name (curr_device);
+@@ -164,14 +167,19 @@
+ 	Enable_Dlg_Item(IDC_GAMMA_SLIDER, false);
+ 	Enable_Dlg_Item(IDC_BRIGHTNESS_SLIDER, false);
+ 	Enable_Dlg_Item(IDC_CONTRAST_SLIDER, false);
+-	Set_Dlg_Item_Text(IDC_GAMMA_SETTING, L"Fixed");
+-	Set_Dlg_Item_Text(IDC_BRIGHTNESS_SETTING, L"Fixed");
+-	Set_Dlg_Item_Text(IDC_CONTRAST_SETTING, L"Fixed");
++	// Leave out what a console does not have: the row of the color depth, and
++	// everything below the note, which are the three sliders.
++	const RectClass depth = Get_Dlg_Item(IDC_BIT_DEPTH)->Get_Window_Rect();
++	float note_bottom = Get_Dlg_Item(IDC_GAMMA_SLIDER)->Get_Window_Rect().Top;
+ 	for (int i = 0; i < Get_Control_Count(); ++i) {
+ 		if (WideStringClass(Get_Control(i)->Get_Text()) == TRANSLATE(IDS_MENU_TEXT745))
+-			Get_Control(i)->Set_Text(L"PlayStation Vita uses a fixed 960 x 544 display. Adjust screen brightness with the PS button quick menu.");
++			note_bottom = Get_Control(i)->Get_Window_Rect().Bottom;
++	}
++	for (int i = 0; i < Get_Control_Count(); ++i) {
++		const RectClass &rect = Get_Control(i)->Get_Window_Rect();
++		if (rect.Top >= note_bottom || (rect.Top <= depth.Center().Y && rect.Bottom >= depth.Center().Y))
++			Get_Control(i)->Show(false);
+ 	}
+-
+ #endif
+ 
+ 	ChildDialogClass::On_Init_Dialog ();
+--- a/commando/dlgcontrolslisttab.cpp
++++ b/commando/dlgcontrolslisttab.cpp
+@@ -126,6 +126,30 @@
+ ControlsListTabClass::On_Init_Dialog (void)
+ {
+ 	Load_Key_Mappings ();
++#if defined(RENEGADE_VITA_PORT)
++	//
++	//	The name of a button is longer than that of a key. Use the free space
++	// around the two columns, which are 40 dialog units wide.
++	//
++	for (int index = 0; index < PrimaryCtrlIDList.Count (); index ++) {
++		DialogControlClass *control = Get_Dlg_Item (PrimaryCtrlIDList[index]);
++		if (control != NULL) {
++			RectClass rect = control->Get_Window_Rect ();
++			const float unit = rect.Width () / 40.0F;
++			rect.Left -= int(2 * unit);
++			rect.Right += int(24 * unit);
++			control->Set_Window_Rect (rect);
++		}
++		control = Get_Dlg_Item (SecondaryCtrlIDList[index]);
++		if (control != NULL) {
++			RectClass rect = control->Get_Window_Rect ();
++			const float unit = rect.Width () / 40.0F;
++			rect.Left += int(8 * unit);
++			rect.Right += int(7 * unit);
++			control->Set_Window_Rect (rect);
++		}
++	}
++#endif
+ 
+ 	ChildDialogClass::On_Init_Dialog ();
+ 	return ;
+--- a/commando/gameinitmgr.cpp
++++ b/commando/gameinitmgr.cpp
+@@ -85,6 +85,9 @@
+ #endif
+ 
+ #include "translatedb.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_device.h"
++#endif
+ #include "damage.h"
+ #include "ccamera.h"
+ #include "bones.h"
+@@ -938,7 +941,7 @@
+ 	cGameType::Set_Game_Type(GAMETYPE_MULTIPLAY);
+ 	PTheGameData = new cGameDataCnc;
+ 	PTheGameData->IsDedicated.Set(dedicated_server);
+-	WideStringClass name(L"PS Vita");
++	WideStringClass name(Renegade_Vita_Is_PSTV() ? L"PS TV" : L"PS Vita");
+ 	cNetInterface::Set_Nickname(name);
+ 	IsClientRequired = !dedicated_server;
+ 	IsServerRequired = dedicated_server;
+--- a/commando/loadingscreen.cpp
++++ b/commando/loadingscreen.cpp
+@@ -24,6 +24,10 @@
+ #include "ww3d.h"
+ #include "wwmath.h"
+ #include "wwmemlog.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_loading_caps.h"
++#include "renegade_vita_text.h"
++#endif
+ 
+ #include <stdio.h>
+ #include <string.h>
+@@ -36,6 +40,11 @@
+ 	int color = 0xFFFFFFFF;
+ 
+ 	WWMEMLOG(MEM_GAMEDATA);
++#if defined(RENEGADE_VITA_PORT)
++	TextWrap[0] = TextWrap[1] = 0;
++	const RectClass logical_screen = Render2DClass::Get_Screen_Resolution();
++	Render2DClass::Set_Screen_Resolution( RectClass( 0, 0, RENEGADE_VITA_LOADING_WIDTH, RENEGADE_VITA_LOADING_HEIGHT ) );
++#endif
+ 
+ 	backdropText.Set_Texture_Size_Hint( 256 );
+ 	backdropText2.Set_Texture_Size_Hint( 256 );
+@@ -56,6 +65,9 @@
+ 
+ 	FontCharsClass *font	= StyleMgrClass::Peek_Font( StyleMgrClass::FONT_INGAME_TXT );
+ 	backdropText.Set_Font( font );
++#if defined(RENEGADE_VITA_PORT)
++	backdropText.Set_Font( StyleMgrClass::Peek_Font( StyleMgrClass::FONT_CREDITS ) );
++#endif
+ #if RENEGADE_VITA_M00_DEMO
+ 	statusText.Set_Font( font );
+ #endif
+@@ -83,6 +95,11 @@
+ 				str = ::strchr( str+1, ',' );
+ 				if ( str != NULL ) {
+ 					WideStringClass wide_str = TranslateDBClass::Get_String( str+1 );
++#if defined(RENEGADE_VITA_PORT)
++					Add_Text( true, wide_str, x, y, color );
++					color=0xFFFFFFFF;
++					continue;
++#endif
+ 					backdropText2.Build_Sentence( wide_str );
+ 					// Scale
+ 					x *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
+@@ -106,6 +123,11 @@
+ 				str = ::strchr( str+1, ',' );
+ 				if ( str != NULL ) {
+ 					WideStringClass wide_str = TranslateDBClass::Get_String( str+1 );
++#if defined(RENEGADE_VITA_PORT)
++					Add_Text( false, wide_str, x, y, color );
++					color=0xFFFFFFFF;
++					continue;
++#endif
+ 					backdropText.Build_Sentence( wide_str );
+ 					// Scale
+ 					x *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
+@@ -124,6 +146,10 @@
+ 			while ( desc.Get_Length() && desc[0] <= ' ' ) desc.Erase( 0, 1 );
+ 			float w;
+ 			::sscanf( desc, "%f,", &w );
++#if defined(RENEGADE_VITA_PORT)
++			TextWrap[true] = w;
++			continue;
++#endif
+ 			// Scale
+ 			w *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
+ 			backdropText2.Set_Wrapping_Width( w );
+@@ -136,6 +162,10 @@
+ 			while ( desc.Get_Length() && desc[0] <= ' ' ) desc.Erase( 0, 1 );
+ 			float w;
+ 			::sscanf( desc, "%f,", &w );
++#if defined(RENEGADE_VITA_PORT)
++			TextWrap[false] = w;
++			continue;
++#endif
+ 			// Scale
+ 			w *= Render2DClass::Get_Screen_Resolution().Right / 640.0f;
+ 			backdropText.Set_Wrapping_Width( w );
+@@ -175,6 +205,9 @@
+ 			anim_name.Format( "%s.%s", static_cast<const char *>(desc), static_cast<const char *>(desc) );
+ 			backdrop.Set_Animation( anim_name );
+ 			backdrop.Set_Animation_Percentage( 0 );
++#if defined(RENEGADE_VITA_PORT)
++			Add_Pad_Caps( desc );
++#endif
+ 		}
+ 
+ 		if ( ::strnicmp( "Color", desc, 5 ) == 0 ) {
+@@ -189,9 +222,52 @@
+ 
+ 
+ 	}
++#if defined(RENEGADE_VITA_PORT)
++	Draw_Texts();
++	Render2DClass::Set_Screen_Resolution( logical_screen );
++#endif
+ 	SaveLoadStatus::Reset_Status_Count();
+ }
+ 
++#if defined(RENEGADE_VITA_PORT)
++void LoadingScreenClass::Add_Text(bool big, const WCHAR *text, float x, float y, int color)
++{
++	const RectClass &screen = Render2DClass::Get_Screen_Resolution();
++	TextLayout.Add( (big ? backdropText2 : backdropText).Peek_Font(),
++		big, text, x, y, TextWrap[big], color, screen.Right / 640.0f, screen.Bottom / 480.0f );
++	TextWrap[big] = 0;
++}
++
++void LoadingScreenClass::Draw_Texts(void)
++{
++	TextLayout.Settle();
++	for ( int index = 0; index < TextLayout.Get_Count(); index++ ) {
++		const RenegadeVitaLoadingText &text = TextLayout.Get( index );
++		Render2DSentenceClass &sentence = text.big ? backdropText2 : backdropText;
++		sentence.Set_Wrapping_Width( text.wrap );
++		sentence.Build_Sentence( text.text );
++		sentence.Set_Location( Vector2( (int)text.x, (int)text.y ) );
++		sentence.Draw_Sentence( text.color );
++	}
++	backdropText.Set_Wrapping_Width( 0 );
++	backdropText2.Set_Wrapping_Width( 0 );
++}
++
++void LoadingScreenClass::Add_Pad_Caps(const char *model)
++{
++	const RectClass &screen = Render2DClass::Get_Screen_Resolution();
++	const float x = screen.Width() / 960.0f;
++	const float y = screen.Height() / 544.0f;
++	for (unsigned index = 0; index < RENEGADE_VITA_LOADING_CAP_COUNT; ++index) {
++		const RenegadeVitaLoadingCap &cap = Renegade_Vita_Loading_Caps[index];
++		if (::stricmp(cap.model, model) != 0) continue;
++		WideStringClass name;
++		Renegade_Vita_Name_Buttons(cap.button, name);
++		PadCaps.Add_Key(RectClass(cap.left * x, cap.top * y, cap.right * x, cap.bottom * y), name);
++	}
++}
++#endif
++
+ LoadingScreenClass::~LoadingScreenClass()
+ {
+ }
+@@ -308,6 +384,9 @@
+ 	backdrop.Render();
+ 	backdropText.Render();
+ 	backdropText2.Render();
++#if defined(RENEGADE_VITA_PORT)
++	PadCaps.Render();
++#endif
+ #if RENEGADE_VITA_M00_DEMO
+ 	statusText.Render();
+ #endif
+--- a/commando/loadingscreen.h
++++ b/commando/loadingscreen.h
+@@ -13,6 +13,10 @@
+ 
+ #include "menubackdrop.h"
+ #include "render2dsentence.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_loading_layout.h"
++#include "renegade_vita_pad_cap.h"
++#endif
+ 
+ class LoadingScreenClass
+ {
+@@ -20,6 +24,14 @@
+ 	Render2DSentenceClass backdropText;
+ 	Render2DSentenceClass backdropText2;	// The BIG text
+ 	Render2DSentenceClass statusText;
++#if defined(RENEGADE_VITA_PORT)
++	RenegadeVitaPadCap PadCaps;	// over the keys in the picture
++	void Add_Pad_Caps(const char *model);
++	RenegadeVitaLoadingLayout TextLayout;
++	float TextWrap[2];	// for the next text of each size
++	void Add_Text(bool big, const WCHAR *text, float x, float y, int color);
++	void Draw_Texts(void);
++#endif
+ 	float	LoadTime;
+ 	float	LoadPercentage;
+ 	float	LoadPercentageDrawn;
+@@ -38,6 +50,9 @@
+ 	~LoadingScreenClass();
+ 
+ 	bool Has_Backdrop_Model( void ) const;
++#if defined(RENEGADE_VITA_PORT)
++	const RenegadeVitaLoadingLayout &Get_Text_Layout( void ) const { return TextLayout; }
++#endif
+ 	float	Get_Predicted_Percentage( int state );
+ 	void Render(bool update_network = false);
+ 	void Set_Presentation_Progress(float progress);
+--- a/commando/radiocommanddisplay.cpp
++++ b/commando/radiocommanddisplay.cpp
+@@ -40,6 +40,9 @@
+ #include "font3d.h"
+ #include "objectives.h"
+ #include "translatedb.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_vita_control_labels.h"
++#endif
+ #include "wwaudio.h"
+ #include "globalsettings.h"
+ #include "scene.h"
+@@ -188,7 +191,12 @@
+ 		}
+ 
+ 		WideStringClass command_key (0, true);
++#if defined(RENEGADE_VITA_PORT)
++		// The player holds the buttons of this page; name the one that sends.
++		command_key = Renegade_Vita_Radio_Command_Label (index);
++#else
+ 		command_key.Format (L"%s + %d", (const WCHAR *)access_key, key_id);
++#endif
+ 		
+ 		//
+ 		//	Insert an item for this radio command

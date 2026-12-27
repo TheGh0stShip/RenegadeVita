@@ -100,6 +100,11 @@ enum
 const float SLOPE_SPEED_REDUCTION = 0.1f;
 const float AIR_MOVE_SCALE = 0.1f;
 
+// Vita port: AIR_MOVE_SCALE is added once per frame, so a 20 fps frame gave a
+// third of the steering a jump has at 60 fps.  Longer steps get their share.
+const float AIR_REFERENCE_RATE = 60.0f;
+const float AIR_LONG_TIMESTEP = 0.0175f;		// 16 and 17 ms steps keep the original path
+
 
 /***********************************************************************************************
  * HumanPhysClass::HumanPhysClass -- Constructor                                               *
@@ -299,8 +304,12 @@ bool HumanPhysClass::Ballistic_Move(float dt)
 	if (Controller && !IsAIControlledJump) {
 		Vector3 player_move(Controller->Get_Move_Vector());
 		player_move.Rotate_Z(Heading);
-		State.Velocity.X += AIR_MOVE_SCALE * NormSpeed * player_move.X;
-		State.Velocity.Y += AIR_MOVE_SCALE * NormSpeed * player_move.Y;
+		float air_scale = AIR_MOVE_SCALE;
+		if (dt > AIR_LONG_TIMESTEP) {
+			air_scale *= dt * AIR_REFERENCE_RATE;
+		}
+		State.Velocity.X += air_scale * NormSpeed * player_move.X;
+		State.Velocity.Y += air_scale * NormSpeed * player_move.Y;
 
 		Vector3 xy_vel = State.Velocity;
 		xy_vel.Z = 0;

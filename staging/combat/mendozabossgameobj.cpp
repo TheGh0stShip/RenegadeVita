@@ -797,7 +797,8 @@ MendozaBossGameObjClass::Load_Variables (ChunkLoadClass &cload)
 	//	Register the camera bone pointers...
 	//
 	if (old_camera_bone_ptr != NULL) {			
-		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel);
+		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel,
+			SaveLoadSystemClass::KIND_RENDER_OBJ);
 		CameraBoneModel->Set_Transform (cam_tm);
 	}
 

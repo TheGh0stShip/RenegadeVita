@@ -30,7 +30,7 @@ NEWLIB_BUFSIZ = 1024
 NEWLIB_BLKSIZE = 1024
 BUFFERED_FILE_SIZE = 16 * 1024
 
-DEFAULT_RETAIL = Path('/home/steve/projects/RenegadeVitaBuilder/workspace/active/retail-pc/Data')
+DEFAULT_RETAIL = Path(__file__).resolve().parents[1] / 'retail-pc/Data'
 
 
 class Syscalls:

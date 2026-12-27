@@ -44,6 +44,7 @@
 #include "wwdebug.h"
 #include "wwmemlog.h"
 #include "twiddler.h"
+#include "renegade_name_index.h"
 #include <string.h>
 #include "wwprofile.h"
 
@@ -78,6 +79,33 @@ DefinitionClass **	DefinitionMgrClass::_SortedDefinitionArray	= NULL;
 int						DefinitionMgrClass::_DefinitionCount			= 0;
 int						DefinitionMgrClass::_MaxDefinitionCount		= 0;
 HashTemplateClass<StringClass, DynamicVectorClass<DefinitionClass*>*>* DefinitionMgrClass::DefinitionHash;
+
+//////////////////////////////////////////////////////////////////////////////////
+//	The positions in the sorted array by name.  The hash table above only knows
+// the names that were asked for before; the first question for each other name
+// went through all the definitions.  Built by the first search after a change.
+//////////////////////////////////////////////////////////////////////////////////
+static RenegadeNameIndex	_DefinitionNames;
+
+static bool
+Index_Definition_Names (DefinitionClass **definitions, int count)
+{
+	return _DefinitionNames.Is_Built () || _DefinitionNames.Build (count, [definitions] (unsigned index) {
+		return definitions[index] != NULL ? definitions[index]->Get_Name () : NULL;
+	});
+}
+
+static int
+First_Definition_Index (bool by_name, const char *name)
+{
+	return by_name ? _DefinitionNames.First (name) : 0;
+}
+
+static int
+Next_Definition_Index (bool by_name, int index)
+{
+	return by_name ? _DefinitionNames.Next (index) : index + 1;
+}
 
 //////////////////////////////////////////////////////////////////////////////////
 //
@@ -187,7 +215,10 @@ DefinitionMgrClass::Find_Named_Definition (const char *name, bool twiddle)
 	//	Loop through all the definitions and see if we can
 	// find the one with the requested name
 	//
-	for (int index = 0; index < _DefinitionCount; index ++) {
+	const bool by_name = Index_Definition_Names (_SortedDefinitionArray, _DefinitionCount);
+	for (	int index = First_Definition_Index (by_name, name);
+			index < _DefinitionCount;
+			index = Next_Definition_Index (by_name, index)) {
 		DefinitionClass *curr_def = _SortedDefinitionArray[index];
 		
 		//
@@ -246,7 +277,7 @@ DefinitionMgrClass::Find_Typed_Definition (const char *name, uint32 class_id, bo
 	DynamicVectorClass<DefinitionClass*>* defs = DefinitionHash->Get(lower_case_name);
 
 	if (defs) {
-		for (int i=0;i<defs->Length();++i) {
+		for (int i=0;i<defs->Count();++i) {
 			DefinitionClass* curr_def=(*defs)[i];
 			WWASSERT(curr_def);
 			uint32 curr_class_id = curr_def->Get_Class_ID ();
@@ -265,7 +296,10 @@ DefinitionMgrClass::Find_Typed_Definition (const char *name, uint32 class_id, bo
 	// find the one with the requested name
 	//
 	if (!definition) {
-		for (int index = 0; index < _DefinitionCount; index ++) {
+		const bool by_name = Index_Definition_Names (_SortedDefinitionArray, _DefinitionCount);
+		for (	int index = First_Definition_Index (by_name, name);
+				index < _DefinitionCount;
+				index = Next_Definition_Index (by_name, index)) {
 			DefinitionClass *curr_def = _SortedDefinitionArray[index];
 			if (curr_def != NULL) {
 
@@ -466,6 +500,8 @@ DefinitionMgrClass::Get_Next (DefinitionClass *curr_def)
 void
 DefinitionMgrClass::Free_Definitions (void)
 {
+	_DefinitionNames.Clear ();
+
 	// Clear the hash table
 	if (DefinitionHash) {
 		HashTemplateIterator<StringClass,DynamicVectorClass<DefinitionClass*>*> ite(*DefinitionHash);
@@ -627,6 +663,7 @@ DefinitionMgrClass::Register_Definition (DefinitionClass *definition)
 			definition->m_DefinitionMgrLink			= insert_index;
 			_SortedDefinitionArray[insert_index]	= definition;
 			_DefinitionCount ++;
+			_DefinitionNames.Clear ();
 		}
 	}
 
@@ -658,6 +695,7 @@ DefinitionMgrClass::Unregister_Definition (DefinitionClass *definition)
 		_SortedDefinitionArray[_DefinitionCount - 1] = NULL;
 		definition->m_DefinitionMgrLink = -1;
 		_DefinitionCount --;
+		_DefinitionNames.Clear ();
 	}
 	
 	return ;
@@ -843,6 +881,7 @@ DefinitionMgrClass::Load_Objects (ChunkLoadClass &cload)
 	}
 
 	if (retval) {
+		_DefinitionNames.Clear ();
 		for (int index = 0; index < pending_definitions.Count(); ++index) {
 			Prepare_Definition_Array();
 			_SortedDefinitionArray[_DefinitionCount++] = pending_definitions[index];

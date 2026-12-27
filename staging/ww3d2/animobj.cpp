@@ -651,6 +651,7 @@ void Animatable3DObjClass::Capture_Bone(int boneindex)
 { 
 	if (HTree) {
 		HTree->Capture_Bone(boneindex); 
+		PoseOutdated = true;
 	}
 }
 
@@ -671,6 +672,7 @@ void Animatable3DObjClass::Release_Bone(int boneindex)
 { 
 	if (HTree) {
 		HTree->Release_Bone(boneindex); 
+		PoseOutdated = true;
 	}
 }
 
@@ -744,6 +746,7 @@ void Animatable3DObjClass::Update_Sub_Object_Transforms(void)
 	** to update if we are not valid yet
 	*/
 	CompositeRenderObjClass::Update_Sub_Object_Transforms();
+	PoseOutdated = false;
 
 	/*
 	** Update the transforms
@@ -847,7 +850,12 @@ bool Animatable3DObjClass::Simple_Evaluate_Bone(int boneindex, Matrix3D *tm) con
 	
 	} else {
 		
-		const_cast <Animatable3DObjClass *>(this)->Update_Sub_Object_Transforms();
+		//
+		//	The bounding boxes ask for this several times a frame.  Every change
+		// of the animation, of a bone or of a transform is marked, so an
+		// unchanged pose can be read as it is.
+		//
+		const_cast <Animatable3DObjClass *>(this)->Validate_Pose();
 		*tm = HTree && boneindex >= 0 && boneindex < HTree->Num_Pivots()
 			? HTree->Get_Transform(boneindex) : Get_Transform();
 
@@ -1025,6 +1033,46 @@ void Animatable3DObjClass::Set_HTree(HTreeClass * new_htree)
 		delete HTree;
 	}
 	HTree = new HTreeClass(*new_htree);
+
+	// the new tree has not been posed yet
+	PoseOutdated = true;
+}
+
+/*
+** Validate_Pose - pose the hierarchy if anything changed since the last time.
+** Part of another object, it is always posed: a container that moved hands us our
+** new transform at any call of Get_Transform, even in the middle of posing.
+*/
+void Animatable3DObjClass::Validate_Pose(void)
+{
+	if (Get_Container() != NULL || PoseOutdated || !Is_Hierarchy_Valid() || Are_Sub_Object_Transforms_Dirty()) {
+		Update_Sub_Object_Transforms();
+	}
+}
+
+/*
+** Has_Blended_Animation_Sounds - do any of the animations being blended carry sounds?
+*/
+bool Animatable3DObjClass::Has_Blended_Animation_Sounds(void) const
+{
+	switch (CurMotionMode) {
+
+		case DOUBLE_ANIM:
+			return	(ModeInterp.Motion0 != NULL && ModeInterp.Motion0->Has_Embedded_Sounds()) ||
+						(ModeInterp.Motion1 != NULL && ModeInterp.Motion1->Has_Embedded_Sounds());
+
+		case MULTIPLE_ANIM:
+			for (int index = 0; index < ModeCombo.AnimCombo->Get_Num_Anims(); index ++) {
+				HAnimClass *motion = ModeCombo.AnimCombo->Peek_Motion(index);
+				if (motion != NULL && motion->Has_Embedded_Sounds()) {
+					return true;
+				}
+			}
+			return false;
+
+		default:
+			return false;
+	}
 }
 
 

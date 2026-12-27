@@ -79,8 +79,8 @@ inline bool Read(FILE *file, Record &result)
     const char *digits = line + 6;
     if (*digits < '0' || *digits > '9') return false;
     for (; *digits >= '0' && *digits <= '9'; ++digits) {
-        expected = expected * 10 + static_cast<unsigned>(*digits - '0');
-        if (expected > MaxEntries) return false;
+        expected = 10 * expected + static_cast<unsigned>(*digits - '0');
+        if (MaxEntries < expected) return false;
     }
     if (strcmp(digits, "\n") != 0) return false;
     result.count = 0;
@@ -244,3 +244,6 @@ inline Status Get_Status()
     return {store.writable, store.last_write_ok, store.error, store.record.count};
 }
 } // namespace RenegadeMissionRanks
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

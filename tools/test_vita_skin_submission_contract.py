@@ -17,7 +17,14 @@ class VitaSkinSubmissionContractTests(unittest.TestCase):
             renderer,
             r"mesh\.Get_Deformed_Vertices\(g_deformed_skin_vertices,\s+g_deformed_skin_normals\);",
         )
-        self.assertIn("if (is_skin) original_world_transform.Make_Identity();", renderer)
+        # Identity for skins; only other meshes take a transform.
+        self.assertIn(
+            "Matrix3D original_world_transform(true);\n"
+            "\tbool camera_facing = false;\n"
+            "\tif (!is_skin) {\n"
+            "\t\tif (procedural_pass) original_world_transform = mesh.Get_Transform();",
+            renderer,
+        )
         self.assertIn("vertices = g_deformed_skin_vertices;", renderer)
         self.assertLess(
             renderer.index("mesh.Get_Deformed_Vertices"),

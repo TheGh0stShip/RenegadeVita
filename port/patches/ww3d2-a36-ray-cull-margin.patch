@@ -1,0 +1,61 @@
+--- a/coltest.h
++++ b/coltest.h
+@@ -147,7 +147,7 @@
+ private:
+ 
+ 	float Useful_Fraction(void) const;
+-	bool Cull_Move(const Vector3 & center,const Vector3 & extent,const Vector3 & move,bool whole_ray) const;
++	bool Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const;
+ 	static bool Separated(float offset,float extent,float move);
+ 
+ 	float					UsefulFor;			// the Result->Fraction that UsefulMove was made for
+@@ -207,11 +207,11 @@
+ /*
+ ** CollisionMath::Overlap_Test for a box and a line, with the separating axes first: the end
+ ** points only matter once an axis separates. Every expression is the original one, so the
+-** whole ray gives the original answer and a shorter move never keeps a box that the
+-** original drops.
++** answer is too.
+ */
+-inline bool RayCollisionTestClass::Cull_Move(const Vector3 & center,const Vector3 & extent,const Vector3 & move,bool whole_ray) const
++inline bool RayCollisionTestClass::Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const
+ {
++	const Vector3 & move = Ray.Get_DP();
+ 	const Vector3 & dir = Ray.Get_Dir();
+ 	Vector3 offset = Ray.Get_P0() - center;
+ 
+@@ -230,7 +230,6 @@
+ 	{
+ 		return false;
+ 	}
+-	if (!whole_ray) return true;
+ 	offset = Ray.Get_P1() - center;
+ 	return !(	WWMath::Fabs(offset.X) <= extent.X && WWMath::Fabs(offset.Y) <= extent.Y &&
+ 					WWMath::Fabs(offset.Z) <= extent.Z	);
+@@ -245,7 +244,25 @@
+ 		UsefulMove = Ray.Get_DP();
+ 		if (!UsefulWhole) UsefulMove *= fraction;
+ 	}
+-	return Cull_Move((max + min) * 0.5f,(max - min) * 0.5f,UsefulMove,UsefulWhole);
++	const Vector3 center = (max + min) * 0.5f;
++	const Vector3 extent = (max - min) * 0.5f;
++
++	/*
++	** A triangle also accepts points a little outside its edges, the more the shorter the
++	** edge. Its box does not hold those points. The original keeps such a box when the ray
++	** touches it anywhere, so the part of the ray up to the hit has to miss it clearly.
++	*/
++	if (!UsefulWhole) {
++		const float margin = 0.02f;
++		const Vector3 offset = Ray.Get_P0() - center;
++		if (	Separated(offset.X,extent.X + margin,UsefulMove.X) ||
++				Separated(offset.Y,extent.Y + margin,UsefulMove.Y) ||
++				Separated(offset.Z,extent.Z + margin,UsefulMove.Z)	)
++		{
++			return true;
++		}
++	}
++	return Cull_Whole_Ray(center,extent);
+ }
+ 
+ inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & center,float radius) const

@@ -37,6 +37,10 @@
 #include "inputconfigmgr.h"
 #include "dlgcontrols.h"
 #include "input.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "useroptions.h"
+#include "vehicle.h"
+#endif
 #include "rawfile.h"
 #include "ffactory.h"
 #include "registry.h"
@@ -403,6 +407,8 @@ InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)
 	if (config.Is_Default ()) {
 		A31_Interactive_Configure_Vita_Controls ();
 	}
+	//	The Controls menu and the campaign read this one through the user options
+	cUserOptions::CameraLockedToTurret.Set (VehicleGameObj::Get_Camera_Locked_To_Turret ());
 #endif
 
 	//
@@ -441,6 +447,13 @@ InputConfigMgrClass::Save_Configuration (const InputConfigClass &config)
 		if (CurrentConfigIndex != -1) {
 			ConfigList[CurrentConfigIndex] = config;
 		}
+#if defined(RENEGADE_VITA_PORT)
+		//
+		//	The list names the profile to load next time. Closing the program
+		// from the home screen never reaches Shutdown, so write it now.
+		//
+		Save ();
+#endif
 
 	} else {
 
@@ -527,7 +540,15 @@ InputConfigMgrClass::Save (void)
 	//
 	//	Open the file for writing
 	//
+#if defined(RENEGADE_VITA_PORT)
+	// The Controls menu saves too. A card that takes no file must not end the game.
+	if (file->Open (FileClass::WRITE) == 0) {
+		_TheWritingFileFactory->Return_File (file);
+		return ;
+	}
+#else
 	file->Open (FileClass::WRITE);
+#endif
 	ChunkSaveClass csave(file);
 
 	//

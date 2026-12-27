@@ -57,6 +57,7 @@
 #include "obbox.h"
 #include "aabox.h"
 #include "wwdebug.h"
+#include <float.h>
 
 
 /*
@@ -280,14 +281,13 @@ static inline bool obb_intersect_axis
  * HISTORY:                                                                                    *
  *   5/4/99     GTH : Created.                                                                 *
  *=============================================================================================*/
+static bool intersect_on_cross_axes(ObbIntersectionStruct & context);
+
 bool intersect_obb_obb
 (
 	ObbIntersectionStruct & context
 )
 {
-	Vector3 axis;
-	float ra,rb;
-	
 	/////////////////////////////////////////////////////////////////////////
 	// Axis = A0
 	/////////////////////////////////////////////////////////////////////////
@@ -334,6 +334,17 @@ bool intersect_obb_obb
 	if (context.Box1.Extent[2] > 0.0f) {
 		if (obb_intersect_box1_basis(context,2)) return false;
 	}
+
+	return intersect_on_cross_axes(context);
+}
+
+/*
+** Vita port: the second half of the function above, the nine cross products of the edges.
+*/
+static bool intersect_on_cross_axes(ObbIntersectionStruct & context)
+{
+	Vector3 axis;
+	float ra,rb;
 
 	/////////////////////////////////////////////////////////////////////////
 	// Axis = A0xB0
@@ -429,6 +440,43 @@ bool intersect_obb_obb
 }
 
 
+/*
+** Vita port: an oriented box against an aligned one, asked by zones, doors and shadows for every
+** object near them. The six face axes come first, with the sums of obb_intersect_box0_basis and
+** obb_intersect_box1_basis after the unit basis of the aligned box has been filled in, so they
+** find a gap exactly when those do. Without a gap only the cross products are left to test.
+** Anything that is not finite is left to the full test.
+*/
+bool g_renegade_box_face_axes_first = true;
+
+enum { FACES_GAP, FACES_NO_GAP, FACES_UNKNOWN };
+
+static inline int test_face_axes(const OBBoxClass & obbox,const AABoxClass & aabox)
+{
+	const Matrix3 & basis = obbox.Basis;
+	const Vector3 & extent = obbox.Extent;
+	const Vector3 & other = aabox.Extent;
+	const float dx = aabox.Center.X - obbox.Center.X;
+	const float dy = aabox.Center.Y - obbox.Center.Y;
+	const float dz = aabox.Center.Z - obbox.Center.Z;
+	const float rx = WWMath::Fabs(extent.X*basis[0][0]) + WWMath::Fabs(extent.Y*basis[0][1]) + WWMath::Fabs(extent.Z*basis[0][2]);
+	const float ry = WWMath::Fabs(extent.X*basis[1][0]) + WWMath::Fabs(extent.Y*basis[1][1]) + WWMath::Fabs(extent.Z*basis[1][2]);
+	const float rz = WWMath::Fabs(extent.X*basis[2][0]) + WWMath::Fabs(extent.Y*basis[2][1]) + WWMath::Fabs(extent.Z*basis[2][2]);
+	const float sum = dx + dy + dz + rx + ry + rz;
+	if (!(sum - sum == 0.0f)) return FACES_UNKNOWN;
+
+	if ((other.X > 0.0f) && (WWMath::Fabs(dx) > rx + other.X)) return FACES_GAP;
+	if ((other.Y > 0.0f) && (WWMath::Fabs(dy) > ry + other.Y)) return FACES_GAP;
+	if ((other.Z > 0.0f) && (WWMath::Fabs(dz) > rz + other.Z)) return FACES_GAP;
+	for (int i = 0; i < 3; i++) {
+		const float reach = WWMath::Fabs(other.X*basis[0][i]) + WWMath::Fabs(other.Y*basis[1][i]) + WWMath::Fabs(other.Z*basis[2][i]);
+		const float u = dx*basis[0][i] + dy*basis[1][i] + dz*basis[2][i];
+		if ((extent[i] > 0.0f) && (WWMath::Fabs(u) > extent[i] + reach)) return FACES_GAP;
+	}
+	return FACES_NO_GAP;
+}
+
+
 /***********************************************************************************************
  * CollisionMath::Intersection_Test -- test two obb's for intersection                         *
  *                                                                                             *
@@ -464,8 +512,14 @@ bool CollisionMath::Intersection_Test(const OBBoxClass & box0,const OBBoxClass &
  *=============================================================================================*/
 bool CollisionMath::Intersection_Test(const OBBoxClass & box0,const AABoxClass & box1)
 {
+	const int faces = g_renegade_box_face_axes_first ? test_face_axes(box0,box1) : FACES_UNKNOWN;
+	if (faces == FACES_GAP) return false;
 	OBBoxClass obbox1(box1.Center,box1.Extent);
 	ObbIntersectionStruct context(box0,obbox1);
+	if (faces == FACES_NO_GAP) {
+		for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) context.AB[i][j] = box0.Basis[j][i];
+		return intersect_on_cross_axes(context);
+	}
 	return intersect_obb_obb(context);
 }
 
@@ -484,8 +538,14 @@ bool CollisionMath::Intersection_Test(const OBBoxClass & box0,const AABoxClass &
  *=============================================================================================*/
 bool CollisionMath::Intersection_Test(const AABoxClass & box0,const OBBoxClass & box1)
 {
+	const int faces = g_renegade_box_face_axes_first ? test_face_axes(box1,box0) : FACES_UNKNOWN;
+	if (faces == FACES_GAP) return false;
 	OBBoxClass obbox0(box0.Center,box0.Extent);
 	ObbIntersectionStruct context(obbox0,box1);
+	if (faces == FACES_NO_GAP) {
+		for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) context.AB[i][j] = box1.Basis[i][j];
+		return intersect_on_cross_axes(context);
+	}
 	return intersect_obb_obb(context);
 }
 
@@ -518,7 +578,11 @@ struct ObbCollisionStruct
 	ObbCollisionStruct(const OBBoxClass &box0,const Vector3 &move0,const OBBoxClass & box1,const Vector3 &move1) :
 		StartBad(true),													// Startbad is true until one of the axes clears it
 		AxisId(INTERSECTION),											// AxisId will be the axis that allowed the longest move
-		MaxFrac(0.0f),														// MaxFrac is the longest allowed move so far
+		// Vita port: boxes that already touch allow a move of zero or slightly less.
+		// The search starts below that so the touching axis is recorded, as the
+		// box-triangle sweep does; collide_obb_obb raises the result to zero.
+		MaxFrac(-FLT_MAX),												// MaxFrac is the longest allowed move so far
+		Side(0),
 		Box0(box0),															
 		Move0(move0),
 		Box1(box1),
@@ -576,6 +640,16 @@ private:
  * HISTORY:                                                                                    *
  *   4/8/99     GTH : Created.                                                                 *
  *=============================================================================================*/
+// Vita port: boxes that touch take their contact from an axis that allows no move.
+// The tolerance is not scaled by the length of an edge axis, so the short axis of
+// two nearly parallel edges would report boxes that overlap by centimetres, with a
+// contact point far outside both.
+static inline bool obb_touch_axis_valid(const ObbCollisionStruct & context)
+{
+	const float MIN_TOUCH_AXISLEN2 = 0.04f;
+	return (context.TestAxisId < AXIS_A0B0) || (context.TestAxis.Length2() > MIN_TOUCH_AXISLEN2);
+}
+
 static inline bool obb_separation_test
 (
  	ObbCollisionStruct & context,
@@ -595,11 +669,14 @@ static inline bool obb_separation_test
 			return true;
 		} else if (WWMath::Fabs(u1-u0) > 0.0f) {
 			tmp = (rsum-u0)/(u1-u0);
-			if ( tmp > context.MaxFrac ) {
+			if (( tmp > context.MaxFrac ) && (( tmp > 0.0f ) || obb_touch_axis_valid(context))) {
 				context.MaxFrac = tmp; 
 				context.AxisId = context.TestAxisId;
 				context.Side = +1;
 			}
+		} else if ((context.AxisId == INTERSECTION) && obb_touch_axis_valid(context)) {
+			context.AxisId = context.TestAxisId;	// touching, and not moving along this axis
+			context.Side = +1;
 		}
 	} else if ( u0 - WWMATH_EPSILON < -rsum ) {
 		context.StartBad = false;
@@ -608,11 +685,14 @@ static inline bool obb_separation_test
 			return true;
 		} else if (WWMath::Fabs(u1-u0) > 0.0f) {
 			tmp = (-rsum-u0)/(u1-u0);
-			if ( tmp > context.MaxFrac ) {
+			if (( tmp > context.MaxFrac ) && (( tmp > 0.0f ) || obb_touch_axis_valid(context))) {
 				context.MaxFrac = tmp;
 				context.AxisId = context.TestAxisId;
 				context.Side = -1;
 			} 
+		} else if ((context.AxisId == INTERSECTION) && obb_touch_axis_valid(context)) {
+			context.AxisId = context.TestAxisId;
+			context.Side = -1;
 		} 
 	} 
 	return false;
@@ -1270,6 +1350,10 @@ bool collide_obb_obb
 		if (obb_check_axis(context,ra,rb)) goto exit;
 	}
 
+	if (context.MaxFrac < 0.0f) {
+		context.MaxFrac = 0.0f;
+	}
+
 	if (!result->StartBad) {
 	
 		context.TestAxisId = context.AxisId;
@@ -1304,6 +1388,11 @@ bool collide_obb_obb
 	}
 	
 exit:
+
+	// Vita port: no box axis separates the boxes, so there is no contact normal.
+	if ((context.AxisId == INTERSECTION) && (context.MaxFrac < 1.0f)) {
+		context.StartBad = true;
+	}
 
 	if (context.StartBad) {
 		result->StartBad = true;

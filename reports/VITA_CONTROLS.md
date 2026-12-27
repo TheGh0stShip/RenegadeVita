@@ -25,6 +25,8 @@ bindings still own the action) and `port/platform/renegade_vita_tutorial_help.h`
 | START | DIK_ESCAPE | Menu toggle (EVA/pause) |
 | Select (tap alone) | DIK_BACK | CyclePog (cycle objectives) |
 | Select + Square | DIK_F5 | Quicksave |
+| Select + D-pad Up (campaign only) | DIK_M | Pause screen on its Map page |
+| Select + D-pad Down (campaign only) | DIK_O | Pause screen on its Objectives page |
 | Rear touch | DIK_F | First/third-person toggle |
 | Select + Circle (campaign only) | DIK_F | First/third-person toggle (PSTV substitute for rear touch) |
 | **PSTV** R3 | DIK_F | First/third-person toggle |
@@ -53,17 +55,69 @@ down = 0. Ordinary gameplay input is suppressed while a chord or radio page is h
 
 | Vita input | Original key | Function |
 |---|---|---|
-| D-pad | VK_UP/DOWN/LEFT/RIGHT (+ DIK arrows) | Focus navigation |
-| Cross | VK_RETURN (+ DIK_SPACE) | Accept/activate |
+| D-pad | VK_UP/DOWN/LEFT/RIGHT (+ DIK arrows) | Focus navigation; held arrows repeat in lists, sliders and text |
+| Right stick | Mouse cursor position | Moves the original cursor; hovering a menu entry focuses it |
+| Cross (D-pad, Select or touch used last) | VK_RETURN (+ DIK_SPACE) | Accept/activate the focused control, toggle a check box, change a key binding |
+| Cross (right stick used last) | Left mouse button | Click under the cursor; hold to drag sliders, scroll bars and the map |
 | Circle | VK_ESCAPE | Back/cancel (also dismisses connecting popup) |
 | Square | VK_F6 | Dialog F6 action |
 | Select | VK_TAB | Tab focus |
-| START | DIK_ESCAPE (frontend) | Menu toggle |
-| L / R triggers | Joystick buttons 0/1 | Bindable in controls dialog |
+| START | DIK_ESCAPE (frontend), VK_PAUSE | Menu toggle; pressing and releasing it on the EVA or C&C reference screen resumes play. Popups ignore it. |
+| L / R triggers | VK_PRIOR/VK_NEXT (+ joystick buttons 0/1) | Page a list or text; bindable in controls dialog |
 | Front touch | Mouse cursor + left click | Point and click |
 
-In the key-binding dialog, fresh presses of Cross, Circle, Triangle, Square and
-D-pad publish DIK_SPACE/LCONTROL/E/R/arrows as `LastKeyPressed`.
+The left stick has no function in dialogs.
+
+Menu pointer (`port/platform/renegade_vita_menu_pointer.h`): 0.15 radial dead
+zone, response exponent 1.6, 720 panel pixels per second at full tilt, ramped
+from 35 % over 0.3 s. The ramp is integrated over the frame time, so the
+distance does not depend on the frame rate, and each axis is scaled so that the
+800x600 dialogs stretched over 960x544 give one speed on the glass. The cursor
+stays on the screen with the margin `ScreenCursorClass::Render` uses. As in the
+original, `DialogMgrClass` shows the cursor for as long as a dialog is open.
+A press of Cross keeps the meaning it started with. While a key-binding row
+waits for a button Cross is always the key, so it can be bound. A tilt or a
+click that is still held when a dialog opens or the last one closes is ignored
+until it is released (`RightStickOwner`, `MenuPointer::Leave_Menu`).
+
+Tests: `tools/test_vita_menu_pointer.py` runs the console `DirectInput::Read`
+with raw pad samples. `A31_HOST_MENU_POINTER=1` makes the host engine steer the
+original main menu, message box, audio settings and key bindings at 60 and 30
+frames per second before it loads the map (`a31.menu_pointer_original_dialogs`);
+`tools/run_a30_host.sh` includes it.
+
+Up and Down work lists and text, and Left and Right leave them. Left and Right
+work sliders, combo boxes and tabs, and Up and Down leave them. In a row of menu
+entries Left and Right walk along the row and on to the next control, and Up and
+Down leave the row, so the EVA tabs are one press away from its bottom buttons.
+
+On the EVA map, Cross steps through the player and objective markers, centres each
+one and shows its description. L and R zoom. Front touch still drags the map.
+
+In the key-binding dialog the D-pad only moves the focus. Cross (or a second tap
+or click) makes the focused row show `...` and wait; the next press of Cross, Triangle,
+Square, L, R or the D-pad is bound. Select leaves the row unchanged. Fresh
+presses publish DIK_SPACE/LCONTROL/E/R/arrows as `LastKeyPressed`. Circle always
+closes the dialog.
+
+Look settings, the turret camera check box and bindings are stored in the control
+profile under `user/config` when the Controls menu closes.
+
+## Names of buttons in texts
+
+Retail texts that name keys, the mouse or other parts of a PC are replaced
+behind `TDBObjClass::Get_String` (`port/platform/renegade_vita_text.cpp`), so
+every dialog, hint, caption and loading page gets the same wording. The
+English sentences are in `renegade_vita_tutorial_help.h` (campaign) and
+`renegade_vita_menu_text.h` (menus, options, network games), with a second
+wording where a PSTV differs. They are written with the default buttons;
+`Renegade_Vita_Name_Buttons` puts in the ones that are assigned at the time of
+the lookup, and `renegade_vita_control_labels.h` holds every name. Other
+languages and `Get_English_String` keep the retail text. Key caps painted in
+the loading pictures and on the C&C reference page are covered by
+`renegade_vita_pad_cap.h`. `tools/test_vita_device_text.py` reads the whole
+database, the dialog templates and `campaign.ini` through the table and lists
+the few texts that keep a PC word because nothing can show them.
 
 ## Text entry
 
@@ -100,7 +154,7 @@ during in-engine cinematics.
 | Crouch-jump | CROUCH held + JUMP (no extra height in original) | C+Space | Tap Circle, then Cross; or Circle+Cross together | n/a |
 | Fire; place timed/proximity C4 | FIRE_WEAPON_PRIMARY (held) | LMB | R trigger | Fires vehicle weapon |
 | Detonate remote C4 | USE_WEAPON (hit, copied from secondary fire), remote C4 selected | RMB | L trigger tap | n/a |
-| Deploy ion/nuke beacon | FIRE_WEAPON_PRIMARY held through charge; HumanState must be UPRIGHT (not airborne/animating) | LMB hold | R trigger hold; a latched crouch is released the moment R is pressed with a beacon equipped | n/a |
+| Deploy ion/nuke beacon | FIRE_WEAPON_PRIMARY, one press: arming goes on by itself (weapons.cpp Fire_Beacon, no charge time); HumanState must be UPRIGHT (not airborne/animating) | LMB | R trigger, then stand still; a latched crouch is released the moment R is pressed with a beacon equipped | n/a |
 | Cancel beacon arming | Any move, jump, weapon switch, reload, use or action while arming | Move | Left stick (ammo returned) | n/a |
 | Sniper scope on/off | USE_WEAPON (hit) on a snipe weapon | RMB | L trigger tap | n/a |
 | Sniper zoom in/out | ZOOM_IN/ZOOM_OUT (held, only while scoped) | Wheel, T/G | D-pad Up/Down | n/a |
@@ -109,13 +163,13 @@ during in-engine cinematics.
 | First/third person | FIRST_PERSON_TOGGLE (hit) | F | Rear touch; Select+Circle; PSTV R3 | Works |
 | Cycle objective marker | CYCLE_POG (hit) | Backspace | Select tap | Works |
 | EVA / pause (objectives, map, data, save, load, options, quit) | MENU_TOGGLE (hit) | Esc | START; tabs by touch or D-pad+Cross; Circle leaves | Works |
+| EVA map / objectives directly | EVA_MAP_SCREEN / EVA_OBJECTIVES_SCREEN (hit) | M / O | Select + D-pad Up / Down; the direction does not zoom the scope then | Works |
 | Quicksave | QUICKSAVE (hit) | F6 | Select+Square | Works |
 | Load after death | Original death dialog | Mouse/keys | D-pad, Cross, Circle, touch | n/a |
 | Skip movie | Bink owner | Esc | START, Cross, Circle or Triangle | n/a |
 
 Not reachable from a Vita button, and not needed to finish the campaign:
-SELECT_WEAPON_0-9 (number keys; cycle instead), EVA_OBJECTIVES_SCREEN (O) and
-EVA_MAP_SCREEN (M) (use the EVA tabs), EVA_MISSION_OBJECTIVES_TOGGLE (Tab;
+SELECT_WEAPON_0-9 (number keys; cycle instead), EVA_MISSION_OBJECTIVES_TOGGLE (Tab;
 deliberately unbound and test-locked, so the in-game objectives overlay is
 not shown; the EVA Objectives tab under START lists the same objectives),
 HELP_SCREEN (F1; EVA Help button), WALK_MODE (Shift; the stick is analog),

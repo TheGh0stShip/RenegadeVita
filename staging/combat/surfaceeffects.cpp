@@ -448,6 +448,16 @@ void	SurfaceEffectsManager::Shutdown( void )
 	_IsSurfaceEffectsInitted = false;
 }
 
+// Idle emitters hold the textures they were made with. Those textures have
+// left the asset manager when the next level loads the same names again, so
+// each level would add its own copy beside the ones the pool still holds.
+void	SurfaceEffectsManager::Release_Idle_Emitters( void )
+{
+#if (RECYCLE_EMITTERS)
+	_EmitterRecycler.Reset();
+#endif
+}
+
 const char * SurfaceEffectsManager::Hitter_Type_Name( int hitter )
 {
 	return _HitterTypeName[ hitter ];

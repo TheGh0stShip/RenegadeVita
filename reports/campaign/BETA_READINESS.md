@@ -12,7 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | Priority | Evidence still needed | Acceptance decision |
 | --- | --- | --- |
-| 1. Content | Reconcile data versions, trace the script groups below and account for 206 unresolved resource pairs. Compare reachable behavior with retail, including failures. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
+| 1. Content | Reconcile data versions. The script names and 178 unresolved resource pairs below are absent from retail too. Compare playback of the resources that do resolve. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
 | 2. Progress | Check M02 scientists through M03 control, then complete a continuous fresh-profile run on the same release configuration. Repeat from saves across process restarts. | Reject forced progression, corrupted saves, lost objectives, broken transitions or repeatable crashes. |
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
@@ -41,6 +41,7 @@ The resource scan still lists 206 distinct unresolved name/category
 pairs. Neither lookup model resolved those pairs. Presence in an archive
 does not establish playback. These scans used the local Steam installation
 after TT installation, so keep original retail behavior comparisons separate.
+The two later sections below settle the script names and these pairs.
 
 The soldier and power-up factories share local chunk numbers. Scoping the
 audit to their actual factories restored the references to male idle clips
@@ -63,48 +64,64 @@ before the first child. The Python audit read the count and each child
 four bytes late. Correcting the audit removed 270 entries and exposed
 seven names. It changes no game code or graphics.
 
-Across twelve maps, 625 mission-level misses reduce to **206 distinct
-name/category pairs**. Both lookup models missed all 206. There were
-zero reported parse errors. This is a list for investigation, not a
-count of player-visible defects.
+Reading morph animation headers removed another 28 entries. The original
+loader registers chunk 0x2C0 along with the two other animation kinds, so
+the facial and hand animations in M02 to M06, M08, M09 and M11
+were never missing. The audit had ignored that chunk.
 
-| Area | Pairs | First comparison |
+Across twelve maps, 597 mission-level misses reduce to **178 distinct
+name/category pairs**. No retail archive has a provider or a look-alike
+for any of them. The original lookups compare the whole name without case
+and have no other spelling rule, so retail leaves out the same items.
+
+| Area | Pairs | Retail behavior |
 | --- | ---: | --- |
-| Preload dependencies | 71 | Check actual requests, including placeholders and alternate providers. |
-| Cinematic animations, models and audio | 49 + 13 + 4 | Separate reachable scenes from unused controls such as the [M02 Mammoth delivery](M02_READINESS.md). |
-| Model children | 52 | Check the shared explosion and SAM effects first, then M03 lava, M05 civilian and M06 emitter models. |
-| Textures | 14 | Trace 13 shared interface and loading names separately from M03 X3_Ocean. Keep M01 waterfall and M02 transparency checks independent. |
-| Preset sounds | 3 | Verify whether Visceroid attack, death and idle use the qualified path or a basename fallback in M01, M03 and M11. |
+| Preload dependencies | 71 | The preload record is skipped. |
+| Cinematic animations | 21 | Get_HAnim returns NULL. Names without a hierarchy prefix, such as h_a_troopdrop, are rejected before any file is opened. |
+| Cinematic models and audio | 13 + 4 | The object stays without a model, or the line is silent. |
+| Model children | 52 | The model is built without that child. This covers p_19_nsphere1, p_exsphere1, w_rocktl, e_d-devil, e-dust, e_smolder3 and ag_lavaball. |
+| Textures | 14 | The missing-texture placeholder is used. |
+| Preset sounds | 3 | No archive holds a Visceroid sound file. |
 
-The seven newly identified child names are p_19_nsphere1, p_exsphere1,
-ag_lavaball, w_rocktl, e_d-devil, e-dust and e_smolder3. Compare the
-active prototype, attachment bone and resulting effect before assigning
-a cause to the reported vehicle explosions.
+Do not substitute assets for these names. See the
+[full list](ASSET_CLOSURE.md).
 
-Reproduce with the [asset audit command](ASSET_CLOSURE.md) using the
-current Steam Data directory and fresh local outputs. Preserve the
-older scan as historical evidence. The corrected local report at
-`build/dev364-ci/assets/assets.json` has SHA-256
-`eb41276f3e9de06155984cf6da00b838b15811fa01a600b6a2e759c32d42f9cc`.
+The host engine then loaded every W3D file of the tutorial and all missions with the
+shared archives, and asked for every name those files declare. Ten sound
+objects were refused by the port alone, because the definition inside them
+has ID 0: the A10, C-130, Chinook and Orca loops and the aircraft of the
+M01 and M03 intros. They load again. Seven of them have a sound file. No
+archive holds aircraft_prop_c130_loop_1.wav, orcaloop2.wav or
+EXPLODELARGE11.wav, so the other three are silent in retail too.
 
-### Current script work by scope
+Seventeen declared names remain. The unmodified loaders refuse them as well:
 
-The dev360 Steam scan supersedes the older counts below. Its local
-`build/dev360-ci/scripts.json` SHA-256 is
-`0ba8f2a1c1207a53405b3fad31c9d151d2f494f719e63f762a03ec0c82a7d4aa`.
-Several references can belong to the same encounter.
+- Seven animations lack their skeleton in the mission that was loaded.
+- Eight names exist only in always.dat files that Always2.dat replaces.
+- The emitters e_19_Aflame1 and e_19_Ex4Big announce one rotation key more
+  than the file holds.
 
-| Scope | Bindings | How to resolve |
-| --- | ---: | --- |
-| M01 evacuation | 3 | Follow the cinematic's helicopter, rope and waypath on the escort branch. |
-| M11 spawners | 3 | Check wall and roof reinforcements on alternate routes and after reload. |
-| Shared cinematics | 6 | Trace the M05 cache tank, four inn attachments and M07 window troops through the winning archive. |
-| Shared presets | 7 | Check mine zone, M01 outro, M08 alarm, failure object and three aircraft presets for actual creation and intended behavior in each applicable mode. |
+### Script bindings settled against the retail DLL
 
-Two further calls in M04 and M09 sit outside this table. Check the
-mess hall reinforcement orders and entrance fight separately. Record
-the triggering state, original owner, retail outcome and matching port
-result. Keep unobserved branches open.
+The [binding audit](SCRIPT_BINDING_CLOSURE.md) now compares the port
+with the registrations compiled into the original Scripts DLL. The
+receipt is [RETAIL_SCRIPT_REGISTRY.json](RETAIL_SCRIPT_REGISTRY.json).
+Both original builds, linked 2002-12-10 and 2025-02-18, register the
+same 1,636 names with the same parameter descriptors as the port.
+
+- The DLL creates a script only through this list, by a case-insensitive
+  comparison of the whole name. No name is assembled at run time.
+- None of the 19 unresolved authored bindings is in the list. Neither are
+  M04_ForeDeck_Reinforcement_03_JDG and M09_Nod_Damage_Mod_1, which
+  the DLL holds only as Attach_Script arguments.
+- The original engine skips an unknown script and continues. Presets,
+  spawners, cinematics, Attach_Script and save loading behave the same
+  in the port.
+
+The affected actors therefore act without those orders in retail too.
+This covers the M01 evacuation helicopter, the M05 inn reinforcements,
+three M11 spawners and the M04 mess hall soldiers. Do not add scripts for
+them.
 
 ## Dev367 M06 interrupted encounter
 
@@ -160,7 +177,7 @@ hardware checklist. These runs do not establish sustained frame rate.
 
 The [M04 mess hall](M04_READINESS.md) activates its spawner through
 guard deaths. Missing actor definitions now return before placement.
-The reinforcement's unregistered orders still require retail review.
+The reinforcement's orders are unregistered in retail as well.
 The [M07 window troop](M07_READINESS.md) and [M09 entrance](M09_READINESS.md)
 investigations found no direct trigger on the installed maps. Preserve
 the outstanding findings until indirect use and retail behavior are known.
@@ -211,8 +228,8 @@ Keep the earlier reports intact until the hardware data set is reconciled.
 
 | Evidence | Finding | Action before beta |
 | --- | --- | --- |
-| [Script audit](SCRIPT_BINDING_CLOSURE.md) repeated on Steam | 21 unresolved bindings out of 7,667 and two additional source calls. M09 has 521 persisted bindings versus 531 previously. | Match the installed MIX versions. Trace M01 evacuation, M05 reinforcements, M07 window troops, M11 spawners and shared presets. Compare the [M04 mess hall](M04_READINESS.md) and [M09 entrance fight](M09_READINESS.md) with retail. |
-| [Asset audit](ASSET_CLOSURE.md) repeated on Steam | Both lookup models failed on the same 469 distinct name/category pairs across 12 missions. All 12 movies were located. | Trace reachable references, duplicate providers and actual playback. Inspect geometry and material state even when a texture resolves. |
+| [Script audit](SCRIPT_BINDING_CLOSURE.md) repeated on Steam | Every authored binding resolves or names a script that the original Scripts DLL cannot create either. | None for script names. See the settled bindings above. |
+| [Asset audit](ASSET_CLOSURE.md) repeated on Steam | 178 distinct name/category pairs across 12 missions have no provider in any retail archive. All 12 movies were located. | Trace duplicate providers and actual playback. Inspect geometry and material state even when a texture resolves. |
 | [Frame analysis](INPUT_AND_AUDIO.md) | 14 of 15 dev326 frames lasting at least half a second were first frames. | Measure time to first controllable frame separately from live combat. Compare the M13 input stall with and without diagnostic activity. |
 
 These static counts cannot predict how many visible failures a player

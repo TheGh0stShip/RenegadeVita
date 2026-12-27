@@ -63,3 +63,6 @@ void A35_Script_Lookup_Record(A35ScriptLookupKind kind, const char *name,
 int A35_Script_Lookup_Try_Snapshot(A35ScriptLookupSnapshot &snapshot);
 const char *A35_Script_Lookup_Kind_Name(uint32_t kind);
 const char *A35_Script_Lookup_Phase_Name(uint32_t phase);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -7,6 +7,9 @@
 #include <strings.h>
 #include <sys/stat.h>
 #if defined(__vita__)
+#include "a30_vita_runtime.h"
+#include <atomic>
+#include <psp2/appmgr.h>
 #include <psp2/io/devctl.h>
 #include <psp2/io/stat.h>
 #include <psp2/rtc.h>
@@ -128,10 +131,25 @@ bool Renegade_Get_User_Free_Space(uint64_t &bytes)
 #if defined(__vita__)
 	// Writable game state is restricted to the user's ux0 volume.
 	if (strncmp(Roots.user, "ux0:", 4) != 0) return false;
+	// The device answers only titles with extended permissions, and this one
+	// asks for none. The application manager answers the others.
 	SceIoDevInfo info = {};
-	if (sceIoDevctl("ux0:", 0x3001, NULL, 0, &info, sizeof(info)) < 0 ||
-		info.free_size < 0) return false;
-	bytes = static_cast<uint64_t>(info.free_size);
+	uint64_t total = 0, available = 0;
+	const int device = sceIoDevctl("ux0:", 0x3001, NULL, 0, &info, sizeof(info));
+	const bool from_device = device >= 0 && info.max_size > 0 &&
+		info.free_size >= 0 && info.free_size <= info.max_size;
+	const int manager = from_device ? 0 : sceAppMgrGetDevInfo("ux0:", &total, &available);
+	const bool known = from_device || (manager >= 0 && total != 0 && available <= total);
+	if (known) bytes = from_device ? static_cast<uint64_t>(info.free_size) : available;
+	static std::atomic<bool> told(false);
+	if (!told.exchange(true)) {
+		A30_Vita_Log("A4 free space: known=%d source=%s device=%08X manager=%08X free=%llu total=%llu\n",
+			known ? 1 : 0, !known ? "none" : from_device ? "device" : "manager",
+			static_cast<unsigned>(device), static_cast<unsigned>(manager),
+			static_cast<unsigned long long>(bytes),
+			static_cast<unsigned long long>(from_device ? static_cast<uint64_t>(info.max_size) : total));
+	}
+	if (!known) return false;
 #else
 	struct statvfs info = {};
 	if (statvfs(Roots.user, &info) != 0 || info.f_frsize == 0 ||
@@ -204,3 +222,6 @@ BOOL Renegade_Find_Close(HANDLE handle)
 	free(context);
 	return status == 0 ? 1 : 0;
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -8,7 +8,7 @@
  #endif
  
  
-@@ -1763,7 +1764,17 @@
+@@ -1767,7 +1768,17 @@
  			if ( obj->Get_Translated_Name_ID() != 0 || bot_named ) {
  				TDBObjClass *translate_obj = TranslateDBClass::Find_Object( obj->Get_Translated_Name_ID() );
  				if ( translate_obj || bot_named ) {

@@ -54,7 +54,13 @@
 #include "menubackdrop.h"
 #include "gameinitmgr.h"
 #include "input.h"
-#include "renegade_vita_control_labels.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "dialogtext.h"
+#include "translatedb.h"
+#include "renegade_vita_help_screen.h"
+#include "renegade_vita_text.h"
+#include "wwstring.h"
+#endif
 
 ////////////////////////////////////////////////////////////////
 //
@@ -79,6 +85,117 @@ HelpScreenDialogClass::~HelpScreenDialogClass (void)
 }
 
 
+#if defined(RENEGADE_VITA_PORT)
+////////////////////////////////////////////////////////////////
+//
+//	Show_Pad_Controls
+//
+//	The backdrop has a box for each key of the PC layout. The boxes are
+// filled with the pad, so several of them get another caption, and what
+// has no box is listed in the free space below the weapons.
+//
+////////////////////////////////////////////////////////////////
+// A text that is not in the template; Start_Dialog creates only those.
+class HelpLineClass : public DialogTextClass
+{
+public:
+	void		Create (void)	{ On_Create (); }
+};
+
+static const int HELP_STATIC_ID = 0xFFFF;	// IDC_STATIC; the template holds 16 bits
+
+static void
+Place_Text (DialogBaseClass *dialog, DialogControlClass *control, const RenegadeVitaHelpText &text)
+{
+	const RectClass &screen = Render2DClass::Get_Screen_Resolution ();
+	const RectClass &frame = dialog->Get_Rect ();
+	const float x_scale = screen.Width () / 400.0F;
+	const float y_scale = screen.Height () / 300.0F;
+	RectClass rect;
+	rect.Left	= int(frame.Left + text.x * x_scale);
+	rect.Top		= int(frame.Top + text.y * y_scale);
+	rect.Right	= int(rect.Left + text.width * x_scale);
+	rect.Bottom	= int(rect.Top + text.height * y_scale);
+	control->Set_Window_Rect (rect);
+	return ;
+}
+
+// The table names the default buttons; the page shows the ones that are
+// assigned now. A line may start with the mark of its text style, like %s.
+// A name with SELECT is wider than a box: it goes on in a second line behind
+// the letter that is given.
+static void
+Set_Pad_Text (DialogControlClass *control, const WCHAR *text, WCHAR break_behind = 0)
+{
+	WideStringClass shown;
+	StringClass sentence;
+	const bool style = text[0] == L'%' && text[1] != 0;
+	WideStringClass (style ? text + 2 : text).Convert_To (sentence);
+	Renegade_Vita_Name_Buttons (sentence, shown);
+	bool with_select = false;
+	for (int letter = 0; break_behind != 0 && letter < shown.Get_Length (); letter ++) {
+		with_select = with_select || shown[letter] == L'+';
+	}
+	if (with_select) {
+		WideStringClass broken;
+		for (int letter = 0; letter < shown.Get_Length (); letter ++) {
+			broken += shown[letter];
+			if (shown[letter] == break_behind) broken += L' ';
+		}
+		shown = broken;
+	}
+	if (style) {
+		WideStringClass marked;
+		marked += text[0];
+		marked += text[1];
+		marked += (const WCHAR *)shown;
+		shown = marked;
+	}
+	control->Set_Text (shown);
+	return ;
+}
+
+static void
+Show_Pad_Controls (DialogBaseClass *dialog)
+{
+	const bool pstv = Renegade_Vita_Is_PSTV ();
+
+	for (unsigned index = 0; index < RENEGADE_VITA_HELP_KEY_COUNT; index ++) {
+		const RenegadeVitaHelpKey &key = Renegade_Vita_Help_Keys[index];
+		Set_Pad_Text (dialog->Get_Dlg_Item (key.control_id), pstv ? key.pstv : key.vita,
+			key.box.width != 0 ? L'/' : L'+');
+		if (key.box.width != 0) {
+			Place_Text (dialog, dialog->Get_Dlg_Item (key.control_id), key.box);
+		}
+	}
+
+	for (unsigned index = 0; index < RENEGADE_VITA_HELP_CAPTION_COUNT; index ++) {
+		const RenegadeVitaHelpCaption &caption = Renegade_Vita_Help_Captions[index];
+		const WideStringClass retail (TRANSLATE (caption.string_id));
+		for (int control = 0; control < dialog->Get_Control_Count (); control ++) {
+			DialogControlClass *text = dialog->Get_Control (control);
+			if (text->Get_ID () == HELP_STATIC_ID && retail == text->Get_Text ()) {
+				text->Set_Text (caption.text);
+				Place_Text (dialog, text, caption.box);
+				break;
+			}
+		}
+	}
+
+	for (unsigned index = 0; index < RENEGADE_VITA_HELP_LINE_COUNT; index ++) {
+		const RenegadeVitaHelpLine &line = Renegade_Vita_Help_Lines[index];
+		HelpLineClass *text = new HelpLineClass;
+		Set_Pad_Text (text, pstv ? line.pstv : line.vita);
+		text->Set_Style (WS_VISIBLE | SS_LEFTNOWORDWRAP);
+		text->Set_ID (HELP_STATIC_ID);
+		Place_Text (dialog, text, line.box);
+		dialog->Add_Control (text);
+		text->Create ();
+	}
+	return ;
+}
+#endif
+
 ////////////////////////////////////////////////////////////////
 //
 //	On_Init_Dialog
@@ -89,6 +206,9 @@ HelpScreenDialogClass::On_Init_Dialog (void)
 {
 	MenuDialogClass::On_Init_Dialog ();
 
+#if defined(RENEGADE_VITA_PORT)
+	Show_Pad_Controls (this);
+#else
 	int	key_table[][2] = {
 		{ IDC_HELP_KEY_FORWARD,		INPUT_FUNCTION_MOVE_FORWARD },
 		{ IDC_HELP_KEY_BACKWARD,	INPUT_FUNCTION_MOVE_BACKWARD },
@@ -114,13 +234,10 @@ HelpScreenDialogClass::On_Init_Dialog (void)
 	for ( int i = 0; i < KEY_TABLE_SIZE; i++ ) {
 		int key = Input::Get_Primary_Key_For_Function( key_table[i][1] );
 		WideStringClass wstr(0,true);
-		#if defined(RENEGADE_VITA_PORT)
-		wstr = Renegade_Vita_Control_Label(key_table[i][1]);
-#else
 		Input::Get_Translated_Key_Name( key, wstr );
-#endif
 		Set_Dlg_Item_Text( key_table[i][0], wstr );
 	}
+#endif
 
 	return ;
 }

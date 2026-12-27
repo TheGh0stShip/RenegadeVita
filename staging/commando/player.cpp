@@ -272,7 +272,8 @@ bool cPlayer::Load(ChunkLoadClass &cload)
 		Deaths = deaths;
 		PlayerType = team;
 		SaveLoadSystemClass::Register_Pointer(
-			reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this);
+			reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this,
+			SaveLoadSystemClass::KIND_PLAYER_DATA);
 	}
 
 	return loaded;

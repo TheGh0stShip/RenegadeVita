@@ -7,7 +7,95 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def function(source, start):
+    begin = source.index(start)
+    return source[begin:source.index('\n}\n', begin) + 3]
+
+
+# The console's file calls round the unchanged functions of the title.
+WRITER = r'''
+#include <cassert>
+#include <cstdio>
+#include <string>
+#include <unistd.h>
+#include "renegade_async_log.h"
+typedef int SceUID;
+enum { SCE_O_WRONLY = 1, SCE_O_CREAT = 2, SCE_O_APPEND = 4 };
+static const char *const kLogPath = "log";
+static std::string g_card;
+static int g_next = 1, g_alive = 0, g_open = 0, g_calls = 0;
+static bool g_full = false;
+static SceUID sceIoOpen(const char *, int flags, int) { assert(flags == 7); ++g_open; return g_alive = g_next++; }
+static int sceIoClose(SceUID) { --g_open; return 0; }
+static int sceIoWrite(SceUID file, const char *data, unsigned length)
+{
+	++g_calls;
+	if (file != g_alive || g_full) return -1;
+	if (length > 7U) length = 7U; // the card takes a part
+	g_card.append(data, length);
+	return static_cast<int>(length);
+}
+static int sceIoSyncByFd(SceUID file, int) { return file == g_alive ? 0 : -1; }
+static SceUID g_runtime_log_writer_file = -1;
+static RenegadeAsyncLogRing g_runtime_log_ring;
+static bool Start_Runtime_Log_Writer() { return true; }
+#include "writer.inc"
+static void *Writer(void *) { g_runtime_log_ring.Run(5U); return NULL; }
+int main()
+{
+	g_runtime_log_ring.Configure(Runtime_Log_Writer_Write, Runtime_Log_Writer_Sync, NULL);
+	pthread_t thread;
+	assert(pthread_create(&thread, NULL, Writer, NULL) == 0);
+	g_runtime_log_ring.Mark_Running();
+	const auto log = [](const char *line) { return Renegade_Runtime_Log_Enqueue(line, static_cast<unsigned>(strlen(line))); };
+	assert(log("before standby\n"));
+	g_runtime_log_ring.Flush();
+	g_alive = 0; // the handle died while the console slept
+	assert(log("after standby\n"));
+	g_runtime_log_ring.Flush();
+	assert(!g_runtime_log_ring.Failed() && g_card == "before standby\nafter standby\n" && g_open == 1);
+	assert(Runtime_Log_Writer_Sync(NULL));
+	g_alive = 0; // the same, noticed by the sync first
+	assert(Runtime_Log_Writer_Sync(NULL) && log("and again\n"));
+	g_runtime_log_ring.Flush();
+	assert(!g_runtime_log_ring.Failed() && g_card.substr(g_card.size() - 10U) == "and again\n" && g_open == 1);
+	// A full card ends the writer after a second handle. Outside play the caller
+	// writes for itself as before, during held play it never touches the card.
+	g_full = true;
+	log("too much\n");
+	for (int i = 0; i < 200 && !g_runtime_log_ring.Failed(); ++i) usleep(5000U);
+	assert(g_runtime_log_ring.Failed() && !log("loading\n"));
+	g_runtime_log_ring.Frame_Tick();
+	assert(!log("play without the hold\n"));
+	g_runtime_log_ring.Set_Frame_Hold(30000U);
+	const int calls = g_calls;
+	for (int i = 0; i < 1000; ++i) { g_runtime_log_ring.Frame_Tick(); assert(log("play\n")); }
+	assert(g_calls == calls && g_open == 1);
+	pthread_join(thread, NULL);
+	puts("log writer PASS");
+}
+'''
+
+
 class AsyncRuntimeLogTests(unittest.TestCase):
+    def test_a_dead_handle_is_replaced_and_a_full_card_leaves_play_alone(self):
+        platform = (ROOT / 'port/platform/vita/vita_platform.cpp').read_text()
+        text = ''.join(function(platform, start) for start in (
+            'bool Open_Runtime_Log_Writer_File()', 'bool Runtime_Log_Writer_Write(',
+            'bool Runtime_Log_Writer_Sync(', 'bool Renegade_Runtime_Log_Enqueue('))
+        for wrong, right in (('', ''), ('if (reopened || !Open_Runtime_Log_Writer_File()) return false;', 'return false;'),
+                             (' ||\n\t\t Open_Runtime_Log_Writer_File()', ''),
+                             (' || g_runtime_log_ring.Holds_Play()', '')):
+            with self.subTest(wrong=wrong), tempfile.TemporaryDirectory(prefix='renegade-log-writer-') as folder:
+                self.assertIn(wrong, text)
+                (Path(folder) / 'writer.inc').write_text(text.replace(wrong, right) if wrong else text)
+                (Path(folder) / 'main.cpp').write_text(WRITER)
+                subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined', '-pthread',
+                                '-I' + folder, '-I' + str(ROOT / 'port/platform'), str(Path(folder) / 'main.cpp'),
+                                '-o', str(Path(folder) / 'test')], check=True)
+                result = subprocess.run([str(Path(folder) / 'test')], capture_output=True, text=True, timeout=60)
+                self.assertEqual('log writer PASS' in result.stdout, not wrong, result.stderr)
+
     def test_ring_under_sanitizers(self):
         for sanitizer in ('address,undefined', 'thread'):
             with self.subTest(sanitizer=sanitizer), \
@@ -16,9 +104,37 @@ class AsyncRuntimeLogTests(unittest.TestCase):
                 subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-fsanitize=' + sanitizer,
                                 '-fno-omit-frame-pointer', '-Wall', '-Wextra', '-Werror',
                                 '-pthread', '-I' + str(ROOT / 'port/platform'),
+                                '-I' + str(ROOT / 'port/developer'),
                                 str(ROOT / 'tools/renegade_async_log_test.cpp'),
                                 '-o', str(binary)], check=True)
                 subprocess.run([str(binary)], check=True, timeout=120)
+
+    def test_kept_lines_are_those_the_title_writes(self):
+        kept = (ROOT / 'port/developer/kept_log_lines.h').read_text()
+        pilot = (ROOT / 'port/developer/campaign_pilot.cpp').read_text()
+        for line in ('"A4 campaign pilot: %s", text', 'Say("t=%.2f pos=%.1f,%.1f,%.1f %s"', 'Log("goal_begin ',
+                     'Log("goal_done ', 'Log("assist teleport ', 'Log("assist skip '):
+            self.assertIn(line, pilot)
+        for path, start in (('port/platform/renegade_directinput.cpp', 'A4 physical input: '),
+                            ('port/developer/run_recorder.cpp', 'Run recorder: '),
+                            ('port/platform/vita/a31_vita_runtime.cpp', 'A4 campaign pilot: '),
+                            ('port/platform/vita/renegade_vita_frame_profile.cpp', 'A4 frames: ')):
+            self.assertIn(f'"{start}', (ROOT / path).read_text())
+            self.assertIn(f'"{start}"', kept)
+
+    def test_only_development_builds_keep_lines(self):
+        platform = (ROOT / 'port/platform/vita/vita_platform.cpp').read_text()
+        switch = '#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT\n'
+        self.assertIn(switch + '#include "kept_log_lines.h"\n#endif\n', platform)
+        self.assertIn(switch + '\t\tg_runtime_log_ring.Set_Kept_Lines(RenegadeKeptLogLines::Keep, '
+                      'RenegadeKeptLogLines::kNames);\n#endif\n', platform)
+        self.assertEqual(platform.count('RenegadeKeptLogLines'), 2)
+        # Several files share the ring. One of them does not know the switch,
+        # so the class must not depend on it.
+        self.assertNotIn('DEVELOPMENT_CHECKPOINT', (ROOT / 'port/platform/renegade_async_log.h').read_text())
+        cmake = (ROOT / 'CMakeLists.txt').read_text()
+        listed = cmake[:cmake.index('RENEGADE_VITA_DEVELOPMENT_CHECKPOINT=$<BOOL:')]
+        self.assertIn('port/platform/vita/vita_platform.cpp', listed[listed.rindex('set_property(SOURCE'):])
 
     def test_game_thread_paths_enqueue_instead_of_syncing(self):
         platform = (ROOT / 'port/platform/vita/vita_platform.cpp').read_text()
@@ -35,6 +151,13 @@ class AsyncRuntimeLogTests(unittest.TestCase):
         checkpoint = interactive[interactive.index('Log_Audio_Runtime_Statistics("checkpoint"'):]
         checkpoint = checkpoint[:checkpoint.index('\n\t\t\t\t}')]
         self.assertNotIn('A30_Vita_Log_Flush();', checkpoint)
+        # The hold follows gameplay frames, so loading and hangs write normally.
+        self.assertEqual(interactive.count('Renegade_Runtime_Log_Frame_Tick();'), 1)
+        self.assertIn('++result.frames;\n#if !RENEGADE_VITA_M00_DEMO\n'
+                      '\t\t\t\tRenegade_Runtime_Log_Frame_Tick();', interactive)
+        self.assertIn('RENEGADE_QUIET_STORAGE_FLAG_PATH, !RENEGADE_VITA_DEVELOPMENT_CHECKPOINT)', interactive)
+        self.assertIn('Renegade_Runtime_Log_Set_Frame_Hold(quiet_storage_ms);', interactive)
+        self.assertIn('A35_Campaign_Flight_Set_Gameplay_Flush_Interval(quiet_storage_ms);', interactive)
         main = (ROOT / 'port/platform/vita/a30_main.cpp').read_text()
         self.assertEqual(main.count('A30_Vita_Log_Flush();\n\tsceKernelExitProcess(exit_code);'), 1)
 

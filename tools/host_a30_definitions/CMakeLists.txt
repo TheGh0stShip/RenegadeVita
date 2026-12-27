@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(RenegadeA30DefinitionRuntimeHost LANGUAGES C CXX)
 
+# The host draws nothing and has no render targets, which rendered shadows need.
+add_compile_definitions(RENEGADE_VITA_DEFAULT_SHADOW_MODE=1)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -82,6 +85,20 @@ add_custom_command(
     "${RV_UPSTREAM}/Code/Commando/dialogresource.h"
   VERBATIM)
 add_custom_target(a4_dialog_templates DEPENDS "${RV_A4_DIALOG_GENERATED}")
+
+# The console's loading steps for models and animations, from its own source.
+set(RV_CONSOLE_PREPARATION "${RV_A4_DIALOG_GENERATED_DIR}/console_level_preparation.inc")
+set(RV_CONSOLE_PREPARATION_SOURCES
+  "${RV_ROOT}/port/platform/vita/a31_vita_runtime.cpp"
+  "${RV_ROOT}/port/platform/vita/a35_tutorial_prewarm_plan.h"
+  "${RV_ROOT}/port/platform/vita/a35_tutorial_prewarm.inc")
+add_custom_command(
+  OUTPUT "${RV_CONSOLE_PREPARATION}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${RV_A4_DIALOG_GENERATED_DIR}"
+  COMMAND "${Python3_EXECUTABLE}" "${RV_ROOT}/tools/extract_level_preparation.py"
+    --out "${RV_CONSOLE_PREPARATION}" ${RV_CONSOLE_PREPARATION_SOURCES}
+  DEPENDS "${RV_ROOT}/tools/extract_level_preparation.py" ${RV_CONSOLE_PREPARATION_SOURCES}
+  VERBATIM)
 
 add_executable(a35_campaign_flight_recorder_selftest
   ${RV_ROOT}/tools/host_a35_campaign_flight_recorder_test.cpp
@@ -599,6 +616,7 @@ add_executable(a31_gameplay_seed_runtime
   ${RV_ROOT}/port/filesystem/renegade_file_factory.cpp
   ${RV_ROOT}/port/filesystem/renegade_registry.cpp
   ${RV_ROOT}/port/platform/renegade_directinput.cpp
+  ${RV_ROOT}/port/platform/renegade_vita_text.cpp
   ${RV_ROOT}/port/platform/renegade_optional_services.cpp
   ${RV_ROOT}/port/platform/renegade_network_provider.cpp
   ${RV_ROOT}/port/platform/a31_gameplay_boundary.cpp
@@ -837,6 +855,8 @@ else()
     pthread z SceNet_stub SceNetCtl_stub SceLibKernel_stub SceRtc_stub)
 endif()
 add_executable(a31_interactive_runtime
+  a31_console_preparation.cpp
+  "${RV_CONSOLE_PREPARATION}"
   ${RV_ROOT}/port/developer/a35_campaign_flight_recorder.cpp
   ${RV_STAGE}/wwlib/ramfile.cpp
   ${RENEGADE_A35_MULTIPLAYER_BUILDING_SOURCES}
@@ -941,6 +961,7 @@ add_executable(a31_interactive_runtime
   ${RV_ROOT}/port/filesystem/renegade_file_factory.cpp
   ${RV_ROOT}/port/filesystem/renegade_registry.cpp
   ${RV_ROOT}/port/platform/renegade_directinput.cpp
+  ${RV_ROOT}/port/platform/renegade_vita_text.cpp
   ${RV_ROOT}/port/platform/renegade_optional_services.cpp
   ${RV_ROOT}/port/platform/renegade_network_provider.cpp
   ${RV_ROOT}/port/platform/a31_network_options_boundary.cpp
@@ -959,8 +980,17 @@ add_executable(a31_interactive_runtime
   ${RV_ROOT}/port/renderer/vita/surface_boundary.cpp
   ${RV_ROOT}/port/renderer/vita/renegade_freetype_font_provider.cpp
   ${CMAKE_CURRENT_LIST_DIR}/wwphys_definition_dx8_boundary.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/mesh_draw_probe.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/effect_draw_probe.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/shadow_draw_probe.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/lod_census_probe.cpp
   ${CMAKE_CURRENT_LIST_DIR}/a31_interactive_main.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/host_dialog_controls.cpp
 )
+# The sweep over damaged saves starts the loader without a thread and damages
+# single pointers.
+target_link_options(a31_interactive_runtime PRIVATE -Wl,--wrap=pthread_create
+  -Wl,--wrap=_ZN19SaveLoadSystemClass14Expect_PointerEPPvPFbjEb)
 set_target_properties(a31_interactive_runtime PROPERTIES
   OUTPUT_NAME a31_m00_interactive_runtime
 )
@@ -979,6 +1009,26 @@ if(RENEGADE_HOST_ORIGINAL_AUDIO)
   target_include_directories(a31_interactive_runtime PRIVATE ${RV_ROOT}/port/audio/vita)
   target_compile_definitions(a31_interactive_runtime PRIVATE
     RENEGADE_A35_ORIGINAL_WWAUDIO=1 RENEGADE_MILES_MANUAL_MIX=1)
+  # The music is MPEG audio. Decode it with the console's decoder library if
+  # this machine has it, so that host runs also cover loading and mixing music.
+  # Only the two headers are copied: the SDK folder has its own C library.
+  if(NOT CMAKE_CROSSCOMPILING)
+    set(RV_SDK "$ENV{VITASDK}")
+    if(NOT RV_SDK)
+      set(RV_SDK /usr/local/vitasdk)
+    endif()
+    find_library(RV_HOST_MPG123_LIBRARY NAMES mpg123 libmpg123.so.0)
+    find_path(RV_HOST_MPG123_HEADERS NAMES fmt123.h PATHS "${RV_SDK}/arm-vita-eabi/include")
+    if(RV_HOST_MPG123_LIBRARY AND RV_HOST_MPG123_HEADERS)
+      file(COPY "${RV_HOST_MPG123_HEADERS}/mpg123.h" "${RV_HOST_MPG123_HEADERS}/fmt123.h"
+        DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/mpg123")
+      target_include_directories(a31_interactive_runtime PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mpg123")
+      target_compile_definitions(a31_interactive_runtime PRIVATE RENEGADE_AUDIO_MPG123=1)
+      target_link_libraries(a31_interactive_runtime PRIVATE "${RV_HOST_MPG123_LIBRARY}")
+    else()
+      message(WARNING "No mpg123 library or header: host runs play no music")
+    endif()
+  endif()
 endif()
 target_include_directories(a31_interactive_runtime PRIVATE
   ${RV_STAGE}/binkmovie
@@ -1107,6 +1157,9 @@ if(NOT CMAKE_CROSSCOMPILING)
     target_sources(${host_target} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/host_runtime_log.cpp)
   endforeach()
   target_sources(a31_interactive_runtime PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}/campaign_pilot_survey.cpp
+    ${RV_ROOT}/port/developer/campaign_pilot.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/soldier_slide_watch.cpp
     ${CMAKE_CURRENT_LIST_DIR}/m01_reinforcements_probe.cpp
     ${CMAKE_CURRENT_LIST_DIR}/m06_arrival_observer.cpp
     ${CMAKE_CURRENT_LIST_DIR}/script_autosave_probe.cpp
@@ -1118,7 +1171,8 @@ if(NOT CMAKE_CROSSCOMPILING)
       ${CMAKE_CURRENT_LIST_DIR}/vehicle_animation_load_probe.cpp)
   endif()
   # The released ScriptCommands function pointers use MSVC defaults.
-  set_source_files_properties(m01_reinforcements_probe.cpp script_autosave_probe.cpp
+  set_source_files_properties(campaign_pilot_survey.cpp ${RV_ROOT}/port/developer/campaign_pilot.cpp
+    m01_reinforcements_probe.cpp script_autosave_probe.cpp
     m06_arrival_observer.cpp
     mission_conversation_probe.cpp mission_mode_probe.cpp mission_startup_probe.cpp
     vehicle_animation_load_probe.cpp
@@ -1127,6 +1181,24 @@ if(NOT CMAKE_CROSSCOMPILING)
   target_link_options(a31_interactive_runtime PRIVATE
     -Wl,--wrap=_ZN4WW3D28Get_Movie_Capture_Frame_RateEv)
 endif()
+# Compile the interactive engine with the console's optimisation options, for
+# instruction and cache counts of single frames (A31_HOST_COUNT_FRAMES).
+option(RENEGADE_HOST_CONSOLE_CODEGEN
+  "Compile the interactive engine at -O2 and its per-frame folders at -O3, like the console" OFF)
+option(RENEGADE_VITA_HOT_PATH_O3 "With the option above: -O3 for the per-frame folders" ON)
+if(RENEGADE_HOST_CONSOLE_CODEGEN)
+  get_target_property(rv_codegen_sources a31_interactive_runtime SOURCES)
+  list(FILTER rv_codegen_sources INCLUDE REGEX "\\.(cpp|CPP)$")
+  set_property(SOURCE ${rv_codegen_sources} APPEND PROPERTY COMPILE_OPTIONS
+    -O2 -fno-math-errno -fno-trapping-math)
+  if(RENEGADE_VITA_HOT_PATH_O3)
+    list(FILTER rv_codegen_sources INCLUDE REGEX
+      "/staging/(ww3d2|wwaudio|wwmath|wwphys)/|/port/(renderer|audio)/vita/")
+    set_property(SOURCE ${rv_codegen_sources} APPEND PROPERTY COMPILE_OPTIONS -O3)
+  endif()
+endif()
+include("${RV_ROOT}/cmake/RenegadeCodeLayout.cmake")
+renegade_code_layout(a31_interactive_runtime "${RV_ROOT}")
 # The closure target is used for both host validation and genuine ARM/Vita
 # source closure.  The former intentionally uses the host runtime library;
 # the latter must select VitaSDK's static FreeType plus its decoder archives.

@@ -54,7 +54,9 @@ class StageSourcesIncrementalContractTests(unittest.TestCase):
         render2d_viewport = (ROOT / "port" / "patches" / "ww3d2-a35-render2d-viewport-restore.patch").read_text(encoding="utf-8")
         translatedb_wide = (ROOT / "port" / "patches" / "wwtranslatedb-a35-empty-string-wide-abi.patch").read_text(encoding="utf-8")
         self.assertIn("TextRect.Bottom", patch)
-        self.assertIn("display_text = true;", patch)
+        # Whether a spoken line is written on screen belongs to the original
+        # Say_Dynamic_Dialogue (see test_dialogue_text_audibility.py).
+        self.assertNotIn("display_text", patch)
         self.assertIn("weapon->Get_Can_Snipe()", patch)
         self.assertIn("ReloadAnimationViewTimer", reload_motion)
         self.assertIn("WWMath::Sin(phase * WWMATH_PI)", reload_motion)

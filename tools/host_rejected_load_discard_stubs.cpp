@@ -3,11 +3,13 @@
 // whole definition system; the rejected-load probe never loads definitions.
 void _Force_Link_Twiddler(void) {}
 
-// pointerremap.cpp references Add_Ref for ref-counted remaps; the probe issues
-// none, and refcount.cpp's debug path needs Win32 DebugBreak.
+// refcount.cpp's debug lists need Win32 DebugBreak; here only the count matters.
 #include "refcount.h"
-#include <cstdlib>
-void RefCountClass::Add_Ref(void) { std::abort(); }
+void RefCountClass::Add_Ref(void) { ++NumRefs; }
+RefCountClass *RefCountClass::Add_Active_Ref(RefCountClass *object) { return object; }
+void RefCountClass::Remove_Active_Ref(RefCountClass *) {}
+void RefCountClass::Inc_Total_Refs(RefCountClass *) {}
+void RefCountClass::Dec_Total_Refs(RefCountClass *) {}
 
 // Loading-screen status text (saveloadstatus.cpp needs the full StringClass).
 #include "saveloadstatus.h"

@@ -57,3 +57,6 @@ bool Renegade_Vita_Input_Route_Replay_Exit_Requested();
 // Explicit diagnostic marker read at input initialization, never per frame.
 bool Renegade_Vita_Select_Capture_Enabled();
 bool Renegade_Vita_Session_Capture_Enabled();
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

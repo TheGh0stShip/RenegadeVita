@@ -74,6 +74,7 @@
 #include "a31_vita_hud_presentation.h"
 #include "dx8wrapper.h"
 #include "ww3d.h"
+#include "renegade_vita_control_labels.h"
 #include "renegade_vita_frame_alloc.h"
 #endif
 
@@ -711,7 +712,11 @@ static void HUD_Help_Text_Init( void )
 static	void	HUD_Help_Text_Render( void )
 {
 	const float HUD_HELP_TEXT_FADE_TIME = 2.0F;
+#if defined(RENEGADE_VITA_PORT)
+	const float HUD_HELP_TEXT_DISPLAY_TIME = HUDInfo::Get_HUD_Help_Text_Display_Time();
+#else
 	const float HUD_HELP_TEXT_DISPLAY_TIME = 2.0F;
+#endif
 
 	const WideStringClass &string = HUDInfo::Get_HUD_Help_Text();
 	bool is_empty = string.Is_Empty();
@@ -1160,6 +1165,11 @@ static	void	Build_Weapon_Chart_Icons( void )
 		// Add column header
 		int key = Input::Get_Primary_Key_For_Function(INPUT_FUNCTION_SELECT_WEAPON_0 + (column%10) );
 		WideStringClass name(0,true);
+#if defined(RENEGADE_VITA_PORT)
+		// The number keys of a PC head these columns. A pad has none of them, so
+		// a head appears only when the player gave the function a button.
+		if ( Renegade_Vita_Key_Label( key ) != NULL )
+#endif
 		Input::Get_Translated_Key_Name( key, name );
 		WeaponChartKeynameRenderer->Build_Sentence( name );
 		Vector2 text_size = WeaponChartKeynameRenderer->Get_Text_Extents( name );

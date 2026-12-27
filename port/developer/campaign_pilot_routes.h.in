@@ -1,0 +1,10 @@
+#pragma once
+
+// Generated from tools/campaign_pilot/*.route. Do not edit.
+struct CampaignPilotRoute {
+	const char *archive;
+	const char *text;
+};
+
+static const CampaignPilotRoute kCampaignPilotRoutes[] = {
+@RENEGADE_CAMPAIGN_PILOT_ROUTES@};

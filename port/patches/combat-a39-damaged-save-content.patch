@@ -1,0 +1,1287 @@
+--- a/combat/action.cpp
++++ b/combat/action.cpp
+@@ -871,6 +871,8 @@
+ 									// PathMgr owns the solver across both lists. Returning a
+ 									// borrowed solver moves it without releasing a reference.
+ 									REQUEST_POINTER_REMAP( (void **)&PathSolver );
++									SaveLoadSystemClass::Expect_Pointer( (void **)&PathSolver,
++										SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH_SOLVE> );
+ 								}
+ 								break;
+ 
+@@ -2468,6 +2470,8 @@
+ 								//
+ 								if (Conversation != NULL) {
+ 									REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Conversation );
++									SaveLoadSystemClass::Expect_Pointer( (void **)&Conversation,
++										SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
+ 								}
+ 								break;
+ 
+@@ -3488,7 +3492,8 @@
+ 
+ 			case CHUNKID_ACTION_CODE:
+ 				while (cload.Open_Chunk()) {
+-					PersistFactoryClass * factory = SaveLoadSystemClass::Find_Persist_Factory( cload.Cur_Chunk_ID() );
++					PersistFactoryClass * factory = SaveLoadSystemClass::Find_Persist_Factory( cload.Cur_Chunk_ID(),
++						SaveLoadSystemClass::Is_Kind<CHUNKID_ACTION_CODE_BEGIN, CHUNKID_ACTION_CODE_BEGIN + 0xFF> );
+ 					if ( factory ) {
+ 						ActionCode = (ActionCodeClass *)factory->Load( cload );
+ 						if (ActionCode != NULL) {
+--- a/combat/activeconversation.cpp
++++ b/combat/activeconversation.cpp
+@@ -769,7 +769,8 @@
+ 		cload.Close_Chunk ();
+ 	}
+ 
+-	return loaded && variables_seen && !cload.Has_Error();
++	// The manager asks every active conversation for its definition.
++	return loaded && variables_seen && Conversation != NULL && !cload.Has_Error();
+ }
+ 
+ 
+@@ -819,7 +820,7 @@
+ 	//	Register our old pointer so other objects can safely remap to it
+ 	//
+ 	WWASSERT (old_ptr != NULL);
+-	SaveLoadSystemClass::Register_Pointer (old_ptr, this);
++	SaveLoadSystemClass::Register_Pointer (old_ptr, this, SaveLoadSystemClass::KIND_CONVERSATION);
+ 	return ;
+ }
+ 
+--- a/combat/animcontrol.cpp
++++ b/combat/animcontrol.cpp
+@@ -136,8 +136,8 @@
+ 
+ 						case MICROCHUNKID_ANIMATION_NAME:
+ 						{
+-							char anim_name[80];
+-							cload.Read( anim_name, cload.Cur_Micro_Chunk_Length() );
++							StringClass anim_name( 0, true );
++							LOAD_MICRO_CHUNK_WWSTRING( cload, anim_name );
+ 							Set_Animation( anim_name );
+ 							break;
+ 						}
+@@ -576,6 +576,8 @@
+ 
+ 				if ( Model != NULL ) {
+ 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Model );
++					SaveLoadSystemClass::Expect_Pointer( (void **)&Model,
++						SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
+ 				} else {
+ 					Debug_Say(( "Loaded NULL model\n" ));
+ 				}
+--- a/combat/armedgameobj.cpp
++++ b/combat/armedgameobj.cpp
+@@ -346,6 +346,7 @@
+ void	ArmedGameObj::On_Post_Load( void )
+ {
+ 	PhysicalGameObj::On_Post_Load();
++	if ( WeaponBag != NULL ) WeaponBag->Restore_Owner();
+ 	Init_Muzzle_Bones();
+ }
+ 
+--- a/combat/basegameobj.h
++++ b/combat/basegameobj.h
+@@ -87,6 +87,7 @@
+ 	virtual	void					Init( void )											= 0;
+ 	void								Init( const BaseGameObjDef & definition );
+ 	const BaseGameObjDef &		Get_Definition( void ) const ;
++	bool								Has_Definition( void ) const	{ return Definition != NULL; }
+ 
+ 	// Save / Load
+ 	virtual	bool					Save( ChunkSaveClass & csave );
+--- a/combat/building.cpp
++++ b/combat/building.cpp
+@@ -496,7 +496,7 @@
+ 	}
+ 
+ 	// Fix player_type (legacy)
+-	Set_Player_Type( Get_Definition().DefaultPlayerType );
++	if ( Has_Definition() ) Set_Player_Type( Get_Definition().DefaultPlayerType );
+ 
+ 	//
+ 	//	Hack to get legacy code to work...
+--- a/combat/buildingaggregate.cpp
++++ b/combat/buildingaggregate.cpp
+@@ -401,6 +401,8 @@
+ void BuildingAggregateClass::On_Post_Load(void)
+ {
+ 	StaticAnimPhysClass::On_Post_Load();
++	// The state is the index into the tables of the definition.
++	if ((unsigned)CurrentState >= BuildingStateClass::STATE_COUNT) CurrentState = BuildingStateClass::HEALTH100_POWERON;
+ 	Set_Current_State(CurrentState,true);
+ }
+ 
+--- a/combat/bullet.cpp
++++ b/combat/bullet.cpp
+@@ -718,6 +718,8 @@
+ 					REF_PTR_RELEASE(Projectile);
+ 					Projectile = reinterpret_cast<ProjectileClass *>(static_cast<uintptr_t>(projectile_token));
+ 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&Projectile );
++					SaveLoadSystemClass::Expect_Pointer( (void **)&Projectile,
++						SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_PROJECTILE> );
+ 				}
+ 
+ 				break;
+@@ -756,7 +758,12 @@
+ void BulletClass::On_Post_Load (void)
+ {
+ 	// Plug ourselves back into the physics object as an observer
+-	WWASSERT(Projectile != NULL);
++	if (Projectile == NULL) {
++		// Lost in a damaged save. The bullet ends at the next update, like one that has hit.
++		Projectile = NEW_REF( ProjectileClass, () );
++		Projectile->Set_Collision_Group( BULLET_COLLISION_GROUP );
++		BulletData.Destroy = true;
++	}
+ 	Projectile->Set_Observer(this);
+ 	return ;
+ }
+--- a/combat/ccamera.cpp
++++ b/combat/ccamera.cpp
+@@ -550,6 +550,8 @@
+ 	if ( HostModel != NULL ) {
+ 		if (!(SavedSniperZoom >= 0.0f && SavedSniperZoom <= 1.0f)) SavedSniperZoom = 0.0f;
+ 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HostModel);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&HostModel,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
+ 
+ 	}
+ 
+--- a/combat/cover.cpp
++++ b/combat/cover.cpp
+@@ -293,7 +293,8 @@
+ 	loaded = loaded && variables_seen && loaded_values == 15U && old_me_token != 0U && !cload.Has_Error();
+ 	if (loaded) {
+ 		SaveLoadSystemClass::Register_Pointer(
+-			reinterpret_cast<CoverEntryClass *>(static_cast<uintptr_t>(old_me_token)), this);
++			reinterpret_cast<CoverEntryClass *>(static_cast<uintptr_t>(old_me_token)), this,
++			SaveLoadSystemClass::KIND_COVER);
+ 	}
+ 
+ 	return loaded;
+--- a/combat/gameobjmanager.cpp
++++ b/combat/gameobjmanager.cpp
+@@ -298,6 +298,10 @@
+ 		SmartGameObj::Set_Global_Sight_Range_Scale(sight_scale);
+ 		Debug_Say(( "NetworkObjectMgrClass::Set_New_Dynamic_ID to %d\n", next_id ));
+ 	}
++	// A damaged record can leave an object without its definition.
++	for (SLNode<BaseGameObj> *node = GameObjList.Head(); node != NULL; node = node->Next()) {
++		if (!node->Data()->Has_Definition()) loaded = false;
++	}
+ #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
+ 	Vita_Log_GameObj_Load_Summary("GameObjManager::Load");
+ #endif
+--- a/combat/humanstate.cpp
++++ b/combat/humanstate.cpp
+@@ -56,6 +56,7 @@
+ #include "humanrecoil.h"
+ #include "globalsettings.h"
+ #include "combatchunkid.h"
++#include "wwphysids.h"
+ #include "wwprofile.h"
+ #include "surfaceeffects.h"
+ #include "crandom.h"
+@@ -220,6 +221,7 @@
+ {
+ 	int human_anim_override_def_id = 0;
+ 	int human_loiter_collection_def_id = 0;
++	bool loaded = true;
+ 
+ 	WWASSERT( HumanPhys == NULL );
+ 	
+@@ -258,10 +260,13 @@
+ 					cload.Close_Micro_Chunk();
+ 				}
+ 
++				if ( (unsigned)State > HIGHEST_HUMAN_STATE ) loaded = false;
+ 				WWASSERT( HumanPhys != NULL );
+ 
+ 				if ( HumanPhys != NULL ) {
+ 					REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&HumanPhys );
++					SaveLoadSystemClass::Expect_Pointer( (void **)&HumanPhys,
++						SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_HUMANPHYS>, true );
+ 				}
+ 
+ 				break;
+@@ -282,7 +287,7 @@
+ 		Set_Human_Loiter_Collection( human_loiter_collection_def_id );
+ 	}
+ 
+-	return true;
++	return loaded;
+ }
+ 
+ /*
+--- a/combat/humanstate.h
++++ b/combat/humanstate.h
+@@ -142,6 +142,7 @@
+ 	~HumanStateClass( void );
+ 
+ 	void				Init( HumanPhysClass	* human_phys );
++	bool				Has_Human_Phys( void ) const		{ return HumanPhys != NULL; }
+ 	void				Reset(void);
+ 	void				Set_Anim_Control( HumanAnimControlClass * anim_control );
+ 	void				Set_Human_Anim_Override( const char * name );
+--- a/combat/mapmgr.cpp
++++ b/combat/mapmgr.cpp
+@@ -317,7 +317,8 @@
+ void
+ MapMgrClass::On_Post_Load (void)
+ {
+-	Set_Map_Texture (MapTextureName);
++	// A copy: the name is assigned again in there.
++	Set_Map_Texture (StringClass (MapTextureName.Peek_Buffer ()));
+ 	return ;
+ }
+ 
+--- a/combat/mendozabossgameobj.cpp
++++ b/combat/mendozabossgameobj.cpp
+@@ -797,7 +797,8 @@
+ 	//	Register the camera bone pointers...
+ 	//
+ 	if (old_camera_bone_ptr != NULL) {			
+-		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel);
++		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel,
++			SaveLoadSystemClass::KIND_RENDER_OBJ);
+ 		CameraBoneModel->Set_Transform (cam_tm);
+ 	}
+ 
+--- a/combat/orator.cpp
++++ b/combat/orator.cpp
+@@ -280,6 +280,8 @@
+ 	//
+ 	if (Conversation != NULL) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&Conversation);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&Conversation,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
+ 
+ 	}
+ 
+--- a/combat/pathaction.cpp
++++ b/combat/pathaction.cpp
+@@ -35,6 +35,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "pathaction.h"
++#include "combatchunkid.h"
+ #include "smartgameobj.h"
+ #include "soldier.h"
+ #include "doors.h"
+@@ -169,6 +170,9 @@
+ bool
+ PathActionClass::Process (void)
+ {
++	// The save did not say any more who moves here, or on which path.
++	if (GameObj == NULL || Path == NULL) Set_Finished ();
++
+ 	switch (Type)
+ 	{
+ 		case TYPE_JUMPING:
+@@ -756,6 +760,8 @@
+ 	//
+ 	if (GameObj != NULL) {
+ 		REQUEST_POINTER_REMAP ((void **)&GameObj);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&GameObj,
++			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
+ 	}
+ 
+ 	//
+@@ -770,6 +776,8 @@
+ 	//
+ 	if (Path != NULL) {
+ 		REQUEST_POINTER_REMAP ((void **)&Path);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&Path,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
+ 	}
+ 
+ 	return ;
+--- a/combat/persistentgameobjobserver.cpp
++++ b/combat/persistentgameobjobserver.cpp
+@@ -111,7 +111,8 @@
+ 
+ 	WWASSERT( old_observer_ptr != NULL );
+ 	if ( old_observer_ptr != NULL ) {
+-		SaveLoadSystemClass::Register_Pointer( old_observer_ptr, (GameObjObserverClass*)this );
++		SaveLoadSystemClass::Register_Pointer( old_observer_ptr, (GameObjObserverClass*)this,
++			SaveLoadSystemClass::KIND_OBSERVER );
+ 	}
+ 
+ 	return true;
+--- a/combat/physicalgameobj.cpp
++++ b/combat/physicalgameobj.cpp
+@@ -53,6 +53,7 @@
+ #include "combat.h"
+ #include "persistfactory.h"
+ #include "combatchunkid.h"
++#include "wwphysids.h"
+ #include "parameter.h"
+ #include "radar.h"
+ #include "playertype.h"
+@@ -569,12 +570,17 @@
+ 
+ 	if (PhysObj != NULL) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP((RefCountClass **)&PhysObj);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&PhysObj, As_SoldierGameObj() != NULL
++			? SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_HUMANPHYS>
++			: SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_DECORATIONPHYS, CHUNKID_WWPHYS_BEGIN + 0xFFFF>, true );
+ 	} else {
+ 		loaded = false;
+ 	}
+ 
+ 	if ( ActiveConversation != NULL ) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&ActiveConversation );
++		SaveLoadSystemClass::Expect_Pointer( (void **)&ActiveConversation,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONVERSATION> );
+ 	}
+ 
+ 	// Register the multiple-inheritance versions of our this pointer.
+--- a/combat/pilot.cpp
++++ b/combat/pilot.cpp
+@@ -46,6 +46,7 @@
+ #include "soldier.h"
+ #include "heightdb.h"
+ #include "debug.h"
++#include "combatchunkid.h"
+ 
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -322,6 +323,9 @@
+ bool
+ PilotClass::Think (void)
+ {
++	// The save did not say any more which aircraft this was.
++	if (m_GameObj == NULL) return true;
++
+ 	//
+ 	//	Update the current
+ 	//
+@@ -1189,6 +1193,8 @@
+ 	//
+ 	if (m_GameObj != NULL) {
+ 		REQUEST_POINTER_REMAP ((void **)&m_GameObj);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&m_GameObj,
++			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
+ 	}
+ 
+ 	//
+@@ -1196,6 +1202,8 @@
+ 	//
+ 	if (m_CurrentPath != NULL) {
+ 		REQUEST_POINTER_REMAP ((void **)&m_CurrentPath);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&m_CurrentPath,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
+ 	}	
+ 
+ 	return ;
+--- a/combat/raveshawbossgameobj.cpp
++++ b/combat/raveshawbossgameobj.cpp
+@@ -983,7 +983,8 @@
+ 	//	Register the camera bone pointers...
+ 	//
+ 	if (old_camera_bone_ptr != NULL) {			
+-		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel);
++		SaveLoadSystemClass::Register_Pointer (old_camera_bone_ptr, CameraBoneModel,
++			SaveLoadSystemClass::KIND_RENDER_OBJ);
+ 		CameraBoneModel->Set_Transform (cam_tm);
+ 	}
+ 
+--- a/combat/reflist.cpp
++++ b/combat/reflist.cpp
+@@ -89,6 +89,8 @@
+ 
+ 	if ( ReferenceTarget != NULL ) {
+ 		REQUEST_POINTER_REMAP( (void **)&ReferenceTarget );
++		SaveLoadSystemClass::Expect_Pointer( (void **)&ReferenceTarget,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_REFERENCEABLE> );
+ 		SaveLoadSystemClass::Register_Post_Load_Callback( this );
+ 	}
+ 
+@@ -117,6 +119,16 @@
+ }
+ 
+ 
++void	ReferencerClass::Replace_Loaded_Ptr( ScriptableGameObj * reference_target )
++{
++	if ( Is_Post_Load_Registered() ) {
++		ReferenceTarget = reference_target;		// not linked yet, On_Post_Load does it
++	} else {
++		*this = reference_target;
++	}
++}
++
++
+ const ReferencerClass & ReferencerClass::operator = ( const ScriptableGameObj * reference_target )
+ {
+ 	if ( ReferenceTarget != NULL ) {		// if I currently have a target
+--- a/combat/reflist.h
++++ b/combat/reflist.h
+@@ -109,6 +109,9 @@
+ 		bool	Save( ChunkSaveClass & csave );
+ 		bool	Load( ChunkLoadClass & cload );
+ 
++		// For the time after loading, before or after On_Post_Load has linked the target.
++		void	Replace_Loaded_Ptr( ScriptableGameObj * reference_target );
++
+ 		const ReferencerClass & operator = ( const ReferencerClass & src ) { operator = (src.Get_Ptr()); return *this; }
+ 		const ReferencerClass & operator = ( const ScriptableGameObj * reference_target );
+ 
+@@ -194,7 +197,8 @@
+ 	if (!loaded) return false;
+ 
+ 	SaveLoadSystemClass::Register_Pointer(
+-		reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this);
++		reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this,
++		SaveLoadSystemClass::KIND_REFERENCEABLE);
+ 
+ 	return true;
+ }
+--- a/combat/savegame.cpp
++++ b/combat/savegame.cpp
+@@ -573,7 +573,9 @@
+ 						A35_Level_Load_Record_Failure(A35_LOAD_DYNAMIC_SUBSYSTEM_FAILED);
+ 					}
+ #else
+-					SaveLoadSystemClass::Load( cload, false, rv_player_save );
++					if (!SaveLoadSystemClass::Load( cload, false, rv_player_save )) {
++						SaveLoadSystemClass::Report_Load_Failure();
++					}
+ #endif
+ 				}
+ 				WWLOG_INTERMEDIATE("Load");
+--- a/combat/scriptablegameobj.cpp
++++ b/combat/scriptablegameobj.cpp
+@@ -636,12 +636,14 @@
+ 	// Request a remap on all the observers
+ 	for ( int ob_idx = 0; ob_idx < Observers.Count(); ob_idx++ ) {
+ 		REQUEST_POINTER_REMAP( (void **)&(Observers[ ob_idx ]) );
++		SaveLoadSystemClass::Expect_Pointer( (void **)&(Observers[ ob_idx ]),
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_OBSERVER> );
+ 	}
+ 
+ 	if (referenceable_token_seen && referenceable_token != 0) {
+ 		SaveLoadSystemClass::Register_Pointer(
+ 			reinterpret_cast<void *>(static_cast<uintptr_t>(referenceable_token)),
+-			(ReferenceableGameObj *)this);
++			(ReferenceableGameObj *)this, SaveLoadSystemClass::KIND_REFERENCEABLE);
+ 	} else {
+ 		loaded = false;
+ 	}
+--- a/combat/scripts.cpp
++++ b/combat/scripts.cpp
+@@ -559,11 +559,13 @@
+ 		GameObjObserverClass *game_obj_observer_ptr = reinterpret_cast<GameObjObserverClass *>(
+ 			static_cast<uintptr_t>(game_obj_observer_token));
+ 		if (entry_loaded && script != NULL) {
+-			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)script);
++			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)script,
++				SaveLoadSystemClass::KIND_OBSERVER);
+ 			*(script->Get_Owner_Ptr()) = reinterpret_cast<ScriptableGameObj *>(static_cast<uintptr_t>(owner_token));
+ 			REQUEST_POINTER_REMAP( (void **)script->Get_Owner_Ptr() );
+ 		} else if (entry_loaded) {
+-			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)NULL);
++			SaveLoadSystemClass::Register_Pointer(game_obj_observer_ptr, (GameObjObserverClass *)NULL,
++				SaveLoadSystemClass::KIND_OBSERVER);
+ 		} else {
+ 			loaded = false;
+ 			if (script != NULL) {
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -396,7 +396,8 @@
+ 				}
+ 
+ 				if ( old_controller_ptr ) {
+-					SaveLoadSystemClass::Register_Pointer(old_controller_ptr, &Controller);
++					SaveLoadSystemClass::Register_Pointer(old_controller_ptr, &Controller,
++						SaveLoadSystemClass::KIND_CONTROLLER);
+ 				}
+ 
+ 				break;
+@@ -428,6 +429,8 @@
+ 
+ 	if ( PlayerData != NULL ) {
+ 		REQUEST_POINTER_REMAP ((void **)&PlayerData);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&PlayerData,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PLAYER_DATA> );
+ 	}
+ 
+ 	Set_Control_Owner( new_control_owner );	// Be sure soldier virtual function calls
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -662,9 +662,7 @@
+ 			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_VEHICLE, Vehicle );
+ 		}
+ 		csave.Begin_Micro_Chunk( MICROCHUNKID_ANIMATION_NAME );
+-		char anim_string[80];
+-		strcpy( anim_string, AnimationName );
+-		csave.Write( anim_string, strlen( anim_string ) + 1);
++		csave.Write( AnimationName.Peek_Buffer(), strlen( AnimationName ) + 1);
+ 		csave.End_Micro_Chunk();
+ 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_INNATE_ENABLE_BITS, InnateEnableBits );
+ 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_INNATE_OBSERVER_PTR, InnateObserver );		
+@@ -720,7 +718,6 @@
+ //------------------------------------------------------------------------------------
+ bool	SoldierGameObj::Load( ChunkLoadClass &cload )
+ {
+-	char anim_string[80];
+ 	int dialog_index = 0;
+ 	bool loaded = true;
+ 
+@@ -752,8 +749,7 @@
+ //						READ_MICRO_CHUNK( cload, MICROCHUNKID_FORCE_FACING, ForceFacing );
+ 
+ 						case MICROCHUNKID_ANIMATION_NAME:
+-							cload.Read( anim_string, cload.Cur_Micro_Chunk_Length() );
+-							AnimationName = anim_string;
++							LOAD_MICRO_CHUNK_WWSTRING( cload, AnimationName );
+ 							break;
+ 
+ 						case MICROCHUNKID_INNATE_OBSERVER_PTR:
+@@ -764,6 +760,8 @@
+ #endif
+ 							if ( InnateObserver != NULL ) {
+ 								REQUEST_POINTER_REMAP( (void **)&InnateObserver );
++								SaveLoadSystemClass::Expect_Pointer( (void **)&InnateObserver,
++									SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN + 0xFF> );
+ 							}
+ 							break;
+ 
+@@ -791,6 +789,8 @@
+ 				}
+ 				if ( Vehicle != NULL ) {
+ 					REQUEST_POINTER_REMAP( (void **)&Vehicle );
++					SaveLoadSystemClass::Expect_Pointer( (void **)&Vehicle,
++						[](uint32 kind) { return kind == CHUNKID_GAME_OBJECT_VEHICLE || kind == CHUNKID_GAME_OBJECT_SAKURA_BOSS; } );
+ 				}
+ 				break;
+ 
+@@ -809,7 +809,8 @@
+ 					break;
+ 				}
+ 				PersistFactoryClass * factory;
+-				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
++				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(),
++					SaveLoadSystemClass::Is_Kind<CHUNKID_WW3D_BEGIN, CHUNKID_WW3D_BEGIN + 0xFF>);
+ 				WWASSERT(factory != NULL);
+ 				if (factory != NULL) {
+ 					RenderObjClass * robj = (RenderObjClass *)factory->Load(cload);
+@@ -843,8 +844,13 @@
+ 		cload.Close_Chunk();
+ 	}
+ 
++	// Nothing of a soldier works without the body.
++	if ( !HumanState.Has_Human_Phys() ) loaded = false;
++
+ 	if ( WeaponRenderModel != NULL ) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP( (RefCountClass **)&WeaponRenderModel );
++		SaveLoadSystemClass::Expect_Pointer( (void **)&WeaponRenderModel,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
+ 	}
+ 
+ 
+@@ -869,6 +875,10 @@
+ 	// Fixup BackWeaponRenderModel
+ 	Update_Back_Gun();
+ 
++	// A seat and its soldier know each other; a damaged save can have lost one side.
++	if ( Vehicle != NULL && !Vehicle->Contains_Occupant( this ) ) Vehicle = NULL;
++	if ( Is_In_Vehicle() && Vehicle == NULL ) HumanState.Set_State( HumanStateClass::UPRIGHT );
++
+ 	// Hide if in vehicle
+ 	if ( Is_In_Vehicle() && Peek_Model() != NULL ) {
+ 		Peek_Model()->Set_Hidden( true );
+--- a/combat/soldierobserver.cpp
++++ b/combat/soldierobserver.cpp
+@@ -283,6 +283,8 @@
+ 
+ 	if ( CoverPosition ) {
+ 		REQUEST_POINTER_REMAP( (void **)&CoverPosition );
++		SaveLoadSystemClass::Expect_Pointer( (void **)&CoverPosition,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_COVER> );
+ 	}
+ 
+ 	return true;
+--- a/combat/vehicle.cpp
++++ b/combat/vehicle.cpp
+@@ -760,6 +760,10 @@
+ 
+ 			case	CHUNKID_SEAT_LIST:
+ 			{
++				if ( !Has_Definition() ) {
++					loaded = false;
++					break;
++				}
+ 				if ( (num_seats == 0) || (num_seats != Get_Definition().NumSeats)) {
+ 					SeatOccupants.Resize(Get_Definition().NumSeats);
+ 					for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
+@@ -786,6 +790,9 @@
+ 				for ( int i = 0; i < num_seats; i++ ) {
+ 					if ( SeatOccupants[i] != NULL ) {
+ 						REQUEST_POINTER_REMAP( (void **)&SeatOccupants[i] );
++						SaveLoadSystemClass::Expect_Pointer( (void **)&SeatOccupants[i],
++							[](uint32 kind) { return kind == CHUNKID_GAME_OBJECT_SOLDIER ||
++								kind == CHUNKID_GAME_OBJECT_MENDOZA_BOSS || kind == CHUNKID_GAME_OBJECT_RAVESHAW_BOSS; } );
+ 					}
+ 				}
+ 				break;
+@@ -810,6 +817,10 @@
+ 	Init_Wheel_Effects();
+ 	Aquire_Turret_Bones();
+ 	SmartGameObj::On_Post_Load();
++	for ( int i = 0; i < SeatOccupants.Length(); i++ ) {
++		if ( SeatOccupants[i] != NULL && SeatOccupants[i]->Get_Vehicle() != this ) SeatOccupants[i] = NULL;
++	}
++	OccupiedSeats = Get_Occupant_Count();
+ 	Create_And_Destroy_Transitions();
+ 	Update_Damage_Meshes();
+ 
+--- a/combat/vehicledriver.cpp
++++ b/combat/vehicledriver.cpp
+@@ -48,6 +48,7 @@
+ #include <windows.h>
+ 
+ #include "vehiclecurve.h"
++#include "combatchunkid.h"
+ 
+ ////////////////////////////////////////////////////////////////
+ //	Save/Load constants
+@@ -251,6 +252,9 @@
+ {
+ 	bool retval = false;
+ 
++	// The save did not say any more which vehicle or path this was.
++	if (m_GameObj == NULL || m_CurrentPath == NULL) return true;
++
+ 	//
+ 	//	Get the turn radius of the current vehicle
+ 	//
+@@ -948,6 +952,8 @@
+ 	//
+ 	if (m_GameObj != NULL) {
+ 		REQUEST_POINTER_REMAP ((void **)&m_GameObj);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&m_GameObj,
++			SaveLoadSystemClass::Is_Kind<CHUNKID_GAME_OBJECTS_BEGIN, CHUNKID_GAME_OBJECT_OBSERVERS_BEGIN - 1> );
+ 	}
+ 
+ 	//
+@@ -956,6 +962,8 @@
+ 	if (m_CurrentPath != NULL) {
+ 		// Initialize borrows the action's path; Reset does not release it.
+ 		REQUEST_POINTER_REMAP ((void **)&m_CurrentPath);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&m_CurrentPath,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PATH> );
+ 	}
+ 
+ 	return ;
+--- a/combat/weaponbag.cpp
++++ b/combat/weaponbag.cpp
+@@ -127,12 +127,9 @@
+ 				while (cload.Open_Chunk()) {
+ 					WWASSERT( cload.Cur_Chunk_ID() == CHUNKID_WEAPON_ENTRY );
+ 					WeaponClass *weapon = new WeaponClass;
+-					if (weapon->Load(cload)) {
+-						WeaponList.Add(weapon);
+-					} else {
+-						delete weapon;
+-						loaded = false;
+-					}
++					// A refused weapon stays too: its pointers wait to be converted.
++					if (!weapon->Load(cload)) loaded = false;
++					WeaponList.Add(weapon);
+ 					cload.Close_Chunk();
+ 				}
+ 				break;
+@@ -151,6 +148,18 @@
+ 	return loaded && variables_seen && weapon_list_seen && !cload.Has_Error();
+ }
+ 
++/*
++** Every weapon in the bag belongs to the owner of the bag; a damaged save can say otherwise.
++*/
++void	WeaponBagClass::Restore_Owner( void )
++{
++	for ( int index = 1; index < WeaponList.Count(); index++ ) {
++		if ( WeaponList[ index ] != NULL && WeaponList[ index ]->Get_Owner() != Owner ) {
++			WeaponList[ index ]->Restore_Owner( Owner );
++		}
++	}
++}
++
+ 
+ /*
+ **
+--- a/combat/weaponbag.h
++++ b/combat/weaponbag.h
+@@ -68,6 +68,7 @@
+ 
+ 	bool				Save( ChunkSaveClass & csave );
+ 	bool				Load( ChunkLoadClass & cload );
++	void				Restore_Owner( void );
+ 
+ 	bool				Is_Weapon_Owned( int weapon_id );
+ 	bool				Is_Ammo_Full( int weapon_id );
+--- a/combat/weapons.cpp
++++ b/combat/weapons.cpp
+@@ -349,6 +349,9 @@
+ 					cload.Close_Micro_Chunk();
+ 				}
+ 
++				// In an unknown state Update_State never comes to an end.
++				if ((unsigned)State > STATE_END_SWITCH) loaded = false;
++
+ 				const WeaponDefinitionClass *definition = WeaponManager::Find_Weapon_Definition(def_id);
+ 				if (definition != NULL) {
+ 					Init(definition);
+@@ -378,6 +381,8 @@
+ 
+ 	if (Model != NULL) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&Model);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&Model,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
+ 	}
+ 
+ 	// Legacy
+@@ -394,6 +399,11 @@
+ 	Owner = owner;
+ }
+ 
++void	WeaponClass::Restore_Owner( ArmedGameObj *owner )
++{
++	Owner.Replace_Loaded_Ptr( owner );
++}
++
+ void	WeaponClass::Set_Target_Object( PhysicalGameObj * obj )
+ {
+ 	TargetObject = obj;
+--- a/combat/weapons.h
++++ b/combat/weapons.h
+@@ -143,6 +143,7 @@
+ 
+ 	void				Set_Model( RenderObjClass *model );
+ 	void				Set_Owner( ArmedGameObj *owner );
++	void				Restore_Owner( ArmedGameObj *owner );
+ 	ArmedGameObj	*Get_Owner( void )				{ return (ArmedGameObj *)Owner.Get_Ptr();	}
+ 
+ 	enum {
+--- a/combat/weaponview.cpp
++++ b/combat/weaponview.cpp
+@@ -35,6 +35,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "weaponview.h"
++#include "wwphysids.h"
+ #include "assets.h"
+ #include "hanim.h"
+ #include "combat.h"
+@@ -281,6 +282,8 @@
+ 	HandsPhysObj = reinterpret_cast<DecorationPhysClass *>(static_cast<uintptr_t>(hands_token));
+ 	if ( HandsPhysObj != NULL ) {
+ 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&HandsPhysObj);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&HandsPhysObj,
++			SaveLoadSystemClass::Is_Kind<PHYSICS_CHUNKID_DECORATIONPHYS, CHUNKID_WWPHYS_BEGIN + 0xFFFF> );
+ 	}
+ 
+ 	return loaded;
+--- a/commando/player.cpp
++++ b/commando/player.cpp
+@@ -272,7 +272,8 @@
+ 		Deaths = deaths;
+ 		PlayerType = team;
+ 		SaveLoadSystemClass::Register_Pointer(
+-			reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this);
++			reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this,
++			SaveLoadSystemClass::KIND_PLAYER_DATA);
+ 	}
+ 
+ 	return loaded;
+--- a/ww3d2/dazzle.cpp
++++ b/ww3d2/dazzle.cpp
+@@ -1471,7 +1471,10 @@
+ 	if (strlen(dazzle_type) > 0) {
+ 		type_index = DazzleRenderObjClass::Get_Type_ID(dazzle_type);
+ 	}
+-	RenderObjClass * new_obj = NEW_REF(DazzleRenderObjClass,(dazzle_type));
++	RenderObjClass * new_obj = NULL;
++	if (DazzleRenderObjClass::Get_Type_ID(dazzle_type) < type_count) {	// the name is a known one
++		new_obj = NEW_REF(DazzleRenderObjClass,(dazzle_type));
++	}
+ 
+ 	/*
+ 	** If we failed to create it, replace it with a NULL
+@@ -1493,7 +1496,7 @@
+ 	/*
+ 	** Register the old pointer for re-mapping to the new pointer
+ 	*/
+-	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
++	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,SaveLoadSystemClass::KIND_RENDER_OBJ);
+ 	return new_obj;
+ }
+ 
+--- a/ww3d2/rendobj.cpp
++++ b/ww3d2/rendobj.cpp
+@@ -1252,7 +1252,7 @@
+ 	}
+ 	
+ 
+-	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
++	SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,SaveLoadSystemClass::KIND_RENDER_OBJ);
+ #if defined(__vita__)
+ 	A35_Vita_Static_Load_Trace_Step("render-persist-return", 0U);
+ #endif
+--- a/wwlib/widestring.h
++++ b/wwlib/widestring.h
+@@ -151,7 +151,7 @@
+ 	{
+ 		MAX_TEMP_STRING	= 4,
+ 		MAX_TEMP_LEN		= 256,
+-		MAX_TEMP_BYTES		= (MAX_TEMP_LEN * sizeof (WCHAR)) + sizeof (HEADER),
++		MAX_TEMP_BYTES		= ((MAX_TEMP_LEN + 2) * sizeof (WCHAR)) + sizeof (HEADER),	// the rest stays zero
+ 	};
+ 
+ 	////////////////////////////////////////////////////////////
+@@ -707,7 +707,11 @@
+ 	//	Allocate a buffer that is 'length' characters long, plus the
+ 	// bytes required to hold the header.
+ 	//
+-	char *buffer = new char[(sizeof (WCHAR) * length) + sizeof (WideStringClass::_HEADER)];
++	// One more character stays zero. Text is read from files straight into
++	// this buffer, and damaged text may come without its end.
++	//
++	char *buffer = new char[(sizeof (WCHAR) * (length + 1)) + sizeof (WideStringClass::_HEADER)];
++	reinterpret_cast<WCHAR *>(buffer + sizeof (WideStringClass::_HEADER))[length] = 0;
+ 	
+ 	//
+ 	//	Fill in the fields of the header
+--- a/wwlib/wwstring.h
++++ b/wwlib/wwstring.h
+@@ -721,7 +721,11 @@
+ 	//	Allocate a buffer that is 'length' characters long, plus the
+ 	// bytes required to hold the header.
+ 	//
+-	char *buffer = new char[(sizeof (TCHAR) * length) + sizeof (StringClass::_HEADER)];
++	// One more character stays zero. Text is read from files straight into
++	// this buffer, and damaged text may come without its end.
++	//
++	char *buffer = new char[(sizeof (TCHAR) * (length + 1)) + sizeof (StringClass::_HEADER)];
++	reinterpret_cast<TCHAR *>(buffer + sizeof (StringClass::_HEADER))[length] = 0;
+ 	
+ 	//
+ 	//	Fill in the fields of the header
+--- a/wwphys/Path.cpp
++++ b/wwphys/Path.cpp
+@@ -1602,7 +1602,8 @@
+ 	//
+ 	if (old_ptr_token != 0) {
+ 		SaveLoadSystemClass::Register_Pointer(
+-			reinterpret_cast<PathClass *>(static_cast<uintptr_t>(old_ptr_token)), this );
++			reinterpret_cast<PathClass *>(static_cast<uintptr_t>(old_ptr_token)), this,
++			SaveLoadSystemClass::KIND_PATH );
+ 	}
+ 
+ 	return ;
+--- a/wwphys/dynamicanimphys.cpp
++++ b/wwphys/dynamicanimphys.cpp
+@@ -112,6 +112,7 @@
+ 	** Set up our shadow manager
+ 	*/
+ 	const DynamicAnimPhysDefClass * def = Get_DynamicAnimPhysDef();
++	if (def == NULL) return;		// damaged save, refused after this
+ 	Enable_Shadow_Generation(def->CastsShadows);
+ 	ShadowManager.Set_Shadow_Planes(def->ShadowNearZ,def->ShadowFarZ);
+ }
+@@ -199,7 +200,7 @@
+ 	}
+ 
+ 	SaveLoadSystemClass::Register_Post_Load_Callback(this);
+-	return loaded && !cload.Has_Error();
++	return loaded && Get_DynamicAnimPhysDef() != NULL && !cload.Has_Error();
+ }
+ 
+ void DynamicAnimPhysClass::On_Post_Load(void)
+--- a/wwphys/motorvehicle.cpp
++++ b/wwphys/motorvehicle.cpp
+@@ -279,6 +279,10 @@
+ 		cload.Close_Chunk();
+ 	}
+ 
++	// The gear is the index into the table of the definition.
++	const MotorVehicleDefClass * def = Get_MotorVehicleDef();
++	if (CurrentGear < 0 || (CurrentGear > 0 && (def == NULL || CurrentGear >= def->GearCount))) loaded = false;
++
+ 	return loaded && !cload.Has_Error();
+ }
+ 
+--- a/wwphys/movephys.cpp
++++ b/wwphys/movephys.cpp
+@@ -491,6 +491,8 @@
+ 
+ 	if (Controller != NULL) {
+ 		REQUEST_POINTER_REMAP((void**)&Controller);
++		SaveLoadSystemClass::Expect_Pointer( (void **)&Controller,
++			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_CONTROLLER> );
+ 	}
+ 
+ 	if (Carrier != NULL) {
+--- a/wwphys/pathmgr.cpp
++++ b/wwphys/pathmgr.cpp
+@@ -300,12 +300,9 @@
+ 				//	Allocate the path object, load its state, and add it to our list
+ 				//
+ 				PathSolveClass *path_object = new PathSolveClass;
+-				if (path_object->Load (cload)) {
+-					UsedPathList.Add (path_object);
+-				} else {
+-					loaded = false;
+-					path_object->Release_Ref ();
+-				}
++				// A refused path stays too: it is registered for the end of the load.
++				if (!path_object->Load (cload)) loaded = false;
++				UsedPathList.Add (path_object);
+ 			}
+ 			break;
+ 		}
+--- a/wwphys/pathsolve.cpp
++++ b/wwphys/pathsolve.cpp
+@@ -1978,7 +1978,7 @@
+ 	if (old_ptr_token != 0U) {
+ 		SaveLoadSystemClass::Register_Pointer (
+ 			reinterpret_cast<PathSolveClass *>(static_cast<uintptr_t>(old_ptr_token)),
+-			this);
++			this, SaveLoadSystemClass::KIND_PATH_SOLVE);
+ 	}
+ 
+ 	return true;
+--- a/wwphys/phys.cpp
++++ b/wwphys/phys.cpp
+@@ -46,6 +46,7 @@
+ #include "cullsys.h"
+ #include "chunkio.h"
+ #include "saveload.h"
++#include "saveloadids.h"
+ #include "persistfactory.h"
+ #include "physcoltest.h"
+ #include "lightenvironment.h"
+@@ -596,7 +597,7 @@
+ 						READ_MICRO_CHUNK(cload,PHYS_VARIABLE_INSTANCEID,InstanceID);
+ 						
+ 						case PHYS_VARIABLE_NAME:
+-							cload.Read(tmpstring,cload.Cur_Micro_Chunk_Length());
++							tmpstring[cload.Read(tmpstring,cload.Cur_Micro_Chunk_Length())] = 0;
+ 							break;
+ 					}
+ 					cload.Close_Micro_Chunk();	
+@@ -611,7 +612,8 @@
+ #if defined(__vita__)
+ 				A35_Vita_Static_Load_Trace_Step("render-factory-lookup", cload.Cur_Chunk_ID());
+ #endif
+-				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
++				factory = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(),
++					SaveLoadSystemClass::Is_Kind<CHUNKID_WW3D_BEGIN, CHUNKID_WW3D_BEGIN + 0xFF>);
+ 				WWASSERT(factory != NULL);
+ 				if (factory != NULL) {
+ #if defined(__vita__)
+@@ -683,7 +685,7 @@
+ 	if (cullable_ptr_token != 0) {
+ 		SaveLoadSystemClass::Register_Pointer(
+ 			reinterpret_cast<CullableClass *>(static_cast<uintptr_t>(cullable_ptr_token)),
+-			(CullableClass *)this);
++			(CullableClass *)this, Get_Factory().Chunk_ID());		// how a game object names its body
+ 	}
+ 	if (widgetuser_ptr_token != 0) {
+ 		SaveLoadSystemClass::Register_Pointer(
+--- a/wwphys/pscene_saveload.cpp
++++ b/wwphys/pscene_saveload.cpp
+@@ -37,6 +37,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "pscene.h"
++#include "wwphysids.h"
+ #include "chunkio.h"
+ #include "staticaabtreecull.h"
+ #include "dynamicaabtreecull.h"
+@@ -676,7 +677,11 @@
+ 			const bool factory_chunk_open = cload.Open_Chunk();
+ 			PhysClass * obj = NULL;
+ 			if (factory_chunk_open) {
+-				PersistFactoryClass * fact = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID());
++				PersistFactoryClass * fact = SaveLoadSystemClass::Find_Persist_Factory(cload.Cur_Chunk_ID(), [](uint32 kind) {
++					return (kind >= PHYSICS_CHUNKID_DECORATIONPHYS && kind <= PHYSICS_CHUNKID_ACCESSIBLEPHYS &&
++							kind != PHYSICS_CHUNKID_WAYPATH && kind != PHYSICS_CHUNKID_WAYPOINT) ||
++						(kind >= PHYSICS_CHUNKID_DOORPHYS && kind <= PHYSICS_CHUNKID_BUILDINGAGGREGATE);
++				});
+ 				if (fact != NULL) obj = (PhysClass *)fact->Load(cload);
+ 				else object_loaded = false;
+ 				cload.Close_Chunk();
+@@ -688,7 +693,8 @@
+ 				cload.Close_Chunk();
+ 			}
+ 			cload.Close_Chunk();
+-			object_loaded = obj != NULL && !cload.Has_Error() && object_loaded;
++			// Every object in the scene has a model.
++			object_loaded = obj != NULL && obj->Peek_Model() != NULL && !cload.Has_Error() && object_loaded;
+ 			loaded = object_loaded && loaded;
+ 			
+ 			/* 
+--- a/wwphys/vehiclephys.cpp
++++ b/wwphys/vehiclephys.cpp
+@@ -393,7 +393,7 @@
+ 
+ void VehiclePhysClass::Update_Cached_Model_Parameters(void)
+ {
+-	if (Model == NULL) return;
++	if (Model == NULL || Definition == NULL) return;
+ 
+ 	// capture the wheels
+ 	Release_Wheels();
+@@ -748,6 +748,9 @@
+ 		cload.Close_Chunk();
+ 	}
+ 
++	// Wheels and engine have all their values from the definition.
++	if (Definition == NULL) loaded = false;
++
+ 	return loaded && !cload.Has_Error();
+ }
+  
+--- a/wwsaveload/persistfactory.h
++++ b/wwsaveload/persistfactory.h
+@@ -147,7 +147,7 @@
+ 	if (!loaded) SaveLoadSystemClass::Report_Load_Failure();
+ 
+ 	T * old_obj = reinterpret_cast<T *>(static_cast<uintptr_t>(old_obj_token));
+-	if (old_obj != NULL) SaveLoadSystemClass::Register_Pointer(old_obj,new_obj);
++	if (old_obj != NULL) SaveLoadSystemClass::Register_Pointer(old_obj,new_obj,CHUNKID);
+ 	return new_obj;
+ }
+ 
+--- a/wwsaveload/pointerremap.cpp
++++ b/wwsaveload/pointerremap.cpp
+@@ -48,6 +48,7 @@
+ PointerRemapClass::PointerRemapClass(void)
+ {
+ 	PointerPairTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
++	ExpectTable.Set_Growth_Step(256);
+ 	PointerRequestTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
+ 	RefCountRequestTable.Set_Growth_Step(POINTER_TABLES_GROWTH_STEP);
+ }
+@@ -64,14 +65,38 @@
+ 	PointerPairTable.Clear();
+ 	PointerRequestTable.Clear();
+ 	RefCountRequestTable.Clear();
++	ExpectTable.Clear();
+ }
+ 
+-bool PointerRemapClass::Process(void)
++bool PointerRemapClass::Process(bool loaded, bool player_save)
+ {
+ 	bool remapped = true;
+ 	if ( PointerPairTable.Count() > 0 ) {
+ 		qsort(&PointerPairTable[0], PointerPairTable.Count(), sizeof(PointerPairTable[0]), ptr_pair_compare_function);
+ 	}
++	// A save names every object once, and its pointers lead to the right class.
++	for (int index = 1; player_save && index < PointerPairTable.Count(); index++) {
++		if (PointerPairTable[index].OldPointer == PointerPairTable[index - 1].OldPointer &&
++			PointerPairTable[index].NewPointer != PointerPairTable[index - 1].NewPointer) loaded = false;
++	}
++	for (int index = 0; player_save && index < ExpectTable.Count(); index++) {
++		if (Is_As_Expected(ExpectTable[index])) continue;
++		if (loaded && A30_Vita_Log != NULL) {
++			A30_Vita_Log("A3.9 saveload: pointer leads to the wrong object old=%08X needed=%d\n",
++				(unsigned)(uintptr_t)*ExpectTable[index].Pointer, ExpectTable[index].Needed ? 1 : 0);
++		}
++		// Also a save that is in order can hold the address of an object that is gone,
++		// where another object stands by now. It counts as one that leads nowhere.
++		if (ExpectTable[index].Needed) loaded = false;
++		else *ExpectTable[index].Pointer = NULL;
++	}
++	if (!loaded) {
++		// Damaged data can name an object of another class. What was loaded is
++		// only cleared again now, and that needs no connections.
++		for (int index = 0; index < PointerRequestTable.Count(); index++) *PointerRequestTable[index].PointerToRemap = NULL;
++		for (int index = 0; index < RefCountRequestTable.Count(); index++) *RefCountRequestTable[index].PointerToRemap = NULL;
++		return false;
++	}
+ 
+ 	if ( PointerRequestTable.Count() > 0 ) {
+ 		qsort(&PointerRequestTable[0],PointerRequestTable.Count(), sizeof(PointerRequestTable[0]), ptr_request_compare_function);
+@@ -86,6 +111,23 @@
+ 	return remapped;
+ }
+ 
++bool PointerRemapClass::Is_As_Expected(const PtrExpectStruct & expected) const
++{
++	const void *wanted = *expected.Pointer;
++	int low = 0;
++	for (int high = PointerPairTable.Count(); low < high; ) {
++		const int middle = (low + high) / 2;
++		if (PointerPairTable[middle].OldPointer < wanted) low = middle + 1; else high = middle;
++	}
++	// The first part of an object can have the same address as the object.
++	bool found = false;
++	for (; low < PointerPairTable.Count() && PointerPairTable[low].OldPointer == wanted; low++) {
++		if (expected.Test(PointerPairTable[low].Kind)) return true;
++		found = true;
++	}
++	return !found && !expected.Needed;
++}
++
+ bool PointerRemapClass::Process_Request_Table(DynamicVectorClass<PtrRemapStruct> & request_table,bool refcount)
+ {
+ 	bool remapped = true;
+@@ -145,9 +187,18 @@
+ 	return remapped;
+ }
+ 
+-void PointerRemapClass::Register_Pointer (void *old_pointer, void *new_pointer)
++void PointerRemapClass::Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind)
++{
++	PointerPairTable.Add(PtrPairStruct(old_pointer,new_pointer,kind));
++}
++
++void PointerRemapClass::Expect_Pointer (void **pointer, KindTest test, bool needed)
+ {
+-	PointerPairTable.Add(PtrPairStruct(old_pointer,new_pointer));
++	PtrExpectStruct expected;
++	expected.Pointer = pointer;
++	expected.Test = test;
++	expected.Needed = needed;
++	ExpectTable.Add(expected);
+ }
+ 
+ #ifdef WWDEBUG
+--- a/wwsaveload/pointerremap.h
++++ b/wwsaveload/pointerremap.h
+@@ -48,6 +48,7 @@
+ #endif
+ 
+ #include "always.h"
++#include "bittype.h"
+ #include "vector.h"
+ 
+ class RefCountClass;
+@@ -61,9 +62,14 @@
+ 		~PointerRemapClass(void);
+ 
+ 		void		Reset(void);
+-		bool		Process(void);
++		bool		Process(bool loaded = true, bool player_save = false);
+ 
+-		void		Register_Pointer (void *old_pointer, void *new_pointer);
++		// The kind is the chunk number of the class; 0 where nobody asks for it.
++		void		Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind = 0);
++
++		// What a pointer of a player save must lead to. 'needed': it must lead somewhere.
++		typedef bool (*KindTest)(uint32 kind);
++		void		Expect_Pointer (void **pointer, KindTest test, bool needed);
+ 
+ #ifdef WWDEBUG
+ 		void		Request_Pointer_Remap (void **pointer_to_convert,const char * file,int line);
+@@ -78,12 +84,23 @@
+ 		struct PtrPairStruct
+ 		{
+ 			PtrPairStruct(void) {}
+-			PtrPairStruct(void * oldptr,void * newptr) : OldPointer(oldptr),NewPointer(newptr) {}
++			PtrPairStruct(void * oldptr,void * newptr,uint32 kind) : OldPointer(oldptr),NewPointer(newptr),Kind(kind) {}
+ 			bool operator == (const PtrPairStruct & that) { return ((OldPointer == that.OldPointer) && (NewPointer == that.NewPointer)); } 
+ 			bool operator != (const PtrPairStruct & that) { return !(*this == that); } 
+ 			
+ 			void *		OldPointer;
+ 			void *		NewPointer;
++			uint32		Kind;
++		};
++
++		struct PtrExpectStruct
++		{
++			bool operator == (const PtrExpectStruct & that) { return Pointer == that.Pointer; }
++			bool operator != (const PtrExpectStruct & that) { return !(*this == that); }
++
++			void **		Pointer;
++			KindTest		Test;
++			bool			Needed;
+ 		};
+ 		
+ 		struct PtrRemapStruct
+@@ -99,6 +116,7 @@
+ #endif
+ 		};
+ 
++		bool		Is_As_Expected(const PtrExpectStruct & expected) const;
+ 		bool		Process_Request_Table(DynamicVectorClass<PtrRemapStruct> & request_table,bool refcount);
+ 		static int __cdecl ptr_pair_compare_function(void const * ptr1, void const * ptr2);
+ 		static int __cdecl ptr_request_compare_function(void const * ptr1, void const * ptr2);
+@@ -109,6 +127,7 @@
+ 		DynamicVectorClass<PtrPairStruct>	PointerPairTable;
+ 		DynamicVectorClass<PtrRemapStruct>	PointerRequestTable;
+ 		DynamicVectorClass<PtrRemapStruct>	RefCountRequestTable;
++		DynamicVectorClass<PtrExpectStruct>	ExpectTable;
+ };
+ 
+ 
+--- a/wwsaveload/saveload.cpp
++++ b/wwsaveload/saveload.cpp
+@@ -142,13 +142,13 @@
+ 	if (require_player_save_subsystems) ok = !ReportedLoadFailure && ok;
+ 
+ 	// Process all of the pointer remap requests
+-	ok = PointerRemapper.Process() && ok;
++	ok = PointerRemapper.Process(ok, require_player_save_subsystems);
+ 	WWLOG_INTERMEDIATE("PointerRemapper.Process()");
+ 	PointerRemapper.Reset();
+ 	WWLOG_INTERMEDIATE("PointerRemapper.Reset()");
+ 
+-	// A rejected load still remaps pointer tokens above so partially created
+-	// objects can be destroyed safely, but it must never execute their post-load
++	// A rejected load sets its pointers to NULL above so partially created
++	// objects can be destroyed safely, and it must never execute their post-load
+ 	// behavior. Remove registrations while every registered object is alive.
+ 	if (!ok) {
+ 		Discard_Post_Load_Callbacks();
+@@ -288,9 +288,14 @@
+ 	}
+ }
+ 
+-void SaveLoadSystemClass::Register_Pointer (void *old_pointer, void *new_pointer)
++void SaveLoadSystemClass::Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind)
+ {
+-	PointerRemapper.Register_Pointer(old_pointer,new_pointer);
++	PointerRemapper.Register_Pointer(old_pointer,new_pointer,kind);
++}
++
++void SaveLoadSystemClass::Expect_Pointer (void **pointer, PointerRemapClass::KindTest test, bool needed)
++{
++	PointerRemapper.Expect_Pointer(pointer,test,needed);
+ }
+ 
+ #ifdef WWDEBUG
+--- a/wwsaveload/saveload.h
++++ b/wwsaveload/saveload.h
+@@ -158,6 +158,9 @@
+ 	** Look up the persist factory for a given chunk id
+ 	*/
+ 	static PersistFactoryClass * Find_Persist_Factory(uint32 chunk_id);
++	// NULL also where the number belongs to another kind of class than the caller casts to.
++	static PersistFactoryClass * Find_Persist_Factory(uint32 chunk_id, PointerRemapClass::KindTest test)
++		{ return test(chunk_id) ? Find_Persist_Factory(chunk_id) : NULL; }
+ 
+ 	/*
+ 	** Post-Load interface.  An object being loaded can ask for a callback after
+@@ -169,7 +172,16 @@
+ 	** Pointer Remapping interface.  NOTE: use the macros defined below to 
+ 	** get debug info with your pointers when doing a debug build.
+ 	*/
+-	static void		Register_Pointer (void *old_pointer, void *new_pointer);
++	static void		Register_Pointer (void *old_pointer, void *new_pointer, uint32 kind = 0);
++	// Kinds besides the chunk numbers of the classes.
++	enum { KIND_REFERENCEABLE = 1, KIND_OBSERVER, KIND_CONVERSATION, KIND_PATH, KIND_PATH_SOLVE,
++		KIND_COVER, KIND_CONTROLLER, KIND_RENDER_OBJ, KIND_PLAYER_DATA };
++	template <uint32 FIRST, uint32 LAST = FIRST> static bool Is_Kind (uint32 kind) { return kind >= FIRST && kind <= LAST; }
++
++	// For a pointer whose conversion is requested as well. Where it leads to another
++	// class in a player save, it becomes NULL; a 'needed' one has to lead to its
++	// class, or the save is refused.
++	static void		Expect_Pointer (void **pointer, PointerRemapClass::KindTest test, bool needed = false);
+ 
+ #ifdef WWDEBUG
+ 	static void		Request_Pointer_Remap (void **pointer_to_convert,const char * file = NULL,int line = 0);

@@ -54,13 +54,55 @@ int main() {
 #endif
         for (uint32_t need : {0U, 16777216U, sum, sum+1U, sum ? sum-1U : 0U}) {
             walks = 0;
-            assert(VitaGL_Has_Reserve(need) == (sum >= need));
+            assert((VitaGL_Free_Bytes(need) >= need) == (sum >= need));
             assert(walks <= VGL_MEM_EXTERNAL);
 #ifndef EXTRA_POOL
             if (need <= pools[0]) assert(walks == 1);
 #endif
+            g_pool_reserve.Forget();
+            assert(VitaGL_Has_Reserve(need, round) == (sum >= need));
         }
     }
+    // Play: uploads every frame, freed buffers, and textures that nobody
+    // reports, up to the margin between two measurements.
+    using RenegadeVitaRenderer::PoolReserve;
+    const uint32_t reserve = 16777216U;
+    unsigned admitted = 0, refused = 0;
+    for (int run=0; run<200; ++run) {
+        g_pool_reserve.Forget();
+        for (auto &pool:pools) pool = 0;
+        pools[0] = 18U*1048576U + rng()%(65U*1048576U);
+        uint32_t unreported = 0, walked = g_pool_reserve_walks;
+        for (uint32_t frame=0; frame<3000; ++frame) {
+            const uint32_t bytes = 100U + rng()%60000U, need = reserve + bytes;
+            if (g_pool_reserve_walks != walked) { walked = g_pool_reserve_walks; unreported = 0; }
+            if (rng()%40U == 0) {
+                const uint32_t texture = rng()%200000U;
+                if (unreported + texture <= PoolReserve::Margin) { unreported += texture; pools[0] -= texture; }
+            }
+            const bool ok = VitaGL_Has_Reserve(need, frame);
+            const bool measured = g_pool_reserve_walks != walked;
+            assert(!ok || pools[0] >= need);
+            if (measured) assert(ok == (vglMemFree(VGL_MEM_ALL) >= need));
+            if (!ok) { ++refused; pools[0] += 3000000U; continue; }
+            ++admitted;
+            pools[0] -= bytes;
+            g_pool_reserve.Spend(bytes);
+            if (rng()%3U == 0) pools[0] += bytes;
+        }
+    }
+    assert(admitted > 100000 && refused > 10);
+#ifndef EXTRA_POOL
+    // With room, 3000 frames of uploads need a handful of walks.
+    pools[0] = 67108864U; pools[1] = pools[2] = pools[3] = 0;
+    g_pool_reserve.Forget();
+    const uint32_t before = g_pool_reserve_walks;
+    for (uint32_t frame=0; frame<3000; ++frame) {
+        assert(VitaGL_Has_Reserve(reserve + 1000U, frame));
+        g_pool_reserve.Spend(1000U);
+    }
+    assert(g_pool_reserve_walks - before == 5U);
+#endif
 }
 """
 
@@ -75,11 +117,11 @@ class PoolSnapshot(unittest.TestCase):
         code = source[start:source.index('void Log_VitaGL_Memory()', start)]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'pools.cpp'
-            path.write_text('\n'.join([FIXTURE, fields, code, CHECK]))
+            path.write_text('\n'.join(['#include "ww3d_vita_pool_reserve.h"', 'using RenegadeVitaRenderer::PoolReserve;', FIXTURE, fields, code, CHECK]))
             for flags in ([], ['-DEXTRA_POOL']):
                 with self.subTest(flags=flags):
                     subprocess.run(['g++', '-std=c++17', '-O2', '-Wall', '-Werror',
                                     '-fsanitize=address,undefined', '-no-pie',
-                                    '-fno-sanitize-recover=all', *flags, str(path),
+                                    '-fno-sanitize-recover=all', '-I' + str(RENDERER.parent), *flags, str(path),
                                     '-o', str(path.with_suffix(''))], check=True)
                     subprocess.run([str(path.with_suffix(''))], check=True, timeout=20)

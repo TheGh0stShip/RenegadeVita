@@ -26,6 +26,7 @@ class DirectIPPopupTests(unittest.TestCase):
 #include <string>
 #include "renegade_network_provider.h"
 #include "renegade_tt_progress.h"
+#include "renegade_vita_network_text.h"
 #include "vita/renegade_vita_direct_ip_dialog.h"
 using WCHAR = wchar_t;
 using DWORD = unsigned;

@@ -219,3 +219,6 @@ bool cGameSpyAdmin::Get_Is_Server_Gamespy_Listed(void) { return GameSpyCompatibi
 void cGameSpyAdmin::Set_Is_Server_Gamespy_Listed(bool flag) { GameSpyCompatibilityListed = flag; }
 void cGameSpyAdmin::Set_Password_Attempt(WideStringClass &password) { GameSpyCompatibilityPassword = password; }
 WideStringClass &cGameSpyAdmin::Get_Password_Attempt(void) { return GameSpyCompatibilityPassword; }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

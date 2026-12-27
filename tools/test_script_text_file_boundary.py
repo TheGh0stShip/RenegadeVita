@@ -21,18 +21,22 @@ class TextFileBoundaryTests(unittest.TestCase):
                       ('Text_File_Get_String','bool Text_File_Get_String(int handle,char *buffer,int size)'),
                       ('Text_File_Close','void Text_File_Close(int handle)')]
         prefix = r'''
+#include <algorithm>
 #include <cassert>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include "renegade_ui_pointer_tokens.h"
 struct FileClass {
- std::string content; size_t cursor=0; bool available=true; unsigned closes=0;
+ std::string content; size_t cursor=0; bool available=true; unsigned closes=0,reads=0;
  void Open() { cursor=0; }
  bool Is_Available() { return available; }
  int Read(void *destination,int count) {
-  assert(count==1); if(cursor==content.size()) return 0;
-  *static_cast<char*>(destination)=content[cursor++]; return 1;
+  assert(count>=1); ++reads;
+  const size_t length=std::min(content.size()-cursor,size_t(count));
+  std::memcpy(destination,content.data()+cursor,length); cursor+=length; return int(length);
  }
+ int Seek(int offset,int origin) { assert(origin==SEEK_CUR && offset<=0); cursor+=offset; return int(cursor); }
  void Close() { ++closes; }
 };
 struct Factory {
@@ -57,6 +61,8 @@ int main() {
  assert(Text_File_Get_String(handle,out,7) && std::strcmp(out,"b\n")==0);
  assert(Text_File_Get_String(handle,out,7) && std::strcmp(out,"last")==0);
  assert(!Text_File_Get_String(handle,out,7) && out[0]==0);
+ // Ten letters: one block, and the end of the file twice.
+ assert(factory.file.reads<=3);
  Text_File_Close(handle); Text_File_Close(handle);
  assert(factory.file.closes==1 && factory.returned==2);
  assert(!Text_File_Get_String(handle,out,7));
@@ -78,7 +84,9 @@ int main() {
         context = nullcontext(retained) if retained else tempfile.TemporaryDirectory()
         with context as directory:
             path = Path(directory)
-            code = prefix+'\n'.join(signature+body(source,name)[0] for name,signature in signatures)+suffix
+            begin = source.index('static struct {\n\tFileClass * File;')
+            read_ahead = source[begin:source.index('bool\tText_File_Get_String(', begin)]
+            code = prefix+read_ahead+'\n'.join(signature+body(source,name)[0] for name,signature in signatures)+suffix
             (path/'text.cpp').write_text(code)
             command = ['c++','-std=c++17','-O1','-g','-fsanitize=address,undefined',
                        '-fno-sanitize-recover=all','-DRENEGADE_HOST_ABI_TEST',

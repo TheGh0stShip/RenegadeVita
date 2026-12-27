@@ -1,0 +1,269 @@
+--- a/combat/assets.cpp
++++ b/combat/assets.cpp
+@@ -137,7 +137,7 @@
+ 
+ 	if ( ::strchr( anim_name, '.' ) == 0 ) {	// Add model name
+ 		StringClass temp(true);
+-		temp.Format( "%s.%s", model_name, anim_name );
++		temp.Format( "%s.%s", model_name, (const char *)anim_name );
+ 		anim_name = temp;
+ 	}
+ }
+--- a/combat/damage.cpp
++++ b/combat/damage.cpp
+@@ -959,7 +959,7 @@
+ 		}
+ 		float points = damage;
+ 		float armor = Get_Shield_Strength();
+-	   DIAG_LOG(( "DRCV", "%s; %d; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f", weapon_name, hitter_id, points, armor, Health, pos.X, pos.Y, pos.Z ));
++	   DIAG_LOG(( "DRCV", "%s; %d; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f", weapon_name, hitter_id, points, armor, (float)Health, pos.X, pos.Y, pos.Z ));
+ 	}
+ 
+ 	if (( smart == COMBAT_STAR ) && ( smart != NULL )) {
+@@ -981,7 +981,7 @@
+ 		}
+ 		float points = damage;
+ 		float armor = Get_Shield_Strength();
+-	   DIAG_LOG(( "DEFC", "%1.2f; %1.2f; %1.2f; %s; %d; %d; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %s ", pos.X, pos.Y, pos.Z, weapon_name, ammo, hittee_id, points, armor, Health, victim_pos.X, victim_pos.Y, victim_pos.Z, team_name ));
++	   DIAG_LOG(( "DEFC", "%1.2f; %1.2f; %1.2f; %s; %d; %d; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %1.2f; %s ", pos.X, pos.Y, pos.Z, weapon_name, ammo, hittee_id, points, armor, (float)Health, victim_pos.X, victim_pos.Y, victim_pos.Z, team_name ));
+ 	}
+ 
+ 	// Clamp Health to Max
+--- a/combat/diaglog.cpp
++++ b/combat/diaglog.cpp
+@@ -100,7 +100,7 @@
+ 
+ 		StringClass line;
+ 		float time = TimeManager::Get_Total_Seconds();
+-		line.Format( "%s; %1.2f; %s%c%c", type, time, data, 0x0D, 0x0A );
++		line.Format( "%s; %1.2f; %s%c%c", type, time, (const char *)data, 0x0D, 0x0A );
+ 		_DiagLogFile->Write( line, ::strlen( line ) );
+ 	}
+ }
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -4626,7 +4626,7 @@
+ 	line += "\n";
+ 	description += line;
+ 
+-	line.Format("ANIM:  %s\n", AnimationName);
++	line.Format("ANIM:  %s\n", (const char *)AnimationName);
+ 	description += line;
+ 
+    if (Vehicle != NULL) {
+--- a/combat/soldierobserver.cpp
++++ b/combat/soldierobserver.cpp
+@@ -990,7 +990,7 @@
+ 	string += "-----------\n";
+ 	temp.Format( "State: %s\n", SoldierAIStateNames[ State ] );
+ 	string += temp;
+-	temp.Format( "Sub: %s\n", SubStateString );
++	temp.Format( "Sub: %s\n", (const char *)SubStateString );
+ 	string += temp;
+ 	if ( IsStationary ) {
+ 		string += "Stationary\n";
+--- a/combat/staticnetworkobject.cpp
++++ b/combat/staticnetworkobject.cpp
+@@ -519,7 +519,7 @@
+ 		default:								DIE;
+ 	}
+ 
+-   line.Format("DoorState:  %d (%s)\n", DoorState, state_string);
++   line.Format("DoorState:  %d (%s)\n", DoorState, (const char *)state_string);
+ 	description += line;
+ 
+ 	if (PhysObj != NULL) {
+@@ -718,7 +718,7 @@
+ 		default:													DIE;
+ 	}
+ 
+-	line.Format("State:            %d (%s)\n", State, state_string);
++	line.Format("State:            %d (%s)\n", State, (const char *)state_string);
+ 	description += line;
+ 
+ 	//
+@@ -731,7 +731,7 @@
+ 		default:															DIE;
+ 	}
+ 
+-	line.Format("DoorStateTop:     %d (%s)\n", DoorStateTop, state_string);
++	line.Format("DoorStateTop:     %d (%s)\n", DoorStateTop, (const char *)state_string);
+ 	description += line;
+ 
+ 	//
+@@ -744,7 +744,7 @@
+ 		default:															DIE;
+ 	}
+ 
+-	line.Format("DoorStateBottom:  %d (%s)\n", DoorStateBottom, state_string);
++	line.Format("DoorStateBottom:  %d (%s)\n", DoorStateBottom, (const char *)state_string);
+ 		description += line;
+ 
+ 
+--- a/combat/systeminfolog.cpp
++++ b/combat/systeminfolog.cpp
+@@ -144,12 +144,12 @@
+ 	avgfps.Format("%d.%1.1d",AvgFPS/10,AvgFPS%10);
+ 	string.Format(
+ 		"%5s %16s %6s %6d %6d %6s %8d ",
+-		vnum,
+-		CurrentLevel,
+-		ptime,
++		(const char *)vnum,
++		(const char *)CurrentLevel,
++		(const char *)ptime,
+ 		MinFPS!=1000 ? MinFPS : 0,
+ 		MaxFPS,
+-		avgfps,
++		(const char *)avgfps,
+ 		CurrentLoadingTime);
+ }
+ 
+@@ -318,7 +318,7 @@
+ 		team1size=10*Team1TotalSizes/Team1SizeReported;
+ 	}
+ 
+-	string.Format("%s\t%d.%d\t%d.%d\t",CurrentMapName,team0size/10,team0size%10,team1size/10,team1size%10);
++	string.Format("%s\t%d.%d\t%d.%d\t",(const char *)CurrentMapName,team0size/10,team0size%10,team1size/10,team1size%10);
+ 
+ 	Team0SizeReported=0;
+ 	Team1SizeReported=0;
+--- a/commando/combatgmode.cpp
++++ b/commando/combatgmode.cpp
+@@ -849,7 +849,7 @@
+ 	WWMEMLOG(MEM_GAMEDATA);
+ 	Debug_Say(("CombatGameModeClass::Load_Level\n"));
+ 
+-	ConsoleBox.Print("Loading level %s\n", The_Game()->Get_Map_Name());
++	ConsoleBox.Print("Loading level %s\n", (const char *)The_Game()->Get_Map_Name());
+ 
+ 	CombatManager::Set_Load_Progress(0);
+ 	LoadingScreenClass loading_screen;	// Try moving this to very start of loading
+@@ -921,7 +921,7 @@
+ 	preload_assets = cDevOptions::PreloadAssets.Get();
+ #endif
+ 
+-	DIAG_LOG(( "LOAD", "%s", map_name ));
++	DIAG_LOG(( "LOAD", "%s", (const char *)map_name ));
+ 
+ 	NetworkObjectMgrClass::Set_Is_Level_Loading (true);
+ 
+--- a/commando/dlgmainmenu.cpp
++++ b/commando/dlgmainmenu.cpp
+@@ -654,7 +654,7 @@
+ 	WideStringClass build_number(BuildInfoClass::Get_Build_Number_String(), true);
+ 	WideStringClass build_initials(BuildInfoClass::Get_Builder_Initials(), true);
+ 	WideStringClass build_date(BuildInfoClass::Get_Build_Date_String(), true);
+-	version_string.Format (L"v%d.%.3d %s-%s %s", (version_major >> 16), (version_major & 0xFFFF), build_initials, build_number, build_date);
++	version_string.Format (L"v%d.%.3d %s-%s %s", (version_major >> 16), (version_major & 0xFFFF), (const WCHAR *)build_initials, (const WCHAR *)build_number, (const WCHAR *)build_date);
+ #endif
+ 	Set_Dlg_Item_Text (IDC_VERSION_STATIC, version_string);
+ }
+--- a/commando/evictionevent.cpp
++++ b/commando/evictionevent.cpp
+@@ -99,7 +99,7 @@
+ 	widestring.Format(
+ 		L"%s: %s", 
+ 		TRANSLATION(IDS_MP_YOU_ARE_EVICTED), 
+-		code_string);
++		(const WCHAR *)code_string);
+    WWASSERT(CombatManager::Get_Message_Window() != NULL);
+ 
+ 	//
+--- a/commando/gamedata.cpp
++++ b/commando/gamedata.cpp
+@@ -655,7 +655,7 @@
+ }
+ 
+ 
+-#define PRINT_CONFIG_ERROR	ConsoleBox.Print("File %s - Error:\r\n\t ", Get_Ini_Filename());
++#define PRINT_CONFIG_ERROR	ConsoleBox.Print("File %s - Error:\r\n\t ", (const char *)Get_Ini_Filename());
+ 
+ //-----------------------------------------------------------------------------
+ bool cGameData::Is_Valid_Settings(WideStringClass& outMsg, bool check_as_server)
+--- a/commando/radiocommanddisplay.cpp
++++ b/commando/radiocommanddisplay.cpp
+@@ -188,7 +188,7 @@
+ 		}
+ 
+ 		WideStringClass command_key (0, true);
+-		command_key.Format (L"%s + %d", access_key, key_id);
++		command_key.Format (L"%s + %d", (const WCHAR *)access_key, key_id);
+ 		
+ 		//
+ 		//	Insert an item for this radio command
+--- a/commando/team.cpp
++++ b/commando/team.cpp
+@@ -274,9 +274,9 @@
+ 	//GAMESPY
+ 	//substring.Format(L"%-11s", Name);
+ 	if (cGameSpyAdmin::Is_Gamespy_Game()) {
+-		substring.Format(L"%-36s", Name);
++		substring.Format(L"%-36s", (const WCHAR *)Name);
+ 	} else {
+-		substring.Format(L"%-11s", Name);
++		substring.Format(L"%-11s", (const WCHAR *)Name);
+ 	}
+    string += substring;
+ 
+--- a/commando/teammanager.cpp
++++ b/commando/teammanager.cpp
+@@ -459,9 +459,9 @@
+ 	//GAMESPY
+ 	//substring.Format(L"%-11s", The_Game()->Get_Team_Word());
+ 	if (cGameSpyAdmin::Is_Gamespy_Game()) {
+-		substring.Format(L"%-36s", The_Game()->Get_Team_Word());
++		substring.Format(L"%-36s", (const WCHAR *)The_Game()->Get_Team_Word());
+ 	} else {
+-		substring.Format(L"%-11s", The_Game()->Get_Team_Word());
++		substring.Format(L"%-11s", (const WCHAR *)The_Game()->Get_Team_Word());
+ 	}
+ 	string += substring;
+ 
+--- a/wwdebug/wwprofile.cpp
++++ b/wwdebug/wwprofile.cpp
+@@ -758,7 +758,7 @@
+ 	IntermediateAllocSizeStart=AllocSizeStart;
+ 	StringClass tmp(0,true);
+ 	for (unsigned i=0;i<TabCount;++i) tmp+="\t";
+-	WWRELEASE_SAY(("%s%s {\n",tmp,name));
++	WWRELEASE_SAY(("%s%s {\n",(const char *)tmp,name));
+ 	TabCount++;
+ }
+ 
+@@ -767,13 +767,13 @@
+ 	if (TabCount>0) TabCount--;
+ 	StringClass tmp(0,true);
+ 	for (unsigned i=0;i<TabCount;++i) tmp+="\t";
+-	WWRELEASE_SAY(("%s} ",tmp));
++	WWRELEASE_SAY(("%s} ",(const char *)tmp));
+ 
+ 	unsigned current_time=WWProfile_Get_System_Time();
+ 	int current_alloc_count=FastAllocatorGeneral::Get_Allocator()->Get_Total_Allocation_Count();
+ 	int current_alloc_size=FastAllocatorGeneral::Get_Allocator()->Get_Total_Allocated_Size();
+ 	WWRELEASE_SAY(("IN TOTAL %s took %d.%3.3d s, did %d memory allocations of %d bytes\n",
+-		Name,
++		(const char *)Name,
+ 		(current_time - TimeStart)/1000, (current_time - TimeStart)%1000,
+ 		current_alloc_count - AllocCountStart,
+ 		current_alloc_size - AllocSizeStart));
+@@ -790,7 +790,7 @@
+ 	StringClass tmp(0,true);
+ 	for (unsigned i=0;i<TabCount;++i) tmp+="\t";
+ 	WWRELEASE_SAY(("%s%s took %d.%3.3d s, did %d memory allocations of %d bytes\n",
+-		tmp,
++		(const char *)tmp,
+ 		text,
+ 		(current_time - IntermediateTimeStart)/1000, (current_time - IntermediateTimeStart)%1000,
+ 		current_alloc_count - IntermediateAllocCountStart,
+--- a/wwlib/ffactory.cpp
++++ b/wwlib/ffactory.cpp
+@@ -291,7 +291,7 @@
+ 					}
+ 				}
+ 			} else {
+-				new_name.Format("%s%s",SubDirectory,stripped_name);
++				new_name.Format("%s%s",(const char *)SubDirectory,(const char *)stripped_name);
+ 			}
+ 		}
+ 

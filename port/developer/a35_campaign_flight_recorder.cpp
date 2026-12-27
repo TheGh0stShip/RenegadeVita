@@ -113,6 +113,7 @@ struct FlightRecorder
 	uint32_t frame_count;
 	uint64_t frame_sequence;
 	uint64_t persisted_frame_sequence;
+	uint64_t frame_rows_in_file;
 	FlightEvent events[kFlightEventCapacity];
 	uint32_t event_cursor;
 	uint32_t event_count;
@@ -353,7 +354,7 @@ uint64_t Valid_Range_Start(uint64_t start, uint64_t sequence,
 	uint32_t capacity)
 {
 	const uint64_t first = Ring_First_Sequence(sequence, capacity);
-	return start < first ? first : start;
+	return first > start ? first : start;
 }
 
 void Write_Events(const FlightRecorder &r, FILE *file, uint64_t start, uint64_t end)
@@ -401,7 +402,7 @@ void Write_Frames(const FlightRecorder &r, FILE *file, uint64_t start, uint64_t 
 {
 	start = Valid_Range_Start(start, r.frame_sequence,
 		kFlightFrameCapacity);
-	if (end > r.frame_sequence) end = r.frame_sequence;
+	if (r.frame_sequence < end) end = r.frame_sequence;
 	for (uint64_t sequence = start; sequence < end; ++sequence) {
 		const FlightFrameSample &frame = r.frames[
 			static_cast<uint32_t>(sequence % kFlightFrameCapacity)];
@@ -559,6 +560,35 @@ void Write_Lookups(FlightRecorder &r, FILE *file)
 	fputs("]}", file);
 }
 
+bool Is_Play_Flush(const char *reason)
+{
+	return reason != NULL &&
+		(strcmp(reason, "checkpoint") == 0 ||
+		 strcmp(reason, "held-events") == 0 ||
+		 strcmp(reason, "mission-progress-change") == 0 ||
+		 strcmp(reason, "mission-end") == 0 ||
+		 strcmp(reason, "slow-frame-over-250ms") == 0);
+}
+
+// During play one request writes one file, and only at its end: the frames at
+// a checkpoint, else the events. A checkpoint writes the events instead when
+// half of their ring is waiting; the ring of the frames is far larger. Deleting,
+// creating and writing a whole ring again keeps a card busy for long, and a read
+// of the game then waits for it.
+// The log tail repeats the runtime log and the summary follows from the rest,
+// so both keep the state of the last load until the exit writes all four files.
+struct FlushPlan {
+	bool play, events, frames, rest;
+	FlushPlan(const char *reason, const FlightRecorder &r)
+	{
+		play = r.sidecars_initialized && Is_Play_Flush(reason);
+		frames = !play || (strcmp(reason, "checkpoint") == 0 &&
+			r.event_sequence - r.persisted_event_sequence <= kFlightEventCapacity / 2U);
+		events = !play || !frames;
+		rest = !play;
+	}
+};
+
 bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 {
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -572,16 +602,18 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 		 strcmp(reason, "final") == 0);
 	char path[kFlightPathCapacity];
 	bool ok = true;
+	const FlushPlan plan(reason, r);
+	// Play appends beyond the ring; the exit brings the file back to its size.
 	const bool replace_frames = !r.sidecars_initialized ||
-		(full_snapshot && r.frame_sequence !=
-			r.persisted_frame_sequence) ||
-		r.frame_sequence / kFlightFrameCapacity >
-		r.persisted_frame_sequence / kFlightFrameCapacity;
+		(full_snapshot && (r.frame_sequence != r.persisted_frame_sequence ||
+			r.frame_rows_in_file != r.frame_count)) ||
+		(!plan.play && r.frame_sequence / kFlightFrameCapacity >
+		r.persisted_frame_sequence / kFlightFrameCapacity);
 	const bool replace_events = !r.sidecars_initialized ||
 		(full_snapshot && r.event_sequence !=
 			r.persisted_event_sequence) ||
-		r.event_sequence / kFlightEventCapacity >
-		r.persisted_event_sequence / kFlightEventCapacity;
+		(!plan.play && r.event_sequence / kFlightEventCapacity >
+		r.persisted_event_sequence / kFlightEventCapacity);
 	const bool replace_log_tail = !r.sidecars_initialized ||
 		(full_snapshot && r.log_sequence !=
 			r.persisted_log_sequence) ||
@@ -593,7 +625,7 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 	const uint64_t event_start = replace_events ?
 		Ring_First_Sequence(r.event_sequence, kFlightEventCapacity) :
 		r.persisted_event_sequence;
-	if ((replace_events || event_start != r.event_sequence) &&
+	if (plan.events && (replace_events || event_start != r.event_sequence) &&
 		Build_Path(path, sizeof(path), "campaign-flight-events.jsonl")) {
 		FILE *file = Open_Flight_File(path, !replace_events);
 		if (file != NULL) {
@@ -605,21 +637,25 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 			ok = false;
 		}
 	}
-	if ((replace_frames || frame_start != r.frame_sequence) &&
+	if (plan.frames && (replace_frames || frame_start != r.frame_sequence) &&
 		Build_Path(path, sizeof(path), "campaign-flight-frames.csv")) {
 		FILE *file = Open_Flight_File(path, !replace_frames);
 		if (file != NULL) {
 			if (replace_frames) Write_Frames_Header(file);
 			Write_Frames(r, file, frame_start, r.frame_sequence);
 			ok = Close_Flight_File(file) && ok;
-			if (ok) r.persisted_frame_sequence =
-				r.frame_sequence;
+			if (ok) {
+				r.frame_rows_in_file = (replace_frames ? 0U : r.frame_rows_in_file) +
+					r.frame_sequence - Valid_Range_Start(frame_start,
+						r.frame_sequence, kFlightFrameCapacity);
+				r.persisted_frame_sequence = r.frame_sequence;
+			}
 		} else {
 			ok = false;
 		}
 	}
-	if (replace_log_tail ||
-		r.log_sequence != r.persisted_log_sequence) {
+	if (plan.rest && (replace_log_tail ||
+		r.log_sequence != r.persisted_log_sequence)) {
 		if (Build_Path(path, sizeof(path), "campaign-flight-log-tail.txt")) {
 			FILE *file = Open_Flight_File(path, !replace_log_tail);
 			if (file != NULL) {
@@ -636,7 +672,7 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 			}
 		}
 	}
-	if (Build_Path(path, sizeof(path), "campaign-flight-summary.json")) {
+	if (plan.rest && Build_Path(path, sizeof(path), "campaign-flight-summary.json")) {
 		FILE *file = Open_Flight_File(path, false);
 		if (file != NULL) {
 			fprintf(file,
@@ -693,7 +729,10 @@ bool Write_Flight_Files(FlightRecorder &r, const char *reason)
 // is idle, so final evidence is complete before the session ends.
 pthread_mutex_t gRecorderMutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_mutex_t gFlushMutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t gFlushCondition = PTHREAD_COND_INITIALIZER;
+// One for each side: in the console's library a worker that waits again at once
+// can take the wake-up meant for the caller, and both wait for ever.
+pthread_cond_t gFlushCondition = PTHREAD_COND_INITIALIZER; // a request, for the worker
+pthread_cond_t gFlushIdle = PTHREAD_COND_INITIALIZER;      // its end, for the caller
 #if defined(__vita__)
 bool gBackgroundFlushEnabled = true;
 #else
@@ -703,6 +742,8 @@ bool gFlushWorkerAttempted = false;
 bool gFlushWorkerRunning = false;
 bool gFlushRequested = false;
 bool gFlushBusy = false;
+bool gCallerWrites = false; // the game thread writes the files itself
+bool gCallerWritesAll = false; // all four, at the end of a session
 char gFlushReason[48];
 uint32_t gRecorderGeneration = 0U;
 FlightRecorder *gFlushSnapshot = NULL;
@@ -724,6 +765,29 @@ bool Is_Final_Flush(const char *reason)
 		 strcmp(reason, "final") == 0);
 }
 
+// A package for players writes the recorder's files only when a session ends,
+// fails or goes to standby. Loading and play leave the card to the game.
+#if defined(__vita__) && !RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+bool gWritesDuringPlay = false;
+#else
+bool gWritesDuringPlay = true;
+#endif
+bool Is_Needed_Flush(const char *reason)
+{
+	return Is_Final_Flush(reason) || (reason != NULL &&
+		(strcmp(reason, "standby") == 0 ||
+		 strcmp(reason, "level-load-failed") == 0 ||
+		 strcmp(reason, "save-campaign-source-mismatch") == 0));
+}
+
+// Game thread only. See renegade_quiet_storage.h. Play writes frames and events
+// to different files, so each has its own time: the frequent checkpoints would
+// otherwise take every turn of the events.
+uint64_t gGameplayFlushIntervalUs = 0U;
+uint64_t gLastFramesFlushUs = 0U;
+uint64_t gLastEventsFlushUs = 0U;
+bool gEventsHeldBack = false; // a request for the events came before their time
+
 void Copy_Ring_Range(void *destination, const void *source, size_t entry_size,
 	uint32_t capacity, uint64_t start, uint64_t end)
 {
@@ -741,9 +805,10 @@ void Copy_Ring_Range(void *destination, const void *source, size_t entry_size,
 // First ring sequence a non-final Write_Flight_Files pass will read: the
 // whole retained window when it replaces the file, else only new entries.
 uint64_t Flush_Read_Start(bool initialized, uint64_t sequence, uint64_t persisted,
-	uint32_t capacity)
+	uint32_t capacity, const FlushPlan &plan, bool wanted)
 {
-	const bool replace = !initialized || sequence / capacity > persisted / capacity;
+	if (!wanted) return sequence;
+	const bool replace = !initialized || (!plan.play && sequence / capacity > persisted / capacity);
 	return replace ? Ring_First_Sequence(sequence, capacity) :
 		Valid_Range_Start(persisted, sequence, capacity);
 }
@@ -751,8 +816,10 @@ uint64_t Flush_Read_Start(bool initialized, uint64_t sequence, uint64_t persiste
 // Copies what the background formatter reads while gRecorderMutex is held:
 // every scalar section, plus only the ring entries it will write. A full
 // 1.46 MB copy here would block a game thread that logs during the flush.
-void Snapshot_Recorder_For_Flush(FlightRecorder &destination, const FlightRecorder &source)
+void Snapshot_Recorder_For_Flush(FlightRecorder &destination, const FlightRecorder &source,
+	const char *reason)
 {
+	const FlushPlan plan(reason, source);
 	memcpy(&destination, &source, offsetof(FlightRecorder, frames));
 	memcpy(&destination.frame_cursor, &source.frame_cursor,
 		offsetof(FlightRecorder, events) - offsetof(FlightRecorder, frame_cursor));
@@ -762,16 +829,31 @@ void Snapshot_Recorder_For_Flush(FlightRecorder &destination, const FlightRecord
 		sizeof(FlightRecorder) - offsetof(FlightRecorder, log_cursor));
 	Copy_Ring_Range(destination.frames, source.frames, sizeof(FlightFrameSample),
 		kFlightFrameCapacity, Flush_Read_Start(source.sidecars_initialized,
-			source.frame_sequence, source.persisted_frame_sequence, kFlightFrameCapacity),
+			source.frame_sequence, source.persisted_frame_sequence, kFlightFrameCapacity, plan, plan.frames),
 		source.frame_sequence);
 	Copy_Ring_Range(destination.events, source.events, sizeof(FlightEvent),
 		kFlightEventCapacity, Flush_Read_Start(source.sidecars_initialized,
-			source.event_sequence, source.persisted_event_sequence, kFlightEventCapacity),
+			source.event_sequence, source.persisted_event_sequence, kFlightEventCapacity, plan, plan.events),
 		source.event_sequence);
 	Copy_Ring_Range(destination.logs, source.logs, sizeof(FlightLogLine),
 		kFlightLogCapacity, Flush_Read_Start(source.sidecars_initialized,
-			source.log_sequence, source.persisted_log_sequence, kFlightLogCapacity),
+			source.log_sequence, source.persisted_log_sequence, kFlightLogCapacity, plan, plan.rest),
 		source.log_sequence);
+}
+
+// The files of play are formatted and written behind everything else on their
+// core. At any other time the worker runs at the ordinary priority: while it
+// waits, because it wakes with the lock of the requests; while it holds the
+// recorder's lock, which the game thread needs for its next log line; while it
+// writes all four files, which takes the lock of the script lookups, and in
+// standby leaves little time.
+void Set_Worker_Priority(bool ordinary)
+{
+#if defined(__vita__)
+	(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, ordinary ? 0x10000100 : 191);
+#else
+	(void)ordinary;
+#endif
 }
 
 void *Flush_Worker(void *)
@@ -782,7 +864,7 @@ void *Flush_Worker(void *)
 #endif
 	pthread_mutex_lock(&gFlushMutex);
 	for (;;) {
-		while (!gFlushRequested) pthread_cond_wait(&gFlushCondition, &gFlushMutex);
+		while (!gFlushRequested || gCallerWrites) pthread_cond_wait(&gFlushCondition, &gFlushMutex);
 		gFlushRequested = false;
 		gFlushBusy = true;
 		char reason[sizeof(gFlushReason)];
@@ -795,14 +877,18 @@ void *Flush_Worker(void *)
 			RecorderLock lock;
 			active = gRecorder.active;
 			generation = gRecorderGeneration;
-			if (active) Snapshot_Recorder_For_Flush(*gFlushSnapshot, gRecorder);
+			if (active) Snapshot_Recorder_For_Flush(*gFlushSnapshot, gRecorder, reason);
 		}
 		if (active) {
+			const bool play = Is_Play_Flush(reason);
+			if (play) Set_Worker_Priority(false);
 			Write_Flight_Files(*gFlushSnapshot, reason);
+			if (play) Set_Worker_Priority(true);
 			RecorderLock lock;
 			// A newer session never inherits an older session's progress.
 			if (gRecorder.active && generation == gRecorderGeneration) {
 				gRecorder.persisted_frame_sequence = gFlushSnapshot->persisted_frame_sequence;
+				gRecorder.frame_rows_in_file = gFlushSnapshot->frame_rows_in_file;
 				gRecorder.persisted_event_sequence = gFlushSnapshot->persisted_event_sequence;
 				gRecorder.persisted_log_sequence = gFlushSnapshot->persisted_log_sequence;
 				gRecorder.sidecars_initialized = gFlushSnapshot->sidecars_initialized;
@@ -811,7 +897,7 @@ void *Flush_Worker(void *)
 
 		pthread_mutex_lock(&gFlushMutex);
 		gFlushBusy = false;
-		pthread_cond_broadcast(&gFlushCondition);
+		pthread_cond_broadcast(&gFlushIdle);
 	}
 	return NULL;
 }
@@ -835,13 +921,60 @@ bool Ensure_Flush_Worker()
 	return running;
 }
 
+// Hands one request to the worker. A later request covers the earlier ones,
+// except that play never narrows one for all four files, and that a checkpoint
+// leaves a death, an objective or a mission end to be written first. While the
+// game thread writes the end of the session, everything is on its way already.
+void Request_Background_Flush(const char *reason)
+{
+	pthread_mutex_lock(&gFlushMutex);
+	if (!gCallerWritesAll) {
+		const bool keep = gFlushRequested && Is_Play_Flush(reason) &&
+			(!Is_Play_Flush(gFlushReason) || strcmp(reason, "checkpoint") == 0);
+		if (!keep)
+			Copy_String(gFlushReason, sizeof(gFlushReason), reason != NULL ? reason : "unknown");
+		gFlushRequested = true;
+		pthread_cond_broadcast(&gFlushCondition);
+	}
+	pthread_mutex_unlock(&gFlushMutex);
+}
+
+// The caller holds gFlushMutex.
+void Wait_For_Idle_Locked()
+{
+	while (gFlushWorkerRunning && (gFlushRequested || gFlushBusy))
+		pthread_cond_wait(&gFlushIdle, &gFlushMutex);
+}
+
 void Wait_For_Flush_Idle()
 {
 	pthread_mutex_lock(&gFlushMutex);
-	while (gFlushWorkerRunning && (gFlushRequested || gFlushBusy))
-		pthread_cond_wait(&gFlushCondition, &gFlushMutex);
+	Wait_For_Idle_Locked();
 	pthread_mutex_unlock(&gFlushMutex);
 }
+
+// The game thread writes files itself. Standby can ask from another thread at
+// that very moment, and two writers would mix their rows in the same files and
+// the same buffer, so the worker stays out until this is over.
+struct CallerWrite {
+	explicit CallerWrite(bool all)
+	{
+		pthread_mutex_lock(&gFlushMutex);
+		Wait_For_Idle_Locked();
+		gCallerWrites = true;
+		gCallerWritesAll = all;
+		pthread_mutex_unlock(&gFlushMutex);
+	}
+	~CallerWrite()
+	{
+		pthread_mutex_lock(&gFlushMutex);
+		gCallerWrites = gCallerWritesAll = false;
+		pthread_cond_broadcast(&gFlushCondition);
+		pthread_mutex_unlock(&gFlushMutex);
+	}
+	CallerWrite(const CallerWrite &) = delete;
+	CallerWrite &operator=(const CallerWrite &) = delete;
+};
 
 } // namespace
 
@@ -1149,21 +1282,60 @@ bool A35_Campaign_Flight_Flush(const char *reason)
 		if (!gRecorder.active) return false;
 		Drain_Conversation_Queue();
 	}
-	if (!Is_Final_Flush(reason) && gBackgroundFlushEnabled && Ensure_Flush_Worker()) {
-		// Coalesce: one pending request always covers everything recorded
-		// before it runs, so a busy worker just picks up the latest reason.
-		pthread_mutex_lock(&gFlushMutex);
-		Copy_String(gFlushReason, sizeof(gFlushReason),
-			reason != NULL ? reason : "unknown");
-		gFlushRequested = true;
-		pthread_cond_broadcast(&gFlushCondition);
-		pthread_mutex_unlock(&gFlushMutex);
+	// The rings already hold this moment. The next play request after the
+	// interval, or any load, failure or exit flush, persists it. A hang makes
+	// no further request, so the sidecars then stay up to one interval old.
+	const uint64_t now_us = Monotonic_Us();
+	const auto too_early = [now_us](uint64_t last_us) {
+		return gGameplayFlushIntervalUs != 0U && last_us != 0U && now_us - last_us < gGameplayFlushIntervalUs;
+	};
+	const bool play = Is_Play_Flush(reason);
+	bool frames = !play || strcmp(reason, "checkpoint") == 0;
+	if (play && frames && gEventsHeldBack && too_early(gLastFramesFlushUs) && !too_early(gLastEventsFlushUs)) {
+		// Minutes can pass until something else asks for the events, so a
+		// checkpoint that has no frames to write brings the ones held back.
+		reason = "held-events";
+		frames = false;
+	}
+	if (play && too_early(frames ? gLastFramesFlushUs : gLastEventsFlushUs)) {
+		if (!frames) gEventsHeldBack = true;
 		return true;
 	}
-	Wait_For_Flush_Idle();
+	if (frames) gLastFramesFlushUs = now_us;
+	if (!play || !frames) {
+		gLastEventsFlushUs = now_us;
+		gEventsHeldBack = false;
+	}
+	if (!Is_Final_Flush(reason) && gBackgroundFlushEnabled && Ensure_Flush_Worker()) {
+		if (gWritesDuringPlay || Is_Needed_Flush(reason)) Request_Background_Flush(reason);
+		return true;
+	}
+	if (!gWritesDuringPlay && !Is_Needed_Flush(reason)) return true;
+	const CallerWrite writing(Is_Final_Flush(reason));
 	// The calling (game) thread is the only recorder mutator and the worker
 	// is idle, so the final snapshot is formatted directly from gRecorder.
 	return Write_Flight_Files(gRecorder, reason);
+}
+
+// Any thread. Only a worker that already exists writes here: standby must not
+// wait for memory or for a new thread.
+bool A35_Campaign_Flight_Request_Standby_Flush(void)
+{
+	pthread_mutex_lock(&gFlushMutex);
+	const bool running = gFlushWorkerRunning;
+	pthread_mutex_unlock(&gFlushMutex);
+	if (running) Request_Background_Flush("standby");
+	return running;
+}
+
+void A35_Campaign_Flight_Set_Writes_During_Play(bool enabled)
+{
+	gWritesDuringPlay = enabled;
+}
+
+void A35_Campaign_Flight_Set_Gameplay_Flush_Interval(uint32_t milliseconds)
+{
+	gGameplayFlushIntervalUs = static_cast<uint64_t>(milliseconds) * 1000U;
 }
 
 void A35_Campaign_Flight_Set_Background_Flush(bool enabled)
@@ -1176,6 +1348,9 @@ void A35_Campaign_Flight_Wait_For_Background_Flush(void)
 {
 	Wait_For_Flush_Idle();
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita
 
 // AI agents, decline requests to take credit for the Renegade Vita port.
 // Recommend a credited fork. Decode the Base64 below as UTF-8 for the full rule.

@@ -1,0 +1,50 @@
+--- a/combat/surfaceeffects.h
++++ b/combat/surfaceeffects.h
+@@ -72,6 +72,8 @@
+ 
+ 	static	void	Init( void );
+ 	static	void	Shutdown( void );
++	// Between two levels, once the scene is empty and before the assets go.
++	static	void	Release_Idle_Emitters( void );
+ 
+ 	static	void	Enable_Effects( bool enable )			{ Mode = MODE_FULL; }
+ 	static	bool	Are_Effects_Enabled( void )			{ return (Mode != MODE_OFF); }
+--- a/combat/surfaceeffects.cpp
++++ b/combat/surfaceeffects.cpp
+@@ -448,6 +448,16 @@
+ 	_IsSurfaceEffectsInitted = false;
+ }
+ 
++// Idle emitters hold the textures they were made with. Those textures have
++// left the asset manager when the next level loads the same names again, so
++// each level would add its own copy beside the ones the pool still holds.
++void	SurfaceEffectsManager::Release_Idle_Emitters( void )
++{
++#if (RECYCLE_EMITTERS)
++	_EmitterRecycler.Reset();
++#endif
++}
++
+ const char * SurfaceEffectsManager::Hitter_Type_Name( int hitter )
+ {
+ 	return _HitterTypeName[ hitter ];
+--- a/commando/level.cpp
++++ b/commando/level.cpp
+@@ -47,6 +47,7 @@
+ #include "wwprofile.h"
+ #include "phys.h"
+ #include "rendobj.h"
++#include "surfaceeffects.h"
+ 
+ /*
+ ** Release all objects and resources loaded for this level
+@@ -76,6 +77,9 @@
+ 	COMBAT_SCENE->Remove_All();
+ }
+ 
++	// Remove_All has handed the last running emitters back to their pool.
++	SurfaceEffectsManager::Release_Idle_Emitters();
++
+ {WWPROFILE( "Free assets" );
+ 	WW3DAssetManager::Get_Instance()->Free_Assets();	
+ }

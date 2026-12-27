@@ -6,6 +6,7 @@
 
 #include "renegade_paths.h"
 #include "ww3d_vita_renderer.h"
+#include "shader.h"
 #include "vita/a30_vita_runtime.h"
 
 #include <algorithm>
@@ -174,7 +175,7 @@ void Record_Bink_Stage(BinkStageTiming &timing, uint64_t elapsed_us)
 {
 	++timing.calls;
 	timing.total_us += elapsed_us;
-	if (elapsed_us > timing.worst_us) timing.worst_us = elapsed_us;
+	if (timing.worst_us < elapsed_us) timing.worst_us = elapsed_us;
 }
 
 class BinkStageTimer
@@ -298,7 +299,7 @@ bool Audio_Output_Under_Pressure()
 	const size_t queued = Queued_Audio_Samples();
 	const size_t pressure_threshold =
 		static_cast<size_t>(kAudioFramesPerBuffer) * kAudioChannels * 3U;
-	return queued < pressure_threshold;
+	return pressure_threshold > queued;
 }
 
 uint32_t Read_Skip_Buttons()
@@ -1356,6 +1357,11 @@ void BINKMovie::Render()
 	GLint previous_texture = 0;
 	GLboolean texture0_enabled = GL_FALSE;
 	GLfloat previous_color[4] = {1.0F, 1.0F, 1.0F, 1.0F};
+	// The picture is one plain texture. Without this it takes the fog, alpha
+	// test and second stage of whatever was drawn last, which changes both the
+	// picture and the program it needs.
+	RenegadeVitaRenderer::Apply_Indexed_Shader_State(
+		ShaderClass::_PresetOpaque2DShader, true, false);
 	glGetIntegerv(GL_VIEWPORT, previous_viewport);
 	glGetIntegerv(GL_MATRIX_MODE, &previous_matrix_mode);
 	glGetIntegerv(GL_ACTIVE_TEXTURE, &previous_active_texture);
@@ -1476,3 +1482,6 @@ void BINKMovie::Render() {}
 bool BINKMovie::Is_Complete() { return true; }
 
 #endif
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

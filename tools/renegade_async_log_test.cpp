@@ -2,12 +2,16 @@
 #include <atomic>
 #include <cassert>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <thread>
 #include <vector>
+#include <unistd.h>
 
 #include "renegade_async_log.h"
+#include "renegade_quiet_storage.h"
+#include "kept_log_lines.h"
 
 namespace {
 
@@ -279,10 +283,214 @@ void Test_Session_Cap_Truncates_In_Order()
 	assert(w.size() <= 100U + 200U + 200U);
 }
 
+unsigned Count(const std::string &text, const char *word)
+{
+	unsigned count = 0U;
+	for (size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1U)) ++count;
+	return count;
+}
+
+// Kept lines and priority lines cannot take each other's room.
+void Test_Kept_Lines_Pass_The_Cap_From_Their_Own_Share()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Set_Session_Cap(100U, 80U);
+	ring.Set_Kept_Lines([](const char *data, unsigned length) {
+		return length > 4U && memcmp(data, "keep", 4U) == 0; }, "words that start with keep", 100U);
+	ring.Configure(Write, Sync, &sink);
+	Writer writer{&ring, 1000U, {}};
+	writer.Start();
+	const auto log = [](const char *line) { assert(ring.Enqueue(line, static_cast<unsigned>(strlen(line)))); };
+	for (unsigned i = 0U; i < 20U; ++i) log("filler-line\n");
+	for (unsigned i = 0U; i < 5U; ++i) log("keep 456\n");		// 45 bytes
+	log("noise\n");
+	ring.Flush();
+	assert(Count(sink.written, "[runtime-log] kept after the cap: words that start with keep\n") == 1U);
+	assert(sink.written.find("TRUNCATED") < sink.written.find("kept after the cap"));
+	assert(Count(sink.written, "keep 456\n") == 5U && Count(sink.written, "noise") == 0U);
+	assert(Count(sink.written, "kept lines end here") == 0U);
+	for (unsigned i = 0U; i < 20U; ++i) log("keep 456\n");
+	ring.Flush();
+	assert(Count(sink.written, "keep 456\n") == 11U);		// 99 of 100 bytes
+	assert(Count(sink.written, "kept lines end here: their share is used up\n") == 1U);
+	writer.Stop();
+}
+
+void Test_Kept_Lines_Leave_The_Reserve_Alone()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Set_Session_Cap(100U, 400U);
+	ring.Set_Kept_Lines([](const char *data, unsigned) { return data[0] == 'k'; }, "k", 2000U);
+	ring.Configure(Write, Sync, &sink);
+	Writer writer{&ring, 1000U, {}};
+	writer.Start();
+	for (unsigned i = 0U; i < 20U; ++i) assert(ring.Enqueue("filler-line\n", 12U));
+	for (unsigned i = 0U; i < 100U; ++i) assert(ring.Enqueue("k 456789\n", 9U));
+	assert(ring.Enqueue("[LIFECYCLE] exit\n", 17U));
+	ring.Flush();
+	writer.Stop();
+	assert(Count(sink.written, "k 456789\n") == 100U && Count(sink.written, "[LIFECYCLE] exit\n") == 1U);
+}
+
+bool Kept(const char *line) { return RenegadeKeptLogLines::Keep(line, static_cast<unsigned>(strlen(line))); }
+
+void Test_Which_Lines_Are_Kept()
+{
+	for (const char *line : {
+		"[A3.5-dev424 input 5828] A4 physical input: watch enabled physical_uses=4\n",
+		"[A3.5-dev424 input 5829] A4 physical input: used buttons=00004000 sticks=127/135/128/118 touch=0 physical_uses=1\n",
+		"A4 campaign pilot: request mission=M13.mix assisted=1 latched=1 campaign=0\n",
+		"[A3.5-dev424 pilot 132] A4 campaign pilot: begin mission=M13.mix goals=21 class=ASSISTED\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 goal_begin 2 line=4 reach x #\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 goal_done 1 reach x seconds=2.0\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 assist teleport from 1.0,2.0,3.0 to 4.0,5.0,6.0 goal=3 reason=stuck\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 assist skip goal=3 reach x\n",
+		"A4 campaign pilot: restart restarts=1 restarting=0\n",
+		"A4 campaign pilot: score screen confirmed frame=80\n",
+		"[A3.5-dev424 pilot 1501] A4 campaign pilot: assist total teleports=0 skipped_goals=0 restored=150\n",
+		"A4 campaign pilot: end reason=no_route mission=M03.mix goal=0/0\n",
+		"A4 frames: w=39 n=120 avg=25871 max=117004 late=69/2\n",
+		"Run recorder: still PASS n=3 file=run-20261224-101112/0003-M13-f000400-s0017-timer.bmp frame=400\n"}) assert(Kept(line));
+	for (const char *line : {
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 status goal=1/21 reach x health=100/100\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 engage id=7 preset=goal_done distance=3.0 health=50\n",
+		"[A3.5-dev424 pilot 140] A4 campaign pilot: t=13.66 pos=-1.0,20.5,3.0 path_slow\n",
+		"A4 campaign pilot: t=13.66", "A4 campaign pilot: t=13.66 pos=1", "A4 campaign pilot: t=1 pos=1 assis",
+		"A4 mission progress: frame=600 star/pilot=1\n", "A4 physical input", "", "\n"}) assert(!Kept(line));
+}
+
+void Sleep_Ms(int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+
+// Two seconds of play at the production cadence. Without the hold the card
+// receives an append and a sync every second.
+void Test_Frame_Hold_Keeps_Play_Off_The_Card()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Configure(Write, Sync, &sink);
+	ring.Set_Frame_Hold(Renegade_Quiet_Storage_Hold_Ms);
+	// A line that may pass the cap is still an ordinary line for the card.
+	ring.Set_Kept_Lines([](const char *data, unsigned) { return data[0] == 'f'; }, "frame");
+	ring.Mark_Running();
+	std::thread writer([&]() { ring.Run(100U); });
+	// Before the first gameplay frame the ordinary cadence applies.
+	std::string expected;
+	const auto log = [&](const std::string &line) {
+		assert(ring.Enqueue(line.data(), static_cast<unsigned>(line.size())));
+		expected += line;
+	};
+	log("loading\n");
+	for (int i = 0; i < 200 && ring.Snapshot().synced != expected.size(); ++i) Sleep_Ms(10);
+	const auto loaded = ring.Snapshot();
+	assert(loaded.synced == expected.size());
+	for (int frame = 0; frame < 100; ++frame) {
+		ring.Frame_Tick();
+		log("frame " + std::to_string(frame) + "\n");
+		Sleep_Ms(20);
+	}
+	auto s = ring.Snapshot();
+	assert(s.writes == loaded.writes && s.syncs == loaded.syncs);
+	// An important line brings everything before it along, in order.
+	log("FATAL example\n");
+	for (int i = 0; i < 100 && ring.Snapshot().synced != expected.size(); ++i) {
+		ring.Frame_Tick();
+		Sleep_Ms(10);
+	}
+	s = ring.Snapshot();
+	assert(s.synced == expected.size() && s.writes == loaded.writes + 1U);
+	// Standby asks for a write while frames still arrive.
+	log("before standby\n");
+	assert(ring.Request_Sync());
+	for (int i = 0; i < 100 && ring.Snapshot().synced != expected.size(); ++i) {
+		ring.Frame_Tick();
+		Sleep_Ms(10);
+	}
+	assert(ring.Snapshot().synced == expected.size());
+	// A hang writes the held lines without any help from the game thread.
+	ring.Frame_Tick();
+	log("last line before a hang\n");
+	for (int i = 0; i < 500 && ring.Snapshot().synced != expected.size(); ++i) Sleep_Ms(10);
+	assert(ring.Snapshot().synced == expected.size());
+	// An explicit flush never waits for the hold.
+	ring.Frame_Tick();
+	log("orderly exit\n");
+	const auto start = std::chrono::steady_clock::now();
+	ring.Flush();
+	assert(std::chrono::steady_clock::now() - start < std::chrono::milliseconds(400));
+	// Pressure drains the ring long before it can overflow.
+	const std::string block(1023U, 'x');
+	for (int i = 0; i < 400; ++i) {
+		ring.Frame_Tick();
+		log(block + "\n");
+		if (i % 8 == 7) Sleep_Ms(1);
+	}
+	ring.Flush();
+	assert(!ring.Dropped() && ring.Snapshot().synced == expected.size());
+	ring.Stop();
+	writer.join();
+	assert(sink.written == expected && sink.synced_bytes == expected.size());
+}
+
+void Test_Frame_Hold_Expires()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Configure(Write, Sync, &sink);
+	ring.Set_Frame_Hold(700U);
+	ring.Mark_Running();
+	std::thread writer([&]() { ring.Run(50U); });
+	std::string expected;
+	for (int frame = 0; frame < 150; ++frame) {
+		ring.Frame_Tick();
+		const std::string line = std::to_string(frame) + "\n";
+		assert(ring.Enqueue(line.data(), static_cast<unsigned>(line.size())));
+		expected += line;
+		Sleep_Ms(20);
+	}
+	// Three seconds with a 0.7 s hold.
+	const auto s = ring.Snapshot();
+	assert(s.syncs >= 2U && s.syncs <= 5U && s.enqueued - s.synced < s.enqueued / 2U);
+	ring.Flush();
+	ring.Stop();
+	writer.join();
+	assert(sink.written == expected);
+}
+
+void Test_Quiet_Storage_Flag()
+{
+	assert(Renegade_Quiet_Storage_Parse_Flag("RVQS1 1\n", 8U));
+	assert(!Renegade_Quiet_Storage_Parse_Flag("RVQS1 0\n", 8U));
+	// Only the exact enabling value delays a line. Everything else is prompt.
+	assert(!Renegade_Quiet_Storage_Parse_Flag("RVQS1 1", 7U));
+	assert(!Renegade_Quiet_Storage_Parse_Flag("RVQS1 1\r\n", 9U));
+	assert(!Renegade_Quiet_Storage_Parse_Flag("RVQS1 2\n", 8U));
+	assert(!Renegade_Quiet_Storage_Parse_Flag(NULL, 0U));
+	assert(!Renegade_Quiet_Storage_Read_Flag_File("/nonexistent/quiet-storage-v1.flag"));
+	// A package for players holds unless the file refuses it.
+	assert(Renegade_Quiet_Storage_Read_Flag_File("/nonexistent/quiet-storage-v1.flag", true));
+	const struct { const char *text; bool development, player; } files[] = {
+		{"RVQS1 1\n", true, true}, {"RVQS1 0\n", false, false}, {"RVQS1 0", false, true}, {"", false, true},
+	};
+	for (const auto &file : files) {
+		char path[] = "/tmp/renegade-quiet-XXXXXX";
+		const int handle = mkstemp(path);
+		assert(handle >= 0 && write(handle, file.text, strlen(file.text)) == ssize_t(strlen(file.text)));
+		close(handle);
+		assert(Renegade_Quiet_Storage_Read_Flag_File(path) == file.development);
+		assert(Renegade_Quiet_Storage_Read_Flag_File(path, true) == file.player);
+		remove(path);
+	}
+}
+
 } // namespace
 
 int main()
 {
+	Test_Quiet_Storage_Flag();
+	Test_Frame_Hold_Keeps_Play_Off_The_Card();
+	Test_Frame_Hold_Expires();
 	Test_Order_Completeness_And_Flush();
 	Test_Overflow_Never_Blocks_And_Is_Reported();
 	Test_Sync_Cadence_Is_Bounded();
@@ -291,6 +499,9 @@ int main()
 	Test_Intro_Hang_Between_Checkpoints();
 	Test_Checkpoint_Shortens_Pending_Batch();
 	Test_Session_Cap_Truncates_In_Order();
+	Test_Kept_Lines_Pass_The_Cap_From_Their_Own_Share();
+	Test_Kept_Lines_Leave_The_Reserve_Alone();
+	Test_Which_Lines_Are_Kept();
 	std::puts("Async runtime log ring host contract PASS");
 	return 0;
 }

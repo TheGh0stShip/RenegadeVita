@@ -19,6 +19,53 @@ was changed, and nothing was deployed. Inputs: `reports/campaign/MISSION_MEMORY_
 - Peak heap during an M02 load comes from decoded objects: W3D prototypes, pathfind, and static
   scene data. File I/O buffers are a small share.
 
+## Measured on 2026-12-24
+
+`MISSION_MEMORY_ESTIMATES.md` remains a ranking. These are figures from the logs of both consoles
+(dev420 to dev424) and from the desktop engine.
+
+**What the heap line means.** `arena` is what the C heap has claimed so far, not its limit. The limit is
+`_newlib_heap_size_user`, 201.3 MB. `free` is slack inside the claimed part. With 64.7 MB claimed and
+3.9 MB free, 136.7 MB can still be claimed.
+
+| Session | Heap in use, start to end of play (MB) | Claimed (MB) | Textures (MB) |
+|---|---|---:|---:|
+| M13, handheld and PSTV | 46 to 61 | 65 | 10.0 |
+| M01, first start | 82 to 93 | 94 | 22.4 |
+| M01, after restarts, dev420 to dev424 | 98 to 109 | 118 | 26.6 |
+| M02 after M01 in one process | 85 to 96 | 119 | 24.0 |
+
+The step after the first restart was the original `always.dep` list. The first start of a level leaves
+it out, a restart read all 1521 files. Further restarts add nothing lasting.
+
+Desktop engine, live bytes one second after a restart, without that list. Pointers are 8 bytes there. M01 and
+M02 agree with the console within 10 %, M13 is 25 % lower because the desktop prepares less ahead.
+
+| M13 | M01 | M02 | M03 | M04 | M05 | M06 | M07 | M08 | M09 | M10 | M11 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 45.6 | 90.9 | 98.6 | 97.7 | 68.5 | 90.0 | 64.6 | 87.0 | 75.1 | 67.5 | 101.1 | 98.3 |
+
+**Graphics memory after start, free of total (MB).**
+
+| Pool | Handheld | PSTV up to dev424 |
+|---|---:|---:|
+| Main memory | 87.5 of 125.8 | 6.8 of 11.5 |
+| CDRAM | 83.3 of 98.6 | 72.1 of 98.6 |
+| Physically contiguous | 27.3 of 27.3 | 4.9 of 27.3 |
+| All | 198.0 of 251.7 | 83.7 of 137.4 |
+
+The PSTV title runs without the 109 MiB of extended memory. Its installed `param.sfo` had
+`ATTRIBUTE2=0`, the package has 12. Replacing only that file changed nothing: main memory free before
+vitaGL starts stayed at 34,603,008 bytes, against 148,897,792 on the handheld. Whether a full install of
+the package brings it is not tested yet, so loading has to work with both sizes. The budget compares
+what is free with fixed floors and therefore adapts to either. The start line
+`[LIFECYCLE] MEMORY point=start` says which one a console has.
+
+The budget table and its order are in `port/platform/a39_memory_budget.h`. The runtime logs
+`[LIFECYCLE] MEMORY` at level start and every three minutes.
+
+The retained CPU copies of TGA textures counted in the estimates no longer exist: archive images are decoded again when needed.
+
 ## Load path on Vita (as executed)
 
 1. `a31_vita_runtime.cpp` (about line 5156) creates

@@ -89,6 +89,8 @@ struct RenegadeMilesRuntimeStats {
 	uint32_t last_image_bytes;
 	uint32_t last_image_read_us;
 	uint32_t last_source_prepare_us;
+	// Mixes in which an MPEG voice waited for its file to be read.
+	uint32_t mpeg_load_wait_buffers;
 };
 
 void Renegade_Miles_Reset_Runtime_Stats();
@@ -102,14 +104,22 @@ bool Renegade_Miles_Try_Runtime_Stats(RenegadeMilesRuntimeStats *stats);
 // budget and a free slot without evicting anything. Returns
 // RENEGADE_MILES_PREWARM_CACHED (newly retained), _PRESENT (already cached),
 // _FULL (would need eviction; caller should stop) or _SKIPPED (MPEG, too
-// large, or not decodable). *retained_bytes receives the retained size.
+// large, or not decodable). *retained_bytes receives the retained size. With the
+// file's name, a stream that opens that file later finds it without a read.
 enum {
 	RENEGADE_MILES_PREWARM_SKIPPED = 0,
 	RENEGADE_MILES_PREWARM_CACHED = 1,
 	RENEGADE_MILES_PREWARM_PRESENT = 2,
 	RENEGADE_MILES_PREWARM_FULL = 3
 };
-int Renegade_Miles_Prewarm_Pcm(const void *data, size_t bytes, size_t *retained_bytes);
+int Renegade_Miles_Prewarm_Pcm(const void *data, size_t bytes, size_t *retained_bytes, const char *name = nullptr);
+
+// Before a level prepares its sounds: forgets the decoded sounds that no voice
+// plays, and sets what the cache may hold from now on.
+void Renegade_Miles_Begin_Pcm_Cache(size_t budget_bytes);
+
+// While held, the output is silent and every sound stands where it is.
+void Renegade_Miles_Hold_Output(bool hold);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT || defined(RENEGADE_OPENING_STREAM_TEST)
 #define RENEGADE_OPENING_STREAM_ENABLED 1
 size_t Renegade_Miles_Prepare_Opening_Stream(const char *name);
@@ -135,3 +145,6 @@ struct RenegadeMilesAudioCostStats {
 void Renegade_Miles_Set_Audio_Cost_Mode(unsigned mode);
 unsigned Renegade_Miles_Get_Audio_Cost_Mode();
 void Renegade_Miles_Get_Audio_Cost_Stats(RenegadeMilesAudioCostStats *stats);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,73 @@
+# M09, derived from Mission09.cpp and the level's zones.
+# Doctor Mobius (object 2000010) follows the zones the player crosses. Lifts
+# start only while the player stands in the lift zone and Mobius has boarded.
+until-objective 901 limit=120 # briefing with Mobius
+goto 2000708 # corridor before the first lift
+goto 2000489 # first lift
+ride -154.4 limit=120
+goto 1200719 # exit of the first lift
+goto 2000543 # laboratory
+goto 2000612 # power suit scene
+until-objective 902 limit=60
+take 2005241 # first containment key
+take 1202456 limit=240 # second containment key
+goto 2000458 # containment door
+goto 2000037 # rotating door
+wait value=8
+goto 2000991
+goto 2000870
+goto 2000560
+goto 2000319
+goto 2001502
+goto 2000563
+goto 2000566
+goto 2001514
+goto 2000858
+goto 2000581 # second lift
+ride -103 limit=150
+goto 2000571
+goto 2002220
+goto 2000634
+goto 2000894
+goto 2002224
+goto 2000586 # third lift
+ride -85.3 limit=150
+goto 1200718
+goto 2002238
+goto 2000896
+goto 2000897
+goto 2000898
+goto 2002272
+goto 2005736
+goto 2000899
+goto 2002276
+goto 2002278
+goto 2000900
+goto 2005749
+goto 2000591 # fourth lift
+ride -22.7 limit=150
+# Mobius waits while an enemy stands beside him, and an enemy left far behind
+# never leaves. Bring him along floor by floor and clear the way around him.
+goto 1200717
+goto 2002745
+goto 2002742
+goto 2000903
+goto 2002749
+with 2000010 value=6 limit=120
+goto 2002750
+goto 2002751
+goto 2003034
+with 2000010 value=6 limit=120
+goto 2003035
+goto 2000958
+with 2000010 value=6 limit=120
+goto 2000959
+goto 2000614 # surface
+until-objective 903 limit=20
+goto 2003038
+with 2000010 value=6 limit=120
+goto 2000971
+with 2000010 value=6 limit=120
+goto 1202054 limit=300 # evacuation point
+at 108 371 -4 value=3 limit=60 # well inside: Mobius stops 5 m from the player and has to be in the zone too
+wait value=300 limit=310 # Mobius has to arrive as well

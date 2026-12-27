@@ -283,6 +283,8 @@ bool	SoldierObserverClass::Load (ChunkLoadClass &cload)
 
 	if ( CoverPosition ) {
 		REQUEST_POINTER_REMAP( (void **)&CoverPosition );
+		SaveLoadSystemClass::Expect_Pointer( (void **)&CoverPosition,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_COVER> );
 	}
 
 	return true;
@@ -990,7 +992,7 @@ void	SoldierObserverClass::Get_Information( StringClass & string )
 	string += "-----------\n";
 	temp.Format( "State: %s\n", SoldierAIStateNames[ State ] );
 	string += temp;
-	temp.Format( "Sub: %s\n", SubStateString );
+	temp.Format( "Sub: %s\n", (const char *)SubStateString );
 	string += temp;
 	if ( IsStationary ) {
 		string += "Stationary\n";

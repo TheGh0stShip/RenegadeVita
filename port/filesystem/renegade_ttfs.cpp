@@ -22,7 +22,7 @@ public:
         if (remaining < 2) return false;
         size_t length = size_t(data[0]) | (size_t(data[1]) << 8);
         data += 2; remaining -= 2;
-        if (length > remaining || length > 4096) return false;
+        if (remaining < length || length > 4096) return false;
         value.assign(reinterpret_cast<const char *>(data), length);
         data += length; remaining -= length;
         for (unsigned char c : value) if (c < 32 || c == 127) return false;
@@ -66,7 +66,7 @@ bool Parse(const void *data, size_t bytes, uint32_t expected_id,
     output = Manifest(); error.clear();
     auto fail = [&error](const char *why) { error = why; return false; };
     if (!data) return fail("no input buffer for the package manifest");
-    if (bytes > limits.manifest_bytes) return fail("manifest exceeds the package reader's byte limit");
+    if (limits.manifest_bytes < bytes) return fail("manifest exceeds the package reader's byte limit");
     Reader input(data, bytes), chunk(nullptr, 0);
     Manifest parsed;
     uint32_t count = 0;
@@ -100,3 +100,6 @@ bool Parse(const void *data, size_t bytes, uint32_t expected_id,
     return true;
 }
 }
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

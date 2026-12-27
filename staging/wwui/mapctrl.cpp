@@ -88,6 +88,9 @@ MapCtrlClass::MapCtrlClass (void)	:
 	CloudSize (0, 0),
 	OverlayOpacity (1.0F),
 	PulseDirection (-1.0F)
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	, KeyMarkerIndex (-1)
+#endif
 {
 	//
 	//	Configure the renderers
@@ -816,6 +819,42 @@ MapCtrlClass::On_Mouse_Move (const Vector2 &mouse_pos)
 }
 
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+////////////////////////////////////////////////////////////////
+//
+//	On_Key_Down
+//
+////////////////////////////////////////////////////////////////
+bool
+MapCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
+{
+	//
+	//	A controller has no pointer to drag the map or hover a marker with.
+	// Cross steps through the markers; the shoulders zoom.
+	//
+	switch (key_id)
+	{
+		case VK_RETURN:
+			if (MarkerList.Count () > 0) {
+				KeyMarkerIndex = (KeyMarkerIndex + 1) % MarkerList.Count ();
+				Center_View_About_Marker (KeyMarkerIndex);
+				ADVISE_NOTIFY (On_MapCtrl_Marker_Hilighted (this, Get_ID (), KeyMarkerIndex));
+			}
+			return true;
+
+		case VK_PRIOR:
+		case VK_NEXT:
+			Zoom = WWMath::Clamp (Zoom + (key_id == VK_NEXT ? 0.25F : -0.25F), 0.5F, 1.5F);
+			Clamp_Scroll_Pos ();
+			Set_Dirty ();
+			return true;
+	}
+
+	return false;
+}
+#endif
+
+
 ////////////////////////////////////////////////////////////////
 //
 //	On_Frame_Update
@@ -1135,7 +1174,7 @@ MapCtrlClass::Set_Cloud_Cell (int cell_x, int cell_y, bool is_visible)
 	//
 	int bit_offset	= (cell_y * CloudSize.I) + cell_x;
 	int index		= bit_offset / 32;
-	int bit			= (bit_offset - (index * 32)) + 1;
+	int bit			= ((bit_offset - (index * 32)) + 1) & 31;	// 32 is bit 0, on every processor
 
 	//
 	//	Set (or clear) the bit
@@ -1159,7 +1198,7 @@ void
 MapCtrlClass::Free_Cloud_Data (void)
 {
 	if (CloudVector != NULL) {
-		delete CloudVector;
+		delete [] CloudVector;
 		CloudVector = NULL;
 	}
 

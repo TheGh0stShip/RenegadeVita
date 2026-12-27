@@ -56,6 +56,8 @@
 #include "scripts.h"
 #include "pscene.h"
 #include "physcoltest.h"
+#include "hlod.h"
+#include <float.h>
 #include "chunkio.h"
 #include "weaponbag.h"
 #include "matinfo.h"
@@ -77,6 +79,11 @@
 #include "clientcontrol.h"
 #include "stealtheffect.h"
 #include "hud.h"
+#include "saveload.h"
+#include "soundscene.h"
+#include <algorithm>
+#include <map>
+#include <vector>
 
 
 const float STEALTH_FIRING_TIME = 5.0f;  // amount of time an object stays un-stealthed after firing
@@ -389,7 +396,8 @@ bool	SmartGameObj::Load( ChunkLoadClass &cload )
 				}
 
 				if ( old_controller_ptr ) {
-					SaveLoadSystemClass::Register_Pointer(old_controller_ptr, &Controller);
+					SaveLoadSystemClass::Register_Pointer(old_controller_ptr, &Controller,
+						SaveLoadSystemClass::KIND_CONTROLLER);
 				}
 
 				break;
@@ -421,6 +429,8 @@ bool	SmartGameObj::Load( ChunkLoadClass &cload )
 
 	if ( PlayerData != NULL ) {
 		REQUEST_POINTER_REMAP ((void **)&PlayerData);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&PlayerData,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_PLAYER_DATA> );
 	}
 
 	Set_Control_Owner( new_control_owner );	// Be sure soldier virtual function calls
@@ -868,6 +878,21 @@ bool	SmartGameObj::Is_Obj_Visible( PhysicalGameObj *obj )
 			CastResultStruct res;
 			LineSegClass ray( me, him );
 			PhysRayCollisionTestClass raytest(ray, &res, BULLET_COLLISION_GROUP);
+			/*
+			** Only a free way or the target itself count below. Once anything is hit before
+			** the ray can reach the target, neither is possible any more.
+			*/
+			if (g_renegade_ray_options & RAY_OPTION_SIGHT_ENDS) {
+				RenderObjClass * target = obj->Peek_Physical_Object()->Peek_Model();
+				Vector3 box_min(FLT_MAX,FLT_MAX,FLT_MAX);
+				Vector3 box_max(-FLT_MAX,-FLT_MAX,-FLT_MAX);
+				if (	target != NULL && target->Class_ID() == RenderObjClass::CLASSID_HLOD &&
+						((HLodClass *)target)->Add_Ray_Box(raytest.CollisionType,box_min,box_max) &&
+						box_min.X <= box_max.X	)
+				{
+					raytest.EnoughBelow = raytest.Entry_Fraction(box_min,box_max);
+				}
+			}
 { WWPROFILE( "Cast Ray" );
 			PhysicsSceneClass::Get_Instance()->Cast_Ray(raytest);
 }
@@ -943,6 +968,214 @@ void A35_Arm_Listener_Checkpoints(const char *script, const Vector3 &origin, flo
 				observer->Custom(unit, type, 0, nullptr);
 		}
 	}
+}
+
+/*
+** Save and load of the logical sounds still being delivered
+*/
+enum	{
+	CHUNKID_LOGICAL_LISTENERS			=	1223261100,
+	CHUNKID_LOGICAL_SOUND,
+
+	MICROCHUNKID_LOGICAL_TYPE			=	1,
+	MICROCHUNKID_LOGICAL_POSITION,
+	MICROCHUNKID_LOGICAL_RADIUS,
+	MICROCHUNKID_LOGICAL_CREATOR,
+	MICROCHUNKID_LOGICAL_WAITING,
+};
+
+struct	SavedLogicalSoundStruct {
+	uint32	Type = 0;
+	Vector3	Position{ 0, 0, 0 };
+	float		Radius = 0;
+	int		Creator = 0;
+	uint32	Waiting = 0;			// how many leading listeners are owed this sound
+};
+
+static	std::vector<int>								_LoadedListenerIDs;
+static	std::vector<SavedLogicalSoundStruct>	_LoadedLogicalSounds;
+
+class	LogicalSoundRestorerClass : public PostLoadableClass {
+public:
+	virtual void	On_Post_Load( void )				{ SmartGameObj::Restore_Logical_Sounds(); }
+	virtual void	On_Post_Load_Discarded( void )	{ _LoadedListenerIDs.clear(); _LoadedLogicalSounds.clear(); }
+};
+
+static	LogicalSoundRestorerClass	_LogicalSoundRestorer;
+
+extern	int	Create_Logical_Sound( GameObject * creator, int type, const Vector3 & position, float radius );
+
+// Post-load callbacks run last-registered first, so registering before the game
+// objects load means their listeners are back in the scene when this one runs.
+void	SmartGameObj::Prepare_Logical_Sound_Load( void )
+{
+	_LoadedListenerIDs.clear();
+	_LoadedLogicalSounds.clear();
+	SaveLoadSystemClass::Register_Post_Load_Callback( &_LogicalSoundRestorer );
+}
+
+// WWAudio serves the listener that has waited longest and stamps it as served.
+static void	Collect_Listening_Objects( std::vector<std::pair<uint32, SmartGameObj *> > & list,
+	LogicalListenerClass * (*get_listener)( SmartGameObj * ) )
+{
+	SLNode<SmartGameObj> * node;
+	for ( node = GameObjManager::Get_Smart_Game_Obj_List()->Head(); node != NULL; node = node->Next() ) {
+		LogicalListenerClass * listener = get_listener( node->Data() );
+		if ( listener != NULL && listener->Is_In_Scene() && !node->Data()->Is_Delete_Pending() ) {
+			list.push_back( std::make_pair( listener->Get_Timestamp(), node->Data() ) );
+		}
+	}
+	std::sort( list.begin(), list.end() );
+}
+
+bool	SmartGameObj::Save_Logical_Sounds( ChunkSaveClass & csave, uint32 chunk_id )
+{
+	WWAudioClass * audio = WWAudioClass::Get_Instance();
+	SoundSceneClass * scene = ( audio != NULL ) ? audio->Get_Sound_Scene() : NULL;
+	if ( scene == NULL || scene->Peek_Single_Shot_Logical_Sounds()->Is_Empty() ) {
+		return true;
+	}
+
+	std::vector<std::pair<uint32, SmartGameObj *> > listeners;
+	Collect_Listening_Objects( listeners, []( SmartGameObj * obj ) { return obj->Listener; } );
+
+	bool saved = csave.Begin_Chunk( chunk_id );
+
+	csave.Begin_Chunk( CHUNKID_LOGICAL_LISTENERS );
+	for ( size_t index = 0; index < listeners.size(); index++ ) {
+		int id = listeners[index].second->Get_ID();
+		csave.Write( &id, sizeof( id ) );
+	}
+	csave.End_Chunk();
+
+	MultiListIterator<LogicalSoundClass> sound_it( scene->Peek_Single_Shot_Logical_Sounds() );
+	for ( sound_it.First(); !sound_it.Is_Done(); sound_it.Next() ) {
+		LogicalSoundClass * sound = sound_it.Peek_Obj();
+
+		uint32 waiting = 0;
+		while ( waiting < listeners.size() && listeners[waiting].first <= sound->Get_Listener_Timestamp() ) {
+			waiting++;
+		}
+		if ( waiting == 0 ) {
+			continue;
+		}
+
+		uint32 type = sound->Get_Type_Mask();
+		Vector3 position = sound->Get_Position();
+		float radius = sound->Get_DropOff_Radius();
+		int creator_id = 0;
+		RefCountedGameObjReference * creator = (RefCountedGameObjReference *)sound->Peek_User_Obj();
+		if ( creator != NULL && creator->Get_Ptr() != NULL ) {
+			creator_id = creator->Get_Ptr()->Get_ID();
+		}
+
+		csave.Begin_Chunk( CHUNKID_LOGICAL_SOUND );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_LOGICAL_TYPE, type );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_LOGICAL_POSITION, position );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_LOGICAL_RADIUS, radius );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_LOGICAL_CREATOR, creator_id );
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_LOGICAL_WAITING, waiting );
+		csave.End_Chunk();
+	}
+
+	saved = csave.End_Chunk() && saved;
+	return saved && !csave.Has_Error();
+}
+
+bool	SmartGameObj::Load_Logical_Sounds( ChunkLoadClass & cload )
+{
+	while ( cload.Open_Chunk() ) {
+		switch( cload.Cur_Chunk_ID() ) {
+
+			case CHUNKID_LOGICAL_LISTENERS:
+			{
+				_LoadedListenerIDs.clear();
+				int id = 0;
+				for ( uint32 left = cload.Cur_Chunk_Length() / sizeof( id ); left > 0; left-- ) {
+					if ( cload.Read( &id, sizeof( id ) ) != sizeof( id ) ) break;
+					_LoadedListenerIDs.push_back( id );
+				}
+				break;
+			}
+
+			case CHUNKID_LOGICAL_SOUND:
+			{
+				SavedLogicalSoundStruct sound;
+				while ( cload.Open_Micro_Chunk() ) {
+					switch( cload.Cur_Micro_Chunk_ID() ) {
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_LOGICAL_TYPE, sound.Type );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_LOGICAL_POSITION, sound.Position );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_LOGICAL_RADIUS, sound.Radius );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_LOGICAL_CREATOR, sound.Creator );
+						READ_MICRO_CHUNK( cload, MICROCHUNKID_LOGICAL_WAITING, sound.Waiting );
+						default:
+							Debug_Say(( "Unhandled Micro Chunk:%d File:%s Line:%d\r\n",cload.Cur_Micro_Chunk_ID(),__FILE__,__LINE__ ));
+							break;
+					}
+					cload.Close_Micro_Chunk();
+				}
+				_LoadedLogicalSounds.push_back( sound );
+				break;
+			}
+
+			default:
+				Debug_Say(( "Unhandled Chunk:%d File:%s Line:%d\r\n",cload.Cur_Chunk_ID(),__FILE__,__LINE__ ));
+				break;
+		}
+		cload.Close_Chunk();
+	}
+	return !cload.Has_Error();
+}
+
+// Rejoin the listeners in their saved order, adding each sound right after the
+// last listener that was still owed it. Every later listener carries a newer
+// stamp, so nobody hears the sound twice and nobody owed it is left out.
+void	SmartGameObj::Restore_Logical_Sounds( void )
+{
+	if ( !_LoadedLogicalSounds.empty() ) {
+
+		std::vector<std::pair<uint32, SmartGameObj *> > present;
+		Collect_Listening_Objects( present, []( SmartGameObj * obj ) { return obj->Listener; } );
+
+		std::map<int, SmartGameObj *> by_id;
+		for ( size_t index = 0; index < present.size(); index++ ) {
+			by_id[ present[index].second->Get_ID() ] = present[index].second;
+		}
+
+		for ( size_t index = 0; index <= _LoadedListenerIDs.size(); index++ ) {
+			for ( size_t sound = 0; sound < _LoadedLogicalSounds.size(); sound++ ) {
+				const SavedLogicalSoundStruct & saved = _LoadedLogicalSounds[sound];
+				if ( saved.Waiting == index && index > 0 ) {
+					ScriptableGameObj * creator = ( saved.Creator != 0 ) ?
+						GameObjManager::Find_ScriptableGameObj( saved.Creator ) : NULL;
+					Create_Logical_Sound( creator, saved.Type, saved.Position, saved.Radius );
+				}
+			}
+			if ( index < _LoadedListenerIDs.size() ) {
+				std::map<int, SmartGameObj *>::iterator found = by_id.find( _LoadedListenerIDs[index] );
+				if ( found != by_id.end() ) {
+					found->second->Rejoin_Listener_Queue();
+					by_id.erase( found );
+				}
+			}
+		}
+
+		// Objects that were not listening when the game was saved
+		for ( size_t index = 0; index < present.size(); index++ ) {
+			if ( by_id.count( present[index].second->Get_ID() ) != 0 ) {
+				present[index].second->Rejoin_Listener_Queue();
+			}
+		}
+	}
+
+	_LoadedListenerIDs.clear();
+	_LoadedLogicalSounds.clear();
+}
+
+void	SmartGameObj::Rejoin_Listener_Queue( void )
+{
+	Listener->Remove_From_Scene();
+	Listener->Add_To_Scene();
 }
 
 void SmartGameObj::Register_Listener(void)

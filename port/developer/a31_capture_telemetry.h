@@ -264,6 +264,10 @@ struct A31CaptureBundleResult
 A31CaptureBundleResult A31_Write_Capture_Bundle(
 	const A31CaptureBundleInput &input);
 
+/* Writes one bottom-up RGBA picture as the bundle's 24-bit BMP. */
+bool A31_Write_Bmp(const char *path, const uint8_t *rgba_bottom_up,
+	uint32_t width, uint32_t height);
+
 /* Formats the exact annotation used in captured BMPs.  Keeping this bounded,
  * fixed-width interface lets host tests cover zero, ordinary, and UINT64_MAX
  * telemetry without depending on a framebuffer. */
@@ -295,3 +299,6 @@ private:
 	uint64_t StartFrame;
 	bool Active;
 };
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

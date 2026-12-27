@@ -53,6 +53,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "matrix3d.h"
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+#include "renegade_vita_kernels.h"
+#endif
 
 #include <math.h>
 #include <assert.h>
@@ -587,6 +590,13 @@ void Matrix3D::Copy_3x3_Matrix(float matrix[3][3])
 void Matrix3D::Multiply(const Matrix3D & A,const Matrix3D & B,Matrix3D * set_res)
 {
 	assert(set_res != NULL);
+
+#if defined(__ARM_NEON) || defined(RENEGADE_VITA_KERNELS_HOST_MODEL)
+	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_MATRIX)) {
+		Renegade_Kernel_Matrix3D_Multiply(&A[0][0],&B[0][0],&(*set_res)[0][0]);
+		return;
+	}
+#endif
 
 	Matrix3D tmp;
 	Matrix3D * Aptr;

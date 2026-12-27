@@ -763,10 +763,12 @@ SaveGameMenuClass::Check_HD_Space (void)
 	uint64_t diskspace = 0;
 	if (!Renegade_Get_User_Free_Space(diskspace)) {
 #if defined(RENEGADE_VITA_PORT)
-		Vita_Report_Manual_Save_Failure(
-			L"Available storage space could not be checked. Please try again.");
-#endif
+		// The console may not say how much is free. The save goes ahead: writing
+		// reports its own failure and leaves an earlier save as it was.
+		return true;
+#else
 		return false;
+#endif
 	}
 
 	//

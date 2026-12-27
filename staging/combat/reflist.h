@@ -109,6 +109,9 @@ class ReferencerClass : public PostLoadableClass {
 		bool	Save( ChunkSaveClass & csave );
 		bool	Load( ChunkLoadClass & cload );
 
+		// For the time after loading, before or after On_Post_Load has linked the target.
+		void	Replace_Loaded_Ptr( ScriptableGameObj * reference_target );
+
 		const ReferencerClass & operator = ( const ReferencerClass & src ) { operator = (src.Get_Ptr()); return *this; }
 		const ReferencerClass & operator = ( const ScriptableGameObj * reference_target );
 
@@ -194,7 +197,8 @@ bool	ReferenceableClass<T>::Load( ChunkLoadClass & cload )
 	if (!loaded) return false;
 
 	SaveLoadSystemClass::Register_Pointer(
-		reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this);
+		reinterpret_cast<void *>(static_cast<uintptr_t>(old_ptr_token)), this,
+		SaveLoadSystemClass::KIND_REFERENCEABLE);
 
 	return true;
 }

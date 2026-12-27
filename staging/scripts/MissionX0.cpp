@@ -2134,7 +2134,7 @@ DECLARE_SCRIPT ( MX0_A03_HUMVEE, "" ) // moves humvee
 		if ( action_id == 0 ) // humvee at end of first waypath. begin attacking buggie.
 		{
 			// Commands->Debug_Message( "***** DAK ***** finding Object Buggie.\n" );
-			Current_Target = Target_Id[target];
+			Current_Target = target < 3 ? Target_Id[target] : 0; // 0: none left
 			GameObject *target = Commands->Find_Object( Current_Target );
 
 			if ( target ) 
@@ -2148,7 +2148,7 @@ DECLARE_SCRIPT ( MX0_A03_HUMVEE, "" ) // moves humvee
 		if ( action_id == 1 ) // humvee done with target. attack next target
 		{
 			target = target + 1;
-			Current_Target = Target_Id[target];
+			Current_Target = target < 3 ? Target_Id[target] : 0; // 0: none left
 			GameObject *target = Commands->Find_Object( Current_Target );
 
 			if ( target )
@@ -2254,7 +2254,7 @@ DECLARE_SCRIPT ( MX0_A03_TANK, "" ) // moves tank
 	{
 		if ( type == 0 ) // attack Target_Id[target]
 		{
-			Current_Target = Target_Id[target];
+			Current_Target = target < 5 ? Target_Id[target] : 0; // 0: none left
 			GameObject *target = Commands->Find_Object ( Current_Target );
 			if ( target )
 			{

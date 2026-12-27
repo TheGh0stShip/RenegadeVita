@@ -1,0 +1,14 @@
+--- a/combat/combat.cpp
++++ b/combat/combat.cpp
+@@ -450,8 +450,9 @@
+ 		//
+ 		if ( _preload_assets ) {
+ 			INIT_STATUS("Preload assets");
+-			AssetDependencyManager::Load_Always_Assets();
+-			WWLOG_INTERMEDIATE("Preload always assets");
++			// The first start of a level leaves the 1521 models and animations of
++			// the always list to their first use. A restart comes through here and
++			// does the same, instead of reading them all again and keeping them.
+ 
+ 			CombatManager::Inc_Load_Progress();
+ 			VITA_LEVEL_LOAD_PRESENT("preload-always-assets-return", 4);

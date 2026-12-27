@@ -349,6 +349,9 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 					cload.Close_Micro_Chunk();
 				}
 
+				// In an unknown state Update_State never comes to an end.
+				if ((unsigned)State > STATE_END_SWITCH) loaded = false;
+
 				const WeaponDefinitionClass *definition = WeaponManager::Find_Weapon_Definition(def_id);
 				if (definition != NULL) {
 					Init(definition);
@@ -378,6 +381,8 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 
 	if (Model != NULL) {
 		REQUEST_REF_COUNTED_POINTER_REMAP ((RefCountClass **)&Model);
+		SaveLoadSystemClass::Expect_Pointer( (void **)&Model,
+			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
 	}
 
 	// Legacy
@@ -392,6 +397,11 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 void	WeaponClass::Set_Owner( ArmedGameObj *owner )
 {
 	Owner = owner;
+}
+
+void	WeaponClass::Restore_Owner( ArmedGameObj *owner )
+{
+	Owner.Replace_Loaded_Ptr( owner );
 }
 
 void	WeaponClass::Set_Target_Object( PhysicalGameObj * obj )
@@ -1037,6 +1047,7 @@ void	WeaponClass::Do_Firing_Effects( void )
 #if 01
 		// create muzzle flash
 		if ( Definition->MuzzleFlashPhysDefID != 0 ) {
+			WWPROFILE( "Muzzle Flash" );
 
 			DefinitionClass * def = DefinitionMgrClass::Find_Definition( Definition->MuzzleFlashPhysDefID );
 			if ( def != NULL ) {
@@ -1077,6 +1088,7 @@ void	WeaponClass::Do_Firing_Effects( void )
 	}
 
 	// Make the Gunshot sound
+	{ WWPROFILE( "Firing Sound" );
 
 	//
 	//	Determine which sound to play, the primary or secondary firing sound?
@@ -1201,6 +1213,7 @@ void	WeaponClass::Do_Firing_Effects( void )
 			FiringSound->Attach_To_Object( Model );
 			FiringSound->Add_To_Scene( true );
 		}
+	}
 	}
 
 	// (gth) Apply an Impulse to tanks when they fires a bullet
@@ -1514,7 +1527,9 @@ void	WeaponClass::Force_Reload( void )
 //	if ( Is_Reload_OK() && State != STATE_RELOAD ) {
 	if ( Is_Reload_OK() && State <= STATE_READY ) {
 		Set_State( STATE_RELOAD );
-		if ( Get_Owner() == COMBAT_STAR ) {
+		// The repair gun's reload takes no time and has no hand animation: the
+		// view would show the pistol's grip instead.
+		if ( Get_Owner() == COMBAT_STAR && StateTimer > 0 ) {
 			WeaponViewClass::Notify_Reload_Started(this);
 #if defined(RENEGADE_VITA_PORT) && !defined(RENEGADE_HOST_ABI_TEST)
 			A30_Vita_Log("A3.5 weapon reload: accepted weapon=%s clip/inventory=%d/%d timer=%.3f state=%d\n",

@@ -18,8 +18,10 @@
 #include "ffactory.h"
 #include "renegade_miles_runtime_stats.h"
 #include "renegade_miles_test.h"
+#include "a35_start_sounds.h"
 #include <algorithm>
 #include <vector>
+#include <string>
 #include <cstring>
 #include <atomic>
 #include <chrono>
@@ -550,23 +552,251 @@ inline int Run_Flush_Enqueue() {
 inline int Run() {
 	std::atomic<bool> entered{false};
 	std::atomic<unsigned> destroyed{0};
-	AIL_lock();
+	std::atomic<bool> locked{false};
 	WWAudioThreadsClass::Add_Delayed_Release_Object(new Object(&entered, destroyed), 0);
-	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-	while (!entered.load() && std::chrono::steady_clock::now() < deadline)
-		std::this_thread::sleep_for(std::chrono::milliseconds(1));
-	if (!entered.load()) {
+	// Another thread owns the audio lock while the destructor waits for it.
+	// Its enqueue must not wait for a list lock retained by that destructor.
+	std::thread holder([&] {
+		AIL_lock();
+		locked.store(true);
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		while (!entered.load() && std::chrono::steady_clock::now() < deadline)
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		if (entered.load()) {
+			std::fprintf(stderr, "audio_release_probe=destructor_entered\n");
+			WWAudioThreadsClass::Add_Delayed_Release_Object(new Object(nullptr, destroyed), 0);
+		}
 		AIL_unlock();
-		WWAudioThreadsClass::End_Delayed_Release_Thread();
-		return 2;
-	}
-	// The worker is inside destruction, waiting for our audio lock. Enqueue
-	// must not wait for a list lock retained by that destructor.
-	std::fprintf(stderr, "audio_release_probe=worker_destructor_entered\n");
-	WWAudioThreadsClass::Add_Delayed_Release_Object(new Object(nullptr, destroyed), 0);
-	AIL_unlock();
-	WWAudioThreadsClass::End_Delayed_Release_Thread();
+	});
+	while (!locked.load()) std::this_thread::yield();
+	WWAudioThreadsClass::Release_Expired_Objects();
+	holder.join();
+	WWAudioThreadsClass::Release_Expired_Objects();
 	std::printf("audio_release_probe=finished destroyed=%u\n", destroyed.load());
 	return destroyed.load() == 2 ? 0 : 1;
+}
+
+// What a finished sound holds (models, game object references) belongs to the
+// game thread: only its audio update may release it, and not before the delay.
+// Every way a sound can stay silent, and how long a listener that registered
+// for its end waits. -1: the end did not arrive within the limit.
+struct SilentSoundProbe {
+	enum Data { READABLE, ABSENT, UNREADABLE, UNDECODABLE, UNOPENABLE };
+	static constexpr int WAVE_MS = 200, SILENT_MS = 2000, LIMIT_MS = 2600;
+
+	struct ShortFile : RAMFileClass {
+		using RAMFileClass::RAMFileClass;
+		int Read(void *data, int bytes) override { return RAMFileClass::Read(data, bytes / 2); }
+	};
+	struct Files : FileFactoryClass {
+		std::vector<unsigned char> wave = Loop_Wave(), cut;
+		Data data = READABLE;
+		unsigned requests = 0;
+		Files() {
+			const unsigned bytes = 48000 / 1000 * WAVE_MS * 2;
+			wave.resize(44 + bytes, 1);
+			const unsigned riff = bytes + 36;
+			std::memcpy(wave.data() + 4, &riff, 4);
+			std::memcpy(wave.data() + 40, &bytes, 4);
+			cut.assign(wave.begin(), wave.begin() + wave.size() / 2);
+		}
+		FileClass *Get_File(const char *) override {
+			++requests;
+			if (data == ABSENT || (data == UNOPENABLE && requests > 1)) return nullptr;
+			if (data == UNREADABLE) return new ShortFile(wave.data(), int(wave.size()));
+			auto &bytes = data == UNDECODABLE ? cut : wave;
+			return new RAMFileClass(bytes.data(), int(bytes.size()));
+		}
+		void Return_File(FileClass *file) override { delete file; }
+	} files;
+	struct Ended : AudioCallbackClass {
+		unsigned count = 0;
+		void On_Sound_Ended(SoundSceneObjClass *) override { ++count; }
+	};
+	WWAudioClass audio{false};
+	unsigned failures = 0;
+
+	void Frames(int ms, const Ended *until = nullptr) {
+		const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+		while (std::chrono::steady_clock::now() < end && !(until && until->count)) {
+			audio.On_Frame_Update(16);
+			std::this_thread::sleep_for(std::chrono::milliseconds(2));
+		}
+	}
+	AudibleSoundClass *Start(Data data, bool spatial, float distance, Ended &ended, float priority = 0.5f) {
+		audio.Flush_Cache();
+		files.data = data;
+		files.requests = 0;
+		audio.Set_Max_2D_Sound_Buffer(data == UNOPENABLE ? 64 : 1 << 20);
+		AudibleSoundClass *sound = spatial ? audio.Create_3D_Sound("line.wav") : audio.Create_Sound_Effect("line.wav");
+		if (!sound) return nullptr;
+		sound->Set_Type(AudibleSoundClass::TYPE_SOUND_EFFECT);
+		sound->Set_Priority(priority);
+		sound->Set_Loop_Count(1);
+		sound->Set_DropOff_Radius(20.0f);
+		sound->Set_Position(Vector3(distance, 0.0f, 0.0f));
+		sound->Register_Callback(AudioCallbackClass::EVENT_SOUND_ENDED, &ended);
+		if (spatial) sound->Add_To_Scene(); else sound->Play();
+		return sound;
+	}
+	// expected: 0 no sound object, -1 no end, otherwise the playing time.
+	void Case(const char *name, Data data, bool spatial, int expected, float distance = 0.0f, int paused = 0) {
+		Ended ended;
+		const auto begin = std::chrono::steady_clock::now();
+		AudibleSoundClass *sound = Start(data, spatial, distance, ended);
+		if (paused && sound) {
+			Frames(WAVE_MS / 4);
+			audio.Set_Active_Sound_Page(WWAudioClass::PAGE_SECONDARY);
+			Frames(paused);
+			if (ended.count) ended.count = 100;
+			audio.Set_Active_Sound_Page(WWAudioClass::PAGE_PRIMARY);
+		}
+		if (sound) Frames(LIMIT_MS, &ended);
+		const int waited = int(std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now() - begin).count());
+		const int result = !sound ? 0 : ended.count ? waited : -1;
+		const bool ok = expected > 0 ? ended.count == 1 && result >= expected && result < expected + 400 : result == expected;
+		std::printf("sound_end case=%s result=%s ends=%u\n", name, result == 0 ? "no_object" : result < 0 ? "never" :
+			waited < expected ? "early" : waited < expected + 400 ? "on_time" : "late", ended.count);
+		failures += !ok;
+		if (sound) {
+			sound->Register_Callback(AudioCallbackClass::EVENT_NONE, nullptr);
+			sound->Stop();
+			sound->Remove_From_Scene();
+			sound->Release_Ref();
+		}
+		Frames(20);
+	}
+	int Run() {
+		audio.Initialize();
+		audio.Set_File_Factory(&files, true);
+		for (const bool spatial : {false, true}) {
+			Case(spatial ? "readable_3d" : "readable_2d", READABLE, spatial, WAVE_MS);
+			Case(spatial ? "undecodable_3d" : "undecodable_2d", UNDECODABLE, spatial, WAVE_MS);
+			Case(spatial ? "unreadable_3d" : "unreadable_2d", UNREADABLE, spatial, SILENT_MS);
+			Case(spatial ? "unopenable_3d" : "unopenable_2d", UNOPENABLE, spatial, WAVE_MS);
+			// Retail: a preset whose file was never shipped plays nothing and
+			// has no end. Ambience with such a preset stays silent for good.
+			Case(spatial ? "absent_3d" : "absent_2d", ABSENT, spatial, spatial ? -1 : 0);
+		}
+		Case("out_of_range", READABLE, true, WAVE_MS, 500.0f);
+		Case("menu_open", READABLE, false, WAVE_MS + 400, 0.0f, 400);
+		audio.Allow_Sound_Effects(false);
+		Case("effects_off", READABLE, false, WAVE_MS);
+		audio.Allow_Sound_Effects(true);
+
+		std::vector<AudibleSoundClass *> louder;
+		Ended ignored;
+		for (int i = 0; i < 2 * DEF_2D_SAMPLE_COUNT; ++i) {
+			auto *sound = Start(READABLE, false, 0.0f, ignored, 1.0f);
+			sound->Set_Loop_Count(INFINITE_LOOPS);
+			louder.push_back(sound);
+		}
+		Case("no_free_voice", READABLE, false, WAVE_MS);
+		for (auto *sound : louder) {
+			sound->Register_Callback(AudioCallbackClass::EVENT_NONE, nullptr);
+			sound->Stop();
+			sound->Release_Ref();
+		}
+		Frames(20);
+		audio.Set_File_Factory(nullptr);
+		std::printf("sound_end=finished failures=%u\n", failures);
+		return failures ? 1 : 0;
+	}
+};
+
+inline int Run_Sound_Ends() { SilentSoundProbe probe; return probe.Run(); }
+
+// The first update of a level starts the ambience around the player and
+// releases what the level before left. The loading screen does both earlier.
+inline int Run_Start_Sounds() {
+	struct Files : FileFactoryClass {
+		FileClass *Get_File(const char *name) override {
+			auto wave = Loop_Wave();
+			wave[44] = static_cast<unsigned char>(name[4]);
+			held.push_back(std::move(wave));
+			return new RAMFileClass(held.back().data(), int(held.back().size()));
+		}
+		void Return_File(FileClass *file) override { delete file; }
+		std::vector<std::vector<unsigned char>> held;
+	} files;
+	files.held.reserve(16);
+	const auto decodes = [] {
+		RenegadeMilesRuntimeStats stats = {};
+		Renegade_Miles_Get_Runtime_Stats(&stats);
+		return stats.pcm_decodes;
+	};
+	unsigned in_update[2] = {}, released_early[2] = {};
+	for (const bool prepare : {false, true}) {
+		WWAudioClass audio(false);
+		audio.Initialize();
+		audio.Set_File_Factory(&files);
+		unsigned released = 0;
+		struct Old : RefCountClass {
+			unsigned &count;
+			explicit Old(unsigned &c) : count(c) {}
+			~Old() override { ++count; }
+		};
+		WWAudioThreadsClass::Add_Delayed_Release_Object(new Old(released), 0);
+		// While a level loads, the listener is not at the player yet.
+		audio.Get_Sound_Scene()->Set_Listener_Position(Vector3(-900.0f, 0.0f, 0.0f));
+		// Near placed, near moving, the same file again, and one out of reach.
+		const char *names[] = {"amb_1.wav", "amb_2.wav", "amb_1.wav", "amb_3.wav"};
+		std::vector<Sound3DClass *> placed;
+		for (int i = 0; i < 4; ++i) {
+			std::string name = names[i];
+			name[4] = static_cast<char>(name[4] + (prepare ? 4 : 0));
+			auto *sound = audio.Create_3D_Sound(name.c_str());
+			if (!sound) return 2;
+			sound->Set_Type(AudibleSoundClass::TYPE_SOUND_EFFECT);
+			sound->Set_Loop_Count(INFINITE_LOOPS);
+			sound->Set_DropOff_Radius(30.0f);
+			sound->Make_Static(i != 1);
+			sound->Set_Position(Vector3(i == 3 ? 300.0f : 5.0f * i, 0.0f, 0.0f));
+			sound->Add_To_Scene(true);
+			placed.push_back(sound);
+		}
+		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		A35StartSounds sounds;
+		if (prepare) {
+			A35_Release_Previous_Level_Sounds();
+			sounds = A35_Prepare_Start_Sounds(Vector3(0.0f, 0.0f, 0.0f));
+		}
+		released_early[prepare] = released;
+		audio.Get_Sound_Scene()->Set_Listener_Position(Vector3(0.0f, 0.0f, 0.0f));
+		const unsigned before = decodes();
+		audio.On_Frame_Update(16);
+		in_update[prepare] = decodes() - before;
+		std::printf("start_sounds prepared=%d audible=%u decoded=%u left=%u decodes_in_update=%u released_before_update=%u released=%u\n",
+			prepare, sounds.audible, sounds.decoded, sounds.left, in_update[prepare], released_early[prepare], released);
+		for (auto *sound : placed) { sound->Stop(); sound->Remove_From_Scene(); sound->Release_Ref(); }
+		audio.On_Frame_Update(16);
+		audio.Set_File_Factory(nullptr);
+	}
+	return in_update[0] == 2 && in_update[1] == 0 && !released_early[0] && released_early[1] == 1 ? 0 : 1;
+}
+
+inline int Run_Release_Owner() {
+	struct Held : RefCountClass {
+		std::atomic<unsigned> &here, &elsewhere;
+		const std::thread::id game = std::this_thread::get_id();
+		Held(std::atomic<unsigned> &a, std::atomic<unsigned> &b) : here(a), elsewhere(b) {}
+		~Held() override { ++(std::this_thread::get_id() == game ? here : elsewhere); }
+	};
+	std::atomic<unsigned> here{0}, elsewhere{0};
+	WWAudioClass audio(false);
+	audio.Initialize();
+	Held *expired = new Held(here, elsewhere), *waiting = new Held(here, elsewhere);
+	std::thread([&] { WWAudioThreadsClass::Add_Delayed_Release_Object(expired, 0); }).join();
+	WWAudioThreadsClass::Add_Delayed_Release_Object(waiting, 60000);
+	// Longer than the longest interval of a releasing thread.
+	std::this_thread::sleep_for(std::chrono::milliseconds(3500));
+	const unsigned before = here.load() + elsewhere.load();
+	audio.On_Frame_Update(16);
+	const unsigned after = here.load();
+	WWAudioThreadsClass::End_Delayed_Release_Thread();
+	std::printf("audio_release_owner=finished before_update=%u after_update=%u at_end=%u other_thread=%u\n",
+		before, after, here.load(), elsewhere.load());
+	return before == 0 && after == 1 && here.load() == 2 && elsewhere.load() == 0 ? 0 : 1;
 }
 }

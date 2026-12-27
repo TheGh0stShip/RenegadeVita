@@ -33,6 +33,15 @@ private:
 	uint32_t previous_page = 0U;
 };
 
+// Select with a D-pad direction opens an EVA page of a mission: up the map,
+// down the objectives, never both. Multiplayer uses these buttons otherwise.
+struct EvaPageChord { bool map, objectives; };
+inline EvaPageChord Eva_Page_Chord(bool campaign_gameplay, bool select, bool up, bool down)
+{
+	const bool page = campaign_gameplay && select;
+	return {page && up, page && down && !up};
+}
+
 // Select is a gameplay tap as well as a modifier. Emit its action on release
 // only when no chord consumed the press, and require release after focus loss.
 class SelectTap
@@ -381,3 +390,6 @@ inline int32_t To_Camera_Mouse_Delta(float normalized, float frame_seconds,
 // active and never from the host ABI contract tests.
 bool A31_Interactive_Sample_Crouch_Player_Context(
 	RenegadeVitaInput::CrouchPlayerContext &context);
+
+// Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.
+// GNU GPL version 3 with EA's additional terms, see LICENSE-NOTICE.md. https://github.com/TheGh0stShip/RenegadeVita

@@ -1,0 +1,12 @@
+--- a/inputctrl.h
++++ b/inputctrl.h
+@@ -74,6 +74,9 @@
+ 	//	RTTI
+ 	//
+ 	InputCtrlClass *	As_InputCtrlClass (void)	{ return this; }
++
++	// The next button is bound to this row, also when a pointer is in use.
++	bool					Is_Waiting_For_Key (void) const	{ return IsWaitingForKey; }
+ #endif
+ 
+ 	////////////////////////////////////////////////////////////////

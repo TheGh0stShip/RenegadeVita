@@ -298,6 +298,10 @@ bool	GameObjManager::Load( ChunkLoadClass &cload )
 		SmartGameObj::Set_Global_Sight_Range_Scale(sight_scale);
 		Debug_Say(( "NetworkObjectMgrClass::Set_New_Dynamic_ID to %d\n", next_id ));
 	}
+	// A damaged record can leave an object without its definition.
+	for (SLNode<BaseGameObj> *node = GameObjList.Head(); node != NULL; node = node->Next()) {
+		if (!node->Data()->Has_Definition()) loaded = false;
+	}
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 	Vita_Log_GameObj_Load_Summary("GameObjManager::Load");
 #endif
@@ -466,6 +470,11 @@ int	GameObjManager::Post_Think()
 	const unsigned vita_sample_offset = vita_sample_phase++ & 15U;
 #endif
 	for (	objnode = GameObjList.Head(); objnode; objnode = objnode->Next()) {
+
+		// Sounds also end for frozen and hibernating objects
+		if ( objnode->Data()->As_ScriptableGameObj() != NULL ) {
+			objnode->Data()->As_ScriptableGameObj()->Update_Sound_Ended_Timers();
+		}
 
 		// Don't post_think when cinematic frozen
 		if ( Is_Cinematic_Freeze_Active() && objnode->Data()->Is_Cinematic_Freeze_Enabled() ) {

@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 426,
+  "modules": 428,
   "lanes": {
-   "pure": 191,
+   "pure": 192,
    "retail": 9,
    "artifact": 8,
    "compiled": 74,
-   "sanitizer": 144,
+   "sanitizer": 145,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 420
+   "unittest": 422
   },
   "tags": {
-   "compiles-host-c++": 218,
+   "compiles-host-c++": 219,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 64,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 191,
+   "pure-python": 192,
    "runs-build-script": 2,
-   "sanitizer": 144,
+   "sanitizer": 145,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -825,6 +825,16 @@
     "compiler: /usr/local/vitasdk/bin/arm-vita-eabi-g++, g++",
     "-fsanitize always on"
    ]
+  },
+  "tools/test_check_tutorial_pilot.py": {
+   "module": "tools.test_check_tutorial_pilot",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
   },
   "tools/test_chunk_peek_speculative.py": {
    "module": "tools.test_chunk_peek_speculative",
@@ -1717,6 +1727,20 @@
    ],
    "reasons": [
     "compiler: c++"
+   ]
+  },
+  "tools/test_ladder_zone_size.py": {
+   "module": "tools.test_ladder_zone_size",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_level_first_use.py": {

@@ -81,7 +81,7 @@ goto 400005 value=15 # Logan at the refinery
 exit
 goto 400005 value=2
 # Tiberium Refinery and Power Plant
-at 21.8 33 0 value=2
+at 20 31 0 value=2 # stay beside Logan for the one-shot refinery introduction
 at 19.2 29 0 value=1 # the door of the refinery looks north
 jump 19.2 26.8 0 value=0.6 limit=20
 wait value=1

@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev443 · December 28, 2026
+
+The pilot now completes the selected lessons without the 50 ms detour.
+The full tutorial still needs physical checks of ladder movement, audio,
+controls and the ending. Stationary M08 restarts stabilize, but the three
+moving handheld runs lose more free video memory. Repeat travel and
+restart on the same build before diagnosing a leak.
+
 ## Dev442 · December 28, 2026
 
 The 50 ms host pilot repeated Sydney's lesson before completing M00.

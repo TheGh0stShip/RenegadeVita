@@ -1,5 +1,57 @@
 # Mission 08 readiness
 
+## Dev442 PSTV death restarts · December 28, 2026
+
+Load Game opened the same byte-verified dev433 autosave as the dev440
+series below. The player stayed at spawn. Each of four deaths opened the
+original dialog. Cross selected Restart, the map reloaded and control
+returned in the same process. The default restart report passed on the
+whole session. No assist or development checkpoint was enabled.
+
+| Start | Reload frame | Preparation (µs) | Heap claimed (B) | Live heap (B) | Free VRAM (B) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Load Game | — | 19,800,329 | 103,731,200 | 103,602,872 | 11,436,208 |
+| Restart 1 | 1,649 | 18,239,237 | 111,833,088 | 103,375,096 | 11,202,672 |
+| Restart 2 | 3,209 | 18,026,393 | 114,966,528 | 100,043,040 | 11,197,200 |
+| Restart 3 | 4,824 | 17,173,909 | 114,966,528 | 100,342,944 | 11,197,200 |
+| Restart 4 | 6,528 | 17,067,754 | 114,966,528 | 100,341,960 | 11,197,200 |
+
+Free VRAM fell 239,008 bytes overall and texture bytes rose 238,920.
+Free VRAM and claimed heap were flat over the last three starts.
+EVA exit and Quit completed cleanly with zero recovered load failures.
+The test slot was removed. Two saves, three configurations and the
+executable matched their backups. The private session log SHA-256 was
+`1cdd031b3ce3e9902a5d1dc6424c42c47b899e3cb4ec5125357f7e4efe6fafcd`.
+The different build, device, starting source and movement prevent a
+direct comparison with the moving handheld runs.
+
+## Handheld death restarts · dev433 archive reviewed December 28, 2026
+
+Four runs used the same executable and settings and started directly
+from `M08.mix`. All began with 11,763,648 bytes of free VRAM. The
+stationary run used the original death dialog. Three moving runs used
+the unassisted development pilot. These are separate from loading a save.
+
+| Route | Paired restarts | Free VRAM after first restart (B) | Change (B) | Runtime log SHA-256 prefix |
+| --- | ---: | ---: | ---: | --- |
+| Stationary, dialog | 8 | 11,348,800 | −414,848 | `c73ea32c55999a0d` |
+| Moving, periodic stills | 1 | 9,134,000 | −2,629,648 | `30dea4479b07106d` |
+| Moving, two deaths | 1 | 9,762,176 | −2,001,472 | `ab329ec50e08d0ea` |
+| Moving, later blocked at goal 7 | 1 | 9,248,800 | −2,514,848 | `3336ad1f750775a5` |
+
+All four private logs matched their receipts. The stationary run pairs
+eight dialog entries, resumes and original reload returns with eight
+complete preparations. Free VRAM was identical at all eight restarts.
+Five more samples after the log cap lack preparation records. The moving
+two-death trace has a later sample of 9,199,600 bytes with the same
+limitation. Only the portions before lines 19,678 and 17,706 respectively
+pass the strict restart check. The other two logs pass intact.
+
+Moving through the level changed the amount of memory still available
+at the next start. The traces do not distinguish retained level resources
+from a leak. Measure repeated travel through the same area and a stationary
+control on a single build before changing resource ownership.
+
 ## Dev440 PSTV save reloads · December 28, 2026
 
 One launch loaded a copy of the dev433 handheld autosave and reloaded

@@ -116,6 +116,10 @@ UnitCoordinationZoneMgr::Detect_Ladder_Zones (void)
 		//
 		AABoxClass new_zone;
 		new_zone.Center.Set (transition->Get_Ending_TM ().Get_Translation ());
+#if defined(RENEGADE_VITA_PORT)
+		// Add_Box expands a point at the ladder exit to include the trigger.
+		new_zone.Extent.Set (0, 0, 0);
+#endif
 		new_zone.Add_Box (zone_box_as_aabox);
 
 		//

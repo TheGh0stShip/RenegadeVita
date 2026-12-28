@@ -1,5 +1,29 @@
 # Live engineering progress
 
+## Dev443 and the M08 comparison · December 28, 2026
+
+PSTV loaded tutorial checkpoint 4 through Load Game. Control returned
+and objective 6 became pending at frame 2,556. EVA and Quit completed
+after 4,154 frames. The test slot was removed and two saves and three
+configurations were unchanged. Full completion and ladder play remain open.
+
+Dev443 initializes the extent at each ladder exit before combining it
+with the entrance. The test failed on the original code. The log now
+keeps reload decisions with the memory samples after the ordinary cap.
+
+All 174 focused tests passed. The host tutorial pilot completed 112
+goals in four unassisted runs with the health lesson once and the
+refinery introduction present. Four archived saves also finished.
+The [review](campaign/CLAUDE_INTEGRATION_REVIEW.md) distinguishes these
+from the two assisted runs. All 711 ARM steps and 18 checksums passed.
+Vita3K verified the installation without launch. The canonical build
+reused the retained dev318 integrated host log.
+
+On dev442 PSTV, four stationary M08 death restarts returned control.
+Free VRAM was stable at the last three starts. Eight earlier stationary
+handheld restarts also stabilized. The [three moving runs](campaign/M08_READINESS.md)
+showed larger first-restart reductions and need a matched repeat.
+
 ## Diagnostic follow-up · December 28, 2026
 
 Submission 184 fixed the development benchmark's late-wakeup failure.

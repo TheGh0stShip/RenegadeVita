@@ -1,4 +1,28 @@
 {
+  "dev443_20261228": {
+    "candidate": "A3.5-dev443",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "patches": 826,
+    "focused_tests": {"passed": 174, "skipped": 0, "private_save_samples": 16},
+    "host_tutorial": "Four fresh unassisted runs with 112 ordered goals and four unassisted checkpoint finishes. Two assisted wins had 265 and 175 restorations respectively.",
+    "host_campaign": "Assisted M02 cinematic cold recovery through 600 M03 frames at 33 and 50 ms.",
+    "ladder_bounds": "Seeded extent reproduced the original fault. The fixed endpoint union passed bounds and membership checks under ASan and UBSan.",
+    "pstv": "Normal Load Game restored tutorial checkpoint 4. Control returned and objective 6 became pending at frame 2556. Clean EVA exit and Quit after 4154 frames. Test slot removed, two saves and three configurations unchanged. Dev443 installed and idle.",
+    "pstv_log_sha256": "eaac8b69eedcdc8b088973ec339190a039df14d1cd824e9773e83f8e8d234467",
+    "sha256": {
+      "host": "4aeddb5daafc713a2d79318243d36b527522f6e10dbf83c1654aaa2c5a15e0ea",
+      "host_route": "e1e6a337b15bf04f9e89dce7a0391ab5c23890a920cc9498a70099141be81834",
+      "vpk": "97a52c61df4317b1da5f1633e85e94b2a500bb338e123e1a031ba7e9be60ce21",
+      "elf": "692c85dc3d781d2023c5e9f6bcae0630e07686187a7231813db41f7a240256ac",
+      "eboot.bin": "fc16263d4c1494794cd355e461a36aeb290de7f4ff86173b7d778fd7b85b3995"
+    }
+  },
   "dev442_20261228": {
     "candidate": "A3.5-dev442",
     "development_checkpoint": false,
@@ -15,6 +39,13 @@
     "pending_quicksave": "Menu refused the writing slot before inspection and accepted the other. Device notice unverified.",
     "pstv": "M02 normal Load Game from host cinematic save. First frame 30869 ms, control returned at frame 1546, seven objectives at 1579. EVA exit and clean Quit after 2304 frames. Two saves and three configurations unchanged. Test slot removed, dev442 installed and idle.",
     "pstv_log_sha256": "3545d29d71bfd928c8360c791e96c0865e8618caec9aa785f20e21f2b57ca439",
+    "pstv_m08": {
+      "death_dialog_restarts": 4,
+      "stationary": true,
+      "level_start_vram_free_bytes": [11436208, 11202672, 11197200, 11197200, 11197200],
+      "exit": "Clean EVA and Quit. Test slot removed, two saves, three configurations and executable unchanged.",
+      "log_sha256": "1cdd031b3ce3e9902a5d1dc6424c42c47b899e3cb4ec5125357f7e4efe6fafcd"
+    },
     "sha256": {
       "host": "6d76f971ac9635dd86064113b6a6e44e5209c959ecba6501d5ed8ba57e3d1484",
       "vpk": "ff32b19057b80746b6afba16a0968cd46263508c486e6cb0910ec1e300b9db5d",

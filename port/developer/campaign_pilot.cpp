@@ -1921,8 +1921,10 @@ bool Pilot::Collect()
 {
 	const char *verb = Out_Of_Goals() ? "" : Goals[Current].verb;
 	if (Fighting) Pickup_Time += Step;	// not walking towards it
+	// Finish a directed jump before steering toward an optional pickup.
 	if (Fighting || Ride || On_Tiberium() || Path_Action != PathClass::ACTION_NONE || Star->Is_On_Ladder() ||
-		!strcmp(verb, "ride") || !strcmp(verb, "board") || !strcmp(verb, "escort") || !strcmp(verb, "with") || Now - Target_Seen < 1) return false;
+		!strcmp(verb, "jump") || !strcmp(verb, "ride") || !strcmp(verb, "board") ||
+		!strcmp(verb, "escort") || !strcmp(verb, "with") || Now - Target_Seen < 1) return false;
 	ScriptableGameObj *object = Pickup_ID ? GameObjManager::Find_ScriptableGameObj(Pickup_ID) : NULL;
 	if (Pickup_ID && !object) {
 		Log("pickup_taken id=%d", Pickup_ID);

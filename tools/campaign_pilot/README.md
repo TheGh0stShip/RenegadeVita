@@ -43,12 +43,28 @@ python3 tools/run_campaign_pilot.py M00 \
   --step 16 --step 33 --step 50 --seconds 3100 --restarts 0
 ```
 
-Check for `class=UNASSISTED`, objective 6 moving from status 3 to 0 to 1,
-and the engine reporting `campaign_pilot_mission_won=true`. Inspect lift
-movements and lesson messages too. Lift steering may count a reached
-`at` or `jump` point immediately before a `ride` on the correct floor.
-The [dev442 results](../../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md)
-include a win with an extra lift round trip and a repeated lesson.
+Pass the three printed log paths to the English tutorial check.
+
+```bash
+python3 tools/check_tutorial_pilot.py path/to/16/run.log path/to/33/run.log path/to/50/run.log
+```
+
+It checks a single unassisted route per file, the order of the goals,
+six lift movements, one health lesson, selected introduction messages,
+objective 6 moving from status 3 to 0 to 1, zero deaths and the engine
+result. The jump, barracks and refinery triggers remove themselves. A
+missing target is accepted only after its lesson message. The text checks
+require English output. Keep the run command with each log. The log
+omits route tolerances and the variable timing sequence, so this check
+cannot verify those settings or distinguish duplicate input files.
+Checkpoint fragments and assisted runs have separate evidence. A pass
+cannot establish that all speech played.
+
+For the [dev443 timing variation](../../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md),
+replace the three step options with
+`--step 33 --steps 16,33,50,33,66,25,41,33 --random-start 11`.
+Lift steering can count a reached `at` or `jump` point immediately before
+a `ride` on the correct floor. Directed jumps defer optional pickups.
 
 ## Soldiers who slide
 

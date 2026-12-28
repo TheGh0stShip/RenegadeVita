@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev442",
+  "milestone": "A3.5-dev443",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 825,
-  "mechanically_patched_upstream_files": 1028,
+  "patch_count": 826,
+  "mechanically_patched_upstream_files": 1029,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1489,6 +1489,7 @@
     "patch-target/combat-a47-fight-scopes.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a47-fight-scopes.patch/combat/scripts.cpp",
     "patch-target/combat-a47-fight-scopes.patch/combat/weapons.cpp",
+    "patch-target/combat-a47-ladder-zone-size.patch/combat/unitcoordinationzonemgr.cpp",
     "patch-target/combat-a47-text-file-read-ahead.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/combat/WeatherMgr.cpp",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/ww3d2/coltest.h",
@@ -10177,6 +10178,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-ladder-zone-size.patch",
+      "stage_directory": "",
+      "sha256": "d0b531d69cbb5057164d655b0662fc2acc29bfeb7b7aa043935cfc51454f4829",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/unitcoordinationzonemgr.cpp"
       ]
     }
   ],

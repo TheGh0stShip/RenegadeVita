@@ -12,9 +12,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered all four archived tutorial checkpoints. Three fresh host pilot runs also completed without assistance. | Check the repeated Sydney lesson at 50 ms and observe the final objective and end sequence on a player build. |
+| [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered four archived tutorial checkpoints on the host. Four fresh host runs completed 112 goals without assistance. PSTV dev443 resumed the fourth save and activated the final objective. | Verify ladder movement, player controls, spoken lessons and the full ending on hardware. |
 | [M02](M02_READINESS.md) restored the same cinematic save on dev442 PSTV through Load Game and dev441 handheld through a diagnostic checkpoint. Two assisted host routes continued into M03. | Traverse the scientist sequence normally and verify player-controlled transition, camera and audio. |
-| [M08](M08_READINESS.md) reloaded the same save four times after the first load on PSTV dev440. | Measure the original handheld death-restart sequence. Only the ordinary reloads showed stable free VRAM. |
+| [M08](M08_READINESS.md) completed four death restarts on PSTV dev442. The eight confirmed stationary handheld restarts on dev433 also stabilized. | Repeat the moving route on one build. Three moving traces lost at least 2 MB of free VRAM after the first restart. |
 | The pending quicksave guard passed real writer tests including a held write, timeout, release and alternative slot. | Visually verify the notice and recovery on slow media. |
 
 No single build has passed the campaign from a fresh profile through

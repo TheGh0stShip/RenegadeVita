@@ -4,9 +4,10 @@
 
 Keep the imported development baseline and the newer main changes.
 Use the campaign pilot for both unassisted runs and clearly labelled
-assisted checks. The latest integration carries forward the tutorial
-objective fix from 183, save compatibility from 189 and a Load Game
-guard from 195. The pilot remains outside the player configuration.
+assisted checks. The integration carries forward the tutorial objective
+fix from 183, the benchmark fix from 184, save compatibility from 189,
+a Load Game guard from 195 and the ladder bounds correction from 201.
+The pilot remains outside the player configuration.
 Beta acceptance remains open for a continuous campaign, player controls,
 visuals, audio, recovery and lifecycle on an identified player build.
 
@@ -62,10 +63,92 @@ The dev433 M08 unassisted pilot stalled at goal 7 of 35 near
 This is a reproducible automation lead. It does not by itself establish a
 level collision defect or a human player's inability to proceed.
 
+The [M08 restart audit](M08_READINESS.md) also recovered a stationary
+comparison. Free VRAM stabilized across eight attributed death restarts.
+Three separate moving runs lost between 2,001,472 and 2,629,648 bytes
+at their first restart. Keep the moving route open for repeat testing.
+
 Four dev433 M02 runs contain 16 successful alternating A/B quicksave writes.
 Durations ranged from 187.124 to 221.160 ms, median 215.655 ms.
 Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie.
+
+## Dev443 integration checks
+
+Submission 201 found that the original ladder coordination box had a
+center but no initial extent. Expanding it could let a soldier beside a
+ladder enter the zone where soldiers can pass through each other.
+The original implementation failed when the test seeded an extent of
+nine. The fix starts at the exit point and expands to the original
+trigger. The sanitized test exercises the original bounds and membership
+methods with wide, narrow and rotated triggers, including positions just
+outside each face. Removing the initialization reproduces the failure.
+The elevator code and upstream files are unchanged.
+
+The same submission's stress driver can ignore a blocked pilot, advance
+after a failed session and choose an older save by timestamp. Its
+file-size limit affects the whole process, including output logs.
+Keep the original mission-win check and isolated save failure fixtures.
+Any future mixed-action test should check the requested write and the
+actual file hash before advancing.
+
+In dev442 at 50 ms the pilot tried to collect health 39.6 metres away
+while jumping out of the upper lift. It returned downstairs and triggered
+Sydney again. Deferring optional pickups during directed jumps removed
+the detour. On the three fixed steps, the pilot now records six lift
+movements and one health lesson each. The original lesson reset logic
+is unchanged. A player who returns downstairs can still trigger it.
+
+One 33 ms win still lacked Logan's refinery introduction. Mission00
+removes the one-shot zone after entry. It asks Logan to speak only if
+he is within four metres, otherwise it directs him to move. Approaching
+beside Logan brought the introduction back. The new
+[host log check](../../tools/check_tutorial_pilot.py) rejected the
+extra lift trip and the missing introduction. It now passes all 112
+ordered goals and selected English lesson messages on four full runs.
+It deliberately excludes assisted runs and checkpoint fragments.
+Neither the route nor this checker changes the player executable.
+
+Four fresh host runs completed unassisted at 16, 33 and 50 ms and a
+repeating 16/33/50/33/66/25/41/33 ms sequence with 11 extra random
+draws. All four archived tutorial checkpoints from 189 completed
+unassisted at 33 ms in separate processes. The two additional assisted
+runs at 33 and 50 ms recorded 265 and 175 restorations respectively
+with no teleport or skip. All ten logs showed the last objective hidden,
+pending and then complete. The assisted M02 cold-load check reached 600 M03 frames at
+both 33 and 50 ms.
+
+The new log test reproduced lost EVA selection and death dialog records
+after the ordinary log cap. The bounded priority reserve now retains
+these records with the existing preparation and memory samples. Both
+ASan/UBSan and TSan passed. The full focused set passed 174 tests with
+16 private save samples and no skips. The host executable SHA-256 was
+`4aeddb5daafc713a2d79318243d36b527522f6e10dbf83c1654aaa2c5a15e0ea`.
+
+Dev443 applied 826 ordered patches. The player package passed all 711
+ARM steps and 18 checksums. Vita3K verified the installed executable
+without launch. The build reused the retained dev318 integrated host log.
+The route checks and recovery runs above were fresh. The build's
+583-test group skipped one optional engine probe. All 16 tests in
+that module passed separately with the original file factory enabled.
+
+### PSTV recovery from Claude's fourth tutorial checkpoint
+
+The ordinary Load Game menu accepted a byte-verified copy of the fourth
+save from 189. Dev443 reused the original player and saved camera. The
+first frame took 14,331 ms. At frame zero, objectives 1 through 5 were
+complete, objective 6 was hidden and Logan's dialogue owned control.
+At frame 1,624 control was still disabled during the next conversation.
+At frame 2,556 control returned and objective 6 became pending. Control
+remained active at 4,087. The test provided menu input only. The save
+starts beyond the ladder, and the final objective was still open at exit.
+
+The gameplay session ended after 4,154 frames. EVA exit and Quit
+completed with zero recovered load failures. The audio counters recorded
+one starvation and zero output failures. No listening or visual check
+was possible. The temporary slot was removed and both original saves
+and all three configurations matched their backups. The private log
+SHA-256 was `eaac8b69eedcdc8b088973ec339190a039df14d1cd824e9773e83f8e8d234467`.
 
 ## Dev442 integration checks
 
@@ -274,7 +357,7 @@ for ordinary missing-object and pickup goals.
 | 197 | Keep map descriptions and pause captures as a UI candidate. Check the original map list, controller selection, translated text and screenshot cost independently. |
 | 199 | Defer drop prefetch until recursive additions cannot invalidate its vector iteration and hardware memory/load costs are measured. |
 | 200 | Keep first-read name tracing opt-in. Check archive attribution and bounded output before measuring the cost. |
-| 201 | Separate ladder bounds from the stress runner. The original box has a center but no initialized extent before expansion. Compare entrance, exit and adjacent collision zones before changing it. No demonstrated link to the tutorial wall. |
+| 201 | Integrated the ladder bounds fix with an independent membership check in dev443. Deferred the stress runner because a failed session could pass. No demonstrated link to the tutorial wall. |
 | 192, 202 | Review the later vertex submission separately with indexed draw and fixed-scene comparisons. |
 | 198, 203 | Defer the proposed grounding rule for the reasons above. |
 | 190, 196, 204 | Keep the existing development packaging. The last proposed release package was returned for revision. Check versioning, notices and audio settings independently before release. |

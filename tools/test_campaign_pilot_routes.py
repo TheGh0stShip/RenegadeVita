@@ -163,6 +163,37 @@ class RouteTests(unittest.TestCase):
 
 
 class LiftBoardingTests(unittest.TestCase):
+    def test_optional_pickup_cannot_redirect_a_jump_out_of_the_lift(self):
+        start = SOURCE.index('if (Fighting || Ride ||', SOURCE.index('bool Pilot::Collect()'))
+        stop = SOURCE.index('ScriptableGameObj *object', start)
+        program = r'''
+#include <cassert>
+#include <cstring>
+struct PathClass { enum { ACTION_NONE }; };
+struct Player { bool Is_On_Ladder() { return false; } };
+bool On_Tiberium() { return false; }
+bool may_collect(const char *verb) {
+    Player player, *Star = &player;
+    bool Fighting = false, Ride = false;
+    int Path_Action = PathClass::ACTION_NONE;
+    float Now = 10, Target_Seen = 0;
+    @GUARD@
+    return true;
+}
+int main() {
+    assert(!may_collect("jump"));
+    assert(!may_collect("ride"));
+    assert(!may_collect("escort"));
+    assert(may_collect("goto"));
+    assert(may_collect("wait"));
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'collect'
+            subprocess.run(['c++', '-std=c++17', '-x', 'c++', '-', '-o', str(binary)],
+                           check=True, input=program.replace('@GUARD@', SOURCE[start:stop]), text=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_only_a_reached_boarding_point_can_advance_during_lift_steering(self):
         start = SOURCE.index('static bool At_Boarding_Point(')
         stop = SOURCE.index('void Pilot::Think()', start)

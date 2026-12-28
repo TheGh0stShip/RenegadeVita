@@ -3,10 +3,10 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Next compare handheld death restarts with the separate
-[M08 EVA reload series](campaign/M08_READINESS.md), verify the M02
-scientists through M03 on the player configuration, and check the
-50 ms tutorial repeat. Continuous play, presentation, recovery and
+Next repeat the [moving M08 route](campaign/M08_READINESS.md) alongside
+a stationary control, verify the M02 scientists through M03 on the
+player configuration, and observe the tutorial ladder and final objective
+on hardware. Continuous play, presentation, recovery and
 standby still need physical evidence on the same candidate.
 
 ## December 27, 2026

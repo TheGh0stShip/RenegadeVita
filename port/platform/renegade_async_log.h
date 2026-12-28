@@ -250,12 +250,18 @@ private:
 			if (memcmp(data + i, needle, n) == 0) return true;
 		return false;
 	}
+	template<size_t N>
+	static bool Starts_With(const char *data, unsigned length, const char (&prefix)[N]) {
+		return length >= N - 1U && !memcmp(data, prefix, N - 1U);
+	}
 	static bool Is_Priority(const char *data, unsigned length) {
-		// Keep the owner and elapsed time paired with the level-start memory
-		// sample even when ordinary per-frame detail has hit its cap.
-		static constexpr char boundary[] = "A4 level preparation: ";
-		if (length >= sizeof(boundary) - 1U && !memcmp(data, boundary, sizeof(boundary) - 1U))
-			return true;
+		// Pair level-start memory with its cause even after the session cap.
+		// EVA reloads and original death restarts take different paths.
+		if (Starts_With(data, length, "A4 level preparation: ") ||
+			Starts_With(data, length, "A4 campaign: original selection source=") ||
+			Starts_With(data, length, "A4 load: pause request queued; original session cleanup required source=") ||
+			Starts_With(data, length, "A4 pause: original death dialog ") ||
+			Starts_With(data, length, "A4 campaign-restart: original reload ")) return true;
 		return Contains(data, length, "[LIFECYCLE]") || Contains(data, length, "FATAL") ||
 			Contains(data, length, "crash") || Contains(data, length, "Teardown") ||
 			Contains(data, length, "Overall:");

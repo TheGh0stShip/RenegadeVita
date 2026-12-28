@@ -1,5 +1,23 @@
 # Renegade Vita port status
 
+## Dev443 player build · December 28, 2026
+
+Dev443 fixes the original ladder coordination bounds and preserves
+the cause of a reload after the ordinary log cap. It passed 711 ARM
+steps and 18 checksums. Vita3K verified the installed executable without
+launch. The build reused the dev318 integrated host log.
+
+The PSTV restored an archived tutorial save through Load Game. Player
+control returned and the final objective became pending at frame 2,556.
+The checkpoint starts beyond the ladder and leaves the ending untested.
+
+Four fresh host tutorials completed without assistance and recovered
+the selected lessons. Four archived saves also reached the end on the
+host. The [integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md)
+explains which parts of submission 201 were adopted. The separate
+[M08 comparison](campaign/M08_READINESS.md) records four PSTV death
+restarts and a larger memory drop on moving handheld routes.
+
 ## Diagnostic checks after dev442 · December 28, 2026
 
 The development benchmark now coordinates both sides of a mutex handoff.
@@ -7,8 +25,7 @@ The device-text exception test checks for its retail archives before
 reading them. All 20 focused tests passed with local data and the
 retail-free run skipped only the five data-dependent checks. The
 [integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) records the
-CI failures, repeat tests and ARM object checks. Dev442 remains the
-latest packaged player candidate.
+CI failures, repeat tests and ARM object checks.
 
 ## Dev442 work · December 28, 2026
 
@@ -26,8 +43,8 @@ attempts ended in player deaths. The handheld restored both M02 saves
 on diagnostic dev441 with local input, then returned to dev440.
 The dev442 PSTV player build loaded the same cinematic save through
 the original menu. [Control returned and the objective count advanced](campaign/M02_READINESS.md).
-The [PSTV M08 series](campaign/M08_READINESS.md) covers EVA reloads.
-Dev433's death-restart memory drop is still open.
+The [PSTV M08 series](campaign/M08_READINESS.md) separates dev440 EVA
+reloads from dev442 death restarts. The moving route remains open.
 
 All 711 ARM steps and 18 manifest checks passed. Vita3K verified the
 installation without launch. Packaging retained the dev318 integrated

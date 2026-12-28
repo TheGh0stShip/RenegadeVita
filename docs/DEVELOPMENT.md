@@ -56,7 +56,14 @@ For the [dev433 M08 observation](releases/A3.5-dev433.md), keep a local log exce
 python3 tools/restart_memory_report.py /path/to/single-mission.log
 ```
 
-The report pairs each preparation with its frame-zero memory sample. It lists preparation time in microseconds and current free heap, VRAM, total graphics memory and cache sizes in bytes. A negative free-memory change means less space was available at the last start. Compare intermediate samples to see whether the drop levels off. These readings alone cannot establish a leak. If preparation markers are missing, collect a shorter trace before the log limit suppresses detail.
+The report pairs each preparation with its frame-zero memory sample. It lists preparation time in microseconds and current free heap, VRAM, total graphics memory and cache sizes in bytes. A negative free-memory change means less space was available at the last start. Compare intermediate samples to see whether the drop levels off. These readings alone cannot establish a leak.
+
+From dev443, the bounded priority reserve also covers the original death
+dialog, restart return, EVA load request and selected save. An exhausted
+reserve, dropped line or failed write can still leave gaps. Keep the raw
+log intact. If the cap interrupts a series, record the cutoff and count
+only complete preparations before it. Repeat a shorter run to cover
+missing transitions.
 
 For a separate EVA Load Game series, start the excerpt before the first
 save selection and keep every pause request. Use the same verified save

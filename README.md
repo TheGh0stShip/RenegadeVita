@@ -26,7 +26,9 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Dev433 · prerelease](docs/releases/A3.5-dev433.md) | PSTV completed M13 unassisted. On handheld, M08 had less free graphics memory after two restarts. |
+| [Dev443 · internal](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) | PSTV resumed a late tutorial save through Load Game. Control returned as the final objective became active. |
+| [Dev442 · internal](reports/campaign/M08_READINESS.md) | PSTV recovered an M02 cinematic save and completed four stationary M08 death restarts. |
+| [Dev433 · prerelease](docs/releases/A3.5-dev433.md) | PSTV completed M13 unassisted. On handheld, M08 free video memory stabilized after a stationary restart but fell further on moving routes. |
 | [Dev419 · public download](docs/releases/A3.5-dev419.md) | On a physical Vita, Triangle paused startup checks and X continued to the main menu. The saves and existing shader cache were unchanged. |
 | [Dev285 · physical Vita](reports/DEV287_STATIC_ALPHA.md) | The menu logo appeared and M02 resumed from a quicksave. Glass, lift floors and gantries disappeared in some views. |
 | [Dev265 · physical Vita](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |

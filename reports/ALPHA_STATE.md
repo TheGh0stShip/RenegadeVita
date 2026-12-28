@@ -2,11 +2,12 @@
 
 ## December 28, 2026
 
-Dev442 is the latest internal player build installed in Vita3K without
-launch. It fixes the final tutorial objective and the pending quicksave
-selection. Three fresh host pilot runs and four archived M00 checkpoints
-completed unassisted. A repeat of Sydney's lesson at 50 ms and physical
-tutorial playback still need review. See the
+Dev443 is the latest internal player build installed in Vita3K without
+launch. It fixes ladder coordination bounds and retains reload evidence
+after the ordinary log cap. Four fresh host pilot runs and four archived
+M00 checkpoints completed unassisted. The 50 ms repeat was a pilot detour.
+PSTV recovered checkpoint 4 and activated the last objective. Physical
+ladder movement, presentation and full completion remain open. See the
 [integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) and
 [campaign criteria](campaign/BETA_READINESS.md). Public builds are unchanged.
 

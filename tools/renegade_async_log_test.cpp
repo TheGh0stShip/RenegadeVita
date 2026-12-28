@@ -296,6 +296,45 @@ void Test_Session_Cap_Truncates_In_Order()
 	assert(w.size() <= 100U + 200U + 200U);
 }
 
+void Test_Player_Reload_Records_After_Cap()
+{
+	static RenegadeAsyncLogRing ring;
+	Sink sink;
+	ring.Set_Session_Cap(12U, 2048U);
+	ring.Configure(Write, Sync, &sink);
+	Writer writer{&ring, 1000U, {}};
+	writer.Start();
+	auto log = [&](const char *line) { assert(ring.Enqueue(line, strlen(line))); };
+	log("filler-line\n");
+	log("ordinary frame\n");
+	log("diagnostic: A4 campaign: original selection source=other\n");
+	log("A4 pause: original EVA entered\n");
+	const char *records[] = {
+		"A4 load: pause request queued; original session cleanup required source=save\\check.sav\n",
+		"A4 campaign: original selection source=save\\check.sav archive=M08.mix save=1 mix_valid=1\n",
+		"A4 level preparation: begin owner=initial-load archive=M08.mix campaign=1\n",
+		"[LIFECYCLE] MEMORY point=level-start mission=M08.mix frame=0\n",
+		"A4 level preparation: complete owner=initial-load archive=M08.mix elapsed_us=123\n",
+		"A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner\n",
+		"A4 pause: original death dialog left; resumed=1 exit=0\n",
+		"A4 campaign-restart: original reload begin map=M08.mix frame=1000\n",
+		"A4 level preparation: begin owner=campaign-restart archive=M08.mix campaign=1\n",
+		"[LIFECYCLE] MEMORY point=level-start mission=M08.mix frame=0\n",
+		"A4 level preparation: complete owner=campaign-restart archive=M08.mix elapsed_us=123\n",
+		"A4 campaign-restart: original reload returned map=M08.MIX; spawn/render unverified\n"
+	};
+	std::string expected;
+	for (const char *record : records) {
+		log(record);
+		expected += record;
+	}
+	ring.Flush();
+	writer.Stop();
+	const auto marker = sink.written.find("TRUNCATED");
+	assert(marker != std::string::npos && sink.written.find(expected, marker) != std::string::npos);
+	assert(ring.Suppressed() == 3U && !ring.Dropped());
+}
+
 unsigned Count(const std::string &text, const char *word)
 {
 	unsigned count = 0U;
@@ -646,6 +685,7 @@ int main()
 	Test_Intro_Hang_Between_Checkpoints();
 	Test_Checkpoint_Shortens_Pending_Batch();
 	Test_Session_Cap_Truncates_In_Order();
+	Test_Player_Reload_Records_After_Cap();
 	Test_Kept_Lines_Pass_The_Cap_From_Their_Own_Share();
 	Test_Kept_Lines_Leave_The_Reserve_Alone();
 	Test_Which_Lines_Are_Kept();

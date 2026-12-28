@@ -4,10 +4,11 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| Dev442 host completed M00 three times and recovered four archived saves | Check the 50 ms repeated lesson and compare tutorial presentation on device |
+| Dev443 PSTV restored tutorial checkpoint 4 through Load Game and returned control at frame 2,556 | Finish the final objective and observe the end sequence |
+| Dev443 host completed four unassisted M00 runs with one health lesson, six lift movements and all 112 goals. Four archived saves resumed. | Verify physical ladder movement, tutorial presentation and completion |
 | Dev442 host rejected an in-flight slot while leaving the other selectable | Observe the retry notice under real storage delay |
 | Dev442 PSTV restored M02 through Load Game and returned control. Dev441 handheld restored two M02 saves using diagnostic input. | Verify player controls, camera and normal progression |
-| Dev440 PSTV loaded one M08 save five times in one launch | Repeat the handheld death-restart path with matched settings |
+| Dev442 PSTV completed four stationary M08 death restarts. Dev433 handheld had eight confirmed stationary restarts. Dev440 PSTV separately loaded one save five times. | Check the larger memory drop during repeated travel on the moving route |
 
 ## December 27, 2026
 

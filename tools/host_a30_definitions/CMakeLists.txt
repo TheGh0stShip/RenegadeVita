@@ -488,6 +488,7 @@ add_executable(a35_loading_backdrop_contract
 target_include_directories(a35_loading_backdrop_contract PRIVATE
   ${RV_COMPAT}
   ${RV_ROOT}/port/filesystem
+  ${RV_ROOT}/port/platform
   ${RV_ROOT}/port/renderer/vita
   ${FREETYPE_INCLUDE_DIRS}
   ${RV_STAGE}/wwbitpack

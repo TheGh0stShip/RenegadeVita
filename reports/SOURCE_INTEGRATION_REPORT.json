@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev436",
+  "milestone": "A3.5-dev437",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 821,
-  "mechanically_patched_upstream_files": 1021,
+  "patch_count": 822,
+  "mechanically_patched_upstream_files": 1022,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1477,6 +1477,7 @@
     "patch-target/combat-a45-map-cover-bits.patch/combat/mapmgr.h",
     "patch-target/combat-a45-map-cover-bits.patch/wwui/mapctrl.cpp",
     "patch-target/combat-a45-map-cover-bits.patch/wwui/mapctrl.h",
+    "patch-target/combat-a45-refused-conversation-end.patch/combat/activeconversation.cpp",
     "patch-target/combat-a45-save-selection.patch/combat/savegame.cpp",
     "patch-target/combat-a47-doors-ask-who-is-near.patch/combat/doors.cpp",
     "patch-target/combat-a47-fight-scopes.patch/combat/bullet.cpp",
@@ -10131,6 +10132,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combat/savegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-refused-conversation-end.patch",
+      "stage_directory": "",
+      "sha256": "873ad69c90258075198a0ebb3a376ca01b84d75d9f244389872ba0ee1e51d8b5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/activeconversation.cpp"
       ]
     }
   ],

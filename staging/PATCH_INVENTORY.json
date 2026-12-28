@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "65b58053261d9f5123c0b2c3add468bd498a9783c7e9ee03871002dc7ea4b2aa",
-  "patch_count": 821,
+  "stage_script_sha256": "57ea6f2a4c992d4a4c6419d051a247da6971759983acb23c050d5d2e03d13c73",
+  "patch_count": 822,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4108,7 +4108,12 @@
       "path": "port/patches/combat-a45-save-selection.patch",
       "stage_directory": "",
       "sha256": "567ad51cd3a54a65faceda15bae7c61283e89e39603650f78f96ff8cb8b2622e"
+    },
+    {
+      "path": "port/patches/combat-a45-refused-conversation-end.patch",
+      "stage_directory": "",
+      "sha256": "873ad69c90258075198a0ebb3a376ca01b84d75d9f244389872ba0ee1e51d8b5"
     }
   ],
-  "registry_sha256": "22497bcadedeb1cb13bf3dcbc810c8ab6e3df40ea08bbe7de21a6eecaad6fa88"
+  "registry_sha256": "ce1de6fedba12199033bc79fee681f0abbb5257eaceb4eb940598ec64236625c"
 }

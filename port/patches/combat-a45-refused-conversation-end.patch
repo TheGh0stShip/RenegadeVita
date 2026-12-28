@@ -1,0 +1,12 @@
+--- a/combat/activeconversation.cpp
++++ b/combat/activeconversation.cpp
+@@ -1257,7 +1257,8 @@
+ 
+ 	Stop_Current_Sound ();
+ 
+-	if (CurrentRemark >= 0 && CurrentRemark < Conversation->Get_Remark_Count ()) {
++	// A refused save can retain a conversation whose definition is missing.
++	if (Conversation != NULL && CurrentRemark >= 0 && CurrentRemark < Conversation->Get_Remark_Count ()) {
+ 		
+ 		//
+ 		//	Get the current speaker

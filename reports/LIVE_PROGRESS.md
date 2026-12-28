@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Archived work integration and assisted campaign · December 27, 2026
+
+The [review](campaign/CLAUDE_INTEGRATION_REVIEW.md) inventories 226 submitted
+diffs and 213 numbered changes. The imported dev433 source matches the
+archived baseline. A new assisted host chain completed 12 missions and
+11 original handoffs in one process, with three mission restarts.
+The isolated conversation cleanup guard from submission 195 passed
+20 focused sanitizer checks. All 711 ARM build steps and 18 package manifest
+checks passed for dev437. Physical acceptance remains open.
+
 ## Dev436 save selection · December 27, 2026
 
 The selected-save preflight now checks immediate subsystem boundaries
@@ -9,7 +19,8 @@ fresh-process save and reload on all 12 campaign maps. All binary, save
 and log hashes matched. Missing or duplicate required subsystems in
 unsealed saves remain open. All 711 ARM build steps and 18 manifest
 checks passed. Vita3K installed the matching SELF without launch. The
-PSTV reload check is pending. Packaging reused the dev318 integrated log.
+PSTV restored the M01 autosave, ran 302 frames and exited through EVA and
+Quit with both saves unchanged. Packaging reused the dev318 integrated log.
 
 The handheld follow-up did not reach Load Game reliably, so no Start
 test was sent. The title is idle with all saves, settings and the

@@ -1257,7 +1257,8 @@ ActiveConversationClass::Stop_Conversation (ActionCompleteReason reason)
 
 	Stop_Current_Sound ();
 
-	if (CurrentRemark >= 0 && CurrentRemark < Conversation->Get_Remark_Count ()) {
+	// A refused save can retain a conversation whose definition is missing.
+	if (Conversation != NULL && CurrentRemark >= 0 && CurrentRemark < Conversation->Get_Remark_Count ()) {
 		
 		//
 		//	Get the current speaker

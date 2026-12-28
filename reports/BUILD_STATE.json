@@ -1,4 +1,19 @@
 {
+  "dev437_20261227": {
+    "candidate": "A3.5-dev437",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "focused_sanitizer_checks": 20,
+    "arm_steps_completed": 711,
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "retained_integrated_host_log": "A3.5-dev318",
+    "sha256": {
+      "vpk": "d85b4dd1751d7598c3b95fbf562f6a37b04edbcb9b6d299f67529e7787a3619e",
+      "elf": "58c5092ee72ed041ff85f8e4df31c3b7e7abd662bc0c13bc6317e3929ad569ec",
+      "eboot.bin": "e315ae53f04c026328e3dc59c17771d49a3c1779f7ff65f278a0cb85b551c354"
+    }
+  },
   "dev436_20261227": {
     "candidate": "A3.5-dev436",
     "development_checkpoint": false,
@@ -10,7 +25,7 @@
     "arm_steps_completed": 711,
     "retained_integrated_host_log": "A3.5-dev318",
     "vita3k": "INSTALLED_NOT_LAUNCHED",
-    "pstv": "M01 autosave check pending",
+    "pstv": "PASS normal M01 autosave load, 302 gameplay frames, EVA exit and Quit. Both saves unchanged. Visual/audio acceptance pending.",
     "sha256": {
       "vpk": "75b4315b577be7ef0b7b5e622326c10d7441cfd24fe5a541e232481bb1d35bfa",
       "elf": "43ca920348a21206bec8cbe043dc9e3cf4cfffbd2d6632bd64cc5ce4716685d6",

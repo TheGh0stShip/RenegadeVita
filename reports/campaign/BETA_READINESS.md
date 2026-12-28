@@ -10,6 +10,12 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ## What would change the decision
 
+The [archived development review](CLAUDE_INTEGRATION_REVIEW.md) inventories
+the imported work and later submissions. A new assisted host chain completed
+all 12 missions in one process with 11 original handoffs, 15 attempts and
+three mission restarts. It strengthens progression evidence while leaving
+the normal-play, hardware and presentation gates below open.
+
 | Priority | Evidence still needed | Acceptance decision |
 | --- | --- | --- |
 | 1. Content | Reconcile data versions. The script names and 178 unresolved resource pairs below are absent from retail too. Compare playback of the resources that do resolve. | Close the content hold only when every discrepancy has an explanation or a verified fix. |
@@ -26,6 +32,12 @@ and partial child headers are refused. Deeper payloads remain with their
 original subsystem readers. The 24 focused checks passed under host
 sanitizers, including copies of 16 real saves. Missing or duplicate required
 subsystems in an unsealed save remain a separate preflight gap.
+
+PSTV verified the dev436 executable, restored its existing M01 autosave,
+ran 302 gameplay frames and returned through EVA and Quit. Both saves
+matched their backups. The runtime reported zero render errors, zero
+recovered load failures and completed teardown. This run does not establish
+visual or audio quality.
 
 The rebuilt host also saved and reloaded all 12 campaign maps in separate
 processes. The binary SHA-256 was

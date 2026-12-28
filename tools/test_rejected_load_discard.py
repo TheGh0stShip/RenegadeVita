@@ -365,5 +365,83 @@ class RejectedLoadBodies(unittest.TestCase):
         self.assertLess(burning.index('Peek_Model() != NULL'), burning.index('Peek_Model()->'))
 
 
+CONVERSATION_HARNESS = r'''
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <initializer_list>
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %%d: %%s\\n", __LINE__, #x); return 1; } } while (0)
+enum ActionCompleteReason { ACTION_COMPLETE_CONVERSATION_ENDED };
+static int silenced, ended;
+struct SoldierGameObj { void Stop_Current_Speech() { ++silenced; } };
+struct PhysicalGameObj { SoldierGameObj soldier; SoldierGameObj *As_SoldierGameObj() { return &soldier; } };
+struct OratorClass { PhysicalGameObj object; PhysicalGameObj *Get_Game_Obj() { return &object; } };
+struct ConversationRemarkClass { int Get_Orator_ID() { return 0; } };
+struct ConversationClass {
+	int remarks;
+	int Get_Remark_Count() { return remarks; }
+	void Get_Remark_Info(int, ConversationRemarkClass &) {}
+};
+struct Orators { OratorClass one; int Count() { return 1; } OratorClass *operator[](int) { return &one; } };
+static void A35_Campaign_Flight_Conversation_Transition(bool, uint32_t, int32_t, int32_t, int32_t, int, float, int32_t) {}
+struct ActiveConversationClass {
+	enum { STATE_PLAYING, STATE_FINISHED } State;
+	ConversationClass *Conversation;
+	int CurrentRemark, ActionID;
+	uint32_t DiagnosticInstance;
+	float NextRemarkTimer;
+	Orators OratorList;
+	bool Is_Finished() { return State == STATE_FINISHED; }
+	int Get_ID() { return 1; }
+	void Stop_Current_Sound() {}
+	void Free_Orator_List() {}
+	void Notify_Monitors_On_End(ActionCompleteReason) { ++ended; }
+	void Stop_Conversation(ActionCompleteReason reason);
+};
+void ActiveConversationClass::Stop_Conversation(ActionCompleteReason reason)
+%s
+int main()
+{
+	// In the middle of a remark of a conversation the game does not know.
+	ActiveConversationClass refused = {};
+	refused.CurrentRemark = 3;
+	refused.Stop_Conversation(ACTION_COMPLETE_CONVERSATION_ENDED);
+	CHECK(refused.Is_Finished() && ended == 1 && silenced == 0);
+	// The conversation of the next save ends as it always did.
+	ConversationClass known = { 4 };
+	ActiveConversationClass good = {};
+	good.Conversation = &known;
+	good.CurrentRemark = 3;
+	good.Stop_Conversation(ACTION_COMPLETE_CONVERSATION_ENDED);
+	CHECK(good.Is_Finished() && ended == 2 && silenced == 1);
+	good.Stop_Conversation(ACTION_COMPLETE_CONVERSATION_ENDED);
+	CHECK(ended == 2 && silenced == 1);
+	for (int invalid : {-1, 4, 100}) {
+		ActiveConversationClass outside = {};
+		outside.Conversation = &known; outside.CurrentRemark = invalid;
+		outside.Stop_Conversation(ACTION_COMPLETE_CONVERSATION_ENDED);
+		CHECK(outside.Is_Finished() && silenced == 1);
+	}
+	CHECK(ended == 5);
+	puts("ended=passed");
+	return 0;
+}
+'''
+
+
+class RefusedConversation(unittest.TestCase):
+    def test_a_conversation_nobody_knows_can_be_ended(self):
+        text = (STAGE / 'combat/activeconversation.cpp').read_text('latin1')
+        stop = body(text, 'ActiveConversationClass::Stop_Conversation (ActionCompleteReason reason)')
+        with tempfile.TemporaryDirectory(prefix='renegade-refused-conversation-') as folder:
+            source = Path(folder) / 'ended.cpp'
+            source.write_text(CONVERSATION_HARNESS % stop)
+            binary = Path(folder) / 'ended'
+            subprocess.run(['g++', '-std=c++17', '-g', '-w', '-DRENEGADE_VITA_PORT=1', '-fsanitize=address,undefined',
+                            '-fno-sanitize-recover=all', str(source), '-o', str(binary)], check=True)
+            run = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60)
+            self.assertEqual((run.returncode, run.stdout), (0, 'ended=passed\n'), run.stderr)
+
 if __name__ == '__main__':
     unittest.main()

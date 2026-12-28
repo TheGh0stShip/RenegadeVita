@@ -1,4 +1,4 @@
-"""Validate the historical video page without modifying its media evidence."""
+"""Validate the PSTV player, downloads and historical video archive."""
 
 import hashlib
 from html.parser import HTMLParser
@@ -60,6 +60,16 @@ for target in parser.targets:
         continue
     path = (root / url.path).resolve()
     assert path.is_relative_to(root) and path.is_file(), target
+assert "pstv" in parser.ids and 'href="#pstv"' in page
+player = page.split('<figure id="pstv">', 1)[1].split("</figure>", 1)[0]
+assert '<video controls playsinline preload="none"' in player
+assert 'poster="dev483-pstv.jpg"' in player and 'src="dev483-pstv-m02.mp4"' in player
+assert 'muted' not in player and 'autoplay' not in player
+assert "DEV483_PSTV_VIDEO.md" in player and "25.3 fps" in page
+assert hashlib.sha256((root / "dev483-pstv-m02.mp4").read_bytes()).hexdigest() == (
+    "2db6ef6846a0abc890b309f06b64b44f89de845dd234e2e84c278a3ac7378f66")
+assert hashlib.sha256((root / "dev483-pstv.jpg").read_bytes()).hexdigest() == (
+    "9e689af9a991082889478dc5ec64ed300eb50a14e83f7983809573212110f828")
 video = root / "RenegadeVita-A3.5-dev87-physical-M00.mp4"
 assert video.stat().st_size == 44746182
 assert hashlib.sha256(video.read_bytes()).hexdigest() == (
@@ -77,4 +87,4 @@ for name, digest in {
     "dev202-practice-gameplay.png": "041a76808d9fe611b7176d660a718f3541e4212b84f77791537128eb0e04e9f2",
 }.items():
     assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-print("PASS: Dev419 package, timeline links, evidence caveats and unchanged historical media hashes")
+print("PASS: Dev483 PSTV player and video hashes, Dev419 package, timeline and historical media")

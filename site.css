@@ -74,6 +74,11 @@ article { border-color:var(--line); font-size:.94rem }
 article:first-child { border-color:var(--accent) }
 .movies { margin-top:1.8rem }
 video { aspect-ratio:960/544; background:#050708 }
+#pstv { max-width:960px; margin:1.5rem auto 1rem; scroll-margin-block-start:2rem }
+#pstv video { aspect-ratio:960/600; outline:1px solid #7a6855; box-shadow:0 14px 38px #0004 }
+#pstv figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1rem; padding-block:.9rem }
+#pstv + p { max-width:76ch; margin:0 auto 2.5rem }
+#footage h3 { margin-top:2rem }
 figcaption { margin-top:.8rem }
 details { margin-top:2rem; border-top:1px solid var(--line); padding-top:1rem }
 summary { cursor:pointer; font-weight:700 }

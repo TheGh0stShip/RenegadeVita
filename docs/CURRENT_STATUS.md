@@ -10,10 +10,11 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev445 fixes a save compatibility problem between the Linux test host and Vita. The development pilot now checks both M02 keys in the game and can test an actual checkpoint in a fresh process. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev446 builds on the dev445 save compatibility fix. The development pilot can check that a player reloads in the same vehicle. Two unassisted host runs completed M13 and M01 with retries but stalled in M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev446 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded a save from the road to the dam, retained in-vehicle state, registered stick movement and release, and quit after 415 gameplay frames. | Host-created checkpoint without assistance. No full drive, visual check or handheld run. |
 | [Dev446 · M01](../reports/campaign/M01_READINESS.md) | On PSTV, objective 106 appeared after the beach conversation. Both EVA shortcuts selected the intended tab. Movement resumed and Quit completed. | Remote input from a beach autosave. No visual, audio or handheld confirmation. The new touch fix has host coverage only. |
 | [Dev445 · M11](../reports/campaign/M11_READINESS.md) | PSTV reached the score screen, wrote rank 4, played the finale through its last decoded frame and returned to the menu. The unlock survived Quit. | Assisted late save. Six video frames dropped and the subtitle provider reported no subtitles. Picture and audible output remain unverified. |
 | [Dev445 · M08](../reports/campaign/M08_READINESS.md) | PSTV loaded a previously rejected checkpoint. Control returned and the player moved before a clean exit. | The checkpoint was prepared with assistance after the prison yard. The handheld has no dev445 result. |

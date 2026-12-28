@@ -8,6 +8,11 @@ resumed twice and movement continued. Quit completed cleanly. Two
 saves and three configurations were unchanged. Handheld verification
 of the touch drag fix, visual quality and audio are pending.
 
+PSTV then loaded an unassisted [M02 checkpoint](campaign/M02_READINESS.md)
+with the player in a vehicle. The engine registered stick input and
+release. The session ended cleanly and the original files matched.
+All six cold host reloads retained the saved vehicle ID.
+
 Two unassisted host campaigns completed M13 and M01 with retries and
 restored both ranks in M02. Both ended on the road to the dam. The
 16 ms run ended in M01. The [beta assessment](campaign/BETA_READINESS.md)

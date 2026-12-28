@@ -9,6 +9,8 @@ The remote tap delay is a separate observation.
 
 The 16 ms unassisted pilot exhausted its M01 retries. Both later host
 runs died before the [M02 dam terminal](campaign/M02_READINESS.md).
+Vehicle occupancy survived the cold load at zone 400991. All eight
+moving attempts lost the vehicle before zone 400990.
 No continuous physical campaign, long moving handheld restart test
 or [beta acceptance](campaign/BETA_READINESS.md) is recorded.
 

@@ -5,8 +5,9 @@
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
 Dev446 verified the [first objective and EVA shortcuts](campaign/M01_READINESS.md)
 on PSTV. Compare the 16 ms M01 deaths with the two host runs that
-progressed into M02. Follow vehicle and player state through M02
-goals 12–17. Check multi-finger input and focus changes on handheld.
+progressed into M02. The [M02 goal 11 checkpoint](campaign/M02_READINESS.md)
+loaded on PSTV. Continue to zone 400990 and compare the remaining road
+through goal 17. Check multi-finger input and focus changes on handheld.
 
 The [M08 save correction](campaign/M08_READINESS.md) restored control
 past the prison on PSTV. Next traverse the yard from spawn and compare

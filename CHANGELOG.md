@@ -6,6 +6,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 - Fixed a touch drag that could jump to a second finger and prevented duplicate clicks after an interrupted touch. Controller camera toggles no longer produce a rear-touch message.
 - Verified [M01 on PSTV](reports/campaign/M01_READINESS.md) through the first objective, both EVA shortcuts and a return to play. Added a host check for unassisted M13 and M01 wins through entry into M02.
+- Added an optional vehicle occupancy check to the campaign pilot. PSTV loaded an [M02 road checkpoint](reports/campaign/M02_READINESS.md) and retained in-vehicle control.
 - Fixed a save field whose size differed between Linux and Vita. [PSTV loaded the original failing M08 file](reports/campaign/M08_READINESS.md) after the fix.
 - Added cold checkpoint tests to the [campaign pilot](tools/campaign_pilot/README.md). It now checks both M02 keys, retries a lift that returns to the starting floor and moves earlier during the M07 evacuation.
 - Verified the [M11 ending on PSTV](reports/campaign/M11_READINESS.md) from an assisted late save. Added a checker for movie completion, menu return and saved progress.

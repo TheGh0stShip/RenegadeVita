@@ -104,6 +104,19 @@ and the private `user/save/hostresume.*` files together. A failure can
 mean that an idle player died. Check the last frame and inventory
 differences before attributing a failure to the reader.
 
+For an in-vehicle checkpoint, add `--require-vehicle`. This checks
+that the saved and reloaded player occupy the same vehicle at load
+time. A pair of zero IDs means the player was on foot and fails this
+optional check. It does not require staying in the vehicle throughout
+the idle interval. The [M02 road test](../../reports/campaign/M02_READINESS.md)
+uses the original mission vehicle and no assistance.
+
+```bash
+python3 tools/run_campaign_pilot.py M02 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 33 --restarts 0 --checkpoint-goal 11 --require-vehicle
+```
+
 Use one campaign mission with zero restarts. The supported goal range is
 1–128 and the idle interval is 1–36,000 frames (default 600). An assisted
 setup remains assisted evidence even when the reload uses no assistance.

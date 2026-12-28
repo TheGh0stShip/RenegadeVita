@@ -93,6 +93,14 @@ EVA tab selection on PSTV. The input harness reproduced and verified
 a correction for multi-touch drags and duplicate clicks on interrupted
 contact. Hardware confirmation of handheld touch is still open.
 
+The pilot now supports an [occupied vehicle check](M02_READINESS.md)
+on cold reload. Three M02 checkpoints and three fresh repeats matched
+their respective vehicle IDs. The strict option rejected an on-foot
+M01 save. PSTV loaded the first 33 ms checkpoint, recorded the
+original in-vehicle state and returned to the menu. All eight earlier
+campaign attempts had lost the vehicle before goal 12. The short
+PSTV run did not test that part of the road.
+
 ## Dev445 integration checks
 
 ### What a checkpoint proves

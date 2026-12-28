@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev446 M02](campaign/M02_READINESS.md) restored vehicle occupancy across six host reloads. PSTV reported in-vehicle control and registered input and release on one file. | Check the rest of the road from zone 400991 to 400990, player visibility and audio. |
 | [Dev446 PSTV](campaign/M01_READINESS.md) activated 106, selected the original Objectives and Map tabs, resumed twice and quit cleanly. Fourteen simulated input cases passed. | Observe text, audio and map rendering. Verify touch interruption and multi-finger drags on the handheld. |
 | Two unassisted host profiles completed M13 and M01 with normal retries and reloaded both ranks in M02. | Repeat M01 at 16 ms and reach the [dam](campaign/M02_READINESS.md) under player control. |
 | [Dev445 PSTV M11](campaign/M11_READINESS.md) recorded 5,433 decoded frames, natural movie completion, menu activation, rank 4 and the unlock after Quit | Six dropped video frames and no subtitles reported. Verify presentation, sound and a full unaided playthrough |

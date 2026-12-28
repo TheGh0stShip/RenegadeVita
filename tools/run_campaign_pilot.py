@@ -109,6 +109,12 @@ def check_checkpoint(options, step, log, timeout):
     if (result.returncode or any(loaded.count(marker) != 1 for marker in required)
             or digest != hashlib.sha256(save.read_bytes()).hexdigest()):
         raise ValueError(f"cold checkpoint verification failed, see {cold}")
+    if options.require_vehicle:
+        # The probe records zero unless the vehicle also lists the player as an occupant.
+        moments = [line for line in loaded if line.startswith("a31.resume_moment ")]
+        if len(moments) != 1 or not re.fullmatch(
+                r"a31\.resume_moment conversations=\d+ vehicle=([1-9]\d*)/\1 cinematic=[01]", moments[0]):
+            raise ValueError(f"expected the same occupied vehicle before and after reload, see {cold}")
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
     print(f"{save}: verified cold reload for {options.load_frames} frames, sha256={digest}")
@@ -179,6 +185,8 @@ def parse_options(argv=None):
                             help="start the first mission from a copy of this save, using a matching route")
     parser.add_argument("--load-frames", type=int, metavar="N",
                         help="frames to survive without pilot input after --checkpoint-goal (default 600)")
+    parser.add_argument("--require-vehicle", action="store_true",
+                        help="require the same occupied vehicle when reloading a --checkpoint-goal save")
     parser.add_argument("--missions", type=int, default=1,
                         help="missions to play in campaign order, through the original score screen")
     parser.add_argument("--timeout", type=int, default=3600, help="wall clock limit")
@@ -204,6 +212,8 @@ def parse_options(argv=None):
     options = parser.parse_args(argv)
     if options.missions < 1:
         parser.error("--missions must be positive")
+    if options.require_vehicle and options.checkpoint_goal is None:
+        parser.error("--require-vehicle requires --checkpoint-goal")
     if options.load_frames is not None and (options.checkpoint_goal is None or not 1 <= options.load_frames <= 36000):
         parser.error("--load-frames requires --checkpoint-goal and 1 to 36000 frames")
     if options.checkpoint_goal is not None and (not 1 <= options.checkpoint_goal <= 128 or options.missions != 1):

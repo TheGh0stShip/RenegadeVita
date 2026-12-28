@@ -387,7 +387,7 @@ class CheckpointTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.log = self.root / "run.log"
-        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600,
+        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False,
                               binary=ROOT / "fake", retail=ROOT)
         self.written = [
             "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
@@ -438,8 +438,32 @@ class CheckpointTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(change=True)
 
+    def test_occupied_checkpoint_requires_one_matching_nonzero_vehicle(self):
+        def moment(ids):
+            return f"a31.resume_moment conversations=0 vehicle={ids} cinematic=0"
+
+        self.loaded.append(moment("0/0"))
+        self.check()  # Ordinary on-foot checkpoints are still valid.
+        self.loaded.pop()
+        self.opts.require_vehicle = True
+        valid = moment("1500000484/1500000484")
+        baseline = self.loaded
+        for records in ([], [moment("0/0")], [moment("484/0")], [moment("0/484")],
+                        [moment("484/485")], [moment("484/4840")], [valid, valid],
+                        [valid, moment("0/0")], [moment("484/484x")]):
+            with self.subTest(records=records), self.assertRaisesRegex(ValueError, "vehicle"):
+                self.loaded = baseline + records
+                self.check()
+        self.loaded = baseline + [valid]
+        self.check()
+
+    def test_vehicle_requirement_is_opt_in_for_checkpoint_runs(self):
+        settings = ["M02", "--checkpoint-goal", "11"]
+        self.assertFalse(run_campaign_pilot.parse_options(settings).require_vehicle)
+        self.assertTrue(run_campaign_pilot.parse_options(settings + ["--require-vehicle"]).require_vehicle)
+
     def test_reject_conflicting_or_unbounded_checkpoint_settings(self):
-        for flags in [["--checkpoint-goal", "0"], ["--checkpoint-goal", "129"],
+        for flags in [["--require-vehicle"], ["--checkpoint-goal", "0"], ["--checkpoint-goal", "129"],
                       ["--checkpoint-goal", "5", "--missions", "2"],
                       ["--checkpoint-goal", "5", "--restarts", "1"],
                       ["--checkpoint-goal", "5", "--load-frames", "36001"],

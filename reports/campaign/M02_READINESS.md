@@ -9,10 +9,74 @@ Each then exhausted three retries. At 33 ms the four deaths occurred
 at route goals 12, 12, 17 and 17. At 50 ms they occurred at 12, 12,
 17 and 14. The 16 ms profile never cleared M01.
 
-Next compare player movement and vehicle state on the road to the dam
-at goals 12–17. These deaths precede the dam terminal. The assisted
-key, scientist and lift checks below remain separate from ordinary
-campaign progression.
+Across all eight attempts, the pilot boarded at goal 8 and reached
+400991 at goal 11. Within 11.61–20.62 simulation seconds it logged
+`vehicle_left health=0` on the approach to 400990. There were no
+`leave_vehicle` commands. The value comes from the last occupied
+sample in `Pilot::Read_World`. Four attempts ended before reaching
+400990. The others continued on foot. This isolates a common event
+to replay without assuming a mission scripting fault.
+
+## Cold loads at zone 400991 · December 28, 2026
+
+Three separate unassisted host runs began in M02 and saved at route
+goal 11. The original route and mission rules were unchanged. The
+runner started each reload in a new process with no pilot input. All
+three matched the occupied vehicle ID, 11 objectives, player vitals,
+inventory, observers, objects, 204 statics and active conversations.
+Each survived 600 idle frames with the original save unchanged.
+
+| Step | Time to save | Vehicle ID before and after | Observers | Objects | Conversations |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16 ms | 357.69 s | 1500000451 | 737 | 417 | 1 |
+| 33 ms | 347.18 s | 1500000484 | 731 | 408 | 0 |
+| 50 ms | 369.93 s | 1500000478 | 728 | 415 | 0 |
+
+```bash
+python3 tools/run_campaign_pilot.py M02 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 16 --step 33 --step 50 --restarts 0 --checkpoint-goal 11 --load-frames 600 --require-vehicle
+```
+
+The [build record](../BUILD_STATE.json) holds the private run and save
+hashes. The host probe records a vehicle ID only when the vehicle
+lists the player as an occupant. The object comparison also checks
+the engine flag and occupant count. The interval establishes a stable
+load at goal 11. It does not establish survival through goal 12 or
+prove the later scientist sequence.
+
+Repeating all three runs with `--require-vehicle` reproduced the
+measurements above with fresh saves. The new option rejected a valid
+on-foot M01 checkpoint even though its reload survived 600 frames.
+Without the option, on-foot checkpoints remain valid.
+
+## Dev446 PSTV in-vehicle load · December 28, 2026
+
+PSTV loaded the first 33 ms save through the original Load Game menu.
+The 1,118,640-byte file matched SHA-256
+`b4b7de0c9a37f6b7a0e24e5ec9a71bdcb4e40eb76ebcf8d3ecdb802ada042781`
+before and after transfer. The player build ran without the pilot.
+Control was enabled at frame 0. The saved player ID matched and the
+engine reported `IN_VEHICLE` with health 100 at frames 0, 120, 240 and
+360. The PSTV trace does not expose the numeric vehicle ID.
+
+An 850 ms remote stick input registered as neutral, −485 and neutral
+on the logical vertical axis. The player moved 2.468 horizontal units
+from frame 120 to 360. There was some motion before input, so this is
+not a speed measurement.
+
+The mission manager counted 11 objectives. The original EVA list
+showed nine rows, consistent with the saved hidden objectives 222 and
+223. See `staging/commando/dlgevaobjectivestab.cpp` for the filter and
+`staging/combat/objectives.h` for status 3. The selected row was
+secondary 213 pending, with label, status and description populated.
+This does not confirm the contents of every row or visual readability.
+
+Exit Game and Quit completed after 415 gameplay frames with no reported
+render error or recovered load failure. The test file was rechecked and
+removed. The executable, two saves and three configurations matched
+their backups. The title is idle. The route beyond the checkpoint,
+handheld behavior, presentation and audio remain open.
 
 ## Dam terminal, rooftop pickup and lift · December 28, 2026
 

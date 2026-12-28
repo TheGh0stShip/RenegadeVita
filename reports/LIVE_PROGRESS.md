@@ -7,7 +7,14 @@ requested EVA tabs, two resumes and a clean exit after 3,236 gameplay
 frames. Both saves and three configs matched their backups. The title
 is idle with dev446 installed. No handheld test or visual acceptance.
 
-All 201 focused tests and 1,423 pure host cases passed. The build
+PSTV also loaded an [M02 road checkpoint](campaign/M02_READINESS.md)
+from an unassisted host run. In-vehicle control returned and the
+original EVA list filtered out two hidden objectives. The title quit
+after 415 gameplay frames and the temporary save was removed. Six
+host reloads preserved vehicle occupancy. The new strict check rejected
+the on-foot M01 control case.
+
+All 203 focused tests and 1,423 pure host cases passed. The build
 reused the dev318 integrated host log. The separate 583-case group
 skipped one TTFS probe, which passed with the rebuilt host in the
 focused run. All 711 ARM steps and 18 package checksums passed.

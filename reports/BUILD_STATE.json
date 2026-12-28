@@ -14,7 +14,7 @@
       "followup": "TTFS engine probe ran in the focused group with the rebuilt host."
     },
     "focused_tests": {
-      "passed": 201,
+      "passed": 203,
       "skipped": 0
     },
     "pure_tests": {
@@ -24,6 +24,95 @@
     },
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "handheld": "No dev446 handheld run. Fourteen simulated input cases passed under ASan and UBSan.",
+    "pstv_m02": {
+      "mission": "M02",
+      "start": "Unassisted host zone 400991 checkpoint, 33 ms, cold Load Game on PSTV",
+      "checkpoint_sha256": "b4b7de0c9a37f6b7a0e24e5ec9a71bdcb4e40eb76ebcf8d3ecdb802ada042781",
+      "player_control": true,
+      "state": "IN_VEHICLE",
+      "sample_frames": [0, 120, 240, 360],
+      "health": 100,
+      "objectives": 11,
+      "hidden_in_host_save": [222, 223],
+      "eva_rows": 9,
+      "selected_objective": 213,
+      "horizontal_delta_120_to_360": 2.468,
+      "frames": 415,
+      "clean_exit": true,
+      "original_data_verified": true,
+      "temporary_save_removed": true,
+      "visual_acceptance": false,
+      "session_sha256": "5ff893162ad8ffa7dc874ec97ef65fda53a39f3bb1b3ccdff0803825f564bcdb",
+      "full_log_sha256": "129b385135d4f212cce89ae6f9d07581cbad440d01e8d7d741ea1dd50271ab47",
+      "receipt_sha256": "9442efaee7d26d48fe639b3271ae2bb768a3a2251956501663a2263c2b5fae25"
+    },
+    "host_m02_vehicle_checkpoints": {
+      "route_goal": 11,
+      "zone": 400991,
+      "assistance": false,
+      "idle_frames": 600,
+      "on_foot_negative_control": "The 33 ms M01 beach save survived a cold reload but --require-vehicle rejected vehicle=0/0.",
+      "runs": [
+        {
+          "step_ms": 16,
+          "entry_s": 357.69,
+          "position": [530.1, 554.1, -42.2],
+          "vehicle_id": 1500000451,
+          "observers": 737,
+          "objects": 417,
+          "statics": 204,
+          "conversations": 1,
+          "checkpoint_sha256": "f8b54fbb6a31bffe0eb9acff4905eca0dabdc63a1286ba683fd80e595cf9459f",
+          "log_sha256": "b1ffac2bd6ab2a85389fecd8f1ce2ff25d501908a56276ac9d0e4a81c45874ba",
+          "reload_sha256": "d106f4ba74c56ca5d322627f230705b69d21c3f7885245429009a9322df01a1a",
+          "repeat_with_require_vehicle": {
+            "checkpoint_sha256": "c67612e981a66ced01296e7a9533579db8a66bfdac0c5977816f51c28dee8ec7",
+            "log_sha256": "26b3dcc31ec529af111c15ef50f85c67d0624f1f0f3179c8220439df38fc871b",
+            "reload_sha256": "b8d3b1dd216314ef152e9a00721b717d211c53e2af8d5237391fe723d9801fc8"
+          }
+        },
+        {
+          "step_ms": 33,
+          "entry_s": 347.18,
+          "position": [529.8, 553.8, -42.2],
+          "vehicle_id": 1500000484,
+          "observers": 731,
+          "objects": 408,
+          "statics": 204,
+          "conversations": 0,
+          "checkpoint_sha256": "b4b7de0c9a37f6b7a0e24e5ec9a71bdcb4e40eb76ebcf8d3ecdb802ada042781",
+          "log_sha256": "fde45d7599c64c68f75838093e8eb647f0c469325d1f752aaa8a225084e98f98",
+          "reload_sha256": "d6ac6934dfb0ab09c3f14ee03f83243e747133d476699a6782af4271cec4770e",
+          "repeat_with_require_vehicle": {
+            "checkpoint_sha256": "190b393db5fc559ff25adc3a9cd4d2e8707392c2ac5416f90a8e8022107478a9",
+            "log_sha256": "58ec20c89a296bec09277c882f39e5ac926abed946e81d71532c420e88c5c27c",
+            "reload_sha256": "0b751a81d387bae6247b523f91e13f210c8cc3efce980cddeab512902fdac198"
+          }
+        },
+        {
+          "step_ms": 50,
+          "entry_s": 369.93,
+          "position": [530, 554, -42.2],
+          "vehicle_id": 1500000478,
+          "observers": 728,
+          "objects": 415,
+          "statics": 204,
+          "conversations": 0,
+          "checkpoint_sha256": "5dfc2d9c722621184a95038046b6a326e86e1a9ecc28ccd1a4585217d082e769",
+          "log_sha256": "d524f64f5f6ce5f137215ee231bf70c550d083570ee64d43e7523d46c4378d8c",
+          "reload_sha256": "e967ae1c914d901c1f913020a7dc9eca8f0b7fb074f9019119c98e72e1a39abb",
+          "repeat_with_require_vehicle": {
+            "checkpoint_sha256": "f3bd952ac3d3c11826aa9f12a25fa76e49fb4f30b06a51d808c33ba351b9d339",
+            "log_sha256": "b489af7fe7e59b035f2db0ee97cb1107ac13cd0be58b707da32687f94162f01d",
+            "reload_sha256": "54f0bdf2fc014ab34050e20de375d42baaa87f7992cabb4019e6a70c8e604a40"
+          }
+        }
+      ],
+      "earlier_campaign_seconds_from_goal_11_to_vehicle_left": {
+        "33ms": [19.97, 18.2, 18.26, 17.57],
+        "50ms": [16.37, 19.52, 20.62, 11.61]
+      }
+    },
     "pstv_m01": {
       "mission": "M01",
       "start": "Original PSTV beach autosave, remote input",

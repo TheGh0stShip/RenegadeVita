@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev446 M02](M02_READINESS.md) retained vehicle occupancy on six host reloads. PSTV loaded one of those files and recorded control, movement input and a clean exit. | Check the approach to zone 400990. All eight unassisted campaign attempts lost the vehicle before reaching it. |
 | [Dev446 PSTV](M01_READINESS.md) activated primary 106 from an existing beach save. Both EVA shortcuts selected the requested tabs, Circle resumed twice and movement continued. | Check the actual picture, speech, controller and handheld touch panel. The new drag correction has simulated input coverage only. |
 | The [unassisted host pilot](M01_READINESS.md) won M13 and M01 at 33 and 50 ms with normal restarts. Both ranks reloaded, then control and the first M02 marker were verified. | At 16 ms the pilot died four times in M01. Both later runs exhausted retries on the [road to the dam](M02_READINESS.md). |
 | The [assisted host campaigns](CLAUDE_INTEGRATION_REVIEW.md#continuous-host-campaigns) at 16, 33 and 50 ms each recorded 12 wins, 11 handoffs and 12 saved ranks. Only 16 ms needed teleports or a skipped goal. | Complete the campaign unaided on one physical player build. The pilot restarted M11 once at 16 ms and M07 three times at 50 ms. All runs restored health and armour and skipped the finale movie. |

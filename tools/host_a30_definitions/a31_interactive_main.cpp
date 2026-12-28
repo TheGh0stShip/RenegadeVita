@@ -2063,8 +2063,6 @@ static int Run_Session(int argc, char **argv)
 	printf("a31.mission_ranks_loaded=%s,count=%u,error=%d\n",
 		ranks_loaded ? "true" : "false", ranks_status.count, ranks_status.error);
 	Renegade_Set_Find_Roots(roots);
-	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(roots);
-	if (recovered_saves) printf("a31.interrupted_saves_restored=%u\n", recovered_saves);
 	RenegadeRootedFileFactoryClass root_factory(roots);
 	MixFileFactoryClass always2_factory(kAlways2Archive, &root_factory);
 	MixFileFactoryClass always_dbs_factory(kAlwaysDbsArchive, &root_factory);
@@ -2090,6 +2088,9 @@ static int Run_Session(int argc, char **argv)
 	FileFactoryClass *previous_write_factory = _TheWritingFileFactory;
 	_TheFileFactory = &factory_list;
 	_TheWritingFileFactory = &root_factory;
+	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(roots,
+		SaveGameManager::Is_Intact, Renegade_First_Free_Manual_Save_Slot);
+	if (recovered_saves) printf("a31.interrupted_saves_restored=%u\n", recovered_saves);
 	HostSharedFiles::Start(roots);
 
 	bool passed = always2_factory.Is_Valid() && always_dbs_factory.Is_Valid() &&

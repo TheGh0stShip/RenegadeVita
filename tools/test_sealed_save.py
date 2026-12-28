@@ -14,6 +14,7 @@ HARNESS = r'''
 #include <cstring>
 #include <string>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "wwstring.h"
 #include "widestring.h"
 #include "chunkio.h"
@@ -21,6 +22,7 @@ HARNESS = r'''
 #include "saveload.h"
 #include "saveloadsubsystem.h"
 #include "renegade_file_factory.h"
+#include "renegade_find_files.h"
 FileFactoryClass *_TheFileFactory = NULL;
 FileFactoryClass *_TheWritingFileFactory = NULL;
 void _Force_Link_Twiddler(void) {}
@@ -129,6 +131,55 @@ int main(int argc, char **argv)
 	const std::string good = Bytes(PATH);
 	CHECK(good.size() > 65536 && SaveGameManager::Is_Intact(NAME));
 
+	// A regular destination with a readable header is not proof of a complete save.
+	const char *previous = "user/save/one.sav.previous";
+	std::string damaged = good;
+	damaged[damaged.size() - 1] ^= 0x01;
+	Put(previous, good);
+	Put(PATH, damaged);
+	FileClass *probe = factory.Get_File(NAME);
+	CHECK(probe && probe->Is_Available());
+	factory.Return_File(probe);
+	CHECK(!SaveGameManager::Is_Intact(NAME));
+	CHECK(access(previous, F_OK) == 0 && Bytes(previous) == good && Bytes(PATH) == damaged);
+	CHECK(!Renegade_Replace_File("user/save/absent.pending", PATH));
+	CHECK(Bytes(previous) == good && Bytes(PATH) == damaged);
+	Renegade_Set_Find_Roots(roots);
+	auto recover = [&]() {
+		return Renegade_Recover_Interrupted_Saves(roots, SaveGameManager::Is_Intact,
+			Renegade_First_Free_Manual_Save_Slot);
+	};
+	// A new pending file and an occupied manual slot are both reserved.
+	Put("user/save/savegame01.sav.pending", "unfinished");
+	Put("user/save/savegame02.sav", "other game");
+	CHECK(Renegade_Recover_Interrupted_Saves(roots) == 0);
+	CHECK(Renegade_Recover_Interrupted_Saves(roots, SaveGameManager::Is_Intact, [] { return 0; }) == 0);
+	CHECK(Bytes(previous) == good && Bytes(PATH) == damaged);
+	CHECK(recover() == 1 && recover() == 0);
+	CHECK(access(previous, F_OK) != 0 && Bytes(PATH) == damaged);
+	CHECK(Bytes("user/save/savegame03.sav") == good && SaveGameManager::Is_Intact("savegame03.sav"));
+	CHECK(Bytes("user/save/savegame01.sav.pending") == "unfinished");
+	CHECK(Bytes("user/save/savegame02.sav") == "other game");
+	// Preserve an unresolved pair, even when a retry has data ready to commit.
+	Put(previous, damaged); Put("user/save/one.sav.pending", good);
+	CHECK(recover() == 0);
+	CHECK(!Renegade_Replace_File("user/save/one.sav.pending", PATH));
+	CHECK(Bytes(previous) == damaged && Bytes(PATH) == damaged);
+	CHECK(Bytes("user/save/one.sav.pending") == good);
+	CHECK(remove("user/save/one.sav.pending") == 0);
+	// A truncated main has no readable description. A verified backup still
+	// gets its own selectable slot, leaving the short primary untouched.
+	Put(previous, good); Put(PATH, "short");
+	CHECK(recover() == 1 && Bytes(PATH) == "short");
+	CHECK(Bytes("user/save/savegame04.sav") == good && SaveGameManager::Is_Intact("savegame04.sav"));
+	Put(PATH, good);
+	Put(previous, damaged);
+	CHECK(recover() == 0 && Bytes(previous) == damaged && Bytes(PATH) == good);
+	Put(previous, good);
+	Put("user/save/one.sav.previous.previous", "unrelated");
+	CHECK(recover() == 1 && Bytes(PATH) == good && Bytes("user/save/savegame05.sav") == good);
+	CHECK(Bytes("user/save/one.sav.previous.previous") == "unrelated");
+
 	// The four values an earlier version reads are unchanged, and it accepts the file.
 	StringClass map; WideStringClass description; int mission = 0;
 	FileClass *file = _TheFileFactory->Get_File(NAME); CHECK(file->Open(FileClass::READ));
@@ -176,7 +227,16 @@ int main(int argc, char **argv)
 	// Legacy saves and all-zero placeholders have no usable checksum.
 	for (bool placeholder : {false, true}) {
 		Save(NAME, placeholder, false);
-		CheckSelection(NAME, PATH, Bytes(PATH));
+		const std::string original = Bytes(PATH);
+		std::string unknown_map = original;
+		const size_t at = unknown_map.find("M01.lsd");
+		CHECK(at != std::string::npos);
+		unknown_map[at] = 'X';
+		Put(PATH, unknown_map); Put(previous, good);
+		CHECK(SaveGameManager::Is_Intact(NAME));
+		CHECK(recover() == 1 && Bytes(PATH) == unknown_map);
+		CHECK(Bytes(placeholder ? "user/save/savegame07.sav" : "user/save/savegame06.sav") == good);
+		CheckSelection(NAME, PATH, original);
 	}
 	for (int i = 1; i < argc; ++i) CheckSelection(NAME, PATH, Bytes(argv[i]));
 	CHECK(!SaveGameManager::Is_Intact("data/save/none.sav"));
@@ -259,6 +319,7 @@ int main() {
                             '-I' + str(STAGE / 'wwlib'), '-I' + str(STAGE / 'wwmath'), '-I' + str(STAGE / 'wwdebug'),
                             '-I' + str(STAGE / 'wwsaveload'),
                             str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
+                            str(ROOT / 'port/filesystem/renegade_find_files.cpp'),
                             str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
                             *[str(STAGE / 'wwsaveload' / n) for n in
                               ('saveload.cpp', 'saveloadsubsystem.cpp', 'pointerremap.cpp', 'persistfactory.cpp')],

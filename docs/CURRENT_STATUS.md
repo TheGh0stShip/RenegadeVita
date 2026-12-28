@@ -10,7 +10,11 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md) is the current internal build. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch.
+[Dev463](../reports/DEV463_SAVE_RECOVERY.md) is the current internal alpha. If both a save and its older backup exist at startup, a readable backup can appear in a separate manual slot. See [save recovery](TROUBLESHOOTING.md#a-save-disappears-after-an-interrupted-write).
+
+[Dev462](../reports/DEV462_NATIVE_AUTOSAVE.md) moved the storage portion of autosaving off the game thread when the writer is available. PSTV cold-loaded the resulting M03 autosave. The matched first simulation step took 212 ms against 402 ms. The whole frame behind the loading picture took 446 ms against 465 ms. Visible performance and warning readability still need review.
+
+On PSTV with [dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md), declining the rank retry preserved the original rank through a cold launch.
 In a [follow-up](../reports/DEV461_CAMPAIGN_CONTINUITY.md), PSTV restored a manual M03 save with both pending objectives after a cold launch. On the host, selected checkpoints preserved four ranks into M04. All four fresh unassisted attempts stopped in M01 or M02. The [campaign checklist](../reports/campaign/BETA_READINESS.md)
 covers the remaining release tests.
 

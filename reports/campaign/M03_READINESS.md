@@ -1,5 +1,13 @@
 # M03 readiness: source and retail-data trace
 
+## Dev462 · PSTV campaign autosave
+
+The [native write test](../DEV462_NATIVE_AUTOSAVE.md) used the same
+late M02 starting save on dev461 and dev462. Both produced M03
+autosaves and restored control at the same position on cold load.
+Neither snapshot had objectives yet. This leaves the separate
+comparison of later M03 saves open.
+
 ## Dev461 follow-up · Optional failure and recovery
 
 The [pilot](../DEV461_CAMPAIGN_CONTINUITY.md) now accepts a final result for secondaries

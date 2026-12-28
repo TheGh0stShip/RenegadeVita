@@ -332,17 +332,24 @@ static int Platform_Rename(const char *source, const char *destination)
 }
 #endif
 
+static bool Is_Save_Filename(const char *path)
+{
+	const size_t length = strlen(path);
+	return length > 4 && strcasecmp(path + length - 4, ".sav") == 0;
+}
+
 bool Renegade_Replace_File(const char *source, const char *destination)
 {
-	if (Platform_Rename(source, destination) == 0) return true;
-	// If the slot is missing, an interrupted transaction may have left
-	// its only valid copy in .previous. Do not discard that copy.
-	struct stat status;
-	if (stat(destination, &status) != 0 || !S_ISREG(status.st_mode)) return false;
 	char previous[1024 + 16];
 	const int length = snprintf(previous, sizeof(previous), "%s.previous", destination);
 	if (length <= 0 || length >= static_cast<int>(sizeof(previous))) return false;
-	remove(previous);
+	struct stat status;
+	const bool save = Is_Save_Filename(destination);
+	// Never reuse an unresolved save backup as scratch space for a retry.
+	if (save && (lstat(previous, &status) == 0 || errno != ENOENT)) return false;
+	if (Platform_Rename(source, destination) == 0) return true;
+	if (stat(destination, &status) != 0 || !S_ISREG(status.st_mode)) return false;
+	if (!save) remove(previous);
 	if (Platform_Rename(destination, previous) != 0) return false;
 	if (Platform_Rename(source, destination) != 0) {
 		(void)Platform_Rename(previous, destination);
@@ -354,14 +361,18 @@ bool Renegade_Replace_File(const char *source, const char *destination)
 
 bool Renegade_Recover_Interrupted_Replace(const char *destination)
 {
+	// An explicit read of the backup must never touch a second companion.
+	const size_t size = strlen(destination);
+	constexpr size_t suffix = sizeof(".sav.previous") - 1;
+	if (size > suffix && !strcasecmp(destination + size - suffix, ".sav.previous")) return false;
 	char previous[1024 + 16];
 	const int length = snprintf(previous, sizeof(previous), "%s.previous", destination);
 	if (length <= 0 || length >= static_cast<int>(sizeof(previous))) return false;
 	struct stat status;
 	if (lstat(previous, &status) != 0 || !S_ISREG(status.st_mode)) return false;
 	if (lstat(destination, &status) == 0) {
-		// The new file reached its slot; only the cleanup was interrupted.
-		if (S_ISREG(status.st_mode)) remove(previous);
+		// A menu probe has not checked the save envelope or payload yet.
+		if (!Is_Save_Filename(destination) && S_ISREG(status.st_mode)) remove(previous);
 		return false;
 	}
 	return errno == ENOENT && Platform_Rename(previous, destination) == 0;
@@ -439,7 +450,8 @@ void *Write_Save(void *)
 
 }  // namespace
 
-unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots)
+unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots,
+	bool (*intact)(const char *), int (*free_slot)())
 {
 	// An interruption between the two native renames hides the old slot
 	// from both *.sav menus. An exact-name open would recover it too late.
@@ -466,8 +478,32 @@ unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots)
 	unsigned recovered = 0;
 	for (const auto &slot : slots) {
 		const auto path = Renegade_Resolve_Path(roots, slot.c_str(), RENEGADE_PATH_READ);
-		if (path.success && path.writable_namespace && path.confirmed_missing &&
-			Renegade_Recover_Interrupted_Replace(path.physical)) ++recovered;
+		if (!path.success || !path.writable_namespace) continue;
+		if (path.confirmed_missing) {
+			if (Renegade_Recover_Interrupted_Replace(path.physical)) ++recovered;
+			continue;
+		}
+
+		// Only examine an exact pair. A name with a different case, link or
+		// directory is not evidence of a completed replacement.
+		if (!intact || !free_slot || !path.existing_case_matched ||
+			lstat(path.physical, &status) != 0 || !S_ISREG(status.st_mode)) continue;
+		const std::string prior = std::string(path.physical) + ".previous";
+		if (prior != std::string(folder.physical) + "/" + slot + ".previous" ||
+			lstat(prior.c_str(), &status) != 0 || !S_ISREG(status.st_mode)) continue;
+		// An unsealed primary can pass the menu check even when unusable.
+		// Keep it byte-for-byte. Recover a readable backup independently
+		// and leave an unreadable pair alone for a later attempt.
+		const std::string logical = "save/" + slot + ".previous";
+		if (!intact(logical.c_str())) continue;
+		const int number = free_slot();
+		if (number <= 0) continue;
+		char name[48];
+		snprintf(name, sizeof(name), "save/savegame%02d.sav", number);
+		const auto target = Renegade_Resolve_Path(roots, name, RENEGADE_PATH_READ);
+		if (target.success && target.writable_namespace && target.confirmed_missing &&
+			lstat(target.physical, &status) != 0 && errno == ENOENT &&
+			Platform_Rename(prior.c_str(), target.physical) == 0) ++recovered;
 	}
 	return recovered;
 }

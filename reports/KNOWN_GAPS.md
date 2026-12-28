@@ -1,5 +1,16 @@
 # Known gaps
 
+## Dev463 and dev462 · December 28, 2026
+
+The [native writer](DEV462_NATIVE_AUTOSAVE.md) returned control
+before an M03 autosave finished on PSTV. One matched transition
+cannot establish a sustained improvement. Check the failure message
+against the display, then repeat with a manual save and immediate
+restart during active play. [Dev463](DEV463_SAVE_RECOVERY.md) keeps unresolved save
+pairs in place. Verify recovery across an interrupted update and
+repeat on the handheld. Complete the campaign from New Game and
+resolve the independent M03 comparison before declaring beta.
+
 ## Dev461 campaign follow-up · December 28, 2026
 
 The [M04 rally saves](DEV461_CAMPAIGN_CONTINUITY.md) counted the player and only two

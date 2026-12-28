@@ -2,12 +2,14 @@
 
 ## December 28, 2026
 
-[Dev461](DEV461_RANK_RECOVERY_AND_M02.md) is the latest internal player build.
-On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15.
-A [later sequence of reloads](DEV461_CAMPAIGN_CONTINUITY.md) retained four ranks into M04.
-Four fresh attempts stopped in M01 or M02. Trace the third prisoner
-at the M04 rally and repeat from New Game on one build. The M03
-comparison still requires a stock PC reference.
+[Dev463](DEV463_SAVE_RECOVERY.md) is the latest internal player build. It protects
+a prior save that survived alongside a damaged or incomplete replacement.
+[Dev462](DEV462_NATIVE_AUTOSAVE.md) lets the card finish an autosave
+while play continues. PSTV loaded its M03 autosave in a new process.
+
+A selected host checkpoint reached M05. Three fresh attempts ended
+in M02. Handheld acceptance, the M03 comparison with a stock PC,
+ordinary campaign play and retail content coverage remain open.
 
 [Dev460](DEV460_ZONE_AND_RANK_RETRY.md) introduced the retry question.
 PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four new host profiles reached M02 without assistance. All stopped there.

@@ -67,10 +67,19 @@ files ending in `.previous` or `.pending`. Keep your configuration
 backup with it. A `.sav.pending` file can be incomplete. Do not rename
 it over a working save.
 
-Internal dev450 checks for missing slots before opening the menus. If
-`savegame03.sav` is missing and its `savegame03.sav.previous` backup
-exists, the game restores the earlier file. The normal load checks
-still apply. This change is absent from the dev419 and dev433 downloads.
+Since internal dev450, startup restores a missing slot from its
+`.sav.previous` file. The usual load checks still apply.
+
+With [internal dev463](../reports/DEV463_SAVE_RECOVERY.md), look in **Load Game**
+for another manual save if the slot and its backup were both present.
+A readable backup can appear under its original in-game description in
+a new slot. The newer file keeps its name. Check the mission and the
+saved position before you resume.
+
+If the backup cannot be checked or the move fails, the game leaves the
+pair in place and refuses to overwrite it. Use a different slot. Keep
+both files for recovery. The public dev419 and dev433 downloads predate
+these changes.
 
 ## Saving after the player dies
 

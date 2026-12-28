@@ -61,7 +61,14 @@ That run is excluded from the comparison.
 
 Both files identify M03 with matching descriptions and no objectives
 at snapshot time. They have distinct hashes. In each session the
-player had control on the first normal frame.
+player had control on the first normal frame. A cold launch of each
+build loaded the actual file from slot 0. Moving to slot 02 and
+back confirmed the selection. Both restored the original character
+at the same position with full health and frame-zero control.
+The saved bytes matched before and after each reload. Each test
+ended with two saves and three configuration files restored and
+verified. The two private receipts each cover 72 files and 86
+log entries.
 
 ## Host and package checks
 
@@ -89,6 +96,8 @@ executable matched the VPK. The emulator was left closed.
 | Dev461 normal PSTV receipt | `04061a4075d21ef5a26af89e96fd895d4af490fc58dd37731c597a72a4272593` |
 | Dev461 M03 autosave | `90835d16a8d5a67584677e656d844188aa2d5256fed8f8282cdb9af8b80c8717` |
 | Dev462 M03 autosave | `b6bea89f72e2d28e73102c2a2b443dd3f1b259b104faed4e238a718a8642fcdd` |
+| Dev462 normal PSTV receipt | `dd9add4b9f4c2219166d059991b31b733e9599ebc6460386d2237834994be44b` |
+| Dev462 cold launch log | `1bbec6c6c99a2ce91877bd4c8ba478c18918d754b08b48d2bdcee5ed7eab9ee7` |
 
 ## Release boundary
 

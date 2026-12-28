@@ -26,6 +26,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev463 · internal](reports/DEV463_SAVE_RECOVERY.md) | Startup can put a readable backup in a free manual slot when both versions survive an interrupted overwrite. The newer file stays in place. |
+| [Dev462 · internal](reports/DEV462_NATIVE_AUTOSAVE.md) | Campaign autosaves can finish in the background. On PSTV, a fresh launch loaded the new M03 autosave with control on the first frame. |
 | [Dev461 · follow-up](reports/DEV461_CAMPAIGN_CONTINUITY.md) | PSTV restored an M03 save after a cold launch. The host reached M04 by reloading selected saves. A continuous unassisted run remains open. |
 | [Dev461 · internal](reports/DEV461_RANK_RECOVERY_AND_M02.md) | The score screen can reopen a temporarily inaccessible rank file on retry. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. |
 | [Dev460 · internal](reports/DEV460_ZONE_AND_RANK_RETRY.md) | If a mission rank fails to save, the score screen offers a retry. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. |

@@ -1,5 +1,18 @@
 # Renegade Vita port status
 
+## Native saves · December 28, 2026
+
+[Dev463](DEV463_SAVE_RECOVERY.md) protects an older save when a
+damaged file occupies the original slot. The host recovered a PSTV
+M03 backup into slot 03, preserved the primary and made no duplicate
+on a second launch. The native PSTV test is pending.
+
+[Dev462](DEV462_NATIVE_AUTOSAVE.md) returned from an M03 autosave
+on PSTV while the card was still writing. The file survived a cold
+launch and restored control at the original position. The whole first
+frame behind the loading screen took 446 ms against 465 ms in dev461.
+Visible performance, warning readability and handheld testing remain open.
+
 ## Dev461 follow-up · December 28, 2026
 
 The [campaign pilot](DEV461_CAMPAIGN_CONTINUITY.md) verified 13 pairs of host saves.

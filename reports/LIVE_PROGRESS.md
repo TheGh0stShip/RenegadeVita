@@ -1,5 +1,21 @@
 # Live engineering progress
 
+## Dev463 and dev462 · December 28, 2026
+
+[█████░] 5/6 dev462 checks complete.
+
+Dev462 passed host contracts, ARM packaging, Vita3K installation, the
+[matched PSTV transition](DEV462_NATIVE_AUTOSAVE.md) and cold load.
+The 765,634-byte save survived a new process. The refused write
+remains under test.
+
+[███░] 3/4 dev463 checks complete.
+
+The [backup fix](DEV463_SAVE_RECOVERY.md) passed host recovery,
+ARM package checks and Vita3K installation. Two original host startup
+runs recovered one M03 save with no duplicate. Load a recovered slot
+on PSTV next. These counts cover candidate checks only.
+
 ## Dev461 campaign follow-up · December 28, 2026
 
 [Campaign continuity](DEV461_CAMPAIGN_CONTINUITY.md) · [█████] 5/5 follow-up checks complete.

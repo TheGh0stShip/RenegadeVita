@@ -48,6 +48,15 @@ or mission reset cancels a pending message. The text renderer also
 drops cached lines when the queue shrinks. Mission help and subtitles
 keep their original display paths.
 
+## An interrupted overwrite
+
+When the primary file is missing, startup can restore the earlier file
+to its original name. When both files remain, [dev463](../DEV463_SAVE_RECOVERY.md)
+keeps the primary in place. An older copy that passes the engine's
+integrity check moves to a free manual slot. An unresolved pair blocks
+another overwrite. An explicit player deletion still removes the slot
+and its companions.
+
 ## What the autosave contains
 
 - The full level dynamic state. This includes the star soldier with the inventory carried

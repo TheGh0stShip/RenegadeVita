@@ -61,8 +61,10 @@ bool Renegade_Replace_File(const char *source, const char *destination);
 // "<destination>.previous". Moves it back; returns true when it restored it.
 bool Renegade_Recover_Interrupted_Replace(const char *destination);
 // Game thread at startup, before the original menus search for *.sav.
-// Restores only absent slots in the user's flat save directory.
-unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots);
+// Without the engine callbacks only absent slots are restored. For an
+// occupied pair, recover a readable backup into a free manual slot.
+unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots,
+	bool (*intact)(const char *) = nullptr, int (*free_slot)() = nullptr);
 RenegadeFileFactoryStatistics Renegade_File_Factory_Get_Statistics(void);
 // RVIO1 load-time I/O mask (renegade_load_io.h). Set once before the retail
 // MIX factories are constructed. A zero override restores reference I/O.

@@ -3,9 +3,10 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Selected host saves](DEV461_CAMPAIGN_CONTINUITY.md) carried four ranks into M04.
-Trace the third prisoner at the rally and require an original M05
-handoff. Repeat from a new profile without selecting successful saves.
+Prioritize [native save recovery](DEV462_NATIVE_AUTOSAVE.md), including
+an in-play checkpoint, immediate restart, a manual save after a failure
+and a cold load on each device. The selected host route reached M05.
+Repeat from New Game with the player build and check missing content.
 For M02, isolate why the watched value stayed at 100 in one history.
 Check the single M03 value that changes on reload against a matching
 stock PC run. One specialist covers both devices

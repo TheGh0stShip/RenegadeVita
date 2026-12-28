@@ -2,6 +2,17 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Recover an interrupted overwrite
+
+Use a disposable profile. Reserve a low manual slot with an existing
+save and another with a pending file. Pair a damaged test save with a
+known, intact copy at the same name plus `.previous`. Launch the game
+and check that [dev463](../reports/DEV463_SAVE_RECOVERY.md) preserves the primary,
+moves the readable backup to the first free manual slot, and lists it
+in **Load Game**. Compare the bytes before loading. Repeat startup to
+rule out duplicate recovery. Confirm that an unreadable pair survives
+a failed overwrite. Keep raw saves and profile files out of Git.
+
 ## Check the native autosave
 
 Use the player configuration with development checkpoints disabled.

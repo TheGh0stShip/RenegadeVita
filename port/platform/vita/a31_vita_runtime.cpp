@@ -7107,8 +7107,6 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	A30_Vita_Log("A3.5 startup: pre-cache visibility before MIX factory construction display=%d\n",
 		startup_screen_result >= 0 ? 1 : 0);
 	Renegade_Set_Find_Roots(kVitaRoots);
-	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(kVitaRoots);
-	if (recovered_saves) A30_Vita_Log("A4 save recovery: restored=%u\n", recovered_saves);
 	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report_Atomic_Write);
 	if (Heap_Allows_Recorder()) Run_Recorder_Latch();
 	RenegadeRootedFileFactoryClass root_factory(kVitaRoots);
@@ -7193,6 +7191,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	FileFactoryClass *previous_write_factory = _TheWritingFileFactory;
 	_TheFileFactory = &factory_list;
 	_TheWritingFileFactory = &root_factory;
+	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(kVitaRoots,
+		SaveGameManager::Is_Intact, Renegade_First_Free_Manual_Save_Slot);
+	if (recovered_saves) A30_Vita_Log("A4 save recovery: restored=%u\n", recovered_saves);
 	const char *failed_probe = nullptr;
 	const char *const retail_probe_names[] = {
 		"stylemgr.ini", "WWAudio.ini", "hd_reticle.dds"

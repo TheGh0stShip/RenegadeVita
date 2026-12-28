@@ -635,8 +635,8 @@ int main()
 	}
 
 	// An interruption between the two renames leaves only "<slot>.previous";
-	// the next access to the slot restores it. A finished replace with a
-	// leftover aside copy only removes the copy.
+	// the next access to the slot restores it. A menu probe of an occupied
+	// slot cannot discard an unverified copy.
 	{
 		CHECK(rename((user + "/save/slot.sav").c_str(),
 			(user + "/save/slot.sav.previous").c_str()) == 0);
@@ -660,7 +660,11 @@ int main()
 		RenegadeRootedFileClass second_reader(roots, "slot.sav");
 		CHECK(second_reader.Is_Available());
 		CHECK(Read_All(user + "/save/slot.sav") == "new");
-		CHECK(stat((user + "/save/slot.sav.previous").c_str(), &status) != 0);
+		CHECK(Read_All(user + "/save/slot.sav.previous") == "stale");
+		CHECK(!Renegade_Replace_File((user + "/save/absent.pending").c_str(),
+			(user + "/save/slot.sav").c_str()));
+		CHECK(Read_All(user + "/save/slot.sav.previous") == "stale");
+		CHECK(remove((user + "/save/slot.sav.previous").c_str()) == 0);
 
 		// Neither a directory nor a dangling link is a committed replacement.
 		const std::string blocked = user + "/save/blocked.sav";

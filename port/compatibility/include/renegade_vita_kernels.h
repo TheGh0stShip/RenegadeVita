@@ -26,7 +26,8 @@ enum RenegadeVitaKernelBit {
 	RENEGADE_KERNEL_SKIN = 0x02,         // skin positions and normals
 	RENEGADE_KERNEL_LIGHT = 0x04,        // material colours of a mesh pass
 	RENEGADE_KERNEL_SEGMENT_BOX = 0x08,  // line segment against an aligned box
-	RENEGADE_KERNEL_ALL = 0x0f,
+	RENEGADE_KERNEL_SKIN_COLOR = 0x10,   // opt-in white textured skins, original alpha
+	RENEGADE_KERNEL_ALL = 0x1f,
 	// The box test computes every axis, the scalar code leaves at the first one
 	// that separates. Which of them wins depends on the scene, so it stays off
 	// until a console run has decided.
@@ -81,6 +82,10 @@ struct RenegadeKernelLight {
 
 // Writes count RGBA colours, four floats each, clamped to 0..1.
 void Renegade_Kernel_Light(const RenegadeKernelLight &light, const float *normals,
+	unsigned count, float *colors);
+
+// White modulation for a textured skin. A missing vertex source uses opacity.
+void Renegade_Kernel_Skin_Colors(const unsigned *argb, float opacity,
 	unsigned count, float *colors);
 
 // 0 = segment outside the box, 1 = overlapping, 2 = both ends inside.

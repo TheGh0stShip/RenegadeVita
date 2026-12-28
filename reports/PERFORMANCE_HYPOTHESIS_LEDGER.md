@@ -1,5 +1,18 @@
 # Performance hypothesis ledger
 
+## M02 character rendering · December 28, 2026
+
+[Dev470](DEV470_SKIN_COLORS.md) compared two character colour paths at
+the dam on PSTV. Rendering averaged 26.17 and 26.19 ms per frame.
+The original path stays enabled. Both runs missed 30 FPS on all
+480 measured frames.
+
+The hypothesis was that bypassing unused lighting work would
+reduce submission cost. The main risk was incorrect opacity.
+Only constant opacity appeared in this pair. Submission averaged
+12.707 and 12.710 ms. The linked report includes frame percentiles,
+memory samples and the visual comparison. Defer adoption.
+
 ## M02 dam · visibility diagnostics · December 28, 2026
 
 [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) removes a 6–8 ms diagnostic traversal every 120 frames

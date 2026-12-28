@@ -412,6 +412,28 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 
 } // namespace
 
+void Renegade_Kernel_Skin_Colors(const unsigned *argb, float opacity,
+	unsigned count, float *colors)
+{
+	const float32x4_t one = vdupq_n_f32(1.0f);
+	float32x4x4_t rgba;
+	rgba.val[0] = rgba.val[1] = rgba.val[2] = one;
+	rgba.val[3] = Clamp_Unit(vdupq_n_f32(opacity));
+	unsigned index = 0U;
+	for (; count - index >= 4U; index += 4U) {
+		if (argb != NULL)
+			rgba.val[3] = Byte_To_Unit(vshrq_n_u32(vld1q_u32(argb + index), 24));
+		vst4q_f32(colors + 4U * index, rgba);
+	}
+	// Never read padding after the last source colour.
+	for (; index < count; ++index) {
+		float *out = colors + 4U * index;
+		out[0] = out[1] = out[2] = 1.0f;
+		out[3] = argb != NULL ? static_cast<float>(argb[index] >> 24U) / 255.0f :
+			(opacity >= 0.0f ? (opacity > 1.0f ? 1.0f : opacity) : 0.0f);
+	}
+}
+
 void Renegade_Kernel_Light(const RenegadeKernelLight &light, const float *normals,
 	unsigned count, float *colors)
 {

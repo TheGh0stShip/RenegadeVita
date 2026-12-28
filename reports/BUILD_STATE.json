@@ -1,4 +1,68 @@
 {
+  "dev470_skin_colors_20261228": {
+    "candidate": "A3.5-dev470",
+    "review": "reports/DEV470_SKIN_COLORS.md",
+    "status": "Internal checkpoint. Keep default 07. Neither path met 30 FPS at the dam.",
+    "host": {
+      "focused": 385,
+      "pure": 1431,
+      "modules": 190,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "skin_cases": 4180
+    },
+    "build": {
+      "label": "A3.5-dev470",
+      "vpk": "804910ec0f6378455b4913dee27eb8f758c20883bf651a36078a5d401b802838",
+      "self": "91665524bbc7687a646348c96a7bc7743ae5bfee27cff76c2a73b6bfba265d4e",
+      "elf": "69f20f05faafde43a8befb581ddd24fadeadf7f009d70b73ed13328422e8d919",
+      "vpk_bytes": 6893467,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 843,
+      "map_sha256": "f3aa9ced9bb0d8e7903468b87c15e41ada9b009db1e95af88bd1372446ad016c",
+      "symbols_sha256": "1b4f2620d0d7a4333a691adb2e58fdf1670a6b2b4b007ca563609da00045dad5",
+      "inventory_sha256": "5e5ba3f17ce6760b459bebadb914c4e7bee27d2773051cf37ffe3c7306717533",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": true
+    },
+    "pstv": {
+      "same_camera": true,
+      "restored": true,
+      "original": {
+        "mask": "07",
+        "frames": 480,
+        "frame_us_median_p95_p99_worst": [
+          40964.5,
+          45022,
+          49541,
+          61787
+        ],
+        "immediate_us_per_frame": 7357.938,
+        "render_us_per_frame": 26171.65,
+        "receipt": "60874c5ec295b87e0205b60090d6ed46ee3d3fb1bc388464e5fe76a032b75335",
+        "session": "4bce4d47ea44ad46ab16dbec5a2895699f9fb7cb6388532477eb2f4cabd5234c",
+        "frame": "689aa31bead8cab75f9a49702fa8a8ffb5b693c5c0ff3bb91ed4e61dc970271d"
+      },
+      "opt_in": {
+        "mask": "17",
+        "frames": 480,
+        "frame_us_median_p95_p99_worst": [
+          39718.5,
+          44002,
+          46869,
+          54854
+        ],
+        "immediate_us_per_frame": 7374.973,
+        "render_us_per_frame": 26190.86,
+        "receipt": "010e63540e50d8c6059459a9ea39f0b2dff8aa1d90ded90565af56bff3b801c7",
+        "session": "9ec9c62fec5bd617cc2dd3c7f7592a9b7fda1dca4fd8526aeaa5258bb6a11c7f",
+        "frame": "5872b677585c17f6f75ac7675f1ae98a2332bb0f952432e1f16bdd109e2d62e4"
+      }
+    },
+    "handheld": "untested"
+  },
   "dev469_save_recovery_and_m02_20261228": {
     "candidate": "A3.5-dev469",
     "review": "reports/DEV469_SAVE_RECOVERY_AND_M02.md",

@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## M02 character rendering · December 28, 2026
+
+[Dev470](DEV470_SKIN_COLORS.md) compared two character colour paths at
+the dam on PSTV. Rendering averaged 26.17 and 26.19 ms per frame.
+The original path stays enabled. Both runs missed 30 FPS on all
+480 measured frames.
+
 ## Save recovery and M02 rendering · December 28, 2026
 
 [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects save backups in both menus.

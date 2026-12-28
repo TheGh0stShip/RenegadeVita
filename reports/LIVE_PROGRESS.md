@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev470 · December 28, 2026
+
+[████] 4/4 comparison checks complete.
+
+[Dev470](DEV470_SKIN_COLORS.md) passed host and ARM colour checks,
+Vita3K installation and a paired PSTV comparison. The immediate
+mesh pass still took about 7.36 ms per frame. Keep the original
+default. Next, protect a paused mission against unusable saves.
+
 ## Dev469 · December 28, 2026
 
 [████] 4/4 recovery checks complete.

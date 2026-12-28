@@ -22,6 +22,7 @@ SCALAR = (
     "struct PreparedMaterialColor {",
     "inline MaterialVertexColor Evaluate_Prepared_Material_Color(",
     "void Prepare_Kernel_Light(",
+    "bool Kernel_Pass_Colors(",
 )
 # name: (text in the kernel file, wrong replacement, group that must differ)
 WRONG = {
@@ -48,6 +49,11 @@ WRONG = {
         "vmlaq_f32(lit.g, dot, vmulq_f32(diffuse.g, vld1q_dup_f32(color + 1)))", "light"),
     "colour bytes times one factor": (
         "vmlaq_n_f32(vmulq_n_f32(v, 0x1.01p-8f), v, 0x1.010102p-24f)", "vmulq_n_f32(v, 1.0f / 255.0f)", "light"),
+    "skin alpha taken from red": (
+        "vshrq_n_u32(vld1q_u32(argb + index), 24)",
+        "vshrq_n_u32(vld1q_u32(argb + index), 16)", "skin colour"),
+    "skin tail loses opacity": (
+        "out[3] = argb != NULL ?", "out[3] = false ?", "skin colour"),
     "short normals normalised": (
         "Greater(squared, vdupq_n_f32(0.000001f))", "Greater(squared, vdupq_n_f32(0.0f))", "light"),
     "cross axis with a swapped extent": (
@@ -63,6 +69,17 @@ def scalar_functions():
     source = RENDERER.read_text()
     parts = ["#include <cmath>\nclass VertexMaterialClass;\n"]
     for start in SCALAR:
+        if start == "bool Kernel_Pass_Colors(":
+            # Keep the real dispatcher. Supply a pass whose material sources
+            # have already been resolved by the original renderer.
+            parts.append("""
+struct RenderInfoClass { PreparedMaterialColor prepared; };
+static uint64_t g_material_skin_rgb_skips, g_skin_constant_vertices, g_skin_argb_vertices;
+static struct { uint64_t material_color_cache_hits, material_color_evaluations; } g_statistics;
+static const PreparedMaterialColor &Prepared_Material_Color(VertexMaterialClass *,
+    const unsigned *, const unsigned *, const Vector3 *, const RenderInfoClass &info)
+{ return info.prepared; }
+""")
         first = source.index(start)
         end = source.index("{", first)
         depth = 0
@@ -123,6 +140,7 @@ class VitaKernelTests(unittest.TestCase):
         result = self.run_kernels(KERNELS.read_text(), "kernels", 60000)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS failures=0", result.stdout)
+        self.assertIn("skin colour cases=4180", result.stdout)
 
     def test_wrong_kernels_are_noticed(self):
         text = KERNELS.read_text()

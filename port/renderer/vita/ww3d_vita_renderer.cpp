@@ -2184,6 +2184,8 @@ CachedMaterialVertexColor *g_material_color_scratch = NULL;
 int g_material_color_capacity = 0;
 uint32_t g_material_color_generation = 0U;
 uint64_t g_material_skin_rgb_skips = 0U;
+uint64_t g_skin_constant_vertices = 0U;
+uint64_t g_skin_argb_vertices = 0U;
 
 bool Begin_Material_Color_Pass(int vertex_count)
 {
@@ -2463,9 +2465,22 @@ bool Kernel_Pass_Colors(bool cache_material_colors, VertexMaterialClass *materia
 		!light_directions.has_world_normals || vertex_count < 4) return false;
 	const PreparedMaterialColor &prepared =
 		Prepared_Material_Color(material, color1, color2, normals, render_info);
+	const uint64_t count = static_cast<uint64_t>(vertex_count);
+	if (white) {
+		// Count the same eligible vertices in both arms of the comparison.
+		if (prepared.diffuse_colors != NULL) g_skin_argb_vertices += count;
+		else g_skin_constant_vertices += count;
+		if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SKIN_COLOR)) {
+			// The original pass substitutes white after lighting, preserving
+			// diffuse alpha. Neither normals nor light colours affect this draw.
+			Renegade_Kernel_Skin_Colors(prepared.diffuse_colors, prepared.alpha,
+				static_cast<unsigned>(vertex_count), colors);
+			g_material_skin_rgb_skips += count;
+			return true;
+		}
+	}
 	RenegadeKernelLight light;
 	Prepare_Kernel_Light(prepared, light_directions, light);
-	const uint64_t count = static_cast<uint64_t>(vertex_count);
 	if (white) {
 		// Textured skins: white with the material's alpha.
 		if (prepared.diffuse_colors != NULL) return false;
@@ -3069,10 +3084,26 @@ void Check_Light_Kernel()
 			differences += memcmp(&scalar[index], &kernel[index], sizeof(float)) != 0 ? 1U : 0U;
 	}
 	if (differences != 0U) g_renegade_vita_kernels &= ~static_cast<unsigned>(RENEGADE_KERNEL_LIGHT);
+	unsigned skin_differences = 0U;
+	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SKIN_COLOR)) {
+		// Test both material opacity and every possible high byte on the ARM.
+		for (unsigned pass = 0U; pass < 5U; ++pass) {
+			for (unsigned i = 0U; i < VERTICES; ++i) {
+				argb[i] = ((pass * VERTICES + i) << 24U) | 0x00123456U;
+				scalar[4U * i] = scalar[4U * i + 1U] = scalar[4U * i + 2U] = 1.0f;
+				scalar[4U * i + 3U] = pass == 4U ? 0.75f : Decode_DX8_ARGB_Alpha(argb[i]);
+			}
+			Renegade_Kernel_Skin_Colors(pass == 4U ? NULL : argb, 0.75f, VERTICES, kernel);
+			if (memcmp(scalar, kernel, sizeof(scalar)) != 0) ++skin_differences;
+		}
+		if (skin_differences != 0U || differences != 0U)
+			g_renegade_vita_kernels &= ~static_cast<unsigned>(RENEGADE_KERNEL_SKIN_COLOR);
+	}
 	Vita_Append_A22_Runtime_Breadcrumb("kernels",
-		"light: vertices=%u scalar_us=%llu kernel_us=%llu differences=%u mask=%02x",
+		"light: vertices=%u scalar_us=%llu kernel_us=%llu differences=%u mask=%02x skin_color_mismatches=%u",
 		static_cast<unsigned>(VERTICES * PASSES), static_cast<unsigned long long>(scalar_us),
-		static_cast<unsigned long long>(kernel_us), differences, g_renegade_vita_kernels);
+		static_cast<unsigned long long>(kernel_us), differences, g_renegade_vita_kernels,
+		skin_differences);
 }
 #endif
 
@@ -5042,7 +5073,7 @@ void End_Frame(bool present)
 		if (Shown_Frame() % 120U == 0U) {
 			RenegadeVitaFfpProgramWarm::Sample_Window(Shown_Frame());
 			Vita_Append_A22_Runtime_Breadcrumb("render-work-cache",
-				"version=1 mode=%u frame=%u sampler_writes=%llu material_evaluations=%llu material_hits=%llu fallback_passes=%llu scratch_bytes=%llu object_table_bytes=%u direct_atlas_requests=%llu light_normalizations=%llu mesh_corners=%llu mesh_unique=%llu mesh_batches=%llu mesh_scratch=%u skin_rgb_skips=%llu",
+				"version=1 mode=%u frame=%u sampler_writes=%llu material_evaluations=%llu material_hits=%llu fallback_passes=%llu scratch_bytes=%llu object_table_bytes=%u direct_atlas_requests=%llu light_normalizations=%llu mesh_corners=%llu mesh_unique=%llu mesh_batches=%llu mesh_scratch=%u skin_rgb_skips=%llu skin_constant=%llu skin_argb=%llu",
 				g_render_work_cache_mode, Shown_Frame(),
 				static_cast<unsigned long long>(g_statistics.texture_sampler_parameter_writes),
 				static_cast<unsigned long long>(g_statistics.material_color_evaluations),
@@ -5056,7 +5087,9 @@ void End_Frame(bool present)
 				static_cast<unsigned long long>(g_mesh_unique_vertices),
 				static_cast<unsigned long long>(g_mesh_indexed_batches),
 				static_cast<unsigned>(sizeof(g_indexed_mesh_batch)),
-				static_cast<unsigned long long>(g_material_skin_rgb_skips));
+				static_cast<unsigned long long>(g_material_skin_rgb_skips),
+				static_cast<unsigned long long>(g_skin_constant_vertices),
+				static_cast<unsigned long long>(g_skin_argb_vertices));
 			Log_GL_State_Shadow_Window(Shown_Frame());
 			Log_Draw_Cost_Window(Shown_Frame());
 			Vita_Append_A22_Runtime_Breadcrumb("texture-state",
@@ -7408,6 +7441,7 @@ void Reset_Statistics()
 	g_logged_first_viewport_state_skip = false;
 	g_mesh_expanded_corners = g_mesh_unique_vertices = g_mesh_indexed_batches = 0;
 	g_material_skin_rgb_skips = 0U;
+	g_skin_constant_vertices = g_skin_argb_vertices = 0U;
 #if !RENEGADE_VITA_M00_DEMO
 	g_mesh_boundary_timing = {};
 #endif

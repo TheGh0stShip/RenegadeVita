@@ -97,6 +97,60 @@ static bool Same(const char *name, const float *expected, const float *actual, i
 	return true;
 }
 
+static void Test_Skin_Colors()
+{
+	const unsigned saved_mask = g_renegade_vita_kernels;
+	unsigned cases = 0U;
+	MaterialLightDirections directions = {};
+	directions.has_world_normals = true;
+	const float opacity[] = {-1.0f, -0.0f, 0.0f, 0.375f, 1.0f, 2.0f,
+		From_Bits(0x7fc00000U), From_Bits(0x7f800000U)};
+	for (int count = 0; count <= 260; ++count) {
+		std::vector<unsigned> source(count);
+		for (int i = 0; i < count; ++i) source[i] = (unsigned(i) << 24U) | 0x00975432U;
+		for (float alpha : opacity) for (unsigned varying = 0U; varying < 2U; ++varying) {
+			RenderInfoClass info = {};
+			info.prepared.alpha = alpha;
+			info.prepared.diffuse_colors = varying ? source.data() : NULL;
+			std::vector<float> expected(4U * count + 8U, 12345.0f);
+			std::vector<float> actual = expected;
+			for (int i = 0; i < count; ++i) {
+				float *out = &expected[4U + 4U * i];
+				out[0] = out[1] = out[2] = 1.0f;
+				out[3] = varying ? Decode_DX8_ARGB_Alpha(source[i]) : Clamp01(alpha);
+			}
+			g_renegade_vita_kernels = RENEGADE_KERNEL_LIGHT | RENEGADE_KERNEL_SKIN_COLOR;
+			g_skin_constant_vertices = g_skin_argb_vertices = g_material_skin_rgb_skips = 0U;
+			const bool filled = Kernel_Pass_Colors(true, NULL, NULL, NULL, NULL,
+				info, directions, true, count, actual.data() + 4U);
+			if (filled != (count >= 4) ||
+				g_material_skin_rgb_skips != (filled ? unsigned(count) : 0U) ||
+				g_skin_constant_vertices != (filled && !varying ? unsigned(count) : 0U) ||
+				g_skin_argb_vertices != (filled && varying ? unsigned(count) : 0U)) ++g_failures;
+			if (!filled) {
+				// The caller keeps short passes scalar. Exercise the kernel
+				// tail directly too, with exactly count readable colours.
+				Renegade_Kernel_Skin_Colors(info.prepared.diffuse_colors, alpha,
+					unsigned(count), actual.data() + 4U);
+			}
+			Same("skin colour", expected.data(), actual.data(), int(actual.size()), cases++);
+		}
+	}
+	RenderInfoClass info = {};
+	const unsigned argb[4] = {};
+	info.prepared.diffuse_colors = argb;
+	for (unsigned mask : {0U, unsigned(RENEGADE_KERNEL_LIGHT), unsigned(RENEGADE_KERNEL_SKIN_COLOR),
+		unsigned(RENEGADE_KERNEL_ALL)}) {
+		g_renegade_vita_kernels = mask;
+		float out[16] = {};
+		if (Kernel_Pass_Colors(mask != RENEGADE_KERNEL_ALL, NULL, NULL, NULL, NULL,
+			info, directions, true, 4, out)) ++g_failures;
+		++cases;
+	}
+	g_renegade_vita_kernels = saved_mask;
+	fprintf(g_output, "skin colour cases=%u\n", cases);
+}
+
 static void Test_Matrices(uint64_t rounds)
 {
 	uint64_t compared = 0U;
@@ -445,6 +499,7 @@ int main(int argc, char **argv)
 	Test_Matrices(rounds);
 	Test_Skins(rounds);
 	Test_Light(rounds);
+	Test_Skin_Colors();
 	Test_Segment_Box(rounds * 4U);
 	bool data_ok = true;
 	if (data != NULL) data_ok = Test_Data(data);

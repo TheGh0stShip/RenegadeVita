@@ -2,6 +2,14 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Compare character rendering at the M02 dam
+
+Use the [dev470 checkpoint](../reports/DEV470_SKIN_COLORS.md) with
+the frame profiler on. Compare kernel masks 07 and 17 from the same
+save. Stay still for four 120-frame intervals before taking a capture.
+Check camera transforms, pass counts and material coverage before
+interpreting the timing. Restore the original settings afterwards.
+
 ## Test an interrupted save and M02 frame pacing
 
 Use disposable copies in a vacant slot. Check that a readable primary

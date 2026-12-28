@@ -12,7 +12,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev484](../reports/DEV484_OBJECTIVE_HUD.md) moves large groups of objective markers left to keep them on screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Four host runs continued from M02 checkpoints to M03. The transition still needs a hardware run.
+[Dev485](../reports/DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. The public downloads are unchanged.
+
+[Dev484](../reports/DEV484_OBJECTIVE_HUD.md) moves large groups of objective markers left to keep them on screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Four host runs continued from M02 checkpoints to M03.
 
 [Dev481](../reports/DEV481_CINEMATIC_LOADING.md) resolved four more cinematic animation requests in M02 on PSTV. Both supply drops still need a visual check.
 

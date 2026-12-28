@@ -9,6 +9,7 @@
 
 struct AVPacket { int stream_index, size; int64_t pts; };
 struct BINKMovie { static void Update(); };
+constexpr size_t kAudioFramesPerBuffer = 1024, kAudioChannels = 2;
 constexpr size_t kAudioStartupSamples = 12288;
 constexpr size_t kMaxPrefetchedVideoPackets = 16;
 constexpr size_t kMaxPrefetchedVideoBytes = 8 * 1024 * 1024;
@@ -37,6 +38,7 @@ int64_t g_pending_video_pts_us = 0, g_frame_duration_us = 33333;
 int64_t g_last_video_upload_elapsed_us = 0;
 int64_t clock_start = -1, now_us = 1;
 uint64_t g_decoded_video_frames = 0, g_uploaded_video_frames = 0, g_dropped_video_frames = 0;
+uint64_t g_last_uploaded_frame = 0, g_last_drawn_frame = 0;
 std::vector<unsigned char> g_pending_video_pixels;
 std::vector<int64_t> decoded_pts;
 unsigned read_calls = 0, first_upload_audio_samples = 0;
@@ -44,7 +46,6 @@ void A30_Vita_Log(const char *, ...) {}
 uint64_t sceKernelGetProcessTimeWide() { return now_us; }
 bool Check_Skip_Request() { if (skip_requested) g_complete = true; return skip_requested; }
 size_t Queued_Audio_Samples() { return queued_audio; }
-bool Audio_Output_Under_Pressure() { return g_audio_thread_running && queued_audio < 6144; }
 int64_t Current_Movie_Elapsed_Us() { return clock_start < 0 ? 0 : now_us - clock_start; }
 void Mark_Failed(const char *) { g_active = false; g_complete = true; }
 int av_read_frame(int *, AVPacket *out) {
@@ -74,6 +75,7 @@ bool Submit_Video_Packet() {
 bool Upload_Pending_Video() {
 	if (!g_uploaded_video_frames) first_upload_audio_samples = queued_audio;
 	++g_uploaded_video_frames;
+	g_last_uploaded_frame = g_decoded_video_frames;
 	g_last_video_upload_elapsed_us = Current_Movie_Elapsed_Us();
 	g_pending_video = false;
 	g_texture_allocated = true;
@@ -102,6 +104,7 @@ int main(int argc, char **argv) {
 		}
 		for (int frame = 0; frame < 200 && !g_complete; ++frame) {
 			BINKMovie::Update();
+			if (!g_complete) g_last_drawn_frame = g_last_uploaded_frame;
 			if (g_audio_thread_running) queued_audio -= std::min(queued_audio, size_t(1600));
 			now_us += 16667;
 		}
@@ -120,6 +123,43 @@ int main(int argc, char **argv) {
 		g_pending_video_pts_us = 100000;
 		assert(!Drop_Pending_Video_If_Late(0));
 		assert(g_pending_video);
+	} else if (!std::strcmp(test, "briefing-tail")) {
+		// Last R_L03 picture on PSTV. Prefetch reaches EOF with audio left.
+		g_texture_allocated = g_pending_video = g_audio_thread_running = true;
+		g_frame_duration_us = 66667;
+		g_uploaded_video_frames = g_last_uploaded_frame = g_last_drawn_frame = 1630;
+		g_decoded_video_frames = 1631;
+		g_pending_video_pts_us = 108666667;
+		g_last_video_upload_elapsed_us = g_pending_video_pts_us - g_frame_duration_us;
+		clock_start = 0;
+		now_us = g_pending_video_pts_us + 3743;
+		queued_audio = 6026;
+		BINKMovie::Update();
+		assert(g_demux_eof && read_calls == 1 && !g_complete);
+		assert(g_last_uploaded_frame == 1631 && !g_dropped_video_frames);
+		g_last_drawn_frame = g_last_uploaded_frame;
+		queued_audio = 0;
+		BINKMovie::Update();
+		assert(g_complete);
+	} else if (!std::strcmp(test, "audio-pressure") || !std::strcmp(test, "late-at-eof")) {
+		const bool late = !std::strcmp(test, "late-at-eof");
+		g_demux_eof = late;
+		g_texture_allocated = g_pending_video = g_audio_thread_running = true;
+		g_frame_duration_us = 66667;
+		g_last_video_upload_elapsed_us = g_pending_video_pts_us = 100000;
+		queued_audio = 3978;
+		assert(Drop_Pending_Video_If_Late(g_pending_video_pts_us + (late ? 87693 : 12055)));
+		assert(!g_pending_video && g_dropped_video_frames == 1 && released_video_frames == 1);
+	} else if (!std::strcmp(test, "last-draw")) {
+		// Two original owners can update a silent movie before one render.
+		g_audio_enabled = false;
+		source_packets.push_back({0, 1024, 0});
+		BINKMovie::Update();
+		BINKMovie::Update();
+		assert(g_active && !g_complete && g_last_uploaded_frame == 1);
+		g_last_drawn_frame = g_last_uploaded_frame;
+		BINKMovie::Update();
+		assert(g_complete && g_last_drawn_frame == 1);
 	} else if (!std::strcmp(test, "late-frame-progress")) {
 		g_texture_allocated = true;
 		g_uploaded_video_frames = 1;

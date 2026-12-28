@@ -2,7 +2,9 @@
 
 ## December 28, 2026
 
-[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Hardware progression into M03 and handheld verification remain open.
+[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. The handheld check remains open.
+
+[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared.
 
 [Dev481](DEV481_CINEMATIC_LOADING.md) is a diagnostic build. The PSTV resolved 77 of 91 M02 animation requests. The restored scientist scene showed a wall before the rooftop objective appeared.
 

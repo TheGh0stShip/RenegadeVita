@@ -420,6 +420,7 @@ AVRational g_frame_period = {1, 30};
 uint32_t g_pending_subtitle_ticks = 0, g_uploaded_subtitle_ticks = 0;
 int64_t g_frame_duration_us = 33333;
 uint64_t g_decoded_video_frames = 0U, g_uploaded_video_frames = 0U, g_dropped_video_frames = 0U;
+uint64_t g_last_uploaded_frame = 0U, g_last_drawn_frame = 0U;
 uint32_t g_last_skip_buttons = 0U;
 constexpr int kMaxMovieUploadWidth = 320, kMaxMovieUploadHeight = 240;
 int g_video_render_timing = 0, g_video_decode_timing = 0;
@@ -506,7 +507,9 @@ void Run(const char *root, FontCharsClass *font)
     CHECK(g_pending_subtitle_ticks == 4); // decoded index 2 at fallback 30 fps
     g_pending_video = false;
     CHECK(Fixture_Font_References(font) == 2U);
+    g_last_uploaded_frame = 1631U;
     BINKMovie::Render();
+    CHECK(g_last_drawn_frame == 0U);
     CHECK(Fixture_Render_Count() == 0U); // No visible movie texture yet.
     g_video_texture = 1U;
     g_texture_allocated = true;
@@ -516,6 +519,7 @@ void Run(const char *root, FontCharsClass *font)
     g_pending_subtitle_ticks = 120;
     g_decoded_video_frames = 60000U; // Decode-ahead must not select captions.
     BINKMovie::Render();
+    CHECK(g_last_drawn_frame == 1631U);
     CHECK(!Fixture_Visible());
     g_uploaded_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(15, 1, 15);
     BINKMovie::Render();
@@ -535,6 +539,7 @@ void Run(const char *root, FontCharsClass *font)
     CHECK(Fixture_Destroyed_Renderers() == 1U);
     CHECK(Fixture_Font_References(font) == 2U);
     CHECK(g_uploaded_subtitle_ticks == 0 && g_pending_subtitle_ticks == 0);
+    CHECK(g_last_uploaded_frame == 0U && g_last_drawn_frame == 0U);
     Mark_Failed("synthetic decode failure");
     CHECK(!g_active && g_complete && g_subtitles == NULL && g_format == NULL);
     CHECK(Fixture_Alive_Renderers() == 0U && Fixture_Font_References(font) == 1U);

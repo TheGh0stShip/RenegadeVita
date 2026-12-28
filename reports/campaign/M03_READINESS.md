@@ -1,8 +1,12 @@
 # M03 readiness: source and retail-data trace
 
+## Dev485 · Arrival from M02 on PSTV
+
+[Dev485](../DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Further progress through M03 still needs a continuous run.
+
 ## Dev484 · M02 to M03 on the host
 
-[Four host runs](../DEV484_OBJECTIVE_HUD.md) won M02 from checkpoints, entered M03 and reached the beach with control and inventory checks passing. Each M03 checkpoint then ran 600 frames in a new process. The host skips movie playback. A continuous hardware run and the rest of M03 remain open.
+[Four host runs](../DEV484_OBJECTIVE_HUD.md) won M02 from checkpoints, entered M03 and reached the beach with control and inventory checks passing. Each M03 checkpoint then ran 600 frames in a new process. The host skips movie playback.
 
 ## Dev466 · Quicksave during death
 

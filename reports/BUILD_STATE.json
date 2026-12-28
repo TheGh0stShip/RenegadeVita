@@ -1,4 +1,95 @@
 {
+  "dev485_movie_handoff_20261228": {
+    "source_parent": "cfaf1a3e7ac040fa02517c80dac983da41a3d3c2",
+    "report": "reports/DEV485_MOVIE_PLAYBACK.md",
+    "status": "Diagnostic ARM build. Alpha. Player packages unchanged.",
+    "host": {
+      "focused": 51,
+      "pure": 1431,
+      "pure_modules": 190,
+      "canonical_M00": "retained dev318",
+      "retail_movie_tails": 14,
+      "primary_movie_source_fps": 15,
+      "roof_input_wins": 9,
+      "approach_input_initial_failures": 3,
+      "approach_input_revised_wins": 3
+    },
+    "build": {
+      "mode": "canonical diagnostic",
+      "artifacts": 18,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "vita3k": "INSTALLED_NOT_LAUNCHED"
+    },
+    "hardware": {
+      "model": "PSTV",
+      "title": "RNEGA3101",
+      "entry": "M02 approach checkpoint outside 400193",
+      "pilot": false,
+      "inputs": "Timed remote controller",
+      "cinematic_control_off": 257,
+      "cinematic_control_on": 1809,
+      "rooftop": 1846,
+      "m02_success_frame": 2214,
+      "m02_rank": 2,
+      "movies": [
+        {
+          "drawn": 230,
+          "dropped": 0,
+          "frames": 230,
+          "movie": "EA_WW",
+          "queued": 0,
+          "uploaded": 230,
+          "waits": 0,
+          "wall_ms": 15344
+        },
+        {
+          "drawn": 475,
+          "dropped": 4,
+          "frames": 475,
+          "movie": "R_INTRO",
+          "queued": 0,
+          "uploaded": 471,
+          "waits": 0,
+          "wall_ms": 31637
+        },
+        {
+          "drawn": 1631,
+          "dropped": 2,
+          "frames": 1631,
+          "movie": "R_L03",
+          "queued": 0,
+          "uploaded": 1629,
+          "waits": 0,
+          "wall_ms": 108727
+        }
+      ],
+      "m03_control": true,
+      "m03_autosave_bytes": 765634,
+      "m03_frames": 432,
+      "m03_displacement": 9.04,
+      "stale_help_frame": 30,
+      "private_stills": 14,
+      "clean_exit": true,
+      "restored": "A3.5-dev478"
+    },
+    "sha256": {
+      "self": "ec0d21517af7d4091c4c0639d00281b6c828440b188a05e17882d3334f64a430",
+      "vpk": "dcbce95cc1da21e20ad0da9a3ac07ef9d9e7218d837ca8851400203e568e5a48",
+      "elf": "b50f88643c2301853539a81521074573d051454a64afa63d1e463f27611b747b",
+      "approach": "a89e1ce98d15833ae8742114e87d12c0bef4b2406e5229fc3f0ce23d4f661fc4",
+      "session": "1e9d3441d34e56e6230cf36c1c1c4262e5bc330813bf03c9a01bdafd6596c2b8",
+      "flight": "4f53b528f3a15d7078b3d2d3aa756f294d5c460eac22bad6d28cfc51613826e9",
+      "receipt": "86801b397a02c067ae79d441a288ebf36fac9c42c046b1bd1336f6f9c8fd738d"
+    },
+    "open": [
+      "Stale objective text on M03 entry",
+      "Lift route on hardware",
+      "Handheld continuity",
+      "Complete campaign under player control",
+      "Movie output and timing on both devices"
+    ]
+  },
   "dev484_objective_hud_20261228": {
     "source_parent": "a81a526354491cdd12b158d366ac50454492c111",
     "report": "reports/DEV484_OBJECTIVE_HUD.md",

@@ -1,8 +1,12 @@
 # M02 readiness
 
+## Dev485 · M02 win to M03 on PSTV
+
+[Dev485](../DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. The route used a drop from the roof and cost most of the player's health. The original lift route remains open on hardware.
+
 ## Dev484 · Objective markers and rooftop handoff
 
-[Dev484](../DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Three host runs from the approach and one from the dam reached M03. A longer run from M13 died before reaching the scene. Compare the brief wall view with retail and continue into M03 on both devices.
+[Dev484](../DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Three host runs from the approach and one from the dam reached M03. A longer run from M13 died before reaching the scene. Compare the brief wall view with retail.
 
 ## Dev481 · Animation names and return to the roof
 

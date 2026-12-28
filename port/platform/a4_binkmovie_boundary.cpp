@@ -107,6 +107,9 @@ AVRational g_frame_period = {1, 30};
 int64_t g_frame_duration_us = 33333;
 uint64_t g_decoded_video_frames = 0U;
 uint64_t g_uploaded_video_frames = 0U;
+// Source frame numbers. A dropped frame advances only the decoder.
+uint64_t g_last_uploaded_frame = 0U;
+uint64_t g_last_drawn_frame = 0U;
 uint64_t g_dropped_video_frames = 0U;
 int64_t g_last_video_upload_elapsed_us = 0;
 uint32_t g_pending_subtitle_ticks = 0;
@@ -296,6 +299,9 @@ size_t Queued_Audio_Samples()
 bool Audio_Output_Under_Pressure()
 {
 	if (!g_audio_enabled || !g_audio_thread_running) return false;
+	// Once all packets have been read, the output queue drains normally.
+	// Dropping a picture can no longer bring another audio packet forward.
+	if (g_demux_eof.load(std::memory_order_acquire)) return false;
 	const size_t queued = Queued_Audio_Samples();
 	const size_t pressure_threshold =
 		static_cast<size_t>(kAudioFramesPerBuffer) * kAudioChannels * 3U;
@@ -622,6 +628,7 @@ void Release_Decoder_State()
 	g_frame_duration_us = 33333;
 	g_decoded_video_frames = 0U;
 	g_uploaded_video_frames = 0U;
+	g_last_uploaded_frame = g_last_drawn_frame = 0U;
 	g_dropped_video_frames = 0U;
 	g_pending_subtitle_ticks = g_uploaded_subtitle_ticks = 0;
 	g_last_skip_buttons = 0U;
@@ -881,6 +888,7 @@ bool Upload_Pending_Video()
 	}
 	av_frame_unref(g_video_frame);
 	++g_uploaded_video_frames;
+	g_last_uploaded_frame = g_decoded_video_frames;
 	g_uploaded_subtitle_ticks = g_pending_subtitle_ticks;
 	g_last_video_upload_elapsed_us = Current_Movie_Elapsed_Us();
 	g_pending_video = false;
@@ -1031,6 +1039,7 @@ void Reset_Playback_Statistics()
 	g_video_render_timing = {};
 	g_video_conversion_timing = {};
 	g_uploaded_video_frames = 0U;
+	g_last_uploaded_frame = g_last_drawn_frame = 0U;
 	g_dropped_video_frames = 0U;
 	g_last_video_upload_elapsed_us = 0;
 	g_audio_wait_count.store(0U, std::memory_order_relaxed);
@@ -1302,10 +1311,13 @@ void BINKMovie::Update()
 			Drain_Deferred_Audio_Output();
 			const bool audio_done = !g_audio_enabled ||
 				g_audio_drained.load(std::memory_order_acquire);
-			if (audio_done) {
+			// The movie and game mode can both update before the next draw.
+			// Their completion handlers may immediately release the texture.
+			if (audio_done && g_last_drawn_frame == g_last_uploaded_frame) {
 				g_complete = true;
-				A30_Vita_Log("A4 Bink: playback complete movie=%s frames=%llu\n",
-					g_movie_name, static_cast<unsigned long long>(g_decoded_video_frames));
+				A30_Vita_Log("A4 Bink: playback complete movie=%s frames=%llu drawn_frame=%llu\n",
+					g_movie_name, static_cast<unsigned long long>(g_decoded_video_frames),
+					static_cast<unsigned long long>(g_last_drawn_frame));
 			}
 			break;
 		}
@@ -1399,6 +1411,7 @@ void BINKMovie::Render()
 	glTexCoord2f(0.0F, max_v); glVertex3f(0.0F, 1.0F, 0.0F);
 	glTexCoord2f(max_u, max_v); glVertex3f(1.0F, 1.0F, 0.0F);
 	glEnd();
+	g_last_drawn_frame = g_last_uploaded_frame;
 	// glEnd performs the first lazy shader compilation synchronously. Share
 	// one epoch with the waiting audio worker only after that cold draw.
 	Start_Presentation_Clock("first-video-draw");

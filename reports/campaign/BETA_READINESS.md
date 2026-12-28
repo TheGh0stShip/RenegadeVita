@@ -14,14 +14,16 @@ timed samples across ten M02 dam runs exceeded 33.33 ms.
 [Dev484](../DEV484_OBJECTIVE_HUD.md) follows the scientist scene from
 outside its trigger. Four host runs reached M03 from checkpoints. Two
 longer runs from M13 exhausted their retries in M01 and M02. Neither
-provides a complete playthrough. The M02 to M03 transition and movie
-playback still need verification on hardware.
+provides a complete playthrough. The [dev485 PSTV run](../DEV485_MOVIE_PLAYBACK.md)
+continued from the M02 approach checkpoint into M03 with the full
+briefing. It establishes one transition on the diagnostic build.
 
 ## What would change the decision
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Dev484](../DEV484_OBJECTIVE_HUD.md) · On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. Four host checkpoint runs continued into M03. | Compare the brief wall view with retail and continue into M03 on both devices. |
+| [Dev485](../DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Clear the stale completion text, check the lift route and repeat on handheld. |
+| [Dev484](../DEV484_OBJECTIVE_HUD.md) · On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. Four host checkpoint runs continued into M03. | Compare the wall view with retail and check the handheld HUD. |
 | [Dev481](../DEV481_CINEMATIC_LOADING.md) · M02 on PSTV resolved 77 of 91 cinematic animation requests. Camera control returned before the rooftop move. | Check the two drops in play on both devices. |
 | [Dev480](../DEV480_CAMERA_NORMALS.md) · At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. | Recover the remaining frame budget on both devices. |
 | [Dev479](../DEV479_BATCH_COLORS.md) · At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. | Check the 3.5 ms fallback path, moving views and handheld frame pacing. |

@@ -36,6 +36,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev485 · diagnostic](reports/DEV485_MOVIE_PLAYBACK.md) | PSTV finished M02, played the briefing and accepted movement in M03. The test started from a checkpoint. |
 | [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. The public downloads are unchanged. |
 | [Dev481 · diagnostic](reports/DEV481_CINEMATIC_LOADING.md) | On PSTV, the M02 loading screen resolved 77 of 91 animation requests, up from 73. The camera briefly faced a wall before the rooftop objective. |
 | [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. Dev478 remains the internal player build. |

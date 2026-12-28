@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## M02 to M03 on PSTV · December 28, 2026
+
+[████] 4/4 checks complete for [dev485](DEV485_MOVIE_PLAYBACK.md).
+The PSTV finished M02 from a checkpoint, played the full briefing,
+created the M03 autosave and accepted movement on the beach. The
+previous build, player files and diagnostics were restored. The
+M02 completion message carried into M03. Fix the level reset and
+check the same beach view on hardware.
+
 ## M02 rooftop and HUD · December 28, 2026
 
 [████] 4/4 checks complete for [dev484](DEV484_OBJECTIVE_HUD.md).

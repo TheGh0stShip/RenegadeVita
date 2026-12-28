@@ -1,5 +1,12 @@
 # Known gaps
 
+## Mission text on the beach · December 28, 2026
+
+The [dev485 PSTV capture](DEV485_MOVIE_PLAYBACK.md) shows “Objective
+Accomplished” on M03 frame 30 with zero objectives at entry. The port
+passes a null pointer at level start. The wide string class ignores
+that assignment. Restore the original empty string and repeat the run.
+
 ## M02 cinematic handoff · December 28, 2026
 
 [Dev484](DEV484_OBJECTIVE_HUD.md) began outside the scientist trigger.
@@ -7,7 +14,10 @@ The PSTV showed the wall for 0.98 seconds before the rooftop appeared.
 Check the retail sequence before changing the original timing.
 Verify the medium tank and power-up drops in play. Both have unresolved
 animation references. A preload miss alone cannot establish a visible
-defect. The M02 to M03 transition still needs a continuous hardware run.
+defect. The [dev485 PSTV run](DEV485_MOVIE_PLAYBACK.md) used the drop
+from the roof. The lift route, full M03 play and handheld transition
+remain open. The intro dropped four earlier pictures. Check playback
+without capture overhead and verify picture and sound together.
 
 ## M02 frame time · December 28, 2026
 

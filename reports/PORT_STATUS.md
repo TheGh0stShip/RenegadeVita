@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Campaign movie playback · December 28, 2026
+
+[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Dev478 is still the internal player build. Clear the stale completion text, check the lift route and repeat on handheld.
+
 ## M02 objective markers · December 28, 2026
 
 [Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. The four host runs reached M03 from checkpoints. Two runs from M13 exhausted their retries. Dev478 remains the internal player build.

@@ -21,6 +21,7 @@ class BinkSchedulerTests(unittest.TestCase):
             return source[offset:source.index(end, offset)]
 
         (directory / "bink-scheduler-production.inc").write_text("\n".join([
+            section("bool Audio_Output_Under_Pressure()", "uint32_t Read_Skip_Buttons()"),
             section("bool Drop_Pending_Video_If_Late(", "bool Submit_Video_Packet()"),
             section("bool Prefetch_Audio_For_Pending_Video()", "void Flush_Decoders()"),
             section("void BINKMovie::Update()", "void BINKMovie::Render()"),
@@ -40,6 +41,10 @@ class BinkSchedulerTests(unittest.TestCase):
 
     def test_interleaved_playback(self): self.run_case("interleaved-playback")
     def test_early_frame(self): self.run_case("early-frame")
+    def test_briefing_audio_tail(self): self.run_case("briefing-tail")
+    def test_pressure_before_eof(self): self.run_case("audio-pressure")
+    def test_late_frame_after_eof(self): self.run_case("late-at-eof")
+    def test_final_draw_before_completion(self): self.run_case("last-draw")
     def test_late_frame_progress(self): self.run_case("late-frame-progress")
     def test_queue_limit(self): self.run_case("queue-limit")
     def test_byte_limit(self): self.run_case("byte-limit")

@@ -3,9 +3,10 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Compare the [M02 handoff](DEV484_OBJECTIVE_HUD.md) with retail and
-follow the same hardware run through the rooftop objective into M03.
-Check handheld controls and the objective labels on the smaller display.
+Compare the [M02 wall view](DEV484_OBJECTIVE_HUD.md) with retail.
+The [PSTV handoff](DEV485_MOVIE_PLAYBACK.md) used the drop from the
+roof. Check the lift and front door, complete M03 on the same run,
+and repeat on handheld with a check of the HUD on the smaller display.
 The [adversarial review](DEV480_ADVERSARIAL_REVIEW.md) distinguishes
 confirmed player behaviour from synthetic save cases.
 The device checks below remain outstanding.

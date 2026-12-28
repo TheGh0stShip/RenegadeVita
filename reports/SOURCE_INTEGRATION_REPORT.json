@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev477",
+  "milestone": "A3.5-dev478",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 848,
-  "mechanically_patched_upstream_files": 1067,
+  "patch_count": 849,
+  "mechanically_patched_upstream_files": 1070,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1599,6 +1599,9 @@
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrolsaveload.cpp",
     "patch-target/controls-a50-profile-recovery.patch/commando/inputconfigmgr.cpp",
     "patch-target/controls-a50-profile-recovery.patch/commando/inputconfigmgr.h",
+    "patch-target/controls-a51-profile-delete.patch/commando/dlgcontrolsaveload.cpp",
+    "patch-target/controls-a51-profile-delete.patch/commando/inputconfigmgr.cpp",
+    "patch-target/controls-a51-profile-delete.patch/commando/inputconfigmgr.h",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
     "patch-target/dev168-m13-loader-summary.patch/combat/objlibrary.cpp",
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
@@ -10439,6 +10442,17 @@
         "commando/inputconfigmgr.h",
         "commando/dlgcontrolsaveload.cpp",
         "commando/dlgcontrols.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/controls-a51-profile-delete.patch",
+      "stage_directory": "",
+      "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/inputconfigmgr.cpp",
+        "commando/inputconfigmgr.h",
+        "commando/dlgcontrolsaveload.cpp"
       ]
     }
   ],

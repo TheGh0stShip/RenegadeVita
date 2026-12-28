@@ -95,8 +95,8 @@ public:
 	//	Configuration list support
 	//
 	static int		Add_Configuration (const WCHAR *display_name);
-	static void		Delete_Configuration (const char *filename);
-	static void		Delete_Configuration (int index);
+	static bool		Delete_Configuration (const char *filename);
+	static bool		Delete_Configuration (int index);
 	
 
 	//
@@ -118,10 +118,11 @@ private:
 	//
 	//	Save/load support
 	//
-	static void		Save_Variables (ChunkSaveClass &csave);
+	static bool		Write_Profile_List (int omit, int selected);
+	static void		Save_Variables (ChunkSaveClass &csave, int selected);
 	static void		Load_Variables (ChunkLoadClass &cload);
 
-	static void		Save_Config_List (ChunkSaveClass &csave);
+	static void		Save_Config_List (ChunkSaveClass &csave, int omit);
 	static void		Load_Config_List (ChunkLoadClass &cload);
 
 	////////////////////////////////////////////////////////////////

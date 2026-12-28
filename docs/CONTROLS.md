@@ -60,6 +60,11 @@ These are source mappings. Remote chat, radio delivery and TT server compatibili
 
 ## Saved controls
 
+On [internal dev478](../reports/DEV478_PROFILE_DELETION.md),
+**Controls → Save/Load → Delete** keeps the selected profile if the
+game cannot save the updated list. Once deletion succeeds, the name
+field follows the highlighted row. **Empty Slot** clears the name.
+
 [Internal dev477](../reports/DEV477_CONTROL_RECOVERY.md) keeps a secondary
 binding across a restart even when its primary slot is blank. If the selected
 custom profile cannot load at startup, the game uses the default Vita controls

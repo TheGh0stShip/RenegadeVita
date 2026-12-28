@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev478 · Secondary-only movement
+
+[Dev478](../DEV478_PROFILE_DELETION.md) loaded the same M02 dam save as dev477 after the original host manager removed the first of two custom profiles. The surviving profile mapped forward only to the secondary slot. On PSTV one 700 ms input moved the player 2.099 game units. The player stopped and EVA selected objective 203. Hardware deletion and a full playthrough remain open.
+
 ## Dev477 · Player movement with a missing control profile
 
 [Dev477](../DEV477_CONTROL_RECOVERY.md) used the same save as dev476 in slot 02. PSTV started with default controls after a custom file failed to load. One 700 ms forward input moved the grounded player 2.06 game units. The player stopped, EVA opened on objective 203 and Quit preserved the list. Mission completion remains open.

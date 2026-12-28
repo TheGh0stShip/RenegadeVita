@@ -20,6 +20,13 @@ See the [M02 comparison](../reports/DEV476_INDEXED_RENDER.md).
 
 ## Test control profile changes
 
+Use the [dev478 checks](../reports/DEV478_PROFILE_DELETION.md) on a
+disposable profile list. Confirm **Delete** on the first of two custom
+profiles. The highlighted name must match the edit field. Delete the
+last custom profile and check that **Empty Slot** has a blank name.
+Repeat with a refused list write. Dismissing the warning must leave the
+original row, files and active bindings intact through a restart.
+
 Use a disposable user folder for the original dialog test in
 `tools/run_a30_host.sh`. Check first use, a restart, deletion on both
 sides of the active profile and deletion of the active profile itself.

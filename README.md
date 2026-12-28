@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev478 · internal](reports/DEV478_PROFILE_DELETION.md) | The host preserved both profiles when Delete failed. PSTV loaded the surviving profile and moved in M02 using a secondary binding. |
 | [Dev477 · internal](reports/DEV477_CONTROL_RECOVERY.md) | With a missing custom profile, the player could still move and stop in M02 on PSTV. Quit preserved the profile list. |
 | [Dev476 · comparison](reports/DEV476_INDEXED_RENDER.md) | At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. |
 | [Dev475 · internal](reports/DEV475_CONTROL_PROFILES.md) | Deleting an earlier control profile keeps the current one selected. Unchanged settings stayed intact through M02 and Quit on PSTV. |

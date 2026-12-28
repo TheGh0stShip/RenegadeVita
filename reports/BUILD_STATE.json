@@ -1,4 +1,92 @@
 {
+  "dev478_profile_deletion_20261228": {
+    "status": "Internal player build. Delete exercised on host. Surviving custom profile and secondary-only movement verified in M02 on PSTV.",
+    "host": {
+      "focused": 415,
+      "pure": 1431,
+      "pure_modules": 190,
+      "dialog_cycles": 2,
+      "delete_checks_per_cycle": 14,
+      "asan_ubsan_dialog_cycles": 2,
+      "leak_detection": false,
+      "canonical_suites": [
+        592,
+        5,
+        32,
+        1,
+        1
+      ],
+      "integrated_log_reused": "dev318"
+    },
+    "build": {
+      "label": "A3.5-dev478",
+      "vpk": "c1b4f89863cd7becde6374af1808b8bd2c621da09b9699488a8171b0418a989e",
+      "self": "6245413705c15ace86b43f657e59eb6869ac372e1eeaaf61f7943d0e88997e0e",
+      "elf": "b5ced960ab7a97d346e3244a1945dfe1fa0036e1993ce099580802ff7a43c6af",
+      "vpk_bytes": 6749362,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 849,
+      "map_sha256": "c33bb5be59f1414a553b1c71200f2da09a412707fb2e76f11be1a09d7af2cff4",
+      "symbols_sha256": "1185a0b0b2e3e7e327376f79d0822ea4ddbb611a3fac0b583e5d24a349ceb6ab",
+      "inventory_sha256": "3d24e6b3ed45c347e8b21191b0cf8195a58f9bff995fb1f499ce0ab53446ecbb",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "receipt": "bb8e31e92b4e272207ce149c183e0aadcd5fb5cc1f663619c4940a01c11a285a",
+      "session": "d14b3fd9d309a3acfcf8eb732cd579e067868a64fd5583c321ac807e58283b60",
+      "profile": "b348af3ef383de31b87edacc725435a4d35cd09ec6d5ff8a094793912b1cccc5",
+      "slot_02": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "hashes": 54,
+      "first_change": 176,
+      "last_change": 193,
+      "displacement": 2.099,
+      "frames": 661,
+      "events": 63,
+      "idle": true,
+      "restored": true,
+      "binding": "d06ac13e50e58b237d6ed91423585aa82c0989dba2632ce416c0da62dc87ab7b",
+      "staging_ack_timeout_reconciled": true,
+      "fixture_phases": [
+        "test-list",
+        "startup",
+        "home",
+        "after"
+      ],
+      "input_ms": 700,
+      "profile_lines": [
+        190,
+        2561
+      ],
+      "eva": 203,
+      "stationary_after_release_through_frame": 600,
+      "position_start": [
+        897.555,
+        905.762,
+        33.55
+      ],
+      "position_stop": [
+        899.618,
+        906.123,
+        33.689
+      ],
+      "first_600": {
+        "fps": 26.106,
+        "over_33_33_ms": 600,
+        "median_us": 37933.5,
+        "p95_us": 42262,
+        "p99_us": 44756,
+        "worst_us": 50412
+      },
+      "released_event_count": 9
+    },
+    "hardware_delete_tested": false,
+    "handheld_tested": false,
+    "beta": false,
+    "next": "Reduce frame time at the M02 dam. Verify the Delete dialog and failed writes on both devices with visible selection and backups."
+  },
   "dev477_control_recovery_20261228": {
     "status": "Internal player build. Missing selected profile recovered in M02 on PSTV.",
     "host": {

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "800918a23df07649bba2d500f436dd861e383bb07fe92ae752d584dda457490f",
-  "patch_count": 848,
+  "stage_script_sha256": "2fadcc604de47e3a836d4ac7a341d037a4a20dddef43ca876d951c19a0a0b511",
+  "patch_count": 849,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4243,7 +4243,12 @@
       "path": "port/patches/controls-a50-profile-recovery.patch",
       "stage_directory": "",
       "sha256": "cbf1ea916700ae115b398d79c18e0c58a45b1d0df8984be076a478ea45d21977"
+    },
+    {
+      "path": "port/patches/controls-a51-profile-delete.patch",
+      "stage_directory": "",
+      "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f"
     }
   ],
-  "registry_sha256": "c789c602e92c9a606addf97688aaca043c265b714689e04b33610269ea52b556"
+  "registry_sha256": "9f6fa11c64e0c482d2a86f3cdd45376165789a1f66397096855d8a37ed64e7a1"
 }

@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Dev478 · December 28, 2026
+
+[████] 4/4 profile deletion checks complete.
+
+[Dev478](DEV478_PROFILE_DELETION.md) passed the original host dialogs,
+ARM packaging, Vita3K install and PSTV startup with the surviving profile.
+A secondary-only forward binding moved the M02 player 2.099 game units.
+Both files survived Quit. Test Delete itself on hardware when the selected
+row can be verified. Handheld and beta remain open. Next reduce M02 frame
+time. All 600 measured PSTV frames exceeded 33.33 ms.
+
 ## Dev477 · December 28, 2026
 
 [████] 4/4 control recovery checks complete.

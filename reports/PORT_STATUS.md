@@ -1,8 +1,12 @@
 # Renegade Vita port status
 
+## Profile deletion · December 28, 2026
+
+[Dev478](DEV478_PROFILE_DELETION.md) is the current internal player build. On the host, a failed list update left the old bindings and selection intact. The PSTV loaded a profile saved after deletion on the host. Its secondary-only forward binding worked in M02. Deletion on hardware and handheld startup remain open.
+
 ## Missing controls · December 28, 2026
 
-[Dev477](DEV477_CONTROL_RECOVERY.md) is the current internal player build. With a missing selected profile, the player moved in M02 and stopped on release. The PSTV retained the list after Quit. Failed saves and secondary-only bindings passed on the host. Handheld verification remains open.
+[Dev477](DEV477_CONTROL_RECOVERY.md) restored controls. With a missing selected profile, the player moved in M02 and stopped on release. The PSTV retained the list after Quit. Failed saves and secondary-only bindings passed on the host. Handheld verification remains open.
 
 ## Indexed drawing · December 28, 2026
 

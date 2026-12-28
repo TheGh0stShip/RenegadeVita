@@ -138,7 +138,7 @@ InputConfigMgrClass::Shutdown (void)
 	//	Save our current configuration list
 	//
 #if defined(RENEGADE_VITA_PORT)
-	// Keep the shutdown retry after an edit. Save has no success result.
+	// Retry the list on shutdown after an edit or a selection change.
 	if (Profile_List_Edited || Startup_Profile != CurrentConfigIndex ||
 		(Check_New_Profile_List && Renegade_Control_List_Missing ())) {
 		Save ();
@@ -215,6 +215,11 @@ InputConfigMgrClass::Load_Current_Configuration (void)
 			CurrentConfigIndex = -1;
 			Load_Default_Configuration ();
 		}
+#if defined(__vita__)
+		else if (Current_Configuration_Is_Custom ()) {
+			A30_Vita_Log ("A4 controls: loaded custom profile index=%d\n", CurrentConfigIndex);
+		}
+#endif
 	}
 
 	return ;
@@ -255,94 +260,58 @@ InputConfigMgrClass::Add_Configuration (const WCHAR *display_name)
 //	Delete_Configuration
 //
 ////////////////////////////////////////////////////////////////
-void
+static void Retire_Profile_File (const char *name);
+
+bool
 InputConfigMgrClass::Delete_Configuration (int index)
 {
-	if (index < 0 || index >= ConfigList.Count ()) {
-		return ;
+	if (index < 0 || index >= ConfigList.Count () ||
+			!ConfigList[index].Is_Custom () || ConfigList[index].Is_Default ()) return false;
+	const StringClass name = ConfigList[index].Get_Filename ();
+	if (name.Is_Empty () || !::stricmp (name, DEFAULT_INPUT_FILENAME)) return false;
+
+	// The dialog holds copies and identifies the selected row by filename.
+	// A duplicate leaves no safe way to tell which profile to remove.
+	int next = CurrentConfigIndex;
+	const bool active = index == CurrentConfigIndex;
+	if (active) next = -1;
+	for (int row = 0; row < ConfigList.Count (); ++row) {
+		if (row == index) continue;
+		if (!::stricmp (name, ConfigList[row].Get_Filename ())) return false;
+		if (active && ConfigList[row].Is_Default ()) {
+			if (next != -1 || ConfigList[row].Is_Custom ()) return false;
+			next = row;
+		}
+	}
+	if (active && next == -1) return false;
+	// The selector is a filename. A duplicate would select the first match
+	// on restart, even if a different row was active before the edit.
+	if (next >= 0 && next < ConfigList.Count ()) {
+		for (int row = 0; row < ConfigList.Count (); ++row) {
+			if (row != next && !::stricmp (ConfigList[next].Get_Filename (),
+					ConfigList[row].Get_Filename ())) return false;
+		}
 	}
 
-	//
-	//	Reset the current configuration (if necessary)
-	//
-	bool load_default = false;
-	if (index == CurrentConfigIndex) {
-		CurrentConfigIndex = -1;		
-		load_default = true;
-	}
-
-	//
-	//	Get the local path of the configuration files
-	//
-#if defined(RENEGADE_VITA_PORT)
-	StringClass full_path;
-	full_path.Format("user/config/%s", ConfigList[index].Get_Filename());
-	FileClass *file = _TheWritingFileFactory->Get_File(full_path);
-	if (file != NULL) {
-		file->Delete();
-		_TheWritingFileFactory->Return_File(file);
-	}
-#else
-	StringClass config_path;
-	Get_Config_Path (config_path);
-
-	StringClass full_path;
-	full_path.Format ("%s\\%s", config_path, ConfigList[index].Get_Filename ());
-
-	//
-	//	Delete the configuration file
-	//
-	::DeleteFile (full_path);
-#endif
-
-	//
-	//	Now remove this entry from the list
-	//
+	// Serialize the proposed list using the original indices. On a refused
+	// write the live selection, bindings, list and file remain untouched.
+	if (!Write_Profile_List (index, next)) return false;
 	ConfigList.Delete (index);
+	CurrentConfigIndex = next > index ? next - 1 : next;
 #if defined(RENEGADE_VITA_PORT)
-	// Delete shifts later entries down one slot, including the active one.
-	if (index < CurrentConfigIndex) {
-		--CurrentConfigIndex;
-	}
-#endif
-
-	//
-	//	Load the default configuration is we just deleted the current configuration
-	//
-	if (load_default) {
-		Load_Default_Configuration ();
-	}
-#if defined(RENEGADE_VITA_PORT)
-	// A home-screen close can bypass Shutdown after the file is removed.
 	Profile_List_Edited = true;
-	Save ();
 #endif
-
-	return ;
+	if (active) Load_Default_Configuration ();
+	// A close here can leave a spare binding file, never a dangling row.
+	Retire_Profile_File (name);
+	return true;
 }
 
 
-////////////////////////////////////////////////////////////////
-//
-//	Delete_Configuration
-//
-////////////////////////////////////////////////////////////////
-void
+bool
 InputConfigMgrClass::Delete_Configuration (const char *filename)
 {
-	//
-	//	Try to find the configuration in our list
-	//
-	int index = Find_Configuration (filename);
-	if (index != -1) {
-
-		//
-		//	We've found the conversation, so delete it
-		//
-		Delete_Configuration (index);
-	}
-
-	return ;
+	return filename != NULL && Delete_Configuration (Find_Configuration (filename));
 }
 
 
@@ -572,12 +541,18 @@ InputConfigMgrClass::Get_Unique_Config_Filename (StringClass &filename)
 bool
 InputConfigMgrClass::Save (void)
 {
+	return Write_Profile_List (-1, CurrentConfigIndex);
+}
+
+bool
+InputConfigMgrClass::Write_Profile_List (int omit, int selected)
+{
 #if defined(RENEGADE_VITA_PORT)
+	if (_TheWritingFileFactory == NULL) return false;
 	FileClass *file = _TheWritingFileFactory->Get_File (CFG_DICTIONARY_FILENAME);
 #else
 	FileClass *file = _TheFileFactory->Get_File (CFG_DICTIONARY_FILENAME);
 #endif
-	WWASSERT (file != NULL);
 	if (file == NULL) {
 		return false;
 	}
@@ -600,14 +575,14 @@ InputConfigMgrClass::Save (void)
 	//	Save the config list to its own chunk
 	//
 	csave.Begin_Chunk (CHUNKID_CONFIG_LIST);
-		Save_Config_List (csave);
+		Save_Config_List (csave, omit);
 	csave.End_Chunk ();
 
 	//
 	//	Save the
 	//
 	csave.Begin_Chunk (CHUNKID_VARIABLES);
-		Save_Variables (csave);
+		Save_Variables (csave, selected);
 	csave.End_Chunk ();
 
 	//
@@ -707,9 +682,10 @@ InputConfigMgrClass::Load (void)
 //
 ////////////////////////////////////////////////////////////////
 void
-InputConfigMgrClass::Save_Config_List (ChunkSaveClass &csave)
+InputConfigMgrClass::Save_Config_List (ChunkSaveClass &csave, int omit)
 {
 	for (int index = 0; index < ConfigList.Count (); index ++) {
+		if (index == omit) continue;
 
 		//
 		//	Save this configuration object to its own chunk
@@ -777,14 +753,14 @@ InputConfigMgrClass::Load_Config_List (ChunkLoadClass &cload)
 //
 ////////////////////////////////////////////////////////////////
 void
-InputConfigMgrClass::Save_Variables (ChunkSaveClass &csave)
+InputConfigMgrClass::Save_Variables (ChunkSaveClass &csave, int selected)
 {
 	//
 	//	Determine what the filename of the current configuration is
 	//
 	StringClass filename;
-	if (CurrentConfigIndex >= 0 && CurrentConfigIndex < ConfigList.Count ()) {
-		filename = ConfigList[CurrentConfigIndex].Get_Filename ();
+	if (selected >= 0 && selected < ConfigList.Count ()) {
+		filename = ConfigList[selected].Get_Filename ();
 	} else {
 		filename = DEFAULT_INPUT_FILENAME;
 	}

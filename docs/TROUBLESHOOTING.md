@@ -166,6 +166,12 @@ the profile you want. Check your bindings before returning to play.
 selection with the surviving profile. It cannot reconstruct a deleted
 file.
 
+If **Delete failed** appears in [internal dev478](../reports/DEV478_PROFILE_DELETION.md),
+the profile is still listed. Check free space and retry. If the warning
+persists, close the game and back up the entire `user/config` folder.
+An ambiguous list can also prevent deletion. Restore a known good list
+and its matching binding files together.
+
 ## My manual save was replaced by a quicksave
 
 Choose an **Empty Slot** in Save Game for progress you want to keep.

@@ -3,10 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Check [missing profile recovery](DEV477_CONTROL_RECOVERY.md) on handheld.
-Verify that secondary bindings survive restart and that failed saves
-leave the previous profile usable on both devices.
-Verify [profile selection after deletion](DEV475_CONTROL_PROFILES.md) with disposable custom profiles on both devices.
+Check [missing profile recovery](DEV477_CONTROL_RECOVERY.md) and
+[secondary-only movement](DEV478_PROFILE_DELETION.md) on handheld.
+On both devices verify the selected row and edit field before and after
+deleting a disposable profile. Check failed writes and a home-screen
+close with known backups.
 Verify [quicksave ordering](DEV473_SAVE_ORDER.md) on slow hardware.
 Repeat [Load Game recovery](DEV472_LOAD_GAME.md) from the death screen
 on a handheld. Check visible prompts and keep the current slot

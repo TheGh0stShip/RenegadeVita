@@ -224,8 +224,14 @@ ControlSaveLoadMenuClass::HandleNotification (DlgMsgBoxEvent &event)
 					InputConfigClass *config = static_cast<InputConfigClass *>(
 						Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (curr_sel, 0)));
 					if (config != NULL) {
-						InputConfigMgrClass::Delete_Configuration (config->Get_Filename ());
+						if (!InputConfigMgrClass::Delete_Configuration (config->Get_Filename ())) {
+							DlgMsgBox::DoDialog (L"Delete failed", L"Could not update the control profile list. Your profile is unchanged.");
+							return;
+						}
 						list_ctrl->Delete_Entry (curr_sel);
+						// Delete_Entry silently highlights the row that moved into place.
+						const int next = list_ctrl->Get_Curr_Sel ();
+						if (next >= 0) On_ListCtrl_Sel_Change (list_ctrl, IDC_LIST_CTRL, curr_sel, next);
 					}
 				}
 			}

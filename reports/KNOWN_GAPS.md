@@ -7,7 +7,7 @@ Measure mesh setup and batches that still copy individual vertices. Repeat with 
 
 ## Control profiles · December 28, 2026
 
-[Dev477](DEV477_CONTROL_RECOVERY.md) recovered from a missing selected file on PSTV. Hardware checks remain open for the manual load warning, secondary-only profiles, failed saves and handheld startup. The delete dialog can still leave the old name in the next row and remove the bindings before it saves the new list. Check both with a disposable profile and a refused list write. A home-screen close between writes can leave an unlisted binding file.
+[Dev478](DEV478_PROFILE_DELETION.md) tested deletion in the original host dialog. PSTV verified the resulting files and secondary-only movement. Confirm successful and refused deletion in the hardware menu, including the next name and Empty Slot. Verify recovery, secondary-only startup and failed writes on handheld. A close after a list update may leave an unlisted file.
 
 ## M02 weather · December 28, 2026
 

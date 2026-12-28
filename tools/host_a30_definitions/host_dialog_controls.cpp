@@ -508,12 +508,13 @@ struct Refuse_Profile_Close : RenegadeRootedFileClass {
 struct Profile_Card : RenegadeRootedFileFactoryClass {
 	RenegadePathRoots roots;
 	bool fail_close = false;
+	bool fail_list_close = false;
 	unsigned refused = 0;
 	explicit Profile_Card(const RenegadePathRoots &paths)
 		: RenegadeRootedFileFactoryClass(paths), roots(paths) {}
 	FileClass *Get_File(const char *name) override
 	{
-		if (fail_close && strstr(name, ".cfg"))
+		if ((fail_close && strstr(name, ".cfg")) || (fail_list_close && strstr(name, "CONFIG.DAT")))
 			return new Refuse_Profile_Close(roots, name, refused);
 		return RenegadeRootedFileFactoryClass::Get_File(name);
 	}
@@ -541,6 +542,50 @@ bool Check_Missing_Profile_Dialog()
 	const bool ok = warning && retained && list->Get_Curr_Sel() == match;
 	if (retained) Close(dialog);
 	return Check("bad_profile_warning_keeps_row", ok);
+}
+
+// Give the original Save/Load dialog two consecutive custom rows. Check
+// the actual edit field once Delete_Entry has silently changed selection.
+bool Check_Delete_Dialog(bool refuse)
+{
+	START_DIALOG(ControlSaveLoadMenuClass);
+	auto *dialog = static_cast<ControlSaveLoadMenuClass *>(Opened(IDD_MENU_CONTROL_SAVELOAD));
+	if (!dialog) return false;
+	auto *list = static_cast<ListCtrlClass *>(dialog->Get_Dlg_Item(IDC_LIST_CTRL));
+	if (!list || list->Get_Entry_Count() != 4) { Close(dialog); return false; }
+	auto selected = [&](int count, const WCHAR *name) {
+		const WCHAR *edit = dialog->Get_Dlg_Item_Text(IDC_NAME_EDIT);
+		return list->Get_Entry_Count() == count && list->Get_Curr_Sel() == 1 &&
+			edit && !rv_utf16_compare(edit, name) && dialog->Get_Dlg_Item(IDC_NAME_EDIT)->Is_Enabled();
+	};
+	DialogMgrClass::Set_Focus(list);
+	list->Set_Curr_Sel(0);
+	Press(VK_DOWN);
+	bool ok = Check("delete_select_first_custom", selected(4, L"Alpha"));
+	auto confirm = [&]() {
+		DialogMgrClass::Set_Focus(dialog->Get_Dlg_Item(IDC_DELETE_BUTTON));
+		Press(VK_RETURN);
+		DialogBaseClass *popup = Opened(IDD_MESSAGEBOX_YESNO);
+		if (!popup) return false;
+		DialogMgrClass::Set_Focus(popup->Get_Dlg_Item(IDYES));
+		Press(VK_RETURN);
+		Frames(12U);
+		return true;
+	};
+	if (ok) ok = confirm();
+	if (refuse) {
+		DialogBaseClass *warning = Opened(IDD_MESSAGEBOX_OK);
+		if (warning) Close(warning);
+		ok = Check("delete_refused_keeps_row", ok && warning &&
+			Opened(IDD_MENU_CONTROL_SAVELOAD) == dialog && selected(4, L"Alpha"));
+	} else {
+		const bool next = ok && Opened(IDD_MENU_CONTROL_SAVELOAD) == dialog && selected(3, L"Replacement");
+		ok = Check("delete_refreshes_successor", next);
+		if (next) ok = Check("delete_clears_empty_slot", confirm() &&
+			Opened(IDD_MENU_CONTROL_SAVELOAD) == dialog && selected(2, L"")) && ok;
+	}
+	if (Opened(IDD_MENU_CONTROL_SAVELOAD) == dialog) Close(dialog);
+	return ok;
 }
 
 // Drive the original manager against a separate card. Obstruct only the
@@ -700,6 +745,64 @@ bool Check_Profile_Recovery()
 	Profiles::Initialize();
 	ok = Check("active_profile_replaces_in_place", Profiles::Get_Current_Configuration(saved) &&
 		!strcmp(active.Get_Filename(), saved.Get_Filename()) && primary() == before) && ok;
+	// Keep Replacement on disk while we try to remove the active Alpha.
+	Input::Set_Primary_Key_For_Function(move, DIK_K);
+	InputConfigClass alpha;
+	ok = Check("delete_two_custom_profiles", Profiles::Add_Configuration(L"Alpha") == 2 &&
+		Profiles::Get_Current_Configuration(alpha)) && ok;
+	const std::string alpha_path = folder + alpha.Get_Filename();
+	const std::string other_path = folder + saved.Get_Filename();
+	const auto both = Profile_List_Bytes();
+	// Corrupt the other custom row's IsDefault flag without changing its
+	// IsCustom flag. There must be one unambiguous fallback before Delete.
+	auto install_list = [&](const std::string &bytes) {
+		Profiles::Shutdown();
+		FILE *file = fopen((folder + "CONFIG.DAT").c_str(), "wb");
+		const bool wrote = file && fwrite(bytes.data(), 1, bytes.size(), file) == bytes.size();
+		const bool closed = file && fclose(file) == 0;
+		Profiles::Initialize();
+		return wrote && closed;
+	};
+	std::string damaged(both.begin(), both.end());
+	const auto flags = damaged.find(std::string("\x03\x01\x00\x04\x01\x01", 6));
+	if (flags != std::string::npos) {
+		damaged[flags + 2] = 1;
+		ok = install_list(damaged) && ok;
+		const auto before_delete = Profile_List_Bytes();
+		Profiles::Delete_Configuration(alpha.Get_Filename());
+		ok = Check("delete_rejects_ambiguous_default", Profiles::Get_Configuration_Count() == 3 &&
+			primary() == DIK_K && before_delete == Profile_List_Bytes() &&
+			access(alpha_path.c_str(), F_OK) == 0) && ok;
+		ok = install_list(std::string(both.begin(), both.end())) && ok;
+	} else ok = Check("delete_default_flag_located", false) && ok;
+	ok = mkdir(list_pending.c_str(), 0700) == 0 && ok;
+	ok = Check_Delete_Dialog(true) && ok;
+	ok = rmdir(list_pending.c_str()) == 0 && ok;
+	auto unchanged = [&]() {
+		return both == Profile_List_Bytes() && Profiles::Get_Configuration_Count() == 3 &&
+			Profiles::Get_Current_Configuration(active) && !strcmp(active.Get_Filename(), alpha.Get_Filename()) &&
+			primary() == DIK_K && access(alpha_path.c_str(), F_OK) == 0 && access(other_path.c_str(), F_OK) == 0;
+	};
+	ok = Check("delete_refused_keeps_bindings", unchanged()) && ok;
+	Restart_Without_Shutdown();
+	ok = Check("delete_refused_survives_restart", unchanged()) && ok;
+	if (unchanged()) {
+		const unsigned refused_before = factory.refused;
+		factory.fail_list_close = true;
+		Profiles::Delete_Configuration(saved.Get_Filename());
+		factory.fail_list_close = false;
+		ok = Check("delete_other_refused_on_close",
+			factory.refused == refused_before + 1 && unchanged()) && ok;
+		Restart_Without_Shutdown();
+		ok = Check("delete_other_refused_survives_restart", unchanged()) && ok;
+	}
+	if (unchanged()) {
+		ok = Check_Delete_Dialog(false) && ok;
+		Restart_Without_Shutdown();
+		ok = Check("delete_menu_default_after_restart", Profiles::Get_Configuration_Count() == 1 &&
+			Profiles::Get_Current_Configuration(active) && active.Is_Default() && primary() == original &&
+			access(alpha_path.c_str(), F_OK) != 0 && access(other_path.c_str(), F_OK) != 0) && ok;
+	}
 	Profiles::Shutdown();
 	_TheWritingFileFactory = writing;
 	for (const char *leaf : {"input01.cfg", "input02.cfg", "CONFIG.DAT"})

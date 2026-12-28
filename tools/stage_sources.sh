@@ -2949,6 +2949,14 @@ test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "f
 test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "b744ec41be652fdea0eb1bacb7947c829f5f8576284a3446eb78f3d8db22779f"
 test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "13350281156eb814605ddc216dc2f3bdaccd5e00e4b6d5700afca290af72db7f"
 test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "9259be2c07a5526a5c43c89d0abc1f2533bfd32c51a32c5de20af435841f77fe"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "f8049188b7a344f8539d9266671bfe14ff4bf06df5b70d54f627a772e08958b2"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "b744ec41be652fdea0eb1bacb7947c829f5f8576284a3446eb78f3d8db22779f"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "13350281156eb814605ddc216dc2f3bdaccd5e00e4b6d5700afca290af72db7f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/controls-a51-profile-delete.patch"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "5637cff0689f01cb3541abb55776c09ce3f0807b0c9c134c0500fe7d18c6d0d0"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "2fc2e082a77d5d374977cd0bd38d08335d0c2c4bbea19825c199927fbce8777e"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "fc9ee120ba7d9caec8ab776df94ec4c70232f5b6df85bf4a50227375dcefabf2"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

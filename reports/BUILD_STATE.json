@@ -1,4 +1,247 @@
 {
+  "dev453_20261228": {
+    "candidate": "A3.5-dev453",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "import_matches": 890,
+      "import_code_build_and_tool_matches": 648,
+      "base_commit": "a6ceca60a588e2124d549077b5452ae1d3ee4118",
+      "base_present": 891,
+      "base_matches": 819,
+      "base_code_build_and_tool_matches": 594,
+      "base_route_matches": 9,
+      "default_routes_changed": 0
+    },
+    "package": {
+      "vpk_sha256": "8c9cf2450abf4ecdd76a36df0428673dc850642a8ebb33eca8cef1b476737042",
+      "elf_sha256": "32e0cab2ecd4ec67e98f682418de0f11582613f014f96f338daf147cef806ab3",
+      "self_sha256": "01388b2dc7d2b5ab1cbb1d7469ebacab963285ff1b24c478d735a4bd920c66cd",
+      "host_sha256": "055539516ff45a6d11a033565d17e15669d07f3423b7cc67da71403fdcb545bf",
+      "earlier_host_sha256": "e6ca4c9997b674368accb7064a2a452228856687dac0ba7b3b1bb2630906ee1c",
+      "vita3k": "Installed and matched. No launch.",
+      "development_checkpoints": false,
+      "demo": false,
+      "retail_assets": false,
+      "entries": 7,
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 830,
+      "ordered_patch_digest": "1250cfa19f057e0bc70adc91ab1c888fdab0993d77b6f95a022af39135556117",
+      "factories": 1637,
+      "owner_initializers": 38,
+      "integrated_host_log_reused": "dev318",
+      "current_test_groups": [
+        583,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 302,
+      "writer_and_retry": 86,
+      "pure_modules": 191,
+      "pure_cases": 1437,
+      "focused_before_retry_check": 301
+    },
+    "save_check": "Running single player with a present character who is neither dead nor destroyed. Host gate and writer checks use a simulated player and storage.",
+    "pilot": {
+      "assisted": false,
+      "steps_ms": [
+        16,
+        33,
+        50
+      ],
+      "fresh_dev452": {
+        "m13_rank": [
+          4,
+          4,
+          4
+        ],
+        "m01_rank": [
+          3,
+          2,
+          null
+        ],
+        "m01_attempts": [
+          4,
+          2,
+          4
+        ],
+        "m02_at_16": "203 pending after 400269. Target 400270 absent. Stopped at goal 24.",
+        "m02_at_33_death_goals": [
+          12,
+          12,
+          17,
+          15
+        ],
+        "host_sha256": "1e6ec7300c5a300e9b72fc1ae5993ddc194cab9db23c71f5f3225ecf6eac6df6"
+      },
+      "terminal": {
+        "start": "M13",
+        "last_map": "M01",
+        "checkpoint_goal": 2,
+        "restarts_used": [
+          3,
+          2,
+          1
+        ],
+        "cold_frames": 120,
+        "m13_rank": 4,
+        "completed": [
+          106,
+          107
+        ],
+        "pending": 108,
+        "continuation_m01_rank": [
+          null,
+          3,
+          2
+        ],
+        "next_map_goals": 46,
+        "m02_death_goals": [
+          null,
+          12,
+          14
+        ]
+      },
+      "dam": {
+        "start": "M13",
+        "last_map": "M02",
+        "checkpoint_goal": 19,
+        "successful_step_ms": 50,
+        "earlier_ranks": [
+          4,
+          2
+        ],
+        "save_sha256": "8f3846196956daf214dc531b430e9c836b952d90360105a7dffe3585177851a0",
+        "objectives": 18,
+        "observers": 619,
+        "objects": 394,
+        "statics": 204,
+        "conversations": 1,
+        "cold_frames": 120
+      },
+      "from_dam": {
+        "original_ranks_retained": true,
+        "player": 1500000205,
+        "changed_objectives": [
+          203
+        ],
+        "key_mask_before": 0,
+        "key_mask_after": 64,
+        "completion_seconds": [
+          70.85,
+          73.23,
+          142.65
+        ],
+        "checkpoint_goal": 6,
+        "cold_frames": 120,
+        "save_sha256": [
+          "00d748db9ee3ae3c9b096533cd9aae8569c30c3f6958ea542d023e91f279255c",
+          "cae78c7cfb9ce0417edaf67bfd4302b8150b2efaeedca1bdf144dcf85724fb77",
+          "616b340787ff959802239726e0852fdcae6171f052eb7af95ec65a040b86bf46"
+        ],
+        "matched_inputs": 9,
+        "reached_400192": 0,
+        "extra_walk_trials": 9,
+        "reached_extra_point": 2,
+        "reached_400192_after_extra_point": 0,
+        "route_change_adopted": false
+      },
+      "scored_reloads_checked": 7,
+      "retry_count_regression": "Removing three retry admissions from a retained M01 checkpoint trace now fails the zero-retry check.",
+      "discarded_route_goals": 27,
+      "corrected_route_goals": 46,
+      "assisted_reference": "Dev450 M13 through M11 was accepted only as assisted with all 12 death totals at zero."
+    },
+    "pstv_load_after_death": {
+      "candidate": "A3.5-dev452",
+      "manual_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "receipt_sha256": "c5b2e1bb2873a76f23cea0fcf47ba31c944ba1d65a3c9323fce0b538119dde22",
+      "session_sha256": "552483f96435274a97245e61f640cebfb8cef6ba35b80a7ecba2b19bec4c877c",
+      "death_sample": 600,
+      "popup_frame": 719,
+      "dialog": 196,
+      "load_dialog": 145,
+      "teardown_before_load": true,
+      "restored_control_frame": 0,
+      "restored_health": 100,
+      "objectives": 3,
+      "selected_pending": 1000,
+      "reloaded_frames": 78,
+      "save_writes": 0,
+      "clean": true,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3
+    },
+    "pstv_m03": {
+      "candidate": "A3.5-dev453",
+      "source_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "receipt_sha256": "5fd190192b38d20dc3ac352f2e8efb90afde2f822f7a7e4c6fd8196e4150d1f8",
+      "session_sha256": "6de8306c5b576f7d6410ed6020d51c2c74bb93c83b6ede12bc2661faa624de54",
+      "quicksave_a_sha256": "e4600a71df80aabee47186b8557b7a76e3fe284f557b72f5c730c55bf4bcaec0",
+      "rotation_sha256": "5b121e919507e6ca5edd85ad900fac1b5df53c19c1ae8bab36d1eb60b4c67780",
+      "duration_ms": 125,
+      "requests": 1,
+      "player_health_at_frames_720_840": [
+        45,
+        45
+      ],
+      "rejection_verified": false,
+      "original_save_preserved": true,
+      "write_bytes": 762575,
+      "total_us": 338445,
+      "next_slot": "B",
+      "native_objectives_match": 3,
+      "native_script_fields_match": 4,
+      "native_inventory_values_match": 21,
+      "quicksave_reloaded": false,
+      "observation_target_seconds": 45,
+      "last_pacing_ms": 48058,
+      "frames": 2773,
+      "clean": true,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3,
+      "verified_idle": true,
+      "observation_overrun_seconds": 3.058
+    },
+    "archive_dev452_sha256": "f482a35bf295eb633b2e98eeedb594b7f5d4cf2b31ed0679e9bf178b71bcd7e1",
+    "open": [
+      "Death-state rejection on physical hardware, mission failure dialog 197, handheld saves, storage and lifecycle.",
+      "Unassisted campaign in one build, M02 after key 6, M03 host inventory conversion, retail parity and presentation."
+    ],
+    "host_m03": {
+      "source_sha256": "e4600a71df80aabee47186b8557b7a76e3fe284f557b72f5c730c55bf4bcaec0",
+      "assisted": false,
+      "step_ms": [
+        16,
+        33,
+        50
+      ],
+      "initial_health": 45,
+      "initial_shield": 0,
+      "marker": 1100001,
+      "arrival_seconds": [
+        19.06,
+        19.31,
+        15.7
+      ],
+      "checkpoint_sha256": [
+        "db92fca732d7ad8e38469d14f02b72947a76f072f4860eb3bfd7067be7b975de",
+        "2951624111a19f4e57ae3fd2489321835e618e9ff1e71fc820b51bedab3a770b",
+        "ae523c36a290f77d1b6da248d3b5c577ba82487230cfc6e127800299e3fcb59b"
+      ],
+      "checkpoint_cold_reload_frames": 360,
+      "matching_observers_each": 454,
+      "passed": 3,
+      "separate_continuation_death_goal": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
   "dev452_20261228": {
     "candidate": "A3.5-dev452",
     "status": "Internal alpha. Public downloads unchanged.",

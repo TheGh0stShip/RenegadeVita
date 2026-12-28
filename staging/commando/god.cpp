@@ -86,11 +86,11 @@ enum	{
 //-----------------------------------------------------------------------------
 bool cGod::Can_Save_Current_State( void )
 {
-	// SINGLE_DEAD represents both player death and mission failure in the
-	// original runtime. Neither terminal popup state has enough serialized
-	// identity to be reconstructed faithfully, so admit saves only while the
-	// original single-player simulation is running.
-	return State == GOD_STATE_SINGLE_RUNNING;
+	// The death animation and corpse timer precede the original popup.
+	// A living player can still be riding or waiting for a cinematic.
+	if (State != GOD_STATE_SINGLE_RUNNING) return false;
+	SoldierGameObj *star = COMBAT_STAR;
+	return star && !star->Is_Dead() && !star->Is_Destroyed();
 }
 
 //-----------------------------------------------------------------------------

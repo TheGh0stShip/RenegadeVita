@@ -186,7 +186,7 @@ python3 tools/run_campaign_pilot.py M02 \
   --step 33 --restarts 0 --checkpoint-goal 11 --require-vehicle
 ```
 
-Use one campaign mission with zero restarts. The supported goal range is
+For a single map use zero restarts. The supported goal range is
 1–128 and the idle interval is 1–36,000 frames (default 600). An assisted
 setup remains assisted evidence even when the reload uses no assistance.
 
@@ -205,6 +205,40 @@ Supply the remaining goals for that map. The runner copies the input to
 For a run through the score screens, put subsequent maps' route files
 beside the tail and use `--missions N`. Only the first map may restore the
 file. Later maps must start through their own campaign handoffs.
+
+### Save after a campaign handoff
+
+Start with an empty profile and use `--missions` with `--checkpoint-goal`
+to save on the **last** map. Earlier maps must finish and write their
+ranks. In this example M13 must finish, then the pilot saves on M01
+after goal 2. A retry starts that map again and keeps its previous
+attempts in the log. The reload uses M01 without a pilot.
+
+```bash
+python3 -B tools/run_campaign_pilot.py M13 --missions 2 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 33 --seconds 6000 --restarts 4 --checkpoint-goal 2 \
+  --load-frames 120 --output build/campaign-pilot/m01-terminal
+```
+
+The runner checks each map's death total against its accepted retries.
+A truncated log cannot omit a retry and still claim the same result.
+Check the final attempt, prior score screens, rank file and cold
+reload before using the save. A checkpoint leaves the final map
+unfinished. A run can still end early through ordinary player death.
+
+When continuing an earlier run from M13, `--load-save FILE --carry-ranks`
+copies the original `user/config/mission-ranks-v1.cfg` next to
+`user/save/`. Every preceding mission must appear once in campaign
+order with a rank from 1 to 5. The new profile must retain the same
+values. No other configuration files are copied. Keep the source log
+and save digest with the continuation. The ranks alone cannot prove
+that a starting file came from an unassisted run.
+
+Use zero restarts with a starting save. To record another checkpoint
+from it, use a single map. With a multi-map route, later route files
+must be beside the first path supplied to `--route`, even when that
+path is a symlink. Keep the complete route for each subsequent map.
 
 ### Compare two points from the same save
 

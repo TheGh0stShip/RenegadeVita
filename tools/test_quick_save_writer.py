@@ -247,7 +247,7 @@ SLOTS = r'''
 enum { IDS_SAVE_QUICKSAVE_A = 1, IDS_SAVE_QUICKSAVE_B, IDS_M00DSGN_DSGN1017I1DSGN_TXT };
 enum RenegadeSaveWriteState { RENEGADE_SAVE_WRITE_NONE, RENEGADE_SAVE_WRITE_RUNNING, RENEGADE_SAVE_WRITE_DONE, RENEGADE_SAVE_WRITE_FAILED };
 struct Vector3 { Vector3(float, float, float) {} };
-static int texts = 0, waits = 0, running_seen = 0; static bool can_save = true, slot_a = true, exists = false;
+static int texts = 0, waits = 0, running_seen = 0; static bool slot_a = true, exists = false;
 static std::string last; static bool fails = false, hangs = false; static int frames = 0;	// until the card is done
 static RenegadeSaveWriteState state = RENEGADE_SAVE_WRITE_NONE; static bool armed = false;
 static void Renegade_File_Factory_Finish_Write() { ++waits; if (hangs) return; frames = 0; if (state == RENEGADE_SAVE_WRITE_RUNNING) state = fails ? RENEGADE_SAVE_WRITE_FAILED : RENEGADE_SAVE_WRITE_DONE; }
@@ -259,7 +259,33 @@ static RenegadeSaveWriteState Renegade_File_Factory_Poll_Write()
 	const RenegadeSaveWriteState now = state; if (now != RENEGADE_SAVE_WRITE_RUNNING) state = RENEGADE_SAVE_WRITE_NONE; else ++running_seen;
 	return now;
 }
-struct cGod { static bool Can_Save_Current_State() { return can_save; } };
+enum { GOD_STATE_SINGLE_RUNNING, GOD_STATE_SINGLE_DEAD, GOD_STATE_SINGLE_INIT, GOD_STATE_MULTIPLAYER };
+struct SoldierGameObj {
+	enum { ALIVE, DEATH, DESTROY } phase = ALIVE;
+	bool Is_Dead() { return phase == DEATH; }
+	bool Is_Destroyed() { return phase == DESTROY; }
+};
+static SoldierGameObj star, *COMBAT_STAR = &star;
+struct cGod {
+	static int State;
+	static bool Can_Save_Current_State();
+};
+int cGod::State = GOD_STATE_SINGLE_RUNNING;
+@CAN_SAVE@
+static bool requested = false;
+struct CombatManager {
+	static bool Is_Autosave_Requested() { return requested; }
+	static void Request_Autosave(bool on) { requested = on; }
+};
+#define WWPROFILE(x) ((void)0)
+#define TIMEGETTIME() 0
+enum { IDS_SAVE_AUTOSAVE = 100 };
+static int auto_writes = 0, refusals = 0, manual_requests = 0;
+static void Vita_Report_Manual_Save_Failure(const wchar_t *) { ++refusals; }
+static void Try_Manual_Save() {
+@MANUAL_GATE@
+	++manual_requests;
+}
 struct cMiscUtil { static bool File_Exists(const char *) { return exists; } };
 static int errors = 0, busy = 0;
 struct HUDInfo {
@@ -278,13 +304,45 @@ static int _CommandoSaveLoad;
 struct SaveGameManager {
 	static bool Last_Save_Write_Succeeded() { return state != RENEGADE_SAVE_WRITE_FAILED; }
 	static void Set_Description(int) {}
-	static void Save_Game(const char *name, ...) { CHECK(armed); armed = false; last = name; state = RENEGADE_SAVE_WRITE_RUNNING; frames = 3; }
+	static void Save_Game(const char *name, ...) {
+		if (!strcmp(name, "save\\autosave.sav")) { ++auto_writes; return; }
+		CHECK(armed); armed = false; last = name; state = RENEGADE_SAVE_WRITE_RUNNING; frames = 3;
+	}
 };
-struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick_Save(bool wait); };
+struct CombatGameModeClass {
+	static void Quick_Save();
+	static void Process_Quick_Save(bool wait);
+	static void Process_Autosave_Request();
+};
+@AUTOSAVE@
 @SOURCE@
+static void Check_Refusal()
+{
+	const int before = refusals;
+	CombatGameModeClass::Quick_Save();
+	CHECK(last.empty() && slot_a && !armed && state == RENEGADE_SAVE_WRITE_NONE);
+	Try_Manual_Save();
+	CHECK(refusals == before + 1 && manual_requests == 0);
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(requested && auto_writes == 0);
+}
 int main()
 {
 	const std::string A = "save\\quicksaveA.sav", B = "save\\quicksaveB.sav";
+	// The character dies before the original popup changes cGod's state.
+	requested = true;
+	star.phase = SoldierGameObj::DEATH; Check_Refusal();
+	star.phase = SoldierGameObj::DESTROY; Check_Refusal();
+	COMBAT_STAR = nullptr; Check_Refusal();
+	COMBAT_STAR = &star; star.phase = SoldierGameObj::ALIVE;
+	cGod::State = GOD_STATE_SINGLE_DEAD; Check_Refusal();
+	cGod::State = GOD_STATE_MULTIPLAYER; Check_Refusal();
+	cGod::State = GOD_STATE_SINGLE_INIT; Check_Refusal();
+	cGod::State = GOD_STATE_SINGLE_RUNNING;
+	Try_Manual_Save(); CHECK(manual_requests == 1 && refusals == 6);
+	CombatGameModeClass::Process_Autosave_Request();
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(!requested && auto_writes == 1);
 	CombatGameModeClass::Process_Quick_Save(false); CombatGameModeClass::Process_Quick_Save(true);
 	CHECK(texts == 0 && waits == 0);
 	exists = true;
@@ -312,7 +370,8 @@ int main()
 	CombatGameModeClass::Process_Quick_Save(false); CHECK(busy == 1 && errors == 2);
 	hangs = false; CombatGameModeClass::Process_Quick_Save(true); CHECK(!slot_a && texts == 5);
 	CombatGameModeClass::Process_Quick_Save(false); CHECK(!slot_a && texts == 5 && busy == 1 && errors == 2);
-	can_save = false; last.clear(); CombatGameModeClass::Quick_Save(); CHECK(last.empty());
+	star.phase = SoldierGameObj::DEATH; last.clear(); CombatGameModeClass::Quick_Save();
+	CHECK(last.empty() && !slot_a && !armed && texts == 5);
 	puts("PASS");
 }
 '''
@@ -361,9 +420,18 @@ class QuickSaveWriterTests(unittest.TestCase):
         text = (STAGE / 'commando/combatgmode.cpp').read_text('latin1').replace('\r\n', '\n')
         start = text.index('#if defined(RENEGADE_VITA_PORT)\n// The slot that is being written.')
         source = text[start:text.index('\n}\n', text.index('CombatGameModeClass::Quick_Save( void )', start)) + 3]
+        god = (STAGE / 'commando/god.cpp').read_text('latin1')
+        gate = god.index('bool cGod::Can_Save_Current_State(')
+        auto = text.index('void CombatGameModeClass::Process_Autosave_Request()')
+        manual = (STAGE / 'commando/dlgsavegame.cpp').read_text('latin1')
+        guard = manual.index('#if defined(RENEGADE_VITA_PORT)', manual.index('::Save_Game (bool prompt)'))
+        harness = (SLOTS.replace('@SOURCE@', source)
+                   .replace('@CAN_SAVE@', god[gate:god.index('\n}\n', gate) + 3])
+                   .replace('@AUTOSAVE@', text[auto:text.index('\n}\n', auto) + 3])
+                   .replace('@MANUAL_GATE@', manual[guard:manual.index('#endif', guard) + 6]))
         with tempfile.TemporaryDirectory(prefix='renegade-quick-slot-') as folder:
             work = Path(folder)
-            (work / 'test.cpp').write_text(SLOTS.replace('@SOURCE@', source), 'latin1')
+            (work / 'test.cpp').write_text(harness, 'latin1')
             subprocess.run(['g++', '-std=c++17', '-g', '-w', '-fsanitize=address,undefined', str(work / 'test.cpp'),
                             '-o', str(work / 'test')], check=True)
             done = subprocess.run([str(work / 'test')], capture_output=True, text=True, timeout=60)

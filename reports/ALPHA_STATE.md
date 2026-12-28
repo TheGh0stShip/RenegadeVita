@@ -2,7 +2,11 @@
 
 ## December 28, 2026
 
-Dev452 is the latest internal player build. [All 12 host maps](DEV452_SAVE_VALIDATION.md)
+[Dev453](DEV453_RECOVERY.md) is the latest internal player build.
+The host rejected saves during death. PSTV verified a living player's
+quicksave. The death-state rejection still needs a hardware test.
+
+On dev452, [all 12 host maps](DEV452_SAVE_VALIDATION.md)
 recovered interrupted saves with pending script events.
 PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02.
 

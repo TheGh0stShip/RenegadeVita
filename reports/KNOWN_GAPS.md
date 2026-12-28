@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev453 · December 28, 2026
+
+The [M03 death tests](DEV453_RECOVERY.md) leave mission failure
+dialog 197, handheld controls and longer survival open. The player
+survived the timed input on dev453. Rejection during death still
+needs a hardware test.
+
+In M02, nine unassisted continuations from saves after key 6 ended
+before 400192. Compare against the earlier successful approach.
+A missing target for 400270 cannot establish arrival. Keep full
+campaign completion and player-visible parity open.
+
 ## Dev452 · December 28, 2026
 
 The [M03 comparison](campaign/M03_READINESS.md) still differs on one

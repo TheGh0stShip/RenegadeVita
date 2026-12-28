@@ -37,6 +37,7 @@ def verify_attempts(lines, route, assisted, restarts, step, steps):
     admission = ("a31.campaign_pilot_route_loaded=", "a31.campaign_pilot_restarted=")
     cadence = []
     index, retries, pending = -1, 0, None
+    finished = 0
     for raw in lines:
         line = raw.rstrip()
         if line.startswith("a31.host_replay_frame_ms="):
@@ -58,12 +59,21 @@ def verify_attempts(lines, route, assisted, restarts, step, steps):
                 retries += 1
             else:
                 raise ValueError("pilot rejected route or restart")
-            if index < 0 or index >= len(route) or pending != route[index] or retries > restarts:
+            if index != finished or index >= len(route) or pending != route[index] or retries > restarts:
                 raise ValueError("unexpected pilot mission or restart")
             pending = None
+        elif line.startswith("a31.campaign_pilot_deaths="):
+            # A successful map reports one death total after its last attempt.
+            # Missing begin/restart pairs must not reduce the observed budget.
+            if index != finished or pending is not None or line != f"a31.campaign_pilot_deaths={retries}":
+                raise ValueError("pilot death count differs from admitted restarts")
+            finished += 1
+        elif line.startswith(("a31.campaign_pilot_checkpoint_goal=", "a31.campaign_pilot_mission_won=")):
+            if not finished or finished != index + 1 or pending is not None:
+                raise ValueError("missing pilot death count before result")
         elif not assisted and line.startswith("A4 campaign pilot: ") and " assist " in line:
             raise ValueError("assistance recorded in an unassisted run")
-    if pending is not None or index + 1 != len(route):
+    if pending is not None or index + 1 != len(route) or finished != len(route):
         raise ValueError("missing pilot start or route")
     expected = [f"a31.host_replay_frame_ms={step} native_timing_changed=0"] if step is not None else []
     expected.append(admission[0] + "true")
@@ -74,14 +84,15 @@ def verify_attempts(lines, route, assisted, restarts, step, steps):
 
 
 def verify_progress(log, mission, missions, from_save=False, *, assisted=False, restarts=10,
-                    step=None, steps=None):
+                    step=None, steps=None, checkpoint_goal=None, prior_ranks=None):
     """A successful engine exit can still hide rejected score writes."""
     route = mission_sequence(mission, missions)
     with log.open(errors="replace") as stream:
         verify_attempts(stream, route, assisted, restarts, step, steps)
     if mission not in CAMPAIGN:
         return  # The tutorial and custom maps have no campaign rank contract.
-    expected, scored = [], []
+    prior_ranks = prior_ranks or {}
+    expected, scored = [], list(prior_ranks)
     for i, name in enumerate(route):
         expected.append(f"a31.mission_ranks_loaded=true,count={len(scored)},error=0")
         if from_save and not i:
@@ -90,6 +101,11 @@ def verify_progress(log, mission, missions, from_save=False, *, assisted=False, 
             expected.extend(["a31.campaign_handoff_state_restored=true",
                              "a31.campaign_handoff_vitals restored=1",
                              "a31.campaign_handoff_inventory_restored=true"])
+        if checkpoint_goal and i == len(route) - 1:
+            expected.extend([f"a31.campaign_pilot_checkpoint_goal={checkpoint_goal}",
+                             "a31.campaign_resume_written=true",
+                             "a31.campaign_resume_fresh_process_written=true"])
+            break
         expected.append("a31.campaign_pilot_mission_won=true")
         if i + 1 < len(route):
             expected.extend(["a31.stage=campaign_original_score_movie_level_handoff",
@@ -105,7 +121,9 @@ def verify_progress(log, mission, missions, from_save=False, *, assisted=False, 
             scored.append(name)
         expected.append(f"A3.1 original {name}.mix pilot runtime: PASS")
 
-    markers = ("a31.mission_ranks_loaded=", "a31.campaign_handoff_state_restored=",
+    markers = ("a31.campaign_pilot_checkpoint_goal=", "a31.campaign_resume_written=",
+               "a31.campaign_resume_fresh_process_written=",
+               "a31.mission_ranks_loaded=", "a31.campaign_handoff_state_restored=",
                "a31.campaign_handoff_original_end_game=", "a31.campaign_handoff_state_saved=",
                "a31.campaign_handoff_vitals ", "a31.campaign_handoff_inventory_restored=",
                "a31.campaign_checkpoint_present=", "a31.campaign_resume_archive_admitted=",
@@ -134,7 +152,8 @@ def verify_progress(log, mission, missions, from_save=False, *, assisted=False, 
         # Each process has a new profile. Check every scored mission in order,
         # including M11, whose final score has no subsequent level to reload it.
         path = log.parent / "user/config/mission-ranks-v1.cfg"
-        pattern = f"RVRANK1\nCOUNT {len(scored)}\n" + "".join(f"{name} [1-5]\n" for name in scored) + "END\n"
+        pattern = f"RVRANK1\nCOUNT {len(scored)}\n" + "".join(
+            f"{name} {prior_ranks[name] if name in prior_ranks else '[1-5]'}\n" for name in scored) + "END\n"
         if not re.fullmatch(pattern.encode("ascii"), path.read_bytes()):
             raise ValueError("rank file does not match completed score screens")
 
@@ -153,13 +172,23 @@ def check_checkpoint(options, step, log, timeout):
     notes = save.with_suffix(".txt")
     goal = options.checkpoint_goal
     lines = log.read_text(errors="replace").splitlines()
-    verify_attempts(lines, [options.mission], options.assist, 0, step, options.steps)
+    route = mission_sequence(options.mission, options.missions)
+    if len(route) > 1 or options.prior_ranks:
+        verify_progress(log, options.mission, options.missions, bool(options.load_save),
+                        assisted=options.assist, restarts=options.restarts, step=step,
+                        steps=options.steps, checkpoint_goal=goal, prior_ranks=options.prior_ranks)
+    else:
+        verify_attempts(lines, route, options.assist, 0, step, options.steps)
+    # Earlier maps reuse the same goal numbers. Only the last attempt can
+    # establish arrival. A previous death cannot supply a missing marker.
+    final = max(i for i, line in enumerate(lines) if line.startswith("A4 campaign pilot: begin mission="))
+    attempt = lines[final:]
     required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
                 "a31.campaign_resume_fresh_process_written=true"]
-    events = [line for line in lines if line.startswith("A4 campaign pilot: t=")]
+    events = [line for line in attempt if line.startswith("A4 campaign pilot: t=")]
     done = [i for i, line in enumerate(events) if f" goal_done {goal} " in line]
     if (any(lines.count(marker) != 1 for marker in required) or len(done) != 1 or
-            any(line.startswith("a31.campaign_pilot_mission_won=") for line in lines) or
+            any(line.startswith("a31.campaign_pilot_mission_won=") for line in attempt) or
             not save.stat().st_size or not notes.stat().st_size):
         raise ValueError("missing or inconsistent checkpoint write")
     if any(" goal_begin " in line or " goal_done " in line for line in events[done[0] + 1:]):
@@ -179,6 +208,9 @@ def check_checkpoint(options, step, log, timeout):
         if len(begins) != 1 or any(" goal_target_absent " in line for line in events[begins[0]:done[0]]):
             raise ValueError(f"cannot verify arrival at checkpoint waypoint {goal}, see {log}")
     digest = hashlib.sha256(save.read_bytes()).hexdigest()
+    ranks = folder / "user/config/mission-ranks-v1.cfg"
+    expected_count = len(options.prior_ranks) + len(route) - 1
+    original_ranks = ranks.read_bytes() if expected_count else None
     env = host_environment()
     env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load",
                A31_HOST_LOAD_FRAMES=str(options.load_frames))
@@ -186,9 +218,13 @@ def check_checkpoint(options, step, log, timeout):
     with cold.open("xb") as stream:
         result = subprocess.run(
             [options.binary.resolve(), options.retail.absolute(), folder / "user", folder / "cache",
-             folder / "mods", options.mission + ".mix", "CAMPAIGN_RESUME"],
+             folder / "mods", route[-1] + ".mix", "CAMPAIGN_RESUME"],
             env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
     loaded = cold.read_text(errors="replace").splitlines()
+    if expected_count and (ranks.read_bytes() != original_ranks or
+            [line for line in loaded if line.startswith("a31.mission_ranks_loaded=")] !=
+            [f"a31.mission_ranks_loaded=true,count={expected_count},error=0"]):
+        raise ValueError(f"campaign ranks changed or failed to load, see {cold}")
     timing = [line for line in loaded if line.startswith(("a31.host_replay_frame_ms=",
                                                          "a31.campaign_pilot_", "A4 campaign pilot: "))]
     if timing != [f"a31.host_replay_frame_ms={step} native_timing_changed=0"]:
@@ -232,13 +268,17 @@ def play(options, step):
         path.mkdir(parents=True)
     env = host_environment()
     route = options.route or ROOT / "tools/campaign_pilot" / f"{options.mission}.route"
-    env.update(A31_HOST_PILOT_ROUTE=str(route.resolve()), A31_HOST_REPLAY_FRAME_MS=str(step),
+    # The host opens each following map beside the named route. Resolving a
+    # symlink here would silently switch to the target's set of routes.
+    env.update(A31_HOST_PILOT_ROUTE=str(route.absolute()), A31_HOST_REPLAY_FRAME_MS=str(step),
                A31_HOST_PILOT_SECONDS=str(options.seconds))
     if options.checkpoint_goal:
         env["A31_HOST_PILOT_CHECKPOINT_GOAL"] = str(options.checkpoint_goal)
     if options.load_save:
         shutil.copyfile(options.load_save, user / "save/pilotstart.sav")
         env["A31_HOST_PILOT_SAVE"] = "save\\pilotstart.sav"
+        if options.prior_ranks:
+            (user / "config/mission-ranks-v1.cfg").write_bytes(options.rank_bytes)
     env["A31_HOST_PILOT_RESTARTS"] = str(options.restarts)
     env["A31_HOST_PILOT_MISSIONS"] = str(options.missions)
     if options.clock_start:
@@ -283,9 +323,11 @@ def parse_options(argv=None):
     parser.add_argument("--restarts", type=int,
                         help="restarts before giving up (10 by default, zero for checkpoint checks)")
     parser.add_argument("--checkpoint-goal", type=int, metavar="N",
-                        help="stop after goal N, save a new checkpoint and verify a cold reload")
+                        help="stop after goal N of the final map and verify the checkpoint in a new process")
     parser.add_argument("--load-save", type=Path, metavar="FILE",
                         help="start the first mission from a copy of this save, using a matching route")
+    parser.add_argument("--carry-ranks", action="store_true",
+                        help="with --load-save, copy the matching profile's previous campaign ranks")
     parser.add_argument("--load-frames", type=int, metavar="N",
                         help="frames to survive without pilot input after --checkpoint-goal (default 600)")
     parser.add_argument("--require-vehicle", action="store_true",
@@ -333,14 +375,35 @@ def parse_options(argv=None):
         parser.error("--require-vehicle requires --checkpoint-goal")
     if options.load_frames is not None and (options.checkpoint_goal is None or not 1 <= options.load_frames <= 36000):
         parser.error("--load-frames requires --checkpoint-goal and 1 to 36000 frames")
-    if options.checkpoint_goal is not None and (not 1 <= options.checkpoint_goal <= 128 or options.missions != 1):
-        parser.error("--checkpoint-goal requires one mission and a goal from 1 to 128")
+    if options.checkpoint_goal is not None and not 1 <= options.checkpoint_goal <= 128:
+        parser.error("--checkpoint-goal requires a goal from 1 to 128")
     if options.load_save and not options.load_save.is_file():
         parser.error("--load-save requires a saved game file")
+    options.prior_ranks = {}
+    if options.carry_ranks:
+        if not options.load_save or options.mission not in CAMPAIGN[1:]:
+            parser.error("--carry-ranks requires --load-save and a campaign mission after M13")
+        names = CAMPAIGN[:CAMPAIGN.index(options.mission)]
+        ranks = options.load_save.parent.parent / "config/mission-ranks-v1.cfg"
+        try:
+            if not ranks.is_file() or ranks.is_symlink() or ranks.stat().st_size > 512:
+                parser.error("expected a regular mission rank file next to the save directory")
+            options.rank_bytes = ranks.read_bytes()
+        except OSError as exc:
+            parser.error(str(exc))
+        pattern = f"RVRANK1\nCOUNT {len(names)}\n" + "".join(f"{name} ([1-5])\n" for name in names) + "END\n"
+        match = re.fullmatch(pattern.encode("ascii"), options.rank_bytes)
+        if not match:
+            parser.error("rank file must cover the campaign in order up to this mission")
+        options.prior_ranks = dict(zip(names, map(int, match.groups())))
     if options.checkpoint_goal or options.load_save:
-        if options.mission not in CAMPAIGN or options.restarts:
-            parser.error("checkpoint checks require a campaign mission and zero restarts")
-        options.restarts = 0
+        if options.mission not in CAMPAIGN:
+            parser.error("checkpoint checks require a campaign mission")
+        if options.load_save and options.checkpoint_goal and options.missions != 1:
+            parser.error("checkpoint capture from a starting save requires one mission")
+        if options.restarts and (options.load_save or options.missions == 1):
+            parser.error("starting saves and single-map checkpoint checks require zero restarts")
+        options.restarts = options.restarts or 0
     elif options.restarts is None:
         options.restarts = 10
     options.load_frames = options.load_frames or 600
@@ -374,7 +437,7 @@ def main():
                 else:
                     verify_progress(log, options.mission, options.missions, bool(options.load_save),
                                     assisted=options.assist, restarts=options.restarts,
-                                    step=step, steps=options.steps)
+                                    step=step, steps=options.steps, prior_ranks=options.prior_ranks)
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{log}: progress verification failed: {error}", file=sys.stderr)
                 won = False

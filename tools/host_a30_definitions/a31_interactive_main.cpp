@@ -1836,10 +1836,11 @@ static int Run_Session(int argc, char **argv)
 		const unsigned long number = strtoul(checkpoint_goal, &end, 10);
 		// The runner copies an input save to pilotstart.sav in a new profile.
 		// Never reuse the source as the hostresume.sav output.
-		if (!campaign_pilot || !campaign_map || pilot_mission_count != 1 ||
-			(pilot_save && strcmp(pilot_save, "save\\pilotstart.sav")) ||
+		if (!campaign_pilot || !campaign_map || !pilot_mission_count || pilot_mission_count > 12 ||
+			(pilot_save && (pilot_mission_count != 1 || strcmp(pilot_save, "save\\pilotstart.sav"))) ||
 			!number || number > 128 || *end) return 2;
-		save_after_goal = static_cast<unsigned>(number);
+		// Earlier missions must complete the original score and level handoff.
+		if (cycle == pilot_mission_count) save_after_goal = static_cast<unsigned>(number);
 	}
 	if (campaign_pilot && !pilot_route) return 2;
 	const bool campaign_handoff = campaign_map && handoff_requested &&
@@ -3275,6 +3276,7 @@ static int Run_Session(int argc, char **argv)
 						Campaign_Pilot_Stop(failed ? "restart_failed_mission" : "restart");
 						passed = Restart_Mission_After_Death(combat_mode, level_mix, failed) &&
 							Campaign_Pilot_Start(route.c_str(), level_mix, assisted);
+						if (passed && save_after_goal) Campaign_Pilot_Stop_After_Goal(save_after_goal);
 						Print("campaign_pilot_restarted", passed);
 						continue;
 					}
@@ -4872,7 +4874,7 @@ static int Run_Session(int argc, char **argv)
 			passed && cycle == 1U ? "PASS" : "FAIL");
 		return passed && cycle == 1U ? 0 : 1;
 	}
-	if ((fresh_process || save_after_goal) && cycle == 1U) {
+	if ((fresh_process && cycle == 1U) || save_after_goal) {
 		FILE *notes = passed ? fopen(resume_notes.c_str(), "w") : nullptr;
 		passed = notes && fprintf(notes, "%d %a %a %a ", saved_player_id,
 			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&

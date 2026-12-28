@@ -10,10 +10,11 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev452 passed interrupted-save tests with pending script events on all 12 campaign maps. Fresh unassisted host campaigns still stop in M01 or M02. Separate runs from a late checkpoint reached [M03 goal 20](../reports/campaign/M03_READINESS.md). See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev453 protects saves during the death animation. The host pilot retained earlier mission ranks through an M02 checkpoint. Three unassisted continuations completed objective 203, then stopped before marker 400192. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev453 · internal](../reports/DEV453_RECOVERY.md) | PSTV saved a living M03 player. All 21 inventory values matched the native manual save. On dev452, Load Game restored that manual save after death. | The timed input missed the death animation. The handheld and mission failure dialog still need tests. |
 | [Dev452 · internal](../reports/DEV452_SAVE_VALIDATION.md) | PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 · internal](../reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [Dev450 · M02](../reports/campaign/M02_READINESS.md) | PSTV restored control after the scientist sequence and saved both keys, 201 complete and 205 pending. | Started from a host checkpoint. No visual or audible verification. |

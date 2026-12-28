@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev453](../DEV453_RECOVERY.md) rejected saves during death on the host. PSTV restored M03 after death on dev452 and saved a living player on dev453. Three host continuations completed 203 with prior ranks intact. | Verify rejection on hardware, test mission failure and finish the campaign unassisted. All nine runs from the later saves ended before 400192. |
 | [Dev452](../DEV452_SAVE_VALIDATION.md) passed combined save interruption and script event checks on all 12 host maps. PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 save menu](../DEV451_SAVE_MENU.md) passed delayed-writer and read-error tests on the host. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [M02 on dev450](M02_READINESS.md) restored control after the scientist sequence on PSTV. Both 16 and 33 ms host continuations reached [M03 goal 20](M03_READINESS.md). | Both attempts ended with player death. Repeat the full campaign from a fresh profile. |

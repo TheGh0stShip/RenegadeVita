@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev453](DEV453_RECOVERY.md) rejected saves during death on the host. PSTV saved a living player with all 21 inventory values intact. The earlier dev452 session loaded M03 after death. | Verify refusal during death on hardware and test failure dialog 197. |
 | [Dev452](DEV452_SAVE_VALIDATION.md) preserved pending script events across interrupted saves on 12 host maps. PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 save menu](DEV451_SAVE_MENU.md) guards slow writes and reserves unreadable names. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [Dev450 M02](campaign/M02_READINESS.md) completed the scientist sequence on PSTV from a checkpoint. Two host continuations reached [M03 goal 20](campaign/M03_READINESS.md). | Run the full approach from spawn and verify progression beyond goal 20. |

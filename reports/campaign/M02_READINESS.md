@@ -1,5 +1,20 @@
 # M02 readiness
 
+## Dev453 dam and key 6 · December 28, 2026
+
+A [fresh 50 ms run from M13](../DEV453_RECOVERY.md) reached M02
+goal 19 with ranks 4 and 2. A new process loaded the save and all
+18 objectives. From those bytes, three unassisted continuations
+completed 203. The [save comparison](../../tools/check_m02_dam.py)
+confirmed key 6, the same player and no other objective changes.
+All three later files passed 120 frames in new processes.
+
+Each file was tried at 16, 33 and 50 ms. All nine runs ended in
+death before 400192. Two of nine repeats reached an extra walking
+point from an earlier successful approach. None reached 400192.
+No default route changed. The separate fresh dev452 run at 16 ms
+could not confirm 400270 and stalled at goal 24 with 203 pending.
+
 ## Scientist sequence and return to play · December 28, 2026
 
 The dev450 host started at the dev448 PSTV quicksave with 203 pending.

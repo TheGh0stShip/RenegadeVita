@@ -1,5 +1,15 @@
 # M01 readiness
 
+## Dev453 terminal checkpoint · December 28, 2026
+
+Three fresh M13 profiles [saved after M01 goal 2](../DEV453_RECOVERY.md)
+and passed a 120-frame cold reload with M13 rank 4. The 16, 33 and
+50 ms runs needed three, two and one M01 retries respectively.
+After resuming, the 16 ms run ended in M01. The other two earned
+M01 ranks 3 and 2, restored both ranks and inventory and died at
+goals 12 and 14 on the full M02 route. The runner now keeps later
+routes beside the path supplied for the first map.
+
 ## Dev450 fresh profiles · December 28, 2026
 
 The [reviewed host pilot](CLAUDE_INTEGRATION_REVIEW.md) began three

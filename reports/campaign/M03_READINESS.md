@@ -1,5 +1,22 @@
 # M03 readiness: source and retail-data trace
 
+## Death and recovery on PSTV · December 28, 2026
+
+On dev452 the original death popup opened at frame 719. Load Game
+queued the [village save](../DEV453_RECOVERY.md) and waited for
+session teardown. The next session restored the same player at full
+health, control and all three objectives. EVA selected primary 1000.
+The session ended cleanly after 78 frames.
+
+On PSTV, dev453 saved a living M03 player and retained all 21
+inventory values from the native save. The death-state refusal
+still needs a hardware test.
+
+The host loaded the new quicksave at health 45 and reached
+1100001 at all three steps. New checkpoints there each passed
+a 360-frame reload. Three separate runs without a checkpoint
+stop died on the next goal.
+
 ## Dev452 village save comparison · December 28, 2026
 
 PSTV loaded the M03 village checkpoint, saved to the next free

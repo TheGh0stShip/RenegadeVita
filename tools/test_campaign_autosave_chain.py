@@ -38,7 +38,13 @@ class CampaignAutosaveChainTests(unittest.TestCase):
         self.assertLess(clear, save)
         self.assertIn("Last_Save_Write_Succeeded()", process)
         god = read("staging/commando/god.cpp")
-        self.assertIn("return State == GOD_STATE_SINGLE_RUNNING;", god)
+        admission = body(god, "bool cGod::Can_Save_Current_State(", "bool cGod::Save(")
+        self.assertIn("State != GOD_STATE_SINGLE_RUNNING", admission)
+        self.assertIn("SoldierGameObj *star = COMBAT_STAR;", admission)
+        self.assertIn("star && !star->Is_Dead() && !star->Is_Destroyed()", admission)
+        save_state = body(god, "bool cGod::Save(", "bool cGod::Load(")
+        self.assertLess(save_state.index("if (!Can_Save_Current_State()) return false;"),
+                        save_state.index("csave.Begin_Chunk"))
         think = body(god, "void cGod::Think(void)", "void cGod::Create_Ai_Player(void)")
         self.assertLess(think.index("Create_Commando("), think.index("State = GOD_STATE_SINGLE_RUNNING;"))
 

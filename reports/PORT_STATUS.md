@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev453 internal player build · December 28, 2026
+
+The shared save check now rejects a dead, destroyed or absent player.
+On PSTV, dev453 saved a living M03 player and retained all 21
+inventory values. The [recovery report](DEV453_RECOVERY.md) also records the
+dev452 PSTV Load Game test after death. The host carried two earlier
+ranks through an M02 save and three successful continuations through
+objective 203. No fresh run passed M02. Public downloads are unchanged.
+
 ## Dev452 internal player build · December 28, 2026
 
 PSTV loaded the M03 village checkpoint, saved to the next free

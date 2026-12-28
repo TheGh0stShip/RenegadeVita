@@ -1,5 +1,32 @@
 # Claude integration review · December 28, 2026
 
+## Dev453 checkpoint and save review
+
+At `a6ceca60`, all 891 archived paths remained present. The comparison
+found 819 byte matches, including 594 of 648 code, build and tool
+files and nine of 13 routes. The original import matched all 648.
+Keep the current routes. The player build excludes the pilot.
+
+The [runner](../../tools/campaign_pilot/README.md#save-after-a-campaign-handoff)
+now records a checkpoint on the final requested map, re-arms after
+retries and checks prior scores, vitals, inventory and ranks. A
+symlink to the first route had selected a 27-goal M02 continuation
+in place of the full 46-goal map. After correcting that lookup,
+two M01 continuations entered the full M02 route. Both ended in
+death. Only the corrected runs count.
+
+The verifier now rejects a log with three missing retry admissions
+even when the last attempt succeeded. All seven checkpoint logs
+passed the stricter check. The archived dev450 run through all 12
+missions passed only when identified as assisted.
+
+A fresh profile reached the dam. Three unassisted continuations
+from that point completed 203 and retained both ranks. Nine later
+attempts stopped before 400192. These [checkpoint results](../DEV453_RECOVERY.md)
+are separate from the assisted 12-map run and a full uninterrupted
+playthrough. The review also found a gap between player death and
+the original popup. Dev453 closes it in the shared save decision.
+
 ## Decision
 
 Keep the imported development baseline and the newer main changes.

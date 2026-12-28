@@ -278,6 +278,7 @@ class ScoreProgressTests(unittest.TestCase):
             "a31.mission_ranks_loaded=true,count=0,error=0",
             "A4 campaign pilot: begin mission=M10.mix goals=25 class=UNASSISTED",
             "a31.campaign_pilot_route_loaded=true",
+            "a31.campaign_pilot_deaths=0",
             "a31.campaign_pilot_mission_won=true",
             "a31.stage=campaign_original_score_movie_level_handoff",
             "a31.campaign_handoff_original_end_game=true",
@@ -291,6 +292,7 @@ class ScoreProgressTests(unittest.TestCase):
             "a31.campaign_handoff_inventory_restored=true",
             "A4 campaign pilot: begin mission=M11.mix goals=60 class=UNASSISTED",
             "a31.campaign_pilot_route_loaded=true",
+            "a31.campaign_pilot_deaths=0",
             "a31.campaign_pilot_mission_won=true",
             "a31.stage=campaign_original_m11_finale",
             "a31.campaign_finale_score_boundary=true",
@@ -339,14 +341,14 @@ class ScoreProgressTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.check(self.trace)
         # A single non-final mission stops before the score dialog.
-        self.check(self.trace[:4] + ["A3.1 original M10.mix pilot runtime: PASS"], count=1)
+        self.check(self.trace[:5] + ["A3.1 original M10.mix pilot runtime: PASS"], count=1)
 
     def test_each_attempt_requires_the_requested_assistance_and_mission(self):
         self.check(self.trace)
         with self.assertRaises(ValueError):
             self.check(self.trace, count=3)
         retry = [self.trace[1], "a31.campaign_pilot_restarted=true"]
-        trace = self.trace[:3] + retry + self.trace[3:]
+        trace = self.trace[:3] + retry + ["a31.campaign_pilot_deaths=1"] + self.trace[4:]
         self.check(trace)
         with self.assertRaises(ValueError):
             run_campaign_pilot.verify_progress(self.log, "M10", 2, restarts=0)
@@ -363,6 +365,14 @@ class ScoreProgressTests(unittest.TestCase):
         run_campaign_pilot.verify_progress(self.log, "M10", 2, assisted=True)
         with self.assertRaises(ValueError):
             run_campaign_pilot.verify_progress(self.log, "M10", 2)
+
+    def test_deaths_must_match_admitted_retries_on_each_map(self):
+        zero = "a31.campaign_pilot_deaths=0"
+        one = "a31.campaign_pilot_deaths=1"
+        retry = [self.trace[1], "a31.campaign_pilot_restarted=true"]
+        for invalid in ([one], [zero, zero], retry + [zero], [zero] + retry + [one]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.check(self.trace[:3] + invalid + self.trace[4:])
 
     def test_step_pattern_and_nominal_rate_must_match_every_mission(self):
         nominal = "a31.host_replay_frame_ms=33 native_timing_changed=0"
@@ -397,6 +407,17 @@ class ScoreProgressTests(unittest.TestCase):
                      *(["--steps", bad] for bad in ("", "0", "201", "50garbage", "4,,5", "16,", "3.3"))):
             with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 parse(["M13", *args])
+
+    def test_next_map_uses_the_route_directory_supplied_by_the_caller(self):
+        folder = self.log.parent / "routes"
+        folder.mkdir()
+        first = folder / "M01.route"
+        first.symlink_to(ROOT / "tools/campaign_pilot/M01.route")
+        opts = run_campaign_pilot.parse_options(["M01", "--missions", "2", "--route", str(first),
+                                                 "--output", str(folder), "--binary", "host", "--retail", "."])
+        with mock.patch.object(run_campaign_pilot.subprocess, "Popen") as launch, contextlib.redirect_stdout(io.StringIO()):
+            run_campaign_pilot.play(opts, 33)
+        self.assertEqual(launch.call_args.kwargs["env"]["A31_HOST_PILOT_ROUTE"], str(first))
 
 
 class M01HandoffTests(unittest.TestCase):
@@ -468,7 +489,7 @@ class CheckpointTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.log = self.root / "run.log"
         self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False, load_save=None,
-                              assist=False, steps=None,
+                              assist=False, steps=None, missions=1, restarts=0, prior_ranks={},
                               binary=ROOT / "fake", retail=ROOT)
         self.start = ["a31.host_replay_frame_ms=33 native_timing_changed=0",
                       "A4 campaign pilot: begin mission=M08.mix goals=38 class=UNASSISTED",
@@ -476,6 +497,7 @@ class CheckpointTests(unittest.TestCase):
         self.written = [
             "A4 campaign pilot: t=90.0 pos=88.0,310.0,-13.2 goal_begin 12 line=14 goto 100361 #",
             "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
+            "a31.campaign_pilot_deaths=0",
             "a31.campaign_pilot_checkpoint_goal=12", "a31.campaign_resume_written=true",
             "a31.campaign_resume_fresh_process_written=true"]
         self.loaded = ["a31.campaign_resume_archive_admitted=true", "a31.campaign_resume_loaded=true",
@@ -520,6 +542,8 @@ class CheckpointTests(unittest.TestCase):
         for trace in (self.written, self.loaded):
             for i, line in enumerate(trace):
                 trace[i] = line.replace("true", "false").replace("12", "13").replace("600", "599")
+                if line.startswith("a31.campaign_pilot_deaths="):
+                    trace[i] = "a31.campaign_pilot_deaths=1"
                 with self.subTest(line=line), self.assertRaises(ValueError):
                     self.check()
                 trace[i] = line
@@ -551,6 +575,82 @@ class CheckpointTests(unittest.TestCase):
         self.written.append("a31.campaign_pilot_mission_won=true")
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_last_map_checkpoint_keeps_handoff_ranks_and_only_uses_the_last_attempt(self):
+        self.opts.mission, self.opts.missions, self.opts.restarts = "M07", 2, 1
+        ranks = self.root / "user/config/mission-ranks-v1.cfg"
+        ranks.parent.mkdir()
+        ranks.write_bytes(b"RVRANK1\nCOUNT 1\nM07 3\nEND\n")
+        clock, begin, admit = self.start
+        self.start = [clock, "a31.mission_ranks_loaded=true,count=0,error=0",
+                      begin.replace("M08", "M07"), admit, *self.written[:3],
+                      "a31.campaign_pilot_mission_won=true",
+                      "a31.stage=campaign_original_score_movie_level_handoff",
+                      "a31.campaign_handoff_original_end_game=true",
+                      "a31.campaign_handoff_next_archive=M08.mix",
+                      "a31.campaign_handoff_state_saved=true",
+                      "a31.campaign_pilot_handed_off=true",
+                      "A3.1 original M07.mix pilot runtime: PASS",
+                      clock, "a31.mission_ranks_loaded=true,count=1,error=0",
+                      "a31.campaign_handoff_state_restored=true",
+                      "a31.campaign_handoff_vitals health=60/100 shield=0/100 restored=1",
+                      "a31.campaign_handoff_inventory_restored=true",
+                      begin, admit, self.written[0], "A4 campaign pilot: end reason=restart mission=M08.mix goal=12/38",
+                      begin, "a31.campaign_pilot_restarted=true"]
+        self.written[2] = "a31.campaign_pilot_deaths=1"
+        self.loaded.insert(0, "a31.mission_ranks_loaded=true,count=1,error=0")
+        self.check()
+        # A truncated trace must not turn a retry into a zero-death success.
+        restart = self.start[-2:]
+        del self.start[-2:]
+        self.opts.restarts = 0
+        with self.assertRaisesRegex(ValueError, "death"):
+            self.check()
+        self.start.extend(restart)
+        self.opts.restarts = 1
+        self.loaded[0] = "a31.mission_ranks_loaded=true,count=0,error=0"
+        with self.assertRaisesRegex(ValueError, "ranks"):
+            self.check()
+        self.loaded[0] = "a31.mission_ranks_loaded=true,count=1,error=0"
+        for trace, key in ((self.start, "a31.campaign_handoff_inventory_restored=true"),
+                           (self.start, "a31.campaign_pilot_mission_won=true"),
+                           (self.written, self.written[0]), (self.written, self.written[1])):
+            i = trace.index(key)
+            del trace[i]
+            with self.subTest(missing=key), self.assertRaises(ValueError):
+                self.check()
+            trace.insert(i, key)
+        ranks.write_bytes(b"RVRANK1\nCOUNT 1\nM08 3\nEND\n")
+        with self.assertRaisesRegex(ValueError, "rank file"):
+            self.check()
+
+    def test_carry_ranks_requires_exact_campaign_prefix_and_preserves_values(self):
+        ranks = self.root / "user/config/mission-ranks-v1.cfg"
+        ranks.parent.mkdir()
+        prefix = b"RVRANK1\nCOUNT 2\nM13 4\nM01 2\nEND\n"
+        args = ["M02", "--load-save", str(self.save), "--carry-ranks",
+                "--output", str(self.root / "continue"), "--binary", "host", "--retail", "."]
+        for invalid in [None, b"", prefix + b"extra", prefix.replace(b"M01", b"M02"),
+                        prefix.replace(b"M13 4", b"M13 0"), prefix.replace(b"M01", b"M13")]:
+            if invalid is not None:
+                ranks.write_bytes(invalid)
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                run_campaign_pilot.parse_options(args)
+        ranks.write_bytes(prefix)
+        opts = run_campaign_pilot.parse_options(args)
+        with mock.patch.object(run_campaign_pilot.subprocess, "Popen"), contextlib.redirect_stdout(io.StringIO()):
+            _, log = run_campaign_pilot.play(opts, 33)
+        copy = log.parent / "user/config/mission-ranks-v1.cfg"
+        self.assertEqual(copy.read_bytes(), prefix)
+        log.write_text("\n".join(["a31.mission_ranks_loaded=true,count=2,error=0",
+                                  *run_campaign_pilot.START_SAVE, self.start[1].replace("M08", "M02"),
+                                  self.start[2], "a31.campaign_pilot_deaths=0", "a31.campaign_pilot_mission_won=true",
+                                  "A3.1 original M02.mix pilot runtime: PASS"]))
+        run_campaign_pilot.verify_progress(log, "M02", 1, True, prior_ranks=opts.prior_ranks)
+        copy.write_bytes(prefix.replace(b"M01 2", b"M01 3"))
+        with self.assertRaisesRegex(ValueError, "rank file"):
+            run_campaign_pilot.verify_progress(log, "M02", 1, True, prior_ranks=opts.prior_ranks)
+        self.assertEqual(ranks.read_bytes(), prefix)
 
     def test_checkpoint_must_not_advance_into_next_goal_on_the_same_frame(self):
         self.written.insert(2, "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_begin 13 line=15 exit  #")
@@ -630,7 +730,7 @@ class CheckpointTests(unittest.TestCase):
 
     def test_reject_conflicting_or_unbounded_checkpoint_settings(self):
         for flags in [["--require-vehicle"], ["--checkpoint-goal", "0"], ["--checkpoint-goal", "129"],
-                      ["--checkpoint-goal", "5", "--missions", "2"],
+                      ["--carry-ranks"], ["--checkpoint-goal", "5", "--missions", "5"],
                       ["--checkpoint-goal", "5", "--restarts", "1"],
                       ["--checkpoint-goal", "5", "--load-frames", "36001"],
                       ["--load-frames", "600"], ["--load-save", str(self.root / "missing")]]:
@@ -658,6 +758,9 @@ class CheckpointTests(unittest.TestCase):
                 run_campaign_pilot.parse_options(args + invalid)
 
     def test_checkpoint_defaults_are_independent_of_normal_restarts(self):
+        chain = run_campaign_pilot.parse_options(["M13", "--checkpoint-goal", "2", "--missions", "2",
+                                                  "--restarts", "3"])
+        self.assertEqual((chain.missions, chain.restarts), (2, 3))
         self.assertEqual(run_campaign_pilot.parse_options(["M08"]).restarts, 10)
         save = run_campaign_pilot.parse_options(["M08", "--checkpoint-goal", "12"])
         self.assertEqual((save.restarts, save.load_frames), (0, 600))

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9753f2fbef8a92422c40e2a07e45b7229328ba17b768aa85ed60968d570ec48a",
-  "patch_count": 829,
+  "stage_script_sha256": "2b369c0d263aaa5dac94150114eb55b52ad6869bcc480d6b04e0b49f4dfd5e70",
+  "patch_count": 830,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4140,6 +4140,11 @@
       "sha256": "2a6a52808547f9da3316b6a2cdb2163de0f979db25b994a9ad9e4778e3396f31"
     },
     {
+      "path": "port/patches/commando-a45-player-save-state.patch",
+      "stage_directory": "",
+      "sha256": "2b22c80c9c51efec9f52f66356af3a29dbfa5adbbf8850fa535948f2c8cc75cf"
+    },
+    {
       "path": "port/patches/combat-a47-ladder-zone-size.patch",
       "stage_directory": "",
       "sha256": "d0b531d69cbb5057164d655b0662fc2acc29bfeb7b7aa043935cfc51454f4829"
@@ -4150,5 +4155,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "4ea1b398f30fef654559b83279abdeb493f3088f815c2927a140b64a3ea59680"
+  "registry_sha256": "1250cfa19f057e0bc70adc91ab1c888fdab0993d77b6f95a022af39135556117"
 }

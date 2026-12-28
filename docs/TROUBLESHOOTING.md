@@ -68,6 +68,15 @@ Internal dev450 checks for missing slots before opening the menus. If
 exists, the game restores the earlier file. The normal load checks
 still apply. This change is absent from the dev419 and dev433 downloads.
 
+## Saving after the player dies
+
+On internal dev453, manual saves and quicksaves are unavailable once
+the character enters the death animation. The popup can take several
+seconds to appear. Choose **Load Game** for an earlier save or
+**Restart** to begin the mission again. On dev452, the dedicated PSTV
+restored an [M03 save through Load Game](../reports/DEV453_RECOVERY.md)
+from this popup. A mission failure has a separate dialog.
+
 ## Save in progress or no available save location
 
 On internal dev451, wait for a quicksave to finish before loading,

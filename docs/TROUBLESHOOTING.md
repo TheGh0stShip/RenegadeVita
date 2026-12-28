@@ -79,6 +79,15 @@ from this popup. [Dev454 logs](../reports/DEV454_DEATH_RECOVERY.md)
 identify the death dialog as 196 and mission failure as 197. Include
 the build label and dialog ID when reporting a recovery problem.
 
+## Load Game seems to process one selection twice
+
+The internal [dev456 fix](../reports/DEV456_LOAD_REQUEST.md)
+addresses a second request from one Cross press. A diagnostic about
+a suppressed list activation means the first request was already
+pending. If the wrong save loads, include the build label, the map
+before and after loading and whether you used the list or Load
+button. Keep private saves out of public reports.
+
 ## Quit takes me back to the main menu
 
 On internal dev454, cancelling **Load Game** after death could leave

@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Prevented [duplicate save validation and launch requests](reports/DEV456_LOAD_REQUEST.md) when Cross activates a focused row. Verified a successful M07 reload after mission failure on PSTV.
+- Corrected the host navigation test so each direction starts with the same save selected. It now checks populated and empty Load Game menus separately.
+
 - Fixed [Load Game cancellation after death](reports/DEV455_LOAD_RECOVERY.md). On PSTV, one Quit now closes the game. A save named `M02.sav` stays a save after earning an M02 rank.
 - Extended [Claude’s pilot](tools/campaign_pilot/README.md#save-after-a-campaign-handoff) to check the player and key ring across a saved start, a mission change and a cold load. Timeouts and failed missions now fail the run even when a process exits normally.
 

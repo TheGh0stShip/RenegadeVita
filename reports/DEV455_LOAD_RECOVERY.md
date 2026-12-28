@@ -83,8 +83,9 @@ no player death.
 The temporary slot was removed after checking its hash. There were
 no game save writes. Both original saves, all three configuration
 files and the installed executable matched their expected hashes.
-The title was idle. This test covered cancellation. Restart and
-loading a different save through 197 remain open.
+The title was idle. A [later run on this build](DEV456_LOAD_REQUEST.md#loading-after-m07-fails)
+reloaded the original slot through dialog 197. Restart and a different
+save selection remain open.
 
 ## Claude’s pilot and campaign handoffs
 

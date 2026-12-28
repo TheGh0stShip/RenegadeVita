@@ -140,6 +140,11 @@ DialogControlClass *Find(DialogBaseClass *dialog, int id)
 unsigned Unreachable(DialogBaseClass *dialog, const char *name)
 {
 	const std::vector<DialogControlClass *> controls = Focusable(dialog);
+	// Delete belongs to a saved game, never a replay. Explore every edge
+	// from the same selection that supplied the focusable controls.
+	ListCtrlClass *load_list = dialog->Get_Dlg_ID() == IDD_MENU_LOAD_SP_GAME ?
+		static_cast<ListCtrlClass *>(dialog->Get_Dlg_Item(IDC_LOAD_GAME_LIST_CTRL)) : NULL;
+	const int load_row = load_list ? load_list->Get_Curr_Sel() : -1;
 	unsigned lost = 0U;
 	for (DialogControlClass *start : controls) {
 		std::set<DialogControlClass *> seen;
@@ -167,6 +172,15 @@ unsigned Unreachable(DialogBaseClass *dialog, const char *name)
 					++lost;
 				}
 				open.push_back(next);
+				if (load_row >= 0 && load_list->Get_Curr_Sel() != load_row) {
+					// Set_Curr_Sel is silent. A real reverse step must also notify
+					// the menu so its enabled controls follow the selected row.
+					if (next != load_list || from != load_list) return lost + 1U;
+					Press(load_list->Get_Curr_Sel() > load_row ? VK_UP : VK_DOWN);
+					if (DialogMgrClass::Get_Active_Dialog() != dialog ||
+						DialogMgrClass::Get_Focus() != load_list ||
+						load_list->Get_Curr_Sel() != load_row) return lost + 1U;
+				}
 			}
 		}
 		for (DialogControlClass *control : controls) {

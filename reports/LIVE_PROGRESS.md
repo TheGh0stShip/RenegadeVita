@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev456 Load Game · December 28, 2026
+
+[One Cross](DEV456_LOAD_REQUEST.md) now produces a single validation and a
+single start request on the host. The populated and empty menu checks
+reached every enabled control. PSTV suppressed duplicate callbacks on both
+the first M07 load and a reload after mission failure.
+
+Three fresh host profiles reached M02 goal 11 and reloaded the same driver
+seat. The uneven timing run stopped in M01. All 317 focused tests and 1,442
+tests in the 191 pure host modules passed. The canonical build reused the
+dev318 integrated host log. The
+[beta checklist](campaign/BETA_READINESS.md) stays open.
+
 ## Dev455 recovery · December 28, 2026
 
 [M03 on PSTV](DEV455_LOAD_RECOVERY.md) passed five checks. Dev454

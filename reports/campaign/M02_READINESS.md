@@ -1,5 +1,16 @@
 # M02 readiness
 
+## Dev456 M02 driver checks · December 28, 2026
+
+Three fresh host profiles reached M02 goal 11 and reloaded the same driver
+seat. The uneven timing run stopped in M01.
+[From the 33 ms checkpoint](../DEV456_LOAD_REQUEST.md), three continuations
+used the remaining 35 route goals with no retries. The 16 and 50 ms runs
+ended in death on the first goal. The 33 ms run reached 400990 and 400187
+before dying on its third goal. All nine continuations across the three
+saves ended by that point. A separate 33 ms run without a reload reached
+goal 16 and died during 17 on its last attempt. No M02 win in these trials.
+
 ## Dev455 key and driver checks · December 28, 2026
 
 The [host runner](../DEV455_LOAD_RECOVERY.md) now checks the live

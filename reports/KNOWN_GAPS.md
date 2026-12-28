@@ -1,18 +1,17 @@
 # Known gaps
 
+## Dev456 · December 28, 2026
+
+[Host counters](DEV456_LOAD_REQUEST.md) verified the duplicate request
+and the fix. The PSTV reloaded the original M07 checkpoint through
+dialog 197 on dev455 and dev456. Check Restart, other save selections and the
+handheld independently. Full visual and campaign acceptance remain open.
+
 ## Dev455 · December 28, 2026
 
-The [PSTV cancellation check](DEV455_LOAD_RECOVERY.md) covered M03 after
-death and M07 after mission failure. Test Restart, a successful load from
-dialog 197 and both recovery paths on the handheld. The first standalone
-M03 checkpoint failed the inventory comparison three times at 33 ms. M11
-ended in death before its first checkpoint at 16, 33 and 50 ms. The host
-handoff checks still start from saves. A fresh campaign remains open.
-
-Check whether Cross on a focused save list issues a second request
-through the list double-click callback. The dialog may keep the same
-count after the first load latch. The current logs establish one
-world load and cannot count calls to the validator.
+The first standalone M03 checkpoint failed the inventory comparison
+three times at 33 ms. M11 ended in death before its first checkpoint
+at 16, 33 and 50 ms. The host handoff checks started from saves.
 
 ## Dev454 · December 28, 2026
 

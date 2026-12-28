@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev456 internal player build · December 28, 2026
+
+The [host comparison](DEV456_LOAD_REQUEST.md) counted two calls to validate
+and start one save on dev455 and one of each on dev456. PSTV suppressed
+duplicate callbacks on both the first M07 load and a reload after mission
+failure. Three fresh host profiles reached M02 goal 11 and reloaded the
+same driver seat. The uneven timing run stopped in M01. The public alpha
+and prerelease downloads are unchanged.
+
 ## Dev455 internal player build · December 28, 2026
 
 [PSTV recovery](DEV455_LOAD_RECOVERY.md) took one Quit after M03 death,
@@ -7,9 +16,9 @@ compared with two on dev454. M07 failed at frame 7,075 without player
 death. Dialog 197 led to Load Game, cancellation and a clean exit with one
 Quit. Both original saves and three configuration files were preserved. The
 host passed two separate campaign handoffs and caught a repeatable
-inventory mismatch on a standalone M03 cold load. Restart, loading through
-dialog 197 and handheld recovery still need separate checks. No download or
-release label changed.
+inventory mismatch on a standalone M03 cold load. A later PSTV check
+reloaded the original M07 slot from dialog 197. Restart and handheld
+recovery remain open.
 
 ## Dev454 internal player build · December 28, 2026
 

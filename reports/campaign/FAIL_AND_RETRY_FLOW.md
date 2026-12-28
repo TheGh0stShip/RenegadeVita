@@ -15,6 +15,12 @@ Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 
 ## December 28 PSTV evidence
 
+The [M07 follow-up](../DEV456_LOAD_REQUEST.md) chose the existing
+slot from the failure dialog. The original session released the world
+before passing that same filename to the next session. The player
+regained control with three objectives in the same process on dev455.
+PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure.
+
 On dev454, cancelling Load Game from death dialog 196 activated the main
 menu before releasing M03. Quit had to be confirmed twice. Dev455 lets the
 last menu close in a terminal pause, allowing the existing exit guard to

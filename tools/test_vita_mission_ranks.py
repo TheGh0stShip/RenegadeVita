@@ -93,7 +93,10 @@ struct RegistryClass {
     bool Is_Valid() const { return true; }
     int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
 };
-struct Trace { bool pause_loop_active, terminal_dialog_active; };
+struct Trace {
+    bool pause_loop_active, terminal_dialog_active;
+    bool menu_loop_active = true, reload_requested = false, tutorial_start_latched = false;
+};
 static Trace trace;
 [[maybe_unused]] static Trace A4_Frontend_Get_Trace() { return trace; }
 static int opened, removed, back_sounds;
@@ -111,17 +114,35 @@ struct StyleMgrClass {
     static void Play_Sound(int) { ++back_sounds; }
 };
 struct DialogBaseClass { void End_Dialog() { ++removed; } };
+struct ListCtrlClass {};
+using DWORD = unsigned long;
+enum { IDOK = 1, IDC_LOAD_GAME_BUTTON = 11034, IDC_DELETE_GAME_BUTTON = 11036 };
 struct MenuDialogClass : DialogBaseClass {
+    void On_Command(int, int, DWORD) {}
     struct Stack { int count; int Count() { return count; } } MenuStack;
     virtual void On_Last_Menu_Ending() = 0;
     void End_Dialog();
 };
 struct LoadSPGameMenuClass : MenuDialogClass {
+    int requests = 0;
+    void Load_Game() {
+        ++requests;
+        trace.tutorial_start_latched = true;
+        trace.reload_requested = trace.pause_loop_active;
+    }
+    void Delete_Game(bool) { assert(false); }
+    void On_Command(int, int, DWORD);
+    void On_ListCtrl_DblClk(ListCtrlClass *, int, int);
     void On_Last_Menu_Ending() override;
     static int Get_Game_Rank(const char *);
 };
 @BASE_END@
 @LOAD_END@
+@COMMAND@
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+@DOUBLE_CLICK@
+#pragma GCC diagnostic pop
 @RANK@
 int main(int argc, char **argv) {
     assert(argc == 3);
@@ -137,6 +158,26 @@ int main(int argc, char **argv) {
         return 0;
     }
     LoadSPGameMenuClass menu;
+    if (std::string(argv[1]) == "cross") {
+        ListCtrlClass list;
+        for (int mode = 0; mode < 3; ++mode) {
+            trace = {mode > 0, mode == 2};
+            // A suspended world still has its original start latched.
+            trace.tutorial_start_latched = trace.pause_loop_active;
+            menu.requests = 0;
+            menu.On_Command(IDOK, 0, 0);
+            assert(menu.requests == 1);
+            // WWUI forwards the same Return when the dialog count stays flat.
+            menu.On_ListCtrl_DblClk(&list, 11035, 0);
+            assert(menu.requests == 1);
+            trace.reload_requested = false;
+            trace.tutorial_start_latched = trace.pause_loop_active;
+            // A separate pointer activation must still reach the load owner.
+            menu.On_ListCtrl_DblClk(&list, 11035, 0);
+            assert(menu.requests == 2);
+        }
+        return 0;
+    }
     auto close = [&](int count, bool pause, bool terminal, bool flush, int expected, int sound) {
         opened = removed = back_sounds = 0;
         flushing = flush;
@@ -162,6 +203,8 @@ class MissionRanksTests(unittest.TestCase):
         for label, source, signature in (
             ("@BASE_END@", "wwui/menudialog.cpp", "MenuDialogClass::End_Dialog (void)"),
             ("@LOAD_END@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_Last_Menu_Ending (void)"),
+            ("@COMMAND@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_Command (int"),
+            ("@DOUBLE_CLICK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_ListCtrl_DblClk\n("),
             ("@RANK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::Get_Game_Rank\n("),
         ):
             data = (ROOT / "staging" / source).read_text(errors="replace")
@@ -172,6 +215,9 @@ class MissionRanksTests(unittest.TestCase):
             folder = Path(temporary)
             binary = self.compile_probe(folder, code)
             self.run_probe(binary, mode, folder / "ranks.cfg")
+
+    def test_cross_on_a_save_queues_once_and_preserves_pointer_activation(self):
+        self.menu_probe("cross")
 
     def test_save_named_after_ranked_mission_is_not_a_replay(self):
         self.menu_probe("rank")

@@ -1,5 +1,26 @@
 # Claude integration review · December 28, 2026
 
+## Dev456 review of Claude’s menu diagnostics
+
+Claude’s control survey explored arrows from a changing list selection.
+A populated menu exposed three false reports that Delete was unreachable.
+Moving from a save to a replay had correctly disabled that control.
+The [test](../../tools/host_a30_definitions/host_dialog_controls.cpp)
+now restores the row through the original input handling before trying
+the next direction. It passed with four controls on the populated list
+and three on an empty list. No device deletion was needed.
+
+The [same comparison](../DEV456_LOAD_REQUEST.md) identified a separate
+runtime issue. One Cross on the list caused two save checks and two
+launch requests. The staged list callback now defers to an existing
+request. Back and the replay difficulty dialog passed independently.
+
+All 891 inventoried paths are present. The host survey change accounts for
+the difference from `f8aef91e`. Dev456 retains 817 exact files, including
+592 of the 648 code, build and tool files and nine of 13 routes. No route
+changed in dev456. Three fresh host profiles reached M02 goal 11 and
+reloaded the same driver seat. The uneven timing run stopped in M01.
+
 ## Dev455 review of saved starts and recovery
 
 The [submission decisions](#submission-review) cover the 213 numbered

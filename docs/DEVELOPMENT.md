@@ -2,6 +2,22 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check for duplicate Load Game requests
+
+After staging, run the callback regression and log tests.
+
+```bash
+python3 -B -m unittest tools.test_vita_mission_ranks tools.test_renegade_async_log
+```
+
+The regression replays the command and list notifications from one
+Cross press, then checks a separate pointer activation. A paused
+world retains its first start flag. Check the reload flag in that
+case. For the [host navigation check](../reports/DEV456_LOAD_REQUEST.md#the-populated-load-game-menu),
+use separate disposable profiles with and without a private valid
+save. Confirm that each arrow trial starts on the original row.
+Keep the save hash unchanged and test replay and Back separately.
+
 ## Reproduce the Load Game recovery check
 
 Run the staged menu and campaign checkpoint tests after rebuilding the host.

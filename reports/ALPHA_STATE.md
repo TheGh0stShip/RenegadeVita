@@ -2,12 +2,13 @@
 
 ## December 28, 2026
 
-[Dev455](DEV455_LOAD_RECOVERY.md) is the latest internal player build. PSTV
-needed one Quit after cancelling Load Game in both the M03 death dialog and
-the M07 mission failure dialog. Restart, loading through dialog 197 and
-handheld recovery still need separate checks. A standalone M03 checkpoint
-failed the inventory comparison on three 33 ms host runs. A full campaign
-is still open.
+[Dev456](DEV456_LOAD_REQUEST.md) is the latest internal player build. The
+original list now submits one request per Cross on the host. PSTV
+suppressed duplicate callbacks on both the first M07 load and a reload
+after mission failure. The [dev455 tests](DEV455_LOAD_RECOVERY.md) also
+covered cancellation after M03 death and M07 mission failure. Restart,
+handheld recovery and a continuous campaign remain open. A standalone M03
+checkpoint failed its inventory comparison on three 33 ms host runs.
 
 [Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
 death on PSTV. [Dev453](DEV453_RECOVERY.md) saved and reloaded

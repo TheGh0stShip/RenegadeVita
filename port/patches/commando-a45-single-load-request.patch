@@ -1,0 +1,32 @@
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -48,6 +48,9 @@
+ #endif
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ #include "a4_frontend_lifecycle_boundary.h"
++#if defined(__vita__)
++#include "a30_vita_runtime.h"
++#endif
+ #endif
+ #include "renegade_find_files.h"
+ #include "devoptions.h"
+@@ -724,6 +727,19 @@
+ 	int				item_index
+ )
+ {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// Cross sends IDOK before the list receives Return. An ordinary save
++	// queues a start without opening a dialog. Leave a real double click
++	// alone until a request is pending in this menu or pause loop.
++	const auto &trace = A4_Frontend_Get_Trace();
++	if (trace.menu_loop_active &&
++		(trace.pause_loop_active ? trace.reload_requested : trace.tutorial_start_latched)) {
++#if defined(__vita__)
++		A30_Vita_Log("A4 load: suppressed duplicate list activation pause=%d\n", int(trace.pause_loop_active));
++#endif
++		return;
++	}
++#endif
+ 	Load_Game ();
+ 	return ;
+ }

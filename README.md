@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev456 · internal](reports/DEV456_LOAD_REQUEST.md) | Cross now submits one request for a save. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. |
 | [Dev455 · internal](reports/DEV455_LOAD_RECOVERY.md) | PSTV needed one Quit after cancelling Load Game in both the M03 death dialog and the M07 mission failure dialog. The host verified checkpoint reloads across two campaign transitions. |
 | [Dev454 · internal](reports/DEV454_DEATH_RECOVERY.md) | PSTV rejected an M03 quicksave during death before the popup appeared. No save changed. An older host checkpoint led to an M02 win and entry into M03. |
 | [Dev453 · internal](reports/DEV453_RECOVERY.md) | PSTV saved and reloaded M03 at 45 health. The host rejected saves during death. |

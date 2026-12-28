@@ -23,6 +23,17 @@ Legend: `[ ]` do it and tick it. **N** = normal route step. **E** = deliberate
 edge case (a reproduction of a hazard the audits found). **S** = save to make.
 **G** = text to grep afterwards.
 
+## Reload after mission failure
+
+In a separate run, confirm dialog 197, ready Load Game control 1227
+and the intended slot on list 11035. Press and release Cross once.
+Check the requested filename, teardown, handoff, second selection and
+first controlled frame in that order. Require one process and no
+intervening home menu. Compare objective state, health and position
+before exiting. A [suppression record](../DEV456_LOAD_REQUEST.md)
+can identify a duplicate list callback. Count actual session changes
+separately. Keep the save and settings hashes with the private receipt.
+
 ## Cancel Load Game after a terminal popup
 
 1. Record the candidate and verify title-scoped backups. Use a vacant

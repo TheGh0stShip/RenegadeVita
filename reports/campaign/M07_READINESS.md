@@ -1,5 +1,14 @@
 # M07 campaign readiness
 
+## Loading after mission failure · December 28, 2026
+
+The [dev455 PSTV follow-up](../DEV456_LOAD_REQUEST.md) selected the
+original slot through 197 after the same failure at frame 7,075. Control
+returned in the same process with 100 health at frame 120. EVA showed three
+objectives with 709 pending. The second session ended cleanly after 253
+frames. Dev456 repeated the test, suppressing one duplicate callback
+on each load. The second session ran 215 frames before a clean exit.
+
 ## Dev455 failure observation · December 28, 2026
 
 The [unassisted checkpoint](../DEV455_LOAD_RECOVERY.md) followed the first

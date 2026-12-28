@@ -1,5 +1,14 @@
 # M01 readiness
 
+## Dev456 fresh profiles · December 28, 2026
+
+The [new host trials](../DEV456_LOAD_REQUEST.md) started at M13 and allowed
+ten retries per map. Three fresh host profiles reached M02 goal 11 and
+reloaded the same driver seat. The 16 and 33 ms runs each needed one
+M01 retry. The 50 ms run needed seven. The uneven timing run ended
+in M01 after eleven deaths. The earlier four-retry trials used
+separate profiles.
+
 ## Dev455 continuations · December 28, 2026
 
 Three of six [unassisted saved starts](../DEV455_LOAD_RECOVERY.md)

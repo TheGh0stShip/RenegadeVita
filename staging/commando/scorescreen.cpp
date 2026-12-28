@@ -50,6 +50,7 @@
 #include "dlgloadspgame.h"
 #include "dialogmgr.h"
 #include "renegade_rank_warning.h"
+#include "renegade_mission_ranks.h"
 #if defined(__vita__)
 #include "a30_vita_runtime.h"
 #endif
@@ -364,6 +365,7 @@ void ScoreScreenDialogClass::On_Frame_Update (void)
 		RenegadeRankWarning::Text(TranslateDBClass::Get_Current_Language()),
 		DlgMsgBox::YesNo, this);
 	if (!shown) RankStatus = RankSettled;
+	else ++RenegadeRankWarning::Prompt_Generation();
 #if defined(__vita__)
 	A30_Vita_Log("A4 rank warning: shown=%d stars=%d\n", int(shown), RankStars);
 #endif
@@ -375,7 +377,8 @@ void ScoreScreenDialogClass::HandleNotification (DlgMsgBoxEvent &event)
 	const bool retry = event.Event() == DlgMsgBoxEvent::Yes;
 	if (!retry && event.Event() != DlgMsgBoxEvent::No && event.Event() != DlgMsgBoxEvent::Quitting) return;
 	RankStatus = RankSettled;
-	if (retry && !LoadSPGameMenuClass::Set_Game_Rank(RankMap, RankStars)) RankStatus = RankFailed;
+	if (retry && (!RenegadeMissionRanks::Reopen_For_Retry() ||
+		!LoadSPGameMenuClass::Set_Game_Rank(RankMap, RankStars))) RankStatus = RankFailed;
 #if defined(__vita__)
 	A30_Vita_Log("A4 rank warning: retry=%d saved=%d stars=%d\n",
 		int(retry), int(retry && RankStatus == RankSettled), RankStars);

@@ -1,5 +1,12 @@
 # M01 readiness
 
+## Dev461 · Fresh histories
+
+In the first [checkpoint series](../DEV461_RANK_RECOVERY_AND_M02.md), all five profiles completed
+M13 with four stars. The 16 ms run ended in M01 after ten retries.
+The 33 ms runs earned three and two stars in M01. The two 50 ms runs
+earned two and three. All four retained both ranks on entering M02.
+
 ## Dev460 fresh profiles · December 28, 2026
 
 All four [new campaigns](../DEV460_ZONE_AND_RANK_RETRY.md) earned M13 rank 4 and entered M02 with

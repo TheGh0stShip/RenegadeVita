@@ -177,6 +177,15 @@ public:
 #if defined(RENEGADE_HOST_ABI_TEST)
 	bool Completed[MAX_GOALS] = {};
 	unsigned Stop_After_Goal = 0;
+	bool Continue_From_Checkpoint(unsigned saved, unsigned through)
+	{
+		if (Blocked || Assisted || Goal_Open || Out_Of_Goals() || saved != Stop_After_Goal ||
+			saved != unsigned(Current + 1) || !Completed[Current] ||
+			through <= saved || through > unsigned(Goal_Count)) return false;
+		Stop_After_Goal = through;
+		++Current;
+		return true;
+	}
 	void Observe_Zone(int zone, int player, float x, float y, float z);
 	bool Zone_Entered[MAX_GOALS] = {};
 	int Zone_Overlap = -1;
@@ -3020,6 +3029,11 @@ CampaignPilotState Campaign_Pilot_Frame()
 void Campaign_Pilot_Stop_After_Goal(unsigned number)
 {
 	if (g_pilot) g_pilot->Stop_After_Goal = number;
+}
+
+bool Campaign_Pilot_Continue_From_Checkpoint(unsigned saved, unsigned through)
+{
+	return g_pilot && g_pilot->Continue_From_Checkpoint(saved, through);
 }
 
 void Campaign_Pilot_Zone_Entered(int zone, int player, float x, float y, float z)

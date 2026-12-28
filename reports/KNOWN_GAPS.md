@@ -1,5 +1,22 @@
 # Known gaps
 
+## Dev461 · December 28, 2026
+
+The [rank retry](DEV461_RANK_RECOVERY_AND_M02.md) reopened a temporarily unavailable file in the
+host test. Verify the warning visually and check full storage, cold
+profile recovery and dismissal on handheld. Preserve the original
+profile when the file remains invalid. Repeat the M03 autosave timing
+on PSTV. One write took 1.33 seconds, including 1.21 seconds to flush
+and close. Dev460 recorded 0.25 seconds for the same byte count.
+
+Two fresh 33 ms runs completed objective 203. One 50 ms run
+stalled both live and after reload. Secondary 211 differed
+between the saves. Earlier tests reached 203 with 211 already complete,
+so the difference alone does not explain the outcome. All six longer
+continuations from the two 33 ms checkpoints ended in player death
+after zone 405117. One inventory value changed on reload
+in each of three M03 files from the same moment. A stock PC comparison remains open.
+
 ## Dev460 · December 28, 2026
 
 The [rank prompt](DEV460_ZONE_AND_RANK_RETRY.md) can retry a failed write after a successful

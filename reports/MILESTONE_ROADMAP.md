@@ -3,13 +3,15 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev460](DEV460_ZONE_AND_RANK_RETRY.md) adds a score-screen retry. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch.
-The next campaign test compares the original objective 203 events in
-a fresh M02 run and a matching reload. One specialist covers both
-devices and keeps the evidence separate. The campaign save specialist
-will compare the M03 reload discrepancy with retail. The primary lead owns
-integration and the coordinator checks the evidence. Require a full
-campaign, cold recovery, presentation and long sessions on each device.
+[Dev461](DEV461_RANK_RECOVERY_AND_M02.md) tests the same M02 history before and after a reload.
+Compare what differs when the original script receives callbacks
+without completing objective 203. Track progression after 405117
+independently. Check the single M03 value that changes on reload
+against a matching stock PC run. One specialist covers both devices
+and keeps their permissions and results separate. The campaign save
+specialist handles persistence. The primary lead owns integration and
+the coordinator checks results. Require a full campaign, cold recovery,
+presentation and long sessions on each device.
 
 Two of four fresh dev457 host campaigns reached 405117. None finished M02.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a

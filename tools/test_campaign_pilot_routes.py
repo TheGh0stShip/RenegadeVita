@@ -315,7 +315,8 @@ class ScoreProgressTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         options = mock.Mock(mission="M10", assist=False, steps=None, output=Path(folder.name),
-                            binary=ROOT / "fake", retail=ROOT, route=None, checkpoint_goal=None, load_save=None)
+                            binary=ROOT / "fake", retail=ROOT, route=None, checkpoint_goal=None,
+                            observe_through_goal=None, load_save=None)
         with mock.patch.object(run_campaign_pilot.subprocess, "Popen"), contextlib.redirect_stdout(io.StringIO()):
             _, self.log = run_campaign_pilot.play(options, 33)
         self.path = self.log.parent / "user/config/mission-ranks-v1.cfg"
@@ -536,7 +537,8 @@ class CheckpointTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.log = self.root / "run.log"
-        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False, load_save=None,
+        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, observe_through_goal=None,
+                              load_frames=600, require_vehicle=False, load_save=None,
                               assist=False, steps=None, missions=1, restarts=0, prior_ranks={},
                               binary=ROOT / "fake", retail=ROOT)
         self.start = ["a31.host_replay_frame_ms=33 native_timing_changed=0",
@@ -578,6 +580,62 @@ class CheckpointTests(unittest.TestCase):
                 mock.patch.object(run_campaign_pilot.subprocess, "run", side_effect=reload), \
                 contextlib.redirect_stdout(io.StringIO()):
             run_campaign_pilot.check_checkpoint(self.opts, 33, self.log, 20)
+
+    def test_snapshot_separates_in_process_progress_from_cold_reload(self):
+        self.opts.observe_through_goal = 13
+        after = [
+            "a31.pilot_snapshot goal=12 through=13 frame=3199 elapsed_ms=105600 retries=0",
+            "A4 campaign pilot: t=105.61 pos=88.8,320.3,-13.2 goal_begin 13 line=15 wait #",
+            "A4 campaign pilot: t=106.61 pos=88.8,320.3,-13.2 goal_done 13 wait seconds=1.0",
+            "A4 campaign pilot: end reason=observation mission=M08.mix goal=13/38",
+            "a31.campaign_pilot_deaths=0",
+            "a31.pilot_observation_reached=true",
+        ]
+        prefix, suffix = self.written[:2] + self.written[3:4], self.written[4:]
+        self.written = prefix + after + suffix
+        self.check()
+        for invalid in (after[1:], [after[0]] + after, after[:2] + after[3:],
+                        [after[0].replace("3199", "3200")] + after[1:],
+                        [after[0].replace("retries=0", "retries=1")] + after[1:],
+                        after[:3] + [after[3].replace("M08.mix", "M03.mix")] + after[4:],
+                        after[:3] + [after[3].replace("13/38", "14/38")] + after[4:],
+                        after[:3] + [after[3].replace("13/38", "13/39")] + after[4:],
+                        after[:2] + after[1:], after[:3] + [after[1]] + after[3:],
+                        after[:1] + [after[1].replace("13 line", "12 line")] + after[2:]):
+            self.written = prefix + invalid + suffix
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.check()
+        self.written = prefix + after[:2] + [after[3].replace("observation", "blocked"),
+                                             after[4], "a31.pilot_observation_reached=false"] + suffix
+        with self.assertRaisesRegex(ValueError, "checkpoint verified but live run stopped"):
+            self.check()
+        self.assertTrue((self.root / "reload.log").stat().st_size)
+        self.opts.observe_through_goal = None
+        with self.assertRaisesRegex(ValueError, "unexpected live observation"):
+            self.check()
+
+    def test_observation_checks_live_entries_against_the_saved_player(self):
+        first = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "
+        last = "A4 campaign pilot: t=2.00 pos=2.0,3.0,4.0 "
+        trace = ["A4 campaign pilot: begin mission=M02.mix goals=23 class=UNASSISTED",
+                 "a31.resume_keys phase=save player=123 ring=64",
+                 "a31.pilot_snapshot goal=2 through=4 frame=9 elapsed_ms=500 retries=0",
+                 first + "goal_begin 3 line=4 goto 405116 #",
+                 first + "goal_done 3 goto 405116 seconds=1.0",
+                 first + "goal_begin 4 line=5 goto 405117 #",
+                 first + "zone_enter goal=3 zone=405116 player=123",
+                 last + "goal_done 4 goto 405117 seconds=1.0",
+                 last + "zone_enter goal=4 zone=405117 player=123",
+                 "A4 campaign pilot: end reason=observation mission=M02.mix goal=4/23",
+                 "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
+        check = run_campaign_pilot.verify_observation
+        self.assertEqual(check(trace, 2, 4, 50, self.save), (trace[:2], True))
+        for invalid in (trace[:6] + trace[7:], trace[:8] + trace[9:],
+                        trace[:6] + [trace[6].replace("123", "124")] + trace[7:],
+                        trace[:6] + trace[7:9] + [trace[6]] + trace[9:],
+                        trace[:6] + [last + "goal_target_absent target=405117"] + trace[7:]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check(invalid, 2, 4, 50, self.save)
 
     def test_checkpoint_requires_original_class_and_no_restart(self):
         self.opts.assist = True
@@ -834,6 +892,11 @@ class CheckpointTests(unittest.TestCase):
 
     def test_reject_conflicting_or_unbounded_checkpoint_settings(self):
         for flags in [["--require-vehicle"], ["--checkpoint-goal", "0"], ["--checkpoint-goal", "129"],
+                      ["--observe-through-goal", "5"],
+                      ["--checkpoint-goal", "5", "--observe-through-goal", "5"],
+                      ["--checkpoint-goal", "5", "--observe-through-goal", "129"],
+                      ["--checkpoint-goal", "5", "--observe-through-goal", "6", "--assist"],
+                      ["--checkpoint-goal", "5", "--observe-through-goal", "6", "--steps", "33,50"],
                       ["--carry-ranks"], ["--checkpoint-goal", "5", "--missions", "5"],
                       ["--checkpoint-goal", "5", "--restarts", "1"],
                       ["--checkpoint-goal", "5", "--load-frames", "36001"],

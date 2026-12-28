@@ -29,6 +29,12 @@ the earned rank after a fresh launch and restore the original profile.
 Review pictures and audio independently of any log. Record PS Vita and
 PSTV results separately under the single hardware specialist.
 
+For the [repeated failure test](../DEV461_RANK_RECOVERY_AND_M02.md), confirm that the second question
+has a fresh focus sample, even if its controls match the first one.
+After selecting No, check the old profile before leaving the score and
+after a fresh launch. Use a separate disposable profile for startup
+read failures. Leave the owner's existing profile in place.
+
 For [saved-start scoring](../DEV459_PROFILE_RECOVERY.md), record the
 starting ranks. Use a verified copy in an otherwise empty slot. Confirm
 control and pause before removing only that copy. Read the earned rank

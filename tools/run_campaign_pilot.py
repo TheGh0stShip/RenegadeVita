@@ -194,6 +194,79 @@ def verify_player_keys(lines, samples):
     return [i for i, _ in observed]
 
 
+def verify_observation(attempt, goal, through, step, save):
+    """Separate the in-process continuation from the prefix that made the save."""
+    indices = [i for i, line in enumerate(attempt) if line.startswith("a31.pilot_snapshot")]
+    outcomes = [line for line in attempt if line.startswith("a31.pilot_observation_reached")]
+    if through is None:
+        if indices or outcomes:
+            raise ValueError("unexpected live observation")
+        return attempt, True
+    if len(indices) != 1 or len(outcomes) != 1:
+        raise ValueError("missing or repeated live observation")
+    split = indices[0]
+    marker = re.fullmatch(rf"a31\.pilot_snapshot goal={goal} through={through} frame=(\d+) elapsed_ms=(\d+) retries=(\d+)",
+                          attempt[split])
+    if (not marker or (int(marker[1]) + 1) * step != int(marker[2]) or
+            f"a31.campaign_pilot_deaths={marker[3]}" not in attempt[split:] or
+            not any(line.startswith("a31.resume_keys phase=save ") for line in attempt[:split])):
+        raise ValueError("wrong live observation boundary")
+    tail = attempt[split + 1:]
+    terminal = [line for line in attempt if line.startswith("A4 campaign pilot: end reason=")]
+    if (len(terminal) != 1 or terminal[0] not in tail or outcomes[0] not in tail or
+            tail.index(terminal[0]) >= tail.index(outcomes[0])):
+        raise ValueError("missing or misordered observation result")
+    start = re.fullmatch(r"A4 campaign pilot: begin mission=(\S+) goals=(\d+) class=UNASSISTED", attempt[0])
+    result = re.fullmatch(r"A4 campaign pilot: end reason=(\w+) mission=(\S+) goal=(\d+)/(\d+)", terminal[0])
+    if (not start or not result or result[2] != start[1] or result[4] != start[2] or
+            through > int(start[2]) or result[1] not in
+            ("observation", "blocked", "time_limit", "star_killed", "mission_failed", "mission_won")):
+        raise ValueError("observation result differs from the admitted mission")
+    end = tail.index(terminal[0])
+    actions = []
+    entries = {}
+    opened = None
+    for i, line in enumerate(tail):
+        if not line.startswith("A4 campaign pilot: t="):
+            continue
+        begin = re.search(r" goal_begin (\d+) line=\d+ (.+?)\s*#.*$", line)
+        done = re.search(r" goal_done (\d+) (.+?)\s+seconds=\d+\.\d+$", line)
+        if not begin and not done and (" goal_begin " in line or " goal_done " in line):
+            raise ValueError("malformed observation action")
+        if (begin or done) and i >= end:
+            raise ValueError("goal after observation end")
+        if begin:
+            opened = begin[2].strip()
+            actions.append(("goal_begin", int(begin[1])))
+        elif done:
+            if opened != done[2].strip():
+                raise ValueError("observed goal changed before completion")
+            number = int(done[1])
+            if start[1] == "M02.mix" and opened in ("goto 405116", "goto 405117"):
+                zone = opened.split()[1]
+                entry = zone_entry(tail, number, zone)
+                if entry.player != player_keys(save.read_bytes())[0]:
+                    raise ValueError("observation entrant differs from the saved player")
+                entries[zone] = entry
+            opened = None
+            actions.append(("goal_done", number))
+        elif opened and opened.startswith("goto ") and " goal_target_absent " in line:
+            raise ValueError("absent waypoint during observation")
+    if len(entries) == 2:
+        first, last = entries["405116"], entries["405117"]
+        if (first.entry_row >= min(last.entry_row, last.done_row) or
+                first.time >= last.time or first.position == last.position):
+            raise ValueError("misordered observation entries")
+    expected = [(kind, number) for number in range(goal + 1, through + 1)
+                for kind in ("goal_begin", "goal_done")]
+    reached = actions == expected
+    if (not actions or actions != expected[:len(actions)] or int(result[3]) != actions[-1][1] or
+            outcomes[0] != f"a31.pilot_observation_reached={str(reached).lower()}" or
+            (result[1] == "observation") != reached):
+        raise ValueError("inconsistent live observation progression")
+    return attempt[:split], reached
+
+
 def check_checkpoint(options, step, log, timeout):
     """Check the write, then let a separate, pilot-free process restore it."""
     folder = log.parent
@@ -212,9 +285,10 @@ def check_checkpoint(options, step, log, timeout):
     # establish arrival. A previous death cannot supply a missing marker.
     final = max(i for i, line in enumerate(lines) if line.startswith("A4 campaign pilot: begin mission="))
     attempt = lines[final:]
+    prefix, reached = verify_observation(attempt, goal, options.observe_through_goal, step, save)
     required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
                 "a31.campaign_resume_fresh_process_written=true"]
-    events = [line for line in attempt if line.startswith("A4 campaign pilot: t=")]
+    events = [line for line in prefix if line.startswith("A4 campaign pilot: t=")]
     done = [i for i, line in enumerate(events) if f" goal_done {goal} " in line]
     if (any(lines.count(marker) != 1 for marker in required) or len(done) != 1 or
             any(line.startswith("a31.campaign_pilot_mission_won=") for line in attempt) or
@@ -238,7 +312,7 @@ def check_checkpoint(options, step, log, timeout):
             raise ValueError(f"cannot verify arrival at checkpoint waypoint {goal}, see {log}")
         marker = re.search(r" goto (405116|405117) seconds=", events[done[0]])
         if route[-1] == "M02" and marker:
-            entry = zone_entry(attempt, goal, marker[1])
+            entry = zone_entry(prefix, goal, marker[1])
             if entry.player != player_keys(save.read_bytes())[0]:
                 raise ValueError(f"zone entrant differs from the saved player, see {log}")
     samples = [("start", options.load_save)] if options.load_save else []
@@ -306,6 +380,8 @@ def check_checkpoint(options, step, log, timeout):
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
     print(f"{save}: verified cold reload for {options.load_frames} frames at {step} ms, sha256={digest}")
+    if not reached:
+        raise ValueError(f"checkpoint verified but live run stopped before goal {options.observe_through_goal}")
 
 
 def play(options, step):
@@ -323,6 +399,8 @@ def play(options, step):
                A31_HOST_PILOT_SECONDS=str(options.seconds))
     if options.checkpoint_goal:
         env["A31_HOST_PILOT_CHECKPOINT_GOAL"] = str(options.checkpoint_goal)
+    if options.observe_through_goal:
+        env["A31_HOST_PILOT_OBSERVE_THROUGH"] = str(options.observe_through_goal)
     if options.load_save:
         shutil.copyfile(options.load_save, user / "save/pilotstart.sav")
         env["A31_HOST_PILOT_SAVE"] = "save\\pilotstart.sav"
@@ -373,6 +451,8 @@ def parse_options(argv=None):
                         help="restarts before giving up (10 by default, zero for checkpoint checks)")
     parser.add_argument("--checkpoint-goal", type=int, metavar="N",
                         help="stop after goal N of the final map and verify the checkpoint in a new process")
+    parser.add_argument("--observe-through-goal", type=int, metavar="N",
+                        help="after saving keep the same unassisted pilot until goal N or the first failure")
     parser.add_argument("--load-save", type=Path, metavar="FILE",
                         help="start the first mission from a copy of this save, using a matching route")
     parser.add_argument("--carry-ranks", action="store_true",
@@ -422,6 +502,10 @@ def parse_options(argv=None):
             parser.error("--steps requires comma-separated milliseconds from 1 to 200")
     if options.require_vehicle and options.checkpoint_goal is None:
         parser.error("--require-vehicle requires --checkpoint-goal")
+    if options.observe_through_goal is not None and (
+            not options.checkpoint_goal or not options.checkpoint_goal < options.observe_through_goal <= 128 or
+            options.assist or options.steps):
+        parser.error("--observe-through-goal requires an earlier checkpoint and unassisted fixed steps")
     if options.load_frames is not None and (options.checkpoint_goal is None or not 1 <= options.load_frames <= 36000):
         parser.error("--load-frames requires --checkpoint-goal and 1 to 36000 frames")
     if options.checkpoint_goal is not None and not 1 <= options.checkpoint_goal <= 128:

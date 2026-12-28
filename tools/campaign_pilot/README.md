@@ -1,5 +1,22 @@
 # Campaign pilot
 
+## Comparing the same checkpoint with continued play
+
+For a fixed-step host run, try the [dev461 comparison](../../reports/DEV461_RANK_RECOVERY_AND_M02.md).
+
+```sh
+python3 tools/run_campaign_pilot.py M13 --missions 3 --step 33 --restarts 10 --checkpoint-goal 23 --observe-through-goal 25 --load-frames 120 --seconds 14400 --timeout 1100
+```
+
+The host saves after simulation consumes the checkpoint input.
+The pilot continues on the next frame until the requested later
+goal or the first failure. A separate process checks the saved state.
+The runner reports a failed live continuation even when the earlier
+checkpoint reloads. The option requires fixed steps, no assistance
+and a later goal in the same final mission. A cold pilot replay is a
+separate run using the matching route suffix and prior ranks. The
+pilot's own path and timers are local to its process.
+
 [Dev460](../../reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a host-only record for the player entering a zone.
 For M02, run `python3 tools/check_m02_approach.py REFERENCE.log OTHER.log`
 on unassisted logs. The comparison requires both 405116 and 405117 in one

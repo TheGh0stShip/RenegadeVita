@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev461 · December 28, 2026
+
+[Candidate verification](DEV461_RANK_RECOVERY_AND_M02.md) · [█████] 5/5 checks complete for this candidate.
+
+The host passed 365 focused tests, 1,430 tests in 190 Python modules
+and five real score-dialog cases. The ARM build reused the dev318
+integrated host log. All 837 patches staged, 18 checksums matched
+and the Vita3K executable matched the package. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch.
+
+Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15. The assisted campaign saved 12 ranks with three retries
+in M07, one teleport and a skipped ending movie.
+
 ## Dev460 · December 28, 2026
 
 [Candidate verification](DEV460_ZONE_AND_RANK_RETRY.md) · [█████] 5/5 checks complete for this candidate.

@@ -2,7 +2,12 @@
 
 ## December 28, 2026
 
-[Dev460](DEV460_ZONE_AND_RANK_RETRY.md) is the latest internal player build.
+[Dev461](DEV461_RANK_RECOVERY_AND_M02.md) is the latest internal player build.
+On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15.
+The next priority is a repeatable M02 handoff into M03 with both prior
+ranks. The M03 comparison still requires a stock PC reference.
+
+[Dev460](DEV460_ZONE_AND_RANK_RETRY.md) introduced the retry question.
 PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four new host profiles reached M02 without assistance. All stopped there.
 
 [Dev460 results](DEV460_ZONE_AND_RANK_RETRY.md) separate the saved starts from the fresh campaigns.

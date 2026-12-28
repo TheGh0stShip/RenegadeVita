@@ -3,6 +3,13 @@
 // The original error title and Yes/No labels are in the translation
 // database. There is no rank-specific retry question in the retail set.
 namespace RenegadeRankWarning {
+// Both the original dialog and the trace run on the frontend thread.
+inline unsigned &Prompt_Generation()
+{
+	static unsigned generation = 0;
+	return generation;
+}
+
 inline const wchar_t *Text(unsigned language)
 {
 	switch (language) {

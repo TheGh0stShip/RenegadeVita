@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev460",
+  "milestone": "A3.5-dev461",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -10264,7 +10264,7 @@
     {
       "path": "port/patches/commando-a45-rank-save-warning.patch",
       "stage_directory": "",
-      "sha256": "3753f1b756084f5771d3df1b4ede5f6904203f8924754480ba8b028e0343b437",
+      "sha256": "358960e573df23cc9843f75a53b73dfe0a98c0a7f21d670aae3ea8f69ae6016a",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/dlgloadspgame.h",

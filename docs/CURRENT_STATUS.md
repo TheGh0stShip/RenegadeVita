@@ -10,9 +10,13 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev460](../reports/DEV460_ZONE_AND_RANK_RETRY.md) is the current internal build. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four fresh unassisted host campaigns cleared M13 and M01. Three stalled at M02 goal 24 with objective 203 pending. One ended in player death at goal 12.
+[Dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md) is the current internal build. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch.
+Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15. The [campaign checklist](../reports/campaign/BETA_READINESS.md)
+covers the remaining release tests.
 
-The [eight-hour review](../reports/DEVELOPMENT_2026-12-28_0708.md) covers 22 commits through dev458 and the local dev459 tests. [Dev459](../reports/DEV459_PROFILE_RECOVERY.md) protects profiles during interrupted writes. Three of four new unassisted runs stalled at M02 goal 24. The fourth ended in player death at goal 15.
+[Dev460](../reports/DEV460_ZONE_AND_RANK_RETRY.md) introduced the rank retry question. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four fresh unassisted host campaigns cleared M13 and M01. Three stalled at M02 goal 24 with objective 203 pending. One ended in player death at goal 12.
+
+The [eight-hour review](../reports/DEVELOPMENT_2026-12-28_0708.md) covers 21 commits through dev460 and the local dev461 tests. [Dev459](../reports/DEV459_PROFILE_RECOVERY.md) protects profiles during interrupted writes. Three of four new unassisted runs stalled at M02 goal 24. The fourth ended in player death at goal 15.
 
 [PSTV tests](../reports/DEV457_RESTART.md) verified Restart after player death in M03 on dev457 and mission failure in M07 on dev456. Four fresh host profiles reached M02. Two reached 405117. None finished M02. The standalone M03 mismatch followed the same three saves at every reload speed. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 

@@ -1,5 +1,16 @@
 # M03 readiness: source and retail-data trace
 
+## Dev461 · Comparison before simulation
+
+For the [five-file recheck](../DEV461_RANK_RECOVERY_AND_M02.md), the host inspected the complete
+comparison rows after capture, before the first simulated frame.
+Each of three strict failures contained a single changed value in one
+inventory row. The other measured groups matched. Primary 1000 and
+secondary 1001 were pending for 38.1 and 29.9 seconds at save time.
+The two passing saves recorded earlier moments. The files therefore
+cannot establish a rate-dependent defect. Keep the strict comparison
+and obtain a stock PC reference with the same saved moment.
+
 ## Dev460 · Scope of the reload failure
 
 The [three earlier saves](../DEV457_RESTART.md) have distinct file

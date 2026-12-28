@@ -50,6 +50,8 @@ CampaignPilotState Campaign_Pilot_Frame();
 #if defined(RENEGADE_HOST_ABI_TEST)
 // Finish this goal's input frame without starting the next goal in it.
 void Campaign_Pilot_Stop_After_Goal(unsigned number);
+// Continue the same pilot after saving, without replaying the completed goal.
+bool Campaign_Pilot_Continue_From_Checkpoint(unsigned saved, unsigned through);
 // Only the interactive host forwards the live player from ScriptZoneGameObj::Entered.
 void Campaign_Pilot_Zone_Entered(int zone, int player, float x, float y, float z);
 // One-based within the current attempt. Skipping a goal never completes it.

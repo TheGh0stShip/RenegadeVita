@@ -1,4 +1,579 @@
 {
+  "dev461_20261228": {
+    "candidate": "A3.5-dev461",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV461_RANK_RECOVERY_AND_M02.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "base_commit": "97d83926c01ade4e32f5328763ff506db727f206",
+      "paths_present": 891,
+      "byte_matches": 813,
+      "code_build_tool_matches": 588,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9,
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504
+    },
+    "host": {
+      "sha256": "dcdbbd653d77250994922fee42a6cab71e76d1f25dee9da312de7d3b4da4e1d6",
+      "checkpoints": {
+        "shared-16": {
+          "step_ms": 16,
+          "retries": {
+            "M01": 10,
+            "M13": 0
+          },
+          "won": 1,
+          "handoffs": 1,
+          "live_log_sha256": "d41d55897388cac4cfabefcb904b40a7413f3bda42b0e81ac54582cc0fe2796c",
+          "ended": "star_killed",
+          "mission": "M01",
+          "goal": 1,
+          "ranks": {
+            "M13": 4
+          }
+        },
+        "shared-33": {
+          "step_ms": 33,
+          "retries": {
+            "M01": 7,
+            "M02": 6,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "bc47f4bfe0106e5caaeabc1fd540c210f297ab50ee338bcfc2c9e3cf2d97f877",
+          "ended": "observation",
+          "mission": "M02",
+          "goal": 25,
+          "ranks": {
+            "M13": 4,
+            "M01": 3
+          },
+          "start_sha256": "62fc44e7445eb079f1d8cda02d64331fb7174db71fe26dd87c64105a3d62be5d",
+          "notes_sha256": "3dc70757294a2610e5b639e040a108a517ee37d6042c2fd9812963b7cf784992",
+          "secondary_211": 0,
+          "live_completed": true,
+          "entry_count": 18,
+          "frame": 104980,
+          "cold_frames": 120,
+          "replays": {
+            "16": {
+              "completed": true,
+              "log_sha256": "53dcf2f04d4ae97bb2e19a85f0759f4927c3effdad7248bfdac7e0d0bd8e1f96",
+              "cold_frames": 120,
+              "after_sha256": "78c4060f79581710273b660c7901acd109c234ecc83b69de6e3322af5a2e9b1f",
+              "callbacks": 12,
+              "sent": 1,
+              "trace_sha256": "27dde66fb4acfa68b9c8f9acf725d605a6082b32a63af88863d108a60456acbe"
+            },
+            "33": {
+              "completed": true,
+              "log_sha256": "f108ba8d61980d34f71f0063a5bdc0601603d4b36eef854fc80ef09f7dcc6390",
+              "cold_frames": 120,
+              "after_sha256": "07be9c41bb7b0844be6e5faa8addfbb29be3480a45aad4ca3bef8324908a7cad",
+              "callbacks": 9,
+              "sent": 1,
+              "trace_sha256": "c2851169ef9cf154b4294966efd10e91e5b2655b049107480dcce830ace26934"
+            },
+            "50": {
+              "completed": true,
+              "log_sha256": "d6058ea05d0116d38fe116f98a6d3d531386c0ea9f965ecea0de85e5d80b7b90",
+              "cold_frames": 120,
+              "after_sha256": "f5f115016198124864ed2b62c8d3ef05437fd5cbaef640c7e22fde184a4aa8a3",
+              "callbacks": 8,
+              "sent": 1,
+              "trace_sha256": "96756442f9770149ed5047907f450a32e6d6a094eecc389bf083ae42daf6c31e"
+            }
+          }
+        },
+        "shared-50": {
+          "step_ms": 50,
+          "retries": {
+            "M01": 4,
+            "M02": 6,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "04a3f821ab60e1ea7abfc926268daa764ccd49dfa3651ffca29176e67dd3de5d",
+          "ended": "blocked",
+          "mission": "M02",
+          "goal": 24,
+          "ranks": {
+            "M13": 4,
+            "M01": 2
+          },
+          "start_sha256": "1bfbb89b461153879e4bc6876790c905509be5c32ced3a799787e386cb83ab54",
+          "notes_sha256": "dded31c8da5e8828daeb8f5c703054a6e85e437f4023718b561502ea56954682",
+          "secondary_211": 1,
+          "live_completed": false,
+          "entry_count": 18,
+          "frame": 68761,
+          "cold_frames": 120,
+          "replays": {
+            "16": {
+              "completed": false,
+              "log_sha256": "f5d2c7b369cad48cae6a700b423751dc2000833a06eae1893cacb67c8a6e269b",
+              "callbacks": 135,
+              "sent": 0,
+              "trace_sha256": "ad94eb6ba953e29030ed86072cb2664efa70aef19edf5560a453547506292704"
+            },
+            "33": {
+              "completed": false,
+              "log_sha256": "a19cf1e186aa700caebe7e0a2c7f55b4c9c859348bb36407ea4d24f04e363a52",
+              "callbacks": 79,
+              "sent": 0,
+              "trace_sha256": "cf9630de1ac96320d998f8ef4562da7ce82218936062187e6296dc61b4a81dec"
+            },
+            "50": {
+              "completed": false,
+              "log_sha256": "b1bdd6c4b02392e397975d1020f2302616458c24a01a8b19005a4aba7efbebbd",
+              "callbacks": 55,
+              "sent": 0,
+              "trace_sha256": "6d0c2f28d58cd816e9c3794c5be3a9fe2a5a6aed66df1154031caa0138806426"
+            }
+          }
+        },
+        "fresh-33": {
+          "step_ms": 33,
+          "retries": {
+            "M01": 5,
+            "M02": 0,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "ecbc09093ea8055f1ce3829e7ab90549bc2ccb7371a582ef7b4bf57e8a90fae4",
+          "ended": "observation",
+          "mission": "M02",
+          "goal": 25,
+          "ranks": {
+            "M13": 4,
+            "M01": 2
+          },
+          "start_sha256": "b1583dff46b814d02a62ad9a738e66049281b4a9d0bd66cc01ae58b21137f82e",
+          "notes_sha256": "82465a7949efda1f33333f4dc508300e872309a6153b595e1c10d3dbe15dde26",
+          "secondary_211": 0,
+          "live_completed": true,
+          "entry_count": 18,
+          "frame": 27238,
+          "cold_frames": 120,
+          "replays": {
+            "16": {
+              "completed": true,
+              "log_sha256": "fccba7da1eb041e21d3f98b91b0e8603c2cf9285dd1af806f55ba51f77fb5e10",
+              "cold_frames": 120,
+              "after_sha256": "bcac3229f8627745831894d944030ecfa32989a3e84066253862edc1060c069c",
+              "callbacks": 11,
+              "sent": 1,
+              "trace_sha256": "9787db3b2db4796d18add417e02a1cf56656266b6052152e3cd5cd42d179e3ad"
+            },
+            "33": {
+              "completed": true,
+              "log_sha256": "cebf5831c4815aecf482a43acf29e3f19053146ea379240176b0550eae4ba271",
+              "cold_frames": 120,
+              "after_sha256": "711bb46faa4d696b3f0ea722f2ef8a738d7635040ab9f230bdf3a966af26afe0",
+              "callbacks": 15,
+              "sent": 1,
+              "trace_sha256": "a4e3e17cbb58bcfe0fb8d98d5591c67910c3a7a747021b2881c7517c801fdc58"
+            },
+            "50": {
+              "completed": true,
+              "log_sha256": "5936eb63b281619d196c6947bab3128081b2a318f40557aea2325c45258441d7",
+              "cold_frames": 120,
+              "after_sha256": "4d634892484c2c801a3e4db855489fd190e24e4cbe62c2a3d41a747ba92f46ea",
+              "callbacks": 10,
+              "sent": 1,
+              "trace_sha256": "8d73ed3d5651192f0ea1038544c836619104a92e40bd3c3b2d685ccde4e7bf01"
+            }
+          }
+        },
+        "fresh-50": {
+          "step_ms": 50,
+          "retries": {
+            "M01": 2,
+            "M02": 10,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "a069aba1b2a91df0adcdde47c78e9a3abed1ffdd05ee448c7741ba111aa197e5",
+          "ended": "star_killed",
+          "mission": "M02",
+          "goal": 17,
+          "ranks": {
+            "M13": 4,
+            "M01": 3
+          }
+        },
+        "observed-33": {
+          "step_ms": 33,
+          "retries": {
+            "M01": 2,
+            "M02": 10,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "ba1c8cc52c7fcfb8774789d9e942d0257a562fc0f7b42756e4c671244a7a3c37",
+          "ended": "star_killed",
+          "mission": "M02",
+          "goal": 14,
+          "ranks": {
+            "M13": 4,
+            "M01": 2
+          }
+        },
+        "observed-50": {
+          "step_ms": 50,
+          "retries": {
+            "M01": 2,
+            "M02": 10,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "613fcf3d3c1d381c0be8acf4541f9e678273a155156577202d9598f71ecad598",
+          "ended": "star_killed",
+          "mission": "M02",
+          "goal": 12,
+          "ranks": {
+            "M13": 4,
+            "M01": 2
+          }
+        }
+      },
+      "continuations": {
+        "through-fresh-33-16": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "e4294c3692b7cf2de761a3b68e9d3472ca67f585fa7dcfea80e2bf879fc87585"
+        },
+        "through-fresh-33-33": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "64b73758599369f2da21d666d9c2face12122056ac29ef973f1bd00a6975bcdd"
+        },
+        "through-fresh-33-50": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "29030af7a2e525e2444c86871f239d072d7cb0efdcb3b1604b742df1f9cd6a0e"
+        },
+        "through-shared-33-16": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "c0576d98f059b3709c26d4b3ccd380dfa1b95da58f546c350a1129937625e176"
+        },
+        "through-shared-33-33": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "99b77094db0cdb12e310643b732490f215f990c2e1388bdd73e7bb263bd319c2"
+        },
+        "through-shared-33-50": {
+          "pair_verified": true,
+          "primary_203": 1,
+          "secondary_211": 0,
+          "end": "star_killed",
+          "mission": "M02",
+          "goal": 5,
+          "sha256": "3f7b59bb68409a97182a07220f1d4953a1dfc9207e2f334cd35ac33aed44cc88"
+        }
+      },
+      "ordinary_campaign": {
+        "whole-33": {
+          "step_ms": 33,
+          "retries": {
+            "M01": 2,
+            "M02": 10,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "c693cf3e9fe3d0e08ecf988c7846b1d5a20c15acbc004b2b8aa1dcc422bef3f8",
+          "ended": "star_killed",
+          "mission": "M02",
+          "goal": 17,
+          "ranks": {
+            "M13": 4,
+            "M01": 3
+          }
+        },
+        "whole-50": {
+          "step_ms": 50,
+          "retries": {
+            "M01": 2,
+            "M02": 10,
+            "M13": 0
+          },
+          "won": 2,
+          "handoffs": 2,
+          "live_log_sha256": "986cbd798426037a51fac6d56febf5ec594f16415d7ededc652858cc585ff4e2",
+          "ended": "star_killed",
+          "mission": "M02",
+          "goal": 15,
+          "ranks": {
+            "M13": 4,
+            "M01": 2
+          }
+        }
+      },
+      "negative_controls": {
+        "step_ms": 50,
+        "begin_goal": 2,
+        "through_goal": 4,
+        "mutations_rejected": 5,
+        "log_sha256": "9b609a03e441ddc0478576819630c6c94e8039d207086661144d5bd74e1578c6",
+        "save_sha256": "8c0873fb2ffa93bf2a43e0ea257690cec03d903131a677cd93621e2d123c5d5b",
+        "reload_frames": 120
+      },
+      "assisted": {
+        "step_ms": 33,
+        "assisted": true,
+        "won": 12,
+        "handoffs": 11,
+        "retries": 3,
+        "attempts": {
+          "M13": 1,
+          "M01": 1,
+          "M02": 1,
+          "M03": 1,
+          "M04": 1,
+          "M05": 1,
+          "M06": 1,
+          "M07": 4,
+          "M08": 1,
+          "M09": 1,
+          "M10": 1,
+          "M11": 1
+        },
+        "ranks": {
+          "M13": 4,
+          "M01": 3,
+          "M02": 3,
+          "M03": 4,
+          "M04": 3,
+          "M05": 3,
+          "M06": 3,
+          "M07": 3,
+          "M08": 3,
+          "M09": 4,
+          "M10": 3,
+          "M11": 4
+        },
+        "teleports": 1,
+        "skipped_goals": 0,
+        "restored": 46828,
+        "movie_skipped": true,
+        "main_menu": true,
+        "unassisted_rejected": "wrong assistance class or unmatched pilot start",
+        "log_sha256": "0815dddfdb08813315cd33f9cc0cf66cc276ea1ca479aebebe6e3c9af80cfb3e",
+        "ranks_sha256": "c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1"
+      },
+      "m03_comparison": {
+        "again-M03-16-33": {
+          "file_sha256": "5f854514b5b955102b4d6074883a035fa79ebc638e44cf9b1a4cb17d29de8f61",
+          "expected_sha256": "1063ebacae4894ff751b16cb22bf600f5d315a9252719a879a9ab4f549b0283b",
+          "log_sha256": "1dff8de547a0e755888a973effe298ab06248910ff05ea12a0b204f04d2a6731",
+          "changed_values": 0,
+          "compared_rows": 515,
+          "accepted": true,
+          "objectives": [
+            1000
+          ]
+        },
+        "again-M03-33-33": {
+          "file_sha256": "fcd6a383281532c47c3904b351115d8c08ef99c79033317cd577e0e133b1fc4d",
+          "expected_sha256": "5ab9fad0c15970ea5b8be32ae91fe816053122240b7174003a1773fb9e886c8d",
+          "log_sha256": "8d9450857bc122846d16487668be6a92bfcd0896dc7afe673c73f7f3e0510f97",
+          "changed_values": 1,
+          "compared_rows": 515,
+          "accepted": false,
+          "objectives": [
+            1000,
+            1001
+          ]
+        },
+        "again-M03-50-33": {
+          "file_sha256": "b3216549ecee4422770534a15d7f01c90bd7683cfb8e3ae5337e1d1ea954892a",
+          "expected_sha256": "2c6f41dde394bdad7e0fd8753b69ca29973b2c00b2e3bac27f5c9f2cd37d950d",
+          "log_sha256": "0fea94dcc2a4dedb35fff36a483ae9201c7976996035600f641bfa8c76b5c650",
+          "changed_values": 0,
+          "compared_rows": 516,
+          "accepted": true,
+          "objectives": [
+            1000,
+            1001
+          ]
+        },
+        "early-M03-33": {
+          "file_sha256": "60d74f26b7449f3dbb11bc0ba55a2decc9fd2d045cc739310bc8c853b0331684",
+          "expected_sha256": "5ab9fad0c15970ea5b8be32ae91fe816053122240b7174003a1773fb9e886c8d",
+          "log_sha256": "fbdc16c5b7fc19faca71452e01d47e260a906e4132e5533699b7f5e939e448af",
+          "changed_values": 1,
+          "compared_rows": 515,
+          "accepted": false,
+          "objectives": [
+            1000,
+            1001
+          ]
+        },
+        "proof-reload-33": {
+          "file_sha256": "9a21a171a49b2ee0a32aecdeeddbfaeb6f0692f7be5394c11094f24276c7f153",
+          "expected_sha256": "5ab9fad0c15970ea5b8be32ae91fe816053122240b7174003a1773fb9e886c8d",
+          "log_sha256": "0e2dd366eb33ff4776d8a704b48e338212b1b77d5837d8a9351b582a3a9298bb",
+          "changed_values": 1,
+          "compared_rows": 515,
+          "accepted": false,
+          "objectives": [
+            1000,
+            1001
+          ]
+        }
+      },
+      "score_warning": {
+        "original_dialog": true,
+        "earned_stars_checked": true,
+        "prompts": 6,
+        "declined_after_second_failure": true,
+        "escape": true,
+        "teardown": true,
+        "write_retry": true,
+        "startup_reopened": true,
+        "failed_startup_missing_files_blocked": true,
+        "malformed_primary_blocked": true
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "ordered_patches": 837,
+      "inventory_sha256": "a191a2b9d477edc55a0c8af7562ca833382658cef0788714d15e7c1eeed2ec65",
+      "canonical_test_groups": [
+        590,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 365,
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "2c36ba9bf323a2b793aaf76aac5559a2ae408a93a5661f227e88e8968aa0a1b4",
+      "self_sha256": "f2a7e81844d172d03d8d04861f7694f800381847fe00a29d62decc8ebc8bff99",
+      "vpk_sha256": "c5e12836c55ebba42d047770582169082a98b158f0400f791cb2ba97444897e4",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "pure_modules": 190,
+      "pure_tests": 1430,
+      "arm_steps": 711,
+      "inventory_file_sha256": "d24f18c60c23e496aa9209cc70e738b676a68ae9f6fb61cd0372b35d44390d15"
+    },
+    "pstv": {
+      "case": "Block the temporary rank path after M02 loads, retry the failed write, decline after a second failure, enter M03 and cold-start title",
+      "candidate": "A3.5-dev461",
+      "session_sha256": "b444afb8b200191207c47ee9882bcfaf1c49a1325c6ad5767236e9cd32f5efb1",
+      "source_M02_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+      "initial_ranks_sha256": "21e02dd03f1604dfd27b943280be8255b1a19501b20942efe6faa8ec616e5346",
+      "rank_readback_sha256": "21e02dd03f1604dfd27b943280be8255b1a19501b20942efe6faa8ec616e5346",
+      "score_frame": 376,
+      "ranks": {
+        "M13": 3
+      },
+      "confirmed_menu_samples": [
+        [
+          209,
+          6,
+          1,
+          1,
+          1
+        ],
+        [
+          209,
+          6,
+          1,
+          1,
+          2
+        ],
+        [
+          209,
+          7,
+          1,
+          1,
+          3
+        ],
+        [
+          239,
+          2,
+          1,
+          0,
+          4
+        ]
+      ],
+      "failed_writes": 2,
+      "earned_M02": 2,
+      "declined": true,
+      "temporary_slot": 2,
+      "slot_confirmations": 2,
+      "write_error": 9,
+      "retry_confirmed": true,
+      "another_input_for_continue": true,
+      "starting_objectives": 23,
+      "movie": "R_L03",
+      "movie_ms": 108726,
+      "frames": 1631,
+      "uploaded": 1630,
+      "dropped": 1,
+      "next_mission": "M03",
+      "control_frame": 0,
+      "autosave_sha256": "d0d053f05f367cb64ba62e5bf6fb4c875c7a3e0a159baf6a9c965af3d9af63fe",
+      "changed_during_run": [
+        "config/movie-unlocks-v1.cfg",
+        "save/autosave.sav"
+      ],
+      "autosave_bytes": 765634,
+      "autosave_us": 1333128,
+      "flush_close_us": 1205103,
+      "open_write_us": 76924,
+      "replace_us": 51101,
+      "cold_launch_new_process": true,
+      "cold_ranks_match": true,
+      "cold_session_sha256": "83dfcf1879273eedcf55db1a1f2a6b7d6d416fec54d96dc574e7410b42758225",
+      "full_log_sha256": "bea7ab8080338bcd56d9ca56f43429657e161f9ceb58602aaade63caaa06452e",
+      "clean_quits": 2,
+      "receipt_sha256": "19e09578f06e96187193de036ef139a39d43efd693d79d0d0b7adbb07e20d7f2",
+      "files_validated": 62,
+      "original_saves_verified": 2,
+      "configs_verified": 3,
+      "idle": true,
+      "retry_saved": false
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false
+  },
   "dev460_20261228": {
     "candidate": "A3.5-dev460",
     "status": "Internal alpha. Public downloads unchanged.",

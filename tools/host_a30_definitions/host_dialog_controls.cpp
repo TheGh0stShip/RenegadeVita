@@ -1100,8 +1100,9 @@ bool Host_Validate_Dialog_Controls()
 	return Check("valid", valid);
 }
 
-// Use a disposable store and the real registry, score screen and WWUI.
-// Cover both failed and successful retries without advancing the campaign.
+// Exercise real score controls in a private profile. A repeated question
+// must be a new dialog even when WWUI reuses both the address and focus.
+extern StringClass _SSStats_map_name;
 static bool Check_Rank_Prompt()
 {
 	using namespace RenegadeMissionRanks;
@@ -1114,37 +1115,66 @@ static bool Check_Rank_Prompt()
 	char temp[] = "/tmp/renegade-rank-dialog-XXXXXX";
 	if (original.empty() || key.empty() || !mkdtemp(temp)) return false;
 	const std::string path = std::string(temp) + "/test.cfg";
-	const std::string scratch = path + ".tmp";
-	bool valid = Configure(path.c_str(), key.c_str()) && Set("TEST", 4) && mkdir(scratch.c_str(), 0700) == 0;
-	for (int attempt = 0; valid && attempt < 2; ++attempt) {
+	const std::string scratch = path + ".tmp", offline = path + ".offline";
+	const std::string level = _SSStats_map_name.Peek_Buffer();
+	const std::string mission = level.substr(0, level.find_last_of('.'));
+	enum Scenario { Decline, Escape, Shutdown, Retry, Reopen };
+	const char *labels[] = {"rank_declined", "rank_escape", "rank_shutdown", "rank_retry_saved", "rank_reopened"};
+	bool valid = true;
+	for (int test = Decline; valid && test <= Reopen; ++test) {
+		valid = Configure(path.c_str(), key.c_str()) && Set("TEST", 4);
+		if (test == Reopen) {
+			valid = valid && rename(path.c_str(), offline.c_str()) == 0 && mkdir(path.c_str(), 0700) == 0 &&
+				!Configure(path.c_str(), key.c_str()) && !Get_Status().ready;
+		} else valid = valid && mkdir(scratch.c_str(), 0700) == 0;
+		if (!valid) break;
+		unsigned generation = RenegadeRankWarning::Prompt_Generation();
 		START_DIALOG(ScoreScreenDialogClass);
 		DialogBaseClass *score = DialogMgrClass::Get_Active_Dialog();
 		valid = score && score->Get_Dlg_ID() == IDD_SCORE_SCREEN;
-		for (int press = 0; press < (attempt ? 1 : 2); ++press) {
+		const int controls[] = {IDC_MISSION_EVAL_STAR_1, IDC_MISSION_EVAL_STAR_2, IDC_MISSION_EVAL_STAR_3,
+			IDC_MISSION_EVAL_STAR_4, IDC_MISSION_EVAL_STAR_5};
+		int earned = 0;
+		for (int id : controls) {
+			DialogControlClass *star = valid ? score->Get_Dlg_Item(id) : NULL;
+			if (!star) valid = false;
+			else if (star->Is_Visible()) ++earned;
+		}
+		valid = valid && earned >= 1 && earned <= 5;
+		for (int press = 0; valid && press < (test == Decline ? 2 : 1); ++press) {
 			const int choice = press == 0 ? IDYES : IDNO;
 			DialogBaseClass *popup = Opened(IDD_MESSAGEBOX_YESNO);
 			DialogControlClass *button = popup ? popup->Get_Dlg_Item(choice) : NULL;
 			const WCHAR *text = popup ? popup->Get_Dlg_Item_Text(IDC_MESSAGE) : NULL;
-			valid = valid && button && button->Is_Enabled() && button->Is_Visible() && text &&
+			valid = button && button->Is_Enabled() && button->Is_Visible() && text &&
 				Wide(text) == Wide(RenegadeRankWarning::Text(TranslateDBClass::Get_Current_Language())) &&
-				Get_Status().count == 1 && !Get_Status().last_write_ok && Get("TEST") == 4;
-			if (!Check("rank_warning", valid)) break;
-			if (attempt) valid = rmdir(scratch.c_str()) == 0;
+				RenegadeRankWarning::Prompt_Generation() == ++generation &&
+				(test == Reopen ? !Get_Status().ready :
+					(Get_Status().count == 1 && !Get_Status().last_write_ok && Get("TEST") == 4));
+			if (!Check("rank_warning", valid) || test == Shutdown) break;
+			if (test == Retry) valid = rmdir(scratch.c_str()) == 0;
+			if (test == Reopen) valid = rmdir(path.c_str()) == 0 && rename(offline.c_str(), path.c_str()) == 0;
 			DialogMgrClass::Set_Focus(button);
-			Press(VK_RETURN);
+			Press(test == Escape ? VK_ESCAPE : VK_RETURN);
 			Frames(12U);
 		}
-		valid = valid && DialogMgrClass::Get_Active_Dialog() == score &&
-			Configure(path.c_str(), key.c_str()) && Get("TEST") == 4 &&
-			Get_Status().count == unsigned(1 + attempt);
-		Check(attempt ? "rank_retry_saved" : "rank_declined", valid);
+		if (test != Shutdown) valid = valid && DialogMgrClass::Get_Active_Dialog() == score;
 		ScoreScreenDialogClass::Set_Forced_Teardown(true);
 		DialogMgrClass::Flush_Dialogs();
 		ScoreScreenDialogClass::Set_Forced_Teardown(false);
+		const bool saved = test == Retry || test == Reopen;
+		valid = valid && !DialogMgrClass::Get_Active_Dialog() && Configure(path.c_str(), key.c_str()) &&
+			Get("TEST") == 4 && Get_Status().count == (saved ? 2U : 1U) &&
+			Get(mission.c_str(), 0) == (saved ? earned : 0);
+		if (!saved) valid = rmdir(scratch.c_str()) == 0 && valid;
+		valid = remove(path.c_str()) == 0 && valid;
+		Check(labels[test], valid);
 	}
 	const bool restored = Configure(original.c_str(), key.c_str());
 	rmdir(scratch.c_str());
+	rmdir(path.c_str());
 	remove(path.c_str());
+	remove(offline.c_str());
 	return rmdir(temp) == 0 && restored && valid;
 }
 

@@ -1842,6 +1842,15 @@ static int Run_Session(int argc, char **argv)
 		// Earlier missions must complete the original score and level handoff.
 		if (cycle == pilot_mission_count) save_after_goal = static_cast<unsigned>(number);
 	}
+	unsigned observe_through_goal = 0;
+	bool live_snapshot_written = false;
+	if (const char *through = getenv("A31_HOST_PILOT_OBSERVE_THROUGH")) {
+		char *end = nullptr;
+		const unsigned long number = strtoul(through, &end, 10);
+		if (!checkpoint_goal || getenv("A31_HOST_PILOT_ASSIST") || getenv("A31_HOST_PILOT_STEPS") ||
+			*end || !number || number > 128 || number <= save_after_goal) return 2;
+		if (save_after_goal) observe_through_goal = static_cast<unsigned>(number);
+	}
 	if (campaign_pilot && !pilot_route) return 2;
 	const bool campaign_handoff = campaign_map && handoff_requested &&
 		stricmp(requested_level_mix, "M13.mix") &&
@@ -1854,6 +1863,14 @@ static int Run_Session(int argc, char **argv)
 	if (signal_mode && !campaign_resume) return 2;
 	signals.stop_after_load = signal_mode && !strcmp(signal_mode, "stop");
 	const std::string resume_notes = std::string(argv[2]) + "/save/hostresume.txt";
+	auto write_resume_notes = [&]() -> bool {
+		FILE *notes = fopen(resume_notes.c_str(), "w");
+		if (!notes) return false;
+		const bool written = fprintf(notes, "%d %a %a %a ", saved_player_id,
+			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&
+			saved_state.Write(notes) && (!signal_mode || signals.Write(notes));
+		return !fclose(notes) && written;
+	};
 	if (fresh_process && (!campaign_resume || campaign_auto ||
 		(strcmp(fresh_process, "save") && strcmp(fresh_process, "load")))) return 2;
 	if (fresh_process && cycle == 2U) {
@@ -3279,7 +3296,7 @@ static int Run_Session(int argc, char **argv)
 					if (!drawn.end_render_completed || !drawn.post_render_completed) passed = false;
 					const A31MissionCompletionState state = A31_Interactive_Get_Mission_Completion_State();
 					const bool failed = state.completion_observed && !state.mission_succeeded;
-					if ((state.star_killed_observed || failed) && ++deaths <= lives) {
+					if (!live_snapshot_written && (state.star_killed_observed || failed) && ++deaths <= lives) {
 						HostSharedFiles::Playing(false);
 						Campaign_Pilot_Stop(failed ? "restart_failed_mission" : "restart");
 						passed = Restart_Mission_After_Death(combat_mode, level_mix, failed) &&
@@ -3293,7 +3310,23 @@ static int Run_Session(int argc, char **argv)
 							state.star_killed_observed ? "star_killed" : "mission_failed";
 						break;
 					}
-					if (passed && save_after_goal && Campaign_Pilot_Completed_Goal(save_after_goal)) {
+					if (live_snapshot_written && Campaign_Pilot_Completed_Goal(observe_through_goal)) {
+						ending = "observation";
+						break;
+					}
+					if (passed && !live_snapshot_written && save_after_goal && Campaign_Pilot_Completed_Goal(save_after_goal)) {
+						if (observe_through_goal) {
+							// Save after consuming this frame. No simulation or input
+							// runs between the snapshot and the next normal frame.
+							passed = save_checkpoint() && write_resume_notes() &&
+								Campaign_Pilot_Continue_From_Checkpoint(save_after_goal, observe_through_goal);
+							if (!passed) break;
+							live_snapshot_written = true;
+							printf("a31.pilot_snapshot goal=%u through=%u frame=%u elapsed_ms=%u retries=%u\n",
+								save_after_goal, observe_through_goal, frame, game_milliseconds, deaths);
+							fflush(stdout);
+							continue;
+						}
 						ending = "checkpoint";
 						break;
 					}
@@ -3309,7 +3342,12 @@ static int Run_Session(int argc, char **argv)
 				MemoryGrowthProbe::Report_Highest(cycle);
 				Print_Number("campaign_pilot_deaths", deaths);
 				if (save_after_goal) {
-					passed = passed && !strcmp(ending, "checkpoint") && save_checkpoint();
+					if (observe_through_goal) {
+						passed = passed && live_snapshot_written;
+						Print("pilot_observation_reached", passed && !strcmp(ending, "observation"));
+					} else {
+						passed = passed && !strcmp(ending, "checkpoint") && save_checkpoint();
+					}
 					Print_Number("campaign_pilot_checkpoint_goal", save_after_goal);
 					Print("campaign_resume_written", passed);
 					break;
@@ -4892,11 +4930,7 @@ static int Run_Session(int argc, char **argv)
 		return passed && cycle == 1U ? 0 : 1;
 	}
 	if ((fresh_process && cycle == 1U) || save_after_goal) {
-		FILE *notes = passed ? fopen(resume_notes.c_str(), "w") : nullptr;
-		passed = notes && fprintf(notes, "%d %a %a %a ", saved_player_id,
-			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&
-			saved_state.Write(notes) && (!signal_mode || signals.Write(notes));
-		if (notes) passed = !fclose(notes) && passed;
+		passed = passed && (live_snapshot_written || write_resume_notes());
 		Print("campaign_resume_fresh_process_written", passed);
 		return passed ? 0 : 1;
 	}

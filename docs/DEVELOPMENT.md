@@ -9,8 +9,13 @@ of the temporary rank file after a successful profile load. Compare the
 stored bytes before and after the failure. Exercise a failed retry, No
 and a successful retry separately. The score must stay open until a
 separate Continue. Check the saved mission and best rank in a new process.
-Keep the startup case separate. A profile that never loaded remains
-protected against writes until it is reopened.
+With [Dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md), test an inaccessible primary at startup in a private
+host profile. Keep a prior rank. While the prompt is open, restore
+access to the file and choose Yes. Verify the earned stars against
+the score controls and check both ranks after reopening. Try a corrupt
+primary alongside a good backup and a missing primary with no backup.
+Neither retry should initialize a new profile. Test Circle and forced
+shutdown while the warning is active.
 
 For M02, keep the mission start and retry number with each log. Compare
 the real player entries at 405116 and 405117 in the same attempt with

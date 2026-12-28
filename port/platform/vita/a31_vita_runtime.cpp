@@ -172,6 +172,7 @@
 #include "hashtemplate.h"
 #include "menubackdrop.h"
 #include "translatedb.h"
+#include "renegade_rank_warning.h"
 #include "renegade_vita_device.h"
 #include "renegade_vita_loading_pace.h"
 #include "renegade_vita_menu_pace.h"
@@ -6683,6 +6684,7 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 struct RankMenuTrace {
 	int previous_dialog = -1, previous_focus = -1;
 	bool previous_ready = false, previous_message = false;
+	unsigned previous_prompt = 0;
 	unsigned changes = 0;
 
 	void Sample()
@@ -6700,8 +6702,10 @@ struct RankMenuTrace {
 		const bool ready = local && !DialogMgrClass::Get_Capture() && focus->Is_Enabled() && focus->Is_Visible();
 		const WCHAR *text = id == IDD_MESSAGEBOX_YESNO ? dialog->Get_Dlg_Item_Text(IDC_MESSAGE) : NULL;
 		const bool message = text && *text;
-		if (previous_dialog == id && previous_focus == control &&
+		const unsigned prompt = RenegadeRankWarning::Prompt_Generation();
+		if (previous_prompt == prompt && previous_dialog == id && previous_focus == control &&
 			previous_ready == ready && previous_message == message) return;
+		previous_prompt = prompt;
 		previous_dialog = id;
 		previous_focus = control;
 		previous_ready = ready;

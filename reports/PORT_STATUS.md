@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Dev461 internal player build · December 28, 2026
+
+[Rank recovery and campaign checks](DEV461_RANK_RECOVERY_AND_M02.md) verified a retry after a
+temporarily inaccessible profile became readable on the host.
+On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15. The M03 inventory comparison still fails for
+three files from the same saved moment. Public downloads are unchanged.
+
 ## Dev460 internal player build · December 28, 2026
 
 [Score and campaign tests](DEV460_ZONE_AND_RANK_RETRY.md) cover a new rank retry and the original

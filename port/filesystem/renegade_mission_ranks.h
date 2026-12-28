@@ -100,6 +100,31 @@ inline bool Read(FILE *file, Record &result)
 }
 
 // Only the lifecycle supplies the rooted path and original registry key.
+// Caller holds Mutex. Commit the record only after parsing and closing it.
+inline bool Read_Profile_Locked(Store &store, bool allow_new)
+{
+    RenegadeProfileFile::Reader reader;
+    FILE *file;
+    if (!reader.Open(store.path, file)) {
+        store.error = errno ? errno : EIO;
+        return false;
+    }
+    if (!file) {
+        if (!allow_new) { store.error = ENOENT; return false; }
+        store.writable = true;
+        return true;
+    }
+    std::unique_ptr<Record> loaded(new (std::nothrow) Record);
+    const bool valid = loaded && Read(file, *loaded);
+    int error = valid ? 0 : (loaded ? EINVAL : ENOMEM);
+    if (fclose(file) != 0 && error == 0) error = errno ? errno : EIO;
+    if (error != 0) { store.error = error; return false; }
+    reader.Validated();
+    store.record = *loaded;
+    store.error = 0;
+    store.writable = true;
+    return true;
+}
 // A corrupt/unreadable existing file disables writes rather than resetting it.
 inline bool Configure(const char *path, const char *key)
 {
@@ -117,22 +142,17 @@ inline bool Configure(const char *path, const char *key)
     }
     strcpy(store.path, path);
     strcpy(store.key, key);
-    RenegadeProfileFile::Reader reader;
-    FILE *file;
-    if (!reader.Open(path, file)) {
-        store.error = errno ? errno : EIO;
-        return false;
-    }
-    if (!file) { store.writable = true; return true; }
-    std::unique_ptr<Record> loaded(new (std::nothrow) Record);
-    const bool valid = loaded && Read(file, *loaded);
-    int error = valid ? 0 : (loaded ? EINVAL : ENOMEM);
-    if (fclose(file) != 0 && error == 0) error = errno ? errno : EIO;
-    if (error != 0) { store.error = error; return false; }
-    reader.Validated();
-    store.record = *loaded;
-    store.writable = true;
-    return true;
+    return Read_Profile_Locked(store, true);
+}
+// Only an explicit score-screen retry can reopen a failed startup profile.
+// A temporarily absent file must not become an empty replacement profile.
+inline bool Reopen_For_Retry()
+{
+    Lock lock;
+    Store &store = State();
+    if (store.writable) return true;
+    if (!store.path[0] || !store.key[0]) return false;
+    return Read_Profile_Locked(store, false);
 }
 inline bool Matches_Key(const char *key)
 {

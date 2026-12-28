@@ -1,5 +1,17 @@
 # M02 readiness
 
+## Dev461 · One checkpoint and two ways to continue
+
+The [paired runs](../DEV461_RANK_RECOVERY_AND_M02.md) saved after goal 23 and kept the live pilot.
+Two 33 ms histories reached goal 25. One 50 ms history stopped at 24.
+Replaying each checkpoint at 16, 33 and 50 ms produced the same result
+as that file’s live attempt. The runs reached those checkpoints
+with different histories, so step size alone cannot explain the results.
+
+All six longer continuations from the two successful checkpoints
+recorded 405116 and 405117. They ended in player death at goal 5 of
+the 23-goal suffix. Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15.
+
 ## Dev460 · Player entry and the earlier stall
 
 In the [saved-start comparison](../DEV460_ZONE_AND_RANK_RETRY.md), the original 405116 entry

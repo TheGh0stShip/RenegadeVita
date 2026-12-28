@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev461](reports/DEV461_RANK_RECOVERY_AND_M02.md) can recover a valid profile on an explicit retry after a startup read failure. A new host test saves mid-run and compares the next M02 objective in the same session and after reloading.
 - [Dev460](reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a retry prompt for an unsaved mission rank. The host campaign pilot now records when the player actually enters a one-shot M02 zone.
 - [Dev459](reports/DEV459_PROFILE_RECOVERY.md) protects mission ranks, movie unlocks and settings when recovery fails. The replay list accepts only one to five stars.
 - Claude’s development pilot now notices completed objectives during a recovery path. The [assisted campaign](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) passed with 12 saved ranks. Three fresh unassisted runs stalled at the same M02 objective.

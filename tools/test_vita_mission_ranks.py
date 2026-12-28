@@ -22,6 +22,7 @@ int main(int argc, char **argv) {
     const char *key = "Software\\Westwood\\Renegade\\Ranks";
     if (strcmp(argv[1], "reject") == 0) {
         assert(!Configure(path, key));
+        assert(!Reopen_For_Retry());
         assert(!Get_Status().ready && Get("m13", 99) == 99);
         assert(!Set("M13", 5));
         return 0;
@@ -185,17 +186,23 @@ int main(int argc, char **argv) {
         assert(std::rename(argv[2], copy.c_str()) == 0);
         assert(mkdir(argv[2], 0700) == 0);
         assert(!RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(!RenegadeMissionRanks::Reopen_For_Retry());
         assert(rmdir(argv[2]) == 0);
+        // Never create a fresh profile when the unavailable file disappears.
+        assert(!RenegadeMissionRanks::Reopen_For_Retry());
+        assert(access(argv[2], F_OK) != 0);
         assert(std::rename(copy.c_str(), argv[2]) == 0);
         assert(!RenegadeMissionRanks::Set("M01", 2));
         assert(!RenegadeMissionRanks::Get_Status().ready);
-        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(RenegadeMissionRanks::Reopen_For_Retry());
         assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
         assert(LoadSPGameMenuClass::Get_Game_Rank("M01.mix") == 0);
         assert(LoadSPGameMenuClass::Set_Game_Rank("M01.mix", 2));
         assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
         assert(LoadSPGameMenuClass::Get_Game_Rank("M01.mix") == 2);
         assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
+        assert(!RenegadeMissionRanks::Configure(nullptr, nullptr));
+        assert(!RenegadeMissionRanks::Reopen_For_Retry());
         return 0;
     }
     LoadSPGameMenuClass menu;
@@ -396,8 +403,11 @@ int main(int argc, char **argv) {
             for payload in invalid:
                 with self.subTest(payload=payload[:40]):
                     path.write_bytes(payload)
+                    backup = path.with_name("ranks.cfg.previous")
+                    backup.write_bytes(header + b"M13 3\nEND\n")
                     self.run_probe(binary, "reject", path)
                     self.assertEqual(path.read_bytes(), payload)
+                    self.assertEqual(backup.read_bytes(), header + b"M13 3\nEND\n")
                     self.assertFalse(Path(str(path) + ".tmp").exists())
 
 

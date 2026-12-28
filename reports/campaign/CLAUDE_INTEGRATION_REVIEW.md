@@ -1,5 +1,21 @@
 # Claude integration review · December 28, 2026
 
+## Dev461 · Matching the live and reloaded attempts
+
+The [checkpoint comparison](../DEV461_RANK_RECOVERY_AND_M02.md) keeps the running pilot between
+the save and the next goal. It verifies the same player and saved
+ranks in a second process. A checkpoint can pass its reload check
+when the live pilot fails. The runner reports both results and fails
+the overall attempt in that case.
+
+All 891 archive paths remain present. The comparison with the original
+archive found 813 matching files, including 588 of 648 implementation
+and build files and nine of 13 routes. No route changed since dev460.
+The assisted run scored 12 missions, handed off 11 times, retried
+M07 three times, teleported once, restored 46,828 points, skipped no
+route goals and skipped the finale movie. The unassisted verifier
+rejected the run.
+
 ## Dev460 · What the pilot actually crossed
 
 All 891 archived paths remain present. The [new comparison](../DEV460_ZONE_AND_RANK_RETRY.md)

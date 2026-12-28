@@ -12,8 +12,15 @@ PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting sa
 Yes retries the original rank update. No leaves the existing profile
 alone. Both return to the score before the player can continue.
 A repeated failure offers a new question. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Check actual
-legibility in all supported languages. A store that could not load at
-startup still needs a successful reopen before a retry can work.
+legibility in all supported languages.
+
+[Dev461](../DEV461_RANK_RECOVERY_AND_M02.md) reopens an unavailable profile only on an explicit Yes.
+Recovery requires the configured path and a valid record. If the primary
+is missing, the store can use a valid backup. A malformed primary or
+two missing files keep writes disabled after a failed startup read. For a
+readable profile, the retry uses the existing best-rank check.
+The host verified No, Circle, forced teardown, write retry and
+startup recovery. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch.
 
 ## Historical source review · October 7, 2026
 

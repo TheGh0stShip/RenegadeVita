@@ -4167,7 +4167,7 @@
     {
       "path": "port/patches/commando-a45-rank-save-warning.patch",
       "stage_directory": "",
-      "sha256": "3753f1b756084f5771d3df1b4ede5f6904203f8924754480ba8b028e0343b437"
+      "sha256": "358960e573df23cc9843f75a53b73dfe0a98c0a7f21d670aae3ea8f69ae6016a"
     },
     {
       "path": "port/patches/commando-a45-player-save-state.patch",
@@ -4190,5 +4190,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "79b3899d2aad0f72f2b8d2635825df14d72339dd5c33b75e354c3d70aff9bd7c"
+  "registry_sha256": "a191a2b9d477edc55a0c8af7562ca833382658cef0788714d15e7c1eeed2ec65"
 }

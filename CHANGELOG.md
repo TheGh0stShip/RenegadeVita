@@ -4,6 +4,13 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev476](reports/DEV476_INDEXED_RENDER.md) added an optional path for triangles that use each vertex once in order. On PSTV at the M02 dam, indexed drawing took 23% less time. Average speed rose from 24.33 to 24.58 FPS, and the slowest frame took longer. The player default is unchanged.
+- [Dev475](reports/DEV475_CONTROL_PROFILES.md) keeps the selected control profile when you delete an earlier one. Returning to the menu and quitting now skip unchanged profile lists.
+- [Dev474](reports/DEV474_WEATHER_RENDER.md) compared two ways to draw snow. Camera reuse made little difference to frame time at the dam and remains optional.
+- [Dev473](reports/DEV473_SAVE_ORDER.md) prevents an older quicksave from overwriting newer manual progress when storage is slow.
+- [Dev472](reports/DEV472_LOAD_GAME.md) checks the saved mission before leaving the current game. PSTV rejected two unusable saves after death and then loaded M02.
+- [Dev470](reports/DEV470_SKIN_COLORS.md) tested an alternative calculation for textured character colours. The M02 comparison did not justify changing the default.
+
 - [Dev469](reports/DEV469_SAVE_RECOVERY_AND_M02.md) blocks deletion and overwrite of a save that may still have a recovery copy. The normal player build skips a second visibility scan that cost 6–8 ms every 120 frames on PSTV.
 - [Dev468](reports/DEV468_MANUAL_QUICKSAVE.md) protects a manual overwrite of quicksave A or B from the next quicksave. Cancelling or failing to save leaves the rotation unchanged.
 - [Dev467](reports/DEV467_EVA_OBJECTIVES.md) fixes EVA opening on the wrong objective in long missions. Select + Down focuses the list, and Map reads the current position of attached targets.

@@ -180,7 +180,7 @@ for ordinary missing-object and pickup goals.
 | 183 | Split out the tutorial final-objective ordering fix. A delayed officer conversation can reopen an accomplished objective. Preserve the serialized officer count and check old mid-conversation saves. Defer broader HUD changes. |
 | 185 | Keep as a visual candidate. Validate beam and particle contention plus hardware appearance before adoption. |
 | 186 | Defer the combined weather, moving-surface ray and renderer rewrite. Separate correctness changes from measured performance work. |
-| 187 | Adapt separately. A blocked log writer needs a bounded wait and correct failure propagation. Preserve direct fallback when no writer was started. |
+| 187 | Adapted in dev440 work. The flush uses a monotonic budget, retains queued data and never reports failed writes or syncs as success. Live timeouts avoid direct I/O. Direct fallback remains separate and blocking. Tests cover waits, retries, recovery, terminal failure and reopen sync. |
 | 189 | Defer the new tutorial save slot and writer state machine. An archived held-write test blocked shutdown, and later old checkpoints remain untested. The power-plant hint can be isolated. |
 | 191 | Compare repeated M07 runs before adopting escort waits. An earlier attempt stalled beside stationary Hotwire for about 1,100 seconds, skipped two goals and later failed. The winning attempt used no teleports or skips, with restoration active. The new route requires optional-step parsing and wait-radius changes alongside it. |
 | 194 | Defer enabling archive reuse in player builds until suspend and partially read members are tested on hardware. |
@@ -195,11 +195,12 @@ for ordinary missing-object and pickup goals.
 
 ## Remaining Beta work
 
-1. Finish the current assisted campaign chain and retain each mission,
-   transition and assistance tally. Investigate repeatable blockers through
-   original engine owners.
-2. Check missing or duplicate required subsystems before selecting an
-   unsealed save. Reuse the SaveLoadSystem registry without mutating it.
+1. Replay the completed assisted host chain on identified hardware builds,
+   retaining each mission, transition and assistance tally. Investigate
+   repeatable blockers through original engine owners.
+2. Extend the completed save-selection preflight and PSTV commit-failure,
+   retry and cold-load checks to additional recovery cases. Full-volume,
+   removed-media and visible failure feedback remain unverified.
 3. Resolve handheld remote input delivery so hardware checks can establish
    the intended actions and menu state.
 4. Replay normal campaign routes on the player configuration, including

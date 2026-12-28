@@ -1,5 +1,31 @@
 # Live engineering progress
 
+## Dev440 bounded flush and input timing · December 27, 2026
+
+The log ring now bounds its asynchronous flush wait, preserves queued data
+and reports terminal writer failure. Reopening a writer handle must be
+followed by a successful sync. The caller distinguishes direct sync,
+completed async data, a live timeout and terminal failure. Direct I/O
+itself is not deadline-bounded.
+
+The opt-in frontend timing probe preserves input reads and return values,
+with at most eight records over 3,600 polls. Ten focused tests passed,
+including ASan/UBSan, TSan and eleven input scenarios. All 711 ARM steps,
+18 manifest checks and Vita3K installation without launch passed.
+PSTV dev440 passed a 503-frame M01 load and clean Quit with stable final
+log and unchanged saves/configs. No blocked-log storage was induced.
+Handheld measured ctrl/front/rear 17/645584/76 microseconds during the
+650 ms Start. Circle later measured front touch 266573 microseconds.
+Normal front baselines were 21–28 microseconds. The intro did not skip,
+and Circle opened no Quit dialog. The title-only stop and profile cleanup
+left all three saves and nine configurations unchanged.
+
+Dev439 PSTV contained a quicksave commit failure, retried successfully
+and cold-loaded the generated save in three separate processes. Both
+original saves, three configs and the executable were unchanged after
+test-only cleanup. The earlier write-complete phase described serialization,
+not successful background commit.
+
 ## Dev439 logging and device lifecycle · December 27, 2026
 
 The logger now waits for the end of a wrapped complete line before

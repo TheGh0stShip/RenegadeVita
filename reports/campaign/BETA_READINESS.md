@@ -10,6 +10,40 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ## What would change the decision
 
+The dev439 PSTV storage test created only an empty directory at the absent
+slot A temporary path. Serialization reached write-complete, then the
+background worker reported success=0. Gameplay continued and Quit succeeded.
+No slot or rotation preference appeared. Both original saves and three
+configuration files were unchanged.
+
+In a separate process, one normal quicksave wrote slot A successfully and
+advanced the preference to B. A third process selected that file through
+Load Game and restored player, camera and control. All sessions quit
+cleanly. The two generated files were backed up, hash-checked and removed,
+returning the title data to its original state. This covers asynchronous
+commit failure and retry. It does not establish full-volume or removed-media
+behavior, and HUD feedback was not visually checked.
+
+Dev440 bounds the background log flush wait to five seconds by default.
+Timeouts retain the queue and do not trigger direct I/O while the writer
+is live. Terminal failure is never reported as async success. Direct
+fallback file operations still use the original blocking APIs. The opt-in
+frontend probe is intended to measure the handheld polling gap.
+
+The dev440 probe measured controller/front/rear reads of 17/645584/76
+microseconds during a 650 ms injected Start, with successful sample counts
+and no Start bit before touch. Normal front baselines were 21–28 microseconds.
+Circle later produced 266573 microseconds at front touch during a 275 ms
+press, and opened no Quit dialog. This locates elapsed time inside the
+front-touch call and supports the historical shared-lock explanation.
+It does not independently identify mutex ownership.
+
+The handheld title was stopped after save-inactivity checks. The temporary
+profile flag was removed and all three saves and nine configurations were
+unchanged. PSTV dev440 separately restored M01, ran 503 frames and quit
+cleanly. Its final log was stable after exit. These runs do not prove
+ordinary handheld physical-input behavior or blocked-log media recovery.
+
 Dev438 completed an application round trip on PSTV while EVA was paused.
 The same process returned, application resumes increased from zero to one
 and frames advanced. System resumes remained zero. EVA exit and Quit
@@ -29,10 +63,11 @@ remote-input investigation without establishing a controller mapping defect.
 Historical broker ABI 1.6 source holds its shared lock across a button tap,
 and its touch-read hook also takes that lock. The startup loop calls
 Input::Update, including touch reads, before movie advancement. This
-provides a plausible contention mechanism. It is not a verified binary
-match or a direct measurement of touch wait time. VitaCompanion was
-unavailable in two read-only checks. A title-scoped timing probe is the
-next diagnostic step.
+provides a plausible contention mechanism. The subsequent dev440 probe
+above measures elapsed time inside touch reads without proving mutex
+ownership. VitaCompanion was unavailable in two read-only checks.
+Broker remediation requires a separately verified handheld-compatible
+package and recovery path before any global installation is proposed.
 
 Dev438 extends the dev436 structural check using the original subsystem
 registry. It refuses missing or duplicate required owners before ending

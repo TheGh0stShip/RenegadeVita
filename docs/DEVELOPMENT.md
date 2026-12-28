@@ -10,6 +10,25 @@ Use an evidence-led loop: inspect the original owner, make the smallest coherent
 - Do not claim panel correctness, controls, audio quality, pacing, or lifecycle success from host logs.
 - Update the concise public status and durable reports when a change affects evidence, controls, capture, or hardware instructions.
 
+## Frontend input timing
+
+Dev440 can time the existing controller and front/rear touch reads during
+the original frontend loop. It uses the frame-profile opt-in file at
+`ux0:data/renegade/user/config/frame-profile-v1.flag` with exact contents
+`RVFP1 1\n`. Preserve any earlier file and restore it after the diagnostic.
+
+Look for `frontend-peek version=1` in the runtime log. It records process
+time, poll number, controller/front/rear elapsed microseconds, return counts
+and the pre-merge Start bit. It performs no additional device reads.
+Timing stops after 3,600 frontend polls per process. There are at most
+four periodic rows and four slow-call rows, with a 50,000 microsecond
+threshold. The controller interval excludes the PSTV extended read,
+and touch intervals exclude sampling initialization.
+
+These are elapsed durations around calls. They can identify where a frame
+waited, but cannot independently establish kernel mutex ownership or
+physical input quality. See the [handheld evidence](../reports/campaign/BETA_READINESS.md).
+
 ## Typical workflow
 
 ```bash

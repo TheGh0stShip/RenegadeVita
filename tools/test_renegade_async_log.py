@@ -25,6 +25,7 @@ static const char *const kLogPath = "log";
 static std::string g_card;
 static int g_next = 1, g_alive = 0, g_open = 0, g_calls = 0;
 static bool g_full = false;
+static int g_sync_failures = 0;
 static SceUID sceIoOpen(const char *, int flags, int) { assert(flags == 7); ++g_open; return g_alive = g_next++; }
 static int sceIoClose(SceUID) { --g_open; return 0; }
 static int sceIoWrite(SceUID file, const char *data, unsigned length)
@@ -35,7 +36,10 @@ static int sceIoWrite(SceUID file, const char *data, unsigned length)
 	g_card.append(data, length);
 	return static_cast<int>(length);
 }
-static int sceIoSyncByFd(SceUID file, int) { return file == g_alive ? 0 : -1; }
+static int sceIoSyncByFd(SceUID file, int) {
+    if (g_sync_failures > 0) { --g_sync_failures; return -1; }
+    return file == g_alive ? 0 : -1;
+}
 static SceUID g_runtime_log_writer_file = -1;
 static RenegadeAsyncLogRing g_runtime_log_ring;
 static bool Start_Runtime_Log_Writer() { return true; }
@@ -59,6 +63,10 @@ int main()
 	assert(Runtime_Log_Writer_Sync(NULL) && log("and again\n"));
 	g_runtime_log_ring.Flush();
 	assert(!g_runtime_log_ring.Failed() && g_card.substr(g_card.size() - 10U) == "and again\n" && g_open == 1);
+	g_sync_failures = 2;
+	assert(!Runtime_Log_Writer_Sync(NULL)); // reopening alone is not a sync
+	g_sync_failures = 1;
+	assert(Runtime_Log_Writer_Sync(NULL));
 	// A full card ends the writer after a second handle. Outside play the caller
 	// writes for itself as before, during held play it never touches the card.
 	g_full = true;
@@ -78,13 +86,55 @@ int main()
 
 
 class AsyncRuntimeLogTests(unittest.TestCase):
+    def test_incomplete_async_flush_never_uses_direct_storage(self):
+        runtime = (ROOT / 'port/platform/vita/a30_vita_runtime.cpp').read_text()
+        body = function(runtime, 'int Sync_Runtime_Log_File()')
+        program = r'''
+#include <cassert>
+using SceUID = int;
+enum RenegadeRuntimeLogFlushResult { RENEGADE_LOG_DIRECT, RENEGADE_LOG_DURABLE, RENEGADE_LOG_INCOMPLETE, RENEGADE_LOG_FAILED };
+static RenegadeRuntimeLogFlushResult outcome;
+static bool gA30RuntimeLogDirectDirty;
+static int opens, syncs, handle = 3, sync_result = 0;
+RenegadeRuntimeLogFlushResult Renegade_Runtime_Log_Flush() { return outcome; }
+SceUID Ensure_Runtime_Log_File() { ++opens; return handle; }
+int sceIoSyncByFd(SceUID, int) { ++syncs; return sync_result; }
+@BODY@
+int main() {
+    outcome = RENEGADE_LOG_INCOMPLETE;
+    assert(Sync_Runtime_Log_File() < 0 && opens == 0 && syncs == 0);
+    outcome = RENEGADE_LOG_DURABLE;
+    assert(Sync_Runtime_Log_File() == 0 && opens == 0 && syncs == 0);
+    gA30RuntimeLogDirectDirty = true; // direct bytes must receive their own sync
+    assert(Sync_Runtime_Log_File() == 0 && opens == 1 && syncs == 1 && !gA30RuntimeLogDirectDirty);
+    outcome = RENEGADE_LOG_DIRECT;
+    assert(Sync_Runtime_Log_File() == 0 && opens == 2 && syncs == 2);
+    handle = -5;
+    assert(Sync_Runtime_Log_File() == -5 && opens == 3 && syncs == 2);
+    handle = 3; sync_result = -7; gA30RuntimeLogDirectDirty = true;
+    assert(Sync_Runtime_Log_File() == -7 && opens == 4 && syncs == 3 && gA30RuntimeLogDirectDirty);
+    outcome = RENEGADE_LOG_INCOMPLETE;
+    assert(Sync_Runtime_Log_File() < 0 && opens == 4 && syncs == 3 && gA30RuntimeLogDirectDirty);
+    outcome = RENEGADE_LOG_FAILED; sync_result = 0;
+    assert(Sync_Runtime_Log_File() < 0 && opens == 5 && syncs == 4 && !gA30RuntimeLogDirectDirty);
+    assert(Sync_Runtime_Log_File() < 0 && opens == 5 && syncs == 4);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'flush.cpp'
+            source.write_text(program.replace('@BODY@', body))
+            binary = Path(directory) / 'flush'
+            subprocess.run(['c++', '-std=c++17', '-fsanitize=address,undefined',
+                            '-DRENEGADE_VITA_M00_DEMO=0', str(source), '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_a_dead_handle_is_replaced_and_a_full_card_leaves_play_alone(self):
         platform = (ROOT / 'port/platform/vita/vita_platform.cpp').read_text()
         text = ''.join(function(platform, start) for start in (
             'bool Open_Runtime_Log_Writer_File()', 'bool Runtime_Log_Writer_Write(',
             'bool Runtime_Log_Writer_Sync(', 'bool Renegade_Runtime_Log_Enqueue('))
         for wrong, right in (('', ''), ('if (reopened || !Open_Runtime_Log_Writer_File()) return false;', 'return false;'),
-                             (' ||\n\t\t Open_Runtime_Log_Writer_File()', ''),
+                             ('(Open_Runtime_Log_Writer_File() && sceIoSyncByFd(g_runtime_log_writer_file, 0) >= 0)', 'Open_Runtime_Log_Writer_File()'),
                              (' || g_runtime_log_ring.Holds_Play()', '')):
             with self.subTest(wrong=wrong), tempfile.TemporaryDirectory(prefix='renegade-log-writer-') as folder:
                 self.assertIn(wrong, text)

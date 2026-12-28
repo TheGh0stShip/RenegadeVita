@@ -143,7 +143,7 @@ bool Runtime_Log_Writer_Sync(void *)
 #endif
 	return g_runtime_log_writer_file >= 0 &&
 		(sceIoSyncByFd(g_runtime_log_writer_file, 0) >= 0 ||
-		 Open_Runtime_Log_Writer_File());
+		 (Open_Runtime_Log_Writer_File() && sceIoSyncByFd(g_runtime_log_writer_file, 0) >= 0));
 }
 
 void *Runtime_Log_Writer_Thread(void *)
@@ -197,9 +197,12 @@ bool Renegade_Runtime_Log_Enqueue(const char *line, unsigned length)
 	return !g_runtime_log_ring.Failed() || g_runtime_log_ring.Holds_Play();
 }
 
-void Renegade_Runtime_Log_Flush()
+RenegadeRuntimeLogFlushResult Renegade_Runtime_Log_Flush()
 {
-	if (Start_Runtime_Log_Writer()) g_runtime_log_ring.Flush();
+	if (!Start_Runtime_Log_Writer()) return RENEGADE_LOG_DIRECT;
+	if (g_runtime_log_ring.Flush()) return RENEGADE_LOG_DURABLE;
+	return g_runtime_log_ring.Failed() && !g_runtime_log_ring.Running()
+		? RENEGADE_LOG_FAILED : RENEGADE_LOG_INCOMPLETE;
 }
 
 bool Renegade_Runtime_Log_Request_Sync()

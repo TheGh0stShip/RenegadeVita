@@ -21,13 +21,17 @@ struct Sink {
 	size_t synced_bytes = 0U;
 	unsigned syncs = 0U;
 	std::atomic<bool> blocked{false};
+	std::atomic<bool> blocked_sync{false}, fail_write{false}, fail_sync{false};
+	std::atomic<unsigned> entered_write{0}, entered_sync{0};
 	std::atomic<unsigned> write_delay_us{0U};
 };
 
 bool Write(void *context, const char *data, unsigned length)
 {
 	Sink &sink = *static_cast<Sink *>(context);
+	++sink.entered_write;
 	while (sink.blocked.load()) std::this_thread::sleep_for(std::chrono::microseconds(200));
+	if (sink.fail_write) return false;
 	if (sink.write_delay_us.load() != 0U)
 		std::this_thread::sleep_for(std::chrono::microseconds(sink.write_delay_us.load()));
 	pthread_mutex_lock(&sink.mutex);
@@ -39,6 +43,9 @@ bool Write(void *context, const char *data, unsigned length)
 bool Sync(void *context)
 {
 	Sink &sink = *static_cast<Sink *>(context);
+	++sink.entered_sync;
+	while (sink.blocked_sync) std::this_thread::sleep_for(std::chrono::microseconds(200));
+	if (sink.fail_sync) return false;
 	pthread_mutex_lock(&sink.mutex);
 	sink.synced_bytes = sink.written.size();
 	++sink.syncs;
@@ -166,9 +173,9 @@ void Test_Sync_Cadence_Is_Bounded()
 void Test_Flush_Without_Writer_Returns()
 {
 	static RenegadeAsyncLogRing ring;
-	ring.Flush();
+	assert(ring.Flush());
 	assert(ring.Enqueue("queued\n", 7U));
-	ring.Flush();
+	assert(!ring.Flush());
 }
 
 void Test_Batched_Checkpoints()
@@ -559,11 +566,75 @@ void Test_Wrapped_Line_Precedes_Drop_Notice()
 	assert(lines == sent && notices == 1);
 }
 
+void Test_Flush_Timeout_And_Failure()
+{
+	for (bool at_sync : {false, true}) {
+		RenegadeAsyncLogRing ring;
+		Sink sink;
+		sink.blocked = !at_sync;
+		sink.blocked_sync = at_sync;
+		sink.fail_write = !at_sync;
+		sink.fail_sync = at_sync;
+		ring.Configure(Write, Sync, &sink);
+		Writer writer{&ring, 1U, {}};
+		writer.Start();
+		assert(ring.Enqueue("fail\n", 5));
+		std::atomic<bool> entered{false}, result{true};
+		std::thread waiter([&] { entered = true; result = ring.Flush(1000); });
+		while (!entered) std::this_thread::yield();
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		sink.blocked = sink.blocked_sync = false;
+		waiter.join();
+		assert(!result && ring.Failed());
+		writer.Stop();
+		assert(!ring.Flush(100));
+	}
+	for (bool at_sync : {false, true}) {
+		for (bool fail : {false, true}) {
+			RenegadeAsyncLogRing ring;
+			Sink sink;
+			sink.blocked = !at_sync;
+			sink.blocked_sync = at_sync;
+			sink.fail_write = fail && !at_sync;
+			sink.fail_sync = fail && at_sync;
+			ring.Configure(Write, Sync, &sink);
+			Writer writer{&ring, 1U, {}};
+			writer.Start();
+			assert(ring.Enqueue("one\n", 4));
+			const auto wait = [](const auto &ready) {
+				const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+				while (!ready() && std::chrono::steady_clock::now() < end)
+					std::this_thread::sleep_for(std::chrono::milliseconds(1));
+				assert(ready());
+			};
+			wait([&] { return at_sync ? sink.entered_sync.load() != 0 : sink.entered_write.load() != 0; });
+			const auto began = std::chrono::steady_clock::now();
+			assert(!ring.Flush(50));
+			assert(std::chrono::steady_clock::now() - began >= std::chrono::milliseconds(45));
+			assert(std::chrono::steady_clock::now() - began < std::chrono::seconds(1));
+			assert(!ring.Failed() && ring.Snapshot().enqueued == 4 && ring.Snapshot().synced < 4);
+			const auto retry = std::chrono::steady_clock::now();
+			for (int n = 0; n < 5; ++n) assert(!ring.Flush(1000));
+			assert(std::chrono::steady_clock::now() - retry < std::chrono::milliseconds(100));
+			sink.blocked = sink.blocked_sync = false;
+			wait([&] { return fail ? ring.Failed() : ring.Snapshot().synced == 4; });
+			assert(ring.Flush(100) == !fail);
+			if (!fail) {
+				assert(ring.Enqueue("two\n", 4) && ring.Flush(1000));
+				assert(sink.written == "one\ntwo\n");
+			}
+			writer.Stop();
+			assert(ring.Flush(100) == !fail);
+		}
+	}
+}
+
 } // namespace
 
 int main()
 {
 	Test_Wrapped_Line_Precedes_Drop_Notice();
+	Test_Flush_Timeout_And_Failure();
 	Test_Quiet_Storage_Flag();
 	Test_Frame_Hold_Keeps_Play_Off_The_Card();
 	Test_Frame_Hold_Expires();

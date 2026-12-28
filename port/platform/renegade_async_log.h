@@ -16,9 +16,9 @@
 // appends the ring to the file in order and syncs at a bounded cadence.
 //
 // Durability: the writer is independent of the game thread, so lines logged
-// before a game-thread hang still reach the card. Flush() blocks until every
-// line enqueued before it is written and synced, for orderly exit and fatal
-// paths. If the writer cannot start, the caller falls back to direct writes.
+// before a game-thread hang can reach the card. Flush() waits up to its
+// deadline and reports incomplete data or writer failure. If the writer
+// cannot start, the caller falls back to direct writes.
 //
 // Frame hold: with Set_Frame_Hold the writer leaves ordinary lines in memory
 // while Frame_Tick keeps arriving, because each append and sync can make the
@@ -204,9 +204,10 @@ public:
 		return ok;
 	}
 
-	// Blocks until everything enqueued before this call is written and synced.
-	// Records the session's final suppressed-line count first.
-	void Flush() {
+	// Wait at most limit_ms for queued data to be written and synced. Failure
+	// or timeout returns false without consuming bytes or stopping the writer.
+	// After a timeout, retries return immediately until write/sync progress.
+	bool Flush(uint32_t limit_ms = 5000U) {
 		pthread_mutex_lock(&mutex_);
 		if (suppressed_ != suppressed_reported_) {
 			char note[96];
@@ -216,14 +217,29 @@ public:
 				suppressed_reported_ = suppressed_;
 		}
 		const uint64_t target = enqueued_;
-		if (!running_) {
-			pthread_mutex_unlock(&mutex_);
-			return;
-		}
 		if (flush_target_ < target) flush_target_ = target;
 		pthread_cond_signal(&data_);
-		while (running_ && synced_ < target) pthread_cond_wait(&drained_, &mutex_);
+		const uint64_t began = Now_Us();
+		while (running_ && !failed_ && synced_ < target) {
+			if ((gave_up_ && written_ == gave_up_written_ && synced_ == gave_up_synced_) ||
+				Now_Us() - began >= static_cast<uint64_t>(limit_ms) * 1000U) {
+				gave_up_ = true;
+				gave_up_written_ = written_;
+				gave_up_synced_ = synced_;
+				pthread_mutex_unlock(&mutex_);
+				return false;
+			}
+			// Flush is a teardown path. Poll briefly using relative sleep so a
+			// wall-clock correction cannot extend an absolute condvar deadline.
+			pthread_mutex_unlock(&mutex_);
+			const struct timespec pause = {0, 1000000L};
+			nanosleep(&pause, NULL);
+			pthread_mutex_lock(&mutex_);
+		}
+		const bool complete = !failed_ && synced_ >= target;
+		if (complete) gave_up_ = false;
 		pthread_mutex_unlock(&mutex_);
+		return complete;
 	}
 
 private:
@@ -459,6 +475,8 @@ private:
 	uint64_t dropped_;
 	uint64_t dropped_reported_;
 	bool line_end_ = true;
+	bool gave_up_ = false;
+	uint64_t gave_up_written_ = 0, gave_up_synced_ = 0;
 	uint64_t session_bytes_;
 	uint64_t soft_cap_;
 	KeptLine kept_ = NULL;
@@ -481,8 +499,12 @@ private:
 // Vita runtime log entry points (port/platform/vita/vita_platform.cpp).
 // Returns false when the line must be written synchronously by the caller.
 bool Renegade_Runtime_Log_Enqueue(const char *line, unsigned length);
-// Blocks until every enqueued line is on the card. No-op without a writer.
-void Renegade_Runtime_Log_Flush();
+// A live timeout must not trigger direct storage I/O. After a terminal
+// failure the caller may sync its direct fallback, but still reports failure.
+enum RenegadeRuntimeLogFlushResult {
+	RENEGADE_LOG_DIRECT, RENEGADE_LOG_DURABLE, RENEGADE_LOG_INCOMPLETE, RENEGADE_LOG_FAILED
+};
+RenegadeRuntimeLogFlushResult Renegade_Runtime_Log_Flush();
 bool Renegade_Runtime_Log_Request_Sync();
 // Holds ordinary lines in memory while gameplay frames tick (0 disables).
 void Renegade_Runtime_Log_Set_Frame_Hold(uint32_t hold_ms);

@@ -54,7 +54,10 @@ class RuntimeLogContractTest(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("Renegade_Runtime_Log_Enqueue(line, length)", runtime)
-        self.assertIn("Renegade_Runtime_Log_Flush();", runtime)
+        self.assertIn("const RenegadeRuntimeLogFlushResult result = Renegade_Runtime_Log_Flush();", runtime)
+        self.assertLess(runtime.index("if (result == RENEGADE_LOG_INCOMPLETE) return -1;"),
+                        runtime.index("const SceUID file = Ensure_Runtime_Log_File();",
+                                      runtime.index("int Sync_Runtime_Log_File()")))
         self.assertIn("A30_Vita_Log_Flush();", interactive[fatal:fatal + 150])
         self.assertIn("A30_Vita_Log_Flush();", interactive[final:final + 100])
 

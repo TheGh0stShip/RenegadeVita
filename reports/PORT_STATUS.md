@@ -1,5 +1,31 @@
 # Renegade Vita port status
 
+## Dev440 work · December 27, 2026
+
+The asynchronous log flush now has a five-second default deadline.
+It preserves queued bytes on timeout, returns quickly on repeated calls
+without progress, and never reports a failed writer as durable. A live
+timeout avoids direct fallback I/O. Direct file operations retain their
+original blocking APIs.
+
+An opt-in frontend probe times the existing controller and touch reads
+without changing sampling. Ten focused tests passed, including sanitizer
+checks and eleven input scenarios. The package passed 711 ARM steps,
+18 manifest checks and Vita3K installation without launch. PSTV restored
+M01, ran 503 frames and quit cleanly with unchanged saves and configuration.
+The final log was stable after exit.
+
+Handheld measured a 645.584 ms front-touch read during the 650 ms injected
+Start and 266.573 ms during Circle. The controller read was short and the
+intro saw no Start. After Circle failed to open Quit, the title was stopped.
+The profile flag was restored absent and all saves/configs were unchanged.
+This measures the delayed call and supports the broker contention lead;
+it does not establish mutex ownership or ordinary physical-input behavior.
+
+On PSTV dev439, a forced quicksave commit failure left the original saves
+and preference state intact. A normal retry saved slot A and a fresh
+process loaded it. All three sessions quit cleanly.
+
 ## Dev439 work · December 27, 2026
 
 Drop notices now wait until a wrapped complete log line has finished.

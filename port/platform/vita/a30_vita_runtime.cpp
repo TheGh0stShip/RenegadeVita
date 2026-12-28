@@ -36,6 +36,7 @@ uint32_t gA35StaticTraceFactoryId = 0U;
 bool gA35StaticTraceSummary = false;
 bool gA35StaticTraceDeep = false;
 SceUID gA30RuntimeLogFile = -1;
+bool gA30RuntimeLogDirectDirty = false;
 pthread_mutex_t gA30RuntimeLogMutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_t gA30RuntimeLogOwnerThread;
 bool gA30RuntimeLogOwnerSet = false;
@@ -66,6 +67,7 @@ int Write_Runtime_Log_Line(const char *line, unsigned length)
 			break;
 		}
 		offset += static_cast<unsigned>(written);
+		gA30RuntimeLogDirectDirty = true;
 	}
 	#if RENEGADE_VITA_M00_DEMO
 	const int sync_result = sceIoSyncByFd(file, 0);
@@ -76,13 +78,18 @@ int Write_Runtime_Log_Line(const char *line, unsigned length)
 
 int Sync_Runtime_Log_File()
 {
+	bool async_failed = false;
 #if !RENEGADE_VITA_M00_DEMO
-	// Blocks until every queued line is written and synced (no-op without a
-	// writer thread, whose direct writes are synced below).
-	Renegade_Runtime_Log_Flush();
+	const RenegadeRuntimeLogFlushResult result = Renegade_Runtime_Log_Flush();
+	if (result == RENEGADE_LOG_INCOMPLETE) return -1;
+	async_failed = result == RENEGADE_LOG_FAILED;
+	if (async_failed && !gA30RuntimeLogDirectDirty) return -1;
+	if (result == RENEGADE_LOG_DURABLE && !gA30RuntimeLogDirectDirty) return 0;
 #endif
 	const SceUID file = Ensure_Runtime_Log_File();
-	return file >= 0 ? sceIoSyncByFd(file, 0) : file;
+	const int synced = file >= 0 ? sceIoSyncByFd(file, 0) : file;
+	if (synced >= 0) gA30RuntimeLogDirectDirty = false;
+	return async_failed && synced >= 0 ? -1 : synced;
 }
 
 float Analog_Axis(unsigned char value)

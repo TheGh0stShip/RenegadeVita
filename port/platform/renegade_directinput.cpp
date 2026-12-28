@@ -138,6 +138,51 @@ struct VitaTouchSample
 	float y;
 };
 
+// Startup movies run before the first gameplay profile window. Time the
+// existing peeks separately so a late touch return can be distinguished
+// from a late controller return. Keep both budgets across input reinitialization.
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && defined(RENEGADE_A4_ORIGINAL_FRONTEND)
+#define RENEGADE_PROFILE_FRONTEND_INPUT 1
+struct FrontendInputTiming
+{
+	unsigned polls, slow_rows;
+	bool active;
+	uint64_t start_us, controller_us, touch_us[2];
+	int touch_samples[2];
+
+	void Begin()
+	{
+		active = g_renegade_frame_profile_active && polls < 3600U &&
+			A4_Frontend_Is_Menu_Loop_Active();
+		if (!active) return;
+		++polls;
+		start_us = sceKernelGetProcessTimeWide();
+	}
+
+	void Report(int controller_samples, unsigned buttons)
+	{
+		if (!active) return;
+		const bool touch_polled = controller_samples > 0;
+		const uint64_t front = touch_polled ? touch_us[0] : 0;
+		const uint64_t rear = touch_polled ? touch_us[1] : 0;
+		const bool slow = controller_us >= 50000U || front >= 50000U || rear >= 50000U;
+		if (slow) {
+			if (slow_rows >= 4U) return;
+			++slow_rows;
+		} else if (polls != 1U && polls % 1200U != 0U) return;
+		Vita_Append_A22_Runtime_Breadcrumb("input",
+			"frontend-peek version=1 poll=%u start_us=%llu ctrl/front/rear_us=%llu/%llu/%llu "
+			"samples=%d/%d/%d start_down=%d",
+			polls, static_cast<unsigned long long>(start_us),
+			static_cast<unsigned long long>(controller_us),
+			static_cast<unsigned long long>(front), static_cast<unsigned long long>(rear),
+			controller_samples, touch_polled ? touch_samples[0] : 0, touch_polled ? touch_samples[1] : 0,
+			(buttons & SCE_CTRL_START) != 0U);
+	}
+};
+FrontendInputTiming g_frontend_input_timing = {};
+#endif
+
 float Clamp_Float(float value, float low, float high)
 {
 	if (low > value) return low;
@@ -211,7 +256,17 @@ VitaTouchSample Sample_Touch_Port(int port, bool &sampling_initialized)
 	}
 	SceTouchData touch = {};
 	VitaTouchSample result = {};
+#if RENEGADE_PROFILE_FRONTEND_INPUT
+	const uint64_t before = g_frontend_input_timing.active ? sceKernelGetProcessTimeWide() : 0;
+#endif
 	const int samples = sceTouchPeek(port, &touch, 1);
+#if RENEGADE_PROFILE_FRONTEND_INPUT
+	if (g_frontend_input_timing.active) {
+		const unsigned index = port == SCE_TOUCH_PORT_FRONT ? 0U : 1U;
+		g_frontend_input_timing.touch_us[index] = sceKernelGetProcessTimeWide() - before;
+		g_frontend_input_timing.touch_samples[index] = samples;
+	}
+#endif
 	// Multi-touch: keep following the finger that began the press so a second
 	// finger landing or the first lifting cannot teleport the held cursor.
 	static int tracked_id[2] = {-1, -1};
@@ -767,7 +822,16 @@ void DirectInput::Read(void)
 	int controller_samples = 0;
 	if (Captured) {
 		RENEGADE_FRAME_PROFILE("Input controller");
+#if RENEGADE_PROFILE_FRONTEND_INPUT
+		g_frontend_input_timing.Begin();
+#endif
 		controller_samples = sceCtrlPeekBufferPositive(0, &controller, 1);
+#if RENEGADE_PROFILE_FRONTEND_INPUT
+		if (g_frontend_input_timing.active) {
+			g_frontend_input_timing.controller_us = sceKernelGetProcessTimeWide() - g_frontend_input_timing.start_us;
+			if (controller_samples <= 0) g_frontend_input_timing.Report(controller_samples, 0U);
+		}
+#endif
 	}
 	if (controller_samples <= 0) {
 		// A lost controller/focus must not leave an original action logically
@@ -821,6 +885,9 @@ void DirectInput::Read(void)
 				SCE_TOUCH_PORT_FRONT, g_front_touch_sampling_initialized);
 			VitaTouchSample back_touch = Sample_Touch_Port(
 				SCE_TOUCH_PORT_BACK, g_back_touch_sampling_initialized);
+#if RENEGADE_PROFILE_FRONTEND_INPUT
+			g_frontend_input_timing.Report(controller_samples, physical.buttons);
+#endif
 			Observe_Physical_Input(physical, front_touch.down);
 			if (bench_input_suppressed) front_touch.down = back_touch.down = false;
             if (RenegadeVitaTextEntry::Block_Input(buttons == 0U &&

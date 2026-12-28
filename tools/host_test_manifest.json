@@ -2887,7 +2887,7 @@
     "tsan"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

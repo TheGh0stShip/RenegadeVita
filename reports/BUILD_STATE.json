@@ -1,4 +1,24 @@
 {
+  "dev440_20261227": {
+    "candidate": "A3.5-dev440",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "async_flush_default_limit_ms": 5000,
+    "direct_io_deadline_bounded": false,
+    "focused_tests": "10 passed including sanitizer logger and 11 input scenarios",
+    "handheld": "Probe measured front touch 645584 us during 650 ms Start and 266573 us during 275 ms Circle. Native Quit unverified. Title stopped, profile flag restored absent, saves/config unchanged.",
+    "pstv": "PASS M01 load, 503 frames, EVA exit and Quit. Stable final log, saves/config unchanged. Normal flush boundary only.",
+    "sha256": {
+      "vpk": "7bf315bac01c96502cc5b7acd87d3df4c0046c23d0272a38e0f5bb29b2778e3c",
+      "elf": "e0c41d83d12544e604b11710d26016159a51dc450aa4e48e061e328d17ddc6b5",
+      "eboot.bin": "685a2b1fe960df2822dc6e62487bcce9b3a2b187d352756f74465933bc056f87"
+    }
+  },
   "dev439_20261227": {
     "candidate": "A3.5-dev439",
     "development_checkpoint": false,

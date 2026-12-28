@@ -70,12 +70,15 @@ extern bool g_menu_loop; inline bool A4_Frontend_Is_Menu_Loop_Active() { return 
     'renegade_vita_bench_hooks.h': '''#pragma once
 struct Hooks { bool input_suppressed; }; inline Hooks g_renegade_vita_bench_hooks = {};
 ''',
-    'renegade_vita_frame_profile.h': '#pragma once\n#define RENEGADE_FRAME_PROFILE(name) do {} while (0)\n',
+    'renegade_vita_frame_profile.h': '''#pragma once
+extern bool g_renegade_frame_profile_active;
+#define RENEGADE_FRAME_PROFILE(name) do {} while (0)
+''',
     'renegade_vita_text_entry.h': '''#pragma once
 extern bool g_keyboard_open;
 namespace RenegadeVitaTextEntry { inline bool Block_Input(bool) { return g_keyboard_open; } inline void Shutdown() {} }
 ''',
-    'vita_runtime_log.h': '#pragma once\ninline void Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *, ...) {}\n',
+    'vita_runtime_log.h': '#pragma once\nint Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *, ...);\n',
     'renegade_vita_dev_input.h': '''#pragma once
 namespace RenegadeVitaDevInput { inline void Initialize(bool) {} inline void Shutdown() {} inline void Apply(SceCtrlData &) {} }
 ''',
@@ -94,7 +97,8 @@ enum { SCE_CTRL_SELECT=1, SCE_CTRL_L3=2, SCE_CTRL_R3=4, SCE_CTRL_START=8, SCE_CT
  SCE_CTRL_L2=0x100, SCE_CTRL_RTRIGGER=0x200, SCE_CTRL_R2=0x200, SCE_CTRL_TRIANGLE=0x1000,
  SCE_CTRL_CIRCLE=0x2000, SCE_CTRL_CROSS=0x4000, SCE_CTRL_SQUARE=0x8000 };
 extern SceCtrlData g_pad;
-inline int sceCtrlPeekBufferPositive(int, SceCtrlData *out, int) { *out = g_pad; return 1; }
+int Peek(int source);
+inline int sceCtrlPeekBufferPositive(int, SceCtrlData *out, int) { *out = g_pad; return Peek(0); }
 inline int sceCtrlPeekBufferPositiveExt2(int, SceCtrlData *, int) { return 0; }
 ''',
     'psp2/touch.h': '''#pragma once
@@ -103,7 +107,7 @@ struct SceTouchData { unsigned reportNum; struct { unsigned char id; short x, y;
 extern SceTouchData g_touch;
 inline int sceTouchSetSamplingState(int, int) { return 0; }
 inline int sceTouchPeek(int port, SceTouchData *out, int)
-{ if (port == SCE_TOUCH_PORT_FRONT) *out = g_touch; return 1; }
+{ if (port == SCE_TOUCH_PORT_FRONT) *out = g_touch; return Peek(1 + port); }
 ''',
     'psp2/io/fcntl.h': '''#pragma once
 typedef int SceUID; typedef long long SceOff;
@@ -122,7 +126,10 @@ struct SceIoStat { int st_mode; SceOff st_size; };
 inline int sceIoGetstat(const char *, SceIoStat *) { return -1; }
 ''',
     'psp2/kernel/sysmem.h': '#pragma once\nenum { SCE_KERNEL_MODEL_VITATV = 1 };\ninline int sceKernelGetModel() { return 0; }\n',
-    'psp2/kernel/processmgr.h': '#pragma once\ninline unsigned sceKernelGetProcessTimeLow() { return 0; }\n',
+    'psp2/kernel/processmgr.h': '''#pragma once
+inline unsigned sceKernelGetProcessTimeLow() { return 0; }
+uint64_t sceKernelGetProcessTimeWide();
+''',
 }
 
 HARNESS = r'''
@@ -135,6 +142,7 @@ HARNESS = r'''
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
 #include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -147,6 +155,29 @@ void *g_game = NULL;
 RectClass g_screen = {0, 0, 800, 600};
 SceCtrlData g_pad = {0, 0, 128, 128, 128, 128};
 SceTouchData g_touch = {};
+bool g_renegade_frame_profile_active = false;
+static uint64_t now_us = 0;
+static unsigned clocks, peeks, rows;
+static int delays[] = {3, 5, 7}, returns[] = {1, 1, 1};
+static char last_row[256];
+uint64_t sceKernelGetProcessTimeWide() { ++clocks; return now_us; }
+int Peek(int source)
+{
+	if (source != int(peeks % 3)) abort();
+	++peeks;
+	now_us += delays[source];
+	return returns[source];
+}
+int Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *format, ...)
+{
+	if (!strstr(format, "frontend-peek ")) return 0;
+	++rows;
+	va_list args;
+	va_start(args, format);
+	vsnprintf(last_row, sizeof(last_row), format, args);
+	va_end(args);
+	return 0;
+}
 bool A31_Interactive_Sample_Crouch_Player_Context(RenegadeVitaInput::CrouchPlayerContext &context)
 { context = {}; return false; }
 
@@ -173,7 +204,37 @@ int main(int argc, char **argv)
 	const char *test = argv[1];
 	DirectInput::Init();
 	Poll();
-	if (!strcmp(test, "moves")) {
+	if (!strcmp(test, "peek_timing")) {
+		Menu(true); Poll();
+		CHECK(clocks == 0 && rows == 0 && peeks == 6);
+		g_renegade_frame_profile_active = true;
+		Menu(false); Poll();
+		CHECK(clocks == 0 && rows == 0 && peeks == 9);
+		Menu(true);
+		now_us = 5000000000ULL;
+		Poll();
+		CHECK(rows == 1 && clocks == 6 && peeks == 12);
+		CHECK(!strcmp(last_row, "frontend-peek version=1 poll=1 start_us=5000000000 "
+			"ctrl/front/rear_us=3/5/7 samples=1/1/1 start_down=0"));
+		delays[0] = 49999; Poll(); CHECK(rows == 1);
+		delays[0] = 650000; Poll(128, 128, SCE_CTRL_START);
+		CHECK(rows == 2 && strstr(last_row, "650000/5/7 samples=1/1/1 start_down=1") && Key(VK_PAUSE));
+		delays[0] = 3; delays[1] = 650000; Finger(true, 960, 544); Poll();
+		CHECK(rows == 3 && strstr(last_row, "3/650000/7 samples=1/1/1 start_down=0") && Mouse());
+		Finger(false); delays[1] = 5; delays[2] = 650000; returns[2] = -9; Poll();
+		CHECK(rows == 4 && strstr(last_row, "3/5/650000 samples=1/1/-9") && !Mouse());
+		delays[2] = 50000; Poll(); CHECK(rows == 5);
+		Poll(); CHECK(rows == 5 && peeks == 30 && clocks == 42);
+		delays[2] = 7; returns[2] = 1;
+		Poll(128, 128, 0, 3600 - 7);
+		CHECK(rows == 8 && strstr(last_row, "poll=3600 ") && clocks == 6 * 3600);
+		Poll(); CHECK(rows == 8 && clocks == 6 * 3600 && peeks == 3 * 3604);
+	} else if (!strcmp(test, "peek_lost")) {
+		Menu(true); g_renegade_frame_profile_active = true;
+		Poll(); returns[0] = 0; delays[0] = 650000; Poll();
+		CHECK(rows == 2 && strstr(last_row, "650000/0/0 samples=0/0/0 start_down=0"));
+		CHECK(peeks == 7 && clocks == 8);
+	} else if (!strcmp(test, "moves")) {
 		// Frontend and pause loops, and a dialog opened over the running world.
 		for (int popup = 0; popup < 2; ++popup) {
 			Menu(!popup); g_dialogs = popup;
@@ -292,7 +353,8 @@ int main(int argc, char **argv)
 }
 '''
 
-CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick', 'eva_pages')
+CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick',
+         'eva_pages', 'peek_timing', 'peek_lost')
 
 
 class VitaMenuPointerTests(unittest.TestCase):
@@ -322,7 +384,7 @@ class VitaMenuPointerTests(unittest.TestCase):
         cls.binary = folder / 'pointer'
         subprocess.run(['g++', '-std=gnu++17', '-g', '-fsanitize=address,undefined', '-D__vita__',
             '-DRENEGADE_VITA_PORT=1', '-DRENEGADE_A4_ORIGINAL_FRONTEND=1', '-DRENEGADE_VITA_M00_DEMO=0',
-            '-DRENEGADE_VITA_FRONTEND_SINGLEPLAYER=1',
+            '-DRENEGADE_VITA_FRONTEND_SINGLEPLAYER=1', '-DRENEGADE_VITA_FRAME_PROFILE=1',
             '-I', str(folder), str(folder / 'harness.cpp'), str(folder / 'renegade_directinput.cpp'),
             '-o', str(cls.binary)], check=True)
 

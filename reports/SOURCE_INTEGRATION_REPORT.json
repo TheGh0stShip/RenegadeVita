@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev447",
+  "milestone": "A3.5-dev449",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 827,
-  "mechanically_patched_upstream_files": 1030,
+  "patch_count": 828,
+  "mechanically_patched_upstream_files": 1031,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1813,6 +1813,7 @@
     "patch-target/wwphys-a39-lod-change-log.patch/wwphys/phys.cpp",
     "patch-target/wwphys-a39-lod-change-log.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-a39-particle-lod-budget.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-a39-path-action-save.patch/wwphys/Path.cpp",
     "patch-target/wwphys-a39-settled-ray-end.patch/combat/combatdazzle.cpp",
     "patch-target/wwphys-a39-settled-ray-end.patch/combat/smartgameobj.cpp",
     "patch-target/wwphys-a39-settled-ray-end.patch/ww3d2/boxrobj.h",
@@ -10040,6 +10041,15 @@
         "wwsaveload/pointerremap.h",
         "wwsaveload/saveload.cpp",
         "wwsaveload/saveload.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-path-action-save.patch",
+      "stage_directory": "",
+      "sha256": "7fcb736d1d428d406b1080b903a4f90dcb207d385f097d74a53b05cbf825ac77",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/Path.cpp"
       ]
     },
     {

@@ -4,6 +4,10 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Fixed host reloads of saves containing Vita path actions. Both layouts now load, and new saves use the existing Vita layout.
+- Verified [M02 to M03 on PSTV](reports/campaign/M02_READINESS.md) from a late save. Added checks for the dam objective, key ring and unassisted host handoff from a pending save.
+- Prevented a held rear contact from toggling the camera twice after a missed sample or menu change. A deliberate right-stick reversal or stronger push can now register as soon as the menu opens or closes.
+
 - Added [paired host checkpoint tests](tools/campaign_pilot/README.md#compare-two-points-from-the-same-save) from one starting save. Fixed the pilot starting the next action before the requested checkpoint was written.
 - Protected [quicksave rotation](reports/DEV447_QUICKSAVE_ROTATION.md) when a save commits but the normal preference write fails.
 - Checked that an [M02 checkpoint](reports/campaign/M02_READINESS.md) restores the player's seat and driver role. The development runner now rejects missing waypoints as checkpoint evidence and no longer repeats held key presses after a flush.

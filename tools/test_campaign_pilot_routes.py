@@ -87,6 +87,21 @@ class RouteTests(unittest.TestCase):
         self.assertIn("Add_Objective( M01_PRISONER_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, "
                       "OBJECTIVE_STATUS_PENDING", intro)
 
+    def test_m03_beach_checkpoint_uses_the_intro_objective(self):
+        route = ROOT / "tools/campaign_pilot/checkpoints/M03-beach.route"
+        self.assertEqual([(verb, target) for _, verb, target in goals(route)],
+                         [("until-objective-pending", ["1000"])])
+        source = (ROOT / "staging/scripts/Mission03.cpp").read_text(encoding="latin1")
+        # The previous version of the same event is still present in a block comment.
+        source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.S)
+        intro = source.split("DECLARE_SCRIPT(M03_Intro_Substitute,", 1)[1].split("DECLARE_SCRIPT(", 1)[0]
+        self.assertRegex(intro, r"if\s*\(action_id == 100001\)\s*\{\s*"
+                                r"Commands->Send_Custom_Event\(obj, target, 300, 3, 0\);")
+        self.assertIn("case 3: Add_Mission_Objective(type + 700);", source)
+        controller = source.split("void Add_Mission_Objective(int id)", 1)[1]
+        self.assertRegex(controller, r"case 1000:\s*\{\s*Commands->Add_Objective\(id, "
+                                     r"OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING,")
+
     def test_m02_boards_the_tank_the_mission_drops(self):
         # Mission02.cpp creates it when the player enters zone 405120.
         route = [(verb, target[0] if target else "") for _, verb, target in

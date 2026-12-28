@@ -3,10 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Dev447 reached [M02](campaign/M02_READINESS.md) at all three host
-steps. All 12 fresh campaign attempts failed there. Compare ordinary
-player control on the road from 400991 through 400501 with the host
-replay of the native PSTV save. Confirm the dam and M03 handoff.
+The host reached [M03](campaign/M03_READINESS.md) unassisted from
+a native [M02 dam save](campaign/M02_READINESS.md). Repeat the full
+M02 approach from a fresh campaign, verify the scientist sequence on
+hardware and investigate the M03 stop at goal 15. Record which paired
+entrance the original zone script sees before 400270 disappears.
 Check [quicksave feedback](DEV447_QUICKSAVE_ROTATION.md), multi-finger
 input and focus changes on handheld. The controlled PSTV failure
 leaves full-card and media removal behavior open.

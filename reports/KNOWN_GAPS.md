@@ -1,5 +1,26 @@
 # Known gaps
 
+## Dev449 · December 28, 2026
+
+The [M02 win on PSTV](campaign/M02_READINESS.md) started just outside
+the final trigger. The fresh campaign still stops in M02. The host win
+from the dam did not reproduce at the two shorter simulation steps.
+Observe the original zone entry before treating 400270 as traversed.
+The [M03 beach test](campaign/M03_READINESS.md) recorded the initial
+empty list filling after the opening conversation. Check the rest
+of the mission and investigate the host stop at goal 15. One
+briefing frame dropped. Subtitles were unavailable and picture and
+sound were not observed.
+
+On PSTV the first dam save took 1.437 seconds on dev448 and 1.232
+seconds on dev449. Saving on the M03 beach took 1.487 seconds.
+Measure player-visible delay and compare the path timings
+at matched simulation points across the two platforms.
+Test rear-touch release, first-frame right-stick input, save recovery
+and lifecycle on handheld. The path record fix addresses one layout
+incompatibility. It cannot establish cross-platform parity for every
+saved object.
+
 ## Dev447 · December 28, 2026
 
 The [Triangle test](campaign/M02_READINESS.md) confirmed the player

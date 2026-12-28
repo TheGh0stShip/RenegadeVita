@@ -1,5 +1,33 @@
 # Live engineering progress
 
+## Dev449 compatibility and dev448 campaign progress · December 28, 2026
+
+Dev448 reached the original [M02 score screen](campaign/M02_READINESS.md)
+on PSTV from a late save and wrote rank 2. The briefing finished with one
+dropped frame. M03 restored control and wrote an autosave. On dev449,
+PSTV loaded both old host and native path records, wrote both slots
+and preserved the first. The host loaded both new saves. The three
+short host replays at the dam retained all fields
+of the two action records. Path timing changed after gameplay on PSTV.
+
+On [M03](campaign/M03_READINESS.md), PSTV restored the beach autosave.
+A native quicksave contained pending primary 1000. EVA then reported
+pending secondary 1001. The host verified both in another saved file.
+All four dev449 PSTV sessions exited cleanly and the original saves
+and configuration matched after testing. The title is idle on dev449.
+
+The [fresh host profiles](campaign/M01_READINESS.md) all won M13 and
+two passed M01. None cleared M02. From the dam save the host reached
+M03 and stopped at goal 15. Check the full approach, handheld controls,
+storage delay, visuals, audio, subtitles and lifecycle before beta.
+
+Dev449 passed 268 focused checks and 1,431 pure host cases before
+packaging. The canonical build reused the dev318 integrated host log.
+Its separate 583 current tests passed. All 828 patches, 711 ARM steps
+and 18 package checksums passed. Vita3K verified installation without
+launch. After adding the M03 checkpoint test, 107 focused checks and
+1,431 pure host cases passed. The public builds remain unchanged.
+
 ## Dev447 quicksave rotation and campaign replay · December 28, 2026
 
 The [M02 controls test](campaign/M02_READINESS.md) recorded an original

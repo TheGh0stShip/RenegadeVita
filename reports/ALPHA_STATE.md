@@ -2,7 +2,13 @@
 
 ## December 28, 2026
 
-Dev447 is the latest internal player build. PSTV preserved the new
+Dev449 is the latest internal player build. It fixes host reloads of
+saved Vita paths. On dev448, a late [M02 checkpoint](campaign/M02_READINESS.md)
+on PSTV led to rank 2, natural M03 briefing completion, player control
+and an autosave. The host separately reached M03 from a dam quicksave.
+Fresh campaign completion and handheld confirmation remain open.
+
+On dev447, PSTV preserved the new
 [M02 quicksave](DEV447_QUICKSAVE_ROTATION.md) across a failed settings
 update and restart. Three unassisted host campaigns completed M13
 and M01, then exhausted retries in M02. A separate [PSTV test](campaign/M02_READINESS.md)

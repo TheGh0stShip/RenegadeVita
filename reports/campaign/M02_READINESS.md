@@ -1,5 +1,177 @@
 # M02 readiness
 
+## Dev449 path actions on PSTV · December 28, 2026
+
+The player build loaded the older completed host save with two 44-byte
+records, then wrote slot A. In a new process, Load Game selected A
+after removal of the host file and wrote B without changing A. Both
+native files carried two 40-byte records with zeroed padding. The action
+IDs, spline flags, mechanism IDs 154213 and 154210 and both vectors
+matched the older host file. Both timing fields differed after gameplay
+on PSTV. They matched exactly between A and B. The short host tests
+below compare the timing fields separately. The live run alone does not
+establish identical path timing on both platforms.
+
+| Session | Frames | Bytes written | Save time | Flush and close |
+| --- | ---: | ---: | ---: | ---: |
+| Older host save to A | 300 | 958,669 | 1,231.586 ms | 1,033.148 ms |
+| Native A to B | 306 | 960,135 | 281.141 ms | 175.353 ms |
+
+The two sessions restored player control, showed 16 rows in EVA
+telemetry with 202 selected, and exited cleanly. Both native saves and
+the two host copies made from them matched the original player, key
+ring and all 18 objective records. Both new host checkpoints passed
+120 frames in fresh processes. The PSTV saves and configurations
+matched their original hashes after cleanup.
+
+## Dev449 path action compatibility · December 28, 2026
+
+The [dam checks](#dev448-dam-saves-on-pstv--december-28-2026) passed
+on PSTV, but the dev448 Linux host rejected the completed A and B saves
+at all three steps before gameplay. The original reader failed inside
+the saved movement action. Both files contained two 40-byte path nodes
+with action 4. The pending save had no path actions. The host expected
+44 bytes because its action enum occupies four bytes instead of one.
+
+The [compatibility header](../../port/platform/renegade_path_action_io.h)
+reads both layouts and writes the existing 40-byte Vita representation
+with zeroed padding. The [staging patch](../../port/patches/wwphys-a39-path-action-save.patch)
+applies only to PathClass. It keeps the original chunk IDs and rejects
+invalid lengths, truncated reads, invalid flags and unknown action IDs.
+The global chunk bounds checks remain enabled.
+
+Dev449 restored all six previously rejected cases. They passed 405116
+and 405117 and died before 400192. Three separate checkpoints at 405116
+from the two native files and the older host file passed 120-frame cold
+loads. A second test saved after 0.3 seconds so the paths were still
+active. All three files retained the two actions, timing, spline flag,
+mechanism IDs and both vectors. Their new copies used 40-byte records.
+The late exit fixture retained one of two actions after simulation
+advanced. All four short replays retained player ID, key ring and
+objective types and statuses and passed 120-frame cold loads. The
+original exit fixture still reached the win at all three host steps.
+
+## Dev448 PSTV handoff to M03 · December 28, 2026
+
+Load Game opened a late M02 host checkpoint just outside zone 400194.
+The [host runs below](#from-the-native-dam-save-into-m03-on-the-host)
+explain how that file was made. PSTV restored 23 objectives and the
+player at (1178.537, 533.183, 18.679) with health 90. One 1.6-second
+forward input and release led to the original win and score screen.
+The game recorded rank 2 for M02 and kept rank 3 for M13.
+
+Cross advanced to the M03 briefing. The movie finished naturally in
+108.728 seconds. Of 1,631 decoded frames, 1,630 were uploaded and one
+was dropped. The subtitle provider reported no subtitles. The original
+CampaignManager handed 20 bytes of state to M03. The level loaded from
+M03.mix with player control and a new 765,634-byte autosave. EVA showed
+zero rows in telemetry. The session covered 199 M02 and 255 M03 gameplay
+frames and ended with a clean Quit.
+
+The M02 rank, new movie unlock and M03 autosave were read back after
+exit. The three changed files were restored and the temporary input
+removed. Both original saves and all three configuration files matched
+their backups. This test covers the ending and transition from a late
+save. It does not establish the full level on PSTV, image quality,
+audible output or handheld operation.
+
+## Dev448 dam saves on PSTV · December 28, 2026
+
+The internal player build loaded two private host checkpoints from the
+same M02 road save. Each checkpoint came from its own unassisted replay.
+A third launch loaded the second PSTV quicksave after the corresponding
+host file had been removed. Each session used Load Game and one released
+Select + Square press. The original player had control at frame zero.
+
+| PSTV process | File written | Bytes | Save time | Flush and close | Gameplay frames |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Primary 203 pending | A | 1,038,643 | 1,436.980 ms | 1,297.069 ms | 220 |
+| Primary 203 accomplished | A | 958,501 | 272.080 ms | 170.086 ms | 323 |
+| Fresh load of completed A | B | 953,692 | 273.442 ms | 167.106 ms | 314 |
+
+The first A and its preference were removed after verification, before
+the second test. The third process left the second A byte-identical.
+The [save comparison](../../docs/DEVELOPMENT.md#comparing-m02-saves-across-the-dam-event)
+matched the player, all 18 objective records by ID, type and status,
+and the key ring in each native copy. EVA logged 16 visible rows. The
+first selected objective was 201 in the pending session and 202 in both
+completed sessions. This verifies saved state, not on-screen text.
+
+All three sessions exited cleanly. Both original saves and all three
+configurations matched their backups after cleanup. The first save
+spent most of its time in flush and close. The measured worker durations
+do not establish a gameplay stall or a typical storage latency.
+
+## From the native dam save into M03 on the host
+
+The dev448 host repeated the 33 ms run from dev447 B. Primary 203 and
+the key check occurred at the same times. The rebuilt host also ran
+the last 21 goals from the completed host save at 16, 33 and 50 ms.
+All three runs passed 405116 and 405117, then died before 400192.
+
+Starting instead from the pending dev448 PSTV quicksave, the pilot
+attempted the last 27 goals without assistance. At 16 ms it completed
+203 and died before 400192. At 33 ms it stopped at the terminal. At
+50 ms the original engine completed 203 at 114.95 seconds. The player
+passed 400192 and reached the scientist sequence. The game posted
+205 pending and 201 accomplished at 534.09 seconds. The pilot checked
+the rooftop key, descended the lift and won at 600.78 seconds.
+
+A second 50 ms run repeated the win and exercised the original score
+screen. [The transition check](../../tools/campaign_pilot/README.md#checking-m02-from-a-dam-save)
+verified rank 3 and the first [M03 beach marker](M03_READINESS.md).
+The full run stopped at M03 goal 15 of 45. These are continuations of
+one saved state. They leave a fresh unassisted campaign open.
+
+A separate 50 ms replay stopped after the lift. The save contained
+23 objectives and keys 1 and 6. It passed 120 frames on cold load.
+Continuing from there reached the ending at 16 and 33 ms and failed
+at 50 ms. For the hardware trial, a separate one-point route stopped
+just outside the end zone. The 16 and 33 ms saves passed cold load.
+The 50 ms attempt died. The 16 ms file reached the original win after
+1.14, 1.19 and 1.25 seconds at the three host steps. No player scripts,
+original campaign routes or save contents were edited.
+
+## Unassisted host runs from native saves · December 28, 2026
+
+The [quicksave rotation test](../DEV447_QUICKSAVE_ROTATION.md) left
+three private M02 saves from successive points in the same simulation.
+The host pilot used copies of all three files with the last 35 goals
+of the original [M02 route](../../tools/campaign_pilot/M02.route),
+starting at 400990. The inputs came from an earlier unassisted host
+checkpoint at 400991, followed by native saves on PSTV. No run in
+this comparison used restarts or assistance.
+
+| Native source | 16 ms | 33 ms | 50 ms |
+| --- | --- | --- | --- |
+| Dev446 A | Died before 400990 | Died before 400990 | Reached 400501 |
+| Dev447 B | Reached 400501 | Reached 400501 | Reached 400501 |
+| Dev447 A after B | Died before 400990 | Reached 400501 | Died before 400992 |
+
+All five saves at 400501 passed 120 frames in separate processes
+without the pilot. Six longer runs from the dev447 pair attempted
+the dam. Five ended in death. At 33 ms from B, the player reached
+400269 at 427.18 seconds. The engine posted objectives 202, 203 and
+217 as pending at 427.21 seconds. The original script sends all three
+together at this zone. The next checkpoint after 401982 reloaded with
+18 objectives and primary 203 pending.
+
+In the longer 33 ms run the pilot reported 400270 absent. Its paired
+zone 400271 can remove it. The log cannot determine which entrance the
+player used. The first terminal attempt exceeded the pilot's time limit.
+After the ordinary retry within that goal, the original game reported
+203 accomplished at 537.32 seconds. The pilot checked key 6 at 546.27
+seconds. A separate checkpoint at this point passed a 120-frame cold
+load. Continuing without the checkpoint stop, the pilot reached 405116
+and 405117, then died before 400192 at 599.27 seconds.
+
+The [dam comparison](../../tools/check_m02_dam.py) follows the original
+saved player reference through the soldier objects. Player 1500000297
+had no keys before the event and held key 6 afterward. The other 17
+objective types and statuses matched. These are two snapshots from
+separate replays of the same starting file. They do not establish a
+complete M02 run or identify a preferred frame rate.
+
 ## Dev447 vehicle exit on PSTV · December 28, 2026
 
 Load Game restored a copy of the native dev446 quicksave described below.

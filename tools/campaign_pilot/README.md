@@ -64,6 +64,37 @@ score transitions, the engine's inventory and vitals checks, player
 control and the first M02 route marker. It leaves the original run's
 result unchanged. Keep the M02 outcome with the handoff result.
 
+## Checking M02 from a dam save
+
+Use a private copy of the pending 203 save taken after goal 8 of the
+35-goal road segment, with 405118 next. The example uses a matching
+native quicksave and both original reference files. The route for the
+next mission must be beside the first one. Keep the generated files
+and output private.
+
+```bash
+routes=$(mktemp -d)
+sed -n '/^goto 405118 /,$p' tools/campaign_pilot/M02.route >"$routes/M02.route"
+cp tools/campaign_pilot/M03.route "$routes/"
+python3 tools/run_campaign_pilot.py M02 --missions 2 --step 50 --restarts 0 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --load-save native-before.sav --route "$routes/M02.route" --seconds 2700
+```
+
+Keep the full result, even on failure. Use the printed log path with
+the profile beside it to test the transition separately.
+
+```bash
+python3 tools/check_m02_dam.py before.sav after.sav \
+  --pending-copy native-before.sav --handoff-log path/to/run.log
+```
+
+The checker matches the starting file byte for byte, follows the dam
+and rooftop objectives, both key checks, lift and win, then checks the
+M02 rank, inventory, vitals and player control through the first M03
+beach marker. It accepts the known disappearance of 400270 without
+counting it as zone entry. A later M03 failure still fails the full run.
+
 ## Checking a checkpoint in a fresh process
 
 To check the first M01 objective without assistance, run the beach
@@ -82,6 +113,18 @@ The separate reload process compares the saved objective, inventory
 and vitals before checking survival. This short route is for host
 checkpoint testing only. The default M01 route still plays from spawn
 to the mission ending.
+
+For M03, use a copy of the initial beach autosave from the M02 handoff.
+Reaching a position on the beach can precede the opening conversation's
+completion. This route waits for primary 1000 to become pending and
+then verifies its saved state in another process.
+
+```bash
+python3 tools/run_campaign_pilot.py M03 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --load-save beach-autosave.sav --route tools/campaign_pilot/checkpoints/M03-beach.route \
+  --step 16 --step 33 --step 50 --restarts 0 --checkpoint-goal 1 --load-frames 600
+```
 
 Use a one-based goal number from the route's `goal_done` log. For example,
 this runs past the M08 prison yard to waypoint 100361 and checks 6,363

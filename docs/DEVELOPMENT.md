@@ -36,6 +36,25 @@ tests. Set `RENEGADE_HOST_CURL_INCLUDE` to its
 `include/x86_64-linux-gnu` directory. The optional prewarm check reads
 the original M00 discovery receipt via `RENEGADE_M00_TYPED_RECEIPT`.
 
+## Comparing M02 saves across the dam event
+
+Work from private copies. Pick two saves of the same player with the
+same objectives, immediately before and after the original event for
+primary 203. Use the optional copy arguments for saves written by a
+second process or device. Repeat either argument for further copies.
+
+```bash
+python3 tools/check_m02_dam.py before.sav after.sav \
+  --pending-copy native-before.sav --completed-copy native-after.sav
+```
+
+The checker follows the saved player reference, checks the full key
+ring and compares each objective ID, type and status. Only 203 should
+change from pending to accomplished and only key 6 should be added.
+It ignores elapsed times and other world state. It never edits a save.
+For the separate rank and level transition check, see the
+[pilot instructions](../tools/campaign_pilot/README.md#checking-m02-from-a-dam-save).
+
 ## Protecting the newest quicksave
 
 On internal dev447 the original game still alternates A and B after

@@ -7,6 +7,86 @@ from tools.test_campaign_and_round_binding import run_cpp
 
 
 class HostSaveTokens(unittest.TestCase):
+    def test_path_action_microchunks_across_arm_and_host(self):
+        path = Path(__file__).resolve().parents[1] / "staging/wwphys/Path.cpp"
+        source = path.read_text("latin1")
+        self.assertIn("RenegadePathAction::Encode(node)", source)
+        self.assertIn("RenegadePathAction::Read(cload, node, ACTION_MECHANISM)", source)
+        self.assertNotIn("LOAD_MICRO_CHUNK (cload, node)", source)
+        run_cpp(r"""
+#include "renegade_path_action_io.h"
+#include <cassert>
+#include <cstring>
+#include <initializer_list>
+struct Vec {
+    float X, Y, Z;
+    void Set(float x, float y, float z) { X=x; Y=y; Z=z; }
+};
+template<class Base> struct Node {
+    enum Action : Base { None, Jump, Leap, Ladder, Mechanism };
+    float time, next_time;
+    bool tighten_spline;
+    Action action_id;
+    uint32_t mechanism_id;
+    Vec dest_pos, pos;
+};
+struct Input {
+    unsigned char data[46]{};
+    unsigned length, available;
+    unsigned Cur_Micro_Chunk_Length() const { return length; }
+    unsigned Read(void *dest, unsigned size) {
+        assert(size <= length);
+        if (size > available) return 0;
+        memcpy(dest, data, size);
+        return size;
+    }
+};
+template<class NodeType> void check() {
+    using namespace RenegadePathAction;
+    for (unsigned size : {40u, 44u}) {
+        for (unsigned action=0; action<=4; ++action) for (unsigned flag : {0u, 1u}) {
+            Input in{};
+            in.length = in.available = size;
+            // Deliberately nonzero legacy padding and distinct vector components.
+            memset(in.data, 0x9a, size);
+            float times[] = {2.5f, 3.75f}, points[] = {1,-2,3,4,-5,6};
+            uint32_t id = 0x80025a65;
+            memcpy(in.data, times, 8);
+            in.data[8] = flag;
+            if (size == 40) in.data[9] = action;
+            else memcpy(in.data + 12, &action, 4);
+            memcpy(in.data + size - 28, &id, 4);
+            memcpy(in.data + size - 24, points, 24);
+            NodeType node{};
+            assert(Read(in,node,4));
+            assert(node.time == 2.5f && node.next_time == 3.75f && node.tighten_spline == bool(flag));
+            assert(unsigned(node.action_id) == action && node.mechanism_id == id);
+            auto encoded = Encode(node);
+            unsigned char expected[40]{};
+            memcpy(expected,in.data,9);
+            expected[9] = action;
+            memcpy(expected+12,in.data+size-28,28);
+            assert(memcmp(&encoded,expected,40) == 0);
+            --in.available;
+            assert(!Read(in,node,4));
+            ++in.available;
+            in.data[8] = 2;
+            assert(!Read(in,node,4));
+            in.data[8] = flag;
+            in.data[size == 40 ? 9 : 13] = 5; // wide value must be checked before narrowing
+            assert(!Read(in,node,4));
+        }
+    }
+    for (unsigned size=0; size<=46; ++size) {
+        Input in{};
+        in.length = in.available = size;
+        NodeType node{};
+        assert(Read(in,node,4) == (size == 40 || size == 44));
+    }
+}
+int main() { check<Node<uint8_t>>(); check<Node<uint32_t>>(); }
+""")
+
     def test_model_checksum_has_a_fixed_width_and_accepts_old_host_saves(self):
         root = Path(__file__).resolve().parents[1] / "staging"
         source = (root / "combat/bullet.cpp").read_text("latin1")

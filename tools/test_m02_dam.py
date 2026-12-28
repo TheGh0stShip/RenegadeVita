@@ -1,0 +1,130 @@
+"""Synthetic native chunks for the M02 dam save comparison."""
+import struct
+import unittest
+
+from tools import check_m02_dam as dam
+from tools.test_tutorial_checkpoints import chunk, micro, objective
+from tools.tutorial_checkpoints import CHUNKID_COMBAT, COMBAT_OBJECTIVES, LEVEL_DATA, LEVEL_INFO
+
+
+def word(tag, value):
+    return micro(tag, struct.pack("<I", value))
+
+
+def soldier(token, player, ring):
+    base = chunk(627001122, chunk(910991407, word(3, player)), True)
+    ref = chunk(627001124, chunk(913991844, word(3, token)), True)
+    parents = base + ref
+    for tag in (207011212, 910991155, 418001841, 910991119, 909991656):
+        parents = chunk(tag, parents, True)
+    fields = chunk(909991657, ring)
+    return chunk(0x4010E, chunk(0x100101, parents + fields, True), True)
+
+
+def save(status, keys, *, player=31, token=22, extra=b"", ring=None, other=0):
+    level = micro(1, b"M02.lsd\0") + word(2, 0) + micro(3, b"A\0\0\0")
+    # A non-player character comes first and has a different key ring.
+    objects = soldier(11, 30, word(15, 64)) + soldier(22, player, word(15, keys) if ring is None else ring)
+    objects = chunk(916991654, chunk(916991653, objects + extra, True), True)
+    star = chunk(916991655, chunk(916991712, chunk(913991844, word(4, token)), True), True)
+    goals = chunk(COMBAT_OBJECTIVES, objective(201, other, 3) + objective(203, status, 1), True)
+    return chunk(LEVEL_INFO, level) + chunk(LEVEL_DATA, chunk(CHUNKID_COMBAT, objects + star + goals, True), True)
+
+
+class DamSaveTests(unittest.TestCase):
+    def test_selects_player_by_reference_and_keeps_other_keys(self):
+        before = dam.inspect(save(0, 2))
+        after = dam.inspect(save(1, 66))
+        self.assertEqual((before.player, before.keys), (31, 2))
+        dam.verify(before, after, [before], [after, after])
+
+    def test_wrong_or_unresolved_player_is_rejected(self):
+        for data in (save(0, 0, token=0), save(0, 0, token=23), save(0, 0, player=0),
+                     save(0, 0, extra=soldier(22, 32, word(15, 0)))):
+            with self.assertRaises(ValueError):
+                dam.inspect(data)
+
+    def test_rejects_invalid_map_keys_and_envelope(self):
+        valid = save(0, 0)
+        for broken in (valid.replace(b"M02.lsd", b"M03.lsd"), valid[:-1],
+                       save(0, 0, ring=b""), save(0, 0, ring=word(15, 0) * 2),
+                       save(0, 0, ring=micro(15, b"\0\0"))):
+            with self.assertRaises(ValueError):
+                dam.inspect(broken)
+
+    def test_only_the_expected_event_and_key_can_change(self):
+        before = dam.inspect(save(0, 2))
+        for data in (save(0, 66), save(1, 2), save(1, 64), save(1, 66, other=1),
+                     save(1, 66, player=32), save(2, 66)):
+            with self.assertRaises(ValueError):
+                dam.verify(before, dam.inspect(data))
+        with self.assertRaises(ValueError):
+            dam.verify(dam.inspect(save(0, 66)), dam.inspect(save(1, 66)))
+
+    def test_every_device_copy_is_checked(self):
+        before = dam.inspect(save(0, 0))
+        after = dam.inspect(save(1, 64))
+        with self.assertRaisesRegex(ValueError, "pending copy"):
+            dam.verify(before, after, [before, after])
+        with self.assertRaisesRegex(ValueError, "completed copy"):
+            dam.verify(before, after, [before], [after, dam.inspect(save(1, 0))])
+
+
+def handoff_log():
+    events = (
+        "objective id=203 type=1 status=0", "objective id=201 type=1 status=0",
+        "goal_target_absent target=400270",
+        "objective id=203 type=1 status=1", "goal_done 6 take-key 1111116 seconds=1.0",
+        "objective id=205 type=1 status=0", "objective id=201 type=1 status=1",
+        "goal_done 21 take-key Level_01_Keycard seconds=1.0",
+        "goal_done 25 ride 23.1 seconds=0.0", "goal_done 26 goto 400194 seconds=1.0",
+        "mission_won goal=27/27 wait  health=24/0",
+    )
+    return "\n".join([
+        "a31.mission_ranks_loaded=true,count=0,error=0", "a31.campaign_checkpoint_present=true",
+        "a31.campaign_resume_archive_admitted=true", "a31.campaign_checkpoint_restored=true",
+        "A4 campaign pilot: begin mission=M02.mix goals=27 class=UNASSISTED",
+        "a31.campaign_pilot_route_loaded=true",
+        *(f"A4 campaign pilot: t={i}.00 pos=0,0,0 {event}" for i, event in enumerate(events)),
+        "a31.campaign_pilot_deaths=0", "a31.campaign_pilot_mission_won=true",
+        "a31.stage=campaign_original_score_movie_level_handoff",
+        "a31.campaign_handoff_original_end_game=true", "a31.campaign_handoff_next_archive=M03.mix",
+        "a31.campaign_handoff_state_saved=true", "a31.campaign_pilot_handed_off=true",
+        "A3.1 original M02.mix pilot runtime: PASS", "a31.mission_ranks_loaded=true,count=1,error=0",
+        "a31.campaign_handoff_state_restored=true", "a31.campaign_handoff_vitals health=100/100 restored=1",
+        "a31.campaign_handoff_inventory_restored=true",
+        "A4 campaign pilot: begin mission=M03.mix goals=45 class=UNASSISTED",
+        "a31.campaign_pilot_route_loaded=true",
+        "A4 campaign pilot: t=12.00 pos=0,0,0 status goal=1/45 at x control=1 cinematic=0 state=0",
+        "A4 campaign pilot: t=13.00 pos=0,0,0 goal_done 1 at -91.5 -98.0 -0.3 seconds=1.0",
+        "A4 campaign pilot: end reason=blocked mission=M03.mix goal=15/45",
+        "a31.campaign_pilot_mission_won=false", "A3.1 original M03.mix pilot runtime: FAIL",
+    ])
+
+
+class DamHandoffTests(unittest.TestCase):
+    ranks = b"RVRANK1\nCOUNT 1\nM02 3\nEND\n"
+
+    def test_checks_entry_even_if_the_next_mission_later_fails(self):
+        self.assertEqual(dam.verify_handoff(handoff_log(), self.ranks), 3)
+
+    def test_rejects_wrong_route_missing_progress_and_invalid_arrival(self):
+        for original, changed in [
+                ("UNASSISTED", "ASSISTED"), ("target=400270", "target=400194"),
+                ("checkpoint_restored=true", "checkpoint_restored=false"),
+                ("203 type=1 status=1", "203 type=1 status=0"), ("201 type=1", "211 type=1"),
+                ("205 type=1", "205 type=2"), ("take-key 1111116", "skip"),
+                ("Level_01_Keycard", "skip"), ("ride 23.1", "ride 32.4"),
+                ("mission_won goal", "restart goal"), ("deaths=0", "deaths=1"),
+                ("next_archive=M03", "next_archive=M04"), ("count=1", "count=2"),
+                ("restored=1", "restored=0"), ("inventory_restored=true", "inventory_restored=false"),
+                ("control=1", "control=0"), ("goal_done 1 at", "goal_begin 1 at")]:
+            with self.subTest(original=original), self.assertRaises(ValueError):
+                dam.verify_handoff(handoff_log().replace(original, changed), self.ranks)
+
+    def test_rejects_bad_rank_duplicate_win_and_undeclared_assistance(self):
+        with self.assertRaises(ValueError):
+            dam.verify_handoff(handoff_log(), self.ranks.replace(b"M02", b"M01"))
+        for line in ("a31.campaign_pilot_mission_won=true", "A4 campaign pilot: t=1.0 pos=x assist heal"):
+            with self.assertRaises(ValueError):
+                dam.verify_handoff(handoff_log().replace("a31.stage=", line + "\na31.stage="), self.ranks)

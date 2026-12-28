@@ -47,6 +47,7 @@
 #include "waypath.h"
 #include "waypoint.h"
 #include "chunkio.h"
+#include "renegade_path_action_io.h"
 #include "persistfactory.h"
 #include "assetmgr.h"
 #include "wwmemlog.h"
@@ -1501,7 +1502,12 @@ PathClass::Save (ChunkSaveClass &csave)
 		//
 		for (int index = 0; index < m_PathActions.Count (); index ++) {
 			PATH_NODE &node = m_PathActions[index];
-			WRITE_MICRO_CHUNK (csave, VARID_PATH_ACTION,	node);
+			if (static_cast<uint32>(node.action_id) > ACTION_MECHANISM) {
+				csave.Report_Error();
+				break;
+			}
+			const auto saved = RenegadePathAction::Encode(node);
+			WRITE_MICRO_CHUNK (csave, VARID_PATH_ACTION, saved);
 		}
 
 	csave.End_Chunk ();
@@ -1588,8 +1594,10 @@ PathClass::Load_Variables (ChunkLoadClass &cload)
 				//	Read the action information from disk and add it to our list
 				//
 				PATH_NODE node;
-				LOAD_MICRO_CHUNK (cload, node);
-				m_PathActions.Add (node);
+				if (!RenegadePathAction::Read(cload, node, ACTION_MECHANISM) ||
+				    !m_PathActions.Add (node)) {
+					cload.Report_Error();
+				}
 			}
 			break;
 		}

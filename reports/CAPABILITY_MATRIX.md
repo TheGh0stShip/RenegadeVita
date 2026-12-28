@@ -4,6 +4,9 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev449 M03](campaign/M03_READINESS.md) restored the dev448 PSTV autosave. A native save confirmed primary 1000 and EVA then selected secondary 1001. All six host checkpoint reloads passed 600 frames. | Verify presentation, play past the beach and check the goal 15 stop. |
+| [Dev449](campaign/M02_READINESS.md) reads the 40-byte and 44-byte movement records. Six native-save replays which previously failed to load now reach gameplay on the host. | Check further recovery through a complete level and verify behavior on handheld. |
+| [Dev448 PSTV](campaign/M02_READINESS.md) confirmed the dam objective, key 6, a fresh quicksave load and M02 completion from a separate late save. The original movie finished and M03 returned control. | Finish the entire mission, check subtitles and observe the movie. Investigate [M03 goal 15](campaign/M03_READINESS.md) on the host. |
 | [Dev447 M02](campaign/M02_READINESS.md) matched Triangle to the original vehicle exit on PSTV. Host tests kept both sides of the action distinct at three simulation steps. | Observe camera and movement on handheld and continue through the approach to the dam. |
 | [Dev447 PSTV](DEV447_QUICKSAVE_ROTATION.md) loaded B after a settings failure and wrote A without changing B. | Verify feedback on handheld, storage exhaustion and interrupted writes. |
 | Three dev447 host profiles cleared M13 and M01 with ordinary restarts and reloaded both ranks. | All 12 M02 attempts failed. Verify [progression to the dam](campaign/M02_READINESS.md) under ordinary controls. |

@@ -1,0 +1,27 @@
+--- a/wwphys/Path.cpp
++++ b/wwphys/Path.cpp
+@@ -48,4 +48,5 @@
+ #include "waypoint.h"
+ #include "chunkio.h"
++#include "renegade_path_action_io.h"
+ #include "persistfactory.h"
+ #include "assetmgr.h"
+@@ -1503,3 +1504,8 @@
+ 			PATH_NODE &node = m_PathActions[index];
+-			WRITE_MICRO_CHUNK (csave, VARID_PATH_ACTION,	node);
++			if (static_cast<uint32>(node.action_id) > ACTION_MECHANISM) {
++				csave.Report_Error();
++				break;
++			}
++			const auto saved = RenegadePathAction::Encode(node);
++			WRITE_MICRO_CHUNK (csave, VARID_PATH_ACTION, saved);
+ 		}
+@@ -1590,4 +1596,6 @@
+ 				PATH_NODE node;
+-				LOAD_MICRO_CHUNK (cload, node);
+-				m_PathActions.Add (node);
++				if (!RenegadePathAction::Read(cload, node, ACTION_MECHANISM) ||
++				    !m_PathActions.Add (node)) {
++					cload.Report_Error();
++				}
+ 			}

@@ -18,10 +18,25 @@ visuals, audio, recovery and lifecycle on an identified player build.
 ## Source inventory
 
 The archived working checkout is based on `29d2058d`. Its later work
-was imported in `7b057636`. All 645 changed CMake, port and tool paths
-from that import match the archived working files by Git blob identity.
-The imported commit changed 892 files, adding 83,664 lines and removing
-3,975. This is a large integration whose behavior requires targeted tests.
+was imported in `7b057636`. The import changed 892 files, adding 83,664
+lines and removing 3,975. A December 28 recheck corrects the earlier
+count of 645 retained source, build and tool files to **648**.
+
+For each file in the archived working inventory, the recheck compared
+the SHA-256 of the corresponding Git blob contents with the recorded
+archive digest. At import, 890 of 891 matched. The sole difference was
+the generated source integration report. All 352 files under `port/`,
+290 under `tools/`, five under `cmake/` and the root `CMakeLists.txt`
+matched. The Git diff for those paths consists of 394 additions, 254
+modifications and two deletions. Deleted files have no archived working
+copy to compare.
+
+Before the dev448 and dev449 work, `4c962938` still contained all 891
+paths. Of these, 827 matched the archive and 64 had changed, including
+48 of the 648 build, port and tool files. The later changes include
+the pilot, runner, M00, M02, M07 and M08 routes, save handling, input
+and targeted tests. Keep those changes. The original import already
+contains Claude's work and later fixes have their own evidence below.
 
 A separate SHA-256 inventory checked 891 archived changed or untracked
 working files against `5c97a86b`. Of those, 867 matched exactly and
@@ -77,6 +92,52 @@ Durations ranged from 187.124 to 221.160 ms, median 215.655 ms.
 Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
+
+## Dev449 save compatibility
+
+The PSTV test loaded two legacy 44-byte path records. The native saves
+used 40 bytes with deterministic padding. The second session restored
+the first save and preserved it while writing the other slot. The host
+then loaded both, wrote new checkpoints and verified both in separate
+processes. The timing fields changed during the initial PSTV session
+and matched between the two native saves.
+
+The pilot exposed a second cross-platform save defect. PSTV loaded its
+completed dam save, while the host rejected it before the first frame.
+The original path action contains an enum with a different width on
+the two platforms. The [targeted change](M02_READINESS.md) reads both
+record sizes, writes the established Vita layout and leaves the engine
+in charge of saved paths. The rebuilt host restored all six failed
+cases. None of those replays made it past 400192.
+
+On the same host, [two of three new profiles](M01_READINESS.md)
+reached M02. The furthest passed the dam and 400192, then stopped
+before 401102. The separate 50 ms continuation from the pending dam
+save repeated the M02 win, rank 3, M03 arrival and goal 15 stop.
+Retain both outcomes. A saved route segment can pass when the longer
+run still fails.
+
+## Dev448 integration checks
+
+The [PSTV player build](M02_READINESS.md) finished M02 from a separate
+late checkpoint. One forward input reached the original score screen.
+The briefing completed and control returned on the M03 beach. The
+test restored the original profile and saves after checking the new
+rank, movie unlock and autosave. No pilot ran on this player build.
+
+Claude's pilot now provides a reproducible [dam to M03 check](../../tools/campaign_pilot/README.md#checking-m02-from-a-dam-save).
+The starting point matters. Three host runs from the completed dam
+checkpoint died before 400192. With the pending save rewritten by
+PSTV, one of three host steps finished the rest of M02 unassisted.
+Repeating that step through the score screen wrote rank 3 and reached
+M03. The pilot then stopped at goal 15 of 45. The new check reports
+the transition independently. The two-mission run remains a failure.
+
+The original [M02 route](../../tools/campaign_pilot/M02.route) and game
+scripts are unchanged. The pilot remains a developer tool. The player
+build fixes duplicate camera toggles and lost right-stick input across
+menu changes. Four of five new simulated cases failed before the fixes.
+All 19 cases now pass. The PSTV save tests cannot verify handheld touch.
 
 ## Dev447 integration checks
 

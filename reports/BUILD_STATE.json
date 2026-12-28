@@ -1,4 +1,898 @@
 {
+  "dev449_20261228": {
+    "candidate": "A3.5-dev449",
+    "status": "Internal alpha. No public release, continuous campaign or handheld acceptance.",
+    "claude_inventory": {
+      "commit": "7b057636fea436af3c9a1cb23f39f712dc004362",
+      "files": 891,
+      "matching_import_blobs": 890,
+      "sole_difference": "reports/SOURCE_INTEGRATION_REPORT.json",
+      "matching_source_build_and_tool_files": 648,
+      "other_check": "4c96293816f8c0219fe8db4039e4f31f328072c3",
+      "present": 891,
+      "matching_other_check": 827,
+      "matching_source_build_and_tool_files_at_other_check": 600
+    },
+    "package": {
+      "vpk_sha256": "cbd470b37154b47ed6f20e298ad8a3c9d5d1f16651da98755c1cf39aff7e825f",
+      "elf_sha256": "72986000c7fbb7c3e997c1e90b66649e82e20d4a05e3b1cdf4d4840209921b8c",
+      "self_sha256": "ea46245c4512dad86b75d61a9ddf28ea0e3451c28b5539f42f4ccfadc1df3909",
+      "host_sha256": "fd50b1b565f3b039c3c4e86aba56967677d366f11e0a35ae215b1b9a4301a7bd",
+      "vita3k": "Installed SELF matched. Emulator not launched.",
+      "development_checkpoints": false,
+      "retail_assets": false,
+      "entries": 7,
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 828,
+      "ordered_patch_digest": "290e81eea15d2c96cf1463fc08791e0cdfbd4d0245f8142c187d6a0f829c899d",
+      "factories": 1637,
+      "owner_initializers": 38,
+      "integrated_host_log_reused": "dev318",
+      "separate_current_tests": 583,
+      "focused_prebuild": 268,
+      "pure_host_modules": 190,
+      "pure_host_cases": 1431,
+      "focused_after_beach_test": 107,
+      "pure_host_cases_after_beach_test": 1431
+    },
+    "path_compatibility": {
+      "records": "VARID_PATH_ACTION in PathClass. Read 40 or 44 bytes, write 40 with zeroed padding.",
+      "old_host_failures": 6,
+      "host_loads_now_restored": 6,
+      "full_replay": "All six restored, reached 405117 then died before 400192.",
+      "replays": {
+        "completed": [
+          {
+            "step_ms": 16,
+            "old_failure_log_sha256": "91f3bbd4305440970d35c8feb3008e83eb8577c25626e04fbc19656f2f4e065d",
+            "new_restored_log_sha256": "8584dacda353a201e1f65a6362d2676a77f7905f32386ac6f3f5936db6881091"
+          },
+          {
+            "step_ms": 33,
+            "old_failure_log_sha256": "787dc205c5b66a080b6429b5cc9d04066a48c2904aeef4f822337983cd315e37",
+            "new_restored_log_sha256": "7524f5e5601aaf52f85bef73692e3363e7167b89bad0c1bbf2a5449be9392a62"
+          },
+          {
+            "step_ms": 50,
+            "old_failure_log_sha256": "2ced20f9e2b3faebad66b44ff78570716a377b605c306eb51502595be68864bc",
+            "new_restored_log_sha256": "324778ac781a61296f1e6c856ff88fe473ace5358ef26c504c6bbc2e84c11aa6"
+          }
+        ],
+        "cold": [
+          {
+            "step_ms": 16,
+            "old_failure_log_sha256": "e09bed31da3dd5c04d7e3a0b50dbfeeb5c3d7228cd8a25c4da10ecf7b0029b87",
+            "new_restored_log_sha256": "9dd1c5ed48ab89138ffeca11844f3d54e82359f69c9ea2671209eccf85ff7d81"
+          },
+          {
+            "step_ms": 33,
+            "old_failure_log_sha256": "1025c38cbe8585cd307622f077921272279d8a3ae7aa68ea6dbee3149536b4e2",
+            "new_restored_log_sha256": "626920e74c05569ecb46c2dc41e1323b05e6cf52c9aa72d6a8a818c021d88679"
+          },
+          {
+            "step_ms": 50,
+            "old_failure_log_sha256": "cda795751633deded1e606ebe82430b3fdd792dcd0045df09a6d46b17cab2aff",
+            "new_restored_log_sha256": "465f7e0aab2eb288c71c7ce1a15ae7cdb3a34d0e5c66b50d3f94c6f0823212b7"
+          }
+        ],
+        "recheck_exit": [
+          {
+            "step_ms": 16,
+            "log_sha256": "4b43518c19772cad707a9c06f358df8d759bc04dc0d8ccbcc04dcbdd1151b614",
+            "win_seconds": 1.14
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "17446d64a5bf83abc4439e78a8dd3672f33740458ae117d0d1ba208bb802cff6",
+            "win_seconds": 1.19
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "0476f749ec6d7a3e0b0fde6c08e55839807b892d171b19760131d6ef6e7fe172",
+            "win_seconds": 1.25
+          }
+        ],
+        "checkpoint_405116": {
+          "completed": {
+            "log_sha256": "bc06ee9d6d63a8e58f97fb38ef97dcebae581f3760a68a3818f59540ad3947f9",
+            "saved_sha256": "45c892e563c842c6f8594aae655d85e22102d0a4c14fc751569a8e485177f70c",
+            "reload_sha256": "56ece00a624025a1629fcdf923368634e51a7ec2c68b51f6ded8af3283a6a6bf"
+          },
+          "cold": {
+            "log_sha256": "eddc4bcd8925bb4bbfa29416acd4ca8820a8ea20cf8f469cfc081e6cc008f25c",
+            "saved_sha256": "02a5812176917eef66c0bc090cc578ff87ee2f354afda567d7b0e4e19ad7c064",
+            "reload_sha256": "728c1d1b791f39842e66361c8639fdd9da5fca25fabe97922f0cec747abb326e"
+          },
+          "legacy": {
+            "log_sha256": "fcb466a6fff2ace09d8fa2ac426ab57ac8fbfee94745d1d352d9c10e68e71510",
+            "saved_sha256": "dff6f3d79bd89f7257052b8d38cc5a15a34ca037ae1b45af7c84cece28f5bfed",
+            "reload_sha256": "3b98099a3b0411a3194b9167501f09cd9139f4ec151d5e999af3a66cfe903df6"
+          }
+        }
+      },
+      "short_checkpoints_120_frames": {
+        "legacy": {
+          "source_sha256": "f8cfd60a38942a8ec45dcad2d4bdf19e7b56c81e6cc53a8100a60e108234d76d",
+          "saved_sha256": "01f15efeae50a124a0fe6d3c67f5a173656cd57e46de1a61920561f174bc9ac6",
+          "log_sha256": "c2693fd7b6cd17f2ec284f490ba9b3ffd903285c00551a0625be799b887d125f",
+          "reload_sha256": "bdcaef3e4aaff57512aa98db5614bf80933c4ddc51545a0ec05ff034e1e5b0bd",
+          "prior_widths": [44, 44],
+          "new_widths": [40, 40],
+          "exact_semantic_matches": 2,
+          "player_keys_objectives_equal": true
+        },
+        "completed": {
+          "source_sha256": "e258e1236064a8e12af405a38ef914fae253cf552b9b373e868a5a861943dda5",
+          "saved_sha256": "e9f63da6605acc25ec42093929c6f4ec7abcac970a0d0bbda3a0980b3d69c886",
+          "log_sha256": "4f7cfdd8e588db083dea1a6f6f41865afaf96101eb39d01b8010a4a50b30829a",
+          "reload_sha256": "e99ec8500cae8357830d87b1b437fcec6a884f91f8ad7a98818489b76c649840",
+          "prior_widths": [40, 40],
+          "new_widths": [40, 40],
+          "exact_semantic_matches": 2,
+          "player_keys_objectives_equal": true
+        },
+        "cold": {
+          "source_sha256": "6c9062fdfdbf53738f8b97a7ecb6ef857dc6dfaeef4e6c09c5a8e1986166d7b6",
+          "saved_sha256": "ff46d05827948415ee6fcba4693000d87a7a867441067b491b1b013ff318a66c",
+          "log_sha256": "425ba31f76b04c957418ad2ca0d5be451efd6bba6949671e9186ca58b484e0e7",
+          "reload_sha256": "7c2fcc435eb8fcf1a73d96b2562f8685932352d2721182af272436845d44ae20",
+          "prior_widths": [40, 40],
+          "new_widths": [40, 40],
+          "exact_semantic_matches": 2,
+          "player_keys_objectives_equal": true
+        },
+        "exit": {
+          "source_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+          "saved_sha256": "4cff74f54884ae42a7f2542a176e4442578c976ff3b296168dfe2990f7816fc5",
+          "log_sha256": "9bcda8dfb1f531fea49f97631e87103bb26c23d38a8e229a924e07865fea0eb0",
+          "reload_sha256": "970908faba5890ed69eec013d95b4864642c09bd1d72fc659340339453ccd249",
+          "prior_widths": [44, 44],
+          "new_widths": [40],
+          "exact_semantic_matches": 1,
+          "player_keys_objectives_equal": true
+        }
+      }
+    },
+    "pstv_m02": {
+      "receipt_sha256": "67b749acb3caae8c8cd04d0e1d68c7ae4d9df32b71a901204eb08bbc350c9917",
+      "sessions": {
+        "completed": {
+          "input_sha256": "f8cfd60a38942a8ec45dcad2d4bdf19e7b56c81e6cc53a8100a60e108234d76d",
+          "slot": "A",
+          "bytes": 958669,
+          "elapsed_us": 1231586,
+          "flush_close_us": 1033148,
+          "quicksave_sha256": "c8bb2a63a2cf9a628249adfb304029e02d52d53693d1fc51b4e945fbd23ad7d3",
+          "frames": 300,
+          "eva_selected": 202,
+          "session_sha256": "7bfdb06d959cb655b413f9e43c34e5d25d7d9f33e7e29b31ce3c40cc746b272b",
+          "receipt_sha256": "d821c26839e4a78340f2ea61548b5c51447ae3ef340ecc1971249fca0e34f8e5"
+        },
+        "cold": {
+          "input_sha256": "c8bb2a63a2cf9a628249adfb304029e02d52d53693d1fc51b4e945fbd23ad7d3",
+          "slot": "B",
+          "bytes": 960135,
+          "elapsed_us": 281141,
+          "flush_close_us": 175353,
+          "quicksave_sha256": "5a7ebc4c475eccd72c8efc0f84e764bbf377b2884578e863fb7778f704d64071",
+          "frames": 306,
+          "eva_selected": 202,
+          "session_sha256": "7673fc4132322dae5948cc4faea42b1bece4705bb1b4861c2c1fbb4a03717818",
+          "receipt_sha256": "2e834f7bde5bc58cfa0d4558e97f0b101b8c74d133ccbc9575f319b8d5d54029"
+        }
+      },
+      "checked_paths": {
+        "A": {
+          "path_count": 2,
+          "path_width": 40,
+          "padding_zero": true,
+          "action_flag_mechanism_vectors_match": true,
+          "time_pairs": [
+            [0.7537699341773987, 0.7574176788330078],
+            [0.7652456164360046, 0.8287253379821777]
+          ],
+          "host_run_sha256": "eaed7e7d375a14dd245767e54b2dfe5014152000f142e906ba4908fca08319dc",
+          "host_reload_sha256": "76f3adf1b1a062e51a06b1003f95688d7672c8798974eb36745cba290357d68b",
+          "host_checkpoint_sha256": "2c9c86ce75157f9aaffa9a73a8be58921c446c20c26a96e99606b0719f58458a"
+        },
+        "B": {
+          "path_count": 2,
+          "path_width": 40,
+          "padding_zero": true,
+          "action_flag_mechanism_vectors_match": true,
+          "time_pairs": [
+            [0.7537699341773987, 0.7574176788330078],
+            [0.7652456164360046, 0.8287253379821777]
+          ],
+          "host_run_sha256": "fd6d1b7d96297265636244f7c7f787b5001a8c60bb0fa336bb861df72b3650ee",
+          "host_reload_sha256": "102ba363f2e01e3ed43b5b5c2ea4521c68529d63879ebf50456cc2fda31526d8",
+          "host_checkpoint_sha256": "5aa69bd876aa3165f061bfff664d3d001b7ec530f34d5c2e294f6ca7489616ad"
+        },
+        "legacy_time_pairs": [
+          [0.765645444393158, 0.7693504691123962],
+          [0.7773013710975647, 0.8417781591415405]
+        ]
+      },
+      "both_clean": true,
+      "verified_restoration": true,
+      "timing": "Both time fields varied from the original host save after gameplay. A and B match one another."
+    },
+    "fresh_host_profiles": {
+      "assistance": false,
+      "allowed_restarts_per_mission": 3,
+      "runs": [
+        {
+          "step_ms": 16,
+          "log_sha256": "50c6eccfa0d757f3de02ae6fb1c1b39fa80bc8cbd18f6199e483ffc8c1d0a365",
+          "attempts": {
+            "M13": [
+              ["mission_won", 21]
+            ],
+            "M01": [
+              ["restart", 1],
+              ["restart", 1],
+              ["restart", 1],
+              ["mission_won", 6]
+            ],
+            "M02": [
+              ["restart", 17],
+              ["restart", 14],
+              ["restart", 17],
+              ["star_killed", 17]
+            ]
+          },
+          "persisted_ranks": {
+            "M13": "4",
+            "M01": "3"
+          },
+          "end_mission": "M02",
+          "end_reason": "star_killed",
+          "last_goal": 17
+        },
+        {
+          "step_ms": 33,
+          "log_sha256": "8e446ef52585f2bc47d4d55c5dc764033b1c8a343a6b36fe88fca86726878360",
+          "attempts": {
+            "M13": [
+              ["mission_won", 21]
+            ],
+            "M01": [
+              ["restart", 1],
+              ["restart", 1],
+              ["restart", 1],
+              ["star_killed", 1]
+            ]
+          },
+          "persisted_ranks": {
+            "M13": "4"
+          },
+          "end_mission": "M01",
+          "end_reason": "star_killed",
+          "last_goal": 1
+        },
+        {
+          "step_ms": 50,
+          "log_sha256": "dc32ef10c2ebbb93ed92d2179824d7b63890c45325af44ac9d52d6b7d124f5e5",
+          "attempts": {
+            "M13": [
+              ["mission_won", 21]
+            ],
+            "M01": [
+              ["restart", 1],
+              ["mission_won", 6]
+            ],
+            "M02": [
+              ["restart", 14],
+              ["restart", 36],
+              ["restart", 17],
+              ["star_killed", 12]
+            ]
+          },
+          "persisted_ranks": {
+            "M13": "4",
+            "M01": "2"
+          },
+          "end_mission": "M02",
+          "end_reason": "star_killed",
+          "last_goal": 12
+        }
+      ]
+    },
+    "host_m03": {
+      "source": "Dev448 PSTV M03 autosave",
+      "source_sha256": "f5332e17c51d3967afd6543668b0dc5830bd3cc65935d090d3110f111737b7c7",
+      "frames_per_cold_load": 600,
+      "results": {
+        "beach": [
+          {
+            "step_ms": 16,
+            "goal_seconds": 14.5,
+            "objective_count": 0,
+            "save_sha256": "344585242ffb344b6f2e5a49162ad54ba29c92a68c98e0d0aa3b84d7550cc6d6",
+            "run_log_sha256": "43a47f7b7dff389746b29b4be59a301e4ddec4e9a358bd8222ddaa463d997862",
+            "cold_log_sha256": "dc715dc0dd78158bdcb5b9c16cb0839a09249bb253f9dc6b0ef00cb5e2670f9c"
+          },
+          {
+            "step_ms": 33,
+            "goal_seconds": 30.29,
+            "objective_count": 1,
+            "save_sha256": "f54e02e65942473915ef60f1ea77f7a9b94dad83d76a54b3dc1bca5dc799dea8",
+            "run_log_sha256": "38e36705331cbfb937938b40dbe8cc8e715c90a8df8777deee1009918f73e9d2",
+            "cold_log_sha256": "cbb5163577b4aa8f6e16e1a193ea3317a1583f1c71d89b351f92437ad6d407a0"
+          },
+          {
+            "step_ms": 50,
+            "goal_seconds": 19.2,
+            "objective_count": 0,
+            "save_sha256": "a9f422cd38befc9ea441bd32cc8f586e54413eca69e31211484e90f500bf736e",
+            "run_log_sha256": "fb6b0d2486b1ea1a3329922d16de8095cf3d07423e94a1111bb6fb5ef15935e6",
+            "cold_log_sha256": "cdc859c4aea30a492c1de6a60819e5ba204c2618ad3bf4e797f1ffe7ede8cf23"
+          }
+        ],
+        "first-objective": [
+          {
+            "step_ms": 16,
+            "goal_seconds": 22.37,
+            "objective_count": 1,
+            "save_sha256": "f896e6516e5d5500d380eca4298ac870eaa46a9f304aa0c13427023966c0656a",
+            "run_log_sha256": "b8c1192fee6710deac29522088d1099731b008d66491b93f3a24df6893a757e0",
+            "cold_log_sha256": "6189d883e54bcf4ffb4838c17c87953476136a1312b381b771424f017dcf26f3"
+          },
+          {
+            "step_ms": 33,
+            "goal_seconds": 22.44,
+            "objective_count": 1,
+            "save_sha256": "6c90e28f5b73ebfa074a028007b2d3d0efd661b471731353a1e4452b166a7a78",
+            "run_log_sha256": "ea0745150877acab70949ce38bf10e42d8334f5ff3df2a580b93edcfb55a9750",
+            "cold_log_sha256": "1d64c583f17b0eb399663e38800a35f0c78d8d74fb79a92cde8a272239345214"
+          },
+          {
+            "step_ms": 50,
+            "goal_seconds": 22.55,
+            "objective_count": 1,
+            "save_sha256": "588538881414802ba85ad9396ae97acbc893513c31116c55c1427a9c436547b5",
+            "run_log_sha256": "f81578db5096c649be37502a4351bfaaae99b4f8584697df59d40a0a8db5c755",
+            "cold_log_sha256": "f9b9254ee257d8a88d1751544e3057ceff9d7538b6daee98d9a71ede5ba87068"
+          }
+        ],
+        "handoff": {
+          "pilot_assistance": false,
+          "step_ms": 50,
+          "log_sha256": "2ddd9b011bbde9f9181c84fb176fb8ac67f66f246e359d33ab88566ed5c536ef",
+          "m02_rank": 3,
+          "m03_control_first_marker": true,
+          "m03_result": "blocked at 15 of 45"
+        }
+      }
+    },
+    "remaining": [
+      "Unassisted fresh campaign through M02 and M03",
+      "Handheld controls, image, sound, storage and lifecycle",
+      "Subtitles and sustained performance",
+      "Complete campaign and parity gates"
+    ],
+    "pstv_m03": {
+      "beach": {
+        "events_sha256": "b6ebdb27645bcb686c1d01d11568d4c801471e76857eb0da88d97a5dde010f6c",
+        "log_sha256": "d7e6c94a2c950d71a0dd5ee476af4f8ea1781587376e71871b3ff1383d17df8d",
+        "frames": 1278,
+        "counts": [
+          [
+            0,
+            0,
+            "none"
+          ],
+          [
+            844,
+            1,
+            "M03CON012"
+          ],
+          [
+            1153,
+            2,
+            "none"
+          ]
+        ],
+        "selection": [
+          2,
+          1001,
+          2,
+          0
+        ],
+        "clean": true,
+        "neutral_wall_seconds_after_ready": 29.82,
+        "restoration_event": "restored"
+      },
+      "beach-save": {
+        "events_sha256": "8fa377b6c84c7975aa468601e85fcb8e8111a3581e94d25c79c810db9ad38209",
+        "log_sha256": "5a9eecab7c7985444317973e05404abc1dbffdc358d935bd4c6998880eb4aa47",
+        "frames": 1139,
+        "counts": [
+          [
+            0,
+            0,
+            "none"
+          ],
+          [
+            855,
+            1,
+            "M03CON012"
+          ],
+          [
+            1128,
+            2,
+            "none"
+          ]
+        ],
+        "selection": [
+          2,
+          1001,
+          2,
+          0
+        ],
+        "clean": true,
+        "restoration_event": "restored",
+        "native_save": {
+          "sha256": "d244ecf6108730d40c8d4a48355934677162f6556584e6cbb7cc6623b8f6e584",
+          "bytes": 822853,
+          "objectives": [
+            [1000, 1, 0]
+          ]
+        }
+      },
+      "beach_receipt_sha256": "b993d88745ddb731f53286696a6dd3ef4ed493010c4c1c045432c2e31fce6252",
+      "beach-save_receipt_sha256": "2b0e4b1ff5ab2f2d3361893c0ba463c3243b4b99af7009a685541192831fbdff",
+      "host_second_objective": {
+        "log_sha256": "90a5f2a47a0a38b519c678d41a4b11dcd616dafda905597dc395d0fad635accd",
+        "checkpoint_sha256": "ebf66af396cbacace75233e0cf3462cc38268b7539f89022dcfb9acbdf2218c0",
+        "reload_sha256": "6f63c020d0fd4a84b45b4c036086de6035799c58279df4913d05dfc2a5594bd8",
+        "step_ms": 33,
+        "secondary_pending_seconds": 2.61,
+        "cold_frames": 600
+      },
+      "restored_original_saves": 2,
+      "restored_original_configurations": 3,
+      "idle": true,
+      "visual_or_audio_acceptance": false
+    }
+  },
+  "dev448_20261228": {
+    "candidate": "A3.5-dev448",
+    "status": "Internal alpha. No new release or handheld acceptance.",
+    "package": {
+      "vpk_sha256": "0c82552b6bb130c13135820dd0983c8ed917c236b0c7ba0e3d8040def628f6c7",
+      "elf_sha256": "cca80a5e88d77a9dbb7f2dcba682342cb085fd379abb9357c38ec9ae0cba3196",
+      "self_sha256": "56ff2c5e7cc4f5e65e76b02765009ffcf4fc94b9e172075436b878eb144e0728",
+      "pilot": false,
+      "vita3k": "installed, SELF hash verified, no launch",
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 827,
+      "integrated_host_log_reused": "dev318",
+      "separate_current_tests": 583,
+      "checks_before_dam_checker": 237,
+      "pure_host_cases_before_dam_checker": 1423
+    },
+    "controller": {
+      "simulated_cases": 19,
+      "new_cases": 5,
+      "failed_before": [
+        "rear_gap",
+        "rear_focus",
+        "handover_reverse",
+        "handover_push"
+      ],
+      "passed_after": 19,
+      "hardware_touch_verified": false
+    },
+    "dam_pstv": {
+      "receipt_sha256": "bbbcf06973ccd13747038adcbd5510da2032cd89db67e04eb3bea4dba7e0d09b",
+      "player": 1500000297,
+      "objectives": 18,
+      "eva_rows": 16,
+      "change": "Only primary 203 and key 6 changed between the two reference files. All three native saves matched their respective reference fields.",
+      "verified_clean_exits": 3,
+      "restored_original_saves": 2,
+      "restored_configurations": 3,
+      "sessions": {
+        "pending": {
+          "input_sha256": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+          "slot": "A",
+          "bytes": 1038643,
+          "elapsed_us": 1436980,
+          "flush_close_us": 1297069,
+          "quicksave_sha256": "0f333c9d70972a651e8b85deeca90b3ba15220e4879d0606d56021924bdb8773",
+          "frames": 220,
+          "eva_selected": 201,
+          "session_sha256": "916b60dbcd9e2304fe4d5aeaa5e08353b06e17852d82e2a7ccbcdce10303586d",
+          "receipt_sha256": "a123ef203da344347052cce5a4f1550ca5afa00adcedef559d132724517fe052"
+        },
+        "completed": {
+          "input_sha256": "f8cfd60a38942a8ec45dcad2d4bdf19e7b56c81e6cc53a8100a60e108234d76d",
+          "slot": "A",
+          "bytes": 958501,
+          "elapsed_us": 272080,
+          "flush_close_us": 170086,
+          "quicksave_sha256": "e258e1236064a8e12af405a38ef914fae253cf552b9b373e868a5a861943dda5",
+          "frames": 323,
+          "eva_selected": 202,
+          "session_sha256": "36763569d0163f522eaf96a8a31cbc2324031e36a2413220d6dc97a4070fb37a",
+          "receipt_sha256": "c6b67f0bee68226fbfee20ed8fe604952b85052b7c90bb3861090aa6a31100f2"
+        },
+        "cold": {
+          "input_sha256": "e258e1236064a8e12af405a38ef914fae253cf552b9b373e868a5a861943dda5",
+          "slot": "B",
+          "bytes": 953692,
+          "elapsed_us": 273442,
+          "flush_close_us": 167106,
+          "quicksave_sha256": "6c9062fdfdbf53738f8b97a7ecb6ef857dc6dfaeef4e6c09c5a8e1986166d7b6",
+          "frames": 314,
+          "eva_selected": 202,
+          "session_sha256": "bbfd63ca23e7ab5f35b247adca4e81e96e993354c8f663112c8762c977ba5d45",
+          "receipt_sha256": "9e352388b9a10c04fb4851b7fedef11cd5fd58e0b488d3f526a47b134dcedafb"
+        }
+      }
+    },
+    "late_m02_pstv": {
+      "receipt_sha256": "f468931dd6e56b01b7cd9dcf2c3f6496f595c5ba6ab6c22468b385e8544ed19e",
+      "session_sha256": "1d717a26fd98a4f7515221bed129c19fe7d3ba043aec7f83d455af0d15b05692",
+      "checkpoint_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+      "m02_frames": 199,
+      "forward_ms": 1600,
+      "rank": 2,
+      "rank_sha256": "ec9d41364a7d9e9bbb05c01914366bb4241403c993c277ff6d6bedf53844905c",
+      "movie": "R_L03.bik",
+      "natural_end_ms": 108728,
+      "decoded": 1631,
+      "uploaded": 1630,
+      "dropped": 1,
+      "restored_campaign_bytes": 20,
+      "m03_control": true,
+      "m03_frames": 255,
+      "m03_initial_objectives": 0,
+      "m03_autosave_sha256": "f5332e17c51d3967afd6543668b0dc5830bd3cc65935d090d3110f111737b7c7",
+      "clean_exit": true,
+      "restored_files": 3,
+      "events_sha256": "4d8a83c4987d76a340d9e21a82694025f5a4a730a6d160f6001eca0f277087a1",
+      "source": "Separate host checkpoint just outside final zone, unassisted segments via lift and end approach",
+      "subtitles": "unavailable",
+      "visual_audio_acceptance": false,
+      "originals_verified_after_restore": true
+    },
+    "dam_comparison": {
+      "host_sha256": "5914511a902fd0f07c412c497797b9c08e9112502eee1f9f17e8d7416afb66a2",
+      "route": "Last 35 goals of M02, 400990 onward",
+      "pilot_assistance": false,
+      "restarts": 0,
+      "seed1": "Dev446 native A",
+      "seed2": "Dev447 native B",
+      "seed3": "Dev447 native A after B",
+      "checkpoint_cold_frames": 120,
+      "absent_target_400270": "No independent entry evidence",
+      "runs": {
+        "seed1": [
+          {
+            "step_ms": 16,
+            "ending": "star_killed",
+            "goal": 1,
+            "log_sha256": "b4ee7ccb266fba0193ab366bd21f48f611011c7910aa9168a13214e879f7b424"
+          },
+          {
+            "step_ms": 33,
+            "ending": "star_killed",
+            "goal": 1,
+            "log_sha256": "021a6fed54ad8bf43df02bd12ec267800ea001f851c111efded4a50f6196190e"
+          },
+          {
+            "step_ms": 50,
+            "ending": "checkpoint",
+            "goal": 5,
+            "log_sha256": "e389c45f2a75c7fcf541780f7fb7e8e8bd119228cfe8e66cd4995031597a49b8",
+            "save_sha256": "c8ff479974851bf1dd29db1fa62d2ba9847d92549c9677e5df317bada277ea53",
+            "reload_sha256": "fdca5483357e9b1385f3c699a44e966765392cb46a2523a23866f4eaf520d36d",
+            "objectives": 13,
+            "player": 1500000297,
+            "keys": 0
+          }
+        ],
+        "seed2": [
+          {
+            "step_ms": 16,
+            "ending": "checkpoint",
+            "goal": 5,
+            "log_sha256": "cb29eadce847adff4e6a488270673b88975320981b4b5ebf884dcd755937b1fa",
+            "save_sha256": "3256db9a65e5e62a0b31f8812a4721d9e14b91736201f22c55d8dc46691e2585",
+            "reload_sha256": "0bf3d129174f6896e49889ca34b0257f9e12b12d2c135fec387ecb18ce4ee87e",
+            "objectives": 13,
+            "player": 1500000297,
+            "keys": 0
+          },
+          {
+            "step_ms": 33,
+            "ending": "checkpoint",
+            "goal": 5,
+            "log_sha256": "05c0114f6123b8fa561ce24d6a8ac9763a7e3201092433980830556cf9c8366b",
+            "save_sha256": "cf78f1ccca582ed718bfffd6ee7f19b4112fc7bdc0351ed8a95895d2839b569b",
+            "reload_sha256": "64453a5272985beb99396821d7d5eb6ccdabaaf3628e7bb19a0e09a43e2423bd",
+            "objectives": 13,
+            "player": 1500000297,
+            "keys": 0
+          },
+          {
+            "step_ms": 50,
+            "ending": "checkpoint",
+            "goal": 5,
+            "log_sha256": "2b9af2756be486da0c5c1f5bb6ee903423463e84a06784f0f19bb4398655d853",
+            "save_sha256": "dcec0cabece0639a935ddde618a8cf6689e7fcedef4328e44f310a1a3832ca9c",
+            "reload_sha256": "4bbf7595c8e8502a5bcb0ec365c6e6050c08149bb1e935d4dd7489967c2397a2",
+            "objectives": 13,
+            "player": 1500000297,
+            "keys": 0
+          }
+        ],
+        "seed3": [
+          {
+            "step_ms": 16,
+            "ending": "star_killed",
+            "goal": 1,
+            "log_sha256": "bb44aae02f7ea65717c79987b9fc5c75e01d6f1f6549ff62f3a06387fbd9f887"
+          },
+          {
+            "step_ms": 33,
+            "ending": "checkpoint",
+            "goal": 5,
+            "log_sha256": "1c02dc2f5d7ecc1aecda461f58007c9ad4c5fdbd3446a6a9e8fbbbeeea90edd6",
+            "save_sha256": "9e44e6d3802eb20449de334edbce7892246964a248452a5d610ae95727321851",
+            "reload_sha256": "2d82a8bf5912077b82eb8cc1dec9b9450b416106cd8f5e07cb6aa097870caecb",
+            "objectives": 13,
+            "player": 1500000297,
+            "keys": 0
+          },
+          {
+            "step_ms": 50,
+            "ending": "star_killed",
+            "goal": 3,
+            "log_sha256": "d4562bf8fba025b3f2f9df7cf734810065913180448103aa8061f67e544d8d58"
+          }
+        ],
+        "dam2": [
+          {
+            "step_ms": 16,
+            "ending": "star_killed",
+            "goal": 6,
+            "log_sha256": "b842bedb3630fea07523d75fdf874311f61f0e9f9d2b241fa88faed2c14232b2"
+          },
+          {
+            "step_ms": 33,
+            "ending": "checkpoint",
+            "goal": 8,
+            "log_sha256": "7d986253b20183e239e228938da87c2cc407a27d69b4ae95c3be70e5c03b5b87",
+            "save_sha256": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+            "reload_sha256": "54660062ec684310e20bd2cd650d192bc65b18f81fd62d9cec2083cffe4bdeb8",
+            "objectives": 18,
+            "player": 1500000297,
+            "keys": 0
+          },
+          {
+            "step_ms": 50,
+            "ending": "star_killed",
+            "goal": 6,
+            "log_sha256": "0601c982df03ad9519c52102af4fff7ac5937442c9b3e10bc2394465403337f4"
+          }
+        ],
+        "dam3": [
+          {
+            "step_ms": 16,
+            "ending": "star_killed",
+            "goal": 1,
+            "log_sha256": "e164bd807315dcabc17b39e912250a5935c750da7a5f3db54b2dc8844425b0f9"
+          },
+          {
+            "step_ms": 33,
+            "ending": "star_killed",
+            "goal": 6,
+            "log_sha256": "2e4a984d02db3c35440f44a67bf970ca96170007b71b06738963c35d6fb37f8a"
+          },
+          {
+            "step_ms": 50,
+            "ending": "star_killed",
+            "goal": 3,
+            "log_sha256": "e957381418cb1ee840b23dfdb5ee4720784667dd99e9129aef372a4d30a6ef43"
+          }
+        ],
+        "terminal-b": [
+          {
+            "step_ms": 33,
+            "ending": "checkpoint",
+            "goal": 14,
+            "log_sha256": "28681ffd6e70ec66d250da8c81b255ae1ef92d3c5bb040613986878b60fcadce",
+            "save_sha256": "f8cfd60a38942a8ec45dcad2d4bdf19e7b56c81e6cc53a8100a60e108234d76d",
+            "reload_sha256": "eb43388ced1f37b3767c962aa534da75e26f00fe76d2dca074dc89046f0d57a7",
+            "objectives": 18,
+            "player": 1500000297,
+            "keys": 64
+          }
+        ],
+        "full-b": [
+          {
+            "step_ms": 33,
+            "ending": "star_killed",
+            "goal": 17,
+            "log_sha256": "153ce47beab640c9604f78e5db35a0abb7c624ac742ebe9f1e512b2cc577ffd2"
+          }
+        ]
+      }
+    },
+    "continuations": {
+      "host_sha256": "852e84706b5a2fb816ad4aa3dd0e8be63dbe1c236bc50d8bc053708e7b60c71e",
+      "pilot_assistance": false,
+      "restarts": 0,
+      "cold_frames": 120,
+      "dam_handoff": "Native pending A at 50 ms, M02 win, rank 3, inventory and vitals restored on M03 beach. Full run blocked at M03 goal 15 of 45.",
+      "runs": {
+        "repeat-terminal": [
+          {
+            "step_ms": 33,
+            "log_sha256": "aa38389f19f3c7824c3cc5844141298c074f4310a548d96f6cf929d2fb5613b0",
+            "ending": "checkpoint",
+            "mission": "M02",
+            "goal": 14,
+            "goals": 35,
+            "save_sha256": "074eddfa16c0195b3ff9a110a323f275f2b44a518048f1f2baeab93383952457",
+            "reload_sha256": "304069888500df8b969654b99d78503a52925eca16c2eb6590b55a654ea98638",
+            "objectives": 18,
+            "keys": 64
+          }
+        ],
+        "after-terminal": [
+          {
+            "step_ms": 16,
+            "log_sha256": "bbc32367b6a94c0b07923e6792714bb68826b1c5f29bc32af7052ce86e1e1d2f",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 3,
+            "goals": 21
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "dde00bcc3b2a1f020c425dfa12cb4e86d56738359b78fc97b17a95ae4526d2fc",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 3,
+            "goals": 21
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "1199dd288748227912cb29d35dac1926d9882abd21be3564234c6dc4260e030f",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 3,
+            "goals": 21
+          }
+        ],
+        "pending": [
+          {
+            "step_ms": 16,
+            "log_sha256": "6242bc2d713ea316d42f1d852f9bf7a654a153e0094e819a5707b35103b6c167",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 9,
+            "goals": 27
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "f831c79f34f3c30fc611822b79261548ad0a8c398400223057cfe23c0f00ed3e",
+            "ending": "blocked",
+            "mission": "M02",
+            "goal": 5,
+            "goals": 27
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "8f3e7a055b29f1242312300cb75c6cadd31715132a486a6e9f13e800261f239d",
+            "m02_win_seconds": 600.78
+          }
+        ],
+        "handoff": [
+          {
+            "step_ms": 50,
+            "log_sha256": "2271a6d572407885099c49764ceeeaabe708b77d80c8f05f6ec1dd9c735d6c68",
+            "ending": "blocked",
+            "mission": "M03",
+            "goal": 15,
+            "goals": 45,
+            "m02_win_seconds": 600.78
+          }
+        ],
+        "lift": [
+          {
+            "step_ms": 50,
+            "log_sha256": "3cc1e8e2f1ac72f9e9d866cf8b84f357714fee77ff1871d348337df489cea8c1",
+            "ending": "checkpoint",
+            "mission": "M02",
+            "goal": 25,
+            "goals": 27,
+            "save_sha256": "de4b2a8a904352218154c15cd0b4b255f67b4a5f8c75774652098e9ab3892fb4",
+            "reload_sha256": "10d8aff40e2e28341ef2f50249447f40e5621149d10cee7a4a0ece218e9a9e95",
+            "objectives": 23,
+            "keys": 66
+          }
+        ],
+        "helipad": [
+          {
+            "step_ms": 16,
+            "log_sha256": "ca40cc7ecfc381170fbf24e7281025885f4a90f9f1778886479f19c9e47b16f9",
+            "m02_win_seconds": 35.86
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "1ae4d3306824e2c275808b4a3897289aa1e66d4a9a47080ee487ae4d093fe41c",
+            "m02_win_seconds": 53.96
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "9fc96a4733f29282bc47d0e867d37cf3dc81ac831decdb807522df6901d6c3d9",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 1,
+            "goals": 2
+          }
+        ],
+        "approach": [
+          {
+            "step_ms": 16,
+            "log_sha256": "0bf87b3752fa45e1baadf6e6a8a3bd179793159d92f4025dd48fc0d0e2fce9cb",
+            "ending": "checkpoint",
+            "mission": "M02",
+            "goal": 1,
+            "goals": 1,
+            "save_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+            "reload_sha256": "a3ff2399cb7c9246340db703fd7fb5c15e6bb5eea7de2e698444185667ea6834",
+            "objectives": 23,
+            "keys": 66
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "613b2e84bd03c1ad2acb4d1f7724d8718f9fdc68a18966f2e63387e75b65f22e",
+            "ending": "checkpoint",
+            "mission": "M02",
+            "goal": 1,
+            "goals": 1,
+            "save_sha256": "70ac91dc2a74740d12264d90bbc5c37afba624e584dc3b66e1a504c77ada4fd2",
+            "reload_sha256": "b28eb9eb6c8320c0cd3dca0ced6f3184673fff0655ef3b7b091fd0af615c26a9",
+            "objectives": 23,
+            "keys": 66
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "8382b530dd6f423da73599b9db10521a75bee8eada6901e96455e8a4a8b23147",
+            "ending": "star_killed",
+            "mission": "M02",
+            "goal": 1,
+            "goals": 1
+          }
+        ],
+        "exit": [
+          {
+            "step_ms": 16,
+            "log_sha256": "34f05233d6c9d78a8cef732a2d3fd665d52da9e4a657c3a349bb137db2a5d269",
+            "m02_win_seconds": 1.14
+          },
+          {
+            "step_ms": 33,
+            "log_sha256": "cb154e5a7cda86227eb973aee6ebc419ff546fc9e31f60bfef11c3c0b74b5f3f",
+            "m02_win_seconds": 1.19
+          },
+          {
+            "step_ms": 50,
+            "log_sha256": "f276a79791ee9febf58708f60308612f1695fcf73642fe508668f32009390c09",
+            "m02_win_seconds": 1.25
+          }
+        ]
+      }
+    }
+  },
   "dev447_action_20261228": {
     "candidate": "A3.5-dev447",
     "pstv_m02_action": {

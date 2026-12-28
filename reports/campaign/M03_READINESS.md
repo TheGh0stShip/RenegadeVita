@@ -1,5 +1,75 @@
 # M03 readiness: source and retail-data trace
 
+## Dev449 PSTV beach objective check · December 28, 2026
+
+The dev449 player loaded a private copy of the previous PSTV autosave
+through Load Game. The player stayed at the starting position without
+movement input. Frame 843 still had zero objectives. At frame 844 the
+count became one as conversation M03CON012 started, then rose to two
+at frame 1,153. EVA reported two rows and selected pending secondary
+1001. The game quit cleanly after 1,278 gameplay frames. The count
+change alone does not identify the first row.
+
+In a second process the count reached one at frame 855. A quicksave
+before frame 1,128 contained exactly one pending primary, ID 1000.
+The count then rose to two and EVA again selected pending secondary
+1001. The write took 1,487.058 ms, including 1,334.298 ms for flush
+and close. These are worker times. The session exited cleanly after
+1,139 frames. In both tests the two original saves and three
+configurations matched their backups after cleanup.
+
+The dev449 host loaded the new PSTV quicksave at 33 ms with 1000
+pending. The engine added pending 1001 after 2.61 seconds. A new
+checkpoint contained both objectives and passed a 600-frame cold
+reload. These checks establish the opening sequence. The on-screen
+labels, sound and remaining M03 progression still need observation.
+
+## Dev449 host recovery from the PSTV autosave · December 28, 2026
+
+The first M03 objective depends on the opening conversation. In
+`Mission03.cpp`, `M03_Intro_Substitute` sends event 300 with parameter
+3 when action 100001 completes. The objective controller adds 700 to
+the event number and posts primary 1000 as pending.
+
+The dev449 host loaded the dev448 PSTV autosave at three simulation
+steps. Each step ran twice from the same untouched file, first to the
+beach marker and then to the [first objective](../../tools/campaign_pilot/checkpoints/M03-beach.route)
+in a separate run. The development pilot used no assistance or restarts.
+Each of the six checkpoints passed 600 frames of cold reload with
+matching player state, inventory and objective count.
+
+| Step | Beach marker | Objectives saved there | Primary 1000 pending in the separate run |
+| --- | ---: | ---: | ---: |
+| 16 ms | 14.50 s | 0 | 22.37 s |
+| 33 ms | 30.29 s | 1 | 22.44 s |
+| 50 ms | 19.20 s | 0 | 22.55 s |
+
+The beach position alone cannot verify the objective. The three
+objective checkpoints each contained exactly one pending primary, 1000.
+The host also repeated the 50 ms M02 handoff with rank 3 and again
+stopped at M03 goal 15. No claim of M03 completion.
+
+## Dev448 PSTV arrival · December 28, 2026
+
+After the [M02 score screen](M02_READINESS.md), the original briefing
+finished naturally and M03 loaded from the campaign. The game wrote
+an autosave and restored control at the beach with health 100. Frame
+zero and the initial EVA list both recorded zero objectives. The test
+ended after 255 gameplay frames. Verify the first objective and the
+rest of the mission separately. The subtitle provider reported no
+subtitles. The movie and audio still need observation.
+
+## Dev448 host arrival from M02 · December 28, 2026
+
+The [M02 handoff](M02_READINESS.md) started with a copy of a PSTV
+quicksave from the dam. The host pilot finished that segment at 50 ms
+without assistance. The score screen saved rank 3. M03 loaded one rank
+and restored the campaign state. The engine reported matching inventory
+and a successful vitals check. The pilot had control on the beach and
+reached the first marker at 623.72 seconds of the combined run.
+The run ended blocked at M03 goal 15 of 45. This does not establish a
+fresh campaign win, an M03 completion or a player-facing defect.
+
 ## Dev362 · M03 first-use vehicle audio
 
 The [vehicle sound comparison](M03_VEHICLE_AUDIO.md) covers the

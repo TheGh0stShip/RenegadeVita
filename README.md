@@ -26,6 +26,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev449 · internal](reports/campaign/M02_READINESS.md) | PSTV loaded an older host save and saved twice across two launches. Both native saves loaded back on the host. |
+| [Dev448 · M02 to M03](reports/campaign/M02_READINESS.md) | From a late save on PSTV, one forward input finished M02. The game saved rank 2, played the briefing and returned control in M03. |
 | [Dev447 · M02](reports/campaign/M02_READINESS.md) | On PSTV, Triangle triggered the original vehicle exit after loading a save. Play resumed from EVA and the player moved on foot. |
 | [Dev447 · internal](reports/DEV447_QUICKSAVE_ROTATION.md) | On PSTV, a failed preference update left the newest M02 quicksave intact. After a fresh launch the next save went to the other slot. |
 | [Dev446 · M02](reports/campaign/M02_READINESS.md) | PSTV loaded a host checkpoint with the player still in the vehicle, registered movement input and exited cleanly. The route to the dam remains open. |

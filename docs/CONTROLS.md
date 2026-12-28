@@ -28,7 +28,8 @@ Use this table for the source mappings. Full physical verification is pending.
 
 - In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
 - Or move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
-- A stick that is still tilted when a menu opens or closes does nothing until you release it.
+- When a menu opens or closes, center the right stick to start moving again. Internal dev448 also accepts a clear reversal or stronger push immediately. Holding the same tilt still leaves the cursor or camera at rest.
+- On internal dev448, lift all fingers from the rear panel before tapping again to change the camera. Keeping a finger down through a menu or a missed sample should produce no extra toggle. Both changes passed simulated input tests. Handheld verification is pending.
 - On internal dev446 the first finger controls a drag. Lifting that finger releases the button where it was. Lift all fingers before starting another drag. This passed simulated touch tests. Handheld confirmation is pending.
 - In a list, Up and Down select and Left and Right leave the list. On a slider, Left and Right change the value. Hold a direction to repeat it.
 - Start opens the EVA and closes it again.

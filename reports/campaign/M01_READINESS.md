@@ -1,5 +1,26 @@
 # M01 readiness
 
+## Dev449 fresh profiles · December 28, 2026
+
+All three runs cleared M13 on the first attempt and wrote rank 4.
+The pilot ran without assistance and allowed three restarts per
+mission. The 16 and 50 ms profiles passed the
+[M01 handoff check](../../tools/check_m01_handoff.py), including all
+four primary objective transitions, both ranks, inventory, player
+control and the first marker in M02. The 33 ms run failed all four
+M01 attempts before the first terminal. The checker rejected it.
+
+| Step | M01 result | M02 attempts ending in death, by goal |
+| --- | --- | --- |
+| 16 ms | Rank 3 after three retries | 17, 14, 17, 17 |
+| 33 ms | Died at goal 1 four times | Did not reach M02 |
+| 50 ms | Rank 2 after one retry | 14, 36, 17, 12 |
+
+At 50 ms, the second M02 attempt accomplished primary 203, checked
+key 6 and reached 400192 and 401080. It ended before 401102.
+The [M02 wins from saves](M02_READINESS.md) remain separate evidence.
+The earlier 33 ms success on dev447 did not repeat in this test.
+
 ## Dev447 host repeat · December 28, 2026
 
 Three fresh profiles used the original routes from M13, with three

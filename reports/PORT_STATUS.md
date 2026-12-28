@@ -1,5 +1,24 @@
 # Renegade Vita port status
 
+## Dev449 internal player build · December 28, 2026
+
+The [save compatibility test](campaign/M02_READINESS.md) restored six
+previously rejected host loads and checked 40-byte and 44-byte path
+records. All six runs subsequently stopped before 400192. The host
+reached M03 from a different, earlier save and stopped at goal 15.
+PSTV loaded the older host format, saved A and in a separate process
+loaded A and wrote B. Both native saves loaded back on the host.
+On [M03](campaign/M03_READINESS.md), the original PSTV autosave
+restored at the beach. A native save confirmed primary 1000 and
+EVA then selected secondary 1001.
+
+On dev448, PSTV verified both sides of the dam event and a cold
+quicksave reload. A separate late save led to an original M02 win,
+rank 2, natural movie completion, [M03 control](campaign/M03_READINESS.md)
+and autosave. This is an internal alpha. The public downloads are
+unchanged. A continuous campaign, visual and audio quality and the
+handheld controls still need player testing.
+
 ## Dev447 internal player build · December 28, 2026
 
 In a separate [PSTV controls test](campaign/M02_READINESS.md), Triangle

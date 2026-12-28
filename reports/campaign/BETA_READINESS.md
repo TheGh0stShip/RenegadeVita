@@ -12,6 +12,10 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev449 M03](M03_READINESS.md) restored the beach autosave on PSTV. A native save confirmed primary 1000 and EVA then selected secondary 1001. The host separately verified primary 1000 at all three steps. | Observe dialogue and labels and finish M03 under ordinary controls. |
+| [Dev449 fresh profiles](M01_READINESS.md) cleared M13 three times. Two passed M01, and one reached goal 36 in M02. | The 33 ms profile stopped at the first M01 goal. No fresh profile cleared M02. |
+| [Dev448 PSTV](M02_READINESS.md) won from a late M02 save, wrote rank 2, finished the movie and restored control in M03. The host independently reached the M03 beach from a dam save. | Finish M02 from its start on hardware. Check the movie, subtitles, audio and [M03 progress](M03_READINESS.md) beyond the host stop at goal 15. |
+| [Dev449 host](M02_READINESS.md) restored six previously rejected PSTV save cases. Three short replays retained every field of both active path actions. | Verify sustained campaign recovery on both devices, including the slow save observed on PSTV. |
 | [Dev447 PSTV](M02_READINESS.md) matched Triangle to the original vehicle exit, resumed from EVA and recorded movement on foot. Six host reloads distinguished the two sides of the exit. | Verify sustained movement and the rest of the road under ordinary controls. Handheld operation and camera presentation remain open. |
 | [Dev447 PSTV](../DEV447_QUICKSAVE_ROTATION.md) loaded a native M02 save, wrote B during a configuration failure, and preserved B when the next process wrote A. | Verify the notice and recovery on handheld. Media removal and a full card remain untested. |
 | [Dev446 M02](M02_READINESS.md) retained vehicle occupancy on six host reloads. PSTV loaded one of those files and recorded control, movement input and a clean exit. | Check the approach to zone 400990. All eight unassisted campaign attempts lost the vehicle before reaching it. |
@@ -29,7 +33,7 @@ No single build has passed the campaign from a fresh profile through
 the final movie and return to the menu under ordinary controls. Earlier
 zero-retry pilots died before the M01 terminal at all three speeds.
 With ordinary restarts, two dev446 profiles and all three dev447
-profiles reached M02. No run cleared it. Standalone unassisted M08
+profiles reached M02. None of those fresh runs cleared it. Standalone unassisted M08
 also ended in death.
 These results identify where to repeat tests without assuming a game defect.
 

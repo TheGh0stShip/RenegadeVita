@@ -167,7 +167,9 @@ class MissionConversationDiagnosticsContractTests(unittest.TestCase):
         for token in (
             "Set_Button(DIKeyboardButtons, DIK_E, (ordinary_gameplay_input || dialog_navigation) && "
             "(buttons & SCE_CTRL_TRIANGLE) != 0 && !public_chat_chord);",
-            "Set_Button(DIKeyboardButtons, DIK_F, ordinary_gameplay_input && (back_touch.down",
+            "g_rear_camera_down = ordinary_gameplay_input && back_touch.down && "
+            "(back_touch.rear_press || g_rear_camera_down);",
+            "Set_Button(DIKeyboardButtons, DIK_F, ordinary_gameplay_input && (g_rear_camera_down",
             "Set_Button(DIMouseButtons, DirectInput::BUTTON_MOUSE_LEFT & 0xFF",
             "front_touch.down",
             "CursorPos.X = front_touch.x;",

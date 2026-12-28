@@ -2738,6 +2738,9 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 # a pointer that leads to an object of another class.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a39-damaged-save-content.patch"
+# Existing Vita and full-width path actions share a microchunk ID.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a39-path-action-save.patch"
 # A new soldier or tank: scripts and definitions are found by their name and a
 # protected value finds room in the data safe without a walk through all of them;
 # a scene reads its control text in blocks; a bone is compared with the names of

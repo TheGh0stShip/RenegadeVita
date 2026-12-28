@@ -111,6 +111,8 @@ bool g_front_touch_sampling_initialized = false;
 bool g_back_touch_sampling_initialized = false;
 enum { NO_FRONT_CONTACT = -1, WAIT_FOR_FRONT_RELEASE = -2 };
 int g_front_contact = NO_FRONT_CONTACT;
+bool g_rear_contact_down = false;
+bool g_rear_camera_down = false;
 bool g_logged_front_touch_mouse = false;
 bool g_logged_menu_pointer = false;
 bool g_logged_back_touch_camera_toggle = false;
@@ -136,6 +138,7 @@ const float kVitaTouchRawHeight = 1087.0f;
 struct VitaTouchSample
 {
 	bool down;          // Any physical contact, including a resting second finger.
+	bool rear_press;    // First rear contact after a confirmed empty sample.
 	bool pointer_valid; // Only the original front contact may drive the mouse.
 	float x;
 	float y;
@@ -271,7 +274,13 @@ VitaTouchSample Sample_Touch_Port(int port, bool &sampling_initialized)
 	}
 #endif
 	result.down = samples > 0 && touch.reportNum > 0U;
-	if (port != SCE_TOUCH_PORT_FRONT) return result;
+	if (port != SCE_TOUCH_PORT_FRONT) {
+		// A failed peek cannot prove the last finger lifted. Do not rearm
+		// the camera toggle until a successful read shows an empty panel.
+		result.rear_press = result.down && !g_rear_contact_down;
+		if (samples > 0) g_rear_contact_down = result.down;
+		return result;
+	}
 
 	// WWUI processes movement before button release. End a drag at the last
 	// known position and never transfer it to a remaining or recycled ID.
@@ -783,6 +792,7 @@ void DirectInput::Flush(void)
 #if !defined(RENEGADE_HOST_ABI_TEST)
 	// A keyboard or focus transition can clear the mouse while a finger is down.
 	if (g_front_contact != NO_FRONT_CONTACT) g_front_contact = WAIT_FOR_FRONT_RELEASE;
+	g_rear_camera_down = false;
 #endif
 	g_select_tap.Reset();
 	g_select_chord.Flush();
@@ -1137,8 +1147,12 @@ void DirectInput::Read(void)
 		(ordinary_gameplay_input && (crouch_held ||
 		// PSTV DualShock: L3 also drives the original crouch key.
 		(buttons & SCE_CTRL_L3) != 0)));
+	// A contact begun in a dialog or interrupted by a lost sample cannot
+	// start a new gameplay press. The controller alternatives stay independent.
+	g_rear_camera_down = ordinary_gameplay_input && back_touch.down &&
+		(back_touch.rear_press || g_rear_camera_down);
 	Set_Button(DIKeyboardButtons, DIK_F,
-		ordinary_gameplay_input && (back_touch.down || camera_toggle_chord ||
+		ordinary_gameplay_input && (g_rear_camera_down || camera_toggle_chord ||
 		// PSTV DualShock: R3 drives original FirstPersonToggle (no rear touch).
 		(buttons & SCE_CTRL_R3) != 0U));
 	Set_Button(DIKeyboardButtons, DIK_R,
@@ -1218,7 +1232,7 @@ void DirectInput::Read(void)
 			"D-pad Down delivered original sniper zoom-out key DIK_DOWN");
 		g_logged_zoom_out_hit = true;
 	}
-	if (back_touch.down && !g_logged_back_touch_camera_toggle &&
+	if (g_rear_camera_down && !g_logged_back_touch_camera_toggle &&
 		(DIKeyboardButtons[DIK_F] & DirectInput::DI_BUTTON_HIT) != 0) {
 		Vita_Append_A22_Runtime_Breadcrumb("input",
 			"rear touch delivered original first/third-person toggle key DIK_F");

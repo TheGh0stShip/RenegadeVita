@@ -4,9 +4,9 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 428,
+  "modules": 429,
   "lanes": {
-   "pure": 192,
+   "pure": 193,
    "retail": 9,
    "artifact": 8,
    "compiled": 74,
@@ -17,7 +17,7 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 422
+   "unittest": 423
   },
   "tags": {
    "compiles-host-c++": 219,
@@ -31,7 +31,7 @@
    "needs-upstream": 64,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 192,
+   "pure-python": 193,
    "runs-build-script": 2,
    "sanitizer": 145,
    "sanitizer-optional": 13,
@@ -1850,6 +1850,16 @@
    "reasons": [
     "retail: retail-pc/Data, retail-pc/Data/always.dat"
    ]
+  },
+  "tools/test_m02_dam.py": {
+   "module": "tools.test_m02_dam",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
   },
   "tools/test_m03_gunboat.py": {
    "module": "tools.test_m03_gunboat",

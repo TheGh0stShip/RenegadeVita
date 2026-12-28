@@ -10,10 +10,13 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev447 protects the newest quicksave when the normal slot preference cannot be written. The development pilot checks the player's seat and driver role on reload. Three unassisted host campaigns completed M13 and M01 with retries and then stopped in M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev449 fixes a saved path record that the host could not reload from PSTV. The development pilot reached M03 without assistance from an M02 dam quicksave. Fresh host campaigns still stop earlier in M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev449 · M03](../reports/campaign/M03_READINESS.md) | PSTV loaded the beach autosave. A native save confirmed primary 1000 and EVA then selected secondary 1001. | No full M03 run or visual verification. |
+| [Dev449 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded an older host save, wrote A and loaded it on a fresh launch. Both A and B loaded back on the host. | First save took 1.232 seconds. Check visible delay and handheld recovery. |
+| [Dev448 · M02 to M03](../reports/campaign/M02_READINESS.md) | PSTV preserved the dam objective and key across reloads. A separate late save reached the score screen, M03 briefing, player control and autosave. | One dropped movie frame. Subtitles unavailable. Full M02, presentation and handheld testing remain open. |
 | [Dev447 · controls](../reports/campaign/M02_READINESS.md) | PSTV recorded Triangle triggering the original vehicle exit. The player resumed from EVA and moved on foot. | One M02 save and remote input. No full approach to the dam, visual or handheld result. |
 | [Dev447 · M02](../reports/DEV447_QUICKSAVE_ROTATION.md) | PSTV saved B while the preference write failed. A new process loaded B and wrote A. The B file stayed identical. | Controlled failure with an empty test directory. No full-card, removal, visual or handheld result. |
 | [Dev446 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded a save from the road to the dam, retained in-vehicle state, registered stick movement and release, and quit after 415 gameplay frames. | Host-created checkpoint without assistance. No full drive, visual check or handheld run. |

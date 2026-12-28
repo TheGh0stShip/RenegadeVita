@@ -25,17 +25,20 @@ public:
 		const float magnitude = sqrtf(x * x + y * y);
 		const bool deflected = magnitude > 0.0f;
 		if (now != owner) {
-			waiting = was_deflected && deflected;
-			held_x = x;
-			held_y = y;
-			held_magnitude = magnitude;
+			waiting = held_magnitude > 0.0f && deflected;
 			owner = now;
 		}
-		was_deflected = deflected;
 		if (waiting && (!deflected ||
 				magnitude > held_magnitude + REGRIP_DISTANCE ||
 				(magnitude > REGRIP_DISTANCE && x * held_x + y * held_y < 0.0f))) {
 			waiting = false;
+		}
+		// Compare even the first sample from a new owner against the last
+		// admitted deflection. Keep that reference fixed during a gradual push.
+		if (!waiting) {
+			held_x = x;
+			held_y = y;
+			held_magnitude = magnitude;
 		}
 		return !waiting;
 	}
@@ -43,7 +46,6 @@ public:
 private:
 	static constexpr float REGRIP_DISTANCE = 0.25f;
 	Owner owner = OWNER_NONE;
-	bool was_deflected = false;
 	bool waiting = false;
 	float held_x = 0.0f;
 	float held_y = 0.0f;

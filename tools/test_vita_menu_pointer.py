@@ -350,6 +350,43 @@ int main(int argc, char **argv)
 		g_rear.reportNum = 2; Poll(); CHECK(hit() && rear_toggles == 1);
 		g_rear.reportNum = 1; g_rear.report[0].id = 2; Poll();
 		CHECK(!hit() && rear_toggles == 1);
+		CHECK(DirectInput::Get_Button_Value(DIK_F) == DirectInput::DI_BUTTON_HELD);
+	} else if (!strcmp(test, "rear_gap")) {
+		g_game = &g_game;
+		const auto hit = []() { return DirectInput::Get_Button_Value(DIK_F) & DirectInput::DI_BUTTON_HIT; };
+		const int errors[] = {0, -9};
+		for (int missing : errors) {
+			g_rear.reportNum = 1; Poll(); CHECK(hit());
+			returns[2] = missing; Poll(); CHECK(!hit());
+			returns[2] = 1; Poll(); CHECK(!hit());
+			// Suppression affects only rear touch, including across another gap.
+			returns[2] = missing; Poll(128, 128, SCE_CTRL_R3); CHECK(hit());
+			returns[2] = 1; Poll(); CHECK(!hit());
+			Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_CIRCLE); CHECK(hit());
+			Poll(); CHECK(!hit());
+			g_rear.reportNum = 0; Poll();
+		}
+		g_rear.reportNum = 1; Poll(); CHECK(hit());
+	} else if (!strcmp(test, "rear_focus")) {
+		g_game = &g_game;
+		const auto hit = []() { return DirectInput::Get_Button_Value(DIK_F) & DirectInput::DI_BUTTON_HIT; };
+		Menu(true); g_rear.reportNum = 1; Poll(); CHECK(!hit());
+		Menu(false); Poll(); CHECK(!hit());
+		g_rear.reportNum = 0; Poll(); g_rear.reportNum = 1; Poll(); CHECK(hit());
+		DirectInput::Flush(); returns[2] = 0; Poll(); returns[2] = 1; Poll(); CHECK(!hit());
+		g_rear.reportNum = 0; Poll(); g_rear.reportNum = 1; Poll(); CHECK(hit());
+	} else if (!strcmp(test, "handover_reverse")) {
+		Poll(255); CHECK(Aim()); Place(400, 300); Menu(true);
+		Poll(0); CHECK(Cursor().X < 400 && !Aim());
+		Menu(false); Poll(255); CHECK(Aim());
+	} else if (!strcmp(test, "handover_push")) {
+		Poll(154); Place(400, 300); Menu(true);
+		Poll(255); CHECK(Cursor().X > 400 && !Aim());
+		Poll(154); Menu(false); Poll(255); CHECK(Aim());
+	} else if (!strcmp(test, "handover_ramp")) {
+		Poll(154); Place(400, 300); Menu(true);
+		Poll(154); Poll(162); Poll(170); CHECK(Cursor().X == 400);
+		Poll(195); CHECK(Cursor().X > 400 && !Aim());
 	} else if (!strcmp(test, "handover")) {
 		// Aiming while the menu opens moves nothing until the stick is released.
 		Poll(255, 128, 0, 5); CHECK(Aim());
@@ -398,7 +435,8 @@ int main(int argc, char **argv)
 '''
 
 CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick',
-         'eva_pages', 'peek_timing', 'peek_lost', 'multi_touch', 'touch_gap', 'rear_toggle')
+         'eva_pages', 'peek_timing', 'peek_lost', 'multi_touch', 'touch_gap', 'rear_toggle',
+         'rear_gap', 'rear_focus', 'handover_reverse', 'handover_push', 'handover_ramp')
 
 
 class VitaMenuPointerTests(unittest.TestCase):

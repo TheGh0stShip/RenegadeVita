@@ -13,6 +13,14 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
+## Quicksave feedback during death
+
+[Dev466](../DEV466_QUICKSAVE_FEEDBACK.md) keeps the original refusal
+and appends a message in the campaign window. The help field hides
+during death, while the message window remains part of the render
+path until Combat suspends for the popup. A refusal leaves both
+quicksave slots and the rotation preference unchanged.
+
 ## December 28 restart ownership
 
 [Dev465](../DEV465_NATIVE_DISPLAY.md) closes a gap in the earlier

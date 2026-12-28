@@ -2861,6 +2861,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a48-background-autosave.patch"
 test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
 	"205e80add6818ca499b4a0f21ff500656ce038cc95c955cc7fa93e072becdc76"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a50-quicksave-messages.patch"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"f1261d15f91779ef6a7ba766f69cea286ae0ef1fe6799ca9dea3e373d27c62ed"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

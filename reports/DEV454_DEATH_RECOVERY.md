@@ -30,6 +30,10 @@ and unknown IDs stay unidentified.
 
 ## Dedicated PlayStation TV
 
+[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) adds a player message to this
+refusal. The dev454 result below established that the game rejected
+the request and preserved the files.
+
 The first launch loaded the [native M03 slot](DEV452_SAVE_VALIDATION.md)
 with player 1500000282 at 100 health, control and three objectives.
 Health was 10 at frame 480. The new notice recorded death at frame

@@ -7,10 +7,11 @@ TextDisplay and MultiHUD. Inspect actual text, font size and scroll
 position on both displays. Test offline Practice separately. Reproduce
 the deferred autosave at Restart on hardware with a slow card.
 
-The death interval can still reject a quicksave without a player
-message. Check for collisions between quicksave feedback and scripted
-HUD help. A manual overwrite of a quicksave slot also needs a rotation
-check before and after a cold launch.
+[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) routes quicksave results to the
+campaign window. Verify that the message is readable before the death
+dialog and alongside active mission hints. Test a busy card and a
+refused write on both displays. A manual overwrite of a quicksave
+slot still needs a rotation check before and after a cold launch.
 
 For the [M01 waterfall](DEV265_PHYSICAL_CAMPAIGN.md#waterfall-investigation),
 the old comparison used one texture. The current default selects the

@@ -1,5 +1,13 @@
 # M03 readiness: source and retail-data trace
 
+## Dev466 · Quicksave during death
+
+The [PSTV check](../DEV466_QUICKSAVE_FEEDBACK.md) used the same M03
+save as dev465. The player died at frame 558. One **Select + Square**
+request reached the refusal branch. The campaign window accepted
+one message. Rendering continued before the original dialog opened
+at frame 765. Readability remains unverified.
+
 ## Dev465 · Physical Restart on PSTV
 
 The [native display test](../DEV465_NATIVE_DISPLAY.md) loaded the same

@@ -1666,6 +1666,29 @@ void 	CombatGameModeClass::Think()
 #if defined(RENEGADE_VITA_PORT)
 // Only the game thread owns this slot. The writer owns the detached file data.
 static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
+
+// Mission scripts own a single HUD hint. The campaign window can append
+// feedback beside existing lines and is still drawn during the death interval.
+static void Vita_Report_Quick_Save( const WCHAR *text, const Vector3 &color )
+{
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	if ( !text || !*text ) return;
+	MessageWindowClass *window = CombatManager::Get_Message_Window();
+	if ( window != NULL ) {
+		const int count = window->Get_Log_Count();
+		window->Add_Message( WideStringClass(text), color, NULL, 4.0f );
+		if ( window->Get_Log_Count() > count && window->Has_Data() ) {
+			A30_Vita_Log("A4 quicksave: message accepted by MessageWindow\n");
+			return;
+		}
+	}
+	// A window may be unavailable while a session is closing.
+	SoldierGameObj *star = COMBAT_STAR;
+	if ( !star || star->Is_Dead() || star->Is_Destroyed() || !HUDInfo::Get_HUD_Help_Text().Is_Empty() ) return;
+#endif
+	HUDInfo::Set_HUD_Help_Text( text, color );
+}
+
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 static bool _AutosaveWarning = false;
 
@@ -1845,7 +1868,7 @@ void	CombatGameModeClass::Process_Quick_Save( bool wait )
 	const bool saved_a = owner == SAVE_QUICK_A;
 	// After a failure the next quick save uses the same slot again.
 	if ( state != RENEGADE_SAVE_WRITE_DONE ) {
-		HUDInfo::Set_HUD_Help_Text( L"Quick save failed. Check free space and try again.", Vector3( 1,0.4f,0.2f ) );
+		Vita_Report_Quick_Save( L"Quick save failed. Check free space and try again.", Vector3( 1,0.4f,0.2f ) );
 		return;
 	}
 
@@ -1855,7 +1878,7 @@ void	CombatGameModeClass::Process_Quick_Save( bool wait )
 	}
 
 	// Display "Quick Saved"
-	HUDInfo::Set_HUD_Help_Text( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
+	Vita_Report_Quick_Save( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
 }
 #endif
 
@@ -1866,6 +1889,8 @@ void	CombatGameModeClass::Quick_Save( void )
 		SoldierGameObj *star = COMBAT_STAR;
 		A30_Vita_Log("A4 quicksave: ineligible player=%d death=%d destroyed=%d\n",
 			star != NULL, star && star->Is_Dead(), star && star->Is_Destroyed());
+		Vita_Report_Quick_Save( star && (star->Is_Dead() || star->Is_Destroyed())
+			? L"Cannot save after death." : L"Quick save unavailable right now.", Vector3( 1,0.8f,0 ) );
 #endif
 		Debug_Say(( "Quicksave rejected outside the running single-player state\n" ));
 		return;
@@ -1874,7 +1899,7 @@ void	CombatGameModeClass::Quick_Save( void )
 	// Only a preceding quicksave determines which slot is next.
 	Process_Quick_Save( _SaveInProgress == SAVE_QUICK_A || _SaveInProgress == SAVE_QUICK_B );
 	if ( _SaveInProgress != SAVE_NONE ) {
-		HUDInfo::Set_HUD_Help_Text( L"Still saving. Try again when the save finishes.", Vector3( 1,0.8f,0 ) );
+		Vita_Report_Quick_Save( L"Still saving. Try again when the save finishes.", Vector3( 1,0.8f,0 ) );
 		return;
 	}
 #endif

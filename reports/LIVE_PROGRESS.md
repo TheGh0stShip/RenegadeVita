@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev466 · December 28, 2026
+
+[████] 4/4 quicksave feedback checks complete.
+
+The [quicksave messages](DEV466_QUICKSAVE_FEEDBACK.md) passed host,
+ARM, Vita3K installation and PSTV checks. A host mission hint survived
+success, refusal and a busy card. On PSTV one refusal reached the
+campaign window before dialog 196. No save or rotation record changed.
+Check the actual text on both displays.
+
 ## Dev465 · December 28, 2026
 
 [████] 4/4 native display and restart checks complete.

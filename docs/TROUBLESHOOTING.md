@@ -83,6 +83,11 @@ these changes.
 
 ## Saving after the player dies
 
+In [internal dev466](../reports/DEV466_QUICKSAVE_FEEDBACK.md), pressing
+**Select + Square** during the death animation requests the message
+“Cannot save after death.” The previous save stays in place. The
+campaign window can close as the Restart dialog opens.
+
 Starting with internal dev453, manual saves and quicksaves are unavailable once
 the character enters the death animation. The popup can take several
 seconds to appear. Choose **Load Game** for an earlier save or

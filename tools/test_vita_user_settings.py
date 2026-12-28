@@ -26,14 +26,19 @@ class UserSettingsTests(unittest.TestCase):
 #include <stdlib.h>
 #define APPLICATION_SUB_KEY_NAME_OPTIONS "Renegade\\Options"
 #define Debug_Say(x) ((void)0)
-#define TRANSLATE(x) 0
+#define TRANSLATE(x) L"Quick Saved"
 struct cGod { static bool Can_Save_Current_State() { return true; } };
 struct Vector3 { Vector3(float, float, float) {} };
 static unsigned save_errors;
+static_assert(sizeof(WCHAR) == 2);
 struct HUDInfo {
-    static void Set_HUD_Help_Text(int, Vector3) {}
+    static bool Starts_With(const WCHAR *message, const WCHAR *prefix) {
+        while (*prefix) if (*message++ != *prefix++) return false;
+        return true;
+    }
     static void Set_HUD_Help_Text(const wchar_t *message, Vector3) {
-        if (std::wstring(message).find(L"Quick save failed") != 0) abort();
+        if (Starts_With(message, L"Quick Saved")) return;
+        if (!Starts_With(message, L"Quick save failed")) abort();
         ++save_errors;
     }
 };
@@ -47,7 +52,7 @@ struct cMiscUtil {
     }
 };
 struct SaveGameManager {
-    static void Set_Description(int) {}
+    static void Set_Description(const wchar_t *) {}
     static bool Last_Save_Write_Succeeded() { return !fail; }
     static void Save_Game(const char *name, ...) {
         puts(name);
@@ -94,6 +99,7 @@ int main(int argc, char **argv) {
             (d/'save').mkdir()
             subprocess.run(['g++', '-std=c++17', '-w', '-D_UNIX=1', '-DNDEBUG=1',
                             '-DRENEGADE_VITA_PORT=1', '-DRENEGADE_TEST_REFUSING_RENAME=1',
+                            '-DRENEGADE_SHORT_WCHAR_ABI=1', '-fshort-wchar',
                             '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',
                             '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-no-pie',
                             '-include', ROOT/'port/compatibility/include/msvc_compat.h',

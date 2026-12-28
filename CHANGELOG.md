@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev466](reports/DEV466_QUICKSAVE_FEEDBACK.md) reports a refused quicksave during the death animation. Save messages use the campaign window so that mission hints stay in place.
 - [Dev465](reports/DEV465_NATIVE_DISPLAY.md) corrects the Vita console state used by the original text display and MultiHUD. Restart drops a deferred level-entry autosave while any existing write finishes.
 - [Dev464](reports/DEV464_AUTOSAVE_WARNING.md) routes failed autosaves to the campaign message window. A forced failure on PSTV exposed a missing warning in dev462.
 - [Dev463](reports/DEV463_SAVE_RECOVERY.md) protects the earlier copy of an interrupted save. If both versions exist, the original Load Game menu can list the recovered backup in a separate manual slot.

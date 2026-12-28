@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Quicksave feedback · December 28, 2026
+
+[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) routes quicksave results to
+the original campaign window. One request during the M03 death
+animation on PSTV produced one refusal and one message before
+dialog 196. Gameplay continued rendering. Check the display, repeat
+on handheld and compare with active mission hints during normal play.
+
 ## Native display and Restart · December 28, 2026
 
 [Dev465](DEV465_NATIVE_DISPLAY.md) fixes a desktop console field read

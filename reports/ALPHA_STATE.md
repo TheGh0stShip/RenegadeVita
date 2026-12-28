@@ -2,7 +2,11 @@
 
 ## December 28, 2026
 
-[Dev465](DEV465_NATIVE_DISPLAY.md) is the current internal player build.
+[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) is the current internal player build.
+It reports quicksave results through the campaign window and leaves
+the current mission hint in place.
+
+[Dev465](DEV465_NATIVE_DISPLAY.md) fixed the native console layout.
 The original text display ran on PSTV. Restart reloaded M03 and EVA
 listed two objectives after the introduction. A pending level-entry
 save can no longer follow the player into the restarted mission.

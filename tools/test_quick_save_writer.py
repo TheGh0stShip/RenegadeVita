@@ -262,7 +262,14 @@ SLOTS = r'''
 #define WWASSERT(x) CHECK(x)
 #define TRANSLATE(x) x
 #define APPLICATION_SUB_KEY_NAME_OPTIONS ""
-enum { IDS_SAVE_QUICKSAVE_A = 1, IDS_SAVE_QUICKSAVE_B, IDS_M00DSGN_DSGN1017I1DSGN_TXT };
+enum { IDS_SAVE_QUICKSAVE_A = 1, IDS_SAVE_QUICKSAVE_B };
+#define IDS_M00DSGN_DSGN1017I1DSGN_TXT L"Translated quick save"
+using WCHAR = wchar_t;
+struct WideStringClass : std::wstring {
+	using std::wstring::wstring;
+	WideStringClass(const char *s) : std::wstring(s, s + strlen(s)) {}
+	bool Is_Empty() const { return empty(); }
+};
 enum RenegadeSaveWriteState { RENEGADE_SAVE_WRITE_NONE, RENEGADE_SAVE_WRITE_RUNNING, RENEGADE_SAVE_WRITE_DONE, RENEGADE_SAVE_WRITE_FAILED };
 struct Vector3 { Vector3(float, float, float) {} };
 static int texts = 0, waits = 0, running_seen = 0; static bool slot_a = true, exists = false;
@@ -291,7 +298,10 @@ struct cGod {
 int cGod::State = GOD_STATE_SINGLE_RUNNING;
 @CAN_SAVE@
 static bool requested = false;
+struct MessageWindowClass;
+static MessageWindowClass *window;
 struct CombatManager {
+	static MessageWindowClass *Get_Message_Window() { return window; }
 	static bool Is_Autosave_Requested() { return requested; }
 	static void Request_Autosave(bool on) { requested = on; }
 };
@@ -307,12 +317,26 @@ static void Try_Manual_Save() {
 	++manual_requests;
 }
 struct cMiscUtil { static bool File_Exists(const char *) { return exists; } };
-static int errors = 0, busy = 0;
+static int errors = 0, busy = 0, unavailable = 0, dead = 0, accepted = 0;
+static WideStringClass hint(L"Mission instruction");
 struct HUDInfo {
-	static void Set_HUD_Help_Text(int, Vector3) { ++texts; }
-	static void Set_HUD_Help_Text(const wchar_t *message, Vector3) {
-		if (std::wstring(message).find(L"Quick save failed") == 0) ++errors;
-		else if (std::wstring(message).find(L"Still saving") == 0) ++busy;
+	static const WideStringClass &Get_HUD_Help_Text() { return hint; }
+	static void Set_HUD_Help_Text(const wchar_t *message, Vector3) { hint.assign(message); }
+};
+struct MessageWindowClass {
+	bool ready = true;
+	int entries = 1;
+	int Get_Log_Count() const { return entries; }
+	bool Has_Data() const { return entries > 0; }
+	void Add_Message(const WideStringClass &message, Vector3, void *actor, float seconds) {
+		CHECK(!actor && seconds == 4.0f);
+		if (!ready) return;
+		++entries;
+		if (message == L"Translated quick save") ++texts;
+		else if (message.find(L"Quick save failed") == 0) ++errors;
+		else if (message.find(L"Still saving") == 0) ++busy;
+		else if (message == L"Cannot save after death.") ++dead;
+		else if (message == L"Quick save unavailable right now.") ++unavailable;
 		else CHECK(false);
 	}
 };
@@ -364,6 +388,7 @@ static int A30_Vita_Log(const char *message, int value, int current) {
 	}
 	return 0;
 }
+static int A30_Vita_Log(const char *s);
 @AUTOSAVE@
 @SOURCE@
 #define RENEGADE_A4_ORIGINAL_GAMEMODE 1
@@ -371,6 +396,7 @@ static int dialogs = 0, shown = 0, notices_logged = 0;
 struct DialogMgrClass { static int Get_Dialog_Count() { return dialogs; } };
 static int discarded_requests = 0;
 static int A30_Vita_Log(const char *s) {
+	if (!strcmp(s, "A4 quicksave: message accepted by MessageWindow\n")) return ++accepted;
 	if (!strcmp(s, "A4 campaign: cleared deferred autosave before restart\n")) return ++discarded_requests;
 	CHECK(!strcmp(s, "A4 autosave: warning accepted by MessageWindow\n"));
 	return ++notices_logged;
@@ -380,7 +406,6 @@ static void Restart() {
 	A31_Vita_Reset_Autosave_Notice();
 }
 #define RENEGADE_FRAME_PROFILE(name) ((void)0)
-using WideStringClass = std::string;
 struct Combat { bool active; bool Is_Active() { return active; } };
 struct Display {
 	bool ready = false;
@@ -388,7 +413,7 @@ struct Display {
 	int Get_Log_Count() const { return entries; }
 	bool Has_Data() const { return ready && entries > 0; }
 	void Add_Message(const WideStringClass &s, Vector3, void *actor, float seconds) {
-		CHECK(s.find("Autosave failed.") == 0 && actor == nullptr && seconds == 8.0f);
+		CHECK(s.find(L"Autosave failed.") == 0 && actor == nullptr && seconds == 8.0f);
 		if (!ready) return;
 		++entries;
 		++shown;
@@ -420,6 +445,8 @@ static void Check_Refusal()
 int main()
 {
 	const std::string A = "save\\quicksaveA.sav", B = "save\\quicksaveB.sav";
+	MessageWindowClass campaign;
+	window = &campaign;
 	// The character dies before the original popup changes cGod's state.
 	requested = true;
 	star.phase = SoldierGameObj::DEATH; Check_Refusal();
@@ -429,6 +456,7 @@ int main()
 	cGod::State = GOD_STATE_SINGLE_DEAD; Check_Refusal();
 	cGod::State = GOD_STATE_MULTIPLAYER; Check_Refusal();
 	cGod::State = GOD_STATE_SINGLE_INIT; Check_Refusal();
+	CHECK(dead == 2 && unavailable == 4 && accepted == 6);
 	cGod::State = GOD_STATE_SINGLE_RUNNING;
 	Try_Manual_Save(); CHECK(manual_requests == 1 && refusals == 6);
 	CombatGameModeClass::Process_Autosave_Request();
@@ -552,6 +580,23 @@ int main()
 	CombatGameModeClass::Process_Autosave_Request();
 	CHECK(!A31_Vita_Autosave_Notice_Pending());
 	CHECK(completions == submissions && submissions == auto_writes && slot_a);
+	CHECK(dead == 3 && unavailable == 4 && hint == L"Mission instruction");
+	CHECK(accepted == texts + errors + busy + dead + unavailable);
+	CHECK(campaign.entries == accepted + 1);
+	// A missing window or rejected addition cannot consume the mission hint.
+	const int count = accepted;
+	campaign.ready = false;
+	Vita_Report_Quick_Save(L"Still saving.", Vector3(1,1,0));
+	window = nullptr;
+	Vita_Report_Quick_Save(L"Still saving.", Vector3(1,1,0));
+	CHECK(accepted == count && hint == L"Mission instruction");
+	hint.clear();
+	star.phase = SoldierGameObj::DEATH;
+	Vita_Report_Quick_Save(L"Cannot save after death.", Vector3(1,1,0));
+	CHECK(hint.empty());
+	star.phase = SoldierGameObj::ALIVE;
+	Vita_Report_Quick_Save(L"Still saving.", Vector3(1,1,0));
+	CHECK(hint == L"Still saving.");
 	puts("PASS");
 }
 '''

@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev466](../DEV466_QUICKSAVE_FEEDBACK.md) · The PSTV campaign window accepted a quicksave refusal before the M03 death popup. Host tests preserved existing mission help. | Check legibility, line expiry, normal saving alongside hints and handheld behavior. |
 | [Dev465](../DEV465_NATIVE_DISPLAY.md) · M03 restarted on PSTV. The native text display ran and EVA listed two objectives. The host discarded an unsent autosave across Restart. | Inspect actual text, test card delays across Restart and repeat on handheld. |
 | [Dev464](../DEV464_AUTOSAVE_WARNING.md) · PSTV retained the previous autosave on a refused write. The campaign window accepted the warning once after loading. | Check readability and repeated saves in active play on both devices. |
 | [Dev463](../DEV463_SAVE_RECOVERY.md) · PSTV recovered the older M03 file into a new manual slot and loaded it with the original position and control. | Check both devices through suspend, interruption, recovery and another successful save. |

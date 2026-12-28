@@ -3,6 +3,9 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Compare [quicksave messages](DEV466_QUICKSAVE_FEEDBACK.md) alongside
+active mission instructions. Check timing before the death dialog
+opens and verify the refusal still leaves the slot unchanged.
 Check [native text](DEV465_NATIVE_DISPLAY.md) on both displays during
 gameplay and offline Practice. Confirm that script messages remain
 legible alongside mission help. Hold a card write across a level

@@ -2,6 +2,17 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check quicksave messages
+
+With a campaign hint on screen, use **Select + Square**. Check the
+existing hint alongside the result in the campaign message window.
+The [dev466 checks](../reports/DEV466_QUICKSAVE_FEEDBACK.md) cover a
+successful save, a busy card, a failed write and an ineligible player.
+For the death case, confirm the input falls after death and before
+dialog 196. Check for one refusal and message, no slot or preference
+change, another rendered frame and a working Restart dialog.
+Inspect the display separately for readability and duration.
+
 ## Check native text and Restart
 
 For [dev465](../reports/DEV465_NATIVE_DISPLAY.md), inspect the ARM

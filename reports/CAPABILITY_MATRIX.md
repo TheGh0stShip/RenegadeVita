@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev466](DEV466_QUICKSAVE_FEEDBACK.md) · A refused quicksave during death reached the campaign window on PSTV. The game rendered before dialog 196. | Check the text on both displays during death and while mission help is active. |
 | [Dev465](DEV465_NATIVE_DISPLAY.md) · The ARM display checks use the Vita console byte. PSTV initialized the handler and rendered the first frame. M03 Restart restored control. | Inspect glyphs and scrolling on both devices. Verify offline Practice and an in-flight save during Restart. |
 | [Dev464](DEV464_AUTOSAVE_WARNING.md) · A refused save on PSTV left the previous file intact. The campaign window accepted the warning once and the frame rendered. | Inspect text placement during active gameplay and alongside mission messages. |
 | [Dev463](DEV463_SAVE_RECOVERY.md) · PSTV recovered a three-byte primary's intact backup into slot 01. Load Game restored M03 with frame-zero control. | Check interrupted writes during play and recovery after suspend on each device. |

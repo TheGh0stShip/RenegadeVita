@@ -2,11 +2,12 @@
 
 ## M02 cinematic handoff · December 28, 2026
 
-[Dev480 captures](DEV481_CINEMATIC_LOADING.md) showed a wall before
-the player moved to the rooftop. Check fresh entry and the retail
-sequence before changing the original timing. Verify the medium tank
-and power-up drops in play. Both have unresolved animation references.
-The preload count alone cannot establish a visible defect.
+[Dev484](DEV484_OBJECTIVE_HUD.md) began outside the scientist trigger.
+The PSTV showed the wall for 0.98 seconds before the rooftop appeared.
+Check the retail sequence before changing the original timing.
+Verify the medium tank and power-up drops in play. Both have unresolved
+animation references. A preload miss alone cannot establish a visible
+defect. The M02 to M03 transition still needs a continuous hardware run.
 
 ## M02 frame time · December 28, 2026
 

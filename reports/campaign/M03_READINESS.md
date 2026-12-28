@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev484 · M02 to M03 on the host
+
+[Four host runs](../DEV484_OBJECTIVE_HUD.md) won M02 from checkpoints, entered M03 and reached the beach with control and inventory checks passing. Each M03 checkpoint then ran 600 frames in a new process. The host skips movie playback. A continuous hardware run and the rest of M03 remain open.
+
 ## Dev466 · Quicksave during death
 
 The [PSTV check](../DEV466_QUICKSAVE_FEEDBACK.md) used the same M03

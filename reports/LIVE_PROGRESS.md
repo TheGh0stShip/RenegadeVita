@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## M02 rooftop and HUD · December 28, 2026
+
+[████] 4/4 checks complete for [dev484](DEV484_OBJECTIVE_HUD.md).
+The HUD passed 14 focused checks. Four host checkpoint runs reached
+M03. The ARM package passed 19 identity checks and Vita3K matched.
+PSTV footage shows all 11 selections and a 0.98-second wall view
+on entry from outside the scene. Dev478 is restored. Two longer
+host runs ended in player deaths. Compare the timing with retail
+and continue into M03 on both devices. Campaign beta remains open.
+
 ## Native PSTV recording · December 28, 2026
 
 [████] 4/4 checks complete. [Dev483](DEV483_PSTV_VIDEO.md) passed

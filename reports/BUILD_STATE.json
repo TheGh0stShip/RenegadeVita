@@ -1,4 +1,76 @@
 {
+  "dev484_objective_hud_20261228": {
+    "source_parent": "a81a526354491cdd12b158d366ac50454492c111",
+    "report": "reports/DEV484_OBJECTIVE_HUD.md",
+    "status": "Diagnostic build. Alpha. No player package change.",
+    "host": {
+      "focused": 14,
+      "pure": 1431,
+      "pure_modules": 190,
+      "canonical_M00": "retained dev318",
+      "m02_checkpoint_wins": 4,
+      "m03_beach_checkpoints": 4,
+      "m03_reload_frames_each": 600,
+      "from_M13": [
+        {
+          "step_ms": 33,
+          "ended": "M01 player death"
+        },
+        {
+          "step_ms": 50,
+          "ended": "M02 player death"
+        }
+      ]
+    },
+    "build": {
+      "mode": "canonical diagnostic",
+      "patches": 851,
+      "artifacts": 18,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "vita3k": "INSTALLED_NOT_LAUNCHED"
+    },
+    "hardware": {
+      "model": "PSTV",
+      "title": "RNEGA3101",
+      "mission": "M02",
+      "entry": "Checkpoint before zone 400193",
+      "control": "Timed remote controller input",
+      "attempts": 2,
+      "excluded": "Attempt 1 stopped early after a test script matched an earlier control event.",
+      "frames": 2652,
+      "captured_frames": 2338,
+      "loss_of_control_frame": 319,
+      "control_restored_frame": 1829,
+      "objective_count_23_frame": 1866,
+      "wall_frame": 1831,
+      "roof_frame": 1868,
+      "wall_to_roof_video_ms": 975.379,
+      "wall_to_roof_camera_ms": 975.419,
+      "select_releases": 11,
+      "selection_wrapped": true,
+      "render_incomplete": 0,
+      "texture_missing": 0,
+      "backend_errors": 0,
+      "clean_exit": true,
+      "restored": "A3.5-dev478"
+    },
+    "sha256": {
+      "elf": "5e578910184652ef60faba91976da716f8e8eb273838dcce93090c99fa644f28",
+      "vpk": "00f3db6eb7ce8f28b6fa0e5cff7e103ae271bcdd9d831dd852cefd28f4e002bc",
+      "self": "b7847e712ff431fad7b209252918c07b3a0f900c82f9f0f9212b3fb424878e2e",
+      "approach": "a89e1ce98d15833ae8742114e87d12c0bef4b2406e5229fc3f0ce23d4f661fc4",
+      "session": "343236c0130579aa1339583da829c8276f07c63e023dcc615efe8c6ee3fb144b",
+      "flight": "4f326b34aa8f379600abc30e4441b2f62b665cff4897f69f84d1c952f5310232",
+      "receipt": "06a00a1257f9c2d6213d2a7640226a59baa1e01221324c988d23afbeabfe3023"
+    },
+    "open": [
+      "Retail comparison",
+      "Continuous M02 to M03 on hardware",
+      "Handheld check",
+      "Campaign completion"
+    ]
+  },
   "dev483_pstv_video_20261228": {
     "source_parent": "917d62b851a6b56a7e12148b82f59249265d0c17",
     "report": "reports/DEV483_PSTV_VIDEO.md",

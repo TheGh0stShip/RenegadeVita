@@ -12,7 +12,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev481](../reports/DEV481_CINEMATIC_LOADING.md) resolved four more cinematic animation requests in M02 on PSTV. A checkpoint test showed the player facing a wall before the move to the roof. Fresh entry, the two supply drops and the transition to M03 still need testing.
+[Dev484](../reports/DEV484_OBJECTIVE_HUD.md) moves large groups of objective markers left to keep them on screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Four host runs continued from M02 checkpoints to M03. The transition still needs a hardware run.
+
+[Dev481](../reports/DEV481_CINEMATIC_LOADING.md) resolved four more cinematic animation requests in M02 on PSTV. Both supply drops still need a visual check.
 
 [Dev480](../reports/DEV480_CAMERA_NORMALS.md) reuses two transforms when drawing reflections. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. This checkpoint has no release recommendation.
 

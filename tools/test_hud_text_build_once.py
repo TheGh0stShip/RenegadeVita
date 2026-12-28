@@ -144,6 +144,9 @@ static std::string Narrow(const std::wstring &w) { return std::string(w.begin(),
 
 class Render2DClass {
 public:
+	RectClass Box;
+	Vector2 ArrowCenter;
+	const std::string &Name_For_Test() const { return Name; }
 	static RectClass Resolution;
 	static const RectClass &Get_Screen_Resolution() { return Resolution; }
 	Render2DClass() { Set_Coordinate_Range(RectClass(-1, -1, 1, 1)); }
@@ -170,8 +173,9 @@ public:
 			s.Bottom * ScaleY + BiasY, uv.Left, uv.Top, uv.Right, uv.Bottom);
 		Quads.push_back(std::make_pair(std::string(b), color));
 	}
-	void Add_Quad(const RectClass &s, unsigned color = 0xFFFFFFFF) { Add_Quad(s, RectClass(0, 0, 1, 1), color); }
+	void Add_Quad(const RectClass &s, unsigned color = 0xFFFFFFFF) { Box = s; Add_Quad(s, RectClass(0, 0, 1, 1), color); }
 	void Add_Quad(const Vector2 &a, const Vector2 &b, const Vector2 &c, const Vector2 &d, unsigned color = 0xFFFFFFFF) {
+		ArrowCenter = (a + b + c + d) * 0.25f;
 		Add_Quad(RectClass(a.X, a.Y, d.X, d.Y), RectClass(b.X, b.Y, c.X, c.Y), color);
 	}
 	void Force_Alpha(float alpha) {
@@ -339,8 +343,53 @@ static void Frame(int f)
 	for (auto &o : ObjectiveManager::List) o.Age += TimeManager::Get_Frame_Seconds();
 }
 
-int main()
+#if defined(RENEGADE_VITA_PORT)
+static int Check_Objective_Stack()
 {
+	Render2DClass::Resolution = RectClass(0, 0, 960, 544);
+	Objective_Init();
+	for (int n : {1, 2, 3, 8, 11, 27, 11, 2, 1}) {
+		auto &list = ObjectiveManager::List;
+		list.clear();
+		for (int i = 0; i < n; ++i)
+			list.push_back({L"Destroy", Vector3(200, 0, 0), 3.0f, "pog" + std::to_string(i), 0});
+		ObjectiveManager::Update = true;
+		for (int selected = 0; selected <= n; ++selected) {
+			// Check cycling, wraparound and the next frame without rebuilding.
+			for (int pass = 0; pass < 2; ++pass) {
+				Input::Cycle = selected != 0 && pass == 0;
+				Objective_Update();
+				assert(!ObjectiveManager::Update);
+				assert(ObjectivePogRenderers.Count() == n);
+				assert(CurrentObjectiveIndex == selected % n);
+				const float anchor = ObjectivePogRenderers[n-1]->Box.Left;
+				assert(anchor >= 750 && anchor <= 880);
+				if (n <= 2) assert(anchor == 880);
+				for (int i = 0; i < n; ++i) {
+					const auto *r = ObjectivePogRenderers[n-1-i];
+					assert(r->Name_For_Test() == list[(i + selected) % n].Pog);
+					assert(r->Box.Width() == 64 && r->Box.Top == 8);
+					assert(r->Box.Left >= anchor && r->Box.Right <= 960);
+					if (n <= 11) assert(r->Box.Left == anchor + 10*i);
+					if (i > 0) assert(r->Box.Left > ObjectivePogRenderers[n-i]->Box.Left);
+				}
+				assert(std::abs(ObjectiveArrowRenderer->ArrowCenter.X - (anchor + 32)) < .001f);
+				assert(ObjectiveTextBuiltMessagePosition.X == int(anchor + 32 - 7*7/2.0f));
+				assert(ObjectiveTextBuiltRangePosition.X == int(anchor + 32 - 11*7/2.0f));
+			}
+		}
+	}
+	Objective_Shutdown();
+	assert(LiveTextures == 0);
+	return 0;
+}
+#endif
+
+int main(int argc, char **)
+{
+#if defined(RENEGADE_VITA_PORT)
+	if (argc > 1) return Check_Objective_Stack();
+#endif
 	HUD_Help_Text_Init();
 	Objective_Init();
 	ObjectiveMock a = { L"Destroy the SAM Site", Vector3(200, 0, 0), 0.0f, "POG_A.TGA", 0 };
@@ -418,6 +467,12 @@ class HudTextBuildOnceTests(unittest.TestCase):
                 first, _, trace = run.stdout.partition('\n')
                 cls.results[name] = (int(first.split()[1]), trace)
                 cls.stay[name] = [float(item.split(':')[1]) for item in run.stderr.split()]
+
+                if name == 'port':
+                    cls.stack = subprocess.run([str(exe), 'stack'], capture_output=True, text=True)
+
+    def test_objective_stack_stays_in_view_when_cycling(self):
+        self.assertEqual(self.stack.returncode, 0, self.stack.stderr)
 
     def test_rendered_frames_identical(self):
         original = self.results['original'][1].splitlines()

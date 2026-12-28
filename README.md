@@ -28,7 +28,7 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 ## How far can I play?
 
-The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV481_CINEMATIC_LOADING.md) shows what happens when control returns after the scientist sequence.
+The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV484_OBJECTIVE_HUD.md) shows what happens when control returns after the scientist sequence.
 
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
@@ -36,6 +36,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. The public downloads are unchanged. |
 | [Dev481 · diagnostic](reports/DEV481_CINEMATIC_LOADING.md) | On PSTV, the M02 loading screen resolved 77 of 91 animation requests, up from 73. The camera briefly faced a wall before the rooftop objective. |
 | [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. Dev478 remains the internal player build. |
 | [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Keep the player default. |

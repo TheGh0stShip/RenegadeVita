@@ -2,7 +2,9 @@
 
 ## December 28, 2026
 
-[Dev481](DEV481_CINEMATIC_LOADING.md) is a diagnostic build. The PSTV resolved 77 of 91 M02 animation requests. The restored scientist scene showed a wall before the rooftop objective appeared. Normal entry and handheld behaviour are open.
+[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Hardware progression into M03 and handheld verification remain open.
+
+[Dev481](DEV481_CINEMATIC_LOADING.md) is a diagnostic build. The PSTV resolved 77 of 91 M02 animation requests. The restored scientist scene showed a wall before the rooftop objective appeared.
 
 [Dev480](DEV480_CAMERA_NORMALS.md) is a checkpoint build. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. The 30 FPS target remains open.
 

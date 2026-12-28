@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev484](reports/DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen when several are active. On PSTV, 11 taps of Select cycled through the markers and back to the first.
+
 - [Dev483](reports/DEV483_PSTV_VIDEO.md) adds optional stereo game audio to the diagnostic recorder. [Watch the menu and M02 on a physical PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv). The gameplay excerpt preserves every frame at its original timing.
 
 - [Dev481](reports/DEV481_CINEMATIC_LOADING.md) uses the original character controller to resolve four short animation names during loading. The M02 checkpoint on PSTV loaded 77 of 91 requests, up from 73.

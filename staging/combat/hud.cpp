@@ -2219,11 +2219,21 @@ static	void	Objective_Update( void )
 	pog_box += Render2DClass::Get_Screen_Resolution().Upper_Right() - pog_box.Upper_Right();
 	pog_box += Vector2( -16, 8 );
 
-#define	POG_SPACING		Vector2( 10, 0 )
-
+	float pog_spacing = 10.0f;
 	bool rebuild = false;
 
 	int objective_count = ObjectiveManager::Get_Num_HUD_Objectives();
+#if defined(RENEGADE_VITA_PORT)
+	// The second marker already reaches the right margin. Move the entire
+	// stack, including the selected marker's arrow and text, left for the
+	// rest. Limit the fan to two marker widths on crowded missions.
+	if ( objective_count > 2 ) {
+		const float steps = (float)(objective_count - 1);
+		const float span = WWMath::Clamp( steps * pog_spacing, 0.0f, 2.0f * pog_box.Width() );
+		pog_box -= Vector2( span - pog_spacing, 0 );
+		pog_spacing = span / steps;
+	}
+#endif
 	if ( objective_count > 0 ) {
 		// The index only addresses the leading pending HUD objectives.  A just
 		// completed objective keeps its list slot, and a restart or load rebuilds
@@ -2281,13 +2291,14 @@ static	void	Objective_Update( void )
 		CachedObjectiveIndex=-1;
 
 		int count = objective_count;
-		pog_box += POG_SPACING * (float)count;
+		const RectClass active_pog = pog_box;
 
 		bool dont_clear = false;
 
 		for ( int i = count - 1; i >= 0; i-- ) {
 			int index = (i + CurrentObjectiveIndex) % objective_count;
-			pog_box -= POG_SPACING;
+			pog_box = active_pog;
+			pog_box += Vector2( pog_spacing * (float)i, 0 );
 			// Add Pog
 			Render2DClass * renderer = new Render2DClass();
 			if ( renderer ) {

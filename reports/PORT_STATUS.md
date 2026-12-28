@@ -1,12 +1,16 @@
 # Renegade Vita port status
 
+## M02 objective markers · December 28, 2026
+
+[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. The four host runs reached M03 from checkpoints. Two runs from M13 exhausted their retries. Dev478 remains the internal player build.
+
 ## Native PSTV gameplay · December 28, 2026
 
 [Dev483](DEV483_PSTV_VIDEO.md) recorded the menus and M02 on PlayStation TV with stereo game audio. The [published clip](https://thegh0stship.github.io/RenegadeVita/#pstv) preserves 522 consecutive gameplay frames at an average of 25.3 fps. Loading and the start of the checkpoint are trimmed. The console is back on dev478.
 
 ## Cinematic loading · December 28, 2026
 
-[Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91. The earlier wall view after the scientist scene needs comparison on fresh entry. Dev478 remains the internal player build.
+[Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91. Dev478 remains the internal player build.
 
 ## Adversarial review · December 28, 2026
 
@@ -14,8 +18,8 @@
 the late-write ordering and interrupted replacement logic. Host checks
 found inconsistent handling of alternate backup spellings and stale
 notifications after a simulated timeout. Neither has a matching hardware
-reproduction. The next priority is ordinary play through the M02 scientist
-sequence and return of control. Dev478 remains the internal player build.
+reproduction. The [M02 follow-up](DEV484_OBJECTIVE_HUD.md) covers the
+scientist scene and the return of player control. Dev478 remains the internal player build.
 
 ## Reflections · December 28, 2026
 

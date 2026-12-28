@@ -1,8 +1,12 @@
 # M02 readiness
 
+## Dev484 · Objective markers and rooftop handoff
+
+[Dev484](../DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. Three host runs from the approach and one from the dam reached M03. A longer run from M13 died before reaching the scene. Compare the brief wall view with retail and continue into M03 on both devices.
+
 ## Dev481 · Animation names and return to the roof
 
-[Dev481](../DEV481_CINEMATIC_LOADING.md) prepared 77 of 91 requested animations on PSTV. The four newly resolved names belong to drops. The scientist scene uses different clips. After control returned, two dev480 captures showed an interior wall before the rooftop and the new objective appeared. The dev481 comparison left the controls idle through the move. Check normal entry before retiming any script.
+[Dev481](../DEV481_CINEMATIC_LOADING.md) prepared 77 of 91 requested animations on PSTV. The four newly resolved names belong to drops. The scientist scene uses different clips. After control returned, two dev480 captures showed an interior wall before the rooftop and the new objective appeared. The dev481 comparison left the controls idle through the move.
 
 ## Dev480 · Reflections
 

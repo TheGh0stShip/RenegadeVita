@@ -3,10 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Compare [the M02 wall view](DEV481_CINEMATIC_LOADING.md) on normal
-entry and reload. Follow the same run through the rooftop objective
-and into M03. The [adversarial review](DEV480_ADVERSARIAL_REVIEW.md)
-distinguishes confirmed player behaviour from synthetic save cases.
+Compare the [M02 handoff](DEV484_OBJECTIVE_HUD.md) with retail and
+follow the same hardware run through the rooftop objective into M03.
+Check handheld controls and the objective labels on the smaller display.
+The [adversarial review](DEV480_ADVERSARIAL_REVIEW.md) distinguishes
+confirmed player behaviour from synthetic save cases.
 The device checks below remain outstanding.
 Check [missing profile recovery](DEV477_CONTROL_RECOVERY.md) and
 [secondary-only movement](DEV478_PROFILE_DELETION.md) on handheld.

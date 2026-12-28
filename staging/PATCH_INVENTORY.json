@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ce54201c95f51fdd94fcfc97f56bd871e3750e77b358142df5ad43da1f972790",
-  "patch_count": 850,
+  "stage_script_sha256": "13a7774bbfa1eef3ad9accbd34f803fb70baab75e18da227159dd580f25e6350",
+  "patch_count": 851,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3085,6 +3085,11 @@
       "sha256": "ae406f0dd7173d744a1d84105b2b6518b88c1446a0ebf9260b23ecaf8363805f"
     },
     {
+      "path": "port/patches/combat-a45-hud-objective-stack.patch",
+      "stage_directory": "combat",
+      "sha256": "2a9bbee2622d41e8f949b50c7ac1c8cc1c11cc54ead4e49dcea4d6483ba69e4e"
+    },
+    {
       "path": "port/patches/combat-a37-encyclopedia-save-bit-cache-flush.patch",
       "stage_directory": "combat",
       "sha256": "5a443ebf6a3eb814d1e19af9afe44985ea9958b82bf3e026425cb86ce04a9d2f"
@@ -4255,5 +4260,5 @@
       "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f"
     }
   ],
-  "registry_sha256": "2cffaab189a2c735679c3b18ebc7ad00c2193c12f167162f289a1b50ce14247f"
+  "registry_sha256": "83ee1e0de41c73b2fc132cd64f0a449b8d16795bc0388ebd7b82d4f422fadfa3"
 }

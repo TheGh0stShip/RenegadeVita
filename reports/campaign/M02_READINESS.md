@@ -1,5 +1,58 @@
 # M02 readiness
 
+## Dev447 vehicle exit on PSTV · December 28, 2026
+
+Load Game restored a copy of the native dev446 quicksave described below.
+The original player had control, 11 objectives and a first-person camera.
+At frame 120 the player was still in the vehicle. A 900 ms forward input
+and release preceded a single 220 ms Triangle press and release.
+
+The engine logged Triangle as `DIK_E`. The original
+`TransitionManager::Check` matched `9/VEHICLE_EXIT`. The same one-seat
+vehicle changed from occupied to empty and enabled its entry transition.
+At frame 240 the player was upright, grounded and at health 100. This
+establishes an Action exit during this test. The earlier idle transition
+on dev446 remains unexplained.
+
+Circle resumed play from EVA. After an 850 ms lateral input and release,
+the player's horizontal position changed by 3.784 units between frames
+480 and 600. State changed to `WOUNDED` by frame 720 with health still
+100. The 120-frame input samples missed the short stick motions. Durations
+come from the input receipts. These observations do not establish speed
+or continuous camera behavior.
+
+The second EVA visit led to Exit Game and a clean Quit after 759 frames.
+The test copy was verified and removed. Two original saves and three
+configuration files matched their backups. The title is idle on dev447.
+The physical handheld, image and audio remain unverified.
+
+## Host checkpoint comparison · December 28, 2026
+
+The [two-goal route](../../tools/campaign_pilot/checkpoints/M02-exit.route)
+waits for 0.3 seconds and then requests an exit. Both tests used the same
+native PSTV starting save. Initially the pilot could finish the wait and
+start the exit in the same frame. At all three steps a checkpoint requested
+after the wait was already on foot. The occupied-vehicle check caught it.
+
+The host now stops at the requested goal. All six new files passed
+120 frames in a separate process with no pilot. The first group retained
+vehicle 1500000484, seat 0 and the driver role. The second group started
+occupied and saved and reloaded without an occupied vehicle.
+
+| Step | Goal 1 completed | Goal 2 completed | Original route goal 11 | Death on continuation |
+| --- | ---: | ---: | ---: | ---: |
+| 16 ms | 0.30 s | 0.32 s | 357.69 s | 41.06 s |
+| 33 ms | 0.33 s | 0.36 s | 347.18 s | 33.56 s |
+| 50 ms | 0.30 s | 0.35 s | 369.93 s | 34.50 s |
+
+The last two columns describe a separate repeat from mission start.
+The original road checkpoint stopped at 400991 before beginning 400990.
+All three files kept the driver through 600 frames. The new saves had
+different hashes from earlier probes, but the timed pilot events matched
+through goal 11. Replaying the remaining route reproduced every timed
+pilot event in the corresponding host baseline, including the deaths
+short of 400990. The pilot still does not clear M02 unaided.
+
 ## Dev447 campaign approaches · December 28, 2026
 
 All three [unassisted profiles](M01_READINESS.md) completed M01 with

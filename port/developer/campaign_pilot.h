@@ -48,6 +48,8 @@ bool Campaign_Pilot_Start(const char *route_text, const char *mission = "", bool
 // Once per frame, before input is read.
 CampaignPilotState Campaign_Pilot_Frame();
 #if defined(RENEGADE_HOST_ABI_TEST)
+// Finish this goal's input frame without starting the next goal in it.
+void Campaign_Pilot_Stop_After_Goal(unsigned number);
 // One-based within the current attempt. Skipping a goal never completes it.
 bool Campaign_Pilot_Completed_Goal(unsigned number);
 #endif

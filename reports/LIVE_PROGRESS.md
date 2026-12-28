@@ -2,6 +2,14 @@
 
 ## Dev447 quicksave rotation and campaign replay · December 28, 2026
 
+The [M02 controls test](campaign/M02_READINESS.md) recorded an original
+Triangle exit, EVA resume and movement on foot. PSTV quit cleanly
+after 759 frames. All original files matched after cleanup. The host
+checkpoint fix passed six paired reloads, three goal 11 road reloads,
+212 focused tests and 1,423 pure cases. All three affected ARM objects
+matched dev447 after stripping debug information. The new goal 11
+replays reproduced the same deaths before 400990.
+
 PSTV loaded a native M02 save and [rotated B to A](DEV447_QUICKSAVE_ROTATION.md)
 across a failed preference write and a restart. All pre-test saves and
 configurations matched after cleanup. The title is idle on dev447.

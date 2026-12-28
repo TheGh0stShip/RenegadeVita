@@ -80,6 +80,17 @@ the new [dev445 ending check](M11_READINESS.md).
 
 ## Dev447 integration checks
 
+The [PSTV action test](M02_READINESS.md) confirmed a vehicle exit with
+Triangle, an EVA resume and movement on foot. The host pilot can now
+load a copy of a starting save and record a second checkpoint in the
+same mission. Its former command line and engine both disallowed
+combining these operations. The [paired test](../../tools/campaign_pilot/README.md#compare-two-points-from-the-same-save)
+exposed a same-frame input error. The pilot started the exit while
+preparing the preceding checkpoint. It now finishes the selected
+goal's frame without starting the next goal. Six cold reloads
+distinguished seated and on-foot states at 16, 33 and 50 ms. Neither
+the retail save format nor the player executable changed in this step.
+
 The host pad now uses the same buffered keyboard release rule as
 Vita after an input flush. Before the change a held Triangle could
 deliver a second Action hit after a level load. The original pad

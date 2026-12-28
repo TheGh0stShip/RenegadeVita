@@ -5,7 +5,8 @@
 Dev447 is the latest internal player build. PSTV preserved the new
 [M02 quicksave](DEV447_QUICKSAVE_ROTATION.md) across a failed settings
 update and restart. Three unassisted host campaigns completed M13
-and M01, then exhausted retries in M02.
+and M01, then exhausted retries in M02. A separate [PSTV test](campaign/M02_READINESS.md)
+confirmed the original Triangle exit and subsequent movement on foot.
 
 On dev446, PSTV opened both EVA tabs
 after [M01 objective 106](campaign/M01_READINESS.md) appeared and

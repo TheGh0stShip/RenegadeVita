@@ -1834,7 +1834,10 @@ static int Run_Session(int argc, char **argv)
 	if (checkpoint_goal) {
 		char *end = nullptr;
 		const unsigned long number = strtoul(checkpoint_goal, &end, 10);
-		if (!campaign_pilot || !campaign_map || pilot_mission_count != 1 || pilot_save ||
+		// The runner copies an input save to pilotstart.sav in a new profile.
+		// Never reuse the source as the hostresume.sav output.
+		if (!campaign_pilot || !campaign_map || pilot_mission_count != 1 ||
+			(pilot_save && strcmp(pilot_save, "save\\pilotstart.sav")) ||
 			!number || number > 128 || *end) return 2;
 		save_after_goal = static_cast<unsigned>(number);
 	}
@@ -3184,6 +3187,7 @@ static int Run_Session(int argc, char **argv)
 				const char *ending = "time_limit";
 				const bool assisted = getenv("A31_HOST_PILOT_ASSIST") != NULL;
 				passed = Campaign_Pilot_Start(route.c_str(), level_mix, assisted);
+				if (passed && save_after_goal) Campaign_Pilot_Stop_After_Goal(save_after_goal);
 				Print("campaign_pilot_route_loaded", passed);
 				const char *restarts = getenv("A31_HOST_PILOT_RESTARTS");
 				unsigned lives = restarts ? unsigned(atoi(restarts)) : 0U;

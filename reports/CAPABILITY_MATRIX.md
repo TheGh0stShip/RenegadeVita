@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev447 M02](campaign/M02_READINESS.md) matched Triangle to the original vehicle exit on PSTV. Host tests kept both sides of the action distinct at three simulation steps. | Observe camera and movement on handheld and continue through the approach to the dam. |
 | [Dev447 PSTV](DEV447_QUICKSAVE_ROTATION.md) loaded B after a settings failure and wrote A without changing B. | Verify feedback on handheld, storage exhaustion and interrupted writes. |
 | Three dev447 host profiles cleared M13 and M01 with ordinary restarts and reloaded both ranks. | All 12 M02 attempts failed. Verify [progression to the dam](campaign/M02_READINESS.md) under ordinary controls. |
 | [Dev446 M02](campaign/M02_READINESS.md) restored vehicle occupancy across six host reloads. PSTV reported in-vehicle control and registered input and release on one file. | Check the rest of the road from zone 400991 to 400990, player visibility and audio. |

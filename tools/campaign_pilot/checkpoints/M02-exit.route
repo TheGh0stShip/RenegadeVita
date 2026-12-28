@@ -1,0 +1,4 @@
+# Start from the occupied road checkpoint. Save after goal 1 for the
+# seated control case or after goal 2 to check the original Action path.
+wait value=0.3 limit=2
+exit limit=5

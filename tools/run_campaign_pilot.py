@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ["M13"] + [f"M{n:02}" for n in range(1, 12)]
+START_SAVE = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archive_admitted=true",
+              "a31.campaign_checkpoint_restored=true"]
 
 
 def verify_progress(log, mission, missions, from_save=False):
@@ -25,9 +27,7 @@ def verify_progress(log, mission, missions, from_save=False):
     for i, name in enumerate(route):
         expected.append(f"a31.mission_ranks_loaded=true,count={len(scored)},error=0")
         if from_save and not i:
-            expected.extend(["a31.campaign_checkpoint_present=true",
-                             "a31.campaign_resume_archive_admitted=true",
-                             "a31.campaign_checkpoint_restored=true"])
+            expected.extend(START_SAVE)
         if i:
             expected.append("a31.campaign_handoff_state_restored=true")
         expected.append("a31.campaign_pilot_mission_won=true")
@@ -93,6 +93,16 @@ def check_checkpoint(options, step, log, timeout):
             any(line.startswith("a31.campaign_pilot_mission_won=") for line in lines) or
             not save.stat().st_size or not notes.stat().st_size):
         raise ValueError("missing or inconsistent checkpoint write")
+    if any(" goal_begin " in line or " goal_done " in line for line in events[done[0] + 1:]):
+        raise ValueError(f"pilot advanced past checkpoint goal {goal}, see {log}")
+    if options.load_save:
+        # A successful write alone cannot establish which save was played.
+        markers = tuple(s.partition("=")[0] + "=" for s in START_SAVE)
+        observed = [line for line in lines if line.startswith(markers) or line == events[done[0]]]
+        start = save.with_name("pilotstart.sav")
+        if (observed != START_SAVE + [events[done[0]]] or not start.is_file() or
+                not start.stat().st_size or start.read_bytes() != options.load_save.read_bytes()):
+            raise ValueError(f"starting checkpoint was not restored intact, see {log}")
     # A one-shot zone can disappear before the pilot reaches its turn in
     # the route. Continuing play is useful, but absence cannot prove entry.
     if f" goal_done {goal} goto " in events[done[0]]:
@@ -198,11 +208,10 @@ def parse_options(argv=None):
     parser.add_argument("--seconds", type=int, default=1800, help="game time limit")
     parser.add_argument("--restarts", type=int,
                         help="restarts before giving up (10 by default, zero for checkpoint checks)")
-    checkpoint = parser.add_mutually_exclusive_group()
-    checkpoint.add_argument("--checkpoint-goal", type=int, metavar="N",
-                            help="stop after goal N, save and verify a cold reload instead of a win")
-    checkpoint.add_argument("--load-save", type=Path, metavar="FILE",
-                            help="start the first mission from a copy of this save, using a matching route")
+    parser.add_argument("--checkpoint-goal", type=int, metavar="N",
+                        help="stop after goal N, save a new checkpoint and verify a cold reload")
+    parser.add_argument("--load-save", type=Path, metavar="FILE",
+                        help="start the first mission from a copy of this save, using a matching route")
     parser.add_argument("--load-frames", type=int, metavar="N",
                         help="frames to survive without pilot input after --checkpoint-goal (default 600)")
     parser.add_argument("--require-vehicle", action="store_true",

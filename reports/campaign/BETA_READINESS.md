@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev447 PSTV](M02_READINESS.md) matched Triangle to the original vehicle exit, resumed from EVA and recorded movement on foot. Six host reloads distinguished the two sides of the exit. | Verify sustained movement and the rest of the road under ordinary controls. Handheld operation and camera presentation remain open. |
 | [Dev447 PSTV](../DEV447_QUICKSAVE_ROTATION.md) loaded a native M02 save, wrote B during a configuration failure, and preserved B when the next process wrote A. | Verify the notice and recovery on handheld. Media removal and a full card remain untested. |
 | [Dev446 M02](M02_READINESS.md) retained vehicle occupancy on six host reloads. PSTV loaded one of those files and recorded control, movement input and a clean exit. | Check the approach to zone 400990. All eight unassisted campaign attempts lost the vehicle before reaching it. |
 | [Dev446 PSTV](M01_READINESS.md) activated primary 106 from an existing beach save. Both EVA shortcuts selected the requested tabs, Circle resumed twice and movement continued. | Check the actual picture, speech, controller and handheld touch panel. The new drag correction has simulated input coverage only. |

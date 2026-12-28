@@ -10,7 +10,7 @@ Use this table for the source mappings. Full physical verification is pending.
 | Cross | Jump / confirm; clicks under the cursor when the right stick was used last |
 | Circle | Crouch (hold, or quick tap to toggle) / back in UI contexts |
 | Square | Reload |
-| Triangle | Action/use/interact |
+| Triangle | Action/use/interact, including [exiting a vehicle](../reports/campaign/M02_READINESS.md) |
 | D-pad Left / Right | Previous / next weapon in gameplay; WWUI focus navigation in menus and open dialogs |
 | D-pad Up / Down | Sniper zoom in / out in gameplay; WWUI focus navigation in menus and open dialogs |
 | Left shoulder | Original joystick button 0 / secondary-fire path |

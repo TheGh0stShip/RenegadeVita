@@ -133,13 +133,41 @@ During death-menu restarts, the host runs the clock in real time while
 the original game waits. Runs with the same step can diverge after a
 restart. Compare the first differing sample and retain every failed run.
 
-To play from a saved point, use `--load-save FILE --route TAIL.route`
-instead of `--checkpoint-goal`. Supply the remaining goals for that map.
-The runner copies the save into a fresh profile and checks its actual
-level. With `--missions N`, put subsequent maps' route files beside the
-tail. Only the first mission may restore the file. Subsequent missions
-must start through their own campaign handoffs. Both modes require zero
-restarts. Keep all saves, state snapshots and run logs out of Git.
+To continue from a saved point, use `--load-save FILE --route TAIL.route`.
+Supply the remaining goals for that map. The runner copies the input to
+`user/save/pilotstart.sav` in a fresh profile and checks its actual level.
+For a run through the score screens, put subsequent maps' route files
+beside the tail and use `--missions N`. Only the first map may restore the
+file. Later maps must start through their own campaign handoffs.
+
+### Compare two points from the same save
+
+Use `--load-save` with `--checkpoint-goal` for a single mission with zero
+restarts. The goal number refers to the supplied route. The host finishes
+the selected goal's input frame before writing a separate
+`user/save/hostresume.sav`. It cannot begin the next goal in that frame.
+The runner checks the starting copy and the engine's restore events, then
+starts another process to verify the new checkpoint without the pilot.
+Rebuild the host binary after updating the runner.
+
+For example, set `M02_SAVE` to an occupied road save from the goal 11
+command above or from your own matching player build. Run both tests.
+
+```bash
+exit_test=(python3 tools/run_campaign_pilot.py M02
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime
+  --load-save "$M02_SAVE" --route tools/campaign_pilot/checkpoints/M02-exit.route
+  --step 16 --step 33 --step 50 --load-frames 120)
+"${exit_test[@]}" --checkpoint-goal 1 --require-vehicle --output build/campaign-pilot/seated &&
+  "${exit_test[@]}" --checkpoint-goal 2 --output build/campaign-pilot/on-foot
+```
+
+Goal 1 must retain the driver in this example. For goal 2, check that the
+initial status is occupied, `goal_done 2 exit` follows the wait, and
+`a31.resume_moment` in `reload.log` reports `vehicle=0/0`. The word `exit`
+alone also succeeds for an already dismounted player. See the
+[M02 measurements](../../reports/campaign/M02_READINESS.md).
+Keep saves, state snapshots and run logs out of Git.
 
 ## Assisted runs
 

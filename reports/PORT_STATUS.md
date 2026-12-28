@@ -2,6 +2,11 @@
 
 ## Dev447 internal player build · December 28, 2026
 
+In a separate [PSTV controls test](campaign/M02_READINESS.md), Triangle
+triggered the original vehicle exit. The player resumed from EVA and
+moved on foot. The updated host pilot now compares a checkpoint on
+either side of that action using the same starting save.
+
 PSTV verified [quicksave rotation](DEV447_QUICKSAVE_ROTATION.md)
 across a configuration failure and a fresh launch in M02. The second
 process preserved the newest file. Both sessions quit cleanly.

@@ -176,6 +176,7 @@ public:
 	bool Out_Of_Goals() const { return Current >= Goal_Count; }
 #if defined(RENEGADE_HOST_ABI_TEST)
 	bool Completed[MAX_GOALS] = {};
+	unsigned Stop_After_Goal = 0;
 #endif
 	bool Blocked = false;
 	CampaignPilotPad Pad;
@@ -2788,6 +2789,15 @@ void Pilot::Think()
 			if (done) Log("goal_done %d %s %s seconds=%.1f", Current + 1, goal.verb,
 				goal.target, Now - Goal_Start);
 			Goal_Open = false;
+#if defined(RENEGADE_HOST_ABI_TEST)
+			// The host writes after the simulation consumes this pad sample.
+			// Keep the completed goal for the final report and leave the
+			// following action (for example exit) out of this sample.
+			if (static_cast<unsigned>(Current + 1) == Stop_After_Goal) {
+				if (!done) Blocked = true;
+				break;
+			}
+#endif
 			++Current;
 		}
 		if (!Dodge()) Evade();
@@ -2943,6 +2953,11 @@ CampaignPilotState Campaign_Pilot_Frame()
 }
 
 #if defined(RENEGADE_HOST_ABI_TEST)
+void Campaign_Pilot_Stop_After_Goal(unsigned number)
+{
+	if (g_pilot) g_pilot->Stop_After_Goal = number;
+}
+
 bool Campaign_Pilot_Completed_Goal(unsigned number)
 {
 	return g_pilot && number && number <= MAX_GOALS && g_pilot->Completed[number - 1];

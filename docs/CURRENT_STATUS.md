@@ -14,6 +14,7 @@ Internal dev447 protects the newest quicksave when the normal slot preference ca
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev447 · controls](../reports/campaign/M02_READINESS.md) | PSTV recorded Triangle triggering the original vehicle exit. The player resumed from EVA and moved on foot. | One M02 save and remote input. No full approach to the dam, visual or handheld result. |
 | [Dev447 · M02](../reports/DEV447_QUICKSAVE_ROTATION.md) | PSTV saved B while the preference write failed. A new process loaded B and wrote A. The B file stayed identical. | Controlled failure with an empty test directory. No full-card, removal, visual or handheld result. |
 | [Dev446 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded a save from the road to the dam, retained in-vehicle state, registered stick movement and release, and quit after 415 gameplay frames. | Host-created checkpoint without assistance. No full drive, visual check or handheld run. |
 | [Dev446 · M01](../reports/campaign/M01_READINESS.md) | On PSTV, objective 106 appeared after the beach conversation. Both EVA shortcuts selected the intended tab. Movement resumed and Quit completed. | Remote input from a beach autosave. No visual, audio or handheld confirmation. The new touch fix has host coverage only. |

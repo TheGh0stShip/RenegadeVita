@@ -1,4 +1,134 @@
 {
+  "dev447_action_20261228": {
+    "candidate": "A3.5-dev447",
+    "pstv_m02_action": {
+      "receipt_sha256": "640aef8596dbf8319f7ace1970df92c83438ef6938fb4f1ca400ef816ae13433",
+      "verified_cleanup": true,
+      "idle": true,
+      "session_sha256": "227189744dcd96ecc2c91f5cb808bfde75fee18a5494b326ca90a24042d8898f",
+      "source_sha256": "52e4bc06416977f9b7777f77833af78846804a0a9af36f97d3439720ff1b754d",
+      "frames": 759,
+      "initial_vehicle_frame": 120,
+      "triangle_ms": 220,
+      "action_dik_e": true,
+      "matched_transition": "9/VEHICLE_EXIT",
+      "same_vehicle_occupants": [
+        1,
+        0
+      ],
+      "on_foot_frame": 240,
+      "first_person": true,
+      "eva_resumed": true,
+      "lateral_ms": 850,
+      "walking_frames": [
+        480,
+        600
+      ],
+      "horizontal_displacement": 3.784,
+      "frame_720": "WOUNDED, health 100",
+      "clean_exit": true,
+      "visual_acceptance": false
+    },
+    "host_sha256": "5914511a902fd0f07c412c497797b9c08e9112502eee1f9f17e8d7416afb66a2",
+    "host_route": "tools/campaign_pilot/checkpoints/M02-exit.route",
+    "focused_tests": 212,
+    "pure_host_cases": 1423,
+    "player_arm_objects_compared_without_debug_info": [
+      "campaign_pilot.cpp",
+      "renegade_directinput.cpp",
+      "a31_vita_runtime.cpp"
+    ],
+    "player_arm_object_results": "All three matched dev447. No new player package.",
+    "host_rejected": [
+      "M02 save supplied to M01",
+      "on-foot result with --require-vehicle",
+      "starting copy mismatch",
+      "missing or out-of-order restore markers",
+      "pilot started another goal before save"
+    ],
+    "seated_and_exit_reload_frames": 120,
+    "road_reload_frames": 600,
+    "runs": [
+      {
+        "step_ms": 16,
+        "seated": {
+          "time_s": 0.3,
+          "save_sha256": "ea03bc7cd046a25035cf7e1bbd26a7e1b9d8a19bb428d37778b62e1d9b74ff06",
+          "run_sha256": "0f926de2d0f0fe0e9b56263ecba50d34c7c8d0baa56bde20494b5217d13ec0f9",
+          "reload_sha256": "7c7d852dadd4713a2b8c8e0faea3de9550cc7ab9b2e18b67647d9305c0dba9c0"
+        },
+        "exit": {
+          "time_s": 0.32,
+          "save_sha256": "d63c21dd8ff1fb4a36607648c0a7e5d7f93ebc2f97f3e9197086bcb530fe5517",
+          "run_sha256": "21477329aeb3a86b53371e3d3b7ec121ba6d4eb188df91dfd7cec2c305cca0ac",
+          "reload_sha256": "0860712ec6db31bfb099dc53ee5408e4ca8e87d6008c2f0865b7d54043e88759"
+        },
+        "road": {
+          "time_s": 357.69,
+          "save_sha256": "035947456cfc14e493c1a5d936531038b5d252a810b38d6d9dfd8ba1f02810e0",
+          "run_sha256": "d23b5f2f1a0f1d1e435eabb6d7b374aa84b71b4c01771d1b12e9a6598dea7adf",
+          "reload_sha256": "d65955193f407da39f955a118177144712c16ca08981655da2c2069b82f90670"
+        },
+        "continuation": {
+          "death_s": 41.06,
+          "log_sha256": "57120fd8fee6aa6ddc90f076c79f80156458cc53308020706803797cc4995c1c",
+          "timed_events_identical_to_baseline": true
+        }
+      },
+      {
+        "step_ms": 33,
+        "seated": {
+          "time_s": 0.33,
+          "save_sha256": "21920f2f0bbf6c85576d23818d457cc36b91327b6e2c54ab159b7c6cb67087b9",
+          "run_sha256": "e337c83b4dc6e1be074b16ef1cb7b24fd66cd53abd516dc232830d4a7d030992",
+          "reload_sha256": "0f8a209055a426c58b8c40b5175ec3dfec8ab7fb7058257fdc2bd87d3c94db06"
+        },
+        "exit": {
+          "time_s": 0.36,
+          "save_sha256": "606a8289e888f940a9f0de70c4edc853d6de13636e9c1feaff173fd7c25cecad",
+          "run_sha256": "410d3ea2f0a9594b4f2c830112449af8c91aa89c09dc65c9d33cece8b6699fd1",
+          "reload_sha256": "be0274664523f49e940dbdf55e971ff35338aa5f926880cdd404180358ac3605"
+        },
+        "road": {
+          "time_s": 347.18,
+          "save_sha256": "0bd75a95987bd46aa40f185268675158e4541d2eeaa73f803b22499f27ef79d5",
+          "run_sha256": "7fcc6cbc3e7f246598a6cdd7b60436a2ab67cc7a09587a11efa7bf77251dfec5",
+          "reload_sha256": "533da503b57ae3020e9c42b9704bfee4361518081dc74879a972815ac9a96198"
+        },
+        "continuation": {
+          "death_s": 33.56,
+          "log_sha256": "b9e6bb040e6044376482081abebdb28c87b2a7a86d0de589cb04cd091efdbc7e",
+          "timed_events_identical_to_baseline": true
+        }
+      },
+      {
+        "step_ms": 50,
+        "seated": {
+          "time_s": 0.3,
+          "save_sha256": "fbcc5e252a64114b12f0d8a7644dc76df2ffe7e8546f7b817fbd8ab6b25912b8",
+          "run_sha256": "41f9e0892f2f9f72c027464a7cb2b04aa78810b154a00fe263185628f905951c",
+          "reload_sha256": "8b1399303b41c3b13281738dc2ff05b65cf29b3731cb4190231f9664f185076b"
+        },
+        "exit": {
+          "time_s": 0.35,
+          "save_sha256": "9b77b8e57b99b28574ff725f6e402c3b90494a21984ff543f1e2de403ee2d972",
+          "run_sha256": "1121e176970ea53cef6555685df9b0034aee18f13a0998be08e49811fe9fc06e",
+          "reload_sha256": "e4ce43f2bcec4d7fb1f00da39e9b8a282269c993b7df93bce7e41b5233f913e2"
+        },
+        "road": {
+          "time_s": 369.93,
+          "save_sha256": "43f0dc495faa775b3e69c4a0471af6d01d154981b296acef9ba40cbd5d63bb61",
+          "run_sha256": "d5cfb0d39e16c9050ee2b095326174fb2f4f02fe82292d6ee2f6280f87a60f00",
+          "reload_sha256": "b58da599d204dfeb0789ddd5af7c0e45aaf7946e76322591530b24c1234ce21d"
+        },
+        "continuation": {
+          "death_s": 34.5,
+          "log_sha256": "d41471b7bc962a2bf8383a61555da53a349d95697a58a45d037d131151abbb67",
+          "timed_events_identical_to_baseline": true
+        }
+      }
+    ]
+  },
   "dev447_20261228": {
     "candidate": "A3.5-dev447",
     "development_checkpoint": false,

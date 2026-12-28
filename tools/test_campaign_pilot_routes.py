@@ -387,7 +387,7 @@ class CheckpointTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.log = self.root / "run.log"
-        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False,
+        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False, load_save=None,
                               binary=ROOT / "fake", retail=ROOT)
         self.written = [
             "A4 campaign pilot: t=90.0 pos=88.0,310.0,-13.2 goal_begin 12 line=14 goto 100361 #",
@@ -430,9 +430,37 @@ class CheckpointTests(unittest.TestCase):
                     self.check()
                 trace[i] = line
 
+    def test_checkpoint_from_a_save_requires_the_original_input_and_ordered_restore(self):
+        self.opts.load_save = self.root / "source.sav"
+        self.opts.load_save.write_bytes(b"starting point")
+        copy = self.save.with_name("pilotstart.sav")
+        copy.write_bytes(self.opts.load_save.read_bytes())
+        restore = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archive_admitted=true",
+                   "a31.campaign_checkpoint_restored=true"]
+        written = self.written
+        self.written = restore + written
+        self.check()
+        for trace in (written, restore[1:] + written, restore[::-1] + written, written + restore,
+                      restore + ["a31.campaign_checkpoint_restored=false"] + written):
+            self.written = trace
+            with self.subTest(trace=trace), self.assertRaisesRegex(ValueError, "starting checkpoint"):
+                self.check()
+        self.written = restore + written
+        copy.write_bytes(b"different")
+        with self.assertRaisesRegex(ValueError, "starting checkpoint"):
+            self.check()
+        copy.unlink()
+        with self.assertRaisesRegex(ValueError, "starting checkpoint"):
+            self.check()
+
     def test_checkpoint_cannot_be_reported_as_a_mission_win(self):
         self.written.append("a31.campaign_pilot_mission_won=true")
         with self.assertRaises(ValueError):
+            self.check()
+
+    def test_checkpoint_must_not_advance_into_next_goal_on_the_same_frame(self):
+        self.written.insert(2, "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_begin 13 line=15 exit  #")
+        with self.assertRaisesRegex(ValueError, "advanced past checkpoint"):
             self.check()
 
     def test_checkpoint_waypoint_cannot_be_proved_by_its_absence(self):
@@ -508,6 +536,24 @@ class CheckpointTests(unittest.TestCase):
                     self.assertRaises(SystemExit) as error:
                 run_campaign_pilot.parse_options(["M08", *flags])
             self.assertEqual(error.exception.code, 2)
+
+    def test_start_save_and_later_checkpoint_use_different_files(self):
+        args = ["M02", "--load-save", str(self.save), "--checkpoint-goal", "2",
+                "--binary", str(self.root / "host"), "--retail", str(self.root),
+                "--output", str(self.root / "output")]
+        opts = run_campaign_pilot.parse_options(args)
+        self.assertEqual(opts.restarts, 0)
+        with mock.patch.object(run_campaign_pilot.subprocess, "Popen") as launch:
+            _, log = run_campaign_pilot.play(opts, 33)
+        env = launch.call_args.kwargs["env"]
+        self.assertEqual(env["A31_HOST_PILOT_CHECKPOINT_GOAL"], "2")
+        self.assertEqual(env["A31_HOST_PILOT_SAVE"], r"save\pilotstart.sav")
+        folder = log.parent / "user/save"
+        self.assertEqual((folder / "pilotstart.sav").read_bytes(), self.save.read_bytes())
+        self.assertFalse((folder / "hostresume.sav").exists())
+        for invalid in (["--missions", "2"], ["--restarts", "1"]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                run_campaign_pilot.parse_options(args + invalid)
 
     def test_checkpoint_defaults_are_independent_of_normal_restarts(self):
         self.assertEqual(run_campaign_pilot.parse_options(["M08"]).restarts, 10)

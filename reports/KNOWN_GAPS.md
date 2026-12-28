@@ -2,6 +2,10 @@
 
 ## Dev447 · December 28, 2026
 
+The [Triangle test](campaign/M02_READINESS.md) confirmed the player
+action and exit on PSTV. It does not explain the earlier transition
+without a button press. Continuous camera and handheld checks remain.
+
 The [quicksave fallback](DEV447_QUICKSAVE_ROTATION.md) cannot protect
 rotation if both preference writes fail or the process stops between
 the save and the first successful preference write. Check on-screen

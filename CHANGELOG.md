@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Added [paired host checkpoint tests](tools/campaign_pilot/README.md#compare-two-points-from-the-same-save) from one starting save. Fixed the pilot starting the next action before the requested checkpoint was written.
 - Protected [quicksave rotation](reports/DEV447_QUICKSAVE_ROTATION.md) when a save commits but the normal preference write fails.
 - Checked that an [M02 checkpoint](reports/campaign/M02_READINESS.md) restores the player's seat and driver role. The development runner now rejects missing waypoints as checkpoint evidence and no longer repeats held key presses after a flush.
 - Fixed a touch drag that could jump to a second finger and prevented duplicate clicks after an interrupted touch. Controller camera toggles no longer produce a rear-touch message.

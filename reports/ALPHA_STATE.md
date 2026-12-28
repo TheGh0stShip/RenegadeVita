@@ -2,7 +2,9 @@
 
 ## December 28, 2026
 
-[Dev463](DEV463_SAVE_RECOVERY.md) is the latest internal player build. It protects
+[Dev464](DEV464_AUTOSAVE_WARNING.md) is the latest internal player build.
+It uses the original campaign message window for autosave failures.
+[Dev463](DEV463_SAVE_RECOVERY.md) protects
 a prior save that survived alongside a damaged or incomplete replacement.
 [Dev462](DEV462_NATIVE_AUTOSAVE.md) lets the card finish an autosave
 while play continues. PSTV loaded its M03 autosave in a new process.

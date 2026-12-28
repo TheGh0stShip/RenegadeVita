@@ -23,13 +23,13 @@ can finish synchronously. A successful handoff says nothing about
 whether the file reached storage. The game keeps ownership through
 a menu wait timeout and checks the eventual result.
 
-On failure, the [gameplay renderer](../port/platform/a31_gameplay_boundary.cpp)
-waits for a presented frame with active combat and no open dialog.
-The original text display prints “Autosave failed. Check free space
-and save manually.” Mission help, objective text and subtitles use
-their usual queues. A newer success or a mission reset cancels a
-pending warning. The [text cache](../staging/commando/textdisplay.cpp)
-now drops lines after a flush or expiry, including an immediate restart.
+The intended warning failed on PSTV. Dev462 tried to use the desktop
+text display, which had no active instance. The save code recorded
+the failure and queued the warning, but it never reached the player.
+[Dev464](DEV464_AUTOSAVE_WARNING.md) uses the original campaign window
+instead. A newer success or a mission reset cancels a pending warning.
+The [text cache](../staging/commando/textdisplay.cpp) also drops
+old lines after a flush or expiry.
 
 ## Two matched PSTV transitions
 
@@ -98,6 +98,26 @@ executable matched the VPK. The emulator was left closed.
 | Dev462 M03 autosave | `b6bea89f72e2d28e73102c2a2b443dd3f1b259b104faed4e238a718a8642fcdd` |
 | Dev462 normal PSTV receipt | `dd9add4b9f4c2219166d059991b31b733e9599ebc6460386d2237834994be44b` |
 | Dev462 cold launch log | `1bbec6c6c99a2ce91877bd4c8ba478c18918d754b08b48d2bdcee5ed7eab9ee7` |
+
+## Refused write on PSTV
+
+One separate run blocked the temporary autosave path. The writer
+reported failure and the game received that result exactly once.
+The previous autosave was byte-identical after exit. A manual save
+to the empty slot 01 succeeded in 210.062 ms. It contained M03 and
+was 804,226 bytes long. The five original files were restored.
+
+**The player warning failed.** Both native sessions had an inactive
+desktop text display. No warning submission occurred. The host
+test had supplied an instance and missed that dependency. See the
+[corrected delivery path](DEV464_AUTOSAVE_WARNING.md).
+
+| Private evidence | SHA-256 |
+| --- | --- |
+| Refusal receipt | `34e2b919507aa5c1b852463ad1e06401a8209eae3888daceba2d725f7500f8aa` |
+| Session log | `9fe59f81bd18594164d2e5b4419c5397dba5710f0a71ffc42c1f83e299620597` |
+| Preserved autosave | `ae3dd1bab1b7abe22bf67a211deb53332eaabbd0c0ebf75a0181680183e651a4` |
+| M03 manual save | `214acdfb150ecfb6e3488cf69205926878331082fb5d91fa4904e9afbb548b92` |
 
 ## Release boundary
 

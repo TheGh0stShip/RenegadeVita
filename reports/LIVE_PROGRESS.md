@@ -1,20 +1,29 @@
 # Live engineering progress
 
-## Dev463 and dev462 · December 28, 2026
+## Dev464 · December 28, 2026
 
-[█████░] 5/6 dev462 checks complete.
+[████] 4/4 native warning checks complete.
 
-Dev462 passed host contracts, ARM packaging, Vita3K installation, the
-[matched PSTV transition](DEV462_NATIVE_AUTOSAVE.md) and cold load.
-The 765,634-byte save survived a new process. The refused write
-remains under test.
+The [warning fix](DEV464_AUTOSAVE_WARNING.md) passed host contracts, ARM
+verification, Vita3K installation and a forced failure on PSTV.
+After the hidden loading frames the original campaign window
+accepted one warning, and the first gameplay render completed.
+The old autosave survived. Check actual text placement on each
+display before signing off on the presentation.
 
-[███░] 3/4 dev463 checks complete.
+[████] 4/4 dev463 recovery checks complete.
 
-The [backup fix](DEV463_SAVE_RECOVERY.md) passed host recovery,
-ARM package checks and Vita3K installation. Two original host startup
-runs recovered one M03 save with no duplicate. Load a recovered slot
-on PSTV next. These counts cover candidate checks only.
+The host, ARM package, Vita3K install and [PSTV recovery](DEV463_SAVE_RECOVERY.md)
+passed. Startup put the intact backup from slot 93 into free slot 01.
+The original menu loaded M03 and restored player control. All five
+original files were verified after cleanup.
+
+[█████░] 5/6 dev462 checks passed.
+
+Host contracts, packaging, installation, a native write and a cold
+load passed. The [refusal test](DEV462_NATIVE_AUTOSAVE.md) preserved
+the previous save and manual saving worked. The warning failed.
+The counts cover these candidate checks only.
 
 ## Dev461 campaign follow-up · December 28, 2026
 

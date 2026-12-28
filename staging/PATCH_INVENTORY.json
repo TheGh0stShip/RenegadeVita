@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5f3e317f4893ef7c27ca5140e0d32a54464540337881fef58c1d6ccdde378529",
+  "stage_script_sha256": "42c52bc96fab1501e0edf16c60203c8dd6fe4b54ffb3231ff42d3d3c799290d1",
   "patch_count": 838,
   "patches": [
     {
@@ -4182,7 +4182,7 @@
     {
       "path": "port/patches/commando-a48-background-autosave.patch",
       "stage_directory": "",
-      "sha256": "b8356bb88baa183e7e5cbc70850c94a4a00ce86d218a7cdb0afa509db64243f9"
+      "sha256": "81bacca3555b638110d9447dfe5e2174b2abc6d2d5fb9023d3cfa0861e021d47"
     },
     {
       "path": "port/patches/combat-a47-ladder-zone-size.patch",
@@ -4195,5 +4195,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "1d0e5720924d1b4081dbb2b7da35bbf7c5fbf7dae142ce2b305134ab442811cc"
+  "registry_sha256": "e74c0b08660671c741b2b6d7a0de35bbb7648485076dd90d7980921569358ada"
 }

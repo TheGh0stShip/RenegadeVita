@@ -188,7 +188,8 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present = true);
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 // The original save owner publishes completion on the game thread.
 void A31_Vita_Reset_Autosave_Notice();
-bool A31_Vita_Take_Autosave_Notice();
+bool A31_Vita_Autosave_Notice_Pending();
+void A31_Vita_Acknowledge_Autosave_Notice();
 #endif
 /* Install a presentation/lifecycle observer at CombatManager's original misc
 ** handler seam. Mission00 and Combat remain the sole owners of completion. */

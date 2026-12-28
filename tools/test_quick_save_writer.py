@@ -369,17 +369,28 @@ static int A30_Vita_Log(const char *message, int value, int current) {
 #define RENEGADE_A4_ORIGINAL_GAMEMODE 1
 static int dialogs = 0, shown = 0, notices_logged = 0;
 struct DialogMgrClass { static int Get_Dialog_Count() { return dialogs; } };
-static int A30_Vita_Log(const char *) { return ++notices_logged; }
+static int A30_Vita_Log(const char *s) {
+	CHECK(!strcmp(s, "A4 autosave: warning accepted by MessageWindow\n"));
+	return ++notices_logged;
+}
+#define RENEGADE_FRAME_PROFILE(name) ((void)0)
+using WideStringClass = std::string;
 struct Combat { bool active; bool Is_Active() { return active; } };
 struct Display {
-	void Print_System(const char *s) {
-		CHECK(std::string(s).find("Autosave failed.") == 0 && s[strlen(s)-1] == '\n');
+	bool ready = false;
+	int entries = 1; // A mission line is already in the log.
+	int Get_Log_Count() const { return entries; }
+	bool Has_Data() const { return ready && entries > 0; }
+	void Add_Message(const WideStringClass &s, Vector3, void *actor, float seconds) {
+		CHECK(s.find("Autosave failed.") == 0 && actor == nullptr && seconds == 8.0f);
+		if (!ready) return;
+		++entries;
 		++shown;
 	}
 	void Render() {}
 };
-static void Draw(bool present, Combat *combat_mode, Display *text_display) {
-	struct { bool text_display_render_called = false; } trace;
+static void Draw(bool present, Combat *combat_mode, Display *message_window) {
+	struct { bool message_window_render_called = false; } trace;
 @DRAW@
 }
 static bool NeedsRefresh(int queued, int cached) {
@@ -466,7 +477,7 @@ int main()
 	CHECK(last.empty() && busy == 2 && waits == before_waits && slot_a);
 	hangs = true; frames = 100;
 	CombatGameModeClass::Process_Quick_Save(true);
-	CHECK(!A31_Vita_Take_Autosave_Notice() && completions == 1);
+	CHECK(!A31_Vita_Autosave_Notice_Pending() && completions == 1);
 	hangs = false; frames = 0;
 	CombatGameModeClass::Process_Quick_Save(false);
 	CHECK(completions == 2 && warnings == 0 && texts == 6 && slot_a);
@@ -477,7 +488,7 @@ int main()
 		int previous = warnings;
 		CombatGameModeClass::Process_Autosave_Request();
 		CHECK(!requested && !armed);
-		if (path == WORKER) CHECK(!A31_Vita_Take_Autosave_Notice());
+		if (path == WORKER) CHECK(!A31_Vita_Autosave_Notice_Pending());
 		CombatGameModeClass::Process_Quick_Save(true);
 		CombatGameModeClass::Process_Quick_Save(false);
 		Combat mode{true}; Display display;
@@ -488,8 +499,12 @@ int main()
 		mode.active = false; Draw(true, &mode, &display);
 		mode.active = true; dialogs = 1; Draw(true, &mode, &display);
 		CHECK(shown == initial && notices_logged == initial);
-		dialogs = 0; Draw(true, &mode, &display); Draw(true, &mode, &display);
-		CHECK(shown == initial + 1 && notices_logged == shown && !A31_Vita_Take_Autosave_Notice());
+		dialogs = 0; Draw(true, &mode, &display);
+		CHECK(A31_Vita_Autosave_Notice_Pending() && shown == initial && notices_logged == initial);
+		display.ready = true;
+		Draw(true, &mode, &display); Draw(true, &mode, &display);
+		CHECK(display.entries == 2);
+		CHECK(shown == initial + 1 && notices_logged == shown && !A31_Vita_Autosave_Notice_Pending());
 		CHECK(warnings == previous + 1 && slot_a && texts == 6 && errors == 2);
 	}
 	// A prior mission's delayed failure or an already superseded warning
@@ -502,18 +517,18 @@ int main()
 	CombatGameModeClass::Process_Autosave_Request();
 	CHECK(requested && auto_writes == old_count);
 	CombatGameModeClass::Process_Quick_Save(true);
-	CHECK(!A31_Vita_Take_Autosave_Notice() && requested);
+	CHECK(!A31_Vita_Autosave_Notice_Pending() && requested);
 	fails = false;
 	CombatGameModeClass::Process_Autosave_Request();
 	CombatGameModeClass::Process_Autosave_Request();
 	CombatGameModeClass::Process_Quick_Save(true);
-	CHECK(!requested && auto_writes == old_count + 1 && !A31_Vita_Take_Autosave_Notice());
+	CHECK(!requested && auto_writes == old_count + 1 && !A31_Vita_Autosave_Notice_Pending());
 	CHECK(NeedsRefresh(0, 1) && NeedsRefresh(1, 2) && !NeedsRefresh(0, 0));
 	auto_path = DIRECT_FAILED; requested = true;
 	CombatGameModeClass::Process_Autosave_Request();
 	auto_path = DIRECT_OK; requested = true; fails = false;
 	CombatGameModeClass::Process_Autosave_Request();
-	CHECK(!A31_Vita_Take_Autosave_Notice());
+	CHECK(!A31_Vita_Autosave_Notice_Pending());
 	CHECK(completions == submissions && submissions == auto_writes && slot_a);
 	puts("PASS");
 }
@@ -571,7 +586,7 @@ class QuickSaveWriterTests(unittest.TestCase):
         manual = (STAGE / 'commando/dlgsavegame.cpp').read_text('latin1')
         guard = manual.index('#if defined(RENEGADE_VITA_PORT)', manual.index('::Save_Game (bool prompt)'))
         frame = (ROOT / 'port/platform/a31_gameplay_boundary.cpp').read_text()
-        draw = frame.index('if (text_display != NULL)', frame.index('trace.text_display_available ='))
+        draw = frame.index('if (message_window != NULL)', frame.index('trace.message_window_available ='))
         display = (STAGE / 'commando/textdisplay.cpp').read_text('latin1')
         changed = display.index('bool changed=', display.index('TextDisplayGameModeClass::Render()'))
         harness = (SLOTS.replace('@SOURCE@', source)

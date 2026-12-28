@@ -2860,7 +2860,7 @@ test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a48-background-autosave.patch"
 test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
-	"14af81a4d8255d5a23a76adc6587061a4dbe1911e5cae2997765a6e49dd0e2b5"
+	"205e80add6818ca499b4a0f21ff500656ce038cc95c955cc7fa93e072becdc76"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/combat/unitcoordinationzonemgr.cpp" | cut -d' ' -f1)" = \

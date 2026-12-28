@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev463](../reports/DEV463_SAVE_RECOVERY.md) is the current internal alpha. If both a save and its older backup exist at startup, a readable backup can appear in a separate manual slot. See [save recovery](TROUBLESHOOTING.md#a-save-disappears-after-an-interrupted-write).
+[Dev464](../reports/DEV464_AUTOSAVE_WARNING.md) is the current internal alpha. On PSTV a failed autosave left the old file intact. The campaign window accepted one warning after loading and the first frame rendered. Dev462 had missed this warning. Text placement and handheld behavior remain unverified.
+
+[Dev463](../reports/DEV463_SAVE_RECOVERY.md) introduced backup recovery. If both a save and its older backup exist at startup, a readable backup can appear in a separate manual slot. See [save recovery](TROUBLESHOOTING.md#a-save-disappears-after-an-interrupted-write).
 
 [Dev462](../reports/DEV462_NATIVE_AUTOSAVE.md) moved the storage portion of autosaving off the game thread when the writer is available. PSTV cold-loaded the resulting M03 autosave. The matched first simulation step took 212 ms against 402 ms. The whole frame behind the loading picture took 446 ms against 465 ms. Visible performance and warning readability still need review.
 

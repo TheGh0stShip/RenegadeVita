@@ -2,16 +2,21 @@
 
 ## Native saves · December 28, 2026
 
-[Dev463](DEV463_SAVE_RECOVERY.md) protects an older save when a
-damaged file occupies the original slot. The host recovered a PSTV
-M03 backup into slot 03, preserved the primary and made no duplicate
-on a second launch. The native PSTV test is pending.
+[Dev464](DEV464_AUTOSAVE_WARNING.md) passed the failed-write check on
+PSTV. The campaign message window accepted one warning after loading
+and the first gameplay frame finished rendering. The previous
+autosave survived. On dev462 the same failure produced no message.
+Physical readability remains open.
 
-[Dev462](DEV462_NATIVE_AUTOSAVE.md) returned from an M03 autosave
-on PSTV while the card was still writing. The file survived a cold
-launch and restored control at the original position. The whole first
-frame behind the loading screen took 446 ms against 465 ms in dev461.
-Visible performance, warning readability and handheld testing remain open.
+[Dev463](DEV463_SAVE_RECOVERY.md) recovered an intact backup from
+beside a damaged primary in slot 93. On PSTV the original menu
+loaded the recovered manual slot 01 with control on the first frame.
+
+[Dev462](DEV462_NATIVE_AUTOSAVE.md) handed the M03 autosave to the
+background writer. A cold launch restored the player at the same
+position. The matched first frame behind the loading screen took
+446 ms against 465 ms in dev461. Visible performance, warning
+readability and handheld testing remain open.
 
 ## Dev461 follow-up · December 28, 2026
 

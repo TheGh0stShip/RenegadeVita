@@ -3,10 +3,12 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Prioritize [native save recovery](DEV462_NATIVE_AUTOSAVE.md), including
-an in-play checkpoint, immediate restart, a manual save after a failure
-and a cold load on each device. The selected host route reached M05.
-Repeat from New Game with the player build and check missing content.
+Continue [native save recovery](DEV463_SAVE_RECOVERY.md) and check
+the [failure warning](DEV464_AUTOSAVE_WARNING.md) against the physical
+display. Test during active play, across a suspend and immediately
+before restart. Repeat both on handheld. The selected host route
+reached M05. Repeat from New Game with the player build and check
+missing content.
 For M02, isolate why the watched value stayed at 100 in one history.
 Check the single M03 value that changes on reload against a matching
 stock PC run. One specialist covers both devices

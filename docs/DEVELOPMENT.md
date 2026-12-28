@@ -23,10 +23,12 @@ Wait for the terminal write result, then cold-load the new autosave.
 Check the map, objectives and original player binding.
 
 On a separate run with backed-up saves, test an unavailable temporary
-file. Confirm that the previous save survives, the game reports the
-failure once when play resumes and a manual save still works. A line
-in the log confirms submission to the text renderer. Review the
-display separately for readability.
+file. Check that the old save survives, the game records one failed
+write and a manual save still works. Starting in [dev464](../reports/DEV464_AUTOSAVE_WARNING.md),
+look for one message-window acceptance after hidden frames and check
+that the original render path completes. Inspect the display separately
+for readability. A completion result alone missed a real failure in
+dev462.
 
 ## Check a failed rank write
 

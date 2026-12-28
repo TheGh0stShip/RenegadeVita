@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev464 · internal](reports/DEV464_AUTOSAVE_WARNING.md) | After a failed M03 autosave on PSTV, the campaign window accepted one warning and the old save stayed intact. Screen readability still needs review. |
 | [Dev463 · internal](reports/DEV463_SAVE_RECOVERY.md) | Startup can put a readable backup in a free manual slot when both versions survive an interrupted overwrite. The newer file stays in place. |
 | [Dev462 · internal](reports/DEV462_NATIVE_AUTOSAVE.md) | Campaign autosaves can finish in the background. On PSTV, a fresh launch loaded the new M03 autosave with control on the first frame. |
 | [Dev461 · follow-up](reports/DEV461_CAMPAIGN_CONTINUITY.md) | PSTV restored an M03 save after a cold launch. The host reached M04 by reloading selected saves. A continuous unassisted run remains open. |

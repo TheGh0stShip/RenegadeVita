@@ -58,7 +58,7 @@ Two separate M03 startup and restart runs used copies of a real
 
 The first launch reported one recovery. Both runs rebound the original
 player on restart. The second launch reported no further recovery.
-These checks do not establish that a physical menu can load slot 03.
+The separate PSTV check below used slot 01 on a different profile.
 
 The [sealed-save regression](../tools/test_sealed_save.py) failed
 before the fix and passed afterward. It covers payload damage, a
@@ -86,7 +86,32 @@ checkpoints, the test driver and retail assets.
 | First startup log | `47d31c31120fcadfe7fe2b34b612b097e0e242242fe3170ade93c65dc9d59942` |
 | Second startup log | `124530672c51ef15bdb1f3e686313319767c9c92331117a138dcf91e15d3af08` |
 
-PSTV recovery and a direct load of the rescued slot are pending.
+## PSTV recovery through Load Game
+
+A separate physical run used a three-byte primary in disposable slot
+93 and the original M03 autosave as its backup. Startup reported one
+recovery. Slot 01 was the first free manual slot on that profile.
+It contained the exact 765,634-byte backup and slot 93 still held the
+same three bytes.
+
+The original Load Game menu listed the recovered slot at row zero.
+Choosing it loaded M03 with full health, the recorded position and
+control on frame zero. The EVA pause menu opened. Both test slots
+were rechecked and removed after exit. All five original files and
+the idle executable were verified. The private receipt covers 36
+files and 15 log entries.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| PSTV receipt | `e4c366fd4cde0529e4cb4242ebd771ec2ece4ab55f13c504d35a55ced1fb2513` |
+| Session log | `5d4eea99b599d5d0300e0194d6eda972e826a7aa901bc676722817d7fb8eef2e` |
+| Original backup and recovered manual save | `b6bea89f72e2d28e73102c2a2b443dd3f1b259b104faed4e238a718a8642fcdd` |
+| Three-byte test primary before and after | `6d386bfb3123df2cd2a80be64a718a0b01c24d652f73fce6e98e14de2849c458` |
+
+## Remaining checks
+
+This build inherited the [missing autosave warning](DEV462_NATIVE_AUTOSAVE.md)
+observed in dev462. [Dev464](DEV464_AUTOSAVE_WARNING.md) changes the display path.
 Handheld testing, a full campaign from New Game, visual checks
 and extended play remain open. The [beta criteria](campaign/BETA_READINESS.md)
 and public downloads are unchanged.

@@ -12,7 +12,8 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Dev463](../DEV463_SAVE_RECOVERY.md) · A damaged primary can coexist with a readable backup recovered into a free manual slot. | Check both devices through suspend, interruption, recovery and another successful save. |
+| [Dev464](../DEV464_AUTOSAVE_WARNING.md) · PSTV retained the previous autosave on a refused write. The campaign window accepted the warning once after loading. | Check readability and repeated saves in active play on both devices. |
+| [Dev463](../DEV463_SAVE_RECOVERY.md) · PSTV recovered the older M03 file into a new manual slot and loaded it with the original position and control. | Check both devices through suspend, interruption, recovery and another successful save. |
 | [Dev462](../DEV462_NATIVE_AUTOSAVE.md) · PSTV wrote the M03 autosave in the background, then loaded it in a new process with frame-zero control. | Check visible presentation, active-play frame times and the same handoff on the handheld. |
 | [Dev461 follow-up](../DEV461_CAMPAIGN_CONTINUITY.md) · Selected host checkpoints carried four ranks into M04. PSTV cold-loaded M03 with both pending objectives. The assisted host run saved all 12 ranks with two retries and no teleports. | All four fresh unassisted attempts stopped before M03. Verify the third prisoner at 101194, a genuine M05 handoff and a full campaign on one player build. |
 | [Dev461](../DEV461_RANK_RECOVERY_AND_M02.md) · Two new 33 ms host histories completed objective 203 and repeated it at three reload intervals each. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. | Prove normal play through M03, resolve the M03 comparison and check the handheld. |

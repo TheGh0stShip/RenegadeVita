@@ -42,11 +42,13 @@ successful autosave. The five-second menu wait can expire while the
 worker is still running. Retain ownership in that case and wait for
 the terminal result. Autosaves never rotate the two quicksave slots.
 
-A failed autosave queues a system message for the first presented
-frame with active Combat and no open dialogs. A subsequent success
-or mission reset cancels a pending message. The text renderer also
-drops cached lines when the queue shrinks. Mission help and subtitles
-keep their original display paths.
+[Dev464](../DEV464_AUTOSAVE_WARNING.md) queues a warning for the first
+presented gameplay frame with active Combat and no open dialog.
+The message window must accept the line before the game clears the
+request. A newer successful autosave, restart or teardown also cancels
+it. The original window applies its usual line limits. Scripted help
+keeps its own HUD field. In dev462 the debug display had no active
+instance on PSTV and the message never reached it.
 
 ## An interrupted overwrite
 

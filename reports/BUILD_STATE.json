@@ -1,7 +1,56 @@
 {
+  "dev464_autosave_warning_20261228": {
+    "candidate": "A3.5-dev464",
+    "review": "reports/DEV464_AUTOSAVE_WARNING.md",
+    "status": "Internal alpha. PSTV forced failure, one warning acceptance, full render and manual recovery passed. Visual review remains open.",
+    "change": "Deliver the failed autosave notice through the campaign message window and acknowledge only after insertion.",
+    "host": {
+      "focused": 378,
+      "pure": 1430,
+      "modules": 190,
+      "unavailable_message_window_retry": true
+    },
+    "build": {
+      "label": "A3.5-dev464",
+      "vpk": "0ae92deb2f1a49744c4371c6a15d4e9bb22a79ae65305d8033f77336c38e2dfa",
+      "self": "425eb06441c250ac7d5f70391fe886369bdd84a1d552025b12f21adaa6c8f9ef",
+      "elf": "74cf1cdc97cfb171da7924c099632baffdb3eb1aefb00e7436b87cf553dd4023",
+      "vpk_bytes": 6736804,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 838,
+      "map_sha256": "289906864b9b77c1b2d4474695dc8fbef8230d345a64f3317991358c6e06fd4c",
+      "symbols_sha256": "f3c1e75113b5960112b7a831258bb060c34abaff59e4125012014307c9ab2655",
+      "inventory_sha256": "fcf069467c07ebe79615760b563bcf7c47a1ef95fdf183b479843c9570663f15",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "host_validation": "Current contracts plus retained dev318 integration log",
+    "pstv": {
+      "candidate": "A3.5-dev464",
+      "receipt": "e7afac2babf7bcfd9e4e1cb1631c507fec451a2942c5fa675ef9a70dcbcbb606",
+      "files": 51,
+      "lines": 43,
+      "session": "bf030dd0a01a5d743b270102caafd5bbe40144f715238876871f07ed244ceb0f",
+      "old_autosave": "ae3dd1bab1b7abe22bf67a211deb53332eaabbd0c0ebf75a0181680183e651a4",
+      "manual": "5a36de3dbfa3860a0b0d052c2403f8a3214792899ee13a76ccde4fd08b0873f6",
+      "manual_map": "M03.lsd",
+      "warning_count": 1,
+      "manual_bytes": 800411,
+      "log_accepted": true,
+      "renderer_completed": true,
+      "readability": "unverified",
+      "restored": true,
+      "idle": true
+    },
+    "warning_visibility": "Requires a display check",
+    "physical_vita": "untested",
+    "beta": false
+  },
   "dev463_save_recovery_20261228": {
     "candidate": "A3.5-dev463",
-    "status": "Internal alpha. PSTV recovery trial pending.",
+    "status": "Internal alpha. PSTV recovered a valid M03 backup into manual slot 01 and loaded it successfully.",
     "review": "reports/DEV463_SAVE_RECOVERY.md",
     "change": "Preserve unresolved save pairs during probes and retries. Recover a readable companion into the first free manual slot.",
     "host": {
@@ -41,12 +90,27 @@
     },
     "host_validation": "Current contracts plus retained dev318 integration log",
     "physical_vita": "untested",
-    "pstv": "pending",
-    "beta": false
+    "pstv": {
+      "candidate": "A3.5-dev463",
+      "receipt": "e4c366fd4cde0529e4cb4242ebd771ec2ece4ab55f13c504d35a55ced1fb2513",
+      "files": 36,
+      "lines": 15,
+      "session": "5d4eea99b599d5d0300e0194d6eda972e826a7aa901bc676722817d7fb8eef2e",
+      "backup": "b6bea89f72e2d28e73102c2a2b443dd3f1b259b104faed4e238a718a8642fcdd",
+      "primary": "6d386bfb3123df2cd2a80be64a718a0b01c24d652f73fce6e98e14de2849c458",
+      "unchanged": true,
+      "slot": 1,
+      "loaded": "M03.lsd",
+      "frame_zero_control": true,
+      "restored": true,
+      "idle": true
+    },
+    "beta": false,
+    "commit": "0943fd534cc8d9e30e00fc224c3033fb106a1a42"
   },
   "dev462_native_autosave_20261228": {
     "candidate": "A3.5-dev462",
-    "status": "Internal alpha. Normal M03 PSTV write and cold reload verified.",
+    "status": "Internal alpha. Normal M03 write and cold load passed on PSTV. Refused write preserved the old save, but the warning failed.",
     "review": "reports/DEV462_NATIVE_AUTOSAVE.md",
     "commit": "55ba6c7991a767b48565c7c8c3b2d48b9cb2055d",
     "host": {
@@ -119,7 +183,19 @@
         "terminal_success": true,
         "warning_submissions": 0
       },
-      "refusal": "pending",
+      "refusal": {
+        "candidate": "A3.5-dev462",
+        "receipt": "34e2b919507aa5c1b852463ad1e06401a8209eae3888daceba2d725f7500f8aa",
+        "files": 51,
+        "lines": 40,
+        "session": "9fe59f81bd18594164d2e5b4419c5397dba5710f0a71ffc42c1f83e299620597",
+        "old_autosave": "ae3dd1bab1b7abe22bf67a211deb53332eaabbd0c0ebf75a0181680183e651a4",
+        "manual": "214acdfb150ecfb6e3488cf69205926878331082fb5d91fa4904e9afbb548b92",
+        "manual_map": "M03.lsd",
+        "warning": "FAIL: no warning submitted to TextDisplay breadcrumb",
+        "restored": true,
+        "idle": true
+      },
       "visible_performance": "Unverified. One pair of first frames behind the loading picture.",
       "control_at_frame_zero": true
     },

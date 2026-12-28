@@ -1317,6 +1317,21 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 		trace.message_window_available = message_window != NULL;
 		if (message_window != NULL) {
 			RENEGADE_FRAME_PROFILE("Message Window Render");
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && defined(RENEGADE_A4_ORIGINAL_GAMEMODE) && !RENEGADE_VITA_M00_DEMO
+			// The player build can run without the desktop debug text display.
+			// Append to the campaign window only when the player can see the HUD.
+			if (present && A31_Vita_Autosave_Notice_Pending() &&
+				combat_mode != NULL && combat_mode->Is_Active() && DialogMgrClass::Get_Dialog_Count() == 0) {
+				const int count = message_window->Get_Log_Count();
+				message_window->Add_Message(WideStringClass("Autosave failed. Check free space and save manually."),
+					Vector3(1.0f, 0.75f, 0.25f), NULL, 8.0f);
+				// Add_Message returns early while its text window is unavailable.
+				if (message_window->Get_Log_Count() > count && message_window->Has_Data()) {
+					A31_Vita_Acknowledge_Autosave_Notice();
+					A30_Vita_Log("A4 autosave: warning accepted by MessageWindow\n");
+				}
+			}
+#endif
 			message_window->Render();
 			trace.message_window_render_called = true;
 		}
@@ -1333,14 +1348,6 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 			TextDisplayGameModeClass::Get_Instance();
 		trace.text_display_available = text_display != NULL;
 		if (text_display != NULL) {
-#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && defined(RENEGADE_A4_ORIGINAL_GAMEMODE) && !RENEGADE_VITA_M00_DEMO
-			// Do not spend the warning's lifetime behind the loading picture or a menu.
-			if (present && combat_mode != NULL && combat_mode->Is_Active() &&
-				DialogMgrClass::Get_Dialog_Count() == 0 && A31_Vita_Take_Autosave_Notice()) {
-				text_display->Print_System("Autosave failed. Check free space and save manually.\n");
-				A30_Vita_Log("A4 autosave: warning submitted to TextDisplay\n");
-			}
-#endif
 			text_display->Render();
 			trace.text_display_render_called = true;
 		}

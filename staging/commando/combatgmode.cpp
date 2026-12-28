@@ -1676,11 +1676,11 @@ void A31_Vita_Reset_Autosave_Notice()
 	if ( _SaveInProgress == SAVE_AUTO ) _SaveInProgress = SAVE_OLD_AUTO;
 }
 
-bool A31_Vita_Take_Autosave_Notice()
+bool A31_Vita_Autosave_Notice_Pending() { return _AutosaveWarning; }
+
+void A31_Vita_Acknowledge_Autosave_Notice()
 {
-	const bool warn = _AutosaveWarning;
 	_AutosaveWarning = false;
-	return warn;
 }
 #endif
 #endif

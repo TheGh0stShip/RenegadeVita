@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev463](DEV463_SAVE_RECOVERY.md) · Startup can recover an older save into a separate slot. A menu probe leaves both copies alone. | Check interrupted writes during play and recovery after suspend on each device. |
+| [Dev464](DEV464_AUTOSAVE_WARNING.md) · A refused save on PSTV left the previous file intact. The campaign window accepted the warning once and the frame rendered. | Inspect text placement during active gameplay and alongside mission messages. |
+| [Dev463](DEV463_SAVE_RECOVERY.md) · PSTV recovered a three-byte primary's intact backup into slot 01. Load Game restored M03 with frame-zero control. | Check interrupted writes during play and recovery after suspend on each device. |
 | [Dev462](DEV462_NATIVE_AUTOSAVE.md) · A normal PSTV handoff wrote an M03 autosave in the background and loaded it in a new process. | Verify warning readability and repeated saves during visible gameplay. |
 | [Dev461 follow-up](DEV461_CAMPAIGN_CONTINUITY.md) · The host verified 13 pairs of saves. PSTV cold-loaded a second M03 save with objectives 1000 and 1001 pending. | Test autosave selection directly, trace prisoner 3 at the M04 rally and repeat from New Game. |
 | [Dev461](DEV461_RANK_RECOVERY_AND_M02.md) · The host saved during M02, continued live and checked the same save in a separate process. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. | Verify the startup read failure on an isolated device profile, and finish M02 from New Game. |

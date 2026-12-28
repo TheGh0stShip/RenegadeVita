@@ -1,5 +1,19 @@
 # M03 readiness: source and retail-data trace
 
+## Dev464 · M03 autosave failure
+
+The [refused-write test](../DEV464_AUTOSAVE_WARNING.md) repeated the M02
+handoff on PSTV. The previous autosave survived. The campaign message
+window accepted a single warning after three hidden frames and the
+first normal frame rendered with control. Check readability on screen.
+
+## Dev463 · Rescued M03 save on PSTV
+
+Startup kept a three-byte primary in slot 93 and moved its intact
+backup to slot 01. The [original Load Game menu](../DEV463_SAVE_RECOVERY.md)
+loaded the backup at the same M03 position with control and full
+health. The later objective-state comparison remains open.
+
 ## Dev462 · PSTV campaign autosave
 
 The [native write test](../DEV462_NATIVE_AUTOSAVE.md) used the same

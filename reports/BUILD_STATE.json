@@ -1,4 +1,68 @@
 {
+  "dev467_eva_objectives_20261228": {
+    "candidate": "A3.5-dev467",
+    "review": "reports/DEV467_EVA_OBJECTIVES.md",
+    "status": "Internal alpha. PSTV opened M02 at 203, moved to 202 and back, then followed a HUD cycle to 202. Visual and handheld checks remain open.",
+    "change": "Use objective indices for EVA row order, focus the list when requested and resolve map positions through the original objective.",
+    "host": {
+      "focused": 331,
+      "pure": 1431,
+      "modules": 190,
+      "integrated_log_reused": "dev318",
+      "saved_states": 7,
+      "hud_selections": 52,
+      "wrong_rows_before": 232,
+      "wrong_rows_after": 0,
+      "live_and_fixed_markers": true
+    },
+    "build": {
+      "label": "A3.5-dev467",
+      "vpk": "df1a5c69bed24b4a0762bc4abc52c71a352c0a8ecc7d70c189084250a6670004",
+      "self": "d05d7497b404130e3313106c61fcc57177db746abeca9d17e5250daab0623c73",
+      "elf": "af78154a7ffb281f883b28b69950629fae219408d988943dd00e736d6c7e4285",
+      "vpk_bytes": 6738487,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 841,
+      "map_sha256": "3c990553181498bb7280040352ffda8eb7b8537b7627646b51bdf0942ee39ba6",
+      "symbols_sha256": "78c49e1b8637a1bbea13b70ddfa2a64be6ce8dbfd24f84c1bd3a7d3fd2b58444",
+      "inventory_sha256": "5280840565be53cc754fc69eea9bcdb11930471c644e8bc1ebc32cc09adc96d8",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "candidate": "A3.5-dev467",
+      "receipt": "5eccb17cb7fc0e34c24e3ebde06669caf4b6837f99f99676a4c3be5462edb964",
+      "files": 37,
+      "lines": 50,
+      "session": "a6261d11fe564c9027eb8e70ee04bd224c8226ac2f480ce1f259f184e1f3e230",
+      "source": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "source_origin": "host",
+      "initial_objectives": 18,
+      "rows": 16,
+      "focus_control": 1218,
+      "focused_ids": [
+        203,
+        202,
+        203,
+        202
+      ],
+      "descriptions_matched": 4,
+      "resumes": 2,
+      "start_focus": 11034,
+      "save_writes": 0,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3,
+      "released": true,
+      "idle": true,
+      "visual_review": false
+    },
+    "open": [
+      "Check both screens for scrolling, legibility and map positions.",
+      "Verify M02 progression from New Game."
+    ]
+  },
   "dev466_quicksave_feedback_20261228": {
     "candidate": "A3.5-dev466",
     "review": "reports/DEV466_QUICKSAVE_FEEDBACK.md",

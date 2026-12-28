@@ -8,7 +8,15 @@
 using uint32 = uint32_t;
 using WCHAR = wchar_t;
 static_assert(sizeof(WCHAR) == 2 && sizeof(int) == 4 && sizeof(void *) == 8);
-struct Vector3 { Vector3(int = 0, int = 0, int = 0) {} };
+struct Vector3 {
+	int x, y, z;
+	Vector3(int x = 0, int y = 0, int z = 0) : x(x), y(y), z(z) {}
+	bool operator==(const Vector3 &v) const { return x == v.x && y == v.y && z == v.z; }
+};
+struct Target {
+	Vector3 position;
+	void Get_Position(Vector3 *out) { *out = position; }
+};
 struct RectClass { RectClass(int, int, int, int) {} };
 struct StringClass { bool Is_Empty() const { return true; } };
 struct WideStringClass {
@@ -33,6 +41,11 @@ struct Objective {
 	const char *HUDPogTextureName;
 	int Status = 0, LongDescriptionID = 0;
 	Vector3 Position;
+	struct {
+		Target *target = nullptr;
+		Target *Get_Ptr() { return target; }
+	} Object;
+	Vector3 Get_Position();
 	int Type_To_Color() const { return 0; }
 	const WCHAR *Type_To_Name() const { return L"type"; }
 	const WCHAR *Status_To_Name() const { return L"status"; }
@@ -58,7 +71,8 @@ void Get_Map_Texture_Filename(StringClass &) {}
 struct MapMarkerClass {
 	uint32 data = 0;
 	void Set_Name(const WCHAR *) {}
-	void Set_Position(const Vector3 &) {}
+	Vector3 position;
+	void Set_Position(const Vector3 &value) { position = value; }
 	void Set_Rect(const RectClass &) {}
 	void Set_Color(int) {}
 	void Set_User_Data(uint32 value) { data = value; }
@@ -170,5 +184,21 @@ int main()
 	tab.On_Init_Dialog();
 	assert(tab.map.centered == -1 && tab.map.Get_Marker_Count() == 1);
 	tab.Expect_Objective(0, zero);
+	Objective fixed{203, L"fixed", "fixed"}, attached{1004, L"attached", "attached"};
+	fixed.Position = Vector3(16, 25, 4);
+	Target live{Vector3(-17, 32, 8)};
+	attached.Object.target = &live;
+	ObjectiveManager::items = {&fixed, &hidden, &attached};
+	for (int visit = 0; visit < 3; ++visit) {
+		if (visit == 1) live.position = Vector3(34, -6, 2);
+		if (visit == 2) attached.Object.target = nullptr;
+		TestMap opened;
+		opened.On_Init_Dialog();
+		assert(opened.map.Get_Marker_Count() == 2);
+		opened.Expect_Objective(0, fixed);
+		opened.Expect_Objective(1, attached);
+		assert(opened.map.MarkerList[0].position == fixed.Position);
+		assert(opened.map.MarkerList[1].position == (visit == 2 ? attached.Position : live.position));
+	}
 	std::puts("EVA marker callbacks PASS");
 }

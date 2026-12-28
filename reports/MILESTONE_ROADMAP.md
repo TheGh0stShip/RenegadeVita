@@ -3,6 +3,9 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Check [EVA objectives](DEV467_EVA_OBJECTIVES.md) against the HUD
+after cycling a target, reloading and advancing the mission. Compare
+the map and HUD for a moving target and a fixed location on both devices.
 Compare [quicksave messages](DEV466_QUICKSAVE_FEEDBACK.md) alongside
 active mission instructions. Check timing before the death dialog
 opens and verify the refusal still leaves the slot unchanged.

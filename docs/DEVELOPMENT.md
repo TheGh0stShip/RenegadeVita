@@ -2,6 +2,17 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check the campaign objective in EVA
+
+In [dev467](../reports/DEV467_EVA_OBJECTIVES.md), load M02 with
+objective 203 pending. Open **Select + Down**, release both buttons
+and check 203 on the first row. Down should select 202 and change
+the description. Press Up to return to 203. Resume with Circle,
+tap Select once, release and reopen Objectives. Check 202 first.
+Use Start separately to verify the normal pause controls. On Map,
+compare a moving target with the HUD before and after reopening
+the screen. Check a fixed marker in the same session.
+
 ## Check quicksave messages
 
 With a campaign hint on screen, use **Select + Square**. Check the

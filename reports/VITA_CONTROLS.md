@@ -26,7 +26,7 @@ bindings still own the action) and `port/platform/renegade_vita_tutorial_help.h`
 | Select (tap alone) | DIK_BACK | CyclePog (cycle objectives) |
 | Select + Square | DIK_F5 | Quicksave |
 | Select + D-pad Up (campaign only) | DIK_M | Pause screen on its Map page |
-| Select + D-pad Down (campaign only) | DIK_O | Pause screen on its Objectives page |
+| Select + D-pad Down (campaign only) | DIK_O | Open Objectives and focus its first visible row when available (dev467) |
 | Rear touch | DIK_F | First/third-person toggle |
 | Select + Circle (campaign only) | DIK_F | First/third-person toggle (PSTV substitute for rear touch) |
 | **PSTV** R3 | DIK_F | First/third-person toggle |

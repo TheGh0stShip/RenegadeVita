@@ -1,0 +1,34 @@
+--- a/commando/dlgevaobjectivestab.cpp
++++ b/commando/dlgevaobjectivestab.cpp
+@@ -241,5 +241,5 @@
+ 	//	Select the first entry by default
+ 	//
+-	if (count > 0) {
++	if (list_ctrl->Get_Entry_Count () > 0) {
+ 		list_ctrl->Set_Curr_Sel (0);
+ 		Update_Curr_Objective_Controls ();
+@@ -264,8 +264,11 @@
+ )
+ {
+-	int count = list_ctrl->Get_Entry_Count ();
+-
+-	Objective *objective1 = ObjectiveManager::Get_Objective (list_ctrl->Get_Entry_Data (item_index1, 0));
+-	Objective *objective2 = ObjectiveManager::Get_Objective (list_ctrl->Get_Entry_Data (item_index2, 0));
++	// The list moves rows during sorting and omits hidden objectives.
++	// Rotate in the same stable index space as the active HUD objective.
++	const int count = ObjectiveManager::Get_Objective_Count ();
++	item_index1 = list_ctrl->Get_Entry_Data (item_index1, 0);
++	item_index2 = list_ctrl->Get_Entry_Data (item_index2, 0);
++	Objective *objective1 = ObjectiveManager::Get_Objective (item_index1);
++	Objective *objective2 = ObjectiveManager::Get_Objective (item_index2);
+ 
+ 	int result = 0;
+--- a/commando/dlgevamaptab.cpp
++++ b/commando/dlgevamaptab.cpp
+@@ -122,5 +122,5 @@
+ 				//
+ 				int color = VRGB_TO_INT32 (objective->Type_To_Color ());
+-				int item_index = map_ctrl->Add_Marker (L"", objective->Position, RectClass (32, 0, 64, 32), color);
++				int item_index = map_ctrl->Add_Marker (L"", objective->Get_Position (), RectClass (32, 0, 64, 32), color);
+ 				// Map marker data is 32 bits even on a 64-bit host. Keep the
+ 				// mission ID so a removed objective cannot leave a dangling pointer.

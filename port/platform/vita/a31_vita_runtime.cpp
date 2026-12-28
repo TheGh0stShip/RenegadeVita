@@ -3463,12 +3463,59 @@ void Log_Eva_Selection(int requested)
 		status = list->Get_Entry_Text(row, 2);
 		description = child->Get_Dlg_Item_Text(IDC_DESCRIPTION_EDIT);
 	}
-	A30_Vita_Log("A4 EVA selection: requested=%d selected=%d tabs=%d objectives_visible=%d rows=%d row=%d id=%d type=%d status=%d label/status/description=%d/%d/%d\n",
+	const WCHAR *expected = objective ? TRANSLATE(objective->LongDescriptionID) : NULL;
+	bool matches = expected && *expected && description && *description;
+	if (matches) {
+		const WCHAR *actual = description;
+		while (*expected && *expected == *actual) { ++expected; ++actual; }
+		matches = *expected == *actual;
+	}
+	A30_Vita_Log("A4 EVA selection: requested=%d selected=%d tabs=%d objectives_visible=%d rows=%d row=%d id=%d type=%d status=%d label/status/description=%d/%d/%d focused=%d description_match=%d\n",
 		requested, tabs ? tabs->Get_Curr_Tab() : -1, tabs ? tabs->Get_Tab_Count() : -1,
 		child && child->Is_Visible() ? 1 : 0, rows, row, objective ? objective->ID : -1,
 		objective ? objective->Type : -1, objective ? objective->Status : -1,
-		label && *label ? 1 : 0, status && *status ? 1 : 0, description && *description ? 1 : 0);
+		label && *label ? 1 : 0, status && *status ? 1 : 0, description && *description ? 1 : 0,
+		control && DialogMgrClass::Get_Focus() == control ? 1 : 0, matches ? 1 : 0);
 }
+
+// Select+Down goes straight to the active objective. Set focus once after
+// WWUI activates EVA, then leave navigation and child dialogs to WWUI.
+struct EvaObjectiveShortcut {
+	bool pending = true;
+	int last_row = -1;
+	unsigned samples = 0;
+
+	void Sample(int page)
+	{
+		if (page != EVAEncyclopediaMenuClass::TAB_OBJECTIVES || samples >= 8) return;
+		EVAEncyclopediaMenuClass *menu = EVAEncyclopediaMenuClass::Get_Instance();
+		DialogBaseClass *active = DialogMgrClass::Get_Active_Dialog();
+		if (!menu || !active) return;
+		if (active != menu || DialogMgrClass::Get_Capture()) {
+			pending = false;
+			return;
+		}
+		DialogControlClass *control = DialogMgrClass::Get_Focus();
+		if (pending) {
+			pending = false;
+			DialogBaseClass *dialog = DialogMgrClass::Find_Dialog(IDD_ENCYCLOPEDIA_OBJECTIVES_TAB);
+			ChildDialogClass *child = dialog ? dialog->As_ChildDialogClass() : NULL;
+			if (!child || child->Get_Parent_Dialog() != menu || !child->Is_Visible()) return;
+			control = child->Get_Dlg_Item(IDC_OBJECTIVES_LIST_CTRL);
+			ListCtrlClass *list = control ? control->As_ListCtrlClass() : NULL;
+			if (!list || !control->Is_Enabled() || !control->Is_Visible() ||
+				list->Get_Entry_Count() <= 0) return;
+			DialogMgrClass::Set_Focus(control);
+			control = DialogMgrClass::Get_Focus();
+		}
+		if (!control || control->Get_ID() != IDC_OBJECTIVES_LIST_CTRL) return;
+		ListCtrlClass *list = control->As_ListCtrlClass();
+		if (!list || list->Get_Curr_Sel() == last_row) return;
+		last_row = list->Get_Curr_Sel();
+		++samples;
+		Log_Eva_Selection(page);
+	}
+};
 
 // A suspended session can pass from either terminal popup to Load Game.
 // Only report focus that still belongs to the active WWUI dialog.
@@ -3627,6 +3674,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	}
 #endif
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
+	EvaObjectiveShortcut objective_shortcut;
 	ManualSaveTrace save_trace;
 	TerminalMenuTrace terminal_trace;
 	LoadMenuTrace load_trace;
@@ -3656,6 +3704,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		GameModeManager::Safely_Deactivate();
 		if (!menu_mode.Is_Active()) break;
 		DialogMgrClass::On_Frame_Update();
+		if (!reference_menu && !death_dialog) objective_shortcut.Sample(page);
 		if (!reference_menu) load_trace.Sample(true);
 		if (death_dialog) terminal_trace.Sample();
 		else if (!reference_menu) save_trace.Sample();

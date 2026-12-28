@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev466](../reports/DEV466_QUICKSAVE_FEEDBACK.md) is the current internal alpha. Quicksave results use the campaign message window, leaving mission hints intact. A quicksave during the death animation now requests “Cannot save after death.”
+[Dev467](../reports/DEV467_EVA_OBJECTIVES.md) is the current internal alpha. Select + Down opens the objective tracked on the HUD. Use Up or Down to read another description. The map now checks a moving target’s position when it opens.
+
+[Dev466](../reports/DEV466_QUICKSAVE_FEEDBACK.md) moved quicksave results to the campaign message window, leaving mission hints intact. A quicksave during the death animation now requests “Cannot save after death.”
 
 [Dev465](../reports/DEV465_NATIVE_DISPLAY.md) restored the original text display on PSTV. M03 returned control after Restart, and EVA listed two objectives. A host test verified that Restart drops a deferred autosave without cancelling a write in progress. Screen readability and handheld operation remain open.
 

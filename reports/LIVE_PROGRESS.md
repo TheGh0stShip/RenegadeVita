@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev467 · December 28, 2026
+
+[████] 4/4 native EVA checks complete.
+
+The [EVA changes](DEV467_EVA_OBJECTIVES.md) passed host, ARM,
+Vita3K installation and PSTV checks. The M02 list opened at 203.
+Down and Up selected 202 and 203 with matching descriptions. After
+resuming and cycling the marker, 202 led the list. Start retained
+the original focus. Inspect both displays and map positions next.
+
 ## Dev466 · December 28, 2026
 
 [████] 4/4 quicksave feedback checks complete.

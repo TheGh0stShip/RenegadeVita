@@ -2865,6 +2865,16 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a50-quicksave-messages.patch"
 test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
 	"f1261d15f91779ef6a7ba766f69cea286ae0ef1fe6799ca9dea3e373d27c62ed"
+test "$(sha256sum "$rv_stage/commando/dlgevaobjectivestab.cpp" | cut -d' ' -f1)" = \
+	"af50c1220c02d1e92ff7d3069ddb43d5bad1ea24552da622a87d91450c5cd3ed"
+test "$(sha256sum "$rv_stage/commando/dlgevamaptab.cpp" | cut -d' ' -f1)" = \
+	"e087896c48eb78fea56b3b8005e0f7fcd4c1f58e8a9988b182b66bc4a5ae8a1f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a51-eva-objective-order.patch"
+test "$(sha256sum "$rv_stage/commando/dlgevaobjectivestab.cpp" | cut -d' ' -f1)" = \
+	"1817fe4aad75a70894257ff1e88bc71c9057afde0acab8d92820de1bb7f132a8"
+test "$(sha256sum "$rv_stage/commando/dlgevamaptab.cpp" | cut -d' ' -f1)" = \
+	"a9d5a66bcf212b54eb1b052e08fbf20151b0c83490a5e08cffd0a18e6e715330"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

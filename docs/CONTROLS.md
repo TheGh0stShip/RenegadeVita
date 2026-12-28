@@ -38,6 +38,7 @@ Use this table for the source mappings. Full physical verification is pending.
 - On physical dev282, Circle opened the main menu Quit confirmation and Cross exited cleanly. [Startup test](../reports/DEV282_PHYSICAL_STARTUP.md)
 - In [internal dev466](../reports/DEV466_QUICKSAVE_FEEDBACK.md), check the campaign message window after **Select + Square**. If the game is still saving, wait and try again. Once the character has died, use **Restart** or **Load Game**.
 - A physical dev265 quicksave succeeded in M02. Dev269 reloaded M02 separately. Dev446 PSTV saved and reloaded M02 in a vehicle. Back up the entire `ux0:data/renegade/user/` folder to keep [slot preferences](../reports/DEV447_QUICKSAVE_ROTATION.md) with your saves.
+- In internal dev467, **Select + Down** opens the objectives list at the current HUD marker. Release both buttons, then press Up or Down to read another objective. Circle returns to play.
 - On [dev446 PSTV](../reports/campaign/M01_READINESS.md), remote Select + Down opened Objectives and Select + Up opened Map. Circle returned to play after each. A physical controller and the handheld touch panel still need separate checks.
 - Experimental remote sessions can use Start to disconnect instead of opening EVA. See [multiplayer limits](MULTIPLAYER.md).
 

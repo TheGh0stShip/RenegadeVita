@@ -1,5 +1,12 @@
 # Known gaps
 
+## Campaign objectives · December 28, 2026
+
+[Dev467](DEV467_EVA_OBJECTIVES.md) changes list order, focus and map
+positions. Inspect selected text, scrolling and map placement on both
+displays. Confirm an attached marker follows its target on reopening.
+M02 still needs ordinary campaign play through the dam and into M03.
+
 ## Native presentation and Restart · December 28, 2026
 
 [Dev465](DEV465_NATIVE_DISPLAY.md) corrects the console field used by

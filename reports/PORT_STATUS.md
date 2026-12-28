@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Campaign objectives · December 28, 2026
+
+[Dev467](DEV467_EVA_OBJECTIVES.md) opened M02 on the HUD objective
+203 on PSTV. Down selected 202 and Up returned to 203, each with
+the matching description. Map markers now use the same position
+lookup as the HUD. Check scrolling and marker placement on screen
+and repeat on handheld.
+
 ## Quicksave feedback · December 28, 2026
 
 [Dev466](DEV466_QUICKSAVE_FEEDBACK.md) routes quicksave results to

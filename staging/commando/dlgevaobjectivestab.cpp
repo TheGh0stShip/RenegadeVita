@@ -240,7 +240,7 @@ EvaObjectivesTabClass::Fill_Objectives_List (void)
 	//
 	//	Select the first entry by default
 	//
-	if (count > 0) {
+	if (list_ctrl->Get_Entry_Count () > 0) {
 		list_ctrl->Set_Curr_Sel (0);
 		Update_Curr_Objective_Controls ();
 	}
@@ -263,10 +263,13 @@ EvaObjectivesTabClass::ListSortCallback
 	uint32				user_param
 )
 {
-	int count = list_ctrl->Get_Entry_Count ();
-
-	Objective *objective1 = ObjectiveManager::Get_Objective (list_ctrl->Get_Entry_Data (item_index1, 0));
-	Objective *objective2 = ObjectiveManager::Get_Objective (list_ctrl->Get_Entry_Data (item_index2, 0));
+	// The list moves rows during sorting and omits hidden objectives.
+	// Rotate in the same stable index space as the active HUD objective.
+	const int count = ObjectiveManager::Get_Objective_Count ();
+	item_index1 = list_ctrl->Get_Entry_Data (item_index1, 0);
+	item_index2 = list_ctrl->Get_Entry_Data (item_index2, 0);
+	Objective *objective1 = ObjectiveManager::Get_Objective (item_index1);
+	Objective *objective2 = ObjectiveManager::Get_Objective (item_index2);
 
 	int result = 0;
 

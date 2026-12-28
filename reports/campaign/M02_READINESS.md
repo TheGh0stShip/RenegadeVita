@@ -1,5 +1,13 @@
 # M02 readiness
 
+## Dev467 · The active objective in EVA
+
+On the same starting save, PSTV opened the 16-row list on 201
+in dev448 and on 203 in [dev467](../DEV467_EVA_OBJECTIVES.md).
+Down and Up selected 202 and 203 with the corresponding descriptions.
+This fixes orientation at the dam. The original mission still owns
+the event that completes objective 203.
+
 ## Dev461 follow-up · Three histories at the dam
 
 The [original callback](../DEV461_CAMPAIGN_CONTINUITY.md) sent one 203 notification on

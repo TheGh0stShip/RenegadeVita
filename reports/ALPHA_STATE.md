@@ -2,9 +2,12 @@
 
 ## December 28, 2026
 
-[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) is the current internal player build.
-It reports quicksave results through the campaign window and leaves
-the current mission hint in place.
+[Dev467](DEV467_EVA_OBJECTIVES.md) is the current internal player build.
+The Objectives shortcut selects the current HUD objective and focuses
+the list. Map markers use the target position available when EVA opens.
+
+[Dev466](DEV466_QUICKSAVE_FEEDBACK.md) sends quicksave results to the
+campaign window and leaves the current mission hint in place.
 
 [Dev465](DEV465_NATIVE_DISPLAY.md) fixed the native console layout.
 The original text display ran on PSTV. Restart reloaded M03 and EVA

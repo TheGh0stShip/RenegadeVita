@@ -171,7 +171,8 @@ int main() {
     def test_eva_selection_reports_the_sorted_row_and_actual_tab(self):
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
         start = runtime.index("void Log_Eva_Selection(int requested)")
-        probe = runtime[start:runtime.index("\n}", start) + 2]
+        probe = runtime[start:runtime.index("// A suspended session", start)]
+        self.assertIn("objective_shortcut.Sample(page);", runtime)
         run_cpp("eva-selection", r"""
 #include <cassert>
 #include <cstdio>
@@ -179,11 +180,12 @@ int main() {
 using WCHAR = wchar_t;
 enum { IDC_GENERIC_TABCTRL, IDD_ENCYCLOPEDIA_OBJECTIVES_TAB,
        IDC_OBJECTIVES_LIST_CTRL, IDC_DESCRIPTION_EDIT };
-struct Objective { int ID, Type, Status; };
+struct Objective { int ID, Type, Status; const WCHAR *LongDescriptionID; };
+#define TRANSLATE(id) (id)
 struct ObjectiveManager {
     static int Get_Objective_Count() { return 2; }
     static Objective *Get_Objective(int index) {
-        static Objective data[] = {{103, 2, 3}, {106, 1, 0}};
+        static Objective data[] = {{103, 2, 3, L"other"}, {106, 1, 0, L"detail"}};
         assert(index >= 0 && index < 2);
         return data + index;
     }
@@ -194,37 +196,53 @@ struct TabCtrlClass {
     int Get_Tab_Count() { return 7; }
 } tabs;
 struct ListCtrlClass {
-    int rows = 1, columns = 3;
+    int rows = 1, columns = 3, selected = 0;
     unsigned index = 1;
     int Get_Entry_Count() { return rows; }
     int Get_Column_Count() { return columns; }
-    int Get_Curr_Sel() { return 0; }
-    unsigned Get_Entry_Data(int row, int col) { assert(!row && !col); return index; }
+    int Get_Curr_Sel() { return selected; }
+    unsigned Get_Entry_Data(int row, int col) { assert(row == selected && !col); return index; }
     const WCHAR *Get_Entry_Text(int row, int col) {
         assert(row < rows && col < columns);
         return col == 1 ? L"label" : L"status";
     }
 } list;
 struct DialogControlClass {
+    bool visible = true, enabled = true;
+    bool Is_Visible() { return visible; }
+    bool Is_Enabled() { return enabled; }
+    int Get_ID() { return IDC_OBJECTIVES_LIST_CTRL; }
     TabCtrlClass *As_TabCtrlClass() { return &tabs; }
     ListCtrlClass *As_ListCtrlClass() { return &list; }
 } control;
-struct EVAEncyclopediaMenuClass {
+struct ChildDialogClass;
+struct DialogBaseClass {
+    virtual ChildDialogClass *As_ChildDialogClass() { return nullptr; }
+};
+struct EVAEncyclopediaMenuClass : DialogBaseClass {
+    enum { TAB_OBJECTIVES = 0 };
     static EVAEncyclopediaMenuClass *Get_Instance() { static EVAEncyclopediaMenuClass m; return &m; }
     DialogControlClass *Get_Dlg_Item(int id) { assert(id == IDC_GENERIC_TABCTRL); return &control; }
 };
-struct ChildDialogClass {
+struct ChildDialogClass : DialogBaseClass {
     bool attached = true;
+    const WCHAR *detail = L"detail";
     ChildDialogClass *As_ChildDialogClass() { return this; }
     EVAEncyclopediaMenuClass *Get_Parent_Dialog() {
         return attached ? EVAEncyclopediaMenuClass::Get_Instance() : nullptr;
     }
     DialogControlClass *Get_Dlg_Item(int id) { assert(id == IDC_OBJECTIVES_LIST_CTRL); return &control; }
-    const WCHAR *Get_Dlg_Item_Text(int id) { assert(id == IDC_DESCRIPTION_EDIT); return L"detail"; }
+    const WCHAR *Get_Dlg_Item_Text(int id) { assert(id == IDC_DESCRIPTION_EDIT); return detail; }
     bool Is_Visible() { return tabs.tab == 0; }
 } child;
-using DialogBaseClass = ChildDialogClass;
+DialogBaseClass *active = nullptr;
+DialogControlClass *focus = nullptr, *capture = nullptr;
+int changes = 0;
 struct DialogMgrClass {
+    static DialogBaseClass *Get_Active_Dialog() { return active; }
+    static DialogControlClass *Get_Capture() { return capture; }
+    static DialogControlClass *Get_Focus() { return focus; }
+    static void Set_Focus(DialogControlClass *c) { ++changes; focus = c; }
     static DialogBaseClass *Find_Dialog(int id) { assert(id == IDD_ENCYCLOPEDIA_OBJECTIVES_TAB); return &child; }
 };
 char line[384];
@@ -250,6 +268,47 @@ int main() {
     child.attached = false;
     Log_Eva_Selection(-1);
     assert(strstr(line, "objectives_visible=0 rows=-1 row=-1 id=-1"));
+    active = EVAEncyclopediaMenuClass::Get_Instance();
+    EvaObjectiveShortcut{}.Sample(0); // detached child
+    child.attached = true;
+    tabs.tab = 0;
+    EvaObjectiveShortcut{}.Sample(0); // empty
+    list.rows = 2;
+    EvaObjectiveShortcut{}.Sample(-1); // Start
+    EvaObjectiveShortcut{}.Sample(1);  // Map
+    control.enabled = false;
+    EvaObjectiveShortcut{}.Sample(0);
+    control.enabled = true;
+    control.visible = false;
+    EvaObjectiveShortcut{}.Sample(0);
+    control.visible = true;
+    capture = &control;
+    EvaObjectiveShortcut{}.Sample(0);
+    capture = nullptr;
+    active = &child;
+    EvaObjectiveShortcut modal;
+    modal.Sample(0);
+    active = EVAEncyclopediaMenuClass::Get_Instance();
+    modal.Sample(0);
+    assert(!focus && changes == 0);
+    active = nullptr;
+    EvaObjectiveShortcut shortcut;
+    shortcut.Sample(0); // transition still pending
+    assert(!focus);
+    active = EVAEncyclopediaMenuClass::Get_Instance();
+    shortcut.Sample(0);
+    assert(focus == &control && changes == 1);
+    assert(strstr(line, "focused=1 description_match=1"));
+    list.selected = 1;
+    list.index = 0;
+    shortcut.Sample(0);
+    assert(strstr(line, "row=1 id=103") && strstr(line, "description_match=0"));
+    child.detail = L"other";
+    Log_Eva_Selection(0);
+    assert(strstr(line, "description_match=1"));
+    focus = nullptr;
+    shortcut.Sample(0);
+    assert(!focus && changes == 1);
 }
 """)
 

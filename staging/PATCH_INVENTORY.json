@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ace56a92a2a9469c6bb823d08d21c1e6d2f13ecd97e2e7df1ed048bbf67a70c3",
-  "patch_count": 840,
+  "stage_script_sha256": "f26fcc653856ff8941d20fc36cd9064e5aff3ed075761a414fc15b6e9dd389cb",
+  "patch_count": 841,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4190,6 +4190,11 @@
       "sha256": "6fc62782d82828e949dca3a4f9f56b897e424ead377ad1bfb4c2276d032247d4"
     },
     {
+      "path": "port/patches/commando-a51-eva-objective-order.patch",
+      "stage_directory": "",
+      "sha256": "9ae77e7dff67a270fa4b2e4bed76477782e1c085c4a7e148728f1ac0d7216c20"
+    },
+    {
       "path": "port/patches/commando-a49-display-console-boundary.patch",
       "stage_directory": "",
       "sha256": "720dd51557ef4db88328e582574c22f3f0250fa9e11cca16501c75cccebe7ea2"
@@ -4205,5 +4210,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "a3c31ac094bd44a672b8b098daba394c65bbf23f1149eaa0b9e35cdd56c3675c"
+  "registry_sha256": "80959103b31aeb787064b34abfa425b37fa74f372af0542d5d24d2092e24c0fb"
 }

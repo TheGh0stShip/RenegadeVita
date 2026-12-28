@@ -121,7 +121,7 @@ EvaMapTabClass::On_Init_Dialog (void)
 				//	Now add a marker that represents this objective
 				//
 				int color = VRGB_TO_INT32 (objective->Type_To_Color ());
-				int item_index = map_ctrl->Add_Marker (L"", objective->Position, RectClass (32, 0, 64, 32), color);
+				int item_index = map_ctrl->Add_Marker (L"", objective->Get_Position (), RectClass (32, 0, 64, 32), color);
 				// Map marker data is 32 bits even on a 64-bit host. Keep the
 				// mission ID so a removed objective cannot leave a dangling pointer.
 				if (item_index >= 0) {

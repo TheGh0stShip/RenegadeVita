@@ -2785,6 +2785,8 @@ test "$(sha256sum "$rv_stage/wwaudio/SoundBuffer.cpp" | cut -d' ' -f1)" = \
 	"1534df0b5e3e58967fd49c90134bdd6eaee7bc5248268b6584f8b3398a460dc0"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-arriving-sounds.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-a45-record-effects.patch"
 for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done

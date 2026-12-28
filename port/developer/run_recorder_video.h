@@ -12,7 +12,7 @@
 
 namespace RunRecorderVideo {
 
-enum { SLOTS = 4 };		// a power of two
+enum { SLOTS = 8 };		// cover card-write stalls without waiting on the game thread
 
 struct Limits {
 	uint64_t bytes, free_space, file_bytes;	// of the video, left on the card, of one file
@@ -20,7 +20,10 @@ struct Limits {
 
 // The file is opened and the hardware prepared with the first frame, because
 // the renderer has to run by then.
-void Start(const char *folder, unsigned rate, const Limits &limits);
+void Start(const char *folder, unsigned rate, const Limits &limits, bool audio = false);
+// Optional first-session capture of successful stereo hardware submissions.
+bool Exclude_Music();
+void Audio_Submitted(const int16_t *samples, size_t frames);
 // Game thread, once after each presented frame.
 void Frame(const char *mission, unsigned frame, uint64_t now_us);
 // Game thread, end of a session: everything taken so far goes to the file.

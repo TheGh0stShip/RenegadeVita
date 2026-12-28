@@ -1,0 +1,30 @@
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -59,2 +59,5 @@
+ #include "renegade_sound_arrivals.h"
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
++#include "../../port/developer/run_recorder_video.h"
++#endif
+ #if defined(RENEGADE_VITA_FRAME_PROFILE)
+@@ -117,2 +120,5 @@
+ 	AudibleSoundClass::SOUND_TYPE type = sound_obj.Get_Type ();
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
++	if (type == AudibleSoundClass::TYPE_MUSIC && RunRecorderVideo::Exclude_Music()) return false;
++#endif
+ 	if (m_AreNewSoundsEnabled) {
+@@ -3486,4 +3492,7 @@
+ WWAudioClass::Fade_Background_Music (const char *filename, int fade_out_time, int fade_in_time)
+ {
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
++	if (RunRecorderVideo::Exclude_Music()) filename = NULL;
++#endif
+ 	//
+ 	//	Fade-out the background music (as necessary)
+@@ -3527,4 +3536,7 @@
+ WWAudioClass::Set_Background_Music (const char *filename)
+ {
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
++	if (RunRecorderVideo::Exclude_Music()) filename = NULL;
++#endif
+ 	//
+ 	//	Stop the background music

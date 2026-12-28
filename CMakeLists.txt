@@ -68,6 +68,7 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   staging/ww3d2/assetmgr.cpp
   staging/combat/hud.cpp
   staging/commando/sctextobj.cpp
+  staging/wwaudio/WWAudio.cpp
   port/audio/vita/renegade_miles_provider.cpp
   port/platform/renegade_directinput.cpp
   port/developer/a35_campaign_flight_recorder.cpp

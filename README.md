@@ -10,6 +10,14 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
+## [Watch native PlayStation TV gameplay with sound](https://thegh0stship.github.io/RenegadeVita/#pstv)
+
+[![Play the video of Armored Assault on a physical PlayStation TV](https://thegh0stship.github.io/RenegadeVita/dev483-pstv.jpg)](https://thegh0stship.github.io/RenegadeVita/#pstv)
+
+Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physical PSTV. Gameplay starts at **0:16**. Dev483 averaged **25.3 fps** in this shot. The video preserves all 522 gameplay frames and the game’s stereo sound effects and dialogue. Loading and the start of the checkpoint are trimmed.
+
+[Watch the MP4](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4) · [Video on GitHub](https://github.com/TheGh0stShip/RenegadeVita/blob/gh-pages/dev483-pstv-m02.mp4) · [Recording details and frame timing](reports/DEV483_PSTV_VIDEO.md)
+
 ## Get playing
 
 1. Check the [VPK checksum](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk.sha256) and confirm the shader compiler is present at `ur0:/data/libshacccg.suprx`.

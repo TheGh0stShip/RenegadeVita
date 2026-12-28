@@ -22,6 +22,7 @@ inline uint64_t Assumed_Free_Space(uint64_t floor, uint64_t written)
 struct Options {
 	unsigned still_seconds;		// 0: events only
 	unsigned video_rate;		// pictures of the video per second, 0: no video
+	bool audio = false;		// explicit first-session stereo capture with music off
 };
 
 // "RVEV1 stills=15\n" or "RVEV1 stills=15 video=10\n". A still period of 0
@@ -30,12 +31,12 @@ inline bool Parse_Request(const char *data, size_t bytes, Options &options)
 {
 	options = Options();
 	static const struct { const char *name; unsigned least, most; bool zero; } fields[] = {
-		{"RVEV1 stills=", 2U, 600U, true}, {" video=", 1U, 15U, false}};
+		{"RVEV1 stills=", 2U, 600U, true}, {" video=", 1U, 60U, false}, {" audio=", 1U, 1U, false}};
 	if (data == NULL || bytes == 0U || data[bytes - 1U] != '\n') return false;
 	size_t end = bytes - 1U, at = 0U;
 	if (end != 0U && data[end - 1U] == '\r') --end;
-	unsigned values[2] = {};
-	for (unsigned field = 0U; field < 2U && (field == 0U || at < end); ++field) {
+	unsigned values[3] = {};
+	for (unsigned field = 0U; field < 3U && (field == 0U || at < end); ++field) {
 		const size_t name = strlen(fields[field].name);
 		if (end - at < name || memcmp(data + at, fields[field].name, name) != 0) return false;
 		const size_t first = at += name;
@@ -48,6 +49,7 @@ inline bool Parse_Request(const char *data, size_t bytes, Options &options)
 	if (at != end) return false;
 	options.still_seconds = values[0];
 	options.video_rate = values[1];
+	options.audio = values[2] != 0U;
 	return true;
 }
 

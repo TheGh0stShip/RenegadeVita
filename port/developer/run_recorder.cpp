@@ -271,7 +271,7 @@ void Run_Recorder_Latch()
 	char video[256];
 	if (options.video_rate != 0U && snprintf(video, sizeof(video), "%s/%s", kCaptures,
 			g_recorder.folder) < static_cast<int>(sizeof(video)))
-		RunRecorderVideo::Start(video, options.video_rate, kVideoLimits);
+		RunRecorderVideo::Start(video, options.video_rate, kVideoLimits, options.audio);
 }
 
 void Run_Recorder_Note(const char *pilot_line)

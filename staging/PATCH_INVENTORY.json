@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "2fadcc604de47e3a836d4ac7a341d037a4a20dddef43ca876d951c19a0a0b511",
-  "patch_count": 849,
+  "stage_script_sha256": "ce54201c95f51fdd94fcfc97f56bd871e3750e77b358142df5ad43da1f972790",
+  "patch_count": 850,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4125,6 +4125,11 @@
       "sha256": "12b6feb7e88fc33cc5e76e5bd72d23ae952bcf3917596bc41d02f894309c3b27"
     },
     {
+      "path": "port/patches/wwaudio-a45-record-effects.patch",
+      "stage_directory": "",
+      "sha256": "d846ef34a063d0192f772abbd17c5ca1a37e7614e53e6ce1d6800f750fecb336"
+    },
+    {
       "path": "port/patches/campaign-a45-save-chunk-window.patch",
       "stage_directory": "",
       "sha256": "aa1502f1932a618bcade1e7276158db7ccc41aa85e2159cce41e88721495e55b"
@@ -4250,5 +4255,5 @@
       "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f"
     }
   ],
-  "registry_sha256": "9f6fa11c64e0c482d2a86f3cdd45376165789a1f66397096855d8a37ed64e7a1"
+  "registry_sha256": "2cffaab189a2c735679c3b18ebc7ad00c2193c12f167162f289a1b50ce14247f"
 }

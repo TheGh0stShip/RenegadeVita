@@ -1,4 +1,5 @@
 #include "mss.h"
+#include "../../developer/run_recorder_video.h"
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 #include "renegade_io_activity.h"
 #endif
@@ -1471,6 +1472,9 @@ void *Output_Thread(void *)
 #if defined(__vita__)
 		if (g_audio_port >= 0) {
 			const int result = sceAudioOutOutput(g_audio_port, output.data());
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+			if (result >= 0) RunRecorderVideo::Audio_Submitted(output.data(), kOutputFrames);
+#endif
 			Record_Output_Result(result);
 			if (pthread_mutex_trylock(&g_mutex) == 0) {
 				RV_MIX_BOUNDARY(OutputAcquired);

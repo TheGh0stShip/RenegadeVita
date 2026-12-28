@@ -35,7 +35,8 @@ static int Request_File()
 	const char *const bad[] = {"", "RVEV1 stills=15", "RVEV1 stills=\n", "RVEV1 stills=\r\n", "RVEV1 stills=1\n",
 		"RVEV1 stills=601\n", "RVEV1 stills=0015\n", "RVEV1 stills=-5\n", "RVEV1 stills=15 \n",
 		"RVEV1 stills=15\nx", "RVEV1 stills=15\n\n", "RVEV2 stills=15\n", "RVEV1 clips=15\n", "\n", "\r\n",
-		"RVEV1 stills=15 video=0\n", "RVEV1 stills=15 video=16\n", "RVEV1 stills=15 video=\n", "RVEV1 stills=15 \n",
+		"RVEV1 stills=15 video=0\n", "RVEV1 stills=15 video=61\n", "RVEV1 stills=15 video=\n", "RVEV1 stills=15 \n",
+		"RVEV1 stills=0 audio=1\n", "RVEV1 stills=0 video=60 audio=2\n",
 		"RVEV1 stills=15 video=10 \n", "RVEV1 stills=15 video=10 video=10\n", "RVEV1 video=10\n", "RVEV1 stills=15  video=10\n"};
 	for (const char *text : bad) {
 		CHECK(!Parse_Request(text, strlen(text), options));
@@ -343,6 +344,13 @@ int main(int count, char **words)
 	}
 	Run_Recorder_Event("level_start");
 	Play_Until(1U);
+	if (RunRecorderVideo::Exclude_Music()) {
+		int16_t samples[2048] = {123, -456};
+		RunRecorderVideo::Audio_Submitted(samples, 1023U);
+		RunRecorderVideo::Audio_Submitted(samples, 1024U);
+		samples[0] = 789;
+		RunRecorderVideo::Audio_Submitted(samples, 1024U);
+	}
 	Run_Recorder_Note("goal_done 1 reach x");
 	Run_Recorder_Note("goal_begin 2 reach y");
 	Run_Recorder_Note("assist teleport from a to b");
@@ -588,6 +596,22 @@ class RunRecorder(unittest.TestCase):
             self.assertEqual([path.suffix for path in files], [".bmp"] * 4 + [".mjpeg"])
             self.assertRegex(log, r"video begin folder=user/captures/run-\d{8}-\d{6} size=")
             self.assertGreater(len(self.pictures(files[-1])), 0)
+
+    def test_stereo_submissions_share_the_video_clock(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log, files = self.run_module(folder, "RVEV1 stills=0 video=60 audio=1\n")
+            self.assertIn("rate=60", log)
+            self.assertIn("stereo blocks=2 dropped=0 close=0", log)
+            pcm, = (path for path in files if path.suffix == ".rvpcm")
+            data = pcm.read_bytes()
+            self.assertEqual(len(data), 2 * 4104)
+            first, left, right = struct.unpack_from("<Qhh", data)
+            second, next_left = struct.unpack_from("<Qh", data, 4104)
+            self.assertEqual((left, right, next_left), (123, -456, 789))
+            self.assertGreaterEqual(second, first)
+            frames = self.pictures(next(path for path in files if path.suffix == ".mjpeg"))
+            self.assertLessEqual(frames[0][0], first)
+            self.assertLess(first, frames[-1][0])
 
     def test_no_request_no_pictures(self):
         with tempfile.TemporaryDirectory() as folder:

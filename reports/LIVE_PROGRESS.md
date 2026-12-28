@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Native PSTV recording · December 28, 2026
+
+[████] 4/4 checks complete. [Dev483](DEV483_PSTV_VIDEO.md) passed
+16 recorder tests, 1,431 pure host tests, 19 package identity checks
+and a physical PSTV run. The [video](https://thegh0stship.github.io/RenegadeVita/#pstv)
+shows menu selection and 522 consecutive frames of M02 at 25.3 fps
+with stereo game sound. Desktop and mobile playback checks passed.
+Dev478 is restored. Next, verify fresh entry to the M02 scientist
+scene and the return of control.
+
 ## Cinematic loading · December 28, 2026
 
 [████] 4/4 checks complete. [Dev481](DEV481_CINEMATIC_LOADING.md)

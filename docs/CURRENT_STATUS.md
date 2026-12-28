@@ -2,6 +2,8 @@
 
 Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
+[Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. The 20.6 seconds of gameplay retain all 522 frames at their original timing, averaging 25.3 fps. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
+
 ## Campaign status
 
 **[A3.5-dev433](releases/A3.5-dev433.md) is the prerelease.** A PSTV completed M13 unassisted. Some missions load more slowly. Back up saves before testing.

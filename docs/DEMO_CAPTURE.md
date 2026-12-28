@@ -1,6 +1,36 @@
 # Evidence capture
 
-This project separates three different capture mechanisms. They are not interchangeable.
+## Menu and gameplay recording on PSTV
+
+The [dev483 diagnostic build](../reports/DEV483_PSTV_VIDEO.md)
+can record the game's own picture and stereo output. This option
+is absent from player and tutorial demo builds. It needs no system
+plugin. A one-shot request at
+`ux0:data/renegade/user/config/run-recorder-v1.txt` contains one line
+with a final newline.
+
+```text
+RVEV1 stills=0 video=60 audio=1
+```
+
+The recorder consumes the request on startup. At 60 it attempts one
+copy per presented menu or gameplay frame. Hardware rates can be lower.
+The original timestamps are in each JPEG comment. The 480 × 272
+pictures come from the 960 × 544 front buffer. The recorder writes
+segments below `user/captures/run-*`. A full queue drops a picture.
+Capture can affect performance.
+
+The optional audio setting excludes WWAudio music for that process.
+It preserves the submitted effects and dialogue. The output thread
+buffers successful 1,024-frame blocks. After play the encoder writes them
+to `stereo.rvpcm` during the first session, up to 80 seconds of sound.
+Each block contains a little-endian 64-bit microsecond timestamp
+relative to the same origin as video, then 48 kHz signed 16-bit
+interleaved left and right samples. Gaps can occur during loading.
+Movie audio and microphone input are outside this path. Omitting
+`audio=1` leaves existing silent video requests unchanged.
+
+## Other capture methods
 
 | Mechanism | Current status | What it captures |
 | --- | --- | --- |
@@ -42,7 +72,7 @@ Never place it under `*ALL`.
 
 The intended explicit finalize control is L+Start; module stop is a fallback. A crash can interrupt either path, leaving no usable MP4. In particular, do not use the recorder as a workaround for a candidate with an unresolved Start crash without a safe, approved route.
 
-After the Dev87 return, forced VDB1 search of `ux0:/video` found no finalized MP4. No video is claimed or published.
+The first Dev87 search under `ux0:/video` found no finalized MP4. The [historical archive](https://thegh0stship.github.io/RenegadeVita/#footage) now includes the recovered handheld clip. The newer PSTV recording uses the game’s own capture path.
 
 ## Future VDB capture route
 

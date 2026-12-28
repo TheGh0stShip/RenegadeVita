@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev483](reports/DEV483_PSTV_VIDEO.md) adds optional stereo game audio to the diagnostic recorder. [Watch the menu and M02 on a physical PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv). The gameplay excerpt preserves every frame at its original timing.
+
 - [Dev481](reports/DEV481_CINEMATIC_LOADING.md) uses the original character controller to resolve four short animation names during loading. The M02 checkpoint on PSTV loaded 77 of 91 requests, up from 73.
 
 - [Dev480](reports/DEV480_CAMERA_NORMALS.md) reuses normal transforms for reflections within a mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms.

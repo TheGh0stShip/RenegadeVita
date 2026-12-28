@@ -6,6 +6,7 @@
 #include "a30_vita_runtime.h"
 #include "renegade_find_files.h"
 
+#include <new>
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdlib.h>
@@ -57,6 +58,26 @@ Video g_video;
 RunRecorderPolicy::Video_Queue<RunRecorderVideo::SLOTS> g_queue;
 Encoder_State g_encoder;
 
+// Single producer on the output thread, single consumer on the JPEG thread.
+// RV audio blocks are little-endian u64 microseconds from the video origin
+// followed by 1024 stereo s16 frames at 48 kHz. No microphone or movie audio.
+struct AudioBlock {
+	uint64_t time_us;
+	int16_t samples[2048];
+};
+static_assert(sizeof(AudioBlock) == 4104U, "recorded stereo layout");
+// The first PSTV trial stalled the encoder for seconds writing individual
+// audio blocks. Keep one bounded session in memory and write after play.
+enum { AUDIO_LIMIT = 3750 }; // 80 seconds, less than 15 MiB
+struct AudioCapture {
+	std::atomic<bool> requested{false}, enabled{false};
+	std::atomic<uint32_t> last_frame{0U};
+	std::atomic<unsigned> published{0U};
+	AudioBlock *blocks;
+	FILE *file;
+};
+AudioCapture g_audio;
+
 uint64_t Now_Us()
 {
 #if defined(__vita__)
@@ -77,6 +98,21 @@ void Raise(std::atomic<unsigned> &value, uint64_t candidate)
 void Add(std::atomic<unsigned> &value, unsigned more)
 {
 	value.store(value.load(std::memory_order_relaxed) + more, std::memory_order_relaxed);
+}
+
+void Drain_Audio(bool finish)
+{
+	if (!finish || !g_audio.file) return;
+	g_audio.enabled.store(false, std::memory_order_release);
+	// Read only the published prefix. A concurrent last submit owns the
+	// next block. The allocation remains valid for the process lifetime.
+	const unsigned count = g_audio.published.load(std::memory_order_acquire);
+	const unsigned written = static_cast<unsigned>(
+		fwrite(g_audio.blocks, sizeof(AudioBlock), count, g_audio.file));
+	const int closed = fclose(g_audio.file);
+	g_audio.file = NULL;
+	A30_Vita_Log("Run recorder: stereo blocks=%u dropped=%u close=%d limit=%u\n",
+		written, count - written, closed, count == AUDIO_LIMIT ? 1U : 0U);
 }
 
 void Stop_Encoder(Stop reason, int error)
@@ -198,6 +234,7 @@ struct Encoder {
 				if (Running()) Stop_Encoder(COPY_FAILED, 0);
 			}
 			const unsigned wanted = g_encoder.settle_wanted.load(std::memory_order_acquire);
+			Drain_Audio(!Running() || wanted != g_encoder.settle_done.load(std::memory_order_relaxed));
 			if (wanted != g_encoder.settle_done.load(std::memory_order_relaxed)) {
 				Write();
 				g_encoder.settle_done.store(wanted, std::memory_order_release);
@@ -258,6 +295,18 @@ Stop Open()
 	g_video.batch = static_cast<uint8_t *>(malloc(BATCH_BYTES));
 	g_video.file = Open_File(1U);
 	if (g_video.batch == NULL || g_video.file == NULL) return FILE_FAILED;
+	if (g_audio.requested.load(std::memory_order_acquire)) {
+		uint64_t space = 0U;
+		if (!Renegade_Get_User_Free_Space(space))
+			space = RunRecorderPolicy::Assumed_Free_Space(g_video.limits.free_space, 0U);
+		if (space > g_video.limits.free_space + AUDIO_LIMIT * sizeof(AudioBlock)) {
+			char path[256];
+			snprintf(path, sizeof(path), "%s/stereo.rvpcm", g_video.folder);
+			g_audio.blocks = new (std::nothrow) AudioBlock[AUDIO_LIMIT];
+			if (g_audio.blocks) g_audio.file = fopen(path, "wb");
+		}
+		if (!g_audio.file) A30_Vita_Log("Run recorder: stereo unavailable\n");
+	}
 	pthread_t thread;
 	pthread_attr_t attributes;
 	const bool started = sem_init(&g_video.work, 0, 0U) == 0 && pthread_attr_init(&attributes) == 0 &&
@@ -269,7 +318,7 @@ Stop Open()
 
 } // namespace
 
-void RunRecorderVideo::Start(const char *folder, unsigned rate, const Limits &limits)
+void RunRecorderVideo::Start(const char *folder, unsigned rate, const Limits &limits, bool audio)
 {
 	if (rate == 0U || g_video.active) return;
 	g_video.active = snprintf(g_video.folder, sizeof(g_video.folder), "%s", folder) <
@@ -277,6 +326,26 @@ void RunRecorderVideo::Start(const char *folder, unsigned rate, const Limits &li
 	g_video.rate = rate;
 	g_video.limits = limits;
 	g_video.start_us = g_video.report_us = Now_Us();
+	g_audio.requested.store(audio && g_video.active, std::memory_order_release);
+}
+
+bool RunRecorderVideo::Exclude_Music()
+{
+	return g_audio.requested.load(std::memory_order_acquire);
+}
+
+void RunRecorderVideo::Audio_Submitted(const int16_t *samples, size_t frames)
+{
+	if (!g_audio.enabled.load(std::memory_order_acquire) || frames != 1024U || !samples) return;
+	const uint64_t now = Now_Us();
+	// Loading and movies may leave the encoder asleep for many seconds.
+	if (static_cast<uint32_t>(now) - g_audio.last_frame.load(std::memory_order_relaxed) > 250000U) return;
+	const unsigned slot = g_audio.published.load(std::memory_order_relaxed);
+	if (slot >= AUDIO_LIMIT) return;
+	AudioBlock &block = g_audio.blocks[slot];
+	block.time_us = now - g_video.start_us;
+	memcpy(block.samples, samples, sizeof(block.samples));
+	g_audio.published.store(slot + 1U, std::memory_order_release);
 }
 
 void RunRecorderVideo::Frame(const char *mission, unsigned frame, uint64_t now_us)
@@ -286,7 +355,10 @@ void RunRecorderVideo::Frame(const char *mission, unsigned frame, uint64_t now_u
 		g_video.open = true;
 		const Stop result = Open();
 		if (result != RUNNING) Stop_Encoder(result, 0);
+		else if (g_audio.file) g_audio.enabled.store(true, std::memory_order_release);
 	}
+	if (g_audio.enabled.load(std::memory_order_relaxed))
+		g_audio.last_frame.store(static_cast<uint32_t>(now_us), std::memory_order_relaxed);
 	if (g_encoder.stop.load(std::memory_order_acquire) != RUNNING) {
 		g_video.active = false;
 		return Log_Stop();
@@ -300,7 +372,8 @@ void RunRecorderVideo::Frame(const char *mission, unsigned frame, uint64_t now_u
 		g_video.report_us = now_us;
 		Log_Totals("status");
 	}
-	if (g_encoder.copies_refused.load(std::memory_order_relaxed) || !g_video.clock.Due(now_us)) return;
+	if (g_encoder.copies_refused.load(std::memory_order_relaxed) ||
+		(g_video.rate != 60U && !g_video.clock.Due(now_us))) return;
 	const int slot = g_queue.Free_Slot();
 	if (slot < 0) {
 		++g_video.dropped;
@@ -336,7 +409,7 @@ void RunRecorderVideo::Settle()
 	const unsigned wanted = g_encoder.settle_wanted.load(std::memory_order_relaxed) + 1U;
 	g_encoder.settle_wanted.store(wanted, std::memory_order_release);
 	sem_post(&g_video.work);
-	for (unsigned left = 1500U; left != 0U &&
+	for (unsigned left = Exclude_Music() ? 6000U : 1500U; left != 0U &&
 		g_encoder.settle_done.load(std::memory_order_acquire) != wanted; --left) usleep(2000U);
 	if (g_encoder.stop.load(std::memory_order_acquire) != RUNNING) {
 		g_video.active = false;

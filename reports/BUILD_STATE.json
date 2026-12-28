@@ -1,4 +1,61 @@
 {
+  "dev483_pstv_video_20261228": {
+    "source_parent": "917d62b851a6b56a7e12148b82f59249265d0c17",
+    "report": "reports/DEV483_PSTV_VIDEO.md",
+    "status": "Native PSTV capture on diagnostic dev483. Alpha. No player release change.",
+    "host": {
+      "focused": 16,
+      "pure": 1431,
+      "pure_modules": 190
+    },
+    "build": {
+      "mode": "fast diagnostic",
+      "last_canonical": "A3.5-dev482",
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "vita3k": "INSTALLED_NOT_LAUNCHED"
+    },
+    "hardware": {
+      "model": "PSTV",
+      "title": "RNEGA3101",
+      "mission": "M02",
+      "entry": "Single Player > Load Game",
+      "control": "remote controller inputs",
+      "run_frames": 722,
+      "recorded_run_frames": 706,
+      "stereo_blocks": 2687,
+      "stereo_write_losses": 0,
+      "clean_exit": true,
+      "restored": "A3.5-dev478"
+    },
+    "video": {
+      "site": "https://thegh0stship.github.io/RenegadeVita/#pstv",
+      "github": "https://github.com/TheGh0stShip/RenegadeVita/blob/gh-pages/dev483-pstv-m02.mp4",
+      "duration_seconds": 36.323,
+      "menu_pictures": 463,
+      "menu_fps": 32.061,
+      "gameplay_frames": [
+        189,
+        710
+      ],
+      "gameplay_pictures": 522,
+      "gameplay_fps": 25.301,
+      "gameplay_missing_frames": 0,
+      "gameplay_duration_us": 20631762,
+      "video_pts_max_error_us": 500,
+      "audio": "AAC stereo, 48000 Hz, game effects and dialogue, music off"
+    },
+    "sha256": {
+      "elf": "2dbc714e197fb365dcd2968fbeb30a3c49302dab2e21407b7776bbc5880a5ed9",
+      "vpk": "2e33506b4a78b362d08533e4826e58a741bb332f357659b12d5ad2f1b449d08e",
+      "self": "d657d99a81f51505d77986bf89120e024348093dcc98175b35475f06e45e2dad",
+      "mp4": "2db6ef6846a0abc890b309f06b64b44f89de845dd234e2e84c278a3ac7378f66",
+      "poster": "9e689af9a991082889478dc5ec64ed300eb50a14e83f7983809573212110f828",
+      "receipt": "b1b48b889f52cbd9c6e3261a8515ec55334ab433ad0afe8b3e54d882c663f92e",
+      "session": "32967cae4c2af204a6cb747b1810c05b86a0808025299eff70af9a4cd0ebb069",
+      "flight": "e5ec7b4a1e029e812c882074c643a2bb737d9205ce1a92753cb6e11de5e59347"
+    }
+  },
   "dev481_cinematic_loading_20261228": {
     "source_parent": "ce302da112401992b27c556a6a1d4f9c8f4432d6",
     "report": "reports/DEV481_CINEMATIC_LOADING.md",

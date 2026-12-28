@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Native PSTV gameplay · December 28, 2026
+
+[Dev483](DEV483_PSTV_VIDEO.md) recorded the menus and M02 on PlayStation TV with stereo game audio. The [published clip](https://thegh0stship.github.io/RenegadeVita/#pstv) preserves 522 consecutive gameplay frames at an average of 25.3 fps. Loading and the start of the checkpoint are trimmed. The console is back on dev478.
+
 ## Cinematic loading · December 28, 2026
 
 [Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91. The earlier wall view after the scientist scene needs comparison on fresh entry. Dev478 remains the internal player build.

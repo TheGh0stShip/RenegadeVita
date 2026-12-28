@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Diagnostic checks after dev442 · December 28, 2026
+
+The development benchmark now coordinates both sides of a mutex handoff.
+The device-text exception test checks for its retail archives before
+reading them. All 20 focused tests passed with local data and the
+retail-free run skipped only the five data-dependent checks. The
+[integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) records the
+CI failures, repeat tests and ARM object checks. Dev442 remains the
+latest packaged player candidate.
+
 ## Dev442 work · December 28, 2026
 
 The [Claude integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md)

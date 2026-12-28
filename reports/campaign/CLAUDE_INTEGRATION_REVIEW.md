@@ -127,6 +127,25 @@ dev442 PSTV using the original Load Game menu. Both devices quit cleanly.
 The [dev440 PSTV M08 series](M08_READINESS.md) measured ordinary reloads
 independently of the unresolved handheld death-restart memory drop.
 
+## Diagnostic follow-up after dev442
+
+[An earlier GitHub run](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52231558158)
+exposed a benchmark timeout and a retail archive dependency in a device
+text test. The timing failure made submission 184 relevant to CI. With a
+delayed wake-up, the previous benchmark lost both mutex samples. The
+owner could take the mutex back before the waiter ran. The adapted
+handshake explicitly signals ownership, waiter readiness and completion.
+Both time limits stay unchanged. The test that reads campaign text now
+checks for both retail archives first.
+
+All 20 benchmark and device-text tests passed with local data. Ten
+repeats each of the delayed wake-up and accelerated-clock checks passed.
+Without retail data, four device-text checks ran and five skipped. A
+database-only fixture also skipped the missing campaign archive cleanly.
+The benchmark unit compiled for ARM with checkpoints both on and off.
+This follow-up is diagnostic only. It is excluded from the dev442 player
+configuration and has no physical benchmark result.
+
 ## Earlier integration checks
 
 Dev436 retains the imported engine and pilot, with selected-save bounds
@@ -243,7 +262,7 @@ for ordinary missing-object and pickup goals.
 | Submission | Current decision |
 | --- | --- |
 | 183 | Adapted the tutorial final-objective ordering fix in dev442. Kept the saved count and covered late dialogue and reloads. Broader HUD changes remain separate. |
-| 184 | Defer the benchmark mutex handshake. It has no player runtime effect. |
+| 184 | Integrated after the CI timeout and a reproduced delayed wake-up failure. The handshake is limited to the development benchmark. |
 | 185 | Keep as a visual candidate. Validate beam and particle contention plus hardware appearance before adoption. |
 | 186 | Defer the combined weather, moving-surface ray and renderer rewrite. Separate correctness changes from measured performance work. |
 | 187 | Adapted in dev440 work. The flush uses a monotonic budget, retains queued data and never reports failed writes or syncs as success. Live timeouts avoid direct I/O. Direct fallback remains separate and blocking. Tests cover waits, retries, recovery, terminal failure and reopen sync. |

@@ -337,26 +337,37 @@ void Bench_Pair(const char *name, SyncKind kind, int first_mask, int second_mask
 	else Result(name, "hand_over", ROUNDS * 2U, 0U, job.series);
 }
 
-// Unlock to return of the blocked lock: one owner after the other.
+// Measure unlock to lock return. The owner must hold the mutex before
+// the waiter tries it, and must not take it back until the waiter is done.
 struct MutexJob {
-	SceUID mutex, ready;
+	SceUID mutex, held, ready, done;
 	std::atomic<uint64_t> unlocked;
 	Series series;
 	std::atomic<bool> failed;
 };
 
+bool Mutex_Wait(MutexJob &job, SceUID semaphore)
+{
+	SceUInt timeout = 200000U;
+	if (sceKernelWaitSema(semaphore, 1, &timeout) >= 0) return true;
+	job.failed = true;
+	return false;
+}
+
 int Mutex_Thread(SceSize, void *argument)
 {
 	MutexJob &job = **static_cast<MutexJob **>(argument);
 	for (unsigned i = 0U; i < 48U; ++i) {
+		if (!Mutex_Wait(job, job.held)) return 0;
 		SceUInt timeout = 200000U;
-		sceKernelSignalSema(job.ready, 1);
+		if (sceKernelSignalSema(job.ready, 1) < 0) { job.failed = true; return 0; }
 		if (sceKernelLockMutex(job.mutex, 1, &timeout) < 0) { job.failed = true; return 0; }
 		const uint64_t now = Now();
 		job.series.Add(now - job.unlocked.load(), 1U);
-		sceKernelUnlockMutex(job.mutex, 1);
-		// Let the first owner take it back before the next round.
-		sceKernelDelayThread(300U);
+		if (sceKernelUnlockMutex(job.mutex, 1) < 0 || sceKernelSignalSema(job.done, 1) < 0) {
+			job.failed = true;
+			return 0;
+		}
 	}
 	return 0;
 }
@@ -367,14 +378,16 @@ int Mutex_Owner(SceSize, void *argument)
 	for (unsigned i = 0U; i < 48U && !job.failed; ++i) {
 		SceUInt timeout = 200000U;
 		if (sceKernelLockMutex(job.mutex, 1, &timeout) < 0) { job.failed = true; return 0; }
-		timeout = 200000U;
-		// The other thread signals and then blocks in the lock.
-		if (i == 0U) sceKernelSignalSema(job.ready, 1);
-		if (sceKernelWaitSema(job.ready, 1, &timeout) < 0) job.failed = true;
+		if (sceKernelSignalSema(job.held, 1) < 0 || !Mutex_Wait(job, job.ready)) {
+			job.failed = true;
+			sceKernelUnlockMutex(job.mutex, 1);
+			return 0;
+		}
+		// Give the waiter a chance to block. Ordering does not rely on this delay.
 		sceKernelDelayThread(100U);
 		job.unlocked = Now();
-		sceKernelUnlockMutex(job.mutex, 1);
-		sceKernelDelayThread(150U);
+		if (sceKernelUnlockMutex(job.mutex, 1) < 0) { job.failed = true; return 0; }
+		if (!Mutex_Wait(job, job.done)) return 0;
 	}
 	return 0;
 }
@@ -386,24 +399,29 @@ void Bench_Mutex(const char *name, int owner_mask, int waiter_mask)
 	job.failed = false;
 	job.unlocked = 0U;
 	job.mutex = sceKernelCreateMutex("BenchX", 0, 0, NULL);
-	job.ready = sceKernelCreateSema("BenchR", 0, 0, 64, NULL);
+	job.held = sceKernelCreateSema("BenchHeld", 0, 0, 1, NULL);
+	job.ready = sceKernelCreateSema("BenchReady", 0, 0, 1, NULL);
+	job.done = sceKernelCreateSema("BenchDone", 0, 0, 1, NULL);
 	MutexJob *argument = &job;
 	SceUID owner = sceKernelCreateThread("RenegadeBenchOwner", Mutex_Owner, 0x10000100, 0x4000, 0, owner_mask, NULL);
 	SceUID waiter = sceKernelCreateThread("RenegadeBenchWaiter", Mutex_Thread, 0x10000100, 0x4000, 0, waiter_mask, NULL);
-	const bool ready = job.mutex >= 0 && job.ready >= 0 && owner >= 0 && waiter >= 0;
+	bool ready = job.mutex >= 0 && job.held >= 0 && job.ready >= 0 && job.done >= 0 &&
+		owner >= 0 && waiter >= 0;
 	if (ready) {
-		SceUInt timeout = 200000U;
-		sceKernelStartThread(owner, sizeof(argument), &argument);
-		// The owner holds the mutex once it has signalled for the first time.
-		sceKernelWaitSema(job.ready, 1, &timeout);
-		sceKernelStartThread(waiter, sizeof(argument), &argument);
-		sceKernelWaitThreadEnd(owner, NULL, NULL);
-		sceKernelWaitThreadEnd(waiter, NULL, NULL);
+		ready = sceKernelStartThread(owner, sizeof(argument), &argument) >= 0;
+		if (ready) {
+			ready = sceKernelStartThread(waiter, sizeof(argument), &argument) >= 0;
+			if (!ready) job.failed = true;
+			sceKernelWaitThreadEnd(owner, NULL, NULL);
+			if (ready) sceKernelWaitThreadEnd(waiter, NULL, NULL);
+		}
 	}
 	if (owner >= 0) sceKernelDeleteThread(owner);
 	if (waiter >= 0) sceKernelDeleteThread(waiter);
 	if (job.mutex >= 0) sceKernelDeleteMutex(job.mutex);
+	if (job.held >= 0) sceKernelDeleteSema(job.held);
 	if (job.ready >= 0) sceKernelDeleteSema(job.ready);
+	if (job.done >= 0) sceKernelDeleteSema(job.done);
 	if (!ready) Skip(name, "thread_setup");
 	else if (job.failed) Skip(name, "no_answer");
 	else Result(name, "hand_over", 1U, 0U, job.series);

@@ -374,9 +374,12 @@ class DeviceTextTests(unittest.TestCase):
         self.assertEqual(left, {})
 
     def test_every_exception_is_needed_and_has_no_use(self):
+        database = self.database()
+        if not (RETAIL / 'always.dat').is_file():
+            self.skipTest('campaign.ini requires the retail always.dat archive')
         sources = self.used_names()
         for number, reason in EXCEPTIONS.items():
-            name, retail = self.database()[number]
+            name, retail = database[number]
             self.assertRegex(retail, PC_WORDS, (number, 'needs no exception'))
             self.assertNotIn(number, self.texts('vita'), 'has a wording already')
             if reason == UNUSED:
@@ -387,7 +390,7 @@ class DeviceTextTests(unittest.TestCase):
         self.assertIn('Renegade_Vita_Key_Label', names)
         self.assertNotIn('DIK_KEY_NAME_ARRAY', names)
         for number in (number for number, reason in EXCEPTIONS.items() if reason == HELP):
-            name = self.database()[number][0]
+            name = database[number][0]
             used = set(re.findall(r'"%h' + name + r'",\s*(\w+)', (COMMANDO / 'chat.rc').read_text(encoding='latin-1')))
             written = set(re.findall(r'\{\s*(IDC_HELP_KEY_\w+)', (PLATFORM / 'renegade_vita_help_screen.h').read_text()))
             self.assertTrue(used and used <= written, (name, used - written))

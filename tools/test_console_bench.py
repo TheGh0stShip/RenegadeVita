@@ -104,7 +104,7 @@ HARNESS = r'''
 typedef std::chrono::steady_clock Clock;
 static const Clock::time_point g_start = Clock::now();
 static unsigned g_speed = 1;		// how much faster the clock runs
-static bool g_refuse = false;
+static bool g_refuse = false, g_late = false;
 static std::atomic<int> g_id{1}, g_live{0};
 static const char *g_request;
 
@@ -113,9 +113,20 @@ static std::mutex g_table; static std::map<int, Object *> g_objects;
 static int Add(Object *o) { std::lock_guard<std::mutex> l(g_table); const int id = g_id++; g_objects[id] = o; ++g_live; return id; }
 static Object &Get(int id) { std::lock_guard<std::mutex> l(g_table); CHECK(g_objects.count(id) == 1); return *g_objects[id]; }
 static int Remove(int id) { std::lock_guard<std::mutex> l(g_table); CHECK(g_objects.count(id) == 1); delete g_objects[id]; g_objects.erase(id); --g_live; return 0; }
-template<class P> static int Wait(Object &o, SceUInt *timeout, P ready)
+template<class P> static int Wait(Object &o, SceUInt *timeout, P ready, bool delay_wakeup = false)
 {
 	std::unique_lock<std::mutex> l(o.m);
+	// A signalled thread can miss the owner's next scheduling turn.
+	if (delay_wakeup) {
+		const auto until = Clock::now() + std::chrono::milliseconds(timeout ? 500 : 10000);
+		while (!ready()) {
+			if (Clock::now() >= until) return -1;
+			l.unlock();
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+			l.lock();
+		}
+		return 0;
+	}
 	if (!o.c.wait_for(l, std::chrono::microseconds(timeout ? *timeout * 20ull : 10000000ull), ready)) return -1;
 	return 0;
 }
@@ -139,7 +150,11 @@ int sceKernelSignalSema(SceUID id, int n) { Object &o = Get(id); std::lock_guard
 int sceKernelWaitSema(SceUID id, int n, SceUInt *t) { Object &o = Get(id); return Wait(o, t, [&] { if (o.count < n) return false; o.count -= n; return true; }); }
 int sceKernelDeleteSema(SceUID id) { return Remove(id); }
 SceUID sceKernelCreateMutex(const char *, SceUInt, int, const void *) { return sceKernelCreateSema("", 0, 1, 1, nullptr); }
-int sceKernelLockMutex(SceUID id, int, SceUInt *t) { return sceKernelWaitSema(id, 1, t); } int sceKernelUnlockMutex(SceUID id, int) { return sceKernelSignalSema(id, 1); } int sceKernelDeleteMutex(SceUID id) { return Remove(id); }
+int sceKernelLockMutex(SceUID id, int, SceUInt *t) {
+	Object &o = Get(id);
+	return Wait(o, t, [&] { if (!o.count) return false; --o.count; return true; }, g_late);
+}
+int sceKernelUnlockMutex(SceUID id, int) { return sceKernelSignalSema(id, 1); } int sceKernelDeleteMutex(SceUID id) { return Remove(id); }
 SceUID sceKernelCreateEventFlag(const char *, int, unsigned, const void *) { return sceKernelCreateSema("", 0, 0, 1, nullptr); }
 int sceKernelSetEventFlag(SceUID id, unsigned b) { Object &o = Get(id); std::lock_guard<std::mutex> l(o.m); o.bits |= b; o.c.notify_all(); return 0; }
 int sceKernelWaitEventFlag(SceUID id, unsigned b, unsigned, unsigned *out, SceUInt *t) { Object &o = Get(id); return Wait(o, t, [&] { if (!(o.bits & b)) return false; *out = o.bits; o.bits &= ~b; return true; }); }
@@ -245,6 +260,7 @@ int main(int argc, char **argv)
 	const auto before = g_state;
 	if (mode == "fast") g_speed = 60;
 	if (mode == "refuse") g_refuse = true;
+	if (mode == "late") g_late = true;
 	const uint64_t begin = sceKernelGetProcessTimeWide();
 	Console_Bench_Run_If_Requested();
 	const uint64_t took = sceKernelGetProcessTimeWide() - begin;
@@ -438,6 +454,12 @@ class ConsoleBench(unittest.TestCase):
         run = table.read_bench(self.run_bench("refuse", "RVBN1 all\n")[0])
         self.assertTrue(run["complete"])
         self.assertTrue({"memory", "draw", "gpu", "io", "cache.sync", "sync.spin.core0-2"} <= set(run["skipped"]))
+
+    def test_mutex_handoffs_survive_late_wakeups(self):
+        run = table.read_bench(self.run_bench("late", "RVBN1 sync\n")[0])
+        self.assertTrue(run["complete"])
+        for name in ("sync.mutex.core0-0", "sync.mutex.core0-2"):
+            self.assertIn(name, run["results"], run["skipped"])
 
     def test_time_limit_ends_the_run(self):
         # The clock runs 60 times faster than the machine.

@@ -1,5 +1,12 @@
 # Live engineering progress
 
+## Diagnostic follow-up · December 28, 2026
+
+Submission 184 fixed the development benchmark's late-wakeup failure.
+Ten delayed and ten accelerated clock repetitions passed. The device
+text test now handles absent retail archives in CI. Both ARM object
+configurations compiled. No new player package was needed.
+
 ## Dev442 tutorial and save selection · December 28, 2026
 
 PSTV dev442 loaded the same M02 cinematic save through the normal menu.

@@ -1,4 +1,21 @@
 {
+  "dev439_20261227": {
+    "candidate": "A3.5-dev439",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "logger_tests": "PASS ASan/UBSan and TSan, old header fails wrap regression",
+    "pstv": "PASS M01 load, paused application round trip with same process, at least 2040 resumed combat frames, second EVA and clean Quit. Both saves unchanged. No system standby or induced overflow.",
+    "sha256": {
+      "vpk": "50f381788c702042f9349e77955d396e8e1d2f067cf3c3bb296cc96c5621f615",
+      "elf": "ff31f5e6f3be997a0603089d334c16581b870b08ad61f28037f9db0ceca0cf7c",
+      "eboot.bin": "224a8f5c07411fce77aa8924a1bbaf779b370db82d2447943c297fd6ce650389"
+    }
+  },
   "dev438_20261227": {
     "candidate": "A3.5-dev438",
     "development_checkpoint": false,

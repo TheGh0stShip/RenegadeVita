@@ -280,8 +280,9 @@ public:
 				if (!Sync_Locked(last_sync_ms)) break;
 				continue;
 			}
-			// Report drops ahead of later lines, preserving the gap's position.
-			if (dropped_reported_ != dropped_) {
+			// A span can stop at the ring boundary in the middle of a line.
+			// Insert a drop notice only after that line has finished.
+			if (dropped_reported_ != dropped_ && (line_end_ || written_ == enqueued_)) {
 				const uint64_t dropped = dropped_ - dropped_reported_;
 				dropped_reported_ = dropped_;
 				pthread_mutex_unlock(&mutex_);
@@ -337,6 +338,7 @@ public:
 				write_us_ += elapsed;
 				if (elapsed > peak_write_us_) peak_write_us_ = elapsed;
 				if (!ok) { failed_ = true; break; }
+				line_end_ = ring_[start + length - 1U] == '\n';
 				written_ += length;
 				++writes_;
 				continue;
@@ -456,6 +458,7 @@ private:
 	uint64_t write_us_ = 0, sync_us_ = 0, peak_write_us_ = 0, peak_sync_us_ = 0;
 	uint64_t dropped_;
 	uint64_t dropped_reported_;
+	bool line_end_ = true;
 	uint64_t session_bytes_;
 	uint64_t soft_cap_;
 	KeptLine kept_ = NULL;

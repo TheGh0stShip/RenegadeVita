@@ -490,10 +490,80 @@ void Test_Quiet_Storage_Flag()
 	}
 }
 
+struct GatedSink {
+	std::string written;
+	std::atomic<int> permits{0}, entered{0}, notices{0};
+};
+bool Gated_Write(void *context, const char *data, unsigned length)
+{
+	GatedSink &sink = *static_cast<GatedSink *>(context);
+	const int number = ++sink.entered;
+	while (sink.permits.load() < number)
+		std::this_thread::sleep_for(std::chrono::microseconds(100));
+	sink.written.append(data, length);
+	if (length >= 15U && !memcmp(data, "[runtime-log] d", 15U)) ++sink.notices;
+	return true;
+}
+bool Gated_Sync(void *) { return true; }
+
+void Test_Wrapped_Line_Precedes_Drop_Notice()
+{
+	static RenegadeAsyncLogRing ring;
+	GatedSink sink;
+	constexpr unsigned line_size = 100U;
+	static_assert(RenegadeAsyncLogRing::Capacity % line_size != 0U, "line must wrap");
+	ring.Configure(Gated_Write, Gated_Sync, &sink);
+	Writer writer{&ring, 5U, {}};
+	writer.Start();
+	unsigned sent = 0U;
+	const auto send = [&]() {
+		char line[line_size + 1U];
+		std::snprintf(line, sizeof(line), "%08u", sent);
+		std::memset(line + 8, 'x', line_size - 9U);
+		line[line_size - 1U] = '\n';
+		if (!ring.Enqueue(line, line_size)) return false;
+		++sent;
+		return true;
+	};
+	const auto await_count = [](const std::atomic<int> &count, int target) {
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+		while (count.load() < target && std::chrono::steady_clock::now() < deadline)
+			std::this_thread::sleep_for(std::chrono::microseconds(100));
+		assert(count.load() >= target);
+	};
+	assert(send());
+	await_count(sink.entered, 1);
+	while ((sent + 1U) * line_size <= RenegadeAsyncLogRing::Capacity) assert(send());
+	sink.permits = 1;
+	await_count(sink.entered, 2);
+	assert(send());
+	sink.permits = 2;
+	await_count(sink.entered, 3); // first span of the wrapped line is blocked
+	while (send()) {}
+	sink.permits = 1000000;
+	ring.Flush();
+	// Flush targets queued data. Let the pending notice finish before stopping.
+	await_count(sink.notices, 1);
+	writer.Stop();
+	unsigned lines = 0, notices = 0;
+	for (size_t at = 0; at < sink.written.size();) {
+		const size_t end = sink.written.find('\n', at);
+		assert(end != std::string::npos);
+		const std::string line = sink.written.substr(at, end - at);
+		at = end + 1U;
+		if (line.rfind("[runtime-log] dropped", 0) == 0) { ++notices; continue; }
+		char number[9];
+		std::snprintf(number, sizeof(number), "%08u", lines++);
+		assert(line.size() == line_size - 1U && line.compare(0, 8, number) == 0);
+	}
+	assert(lines == sent && notices == 1);
+}
+
 } // namespace
 
 int main()
 {
+	Test_Wrapped_Line_Precedes_Drop_Notice();
 	Test_Quiet_Storage_Flag();
 	Test_Frame_Hold_Keeps_Play_Off_The_Card();
 	Test_Frame_Hold_Expires();

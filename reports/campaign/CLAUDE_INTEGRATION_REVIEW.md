@@ -188,7 +188,7 @@ for ordinary missing-object and pickup goals.
 | 199 | Defer drop prefetch until recursive additions cannot invalidate its vector iteration and hardware memory/load costs are measured. |
 | 202 | Defer renderer vertex work pending separate correctness and benchmark review. It does not address save recovery. |
 | 203 | Defer the proposed grounding rule for the reasons above. |
-| 205 | Adapt the wrapped-log-line fix. A dropped-line note can split a line at the ring boundary. Test actual writer blocking and complete-note delivery while retaining current priority rules. |
+| 205 | Integrated the wrapped-complete-line guard in dev439 work. The old header fails a gated 44/56-byte split test, while the fix passes ASan/UBSan and TSan. Retained current priority rules and real timed waits. Drop offset, partial inputs and notice durability remain separate limits. |
 | 207 | Defer changing the default draw ordering until depth ties and fixed hardware views are compared. |
 | 212 | Keep as a bounded intermission recording candidate. Capture playback and skip state without treating a movie start as completion. |
 | 213 | Keep as a loading diagnostic candidate. Validate output bounds and the cost of timing before enabling it. |

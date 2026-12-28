@@ -1,5 +1,24 @@
 # Live engineering progress
 
+## Dev439 logging and device lifecycle · December 27, 2026
+
+The logger now waits for the end of a wrapped complete line before
+inserting a drop notice. The old header failed the new gated regression;
+the corrected ring passed all five logger tests under ASan/UBSan and TSan.
+No clock substitution was used. All 711 ARM steps, 18 manifest checks
+and Vita3K installation without launch passed for dev439.
+PSTV dev439 then passed a normal M01 load, paused application round trip,
+at least 2,040 resumed combat frames, second EVA and clean Quit. Both
+saves and the executable matched. Logger overflow was tested on the host.
+
+PSTV dev438 returned to the same process after a PS-button application
+round trip while EVA was paused. Application resumes increased to one;
+system resumes stayed zero. Quit completed with both saves unchanged.
+Handheld dev434 received no raw Start edge during the movie probe.
+Its correlated 40-vblank gap contrasts with two in four earlier starts.
+The bridge's private input-writer lock does not itself establish why
+controller polling paused. Both devices ended idle with saves unchanged.
+
 ## Dev438 selection and escort recovery · December 27, 2026
 
 The required-subsystem preflight uses the original registry and local

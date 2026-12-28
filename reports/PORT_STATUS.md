@@ -1,5 +1,23 @@
 # Renegade Vita port status
 
+## Dev439 work · December 27, 2026
+
+Drop notices now wait until a wrapped complete log line has finished.
+The new regression fails against the old header. All five logger tests
+passed with ASan/UBSan and TSan. Dev439 passed 711 ARM steps, 18 manifest
+checks and Vita3K installation without launch. PSTV returned to the same
+process after the application round trip, ran at least 2,040 resumed
+combat frames and exited through EVA and Quit. Both saves were unchanged.
+The hardware run did not induce logger overflow or system standby.
+Notice placement does not identify an exact drop offset, and notice
+durability and blocked-writer flush deadlines remain separate work.
+
+Dev438 passed a PSTV application round trip while paused in EVA, using
+the same process and one application resume. Clean Quit and unchanged
+saves followed. Handheld's movie reader saw no Start during a bounded
+injected press, with a correlated 40-vblank polling gap. Input transport
+remains under investigation.
+
 ## Dev438 work · December 27, 2026
 
 Selected saves now require each registered mandatory subsystem exactly

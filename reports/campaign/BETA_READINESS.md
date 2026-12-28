@@ -10,6 +10,30 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ## What would change the decision
 
+Dev438 completed an application round trip on PSTV while EVA was paused.
+The same process returned, application resumes increased from zero to one
+and frames advanced. System resumes remained zero. EVA exit and Quit
+completed cleanly with both saves unchanged. This covers paused application
+lifecycle. That run did not test system standby, resumed combat or
+visible shell behavior.
+Dev439 extended this application check through at least 2,040 resumed
+combat frames with the same player. Control was reported available after
+resume, and a second EVA request and Quit succeeded. Both saves were
+unchanged. System standby, active movement, visual and audio checks remain.
+
+A handheld dev434 movie probe saw no raw Start edge during a 650 ms
+injected press. The movie completed normally. A correlated frame gap
+was 40 vblanks, compared with two in four earlier starts. This narrows the
+remote-input investigation without establishing a controller mapping defect.
+
+Historical broker ABI 1.6 source holds its shared lock across a button tap,
+and its touch-read hook also takes that lock. The startup loop calls
+Input::Update, including touch reads, before movie advancement. This
+provides a plausible contention mechanism. It is not a verified binary
+match or a direct measurement of touch wait time. VitaCompanion was
+unavailable in two read-only checks. A title-scoped timing probe is the
+next diagnostic step.
+
 Dev438 extends the dev436 structural check using the original subsystem
 registry. It refuses missing or duplicate required owners before ending
 the current session. It permits optional and unknown chunks. The

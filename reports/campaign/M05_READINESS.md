@@ -1,5 +1,15 @@
 # M05 campaign readiness
 
+## Dev445 assisted campaign · December 28, 2026
+
+At 16 ms the pilot stopped just outside zone 107478 at (−554.5, −87.6,
+14.6). Its automatic recovery moved it to (−556.2, −87.6, 14.6).
+Objective 503 completed after that intervention. Goal 9 reached this
+zone in 5.3 seconds at 33 ms and 5.5 seconds at 50 ms without a
+teleport. The 16 ms result cannot verify entry under ordinary controls.
+Compare the approach from the rubble at matched positions before
+changing any collision or trigger behavior.
+
 ## Park and inn reinforcement replay · 2026-12-19
 
 On the TT-patched Steam data, two shared DAT archives contain

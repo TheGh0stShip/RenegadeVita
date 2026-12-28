@@ -1,5 +1,23 @@
 # Original movie subtitle restoration
 
+## Dev445 PSTV ending · December 28, 2026
+
+The [M11 finale](campaign/M11_READINESS.md) ran to decoder EOF on PSTV.
+The provider logged a valid font and unavailable original subtitles.
+A fresh, case-insensitive check of the Steam Data tree and the local
+Vita3K copy found no loose `subtitle.ini`. Neither copy contained a
+member of that name across 18,836 indexed names from 31 top-level
+MIX, DAT and DBS containers per copy. This agrees with the provider
+result. It does not establish coverage in other languages or editions.
+
+The two local finale files matched SHA-256
+`30d8741acd3b206b854af319410fc817f47a14898c1cd65a39b9e5f9d5849c26`.
+Both headers identify 5,433 frames at 15 fps, 800 × 600. The device
+directory gave the same size but the movie exceeded the bridge's file
+hash limit. Sixteen focused subtitle, movie audio and scheduler tests
+passed, including 54 checks of the original subtitle parser. The
+device's visible text, picture and sound still require observation.
+
 ## Dev248 precision correction, 2026-12-16
 
 The shipped Bink demuxer source in pinned FFmpeg 9.0.1

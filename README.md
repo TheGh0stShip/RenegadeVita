@@ -26,6 +26,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev445 · M11 ending](reports/campaign/M11_READINESS.md) | From an assisted late save, PSTV finished M11, saved the rank and movie unlock, played the finale to its end and returned to the menu. Six frames dropped. |
+| [Dev445 · internal](reports/campaign/M08_READINESS.md) | PSTV loaded the same M08 save that dev444 rejected. Player control returned and the game exited cleanly. |
 | [Dev444 · internal](reports/campaign/M08_READINESS.md) | PSTV returned control after two M08 death restarts with short lateral walks. Longer travel and normal mission completion remain open. |
 | [Dev443 · internal](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) | PSTV resumed a late tutorial save through Load Game. Control returned as the final objective became active. |
 | [Dev442 · internal](reports/campaign/M08_READINESS.md) | PSTV recovered an M02 cinematic save and completed four stationary M08 death restarts. |

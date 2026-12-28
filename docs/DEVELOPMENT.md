@@ -10,6 +10,22 @@ Use an evidence-led loop: inspect the original owner, make the smallest coherent
 - Do not claim panel correctness, controls, audio quality, pacing, or lifecycle success from host logs.
 - Update the concise public status and durable reports when a change affects evidence, controls, capture, or hardware instructions.
 
+## Campaign checkpoints
+
+The [campaign pilot guide](../tools/campaign_pilot/README.md#checking-a-checkpoint-in-a-fresh-process)
+covers writing at a route goal, checking a cold load without input and
+continuing from a private copy. Use the same retail installation for
+both processes. Check the mission status, every assistance total and
+the saved ranks. Keep the binary identity and route with each result.
+Never publish generated saves or the companion state snapshots.
+
+With local dependencies under `build/host-deps/usr`, include its
+`bin` directory in `PATH` and its `lib/x86_64-linux-gnu` directory in
+both `LIBRARY_PATH` and `LD_LIBRARY_PATH` when running the Linux host
+tests. Set `RENEGADE_HOST_CURL_INCLUDE` to its
+`include/x86_64-linux-gnu` directory. The optional prewarm check reads
+the original M00 discovery receipt via `RENEGADE_M00_TYPED_RECEIPT`.
+
 ## Frontend input timing
 
 Dev440 can time the existing controller and front/rear touch reads during

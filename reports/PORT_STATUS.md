@@ -1,5 +1,29 @@
 # Renegade Vita port status
 
+## Dev445 internal player build · December 28, 2026
+
+PSTV loaded the exact [M08 file](campaign/M08_READINESS.md) rejected
+by dev444. It also returned control on three same-process loads of a
+fresh four-byte checksum save. Both repeats had the same free VRAM at
+frame 120. A separate [M11 session](campaign/M11_READINESS.md) finished
+from an assisted late checkpoint. Rank 4 and the movie unlock survived
+Quit. The finale reached EOF after 5,433 frames, with six dropped.
+The original saves and configurations matched their backups after cleanup.
+
+The revised [host pilot](campaign/CLAUDE_INTEGRATION_REVIEW.md) earned
+both M02 keys. Assisted campaigns at 33 and 50 ms each finished all
+12 missions with no teleports or skipped goals. The 50 ms run needed
+three M07 retries. A third run at 16 ms finished with four teleports,
+one skipped goal and an M11 retry. Three unassisted runs finished the tutorial. Three
+unassisted campaign attempts reached M01 and died before the terminal.
+
+All 262 focused tests, 711 ARM steps and 18 manifest checks passed.
+The canonical build retained the dev318 integrated host log. Vita3K
+verified installation without launch. The handheld was untouched.
+[Beta remains open](campaign/BETA_READINESS.md) for unaided play,
+content, hardware presentation, recovery and lifecycle. Public builds
+remain dev419 and the dev433 prerelease.
+
 ## Dev444 internal player build · December 28, 2026
 
 The [integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) found

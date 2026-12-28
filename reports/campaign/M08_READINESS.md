@@ -1,5 +1,116 @@
 # Mission 08 readiness
 
+## Cross-platform checkpoint recovery · December 28, 2026
+
+Dev444 on PSTV rejected the 33 ms host checkpoint at goal 12, waypoint
+100361. The loader returned code 3 before the first frame. It counted
+672 objects, including 574 physical objects, 543 observer references
+and 11 cinematics. The original Load Game dialog recovered and Quit
+worked. The temporary slot was removed and the two original saves and
+three configuration files matched their backups.
+
+The model checksum in the original save record used a C++ `long`.
+The Linux host wrote eight bytes where Win32 and Vita expect four.
+Six of eight archived M08 samples had this field, with 18 eight-byte
+instances in total. The previously successful spawn save contained
+none. A retained Vita3K M13 save had four four-byte instances.
+
+Dev445 writes a fixed 32-bit value and accepts an old eight-byte field
+only when its upper word is zero. The local reader still rejects
+duplicates, missing fields, short reads and invalid sizes. The staged
+writer failed the new width test before the correction. Tests include
+the high-bit value from this save and the maximum unsigned value.
+No global chunk rule or retail file changed.
+
+| Goal 12 file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Original failing checkpoint | 957,148 | `c23fc11c251bc1f8cb64232e8c86cd0f7f854640da21cb8cb4ca4cf56ff21043` |
+| Fresh dev445 host checkpoint | 957,144 | `69f6d6756afd1b3c6069f3579785793c970de8f35656bd217facc935a9350a3f` |
+| Recorded gameplay state, identical for both | — | `da27f11d154244fe06cfa4d5ca331d23cff9982b9bf1e2df712ab148393b1144` |
+
+Both writes recorded checksum `0x82aa56b4`. The new host run reached
+the waypoint after 104.71 simulated seconds with 494 points restored.
+The [cold verification](../../tools/campaign_pilot/README.md#checking-a-checkpoint-in-a-fresh-process)
+matched 574 physical objects, 543 observers, 213 animated statics,
+five objectives and 24 inventory entries. The player survived 6,363
+idle frames at 33 ms without further assistance. The original save also
+passed the corrected host reader. These are assisted starting states.
+
+### Same-file comparison on PSTV
+
+Dev445 loaded the unchanged 957,148-byte file rejected by dev444.
+The transfer and readback matched its original SHA-256. The player
+build had the pilot and development checkpoints disabled. All four
+object, observer and cinematic counts matched the rejected load.
+Control was present on the first frame after 29,741 ms. A single
+850 ms lateral input moved the player 2.764 horizontal units, from
+(88.650, 320.367) to (87.482, 317.862). Health remained 100 through
+frame 960. The first post-start sample already had one 524,300-byte
+attachment. EVA and Quit worked, the temporary slot was removed,
+and both original saves and three configurations matched their backups.
+
+The private runtime log SHA-256 is
+`807bf0a1e947d9eb760183dd8ba9d1f7abe933a9deccec1c23c14bbb26293f08`.
+The cleanup receipt SHA-256 is
+`0591d60e731fc517ae377329a36e038e015751db94ebbf35fe11ffd805c54428`.
+
+### Three loads of the new four-byte save
+
+Dev445 selected the 957,144-byte goal 12 file through Load Game and
+then selected it twice through EVA in the same process. The readback
+matched the fresh host save above. Each load returned control at
+(88.650, 320.367, −13.211). There was no movement. The last sampled
+frames were 240, 2,520 and 360 respectively. Compare the matching
+frame 0 and 120 samples because time spent in each load differed.
+
+| Load | First frame (ms) | Free VRAM at frame 0 | Attached at frame 0 | Free VRAM at 120 | Attached at 120 | Created since launch at 120 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Load Game | 30,490 | 11,079,760 | 0 | 11,944,720 | 1 | 2 |
+| First EVA reload | 30,059 | 10,750,432 | 1 | 12,143,968 | 1 | 3 |
+| Second EVA reload | 30,118 | 10,710,848 | 1 | 12,143,968 | 1 | 4 |
+
+Each attached buffer occupied 524,300 bytes. The cumulative count
+rose, while the attached count stayed at one at all three frame 120
+samples. Texture and mesh bytes at frame 120 fell from 70,572,560
+and 196,248 initially to 70,374,896 and 194,962 on both repeats.
+Free VRAM at that frame was identical on the repeats. Free VRAM at
+frame 0 still fell by 39,584 bytes between them. These samples do
+not identify an individual allocation or rule out delayed collection.
+The longer moving handheld route remains a separate test.
+
+The strict `restart_memory_report.py --save-reloads` check passed.
+Normal Quit ended with zero recovered load failures. The two saves
+and three configurations matched their backups and the temporary
+slot was removed. Session SHA-256
+`4e85c829c7f4dd379650dbdf1f45f2debdb2affa9d8a97c4dbcbacb6421288cc`.
+Cleanup receipt SHA-256
+`be23469ffd3a651fc39856a73937317bdb8803916c7ef6e07f9cf84480663abc`.
+
+### Later checkpoint control on dev444
+
+The same PSTV build that rejected goal 12 accepted goal 14, which had
+no affected records. The first frame took 32,110 ms. An 850 ms lateral
+input moved the player 3.81 world units. The player was alive at frame
+11,160. Quit returned the title to idle and all original files matched.
+
+| Frame | Free VRAM (bytes) | Attached depth (bytes) | Textures (bytes) | Meshes (bytes) |
+| ---: | ---: | ---: | ---: | ---: |
+| 120 | 12,558,144 | 0 | 70,569,832 | 110,438 |
+| 10,800 | 12,003,872 | 524,300 | 70,575,288 | 134,656 |
+
+One 256 × 256 depth attachment accounts for 524,300 of the 554,272
+fewer free bytes. Texture and mesh counters grew by 5,456 and 24,218
+bytes. These counters alone do not establish who owns the attachment
+or how much remains after another load. The goal 14 start bypassed
+the prison. Assess actual travel from spawn separately.
+
+| Private session log | SHA-256 |
+| --- | --- |
+| Dev444 goal 12 recovered failure | `52a684a7e3be618ef72b4ce65e9d2c52dbee1bb68cfed9e505167f6f134dec48` |
+| Dev444 goal 14 control | `7315859e2a8d31fafe4e85269c70a65e07e95ac7d603fa85fa46470f81e58c95` |
+| Dev445 goal 12 host writer | `cdb932752f59f6a47f09083ae86150ca28aebc89b2ff7fe354459b6ad0201c1f` |
+| Dev445 goal 12 cold host reader | `663c03461cca1386fb7fb2f070cd4fe117127a1a97b3aeafa96741dac7e54f03` |
+
 ## Player builds on PSTV · December 28, 2026
 
 Three independent launches used Load Game and the same verified dev433

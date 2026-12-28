@@ -12,15 +12,19 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| Two [assisted host campaigns](CLAUDE_INTEGRATION_REVIEW.md#two-complete-assisted-host-campaigns) completed 12 missions, 11 handoffs, the terminal menu return and 12 persisted ranks each. Neither skipped a goal. | Complete the campaign unaided on one physical player build. Both runs restored health and armour, the 50 ms run teleported in M02, and the host skipped the finale movie. |
+| The [assisted host campaigns](CLAUDE_INTEGRATION_REVIEW.md#continuous-host-campaigns) at 16, 33 and 50 ms each recorded 12 wins, 11 handoffs and 12 saved ranks. Only 16 ms needed teleports or a skipped goal. | Complete the campaign unaided on one physical player build. The pilot restarted M11 once at 16 ms and M07 three times at 50 ms. All runs restored health and armour and skipped the finale movie. |
+| [Dev445 PSTV](M11_READINESS.md) finished from a late assisted save, persisted rank 4 and the finale unlock, reached the end of the movie and returned to the menu. | Play the entire finale unaided. Check six dropped frames, subtitle availability, picture and audible output against retail. |
 | [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered four archived tutorial checkpoints on the host. Four fresh host runs completed 112 goals without assistance. PSTV dev443 resumed the fourth save and activated the final objective. | Verify ladder movement, player controls, spoken lessons and the full ending on hardware. |
-| [M02](M02_READINESS.md) restored the same cinematic save on dev442 PSTV through Load Game and dev441 handheld through a diagnostic checkpoint. Two assisted host routes continued into M03. | Traverse the scientist sequence normally and verify player-controlled transition, camera and audio. |
-| [M08](M08_READINESS.md) completed six death restarts across two dev443 PSTV sessions and two more after short lateral walks on dev444. At 16 ms the unassisted host pilot crossed the prison exit alive. | Reach the yard in a controlled hardware repeat and finish M08 without assistance. The short walks did not reproduce the longer handheld VRAM changes. |
+| [M02](M02_READINESS.md) earned both keys in three assisted host runs and reboarded the rooftop lift after a same-floor exit. A mid-cinematic save continued into M03 at two speeds. | Verify the dam, scientist sequence, lift, camera, audio and transition under ordinary player control. |
+| [M07](M07_READINESS.md) completed three matched evacuation checkpoints after a route order change. | Other campaign attempts still lost the escort or both sites. Check normal play through the entire evacuation. |
+| [M08](M08_READINESS.md) returned control on dev445 PSTV using the exact save rejected on dev444. A separate late dev444 sample measured one 524,300-byte depth attachment. | Reach the yard from spawn and complete M08 unaided. Check memory across longer moving restarts on the handheld. |
 | The pending quicksave guard passed real writer tests including a held write, timeout, release and alternative slot. | Visually verify the notice and recovery on slow media. |
 
 No single build has passed the campaign from a fresh profile through
 the final movie and return to the menu under ordinary controls. The
-current unassisted host M02 and M08 attempts both ended in player deaths.
+unassisted pilot cleared M13 at three speeds and reloaded its rank in
+[M01](M01_READINESS.md), then died before the terminal each time.
+Standalone unassisted M02 and M08 attempts also ended in player deaths.
 This identifies where to repeat the tests without assuming a game defect.
 
 The dev439 PSTV storage test created only an empty directory at the absent

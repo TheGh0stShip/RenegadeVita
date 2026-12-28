@@ -1,5 +1,33 @@
 # M07 campaign readiness
 
+## Evacuation route comparison · December 28, 2026
+
+In a 33 ms assisted campaign, the original route waited for objective
+703 at (−6.4, −36.4) and lost both sites before Sydney evacuated.
+The game failed the mission about one second after the warning.
+In `Mission07.cpp`, the second loss schedules a failure of objective
+702 after one second. The controller ignores it only after 701 succeeds.
+The evacuation conversation adds 703 before the departure timer awards
+701. The same warning after evacuation can therefore accompany a win.
+
+At each step, the host wrote a separate checkpoint immediately after
+702 completed, verified ten idle frames in a fresh process, then
+replayed three different route endings from copies of that same file.
+All comparisons used assistance with no restarts, skips or teleports.
+Times are simulated seconds from the load.
+
+| Step | Wait for 703 first | Go to 100910 first | Stop near (−53, −47) first |
+| --- | --- | --- | --- |
+| 16 ms | Won at 319.98 | Won at 293.99 | Won at 296.85 |
+| 33 ms | Won at 346.19 | Won at 310.86 | Failed at 47.65 |
+| 50 ms | Failed at 46.85 | Won at 306.00 | Failed at 35.05 |
+
+The tracked route now goes to 100910 before waiting. The three paired
+tests all reached 703 at the same time or earlier than the original
+route when it succeeded. Wider campaign runs still lost companions
+or both sites on some attempts. A different arrival history can change
+the outcome. The original game rules and evacuation scripts are unchanged.
+
 ## Dev364 resistance rescue · 2026-12-19
 
 A save immediately after using captive 100751 could interrupt logical

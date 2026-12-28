@@ -4,7 +4,10 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| Two assisted host campaigns each recorded 12 wins, 11 handoffs and 12 saved ranks | Verify normal play, rank persistence and finale playback together on a physical player build |
+| [Dev445 PSTV M11](campaign/M11_READINESS.md) recorded 5,433 decoded frames, natural movie completion, menu activation, rank 4 and the unlock after Quit | Six dropped video frames and no subtitles reported. Verify presentation, sound and a full unaided playthrough |
+| [Dev445 PSTV](campaign/M08_READINESS.md) loaded the same M08 save rejected on dev444. One 850 ms movement input changed position by 2.764 units. | Finish the prison and later mission under ordinary controls, including on handheld |
+| [M02 host](campaign/M02_READINESS.md) verified both original keys and the lift at three speeds. [M07](campaign/M07_READINESS.md) passed three paired evacuation replays after an earlier move. | Check player-controlled progression, escort survival and camera behavior in continuous play |
+| Three [assisted host campaigns](campaign/CLAUDE_INTEGRATION_REVIEW.md#continuous-host-campaigns) each recorded 12 wins, 11 handoffs and 12 saved ranks | Verify normal play, rank persistence and finale playback together on a physical player build |
 | Dev444 PSTV returned control after two M08 deaths. Three starts and three follow-ups recorded zero attached offscreen depth buffers. | Repeat with travel beyond the starting area and samples during play |
 | The host pilot completed M08 and M09 at 16, 33 and 50 ms with assistance, a verified rank reload and no teleports or skipped goals | Finish both without assistance on the player build |
 | Dev443 PSTV completed three stationary and three short forward M08 restarts with stable free VRAM after the first restart | Compare with the longer moving handheld route |

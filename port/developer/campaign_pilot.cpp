@@ -174,6 +174,9 @@ public:
 	void Report(const char *reason);
 	void Drop_Path();
 	bool Out_Of_Goals() const { return Current >= Goal_Count; }
+#if defined(RENEGADE_HOST_ABI_TEST)
+	bool Completed[MAX_GOALS] = {};
+#endif
 	bool Blocked = false;
 	CampaignPilotPad Pad;
 
@@ -1999,6 +2002,18 @@ Vector3 Pilot::Zone_Floor(ScriptZoneGameObj *zone, float height)
 	return floor;
 }
 
+// A car can arrive at the boarding floor just as the player steps inside.
+// Lift steering then walks out on that same floor. Only retry a nearby,
+// explicit boarding point, never a previous escort or an intermediate floor.
+static bool Retry_Boarding(const Goal &previous, const Vector3 &position, Vector3 &point)
+{
+	if (strcmp(previous.verb, "jump") ||
+		sscanf(previous.target, "%f %f %f", &point.X, &point.Y, &point.Z) != 3) return false;
+	const Vector3 gap = point - position;
+	const float distance = Flat(gap);
+	return fabsf(gap.Z) < 1 && distance > (previous.value > 0 ? previous.value : 1.0f) && distance < 6;
+}
+
 bool Pilot::Work(const Goal &goal)
 {
 	const auto is = [&goal](const char *verb) { return !strcmp(goal.verb, verb); };
@@ -2016,6 +2031,11 @@ bool Pilot::Work(const Goal &goal)
 	// Stand still until the floor has carried the player to this height.
 	if (is("ride")) {
 		if (fabsf(Position.Z - float(atof(goal.target))) < 1.0f) return true;
+		Vector3 boarding;
+		if (Current > 0 && Retry_Boarding(Goals[Current - 1], Position, boarding)) {
+			Move_Towards(boarding, true);
+			return false;
+		}
 		if (fabsf(Position.Z - Car_Place.Z) > 0.3f) { Car_Place = Position; Car_Still = Now; }
 		// A passenger caught at the wall of the shaft stops the lift until he steps aside.
 		if (Now - Car_Still > 4 && fabsf(Position.Z - Goal_Origin.Z) > 2) {
@@ -2071,6 +2091,20 @@ bool Pilot::Work(const Goal &goal)
 		if (!object || object->Is_Delete_Pending()) return false;
 	}
 	if (object) Goal_Object = object->Get_ID();
+	if (is("disable")) {
+		// A scripted terminal can remain present after it is disabled.
+		// Use the level's objective as the sole completion signal.
+		Victim_ID = 0;
+		for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
+			Objective *objective = ObjectiveManager::Get_Objective(i);
+			if (!objective || goal.value <= 0 || objective->ID != goal.value) continue;
+			if (objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED) return true;
+			if (objective->Status == ObjectiveManager::STATUS_IS_PENDING &&
+				object && !object->Is_Delete_Pending()) Victim_ID = object->Get_ID();
+			break;
+		}
+		return false;
+	}
 	if (is("kill")) {
 		if (!object) return true;
 		DamageableGameObj *victim = object->As_DamageableGameObj();
@@ -2747,6 +2781,9 @@ void Pilot::Think()
 				if (!Skip_Goal) break;
 			}
 			if (done) Skipped_In_A_Row = 0;
+#if defined(RENEGADE_HOST_ABI_TEST)
+			Completed[Current] = done;
+#endif
 			Skip_Goal = false;
 			if (done) Log("goal_done %d %s %s seconds=%.1f", Current + 1, goal.verb,
 				goal.target, Now - Goal_Start);
@@ -2904,6 +2941,13 @@ CampaignPilotState Campaign_Pilot_Frame()
 	}
 	return g_pilot->Out_Of_Goals() ? PILOT_ROUTE_DONE : PILOT_PLAYING;
 }
+
+#if defined(RENEGADE_HOST_ABI_TEST)
+bool Campaign_Pilot_Completed_Goal(unsigned number)
+{
+	return g_pilot && number && number <= MAX_GOALS && g_pilot->Completed[number - 1];
+}
+#endif
 
 void Campaign_Pilot_Stop(const char *reason)
 {

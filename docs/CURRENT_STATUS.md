@@ -8,12 +8,14 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
-**Development remains in alpha.** Two assisted host runs finished all 12 missions and saved all 12 ranks. Both skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
+**Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev444 measures offscreen depth memory and retains the ladder, tutorial and quicksave fixes in dev443. The unassisted host pilot crossed the M08 prison exit at one frame timing and died later in the mission. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev445 fixes a save compatibility problem between the Linux test host and Vita. The development pilot now checks both M02 keys in the game and can test an actual checkpoint in a fresh process. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev445 · M11](../reports/campaign/M11_READINESS.md) | PSTV reached the score screen, wrote rank 4, played the finale through its last decoded frame and returned to the menu. The unlock survived Quit. | Assisted late save. Six video frames dropped and the subtitle provider reported no subtitles. Picture and audible output remain unverified. |
+| [Dev445 · M08](../reports/campaign/M08_READINESS.md) | PSTV loaded a previously rejected checkpoint. Control returned and the player moved before a clean exit. | The checkpoint was prepared with assistance after the prison yard. The handheld has no dev445 result. |
 | [Dev444 · internal](../reports/campaign/M08_READINESS.md) | PSTV recorded short lateral walks and two M08 restarts. Control returned each time. | The player stayed near the starting area. Longer routes and physical completion remain open. |
 | [Dev443 · M08](../reports/campaign/M08_READINESS.md) | Two PSTV sessions completed three restarts each. Free video memory stabilized after the first restart in both. | A wall limited forward travel to about 1.3 world units. |
 | [Dev443 · internal](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) | PSTV loaded an archived tutorial checkpoint. The scene resumed and the final objective became active when control returned. | The checkpoint was past the ladder. The final objective still needs to be completed on hardware. |

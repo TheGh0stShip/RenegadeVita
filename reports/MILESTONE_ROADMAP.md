@@ -3,11 +3,14 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Next extend the [short M08 walks](campaign/M08_READINESS.md) to the yard
-with repeatable camera positions and depth samples before death.
+The [M08 save correction](campaign/M08_READINESS.md) restored control
+past the prison on PSTV. Next traverse the yard from spawn and compare
+moving restarts with matched camera positions and depth samples.
 Verify the M02 scientists through M03 on the
 player configuration, and observe the tutorial ladder and final objective
-on hardware. Continuous play, presentation, recovery and
+on hardware. The [M11 ending](campaign/M11_READINESS.md) now has
+PSTV evidence from a late save. Repeat from the start, verify the
+movie presentation and check subtitle availability. Continuous play, recovery and
 standby still need physical evidence on the same candidate.
 
 ## December 27, 2026

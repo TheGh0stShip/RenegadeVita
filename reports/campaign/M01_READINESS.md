@@ -1,5 +1,24 @@
 # M01 readiness
 
+## Unassisted arrivals from M13 · December 28, 2026
+
+Three fresh host profiles on the dev445 pilot reached M01 through the
+original score handoff. Each reloaded one saved rank. The pilot had
+no assistance or retries. All three players died on the way to the
+Communications Center terminal, before completing the first M01 route
+goal. The times below include M13. The first pilot goal spans several
+in-game events, including the activation of objective 103.
+
+| Step | M13 win (s) | M01 death (s) | Last horizontal position |
+| --- | ---: | ---: | --- |
+| 16 ms | 397.31 | 729.31 | (−206.3, 491.7) |
+| 33 ms | 384.13 | 748.19 | (−219.5, 488.5) |
+| 50 ms | 375.08 | 827.67 | (−251.4, 473.3) |
+
+Divide the approach into shorter movements and check where the pilot
+diverges from ordinary play. A death with control present does not
+establish a broken mission trigger.
+
 ## Dev377–378 · 2026-12-20 · PSTV sound cache comparison
 
 Independent quiet launches reached the same beach position through

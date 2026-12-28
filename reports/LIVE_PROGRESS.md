@@ -1,5 +1,26 @@
 # Live engineering progress
 
+## Dev445 campaign saves and ending · December 28, 2026
+
+PSTV restored both [M08 formats](campaign/M08_READINESS.md), including
+the original failed file. The two EVA reloads matched at frame 120.
+The [M11 ending](campaign/M11_READINESS.md) reached natural EOF, returned
+to the menu and persisted the score and unlock. Six frames dropped.
+The test started from a late assisted save. The title is idle with
+dev445 installed and original saves and configs verified.
+
+The [pilot review](campaign/CLAUDE_INTEGRATION_REVIEW.md) now covers
+cold loads, the dam grant, rooftop lift, evacuation timing and saved
+ranks. Two assisted runs at 33 and 50 ms completed all 12 missions
+without skipped goals or teleports. A third run at 16 ms finished with
+four teleports, a skipped goal and an M11 retry. All 262 focused tests, 1,423
+pure test cases, 711 ARM steps and 18 manifest checks passed.
+Vita3K verified installation without launch. No new handheld run.
+
+Next split the [M01 approach](campaign/M01_READINESS.md) at the
+unassisted deaths. Compare moving handheld restarts, observe movie and
+mission presentation and verify a continuous campaign on one player build.
+
 ## Dev444 campaign ranks and M08 restarts · December 28, 2026
 
 The [host runner](campaign/CLAUDE_INTEGRATION_REVIEW.md) now checks

@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Fixed a save field whose size differed between Linux and Vita. [PSTV loaded the original failing M08 file](reports/campaign/M08_READINESS.md) after the fix.
+- Added cold checkpoint tests to the [campaign pilot](tools/campaign_pilot/README.md). It now checks both M02 keys, retries a lift that returns to the starting floor and moves earlier during the M07 evacuation.
+- Verified the [M11 ending on PSTV](reports/campaign/M11_READINESS.md) from an assisted late save. Added a checker for movie completion, menu return and saved progress.
 - Fixed tutorial objective timing and ladder bounds, and guarded the quicksave slot while its write is pending.
 - Improved the development pilot's M08 keycard and lift checks. The host runner now verifies saved ranks across campaign handoffs.
 - Added offscreen depth measurements and stricter checks for [M08 death restarts](reports/campaign/M08_READINESS.md). The [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) separates assisted host results from physical tests.

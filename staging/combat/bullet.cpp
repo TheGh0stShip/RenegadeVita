@@ -484,7 +484,7 @@ private:
 	GameObjReference				TargetObject;
 	float								TrackingErrorTimer;
 	Vector3							TrackingError;
-	long								ModelNameCRC;
+	uint32								ModelNameCRC;
 
 	BulletClass( void );
 
@@ -703,7 +703,21 @@ bool	BulletClass::Load( ChunkLoadClass & cload )
 						READ_REQUIRED_BULLET_VALUE(MICROCHUNKID_TARGET_VECTOR, TargetVector, 16U);
 						READ_REQUIRED_BULLET_VALUE(MICROCHUNKID_TRACKING_ERROR_TIMER, TrackingErrorTimer, 32U);
 						READ_REQUIRED_BULLET_VALUE(MICROCHUNKID_TRACKING_ERROR, TrackingError, 64U);
-						READ_REQUIRED_BULLET_VALUE(MICROCHUNKID_MODEL_NAME_CRC, ModelNameCRC, 128U);
+						case MICROCHUNKID_MODEL_NAME_CRC:
+						{
+							// Original Win32 and Vita use four bytes. Earlier LP64 host
+							// checkpoints wrote the zero-extended checksum as an eight-byte long.
+							const uint32 length = cload.Cur_Micro_Chunk_Length();
+							uint32 words[2] = {};
+							if ((loaded_values & 128U) || (length != sizeof(uint32) && length != sizeof(words)) ||
+								cload.Read(words, length) != length || words[1] != 0U) {
+								loaded = false;
+							} else {
+								ModelNameCRC = words[0];
+								loaded_values |= 128U;
+							}
+							break;
+						}
 #undef READ_REQUIRED_BULLET_VALUE
 
 						default:
@@ -1045,7 +1059,7 @@ void	BulletManager::Create_Bullet( const AmmoDefinitionClass * def, const Vector
 	BulletClass * bullet = NULL;
 
 	// Find a bullet
-	long crc = CRC_Stringi( def->ModelName );
+	const uint32 crc = static_cast<uint32>(CRC_Stringi( def->ModelName ));
 	MultiListIterator<BulletClass> it( &DeadBulletList );;
 	while ( !it.Is_Done() && bullet == NULL ) {
 		BulletClass * test_bullet = it.Peek_Obj();

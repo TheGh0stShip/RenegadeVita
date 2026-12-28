@@ -15,8 +15,8 @@ goto 100882
 goto 100684 limit=200 # inn
 kill 100905 limit=300 # Hotwire waits until this vehicle is gone
 until-objective-done 702 limit=300
+goto 100910 # cover the evacuation site while waiting for 703
 until-objective 703 limit=300
-goto 100910
 goto 100940
 goto 100951
 goto 100968

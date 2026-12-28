@@ -762,7 +762,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: c++, cmake",
+    "compiler: c++, cmake, g++",
     "-fsanitize always on"
    ]
   },

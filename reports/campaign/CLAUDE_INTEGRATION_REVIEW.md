@@ -8,8 +8,10 @@ assisted checks. The integration carries forward the tutorial objective
 fix from 183, the benchmark fix from 184, save compatibility from 189,
 a Load Game guard from 195 and the ladder bounds correction from 201.
 Dev444 adapts the offscreen depth measurements from 209 and adds checks
-for the M08 keycard, prison exit, lift and campaign ranks. The pilot
-remains outside the player configuration.
+for the M08 keycard, prison exit, lift and campaign ranks. Dev445 uses
+the pilot to create and replay checkpoints, including a file that
+exposed a host-to-Vita save incompatibility. The player configuration
+still excludes the pilot.
 Beta acceptance remains open for a continuous campaign, player controls,
 visuals, audio, recovery and lifecycle on an identified player build.
 
@@ -73,7 +75,136 @@ at their first restart. Keep the moving route open for repeat testing.
 Four dev433 M02 runs contain 16 successful alternating A/B quicksave writes.
 Durations ranged from 187.124 to 221.160 ms, median 215.655 ms.
 Those rows do not show reloads. No inspected archive log contains a complete
-natural playback result for the finale movie.
+natural playback result for the finale movie. That inventory predates
+the new [dev445 ending check](M11_READINESS.md).
+
+## Dev445 integration checks
+
+### What a checkpoint proves
+
+The [host runner](../../tools/campaign_pilot/README.md#checking-a-checkpoint-in-a-fresh-process)
+can now stop at an actual completed goal, call the game's save manager
+and validate the result in another process. An assisted skip cannot
+complete the requested goal. Only the writer runs the pilot. Death
+watchers added by the diagnostic previously inflated the count from
+539 saved game observers to 718. The writer now excludes that diagnostic
+instrumentation. The cold reader still requires matching game state,
+a surviving player throughout the interval and an unchanged save.
+
+With `--load-save`, the runner copies the input, verifies its map and
+requires exactly one successful restore. Starting M07 with an M08 file
+failed before pilot input. Earlier diagnostic code could reuse the M02
+file when starting M03. Two [M02 to M03 tests](M02_READINESS.md) now
+verify a single restore followed by a normal campaign handoff.
+
+The [M08 comparison](M08_READINESS.md) reproduced a rejection on
+dev444 PSTV and loaded the identical file on dev445. The issue was
+the width of a model checksum persisted by Linux. Original Win32 and
+Vita files retain their four-byte representation. The reader accepts
+the older zero-extended Linux representation locally. A malformed
+or truncated field still fails. The original game data is unchanged.
+
+The new inventory diagnostic also found a distinct difference. At
+M08 goal 16 and in several assisted M02 saves, a zero count and
+unlimited reserve restored as 100 or 1 respectively. The original
+`combat/weapons.cpp` legacy load rule fills an empty clip when reserve
+is negative. These strict comparisons still fail. Test ordinary
+inventories separately before attributing this to player saves.
+
+### Pilot behavior and evidence limits
+
+The revised [M02 route](M02_READINESS.md) checks the real dam grant,
+rooftop pickup and lift. The [M07 comparison](M07_READINESS.md)
+changes the order of two goals while leaving the original evacuation
+rules intact. The [M11 setup](M11_READINESS.md) separates assisted
+preparation from the final seconds and movie. All three are tests
+of the existing game. No script calls, forced mission results or
+modified retail data were needed.
+
+The first campaign pair used the rooftop route before adding the
+dam check. At 50 ms it recorded 12 wins, 11 handoffs and 12 saved
+ranks with no teleport or skipped goal and 38,986 restored points.
+At 33 ms it stopped in M07 with seven ranks. A trial with earlier
+movement in M07 reached M11 at 33 ms but lost Sydney, and lost
+Hotwire early in M07 at 50 ms. The two no-restart trials show why
+a single host win cannot establish reliability.
+
+Three fresh unassisted host tutorial runs at 16, 33 and 50 ms each
+completed all 112 goals after the boarding retry change. The player
+build excluded that pilot code. Both ARM compile modes were checked
+again after the diagnostic changes. The player object matched the
+packaged build byte for byte after removing debug information.
+
+### Continuous host campaigns
+
+Run from M13 with `--missions 12 --assist --restarts 3` in a fresh
+profile per timing. All three runs used the boarding retry and
+finished 12 missions, reloaded ranks across 11 handoffs, reached the
+menu and wrote all 12 ranks. The points include all attempts.
+The host skipped movie presentation.
+
+The 16 ms pilot teleported once at the [M05 zone](M05_READINESS.md),
+once at the [M10 gate](M10_READINESS.md) and once per attempt at
+[M11 goal 11](M11_READINESS.md). It skipped that goal on the first
+attempt and restarted at goal 51 after losing Sydney. The 50 ms run
+used the original failure popup to restart M07 twice at goal 18 and
+once at goal 4. Only the 33 ms run finished without a restart.
+
+| Step | Attempts | Teleports | Skipped goals | Health and armour points restored |
+| --- | ---: | ---: | ---: | ---: |
+| 16 ms | 13 | 4 | 1 | 64,309 |
+| 33 ms | 12 | 0 | 0 | 44,131 |
+| 50 ms | 15 | 0 | 0 | 57,929 |
+
+| Step | Runtime log SHA-256 | Rank file SHA-256 |
+| --- | --- | --- |
+| 16 ms | `cad261dd72c89ecaad1825e520da90c7ebf443a1d7e92f6c7832093c54b06e14` | `c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1` |
+| 33 ms | `1a328940beead3288209e05569d9d2838bb0b97ec9a1b37b0b5655430e1c520b` | `3fba3563c4addd6f30c4b44bf7bb6a6497474848d794b124fbfc535ca1be15ab` |
+| 50 ms | `3403f84d1144d4bd216fb837e468272cb0007282ef3610e1275a302f83f15e4e` | `c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1` |
+
+The earlier dam-check host also finished at 16, 33 and 50 ms, in
+14, 16 and 17 attempts. It used two teleports at 16 ms, one skipped
+lift goal at 33 ms and two teleports at 50 ms. The three point totals
+were 68,616, 67,789 and 92,462. Arrival timing and retries matter.
+
+Separate unassisted runs cleared M13 and reloaded the rank in M01
+at all three steps. Each ended in [M01](M01_READINESS.md) before
+the terminal. Standalone M02 attempts also ended in death. No
+assisted completion counts toward an unaided campaign.
+
+### Validation and package identity
+
+The focused run passed 262 checks with 29 private save samples.
+The canonical run retained the dev318 integrated host log and ran
+its separate 583-test group without skips. Staging verified 827
+patches. All 711 ARM steps and 18 manifest checks passed. Vita3K
+verified installation without launch. PSTV used the same SELF.
+
+The pure Python run caught a stale test count of 11 vitaGL patches.
+The depth statistics patch was already applied and included in the
+cache key. The test now compares all 12 declarations with application
+order, local build identity, shared key and provenance. All 189
+modules passed on the final rerun, covering 1,423 cases. The
+[ending checker](../../tools/check_m11_finale.py) also passed the
+actual PSTV session and post-exit profile. Test groups overlap.
+
+The [dev444 CI run](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52244055126)
+also exposed a frame-capture test failure in both Python and ARM
+preflight. The fixture copied the new depth query along with the
+readback function. The test now stops at the closing brace of the
+function under test. All 26 local frame-capture and dependency tests
+passed together. The local rerun of all 86 ARM preflight modules
+passed 570 tests without skips. Neither correction changes the
+player executable.
+
+| Dev445 artifact | SHA-256 |
+| --- | --- |
+| First host, checkpoint and M11 setup | `30ecfb72d1dd60a1c6e43429393410b1801d1c2cd6ba1e59d3e7b6a027d48664` |
+| Host with dam check | `2eb834de197ff26bf998574b275d43502c3c8c9e65052acc43be2467ea5efdd1` |
+| Host with boarding retry | `2ae57db26038566c094db709d5cbd3787c71391048183a003c3847656ff993fd` |
+| ARM ELF | `4039c99daabc87bcf065e25b65443a70781078d0168eb5a78a135bb3e55bf1b5` |
+| Player VPK | `3531ca65c95750a0a83e63409bc9442528b8bf9bc40408e784698bb987f8d8a0` |
+| Installed SELF | `ee38c1b015ea85f2456221ffa0f3c9846d8645c6e71b8fbda66a6fbdde6bedda` |
 
 ## Dev444 integration checks
 

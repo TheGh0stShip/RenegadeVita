@@ -1,5 +1,19 @@
 # Known gaps
 
+## Dev445 · December 28, 2026
+
+The [M08 checksum correction](campaign/M08_READINESS.md) recovered the
+failed checkpoint. An independent inventory comparison still detects
+the original empty-clip refill rule in some assisted saves. Preserve
+the strict comparison and check ordinary inventory separately.
+Long moving restarts on handheld, M02 scientist progression and
+[M07 evacuation](campaign/M07_READINESS.md) reliability remain open.
+An assisted start and a log of the ending cannot establish player-visible
+parity, intelligible audio or an unaided campaign. [The PSTV finale](campaign/M11_READINESS.md)
+reached EOF with six dropped video frames. Check the provider's missing
+subtitle report against the matching retail edition. The handheld input
+timing issue remains open. No dev445 handheld test was performed.
+
 ## Dev444 · December 28, 2026
 
 The [M08 tests](campaign/M08_READINESS.md) covered short forward and

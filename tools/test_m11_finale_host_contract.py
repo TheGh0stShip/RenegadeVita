@@ -1,6 +1,8 @@
 import pathlib
 import unittest
 
+from tools import check_m11_finale
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROBE = ROOT / "tools" / "host_a30_definitions" / "m11_finale_probe.h"
@@ -61,6 +63,70 @@ class M11FinaleHostContract(unittest.TestCase):
         self.assertIn("m11_finale_probe.Step", self.main)
         self.assertIn("m11_finale_probe.Checkpoint(false)", self.main)
         self.assertIn("m11_finale_probe.Passed", self.main)
+
+
+class FinaleSessionTests(unittest.TestCase):
+    movie = check_m11_finale.MOVIE
+    ranks = "RVRANK1\nCOUNT 1\nM11 4\nEND\n"
+    movies = f"RVMOV1\nCOUNT 1\n{movie.encode().hex()} {b'IDS_Finale_Movie'.hex()}\nEND\n"
+    lines = [
+        "[LIFECYCLE] START status=begin mode=append candidate=test",
+        "Runtime identity: candidate=test display=test",
+        r"A4 Bink: skip requested buttons=1 movie=Data\Movies\R_Intro.bik",
+        "A4 main menu: On_Menu_Activate this=1 onoff=1",
+        r"A4 campaign: original selection source=save\late.sav archive=M11.mix save=1 mix_valid=1",
+        "A4 campaign: dispatching observed mission success to original CampaignManager",
+        "A3.5 mission ranks: write=1 op=set key=M11 value=4 entries=1 error=0 original_registry=1",
+        "A4 campaign: original Continue returned combat_inactive=1 score_active=1",
+        f"A4 Bink: playback started movie={movie} source=800x600 audio=1",
+        f"A4 Bink: playback complete movie={movie} frames=3",
+        f"A4 Bink: playback stats reason=complete movie={movie} frames=3 video_uploaded/dropped=2/1 audio_queued_samples=0",
+        "A4 MovieGameMode: continuing campaign after movie",
+        "A4 main menu: On_Menu_Activate this=2 onoff=1",
+        "A3.1 interactive: complete ready=1 frames=219 exit=1 render_error=0 teardown=1 mission_complete/success/star=1/1/0",
+        "[LIFECYCLE] END status=clean candidate=test recovered_load_failures=0",
+    ]
+
+    def check(self, lines):
+        return check_m11_finale.check("\n".join(lines), self.ranks, self.movies, "test", 3)
+
+    def test_one_clean_session_and_ordered_end_required(self):
+        self.assertIn("2 uploaded, 1 dropped", self.check(self.lines))
+        for i in [0, 1, *range(4, len(self.lines))]:
+            with self.subTest(line=i), self.assertRaises(ValueError):
+                self.check(self.lines[:i] + self.lines[i+1:])
+        with self.assertRaises(ValueError):
+            self.check(self.lines * 2)
+        with self.assertRaises(ValueError):
+            self.check(self.lines[:9] + self.lines[10:11] + self.lines[9:10] + self.lines[11:])
+
+    def test_a_complete_stats_line_cannot_hide_an_interrupted_film(self):
+        for event in ["skip requested", "playback stopped early", "playback failed"]:
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                self.check(self.lines[:9] + [f"A4 Bink: {event} movie={self.movie.upper()}"] + self.lines[9:])
+        for before, after in [("2/1", "2/2"), ("frames=3", "frames=2"),
+                              ("queued_samples=0", "queued_samples=1"), ("1/1/0", "1/0/0"),
+                              ("onoff=1", "onoff=0"), ("candidate=test", "candidate=other")]:
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                self.check([line.replace(before, after) for line in self.lines])
+
+    def test_profile_must_match_rank_and_unlock(self):
+        for ranks, movies in [(self.ranks.replace("M11 4", "M11 2"), self.movies),
+                              (self.ranks, "RVMOV1\nCOUNT 0\nEND\n"),
+                              (self.ranks, self.movies.replace("COUNT 1", "COUNT 2")),
+                              (self.ranks, self.movies.replace(self.movie.encode().hex(), "xx"))]:
+            with self.subTest(ranks=ranks, movies=movies), self.assertRaises(ValueError):
+                check_m11_finale.check("\n".join(self.lines), ranks, movies, "test", 3)
+
+    def test_native_record_boundaries_and_other_movie_descriptions(self):
+        movies = self.movies.replace("COUNT 1\n", "COUNT 3\n4142 -\n43 FF\n")
+        self.assertIn("rank 4", check_m11_finale.check("\n".join(self.lines), self.ranks, movies, "test", 3))
+        for record, magic in [(self.ranks, "RVRANK1"), (self.movies, "RVMOV1")]:
+            for damaged in (record[:-1], record + "\n", record.replace("\n", "\r\n"),
+                            record.replace(" 4\n", "  4\n") if magic == "RVRANK1" else
+                            record.replace(self.movie.encode().hex(), "410042")):
+                with self.subTest(magic=magic, data=damaged), self.assertRaises(ValueError):
+                    check_m11_finale.entries(damaged, magic)
 
 
 if __name__ == "__main__":

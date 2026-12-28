@@ -104,8 +104,10 @@ int main() {
 
     def test_presented_pending_and_failed_readback(self):
         source = (ROOT / "port/renderer/vita/ww3d_vita_renderer.cpp").read_text()
-        function = source.split("bool Capture_Resolved_Frame_RGBA(", 1)[1]
-        function = "bool Capture_Resolved_Frame_RGBA(" + function.split("bool Query_Backend_Memory", 1)[0]
+        # The renderer puts the function's closing brace at column zero.
+        # Neighbouring diagnostic functions have their own dependencies.
+        start = source.index("bool Capture_Resolved_Frame_RGBA(")
+        function = source[start:source.index("\n}", start) + 2]
         program = r'''
 #include <cstdint>
 #include <cstddef>

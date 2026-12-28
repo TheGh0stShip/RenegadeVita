@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Play one mission on the host through ordinary controller input."""
+"""Play campaign routes or verify an original-format checkpoint on the host."""
 import argparse
+import hashlib
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -13,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ["M13"] + [f"M{n:02}" for n in range(1, 12)]
 
 
-def verify_progress(log, mission, missions):
+def verify_progress(log, mission, missions, from_save=False):
     """A successful engine exit can still hide rejected score writes."""
     if mission not in CAMPAIGN:
         return  # The tutorial and custom maps have no campaign rank contract.
@@ -22,6 +24,10 @@ def verify_progress(log, mission, missions):
     expected, scored = [], []
     for i, name in enumerate(route):
         expected.append(f"a31.mission_ranks_loaded=true,count={len(scored)},error=0")
+        if from_save and not i:
+            expected.extend(["a31.campaign_checkpoint_present=true",
+                             "a31.campaign_resume_archive_admitted=true",
+                             "a31.campaign_checkpoint_restored=true"])
         if i:
             expected.append("a31.campaign_handoff_state_restored=true")
         expected.append("a31.campaign_pilot_mission_won=true")
@@ -38,6 +44,8 @@ def verify_progress(log, mission, missions):
         expected.append(f"A3.1 original {name}.mix pilot runtime: PASS")
 
     markers = ("a31.mission_ranks_loaded=", "a31.campaign_handoff_state_restored=",
+               "a31.campaign_checkpoint_present=", "a31.campaign_resume_archive_admitted=",
+               "a31.campaign_checkpoint_restored=",
                "a31.campaign_pilot_mission_won=", "a31.stage=campaign_original_score_movie_level_handoff",
                "a31.campaign_handoff_next_archive=", "a31.campaign_pilot_handed_off=",
                "a31.stage=campaign_original_m11_finale", "a31.campaign_finale_score_boundary=",
@@ -63,17 +71,64 @@ def verify_progress(log, mission, missions):
             raise ValueError("rank file does not match completed score screens")
 
 
+def host_environment():
+    # Inherited A31_HOST_* switches can change what a run does.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("A31_HOST_")}
+    env["ASAN_OPTIONS"] = "detect_leaks=0:handle_abort=1:alloc_dealloc_mismatch=0"
+    return env
+
+
+def check_checkpoint(options, step, log, timeout):
+    """Check the write, then let a separate, pilot-free process restore it."""
+    folder = log.parent
+    save = folder / "user/save/hostresume.sav"
+    notes = save.with_suffix(".txt")
+    goal = options.checkpoint_goal
+    lines = log.read_text(errors="replace").splitlines()
+    required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
+                "a31.campaign_resume_fresh_process_written=true"]
+    if (any(lines.count(marker) != 1 for marker in required) or
+            not any(line.startswith("A4 campaign pilot: t=") and f" goal_done {goal} " in line for line in lines) or
+            any(line.startswith("a31.campaign_pilot_mission_won=") for line in lines) or
+            not save.stat().st_size or not notes.stat().st_size):
+        raise ValueError("missing or inconsistent checkpoint write")
+    digest = hashlib.sha256(save.read_bytes()).hexdigest()
+    env = host_environment()
+    env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load",
+               A31_HOST_LOAD_FRAMES=str(options.load_frames))
+    cold = folder / "reload.log"
+    with cold.open("xb") as stream:
+        result = subprocess.run(
+            [options.binary.resolve(), options.retail.absolute(), folder / "user", folder / "cache",
+             folder / "mods", options.mission + ".mix", "CAMPAIGN_RESUME"],
+            env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+    loaded = cold.read_text(errors="replace").splitlines()
+    required = ["a31.campaign_resume_archive_admitted=true", "a31.campaign_resume_loaded=true",
+                f"a31.hardware_equivalent_complete_frames={options.load_frames}",
+                "a31.campaign_resume_later_player_outcome_valid=true"]
+    if (result.returncode or any(loaded.count(marker) != 1 for marker in required)
+            or digest != hashlib.sha256(save.read_bytes()).hexdigest()):
+        raise ValueError(f"cold checkpoint verification failed, see {cold}")
+    if loaded.count("a31.campaign_resume_survived=true") != 1:
+        raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
+    print(f"{save}: verified cold reload for {options.load_frames} frames, sha256={digest}")
+
+
 def play(options, step):
     folder = options.output / f"{options.mission}-{'assisted-' if options.assist else ''}{step}ms-{time.strftime('%H%M%S')}"
     user = folder / "user"
     # Original score screens persist mission ranks between host sessions.
     for path in (user / "save", user / "config", folder / "cache", folder / "mods"):
         path.mkdir(parents=True)
-    # Inherited A31_HOST_* switches can change what a run does.
-    env = {key: value for key, value in os.environ.items() if not key.startswith("A31_HOST_")}
+    env = host_environment()
     route = options.route or ROOT / "tools/campaign_pilot" / f"{options.mission}.route"
     env.update(A31_HOST_PILOT_ROUTE=str(route.resolve()), A31_HOST_REPLAY_FRAME_MS=str(step),
-               A31_HOST_PILOT_SECONDS=str(options.seconds), ASAN_OPTIONS="detect_leaks=0:handle_abort=1:alloc_dealloc_mismatch=0")
+               A31_HOST_PILOT_SECONDS=str(options.seconds))
+    if options.checkpoint_goal:
+        env["A31_HOST_PILOT_CHECKPOINT_GOAL"] = str(options.checkpoint_goal)
+    if options.load_save:
+        shutil.copyfile(options.load_save, user / "save/pilotstart.sav")
+        env["A31_HOST_PILOT_SAVE"] = "save\\pilotstart.sav"
     env["A31_HOST_PILOT_RESTARTS"] = str(options.restarts)
     env["A31_HOST_PILOT_MISSIONS"] = str(options.missions)
     if options.clock_start:
@@ -109,14 +164,21 @@ def play(options, step):
             env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT), log
 
 
-def main():
+def parse_options(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mission", help="M13, M01, ... or M00 for the tutorial")
     parser.add_argument("--step", type=int, action="append", choices=(16, 33, 50),
                         help="simulation step in ms; repeat to run several side by side")
     parser.add_argument("--seconds", type=int, default=1800, help="game time limit")
-    parser.add_argument("--restarts", type=int, default=10,
-                        help="restarts from the original death and failure popups before giving up")
+    parser.add_argument("--restarts", type=int,
+                        help="restarts before giving up (10 by default, zero for checkpoint checks)")
+    checkpoint = parser.add_mutually_exclusive_group()
+    checkpoint.add_argument("--checkpoint-goal", type=int, metavar="N",
+                            help="stop after goal N, save and verify a cold reload instead of a win")
+    checkpoint.add_argument("--load-save", type=Path, metavar="FILE",
+                            help="start the first mission from a copy of this save, using a matching route")
+    parser.add_argument("--load-frames", type=int, metavar="N",
+                        help="frames to survive without pilot input after --checkpoint-goal (default 600)")
     parser.add_argument("--missions", type=int, default=1,
                         help="missions to play in campaign order, through the original score screen")
     parser.add_argument("--timeout", type=int, default=3600, help="wall clock limit")
@@ -136,18 +198,37 @@ def main():
     parser.add_argument("--slide-trace", type=int, metavar="ID", help="with --slides, every change of this soldier's state; -1 for all who are carried by a film")
     parser.add_argument("--play-storage", choices=("on", "off"),
                         help="report what play reads from the archives, with the shared files in memory or without them")
-    parser.add_argument("--binary", type=Path,
-                        default=ROOT / "build/host-a31-asan/a31_m00_interactive_runtime")
-    parser.add_argument("--retail", type=Path, default=ROOT / "retail-pc")
-    parser.add_argument("--output", type=Path, default=ROOT / "build/campaign-pilot")
-    options = parser.parse_args()
+    parser.add_argument("--binary", type=Path)
+    parser.add_argument("--retail", type=Path)
+    parser.add_argument("--output", type=Path)
+    options = parser.parse_args(argv)
     if options.missions < 1:
         parser.error("--missions must be positive")
-    options.output = options.output.resolve()
-    runs = [play(options, step) for step in (options.step or [33])]
+    if options.load_frames is not None and (options.checkpoint_goal is None or not 1 <= options.load_frames <= 36000):
+        parser.error("--load-frames requires --checkpoint-goal and 1 to 36000 frames")
+    if options.checkpoint_goal is not None and (not 1 <= options.checkpoint_goal <= 128 or options.missions != 1):
+        parser.error("--checkpoint-goal requires one mission and a goal from 1 to 128")
+    if options.load_save and not options.load_save.is_file():
+        parser.error("--load-save requires a saved game file")
+    if options.checkpoint_goal or options.load_save:
+        if options.mission not in CAMPAIGN or options.restarts:
+            parser.error("checkpoint checks require a campaign mission and zero restarts")
+        options.restarts = 0
+    elif options.restarts is None:
+        options.restarts = 10
+    options.load_frames = options.load_frames or 600
+    return options
+
+
+def main():
+    options = parse_options()
+    options.binary = options.binary or ROOT / "build/host-a31-asan/a31_m00_interactive_runtime"
+    options.retail = options.retail or ROOT / "retail-pc"
+    options.output = (options.output or ROOT / "build/campaign-pilot").resolve()
+    runs = [(step, *play(options, step)) for step in (options.step or [33])]
     deadline = time.monotonic() + options.timeout
     won = True
-    for process, log in runs:
+    for step, process, log in runs:
         try:
             status = process.wait(max(1, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
@@ -161,8 +242,11 @@ def main():
         won = won and status == 0
         if status == 0:
             try:
-                verify_progress(log, options.mission, options.missions)
-            except (OSError, ValueError) as error:
+                if options.checkpoint_goal:
+                    check_checkpoint(options, step, log, max(1, deadline - time.monotonic()))
+                else:
+                    verify_progress(log, options.mission, options.missions, bool(options.load_save))
+            except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{log}: progress verification failed: {error}", file=sys.stderr)
                 won = False
         with log.open(errors="replace") as stream:

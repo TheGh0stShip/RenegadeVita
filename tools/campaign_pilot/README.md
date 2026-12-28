@@ -43,6 +43,41 @@ Check the assistance totals for every attempt, including failed ones.
 Successful score persistence says nothing about whether a person could
 complete that route unaided. Keep the generated profile and logs private.
 
+## Checking a checkpoint in a fresh process
+
+Use a one-based goal number from the route's `goal_done` log. For example,
+this runs past the M08 prison yard to waypoint 100361 and checks 6,363
+idle frames after load.
+
+```bash
+python3 tools/run_campaign_pilot.py M08 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 33 --assist --restarts 0 --checkpoint-goal 12 --load-frames 6363
+```
+
+The writer must reach the requested goal and save through the original
+game manager. The snapshot is taken at the end of that simulation frame.
+The pilot can start or complete more than one goal in a frame. Inspect
+the last events at that timestamp when selecting the remaining route.
+The second process runs without the pilot or assistance.
+It checks the archive, saved state, player and survival through the last
+frame. The save must stay byte-identical. Review `run.log`, `reload.log`
+and the private `user/save/hostresume.*` files together. A failure can
+mean that an idle player died. Check the last frame and inventory
+differences before attributing a failure to the reader.
+
+Use one campaign mission with zero restarts. The supported goal range is
+1–128 and the idle interval is 1–36,000 frames (default 600). An assisted
+setup remains assisted evidence even when the reload uses no assistance.
+
+To play from a saved point, use `--load-save FILE --route TAIL.route`
+instead of `--checkpoint-goal`. Supply the remaining goals for that map.
+The runner copies the save into a fresh profile and checks its actual
+level. With `--missions N`, put subsequent maps' route files beside the
+tail. Only the first mission may restore the file. Subsequent missions
+must start through their own campaign handoffs. Both modes require zero
+restarts. Keep all saves, state snapshots and run logs out of Git.
+
 ## Assisted runs
 
 `--assist` keeps health, armour and ammunition full and gives all weapons and
@@ -50,7 +85,11 @@ key cards at the start of each mission and after each restart. When a goal
 blocks twice it teleports next to the target, and if that does not help it
 skips the goal. The game refuses a key card the player already holds, and
 scripts wait for the pickup, so within 5 m of a card its key is withheld until
-the card is taken or left behind. Each use is logged as `assist ...`; a teleport marks a place where a player may be stuck. Scripts,
+the card is taken or left behind. A `keys-not` directive excludes the
+listed keys from grants throughout the route. M02 excludes keys 1 and 6.
+The pilot checks the dam terminal's objective and key grant, then has
+to collect the rooftop card or receive the scripted fallback.
+Each use is logged as `assist ...`. A teleport marks a place where a player may be stuck. Scripts,
 objectives and damage dealt are never touched. Report assisted and unassisted
 results separately. A host win shows that the engine reached the mission
 result under those conditions. Player controls, visuals, audio and physical
@@ -148,6 +187,7 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | `until-present T` / `until-gone T` | such an object exists / no longer exists |
 | `until-objective ID` / `until-objective-done ID` | the objective exists / is accomplished |
 | `until-objective-pending ID` | the objective exists and its current status is pending |
+| `disable T value=N` | From the current position, focus on terminal T while objective N is pending. Only the game's accomplished status completes this goal. A missing terminal alone never counts. |
 
 M08 checks for key 2 before entering the prison gate. The pilot then
 crosses zone 100349 and checks that 802 is pending and 801 is complete.

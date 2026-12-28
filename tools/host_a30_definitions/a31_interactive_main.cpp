@@ -1826,7 +1826,18 @@ static int Run_Session(int argc, char **argv)
 	const bool campaign_pilot = (campaign_map || !strcmp(level_mix, "M00_Tutorial.mix")) &&
 		argc == 7 && !strcmp(argv[6], "CAMPAIGN_PILOT");
 	const char *pilot_route = getenv("A31_HOST_PILOT_ROUTE");
-	const char *pilot_save = campaign_pilot ? getenv("A31_HOST_PILOT_SAVE") : nullptr;
+	// A starting save belongs to the first map only. Later maps are selected
+	// by the original score handoff and must load their own level archive.
+	const char *pilot_save = campaign_pilot && cycle == 1U ? getenv("A31_HOST_PILOT_SAVE") : nullptr;
+	const char *checkpoint_goal = getenv("A31_HOST_PILOT_CHECKPOINT_GOAL");
+	unsigned save_after_goal = 0;
+	if (checkpoint_goal) {
+		char *end = nullptr;
+		const unsigned long number = strtoul(checkpoint_goal, &end, 10);
+		if (!campaign_pilot || !campaign_map || pilot_mission_count != 1 || pilot_save ||
+			!number || number > 128 || *end) return 2;
+		save_after_goal = static_cast<unsigned>(number);
+	}
 	if (campaign_pilot && !pilot_route) return 2;
 	const bool campaign_handoff = campaign_map && handoff_requested &&
 		stricmp(requested_level_mix, "M13.mix") &&
@@ -2579,10 +2590,11 @@ static int Run_Session(int argc, char **argv)
 				if (file) root_factory.Return_File(file);
 				Print("campaign_checkpoint_present", present);
 				if (!present) { passed = false; break; }
-				if (rooftop_archive) {
+				if (rooftop_archive || (pilot_save && campaign_map)) {
 					StringClass map;
+					const std::string expected = std::string(level_mix, 3) + ".lsd";
 					if (!SaveGameManager::Peek_Map_Name(checkpoint, map) ||
-						stricmp(map, "M02.lsd")) { passed = false; break; }
+						stricmp(map, expected.c_str())) { passed = false; break; }
 				}
 			}
 			Stage("combat_preload");
@@ -2607,7 +2619,7 @@ static int Run_Session(int argc, char **argv)
 				level_loaded = true;
 				break;
 			}
-			if (campaign_resume && cycle == 2U) {
+			if ((campaign_resume && cycle == 2U) || (pilot_save && campaign_map)) {
 				const bool admitted = CampaignManager::Loaded_Save_State_Matches_Archive(level_mix) &&
 					CampaignManager::Current_Level_Matches_Archive(level_mix) &&
 					!CampaignManager::Loaded_Save_State_Matches_Archive(
@@ -3134,6 +3146,28 @@ static int Run_Session(int argc, char **argv)
 				A4_Frontend_End_Menu_Loop();
 				return state_saved;
 			};
+			auto save_checkpoint = [&]() -> bool {
+				FileClass *file = root_factory.Get_File(resume_path);
+				const bool unused = file && !file->Is_Available();
+				if (file) root_factory.Return_File(file);
+				auto *player = CombatManager::Get_The_Star();
+				if (!unused || !player || !saved_state.Capture(*player)) return false;
+				saved_player_id = player->Get_ID();
+				player->Get_Position(&saved_position);
+				if (campaign_auto) {
+					Stage("original_campaign_autosave");
+					if (!CombatManager::Is_Autosave_Requested()) return false;
+					CombatGameModeClass::Process_Autosave_Request();
+					if (CombatManager::Is_Autosave_Requested()) return false;
+				} else {
+					Stage("campaign_resume_write");
+					SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
+				}
+				StringClass map;
+				return SaveGameManager::Last_Save_Write_Succeeded() &&
+					SaveGameManager::Peek_Map_Name(resume_path, map) &&
+					!stricmp(map, SaveGameManager::Get_Map_Filename());
+			};
 			if (campaign_pilot) {
 				Stage("campaign_pilot");
 				if (getenv("A31_HOST_PILOT_SURVEY")) Campaign_Pilot_Survey();
@@ -3192,7 +3226,9 @@ static int Run_Session(int argc, char **argv)
 						ending = "frames_counted";
 						break;
 					}
-					if (frame % 8U == 0U) Campaign_Pilot_Watch_Deaths();
+					// Diagnostic death watchers are transient observers. A save probe
+					// must compare only the observers installed by the original game.
+					if (!save_after_goal && frame % 8U == 0U) Campaign_Pilot_Watch_Deaths();
 					if (const char *shadows = getenv("A31_HOST_SHADOW_WATCH")) Watch_Campaign_Shadows(shadows, frame);
 					if (const char *walk = getenv("A31_HOST_PILOT_WALK")) Campaign_Pilot_Survey_Walk(walk, frame * HostReplayFrameMilliseconds);
 					if (const char *walker = getenv("A31_HOST_PILOT_WALKERS")) Campaign_Pilot_Watch_Walkers(walker, frame * HostReplayFrameMilliseconds);
@@ -3228,6 +3264,10 @@ static int Run_Session(int argc, char **argv)
 							state.star_killed_observed ? "star_killed" : "mission_failed";
 						break;
 					}
+					if (passed && save_after_goal && Campaign_Pilot_Completed_Goal(save_after_goal)) {
+						ending = "checkpoint";
+						break;
+					}
 					if (frame % 256U == 0U) fflush(stdout);
 				}
 				HostSharedFiles::Playing(false);
@@ -3238,6 +3278,12 @@ static int Run_Session(int argc, char **argv)
 					Print_Number("compiler_profile_units", Renegade_Write_Compiler_Profile(folder, "profile.bin"));
 				MemoryGrowthProbe::Report_Highest(cycle);
 				Print_Number("campaign_pilot_deaths", deaths);
+				if (save_after_goal) {
+					passed = passed && !strcmp(ending, "checkpoint") && save_checkpoint();
+					Print_Number("campaign_pilot_checkpoint_goal", save_after_goal);
+					Print("campaign_resume_written", passed);
+					break;
+				}
 				passed = passed && !strcmp(ending, "mission_won");
 				Print("campaign_pilot_mission_won", passed);
 				if (passed && !stricmp(level_mix, "M11.mix")) {
@@ -3584,28 +3630,6 @@ static int Run_Session(int argc, char **argv)
 			bool practice_win_screen_closed = false;
 			bool death_seen = false;
 			bool restarted = false;
-			auto save_checkpoint = [&]() -> bool {
-				FileClass *file = root_factory.Get_File(resume_path);
-				const bool unused = file && !file->Is_Available();
-				if (file) root_factory.Return_File(file);
-				auto *player = CombatManager::Get_The_Star();
-				if (!unused || !player || !saved_state.Capture(*player)) return false;
-				saved_player_id = player->Get_ID();
-				player->Get_Position(&saved_position);
-				if (campaign_auto) {
-					Stage("original_campaign_autosave");
-					if (!CombatManager::Is_Autosave_Requested()) return false;
-					CombatGameModeClass::Process_Autosave_Request();
-					if (CombatManager::Is_Autosave_Requested()) return false;
-				} else {
-					Stage("campaign_resume_write");
-					SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
-				}
-				StringClass map;
-				return SaveGameManager::Last_Save_Write_Succeeded() &&
-					SaveGameManager::Peek_Map_Name(resume_path, map) &&
-					!stricmp(map, SaveGameManager::Get_Map_Filename());
-			};
 			bool player_missing = false;
 			bool first_frame_geometry = false;
 			M07ResistanceProbe fighters{HostReplayFrameMilliseconds, resistance};
@@ -3614,6 +3638,12 @@ static int Run_Session(int argc, char **argv)
 			// Save at another moment, such as inside a cinematic or conversation.
 			if (const char *frame = getenv("A31_HOST_SAVE_FRAME"); frame && campaign_resume && cycle == 1U)
 				target_frames = strtoul(frame, nullptr, 10);
+			if (const char *frames = getenv("A31_HOST_LOAD_FRAMES"); frames && fresh_process && cycle == 2U) {
+				char *end = nullptr;
+				const unsigned long count = strtoul(frames, &end, 10);
+				if (!count || count > 36000 || *end) { passed = false; break; }
+				target_frames = static_cast<unsigned>(count);
+			}
 			if (tutorial_probe) target_frames = tutorial.Frames();
 			target_frames = g_damaged_save.Frames_To_Play(target_frames);
 			for (; complete_frames < target_frames; ++complete_frames) {
@@ -4351,6 +4381,11 @@ static int Run_Session(int argc, char **argv)
 				CombatManager::Get_The_Star() != NULL || (death_seen && player_missing);
 			if (campaign_resume)
 				Print("campaign_resume_later_player_outcome_valid", campaign_player_outcome_valid);
+			if (campaign_resume && cycle == 2U && getenv("A31_HOST_LOAD_FRAMES")) {
+				auto *star = CombatManager::Get_The_Star();
+				Print("campaign_resume_survived", star && !star->Is_Dead() && !star->Is_Destroyed() &&
+					!death_seen && !player_missing);
+			}
 			passed = passed && complete_frames == target_frames && first_frame_geometry &&
 				CombatManager::Get_Scene() != NULL &&
 				CombatManager::Get_Camera() != NULL &&
@@ -4787,7 +4822,7 @@ static int Run_Session(int argc, char **argv)
 			remote_server ? "server runtime" : "client runtime", passed ? "PASS" : "FAIL");
 		return passed ? 0 : 1;
 	}
-	if (campaign_pilot) {
+	if (campaign_pilot && !save_after_goal) {
 		printf("A3.1 original %s pilot runtime: %s\n", level_mix, passed ? "PASS" : "FAIL");
 		if (passed && cycle < pilot_mission_count && stricmp(level_mix, "M11.mix")) return kNextSession;
 		return passed ? 0 : 1;
@@ -4802,7 +4837,7 @@ static int Run_Session(int argc, char **argv)
 			passed && cycle == 1U ? "PASS" : "FAIL");
 		return passed && cycle == 1U ? 0 : 1;
 	}
-	if (fresh_process && cycle == 1U) {
+	if ((fresh_process || save_after_goal) && cycle == 1U) {
 		FILE *notes = passed ? fopen(resume_notes.c_str(), "w") : nullptr;
 		passed = notes && fprintf(notes, "%d %a %a %a ", saved_player_id,
 			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&

@@ -1,5 +1,14 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev445 eastern gate · December 28, 2026
+
+The 16 ms assisted campaign completed objective 1005 at (65.8, −68.3,
+18.0). The pilot stalled twice trying to reach switch 1100170. Recovery
+moved it from (88.5, −96.4, 22.1) to (92.2, 107.0, 17.9) before use.
+The 33 and 50 ms runs reached the switch near (93.1, 106, 18) without a
+teleport. Recheck navigation between the two gates at the shorter step.
+The assisted 16 ms transition leaves that section unverified.
+
 ## Dev322 integrated host evidence — 2026-12-18
 
 Two deterministic assisted M10 routes exercised the original completion chain

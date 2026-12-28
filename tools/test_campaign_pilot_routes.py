@@ -1,6 +1,7 @@
 """Route files may only use what the campaign pilot understands."""
 import contextlib
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -79,6 +80,73 @@ class RouteTests(unittest.TestCase):
                  goals(ROOT / "tools/campaign_pilot/M02.route")]
         self.assertLess(route.index(("goto", "405120")), route.index(("board", "GDI_Mammoth_Tank_Player")))
         self.assertLess(route.index(("board", "GDI_Mammoth_Tank_Player")), route.index(("goto", "405121")))
+
+    def test_m02_waits_for_the_dam_script_to_give_key_six(self):
+        route = (ROOT / "tools/campaign_pilot/M02.route").read_text().splitlines()
+        route = [line.split("#")[0].strip() for line in route if line.split("#")[0].strip()]
+        self.assertEqual(route[0], "keys-not 1 6")
+        at = route.index("until-objective-pending 203 limit=45 direct")
+        self.assertEqual(route[at + 1:at + 8], [
+            "goto 405118 limit=90 direct", "goto 400270 limit=150 direct",
+            "goto 401054 limit=150 direct", "at 1000.1 901.3 -0.4 value=1.5 limit=40 direct",
+            "disable 1111116 value=203 limit=30 direct", "take-key 1111116 value=6 limit=5 direct",
+            "goto 405116 limit=240"])
+
+    def test_m07_covers_the_evacuation_site_before_waiting_for_703(self):
+        route = [(verb, target[0] if target else "") for _, verb, target in
+                 goals(ROOT / "tools/campaign_pilot/M07.route")]
+        at = route.index(("until-objective-done", "702"))
+        self.assertEqual(route[at + 1:at + 3], [("goto", "100910"), ("until-objective", "703")])
+
+    def test_disable_requires_the_accomplished_objective(self):
+        from tools.test_campaign_and_round_binding import run_cpp
+        start = SOURCE.index('if (is("disable")) {')
+        run_cpp(r"""
+#include <cassert>
+#include <cstring>
+struct Objective { int ID, Status; } current;
+struct ObjectiveManager {
+    enum { STATUS_IS_PENDING, STATUS_ACCOMPLISHED, STATUS_FAILED };
+    static int Get_Objective_Count() { return 2; }
+    static Objective *Get_Objective(int i) { return i ? &current : nullptr; }
+};
+struct Terminal {
+    bool removed;
+    bool Is_Delete_Pending() { return removed; }
+    int Get_ID() { return 1111116; }
+};
+int Victim_ID;
+bool check(float value, Terminal *object) {
+    struct { float value; } goal{value};
+    auto is = [](const char *name) { return !strcmp(name, "disable"); };
+""" + SOURCE[start:SOURCE.index('if (is("kill"))', start)] + r"""
+    return false;
+}
+int main() {
+    Terminal live{false}, removed{true};
+    current = {203, ObjectiveManager::STATUS_IS_PENDING};
+    assert(!check(203, &live) && Victim_ID == 1111116);
+    assert(!check(203, &removed) && !Victim_ID);
+    assert(!check(203, nullptr) && !Victim_ID);
+    current.Status = ObjectiveManager::STATUS_FAILED;
+    assert(!check(203, &live) && !Victim_ID);
+    current.Status = ObjectiveManager::STATUS_ACCOMPLISHED;
+    assert(!check(201, &live) && !check(203.5f, &live));
+    assert(check(203, &live) && check(203, nullptr) && !Victim_ID);
+}
+""")
+
+    def test_m02_rooftop_key_and_lift_order(self):
+        route = (ROOT / "tools/campaign_pilot/M02.route").read_text().splitlines()
+        route = [line.split("#")[0].strip() for line in route if line.split("#")[0].strip()]
+        self.assertIn("1", route[0].split()[1:])
+        self.assertEqual(route[0].split()[0], "keys-not")
+        at = route.index("goto 400193 limit=300 direct")
+        self.assertEqual(route[at + 1:at + 9], [
+            "until-objective-pending 205 limit=180 direct", "until-objective-done 201 limit=60 direct",
+            "take-key Level_01_Keycard value=1 limit=60 direct",
+            "at 1203 563.2 32.4 value=1 limit=60 direct", "at 1203.8 558.3 32.4 value=0.8 limit=60 direct",
+            "jump 1200.6 558.2 32.4 value=0.8 limit=20", "ride 23.1 limit=60", "goto 400194 limit=600"])
 
     def test_tanks_are_aimed_with_the_crosshair(self):
         # The original view follows the hull there, so turning the view hits nothing.
@@ -172,7 +240,7 @@ class ScoreProgressTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         options = mock.Mock(mission="M10", assist=True, output=Path(folder.name),
-                            binary=ROOT / "fake", retail=ROOT, route=None)
+                            binary=ROOT / "fake", retail=ROOT, route=None, checkpoint_goal=None, load_save=None)
         with mock.patch.object(run_campaign_pilot.subprocess, "Popen"), contextlib.redirect_stdout(io.StringIO()):
             _, self.log = run_campaign_pilot.play(options, 33)
         self.path = self.log.parent / "user/config/mission-ranks-v1.cfg"
@@ -211,6 +279,20 @@ class ScoreProgressTests(unittest.TestCase):
             with self.subTest(extra=bad), self.assertRaises(ValueError):
                 self.check(self.trace[:6] + [bad] + self.trace[6:])
 
+    def test_a_starting_save_is_admitted_once_before_the_first_win(self):
+        save = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archive_admitted=true",
+                "a31.campaign_checkpoint_restored=true"]
+        good = self.trace[:1] + save + self.trace[1:]
+        self.log.write_text("\n".join(good))
+        run_campaign_pilot.verify_progress(self.log, "M10", 2, from_save=True)
+        with self.assertRaises(ValueError):
+            run_campaign_pilot.verify_progress(self.log, "M10", 2)
+        for bad in [self.trace, good[:2] + good[3:], good[:11] + save + good[11:],
+                    [s.replace("restored=true", "restored=false") for s in good]]:
+            self.log.write_text("\n".join(bad))
+            with self.subTest(trace=bad), self.assertRaises(ValueError):
+                run_campaign_pilot.verify_progress(self.log, "M10", 2, from_save=True)
+
     def test_reject_missing_truncated_or_wrong_score_records(self):
         for bad in [self.ranks[:-1], self.ranks.replace("M11", "M10"), self.ranks.replace("M11", "M09"),
                     self.ranks.replace("M10 4", "M10 6"), self.ranks.replace("COUNT 2", "COUNT 1")]:
@@ -222,6 +304,82 @@ class ScoreProgressTests(unittest.TestCase):
             self.check(self.trace)
         # A single non-final mission stops before the score dialog.
         self.check([self.trace[0], self.trace[1], self.trace[5]], count=1)
+
+
+class CheckpointTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.log = self.root / "run.log"
+        self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600,
+                              binary=ROOT / "fake", retail=ROOT)
+        self.written = [
+            "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
+            "a31.campaign_pilot_checkpoint_goal=12", "a31.campaign_resume_written=true",
+            "a31.campaign_resume_fresh_process_written=true"]
+        self.loaded = ["a31.campaign_resume_archive_admitted=true", "a31.campaign_resume_loaded=true",
+                       "a31.hardware_equivalent_complete_frames=600",
+                       "a31.campaign_resume_later_player_outcome_valid=true", "a31.campaign_resume_survived=true"]
+        self.save = self.root / "user/save/hostresume.sav"
+        self.save.parent.mkdir(parents=True)
+        self.save.write_bytes(b"original")
+        self.save.with_suffix(".txt").write_text("probe")
+
+    def check(self, change=False):
+        self.log.write_text("\n".join(self.written))
+        (self.root / "reload.log").unlink(missing_ok=True)
+
+        def reload(command, *, cwd, env, stdout, **kwargs):
+            self.assertEqual(command[-2:], ["M08.mix", "CAMPAIGN_RESUME"])
+            self.assertEqual(cwd, self.root)
+            self.assertEqual(env["A31_HOST_FRESH_PROCESS"], "load")
+            self.assertFalse(any(name.startswith("A31_HOST_PILOT") for name in env))
+            stdout.write("\n".join(self.loaded).encode())
+            if change:
+                self.save.write_bytes(b"replaced")
+            return subprocess.CompletedProcess(command, 0)
+
+        with mock.patch.dict(os.environ, A31_HOST_PILOT_ASSIST="1", A31_HOST_PILOT_SAVE="old"), \
+                mock.patch.object(run_campaign_pilot.subprocess, "run", side_effect=reload), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run_campaign_pilot.check_checkpoint(self.opts, 33, self.log, 20)
+
+    def test_checkpoint_must_be_written_and_reloaded_without_a_pilot(self):
+        self.check()
+        for trace in (self.written, self.loaded):
+            for i, line in enumerate(trace):
+                trace[i] = line.replace("true", "false").replace("12", "13").replace("600", "599")
+                with self.subTest(line=line), self.assertRaises(ValueError):
+                    self.check()
+                trace[i] = line
+
+    def test_checkpoint_cannot_be_reported_as_a_mission_win(self):
+        self.written.append("a31.campaign_pilot_mission_won=true")
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_reload_must_leave_the_save_unchanged(self):
+        with self.assertRaises(ValueError):
+            self.check(change=True)
+
+    def test_reject_conflicting_or_unbounded_checkpoint_settings(self):
+        for flags in [["--checkpoint-goal", "0"], ["--checkpoint-goal", "129"],
+                      ["--checkpoint-goal", "5", "--missions", "2"],
+                      ["--checkpoint-goal", "5", "--restarts", "1"],
+                      ["--checkpoint-goal", "5", "--load-frames", "36001"],
+                      ["--load-frames", "600"], ["--load-save", str(self.root / "missing")]]:
+            with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()), \
+                    self.assertRaises(SystemExit) as error:
+                run_campaign_pilot.parse_options(["M08", *flags])
+            self.assertEqual(error.exception.code, 2)
+
+    def test_checkpoint_defaults_are_independent_of_normal_restarts(self):
+        self.assertEqual(run_campaign_pilot.parse_options(["M08"]).restarts, 10)
+        save = run_campaign_pilot.parse_options(["M08", "--checkpoint-goal", "12"])
+        self.assertEqual((save.restarts, save.load_frames), (0, 600))
+        load = run_campaign_pilot.parse_options(["M08", "--load-save", str(self.save)])
+        self.assertEqual(load.restarts, 0)
 
 
 class PrisonExitTests(unittest.TestCase):
@@ -358,6 +516,7 @@ int main() {
     def test_only_a_reached_boarding_point_can_advance_during_lift_steering(self):
         start = SOURCE.index('static bool At_Boarding_Point(')
         stop = SOURCE.index('void Pilot::Think()', start)
+        retry = SOURCE[SOURCE.index('static bool Retry_Boarding('):SOURCE.index('bool Pilot::Work(')]
         program = r'''
 #include <cassert>
 #include <cmath>
@@ -382,13 +541,22 @@ int main() {
     assert(!At_Boarding_Point(point, jump, deck));
     assert(!At_Boarding_Point({"goto", "1 2 0", 1}, ride, deck));
     assert(!At_Boarding_Point({"jump", "1 2", 1}, ride, deck));
+    const Goal roof{"jump", "1200.6 558.2 32.4", 0.8f};
+    Vector3 target{};
+    assert(Retry_Boarding(roof, {1204.9f, 558.3f, 32.4f}, target));
+    assert(target.X == 1200.6f && target.Y == 558.2f);
+    assert(!Retry_Boarding(roof, {1200.9f, 558.2f, 32.5f}, target));
+    assert(!Retry_Boarding(roof, {1204.9f, 558.3f, 30}, target));
+    assert(!Retry_Boarding(roof, {1204.9f, 558.3f, 23.1f}, target));
+    assert(!Retry_Boarding(roof, {1210, 558.3f, 32.4f}, target));
+    assert(!Retry_Boarding({"escort", "1 2 0", 1}, {4, 2, 0}, target));
 }
 '''
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'boarding'
             subprocess.run(['c++', '-std=c++17', '-fsanitize=address,undefined',
                             '-x', 'c++', '-', '-o', str(binary)], check=True,
-                           input=program.replace('@PREDICATE@', SOURCE[start:stop]), text=True)
+                           input=program.replace('@PREDICATE@', retry + SOURCE[start:stop]), text=True)
             subprocess.run([str(binary)], check=True)
 
 

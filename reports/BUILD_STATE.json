@@ -1,4 +1,135 @@
 {
+  "dev445_20261228": {
+    "candidate": "A3.5-dev445",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "patches": 827,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "canonical_separate_group": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "focused_tests": {
+      "passed": 262,
+      "skipped": 0,
+      "private_save_samples": 29
+    },
+    "pure_tests": {
+      "modules": 189,
+      "cases": 1423,
+      "failed_modules": 0
+    },
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "handheld": "No dev445 handheld run",
+    "host_tutorial": "Three unassisted runs completed 112 goals each at 16, 33 and 50 ms with selected English lesson checks.",
+    "unassisted_host_campaign": "M13 completed at each step and one rank reloaded in M01. All three ended in M01 before the first route goal. Standalone M02 runs ended in death at goals 12, 14 and 17.",
+    "assisted_host_campaigns": [
+      {
+        "step_ms": 16,
+        "attempts": 13,
+        "wins": 12,
+        "handoffs": 11,
+        "saved_ranks": 12,
+        "restarts_by_mission_and_goal": [
+          "M11:51"
+        ],
+        "skipped_goals": 1,
+        "teleports": 4,
+        "health_and_armour_points_restored": 64309,
+        "finale_movie_skipped": true,
+        "returned_to_menu": true,
+        "log_sha256": "cad261dd72c89ecaad1825e520da90c7ebf443a1d7e92f6c7832093c54b06e14",
+        "rank_file_sha256": "c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1"
+      },
+      {
+        "step_ms": 33,
+        "attempts": 12,
+        "wins": 12,
+        "handoffs": 11,
+        "saved_ranks": 12,
+        "restarts_by_mission_and_goal": [],
+        "skipped_goals": 0,
+        "teleports": 0,
+        "health_and_armour_points_restored": 44131,
+        "finale_movie_skipped": true,
+        "returned_to_menu": true,
+        "log_sha256": "1a328940beead3288209e05569d9d2838bb0b97ec9a1b37b0b5655430e1c520b",
+        "rank_file_sha256": "3fba3563c4addd6f30c4b44bf7bb6a6497474848d794b124fbfc535ca1be15ab"
+      },
+      {
+        "step_ms": 50,
+        "attempts": 15,
+        "wins": 12,
+        "handoffs": 11,
+        "saved_ranks": 12,
+        "restarts_by_mission_and_goal": [
+          "M07:18",
+          "M07:18",
+          "M07:4"
+        ],
+        "skipped_goals": 0,
+        "teleports": 0,
+        "health_and_armour_points_restored": 57929,
+        "finale_movie_skipped": true,
+        "returned_to_menu": true,
+        "log_sha256": "3403f84d1144d4bd216fb837e468272cb0007282ef3610e1275a302f83f15e4e",
+        "rank_file_sha256": "c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1"
+      }
+    ],
+    "pstv_m08_legacy": {
+      "checkpoint_sha256": "c23fc11c251bc1f8cb64232e8c86cd0f7f854640da21cb8cb4ca4cf56ff21043",
+      "dev444": "Recovered load failure before gameplay",
+      "dev445": "Control and movement after loading the identical save",
+      "first_frame_ms": 29741,
+      "horizontal_displacement": 2.764,
+      "full_log_sha256": "807bf0a1e947d9eb760183dd8ba9d1f7abe933a9deccec1c23c14bbb26293f08",
+      "receipt_sha256": "0591d60e731fc517ae377329a36e038e015751db94ebbf35fe11ffd805c54428"
+    },
+    "pstv_m08_current": {
+      "checkpoint_sha256": "69f6d6756afd1b3c6069f3579785793c970de8f35656bd217facc935a9350a3f",
+      "start": "Assisted host goal 12, one Load Game and two EVA reloads in a single player-build session without movement",
+      "first_frame_ms": [30490, 30059, 30118],
+      "level_start_vram_free_bytes": [11079760, 10750432, 10710848],
+      "frame_120_vram_free_bytes": [11944720, 12143968, 12143968],
+      "frame_120_attached_depth_bytes": [524300, 524300, 524300],
+      "frame_120_depth_created_since_launch": [2, 3, 4],
+      "session_sha256": "4e85c829c7f4dd379650dbdf1f45f2debdb2affa9d8a97c4dbcbacb6421288cc",
+      "receipt_sha256": "be23469ffd3a651fc39856a73937317bdb8803916c7ef6e07f9cf84480663abc"
+    },
+    "pstv_m11": {
+      "checkpoint_sha256": "5bbddc7d83d6a9510fdb40d76a831f30e771f4fc628e8d63cf3843a862f91ef4",
+      "start": "Assisted late console save through Load Game. One 125 ms score confirmation. No finale skip.",
+      "first_frame_ms": 21007,
+      "gameplay_frames": 219,
+      "saved_rank": 4,
+      "unlock_survived_quit": true,
+      "returned_to_menu": true,
+      "finale_eof": true,
+      "finale_wall_ms": 362201,
+      "decoded": 5433,
+      "uploaded": 5427,
+      "dropped": 6,
+      "audio_waits": 0,
+      "audio_samples_queued_at_end": 0,
+      "subtitles": "Provider unavailable. Neither inspected local dataset contains subtitle.ini.",
+      "device_movie_sha256_verified": false,
+      "visual_and_listening_acceptance": false,
+      "session_sha256": "d5d50a41736125a647812a419f6324d769460df1734696538a00d15370dcf0e0",
+      "receipt_sha256": "6adefe3cbb995c4faf2c6b314544b3f401790c3ab1fdf05bbb6e75fab754a141"
+    },
+    "pstv_cleanup": "Clean exits. Two original saves and three configuration files verified after cleanup, temporary slots removed. Dev445 installed and idle.",
+    "sha256": {
+      "host": "2ae57db26038566c094db709d5cbd3787c71391048183a003c3847656ff993fd",
+      "host_m02_route": "21b0d6413a277353c40b373fa8cecb8ec0809a3faf910fa8200cdfe043e9fee3",
+      "host_m07_route": "3c0f4dc13530c6a4367f78b4f928664b80b89429095a634521608629026d8ed6",
+      "vpk": "3531ca65c95750a0a83e63409bc9442528b8bf9bc40408e784698bb987f8d8a0",
+      "elf": "4039c99daabc87bcf065e25b65443a70781078d0168eb5a78a135bb3e55bf1b5",
+      "eboot.bin": "ee38c1b015ea85f2456221ffa0f3c9846d8645c6e71b8fbda66a6fbdde6bedda"
+    }
+  },
   "dev444_20261228": {
     "candidate": "A3.5-dev444",
     "development_checkpoint": false,

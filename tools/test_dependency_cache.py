@@ -508,7 +508,15 @@ class DependencyScriptContractTests(unittest.TestCase):
                              r'-d "\$work/source" -p1 < "\$(\w+_patch)"$', script, re.M)
         keyed = re.findall(r'--patch "\$(\w+_patch)"', script)
         self.assertEqual(keyed, applied)
-        self.assertEqual(len(applied), 11)
+        declared = re.findall(r'^(\w+_patch)="\$root/port/renderer/vita/dependency-patches/[^"]+\.patch"$',
+                              script, re.M)
+        self.assertIn('depth_patch', declared)
+        self.assertEqual(applied, declared)
+        # Local reuse, the shared key and provenance must name the same inputs.
+        identity = next(line for line in script.splitlines() if line.startswith('identity='))
+        provenance = next(line for line in script.splitlines() if line.strip().startswith('sha256sum "$layout_patch"'))
+        for line in (identity, provenance):
+            self.assertEqual(re.findall(r'"\$(\w+_patch)"', line), applied)
         self.assert_order(script, 'Pinned demo vitaGL already built',
                           f'< "${applied[-1]}"', 'ffp_cache_digest=$(',
                           'rv_depcache_enabled && rv_depcache_compute_key vitagl-demo',

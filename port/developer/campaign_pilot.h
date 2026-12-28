@@ -47,6 +47,10 @@ bool Campaign_Pilot_Enter_Level(const char *archive);
 bool Campaign_Pilot_Start(const char *route_text, const char *mission = "", bool assisted = false);
 // Once per frame, before input is read.
 CampaignPilotState Campaign_Pilot_Frame();
+#if defined(RENEGADE_HOST_ABI_TEST)
+// One-based within the current attempt. Skipping a goal never completes it.
+bool Campaign_Pilot_Completed_Goal(unsigned number);
+#endif
 // Before the level is unloaded, and to hand control back. "mission_won" and
 // "restart" mean play goes on; every other reason logs the end of the session.
 void Campaign_Pilot_Stop(const char *reason);

@@ -1,5 +1,90 @@
 # M11 readiness (final campaign mission)
 
+## Dev445 PSTV ending · December 28, 2026
+
+The player build loaded the [assisted late checkpoint](#resuming-at-the-last-console--december-28-2026)
+through Load Game. The first frame took 21,007 ms. With no further
+gameplay input, M11 ended successfully after 219 frames. The original
+campaign manager deactivated combat, opened the score screen and wrote
+rank 4. One 125 ms Cross press on the confirmed score dialog started
+the finale. The button was released and no further input was sent
+until the main menu returned.
+
+| Observation | Result |
+| --- | --- |
+| Source and presentation | 800 × 600 at 15 fps, uploaded at 320 × 240 |
+| Decoder end of file | 5,433 frames over 362,201 ms |
+| Video presentation | 5,427 uploaded, 6 dropped |
+| Movie audio | Nonzero PCM submitted, zero waits and zero samples queued at EOF |
+| Subtitles | The original provider reported them unavailable for this movie |
+| Return | Original movie continuation, main menu activated, normal Quit, clean teardown with zero recovered load failures |
+| Profile | Both at menu and after Quit, M11 had rank 4 and the finale had the `IDS_Finale_Movie` unlock. Existing entries survived. |
+
+The device directory listed 97,519,712 bytes, matching the local source
+size. The local Bink header supplied the expected 5,433 frames. The
+bridge could not hash this large device file, so byte identity of the
+movie is unverified. A [local subtitle audit](../MOVIE_SUBTITLE_RESTORATION.md)
+found no subtitle file in either inspected dataset. Both original saves and all three original configs
+matched their backups after restoration. The temporary slot was removed.
+
+This establishes a natural ending from a late save. It leaves the
+unaided escort and full mission, picture, audible output, and caption
+coverage on the device and in other editions open.
+The six dropped frames are recorded separately from decoder completion.
+The two startup movies were skipped before Load Game.
+
+| Private evidence | SHA-256 |
+| --- | --- |
+| Single session | `d5d50a41736125a647812a419f6324d769460df1734696538a00d15370dcf0e0` |
+| Full log | `2184f3125a5f0405010308852e3e12856b694d16cb07c022796614296adc833d` |
+| Cleanup receipt | `6adefe3cbb995c4faf2c6b314544b3f401790c3ab1fdf05bbb6e75fab754a141` |
+
+Replay the [evidence check](../../tools/check_m11_finale.py) locally
+with a single session and copies of the two configuration files taken
+after Quit, before restoring the test profile.
+
+```bash
+python3 tools/check_m11_finale.py session.log after-exit \
+  --candidate A3.5-dev445 --frames 5433
+```
+
+A skip can also produce `reason=complete`. The check requires the
+separate decoder EOF event, matching frame totals, an empty audio
+queue, menu activation after the movie, a clean exit and both saved
+entries. Verify the source frame count independently for other editions.
+
+## Resuming at the last console · December 28, 2026
+
+The original goal 59 save at 33 ms left the idle player exposed. The
+player died at frame 254 after reload. A different 50 ms assisted run
+failed the escort at goal 56. Neither is a successful ending test.
+
+For a repeatable late start, use a private copy of
+[`M11.route`](../../tools/campaign_pilot/M11.route) with
+`wait value=11 limit=22 direct` immediately before the last 300-second
+wait. Run the [checkpoint check](../../tools/campaign_pilot/README.md#checking-a-checkpoint-in-a-fresh-process)
+with `M11 --step 33 --route FILE --assist --checkpoint-goal 60 --load-frames 60`.
+The preparation restored 7,226 health and armour points with no teleport
+or skipped goal. The save SHA-256 is
+`5bbddc7d83d6a9510fdb40d76a831f30e771f4fc628e8d63cf3843a862f91ef4`.
+
+Three fresh host processes used `--load-save` and a route containing
+only `wait value=300 limit=310 direct`. The pilot continued to send
+controller input with assistance off. The engine recorded wins after
+3.92, 3.93 and 3.95 simulated seconds at 16, 33 and 50 ms respectively.
+Each process recorded the M11 rank, reset campaign state and returned
+to the menu. The host provider skipped the movie. These tests cover
+only the final seconds of a mission prepared with assistance.
+
+The full 16 ms assisted campaign is a separate case. Its first M11
+attempt teleported at goal 11, then skipped that goal after another
+timeout. The pilot started with key 2 on loan, so reaching the next
+pickup goal cannot establish an authentic key acquisition. Later
+Sydney lost health during the second lift segment. The original
+failure dialog restarted the mission at goal 51. The second attempt
+teleported at goal 11 again and went on to win without skipping a
+goal. The campaign totals include both attempts.
+
 ## Dev355 · 2026-12-19
 
 Two first-floor effects failed staged callback tests before this change.

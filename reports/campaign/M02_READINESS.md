@@ -1,5 +1,58 @@
 # M02 readiness
 
+## Dam terminal, rooftop pickup and lift · December 28, 2026
+
+The updated pilot withholds both keys 1 and 6. In three fresh assisted
+host runs it descended to the dam terminal, observed 203 pending and
+then accomplished, and verified key 6 on the same frame as completion.
+It repeated that sequence from a copy of a lower dam checkpoint at all
+three speeds. All six runs finished M02 without teleports or skipped
+goals. Health, armour, ammunition and other items were still assisted.
+
+| Step | Objective 203 completed at (seconds from start) | Time on terminal (seconds) | Fresh M02 win (seconds) | Health and armour points restored |
+| --- | ---: | ---: | ---: | ---: |
+| 16 ms | 605.63 | 7.1 | 869.26 | 6,509 |
+| 33 ms | 604.81 | 1.5 | 870.56 | 5,069 |
+| 50 ms | 646.62 | 7.7 | 910.55 | 5,237 |
+
+The script in `Mission02.cpp` keeps terminal 1111116 present at 0.1
+health. Waiting for its disappearance produced a false blockage even
+though the game completed objective 203 after 1.62 seconds. The pilot's
+`disable` goal now uses the original objective result. A separate
+`take-key` check reads the player's actual key state. Neither operation
+calls the script or grants the key.
+
+The earlier audit missed a second source for key 1. Object 300399 is a
+`Level_01_Keycard` at (1198.8, 564.4, 32.4). In three assisted host runs
+at 16, 33 and 50 ms, the pilot withheld key 1 throughout the mission.
+After the cinematic, it checked that objective 201 was complete and 205
+was pending. It acquired the key in 1.7, 1.8 and 1.7 seconds respectively
+near the pickup, well before the 25-second grant. It entered the east
+side of HND_ELEV01 and rode down to elevation 23.1. All three runs won
+without a teleport or skipped goal.
+
+Two more assisted runs started from a copy of the same mid-cinematic
+save at 33 and 50 ms. Each restored M02 once, completed the rooftop
+route, saved the rank and played M03 from its own start. Neither needed
+a teleport or skipped goal. These two runs began after the dam.
+
+One longer 33 ms run arrived as HND_ELEV01 opened on the starting
+floor. The pilot stepped back out at 32.4, waited through two timeouts
+and skipped its ride goal. The next movement boarded the same lift and
+reached 23.1. The pilot now approaches the boarding point again only
+when a preceding jump named it, the player is still on that floor and
+the point is less than six units away. The destination height check
+still gates completion. This change leaves scripted escorts alone.
+The 33 ms replay from M13 reproduced the same first exit at 1,483.25
+seconds. The retry then boarded at 1,485.23, reached the correct floor
+and completed M02 at 1,503.32 without skipping the ride. The earlier
+run finished at 1,623.16 after the two timeouts.
+
+All three assisted M13 through M02 repeats completed in three attempts
+each with no teleports or skipped goals. The unassisted standalone M02
+runs at 16, 33 and 50 ms ended in death at route goals 12, 14 and 17
+respectively. They did not exercise the dam or rooftop corrections.
+
 ## Dev442 PSTV player build · December 28, 2026
 
 The original Load Game menu accepted the same 33 ms cinematic save
@@ -533,7 +586,7 @@ secondaries, and even a pending primary 203, cannot stop the mission ending.
 | Key 6 (bay door) | Only `M02_Dam_MCT::Damaged` (`:4084`) on 1111116 (`Nod MasterControlTerminal`) grants it. The only lock-6 door is `NORADOOR` at (1119.3, 906.6, 33.2) in `m02.lsd`. | `DamageableGameObj::Apply_Damage` (damageablegameobj.cpp:322-334) calls `Damaged` before the death check, so `Set_Health(0.1)` keeps the MCT alive. Any damager counts, there is no `killer==STAR` filter, and the `destroyed` latch and `KeyRing` (soldier.cpp:649) are both saved. |
 | Bay-door warning 301601 | (1116.6, 906.9, 36.0), def 519 `Script_Zone_Star`, `CheckStarsOnly=1` | Player-only, so the deferred question in the Full audit is now answered. It only plays `M02_BAY_DOOR_WARNING` and removes itself when the key is missing. The door's lock code is the real gate. `Has_Key` is null-safe (scriptcommands.cpp:2449). |
 | Midtro 400193 | (1198.5, 563.4, 32.4), stars-only | Timer 9 is saved on the zone. The delayed custom 1000/1002 is held on the receiver as a `GameObjCustomTimerClass` with a `GameObjReference` sender (scriptablegameobj.cpp:229-262, 694). Both are saved, and both survive the zone's self-destruction at timer 9. |
-| Key 1 (HoN doors) | Lock-1 doors: two `DR_1` at (1192.6, 555.9, 23.1) and (1192.7, 569.5, 23.1), plus `HND_FRNT_DOOR2` at (1214.1, 562.5, 25.6). The player's only key-1 source is `Give_PowerUp(STAR, "Level_01_Keycard")` (`:195-198`), 25 s after entering 400193. | The `Nod_Soldier` grant (`:3434`) is AI-only. The timer is saved, as described in the previous row. `Level_01_Keycard` has `AlwaysAllowGrant=1`. |
+| Key 1 (HoN doors) | Lock-1 doors include two `DR_1` at (1192.6, 555.9, 23.1) and (1192.7, 569.5, 23.1), plus `HND_FRNT_DOOR2` at (1214.1, 562.5, 25.6). The player can collect rooftop pickup 300399 or receive `Give_PowerUp(STAR, "Level_01_Keycard")` (`:195-198`) 25 s after entering 400193. | The `Nod_Soldier` grant (`:3434`) is AI-only. The timer is saved, as described in the previous row. `Level_01_Keycard` has `AlwaysAllowGrant=1`. |
 | End 400194 | (1162.5, 514.6, 19.7), stars-only, cargo plane | The `was_entered` flag is saved. Mendoza and his rope evac are not prerequisites. |
 
 ### Pattern results
@@ -585,8 +638,8 @@ secondaries, and even a pending primary 203, cannot stop the mission ending.
 - **(e) Required actors.** None on the path.
   - Mendoza is invulnerable (`Set_Health(start_health)`) and optional.
   - The engineers 400199 and 400200 only repair the Power Plant and Obelisk.
-  - The keycards are granted directly, not dropped. No escort, vehicle or
-    pickup is required.
+  - The delayed grant can provide key 1 if the player misses the placed
+    rooftop pickup. No escort or vehicle is required for that grant.
 - **(f) Save/load and death.**
   - Every critical-path latch is a registered variable: `was_entered`,
     `mendoza_id`, `destroyed`, `convoy_trucks` and `count_dead*`.

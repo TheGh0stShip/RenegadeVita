@@ -2,9 +2,13 @@
 
 ## December 28, 2026
 
-Dev444 is the latest internal player build. Vita3K verified the installation
-without launch. PSTV completed two short [M08 restart tests](campaign/M08_READINESS.md)
-with new offscreen depth measurements. The longer route remains open.
+Dev445 is the latest internal player build. Vita3K verified the installation
+without launch. PSTV loaded an [M08 checkpoint](campaign/M08_READINESS.md)
+that dev444 rejected. The pilot now checks both M02 keys and retries
+boarding a lift after a same-floor exit. PSTV also completed the
+[M11 ending](campaign/M11_READINESS.md) from an assisted late save and
+retained the rank and movie unlock after Quit. Long moving restarts on the
+handheld and a continuous unaided campaign remain open.
 Dev443 fixed ladder coordination bounds and retained reload evidence
 after the ordinary log cap. Four fresh host pilot runs and four archived
 M00 checkpoints completed unassisted. The 50 ms repeat was a pilot detour.

@@ -281,6 +281,16 @@ struct CampaignResumeProbe {
 		if (!actual.Capture(player)) return false;
 		const bool vitals = health == actual.health && shield == actual.shield;
 		const bool inventory = selected == actual.selected && weapons == actual.weapons;
+		if (!inventory) {
+			for (size_t i = 0; i < std::min(weapons.size(), actual.weapons.size()); ++i) {
+				const auto &before = weapons[i];
+				const auto &after = actual.weapons[i];
+				if (before == after) continue;
+				printf("a31.resume_first_inventory_difference slot=%zu id=%d/%d clip=%d/%d reserve=%d/%d\n",
+					i + 1, before[0], after[0], before[1], after[1], before[2], after[2]);
+				break;
+			}
+		}
 		const bool mission = objectives == actual.objectives;
 		printf("a31.resume_state health=%g/%g shield=%g/%g selected=%d/%d weapons=%zu/%zu "
 			"objectives=%zu/%zu vitals_match=%d inventory_match=%d mission_match=%d\n",

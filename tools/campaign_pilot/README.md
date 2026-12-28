@@ -1,5 +1,13 @@
 # Campaign pilot
 
+[Dev460](../../reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a host-only record for the player entering a zone.
+For M02, run `python3 tools/check_m02_approach.py REFERENCE.log OTHER.log`
+on unassisted logs. The comparison requires both 405116 and 405117 in one
+attempt with completed objective 203, the same player, distinct positions
+and ordered callbacks. A single checkpoint checks its requested marker
+against the player in the save. Use the paired comparison for both zones.
+Earlier logs without live callbacks cannot establish this result.
+
 [Dev459](../../reports/DEV459_PROFILE_RECOVERY.md) checks the live
 objective while a recovery path is active. An already satisfied goal
 releases that path. The ordinary goal check still decides progression.

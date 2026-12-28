@@ -13,8 +13,10 @@ from pathlib import Path
 
 if __package__:
     from .check_m02_dam import player_keys
+    from .check_m02_approach import zone_entry
 else:
     from check_m02_dam import player_keys
+    from check_m02_approach import zone_entry
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ["M13"] + [f"M{n:02}" for n in range(1, 12)]
@@ -234,6 +236,11 @@ def check_checkpoint(options, step, log, timeout):
         begins = [i for i, line in enumerate(events[:done[0]]) if f" goal_begin {goal} " in line]
         if len(begins) != 1 or any(" goal_target_absent " in line for line in events[begins[0]:done[0]]):
             raise ValueError(f"cannot verify arrival at checkpoint waypoint {goal}, see {log}")
+        marker = re.search(r" goto (405116|405117) seconds=", events[done[0]])
+        if route[-1] == "M02" and marker:
+            entry = zone_entry(attempt, goal, marker[1])
+            if entry.player != player_keys(save.read_bytes())[0]:
+                raise ValueError(f"zone entrant differs from the saved player, see {log}")
     samples = [("start", options.load_save)] if options.load_save else []
     saved_at = verify_player_keys(lines, samples + [("save", save)])[-1]
     if not final + attempt.index(events[done[0]]) < saved_at < lines.index(required[0]):

@@ -45,6 +45,7 @@
 #include "savegame.h"
 #if defined(RENEGADE_VITA_PORT)
 #include "renegade_file_factory.h"
+#include "renegade_mission_ranks.h"
 #endif
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "a4_frontend_lifecycle_boundary.h"
@@ -352,7 +353,7 @@ LoadSPGameMenuClass::Get_Game_Rank
 //	Set_Game_Rank
 //
 ////////////////////////////////////////////////////////////////
-void	
+bool
 LoadSPGameMenuClass::Set_Game_Rank
 (
 	const char * filename,
@@ -360,7 +361,8 @@ LoadSPGameMenuClass::Set_Game_Rank
 )
 {
 #if defined(RENEGADE_VITA_PORT)
-	if (rank < 1 || rank > 5) return;
+	if (rank < 1 || rank > 5 || !filename || !*filename ||
+		!RenegadeMissionRanks::Matches_Key(APPLICATION_SUB_KEY_NAME_MISSION_RANKS)) return false;
 #endif
 	// Strip extention
 	StringClass name = filename;
@@ -380,9 +382,15 @@ LoadSPGameMenuClass::Set_Game_Rank
 			rank = old_rank;
 		}
 		registry->Set_Int( name, rank );
-
 	}
 	delete registry;
+#if defined(RENEGADE_VITA_PORT)
+	// The registry setter returns void. The rank store publishes a value
+	// only after the file replacement commits, including on a retry.
+	return RenegadeMissionRanks::Get_Status().ready && RenegadeMissionRanks::Get(name, 0) == rank;
+#else
+	return true;
+#endif
 }
 
 

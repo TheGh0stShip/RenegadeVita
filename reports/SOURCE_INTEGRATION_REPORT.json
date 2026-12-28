@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev459",
+  "milestone": "A3.5-dev460",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 835,
-  "mechanically_patched_upstream_files": 1040,
+  "patch_count": 837,
+  "mechanically_patched_upstream_files": 1045,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1490,6 +1490,7 @@
     "patch-target/combat-a47-fight-scopes.patch/combat/scripts.cpp",
     "patch-target/combat-a47-fight-scopes.patch/combat/weapons.cpp",
     "patch-target/combat-a47-ladder-zone-size.patch/combat/unitcoordinationzonemgr.cpp",
+    "patch-target/combat-a47-pilot-zone-entry.patch/combat/scriptzone.cpp",
     "patch-target/combat-a47-save-model-checksum.patch/combat/bullet.cpp",
     "patch-target/combat-a47-text-file-read-ahead.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/combat/WeatherMgr.cpp",
@@ -1566,6 +1567,10 @@
     "patch-target/commando-a45-pending-save-selection.patch/commando/dlgloadspgame.cpp",
     "patch-target/commando-a45-player-save-state.patch/commando/god.cpp",
     "patch-target/commando-a45-quicksave-refusal.patch/commando/combatgmode.cpp",
+    "patch-target/commando-a45-rank-save-warning.patch/commando/dlgloadspgame.cpp",
+    "patch-target/commando-a45-rank-save-warning.patch/commando/dlgloadspgame.h",
+    "patch-target/commando-a45-rank-save-warning.patch/commando/scorescreen.cpp",
+    "patch-target/commando-a45-rank-save-warning.patch/commando/scorescreen.h",
     "patch-target/commando-a45-safe-save-menu.patch/commando/dlgloadspgame.cpp",
     "patch-target/commando-a45-safe-save-menu.patch/commando/dlgsavegame.cpp",
     "patch-target/commando-a45-single-load-request.patch/commando/dlgloadspgame.cpp",
@@ -7962,6 +7967,15 @@
       ]
     },
     {
+      "path": "port/patches/combat-a47-pilot-zone-entry.patch",
+      "stage_directory": "",
+      "sha256": "2c7ee99539e2bea15f2ed117e593eb007946adaad2ecce95631daeb86cd1a72b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptzone.cpp"
+      ]
+    },
+    {
       "path": "port/patches/scripts-a38-m09-keycard-zone-distance-recheck.patch",
       "stage_directory": "scripts",
       "sha256": "830d2aa7af952d0594a1c8debb21d808d8baecbd2fe8cabc2a5e5d7e4303b06e",
@@ -10245,6 +10259,18 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-rank-save-warning.patch",
+      "stage_directory": "",
+      "sha256": "3753f1b756084f5771d3df1b4ede5f6904203f8924754480ba8b028e0343b437",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgloadspgame.h",
+        "commando/dlgloadspgame.cpp",
+        "commando/scorescreen.h",
+        "commando/scorescreen.cpp"
       ]
     },
     {

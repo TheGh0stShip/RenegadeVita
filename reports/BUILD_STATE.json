@@ -1,4 +1,291 @@
 {
+  "dev460_20261228": {
+    "candidate": "A3.5-dev460",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV460_ZONE_AND_RANK_RETRY.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "base_commit": "e396631e389ec16521559cac2a7581ac56c3e265",
+      "paths_present": 891,
+      "byte_matches": 813,
+      "code_build_tool_matches": 588,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9,
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504
+    },
+    "host": {
+      "sha256": "d34ec03fde088931634406e1e7dcb2591881ac0cf00ad35333e5613bcc90c894",
+      "fresh_campaigns": {
+        "16": {
+          "rank_M13": 4,
+          "rank_M01": 3,
+          "M01_retries": 6,
+          "M02_retries": 2,
+          "end": "blocked",
+          "goal": 24,
+          "log_sha256": "a0e7bd42eccbd462c8c29696e8badb003cdedc4a95d104726279c5bf66361097"
+        },
+        "33": {
+          "rank_M13": 4,
+          "rank_M01": 3,
+          "M01_retries": 3,
+          "M02_retries": 10,
+          "end": "star_killed",
+          "goal": 12,
+          "log_sha256": "9f63b279f33966ef0a18504bfe9a2366c5ea6011ab11c079a8b9278dd9fc1fdc"
+        },
+        "50": {
+          "rank_M13": 4,
+          "rank_M01": 2,
+          "M01_retries": 8,
+          "M02_retries": 3,
+          "end": "blocked",
+          "goal": 24,
+          "log_sha256": "9611136cb6caa9c8b7369a260b723dbe6f0c5e9f22ce33eb8fadf86b95663949"
+        },
+        "mixed": {
+          "rank_M13": 4,
+          "rank_M01": 2,
+          "M01_retries": 10,
+          "M02_retries": 6,
+          "end": "blocked",
+          "goal": 24,
+          "log_sha256": "d84ddd5b0e7d0db1c0136b9d1fc25bf1075701d550a9e26ca3305dc6110cf941"
+        }
+      },
+      "assisted": {
+        "step_ms": 33,
+        "assisted": true,
+        "won": 12,
+        "handoffs": 11,
+        "retries": 1,
+        "ranks": {
+          "M13": 4,
+          "M01": 3,
+          "M02": 3,
+          "M03": 4,
+          "M04": 3,
+          "M05": 3,
+          "M06": 3,
+          "M07": 3,
+          "M08": 3,
+          "M09": 4,
+          "M10": 3,
+          "M11": 4
+        },
+        "teleports": 1,
+        "skipped_goals": 0,
+        "restored": 40180,
+        "movie_skipped": true,
+        "main_menu": true,
+        "unassisted_rejected": "wrong assistance class or unmatched pilot start",
+        "log_sha256": "27ff61b806cae7c5f3b548810320bcdeea10566434fa6b3eb8c9721a95c7aaef",
+        "ranks_sha256": "c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1"
+      },
+      "zones": {
+        "paired_checkpoints": 7,
+        "first_zone_only": 1,
+        "same_objectives": 18,
+        "cold_frames_each": 120,
+        "reordered_traces_rejected": 7,
+        "receipts": {
+          "final-zone3": {
+            "save_sha256": "4741b1b9e6c602dbdd380068ccb4623a677d79608210a0a05e2dee47f320d84d",
+            "log_sha256": "92aac48bc815c2f255aea1d4c3d9f7cbac6513d0f9ed6fc9969c6d7338093abb",
+            "first_seconds": 186.45
+          },
+          "final-zone4": {
+            "save_sha256": "8cfe6ad7418a0632881c7758078ddca5a426a0f4f11fa3b20e083c1b0659ee6b",
+            "log_sha256": "8db55054e708c5aa34aa6ccc5e620587ecfccc7be169e401464241e2be1538ec",
+            "first_seconds": 186.45,
+            "second_seconds": 201.61
+          },
+          "after-457-16": {
+            "save_sha256": "75197a9f0b18ccef1bb0f248b8765741eb92dc4e73b4ee98e655750c5d291689",
+            "log_sha256": "9004086f2c302ed9588170cb2077f369469205ce15cc9879cb870eec04441d45",
+            "first_seconds": 37.44,
+            "second_seconds": 51.25
+          },
+          "after-457-33": {
+            "save_sha256": "20cb82f9e447e6722a72484f9d50b7247177bee847c3598835ec92e8b4ea03ad",
+            "log_sha256": "0b72416e1e8dd86a6ed293824b3e9d5dd162ed2576b6260a739c6e379792f753",
+            "first_seconds": 37.79,
+            "second_seconds": 51.12
+          },
+          "after-457-50": {
+            "save_sha256": "907743ccf61f97dd87aff3eb2800db21336c3f96b3bb3a5023d4a69a1f3e0f5e",
+            "log_sha256": "0b26245dc1c41c1a1126ba73d8450f808ac0833411c99707429480644201c471",
+            "first_seconds": 37.95,
+            "second_seconds": 51.2
+          },
+          "after-459-16": {
+            "save_sha256": "a6a4fae20fcd6c63275a9339e3bfc1261fbfe7651c1ec3b7ccdaff91314a87d2",
+            "log_sha256": "67ebe7a3b000de608f7813932a12ebf423cdd3f4eca9a69aac6a75632ab0b250",
+            "first_seconds": 36.42,
+            "second_seconds": 50.06
+          },
+          "after-459-33": {
+            "save_sha256": "5da04d81b39011ac1735c1aadff29a87f0e871e4610a5ade1dd5305c3abddf86",
+            "log_sha256": "fb7e3c25b161336a0e1c9966e783862ab23b94d6ce0f8eace4051fb47c45bae9",
+            "first_seconds": 37.32,
+            "second_seconds": 51.98
+          },
+          "after-459-50": {
+            "save_sha256": "39074dc8abc1965a16482b37f78278b2437222319011fc003fc8bf4b07b9c46e",
+            "log_sha256": "9527e26fc604628f935afed51f5fb930e52640d5a755d1ac2262d27df259151a",
+            "first_seconds": 37.05,
+            "second_seconds": 50.45
+          }
+        }
+      },
+      "independent_start": {
+        "step_ms": 50,
+        "M01_retries": 3,
+        "M02_retries": 2,
+        "ranks": [
+          "M13 4",
+          "M01 2"
+        ],
+        "observed_objectives": 18,
+        "status_203": [
+          1,
+          0
+        ],
+        "goal": 23,
+        "end": "checkpoint",
+        "log_sha256": "e6a255bcaefc9b2fb5b8c0c5a81a3dee329d25e8756e10fef875dc635d23bfbe",
+        "player": 1500000205,
+        "key_mask": 0,
+        "cold_frames": 120,
+        "save_sha256": "902e0d0e41b729524f21641dcb42c7f4801a5d78d26a3066a55ab3e495569df6"
+      },
+      "replays": {
+        "16": {
+          "callbacks": 55,
+          "completed_203": false,
+          "log_sha256": "835df7232c194b2b9f5b09942a2767667e340eb84ecef1c01c9df4fe14ffa477",
+          "trace_sha256": "17fcc82d292e0515aac6d400aa2efdcd4784927a2c1101fe4070ba8fa9b39d0b"
+        },
+        "33": {
+          "callbacks": 48,
+          "completed_203": false,
+          "log_sha256": "d23e64131f9a8df61713efb14d05d99a860641d8a21032e988742f305808ef8a",
+          "trace_sha256": "72f4479be252b0eb0a7a33bed1685710594dd01db575529c6f8d9f5b5f299095"
+        },
+        "50": {
+          "callbacks": 10,
+          "completed_203": true,
+          "log_sha256": "75f073504a983d7212f25e27069de39d49fe0d5f42b72ac575dfb1d955b5f356",
+          "trace_sha256": "6e3324c90a976d2577c92f4f715e351507cc6819ad61e35b0f743b00c6e15aa0",
+          "cold_frames": 120,
+          "seconds": 97.6,
+          "save_sha256": "234db14ac63928e9627366962cd22e676e6a94f996650d9c5f5ce3aa98ef270e"
+        },
+        "continuation": {
+          "step_ms": 50,
+          "zone_pair_verified": true,
+          "difference_from_earlier_pairs": [
+            211
+          ],
+          "end": "star_killed",
+          "goal": 5,
+          "log_sha256": "260eb2b903642cd64a1b8c4e5a621e3ba5a3c978feebac4c28fb92ea7e159cad"
+        }
+      },
+      "m03_recheck": {
+        "observed": "dev457",
+        "failing_loads": 9,
+        "other_passing_loads": 6,
+        "distinct_failing_saves": 3,
+        "distinct_expected_records": 1,
+        "record_sha256": "5ab9fad0c15970ea5b8be32ae91fe816053122240b7174003a1773fb9e886c8d",
+        "retail_comparison_pending": true
+      },
+      "score_warning": {
+        "failed_writes": 3,
+        "repeated_prompt": true,
+        "decline": true,
+        "retry_saved": true,
+        "startup_failure_retry_unresolved": true,
+        "exact_tie_without_write": true,
+        "explicit_validated_reopen": true
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "ordered_patches": 837,
+      "inventory_sha256": "79b3899d2aad0f72f2b8d2635825df14d72339dd5c33b75e354c3d70aff9bd7c",
+      "canonical_test_groups": [
+        590,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 352,
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "d6b9b93715cb98568722a11475d00889bd36efb83dc5e931b441ef1daa901457",
+      "self_sha256": "0642d5c2909618473e17ce5369d8f4c0ce04d1a22fa574ee423db3a2a618b9ac",
+      "vpk_sha256": "55407b014cc6ef74715077401ab80b6adf402af78af80249c67630b367ab9896",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "pure_modules": 190,
+      "pure_tests": 1430,
+      "arm_steps": 711,
+      "inventory_file_sha256": "8eb1da2df8ffcd8e2f4015590beb65da9d719f41baec839ed14760b158cba884"
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false,
+    "pstv": {
+      "case": "Block the temporary rank path after M02 loads, retry the write, enter M03 and cold-start title",
+      "candidate": "A3.5-dev460",
+      "session_sha256": "2de9e6cbcbbc93663fbc2a5cdcc2bf30db2b35f668e3ac059fc1f9d3aef34fa7",
+      "source_M02_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+      "initial_ranks_sha256": "21e02dd03f1604dfd27b943280be8255b1a19501b20942efe6faa8ec616e5346",
+      "rank_readback_sha256": "ec9d41364a7d9e9bbb05c01914366bb4241403c993c277ff6d6bedf53844905c",
+      "score_frame": 233,
+      "ranks": {
+        "M13": 3,
+        "M02": 2
+      },
+      "temporary_slot": 2,
+      "slot_confirmations": 2,
+      "write_error": 9,
+      "retry_confirmed": true,
+      "another_input_for_continue": true,
+      "starting_objectives": 23,
+      "movie": "R_L03",
+      "movie_ms": 108729,
+      "frames": 1631,
+      "uploaded": 1628,
+      "dropped": 3,
+      "next_mission": "M03",
+      "control_frame": 0,
+      "autosave_sha256": "d85310be7b0d5c6f7825f05e05a4d3218a9e75d9d2b09c5d983321f5a35b0805",
+      "changed_during_run": [
+        "config/mission-ranks-v1.cfg",
+        "config/movie-unlocks-v1.cfg",
+        "save/autosave.sav"
+      ],
+      "cold_launch_new_process": true,
+      "cold_ranks_match": true,
+      "cold_session_sha256": "f1066e38a07ff28e17055a1665be229c451fd6ac4ea985f1a1e097a146e4f971",
+      "full_log_sha256": "af5c3baaf0f714d195c09c6d308856b18f9820b00fba4db421f4ef15a2d27ec6",
+      "clean_quits": 2,
+      "receipt_sha256": "10c04a7a6b639078a7d21ba40464bb5d0f7dc22629ab4fc3d0418bc58ec65e69",
+      "files_validated": 59,
+      "original_saves_verified": 2,
+      "configs_verified": 3,
+      "idle": true,
+      "retry_after_temporary_write_failure": true
+    }
+  },
   "dev459_20261228": {
     "candidate": "A3.5-dev459",
     "status": "Internal alpha. Public downloads unchanged.",

@@ -1835,6 +1835,10 @@ test "$(sha256sum "$rv_stage/combat/pathaction.h" | cut -d' ' -f1)" = \
 # frame rates).  See reports/campaign/SCRIPT_ZONE_TUNNELLING.md.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a37-scriptzone-swept-entry.patch"
+test "$(sha256sum "$rv_stage/combat/scriptzone.cpp" | cut -d' ' -f1)" = \
+	"e5124eaa729ea17443f236da408fd6e094d5968a616e430a06061992d703940e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-pilot-zone-entry.patch"
 # M09 soft-lock hunt: re-measure Mobius in the keycard-door wait loop, and
 # resume the D07/P01 escort hand-off when an intro conversation ends
 # INTERRUPTED. Anchored to the final Mission09.cpp so no earlier anchor moves.
@@ -2831,6 +2835,16 @@ test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"b62528ffcbc6c8fd91851fca755a3784be6963554d89523158f0dcecced3f469"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-valid-mission-stars.patch"
+test "$(sha256sum "$rv_stage/commando/scorescreen.h" | cut -d' ' -f1)" = \
+	"6c69dd9ef6f1090bf0d1a80a20cda4663ceb7a56a17fae30ff9ac41c92f3a70f"
+test "$(sha256sum "$rv_stage/commando/scorescreen.cpp" | cut -d' ' -f1)" = \
+	"9bc43de26c7f40b90c64d0e284c04c6413db909f96e7f2702b7b75fa5165fecc"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.h" | cut -d' ' -f1)" = \
+	"7e6b1ed14dc1270a8d15861ffc1f4a192664ae62394f84386a60e2c127b98dfd"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"07a4eb29d8554179ca2db7370de9b280cf59f0fc37b91c0dd6f8a4d37c19985f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-rank-save-warning.patch"
 test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = \
 	"b28e88a05384b1c42efd7905c3405cdccbb8a9f69c7d85c52af307cbb8393933"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

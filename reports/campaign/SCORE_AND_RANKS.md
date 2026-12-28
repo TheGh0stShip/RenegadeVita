@@ -6,7 +6,14 @@
 mission loaded from a save. [Dev459](../DEV459_PROFILE_RECOVERY.md)
 checks the original one-to-five-star range when showing replays and
 updating a best result. A failed profile restore blocks writes.
-PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Failed rank writes still need a visible warning.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game.
+
+[Dev460](../DEV460_ZONE_AND_RANK_RETRY.md) retains the earned map and star count during a write failure.
+Yes retries the original rank update. No leaves the existing profile
+alone. Both return to the score before the player can continue.
+A repeated failure offers a new question. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Check actual
+legibility in all supported languages. A store that could not load at
+startup still needs a successful reopen before a retry can work.
 
 ## Historical source review · October 7, 2026
 

@@ -1,5 +1,20 @@
 # Claude integration review · December 28, 2026
 
+## Dev460 · What the pilot actually crossed
+
+All 891 archived paths remain present. The [new comparison](../DEV460_ZONE_AND_RANK_RETRY.md)
+found 813 exact matches, including 588 of 648 implementation and build
+files and nine of 13 routes. The only additional difference from the
+dev459 comparison was the test for host-only source guards. All routes
+are unchanged from `e396631e`.
+
+The interactive host now records the live player's original zone-entry
+event before a script can remove that zone. Eight saved-start attempts
+verified both M02 entries. The four fresh runs stopped earlier.
+The assisted run saved all 12 ranks, retried M07 once, teleported once,
+restored 40,180 points and skipped the ending movie. It failed the
+unassisted classification check as expected.
+
 ## Dev459 · Isolating pilot recovery from mission progress
 
 The [comparison](../DEV459_PROFILE_RECOVERY.md) retained all 891

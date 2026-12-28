@@ -1,5 +1,17 @@
 # M02 readiness
 
+## Dev460 · Player entry and the earlier stall
+
+In the [saved-start comparison](../DEV460_ZONE_AND_RANK_RETRY.md), the original 405116 entry
+occurred before the pilot marked the goal complete. The original
+405117 entry came one simulation tick after the geometric arrival.
+Seven paired checkpoints passed with the same player and the same 18 objective rows.
+A separate stop at 405116 and all seven paired stops reloaded for 120
+frames. Moving the first entry after the second arrival now fails.
+
+Three fresh profiles stopped at goal 24 with objective 203 pending.
+The fourth ended at goal 12. A separate goal 23 save completed objective 203 only at 50 ms. The continuation ended after both zone entries with secondary 211 pending.
+
 ## Dev459 · Objective 203
 
 Three [fresh runs](../DEV459_PROFILE_RECOVERY.md) logged five timeouts

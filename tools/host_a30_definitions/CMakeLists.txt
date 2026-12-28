@@ -1178,6 +1178,9 @@ if(NOT CMAKE_CROSSCOMPILING)
     mission_conversation_probe.cpp mission_mode_probe.cpp mission_startup_probe.cpp
     vehicle_animation_load_probe.cpp
     PROPERTIES COMPILE_OPTIONS "-fpermissive")
+  # The same source also builds in the seed runtime, which has no pilot.
+  set_property(SOURCE ${RV_STAGE}/combat/scriptzone.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,a31_interactive_runtime>:RENEGADE_HOST_PILOT_ZONES=1>")
   # Drive original TimeManager's capture-rate override without recording video.
   target_link_options(a31_interactive_runtime PRIVATE
     -Wl,--wrap=_ZN4WW3D28Get_Movie_Capture_Frame_RateEv)

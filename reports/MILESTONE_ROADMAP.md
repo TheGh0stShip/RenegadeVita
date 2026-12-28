@@ -3,11 +3,13 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev459](DEV459_PROFILE_RECOVERY.md) protects interrupted profiles.
-PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Isolate the missing M02 objective event in three fresh runs
-and compare three M03 saves with retail. Verify the full campaign,
-cold recovery, presentation and long sessions on both devices. The
-[eight-hour review](DEVELOPMENT_2026-12-28_0708.md) lists remaining work.
+[Dev460](DEV460_ZONE_AND_RANK_RETRY.md) adds a score-screen retry. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch.
+The next campaign test compares the original objective 203 events in
+a fresh M02 run and a matching reload. One specialist covers both
+devices and keeps the evidence separate. The campaign save specialist
+will compare the M03 reload discrepancy with retail. The primary lead owns
+integration and the coordinator checks the evidence. Require a full
+campaign, cold recovery, presentation and long sessions on each device.
 
 Two of four fresh dev457 host campaigns reached 405117. None finished M02.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a

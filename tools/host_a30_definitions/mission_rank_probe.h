@@ -26,7 +26,8 @@ inline int Run()
     passed = passed && ranks.Get_Int("m13") == 3 &&
         ranks.Get_Int("M01") == 5 && ranks.Get_Int("M02") == 0;
     RegistryClass::Set_Read_Only(true);
-    LoadSPGameMenuClass::Set_Game_Rank("M13.mix", 5);
+    passed = !LoadSPGameMenuClass::Set_Game_Rank("M13.mix", 5) && passed;
+    passed = LoadSPGameMenuClass::Set_Game_Rank("M13.mix", 2) && passed;
     RegistryClass::Set_Read_Only(false);
     passed = passed && ranks.Get_Int("M13") == 3;
     RenegadeMissionRanks::Configure(NULL, NULL);

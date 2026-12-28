@@ -1,5 +1,11 @@
 # Renegade Vita port status
 
+## Dev460 internal player build · December 28, 2026
+
+[Score and campaign tests](DEV460_ZONE_AND_RANK_RETRY.md) cover a new rank retry and the original
+M02 zone-entry callbacks. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. The host verified both M02 entries in eight saved-start runs. All four fresh host profiles stopped earlier
+in M02. Public downloads and the alpha designation are unchanged.
+
 ## Dev459 internal player build · December 28, 2026
 
 [Profile recovery](DEV459_PROFILE_RECOVERY.md) now blocks writes after

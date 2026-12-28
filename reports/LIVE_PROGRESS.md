@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev460 · December 28, 2026
+
+[Candidate verification](DEV460_ZONE_AND_RANK_RETRY.md) · [█████] 5/5 checks complete for this candidate.
+
+The host passed 352 focused tests and 1,430 tests in 190 Python modules.
+The ARM build reused the dev318 integrated host log. All 837 patches
+staged, 18 checksums matched and Vita3K received the verified executable.
+PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch.
+
+The assisted campaign saved 12 ranks with one M07 retry and one teleport.
+All four fresh unassisted profiles stopped in M02. The primary lead
+and coordinator are following objective 203. One hardware specialist
+covers PS Vita and PSTV with separate records. The other specialist
+investigates campaign saves, starting with the M03 reload mismatch.
+
 ## Dev459 profile recovery · December 28, 2026
 
 [Candidate verification](DEV459_PROFILE_RECOVERY.md) · [█████] 5/5 checks complete for this candidate.

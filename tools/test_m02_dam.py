@@ -35,11 +35,16 @@ class ApproachTests(unittest.TestCase):
     def setUp(self):
         self.begin = ("A4 campaign pilot: begin mission=M02.mix goals=27 class=UNASSISTED\n"
                       "a31.campaign_pilot_route_loaded=true\n")
-        self.prefix = "A4 campaign pilot: t=1.00 pos=1033.3,881.6,34.2 "
+        self.prefix = "A4 campaign pilot: t=1.00 pos=985.2,880.2,34.2 "
         self.events = "".join(self.prefix + event + "\n" for event in (
             "objective id=203 type=1 status=0", "objective id=209 type=2 status=0",
             "objective id=203 type=1 status=1", "goal_target_absent target=400270",
-            "goal_done 7 goto 405116 seconds=1.0", "goal_done 8 goto 405117 seconds=1.0",
+            "goal_begin 7 line=8 goto 405116 #",
+            "zone_enter goal=7 zone=405116 player=31",
+            "goal_done 7 goto 405116 seconds=1.0", "goal_begin 8 line=9 goto 405117 #",
+        ))
+        self.events += "".join("A4 campaign pilot: t=2.00 pos=1033.3,881.6,34.2 " + event + "\n" for event in (
+            "goal_done 8 goto 405117 seconds=1.0", "zone_enter goal=8 zone=405117 player=31",
             "objective id=209 type=2 status=1",
         ))
 
@@ -76,14 +81,41 @@ class ApproachTests(unittest.TestCase):
 
     def test_full_and_checkpoint_routes_have_different_goal_numbers(self):
         from tools.check_m02_approach import snapshot
-        for count, goal in ((46, 27), (27, 8), (21, 2)):
+        for count, goal in ((46, 27), (27, 8), (23, 4), (21, 2)):
             with self.subTest(count=count):
                 begin = self.begin.replace("goals=27", f"goals={count}")
                 events = self.events.replace("goal_done 7 ", f"goal_done {goal-1} ")
                 events = events.replace("goal_done 8 ", f"goal_done {goal} ")
+                for token in ("goal_begin ", "zone_enter goal="):
+                    events = events.replace(token + "7 ", f"{token}{goal-1} ")
+                    events = events.replace(token + "8 ", f"{token}{goal} ")
                 self.assertEqual(snapshot(begin + events).objectives[203], (1, 1))
                 with self.assertRaises(ValueError):
                     snapshot(begin + events.replace(f"goal_done {goal} ", "goal_done 99 "))
+
+    def test_real_zone_callbacks_must_belong_to_one_player_and_attempt(self):
+        from tools.check_m02_approach import snapshot
+        first = self.prefix + "zone_enter goal=7 zone=405116 player=31\n"
+        done = self.prefix + "goal_done 7 goto 405116 seconds=1.0\n"
+        valid = self.begin + self.events
+        self.assertIn(first, valid)
+        second = self.prefix + "goal_begin 8 line=9 goto 405117 #\n"
+        late = valid.replace(first, "").replace(second, second + first)
+        self.assertEqual(snapshot(late).position, "1033.3,881.6,34.2")
+        for log in (
+            valid.replace(first, ""), valid.replace(first, first * 2),
+            valid.replace(first, "") + first, valid.replace(done + second, second + done),
+            valid.replace(first, "").replace("A4 campaign pilot: t=2.00 pos=1033.3,881.6,34.2 zone_enter",
+                                            first + "A4 campaign pilot: t=2.00 pos=1033.3,881.6,34.2 zone_enter"),
+            valid.replace(done, done * 2), valid.replace("zone=405117 player=31", "zone=405117 player=32"),
+            valid.replace("1033.3,881.6,34.2", "985.2,880.2,34.2"),
+            valid.replace("t=2.00", "t=1.00"), valid.replace("t=2.00", "t=0.01"),
+            valid.replace("zone_enter goal=7", "zone_enter goal=8"),
+            valid.replace("zone_enter goal=8", "unrecorded goal=8"),
+            self.begin + first + valid.replace(first, "").replace("route_loaded", "restarted"),
+        ):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                snapshot(log)
 
 
 class DamSaveTests(unittest.TestCase):

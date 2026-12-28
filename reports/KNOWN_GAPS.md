@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev460 · December 28, 2026
+
+The [rank prompt](DEV460_ZONE_AND_RANK_RETRY.md) can retry a failed write after a successful
+profile load. If startup could not open the profile, retrying the score
+cannot make that store writable. Reopen and validate the profile before
+permitting another write. Keep the existing backup safe. Check dismissal
+during shutdown, localized text and real storage pressure on hardware.
+
+Three fresh host campaigns stopped at M02 goal 24, before the two zones
+verified from separate saves. A separate goal 23 save completed objective 203 only at 50 ms. The continuation ended after both zone entries with secondary 211 pending. Compare the retained M03 state with
+retail. The three failing saves share one expected comparison record.
+
 ## Dev459 · December 28, 2026
 
 The [profile tests](DEV459_PROFILE_RECOVERY.md) preserved a good backup

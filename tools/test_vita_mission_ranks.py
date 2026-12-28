@@ -92,7 +92,7 @@ struct RegistryClass {
     explicit RegistryClass(const char *key) { assert(RenegadeMissionRanks::Matches_Key(key)); }
     bool Is_Valid() const { return true; }
     int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
-    void Set_Int(const char *name, int value) { assert(RenegadeMissionRanks::Set(name, value)); }
+    void Set_Int(const char *name, int value) { RenegadeMissionRanks::Set(name, value); }
 };
 struct Trace {
     bool pause_loop_active, terminal_dialog_active;
@@ -136,7 +136,7 @@ struct LoadSPGameMenuClass : MenuDialogClass {
     void On_ListCtrl_DblClk(ListCtrlClass *, int, int);
     void On_Last_Menu_Ending() override;
     static int Get_Game_Rank(const char *);
-    static void Set_Game_Rank(const char *, int);
+    static bool Set_Game_Rank(const char *, int);
 };
 @BASE_END@
 @LOAD_END@
@@ -162,14 +162,39 @@ int main(int argc, char **argv) {
             assert(RenegadeMissionRanks::Set("M03", invalid));
             assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
             assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 0);
-            LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 3);
+            assert(LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 3));
             assert(RenegadeMissionRanks::Get("M03") == 3);
-            LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", invalid);
+            assert(!LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", invalid));
             assert(RenegadeMissionRanks::Get("M03") == 3);
         }
-        LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 5);
-        LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 1);
+        std::string tmp = std::string(argv[2]) + ".tmp";
+        assert(mkdir(tmp.c_str(), 0700) == 0);
+        // A tie needs no write, even when a higher rank cannot be saved.
+        assert(LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 3));
+        assert(!LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 5));
         assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M03.lsd") == 3);
+        assert(LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 1));
+        assert(std::remove(tmp.c_str()) == 0);
+        assert(LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 5));
+        assert(LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 1));
+        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
+        // Restoring the file alone must not make an unvalidated store writable.
+        const std::string copy = std::string(argv[2]) + ".offline";
+        assert(std::rename(argv[2], copy.c_str()) == 0);
+        assert(mkdir(argv[2], 0700) == 0);
+        assert(!RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(rmdir(argv[2]) == 0);
+        assert(std::rename(copy.c_str(), argv[2]) == 0);
+        assert(!RenegadeMissionRanks::Set("M01", 2));
+        assert(!RenegadeMissionRanks::Get_Status().ready);
+        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M01.mix") == 0);
+        assert(LoadSPGameMenuClass::Set_Game_Rank("M01.mix", 2));
+        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M01.mix") == 2);
         assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
         return 0;
     }
@@ -250,7 +275,7 @@ struct RegistryClass {
     int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
     void Set_Int(const char *name, int value) { assert(RenegadeMissionRanks::Set(name, value)); }
 };
-struct LoadSPGameMenuClass { static void Set_Game_Rank(const char *, int); };
+struct LoadSPGameMenuClass { static bool Set_Game_Rank(const char *, int); };
 struct cGameData {
     static int Get_Mission_Number_From_Map_Name(const char *);
     StringClass map;
@@ -268,7 +293,7 @@ struct SaveGameManager {
         return slot != nullptr;
     }
 };
-''' + function("gamedata.cpp", "int\tcGameData::Get_Mission_Number_From_Map_Name(") + "\nvoid\n" + \
+''' + function("gamedata.cpp", "int\tcGameData::Get_Mission_Number_From_Map_Name(") + "\nbool\n" + \
             function("dlgloadspgame.cpp", "LoadSPGameMenuClass::Set_Game_Rank\n(") + r'''
 void score(const char *source, const char *live, const char *disk, int expected, const char *key) {
     game.map = source;

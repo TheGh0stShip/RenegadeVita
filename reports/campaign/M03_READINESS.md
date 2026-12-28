@@ -1,5 +1,14 @@
 # M03 readiness: source and retail-data trace
 
+## Dev460 · Scope of the reload failure
+
+The [three earlier saves](../DEV457_RESTART.md) have distinct file
+hashes. All nine failing loads across 16, 33 and 50 ms share the same
+expected comparison record. The other two saves passed all six loads.
+Keep the strict comparison. It stops at the first difference, so the
+extent of the discrepancy remains unknown. The [save review](../DEV460_ZONE_AND_RANK_RETRY.md)
+leaves the retail comparison open.
+
 ## Dev459 · Cold reload
 
 The [host profile test](../DEV459_PROFILE_RECOVERY.md) combined an older

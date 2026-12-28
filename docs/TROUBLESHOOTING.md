@@ -6,6 +6,7 @@
 | --- | --- |
 | The title exits before the menu | Verify the VPK digest, shader compiler and [retail layout](INSTALLING.md#filesystem-boundary). |
 | Missing text, audio or movies | Check the two fonts beside Data, both INI files inside Data and the full Movies folder. |
+| The score screen says the mission rank was not saved | On [internal dev460](../reports/DEV460_ZONE_AND_RANK_RETRY.md), choose Yes to retry. No returns to the score without saving the new result. If the problem persists, back up the full user folder before investigating storage or restarting. |
 | Progress or settings are missing after an interrupted update | Close the game and back up the entire `user/config` directory, including `.previous` files. Keep both copies if the primary file looks damaged. [Dev459 recovery behaviour](../reports/DEV459_PROFILE_RECOVERY.md) |
 | Load Game reports an unsupported filename | Keep the original backup. On dev458 use a nonempty basename ending in .sav with at most 90 bytes including the extension. Avoid two consecutive dots and colons. [Details](../reports/DEV458_SAVE_IDENTITY.md) |
 | A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |

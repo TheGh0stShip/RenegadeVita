@@ -1,5 +1,12 @@
 # M01 readiness
 
+## Dev460 fresh profiles · December 28, 2026
+
+All four [new campaigns](../DEV460_ZONE_AND_RANK_RETRY.md) earned M13 rank 4 and entered M02 with
+both ranks intact. At fixed intervals of 16, 33 and 50 ms, M01 earned
+3, 3 and 2 stars after 6, 3 and 8 retries. The variable run earned
+2 stars after 10 retries. No profile completed M02.
+
 ## Dev459 fresh profiles · December 28, 2026
 
 All four [new host campaigns](../DEV459_PROFILE_RECOVERY.md) earned

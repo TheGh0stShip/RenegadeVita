@@ -2,7 +2,14 @@
 
 ## December 28, 2026
 
-[Dev459](DEV459_PROFILE_RECOVERY.md) is the latest internal player build.
+[Dev460](DEV460_ZONE_AND_RANK_RETRY.md) is the latest internal player build.
+PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four new host profiles reached M02 without assistance. All stopped there.
+
+[Dev460 results](DEV460_ZONE_AND_RANK_RETRY.md) separate the saved starts from the fresh campaigns.
+
+### Previous results
+
+[Dev459](DEV459_PROFILE_RECOVERY.md) protected interrupted profiles.
 PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Four new unassisted host runs reached M02. None finished it.
 
 [Dev458](DEV458_SAVE_IDENTITY.md) loaded M07 from slot 03 after the player died in M03 from slot 02 on PSTV.

@@ -68,7 +68,10 @@ public:
 //	StartSPGameDialogClass
 //
 ////////////////////////////////////////////////////////////////
-class ScoreScreenDialogClass : public MenuDialogClass
+#include "DlgMessageBox.h"
+#include "wwstring.h"
+
+class ScoreScreenDialogClass : public MenuDialogClass, public Observer<DlgMsgBoxEvent>
 {
 public:
 
@@ -82,10 +85,16 @@ public:
 	void			End_Dialog (void) override;
 	void			On_Command (int ctrl_id, int mesage_id, DWORD param);
 	static void	Set_Forced_Teardown (bool active);
+	void			On_Frame_Update (void) override;
+	void			HandleNotification (DlgMsgBoxEvent &event) override;
 
 private:
 	bool			ScoreScreenActive;
 	static bool	ForcedTeardown;
+	enum RankState { RankSettled, RankFailed, RankPrompt };
+	RankState RankStatus = RankSettled;
+	StringClass RankMap;
+	int RankStars = 0;
 
 	int				Get_Time_To_Finish_Stars( void );
 	int				Get_Level_Of_Play_Stars( void );

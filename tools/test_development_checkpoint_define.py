@@ -15,7 +15,9 @@ DEFINE = 'RENEGADE_VITA_DEVELOPMENT_CHECKPOINT'
 SOURCES = ('.cpp', '.c')
 HEADERS = ('.h', '.hpp', '.inc', '.inl')
 # Path: why the file is right without the define.
-EXCEPTIONS = {}
+EXCEPTIONS = {
+    'staging/combat/scriptzone.cpp': 'The pilot include and observer are exclusive to the interactive host.',
+}
 
 
 def listed_files(cmake):
@@ -84,6 +86,20 @@ class DevelopmentCheckpointDefineTests(unittest.TestCase):
         self.assertEqual(sorted(self.listed - set(self.users)), [], 'no longer asks for the define')
         self.assertEqual(sorted(set(EXCEPTIONS) - set(self.users)), [])
         self.assertEqual(sorted(set(EXCEPTIONS) & self.listed), [])
+
+    def test_zone_observer_is_exclusive_to_the_interactive_host(self):
+        source = (ROOT / 'staging/combat/scriptzone.cpp').read_text()
+        guard = 'RENEGADE_HOST_PILOT_ZONES'
+        self.assertNotIn(guard, (ROOT / 'CMakeLists.txt').read_text())
+        self.assertEqual(self.users['staging/combat/scriptzone.cpp'], {'port/developer/campaign_pilot.h'})
+        blocks = re.findall(r'^#if defined\(' + guard + r'\)\n(.*?)^#endif', source, re.M | re.S)
+        self.assertEqual(len(blocks), 2)
+        self.assertEqual(blocks[0].strip(), '#include "campaign_pilot.h"')
+        self.assertNotIn('#', blocks[1])
+        self.assertIn('Campaign_Pilot_Zone_Entered(', blocks[1])
+        self.assertEqual(source.count('campaign_pilot.h'), 1)
+        self.assertEqual(source.count('Campaign_Pilot_'), 1)
+        self.assertNotIn(DEFINE, source)
 
     def test_the_search_finds_each_kind_of_gap(self):
         texts = {

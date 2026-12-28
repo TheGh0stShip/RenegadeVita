@@ -48,6 +48,11 @@
 #include "cheatmgr.h"
 #include "objectives.h"
 #include "dlgloadspgame.h"
+#include "dialogmgr.h"
+#include "renegade_rank_warning.h"
+#if defined(__vita__)
+#include "a30_vita_runtime.h"
+#endif
 #include "savegame.h"
 
 #define	NUM_MISSIONS	13
@@ -193,7 +198,9 @@ ScoreScreenDialogClass::On_Init_Dialog (void)
 						saves_loaded_stars + secondary_missions_stars) / 4;
 
 	// Update the ranking
-	LoadSPGameMenuClass::Set_Game_Rank( _SSStats_map_name, overall_stars );
+	RankMap = _SSStats_map_name;
+	RankStars = overall_stars;
+	if (!LoadSPGameMenuClass::Set_Game_Rank( _SSStats_map_name, overall_stars )) RankStatus = RankFailed;
 
 	/*
 	** Setup Star Textures
@@ -345,6 +352,36 @@ ScoreScreenDialogClass::On_Destroy (void)
 	MenuDialogClass::On_Destroy ();
 }
 
+void ScoreScreenDialogClass::On_Frame_Update (void)
+{
+	MenuDialogClass::On_Frame_Update();
+	if (RankStatus != RankFailed || ForcedTeardown || !ScoreScreenActive || !Is_Active()) return;
+
+	// Wait for the score to be active. The previous popup notifies its
+	// observer before closing, so never open another inside that callback.
+	RankStatus = RankPrompt;
+	const bool shown = DlgMsgBox::DoDialog(TRANSLATE(IDS_MENU_ERROR),
+		RenegadeRankWarning::Text(TranslateDBClass::Get_Current_Language()),
+		DlgMsgBox::YesNo, this);
+	if (!shown) RankStatus = RankSettled;
+#if defined(__vita__)
+	A30_Vita_Log("A4 rank warning: shown=%d stars=%d\n", int(shown), RankStars);
+#endif
+}
+
+void ScoreScreenDialogClass::HandleNotification (DlgMsgBoxEvent &event)
+{
+	if (RankStatus != RankPrompt || ForcedTeardown || !ScoreScreenActive) return;
+	const bool retry = event.Event() == DlgMsgBoxEvent::Yes;
+	if (!retry && event.Event() != DlgMsgBoxEvent::No && event.Event() != DlgMsgBoxEvent::Quitting) return;
+	RankStatus = RankSettled;
+	if (retry && !LoadSPGameMenuClass::Set_Game_Rank(RankMap, RankStars)) RankStatus = RankFailed;
+#if defined(__vita__)
+	A30_Vita_Log("A4 rank warning: retry=%d saved=%d stars=%d\n",
+		int(retry), int(retry && RankStatus == RankSettled), RankStars);
+#endif
+}
+
 void ScoreScreenDialogClass::End_Dialog (void)
 {
 	// Continue deactivates Menu and flushes registered dialogs. Finish
@@ -368,6 +405,7 @@ ScoreScreenDialogClass::On_Command (int ctrl_id, int mesage_id, DWORD param)
 	{
 		case IDCANCEL:
 		case IDOK:
+			if (RankStatus != RankSettled || !Is_Active()) return;
 			End_Dialog();
 		
 			break;

@@ -40,6 +40,7 @@
 #include "buttonctrl.h"
 #include "editctrl.h"
 #include "renegade_ui_pointer_tokens.h"
+#include "renegade_mission_ranks.h"
 #include "renegade_vita_control_labels.h"
 #include "renegade_vita_help_screen.h"
 #include "renegade_vita_loading_caps.h"
@@ -56,6 +57,7 @@
 #include "stylemgr.h"
 #include "tabctrl.h"
 #include "translatedb.h"
+#include "renegade_rank_warning.h"
 #include "useroptions.h"
 #include "vehicle.h"
 #include "ww3d.h"
@@ -67,6 +69,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace {
 
@@ -1096,6 +1100,54 @@ bool Host_Validate_Dialog_Controls()
 	return Check("valid", valid);
 }
 
+// Use a disposable store and the real registry, score screen and WWUI.
+// Cover both failed and successful retries without advancing the campaign.
+static bool Check_Rank_Prompt()
+{
+	using namespace RenegadeMissionRanks;
+	std::string original, key;
+	{
+		Lock lock;
+		original = State().path;
+		key = State().key;
+	}
+	char temp[] = "/tmp/renegade-rank-dialog-XXXXXX";
+	if (original.empty() || key.empty() || !mkdtemp(temp)) return false;
+	const std::string path = std::string(temp) + "/test.cfg";
+	const std::string scratch = path + ".tmp";
+	bool valid = Configure(path.c_str(), key.c_str()) && Set("TEST", 4) && mkdir(scratch.c_str(), 0700) == 0;
+	for (int attempt = 0; valid && attempt < 2; ++attempt) {
+		START_DIALOG(ScoreScreenDialogClass);
+		DialogBaseClass *score = DialogMgrClass::Get_Active_Dialog();
+		valid = score && score->Get_Dlg_ID() == IDD_SCORE_SCREEN;
+		for (int press = 0; press < (attempt ? 1 : 2); ++press) {
+			const int choice = press == 0 ? IDYES : IDNO;
+			DialogBaseClass *popup = Opened(IDD_MESSAGEBOX_YESNO);
+			DialogControlClass *button = popup ? popup->Get_Dlg_Item(choice) : NULL;
+			const WCHAR *text = popup ? popup->Get_Dlg_Item_Text(IDC_MESSAGE) : NULL;
+			valid = valid && button && button->Is_Enabled() && button->Is_Visible() && text &&
+				Wide(text) == Wide(RenegadeRankWarning::Text(TranslateDBClass::Get_Current_Language())) &&
+				Get_Status().count == 1 && !Get_Status().last_write_ok && Get("TEST") == 4;
+			if (!Check("rank_warning", valid)) break;
+			if (attempt) valid = rmdir(scratch.c_str()) == 0;
+			DialogMgrClass::Set_Focus(button);
+			Press(VK_RETURN);
+			Frames(12U);
+		}
+		valid = valid && DialogMgrClass::Get_Active_Dialog() == score &&
+			Configure(path.c_str(), key.c_str()) && Get("TEST") == 4 &&
+			Get_Status().count == unsigned(1 + attempt);
+		Check(attempt ? "rank_retry_saved" : "rank_declined", valid);
+		ScoreScreenDialogClass::Set_Forced_Teardown(true);
+		DialogMgrClass::Flush_Dialogs();
+		ScoreScreenDialogClass::Set_Forced_Teardown(false);
+	}
+	const bool restored = Configure(original.c_str(), key.c_str());
+	rmdir(scratch.c_str());
+	remove(path.c_str());
+	return rmdir(temp) == 0 && restored && valid;
+}
+
 // The pause screen with its seven tabs and the score screen need a mission.
 bool Host_Validate_Mission_Dialog_Controls()
 {
@@ -1185,6 +1237,7 @@ bool Host_Validate_Mission_Dialog_Controls()
 	} else valid = false;
 
 	ScoreScreenGameModeClass().Save_Stats();
+	valid = Check_Rank_Prompt() && valid;
 	ScoreScreenDialogClass::Set_Forced_Teardown(true);
 	valid = Survey<ScoreScreenDialogClass>("score", IDD_SCORE_SCREEN) && valid;
 	ScoreScreenDialogClass::Set_Forced_Teardown(false);

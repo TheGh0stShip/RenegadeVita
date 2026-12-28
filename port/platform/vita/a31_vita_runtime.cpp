@@ -6677,6 +6677,41 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 }
 
 #if !RENEGADE_VITA_M00_DEMO
+// Only sample the original score and its retry dialog after WWUI updates.
+// A prompt can close and reopen on another failed write without leaving the
+// intermission. Never infer that a button is ready from the dialog ID alone.
+struct RankMenuTrace {
+	int previous_dialog = -1, previous_focus = -1;
+	bool previous_ready = false, previous_message = false;
+	unsigned changes = 0;
+
+	void Sample()
+	{
+		if (changes >= 16) return;
+		DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+		const int id = dialog ? dialog->Get_Dlg_ID() : -1;
+		if (id != IDD_SCORE_SCREEN && id != IDD_MESSAGEBOX_YESNO) {
+			previous_dialog = -1;
+			return;
+		}
+		DialogControlClass *focus = DialogMgrClass::Get_Focus();
+		const bool local = focus && dialog->Get_Dlg_Item(focus->Get_ID()) == focus;
+		const int control = local ? int(focus->Get_ID()) : -1;
+		const bool ready = local && !DialogMgrClass::Get_Capture() && focus->Is_Enabled() && focus->Is_Visible();
+		const WCHAR *text = id == IDD_MESSAGEBOX_YESNO ? dialog->Get_Dlg_Item_Text(IDC_MESSAGE) : NULL;
+		const bool message = text && *text;
+		if (previous_dialog == id && previous_focus == control &&
+			previous_ready == ready && previous_message == message) return;
+		previous_dialog = id;
+		previous_focus = control;
+		previous_ready = ready;
+		previous_message = message;
+		++changes;
+		A30_Vita_Log("A4 score menu: v=1 id=%d focus=%d ready=%d message=%d sample=%u\n",
+			id, control, int(ready), int(message), changes);
+	}
+};
+
 void Queue_Campaign_Handoff_Failure(A31VitaInteractiveResult &result,
 	A31CampaignHandoffFailure failure, const char *phase)
 {
@@ -6716,6 +6751,7 @@ bool Run_Original_Campaign_Intermission(WWAudioClass *audio,
 		unsigned intermission_frames = 0U;
 		unsigned ownerless_frames = 0U;
 		unsigned score_frames = 0U;
+		RankMenuTrace rank_menu;
 		RenegadeVitaMenuPace pace = Begin_Menu_Pace();
 		while (!A4_Frontend_Exit_Requested() &&
 			!A4_Frontend_Get_Trace().tutorial_start_latched &&
@@ -6729,6 +6765,7 @@ bool Run_Original_Campaign_Intermission(WWAudioClass *audio,
 			GameModeManager::Render();
 			if (audio != NULL) audio->On_Frame_Update(0);
 			++intermission_frames;
+			rank_menu.Sample();
 			Record_Campaign_Score(archive, score_frames);
 			Confirm_Campaign_Pilot_Score(intermission_frames);
 			GameModeClass *movie_mode = GameModeManager::Find("Movie");

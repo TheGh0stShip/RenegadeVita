@@ -20,6 +20,15 @@ Record the original death or failure dialog, the new source and actual world
 loaded, objectives, restored control, exit, and the final profile state.
 Check rank persistence separately after a cold launch.
 
+For the [rank retry](../DEV460_ZONE_AND_RANK_RETRY.md), start with a verified disposable profile.
+Induce a temporary write failure after the profile has loaded. Check that
+the original file is intact and that the prompt contains a question with
+an enabled choice. Test Yes after storage is available, a second failure
+and No independently. Require another input to leave the score. Verify
+the earned rank after a fresh launch and restore the original profile.
+Review pictures and audio independently of any log. Record PS Vita and
+PSTV results separately under the single hardware specialist.
+
 For [saved-start scoring](../DEV459_PROFILE_RECOVERY.md), record the
 starting ranks. Use a verified copy in an otherwise empty slot. Confirm
 control and pause before removing only that copy. Read the earned rank

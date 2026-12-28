@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev460 · internal](reports/DEV460_ZONE_AND_RANK_RETRY.md) | If a mission rank fails to save, the score screen offers a retry. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. |
 | [Dev459 · internal](reports/DEV459_PROFILE_RECOVERY.md) | Protects progress when a profile backup cannot be restored. All four new unassisted host campaigns reached M02. None finished it. |
 | [Dev458 · internal](reports/DEV458_SAVE_IDENTITY.md) | Three host runs earned the correct rank with the starting save kept, removed or replaced. See the [eight-hour review and beta plan](reports/DEVELOPMENT_2026-12-28_0708.md). |
 | [Dev457 · internal](reports/DEV457_RESTART.md) | PSTV restarted M03 after player death and showed the first objective in EVA. The test pilot now drops vehicle paths when returning to walking. |

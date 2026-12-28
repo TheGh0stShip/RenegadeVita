@@ -235,7 +235,7 @@ int main() {
         goto = SOURCE[SOURCE.index('if (is("goto")) {'):]
         goto = goto[:goto.index("Go_To(floor")]
         self.assertIn("Star->Get_Position(&body)", goto)
-        self.assertRegex(goto, r"Overlap_Test\(box, body\) == CollisionMath::INSIDE\) return true")
+        self.assertRegex(goto, r"Overlap_Test\(box, body\) == CollisionMath::INSIDE\) \{[^}]*return true;")
         self.assertNotIn("Overlap_Test(box, Position)", goto)
 
     def test_a_won_m11_goes_on_to_the_end_of_the_campaign(self):

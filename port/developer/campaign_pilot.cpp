@@ -177,6 +177,9 @@ public:
 #if defined(RENEGADE_HOST_ABI_TEST)
 	bool Completed[MAX_GOALS] = {};
 	unsigned Stop_After_Goal = 0;
+	void Observe_Zone(int zone, int player, float x, float y, float z);
+	bool Zone_Entered[MAX_GOALS] = {};
+	int Zone_Overlap = -1;
 #endif
 	bool Blocked = false;
 	CampaignPilotPad Pad;
@@ -425,6 +428,27 @@ void Pilot::Log(const char *format, ...)
 	Say("t=%.2f pos=%.1f,%.1f,%.1f %s", Now, Position.X, Position.Y, Position.Z, text);
 	Run_Recorder_Note(text);
 }
+
+#if defined(RENEGADE_HOST_ABI_TEST)
+void Pilot::Observe_Zone(int zone, int player, float x, float y, float z)
+{
+	if (Blocked || zone <= 0 || player <= 0) return;
+	char id[16];
+	snprintf(id, sizeof(id), "%d", zone);
+	// The pilot samples before the engine tick. A geometric arrival can
+	// therefore have closed this goal immediately before Entered dispatches.
+	int index = Zone_Overlap;
+	if (index < 0 || strcmp(Goals[index].target, id)) {
+		if (!Goal_Open || Out_Of_Goals() || strcmp(Goals[Current].verb, "goto") ||
+			strcmp(Goals[Current].target, id)) return;
+		index = Current;
+	}
+	if (Zone_Entered[index]) return;
+	Zone_Entered[index] = true;
+	Say("t=%.2f pos=%.1f,%.1f,%.1f zone_enter goal=%d zone=%d player=%d",
+		TimeManager::Get_Total_Seconds(), x, y, z, index + 1, zone, player);
+}
+#endif
 
 void Pilot::Read_World()
 {
@@ -2244,7 +2268,12 @@ bool Pilot::Work(const Goal &goal)
 		// Some zones are thinner than that, and most report only once.
 		Vector3 body = Position;
 		Star->Get_Position(&body);
-		if (CollisionMath::Overlap_Test(box, body) == CollisionMath::INSIDE) return true;
+		if (CollisionMath::Overlap_Test(box, body) == CollisionMath::INSIDE) {
+#if defined(RENEGADE_HOST_ABI_TEST)
+			Zone_Overlap = Current;
+#endif
+			return true;
+		}
 		Vector3 floor = Zone_Floor(zone, Position.Z);
 		if (Ride) floor += Vector3(Position.X - body.X, Position.Y - body.Y, 0);
 		// If its centre cannot be reached, any other part of the zone will do.
@@ -2716,6 +2745,9 @@ static bool At_Boarding_Point(const Goal &goal, const Goal &next, const Vector3 
 
 void Pilot::Think()
 {
+#if defined(RENEGADE_HOST_ABI_TEST)
+	Zone_Overlap = -1;
+#endif
 	Pad = CampaignPilotPad();
 	Moving = Path_Wait = false;
 	Read_World();
@@ -2801,7 +2833,12 @@ void Pilot::Think()
 				if (Ride) { Press_Action(); break; }
 				Leave_Ride = false;
 			}
+#if defined(RENEGADE_HOST_ABI_TEST)
+			// A verified entry survives the object's normal one-shot removal.
+			const bool done = Zone_Entered[Current] || boarded || Work(goal);
+#else
 			const bool done = boarded || Work(goal);
+#endif
 			if (!done && !Skip_Goal) {
 				const bool waits = !strncmp(goal.verb, "until-", 6) || !strcmp(goal.verb, "wait");
 				const bool no_progress = !waits && Moving && !Fighting && Now - Best_Gap_Time > 40;
@@ -2983,6 +3020,11 @@ CampaignPilotState Campaign_Pilot_Frame()
 void Campaign_Pilot_Stop_After_Goal(unsigned number)
 {
 	if (g_pilot) g_pilot->Stop_After_Goal = number;
+}
+
+void Campaign_Pilot_Zone_Entered(int zone, int player, float x, float y, float z)
+{
+	if (g_pilot) g_pilot->Observe_Zone(zone, player, x, y, z);
 }
 
 bool Campaign_Pilot_Completed_Goal(unsigned number)

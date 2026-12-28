@@ -55,6 +55,9 @@
 #include "lineseg.h"
 #include "timemgr.h"
 #include "ww3d.h"
+#if defined(RENEGADE_HOST_PILOT_ZONES)
+#include "campaign_pilot.h"
+#endif
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
 #include "a30_vita_runtime.h"
 #endif
@@ -521,6 +524,14 @@ bool	ScriptZoneGameObj::Update_Sweep_Sample( const SmartGameObj * obj )
 */
 void		ScriptZoneGameObj::Entered( SmartGameObj * obj )
 {
+#if defined(RENEGADE_HOST_PILOT_ZONES)
+	// A one-shot observer can remove this zone before the next pad sample.
+	if ( obj && obj == CombatManager::Get_The_Star() ) {
+		Vector3 pos;
+		obj->Get_Position( &pos );
+		Campaign_Pilot_Zone_Entered( Get_ID(), obj->Get_ID(), pos.X, pos.Y, pos.Z );
+	}
+#endif
 	const GameObjObserverList & observer_list = Get_Observers();
 	for( int index = 0; index < observer_list.Count(); index++ ) {
 		observer_list[ index ]->Entered( this, obj );

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5067b4a1b9c22e6d0a0a5d12f53702512514f1d4806a617cf0dc8ed0ee71d34d",
-  "patch_count": 835,
+  "stage_script_sha256": "468078c90657ed5debddc4c00586cea300f3fa7715610bee444dd04da070b4e8",
+  "patch_count": 837,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3050,6 +3050,11 @@
       "sha256": "86db0e212e93def155f5637d9c3a305950fb795e5b90e4c94d70ba5418a3c813"
     },
     {
+      "path": "port/patches/combat-a47-pilot-zone-entry.patch",
+      "stage_directory": "",
+      "sha256": "2c7ee99539e2bea15f2ed117e593eb007946adaad2ecce95631daeb86cd1a72b"
+    },
+    {
       "path": "port/patches/scripts-a38-m09-keycard-zone-distance-recheck.patch",
       "stage_directory": "scripts",
       "sha256": "830d2aa7af952d0594a1c8debb21d808d8baecbd2fe8cabc2a5e5d7e4303b06e"
@@ -4160,6 +4165,11 @@
       "sha256": "7ed4ed7bb4559d1d1ab0f5546a0cd6f57ffb681f2b4151cb23f966ec837446ad"
     },
     {
+      "path": "port/patches/commando-a45-rank-save-warning.patch",
+      "stage_directory": "",
+      "sha256": "3753f1b756084f5771d3df1b4ede5f6904203f8924754480ba8b028e0343b437"
+    },
+    {
       "path": "port/patches/commando-a45-player-save-state.patch",
       "stage_directory": "",
       "sha256": "2b22c80c9c51efec9f52f66356af3a29dbfa5adbbf8850fa535948f2c8cc75cf"
@@ -4180,5 +4190,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "f77eaab03c808d4e729385ec8516639b7ee985bd5936831c1ed6d95298de87f8"
+  "registry_sha256": "79b3899d2aad0f72f2b8d2635825df14d72339dd5c33b75e354c3d70aff9bd7c"
 }

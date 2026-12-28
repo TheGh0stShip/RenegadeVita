@@ -2,6 +2,20 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check a failed rank write
+
+In a disposable profile, use the [dev460 test](../reports/DEV460_ZONE_AND_RANK_RETRY.md) to block creation
+of the temporary rank file after a successful profile load. Compare the
+stored bytes before and after the failure. Exercise a failed retry, No
+and a successful retry separately. The score must stay open until a
+separate Continue. Check the saved mission and best rank in a new process.
+Keep the startup case separate. A profile that never loaded remains
+protected against writes until it is reopened.
+
+For M02, keep the mission start and retry number with each log. Compare
+the real player entries at 405116 and 405117 in the same attempt with
+`tools/check_m02_approach.py`. Do not infer entry from an absent zone.
+
 ## Verify profile recovery
 
 [Dev459](../reports/DEV459_PROFILE_RECOVERY.md) distinguishes a new

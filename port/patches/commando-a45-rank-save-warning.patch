@@ -1,0 +1,134 @@
+--- a/commando/dlgloadspgame.h
++++ b/commando/dlgloadspgame.h
+@@ -81,5 +81,5 @@
+ 	//	Static methods
+ 	////////////////////////////////////////////////////////////////
+-	static	void	Set_Game_Rank(const char * filename, int rank);
++	static	bool	Set_Game_Rank(const char * filename, int rank);
+ 
+ 	//
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -46,4 +46,5 @@
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_file_factory.h"
++#include "renegade_mission_ranks.h"
+ #endif
+ #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+@@ -353,5 +354,5 @@
+ //
+ ////////////////////////////////////////////////////////////////
+-void	
++bool
+ LoadSPGameMenuClass::Set_Game_Rank
+ (
+@@ -361,5 +362,6 @@
+ {
+ #if defined(RENEGADE_VITA_PORT)
+-	if (rank < 1 || rank > 5) return;
++	if (rank < 1 || rank > 5 || !filename || !*filename ||
++		!RenegadeMissionRanks::Matches_Key(APPLICATION_SUB_KEY_NAME_MISSION_RANKS)) return false;
+ #endif
+ 	// Strip extention
+@@ -381,7 +383,13 @@
+ 		}
+ 		registry->Set_Int( name, rank );
+-
+ 	}
+ 	delete registry;
++#if defined(RENEGADE_VITA_PORT)
++	// The registry setter returns void. The rank store publishes a value
++	// only after the file replacement commits, including on a retry.
++	return RenegadeMissionRanks::Get_Status().ready && RenegadeMissionRanks::Get(name, 0) == rank;
++#else
++	return true;
++#endif
+ }
+ 
+--- a/commando/scorescreen.h
++++ b/commando/scorescreen.h
+@@ -69,5 +69,8 @@
+ //
+ ////////////////////////////////////////////////////////////////
+-class ScoreScreenDialogClass : public MenuDialogClass
++#include "DlgMessageBox.h"
++#include "wwstring.h"
++
++class ScoreScreenDialogClass : public MenuDialogClass, public Observer<DlgMsgBoxEvent>
+ {
+ public:
+@@ -83,8 +86,14 @@
+ 	void			On_Command (int ctrl_id, int mesage_id, DWORD param);
+ 	static void	Set_Forced_Teardown (bool active);
++	void			On_Frame_Update (void) override;
++	void			HandleNotification (DlgMsgBoxEvent &event) override;
+ 
+ private:
+ 	bool			ScoreScreenActive;
+ 	static bool	ForcedTeardown;
++	enum RankState { RankSettled, RankFailed, RankPrompt };
++	RankState RankStatus = RankSettled;
++	StringClass RankMap;
++	int RankStars = 0;
+ 
+ 	int				Get_Time_To_Finish_Stars( void );
+--- a/commando/scorescreen.cpp
++++ b/commando/scorescreen.cpp
+@@ -49,4 +49,9 @@
+ #include "objectives.h"
+ #include "dlgloadspgame.h"
++#include "dialogmgr.h"
++#include "renegade_rank_warning.h"
++#if defined(__vita__)
++#include "a30_vita_runtime.h"
++#endif
+ #include "savegame.h"
+ 
+@@ -194,5 +199,7 @@
+ 
+ 	// Update the ranking
+-	LoadSPGameMenuClass::Set_Game_Rank( _SSStats_map_name, overall_stars );
++	RankMap = _SSStats_map_name;
++	RankStars = overall_stars;
++	if (!LoadSPGameMenuClass::Set_Game_Rank( _SSStats_map_name, overall_stars )) RankStatus = RankFailed;
+ 
+ 	/*
+@@ -346,4 +353,34 @@
+ }
+ 
++void ScoreScreenDialogClass::On_Frame_Update (void)
++{
++	MenuDialogClass::On_Frame_Update();
++	if (RankStatus != RankFailed || ForcedTeardown || !ScoreScreenActive || !Is_Active()) return;
++
++	// Wait for the score to be active. The previous popup notifies its
++	// observer before closing, so never open another inside that callback.
++	RankStatus = RankPrompt;
++	const bool shown = DlgMsgBox::DoDialog(TRANSLATE(IDS_MENU_ERROR),
++		RenegadeRankWarning::Text(TranslateDBClass::Get_Current_Language()),
++		DlgMsgBox::YesNo, this);
++	if (!shown) RankStatus = RankSettled;
++#if defined(__vita__)
++	A30_Vita_Log("A4 rank warning: shown=%d stars=%d\n", int(shown), RankStars);
++#endif
++}
++
++void ScoreScreenDialogClass::HandleNotification (DlgMsgBoxEvent &event)
++{
++	if (RankStatus != RankPrompt || ForcedTeardown || !ScoreScreenActive) return;
++	const bool retry = event.Event() == DlgMsgBoxEvent::Yes;
++	if (!retry && event.Event() != DlgMsgBoxEvent::No && event.Event() != DlgMsgBoxEvent::Quitting) return;
++	RankStatus = RankSettled;
++	if (retry && !LoadSPGameMenuClass::Set_Game_Rank(RankMap, RankStars)) RankStatus = RankFailed;
++#if defined(__vita__)
++	A30_Vita_Log("A4 rank warning: retry=%d saved=%d stars=%d\n",
++		int(retry), int(retry && RankStatus == RankSettled), RankStars);
++#endif
++}
++
+ void ScoreScreenDialogClass::End_Dialog (void)
+ {
+@@ -370,2 +407,3 @@
+ 		case IDOK:
++			if (RankStatus != RankSettled || !Is_Active()) return;
+ 			End_Dialog();

@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev460](DEV460_ZONE_AND_RANK_RETRY.md) · PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Seven checkpoint runs and one separate continuation proved both M02 entry events. | Check prompt legibility on both devices, handheld persistence and recovery when the initial profile load fails. |
 | [Dev459](DEV459_PROFILE_RECOVERY.md) · PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. The host protected all three profile stores during failed recovery. | Verify hardware storage failures, the player warning and handheld persistence. |
 | [Dev458](DEV458_SAVE_IDENTITY.md) · PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Three host repeats kept the earned M02 rank. | Verify the changed-slot rank after a cold restart on both devices. |
 | [Dev457](DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. The pilot discarded stale vehicle paths on all nine host repeats. | Verify recovery on handheld and compare M03 inventory with retail. |

@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev460](../DEV460_ZONE_AND_RANK_RETRY.md) · PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Eight saved-start runs confirmed both M02 zones. | Establish the objective 203 event on fresh profiles, compare the M03 reload with retail and verify handheld recovery. |
 | [Dev459](../DEV459_PROFILE_RECOVERY.md) · PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. The assisted host campaign saved all 12 ranks. | None of four fresh unassisted profiles completed M02. Check objective 203, handheld saves and physical storage failures. |
 | [Dev458](../DEV458_SAVE_IDENTITY.md) · PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. All three private host profiles earned the correct M02 rank. | Repeat on handheld and verify the M03 inventory against retail. |
 | [Dev457](../DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. Four fresh profiles reached M02. The host verified a saved progression through objective 203 with both prior ranks. | Two reached 405117. None finished M02. Complete the campaign and verify handheld recovery. |

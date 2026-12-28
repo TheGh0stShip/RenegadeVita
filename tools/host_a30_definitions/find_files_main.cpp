@@ -7,6 +7,9 @@
 #include <unistd.h>
 #include <initializer_list>
 
+// The standalone directory probe has no quicksave worker or WWLib.
+bool Renegade_File_Factory_Is_Pending_Save_Slot(const char *) { return false; }
+
 namespace {
 
 void Check(bool condition, const char *name, unsigned &checks, unsigned &failures)

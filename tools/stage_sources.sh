@@ -2807,6 +2807,12 @@ test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"cea1eb9348432abffb27d4c7ab09da7f1559ad22cd46c3687555383fb0b60bac"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-pending-save-selection.patch"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"bd752fe0b81f0bcd9c3e277026678d191d0c7be691085640ff2870fe35486829"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"e6447f6ce6dca512460e9339296043fa915bb2a7cec177904a523ef91744d741"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-safe-save-menu.patch"
 test "$(sha256sum "$rv_stage/combat/unitcoordinationzonemgr.cpp" | cut -d' ' -f1)" = \
 	"725c68946fb0e3f7d33a42cf89b4946457245eb3be92d1ea3b5492174985b47e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

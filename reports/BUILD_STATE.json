@@ -1,4 +1,155 @@
 {
+  "dev451_20261228": {
+    "candidate": "A3.5-dev451",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "import_matches": 890,
+      "import_code_build_and_tool_matches": 648,
+      "base_commit": "6db4164616ff69d82768103f87bc04515e731652",
+      "base_present": 891,
+      "base_matches": 822,
+      "base_code_build_and_tool_matches": 596,
+      "base_route_matches": 9,
+      "default_routes_changed": 0
+    },
+    "package": {
+      "vpk_sha256": "b652ca334199ea88530b24c0775d38b85838a913d47f2ae8d1a10df9fcfaea41",
+      "elf_sha256": "c61640e8f923d1d77ad90064eaea0ebe6c17e6be1ad3165d1ddc247e0b28cc90",
+      "self_sha256": "f7932c9ab53448cb5667e11b1f0fe573564ebb708957c85c09df7e7382865eb6",
+      "host_sha256": "64acb166ad604c2a6a9ab24a2ff974e748ad621040c84b7f10685f0d311dd4f3",
+      "vita3k": "Installed and matched. No launch.",
+      "development_checkpoints": false,
+      "demo": false,
+      "retail_assets": false,
+      "entries": 7,
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 829,
+      "ordered_patch_digest": "4ea1b398f30fef654559b83279abdeb493f3088f815c2927a140b64a3ea59680",
+      "factories": 1637,
+      "owner_initializers": 38,
+      "integrated_host_log_reused": "dev318",
+      "current_test_groups": [
+        583,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 281,
+      "storage": 26,
+      "menu_and_lifecycle": 62,
+      "finder": 22,
+      "pure_modules": 190,
+      "pure_cases": 1432
+    },
+    "m02_dev450": {
+      "source": "Unassisted host continuation from dev448 PSTV pending 203. Fresh process then PSTV Load Game.",
+      "host_start_sha256": "0f333c9d70972a651e8b85deeca90b3ba15220e4879d0606d56021924bdb8773",
+      "observed_400270_step_ms": [
+        16,
+        33,
+        50
+      ],
+      "observer_trace_reload_frames": 120,
+      "scientist_entry_sha256": "28a95a0214f491ff6e840edabcf0aaa2752cdd52106fe84a1a0a47e4e01fc7b8",
+      "scientist_entry_host_reload_frames": 1100,
+      "pstv_save_sha256": "238560e6601a17f153c61eaa7a12dda2a78f20dd5c781ae6d7e8e15752c0aef2",
+      "pstv_log_sha256": "7167b04cde2c550bdedc586dc865bf02fb98cb4e7e64377df69e78474159834f",
+      "pstv_receipt_sha256": "160ec732cbd3a45fa7374c2f4a1e04c20b79878846990a35d3af1ab25a586d72",
+      "control_return": 1693,
+      "objective_added": 1730,
+      "objectives": "201 accomplished, 205 newly pending, 203 stayed accomplished. Other rows unchanged.",
+      "keys": [
+        64,
+        66
+      ],
+      "frames": 2665,
+      "clean_exit": true
+    },
+    "m02_to_m03_host": {
+      "assisted": false,
+      "starting_save": "dev450 native after scientist",
+      "won_m02_ms": [
+        16,
+        33
+      ],
+      "m02_death_ms": [
+        50
+      ],
+      "rank": [
+        2,
+        2
+      ],
+      "m03_1002_accomplished_ms": [
+        16,
+        33
+      ],
+      "m03_death_at_goal": [
+        20,
+        20
+      ],
+      "handoff_logs_sha256": [
+        "d237a3e39e256c5a70fe8208bcfb375449d76462e65e5fb30b145e4e9b952621",
+        "259c1ca034ff33a69b431ba2ade85a727823a25e72d1d8a3a3014ba0d840d5ec"
+      ]
+    },
+    "m03_village_host": {
+      "beach_start_sha256": "dea27b1e571a8d67df8f757b2846f0d3cd12eb016a4a2b0458fc11688f015b46",
+      "village_cold_pass_ms": [
+        16,
+        33
+      ],
+      "beach_death_goal_50ms": 11,
+      "village_replay_death_goal_16ms": 1,
+      "village_33ms_sha256": "97b91db89154b53d33ea7f0857c9c81933d811396cf5c4f4c5717e394be44322",
+      "after_1002_sha256": "dde1dd5aefcdbd3022d1a503fe53561cb3b61fc01d7e40bbf16c1e04c1d65951",
+      "strict_cold_after_1002": false,
+      "comparison": "One of 21 inventory values changed as in the upstream legacy conversion. All three objective rows and 500 observer entries matched.",
+      "ordinary_load_continued_and_strict_resave_pass_ms": [
+        16,
+        33
+      ],
+      "ordinary_load_death_ms": [
+        50
+      ],
+      "independent_next_marker_sha256": "1ecfffbb2b426d0d661b2348d3af8af51e360c29760ff3091b8df4bfef5bd0e0",
+      "next_marker_reload_frames": 360
+    },
+    "pstv_manual": {
+      "input_sha256": "238560e6601a17f153c61eaa7a12dda2a78f20dd5c781ae6d7e8e15752c0aef2",
+      "log_sha256": "784016bbecb66672d50cf672f4f1735aacbede829c811d4103badf91a5d90010",
+      "manual_sha256": "19f8f9215c6fd77adcc9718bcd06a86e1e58534acfe073911a003f4ca781b912",
+      "row": 0,
+      "rows": 4,
+      "time_token_present": false,
+      "filename_token_present": false,
+      "focused_enabled_save": 1316,
+      "bytes": 814004,
+      "elapsed_us": 228374,
+      "objectives_preserved": 23,
+      "key_ring": 66,
+      "host_resave_reloaded_ms": [
+        16,
+        33,
+        50
+      ],
+      "host_reload_frames": 600,
+      "host_observers": 479,
+      "cold_log_sha256": "ac8f0b8ca9b10e8d9fc590f48addaee1531ef88a38150c2133daa2151a735b63",
+      "cold_control_frame": 0,
+      "clean_exit_both": true,
+      "receipt_sha256": "6d8d372e0139db1c159b04b59cb723970339aeaa370af3c9797ed2e8b937fab3",
+      "creation_frames": 214,
+      "cold_frames": 208
+    },
+    "archive_dev450_sha256": "bf36ce52c0126578e7eb44aefc4e8e30bbaa1759024d48345f4c8c77d3909999",
+    "open": [
+      "Directory-style spelling passed directly to the delete helper can evade the pending check. Neither original menu passes these names.",
+      "Full unassisted campaign, M03 legacy comparison on hardware, handheld saves, storage failures, visual and audio acceptance, performance and lifecycle."
+    ]
+  },
   "dev450_20261228": {
     "candidate": "A3.5-dev450",
     "status": "Internal alpha. The public VPK and prerelease are unchanged.",

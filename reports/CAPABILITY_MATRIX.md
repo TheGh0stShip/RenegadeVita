@@ -4,6 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev451 save menu](DEV451_SAVE_MENU.md) guards slow writes and reserves unreadable names. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
+| [Dev450 M02](campaign/M02_READINESS.md) completed the scientist sequence on PSTV from a checkpoint. Two host continuations reached [M03 goal 20](campaign/M03_READINESS.md). | Check the exact inventory comparison after 1002 and run the full approach from spawn. |
 | [Dev450 recovery](DEV450_SAVE_RECOVERY.md) passed across all 12 maps on the host. PSTV restored a missing M03 save at startup and loaded it through the original menu. | Check real storage failures, slow media and handheld recovery. |
 | [Dev450 host](campaign/CLAUDE_INTEGRATION_REVIEW.md) recorded 12 assisted wins and 11 inventory handoffs. All three archived complete runs passed the stronger checks as assisted. | Complete an unassisted campaign on hardware. Fresh profiles stopped in M01 or M02. |
 | [Dev449 M03 reload](campaign/M03_READINESS.md) carried 1000 and 1001 through a new PSTV process and into the other quicksave. | Compare later counters and timers with continued play. |

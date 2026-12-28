@@ -10,10 +10,12 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev450 restores missing slots after an interrupted save replacement. All 12 campaign maps passed an early save and cold-reload check on the host. Fresh unassisted campaigns still stop in M01 or M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev451 protects active quicksaves from deletion and checks for occupied names before choosing Empty Slot. Fresh unassisted host campaigns still stop in M01 or M02. Separate runs from a late checkpoint reached [M03 goal 20](../reports/campaign/M03_READINESS.md). See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev451 · internal](../reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
+| [Dev450 · M02](../reports/campaign/M02_READINESS.md) | PSTV restored control after the scientist sequence and saved both keys, 201 complete and 205 pending. | Started from a host checkpoint. No visual or audible verification. |
 | [Dev450 · internal](../reports/DEV450_SAVE_RECOVERY.md) | PSTV restored a missing M03 save at startup and loaded it through the original menu. | Simulated file state. Power loss, full storage and handheld recovery remain open. |
 | [Dev449 · M03](../reports/campaign/M03_READINESS.md) | PSTV restored both opening objectives on a cold launch and saved them again in B without changing A. | No full M03 run or visual verification. |
 | [Dev449 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded an older host save, wrote A and loaded it on a fresh launch. Both A and B loaded back on the host. | First save took 1.232 seconds. Check visible delay and handheld recovery. |

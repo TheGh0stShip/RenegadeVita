@@ -101,6 +101,19 @@ def verify(before, after, pending_copies=(), completed_copies=()):
                 raise ValueError(f"Player, key ring or objectives differ in {stage} copy")
 
 
+def verify_scientist(before, after):
+    """Compare the two saves immediately around the scientist sequence."""
+    if (before.objectives.get(201) != (1, 0) or before.objectives.get(203) != (1, 1)
+            or 205 in before.objectives or not before.keys & DAM_KEY or before.keys & (1 << 1)):
+        raise ValueError("Expected primary 201 pending, 203 accomplished, key 6, no key 1 and no 205")
+    # Mission02.cpp restores control and sends (201, 1) and (205, 0).
+    expected = {**before.objectives, 201: (1, 1), 205: (1, 0)}
+    # The delayed Level_01_Keycard grant and the rooftop pickup can both
+    # supply key 1. The two files alone cannot distinguish these paths.
+    if after != Progress(before.player, before.keys | (1 << 1), expected):
+        raise ValueError("Expected 201 accomplished, 205 added pending and key 1 acquired")
+
+
 def verify_handoff(log, ranks):
     """Verify the 27-goal dam continuation only through the first M03 marker."""
     lines = log.splitlines()
@@ -176,6 +189,8 @@ def main():
     parser.add_argument("after", type=Path)
     parser.add_argument("--pending-copy", type=Path, action="append", default=[])
     parser.add_argument("--completed-copy", type=Path, action="append", default=[])
+    parser.add_argument("--scientist", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
+                        help="also compare two later M02 saves bracketing the scientist sequence")
     parser.add_argument("--handoff-log", type=Path,
                         help="M02 --missions 2 run.log from the pending save or one of its verified copies")
     args = parser.parse_args()
@@ -186,6 +201,13 @@ def main():
     try:
         before, after = load(args.before), load(args.after)
         verify(before, after, map(load, args.pending_copy), map(load, args.completed_copy))
+        if args.scientist:
+            entry, exit_save = map(load, args.scientist)
+            if entry.player != after.player or entry.keys != after.keys:
+                raise ValueError("Scientist checkpoint differs from the dam player or keys")
+            verify_scientist(entry, exit_save)
+            print(f"PASS M02 scientist save pair, {len(entry.objectives)} to {len(exit_save.objectives)} "
+                  "objectives, 201 accomplished, 205 pending, key 1 acquired and key 6 retained")
         if args.handoff_log:
             user = args.handoff_log.parent / "user"
             seed = saves.read_regular(user / "save/pilotstart.sav")[0]

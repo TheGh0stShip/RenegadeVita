@@ -1,11 +1,15 @@
 #include "renegade_find_files.h"
 
+#include <algorithm>
 #include <dirent.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include <vector>
 #if defined(__vita__)
 #include "a30_vita_runtime.h"
 #include <atomic>
@@ -16,6 +20,9 @@
 #else
 #include <sys/statvfs.h>
 #endif
+
+// Query the writer without pulling WWLib into the directory-only boundary.
+bool Renegade_File_Factory_Is_Pending_Save_Slot(const char *name);
 
 namespace {
 
@@ -159,12 +166,62 @@ bool Renegade_Get_User_Free_Space(uint64_t &bytes)
 	return true;
 }
 
+int Renegade_First_Free_Manual_Save_Slot()
+{
+	// An unreadable save still occupies its name. Reserve interrupted writes
+	// too, even when neither companion is visible in the original *.sav list.
+	const auto folder = Renegade_Resolve_Path(Roots, "save", RENEGADE_PATH_READ);
+	struct stat status;
+	if (!folder.success || !folder.writable_namespace || !folder.existing_case_matched ||
+		lstat(folder.physical, &status) != 0 || !S_ISDIR(status.st_mode)) return 0;
+	DIR *directory = opendir(folder.physical);
+	if (!directory) return 0;
+	std::vector<int> occupied;
+	for (;;) {
+		errno = 0;
+		const dirent *entry = readdir(directory);
+		if (!entry) {
+			const bool complete = errno == 0;
+			if (closedir(directory) != 0 || !complete) return 0;
+			break;
+		}
+		const char *name = entry->d_name;
+		if (strncasecmp(name, "savegame", 8)) continue;
+		char *tail;
+		errno = 0;
+		const long number = strtol(name + 8, &tail, 10);
+		if (errno || number <= 0 || number > INT_MAX ||
+			(strcasecmp(tail, ".sav") && strcasecmp(tail, ".sav.previous") &&
+			 strcasecmp(tail, ".sav.pending"))) continue;
+		char canonical[32];
+		const int length = snprintf(canonical, sizeof(canonical), "savegame%.2ld", number);
+		if (length == tail - name && !strncasecmp(name, canonical, length))
+			occupied.push_back(static_cast<int>(number));
+	}
+	std::sort(occupied.begin(), occupied.end());
+	int slot = 1;
+	for (int number : occupied) {
+		if (number > slot) break;
+		if (number < slot) continue;
+		if (slot == INT_MAX) return 0;
+		++slot;
+	}
+	return slot;
+}
+
 bool Renegade_Delete_User_Save(const char *logical_path)
 {
+	// A confirmation can arrive after the bounded pause-menu wait expired.
+	if (Renegade_File_Factory_Is_Pending_Save_Slot(logical_path)) return false;
 	const RenegadeResolvedPath resolved = Renegade_Resolve_Path(Roots,
 		logical_path, RENEGADE_PATH_READ);
-	if (!resolved.success || !resolved.writable_namespace ||
+	if (!resolved.success || !resolved.writable_namespace || !resolved.existing_case_matched ||
 		strncasecmp(resolved.normalized_logical, "save/", 5) != 0) return false;
+	const char *name = resolved.normalized_logical + 5;
+	const size_t length = strlen(name);
+	struct stat status;
+	if (length <= 4 || strchr(name, '/') || strcasecmp(name + length - 4, ".sav") ||
+		lstat(resolved.physical, &status) != 0 || !S_ISREG(status.st_mode)) return false;
 	if (remove(resolved.physical) != 0) return false;
 	/* Drop stray atomic-replace companions so a deleted slot cannot resurface. */
 	static const char *const suffixes[] = { ".pending", ".previous" };

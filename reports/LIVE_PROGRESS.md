@@ -1,5 +1,22 @@
 # Live engineering progress
 
+## Dev451 save menus and campaign replay · December 28, 2026
+
+PSTV created a manual M02 save through Empty Slot and loaded it
+in a fresh process. The file kept both keys and all 23 objectives.
+
+The host reproduced the two [save menu failures](DEV451_SAVE_MENU.md)
+before the fixes. All 26 focused storage checks passed. The 829
+zero-fuzz patches staged cleanly. The build ran 583 current checks,
+retained the dev318 integrated log and completed 711 ARM steps. All
+18 checksums and the Vita3K executable matched without emulator launch.
+
+PSTV verified the [scientist sequence](campaign/M02_READINESS.md)
+on dev450. Two unassisted host continuations reached [M03 goal 20](campaign/M03_READINESS.md).
+Keep the failed exact inventory check separate from successful normal
+loads. Next compare that save on hardware and repeat the approach
+from a fresh profile.
+
 ## Dev450 save discovery and pilot review · December 28, 2026
 
 PSTV restored a missing M03 save at startup and loaded it through the original menu. All 12 host maps passed the [interrupted-save

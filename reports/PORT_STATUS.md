@@ -1,5 +1,21 @@
 # Renegade Vita port status
 
+## Dev451 internal player build · December 28, 2026
+
+PSTV created a manual M02 save through Empty Slot and loaded it
+in a fresh process. The file kept both keys and all 23 objectives.
+
+[Save Game](DEV451_SAVE_MENU.md) reserves unreadable files and
+recovery copies when picking a free name. Both menus guard pending
+quicksaves. The host reproduced both prior failures before the fix.
+
+Dev450 PSTV completed the [M02 scientist sequence](campaign/M02_READINESS.md)
+from a host checkpoint. Two dev451 host continuations won M02 and
+completed [M03 secondary 1002](campaign/M03_READINESS.md) before
+the player died at goal 20. One later save retained the original
+loader's inventory conversion and failed the exact host comparison.
+The port remains in alpha. Public downloads are unchanged.
+
 ## Dev450 internal player build · December 28, 2026
 
 PSTV restored a missing M03 save at startup and loaded it through the original menu. The [startup recovery check](DEV450_SAVE_RECOVERY.md)

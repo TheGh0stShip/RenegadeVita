@@ -68,6 +68,16 @@ Internal dev450 checks for missing slots before opening the menus. If
 exists, the game restores the earlier file. The normal load checks
 still apply. This change is absent from the dev419 and dev433 downloads.
 
+## Save in progress or no available save location
+
+On internal dev451, wait for a quicksave to finish before loading,
+overwriting or deleting that slot. If Empty Slot cannot select a
+location, leave existing files in place. Close the game, back up
+`user/save/` and `user/config/`, and check that the save directory
+is readable. [The menu](../reports/DEV451_SAVE_MENU.md) also reserves
+names with partial writes or recovery copies. These safeguards are
+absent from dev419 and dev433.
+
 ## Quicksave rotation after a storage error
 
 Back up the entire `ux0:data/renegade/user/` directory before making

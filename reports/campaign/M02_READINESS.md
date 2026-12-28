@@ -1,5 +1,54 @@
 # M02 readiness
 
+## Scientist sequence and return to play · December 28, 2026
+
+The dev450 host started at the dev448 PSTV quicksave with 203 pending.
+At 50 ms the unassisted continuation reached 400193 after 494.1
+simulated seconds. A new process loaded the checkpoint for 1,100 frames.
+Health, shield, inventory and 22 objectives matched. The earlier
+scripted six-objective fixture was not used.
+
+PSTV loaded the same bytes through Load Game on dev450. At frame zero
+control was disabled. It returned at frame 1,693. The objective count
+rose to 23 at frame 1,730. EVA listed 21 visible rows, with pending
+secondary 207 selected. An ordinary quicksave wrote 807,854 bytes
+in 231.255 ms. [The paired save check](../../docs/DEVELOPMENT.md#comparing-m02-saves-across-the-dam-event)
+confirmed 201 accomplished, 205 newly pending and 203 still accomplished.
+Every other objective and the player ID matched. The player retained
+key 6 and acquired key 1. The original script schedules the grant 25
+seconds after entry. The saved key ring alone cannot distinguish that
+grant from the rooftop pickup. No skip or movement input was sent.
+PSTV exited normally after 2,665 gameplay frames. The original two
+saves, three configs and executable matched after cleanup.
+
+| Private evidence | SHA-256 |
+| --- | --- |
+| Host checkpoint verified on PSTV | `28a95a0214f491ff6e840edabcf0aaa2752cdd52106fe84a1a0a47e4e01fc7b8` |
+| Native quicksave after control returned | `238560e6601a17f153c61eaa7a12dda2a78f20dd5c781ae6d7e8e15752c0aef2` |
+| PSTV session log | `7167b04cde2c550bdedc586dc865bf02fb98cb4e7e64377df69e78474159834f` |
+
+The dev451 host loaded the native result with the final nine goals
+of the original route. At 16 and 33 ms it won M02 without assistance
+or retries. At 50 ms the player died at goal 8. Both successful
+cadences also reached M03 in [two-mission tests](M03_READINESS.md).
+This is a sequence of checkpoints. The full approach from spawn,
+picture, sound, subtitles and handheld controls remain open.
+
+### Which entrance fired
+
+Three separate dev450 host replays from the pending dam save stopped
+after marker 401054. Debugger breakpoints watched both first event
+calls in `M02_Objective_Zone::Entered` at lines 1037 and 1065 of the
+staged `Mission02.cpp`. Each replay hit the 400270 branch exactly once,
+before the pilot logged the missing target. None hit 400271. The
+16, 33 and 50 ms checkpoints each passed a 120-frame cold reload.
+
+The earlier five fresh-profile stops on goal 17 all ended at zero
+health before 400269. None timed out. One 16 ms attempt activated
+215 and 216 and completed 215. The four 50 ms attempts reached 214,
+two completed it and none reached 215. This distinguishes several
+stops grouped under a single goal. No trigger change follows from it.
+
 ## Dev450 fresh campaign attempts · December 28, 2026
 
 Two [unassisted profiles](M01_READINESS.md) reached M02 without a

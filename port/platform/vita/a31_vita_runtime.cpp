@@ -3429,6 +3429,43 @@ void Log_Eva_Selection(int requested)
 		label && *label ? 1 : 0, status && *status ? 1 : 0, description && *description ? 1 : 0);
 }
 
+// Record changes after WWUI processes focus and selection. A dialog ID alone
+// cannot tell an empty slot from a request to overwrite a player's save.
+struct ManualSaveTrace {
+	int previous[7] = {};
+	unsigned changes = 0;
+
+	void Sample()
+	{
+		if (changes >= 24) return;
+		DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+		const int id = dialog ? dialog->Get_Dlg_ID() : -1;
+		const bool menu = id == IDD_MENU_EVA_ENCYCLOPEDIA;
+		const bool save = id == IDD_MENU_SAVE_GAME;
+		if (!menu && !save && previous[0] != IDD_MENU_SAVE_GAME &&
+			previous[0] != IDD_MENU_EVA_ENCYCLOPEDIA) return;
+		DialogControlClass *focus = DialogMgrClass::Get_Focus();
+		DialogControlClass *button = menu || save ? dialog->Get_Dlg_Item(
+			menu ? IDC_MENU_SAVE_SP_GAME_BUTTON : IDC_SAVE_GAME_BUTTON) : NULL;
+		DialogControlClass *control = save ? dialog->Get_Dlg_Item(IDC_LOAD_GAME_LIST_CTRL) : NULL;
+		ListCtrlClass *list = control ? control->As_ListCtrlClass() : NULL;
+		const int rows = list ? list->Get_Entry_Count() : -1;
+		const int row = list ? list->Get_Curr_Sel() : -1;
+		const bool valid = row >= 0 && row < rows && list->Get_Column_Count() >= 3;
+		// Log presence only. Never log tokens, filenames or player-entered text.
+		const int current[] = {id, focus ? int(focus->Get_ID()) : -1, rows, row,
+			valid ? int(list->Get_Entry_Data(row, 0) != 0) : -1,
+			valid ? int(list->Get_Entry_Data(row, 2) != 0) : -1,
+			int(button && focus == button && button->Is_Enabled() && button->Is_Visible())};
+		static_assert(sizeof(current) == sizeof(previous), "manual save trace fields");
+		if (!memcmp(previous, current, sizeof(current))) return;
+		memcpy(previous, current, sizeof(current));
+		++changes;
+		A30_Vita_Log("A4 save menu: dialog=%d focus=%d rows=%d row=%d time_token=%d file_token=%d save_focused_enabled=%d\n",
+			current[0], current[1], current[2], current[3], current[4], current[5], current[6]);
+	}
+};
+
 bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	WWAudioClass *audio, bool &pause_observed,
 	bool &resume_observed, bool death_dialog = false)
@@ -3482,6 +3519,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	}
 #endif
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
+	ManualSaveTrace save_trace;
 	while ((multiplayer_menu ? combat_mode->Is_Active() && menu_mode.Is_Active()
 		: combat_mode->Is_Suspended()) && !A4_Frontend_Exit_Requested() &&
 		!A4_Frontend_Get_Trace().reload_requested &&
@@ -3508,6 +3546,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		GameModeManager::Safely_Deactivate();
 		if (!menu_mode.Is_Active()) break;
 		DialogMgrClass::On_Frame_Update();
+		if (!reference_menu && !death_dialog) save_trace.Sample();
 		GameModeManager::Render();
 		if (audio != NULL) audio->On_Frame_Update(0);
 		Wait_For_Menu_Turn(pace);

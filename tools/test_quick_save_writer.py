@@ -17,6 +17,7 @@ HARNESS = r'''
 #include <sys/stat.h>
 #include <unistd.h>
 #include "renegade_file_factory.h"
+#include "renegade_find_files.h"
 #include "wwstring.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
 
@@ -33,6 +34,12 @@ static void Select(const char *name) {
     StringClass save_name(name, true);
 @LOAD_GATE@
     ++accepted;
+}
+static int prompts;
+static void RequestChange(const char *name) {
+    StringClass filename(name, true);
+@CHANGE_GATE@
+    ++prompts;
 }
 
 static std::atomic<bool> hold(false);
@@ -101,6 +108,7 @@ int main()
 	FILE *retail = fopen("retail/data/sound.wav", "wb"); CHECK(retail && fwrite("retail", 1, 6, retail) == 6); fclose(retail);
 	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
 	RenegadeRootedFileFactoryClass files(roots); factory = &files;
+	Renegade_Set_Find_Roots(roots);
 	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report);
 	const char *const A = "data/save/a.sav", *const B = "data/save/b.sav";
 	const int SIZE = 1200000;
@@ -169,12 +177,23 @@ int main()
 	Select("save\\a.sav");
 	Select(A);
 	CHECK(notices == 3 && inspected == 1 && accepted == 1);
+	// Both the initial prompt and the Yes callback recheck the writer.
+	RequestChange("A.SAV");
+	RequestChange("save\\a.sav");
+	RequestChange("b.sav");
+	CHECK(notices == 5 && prompts == 1);
+	CHECK(!Renegade_Delete_User_Save("data\\save\\A.SAV"));
+	CHECK(!Renegade_Delete_User_Save("a.sav"));
+	CHECK(Is_Whole(A, 'p', SIZE) && Exists("user/save/a.sav.pending"));
+	CHECK(Renegade_Delete_User_Save(B) && !Exists("user/save/b.sav"));
 	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
 	hold_inside = false;
 	while ((late = Renegade_File_Factory_Poll_Write()) == RENEGADE_SAVE_WRITE_RUNNING) usleep(1000);
 	CHECK(late == RENEGADE_SAVE_WRITE_DONE && Is_Whole(A, 's', SIZE) && !Exists("user/save/a.sav.pending"));
 	Select("a.sav");
-	CHECK(notices == 3 && inspected == 2 && accepted == 2);
+	CHECK(notices == 5 && inspected == 2 && accepted == 2);
+	RequestChange(A);
+	CHECK(prompts == 2 && Renegade_Delete_User_Save(A) && !Exists("user/save/a.sav"));
 	CHECK(Save(A, 'h', SIZE, false) && Is_Whole(A, 'h', SIZE));
 
 	// The same file object again, at once: its known path does not skip the wait.
@@ -301,7 +320,17 @@ class QuickSaveWriterTests(unittest.TestCase):
             dialog = (STAGE / 'commando/dlgloadspgame.cpp').read_text('latin1')
             start = dialog.index('#if defined(RENEGADE_VITA_PORT)', dialog.index('StringClass save_name(filename->Peek_Buffer(),true);'))
             end = dialog.index('#endif', start) + len('#endif')
-            (work / 'test.cpp').write_text(HARNESS.replace('@LOAD_GATE@', dialog[start:end]))
+            save = (STAGE / 'commando/dlgsavegame.cpp').read_text('latin1')
+            gates = []
+            for text, method in ((dialog, 'Delete_Game'), (save, 'Delete_Game'), (save, 'Save_Game')):
+                function = text.index('::' + method + ' (bool prompt)')
+                slot = text.index('StringClass filename =', function)
+                prompt = text.index('if (prompt)', slot)
+                gate = text.index('#if defined(RENEGADE_VITA_PORT)', slot, prompt)
+                gates.append(text[gate:text.index('#endif', gate, prompt) + len('#endif')])
+            self.assertEqual(gates, [gates[0]] * 3)
+            source = HARNESS.replace('@LOAD_GATE@', dialog[start:end]).replace('@CHANGE_GATE@', gates[0])
+            (work / 'test.cpp').write_text(source)
             wwlib = [str(STAGE / 'wwlib' / name) for name in ('rawfile.cpp', 'bufffile.cpp', 'wwstring.cpp')]
             subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=' + sanitizer, '-g', '-D_UNIX=1', '-pthread',
                             '-DRENEGADE_VITA_PORT=1', '-DNDEBUG=1', '-fno-strict-aliasing', '-fshort-wchar', '-w', *defines,
@@ -309,6 +338,7 @@ class QuickSaveWriterTests(unittest.TestCase):
                             '-I' + str(ROOT / 'port/compatibility/include'), '-I' + str(ROOT / 'port/filesystem'),
                             '-I' + str(STAGE / 'wwlib'), '-I' + str(STAGE / 'wwmath'), '-I' + str(STAGE / 'wwdebug'),
                             str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
+                            str(ROOT / 'port/filesystem/renegade_find_files.cpp'),
                             str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
                             '-Wl,--wrap=fwrite', '-o', str(work / 'test')], check=True)
             done = subprocess.run([*prefix, str(work / 'test')], cwd=work, capture_output=True, text=True, timeout=300)

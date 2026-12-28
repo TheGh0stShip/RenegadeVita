@@ -3,13 +3,14 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-The host reached [M03](campaign/M03_READINESS.md) unassisted from
-a native [M02 dam save](campaign/M02_READINESS.md). Repeat the full
-M02 approach from a fresh campaign and verify the scientist sequence
-on hardware. Five of eight dev450 attempts stopped at goal 17. Record
-which paired entrance the original zone script sees before 400270
-disappears. In M03, goal 15 followed activation of secondary 1002.
-Compare the saved counters and callbacks with uninterrupted play.
+Repeat the full [M02 approach](campaign/M02_READINESS.md) from a
+fresh campaign. Five of eight dev450 attempts ended at zero health
+before 400269. A separate host trace confirmed 400270 at all three
+cadences. PSTV finished the scientist sequence from a checkpoint.
+Two continuations on the host completed secondary 1002 and stopped
+at [M03 goal 20](campaign/M03_READINESS.md). Compare the post-1002
+inventory with retail and a hardware reload. Repeat the complete
+scene and mission transition with normal controls on one player build.
 Extend [save recovery](DEV450_SAVE_RECOVERY.md) to the handheld.
 Check [quicksave feedback](DEV447_QUICKSAVE_ROTATION.md), multi-finger
 input and focus changes on handheld. The controlled PSTV failure

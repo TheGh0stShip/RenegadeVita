@@ -74,6 +74,32 @@ It ignores elapsed times and other world state. It never edits a save.
 For the separate rank and level transition check, see the
 [pilot instructions](../tools/campaign_pilot/README.md#checking-m02-from-a-dam-save).
 
+To check the later scientist sequence, supply the two dam files as
+above, then add a second pair from the same player and run.
+
+```bash
+python3 -B tools/check_m02_dam.py before.sav after.sav \
+  --scientist scientist-entry.sav control-returned.sav
+```
+
+Use a checkpoint with 201 pending, 203 accomplished, no 205 and only
+the keys held at the dam. The later save must have 201 accomplished,
+205 pending and key 1 added. Other keys and objective rows must match.
+Use the runtime log separately to verify control and continuity.
+
+## Checking the save menu
+
+Run these tests after staging. They use temporary save directories.
+
+```bash
+python3 -B -m unittest tools.test_manual_save tools.test_quick_save_writer
+```
+
+The writer test holds a real background write halfway through the
+temporary file. The menu test makes a real save unreadable and forces
+a directory error. See [dev451](../reports/DEV451_SAVE_MENU.md) for
+the device checks and limits.
+
 ## Protecting the newest quicksave
 
 On internal dev447 the original game still alternates A and B after

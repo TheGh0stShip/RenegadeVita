@@ -1,5 +1,65 @@
 # M03 readiness: source and retail-data trace
 
+## Dev451 village checkpoints · December 28, 2026
+
+The two unassisted continuations from the [PSTV scientist save](M02_READINESS.md)
+both recorded M02 rank 2, restored inventory and vitals and reached
+the M03 beach. Both completed secondaries 1001 and 1002 and ended
+with player death at route goal 20 of 45. The 16 ms run completed
+1002 at 1,586.99 seconds on the combined clock. The 33 ms run did so
+at 658.27. Goal 15 is therefore reachable from this starting state.
+
+In a separate test, the host loaded the dev449 native beach quicksave
+B. At 16 and 33 ms it reached village marker 1100006. Both checkpoint
+files held pending primary 1000, accomplished secondary 1001 and
+pending secondary 1002. Both reloaded for 360 frames. The 50 ms
+attempt ended on goal 11. After restarting at the village, the 16 ms
+run ended on its first remaining goal. At 33 ms the pilot observed
+1002 complete at 356.88 seconds. The earlier and later saves contain
+the following original `M03_Objective_Controller` variables.
+
+| Saved field | Village entry | After 1002 |
+| --- | ---: | ---: |
+| First counter, ID 1 | 0 | 2 |
+| Second counter, ID 2 | 0 | 0 |
+| Second boat flag, ID 7 | 0 | 1 |
+| Village flags, ID 12 | 1 | 3 |
+
+**The exact comparison failed after 1002.** The checkpoint at 363.80
+seconds passed the write step. The original reload and three further
+loads of identical bytes at 16, 33 and 50 ms all differed in the first
+inventory record. One field changed from 0 to 12 before the first
+control frame. Vitals, three objectives, 500 observers, 222 objects
+and 280 statics matched in the original comparison. No validation
+rule was relaxed.
+
+A passive debugger read the seven saved and loaded inventory rows at
+the comparison. The saved values matched the independent state file.
+Only one of 21 integers differed at each simulation step. The original
+EA loader at revision `3e00c3a1` already applies this legacy conversion.
+The current port adds a missing-definition guard to the same operation.
+The evidence supports an original compatibility rule. It does not
+establish a Vita-specific corruption bug.
+
+Using the same file through the ordinary campaign load path restored
+1002 as accomplished on all three runs. At 16 and 33 ms the unassisted
+pilot reached 1100001 after 30.34 and 36.93 seconds respectively.
+Each new save then passed a strict 360-frame cold reload. At 50 ms
+the player died before reaching the marker. Keep the earlier exact
+comparison failure with these results.
+
+Repeating from the same village save to the next marker, 1100001,
+produced a different checkpoint at 402.90 seconds. It restored all
+three objectives, the inventory and 455 observers for 360 frames.
+Check the same saves on hardware and compare with retail before
+changing either the original loader or the acceptance check.
+
+| Private 33 ms save | SHA-256 |
+| --- | --- |
+| Village | `97b91db89154b53d33ea7f0857c9c81933d811396cf5c4f4c5717e394be44322` |
+| Failing checkpoint | `dde1dd5aefcdbd3022d1a503fe53561cb3b61fc01d7e40bbf16c1e04c1d65951` |
+| Next marker | `1ecfffbb2b426d0d661b2348d3af8af51e360c29760ff3091b8df4bfef5bd0e0` |
+
 ## Cold restarts on PSTV and host · December 28, 2026
 
 On dev449 PSTV a new process loaded the native file containing only

@@ -748,6 +748,12 @@ LoadSPGameMenuClass::Delete_Game (bool prompt)
 		//		
 		if (list_ctrl->Get_Entry_Data (item_index, 0) != 0U) {
 			StringClass filename = (static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 1)) ))->Peek_Buffer ();
+#if defined(RENEGADE_VITA_PORT)
+			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
+				return;
+			}
+#endif
 
 			// Never delete .MIX files
 			int len = filename.Get_Length ();

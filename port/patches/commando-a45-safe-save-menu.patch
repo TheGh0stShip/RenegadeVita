@@ -1,0 +1,76 @@
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -749,4 +749,10 @@
+ 		if (list_ctrl->Get_Entry_Data (item_index, 0) != 0U) {
+ 			StringClass filename = (static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 1)) ))->Peek_Buffer ();
++#if defined(RENEGADE_VITA_PORT)
++			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
++				return;
++			}
++#endif
+ 
+ 			// Never delete .MIX files
+--- a/commando/dlgsavegame.cpp
++++ b/commando/dlgsavegame.cpp
+@@ -39,4 +39,7 @@
+ #include "renegade_ui_pointer_tokens.h"
+ #include "renegade_find_files.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_file_factory.h"
++#endif
+ #include "listctrl.h"
+ #include "dialogresource.h"
+@@ -328,4 +331,10 @@
+ 			if (saved_filename == NULL) return;
+ 			StringClass filename = saved_filename->Peek_Buffer();
++#if defined(RENEGADE_VITA_PORT)
++			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
++				return;
++			}
++#endif
+ 
+ 			//
+@@ -401,9 +410,9 @@
+ {
+ #if defined(RENEGADE_VITA_PORT)
+-	if (_TheWritingFileFactory == NULL) {
+-		filename = "";
+-		return;
+-	}
+-#endif
++	filename = "";
++	if (_TheWritingFileFactory == NULL) return;
++	const int slot = Renegade_First_Free_Manual_Save_Slot();
++	if (slot > 0) filename.Format ("save\\savegame%.2d.sav", slot);
++#else
+ 	int slot	= 1;
+ 	bool done	= false;
+@@ -421,13 +430,6 @@
+ 			_TheWritingFileFactory->Return_File (file);
+ 		}
+-#if defined(RENEGADE_VITA_PORT)
+-		else {
+-			filename = "";
+-			return;
+-		}
+-#endif
+-	}
+-
+-	return ;
++	}
++#endif
+ }
+ 
+@@ -524,4 +526,10 @@
+ 		if (list_ctrl->Get_Entry_Data (item_index, 0) != NULL) {
+ 			StringClass filename = (static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 2))))->Peek_Buffer ();
++#if defined(RENEGADE_VITA_PORT)
++			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
++				return;
++			}
++#endif
+ 
+ 			if (prompt) {

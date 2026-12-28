@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev451 · December 28, 2026
+
+The [menu tests](DEV451_SAVE_MENU.md) cover simulated directory errors
+and a delayed writer on the host. Verify the save notice,
+slow media, physical storage failure and recovery on handheld.
+
+The [M03 comparison](campaign/M03_READINESS.md) after 1002 still
+fails on one inventory field. The original loader has the same
+conversion. Check retail and hardware behavior before changing it.
+Both runs from the scientist save ended at goal 20. The complete
+fresh campaign, visuals, audio and lifecycle remain open.
+
 ## Dev450 · December 28, 2026
 
 The [recovery test](DEV450_SAVE_RECOVERY.md) starts with the file

@@ -2,7 +2,12 @@
 
 ## December 28, 2026
 
-Dev450 is the latest internal player build. It restores missing slots
+Dev451 is the latest internal player build. It protects occupied
+[save slots](DEV451_SAVE_MENU.md). PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives.
+The [M03 tests](campaign/M03_READINESS.md) reached goal 20 twice
+from a late M02 save. A continuous campaign remains open.
+
+Dev450 restores missing slots
 before Load Game lists them. [All 12 host maps](DEV450_SAVE_RECOVERY.md)
 passed the interrupted replacement test. Fresh unassisted profiles
 stopped in [M01 or M02](campaign/M01_READINESS.md).

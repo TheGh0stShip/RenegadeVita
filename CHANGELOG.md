@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Protected a pending quicksave from deletion in both menus and from overwrite in Save Game. Empty Slot checks the directory before choosing a free name.
+- Verified the [M02 scientist sequence](reports/campaign/M02_READINESS.md) on PSTV from a checkpoint. Two host continuations completed the village objective in M03. A [later save](reports/campaign/M03_READINESS.md) exposed an original inventory conversion during reload.
 - Restored a missing save from its previous copy at startup so Load Game can list the slot after an interrupted replacement. Partial writes stay separate.
 - Tightened [campaign pilot verification](tools/campaign_pilot/README.md). It checks assistance, mission counts, retries, timing and handoffs. Uneven runs now respect their simulated time limit.
 - Verified that [both M03 beach objectives](reports/campaign/M03_READINESS.md) survived a cold PSTV reload and a second native quicksave.

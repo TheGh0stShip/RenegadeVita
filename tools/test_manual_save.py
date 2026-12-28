@@ -87,6 +87,83 @@ int main()
 '''
 
 
+EMPTY = r'''
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <dirent.h>
+#include <sys/stat.h>
+#include "wwstring.h"
+#include "renegade_find_files.h"
+#include "renegade_file_factory.h"
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
+FileFactoryClass *_TheWritingFileFactory;
+struct SaveGameMenuClass { void Get_Unique_Save_Filename(StringClass &); };
+@CHOOSE@
+static bool scan_error;
+extern "C" FILE *__real_fopen(const char *, const char *);
+extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
+{
+	if (strstr(path, "savegame01.sav") && mode[0] == 'r') { errno = EIO; return NULL; }
+	return __real_fopen(path, mode);
+}
+extern "C" dirent *__real_readdir(DIR *);
+extern "C" dirent *__wrap_readdir(DIR *directory)
+{
+	dirent *entry = __real_readdir(directory);
+	if (!entry && scan_error) errno = EIO;
+	return entry;
+}
+static void Occupy(const char *path)
+{
+	FILE *file = fopen(path, "wb");
+	CHECK(file && fputs("player", file) >= 0 && !fclose(file));
+}
+int main()
+{
+	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
+	Renegade_Set_Find_Roots(roots);
+	RenegadeRootedFileFactoryClass factory(roots);
+	SaveGameMenuClass menu;
+	StringClass name("stale");
+	auto expect = [&](const char *path) {
+		menu.Get_Unique_Save_Filename(name);
+		CHECK(!strcmp(name.Peek_Buffer(), path));
+	};
+	CHECK(!mkdir("user", 0700) && !mkdir("user/save", 0700));
+	expect("");
+	_TheWritingFileFactory = &factory;
+	expect("save\\savegame01.sav");
+	Occupy("user/save/savegame01.sav");
+	CHECK(!fopen("user/save/savegame01.sav", "rb") && errno == EIO);
+	expect("save\\savegame02.sav");
+	Occupy("user/save/SAVEGAME02.SAV");
+	Occupy("user/save/savegame02.sav.previous");
+	Occupy("user/save/SaveGame03.Sav.Previous");
+	Occupy("user/save/savegame04.sav.pending");
+	CHECK(!mkdir("user/save/savegame05.sav", 0700));
+	Occupy("user/save/savegame006.sav");
+	Occupy("user/save/savegame06.sav.old");
+	Occupy("user/save/savegame99999999999999999999999999.sav");
+	Occupy("user/save/savegame+6.sav");
+	Occupy("user/save/savegame100.sav");
+	expect("save\\savegame06.sav");
+	scan_error = true;
+	expect("");
+	scan_error = false;
+	for (int i = 6; i < 100; ++i) {
+		char path[64]; snprintf(path, sizeof(path), "user/save/savegame%.2d.sav", i);
+		Occupy(path);
+	}
+	expect("save\\savegame101.sav");
+	CHECK(!rename("user/save", "user/offline"));
+	expect("");
+	puts("PASS");
+}
+'''
+
+
 class ManualSaveTests(unittest.TestCase):
     def run_cpp(self, source, *flags):
         with tempfile.TemporaryDirectory(prefix='renegade-save-') as folder:
@@ -102,14 +179,24 @@ class ManualSaveTests(unittest.TestCase):
         start = DIALOG.index('bool\nSaveGameMenuClass::Check_HD_Space (void)')
         self.run_cpp(SPACE.replace('@CHECK@', DIALOG[start:DIALOG.index('\n}\n', start) + 3]))
 
-    def test_a_failed_write_keeps_the_earlier_save(self):
+    def run_with_factory(self, source, *flags):
         include = [flag for name in ('port/compatibility/include', 'port/filesystem', 'staging/wwlib',
                                      'staging/wwmath', 'staging/wwdebug') for flag in ('-I', str(ROOT / name))]
         sources = [str(STAGE / 'wwlib' / name) for name in ('rawfile.cpp', 'bufffile.cpp', 'wwstring.cpp', 'chunkio.cpp')]
-        self.run_cpp(WRITE, '-D_UNIX=1', '-DNDEBUG=1', '-fno-strict-aliasing',
+        self.run_cpp(source, *flags, '-D_UNIX=1', '-DNDEBUG=1', '-fno-strict-aliasing',
                      '-include', str(ROOT / 'port/compatibility/include/msvc_compat.h'), *include,
                      str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
                      str(ROOT / 'port/filesystem/renegade_paths.cpp'), *sources)
+
+    def test_a_failed_write_keeps_the_earlier_save(self):
+        self.run_with_factory(WRITE)
+
+    def test_empty_slot_requires_a_known_unused_name(self):
+        start = DIALOG.index('void\nSaveGameMenuClass::Get_Unique_Save_Filename (StringClass &filename)')
+        choose = DIALOG[start:DIALOG.index('\n}\n', start) + 3]
+        self.run_with_factory(EMPTY.replace('@CHOOSE@', choose),
+                              str(ROOT / 'port/filesystem/renegade_find_files.cpp'),
+                              '-Wl,--wrap=fopen', '-Wl,--wrap=readdir')
 
     def test_the_player_is_told_when_writing_fails(self):
         save = DIALOG[DIALOG.index('if (Check_HD_Space ()) {'):]

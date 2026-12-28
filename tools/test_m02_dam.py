@@ -32,6 +32,23 @@ def save(status, keys, *, player=31, token=22, extra=b"", ring=None, other=0):
 
 
 class DamSaveTests(unittest.TestCase):
+    def test_scientist_transition_requires_the_exact_player_keys_and_objective_delta(self):
+        start = dam.Progress(31, 64, {201: (1, 0), 203: (1, 1), 207: (2, 0)})
+        end = dam.Progress(31, 66, {201: (1, 1), 203: (1, 1), 205: (1, 0), 207: (2, 0)})
+        dam.verify_scientist(start, end)
+        for changed in [dam.Progress(30, 66, end.objectives), dam.Progress(31, 64, end.objectives),
+                        dam.Progress(31, 66, {**end.objectives, 201: (1, 0)}),
+                        dam.Progress(31, 66, {**end.objectives, 203: (1, 0)}),
+                        dam.Progress(31, 66, {**end.objectives, 205: (2, 0)}),
+                        dam.Progress(31, 66, {**end.objectives, 205: (1, 1)}),
+                        dam.Progress(31, 66, {**end.objectives, 207: (2, 1)})]:
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                dam.verify_scientist(start, changed)
+        for changed in [end, dam.Progress(31, 0, start.objectives),
+                        dam.Progress(31, 64, {**start.objectives, 205: (1, 0)})]:
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                dam.verify_scientist(changed, end)
+
     def test_selects_player_by_reference_and_keeps_other_keys(self):
         before = dam.inspect(save(0, 2))
         after = dam.inspect(save(1, 66))

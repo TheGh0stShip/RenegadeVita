@@ -12,4 +12,6 @@ BOOL Renegade_Find_Next(HANDLE handle, WIN32_FIND_DATA *result);
 BOOL Renegade_Find_Close(HANDLE handle);
 // Available bytes on the user save volume; failure must not mean enough space.
 bool Renegade_Get_User_Free_Space(uint64_t &bytes);
+// Positive slot number after a complete scan, or zero on a directory error.
+int Renegade_First_Free_Manual_Save_Slot();
 bool Renegade_Delete_User_Save(const char *logical_path);

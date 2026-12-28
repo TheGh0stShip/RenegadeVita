@@ -98,6 +98,29 @@ Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
 
+## Dev451 review of assisted and unassisted progress
+
+The second import check reproduced all 648 code, tool and build matches.
+At `6db41646`, all 891 archived paths were present. Of these, 822 were
+byte-identical, including 596 of the 648 and nine of 13 default routes.
+This work keeps the current pilot and routes. The older Load Game
+guard covered selection. The [new menu checks](../DEV451_SAVE_MENU.md)
+also cover overwrite, deletion and choosing an empty slot.
+
+The pilot reported a missing M02 target after leaving a lift. Passive
+breakpoints on the original callbacks confirmed [entrance 400270](M02_READINESS.md)
+in three host runs. The original script had already run by the time the
+pilot checked. A missing target on its own still cannot establish entry.
+
+The dev450 player on PSTV completed the scientist sequence from an
+unassisted host checkpoint. Two dev451 host runs then continued from
+the resulting native save and reached [M03 goal 20](M03_READINESS.md).
+Both ended there. A separate M03 checkpoint after objective 1002
+exposed an original legacy inventory conversion on three independent
+loads. The exact comparison still fails. Ordinary loads continued to
+the next marker at two cadences. Keep these results separate from the
+assisted 12-mission runs below.
+
 ## Dev450 review of the pilot and recovery tests
 
 ### How the runner could overstate progress

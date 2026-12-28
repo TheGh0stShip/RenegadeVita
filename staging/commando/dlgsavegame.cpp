@@ -38,6 +38,9 @@
 #include "dlgsavegame.h"
 #include "renegade_ui_pointer_tokens.h"
 #include "renegade_find_files.h"
+#if defined(RENEGADE_VITA_PORT)
+#include "renegade_file_factory.h"
+#endif
 #include "listctrl.h"
 #include "dialogresource.h"
 #include "gamedata.h"
@@ -327,6 +330,12 @@ SaveGameMenuClass::Save_Game (bool prompt)
 			StringClass *saved_filename = static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 2)));
 			if (saved_filename == NULL) return;
 			StringClass filename = saved_filename->Peek_Buffer();
+#if defined(RENEGADE_VITA_PORT)
+			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
+				return;
+			}
+#endif
 
 			//
 			//	Build a full filename
@@ -400,11 +409,11 @@ void
 SaveGameMenuClass::Get_Unique_Save_Filename (StringClass &filename)
 {
 #if defined(RENEGADE_VITA_PORT)
-	if (_TheWritingFileFactory == NULL) {
-		filename = "";
-		return;
-	}
-#endif
+	filename = "";
+	if (_TheWritingFileFactory == NULL) return;
+	const int slot = Renegade_First_Free_Manual_Save_Slot();
+	if (slot > 0) filename.Format ("save\\savegame%.2d.sav", slot);
+#else
 	int slot	= 1;
 	bool done	= false;
 
@@ -420,15 +429,8 @@ SaveGameMenuClass::Get_Unique_Save_Filename (StringClass &filename)
 			done = !file->Is_Available ();
 			_TheWritingFileFactory->Return_File (file);
 		}
-#if defined(RENEGADE_VITA_PORT)
-		else {
-			filename = "";
-			return;
-		}
-#endif
 	}
-
-	return ;
+#endif
 }
 
 
@@ -523,6 +525,12 @@ SaveGameMenuClass::Delete_Game (bool prompt)
 		//		
 		if (list_ctrl->Get_Entry_Data (item_index, 0) != NULL) {
 			StringClass filename = (static_cast<StringClass *>(Renegade_Ui_Pointer_From_Token(list_ctrl->Get_Entry_Data (item_index, 2))))->Peek_Buffer ();
+#if defined(RENEGADE_VITA_PORT)
+			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
+				return;
+			}
+#endif
 
 			if (prompt) {
 

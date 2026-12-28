@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Cinematic loading · December 28, 2026
+
+[Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91. The earlier wall view after the scientist scene needs comparison on fresh entry. Dev478 remains the internal player build.
+
 ## Adversarial review · December 28, 2026
 
 [Review through dev480](DEV480_ADVERSARIAL_REVIEW.md) · The port owns

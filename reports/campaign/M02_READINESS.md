@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev481 · Animation names and return to the roof
+
+[Dev481](../DEV481_CINEMATIC_LOADING.md) prepared 77 of 91 requested animations on PSTV. The four newly resolved names belong to drops. The scientist scene uses different clips. After control returned, two dev480 captures showed an interior wall before the rooftop and the new objective appeared. The dev481 comparison left the controls idle through the move. Check normal entry before retiming any script.
+
 ## Dev480 · Reflections
 
 [Camera normals](../DEV480_CAMERA_NORMALS.md) now reuse the two transforms within each mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. All 960 frames missed the 30 FPS budget.
@@ -1007,10 +1011,12 @@ The critical path has these single points of failure:
   - `M02_*`, `M00_Disable_Loiter_DAY` (Test_DAY.cpp),
     `M07_Disable_Hibernation` and `MDD_Nod_Soldier` (MissionDemo.cpp) are all
     in Scripts.dsp sources linked by the static registry.
-  - `DLS_Where_Am_I` (`x2k_midtro.txt` slot 1) is not declared anywhere in
-    the EA source. The original `Attach_Script` logs it and ignores the NULL
-    `Create_Script` result. Retail behaves the same way, so this is not a
-    blocker.
+  - `DLS_Where_Am_I` (`x2k_midtro.txt` slot 1) is declared in the original
+    `Code/Scripts/Test_DLS.cpp` at line 1531. The [staged script](../../staging/scripts/Test_DLS.cpp)
+    reports a position at creation and every three seconds. The
+    [host registry](../generated/sweeps/host_script_registry.json) found
+    its factory. The dev480 ARM symbols include the registrant, factory,
+    creation and timer callbacks. This proves availability only.
 - **Level data (`m02.ldd`):** it references 29 script names. All are declared
   in Scripts.dsp owners (Mission02, Mission00/M00_*, M01_Barn_Truck_JDG,
   M03_SAM_Site_Logic), and none falls outside the static registry. The other
@@ -1108,8 +1114,8 @@ were small one-off scans of the same data.
   passes `M02_GDI_Soldier "9"`, which is one of two fields. The missing value
   falls back to `""`, which `atoi` turns into 0, matching the descriptor
   default (`ScriptImpClass::Get_Parameter` bounds-checks the index).
-- `DLS_Where_Am_I` is not declared anywhere and was already noted as identical
-  to retail PC.
+- `DLS_Where_Am_I` is a registered position diagnostic. Its callbacks
+  do not grant control, relocate the player or advance an objective.
 
 ### 2. Custom events, timers and Find_Object IDs
 

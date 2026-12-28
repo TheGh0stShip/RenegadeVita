@@ -10,6 +10,8 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+[Dev481](../reports/DEV481_CINEMATIC_LOADING.md) resolved four more cinematic animation requests in M02 on PSTV. A checkpoint test showed the player facing a wall before the move to the roof. Fresh entry, the two supply drops and the transition to M03 still need testing.
+
 [Dev480](../reports/DEV480_CAMERA_NORMALS.md) reuses two transforms when drawing reflections. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. This checkpoint has no release recommendation.
 
 [Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Both missed 30 FPS in every measured frame.

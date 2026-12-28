@@ -1,5 +1,21 @@
 # Live engineering progress
 
+## Cinematic loading · December 28, 2026
+
+[████] 4/4 checks complete. [Dev481](DEV481_CINEMATIC_LOADING.md)
+passed the archive comparison, focused tests, ARM package checks
+and PSTV comparison. M02 resolved 77 of 91 animations, up from 73.
+The camera stayed at the original position for about 0.91 seconds
+before moving to the roof. The PSTV is back on dev478. Check fresh
+entry, both drop sequences and continuous play into M03.
+
+## M02 scientist handoff · December 28, 2026
+
+[████] 4/4 evidence checks complete. Traced the original commands,
+verified the paired PSTV and backups, captured the interior wall and
+the later rooftop objective, then verified camera input and restoration.
+The visible jump remains open. The new loading work is separate.
+
 ## Adversarial review · December 28, 2026
 
 [████] 4/4 review checks complete. No release gates closed.

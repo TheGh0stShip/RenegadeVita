@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev481](DEV481_CINEMATIC_LOADING.md) · M02 on PSTV resolved 77 of 91 cinematic animation requests. Camera control returned before the rooftop move. | Compare fresh entry, check visible drops and continue into M03 on both devices. |
 | [Dev480](DEV480_CAMERA_NORMALS.md) · At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. | Check frame pacing on moving views and handheld. |
 | [Dev479](DEV479_BATCH_COLORS.md) · The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms. | Test camera normal and reflection transforms. Check moving views and handheld frame times. |
 | [Dev478](DEV478_PROFILE_DELETION.md) · A refused delete preserved the row and bindings on the host. PSTV loaded the survivor and moved using its secondary binding. | Check Delete and its warning on both devices. Repeat the startup test on handheld. |

@@ -2,6 +2,21 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check cinematic animation requests
+
+Run `python3 -B -m unittest tools.test_shared_files tools.test_vita_m13_cinematic_preparation`.
+The short-name test compiles the collection branch with a stand-in for
+the controller. It checks filtering and case-insensitive deduplication.
+Verify the actual controller separately on the console.
+
+Use the same M02 scene, content and build settings for both loads.
+Compare the named, attempted and loaded counts in
+`A4 cinematic animation preparation`. Check which names disappeared,
+the memory floor and available heap at level start. A script reference
+alone cannot establish that an actor played the clip. Check visible
+drops and the [scientist handoff](../reports/DEV481_CINEMATIC_LOADING.md)
+separately. Keep captures outside any interval used to measure timing.
+
 ## Check reflection coordinates
 
 Run `RENEGADE_MATERIAL_SANITIZE=1 python3 -B -m unittest tools.test_vita_material_cache`.

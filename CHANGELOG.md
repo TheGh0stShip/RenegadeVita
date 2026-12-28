@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev481](reports/DEV481_CINEMATIC_LOADING.md) uses the original character controller to resolve four short animation names during loading. The M02 checkpoint on PSTV loaded 77 of 91 requests, up from 73.
+
 - [Dev480](reports/DEV480_CAMERA_NORMALS.md) reuses normal transforms for reflections within a mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms.
 - [Dev479](reports/DEV479_BATCH_COLORS.md) separated mesh setup, vertex gathering and fallback drawing. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it.
 - [Dev478](reports/DEV478_PROFILE_DELETION.md) keeps a profile if the game cannot update the list during deletion. The name field follows the next row or clears at Empty Slot.

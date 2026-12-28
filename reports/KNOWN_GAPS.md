@@ -1,5 +1,13 @@
 # Known gaps
 
+## M02 cinematic handoff · December 28, 2026
+
+[Dev480 captures](DEV481_CINEMATIC_LOADING.md) showed a wall before
+the player moved to the rooftop. Check fresh entry and the retail
+sequence before changing the original timing. Verify the medium tank
+and power-up drops in play. Both have unresolved animation references.
+The preload count alone cannot establish a visible defect.
+
 ## M02 frame time · December 28, 2026
 
 [Dev480](DEV480_CAMERA_NORMALS.md) reduced the fallback cost in all four windows. The average frame still took about 42 ms. Check CPU costs outside the fallback, moving-camera frame times and the handheld. Dev478 remains the internal player build.

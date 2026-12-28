@@ -136,6 +136,57 @@ class SharedFilesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="shared-files-") as folder:
             self.compile_and_run(folder, PARSER + text[start:text.index("\n}\n", start) + 3] + PARSER_MAIN)
 
+    def test_cinematic_animation_keys(self):
+        # Exercise the same collection loop that feeds Get_HAnim, including deduplication.
+        text = RUNTIME.read_text()
+        parser = text.index("static bool Parse_Cinematic_Play_Animation_Name(")
+        start = text.index("if (Parse_Cinematic_Play_Animation_Name(line, animation))", parser)
+        stop = text.index('if (Parse_Cinematic_Play_Animation_Name(line, animation, "Create_Object"))', start)
+        program = PARSER + text[parser:text.index("\n}\n", parser) + 3] + r"""
+#include <vector>
+constexpr size_t W3D_NAME_LEN = 16;
+struct StringClass {
+    std::string value;
+    StringClass(int, bool) {}
+    const char *Peek_Buffer() const { return value.c_str(); }
+};
+struct HumanAnimControlClass {
+    unsigned calls = 0;
+    void Build_Skeleton_Anim_Name(StringClass &key, const char *name) {
+        ++calls;
+        key.value = std::string("S_A_HUMAN.") + name;
+    }
+};
+int main() {
+    std::vector<std::string> animations;
+    HumanAnimControlClass human;
+    for (const std::string line : {
+        "0 Play_Animation, 1, h_a_troopdrop",
+        "1 Play_Animation, 1, S_A_Human.H_A_TroopDrop",
+        "2 Play_Animation, 1, \"H_A_X5D_ParaT_1\", 0",
+        "3 Play_Animation, 1, H_A_X5D_ParaT_2",
+        "4 Play_Animation, 1, H_A_X5D_ParaT_3",
+        "5 Play_Animation, 1, S_B_HUMAN.H_B_Test",
+        "6 Play_Animation, 1, H_A_Camera.Pan",
+        "7 Play_Animation, 1, Camera",
+        "8 Play_Animation, 1, H_A_bad/path",
+        "9 Play_Animation, 1, H_A_123456789012",
+        "10 Create_Object, 1, H_A_Prop",
+        ";11 Play_Animation, 1, H_A_Ignored"
+    }) {
+        std::string animation;
+""" + text[start:stop] + r"""
+    }
+    assert((animations == std::vector<std::string>{
+        "S_A_HUMAN.h_a_troopdrop", "S_A_HUMAN.H_A_X5D_ParaT_1",
+        "S_A_HUMAN.H_A_X5D_ParaT_2", "S_A_HUMAN.H_A_X5D_ParaT_3",
+        "S_B_HUMAN.H_B_Test", "H_A_Camera.Pan", "Camera", "H_A_bad/path", "H_A_123456789012"}));
+    assert(human.calls == 4);
+}
+"""
+        with tempfile.TemporaryDirectory(prefix="shared-files-") as folder:
+            self.compile_and_run(folder, program)
+
     def test_the_menu_starts_it_and_the_loading_screen_ends_it(self):
         text = RUNTIME.read_text()
         menu = text[text.index("bool Run_Original_Frontend_Intro_And_Menu("):]

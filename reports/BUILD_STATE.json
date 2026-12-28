@@ -1,4 +1,122 @@
 {
+  "dev481_cinematic_loading_20261228": {
+    "source_parent": "ce302da112401992b27c556a6a1d4f9c8f4432d6",
+    "report": "reports/DEV481_CINEMATIC_LOADING.md",
+    "status": "Diagnostic checkpoint. Remain in alpha. Dev478 is the internal player build.",
+    "host": {
+      "focused": 17,
+      "pure": 1431,
+      "pure_modules": 190,
+      "canonical_suites": [
+        592,
+        5,
+        32,
+        1,
+        1
+      ],
+      "canonical_skipped": 1,
+      "reused_integrated_log": "dev318",
+      "collection_test": "ASan and UBSan with a controller stand-in. The old code failed the new test."
+    },
+    "archive": {
+      "short_animation_names": 4,
+      "commands": {
+        "M13": 10,
+        "M01": 7,
+        "M02": 102
+      },
+      "hierarchy": "S_A_HUMAN",
+      "bytes_on_disk": 127600
+    },
+    "candidate": {
+      "label": "A3.5-dev481",
+      "vpk": "dece978fb20791ef93971973ce227e7030bf652bab9b77d8a654d833d3149231",
+      "elf": "3297001cfc6e71147a8a9f5d484bc43b19c4d9122e25a4f604b9fad22b425afc",
+      "map": "15628f0efd684160ac4b588b05201649c78b4e7c5a4539e3d53e91e1038c4661",
+      "symbols": "8edee3d7fa390ffe7484784983583c8e75e56333f8f4e1b7a449c370d196629a",
+      "inventory": "77a961221c3d991c661dc443750dfc4c25584a3d4ac6615d82d1937472cec1c1",
+      "self": "6745f0d3042d9d4fb2685287b3f7d9a70d50b46148f8ee8d199fd5fafcf23201",
+      "vpk_bytes": 6900532,
+      "emulator_receipt": "9ab23f7af10b734fa0640c0e70bbf1fbd6c087c58ea74597f659540abc175fc3",
+      "identity_checks": 19,
+      "manifest_entries": 18,
+      "vpk_members": 7,
+      "player_object": true,
+      "player_package": false,
+      "install": "The default Vita3K directory was absent. The same installer succeeded with the existing profile. SELF verified, emulator not launched."
+    },
+    "pstv": {
+      "checkpoint": "28a95a0214f491ff6e840edabcf0aaa2752cdd52106fe84a1a0a47e4e01fc7b8",
+      "dev480": {
+        "control_progress_frame": 1597,
+        "objective_23_progress_frame": 1621,
+        "movement_record_frame": 1622,
+        "camera_record_frame": 1623,
+        "frames": 1757,
+        "animation_us": 19884,
+        "memory_floor": 0,
+        "level_start_heap_left": 79720888,
+        "errors": {
+          "texture_missing": 0,
+          "backend_errors": 0,
+          "render_incomplete": 0,
+          "stream_open_failures": 0,
+          "output_write_failures": 0
+        },
+        "session": "9b826285f12670dc0874648558f679d06f622fbdffc1b9c098bf3748a89ad871",
+        "flight": "b1000ba90ffa4f70274eed51c9293d0f32d1b47fdc28a6348a5d82c1dbdcc13a",
+        "receipt": "d6eaf022d0da77c0c1fc5ccf61c288b48e2655d6b7b5e69bd6cfe1d9bfb1c8d4",
+        "animation_requests": {
+          "named": 91,
+          "attempted": 91,
+          "loaded": 73
+        },
+        "wall_frames": [
+          1611,
+          1621
+        ],
+        "roof_frame": 1676,
+        "turned_frame": 1741
+      },
+      "dev481": {
+        "control_progress_frame": 1592,
+        "objective_23_progress_frame": 1625,
+        "movement_record_frame": 1626,
+        "camera_record_frame": 1627,
+        "frames": 1843,
+        "animation_us": 29710,
+        "memory_floor": 0,
+        "level_start_heap_left": 79720960,
+        "errors": {
+          "texture_missing": 0,
+          "backend_errors": 0,
+          "render_incomplete": 0,
+          "stream_open_failures": 0,
+          "output_write_failures": 0
+        },
+        "session": "edeb812be3457b7390a475c9bd980525b7a4adf801bb9ef7cab61cdfe2e2fb10",
+        "flight": "c8ae85d9ee09e5e43dff76acb8a8168d485e5871ea60b3ce7e43dd72ab6d0400",
+        "receipt": "7180c701cce5b32d506ca1e6d77fb22473eb3e05fba909bbfb99a4b11c9c2538",
+        "animation_requests": {
+          "named": 91,
+          "attempted": 91,
+          "loaded": 77
+        },
+        "roof_frame": 1729,
+        "first_camera_at_original_position": 1594,
+        "camera_interval_us": 908089
+      },
+      "restored_player": "dev478",
+      "verified": {
+        "saves": 2,
+        "settings": 3,
+        "recorder_files": 4,
+        "prior_capture_entries": 134
+      }
+    },
+    "handheld_tested": false,
+    "next": "Compare normal entry at the M02 scientist scene against the saved sequence. Check the medium tank and power-up drops in play and continue to M03 without changing builds."
+  },
   "dev480_adversarial_review_20261228": {
     "source": "f9c967ee197f39348c16b00cd21e88f4ac58b0d4",
     "report": "reports/DEV480_ADVERSARIAL_REVIEW.md",

@@ -4664,6 +4664,7 @@ static std::vector<const VehicleGameObjDef *> Warm_Level_Cinematic_Preset_Models
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	std::vector<std::string> presets;
 	std::vector<std::string> animations;
+	HumanAnimControlClass human;
 	std::vector<std::string> scenery;	// models that the scenes themselves create
 	unsigned scripts = 0U;
 	for (int index = 0; index < names.Count(); ++index) {
@@ -4697,6 +4698,17 @@ static std::vector<const VehicleGameObjDef *> Warm_Level_Cinematic_Preset_Models
 			if (first == std::string::npos || line[first] == ';') continue;
 			std::string animation;
 			if (Parse_Cinematic_Play_Animation_Name(line, animation)) {
+				// Soldier playback supplies the skeleton for bare H_A_ clips.
+				// Get_HAnim needs that key before the actor exists. Preserve
+				// authored hierarchy names and leave other skeletons to playback.
+				if (animation.size() > 4U && animation.size() < W3D_NAME_LEN &&
+					strncasecmp(animation.c_str(), "H_A_", 4U) == 0 &&
+					animation.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_", 4U)
+						== std::string::npos) {
+					StringClass key(0, true);
+					human.Build_Skeleton_Anim_Name(key, animation.c_str());
+					animation = key.Peek_Buffer();
+				}
 				bool seen = false;
 				for (const std::string &existing : animations) {
 					if (strcasecmp(existing.c_str(), animation.c_str()) == 0) { seen = true; break; }

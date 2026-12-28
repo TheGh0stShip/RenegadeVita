@@ -4,8 +4,8 @@ Evidence class: host source review, ARM `-fsyntax-only` of
 `port/platform/vita/a31_vita_runtime.cpp` (exit 0, pre-existing warnings only)
 and source-contract tests (`python3 tools/test_fail_and_retry_flow.py`, 14
 tests). The October review covered the host only. For later PSTV observations
-see [dev453](../DEV453_RECOVERY.md) and [dev454](../DEV454_DEATH_RECOVERY.md).
-Mission failure dialog 197 still needs separate evidence. This extends
+see [dev453](../DEV453_RECOVERY.md), [dev454](../DEV454_DEATH_RECOVERY.md)
+and [dev455](../DEV455_LOAD_RECOVERY.md). This extends
 [MISSION_FAILURE_PATHS.md](MISSION_FAILURE_PATHS.md), which inventories the 22
 `Mission_Complete(false)` sites and the Vita observer order; that material is
 not repeated here.
@@ -14,6 +14,15 @@ Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
 ## December 28 PSTV evidence
+
+On dev454, cancelling Load Game from death dialog 196 activated the main
+menu before releasing M03. Quit had to be confirmed twice. Dev455 lets the
+last menu close in a terminal pause, allowing the existing exit guard to
+run. A resource 128 template can still appear before teardown. The first
+activation followed clean release and one Quit closed the title. PSTV
+recorded a mission failure without player death at frame 7,075 in M07.
+Cancelling Load Game from dialog 197 released the mission before the main
+menu became active.
 
 Dev452 reloaded a native M03 save through dialog 196. Dev453 saved
 and reloaded a living player. Dev454 recorded death, one request,

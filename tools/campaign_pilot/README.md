@@ -235,20 +235,39 @@ values. No other configuration files are copied. Keep the source log
 and save digest with the continuation. The ranks alone cannot prove
 that a starting file came from an unassisted run.
 
-Use zero restarts with a starting save. To record another checkpoint
-from it, use a single map. With a multi-map route, later route files
-must be beside the first path supplied to `--route`, even when that
-path is a symlink. Keep the complete route for each subsequent map.
+Use zero restarts with a starting save. On a multi-map route, put the
+later maps' complete route files beside the first path supplied to
+`--route`, even when that path is a symlink.
 
 ### Compare two points from the same save
 
-Use `--load-save` with `--checkpoint-goal` for a single mission with zero
-restarts. The goal number refers to the supplied route. The host finishes
-the selected goal's input frame before writing a separate
-`user/save/hostresume.sav`. It cannot begin the next goal in that frame.
-The runner checks the starting copy and the engine's restore events, then
-starts another process to verify the new checkpoint without the pilot.
-Rebuild the host binary after updating the runner.
+Use `--load-save` with `--checkpoint-goal` and zero restarts. With
+`--missions N`, the save supplies the first map and the goal number
+refers to the **last** map. Each intervening score screen and handoff
+must complete normally. For example, to finish M01 from a private
+terminal save and verify the driver seat on M02, put the M01 tail
+and the complete `M02.route` in the same directory. Use `--carry-ranks`
+if the original profile has the required M13 rank.
+
+```bash
+python3 -B tools/run_campaign_pilot.py M01 --missions 2 --restarts 0 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --load-save "$M01_SAVE" --carry-ranks --route "$TAIL_DIR/M01.route" \
+  --step 33 --seconds 5400 --checkpoint-goal 11 --load-frames 120 \
+  --require-vehicle --output build/campaign-pilot/m02-driver
+```
+
+The host finishes the selected goal's input frame before writing
+`user/save/hostresume.sav`. It cannot begin the next goal in that
+frame. The runner checks the starting copy and original restore
+events, then loads the new checkpoint in a separate process without
+a pilot. Rebuild the host binary after updating the runner.
+
+The player ID and key ring must match the corresponding save at
+each restore and write. A new map can start with a different player.
+A timeout, a failed mission during the cold interval or an inventory
+mismatch fails the run even if the writer exits with status zero.
+Check the final run verdict and the runner's exit code.
 
 For example, set `M02_SAVE` to an occupied road save from the goal 11
 command above or from your own matching player build. Run both tests.

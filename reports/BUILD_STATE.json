@@ -1,4 +1,227 @@
 {
+  "dev455_20261228": {
+    "candidate": "A3.5-dev455",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV455_LOAD_RECOVERY.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504,
+      "import_matches": 890,
+      "import_code_build_and_tool_matches": 648,
+      "base_commit": "59d07dec7288ff59cafca22977f5090550fbecea",
+      "paths_present": 891,
+      "byte_matches": 818,
+      "code_build_tool_matches": 593,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9
+    },
+    "pstv": {
+      "before": {
+        "candidate": "A3.5-dev454",
+        "receipt_sha256": "e97821d68270c3193c00e6842e77ec1cd160842ea96a891da3402c2774b62eca",
+        "session_sha256": "a36c7d9a98c2694efc8f9d74f3c435a86c9225087a41edec51a9f649226739b1",
+        "full_sha256": "e353bd541a2f801b1724dacd820a7a473416f668a05eb209a1fe9921819340da",
+        "death_frame": 382,
+        "star_killed_frame": 546,
+        "dialog": 196,
+        "load": 145,
+        "first_menu_line": 1771,
+        "exit_request_line": 1804,
+        "teardown_line": 1845,
+        "release_line": 1851,
+        "second_menu_line": 2036,
+        "quit_confirmations": 2,
+        "save_writes": 0,
+        "original_saves_verified": 2,
+        "configs_verified": 3,
+        "idle": true
+      },
+      "death": {
+        "candidate": "A3.5-dev455",
+        "platform": "PSTV",
+        "native_M03_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+        "receipt_sha256": "6dbcbcca00c1f800a82208a5a124416198909516109ff0b4a7216b7286f56edd",
+        "session_sha256": "a795d2aad08b70f85e819b63a1d3995de6c2c1650e154e68c194dcad1e5e76bf",
+        "death_frame": 362,
+        "star_killed_frame": 534,
+        "focus": [
+          [
+            196,
+            1224
+          ],
+          [
+            196,
+            1180
+          ],
+          [
+            145,
+            11035
+          ]
+        ],
+        "terminal_close_line": 1711,
+        "inactive_menu_resource_line": 1722,
+        "exit_consumed_line": 1734,
+        "teardown_line": 1771,
+        "release_line": 1777,
+        "first_active_menu_line": 1960,
+        "quit_confirmations": 1,
+        "save_writes": 0,
+        "original_saves_verified": 2,
+        "configs_verified": 3,
+        "clean_end_line": 2014,
+        "idle": true
+      },
+      "failure": {
+        "candidate": "A3.5-dev455",
+        "platform": "PSTV",
+        "source": "Unassisted M07 host goal 1, no gameplay input on device",
+        "checkpoint_sha256": "09ba9a7ea66ea7091bee75ec850ccdb47fde5a6f24be8f24bd23eab60bf4e8fc",
+        "receipt_sha256": "682f65ac37b55075a4fcbeda4fd5fba46b9f4675f7ef63ac3113ad1ef9e59ace",
+        "session_sha256": "a4878623e7778b52763b59d78969e7a36ec61b5f6d9ae5a454eb89aea1d80f61",
+        "full_log_sha256": "83c89026280e9f8c90554977c5c88d90a25fe6615f412fa555dee2845a3f9416",
+        "mission_failure_frame": 7075,
+        "player_death": false,
+        "focus": [
+          [
+            197,
+            1226
+          ],
+          [
+            197,
+            1227
+          ],
+          [
+            145,
+            11035
+          ]
+        ],
+        "terminal_close_line": 3353,
+        "exit_consumed_line": 3376,
+        "teardown_line": 3413,
+        "release_line": 3419,
+        "first_active_menu_line": 3602,
+        "quit_confirmations": 1,
+        "save_writes": 0,
+        "original_saves_verified": 2,
+        "configs_verified": 3,
+        "clean_end_line": 3656,
+        "idle": true
+      }
+    },
+    "host": {
+      "sha256": "b35f44f653f39897bc8de93cb07194f7388251a9d26d4c2313e653e7c8b298e1",
+      "rebuild_steps": 680,
+      "original_menu_pointer": true,
+      "pstv_device_text": true,
+      "M01_mission_dialogs": true,
+      "unassisted_saved_start": {
+        "M01_to_M02_attempts": 6,
+        "M01_deaths": 3,
+        "M02_driver_reloads_120_frames": 3,
+        "M02_203_key6_reload_ms": [
+          16,
+          33,
+          50
+        ],
+        "M02_after_key_reload_ms": [
+          16,
+          33,
+          50
+        ],
+        "M02_to_M03": {
+          "step_ms": 50,
+          "rank": 3,
+          "player": 1500000281,
+          "key_mask": 32,
+          "cold_frames": 120
+        }
+      },
+      "first_goal_33ms": {
+        "separate_starts": 12,
+        "cold_passes": 9,
+        "before_save_death": [
+          "M01",
+          "M11"
+        ],
+        "inventory_mismatch": "M03"
+      },
+      "M03_inventory_mismatch_33ms_reproductions": 3,
+      "M03_first_goal_pass_ms": [
+        16,
+        50
+      ],
+      "M07_neutral_failure_frames_by_step_ms": {
+        "16": 7380,
+        "33": 3586,
+        "50": 2367
+      },
+      "strict_runner_expected_pass": 5,
+      "strict_runner_expected_reject": [
+        "M03 inventory mismatch",
+        "M07 mission failure"
+      ],
+      "fresh_campaign": {
+        "steps_ms": [
+          [
+            33
+          ],
+          [
+            50
+          ],
+          [
+            35,
+            33,
+            37,
+            36
+          ]
+        ],
+        "M13_ranks": [
+          4,
+          4,
+          4
+        ],
+        "M01_attempts_each": 5,
+        "M01_deaths_total": 15,
+        "M02_entries": 0
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "arm_steps": 711,
+      "canonical_test_groups": [
+        587,
+        5,
+        32,
+        1,
+        1
+      ],
+      "scripts": {
+        "factories": 1637,
+        "owner_initializers": 38,
+        "slots": 40925,
+        "overrides": 5148
+      },
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "b885894344f08963d9e05d2ea4a3dddb0baa42f442dd3dc54966a45c03a0880e",
+      "self_sha256": "f15865079ca795ebfe96ed271e151929059fa26cefdb6f68322b4a15e44dc1fa",
+      "vpk_sha256": "c67f9f6abff1ab2a565cbec369b95a12df3a78fa31d7dfa0585bf56e9d4ba055",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "ordered_patches": 832,
+      "inventory_sha256": "e074bdc4d32363b1482141ded702a75648ede15a8833eaf49b5dbf97b70eac28",
+      "focused": 332,
+      "pure_modules": 191,
+      "pure_tests": 1442
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false
+  },
   "dev454_20261228": {
     "candidate": "A3.5-dev454",
     "status": "Internal alpha. Public downloads unchanged.",

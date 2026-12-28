@@ -1,5 +1,17 @@
 # M01 readiness
 
+## Dev455 continuations · December 28, 2026
+
+Three of six [unassisted saved starts](../DEV455_LOAD_RECOVERY.md)
+completed M01 and reached M02 goal 11. The 33 ms seed passed at 33 ms.
+The 50 ms seed passed at 33 and 50 ms. The two attempts from the 16 ms
+seed and the 50 ms run from the 33 ms seed ended in M01. The successful
+runs retained M13 rank 4 and wrote M01 ranks 3, 3 and 2 respectively.
+
+Three new profiles at 33 ms, 50 ms and a repeating 35, 33, 37, 36 ms
+all earned M13 rank 4. Each used its four retries and ended in M01
+after five deaths. None reached the M02 checkpoint.
+
 ## Dev454 fresh profiles · December 28, 2026
 
 All four [uneven host runs](../DEV454_DEATH_RECOVERY.md) earned

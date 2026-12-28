@@ -1,5 +1,22 @@
 # Live engineering progress
 
+## Dev455 recovery · December 28, 2026
+
+[M03 on PSTV](DEV455_LOAD_RECOVERY.md) passed five checks. Dev454
+reproduced the two-Quit defect. The staged callback regression, current
+host rebuild, ARM package verification and dev455 PSTV repeat passed. The
+mission was released before the menu became active. PSTV recorded a mission
+failure without player death at frame 7,075 in M07. Cancelling Load Game
+from dialog 197 released the mission before the main menu became active.
+
+Three fresh campaigns stopped in M01. With earlier saves the pilot passed
+cold reloads from M01 into M02 and separately from M02 into M03. A
+standalone M03 inventory mismatch at 33 ms remains open. The focused suite
+passed 332 tests. All 1,442 tests in the 191 pure host modules passed. The
+canonical build reused the dev318 integrated host log. The
+[beta checklist](campaign/BETA_READINESS.md) still requires a fresh
+uninterrupted campaign and handheld recovery.
+
 ## Dev454 recovery · December 28, 2026
 
 [The PSTV run](DEV454_DEATH_RECOVERY.md) captured a single quicksave

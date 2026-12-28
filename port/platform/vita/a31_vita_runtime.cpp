@@ -3448,6 +3448,36 @@ void Log_Eva_Selection(int requested)
 		label && *label ? 1 : 0, status && *status ? 1 : 0, description && *description ? 1 : 0);
 }
 
+// A suspended session can pass from either terminal popup to Load Game.
+// Only report focus that still belongs to the active WWUI dialog.
+struct TerminalMenuTrace {
+	int last_dialog = -1;
+	int last_focus = -1;
+	bool last_ready = false;
+	unsigned changes = 0;
+
+	void Sample()
+	{
+		if (changes >= 16) return;
+		DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+		const int id = dialog ? dialog->Get_Dlg_ID() : -1;
+		if (id != IDD_DEATH_OPTIONS && id != IDD_FAILED_OPTIONS && id != IDD_MENU_LOAD_SP_GAME) {
+			last_dialog = -1;
+			return;
+		}
+		DialogControlClass *focus = DialogMgrClass::Get_Focus();
+		const bool local = focus && dialog->Get_Dlg_Item(focus->Get_ID()) == focus;
+		const int control = local ? int(focus->Get_ID()) : -1;
+		const bool ready = local && focus->Is_Enabled() && focus->Is_Visible();
+		if (last_dialog == id && last_focus == control && last_ready == ready) return;
+		last_dialog = id;
+		last_focus = control;
+		last_ready = ready;
+		++changes;
+		A30_Vita_Log("A4 terminal menu: v=1 id=%d focus=%d ready=%d\n", id, control, int(ready));
+	}
+};
+
 // Record changes after WWUI processes focus and selection. A dialog ID alone
 // cannot tell an empty slot from a request to overwrite a player's save.
 struct ManualSaveTrace {
@@ -3513,7 +3543,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	// keeps its scale because that world does resume.
 	if (death_dialog) TimeManager::Set_Time_Scale(1.0F);
 #endif
-	A4_Frontend_Begin_Pause_Loop();
+	A4_Frontend_Begin_Pause_Loop(death_dialog);
 	Input::Menu_Enable(true);
 	Input::Update();
 	A4_Frontend_Prime_WWUI_Key_Transitions();
@@ -3539,6 +3569,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 #endif
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
 	ManualSaveTrace save_trace;
+	TerminalMenuTrace terminal_trace;
 	while ((multiplayer_menu ? combat_mode->Is_Active() && menu_mode.Is_Active()
 		: combat_mode->Is_Suspended()) && !A4_Frontend_Exit_Requested() &&
 		!A4_Frontend_Get_Trace().reload_requested &&
@@ -3565,7 +3596,8 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		GameModeManager::Safely_Deactivate();
 		if (!menu_mode.Is_Active()) break;
 		DialogMgrClass::On_Frame_Update();
-		if (!reference_menu && !death_dialog) save_trace.Sample();
+		if (death_dialog) terminal_trace.Sample();
+		else if (!reference_menu) save_trace.Sample();
 		GameModeManager::Render();
 		if (audio != NULL) audio->On_Frame_Update(0);
 		Wait_For_Menu_Turn(pace);
@@ -3579,6 +3611,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		DialogMgrClass::Get_Dialog_Count() == 0) {
 		// Cancelling the original load menu after death returns to the menu,
 		// rather than resuming the dead world without an options dialog.
+		A30_Vita_Log("A4 pause: terminal dialogs closed without a pending load or restart\n");
 		GameInitMgrClass::Set_Needs_Game_Exit(true);
 	}
 #endif

@@ -23,6 +23,22 @@ Legend: `[ ]` do it and tick it. **N** = normal route step. **E** = deliberate
 edge case (a reproduction of a hazard the audits found). **S** = save to make.
 **G** = text to grep afterwards.
 
+## Cancel Load Game after a terminal popup
+
+1. Record the candidate and verify title-scoped backups. Use a vacant
+   slot and record the checkpoint hash. Keep the previous log prefix.
+2. Wait for the original Combat event and the matching active WWUI
+   dialog. Distinguish player death (196) from mission failure (197).
+3. Record a ready Load Game control on that dialog before Cross.
+   Confirm focus on the new Load Game dialog 145 before pressing
+   Circle once. Release each input.
+4. Require the no-pending-load exit, mission teardown and session
+   release before the first main menu activation. An inactive home
+   template alone cannot establish activation.
+5. Check one Quit confirmation, a clean end, no unexpected save
+   writes, restored file hashes and an idle title. Keep handheld
+   observations separate from the [dev455 PSTV run](../DEV455_LOAD_RECOVERY.md).
+
 ## Checking death and save refusal on dev454
 
 Start with backed-up saves and a known living player. Compare the

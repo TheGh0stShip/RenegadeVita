@@ -1,5 +1,15 @@
 # M03 readiness: source and retail-data trace
 
+## Dev455 cancellation and cold reload · December 28, 2026
+
+[Cancelling Load Game](../DEV455_LOAD_RECOVERY.md) after death
+on PSTV now needed a single Quit. The host also saved at the first
+marker after an M02 win and verified 120 frames from M03 in a new
+process. A standalone M03 start at 33 ms failed the full inventory
+comparison three times, despite matching player, key ring, vitals
+and objectives. The 16 and 50 ms reloads passed. Keep the failed
+case separate from the successful campaign handoff.
+
 ## Dev454 death and recovery · December 28, 2026
 
 The [first PSTV session](../DEV454_DEATH_RECOVERY.md) observed

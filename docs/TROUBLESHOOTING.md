@@ -79,6 +79,15 @@ from this popup. [Dev454 logs](../reports/DEV454_DEATH_RECOVERY.md)
 identify the death dialog as 196 and mission failure as 197. Include
 the build label and dialog ID when reporting a recovery problem.
 
+## Quit takes me back to the main menu
+
+On internal dev454, cancelling **Load Game** after death could leave
+the mission suspended behind the main menu. In that case, confirm
+Quit again after the menu reopens. [Dev455](../reports/DEV455_LOAD_RECOVERY.md)
+released the M03 mission first and needed only one Quit on PSTV.
+If this recurs, report the build, map, popup and number of Quit
+confirmations. Keep your existing saves.
+
 ## Save in progress or no available save location
 
 On internal dev451, wait for a quicksave to finish before loading,

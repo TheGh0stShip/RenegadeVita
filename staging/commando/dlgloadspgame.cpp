@@ -46,6 +46,9 @@
 #if defined(RENEGADE_VITA_PORT)
 #include "renegade_file_factory.h"
 #endif
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "a4_frontend_lifecycle_boundary.h"
+#endif
 #include "renegade_find_files.h"
 #include "devoptions.h"
 #include "translatedb.h"
@@ -315,6 +318,11 @@ LoadSPGameMenuClass::Get_Game_Rank
 	const char * filename
 )
 {
+#if defined(RENEGADE_VITA_PORT)
+	// A save can share its basename with a completed mission.
+	const size_t length = ::strlen(filename);
+	if (length > 4 && ::stricmp(filename + length - 4, ".sav") == 0) return 0;
+#endif
 	// Strip extention (so we can pass in .MIX, or .LSD
 	StringClass name = filename;
 	if ( name.Get_Length() > 4 ) {
@@ -848,6 +856,11 @@ LoadSPGameMenuClass::Display (void)
 void
 LoadSPGameMenuClass::On_Last_Menu_Ending (void)
 {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	// WWUI calls this before removing the final menu. The terminal pause
+	// loop must see zero dialogs and release the world before reopening home.
+	if (A4_Frontend_Get_Trace().terminal_dialog_active) return;
+#endif
 	RenegadeDialogMgrClass::Goto_Location (RenegadeDialogMgrClass::LOC_MAIN_MENU);
 	return ;
 }

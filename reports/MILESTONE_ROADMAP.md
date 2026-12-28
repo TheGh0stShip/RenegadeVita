@@ -3,11 +3,12 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
-death on PSTV. Test mission failure dialog 197, manual save behavior
-and handheld recovery. The older dam checkpoint led to an M02 win
-on the host. Its logged objective rows and position at 405117 matched
-the failed fresh approach. Compare events from 405117 to 400192.
+[Dev455](DEV455_LOAD_RECOVERY.md) verified mission release before menu
+activation on PSTV after cancelling Load Game in M03 and M07. Test Restart
+and a successful load through dialog 197, then verify both paths on the
+handheld. Investigate the 33 ms M03 mismatch and repeat normal progression
+on the same candidate. The fresh M02 player died 4.89 seconds after 405117.
+The older save took 17.95 seconds to reach 400192. No waypoint was skipped.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a
 fresh campaign. Five of eight dev450 attempts ended at zero health
 before 400269. A separate host trace confirmed 400270 at all three

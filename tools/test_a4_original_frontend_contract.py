@@ -442,7 +442,7 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
         pause = runtime[runtime.index("bool Run_Original_Gameplay_Pause_Menu("):
                         runtime.index("bool Try_Latch_Development_Save()")]
         for token in (
-            "combat_mode->Suspend();", "A4_Frontend_Begin_Pause_Loop();",
+            "combat_mode->Suspend();", "A4_Frontend_Begin_Pause_Loop(death_dialog);",
             "A31VitaScopedFrontendRenderResolution frontend_render_resolution;",
             "A4_Frontend_Prime_WWUI_Key_Transitions();",
             "EVAEncyclopediaMenuClass::Display();", "cNetwork::Update();",
@@ -457,8 +457,10 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
         self.assertLess(pause.index("A4_Frontend_Prime_WWUI_Key_Transitions();"), pause.index("EVAEncyclopediaMenuClass::Display();"))
         self.assertLess(pause.index("A4_Frontend_End_Menu_Loop();"), pause.rindex("Input::Update();"))
         self.assertIn("if (combat_mode->Is_Active()) A31_Vita_Request_Gameplay_Pause();", gameplay)
-        pause_latch = lifecycle[lifecycle.index("void A4_Frontend_Begin_Pause_Loop(void)"):
+        pause_latch = lifecycle[lifecycle.index("void A4_Frontend_Begin_Pause_Loop(bool terminal_dialog)"):
                                 lifecycle.index("void A4_Frontend_Prime_WWUI_Key_Transitions(void)")]
+        self.assertIn("terminal_dialog_active = terminal_dialog", pause_latch)
+        self.assertEqual(lifecycle.count("g_frontend_trace.terminal_dialog_active = false;"), 2)
         self.assertIn("menu_loop_active = true", pause_latch)
         self.assertNotIn("tutorial_start_latched = false", pause_latch)
         self.assertNotIn("exit_requested = false", pause_latch)

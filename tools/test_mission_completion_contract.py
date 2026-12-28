@@ -12,6 +12,73 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MissionCompletionContractTests(unittest.TestCase):
+    def test_terminal_focus_is_local_ready_and_bounded(self) -> None:
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        start = runtime.index("struct TerminalMenuTrace {")
+        trace = runtime[start:runtime.index("\n};", start) + 3]
+        self.assertIn("if (death_dialog) terminal_trace.Sample();", runtime)
+        harness = textwrap.dedent(r"""
+            #include <cassert>
+            #include <cstddef>
+            enum { IDD_DEATH_OPTIONS = 196, IDD_FAILED_OPTIONS = 197, IDD_MENU_LOAD_SP_GAME = 145 };
+            struct DialogControlClass {
+                int id; bool visible, enabled;
+                int Get_ID() { return id; }
+                bool Is_Visible() { return visible; }
+                bool Is_Enabled() { return enabled; }
+            };
+            struct DialogBaseClass {
+                int id; DialogControlClass *item;
+                int Get_Dlg_ID() { return id; }
+                DialogControlClass *Get_Dlg_Item(int key) {
+                    return item && item->id == key ? item : nullptr;
+                }
+            };
+            namespace DialogMgrClass {
+                DialogBaseClass *active;
+                DialogControlClass *focus;
+                DialogBaseClass *Get_Active_Dialog() { return active; }
+                DialogControlClass *Get_Focus() { return focus; }
+            }
+            int dialog, focused, ready, writes;
+            void A30_Vita_Log(const char *, int d, int f, int r) {
+                dialog = d; focused = f; ready = r; ++writes;
+            }
+        """) + trace + textwrap.dedent(r"""
+            int main() {
+                TerminalMenuTrace t;
+                DialogControlClass button{1226, true, true}, stale = button;
+                DialogBaseClass popup{197, &button};
+                t.Sample();
+                DialogMgrClass::active = &popup;
+                DialogMgrClass::focus = &stale;
+                t.Sample();
+                assert(writes == 1 && dialog == 197 && !ready && focused == -1);
+                DialogMgrClass::focus = &button;
+                t.Sample(); t.Sample();
+                assert(writes == 2 && ready && focused == 1226);
+                button.enabled = false;
+                t.Sample();
+                assert(writes == 3 && !ready);
+                button.enabled = true; button.visible = false;
+                t.Sample(); assert(!ready);
+                popup.id = 145;
+                button.visible = true;
+                t.Sample(); assert(ready && dialog == 145);
+                popup.id = 128;
+                t.Sample(); assert(dialog == 145);
+                popup.id = 196;
+                t.Sample(); assert(dialog == 196);
+                for (int i = 0; i < 100; ++i) { button.id++; t.Sample(); }
+                assert(writes == 16);
+            }
+        """)
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "terminal"
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-x", "c++",
+                            "-", "-o", str(binary)], input=harness, text=True, check=True, timeout=30)
+            subprocess.run([str(binary)], check=True, timeout=5)
+
     def test_early_death_notice_is_once_per_world_and_does_not_end_play(self) -> None:
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
         start = runtime.index("void Observe_Campaign_Player_Death(")

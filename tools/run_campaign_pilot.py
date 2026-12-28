@@ -11,6 +11,11 @@ import sys
 import time
 from pathlib import Path
 
+if __package__:
+    from .check_m02_dam import player_keys
+else:
+    from check_m02_dam import player_keys
+
 ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN = ["M13"] + [f"M{n:02}" for n in range(1, 12)]
 START_SAVE = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archive_admitted=true",
@@ -165,6 +170,28 @@ def host_environment():
     return env
 
 
+def verify_player_keys(lines, samples):
+    """Check the pre-simulation player against the native save, not just another log."""
+    expected = []
+    for phase, path in samples:
+        player, keys = player_keys(path.read_bytes())
+        expected.append(f"a31.resume_keys phase={phase} player={player} ring={keys}")
+    observed = []
+    restored = began = False
+    for i, line in enumerate(lines):
+        if line == START_SAVE[-1]:
+            restored = True
+        elif line.startswith("A4 campaign pilot: begin mission="):
+            began = True
+        elif line.startswith("a31.resume_keys "):
+            if line.startswith("a31.resume_keys phase=start ") and (not restored or began):
+                raise ValueError("starting checkpoint key ring sampled outside the restore window")
+            observed.append((i, line))
+    if [line for _, line in observed] != expected:
+        raise ValueError("missing or mismatched campaign player or key ring")
+    return [i for i, _ in observed]
+
+
 def check_checkpoint(options, step, log, timeout):
     """Check the write, then let a separate, pilot-free process restore it."""
     folder = log.parent
@@ -196,9 +223,9 @@ def check_checkpoint(options, step, log, timeout):
     if options.load_save:
         # A successful write alone cannot establish which save was played.
         markers = tuple(s.partition("=")[0] + "=" for s in START_SAVE)
-        observed = [line for line in lines if line.startswith(markers) or line == events[done[0]]]
+        observed = [line for line in lines if line.startswith(markers)]
         start = save.with_name("pilotstart.sav")
-        if (observed != START_SAVE + [events[done[0]]] or not start.is_file() or
+        if (observed != START_SAVE or not start.is_file() or
                 not start.stat().st_size or start.read_bytes() != options.load_save.read_bytes()):
             raise ValueError(f"starting checkpoint was not restored intact, see {log}")
     # A one-shot zone can disappear before the pilot reaches its turn in
@@ -207,12 +234,16 @@ def check_checkpoint(options, step, log, timeout):
         begins = [i for i, line in enumerate(events[:done[0]]) if f" goal_begin {goal} " in line]
         if len(begins) != 1 or any(" goal_target_absent " in line for line in events[begins[0]:done[0]]):
             raise ValueError(f"cannot verify arrival at checkpoint waypoint {goal}, see {log}")
+    samples = [("start", options.load_save)] if options.load_save else []
+    saved_at = verify_player_keys(lines, samples + [("save", save)])[-1]
+    if not final + attempt.index(events[done[0]]) < saved_at < lines.index(required[0]):
+        raise ValueError(f"checkpoint key ring sampled outside the final goal, see {log}")
     digest = hashlib.sha256(save.read_bytes()).hexdigest()
     ranks = folder / "user/config/mission-ranks-v1.cfg"
     expected_count = len(options.prior_ranks) + len(route) - 1
     original_ranks = ranks.read_bytes() if expected_count else None
     env = host_environment()
-    env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load",
+    env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load", A31_HOST_RESUME_TERMINAL="1",
                A31_HOST_LOAD_FRAMES=str(options.load_frames))
     cold = folder / "reload.log"
     with cold.open("xb") as stream:
@@ -235,6 +266,9 @@ def check_checkpoint(options, step, log, timeout):
     if (result.returncode or any(loaded.count(marker) != 1 for marker in required)
             or digest != hashlib.sha256(save.read_bytes()).hexdigest()):
         raise ValueError(f"cold checkpoint verification failed, see {cold}")
+    loaded_at, = verify_player_keys(loaded, [("load", save)])
+    if not loaded.index(required[0]) < loaded_at < loaded.index(required[1]):
+        raise ValueError(f"checkpoint key ring sampled outside the cold load, see {cold}")
     if options.require_vehicle:
         # The probe records zero unless the vehicle also lists the player as an occupant.
         moments = [line for line in loaded if line.startswith("a31.resume_moment ")]
@@ -254,6 +288,14 @@ def check_checkpoint(options, step, log, timeout):
 
         if seat(lines, "save") != seat(loaded, "load"):
             raise ValueError(f"vehicle seat, driver or control changed across reload, see {folder}")
+    terminal = [line for line in loaded if line.startswith("a31.resume_terminal")]
+    # The observer reports the first terminal callback at most once. A
+    # surviving player alone cannot rule out a failed mission.
+    if terminal:
+        won = re.fullmatch(r"a31\.resume_terminal frame=([1-9]\d*) completion=1 success=1 star_killed=0",
+                           terminal[0])
+        if len(terminal) != 1 or not won or int(won[1]) > options.load_frames:
+            raise ValueError(f"failed or inconsistent terminal event on cold reload, see {cold}")
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
     print(f"{save}: verified cold reload for {options.load_frames} frames at {step} ms, sha256={digest}")
@@ -399,8 +441,6 @@ def parse_options(argv=None):
     if options.checkpoint_goal or options.load_save:
         if options.mission not in CAMPAIGN:
             parser.error("checkpoint checks require a campaign mission")
-        if options.load_save and options.checkpoint_goal and options.missions != 1:
-            parser.error("checkpoint capture from a starting save requires one mission")
         if options.restarts and (options.load_save or options.missions == 1):
             parser.error("starting saves and single-map checkpoint checks require zero restarts")
         options.restarts = options.restarts or 0
@@ -419,9 +459,11 @@ def main():
     deadline = time.monotonic() + options.timeout
     won = True
     for step, process, log in runs:
+        timed_out = False
         try:
             status = process.wait(max(1, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
+            timed_out = True
             process.send_signal(signal.SIGABRT)  # leaves the stack of a hang in the log
             try:
                 status = process.wait(60)
@@ -429,21 +471,25 @@ def main():
                 process.kill()
                 status = process.wait()
             print(f"{log}: wall clock limit")
-        won = won and status == 0
-        if status == 0:
+        passed = status == 0 and not timed_out
+        if passed:
             try:
                 if options.checkpoint_goal:
                     check_checkpoint(options, step, log, max(1, deadline - time.monotonic()))
                 else:
+                    if options.load_save:
+                        with log.open(errors="replace") as stream:
+                            verify_player_keys((line.rstrip() for line in stream), [("start", options.load_save)])
                     verify_progress(log, options.mission, options.missions, bool(options.load_save),
                                     assisted=options.assist, restarts=options.restarts,
                                     step=step, steps=options.steps, prior_ranks=options.prior_ranks)
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{log}: progress verification failed: {error}", file=sys.stderr)
-                won = False
+                passed = False
+        won = won and passed
         with log.open(errors="replace") as stream:
             last = [line.rstrip() for line in stream if line.startswith("A4 campaign pilot: ")][-3:]
-        print(f"{log}: exit {status}", *last, sep="\n  ")
+        print(f"{log}: exit {status}, run {'PASS' if passed else 'FAIL'}", *last, sep="\n  ")
     return 0 if won else 1
 
 

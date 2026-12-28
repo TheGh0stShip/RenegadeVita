@@ -2813,6 +2813,10 @@ test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
 	"e6447f6ce6dca512460e9339296043fa915bb2a7cec177904a523ef91744d741"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-safe-save-menu.patch"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"e24c06e6ef699d8707272245a177894c8d23f3109e6422c33d08a274786ab977"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-load-menu-recovery.patch"
 test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = \
 	"b28e88a05384b1c42efd7905c3405cdccbb8a9f69c7d85c52af307cbb8393933"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

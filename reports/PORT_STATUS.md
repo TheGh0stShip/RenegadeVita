@@ -1,5 +1,16 @@
 # Renegade Vita port status
 
+## Dev455 internal player build · December 28, 2026
+
+[PSTV recovery](DEV455_LOAD_RECOVERY.md) took one Quit after M03 death,
+compared with two on dev454. M07 failed at frame 7,075 without player
+death. Dialog 197 led to Load Game, cancellation and a clean exit with one
+Quit. Both original saves and three configuration files were preserved. The
+host passed two separate campaign handoffs and caught a repeatable
+inventory mismatch on a standalone M03 cold load. Restart, loading through
+dialog 197 and handheld recovery still need separate checks. No download or
+release label changed.
+
 ## Dev454 internal player build · December 28, 2026
 
 On PSTV the game [rejected a quicksave during death](DEV454_DEATH_RECOVERY.md)

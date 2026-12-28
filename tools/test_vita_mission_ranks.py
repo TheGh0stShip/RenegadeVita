@@ -71,10 +71,117 @@ int main(int argc, char **argv) {
 '''
 
 
+MENU_PROBE = r'''
+#include "renegade_mission_ranks.h"
+#include <cassert>
+#include <string>
+#include <strings.h>
+#define RENEGADE_A4_ORIGINAL_FRONTEND 1
+#define RENEGADE_VITA_M00_DEMO 0
+#define RENEGADE_VITA_PORT 1
+#define APPLICATION_SUB_KEY_NAME_MISSION_RANKS "ranks"
+#define WWASSERT assert
+#define stricmp strcasecmp
+struct StringClass : std::string {
+    using std::string::string;
+    int Get_Length() const { return int(size()); }
+    void Erase(int pos, int length) { erase(pos, length); }
+    operator const char *() const { return c_str(); }
+};
+struct RegistryClass {
+    explicit RegistryClass(const char *key) { assert(RenegadeMissionRanks::Matches_Key(key)); }
+    bool Is_Valid() const { return true; }
+    int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
+};
+struct Trace { bool pause_loop_active, terminal_dialog_active; };
+static Trace trace;
+[[maybe_unused]] static Trace A4_Frontend_Get_Trace() { return trace; }
+static int opened, removed, back_sounds;
+struct RenegadeDialogMgrClass {
+    enum { LOC_MAIN_MENU };
+    static void Goto_Location(int where) {
+        assert(where == LOC_MAIN_MENU && !removed);
+        ++opened;
+    }
+};
+static bool flushing;
+struct DialogMgrClass { static bool Is_Flushing_Dialogs() { return flushing; } };
+struct StyleMgrClass {
+    enum { EVENT_MENU_BACK };
+    static void Play_Sound(int) { ++back_sounds; }
+};
+struct DialogBaseClass { void End_Dialog() { ++removed; } };
+struct MenuDialogClass : DialogBaseClass {
+    struct Stack { int count; int Count() { return count; } } MenuStack;
+    virtual void On_Last_Menu_Ending() = 0;
+    void End_Dialog();
+};
+struct LoadSPGameMenuClass : MenuDialogClass {
+    void On_Last_Menu_Ending() override;
+    static int Get_Game_Rank(const char *);
+};
+@BASE_END@
+@LOAD_END@
+@RANK@
+int main(int argc, char **argv) {
+    assert(argc == 3);
+    if (std::string(argv[1]) == "rank") {
+        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(RenegadeMissionRanks::Set("M02", 3));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M02.mix") == 3);
+        assert(LoadSPGameMenuClass::Get_Game_Rank("m02.LSD") == 3);
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M02.sav") == 0);
+        assert(LoadSPGameMenuClass::Get_Game_Rank("m02.SAV") == 0);
+        assert(LoadSPGameMenuClass::Get_Game_Rank("savegame02.sav") == 0);
+        assert(RenegadeMissionRanks::Get("M02", 0) == 3);
+        return 0;
+    }
+    LoadSPGameMenuClass menu;
+    auto close = [&](int count, bool pause, bool terminal, bool flush, int expected, int sound) {
+        opened = removed = back_sounds = 0;
+        flushing = flush;
+        trace = {pause, terminal};
+        menu.MenuStack.count = count;
+        menu.End_Dialog();
+        assert(removed == 1 && opened == expected && back_sounds == sound);
+    };
+    close(1, false, false, false, 1, 0); // standalone
+    close(2, true, false, false, 0, 1); // return to EVA
+    close(1, true, true, true, 0, 0); // teardown
+    close(1, true, true, false, 0, 0); // death or mission failure
+    close(1, false, false, false, 1, 0); // next frontend
+}
+'''
+
+
 class MissionRanksTests(unittest.TestCase):
-    def compile_probe(self, folder):
+    def menu_probe(self, mode):
+        # Compile the real last-menu notification and rank lookup against
+        # a counted frontend. The registry uses the production file store.
+        code = MENU_PROBE
+        for label, source, signature in (
+            ("@BASE_END@", "wwui/menudialog.cpp", "MenuDialogClass::End_Dialog (void)"),
+            ("@LOAD_END@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_Last_Menu_Ending (void)"),
+            ("@RANK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::Get_Game_Rank\n("),
+        ):
+            data = (ROOT / "staging" / source).read_text(errors="replace")
+            start = data.index(signature)
+            start = data.rindex("\n", 0, start - 1) + 1
+            code = code.replace(label, data[start:data.index("\n}", start) + 2])
+        with tempfile.TemporaryDirectory(prefix="vita-load-menu-") as temporary:
+            folder = Path(temporary)
+            binary = self.compile_probe(folder, code)
+            self.run_probe(binary, mode, folder / "ranks.cfg")
+
+    def test_save_named_after_ranked_mission_is_not_a_replay(self):
+        self.menu_probe("rank")
+
+    def test_cancel_last_load_menu_never_opens_frontend_over_terminal_world(self):
+        self.menu_probe("back")
+
+    def compile_probe(self, folder, code=PROBE):
         source, binary = folder / "probe.cpp", folder / "probe"
-        source.write_text(PROBE)
+        source.write_text(code)
         subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror",
                         "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
                         "-pthread", "-I" + str(ROOT / "port/filesystem"), str(source), "-o", str(binary)],

@@ -484,6 +484,7 @@ class M01HandoffTests(unittest.TestCase):
 
 class CheckpointTests(unittest.TestCase):
     def setUp(self):
+        from tools.test_m02_dam import save
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
@@ -498,14 +499,16 @@ class CheckpointTests(unittest.TestCase):
             "A4 campaign pilot: t=90.0 pos=88.0,310.0,-13.2 goal_begin 12 line=14 goto 100361 #",
             "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
             "a31.campaign_pilot_deaths=0",
+            "a31.resume_keys phase=save player=123 ring=64",
             "a31.campaign_pilot_checkpoint_goal=12", "a31.campaign_resume_written=true",
             "a31.campaign_resume_fresh_process_written=true"]
-        self.loaded = ["a31.campaign_resume_archive_admitted=true", "a31.campaign_resume_loaded=true",
+        self.loaded = ["a31.campaign_resume_archive_admitted=true", "a31.resume_keys phase=load player=123 ring=64",
+                       "a31.campaign_resume_loaded=true",
                        "a31.hardware_equivalent_complete_frames=600",
                        "a31.campaign_resume_later_player_outcome_valid=true", "a31.campaign_resume_survived=true"]
         self.save = self.root / "user/save/hostresume.sav"
         self.save.parent.mkdir(parents=True)
-        self.save.write_bytes(b"original")
+        self.save.write_bytes(save(1, 64, player=123).replace(b"M02.lsd", b"M08.lsd"))
         self.save.with_suffix(".txt").write_text("probe")
 
     def check(self, change=False):
@@ -516,6 +519,7 @@ class CheckpointTests(unittest.TestCase):
             self.assertEqual(command[-2:], ["M08.mix", "CAMPAIGN_RESUME"])
             self.assertEqual(cwd, self.root)
             self.assertEqual(env["A31_HOST_FRESH_PROCESS"], "load")
+            self.assertEqual(env["A31_HOST_RESUME_TERMINAL"], "1")
             self.assertFalse(any(name.startswith("A31_HOST_PILOT") for name in env))
             stdout.write(("a31.host_replay_frame_ms=33 native_timing_changed=0\n" +
                           "\n".join(self.loaded)).encode())
@@ -549,21 +553,28 @@ class CheckpointTests(unittest.TestCase):
                 trace[i] = line
 
     def test_checkpoint_from_a_save_requires_the_original_input_and_ordered_restore(self):
+        from tools.test_m02_dam import save
         self.opts.load_save = self.root / "source.sav"
-        self.opts.load_save.write_bytes(b"starting point")
+        self.opts.load_save.write_bytes(save(0, 0, player=123).replace(b"M02.lsd", b"M08.lsd"))
         copy = self.save.with_name("pilotstart.sav")
         copy.write_bytes(self.opts.load_save.read_bytes())
         restore = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archive_admitted=true",
-                   "a31.campaign_checkpoint_restored=true"]
-        written = self.written
-        self.written = restore + written
+                   "a31.campaign_checkpoint_restored=true", "a31.resume_keys phase=start player=123 ring=0"]
+        clock, begin, admit = self.start
+        self.start = [clock, *restore, begin, admit]
         self.check()
-        for trace in (written, restore[1:] + written, restore[::-1] + written, written + restore,
-                      restore + ["a31.campaign_checkpoint_restored=false"] + written):
-            self.written = trace
+        self.start[4] = restore[-1].replace("ring=0", "ring=64")
+        with self.assertRaisesRegex(ValueError, "key ring"):
+            self.check()
+        for trace in ([], restore[1:], restore[::-1], [restore[-1], *restore[:-1]],
+                      restore + ["a31.campaign_checkpoint_restored=false"]):
+            self.start = [clock, *trace, begin, admit]
             with self.subTest(trace=trace), self.assertRaisesRegex(ValueError, "starting checkpoint"):
                 self.check()
-        self.written = restore + written
+        self.start = [clock, begin, admit, *restore]
+        with self.assertRaisesRegex(ValueError, "starting checkpoint"):
+            self.check()
+        self.start = [clock, *restore, begin, admit]
         copy.write_bytes(b"different")
         with self.assertRaisesRegex(ValueError, "starting checkpoint"):
             self.check()
@@ -669,6 +680,52 @@ class CheckpointTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(change=True)
 
+    def test_timeout_stays_failed_if_writer_exits_cleanly_during_cleanup(self):
+        runner = run_campaign_pilot
+        opts = runner.parse_options(["M08", "--checkpoint-goal", "12", "--output", str(self.root)])
+        process = mock.Mock()
+        process.wait.side_effect = [subprocess.TimeoutExpired("host", 1), 0]
+        self.log.write_text("")
+        with mock.patch.object(runner, "parse_options", return_value=opts), \
+                mock.patch.object(runner, "play", return_value=(process, self.log)), \
+                mock.patch.object(runner, "check_checkpoint") as verify, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(runner.main(), 1)
+            verify.assert_not_called()
+
+    def test_cold_reload_rejects_failure_even_if_player_survives(self):
+        for event in ("completion=1 success=0 star_killed=0", "completion=0 success=0 star_killed=1",
+                      "completion=1 success=1 star_killed=1", "completion=1 success="):
+            self.loaded.append("a31.resume_terminal frame=420 " + event)
+            with self.subTest(event=event), self.assertRaisesRegex(ValueError, "terminal"):
+                self.check()
+            self.loaded.pop()
+        self.loaded.append("a31.resume_terminal frame=420 completion=1 success=1 star_killed=0")
+        self.check()
+
+    def test_key_ring_samples_must_belong_to_the_write_and_reload(self):
+        for trace, index in ((self.written, 3), (self.loaded, 1)):
+            original = trace[:]
+            for at in (0, len(trace) - 1):
+                trace.insert(at, trace.pop(index))
+                with self.subTest(at=at), self.assertRaisesRegex(ValueError, "key ring"):
+                    self.check()
+                trace[:] = original
+
+    def test_reload_requires_exact_live_player_and_serialized_keys(self):
+        self.check()
+        good = self.loaded[1]
+        for bad in (good.replace("ring=64", "ring=0"), good.replace("player=123", "player=124"),
+                    good + "\n" + good, "", good.replace("phase=load", "phase=start")):
+            self.loaded[1] = bad
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "key ring"):
+                self.check()
+        # The same wrong ring in both live samples must not pass by agreement.
+        self.loaded[1] = good.replace("ring=64", "ring=0")
+        self.written[3] = self.written[3].replace("ring=64", "ring=0")
+        with self.assertRaisesRegex(ValueError, "key ring"):
+            self.check()
+
     def test_cold_reload_rejects_a_second_clock_or_pilot(self):
         for extra in ("a31.host_replay_frame_ms=16 native_timing_changed=0",
                       "a31.campaign_pilot_steps_ms=16,50", self.start[1]):
@@ -753,7 +810,9 @@ class CheckpointTests(unittest.TestCase):
         folder = log.parent / "user/save"
         self.assertEqual((folder / "pilotstart.sav").read_bytes(), self.save.read_bytes())
         self.assertFalse((folder / "hostresume.sav").exists())
-        for invalid in (["--missions", "2"], ["--restarts", "1"]):
+        chain = run_campaign_pilot.parse_options(args + ["--missions", "2"])
+        self.assertEqual((chain.missions, chain.restarts, chain.checkpoint_goal), (2, 0, 2))
+        for invalid in (["--missions", "11"], ["--restarts", "1"]):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 run_campaign_pilot.parse_options(args + invalid)
 

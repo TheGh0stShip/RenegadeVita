@@ -1837,7 +1837,7 @@ static int Run_Session(int argc, char **argv)
 		// The runner copies an input save to pilotstart.sav in a new profile.
 		// Never reuse the source as the hostresume.sav output.
 		if (!campaign_pilot || !campaign_map || !pilot_mission_count || pilot_mission_count > 12 ||
-			(pilot_save && (pilot_mission_count != 1 || strcmp(pilot_save, "save\\pilotstart.sav"))) ||
+			(pilot_save && strcmp(pilot_save, "save\\pilotstart.sav")) ||
 			!number || number > 128 || *end) return 2;
 		// Earlier missions must complete the original score and level handoff.
 		if (cycle == pilot_mission_count) save_after_goal = static_cast<unsigned>(number);
@@ -2136,7 +2136,10 @@ static int Run_Session(int argc, char **argv)
 		const bool run_rooftop = rooftop && (rooftop_reload || cycle == 1);
 		const bool save_rooftop = rooftop_reload && cycle == 1;
 		const bool run_pen = pen && (cycle == 1 || !pen_handoff);
-		const bool observe_campaign = campaign_pilot || run_pen || run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
+		const bool watch_resume = campaign_resume && cycle == 2U && fresh_process &&
+			getenv("A31_HOST_LOAD_FRAMES") && getenv("A31_HOST_RESUME_TERMINAL");
+		bool reported_terminal = false;
+		const bool observe_campaign = watch_resume || campaign_pilot || run_pen || run_rooftop || campaign_restart || watch_rescue || cathedral || run_chateau || run_evac || run_raveshaw || run_mobius || run_m10_base || run_m11_finale;
 		do {
 			if (!passed) break;
 			Stage("wwmath_init");
@@ -2649,6 +2652,7 @@ static int Run_Session(int argc, char **argv)
 					!stricmp(SaveGameManager::Get_Current_Game_Filename(), checkpoint);
 				Print("campaign_checkpoint_restored", restored);
 				if (!restored) { passed = false; level_loaded = true; break; }
+				if (pilot_save) CampaignResumeProbe::Report_Keys("start", *player);
 			}
 			if (campaign_resume && cycle == 2U) {
 				// Check the restored player before cGod can create a replacement.
@@ -3159,6 +3163,7 @@ static int Run_Session(int argc, char **argv)
 				auto *player = CombatManager::Get_The_Star();
 				if (!unused || !player || !saved_state.Capture(*player)) return false;
 				CampaignResumeProbe::Report_Seat("save", *player);
+				CampaignResumeProbe::Report_Keys("save", *player);
 				saved_player_id = player->Get_ID();
 				player->Get_Position(&saved_position);
 				if (campaign_auto) {
@@ -3853,6 +3858,15 @@ static int Run_Session(int argc, char **argv)
 				extern void A31_Host_Set_Left_Stick(unsigned char, unsigned char);
 				if (strafe_m11) A31_Host_Set_Left_Stick(255, 128);
 				A31_Interactive_Run_Simulation_Frame();
+				if (watch_resume && !reported_terminal) {
+					const auto state = A31_Interactive_Get_Mission_Completion_State();
+					if (state.star_killed_observed || state.completion_observed) {
+						reported_terminal = true;
+						printf("a31.resume_terminal frame=%u completion=%d success=%d star_killed=%d\n",
+							complete_frames + 1U, state.completion_observed,
+							state.mission_succeeded, state.star_killed_observed);
+					}
+				}
 				if (strafe_m11) A31_Host_Set_Left_Stick(128, 128);
 				if (watch_rescue && !rescue_probe.Observe(complete_frames)) {
 					Print_Number("m04_unexpected_outcome_frame", complete_frames);

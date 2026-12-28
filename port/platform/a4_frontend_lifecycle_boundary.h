@@ -7,6 +7,7 @@ struct A4FrontendTrace
 {
 	bool menu_loop_active;
 	bool pause_loop_active;
+	bool terminal_dialog_active;
 	bool reload_requested;
 	bool replay_requested;
 	int replay_difficulty;
@@ -34,7 +35,7 @@ struct A4FrontendTrace
 void A4_Frontend_Reset_Trace(void);
 void A4_Frontend_Begin_Menu_Loop(void);
 void A4_Frontend_End_Menu_Loop(void);
-void A4_Frontend_Begin_Pause_Loop(void);
+void A4_Frontend_Begin_Pause_Loop(bool terminal_dialog = false);
 void A4_Frontend_Prime_WWUI_Key_Transitions(void);
 bool A4_Frontend_Is_Menu_Loop_Active(void);
 bool A4_Frontend_Exit_Requested(void);

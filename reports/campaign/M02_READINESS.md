@@ -1,5 +1,15 @@
 # M02 readiness
 
+## Dev455 key and driver checks · December 28, 2026
+
+The [host runner](../DEV455_LOAD_RECOVERY.md) now checks the live
+player and key ring against each save. Three independent dam runs
+changed objective 203 and key 6, then passed 120 frames at 16, 33
+and 50 ms. Three M01 wins reached M02 goal 11 and preserved the
+driver seat and control on reload. Starting from the older dam
+checkpoint separately reached M03. The fresh run died 4.89 seconds
+after 405117, before the older run's delay near 400192.
+
 ## Dev454 comparison after key 6 · December 28, 2026
 
 One [fresh campaign](../DEV454_DEATH_RECOVERY.md) reached goal 28

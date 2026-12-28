@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Fixed [Load Game cancellation after death](reports/DEV455_LOAD_RECOVERY.md). On PSTV, one Quit now closes the game. A save named `M02.sav` stays a save after earning an M02 rank.
+- Extended [Claude’s pilot](tools/campaign_pilot/README.md#save-after-a-campaign-handoff) to check the player and key ring across a saved start, a mission change and a cold load. Timeouts and failed missions now fail the run even when a process exits normally.
+
 - Verified [quicksave refusal during death](reports/DEV454_DEATH_RECOVERY.md) on PSTV. The log now identifies the original save decision and distinguishes death from mission failure.
 - Checked Claude’s campaign pilot against fresh profiles and older saves. One host run finished M02 from the dam and entered M03 with rank 3. A fresh campaign still stops earlier.
 

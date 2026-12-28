@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "1303f357038222b31fb37737e6992c0db66e8e9d0665c3c018a7865c1f7859a8",
-  "patch_count": 831,
+  "stage_script_sha256": "46ccf152bc70f875de513c11913aa4816e5b1c6df62f3e0699b84c390797d3ba",
+  "patch_count": 832,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4140,6 +4140,11 @@
       "sha256": "2a6a52808547f9da3316b6a2cdb2163de0f979db25b994a9ad9e4778e3396f31"
     },
     {
+      "path": "port/patches/commando-a45-load-menu-recovery.patch",
+      "stage_directory": "",
+      "sha256": "8675b9fd5556075de22231b4098752a6bd231744b63dece90570ce3888c1c7f6"
+    },
+    {
       "path": "port/patches/commando-a45-player-save-state.patch",
       "stage_directory": "",
       "sha256": "2b22c80c9c51efec9f52f66356af3a29dbfa5adbbf8850fa535948f2c8cc75cf"
@@ -4160,5 +4165,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "ddeb742bbfe3998a7812a607a168caa413b4832ba97198b04e8769b1c5014e3e"
+  "registry_sha256": "e074bdc4d32363b1482141ded702a75648ede15a8833eaf49b5dbf97b70eac28"
 }

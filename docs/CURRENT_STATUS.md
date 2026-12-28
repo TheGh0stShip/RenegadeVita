@@ -10,11 +10,12 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-On internal dev454, PSTV rejected a quicksave during the death animation and left the saves unchanged. Starting from an older dam checkpoint, the host pilot won M02 and entered M03. A fresh profile reached M02 objective 203 and died before marker 400192. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+On internal dev455, PSTV needed one Quit after cancelling Load Game in both the M03 death dialog and the M07 mission failure dialog. The host pilot preserved campaign ranks from M01 into M02 and verified a separate M02 to M03 checkpoint. The first M03 checkpoint still fails an inventory comparison at 33 ms. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita and PSTV evidence | Limits |
 | --- | --- | --- |
-| [Dev454 · internal](../reports/DEV454_DEATH_RECOVERY.md) | PSTV recorded one rejected quicksave before death dialog 196. Circle returned to the menu and Quit finished cleanly. | One M03 save. Manual save attempts during death, mission failure and handheld recovery remain open. |
+| [Dev455 · internal](../reports/DEV455_LOAD_RECOVERY.md) | PSTV needed one Quit after cancelling Load Game in both the M03 death dialog and the M07 mission failure dialog. The original saves and settings matched their backups. | Restart, loading through dialog 197 and handheld recovery still need separate checks. |
+| [Dev454 · internal](../reports/DEV454_DEATH_RECOVERY.md) | PSTV recorded one rejected quicksave before death dialog 196. Circle returned to the menu and Quit finished cleanly. | This test covered one M03 save and the quicksave input. |
 | [Dev453 · internal](../reports/DEV453_RECOVERY.md) | PSTV reloaded an M03 quicksave at 45 health with three objectives. On dev452, Load Game restored an earlier manual save after death. | The timed input missed the death animation. The handheld and mission failure dialog still need tests. |
 | [Dev452 · internal](../reports/DEV452_SAVE_VALIDATION.md) | PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 · internal](../reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |

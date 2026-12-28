@@ -1,5 +1,34 @@
 # Claude integration review · December 28, 2026
 
+## Dev455 review of saved starts and recovery
+
+The [submission decisions](#submission-review) cover the 213 numbered
+submissions in 226 archived patches. The archive also contains 1,504
+board records. Rechecking all 891 inventoried paths at `59d07dec`
+and in the dev455 snapshot found the same 818 byte matches, including
+593 of 648 code, tool and build files and nine of 13 routes. The original
+import matched 890 files including all 648 in that group. No route
+changed in this update. Hashes measure source continuity. They cannot
+show whether a mission is playable.
+
+The [pilot](../../tools/campaign_pilot/README.md#save-after-a-campaign-handoff)
+now accepts a saved start and a checkpoint on a later map. Each earlier
+map must complete its original handoff. The live player ID and key mask
+must match the corresponding native save before simulation. A cold
+process can exit normally after mission failure, so the runner checks
+the terminal callback as well as player survival. A timeout stays a
+failure even if the process exits during cleanup.
+
+The [new trials](../DEV455_LOAD_RECOVERY.md) restored the occupied M02
+vehicle after three of six M01 continuations and reloaded M03 from a
+separate M02 win. The other three M01 attempts ended in death. Three fresh
+profiles each earned M13 rank 4 but exhausted all four retries in M01. The
+strict inventory check failed on three standalone M03 starts at 33 ms. PSTV
+needed one Quit after cancelling Load Game in both the M03 death dialog and
+the M07 mission failure dialog. These results leave a continuous campaign
+open. The [remaining beta work](#remaining-beta-work) also requires
+handheld input, presentation and sustained play.
+
 ## Dev454 review of Claude’s pilot and recovery tools
 
 The archive contains 226 patch files covering all 213 numbered

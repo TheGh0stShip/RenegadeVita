@@ -96,6 +96,14 @@ struct CampaignResumeProbe {
 	std::vector<std::array<int, 4>> conversations;
 	int vehicle = 0;
 
+	// Let the host compare the live player with the original save chunk.
+	// Keep this outside the save and the existing comparison sidecar.
+	static void Report_Keys(const char *phase, SoldierGameObj &player)
+	{
+		printf("a31.resume_keys phase=%s player=%d ring=%u\n", phase, player.Get_ID(),
+			static_cast<unsigned>(player.Get_Key_Ring()));
+	}
+
 	// Keep seat evidence in the host logs, outside both the original save
 	// and the host comparison file. An occupant count cannot detect a swap.
 	static void Report_Seat(const char *phase, SoldierGameObj &player)
@@ -291,6 +299,7 @@ struct CampaignResumeProbe {
 		CampaignResumeProbe actual;
 		if (!actual.Capture(player)) return false;
 		Report_Seat("load", player);
+		Report_Keys("load", player);
 		const bool vitals = health == actual.health && shield == actual.shield;
 		const bool inventory = selected == actual.selected && weapons == actual.weapons;
 		if (!inventory) {

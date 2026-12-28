@@ -1,5 +1,16 @@
 # M07 campaign readiness
 
+## Dev455 failure observation · December 28, 2026
+
+The [unassisted checkpoint](../DEV455_LOAD_RECOVERY.md) followed the first
+route goal at 18.45 seconds in a standalone host run. The neutral process
+reported mission failure without player death at 7,380, 3,586 and 2,367
+frames for 16, 33 and 50 ms respectively. The 4,000-frame test at 33 ms
+correctly rejected this run even though the host process exited normally.
+PSTV recorded a mission failure without player death at frame 7,075 in M07.
+Cancelling Load Game from dialog 197 released the mission before the main
+menu became active.
+
 ## Evacuation route comparison · December 28, 2026
 
 In a 33 ms assisted campaign, the original route waited for objective

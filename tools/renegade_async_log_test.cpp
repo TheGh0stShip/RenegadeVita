@@ -318,6 +318,7 @@ void Test_Player_Reload_Records_After_Cap()
 		"A4 player death: v=1 frame=600 player=17 death=1 destroyed=0 t_us=98642\n",
 		"A4 death: original popup active dialogs=1 id=196; entering WWUI pump\n",
 		"A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner\n",
+		"A4 terminal menu: v=1 id=197 focus=1226 ready=1\n",
 		"A4 pause: original death dialog left; resumed=1 exit=0\n",
 		"A4 campaign-restart: original reload begin map=M08.mix frame=1000\n",
 		"A4 level preparation: begin owner=campaign-restart archive=M08.mix campaign=1\n",

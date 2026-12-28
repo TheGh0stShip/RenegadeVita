@@ -2,6 +2,22 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Reproduce the Load Game recovery check
+
+Run the staged menu and campaign checkpoint tests after rebuilding the host.
+
+```bash
+python3 -B -m unittest tools.test_vita_mission_ranks tools.test_a4_original_frontend_contract \
+  tools.test_mission_completion_contract tools.test_campaign_pilot_routes tools.test_m02_dam
+```
+
+The menu tests compile the staged last-menu and rank callbacks under
+ASan and UBSan. The [PSTV procedure](../reports/campaign/PHYSICAL_CAMPAIGN_TEST_PLAN.md#cancel-load-game-after-a-terminal-popup)
+checks the separate runtime path. Compare the first active home menu
+with session release. Loading resource 128 can occur earlier.
+The [dev455 evidence](../reports/DEV455_LOAD_RECOVERY.md) also distinguishes
+a successful save writer from the result of its cold reload.
+
 ## Reproduce interrupted save recovery
 
 Use the current interactive host binary and a new private directory

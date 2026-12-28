@@ -45,29 +45,35 @@ def inspect(data):
     if info["map"].lower() != "m02.lsd" or not info["objectives"]:
         raise ValueError("Expected an M02 save with original objectives")
     objectives = {row["id"]: (row["type"], row["status"]) for row in info["objectives"]}
+    uid, keys = player_keys(data)
+    return Progress(uid, keys, objectives)
+
+
+def player_keys(data):
+    """Follow the shared Combat player reference in any campaign save."""
 
     def descend(span, *path):
         for wanted in path:
-            matches = [(a, b) for kind, a, b in saves.chunks(data, *span, "M02")
+            matches = [(a, b) for kind, a, b in saves.chunks(data, *span, "campaign player")
                        if kind == wanted]
             if len(matches) != 1:
-                raise ValueError(f"Missing or ambiguous M02 chunk {wanted}")
+                raise ValueError(f"Missing or ambiguous player chunk {wanted}")
             span = matches[0]
         return span
 
     def field(span, tag):
-        values = [v for kind, v in saves.micro_chunks(data, *span, "M02 player") if kind == tag]
+        values = [v for kind, v in saves.micro_chunks(data, *span, "campaign player") if kind == tag]
         if len(values) != 1 or len(values[0]) != 4:
-            raise ValueError(f"Invalid M02 player field {tag}")
+            raise ValueError(f"Invalid campaign player field {tag}")
         return struct.unpack("<I", values[0])[0]
 
     combat = descend((0, len(data)), saves.LEVEL_DATA, saves.CHUNKID_COMBAT)
     target = field(descend(combat, COMBAT_MANAGER, THE_STAR, REF_VARIABLES), REF_TARGET)
     if not target:
-        raise ValueError("No active player in M02")
+        raise ValueError("No active campaign player")
     objects = descend(combat, GAME_OBJECT_MANAGER, OBJECTS)
     player = None
-    for kind, start, end in saves.chunks(data, *objects, "M02 objects"):
+    for kind, start, end in saves.chunks(data, *objects, "campaign objects"):
         if kind != SOLDIER:
             continue
         soldier = descend((start, end), OBJECT_DATA)
@@ -76,12 +82,12 @@ def inspect(data):
         if field(ref, REF_POINTER) != target:
             continue
         if player is not None:
-            raise ValueError("Ambiguous M02 player reference")
+            raise ValueError("Ambiguous campaign player reference")
         uid = field(descend(scriptable, BASE_PARENT, BASE_VARIABLES), INSTANCE_ID)
         keys = field(descend(soldier, SOLDIER_VARIABLES), KEY_RING)
-        player = Progress(uid, keys, objectives)
-    if player is None or not player.player:
-        raise ValueError("Missing M02 player")
+        player = (uid, keys)
+    if player is None or not player[0]:
+        raise ValueError("Missing campaign player")
     return player
 
 

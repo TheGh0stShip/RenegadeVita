@@ -263,6 +263,7 @@ private:
 			Starts_With(data, length, "A4 pause: original death dialog ") ||
 			Starts_With(data, length, "A4 player death: v=1 ") ||
 			Starts_With(data, length, "A4 death: original popup active ") ||
+			Starts_With(data, length, "A4 terminal menu: v=1 ") ||
 			Starts_With(data, length, "A4 campaign-restart: original reload ")) return true;
 		return Contains(data, length, "[LIFECYCLE]") || Contains(data, length, "FATAL") ||
 			Contains(data, length, "crash") || Contains(data, length, "Teardown") ||

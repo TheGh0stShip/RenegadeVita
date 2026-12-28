@@ -2,11 +2,16 @@
 
 ## December 28, 2026
 
-[Dev454](DEV454_DEATH_RECOVERY.md) is the latest internal player build.
-PSTV rejected one M03 quicksave while the player was dying. The
-save files stayed unchanged and the game returned to the main menu.
-[Dev453](DEV453_RECOVERY.md) saved and reloaded a living player
-at 45 health. Mission failure and handheld recovery remain open.
+[Dev455](DEV455_LOAD_RECOVERY.md) is the latest internal player build. PSTV
+needed one Quit after cancelling Load Game in both the M03 death dialog and
+the M07 mission failure dialog. Restart, loading through dialog 197 and
+handheld recovery still need separate checks. A standalone M03 checkpoint
+failed the inventory comparison on three 33 ms host runs. A full campaign
+is still open.
+
+[Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
+death on PSTV. [Dev453](DEV453_RECOVERY.md) saved and reloaded
+a living player at 45 health.
 
 On dev452, [all 12 host maps](DEV452_SAVE_VALIDATION.md)
 recovered interrupted saves with pending script events.

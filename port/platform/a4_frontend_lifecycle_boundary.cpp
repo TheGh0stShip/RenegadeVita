@@ -239,6 +239,7 @@ void A4_Frontend_Begin_Menu_Loop(void)
 {
 	g_frontend_trace.menu_loop_active = true;
 	g_frontend_trace.pause_loop_active = false;
+	g_frontend_trace.terminal_dialog_active = false;
 	g_frontend_trace.reload_requested = false;
 	g_frontend_trace.exit_requested = false;
 	g_frontend_trace.replay_requested = false;
@@ -263,16 +264,18 @@ void A4_Frontend_End_Menu_Loop(void)
 {
 	g_frontend_trace.menu_loop_active = false;
 	g_frontend_trace.pause_loop_active = false;
+	g_frontend_trace.terminal_dialog_active = false;
 	::memset(g_frontend_previous_keys, 0, sizeof(g_frontend_previous_keys));
 	g_frontend_repeat_key = 0;
 	g_frontend_start_dialog = NULL;
 }
 
-void A4_Frontend_Begin_Pause_Loop(void)
+void A4_Frontend_Begin_Pause_Loop(bool terminal_dialog)
 {
 	// Preserve the original launch identity and any pending exit request.
 	g_frontend_trace.menu_loop_active = true;
 	g_frontend_trace.pause_loop_active = true;
+	g_frontend_trace.terminal_dialog_active = terminal_dialog;
 	g_frontend_trace.reload_requested = false;
 	g_frontend_trace.replay_requested = false;
 	g_frontend_trace.replay_difficulty = -1;

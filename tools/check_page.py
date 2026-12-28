@@ -66,6 +66,10 @@ assert '<video controls playsinline preload="none"' in player
 assert 'poster="dev483-pstv.jpg"' in player and 'src="dev483-pstv-m02.mp4"' in player
 assert 'muted' not in player and 'autoplay' not in player
 assert "DEV483_PSTV_VIDEO.md" in player and "25.3 fps" in page
+assert "25.0 fps" in page and "DEV485_MOVIE_PLAYBACK.md" in page
+assert 'src="playback.js?v=486"' in page
+assert 'href="dev483-pstv-m02.mp4#t=0"' in player
+assert 'href="dev483-pstv-m02.mp4#t=15.691"' in player
 assert hashlib.sha256((root / "dev483-pstv-m02.mp4").read_bytes()).hexdigest() == (
     "2db6ef6846a0abc890b309f06b64b44f89de845dd234e2e84c278a3ac7378f66")
 assert hashlib.sha256((root / "dev483-pstv.jpg").read_bytes()).hexdigest() == (

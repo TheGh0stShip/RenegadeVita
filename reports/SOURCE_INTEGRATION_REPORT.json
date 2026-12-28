@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev419",
+  "milestone": "A3.5-dev434",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -648,11 +648,18 @@
   "staged_original_owner_paths": [
     "staging/commando/loadingscreen.cpp"
   ],
-  "vita_platform_renderer_validation_files": 38,
+  "vita_platform_renderer_validation_files": 49,
   "vita_translation_units": [
     "port/developer/a31_capture_telemetry.cpp",
     "port/developer/a35_campaign_flight_recorder.cpp",
     "port/developer/a35_script_lookup_telemetry.cpp",
+    "port/developer/campaign_pilot.cpp",
+    "port/developer/run_recorder.cpp",
+    "port/developer/run_recorder_video.cpp",
+    "port/developer/run_recorder_vita.cpp",
+    "port/developer/console_bench.cpp",
+    "port/developer/frame_load.cpp",
+    "port/developer/storage_time.cpp",
     "port/audio/vita/renegade_miles_provider.cpp",
     "port/audio/vita/renegade_wave_decoder.cpp",
     "port/filesystem/renegade_cache_health.cpp",
@@ -663,10 +670,12 @@
     "port/filesystem/renegade_ttfs_factory.cpp",
     "port/filesystem/renegade_registry.cpp",
     "port/platform/renegade_directinput.cpp",
+    "port/platform/renegade_vita_text.cpp",
     "port/platform/renegade_optional_services.cpp",
     "port/platform/renegade_network_provider.cpp",
     "port/renderer/vita/ww3d_vita_renderer.cpp",
     "port/renderer/vita/ww3d_vita_ffp_program_warm.cpp",
+    "port/renderer/vita/ww3d_vita_ffp_program_pack.cpp",
     "port/renderer/vita/ww3d_dx8_boundary.cpp",
     "port/renderer/vita/surface_boundary.cpp",
     "port/renderer/vita/renegade_freetype_font_provider.cpp",
@@ -680,6 +689,8 @@
     "port/platform/vita/a31_vita_runtime.cpp",
     "port/platform/vita/a35_level_load_status.cpp",
     "port/platform/vita/renegade_vita_frame_profile.cpp",
+    "port/platform/vita/renegade_vita_kernels.cpp",
+    "port/platform/vita/renegade_vita_kernel_start.cpp",
     "port/platform/a31_gameplay_boundary.cpp",
     "port/platform/a31_miscutil_boundary.cpp",
     "port/platform/a31_network_options_boundary.cpp",
@@ -700,7 +711,7 @@
     "port/platform/renegade_movie_subtitles.cpp"
   ],
   "sdk_framebuffer_helper_files": 1,
-  "compatibility_headers": 84,
+  "compatibility_headers": 90,
   "compatibility_header_paths": [
     "port/compatibility/include/DialogControl.h",
     "port/compatibility/include/GameMode.h",
@@ -753,22 +764,28 @@
     "port/compatibility/include/mutex.h",
     "port/compatibility/include/new.h",
     "port/compatibility/include/osdep.h",
+    "port/compatibility/include/renegade_box_faces.h",
     "port/compatibility/include/renegade_campaign_script_defaults.h",
+    "port/compatibility/include/renegade_frame_savings.h",
     "port/compatibility/include/renegade_io_activity.h",
     "port/compatibility/include/renegade_m01_script_defaults.h",
     "port/compatibility/include/renegade_m08_script_defaults.h",
     "port/compatibility/include/renegade_m13_area2_script_defaults.h",
+    "port/compatibility/include/renegade_name_index.h",
     "port/compatibility/include/renegade_optional_network_modes.h",
+    "port/compatibility/include/renegade_path_clock.h",
     "port/compatibility/include/renegade_practice_sight.h",
     "port/compatibility/include/renegade_script_call_defaults.h",
     "port/compatibility/include/renegade_script_pointer_exchange.h",
     "port/compatibility/include/renegade_server_config.h",
+    "port/compatibility/include/renegade_sleeping_blocker.h",
     "port/compatibility/include/renegade_target_abi.h",
     "port/compatibility/include/renegade_vita_bench_camera.h",
     "port/compatibility/include/renegade_vita_bench_hooks.h",
     "port/compatibility/include/renegade_vita_frame_alloc.h",
     "port/compatibility/include/renegade_vita_frame_profile.h",
     "port/compatibility/include/renegade_vita_hud_cost.h",
+    "port/compatibility/include/renegade_vita_kernels.h",
     "port/compatibility/include/renegade_vita_lan_address.h",
     "port/compatibility/include/renegade_vita_particle_cost.h",
     "port/compatibility/include/renegade_vita_pathfind_cost.h",
@@ -787,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 721,
-  "mechanically_patched_upstream_files": 769,
+  "patch_count": 820,
+  "mechanically_patched_upstream_files": 1020,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -855,6 +872,8 @@
     "Code/Combat/harvester.cpp",
     "Code/Combat/hud.cpp",
     "Code/Combat/hud.h",
+    "Code/Combat/hudinfo.cpp",
+    "Code/Combat/hudinfo.h",
     "Code/Combat/humanstate.cpp",
     "Code/Combat/humanstate.h",
     "Code/Combat/input.cpp",
@@ -917,6 +936,7 @@
     "Code/Combat/vehicle.h",
     "Code/Combat/vehicledriver.cpp",
     "Code/Combat/vehiclefactorygameobj.cpp",
+    "Code/Combat/viseme.cpp",
     "Code/Combat/warfactorygameobj.cpp",
     "Code/Combat/weaponbag.cpp",
     "Code/Combat/weaponbag.h",
@@ -1072,14 +1092,17 @@
     "Code/WWMath/v3_rnd.h",
     "Code/WWMath/wwmath.cpp",
     "Code/WWMath/wwmath.h",
+    "Code/ww3d2/aabtree.cpp",
     "Code/ww3d2/agg_def.cpp",
     "Code/ww3d2/animatedsoundmgr.cpp",
     "Code/ww3d2/animobj.cpp",
+    "Code/ww3d2/animobj.h",
     "Code/ww3d2/assetmgr.cpp",
     "Code/ww3d2/assetmgr.h",
     "Code/ww3d2/assetstatus.cpp",
     "Code/ww3d2/boxrobj.cpp",
     "Code/ww3d2/collect.h",
+    "Code/ww3d2/coltest.h",
     "Code/ww3d2/dazzle.cpp",
     "Code/ww3d2/ddsfile.cpp",
     "Code/ww3d2/ddsfile.h",
@@ -1094,6 +1117,7 @@
     "Code/ww3d2/dynamesh.cpp",
     "Code/ww3d2/hanim.cpp",
     "Code/ww3d2/hlod.cpp",
+    "Code/ww3d2/hlod.h",
     "Code/ww3d2/hmorphanim.cpp",
     "Code/ww3d2/hrawanim.cpp",
     "Code/ww3d2/htree.cpp",
@@ -1122,6 +1146,7 @@
     "Code/ww3d2/scene.cpp",
     "Code/ww3d2/segline.h",
     "Code/ww3d2/sortingrenderer.cpp",
+    "Code/ww3d2/soundrobj.cpp",
     "Code/ww3d2/sphereobj.cpp",
     "Code/ww3d2/texture.cpp",
     "Code/ww3d2/texture.h",
@@ -1262,6 +1287,8 @@
     "Code/wwui/ProgressCtrl.cpp",
     "Code/wwui/ProgressCtrl.h",
     "Code/wwui/buttonctrl.cpp",
+    "Code/wwui/checkboxctrl.cpp",
+    "Code/wwui/comboboxctrl.cpp",
     "Code/wwui/comboboxctrl.h",
     "Code/wwui/dialogbase.cpp",
     "Code/wwui/dialogmgr.cpp",
@@ -1269,14 +1296,21 @@
     "Code/wwui/editctrl.cpp",
     "Code/wwui/editctrl.h",
     "Code/wwui/imagectrl.cpp",
+    "Code/wwui/inputctrl.cpp",
+    "Code/wwui/inputctrl.h",
     "Code/wwui/listctrl.cpp",
     "Code/wwui/mapctrl.cpp",
     "Code/wwui/mapctrl.h",
     "Code/wwui/menubackdrop.cpp",
     "Code/wwui/menuentryctrl.cpp",
+    "Code/wwui/menuentryctrl.h",
     "Code/wwui/multilinetextctrl.cpp",
     "Code/wwui/screencursor.cpp",
+    "Code/wwui/sliderctrl.cpp",
+    "Code/wwui/sliderctrl.h",
     "Code/wwui/stylemgr.cpp",
+    "Code/wwui/tabctrl.cpp",
+    "Code/wwui/tabctrl.h",
     "Code/wwui/textmarqueectrl.cpp",
     "Code/wwui/treectrl.cpp",
     "Code/wwui/wwuiinput.cpp",
@@ -1302,10 +1336,14 @@
     "patch-target/campaign-a35-squad-movement.patch/combat/soldierobserver.cpp",
     "patch-target/campaign-a35-squad-movement.patch/scripts/Mission02.cpp",
     "patch-target/campaign-a35-squad-movement.patch/scripts/MissionDemo.cpp",
+    "patch-target/campaign-a45-save-chunk-window.patch/combat/savegame.cpp",
+    "patch-target/campaign-a45-save-chunk-window.patch/wwlib/chunkio.cpp",
+    "patch-target/campaign-a45-save-chunk-window.patch/wwlib/chunkio.h",
     "patch-target/combat-a35-borrowed-path-solver.patch/combat/action.cpp",
     "patch-target/combat-a35-building-hud-sample.patch/combat/hud.cpp",
     "patch-target/combat-a35-camera-return-state.patch/combat/ccamera.cpp",
     "patch-target/combat-a35-camera-return-state.patch/combat/ccamera.h",
+    "patch-target/combat-a35-camera-target-inside-object.patch/combat/ccamera.cpp",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/combat/vehicle.cpp",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/combat/vehicle.h",
     "patch-target/combat-a35-delayed-vehicle-owners.patch/commando/pkthandlers.cpp",
@@ -1326,6 +1364,9 @@
     "patch-target/combat-a36-interactive-world-save-status.patch/combat/elevator.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/commando/player.cpp",
     "patch-target/combat-a36-interactive-world-save-status.patch/wwphys/accessiblephys.cpp",
+    "patch-target/combat-a36-original-explosion-instances.patch/combat/combat.cpp",
+    "patch-target/combat-a36-original-explosion-instances.patch/combat/explosion.cpp",
+    "patch-target/combat-a36-original-explosion-instances.patch/combat/explosion.h",
     "patch-target/combat-a36-world-state-save-status.patch/combat/combat.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/combat/radar.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/combat/screenfademanager.cpp",
@@ -1336,10 +1377,122 @@
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainmaterialpass.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/renegadeterrainpatch.cpp",
     "patch-target/combat-a36-world-state-save-status.patch/wwphys/shakeablestaticphys.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/action.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/activeconversation.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/animcontrol.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/armedgameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/basegameobj.h",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/building.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/buildingaggregate.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/bullet.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/ccamera.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/cover.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/gameobjmanager.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/humanstate.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/humanstate.h",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/mapmgr.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/mendozabossgameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/orator.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/pathaction.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/persistentgameobjobserver.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/physicalgameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/pilot.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/raveshawbossgameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/reflist.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/reflist.h",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/savegame.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/scriptablegameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/scripts.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/smartgameobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/soldier.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/soldierobserver.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/vehicle.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/vehicledriver.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/weaponbag.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/weaponbag.h",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/weapons.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/weapons.h",
+    "patch-target/combat-a39-damaged-save-content.patch/combat/weaponview.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/commando/player.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/ww3d2/dazzle.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/ww3d2/rendobj.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwlib/widestring.h",
+    "patch-target/combat-a39-damaged-save-content.patch/wwlib/wwstring.h",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/Path.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/dynamicanimphys.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/motorvehicle.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/movephys.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/pathmgr.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/pathsolve.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/phys.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/pscene_saveload.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwphys/vehiclephys.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwsaveload/persistfactory.h",
+    "patch-target/combat-a39-damaged-save-content.patch/wwsaveload/pointerremap.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwsaveload/pointerremap.h",
+    "patch-target/combat-a39-damaged-save-content.patch/wwsaveload/saveload.cpp",
+    "patch-target/combat-a39-damaged-save-content.patch/wwsaveload/saveload.h",
     "patch-target/combat-a39-host-campaign-snapshots.patch/combat/scriptablegameobj.h",
     "patch-target/combat-a39-host-campaign-snapshots.patch/combat/spawn.h",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/cinematicgameobj.cpp",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/humanstate.cpp",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/physicalgameobj.h",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/scriptablegameobj.cpp",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/scriptablegameobj.h",
+    "patch-target/combat-a39-refused-save-teardown.patch/combat/soldier.cpp",
+    "patch-target/combat-a39-refused-save-teardown.patch/wwphys/pscene.cpp",
+    "patch-target/combat-a39-refused-save-teardown.patch/wwphys/pscene.h",
+    "patch-target/combat-a39-refused-save-teardown.patch/wwphys/pscene_saveload.cpp",
+    "patch-target/combat-a39-restart-without-always-list.patch/combat/combat.cpp",
+    "patch-target/combat-a39-save-hidden-objects.patch/combat/physicalgameobj.cpp",
+    "patch-target/combat-a39-save-hidden-objects.patch/combat/physicalgameobj.h",
+    "patch-target/combat-a39-save-hidden-objects.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a39-save-hidden-objects.patch/combat/soldier.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/combatsaveload.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/gameobjmanager.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/scriptablegameobj.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/scriptablegameobj.h",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/smartgameobj.cpp",
+    "patch-target/combat-a39-save-signals-in-flight.patch/combat/smartgameobj.h",
+    "patch-target/combat-a39-sealed-save.patch/combat/savegame.cpp",
+    "patch-target/combat-a39-sealed-save.patch/combat/savegame.h",
+    "patch-target/combat-a39-sealed-save.patch/commando/dlgloadspgame.cpp",
+    "patch-target/combat-a39-sealed-save.patch/wwlib/wwfile.h",
+    "patch-target/combat-a39-sleeping-soldier-in-the-way.patch/combat/soldier.cpp",
+    "patch-target/combat-a39-sleeping-soldier-in-the-way.patch/combat/soldier.h",
+    "patch-target/combat-a45-active-script-access.patch/combat/scripts.h",
+    "patch-target/combat-a45-device-text.patch/combat/hud.cpp",
+    "patch-target/combat-a45-device-text.patch/combat/input.cpp",
+    "patch-target/combat-a45-device-text.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a45-device-text.patch/combat/soldier.cpp",
+    "patch-target/combat-a45-film-clip-over-loiter.patch/combat/animcontrol.h",
+    "patch-target/combat-a45-film-clip-over-loiter.patch/combat/humanstate.cpp",
+    "patch-target/combat-a45-film-clip-over-loiter.patch/combat/humanstate.h",
+    "patch-target/combat-a45-film-clip-over-loiter.patch/combat/soldier.cpp",
+    "patch-target/combat-a45-finished-load-no-wait.patch/combat/combat.cpp",
+    "patch-target/combat-a45-idle-emitters-end-with-level.patch/combat/surfaceeffects.cpp",
+    "patch-target/combat-a45-idle-emitters-end-with-level.patch/combat/surfaceeffects.h",
+    "patch-target/combat-a45-idle-emitters-end-with-level.patch/commando/level.cpp",
+    "patch-target/combat-a45-map-cover-bits.patch/combat/mapmgr.h",
+    "patch-target/combat-a45-map-cover-bits.patch/wwui/mapctrl.cpp",
+    "patch-target/combat-a45-map-cover-bits.patch/wwui/mapctrl.h",
+    "patch-target/combat-a47-doors-ask-who-is-near.patch/combat/doors.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/bullet.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/damageablegameobj.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/scriptablegameobj.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/scripts.cpp",
+    "patch-target/combat-a47-fight-scopes.patch/combat/weapons.cpp",
+    "patch-target/combat-a47-text-file-read-ahead.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a47-weather-rays-nearest-first.patch/combat/WeatherMgr.cpp",
+    "patch-target/combat-a47-weather-rays-nearest-first.patch/ww3d2/coltest.h",
+    "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physaabtreecull.cpp",
+    "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physcoltest.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
+    "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
+    "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.h",
     "patch-target/commando-a35-early-win-event.patch/commando/dlgcncwinscreen.cpp",
     "patch-target/commando-a35-early-win-event.patch/commando/teammanager.cpp",
     "patch-target/commando-a35-early-win-event.patch/commando/winevent.cpp",
@@ -1351,11 +1504,28 @@
     "patch-target/commando-a35-loading-status-text.patch/loadingscreen.cpp",
     "patch-target/commando-a35-loading-status-text.patch/loadingscreen.h",
     "patch-target/commando-a35-menu-logo-sort.patch/commando/dlgmainmenu.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/assets.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/damage.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/diaglog.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/soldier.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/soldierobserver.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/staticnetworkobject.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/combat/systeminfolog.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/combatgmode.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/dlgmainmenu.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/evictionevent.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/gamedata.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/radiocommanddisplay.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/team.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/commando/teammanager.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/wwdebug/wwprofile.cpp",
+    "patch-target/commando-a35-printf-string-arguments.patch/wwlib/ffactory.cpp",
     "patch-target/commando-a35-purchase-bounds.patch/combat/purchasesettings.h",
     "patch-target/commando-a35-purchase-bounds.patch/combat/teampurchasesettings.h",
     "patch-target/commando-a35-purchase-bounds.patch/commando/vendor.cpp",
     "patch-target/commando-a35-score-advance-after-close.patch/commando/scorescreen.cpp",
     "patch-target/commando-a35-score-advance-after-close.patch/commando/scorescreen.h",
+    "patch-target/commando-a35-shadow-options.patch/commando/dlgconfigperformancetab.cpp",
     "patch-target/commando-a35-tt-mounted-options.patch/commando/gameoptionsevent.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gamedata.cpp",
     "patch-target/commando-a35-tt-resource-world.patch/commando/gameoptionsevent.cpp",
@@ -1364,6 +1534,27 @@
     "patch-target/commando-a36-direct-ip-frontend-dialog.patch/commando/dlgmainmenu.cpp",
     "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.cpp",
     "patch-target/commando-a36-save-campaign-source-binding.patch/commando/campaign.h",
+    "patch-target/commando-a39-quick-save-beside-play.patch/commando/combatgmode.cpp",
+    "patch-target/commando-a39-quick-save-beside-play.patch/commando/combatgmode.h",
+    "patch-target/commando-a39-save-with-unknown-space.patch/commando/dlgsavegame.cpp",
+    "patch-target/commando-a45-curved-surfaces-hidden.patch/commando/dlgconfigperformancetab.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgcncpurchasemainmenu.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgcncpurchasemenu.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgcncreference.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgconfigaudiotab.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgconfigvideotab.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/dlgcontrolslisttab.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/gameinitmgr.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/loadingscreen.cpp",
+    "patch-target/commando-a45-device-text.patch/commando/loadingscreen.h",
+    "patch-target/commando-a45-device-text.patch/commando/radiocommanddisplay.cpp",
+    "patch-target/commando-a45-help-current-buttons.patch/commando/dlgcncreference.cpp",
+    "patch-target/commando-a45-help-current-buttons.patch/commando/dlghelpscreen.cpp",
+    "patch-target/commando-a45-help-long-names.patch/commando/dlghelpscreen.cpp",
+    "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.cpp",
+    "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.h",
+    "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.cpp",
+    "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.h",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
     "patch-target/dev168-m13-loader-summary.patch/combat/objlibrary.cpp",
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
@@ -1504,7 +1695,12 @@
     "patch-target/scripts-a39-m09-midtro-reposition-fallback.patch/Mission09.cpp",
     "patch-target/scripts-a39-m09-one-way-lift-mobius-recovery.patch/Mission09.cpp",
     "patch-target/scripts-a39-m11-first-floor-ambience.patch/Mission11.cpp",
+    "patch-target/scripts-a39-slow-scene-commands.patch/scripts/Test_Cinematic.cpp",
     "patch-target/scripts-a45-m13-intro-camera-trace.patch/Test_Cinematic.cpp",
+    "patch-target/scripts-a45-m13-target-lists.patch/scripts/MissionX0.cpp",
+    "patch-target/scripts-a45-tutorial-lessons.patch/Mission00.cpp",
+    "patch-target/scripts-a45-tutorial-lessons.patch/mission00.h",
+    "patch-target/scripts-a47-scripts-by-name.patch/scripts/ScriptRegistrar.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -1517,6 +1713,19 @@
     "patch-target/ww3d-a35-pointgroup-lifecycle.patch/ww3d.cpp",
     "patch-target/ww3d-a35-raw-animation-frame-floor.patch/hrawanim.cpp",
     "patch-target/ww3d-a35-texture-worker-cancellation.patch/textureloader.cpp",
+    "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/agg_def.cpp",
+    "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/hlod.cpp",
+    "patch-target/ww3d2-a39-marked-light-map-missing.patch/ww3d2/meshmdlio.cpp",
+    "patch-target/ww3d2-a39-shadow-triangles.patch/ww3d2/aabtree.cpp",
+    "patch-target/ww3d2-a39-shadow-triangles.patch/ww3d2/aabtree.h",
+    "patch-target/ww3d2-a39-skin-kernel.patch/ww3d2/meshmdl.cpp",
+    "patch-target/ww3d2-a39-tree-builder-extents.patch/ww3d2/aabtreebuilder.cpp",
+    "patch-target/ww3d2-a39-tree-builder-extents.patch/ww3d2/aabtreebuilder.h",
+    "patch-target/ww3d2-a45-dds-single-read.patch/ww3d2/ddsfile.cpp",
+    "patch-target/ww3d2-a45-dds-single-read.patch/ww3d2/ddsfile.h",
+    "patch-target/ww3d2-a45-emitter-copy-flags.patch/ww3d2/part_emt.cpp",
+    "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.cpp",
+    "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.h",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
@@ -1525,6 +1734,23 @@
     "patch-target/wwaudio-a35-profile-member.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-verified-filenames.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-verified-filenames.patch/wwaudio/WWAudio.h",
+    "patch-target/wwaudio-a39-saved-sound-ids.patch/wwaudio/AudioSaveLoad.cpp",
+    "patch-target/wwaudio-a39-saved-sound-ids.patch/wwaudio/SoundScene.h",
+    "patch-target/wwaudio-a39-saved-sound-ids.patch/wwaudio/SoundSceneObj.h",
+    "patch-target/wwaudio-a45-arriving-sounds.patch/wwaudio/SoundBuffer.cpp",
+    "patch-target/wwaudio-a45-arriving-sounds.patch/wwaudio/SoundBuffer.h",
+    "patch-target/wwaudio-a45-arriving-sounds.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-a45-arriving-sounds.patch/wwaudio/WWAudio.h",
+    "patch-target/wwaudio-a45-audible-buffers.patch/wwaudio/AudibleSound.h",
+    "patch-target/wwaudio-a45-audible-buffers.patch/wwaudio/SoundScene.cpp",
+    "patch-target/wwaudio-a45-audible-buffers.patch/wwaudio/SoundScene.h",
+    "patch-target/wwaudio-a45-release-on-game-thread.patch/wwaudio/Threads.cpp",
+    "patch-target/wwaudio-a45-release-on-game-thread.patch/wwaudio/Threads.h",
+    "patch-target/wwaudio-a45-release-on-game-thread.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/SoundBuffer.cpp",
+    "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/sound2dhandle.cpp",
+    "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/soundstreamhandle.cpp",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
@@ -1545,20 +1771,62 @@
     "patch-target/wwlib-a36-chunk-string-termination.patch/chunkio.h\t2026-10-06 21:13:34.613703499 -0500",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
+    "patch-target/wwlib-a45-archive-place.patch/wwlib/wwfile.h",
+    "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathaabox.cpp",
+    "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathobbobb.cpp",
+    "patch-target/wwmath-a39-box-face-axes-first.patch/wwmath/colmathobbobb.cpp",
+    "patch-target/wwmath-a39-matrix-kernels.patch/wwmath/matrix3.cpp",
+    "patch-target/wwmath-a39-matrix-kernels.patch/wwmath/matrix3d.cpp",
+    "patch-target/wwmath-a39-matrix-kernels.patch/wwmath/matrix3d.h",
+    "patch-target/wwmath-a39-segment-box-kernel.patch/wwmath/colmathaabox.cpp",
+    "patch-target/wwmath-a39-shadow-boxes.patch/wwmath/aabtreecull.cpp",
+    "patch-target/wwmath-a39-shadow-boxes.patch/wwmath/aabtreecull.h",
+    "patch-target/wwmath-a39-shadow-boxes.patch/wwmath/colmathobbtri.cpp",
+    "patch-target/wwmath-a39-slerp-short-path.patch/wwmath/quat.cpp",
+    "patch-target/wwmath-a45-grid-used-cells.patch/wwmath/gridcull.cpp",
+    "patch-target/wwmath-a45-grid-used-cells.patch/wwmath/gridcull.h",
+    "patch-target/wwmath-a45-grid-used-cells.patch/wwphys/physgridcull.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/packetmgr.h",
+    "patch-target/wwnet-a39-known-dirty-bits.patch/wwnet/networkobject.cpp",
+    "patch-target/wwnet-a39-known-dirty-bits.patch/wwnet/networkobject.h",
+    "patch-target/wwphys-a35-air-steering-step.patch/wwphys/humanphys.cpp",
     "patch-target/wwphys-a35-boolean-intersection.patch/ww3d2/aabtree.cpp",
     "patch-target/wwphys-a35-boolean-intersection.patch/wwphys/rbody.cpp",
     "patch-target/wwphys-a35-grates.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-a35-long-step-contact.patch/wwphys/phys3.cpp",
     "patch-target/wwphys-a35-translucent-movers.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-a39-lod-change-log.patch/wwphys/phys.cpp",
+    "patch-target/wwphys-a39-lod-change-log.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-a39-particle-lod-budget.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-a39-settled-ray-end.patch/combat/combatdazzle.cpp",
+    "patch-target/wwphys-a39-settled-ray-end.patch/combat/smartgameobj.cpp",
+    "patch-target/wwphys-a39-settled-ray-end.patch/ww3d2/boxrobj.h",
+    "patch-target/wwphys-a39-settled-ray-end.patch/ww3d2/coltest.h",
+    "patch-target/wwphys-a39-settled-ray-end.patch/ww3d2/hlod.cpp",
+    "patch-target/wwphys-a39-settled-ray-end.patch/ww3d2/hlod.h",
+    "patch-target/wwphys-a39-settled-ray-end.patch/wwphys/physaabtreecull.cpp",
+    "patch-target/wwphys-a39-shadow-early-outs.patch/wwphys/dynamicshadowmanager.cpp",
+    "patch-target/wwphys-a39-shadow-outline-count.patch/wwphys/pscene_projectors.cpp",
+    "patch-target/wwphys-a39-shadow-receivers.patch/wwphys/pscene_projectors.cpp",
+    "patch-target/wwphys-a39-shadow-receivers.patch/wwphys/staticphys.h",
+    "patch-target/wwphys-a39-shadow-work-counters.patch/wwphys/pscene_projectors.cpp",
+    "patch-target/wwphys-a39-visible-list-lengths.patch/wwphys/pscene.h",
+    "patch-target/wwphys-a39-wheel-update-region.patch/ww3d2/coltest.h",
+    "patch-target/wwphys-a39-wheel-update-region.patch/wwphys/vehiclephys.cpp",
+    "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
+    "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
+    "patch-target/wwtranslatedb-a45-device-text.patch/wwtranslatedb/translateobj.cpp",
+    "patch-target/wwtranslatedb-a45-device-text.patch/wwtranslatedb/translateobj.h",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/commando/dlgmpingamechat.cpp",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp",
-    "patch-target/wwui-a35-dropdown-cell-height.patch/wwui/dropdownctrl.cpp"
+    "patch-target/wwui-a35-dropdown-cell-height.patch/wwui/dropdownctrl.cpp",
+    "patch-target/wwui-a45-pointer-after-first-move.patch/wwui/mousemgr.cpp"
   ],
   "patches": [
     {
@@ -1848,6 +2116,16 @@
         "stringtwiddler.cpp",
         "translatedb.h",
         "translatedb.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwtranslatedb-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "513d6a9cc40025c5bddd8bf3547cca2f1ae3c40bddaaa25c92bf61955fb54132",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwtranslatedb/translateobj.cpp",
+        "wwtranslatedb/translateobj.h"
       ]
     },
     {
@@ -2272,6 +2550,24 @@
       ]
     },
     {
+      "path": "port/patches/combat-a39-lightning-phase-range.patch",
+      "stage_directory": "combat",
+      "sha256": "4eea175329a0093e07d54a9f2f7aaaa9a5ae4bb13fd0c919c49118da06cb4424",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "backgroundmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-lightning-branch-delete.patch",
+      "stage_directory": "combat",
+      "sha256": "7f4ba9f4b9a52186ec9af3ac177da6e85174dc7bfe3ce3cd81dbdbc20f8e8158",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "backgroundmgr.cpp"
+      ]
+    },
+    {
       "path": "port/patches/combat-a31-hud-gcc15.patch",
       "stage_directory": "combat",
       "sha256": "ad25bba5c53f94006003d67709c2a21b6a55cd784d4395e4e66df52bb997ebbe",
@@ -2471,7 +2767,7 @@
     {
       "path": "port/patches/combat-a35-weaponview-reload-latch.patch",
       "stage_directory": "combat",
-      "sha256": "229943dbeded38136b34fcb014f0f6d1eee70207dfff1b2369b3fe8d9317b38e",
+      "sha256": "242df11d87ca0618fc9b1d8b08b90a832a0ce91703fd5497746b323ffff5a2bc",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "weapons.cpp",
@@ -2482,11 +2778,10 @@
     {
       "path": "port/patches/combat-a35-m00-ui-hud-subtitles.patch",
       "stage_directory": "combat",
-      "sha256": "2c579197f02c024e178a1e4c40f2e81df951d2782e6a198a384c48f509720907",
+      "sha256": "11aa271342a72c21f03b493b34f770a2b039870e535fa1bbe595b4aaa6873c46",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "textwindow.cpp",
-        "soldier.cpp",
         "sniper.cpp",
         "hud.cpp",
         "weaponview.cpp"
@@ -5496,6 +5791,15 @@
       ]
     },
     {
+      "path": "port/patches/wwmath-a39-slerp-short-path.patch",
+      "stage_directory": "",
+      "sha256": "4efde5bb2eb2091051c787d50478d18f702629e097dbb0bade6e05d8aa95ed7a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/quat.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a36-sorting-depth-sort-and-runs.patch",
       "stage_directory": "ww3d2",
       "sha256": "0bfc987809d41e001e72b4c744ec38086c7d5920e5186b0de77907187557cf4a",
@@ -7077,7 +7381,7 @@
     {
       "path": "port/patches/wwsaveload-a36-definition-admission.patch",
       "stage_directory": "wwsaveload",
-      "sha256": "7eff57729c5200a091649928739b855a9557e0afcc8d43f546e33904b1c16c23",
+      "sha256": "e6107a8eda58201cd96fa067775023631262e3a8a0cf5840475be1d3532e2a2c",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "definition.cpp",
@@ -7701,6 +8005,15 @@
       ]
     },
     {
+      "path": "port/patches/combat-a37-radar-hud-coordinate-range.patch",
+      "stage_directory": "combat",
+      "sha256": "78cfa5a36669075247d36707b4db6743ea1bc12a86094eb69b716e00df70b715",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "radar.cpp"
+      ]
+    },
+    {
       "path": "port/patches/combat-a38-objective-early-status.patch",
       "stage_directory": "combat",
       "sha256": "697034527aad683cfdb2562f65ab1f9f5962967fae75e7b3a7a615e6753ce7cc",
@@ -8143,12 +8456,79 @@
       ]
     },
     {
-      "path": "port/patches/combat-tut1-pathfind-cost.patch",
+      "path": "port/patches/combat-a35-turret-camera-setting.patch",
       "stage_directory": "combat",
-      "sha256": "05d9ee462c5944a8c147ad4b45188bceb46dc78cffa4b652f6eabab7c916f266",
+      "sha256": "48cbca004136a24c121d242c91ce9bcd8ee67c93badf34cc5556280f86c0c86a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "input.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-tutorial-captions.patch",
+      "stage_directory": "combat",
+      "sha256": "255da5cd403e5bd289d8f79e05d221f717cac993304227cb0c886765706744e5",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-help-text-reading-time.patch",
+      "stage_directory": "combat",
+      "sha256": "a08ba7bbb7e860050ed4ad6a3ec8b81bc000dd0f3806b0d1bbbd04a6a519cf8a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hud.cpp",
+        "hudinfo.cpp",
+        "hudinfo.h",
+        "scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a45-tutorial-lessons.patch",
+      "stage_directory": "scripts",
+      "sha256": "c95154d7fecd7d95182fff3dfa919e204570564c0eeece637174aa1cdfcc46c1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission00.cpp",
+        "mission00.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-help-screen-pad-controls.patch",
+      "stage_directory": "commando",
+      "sha256": "6a43c48b1f06d165716b777a530ddb1c73b6947435863f96a9fe9bc61a2a7007",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dlghelpscreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-viseme-sentence-end.patch",
+      "stage_directory": "combat",
+      "sha256": "9353768a58fe999bf64e081f6f19939bb2875b5ed1ed753bb2b3f075773c1027",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "viseme.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-tut1-pathfind-cost.patch",
+      "stage_directory": "combat",
+      "sha256": "569a0e6c40aa3775552aa8daba83be49b4e0489e5f853d88c287ee186392738e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-weather-draw-timing.patch",
+      "stage_directory": "combat",
+      "sha256": "38def635dea269f856faa54ef50f0489215a4565616a02378d387e2f0731e835",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "WeatherMgr.cpp"
       ]
     },
     {
@@ -8173,7 +8553,7 @@
     {
       "path": "port/patches/combat-tut1-hud-target-name-temp.patch",
       "stage_directory": "combat",
-      "sha256": "58a420baee7123ddfb65001a459594ee77028bf24ee99b109daf68344c523ab7",
+      "sha256": "f4f600769d89f79335f1ea8e40b243eb9beeb0ae8a42ab104492b244a232ff44",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "hud.cpp"
@@ -8542,6 +8922,49 @@
       ]
     },
     {
+      "path": "port/patches/wwaudio-a45-release-on-game-thread.patch",
+      "stage_directory": "",
+      "sha256": "86d569f2aae7637fbc84ca74322f8f77fdcdc3adcb5d523af2c66cfff785326f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/Threads.cpp",
+        "wwaudio/Threads.h",
+        "wwaudio/WWAudio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a45-unplayable-sound-ends.patch",
+      "stage_directory": "",
+      "sha256": "dedf26c3f1969cb3e9274852333348f31a6aee3840272477cb8e6c2932667aea",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/SoundBuffer.cpp",
+        "wwaudio/WWAudio.cpp",
+        "wwaudio/sound2dhandle.cpp",
+        "wwaudio/soundstreamhandle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a45-audible-buffers.patch",
+      "stage_directory": "",
+      "sha256": "ac3ee95d19f0c9d7e735b13a2bccb75ca418a66b2fd3f317ac8bcdb2793d2a8e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/AudibleSound.h",
+        "wwaudio/SoundScene.cpp",
+        "wwaudio/SoundScene.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-active-script-access.patch",
+      "stage_directory": "",
+      "sha256": "3acffa9e2df36abeaa07808f0b0e4864800d4cc0736293d3165ad846a44b0cf4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scripts.h"
+      ]
+    },
+    {
       "path": "port/patches/combat-a35-vehicle-sound-reference.patch",
       "stage_directory": "",
       "sha256": "b9089682a04dc78b82cd1983159fe1625fb987c05b8ae1f1611d5bd5d704e177",
@@ -8610,6 +9033,76 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "textmarqueectrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-controller-dialog-controls.patch",
+      "stage_directory": "wwui",
+      "sha256": "11062b1e045b67a4478ba83ae7a6fb101d3f64a13be5e5cbdbfa963d094454e4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "checkboxctrl.cpp",
+        "comboboxctrl.cpp",
+        "dialogbase.cpp",
+        "imagectrl.cpp",
+        "inputctrl.cpp",
+        "inputctrl.h",
+        "listctrl.cpp",
+        "mapctrl.cpp",
+        "mapctrl.h",
+        "menuentryctrl.h",
+        "sliderctrl.h",
+        "tabctrl.h",
+        "comboboxctrl.h",
+        "multilinetextctrl.cpp",
+        "sliderctrl.cpp",
+        "tabctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-binding-row-waiting-state.patch",
+      "stage_directory": "wwui",
+      "sha256": "072fdad3d4141bb0ea541f3cbd58cf0d1438130749ec18f9f2137f5bc4348910",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputctrl.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-map-cloud-array-delete.patch",
+      "stage_directory": "wwui",
+      "sha256": "99088d87b47352ba8796d447c8b3c2f600925293f4304639b91c2746b6703934",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mapctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a35-menu-entry-arrow-focus.patch",
+      "stage_directory": "wwui",
+      "sha256": "6787c089fed449142979038f39539144ccf2a6e5640b8cde8bf578a0eb828b68",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "dialogbase.cpp",
+        "menuentryctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-control-profile-durability.patch",
+      "stage_directory": "commando",
+      "sha256": "87ace75b99e72c6688fd3e79ca1cab24fcc31fe75f3743c98d91b96bc1a4d9a5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfigmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-control-profile-open-failure.patch",
+      "stage_directory": "commando",
+      "sha256": "55a7e17f81d56b9d9baf4f5329daba96a46a574d884b576c701a4fa65b86b25e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "inputconfigmgr.cpp"
       ]
     },
     {
@@ -8760,6 +9253,72 @@
       ]
     },
     {
+      "path": "port/patches/wwphys-a35-long-step-contact.patch",
+      "stage_directory": "",
+      "sha256": "3c6de390f59be53133bc285fee71f4600d970efa5c3599696128ecdd7f0e193d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/phys3.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a35-air-steering-step.patch",
+      "stage_directory": "",
+      "sha256": "9904cc6a690cf2b82a3a6d7963a74863053ed149f6b04ce86a9f58867dc6c9ac",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/humanphys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a35-touching-box-contact.patch",
+      "stage_directory": "",
+      "sha256": "50e93e237a02e0ba3bc0e035a658f82655ca506f50ea6d674aa1fe06009a1169",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmathaabox.cpp",
+        "wwmath/colmathobbobb.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a39-saved-sound-ids.patch",
+      "stage_directory": "",
+      "sha256": "cf60308acbd41ac5a8d1aced393d5a9df6c680c6aab4523dc77e6231e99acd9d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/SoundScene.h",
+        "wwaudio/SoundSceneObj.h",
+        "wwaudio/AudioSaveLoad.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-save-signals-in-flight.patch",
+      "stage_directory": "",
+      "sha256": "cc9b05868f0b16e45c7062471f19d1f19f29b22626639a8b77b52d19933bf207",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptablegameobj.h",
+        "combat/scriptablegameobj.cpp",
+        "combat/gameobjmanager.cpp",
+        "combat/scriptcommands.cpp",
+        "combat/smartgameobj.h",
+        "combat/smartgameobj.cpp",
+        "combat/combatsaveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-save-hidden-objects.patch",
+      "stage_directory": "",
+      "sha256": "b129b4cafe709b88d6a6647f5816b4d81088cda074a7e89f9e48ee3482f558b4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/physicalgameobj.h",
+        "combat/physicalgameobj.cpp",
+        "combat/soldier.cpp",
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a35-profile-named-load.patch",
       "stage_directory": "ww3d2",
       "sha256": "e1877d8f75cdcbf9df96cdb62cd3528499bdf618a7cc6222c0d565d5c102128f",
@@ -8775,6 +9334,793 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "rawfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a35-camera-target-inside-object.patch",
+      "stage_directory": "",
+      "sha256": "2a069f3916cbfc23c2ef84bddea1838da68cf2ee7be0c1ae736204abd585e9af",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/ccamera.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-ray-geometry-cull.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "cc63949aec90716e6c56307e2ff3b4cbb7b60e2216855f470c466f5c83a0b920",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "aabtree.cpp",
+        "coltest.h",
+        "mesh.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-failed-load-memo.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "252cbf8aece2590d7a343df9d0be42353af54579ddcf1e4dd2d6d40c57e2d73d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "assetmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-sound-object-copy-definition.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "3c375032af1efa3a2a064a27ec33c2773803aaed08e1adfde438e671d9b2f072",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "soundrobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-sorted-mesh-order.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "3ac3216e98cfdc5e471ebb2245a26c8f6093c2ddbbac2cefeae11b44200d944a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-unused-instance-templates.patch",
+      "stage_directory": "",
+      "sha256": "cc5ef5bf04a0e4812ba36434602b94f4a30a746b7114f6f26b6e6f69b1366edd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/agg_def.cpp",
+        "ww3d2/hlod.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a36-original-explosion-instances.patch",
+      "stage_directory": "",
+      "sha256": "1e140c2dd427915a65b455eba4ad3b724a0f5efbddcbbc8266a1bc4d3f254921",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/combat.cpp",
+        "combat/explosion.cpp",
+        "combat/explosion.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-particle-lod-budget.patch",
+      "stage_directory": "",
+      "sha256": "a2f34807a7f419ebdfbb842b9a11403e5759bf8fb74672b5c4359bb0c5fcd7d4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a39-tree-builder-extents.patch",
+      "stage_directory": "",
+      "sha256": "7678c0b60c2ab3c3e74b960428b4af20dad7cb981c6ac3637d6f813938e1b14c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/aabtreebuilder.h",
+        "ww3d2/aabtreebuilder.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a45-tree-builder-numbers.patch",
+      "stage_directory": "",
+      "sha256": "5e8c1d913ca9a9871fa43789792be599bb812bbea6100b6974c974207965d78a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/aabtreebuilder.h",
+        "ww3d2/aabtreebuilder.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwnet-a39-known-dirty-bits.patch",
+      "stage_directory": "",
+      "sha256": "fad1730f2f24d3a750340d5bcfcb7ae4995ec277b1e5ea840e6ac6742e36997e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwnet/networkobject.cpp",
+        "wwnet/networkobject.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a39-box-face-axes-first.patch",
+      "stage_directory": "",
+      "sha256": "b08a3e565644a0ff829d059e0d9f4636b12f06d14beee5d1260e3a9811596953",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmathobbobb.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a39-shadow-boxes.patch",
+      "stage_directory": "",
+      "sha256": "f310194d76c24b02e605c83e9b307e6e1c4693f5addb9ae8a32b52d71a73dd6d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/aabtreecull.cpp",
+        "wwmath/aabtreecull.h",
+        "wwmath/colmathobbtri.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a39-shadow-triangles.patch",
+      "stage_directory": "",
+      "sha256": "6843873bdd3acb79b8240251074a38bc4bc95083b0f981af12dba7d66d40065b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/aabtree.cpp",
+        "ww3d2/aabtree.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-datasafe-solo-play.patch",
+      "stage_directory": "",
+      "sha256": "5ed9102249b23d4aeb106b4960e1f10adaedd34b2c944311e24379475597258f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/datasafe.cpp",
+        "commando/datasafe.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-printf-string-arguments.patch",
+      "stage_directory": "",
+      "sha256": "534a0b4babf8f2edd1428b0febf5d58a6782bfeef5c4eae810651f7029064269",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/assets.cpp",
+        "combat/damage.cpp",
+        "combat/diaglog.cpp",
+        "combat/soldier.cpp",
+        "combat/soldierobserver.cpp",
+        "combat/staticnetworkobject.cpp",
+        "combat/systeminfolog.cpp",
+        "commando/combatgmode.cpp",
+        "commando/dlgmainmenu.cpp",
+        "commando/evictionevent.cpp",
+        "commando/gamedata.cpp",
+        "commando/radiocommanddisplay.cpp",
+        "commando/team.cpp",
+        "commando/teammanager.cpp",
+        "wwdebug/wwprofile.cpp",
+        "wwlib/ffactory.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-sleeping-soldier-in-the-way.patch",
+      "stage_directory": "",
+      "sha256": "a791f44bb1c3478d7e66846c9934d335d1d479bac2563d95ec64b4d8e9539d7d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/soldier.cpp",
+        "combat/soldier.h"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a39-slow-scene-commands.patch",
+      "stage_directory": "",
+      "sha256": "a7fbe4c8c4560258b1cf77307efc25b611116f674afc0f1f3cff8fbbd20d138b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Test_Cinematic.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-restart-without-always-list.patch",
+      "stage_directory": "",
+      "sha256": "2cbb50590feabfa6663328b8feb09b4a9e33e0c2d4fd863c4585b2d9e7d95fc2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-valid-pose-reuse.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "26010573d7085e70e452b340b0481f0dca188cf5740c6e355a9cf5f2db9d24a2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "animobj.cpp",
+        "animobj.h",
+        "hlod.cpp",
+        "hlod.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-host-path-clock.patch",
+      "stage_directory": "wwphys",
+      "sha256": "f1b5982e14f2b810b9864df0c05ac77769840e0009fa7a2f094e97b5732bff47",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pathmgr.cpp",
+        "pathsolve.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a36-ray-cull-margin.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "0fe57d7119a2a82b6d7f65c417b0379d55aa95cfbbe140db78af04d4614abe0f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "coltest.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a36-ray-caller-timing.patch",
+      "stage_directory": "wwphys",
+      "sha256": "d0e03820a54419787271cacc58517817c8919c018204c9b49ddc367ddaa901d6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "pscene_collision.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-settled-ray-end.patch",
+      "stage_directory": "",
+      "sha256": "223d6713a81e1bf1b39534175d17a5fa5a36ecbad74b1a6eaa2746f4a3454e2c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/combatdazzle.cpp",
+        "combat/smartgameobj.cpp",
+        "ww3d2/boxrobj.h",
+        "ww3d2/coltest.h",
+        "ww3d2/hlod.cpp",
+        "ww3d2/hlod.h",
+        "wwphys/physaabtreecull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-wheel-update-region.patch",
+      "stage_directory": "",
+      "sha256": "65dd5aeea268f9d7e1b6a972d323b50e54a14e94e90b3bdafacef87ebdf8bc21",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/coltest.h",
+        "wwphys/vehiclephys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-visible-list-lengths.patch",
+      "stage_directory": "",
+      "sha256": "d0064bb98cbe46a5eb83ffaebc44a90658f5fe39db55560fdb6915a972f50f22",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-early-outs.patch",
+      "stage_directory": "",
+      "sha256": "bd5ad4733d8b1ca5cff066a9a6ee5983e1d95789c16b2f4974c3f486d135ebff",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/dynamicshadowmanager.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-work-counters.patch",
+      "stage_directory": "",
+      "sha256": "b2798cebe32314f57bdadafda905fb44bc089b3f4270a067236de9d7b5578bcd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene_projectors.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-receivers.patch",
+      "stage_directory": "",
+      "sha256": "8cc2ef5c8d5127419b4c2eff1e2c8d29268918277a18e85e9dff0ace8ed5ec54",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene_projectors.cpp",
+        "wwphys/staticphys.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-shadow-outline-count.patch",
+      "stage_directory": "",
+      "sha256": "6e3c6ce3b7f8170096f820fefca4e516f9edbbeea647b047b167765879177c2c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene_projectors.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-single-object-camera.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "7bac7829bc80462530745b674e3c8d8f56d4c4e55962204dcc924caa8ebd92f3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a35-shadow-options.patch",
+      "stage_directory": "",
+      "sha256": "c61208688c039fb96c1af05038e91db0cc9d83d70c504c210f89acf916ec8b87",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgconfigperformancetab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a39-save-with-unknown-space.patch",
+      "stage_directory": "",
+      "sha256": "897d392e2961eb0b56b86a31f77afdbb1e87bac289d589737ddf61a54f78aab7",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgsavegame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a39-quick-save-beside-play.patch",
+      "stage_directory": "",
+      "sha256": "4b6a4d224784782840b55aead7b1c62681c74290f0a4cae1eba8c93423fa6a14",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/combatgmode.cpp",
+        "commando/combatgmode.h"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a35-steady-lod.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "568e7bf71b8c31cf04abc83d1ae09296fd53a8ed63e2d0c6b9aaa40cdf24dbf5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "hlod.h",
+        "hlod.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a39-lod-change-log.patch",
+      "stage_directory": "",
+      "sha256": "a5fae1885b9e4d36a7bce9d9140055a25aceefa3695060f3d1cfc3bdb5351e80",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene.cpp",
+        "wwphys/phys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "a52de826f7560c59a22f95ce0f5edcc0dbb8ab17d80f606915f509c67f060d38",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/hud.cpp",
+        "combat/input.cpp",
+        "combat/scriptcommands.cpp",
+        "combat/soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-device-text.patch",
+      "stage_directory": "",
+      "sha256": "b364412b271078cfee86eb0f48971bf8412c46548762cfbd17a837785f598197",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgcncpurchasemainmenu.cpp",
+        "commando/dlgcncpurchasemenu.cpp",
+        "commando/dlgcncreference.cpp",
+        "commando/dlgconfigaudiotab.cpp",
+        "commando/dlgconfigvideotab.cpp",
+        "commando/dlgcontrolslisttab.cpp",
+        "commando/gameinitmgr.cpp",
+        "commando/loadingscreen.cpp",
+        "commando/loadingscreen.h",
+        "commando/radiocommanddisplay.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-curved-surfaces-hidden.patch",
+      "stage_directory": "",
+      "sha256": "6b2dc2e9c4eb6cf87189aea1e01c395066621b6ecae1cc99a21dd3301db592d3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgconfigperformancetab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-help-current-buttons.patch",
+      "stage_directory": "",
+      "sha256": "fb45d0627e882f4191f81d79b181f08bd3f7b216a971a1ac051fea2466518cb6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgcncreference.cpp",
+        "commando/dlghelpscreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a45-people-root-vertices.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "dd294093d75a591e39ab4a2db28e5eb04586e2b0573775b205fe59ed31f4b814",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "meshmdlio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-loading-text.patch",
+      "stage_directory": "",
+      "sha256": "c3671dc9e33d59124420affbd71136d094657222b4d42c734a37e00b8dc83a2f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/loadingscreen.cpp",
+        "commando/loadingscreen.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a39-matrix-kernels.patch",
+      "stage_directory": "",
+      "sha256": "f3edb6d6d6e0474b7d17d362f0f2c4c1d55f21b366eaa2bbc5013a5e7884d000",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/matrix3d.cpp",
+        "wwmath/matrix3d.h",
+        "wwmath/matrix3.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a39-segment-box-kernel.patch",
+      "stage_directory": "",
+      "sha256": "60c7595e9eeb6ff16aa30812056a11ac527333f9651960400bc4876018758ed0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmathaabox.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a39-skin-kernel.patch",
+      "stage_directory": "",
+      "sha256": "872eddf4d2c8f42460544bcd8c221fafed29574698f49ce92a2d637dbd0e7491",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/meshmdl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a39-marked-light-map-missing.patch",
+      "stage_directory": "",
+      "sha256": "ca3bdc605c4bcc72c1d5900768eeb1ed2342e10b4b600dfc2cf3adb135adea3f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/meshmdlio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a45-static-mesh-instance-lifetime.patch",
+      "stage_directory": "ww3d2",
+      "sha256": "9d85afd3dd0b9d44a92f7f0d701b9af326fe2b4b25f8c667b1054e43a2b51009",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mesh.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-idle-emitters-end-with-level.patch",
+      "stage_directory": "",
+      "sha256": "80cc8f2f5607dabc563b6ebb07e7a830d1002c21712acd1b927fa6dcb80d22de",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/surfaceeffects.h",
+        "combat/surfaceeffects.cpp",
+        "commando/level.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-help-long-names.patch",
+      "stage_directory": "",
+      "sha256": "db4fe4a55ac91933694a24ed1d861a1eb67a51f6cbb2e14135d751815cab5e9b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlghelpscreen.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a45-pointer-after-first-move.patch",
+      "stage_directory": "",
+      "sha256": "a0c6a22e1a5b5661be099d17576fdcfbbf5b734d2e1d83cf12ac810a8e892785",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwui/mousemgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-finished-load-no-wait.patch",
+      "stage_directory": "",
+      "sha256": "38dff6f6f77cf297323f578feb26f0134ff7dead8c32ddd0bf25f8b2045e7a99",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/combat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a45-dds-single-read.patch",
+      "stage_directory": "",
+      "sha256": "f2665c17536ff22ab99e480051b080b4fe5e84955f841fbf8e6d9b20ea86b737",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/ddsfile.cpp",
+        "ww3d2/ddsfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a45-m13-target-lists.patch",
+      "stage_directory": "",
+      "sha256": "d5adee2c156f572d89b51b309bed3519cbfd0570bf60b46e74457870523f3ee1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/MissionX0.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a45-emitter-copy-flags.patch",
+      "stage_directory": "",
+      "sha256": "28d595b4536e112889e680106e629caaff222721f926e6b3c49e0764b8065d11",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/part_emt.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-map-cover-bits.patch",
+      "stage_directory": "",
+      "sha256": "f62b604218617ea81b675b8b7e45ae12bbdd058b549d4dc882679b2d3ab2ebdf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/mapmgr.h",
+        "wwui/mapctrl.cpp",
+        "wwui/mapctrl.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-a45-grid-used-cells.patch",
+      "stage_directory": "",
+      "sha256": "9ba0fe672e90eba12eae86291e4e188ccd79aec6600f752dbfee6941cdd6e961",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/gridcull.cpp",
+        "wwmath/gridcull.h",
+        "wwphys/physgridcull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-weather-rays-nearest-first.patch",
+      "stage_directory": "",
+      "sha256": "1e4a98701595340e976a1bf8ead6061b28cbc7f3f18967845530e0b726dc6e6a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/WeatherMgr.cpp",
+        "ww3d2/coltest.h",
+        "wwphys/physaabtreecull.cpp",
+        "wwphys/physcoltest.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a45-film-clip-over-loiter.patch",
+      "stage_directory": "",
+      "sha256": "f91599cf8231dbc63eb76d422c7ca2c46f6a25a6cf6385429e4b9e9609c4f33b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/humanstate.cpp",
+        "combat/humanstate.h",
+        "combat/animcontrol.h",
+        "combat/soldier.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-refused-save-teardown.patch",
+      "stage_directory": "",
+      "sha256": "a390e760b395ebf999b28ae7b7f40da3e6b1cc8ed55d92f41153c91bf19ceb64",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/cinematicgameobj.cpp",
+        "combat/humanstate.cpp",
+        "combat/physicalgameobj.h",
+        "combat/scriptablegameobj.cpp",
+        "combat/scriptablegameobj.h",
+        "combat/soldier.cpp",
+        "wwphys/pscene.cpp",
+        "wwphys/pscene.h",
+        "wwphys/pscene_saveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-sealed-save.patch",
+      "stage_directory": "",
+      "sha256": "e4919a07445af72d8963bed2a42d1180b62fd6795fefce87664ec06bde0ff71e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/savegame.cpp",
+        "combat/savegame.h",
+        "commando/dlgloadspgame.cpp",
+        "wwlib/wwfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a39-damaged-save-content.patch",
+      "stage_directory": "",
+      "sha256": "b17faa1300fcc0ac53c731fea5c4f574ab01edea72f9eb9609c0aabf16636638",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/action.cpp",
+        "combat/activeconversation.cpp",
+        "combat/animcontrol.cpp",
+        "combat/armedgameobj.cpp",
+        "combat/basegameobj.h",
+        "combat/building.cpp",
+        "combat/buildingaggregate.cpp",
+        "combat/bullet.cpp",
+        "combat/ccamera.cpp",
+        "combat/cover.cpp",
+        "combat/gameobjmanager.cpp",
+        "combat/humanstate.cpp",
+        "combat/humanstate.h",
+        "combat/mapmgr.cpp",
+        "combat/mendozabossgameobj.cpp",
+        "combat/orator.cpp",
+        "combat/pathaction.cpp",
+        "combat/persistentgameobjobserver.cpp",
+        "combat/physicalgameobj.cpp",
+        "combat/pilot.cpp",
+        "combat/raveshawbossgameobj.cpp",
+        "combat/reflist.cpp",
+        "combat/reflist.h",
+        "combat/savegame.cpp",
+        "combat/scriptablegameobj.cpp",
+        "combat/scripts.cpp",
+        "combat/smartgameobj.cpp",
+        "combat/soldier.cpp",
+        "combat/soldierobserver.cpp",
+        "combat/vehicle.cpp",
+        "combat/vehicledriver.cpp",
+        "combat/weaponbag.cpp",
+        "combat/weaponbag.h",
+        "combat/weapons.cpp",
+        "combat/weapons.h",
+        "combat/weaponview.cpp",
+        "commando/player.cpp",
+        "ww3d2/dazzle.cpp",
+        "ww3d2/rendobj.cpp",
+        "wwlib/widestring.h",
+        "wwlib/wwstring.h",
+        "wwphys/Path.cpp",
+        "wwphys/dynamicanimphys.cpp",
+        "wwphys/motorvehicle.cpp",
+        "wwphys/movephys.cpp",
+        "wwphys/pathmgr.cpp",
+        "wwphys/pathsolve.cpp",
+        "wwphys/phys.cpp",
+        "wwphys/pscene_saveload.cpp",
+        "wwphys/vehiclephys.cpp",
+        "wwsaveload/persistfactory.h",
+        "wwsaveload/pointerremap.cpp",
+        "wwsaveload/pointerremap.h",
+        "wwsaveload/saveload.cpp",
+        "wwsaveload/saveload.h"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a47-scripts-by-name.patch",
+      "stage_directory": "",
+      "sha256": "fcdaeace208cc86f56988aae7abe016766b648e2a8c562bf0e9fba930e4206cd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/ScriptRegistrar.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwsaveload-a47-definitions-by-name.patch",
+      "stage_directory": "",
+      "sha256": "3df6ce6d56555a82fd04c52561dc255352a3e645d79315a088946c45556232dd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwsaveload/definitionmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a47-datasafe-open-lists.patch",
+      "stage_directory": "",
+      "sha256": "1a903f61cd582abb3320371a7135e92e141a35a277c1707c8175ce7cf75d7557",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/datasafe.cpp",
+        "commando/datasafe.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-text-file-read-ahead.patch",
+      "stage_directory": "",
+      "sha256": "0d20cb8e3455ee039e8c14305bfcb700120077184e62761c8904003f65f8253a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a47-track-name-first-letter.patch",
+      "stage_directory": "",
+      "sha256": "f0cd7e8acac9b5d0dd509ba3ed69742bc0a1aedf9159d3ff0c91414c84cd89fd",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/trackedvehicle.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-doors-ask-who-is-near.patch",
+      "stage_directory": "",
+      "sha256": "99c4c7ebc9f0e89b2064a77931a0b12b91af40cce3a03d1a631bcc13cff239ee",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/doors.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a47-fight-scopes.patch",
+      "stage_directory": "",
+      "sha256": "c658c03a95ddaba170064c984cb5d7de297bfab9c3d4b16ffb5d6b07e2f854bf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/bullet.cpp",
+        "combat/weapons.cpp",
+        "combat/damageablegameobj.cpp",
+        "combat/scriptablegameobj.cpp",
+        "combat/scripts.cpp",
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a45-archive-place.patch",
+      "stage_directory": "",
+      "sha256": "3f79ba8e0ff74af1888ba0a31d7efb6aa7339427a084994b2c4fef3465e7ae41",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/wwfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-a45-arriving-sounds.patch",
+      "stage_directory": "",
+      "sha256": "12b6feb7e88fc33cc5e76e5bd72d23ae952bcf3917596bc41d02f894309c3b27",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/SoundBuffer.h",
+        "wwaudio/SoundBuffer.cpp",
+        "wwaudio/WWAudio.h",
+        "wwaudio/WWAudio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/campaign-a45-save-chunk-window.patch",
+      "stage_directory": "",
+      "sha256": "aa1502f1932a618bcade1e7276158db7ccc41aa85e2159cce41e88721495e55b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/savegame.cpp",
+        "wwlib/chunkio.cpp",
+        "wwlib/chunkio.h"
       ]
     }
   ],

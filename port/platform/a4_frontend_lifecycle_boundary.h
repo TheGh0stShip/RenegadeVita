@@ -40,6 +40,7 @@ bool A4_Frontend_Is_Menu_Loop_Active(void);
 bool A4_Frontend_Exit_Requested(void);
 int A4_Frontend_Exit_Code(void);
 bool A4_Frontend_Is_Tutorial_Source(const char *map_name);
+bool A4_Frontend_Is_Save_Path(const char *source);
 #if !RENEGADE_VITA_M00_DEMO
 bool A4_Frontend_Is_Campaign_Mission_Archive(const char *archive);
 bool A4_Frontend_Resolve_Skirmish_Archive(const char *source,

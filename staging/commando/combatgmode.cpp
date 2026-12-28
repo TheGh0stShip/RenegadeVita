@@ -1799,7 +1799,10 @@ void	CombatGameModeClass::Process_Quick_Save( bool wait )
 	const bool saved_a = _QuickSaveInProgress == QUICK_SAVE_A;
 	_QuickSaveInProgress = QUICK_SAVE_NONE;
 	// After a failure the next quick save uses the same slot again.
-	if ( state != RENEGADE_SAVE_WRITE_DONE ) return;
+	if ( state != RENEGADE_SAVE_WRITE_DONE ) {
+		HUDInfo::Set_HUD_Help_Text( L"Quick save failed. Check free space and try again.", Vector3( 1,0.4f,0.2f ) );
+		return;
+	}
 
 	RegistryClass registry( APPLICATION_SUB_KEY_NAME_OPTIONS );
 	if ( registry.Is_Valid() ) {
@@ -1821,7 +1824,10 @@ void	CombatGameModeClass::Quick_Save( void )
 	// The slot of this one depends on the one before. A card that still has not
 	// finished that one gets no second.
 	Process_Quick_Save( true );
-	if ( _QuickSaveInProgress != QUICK_SAVE_NONE ) return;
+	if ( _QuickSaveInProgress != QUICK_SAVE_NONE ) {
+		HUDInfo::Set_HUD_Help_Text( L"Still saving. Try again when the save finishes.", Vector3( 1,0.8f,0 ) );
+		return;
+	}
 #endif
 
 	bool	saveA = true;

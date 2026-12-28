@@ -27,7 +27,14 @@ class UserSettingsTests(unittest.TestCase):
 #define TRANSLATE(x) 0
 struct cGod { static bool Can_Save_Current_State() { return true; } };
 struct Vector3 { Vector3(float, float, float) {} };
-struct HUDInfo { static void Set_HUD_Help_Text(int, Vector3) {} };
+static unsigned save_errors;
+struct HUDInfo {
+    static void Set_HUD_Help_Text(int, Vector3) {}
+    static void Set_HUD_Help_Text(const wchar_t *message, Vector3) {
+        if (std::wstring(message).find(L"Quick save failed") != 0) abort();
+        ++save_errors;
+    }
+};
 static int _CommandoSaveLoad;
 static RenegadePathRoots roots;
 static bool fail;
@@ -61,6 +68,9 @@ int main(int argc, char **argv) {
         CombatGameModeClass::Quick_Save();
     }
     CombatGameModeClass::Process_Quick_Save(true);	// as at the end of a session
+    unsigned failures = 0;
+    for (const char *p = argv[2]; *p; ++p) failures += *p == 'f';
+    if (save_errors != failures) abort();
 }
 '''
         with tempfile.TemporaryDirectory(prefix='vita-quicksave-') as folder:

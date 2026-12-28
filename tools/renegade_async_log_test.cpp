@@ -261,6 +261,10 @@ void Test_Session_Cap_Truncates_In_Order()
 	Writer writer{&ring, 1000U, {}};
 	writer.Start();
 	for (unsigned i = 0U; i < 20U; ++i) assert(ring.Enqueue("filler-line\n", 12U));
+	const char begin[] = "A4 level preparation: begin\n";
+	const char complete[] = "A4 level preparation: complete\n";
+	assert(ring.Enqueue(begin, sizeof(begin) - 1U));
+	assert(ring.Enqueue(complete, sizeof(complete) - 1U));
 	assert(ring.Enqueue("[LIFECYCLE] exit\n", 17U));
 	assert(ring.Enqueue("noise\n", 6U));
 	assert(ring.Enqueue("Overall: PASS\n", 14U));
@@ -272,6 +276,8 @@ void Test_Session_Cap_Truncates_In_Order()
 	assert(marker != std::string::npos && w.find("TRUNCATED", marker + 1U) == std::string::npos);
 	assert(w.find("filler-line") < marker);
 	assert(w.rfind("filler-line") < marker);
+	assert(marker < w.find(begin) && w.find(begin) < w.find(complete));
+	assert(w.find(complete) < w.find("[LIFECYCLE] exit"));
 	assert(w.find("[LIFECYCLE] exit") > marker);
 	assert(w.find("Overall: PASS") > w.find("[LIFECYCLE] exit"));
 	assert(w.find("noise") == std::string::npos);

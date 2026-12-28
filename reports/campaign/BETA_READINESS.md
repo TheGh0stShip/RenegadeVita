@@ -1,4 +1,4 @@
-# Campaign beta readiness · 2026-12-20
+# Campaign beta readiness · 2026-12-27
 
 **Decision — remain in alpha.** A campaign beta should let a player install
 the game, start a new profile, finish the campaign through normal play,
@@ -16,6 +16,30 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 | 2. Progress | Check M02 scientists through M03 control, then complete a continuous fresh-profile run on the same release configuration. Repeat from saves across process restarts. | Reject forced progression, corrupted saves, lost objectives, broken transitions or repeatable crashes. |
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
+
+### December 27 · save recovery and restart evidence
+
+On source `0d9e072b`, the desktop campaign probe saved at frame 600,
+exited and launched a separate process for each load. M13 and M01–M11
+all passed admission, vitals, inventory, mission, observer, player outcome
+and teardown checks. All 12 save and log hashes matched the private manifest.
+The binary SHA-256 was
+`e97a869654719a628f973d63443920b281f4a5ed81314fe2174982bffb970ec3`.
+Reproduce with `python3 tools/run_campaign_resume.py build/fresh-check --fresh-process`
+using a new output directory. The separate M08 host run exercised six
+death-dialog restarts over 780 frames in one session. All six rebound the
+player. These tests predate the dev434 edits and cover early mission state.
+
+Archived handheld dev433 logs matched the distributed executable and
+their recorded log hashes. The M08 death test recorded eight complete
+restart preparations. Free VRAM fell from 11,763,648 to 11,348,800 bytes
+after the first restart and stayed there. Five more memory samples lacked
+matching preparation markers. Another M08 run recorded 11,763,648,
+9,762,176 and 9,199,600 free VRAM bytes. Only two preparations had complete
+markers there. The routes cannot establish a common leak rate. Retest
+the latter route with [paired markers](../../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts).
+Device save restoration, regular progression and sustained performance
+on the player configuration remain open.
 
 ### Dev397 desktop save and reload
 

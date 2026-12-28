@@ -29,8 +29,8 @@ class RenegadeAsyncLogRing {
 public:
 	enum { Capacity = 256U * 1024U };
 	// Per-session byte cap on lines accepted into the log. Past the soft cap
-	// only priority lines ([LIFECYCLE], FATAL, crash, Teardown, Overall:) are
-	// accepted, from a reserve. Existing log files are never pruned/rotated.
+	// only lifecycle, level boundaries and fatal/exit lines use the reserve.
+	// Existing log files are never pruned/rotated.
 	enum { Session_Soft_Cap = 4U * 1024U * 1024U, Session_Reserve = 256U * 1024U,
 		Session_Kept_Share = 384U * 1024U };
 	// A held ring drains at half capacity, leaving room for lines that arrive
@@ -235,6 +235,11 @@ private:
 		return false;
 	}
 	static bool Is_Priority(const char *data, unsigned length) {
+		// Keep the owner and elapsed time paired with the level-start memory
+		// sample even when ordinary per-frame detail has hit its cap.
+		static constexpr char boundary[] = "A4 level preparation: ";
+		if (length >= sizeof(boundary) - 1U && !memcmp(data, boundary, sizeof(boundary) - 1U))
+			return true;
 		return Contains(data, length, "[LIFECYCLE]") || Contains(data, length, "FATAL") ||
 			Contains(data, length, "crash") || Contains(data, length, "Teardown") ||
 			Contains(data, length, "Overall:");

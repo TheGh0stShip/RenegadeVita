@@ -682,7 +682,9 @@ void DirectInput::Init(void)
 	Flush();
 	g_keyboard = {};
 	memset(&g_vita_input_telemetry, 0, sizeof(g_vita_input_telemetry));
-#if !defined(RENEGADE_HOST_ABI_TEST)
+	// An upgrade can leave one-shot development requests in the user tree.
+	// A player build must neither consume them nor replace live controls.
+#if !defined(RENEGADE_HOST_ABI_TEST) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	g_select_capture_enabled = Is_Regular_File(
 		"ux0:data/renegade/user/config/input-capture-select.flag");
 	Initialize_Route_Mode();
@@ -695,7 +697,7 @@ void DirectInput::Shutdown(void)
 {
     RenegadeVitaTextEntry::Shutdown();
 	g_select_capture_enabled = false;
-#if !defined(RENEGADE_HOST_ABI_TEST)
+#if !defined(RENEGADE_HOST_ABI_TEST) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (g_route_mode == RenegadeVitaInputRoute::MODE_RECORD) {
 		const bool committed = Commit_Recorded_Route();
 		Vita_Append_A22_Runtime_Breadcrumb("input-route",
@@ -791,8 +793,10 @@ void DirectInput::Read(void)
 		g_logged_first_read_controller = true;
 	}
 			const SceCtrlData physical = controller;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			Apply_Replay_Sample(controller);
 			RenegadeVitaDevInput::Apply(controller);
+#endif
 #if RENEGADE_PAD_SOURCE
 			CampaignPilotPad pad;
 			if (g_pad_source && g_pad_source(pad)) {
@@ -809,7 +813,9 @@ void DirectInput::Read(void)
 				controller.buttons &= SCE_CTRL_START;
 				controller.lx = controller.ly = controller.rx = controller.ry = 128U;
 			}
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			Record_Sample(controller);
+#endif
 			unsigned int buttons = controller.buttons;
 			VitaTouchSample front_touch = Sample_Touch_Port(
 				SCE_TOUCH_PORT_FRONT, g_front_touch_sampling_initialized);

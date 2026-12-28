@@ -324,16 +324,22 @@ int A4_Frontend_Exit_Code(void)
 	return g_frontend_trace.exit_code;
 }
 
+// Classify the request before opening it. A damaged header can prevent
+// Peek_Map_Name from identifying a perfectly ordinary save selection.
+bool A4_Frontend_Is_Save_Path(const char *source)
+{
+	if (source == NULL) return false;
+	const size_t length = strlen(source);
+	return length > 9U && length < sizeof(g_frontend_trace.tutorial_map) &&
+		strnicmp(source, "save", 4) == 0 && (source[4] == '/' || source[4] == '\\') &&
+		stricmp(source + length - 4U, ".sav") == 0 &&
+		strstr(source, "..") == NULL && strchr(source, ':') == NULL;
+}
+
 bool A4_Frontend_Is_Tutorial_Source(const char *map_name)
 {
 	if (A31Demo::IsTutorialMap(map_name)) return true;
-	if (map_name == NULL) return false;
-	const size_t length = strlen(map_name);
-	if (length < 10U || length >= sizeof(g_frontend_trace.tutorial_map) ||
-		strnicmp(map_name, "save", 4) != 0 ||
-		(map_name[4] != '/' && map_name[4] != '\\') ||
-		stricmp(map_name + length - 4U, ".sav") != 0 ||
-		strstr(map_name, "..") != NULL || strchr(map_name, ':') != NULL) return false;
+	if (!A4_Frontend_Is_Save_Path(map_name)) return false;
 	StringClass saved_map;
 	if (!SaveGameManager::Peek_Map_Name(map_name, saved_map)) return false;
 	return stricmp(saved_map.Peek_Buffer(), "M00_Tutorial.lsd") == 0 ||
@@ -353,10 +359,7 @@ bool A4_Frontend_Resolve_Single_Player_Archive(const char *source,
 
 	StringClass saved_map;
 	const char *map = source;
-	if (length > 9U && strnicmp(source, "save", 4) == 0 &&
-		(source[4] == '/' || source[4] == '\\') &&
-		stricmp(source + length - 4U, ".sav") == 0 &&
-		strstr(source, "..") == NULL && strchr(source, ':') == NULL) {
+	if (A4_Frontend_Is_Save_Path(source)) {
 		if (!SaveGameManager::Peek_Map_Name(source, saved_map)) return false;
 		map = saved_map.Peek_Buffer();
 		*is_save = true;

@@ -3917,7 +3917,7 @@
     {
       "path": "port/patches/commando-a39-quick-save-beside-play.patch",
       "stage_directory": "",
-      "sha256": "6c8d5d4f36d1b5357359837b7a3455c7dbddbd0cc5b6386da88ae1782e606154"
+      "sha256": "4b6a4d224784782840b55aead7b1c62681c74290f0a4cae1eba8c93423fa6a14"
     },
     {
       "path": "port/patches/ww3d2-a35-steady-lod.patch",
@@ -4105,5 +4105,5 @@
       "sha256": "aa1502f1932a618bcade1e7276158db7ccc41aa85e2159cce41e88721495e55b"
     }
   ],
-  "registry_sha256": "05224d18fee30e2845a863539de38e681a986624d703f28a5ca3088155946f2c"
+  "registry_sha256": "867786475fcdd86cbe4f4128e324ce45c6b1574010fb75d5c40b6c82c72ffdea"
 }

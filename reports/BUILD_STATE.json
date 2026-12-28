@@ -1,4 +1,18 @@
 {
+  "dev434_20261227": {
+    "candidate": "A3.5-dev434",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "sha256": {
+      "vpk": "0e3200bd9bff875d5bd24ec4c3cdb0d83474161d06fbbb0fb4041c46a5a11a18",
+      "elf": "77696d0bcfc7a24058b5baeb7928de9fb6ebb28e52eabb64af0b59e1fa802f1d",
+      "eboot.bin": "344d36f81be2636355884eb921926c6b5ccce9889cc13bc0300abbe9988901f9"
+    }
+  },
   "public_prerelease": {
     "label": "A3.5-dev433",
     "report": "docs/releases/A3.5-dev433.md",

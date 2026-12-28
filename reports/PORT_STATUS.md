@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Dev434 internal candidate · December 27, 2026
+
+Failed quicksaves now report an error. A second request while the first
+write is still pending gets a separate message. An unreadable save can
+trigger a notice before level loading. With development checkpoints off,
+startup ignores leftover input replay, capture, script coverage and tutorial
+benchmark requests. The package passed ARM and Vita3K installation checks.
+The direct-client purchase diagnostic still needs a development guard.
+See [Beta readiness](campaign/BETA_READINESS.md) for the outstanding gates.
+
 ## December 27, 2026
 
 [Dev419](../docs/INSTALLING.md) remains the main download. The [dev433 prerelease](../docs/releases/A3.5-dev433.md) reports unassisted M13 completion on PSTV. Handheld M08 and M11 worst frames were shorter on different routes, with no consistent average improvement. M08 restart memory loss needs a longer test. Full campaign completion remains open.

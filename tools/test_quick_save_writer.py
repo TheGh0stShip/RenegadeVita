@@ -205,7 +205,15 @@ static RenegadeSaveWriteState Renegade_File_Factory_Poll_Write()
 }
 struct cGod { static bool Can_Save_Current_State() { return can_save; } };
 struct cMiscUtil { static bool File_Exists(const char *) { return exists; } };
-struct HUDInfo { static void Set_HUD_Help_Text(int, Vector3) { ++texts; } };
+static int errors = 0, busy = 0;
+struct HUDInfo {
+	static void Set_HUD_Help_Text(int, Vector3) { ++texts; }
+	static void Set_HUD_Help_Text(const wchar_t *message, Vector3) {
+		if (std::wstring(message).find(L"Quick save failed") == 0) ++errors;
+		else if (std::wstring(message).find(L"Still saving") == 0) ++busy;
+		else CHECK(false);
+	}
+};
 struct RegistryClass {
 	RegistryClass(const char *) {} bool Is_Valid() { return true; }
 	bool Get_Bool(const char *, bool) { return slot_a; } void Set_Bool(const char *, bool value) { slot_a = value; }
@@ -232,15 +240,22 @@ int main()
 	CombatGameModeClass::Quick_Save(); CHECK(last == B);
 	CombatGameModeClass::Quick_Save(); CHECK(last == A && waits == 1 && texts == 2);
 	CombatGameModeClass::Process_Quick_Save(true); CHECK(!slot_a && texts == 3 && waits == 2);
-	// After a failure the slot stays and no text is shown.
+	// A failed write and a file that never opened each notify once.
+	CHECK(errors == 0 && busy == 0);
 	fails = true; CombatGameModeClass::Quick_Save(); CombatGameModeClass::Process_Quick_Save(true);
-	CHECK(last == B && !slot_a && texts == 3);
+	CombatGameModeClass::Process_Quick_Save(false);
+	CHECK(last == B && !slot_a && texts == 3 && errors == 1);
+	CombatGameModeClass::Quick_Save(); state = RENEGADE_SAVE_WRITE_NONE;
+	CombatGameModeClass::Process_Quick_Save(false); CombatGameModeClass::Process_Quick_Save(false);
+	CHECK(last == B && !slot_a && texts == 3 && errors == 2);
 	fails = false; CombatGameModeClass::Quick_Save(); CombatGameModeClass::Process_Quick_Save(true);
 	CHECK(last == B && slot_a && texts == 4);
 	// The card hangs: no second save over the first, and its end still counts.
 	CombatGameModeClass::Quick_Save(); CHECK(last == A);
 	hangs = true; frames = 100; last.clear(); CombatGameModeClass::Quick_Save(); CHECK(last.empty() && slot_a && texts == 4);
+	CombatGameModeClass::Process_Quick_Save(false); CHECK(busy == 1 && errors == 2);
 	hangs = false; CombatGameModeClass::Process_Quick_Save(true); CHECK(!slot_a && texts == 5);
+	CombatGameModeClass::Process_Quick_Save(false); CHECK(!slot_a && texts == 5 && busy == 1 && errors == 2);
 	can_save = false; last.clear(); CombatGameModeClass::Quick_Save(); CHECK(last.empty());
 	puts("PASS");
 }

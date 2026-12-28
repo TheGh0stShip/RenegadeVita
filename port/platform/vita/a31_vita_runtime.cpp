@@ -3302,8 +3302,8 @@ void Log_Tutorial_Bench_Line(const char *line)
 }
 
 #if !RENEGADE_VITA_M00_DEMO
-// The loader can refuse a save only after the running game has ended. The main
-// menu then says why it is there.
+// A request may fail during the frontend peek, before a loader exists.
+// Only the pending notice survives into the next menu session.
 bool g_loading_saved_game = false;
 const wchar_t *g_refused_save_notice = NULL;
 
@@ -6227,6 +6227,10 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 			reload_archive, sizeof(reload_archive), &reload_is_save) &&
 			(reload_replay_difficulty >= 0
 				? !reload_is_save && reload_replay_difficulty <= 3 : reload_is_save);
+		if (!reload_valid && reload_replay_difficulty < 0 && A4_Frontend_Is_Save_Path(reload_source)) {
+			g_refused_save_notice = L"This saved game cannot be loaded.";
+			start_at_main_menu = true;
+		}
 		A30_Vita_Log("A4 campaign reload: source=%s archive=%s valid=%d\n",
 			reload_source, reload_valid ? reload_archive : "none", reload_valid ? 1 : 0);
 #endif
@@ -6407,6 +6411,10 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 #else
 	char selected_archive[96];
 	bool selected_save = false;
+	g_loading_saved_game = !direct_failed && trace.tutorial_start_latched &&
+		!trace.skirmish_selected && !trace.client_only_selected &&
+		!trace.lan_host_selected && !trace.lan_client_selected &&
+		A4_Frontend_Is_Save_Path(trace.tutorial_map);
 	const bool tutorial_selected = !direct_failed && trace.tutorial_start_latched &&
 		(!trace.client_only_selected || remote_join.Poll() == A31ClientConnect::StartRequested) &&
 		((trace.skirmish_selected || trace.client_only_selected ||
@@ -6774,6 +6782,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	const char *deferred_frontend_source, bool deferred_frontend_skirmish)
 {
 	A31VitaInteractiveResult result = {};
+#if !RENEGADE_VITA_M00_DEMO
+	g_loading_saved_game = false;
+#endif
 	result.attempted = true;
 	Ensure_Power_Callback_Registered();
 	Renegade_File_Factory_Reset_Statistics();
@@ -7421,6 +7432,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			StringClass round_load_source(load_source, true);
 			char selected_archive[96];
 			bool loading_checkpoint = false;
+			g_loading_saved_game = selected_source.tutorial_start_latched &&
+				!selected_source.skirmish_selected && !multiplayer_client && !lan_host &&
+				A4_Frontend_Is_Save_Path(load_source);
 				if (!selected_source.tutorial_start_latched ||
 					!((selected_source.skirmish_selected || multiplayer_client || lan_host) ?
 				 A4_Frontend_Resolve_Skirmish_Archive(load_source,
@@ -7559,10 +7573,14 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				A31VitaScopedLoadingPresenterCallback loading_callback(
 					loading_presenter);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				FILE *lookup_request = fopen(
 					"ux0:data/renegade/user/config/script-coverage.flag", "rb");
 				const bool lookup_enabled = lookup_request != NULL;
 				if (lookup_request != NULL) fclose(lookup_request);
+#else
+				const bool lookup_enabled = false;
+#endif
 				flight_memory_age = 0U;
 				A35_Campaign_Flight_Reset(RENEGADE_BUILD_CANDIDATE_LABEL,
 					RENEGADE_BUILD_CAPTURE_ROOT, RENEGADE_BUILD_RUNTIME_LOG_PATH,
@@ -8088,6 +8106,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #if !RENEGADE_VITA_M00_DEMO
 			// Save/status callbacks during gameplay must not draw the first load
 			// screen. Release its model/font references before any later unload.
+			g_loading_saved_game = false;
 			loading_callback.Disarm();
 			const bool start_behind_picture = IS_MISSION && !multiplayer_client && !lan_host &&
 				!joined_during_intermission && !selected_source.skirmish_selected;
@@ -8161,6 +8180,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				// Inert unless the flag is present and M00 is loaded; it hooks this
 				// loop and the original camera seam, never replacing either.
 				static RenegadeVitaTutorialBench::Controller tutorial_bench;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 #if RENEGADE_VITA_M00_DEMO
 				tutorial_bench.Configure(RenegadeVitaTutorialBench::Read_Flag_File(), true, true,
 					RENEGADE_BUILD_CANDIDATE_LABEL, Log_Tutorial_Bench_Line);
@@ -8168,6 +8188,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				tutorial_bench.Configure(RenegadeVitaTutorialBench::Read_Flag_File(),
 					stricmp(selected_archive, "M00_Tutorial.mix") == 0, !loading_checkpoint,
 					RENEGADE_BUILD_CANDIDATE_LABEL, Log_Tutorial_Bench_Line);
+#endif
 #endif
 				RenegadeVitaTutorialBench::Session_Guard tutorial_bench_guard(tutorial_bench);
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO

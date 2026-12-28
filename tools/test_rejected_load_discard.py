@@ -151,6 +151,57 @@ class RejectedLoadScripts(unittest.TestCase):
 
 
 class RejectedLoadNotice(unittest.TestCase):
+    def test_save_path_does_not_require_a_readable_header(self):
+        source = (ROOT / 'port/platform/a4_frontend_lifecycle_boundary.cpp').read_text()
+        predicate = body(source, 'bool A4_Frontend_Is_Save_Path(')
+        program = r'''
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#define stricmp strcasecmp
+#define strnicmp strncasecmp
+struct { char tutorial_map[96]; } g_frontend_trace;
+bool IsSave(const char *source)
+''' + predicate + r'''
+int main() {
+    assert(IsSave("save/a.sav"));
+    assert(IsSave("SAVE\\QUICKSAVE.SAV"));
+    assert(!IsSave(nullptr));
+    assert(!IsSave(""));
+    assert(!IsSave("M08.mix"));
+    assert(!IsSave("save/.sav"));
+    assert(!IsSave("save/../a.sav"));
+    assert(!IsSave("save/a:s.sav"));
+    assert(!IsSave("save/a.sav.bak"));
+    char long_path[97];
+    memset(long_path, 'a', sizeof(long_path));
+    memcpy(long_path, "save/", 5);
+    strcpy(long_path + 92, ".sav");
+    assert(!IsSave(long_path));
+    strcpy(long_path + 91, ".sav");
+    assert(IsSave(long_path));
+}
+'''
+        with tempfile.TemporaryDirectory() as folder:
+            exe = Path(folder) / 'save-path'
+            subprocess.run(['c++', '-std=c++17', '-fsanitize=address,undefined',
+                            '-x', 'c++', '-', '-o', str(exe)], input=program, text=True, check=True)
+            subprocess.run([exe], check=True, timeout=10)
+
+    def test_early_rejections_and_later_restarts_have_distinct_contexts(self):
+        runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text()
+        menu = body(runtime, 'bool Run_Original_Frontend_Intro_And_Menu(')
+        self.assertLess(menu.index('A4_Frontend_Is_Save_Path(trace.tutorial_map)'),
+                        menu.index('A4_Frontend_Resolve_Single_Player_Archive(trace.tutorial_map'))
+        self.assertLess(menu.index('!reload_valid && reload_replay_difficulty < 0'),
+                        menu.index('} else if (start_at_main_menu) {'))
+        run = runtime.split('A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(', 1)[1]
+        self.assertLess(run.index('g_loading_saved_game = false;'), run.index('"frontend-source-validation"'))
+        self.assertLess(run.index('A4_Frontend_Is_Save_Path(load_source)'), run.index('"selected-source"'))
+        self.assertLess(run.index('"selected-source"'), run.index('"selected-archive"'))
+        active = run.split('g_loading_saved_game = loading_checkpoint;', 1)[1]
+        self.assertLess(active.index('g_loading_saved_game = false;'), active.index('if (campaign_restart'))
+
     def test_the_main_menu_says_why_it_is_there(self):
         runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text('latin1')
         queue = body(runtime, 'void Queue_Local_Load_Failure_Recovery(')

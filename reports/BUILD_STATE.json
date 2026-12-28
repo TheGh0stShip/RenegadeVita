@@ -4334,26 +4334,6 @@
     "content_gates": "6/10",
     "play_tests": "HELD"
   },
-  "subtitle_restoration_20261104": {
-    "state": "HISTORICAL_OBJECT_PASS_SUPERSEDED_BY_RECOVERED_DEV247",
-    "build_directory": "build/subtitle-restoration/native-configure",
-    "historical_session": 62977,
-    "target": "RenegadeVitaA31",
-    "configured_target_inputs": 685,
-    "configured_original_units": 635,
-    "unmapped_staged_inputs": 0,
-    "focused_native_objects_compiled": 6,
-    "focused_object_receipt": "build/subtitle-restoration/configured-object-receipt.json",
-    "full_build_input_capture": "build/subtitle-restoration/full-build-inputs.json",
-    "sanitizers": "Parser and manager/adapter fixtures PASS; recording renderer only, no playback",
-    "full_link": "Original log incomplete. Separate dev247 ELF verified",
-    "self_vpk_install_launch": "NOT_PERFORMED",
-    "play_tests": "HELD",
-    "research_minimum_qualified_rounds": 100,
-    "historical_documented_rounds": 39,
-    "historical_grooming_audit": "OPEN",
-    "content_inventory_complete": false
-  },
   "retail_mix_mount_correction_20261104": {
     "state": "FOCUSED_NONPLAY_AND_ARM_OBJECT_PASS_NOT_LINKED_OR_PACKAGED",
     "arm_object_sha256": "3b813e48bdda2f920dc4eb2f6ecb38d4b2076446c32c73030c2ae6a1b3c7ae11",

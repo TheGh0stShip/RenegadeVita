@@ -15,6 +15,18 @@ warning and confirm the same slot is selected. Back out and verify
 that the original session continues without a restart or a new load.
 See the [dev472 results](../reports/DEV472_LOAD_GAME.md).
 
+## Compare snowfall at the dam
+
+Use a checkpoint build and a disposable M02 save. Keep player input
+neutral through four complete 120-frame windows. Compare the default
+mask 07 with 27 on separate launches of the same build. Only bit 0x20
+changes. Compare Weather_Render separately from Weather.
+Use 03 for a separate scalar colour comparison against 07.
+Confirm the effective mask on startup. With 03, the engine skips
+the vector lighting self-test because that calculation is off.
+Check the capture transform, sampled memory and full-frame percentiles
+before drawing conclusions. See the [dev474 report](../reports/DEV474_WEATHER_RENDER.md).
+
 ## Compare character rendering at the M02 dam
 
 Use the [dev470 checkpoint](../reports/DEV470_SKIN_COLORS.md) with

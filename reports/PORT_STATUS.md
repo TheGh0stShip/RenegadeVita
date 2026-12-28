@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Snowfall at the dam · December 28, 2026
+
+[Dev474](DEV474_WEATHER_RENDER.md) compared the original and optional weather draws on PSTV.
+At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+The scalar colour check ran at 23.58 FPS. Keep the original defaults.
+The player build remains dev473.
+Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+
 ## Quicksave order · December 28, 2026
 
 [Dev473](DEV473_SAVE_ORDER.md) keeps a delayed quicksave from reversing

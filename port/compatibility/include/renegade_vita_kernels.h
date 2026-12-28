@@ -1,6 +1,6 @@
 #pragma once
 
-// Arithmetic kernels that work on four values at a time.
+// Vita arithmetic kernels and optional draw optimizations.
 //
 // The game thread runs with FPSCR 0x03000010: denormals are flushed to zero,
 // every NaN is the default NaN, and rounding is to nearest. Those are the
@@ -10,7 +10,7 @@
 // in the same order; nothing is estimated and nothing is reassociated.
 //
 // Every kernel has a bit in the mask of config/kernels-v1.flag ("RVKN1 <m>\n",
-// two hexadecimal digits). A cleared bit runs the original scalar code.
+// two hexadecimal digits). A cleared bit runs the original code.
 
 #include <stddef.h>
 #include <stdint.h>
@@ -27,7 +27,8 @@ enum RenegadeVitaKernelBit {
 	RENEGADE_KERNEL_LIGHT = 0x04,        // material colours of a mesh pass
 	RENEGADE_KERNEL_SEGMENT_BOX = 0x08,  // line segment against an aligned box
 	RENEGADE_KERNEL_SKIN_COLOR = 0x10,   // opt-in white textured skins, original alpha
-	RENEGADE_KERNEL_ALL = 0x1f,
+	RENEGADE_KERNEL_WEATHER = 0x20,      // opt-in per-draw camera data for precipitation
+	RENEGADE_KERNEL_ALL = 0x3f,
 	// The box test computes every axis, the scalar code leaves at the first one
 	// that separates. Which of them wins depends on the scene, so it stays off
 	// until a console run has decided.

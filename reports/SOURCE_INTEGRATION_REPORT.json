@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev473",
+  "milestone": "A3.5-dev474",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 845,
-  "mechanically_patched_upstream_files": 1059,
+  "patch_count": 846,
+  "mechanically_patched_upstream_files": 1060,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1497,6 +1497,7 @@
     "patch-target/combat-a47-weather-rays-nearest-first.patch/ww3d2/coltest.h",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physaabtreecull.cpp",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physcoltest.h",
+    "patch-target/combat-a48-weather-camera.patch/combat/WeatherMgr.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -9974,6 +9975,15 @@
         "ww3d2/coltest.h",
         "wwphys/physaabtreecull.cpp",
         "wwphys/physcoltest.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a48-weather-camera.patch",
+      "stage_directory": "",
+      "sha256": "86e761094e65a8861e9f7c084069687e0542cc7dc9bb27c8cf831fe5b7bc5141",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/WeatherMgr.cpp"
       ]
     },
     {

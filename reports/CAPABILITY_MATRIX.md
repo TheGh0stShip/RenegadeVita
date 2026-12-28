@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev474](DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing. |
 | [Dev473](DEV473_SAVE_ORDER.md) · The host preserved both manual overwrites after an earlier quicksave exceeded the five-second wait. | Check slow storage and visible feedback on both devices. |
 | [Dev472](DEV472_LOAD_GAME.md) · Two warnings returned to their rows on PSTV. After death in M03, a valid selection loaded M02. | Check warning text and repeat on handheld. |
 | [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) · Both menu paths preserved a damaged M03 save and its intact backup in host tests. PSTV blocked both Save Game changes. | Verify readable dialogs, low space and the full mission on both devices. |

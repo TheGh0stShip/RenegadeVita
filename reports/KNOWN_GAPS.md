@@ -1,5 +1,10 @@
 # Known gaps
 
+## M02 weather · December 28, 2026
+
+[Dev474](DEV474_WEATHER_RENDER.md) covered a fixed view on PSTV. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+
 ## Quicksave order and loading · December 28, 2026
 
 [Dev473](DEV473_SAVE_ORDER.md) covered the slow-writer race on the host.

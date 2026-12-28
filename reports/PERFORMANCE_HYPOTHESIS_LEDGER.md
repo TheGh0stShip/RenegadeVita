@@ -1,5 +1,17 @@
 # Performance hypothesis ledger
 
+## M02 camera reuse · December 28, 2026
+
+[Dev474](DEV474_WEATHER_RENDER.md) tested the snowfall hypothesis below on PSTV.
+At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+Keep the original draw as the default. Reusing the camera reduced
+weather draw time by 0.082 ms per frame in this pair. All 960 timed
+frames still missed 30 FPS. The comparison stays opt-in.
+A third run with scalar vertex colours took 8.72 ms per frame for
+the immediate mesh passes versus 7.41 ms with the vector path.
+Retain vector colours.
+Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+
 ## M02 snowfall · December 28, 2026
 
 The two [dev470 sessions](DEV470_SKIN_COLORS.md) averaged 3.158

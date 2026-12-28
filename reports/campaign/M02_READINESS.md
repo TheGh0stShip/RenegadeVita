@@ -1,5 +1,13 @@
 # M02 readiness
 
+## Dev474 · Snow at the dam
+
+[Dev474](../DEV474_WEATHER_RENDER.md) compared four 120-frame windows for each draw path.
+At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+The scalar colour comparison cost another 1.31 ms per frame in
+the immediate mesh path. Retain the current vector calculation.
+Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+
 ## Save Game after a quicksave · December 28, 2026
 
 [Dev473](../DEV473_SAVE_ORDER.md) verified the reverse of the dev468

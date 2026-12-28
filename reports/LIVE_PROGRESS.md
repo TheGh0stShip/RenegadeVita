@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev474 · December 28, 2026
+
+[████] 4/4 comparison checks complete.
+
+[Dev474](DEV474_WEATHER_RENDER.md) passed host, package and Vita3K installation checks.
+At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+PSTV returned to dev473.
+Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+
 ## Dev473 · December 28, 2026
 
 [████] 4/4 save checks complete.

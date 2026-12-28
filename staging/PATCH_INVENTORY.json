@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "a71a9ce04848d1f8e54beac19eab86c317294e544d7c0c55a276dbd9fb94da98",
-  "patch_count": 845,
+  "stage_script_sha256": "13028f39283ba03bc23ad5b0f05b48a147fdb8934d97db351612f0c689455fe7",
+  "patch_count": 846,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4045,6 +4045,11 @@
       "sha256": "1e4a98701595340e976a1bf8ead6061b28cbc7f3f18967845530e0b726dc6e6a"
     },
     {
+      "path": "port/patches/combat-a48-weather-camera.patch",
+      "stage_directory": "",
+      "sha256": "86e761094e65a8861e9f7c084069687e0542cc7dc9bb27c8cf831fe5b7bc5141"
+    },
+    {
       "path": "port/patches/combat-a45-film-clip-over-loiter.patch",
       "stage_directory": "",
       "sha256": "f91599cf8231dbc63eb76d422c7ca2c46f6a25a6cf6385429e4b9e9609c4f33b"
@@ -4230,5 +4235,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "bb009c540efbe8e4c50fee42218ca7d6a75df5b5fda48b23c75512499081c063"
+  "registry_sha256": "b1851e5e06e668cb9bb1074b9b2537947181db9c7152ba05c7c7e5043fed6a89"
 }

@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 430,
+  "modules": 431,
   "lanes": {
    "pure": 193,
    "retail": 9,
    "artifact": 8,
    "compiled": 73,
-   "sanitizer": 147,
+   "sanitizer": 148,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 424
+   "unittest": 425
   },
   "tags": {
-   "compiles-host-c++": 220,
+   "compiles-host-c++": 221,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -28,12 +28,12 @@
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
    "needs-retail-data": 17,
-   "needs-upstream": 64,
+   "needs-upstream": 65,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 147,
+   "sanitizer": 148,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -5244,6 +5244,21 @@
    ],
    "reasons": [
     "compiler: g++"
+   ]
+  },
+  "tools/test_weather_render.py": {
+   "module": "tools.test_weather_render",
+   "kind": "unittest",
+   "run": "discover",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_win32_time_compat.py": {

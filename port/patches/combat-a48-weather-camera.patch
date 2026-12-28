@@ -1,0 +1,102 @@
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -58,4 +58,6 @@
+ #include "wwmemlog.h"
+ #include "wwprofile.h"
++#include "renegade_vita_kernels.h"
++#include <type_traits>
+ 
+ 
+@@ -1018,8 +1020,11 @@
+ 
+ 		WW3D::Add_To_Static_Sort_List (this, sortlevel);
+-
+-	} else {
+-
+-		WWPROFILE("Weather Render");
++		return;
++	}
++
++	WWPROFILE("Weather Render");
++	// Specialize once per draw, keeping the mask test outside the particle loop.
++	auto draw_particles = [&](auto mode) {
++		constexpr bool reuse = decltype(mode)::value;
+ 
+ 		const Vector3 zero  (0.0f, 0.0f, 0.0f);
+@@ -1033,5 +1038,5 @@
+ 		Vector3			 x, y;
+ 		float				 w, h;
+-		Vector3			 offset [VERTICES_PER_TRIANGLE];
++		Vector3			 dynamic_offset [VERTICES_PER_TRIANGLE];
+ 		Vector3			 camerafocus;
+ 		ParticleStruct *particleptr;
+@@ -1068,8 +1073,20 @@
+ 		#endif
+ 
+- 		camerafocus = rinfo.Camera.Get_Transform().Get_Z_Vector();
++		const auto &camera_transform = rinfo.Camera.Get_Transform();
++		camerafocus = camera_transform.Get_Z_Vector();
+ 		particleptr = ParticleHead;
+ 		processedparticlecount = 0;
+ 		bufferparticlecount = MIN (MAX_IB_PARTICLE_COUNT, ParticleCount);
++		// Use the final draw camera, including shake. Nothing survives this call.
++		const FrustumClass *frustum = nullptr;
++		Vector3 camera_offset [VERTICES_PER_TRIANGLE];
++		if (reuse && ParticleCount > 0) {
++			frustum = &rinfo.Camera.Get_Frustum();
++			const Vector3 right = camera_transform.Get_X_Vector();
++			const Vector3 up = camera_transform.Get_Y_Vector();
++			camera_offset [0] = -HalfParticleHeight * up;
++			camera_offset [1] =  HalfParticleHeight * up + HalfParticleWidth * right;
++			camera_offset [2] =  HalfParticleHeight * up - HalfParticleWidth * right;
++		}
+ 		while (processedparticlecount < ParticleCount) {
+ 
+@@ -1098,9 +1115,10 @@
+ 
+ 					// Optimization: only submit this particle for rendering if it is in the view frustum.
+-					if (CollisionMath::Overlap_Test (rinfo.Camera.Get_Frustum(), position) != CollisionMath::OUTSIDE) {
++					if (CollisionMath::Overlap_Test (reuse ? *frustum : rinfo.Camera.Get_Frustum(), position) != CollisionMath::OUTSIDE) {
+ 
+ 						unsigned base;
+ 						float		alphaheight, alpha;
+ 
++						const Vector3 *offset = dynamic_offset;
+ 						switch (particleptr->RenderMode) {
+ 
+@@ -1115,4 +1133,8 @@
+ 
+ 							case RENDER_MODE_CAMERA_ALIGNED:
++								if constexpr (reuse) {
++									offset = camera_offset;
++									break;
++								}
+ 								x = rinfo.Camera.Get_Transform().Get_X_Vector();
+ 								y = rinfo.Camera.Get_Transform().Get_Y_Vector();
+@@ -1164,7 +1186,9 @@
+ 						}
+ 
+-						offset [0] = -h * y;
+-						offset [1] =  h * y + w * x;
+-						offset [2] =  h * y - w * x;
++						if (offset == dynamic_offset) {
++							dynamic_offset [0] = -h * y;
++							dynamic_offset [1] =  h * y + w * x;
++							dynamic_offset [2] =  h * y - w * x;
++						}
+ 
+ 						base = particleptr->Page * VERTICES_PER_TRIANGLE;
+@@ -1233,5 +1257,12 @@
+ 		DX8Wrapper::Set_DX8_Render_State (D3DRS_ZBIAS, 0);
+ 		#endif
+-	}
++	};
++#if RENEGADE_VITA_KERNELS
++	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_WEATHER)) {
++		draw_particles(std::true_type{});
++		return;
++	}
++#endif
++	draw_particles(std::false_type{});
+ }
+ 

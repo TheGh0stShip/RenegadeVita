@@ -12,6 +12,8 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 [Dev473](../reports/DEV473_SAVE_ORDER.md) is the current internal alpha. If a slow quicksave finishes while Save Game is open, the next quicksave respects the slot you most recently overwrote.
 
+[Dev474](../reports/DEV474_WEATHER_RENDER.md) is a separate renderer comparison. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. The PSTV was restored to dev473.
+
 [Dev472](../reports/DEV472_LOAD_GAME.md) also checks the saved mission before leaving the current game. On PSTV, after a death in M03, Load Game rejected two unusable saves and then loaded M02 with all 18 objectives.
 
 [Dev470](../reports/DEV470_SKIN_COLORS.md) measured about 26 ms of rendering per frame on PSTV at the M02 dam. The experimental character colour path stays off by default.

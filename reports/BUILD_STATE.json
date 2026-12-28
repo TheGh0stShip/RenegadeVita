@@ -1,4 +1,154 @@
 {
+  "dev474_weather_render_20261228": {
+    "candidate": "A3.5-dev474",
+    "review": "reports/DEV474_WEATHER_RENDER.md",
+    "status": "Checkpoint comparison only. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.",
+    "default_mask": "07",
+    "player_build": "A3.5-dev473",
+    "host": {
+      "focused": 411,
+      "pure": 1431,
+      "modules": 190,
+      "weather_and_renderer": 22,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "scenes": 360,
+      "particles": 664524,
+      "vertices": 947823,
+      "batches": 385,
+      "frustum_queries": [
+        664524,
+        324
+      ],
+      "transform_queries": [
+        229882,
+        360
+      ],
+      "negative_checks": 3
+    },
+    "build": {
+      "label": "A3.5-dev474",
+      "vpk": "9e0ae0a09227d0490b5001d789628ef5afaffeda32b29e02ba59f752e0b40045",
+      "self": "22d9580b9397fa158237a96920fb0668d98d49d823c62c7a1c1379280e64d5e3",
+      "elf": "94616fcbb4d6645baa82667d85d465a19b4c6dabf3c4333b0a7f0218b0bc301c",
+      "vpk_bytes": 6895602,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 846,
+      "map_sha256": "bf455bc3278d279bd8fa2021cee5b6fcfc84d235efad03e22ca45b37c93e9b19",
+      "symbols_sha256": "9f693e1542f62c66819b326d363b9313db0313bd36d196871e0245272ba6bff5",
+      "inventory_sha256": "30455b3384fe77ff1a1cb80b05a12f6b0aec943e334f0592efe29ef9dcdb8013",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": true
+    },
+    "pstv": {
+      "timed_frames_per_run": 480,
+      "frame_us_order": [
+        "median",
+        "p95",
+        "p99",
+        "worst"
+      ],
+      "camera_position_and_capture_transform_match": true,
+      "cpu_late_in_three_complete_windows_per_run": 360,
+      "gpu_late_in_same_windows": 0,
+      "original": {
+        "mask": "07",
+        "receipt": "ffc8e4e66f1e6d93477591911248137edb1929535ad5267aebe0f0825715c93b",
+        "session": "9738d995a8b45be42455762df53dc711c438431a0c154f0cb97d02ac9cae7f63",
+        "capture": "04a240af6affe1a937a711a1ab0f823ab529705918625078f3eb07bc610454da",
+        "fps": 24.229,
+        "frame_us": [
+          41369,
+          45224,
+          49495,
+          54288
+        ],
+        "over": 480,
+        "render_us": 26548.07,
+        "simulation_us": 14721.34,
+        "mesh_submit_us": 12759.59,
+        "mesh_immediate_us": 7410.84,
+        "immediate_calls": 26714,
+        "heap_max": 131515480,
+        "vitagl_min": 147598912,
+        "draw_windows_us": [
+          2937,
+          3223,
+          3324,
+          3412
+        ]
+      },
+      "shared_camera": {
+        "mask": "27",
+        "receipt": "7bc31f1ef5eddf7f3806b616545e1995fb96240ca1b67908a179b3f14711f2e5",
+        "session": "81fc101989e2820485b7a5c01b2259fe51028e14e10b274d60897e9128ffa648",
+        "capture": "c3deef75399dd2444479e470ff9fc91649afffc55d6ce4de6454fb27c099743b",
+        "fps": 24.24,
+        "frame_us": [
+          41115,
+          45166,
+          49967,
+          53352
+        ],
+        "over": 480,
+        "render_us": 26292.16,
+        "simulation_us": 14958.71,
+        "mesh_submit_us": 12597.71,
+        "mesh_immediate_us": 7296.69,
+        "immediate_calls": 25997,
+        "heap_max": 131683344,
+        "vitagl_min": 147598912,
+        "draw_windows_us": [
+          2885,
+          3172,
+          3219,
+          3293
+        ]
+      },
+      "scalar_colours": {
+        "mask": "03",
+        "receipt": "29f46177a7afd237a5fcb7ff7f00578c8806d25b1f93eda464ecc3b8397f04d9",
+        "session": "adea6a65a6a69f3fb1bea2a7812192d8c898bb6b8e3a06402190937fdbba4df3",
+        "capture": "2f867bed1938b6f5aede5cd2e7d8e54f962c96168b1f402e1656780aded6148b",
+        "fps": 23.576,
+        "frame_us": [
+          42125,
+          46193,
+          49975,
+          58326
+        ],
+        "over": 480,
+        "render_us": 27621.5,
+        "simulation_us": 14790.32,
+        "mesh_submit_us": 14037.9,
+        "mesh_immediate_us": 8724.63,
+        "immediate_calls": 25889,
+        "heap_max": 131705984,
+        "vitagl_min": 147598912,
+        "draw_windows_us": [
+          2972,
+          3211,
+          3283,
+          3308
+        ]
+      },
+      "weather_capture_difference": {
+        "changed": 82027,
+        "total": 522240,
+        "mean_abs_channel_error": 0.6349
+      },
+      "scalar_capture_difference": {
+        "changed": 73273,
+        "total": 522240,
+        "mean_abs_channel_error": 1.1918
+      },
+      "dev473_player_restored": true
+    },
+    "decision": "Keep the original draw as the default. Reusing the camera reduced\nweather draw time by 0.082 ms per frame in this pair. All 960 timed\nframes still missed 30 FPS. The comparison stays opt-in.",
+    "next": "Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing."
+  },
   "dev473_save_order_20261228": {
     "candidate": "A3.5-dev473",
     "review": "reports/DEV473_SAVE_ORDER.md",

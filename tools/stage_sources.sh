@@ -2719,6 +2719,12 @@ test "$(sha256sum "$rv_stage/wwphys/physcoltest.h" | cut -d' ' -f1)" = \
 	"f2e82240b20c834ab73ef0f617a0e768744c5272258b290c9d14f8b510a660e9"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-weather-rays-nearest-first.patch"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = \
+	"2f20702da1843dfae1baf0579bf76f37056d79ba96aaeec24a020cce3c5effc8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a48-weather-camera.patch"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = \
+	"7bd634f46c44a8fd72de7c710741fd6c4df5c23448e89c10fd62bb6d69482dc7"
 # Whoever is carried by a film keeps its clip when an idle movement is due.
 test "$(sha256sum "$rv_stage/combat/humanstate.cpp" | cut -d' ' -f1)" = \
 	"c14ecc46afab78963209a90f275abeec7a28e7e161251567cd57820106985c03"

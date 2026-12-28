@@ -14,6 +14,11 @@ both lookup models. The loader can also report a read failure through
 the same warning. A filename in the progress display alone cannot
 identify a failed load.
 
+A [mesh inventory](../PERFORMANCE_HYPOTHESIS_LEDGER.md#direct-mesh-draw-ranges--december-28-2026)
+found that every one of the 2,686 meshes in M02.mix references its
+last vertex. Shortening the end of the draw range would save no
+vertices on those models.
+
 ## Dev474 · Snow at the dam
 
 [Dev474](../DEV474_WEATHER_RENDER.md) compared four 120-frame windows for each draw path.

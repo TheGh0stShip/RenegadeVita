@@ -1,5 +1,50 @@
 # Performance hypothesis ledger
 
+## Direct mesh draw ranges · December 28, 2026
+
+**Keep the current range.** The [direct mesh pass](../port/renderer/vita/ww3d_vita_renderer.cpp)
+checks the highest triangle index before lighting vertices and submitting
+the model arrays. Stopping at that index could avoid lighting and copying
+any unused vertices at the end. Changing this path would also need to
+preserve the last corner, both texture stages and the fallback for
+out-of-range indices.
+
+Two read-only scans agreed on every count below. Each row counts the
+stored W3D entries in that archive, including alternative models and
+levels of detail. These counts have no visibility or draw-frequency
+weighting. They cannot predict the frame time.
+
+| Archive | W3D files | Meshes | Vertices | Meshes with an unused suffix | Vertices in those suffixes | Skinned meshes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always2.dat | 21 | 1,803 | 67,932 | 0 | 0 | 57 |
+| always.dat | 3,069 | 13,446 | 676,842 | 59 | 406 | 937 |
+| M02.mix | 70 | 2,686 | 110,299 | 0 | 0 | 11 |
+| Total | 3,160 | 17,935 | 855,073 | 59 | 406 | 1,005 |
+
+Only 0.0475% of the stored vertices fell beyond the last referenced
+index. No skinned mesh had such a suffix. The largest suffix was 12
+vertices. Always.dbs held no W3D entries. A separate lookup in
+[Vita mount order](../tools/audit_campaign_asset_closure.py) resolved
+1,430 shared preload names and 534 additional M02 names. The resolved
+meshes had 256 trailing vertices out of 367,509. The nine unresolved
+M02 names are still tracked in [M02 readiness](campaign/M02_READINESS.md).
+
+To reproduce the count, read every top-level mesh with the
+[archive and chunk readers](../tools/census_ffp_programs.py). Check
+header 0x1f counts against the 12-byte positions in chunk 0x02 and the
+32-byte triangles in chunk 0x20. Read the first three little-endian
+32-bit indices of every triangle. Subtract one plus their maximum
+from the vertex count. Count a skin when the header geometry type is
+0x00020000 or a vertex influence chunk 0x0e exists. The independent
+check used the asset audit's sibling iterator and record unpacking.
+Neither scan encountered an index outside its mesh.
+
+The dev474 ARM object already uses `vld1.16` and `vmax.u16` in the
+range check. A second implementation of the same vector scan has
+no demonstrated benefit. Measure colour preparation and the direct
+draw separately at the [dam](DEV474_WEATHER_RENDER.md) before
+changing either path.
+
 ## Unchanged control lists · December 28, 2026
 
 [Dev475](DEV475_CONTROL_PROFILES.md) checks whether the player changed

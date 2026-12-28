@@ -1,5 +1,14 @@
 # M02 readiness
 
+## Save Game after a quicksave · December 28, 2026
+
+[Dev473](../DEV473_SAVE_ORDER.md) verified the reverse of the dev468
+test on PSTV. After Save Game replaced B, the next quicksave wrote
+A and preserved B byte for byte. The first 120 frames at the dam
+averaged 25.60 FPS with a 43.39 ms p95. The five-second timeout
+was reproduced on the host.
+A cold launch loaded a numbered copy of B with all 18 objectives.
+
 ## M02 character rendering · December 28, 2026
 
 [Dev470](../DEV470_SKIN_COLORS.md) compared two character colour paths at

@@ -40,8 +40,7 @@
 #include "renegade_find_files.h"
 #if defined(RENEGADE_VITA_PORT)
 #include "renegade_file_factory.h"
-#include "registry.h"
-#include "_globals.h"
+#include "combatgmode.h"
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "a30_vita_runtime.h"
 #endif
@@ -393,8 +392,7 @@ SaveGameMenuClass::Save_Game (bool prompt)
 				// A confirmed manual overwrite can make either quicksave the newest.
 				// Keep that slot intact on the next quicksave, including after a reload.
 				if (quick_slot != 0) {
-					RegistryClass registry (APPLICATION_SUB_KEY_NAME_OPTIONS);
-					if (registry.Is_Valid ()) registry.Set_Bool ("QuicksaveA", quick_slot == 2);
+					CombatGameModeClass::Record_Quick_Save_Slot(quick_slot == 1);
 				}
 #endif
 

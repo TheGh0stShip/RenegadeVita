@@ -1,0 +1,67 @@
+--- a/commando/combatgmode.h
++++ b/commando/combatgmode.h
+@@ -93,4 +93,5 @@
+ 	// Completes the quick save that is being written beside the game.
+ 	static	void	Process_Quick_Save( bool wait );
++	static	void	Record_Quick_Save_Slot( bool saved_a );
+ #endif
+ 	static	void	Process_Overlay_Update();
+--- a/commando/combatgmode.cpp
++++ b/commando/combatgmode.cpp
+@@ -1666,5 +1666,5 @@
+ #if defined(RENEGADE_VITA_PORT)
+ // Only the game thread owns this slot. The writer owns the detached file data.
+-static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
++static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_OLD_QUICK, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
+ 
+ // Mission scripts own a single HUD hint. The campaign window can append
+@@ -1866,5 +1866,4 @@
+ 	}
+ #endif
+-	const bool saved_a = owner == SAVE_QUICK_A;
+ 	// After a failure the next quick save uses the same slot again.
+ 	if ( state != RENEGADE_SAVE_WRITE_DONE ) {
+@@ -1873,11 +1872,22 @@
+ 	}
+ 
++	if ( owner == SAVE_OLD_QUICK ) return;
++	Record_Quick_Save_Slot( owner == SAVE_QUICK_A );
++
++	// Display "Quick Saved"
++	Vita_Report_Quick_Save( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
++}
++
++void	CombatGameModeClass::Record_Quick_Save_Slot( bool saved_a )
++{
++	// The pause menu can save to the other slot after the wait times out.
++	// Still collect the older write, but don't let it rotate the slots again.
++	if ( _SaveInProgress == SAVE_QUICK_A || _SaveInProgress == SAVE_QUICK_B ) {
++		_SaveInProgress = SAVE_OLD_QUICK;
++	}
+ 	RegistryClass registry( APPLICATION_SUB_KEY_NAME_OPTIONS );
+ 	if ( registry.Is_Valid() ) {
+ 		registry.Set_Bool( "QuicksaveA", !saved_a );
+ 	}
+-
+-	// Display "Quick Saved"
+-	Vita_Report_Quick_Save( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
+ }
+ #endif
+--- a/commando/dlgsavegame.cpp
++++ b/commando/dlgsavegame.cpp
+@@ -41,6 +41,5 @@
+ #if defined(RENEGADE_VITA_PORT)
+ #include "renegade_file_factory.h"
+-#include "registry.h"
+-#include "_globals.h"
++#include "combatgmode.h"
+ #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+ #include "a30_vita_runtime.h"
+@@ -394,6 +393,5 @@
+ 				// Keep that slot intact on the next quicksave, including after a reload.
+ 				if (quick_slot != 0) {
+-					RegistryClass registry (APPLICATION_SUB_KEY_NAME_OPTIONS);
+-					if (registry.Is_Valid ()) registry.Set_Bool ("QuicksaveA", quick_slot == 2);
++					CombatGameModeClass::Record_Quick_Save_Slot(quick_slot == 1);
+ 				}
+ #endif

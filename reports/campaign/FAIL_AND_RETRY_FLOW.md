@@ -18,7 +18,9 @@ Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 [Dev472](../DEV472_LOAD_GAME.md) checks the original save map and the
 first chunk of its static level data before requesting a game change.
 Pause and the two failure dialogs share the same Load Game handler.
-Restart uses the current mission independently.
+Restart uses the current mission independently. After an M03 death on
+PSTV, both warnings returned to the selected rows. Choosing a valid
+M02 save released the old session and restored 18 objectives.
 
 ## When startup leaves two files in one slot
 
@@ -28,6 +30,11 @@ readable primary. If the warning persists, back up both files and
 continue in a different slot.
 
 ## Saving over quicksave slots
+
+[Dev473](../DEV473_SAVE_ORDER.md) keeps the newer manual selection
+even if a previous quicksave exceeded the pause wait. A real failure
+still reaches the message window. A late success cannot rotate the
+slots again.
 
 [Dev468](../DEV468_MANUAL_QUICKSAVE.md) records the opposite slot
 when Save Game successfully overwrites quicksave A or B. Cancelling

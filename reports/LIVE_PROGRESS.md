@@ -1,13 +1,22 @@
 # Live engineering progress
 
+## Dev473 · December 28, 2026
+
+[████] 4/4 save checks complete.
+
+[Dev473](DEV473_SAVE_ORDER.md) protects manual progress when a quicksave
+finishes in the pause menu.
+PSTV preserved B through a quicksave to A. A fresh launch loaded a copy of B.
+Verify a naturally slow write on hardware and continue measuring M02 frame time.
+
 ## Dev472 · December 28, 2026
 
 [████] 4/4 Load Game checks complete.
 
 [Dev472](DEV472_LOAD_GAME.md) passed host checks, ARM packaging, Vita3K
-installation and the PSTV repeat with complete saves. Both warnings
-left M02 available. Check the death screen, a valid second selection
-and handheld behavior. M02 frame pacing remains below target.
+installation and PSTV trials from pause and after death. M02 resumed
+after both refusals from pause. After death in M03, a valid selection
+loaded M02 in the same process. Handheld checks remain open.
 
 ## Dev470 · December 28, 2026
 

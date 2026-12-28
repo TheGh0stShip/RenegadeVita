@@ -118,11 +118,29 @@ The process quit normally with no save writes. Both original saves,
 three configuration files and all three temporary saves matched
 their expected hashes. The temporary files were removed.
 
-This check covers menu flow and session continuity. It does not
-establish how the warning text looks on either screen. A first
-chunk can pass while later data is damaged. Card removal after
-the check can also interrupt a load. Test the death screen,
-a second valid load after a refusal and handheld behavior next.
+## Retry after death on PSTV
+
+The same dev472 executable entered M03 from slot 02. After the
+player died, the original death dialog opened Load Game. Slot 03
+named an unsupported map and slot 04 needed an absent archive.
+Each warning returned to its own row. One confirmation on slot 05
+released M03 after 687 frames and loaded M02 in the same process.
+The new session had player control and 18 objectives. The first
+120 frames averaged 25.46 FPS with a 42.55 ms p95. EVA opened and
+the game quit cleanly after 160 frames in M02.
+
+All four temporary saves matched their original hashes at quit.
+The two existing saves and three settings files were restored and
+verified. The private receipt covers 57 hashes and 77 events.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Death-menu receipt | `2be1a56b9007545dd2a3512c7ae2a27f1e198076828549d93bfe93c66f3892c4` |
+| Session | `3c3c8f81a9b0a17f05b39097692347747cc13f92168dbadd60c553ddc1d72ca7` |
+
+Check legibility on both screens. The separate mission-failure
+dialog and handheld recovery still need verification. Later data
+damage and removal of the card can still interrupt loading.
 
 ## Build and evidence
 

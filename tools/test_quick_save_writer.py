@@ -380,6 +380,7 @@ struct SaveGameManager {
 struct CombatGameModeClass {
 	static void Quick_Save();
 	static void Process_Quick_Save(bool wait);
+	static void Record_Quick_Save_Slot(bool saved_a);
 	static void Process_Autosave_Request();
 };
 #define __vita__ 1
@@ -599,6 +600,32 @@ int main()
 	CHECK(dead == 3 && unavailable == 4 && hint == L"Mission instruction");
 	CHECK(accepted == texts + errors + busy + dead + unavailable);
 	CHECK(campaign.entries == accepted + 1);
+	// Save Game has already replaced B. A late success for A must neither
+	// change the next slot nor add a misleading success message.
+	for (bool failed : {false, true}) {
+		fails = failed;
+		CombatGameModeClass::Quick_Save();
+		CHECK(last == A && state == RENEGADE_SAVE_WRITE_RUNNING);
+		CombatGameModeClass::Record_Quick_Save_Slot(false);
+		const int previous = accepted;
+		CombatGameModeClass::Process_Quick_Save(false);
+		CHECK(slot_a && accepted == previous && state == RENEGADE_SAVE_WRITE_RUNNING);
+		CombatGameModeClass::Process_Quick_Save(true);
+		CombatGameModeClass::Process_Quick_Save(false);
+		CHECK(slot_a && accepted == previous + int(failed) && texts == 6);
+	}
+	CHECK(errors == 3);
+	// Two manual writes while the completed A still awaits a game frame.
+	fails = false;
+	CombatGameModeClass::Quick_Save();
+	CHECK(last == A);
+	state = RENEGADE_SAVE_WRITE_DONE;
+	CombatGameModeClass::Record_Quick_Save_Slot(true);
+	CHECK(!slot_a);
+	CombatGameModeClass::Record_Quick_Save_Slot(false);
+	A31_Vita_Reset_Autosave_Notice();
+	CombatGameModeClass::Process_Quick_Save(false);
+	CHECK(slot_a && texts == 6 && errors == 3);
 	// A missing window or rejected addition cannot consume the mission hint.
 	const int count = accepted;
 	campaign.ready = false;

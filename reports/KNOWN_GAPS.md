@@ -1,11 +1,14 @@
 # Known gaps
 
-## Load Game · December 28, 2026
+## Quicksave order and loading · December 28, 2026
 
-[Dev472](DEV472_LOAD_GAME.md) checks the mission archive and the first
-level chunk. Later damage and media removal can still interrupt
-loading. Check both warnings on each display. Repeat from the death
-dialog and check that a second, valid load succeeds.
+[Dev473](DEV473_SAVE_ORDER.md) covered the slow-writer race on the host.
+The save and slot preference are still separate writes. Check slow
+storage on hardware and interruption between writes.
+
+[Dev472](DEV472_LOAD_GAME.md) rejected two invalid loads after death
+on PSTV and then loaded M02. Check both warnings on each display and
+repeat on handheld. Later corruption and card removal remain risks.
 
 ## Interrupted saves and M02 frame time · December 28, 2026
 

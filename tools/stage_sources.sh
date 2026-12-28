@@ -2893,6 +2893,20 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a54-save-map-preflight.patch"
 test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"afa090728067e8ff536683a0134cb9a734badcb106123d5594735344d39216b1"
+test "$(sha256sum "$rv_stage/commando/combatgmode.h" | cut -d' ' -f1)" = \
+	"8934b6bd8f47b088dd762b1c4a67dcad557318bbed4f5ab78af8ef0aacd8427f"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"f1261d15f91779ef6a7ba766f69cea286ae0ef1fe6799ca9dea3e373d27c62ed"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"5086ec2314a4aeaafe5e29fb1a4004796d5899e7a9e7d9f3e2ec452dd5b87894"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a55-manual-save-order.patch"
+test "$(sha256sum "$rv_stage/commando/combatgmode.h" | cut -d' ' -f1)" = \
+	"a3b91ea7ff4ab655c6ed2e69c25ab7eb62eb0d3f2f216dde2ee996cab01e947e"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"1dbf1edada02d5d0b8ebddbc4ed703c4f72c5c45106239d2b61cbf59d4f97f2b"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"6480d77d85ee8785beb2b5432d5e17e45013eb15721e5ea6b9e99528adfb0f78"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

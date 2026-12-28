@@ -2,9 +2,12 @@
 
 ## December 28, 2026
 
-[Dev472](DEV472_LOAD_GAME.md) is the current internal player build.
-Load Game checks the mission and opens its static level data before
-requesting a session change.
+[Dev473](DEV473_SAVE_ORDER.md) is the current internal player build.
+It protects progress saved over a quicksave slot while an older
+quicksave finishes.
+
+[Dev472](DEV472_LOAD_GAME.md) checked the mission before leaving a
+session. PSTV verified a successful retry after death in M03.
 
 [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects
 interrupted saves and removes a periodic diagnostic scan from play.

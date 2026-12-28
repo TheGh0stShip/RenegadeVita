@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev472](../reports/DEV472_LOAD_GAME.md) is the current internal alpha. Load Game now checks for a supported mission and readable level data before ending the current session. Back out of the pause menu to keep playing if either check fails.
+[Dev473](../reports/DEV473_SAVE_ORDER.md) is the current internal alpha. If a slow quicksave finishes while Save Game is open, the next quicksave respects the slot you most recently overwrote.
+
+[Dev472](../reports/DEV472_LOAD_GAME.md) also checks the saved mission before leaving the current game. On PSTV, after a death in M03, Load Game rejected two unusable saves and then loaded M02 with all 18 objectives.
 
 [Dev470](../reports/DEV470_SKIN_COLORS.md) measured about 26 ms of rendering per frame on PSTV at the M02 dam. The experimental character colour path stays off by default.
 

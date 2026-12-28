@@ -25,6 +25,9 @@ class UserSettingsTests(unittest.TestCase):
 #include "renegade_quicksave_slot.h"
 #include "renegade_file_factory.h"
 #include "registry.h"
+#include <atomic>
+#include <pthread.h>
+#include <unistd.h>
 #include <string>
 #include <stdlib.h>
 #define APPLICATION_SUB_KEY_NAME_OPTIONS "Renegade\\Options"
@@ -48,6 +51,14 @@ struct HUDInfo {
 static int _CommandoSaveLoad;
 static RenegadePathRoots roots;
 static bool fail, manual, prompted;
+static std::atomic<bool> hold_write(false), reporting(false);
+static pthread_t game_thread;
+static void Report(const char *, int bytes, unsigned long long, bool success,
+                   unsigned long long, unsigned long long, bool) {
+    if (!success || bytes != 4 || pthread_equal(pthread_self(), game_thread)) return;
+    reporting = true;
+    while (hold_write) usleep(500);
+}
 struct cMiscUtil {
     static bool File_Exists(const char *name) {
         RenegadeRootedFileClass file(roots, name);
@@ -65,7 +76,11 @@ struct SaveGameManager {
         file.Close();
     }
 };
-struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick_Save(bool wait); };
+struct CombatGameModeClass {
+    static void Quick_Save();
+    static void Process_Quick_Save(bool wait);
+    static void Record_Quick_Save_Slot(bool saved_a);
+};
 ''' + quick_save + r'''
 #include "wwstring.h"
 enum { IDC_LOAD_GAME_LIST_CTRL, IDC_SAVE_GAME_BUTTON, IDC_FILENAME_EDIT,
@@ -110,6 +125,35 @@ int main(int argc, char **argv) {
     RegistryClass other("Other");
     other.Set_Bool("QuicksaveA", false);
     for (const char *p = argv[2]; *p; ++p) {
+        if (*p == 'a' || *p == 'b') {
+            // Time out on entry to pause. Let the worker finish while the
+            // menu is up, without a gameplay frame to consume its result.
+            const char *prior = *p == 'a' ? "quicksaveA.sav" : "quicksaveB.sav";
+            target = *p == 'a' ? "quicksaveB.sav" : "quicksaveA.sav";
+            game_thread = pthread_self();
+            Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report);
+            reporting = false;
+            hold_write = true;
+            fail = manual = false;
+            CombatGameModeClass::Quick_Save();
+            CombatGameModeClass::Process_Quick_Save(true);
+            if (!reporting || !Renegade_File_Factory_Is_Pending_Save_Slot(prior)) abort();
+            manual = true;
+            SaveGameMenuClass menu;
+            auto overwrite = [&]() {
+                prompted = false;
+                menu.Save_Game(false);
+                if (prompted) abort();
+            };
+            if (argc > 3) overwrite();
+            hold_write = false;
+            for (int i = 0; i < 5000 && Renegade_File_Factory_Is_Pending_Save_Slot(prior); ++i)
+                usleep(1000);
+            if (Renegade_File_Factory_Is_Pending_Save_Slot(prior)) abort();
+            if (argc == 3) overwrite();
+            CombatGameModeClass::Process_Quick_Save(false);
+            continue;
+        }
         manual = *p != 's' && *p != 'f';
         fail = *p == 'f' || *p == 'x';
         if (manual) {
@@ -148,8 +192,11 @@ int main(int argc, char **argv) {
                             STAGE/'wwlib/wwstring.cpp', STAGE/'wwlib/chunkio.cpp',
                             '-o', d/'probe'], check=True)
 
-            def run(actions, slots):
-                output = subprocess.check_output([d/'probe', d, actions], text=True,
+            def run(actions, slots, *, while_writing=False):
+                args = [d/'probe', d, actions]
+                if while_writing:
+                    args.append('before-completion')
+                output = subprocess.check_output(args, text=True, timeout=30,
                     env={**os.environ, 'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',
                          'UBSAN_OPTIONS':'halt_on_error=1'})
                 self.assertEqual(output.splitlines(), [
@@ -194,6 +241,22 @@ int main(int argc, char **argv) {
 
             a, b = [d/'save'/f'quicksave{s}.sav' for s in 'AB']
             marker = d/'config/quicksave-v1.cfg'
+            # Check a manual overwrite before and after the writer publishes
+            # success. In both cases no gameplay frame has consumed the result.
+            for first, second in ('AB', 'BA'):
+                for early in (False, True):
+                    with self.subTest(first=first, while_writing=early):
+                        a.write_bytes(b'prev')
+                        b.write_bytes(b'prev')
+                        marker.write_bytes(f'RVQS1 {first}\n'.encode())
+                        if early:
+                            run(first.lower(), first + second, while_writing=True)
+                            self.assertEqual(marker.read_bytes(), f'RVQS1 {first}\n'.encode())
+                            run('s', first)
+                        else:
+                            run(first.lower() + 's', first + second + first)
+                        self.assertEqual((a if second == 'A' else b).read_bytes(), b'menu')
+                        self.assertEqual(marker.read_bytes(), f'RVQS1 {second}\n'.encode())
             # Both slots already exist. A manual overwrite must survive a
             # quicksave in the same process and after a fresh launch.
             for setup, slot, expected in [('ss', 'A', 'AB'), ('sss', 'B', 'ABA')]:

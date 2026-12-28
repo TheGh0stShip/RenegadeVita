@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Quicksave order · December 28, 2026
+
+[Dev473](DEV473_SAVE_ORDER.md) keeps a delayed quicksave from reversing
+the slot chosen by a newer manual save. The host reproduced both
+loss cases and verified the fix through the real pause timeout.
+PSTV preserved B through a quicksave to A. A fresh launch loaded a copy of B.
+
 ## Load Game · December 28, 2026
 
 [Dev472](DEV472_LOAD_GAME.md) checks the mission before leaving the current game.

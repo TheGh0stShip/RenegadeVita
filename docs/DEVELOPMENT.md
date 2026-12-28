@@ -2,6 +2,10 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check slow quicksaves
+
+Run `python3 -B -m unittest tools.test_vita_user_settings tools.test_quick_save_writer tools.test_manual_save` after staging. The [dev473 test](../reports/DEV473_SAVE_ORDER.md) holds the host writer through the actual pause timeout. Check both overwrite directions, the next quicksave and a cold start. Use disposable saves. Keep the card inserted throughout hardware checks.
+
 ## Check Load Game while paused
 
 Use a separate test profile with disposable saves. Load a working

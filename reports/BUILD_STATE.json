@@ -1,4 +1,148 @@
 {
+  "dev473_save_order_20261228": {
+    "candidate": "A3.5-dev473",
+    "review": "reports/DEV473_SAVE_ORDER.md",
+    "status": "Internal player alpha. PSTV preserved B through a quicksave to A. A fresh launch loaded a copy of B.",
+    "host": {
+      "focused_save": 12,
+      "focused": 392,
+      "pure": 1431,
+      "modules": 190,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "pause_wait_seconds": 5,
+      "old_sequence": [
+        "ABB",
+        "BAA"
+      ],
+      "new_sequence": [
+        "ABA",
+        "BAB"
+      ],
+      "before_and_after_completion": true
+    },
+    "build": {
+      "label": "A3.5-dev473",
+      "vpk": "06aeafa4bc0352942705344591cb05bb93fe21c4811da29760907e88f2f5ba5f",
+      "self": "4e835d3fb47655adfacdef71c67036144ecfe17e1f2029ac8bf4aa23309abe3d",
+      "elf": "50d94bcb2ceee0bbc74d45212c1a35292e753d410d2363535dda8939ea59ce6f",
+      "vpk_bytes": 6742438,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 845,
+      "map_sha256": "dcac4d3b2dcca228b942fa384928691dc8335c55671b0402badd9238a5b98ad5",
+      "symbols_sha256": "fe280ce3987185be1942347e1417a5225913dd5988b32d099cd9d9b4bd20aa8e",
+      "inventory_sha256": "4c159f107b747ecf507a73b0ca3e5a5a1865fbd7e15320ad6c3b96101d3911b8",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "overwrite": {
+        "receipt": "3e132605b5a58f4c20d2c433e433f359af6abc5a4abae490719f13fe961ebced",
+        "session": "99b7e5d6c9fd8c9092f984cb0daf12017fc4101cd30aa4c337ca2480537d3486",
+        "hashes": 67,
+        "events": 85,
+        "restored": true,
+        "overwrite": 2196,
+        "confirmed": 2199,
+        "returned": 2447,
+        "writes": [
+          [
+            2309,
+            "quicksaveB.sav",
+            1038527,
+            294025
+          ],
+          [
+            2574,
+            "quicksaveA.sav",
+            1033859,
+            293733
+          ]
+        ],
+        "notice": 2576,
+        "exit": 3109,
+        "fps": 25.603,
+        "frame_us": [
+          35664,
+          38319,
+          43385,
+          44004,
+          45655
+        ],
+        "objectives": 18
+      },
+      "cold_copy": {
+        "receipt": "cfafb2f24289c60d908f642472e7c1c87bdc33acba19d317f45c47b7830d7192",
+        "session": "5d121ce0218e0dd00ef3e8fa10813e1702ad93418f6b7afb28d84cbc44fb7514",
+        "hashes": 39,
+        "events": 46,
+        "restored": true,
+        "slot": 2,
+        "source": "manual B",
+        "verified_input_copy": true,
+        "frames": 182,
+        "objectives": 18,
+        "eva_selected": 203
+      },
+      "verified_manual_B_survived": true,
+      "slow_write_forced": false
+    },
+    "previous_player_death_retry": {
+      "receipt": "2be1a56b9007545dd2a3512c7ae2a27f1e198076828549d93bfe93c66f3892c4",
+      "session": "3c3c8f81a9b0a17f05b39097692347747cc13f92168dbadd60c553ddc1d72ca7",
+      "hashes": 57,
+      "events": 77,
+      "restored": true,
+      "refusals": [
+        {
+          "slot": 3,
+          "selected": 1921,
+          "refused": 1994,
+          "reason": "unsupported save map",
+          "dialog": 1995,
+          "returned": 2058
+        },
+        {
+          "slot": 4,
+          "selected": 2086,
+          "refused": 2158,
+          "reason": "mission archive unavailable",
+          "dialog": 2159,
+          "returned": 2223
+        }
+      ],
+      "worlds": [
+        "M03",
+        "M02"
+      ],
+      "frames": [
+        687,
+        160
+      ],
+      "objectives": 18,
+      "fps": 25.46,
+      "frame_us": [
+        36080,
+        38921,
+        42549,
+        44449,
+        45426
+      ],
+      "config_write_us": [
+        422103,
+        378848,
+        389621
+      ]
+    },
+    "pending": [
+      "Slow card on physical hardware",
+      "Handheld recovery and screen checks",
+      "Interrupted slot preference writes",
+      "M02 frame pacing and complete playthrough"
+    ]
+  },
   "dev472_load_game_20261228": {
     "candidate": "A3.5-dev472",
     "review": "reports/DEV472_LOAD_GAME.md",

@@ -3,8 +3,9 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Verify [quicksave ordering](DEV473_SAVE_ORDER.md) on slow hardware.
 Repeat [Load Game recovery](DEV472_LOAD_GAME.md) from the death screen
-and on a handheld. Check visible prompts and keep the current slot
+on a handheld. Check visible prompts and keep the current slot
 selected. The [matched dam captures](DEV470_SKIN_COLORS.md) showed
 no rendering gain from the experimental character colour path.
 [Measure snow rendering](PERFORMANCE_HYPOTHESIS_LEDGER.md) at the

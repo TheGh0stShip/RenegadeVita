@@ -9,6 +9,7 @@
 | Autosave failed | On [internal dev464](../reports/DEV464_AUTOSAVE_WARNING.md), keep playing until you can pause safely. Check available storage, then save manually to a separate slot. Verify that save in Load Game before quitting. An older autosave may still be listed. |
 | The mission rank could not be saved | On [internal dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md), choose Yes to retry after access returns. No leaves the old rank unchanged. Back up the entire user folder before investigating persistent errors. A missing or damaged profile remains protected. |
 | Progress or settings are missing after an interrupted update | Close the game and back up the entire `user/config` directory, including `.previous` files. Keep both copies if the primary file looks damaged. [Dev459 recovery behaviour](../reports/DEV459_PROFILE_RECOVERY.md) |
+| A quicksave is taking a long time | Leave the card in place. Use **Empty Slot** to keep a numbered save. [Internal dev473](../reports/DEV473_SAVE_ORDER.md) protects the other quicksave slot if you manually overwrite it while the earlier save finishes. |
 | Load Game says the save does not name a supported campaign mission | On [internal dev472](../reports/DEV472_LOAD_GAME.md), keep the file and choose a save made in the tutorial or campaign. Renaming the file will not change the mission inside it. |
 | Mission data is missing or unreadable | Back out of Load Game and save current progress to a different slot before quitting. Restore the complete retail Data folder from your own installation. Keep your saves. |
 | Load Game reports an unsupported filename | Keep the original backup. On dev458 use a nonempty basename ending in .sav with at most 90 bytes including the extension. Avoid two consecutive dots and colons. [Details](../reports/DEV458_SAVE_IDENTITY.md) |
@@ -152,6 +153,9 @@ Before [internal dev468](../reports/DEV468_MANUAL_QUICKSAVE.md), the
 very next quicksave could replace a manual save in the same slot.
 Dev468 records the other slot after a successful overwrite. A later
 quicksave can still return to the first slot.
+If an older quicksave finishes while you are in the menu, earlier
+builds can lose that choice. [Dev473](../reports/DEV473_SAVE_ORDER.md)
+preserves the choice even after the pause wait expires.
 
 ## Quicksave rotation after a storage error
 

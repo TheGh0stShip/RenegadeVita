@@ -1665,7 +1665,7 @@ void 	CombatGameModeClass::Think()
 
 #if defined(RENEGADE_VITA_PORT)
 // Only the game thread owns this slot. The writer owns the detached file data.
-static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
+static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_OLD_QUICK, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
 
 // Mission scripts own a single HUD hint. The campaign window can append
 // feedback beside existing lines and is still drawn during the death interval.
@@ -1865,20 +1865,30 @@ void	CombatGameModeClass::Process_Quick_Save( bool wait )
 		return;
 	}
 #endif
-	const bool saved_a = owner == SAVE_QUICK_A;
 	// After a failure the next quick save uses the same slot again.
 	if ( state != RENEGADE_SAVE_WRITE_DONE ) {
 		Vita_Report_Quick_Save( L"Quick save failed. Check free space and try again.", Vector3( 1,0.4f,0.2f ) );
 		return;
 	}
 
+	if ( owner == SAVE_OLD_QUICK ) return;
+	Record_Quick_Save_Slot( owner == SAVE_QUICK_A );
+
+	// Display "Quick Saved"
+	Vita_Report_Quick_Save( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
+}
+
+void	CombatGameModeClass::Record_Quick_Save_Slot( bool saved_a )
+{
+	// The pause menu can save to the other slot after the wait times out.
+	// Still collect the older write, but don't let it rotate the slots again.
+	if ( _SaveInProgress == SAVE_QUICK_A || _SaveInProgress == SAVE_QUICK_B ) {
+		_SaveInProgress = SAVE_OLD_QUICK;
+	}
 	RegistryClass registry( APPLICATION_SUB_KEY_NAME_OPTIONS );
 	if ( registry.Is_Valid() ) {
 		registry.Set_Bool( "QuicksaveA", !saved_a );
 	}
-
-	// Display "Quick Saved"
-	Vita_Report_Quick_Save( TRANSLATE( IDS_M00DSGN_DSGN1017I1DSGN_TXT ), Vector3( 0,1,0 ) );
 }
 #endif
 

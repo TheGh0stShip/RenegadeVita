@@ -113,10 +113,10 @@ class TimeScaleDoesNotLeakIntoRestartTests(unittest.TestCase):
 
     def test_campaign_restart_resets_scale_before_original_restart(self) -> None:
         source = RUNTIME.read_text(encoding="utf-8")
-        match = re.search(
-            r"if \(campaign_restart\) \{\s*//[^\n]*\n\s*//[^\n]*\n"
-            r"\s*TimeManager::Set_Time_Scale\(1\.0F\);\s*cGod::Restart\(\);", source)
-        self.assertIsNotNone(match, "restart must reset TimeScale right before cGod::Restart")
+        branch = function_body(source, "if (campaign_restart)")
+        self.assertRegex(branch, r"TimeManager::Set_Time_Scale\(1\.0F\);\s*cGod::Restart\(\);")
+        self.assertLess(branch.index("CombatManager::Request_Autosave(false);"),
+                        branch.index("TimeManager::Set_Time_Scale(1.0F);"))
 
     def test_every_session_still_starts_at_normal_speed(self) -> None:
         source = RUNTIME.read_text(encoding="utf-8")

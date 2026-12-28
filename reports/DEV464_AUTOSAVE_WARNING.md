@@ -16,6 +16,10 @@ had no active instance on the PSTV player build. The host test had
 supplied one. An entry in the save log could not show that the player
 had been warned. Dev463 inherited the same display dependency.
 
+[Dev465](DEV465_NATIVE_DISPLAY.md) traced the inactive text display
+to a desktop field offset in the ARM executable. The campaign window
+continues to deliver save warnings independently.
+
 ## How the player build handles it
 
 The [save owner](../staging/commando/combatgmode.cpp) records the

@@ -80,7 +80,7 @@
 #include "apppackettypes.h"
 #include "bandwidthgraph.h"
 #include "priority.h"
-#include "consolemode.h"
+#include "a31_console_stub.h"
 #include "stylemgr.h"
 #include "demosupport.h"
 

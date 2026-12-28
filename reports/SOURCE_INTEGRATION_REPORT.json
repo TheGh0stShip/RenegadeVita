@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev464",
+  "milestone": "A3.5-dev465",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 838,
-  "mechanically_patched_upstream_files": 1047,
+  "patch_count": 839,
+  "mechanically_patched_upstream_files": 1049,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1579,6 +1579,8 @@
     "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.h",
     "patch-target/commando-a48-background-autosave.patch/commando/combatgmode.cpp",
     "patch-target/commando-a48-background-autosave.patch/commando/textdisplay.cpp",
+    "patch-target/commando-a49-display-console-boundary.patch/commando/multihud.cpp",
+    "patch-target/commando-a49-display-console-boundary.patch/commando/textdisplay.cpp",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
     "patch-target/dev168-m13-loader-summary.patch/combat/objlibrary.cpp",
     "patch-target/dev168-m13-loader-summary.patch/scripts/Test_Cinematic.cpp",
@@ -10301,6 +10303,16 @@
       "upstream_targets": [
         "commando/combatgmode.cpp",
         "commando/textdisplay.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a49-display-console-boundary.patch",
+      "stage_directory": "",
+      "sha256": "720dd51557ef4db88328e582574c22f3f0250fa9e11cca16501c75cccebe7ea2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/textdisplay.cpp",
+        "commando/multihud.cpp"
       ]
     },
     {

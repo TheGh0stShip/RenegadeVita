@@ -8730,6 +8730,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						// gameplay presentation after all loading draws return.
 						A31VitaScopedLoadingRenderResolution reload_loading_resolution;
 							if (campaign_restart) {
+								// A deferred level-entry save belongs to the world being
+								// discarded. Let any write already in progress finish.
+								if (CombatManager::Is_Autosave_Requested()) {
+									CombatManager::Request_Autosave(false);
+									A30_Vita_Log("A4 campaign: cleared deferred autosave before restart\n");
+								}
 								// TimeScale is not owned by Core_Shutdown/Load_Level. A restart
 								// begins a new generation at normal speed, like a new session.
 								TimeManager::Set_Time_Scale(1.0F);
@@ -9475,6 +9481,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						static_cast<unsigned long long>(render_trace.triangle_submissions),
 						static_cast<unsigned long long>(render_trace.rejected_submissions),
 						static_cast<unsigned long long>(render_trace.unsupported_submissions));
+					A30_Vita_Log("A4 gameplay text: instance=%d rendered=%d\n",
+						render_trace.text_display_available ? 1 : 0,
+						render_trace.text_display_render_called ? 1 : 0);
 					Log_Interactive_Player_Effects(render_trace, result.frames,
 						"first-visible-frame");
 				}

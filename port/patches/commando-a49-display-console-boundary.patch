@@ -1,0 +1,24 @@
+--- a/commando/textdisplay.cpp
++++ b/commando/textdisplay.cpp
+@@ -47,5 +47,5 @@
+ #include "render2dsentence.h"
+ #include "wwmemlog.h"
+-#include "consolemode.h"
++#include "a31_console_stub.h"
+ 
+ /*
+@@ -108,4 +108,5 @@
+ 		VerboseTextChanged=true;
+ 		DisplayY=0.0f;
++		VerticalScroll = 0.0f;
+ 	}
+ 	return ;
+--- a/commando/multihud.cpp
++++ b/commando/multihud.cpp
+@@ -81,5 +81,5 @@
+ #include "bandwidthgraph.h"
+ #include "priority.h"
+-#include "consolemode.h"
++#include "a31_console_stub.h"
+ #include "stylemgr.h"
+ #include "demosupport.h"

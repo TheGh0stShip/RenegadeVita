@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev465](../DEV465_NATIVE_DISPLAY.md) · M03 restarted on PSTV. The native text display ran and EVA listed two objectives. The host discarded an unsent autosave across Restart. | Inspect actual text, test card delays across Restart and repeat on handheld. |
 | [Dev464](../DEV464_AUTOSAVE_WARNING.md) · PSTV retained the previous autosave on a refused write. The campaign window accepted the warning once after loading. | Check readability and repeated saves in active play on both devices. |
 | [Dev463](../DEV463_SAVE_RECOVERY.md) · PSTV recovered the older M03 file into a new manual slot and loaded it with the original position and control. | Check both devices through suspend, interruption, recovery and another successful save. |
 | [Dev462](../DEV462_NATIVE_AUTOSAVE.md) · PSTV wrote the M03 autosave in the background, then loaded it in a new process with frame-zero control. | Check visible presentation, active-play frame times and the same handoff on the handheld. |

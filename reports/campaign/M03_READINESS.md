@@ -1,5 +1,15 @@
 # M03 readiness: source and retail-data trace
 
+## Dev465 · Physical Restart on PSTV
+
+The [native display test](../DEV465_NATIVE_DISPLAY.md) loaded the same
+save as dev457. The original death dialog restarted M03 at frame 628.
+The new player had control and zero objectives. One objective appeared
+at frame 1,481 and a second at 1,773. EVA opened with two rows and
+selected 1001, a pending secondary objective. The label, status and
+description were populated. Dev457 opened earlier and recorded primary
+1000. Dev465 did not record the other row's ID.
+
 ## Dev464 · M03 autosave failure
 
 The [refused-write test](../DEV464_AUTOSAVE_WARNING.md) repeated the M02

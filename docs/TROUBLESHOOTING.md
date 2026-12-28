@@ -97,6 +97,9 @@ the build label and dialog ID when reporting a recovery problem.
 **Restart** begins the current mission again. Use **Load Game** to
 return to a saved position. In the [M07 test](../reports/DEV457_RESTART.md),
 Restart opened with one objective and the saved position had three.
+In M03 the fresh mission can start with no objectives while the
+introduction plays. Wait for the first assignment, then open EVA.
+An empty list at the first frame alone does not mean progress was lost.
 If Restart loads the previous position, report the build, mission,
 menu choice and objective count. Keep saves and raw logs private.
 

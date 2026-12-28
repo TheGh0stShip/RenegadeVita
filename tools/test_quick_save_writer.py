@@ -369,9 +369,15 @@ static int A30_Vita_Log(const char *message, int value, int current) {
 #define RENEGADE_A4_ORIGINAL_GAMEMODE 1
 static int dialogs = 0, shown = 0, notices_logged = 0;
 struct DialogMgrClass { static int Get_Dialog_Count() { return dialogs; } };
+static int discarded_requests = 0;
 static int A30_Vita_Log(const char *s) {
+	if (!strcmp(s, "A4 campaign: cleared deferred autosave before restart\n")) return ++discarded_requests;
 	CHECK(!strcmp(s, "A4 autosave: warning accepted by MessageWindow\n"));
 	return ++notices_logged;
+}
+static void Restart() {
+@RESTART@
+	A31_Vita_Reset_Autosave_Notice();
 }
 #define RENEGADE_FRAME_PROFILE(name) ((void)0)
 using WideStringClass = std::string;
@@ -523,6 +529,22 @@ int main()
 	CombatGameModeClass::Process_Autosave_Request();
 	CombatGameModeClass::Process_Quick_Save(true);
 	CHECK(!requested && auto_writes == old_count + 1 && !A31_Vita_Autosave_Notice_Pending());
+	// Repeat the busy handoff, but restart before the new world can save.
+	requested = true;
+	CombatGameModeClass::Process_Autosave_Request();
+	A31_Vita_Reset_Autosave_Notice();
+	old_count = auto_writes;
+	requested = true;
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(requested && state == RENEGADE_SAVE_WRITE_RUNNING);
+	Restart();
+	CHECK(!requested && discarded_requests == 1 && state == RENEGADE_SAVE_WRITE_RUNNING);
+	CombatGameModeClass::Process_Quick_Save(true);
+	CombatGameModeClass::Process_Autosave_Request();
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(auto_writes == old_count && !A31_Vita_Autosave_Notice_Pending());
+	Restart();
+	CHECK(discarded_requests == 1);
 	CHECK(NeedsRefresh(0, 1) && NeedsRefresh(1, 2) && !NeedsRefresh(0, 0));
 	auto_path = DIRECT_FAILED; requested = true;
 	CombatGameModeClass::Process_Autosave_Request();
@@ -589,7 +611,13 @@ class QuickSaveWriterTests(unittest.TestCase):
         draw = frame.index('if (message_window != NULL)', frame.index('trace.message_window_available ='))
         display = (STAGE / 'commando/textdisplay.cpp').read_text('latin1')
         changed = display.index('bool changed=', display.index('TextDisplayGameModeClass::Render()'))
+        runtime = (ROOT / 'port/platform/vita/a31_vita_runtime.cpp').read_text()
+        restart = runtime.index('cGod::Restart();')
+        branch = runtime.rindex('if (campaign_restart) {', 0, restart)
+        guard_start = runtime.index('if (CombatManager::Is_Autosave_Requested())', branch, restart)
+        guard_end = runtime.index('TimeManager::Set_Time_Scale(', guard_start, restart)
         harness = (SLOTS.replace('@SOURCE@', source)
+                   .replace('@RESTART@', runtime[guard_start:guard_end])
                    .replace('@DRAW@', frame[draw:frame.index('\n\t\t}', draw) + 4])
                    .replace('@CHANGED@', display[changed:display.index(';', changed) + 1])
                    .replace('@CAN_SAVE@', god[gate:god.index('\n}\n', gate) + 3])

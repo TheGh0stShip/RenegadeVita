@@ -13,6 +13,17 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
+## December 28 restart ownership
+
+[Dev465](../DEV465_NATIVE_DISPLAY.md) closes a gap in the earlier
+review. When a card write held up an automatic save, an unconsumed
+level-entry request could survive Restart. The Vita restart branch
+now drops that request before resetting the clock and calling the
+original restart. A host test holds an earlier write across the
+transition, releases it and advances two eligible simulation ticks.
+The replacement world makes no save. Without Restart, the same
+sequence makes one.
+
 ## December 28 PSTV evidence
 
 [Dev458](../DEV458_SAVE_IDENTITY.md) records the selected manual slot separately from list focus. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Check the current selection and loader independently.

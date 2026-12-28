@@ -3,6 +3,10 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Check [native text](DEV465_NATIVE_DISPLAY.md) on both displays during
+gameplay and offline Practice. Confirm that script messages remain
+legible alongside mission help. Hold a card write across a level
+change and Restart, then compare the original save bytes.
 Continue [native save recovery](DEV463_SAVE_RECOVERY.md) and check
 the [failure warning](DEV464_AUTOSAVE_WARNING.md) against the physical
 display. Test during active play, across a suspend and immediately

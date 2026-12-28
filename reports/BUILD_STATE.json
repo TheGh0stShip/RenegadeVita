@@ -1,4 +1,78 @@
 {
+  "dev465_native_display_20261228": {
+    "candidate": "A3.5-dev465",
+    "review": "reports/DEV465_NATIVE_DISPLAY.md",
+    "status": "Internal alpha. The original display ran on PSTV through an M03 restart and clean exit. Visual review and handheld testing remain open.",
+    "change": "Read the native console byte in TextDisplay and MultiHUD. Discard unconsumed level-entry saves before a campaign restart.",
+    "host": {
+      "focused": 308,
+      "pure": 1431,
+      "modules": 190,
+      "display_lifecycle_with_test_backends": "ASan and UBSan passed",
+      "busy_writer_restart_autosaves": 0,
+      "busy_writer_handoff_autosaves": 1,
+      "integrated_log_reused": "dev318"
+    },
+    "arm_console_layout": {
+      "size_bytes": 1,
+      "previous_offsets": {
+        "TextDisplayGameModeClass::Init()": 276,
+        "TextDisplayGameModeClass::Shutdown()": 276,
+        "MultiHUDClass::Init()": 276
+      },
+      "current_offsets": {
+        "TextDisplayGameModeClass::Init()": 0,
+        "TextDisplayGameModeClass::Shutdown()": 0,
+        "MultiHUDClass::Init()": 0
+      }
+    },
+    "build": {
+      "label": "A3.5-dev465",
+      "vpk": "0391469241d2e3c0c1e1139e60ce5d649e47e8d007b8fd368b4e407101ba5f35",
+      "self": "7917f2aadd468d6a17f733531f3d3979a8d27393fef17392c78085ef95298865",
+      "elf": "b0e3b0c4b6df77365e670822b62af173d815cad67b9cc08ea63342319f1df6da",
+      "vpk_bytes": 6737262,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 839,
+      "map_sha256": "9596615048612e6266262abbcd7905bc436c8d08104d77fbc45d99f188540477",
+      "symbols_sha256": "aad831b7d3a533c290693b842348c25c0d990a694495ccf13a9c74390ae20858",
+      "inventory_sha256": "854fc974e202223000e5b64095d611e34df535a29a8650d5ba67439113862793",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "candidate": "A3.5-dev465",
+      "receipt": "959f03bb9da947c9f0fddb46da11846afc92c03cb31b4d6324515b50872f23e7",
+      "files": 34,
+      "lines": 55,
+      "session": "62813a2fffcca612ce99b98fb08314aa6813ca9e38a6ccc531bd98e118bd6d57",
+      "source": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "display_initialized": true,
+      "display_render_called": true,
+      "display_shutdown": true,
+      "death_frame": 441,
+      "restart_frame": 628,
+      "first_objective_frame": 1481,
+      "second_objective_frame": 1773,
+      "eva_rows": 2,
+      "eva_selected": 1001,
+      "eva_unverified_other_row": true,
+      "frames": 2590,
+      "worlds_rendered": 2,
+      "save_writes": 0,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3,
+      "released": true,
+      "idle": true,
+      "slow_write_on_hardware": false,
+      "visual_review": false
+    },
+    "handheld_tested": false,
+    "offline_practice_tested": false,
+    "public_release_changed": false
+  },
   "dev464_autosave_warning_20261228": {
     "candidate": "A3.5-dev464",
     "review": "reports/DEV464_AUTOSAVE_WARNING.md",

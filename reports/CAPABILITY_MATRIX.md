@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev465](DEV465_NATIVE_DISPLAY.md) · The ARM display checks use the Vita console byte. PSTV initialized the handler and rendered the first frame. M03 Restart restored control. | Inspect glyphs and scrolling on both devices. Verify offline Practice and an in-flight save during Restart. |
 | [Dev464](DEV464_AUTOSAVE_WARNING.md) · A refused save on PSTV left the previous file intact. The campaign window accepted the warning once and the frame rendered. | Inspect text placement during active gameplay and alongside mission messages. |
 | [Dev463](DEV463_SAVE_RECOVERY.md) · PSTV recovered a three-byte primary's intact backup into slot 01. Load Game restored M03 with frame-zero control. | Check interrupted writes during play and recovery after suspend on each device. |
 | [Dev462](DEV462_NATIVE_AUTOSAVE.md) · A normal PSTV handoff wrote an M03 autosave in the background and loaded it in a new process. | Verify warning readability and repeated saves during visible gameplay. |

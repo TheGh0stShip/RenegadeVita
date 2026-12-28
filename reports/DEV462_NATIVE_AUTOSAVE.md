@@ -31,6 +31,10 @@ instead. A newer success or a mission reset cancels a pending warning.
 The [text cache](../staging/commando/textdisplay.cpp) also drops
 old lines after a flush or expiry.
 
+[Dev465](DEV465_NATIVE_DISPLAY.md) addresses the underlying console
+layout mismatch in the text display. It also cancels an unconsumed
+level-entry request on an in-session Restart.
+
 ## Two matched PSTV transitions
 
 The same private late M02 save was loaded on both builds. Each test

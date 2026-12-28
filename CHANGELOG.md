@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev465](reports/DEV465_NATIVE_DISPLAY.md) corrects the Vita console state used by the original text display and MultiHUD. Restart drops a deferred level-entry autosave while any existing write finishes.
 - [Dev464](reports/DEV464_AUTOSAVE_WARNING.md) routes failed autosaves to the campaign message window. A forced failure on PSTV exposed a missing warning in dev462.
 - [Dev463](reports/DEV463_SAVE_RECOVERY.md) protects the earlier copy of an interrupted save. If both versions exist, the original Load Game menu can list the recovered backup in a separate manual slot.
 - [Dev462](reports/DEV462_NATIVE_AUTOSAVE.md) lets a campaign autosave finish in the background. On PSTV a refused write preserved the previous save but gave the player no warning. The text renderer clears old lines after restart.

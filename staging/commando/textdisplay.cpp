@@ -46,7 +46,7 @@
 #include "ccamera.h"
 #include "render2dsentence.h"
 #include "wwmemlog.h"
-#include "consolemode.h"
+#include "a31_console_stub.h"
 
 /*
 ** TextDisplayLine
@@ -107,6 +107,7 @@ void	TextDisplayGameModeClass::Init()
 		TextChanged=true;
 		VerboseTextChanged=true;
 		DisplayY=0.0f;
+		VerticalScroll = 0.0f;
 	}
 	return ;
 }

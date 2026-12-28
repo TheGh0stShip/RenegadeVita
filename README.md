@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev465 · internal](reports/DEV465_NATIVE_DISPLAY.md) | The original text display ran on PSTV. Restart returned control in M03 and EVA listed two objectives. A host test confirmed a deferred save cannot overwrite the checkpoint after Restart. |
 | [Dev464 · internal](reports/DEV464_AUTOSAVE_WARNING.md) | After a failed M03 autosave on PSTV, the campaign window accepted one warning and the old save stayed intact. Screen readability still needs review. |
 | [Dev463 · internal](reports/DEV463_SAVE_RECOVERY.md) | Startup can put a readable backup in a free manual slot when both versions survive an interrupted overwrite. The newer file stays in place. |
 | [Dev462 · internal](reports/DEV462_NATIVE_AUTOSAVE.md) | Campaign autosaves can finish in the background. On PSTV, a fresh launch loaded the new M03 autosave with control on the first frame. |

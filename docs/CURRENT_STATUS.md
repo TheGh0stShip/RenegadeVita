@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev464](../reports/DEV464_AUTOSAVE_WARNING.md) is the current internal alpha. On PSTV a failed autosave left the old file intact. The campaign window accepted one warning after loading and the first frame rendered. Dev462 had missed this warning. Text placement and handheld behavior remain unverified.
+[Dev465](../reports/DEV465_NATIVE_DISPLAY.md) is the current internal alpha. The original text display initialized and rendered on PSTV. M03 returned control after Restart, and EVA listed two objectives. A host test verified that Restart drops a deferred autosave without cancelling a write in progress. Screen readability and handheld operation remain open.
+
+[Dev464](../reports/DEV464_AUTOSAVE_WARNING.md) introduced the warning fix. On PSTV a failed autosave left the old file intact. The campaign window accepted one warning after loading and the first frame rendered. Dev462 had missed this warning. Text placement and handheld behavior remain unverified.
 
 [Dev463](../reports/DEV463_SAVE_RECOVERY.md) introduced backup recovery. If both a save and its older backup exist at startup, a readable backup can appear in a separate manual slot. See [save recovery](TROUBLESHOOTING.md#a-save-disappears-after-an-interrupted-write).
 

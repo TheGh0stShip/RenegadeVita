@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Native display and Restart · December 28, 2026
+
+[Dev465](DEV465_NATIVE_DISPLAY.md) fixes a desktop console field read
+in the original text display and MultiHUD. On PSTV the text display
+initialized and rendered. After player death, Restart loaded M03
+again and EVA listed two objectives. The host verified that a deferred
+autosave stays with the old world. Check legibility and Practice on
+both devices and repeat Restart with a slow card.
+
 ## Native saves · December 28, 2026
 
 [Dev464](DEV464_AUTOSAVE_WARNING.md) passed the failed-write check on

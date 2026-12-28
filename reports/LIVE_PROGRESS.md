@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Dev465 · December 28, 2026
+
+[████] 4/4 native display and restart checks complete.
+
+The [native display and restart changes](DEV465_NATIVE_DISPLAY.md)
+passed host, ARM, Vita3K installation and PSTV checks. All three
+console reads moved from byte 276 to byte zero. The display ran
+through an M03 restart and shut down cleanly after 2,590 frames.
+EVA listed two objectives and identified 1001. Check actual text
+on each display and repeat Restart with a delayed write on hardware.
+
 ## Dev464 · December 28, 2026
 
 [████] 4/4 native warning checks complete.

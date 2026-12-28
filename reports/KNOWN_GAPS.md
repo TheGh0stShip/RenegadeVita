@@ -1,5 +1,23 @@
 # Known gaps
 
+## Native presentation and Restart · December 28, 2026
+
+[Dev465](DEV465_NATIVE_DISPLAY.md) corrects the console field used by
+TextDisplay and MultiHUD. Inspect actual text, font size and scroll
+position on both displays. Test offline Practice separately. Reproduce
+the deferred autosave at Restart on hardware with a slow card.
+
+The death interval can still reject a quicksave without a player
+message. Check for collisions between quicksave feedback and scripted
+HUD help. A manual overwrite of a quicksave slot also needs a rotation
+check before and after a cold launch.
+
+For the [M01 waterfall](DEV265_PHYSICAL_CAMPAIGN.md#waterfall-investigation),
+the old comparison used one texture. The current default selects the
+[second-texture lightmap](../port/platform/renegade_light_map_mode.h).
+Compare matched views of the doorway and mist against retail before
+changing visibility, geometry or blending.
+
 ## Native save follow-up · December 28, 2026
 
 [Dev462](DEV462_NATIVE_AUTOSAVE.md) preserved the old autosave on

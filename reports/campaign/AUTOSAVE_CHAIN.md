@@ -27,6 +27,12 @@ leaves the request queued. Once eligible, the engine snapshots the live
 state on the game thread. The device writer can then finish the file
 while the next frames run.
 
+An in-session **Restart** bypasses normal session teardown.
+[Dev465](../DEV465_NATIVE_DISPLAY.md) clears a deferred request before
+the original restart replaces the world. A write that already owns
+its snapshot can finish. A normal level transition still passes the
+request to the next mission.
+
 ## Atomic writer
 
 `_TheWritingFileFactory` is `RenegadeRootedFileFactoryClass` (a31_vita_runtime.cpp:4657).

@@ -47,6 +47,22 @@ class A4OriginalFrontendContractTests(unittest.TestCase):
         self.assertIn("cGameData::Get_Mission_Number_From_Map_Name(mission_archive)", selector)
         self.assertIn("selected_archive, selected_source.skirmish_selected,", runtime)
 
+    def test_display_owners_share_the_native_console_layout(self):
+        # A quoted consolemode.h beside these sources finds the Win32 class.
+        commando = ROOT / "staging/commando"
+        native = ROOT / "port/compatibility/include"
+        self.assertIn('#include "a31_console_stub.h"', (native / "consolemode.h").read_text())
+        self.assertFalse((commando / "a31_console_stub.h").exists())
+        for owner in ("textdisplay.cpp", "multihud.cpp"):
+            source = (commando / owner).read_text("latin1")
+            self.assertIn('#include "a31_console_stub.h"', source)
+            self.assertNotIn('#include "consolemode.h"', source)
+            self.assertIn("if (!ConsoleBox.Is_Exclusive())", source)
+        display = (commando / "textdisplay.cpp").read_text("latin1")
+        init = display.split("TextDisplayGameModeClass::Init()", 1)[1].split(
+            "TextDisplayGameModeClass::Shutdown()", 1)[0]
+        self.assertIn("VerticalScroll = 0.0f;", init)
+
     def test_full_port_links_original_multiplayer_hud(self):
         cmake = (ROOT / "CMakeLists.txt").read_text()
         wrapper = (ROOT / "port/compatibility/include/a31_multihud_stub.h").read_text()

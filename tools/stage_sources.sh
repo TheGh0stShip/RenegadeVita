@@ -2863,6 +2863,14 @@ test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
 	"205e80add6818ca499b4a0f21ff500656ce038cc95c955cc7fa93e072becdc76"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
+test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \
+	"edc34f153ad32f90426eb72c500ad1cc3bb4837b9f4455fabe1b7ebca1925894"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a49-display-console-boundary.patch"
+test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
+	"396bfa97bca90d383cd1d968502c95c015cf2caf0ecf83db5f62300ce2b173ea"
+test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \
+	"6a3ea4142cc8993c5657601aab77362e4d6feb468ff0d2346713811d5dfac4d4"
 test "$(sha256sum "$rv_stage/combat/unitcoordinationzonemgr.cpp" | cut -d' ' -f1)" = \
 	"725c68946fb0e3f7d33a42cf89b4946457245eb3be92d1ea3b5492174985b47e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

@@ -2,6 +2,21 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check native text and Restart
+
+For [dev465](../reports/DEV465_NATIVE_DISPLAY.md), inspect the ARM
+dependencies for both `textdisplay.cpp` and `multihud.cpp`. Both must
+use the Vita console header. Verify that all three console checks
+read the first byte of `ConsoleBox`. Load a campaign save, confirm
+the display handler is active, check the first gameplay render and
+confirm shutdown before the fonts are released. Check glyphs on the
+display separately. The campaign message window has its own lifetime.
+
+Run `python3 -B -m unittest tools.test_quick_save_writer tools.test_fail_and_retry_flow`.
+With an earlier write still running, an ordinary handoff should
+save once when the writer becomes free. A Restart before that point
+must leave the earlier write alone and discard the deferred request.
+
 ## Recover an interrupted overwrite
 
 Use a disposable profile. Reserve a low manual slot with an existing

@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev461 follow-up](../DEV461_CAMPAIGN_CONTINUITY.md) · Selected host checkpoints carried four ranks into M04. PSTV cold-loaded M03 with both pending objectives. The assisted host run saved all 12 ranks with two retries and no teleports. | All four fresh unassisted attempts stopped before M03. Verify the third prisoner at 101194, a genuine M05 handoff and a full campaign on one player build. |
 | [Dev461](../DEV461_RANK_RECOVERY_AND_M02.md) · Two new 33 ms host histories completed objective 203 and repeated it at three reload intervals each. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. | Prove normal play through M03, resolve the M03 comparison and check the handheld. |
 | [Dev460](../DEV460_ZONE_AND_RANK_RETRY.md) · PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Eight saved-start runs confirmed both M02 zones. | Establish the objective 203 event on fresh profiles, compare the M03 reload with retail and verify handheld recovery. |
 | [Dev459](../DEV459_PROFILE_RECOVERY.md) · PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. The assisted host campaign saved all 12 ranks. | None of four fresh unassisted profiles completed M02. Check objective 203, handheld saves and physical storage failures. |

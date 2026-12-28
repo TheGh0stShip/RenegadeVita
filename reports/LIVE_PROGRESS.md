@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev461 campaign follow-up · December 28, 2026
+
+[Campaign continuity](DEV461_CAMPAIGN_CONTINUITY.md) · [█████] 5/5 follow-up checks complete.
+
+The host passed 369 focused tests and 1,430 tests in 190 modules.
+VitaSDK compiled the pilot in both configurations. The stripped player
+object matched dev461. Thirteen paired save checks passed. PSTV
+restored both pending M03 objectives through a manual slot. The final
+assisted campaign saved all 12 ranks with two retries and no teleports.
+These checks leave the campaign in alpha. Next, trace prisoner 3 at
+the M04 rally and repeat the earlier missions from a fresh profile.
+
 ## Dev461 · December 28, 2026
 
 [Candidate verification](DEV461_RANK_RECOVERY_AND_M02.md) · [█████] 5/5 checks complete for this candidate.

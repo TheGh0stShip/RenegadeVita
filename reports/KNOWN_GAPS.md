@@ -1,5 +1,15 @@
 # Known gaps
 
+## Dev461 campaign follow-up · December 28, 2026
+
+The [M04 rally saves](DEV461_CAMPAIGN_CONTINUITY.md) counted the player and only two
+prisoners at zone 101194. Trace the third prisoner's route and the
+controller event. Reconcile missing markers 100429, 100425 and 101137.
+Four fresh host runs stopped before M03. The later M04 checkpoint
+depended on selected saves and two host builds. Test M03 directly
+through the autosave menu, repeat the slow write on PSTV and verify
+the handheld separately.
+
 ## Dev461 · December 28, 2026
 
 The [rank retry](DEV461_RANK_RECOVERY_AND_M02.md) reopened a temporarily unavailable file in the

@@ -1,5 +1,15 @@
 # M03 readiness: source and retail-data trace
 
+## Dev461 follow-up · Optional failure and recovery
+
+The [pilot](../DEV461_CAMPAIGN_CONTINUITY.md) now accepts a final result for secondaries
+1001, 1002 and 1004. It recorded 1004 as failed in both saves and
+continued. Objective 1008 still requires success. One of 12 late
+attempts entered M04 with four ranks. The five-file inventory check
+still fails in the same three files. On PSTV a copy of the slow
+autosave loaded through a manual slot. A second manual save restored
+1000 and 1001 pending at frame zero after a cold launch.
+
 ## Dev461 · Comparison before simulation
 
 For the [five-file recheck](../DEV461_RANK_RECOVERY_AND_M02.md), the host inspected the complete

@@ -3,11 +3,12 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev461](DEV461_RANK_RECOVERY_AND_M02.md) tests the same M02 history before and after a reload.
-Compare what differs when the original script receives callbacks
-without completing objective 203. Track progression after 405117
-independently. Check the single M03 value that changes on reload
-against a matching stock PC run. One specialist covers both devices
+[Selected host saves](DEV461_CAMPAIGN_CONTINUITY.md) carried four ranks into M04.
+Trace the third prisoner at the rally and require an original M05
+handoff. Repeat from a new profile without selecting successful saves.
+For M02, isolate why the watched value stayed at 100 in one history.
+Check the single M03 value that changes on reload against a matching
+stock PC run. One specialist covers both devices
 and keeps their permissions and results separate. The campaign save
 specialist handles persistence. The primary lead owns integration and
 the coordinator checks results. Require a full campaign, cold recovery,

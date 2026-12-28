@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev461 follow-up · December 28, 2026
+
+The [campaign pilot](DEV461_CAMPAIGN_CONTINUITY.md) verified 13 pairs of host saves.
+Ten linked stages across two host builds carried four ranks into M04.
+Four fresh runs stopped earlier. At the rally the game counted the
+player and two prisoners. Verify the third prisoner's entry before
+claiming a rescue. PSTV cold-loaded an M03 manual save with both
+pending objectives. The player build and public downloads are unchanged.
+
 ## Dev461 internal player build · December 28, 2026
 
 [Rank recovery and campaign checks](DEV461_RANK_RECOVERY_AND_M02.md) verified a retry after a

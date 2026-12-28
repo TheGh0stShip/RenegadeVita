@@ -12,10 +12,10 @@ import time
 from pathlib import Path
 
 if __package__:
-    from .check_m02_dam import player_keys
+    from .check_m02_dam import inspect as inspect_m02, player_keys, verify as verify_m02
     from .check_m02_approach import zone_entry
 else:
-    from check_m02_dam import player_keys
+    from check_m02_dam import inspect as inspect_m02, player_keys, verify as verify_m02
     from check_m02_approach import zone_entry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,7 +194,57 @@ def verify_player_keys(lines, samples):
     return [i for i, _ in observed]
 
 
-def verify_observation(attempt, goal, through, step, save):
+def verify_dam_transition(prefix, tail, goal, save):
+    """Check the two actions spanning primary 203 against both original saves."""
+    before = inspect_m02(save.read_bytes())
+    after = inspect_m02(save.with_name("hostafter.sav").read_bytes())
+    verify_m02(before, after)
+    objective = "objective id=203 "
+    pending = [line for line in prefix if line.startswith("A4 campaign pilot: t=")
+               and objective in line]
+    if len(pending) != 1 or not pending[0].endswith(" objective id=203 type=1 status=0"):
+        raise ValueError("missing or ambiguous pending objective 203 before checkpoint")
+    events = []
+    for line in tail:
+        if not line.startswith("A4 campaign pilot: t="):
+            continue
+        match = re.fullmatch(r"A4 campaign pilot: t=\d+\.\d+ pos=\S+ (.+)", line)
+        if not match:
+            raise ValueError("invalid event during objective 203")
+        event = match[1]
+        if event.startswith("goal_begin "):
+            events.append(re.sub(r" line=\d+ ", " ", event.partition("#")[0].strip(), count=1))
+        elif event.startswith("goal_done "):
+            events.append(event.partition(" seconds=")[0])
+        elif event.startswith(objective):
+            events.append(event)
+    if events != [
+            f"goal_begin {goal + 1} disable 1111116", "objective id=203 type=1 status=1",
+            f"goal_done {goal + 1} disable 1111116", f"goal_begin {goal + 2} take-key 1111116",
+            f"goal_done {goal + 2} take-key 1111116"]:
+        raise ValueError("missing or misordered M02 objective 203 and key grant")
+    verify_player_keys(prefix + tail, [("save", save), ("after", save.with_name("hostafter.sav"))])
+
+
+def observation_route(path):
+    """Read logged actions and the key numbers omitted from their text."""
+    actions = []
+    keys = {}
+    for line in path.read_text().splitlines():
+        words = line.partition("#")[0].split()
+        if not words or words[0] == "keys-not":
+            continue
+        actions.append(" ".join(word for word in words
+                                if word != "direct" and not word.startswith(("limit=", "value="))))
+        if words[0] == "take-key":
+            values = [float(w[6:]) for w in words[1:] if w.startswith("value=")]
+            if len(values) != 1 or not values[0].is_integer() or not 1 <= values[0] <= 30:
+                raise ValueError("expected one key number from 1 to 30")
+            keys[len(actions)] = int(values[0])
+    return actions, keys
+
+
+def verify_observation(attempt, goal, through, step, save, *, route_file=None):
     """Separate the in-process continuation from the prefix that made the save."""
     indices = [i for i, line in enumerate(attempt) if line.startswith("a31.pilot_snapshot")]
     outcomes = [line for line in attempt if line.startswith("a31.pilot_observation_reached")]
@@ -222,6 +272,9 @@ def verify_observation(attempt, goal, through, step, save):
             through > int(start[2]) or result[1] not in
             ("observation", "blocked", "time_limit", "star_killed", "mission_failed", "mission_won")):
         raise ValueError("observation result differs from the admitted mission")
+    planned, keys = observation_route(route_file) if route_file else (None, {})
+    if planned is not None and len(planned) != int(start[2]):
+        raise ValueError("observation length differs from the requested route")
     end = tail.index(terminal[0])
     actions = []
     entries = {}
@@ -237,6 +290,9 @@ def verify_observation(attempt, goal, through, step, save):
             raise ValueError("goal after observation end")
         if begin:
             opened = begin[2].strip()
+            if planned is not None and (not 1 <= int(begin[1]) <= len(planned) or
+                                        opened != planned[int(begin[1]) - 1]):
+                raise ValueError("observation action differs from the requested route")
             actions.append(("goal_begin", int(begin[1])))
         elif done:
             if opened != done[2].strip():
@@ -264,6 +320,23 @@ def verify_observation(attempt, goal, through, step, save):
             outcomes[0] != f"a31.pilot_observation_reached={str(reached).lower()}" or
             (result[1] == "observation") != reached):
         raise ValueError("inconsistent live observation progression")
+    # A pickup can disappear even if its grant failed. Prove possession
+    # at the save boundary without calling a previously held key new.
+    for number, key in keys.items():
+        if number == goal:
+            sample = save
+        elif reached and goal < number <= through:
+            sample = save.with_name("hostafter.sav")
+        else:
+            continue
+        if not player_keys(sample.read_bytes())[1] & (1 << key):
+            raise ValueError(f"saved player lacks key {key} required by goal {number}")
+    # Use the requested actions for custom routes. The standalone log
+    # checker also recognises the original route and its saved-start suffixes.
+    dam = (planned[goal:through] == ["disable 1111116", "take-key 1111116"]
+           if planned is not None else int(start[2]) - goal == 23 and through == goal + 2)
+    if reached and start[1] == "M02.mix" and dam:
+        verify_dam_transition(attempt[:split], tail, goal, save)
     return attempt[:split], reached
 
 
@@ -285,7 +358,12 @@ def check_checkpoint(options, step, log, timeout):
     # establish arrival. A previous death cannot supply a missing marker.
     final = max(i for i, line in enumerate(lines) if line.startswith("A4 campaign pilot: begin mission="))
     attempt = lines[final:]
-    prefix, reached = verify_observation(attempt, goal, options.observe_through_goal, step, save)
+    route_file = None
+    if options.observe_through_goal:
+        first = options.route or ROOT / "tools/campaign_pilot" / f"{options.mission}.route"
+        route_file = first if len(route) == 1 else first.with_name(route[-1] + ".route")
+    prefix, reached = verify_observation(attempt, goal, options.observe_through_goal, step, save,
+                                         route_file=route_file)
     required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
                 "a31.campaign_resume_fresh_process_written=true"]
     events = [line for line in prefix if line.startswith("A4 campaign pilot: t=")]
@@ -315,14 +393,60 @@ def check_checkpoint(options, step, log, timeout):
             entry = zone_entry(prefix, goal, marker[1])
             if entry.player != player_keys(save.read_bytes())[0]:
                 raise ValueError(f"zone entrant differs from the saved player, see {log}")
+    deadline = time.monotonic() + timeout
     samples = [("start", options.load_save)] if options.load_save else []
-    saved_at = verify_player_keys(lines, samples + [("save", save)])[-1]
+    samples.append(("save", save))
+    paired = options.observe_through_goal is not None and reached
+    after = save.with_name("hostafter.sav")
+    if paired:
+        samples.append(("after", after))
+    positions = verify_player_keys(lines, samples)
+    saved_at = positions[-2 if paired else -1]
     if not final + attempt.index(events[done[0]]) < saved_at < lines.index(required[0]):
         raise ValueError(f"checkpoint key ring sampled outside the final goal, see {log}")
-    digest = hashlib.sha256(save.read_bytes()).hexdigest()
-    ranks = folder / "user/config/mission-ranks-v1.cfg"
+    markers = [i for i, line in enumerate(lines) if line.startswith("a31.pilot_observation_saved=")]
+    if paired:
+        last = next(i for i, line in enumerate(attempt) if line.startswith("A4 campaign pilot: end reason="))
+        done_at = max(i for i, line in enumerate(attempt) if " goal_done " in line)
+        if (len(markers) != 1 or lines[markers[0]] != "a31.pilot_observation_saved=true" or
+                not final + done_at < positions[-1] < markers[0] < final + last or
+                player_keys(save.read_bytes())[0] != player_keys(after.read_bytes())[0]):
+            raise ValueError("missing or misplaced second checkpoint or changed player")
+    elif markers or after.exists() or after.with_suffix(".txt").exists():
+        raise ValueError("unexpected second checkpoint")
     expected_count = len(options.prior_ranks) + len(route) - 1
+    ranks = folder / "user/config/mission-ranks-v1.cfg"
     original_ranks = ranks.read_bytes() if expected_count else None
+    check_cold_checkpoint(options, step, folder, deadline, route[-1], expected_count,
+                          original_ranks, lines, "save")
+    if not reached:
+        raise ValueError(f"checkpoint verified but live run stopped before goal {options.observe_through_goal}")
+    if paired:
+        # Give the second process a separate profile containing only the
+        # later save. Both reloads use the same original loader and path.
+        other = folder / "after"
+        other.mkdir()
+        for sub in ("user/save", "user/config", "cache", "mods"):
+            (other / sub).mkdir(parents=True)
+        for ext in (".sav", ".txt"):
+            shutil.copyfile(after.with_suffix(ext), other / "user/save" / save.with_suffix(ext).name)
+        if original_ranks is not None:
+            (other / "user/config/mission-ranks-v1.cfg").write_bytes(original_ranks)
+        check_cold_checkpoint(options, step, other, deadline, route[-1], expected_count,
+                              original_ranks, lines, "after")
+
+
+def check_cold_checkpoint(options, step, folder, deadline, mission, expected_count, original_ranks, lines, phase):
+    save = folder / "user/save/hostresume.sav"
+    notes = save.with_suffix(".txt")
+    digest = hashlib.sha256(save.read_bytes()).hexdigest()
+    note_digest = hashlib.sha256(notes.read_bytes()).digest()
+    if not notes.stat().st_size:
+        raise ValueError("empty checkpoint comparison record")
+    ranks = folder / "user/config/mission-ranks-v1.cfg"
+    timeout = deadline - time.monotonic()
+    if timeout <= 0:
+        raise ValueError("checkpoint reload exceeded the run deadline")
     env = host_environment()
     env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load", A31_HOST_RESUME_TERMINAL="1",
                A31_HOST_LOAD_FRAMES=str(options.load_frames))
@@ -330,7 +454,7 @@ def check_checkpoint(options, step, log, timeout):
     with cold.open("xb") as stream:
         result = subprocess.run(
             [options.binary.resolve(), options.retail.absolute(), folder / "user", folder / "cache",
-             folder / "mods", route[-1] + ".mix", "CAMPAIGN_RESUME"],
+             folder / "mods", mission + ".mix", "CAMPAIGN_RESUME"],
             env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
     loaded = cold.read_text(errors="replace").splitlines()
     if expected_count and (ranks.read_bytes() != original_ranks or
@@ -345,6 +469,7 @@ def check_checkpoint(options, step, log, timeout):
                 f"a31.hardware_equivalent_complete_frames={options.load_frames}",
                 "a31.campaign_resume_later_player_outcome_valid=true"]
     if (result.returncode or any(loaded.count(marker) != 1 for marker in required)
+            or note_digest != hashlib.sha256(notes.read_bytes()).digest()
             or digest != hashlib.sha256(save.read_bytes()).hexdigest()):
         raise ValueError(f"cold checkpoint verification failed, see {cold}")
     loaded_at, = verify_player_keys(loaded, [("load", save)])
@@ -359,7 +484,7 @@ def check_checkpoint(options, step, log, timeout):
             raise ValueError(f"expected the same occupied vehicle before and after reload, see {cold}")
 
         def seat(records, phase):
-            rows = [line for line in records if line.startswith("a31.resume_seat ")]
+            rows = [line for line in records if line.startswith(f"a31.resume_seat phase={phase} ")]
             expected = (rf"a31\.resume_seat phase={phase} vehicle={pair[1]} seat=(\d+) "
                         r"driver=([01]) seated=1 human=1 control=([01])")
             match = re.fullmatch(expected, rows[0]) if len(rows) == 1 else None
@@ -367,7 +492,7 @@ def check_checkpoint(options, step, log, timeout):
                 raise ValueError(f"missing or inconsistent vehicle seat at {phase}, see {folder}")
             return match.groups()
 
-        if seat(lines, "save") != seat(loaded, "load"):
+        if seat(lines, phase) != seat(loaded, "load"):
             raise ValueError(f"vehicle seat, driver or control changed across reload, see {folder}")
     terminal = [line for line in loaded if line.startswith("a31.resume_terminal")]
     # The observer reports the first terminal callback at most once. A
@@ -380,8 +505,6 @@ def check_checkpoint(options, step, log, timeout):
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
     print(f"{save}: verified cold reload for {options.load_frames} frames at {step} ms, sha256={digest}")
-    if not reached:
-        raise ValueError(f"checkpoint verified but live run stopped before goal {options.observe_through_goal}")
 
 
 def play(options, step):
@@ -452,7 +575,7 @@ def parse_options(argv=None):
     parser.add_argument("--checkpoint-goal", type=int, metavar="N",
                         help="stop after goal N of the final map and verify the checkpoint in a new process")
     parser.add_argument("--observe-through-goal", type=int, metavar="N",
-                        help="after saving keep the same unassisted pilot until goal N or the first failure")
+                        help="keep playing through goal N and cold-check both saves on success")
     parser.add_argument("--load-save", type=Path, metavar="FILE",
                         help="start the first mission from a copy of this save, using a matching route")
     parser.add_argument("--carry-ranks", action="store_true",

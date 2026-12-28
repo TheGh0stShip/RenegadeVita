@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev461 · follow-up](reports/DEV461_CAMPAIGN_CONTINUITY.md) | PSTV restored an M03 save after a cold launch. The host reached M04 by reloading selected saves. A continuous unassisted run remains open. |
 | [Dev461 · internal](reports/DEV461_RANK_RECOVERY_AND_M02.md) | The score screen can reopen a temporarily inaccessible rank file on retry. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch. |
 | [Dev460 · internal](reports/DEV460_ZONE_AND_RANK_RETRY.md) | If a mission rank fails to save, the score screen offers a retry. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. |
 | [Dev459 · internal](reports/DEV459_PROFILE_RECOVERY.md) | Protects progress when a profile backup cannot be restored. All four new unassisted host campaigns reached M02. None finished it. |

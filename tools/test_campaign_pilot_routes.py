@@ -126,6 +126,22 @@ class RouteTests(unittest.TestCase):
         at = route.index(("until-objective-done", "702"))
         self.assertEqual(route[at + 1:at + 3], [("goto", "100910"), ("until-objective", "703")])
 
+    def test_m03_and_m04_require_a_granted_key_even_after_the_pickup_disappears(self):
+        for mission, cards in (("M03", ["Level_01_Keycard"]),
+                               ("M04", [f"M04_L0{i}_Keycard" for i in (1, 2, 3)])):
+            lines = (ROOT / f"tools/campaign_pilot/{mission}.route").read_text().splitlines()
+            self.assertEqual([line for line in lines if "_Keycard " in line],
+                             [f"take-key {card} value={i} limit=120" for i, card in enumerate(cards, 1)])
+
+    def test_only_optional_m03_waits_accept_a_terminal_failure(self):
+        waits = {int(args[0]): verb for _, verb, args in
+                 goals(ROOT / "tools/campaign_pilot/M03.route") if verb.startswith("until-") and
+                 args and args[0].isdecimal()}
+        for objective in (1001, 1002, 1004):
+            self.assertEqual(waits[objective], "until-secondary-final")
+        self.assertEqual(waits[1008], "until-objective-done")
+        self.assertEqual(waits[1010], "until-objective")
+
     def test_completed_objective_cancels_only_its_active_recovery(self):
         from tools.test_campaign_and_round_binding import run_cpp
         start = SOURCE.index('static bool Objective_Goal_Met(')
@@ -137,9 +153,10 @@ class RouteTests(unittest.TestCase):
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
-struct Objective { int ID, Status; } current;
+struct Objective { int ID, Status, Type; } current;
 struct ObjectiveManager {
-    enum { STATUS_IS_PENDING, STATUS_ACCOMPLISHED, STATUS_FAILED };
+    enum { STATUS_IS_PENDING, STATUS_ACCOMPLISHED, STATUS_FAILED, STATUS_HIDDEN };
+    enum { TYPE_PRIMARY = 1, TYPE_SECONDARY, TYPE_TERTIARY };
     static int Get_Objective_Count() { return 2; }
     static Objective *Get_Objective(int i) { return i ? &current : nullptr; }
 };
@@ -153,7 +170,7 @@ void sample(const Goal &goal) {
 }
 int main() {
     const Goal terminal{"disable", "1111116", 203};
-    current = {203, ObjectiveManager::STATUS_IS_PENDING};
+    current = {203, ObjectiveManager::STATUS_IS_PENDING, ObjectiveManager::TYPE_PRIMARY};
     sample(terminal);
     assert(Objective_Goal_Met({"until-objective-pending", "203", 0}));
     current.Status = ObjectiveManager::STATUS_FAILED;
@@ -170,6 +187,24 @@ int main() {
     sample(terminal);
     assert(drops == 1 && Detour_Until < Now);
     assert(Objective_Goal_Met({"until-objective-done", "203", 0}));
+    const Goal optional{"until-secondary-final", "1004", 0};
+    int status = -1;
+    current = {1004, ObjectiveManager::STATUS_FAILED, ObjectiveManager::TYPE_PRIMARY};
+    assert(!Objective_Goal_Met(optional, &status));
+    current.Type = ObjectiveManager::TYPE_TERTIARY;
+    assert(!Objective_Goal_Met(optional, &status));
+    current.Type = ObjectiveManager::TYPE_SECONDARY;
+    assert(!Objective_Goal_Met({"until-secondary-final", "1001", 0}));
+    assert(!Objective_Goal_Met({"until-objective-done", "1004", 0}));
+    assert(Objective_Goal_Met(optional, &status) && status == ObjectiveManager::STATUS_FAILED);
+    current.Status = ObjectiveManager::STATUS_IS_PENDING;
+    assert(!Objective_Goal_Met(optional, &status));
+    current.Status = ObjectiveManager::STATUS_HIDDEN;
+    assert(!Objective_Goal_Met(optional, &status));
+    current.Status = ObjectiveManager::STATUS_ACCOMPLISHED;
+    assert(Objective_Goal_Met(optional, &status) && status == ObjectiveManager::STATUS_ACCOMPLISHED);
+    current.Type = ObjectiveManager::TYPE_PRIMARY;
+    assert(!Objective_Goal_Met(optional, &status));
 }
 """)
 
@@ -566,7 +601,12 @@ class CheckpointTests(unittest.TestCase):
 
         def reload(command, *, cwd, env, stdout, **kwargs):
             self.assertEqual(command[-2:], ["M08.mix", "CAMPAIGN_RESUME"])
-            self.assertEqual(cwd, self.root)
+            self.assertIn(cwd, (self.root, self.root / "after"))
+            if cwd != self.root:
+                dst = cwd / "user/save/hostresume.sav"
+                self.assertEqual(dst.read_bytes(), self.save.with_name("hostafter.sav").read_bytes())
+                self.assertEqual(dst.with_suffix(".txt").read_text(), "second snapshot")
+                self.assertNotEqual(dst.read_bytes(), self.save.read_bytes())
             self.assertEqual(env["A31_HOST_FRESH_PROCESS"], "load")
             self.assertEqual(env["A31_HOST_RESUME_TERMINAL"], "1")
             self.assertFalse(any(name.startswith("A31_HOST_PILOT") for name in env))
@@ -583,6 +623,8 @@ class CheckpointTests(unittest.TestCase):
 
     def test_snapshot_separates_in_process_progress_from_cold_reload(self):
         self.opts.observe_through_goal = 13
+        self.opts.route = self.root / "M08.route"
+        self.opts.route.write_text("# Custom route\nkeys-not 1 2\n" + "wait value=1 limit=5 direct #\n" * 38)
         after = [
             "a31.pilot_snapshot goal=12 through=13 frame=3199 elapsed_ms=105600 retries=0",
             "A4 campaign pilot: t=105.61 pos=88.8,320.3,-13.2 goal_begin 13 line=15 wait #",
@@ -592,8 +634,25 @@ class CheckpointTests(unittest.TestCase):
             "a31.pilot_observation_reached=true",
         ]
         prefix, suffix = self.written[:2] + self.written[3:4], self.written[4:]
-        self.written = prefix + after + suffix
+        other = self.save.with_name("hostafter.sav")
+        from tools.test_m02_dam import save
+        other.write_bytes(save(1, 64, player=123, other=1).replace(b"M02.lsd", b"M08.lsd"))
+        other.with_suffix(".txt").write_text("second snapshot")
+        second = ["a31.resume_keys phase=after player=123 ring=64", "a31.pilot_observation_saved=true"]
+        self.written = prefix + after[:3] + second + after[3:] + suffix
         self.check()
+        self.assertTrue((self.root / "after/reload.log").stat().st_size)
+        shutil.rmtree(self.root / "after")
+        for length, verb in ((37, "wait"), (38, "goto 100361")):
+            self.opts.route.write_text((verb + "\n") * length)
+            with self.assertRaisesRegex(ValueError, "requested route"):
+                self.check()
+        self.opts.route.write_text("wait\n" * 38)
+        for invalid in ([], second[::-1], second + second, [second[0].replace("123", "124"), second[1]],
+                        [second[0], "a31.pilot_observation_saved=false"]):
+            self.written = prefix + after[:3] + invalid + after[3:] + suffix
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.check()
         for invalid in (after[1:], [after[0]] + after, after[:2] + after[3:],
                         [after[0].replace("3199", "3200")] + after[1:],
                         [after[0].replace("retries=0", "retries=1")] + after[1:],
@@ -602,17 +661,104 @@ class CheckpointTests(unittest.TestCase):
                         after[:3] + [after[3].replace("13/38", "13/39")] + after[4:],
                         after[:2] + after[1:], after[:3] + [after[1]] + after[3:],
                         after[:1] + [after[1].replace("13 line", "12 line")] + after[2:]):
-            self.written = prefix + invalid + suffix
+            self.written = prefix + invalid[:-3] + second + invalid[-3:] + suffix
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.check()
         self.written = prefix + after[:2] + [after[3].replace("observation", "blocked"),
                                              after[4], "a31.pilot_observation_reached=false"] + suffix
+        with self.assertRaisesRegex(ValueError, "unexpected second checkpoint"):
+            self.check()
+        other.unlink()
+        other.with_suffix(".txt").unlink()
         with self.assertRaisesRegex(ValueError, "checkpoint verified but live run stopped"):
             self.check()
         self.assertTrue((self.root / "reload.log").stat().st_size)
         self.opts.observe_through_goal = None
         with self.assertRaisesRegex(ValueError, "unexpected live observation"):
             self.check()
+
+    def test_observed_key_number_must_be_present_in_the_corresponding_save(self):
+        from tools.test_m02_dam import save
+        route = self.root / "M04.route"
+        def configure(number):
+            route.write_text("keys-not 1 2 3\ntake-key First value=1\n"
+                             f"take-key Second value={number} limit=10\n")
+
+        def check():
+            return run_campaign_pilot.verify_observation(trace, 1, 2, 50, self.save, route_file=route)
+
+        trace = ["A4 campaign pilot: begin mission=M04.mix goals=2 class=UNASSISTED",
+                 "a31.resume_keys phase=save player=123 ring=2",
+                 "a31.pilot_snapshot goal=1 through=2 frame=9 elapsed_ms=500 retries=0",
+                 "A4 campaign pilot: t=0.55 pos=1.0,2.0,3.0 goal_begin 2 line=3 take-key Second #",
+                 "A4 campaign pilot: t=0.65 pos=1.0,2.0,3.0 goal_done 2 take-key Second seconds=0.1",
+                 "a31.resume_keys phase=after player=123 ring=6",
+                 "a31.pilot_observation_saved=true",
+                 "A4 campaign pilot: end reason=observation mission=M04.mix goal=2/2",
+                 "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
+        after = self.save.with_name("hostafter.sav")
+        self.save.write_bytes(save(0, 2, player=123))
+        after.write_bytes(save(0, 6, player=123))
+        configure(2)
+        self.assertTrue(check()[1])
+        for number in (0, 1.5, 3, 31, "2 value=3"):
+            configure(number)
+            with self.subTest(key=number), self.assertRaises(ValueError):
+                check()
+        configure(2)
+        after.write_bytes(self.save.read_bytes())
+        trace[5] = trace[5].replace("ring=6", "ring=2")
+        with self.assertRaisesRegex(ValueError, "lacks key 2"):
+            check()
+        self.save.write_bytes(save(0, 0, player=123))
+        with self.assertRaisesRegex(ValueError, "lacks key 1"):
+            check()
+
+    def test_dam_observation_needs_both_saved_states_and_the_original_event(self):
+        from tools.test_m02_dam import save
+        self.save.write_bytes(save(0, 2, player=123))
+        after = self.save.with_name("hostafter.sav")
+        after.write_bytes(save(1, 66, player=123))
+        sample = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "
+        trace = ["A4 campaign pilot: begin mission=M02.mix goals=46 class=UNASSISTED",
+                 sample + "objective id=203 type=1 status=0",
+                 "a31.resume_keys phase=save player=123 ring=2",
+                 "a31.pilot_snapshot goal=23 through=25 frame=9 elapsed_ms=500 retries=0",
+                 sample + "goal_begin 24 line=27 disable 1111116 #",
+                 sample + "objective id=203 type=1 status=1",
+                 sample + "goal_done 24 disable 1111116 seconds=0.0",
+                 sample + "goal_begin 25 line=28 take-key 1111116 #",
+                 sample + "goal_done 25 take-key 1111116 seconds=0.0",
+                 "a31.resume_keys phase=after player=123 ring=66",
+                 "a31.pilot_observation_saved=true",
+                 "A4 campaign pilot: end reason=observation mission=M02.mix goal=25/46",
+                 "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
+        check = run_campaign_pilot.verify_observation
+        self.assertEqual(check(trace, 23, 25, 50, self.save), (trace[:3], True))
+        route = ROOT / "tools/campaign_pilot/M02.route"
+        self.assertEqual(check(trace, 23, 25, 50, self.save, route_file=route), (trace[:3], True))
+        custom = self.root / "M02.route"
+        custom.write_text("wait\n" * 46)
+        alternate = [line.replace("disable 1111116", "wait").replace("take-key 1111116", "wait")
+                     for line in trace if "objective id=203" not in line]
+        self.assertTrue(check(alternate, 23, 25, 50, self.save, route_file=custom)[1])
+        with self.assertRaisesRegex(ValueError, "requested route"):
+            check(alternate, 23, 25, 50, self.save, route_file=route)
+        for invalid in (trace[:1] + trace[2:], trace[:5] + trace[6:],
+                        trace[:5] + [trace[1]] + trace[6:], trace[:6] + trace[5:],
+                        trace[:5] + [trace[6], trace[5]] + trace[7:],
+                        [line.replace("1111116", "1000000") for line in trace],
+                        [line.replace("disable 1111116", "wait").replace("take-key 1111116", "wait")
+                         for line in trace],
+                        [line.replace("ring=66", "ring=2") for line in trace],
+                        [line.replace("after player=123", "after player=124") for line in trace]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check(invalid, 23, 25, 50, self.save)
+        for data in (save(0, 66, player=123), save(1, 2, player=123), save(1, 64, player=123),
+                     save(1, 66, player=124), save(1, 66, player=123, other=1)):
+            after.write_bytes(data)
+            with self.assertRaises(ValueError):
+                check(trace, 23, 25, 50, self.save)
 
     def test_observation_checks_live_entries_against_the_saved_player(self):
         first = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "

@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- The [development pilot](reports/DEV461_CAMPAIGN_CONTINUITY.md) now checks both sides of a save, verifies key possession and records failed optional objectives in M03. PSTV restored two pending objectives after a cold launch.
 - [Dev461](reports/DEV461_RANK_RECOVERY_AND_M02.md) can recover a valid profile on an explicit retry after a startup read failure. A new host test saves mid-run and compares the next M02 objective in the same session and after reloading.
 - [Dev460](reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a retry prompt for an unsaved mission rank. The host campaign pilot now records when the player actually enters a one-shot M02 zone.
 - [Dev459](reports/DEV459_PROFILE_RECOVERY.md) protects mission ranks, movie unlocks and settings when recovery fails. The replay list accepts only one to five stars.

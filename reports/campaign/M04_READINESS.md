@@ -1,5 +1,17 @@
 # M04 cargo ship readiness
 
+## Dev461 follow-up · Third prisoner still outside the count
+
+The [paired saves](../DEV461_CAMPAIGN_CONTINUITY.md) verified all three card bits. The
+third card preceded completion of 700 by about three seconds in
+three reloads. Two separate 33 ms tests recorded the player entering
+101194. On entry, saved flags 5 through 8 of the
+[rally script](../../staging/scripts/Mission04.cpp#L9530-L9638)
+counted prisoners 1 and 2 and the player. Prisoner 3 was uncounted.
+Primary 800 remained pending. The longer control timed out after
+55 of 55 pilot actions. Trace the third prisoner's entry and the
+original end check before accepting the M05 transition.
+
 ## Dev360 mess hall and spawner recovery · 2026-12-19
 
 The Steam mission places exit zone 100857, controller 100790 and

@@ -140,6 +140,12 @@ finish before running tests that inspect staged files.
 
 ## Campaign checkpoints
 
+Use `--observe-through-goal` to [compare two saves](../reports/DEV461_CAMPAIGN_CONTINUITY.md) from one
+live attempt. Retain the exact route, including key numbers. The runner
+reloads the earlier and later saves separately. A successful first reload
+cannot turn a failed continuation into a pass. Inspect the saved mission
+state before counting an arrival or a pickup.
+
 The [campaign pilot guide](../tools/campaign_pilot/README.md#checking-a-checkpoint-in-a-fresh-process)
 covers writing at a route goal, checking a cold load without input and
 continuing from a private copy. Use the same retail installation for

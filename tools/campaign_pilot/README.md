@@ -10,9 +10,17 @@ python3 tools/run_campaign_pilot.py M13 --missions 3 --step 33 --restarts 10 --c
 
 The host saves after simulation consumes the checkpoint input.
 The pilot continues on the next frame until the requested later
-goal or the first failure. A separate process checks the saved state.
-The runner reports a failed live continuation even when the earlier
-checkpoint reloads. The option requires fixed steps, no assistance
+goal or the first failure. On success the host saves again. The runner
+checks each save in a fresh process with no pilot input. The first
+pair is `user/save/hostresume.sav` and its comparison file. The later
+pair uses `hostafter.sav` and `hostafter.txt`. Its reload runs under
+`after/` in a separate profile with a copy of the same ranks. The two
+reload logs are `reload.log` and `after/reload.log`.
+
+At the M02 dam the runner compares the player, objective table and key
+ring from the two saves. It also checks the ordered live events. If the
+pilot stops before the second goal, the first save still gets a cold
+check and the overall run fails. The option requires fixed steps, no assistance
 and a later goal in the same final mission. A cold pilot replay is a
 separate run using the matching route suffix and prior ranks. The
 pilot's own path and timers are local to its process.
@@ -438,6 +446,7 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | `until-present T` / `until-gone T` | such an object exists / no longer exists |
 | `until-objective ID` / `until-objective-done ID` | the objective exists / is accomplished |
 | `until-objective-pending ID` | the objective exists and its current status is pending |
+| `until-secondary-final ID` | a secondary objective has succeeded or failed. The log retains the actual outcome. A hidden, pending, missing or primary objective cannot satisfy this wait. |
 | `disable T value=N` | From the current position, focus on terminal T while objective N is pending. Only the game's accomplished status completes this goal. A missing terminal alone never counts. |
 
 M08 checks for key 2 before entering the prison gate. The pilot then

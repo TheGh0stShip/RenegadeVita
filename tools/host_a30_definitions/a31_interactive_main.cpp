@@ -1863,8 +1863,9 @@ static int Run_Session(int argc, char **argv)
 	if (signal_mode && !campaign_resume) return 2;
 	signals.stop_after_load = signal_mode && !strcmp(signal_mode, "stop");
 	const std::string resume_notes = std::string(argv[2]) + "/save/hostresume.txt";
-	auto write_resume_notes = [&]() -> bool {
-		FILE *notes = fopen(resume_notes.c_str(), "w");
+	const std::string after_notes = std::string(argv[2]) + "/save/hostafter.txt";
+	auto write_resume_notes = [&](bool after = false) -> bool {
+		FILE *notes = fopen((after ? after_notes : resume_notes).c_str(), after ? "wx" : "w");
 		if (!notes) return false;
 		const bool written = fprintf(notes, "%d %a %a %a ", saved_player_id,
 			saved_position.X, saved_position.Y, saved_position.Z) > 0 &&
@@ -3176,14 +3177,20 @@ static int Run_Session(int argc, char **argv)
 				A4_Frontend_End_Menu_Loop();
 				return state_saved;
 			};
-			auto save_checkpoint = [&]() -> bool {
-				FileClass *file = root_factory.Get_File(resume_path);
+			auto save_checkpoint = [&](bool after = false) -> bool {
+				const char *destination = after ? "save\\hostafter.sav" : resume_path;
+				const char *phase = after ? "after" : "save";
+				FileClass *file = root_factory.Get_File(destination);
 				const bool unused = file && !file->Is_Available();
 				if (file) root_factory.Return_File(file);
 				auto *player = CombatManager::Get_The_Star();
-				if (!unused || !player || !saved_state.Capture(*player)) return false;
-				CampaignResumeProbe::Report_Seat("save", *player);
-				CampaignResumeProbe::Report_Keys("save", *player);
+				if (!unused || !player) return false;
+				// An observation writes twice in one process. Never append rows
+				// from the new world state to the first comparison record.
+				if (after) saved_state = CampaignResumeProbe{};
+				if (!saved_state.Capture(*player)) return false;
+				CampaignResumeProbe::Report_Seat(phase, *player);
+				CampaignResumeProbe::Report_Keys(phase, *player);
 				saved_player_id = player->Get_ID();
 				player->Get_Position(&saved_position);
 				if (campaign_auto) {
@@ -3193,11 +3200,11 @@ static int Run_Session(int argc, char **argv)
 					if (CombatManager::Is_Autosave_Requested()) return false;
 				} else {
 					Stage("campaign_resume_write");
-					SaveGameManager::Save_Game(resume_path, &_CommandoSaveLoad, NULL);
+					SaveGameManager::Save_Game(destination, &_CommandoSaveLoad, NULL);
 				}
 				StringClass map;
 				return SaveGameManager::Last_Save_Write_Succeeded() &&
-					SaveGameManager::Peek_Map_Name(resume_path, map) &&
+					SaveGameManager::Peek_Map_Name(destination, map) &&
 					!stricmp(map, SaveGameManager::Get_Map_Filename());
 			};
 			if (campaign_pilot) {
@@ -3311,6 +3318,9 @@ static int Run_Session(int argc, char **argv)
 						break;
 					}
 					if (live_snapshot_written && Campaign_Pilot_Completed_Goal(observe_through_goal)) {
+						// Preserve the first save even if writing the second one fails.
+						passed = passed && save_checkpoint(true) && write_resume_notes(true);
+						Print("pilot_observation_saved", passed);
 						ending = "observation";
 						break;
 					}

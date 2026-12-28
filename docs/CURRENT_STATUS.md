@@ -11,7 +11,7 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
 [Dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md) is the current internal build. On PSTV, choosing No after two failed writes preserved the original rank through a cold launch.
-Both unassisted host runs targeting M03 from New Game ended in M02 after ten retries, at goals 17 and 15. The [campaign checklist](../reports/campaign/BETA_READINESS.md)
+In a [follow-up](../reports/DEV461_CAMPAIGN_CONTINUITY.md), PSTV restored a manual M03 save with both pending objectives after a cold launch. On the host, selected checkpoints preserved four ranks into M04. All four fresh unassisted attempts stopped in M01 or M02. The [campaign checklist](../reports/campaign/BETA_READINESS.md)
 covers the remaining release tests.
 
 [Dev460](../reports/DEV460_ZONE_AND_RANK_RETRY.md) introduced the rank retry question. PSTV retried a failed rank write and kept M02 rank 2 and M13 rank 3 after a cold launch. Four fresh unassisted host campaigns cleared M13 and M01. Three stalled at M02 goal 24 with objective 203 pending. One ended in player death at goal 12.

@@ -1,5 +1,20 @@
 # Claude integration review · December 28, 2026
 
+## Dev461 follow-up · Two saves from one attempt
+
+The [updated pilot](../DEV461_CAMPAIGN_CONTINUITY.md) checks both saves in fresh processes.
+A review found the action text omitted the required key number.
+The runner now checks the route's key against the saved player. The
+M03 pilot records the actual outcome of three optional objectives.
+
+All 891 archive paths remain present. Of these, 811 match byte for
+byte, including 586 of 648 implementation and build files and seven
+of 13 routes. Only M03 and M04 routes changed since the dev461 build.
+The final assisted 33 ms run recorded 12 wins, 11 handoffs, 12 ranks,
+two M07 retries, no teleports and no skipped goals. It restored 54,798
+health and armour points and skipped the ending movie. The unassisted
+check rejected that run. Four new unassisted attempts stopped before M03.
+
 ## Dev461 · Matching the live and reloaded attempts
 
 The [checkpoint comparison](../DEV461_RANK_RECOVERY_AND_M02.md) keeps the running pilot between

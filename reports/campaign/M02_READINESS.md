@@ -1,5 +1,16 @@
 # M02 readiness
 
+## Dev461 follow-up · Three histories at the dam
+
+The [original callback](../DEV461_CAMPAIGN_CONTINUITY.md) sent one 203 notification on
+each of six replays from two 33 ms checkpoints. Across three replays
+of the 50 ms save the monitored value stayed at 100 in all 269
+callbacks. There was no qualifying event. Two separate pairs of
+saves verified 203 completion and key 6. A later selected continuation
+recorded 405116, 405117 and 400192. Nine of 18 starts from six later
+checkpoints reached M03 with the profile intact. All four new attempts
+from New Game stopped earlier.
+
 ## Dev461 · One checkpoint and two ways to continue
 
 The [paired runs](../DEV461_RANK_RECOVERY_AND_M02.md) saved after goal 23 and kept the live pilot.

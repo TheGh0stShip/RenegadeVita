@@ -53,6 +53,9 @@ class TutorialLessonTests(unittest.TestCase):
     def test_hints_follow_the_player(self):
         self.assertIn("lessons and saves PASS", self.port.stderr)
 
+    def test_completed_objective_stays_closed_after_dialogue_and_reload(self):
+        self.assertIn("final objective and reloads PASS", self.port.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

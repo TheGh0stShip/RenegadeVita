@@ -1,0 +1,25 @@
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -43,6 +43,9 @@
+ #include "gamemode.h"
+ #include "gameinitmgr.h"
+ #include "savegame.h"
++#if defined(RENEGADE_VITA_PORT)
++#include "renegade_file_factory.h"
++#endif
+ #include "renegade_find_files.h"
+ #include "devoptions.h"
+ #include "translatedb.h"
+@@ -557,6 +560,12 @@
+ 		if (filename == NULL) return;
+ 		StringClass save_name(filename->Peek_Buffer(),true);
+ #if defined(RENEGADE_VITA_PORT)
++		// A timed-out save may still replace the previous version of this
++		// slot. Keep the current session and let the player select again.
++		if (Renegade_File_Factory_Is_Pending_Save_Slot(save_name.Peek_Buffer())) {
++			DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
++			return;
++		}
+ 		// Loading ends the current game, so a damaged save has to be found first.
+ 		if (save_name.Get_Length() > 4 &&
+ 			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0 &&

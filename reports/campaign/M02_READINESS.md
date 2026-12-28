@@ -1,4 +1,56 @@
-# M02 readiness (source, retail data and assisted host evidence)
+# M02 readiness
+
+## Dev442 PSTV player build · December 28, 2026
+
+The original Load Game menu accepted the same 33 ms cinematic save
+tested on the handheld. The transferred file matched the source
+byte for byte. The player build had development checkpoints and the
+pilot disabled. The first frame took 30,869 ms.
+
+| Frame | Engine observation |
+| ---: | --- |
+| 0 | Player present, control disabled, six objectives |
+| 1,546 | Control returned to the player |
+| 1,579 | The objective count increased to seven |
+| 1,608 | The original M02_PRIMARY_03_FINISH conversation started |
+
+After 2,304 frames the session exited through EVA and Quit with zero
+recovered load failures. Audio recorded one starvation and zero output
+failures. The temporary slot was removed, the two original saves and
+three configuration files matched their backups, and dev442 remained
+installed on the idle PSTV. The session log SHA-256 was
+`3545d29d71bfd928c8360c791e96c0865e8618caec9aa785f20e21f2b57ca439`.
+
+This confirms recovery from the saved cinematic in a player package.
+The source save came from a scripted host setup. Normal traversal,
+zoom, rendered camera behavior and a player-driven M03 transition
+remain open.
+
+## December 28 · save and cinematic recovery
+
+The dev442 host ran the assisted rooftop setup twice, at 33 and 50 ms.
+At each step a fresh process read its own mid-scene save, restored
+zoom 0.375, cleared sniper and freeze state, completed M02 and ran 600
+M03 frames with four matching inventory entries. The setup controls
+position and scripted damage. Normal traversal remains open. Both
+fresh unassisted pilot attempts ended in player death.
+
+The handheld used the private dev441 checkpoint configuration with
+bounded local input and no pilot. The existing M02 quicksave reached
+the first frame in 28,971 ms. A second launch restored a temporary copy
+of a separate 33 ms host save made during the cinematic, SHA-256
+`68f078b1f0f774b6357fc10a9c57fdfd2d80c36cba37bbed06fc5034e0904342`.
+That first frame took 29,981 ms. Control was off at frame zero, returned
+at frame 1,461, and the objective count increased from six to seven at
+frame 1,493. The original finish conversation began at frame 1,521.
+The sampled listener position stayed fixed. Camera motion, orientation,
+zoom, appearance and physical button delivery remain unverified.
+
+Both launches exited through EVA and Quit. The title stopped, the
+temporary files were removed, and dev440 was restored with the original
+three saves and nine configuration files verified. Session log SHA-256
+values were `e2a34774868628dfcfebd5a368f39aa4961d4bbf65822631dc8b08acbb43c4e5`
+and `160895c6c5cbd2217bbed1f2d6c8067e5211f0d6312d1c0bdfa2f0a9e1cfabe5`.
 
 ## December 27 · fresh-process recheck
 

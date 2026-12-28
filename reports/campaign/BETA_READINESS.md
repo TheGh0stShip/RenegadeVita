@@ -1,4 +1,4 @@
-# Campaign beta readiness · 2026-12-27
+# Campaign beta readiness · 2026-12-28
 
 **Decision — remain in alpha.** A campaign beta should let a player install
 the game, start a new profile, finish the campaign through normal play,
@@ -9,6 +9,18 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 [retail parity contract](../RETAIL_CONTENT_PARITY_CONTRACT.md) in force.
 
 ## What would change the decision
+
+| December 28 evidence | What remains open |
+| --- | --- |
+| [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered all four archived tutorial checkpoints. Three fresh host pilot runs also completed without assistance. | Check the repeated Sydney lesson at 50 ms and observe the final objective and end sequence on a player build. |
+| [M02](M02_READINESS.md) restored the same cinematic save on dev442 PSTV through Load Game and dev441 handheld through a diagnostic checkpoint. Two assisted host routes continued into M03. | Traverse the scientist sequence normally and verify player-controlled transition, camera and audio. |
+| [M08](M08_READINESS.md) reloaded the same save four times after the first load on PSTV dev440. | Measure the original handheld death-restart sequence. Only the ordinary reloads showed stable free VRAM. |
+| The pending quicksave guard passed real writer tests including a held write, timeout, release and alternative slot. | Visually verify the notice and recovery on slow media. |
+
+No single build has passed the campaign from a fresh profile through
+the final movie and return to the menu under ordinary controls. The
+current unassisted host M02 and M08 attempts both ended in player deaths.
+This identifies where to repeat the tests without assuming a game defect.
 
 The dev439 PSTV storage test created only an empty directory at the absent
 slot A temporary path. Serialization reached write-complete, then the

@@ -162,6 +162,44 @@ class RouteTests(unittest.TestCase):
             self.assertTrue(near, (x, y, z))
 
 
+class LiftBoardingTests(unittest.TestCase):
+    def test_only_a_reached_boarding_point_can_advance_during_lift_steering(self):
+        start = SOURCE.index('static bool At_Boarding_Point(')
+        stop = SOURCE.index('void Pilot::Think()', start)
+        program = r'''
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+struct Vector3 {
+    float X, Y, Z;
+    Vector3 operator-(Vector3 v) const { return {X-v.X, Y-v.Y, Z-v.Z}; }
+};
+float Flat(Vector3 v) { return std::hypot(v.X, v.Y); }
+struct Goal { const char *verb, *target; float value; };
+@PREDICATE@
+int main() {
+    const Goal ride{"ride", "-9.8", 0}, point{"at", "1 2 0", 0.8f};
+    const Goal jump{"jump", "1 2 0", 0.8f};
+    const Vector3 deck{1.2f, 2, 0.1f};
+    assert(At_Boarding_Point(point, ride, deck));
+    assert(At_Boarding_Point(jump, ride, deck));
+    assert(!At_Boarding_Point(point, ride, {1, 2, -9.8f}));
+    assert(!At_Boarding_Point(jump, ride, {1, 2, 1}));
+    assert(!At_Boarding_Point(point, ride, {2, 2, 0}));
+    assert(!At_Boarding_Point(point, jump, deck));
+    assert(!At_Boarding_Point({"goto", "1 2 0", 1}, ride, deck));
+    assert(!At_Boarding_Point({"jump", "1 2", 1}, ride, deck));
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'boarding'
+            subprocess.run(['c++', '-std=c++17', '-fsanitize=address,undefined',
+                            '-x', 'c++', '-', '-o', str(binary)], check=True,
+                           input=program.replace('@PREDICATE@', SOURCE[start:stop]), text=True)
+            subprocess.run([str(binary)], check=True)
+
+
 class EscortOutcomeTests(unittest.TestCase):
     def test_missing_escort_does_not_advance_the_route(self):
         start = SOURCE.index('if (is("take") && !object && Goal_Object)')

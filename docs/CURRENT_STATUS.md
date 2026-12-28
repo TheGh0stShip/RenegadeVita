@@ -1,6 +1,6 @@
 # Current status
 
-Updated December 27, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
+Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
 ## Campaign status
 
@@ -8,8 +8,12 @@ Updated December 27, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
+**Development remains in alpha.** Internal dev442 fixes the tutorial's final objective and keeps Load Game from opening an older copy while a quicksave is still being written. The host pilot completed three fresh tutorials and resumed four archived checkpoints without assistance. Fresh M02 and M08 attempts ended in player deaths. The [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md) separate those automated results from hardware testing.
+
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev442 · internal](../reports/campaign/M02_READINESS.md) | PSTV loaded a mid-cinematic M02 save through Load Game. Player control returned and the objective count advanced. | The save came from an assisted host setup. Normal M02 completion and the transition into M03 still need a player run. |
+| [Dev440 · internal](../reports/campaign/M08_READINESS.md) | PSTV loaded one M08 save five times in a single launch. Free video memory held steady across the four EVA reloads. | The handheld death-restart path below still needs a separate test. |
 | [Dev433](releases/A3.5-dev433.md) | Free graphics memory in M08 fell from 11.76 MB to 9.20 MB after two restarts. M08 and M11 recorded shorter worst frames than dev432. | Different play routes prevent a controlled speed comparison. Longer restart tests are needed to see whether memory use stabilizes. |
 | [Dev419](releases/A3.5-dev419.md) | Paused startup for 50 seconds, continued to the menu and loaded 18 cached programs. Three saves stayed unchanged. | Startup only. The reported exit to LiveArea did not occur on this device. |
 | [Dev265](../reports/DEV265_PHYSICAL_CAMPAIGN.md) | Mission handoff, M02 quicksave and Quit to LiveArea | Hitches, loud ambience, vehicle audio gaps, PC prompts and waterfall visibility |

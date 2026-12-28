@@ -97,6 +97,9 @@ RenegadeSaveWriteState Renegade_File_Factory_Poll_Write(void);
 // has not. Opening, probing or deleting anything in a writable folder waits by
 // itself; a search through a folder and leaving the game have to ask.
 bool Renegade_File_Factory_Finish_Write(void);
+// Game thread only. Check a Load Game slot without waiting or consuming the
+// writer's result. The menu passes a basename from the flat save directory.
+bool Renegade_File_Factory_Is_Pending_Save_Slot(const char *name);
 
 class RenegadeRootedFileClass : public BufferedFileClass
 {

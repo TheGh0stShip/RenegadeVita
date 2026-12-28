@@ -17,7 +17,23 @@ HARNESS = r'''
 #include <sys/stat.h>
 #include <unistd.h>
 #include "renegade_file_factory.h"
+#include "wwstring.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
+
+// Exercise the real menu decision with the real writer. Stop just before
+// decoding a selected save, so the writer fixture can use simple byte patterns.
+static int notices, inspected, accepted;
+struct DlgMsgBox {
+    static void DoDialog(const wchar_t *, const wchar_t *) { ++notices; }
+};
+struct SaveGameManager {
+    static bool Is_Intact(const char *) { ++inspected; return true; }
+};
+static void Select(const char *name) {
+    StringClass save_name(name, true);
+@LOAD_GATE@
+    ++accepted;
+}
 
 static std::atomic<bool> hold(false);
 static std::atomic<int> reports(0), good_reports(0);
@@ -114,6 +130,7 @@ int main()
 	mkdir("user/save/c.sav", 0777);
 	Save("data/save/c.sav", 'z', SIZE, true);
 	CHECK(Wait() == RENEGADE_SAVE_WRITE_FAILED && !Exists("user/save/c.sav.pending"));
+	CHECK(!Renegade_File_Factory_Is_Pending_Save_Slot("c.sav"));
 
 	// A card that does not answer: nobody waits longer than the limit, the next
 	// save is written the ordinary way, and the first one still arrives.
@@ -133,16 +150,27 @@ int main()
 	CHECK(Save(A, 's', SIZE, true));
 	while (!inside) usleep(500);
 	const int reported = good_reports;
+	CHECK(!Renegade_File_Factory_Is_Pending_Save_Slot(nullptr));
+	CHECK(!Renegade_File_Factory_Is_Pending_Save_Slot("aa.sav"));
+	Select("A.SAV");
+	CHECK(notices == 1 && !inspected && !accepted);
+	Select("b.sav");
+	CHECK(notices == 1 && inspected == 1 && accepted == 1);
 	CHECK(!Save(A, 'h', SIZE, false) && !Save("data/save/A.SAV", 'h', SIZE, false) && !Save(A, 'h', SIZE, true));
 	FileClass *same = factory->Get_File(A);
 	CHECK(!same->Open(FileClass::READ | FileClass::WRITE) && !same->Create() && !same->Delete());
 	factory->Return_File(same);
 	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
 	CHECK(good_reports == reported && Is_Whole(A, 'p', SIZE) && Save(B, 'o', SIZE, false) && Is_Whole(B, 'o', SIZE));
+	Select("save\\a.sav");
+	Select(A);
+	CHECK(notices == 3 && inspected == 1 && accepted == 1);
 	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
 	hold_inside = false;
 	while ((late = Renegade_File_Factory_Poll_Write()) == RENEGADE_SAVE_WRITE_RUNNING) usleep(1000);
 	CHECK(late == RENEGADE_SAVE_WRITE_DONE && Is_Whole(A, 's', SIZE) && !Exists("user/save/a.sav.pending"));
+	Select("a.sav");
+	CHECK(notices == 3 && inspected == 2 && accepted == 2);
 	CHECK(Save(A, 'h', SIZE, false) && Is_Whole(A, 'h', SIZE));
 
 	// The same file object again, at once: its known path does not skip the wait.
@@ -266,7 +294,10 @@ class QuickSaveWriterTests(unittest.TestCase):
     def run_with(self, sanitizer, *defines, prefix=()):
         with tempfile.TemporaryDirectory(prefix='renegade-quick-save-') as folder:
             work = Path(folder)
-            (work / 'test.cpp').write_text(HARNESS)
+            dialog = (STAGE / 'commando/dlgloadspgame.cpp').read_text('latin1')
+            start = dialog.index('#if defined(RENEGADE_VITA_PORT)', dialog.index('StringClass save_name(filename->Peek_Buffer(),true);'))
+            end = dialog.index('#endif', start) + len('#endif')
+            (work / 'test.cpp').write_text(HARNESS.replace('@LOAD_GATE@', dialog[start:end]))
             wwlib = [str(STAGE / 'wwlib' / name) for name in ('rawfile.cpp', 'bufffile.cpp', 'wwstring.cpp')]
             subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=' + sanitizer, '-g', '-D_UNIX=1', '-pthread',
                             '-DRENEGADE_VITA_PORT=1', '-DNDEBUG=1', '-fno-strict-aliasing', '-fshort-wchar', '-w', *defines,

@@ -28,7 +28,27 @@ skips the goal. The game refuses a key card the player already holds, and
 scripts wait for the pickup, so within 5 m of a card its key is withheld until
 the card is taken or left behind. Each use is logged as `assist ...`; a teleport marks a place where a player may be stuck. Scripts,
 objectives and damage dealt are never touched. Report assisted and unassisted
-results separately: only an unassisted run shows that a mission can be finished.
+results separately. A host win shows that the engine reached the mission
+result under those conditions. Player controls, visuals, audio and physical
+device stability need their own checks.
+
+## Tutorial regression
+
+Run three independent starts without assistance or restarts from the
+repository root. The host runtime and the local retail data must be present.
+
+```bash
+python3 tools/run_campaign_pilot.py M00 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 16 --step 33 --step 50 --seconds 3100 --restarts 0
+```
+
+Check for `class=UNASSISTED`, objective 6 moving from status 3 to 0 to 1,
+and the engine reporting `campaign_pilot_mission_won=true`. Inspect lift
+movements and lesson messages too. Lift steering may count a reached
+`at` or `jump` point immediately before a `ride` on the correct floor.
+The [dev442 results](../../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md)
+include a win with an extra lift round trip and a repeated lesson.
 
 ## Soldiers who slide
 

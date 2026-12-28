@@ -1,5 +1,14 @@
 # Capability matrix
 
+## December 28, 2026
+
+| Evidence | Remaining check |
+| --- | --- |
+| Dev442 host completed M00 three times and recovered four archived saves | Check the 50 ms repeated lesson and compare tutorial presentation on device |
+| Dev442 host rejected an in-flight slot while leaving the other selectable | Observe the retry notice under real storage delay |
+| Dev442 PSTV restored M02 through Load Game and returned control. Dev441 handheld restored two M02 saves using diagnostic input. | Verify player controls, camera and normal progression |
+| Dev440 PSTV loaded one M08 save five times in one launch | Repeat the handheld death-restart path with matched settings |
+
 ## December 27, 2026
 
 | Dev433 evidence | Remaining check |

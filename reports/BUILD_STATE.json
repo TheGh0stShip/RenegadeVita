@@ -1,4 +1,54 @@
 {
+  "dev442_20261228": {
+    "candidate": "A3.5-dev442",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "patches": 825,
+    "focused_tests": {"passed": 162, "skipped": 0, "private_save_samples": 16},
+    "host_tutorial": "3 unassisted fresh wins and 4 unassisted archived checkpoint wins. Repeated Sydney lesson at 50 ms.",
+    "host_campaign": "Assisted M02 cinematic cold recovery through 600 M03 frames at 33 and 50 ms. Fresh unassisted M02 and M08 attempts ended in player deaths.",
+    "pending_quicksave": "Menu refused the writing slot before inspection and accepted the other. Device notice unverified.",
+    "pstv": "M02 normal Load Game from host cinematic save. First frame 30869 ms, control returned at frame 1546, seven objectives at 1579. EVA exit and clean Quit after 2304 frames. Two saves and three configurations unchanged. Test slot removed, dev442 installed and idle.",
+    "pstv_log_sha256": "3545d29d71bfd928c8360c791e96c0865e8618caec9aa785f20e21f2b57ca439",
+    "sha256": {
+      "host": "6d76f971ac9635dd86064113b6a6e44e5209c959ecba6501d5ed8ba57e3d1484",
+      "vpk": "ff32b19057b80746b6afba16a0968cd46263508c486e6cb0910ec1e300b9db5d",
+      "elf": "8f342b726bba7bb79a24f921500f60a1c118576edc879c25ba591b8684155b94",
+      "eboot.bin": "42f5d56fa47444fd8395a599eb4a52c6e6b46643f24dd8643bc91d30867173b5"
+    }
+  },
+  "dev441_20261228": {
+    "candidate": "A3.5-dev441",
+    "development_checkpoint": true,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 712,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "scope": "Private M02 diagnostic only. Prototype tutorial controller field 24 conflicted with archived experimental saves. Superseded by dev442.",
+    "handheld": "Two M02 reloads using local diagnostic input. Cinematic returned control at frame 1461. Both EVA exits and Quit passed. Restored dev440 and confirmed three saves and nine configs unchanged.",
+    "sha256": {
+      "vpk": "63dce9dc6b7b72b262b75ecdaaaf291e69e3d1c074ccd1a3163a7a4c603b8027",
+      "elf": "86332d87603c29400b6fe5091638b360286fba17f830ad129fd6e11261b1bf1b",
+      "eboot.bin": "ff651426534b29514ec06bd3799f52dbc1462810ff72abb1aa6de1ebfe151b9b"
+    }
+  },
+  "dev440_pstv_m08_20261228": {
+    "mode": "eva-save-reload",
+    "initial_loads": 5,
+    "death_restarts": 0,
+    "first_frame_ms": [29302, 28815, 29072, 29538, 27741],
+    "vram_free_bytes": [11436208, 11624368, 11624368, 11624368, 11624368],
+    "clean_quit": true,
+    "user_files_restored": true,
+    "log_sha256": "0e04b27a985274df634232030d8cba8fa8bb2db6a9cf2973dd79d0518e0e610a"
+  },
   "dev440_20261227": {
     "candidate": "A3.5-dev440",
     "development_checkpoint": false,

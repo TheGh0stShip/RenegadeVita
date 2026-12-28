@@ -2619,6 +2619,20 @@ void Pilot::Report_Texts()
 	}
 }
 
+// Steering into a lift takes priority over ordinary movement. Still observe
+// the boarding point while standing on it, before the car changes floors.
+static bool At_Boarding_Point(const Goal &goal, const Goal &next, const Vector3 &position)
+{
+	if (strcmp(next.verb, "ride")) return false;
+	const bool jump = !strcmp(goal.verb, "jump");
+	if (!jump && strcmp(goal.verb, "at")) return false;
+	Vector3 point;
+	if (sscanf(goal.target, "%f %f %f", &point.X, &point.Y, &point.Z) != 3) return false;
+	const Vector3 gap = point - position;
+	const float radius = goal.value > 0 ? goal.value : (jump ? 1.0f : 1.5f);
+	return Flat(gap) < radius && fabsf(gap.Z) < (jump ? 1.0f : 3.0f);
+}
+
 void Pilot::Think()
 {
 	Pad = CampaignPilotPad();
@@ -2661,8 +2675,11 @@ void Pilot::Think()
 		if (riding && Rides <= 3) { Goal_Start += Step; Best_Gap_Time = Now; }	// up and down again leads nowhere
 		const bool collecting = riding || Collect();
 		if (collecting && !riding) { Goal_Start += Step; Best_Gap_Time = Now; }
-		while (!collecting && Current < Goal_Count) {
+		while (Current < Goal_Count) {
 			const Goal &goal = Goals[Current];
+			const bool boarded = riding && Goal_Open && Current + 1 < Goal_Count &&
+				At_Boarding_Point(goal, Goals[Current + 1], Position);
+			if (collecting && !boarded) break;
 			if (!Goal_Open) {
 				Goal_Open = true;
 				Escort_Unavailable_Logged = false;
@@ -2687,7 +2704,7 @@ void Pilot::Think()
 				Log("goal_begin %d line=%d %s %s #%s", Current + 1, goal.line,
 					goal.verb, goal.target, goal.note);
 			}
-			if (Now < Detour_Until) {
+			if (!boarded && Now < Detour_Until) {
 				if (Attempt == 2 && !Fighting) Hunt(80);
 				if (!Moving && Go_To(Detour, 2)) Detour_Until = -1;
 				Goal_Start = Now;
@@ -2698,7 +2715,7 @@ void Pilot::Think()
 				if (Ride) { Press_Action(); break; }
 				Leave_Ride = false;
 			}
-			const bool done = Work(goal);
+			const bool done = boarded || Work(goal);
 			if (!done && !Skip_Goal) {
 				const bool waits = !strncmp(goal.verb, "until-", 6) || !strcmp(goal.verb, "wait");
 				const bool no_progress = !waits && Moving && !Fighting && Now - Best_Gap_Time > 40;

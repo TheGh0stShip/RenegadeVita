@@ -20,6 +20,8 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 ## How far can I play?
 
+The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
+
 On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)** on dev265. Later tests sampled missions including M08 and M11. A full campaign run remains unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
 
 | Build | What we verified |

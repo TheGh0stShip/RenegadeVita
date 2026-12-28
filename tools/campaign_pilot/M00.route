@@ -11,9 +11,10 @@ goto 400016 # objectives lesson
 use 400006 limit=60 # guard at the last gate
 goto 400017 # outside the course
 goto 400018 # key card lesson
-goto Level_01_Keycard value=0.4 # green key card
+take Level_01_Keycard limit=60 # green key card
 # Advanced Guard Tower: Sydney is one lift down.
-at -12.3 17.8 0 value=0.8 # lift
+at -12.3 21.1 0 value=0.9 # Enter through the north door
+jump -12.3 17.8 0 value=0.8 limit=20 # lift
 ride -9.8 limit=60
 goto 400020 # Sydney
 unaided # she shows damage and the two power-ups
@@ -23,6 +24,7 @@ at -12.3 20.6 -9.8 value=0.4 # where the lift is called
 wait value=3
 jump -12.3 17.8 -9.8 value=0.8 limit=20 # lift
 ride 0 limit=60
+jump -13.2 28.6 0.5 value=1.2 limit=30 # Leave the tower through the north doorway
 goto 400005 value=3 # Logan
 # Infantry Barracks: the gunner's range, one weapon after the other.
 goto 400021
@@ -81,7 +83,7 @@ goto 400005 value=2
 # Tiberium Refinery and Power Plant
 at 21.8 33 0 value=2
 at 19.2 29 0 value=1 # the door of the refinery looks north
-at 19.2 26.8 0 value=0.6
+jump 19.2 26.8 0 value=0.6 limit=20
 wait value=1
 at 19.2 20.5 0 value=1
 goto 400037

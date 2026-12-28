@@ -58,6 +58,21 @@ python3 tools/restart_memory_report.py /path/to/single-mission.log
 
 The report pairs each preparation with its frame-zero memory sample. It lists preparation time in microseconds and current free heap, VRAM, total graphics memory and cache sizes in bytes. A negative free-memory change means less space was available at the last start. Compare intermediate samples to see whether the drop levels off. These readings alone cannot establish a leak. If preparation markers are missing, collect a shorter trace before the log limit suppresses detail.
 
+For a separate EVA Load Game series, start the excerpt before the first
+save selection and keep every pause request. Use the same verified save
+throughout the run.
+
+```bash
+python3 tools/restart_memory_report.py --save-reloads /path/to/session.log
+```
+
+The default mode requires a campaign restart after the initial load.
+The second mode requires an EVA request, the same selected slot and another
+initial load of the same mission for every repeat. Check the save hash
+separately because a slot name alone cannot establish identical contents.
+Compare heap bytes claimed by the allocator with live bytes in use.
+See the [M08 PSTV series](../reports/campaign/M08_READINESS.md).
+
 After staging the intended files, run `python3 tools/verify_publication_snapshot.py`.
 It exports the exact Git index to a temporary checkout and runs the same three
 publication gates as GitHub Actions. `--ref COMMIT` checks an existing commit.

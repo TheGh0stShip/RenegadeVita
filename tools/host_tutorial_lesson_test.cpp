@@ -166,6 +166,22 @@ static ScriptCommands Make_Commands()
 	c.Set_Facing = [](GameObject *, float) {};
 	c.Force_Camera_Look = [](const Vector3 &) {};
 	c.Add_Objective = [](int, int, int, int, char *, int) {};
+	c.Set_Objective_Status = [](int id, int status) {
+		if (id == MTU_OBJECTIVE_06)
+			Effect("final %s", status == OBJECTIVE_STATUS_PENDING ? "pending" :
+				status == OBJECTIVE_STATUS_ACCOMPLISHED ? "done" : "unexpected");
+	};
+	c.Set_Objective_HUD_Info = [](int id, float, const char *texture, int message) {
+		if (id == MTU_OBJECTIVE_06) {
+			assert(!strcmp(texture, "POG_M00_1_06.tga") && message == IDS_POG_ELIMINATE);
+			Effect("final HUD");
+		}
+	};
+	c.Mission_Complete = [](bool won) { Effect("mission %d", won); };
+	c.Set_Position = [](GameObject *object, const Vector3 &position) { Of(object)->position = position; };
+	c.Set_Obj_Radar_Blip_Shape = [](GameObject *, int) {};
+	c.Set_Obj_Radar_Blip_Color = [](GameObject *, int) {};
+	c.Trigger_Spawner = [](int) -> GameObject * { return nullptr; };
 	c.Begin_Chunk = [](ScriptSaver &saved, unsigned id) { saved.chunks.push_back({id, {}}); };
 	c.End_Chunk = [](ScriptSaver &) {};
 	c.Save_Data = [](ScriptSaver &saved, int id, int size, void *data) {
@@ -520,6 +536,70 @@ static void Check_Lessons()
 	assert(Effects.empty());
 }
 
+// The officers are active during the lieutenant's final conversation. The
+// completed objective and its three-second end timer must survive a late reply.
+static void Check_Finale(ActionCompleteReason reason, int before_reply, bool legacy)
+{
+	Reset();
+	Object(STAR_ID);
+	Player = RenegadeVitaLessonState();
+	Player.in_control = true;
+	MTU_Tutorial_Controller *controller = Attach<MTU_Tutorial_Controller>(MTU_CONTROLLER);
+	MTU_Tutorial_Instructor *lieutenant = Attach<MTU_Tutorial_Instructor>(700);
+	Timers.clear();
+	controller->Attach_Lesson_Hints(Object(MTU_CONTROLLER));
+	if (!legacy) {
+		lieutenant->Action_Complete(Object(700), MTU_SPEECH_LIEUTENANT_MCT, ACTION_COMPLETE_CONVERSATION_ENDED);
+		assert(Count("create Nod_Minigunner_1Off") == 2 && Count("say MTU_LIEUTENANT_AFTER") == 1);
+		Advance(12); // A repeat would otherwise land during the end timer.
+	}
+	const int early = Count("final pending");
+	for (int i = 0; i < before_reply; ++i) Event(MTU_TYPE_COUNT_OFFICERS);
+	assert(Count("final done") == (before_reply == 2));
+
+	// Restore both scripts without Created. Earlier saves only have the count.
+	ScriptSaver save, speech;
+	controller->Save(save);
+	lieutenant->Save(speech);
+	// An experimental save used controller IDs 24-26 for other lessons.
+	for (int id : {24, 25, 26}) save.chunks.back().fields.push_back({id, {1}});
+	auto &fields = speech.chunks.back().fields;
+	const size_t all = fields.size();
+	if (legacy) {
+		for (size_t i = fields.size(); i-- > 0;) if (fields[i].id == 21) fields.erase(fields.begin() + i);
+		assert(fields.size() + 1 == all);
+	}
+	lieutenant = new MTU_Tutorial_Instructor();
+	*lieutenant->Get_Owner_Ptr() = Object(700);
+	lieutenant->Register_Auto_Save_Variables();
+	ScriptLoader speech_loader(speech);
+	lieutenant->Load(speech_loader);
+	Of(Object(700))->scripts.front() = lieutenant;
+	auto *restored = new MTU_Tutorial_Controller();
+	*restored->Get_Owner_Ptr() = Object(MTU_CONTROLLER);
+	restored->Register_Auto_Save_Variables();
+	ScriptLoader loader(save);
+	restored->Load(loader);
+	assert(restored->officer_count == before_reply);
+	Of(Object(MTU_CONTROLLER))->scripts.front() = restored;
+	for (Timer &timer : Timers) if (timer.script == controller) timer.script = restored;
+	if (legacy) lieutenant->Action_Complete(Object(700), MTU_SPEECH_LIEUTENANT_AFTER, reason);
+	else End_Talk(reason);
+	if (before_reply == 2) assert(Count("final pending") == early);
+	assert(early == (legacy ? 0 : 1));
+	assert(Count("goto 700") == 1);
+	const int announcements = legacy && before_reply == 2 ? 0 : 1;
+	assert(Count("final pending") == announcements && Count("final HUD") == announcements);
+	assert(Told(IDS_MTUDSGN_DSGN0398I1DSGN_TXT) == announcements);
+	for (int i = before_reply; i < 2; ++i) Event(MTU_TYPE_COUNT_OFFICERS);
+	Event(MTU_TYPE_COUNT_OFFICERS); // Redelivery cannot arm a second end timer.
+	assert(Count("final done") == 1 && Told(IDS_MENU_TEXT795) == 1);
+	Advance(2.9F);
+	assert(Count("mission") == 0 && Told(IDS_MTUDSGN_DSGN0398I1DSGN_TXT) == announcements);
+	Advance(0.2F);
+	assert(Count("mission 1") == 1 && Count("mission") == 1);
+}
+
 static void Check_Saves()
 {
 	// The lesson goes on after a load.
@@ -574,6 +654,11 @@ int main()
 	fprintf(stderr, "sydney hit=%d missed=%d late=%d speeches=%d attacks=%d\n", hit, missed, late,
 		Count("say"), Count("attack"));
 #if defined(RENEGADE_VITA_PORT)
+	for (auto reason : {ACTION_COMPLETE_CONVERSATION_ENDED, ACTION_COMPLETE_CONVERSATION_INTERRUPTED,
+			ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT})
+		for (int count = 2; count >= 0; --count)
+			for (bool legacy : {false, true}) Check_Finale(reason, count, legacy);
+	fprintf(stderr, "final objective and reloads PASS\n");
 	Check_Lessons();
 	Check_Saves();
 	fprintf(stderr, "lessons and saves PASS\n");

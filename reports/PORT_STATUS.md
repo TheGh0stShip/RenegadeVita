@@ -1,5 +1,29 @@
 # Renegade Vita port status
 
+## Dev442 work · December 28, 2026
+
+The [Claude integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md)
+tracks the imported baseline and decisions on all 31 later submissions.
+Dev442 preserves the tutorial's completed final objective across delayed
+speech and old saves. Load Game keeps the session open when a selected
+slot is still being written. The development pilot now recognizes boarding
+while steering into a lift. It is excluded from the dev442 player build.
+
+The host completed three fresh M00 runs and four archived tutorial
+reloads without assistance. One run repeated Sydney's lesson. Two
+assisted cold M02 handoffs reached M03. Fresh unassisted M02 and M08
+attempts ended in player deaths. The handheld restored both M02 saves
+on diagnostic dev441 with local input, then returned to dev440.
+The dev442 PSTV player build loaded the same cinematic save through
+the original menu. [Control returned and the objective count advanced](campaign/M02_READINESS.md).
+The [PSTV M08 series](campaign/M08_READINESS.md) covers EVA reloads.
+Dev433's death-restart memory drop is still open.
+
+All 711 ARM steps and 18 manifest checks passed. Vita3K verified the
+installation without launch. Packaging retained the dev318 integrated
+host log. Current focused tests and mission runs are recorded separately.
+Dev419 and dev433 remain the public and prerelease packages respectively.
+
 ## Dev440 work · December 27, 2026
 
 The asynchronous log flush now has a five-second default deadline.

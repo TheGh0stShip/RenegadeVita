@@ -173,7 +173,9 @@ enum
 	MTU_TYPE_STAR_FACING,
 	MTU_TYPE_REMOVE_OBJECTIVES,
 	MTU_TYPE_LESSON,
-	MTU_TYPE_LESSON_VEHICLE
+	MTU_TYPE_LESSON_VEHICLE,
+	// The next value was used by the experimental lesson-complete event.
+	MTU_TYPE_ANNOUNCE_OFFICERS = MTU_TYPE_LESSON_VEHICLE + 2
 };
 
 // Enumerated Constant Custom Parameters

@@ -1,5 +1,14 @@
 # Known gaps
 
+## Dev442 · December 28, 2026
+
+The 50 ms host pilot repeated Sydney's lesson before completing M00.
+Unassisted M02 and M08 attempts ended in player deaths. The M02 host
+handoff used a scripted setup. Handheld diagnostic input does not verify
+normal button response. Check the new busy-slot notice on device and
+keep M08 death restarts separate from ordinary same-save reloads.
+See [campaign beta readiness](campaign/BETA_READINESS.md).
+
 ## Dev433 · December 27, 2026
 
 On handheld, M08 free graphics memory dropped from 11.76 MB to 9.20 MB after two restarts. The [prerelease results](../docs/releases/A3.5-dev433.md) leave longer restart behavior, increased load times, save delays and late or missing speech open. The dev419 startup exit report also remains unresolved.

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev440",
+  "milestone": "A3.5-dev442",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 823,
-  "mechanically_patched_upstream_files": 1025,
+  "patch_count": 825,
+  "mechanically_patched_upstream_files": 1028,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1558,6 +1558,7 @@
     "patch-target/commando-a45-help-long-names.patch/commando/dlghelpscreen.cpp",
     "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.cpp",
     "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.h",
+    "patch-target/commando-a45-pending-save-selection.patch/commando/dlgloadspgame.cpp",
     "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.cpp",
     "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.h",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
@@ -1703,6 +1704,8 @@
     "patch-target/scripts-a39-slow-scene-commands.patch/scripts/Test_Cinematic.cpp",
     "patch-target/scripts-a45-m13-intro-camera-trace.patch/Test_Cinematic.cpp",
     "patch-target/scripts-a45-m13-target-lists.patch/scripts/MissionX0.cpp",
+    "patch-target/scripts-a45-tutorial-final-objective.patch/Mission00.cpp",
+    "patch-target/scripts-a45-tutorial-final-objective.patch/mission00.h",
     "patch-target/scripts-a45-tutorial-lessons.patch/Mission00.cpp",
     "patch-target/scripts-a45-tutorial-lessons.patch/mission00.h",
     "patch-target/scripts-a47-scripts-by-name.patch/scripts/ScriptRegistrar.cpp",
@@ -8501,6 +8504,16 @@
       ]
     },
     {
+      "path": "port/patches/scripts-a45-tutorial-final-objective.patch",
+      "stage_directory": "scripts",
+      "sha256": "ddcb4ce45c39c35d2d07b28f924a59fdcaa297daafad89ce92171e627b3e61e3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mission00.h",
+        "Mission00.cpp"
+      ]
+    },
+    {
       "path": "port/patches/commando-a45-help-screen-pad-controls.patch",
       "stage_directory": "commando",
       "sha256": "6a43c48b1f06d165716b777a530ddb1c73b6947435863f96a9fe9bc61a2a7007",
@@ -10155,6 +10168,15 @@
         "combat/savegame.cpp",
         "wwsaveload/saveload.cpp",
         "wwsaveload/saveload.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-pending-save-selection.patch",
+      "stage_directory": "",
+      "sha256": "69b1682b02e7797720a8e02a87fc548659b2becdb36e5a372bfb22c8d0644ab8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgloadspgame.cpp"
       ]
     }
   ],

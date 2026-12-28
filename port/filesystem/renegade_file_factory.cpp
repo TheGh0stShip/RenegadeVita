@@ -473,6 +473,19 @@ bool Renegade_File_Factory_Finish_Write(void)
 	return true;
 }
 
+bool Renegade_File_Factory_Is_Pending_Save_Slot(const char *name)
+{
+	if (!name || !Is_Save_Running()) return false;
+	// Only the game thread assigns target, before publishing RUNNING.
+	// The worker leaves it intact, including during the final rename.
+	const auto slot = [](const char *path) {
+		const char *leaf = path;
+		for (; *path; ++path) if (*path == '/' || *path == '\\') leaf = path + 1;
+		return leaf;
+	};
+	return strcasecmp(slot(name), slot(g_save_write.target)) == 0;
+}
+
 void Renegade_File_Factory_Reset_Archive_Streams(bool enabled)
 {
 #if defined(_UNIX)

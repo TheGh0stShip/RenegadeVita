@@ -1,5 +1,14 @@
 # Capability roadmap
 
+## December 28, 2026
+
+Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Next compare handheld death restarts with the separate
+[M08 EVA reload series](campaign/M08_READINESS.md), verify the M02
+scientists through M03 on the player configuration, and check the
+50 ms tutorial repeat. Continuous play, presentation, recovery and
+standby still need physical evidence on the same candidate.
+
 ## December 27, 2026
 
 Next, measure [dev433](../docs/releases/A3.5-dev433.md) across repeated M08 restarts using the same save source and route. Compare loading time and memory alongside frame pacing. Keep speech timing, save delays and normal campaign progression open. Earlier checkpoint plans follow.

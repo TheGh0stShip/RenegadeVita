@@ -2127,6 +2127,8 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a45-tutorial-lessons.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-a45-tutorial-final-objective.patch"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a45-help-screen-pad-controls.patch"
 # A sentence of 127 letters or more that ends in a vowel read past its copy.
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -2798,6 +2800,10 @@ test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
 	"44ecc8dc517271bab599fd9bb5434e9f5bffe836b9ac52eac55f611a595e0aec"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a45-save-required-preflight.patch"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"cea1eb9348432abffb27d4c7ab09da7f1559ad22cd46c3687555383fb0b60bac"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-pending-save-selection.patch"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

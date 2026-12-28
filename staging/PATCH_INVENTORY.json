@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "3533545cde03286abe03fa012e14b871523d9b0debf0c12d62e38907df502dea",
-  "patch_count": 823,
+  "stage_script_sha256": "e2a3c479906946e834a0b7f81a07263ed5c59d55a4022dabbe736be197922f38",
+  "patch_count": 825,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3345,6 +3345,11 @@
       "sha256": "c95154d7fecd7d95182fff3dfa919e204570564c0eeece637174aa1cdfcc46c1"
     },
     {
+      "path": "port/patches/scripts-a45-tutorial-final-objective.patch",
+      "stage_directory": "scripts",
+      "sha256": "ddcb4ce45c39c35d2d07b28f924a59fdcaa297daafad89ce92171e627b3e61e3"
+    },
+    {
       "path": "port/patches/commando-a45-help-screen-pad-controls.patch",
       "stage_directory": "commando",
       "sha256": "6a43c48b1f06d165716b777a530ddb1c73b6947435863f96a9fe9bc61a2a7007"
@@ -4118,7 +4123,12 @@
       "path": "port/patches/campaign-a45-save-required-preflight.patch",
       "stage_directory": "",
       "sha256": "fab894ed3c7e68ed342d7f095e270774eadfae39cb1381f3d07a54ebb5032386"
+    },
+    {
+      "path": "port/patches/commando-a45-pending-save-selection.patch",
+      "stage_directory": "",
+      "sha256": "69b1682b02e7797720a8e02a87fc548659b2becdb36e5a372bfb22c8d0644ab8"
     }
   ],
-  "registry_sha256": "9b6be04e7574740e826db2f2859ed8b87eadc6cb9b9cfe0c32c30f2236bb269b"
+  "registry_sha256": "66b7d1c22353a08532f3e53a0212357c28dfefe7eebc2098c902c0e7c2524eb7"
 }

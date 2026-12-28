@@ -1,5 +1,38 @@
 # Mission 08 readiness
 
+## Dev440 PSTV save reloads · December 28, 2026
+
+One launch loaded a copy of the dev433 handheld autosave and reloaded
+the same slot four times through EVA. Each load used the original
+`initial-load` path. All five returned control with three objectives.
+The series ended with a clean Quit, zero recovered load failures and
+the original two saves and three configurations unchanged. The temporary
+slot was removed.
+
+| Load | First frame (ms) | Frames | Heap left (B) | Live heap (B) | Free VRAM (B) | Live heap after teardown (B) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 29302 | 360 | 97612552 | 103603144 | 11436208 | 9081792 |
+| 2 | 28815 | 372 | 88686592 | 104347320 | 11624368 | 9122416 |
+| 3 | 29072 | 441 | 85422224 | 99914288 | 11624368 | 9140496 |
+| 4 | 29538 | 432 | 83235328 | 96852736 | 11624368 | 9150472 |
+| 5 | 27741 | 470 | 82044912 | 94629400 | 11624368 | 9157192 |
+
+First-frame median was 29,072 ms. Free VRAM was the same across the
+four reloads. The allocator claimed 15,622,144 more bytes from the first
+level start to the fifth, while live heap fell by 8,973,744 bytes.
+Live heap after teardown rose by 75,400 bytes. None of these changes
+alone establishes a leak. Audio reported zero output failures and
+3/1/1/1/1 starvation events. Listening and visual checks remain open.
+
+The [memory report](../../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts)
+reproduced all five preparations and memory samples in save-reload mode.
+Its default restart mode rejects this trace. The dev433 handheld drop
+after two death restarts still needs a matched restart series.
+
+The private save and session log SHA-256 values are
+`7ff063418062b613571ec00897384b93cc4d533fa60cef8826270bacb0e55523`
+and `0e04b27a985274df634232030d8cba8fa8bb2db6a9cf2973dd79d0518e0e610a`.
+
 ## Dev319 integrated host evidence · 2026-12-18
 
 Evidence class: original-engine host runtime under ASan/LSan. No emulator or

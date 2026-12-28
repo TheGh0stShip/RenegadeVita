@@ -1,5 +1,15 @@
 # First-mission alpha state
 
+## December 28, 2026
+
+Dev442 is the latest internal player build installed in Vita3K without
+launch. It fixes the final tutorial objective and the pending quicksave
+selection. Three fresh host pilot runs and four archived M00 checkpoints
+completed unassisted. A repeat of Sydney's lesson at 50 ms and physical
+tutorial playback still need review. See the
+[integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) and
+[campaign criteria](campaign/BETA_READINESS.md). Public builds are unchanged.
+
 ## December 27, 2026
 
 Dev419 remains the main download and [dev433](../docs/releases/A3.5-dev433.md)

@@ -1,5 +1,30 @@
 # Live engineering progress
 
+## Dev442 tutorial and save selection · December 28, 2026
+
+PSTV dev442 loaded the same M02 cinematic save through the normal menu.
+Control returned at frame 1,546 and objectives advanced at 1,579. EVA
+and Quit completed after 2,304 frames. The temporary slot was removed
+and both original saves and three configuration files were unchanged.
+
+The final tutorial objective stays completed after a late reply. The
+new Load Game check prevents an in-flight slot from loading its older
+copy. Both bugs were reproduced before the fixes. The host pilot won
+three fresh tutorials and resumed four archived checkpoints without
+assistance. The 50 ms run repeated Sydney's lesson.
+
+All 162 focused checks passed without skips, including 102 tutorial and
+pilot tests, 54 save and frontend checks and six memory-report tests.
+The combined run used the archived dev208 discovery receipt and 16
+private save copies.
+All 711 ARM steps and 18 package checks passed. Vita3K verified dev442
+without launch. Packaging retained the dev318 integrated host log.
+
+Dev441 handheld restored two M02 saves and quit cleanly using diagnostic
+input. The original dev440 executable, saves and settings were restored.
+Dev440 PSTV completed five M08 loads through the same slot. The four
+reloads had identical free VRAM. Death restarts remain unverified.
+
 ## Dev440 bounded flush and input timing · December 27, 2026
 
 The log ring now bounds its asynchronous flush wait, preserves queued data

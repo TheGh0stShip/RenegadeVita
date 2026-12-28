@@ -1775,11 +1775,31 @@ DECLARE_SCRIPT (MTU_Tutorial_Controller, "")
 				}
 				break;
 			}
+#if defined(RENEGADE_VITA_PORT)
+		case (MTU_TYPE_ANNOUNCE_OFFICERS):
+			{
+				// An old save may resume the speech after both officers fell.
+				if (officer_count < 2)
+				{
+					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0398I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
+					Commands->Set_Objective_Status (MTU_OBJECTIVE_06, OBJECTIVE_STATUS_PENDING);
+					Commands->Set_Objective_HUD_Info (MTU_OBJECTIVE_06, 99, "POG_M00_1_06.tga", IDS_POG_ELIMINATE);
+					Set_Lesson (obj, MTU_LESSON_OFFICERS);
+				}
+				break;
+			}
+#endif
 		case (MTU_TYPE_COUNT_OFFICERS):
 			{
+#if defined(RENEGADE_VITA_PORT)
+				if (officer_count >= 2) break;
+#endif
 				officer_count++;
 				if (officer_count > 1)
 				{
+#if defined(RENEGADE_VITA_PORT)
+					Set_Lesson (obj, MTU_LESSON_NONE);
+#endif
 					Commands->Set_Objective_Status (MTU_OBJECTIVE_06, OBJECTIVE_STATUS_ACCOMPLISHED);
 					Commands->Set_HUD_Help_Text(IDS_MENU_TEXT795, TEXT_COLOR_OBJECTIVE_PRIMARY);
 					Commands->Start_Timer (obj, this, 3.0f, MTU_TIMER_ENDGAME);
@@ -1821,6 +1841,7 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 	int engineer_id;
 #if defined(RENEGADE_VITA_PORT)
 	int sydney_shot_due;
+	bool officers_named = false; // Older saves omit this field.
 #endif
 
 	REGISTER_VARIABLES()
@@ -1846,6 +1867,7 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 		SAVE_VARIABLE (logan_wait_infantry, 19);
 #if defined(RENEGADE_VITA_PORT)
 		SAVE_VARIABLE (sydney_shot_due, 20);
+		SAVE_VARIABLE (officers_named, 21);
 #endif
 	}
 
@@ -1854,6 +1876,7 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 		engineer_id = 0;
 #if defined(RENEGADE_VITA_PORT)
 		sydney_shot_due = 0;
+		officers_named = false;
 #endif
 		gunner_range_state = MTU_RANGE_STATE_DEFAULT;
 		Commands->Set_Loiters_Allowed (obj, false);
@@ -2846,6 +2869,13 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 	}
 
 #if defined(RENEGADE_VITA_PORT)
+	void Announce_Officers (GameObject * obj, GameObject * controller)
+	{
+		if (officers_named || !controller) return;
+		officers_named = true;
+		Commands->Send_Custom_Event (obj, controller, MTU_TYPE_ANNOUNCE_OFFICERS, MTU_PARAM_DEFAULT);
+	}
+
 	void Expect_Shot (GameObject * obj, int timer_id)
 	{
 		sydney_shot_due = timer_id;
@@ -3339,6 +3369,10 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 					GameObject * controller = Commands->Find_Object (MTU_CONTROLLER);
 					if (controller)
 					{
+#if defined(RENEGADE_VITA_PORT)
+						// Give the objective before the officers become active.
+						Announce_Officers (obj, controller);
+#endif
 						Commands->Send_Custom_Event (obj, controller, MTU_TYPE_MOCK_INVASION, MTU_PARAM_DEFAULT);
 					}
 					Say_Something (obj, MTU_SPEECH_LIEUTENANT_AFTER);
@@ -3346,11 +3380,13 @@ DECLARE_SCRIPT (MTU_Tutorial_Instructor, "")
 				}
 			case (MTU_SPEECH_LIEUTENANT_AFTER):
 				{
+#if defined(RENEGADE_VITA_PORT)
+					// A save made during the speech can predate the early announcement.
+					Announce_Officers (obj, Commands->Find_Object (MTU_CONTROLLER));
+#else
 					Commands->Set_HUD_Help_Text(IDS_MTUDSGN_DSGN0398I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY);
 					Commands->Set_Objective_Status (MTU_OBJECTIVE_06, OBJECTIVE_STATUS_PENDING);
 					Commands->Set_Objective_HUD_Info (MTU_OBJECTIVE_06, 99, "POG_M00_1_06.tga", IDS_POG_ELIMINATE);
-#if defined(RENEGADE_VITA_PORT)
-					Set_Lesson (obj, MTU_LESSON_OFFICERS);
 #endif
 					ActionParamsStruct params;
 					params.Set_Basic(this, 100, MTU_ACTION_LIEUTENANT_LEAVE);

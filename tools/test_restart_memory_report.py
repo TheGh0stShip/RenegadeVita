@@ -40,3 +40,44 @@ class RestartMemoryTests(unittest.TestCase):
                          ("frame=0", "frame=37"), ("elapsed_us=123", "elapsed_us=")):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 summarize(load() + [line.replace(old, new) for line in self.trace[4:]])
+
+
+class SaveReloadMemoryTests(unittest.TestCase):
+    selection = r"A4 campaign: original selection source=save\check.sav archive=M08.mix save=1 mix_valid=1"
+    request = r"A4 load: pause request queued; original session cleanup required source=save\check.sav"
+
+    def setUp(self):
+        self.initial = [self.selection, *load()]
+        self.repeat = [self.request, self.selection, *load(free=1100)]
+
+    def test_eva_loads_are_a_separate_series(self):
+        trace = self.initial + self.repeat * 4
+        with self.assertRaises(ValueError):
+            summarize(trace)
+        result = summarize(trace, save_reloads=True)
+        self.assertEqual(result["mode"], "eva-save-reload")
+        self.assertEqual([s["reload"] for s in result["samples"]], list(range(5)))
+        self.assertNotIn("restart", result["samples"][1])
+        self.assertEqual(result["change_bytes"]["vram_free"], -100)
+        self.assertEqual(result["samples"][0]["bytes"]["heap_claimed"], 700)
+        self.assertEqual(result["samples"][0]["bytes"]["heap_used"], 500)
+
+    def test_require_a_matching_request_selection_and_preparation(self):
+        for fragment in (self.repeat[:1], self.repeat[:2], self.repeat[1:],
+                         [self.request, *load()], [self.request] + self.repeat,
+                         self.repeat[:2] + [self.selection] + load(),
+                         self.repeat[:2] + load("campaign-restart"),
+                         ["[LIFECYCLE] START status=begin"] + self.repeat):
+            with self.subTest(fragment=fragment), self.assertRaises(ValueError):
+                summarize(self.initial + self.repeat + fragment, save_reloads=True)
+
+    def test_reject_other_slots_changed_missions_and_failed_selections(self):
+        for index, before, after in ((0, "check.sav", "other.sav"),
+                                     (1, "check.sav", "other.sav"),
+                                     (1, "M08.mix", "M07.mix"),
+                                     (1, "save=1", "save=0"),
+                                     (1, "mix_valid=1", "mix_valid=0")):
+            repeat = list(self.repeat)
+            repeat[index] = repeat[index].replace(before, after)
+            with self.subTest(index=index, after=after), self.assertRaises(ValueError):
+                summarize(self.initial + repeat, save_reloads=True)

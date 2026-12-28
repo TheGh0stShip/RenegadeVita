@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev472](../DEV472_LOAD_GAME.md) · Two refused loads kept the same M02 session running on PSTV. No save changed. | Test both dialogs on handheld and retry a valid load after each refusal. Later level damage remains possible. |
 | [Dev470](../DEV470_SKIN_COLORS.md) · Both PSTV runs at the dam missed the frame budget in all 480 frames. The renderer change stays opt-in. | Reduce actual rendering time, check moving characters and verify on handheld. |
 | [Dev469](../DEV469_SAVE_RECOVERY_AND_M02.md) · PSTV loaded a protected M02 slot, then blocked overwrite and deletion in Save Game. | Repeat on handheld and test recovery on a full card. M02 still needs a full playthrough. |
 | [Dev468](../DEV468_MANUAL_QUICKSAVE.md) · PSTV kept a manual save in A when the next quicksave wrote B. The first 120 frames at the M02 dam averaged 25.6 FPS. | Cold-load both results, repeat on handheld and investigate the 42.9 ms p95 before beta. |

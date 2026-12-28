@@ -49,6 +49,7 @@
 #endif
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "a4_frontend_lifecycle_boundary.h"
+#include "renegade_retail_mix_mounts.h"
 #if defined(__vita__)
 #include "a30_vita_runtime.h"
 #endif
@@ -597,6 +598,9 @@ LoadSPGameMenuClass::Load_Game (void)
 			DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
 			return;
 		}
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		char saved_archive[96] = {};
+#endif
 		// Loading ends the current game, so a damaged save has to be found first.
 		if (save_name.Get_Length() >= 4 &&
 			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0) {
@@ -614,6 +618,28 @@ LoadSPGameMenuClass::Load_Game (void)
 				DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
 				return;
 			}
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			// An intact save can still name a mission the native loader rejects.
+			// Resolve it before requesting a reload or clearing the current game.
+			bool from_save = false;
+			if (!A4_Frontend_Resolve_Single_Player_Archive(source.Peek_Buffer(),
+					saved_archive, sizeof(saved_archive), &from_save) || !from_save ||
+				(::stricmp(saved_archive, "M00_Tutorial.mix") != 0 &&
+					!A4_Frontend_Is_Campaign_Mission_Archive(saved_archive))) {
+#if defined(__vita__)
+				A30_Vita_Log("A4 load refused: unsupported save map before session change\n");
+#endif
+				DlgMsgBox::DoDialog(L"Load failed", L"This saved game does not name a supported campaign mission.");
+				return;
+			}
+			if (!Renegade_Retail_Archive_Available(saved_archive)) {
+#if defined(__vita__)
+				A30_Vita_Log("A4 load refused: mission archive unavailable before session change\n");
+#endif
+				DlgMsgBox::DoDialog(L"Load failed", L"Mission data is missing or unreadable. Check the retail Data folder.");
+				return;
+			}
+#endif
 		}
 #endif
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && RENEGADE_VITA_M00_DEMO
@@ -626,6 +652,11 @@ LoadSPGameMenuClass::Load_Game (void)
 
 		StringClass map_name(0,true);
 		int mission = 0;
+#if defined(RENEGADE_VITA_PORT) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		if (saved_archive[0] != 0) {
+			mission = cGameData::Get_Mission_Number_From_Map_Name( saved_archive );
+		} else
+#endif
 		if (SaveGameManager::Peek_Map_Name (save_name, map_name)) {
 			mission = cGameData::Get_Mission_Number_From_Map_Name( map_name );
 		} else {

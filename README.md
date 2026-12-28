@@ -26,6 +26,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev472 · internal](reports/DEV472_LOAD_GAME.md) | Load Game checks the saved mission and its level file before leaving the current game. If the check fails, choose another save or return to play. |
+| [Dev470 · test](reports/DEV470_SKIN_COLORS.md) | The M02 dam still ran below 30 FPS on PSTV. The experimental character renderer stays off by default. |
 | [Dev469 · internal](reports/DEV469_SAVE_RECOVERY_AND_M02.md) | Save Game and Load Game protect unresolved backups. If you see **Save recovery**, choose another slot. The extra visibility scan now runs only during profiling. |
 | [Dev468](reports/DEV468_MANUAL_QUICKSAVE.md) | If you overwrite quicksave A or B in Save Game, the next quicksave uses the other slot. Choose Empty Slot to keep a save outside rotation. |
 | [Dev467](reports/DEV467_EVA_OBJECTIVES.md) | Select + Down opens the current HUD objective. Use Up and Down to read other objectives. Map checks the current position of attached targets. |

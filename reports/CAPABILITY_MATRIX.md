@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev472](DEV472_LOAD_GAME.md) · PSTV refused an unsupported save map and an absent mission archive. Both warnings returned to their original rows and M02 resumed. | Check readable warnings on both devices and repeat after death. |
 | [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) · Both menu paths preserved a damaged M03 save and its intact backup in host tests. PSTV blocked both Save Game changes. | Verify readable dialogs, low space and the full mission on both devices. |
 | [Dev468](DEV468_MANUAL_QUICKSAVE.md) · PSTV preserved manual A across quicksave B. The host verified A and B across fresh launches and after cancellation. | Repeat in reverse on hardware and check cold reloads and storage failures. |
 | [Dev467](DEV467_EVA_OBJECTIVES.md) · The PSTV Objectives shortcut focused 203 and followed Down to 202 and Up to 203. Host checks covered fixed and moving map markers. | Check scrolling, focus and map placement on both displays. |

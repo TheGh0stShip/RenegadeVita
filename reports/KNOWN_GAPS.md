@@ -1,12 +1,19 @@
 # Known gaps
 
+## Load Game · December 28, 2026
+
+[Dev472](DEV472_LOAD_GAME.md) checks the mission archive and the first
+level chunk. Later damage and media removal can still interrupt
+loading. Check both warnings on each display. Repeat from the death
+dialog and check that a second, valid load succeeds.
+
 ## Interrupted saves and M02 frame time · December 28, 2026
 
 [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects ambiguous recovery pairs. A backup with a
 different filename case can still require manual recovery. Check
 the warning on both displays, retry on a full card and verify a
 normal save to another slot. The M02 dam still needs a sustained
-frame-time improvement and matched camera captures.
+frame-time improvement after the [matched comparison](DEV470_SKIN_COLORS.md).
 
 ## Campaign objectives · December 28, 2026
 

@@ -2,7 +2,11 @@
 
 ## December 28, 2026
 
-[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) is the current internal player build. It protects
+[Dev472](DEV472_LOAD_GAME.md) is the current internal player build.
+Load Game checks the mission and opens its static level data before
+requesting a session change.
+
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects
 interrupted saves and removes a periodic diagnostic scan from play.
 
 [Dev468](DEV468_MANUAL_QUICKSAVE.md) sends the next quicksave to the other

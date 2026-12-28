@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev472 · December 28, 2026
+
+[████] 4/4 Load Game checks complete.
+
+[Dev472](DEV472_LOAD_GAME.md) passed host checks, ARM packaging, Vita3K
+installation and the PSTV repeat with complete saves. Both warnings
+left M02 available. Check the death screen, a valid second selection
+and handheld behavior. M02 frame pacing remains below target.
+
 ## Dev470 · December 28, 2026
 
 [████] 4/4 comparison checks complete.

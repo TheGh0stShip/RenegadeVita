@@ -1,5 +1,28 @@
 # Performance hypothesis ledger
 
+## M02 snowfall · December 28, 2026
+
+The two [dev470 sessions](DEV470_SKIN_COLORS.md) averaged 3.158
+and 3.121 ms drawing weather per frame across the first 480 frames.
+The update cost another 3.670 and 3.629 ms respectively. The ARM
+particle loop still calls the camera frustum update for each
+particle. An unchanged camera takes the early return.
+
+A host experiment reused the frustum reference and the three
+camera-facing offsets for one draw. It preserved the original
+per-particle visibility test, surface and velocity alignment,
+texture page and fade. A test camera supplied a fixed transform
+per draw. With the original vector math and frustum tests, 360
+cases covered 664,524 particles and compared 947,823 submitted
+vertices in 385 ordered batches. Position, diffuse colour and
+first UV values matched byte for byte. Frustum queries dropped
+from 664,524 to 324. Empty draws needed none.
+
+**Decision** — defer. This was an isolated host experiment.
+No player build includes it. A stale transform could change flake
+placement. Require a matched PSTV comparison with movement,
+surface impacts, and timing and memory samples before adoption.
+
 ## M02 character rendering · December 28, 2026
 
 [Dev470](DEV470_SKIN_COLORS.md) compared two character colour paths at

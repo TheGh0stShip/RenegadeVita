@@ -2889,6 +2889,10 @@ test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
 	"5086ec2314a4aeaafe5e29fb1a4004796d5899e7a9e7d9f3e2ec452dd5b87894"
 test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"e999c70f86ac2f8604eb4c30960794f8886bb1549a0f7b160dd5f374a486f085"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a54-save-map-preflight.patch"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"afa090728067e8ff536683a0134cb9a734badcb106123d5594735344d39216b1"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

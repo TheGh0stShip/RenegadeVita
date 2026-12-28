@@ -1,5 +1,12 @@
 # Renegade Vita port status
 
+## Load Game · December 28, 2026
+
+[Dev472](DEV472_LOAD_GAME.md) checks the mission before leaving the current game.
+PSTV refused an unsupported map and a missing archive in Load Game.
+Both warnings returned to the same slot. M02 resumed with one world
+and 419 gameplay frames. No saves changed.
+
 ## M02 character rendering · December 28, 2026
 
 [Dev470](DEV470_SKIN_COLORS.md) compared two character colour paths at

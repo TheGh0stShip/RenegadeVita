@@ -13,6 +13,13 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
+## When a save names an unavailable mission
+
+[Dev472](../DEV472_LOAD_GAME.md) checks the original save map and the
+first chunk of its static level data before requesting a game change.
+Pause and the two failure dialogs share the same Load Game handler.
+Restart uses the current mission independently.
+
 ## When startup leaves two files in one slot
 
 [Dev469](../DEV469_SAVE_RECOVERY_AND_M02.md) checks for a recovery copy before deletion or

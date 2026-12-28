@@ -1,4 +1,98 @@
 {
+  "dev472_load_game_20261228": {
+    "candidate": "A3.5-dev472",
+    "review": "reports/DEV472_LOAD_GAME.md",
+    "status": "Internal player alpha. PSTV resumed the original M02 session after two distinct mission refusals.",
+    "host": {
+      "focused": 392,
+      "pure": 1431,
+      "modules": 190,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "seven_owner_regression_recheck": 4,
+      "retail_archives_accepted": 13,
+      "absent_archive_refused": "M12.mix",
+      "same_three_saves_old_accepted": 3,
+      "same_three_saves_new_accepted": 1
+    },
+    "build": {
+      "label": "A3.5-dev472",
+      "vpk": "ad0ca6525524574eea0a6b78554ea408a04797a8f5553e7698e69e078bcb94b0",
+      "self": "be2297271d232d23074a725781754114c1987fb52f53bbe1fe9ad97b81374a95",
+      "elf": "73030fec5a738e70456de29207f5666605f71f67fd5296065f36e2c4d3035a97",
+      "vpk_bytes": 6740818,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 844,
+      "map_sha256": "2d59cf37b0680661b98dbc54ad0418b16b33fed9aafc9358e84bdb4c9cd9f019",
+      "symbols_sha256": "ae4898c155387e291d43db38138b720a8efe68bd440799fbbbcee669a5b5d79b",
+      "inventory_sha256": "77bf4f59d67ab0b343249308d2e6eb777f71a823a5d186f829ec79dbb58a910d",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "intermediate": {
+      "candidate": "A3.5-dev471",
+      "self": "6c3df841c81c0167d745795ab8c5132f3777bf3f3c2095c7a75cc343a5149477",
+      "vpk": "a86b965864d0a9410020d66a2d61ae2483a321af5dc22671e10badbf16c19716",
+      "limitation": "Checked only the archive index. Installed into Vita3K without launch. No hardware trial."
+    },
+    "pstv": {
+      "incomplete_fixture": {
+        "receipt": "276ed0c53318a8af5a699fb9a45d41cad9db642fc129b42ef5add3b8c3c4b156",
+        "session": "bdda15202abb2dde2b0a2c930275565c82e73c9dca599de6322691de09afe3c2",
+        "frames": 399,
+        "mission_refusal_verified": false,
+        "restored": true
+      },
+      "full_saves": {
+        "frames": 419,
+        "flight_sha": "8698a19996ed6e446f8af0b19062710279bc8e1fcfac06bf867fcaf98f81ec44",
+        "receipt": "a3462dd0c2f0672ad239030f4631c8b8921a55af645f455f3b5d9eb475df599a",
+        "files": 55,
+        "lines": 60,
+        "session": "8742aba9ceaf409fcffdc67810a2147d22565897d6e7c2cd6691d67d4e8ebeee",
+        "original_saves": 2,
+        "configs": 3,
+        "restored": true,
+        "trial_slots": [
+          2,
+          3,
+          4
+        ],
+        "initial_objectives": 18,
+        "cases": [
+          {
+            "slot": 3,
+            "selected": 2031,
+            "refused": 2095,
+            "reason": "unsupported save map",
+            "dialog": 2096,
+            "returned": 2146
+          },
+          {
+            "slot": 4,
+            "selected": 2182,
+            "refused": 2245,
+            "reason": "mission archive unavailable",
+            "dialog": 2246,
+            "returned": 2297
+          }
+        ],
+        "paused_line": 1912,
+        "resumed_line": 2349,
+        "last_before": 120,
+        "last_after": 360,
+        "stop_line": 2733,
+        "start_count": 1,
+        "save_writes": 0,
+        "clean_exit": true,
+        "idle": true,
+        "visual_review": false
+      }
+    },
+    "handheld": "untested"
+  },
   "dev470_skin_colors_20261228": {
     "candidate": "A3.5-dev470",
     "review": "reports/DEV470_SKIN_COLORS.md",

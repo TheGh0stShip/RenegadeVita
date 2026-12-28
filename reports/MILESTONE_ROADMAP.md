@@ -3,10 +3,12 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Measure the immediate mesh pass at the [M02 dam](campaign/M02_READINESS.md)
-with the same camera and matching captures. The [PSTV profile](DEV469_SAVE_RECOVERY_AND_M02.md)
-put 7–9 ms per frame in that path, including nested work. Check
-actual draw costs before changing materials or transforms.
+Repeat [Load Game recovery](DEV472_LOAD_GAME.md) from the death screen
+and on a handheld. Check visible prompts and keep the current slot
+selected. The [matched dam captures](DEV470_SKIN_COLORS.md) showed
+no rendering gain from the experimental character colour path.
+[Measure snow rendering](PERFORMANCE_HYPOTHESIS_LEDGER.md) at the
+same viewpoint before changing the player build.
 Test interrupted saves with a full card and readable backups.
 Check [manual overwrites](DEV468_MANUAL_QUICKSAVE.md) in both slots
 after a cold launch, including cancellation and a full card.

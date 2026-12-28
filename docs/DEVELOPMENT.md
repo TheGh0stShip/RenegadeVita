@@ -2,6 +2,15 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check Load Game while paused
+
+Use a separate test profile with disposable saves. Load a working
+mission and pause. In Load Game, try a save with an unsupported
+mission, then a save for an absent archive. For each, dismiss the
+warning and confirm the same slot is selected. Back out and verify
+that the original session continues without a restart or a new load.
+See the [dev472 results](../reports/DEV472_LOAD_GAME.md).
+
 ## Compare character rendering at the M02 dam
 
 Use the [dev470 checkpoint](../reports/DEV470_SKIN_COLORS.md) with

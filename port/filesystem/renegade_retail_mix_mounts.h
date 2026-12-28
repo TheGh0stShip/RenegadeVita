@@ -2,12 +2,42 @@
 
 #include "ffactorylist.h"
 #include "mixfile.h"
+#include "chunkio.h"
 #include "renegade_find_files.h"
 #include <memory>
 #include <stdio.h>
 #include <string>
 #include <strings.h>
 #include <vector>
+
+// The native session binds the writing factory to the same rooted factory
+// used to open Data archives. Probe a private index without registering it
+// or changing the lookup order of the suspended game.
+inline bool Renegade_Retail_Archive_Available(const char *archive)
+{
+	if (!_TheWritingFileFactory || !archive || strpbrk(archive, "/\\:")) return false;
+	const size_t length = strlen(archive);
+	if (length <= 4 || strcasecmp(archive + length - 4, ".mix")) return false;
+	char path[112];
+	const int written = snprintf(path, sizeof(path), "Data\\%s", archive);
+	if (written <= 0 || static_cast<size_t>(written) >= sizeof(path)) return false;
+	MixFileFactoryClass probe(path, _TheWritingFileFactory);
+	if (!probe.Is_Valid()) return false;
+	// A valid MIX can still contain another mission. A player save
+	// supplies the dynamic state, but Load_Level still needs this LSD.
+	char level[sizeof(path)];
+	memcpy(level, archive, length - 4);
+	memcpy(level + length - 4, ".lsd", 5);
+	FileClass *file = probe.Get_File(level);
+	if (!file) return false;
+	bool readable = false;
+	if (file->Open(FileClass::READ)) {
+		ChunkLoadClass chunks(file);
+		readable = chunks.Peek_Next_Chunk(NULL, NULL);
+	}
+	probe.Return_File(file);
+	return readable;
+}
 
 // Session-scoped counterpart of original Game_Init's data\\*.mix enumeration.
 // Declare after the list: remove borrowed/owned entries before either dies.

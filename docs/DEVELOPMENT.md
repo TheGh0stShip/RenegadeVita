@@ -2,6 +2,22 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## How to compare indexed draws
+
+Use the same checkpoint executable, save, camera and first four
+120-frame windows. Mask `07` is the player default. Mask `47` adds
+only the sequential triangle path. Confirm the requested and effective
+masks in the startup log. Check that `sequential_calls` is zero in
+the control and positive in the trial.
+
+In `A4 arrays v1`, divide each total by the number of frames. Compare
+`indexed_us` across runs. It includes eligibility checks, rejected
+draws and the sequential path. The nested `sequential_us` starts
+after the index scan. Range, colours and draw are separate parts of
+direct mesh submission. Do not add a child to its parent. Check frame
+times, memory and same-view captures before changing the default.
+See the [M02 comparison](../reports/DEV476_INDEXED_RENDER.md).
+
 ## Test control profile changes
 
 Use a disposable user folder for the original dialog test in

@@ -41,6 +41,21 @@ constexpr unsigned kCalibrationCalls = 256U;
 constexpr uint32_t kTokenIndexMask = 0xFFFFU;
 constexpr uint32_t kTokenSampled = 0x10000U;
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// Count every call for these nested or highly variable draw costs. Keep the
+// two mesh window fields stable for existing frame-budget reports.
+enum DrawScope : unsigned char {
+	Ordinary, Submit, Immediate, DirectRange, DirectColors, DirectDraw,
+	Indexed, Sequential, DrawScopeCount
+};
+constexpr const char *kDrawNames[] = {
+	"", "Vita Render Submit Mesh", "Vita Render Immediate Mesh Pass",
+	"Vita Direct Range", "Vita Direct Colors", "Vita Direct Draw",
+	"Vita Render Indexed Triangles", "Vita Sequential Batch"
+};
+static_assert(sizeof(kDrawNames) / sizeof(*kDrawNames) == DrawScopeCount, "missing draw name");
+#endif
+
 struct ProfileSlot {
 	const char *name;
 	uint64_t window_us;        // estimated inclusive time this window
@@ -342,9 +357,13 @@ ProfileSlot *Find_Slot(const char *name)
 			if (g_used_slots >= kSlots - 8U) return NULL;
 			slot.name = name;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
-			// Independent sampling of nested scopes can invert their costs.
-			slot.mesh_kind = !strcmp(name, "Vita Render Submit Mesh") ? 1 :
-				!strcmp(name, "Vita Render Immediate Mesh Pass") ? 2 : 0;
+			slot.mesh_kind = Ordinary;
+			for (unsigned char kind = Submit; kind < DrawScopeCount; ++kind) {
+				if (!strcmp(name, kDrawNames[kind])) {
+					slot.mesh_kind = kind;
+					break;
+				}
+			}
 #endif
 			++g_used_slots;
 			return &slot;
@@ -670,16 +689,21 @@ void Report_Window()
 		"A4 rest: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
 		rest);
 	Report_Ray_Callers();
-	unsigned long long us[3] = {};
-	unsigned calls[3] = {};
+	unsigned long long us[DrawScopeCount] = {};
+	unsigned calls[DrawScopeCount] = {};
 	for (const auto &slot : g_slots) {
 		if (!slot.mesh_kind) continue;
 		us[slot.mesh_kind] += slot.window_us;
 		calls[slot.mesh_kind] += slot.window_calls;
 	}
-	if (calls[1] || calls[2])
+	if (calls[Submit] || calls[Immediate])
 		A30_Vita_Log("A4 mesh-exact v1: window=%u submit_us=%llu submit_calls=%u immediate_us=%llu immediate_calls=%u\n",
-			g_total_windows, us[1], calls[1], us[2], calls[2]);
+			g_total_windows, us[Submit], calls[Submit], us[Immediate], calls[Immediate]);
+	if (calls[DirectRange] || calls[Indexed])
+		A30_Vita_Log("A4 arrays v1: window=%u range_us=%llu range_calls=%u colors_us=%llu colors_calls=%u "
+			"draw_us=%llu draw_calls=%u indexed_us=%llu indexed_calls=%u sequential_us=%llu sequential_calls=%u\n",
+			g_total_windows, us[DirectRange], calls[DirectRange], us[DirectColors], calls[DirectColors],
+			us[DirectDraw], calls[DirectDraw], us[Indexed], calls[Indexed], us[Sequential], calls[Sequential]);
 #endif
 
 	Clear_Profile_Window();

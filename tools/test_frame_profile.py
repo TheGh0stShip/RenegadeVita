@@ -236,6 +236,16 @@ int main(int argc, char **argv)
             Work(2);
             {
                 RENEGADE_FRAME_PROFILE("Vita Render Immediate Mesh Pass");
+                { RENEGADE_FRAME_PROFILE("Vita Direct Range"); Work(1); }
+                { RENEGADE_FRAME_PROFILE("Vita Direct Colors"); Work(i); }
+                { RENEGADE_FRAME_PROFILE("Vita Direct Draw"); Work(i * 2); }
+            }
+        }
+        for (unsigned i = 0; i < 10; ++i) {
+            RENEGADE_FRAME_PROFILE("Vita Render Indexed Triangles");
+            Work(i);
+            if (i % 2 == 0) {
+                RENEGADE_FRAME_PROFILE("Vita Sequential Batch");
                 Work(i + 1);
             }
         }
@@ -275,7 +285,14 @@ int main(int argc, char **argv)
     assert(static_cast<unsigned>(Scope_Avg(constant, "Hot_Per_Object")) == 1500U);
     const std::string detail = Last_Line("A4 workload: version=1");
     const auto mesh = Last_Line("A4 mesh-exact v1:");
-    assert(Field(mesh,"submit_us")==9000 && Field(mesh,"immediate_us")==6600);
+    assert(Field(mesh,"submit_us")==19800 && Field(mesh,"immediate_us")==17400);
+    const auto arrays = Last_Line("A4 arrays v1:");
+    assert(Field(arrays,"window")==Field(mesh,"window"));
+    assert(Field(arrays,"range_us")==1200 && Field(arrays,"range_calls")==1200);
+    assert(Field(arrays,"colors_us")==5400 && Field(arrays,"colors_calls")==1200);
+    assert(Field(arrays,"draw_us")==10800 && Field(arrays,"draw_calls")==1200);
+    assert(Field(arrays,"indexed_us")==8400 && Field(arrays,"indexed_calls")==1200);
+    assert(Field(arrays,"sequential_us")==3000 && Field(arrays,"sequential_calls")==600);
     assert(Field(mesh,"submit_calls")==1200 && Field(mesh,"immediate_calls")==1200);
     assert(detail.find("Scene_Cast_AABox=17/1.0") != std::string::npos);
     assert(detail.find("Skin_Cache_Path=16/1.0") != std::string::npos);

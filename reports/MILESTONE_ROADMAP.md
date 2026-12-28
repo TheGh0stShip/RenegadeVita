@@ -10,7 +10,7 @@ on a handheld. Check visible prompts and keep the current slot
 selected. The [matched dam captures](DEV470_SKIN_COLORS.md) showed
 no rendering gain from the experimental character colour path.
 [Dev474](DEV474_WEATHER_RENDER.md) measured the two weather draw paths with the same dam save.
-Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+[Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 Test interrupted saves with a full card and readable backups.
 Check [manual overwrites](DEV468_MANUAL_QUICKSAVE.md) in both slots
 after a cold launch, including cancellation and a full card.

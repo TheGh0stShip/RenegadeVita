@@ -1,5 +1,13 @@
 # Performance hypothesis ledger
 
+## Sequential indexed triangles · December 28, 2026
+
+[Dev476](DEV476_INDEXED_RENDER.md) compared the original general indexing path with
+a single-batch path for unlit, sequential draws. Indexed drawing fell from 2.285 to 1.759 ms per frame across four matched windows. The 95th percentile for total frame time rose. Direct colour, range and draw work accounted for 1.782 of 7.405 ms in the original immediate pass.
+Keep the change opt-in. All 960 frames missed 30 FPS.
+
+Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
+
 ## Direct mesh draw ranges · December 28, 2026
 
 **Keep the current range.** The [direct mesh pass](../port/renderer/vita/ww3d_vita_renderer.cpp)

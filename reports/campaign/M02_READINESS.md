@@ -1,5 +1,12 @@
 # M02 readiness
 
+## Dev476 · Triangle submission at the dam
+
+[Dev476](../DEV476_INDEXED_RENDER.md) compared 480 stationary frames per setting on PSTV.
+At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. Keep the change opt-in. All 960 frames missed 30 FPS.
+The same save and camera isolated the draw comparison. Moving views,
+handheld timing and a normal playthrough remain open.
+
 ## Dev475 · Control settings on return to the menu
 
 [Dev475](../DEV475_CONTROL_PROFILES.md) loaded the same manual save as
@@ -25,7 +32,7 @@ vertices on those models.
 At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
 The scalar colour comparison cost another 1.31 ms per frame in
 the immediate mesh path. Retain the current vector calculation.
-Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+[Dev476](../DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 
 ## Save Game after a quicksave · December 28, 2026
 

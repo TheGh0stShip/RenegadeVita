@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev476 · comparison](reports/DEV476_INDEXED_RENDER.md) | At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. |
 | [Dev475 · internal](reports/DEV475_CONTROL_PROFILES.md) | Deleting an earlier control profile keeps the current one selected. Unchanged settings stayed intact through M02 and Quit on PSTV. |
 | [Dev474 · comparison](reports/DEV474_WEATHER_RENDER.md) | At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. The player default stays unchanged. |
 | [Dev473 · internal](reports/DEV473_SAVE_ORDER.md) | A delayed quicksave can no longer direct the next quicksave back onto a newer manual overwrite. |

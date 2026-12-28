@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Dev476 · December 28, 2026
+
+[████] 4/4 indexed rendering checks complete.
+
+[Dev476](DEV476_INDEXED_RENDER.md) passed the host comparison, ARM packaging,
+Vita3K installation and two 480-frame PSTV trials. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+Keep the change opt-in. All 960 frames missed 30 FPS. The PSTV is idle on dev475.
+Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
+
 ## Dev475 · December 28, 2026
 
 [████] 4/4 control profile checks complete.

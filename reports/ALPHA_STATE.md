@@ -2,9 +2,12 @@
 
 ## December 28, 2026
 
-[Dev473](DEV473_SAVE_ORDER.md) is the current internal player build.
-It protects progress saved over a quicksave slot while an older
-quicksave finishes.
+[Dev475](DEV475_CONTROL_PROFILES.md) is the current internal player build.
+It keeps the active control profile selected after deleting one above it.
+[Dev476](DEV476_INDEXED_RENDER.md) compared rendering on PSTV. The default stays at 07.
+
+[Dev473](DEV473_SAVE_ORDER.md) protects progress saved over a quicksave
+slot while an older quicksave finishes.
 
 [Dev472](DEV472_LOAD_GAME.md) checked the mission before leaving a
 session. PSTV verified a successful retry after death in M03.

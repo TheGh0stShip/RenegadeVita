@@ -1,5 +1,10 @@
 # Renegade Vita port status
 
+## Indexed drawing · December 28, 2026
+
+[Dev476](DEV476_INDEXED_RENDER.md) is a checkpoint build. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+Keep the change opt-in. All 960 frames missed 30 FPS. The PSTV is back on dev475.
+
 ## Control profiles · December 28, 2026
 
 [Dev475](DEV475_CONTROL_PROFILES.md) is the internal player build.
@@ -14,7 +19,7 @@ remain open on hardware.
 At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
 The scalar colour check ran at 23.58 FPS. Keep the original defaults.
 Dev473 was the player build for that comparison.
-Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+[Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 
 ## Quicksave order · December 28, 2026
 

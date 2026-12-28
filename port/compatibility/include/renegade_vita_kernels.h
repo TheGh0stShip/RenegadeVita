@@ -28,7 +28,8 @@ enum RenegadeVitaKernelBit {
 	RENEGADE_KERNEL_SEGMENT_BOX = 0x08,  // line segment against an aligned box
 	RENEGADE_KERNEL_SKIN_COLOR = 0x10,   // opt-in white textured skins, original alpha
 	RENEGADE_KERNEL_WEATHER = 0x20,      // opt-in per-draw camera data for precipitation
-	RENEGADE_KERNEL_ALL = 0x3f,
+	RENEGADE_KERNEL_SEQUENTIAL = 0x40,   // opt-in contiguous unlit triangle records
+	RENEGADE_KERNEL_ALL = 0x7f,
 	// The box test computes every axis, the scalar code leaves at the first one
 	// that separates. Which of them wins depends on the scene, so it stays off
 	// until a console run has decided.

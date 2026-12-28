@@ -1,5 +1,10 @@
 # Known gaps
 
+## M02 frame time · December 28, 2026
+
+[Dev476](DEV476_INDEXED_RENDER.md) used one stationary camera on PSTV. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
+
 ## Control profiles · December 28, 2026
 
 [Dev475](DEV475_CONTROL_PROFILES.md) preserved a healthy default list
@@ -10,7 +15,7 @@ still updated separately. Handheld testing is open.
 ## M02 weather · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) covered a fixed view on PSTV. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
-Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
+[Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 
 ## Quicksave order and loading · December 28, 2026
 

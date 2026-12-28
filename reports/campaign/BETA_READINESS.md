@@ -12,8 +12,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev476](../DEV476_INDEXED_RENDER.md) · At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |
 | [Dev475](../DEV475_CONTROL_PROFILES.md) · The host preserved control selection through deletion and restart. PSTV kept the existing default settings through M02 and exit. | Check custom profile deletion and interrupted writes on both devices. |
-| [Dev474](../DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing. |
+| [Dev474](../DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | [Dev476](../DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing. |
 | [Dev473](../DEV473_SAVE_ORDER.md) · A delayed quicksave no longer undoes the manual slot choice in the host tests. | Confirm the slow-write case on both devices. Test an interrupted preference write. |
 | [Dev472](../DEV472_LOAD_GAME.md) · Two refused loads preserved M02 on PSTV. From the death screen in M03, both refusals were followed by a successful M02 load. | Check visible warnings, the mission-failure dialog and handheld recovery. Later level damage remains possible. |
 | [Dev470](../DEV470_SKIN_COLORS.md) · Both PSTV runs at the dam missed the frame budget in all 480 frames. The renderer change stays opt-in. | Reduce actual rendering time, check moving characters and verify on handheld. |

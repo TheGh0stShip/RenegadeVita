@@ -75,6 +75,8 @@ class IndexedVertexRecordsTest(unittest.TestCase):
                                 '-o', str(path / name)], check=True)
                 result = subprocess.run([str(path / name)], check=True,
                                         capture_output=True, text=True)
+                self.assertIn('sequential indexed equivalence PASS runs=234 eligible=70 corners=838812',
+                              result.stdout)
                 self.assertIn('production generic indexed equivalence PASS', result.stdout)
                 self.assertNotIn('record_runs=0', result.stdout)
 

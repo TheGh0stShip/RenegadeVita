@@ -2,6 +2,7 @@
 #define WW3D_VITA_INDEXED_VERTEX_RECORDS_H
 
 #include <cstdint>
+#include <cstring>
 
 // 0 keeps every batched indexed vertex on the per-vertex vitaGL calls.
 #ifndef RENEGADE_VITA_INDEXED_VERTEX_RECORDS
@@ -54,6 +55,32 @@ inline void Decode_Indexed_Record_Color(uint32_t diffuse, float color[4])
 	color[1] = UNIT_BYTE_COLOR.value[(diffuse >> 8U) & 0xffU];
 	color[2] = UNIT_BYTE_COLOR.value[diffuse & 0xffU];
 	color[3] = UNIT_BYTE_COLOR.value[(diffuse >> 24U) & 0xffU];
+}
+
+// The original weather buffer numbers each corner in order from zero.
+// Only accept a whole validated batch. A single reused or reordered corner
+// needs the usual first-reference remap.
+inline bool Sequential_Indexed_Corners(const uint16_t *indices, uint32_t count)
+{
+	for (uint32_t i = 0; i < count; ++i)
+		if (indices[i] != i) return false;
+	return true;
+}
+
+// All inputs come from the validated FVF layout. Client data can start at
+// an unaligned byte offset. The normal is not part of an unlit GL record.
+inline void Pack_Sequential_Records(IndexedVertexRecord *records, const unsigned char *src,
+	uint32_t count, uint32_t stride, uint32_t diffuse_offset, uint32_t uv0, uint32_t uv1)
+{
+	for (uint32_t i = 0; i < count; ++i) {
+		const unsigned char *vertex = src + i * stride;
+		uint32_t diffuse;
+		std::memcpy(records[i].position, vertex, sizeof(records[i].position));
+		std::memcpy(records[i].uv0, vertex + uv0, sizeof(records[i].uv0));
+		std::memcpy(records[i].uv1, vertex + uv1, sizeof(records[i].uv1));
+		std::memcpy(&diffuse, vertex + diffuse_offset, sizeof(diffuse));
+		Decode_Indexed_Record_Color(diffuse, records[i].color);
+	}
 }
 
 } // namespace RenegadeVitaRenderer

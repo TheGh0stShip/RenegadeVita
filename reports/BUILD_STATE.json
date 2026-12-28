@@ -1,4 +1,182 @@
 {
+  "dev476_sequential_records_20261228": {
+    "candidate": "A3.5-dev476",
+    "review": "reports/DEV476_INDEXED_RENDER.md",
+    "status": "Checkpoint comparison only",
+    "player_build": "A3.5-dev475",
+    "default_mask": "07",
+    "host": {
+      "focused": 415,
+      "pure_tests": 1431,
+      "pure_modules": 190,
+      "canonical_tests": 592,
+      "canonical_additional_suites": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "integrated_log_reused": "A3.5-dev318",
+      "mesh_and_records": 24,
+      "frame_and_rendering": 21,
+      "sanitizers": [
+        "ASan",
+        "UBSan"
+      ],
+      "negative_checks": 7,
+      "comparisons": 234,
+      "eligible": 70,
+      "expanded_corners": 838812,
+      "arm_renderer_and_profiler": [
+        "player",
+        "checkpoint"
+      ]
+    },
+    "build": {
+      "label": "A3.5-dev476",
+      "vpk": "1f1f7eb0d5bc015ef353f206a4c2d30921dedac796e1ce4651977cf01ab7ca92",
+      "self": "9ebe0042eef5eda524b83f310ffa10cd80d526e241c11180a7a3ace43790ef3b",
+      "elf": "6697d599304ff605a41ea5c0b52c826e5b1b6a90a73a4c230577b588c9eb7500",
+      "vpk_bytes": 6898486,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 847,
+      "map_sha256": "330db0d46f82fd85d08bc791d61fcae41a936163175c0729f61a7ec86050aba4",
+      "symbols_sha256": "3deee3742b4a58e14eccd271743dce966865c7d31e87d0356d36bf6a64c9ae05",
+      "inventory_sha256": "f11cf5f7b0961781df499391d7bde887fd058018cf01cfa215f4ada656a59924",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": true
+    },
+    "pstv": {
+      "scene": "M02 dam, stationary, 4 x 120 frames per run",
+      "save_sha256": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "column_order": [
+        "direct_range",
+        "direct_colors",
+        "direct_draw",
+        "indexed",
+        "sequential"
+      ],
+      "control": {
+        "mask": "07",
+        "receipt_sha256": "5c568a0ca832d3204faadf7da2df6bfb7375d2edef3299cd690f69b2c78fb400",
+        "session_sha256": "8ebf3665cc7224cce427ed7061fd5b8820410d022ecc702c082ea52012f0f909",
+        "capture_sha256": "8d571c1b36d2407b3b92c661c5090d7bcc8527fe6bb0de04105c83c73c10b456",
+        "capture_frame": 557,
+        "frames": 480,
+        "fps": 24.328,
+        "frame_us_median_p95_p99_worst": [
+          41181.5,
+          44911,
+          48166,
+          52885
+        ],
+        "over_33333_us": 480,
+        "mean_simulation_us": 14752.76,
+        "mean_render_us": 26349.42,
+        "mean_weather_draw_us": 3330.5,
+        "mean_mesh_submit_us": 12698.33,
+        "mean_mesh_immediate_us": 7404.6,
+        "mean_us_per_frame": [
+          88.648,
+          749.817,
+          943.644,
+          2284.783,
+          0
+        ],
+        "calls": [
+          15425,
+          15425,
+          15425,
+          21055,
+          0
+        ],
+        "indexed_us_by_window": [
+          269149,
+          274182,
+          284795,
+          268570
+        ],
+        "sequential_calls_by_window": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "sampled_heap_max": 131422592,
+        "vitagl_min_free": 147598912,
+        "host_verification_retry": {
+          "initial_exit": 143,
+          "read_only_recheck_passed": true,
+          "sha256": "9b9f58a8632c799a2d84c803954d067bca6a7345cfb757fe9212331cbc934305"
+        }
+      },
+      "trial": {
+        "mask": "47",
+        "receipt_sha256": "5cf8b0e5734430a63bf2b677cf356a86a09b6cfb7d2b9b1eecc87ee714863267",
+        "session_sha256": "8bbfce9995f365bda21f13ef6c819325398caa3f68b819f450b6ef58376fbb7c",
+        "capture_sha256": "04a7780d612a623890348251bcfcbda4594444a1b9663e002557860491eadcc0",
+        "capture_frame": 572,
+        "frames": 480,
+        "fps": 24.58,
+        "frame_us_median_p95_p99_worst": [
+          40196.5,
+          45022,
+          48817,
+          55739
+        ],
+        "over_33333_us": 480,
+        "mean_simulation_us": 14731.39,
+        "mean_render_us": 25949.04,
+        "mean_weather_draw_us": 2778.25,
+        "mean_mesh_submit_us": 12718.88,
+        "mean_mesh_immediate_us": 7414.32,
+        "mean_us_per_frame": [
+          90.404,
+          755.36,
+          954.925,
+          1759.154,
+          414.879
+        ],
+        "calls": [
+          15491,
+          15491,
+          15491,
+          21109,
+          960
+        ],
+        "indexed_us_by_window": [
+          213028,
+          209827,
+          217517,
+          204022
+        ],
+        "sequential_calls_by_window": [
+          240,
+          240,
+          240,
+          240
+        ],
+        "sampled_heap_max": 131669352,
+        "vitagl_min_free": 147598912
+      },
+      "matched_camera": true,
+      "pixel_difference": {
+        "changed": 127257,
+        "total": 522240,
+        "mean_abs_channel_error": 2.12
+      },
+      "restored_player": true,
+      "restored_original_files": true,
+      "inputs_released": true,
+      "idle": true
+    },
+    "handheld_tested": false,
+    "beta": false,
+    "decision": "Keep the change opt-in. All 960 frames missed 30 FPS.",
+    "next": "Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld."
+  },
   "dev475_control_profiles_20261228": {
     "candidate": "A3.5-dev475",
     "review": "reports/DEV475_CONTROL_PROFILES.md",

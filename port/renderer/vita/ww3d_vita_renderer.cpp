@@ -5840,6 +5840,9 @@ static bool Mesh_Indices_In_Range(const TriIndex *triangles, int triangle_count,
 	static_assert(sizeof(TriIndex) == 3U * sizeof(uint16_t) &&
 		sizeof(Vector3) == 3U * sizeof(float) && sizeof(Vector2) == 2U * sizeof(float),
 		"model arrays are tightly packed client streams");
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RENEGADE_FRAME_PROFILE("Vita Direct Range");
+#endif
 	const uint16_t *indices = &triangles[0][0];
 	uint16_t highest = 0U;
 	for (int i = 0; i < triangle_count * 3; ++i)
@@ -6713,16 +6716,21 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 						Mesh_Indices_In_Range(triangles, triangle_count, vertex_count)) {
 						// The whole pass is this one batch. Positions, coordinates
 						// and indices already are its streams; only colours change.
-#if RENEGADE_VITA_KERNELS
-						const bool colored = Kernel_Pass_Colors(cache_material_colors, pass_material,
-							color1, color2, normals, render_info, light_directions,
-							batch_skin_color_passthrough, vertex_count, g_vertex_array_batch.Color(0U));
-#else
-						const bool colored = false;
+						{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+							RENEGADE_FRAME_PROFILE("Vita Direct Colors");
 #endif
-						for (int vertex = colored ? vertex_count : 0; vertex < vertex_count; ++vertex) {
-							array_color(static_cast<unsigned>(vertex),
-								g_vertex_array_batch.Color(static_cast<uint32_t>(vertex)));
+#if RENEGADE_VITA_KERNELS
+							const bool colored = Kernel_Pass_Colors(cache_material_colors, pass_material,
+								color1, color2, normals, render_info, light_directions,
+								batch_skin_color_passthrough, vertex_count, g_vertex_array_batch.Color(0U));
+#else
+							const bool colored = false;
+#endif
+							for (int vertex = colored ? vertex_count : 0; vertex < vertex_count; ++vertex) {
+								array_color(static_cast<unsigned>(vertex),
+									g_vertex_array_batch.Color(static_cast<uint32_t>(vertex)));
+							}
 						}
 						const Vector2 *detail_uvs =
 							current_uvs[1] != NULL ? current_uvs[1] : current_uvs[0];
@@ -6732,6 +6740,9 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 							current_detail_stage ? &detail_uvs->X : NULL, &triangles[0][0],
 							static_cast<uint32_t>(triangle_count) * 3U,
 							static_cast<uint32_t>(vertex_count), triangles[triangle_count - 1][2] };
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+						RENEGADE_FRAME_PROFILE("Vita Direct Draw");
+#endif
 						Draw_Vertex_Arrays(streams, bound_textures[0] != NULL,
 							current_detail_stage, mesh.Get_Name(), is_skin);
 						break;
@@ -7249,22 +7260,67 @@ IndexedSubmissionResult Submit_Indexed_Triangles(
 	};
 	if (indexed_batch) g_indexed_mesh_batch.Reset();
 	begin_indexed_primitive();
-	for (uint32_t triangle = 0; triangle < submission.triangle_count; ++triangle) {
-		if (indexed_batch && g_indexed_mesh_batch.Full()) {
-			end_indexed_batch();
-			g_indexed_mesh_batch.Reset();
-			begin_indexed_primitive();
+	// A complete 0..N-1 draw has no shared vertices to discover. Keep
+	// the original indexed draw and its batch limit. The FVF, matrices
+	// and every index have already passed the normal validation above.
+	const uint32_t corners = submission.triangle_count * 3U;
+	if (record_indexed_vertices && Renegade_Kernel_Enabled(RENEGADE_KERNEL_SEQUENTIAL) &&
+		!indexed_lighting && corners >= INDEXED_VERTEX_RECORD_CHUNK &&
+		corners <= VitaIndexedMeshBatch::IndexCapacity &&
+		Texture_Coordinate_Mode(texture_coordinates[0]) == D3DTSS_TCI_PASSTHRU &&
+		Texture_Coordinate_Mode(texture_coordinates[1]) == D3DTSS_TCI_PASSTHRU &&
+		texture_coordinates[0].texture_transform_flags == D3DTTFF_DISABLE &&
+		texture_coordinates[1].texture_transform_flags == D3DTTFF_DISABLE &&
+		Sequential_Indexed_Corners(submission.index_data + submission.first_index, corners)) {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		RENEGADE_FRAME_PROFILE("Vita Sequential Batch");
+#endif
+		uint32_t offsets[2];
+		for (unsigned stage = 0; stage < 2; ++stage) {
+			Note_Indexed_Passthrough_Texture(stage, D3DTSS_TCI_PASSTHRU, submission.texture_names[stage]);
+			// Select_Indexed_UV_Array maps only source one to the second set.
+			offsets[stage] = (texture_coordinates[stage].texcoord_index & 0xffffU) == 1U ?
+				uv1_offset : uv0_offset;
 		}
-		for (uint32_t corner = 0; corner < 3U; ++corner) {
-			const uint32_t relative_index = submission.index_data[
-				submission.first_index + 3U * triangle + corner];
-			const uint32_t actual_index = submission.base_vertex_index + relative_index;
-			if (!indexed_batch || g_indexed_mesh_batch.Append(actual_index)) {
-				emit_batched_vertex(actual_index);
+		uint32_t first = 0U;
+		while (first < corners) {
+			const uint32_t count = corners - first < INDEXED_VERTEX_RECORD_CHUNK ?
+				corners - first : static_cast<uint32_t>(INDEXED_VERTEX_RECORD_CHUNK);
+			const unsigned char *src = submission.vertex_data +
+				(submission.base_vertex_index + first) * submission.vertex_stride;
+			Pack_Sequential_Records(indexed_records, src, count, submission.vertex_stride,
+				diffuse_offset, offsets[0], offsets[1]);
+			if (!vglRenegadeImmediateVertices(reinterpret_cast<const GLfloat *>(indexed_records),
+				static_cast<GLsizei>(count))) break;
+			first += count;
+		}
+		// A refused append writes nothing. Resume at its first corner, even
+		// if earlier runs have already reached the immediate pool.
+		for (; first < corners; ++first)
+			emit_indexed_vertex(submission.base_vertex_index + first, true);
+		emit_indexed_vertex(submission.base_vertex_index + corners - 1U, false);
+		vglRenegadeEndIndexed(static_cast<GLsizei>(corners), submission.index_data + submission.first_index);
+		g_mesh_expanded_corners += corners;
+		g_mesh_unique_vertices += corners;
+		++g_mesh_indexed_batches;
+	} else {
+		for (uint32_t triangle = 0; triangle < submission.triangle_count; ++triangle) {
+			if (indexed_batch && g_indexed_mesh_batch.Full()) {
+				end_indexed_batch();
+				g_indexed_mesh_batch.Reset();
+				begin_indexed_primitive();
+			}
+			for (uint32_t corner = 0; corner < 3U; ++corner) {
+				const uint32_t relative_index = submission.index_data[
+					submission.first_index + 3U * triangle + corner];
+				const uint32_t actual_index = submission.base_vertex_index + relative_index;
+				if (!indexed_batch || g_indexed_mesh_batch.Append(actual_index)) {
+					emit_batched_vertex(actual_index);
+				}
 			}
 		}
+		end_indexed_batch();
 	}
-	end_indexed_batch();
 	const uint32_t emitted_triangles = submission.triangle_count;
 	Disable_Texture_Stage(1U);
 

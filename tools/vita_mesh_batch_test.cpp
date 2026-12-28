@@ -18,6 +18,14 @@
 using RenegadeVitaRenderer::IndexedVertexRecord;
 using RenegadeVitaRenderer::INDEXED_VERTEX_RECORD_CHUNK;
 using RenegadeVitaRenderer::Decode_Indexed_Record_Color;
+using RenegadeVitaRenderer::Sequential_Indexed_Corners;
+using RenegadeVitaRenderer::Pack_Sequential_Records;
+enum { RENEGADE_KERNEL_SEQUENTIAL=0x40, D3DTTFF_DISABLE=0 };
+static bool use_sequence=false;
+static bool Renegade_Kernel_Enabled(unsigned flag) { assert(flag==0x40); return use_sequence; }
+static const uint16_t *original_indices=nullptr;
+static unsigned observed_identity;
+static void Note_Indexed_Passthrough_Texture(unsigned, unsigned, const char*) {}
 using GLfloat=float;
 using GLsizei=int;
 struct Vector2 { float X,Y; };
@@ -26,7 +34,7 @@ struct Matrix3D { float offset; };
 struct RenderInfoClass {};
 struct MaterialLightDirections {};
 struct Name { const char *Peek_Buffer() const { return "fixture"; } };
-struct VertexMaterialClass { enum { COLOR1=1, COLOR2=2 }; unsigned id; bool Get_Lighting() const { return false; } };
+struct VertexMaterialClass { enum { COLOR1=1, COLOR2=2 }; unsigned id; bool lit=false; bool Get_Lighting() const { return lit; } };
 struct MeshMatDescClass { enum { MAX_TEX_STAGES=2 }; };
 struct OriginalTextureCoordinateState { unsigned texcoord_index=0,texture_transform_flags=0; };
 enum { GL_TEXTURE0=0, GL_TEXTURE1=1, GL_TRIANGLES=4, D3DTSS_TCI_PASSTHRU=0 };
@@ -148,7 +156,7 @@ void Capture_Original_Texture_Coordinate_State(unsigned stage,OriginalTextureCoo
     s->texcoord_index=stage; s->texture_transform_flags=state[3];
 }
 const Vector2 *Resolve_UV_Array_For_Texture_State(MeshModelClass*,const OriginalTextureCoordinateState&,const Vector2 *uv) { return uv; }
-unsigned Texture_Coordinate_Mode(const OriginalTextureCoordinateState&) { return 0; }
+unsigned Texture_Coordinate_Mode(const OriginalTextureCoordinateState &s) { return s.texcoord_index & 0xffff0000U; }
 // These fixtures have no projector passes; vita_vertex_array_submission_test
 // compares that path with the per-vertex one.
 bool Position_Coordinates(const OriginalTextureCoordinateState&) { return false; }
@@ -179,7 +187,10 @@ void glNormal3f(float x,float y,float z) { current[11]=x;current[12]=y;current[1
 bool Emit_Indexed_Texture_Coordinate(unsigned stage,unsigned,const OriginalTextureCoordinateState &s,
     const float *uv0,const float *uv1,const float *position,const float *normal,
     const float *world,const float *view,const char*) {
-    const float *uv=s.texcoord_index ? uv1 : uv0;
+    const float *uv=(s.texcoord_index&0xffffU)==1 ? uv1 : uv0;
+    if(!Texture_Coordinate_Mode(s) && !s.texture_transform_flags) {
+        current[3+stage*2]=uv[0]; current[4+stage*2]=uv[1]; return true;
+    }
     current[3+stage*2]=uv[0]+position[0]*world[0]+float(s.texture_transform_flags);
     current[4+stage*2]=uv[1]+normal[1]*view[0];
     return true;
@@ -197,6 +208,7 @@ void glEnd() {
 }
 void vglRenegadeEndIndexed(int count,const uint16_t *indices) {
     assert(open && count%3==0);open=false;++draws;
+    if(indices==original_indices) ++observed_identity;
     for(int i=0;i<count;++i) {
         assert(indices[i]<emitted.size());
         if(capture) recorded.push_back({emitted[indices[i]],state});
@@ -276,17 +288,20 @@ struct Submission {
     const char *texture_names[2];
     const FixtureDrawState *draw_state=nullptr;
 };
-// This fixture checks unlit batching equivalence; lighting has separate probes.
-static bool Evaluate_Indexed_Primary_Color(const Submission &,uint32_t,float *) {
-    assert(false && "lighting is outside this batching fixture");
-    return false;
+// A distinctive lighting result exposes any accidental substitution of the
+// packed unlit diffuse colour. Production lighting has separate comparisons.
+static bool Evaluate_Indexed_Primary_Color(const Submission &s,uint32_t vertex,float *color) {
+    assert(s.draw_state && s.draw_state->material->Get_Lighting());
+    color[0]=0.125f; color[1]=float(vertex%7)/7; color[2]=0.75f; color[3]=0.5f;
+    return true;
 }
+static OriginalTextureCoordinateState coord_state[2]={{0,2},{1,3}};
 static void run_indexed(const Submission &submission,bool dynamic_two_uv_layout,bool fused_index_preparation) {
     const bool mesh_layout=!dynamic_two_uv_layout;
     RenegadeVitaRenderer::CategoryFVFLayout category_layout={};
     assert(RenegadeVitaRenderer::Decode_Category_FVF(dynamic_two_uv_layout ? 0x252U : 0x152U,category_layout));
     assert(category_layout.stride==submission.vertex_stride);
-    OriginalTextureCoordinateState texture_coordinates[2]={{0,2},{1,3}};
+    OriginalTextureCoordinateState texture_coordinates[2]={coord_state[0],coord_state[1]};
     #include "indexed-production.inc"
 }
 static void test_generic_indexed() {
@@ -326,7 +341,75 @@ static void test_generic_indexed() {
     records_supported=false;
     std::printf("production generic indexed equivalence PASS corners=%zu layouts=36/44 offsets=unaligned base=0/7 record_runs=%u\n",compared,record_runs);
 }
+static void test_sequential_indexed() {
+    std::vector<unsigned char> bytes(13000*44+1);
+    std::vector<uint16_t> indices={12,13,14};
+    for(unsigned i=0;i<12291;++i) indices.push_back(i);
+    const float world[1]={.5f},view[1]={-.25f};
+    unsigned runs=0,eligible=0;
+    size_t corners=0;
+    for(unsigned stride:{36,44}) {
+        for(unsigned i=0;i<13000;++i) {
+            const float p[6]={float(i)/7,float(i%11),float(i%13),1,float(i%3)/3,0};
+            const uint32_t color=(i*13371337U)^0xffa012efU;
+            const float uv[4]={float(i%19)/19,float(i%23)/23,float(i%29)/29,float(i%31)/31};
+            auto *vertex=bytes.data()+1+i*stride;
+            std::memcpy(vertex,p,sizeof(p)); std::memcpy(vertex+24,&color,4);
+            std::memcpy(vertex+28,uv,stride-28);
+        }
+        for(unsigned n:{126,129,255,258,384,387,6144,12288,12291}) {
+            for(unsigned variant=0;variant<13;++variant) {
+                const uint32_t base=variant%2 ? 0U : 7U;
+                Submission s={bytes.data()+1,indices.data(),stride,n/3,3,base,world,view,{"a","b"}};
+                coord_state[0]={variant==1 ? 1U : 0U,variant==2 ? 2U : 0U};
+                coord_state[1]={variant==3 ? 0x10001U : (variant==1 ? 0U : 1U),variant==4 ? 3U : 0U};
+                if(variant==5) std::swap(indices[3+n-1],indices[3+n-2]);
+                if(variant==6) indices[3+n/2]=1;
+                VertexMaterialClass lit{1,true};
+                FixtureDrawState draw_state{&lit};
+                if(variant==10) s.draw_state=&draw_state;
+                if(variant==11) coord_state[0].texcoord_index=2U;
+                if(variant==12) coord_state[0].texcoord_index=0x20000U;
+                std::vector<Recorded> baseline;
+                Attributes last{};
+                uint64_t expected_draws=0;
+                for(bool enabled:{false,true}) {
+                    use_sequence=enabled;
+                    observed_identity=0;
+                    original_indices=s.index_data+s.first_index;
+                    records_supported=variant!=7;
+                    records_fail_at=variant==8 ? 0 : variant==9 ? 2 : -1;
+                    current={};state={1,2,3,4};recorded.clear();calls=0;records_appended=0;draws=0;
+                    const auto old_corners=g_mesh_expanded_corners,old_vertices=g_mesh_unique_vertices;
+                    run_indexed(s,stride==44,true);
+                    assert(!open && recorded.size()==n && g_mesh_expanded_corners-old_corners==n);
+                    const bool direct=enabled && n>=128 && n<=12288 &&
+                        (variant==0 || variant==1 || variant==8 || variant==9 || variant==11);
+                    assert(observed_identity==unsigned(direct));
+                    if(direct) {
+                        assert(g_mesh_unique_vertices-old_vertices==n);
+                        const unsigned expected=variant==8 ? 0U : variant==9 ? std::min(n,256U) : n;
+                        assert(records_appended==expected && calls==n-expected);
+                        ++eligible;
+                    }
+                    if(!enabled) { baseline=recorded; last=current; expected_draws=draws; }
+                    else {
+                        assert(draws==expected_draws && same_stream(recorded,baseline));
+                        for(unsigned a=3;a<current.size();++a) assert(current[a]==last[a]);
+                        ++runs; corners+=n;
+                    }
+                }
+                if(variant==5) std::swap(indices[3+n-1],indices[3+n-2]);
+                if(variant==6) indices[3+n/2]=n/2;
+            }
+        }
+    }
+    original_indices=nullptr; records_supported=false; use_sequence=false;
+    coord_state[0]={0,2}; coord_state[1]={1,3};
+    std::printf("sequential indexed equivalence PASS runs=%u eligible=%u corners=%zu\n",runs,eligible,corners);
+}
 int main() {
+    test_sequential_indexed();
 #ifdef GENERIC_INDEXED_ONLY
     // Only the DX8-boundary indexed slice (test_vita_indexed_vertex_records).
     test_generic_indexed();

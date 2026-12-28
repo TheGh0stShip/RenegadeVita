@@ -36,6 +36,7 @@ Use this table for the source mappings. Full physical verification is pending.
 - The EVA Help button shows these controls for the device in use. The tutorial names the same buttons.
 - Cross toggles a check box. On a key binding, press Cross and then the button you want.
 - On physical dev282, Circle opened the main menu Quit confirmation and Cross exited cleanly. [Startup test](../reports/DEV282_PHYSICAL_STARTUP.md)
+- Choose **Empty Slot** to keep a save out of the quicksave rotation. [Internal dev468](../reports/DEV468_MANUAL_QUICKSAVE.md) protects a manual overwrite of A or B from the next quicksave.
 - In [internal dev466](../reports/DEV466_QUICKSAVE_FEEDBACK.md), check the campaign message window after **Select + Square**. If the game is still saving, wait and try again. Once the character has died, use **Restart** or **Load Game**.
 - A physical dev265 quicksave succeeded in M02. Dev269 reloaded M02 separately. Dev446 PSTV saved and reloaded M02 in a vehicle. Back up the entire `ux0:data/renegade/user/` folder to keep [slot preferences](../reports/DEV447_QUICKSAVE_ROTATION.md) with your saves.
 - In internal dev467, **Select + Down** opens the objectives list at the current HUD marker. Release both buttons, then press Up or Down to read another objective. Circle returns to play.

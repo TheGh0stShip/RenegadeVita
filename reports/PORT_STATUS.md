@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Save Game and quicksave rotation · December 28, 2026
+
+[Dev468](DEV468_MANUAL_QUICKSAVE.md) preserved a manual overwrite
+of quicksave A when the next quicksave wrote B on PSTV. Both files
+held the expected 18 M02 objectives. In the same starting position,
+120 frames averaged 25.6 FPS with a 42.9 ms p95. Repeat on handheld
+and check a cold load of the overwritten save.
+
 ## Campaign objectives · December 28, 2026
 
 [Dev467](DEV467_EVA_OBJECTIVES.md) opened M02 on the HUD objective

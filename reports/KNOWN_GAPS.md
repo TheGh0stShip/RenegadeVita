@@ -17,8 +17,10 @@ the deferred autosave at Restart on hardware with a slow card.
 [Dev466](DEV466_QUICKSAVE_FEEDBACK.md) routes quicksave results to the
 campaign window. Verify that the message is readable before the death
 dialog and alongside active mission hints. Test a busy card and a
-refused write on both displays. A manual overwrite of a quicksave
-slot still needs a rotation check before and after a cold launch.
+refused write on both displays. The [manual overwrite check](DEV468_MANUAL_QUICKSAVE.md)
+covers A and B on the host. Check interruption between the save and
+preference writes. A storage failure can still leave a stale choice
+on the next launch.
 
 For the [M01 waterfall](DEV265_PHYSICAL_CAMPAIGN.md#waterfall-investigation),
 the old comparison used one texture. The current default selects the

@@ -1,5 +1,8 @@
 # Dev447 quicksave recovery · December 28, 2026
 
+See [dev468](DEV468_MANUAL_QUICKSAVE.md) for manual overwrites of
+quicksave A or B from the campaign save menu.
+
 ## What changed for the player
 
 A successful quicksave could leave the previous slot preference in

@@ -26,7 +26,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Dev467 · internal](reports/DEV467_EVA_OBJECTIVES.md) | Select + Down opens the current HUD objective. Use Up and Down to read other objectives. Map checks the current position of attached targets. |
+| [Dev468 · internal](reports/DEV468_MANUAL_QUICKSAVE.md) | If you overwrite quicksave A or B in Save Game, the next quicksave uses the other slot. Choose Empty Slot to keep a save outside rotation. |
+| [Dev467](reports/DEV467_EVA_OBJECTIVES.md) | Select + Down opens the current HUD objective. Use Up and Down to read other objectives. Map checks the current position of attached targets. |
 | [Dev466](reports/DEV466_QUICKSAVE_FEEDBACK.md) | A quicksave after death on PSTV reached the campaign message window before the Restart dialog. Save results leave mission hints available. Screen readability remains open. |
 | [Dev465 · internal](reports/DEV465_NATIVE_DISPLAY.md) | The original text display ran on PSTV. Restart returned control in M03 and EVA listed two objectives. A host test confirmed a deferred save cannot overwrite the checkpoint after Restart. |
 | [Dev464 · internal](reports/DEV464_AUTOSAVE_WARNING.md) | After a failed M03 autosave on PSTV, the campaign window accepted one warning and the old save stayed intact. Screen readability still needs review. |

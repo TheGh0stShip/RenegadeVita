@@ -2875,6 +2875,12 @@ test "$(sha256sum "$rv_stage/commando/dlgevaobjectivestab.cpp" | cut -d' ' -f1)"
 	"1817fe4aad75a70894257ff1e88bc71c9057afde0acab8d92820de1bb7f132a8"
 test "$(sha256sum "$rv_stage/commando/dlgevamaptab.cpp" | cut -d' ' -f1)" = \
 	"a9d5a66bcf212b54eb1b052e08fbf20151b0c83490a5e08cffd0a18e6e715330"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"8f04d16dd576d01784e8f087dd60b5e9c05fe6fc10e2108e2dfbacaa5ff25f26"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a52-manual-quicksave-rotation.patch"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"a65185d5a9071b3be2e22a6f4f9cb9dd5fba07ef9ebdcad11020ac3e80228849"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

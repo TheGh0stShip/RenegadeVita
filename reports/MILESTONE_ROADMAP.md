@@ -3,6 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Measure original world and HUD costs at the [M02 dam](campaign/M02_READINESS.md).
+Dev468 took 42.88 ms at p95 before opening EVA. Verify camera and
+visual parity before adopting any change.
+Check [manual overwrites](DEV468_MANUAL_QUICKSAVE.md) in both slots
+after a cold launch, including cancellation and a full card.
 Check [EVA objectives](DEV467_EVA_OBJECTIVES.md) against the HUD
 after cycling a target, reloading and advancing the mission. Compare
 the map and HUD for a moving target and a fixed location on both devices.

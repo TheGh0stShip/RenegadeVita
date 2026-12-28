@@ -13,6 +13,12 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
+## Saving over quicksave slots
+
+[Dev468](../DEV468_MANUAL_QUICKSAVE.md) records the opposite slot
+when Save Game successfully overwrites quicksave A or B. Cancelling
+or failing to write preserves the previous choice.
+
 ## Quicksave feedback during death
 
 [Dev466](../DEV466_QUICKSAVE_FEEDBACK.md) keeps the original refusal

@@ -2,6 +2,16 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check manual saves in quicksave slots
+
+Use a disposable profile with both quicksaves present. In
+[dev468](../reports/DEV468_MANUAL_QUICKSAVE.md), manually overwrite
+the next slot from Save Game. Record both file hashes and the next
+slot. Quicksave once and verify that only the other slot changes.
+Repeat across a cold launch and in the opposite direction. Cancel
+the prompt, try a failed write and save to a numbered slot. None of
+these actions should advance the quicksave preference.
+
 ## Check the campaign objective in EVA
 
 In [dev467](../reports/DEV467_EVA_OBJECTIVES.md), load M02 with

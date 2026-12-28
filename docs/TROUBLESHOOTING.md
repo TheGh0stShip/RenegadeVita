@@ -136,6 +136,15 @@ is readable. [The menu](../reports/DEV451_SAVE_MENU.md) also reserves
 names with partial writes or recovery copies. These safeguards are
 absent from dev419 and dev433.
 
+## My manual save was replaced by a quicksave
+
+Choose an **Empty Slot** in Save Game for progress you want to keep.
+The two quicksave slots stay in rotation even after a manual save.
+Before [internal dev468](../reports/DEV468_MANUAL_QUICKSAVE.md), the
+very next quicksave could replace a manual save in the same slot.
+Dev468 records the other slot after a successful overwrite. A later
+quicksave can still return to the first slot.
+
 ## Quicksave rotation after a storage error
 
 Back up the entire `ux0:data/renegade/user/` directory before making

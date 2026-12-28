@@ -18,6 +18,9 @@ class UserSettingsTests(unittest.TestCase):
         start = game.index('#if defined(RENEGADE_VITA_PORT)\nvoid\tCombatGameModeClass::Process_Quick_Save')
         quick_save = (game[owner:game.index('void CombatGameModeClass::Process_Autosave_Request()', owner)]
                       + game[start:game.index('\n}', game.index('CombatGameModeClass::Quick_Save( void )', start)) + 2])
+        dialog = (STAGE/'commando/dlgsavegame.cpp').read_text('latin1')
+        start = dialog.index('void\nSaveGameMenuClass::Save_Game (bool prompt)')
+        manual_save = dialog[start:dialog.index('\n}\n', start) + 3]
         source = r'''
 #include "renegade_quicksave_slot.h"
 #include "renegade_file_factory.h"
@@ -44,7 +47,7 @@ struct HUDInfo {
 };
 static int _CommandoSaveLoad;
 static RenegadePathRoots roots;
-static bool fail;
+static bool fail, manual, prompted;
 struct cMiscUtil {
     static bool File_Exists(const char *name) {
         RenegadeRootedFileClass file(roots, name);
@@ -58,12 +61,37 @@ struct SaveGameManager {
         puts(name);
         if (fail) return;
         RenegadeRootedFileClass file(roots, name);
-        if (!file.Open(FileClass::WRITE) || file.Write("test", 4) != 4) abort();
+        if (!file.Open(FileClass::WRITE) || file.Write(manual ? "menu" : "test", 4) != 4) abort();
         file.Close();
     }
 };
 struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick_Save(bool wait); };
 ''' + quick_save + r'''
+#include "wwstring.h"
+enum { IDC_LOAD_GAME_LIST_CTRL, IDC_SAVE_GAME_BUTTON, IDC_FILENAME_EDIT,
+       IDS_MENU_SAVE_OVERWRITE_TITLE, IDS_MENU_SAVE_OVERWRITE_MSG, MBEVENT_OVERWRITE_PROMPT };
+static StringClass target;
+static void *Renegade_Ui_Pointer_From_Token(unsigned) { return &target; }
+static void Vita_Report_Manual_Save_Failure(const WCHAR *) { if(!fail) abort(); }
+struct ListCtrlClass {
+    int Get_Curr_Sel() { return 0; }
+    unsigned Get_Entry_Data(int,int) { return 1; }
+};
+struct DlgMsgBox {
+    enum { YesNo };
+    static void DoDialog(...) { if (prompted) abort(); prompted = true; }
+};
+struct SaveGameMenuClass {
+    void Save_Game(bool prompt);
+    ListCtrlClass list;
+    ListCtrlClass *Get_Dlg_Item(int) { return &list; }
+    bool Is_Dlg_Item_Enabled(int) { return true; }
+    const WCHAR *Get_Dlg_Item_Text(int) { return L"new manual progress"; }
+    void Get_Unique_Save_Filename(StringClass &) { abort(); }
+    bool Check_HD_Space() { return true; }
+    void End_Dialog() {}
+};
+''' + manual_save + r'''
 int main(int argc, char **argv) {
     roots = {argv[1], argv[1], argv[1], argv[1]};
     Renegade_Set_Find_Roots(roots);
@@ -82,8 +110,17 @@ int main(int argc, char **argv) {
     RegistryClass other("Other");
     other.Set_Bool("QuicksaveA", false);
     for (const char *p = argv[2]; *p; ++p) {
-        fail = *p == 'f';
-        CombatGameModeClass::Quick_Save();
+        manual = *p != 's' && *p != 'f';
+        fail = *p == 'f' || *p == 'x';
+        if (manual) {
+            CombatGameModeClass::Process_Quick_Save(true);
+            target = *p == 'B' ? "quicksaveB.sav" :
+                (*p == 'M' ? "savegame01.sav" : "quicksaveA.sav");
+            SaveGameMenuClass menu;
+            prompted = false;
+            menu.Save_Game(*p == 'p'); // 'p' stops at the prompt, all other overwrites are confirmed
+            if (prompted != (*p == 'p')) abort();
+        } else CombatGameModeClass::Quick_Save();
     }
     CombatGameModeClass::Process_Quick_Save(true);	// as at the end of a session
     unsigned failures = 0;
@@ -115,7 +152,8 @@ int main(int argc, char **argv) {
                 output = subprocess.check_output([d/'probe', d, actions], text=True,
                     env={**os.environ, 'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',
                          'UBSAN_OPTIONS':'halt_on_error=1'})
-                self.assertEqual(output.splitlines(), [f'save\\quicksave{s}.sav' for s in slots])
+                self.assertEqual(output.splitlines(), [
+                    'save\\savegame01.sav' if s == '1' else f'save\\quicksave{s}.sav' for s in slots])
 
             # A valid preference skips timestamp probes. The first *.sav
             # listing must work without an exact-name open of either slot.
@@ -156,6 +194,34 @@ int main(int argc, char **argv) {
 
             a, b = [d/'save'/f'quicksave{s}.sav' for s in 'AB']
             marker = d/'config/quicksave-v1.cfg'
+            # Both slots already exist. A manual overwrite must survive a
+            # quicksave in the same process and after a fresh launch.
+            for setup, slot, expected in [('ss', 'A', 'AB'), ('sss', 'B', 'ABA')]:
+                other = 'B' if slot == 'A' else 'A'
+                for cold in (False, True):
+                    for path in (a, b, marker):
+                        path.unlink(missing_ok=True)
+                    if cold:
+                        run(setup + slot, expected + slot)
+                        self.assertEqual(marker.read_bytes(), f'RVQS1 {other}\n'.encode())
+                        run('s', other)
+                    else:
+                        run(setup + slot + 's', expected + slot + other)
+                    self.assertEqual((a if slot == 'A' else b).read_bytes(), b'menu')
+                    self.assertEqual((b if slot == 'A' else a).read_bytes(), b'test')
+            # No confirmation, a failed write or a normal manual slot leaves A next.
+            run('s', 'B')
+            original = (a.read_bytes(), b.read_bytes())
+            run('p', '')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+            run('x', 'A')
+            self.assertEqual((a.read_bytes(), b.read_bytes()), original)
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+            run('M', '1')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+            (d/'save/savegame01.sav').unlink()
+            for path in (a, b, marker):
+                path.unlink()
             run('sss', 'ABA')
             for slot in (a, b):
                 os.utime(slot, (1700000000, 1700000000))

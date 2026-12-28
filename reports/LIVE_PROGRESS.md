@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev468 · December 28, 2026
+
+[████] 4/4 manual overwrite checks complete.
+
+[Dev468](DEV468_MANUAL_QUICKSAVE.md) passed host, ARM, Vita3K
+installation and PSTV checks. Save Game wrote A, the next quicksave
+wrote B and A stayed byte-identical. Both files retained all 18
+objectives. Verify the reverse on hardware. The M02 dam took
+42.88 ms at p95. Compare scene and HUD costs in a fixed view.
+
 ## Dev467 · December 28, 2026
 
 [████] 4/4 native EVA checks complete.

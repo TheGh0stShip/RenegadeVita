@@ -1,4 +1,144 @@
 {
+  "dev468_manual_quicksave_20261228": {
+    "candidate": "A3.5-dev468",
+    "review": "reports/DEV468_MANUAL_QUICKSAVE.md",
+    "status": "Internal alpha. PSTV preserved a manual overwrite of quicksave A through one quicksave to B. Physical cold reload and reverse rotation remain open.",
+    "change": "Update the original next-slot preference after Save Game successfully overwrites quicksave A or B.",
+    "host": {
+      "focused": 331,
+      "pure": 1431,
+      "modules": 190,
+      "integrated_log_reused": "dev318",
+      "manual_overwrite_collisions_before": 4,
+      "manual_overwrite_collisions_after": 0,
+      "slots": [
+        "A",
+        "B"
+      ],
+      "same_process": true,
+      "fresh_process": true,
+      "stopped_at_prompt": true,
+      "failed_write": true,
+      "numbered_save": true
+    },
+    "build": {
+      "label": "A3.5-dev468",
+      "vpk": "9ad784220fc187dc211f602aecaf0a9a7a58b773f17611c41492ee98f15f7a59",
+      "self": "ba0ae1b7c793cc1d6d8b6fcc0de0701ea4b27679effabc3a266c6d481983fcbf",
+      "elf": "fcdb0cb1c98d4983370b9bdaf2d00c85ad9a7cce43b7817eec17c5676eb4f479",
+      "vpk_bytes": 6739038,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 842,
+      "map_sha256": "f3dca248be099cb0537ce9679dbe46d9694afa554e2a31fa7f8cdc78aaacf48f",
+      "symbols_sha256": "c7983975ded05f1b7cba1db7e5c5f362ffc44b78bb78807df496bbc0ded16526",
+      "inventory_sha256": "fc5e8eba1c506ebe10460b0e2e864d36232c5386b73a3c20fbd450a0d710de62",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "candidate": "A3.5-dev468",
+      "receipt": "0334e79eed4834b27e565aa64cf6898d795ed9974a6074bc975ca8a26f8c221e",
+      "files": 58,
+      "lines": 54,
+      "session": "00183ce8f2bb0784ad5d2eba210dc30cf4ff7f60d3093e9d8133d6c735209153",
+      "start_save": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "manual_A": "4f4d818ab9679a8dcb513738ce8d21f7e6fdc2964b87bb86fa2bcf7cacd8198c",
+      "quicksave_B": "9ca6f7c508490a796fb62193b1c2bad46538c2bf40281b7babcd1838b3508b43",
+      "manual_bytes": 1037968,
+      "quick_bytes": 1035289,
+      "manual_write_us": 270680,
+      "quicksave_write_us": 821841,
+      "slots": [
+        "A",
+        "B",
+        "A"
+      ],
+      "A_unchanged": true,
+      "level": "M02",
+      "objectives": 18,
+      "objective_203": "pending",
+      "crc_verified": 2,
+      "frames": 1056,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3,
+      "released": true,
+      "idle": true,
+      "visual_review": false,
+      "cold_reload": false
+    },
+    "m02_dam_first_120_frames": {
+      "dev448": {
+        "fps": 25.631,
+        "frame_us": [
+          35460,
+          38373,
+          42694,
+          44071,
+          47703
+        ],
+        "over_33ms": 120,
+        "stages_us": [
+          3,
+          13887,
+          25124
+        ],
+        "swap_sum_us": 27585,
+        "swap_max_us": 326,
+        "perf_line": 1725,
+        "swap_line": 1737,
+        "swap_avg_us": 229.88
+      },
+      "dev467": {
+        "fps": 25.772,
+        "frame_us": [
+          35114,
+          38250,
+          42657,
+          44488,
+          48633
+        ],
+        "over_33ms": 120,
+        "stages_us": [
+          3,
+          13754,
+          25042
+        ],
+        "swap_sum_us": 27762,
+        "swap_max_us": 286,
+        "perf_line": 1766,
+        "swap_line": 1778,
+        "swap_avg_us": 231.35
+      },
+      "dev468": {
+        "fps": 25.585,
+        "frame_us": [
+          35081,
+          38467,
+          42878,
+          44600,
+          47369
+        ],
+        "over_33ms": 120,
+        "stages_us": [
+          3,
+          14003,
+          25077
+        ],
+        "swap_sum_us": 27285,
+        "swap_max_us": 311,
+        "perf_line": 1781,
+        "swap_line": 1793,
+        "swap_avg_us": 227.38
+      }
+    },
+    "open": [
+      "Cold-load the results on hardware and repeat in the reverse direction.",
+      "Check low storage and interruptions during save and preference writes.",
+      "Isolate M02 world and HUD frame costs in a verified fixed view."
+    ]
+  },
   "dev467_eva_objectives_20261228": {
     "candidate": "A3.5-dev467",
     "review": "reports/DEV467_EVA_OBJECTIVES.md",

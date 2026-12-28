@@ -40,6 +40,11 @@
 #include "renegade_find_files.h"
 #if defined(RENEGADE_VITA_PORT)
 #include "renegade_file_factory.h"
+#include "registry.h"
+#include "_globals.h"
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "a30_vita_runtime.h"
+#endif
 #endif
 #include "listctrl.h"
 #include "dialogresource.h"
@@ -317,6 +322,9 @@ SaveGameMenuClass::Save_Game (bool prompt)
 		//
 		StringClass full_path;
 		bool save_file = true;
+#if defined(RENEGADE_VITA_PORT)
+		int quick_slot = 0;
+#endif
 		if (list_ctrl->Get_Entry_Data (item_index, 0) == NULL) {
 			Get_Unique_Save_Filename (full_path);
 #if defined(RENEGADE_VITA_PORT)
@@ -342,6 +350,14 @@ SaveGameMenuClass::Save_Game (bool prompt)
 			//
 			full_path = "save\\";
 			full_path += filename;
+#if defined(RENEGADE_VITA_PORT)
+			if (filename.Compare_No_Case ("quicksaveA.sav") == 0) quick_slot = 1;
+			if (filename.Compare_No_Case ("quicksaveB.sav") == 0) quick_slot = 2;
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			// Identify only built-in slots. Never log filenames or player descriptions.
+			if (prompt) A30_Vita_Log ("A4 save overwrite: quick_slot=%d\n", quick_slot);
+#endif
+#endif
 
 			//
 			//	Display a message to the user asking if they really want to do this...
@@ -368,6 +384,13 @@ SaveGameMenuClass::Save_Game (bool prompt)
 					Vita_Report_Manual_Save_Failure(
 						L"The game could not finish writing this save. Please try again.");
 					return;
+				}
+
+				// A confirmed manual overwrite can make either quicksave the newest.
+				// Keep that slot intact on the next quicksave, including after a reload.
+				if (quick_slot != 0) {
+					RegistryClass registry (APPLICATION_SUB_KEY_NAME_OPTIONS);
+					if (registry.Is_Valid ()) registry.Set_Bool ("QuicksaveA", quick_slot == 2);
 				}
 #endif
 

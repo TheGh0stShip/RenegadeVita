@@ -2,9 +2,13 @@
 
 ## December 28, 2026
 
-[Dev467](DEV467_EVA_OBJECTIVES.md) is the current internal player build.
-The Objectives shortcut selects the current HUD objective and focuses
-the list. Map markers use the target position available when EVA opens.
+[Dev468](DEV468_MANUAL_QUICKSAVE.md) is the current internal player build.
+A successful manual overwrite of quicksave A or B now reserves the
+other slot for the next quicksave.
+
+[Dev467](DEV467_EVA_OBJECTIVES.md) fixed the Objectives shortcut.
+It follows the HUD marker and focuses the list. Map markers resolve
+the current target position when opened.
 
 [Dev466](DEV466_QUICKSAVE_FEEDBACK.md) sends quicksave results to the
 campaign window and leaves the current mission hint in place.

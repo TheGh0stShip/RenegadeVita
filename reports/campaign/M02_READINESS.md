@@ -1,5 +1,16 @@
 # M02 readiness
 
+## Dev468 · Save Game and frame time at the dam
+
+The [PSTV save check](../DEV468_MANUAL_QUICKSAVE.md) preserved the
+manual copy in quicksave A when the next quicksave wrote B. Both
+files retained all 18 objective records, including pending 203.
+
+The first 120 frames before EVA took a median 38.47 ms and p95
+42.88 ms. All 120 exceeded 33.33 ms. The render stage averaged
+25.08 ms, with a much smaller buffer swap time. Separate original
+scene preparation, draw calls and HUD work in the same view.
+
 ## Dev467 · The active objective in EVA
 
 On the same starting save, PSTV opened the 16-row list on 201

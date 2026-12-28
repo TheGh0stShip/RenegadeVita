@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev468](DEV468_MANUAL_QUICKSAVE.md) · PSTV preserved manual A across quicksave B. The host verified A and B across fresh launches and after cancellation. | Repeat in reverse on hardware and check cold reloads and storage failures. |
 | [Dev467](DEV467_EVA_OBJECTIVES.md) · The PSTV Objectives shortcut focused 203 and followed Down to 202 and Up to 203. Host checks covered fixed and moving map markers. | Check scrolling, focus and map placement on both displays. |
 | [Dev466](DEV466_QUICKSAVE_FEEDBACK.md) · A refused quicksave during death reached the campaign window on PSTV. The game rendered before dialog 196. | Check the text on both displays during death and while mission help is active. |
 | [Dev465](DEV465_NATIVE_DISPLAY.md) · The ARM display checks use the Vita console byte. PSTV initialized the handler and rendered the first frame. M03 Restart restored control. | Inspect glyphs and scrolling on both devices. Verify offline Practice and an in-flight save during Restart. |

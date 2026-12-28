@@ -1,4 +1,16 @@
 {
+  "public_prerelease": {
+    "label": "A3.5-dev433",
+    "report": "docs/releases/A3.5-dev433.md",
+    "source_commit": "7b057636fea436af3c9a1cb23f39f712dc004362",
+    "physical_acceptance": false,
+    "handheld": "M08_RESTART_AND_M11_FRAME_OBSERVATIONS",
+    "pstv": "M13_UNASSISTED_COMPLETION",
+    "sha256": {
+      "vpk": "22249c63e78ea58188a1defac529b649638b00deb3646d6793e91e1c1c1c0a91",
+      "eboot.bin": "e1029f3613326e35591b4a9207e3da5a6bb1b88e3edd588e9fdfd8b488d5e385"
+    }
+  },
   "dev419_20261223": {
     "candidate": "A3.5-dev419",
     "development_checkpoint": true,

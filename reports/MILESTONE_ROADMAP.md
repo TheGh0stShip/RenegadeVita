@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## December 27, 2026
+
+Next, measure [dev433](../docs/releases/A3.5-dev433.md) across repeated M08 restarts using the same save source and route. Compare loading time and memory alongside frame pacing. Keep speech timing, save delays and normal campaign progression open. Earlier checkpoint plans follow.
+
 2026-09-27 follow-up: additional startup particle lifetime/LOD defaults,
 mission-rank persistence, radio-input and round-transition gaps are confirmed;
 projector render targets remain unsupported. Nested W3D scan finds 14 unresolved

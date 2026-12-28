@@ -1,15 +1,16 @@
 # Current status
 
-Updated December 23, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
+Updated December 27, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
 ## Campaign status
 
-**[Dev433](releases/A3.5-dev433.md) is available for development testing.** See the mission results, longer load times and memory observations before installing.
+**[A3.5-dev433](releases/A3.5-dev433.md) is the prerelease.** A PSTV completed M13 unassisted. Some missions load more slowly. Back up saves before testing.
 
 **[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev433](releases/A3.5-dev433.md) | Free graphics memory in M08 fell from 11.76 MB to 9.20 MB after two restarts. M08 and M11 recorded shorter worst frames than dev432. | Different play routes prevent a controlled speed comparison. Longer restart tests are needed to see whether memory use stabilizes. |
 | [Dev419](releases/A3.5-dev419.md) | Paused startup for 50 seconds, continued to the menu and loaded 18 cached programs. Three saves stayed unchanged. | Startup only. The reported exit to LiveArea did not occur on this device. |
 | [Dev265](../reports/DEV265_PHYSICAL_CAMPAIGN.md) | Mission handoff, M02 quicksave and Quit to LiveArea | Hitches, loud ambience, vehicle audio gaps, PC prompts and waterfall visibility |
 | [Dev269](../reports/DEV269_PHYSICAL_CAMPAIGN.md) | M01 to M02 and a separate M02 quicksave reload | The tester paused before reaching the scientists. |

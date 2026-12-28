@@ -76,6 +76,32 @@ def is_external(target: str) -> bool:
     return target.startswith(("#", "/", "http://", "https://", "mailto:", "tel:"))
 
 
+def check_prerelease(root: Path, entry: dict, primary: str) -> list[str]:
+    label = entry["label"]
+    if not isinstance(label, str) or not re.fullmatch(r"A\d+\.\d+-dev\d+", label) or label == primary:
+        raise ValueError("invalid or duplicate prerelease label")
+    notes = f"docs/releases/{label}.md"
+    if entry["report"] != notes or notes not in DOCUMENTS:
+        raise ValueError("unregistered prerelease notes")
+    failures = []
+    for relative in ("README.md", "docs/INSTALLING.md", "docs/CURRENT_STATUS.md"):
+        document = root / relative
+        links = LINK.findall(document.read_text(encoding="utf-8"))
+        if (root / notes).relative_to(document.parent).as_posix() not in links:
+            failures.append(f"{relative}: missing prerelease notes for {label}")
+    text = (root / notes).read_text(encoding="utf-8")
+    package = f"RenegadeVita-{label}.vpk"
+    url = f"https://github.com/TheGh0stShip/RenegadeVita/releases/download/{label}/{package}"
+    for target in (url, url + ".sha256"):
+        if target not in LINK.findall(text):
+            failures.append(f"{notes}: missing prerelease link {target}")
+    for key, title in (("vpk", package), ("eboot.bin", "eboot.bin inside the VPK")):
+        digest = entry["sha256"][key]
+        if not re.fullmatch("[0-9a-f]{64}", digest) or f"| {title} | `{digest}` |" not in text.splitlines():
+            failures.append(f"{notes}: incorrect prerelease digest for {key}")
+    return failures
+
+
 def validate(root: Path) -> list[str]:
     root = root.resolve()
     failures: list[str] = []
@@ -91,6 +117,8 @@ def validate(root: Path) -> list[str]:
         label = candidate["label"]
         if not isinstance(label, str) or not re.fullmatch(r"A\d+\.\d+-dev\d+", label):
             raise ValueError("invalid public candidate label")
+        if "public_prerelease" in state:
+            failures.extend(check_prerelease(root, state["public_prerelease"], label))
         report = (root / candidate["report"]).resolve()
         if not report.is_relative_to(root) or not report.is_file():
             raise ValueError("public candidate report is missing or outside the repository")

@@ -4,9 +4,9 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 425,
+  "modules": 426,
   "lanes": {
-   "pure": 190,
+   "pure": 191,
    "retail": 9,
    "artifact": 8,
    "compiled": 75,
@@ -17,7 +17,7 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 419
+   "unittest": 420
   },
   "tags": {
    "compiles-host-c++": 218,
@@ -31,7 +31,7 @@
    "needs-upstream": 64,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 190,
+   "pure-python": 191,
    "runs-build-script": 2,
    "sanitizer": 143,
    "sanitizer-optional": 13,
@@ -2969,6 +2969,16 @@
   },
   "tools/test_restart_asset_lists.py": {
    "module": "tools.test_restart_asset_lists",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
+  "tools/test_restart_memory_report.py": {
+   "module": "tools.test_restart_memory_report",
    "kind": "unittest",
    "run": "module",
    "lane": "pure",

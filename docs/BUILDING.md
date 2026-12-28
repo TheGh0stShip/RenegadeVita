@@ -1,8 +1,8 @@
 # Building
 
 `tools/build.sh` is the canonical build path. Use it for every candidate that may be handed to physical hardware.
-The current published candidate is
-[A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419).
+The main download is [A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev419).
+For the [A3.5-dev433 prerelease](releases/A3.5-dev433.md), use the matching source tag `A3.5-dev433` at `7b057636`. Record your own build label and hashes for any rebuild.
 
 ## First checkout
 

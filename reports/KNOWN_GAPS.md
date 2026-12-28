@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev433 · December 27, 2026
+
+On handheld, M08 free graphics memory dropped from 11.76 MB to 9.20 MB after two restarts. The [prerelease results](../docs/releases/A3.5-dev433.md) leave longer restart behavior, increased load times, save delays and late or missing speech open. The dev419 startup exit report also remains unresolved.
+
 ## Dev312 · 2026-12-18
 
 Early cannon destruction induced from the beach left the gunboat 408–414

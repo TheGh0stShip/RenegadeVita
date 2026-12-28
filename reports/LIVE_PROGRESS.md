@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## December 27, 2026
+
+Verified the downloaded dev419 and dev433 VPKs and embedded executables against their published SHA-256 values. Dev419 remains the main download. [Dev433](../docs/releases/A3.5-dev433.md) is a prerelease. The new [restart report](../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts) passed synthetic host checks. A longer handheld M08 trace is still needed. No new ARM build, emulator run or physical acceptance.
+
 ## Dev419 · 2026-12-23
 
 Issue #15 startup diagnostics and fixed-function shader prewarming. All 31

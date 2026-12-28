@@ -29,6 +29,16 @@ Do not restage during compilation. Choose a fresh candidate label and preserve e
 snapshot before publication, then verify the corresponding GitHub Actions run.
 Private handoff notes remain local, not in source history or release assets.
 
+## Comparing memory across campaign restarts
+
+For the [dev433 M08 observation](releases/A3.5-dev433.md), keep a local log excerpt from one launch, starting before the initial level preparation and ending after the final restart finishes loading. Keep the mission, save source, settings and route fixed. Record the package hash and device alongside the results.
+
+```bash
+python3 tools/restart_memory_report.py /path/to/single-mission.log
+```
+
+The report pairs each preparation with its frame-zero memory sample. It lists preparation time in microseconds and current free heap, VRAM, total graphics memory and cache sizes in bytes. A negative free-memory change means less space was available at the last start. Compare intermediate samples to see whether the drop levels off. These readings alone cannot establish a leak. If preparation markers are missing, collect a shorter trace before the log limit suppresses detail.
+
 After staging the intended files, run `python3 tools/verify_publication_snapshot.py`.
 It exports the exact Git index to a temporary checkout and runs the same three
 publication gates as GitHub Actions. `--ref COMMIT` checks an existing commit.

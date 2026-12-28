@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## December 27, 2026
+
+[Dev419](../docs/INSTALLING.md) remains the main download. The [dev433 prerelease](../docs/releases/A3.5-dev433.md) reports unassisted M13 completion on PSTV. Handheld M08 and M11 worst frames were shorter on different routes, with no consistent average improvement. M08 restart memory loss needs a longer test. Full campaign completion remains open.
+
 ## Dev419 · 2026-12-23
 
 The PS Vita reached the main menu after the owner confirmed the paused

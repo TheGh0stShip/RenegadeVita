@@ -20,10 +20,11 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 ## How far can I play?
 
-Using dev265 on a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)**. The rest of the campaign is unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
+On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)** on dev265. Later tests sampled missions including M08 and M11. A full campaign run remains unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
 
 | Build | What we verified |
 | --- | --- |
+| [Dev433 · prerelease](docs/releases/A3.5-dev433.md) | PSTV completed M13 unassisted. On handheld, M08 had less free graphics memory after two restarts. |
 | [Dev419 · public download](docs/releases/A3.5-dev419.md) | On a physical Vita, Triangle paused startup checks and X continued to the main menu. The saves and existing shader cache were unchanged. |
 | [Dev285 · physical Vita](reports/DEV287_STATIC_ALPHA.md) | The menu logo appeared and M02 resumed from a quicksave. Glass, lift floors and gantries disappeared in some views. |
 | [Dev265 · physical Vita](reports/DEV265_PHYSICAL_CAMPAIGN.md) | Reached M02, made a quicksave and returned to LiveArea through Quit. |

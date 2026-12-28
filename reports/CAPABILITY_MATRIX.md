@@ -1,5 +1,14 @@
 # Capability matrix
 
+## December 27, 2026
+
+| Dev433 evidence | Remaining check |
+| --- | --- |
+| PSTV completed M13 without assistance | Continuous campaign progression |
+| Handheld sampled M08 and M11 | Matched routes, longer M08 restart series and speech timing |
+
+See the [prerelease observations](../docs/releases/A3.5-dev433.md). Older entries below describe their own checkpoints.
+
 2026-10-03 compile evidence now covers the restored graph: host and fast ARM
 compile/link pass, including original Dazzle. Behavior, pixels and complete
 mission acceptance remain unverified. See [compile closure](COMPILE_CLOSURE.md).

@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Dev480 · December 28, 2026
+
+[████] 4/4 camera normal checks complete.
+
+[Dev480](DEV480_CAMERA_NORMALS.md) passed host and ARM checks, Vita3K
+installation and the M02 PSTV comparison. Fallback drawing fell by
+4.5% in aggregate and improved in all four windows. Overall frame time
+rose from 41.90 to 42.22 ms. Keep dev478 as the internal player build.
+The original PSTV files were restored. Handheld and beta remain open.
+Check the remaining CPU costs and moving-camera frame times.
+
 ## Dev479 · December 28, 2026
 
 [████] 4/4 mesh colour checks complete.

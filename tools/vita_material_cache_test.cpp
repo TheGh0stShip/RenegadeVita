@@ -21,10 +21,18 @@ struct Vector3 {
     void Normalize() { float r=1.0f/std::sqrt(Length2()); X*=r; Y*=r; Z*=r; }
     static float Dot_Product(Vector3 a, Vector3 b) { return a.X*b.X+a.Y*b.Y+a.Z*b.Z; }
     Vector3 operator+(Vector3 b) const { return {X+b.X,Y+b.Y,Z+b.Z}; }
+    Vector3 operator-() const { return {-X,-Y,-Z}; }
+    Vector3 operator-(Vector3 b) const { return {X-b.X,Y-b.Y,Z-b.Z}; }
+    friend Vector3 operator*(float a,Vector3 b) { return {a*b.X,a*b.Y,a*b.Z}; }
     Vector3 &operator+=(Vector3 b) { *this=*this+b; return *this; }
 };
 struct Matrix3D {
     float m[9] = {0,-2,0, 1,0,0, 0,0,0.5f};
+    Vector3 translation;
+    static void Transform_Vector(const Matrix3D &a, Vector3 v, Vector3 *o) {
+        Rotate_Vector(a,v,o);
+        *o += a.translation;
+    }
     const float *operator[](int row) const { return m + row*3; }
     static void Rotate_Vector(const Matrix3D &a, Vector3 v, Vector3 *o) {
         *o={a.m[0]*v.X+a.m[1]*v.Y+a.m[2]*v.Z,
@@ -60,6 +68,25 @@ struct {
     uint64_t material_color_cache_bytes=0, material_color_evaluations=0, material_color_cache_hits=0;
 } g_statistics;
 unsigned g_render_work_cache_mode=2, g_dx8_ambient_color=0xff102030;
+// Capture the actual (s,t,q) values from each production texture stage.
+#include "ww3d_vita_texture_transform.h"
+using RenegadeVitaRenderer::Build_DX8_Texture_Source;
+using DWORD=uint32_t;
+using GLenum=unsigned;
+enum { D3DTTFF_DISABLE=0, D3DTTFF_COUNT1=1, D3DTTFF_COUNT2=2,
+       D3DTTFF_COUNT3=3, D3DTTFF_COUNT4=4, D3DTTFF_PROJECTED=256,
+       D3DTSS_TCI_PASSTHRU=0, D3DTSS_TCI_CAMERASPACENORMAL=0x10000,
+       D3DTSS_TCI_CAMERASPACEPOSITION=0x20000, D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR=0x30000 };
+struct D3DMATRIX { float m[4][4]; };
+struct OriginalTextureCoordinateState { DWORD texcoord_index,texture_transform_flags; D3DMATRIX texture_transform; };
+struct Vector2 { float X,Y; };
+static Vector3 emitted[2];
+static bool g_logged_first_generated_texture_coordinate=true;
+static bool g_logged_first_passthrough_texture_v_preserved=true;
+bool Has_Loadscreen_Texture_Prefix(const char*) { return false; }
+void Vita_Append_A22_Runtime_Breadcrumb(const char*,const char*,...) {}
+void glMultiTexCoord2f(unsigned unit,float s,float t) { emitted[unit]={s,t,1}; }
+void vglRenegadeTexCoord3f(unsigned unit,float s,float t,float q) { emitted[unit]={s,t,q}; }
 #include "material-production.inc"
 void equal(Vector3 a, Vector3 b) { assert(std::memcmp(&a, &b, sizeof(a)) == 0); }
 void equal(const MaterialVertexColor &a, const MaterialVertexColor &b) {
@@ -130,7 +157,43 @@ int main() {
             &case_normal,world_case,case_info,nullptr),
             Evaluate_Original_Material_Vertex_Color(&case_material,nullptr,nullptr,0,
             &case_normal,world_case,case_info,&prepared_lights));
-        Vector3 direct = Compute_Camera_Space_Normal(world_case, view_case, {1,1,1});
+        CameraNormalTransforms transforms;
+        assert(!transforms.ready);
+        Vector3 direct = Compute_Camera_Space_Normal(world_case, view_case, {1,1,1}, transforms);
+        assert(transforms.ready);
+        // The separate indexed path still prepares both matrices at every
+        // vertex. Compare normals and reflection vectors bit for bit.
+        world_case.translation.X=world_row[12];
+        view_case.translation.Y=view_row[13];
+        OriginalTextureCoordinateState base={}, detail={};
+        base.texcoord_index=D3DTSS_TCI_CAMERASPACENORMAL;
+        base.texture_transform_flags=D3DTTFF_COUNT2;
+        base.texture_transform.m[0][0]=base.texture_transform.m[1][1]=0.5f;
+        detail.texcoord_index=D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR;
+        detail.texture_transform_flags=D3DTTFF_COUNT3|D3DTTFF_PROJECTED;
+        detail.texture_transform.m[1][0]=-0.25f;
+        detail.texture_transform.m[0][1]=0.25f;
+        detail.texture_transform.m[2][2]=1.0f;
+        CameraNormalTransforms stages;
+        assert(!Emit_Original_Texture_Coordinate(0,0,base,nullptr,nullptr,nullptr,
+            0,world_case,view_case,nullptr,stages) && !stages.ready);
+        assert(!Emit_Original_Texture_Coordinate(1,1,detail,nullptr,nullptr,nullptr,
+            0,world_case,view_case,nullptr,stages) && !stages.ready);
+        for (unsigned j=0;j<257;++j) {
+            const float n[3]={float(j%17)-8.0f,float(j%23)-11.0f,float(j%7)-3.0f};
+            const float p[3]={float(j)*0.25f,0.0f,-float(j)};
+            Vector3 normal(n[0],n[1],n[2]), point(p[0],p[1],p[2]);
+            const Vector3 expected=Compute_Indexed_Camera_Space_Normal(world_row,view_row,n);
+            const Vector3 reflection=Compute_Indexed_Camera_Space_Reflection(world_row,view_row,p,n);
+            equal(expected,Compute_Camera_Space_Normal(world_case,view_case,normal,transforms));
+            equal(reflection,Compute_Camera_Space_Reflection(world_case,view_case,point,normal,transforms));
+            assert(Emit_Original_Texture_Coordinate(0,0,base,nullptr,&point,&normal,
+                0,world_case,view_case,nullptr,stages) && stages.ready);
+            assert(Emit_Original_Texture_Coordinate(1,1,detail,nullptr,&point,&normal,
+                0,world_case,view_case,nullptr,stages));
+            equal(emitted[0],{expected.X*0.5f+0.0f,expected.Y*0.5f+0.0f,1.0f});
+            equal(emitted[1],{reflection.Y*-0.25f+0.0f,reflection.X*0.25f+0.0f,reflection.Z+0.0f});
+        }
         Vector3 indexed = Compute_Indexed_Camera_Space_Normal(world_row, view_row, input);
         assert(std::fabs(direct.X-indexed.X) < 0.00001f);
         assert(std::fabs(direct.Y-indexed.Y) < 0.00001f);
@@ -143,11 +206,20 @@ int main() {
     std::fill(singular.m, singular.m+9, 0.0f);
     const Vector3 fallback = Compute_World_Space_Normal(singular, {1,1,1});
     assert(fallback.X==0 && fallback.Y==0 && fallback.Z==1);
+    for (bool invalid_world : {true,false}) {
+        Matrix3D regular;
+        CameraNormalTransforms transforms;
+        for (unsigned i=0; i<3; ++i)
+            equal(Vector3(0,0,1), Compute_Camera_Space_Normal(
+                invalid_world ? singular : regular, invalid_world ? regular : singular,
+                {float(i),1,2}, transforms));
+    }
     for (float bad : {NAN, INFINITY, 1.0e30f}) {
         Matrix3D unit;
         const float identity[9]={1,0,0,0,1,0,0,0,1};
         std::copy(identity,identity+9,unit.m);
-        Vector3 result=Compute_Camera_Space_Normal(unit,unit,{bad,1,0});
+        CameraNormalTransforms transforms;
+        Vector3 result=Compute_Camera_Space_Normal(unit,unit,{bad,1,0},transforms);
         assert(result.X==0 && result.Y==0 && result.Z==1);
     }
     assert(Clamp01(NAN)==0 && Clamp01(-INFINITY)==0 && Clamp01(INFINITY)==1);

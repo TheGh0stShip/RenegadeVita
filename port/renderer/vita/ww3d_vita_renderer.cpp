@@ -1297,20 +1297,33 @@ Vector3 Compute_Camera_Space_Position(const Matrix3D &world_transform,
 	return camera_position;
 }
 
+// Only the input normal changes from vertex to vertex. This pair belongs
+// to one mesh pass, shared by both texture stages and the final corner.
+// Prepare it lazily so ordinary UVs and position projectors never pay for it.
+struct CameraNormalTransforms {
+	RenegadeVitaRenderer::PreparedNormalTransform world, view;
+	bool ready = false;
+};
+
 Vector3 Compute_Camera_Space_Normal(const Matrix3D &world_transform,
-	const Matrix3D &view_transform, const Vector3 &normal)
+	const Matrix3D &view_transform, const Vector3 &normal, CameraNormalTransforms &transforms)
 {
-	float source[3] = { normal.X, normal.Y, normal.Z };
-	float world_normal[3] = {}, camera_components[3] = {};
-	float world[9], view[9];
-	for (unsigned row = 0; row < 3U; ++row) {
-		for (unsigned column = 0; column < 3U; ++column) {
-			world[3*row+column] = world_transform[row][column];
-			view[3*row+column] = view_transform[row][column];
+	if (!transforms.ready) {
+		float world[9], view[9];
+		for (unsigned row = 0; row < 3U; ++row) {
+			for (unsigned column = 0; column < 3U; ++column) {
+				world[3*row+column] = world_transform[row][column];
+				view[3*row+column] = view_transform[row][column];
+			}
 		}
+		transforms.world.Prepare(world);
+		transforms.view.Prepare(view);
+		transforms.ready = true;
 	}
-	if (!Transform_Normal_Inverse_Transpose(world, source, world_normal) ||
-		!Transform_Normal_Inverse_Transpose(view, world_normal, camera_components))
+	const float source[3] = { normal.X, normal.Y, normal.Z };
+	float world_normal[3] = {}, camera_components[3] = {};
+	if (!transforms.world.Apply(source, world_normal) ||
+		!transforms.view.Apply(world_normal, camera_components))
 		return Vector3(0.0f, 0.0f, 1.0f);
 	const Vector3 camera_normal(camera_components[0], camera_components[1], camera_components[2]);
 	return Normalize_Or_Default(camera_normal, Vector3(0.0f, 0.0f, 1.0f));
@@ -1333,12 +1346,12 @@ Vector3 Compute_World_Space_Normal(const Matrix3D &world_transform,
 
 Vector3 Compute_Camera_Space_Reflection(const Matrix3D &world_transform,
 	const Matrix3D &view_transform, const Vector3 &position,
-	const Vector3 &normal)
+	const Vector3 &normal, CameraNormalTransforms &transforms)
 {
 	const Vector3 camera_position =
 		Compute_Camera_Space_Position(world_transform, view_transform, position);
 	const Vector3 camera_normal =
-		Compute_Camera_Space_Normal(world_transform, view_transform, normal);
+		Compute_Camera_Space_Normal(world_transform, view_transform, normal, transforms);
 	const Vector3 eye_vector =
 		Normalize_Or_Default(-camera_position, Vector3(0.0f, 0.0f, 1.0f));
 	const float dot = Vector3::Dot_Product(camera_normal, eye_vector);
@@ -1396,7 +1409,7 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, GLenum texture_unit,
 	const OriginalTextureCoordinateState &state, const Vector2 *uvs,
 	const Vector3 *vertices, const Vector3 *normals, unsigned vertex_index,
 	const Matrix3D &world_transform, const Matrix3D &view_transform,
-	const char *texture_name)
+	const char *texture_name, CameraNormalTransforms &transforms)
 {
 	float source_s = 0.0f;
 	float source_t = 0.0f;
@@ -1423,7 +1436,7 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, GLenum texture_unit,
 	} else if (mode == D3DTSS_TCI_CAMERASPACENORMAL) {
 		if (normals == NULL) return false;
 		const Vector3 camera_normal = Compute_Camera_Space_Normal(
-			world_transform, view_transform, normals[vertex_index]);
+			world_transform, view_transform, normals[vertex_index], transforms);
 		source_s = camera_normal.X;
 		source_t = camera_normal.Y;
 		source_r = camera_normal.Z;
@@ -1437,7 +1450,7 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, GLenum texture_unit,
 		if (normals == NULL) return false;
 		const Vector3 reflection = Compute_Camera_Space_Reflection(
 			world_transform, view_transform, vertices[vertex_index],
-			normals[vertex_index]);
+			normals[vertex_index], transforms);
 		source_s = reflection.X;
 		source_t = reflection.Y;
 		source_r = reflection.Z;
@@ -6469,12 +6482,13 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		const char *bound_texture_names[2] = { "none", "none" };
 		bool batch_skin_color_passthrough = false;
 		bool batch_skin_names_recordable = false;
+		CameraNormalTransforms camera_normals;
 		auto emit_vertex = [&](unsigned vertex_index, bool emit_position) {
 				if (bound_textures[0] != NULL) {
 					Emit_Original_Texture_Coordinate(0U, GL_TEXTURE0,
 						current_texture_coordinates[0], current_uvs[0], vertices,
 						normals, vertex_index, original_world_transform,
-						original_view_transform, bound_texture_names[0]);
+						original_view_transform, bound_texture_names[0], camera_normals);
 				}
 				if (current_detail_stage) {
 					const Vector2 *detail_uvs =
@@ -6482,7 +6496,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 					Emit_Original_Texture_Coordinate(1U, GL_TEXTURE1,
 						current_texture_coordinates[1], detail_uvs, vertices,
 						normals, vertex_index, original_world_transform,
-						original_view_transform, bound_texture_names[1]);
+						original_view_transform, bound_texture_names[1], camera_normals);
 				}
 			/* Preserve the original mesh material color owner.  The former Vita
 			** bridge invented RGB from each normal, visibly recoloring otherwise

@@ -166,9 +166,10 @@ unsigned Texture_Coordinate_Mode(const OriginalTextureCoordinateState &s) { retu
 bool Position_Coordinates(const OriginalTextureCoordinateState&) { return false; }
 void Prepare_Position_Coordinates(const OriginalTextureCoordinateState&,const Matrix3D&,const Matrix3D&,float (*)[4]) { std::abort(); }
 float Position_Coordinate(const float*,const Vector3&) { std::abort(); }
+struct CameraNormalTransforms {};
 bool Emit_Original_Texture_Coordinate(unsigned stage,unsigned,const OriginalTextureCoordinateState &s,
     const Vector2 *uv,const Vector3 *p,const Vector3 *n,unsigned i,
-    const Matrix3D &world,const Matrix3D &view,const char*) {
+    const Matrix3D &world,const Matrix3D &view,const char *, CameraNormalTransforms &) {
     if(!uv) return false;
     current[3+stage*2]=uv[i].X + world.offset + float(s.texture_transform_flags)*p[i].X;
     current[4+stage*2]=uv[i].Y + view.offset + (n ? n[i].Y : 0);

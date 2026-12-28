@@ -53,12 +53,15 @@ and matched the executable hash without launching.
 
 Times are in milliseconds. Frame percentiles use the nearest rank.
 The other columns are per-frame means. Simulation and rendering
-are measured on the CPU. GPU activity can overlap them.
+are measured on the CPU. GPU activity can overlap them. The GPU
+column uses only the last three 120-frame windows. The first GPU
+reports included 2,202 and 2,369 samples respectively, including
+time before gameplay. They cannot represent the first 120 frames.
 
 | Mask | FPS | Median | p95 | p99 | Worst | Simulation | Render | GPU busy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 07 | 23.867 | 41.916 | 45.580 | 49.272 | 53.715 | 14.905 | 26.990 | 10.915 |
-| 87 | 23.693 | 41.9815 | 46.396 | 48.520 | 55.520 | 15.015 | 27.189 | 10.900 |
+| 07 | 23.867 | 41.916 | 45.580 | 49.272 | 53.715 | 14.905 | 26.990 | 9.679 |
+| 87 | 23.693 | 41.9815 | 46.396 | 48.520 | 55.520 | 15.015 | 27.189 | 9.677 |
 
 ### Where the immediate mesh pass spends time
 

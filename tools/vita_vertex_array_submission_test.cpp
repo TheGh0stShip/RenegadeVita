@@ -522,10 +522,11 @@ void Prepare_Position_Coordinates(const OriginalTextureCoordinateState &state,
 }
 static float Position_Coordinate(const float *row, const Vector3 &position);
 
+struct CameraNormalTransforms {};
 bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
 	const OriginalTextureCoordinateState &state, const Vector2 *uvs, const Vector3 *positions,
 	const Vector3 *, unsigned vertex_index, const Matrix3D &world_transform,
-	const Matrix3D &view_transform, const char *)
+	const Matrix3D &view_transform, const char *, CameraNormalTransforms &)
 {
 	CHECK(stage < 2U && texture_unit == (stage == 0U ? GL_TEXTURE0 : GL_TEXTURE1));
 	CHECK(world_transform.offset == kWorldOffset && view_transform.offset == kViewOffset);

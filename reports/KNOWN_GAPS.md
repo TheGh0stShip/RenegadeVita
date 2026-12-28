@@ -2,8 +2,7 @@
 
 ## M02 frame time · December 28, 2026
 
-[Dev479](DEV479_BATCH_COLORS.md) measured 17,280 fallback draws in 480 frames. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
-Check the reflection mapper, moving views and handheld frame pacing. No timed frame met the 30 FPS budget.
+[Dev480](DEV480_CAMERA_NORMALS.md) reduced the fallback cost in all four windows. The average frame still took about 42 ms. Check CPU costs outside the fallback, moving-camera frame times and the handheld. Dev478 remains the internal player build.
 
 ## Control profiles · December 28, 2026
 

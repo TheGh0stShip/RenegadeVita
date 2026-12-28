@@ -18,9 +18,9 @@ class MaterialCacheTests(unittest.TestCase):
             directory = Path(temporary)
             (directory / 'material-production.inc').write_text('\n'.join([
                 '#include "normal_transform.h"\nusing RenegadeVitaRenderer::Transform_Normal_Inverse_Transpose;',
-                section('Vector3 Normalize_Or_Default(', 'Vector3 Compute_Camera_Space_Position('),
-                section('Vector3 Compute_Camera_Space_Normal(', 'Vector3 Compute_Camera_Space_Reflection('),
-                section('Vector3 Compute_Indexed_Camera_Space_Normal(', 'Vector3 Compute_Indexed_Camera_Space_Reflection('),
+                section('DWORD Texture_Coordinate_Mode(', 'const Vector2 *Resolve_UV_Array_For_Texture_State('),
+                section('Vector3 Normalize_Or_Default(', 'void Begin_Texture_Coordinate_Primitive('),
+                section('bool Emit_Original_Texture_Coordinate(', 'const float *Select_Indexed_UV_Array('),
                 section('float Clamp01(', 'void Log_System_Memory(').replace('#if defined(__vita__)\n', '', 1)]))
             command = ['g++', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
                        '-I' + temporary, '-I' + str(ROOT / 'port/renderer/vita'),

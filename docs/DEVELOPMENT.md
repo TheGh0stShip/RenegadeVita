@@ -2,6 +2,16 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check reflection coordinates
+
+Run `RENEGADE_MATERIAL_SANITIZE=1 python3 -B -m unittest tools.test_vita_material_cache`.
+The test compares both generated texture stages with the independent
+indexed path. Keep world and view preparation local to a single mesh
+pass. Test with the [same dam view](../reports/DEV480_CAMERA_NORMALS.md) and compare
+fallback calls, total frame time and camera transforms. Count GPU
+samples before comparing window averages. The first report may
+include the menus.
+
 ## Compare mesh colour work
 
 For the [M02 dam test](../reports/DEV479_BATCH_COLORS.md), use one

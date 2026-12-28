@@ -1,4 +1,121 @@
 {
+  "dev480_camera_normals_20261228": {
+    "status": "Diagnostic build. Retain the local fallback reduction in development. No whole-frame win. PSTV restored to dev478.",
+    "host": {
+      "focused": 415,
+      "renderer_probes": 48,
+      "pure": 1431,
+      "pure_modules": 190,
+      "canonical_suites": [
+        592,
+        5,
+        32,
+        1,
+        1
+      ],
+      "reused_integrated_log": "dev318",
+      "camera_transform_cases": 1000,
+      "vertices_per_transform": 257,
+      "normal_reflection_cases": 257000
+    },
+    "build": {
+      "label": "A3.5-dev480",
+      "vpk": "ad001e0023090385f1d51c8468e7f73bfcdc69e5d6ed54772a3935fdcf75c750",
+      "self": "062786c4c708580c0efe1e0351b09ae3a57b76c826aef8eb18b7e0fe9438d212",
+      "elf": "942747b50e35a3b7fdfc2cdc6d3285337d20cce89b1bdd32c262e587f27a256b",
+      "vpk_bytes": 6900234,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 849,
+      "map_sha256": "4224b84306d0f5bb267ea9b6c735475406b6a44259b165e556793909d71ba036",
+      "symbols_sha256": "a16451f277f4f241c5dbd6a2da56eb8fcdf0983e54df5604d2c6a1f3b7609bf4",
+      "inventory_sha256": "3d24e6b3ed45c347e8b21191b0cf8195a58f9bff995fb1f499ce0ab53446ecbb",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": true
+    },
+    "pstv": {
+      "frames_per_build": 480,
+      "mask": "07",
+      "runs": [
+        {
+          "candidate": "dev479",
+          "fps": 23.867,
+          "frame_us_median_p95_p99_max": [
+            41916,
+            45580,
+            49272,
+            53715
+          ],
+          "late_30fps": 480,
+          "mesh_immediate_us": 7716.25,
+          "fallback_us_per_frame": 3498.127,
+          "fallback_calls": 17280,
+          "fallback_us_per_window": [
+            420752,
+            420117,
+            418351,
+            419881
+          ],
+          "direct_draws": 15455,
+          "gpu_busy_us_windows_1_to_3": 9679,
+          "heap_max_sample": 131637792,
+          "vitagl_min_free": 147598912,
+          "captures": [
+            558,
+            719
+          ],
+          "yaw_degrees": [
+            9.86477,
+            2.56056
+          ],
+          "session_sha256": "639e4f2b26e53361dcb05add210d47b5ca2b4fb590e537d72f3b2ea5b02b478b",
+          "receipt_sha256": "dfe0d78cf2de535161e90689ea50be8d9b427f142926dc31b54c20b02b75eefe"
+        },
+        {
+          "candidate": "dev480",
+          "fps": 23.686,
+          "frame_us_median_p95_p99_max": [
+            41997,
+            46597,
+            49639,
+            55084
+          ],
+          "late_30fps": 480,
+          "mesh_immediate_us": 7728.39,
+          "fallback_us_per_frame": 3340.783,
+          "fallback_calls": 17280,
+          "fallback_us_per_window": [
+            403166,
+            400288,
+            400823,
+            399299
+          ],
+          "direct_draws": 15977,
+          "gpu_busy_us_windows_1_to_3": 9699,
+          "heap_max_sample": 131837200,
+          "vitagl_min_free": 147598912,
+          "captures": [
+            529,
+            713
+          ],
+          "yaw_degrees": [
+            9.86477,
+            3.41871
+          ],
+          "session_sha256": "7b7eec27078d23af8a97c2b6a2741847a8b1a536addf3ea62f4a3e963c3343a1",
+          "receipt_sha256": "d1ee51f04d425fe789213c79c0803da307667bb4c45123e5b450bd365e9bfad7"
+        }
+      ],
+      "original_view": {
+        "changed": 148395,
+        "total": 522240,
+        "mean_abs_channel_error": 1.4529
+      },
+      "restored_player": "dev478"
+    },
+    "next": "Test remaining texture-matrix selectors separately. Check the CPU budget across scenes, movement and handheld."
+  },
   "dev479_batch_colors_20261228": {
     "status": "Checkpoint only. Keep the normal cache. PSTV restored to dev478. Handheld untested.",
     "host": {

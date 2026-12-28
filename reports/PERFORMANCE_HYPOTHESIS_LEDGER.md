@@ -1,5 +1,10 @@
 # Performance hypothesis ledger
 
+## Camera-space normal preparation · December 28, 2026
+
+[Dev480](DEV480_CAMERA_NORMALS.md) reuses two inverse transposes within a mesh pass. Both settings drew 17,280 fallback batches. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it.
+Retain the pass-local calculation in development. Defer promotion to a player build.
+
 ## Mixed mesh colours · December 28, 2026
 
 [Dev479](DEV479_BATCH_COLORS.md) · The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.

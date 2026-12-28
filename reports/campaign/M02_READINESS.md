@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev480 · Reflections
+
+[Camera normals](../DEV480_CAMERA_NORMALS.md) now reuse the two transforms within each mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. All 960 frames missed the 30 FPS budget.
+
 ## Dev479 · Mesh colour work
 
 [Both timed runs](../DEV479_BATCH_COLORS.md) used the same dam save and camera. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.

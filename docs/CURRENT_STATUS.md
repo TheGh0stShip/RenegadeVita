@@ -10,6 +10,8 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+[Dev480](../reports/DEV480_CAMERA_NORMALS.md) reuses two transforms when drawing reflections. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. This checkpoint has no release recommendation.
+
 [Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Both missed 30 FPS in every measured frame.
 
 [Dev478](../reports/DEV478_PROFILE_DELETION.md) is the current internal alpha. A failed deletion preserved the profile in the original host dialog. PSTV loaded the surviving profile and moved in M02 with only a secondary forward binding. The Delete dialog itself still needs hardware checks.

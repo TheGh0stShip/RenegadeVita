@@ -21,6 +21,12 @@ The normal state, observer, frame-count and teardown checks still apply.
 Use `--mission M03` for a single map. This simulates the gap between
 two renames. It does not test a power cut during a write.
 
+Add `--signals` to combine that interruption with the original script
+event probe and a monitored sound. The runner checks delivery, permitted
+repeats, sound completion and allocation of a fresh ID on each map.
+Use a different output directory for each run. Wait for staging to
+finish before running tests that inspect staged files.
+
 ## Rules
 
 - Preserve EA/Westwood ownership above platform boundaries.
@@ -99,6 +105,32 @@ The writer test holds a real background write halfway through the
 temporary file. The menu test makes a real save unreadable and forces
 a directory error. See [dev451](../reports/DEV451_SAVE_MENU.md) for
 the device checks and limits.
+
+## Comparing M03 village checkpoints
+
+Use private copies from the same run. The first checkpoint is at
+marker 1100006 with secondary 1002 pending. The second is immediately
+after that objective completes. Additional completed copies are optional.
+
+```bash
+python3 -B tools/check_m03_village.py village.sav completed.sav \
+  --completed-copy native.sav
+```
+
+The checker requires exactly the three expected objective rows and
+four matching fields in the original M03 controller. A matching pair
+does not establish how the script received the event, an inventory
+match or mission completion. Verify the file hashes and runtime
+sequence separately. See [M03 readiness](../reports/campaign/M03_READINESS.md).
+
+For a strict inventory comparison, add `--inventory-state hostresume.txt`
+and provide exactly one `--completed-copy`. Use the state file written
+alongside `completed.sav`. The checker identifies the player instance,
+checks the selected index and compares seven rows of three integers.
+The objective check can pass while the inventory comparison fails.
+For the [dev452 PSTV pair](../reports/DEV452_SAVE_VALIDATION.md),
+expect a nonzero exit and a difference in the first row, field 18.
+Keep the original state file and the difference for the retail check.
 
 ## Protecting the newest quicksave
 

@@ -1,5 +1,21 @@
 # Live engineering progress
 
+## Dev452 saves and pending script events · December 28, 2026
+
+PSTV loaded the M03 village checkpoint, saved to the next free
+slot and restored control on a fresh load of that save. All three
+objectives and four script fields matched. One inventory value
+changed from 0 to 12, as on the host.
+
+The [combined recovery test](DEV452_SAVE_VALIDATION.md) passed 14
+checks on each of 12 maps. The 286 focused tests passed. A renderer
+test read incomplete staging. Its 13-test module and all 1,437 pure
+cases passed after staging completed. The canonical build retained
+the dev318 integrated log, ran 583 current checks and completed 711
+ARM steps. All 18 checksums and the installed Vita3K executable
+matched. No emulator launch. Next check the full route and handheld
+recovery, presentation and lifecycle.
+
 ## Dev451 save menus and campaign replay · December 28, 2026
 
 PSTV created a manual M02 save through Empty Slot and loaded it

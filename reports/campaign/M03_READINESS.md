@@ -1,5 +1,45 @@
 # M03 readiness: source and retail-data trace
 
+## Dev452 village save comparison · December 28, 2026
+
+PSTV loaded the M03 village checkpoint, saved to the next free
+slot and restored control on a fresh load of that save. All three
+objectives and four script fields matched. One inventory value
+changed from 0 to 12, as on the host.
+
+The PSTV output contains primary 1000 pending and secondaries 1001
+and 1002 accomplished. Controller fields 1, 2, 7 and 12 read 2, 0,
+1 and 3. The same player instance and selected index are present in
+both files. The original host state matches slot 01 on all 21
+inventory values. Slot 02 differs on row 1, field 18, from 0 to 12.
+That matches the value observed in memory in three earlier host
+reloads. The save pair does not show when the PSTV value changed.
+
+### Host replays from the PSTV file
+
+The pilot started six times with the exact same slot 02 bytes.
+Each moving run started with 1002 already accomplished, reached
+1100001 and passed a 360-frame cold reload of the new checkpoint.
+The idle runs saved immediately after reading 1002. All 505
+observer entries, vitals, inventory and objective rows matched on
+reload. All three 600-frame survival tests failed.
+
+| Step | Moving run reached 1100001 | Observers matched there | Idle player first reported dead |
+| --- | ---: | ---: | ---: |
+| 16 ms | 27.33 s | 451 | Frame 480 |
+| 33 ms | 30.92 s | 455 | Frame 352 |
+| 50 ms | 34.35 s | 452 | Frame 206 |
+
+The 50 ms run from the earlier **host** file still ended before
+that marker. The native save came from a later point in play.
+The difference in outcome does not establish a timing fix.
+
+The [read-only checker](../../tools/check_m03_village.py) requires
+the exact objective table and four fields in the original script
+controller. [Reproduction](../../docs/DEVELOPMENT.md#comparing-m03-village-checkpoints)
+uses a pending and completed pair plus optional completed copies.
+The saved flags do not identify which callback completed 1002.
+
 ## Dev451 village checkpoints · December 28, 2026
 
 The two unassisted continuations from the [PSTV scientist save](M02_READINESS.md)

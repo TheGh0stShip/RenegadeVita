@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## Dev452 internal player build · December 28, 2026
+
+PSTV loaded the M03 village checkpoint, saved to the next free
+slot and restored control on a fresh load of that save. All three
+objectives and four script fields matched. One inventory value
+changed from 0 to 12, as on the host.
+
+[All 12 campaign maps](DEV452_SAVE_VALIDATION.md) passed a host
+save interruption during pending script events. Deletion rejects
+directory-style names before testing the pending slot. The game
+remains in alpha. Public release and prerelease downloads are unchanged.
+
 ## Dev451 internal player build · December 28, 2026
 
 PSTV created a manual M02 save through Empty Slot and loaded it

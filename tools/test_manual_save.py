@@ -101,7 +101,7 @@ EMPTY = r'''
 FileFactoryClass *_TheWritingFileFactory;
 struct SaveGameMenuClass { void Get_Unique_Save_Filename(StringClass &); };
 @CHOOSE@
-static bool scan_error;
+static bool scan_error, close_error;
 extern "C" FILE *__real_fopen(const char *, const char *);
 extern "C" FILE *__wrap_fopen(const char *path, const char *mode)
 {
@@ -114,6 +114,15 @@ extern "C" dirent *__wrap_readdir(DIR *directory)
 	dirent *entry = __real_readdir(directory);
 	if (!entry && scan_error) errno = EIO;
 	return entry;
+}
+extern "C" int __real_closedir(DIR *);
+extern "C" int __wrap_closedir(DIR *directory)
+{
+	const int result = __real_closedir(directory);
+	if (close_error) { errno = EIO; return -1; }
+	// On Vita a successful close clears errno, even after a read error.
+	errno = 0;
+	return result;
 }
 static void Occupy(const char *path)
 {
@@ -152,6 +161,10 @@ int main()
 	scan_error = true;
 	expect("");
 	scan_error = false;
+	close_error = true;
+	expect("");
+	close_error = false;
+	expect("save\\savegame06.sav");
 	for (int i = 6; i < 100; ++i) {
 		char path[64]; snprintf(path, sizeof(path), "user/save/savegame%.2d.sav", i);
 		Occupy(path);
@@ -196,7 +209,7 @@ class ManualSaveTests(unittest.TestCase):
         choose = DIALOG[start:DIALOG.index('\n}\n', start) + 3]
         self.run_with_factory(EMPTY.replace('@CHOOSE@', choose),
                               str(ROOT / 'port/filesystem/renegade_find_files.cpp'),
-                              '-Wl,--wrap=fopen', '-Wl,--wrap=readdir')
+                              '-Wl,--wrap=fopen', '-Wl,--wrap=readdir', '-Wl,--wrap=closedir')
 
     def test_the_player_is_told_when_writing_fails(self):
         save = DIALOG[DIALOG.index('if (Check_HD_Space ()) {'):]

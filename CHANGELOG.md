@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Rejected directory-style save names before deletion and tested directory-close errors. All 12 host maps preserved pending script events across an interrupted save replacement.
+- Added an [M03 checkpoint comparison](docs/DEVELOPMENT.md#comparing-m03-village-checkpoints) that checks the saved objective controller as well as the objective list.
 - Protected a pending quicksave from deletion in both menus and from overwrite in Save Game. Empty Slot checks the directory before choosing a free name.
 - Verified the [M02 scientist sequence](reports/campaign/M02_READINESS.md) on PSTV from a checkpoint. Two host continuations completed the village objective in M03. A [later save](reports/campaign/M03_READINESS.md) exposed an original inventory conversion during reload.
 - Restored a missing save from its previous copy at startup so Load Game can list the slot after an interrupted replacement. Partial writes stay separate.

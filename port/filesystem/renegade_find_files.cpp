@@ -211,8 +211,12 @@ int Renegade_First_Free_Manual_Save_Slot()
 
 bool Renegade_Delete_User_Save(const char *logical_path)
 {
-	// A confirmation can arrive after the bounded pause-menu wait expired.
-	if (Renegade_File_Factory_Is_Pending_Save_Slot(logical_path)) return false;
+	// The resolver strips trailing separators. Reject directory spellings
+	// before the writer checks the last component of the raw filename.
+	if (!logical_path || !*logical_path) return false;
+	const char last = logical_path[strlen(logical_path) - 1];
+	if (last == '/' || last == '\\' ||
+		Renegade_File_Factory_Is_Pending_Save_Slot(logical_path)) return false;
 	const RenegadeResolvedPath resolved = Renegade_Resolve_Path(Roots,
 		logical_path, RENEGADE_PATH_READ);
 	if (!resolved.success || !resolved.writable_namespace || !resolved.existing_case_matched ||

@@ -82,7 +82,8 @@ Neither menu appends a trailing separator to a filename. A direct
 host call using `data/save/A.SAV/` did expose a remaining edge case.
 The writer saw an empty basename before the resolver stripped the
 trailing slash. The test lost both the previous file and the pending
-write. Reject directory spellings before checking the slot.
+write. [Dev452](DEV452_SAVE_VALIDATION.md) rejects directory spellings
+before checking the slot.
 
 ## Build and release limits
 

@@ -2,7 +2,11 @@
 
 ## December 28, 2026
 
-Dev451 is the latest internal player build. It protects occupied
+Dev452 is the latest internal player build. [All 12 host maps](DEV452_SAVE_VALIDATION.md)
+recovered interrupted saves with pending script events.
+PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02.
+
+Dev451 protects occupied
 [save slots](DEV451_SAVE_MENU.md). PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives.
 The [M03 tests](campaign/M03_READINESS.md) reached goal 20 twice
 from a late M02 save. A continuous campaign remains open.

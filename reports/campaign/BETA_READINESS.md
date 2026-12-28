@@ -12,8 +12,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev452](../DEV452_SAVE_VALIDATION.md) passed combined save interruption and script event checks on all 12 host maps. PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 save menu](../DEV451_SAVE_MENU.md) passed delayed-writer and read-error tests on the host. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
-| [M02 on dev450](M02_READINESS.md) restored control after the scientist sequence on PSTV. Both 16 and 33 ms host continuations reached [M03 goal 20](M03_READINESS.md). | Both attempts ended with player death. Check the original inventory conversion on hardware and retail. Repeat the full campaign from a fresh profile. |
+| [M02 on dev450](M02_READINESS.md) restored control after the scientist sequence on PSTV. Both 16 and 33 ms host continuations reached [M03 goal 20](M03_READINESS.md). | Both attempts ended with player death. Repeat the full campaign from a fresh profile. |
 | [Dev450 recovery](../DEV450_SAVE_RECOVERY.md) restored all 12 early campaign saves in fresh host processes and preserved each original hash and partial file. PSTV restored and loaded a missing M03 slot. | Verify interrupted writes on handheld, including storage exhaustion and the visible outcome. |
 | [Dev450 assisted host campaign](CLAUDE_INTEGRATION_REVIEW.md) completed 12 missions, 11 handoffs and 12 saved ranks with no retries. | The pilot restored 49,035 points and skipped the finale movie. Two [fresh unassisted profiles](M01_READINESS.md) stopped in M02 and an uneven one stopped in M01. |
 | [Dev449 PSTV](M03_READINESS.md) restored pending 1000 and 1001 together on a cold launch and preserved them in the next quicksave. | Verify later script callbacks, presentation and the rest of M03 in ordinary play. |

@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev452 · internal](reports/DEV452_SAVE_VALIDATION.md) | PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. All 12 host maps recovered interrupted saves with script events pending. |
 | [Dev451 · internal](reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. The host also verified protection against deleting a pending quicksave. |
 | [Dev450 · M02](reports/campaign/M02_READINESS.md) | PSTV returned control after the scientist sequence. The native save confirmed 201 completed and 205 pending. |
 | [Dev450 · internal](reports/DEV450_SAVE_RECOVERY.md) | PSTV restored a missing M03 save at startup and loaded it through the original menu. All 12 campaign maps passed an interrupted-save test on the host. |

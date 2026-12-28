@@ -184,6 +184,9 @@ int main()
 	CHECK(notices == 5 && prompts == 1);
 	CHECK(!Renegade_Delete_User_Save("data\\save\\A.SAV"));
 	CHECK(!Renegade_Delete_User_Save("a.sav"));
+	CHECK(!Renegade_Delete_User_Save("data/save/A.SAV/"));
+	CHECK(!Renegade_Delete_User_Save("save\\a.sav\\"));
+	CHECK(!Renegade_Delete_User_Save("data//save///A.SAV"));
 	CHECK(Is_Whole(A, 'p', SIZE) && Exists("user/save/a.sav.pending"));
 	CHECK(Renegade_Delete_User_Save(B) && !Exists("user/save/b.sav"));
 	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
@@ -193,6 +196,8 @@ int main()
 	Select("a.sav");
 	CHECK(notices == 5 && inspected == 2 && accepted == 2);
 	RequestChange(A);
+	CHECK(!Renegade_Delete_User_Save(nullptr) && !Renegade_Delete_User_Save(""));
+	CHECK(!Renegade_Delete_User_Save("a.sav/") && Is_Whole(A, 's', SIZE));
 	CHECK(prompts == 2 && Renegade_Delete_User_Save(A) && !Exists("user/save/a.sav"));
 	CHECK(Save(A, 'h', SIZE, false) && Is_Whole(A, 'h', SIZE));
 

@@ -98,6 +98,36 @@ Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
 
+## Dev452 save and objective verification
+
+The inventory at `2cee244f` retained all 891 paths. Of these, 819
+matched the archive, including 594 of 648 code, build and tool files
+and nine of 13 default routes. Dev452 changes no default route.
+
+The [M03 checker](../../tools/check_m03_village.py) verifies the
+objective table and saved script variables independently of the
+pilot's last sampled objective. It rejected mismatched counters,
+duplicate controllers and data that merely contained the controller
+name. Five later host saves matched. At 16 and 33 ms, normal host
+loads of the post-1002 checkpoint reached 1100001 and passed a
+360-frame reload. At 50 ms the player died before the marker.
+
+The [PSTV resave](M03_READINESS.md) agreed on all three objectives and
+four script fields. The saved inventory differed from its source on
+one of 21 values. The host debugger had shown the same change after
+load. The optional inventory comparison reports the difference and
+returns a failure. No expected value was changed to make it pass.
+
+From the native file, the pilot reached the next marker at all three
+steps. Each new checkpoint passed a 360-frame cold reload. The three
+idle runs also restored their state, then lost the player before 600
+frames. Neither test proves a full mission from spawn.
+
+The [combined recovery test](../DEV452_SAVE_VALIDATION.md) interrupted
+replacement while script events and a monitored sound were pending.
+All 12 host maps passed. This extends recovery coverage and leaves
+the full campaign, hardware performance and presentation gates open.
+
 ## Dev451 review of assisted and unassisted progress
 
 The second import check reproduced all 648 code, tool and build matches.

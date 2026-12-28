@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev452 · December 28, 2026
+
+The [M03 comparison](campaign/M03_READINESS.md) still differs on one
+inventory value. Check that conversion on retail and handheld.
+Confirm which callback completed 1002 and check the entire level
+without assistance. Physical storage failure, handheld control and
+player-visible feedback remain open.
+
 ## Dev451 · December 28, 2026
 
 The [menu tests](DEV451_SAVE_MENU.md) cover simulated directory errors
@@ -8,7 +16,7 @@ slow media, physical storage failure and recovery on handheld.
 
 The [M03 comparison](campaign/M03_READINESS.md) after 1002 still
 fails on one inventory field. The original loader has the same
-conversion. Check retail and hardware behavior before changing it.
+conversion. Dev452 reproduced the difference on PSTV. Check retail.
 Both runs from the scientist save ended at goal 20. The complete
 fresh campaign, visuals, audio and lifecycle remain open.
 

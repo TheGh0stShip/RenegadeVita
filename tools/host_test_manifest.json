@@ -4,9 +4,9 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 429,
+  "modules": 430,
   "lanes": {
-   "pure": 193,
+   "pure": 194,
    "retail": 9,
    "artifact": 8,
    "compiled": 74,
@@ -17,7 +17,7 @@
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 423
+   "unittest": 424
   },
   "tags": {
    "compiles-host-c++": 219,
@@ -31,7 +31,7 @@
    "needs-upstream": 64,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 193,
+   "pure-python": 194,
    "runs-build-script": 2,
    "sanitizer": 145,
    "sanitizer-optional": 13,
@@ -1888,6 +1888,16 @@
     "compiler: c++",
     "-fsanitize always on"
    ]
+  },
+  "tools/test_m03_village.py": {
+   "module": "tools.test_m03_village",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
   },
   "tools/test_m04_conversation_gate_preempt.py": {
    "module": "tools.test_m04_conversation_gate_preempt",

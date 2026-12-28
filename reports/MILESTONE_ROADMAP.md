@@ -8,8 +8,9 @@ fresh campaign. Five of eight dev450 attempts ended at zero health
 before 400269. A separate host trace confirmed 400270 at all three
 cadences. PSTV finished the scientist sequence from a checkpoint.
 Two continuations on the host completed secondary 1002 and stopped
-at [M03 goal 20](campaign/M03_READINESS.md). Compare the post-1002
-inventory with retail and a hardware reload. Repeat the complete
+at [M03 goal 20](campaign/M03_READINESS.md). Check the post-1002
+inventory against retail using the [dev452 evidence](DEV452_SAVE_VALIDATION.md).
+Verify which callback reported the objective. Repeat the complete
 scene and mission transition with normal controls on one player build.
 Extend [save recovery](DEV450_SAVE_RECOVERY.md) to the handheld.
 Check [quicksave feedback](DEV447_QUICKSAVE_ROTATION.md), multi-finger

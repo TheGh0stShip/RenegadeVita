@@ -10,10 +10,11 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev451 protects active quicksaves from deletion and checks for occupied names before choosing Empty Slot. Fresh unassisted host campaigns still stop in M01 or M02. Separate runs from a late checkpoint reached [M03 goal 20](../reports/campaign/M03_READINESS.md). See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev452 passed interrupted-save tests with pending script events on all 12 campaign maps. Fresh unassisted host campaigns still stop in M01 or M02. Separate runs from a late checkpoint reached [M03 goal 20](../reports/campaign/M03_READINESS.md). See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev452 · internal](../reports/DEV452_SAVE_VALIDATION.md) | PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 · internal](../reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [Dev450 · M02](../reports/campaign/M02_READINESS.md) | PSTV restored control after the scientist sequence and saved both keys, 201 complete and 205 pending. | Started from a host checkpoint. No visual or audible verification. |
 | [Dev450 · internal](../reports/DEV450_SAVE_RECOVERY.md) | PSTV restored a missing M03 save at startup and loaded it through the original menu. | Simulated file state. Power loss, full storage and handheld recovery remain open. |

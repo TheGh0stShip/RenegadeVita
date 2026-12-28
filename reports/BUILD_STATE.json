@@ -1,4 +1,189 @@
 {
+  "dev452_20261228": {
+    "candidate": "A3.5-dev452",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "import_matches": 890,
+      "import_code_build_and_tool_matches": 648,
+      "base_commit": "2cee244f674474b86fca9a76bb88df03ba455503",
+      "base_present": 891,
+      "base_matches": 819,
+      "base_code_build_and_tool_matches": 594,
+      "base_route_matches": 9,
+      "default_routes_changed": 0
+    },
+    "package": {
+      "vpk_sha256": "e3ddda3664bd6f49e0977cb296c11348a73ef56eb3471268a5c98119c1abb3ce",
+      "elf_sha256": "6b8a2e47219532e9375a89fab99335fd35beac0f32ae98c57db73fac66b96b6d",
+      "self_sha256": "84e3e308992f4100c9b28e3371b97f211381a904cd52b61599d1d6e08686cf6b",
+      "host_sha256": "1e6ec7300c5a300e9b72fc1ae5993ddc194cab9db23c71f5f3225ecf6eac6df6",
+      "vita3k": "Installed and matched. No launch.",
+      "development_checkpoints": false,
+      "demo": false,
+      "retail_assets": false,
+      "entries": 7,
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 829,
+      "ordered_patch_digest": "4ea1b398f30fef654559b83279abdeb493f3088f815c2927a140b64a3ea59680",
+      "factories": 1637,
+      "owner_initializers": 38,
+      "integrated_host_log_reused": "dev318",
+      "current_test_groups": [
+        583,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 286,
+      "storage": 12,
+      "finder": 22,
+      "pure_modules": 191,
+      "pure_cases": 1437,
+      "m02_m03_fixtures": 14,
+      "initial_pure_run": "tools.test_vita_opaque_sort read pscene.cpp during staging. All 13 in isolation and the full repeat passed after staging.",
+      "after_staging_before_inventory_tests": {
+        "focused": 284,
+        "fixture_cases": 12,
+        "pure_cases": 1435
+      }
+    },
+    "save_names": "Reject empty names and trailing directory separators before checking the pending writer. Exercise directory read and close failures and clean retry.",
+    "signals_and_interruption": {
+      "manifest_sha256": "8ccedc1285e841e578e2075138b1e17e0cf5925ebcee6cdcd4f9060e555d0c7c",
+      "maps": 12,
+      "checks_each": 14,
+      "frames_before": 600,
+      "frames_in_new_process": 600,
+      "listeners": 135,
+      "lost": 0,
+      "repeats": 20,
+      "excess": 0,
+      "hashes_verified": true,
+      "partial_untouched": true
+    },
+    "m03_host": {
+      "assisted": false,
+      "origin": "Dev451 village replay from the native beach save. Dev452 ordinary load after 1002.",
+      "pending_sha256": "97b91db89154b53d33ea7f0857c9c81933d811396cf5c4f4c5717e394be44322",
+      "completed_sha256": "dde1dd5aefcdbd3022d1a503fe53561cb3b61fc01d7e40bbf16c1e04c1d65951",
+      "original_strict_reload_passed": false,
+      "ordinary_continuation_pass_ms": [
+        16,
+        33
+      ],
+      "marker": 1100001,
+      "marker_elapsed_seconds": [
+        30.34,
+        36.93
+      ],
+      "subsequent_strict_reload_frames": 360,
+      "checkpoint_sha256": [
+        "f88a906f1d69a87fa2c9850af45da83a7f36f8e0149bc3551e815e0c27343e18",
+        "d559631fc7cec7eaa9e6ef23d388495ad9183aeac4c1d0d60fa6e9774455ee55"
+      ],
+      "ordinary_continuation_death_ms": [
+        50
+      ]
+    },
+    "archive_dev451_sha256": "56654c2bccd369a289bf68286b3f8e7a83058708de834d49238843b925f638e7",
+    "pstv_m03": {
+      "input_sha256": "dde1dd5aefcdbd3022d1a503fe53561cb3b61fc01d7e40bbf16c1e04c1d65951",
+      "log_sha256": "498c271c2b15b754019138dbea942630ad9716e3b588100daa308351e6be131b",
+      "receipt_sha256": "574f243bfdda3187e145e6de4f2d6421d847f874d7ed3017ad6f5653a789c185",
+      "manual_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "source_slot": 1,
+      "unchanged_source": true,
+      "new_slot": 2,
+      "bytes": 790070,
+      "total_us": 319582,
+      "open_write_us": 106087,
+      "flush_close_us": 165210,
+      "replace_us": 48285,
+      "control_frame": 0,
+      "creation_frames": 229,
+      "objective_status": {
+        "1000": "pending",
+        "1001": "accomplished",
+        "1002": "accomplished"
+      },
+      "controller_fields": {
+        "1": 2,
+        "2": 0,
+        "7": 1,
+        "12": 3
+      },
+      "player_instance_matched": true,
+      "selected_index": 1,
+      "inventory_match": false,
+      "inventory_checked": 21,
+      "changed": [
+        {
+          "row": 1,
+          "field": 18,
+          "source": 0,
+          "manual": 12
+        }
+      ],
+      "same_as_three_host_debugger_snapshots": true,
+      "cold_log_sha256": "72b1715b1d128fc6f4db50f55978084b437ec5713148c44120497ced2f41cd72",
+      "cold_receipt_sha256": "5eda10102c80ab45ecccd8894893f765f77ea9641dac61d5fce9e412b2f3d5f9",
+      "cold_control_frame": 0,
+      "cold_objective_count": 3,
+      "cold_eva_pending": 1000,
+      "cold_frames": 168,
+      "cold_save_writes": 0,
+      "both_clean": true,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3
+    },
+    "m03_native_host": {
+      "assisted": false,
+      "starting_save_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "step_ms": [
+        16,
+        33,
+        50
+      ],
+      "immediate_checkpoint": {
+        "state_matched": true,
+        "observers": 505,
+        "survival_passed": false,
+        "requested_frames": 600,
+        "first_dead_frame": [
+          480,
+          352,
+          206
+        ]
+      },
+      "moving": {
+        "marker": 1100001,
+        "elapsed_seconds": [
+          27.33,
+          30.92,
+          34.35
+        ],
+        "observers": [
+          451,
+          455,
+          452
+        ],
+        "subsequent_strict_reload_frames": 360,
+        "passed": 3,
+        "checkpoint_sha256": [
+          "1f5a5d339cacbd03a34c411ca6e77253074c09ab4e26234045de277a6013457f",
+          "7063b6ea0a47c878879d96224bf5e8ecc9015e35aec4cd3f35adb2ccd3effd30",
+          "9717880a2b69204697515705cfd7317a311cbbd9a00710784775dd2f0c419282"
+        ]
+      }
+    },
+    "open": [
+      "Exact inventory comparison across the original M03 pair, retail and handheld behavior, and the callback that completed 1002.",
+      "Full unassisted campaign on one build, handheld saves and storage faults, presentation, performance and lifecycle."
+    ]
+  },
   "dev451_20261228": {
     "candidate": "A3.5-dev451",
     "status": "Internal alpha. Public downloads unchanged.",

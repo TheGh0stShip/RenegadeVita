@@ -1,4 +1,12 @@
 {
+  "m00_host_followup_20261227": {
+    "regular_and_asan_ubsan": "PASS, static and two-cycle probes, 46 checks each",
+    "geometry_checksum": "2E5183CE",
+    "mesh_name_checksum": "E4403A07",
+    "static_and_two_cycle_restores": [1, 4],
+    "cause": "Dev286 and dev287 translucent deferral, plus gameplay shutdown framebuffer restore",
+    "hardware_visual_acceptance": false
+  },
   "dev435_20261227": {
     "candidate": "A3.5-dev435",
     "development_checkpoint": false,
@@ -15,8 +23,8 @@
     }
   },
   "dev434_20261227": {
-    "handheld": "Menu Quit and M02 reload, pause and resume passed. EVA exit unverified. Title stopped.",
-    "pstv": "M13 save to score to M01 gameplay, EVA exit and Quit passed. New autosave reload pending.",
+    "handheld": "Menu Quit and M02 reload, pause and resume passed. Retry loaded M02 but no EVA entry logged after three bridge Start taps. EVA exit unverified. Title stopped, saves and settings unchanged.",
+    "pstv": "M13 save to score to M01 gameplay, EVA exit and Quit passed. Fresh process reloaded M01 autosave, played 404 frames and exited cleanly. Both saves unchanged.",
     "candidate": "A3.5-dev434",
     "development_checkpoint": false,
     "public_release": false,

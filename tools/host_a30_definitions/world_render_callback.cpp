@@ -1,6 +1,7 @@
 #include "world_render_callback.h"
 
 #include "camera.h"
+#include "mesh.h"
 #include "matrix3d.h"
 #include "pscene.h"
 #include "ww3d.h"
@@ -8,7 +9,22 @@
 
 #include <stdio.h>
 
+extern "C" unsigned Renegade_A30_Host_Default_Render_Target_Reset_Count();
+
 namespace {
+
+// Both static-world harnesses submit one frame synchronously. Include the
+// name terminator so distinct sequences of adjacent names stay distinct.
+uint32_t mesh_names;
+
+void Observe_Mesh(const RenegadeVitaRenderer::HostMeshSubmission &submission)
+{
+	const char *name = submission.mesh->Get_Name();
+	if (!name) name = "";
+	do {
+		mesh_names = (mesh_names ^ static_cast<unsigned char>(*name)) * 16777619U;
+	} while (*name++);
+}
 
 void Render_Breadcrumb(const char *stage)
 {
@@ -69,7 +85,10 @@ bool A30_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 	WW3D::Sync(16U);
 
 	Render_Breadcrumb("before PhysicsScene::Pre_Render_Processing");
+	const unsigned before_projectors = Renegade_A30_Host_Default_Render_Target_Reset_Count();
 	scene.Pre_Render_Processing(*camera);
+	result->projector_restores =
+		Renegade_A30_Host_Default_Render_Target_Reset_Count() - before_projectors;
 	result->pre_render_completed = true;
 	Render_Breadcrumb("after PhysicsScene::Pre_Render_Processing");
 	Render_Breadcrumb("before WW3D::Begin_Render");
@@ -78,6 +97,8 @@ bool A30_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 		WW3D_ERROR_OK;
 	Render_Breadcrumb("after WW3D::Begin_Render");
 	if (result->begin_render_completed) {
+		mesh_names = 2166136261U;
+		RenegadeVitaRenderer::Set_Host_Mesh_Submission_Observer(Observe_Mesh);
 		Render_Breadcrumb("before WW3D::Render(PhysicsScene,Camera)");
 		result->scene_render_completed =
 			WW3D::Render(&scene, camera) == WW3D_ERROR_OK;
@@ -88,6 +109,8 @@ bool A30_Render_Loaded_World(void *context, PhysicsSceneClass &scene,
 		result->end_render_completed =
 			WW3D::End_Render(false) == WW3D_ERROR_OK;
 		Render_Breadcrumb("after WW3D::End_Render");
+		RenegadeVitaRenderer::Set_Host_Mesh_Submission_Observer(NULL);
+		result->mesh_name_checksum = mesh_names;
 	}
 	Render_Breadcrumb("before PhysicsScene::Post_Render_Processing");
 	scene.Post_Render_Processing();

@@ -59,6 +59,14 @@ int main(int argc, char **argv)
 
 	const RenegadePathRoots roots = { argv[1], argv[2], argv[3], argv[4] };
 	A30HostWorldRenderResult render = {};
+	bool geometry_matches = true;
+	bool mesh_names_match = true;
+	const auto check_submission_order = [&]() {
+		// Dev286/287 defer translucent movers and static surfaces. The
+		// campaign Beta review records the four controlled order variants.
+		geometry_matches &= render.geometry_checksum == 0x2E5183CEU;
+		mesh_names_match &= render.mesh_name_checksum == 0xE4403A07U;
+	};
 	const A30WorldRuntimeOptions options = {
 		&A30_Render_Loaded_World,
 		&render,
@@ -70,6 +78,7 @@ int main(int argc, char **argv)
 	/* Match original Commando ordering: a silent but valid WWAudio owner exists
 	** before the static M00 stream can dispatch StaticAudioSaveLoadClass. */
 	bool audio_lifecycle_passed = true;
+	bool target_lifecycle_passed = true;
 	A31AudioLifecycleTrace audio_trace = {};
 	for (unsigned cycle = 0U; cycle != 2U; ++cycle) {
 		audio_lifecycle_passed &= WWAudioClass::Get_Instance() == NULL;
@@ -78,6 +87,11 @@ int main(int argc, char **argv)
 			WWAudioClass audio(true);
 			A30WorldRuntimeResult cycle_result =
 				Run_A30_World_Runtime(roots, &options);
+			check_submission_order();
+			// Each cycle restores the default target during Apply_Projectors
+			// and again when WW3D releases the retained DX8 surface at shutdown.
+			target_lifecycle_passed &= render.projector_restores == 1U &&
+				Renegade_A30_Host_Default_Render_Target_Reset_Count() == (cycle + 1U) * 2U;
 			audio_trace = A31_Audio_Lifecycle_Get_Trace();
 			audio_lifecycle_passed &= cycle_result.passed &&
 				WWAudioClass::Get_Instance() == &audio &&
@@ -108,6 +122,7 @@ int main(int argc, char **argv)
 		WWAudioClass::Get_Instance() == NULL ? "true" : "false");
 #else
 	result = Run_A30_World_Runtime(roots, &options);
+	check_submission_order();
 #endif
 	const A30WorldRuntimeFingerprint &world = result.world;
 	const unsigned unsupported_gpu_calls =
@@ -127,8 +142,10 @@ int main(int argc, char **argv)
 		"original M00 submitted-vertex count");
 	Check(result, render.triangle_submissions == 16939U,
 		"original M00 submitted-triangle count");
-	Check(result, render.geometry_checksum == 0x34FFAD42U,
+	Check(result, geometry_matches,
 		"original M00 submitted-geometry checksum");
+	Check(result, mesh_names_match,
+		"M00 mesh submission name order");
 	Check(result,
 		render.indexed_submissions == 0U &&
 		render.indexed_vertex_references == 0U &&
@@ -140,13 +157,10 @@ int main(int argc, char **argv)
 		render.unsupported_submissions == 0U,
 		"original M00 accepted-submission fingerprint");
 #if defined(RENEGADE_VITA_A31)
-	/* The A3.1 lifecycle regression intentionally loads/tears down M00 twice
-	** in one process. Each original projector pass restores the default target
-	** exactly once, so this cumulative host-only counter must be two. */
-	Check(result, default_render_target_resets == 2U,
-		"two-cycle original projector default-target restore count");
+	Check(result, target_lifecycle_passed && default_render_target_resets == 4U,
+		"two-cycle projector and shutdown default-target restores");
 #else
-	Check(result, default_render_target_resets == 1U,
+	Check(result, render.projector_restores == 1U && default_render_target_resets == 1U,
 		"original projector pass default-target restore count");
 #endif
 	Check(result, unsupported_gpu_calls == 0U,
@@ -281,6 +295,8 @@ int main(int argc, char **argv)
 	Print_U32("render.triangle_submissions", render.triangle_submissions);
 	printf("world.render.geometry_checksum=%08X\n",
 		static_cast<unsigned>(render.geometry_checksum));
+	printf("world.render.mesh_name_checksum=%08X\n",
+		static_cast<unsigned>(render.mesh_name_checksum));
 	Print_U32("render.indexed_submissions", render.indexed_submissions);
 	Print_U32("render.indexed_vertex_references",
 		render.indexed_vertex_references);

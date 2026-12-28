@@ -1,5 +1,17 @@
 # M02 readiness (source, retail data and assisted host evidence)
 
+## December 27 · fresh-process recheck
+
+The current host repeated the sniper checkpoint and cold handoff below.
+Both processes used the same save, SHA-256
+`88756adea48b196391c2be586de868a6692e16c0b44425a020f59d54b2ff5348`.
+The saved zoom was 0.391. Camera release restored 0.375 and cleared
+sniper and freeze state. The rooftop marker fired at frame 2225.
+The original end-game path selected M03 and carried 20 bytes of campaign
+state. The second map ran 600 frames with full health, full shield and
+four matching inventory entries. See [Beta readiness](BETA_READINESS.md)
+for the binary identity and the separate handheld test.
+
 ## Dev366 · 2026-12-20 · Area clearance across reloads
 
 In the 16 ms baseline, saving immediately on entering the clearance

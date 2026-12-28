@@ -31,25 +31,59 @@ All three saves and nine configuration files were unchanged. The frame
 3000 audio sample reported one starvation event and zero output failures.
 The separate main-menu Quit passed. Visual and audio quality remain open.
 
+A second M02 reload took 26,008 ms. The bridge acknowledged three Start
+taps, but the game log showed no corresponding EVA entry. The retry ended
+with a title-only stop and unchanged saves and settings. This leaves both
+input delivery and the in-game exit sequence to verify on handheld.
+
 PSTV restored an existing late M13 save through the same menu. The game
 reported success at frame 748. After the score screen and a skipped movie,
 the original campaign manager carried 20 bytes of state into M01. Gameplay
 ran for 244 frames before EVA exit and Quit. The original save was unchanged.
-The new M01 autosave parsed successfully. A fresh launch still needs to
-reload that autosave. This covers the end of a saved mission only.
+A fresh PSTV process then loaded the new M01 autosave through Load Game.
+It restored the player and camera, ran 404 frames and returned through
+EVA to the main menu and Quit. Both saves and the executable matched their
+pre-launch hashes. This short route does not establish sustained performance
+or full mission completion.
 
 The rebuilt desktop probe repeated the frame-600 test below for all 12
 missions. All save and log hashes matched the new manifest. The host
 binary SHA-256 was
 `3a29dbbc33316251acff2bb26b032cee76f21a5a117511a1e7368d16f6b86a7b`.
 
-The static M00 host probe now links with ASan/UBSan. The regular and
-instrumented probes both failed the submitted-geometry checksum. Both
-reported `2E5183CE` against the retained `34FFAD42`. All other recorded
-world fields matched, including 652 meshes, 30,603 vertices and 16,939
-triangles. The checksum mixes vertex and triangle counts in submission
-order. Compare the submission sequences before changing the expected value.
-The dev318 validation log used for packaging predates this result.
+The same host binary repeated the [M02 scientist checkpoint](M02_READINESS.md)
+in a separate process and retained the camera return zoom of 0.375.
+M02 completed and M03 ran 600 frames with health, shield and all four
+inventory entries restored. The route assists zone entry, terminal
+damage and movie completion. Ordinary handheld traversal is still open.
+
+### M00 host submission order
+
+The dev318 log reused for packaging contains a historical draw order.
+Four isolated builds of the same static M00 camera traced each mesh name
+and its vertex and submitted triangle counts. Every sorted trace matched
+byte for byte, including duplicate names. All four submitted 652 meshes,
+30,603 vertices and 16,939 triangles. The checksums below preserve order.
+
+| Draw translucent movers late | Draw static alpha surfaces late | Geometry | Mesh names |
+| --- | --- | --- | --- |
+| No | No | `34FFAD42` | `74CFFA6B` |
+| Yes | No | `562FA982` | `7B143C33` |
+| No | Yes | `79C80F0E` | `1BAE2A87` |
+| Yes | Yes | `2E5183CE` | `E4403A07` |
+
+Deferring water, glass and elevator parts explains the change. The
+[mover](../DEV286_CAMPAIGN_LOADING.md) and [static alpha](../DEV287_STATIC_ALPHA.md)
+fixes remain enabled. The host now checks both fingerprints on every
+cycle. Stack traces located one default-target restore in projector
+processing and another during WW3D shutdown in each gameplay-seed cycle.
+The static harness has only the projector restore.
+
+The static and two-cycle probes each passed 46 checks in regular and
+ASan/UBSan builds with leak detection disabled. The build accepts the
+old pair only for retained logs and rejects missing or mixed results.
+These checks cover CPU submissions and lifecycle. Visual acceptance
+still requires hardware captures.
 
 ### December 27 · save recovery and restart evidence
 

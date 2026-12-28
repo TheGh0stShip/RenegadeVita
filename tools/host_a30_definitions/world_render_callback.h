@@ -27,6 +27,8 @@ struct A30HostWorldRenderResult
 	uint32_t vertex_submissions;
 	uint32_t triangle_submissions;
 	uint32_t geometry_checksum;
+	uint32_t mesh_name_checksum;
+	uint32_t projector_restores;
 	uint32_t indexed_submissions;
 	uint32_t indexed_vertex_references;
 	uint32_t indexed_triangle_submissions;

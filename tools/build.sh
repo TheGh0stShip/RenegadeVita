@@ -252,7 +252,11 @@ require_host_line "direct_client.bandwidth_change=PASS"
 require_host_line "direct_client.repeated_accept_refuse_cleanup=PASS"
 require_host_line "A3 renderer process lifecycle: 13 checks, 0 failures; native=1 sessions=2 shutdowns=2"
 require_host_line "A3.2 texture upload contract: PASS (4 checks, 0 failures)"
-require_host_line "runtime.checks=45"
+rv_m00_log_flags=()
+if [[ -n "${RENEGADE_REUSE_HOST_VALIDATION_LOG:-}" ]]; then
+	rv_m00_log_flags+=(--retained)
+fi
+python3 "$rv_root/tools/check_m00_host_log.py" "${rv_m00_log_flags[@]}" "$rv_host_output"
 require_host_line "runtime.failures=0"
 require_host_line "audio.initial_singleton_null=true"
 require_host_line "audio.static_load_entries=1"
@@ -269,7 +273,6 @@ require_host_line "world.render.frame_path_completed=true"
 require_host_line "world.render.mesh_submissions=652"
 require_host_line "world.render.vertex_submissions=30603"
 require_host_line "world.render.triangle_submissions=16939"
-require_host_line "world.render.geometry_checksum=34FFAD42"
 require_host_line "world.render.unsupported_submissions=0"
 require_host_line "A3.0 original M00 world runtime: PASS"
 echo "Host semantic fingerprints: PASS"

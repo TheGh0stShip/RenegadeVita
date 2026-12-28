@@ -4,8 +4,9 @@
 
 The direct-client purchase diagnostic now requires development checkpoints.
 A rejected save after the score screen requests the same notice as a
-rejection in the main menu. The static M00 host probe links again, but its
-geometry checksum differs from the retained baseline. See the
+rejection in the main menu. The M00 host checks now account for the
+translucent draw order and shutdown framebuffer restore. Both regular and
+sanitized probes passed. See the
 [Beta review](campaign/BETA_READINESS.md) for both host runs and the
 dev434 handheld M02 and PSTV M13 to M01 save checks.
 

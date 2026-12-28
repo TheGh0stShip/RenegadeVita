@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## M00 host validation and M01 recovery · December 27, 2026
+
+The [four-way M00 comparison](campaign/BETA_READINESS.md#m00-host-submission-order)
+reproduced the historical checksum by disabling both translucent deferrals
+in isolated host experiments. Both current probes passed 46 checks each
+in regular and ASan/UBSan builds. Twenty-six focused tests passed.
+Dev434 on PSTV restored the new M01 autosave in a fresh process, ran
+404 frames, returned through EVA and quit with both saves unchanged.
+The handheld M02 retry showed no EVA entry after three remote Start taps.
+The assisted host M02 scientist checkpoint passed through 600 M03 frames.
+No player binary changed during these checks.
+
 ## Dev435 and dev434 device checks · December 27, 2026
 
 Dev435 passed 711 ARM steps, 18 manifest checks and Vita3K installation

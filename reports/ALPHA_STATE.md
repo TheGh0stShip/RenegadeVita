@@ -4,7 +4,11 @@
 
 Dev419 remains the main download and [dev433](../docs/releases/A3.5-dev433.md)
 the prerelease. Internal dev434 restored an M02 save on handheld and a
-late M13 save on PSTV. Both devices passed a separate menu Quit check.
+late M13 save on PSTV. PSTV continued into M01 and restored its new
+autosave on a fresh launch. Both devices passed a separate menu Quit check.
+Dev435 remains installed in Vita3K without launch. The M00 host submission
+order discrepancy is resolved. Next verify the M02 scientists through
+the M03 handoff on a player build.
 See [Beta readiness](campaign/BETA_READINESS.md) for the scope of those
 checks and the remaining M08 restart and campaign work.
 

@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Adversarial review · December 28, 2026
+
+[████] 4/4 review checks complete. No release gates closed.
+
+The [adversarial review](DEV480_ADVERSARIAL_REVIEW.md) traced the port's
+save changes, reproduced two host-only gaps, rechecked PSTV evidence and
+set aside the dev481 draft. All 13 retained save tests passed. All 4,800
+M02 dam samples exceeded 33.33 ms. Dev478 remains the internal player
+build. Next, check the M02 scientist sequence, return of control and
+transition to M03 in normal play.
+
 ## Dev480 · December 28, 2026
 
 [████] 4/4 camera normal checks complete.
@@ -16,8 +27,8 @@ Check the remaining CPU costs and moving-camera frame times.
 [████] 4/4 mesh colour checks complete.
 
 [Dev479](DEV479_BATCH_COLORS.md) passed the host, ARM package, Vita3K
-install and paired PSTV checks. The default averaged 23.87 FPS and the
-trial 23.69 FPS. All 960 frames missed the 30 FPS budget. Keep the
+install and paired PSTV checks. Timed work averaged 41.90 ms with the
+default and 42.21 ms in the trial. All 960 frames missed 33.33 ms. Keep the
 default and address repeated normal transforms in the fallback path.
 The PSTV is idle on dev478. Handheld and beta remain open.
 
@@ -47,7 +58,7 @@ profile deletion next. Handheld verification and beta remain open.
 [████] 4/4 indexed rendering checks complete.
 
 [Dev476](DEV476_INDEXED_RENDER.md) passed the host comparison, ARM packaging,
-Vita3K installation and two 480-frame PSTV trials. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+Vita3K installation and two 480-frame PSTV trials. At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches.
 Keep the change opt-in. All 960 frames missed 30 FPS. The test ended on dev475.
 Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
 
@@ -66,7 +77,7 @@ on hardware. M02 still misses the 30 FPS budget.
 [████] 4/4 comparison checks complete.
 
 [Dev474](DEV474_WEATHER_RENDER.md) passed host, package and Vita3K installation checks.
-At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
 PSTV returned to dev473.
 Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
 

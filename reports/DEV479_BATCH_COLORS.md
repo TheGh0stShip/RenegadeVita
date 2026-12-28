@@ -1,7 +1,7 @@
 # M02 mesh colour and draw costs
 
-**Keep the normal cache.** On PSTV, the trial saved 0.013 ms per
-frame in mixed batches while total FPS went from 23.867 to 23.693.
+**Keep the default colour cache.** On PSTV, the trial saved 0.013 ms per
+frame in mixed batches. Mean timed work rose from 41.90 to 42.21 ms.
 960 of 960 frames exceeded 33.33 ms. One pair of runs cannot
 establish a small regression. Neither setting reached 30 FPS.
 
@@ -58,10 +58,14 @@ column uses only the last three 120-frame windows. The first GPU
 reports included 2,202 and 2,369 samples respectively, including
 time before gameplay. They cannot represent the first 120 frames.
 
-| Mask | FPS | Median | p95 | p99 | Worst | Simulation | Render | GPU busy |
+The mean and percentiles cover 480 timed spans. The 479 intervals
+between successive frame ends averaged 42.333 and 42.643 ms. Neither
+timer measures display presentation. See the [timing review](DEV480_ADVERSARIAL_REVIEW.md).
+
+| Mask | Mean | Median | p95 | p99 | Worst | Simulation | Render | GPU busy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 07 | 23.867 | 41.916 | 45.580 | 49.272 | 53.715 | 14.905 | 26.990 | 9.679 |
-| 87 | 23.693 | 41.9815 | 46.396 | 48.520 | 55.520 | 15.015 | 27.189 | 9.677 |
+| 07 | 41.898 | 41.916 | 45.580 | 49.272 | 53.715 | 14.905 | 26.990 | 9.679 |
+| 87 | 42.207 | 41.9815 | 46.396 | 48.520 | 55.520 | 15.015 | 27.189 | 9.677 |
 
 ### Where the immediate mesh pass spends time
 

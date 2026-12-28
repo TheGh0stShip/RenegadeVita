@@ -48,9 +48,10 @@ data. Leak detection was off during the focused sanitizer run.
 
 ## Paired PSTV
 
-The game wrote a disposable list with two rows. The second row selected
-a custom file that was deliberately absent. The startup log confirmed
-the fallback at index 1. The test left the Controls menu alone.
+The test installed a disposable two-row list before launch. The second
+row selected a deliberately absent custom file. The game read the list
+and logged the fallback at index 1. The test left the Controls menu
+alone, recorded zero home-screen control writes and restored the list.
 
 Load Game opened the same M02 dam save as dev476 through slot 02. The
 player had control, 100 health and 18 objectives. One 700 ms forward

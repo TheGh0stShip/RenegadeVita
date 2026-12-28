@@ -10,7 +10,7 @@
 
 ## M02 weather · December 28, 2026
 
-[Dev474](DEV474_WEATHER_RENDER.md) covered a fixed view on PSTV. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+[Dev474](DEV474_WEATHER_RENDER.md) covered a fixed view on PSTV. At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
 [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 
 ## Quicksave order and loading · December 28, 2026
@@ -25,8 +25,11 @@ repeat on handheld. Later corruption and card removal remain risks.
 
 ## Interrupted saves and M02 frame time · December 28, 2026
 
-[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects ambiguous recovery pairs. A backup with a
-different filename case can still require manual recovery. Check
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects recovery pairs in the menus.
+On a case-sensitive host, mixed-case backup names can bypass the writer's
+protection. A simulated timeout also exposed stale messages after restart.
+See the [adversarial review](DEV480_ADVERSARIAL_REVIEW.md) for the controls
+and limits of both reproductions. Check
 the warning on both displays, retry on a full card and verify a
 normal save to another slot. The M02 dam still needs a sustained
 frame-time improvement after the [matched comparison](DEV470_SKIN_COLORS.md).

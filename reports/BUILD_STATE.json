@@ -1,4 +1,38 @@
 {
+  "dev480_adversarial_review_20261228": {
+    "source": "f9c967ee197f39348c16b00cd21e88f4ac58b0d4",
+    "report": "reports/DEV480_ADVERSARIAL_REVIEW.md",
+    "decision": "Remain in alpha. No new candidate. Dev478 is the internal player binary. Dev480 camera transforms already compile into player and diagnostic objects.",
+    "retained_host_save_tests_passed": 13,
+    "adversarial_host_checks": {
+      "slots": [
+        "quicksaveA",
+        "quicksaveB",
+        "autosave"
+      ],
+      "normal_backup_primaries_preserved": 3,
+      "mixed_case_backup_primaries_replaced": 3,
+      "simulated_restart_cases": 8,
+      "correct_next_slot": 8,
+      "stale_message_acceptances": 6,
+      "device_reproduction": false
+    },
+    "pstv_timing_review": {
+      "builds": [
+        470,
+        474,
+        476,
+        479,
+        480
+      ],
+      "runs": 10,
+      "frames": 4800,
+      "over_33_33_ms": 4800,
+      "legacy_fps_field": "In these dam comparisons fps means 1000000 / mean(frame_us). It excludes between-frame work and cannot measure displayed FPS.",
+      "timing_source": "Mean timed span for 480 frames and mean of 479 intervals between consecutive frame ends per run."
+    },
+    "next": "Check the M02 scientist sequence, return of control and transition to M03 in normal play. Keep mission assistance unchanged."
+  },
   "dev480_camera_normals_20261228": {
     "status": "Diagnostic build. Retain the local fallback reduction in development. No whole-frame win. PSTV restored to dev478.",
     "host": {

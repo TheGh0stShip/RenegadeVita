@@ -2,11 +2,11 @@
 
 ## Dev480 · Reflections
 
-[Camera normals](../DEV480_CAMERA_NORMALS.md) now reuse the two transforms within each mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. All 960 frames missed the 30 FPS budget.
+[Camera normals](../DEV480_CAMERA_NORMALS.md) now reuse the two transforms within each mesh pass. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. All 960 frames missed the 30 FPS budget.
 
 ## Dev479 · Mesh colour work
 
-[Both timed runs](../DEV479_BATCH_COLORS.md) used the same dam save and camera. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
+[Both timed runs](../DEV479_BATCH_COLORS.md) used the same dam save and camera. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it.
 The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms. The camera turned after the timing interval, with the player still.
 
 ## Dev478 · Secondary-only movement
@@ -20,7 +20,7 @@ The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fa
 ## Dev476 · Triangle submission at the dam
 
 [Dev476](../DEV476_INDEXED_RENDER.md) compared 480 stationary frames per setting on PSTV.
-At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. Keep the change opt-in. All 960 frames missed 30 FPS.
+At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches. Keep the change opt-in. All 960 frames missed 30 FPS.
 The same save and camera isolated the draw comparison. Moving views,
 handheld timing and a normal playthrough remain open.
 
@@ -46,7 +46,7 @@ vertices on those models.
 ## Dev474 · Snow at the dam
 
 [Dev474](../DEV474_WEATHER_RENDER.md) compared four 120-frame windows for each draw path.
-At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
 The scalar colour comparison cost another 1.31 ms per frame in
 the immediate mesh path. Retain the current vector calculation.
 [Dev476](../DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.

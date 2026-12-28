@@ -3,6 +3,10 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Prioritize unassisted M02 play through the scientist sequence, return
+of control and handoff to M03. The [adversarial review](DEV480_ADVERSARIAL_REVIEW.md)
+distinguishes confirmed player behaviour from synthetic save cases.
+The device checks below remain outstanding.
 Check [missing profile recovery](DEV477_CONTROL_RECOVERY.md) and
 [secondary-only movement](DEV478_PROFILE_DELETION.md) on handheld.
 On both devices verify the selected row and edit field before and after
@@ -16,7 +20,7 @@ no rendering gain from the experimental character colour path.
 [Dev474](DEV474_WEATHER_RENDER.md) measured the two weather draw paths with the same dam save.
 [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 [Dev479](DEV479_BATCH_COLORS.md) isolated 3.498 ms per frame in fallback drawing.
-[Dev480](DEV480_CAMERA_NORMALS.md) reduced it to 3.341 ms. Test the remaining texture matrix selector calls separately.
+[Dev480](DEV480_CAMERA_NORMALS.md) reduced it to 3.341 ms. Use a matching dev480 baseline for any texture selector comparison.
 Check total CPU time and frame percentiles with moving views and on handheld.
 Test interrupted saves with a full card and readable backups.
 Check [manual overwrites](DEV468_MANUAL_QUICKSAVE.md) in both slots

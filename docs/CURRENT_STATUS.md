@@ -10,19 +10,19 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev480](../reports/DEV480_CAMERA_NORMALS.md) reuses two transforms when drawing reflections. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. This checkpoint has no release recommendation.
+[Dev480](../reports/DEV480_CAMERA_NORMALS.md) reuses two transforms when drawing reflections. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. This checkpoint has no release recommendation.
 
-[Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Both missed 30 FPS in every measured frame.
+[Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Both missed 30 FPS in every measured frame.
 
 [Dev478](../reports/DEV478_PROFILE_DELETION.md) is the current internal alpha. A failed deletion preserved the profile in the original host dialog. PSTV loaded the surviving profile and moved in M02 with only a secondary forward binding. The Delete dialog itself still needs hardware checks.
 
 [Dev477](../reports/DEV477_CONTROL_RECOVERY.md) restored default controls on PSTV when the selected profile was missing. The player moved and stopped in M02 and Quit preserved the profile list. The [Controls guide](CONTROLS.md#saved-controls) explains how to recover the bindings.
 
-[Dev476](../reports/DEV476_INDEXED_RENDER.md) compared two ways to draw triangles on PSTV. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+[Dev476](../reports/DEV476_INDEXED_RENDER.md) compared two ways to draw triangles on PSTV. At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches.
 
 [Dev473](../reports/DEV473_SAVE_ORDER.md) protects a manual overwrite when a slow quicksave finishes while Save Game is open.
 
-[Dev474](../reports/DEV474_WEATHER_RENDER.md) is a separate renderer comparison. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+[Dev474](../reports/DEV474_WEATHER_RENDER.md) is a separate renderer comparison. At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
 
 [Dev472](../reports/DEV472_LOAD_GAME.md) also checks the saved mission before leaving the current game. On PSTV, after a death in M03, Load Game rejected two unusable saves and then loaded M02 with all 18 objectives.
 

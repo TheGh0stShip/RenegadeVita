@@ -64,10 +64,10 @@ The median and nearest-rank percentiles use the 480 individual frame
 records in each trial. Stage times are means. The camera and player
 positions stayed fixed. Captures came after the timed windows.
 
-| Mode | FPS | Median | p95 | p99 | Worst | Simulation | Render | Immediate | µs/pass |
+| Mode | Mean timed work (ms) | Median | p95 | p99 | Worst | Simulation | Render | Immediate | µs/pass |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Original | 24.396 | 40.965 | 45.022 | 49.541 | 61.787 | 14.815 | 26.172 | 7.358 | 136.53 |
-| Opt-in | 24.927 | 39.718 | 44.002 | 46.869 | 54.854 | 13.924 | 26.191 | 7.375 | 133.18 |
+| Original | 40.990 | 40.965 | 45.022 | 49.541 | 61.787 | 14.815 | 26.172 | 7.358 | 136.53 |
+| Opt-in | 40.118 | 39.718 | 44.002 | 46.869 | 54.854 | 13.924 | 26.191 | 7.375 | 133.18 |
 
 The original path processed 25,869 immediate passes and the opt-in
 path processed 26,581. Their parent mesh submission times were
@@ -100,7 +100,7 @@ frames cannot establish visual equivalence for every pose or material.
 
 Keep the player default at 0x07. The 0x17 comparison showed no
 measurable reduction in total rendering time in this pair. Different
-mesh counts and simulation times rule out attributing the FPS change
+mesh counts and simulation times rule out attributing the timing difference
 to vertex colours. The additional path stays opt-in for a scene that
 exercises per-vertex alpha. Before reconsidering it, repeat the
 comparison in both orders and check character silhouettes during

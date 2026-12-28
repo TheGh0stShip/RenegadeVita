@@ -20,6 +20,8 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 ## How far can I play?
 
+The [latest engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection, performance at the M02 dam and what remains unverified in normal play.
+
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
 On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)** on dev265. Later tests sampled missions including M08 and M11. A full campaign run remains unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
@@ -27,12 +29,12 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 | Build | What we verified |
 | --- | --- |
 | [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. Dev478 remains the internal player build. |
-| [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Keep the player default. |
+| [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Keep the player default. |
 | [Dev478 · internal](reports/DEV478_PROFILE_DELETION.md) | The host preserved both profiles when Delete failed. PSTV loaded the surviving profile and moved in M02 using a secondary binding. |
 | [Dev477 · internal](reports/DEV477_CONTROL_RECOVERY.md) | With a missing custom profile, the player could still move and stop in M02 on PSTV. Quit preserved the profile list. |
-| [Dev476 · comparison](reports/DEV476_INDEXED_RENDER.md) | At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. |
+| [Dev476 · comparison](reports/DEV476_INDEXED_RENDER.md) | At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches. |
 | [Dev475 · internal](reports/DEV475_CONTROL_PROFILES.md) | Deleting an earlier control profile keeps the current one selected. Unchanged settings stayed intact through M02 and Quit on PSTV. |
-| [Dev474 · comparison](reports/DEV474_WEATHER_RENDER.md) | At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. The player default stays unchanged. |
+| [Dev474 · comparison](reports/DEV474_WEATHER_RENDER.md) | At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse. The player default stays unchanged. |
 | [Dev473 · internal](reports/DEV473_SAVE_ORDER.md) | A delayed quicksave can no longer direct the next quicksave back onto a newer manual overwrite. |
 | [Dev472 · internal](reports/DEV472_LOAD_GAME.md) | Load Game checks the saved mission and its level file before leaving the current game. If the check fails, choose another save or return to play. |
 | [Dev470 · test](reports/DEV470_SKIN_COLORS.md) | The M02 dam still ran below 30 FPS on PSTV. The experimental character renderer stays off by default. |

@@ -68,10 +68,10 @@ percentiles use individual frames. The stage columns give means.
 The weather update is part of simulation. Weather drawing is part
 of rendering.
 
-| Mask | FPS | Median | p95 | p99 | Worst | Simulation | Render | Weather update | Weather draw |
+| Mask | Mean timed work (ms) | Median | p95 | p99 | Worst | Simulation | Render | Weather update | Weather draw |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 07 | 24.23 | 41.369 | 45.224 | 49.495 | 54.288 | 14.721 | 26.548 | 3.667 | 3.224 |
-| 27 | 24.24 | 41.115 | 45.166 | 49.967 | 53.352 | 14.959 | 26.292 | 3.686 | 3.142 |
+| 07 | 41.273 | 41.369 | 45.224 | 49.495 | 54.288 | 14.721 | 26.548 | 3.667 | 3.224 |
+| 27 | 41.254 | 41.115 | 45.166 | 49.967 | 53.352 | 14.959 | 26.292 | 3.686 | 3.142 |
 
 | Mask | Weather draw by window (µs/frame) | Frames over 33.33 ms | Heap peak sampled (bytes) | VitaGL minimum free (bytes) |
 | --- | --- | ---: | ---: | ---: |
@@ -114,10 +114,10 @@ and call to Draw_Vertex_Arrays follow the same path. The session
 used the same save, position and capture transform. The measured
 workloads can still differ.
 
-| Mask | FPS | Median | p95 | p99 | Worst | Simulation | Render | Heap peak sampled (bytes) |
+| Mask | Mean timed work (ms) | Median | p95 | p99 | Worst | Simulation | Render | Heap peak sampled (bytes) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 07 | 24.23 | 41.369 | 45.224 | 49.495 | 54.288 | 14.721 | 26.548 | 131515480 |
-| 03 | 23.58 | 42.125 | 46.193 | 49.975 | 58.326 | 14.790 | 27.622 | 131705984 |
+| 07 | 41.273 | 41.369 | 45.224 | 49.495 | 54.288 | 14.721 | 26.548 | 131515480 |
+| 03 | 42.415 | 42.125 | 46.193 | 49.975 | 58.326 | 14.790 | 27.622 | 131705984 |
 
 | Mask | Mesh submit (ms/frame) | Immediate (ms/frame) | Passes | µs/pass | Array batches | Array vertices |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

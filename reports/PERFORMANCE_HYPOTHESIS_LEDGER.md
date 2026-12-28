@@ -2,12 +2,12 @@
 
 ## Camera-space normal preparation · December 28, 2026
 
-[Dev480](DEV480_CAMERA_NORMALS.md) reuses two inverse transposes within a mesh pass. Both settings drew 17,280 fallback batches. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it.
+[Dev480](DEV480_CAMERA_NORMALS.md) reuses two inverse transposes within a mesh pass. Both settings drew 17,280 fallback batches. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms.
 Retain the pass-local calculation in development. Defer promotion to a player build.
 
 ## Mixed mesh colours · December 28, 2026
 
-[Dev479](DEV479_BATCH_COLORS.md) · The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
+[Dev479](DEV479_BATCH_COLORS.md) · At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it.
 The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms.
 Check repeated world and view normal preparation in the fallback path.
 
@@ -80,7 +80,7 @@ It provides no end-to-end exit timing or evidence of faster rendering.
 ## M02 camera reuse · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) tested the snowfall hypothesis below on PSTV.
-At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
+At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
 Keep the original draw as the default. Reusing the camera reduced
 weather draw time by 0.082 ms per frame in this pair. All 960 timed
 frames still missed 30 FPS. The comparison stays opt-in.

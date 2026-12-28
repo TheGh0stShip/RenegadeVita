@@ -4,13 +4,13 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev480](DEV480_CAMERA_NORMALS.md) · At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. | Check frame pacing on moving views and handheld. |
+| [Dev480](DEV480_CAMERA_NORMALS.md) · At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. | Check frame pacing on moving views and handheld. |
 | [Dev479](DEV479_BATCH_COLORS.md) · The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms. | Test camera normal and reflection transforms. Check moving views and handheld frame times. |
 | [Dev478](DEV478_PROFILE_DELETION.md) · A refused delete preserved the row and bindings on the host. PSTV loaded the survivor and moved using its secondary binding. | Check Delete and its warning on both devices. Repeat the startup test on handheld. |
 | [Dev477](DEV477_CONTROL_RECOVERY.md) · PSTV fell back to the default controls, moved in M02 and stopped on release with the selected file missing. | Check the manual warning and failed writes on hardware. Repeat missing-profile startup on handheld. |
-| [Dev476](DEV476_INDEXED_RENDER.md) · At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |
+| [Dev476](DEV476_INDEXED_RENDER.md) · At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |
 | [Dev475](DEV475_CONTROL_PROFILES.md) · Host deletion kept the selected profile. PSTV skipped two unchanged list writes. | Check custom profile deletion and interrupted writes on both devices. |
-| [Dev474](DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing. |
+| [Dev474](DEV474_WEATHER_RENDER.md) · At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse. | [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing. |
 | [Dev473](DEV473_SAVE_ORDER.md) · The host preserved both manual overwrites after an earlier quicksave exceeded the five-second wait. | Check slow storage and visible feedback on both devices. |
 | [Dev472](DEV472_LOAD_GAME.md) · Two warnings returned to their rows on PSTV. After death in M03, a valid selection loaded M02. | Check warning text and repeat on handheld. |
 | [Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) · Both menu paths preserved a damaged M03 save and its intact backup in host tests. PSTV blocked both Save Game changes. | Verify readable dialogs, low space and the full mission on both devices. |

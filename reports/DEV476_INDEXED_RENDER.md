@@ -3,8 +3,8 @@
 Internal comparison A3.5-dev476 · December 28, 2026
 
 The Vita renderer spent 23% less time submitting indexed triangles
-with the new path enabled. Average speed on PSTV rose from 24.33
-to 24.58 FPS. The slowest frames took longer. The current player
+with the new path enabled. Mean timed work on PSTV fell from 41.11
+to 40.68 ms. The slowest frames took longer. The current player
 build remains [dev475](DEV475_CONTROL_PROFILES.md).
 
 ## What WW3D submits
@@ -57,10 +57,10 @@ The table uses milliseconds per frame. The median and nearest-rank
 percentiles come from the first 480 individual gameplay frames of
 each run, rounded to the nearest microsecond. Stage times are means. Weather drawing is part of rendering.
 
-| Mask | FPS | Median | p95 | p99 | Worst | Simulation | Render | Weather draw | Over 33.33 ms |
+| Mask | Mean timed work (ms) | Median | p95 | p99 | Worst | Simulation | Render | Weather draw | Over 33.33 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 07 | 24.328 | 41.182 | 44.911 | 48.166 | 52.885 | 14.753 | 26.349 | 3.331 | 480 |
-| 47 | 24.580 | 40.197 | 45.022 | 48.817 | 55.739 | 14.731 | 25.949 | 2.778 | 480 |
+| 07 | 41.105 | 41.182 | 44.911 | 48.166 | 52.885 | 14.753 | 26.349 | 3.331 | 480 |
+| 47 | 40.684 | 40.197 | 45.022 | 48.817 | 55.739 | 14.731 | 25.949 | 2.778 | 480 |
 
 ### Where the CPU time went
 

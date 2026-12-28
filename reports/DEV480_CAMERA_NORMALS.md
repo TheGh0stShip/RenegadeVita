@@ -1,8 +1,8 @@
 # Camera normals and reflections on Vita
 
-**Fallback draws got faster. The full frame did not.** Across 17,280
-fallback batches per build, this part of WW3D took 3.498 ms per frame
-before the change and 3.341 ms afterward, down 4.5%. The full frame
+**Fallback draws took less time. Overall timing got slightly worse.**
+Across 17,280 fallback batches per build, this part of WW3D took 3.498 ms
+per frame before the change and 3.341 ms afterward, down 4.5%. Timed work
 averaged 41.90 ms on dev479 and 42.22 ms on dev480. Every measured
 frame exceeded 33.33 ms.
 
@@ -70,10 +70,14 @@ the CPU. Only profiling windows 1 through 3 contained exactly 120
 GPU samples in both runs. The GPU column excludes window 0 because
 it included samples from the menus.
 
-| Build | FPS | Median | p95 | p99 | Worst | Simulation | Render | GPU busy | Over 33.33 ms |
+The mean and percentiles cover 480 timed spans. The 479 intervals
+between successive frame ends averaged 42.333 and 42.647 ms. Neither
+timer measures display presentation. See the [timing review](DEV480_ADVERSARIAL_REVIEW.md).
+
+| Build | Mean | Median | p95 | p99 | Worst | Simulation | Render | GPU busy | Over 33.33 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dev479 | 23.867 | 41.9160 | 45.5800 | 49.2720 | 53.7150 | 14.905 | 26.990 | 9.679 | 480 |
-| dev480 | 23.686 | 41.9970 | 46.5970 | 49.6390 | 55.0840 | 15.020 | 27.196 | 9.699 | 480 |
+| dev479 | 41.898 | 41.9160 | 45.5800 | 49.2720 | 53.7150 | 14.905 | 26.990 | 9.679 | 480 |
+| dev480 | 42.219 | 41.9970 | 46.5970 | 49.6390 | 55.0840 | 15.020 | 27.196 | 9.699 | 480 |
 
 ### CPU cost of drawing
 
@@ -118,7 +122,10 @@ dev478 executable, saves and configuration. The handheld was untouched.
 
 ## Decision
 
-**Keep the calculation in development. Defer player promotion.**
+**Dev478 remains the internal player binary.** The new calculation
+already compiles into both player and diagnostic objects. The next
+player build inherits it unless the source changes. Compare any new
+renderer change against matching dev480 code and build settings.
 Each of the four windows had 4,320 fallback draws. Mean time per
 fallback draw fell from 97.17 to 92.80 microseconds. Other work varied.
 For example, dev480 had 15,977 direct array draws against 15,455 on

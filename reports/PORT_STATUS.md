@@ -1,12 +1,21 @@
 # Renegade Vita port status
 
+## Adversarial review · December 28, 2026
+
+[Review through dev480](DEV480_ADVERSARIAL_REVIEW.md) · The port owns
+the late-write ordering and interrupted replacement logic. Host checks
+found inconsistent handling of alternate backup spellings and stale
+notifications after a simulated timeout. Neither has a matching hardware
+reproduction. The next priority is ordinary play through the M02 scientist
+sequence and return of control. Dev478 remains the internal player build.
+
 ## Reflections · December 28, 2026
 
-[Dev480](DEV480_CAMERA_NORMALS.md) verified the same normal and reflection results on the host. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. The scene averaged 23.87 FPS before the change and 23.69 FPS after it. Dev478 remains the internal player build.
+[Dev480](DEV480_CAMERA_NORMALS.md) verified the same normal and reflection results on the host. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. Dev478 remains the internal player build.
 
 ## Mesh colour comparison · December 28, 2026
 
-[Dev479](DEV479_BATCH_COLORS.md) · The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Fallback drawing took about 3.5 ms per frame. Dev478 remains the player build.
+[Dev479](DEV479_BATCH_COLORS.md) · At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Fallback drawing took about 3.5 ms per frame. Dev478 remains the player build.
 
 ## Profile deletion · December 28, 2026
 
@@ -18,7 +27,7 @@
 
 ## Indexed drawing · December 28, 2026
 
-[Dev476](DEV476_INDEXED_RENDER.md) is a checkpoint build. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
+[Dev476](DEV476_INDEXED_RENDER.md) is a checkpoint build. At the M02 dam on PSTV, timed work averaged 41.11 ms with the original draw and 40.68 ms with sequential batches.
 Keep the change opt-in. All 960 frames missed 30 FPS.
 
 ## Control profiles · December 28, 2026
@@ -32,8 +41,8 @@ remain open on hardware.
 ## Snowfall at the dam · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) compared the original and optional weather draws on PSTV.
-At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
-The scalar colour check ran at 23.58 FPS. Keep the original defaults.
+At the dam on PSTV, timed work averaged 41.27 ms with the original draw and 41.25 ms with camera reuse.
+The scalar colour check averaged 42.42 ms of timed work. Keep the original defaults.
 Dev473 was the player build for that comparison.
 [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing.
 

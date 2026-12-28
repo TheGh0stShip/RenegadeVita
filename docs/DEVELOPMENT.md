@@ -12,6 +12,12 @@ fallback calls, total frame time and camera transforms. Count GPU
 samples before comparing window averages. The first report may
 include the menus.
 
+For the [M02 comparison](../reports/DEV480_ADVERSARIAL_REVIEW.md), report
+the mean of `frame_us` and the mean difference between consecutive
+`monotonic_us` samples separately. Both are CPU timings. Counting
+displayed frames requires presentation evidence. Keep the same renderer
+baseline, build flags and input route when comparing a single change.
+
 ## Compare mesh colour work
 
 For the [M02 dam test](../reports/DEV479_BATCH_COLORS.md), use one

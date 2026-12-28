@@ -732,6 +732,9 @@ int Renegade_Vita_Player_Rounds(const char *name)
 void A31_Interactive_Begin_Mission_Completion_Observation()
 {
 	g_mission_completion_observation_active = true;
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	A31_Vita_Reset_Autosave_Notice();
+#endif
 	g_mission_completion_latch.Reset();
 	CombatManager::Set_Combat_Misc_Handler(&g_vita_combat_misc_handler);
 }
@@ -739,6 +742,9 @@ void A31_Interactive_Begin_Mission_Completion_Observation()
 bool A31_Interactive_Restart_Mission_Completion_Observation()
 {
 	if (!g_mission_completion_observation_active) return false;
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	A31_Vita_Reset_Autosave_Notice();
+#endif
 	g_mission_completion_latch.Reset();
 	CombatManager::Set_Combat_Misc_Handler(&g_vita_combat_misc_handler);
 	return true;
@@ -752,6 +758,9 @@ A31MissionCompletionState A31_Interactive_Get_Mission_Completion_State()
 void A31_Interactive_End_Mission_Completion_Observation()
 {
 	g_mission_completion_observation_active = false;
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	A31_Vita_Reset_Autosave_Notice();
+#endif
 	CombatManager::Set_Combat_Misc_Handler(NULL);
 }
 
@@ -1324,6 +1333,14 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 			TextDisplayGameModeClass::Get_Instance();
 		trace.text_display_available = text_display != NULL;
 		if (text_display != NULL) {
+#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && defined(RENEGADE_A4_ORIGINAL_GAMEMODE) && !RENEGADE_VITA_M00_DEMO
+			// Do not spend the warning's lifetime behind the loading picture or a menu.
+			if (present && combat_mode != NULL && combat_mode->Is_Active() &&
+				DialogMgrClass::Get_Dialog_Count() == 0 && A31_Vita_Take_Autosave_Notice()) {
+				text_display->Print_System("Autosave failed. Check free space and save manually.\n");
+				A30_Vita_Log("A4 autosave: warning submitted to TextDisplay\n");
+			}
+#endif
 			text_display->Render();
 			trace.text_display_render_called = true;
 		}

@@ -220,6 +220,24 @@ int main()
 	CHECK(Is_Whole(A, 't', SIZE)); pthread_join(later, NULL);
 	CHECK(Wait() == RENEGADE_SAVE_WRITE_DONE && Is_Whole(A, 't', SIZE));
 
+	// Exercise the actual autosave pathname, including a refused .pending
+	// open. The original file remains readable until the replacement commits.
+	const char *autosave = "save\\autosave.sav";
+	CHECK(Save(autosave, 'o', SIZE, false));
+	CHECK(mkdir("user/save/autosave.sav.pending", 0777) == 0);
+	CHECK(!Save(autosave, 'n', SIZE, true));
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);
+	CHECK(Is_Whole(autosave, 'o', SIZE));
+	CHECK(rmdir("user/save/autosave.sav.pending") == 0);
+	inside = false; hold_inside = true;
+	CHECK(Save(autosave, 'n', SIZE, true));
+	while (!inside) usleep(500);
+	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_RUNNING);
+	CHECK(Renegade_File_Factory_Is_Pending_Save_Slot("AUTOSAVE.SAV"));
+	CHECK(!Renegade_Delete_User_Save(autosave));
+	hold_inside = false;
+	CHECK(Wait() == RENEGADE_SAVE_WRITE_DONE && Is_Whole(autosave, 'n', SIZE));
+
 	// A request that found no file to write does not reach the next one.
 	Renegade_File_Factory_Write_Next_Beside_Play();
 	CHECK(Renegade_File_Factory_Poll_Write() == RENEGADE_SAVE_WRITE_NONE);
@@ -281,6 +299,8 @@ struct CombatManager {
 #define TIMEGETTIME() 0
 enum { IDS_SAVE_AUTOSAVE = 100 };
 static int auto_writes = 0, refusals = 0, manual_requests = 0;
+enum WritePath { WORKER, OPEN_FAILED, DIRECT_OK, DIRECT_FAILED };
+static WritePath auto_path = DIRECT_OK;
 static void Vita_Report_Manual_Save_Failure(const wchar_t *) { ++refusals; }
 static void Try_Manual_Save() {
 @MANUAL_GATE@
@@ -305,7 +325,15 @@ struct SaveGameManager {
 	static bool Last_Save_Write_Succeeded() { return state != RENEGADE_SAVE_WRITE_FAILED; }
 	static void Set_Description(int) {}
 	static void Save_Game(const char *name, ...) {
-		if (!strcmp(name, "save\\autosave.sav")) { ++auto_writes; return; }
+		if (!strcmp(name, "save\\autosave.sav")) {
+			CHECK(armed); ++auto_writes;
+			if (auto_path == OPEN_FAILED) return;
+			armed = false;
+			state = auto_path == WORKER ? RENEGADE_SAVE_WRITE_RUNNING :
+				auto_path == DIRECT_OK ? RENEGADE_SAVE_WRITE_DONE : RENEGADE_SAVE_WRITE_FAILED;
+			frames = 3;
+			return;
+		}
 		CHECK(armed); armed = false; last = name; state = RENEGADE_SAVE_WRITE_RUNNING; frames = 3;
 	}
 };
@@ -314,7 +342,6 @@ struct CombatGameModeClass {
 	static void Process_Quick_Save(bool wait);
 	static void Process_Autosave_Request();
 };
-@AUTOSAVE@
 #define __vita__ 1
 #define RENEGADE_A4_ORIGINAL_FRONTEND 1
 #define RENEGADE_VITA_M00_DEMO 0
@@ -326,7 +353,42 @@ static int A30_Vita_Log(const char *message, int present, int death, int destroy
 	CHECK(destroyed == (COMBAT_STAR && COMBAT_STAR->Is_Destroyed()));
 	return ++rejections;
 }
+static int completions, warnings, submissions;
+static int A30_Vita_Log(const char *message, int value, int current) {
+	if (std::string(message).find("A4 autosave: complete=") == 0) {
+		++completions;
+		if (!value && current) ++warnings;
+	} else {
+		CHECK(std::string(message).find("A4 autosave: game_thread_ms=") == 0);
+		++submissions;
+	}
+	return 0;
+}
+@AUTOSAVE@
 @SOURCE@
+#define RENEGADE_A4_ORIGINAL_GAMEMODE 1
+static int dialogs = 0, shown = 0, notices_logged = 0;
+struct DialogMgrClass { static int Get_Dialog_Count() { return dialogs; } };
+static int A30_Vita_Log(const char *) { return ++notices_logged; }
+struct Combat { bool active; bool Is_Active() { return active; } };
+struct Display {
+	void Print_System(const char *s) {
+		CHECK(std::string(s).find("Autosave failed.") == 0 && s[strlen(s)-1] == '\n');
+		++shown;
+	}
+	void Render() {}
+};
+static void Draw(bool present, Combat *combat_mode, Display *text_display) {
+	struct { bool text_display_render_called = false; } trace;
+@DRAW@
+}
+static bool NeedsRefresh(int queued, int cached) {
+	struct { int n; int Get_Count() { return n; } } ScrollLines = {queued};
+	struct { int n; int Count() { return n; } } RendererLines = {cached};
+	bool TextChanged = false;
+@CHANGED@
+	return changed;
+}
 static void Check_Refusal()
 {
 	const int before = refusals;
@@ -385,6 +447,74 @@ int main()
 	star.phase = SoldierGameObj::DEATH; last.clear(); CombatGameModeClass::Quick_Save();
 	CHECK(last.empty() && !slot_a && !armed && texts == 5);
 	CHECK(rejections == 7);
+	star.phase = SoldierGameObj::ALIVE;
+	CHECK(submissions == 1 && completions == 1 && warnings == 0);
+	// A quick save owns the slot first. Repeated Thinks must preserve the request.
+	auto_path = WORKER;
+	CombatGameModeClass::Quick_Save(); CHECK(last == B);
+	requested = true; frames = 100;
+	int before_waits = waits;
+	CombatGameModeClass::Process_Autosave_Request();
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(requested && auto_writes == 1 && before_waits == waits && !slot_a);
+	frames = 0;
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(!requested && auto_writes == 2 && slot_a && texts == 6 && !armed);
+	CHECK(submissions == 2 && completions == 1);
+	// A quick save during an autosave should return without waiting or rotating.
+	last.clear(); CombatGameModeClass::Quick_Save();
+	CHECK(last.empty() && busy == 2 && waits == before_waits && slot_a);
+	hangs = true; frames = 100;
+	CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(!A31_Vita_Take_Autosave_Notice() && completions == 1);
+	hangs = false; frames = 0;
+	CombatGameModeClass::Process_Quick_Save(false);
+	CHECK(completions == 2 && warnings == 0 && texts == 6 && slot_a);
+	// Early open failure disarms the next-write flag. Direct and delayed
+	// failures also issue one warning, separate from the quicksave HUD.
+	for (auto path : { OPEN_FAILED, DIRECT_FAILED, WORKER }) {
+		requested = true; auto_path = path; fails = true;
+		int previous = warnings;
+		CombatGameModeClass::Process_Autosave_Request();
+		CHECK(!requested && !armed);
+		if (path == WORKER) CHECK(!A31_Vita_Take_Autosave_Notice());
+		CombatGameModeClass::Process_Quick_Save(true);
+		CombatGameModeClass::Process_Quick_Save(false);
+		Combat mode{true}; Display display;
+		const int initial = shown;
+		for (int draw = 0; draw < 8; ++draw) Draw(false, &mode, &display);
+		Draw(true, nullptr, &display);
+		Draw(true, &mode, nullptr);
+		mode.active = false; Draw(true, &mode, &display);
+		mode.active = true; dialogs = 1; Draw(true, &mode, &display);
+		CHECK(shown == initial && notices_logged == initial);
+		dialogs = 0; Draw(true, &mode, &display); Draw(true, &mode, &display);
+		CHECK(shown == initial + 1 && notices_logged == shown && !A31_Vita_Take_Autosave_Notice());
+		CHECK(warnings == previous + 1 && slot_a && texts == 6 && errors == 2);
+	}
+	// A prior mission's delayed failure or an already superseded warning
+	// must never interrupt the next mission.
+	requested = true;
+	CombatGameModeClass::Process_Autosave_Request();
+	A31_Vita_Reset_Autosave_Notice();
+	int old_count = auto_writes;
+	requested = true;
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(requested && auto_writes == old_count);
+	CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(!A31_Vita_Take_Autosave_Notice() && requested);
+	fails = false;
+	CombatGameModeClass::Process_Autosave_Request();
+	CombatGameModeClass::Process_Autosave_Request();
+	CombatGameModeClass::Process_Quick_Save(true);
+	CHECK(!requested && auto_writes == old_count + 1 && !A31_Vita_Take_Autosave_Notice());
+	CHECK(NeedsRefresh(0, 1) && NeedsRefresh(1, 2) && !NeedsRefresh(0, 0));
+	auto_path = DIRECT_FAILED; requested = true;
+	CombatGameModeClass::Process_Autosave_Request();
+	auto_path = DIRECT_OK; requested = true; fails = false;
+	CombatGameModeClass::Process_Autosave_Request();
+	CHECK(!A31_Vita_Take_Autosave_Notice());
+	CHECK(completions == submissions && submissions == auto_writes && slot_a);
 	puts("PASS");
 }
 '''
@@ -432,16 +562,23 @@ class QuickSaveWriterTests(unittest.TestCase):
 
     def test_slot_and_message_follow_the_finished_file(self):
         text = (STAGE / 'commando/combatgmode.cpp').read_text('latin1').replace('\r\n', '\n')
-        start = text.index('#if defined(RENEGADE_VITA_PORT)\n// The slot that is being written.')
+        owner = text.index('#if defined(RENEGADE_VITA_PORT)\n// Only the game thread owns this slot.')
+        start = text.index('#if defined(RENEGADE_VITA_PORT)\nvoid\tCombatGameModeClass::Process_Quick_Save')
         source = text[start:text.index('\n}\n', text.index('CombatGameModeClass::Quick_Save( void )', start)) + 3]
         god = (STAGE / 'commando/god.cpp').read_text('latin1')
         gate = god.index('bool cGod::Can_Save_Current_State(')
         auto = text.index('void CombatGameModeClass::Process_Autosave_Request()')
         manual = (STAGE / 'commando/dlgsavegame.cpp').read_text('latin1')
         guard = manual.index('#if defined(RENEGADE_VITA_PORT)', manual.index('::Save_Game (bool prompt)'))
+        frame = (ROOT / 'port/platform/a31_gameplay_boundary.cpp').read_text()
+        draw = frame.index('if (text_display != NULL)', frame.index('trace.text_display_available ='))
+        display = (STAGE / 'commando/textdisplay.cpp').read_text('latin1')
+        changed = display.index('bool changed=', display.index('TextDisplayGameModeClass::Render()'))
         harness = (SLOTS.replace('@SOURCE@', source)
+                   .replace('@DRAW@', frame[draw:frame.index('\n\t\t}', draw) + 4])
+                   .replace('@CHANGED@', display[changed:display.index(';', changed) + 1])
                    .replace('@CAN_SAVE@', god[gate:god.index('\n}\n', gate) + 3])
-                   .replace('@AUTOSAVE@', text[auto:text.index('\n}\n', auto) + 3])
+                   .replace('@AUTOSAVE@', text[owner:text.index('\n}\n', auto) + 3])
                    .replace('@MANUAL_GATE@', manual[guard:manual.index('#endif', guard) + 6]))
         with tempfile.TemporaryDirectory(prefix='renegade-quick-slot-') as folder:
             work = Path(folder)

@@ -1,8 +1,14 @@
-# Campaign autosave chain (source audit, 2026-10-07)
+# Campaign autosave chain
 
-Evidence class: host source review plus source-contract tests
-(`python3 tools/test_campaign_autosave_chain.py`, 7 tests). This is not a
-runtime pass. No Vita3K or physical autosave for M01 to M11 has been observed.
+## December 28, 2026
+
+[Dev462](../DEV462_NATIVE_AUTOSAVE.md) changes how the native port
+finishes a save. The original campaign still requests the save and
+the original engine serializes it. The M02 to M03 tests started from
+a late M02 save on PSTV. Handheld testing remains open.
+
+The following October source audit describes the original sequence.
+The native write and presentation notes include the December changes.
 
 ## Timeline: Level directive to autosave.sav
 
@@ -15,10 +21,11 @@ runtime pass. No Vita3K or physical autosave for M01 to M11 has been observed.
 | 5 | Load finalization calls `cGod::Think` directly. UNINITIALIZED moves to SINGLE_INIT. `Create_Commando` then runs `cGod::Restore_Inventory` (weapons, ammo, health, shield, discoveries). The start script is attached and God moves to SINGLE_RUNNING. | a31_vita_runtime.cpp:5667; god.cpp:184-192, 400-404 |
 | 6 | **First gameplay simulation frame**: `CombatManager::Think`, then `Process_Autosave_Request`. The gate `Can_Save_Current_State` (SINGLE_RUNNING) is true, the flag is cleared, and `Save_Game("save\\autosave.sav")` runs. Upstream comments this "after one run through main loop", so the timing matches. | a31_gameplay_boundary.cpp:797,820; combatgmode.cpp:1659-1677 |
 
-So the autosave is written after the level loads and after the commando is
-created, at the end of the first Combat Think. It is not written during
-loading. While Combat is suspended, the frame returns early, so the save
-waits. The write costs a one-time hitch on that frame, as on PC.
+The first eligible Combat Think can run while the loading picture is
+still on screen. A suspended mode, an ineligible player or a pending save
+leaves the request queued. Once eligible, the engine snapshots the live
+state on the game thread. The device writer can then finish the file
+while the next frames run.
 
 ## Atomic writer
 
@@ -28,9 +35,18 @@ The bare name `save\autosave.sav` maps to `ux0:data/renegade/user/save/autosave.
 writes `autosave.sav.pending`. On close, `Renegade_Replace_File` moves the old
 file aside and renames the new one into place, so a failed write leaves the
 previous autosave intact (renegade_file_factory.cpp:110-160, 366-383).
-`Save_Game` aborts the write when any subsystem fails, and `Process_Autosave_Request`
-logs if the write cannot be confirmed (`Last_Save_Write_Succeeded`). Each
-commit or failure logs `A3.5 save write: path=... success=`.
+A failed subsystem aborts the save. The native
+[game mode](../../staging/commando/combatgmode.cpp) polls the same
+writer used by quicksaves. Only a completed replacement confirms a
+successful autosave. The five-second menu wait can expire while the
+worker is still running. Retain ownership in that case and wait for
+the terminal result. Autosaves never rotate the two quicksave slots.
+
+A failed autosave queues a system message for the first presented
+frame with active Combat and no open dialogs. A subsequent success
+or mission reset cancels a pending message. The text renderer also
+drops cached lines when the queue shrinks. Mission help and subtitles
+keep their original display paths.
 
 ## What the autosave contains
 
@@ -74,11 +90,10 @@ Fix (Vita code only, no upstream or patch change): at the end of
 the session ended with `campaign_handoff_completed`. That is the only
 legitimate crossing. The existing handoff-failure and load-failure clears remain.
 
-## Open (needs runtime evidence)
+## Coverage still needed
 
-- A Vita3K or physical `A3.5 save write: path=.../user/save/autosave.sav success=1`
-  line on the first frame of M01 to M11 after a handoff.
-- Loading that autosave in a fresh process and finishing the mission through to the next Level.
-- Comparing the carried inventory (weapon list and ammo) with the end of the previous mission.
-- `tools/test_cinematic_save.py` needs `upstream/` and was not run in this
-  worktree. It is unrelated to this change.
+The dev461 PSTV run recorded the M03 write after M02. The original
+cinematic save round trip also passed under host sanitizers. Check
+the remaining transitions, play through the next mission from a
+cold-loaded autosave and compare the state with the previous mission.
+Repeat on the handheld and verify warning visibility on both displays.

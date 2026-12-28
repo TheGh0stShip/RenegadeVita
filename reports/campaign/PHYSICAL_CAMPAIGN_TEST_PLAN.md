@@ -15,6 +15,16 @@ statement in the original plan came from static source and retail metadata.
 For current observed results, see [campaign readiness](BETA_READINESS.md).
 A log cannot confirm visual quality, audible output or control feel.
 
+## Native save checks for dev462
+
+Follow the [matched M02 to M03 test](../DEV462_NATIVE_AUTOSAVE.md)
+with the player build. Confirm that a new autosave survives a cold
+restart. Repeat with an unavailable temporary file and a known-good
+prior autosave. Check the warning against the actual display, verify
+the old bytes, then make and load a manual save. Repeat during active
+play and after suspend and resume. Measure the time in simulation
+separately from the time spent on storage.
+
 For [cross-slot recovery](../DEV458_SAVE_IDENTITY.md), verify the selected row before Cross.
 Record the original death or failure dialog, the new source and actual world
 loaded, objectives, restored control, exit, and the final profile state.

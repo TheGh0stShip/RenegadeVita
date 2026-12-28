@@ -6,6 +6,7 @@
 | --- | --- |
 | The title exits before the menu | Verify the VPK digest, shader compiler and [retail layout](INSTALLING.md#filesystem-boundary). |
 | Missing text, audio or movies | Check the two fonts beside Data, both INI files inside Data and the full Movies folder. |
+| Autosave failed | On [internal dev462](../reports/DEV462_NATIVE_AUTOSAVE.md), keep playing until you can pause safely. Check available storage, then save manually to a separate slot. Verify that save in Load Game before quitting. An older autosave may still be listed. |
 | The mission rank could not be saved | On [internal dev461](../reports/DEV461_RANK_RECOVERY_AND_M02.md), choose Yes to retry after access returns. No leaves the old rank unchanged. Back up the entire user folder before investigating persistent errors. A missing or damaged profile remains protected. |
 | Progress or settings are missing after an interrupted update | Close the game and back up the entire `user/config` directory, including `.previous` files. Keep both copies if the primary file looks damaged. [Dev459 recovery behaviour](../reports/DEV459_PROFILE_RECOVERY.md) |
 | Load Game reports an unsupported filename | Keep the original backup. On dev458 use a nonempty basename ending in .sav with at most 90 bytes including the extension. Avoid two consecutive dots and colons. [Details](../reports/DEV458_SAVE_IDENTITY.md) |

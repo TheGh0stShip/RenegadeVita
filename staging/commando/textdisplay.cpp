@@ -232,7 +232,8 @@ void 	TextDisplayGameModeClass::Render()
 
 	// And then the rest of the text...
 
-	bool changed=TextChanged;
+	// Flush or expiry can remove the last cached line without a scroll offset.
+	bool changed=TextChanged || RendererLines.Count() != ScrollLines.Get_Count();
 	TextChanged=false;
 	if ( DisplayVisWarning && StatisticsDisplayManager::Is_Current_Display( "fps" ) ) {
 		changed=true;

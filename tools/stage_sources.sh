@@ -2853,6 +2853,16 @@ test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
 	"b1392cbb94dd8503d6e5c4aa3164a9ae04c053992a0b553018ee46a2920fd714"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-quicksave-refusal.patch"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"fe2a96d925b74d8ba425a1d03777b0f2ec3a2af5b99ff2c6afa7d9bb10427c76"
+test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
+	"6912ebdd228d469e054cab061977130b0f159d886b6bde2186b6b88e517910d5"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a48-background-autosave.patch"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"14af81a4d8255d5a23a76adc6587061a4dbe1911e5cae2997765a6e49dd0e2b5"
+test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
+	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/combat/unitcoordinationzonemgr.cpp" | cut -d' ' -f1)" = \
 	"725c68946fb0e3f7d33a42cf89b4946457245eb3be92d1ea3b5492174985b47e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

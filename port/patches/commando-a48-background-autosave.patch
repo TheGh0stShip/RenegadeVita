@@ -1,0 +1,119 @@
+--- a/commando/combatgmode.cpp
++++ b/commando/combatgmode.cpp
+@@ -1664,4 +1664,26 @@
+ }
+ 
++#if defined(RENEGADE_VITA_PORT)
++// Only the game thread owns this slot. The writer owns the detached file data.
++static enum { SAVE_NONE, SAVE_QUICK_A, SAVE_QUICK_B, SAVE_AUTO, SAVE_OLD_AUTO } _SaveInProgress = SAVE_NONE;
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++static bool _AutosaveWarning = false;
++
++void A31_Vita_Reset_Autosave_Notice()
++{
++	_AutosaveWarning = false;
++	// A timed-out card can still finish after leaving the old mission.
++	if ( _SaveInProgress == SAVE_AUTO ) _SaveInProgress = SAVE_OLD_AUTO;
++}
++
++bool A31_Vita_Take_Autosave_Notice()
++{
++	const bool warn = _AutosaveWarning;
++	_AutosaveWarning = false;
++	return warn;
++}
++#endif
++#endif
++
+ void CombatGameModeClass::Process_Autosave_Request()
+ {
+@@ -1671,4 +1693,9 @@
+ 		return;
+ 	}
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// Keep the request latched while an earlier save owns the card.
++	Process_Quick_Save( false );
++	if ( _SaveInProgress != SAVE_NONE ) return;
++#endif
+ 	WWPROFILE( "Autosaving" );
+ 	Debug_Say(( "Autosaving\n" ));
+@@ -1676,5 +1703,15 @@
+ 	CombatManager::Request_Autosave( false );
+ 	SaveGameManager::Set_Description( TRANSLATE( IDS_SAVE_AUTOSAVE ) );
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	_SaveInProgress = SAVE_AUTO;
++	Renegade_File_Factory_Write_Next_Beside_Play();
++#endif
+ 	SaveGameManager::Save_Game( "save\\autosave.sav", &_CommandoSaveLoad, NULL );
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	// Consume an open failure or direct fallback now. A worker result can come later.
++	Process_Quick_Save( false );
++	A30_Vita_Log("A4 autosave: game_thread_ms=%u pending=%d\n",
++		(unsigned)(TIMEGETTIME()-time), _SaveInProgress == SAVE_AUTO);
++#else
+ #if defined(RENEGADE_VITA_PORT)
+ 	if (!SaveGameManager::Last_Save_Write_Succeeded()) {
+@@ -1685,4 +1722,5 @@
+ 	time=TIMEGETTIME()-time;
+ 	Debug_Say(( "Autosaving Complete, took %d.%2.2d seconds\n",time/1000,(time/10)%100 ));
++#endif
+ }
+ 
+@@ -1789,15 +1827,21 @@
+ */
+ #if defined(RENEGADE_VITA_PORT)
+-// The slot that is being written.
+-static enum { QUICK_SAVE_NONE, QUICK_SAVE_A, QUICK_SAVE_B } _QuickSaveInProgress = QUICK_SAVE_NONE;
+-
+ void	CombatGameModeClass::Process_Quick_Save( bool wait )
+ {
+-	if ( _QuickSaveInProgress == QUICK_SAVE_NONE ) return;
++	if ( _SaveInProgress == SAVE_NONE ) return;
+ 	if ( wait ) Renegade_File_Factory_Finish_Write();
+ 	const RenegadeSaveWriteState state = Renegade_File_Factory_Poll_Write();
+ 	if ( state == RENEGADE_SAVE_WRITE_RUNNING ) return;
+-	const bool saved_a = _QuickSaveInProgress == QUICK_SAVE_A;
+-	_QuickSaveInProgress = QUICK_SAVE_NONE;
++	const auto owner = _SaveInProgress;
++	_SaveInProgress = SAVE_NONE;
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	if ( owner == SAVE_AUTO || owner == SAVE_OLD_AUTO ) {
++		const bool saved = state == RENEGADE_SAVE_WRITE_DONE;
++		if ( owner == SAVE_AUTO ) _AutosaveWarning = !saved;
++		A30_Vita_Log("A4 autosave: complete=%d current_mission=%d\n", saved, owner == SAVE_AUTO);
++		return;
++	}
++#endif
++	const bool saved_a = owner == SAVE_QUICK_A;
+ 	// After a failure the next quick save uses the same slot again.
+ 	if ( state != RENEGADE_SAVE_WRITE_DONE ) {
+@@ -1828,8 +1872,7 @@
+ 	}
+ #if defined(RENEGADE_VITA_PORT)
+-	// The slot of this one depends on the one before. A card that still has not
+-	// finished that one gets no second.
+-	Process_Quick_Save( true );
+-	if ( _QuickSaveInProgress != QUICK_SAVE_NONE ) {
++	// Only a preceding quicksave determines which slot is next.
++	Process_Quick_Save( _SaveInProgress == SAVE_QUICK_A || _SaveInProgress == SAVE_QUICK_B );
++	if ( _SaveInProgress != SAVE_NONE ) {
+ 		HUDInfo::Set_HUD_Help_Text( L"Still saving. Try again when the save finishes.", Vector3( 1,0.8f,0 ) );
+ 		return;
+@@ -1874,5 +1917,6 @@
+ 	// Process_Quick_Save goes to the next slot and tells the player, once the
+ 	// file is complete.
+-	_QuickSaveInProgress = saveA ? QUICK_SAVE_A : QUICK_SAVE_B;
++	_SaveInProgress = saveA ? SAVE_QUICK_A : SAVE_QUICK_B;
++	Process_Quick_Save( false );
+ 	delete registry;
+ #else
+--- a/commando/textdisplay.cpp
++++ b/commando/textdisplay.cpp
+@@ -233,5 +233,6 @@
+ 	// And then the rest of the text...
+ 
+-	bool changed=TextChanged;
++	// Flush or expiry can remove the last cached line without a scroll offset.
++	bool changed=TextChanged || RendererLines.Count() != ScrollLines.Get_Count();
+ 	TextChanged=false;
+ 	if ( DisplayVisWarning && StatisticsDisplayManager::Is_Current_Display( "fps" ) ) {

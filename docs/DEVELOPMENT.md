@@ -2,6 +2,21 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check the native autosave
+
+Use the player configuration with development checkpoints disabled.
+Finish M02 from the same private save and continue through the movie.
+Compare the [native handoff](../reports/DEV462_NATIVE_AUTOSAVE.md) with
+the first simulation and render timings behind the loading picture.
+Wait for the terminal write result, then cold-load the new autosave.
+Check the map, objectives and original player binding.
+
+On a separate run with backed-up saves, test an unavailable temporary
+file. Confirm that the previous save survives, the game reports the
+failure once when play resumes and a manual save still works. A line
+in the log confirms submission to the text renderer. Review the
+display separately for readability.
+
 ## Check a failed rank write
 
 In a disposable profile, use the [dev460 test](../reports/DEV460_ZONE_AND_RANK_RETRY.md) to block creation

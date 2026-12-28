@@ -14,8 +14,10 @@ class UserSettingsTests(unittest.TestCase):
         # Run the staged engine function with real registry, path and file
         # replacement code. Only the game world, HUD and serializer are absent.
         game = (STAGE/'commando/combatgmode.cpp').read_text()
-        start = game.index('#if defined(RENEGADE_VITA_PORT)\n// The slot that is being written.')
-        quick_save = game[start:game.index('\n}', game.index('CombatGameModeClass::Quick_Save( void )', start)) + 2]
+        owner = game.index('#if defined(RENEGADE_VITA_PORT)\n// Only the game thread owns this slot.')
+        start = game.index('#if defined(RENEGADE_VITA_PORT)\nvoid\tCombatGameModeClass::Process_Quick_Save')
+        quick_save = (game[owner:game.index('void CombatGameModeClass::Process_Autosave_Request()', owner)]
+                      + game[start:game.index('\n}', game.index('CombatGameModeClass::Quick_Save( void )', start)) + 2])
         source = r'''
 #include "renegade_quicksave_slot.h"
 #include "renegade_file_factory.h"

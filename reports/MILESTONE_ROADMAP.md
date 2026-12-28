@@ -3,6 +3,7 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Verify [profile selection after deletion](DEV475_CONTROL_PROFILES.md) with disposable custom profiles on both devices.
 Verify [quicksave ordering](DEV473_SAVE_ORDER.md) on slow hardware.
 Repeat [Load Game recovery](DEV472_LOAD_GAME.md) from the death screen
 on a handheld. Check visible prompts and keep the current slot

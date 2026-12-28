@@ -2,6 +2,17 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Test control profile changes
+
+Use a disposable user folder for the original dialog test in
+`tools/run_a30_host.sh`. Check first use, a restart, deletion on both
+sides of the active profile and deletion of the active profile itself.
+Choose B from A, B and C, delete A, then reinitialize from the bytes
+saved before shutdown. B should stay selected. On a separate run,
+change only the selection and check it after normal exit. See the
+[dev475 results](../reports/DEV475_CONTROL_PROFILES.md) for the
+unchanged-file check and the remaining hardware cases.
+
 ## Check slow quicksaves
 
 Run `python3 -B -m unittest tools.test_vita_user_settings tools.test_quick_save_writer tools.test_manual_save` after staging. The [dev473 test](../reports/DEV473_SAVE_ORDER.md) holds the host writer through the actual pause timeout. Check both overwrite directions, the next quicksave and a cold start. Use disposable saves. Keep the card inserted throughout hardware checks.

@@ -2369,6 +2369,10 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-control-profile-durability.patch"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-control-profile-open-failure.patch"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "bfc0af79c1602c3ae8fa4189ea18637a3c36201a86b212eedc1d7151b7a20371"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a49-control-profile-selection.patch"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "0f7bbfc33dfe06b57e1cea9faf386a1b9394601de918cf30bb4f547489d9c496"
 test "$(sha256sum "$rv_stage/commando/pkthandlers.cpp" | cut -d' ' -f1)" = "d12d0898291373f1a6f8322453c1d3e14048df516ca7bec68dbb6d2320a715c1"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/commando" -p1 < "$rv_root/port/patches/commando-a35-client-bandwidth.patch"

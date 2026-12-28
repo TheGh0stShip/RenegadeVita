@@ -1,5 +1,19 @@
 # M02 readiness
 
+## Dev475 · Control settings on return to the menu
+
+[Dev475](../DEV475_CONTROL_PROFILES.md) loaded the same manual save as
+dev473 through slot 02. The player regained control with 18 objectives.
+PSTV ran 168 gameplay frames, returned through EVA and quit. Both
+sessions ended without a control-list write. This short load did not
+test the evacuation or mission completion.
+
+The M02 preload warning remains open. The [asset inventory](ASSET_CLOSURE.md)
+lists nine unresolved model names among 543 preload references in
+both lookup models. The loader can also report a read failure through
+the same warning. A filename in the progress display alone cannot
+identify a failed load.
+
 ## Dev474 · Snow at the dam
 
 [Dev474](../DEV474_WEATHER_RENDER.md) compared four 120-frame windows for each draw path.

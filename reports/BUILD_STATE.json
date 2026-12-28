@@ -1,4 +1,79 @@
 {
+  "dev475_control_profiles_20261228": {
+    "candidate": "A3.5-dev475",
+    "review": "reports/DEV475_CONTROL_PROFILES.md",
+    "scope": "Keep control selection through deletion and avoid rewriting untouched profiles on exit.",
+    "player_build": "A3.5-dev475",
+    "host": {
+      "focused": 411,
+      "pure": 1431,
+      "modules": 190,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "directory_checks": 28,
+      "current_dialog_cycles": 2,
+      "targeted_asan_ubsan_cycles": 4,
+      "first_use_created": true,
+      "truncated_no_edit_preserved": true,
+      "unchanged_bytes_equal": true,
+      "unchanged_write_reports": 0,
+      "delete_before_active_survived_restart": true,
+      "changed_selection_reloaded": true
+    },
+    "build": {
+      "label": "A3.5-dev475",
+      "vpk": "4a8f2cc8c7d46f4141ae3411bdf0d95df19e1b71333c58caf8c6a235a9fa46ef",
+      "self": "1d8237027199154fc06d0aa1049f761705abc3f640df11e68116e91328e586b0",
+      "elf": "4173982dd232000344130775a1482fcab22c64e575e520f902af004aa411d46c",
+      "vpk_bytes": 6743936,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 847,
+      "map_sha256": "7f8151489ea4fa9e78675f7e876551cc85536183fe4e7a5ca97960f3ecabf090",
+      "symbols_sha256": "0540303b930ffe04e478f45b1802b54ec5e2a490e6e200f5f811c65b3bf756bb",
+      "inventory_sha256": "f11cf5f7b0961781df499391d7bde887fd058018cf01cfa215f4ada656a59924",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "comparison": "dev473-m02-cold",
+      "same_saved_mission": true,
+      "same_starting_default_profile": true,
+      "objectives": 18,
+      "gameplay_frames": 168,
+      "prior_dictionary_writes_us": [
+        324531,
+        264819
+      ],
+      "dictionary_writes": 0,
+      "staged_files_on_game_and_menu_exit": [
+        0,
+        0
+      ],
+      "first_120_fps": 26.322,
+      "first_120_over_33_ms": 120,
+      "first_120_frame_us_min_median_p95_p99_max": [
+        34753,
+        37163,
+        42977,
+        44977,
+        49658
+      ],
+      "unchanged_default_profile": true,
+      "verified_files": 42,
+      "prior_receipt_sha256": "cfafb2f24289c60d908f642472e7c1c87bdc33acba19d317f45c47b7830d7192",
+      "receipt_sha256": "c9f882f2cde1a2f4946a0ad45669f4ac9135d999da786d6bf190b705ca97f58d",
+      "session_sha256": "7b7d3762fcc4057e17327ccab201391b1bc765b662bc9419fbdb8896c8b6292c",
+      "restored_original_saves": 2,
+      "restored_original_configs": 3,
+      "idle_player_build": "dev475",
+      "custom_profile_deletion_verified": false
+    },
+    "handheld_tested": false,
+    "beta": false,
+    "next": "Test disposable custom profiles on hardware and separate preparation from draw cost on M02."
+  },
   "dev474_weather_render_20261228": {
     "candidate": "A3.5-dev474",
     "review": "reports/DEV474_WEATHER_RENDER.md",

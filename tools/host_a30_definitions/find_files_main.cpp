@@ -80,6 +80,23 @@ int main()
 		"no-match rejection", checks, failures);
 	Check(FindFirstFile("Data\\..\\*.mix", &entry) == INVALID_HANDLE_VALUE,
 		"traversal rejection", checks, failures);
+	char config[512], entry_path[512];
+	snprintf(config, sizeof(config), "%s/config", root);
+	Check(!Renegade_Control_List_Missing(), "missing directory is not first use", checks, failures);
+	Check(mkdir(config, 0700) == 0 && Renegade_Control_List_Missing(),
+		"empty configuration directory permits first use", checks, failures);
+	for (const char *name : {"config.dat", "CONFIG.DAT.PENDING", "Config.Dat.Previous"}) {
+		snprintf(entry_path, sizeof(entry_path), "%s/config/%s", root, name);
+		Check(Write_File(entry_path) && !Renegade_Control_List_Missing(),
+			"preserve list and interrupted writes regardless of case", checks, failures);
+		remove(entry_path);
+	}
+	snprintf(entry_path, sizeof(entry_path), "%s/config/CONFIG.DAT", root);
+	Check(symlink("missing-list", entry_path) == 0 && !Renegade_Control_List_Missing(),
+		"unreadable control list still occupies its name", checks, failures);
+	unlink(entry_path);
+	rmdir(config);
+
 	char save_dir[512], save_file[512];
 	snprintf(save_dir, sizeof(save_dir), "%s/save", root);
 	snprintf(save_file, sizeof(save_file), "%s/save/SLOT01.SAV", root);

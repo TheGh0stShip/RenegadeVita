@@ -1,5 +1,12 @@
 # Known gaps
 
+## Control profiles · December 28, 2026
+
+[Dev475](DEV475_CONTROL_PROFILES.md) preserved a healthy default list
+on PSTV. Test deletion with disposable custom profiles, a full card
+and home-screen close on hardware. A profile file and its list are
+still updated separately. Handheld testing is open.
+
 ## M02 weather · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) covered a fixed view on PSTV. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.

@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev475 · December 28, 2026
+
+[████] 4/4 control profile checks complete.
+
+[Dev475](DEV475_CONTROL_PROFILES.md) passed host, ARM package,
+Vita3K installation and PSTV checks. The host kept the active profile
+after deletion. PSTV returned from M02 and quit without rewriting the
+default list. Test disposable custom profiles and storage failure
+on hardware. M02 still misses the 30 FPS budget.
+
 ## Dev474 · December 28, 2026
 
 [████] 4/4 comparison checks complete.

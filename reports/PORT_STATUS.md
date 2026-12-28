@@ -1,11 +1,19 @@
 # Renegade Vita port status
 
+## Control profiles · December 28, 2026
+
+[Dev475](DEV475_CONTROL_PROFILES.md) is the internal player build.
+The host kept the active profile after deletion and restart. PSTV
+loaded M02, returned to the menu and quit with the same settings and
+zero dictionary writes. Custom profile deletion and handheld checks
+remain open on hardware.
+
 ## Snowfall at the dam · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) compared the original and optional weather draws on PSTV.
 At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse.
 The scalar colour check ran at 23.58 FPS. Keep the original defaults.
-The player build remains dev473.
+Dev473 was the player build for that comparison.
 Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing.
 
 ## Quicksave order · December 28, 2026

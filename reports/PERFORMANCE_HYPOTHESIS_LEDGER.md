@@ -1,5 +1,18 @@
 # Performance hypothesis ledger
 
+## Unchanged control lists · December 28, 2026
+
+[Dev475](DEV475_CONTROL_PROFILES.md) checks whether the player changed
+the list or selection before saving on shutdown. The risk is losing
+an edit or creating defaults over a damaged file. Original menu tests
+covered both, including the first launch and a truncated file.
+
+On the same M02 load, menu return and Quit, dev473 issued two
+114-byte replacements taking 324.531 and 264.819 ms. Dev475 issued
+zero. Both final session counters recorded zero staged files. Keep
+the no-edit guard. This comparison counts removed storage operations.
+It provides no end-to-end exit timing or evidence of faster rendering.
+
 ## M02 camera reuse · December 28, 2026
 
 [Dev474](DEV474_WEATHER_RENDER.md) tested the snowfall hypothesis below on PSTV.

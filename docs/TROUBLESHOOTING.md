@@ -145,6 +145,15 @@ is readable. [The menu](../reports/DEV451_SAVE_MENU.md) also reserves
 names with partial writes or recovery copies. These safeguards are
 absent from dev419 and dev433.
 
+## My controls changed after deleting a profile
+
+On older builds, deleting a profile above the one in use can shift
+the selection. Open **Controls**, choose **Save/Load** and reselect
+the profile you want. Check your bindings before returning to play.
+[Internal dev475](../reports/DEV475_CONTROL_PROFILES.md) keeps the
+selection with the surviving profile. It cannot reconstruct a deleted
+file.
+
 ## My manual save was replaced by a quicksave
 
 Choose an **Empty Slot** in Save Game for progress you want to keep.

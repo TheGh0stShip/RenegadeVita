@@ -51,6 +51,7 @@
 #include "a31_slavemaster_stub.h"
 #if defined(RENEGADE_VITA_PORT)
 #include "a31_interactive_runtime_policy.h"
+#include "renegade_find_files.h"
 #endif
 
 
@@ -59,6 +60,11 @@
 ////////////////////////////////////////////////////////////////
 #if defined(RENEGADE_VITA_PORT)
 static const char *CFG_DICTIONARY_FILENAME = "user/config/CONFIG.DAT";
+// The manager owns the list and returns copies. Only an explicit edit or
+// a different selection needs saving after initialization.
+static bool Profile_List_Edited;
+static bool Check_New_Profile_List;
+static int Startup_Profile = -1;
 #else
 static const char *CFG_DICTIONARY_FILENAME = "CONFIG.DAT";
 #endif
@@ -103,8 +109,16 @@ InputConfigMgrClass::Initialize (void)
 	//
 	//	Build the configuration list and load the current configuration
 	//
+#if defined(RENEGADE_VITA_PORT)
+	Check_New_Profile_List = false;
+	Profile_List_Edited = false;
+#endif
 	Load ();
 	Load_Current_Configuration ();
+#if defined(RENEGADE_VITA_PORT)
+	// A fallback after a bad read is not a request to replace the list.
+	Startup_Profile = CurrentConfigIndex;
+#endif
 	return ;
 }
 
@@ -121,7 +135,14 @@ InputConfigMgrClass::Shutdown (void)
 	//	Save our current configuration list
 	//
 #if defined(RENEGADE_VITA_PORT)
-	Save ();
+	// Keep the shutdown retry after an edit. Save has no success result.
+	if (Profile_List_Edited || Startup_Profile != CurrentConfigIndex ||
+		(Check_New_Profile_List && Renegade_Control_List_Missing ())) {
+		Save ();
+	}
+	Profile_List_Edited = false;
+	Check_New_Profile_List = false;
+	Startup_Profile = -1;
 #else
 	if (!SlaveMaster.Am_I_Slave()) {
 		Save ();
@@ -294,6 +315,12 @@ InputConfigMgrClass::Delete_Configuration (int index)
 	//	Now remove this entry from the list
 	//
 	ConfigList.Delete (index);
+#if defined(RENEGADE_VITA_PORT)
+	// Delete shifts later entries down one slot, including the active one.
+	if (index < CurrentConfigIndex) {
+		--CurrentConfigIndex;
+	}
+#endif
 
 	//
 	//	Load the default configuration is we just deleted the current configuration
@@ -301,6 +328,11 @@ InputConfigMgrClass::Delete_Configuration (int index)
 	if (load_default) {
 		Load_Default_Configuration ();
 	}
+#if defined(RENEGADE_VITA_PORT)
+	// A home-screen close can bypass Shutdown after the file is removed.
+	Profile_List_Edited = true;
+	Save ();
+#endif
 
 	return ;
 }
@@ -452,6 +484,7 @@ InputConfigMgrClass::Save_Configuration (const InputConfigClass &config)
 		//	The list names the profile to load next time. Closing the program
 		// from the home screen never reaches Shutdown, so write it now.
 		//
+		Profile_List_Edited = true;
 		Save ();
 #endif
 
@@ -599,13 +632,16 @@ InputConfigMgrClass::Load (void)
 	//
 	//	Open the file for reading
 	//
-	file->Open (FileClass::READ);
+	const bool opened = file->Open (FileClass::READ) != 0;
+#if defined(RENEGADE_VITA_PORT)
+	Check_New_Profile_List = !opened;
+#endif
 	ChunkLoadClass cload(file);
 
 	//
 	//	Read all the chunks stored in this file
 	//
-	while (cload.Open_Chunk ()) {
+	while (opened && cload.Open_Chunk ()) {
 		switch(cload.Cur_Chunk_ID ()) {
 
 			case CHUNKID_CONFIG_LIST:
@@ -733,7 +769,7 @@ InputConfigMgrClass::Save_Variables (ChunkSaveClass &csave)
 	//	Determine what the filename of the current configuration is
 	//
 	StringClass filename;
-	if (CurrentConfigIndex != -1) {
+	if (CurrentConfigIndex >= 0 && CurrentConfigIndex < ConfigList.Count ()) {
 		filename = ConfigList[CurrentConfigIndex].Get_Filename ();
 	} else {
 		filename = DEFAULT_INPUT_FILENAME;

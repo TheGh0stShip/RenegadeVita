@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev475 · internal](reports/DEV475_CONTROL_PROFILES.md) | Deleting an earlier control profile keeps the current one selected. Unchanged settings stayed intact through M02 and Quit on PSTV. |
 | [Dev474 · comparison](reports/DEV474_WEATHER_RENDER.md) | At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. The player default stays unchanged. |
 | [Dev473 · internal](reports/DEV473_SAVE_ORDER.md) | A delayed quicksave can no longer direct the next quicksave back onto a newer manual overwrite. |
 | [Dev472 · internal](reports/DEV472_LOAD_GAME.md) | Load Game checks the saved mission and its level file before leaving the current game. If the check fails, choose another save or return to play. |

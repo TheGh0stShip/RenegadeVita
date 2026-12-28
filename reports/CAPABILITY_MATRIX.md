@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev475](DEV475_CONTROL_PROFILES.md) · Host deletion kept the selected profile. PSTV skipped two unchanged list writes. | Check custom profile deletion and interrupted writes on both devices. |
 | [Dev474](DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | Time vertex preparation and draw calls separately. Check moving views and handheld frame pacing. |
 | [Dev473](DEV473_SAVE_ORDER.md) · The host preserved both manual overwrites after an earlier quicksave exceeded the five-second wait. | Check slow storage and visible feedback on both devices. |
 | [Dev472](DEV472_LOAD_GAME.md) · Two warnings returned to their rows on PSTV. After death in M03, a valid selection loaded M02. | Check warning text and repeat on handheld. |

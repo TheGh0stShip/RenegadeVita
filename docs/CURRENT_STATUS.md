@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev473](../reports/DEV473_SAVE_ORDER.md) is the current internal alpha. If a slow quicksave finishes while Save Game is open, the next quicksave respects the slot you most recently overwrote.
+[Dev475](../reports/DEV475_CONTROL_PROFILES.md) is the current internal alpha. The Controls menu keeps the selected profile when you delete one above it. PSTV loaded M02, returned to the menu and quit without rewriting unchanged settings. Deletion has been tested on the host.
+
+[Dev473](../reports/DEV473_SAVE_ORDER.md) protects a manual overwrite when a slow quicksave finishes while Save Game is open.
 
 [Dev474](../reports/DEV474_WEATHER_RENDER.md) is a separate renderer comparison. At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. The PSTV was restored to dev473.
 

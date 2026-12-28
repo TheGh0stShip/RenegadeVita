@@ -185,6 +185,31 @@ int Renegade_Manual_Save_Slot_Number(const char *name, bool include_companions)
 	return 0;
 }
 
+// A failed read does not prove first use. Leave unreadable profiles and
+// interrupted replacements alone, including case variants of the filenames.
+bool Renegade_Control_List_Missing()
+{
+	const auto folder = Renegade_Resolve_Path(Roots, "user/config", RENEGADE_PATH_READ);
+	struct stat status;
+	if (!folder.success || !folder.writable_namespace || !folder.existing_case_matched ||
+		lstat(folder.physical, &status) != 0 || !S_ISDIR(status.st_mode)) return false;
+	DIR *directory = opendir(folder.physical);
+	if (!directory) return false;
+	bool missing = false;
+	for (;;) {
+		errno = 0;
+		const dirent *entry = readdir(directory);
+		if (!entry) {
+			missing = errno == 0;
+			break;
+		}
+		if (!strcasecmp(entry->d_name, "CONFIG.DAT") ||
+			!strcasecmp(entry->d_name, "CONFIG.DAT.pending") ||
+			!strcasecmp(entry->d_name, "CONFIG.DAT.previous")) break;
+	}
+	return closedir(directory) == 0 && missing;
+}
+
 int Renegade_First_Free_Manual_Save_Slot()
 {
 	// An unreadable save still occupies its name. Reserve interrupted writes

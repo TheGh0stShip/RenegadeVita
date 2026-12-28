@@ -41,6 +41,8 @@
 #include "editctrl.h"
 #include "renegade_ui_pointer_tokens.h"
 #include "renegade_mission_ranks.h"
+#include "renegade_file_factory.h"
+#include "renegade_find_files.h"
 #include "renegade_vita_control_labels.h"
 #include "renegade_vita_help_screen.h"
 #include "renegade_vita_loading_caps.h"
@@ -457,9 +459,108 @@ bool Check_Unwritable_Profile_List()
 	return Check("unwritable_profile_list_is_left", unwritable.opened == 1);
 }
 
+// Count every completed dictionary write, including failures. Ignore the
+// individual inputNN.cfg files. These dialogs run in their own user tree.
+static unsigned profile_writes;
+static void Count_Profile_Write(const char *target, int, unsigned long long, bool,
+	unsigned long long, unsigned long long, bool)
+{
+	const char *leaf = target ? strrchr(target, '/') : nullptr;
+	if (leaf && !strcasecmp(leaf + 1, "CONFIG.DAT")) ++profile_writes;
+}
+
+std::vector<char> Profile_List_Bytes()
+{
+	std::vector<char> bytes;
+	FileClass *file = _TheWritingFileFactory->Get_File("user/config/CONFIG.DAT");
+	if (file && file->Open(FileClass::READ)) {
+		const int size = file->Size();
+		if (size > 0) {
+			bytes.resize(size);
+			if (file->Read(bytes.data(), size) != size) bytes.clear();
+		}
+		file->Close();
+	}
+	if (file) _TheWritingFileFactory->Return_File(file);
+	return bytes;
+}
+
+bool Check_Profile_List()
+{
+	using Profiles = InputConfigMgrClass;
+	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Count_Profile_Write);
+	const auto before = Profile_List_Bytes();
+	profile_writes = 0;
+	Profiles::Initialize();
+	Profiles::Shutdown();
+	bool valid = Check("unmodified_profile_list_untouched", profile_writes == 0 &&
+		!before.empty() && before == Profile_List_Bytes());
+
+	Profiles::Initialize();
+	const int first = Profiles::Add_Configuration(L"First");
+	const int active = Profiles::Add_Configuration(L"Active");
+	InputConfigClass wanted, current;
+	valid = Check("custom_profiles_created", first > 0 && active == first + 1 &&
+		Profiles::Get_Current_Configuration(wanted) && wanted.Is_Custom()) && valid;
+	const int last = Profiles::Add_Configuration(L"Last");
+	Profiles::Load_Configuration(wanted);
+	Profiles::Delete_Configuration(first);
+	valid = Check("delete_before_active", last == active + 1 &&
+		Profiles::Get_Current_Configuration_Index() == first &&
+		Profiles::Get_Current_Configuration(current) &&
+		!strcmp(wanted.Get_Filename(), current.Get_Filename())) && valid;
+	Restart_Without_Shutdown();
+	valid = Check("deletion_survives_home_close", Profiles::Get_Configuration_Count() == last &&
+		Profiles::Get_Current_Configuration(current) &&
+		!strcmp(wanted.Get_Filename(), current.Get_Filename())) && valid;
+	// Changing only the selection must still persist through normal shutdown.
+	Profiles::Load_Default_Configuration();
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	valid = Check("selection_only_survives", Profiles::Get_Current_Configuration(current) &&
+		current.Is_Default()) && valid;
+	Profiles::Load_Configuration(wanted);
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	valid = Check("reselect_custom_survives", Profiles::Get_Current_Configuration(current) &&
+		!strcmp(wanted.Get_Filename(), current.Get_Filename())) && valid;
+	Profiles::Delete_Configuration(first + 1);
+	valid = Check("delete_after_active", Profiles::Get_Current_Configuration(current) &&
+		!strcmp(wanted.Get_Filename(), current.Get_Filename())) && valid;
+	Profiles::Delete_Configuration(wanted.Get_Filename());
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	valid = Check("delete_active_restores_default", Profiles::Get_Configuration_Count() == first &&
+		Profiles::Get_Current_Configuration(current) && current.Is_Default()) && valid;
+	Profiles::Shutdown();
+	// Saving a new profile changes the on-disk selection immediately. Return
+	// to the startup selection before shutdown, then reload the edited list.
+	Profiles::Initialize();
+	const int extra = Profiles::Add_Configuration(L"Temporary");
+	Profiles::Load_Default_Configuration();
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	valid = Check("edit_and_restore_selection", extra == first &&
+		Profiles::Get_Configuration_Count() == first + 1 &&
+		Profiles::Get_Current_Configuration(current) && current.Is_Default()) && valid;
+	Profiles::Delete_Configuration(extra);
+	Profiles::Shutdown();
+	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(nullptr);
+	return valid;
+}
+
 // Change settings in the Controls menu, leave it, then start again.
 bool Check_Settings_Survive()
 {
+	// First use must create a list. An existing list must survive a no-edit
+	// cycle byte for byte, even when the reader falls back to defaults.
+	const bool first = Renegade_Control_List_Missing();
+	const auto before = Profile_List_Bytes();
+	InputConfigMgrClass::Initialize();
+	InputConfigMgrClass::Shutdown();
+	const auto after = Profile_List_Bytes();
+	if (!Check(first ? "first_profile_created" : "existing_profile_retained",
+			first ? !after.empty() : before == after)) return false;
 	InputConfigMgrClass::Initialize();
 	START_DIALOG(ControlsMenuClass);
 	DialogBaseClass *dialog = Opened(IDD_MENU_CONTROLS);
@@ -1096,6 +1197,7 @@ bool Host_Validate_Dialog_Controls()
 	valid = Check("pictures_take_no_focus", !ImageCtrlClass().Wants_Focus()) && valid;
 	valid = Check_Load_Menu() && valid;
 	valid = Check_Settings_Survive() && valid;
+	valid = Check_Profile_List() && valid;
 	valid = Check_Start_Leaves_Pause_Screen() && valid;
 	return Check("valid", valid);
 }

@@ -96,6 +96,17 @@ struct CampaignResumeProbe {
 	std::vector<std::array<int, 4>> conversations;
 	int vehicle = 0;
 
+	// Keep seat evidence in the host logs, outside both the original save
+	// and the host comparison file. An occupant count cannot detect a swap.
+	static void Report_Seat(const char *phase, SoldierGameObj &player)
+	{
+		auto *ride = player.Get_Vehicle();
+		if (!ride) return;
+		printf("a31.resume_seat phase=%s vehicle=%d seat=%d driver=%d seated=%d human=%d control=%d\n",
+			phase, ride->Get_ID(), ride->Find_Seat(&player), ride->Get_Driver() == &player,
+			player.Is_In_Vehicle(), player.Is_Human_Controlled(), player.Is_Control_Enabled());
+	}
+
 	static int Hash(const char *name)
 	{
 		unsigned value = 0;
@@ -279,6 +290,7 @@ struct CampaignResumeProbe {
 	{
 		CampaignResumeProbe actual;
 		if (!actual.Capture(player)) return false;
+		Report_Seat("load", player);
 		const bool vitals = health == actual.health && shield == actual.shield;
 		const bool inventory = selected == actual.selected && weapons == actual.weapons;
 		if (!inventory) {

@@ -1,5 +1,18 @@
 # Known gaps
 
+## Dev447 · December 28, 2026
+
+The [quicksave fallback](DEV447_QUICKSAVE_ROTATION.md) cannot protect
+rotation if both preference writes fail or the process stops between
+the save and the first successful preference write. Check on-screen
+feedback and handheld storage behavior. No full-card test was run.
+
+All three fresh host profiles reached M02. Ordinary retries still ran
+out during the [approach to the dam](campaign/M02_READINESS.md).
+Six of 12 attempts reached 400990 on foot. A host replay from a
+native PSTV save reached 400501 once. Confirm progression under
+normal controls, including M02 to M03, on the physical player build.
+
 ## Dev446 · December 28, 2026
 
 Remote PSTV input and WWUI state confirm [M01 objective selection](campaign/M01_READINESS.md).

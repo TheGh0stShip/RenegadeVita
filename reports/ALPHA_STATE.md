@@ -2,7 +2,12 @@
 
 ## December 28, 2026
 
-Dev446 is the latest internal player build. PSTV opened both EVA tabs
+Dev447 is the latest internal player build. PSTV preserved the new
+[M02 quicksave](DEV447_QUICKSAVE_ROTATION.md) across a failed settings
+update and restart. Three unassisted host campaigns completed M13
+and M01, then exhausted retries in M02.
+
+On dev446, PSTV opened both EVA tabs
 after [M01 objective 106](campaign/M01_READINESS.md) appeared and
 returned to play twice. The first finger now owns a touch drag through
 release. That fix awaits handheld confirmation. Vita3K verified the

@@ -1,5 +1,31 @@
 # M01 readiness
 
+## Dev447 host repeat · December 28, 2026
+
+Three fresh profiles used the original routes from M13, with three
+ordinary retries allowed per mission and no assistance. All three
+passed the [handoff check](../../tools/check_m01_handoff.py). Each
+winning M01 attempt completed primaries 106, 107, 108 and 113. The
+next mission restored state and inventory, reloaded both ranks and
+reached marker 405119 under player control. No run completed M02.
+
+| Step | M13 retries | M01 retries | Ranks M13 / M01 | Four M02 death goals |
+| --- | ---: | ---: | --- | --- |
+| 16 ms | 0 | 2 | 4 / 3 | 14, 14, 12, 14 |
+| 33 ms | 0 | 2 | 4 / 2 | 14, 14, 12, 12 |
+| 50 ms | 0 | 1 | 4 / 2 | 12, 12, 12, 17 |
+
+The 16 ms run reached M02 for the first time in this comparison.
+The host now follows Vita's release rule for a held key after an input
+flush. There is no demonstrated causal link to the changed outcome.
+At each speed the pilot's timed samples matched the dev446 run until
+the first M01 restart. The first differing samples were at 729.69 /
+729.71 s, 749.08 / 748.98 s and 829.02 / 828.92 s respectively.
+`Restart_Mission_After_Death` uses `RunningClock` to let the original
+game wait for elapsed time. Its destructor adds that real duration to
+the stepped clock. A fixed simulation step alone cannot reproduce a
+restart exactly.
+
 ## Dev446 beach and EVA on PSTV · December 28, 2026
 
 The internal player build loaded an existing beach autosave on the

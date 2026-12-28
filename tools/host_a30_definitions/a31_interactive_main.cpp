@@ -3152,6 +3152,7 @@ static int Run_Session(int argc, char **argv)
 				if (file) root_factory.Return_File(file);
 				auto *player = CombatManager::Get_The_Star();
 				if (!unused || !player || !saved_state.Capture(*player)) return false;
+				CampaignResumeProbe::Report_Seat("save", *player);
 				saved_player_id = player->Get_ID();
 				player->Get_Position(&saved_position);
 				if (campaign_auto) {
@@ -3923,6 +3924,21 @@ static int Run_Session(int argc, char **argv)
 				}
 				if (campaign_resume) {
 					if (g_damaged_save.Seen_Enough(complete_frames)) break;
+					// After a cold vehicle load, distinguish a later loss of the
+					// vehicle in the simulation from a seat missing on arrival.
+					if (cycle == 2U && saved_state.vehicle && !g_damaged_save.Is_Case() &&
+						((complete_frames + 1U) % 120U == 0U || complete_frames + 1U == target_frames)) {
+						auto *ride = GameObjManager::Find_PhysicalGameObj(saved_state.vehicle);
+						auto *vehicle = ride ? ride->As_VehicleGameObj() : nullptr;
+						auto *player = CombatManager::Get_The_Star();
+						const bool seated = player && vehicle && player->Get_Vehicle() == vehicle &&
+							player->Is_In_Vehicle() && vehicle->Contains_Occupant(player);
+						printf("a31.resume_vehicle frame=%u present=%d health=%g seat=%d driver=%d control=%d\n",
+							complete_frames + 1U, vehicle != nullptr,
+							vehicle ? vehicle->Get_Defense_Object()->Get_Health() : 0.0f,
+							seated ? vehicle->Find_Seat(player) : -1, seated && vehicle->Get_Driver() == player,
+							player && player->Is_Control_Enabled());
+					}
 					if (trace_m03) {
 						unsigned state = 0;
 						for (int i = 0; i < ConversationMgrClass::Get_Active_Conversation_Count(); ++i) {

@@ -3,11 +3,13 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Dev446 verified the [first objective and EVA shortcuts](campaign/M01_READINESS.md)
-on PSTV. Compare the 16 ms M01 deaths with the two host runs that
-progressed into M02. The [M02 goal 11 checkpoint](campaign/M02_READINESS.md)
-loaded on PSTV. Continue to zone 400990 and compare the remaining road
-through goal 17. Check multi-finger input and focus changes on handheld.
+Dev447 reached [M02](campaign/M02_READINESS.md) at all three host
+steps. All 12 fresh campaign attempts failed there. Compare ordinary
+player control on the road from 400991 through 400501 with the host
+replay of the native PSTV save. Confirm the dam and M03 handoff.
+Check [quicksave feedback](DEV447_QUICKSAVE_ROTATION.md), multi-finger
+input and focus changes on handheld. The controlled PSTV failure
+leaves full-card and media removal behavior open.
 
 The [M08 save correction](campaign/M08_READINESS.md) restored control
 past the prison on PSTV. Next traverse the yard from spawn and compare

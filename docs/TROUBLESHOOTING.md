@@ -56,6 +56,15 @@ to read during play and prepares them on the next loading screen. These lists
 are `ux0:data/renegade/user/cache/*.first-use`. They hold file names only and
 can be deleted at any time.
 
+## Quicksave rotation after a storage error
+
+Back up the entire `ux0:data/renegade/user/` directory before making
+changes. In internal dev447 a successful save can leave
+`save/quicksave-rotation.pending` when the game cannot update its
+preference in `config/`. Keep this file with your saves. It tells the
+game which slot to use next, including when both save dates match.
+See [quicksave recovery](../reports/DEV447_QUICKSAVE_ROTATION.md).
+
 ## Reporting a campaign problem
 
 Check [package identity](INSTALLING.md) first. Include the mission, last

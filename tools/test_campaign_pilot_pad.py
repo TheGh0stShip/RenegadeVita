@@ -43,6 +43,17 @@ int main()
 		DirectInput::Read();	// still down: held, but not pressed again
 		CHECK(Held(DirectInput::Get_Keyboard_Button(entry.key)) && !Hit(DirectInput::Get_Keyboard_Button(entry.key)));
 		for (int i = 0; i < 256; ++i) CHECK(i == entry.key || !Held(DirectInput::Get_Keyboard_Button(i)));
+		// A level load or menu flush must not turn a held button into a new Action.
+		DirectInput::Flush();
+		DirectInput::Flush();
+		DirectInput::Read();
+		CHECK(DirectInput::Get_Keyboard_Button(entry.key) == 0);
+		sample.buttons = 0;
+		DirectInput::Read();
+		CHECK(DirectInput::Get_Keyboard_Button(entry.key) == DirectInput::DI_BUTTON_RELEASED);
+		sample.buttons = entry.button;
+		DirectInput::Read();
+		CHECK(Held(DirectInput::Get_Keyboard_Button(entry.key)) && Hit(DirectInput::Get_Keyboard_Button(entry.key)));
 	}
 	sample = CampaignPilotPad();
 	sample.buttons = PILOT_PAD_RTRIGGER;

@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev447 · internal](reports/DEV447_QUICKSAVE_ROTATION.md) | On PSTV, a failed preference update left the newest M02 quicksave intact. After a fresh launch the next save went to the other slot. |
 | [Dev446 · M02](reports/campaign/M02_READINESS.md) | PSTV loaded a host checkpoint with the player still in the vehicle, registered movement input and exited cleanly. The route to the dam remains open. |
 | [Dev446 · M01](reports/campaign/M01_READINESS.md) | PSTV registered the first beach objective, opened Objectives and Map, resumed twice and quit cleanly. Separate unassisted host runs reached M02 after retries. |
 | [Dev445 · M11 ending](reports/campaign/M11_READINESS.md) | From an assisted late save, PSTV finished M11, saved the rank and movie unlock, played the finale to its end and returned to the menu. Six frames dropped. |

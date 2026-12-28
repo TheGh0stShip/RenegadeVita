@@ -1,5 +1,17 @@
 # Renegade Vita port status
 
+## Dev447 internal player build · December 28, 2026
+
+PSTV verified [quicksave rotation](DEV447_QUICKSAVE_ROTATION.md)
+across a configuration failure and a fresh launch in M02. The second
+process preserved the newest file. Both sessions quit cleanly.
+
+The [host pilot](campaign/CLAUDE_INTEGRATION_REVIEW.md) now checks
+the restored driver's seat and rejects an absent waypoint as evidence
+of arrival. All three unassisted campaigns restored the first two
+ranks and reached [M02](campaign/M02_READINESS.md). All 12 M02
+attempts ended in death. The port remains in alpha.
+
 ## Dev446 internal player build · December 28, 2026
 
 PSTV reached [M01 primary 106](campaign/M01_READINESS.md) from a beach

@@ -132,6 +132,68 @@ int main(int argc, char **argv) {
             run('ss', 'BA')
             self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
 
+            # One more successful B, then a new process. The old preference
+            # alone would pick B again. Equal timestamps cannot break the tie.
+            run('s', 'B')
+            for slot in (a, b):
+                os.utime(slot, (1700000000, 1700000000))
+            run('f', 'A')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
+            recovery = d/'save/quicksave-rotation.pending'
+            self.assertEqual(recovery.read_bytes(), b'RVQS1 A\n')
+            recovery.rename(str(recovery)+'.previous')
+            run('s', 'A')
+            self.assertEqual(recovery.read_bytes(), b'RVQS1 B\n')
+            self.assertFalse(Path(str(recovery)+'.previous').exists())
+            run('s', 'B')
+            # Restore config writes. Keep the last good B through recovery.
+            Path(str(marker)+'.tmp').rmdir()
+            b.write_bytes(b'last good B')
+            for slot in (a, b):
+                os.utime(slot, (1700000000, 1700000000))
+            run('s', 'A')
+            self.assertEqual(b.read_bytes(), b'last good B')
+            self.assertFalse(recovery.exists())
+            self.assertEqual(marker.read_bytes(), b'RVQS1 B\n')
+            run('s', 'B')
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+
+            # Mirrored case. A stale, truncated recovery cannot override
+            # the primary. A missing slot still takes priority in Commando.
+            recovery.write_bytes(b'RVQS1 B\nextra')
+            run('f', 'A')
+            Path(str(marker)+'.tmp').mkdir()
+            run('s', 'A')
+            for slot in (a, b):
+                os.utime(slot, (1700000000, 1700000000))
+            run('f', 'B')
+            a.unlink()
+            run('s', 'A')
+            Path(str(marker)+'.tmp').rmdir()
+            run('s', 'B')
+            self.assertFalse(recovery.exists())
+
+            # The config directory itself can be unavailable while the
+            # save directory remains writable. Keep the normal marker intact.
+            config = d/'config'
+            config.rename(d/'config-away')
+            config.write_bytes(b'not a directory')
+            run('s', 'A')
+            self.assertEqual(recovery.read_bytes(), b'RVQS1 B\n')
+            self.assertEqual(config.read_bytes(), b'not a directory')
+            config.unlink()
+            (d/'config-away').rename(config)
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+            # The restored primary must supersede the pending copy even
+            # if a new temporary file beside that copy cannot be opened.
+            pending_tmp = Path(str(recovery)+'.tmp')
+            pending_tmp.mkdir()
+            run('s', 'B')
+            self.assertFalse(recovery.exists())
+            self.assertTrue(pending_tmp.is_dir())
+            self.assertEqual(marker.read_bytes(), b'RVQS1 A\n')
+            run('s', 'A')
+
     def test_atomic_round_trip_validation_and_failed_write(self):
         self.run_contract([])
 

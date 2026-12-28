@@ -78,6 +78,30 @@ Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
 
+## Dev447 integration checks
+
+The host pad now uses the same buffered keyboard release rule as
+Vita after an input flush. Before the change a held Triangle could
+deliver a second Action hit after a level load. The original pad
+harness now exercises all eight mapped keys through two flushes,
+release and a fresh press. Joystick buttons retain their normal
+polling rule.
+
+The [pilot runner](../../tools/campaign_pilot/README.md) checks both
+the occupied seat and driver role across a cold load. It now rejects
+an absent `goto` destination as checkpoint evidence. A one-line
+route to nonexistent 499999 previously yielded a verified save after
+1.02 seconds. The same input now fails verification. A disappeared
+zone can still be legitimate during normal play, so the underlying
+route logic and authored script behavior are unchanged.
+
+All three [fresh starts](M01_READINESS.md) made it through M13 and
+M01 without assistance this time, then failed in M02. A separate
+[PSTV quicksave](M02_READINESS.md) loaded on both PSTV and the host.
+The 50 ms host replay reached 400501 and completed 211 and 214.
+The [rotation fix](../DEV447_QUICKSAVE_ROTATION.md) addresses the
+case where a save succeeds but its preference update fails.
+
 ## Dev446 integration checks
 
 Claude's host pilot now has a separate [M01 beach checkpoint and

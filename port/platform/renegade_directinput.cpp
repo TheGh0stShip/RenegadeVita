@@ -577,20 +577,26 @@ void Apply_Pad_Source(char *keys, char *joystick, long *mouse)
 	if (!active && !g_pad_source_applied) return;
 	if (!active) pad = CampaignPilotPad();
 	g_pad_source_applied = active;
-	const auto set = [&pad](char &state, uint32_t button) {
-		state = static_cast<char>(RenegadeVitaInput::Advance_Button_State(
-			static_cast<uint8_t>(state), (pad.buttons & button) != 0U));
+	// A level load can flush a held key between two pilot samples. Use the
+	// same buffered release rule as the physical controller.
+	const auto key = [&pad, keys](unsigned index, uint32_t button) {
+		keys[index] = static_cast<char>(g_keyboard.Advance(index,
+			static_cast<uint8_t>(keys[index]), (pad.buttons & button) != 0U));
 	};
-	set(keys[DIK_SPACE], PILOT_PAD_CROSS);
-	set(keys[DIK_LCONTROL], PILOT_PAD_CIRCLE);
-	set(keys[DIK_E], PILOT_PAD_TRIANGLE);
-	set(keys[DIK_R], PILOT_PAD_SQUARE);
-	set(keys[DIK_LEFT], PILOT_PAD_LEFT);
-	set(keys[DIK_RIGHT], PILOT_PAD_RIGHT);
-	set(keys[DIK_UP], PILOT_PAD_UP);
-	set(keys[DIK_DOWN], PILOT_PAD_DOWN);
-	set(joystick[0], PILOT_PAD_LTRIGGER);
-	set(joystick[1], PILOT_PAD_RTRIGGER);
+	key(DIK_SPACE, PILOT_PAD_CROSS);
+	key(DIK_LCONTROL, PILOT_PAD_CIRCLE);
+	key(DIK_E, PILOT_PAD_TRIANGLE);
+	key(DIK_R, PILOT_PAD_SQUARE);
+	key(DIK_LEFT, PILOT_PAD_LEFT);
+	key(DIK_RIGHT, PILOT_PAD_RIGHT);
+	key(DIK_UP, PILOT_PAD_UP);
+	key(DIK_DOWN, PILOT_PAD_DOWN);
+	const auto trigger = [&pad, joystick](unsigned index, uint32_t button) {
+		joystick[index] = static_cast<char>(RenegadeVitaInput::Advance_Button_State(
+			static_cast<uint8_t>(joystick[index]), (pad.buttons & button) != 0U));
+	};
+	trigger(0, PILOT_PAD_LTRIGGER);
+	trigger(1, PILOT_PAD_RTRIGGER);
 	const auto left = RenegadeVitaInput::Sample_Device_Stick(pad.lx, pad.ly);
 	const auto right = RenegadeVitaInput::Sample_Device_Stick(pad.rx, pad.ry);
 	g_vita_joystick_axis[DirectInput::JOYSTICK_X_AXIS] = left.x.logical;

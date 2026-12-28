@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev447 quicksave rotation and campaign replay · December 28, 2026
+
+PSTV loaded a native M02 save and [rotated B to A](DEV447_QUICKSAVE_ROTATION.md)
+across a failed preference write and a restart. All pre-test saves and
+configurations matched after cleanup. The title is idle on dev447.
+Vita3K verified the installed executable without launch.
+
+All 209 focused tests and 1,423 pure host cases passed. The canonical
+build reused the dev318 integrated host log and ran a separate group
+of 583 tests with no skips. All 711 ARM steps and 18 checksums passed.
+Three unassisted campaigns completed M13 and M01 with retries and
+then failed in M02. Next check the [road to the dam](campaign/M02_READINESS.md)
+under ordinary controls and verify handheld input and save feedback.
+
 ## Dev446 beach, EVA and host handoffs · December 28, 2026
 
 PSTV recorded [M01 primary 106](campaign/M01_READINESS.md), the

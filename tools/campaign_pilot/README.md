@@ -104,11 +104,14 @@ and the private `user/save/hostresume.*` files together. A failure can
 mean that an idle player died. Check the last frame and inventory
 differences before attributing a failure to the reader.
 
-For an in-vehicle checkpoint, add `--require-vehicle`. This checks
-that the saved and reloaded player occupy the same vehicle at load
-time. A pair of zero IDs means the player was on foot and fails this
-optional check. It does not require staying in the vehicle throughout
-the idle interval. The [M02 road test](../../reports/campaign/M02_READINESS.md)
+For an in-vehicle checkpoint, add `--require-vehicle`. The player must
+occupy the same vehicle and seat when the new process loads the save.
+The test checks the driver role, human ownership, seated state and
+control flag. A zero vehicle ID or missing seat record fails the check.
+Use a rebuilt host binary that emits `a31.resume_seat`. The periodic
+`a31.resume_vehicle` samples show later changes separately. The player
+may leave the vehicle during the idle interval. The
+[M02 road test](../../reports/campaign/M02_READINESS.md)
 uses the original mission vehicle and no assistance.
 
 ```bash
@@ -120,6 +123,15 @@ python3 tools/run_campaign_pilot.py M02 \
 Use one campaign mission with zero restarts. The supported goal range is
 1–128 and the idle interval is 1–36,000 frames (default 600). An assisted
 setup remains assisted evidence even when the reload uses no assistance.
+
+For a `goto` checkpoint, the runner now rejects a missing destination.
+The pilot may continue past a one-shot zone that has already disappeared.
+That event alone cannot verify arrival. The check applies to the
+requested checkpoint, leaving earlier goal outcomes in the log for review.
+
+During death-menu restarts, the host runs the clock in real time while
+the original game waits. Runs with the same step can diverge after a
+restart. Compare the first differing sample and retain every failed run.
 
 To play from a saved point, use `--load-save FILE --route TAIL.route`
 instead of `--checkpoint-goal`. Supply the remaining goals for that map.

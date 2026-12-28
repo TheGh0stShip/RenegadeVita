@@ -36,6 +36,24 @@ tests. Set `RENEGADE_HOST_CURL_INCLUDE` to its
 `include/x86_64-linux-gnu` directory. The optional prewarm check reads
 the original M00 discovery receipt via `RENEGADE_M00_TYPED_RECEIPT`.
 
+## Protecting the newest quicksave
+
+On internal dev447 the original game still alternates A and B after
+a successful write and fills a missing slot first. The normal next-slot
+record is `user/config/quicksave-v1.cfg`. If the save commits but
+writing that record fails, the port tries the same eight-byte record
+at `user/save/quicksave-rotation.pending`. A valid pending record
+takes priority on restart, including when the two save timestamps are
+equal. The record is refreshed before retrying the normal write and
+removed once the normal record is current. Load Game enumerates
+`*.sav`, so the pending record is outside the list.
+
+Keep both the save and config directories together when backing up.
+The original save format has not changed. If neither location accepts
+metadata or power is lost before either record commits, the next
+launch may still have an outdated preference. No full-card or power
+loss guarantee follows from the recovery test.
+
 ## Frontend input timing
 
 Dev440 can time the existing controller and front/rear touch reads during

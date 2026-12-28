@@ -390,6 +390,7 @@ class CheckpointTests(unittest.TestCase):
         self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False,
                               binary=ROOT / "fake", retail=ROOT)
         self.written = [
+            "A4 campaign pilot: t=90.0 pos=88.0,310.0,-13.2 goal_begin 12 line=14 goto 100361 #",
             "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
             "a31.campaign_pilot_checkpoint_goal=12", "a31.campaign_resume_written=true",
             "a31.campaign_resume_fresh_process_written=true"]
@@ -434,6 +435,14 @@ class CheckpointTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
 
+    def test_checkpoint_waypoint_cannot_be_proved_by_its_absence(self):
+        absent = "A4 campaign pilot: t=91.1 pos=88.0,310.0,-13.2 goal_target_absent target=100361"
+        self.written.insert(0, absent.replace("100361", "100200"))
+        self.check()  # An earlier one-shot zone does not invalidate the later crossing.
+        self.written.insert(2, absent)
+        with self.assertRaisesRegex(ValueError, "waypoint"):
+            self.check()
+
     def test_reload_must_leave_the_save_unchanged(self):
         with self.assertRaises(ValueError):
             self.check(change=True)
@@ -447,6 +456,9 @@ class CheckpointTests(unittest.TestCase):
         self.loaded.pop()
         self.opts.require_vehicle = True
         valid = moment("1500000484/1500000484")
+        seat = "vehicle=1500000484 seat=0 driver=1 seated=1 human=1 control=1"
+        self.written.append("a31.resume_seat phase=save " + seat)
+        self.loaded.append("a31.resume_seat phase=load " + seat)
         baseline = self.loaded
         for records in ([], [moment("0/0")], [moment("484/0")], [moment("0/484")],
                         [moment("484/485")], [moment("484/4840")], [valid, valid],
@@ -456,6 +468,30 @@ class CheckpointTests(unittest.TestCase):
                 self.check()
         self.loaded = baseline + [valid]
         self.check()
+
+    def test_occupied_checkpoint_cannot_silently_change_seats(self):
+        self.opts.require_vehicle = True
+        self.loaded.append("a31.resume_moment conversations=0 vehicle=81/81 cinematic=0")
+        passenger = "vehicle=81 seat=1 driver=0 seated=1 human=1 control=1"
+        self.written.append("a31.resume_seat phase=save " + passenger)
+        baseline = self.loaded
+        loaded = "a31.resume_seat phase=load " + passenger
+        self.loaded = baseline + [loaded]
+        self.check()
+        for old, new in (("seat=1", "seat=2"), ("seat=1", "seat=-1"), ("driver=0", "driver=1"),
+                         ("seated=1", "seated=0"), ("human=1", "human=0"), ("control=1", "control=0"),
+                         ("vehicle=81", "vehicle=82"), ("phase=load", "phase=save")):
+            with self.subTest(old=old), self.assertRaisesRegex(ValueError, "vehicle"):
+                self.loaded = baseline + [loaded.replace(old, new)]
+                self.check()
+        for rows in ([], [loaded, loaded]):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "vehicle"):
+                self.loaded = baseline + rows
+                self.check()
+        self.loaded = baseline + [loaded]
+        self.written.pop()
+        with self.assertRaisesRegex(ValueError, "vehicle"):
+            self.check()
 
     def test_vehicle_requirement_is_opt_in_for_checkpoint_runs(self):
         settings = ["M02", "--checkpoint-goal", "11"]

@@ -14,6 +14,8 @@ namespace RenegadeQuicksave {
 struct Store {
 	char key[96] = {};
 	char path[1024] = {};
+	char recovery[1024] = {};
+	bool pending = false;
 	int next = -1;
 };
 inline Store &State() { static Store state; return state; }
@@ -40,6 +42,21 @@ inline bool Timestamp(const RenegadePathRoots &roots, const char *pattern, FILET
 		(stamp.dwHighDateTime || stamp.dwLowDateTime);
 }
 
+inline int Read_Preference(const char *path)
+{
+	if (!path[0]) return -1;
+	(void)Renegade_Recover_Interrupted_Replace(path);
+	FILE *file = fopen(path, "rb");
+	if (!file) return -1;
+	char data[9] = {};
+	const size_t count = fread(data, 1, sizeof(data), file);
+	const bool valid = count == 8 && feof(file) && !ferror(file);
+	fclose(file);
+	if (valid && !memcmp(data, "RVQS1 A\n", 8)) return 1;
+	if (valid && !memcmp(data, "RVQS1 B\n", 8)) return 0;
+	return -1;
+}
+
 inline void Configure(const RenegadePathRoots &roots, const char *key)
 {
 	Store &s = State();
@@ -50,15 +67,15 @@ inline void Configure(const RenegadePathRoots &roots, const char *key)
 	if (!path.success || !path.writable_namespace || strlen(path.physical) >= sizeof(s.path)) return;
 	strcpy(s.key, key);
 	strcpy(s.path, path.physical);
-	(void)Renegade_Recover_Interrupted_Replace(s.path);
-	if (FILE *file = fopen(s.path, "rb")) {
-		char data[9] = {};
-		const size_t count = fread(data, 1, sizeof(data), file);
-		const bool valid = count == 8 && feof(file) && !ferror(file);
-		fclose(file);
-		if (valid && !memcmp(data, "RVQS1 A\n", 8)) s.next = 1;
-		if (valid && !memcmp(data, "RVQS1 B\n", 8)) s.next = 0;
-	}
+	// A save may have committed while config was unwritable. Its pending
+	// preference lives beside the saves and wins even on a timestamp tie.
+	const RenegadeResolvedPath recovery = Renegade_Resolve_Path(roots,
+		"user/save/quicksave-rotation.pending", RENEGADE_PATH_WRITE);
+	if (recovery.success && recovery.writable_namespace && strlen(recovery.physical) < sizeof(s.recovery))
+		strcpy(s.recovery, recovery.physical);
+	s.next = Read_Preference(s.recovery);
+	s.pending = s.next >= 0;
+	if (!s.pending) s.next = Read_Preference(s.path);
 	// Older builds have no preference. Only infer it from two distinct,
 	// valid write times. A tie preserves the original engine default.
 	if (s.next < 0) {
@@ -71,22 +88,37 @@ inline void Configure(const RenegadePathRoots &roots, const char *key)
 	}
 }
 
-inline bool Set(bool next_a)
+inline bool Write_Preference(const char *path, bool next_a)
 {
-	Store &s = State();
-	s.next = next_a;
-	if (!s.path[0]) return false;
-	char tmp[sizeof(s.path) + 4];
-	const int length = snprintf(tmp, sizeof(tmp), "%s.tmp", s.path);
+	if (!path[0]) return false;
+	char tmp[sizeof(Store::path) + 4];
+	const int length = snprintf(tmp, sizeof(tmp), "%s.tmp", path);
 	if (length < 0 || static_cast<size_t>(length) >= sizeof(tmp)) return false;
 	FILE *file = fopen(tmp, "wb");
 	if (!file) return false;
 	bool ok = fputs(next_a ? "RVQS1 A\n" : "RVQS1 B\n", file) >= 0 &&
 		fflush(file) == 0 && fsync(fileno(file)) == 0;
 	if (fclose(file) != 0) ok = false;
-	if (ok) ok = Renegade_Replace_File(tmp, s.path);
+	if (ok) ok = Renegade_Replace_File(tmp, path);
 	if (!ok) remove(tmp);
 	return ok;
+}
+
+inline bool Set(bool next_a)
+{
+	Store &s = State();
+	s.next = next_a;
+	// Refresh a pending record first. If cleanup is interrupted, it must
+	// still agree with the new config record on the next launch.
+	const bool refreshed = s.pending && Write_Preference(s.recovery, next_a);
+	if (Write_Preference(s.path, next_a)) {
+		if (!s.pending) return true;
+		if (remove(s.recovery) == 0) s.pending = false;
+		return !s.pending || refreshed;
+	}
+	if (s.pending) return refreshed;
+	s.pending = Write_Preference(s.recovery, next_a);
+	return s.pending;
 }
 } // namespace RenegadeQuicksave
 

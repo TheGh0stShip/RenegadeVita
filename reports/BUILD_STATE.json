@@ -1,4 +1,293 @@
 {
+  "dev447_20261228": {
+    "candidate": "A3.5-dev447",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "patches": 827,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "script_factories": 1637,
+    "script_owner_initializers": 38,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "canonical_separate_group": {
+      "passed": 583,
+      "skipped": 0
+    },
+    "focused_tests": {
+      "passed": 209,
+      "skipped": 0
+    },
+    "pure_tests": {
+      "modules": 189,
+      "cases": 1423,
+      "failed_modules": 0
+    },
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "handheld": "No dev447 handheld run.",
+    "sha256": {
+      "host": "8a9007b5be0faa3948d7079396b9058844fbceb11e44dcea9ba3d2158732b2a5",
+      "vpk": "6389a48067d42e51abae90b02815b40594b0e96f572f8c58bf49eaf94c2ef936",
+      "elf": "f1fceaa50ad905992c8174549f6401735a4cb3fa402b2bf9d300841c270d445e",
+      "eboot.bin": "bee3b5d5f47ae51db02a1422b3998e3180226f03bf4beb8eb98f081dd4ca91e2"
+    },
+    "rotation_failure_test": "After the normal config write was refused, separate launches with equal file dates chose the other slot. Tested both directions under ASan and UBSan.",
+    "pad_input": "After Flush, a held keyboard-mapped pilot button must be released before another press. All eight mapped keys exercised.",
+    "prior_pstv_native_checkpoint": {
+      "candidate": "A3.5-dev446",
+      "host_seed_sha256": "b4b7de0c9a37f6b7a0e24e5ec9a71bdcb4e40eb76ebcf8d3ecdb802ada042781",
+      "quicksave_a_sha256": "52e4bc06416977f9b7777f77833af78846804a0a9af36f97d3439720ff1b754d",
+      "quicksave_bytes": 1110142,
+      "commit_us": 255228,
+      "next_slot": "B",
+      "separate_processes": true,
+      "clean_exit": true,
+      "verified_cleanup": true,
+      "visual_acceptance": false,
+      "receipt_sha256": "d3efee480918f9fbba79190a5589084926ecf6a17ddb45a98a17ccaef691859d",
+      "writer": {
+        "frames": 1324,
+        "player": 1500000297,
+        "occupied_at_frames_0_120": true,
+        "health": 100,
+        "objectives": 11,
+        "eva_rows": 9,
+        "session_sha256": "ae20871144372e74591362838d474e95c1ed452f62d7fd5d033d2ce8826770dc"
+      },
+      "cold": {
+        "frames": 174,
+        "player": 1500000297,
+        "occupied_at_frames_0_120": true,
+        "health": 100,
+        "objectives": 11,
+        "eva_rows": 9,
+        "session_sha256": "0475fbe8a9b5c39e1d0566b82fbef66c8f60a857827fa8b80ed9cc8cecac5ec3"
+      }
+    },
+    "host_initial_campaign_attempts": [
+      {
+        "step_ms": 16,
+        "m13_restarts": 0,
+        "m01_restarts": 2,
+        "ranks": [
+          "M13 4",
+          "M01 3"
+        ],
+        "m02": [
+          "restart:14",
+          "restart:14",
+          "restart:12",
+          "star_killed:14"
+        ],
+        "first_post_restart_sample_s": [
+          729.69,
+          729.71
+        ],
+        "ranks_sha256": "82ab2d59b5adaeee88dcbcb63470b6bbb30e699ce6911d502bb3670d74e96d11",
+        "log_sha256": "830710ac3acbd2e513a7dfc781decbec797975d8c4ecacdb3344f2a2a0c349a9"
+      },
+      {
+        "step_ms": 33,
+        "m13_restarts": 0,
+        "m01_restarts": 2,
+        "ranks": [
+          "M13 4",
+          "M01 2"
+        ],
+        "m02": [
+          "restart:14",
+          "restart:14",
+          "restart:12",
+          "star_killed:12"
+        ],
+        "first_post_restart_sample_s": [
+          749.08,
+          748.98
+        ],
+        "ranks_sha256": "f975cfab6dd11534937ab12dc21e00f65683a68c0d0a666c17d46c1aba1ebda9",
+        "log_sha256": "31557d557c6e5f7d4ba0569a22b82948d38ac6e1afd3a93e69995c3ddaf18622"
+      },
+      {
+        "step_ms": 50,
+        "m13_restarts": 0,
+        "m01_restarts": 1,
+        "ranks": [
+          "M13 4",
+          "M01 2"
+        ],
+        "m02": [
+          "restart:12",
+          "restart:12",
+          "restart:12",
+          "star_killed:17"
+        ],
+        "first_post_restart_sample_s": [
+          829.02,
+          828.92
+        ],
+        "ranks_sha256": "f975cfab6dd11534937ab12dc21e00f65683a68c0d0a666c17d46c1aba1ebda9",
+        "log_sha256": "4255f5380d49f3aab64a81412977d423e9ee938737b53fa5f6616990f8dffa58"
+      }
+    ],
+    "host_campaign_result": "Unassisted first two wins and arrival at M02 at each speed. All three full commands returned 1 after four player deaths in M02. Real time advances during restarts.",
+    "host_m02": {
+      "absent_waypoint": "Missing 499999 passed before the fix. The updated checker rejected the same absent target.",
+      "road_seat_checks": [
+        {
+          "step_ms": 16,
+          "driver": true,
+          "seat": 0,
+          "vehicle_id": 1500000451,
+          "idle_frames": 600,
+          "checkpoint_sha256": "5696484b32314fdd8bf9df4dac32af3ddd5d729324cbe2a531b0000697d151a6",
+          "log_sha256": "d9be6cc183a8481fab2ab0e67ed036549844dcc823971c6f84532e7bf6c9993c",
+          "reload_sha256": "3c018fa9fe75166f54cd79984a398d9ac3dffe11ac8ea116f80e17ab258a3a8f"
+        },
+        {
+          "step_ms": 33,
+          "driver": true,
+          "seat": 0,
+          "vehicle_id": 1500000484,
+          "idle_frames": 600,
+          "checkpoint_sha256": "9ea28e574c356c52b45bf471aa7518b555c6e7414f92bfb88c124a523a57b906",
+          "log_sha256": "7f1cbadd6878305ae61eb5c0afb27a7b7e800a29e58b829120891010475f7557",
+          "reload_sha256": "b72e2e7821610828328f9a824a787b43322cccd8c4242252d686f40faa6afa3d"
+        },
+        {
+          "step_ms": 50,
+          "driver": true,
+          "seat": 0,
+          "vehicle_id": 1500000478,
+          "idle_frames": 600,
+          "checkpoint_sha256": "2b7b99eccc013b1e21d21dee0d91d0f5448279e9925a66a44c85e9078521c090",
+          "log_sha256": "5e154cb67371ee0e8d755320d1cc0423a396ec693a76fd47daecc901c17ee8be",
+          "reload_sha256": "c30add60989bec5eab674b66a34f274f1fb01d482e71d6c84b24dbb69bc38ef6"
+        }
+      ],
+      "neutral_from_same_33ms_save": [
+        {
+          "step_ms": 16,
+          "frames": 3750,
+          "last_vehicle_frame": 1440,
+          "last_vehicle_health": 97.25,
+          "first_absent_frame": 1560,
+          "player_survived": false,
+          "log_sha256": "fa1c1f73e81d15c923402302b842cc4b8cb6902a1326ec0683ba6ed81de7fce8"
+        },
+        {
+          "step_ms": 33,
+          "frames": 1818,
+          "last_vehicle_frame": 720,
+          "last_vehicle_health": 102,
+          "first_absent_frame": 840,
+          "player_survived": true,
+          "log_sha256": "5c7280da5a78a8af3c398b31462c916c4b3571e19eb93953b43513e432989f77"
+        },
+        {
+          "step_ms": 50,
+          "frames": 1200,
+          "last_vehicle_frame": 480,
+          "last_vehicle_health": 69.5581,
+          "first_absent_frame": 600,
+          "player_survived": false,
+          "log_sha256": "21f37cd2ab61a62bbbcc0164d2bb693bd6e7998990563a6f85331463217e84be"
+        }
+      ],
+      "baseline": [
+        {
+          "step_ms": 16,
+          "reached": [],
+          "death_s": 41.06,
+          "next_marker": 400990,
+          "log_sha256": "57c7a483010fc76275b3cd6d50af705564f527e9c257d9610d9f72c338cf816e"
+        },
+        {
+          "step_ms": 33,
+          "reached": [],
+          "death_s": 33.56,
+          "next_marker": 400990,
+          "log_sha256": "412ffdd349e16b24e1c27dadbe3c0af9f2a3aee96b2908ee2246e4bb3c3bb900"
+        },
+        {
+          "step_ms": 50,
+          "reached": [],
+          "death_s": 34.5,
+          "next_marker": 400990,
+          "log_sha256": "8b9e5182e2d6e9822fe4b80fab4fb7a25e3733f3d94f855179b7f35ec9cca1cc"
+        }
+      ],
+      "from-pstv": [
+        {
+          "step_ms": 16,
+          "reached": [],
+          "death_s": 37.5,
+          "next_marker": 400990,
+          "log_sha256": "8798a91e2169431d9ae4ff9fe394b4ded21a0fd97afc48352aa6b47d0a084579"
+        },
+        {
+          "step_ms": 33,
+          "reached": [],
+          "death_s": 46.76,
+          "next_marker": 400990,
+          "log_sha256": "00cd2ccd5721b7cada67b2523f0f51bfeba87cd65e83613de592238712c03bcc"
+        },
+        {
+          "step_ms": 50,
+          "reached": [
+            400990,
+            400187,
+            400992,
+            400201,
+            400501
+          ],
+          "death_s": 349.34,
+          "next_marker": 400269,
+          "log_sha256": "6f4b82567a0e050ada50091efff4e5ed61d94ba5c4e65ce9c345f8b3cffda8f2"
+        }
+      ],
+      "pilot_roads_note": "The baseline used each step's own goal 11 save. The from-pstv runs all used the original dev446 native A. All six ended in death."
+    },
+    "pstv_m02_rotation": {
+      "seed_dev446_a_sha256": "52e4bc06416977f9b7777f77833af78846804a0a9af36f97d3439720ff1b754d",
+      "refused": {
+        "loaded": "A",
+        "written": "B",
+        "frames": 344,
+        "in_vehicle_frames_0_120": true,
+        "initial_control": true,
+        "objectives": 11,
+        "bytes": 1113273,
+        "commit_us": 512107,
+        "save_sha256": "f112bc22155e326a08d8f0a69f781501d822880d13cafee7e53dd452db4211e9",
+        "primary": "B",
+        "pending": "A",
+        "session_sha256": "d15a3cb5f6cf1c90c32867cb8bc5cee262023b5d32360b915923ee4021258de6"
+      },
+      "recovered": {
+        "loaded": "B",
+        "written": "A",
+        "frames": 421,
+        "in_vehicle_frames_0_120": true,
+        "initial_control": true,
+        "objectives": 11,
+        "bytes": 1104359,
+        "commit_us": 419933,
+        "save_sha256": "5811c2e992b4bd2b649ca81ad0036047e86bd714549e358935a15c299014b51a",
+        "primary": "B",
+        "pending": null,
+        "session_sha256": "e539547d682952a126ee8c5ef0a227a35ec943163bbb29de849cdab6327b6210"
+      },
+      "separate_processes": true,
+      "b_preserved": true,
+      "clean_exit": true,
+      "visual_acceptance": false,
+      "verified_cleanup": true,
+      "unchanged_saves": 2,
+      "unchanged_configurations": 3,
+      "idle": true,
+      "receipt_sha256": "48403b5a190df3944554cf2b6e0ee1ecff945d437270c943c311092e60eb6fce"
+    }
+  },
   "dev446_20261228": {
     "candidate": "A3.5-dev446",
     "development_checkpoint": false,

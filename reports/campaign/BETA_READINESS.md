@@ -12,9 +12,10 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev447 PSTV](../DEV447_QUICKSAVE_ROTATION.md) loaded a native M02 save, wrote B during a configuration failure, and preserved B when the next process wrote A. | Verify the notice and recovery on handheld. Media removal and a full card remain untested. |
 | [Dev446 M02](M02_READINESS.md) retained vehicle occupancy on six host reloads. PSTV loaded one of those files and recorded control, movement input and a clean exit. | Check the approach to zone 400990. All eight unassisted campaign attempts lost the vehicle before reaching it. |
 | [Dev446 PSTV](M01_READINESS.md) activated primary 106 from an existing beach save. Both EVA shortcuts selected the requested tabs, Circle resumed twice and movement continued. | Check the actual picture, speech, controller and handheld touch panel. The new drag correction has simulated input coverage only. |
-| The [unassisted host pilot](M01_READINESS.md) won M13 and M01 at 33 and 50 ms with normal restarts. Both ranks reloaded, then control and the first M02 marker were verified. | At 16 ms the pilot died four times in M01. Both later runs exhausted retries on the [road to the dam](M02_READINESS.md). |
+| The [dev447 host repeat](M01_READINESS.md) won M13 and M01 with ordinary restarts at 16, 33 and 50 ms. Both ranks reloaded before M02 movement. | Outcomes diverge after restarts. All three M02 runs exhausted retries on the [road to the dam](M02_READINESS.md). |
 | The [assisted host campaigns](CLAUDE_INTEGRATION_REVIEW.md#continuous-host-campaigns) at 16, 33 and 50 ms each recorded 12 wins, 11 handoffs and 12 saved ranks. Only 16 ms needed teleports or a skipped goal. | Complete the campaign unaided on one physical player build. The pilot restarted M11 once at 16 ms and M07 three times at 50 ms. All runs restored health and armour and skipped the finale movie. |
 | [Dev445 PSTV](M11_READINESS.md) finished from a late assisted save, persisted rank 4 and the finale unlock, reached the end of the movie and returned to the menu. | Play the entire finale unaided. Check six dropped frames, subtitle availability, picture and audible output against retail. |
 | [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered four archived tutorial checkpoints on the host. Four fresh host runs completed 112 goals without assistance. PSTV dev443 resumed the fourth save and activated the final objective. | Verify ladder movement, player controls, spoken lessons and the full ending on hardware. |
@@ -26,8 +27,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 No single build has passed the campaign from a fresh profile through
 the final movie and return to the menu under ordinary controls. Earlier
 zero-retry pilots died before the M01 terminal at all three speeds.
-Allowing normal restarts extended two runs into M02. All three longer
-commands still failed. Standalone unassisted M08 also ended in death.
+With ordinary restarts, two dev446 profiles and all three dev447
+profiles reached M02. No run cleared it. Standalone unassisted M08
+also ended in death.
 These results identify where to repeat tests without assuming a game defect.
 
 The dev439 PSTV storage test created only an empty directory at the absent

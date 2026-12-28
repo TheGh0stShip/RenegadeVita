@@ -1,5 +1,72 @@
 # M02 readiness
 
+## Dev447 campaign approaches · December 28, 2026
+
+All three [unassisted profiles](M01_READINESS.md) completed M01 with
+ordinary restarts. Each M02 profile then exhausted all four attempts.
+All 12 recorded the loss of the vehicle before reaching 400990. Six
+continued through 400990 on foot. One 33 ms attempt recorded 211
+pending 0.76 seconds before the pilot found 400187 absent. A missing
+target alone no longer qualifies as proof of arrival for a requested
+waypoint checkpoint.
+
+## Original quicksave and cold reload on PSTV · December 28, 2026
+
+Internal dev446 loaded the first 33 ms checkpoint described below
+through Load Game. With the player still in the vehicle, Select +
+Square requested one quicksave. The writer committed 1,110,142 bytes
+to slot A in 255,228 µs and recorded B as the next slot. The session
+quit cleanly at 1,324 frames.
+
+The host copy was removed before the second process started. The game
+selected the native slot A, preserved the first-person camera and
+returned control to player 1500000297 with health 100. The engine
+reported `IN_VEHICLE` at frames 0 and 120. Eleven objectives were
+tracked. EVA again listed nine visible rows and selected secondary 213.
+The second session quit cleanly at 174 frames. The two saves and three
+configuration files present before testing matched their backups after
+the temporary files were removed.
+
+The first session also recorded a transition from `IN_VEHICLE` at
+frame 1,200 to `UPRIGHT` at 1,320 with no exit command. The player
+was still alive. The trace does not explain that transition.
+
+## Seat and route checks on the host · December 28, 2026
+
+With the updated [runner](../../tools/campaign_pilot/README.md), the
+three fresh saves at 400991 each restored the same vehicle, seat 0,
+driver role, human control and enabled input. Every 120-frame sample
+through frame 600 still matched the driver's seat. Swapping seats
+with the same vehicle ID now fails the optional check.
+
+In a separate experiment, three new processes loaded **the same 33 ms
+host save** with no input for about 60 simulation seconds. The saved
+vehicle lost health and later disappeared at every step. The intervals
+below are consecutive samples. They do not identify the exact time of
+the change or establish the cause on PSTV.
+
+| Step | Last present frame | Remaining vehicle health | First absent frame | Player alive at end |
+| --- | ---: | ---: | ---: | --- |
+| 16 ms | 1,440 | 97.25 | 1,560 | No |
+| 33 ms | 720 | 102 | 840 | Yes |
+| 50 ms | 480 | 69.56 | 600 | No |
+
+Six more unassisted attempts used the remaining 35 goals of the original
+route, beginning with 400990. Each used a separate copy and zero
+restarts. All six ended in player death.
+
+| Step | Matching host checkpoint | Same native PSTV slot A |
+| --- | --- | --- |
+| 16 ms | 41.06 s, short of 400990 | 37.50 s, short of 400990 |
+| 33 ms | 33.56 s, short of 400990 | 46.76 s, short of 400990 |
+| 50 ms | 34.50 s, short of 400990 | 349.34 s on the way to 400269 |
+
+The 50 ms native-save replay reached 400990, 400187, 400992, 400201
+and 400501 without an absent-target event. Objectives 211 and 214
+each went from pending to accomplished. The run did not reach the
+dam terminal. These are host observations after loading a PSTV save.
+They establish no advantage for either save source.
+
 ## Unassisted arrivals from M01 · December 28, 2026
 
 Two [fresh host campaigns](M01_READINESS.md) reached M02 through the

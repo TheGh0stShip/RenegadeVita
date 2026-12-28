@@ -87,11 +87,18 @@ def check_checkpoint(options, step, log, timeout):
     lines = log.read_text(errors="replace").splitlines()
     required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
                 "a31.campaign_resume_fresh_process_written=true"]
-    if (any(lines.count(marker) != 1 for marker in required) or
-            not any(line.startswith("A4 campaign pilot: t=") and f" goal_done {goal} " in line for line in lines) or
+    events = [line for line in lines if line.startswith("A4 campaign pilot: t=")]
+    done = [i for i, line in enumerate(events) if f" goal_done {goal} " in line]
+    if (any(lines.count(marker) != 1 for marker in required) or len(done) != 1 or
             any(line.startswith("a31.campaign_pilot_mission_won=") for line in lines) or
             not save.stat().st_size or not notes.stat().st_size):
         raise ValueError("missing or inconsistent checkpoint write")
+    # A one-shot zone can disappear before the pilot reaches its turn in
+    # the route. Continuing play is useful, but absence cannot prove entry.
+    if f" goal_done {goal} goto " in events[done[0]]:
+        begins = [i for i, line in enumerate(events[:done[0]]) if f" goal_begin {goal} " in line]
+        if len(begins) != 1 or any(" goal_target_absent " in line for line in events[begins[0]:done[0]]):
+            raise ValueError(f"cannot verify arrival at checkpoint waypoint {goal}, see {log}")
     digest = hashlib.sha256(save.read_bytes()).hexdigest()
     env = host_environment()
     env.update(A31_HOST_REPLAY_FRAME_MS=str(step), A31_HOST_FRESH_PROCESS="load",
@@ -112,9 +119,22 @@ def check_checkpoint(options, step, log, timeout):
     if options.require_vehicle:
         # The probe records zero unless the vehicle also lists the player as an occupant.
         moments = [line for line in loaded if line.startswith("a31.resume_moment ")]
-        if len(moments) != 1 or not re.fullmatch(
-                r"a31\.resume_moment conversations=\d+ vehicle=([1-9]\d*)/\1 cinematic=[01]", moments[0]):
+        pair = re.fullmatch(r"a31\.resume_moment conversations=\d+ vehicle=([1-9]\d*)/\1 cinematic=[01]",
+                            moments[0]) if len(moments) == 1 else None
+        if not pair:
             raise ValueError(f"expected the same occupied vehicle before and after reload, see {cold}")
+
+        def seat(records, phase):
+            rows = [line for line in records if line.startswith("a31.resume_seat ")]
+            expected = (rf"a31\.resume_seat phase={phase} vehicle={pair[1]} seat=(\d+) "
+                        r"driver=([01]) seated=1 human=1 control=([01])")
+            match = re.fullmatch(expected, rows[0]) if len(rows) == 1 else None
+            if not match:
+                raise ValueError(f"missing or inconsistent vehicle seat at {phase}, see {folder}")
+            return match.groups()
+
+        if seat(lines, "save") != seat(loaded, "load"):
+            raise ValueError(f"vehicle seat, driver or control changed across reload, see {folder}")
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
     print(f"{save}: verified cold reload for {options.load_frames} frames, sha256={digest}")
@@ -186,7 +206,7 @@ def parse_options(argv=None):
     parser.add_argument("--load-frames", type=int, metavar="N",
                         help="frames to survive without pilot input after --checkpoint-goal (default 600)")
     parser.add_argument("--require-vehicle", action="store_true",
-                        help="require the same occupied vehicle when reloading a --checkpoint-goal save")
+                        help="check the occupied vehicle, seat, driver and control when reloading a --checkpoint-goal save")
     parser.add_argument("--missions", type=int, default=1,
                         help="missions to play in campaign order, through the original score screen")
     parser.add_argument("--timeout", type=int, default=3600, help="wall clock limit")

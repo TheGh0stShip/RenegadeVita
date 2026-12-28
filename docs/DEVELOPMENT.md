@@ -2,6 +2,24 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Verify a Restart from a loaded game
+
+Run the [regressions](../reports/DEV457_RESTART.md) and check a private log for one
+launch. Choose the option for the original popup that appeared.
+
+```bash
+python3 -B -m unittest tools.test_fail_and_retry_flow tools.test_restart_memory_report tools.test_campaign_pilot_routes.PilotPathTests
+python3 -B tools/restart_memory_report.py --death-restarts "$DEATH_SESSION_LOG"
+python3 -B tools/restart_memory_report.py --failure-restarts "$FAILURE_SESSION_LOG"
+```
+
+The first option requires dialog 196 and the second requires 197.
+The report checks the initial slot and the direct loader’s map and
+dynamic file. Logs missing those markers cannot establish a Restart.
+The position summary measures displacement from the first live sample
+in each world. Inspect the input receipt, objective state and save
+hashes separately.
+
 ## Check for duplicate Load Game requests
 
 After staging, run the callback regression and log tests.

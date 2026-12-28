@@ -1,5 +1,12 @@
 # M03 readiness: source and retail-data trace
 
+## Dev457 review · December 28, 2026
+
+PSTV restarted M03 after death and showed primary 1000 pending in EVA. The [host comparison](../DEV457_RESTART.md) reloaded five dev455
+saves on dev456. All three 33 ms saves failed before simulation at
+16, 33 and 50 ms. Both other saves passed at all three rates.
+The strict inventory check remains active. Retail behavior is open.
+
 ## Dev455 cancellation and cold reload · December 28, 2026
 
 [Cancelling Load Game](../DEV455_LOAD_RECOVERY.md) after death

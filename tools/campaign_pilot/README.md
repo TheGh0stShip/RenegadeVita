@@ -11,6 +11,11 @@ items; it never calls scripts. After a death or a failed mission it
 can press Restart in the original popup (`--restarts N`);
 otherwise a death or a failed mission ends the run and is reported.
 
+The pilot releases the previous path and any pending solves when the
+player enters, exits or switches vehicles. The next path uses the new
+body’s shape. See the [M02 comparison](../../reports/DEV457_RESTART.md)
+for the measured results and limitations.
+
     python3 tools/run_campaign_pilot.py M13 --step 33 [--step 16 --step 50] [--survey]
 
 `port/developer/campaign_pilot.h` is the interface: `Campaign_Pilot_Start` with

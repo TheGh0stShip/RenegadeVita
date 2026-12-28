@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev457 · internal](reports/DEV457_RESTART.md) | PSTV restarted M03 after player death and showed the first objective in EVA. The test pilot now drops vehicle paths when returning to walking. |
 | [Dev456 · internal](reports/DEV456_LOAD_REQUEST.md) | Cross now submits one request for a save. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. |
 | [Dev455 · internal](reports/DEV455_LOAD_RECOVERY.md) | PSTV needed one Quit after cancelling Load Game in both the M03 death dialog and the M07 mission failure dialog. The host verified checkpoint reloads across two campaign transitions. |
 | [Dev454 · internal](reports/DEV454_DEATH_RECOVERY.md) | PSTV rejected an M03 quicksave during death before the popup appeared. No save changed. An older host checkpoint led to an M02 win and entry into M03. |

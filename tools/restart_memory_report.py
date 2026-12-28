@@ -102,16 +102,18 @@ def summarize(lines, *, save_reloads=False):
         key: rows[-1]["bytes"][key] - rows[0]["bytes"][key] for key in FIELDS})
 
 
-def summarize_death_restarts(lines):
-    """Validate a complete player Load Game run, including each return of control."""
+def summarize_death_restarts(lines, *, mission_failure=False):
+    """Verify the popup, actual loader inputs and control for each player restart."""
     state = "launch"
     candidate = mission = origin = None
+    popup = "197" if mission_failure else "196"
+    loader_map = loader_file = None
     frame = 0
     events, lives = [], []
 
     def require(condition):
         if not condition:
-            raise ValueError(f"line {number}: inconsistent death restart evidence during {state}")
+            raise ValueError(f"line {number}: inconsistent restart evidence for dialog {popup} during {state}")
 
     for number, raw in enumerate(lines, 1):
         line = raw.rstrip()
@@ -122,12 +124,27 @@ def summarize_death_restarts(lines):
         elif "A4 campaign: original selection" in line:
             match = SELECTION.search(line)
             require(state == "selection" and match)
-            mission, state = match[2].lower(), "begin"
+            mission = match[2].lower()
+            require(re.fullmatch(r"m(?:00_tutorial|0[1-9]|1[013])\.mix", mission))
+            loader_map = loader_file = match[1].lower()
+            state = "loader"
+        elif "A3.5 direct loader: phase=thread-entry" in line:
+            match = re.fullmatch(r"A3\.5 direct loader: phase=thread-entry map=(.+)", line)
+            require(state == "loader" and match and match[1].lower() == loader_map)
+            state = "dynamic"
+        elif "A3.5 direct loader: phase=load-game-entry" in line:
+            match = re.fullmatch(r"A3\.5 direct loader: phase=load-game-entry file=(.+)", line)
+            require(state == "dynamic" and match and match[1].lower() == loader_file)
+            state = "begin"
         elif "A4 load: pause request queued" in line or "A4 campaign pilot:" in line:
             raise ValueError(f"line {number}: mixed player and pilot or EVA evidence")
+        elif "A4 death: original popup active" in line:
+            match = re.fullmatch(r"A4 death: original popup active dialogs=[1-9]\d* id=(\d+); entering WWUI pump", line)
+            require(state == "play" and match and match[1] == popup)
+            state = "popup"
         elif "A4 pause: original death dialog" in line:
             if line.endswith("original death dialog entered; Combat suspended=1; retained WWUI owner"):
-                require(state == "play")
+                require(state == "popup")
                 state = "dialog"
             else:
                 require(state == "dialog" and line.endswith("original death dialog left; resumed=1 exit=0"))
@@ -136,7 +153,9 @@ def summarize_death_restarts(lines):
             match = re.search(r"original reload begin map=(\S+) frame=(\d+)$", line)
             if match:
                 require(state == "reload" and match[1].lower() == mission and int(match[2]) > frame)
-                frame, state = int(match[2]), "begin"
+                frame, state = int(match[2]), "loader"
+                loader_map, loader_file = mission, mission[:-4] + ".ldd"
+                origin = None
             else:
                 match = re.search(r"original reload returned map=(\S+); spawn/render unverified$", line)
                 require(state == "return" and match and match[1].lower() == mission)
@@ -144,7 +163,7 @@ def summarize_death_restarts(lines):
         elif "A4 level preparation: begin" in line:
             match = BEGIN.search(line)
             require(state == "begin" and match and match[2].lower() == mission)
-            lives.append(dict(control_frame=frame, live_samples=0, max_horizontal_m=None))
+            lives.append(dict(load_frame=frame, live_samples=0, max_horizontal_m=None))
             events.append(line)
             state = "memory"
         elif "[LIFECYCLE] MEMORY point=level-start" in line:
@@ -156,12 +175,14 @@ def summarize_death_restarts(lines):
             events.append(line)
             state = "return" if frame else "activation"
         elif "gameplay activation: active=1" in line:
-            match = re.search(r"\[(\S+) input-route \d+\] gameplay activation: active=1 frame=(\d+) ", line)
-            require(state == "activation" and match and match[1] == candidate and int(match[2]) == frame)
+            match = re.search(r"\[(\S+) input-route \d+\] gameplay activation: active=1 frame=(\d+) mode=0 ", line)
+            require(state == "activation" and match and match[1] == candidate and int(match[2]) >= frame)
+            frame = int(match[2])
             state = "control"
         elif "original player control available for route activation" in line:
             match = re.search(r"route activation frame=(\d+) ", line)
             require(state == "control" and match and int(match[1]) == frame)
+            lives[-1]["control_frame"] = frame
             state = "play"
         elif "[LIFECYCLE] DEPTH " in line:
             match = DEPTH.search(line)
@@ -169,7 +190,7 @@ def summarize_death_restarts(lines):
             if match[1] == "level-start":
                 require(state == "complete")
             else:
-                require(state == "play" and int(match[3]) >= frame)
+                require(state in ("activation", "play") and int(match[3]) >= frame)
             events.append(line)
         elif "[LIFECYCLE] END" in line:
             require(state == "play" and line.endswith(
@@ -178,17 +199,17 @@ def summarize_death_restarts(lines):
         elif state == "play" and (match := POSITION.search(line)) and float(match[5]) > 0:
             at, xy = int(match[2]), (float(match[3]), float(match[4]))
             require(at >= frame and all(map(math.isfinite, xy)))
-            if match[1] == "first-visible-frame" and at == 0:
+            if origin is None:
                 origin = xy
-            if origin is not None:
-                life = lives[-1]
-                life["live_samples"] += 1
-                life["max_horizontal_m"] = max(life["max_horizontal_m"] or 0, math.dist(origin, xy))
+            life = lives[-1]
+            life["live_samples"] += 1
+            life["max_horizontal_m"] = max(life["max_horizontal_m"] or 0, math.dist(origin, xy))
 
     if state != "finished":
         raise ValueError(f"incomplete player session at {state}")
     result = summarize(events)
-    result.update(mode="player-death-restart", candidate=candidate)
+    result.update(mode="mission-failure-restart" if mission_failure else "player-death-restart",
+                  popup_id=int(popup), candidate=candidate)
     initial = result["samples"][0]["bytes"]
     for row, life in zip(result["samples"], lives):
         row.update(life)
@@ -207,11 +228,14 @@ def main():
     group.add_argument("--save-reloads", action="store_true",
                        help="require one save selection followed by EVA reloads of that same slot")
     group.add_argument("--death-restarts", action="store_true",
-                       help="require a full Load Game session with original death dialogs and control returns")
+                       help="verify player death (196), full mission reloads and control returns")
+    group.add_argument("--failure-restarts", action="store_true",
+                       help="verify mission failure (197), full mission reloads and control returns")
     args = parser.parse_args()
     try:
         with args.log.open(encoding="utf-8", errors="replace") as lines:
-            result = (summarize_death_restarts(lines) if args.death_restarts else
+            result = (summarize_death_restarts(lines, mission_failure=args.failure_restarts)
+                      if args.death_restarts or args.failure_restarts else
                       summarize(lines, save_reloads=args.save_reloads))
             print(json.dumps(result, indent=2))
     except (OSError, ValueError) as error:

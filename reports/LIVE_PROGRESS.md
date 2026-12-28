@@ -1,5 +1,18 @@
 # Live engineering progress
 
+## Dev457 Restart · December 28, 2026
+
+[Candidate verification](DEV457_RESTART.md) · [█████] 5/5 checks complete for this build.
+
+The host verified the saved level after a missed metadata read and the
+pilot’s walking path after vehicle exit. The focused suite passed 347
+tests. The 190 pure host modules passed 1,428 tests. The ARM build
+reused the dev318 integrated host log and passed all 18 checksums.
+Vita3K installation matched. PSTV restarted M03 after death and showed primary 1000 pending in EVA.
+
+All four fresh host profiles reached M02. Two reached 405117. None finished M02. The
+[beta checklist](campaign/BETA_READINESS.md) remains open.
+
 ## Dev456 Load Game · December 28, 2026
 
 [One Cross](DEV456_LOAD_REQUEST.md) now produces a single validation and a

@@ -926,6 +926,70 @@ int main() {
             subprocess.run([str(binary)], check=True)
 
 
+class PilotPathTests(unittest.TestCase):
+    def test_vehicle_change_returns_both_solves_and_releases_the_previous_path(self):
+        start = SOURCE.index("void Pilot::Read_World()")
+        read = SOURCE[SOURCE.index("VehicleGameObj *ride =", start):SOURCE.index("if (Star) Star->Get_Position", start)]
+        start = SOURCE.index("void Pilot::Drop_Path()")
+        drop = SOURCE[start:SOURCE.index("\n}", start) + 2]
+        code = r'''
+#include <cassert>
+#include <cstddef>
+struct VehicleGameObj {};
+struct Player {
+    VehicleGameObj *vehicle = nullptr;
+    VehicleGameObj *Get_Vehicle() { return vehicle; }
+};
+struct PathClass { enum Action { ACTION_NONE, BUSY }; };
+struct PathMgrClass {
+    static void Return_Path_Object(int *counter) { assert((*counter)++ == 0); }
+};
+#define REF_PTR_RELEASE(p) do { if (p) { ++*p; p = nullptr; } } while(0)
+struct Pilot {
+    Player *Star;
+    VehicleGameObj *Ride;
+    int *Path, *Solver, *Next_Solver;
+    float Ride_Health = 0, Path_Time = 9;
+    int Path_Failures = 3, Next_For = 4;
+    PathClass::Action Path_Action = PathClass::BUSY;
+    void Drop_Path();
+    void Log(const char *, ...) {}
+    float Vigour(VehicleGameObj *) { return 1; }
+    void Read() {
+''' + read + r'''
+    }
+};
+''' + drop + r'''
+int main() {
+    VehicleGameObj a, b;
+    VehicleGameObj *bodies[] = {nullptr, &a, &b};
+    for (auto before : bodies) for (auto after : bodies) {
+        Player player{after};
+        int path = 0, active = 0, ahead = 0;
+        Pilot p{&player, before, &path, &active, &ahead};
+        p.Read();
+        p.Read();
+        assert(p.Ride == after);
+        if (before == after) {
+            assert(!path && !active && !ahead && p.Path && p.Solver && p.Next_Solver);
+            assert(p.Path_Action == PathClass::BUSY && p.Path_Failures == 3 && p.Next_For == 4);
+        } else {
+            assert(path == 1 && active == 1 && ahead == 1);
+            assert(!p.Path && !p.Solver && !p.Next_Solver);
+            assert(p.Path_Action == PathClass::ACTION_NONE && !p.Path_Failures);
+            assert(p.Next_For == -1 && p.Path_Time < -1);
+        }
+    }
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "pilot-path"
+            subprocess.run(["c++", "-std=c++17", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-no-pie", "-x", "c++", "-", "-o", str(binary)],
+                           input=code, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
+
 class LiftBoardingTests(unittest.TestCase):
     def test_optional_pickup_cannot_redirect_a_jump_out_of_the_lift(self):
         start = SOURCE.index('if (Fighting || Ride ||', SOURCE.index('bool Pilot::Collect()'))

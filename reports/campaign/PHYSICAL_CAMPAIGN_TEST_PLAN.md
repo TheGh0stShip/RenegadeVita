@@ -23,6 +23,16 @@ Legend: `[ ]` do it and tick it. **N** = normal route step. **E** = deliberate
 edge case (a reproduction of a hazard the audits found). **S** = save to make.
 **G** = text to grep afterwards.
 
+## Restart after death or mission failure
+
+Confirm the original popup, active focus and an observed input release.
+Use control 1224 on dialog 196 or 1226 on dialog 197. Record the
+actual direct loader map and dynamic file, the new world, control
+frame and objective count. A restart can have fewer objectives
+than the slot. Keep the input receipt, original file hashes, process
+identity and final clean exit. Use the [matching report option](../../docs/DEVELOPMENT.md#verify-a-restart-from-a-loaded-game)
+for the isolated session. Check the display separately.
+
 ## Reload after mission failure
 
 In a separate run, confirm dialog 197, ready Load Game control 1227

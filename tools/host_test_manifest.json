@@ -6,11 +6,11 @@
  "counts": {
   "modules": 430,
   "lanes": {
-   "pure": 194,
+   "pure": 193,
    "retail": 9,
    "artifact": 8,
    "compiled": 74,
-   "sanitizer": 145,
+   "sanitizer": 146,
    "device": 0
   },
   "kinds": {
@@ -20,7 +20,7 @@
    "unittest": 424
   },
   "tags": {
-   "compiles-host-c++": 219,
+   "compiles-host-c++": 220,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 64,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 194,
+   "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 145,
+   "sanitizer": 146,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -1332,11 +1332,15 @@
    "module": "tools.test_fail_and_retry_flow",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
-    "pure-python"
+    "compiles-host-c++",
+    "sanitizer"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_fast_candidate_build_contract.py": {
    "module": "tools.test_fast_candidate_build_contract",

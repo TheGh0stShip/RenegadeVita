@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev457](reports/DEV457_RESTART.md) checks the retained Restart level against the decoded save. PSTV verified Restart after M03 death on dev457 and M07 failure on dev456.
+- The campaign pilot now requests a new path when changing vehicles or returning to walking. The original mission routes are unchanged.
+
 - Prevented [duplicate save validation and launch requests](reports/DEV456_LOAD_REQUEST.md) when Cross activates a focused row. Verified a successful M07 reload after mission failure on PSTV.
 - Corrected the host navigation test so each direction starts with the same save selected. It now checks populated and empty Load Game menus separately.
 

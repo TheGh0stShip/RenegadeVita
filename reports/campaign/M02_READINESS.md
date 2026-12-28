@@ -1,5 +1,19 @@
 # M02 readiness
 
+## Dev457 vehicle exits and progress · December 28, 2026
+
+After the [pilot correction](../DEV457_RESTART.md), all 45 sampled walking steps
+used a walking path. The same four of nine combinations reached
+400187 on both the sampled and rebuilt hosts. In four separate fresh campaigns, two reached
+405117 and none finished M02.
+
+In a separate series, the dev456 profile with ranks 4 and 3 reached
+400187 with secondary 211 pending and then 401982 with 211 complete.
+Dev457 reloaded all 18 objectives at goal 23. Two runs from that
+save reached goals 25 and 27 with 203 complete and key 6 present.
+Ten continuations stopped before 400192. These used checkpoints
+and two builds. A single uninterrupted campaign remains open.
+
 ## Dev456 M02 driver checks · December 28, 2026
 
 Three fresh host profiles reached M02 goal 11 and reloaded the same driver

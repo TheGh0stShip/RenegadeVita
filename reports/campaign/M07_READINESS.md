@@ -1,5 +1,14 @@
 # M07 campaign readiness
 
+## Restart after mission failure · December 28, 2026
+
+The [dev456 PSTV Restart](../DEV457_RESTART.md) began in the same checkpoint
+as the earlier Load Game test. Failure at frame 7,075 opened dialog
+197 on control 1226. One Cross opened `M07.MIX` and `M07.ldd` in
+the same process. Control returned with one objective. EVA showed
+709 pending. Loading the checkpoint restored all three objectives.
+The original files matched after cleanup.
+
 ## Loading after mission failure · December 28, 2026
 
 The [dev455 PSTV follow-up](../DEV456_LOAD_REQUEST.md) selected the

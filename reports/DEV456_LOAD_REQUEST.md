@@ -138,8 +138,9 @@ goal 17 of 46. These are pilot instructions, not game objective IDs.
 No run in this group finished M02.
 
 The earlier standalone M03 inventory mismatch at 33 ms remains open.
-Restart, handheld controls, visual checks, audio and sustained play
-still require matching evidence. Public downloads are unchanged.
+A [subsequent PSTV run](DEV457_RESTART.md) verified M07 Restart on this build.
+Handheld controls, visual checks, audio and sustained play still require
+matching evidence. Public downloads are unchanged.
 
 ## Build and receipts
 

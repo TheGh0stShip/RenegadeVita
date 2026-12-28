@@ -150,6 +150,7 @@
 #include "render2d.h"
 #include "renegade_vita_frontend_layout.h"
 #include "render2dsentence.h"
+#include "savegame.h"
 #include "saveload.h"
 #include "saveloadstatus.h"
 #include "screenfademanager.h"
@@ -3357,6 +3358,25 @@ void Log_Tutorial_Bench_Line(const char *line)
 // Only the pending notice survives into the next menu session.
 bool g_loading_saved_game = false;
 const wchar_t *g_refused_save_notice = NULL;
+
+// Core_Restart uses LastLSDName after releasing the current level. A missed
+// Pre_Load_Game peek can leave that name pointing to the input save even
+// when Load_Game subsequently reads valid level information.
+bool Bind_Saved_Restart_Level(const char *archive, const char *source)
+{
+	const char *level = SaveGameManager::Get_Map_Filename();
+	const size_t length = strlen(archive);
+	if (!level || length <= 4 || strlen(level) != length ||
+		stricmp(archive + length - 4, ".mix") != 0 ||
+		stricmp(level + length - 4, ".lsd") != 0 ||
+		strnicmp(archive, level, length - 4) != 0) return false;
+	const char *last = CombatManager::Get_Last_LSD_Name();
+	if (!last) return false;
+	if (stricmp(last, level) == 0) return true;
+	if (stricmp(last, source) != 0) return false;
+	CombatManager::Set_Last_LSD_Name(level);
+	return true;
+}
 
 void Queue_Local_Load_Failure_Recovery(A31VitaInteractiveResult &result,
 	A35LevelLoadFailure failure, const char *phase, bool return_to_lan_menu = false)
@@ -7889,7 +7909,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			}
 #if !RENEGADE_VITA_M00_DEMO
 			if (loading_checkpoint &&
-				!CampaignManager::Loaded_Save_State_Matches_Archive(selected_archive)) {
+				(!CampaignManager::Loaded_Save_State_Matches_Archive(selected_archive) ||
+				 !Bind_Saved_Restart_Level(selected_archive, load_source))) {
 				SaveLoadSystemClass::Discard_Post_Load_Callbacks();
 				NetworkObjectMgrClass::Set_Is_Level_Loading(false);
 				CombatGameModeClass::Vita_Abort_Level_Load();

@@ -15,6 +15,16 @@ Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 
 ## December 28 PSTV evidence
 
+The [Restart test](../DEV457_RESTART.md) verified a different outcome from
+Load Game. On dev456 the original 197 dialog selected control 1226.
+The direct loader opened `M07.MIX` and `M07.ldd` and restored control
+with one objective. PSTV restarted M03 after death and showed primary 1000 pending in EVA.
+
+The [report tool](../../tools/restart_memory_report.py) checks the popup
+ID and both loader filenames. Its `--failure-restarts` option requires
+197 and `--death-restarts` requires 196. The two dialogs share a pause
+log message, so that message alone cannot identify which appeared.
+
 The [M07 follow-up](../DEV456_LOAD_REQUEST.md) chose the existing
 slot from the failure dialog. The original session released the world
 before passing that same filename to the next session. The player

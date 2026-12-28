@@ -79,6 +79,14 @@ from this popup. [Dev454 logs](../reports/DEV454_DEATH_RECOVERY.md)
 identify the death dialog as 196 and mission failure as 197. Include
 the build label and dialog ID when reporting a recovery problem.
 
+## Restart takes me to the start of the mission
+
+**Restart** begins the current mission again. Use **Load Game** to
+return to a saved position. In the [M07 test](../reports/DEV457_RESTART.md),
+Restart opened with one objective and the saved position had three.
+If Restart loads the previous position, report the build, mission,
+menu choice and objective count. Keep saves and raw logs private.
+
 ## Load Game seems to process one selection twice
 
 The internal [dev456 fix](../reports/DEV456_LOAD_REQUEST.md)

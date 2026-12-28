@@ -53,10 +53,15 @@ class DeathRestartTests(unittest.TestCase):
         self.trace = [
             "[LIFECYCLE] START status=begin mode=append candidate=dev log_path=local",
             r"A4 campaign: original selection source=save\check.sav archive=M08.mix save=1 mix_valid=1",
+            r"A3.5 direct loader: phase=thread-entry map=save\check.sav",
+            r"A3.5 direct loader: phase=load-game-entry file=save\check.sav",
             *load(), *activate(0),
+            "A4 death: original popup active dialogs=1 id=196; entering WWUI pump",
             "A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner",
             "A4 pause: original death dialog left; resumed=1 exit=0",
             "A4 campaign-restart: original reload begin map=M08.mix frame=4321",
+            "A3.5 direct loader: phase=thread-entry map=M08.MIX",
+            "A3.5 direct loader: phase=load-game-entry file=M08.ldd",
             *load("campaign-restart", 1150),
             "A4 campaign-restart: original reload returned map=M08.MIX; spawn/render unverified",
             *activate(4321),
@@ -65,7 +70,7 @@ class DeathRestartTests(unittest.TestCase):
 
     def test_signed_unexplained_difference_and_live_displacement(self):
         trace = [line.replace("textures=50", "textures=120") if "1150/" in line else line for line in self.trace]
-        trace[8:8] = [
+        trace[10:10] = [
             "A3.5 effects: reason=first-visible-frame frame=0 player=1 position=(1,2,3) health=10 physics=1",
             "A3.5 effects: reason=checkpoint frame=120 player=1 position=(4,6,-8) health=8 physics=1",
             "A3.5 effects: reason=checkpoint frame=240 player=1 position=(9,9,0) health=0 physics=1",
@@ -78,6 +83,37 @@ class DeathRestartTests(unittest.TestCase):
         self.assertEqual(restart["control_frame"], 4321)
         self.assertEqual(restart["vram_drop_less_texture_mesh_growth"], -20)
 
+    def test_failure_is_distinct_from_death_and_checks_both_loads(self):
+        failed = [line.replace("id=196", "id=197") for line in self.trace]
+        result = summarize_death_restarts(failed, mission_failure=True)
+        self.assertEqual((result["mode"], result["popup_id"]), ("mission-failure-restart", 197))
+        self.assertEqual(summarize_death_restarts(self.trace)["popup_id"], 196)
+        with self.assertRaises(ValueError):
+            summarize_death_restarts(failed)
+        with self.assertRaises(ValueError):
+            summarize_death_restarts(self.trace, mission_failure=True)
+        for old, new in [(r"file=save\check.sav", r"file=save\other.sav"),
+                         (r"map=save\check.sav", "map=M08.MIX"),
+                         ("thread-entry map=M08.MIX", r"thread-entry map=save\check.sav"),
+                         ("file=M08.ldd", r"file=save\check.sav"),
+                         ("file=M08.ldd", "file=M07.ldd"),
+                         ("id=197", "id=-1"), ("dialogs=1", "dialogs=0")]:
+            with self.subTest(old=old, new=new), self.assertRaises(ValueError):
+                summarize_death_restarts([line.replace(old, new) for line in failed], mission_failure=True)
+
+    def test_delayed_control_must_match_activation_and_starts_a_new_origin(self):
+        trace = [line.replace("frame=4321 ", "frame=4391 ") for line in self.trace]
+        def position(frame, x):
+            return (f"A3.5 effects: reason=checkpoint frame={frame} player=1 "
+                    f"position=({x},0,0) health=10 physics=1")
+        trace[10:10] = [position(30, 900)]
+        trace[-1:-1] = [position(4392, 1), position(4400, 3)]
+        life = summarize_death_restarts(trace)["samples"][1]
+        self.assertEqual((life["load_frame"], life["control_frame"]), (4321, 4391))
+        self.assertEqual(life["max_horizontal_m"], 2)
+        with self.assertRaises(ValueError):
+            summarize_death_restarts([line.replace("frame=4391 ", "frame=4300 ") for line in trace])
+
     def test_missing_duplicate_or_reordered_transitions(self):
         for i, line in enumerate(self.trace):
             if "point=play" in line:
@@ -86,10 +122,11 @@ class DeathRestartTests(unittest.TestCase):
                 with self.subTest(line=line, replacement=replacement), self.assertRaises(ValueError):
                     summarize_death_restarts(self.trace[:i] + replacement + self.trace[i+1:])
         with self.assertRaises(ValueError):
-            summarize_death_restarts(self.trace[:8] + self.trace[8:10][::-1] + self.trace[10:])
+            summarize_death_restarts(self.trace[:10] + self.trace[10:12][::-1] + self.trace[12:])
 
     def test_wrong_identity_failed_resume_or_pilot(self):
         for old, new in [("source=save", "source=other"), ("resumed=1", "resumed=0"),
+                         ("mode=0 ", "mode=2 "), ("mode=0 ", "mode=1 "), ("M08", "M12"),
                          ("exit=0", "exit=1"), ("map=M08.MIX", "map=M07.MIX"),
                          ("frame=4321 mode", "frame=4322 mode"), ("[dev input", "[other input"),
                          ("frame=4321 objectives", "frame=0 objectives"), ("status=clean", "status=failed"),
@@ -103,13 +140,13 @@ class DeathRestartTests(unittest.TestCase):
                    "created=3 attached=2 bytes=1024 vram_bytes=512 attached_256=1 vram_bytes_256=512 "
                    "vram_free=1200 textures=50 meshes=20")
         later = initial.replace("level-start", "post-start").replace("frame=0", "frame=120").replace("cycles=42", "cycles=50")
-        trace = self.trace[:5] + [initial] + self.trace[5:8] + [later] + self.trace[8:]
+        trace = self.trace[:7] + [initial] + self.trace[7:10] + [later] + self.trace[10:]
         sample = summarize_death_restarts(trace)["samples"][0]
         self.assertEqual(sample["depth"]["vram_bytes_256"], 512)
         self.assertEqual(sample["post_start"]["purge_cycles"], 50)
         play = later.replace("post-start", "play").replace("frame=120", "frame=7200")
         for report in (summarize_death_restarts, summarize):
-            lives = report(trace[:10] + [play] + trace[10:])["samples"]
+            lives = report(trace[:12] + [play] + trace[12:])["samples"]
             self.assertEqual(lives[0]["play_depth"][0]["frame"], 7200)
             self.assertNotIn("play_depth", lives[1])
         for old, new in [("cycles=50", "cycles=49"), ("attached=2", "attached=4"),

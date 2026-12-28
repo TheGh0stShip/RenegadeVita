@@ -1,11 +1,19 @@
 # Known gaps
 
+## Dev457 · December 28, 2026
+
+The [PSTV checks](DEV457_RESTART.md) cover Restart after M03 death on dev457 and M07 failure on dev456.
+Check loading another slot, handheld recovery and the result on screen.
+All nine cold reloads from three standalone 33 ms M03 files still
+differed on one inventory value. A fresh campaign must complete M02
+and the remaining missions with assistance off. The host pilot
+correction alone cannot establish normal player progression.
+
 ## Dev456 · December 28, 2026
 
 [Host counters](DEV456_LOAD_REQUEST.md) verified the duplicate request
-and the fix. The PSTV reloaded the original M07 checkpoint through
-dialog 197 on dev455 and dev456. Check Restart, other save selections and the
-handheld independently. Full visual and campaign acceptance remain open.
+and the fix. PSTV reloaded the original M07 checkpoint through dialog
+197 on dev455 and dev456.
 
 ## Dev455 · December 28, 2026
 

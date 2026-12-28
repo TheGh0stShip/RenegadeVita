@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source contract for the campaign fail-and-retry flow (host only, no build).
+"""Host checks for the campaign fail-and-retry flow, including a compiled save test.
 
 Pins the invariants documented in reports/campaign/FAIL_AND_RETRY_FLOW.md:
 the failure/death popups always give a way forward, and nothing the original
@@ -8,6 +8,8 @@ scripts can latch process-wide survives an in-session restart.
 
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import unittest
 
 
@@ -122,6 +124,64 @@ class TimeScaleDoesNotLeakIntoRestartTests(unittest.TestCase):
 
 
 class RestartOwnershipTests(unittest.TestCase):
+    def test_a_failed_preload_peek_cannot_leave_a_slot_as_the_restart_map(self):
+        runtime = RUNTIME.read_text()
+        start = runtime.index("bool Bind_Saved_Restart_Level(")
+        bind = runtime[start:runtime.index("\n}", start) + 2]
+        gate = runtime.index("!CampaignManager::Loaded_Save_State_Matches_Archive(selected_archive)")
+        recovery = runtime.index("A35_LOAD_SAVE_CAMPAIGN_SOURCE_MISMATCH", gate)
+        self.assertIn("!Bind_Saved_Restart_Level(selected_archive, load_source)", runtime[gate:recovery])
+        self.assertLess(recovery, runtime.index("SaveLoadSystemClass::Post_Load_Processing(NULL)", gate))
+        code = r'''
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#define stricmp strcasecmp
+#define strnicmp strncasecmp
+static const char *loaded, *last;
+static int changes;
+struct SaveGameManager {
+    static const char *Get_Map_Filename() { return loaded; }
+};
+struct CombatManager {
+    static const char *Get_Last_LSD_Name() { return last; }
+    static void Set_Last_LSD_Name(const char *name) { last = name; ++changes; }
+};
+''' + bind + r'''
+int main() {
+    const char *slot = "save\\savegame02.sav";
+    // Pre_Load_Game initializes both names to the input. If the metadata
+    // peek misses, only the subsequent full Load_Game supplies the level.
+    last = slot;
+    loaded = "m07.LSD";
+    assert(Bind_Saved_Restart_Level("M07.mix", slot));
+    assert(changes == 1 && last == loaded);
+    last = "M07.lsd";
+    assert(Bind_Saved_Restart_Level("M07.mix", slot) && changes == 1);
+    last = "M06.lsd";
+    assert(!Bind_Saved_Restart_Level("M07.mix", slot));
+    last = "save\\other.sav";
+    assert(!Bind_Saved_Restart_Level("M07.mix", slot));
+    const char *bad[] = {nullptr, "", "M07", "M07.mix", "M07.lsd.old",
+                         "M08.lsd", "M007.lsd", "sub/M07.lsd", slot};
+    for (auto name : bad) {
+        last = slot;
+        loaded = name;
+        assert(!Bind_Saved_Restart_Level("M07.mix", slot));
+        assert(last == slot && changes == 1);
+    }
+    loaded = "M00_Tutorial.lsd";
+    assert(Bind_Saved_Restart_Level("m00_tutorial.MIX", slot));
+    assert(last == loaded && changes == 2);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "saved-restart"
+            subprocess.run(["c++", "-std=c++17", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-no-pie", "-x", "c++", "-", "-o", str(binary)],
+                           input=code, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_restart_is_only_requested_by_the_two_original_popups(self) -> None:
         # Both popups pass through the death-dialog pump, which now owns the
         # TimeScale reset; any new requester must route through it as well.

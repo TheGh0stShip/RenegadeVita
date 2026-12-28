@@ -3,13 +3,13 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev456](DEV456_LOAD_REQUEST.md) corrected repeated load requests.
-PSTV has now verified both cancellation and reloading the same slot
-after M07 failure. Check Restart, loading a different slot and
-handheld recovery. Investigate the 33 ms M03 mismatch and repeat
-normal progression on the same candidate. The earlier fresh M02
-player died 4.89 seconds after 405117. An older save took 17.95
-seconds to reach 400192.
+[Dev457](DEV457_RESTART.md) adds a check for the actual Restart level.
+PSTV covered Restart after M03 death on dev457 and M07 failure on
+dev456. Verify a different slot after failure and repeat recovery on
+handheld. Check the three affected M03 saves against retail. The
+failure followed the saved state at every reload interval.
+
+Two of four fresh dev457 host campaigns reached 405117. None finished M02.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a
 fresh campaign. Five of eight dev450 attempts ended at zero health
 before 400269. A separate host trace confirmed 400270 at all three

@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev456](DEV456_LOAD_REQUEST.md) · One validation and one request per Cross on the host. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. | Check Restart, handheld controls and recovery from other saves. |
+| [Dev457](DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. The pilot discarded stale vehicle paths on all nine host repeats. | Verify recovery on handheld and compare M03 inventory with retail. |
+| [Dev456](DEV456_LOAD_REQUEST.md) · One request per Cross on the host. M07 on PSTV restarted from mission data and separately reloaded the original slot after failure. | Check loading another slot and visual results. |
 | [Dev455](DEV455_LOAD_RECOVERY.md) · PSTV cancelled Load Game after M03 death and M07 failure, then verified a separate M07 reload after failure. | Resolve the M03 inventory mismatch and finish a fresh campaign. |
 | [Dev454](DEV454_DEATH_RECOVERY.md) rejected one M03 quicksave during death on PSTV. A separate host attempt won M02 from the dam and entered M03. | Verify manual save behavior during death. |
 | [Dev453](DEV453_RECOVERY.md) rejected saves during death on the host. PSTV saved and reloaded a living player at 45 health. The earlier dev452 session loaded M03 after death. | Repeat the living and dying cases together on the same build. |

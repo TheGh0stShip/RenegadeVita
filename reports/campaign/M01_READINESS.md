@@ -1,5 +1,13 @@
 # M01 readiness
 
+## Dev457 fresh profiles · December 28, 2026
+
+Each [fresh host campaign](../DEV457_RESTART.md) reached M02. M13 earned rank 4
+in all four. The 16, 33 and 50 ms attempts each restarted M01 once.
+Their M01 ranks were 3, 2 and 2. The uneven run used 35, 33, 37 and
+36 ms repeatedly and earned rank 3 after three M01 restarts. None
+started from a save or used pilot assistance.
+
 ## Dev456 fresh profiles · December 28, 2026
 
 The [new host trials](../DEV456_LOAD_REQUEST.md) started at M13 and allowed

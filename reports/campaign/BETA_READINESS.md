@@ -12,7 +12,8 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Dev456](../DEV456_LOAD_REQUEST.md) · The host verified one request per Cross. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. Three fresh host profiles reached M02 goal 11 and reloaded the same driver seat. The uneven timing run stopped in M01. | Verify Restart and handheld recovery. Resolve the 33 ms standalone M03 inventory mismatch and finish a fresh campaign. |
+| [Dev457](../DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. Four fresh profiles reached M02. The host verified a saved progression through objective 203 with both prior ranks. | Two reached 405117. None finished M02. Complete the campaign and verify handheld recovery. |
+| [Dev456](../DEV456_LOAD_REQUEST.md) · The host verified one request per Cross. PSTV restarted M07 from the original map and separately reloaded a save after failure. | Three M03 saves failed at all three cold reload intervals. Compare with retail. |
 | [Dev455](../DEV455_LOAD_RECOVERY.md) · PSTV cancelled Load Game after M03 death and M07 failure. A follow-up reloaded the same M07 save in the original process. | The handoffs from M01 to M02 and M02 to M03 used separate starting saves. |
 | [Dev454](../DEV454_DEATH_RECOVERY.md) rejected an M03 quicksave during death on PSTV before dialog 196 opened. No save changed. A host run won M02 from an older dam checkpoint and entered M03 with rank 3. | No fresh profile finished M02 in this series. |
 | [Dev453](../DEV453_RECOVERY.md) rejected saves during death on the host. PSTV reloaded a quicksave at 45 health on dev453 and recovered from death on dev452. Three host continuations completed 203 with prior ranks intact. | All nine runs from the later saves ended before 400192. |

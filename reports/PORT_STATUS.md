@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev457 internal player build · December 28, 2026
+
+[PSTV tests](DEV457_RESTART.md) verified Restart after player death in M03
+on dev457 and mission failure in M07 on dev456. The native loader retains
+the verified level name even if an earlier metadata read fails. The
+test pilot now requests a walking path when it leaves a vehicle.
+All four fresh profiles reached M02. Two reached 405117. None finished
+M02. Public alpha and prerelease downloads are unchanged.
+
 ## Dev456 internal player build · December 28, 2026
 
 The [host comparison](DEV456_LOAD_REQUEST.md) counted two calls to validate

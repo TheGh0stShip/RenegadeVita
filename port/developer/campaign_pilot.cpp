@@ -434,6 +434,15 @@ void Pilot::Read_World()
 	VehicleGameObj *ride = Star ? Star->Get_Vehicle() : NULL;
 	if (ride) Ride_Health = Vigour(ride);
 	else if (Ride) Log("vehicle_left health=%.0f", Ride_Health);	// 0: shot from under him
+	if (ride != Ride) {
+		// Paths and queued solves carry the previous body's shape and turn radius.
+		Drop_Path();
+		if (Next_Solver) PathMgrClass::Return_Path_Object(Next_Solver);
+		Next_Solver = NULL;
+		Next_For = -1;
+		Path_Time = -100;
+		Path_Failures = 0;
+	}
 	Ride = ride;
 	if (Star) Star->Get_Position(&Position);
 	if (Ride) Ride->Get_Position(&Position);

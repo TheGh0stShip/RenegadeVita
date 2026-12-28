@@ -1,5 +1,25 @@
 # Claude integration review · December 28, 2026
 
+## Dev457 review of Claude’s campaign pilot
+
+After a vehicle exit, the [pilot](../../port/developer/campaign_pilot.cpp)
+kept the route planned for the old body. In nine private comparisons
+the first five walking samples all used the vehicle shape. Returning
+both pending requests and releasing that path eliminated all 45
+mismatches. Four of nine corrected runs reached 400187 and passed
+a cold reload. Three had previously passed. Two of those three
+stopped earlier on the corrected version.
+
+The [restart review](../DEV457_RESTART.md) also traced a possible stale filename
+through the loader. Three deliberate missed reads reproduced the
+fallback on the host. PSTV restarted M03 after death and showed primary 1000 pending in EVA. Four fresh profiles reached M02.
+Two reached 405117. None finished M02.
+
+The 891 archived paths remain present. The totals match `6c806da3`
+with 817 byte matches, 592 of 648 implementation files and nine of
+13 routes. The pilot source already differed from the import.
+None of the 13 routes changed here.
+
 ## Dev456 review of Claude’s menu diagnostics
 
 Claude’s control survey explored arrows from a changing list selection.

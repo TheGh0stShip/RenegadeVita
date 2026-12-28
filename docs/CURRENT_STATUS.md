@@ -10,11 +10,12 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-The [dev456 host checks](../reports/DEV456_LOAD_REQUEST.md) confirmed one validation and one launch request per Cross. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. The M03 cold-load mismatch at 33 ms remains open. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+[PSTV tests](../reports/DEV457_RESTART.md) verified Restart after player death in M03 on dev457 and mission failure in M07 on dev456. Four fresh host profiles reached M02. Two reached 405117. None finished M02. The standalone M03 mismatch followed the same three saves at every reload speed. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita and PSTV evidence | Limits |
 | --- | --- | --- |
-| [Dev456 · internal](../reports/DEV456_LOAD_REQUEST.md) | PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. | The call counts come from host instrumentation. Restart and handheld recovery remain open. |
+| [Dev457 · internal](../reports/DEV457_RESTART.md) | PSTV restarted M03 after death and showed primary 1000 pending in EVA. | The missed metadata read was simulated on the host. Handheld recovery remains open. |
+| [Dev456 · internal](../reports/DEV456_LOAD_REQUEST.md) | PSTV restarted M07 from the original mission files after failure. Load Game restored the selected save in a separate test. | No visual or audio assessment. |
 | [Dev455 · internal](../reports/DEV455_LOAD_RECOVERY.md) | PSTV needed one Quit after cancelling Load Game following M03 death or M07 failure. A later run reloaded the exact M07 slot and returned control in the same process. | One checkpoint per map. |
 | [Dev454 · internal](../reports/DEV454_DEATH_RECOVERY.md) | PSTV recorded one rejected quicksave before death dialog 196. Circle returned to the menu and Quit finished cleanly. | This test covered one M03 save and the quicksave input. |
 | [Dev453 · internal](../reports/DEV453_RECOVERY.md) | PSTV reloaded an M03 quicksave at 45 health with three objectives. On dev452, Load Game restored an earlier manual save after death. | The timed input missed the death animation. The handheld and mission failure dialog still need tests. |

@@ -2,13 +2,12 @@
 
 ## December 28, 2026
 
-[Dev456](DEV456_LOAD_REQUEST.md) is the latest internal player build. The
-original list now submits one request per Cross on the host. PSTV
-suppressed duplicate callbacks on both the first M07 load and a reload
-after mission failure. The [dev455 tests](DEV455_LOAD_RECOVERY.md) also
-covered cancellation after M03 death and M07 mission failure. Restart,
-handheld recovery and a continuous campaign remain open. A standalone M03
-checkpoint failed its inventory comparison on three 33 ms host runs.
+[Dev457](DEV457_RESTART.md) is the latest internal player build. PSTV verified
+Restart after M03 death on dev457 and M07 failure on dev456. The [dev456 tests](DEV456_LOAD_REQUEST.md)
+confirmed the separate Load Game path after M07 failure. Four fresh
+host campaigns reached M02. Two reached 405117. None finished M02. Three standalone M03 saves
+still failed the inventory comparison at all three reload speeds.
+Handheld recovery and a continuous campaign remain open.
 
 [Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
 death on PSTV. [Dev453](DEV453_RECOVERY.md) saved and reloaded

@@ -1,4 +1,278 @@
 {
+  "dev457_20261228": {
+    "candidate": "A3.5-dev457",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV457_RESTART.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "base_commit": "6c806da343d44209b93e0c00db9bc1059ca1af0a",
+      "paths_present": 891,
+      "byte_matches": 817,
+      "code_build_tool_matches": 592,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9,
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504
+    },
+    "pstv": {
+      "mission_failure_restart": {
+        "candidate": "A3.5-dev456",
+        "mission": "M07",
+        "receipt_sha256": "100e00bec08acbdc4c5821265d746fa54eb3b4c861e4b4465e31b5529a2ceba5",
+        "session_sha256": "021d2c72dc336d6954dc85364a393609eb9602e50ce3a682e4a4f4045448a41c",
+        "full_log_sha256": "836aaf2a956bf42115e2bb957c362831bde151b4ceac3a1cebf181627cab53d4",
+        "checkpoint_sha256": "09ba9a7ea66ea7091bee75ec850ccdb47fde5a6f24be8f24bd23eab60bf4e8fc",
+        "failure_frame": 7075,
+        "popup": 197,
+        "restart_control": 1226,
+        "loader": [
+          "M07.MIX",
+          "M07.ldd"
+        ],
+        "same_process": true,
+        "restart_frame": 7075,
+        "control_frame": 7075,
+        "objectives_before": 3,
+        "objectives_after": 1,
+        "EVA_709_pending": true,
+        "final_frame": 7229,
+        "clean_end_line": 4640,
+        "save_writes": 0,
+        "original_saves_verified": 2,
+        "configs_verified": 3,
+        "idle": true
+      },
+      "player_death_restart": {
+        "candidate": "A3.5-dev457",
+        "mission": "M03",
+        "receipt_sha256": "cb1cf1ed032d75ee0d79358cf431a9cb8d4b34ecde44618904c8380a2d53374d",
+        "session_sha256": "0d4acfe2b82f3f91314825a9b109cec6775c3094033df11834fe22a44cedea1b",
+        "full_log_sha256": "0d4acfe2b82f3f91314825a9b109cec6775c3094033df11834fe22a44cedea1b",
+        "checkpoint_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+        "death_frame": 372,
+        "popup": 196,
+        "restart_control": 1224,
+        "loader": [
+          "M03.MIX",
+          "M03.ldd"
+        ],
+        "same_process": true,
+        "restart_frame": 536,
+        "control_frame": 536,
+        "objectives_before": 3,
+        "objectives_on_restart": 0,
+        "first_objective_frame": 1346,
+        "EVA_1000_pending": true,
+        "final_frame": 1634,
+        "clean_end_line": 3323,
+        "save_writes": 0,
+        "original_saves_verified": 2,
+        "configs_verified": 3,
+        "idle": true
+      }
+    },
+    "host": {
+      "sha256": "7927aa528678349d05440cfbd8e2ec1539121206370d10664537af1b7f58300a",
+      "preload_peek": {
+        "missions": [
+          "M02",
+          "M03",
+          "M07"
+        ],
+        "injected_misses": 3,
+        "stale_before": 3,
+        "corrected": 3,
+        "ordinary_controls": 3,
+        "wrong_mission_rejections": 6,
+        "cold_frames_each": 120,
+        "shipped": false
+      },
+      "pilot_paths": {
+        "checkpoint_sources": 3,
+        "steps_ms": [
+          16,
+          33,
+          50
+        ],
+        "wrong_walking_shape_before": 45,
+        "wrong_walking_shape_after": 0,
+        "samples_per_version": 45,
+        "goal_13_cold_reloads_before": 3,
+        "goal_13_cold_reloads_after": 4,
+        "goal_13_cold_reloads_rebuilt": 4,
+        "attempts_per_version": 9
+      },
+      "fresh_campaign": {
+        "assisted": false,
+        "saved_start": false,
+        "first_mission": "M13",
+        "M13_wins": 4,
+        "M01_wins": 4,
+        "M02_wins": 0,
+        "M03_starts": 0,
+        "profiles": [
+          {
+            "steps_ms": [
+              16
+            ],
+            "M13_rank": 4,
+            "M01_restarts": 1,
+            "M01_rank": 3,
+            "M02_route_goals_completed_by_attempt": [
+              11,
+              27,
+              16,
+              13,
+              11,
+              11,
+              16,
+              16,
+              16,
+              13,
+              13
+            ],
+            "final_stop": "death"
+          },
+          {
+            "steps_ms": [
+              33
+            ],
+            "M13_rank": 4,
+            "M01_restarts": 1,
+            "M01_rank": 2,
+            "M02_route_goals_completed_by_attempt": [
+              11,
+              16,
+              1,
+              11,
+              27,
+              13,
+              13,
+              16,
+              11,
+              11,
+              14
+            ],
+            "final_stop": "death"
+          },
+          {
+            "steps_ms": [
+              50
+            ],
+            "M13_rank": 4,
+            "M01_restarts": 1,
+            "M01_rank": 2,
+            "M02_route_goals_completed_by_attempt": [
+              16,
+              23
+            ],
+            "final_stop": "blocked"
+          },
+          {
+            "steps_ms": [
+              35,
+              33,
+              37,
+              36
+            ],
+            "M13_rank": 4,
+            "M01_restarts": 3,
+            "M01_rank": 3,
+            "M02_route_goals_completed_by_attempt": [
+              16,
+              11,
+              16,
+              13,
+              11,
+              14,
+              16,
+              23
+            ],
+            "final_stop": "blocked"
+          }
+        ]
+      },
+      "checkpoint_series": {
+        "builds": [
+          "dev456",
+          "dev457"
+        ],
+        "assisted": false,
+        "continuous": false,
+        "mission": "M02",
+        "goals": [
+          11,
+          13,
+          18,
+          23,
+          25,
+          27
+        ],
+        "ranks": {
+          "M13": 4,
+          "M01": 3
+        },
+        "at_goal_23": {
+          "objectives": 18,
+          "primary_203": "pending",
+          "keys": 0
+        },
+        "at_goals_25_and_27": {
+          "objectives": 18,
+          "primary_203": "accomplished",
+          "keys": 64
+        },
+        "cold_frames_each": 120,
+        "attempts_from_goals_25_and_27": 10,
+        "arrivals_at_400192": 0
+      },
+      "M03_standalone": {
+        "writer": "dev455",
+        "reader": "dev456",
+        "reload_steps_ms": [
+          16,
+          33,
+          50
+        ],
+        "files": 5,
+        "passes": 6,
+        "failures": 9,
+        "failed_files_saved_at_ms": 33,
+        "failed_before_simulation": true,
+        "strict_comparison": true,
+        "retail_comparison_open": true
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "ordered_patches": 833,
+      "inventory_sha256": "508968f4c4b3bfb1d507f60f46a647300e493499bc40de4f2e199a9bf2cf6edb",
+      "canonical_test_groups": [
+        588,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 347,
+      "arm_steps": 711,
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "263ad5441825150ee1d3313bcb481b10082e1a13545684d2447b97de157dbdb8",
+      "self_sha256": "09e016ab4cee8084e8b333f4ccb0222fc809ebfede94a5518dacbadee5914bdd",
+      "vpk_sha256": "fc0118159dfb5421b628899de92709fc7eaa591e874b73a231def5faf71da87c",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "pure_modules": 190,
+      "pure_tests": 1428
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false
+  },
   "dev456_20261228": {
     "candidate": "A3.5-dev456",
     "status": "Internal alpha. Public downloads unchanged.",

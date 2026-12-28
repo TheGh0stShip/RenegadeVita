@@ -20,6 +20,13 @@ entered M03 in one process. That run stops at M03 goal 15. These
 results leave a continuous unassisted campaign open. The earlier
 assisted 12-map run remains useful for finding handoff problems.
 
+The [arrival checker](../../tools/check_m02_approach.py) separates
+pilot retries and rejects missing approach markers. Across 23 logs,
+the same reported position and all 18 objective rows occurred in
+both a successful and an unsuccessful approach. Claude’s pilot
+suppresses repeated objective states. These rows alone cannot
+explain the different outcomes.
+
 Keep the original player save decision and the newer fixes on main.
 The updated reader separates a request from an actual refusal and
 identifies the active death or failure popup. An early player state

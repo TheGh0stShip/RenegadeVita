@@ -1,4 +1,4 @@
-"""Synthetic native chunks for the M02 dam save comparison."""
+"""Synthetic pilot logs and native chunks for the M02 dam comparisons."""
 import struct
 import unittest
 
@@ -29,6 +29,61 @@ def save(status, keys, *, player=31, token=22, extra=b"", ring=None, other=0):
     star = chunk(916991655, chunk(916991712, chunk(913991844, word(4, token)), True), True)
     goals = chunk(COMBAT_OBJECTIVES, objective(201, other, 3) + objective(203, status, 1), True)
     return chunk(LEVEL_INFO, level) + chunk(LEVEL_DATA, chunk(CHUNKID_COMBAT, objects + star + goals, True), True)
+
+
+class ApproachTests(unittest.TestCase):
+    def setUp(self):
+        self.begin = ("A4 campaign pilot: begin mission=M02.mix goals=27 class=UNASSISTED\n"
+                      "a31.campaign_pilot_route_loaded=true\n")
+        self.prefix = "A4 campaign pilot: t=1.00 pos=1033.3,881.6,34.2 "
+        self.events = "".join(self.prefix + event + "\n" for event in (
+            "objective id=203 type=1 status=0", "objective id=209 type=2 status=0",
+            "objective id=203 type=1 status=1", "goal_target_absent target=400270",
+            "goal_done 7 goto 405116 seconds=1.0", "goal_done 8 goto 405117 seconds=1.0",
+            "objective id=209 type=2 status=1",
+        ))
+
+    def test_only_the_current_attempt_through_arrival_counts(self):
+        from tools.check_m02_approach import differences, snapshot
+        first = self.begin + self.prefix + "objective id=201 type=1 status=0\n"
+        second = self.begin.replace("route_loaded", "restarted") + self.events
+        result = snapshot(first + second)
+        self.assertEqual((result.attempt, result.position), (2, "1033.3,881.6,34.2"))
+        self.assertEqual(result.objectives, {203: (1, 1), 209: (2, 0)})
+        base = snapshot(self.begin + self.events)
+        self.assertEqual(differences(base, result), [])
+        changed = self.events.replace("209 type=2 status=0", "209 type=2 status=1")
+        self.assertEqual(differences(base, snapshot(self.begin + changed)), [209])
+        with self.assertRaises(ValueError):
+            differences(base, snapshot(self.begin + changed.replace("209 ", "208 ")))
+
+    def test_missing_or_ambiguous_markers_are_not_arrivals(self):
+        from tools.check_m02_approach import snapshot
+        valid = self.begin + self.events
+        for log in (
+            valid.replace("400270", "405117"), valid.replace("400270", "405116"),
+            valid.replace("405116", "405115"), valid.replace("goto 405117", "goto 405118"),
+            valid.replace("goal_done 8", "goal_done 9"), valid.replace("UNASSISTED", "ASSISTED"),
+            valid.replace("route_loaded=true", "route_loaded=false"), valid + self.prefix + "assist total\n",
+            valid.replace("203 type=1 status=1", "203 type=1 status=0"),
+            valid + valid.replace("route_loaded", "restarted"),
+            valid.replace("objective id=209", "objective id=bad"),
+            valid.replace("t=1.00", "t=.."),
+            valid.replace("goal_done 7", "restart goal=7/27"),
+        ):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                snapshot(log)
+
+    def test_full_and_checkpoint_routes_have_different_goal_numbers(self):
+        from tools.check_m02_approach import snapshot
+        for count, goal in ((46, 27), (27, 8), (21, 2)):
+            with self.subTest(count=count):
+                begin = self.begin.replace("goals=27", f"goals={count}")
+                events = self.events.replace("goal_done 7 ", f"goal_done {goal-1} ")
+                events = events.replace("goal_done 8 ", f"goal_done {goal} ")
+                self.assertEqual(snapshot(begin + events).objectives[203], (1, 1))
+                with self.assertRaises(ValueError):
+                    snapshot(begin + events.replace(f"goal_done {goal} ", "goal_done 99 "))
 
 
 class DamSaveTests(unittest.TestCase):

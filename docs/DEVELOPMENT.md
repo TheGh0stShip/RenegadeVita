@@ -93,6 +93,28 @@ the keys held at the dam. The later save must have 201 accomplished,
 205 pending and key 1 added. Other keys and objective rows must match.
 Use the runtime log separately to verify control and continuity.
 
+## Comparing M02 pilot logs at 405117
+
+Use a run that reached 400192 as the reference. Supply the complete
+private logs of other unassisted runs that reached 405117.
+
+```bash
+python3 -B tools/check_m02_approach.py older/run.log fresh/run.log after-key/run.log
+```
+
+The [checker](../tools/check_m02_approach.py) handles the 46-goal
+full route, 27-goal dam continuation and 21-goal continuation after
+key 6. It requires one observed arrival through 405116 and 405117
+with primary 203 complete. A missing target can advance the pilot,
+so an absent approach marker invalidates the comparison. It separates
+retries, rejects mismatched sets of objective IDs and prints the
+position and the IDs whose last logged type or status changed.
+
+Read the next part of the log separately for the outcome. Positions
+are rounded and the pilot suppresses previously seen objective states.
+Matching rows cannot establish identical world state. See the
+[dev454 comparison](../reports/DEV454_DEATH_RECOVERY.md#comparing-arrivals-at-405117).
+
 ## Checking the save menu
 
 Run these tests after staging. They use temporary save directories.

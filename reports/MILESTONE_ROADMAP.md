@@ -6,8 +6,8 @@ Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
 [Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
 death on PSTV. Test mission failure dialog 197, manual save behavior
 and handheld recovery. The older dam checkpoint led to an M02 win
-on the host. Compare state before 405117 with the fresh campaign
-that completed 203 and died before 400192.
+on the host. Its logged objective rows and position at 405117 matched
+the failed fresh approach. Compare events from 405117 to 400192.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a
 fresh campaign. Five of eight dev450 attempts ended at zero health
 before 400269. A separate host trace confirmed 400270 at all three

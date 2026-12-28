@@ -10,10 +10,12 @@ quit cleanly. Both original saves and all three settings files matched.
 A fresh host profile completed M02 objective 203 but died before
 400192. An older save led to an M02 win with rank 3 and entry into
 M03, where goal 15 timed out. No route or assistance change was kept.
-The 319 focused checks, 1,439 final pure cases, 711 ARM steps, 18
+The 319 focused checks, 1,442 final pure cases, 711 ARM steps, 18
 checksums and Vita3K installation passed. The build reused the dev318
-integrated host log. Next compare the two paths before 405117 and
-test mission failure separately from death.
+integrated host log. The [23-log comparison](DEV454_DEATH_RECOVERY.md#comparing-arrivals-at-405117)
+found all 18 reported objective rows and the same position at 405117
+in both the older win and the fresh death. Next compare events from
+405117 to 400192 and test mission failure separately from death.
 
 ## Dev453 campaign recovery · December 28, 2026
 

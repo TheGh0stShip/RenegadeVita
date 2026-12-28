@@ -149,6 +149,30 @@ at goal 15 of 45 and stopped alive. Other host continuations have
 [reached goal 20](campaign/M03_READINESS.md). M03 progression
 and unassisted completion on a player build remain open.
 
+### Comparing arrivals at 405117
+
+The [host checker](../docs/DEVELOPMENT.md#comparing-m02-pilot-logs-at-405117)
+compared 23 distinct logs. It used only observations from the
+attempt that reached 405117. Each had 18 objective IDs.
+
+| Starting point | Attempts reaching 405117 | Last recorded state of 209 | Arrivals at 400192 |
+| --- | ---: | --- | ---: |
+| Older save, objective 203 pending | 1 | Complete | 1 |
+| Fresh profile, fourth M02 attempt | 1 | Complete | 0 |
+| Three post-key files, four uneven patterns | 12 | Pending | 0 |
+| Same three files, optional pickups suppressed on the earlier host | 9 | Pending | 0 |
+
+The first two runs reported the same position at 405117,
+`1033.3,881.6,34.2`, and the same 18 pairs of objective type and
+status. The other 21 differed only on 209. Its completion is
+insufficient to predict passage to 400192.
+
+The [pilot](../port/developer/campaign_pilot.cpp) records each
+objective ID and status pair only once, up to 64 pairs. A return
+to a previously seen status can go unreported. Position is rounded
+to one decimal place. Compare intervening player and world events
+before assigning a cause. No gameplay or route change followed.
+
 ## Build and validation
 
 The 831 staging patches applied without fuzz. The ARM build completed
@@ -162,8 +186,9 @@ Current build groups passed 584, 5, 32, 1 and 1 tests. There were
 42 focused checks including sanitizer runs, 319 broader checks and
 1,438 pure cases before the byte reader update. The final reader passed
 16 failure and retry checks and 1,439 pure cases across 191 modules.
-These groups overlap. The log tools changed after packaging and do
-not ship in the VPK.
+The subsequent approach comparison passed all 12 M02 tests and
+1,442 pure cases. These groups overlap. The log tools changed after
+packaging and do not ship in the VPK.
 
 | Artifact | SHA-256 |
 | --- | --- |

@@ -53,11 +53,24 @@
       "focused": 319,
       "pure_modules": 191,
       "pure_cases_before_byte_reader": 1438,
-      "pure_cases": 1439,
+      "pure_cases_before_approach_checker": 1439,
+      "pure_cases": 1442,
+      "m02_tests": 12,
       "retry_tests_after_byte_reader": 16,
       "post_package": "Host-only log reader and tests, plus documentation.",
       "prior_line_positions": 368,
       "marker_splits_each_direction": 82
+    },
+    "approach_comparison": {
+      "marker": 405117,
+      "distinct_logs": 23,
+      "objective_ids_observed": 18,
+      "matched_reported_position": [1033.3, 881.6, 34.2],
+      "older_dam_vs_fresh_attempt_4_changed_rows": [],
+      "older_dam_vs_21_post_key_changed_rows": [209],
+      "older_dam_and_fresh_209": "complete",
+      "post_key_209": "pending",
+      "scope": "Last reported rows only. The pilot suppresses repeated states."
     },
     "host_pilot": {
       "assisted": false,

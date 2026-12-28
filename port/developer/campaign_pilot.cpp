@@ -189,6 +189,7 @@ public:
 	void Observe_Zone(int zone, int player, float x, float y, float z);
 	bool Zone_Entered[MAX_GOALS] = {};
 	int Zone_Overlap = -1;
+	unsigned Zone_Contacts = 0;
 #endif
 	bool Blocked = false;
 	CampaignPilotPad Pad;
@@ -442,6 +443,19 @@ void Pilot::Log(const char *format, ...)
 void Pilot::Observe_Zone(int zone, int player, float x, float y, float z)
 {
 	if (Blocked || zone <= 0 || player <= 0) return;
+	// M04 removes whole groups of alternate entrances. Record the actual
+	// player callback even when a different waypoint is open. This trace
+	// never gives the requested waypoint credit for a sibling's event.
+	if (!stricmp(Mission, "M04.mix") && Zone_Contacts < 64) {
+		switch (zone) {
+			case 100425: case 100428: case 100429: case 100431:
+			case 101126: case 101129: case 101131: case 101135: case 101137: case 101194:
+				++Zone_Contacts;
+				Say("t=%.2f pos=%.1f,%.1f,%.1f zone_contact zone=%d player=%d",
+					TimeManager::Get_Total_Seconds(), x, y, z, zone, player);
+				break;
+		}
+	}
 	char id[16];
 	snprintf(id, sizeof(id), "%d", zone);
 	// The pilot samples before the engine tick. A geometric arrival can
@@ -2065,13 +2079,16 @@ static bool Objective_Goal_Met(const Goal &goal, int *secondary_status = nullptr
 	const bool present = is("until-objective");
 	const bool pending = is("until-objective-pending");
 	const bool secondary = is("until-secondary-final");
-	const bool terminal = is("disable");
-	if (!present && !pending && !secondary && !terminal && !is("until-objective-done")) return false;
-	const int id = terminal ? 0 : atoi(goal.target);
+	const bool entrance = is("enter-for");
+	const bool by_value = is("disable") || entrance;
+	if (!present && !pending && !secondary && !by_value && !is("until-objective-done")) return false;
+	const int id = by_value ? 0 : atoi(goal.target);
 	for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
 		const Objective *objective = ObjectiveManager::Get_Objective(i);
 		if (!objective) continue;
-		if (terminal ? (goal.value <= 0 || objective->ID != goal.value) : objective->ID != id) continue;
+		if (by_value ? (goal.value <= 0 || objective->ID != goal.value) : objective->ID != id) continue;
+		if (entrance) return objective->Status == ObjectiveManager::STATUS_IS_PENDING ||
+			objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED;
 		// An optional objective can fail while the original mission continues.
 		// Only a route explicitly waiting for its final status accepts that branch.
 		if (secondary) {
@@ -2156,6 +2173,18 @@ bool Pilot::Work(const Goal &goal)
 	if (!object) object = Find(goal.target);
 	if (is("until-gone")) return object == NULL;
 	if (is("until-present")) return object != NULL;
+	if (is("enter-for")) {
+		// A sibling entrance may already have activated the objective and
+		// removed the entire group. An absent marker alone proves nothing.
+		if (!object || object->Is_Delete_Pending()) {
+			if (Now - Goal_Start < 1 || !Objective_Goal_Met(goal)) return false;
+			Log("entrance_retired target=%s objective=%.0f", goal.target, goal.value);
+			return true;
+		}
+		ScriptZoneGameObj *zone = object->As_ScriptZoneGameObj();
+		if (zone) Go_To(Zone_Floor(zone, Position.Z), 0.3f);
+		return false;
+	}
 	if (is("take-key")) {
 		// The card may already have been collected, or disappeared without a grant.
 		if (!(goal.value >= 1 && goal.value <= 30) || int(goal.value) != goal.value) return false;
@@ -2203,7 +2232,7 @@ bool Pilot::Work(const Goal &goal)
 		return false;
 	}
 	if (is("take") && !object && Goal_Object) return true;
-	if (is("escort") && (!object || object->Is_Delete_Pending() ||
+	if ((is("escort") || is("rally")) && (!object || object->Is_Delete_Pending() ||
 		(object->As_DamageableGameObj() &&
 		 object->As_DamageableGameObj()->Get_Defense_Object()->Get_Health() <= 0))) {
 		if (!Escort_Unavailable_Logged) Log("escort_target_unavailable target=%s", goal.target);
@@ -2260,6 +2289,25 @@ bool Pilot::Work(const Goal &goal)
 			}
 		}
 		return false;
+	}
+	if (is("rally")) {
+		// The companion follows its own script. Walking back towards it
+		// can clear the player's flag before the companion enters.
+		if (!(goal.value >= 1 && goal.value <= 16777215) || int(goal.value) != goal.value ||
+			!object->As_DamageableGameObj()) return false;
+		ScriptableGameObj *place = GameObjManager::Find_ScriptableGameObj(int(goal.value));
+		ScriptZoneGameObj *zone = place && !place->Is_Delete_Pending() ? place->As_ScriptZoneGameObj() : NULL;
+		if (!zone) return false;
+		const OBBoxClass &box = zone->Get_Bounding_Box();
+		Vector3 body;
+		Star->Get_Position(&body);
+		if (CollisionMath::Overlap_Test(box, body) != CollisionMath::INSIDE) {
+			Go_To(Zone_Floor(zone, Position.Z), 0.3f);
+			return false;
+		}
+		if (CollisionMath::Overlap_Test(box, Where(object)) != CollisionMath::INSIDE) return false;
+		Log("rally_overlap zone=%d player=%d companion=%d", place->Get_ID(), Star->Get_ID(), object->Get_ID());
+		return true;
 	}
 	if (is("with")) {
 		const float reach = goal.value > 0 ? goal.value : 8.0f;

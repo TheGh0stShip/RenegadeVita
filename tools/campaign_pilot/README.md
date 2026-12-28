@@ -429,6 +429,7 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | Verb | Done when |
 | --- | --- |
 | `goto T` | the player stands in the zone, or within `value` metres of the object |
+| `enter-for T value=N` | approach one of several entrances. The marker must retire and objective N must be pending or accomplished. A sibling entrance may have triggered the group earlier. |
 | `at X Y Z` | the player is within `value` metres of the point |
 | `board T` / `exit` | the player sits in the vehicle / is on foot |
 | `kill T` | the object has no health left or is gone; a building is attacked through its master control terminal |
@@ -438,6 +439,7 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | `use T` | the action key was pressed on the object |
 | `with T` | the companion is within `value` metres (8); after 10 s the player walks back for them |
 | `escort T` | the living companion remains present and the zone with ID `value` is gone; until then the player stays beside T and enters the zone once T waits near it |
+| `rally T value=Z` | the player and living companion T are both inside zone Z. The pilot returns to the zone if displaced. Only the original mission script can award a win. |
 | `ride Z` | the lift has carried the player to height Z |
 | `unaided` / `aided` | at once; switches the help off or on in assisted runs, for scenes that need Havoc hurt or disarmed |
 | `keys-not N M` | excludes keys N and M from automatic grants and loans in assisted runs |

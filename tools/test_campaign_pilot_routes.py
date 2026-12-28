@@ -142,6 +142,150 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(waits[1008], "until-objective-done")
         self.assertEqual(waits[1010], "until-objective")
 
+    def test_m04_uses_the_upper_entrance_and_holds_the_rally_zone(self):
+        route = (ROOT / "tools/campaign_pilot/M04.route").read_text().splitlines()
+        actions = [line.partition("#")[0].strip() for line in route if line.partition("#")[0].strip()]
+        self.assertEqual([line for line in actions if line.startswith("enter-for ")],
+                         ["enter-for 100429 value=300 limit=400", "enter-for 100425 value=200 limit=500"])
+        self.assertEqual(actions[-7:], [
+            "goto 101131 limit=400", "until-present GDI_Prisoner_v2b limit=120",
+            "use GDI_Prisoner_v2b limit=240", "with GDI_Prisoner_v2b value=8 limit=240",
+            "goto 101194 limit=240", "at -9.0 2.0 -9.0 value=2 limit=120",
+            "rally GDI_Prisoner_v2b value=101194 limit=600 direct"])
+
+    def test_rally_returns_to_a_live_zone_and_waits_for_both_participants(self):
+        from tools.test_campaign_and_round_binding import run_cpp
+        start = SOURCE.index('if (is("rally")) {')
+        stop = SOURCE.index('if (is("with")) {', start)
+        enter = SOURCE.index('if (is("enter-for")) {')
+        end = SOURCE.index('if (is("take-key")) {', enter)
+        run_cpp(r"""
+#include <cassert>
+#include <cstring>
+struct Vector3 { float Z = 0; bool inside = false; } Position;
+struct OBBoxClass {};
+namespace CollisionMath {
+    enum { OUTSIDE, INSIDE };
+    int Overlap_Test(const OBBoxClass &, Vector3 v) { return v.inside ? INSIDE : OUTSIDE; }
+}
+struct Object {
+    bool pending = false, zone = true, actor = true;
+    Vector3 position;
+    int Get_ID() { return 1; }
+    void Get_Position(Vector3 *v) { *v = position; }
+    bool Is_Delete_Pending() { return pending; }
+    Object *As_ScriptZoneGameObj() { return zone ? this : nullptr; }
+    Object *As_DamageableGameObj() { return actor ? this : nullptr; }
+    OBBoxClass Get_Bounding_Box() { return {}; }
+} player, companion, marker;
+using ScriptableGameObj = Object;
+using ScriptZoneGameObj = Object;
+Object *Star = &player, *place = &marker;
+struct GameObjManager {
+    static Object *Find_ScriptableGameObj(int id) { return id == 101194 ? place : nullptr; }
+};
+struct Goal { const char *target; float value; };
+bool announced = false;
+bool Objective_Goal_Met(const Goal &) { return announced; }
+Vector3 Where(Object *actor) { return actor->position; }
+Object *destination;
+Object *Zone_Floor(Object *z, float) { return z; }
+void Go_To(Object *z, float) { destination = z; }
+int logs;
+void Log(const char *, ...) { ++logs; }
+bool work(const char *verb, Object *object, float value = 101194, float Now = 2) {
+    Goal goal{"100429", value};
+    float Goal_Start = 0;
+    auto is = [=](const char *name) { return !strcmp(verb, name); };
+""" + SOURCE[enter:end] + SOURCE[start:stop] + r"""
+    return false;
+}
+int main() {
+    assert(!work("enter-for", nullptr));
+    assert(!work("enter-for", &marker) && destination == &marker);
+    announced = true;
+    assert(!work("enter-for", &marker));
+    assert(!work("enter-for", nullptr, 300, 0.5f));
+    assert(work("enter-for", nullptr, 300));
+    marker.pending = true;
+    assert(work("enter-for", &marker, 300));
+    assert(!work("rally", &companion));
+    marker.pending = false;
+    marker.zone = false;
+    assert(!work("rally", &companion));
+    marker.zone = true;
+    place = nullptr;
+    assert(!work("rally", &companion));
+    place = &marker;
+    assert(!work("rally", &companion, 101194.5f));
+    assert(!work("rally", &companion, -1));
+    assert(!work("rally", &companion, 1e30f));
+    destination = nullptr;
+    assert(!work("rally", &companion) && destination == &marker);
+    destination = nullptr;
+    player.position.inside = true;
+    assert(!work("rally", &companion) && destination == nullptr);
+    player.position.inside = false;
+    companion.position.inside = true;
+    assert(!work("rally", &companion) && destination == &marker);
+    player.position.inside = true;
+    companion.actor = false;
+    assert(!work("rally", &companion));
+    companion.actor = true;
+    assert(logs == 2);
+    assert(work("rally", &companion) && logs == 3);
+}
+""")
+
+    def test_m04_contact_logs_do_not_complete_sibling_or_future_goals(self):
+        from tools.test_campaign_and_round_binding import run_cpp
+        start = SOURCE.index("void Pilot::Observe_Zone(")
+        stop = SOURCE.index("\n}", start) + 2
+        run_cpp(r"""
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+#include <strings.h>
+#define stricmp strcasecmp
+struct TimeManager { static float Get_Total_Seconds() { return 1; } };
+int contacts, entries;
+void Say(const char *format, ...) {
+    if (strstr(format, "zone_contact ")) ++contacts;
+    else if (strstr(format, "zone_enter ")) ++entries;
+    else assert(false);
+}
+struct Pilot {
+    struct Goal { const char *verb, *target; };
+    Goal Goals[2] = {{"goto", "101131"}, {"goto", "101194"}};
+    bool Blocked = false, Goal_Open = true, Zone_Entered[2] = {};
+    int Current = 0, Zone_Overlap = -1;
+    unsigned Zone_Contacts = 0;
+    const char *Mission = "M04.mix";
+    bool Out_Of_Goals() const { return Current >= 2; }
+    void Observe_Zone(int, int, float, float, float);
+};
+""" + SOURCE[start:stop] + r"""
+int main() {
+    Pilot p;
+    p.Observe_Zone(101137, 31, 0, 0, 0);
+    p.Observe_Zone(101194, 31, 0, 0, 0);
+    assert(contacts == 2 && !entries && !p.Zone_Entered[0] && !p.Zone_Entered[1]);
+    p.Mission = "M03.mix";
+    p.Observe_Zone(100428, 31, 0, 0, 0);
+    assert(contacts == 2);
+    p.Mission = "M04.mix";
+    for (int i = 0; i < 100; ++i) p.Observe_Zone(101129, 31, 0, 0, 0);
+    assert(contacts == 64 && !entries);
+    p.Zone_Overlap = 0;
+    p.Current = 1;
+    p.Observe_Zone(101131, 31, 0, 0, 0);
+    p.Observe_Zone(101131, 31, 0, 0, 0);
+    assert(contacts == 64 && entries == 1 && p.Zone_Entered[0] && !p.Zone_Entered[1]);
+    p.Observe_Zone(101194, 31, 0, 0, 0);
+    assert(entries == 2 && p.Zone_Entered[1]);
+}
+""")
+
     def test_completed_objective_cancels_only_its_active_recovery(self):
         from tools.test_campaign_and_round_binding import run_cpp
         start = SOURCE.index('static bool Objective_Goal_Met(')
@@ -171,13 +315,18 @@ void sample(const Goal &goal) {
 int main() {
     const Goal terminal{"disable", "1111116", 203};
     current = {203, ObjectiveManager::STATUS_IS_PENDING, ObjectiveManager::TYPE_PRIMARY};
+    const Goal entrance{"enter-for", "100429", 203};
+    assert(Objective_Goal_Met(entrance));
+    assert(!Objective_Goal_Met({"enter-for", "100429", 300}));
     sample(terminal);
     assert(Objective_Goal_Met({"until-objective-pending", "203", 0}));
     current.Status = ObjectiveManager::STATUS_FAILED;
+    assert(!Objective_Goal_Met(entrance));
     sample(terminal);
     assert(Objective_Goal_Met({"until-objective", "203", 0}));
     assert(!Objective_Goal_Met({"until-objective-done", "203", 0}));
     current.Status = ObjectiveManager::STATUS_ACCOMPLISHED;
+    assert(Objective_Goal_Met(entrance));
     sample({"disable", "1111116", 203.5f});
     sample({"until-objective-done", "201", 0});
     sample({"until-objective-pending", "203", 0});
@@ -680,6 +829,7 @@ class CheckpointTests(unittest.TestCase):
     def test_observed_key_number_must_be_present_in_the_corresponding_save(self):
         from tools.test_m02_dam import save
         route = self.root / "M04.route"
+
         def configure(number):
             route.write_text("keys-not 1 2 3\ntake-key First value=1\n"
                              f"take-key Second value={number} limit=10\n")
@@ -1366,6 +1516,7 @@ int main() {
             zone = place;
             assert(!Work("escort", target));
             assert(!Work("escort", target));
+            assert(!Work("rally", target));
         }
         assert(logs == 1);
     }

@@ -1,5 +1,17 @@
 # M04 cargo ship readiness
 
+## December 28 · M05 reached from a selected host checkpoint
+
+In a later 33 ms test, the player and prisoner 3 entered zone 101194
+together after 1,156 seconds. The original mission awarded success.
+The next M05 save carried five ranks and loaded in a new process for
+120 frames. The same starting save did not yield a win at 16 or 50 ms.
+All three fresh attempts stopped in M02.
+
+This run used the development driver. It changes the earlier diagnosis
+of the rally. It gives no evidence of a player-side mission fix or a
+complete run on either device.
+
 ## Dev461 follow-up · Third prisoner still outside the count
 
 The [paired saves](../DEV461_CAMPAIGN_CONTINUITY.md) verified all three card bits. The

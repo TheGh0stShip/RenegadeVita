@@ -18,13 +18,13 @@ at 10.2 -100.2 6.2 value=1
 at 9.6 -82.5 6.2 value=1
 at 11.8 -82.2 6.4 value=0.8
 at 11.5 -77.0 2.8 value=0.8
-goto 100429 limit=400 # missile room
+enter-for 100429 value=300 limit=400 # the two entrances retire together
 use 100420 limit=180
 use 100421 limit=180
 use 100422 limit=180
 use 100423 limit=180
 until-objective-done 300 limit=60
-goto 100425 limit=500 # engine room
+enter-for 100425 value=200 limit=500 # either entrance can start 200
 at 0.0 -82.0 -15.0 value=0.8 # gallery, then the stairs between the engines
 at 0.0 -75.0 -18.0 value=0.8
 at 5.5 -75.0 -18.0 value=0.8
@@ -58,18 +58,10 @@ at 3.2 83.0 -3.0 value=0.8
 at -3.0 83.0 -6.2 value=0.8
 at -6.2 83.2 -6.0 value=0.8
 at -6.2 86.5 -6.0 value=0.8
-goto 101137 limit=400 # sub access: the prisoners arrive
+goto 101131 limit=400 # upper entrance to the submarine bay
 until-present GDI_Prisoner_v2b limit=120
 use GDI_Prisoner_v2b limit=240 # tell him to go to the submarine
 with GDI_Prisoner_v2b value=8 limit=240
-goto 101194 limit=240 # rally point: it counts only while he and all three prisoners stand in it
+goto 101194 limit=240 # the script tracks the player separately from the prisoners
 at -9.0 2.0 -9.0 value=2 limit=120
-with GDI_Prisoner_v2b value=8 limit=120
-wait value=30
-at -9.0 2.0 -9.0 value=2 limit=120
-with GDI_Prisoner_v2b value=8 limit=120
-wait value=30
-at -9.0 2.0 -9.0 value=2 limit=120
-wait value=60
-at -9.0 2.0 -9.0 value=2 limit=120
-wait value=120
+rally GDI_Prisoner_v2b value=101194 limit=600 direct # hold the rally zone while prisoner 3 approaches

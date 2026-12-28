@@ -4,7 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
-- Protected saves during the death animation and checked [Load Game after death on PSTV](reports/DEV453_RECOVERY.md).
+- Protected saves during the death animation. On PSTV, verified [Load Game after death and a separate quicksave reload](reports/DEV453_RECOVERY.md).
 - Added [campaign checkpoint tests](tools/campaign_pilot/README.md#save-after-a-campaign-handoff) that retain earlier ranks. Following a symlink to a route no longer changes which later maps the pilot uses.
 
 - Rejected directory-style save names before deletion and tested directory-close errors. All 12 host maps preserved pending script events across an interrupted save replacement.

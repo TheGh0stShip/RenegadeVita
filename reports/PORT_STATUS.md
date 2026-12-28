@@ -3,8 +3,9 @@
 ## Dev453 internal player build · December 28, 2026
 
 The shared save check now rejects a dead, destroyed or absent player.
-On PSTV, dev453 saved a living M03 player and retained all 21
-inventory values. The [recovery report](DEV453_RECOVERY.md) also records the
+On PSTV, dev453 saved and reloaded M03 at 45 health. All 21
+inventory values matched between the two native saves.
+The [recovery report](DEV453_RECOVERY.md) also records the
 dev452 PSTV Load Game test after death. The host carried two earlier
 ranks through an M02 save and three successful continuations through
 objective 203. No fresh run passed M02. Public downloads are unchanged.

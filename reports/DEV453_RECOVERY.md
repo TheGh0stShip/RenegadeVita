@@ -58,8 +58,7 @@ slot A in 338.445 ms. The rotation marker selected B next.
 The [M03 checker](../tools/check_m03_village.py) matched all three
 objectives, four script fields, the player instance, selection and
 all 21 inventory values between the two native files. The earlier
-host-to-PSTV difference of one value remains open. This session
-did not reload the new quicksave.
+host-to-PSTV difference of one value remains open.
 
 The player was alive through frame 2760. No ineligible message or
 death popup occurred. The 45-second observation target ran about
@@ -76,6 +75,20 @@ the corresponding rejection before the popup and unchanged slots.
 The same save produced different outcomes on successive runs.
 A fixed delay alone cannot establish the player's state.
 
+### Fresh PSTV launch with slot A
+
+A new dev453 process on the same PSTV loaded the verified quicksave
+and its matching rotation file. The original Load Game menu selected
+slot A. Player 1500000282 returned at frame zero with health 45,
+control and three objectives. EVA selected pending primary 1000.
+The session ended cleanly after 210 gameplay frames. No game save
+was written. After removing the two temporary files, the two original
+saves, three configuration files and executable matched their
+pre-test hashes. The title was idle.
+
+The log establishes a short return to play. Visual presentation,
+longer survival and death-state refusal remain open.
+
 ## Host continuation from the new PSTV quicksave
 
 All six unassisted runs loaded the same quicksave at 45 health and
@@ -83,8 +96,7 @@ zero shield. At 16, 33 and 50 ms the player reached marker 1100001
 after 19.06, 19.31 and 15.70 simulated seconds. Each new checkpoint
 there passed a 360-frame reload with matching vitals, inventory,
 three objectives and 454 observers. The three separate runs that
-continued without stopping died on the next goal. The host can
-continue this save. A PSTV reload of it remains open.
+continued without stopping died on the next goal.
 
 ## Continuous campaigns and checkpoint continuations
 

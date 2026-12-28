@@ -7,6 +7,11 @@ found 819 byte matches, including 594 of 648 code, build and tool
 files and nine of 13 routes. The original import matched all 648.
 Keep the current routes. The player build excludes the pilot.
 
+After integration at `bed964b0`, 818 files still matched the archive,
+including 593 code, build and tool files. All 891 paths remained.
+The newly changed file was the gameplay boundary, which now logs
+an ineligible quicksave request. All 13 current routes stayed intact.
+
 The [runner](../../tools/campaign_pilot/README.md#save-after-a-campaign-handoff)
 now records a checkpoint on the final requested map, re-arms after
 retries and checks prior scores, vitals, inventory and ranks. A

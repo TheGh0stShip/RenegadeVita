@@ -14,7 +14,7 @@ Internal dev453 protects saves during the death animation. The host pilot retain
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
-| [Dev453 · internal](../reports/DEV453_RECOVERY.md) | PSTV saved a living M03 player. All 21 inventory values matched the native manual save. On dev452, Load Game restored that manual save after death. | The timed input missed the death animation. The handheld and mission failure dialog still need tests. |
+| [Dev453 · internal](../reports/DEV453_RECOVERY.md) | PSTV reloaded an M03 quicksave at 45 health with three objectives. On dev452, Load Game restored an earlier manual save after death. | The timed input missed the death animation. The handheld and mission failure dialog still need tests. |
 | [Dev452 · internal](../reports/DEV452_SAVE_VALIDATION.md) | PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 · internal](../reports/DEV451_SAVE_MENU.md) | PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [Dev450 · M02](../reports/campaign/M02_READINESS.md) | PSTV restored control after the scientist sequence and saved both keys, 201 complete and 205 pending. | Started from a host checkpoint. No visual or audible verification. |

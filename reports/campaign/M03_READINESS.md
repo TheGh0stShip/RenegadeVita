@@ -9,8 +9,10 @@ health, control and all three objectives. EVA selected primary 1000.
 The session ended cleanly after 78 frames.
 
 On PSTV, dev453 saved a living M03 player and retained all 21
-inventory values from the native save. The death-state refusal
-still needs a hardware test.
+inventory values from the native save. A fresh launch restored the
+quicksave at 45 health with player control and three objectives.
+EVA selected pending primary 1000. The death-state refusal still
+needs a hardware test.
 
 The host loaded the new quicksave at health 45 and reached
 1100001 at all three steps. New checkpoints there each passed

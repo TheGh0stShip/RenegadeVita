@@ -9,8 +9,9 @@ the M02 save at all three steps confirmed 203 and key 6. None of
 nine later continuations reached 400192. An extra walking point
 did not change that outcome and was dropped.
 
-On PSTV, dev453 saved a living M03 player and retained all 21
-inventory values. Dev452 also reloaded the M03 manual slot from
+On PSTV, dev453 retained all 21 inventory values in an M03 quicksave.
+A fresh launch restored 45 health, control and three objectives.
+Dev452 also reloaded the M03 manual slot from
 the death dialog. Current validation passed 302 focused tests, 1,437 pure
 cases, 711 ARM steps, 18 checksums and the Vita3K install check.
 The integrated host log came from dev318. Next compare the failed

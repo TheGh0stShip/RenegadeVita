@@ -1,5 +1,15 @@
 # Renegade Vita port status
 
+## Dev436 work · December 27, 2026
+
+The selected-save check now rejects invalid subsystem lengths in older
+saves before the current session ends. Twenty-four focused checks passed
+with copies of 16 real saves. All 12 campaign saves reloaded in fresh
+host processes. The 711-step ARM package passed 18 manifest checks and
+Vita3K installation without launch. PSTV validation is pending.
+See [Beta readiness](campaign/BETA_READINESS.md)
+for the remaining save-content and hardware gates.
+
 ## Dev435 work · December 27, 2026
 
 The direct-client purchase diagnostic now requires development checkpoints.

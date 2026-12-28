@@ -19,6 +19,19 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ### December 27 · player configuration
 
+Dev436 adds a check before selecting a player save ends the current
+session. Older saves without a usable checksum now have their immediate
+subsystem lengths checked against the level-data boundary. Empty data
+and partial child headers are refused. Deeper payloads remain with their
+original subsystem readers. The 24 focused checks passed under host
+sanitizers, including copies of 16 real saves. Missing or duplicate required
+subsystems in an unsealed save remain a separate preflight gap.
+
+The rebuilt host also saved and reloaded all 12 campaign maps in separate
+processes. The binary SHA-256 was
+`6b4fdebdde348cbc14f05f2672f30c56ead04945ab9b4229ea1cb0d903670c3f`.
+All save and log hashes matched the retained private manifest.
+
 With development checkpoints off, dev434 played both startup films,
 reached the main menu and exited through Quit on both devices. Both
 executables matched the [build record](../BUILD_STATE.json). The first
@@ -35,6 +48,12 @@ A second M02 reload took 26,008 ms. The bridge acknowledged three Start
 taps, but the game log showed no corresponding EVA entry. The retry ended
 with a title-only stop and unchanged saves and settings. This leaves both
 input delivery and the in-game exit sequence to verify on handheld.
+
+A later trial could not reach Load Game reliably. Two sequences opened
+Difficulty instead, despite beginning in the Single Player menu. No Start
+was sent and no level loaded. The title was stopped with all saves,
+settings and the executable unchanged. This broadens the input-delivery
+investigation to menu navigation as well as gameplay.
 
 PSTV restored an existing late M13 save through the same menu. The game
 reported success at frame 748. After the score screen and a skipped movie,

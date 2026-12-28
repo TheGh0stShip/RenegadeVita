@@ -1,4 +1,22 @@
 {
+  "dev436_20261227": {
+    "candidate": "A3.5-dev436",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "host_focused_checks": 24,
+    "retained_save_samples": 16,
+    "fresh_process_campaign_reloads": 12,
+    "arm_steps_completed": 711,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "pstv": "M01 autosave check pending",
+    "sha256": {
+      "vpk": "75b4315b577be7ef0b7b5e622326c10d7441cfd24fe5a541e232481bb1d35bfa",
+      "elf": "43ca920348a21206bec8cbe043dc9e3cf4cfffbd2d6632bd64cc5ce4716685d6",
+      "eboot.bin": "65c251aafabf034c98cfe0642e852bd9f6641b8b2936289c181f0c38b85e58dd"
+    }
+  },
   "m00_host_followup_20261227": {
     "regular_and_asan_ubsan": "PASS, static and two-cycle probes, 46 checks each",
     "geometry_checksum": "2E5183CE",

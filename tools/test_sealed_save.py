@@ -1,5 +1,6 @@
 """A save carries the length and checksum of its file; a damaged one is found before it is loaded."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -43,7 +44,13 @@ static void Save(const char *name, bool sealed, bool finished)
 		}
 	csave.End_Chunk();
 	csave.Begin_Chunk(CHUNKID_LEVEL_DATA);
+		csave.Begin_Chunk(0x40000);
 		for (int i = 0; i < 20000; i++) csave.Write(&i, 4);
+		csave.End_Chunk();
+		csave.Begin_Chunk(0x40700);
+		const int marker = 123;
+		csave.Write(&marker, sizeof(marker));
+		csave.End_Chunk();
 	csave.End_Chunk();
 	const int size = file->Tell();
 	int staged = 0;
@@ -68,7 +75,29 @@ static void Put(const char *path, const std::string &all)
 	FILE *file = fopen(path, "wb"); CHECK(file && fwrite(all.data(), 1, all.size(), file) == all.size()); fclose(file);
 }
 
-int main()
+static void CheckSelection(const char *name, const char *path, const std::string &whole)
+{
+	Put(path, whole);
+	CHECK(SaveGameManager::Is_Intact(name));
+	unsigned header = 0;
+	memcpy(&header, &whole[4], 4);
+	const size_t data = 8 + (header & 0x7fffffff);
+	CHECK(data + 16 <= whole.size());
+	// A valid outer envelope with a child larger than its parent.
+	std::string bad = whole;
+	memset(&bad[data + 12], 0xff, 4);
+	Put(path, bad); CHECK(!SaveGameManager::Is_Intact(name));
+	// Preserve the outer length while leaving a partial second child header.
+	bad = whole;
+	unsigned short_child = unsigned(whole.size() - data - 16 - 3);
+	memcpy(&bad[data + 12], &short_child, 4);
+	Put(path, bad); CHECK(!SaveGameManager::Is_Intact(name));
+	bad = whole.substr(0, data + 8);
+	memset(&bad[data + 4], 0, 4);
+	Put(path, bad); CHECK(!SaveGameManager::Is_Intact(name));
+}
+
+int main(int argc, char **argv)
 {
 	for (const char *folder : {"retail", "retail/data", "user", "user/save", "cache", "mods"}) mkdir(folder, 0777);
 	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
@@ -123,9 +152,12 @@ int main()
 		}
 	}
 
-	// A save of an earlier version, or one whose checksum was never filled in, is left to the loader.
-	Save(NAME, false, false); CHECK(SaveGameManager::Is_Intact(NAME));
-	Save(NAME, true, false); CHECK(SaveGameManager::Is_Intact(NAME));
+	// Legacy saves and all-zero placeholders have no usable checksum.
+	for (bool placeholder : {false, true}) {
+		Save(NAME, placeholder, false);
+		CheckSelection(NAME, PATH, Bytes(PATH));
+	}
+	for (int i = 1; i < argc; ++i) CheckSelection(NAME, PATH, Bytes(argv[i]));
 	CHECK(!SaveGameManager::Is_Intact("data/save/none.sav"));
 	printf("unsealed %u\nPASS\n", unsealed);
 }
@@ -150,7 +182,10 @@ class SealedSaveTests(unittest.TestCase):
                             str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
                             str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
                             '-o', str(work / 'test')], check=True)
-            done = subprocess.run([str(work / 'test')], cwd=work, capture_output=True, text=True, timeout=300)
+            samples = [str(Path(f).resolve(strict=True)) for f in
+                       os.getenv('RENEGADE_TEST_SAVE_SAMPLES', '').split(os.pathsep) if f]
+            done = subprocess.run([str(work / 'test'), *samples], cwd=work, capture_output=True,
+                                  text=True, timeout=300)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn('PASS', done.stdout)
 

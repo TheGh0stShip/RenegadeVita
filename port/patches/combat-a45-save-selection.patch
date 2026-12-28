@@ -1,0 +1,104 @@
+--- a/combat/savegame.cpp
++++ b/combat/savegame.cpp
+@@ -140,4 +140,14 @@ static void Seal_Save(FileClass &file)
+ }
+ 
++struct PlayerSaveCheck {
++	FileClass *file;
++	SaveSeal seal;
++	int position;
++};
++
++static bool Read_Player_Save_Envelope(ChunkLoadClass &cload,
++	StringClass &map_filename, WideStringClass &description, int &mission_description,
++	PlayerSaveCheck *check = NULL);
++
+ bool SaveGameManager::Is_Intact(const char *filename)
+ {
+@@ -149,21 +159,13 @@ bool SaveGameManager::Is_Intact(const char *filename)
+ 	}
+ 
+-	SaveSeal seal = { 0U, 0U };
+-	int position = -1;
++	PlayerSaveCheck check = { file, { 0U, 0U }, -1 };
++	StringClass map_filename(0, true);
++	WideStringClass description;
++	int mission = 0;
+ 	ChunkLoadClass cload(file);
+-	if (cload.Open_Chunk()) {
+-		while (cload.Cur_Chunk_ID() == CHUNKID_LEVEL_INFO && cload.Open_Micro_Chunk()) {
+-			if (cload.Cur_Micro_Chunk_ID() == MICROCHUNKID_SEAL &&
+-				cload.Cur_Micro_Chunk_Length() == sizeof(seal)) {
+-				position = file->Tell();
+-				if (cload.Read(&seal, sizeof(seal)) != sizeof(seal)) seal.length = 0U;
+-			}
+-			cload.Close_Micro_Chunk();
+-		}
+-		cload.Close_Chunk();
+-	}
+-
+-	bool intact = true;
+-	if (seal.length != 0U) {
++	bool intact = Read_Player_Save_Envelope(cload, map_filename, description, mission, &check);
++	const SaveSeal &seal = check.seal;
++	const int position = check.position;
++	if (intact && seal.length != 0U) {
+ 		const int block_size = 32768;
+ 		unsigned char *block = new unsigned char[block_size];
+@@ -187,5 +189,6 @@ bool SaveGameManager::Is_Intact(const char *filename)
+ 
+ static bool Read_Player_Save_Level_Info(ChunkLoadClass &cload,
+-	StringClass &map_filename, WideStringClass &description, int &mission_description)
++	StringClass &map_filename, WideStringClass &description, int &mission_description,
++	PlayerSaveCheck *check = NULL)
+ {
+ 	StringClass loaded_map(0, true);
+@@ -197,4 +200,14 @@ static bool Read_Player_Save_Level_Info(ChunkLoadClass &cload,
+ 		const uint32 length = cload.Cur_Micro_Chunk_Length();
+ 		switch(cload.Cur_Micro_Chunk_ID()) {
++			case MICROCHUNKID_SEAL:
++				if (check != NULL) {
++					if (check->position != -1 || length != sizeof(check->seal)) loaded = false;
++					else {
++						check->position = check->file->Tell();
++						if (check->position < 0 || cload.Read(&check->seal, length) != length ||
++							(check->seal.length == 0U && check->seal.crc != 0U)) loaded = false;
++					}
++				}
++				break;
+ 			case MICROCHUNKID_MAP_FILENAME:
+ 				if ((loaded_values & 1U) != 0U || length == 0U || length > 512U) loaded = false;
+@@ -240,5 +253,6 @@ static bool Read_Player_Save_Level_Info(ChunkLoadClass &cload,
+ 
+ static bool Read_Player_Save_Envelope(ChunkLoadClass &cload,
+-	StringClass &map_filename, WideStringClass &description, int &mission_description)
++	StringClass &map_filename, WideStringClass &description, int &mission_description,
++	PlayerSaveCheck *check)
+ {
+ 	bool level_info_seen = false;
+@@ -252,10 +266,23 @@ static bool Read_Player_Save_Envelope(ChunkLoadClass &cload,
+ 					level_info_seen = true;
+ 					loaded = Read_Player_Save_Level_Info(cload, map_filename,
+-						description, mission_description) && loaded;
++						description, mission_description, check) && loaded;
+ 				}
+ 				break;
+ 			case CHUNKID_LEVEL_DATA:
+ 				if (!level_info_seen || level_data_seen) loaded = false;
+-				else level_data_seen = true;
++				else {
++					level_data_seen = true;
++					// Only the selected save pays for these seeks. SaveLoadSystem
++					// owns the immediate children. Subsystems can mix raw fields
++					// and chunks internally, so never walk their payloads here.
++					if (check != NULL) {
++						bool has_payload = false;
++						while (cload.Open_Chunk()) {
++							if (cload.Cur_Chunk_Length() != 0U) has_payload = true;
++							if (!cload.Close_Chunk()) break;
++						}
++						if (!has_payload || cload.Has_Error()) loaded = false;
++					}
++				}
+ 				break;
+ 			default:

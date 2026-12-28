@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "ebd9040664fcf901992d077fdd06a22ecfdfdb9ca605ddf09575b7dea552f7f1",
-  "patch_count": 820,
+  "stage_script_sha256": "65b58053261d9f5123c0b2c3add468bd498a9783c7e9ee03871002dc7ea4b2aa",
+  "patch_count": 821,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4103,7 +4103,12 @@
       "path": "port/patches/campaign-a45-save-chunk-window.patch",
       "stage_directory": "",
       "sha256": "aa1502f1932a618bcade1e7276158db7ccc41aa85e2159cce41e88721495e55b"
+    },
+    {
+      "path": "port/patches/combat-a45-save-selection.patch",
+      "stage_directory": "",
+      "sha256": "567ad51cd3a54a65faceda15bae7c61283e89e39603650f78f96ff8cb8b2622e"
     }
   ],
-  "registry_sha256": "867786475fcdd86cbe4f4128e324ce45c6b1574010fb75d5c40b6c82c72ffdea"
+  "registry_sha256": "22497bcadedeb1cb13bf3dcbc810c8ab6e3df40ea08bbe7de21a6eecaad6fa88"
 }

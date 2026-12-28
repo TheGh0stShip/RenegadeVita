@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev436 save selection · December 27, 2026
+
+The selected-save preflight now checks immediate subsystem boundaries
+before ending the current game. Twenty-four focused sanitizer checks
+passed with copies of 16 real saves. The rebuilt desktop probe passed
+fresh-process save and reload on all 12 campaign maps. All binary, save
+and log hashes matched. Missing or duplicate required subsystems in
+unsealed saves remain open. All 711 ARM build steps and 18 manifest
+checks passed. Vita3K installed the matching SELF without launch. The
+PSTV reload check is pending. Packaging reused the dev318 integrated log.
+
+The handheld follow-up did not reach Load Game reliably, so no Start
+test was sent. The title is idle with all saves, settings and the
+executable unchanged. See [Beta readiness](campaign/BETA_READINESS.md).
+
 ## M00 host validation and M01 recovery · December 27, 2026
 
 The [four-way M00 comparison](campaign/BETA_READINESS.md#m00-host-submission-order)

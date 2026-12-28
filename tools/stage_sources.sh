@@ -2782,6 +2782,10 @@ test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
 	"e112769506a0947fb02690e29dc03df3efdedd24d08a69b6373a940d3c712707"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a45-save-chunk-window.patch"
+test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
+	"a7dbde7077fe6cfa11c5b5f0d5b6fa5b4d160f5261a7ba08371cae9995656cfa"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-save-selection.patch"
 # PersistFactory.h is a required mixed-case include alias.  Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

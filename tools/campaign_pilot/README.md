@@ -19,6 +19,30 @@ before input is read, `Campaign_Pilot_Stop` before the level is unloaded.
 `DirectInput::Read` takes the sample through `Renegade_Set_Pad_Source`. Console
 builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
 
+## Checking campaign progress
+
+Each run gets a fresh profile with separate save and configuration
+directories. Use two missions to exercise a score screen, persist the
+first mission's rank and reload it in the next mission.
+
+```bash
+python3 tools/run_campaign_pilot.py M08 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --step 33 --missions 2 --assist --restarts 0
+```
+
+The command returns failure if the engine fails or if a successful
+campaign exit lacks the expected mission results, handoffs, rank reloads
+or final rank file. A run ending before M11 stops at its last mission win.
+That mission has no score screen until the next handoff. M11 also checks
+the finale score, terminal state and return to the menu. The host can
+skip movie playback at the provider boundary.
+
+For the entire assisted sequence, start at M13 with `--missions 12`.
+Check the assistance totals for every attempt, including failed ones.
+Successful score persistence says nothing about whether a person could
+complete that route unaided. Keep the generated profile and logs private.
+
 ## Assisted runs
 
 `--assist` keeps health, armour and ammunition full and gives all weapons and
@@ -31,6 +55,10 @@ objectives and damage dealt are never touched. Report assisted and unassisted
 results separately. A host win shows that the engine reached the mission
 result under those conditions. Player controls, visuals, audio and physical
 device stability need their own checks.
+
+The `restored` total is the rounded sum of health and armour points
+replaced for the player and occupied vehicle. Ammunition is handled
+separately. Do not interpret the number as a count of interventions.
 
 ## Tutorial regression
 
@@ -81,7 +109,11 @@ random: `--random-start N` begins elsewhere in the random numbers, and
 
 ## Routes
 
-`Mxx.route` holds one goal per line: `verb target [limit=SECONDS] [value=N] # note`.
+`Mxx.route` holds one goal per line in the form
+`verb target [limit=SECONDS] [value=N] [direct] # note`.
+Use `direct` to cancel any pending optional pickup and defer new ones
+until a goal without that modifier. The pilot still responds to threats
+and can walk onto an item or follow an explicit pickup goal.
 A target is an object ID, a preset name or a script name; a name means the
 nearest match. A goal that is not reached within its limit (120 s by default)
 is reported as `goal_blocked` and tried again up to four times: from where it
@@ -103,17 +135,27 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | `board T` / `exit` | the player sits in the vehicle / is on foot |
 | `kill T` | the object has no health left or is gone; a building is attacked through its master control terminal |
 | `take T` | the pickup is gone; the player walks onto it and jumps when it lies higher |
+| `take-key T value=N` | the player holds key N (1–30). Approach the card if present. A missing card alone cannot complete this goal. |
 | `jump X Y Z` | as `at` (within 1 m by default); the player turns to the point, runs and jumps, for the top of a crate |
 | `use T` | the action key was pressed on the object |
 | `with T` | the companion is within `value` metres (8); after 10 s the player walks back for them |
 | `escort T` | the living companion remains present and the zone with ID `value` is gone; until then the player stays beside T and enters the zone once T waits near it |
 | `ride Z` | the lift has carried the player to height Z |
 | `unaided` / `aided` | at once; switches the help off or on in assisted runs, for scenes that need Havoc hurt or disarmed |
-| `keys-not N M` | not a goal: assisted runs start without keys N and M |
+| `keys-not N M` | excludes keys N and M from automatic grants and loans in assisted runs |
 | `grant-key N` | at once; gives key N in assisted runs, for use after a pickup that may have failed |
 | `wait value=S` | S seconds have passed |
 | `until-present T` / `until-gone T` | such an object exists / no longer exists |
 | `until-objective ID` / `until-objective-done ID` | the objective exists / is accomplished |
+| `until-objective-pending ID` | the objective exists and its current status is pending |
+
+M08 checks for key 2 before entering the prison gate. The pilot then
+crosses zone 100349 and checks that 802 is pending and 801 is complete.
+The original script can update both objectives after death. Verify all
+three goal completions on the same living attempt before counting a
+successful exit. At the great lift, check for the approach, boarding,
+`lift_moves model=BIG_ELEV`, the ride to −78 and exit through 109602.
+An assisted teleport to the exit would bypass this check.
 
 `--survey` lists every scripted object, zone and spawner with its parameters.
 

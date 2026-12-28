@@ -1,5 +1,14 @@
 # Known gaps
 
+## Dev444 · December 28, 2026
+
+The [M08 tests](campaign/M08_READINESS.md) covered short forward and
+lateral walks. No sampled attachment explains the larger VRAM change
+on the archived handheld route. Repeat past the prison gate with
+in-play samples. Unassisted host runs still died before finishing M08.
+The host can verify score handoffs and saved ranks while movie playback
+is skipped. Verify the full sequence and saved progression on hardware.
+
 ## Dev443 · December 28, 2026
 
 The pilot now completes the selected lessons without the 50 ms detour.

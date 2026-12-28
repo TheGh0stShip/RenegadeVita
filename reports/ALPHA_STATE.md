@@ -2,8 +2,10 @@
 
 ## December 28, 2026
 
-Dev443 is the latest internal player build installed in Vita3K without
-launch. It fixes ladder coordination bounds and retains reload evidence
+Dev444 is the latest internal player build. Vita3K verified the installation
+without launch. PSTV completed two short [M08 restart tests](campaign/M08_READINESS.md)
+with new offscreen depth measurements. The longer route remains open.
+Dev443 fixed ladder coordination bounds and retained reload evidence
 after the ordinary log cap. Four fresh host pilot runs and four archived
 M00 checkpoints completed unassisted. The 50 ms repeat was a pilot detour.
 PSTV recovered checkpoint 4 and activated the last objective. Physical

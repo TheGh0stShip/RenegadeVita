@@ -3,8 +3,9 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Next repeat the [moving M08 route](campaign/M08_READINESS.md) alongside
-a stationary control, verify the M02 scientists through M03 on the
+Next extend the [short M08 walks](campaign/M08_READINESS.md) to the yard
+with repeatable camera positions and depth samples before death.
+Verify the M02 scientists through M03 on the
 player configuration, and observe the tutorial ladder and final objective
 on hardware. Continuous play, presentation, recovery and
 standby still need physical evidence on the same candidate.

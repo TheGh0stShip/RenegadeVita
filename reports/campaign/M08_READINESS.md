@@ -1,5 +1,89 @@
 # Mission 08 readiness
 
+## Player builds on PSTV · December 28, 2026
+
+Three independent launches used Load Game and the same verified dev433
+autosave. In each launch the player died, the original dialog appeared,
+Restart reloaded the map and player control returned. The
+[strict restart check](../../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts)
+accepted all eight returns. Each launch ended through EVA and Quit with
+zero recovered load failures. The two saves and three configuration files
+matched their backups. The temporary slot was removed.
+
+| Build and movement | Control frames after restart | Free VRAM at successive level starts (bytes) | Largest sampled horizontal displacement |
+| --- | --- | --- | ---: |
+| Dev443 stationary | 8,917 · 10,677 · 12,376 | 11,436,208 → 11,197,200 → 11,197,200 → 11,197,200 | 0 |
+| Dev443 forward | 1,689 · 3,222 · 4,696 | 11,436,208 → 11,202,672 → 11,202,672 → 11,202,672 | 1.294 |
+| Dev444 lateral | 638 · 1,280 | 11,436,208 → 11,169,904 → 11,164,432 | 8.377 |
+
+On dev443 the plans differed only in gameplay input. The forward stick
+was held for 2.7 seconds per life and released. The first life lasted
+much longer in the stationary run. Both series stabilized after the
+first restart, within 5,472 bytes of one another. Forward travel was
+constrained near spawn. Neither series reproduced the longer handheld
+route. The lateral trial used a different executable and direction.
+
+### Dev444 depth measurements
+
+The new counter reports allocations since launch and current attachments.
+It excludes the display, stencil and detached storage awaiting collection.
+All six samples reported zero attached offscreen depth buffers.
+The lateral plan was released each time. None of these short lives
+reached the three-minute sampling point.
+
+| Start | Preparation (µs) | Depth allocations so far | Follow-up frame | Collector cycles since start | Free VRAM at follow-up (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Load Game | 18,025,438 | 1 | 120 | 123 | 12,974,704 |
+| Restart 1 | 18,988,274 | 2 | 720 | 86 | 12,214,928 |
+| Restart 2 | 17,529,058 | 3 | 1,320 | 44 | 12,209,456 |
+
+Between the first and last level starts, free VRAM fell 271,776 bytes
+and reported texture storage rose 271,688. Mesh bytes were unchanged.
+Within each start, adding free VRAM, reported texture bytes and mesh
+bytes yielded a rise of 524,236, 524,164 and 524,164 bytes respectively
+by the follow-up. That is consistent with retirement of a temporary
+512 KiB depth allocation. The counters do not identify the owner of
+detached memory. Texture and mesh payloads can also sit outside VRAM.
+
+The archived moving handheld runs below have a different pattern. After
+subtracting texture and mesh growth from their first VRAM drops, the
+differences are 2,097,528, 1,573,112 and 2,097,416 bytes in table order.
+Those figures are within 376 bytes of three or four 512 KiB blocks.
+The original hardware shadow mode permits four 256 × 256 targets.
+At 2× multisampling vitaGL allocates 256 × 256 × 2 × 4 bytes of depth
+on first use. The original dynamic shadow manager survives scene cleanup.
+This makes retained targets plausible. Confirm with a longer repeat
+that reaches the yard and records attachments before and after restart.
+Do not infer a leak or change display depth sharing from these figures.
+
+| Private runtime log | SHA-256 |
+| --- | --- |
+| Dev443 stationary | `85907acf08f03c815e37640859d60432f03224e226e3490b324b27c714327a2b` |
+| Dev443 forward | `6766dc337aa4d218e7c712875ce7ce977f28424850bd5d9a5104cf8df8fecb16` |
+| Dev444 lateral | `82a943c38b84a536ac125e50b4634b0b132a25de3d1d96fbc450598b6ffb7789` |
+
+## Host pilot · December 28, 2026
+
+The [revised M08 route](../../tools/campaign_pilot/M08.route) checks key
+possession and waits for the original lift. One unassisted run crossed
+the prison exit alive at 16 ms. The 33 and 50 ms runs died before the
+exit. None completed M08 unassisted.
+
+With assistance, separate fresh M08 starts at all three timings won M08,
+passed the original score handoff, reloaded its saved rank and won M09.
+Each recorded one great-lift ride. None needed a teleport or skipped
+goal. The pilot still restored health and armour and supplied ammunition.
+
+| Step | M08 points restored | M09 points restored |
+| --- | ---: | ---: |
+| 16 ms | 3,632 | 1,665 |
+| 33 ms | 2,001 | 2,642 |
+| 50 ms | 2,636 | 1,160 |
+
+These host results cannot establish physical playability or presentation.
+The [integration review](CLAUDE_INTEGRATION_REVIEW.md) explains the
+earlier rank-write failures and the lift comparison.
+
 ## Dev442 PSTV death restarts · December 28, 2026
 
 Load Game opened the same byte-verified dev433 autosave as the dev440

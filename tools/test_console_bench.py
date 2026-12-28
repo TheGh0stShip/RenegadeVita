@@ -103,7 +103,8 @@ HARNESS = r'''
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); std::_Exit(1); } } while (0)
 typedef std::chrono::steady_clock Clock;
 static const Clock::time_point g_start = Clock::now();
-static unsigned g_speed = 1;		// how much faster the clock runs
+static bool g_expire_after_clock = false;
+static std::atomic<uint64_t> g_clock_offset_us{0};
 static bool g_refuse = false, g_late = false;
 static std::atomic<int> g_id{1}, g_live{0};
 static const char *g_request;
@@ -132,7 +133,7 @@ template<class P> static int Wait(Object &o, SceUInt *timeout, P ready, bool del
 }
 static thread_local int g_self = 0;
 extern "C" {
-uint64_t sceKernelGetProcessTimeWide(void) { return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - g_start).count() * g_speed; }
+uint64_t sceKernelGetProcessTimeWide(void) { return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - g_start).count() + g_clock_offset_us.load(); }
 unsigned sceKernelGetProcessTimeLow(void) { return sceKernelGetProcessTimeWide(); }
 int64_t sceKernelGetSystemTimeWide(void) { return sceKernelGetProcessTimeWide(); }
 int sceRtcGetCurrentTick(SceRtcTick *t) { t->tick = 1; return 0; }
@@ -140,7 +141,7 @@ int sceDisplayGetVcount(void) { return 1; } SceUID sceKernelGetThreadId(void) { 
 int sceKernelGetThreadInfo(SceUID, SceKernelThreadInfo *i) { i->runClocks = sceKernelGetProcessTimeWide(); return 0; }
 int sceKernelGetSystemInfo(SceKernelSystemInfo *) { return 0; }
 int sceKernelGetThreadCurrentPriority(void) { return 0xA0; } int sceKernelGetThreadCpuAffinityMask(SceUID) { return 0x10000; }
-int sceKernelDelayThread(unsigned us) { std::this_thread::sleep_for(std::chrono::microseconds(us / g_speed)); return 0; }
+int sceKernelDelayThread(unsigned us) { std::this_thread::sleep_for(std::chrono::microseconds(us)); return 0; }
 SceUID sceKernelCreateThread(const char *, SceKernelThreadEntry e, int, SceSize, SceUInt, int, const void *) { if (g_refuse) return -1; Object *o = new Object; o->entry = e; return Add(o); }
 int sceKernelStartThread(SceUID id, SceSize n, void *a) { Object &o = Get(id); o.argument.assign((char *)a, (char *)a + n); o.thread = std::thread([&o, id, n] { g_self = id; o.entry(n, n ? o.argument.data() : nullptr); }); return 0; }
 int sceKernelWaitThreadEnd(SceUID id, int *, SceUInt *) { Object &o = Get(id); if (o.thread.joinable()) o.thread.join(); return 0; }
@@ -219,7 +220,12 @@ void sceGxmSetVertexProgram(SceGxmContext *, const SceGxmVertexProgram *) {} voi
 int sceGxmSetFragmentTexture(SceGxmContext *, unsigned, const SceGxmTexture *) { return 0; } static char g_uniforms[128]; int sceGxmReserveVertexDefaultUniformBuffer(SceGxmContext *, void **p) { *p = g_uniforms; return 0; }
 int sceGxmSetVertexStream(SceGxmContext *, unsigned s, const void *) { CHECK(s < 3); return 0; } int sceGxmDraw(SceGxmContext *, int, int, const void *, unsigned) { return 0; } }
 static unsigned g_restored = 0; namespace RenegadeVitaRenderer { bool Restore_Default_Render_Target() { ++g_restored; return true; } }
-unsigned Fake_Time() { return 1; } static unsigned g_flushes = 0; void A30_Vita_Log_Flush() { ++g_flushes; }
+unsigned Fake_Time() { return 1; }
+static unsigned g_flushes = 0;
+void A30_Vita_Log_Flush() {
+	++g_flushes;
+	if (g_expire_after_clock && g_flushes == 3) g_clock_offset_us = 20000000u;
+}
 static std::vector<std::string> g_lines;
 int A30_Vita_Log(const char *f, ...)
 {
@@ -258,7 +264,7 @@ int main(int argc, char **argv)
 	for (GLenum u : {GL_TEXTURE1, GL_TEXTURE0}) { glClientActiveTexture(u); glDisableClientState(GL_TEXTURE_COORD_ARRAY); }
 	glDisableClientState(GL_VERTEX_ARRAY); glDisableClientState(GL_COLOR_ARRAY); glBindBuffer(GL_ARRAY_BUFFER, 0); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 	const auto before = g_state;
-	if (mode == "fast") g_speed = 60;
+	if (mode == "deadline") g_expire_after_clock = true;
 	if (mode == "refuse") g_refuse = true;
 	if (mode == "late") g_late = true;
 	const uint64_t begin = sceKernelGetProcessTimeWide();
@@ -275,7 +281,7 @@ int main(int argc, char **argv)
 		CHECK(access(g_request, F_OK) != 0 && g_flushes >= 2);
 		if (mode == "all" || mode == "refuse") CHECK(g_flushes == 13 && g_restored >= 1);
 		fprintf(stderr, "took_us=%llu\n", (unsigned long long)took);
-		CHECK(took < (mode == "fast" ? 34000000u : 25000000u));
+		CHECK(took < 25000000u);
 	}
 	puts("console bench host checks passed"); fflush(stdout); std::_Exit(0);
 }
@@ -462,10 +468,12 @@ class ConsoleBench(unittest.TestCase):
             self.assertIn(name, run["results"], run["skipped"])
 
     def test_time_limit_ends_the_run(self):
-        # The clock runs 60 times faster than the machine.
-        run = table.read_bench(self.run_bench("fast", "RVBN1 all\n")[0])
+        # Cross the production deadline between groups regardless of host speed.
+        run = table.read_bench(self.run_bench("deadline", "RVBN1 all\n")[0])
         self.assertTrue(run["complete"])
-        self.assertIn("time_limit", {row["skipped"] for row in run["skipped"].values()})
+        self.assertIn("clock.process_low", run["results"])
+        self.assertEqual(set(run["skipped"]), set("sync heap memory copy cache code kernel draw gpu io".split()))
+        self.assertEqual({row["skipped"] for row in run["skipped"].values()}, {"time_limit"})
 
     def test_writes_only_below_user(self):
         self.assertEqual(self.paths, ["ux0:data/renegade/user/config/dev-bench-v1.txt",

@@ -1,10 +1,15 @@
 """Route files may only use what the campaign pilot understands."""
+import contextlib
+import io
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from tools import run_campaign_pilot
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "port/developer/campaign_pilot.cpp").read_text()
@@ -17,7 +22,7 @@ def goals(route):
     for number, line in enumerate(route.read_text().splitlines(), 1):
         words = line.split("#")[0].split()
         if words:
-            yield number, words[0], [w for w in words[1:] if not re.fullmatch(r"(limit|value)=[\d.]+", w)]
+            yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value)=[\d.]+", w)]
 
 
 class RouteTests(unittest.TestCase):
@@ -160,6 +165,162 @@ class RouteTests(unittest.TestCase):
             near = [t for t in between if abs(float(t.split()[0]) - x) < 3 and abs(float(t.split()[1]) - y) < 3 and
                     abs(float(t.split()[2]) - z) < 1]
             self.assertTrue(near, (x, y, z))
+
+
+class ScoreProgressTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        options = mock.Mock(mission="M10", assist=True, output=Path(folder.name),
+                            binary=ROOT / "fake", retail=ROOT, route=None)
+        with mock.patch.object(run_campaign_pilot.subprocess, "Popen"), contextlib.redirect_stdout(io.StringIO()):
+            _, self.log = run_campaign_pilot.play(options, 33)
+        self.path = self.log.parent / "user/config/mission-ranks-v1.cfg"
+        self.ranks = "RVRANK1\nCOUNT 2\nM10 4\nM11 3\nEND\n"
+        self.path.write_text(self.ranks)
+        self.trace = [
+            "a31.mission_ranks_loaded=true,count=0,error=0",
+            "a31.campaign_pilot_mission_won=true",
+            "a31.stage=campaign_original_score_movie_level_handoff",
+            "a31.campaign_handoff_next_archive=M11.mix",
+            "a31.campaign_pilot_handed_off=true",
+            "A3.1 original M10.mix pilot runtime: PASS",
+            "a31.mission_ranks_loaded=true,count=1,error=0",
+            "a31.campaign_handoff_state_restored=true",
+            "a31.campaign_pilot_mission_won=true",
+            "a31.stage=campaign_original_m11_finale",
+            "a31.campaign_finale_score_boundary=true",
+            "a31.campaign_finale_terminal_state_reset=true",
+            "a31.campaign_finale_main_menu=true",
+            "a31.campaign_pilot_campaign_finished=true",
+            "A3.1 original M11.mix pilot runtime: PASS",
+        ]
+
+    def check(self, lines, count=2):
+        self.log.write_text("\n".join(lines) + "\n")
+        run_campaign_pilot.verify_progress(self.log, "M10", count)
+
+    def test_score_handoff_and_finale_require_ordered_reloads_and_passes(self):
+        self.check(self.trace)
+        for i, line in enumerate(self.trace):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                self.check(self.trace[:i] + self.trace[i+1:])
+        for bad in ["a31.mission_ranks_loaded=true,count=0,error=0",
+                    "Renegade mission ranks: user-config set M10=4 failed error=2",
+                    "a31.campaign_pilot_handed_off=false"]:
+            with self.subTest(extra=bad), self.assertRaises(ValueError):
+                self.check(self.trace[:6] + [bad] + self.trace[6:])
+
+    def test_reject_missing_truncated_or_wrong_score_records(self):
+        for bad in [self.ranks[:-1], self.ranks.replace("M11", "M10"), self.ranks.replace("M11", "M09"),
+                    self.ranks.replace("M10 4", "M10 6"), self.ranks.replace("COUNT 2", "COUNT 1")]:
+            self.path.write_text(bad)
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.check(self.trace)
+        self.path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.check(self.trace)
+        # A single non-final mission stops before the score dialog.
+        self.check([self.trace[0], self.trace[1], self.trace[5]], count=1)
+
+
+class PrisonExitTests(unittest.TestCase):
+    def test_m08_requires_key_possession_live_exit_and_objectives(self):
+        route = (ROOT / "tools/campaign_pilot/M08.route").read_text()
+        commands = [line.split("#", 1)[0].strip() for line in route.splitlines()]
+        self.assertIn("keys-not 2", commands)
+        start = commands.index("goto 100050 direct")
+        self.assertEqual(commands[start:start + 7], [
+            "goto 100050 direct", "kill M08_Nod_Warden limit=300 direct",
+            "take-key Level_02_Keycard value=2 limit=60 direct", "goto 100007 limit=300 direct",
+            "goto 100349 direct", "until-objective-pending 802 limit=60 direct",
+            "until-objective-done 801 limit=60 direct"])
+
+    def test_big_elevator_boards_before_the_lower_exit(self):
+        route = [(verb, " ".join(target)) for _, verb, target in
+                 goals(ROOT / "tools/campaign_pilot/M08.route")]
+        lift = route.index(("goto", "100018"))
+        self.assertEqual(route[lift + 1:lift + 5], [
+            ("at", "39.9 514.7 -22.6"), ("jump", "44.7 514.7 -22.6"),
+            ("ride", "-78"), ("goto", "109602")])
+
+    def test_production_route_parser_pickup_and_key_guards(self):
+        def fragment(first, last):
+            start = SOURCE.index(first)
+            return SOURCE[start:SOURCE.index(last, start)]
+
+        program = r'''
+#include <algorithm>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+@ROUTE@
+int Pickup_ID, drops, Path_Failures;
+float Path_Time;
+void Log(const char *, ...) {}
+void Drop_Path() { ++drops; }
+bool collect(Goal *Goals, int Current, bool empty = false) {
+    auto Out_Of_Goals = [=]() { return empty; };
+    @DIRECT@
+    return true;
+}
+struct Card { bool pending; bool Is_Delete_Pending() { return pending; } };
+struct Player {
+    int keys = 0;
+    bool Has_Key(int key) { return keys & (1 << key); }
+    void Give_Key(int key) { keys |= 1 << key; }
+    void Remove_Key(int key) { keys &= ~(1 << key); }
+} player, *Star = &player;
+int Keys_Lent, Keys_Not;
+void lend(int near_by) {
+    @LEND@
+}
+int outcome(Goal goal, Card *object) {
+    auto is = [&](const char *verb) { return !strcmp(goal.verb, verb); };
+    @KEY@
+    return 2; // continue towards the card
+}
+int main() {
+    Goal route[3];
+    assert(Read_Route("goto 100050\ntake-key Level_02_Keycard value=2 limit=60 direct\n"
+                      "at 1 2 3 direct # note\n", route) == 3);
+    assert(!route[0].direct && route[1].direct && route[2].direct);
+    assert(!strcmp(route[2].target, "1 2 3"));
+    Goal key = route[1];
+    assert(!strcmp(key.target, "Level_02_Keycard") && key.value == 2 && key.limit == 60);
+    Pickup_ID = 106078;
+    assert(collect(route, 0) && Pickup_ID == 106078);
+    assert(!collect(route, 1) && !Pickup_ID && drops == 1 && Path_Time < 0);
+    assert(!collect(route, 1) && drops == 1);
+    assert(collect(nullptr, 0, true));
+    Card live{false}, gone{true};
+    Keys_Not = 1 << 2;
+    player.Give_Key(1);
+    lend((1 << 1) | (1 << 2));
+    assert(!player.Has_Key(1));
+    lend(0);
+    assert(player.Has_Key(1) && !player.Has_Key(2));
+    assert(!outcome(key, nullptr) && !outcome(key, &gone) && outcome(key, &live) == 2);
+    player.Give_Key(2);
+    lend(1 << 2);
+    assert(outcome(key, nullptr) == 1 && outcome(key, &live) == 1);
+    for (float invalid : {-1.f, 0.f, 2.5f, 31.f}) {
+        key.value = invalid;
+        assert(!outcome(key, &live));
+    }
+}
+'''
+        program = program.replace('@ROUTE@', fragment('struct Goal {', 'class Pilot {'))
+        program = program.replace('@DIRECT@', fragment('if (!Out_Of_Goals() && Goals[Current].direct)',
+                                                       'const char *verb = Out_Of_Goals()'))
+        program = program.replace('@LEND@', fragment('for (int key = 1; key < 31; ++key)', '\n}'))
+        program = program.replace('@KEY@', fragment('if (is("take-key")) {', 'if (object) Goal_Object'))
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / 'prison'
+            subprocess.run(['c++', '-std=c++17', '-fsanitize=address,undefined', '-x', 'c++',
+                            '-', '-o', str(binary)], check=True, input=program, text=True)
+            subprocess.run([str(binary)], check=True)
 
 
 class LiftBoardingTests(unittest.TestCase):

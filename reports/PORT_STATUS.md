@@ -1,5 +1,22 @@
 # Renegade Vita port status
 
+## Dev444 internal player build · December 28, 2026
+
+The [integration review](campaign/CLAUDE_INTEGRATION_REVIEW.md) found
+that earlier host campaign wins could hide rank write failures. After
+the runner created the missing configuration directory, two fresh
+assisted campaigns completed all 12 missions, reloaded progress across
+11 handoffs and returned to the menu with 12 saved ranks each. Neither
+skipped a goal. The 33 ms run used no teleports and the 50 ms run used
+one in M02. Both used gameplay assistance and skipped the finale movie.
+
+Dev444 passed 230 focused tests, 711 ARM steps and 18 checksums. The
+canonical build reused the dev318 integrated host log. Vita3K verified
+the installed executable without launch. PSTV returned control after
+two [M08 death restarts](campaign/M08_READINESS.md) near spawn. The
+handheld was untouched. Longer movement tests and an unaided physical
+campaign through the ending remain open. Development stays in alpha.
+
 ## Dev443 player build · December 28, 2026
 
 Dev443 fixes the original ladder coordination bounds and preserves

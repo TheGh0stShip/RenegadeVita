@@ -1,14 +1,15 @@
 # M08, derived from mission08.cpp. Numbers are zone and object IDs of the original level.
+keys-not 2
 goto 100049 # out of the cell
 goto 100196 # upper gallery
-goto 100050
-kill M08_Nod_Warden limit=300
-until-present Level_02_Keycard limit=20
-goto Level_02_Keycard value=0.5
-goto 100007 limit=300 # prison yard gate
-until-objective 802 limit=60
-goto 100349
-goto 109604
+goto 100050 direct
+kill M08_Nod_Warden limit=300 direct
+take-key Level_02_Keycard value=2 limit=60 direct
+goto 100007 limit=300 direct # prison yard gate
+goto 100349 direct # leave the yard while the conversation runs
+until-objective-pending 802 limit=60 direct
+until-objective-done 801 limit=60 direct
+goto 109604 direct
 goto 109610
 goto 100361
 goto 109613
@@ -16,6 +17,9 @@ goto 109616
 goto 100008 limit=300 # research facility
 until-objective 803 limit=60
 goto 100018 # by the first lift down
+at 39.9 514.7 -22.6 value=0.8 limit=60 direct # west entrance to the great lift
+jump 44.7 514.7 -22.6 value=0.8 limit=20
+ride -78 limit=60
 goto 109602 limit=240 # out of the great lift at -77
 goto 109592
 goto 109583

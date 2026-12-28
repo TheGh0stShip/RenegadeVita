@@ -80,6 +80,32 @@ separately because a slot name alone cannot establish identical contents.
 Compare heap bytes claimed by the allocator with live bytes in use.
 See the [M08 PSTV series](../reports/campaign/M08_READINESS.md).
 
+For a complete player session that begins with Load Game and continues
+through the original death dialog, keep the launch and clean exit markers.
+
+```bash
+python3 tools/restart_memory_report.py --death-restarts /path/to/session.log
+```
+
+This mode checks the selection, dialog, restart, preparation, return and
+player control frame in sequence. It rejects pilot sessions, mixed
+launches, recovered load failures and incomplete returns. Sampled
+horizontal displacement is relative to the first live player position.
+A missing value means the log lacks a sample. A zero does not rule out
+movement between samples. The signed difference subtracts reported texture
+and mesh growth from the drop in free VRAM. Those resources can occupy
+other pools, so the difference alone cannot establish a leak.
+
+Dev444 adds `[LIFECYCLE] DEPTH v1` records. All modes keep the initial
+reading, a follow-up at a checkpoint at least eight collector cycles
+later, and available in-play samples. `created` counts successful
+offscreen depth allocations since launch. The attached counts and usable
+bytes exclude the display, stencil and storage waiting for the collector.
+The 256 × 256 subset can include several kinds of targets. Its dimensions
+alone cannot identify the owner. Free VRAM is read again for the depth
+record, separately from the timed memory reading. Compare like points
+and check for missing records before drawing conclusions.
+
 After staging the intended files, run `python3 tools/verify_publication_snapshot.py`.
 It exports the exact Git index to a temporary checkout and runs the same three
 publication gates as GitHub Actions. `--ref COMMIT` checks an existing commit.

@@ -7,7 +7,9 @@ Use the campaign pilot for both unassisted runs and clearly labelled
 assisted checks. The integration carries forward the tutorial objective
 fix from 183, the benchmark fix from 184, save compatibility from 189,
 a Load Game guard from 195 and the ladder bounds correction from 201.
-The pilot remains outside the player configuration.
+Dev444 adapts the offscreen depth measurements from 209 and adds checks
+for the M08 keycard, prison exit, lift and campaign ranks. The pilot
+remains outside the player configuration.
 Beta acceptance remains open for a continuous campaign, player controls,
 visuals, audio, recovery and lifecycle on an identified player build.
 
@@ -47,7 +49,7 @@ verified logs use the dev433 executable. Preserve the private originals.
 In those handheld logs, 23 pilot wins span M13, M01, M02, M03, M06, M07
 and M11. They all used assistance. Eleven unassisted starts across five
 logs have no recorded pilot win. A route can use zero teleports and still
-restore health or ammunition thousands of times.
+restore thousands of health and armour points.
 
 The archived coordination notes separately describe unassisted M13
 progress on PSTV in dev429–431. Those reports have no matching raw logs
@@ -72,6 +74,101 @@ Four dev433 M02 runs contain 16 successful alternating A/B quicksave writes.
 Durations ranged from 187.124 to 221.160 ms, median 215.655 ms.
 Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie.
+
+## Dev444 integration checks
+
+### What the pilot now proves
+
+The older M08 route lost the player at goals 7, 6 and 4 at 16, 33 and
+50 ms respectively. Two logs show detours toward pickups 106078 and
+106093. The original game script can update objectives 802 and 801
+after the player dies. The new route cancels queued optional pickups
+through the gate and requires possession of key 2, live passage through
+100349, a pending 802 and a completed 801. In assisted mode walking
+away from a card can no longer grant a key excluded by the route.
+
+All three unassisted repeats took the key and reached 100007. At 16 ms
+the player crossed 100349 and passed both objective checks at 116.73 s,
+then died on the way to 109604. The other two players died on the way
+to 100349. These outcomes leave ordinary M08 completion open.
+
+In a separate assisted run the pilot walked into the side of the great
+lift at 33 ms. A single waypoint at the west entrance still required
+a teleport. Adding a boarding point and waiting for the lower floor
+produced a recorded `BIG_ELEV` movement and a normal exit through
+109602 at all three timings. The original lift, collision and mission
+scripts are unchanged.
+
+The [M08 report](M08_READINESS.md) separates the host results from the
+PSTV restarts. The player build adds a bounded sample of attached
+offscreen depth memory. Submission 209 also proposed sharing the
+display depth buffer across render targets. That change remains
+deferred pending evidence of ownership, lifetime and image correctness.
+
+### Score persistence
+
+Rechecking the dev436 full campaign exposed 12 failed mission-rank
+writes despite 12 mission passes. The host runner created a save folder
+but omitted the configuration directory. With a missing parent, the
+original score screen could not open the temporary rank file. The
+failure also reproduced in fresh M08 to M09 runs before the fix.
+This defect was in host test setup. It establishes no device failure.
+
+The runner now creates both directories. A successful campaign process
+must also pass the ordered score and handoff checks, reload the
+expected rank count at each new session and leave a complete
+`RVRANK1` file for all scored missions. The checker rejects the old
+dev436 result as persistence evidence. A single non-final mission
+does not exercise the score screen.
+
+### Two complete assisted host campaigns
+
+Fresh profiles started at M13 and completed M01 through M11 in order.
+Each run recorded 12 wins in 12 attempts, all 11 original score
+handoffs, the finale score, terminal state reset and return to the
+menu. Both files contained all 12 ranks. Each new session reloaded
+the preceding count. Both final logs passed the new progress checker.
+The host movie provider skipped the finale in each run.
+
+| Fixed step | Teleports | Skipped goals | Health and armour points restored | Saved ranks |
+| --- | ---: | ---: | ---: | ---: |
+| 33 ms | 0 | 0 | 41,310 | 12 |
+| 50 ms | 1 in M02 at goal 32 | 0 | 57,210 | 12 |
+
+The totals sum the rounded per-attempt values. `Pilot::Assist`
+accumulates missing health and armour on the player and occupied
+vehicle. Ammunition, granted items and death prevention operate
+separately. Both campaigns used those assists. Rank files and raw logs
+stay private.
+
+| Step | Runtime log SHA-256 | Rank file SHA-256 |
+| --- | --- | --- |
+| 33 ms | `2a09b24806c1a009c282de64af373debb78b9a53ca05c55687f372ddac4b51f4` | `c4971864b5b005f5c1984a3d61541b0f3f8691a9357176b8228d30076fd12ba1` |
+| 50 ms | `ef413f972dff6e0e03567a3d036dab62c61aec036ffcbcf5914faca9c1c8c258` | `3fba3563c4addd6f30c4b44bf7bb6a6497474848d794b124fbfc535ca1be15ab` |
+
+The host executable SHA-256 was
+`93f5f55c718ae425bf3867e81af6c5d1f5c83bb80df84ca9f59fdcceafc5da34`.
+The M08 route SHA-256 was
+`a0ecaf9f27e0cf0f162d22d99109dd2f213b9c3b74f6c4b45b9a656bec87820f`.
+
+### Build and test coverage
+
+Dev444 passed 230 focused tests with 16 private save samples and the
+original file factory enabled. The canonical build reused the dev318
+integrated host log. Its separate 583-test group skipped the optional
+factory probe, which passed in the focused run. All 711 ARM steps and
+18 manifest checks passed. Vita3K verified installation without launch.
+
+Three fresh unassisted host tutorials passed the 112-goal lesson check.
+Two assisted M03 to M04 runs reached both mission wins without skips
+or teleports. Those two runs predate the rank-directory fix.
+
+GitHub run 52238438474 passed ARM and thread sanitizer checks. One
+host test expected a clock running at 60 times wall speed to exhaust a
+20-second budget. A fast runner could finish in time. The fixture now
+advances its clock by the budget after the clock group. It checks for
+a real result followed by all ten expected timeout skips. The device
+benchmark and its timing policy are unchanged.
 
 ## Dev443 integration checks
 
@@ -113,7 +210,7 @@ Four fresh host runs completed unassisted at 16, 33 and 50 ms and a
 repeating 16/33/50/33/66/25/41/33 ms sequence with 11 extra random
 draws. All four archived tutorial checkpoints from 189 completed
 unassisted at 33 ms in separate processes. The two additional assisted
-runs at 33 and 50 ms recorded 265 and 175 restorations respectively
+runs at 33 and 50 ms restored 265 and 175 health and armour points respectively
 with no teleport or skip. All ten logs showed the last objective hidden,
 pending and then complete. The assisted M02 cold-load check reached 600 M03 frames at
 both 33 and 50 ms.
@@ -248,8 +345,8 @@ delivery and ended without loading a level.
 
 A new assisted host run completed M02 and M03 on the dev436 host binary.
 M02 used one teleport at the last route goal after path failures.
-The pilot restored health or ammunition 4,768 times. M03 used no teleports
-or skipped goals and restored state 1,096 times. The log SHA-256 is
+The pilot restored 4,768 health and armour points. M03 used no teleports
+or skipped goals and restored 1,096 points. The log SHA-256 is
 `6233fc7aa787c7f4442812fa4ac1227171f7ab9ccffde2af0edef92ccd3cb249`.
 
 A second run completed M13 through M11 in one host process with all 12
@@ -365,7 +462,7 @@ for ordinary missing-object and pickup goals.
 | 206 | Defer small-read buffering pending measurements and cursor, seek and archive-boundary tests. |
 | 207 | Defer changing the default draw ordering until depth ties and fixed hardware views are compared. |
 | 208 | Keep shadow-outline reuse disabled pending comparisons with moving and overlapping casters. |
-| 209 | Separate texture residency telemetry from the shared depth-buffer dependency change. Require a matched restart series and image comparison. |
+| 209 | Adapted offscreen depth accounting in dev444. Kept separate framebuffer allocations. The broader texture-holder list and display-depth reuse remain deferred. |
 | 210 | Check the cached sight obstruction against moving, destroyed and transparent objects before using it to reduce ray queries. |
 | 211 | Measure audio and emitter ownership at teardown separately from the graphics changes. Check resumed playback and repeated loads. |
 | 212 | Keep as a bounded intermission recording candidate. Capture playback and skip state without treating a movie start as completion. |

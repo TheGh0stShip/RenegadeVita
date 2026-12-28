@@ -1,4 +1,52 @@
 {
+  "dev444_20261228": {
+    "candidate": "A3.5-dev444",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "patches": 826,
+    "focused_tests": {"passed": 230, "skipped": 0, "private_save_samples": 16},
+    "host_tutorial": "Three fresh unassisted runs completed 112 ordered goals each.",
+    "host_m08": "All three unassisted attempts acquired the key. At 16 ms the player crossed the prison exit alive. All three attempts ended in death.",
+    "assisted_host_campaigns": [
+      {
+        "step_ms": 33, "wins": 12, "handoffs": 11, "saved_ranks": 12,
+        "skipped_goals": 0, "teleports": 0, "health_and_armour_points_restored": 41310,
+        "finale_movie_skipped": true, "returned_to_menu": true,
+        "log_sha256": "2a09b24806c1a009c282de64af373debb78b9a53ca05c55687f372ddac4b51f4"
+      },
+      {
+        "step_ms": 50, "wins": 12, "handoffs": 11, "saved_ranks": 12,
+        "skipped_goals": 0, "teleports": 1, "teleport_mission": "M02", "health_and_armour_points_restored": 57210,
+        "finale_movie_skipped": true, "returned_to_menu": true,
+        "log_sha256": "ef413f972dff6e0e03567a3d036dab62c61aec036ffcbcf5914faca9c1c8c258"
+      }
+    ],
+    "pstv_m08": {
+      "route": "Short lateral movement near spawn",
+      "death_dialog_restarts": 2,
+      "control_frames_after_restart": [638, 1280],
+      "level_start_vram_free_bytes": [11436208, 11169904, 11164432],
+      "post_start_vram_free_bytes": [12974704, 12214928, 12209456],
+      "depth_allocations_since_launch_at_start": [1, 2, 3],
+      "attached_offscreen_depth_buffers_at_all_six_samples": 0,
+      "cleanup": "Clean EVA exit and Quit. Test slot removed. Two original saves and three configurations unchanged.",
+      "log_sha256": "82a943c38b84a536ac125e50b4634b0b132a25de3d1d96fbc450598b6ffb7789",
+      "receipt_sha256": "f3e22e52497048ed344f9ae3b9251ec823d783d61d7efd495c30a83d2ab0272e"
+    },
+    "handheld": "No dev444 test",
+    "sha256": {
+      "host": "93f5f55c718ae425bf3867e81af6c5d1f5c83bb80df84ca9f59fdcceafc5da34",
+      "host_m08_route": "a0ecaf9f27e0cf0f162d22d99109dd2f213b9c3b74f6c4b45b9a656bec87820f",
+      "vpk": "914320aa00fa3ad79ee06134cce29cf63da14ef97c8d6206415d0d249dd34fb6",
+      "elf": "bba380dbc0973443ad84b62bc3cef47666cf3e2f728350a5e83d36dc5de60130",
+      "eboot.bin": "833fe41faf18563a4af39e532aa97d1a06ed0231f63ec0ce178cc6c9272019b3"
+    }
+  },
   "dev443_20261228": {
     "candidate": "A3.5-dev443",
     "development_checkpoint": false,
@@ -10,7 +58,7 @@
     "vita3k": "INSTALLED_NOT_LAUNCHED",
     "patches": 826,
     "focused_tests": {"passed": 174, "skipped": 0, "private_save_samples": 16},
-    "host_tutorial": "Four fresh unassisted runs with 112 ordered goals and four unassisted checkpoint finishes. Two assisted wins had 265 and 175 restorations respectively.",
+    "host_tutorial": "Four fresh unassisted runs with 112 ordered goals and four unassisted checkpoint finishes. Two assisted wins restored 265 and 175 health and armour points respectively.",
     "host_campaign": "Assisted M02 cinematic cold recovery through 600 M03 frames at 33 and 50 ms.",
     "ladder_bounds": "Seeded extent reproduced the original fault. The fixed endpoint union passed bounds and membership checks under ASan and UBSan.",
     "pstv": "Normal Load Game restored tutorial checkpoint 4. Control returned and objective 6 became pending at frame 2556. Clean EVA exit and Quit after 4154 frames. Test slot removed, two saves and three configurations unchanged. Dev443 installed and idle.",

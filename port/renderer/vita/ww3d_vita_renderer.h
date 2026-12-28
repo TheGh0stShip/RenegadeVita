@@ -89,6 +89,12 @@ struct BackendMemoryStatistics {
 	uint64_t all_free;
 };
 
+struct OffscreenDepthStatistics {
+	uint32_t created, attached, bytes, vram_bytes;
+	uint32_t attached_256, vram_bytes_256;
+	uint32_t purge_cycles, vram_free;
+};
+
 // vitaGL owns process-lifetime native graphics resources and does not expose
 // a matching shutdown operation.  WW3D, however, may have multiple logical
 // Init/Shutdown sessions during one process (the retained A2.2 regression
@@ -333,6 +339,7 @@ void Submit_Decals_Unsupported();
 bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	bool presented_frame = false);
 bool Query_Backend_Memory(BackendMemoryStatistics &memory);
+bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth);
 // Main memory for the whole session from the pool that vitaGL sets aside for
 // pictures which find no room in graphics memory. NULL unless that much and
 // another keep_free bytes are left. Slow to read in small pieces: not cached.

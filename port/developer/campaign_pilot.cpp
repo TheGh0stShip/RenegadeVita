@@ -127,6 +127,7 @@ struct Goal {
 	char verb[24], target[56], note[48];
 	float value, limit;	// limit: seconds before it is reported as blocked
 	int line;
+	bool direct;	// stay on this goal instead of detouring to optional pickups
 };
 const int MAX_GOALS = 128;
 
@@ -154,6 +155,7 @@ int Read_Route(const char *text, Goal *goals)
 			if (!goal.verb[0]) snprintf(goal.verb, sizeof(goal.verb), "%.23s", word);
 			else if (!strncmp(word, "limit=", 6)) goal.limit = float(atof(word + 6));
 			else if (!strncmp(word, "value=", 6)) goal.value = float(atof(word + 6));
+			else if (!strcmp(word, "direct")) goal.direct = true;
 			else snprintf(goal.target + used, sizeof(goal.target) - used, "%s%s", used ? " " : "", word);
 		}
 		if (!goal.verb[0]) continue;
@@ -1501,6 +1503,8 @@ void Pilot::Lend_Keys()
 	}
 	for (int key = 1; key < 31; ++key) {
 		const int bit = 1 << key;
+		// A route-excluded key was never lent. Walking away cannot grant it.
+		if (Keys_Not & bit) continue;
 		if ((near_by & bit) && !(Keys_Lent & bit)) {
 			Keys_Lent |= bit;
 			if (!Star->Has_Key(key)) continue;
@@ -1919,6 +1923,17 @@ PowerUpGameObj *Pilot::Pick_Pickup()
 
 bool Pilot::Collect()
 {
+	if (!Out_Of_Goals() && Goals[Current].direct) {
+		// Combat can advance a goal with an earlier pickup still queued.
+		if (Pickup_ID) {
+			Log("pickup_deferred id=%d", Pickup_ID);
+			Pickup_ID = 0;
+			Drop_Path();
+			Path_Time = -100;
+			Path_Failures = 0;
+		}
+		return false;
+	}
 	const char *verb = Out_Of_Goals() ? "" : Goals[Current].verb;
 	if (Fighting) Pickup_Time += Step;	// not walking towards it
 	// Finish a directed jump before steering toward an optional pickup.
@@ -1989,11 +2004,12 @@ bool Pilot::Work(const Goal &goal)
 	const auto is = [&goal](const char *verb) { return !strcmp(goal.verb, verb); };
 	if (is("wait") || !strncmp(goal.verb, "until-", 6)) Hunt(60);
 	if (is("wait")) return Now - Goal_Start >= goal.value;
-	if (is("until-objective") || is("until-objective-done")) {
+	if (is("until-objective") || is("until-objective-done") || is("until-objective-pending")) {
 		for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
 			Objective *objective = ObjectiveManager::Get_Objective(i);
-			if (objective && objective->ID == atoi(goal.target))
-				return is("until-objective") || objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED;
+			if (!objective || objective->ID != atoi(goal.target)) continue;
+			if (is("until-objective-pending")) return objective->Status == ObjectiveManager::STATUS_IS_PENDING;
+			return is("until-objective") || objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED;
 		}
 		return false;
 	}
@@ -2048,6 +2064,12 @@ bool Pilot::Work(const Goal &goal)
 	if (!object) object = Find(goal.target);
 	if (is("until-gone")) return object == NULL;
 	if (is("until-present")) return object != NULL;
+	if (is("take-key")) {
+		// The card may already have been collected, or disappeared without a grant.
+		if (!(goal.value >= 1 && goal.value <= 30) || int(goal.value) != goal.value) return false;
+		if (Star->Has_Key(int(goal.value))) return true;
+		if (!object || object->Is_Delete_Pending()) return false;
+	}
 	if (object) Goal_Object = object->Get_ID();
 	if (is("kill")) {
 		if (!object) return true;
@@ -2140,7 +2162,7 @@ bool Pilot::Work(const Goal &goal)
 		return false;
 	}
 	// Walk onto a pickup until it has been granted.
-	if (is("take")) {
+	if (is("take") || is("take-key")) {
 		const Vector3 gap = Where(object) - Position;
 		const bool near_it = Flat(gap) < 5 && fabsf(gap.Z) < 2.5f;
 		if (near_it && Now - Goal_Start > 10 && !Exploring && Trail.empty() && Now >= Next_Explore) Explore(Where(object));

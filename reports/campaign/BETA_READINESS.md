@@ -12,9 +12,10 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| Two [assisted host campaigns](CLAUDE_INTEGRATION_REVIEW.md#two-complete-assisted-host-campaigns) completed 12 missions, 11 handoffs, the terminal menu return and 12 persisted ranks each. Neither skipped a goal. | Complete the campaign unaided on one physical player build. Both runs restored health and armour, the 50 ms run teleported in M02, and the host skipped the finale movie. |
 | [Claude integration](CLAUDE_INTEGRATION_REVIEW.md) recovered four archived tutorial checkpoints on the host. Four fresh host runs completed 112 goals without assistance. PSTV dev443 resumed the fourth save and activated the final objective. | Verify ladder movement, player controls, spoken lessons and the full ending on hardware. |
 | [M02](M02_READINESS.md) restored the same cinematic save on dev442 PSTV through Load Game and dev441 handheld through a diagnostic checkpoint. Two assisted host routes continued into M03. | Traverse the scientist sequence normally and verify player-controlled transition, camera and audio. |
-| [M08](M08_READINESS.md) completed four death restarts on PSTV dev442. The eight confirmed stationary handheld restarts on dev433 also stabilized. | Repeat the moving route on one build. Three moving traces lost at least 2 MB of free VRAM after the first restart. |
+| [M08](M08_READINESS.md) completed six death restarts across two dev443 PSTV sessions and two more after short lateral walks on dev444. At 16 ms the unassisted host pilot crossed the prison exit alive. | Reach the yard in a controlled hardware repeat and finish M08 without assistance. The short walks did not reproduce the longer handheld VRAM changes. |
 | The pending quicksave guard passed real writer tests including a held write, timeout, release and alternative slot. | Visually verify the notice and recovery on slow media. |
 
 No single build has passed the campaign from a fresh profile through

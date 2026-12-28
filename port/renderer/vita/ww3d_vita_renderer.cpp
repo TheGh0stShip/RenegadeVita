@@ -95,6 +95,8 @@ extern "C" void vglRenegadeTexCoord3f(GLenum target, GLfloat s, GLfloat t, GLflo
 extern "C" void vglRenegadeInvalidateVertexAttributes(void);
 extern "C" void vglRenegadeSetDrawState(uint32_t enabled);
 extern "C" uint32_t vglRenegadeGetDrawStateSets(void);
+extern "C" uint32_t vglRenegadeGetDepthStats(uint32_t *out, uint32_t max_count);
+extern "C" uint32_t vglRenegadeGetPurgeStats(uint32_t *out, uint32_t max_count);
 #include <psp2/kernel/threadmgr.h>
 #include "ww3d_vita_gxm_tuning.h"
 #include "../../developer/frame_load.h"
@@ -7337,6 +7339,26 @@ bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	memset(output, 0, required);
 #endif
 	return true;
+}
+
+bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth)
+{
+	depth = {};
+#if defined(__vita__)
+	uint32_t stats[6];
+	if (!Known_VitaGL_Pools() || vglRenegadeGetDepthStats(stats, 6U) != 6U ||
+		vglRenegadeGetPurgeStats(&depth.purge_cycles, 1U) != 1U) return false;
+	depth.created = stats[0];
+	depth.attached = stats[1];
+	depth.bytes = stats[2];
+	depth.vram_bytes = stats[3];
+	depth.attached_256 = stats[4];
+	depth.vram_bytes_256 = stats[5];
+	depth.vram_free = vglMemFree(VGL_MEM_VRAM);
+	return true;
+#else
+	return false;
+#endif
 }
 
 bool Query_Backend_Memory(BackendMemoryStatistics &memory)

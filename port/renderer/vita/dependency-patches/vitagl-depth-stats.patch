@@ -1,0 +1,48 @@
+--- a/source/framebuffers.c
++++ b/source/framebuffers.c
+@@ -26,6 +26,34 @@
+ static framebuffer framebuffers[BUFFERS_NUM]; // Framebuffers array
+ static renderbuffer renderbuffers[BUFFERS_NUM]; // Renderbuffers array
+ 
++// Render-thread snapshot of attached private depth storage. The display,
++// stencil and detached allocations still awaiting collection are excluded.
++uint32_t vglRenegadeDepthCreated;
++
++uint32_t vglRenegadeGetDepthStats(uint32_t *out, uint32_t max_count) {
++	uint32_t stats[6] = {vglRenegadeDepthCreated};
++	for (int i = 0; i < BUFFERS_NUM; ++i) {
++		const framebuffer *fb = &framebuffers[i];
++		if (!fb->active || !(fb->depthbuffer_state & DEPTHBUFFER_READY) ||
++			fb->depthbuffer_ptr != &fb->depthbuffer || !fb->depthbuffer.depthData)
++			continue;
++		void *data = fb->depthbuffer.depthData;
++		uint32_t bytes = vgl_malloc_usable_size(data);
++		uint32_t vram = vgl_mem_get_type_by_addr(data) == VGL_MEM_VRAM ? bytes : 0;
++		stats[1]++;
++		stats[2] += bytes;
++		stats[3] += vram;
++		if (fb->width == 256 && fb->height == 256) {
++			stats[4]++;
++			stats[5] += vram;
++		}
++	}
++	uint32_t count = 0;
++	for (; count < max_count && count < 6; ++count)
++		out[count] = stats[count];
++	return count;
++}
++
+ static GLenum display_read_mode = GL_BACK;
+ framebuffer *active_read_fb = NULL; // Current readback framebuffer in use
+ framebuffer *active_write_fb = NULL; // Current write framebuffer in use
+--- a/source/gxm.c
++++ b/source/gxm.c
+@@ -676,6 +676,8 @@
+ 				init_depth_stencil_buffer(active_write_fb->width, active_write_fb->height, &active_write_fb->depthbuffer, active_write_fb->depthbuffer_state == DEPTHBUFFER_WANTS_STENCIL);
+ 				active_write_fb->depthbuffer_ptr = &active_write_fb->depthbuffer;
+ 				active_write_fb->depthbuffer_state |= DEPTHBUFFER_READY;
++				extern uint32_t vglRenegadeDepthCreated;
++				if (active_write_fb->depthbuffer.depthData) vglRenegadeDepthCreated++;
+ 			}
+ 
+ 			// If a rendertarget is not bound to the in use framebuffer, we get one for it

@@ -113,5 +113,68 @@ class PurgeListTests(unittest.TestCase):
             self.assertIn(name, archive)
 
 
+class AttachedDepthTests(unittest.TestCase):
+    def test_offscreen_snapshot_excludes_retired_storage_and_counts_pool_fallback(self):
+        patch = (PATCHES / 'vitagl-depth-stats.patch').read_text()
+        script = (ROOT / 'tools/build_vitagl_demo.sh').read_text()
+        self.assertIn('"$depth_patch"', re.search(r'^identity=.*$', script, re.M)[0])
+        self.assertIn('--patch "$depth_patch"', script)
+        self.assertLess(script.index('-p1 < "$depth_patch"'), script.index('make -C'))
+        self.assertIn('"vitaGL-$revision/source/framebuffers.c"', script)
+        # Compile the exact added function with fake, bounded allocator records.
+        code = '\n'.join(line[1:] for line in patch.split('--- a/source/gxm.c')[0].splitlines()
+                         if line.startswith('+') and not line.startswith('+++'))
+        program = r'''
+#include <stdint.h>
+#include <assert.h>
+enum { BUFFERS_NUM = 256, DEPTHBUFFER_READY = 2, VGL_MEM_VRAM = 1 };
+typedef struct { void *depthData; } surface;
+typedef struct {
+    int active, depthbuffer_state, width, height;
+    surface depthbuffer, *depthbuffer_ptr;
+} framebuffer;
+static framebuffer framebuffers[BUFFERS_NUM];
+typedef struct { uint32_t size, pool; } allocation;
+uint32_t vgl_mem_get_type_by_addr(void *p) { return ((allocation*)p)->pool; }
+uint32_t vgl_malloc_usable_size(void *p) { return ((allocation*)p)->size; }
+@CODE@
+int main(void) {
+    allocation vram = {524288, VGL_MEM_VRAM}, other = {524288, 2}, small = {8192, VGL_MEM_VRAM};
+    for (int i = 0; i < 7; ++i) {
+        framebuffer *fb = &framebuffers[i];
+        fb->active = 1;
+        fb->depthbuffer_state = DEPTHBUFFER_READY;
+        fb->width = fb->height = 256;
+        fb->depthbuffer_ptr = &fb->depthbuffer;
+        fb->depthbuffer.depthData = (void *)(uintptr_t)1; // must never be read
+    }
+    framebuffers[0].depthbuffer.depthData = &vram;
+    framebuffers[1].depthbuffer.depthData = &other;
+    framebuffers[2].depthbuffer.depthData = &small;
+    framebuffers[2].height = 4;
+    framebuffers[3].active = 0;
+    framebuffers[4].depthbuffer_state = 1;
+    framebuffers[5].depthbuffer_ptr = &framebuffers[0].depthbuffer;
+    framebuffers[6].depthbuffer.depthData = 0;
+    vglRenegadeDepthCreated = 7;
+    uint32_t out[7] = {0};
+    assert(vglRenegadeGetDepthStats(0, 0) == 0);
+    assert(vglRenegadeGetDepthStats(out, 1) == 1 && out[0] == 7 && out[1] == 0);
+    assert(vglRenegadeGetDepthStats(out, 7) == 6 && out[6] == 0);
+    assert(out[1] == 3 && out[2] == 1056768 && out[3] == 532480);
+    assert(out[4] == 2 && out[5] == 524288);
+    framebuffers[0].depthbuffer_ptr = 0; // detached, collector may still hold it
+    assert(vglRenegadeGetDepthStats(out, 6) == 6);
+    assert(out[0] == 7 && out[1] == 2 && out[3] == 8192 && out[4] == 1 && out[5] == 0);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'depth'
+            subprocess.run(['gcc', '-std=c11', '-Wall', '-Werror', '-fsanitize=address,undefined',
+                            '-fno-sanitize-recover=all', '-x', 'c', '-', '-o', str(binary)],
+                           input=program.replace('@CODE@', code), text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
+
 if __name__ == '__main__':
     unittest.main()

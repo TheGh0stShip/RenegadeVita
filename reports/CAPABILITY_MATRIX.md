@@ -4,6 +4,10 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| Two assisted host campaigns each recorded 12 wins, 11 handoffs and 12 saved ranks | Verify normal play, rank persistence and finale playback together on a physical player build |
+| Dev444 PSTV returned control after two M08 deaths. Three starts and three follow-ups recorded zero attached offscreen depth buffers. | Repeat with travel beyond the starting area and samples during play |
+| The host pilot completed M08 and M09 at 16, 33 and 50 ms with assistance, a verified rank reload and no teleports or skipped goals | Finish both without assistance on the player build |
+| Dev443 PSTV completed three stationary and three short forward M08 restarts with stable free VRAM after the first restart | Compare with the longer moving handheld route |
 | Dev443 PSTV restored tutorial checkpoint 4 through Load Game and returned control at frame 2,556 | Finish the final objective and observe the end sequence |
 | Dev443 host completed four unassisted M00 runs with one health lesson, six lift movements and all 112 goals. Four archived saves resumed. | Verify physical ladder movement, tutorial presentation and completion |
 | Dev442 host rejected an in-flight slot while leaving the other selectable | Observe the retry notice under real storage delay |

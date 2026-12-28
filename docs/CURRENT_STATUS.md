@@ -8,10 +8,14 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
-**Development remains in alpha.** Internal dev443 fixes the area around ladders where characters can pass through each other. It retains the earlier fixes for the final tutorial objective and selection of a quicksave still being written. The host pilot completed four fresh tutorials and resumed four archived checkpoints without assistance. Fresh M02 and M08 attempts ended in player deaths. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+**Development remains in alpha.** Two assisted host runs finished all 12 missions and saved all 12 ranks. Both skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
+
+Internal dev444 measures offscreen depth memory and retains the ladder, tutorial and quicksave fixes in dev443. The unassisted host pilot crossed the M08 prison exit at one frame timing and died later in the mission. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev444 · internal](../reports/campaign/M08_READINESS.md) | PSTV recorded short lateral walks and two M08 restarts. Control returned each time. | The player stayed near the starting area. Longer routes and physical completion remain open. |
+| [Dev443 · M08](../reports/campaign/M08_READINESS.md) | Two PSTV sessions completed three restarts each. Free video memory stabilized after the first restart in both. | A wall limited forward travel to about 1.3 world units. |
 | [Dev443 · internal](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) | PSTV loaded an archived tutorial checkpoint. The scene resumed and the final objective became active when control returned. | The checkpoint was past the ladder. The final objective still needs to be completed on hardware. |
 | [Dev442 · internal](../reports/campaign/M02_READINESS.md) | PSTV loaded a mid-cinematic M02 save through Load Game. Player control returned and the objective count advanced. | The save came from an assisted host setup. Normal M02 completion and the transition into M03 still need a player run. |
 | [Dev442 · M08](../reports/campaign/M08_READINESS.md) | PSTV returned control after four death restarts. Free video memory was stable for the last three. | The player stayed at spawn. Repeated travel through the level needs a separate test. |

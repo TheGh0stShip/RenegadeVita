@@ -2,6 +2,7 @@
 """Play one mission on the host through ordinary controller input."""
 import argparse
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -9,12 +10,64 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CAMPAIGN = ["M13"] + [f"M{n:02}" for n in range(1, 12)]
+
+
+def verify_progress(log, mission, missions):
+    """A successful engine exit can still hide rejected score writes."""
+    if mission not in CAMPAIGN:
+        return  # The tutorial and custom maps have no campaign rank contract.
+    start = CAMPAIGN.index(mission)
+    route = CAMPAIGN[start:start + missions]
+    expected, scored = [], []
+    for i, name in enumerate(route):
+        expected.append(f"a31.mission_ranks_loaded=true,count={len(scored)},error=0")
+        if i:
+            expected.append("a31.campaign_handoff_state_restored=true")
+        expected.append("a31.campaign_pilot_mission_won=true")
+        if i + 1 < len(route):
+            expected.extend(["a31.stage=campaign_original_score_movie_level_handoff",
+                             f"a31.campaign_handoff_next_archive={route[i+1]}.mix",
+                             "a31.campaign_pilot_handed_off=true"])
+            scored.append(name)
+        elif name == "M11":
+            expected.extend(["a31.stage=campaign_original_m11_finale", "a31.campaign_finale_score_boundary=true",
+                             "a31.campaign_finale_terminal_state_reset=true", "a31.campaign_finale_main_menu=true",
+                             "a31.campaign_pilot_campaign_finished=true"])
+            scored.append(name)
+        expected.append(f"A3.1 original {name}.mix pilot runtime: PASS")
+
+    markers = ("a31.mission_ranks_loaded=", "a31.campaign_handoff_state_restored=",
+               "a31.campaign_pilot_mission_won=", "a31.stage=campaign_original_score_movie_level_handoff",
+               "a31.campaign_handoff_next_archive=", "a31.campaign_pilot_handed_off=",
+               "a31.stage=campaign_original_m11_finale", "a31.campaign_finale_score_boundary=",
+               "a31.campaign_finale_terminal_state_reset=", "a31.campaign_finale_main_menu=",
+               "a31.campaign_pilot_campaign_finished=")
+    seen = 0
+    with log.open(errors="replace") as stream:
+        for number, line in enumerate(stream, 1):
+            if "Renegade mission ranks: user-config" in line:
+                raise ValueError(f"line {number}: mission rank write failed")
+            if line.startswith(markers) or " pilot runtime: " in line:
+                if seen >= len(expected) or line.rstrip() != expected[seen]:
+                    raise ValueError(f"line {number}: unexpected mission, score or handoff result")
+                seen += 1
+    if seen != len(expected) or not expected:
+        raise ValueError("incomplete campaign progress evidence")
+    if scored:
+        # Each process has a new profile. Check every scored mission in order,
+        # including M11, whose final score has no subsequent level to reload it.
+        path = log.parent / "user/config/mission-ranks-v1.cfg"
+        pattern = f"RVRANK1\nCOUNT {len(scored)}\n" + "".join(f"{name} [1-5]\n" for name in scored) + "END\n"
+        if not re.fullmatch(pattern.encode("ascii"), path.read_bytes()):
+            raise ValueError("rank file does not match completed score screens")
 
 
 def play(options, step):
     folder = options.output / f"{options.mission}-{'assisted-' if options.assist else ''}{step}ms-{time.strftime('%H%M%S')}"
     user = folder / "user"
-    for path in (user / "save", folder / "cache", folder / "mods"):
+    # Original score screens persist mission ranks between host sessions.
+    for path in (user / "save", user / "config", folder / "cache", folder / "mods"):
         path.mkdir(parents=True)
     # Inherited A31_HOST_* switches can change what a run does.
     env = {key: value for key, value in os.environ.items() if not key.startswith("A31_HOST_")}
@@ -88,6 +141,8 @@ def main():
     parser.add_argument("--retail", type=Path, default=ROOT / "retail-pc")
     parser.add_argument("--output", type=Path, default=ROOT / "build/campaign-pilot")
     options = parser.parse_args()
+    if options.missions < 1:
+        parser.error("--missions must be positive")
     options.output = options.output.resolve()
     runs = [play(options, step) for step in (options.step or [33])]
     deadline = time.monotonic() + options.timeout
@@ -104,6 +159,12 @@ def main():
                 status = process.wait()
             print(f"{log}: wall clock limit")
         won = won and status == 0
+        if status == 0:
+            try:
+                verify_progress(log, options.mission, options.missions)
+            except (OSError, ValueError) as error:
+                print(f"{log}: progress verification failed: {error}", file=sys.stderr)
+                won = False
         with log.open(errors="replace") as stream:
             last = [line.rstrip() for line in stream if line.startswith("A4 campaign pilot: ")][-3:]
         print(f"{log}: exit {status}", *last, sep="\n  ")

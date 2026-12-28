@@ -1,5 +1,23 @@
 # Live engineering progress
 
+## Dev444 campaign ranks and M08 restarts · December 28, 2026
+
+The [host runner](campaign/CLAUDE_INTEGRATION_REVIEW.md) now checks
+each score handoff and the saved ranks. Two assisted runs completed
+all 12 missions and 11 handoffs with no skipped goals and 12 ranks
+each. The 33 ms run needed no teleports. The 50 ms run needed one in
+M02. The host skipped the finale movie in both runs.
+
+All 230 focused tests, 711 ARM steps and 18 checksums passed. The build
+reused the dev318 integrated host log. Vita3K verified the installation
+without launch. PSTV returned control after two [M08](campaign/M08_READINESS.md)
+death restarts. The short walks stayed near spawn. The original saves
+and configurations were unchanged. There was no new handheld test.
+
+Next, repeat the longer route into the yard and compare depth memory
+before and after restart. Campaign beta still needs an unassisted
+physical run with player controls, sound, visuals and the ending verified.
+
 ## Dev443 and the M08 comparison · December 28, 2026
 
 PSTV loaded tutorial checkpoint 4 through Load Game. Control returned

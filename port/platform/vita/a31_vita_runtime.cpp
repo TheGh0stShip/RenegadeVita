@@ -1992,6 +1992,30 @@ bool Loading_Must_Stop(RenegadeMemoryBudget::User user)
 
 #if !RENEGADE_VITA_M00_DEMO
 uint64_t g_memory_log_due_us = 0U;
+bool g_depth_followup = false;
+uint32_t g_depth_start_cycles = 0U;
+
+// Detached depth storage can remain in the deferred collector for several
+// swaps. Sample the next checkpoint separately without updating loader budgets.
+void Log_Offscreen_Depth(const char *point, const char *mission, uint32_t frame)
+{
+	const bool initial = !strcmp(point, "level-start");
+	if (initial) g_depth_followup = false;
+	RenegadeVitaRenderer::OffscreenDepthStatistics depth = {};
+	if (!RenegadeVitaRenderer::Query_Offscreen_Depth(depth)) return;
+	if (initial) {
+		g_depth_start_cycles = depth.purge_cycles;
+		g_depth_followup = true;
+	} else if (!strcmp(point, "post-start")) {
+		if (depth.purge_cycles - g_depth_start_cycles < 8U) return;
+		g_depth_followup = false;
+	}
+	A30_Vita_Log("[LIFECYCLE] DEPTH v1 point=%s mission=%s frame=%u purge_cycles=%u created=%u attached=%u bytes=%u vram_bytes=%u attached_256=%u vram_bytes_256=%u vram_free=%u textures=%llu meshes=%u\n",
+		point, mission, frame, depth.purge_cycles, depth.created, depth.attached, depth.bytes,
+		depth.vram_bytes, depth.attached_256, depth.vram_bytes_256, depth.vram_free,
+		static_cast<unsigned long long>(RenegadeVitaRenderer::Get_Statistics().texture_bytes_resident),
+		RenegadeVitaRenderer::Static_Mesh_Cache_Bytes());
+}
 
 // One line at level start and every three minutes of play. The [LIFECYCLE]
 // mark keeps it in the log of a long run after the size limit.
@@ -2019,10 +2043,12 @@ void Log_Memory_Budget(const char *point, const char *mission, uint32_t frame)
 		RenegadeVitaRenderer::Static_Mesh_Cache_Bytes(),
 		audio != NULL ? audio->Get_Current_Cache_Size() : 0,
 		g_memory_budget.Stopped(stopped, sizeof(stopped)), static_cast<unsigned>(now_us - started_us));
+	Log_Offscreen_Depth(point, mission, frame);
 }
 
 void Log_Memory_Budget_In_Play(const char *mission, uint32_t frame)
 {
+	if (g_depth_followup) Log_Offscreen_Depth("post-start", mission, frame);
 	if (sceKernelGetProcessTimeWide() >= g_memory_log_due_us) Log_Memory_Budget("play", mission, frame);
 }
 #endif

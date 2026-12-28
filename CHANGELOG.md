@@ -2,6 +2,12 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## Unreleased · December 28, 2026
+
+- Fixed tutorial objective timing and ladder bounds, and guarded the quicksave slot while its write is pending.
+- Improved the development pilot's M08 keycard and lift checks. The host runner now verifies saved ranks across campaign handoffs.
+- Added offscreen depth measurements and stricter checks for [M08 death restarts](reports/campaign/M08_READINESS.md). The [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) separates assisted host results from physical tests.
+
 ## A3.5-dev433 · December 25, 2026 · Prerelease
 
 [Development build and checksums](docs/releases/A3.5-dev433.md)

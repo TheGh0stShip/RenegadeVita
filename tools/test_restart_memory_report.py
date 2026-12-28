@@ -1,6 +1,6 @@
 import unittest
 
-from tools.restart_memory_report import summarize
+from tools.restart_memory_report import summarize, summarize_death_restarts
 
 
 def load(owner="initial-load", free=1200):
@@ -40,6 +40,82 @@ class RestartMemoryTests(unittest.TestCase):
                          ("frame=0", "frame=37"), ("elapsed_us=123", "elapsed_us=")):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 summarize(load() + [line.replace(old, new) for line in self.trace[4:]])
+
+
+class DeathRestartTests(unittest.TestCase):
+    def setUp(self):
+        def activate(frame):
+            return [
+                f"[dev input-route 7] gameplay activation: active=1 frame={frame} mode=0 start_sample=0/0",
+                f"A3.5 mission progress: original player control available for route activation frame={frame} objectives=3",
+            ]
+
+        self.trace = [
+            "[LIFECYCLE] START status=begin mode=append candidate=dev log_path=local",
+            r"A4 campaign: original selection source=save\check.sav archive=M08.mix save=1 mix_valid=1",
+            *load(), *activate(0),
+            "A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner",
+            "A4 pause: original death dialog left; resumed=1 exit=0",
+            "A4 campaign-restart: original reload begin map=M08.mix frame=4321",
+            *load("campaign-restart", 1150),
+            "A4 campaign-restart: original reload returned map=M08.MIX; spawn/render unverified",
+            *activate(4321),
+            "[LIFECYCLE] END status=clean candidate=dev recovered_load_failures=0",
+        ]
+
+    def test_signed_unexplained_difference_and_live_displacement(self):
+        trace = [line.replace("textures=50", "textures=120") if "1150/" in line else line for line in self.trace]
+        trace[8:8] = [
+            "A3.5 effects: reason=first-visible-frame frame=0 player=1 position=(1,2,3) health=10 physics=1",
+            "A3.5 effects: reason=checkpoint frame=120 player=1 position=(4,6,-8) health=8 physics=1",
+            "A3.5 effects: reason=checkpoint frame=240 player=1 position=(9,9,0) health=0 physics=1",
+        ]
+        result = summarize_death_restarts(iter(trace))
+        self.assertEqual(result["candidate"], "dev")
+        start, restart = result["samples"]
+        self.assertEqual((start["live_samples"], start["max_horizontal_m"]), (2, 5))
+        self.assertIsNone(restart["max_horizontal_m"])
+        self.assertEqual(restart["control_frame"], 4321)
+        self.assertEqual(restart["vram_drop_less_texture_mesh_growth"], -20)
+
+    def test_missing_duplicate_or_reordered_transitions(self):
+        for i, line in enumerate(self.trace):
+            if "point=play" in line:
+                continue
+            for replacement in ([], [line, line]):
+                with self.subTest(line=line, replacement=replacement), self.assertRaises(ValueError):
+                    summarize_death_restarts(self.trace[:i] + replacement + self.trace[i+1:])
+        with self.assertRaises(ValueError):
+            summarize_death_restarts(self.trace[:8] + self.trace[8:10][::-1] + self.trace[10:])
+
+    def test_wrong_identity_failed_resume_or_pilot(self):
+        for old, new in [("source=save", "source=other"), ("resumed=1", "resumed=0"),
+                         ("exit=0", "exit=1"), ("map=M08.MIX", "map=M07.MIX"),
+                         ("frame=4321 mode", "frame=4322 mode"), ("[dev input", "[other input"),
+                         ("frame=4321 objectives", "frame=0 objectives"), ("status=clean", "status=failed"),
+                         ("failures=0", "failures=1"), ("point=play", "A4 campaign pilot: t=1"),
+                         ("point=play", "A4 load: pause request queued")]:
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                summarize_death_restarts([line.replace(old, new) for line in self.trace])
+
+    def test_depth_attached_at_start_and_after_collector_cycles(self):
+        initial = ("[LIFECYCLE] DEPTH v1 point=level-start mission=M08.mix frame=0 purge_cycles=42 "
+                   "created=3 attached=2 bytes=1024 vram_bytes=512 attached_256=1 vram_bytes_256=512 "
+                   "vram_free=1200 textures=50 meshes=20")
+        later = initial.replace("level-start", "post-start").replace("frame=0", "frame=120").replace("cycles=42", "cycles=50")
+        trace = self.trace[:5] + [initial] + self.trace[5:8] + [later] + self.trace[8:]
+        sample = summarize_death_restarts(trace)["samples"][0]
+        self.assertEqual(sample["depth"]["vram_bytes_256"], 512)
+        self.assertEqual(sample["post_start"]["purge_cycles"], 50)
+        play = later.replace("post-start", "play").replace("frame=120", "frame=7200")
+        for report in (summarize_death_restarts, summarize):
+            lives = report(trace[:10] + [play] + trace[10:])["samples"]
+            self.assertEqual(lives[0]["play_depth"][0]["frame"], 7200)
+            self.assertNotIn("play_depth", lives[1])
+        for old, new in [("cycles=50", "cycles=49"), ("attached=2", "attached=4"),
+                         ("vram_bytes_256=512", "vram_bytes_256=513"), ("DEPTH v1", "DEPTH v0")]:
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                summarize_death_restarts([line.replace(old, new) for line in trace])
 
 
 class SaveReloadMemoryTests(unittest.TestCase):

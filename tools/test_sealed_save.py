@@ -186,6 +186,62 @@ int main(int argc, char **argv)
 
 
 class SealedSaveTests(unittest.TestCase):
+    def test_menu_rejects_unusable_paths_before_teardown(self):
+        menu = (STAGE / 'commando/dlgloadspgame.cpp').read_text('latin1')
+        start = menu.index('if (save_name.Get_Length() >= 4 &&')
+        guard = menu[start:menu.index('#endif\n#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)', start)]
+        boundary = (ROOT / 'port/platform/a4_frontend_lifecycle_boundary.cpp').read_text()
+        start = boundary.index('bool A4_Frontend_Is_Save_Path(')
+        check = boundary[start:boundary.index('\n}', start) + 2]
+        header = (ROOT / 'port/platform/a4_frontend_lifecycle_boundary.h').read_text()
+        self.assertIn('char tutorial_map[96];', header)
+        source = r'''
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#include <string>
+#define stricmp strcasecmp
+#define strnicmp strncasecmp
+#define RENEGADE_A4_ORIGINAL_FRONTEND 1
+#define RENEGADE_VITA_M00_DEMO 0
+struct {char tutorial_map[96];} g_frontend_trace;
+@CHECK@
+struct StringClass : std::string {
+    StringClass(const char *s, bool) : std::string(s) {}
+    int Get_Length() const {return size();}
+    const char *Peek_Buffer() const {return c_str();}
+};
+int reads, notices, accepted;
+struct SaveGameManager {
+    static bool Is_Intact(const StringClass &name) {++reads; return name != "damaged.sav";}
+};
+struct DlgMsgBox {static void DoDialog(const wchar_t *, const wchar_t *) {++notices;}};
+void choose(const std::string &name) {
+    StringClass save_name(name.c_str(), true);
+    @GUARD@
+    ++accepted;
+}
+int main() {
+    choose(std::string(87, 'a') + ".sav");
+    choose("x..y.sav"); choose("x:y.SAV");
+    choose(".sav"); choose(".SAV");
+    assert(notices == 5 && !reads && !accepted);
+    choose(std::string(86, 'a') + ".SAV"); choose("savegame02.sav");
+    assert(notices == 5 && reads == 2 && accepted == 2);
+    choose("damaged.sav");
+    assert(notices == 6 && reads == 3 && accepted == 2);
+    choose("M03.mix");
+    assert(notices == 6 && reads == 3 && accepted == 3);
+}
+'''
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / 'selection'
+            subprocess.run(['g++', '-std=c++17', '-Wall', '-Wextra', '-Werror',
+                            '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-no-pie',
+                            '-x', 'c++', '-', '-o', str(binary)], text=True, check=True, timeout=30,
+                           input=source.replace('@CHECK@', check).replace('@GUARD@', guard))
+            subprocess.run([str(binary)], check=True, timeout=5)
+
     def test_damage_is_found_and_older_saves_stay_readable(self):
         text = (STAGE / 'combat/savegame.cpp').read_text('latin1')
         start = text.index('// The checksum covers the whole file')

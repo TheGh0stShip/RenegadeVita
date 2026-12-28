@@ -9,8 +9,8 @@
    "pure": 193,
    "retail": 9,
    "artifact": 8,
-   "compiled": 74,
-   "sanitizer": 146,
+   "compiled": 73,
+   "sanitizer": 147,
    "device": 0
   },
   "kinds": {
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 146,
+   "sanitizer": 147,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -2176,12 +2176,14 @@
    "module": "tools.test_mission_completion_contract",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "sanitizer"
    ],
    "reasons": [
-    "compiler: c++, g++"
+    "compiler: c++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_mission_content_bindings.py": {
@@ -3326,7 +3328,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

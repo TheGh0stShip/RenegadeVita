@@ -578,11 +578,22 @@ LoadSPGameMenuClass::Load_Game (void)
 			return;
 		}
 		// Loading ends the current game, so a damaged save has to be found first.
-		if (save_name.Get_Length() > 4 &&
-			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0 &&
-			!SaveGameManager::Is_Intact(save_name)) {
-			DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
-			return;
+		if (save_name.Get_Length() >= 4 &&
+			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0) {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			// Check the same prefixed path the frontend will latch. Reject it
+			// before Start_Game can release the current player's inventory.
+			StringClass source("save\\", true);
+			source += save_name;
+			if (!A4_Frontend_Is_Save_Path(source.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Load failed", L"This saved game has an unsupported filename.");
+				return;
+			}
+#endif
+			if (!SaveGameManager::Is_Intact(save_name)) {
+				DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
+				return;
+			}
 		}
 #endif
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && RENEGADE_VITA_M00_DEMO

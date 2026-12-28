@@ -93,6 +93,7 @@ EMPTY = r'''
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <initializer_list>
 #include <sys/stat.h>
 #include "wwstring.h"
 #include "renegade_find_files.h"
@@ -133,6 +134,16 @@ int main()
 {
 	const RenegadePathRoots roots = {"retail", "user", "cache", "mods"};
 	Renegade_Set_Find_Roots(roots);
+	CHECK(Renegade_Manual_Save_Slot_Number("savegame01.sav") == 1);
+	CHECK(Renegade_Manual_Save_Slot_Number("SAVEGAME100.SAV") == 100);
+	CHECK(Renegade_Manual_Save_Slot_Number("savegame2147483647.sav") == 2147483647);
+	CHECK(!Renegade_Manual_Save_Slot_Number(NULL));
+	for (const char *invalid : {"savegame00.sav", "savegame2.sav", "savegame003.sav",
+		"savegame+2.sav", "savegame2147483648.sav", "save/savegame01.sav",
+		"savegame01.sav.pending", "savegame02.sav.previous", "savegame01.savx"})
+		CHECK(!Renegade_Manual_Save_Slot_Number(invalid));
+	CHECK(Renegade_Manual_Save_Slot_Number("SaveGame02.sav.Previous", true) == 2);
+	CHECK(Renegade_Manual_Save_Slot_Number("savegame03.sav.pending", true) == 3);
 	RenegadeRootedFileFactoryClass factory(roots);
 	SaveGameMenuClass menu;
 	StringClass name("stale");

@@ -15,6 +15,11 @@ statement in the original plan came from static source and retail metadata.
 For current observed results, see [campaign readiness](BETA_READINESS.md).
 A log cannot confirm visual quality, audible output or control feel.
 
+For [cross-slot recovery](../DEV458_SAVE_IDENTITY.md), verify the selected row before Cross.
+Record the original death or failure dialog, the new source and actual world
+loaded, objectives, restored control, exit, and the final profile state.
+Check rank persistence separately after a cold launch.
+
 Log helper: `python3 tools/extract_campaign_log_signatures.py <pulled log>`
 (per-mission breakdown, residual table, rank-write order, flags). Details in
 section 3.

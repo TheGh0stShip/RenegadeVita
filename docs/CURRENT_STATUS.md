@@ -10,10 +10,13 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+The [eight-hour review](../reports/DEVELOPMENT_2026-12-28_0708.md) covers the last 24 commits through dev457. [Dev458](../reports/DEV458_SAVE_IDENTITY.md) verified M02 rank persistence in three private host runs with the starting save retained, removed or replaced.
+
 [PSTV tests](../reports/DEV457_RESTART.md) verified Restart after player death in M03 on dev457 and mission failure in M07 on dev456. Four fresh host profiles reached M02. Two reached 405117. None finished M02. The standalone M03 mismatch followed the same three saves at every reload speed. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita and PSTV evidence | Limits |
 | --- | --- | --- |
+| [Dev458 · internal](../reports/DEV458_SAVE_IDENTITY.md) | PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. | The changed-slot rank test ran on the host. Handheld verification remains open. |
 | [Dev457 · internal](../reports/DEV457_RESTART.md) | PSTV restarted M03 after death and showed primary 1000 pending in EVA. | The missed metadata read was simulated on the host. Handheld recovery remains open. |
 | [Dev456 · internal](../reports/DEV456_LOAD_REQUEST.md) | PSTV restarted M07 from the original mission files after failure. Load Game restored the selected save in a separate test. | No visual or audio assessment. |
 | [Dev455 · internal](../reports/DEV455_LOAD_RECOVERY.md) | PSTV needed one Quit after cancelling Load Game following M03 death or M07 failure. A later run reloaded the exact M07 slot and returned control in the same process. | One checkpoint per map. |

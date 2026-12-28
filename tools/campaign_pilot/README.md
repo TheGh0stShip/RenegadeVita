@@ -1,5 +1,11 @@
 # Campaign pilot
 
+[Dev458](../../reports/DEV458_SAVE_IDENTITY.md) preserves the source
+slot name on a saved start. The score screen uses the loaded mission,
+so a later change to that slot cannot transfer its rank to a different
+map. The standard runner still verifies that its input copy is intact.
+The deliberate removal and replacement probes ran in separate profiles.
+
 Plays a mission of the unmodified game through ordinary controller input, to
 find out what stops a player. It reads engine state (positions, objectives,
 enemies in sight, the original path solver) and answers with one controller

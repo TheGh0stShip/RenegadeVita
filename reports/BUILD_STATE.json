@@ -1,4 +1,167 @@
 {
+  "dev458_20261228": {
+    "candidate": "A3.5-dev458",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV458_SAVE_IDENTITY.md",
+    "development_review": "reports/DEVELOPMENT_2026-12-28_0708.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "base_commit": "f91ff695295ff615677e7b48ecd8d8e0a1b99e9f",
+      "paths_present": 891,
+      "byte_matches": 817,
+      "code_build_tool_matches": 592,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9,
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504
+    },
+    "host": {
+      "sha256": "c529f5ac876a90f64e14b12728c3a44d5fa6fa326571390e0c1500bf908c0b9d",
+      "private_menu_probe": {
+        "log_sha256": "5efea701c6d06753823dc8000622923aea73f4912b99bcd4813198af097381de",
+        "passed_cycles": 2,
+        "selected_slots": [
+          2,
+          3
+        ],
+        "paused_row_slots": [
+          2,
+          0,
+          0,
+          3
+        ],
+        "inspections_per_load": 1,
+        "requests_per_load": 1,
+        "back_requests": 0
+      },
+      "M02_slot_change": {
+        "seed_sha256": "0f333c9d70972a651e8b85deeca90b3ba15220e4879d0606d56021924bdb8773",
+        "replacement_M07_sha256": "09ba9a7ea66ea7091bee75ec850ccdb47fde5a6f24be8f24bd23eab60bf4e8fc",
+        "step_ms": 50,
+        "assistance": false,
+        "each_rank": "M02 3",
+        "each_next_goal": "M03 1/45",
+        "run_sha256": {
+          "same": "38adb9ed8295d76c90b10df24947c81cbc3c021fc524ca8e4832a71537c571e0",
+          "removed": "0199cbf699af05a0af7be8925adda5b7d57a90ea1d2ae67287db54a4d8cabebd",
+          "replaced": "dee089dd2d0ffa7934246e9daa0e6c52dc7696d4e8d974672223fc66c504406d"
+        }
+      },
+      "M03_cold_reload": {
+        "frames": 120,
+        "step_ms": 50,
+        "save_sha256": "732f14109ba01c50e4fccf0bf4fc162f849d847682f02c2e4fdaec3cf492ad44",
+        "reload_log_sha256": "56a2d684a799a569ce6abb370cf8819b2f5f7ef494f8eacd7f4846b9b86939a2"
+      },
+      "M02_continuations": {
+        "16ms": "player death 9/27",
+        "33ms": "blocked 5/27",
+        "50ms": "M02 rank 3 and M03 1/45"
+      },
+      "fresh_profiles": {
+        "sha256": "d13f93111cd015b546319d81244efc861290dbd3cc859df5dd906998ff34937b",
+        "assistance": false,
+        "profiles": {
+          "16": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 9,
+            "M02_retries": 8,
+            "end": "blocked",
+            "goal": 24,
+            "log_sha256": "d419812647a7371ca883c3ea6bb58042726fa9da84c079c10ab014ef8655f25d"
+          },
+          "33": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 5,
+            "M02_retries": 10,
+            "end": "star_killed",
+            "goal": 17,
+            "log_sha256": "aa98947d2ba077b74716be5c1b4a227318f6ef296e732c6e8929407f90478451"
+          },
+          "50": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 2,
+            "M02_retries": 4,
+            "end": "blocked",
+            "goal": 24,
+            "log_sha256": "cf64d390dcaa0685197d3270b1fd85325c9cf29b20ad27020a377046cd732c5f"
+          },
+          "mixed": {
+            "rank_M13": 4,
+            "rank_M01": 3,
+            "M01_retries": 1,
+            "M02_retries": 10,
+            "end": "star_killed",
+            "goal": 12,
+            "log_sha256": "3f41020310efc1ed44257cf4c424c95caee3d6f5f29ba7b76e1e7d17621e884f"
+          }
+        }
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "ordered_patches": 834,
+      "inventory_sha256": "66a98f02b752e4a9a12048f0186106423fb152cf35f2e3b0863f9933bd1e3ba9",
+      "canonical_test_groups": [
+        590,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 350,
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "88aacd9610ecffdcde880d1b0942c5157a625780ea9ebb10995b57cd12b0a2e1",
+      "self_sha256": "28af8dd98a37a211775da22f37a2c251a0eba8ce7f629ef0366c0a4065dacb12",
+      "vpk_sha256": "0f28326df2dfe51d534281ee0222ad5d5719dac92992493849716def4562b0da",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "pure_modules": 190,
+      "pure_tests": 1428,
+      "canonical_retry_steps": 305,
+      "initial_compile_stopped_for_review": true
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false,
+    "pstv": {
+      "case": "Load a different slot after M03 player death",
+      "candidate": "A3.5-dev458",
+      "receipt_sha256": "375e13345fe0f7fc6bc6690fe69d7d74bbbc0b7861108fe7bfabaecf234bc70e",
+      "session_sha256": "792e3deb2db1d3f56ed03f6bec47740d4020f7101c201c62afdf96e511fc43c6",
+      "full_log_sha256": "792e3deb2db1d3f56ed03f6bec47740d4020f7101c201c62afdf96e511fc43c6",
+      "source_M03_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+      "source_M07_sha256": "09ba9a7ea66ea7091bee75ec850ccdb47fde5a6f24be8f24bd23eab60bf4e8fc",
+      "home_slot": 2,
+      "death_frame": 365,
+      "terminal_frame": 524,
+      "popup": 196,
+      "load_control": 1180,
+      "save_list_rows": 6,
+      "down_presses": 1,
+      "new_slot": 3,
+      "reload_requests": 1,
+      "same_process": true,
+      "mission": "M07",
+      "control_frame": 0,
+      "objectives": 3,
+      "EVA_709_pending": true,
+      "exit_frame": 200,
+      "clean_end_line": 3443,
+      "save_writes": 0,
+      "temporary_slots_removed": 2,
+      "original_saves_verified": 2,
+      "configs_verified": 3,
+      "idle": true
+    }
+  },
   "dev457_20261228": {
     "candidate": "A3.5-dev457",
     "status": "Internal alpha. Public downloads unchanged.",

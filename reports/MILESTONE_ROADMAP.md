@@ -3,11 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev457](DEV457_RESTART.md) adds a check for the actual Restart level.
-PSTV covered Restart after M03 death on dev457 and M07 failure on
-dev456. Verify a different slot after failure and repeat recovery on
-handheld. Check the three affected M03 saves against retail. The
-failure followed the saved state at every reload interval.
+[Dev458](DEV458_SAVE_IDENTITY.md) verifies how a saved mission is scored on
+the host. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Test rank persistence after a changed starting slot
+on hardware. Check the three affected M03 saves against retail. The
+failure followed the saved state at every reload interval. The
+[eight-hour review](DEVELOPMENT_2026-12-28_0708.md) lists the remaining gates.
 
 Two of four fresh dev457 host campaigns reached 405117. None finished M02.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a

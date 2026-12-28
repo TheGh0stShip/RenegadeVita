@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev458](DEV458_SAVE_IDENTITY.md) · PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Three host repeats kept the earned M02 rank. | Verify the changed-slot rank after a cold restart on both devices. |
 | [Dev457](DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. The pilot discarded stale vehicle paths on all nine host repeats. | Verify recovery on handheld and compare M03 inventory with retail. |
 | [Dev456](DEV456_LOAD_REQUEST.md) · One request per Cross on the host. M07 on PSTV restarted from mission data and separately reloaded the original slot after failure. | Check loading another slot and visual results. |
 | [Dev455](DEV455_LOAD_RECOVERY.md) · PSTV cancelled Load Game after M03 death and M07 failure, then verified a separate M07 reload after failure. | Resolve the M03 inventory mismatch and finish a fresh campaign. |

@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev458 internal player build · December 28, 2026
+
+[Dev458](DEV458_SAVE_IDENTITY.md) uses the loaded world for the mission rank
+when starting from a save. Three host runs earned M02 rank 3 even
+when the starting slot was removed or replaced. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02.
+A fresh unassisted campaign and handheld testing remain open.
+The [eight-hour review](DEVELOPMENT_2026-12-28_0708.md) records the
+release decision. Public downloads are unchanged.
+
 ## Dev457 internal player build · December 28, 2026
 
 [PSTV tests](DEV457_RESTART.md) verified Restart after player death in M03

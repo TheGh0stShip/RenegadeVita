@@ -196,6 +196,92 @@ int main(int argc, char **argv) {
 
 
 class MissionRanksTests(unittest.TestCase):
+    def test_score_identity_survives_a_missing_or_replaced_slot(self):
+        # Compile the staged identity capture at the point Save_Stats runs,
+        # followed by the real mission-number conversion and rank writer.
+        source = (ROOT / "staging/commando/scorescreen.cpp").read_text()
+        start = source.index("_SSStats_map_name = The_Game()->Get_Map_Name();")
+        capture = source[start:source.index("_SSStats_reload_count =", start)]
+        self.assertIn("Set_Game_Rank( _SSStats_map_name, overall_stars )", source)
+        def function(path, signature):
+            data = (ROOT / "staging/commando" / path).read_text()
+            index = data.index(signature)
+            return data[index:data.index("\n}", index) + 2]
+        code = r'''
+#include "renegade_mission_ranks.h"
+#include <cassert>
+#include <string>
+#include <strings.h>
+#define RENEGADE_VITA_PORT 1
+#define WWASSERT assert
+#define NUM_MISSIONS 13
+#define APPLICATION_SUB_KEY_NAME_MISSION_RANKS "ranks"
+#define stricmp strcasecmp
+#define strnicmp strncasecmp
+struct StringClass : std::string {
+    using std::string::string;
+    StringClass(int, bool) {}
+    StringClass(const char *s) : std::string(s) {}
+    StringClass() = default;
+    int Get_Length() const { return int(size()); }
+    const char *Peek_Buffer() const { return c_str(); }
+    void Erase(int pos, int length) { erase(pos, length); }
+    operator const char *() const { return c_str(); }
+};
+struct RegistryClass {
+    explicit RegistryClass(const char *) {}
+    bool Is_Valid() const { return true; }
+    int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
+    void Set_Int(const char *name, int value) { assert(RenegadeMissionRanks::Set(name, value)); }
+};
+struct LoadSPGameMenuClass { static void Set_Game_Rank(const char *, int); };
+struct cGameData {
+    static int Get_Mission_Number_From_Map_Name(const char *);
+    StringClass map;
+    const StringClass &Get_Map_Name() { return map; }
+} game;
+cGameData *PTheGameData = &game;
+cGameData *The_Game() { return &game; }
+const char *current, *slot;
+int reads;
+struct SaveGameManager {
+    static const char *Get_Map_Filename() { return current; }
+    static bool Peek_Map_Name(const char *, StringClass &name) {
+        ++reads;
+        if (slot) name = slot;
+        return slot != nullptr;
+    }
+};
+''' + function("gamedata.cpp", "int\tcGameData::Get_Mission_Number_From_Map_Name(") + "\nvoid\n" + \
+            function("dlgloadspgame.cpp", "LoadSPGameMenuClass::Set_Game_Rank\n(") + r'''
+void score(const char *source, const char *live, const char *disk, int expected, const char *key) {
+    game.map = source;
+    current = live;
+    slot = disk;
+    reads = 0;
+    StringClass _SSStats_map_name;
+    int _SSStats_mission_number;
+''' + capture + r'''
+    assert(_SSStats_mission_number == expected);
+    if (strcasestr(source, ".sav")) assert(!reads);
+    LoadSPGameMenuClass::Set_Game_Rank(_SSStats_map_name, 3);
+    assert(RenegadeMissionRanks::Get(key) == 3 && RenegadeMissionRanks::Get("M07") == 0);
+    assert(RenegadeMissionRanks::Clear());
+}
+int main(int argc, char **argv) {
+    assert(argc == 3 && RenegadeMissionRanks::Configure(argv[2], "ranks"));
+    score("save\\savegame02.sav", "M03.lsd", nullptr, 3, "M03");
+    score("save\\savegame02.sav", "M03.lsd", "M07.lsd", 3, "M03");
+    score("save/autosave.SAV", "m03.LSD", "M03.lsd", 3, "M03");
+    score("save\\quicksaveB.sav", "M13.lsd", "M07.lsd", 13, "M13");
+    score("M01.mix", "M07.lsd", nullptr, 1, "M01");
+    score("M00_Tutorial.mix", "M07.lsd", nullptr, 0, "M00_Tutorial");
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="vita-loaded-score-") as directory:
+            folder = Path(directory)
+            self.run_probe(self.compile_probe(folder, code), "score", folder / "ranks.cfg")
+
     def menu_probe(self, mode):
         # Compile the real last-menu notification and rank lookup against
         # a counted frontend. The registry uses the production file store.

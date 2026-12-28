@@ -43,7 +43,17 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-- A3.5-dev204: current published fast ARM title-presentation candidate. An
+As of December 28, 2026, [dev458](DEV458_SAVE_IDENTITY.md) is the internal
+alpha. The [public VPK and prerelease](../docs/CURRENT_STATUS.md) remain
+dev419 and dev433. The [development review](DEVELOPMENT_2026-12-28_0708.md)
+lists the remaining work for [campaign beta](campaign/BETA_READINESS.md).
+Use [port status](PORT_STATUS.md) for later candidates and device results.
+
+### Earlier candidate history
+
+These entries describe the status at the time of each build.
+
+- A3.5-dev204 was a fast ARM title-presentation candidate. An
   original R/V icon and version-stamped LiveArea art are packaged; Vita3K
   install/readback and bounded LiveArea visual capture passed. It carries
   Dev202 runtime changes but was not retested for gameplay. Physical Vita/PSTV

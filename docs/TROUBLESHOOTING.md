@@ -6,6 +6,7 @@
 | --- | --- |
 | The title exits before the menu | Verify the VPK digest, shader compiler and [retail layout](INSTALLING.md#filesystem-boundary). |
 | Missing text, audio or movies | Check the two fonts beside Data, both INI files inside Data and the full Movies folder. |
+| Load Game reports an unsupported filename | Keep the original backup. On dev458 use a nonempty basename ending in .sav with at most 90 bytes including the extension. Avoid two consecutive dots and colons. [Details](../reports/DEV458_SAVE_IDENTITY.md) |
 | A ladder prompt says E | Use Triangle and the left stick. [Control map](CONTROLS.md) |
 | An NPC stops or a mission stalls | Note the last objective, dialogue and location. Compare a fresh start only after backing up your saves. |
 | A floor or glass door disappears | Record the building, viewing direction and whether collision still works. Check the M02 lift from both levels and the reactor door from both sides. |

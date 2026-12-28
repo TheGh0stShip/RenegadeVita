@@ -396,7 +396,8 @@ class QuickSaveWriterTests(unittest.TestCase):
             work = Path(folder)
             dialog = (STAGE / 'commando/dlgloadspgame.cpp').read_text('latin1')
             start = dialog.index('#if defined(RENEGADE_VITA_PORT)', dialog.index('StringClass save_name(filename->Peek_Buffer(),true);'))
-            end = dialog.index('#endif', start) + len('#endif')
+            # The save gate also contains a nested full-frontend path check.
+            end = dialog.index('#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)', start)
             save = (STAGE / 'commando/dlgsavegame.cpp').read_text('latin1')
             gates = []
             for text, method in ((dialog, 'Delete_Game'), (save, 'Delete_Game'), (save, 'Save_Game')):

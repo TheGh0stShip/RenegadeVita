@@ -2,8 +2,10 @@
 
 ## December 28, 2026
 
-[Dev457](DEV457_RESTART.md) is the latest internal player build. PSTV verified
-Restart after M03 death on dev457 and M07 failure on dev456. The [dev456 tests](DEV456_LOAD_REQUEST.md)
+[Dev458](DEV458_SAVE_IDENTITY.md) is the latest internal player build. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02.
+The host verified M02 rank 3 after the starting save changed during play.
+
+[Dev457](DEV457_RESTART.md) covered Restart after M03 death. The [dev456 tests](DEV456_LOAD_REQUEST.md)
 confirmed the separate Load Game path after M07 failure. Four fresh
 host campaigns reached M02. Two reached 405117. None finished M02. Three standalone M03 saves
 still failed the inventory comparison at all three reload speeds.

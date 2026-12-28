@@ -110,9 +110,20 @@ void ScoreScreenGameModeClass::Save_Stats( void )
 
 	// Save the map name
 	_SSStats_map_name = The_Game()->Get_Map_Name();
-	StringClass map_name(0,true);
-	if (SaveGameManager::Peek_Map_Name (_SSStats_map_name, map_name)) {
-		_SSStats_map_name = map_name;
+#if defined(RENEGADE_VITA_PORT)
+	// The player can replace or remove the starting slot while playing.
+	// Capture the loaded level before End_Game clears it.
+	const int length = _SSStats_map_name.Get_Length();
+	if (length > 4 && ::stricmp(_SSStats_map_name.Peek_Buffer() + length - 4, ".sav") == 0) {
+		const char *level = SaveGameManager::Get_Map_Filename();
+		_SSStats_map_name = level != NULL ? level : "";
+	} else
+#endif
+	{
+		StringClass map_name(0,true);
+		if (SaveGameManager::Peek_Map_Name (_SSStats_map_name, map_name)) {
+			_SSStats_map_name = map_name;
+		}
 	}
 
 

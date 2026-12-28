@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev458 recovery · December 28, 2026
+
+[Dev458](../DEV458_SAVE_IDENTITY.md) verified the M03 rank key after removing or replacing the starting slot in a host probe. A separate 50 ms run won M02 and reloaded the M03 checkpoint for 120 frames. The three earlier inventory mismatches remain open.
+
 ## Dev457 review · December 28, 2026
 
 PSTV restarted M03 after death and showed primary 1000 pending in EVA. The [host comparison](../DEV457_RESTART.md) reloaded five dev455

@@ -38,6 +38,7 @@
 #include "renegade_ray_options.h"
 #include "renegade_frame_savings.h"
 #include "renegade_find_files.h"
+#include "renegade_ui_pointer_tokens.h"
 #include "renegade_retail_mix_mounts.h"
 #include "renegade_mission_ranks.h"
 #include "renegade_quicksave_slot.h"
@@ -3498,6 +3499,43 @@ struct TerminalMenuTrace {
 	}
 };
 
+// A Down press can move the selection without changing the focused control.
+// Borrow the same column as Load_Game. Never emit a filename or UI token.
+struct LoadMenuTrace {
+	int previous[5] = {};
+	unsigned changes = 0;
+
+	void Sample(bool pause)
+	{
+		if (changes >= 32) return;
+		DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
+		const bool active = dialog && dialog->Get_Dlg_ID() == IDD_MENU_LOAD_SP_GAME;
+		if (!active && !previous[0]) return;
+		DialogControlClass *control = active ? dialog->Get_Dlg_Item(IDC_LOAD_GAME_LIST_CTRL) : NULL;
+		ListCtrlClass *list = control ? control->As_ListCtrlClass() : NULL;
+		const int rows = list ? list->Get_Entry_Count() : -1;
+		const int row = list ? list->Get_Curr_Sel() : -1;
+		const bool valid = row >= 0 && row < rows && list->Get_Column_Count() >= 3;
+		const StringClass *file = valid ? static_cast<const StringClass *>(
+			Renegade_Ui_Pointer_From_Token(list->Get_Entry_Data(row, 2))) : NULL;
+		// While a touch drag owns capture, WWUI routes arrows to that
+		// control even if the list still holds focus.
+		const bool ready = file && file->Get_Length() > 0 && control == DialogMgrClass::Get_Focus() &&
+			!DialogMgrClass::Get_Capture() && control->Is_Enabled() && control->Is_Visible();
+		const int slot = file ? Renegade_Manual_Save_Slot_Number(file->Peek_Buffer()) : 0;
+		const int current[] = {int(active), int(ready), rows, row, slot};
+		if (!memcmp(previous, current, sizeof(previous))) return;
+		memcpy(previous, current, sizeof(previous));
+		// Invalidate the last selection when the trace reaches its limit.
+		if (++changes == 32) {
+			A30_Vita_Log("A4 load row: v=1 pause=%d active=0 ready=0 rows=-1 row=-1 slot=0 capped=1\n", int(pause));
+			return;
+		}
+		A30_Vita_Log("A4 load row: v=1 pause=%d active=%d ready=%d rows=%d row=%d slot=%d\n",
+			int(pause), int(active), int(ready), rows, row, slot);
+	}
+};
+
 // Record changes after WWUI processes focus and selection. A dialog ID alone
 // cannot tell an empty slot from a request to overwrite a player's save.
 struct ManualSaveTrace {
@@ -3590,6 +3628,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
 	ManualSaveTrace save_trace;
 	TerminalMenuTrace terminal_trace;
+	LoadMenuTrace load_trace;
 	while ((multiplayer_menu ? combat_mode->Is_Active() && menu_mode.Is_Active()
 		: combat_mode->Is_Suspended()) && !A4_Frontend_Exit_Requested() &&
 		!A4_Frontend_Get_Trace().reload_requested &&
@@ -3616,6 +3655,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		GameModeManager::Safely_Deactivate();
 		if (!menu_mode.Is_Active()) break;
 		DialogMgrClass::On_Frame_Update();
+		if (!reference_menu) load_trace.Sample(true);
 		if (death_dialog) terminal_trace.Sample();
 		else if (!reference_menu) save_trace.Sample();
 		GameModeManager::Render();
@@ -6472,6 +6512,7 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 	Start_Shared_Files();
 #endif
 	unsigned frontend_frame = 0U;
+	LoadMenuTrace load_trace;
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
 	while (!direct_failed && !A4_Frontend_Exit_Requested() &&
 		!A4_Frontend_Get_Trace().tutorial_start_latched &&
@@ -6559,6 +6600,7 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 		} else GameInitMgrClass::Think();
 		if (frontend_frame == 0U) A30_Vita_Log("A4 frontend: first menu loop after GameInitMgrClass::Think\n");
 		DialogMgrClass::On_Frame_Update();
+		load_trace.Sample(false);
 		if (frontend_frame == 0U) A30_Vita_Log("A4 frontend: first menu loop after DialogMgrClass::On_Frame_Update\n");
 		GameModeManager::Render();
 		if (frontend_frame == 0U) A30_Vita_Log("A4 frontend: first menu loop after GameModeManager::Render\n");

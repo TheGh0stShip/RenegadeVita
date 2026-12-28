@@ -15,6 +15,8 @@ Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 
 ## December 28 PSTV evidence
 
+[Dev458](../DEV458_SAVE_IDENTITY.md) records the selected manual slot separately from list focus. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Check the current selection and loader independently.
+
 The [Restart test](../DEV457_RESTART.md) verified a different outcome from
 Load Game. On dev456 the original 197 dialog selected control 1226.
 The direct loader opened `M07.MIX` and `M07.ldd` and restored control

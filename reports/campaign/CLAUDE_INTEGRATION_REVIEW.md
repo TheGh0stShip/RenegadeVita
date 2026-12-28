@@ -1,5 +1,23 @@
 # Claude integration review · December 28, 2026
 
+## Dev458 review of Claude’s saved campaign starts
+
+The [pilot](../../tools/host_a30_definitions/a31_interactive_main.cpp)
+passed a level archive to the game even when the loader read a save.
+Vita retains the save path. The host now gives both owners the same
+source. This exposed a case where the score depended on reopening a
+file the player could already have replaced.
+
+From the same M02 checkpoint, the [three comparisons](../DEV458_SAVE_IDENTITY.md)
+all earned M02 rank 3 and reached M03. A separate run also passed the
+120-frame cold reload. The [eight-hour report](../DEVELOPMENT_2026-12-28_0708.md)
+sets out what the assisted and fresh runs establish.
+
+All 891 archived paths remain present. As at `f91ff695`, 817 match
+byte for byte, including 592 of 648 implementation files and nine of
+13 routes. The host runner had already diverged from the import.
+No route changed for this candidate.
+
 ## Dev457 review of Claude’s campaign pilot
 
 After a vehicle exit, the [pilot](../../port/developer/campaign_pilot.cpp)

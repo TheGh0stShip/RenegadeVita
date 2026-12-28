@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev458 saved missions · December 28, 2026
+
+[Candidate verification](DEV458_SAVE_IDENTITY.md) · [█████] 5/5 checks complete for this candidate.
+
+The final run passed 350 focused tests and 1,428 Python tests in 190
+modules. The build reused the dev318 integrated host log, verified 834
+patches and all 18 package checksums, and installed a matching SELF in
+Vita3K. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02.
+
+The four fresh host profiles reached M02. None completed it.
+See the [eight-hour review](DEVELOPMENT_2026-12-28_0708.md) for the beta plan.
+
 ## Dev457 Restart · December 28, 2026
 
 [Candidate verification](DEV457_RESTART.md) · [█████] 5/5 checks complete for this build.

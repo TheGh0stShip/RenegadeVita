@@ -1,5 +1,13 @@
 # Known gaps
 
+## Dev458 · December 28, 2026
+
+[Host scoring](DEV458_SAVE_IDENTITY.md) passed with the starting save replaced
+or removed. Verify the same rank after a cold launch on both devices.
+The M03 inventory discrepancy remains open. Continue the unassisted M02
+test from a fresh profile. Verify controls, presentation, long sessions and
+upgrades on the player build. See the [beta plan](DEVELOPMENT_2026-12-28_0708.md).
+
 ## Dev457 · December 28, 2026
 
 The [PSTV checks](DEV457_RESTART.md) cover Restart after M03 death on dev457 and M07 failure on dev456.

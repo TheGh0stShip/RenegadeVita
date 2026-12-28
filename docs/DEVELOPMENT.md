@@ -2,6 +2,23 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Verify the selected save and the earned rank
+
+[Dev458](../reports/DEV458_SAVE_IDENTITY.md) keeps the slot name in
+the original game data on both the host and Vita. Score collection
+reads the loaded mission before teardown. Run the relevant tests with
+
+```bash
+python3 -B -m unittest tools.test_vita_mission_ranks tools.test_manual_save tools.test_sealed_save tools.test_quick_save_writer tools.test_mission_completion_contract
+```
+
+In a private runtime log, require a fresh `A4 load row: v=1` record
+for the current menu. Check the pause flag, active and ready flags,
+row bounds and the expected positive slot. Slot zero does not identify
+a manual save. A replay row can appear between two saves. Recheck after
+each move. Stop on capture, lost focus, a capped trace or a menu change.
+Verify the actual load request, loader and new player state separately.
+
 ## Verify a Restart from a loaded game
 
 Run the [regressions](../reports/DEV457_RESTART.md) and check a private log for one

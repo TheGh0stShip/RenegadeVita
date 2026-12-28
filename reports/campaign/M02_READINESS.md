@@ -1,5 +1,22 @@
 # M02 readiness
 
+## Dev458 saved starts · December 28, 2026
+
+All three [live slot checks](../DEV458_SAVE_IDENTITY.md) at 50 ms
+completed M02 with rank 3 and saved at M03 goal 1. At 16 ms the
+same M02 start ended at goal 9 of 27. At 33 ms the pilot stopped
+at goal 5. The successful repeats used a dam save without earlier
+campaign ranks.
+
+The fresh 16 and 50 ms runs both stalled at goal 24 of 46 after
+reaching almost the same position. The 33 ms and uneven runs ended
+in player death at goals 17 and 12. Compare the two stalls separately.
+
+The dev457 checkpoint at 405117 contained the player in the zone
+occupant list and marked the zone for deletion. Zone 400192 was
+still empty. Check retirement after reload and distinguish a repeat
+event from an ordinary failure to reach the next zone.
+
 ## Dev457 vehicle exits and progress · December 28, 2026
 
 After the [pilot correction](../DEV457_RESTART.md), all 45 sampled walking steps

@@ -1,0 +1,55 @@
+--- a/commando/scorescreen.cpp
++++ b/commando/scorescreen.cpp
+@@ -110,9 +110,20 @@
+ 
+ 	// Save the map name
+ 	_SSStats_map_name = The_Game()->Get_Map_Name();
+-	StringClass map_name(0,true);
+-	if (SaveGameManager::Peek_Map_Name (_SSStats_map_name, map_name)) {
+-		_SSStats_map_name = map_name;
++#if defined(RENEGADE_VITA_PORT)
++	// The player can replace or remove the starting slot while playing.
++	// Capture the loaded level before End_Game clears it.
++	const int length = _SSStats_map_name.Get_Length();
++	if (length > 4 && ::stricmp(_SSStats_map_name.Peek_Buffer() + length - 4, ".sav") == 0) {
++		const char *level = SaveGameManager::Get_Map_Filename();
++		_SSStats_map_name = level != NULL ? level : "";
++	} else
++#endif
++	{
++		StringClass map_name(0,true);
++		if (SaveGameManager::Peek_Map_Name (_SSStats_map_name, map_name)) {
++			_SSStats_map_name = map_name;
++		}
+ 	}
+ 
+ 
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -579,10 +579,21 @@
+ 		}
+ 		// Loading ends the current game, so a damaged save has to be found first.
+-		if (save_name.Get_Length() > 4 &&
++		if (save_name.Get_Length() >= 4 &&
+-			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0 &&
+-			!SaveGameManager::Is_Intact(save_name)) {
+-			DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
+-			return;
++			::stricmp(save_name.Peek_Buffer() + save_name.Get_Length() - 4, ".sav") == 0) {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++			// Check the same prefixed path the frontend will latch. Reject it
++			// before Start_Game can release the current player's inventory.
++			StringClass source("save\\", true);
++			source += save_name;
++			if (!A4_Frontend_Is_Save_Path(source.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Load failed", L"This saved game has an unsupported filename.");
++				return;
++			}
++#endif
++			if (!SaveGameManager::Is_Intact(save_name)) {
++				DlgMsgBox::DoDialog(L"Load failed", L"This saved game is damaged and cannot be loaded.");
++				return;
++			}
+ 		}
+ #endif
+ #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && RENEGADE_VITA_M00_DEMO

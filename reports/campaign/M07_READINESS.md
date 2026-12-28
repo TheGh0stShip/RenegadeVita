@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev458 selection · December 28, 2026
+
+[Dev458](../DEV458_SAVE_IDENTITY.md) checked the original list selection after each Down press. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. The host used a copy of an M07 save to replace the starting M02 slot during play and still earned M02 rank 3.
+
 ## Restart after mission failure · December 28, 2026
 
 The [dev456 PSTV Restart](../DEV457_RESTART.md) began in the same checkpoint

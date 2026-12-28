@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev457",
+  "milestone": "A3.5-dev458",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 833,
-  "mechanically_patched_upstream_files": 1037,
+  "patch_count": 834,
+  "mechanically_patched_upstream_files": 1039,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1559,6 +1559,8 @@
     "patch-target/commando-a45-help-current-buttons.patch/commando/dlghelpscreen.cpp",
     "patch-target/commando-a45-help-long-names.patch/commando/dlghelpscreen.cpp",
     "patch-target/commando-a45-load-menu-recovery.patch/commando/dlgloadspgame.cpp",
+    "patch-target/commando-a45-loaded-score-and-save-selection.patch/commando/dlgloadspgame.cpp",
+    "patch-target/commando-a45-loaded-score-and-save-selection.patch/commando/scorescreen.cpp",
     "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.cpp",
     "patch-target/commando-a45-loading-text.patch/commando/loadingscreen.h",
     "patch-target/commando-a45-pending-save-selection.patch/commando/dlgloadspgame.cpp",
@@ -10222,6 +10224,16 @@
       "sha256": "c39884eaf118e63c8404d256b890e84042792df7d8288d69499dab42c86fd316",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
+        "commando/dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-loaded-score-and-save-selection.patch",
+      "stage_directory": "",
+      "sha256": "c02e8d9cd1dd841ec7a6dcb406510fa17854aca34d9a606ed2ccb0285f65f645",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/scorescreen.cpp",
         "commando/dlgloadspgame.cpp"
       ]
     },

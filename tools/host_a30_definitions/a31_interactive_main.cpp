@@ -2415,7 +2415,14 @@ static int Run_Session(int argc, char **argv)
 			}
 			combat_mode->Activate();
 			if (skirmish_smoke || remote_smoke) combat_mode->Suspend();
-			StringClass map_name(level_mix, true);
+			// Match the Vita start path. A saved start keeps the slot name
+			// in cGameData while the loaded world owns the mission identity.
+			const char *checkpoint = pilot_save ? pilot_save : run_rooftop && rooftop_archive ? "save\\m02route.sav" :
+				m13_save_replay ? "save\\savegame05.sav" :
+				m01_save_replay ? "save\\savegame04.sav" : nullptr;
+			const char *load_source = campaign_resume && cycle == 2U ? resume_path :
+				checkpoint ? checkpoint : level_mix;
+			StringClass map_name(load_source, true);
 			The_Game()->Set_Map_Name(map_name);
 			if (skirmish_smoke) The_Game()->Set_Map_Cycle(0, map_name);
 			if (rotate) The_Game()->Set_Map_Cycle(1, StringClass(round_map));
@@ -2590,9 +2597,6 @@ static int Run_Session(int argc, char **argv)
 			if (level_ldd != NULL) {
 				factory_list.Return_File(level_ldd);
 			}
-			const char *checkpoint = pilot_save ? pilot_save : run_rooftop && rooftop_archive ? "save\\m02route.sav" :
-				m13_save_replay ? "save\\savegame05.sav" :
-				m01_save_replay ? "save\\savegame04.sav" : nullptr;
 			if (checkpoint) {
 				FileClass *file = root_factory.Get_File(checkpoint);
 				const bool present = file && file->Is_Available() && file->Size() > 0;
@@ -2614,8 +2618,7 @@ static int Run_Session(int argc, char **argv)
 			NetworkObjectMgrClass::Set_Is_Level_Loading(true);
 			Stage("combat_load");
 			if (campaign_resume && cycle == 2U) g_damaged_save.Begin(resume_path);
-			CombatManager::Load_Level_Threaded(campaign_resume && cycle == 2U ? resume_path :
-				checkpoint ? checkpoint : level_mix, false);
+			CombatManager::Load_Level_Threaded(load_source, false);
 			while (!CombatManager::Is_Load_Level_Complete()) {
 				if (remote_smoke) { cNetwork::Update(); usleep(1000); }
 			}

@@ -166,6 +166,25 @@ bool Renegade_Get_User_Free_Space(uint64_t &bytes)
 	return true;
 }
 
+int Renegade_Manual_Save_Slot_Number(const char *name, bool include_companions)
+{
+	if (!name || strncasecmp(name, "savegame", 8)) return 0;
+	const char *digits = name + 8;
+	const char *tail = digits;
+	int number = 0;
+	while (*tail >= '0' && *tail <= '9') {
+		const int digit = *tail++ - '0';
+		if (number > (INT_MAX - digit) / 10) return 0;
+		number = number * 10 + digit;
+	}
+	// The original formatter pads to at least two digits, never more.
+	if (tail - digits < 2 || (tail - digits > 2 && *digits == '0')) return 0;
+	if (!strcasecmp(tail, ".sav")) return number;
+	if (include_companions && (!strcasecmp(tail, ".sav.previous") ||
+		!strcasecmp(tail, ".sav.pending"))) return number;
+	return 0;
+}
+
 int Renegade_First_Free_Manual_Save_Slot()
 {
 	// An unreadable save still occupies its name. Reserve interrupted writes
@@ -185,18 +204,8 @@ int Renegade_First_Free_Manual_Save_Slot()
 			if (closedir(directory) != 0 || !complete) return 0;
 			break;
 		}
-		const char *name = entry->d_name;
-		if (strncasecmp(name, "savegame", 8)) continue;
-		char *tail;
-		errno = 0;
-		const long number = strtol(name + 8, &tail, 10);
-		if (errno || number <= 0 || number > INT_MAX ||
-			(strcasecmp(tail, ".sav") && strcasecmp(tail, ".sav.previous") &&
-			 strcasecmp(tail, ".sav.pending"))) continue;
-		char canonical[32];
-		const int length = snprintf(canonical, sizeof(canonical), "savegame%.2ld", number);
-		if (length == tail - name && !strncasecmp(name, canonical, length))
-			occupied.push_back(static_cast<int>(number));
+		const int number = Renegade_Manual_Save_Slot_Number(entry->d_name, true);
+		if (number) occupied.push_back(number);
 	}
 	std::sort(occupied.begin(), occupied.end());
 	int slot = 1;

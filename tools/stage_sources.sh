@@ -2821,6 +2821,12 @@ test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"94b394d1eba32878c2cf7160461ecb117ea716acb168a1e39ebc37ba8ed08850"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-single-load-request.patch"
+test "$(sha256sum "$rv_stage/commando/scorescreen.cpp" | cut -d' ' -f1)" = \
+	"7ed41f8c87c01cc8a1c3c938bce696678e8a102a85148a1e8439473bd2ac9d08"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"0a8d0469383c836bb3d13b9be262f0f1cd0bc01f1f7f3cd83b28ccbf8670f764"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-loaded-score-and-save-selection.patch"
 test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = \
 	"b28e88a05384b1c42efd7905c3405cdccbb8a9f69c7d85c52af307cbb8393933"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

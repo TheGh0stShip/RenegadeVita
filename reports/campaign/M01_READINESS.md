@@ -1,5 +1,9 @@
 # M01 readiness
 
+## Dev458 fresh profiles · December 28, 2026
+
+The four fresh host profiles reached M02. None completed it. See the [test conditions](../DEV458_SAVE_IDENTITY.md).
+
 ## Dev457 fresh profiles · December 28, 2026
 
 Each [fresh host campaign](../DEV457_RESTART.md) reached M02. M13 earned rank 4

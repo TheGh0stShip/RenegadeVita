@@ -12,6 +12,110 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MissionCompletionContractTests(unittest.TestCase):
+    def test_load_selection_requires_a_live_focused_row(self) -> None:
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        start = runtime.index("struct LoadMenuTrace {")
+        trace = runtime[start:runtime.index("\n};", start) + 3]
+        files = (ROOT / "port/filesystem/renegade_find_files.cpp").read_text()
+        start = files.index("int Renegade_Manual_Save_Slot_Number(")
+        parser = files[start:files.index("\n}", start) + 2].replace(
+            "bool include_companions)", "bool include_companions = false)")
+        for pause in ("true", "false"):
+            self.assertIn(f"load_trace.Sample({pause});", runtime)
+        harness = textwrap.dedent(r"""
+            #include <cassert>
+            #include <climits>
+            #include <cstdio>
+            #include <cstring>
+            #include <strings.h>
+            enum { IDD_MENU_LOAD_SP_GAME=145, IDC_LOAD_GAME_LIST_CTRL=11035 };
+            struct StringClass {
+                const char *s;
+                const char *Peek_Buffer() const {return s;}
+                int Get_Length() const {return strlen(s);}
+            } file{"savegame02.sav"};
+            void *Renegade_Ui_Pointer_From_Token(int id) {return id == 1 ? &file : nullptr;}
+            struct ListCtrlClass {
+                int rows=2, row=0, columns=3, token=1;
+                int Get_Entry_Count() {return rows;}
+                int Get_Curr_Sel() {return row;}
+                int Get_Column_Count() {return columns;}
+                int Get_Entry_Data(int i, int col) {
+                    assert(i >= 0 && i < rows && i == row && col == 2 && col < columns);
+                    return token;
+                }
+            } list;
+            struct DialogControlClass {
+                bool enabled=true, visible=true;
+                ListCtrlClass *As_ListCtrlClass() {return &list;}
+                bool Is_Enabled() {return enabled;}
+                bool Is_Visible() {return visible;}
+            } control, stale;
+            struct DialogBaseClass {
+                int id=145;
+                int Get_Dlg_ID() {return id;}
+                DialogControlClass *Get_Dlg_Item(int item) {
+                    assert(id == 145 && item == 11035);
+                    return &control;
+                }
+            } menu;
+            struct DialogMgrClass {
+                inline static DialogBaseClass *active;
+                inline static DialogControlClass *focus;
+                inline static DialogControlClass *capture;
+                static DialogBaseClass *Get_Active_Dialog() {return active;}
+                static DialogControlClass *Get_Focus() {return focus;}
+                static DialogControlClass *Get_Capture() {return capture;}
+            };
+            int writes;
+            char line[180];
+            template<class... Args> void A30_Vita_Log(const char *fmt, Args... args) {
+                ++writes;
+                snprintf(line, sizeof(line), fmt, args...);
+                assert(!strstr(line, ".sav"));
+            }
+        """) + parser + "\n" + trace + textwrap.dedent(r"""
+            int main() {
+                LoadMenuTrace t;
+                auto sample = [&] {t.Sample(true);};
+                sample(); assert(!writes);
+                DialogMgrClass::active = &menu;
+                DialogMgrClass::focus = &stale;
+                sample(); assert(strstr(line, "ready=0 rows=2 row=0 slot=2"));
+                DialogMgrClass::focus = &control;
+                sample(); sample(); assert(writes == 2 && strstr(line, "ready=1"));
+                list.row=1; file.s="SAVEGAME03.SAV"; sample();
+                assert(writes == 3 && strstr(line, "pause=1 active=1 ready=1 rows=2 row=1 slot=3"));
+                DialogMgrClass::capture = &stale; sample();
+                assert(writes == 4 && strstr(line, "ready=0 rows=2 row=1 slot=3"));
+                DialogMgrClass::capture = nullptr; sample();
+                assert(writes == 5 && strstr(line, "ready=1 rows=2 row=1 slot=3"));
+                file.s="private.sav"; sample(); assert(strstr(line, "slot=0"));
+                file.s=""; sample(); assert(strstr(line, "ready=0"));
+                file.s="savegame02.sav"; sample(); assert(strstr(line, "ready=1"));
+                control.visible=false; sample(); assert(strstr(line, "ready=0"));
+                control.visible=true; sample(); control.enabled=false; sample();
+                assert(strstr(line, "ready=0"));
+                control.enabled=true; sample(); list.token=0; sample();
+                assert(strstr(line, "ready=0") && strstr(line, "slot=0"));
+                list.token=1; list.columns=2; sample(); assert(strstr(line, "ready=0"));
+                list.columns=3; list.rows=1; sample(); assert(strstr(line, "ready=0"));
+                list.row=-1; sample(); assert(strstr(line, "ready=0"));
+                menu.id=196; sample(); assert(strstr(line, "active=0 ready=0"));
+                menu.id=145; list.row=0; t.Sample(false);
+                assert(strstr(line, "pause=0 active=1 ready=1"));
+                for (int i=0; i<64; ++i) {control.enabled=!control.enabled; sample();}
+                assert(writes == 32 && strstr(line, "active=0 ready=0") && strstr(line, "capped=1"));
+            }
+        """)
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "load_trace"
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror",
+                            "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-no-pie",
+                            "-x", "c++", "-", "-o", str(binary)], input=harness, text=True,
+                           check=True, timeout=30)
+            subprocess.run([str(binary)], check=True, timeout=5)
+
     def test_terminal_focus_is_local_ready_and_bounded(self) -> None:
         runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
         start = runtime.index("struct TerminalMenuTrace {")

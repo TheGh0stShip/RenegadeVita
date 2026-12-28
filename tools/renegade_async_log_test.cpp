@@ -319,6 +319,7 @@ void Test_Player_Reload_Records_After_Cap()
 		"A4 death: original popup active dialogs=1 id=196; entering WWUI pump\n",
 		"A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner\n",
 		"A4 terminal menu: v=1 id=197 focus=1226 ready=1\n",
+		"A4 load row: v=1 pause=1 active=1 ready=1 rows=5 row=1 slot=3\n",
 		"A4 load: suppressed duplicate list activation pause=1\n",
 		"A4 pause: original death dialog left; resumed=1 exit=0\n",
 		"A4 campaign-restart: original reload begin map=M08.mix frame=1000\n",

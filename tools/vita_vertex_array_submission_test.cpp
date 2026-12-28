@@ -42,6 +42,33 @@ static const char *g_fixture_name = "(none)";
 
 #define RENEGADE_FRAME_PROFILE(name)
 #define RENEGADE_VITA_M00_DEMO 0
+#define RENEGADE_VITA_DEVELOPMENT_CHECKPOINT 1
+#define RENEGADE_VITA_FRAME_PROFILE 1
+
+static constexpr unsigned RENEGADE_KERNEL_BATCH_COLOR = 0x80;
+static bool g_batch_color = false;
+static unsigned g_skipped = 0;
+static bool Renegade_Kernel_Enabled(unsigned bit)
+{
+	CHECK(bit == RENEGADE_KERNEL_BATCH_COLOR);
+	return g_batch_color;
+}
+
+// Manual state / gather timers must pair even when a fallback batch splits.
+static bool g_renegade_frame_profile_active = true;
+static uint64_t g_timer = 0, g_next_timer = 0;
+static uint64_t g_mixed_vertices = 0, g_mixed_evaluations = 0, g_mixed_hits = 0;
+static struct { uint64_t material_color_evaluations, material_color_cache_hits; } g_statistics;
+static uint64_t Renegade_Frame_Profile_Begin(const char *)
+{
+	CHECK(g_renegade_frame_profile_active && !g_timer);
+	return g_timer = ++g_next_timer;
+}
+static void Renegade_Frame_Profile_End(uint64_t token)
+{
+	CHECK(g_timer && token == g_timer);
+	g_timer = 0;
+}
 
 // ---------------------------------------------------------------------------
 // Mock WW3D / DX8 surface used by the production text.
@@ -261,8 +288,10 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 	VertexMaterialClass *material, const unsigned *color1, const unsigned *color2,
 	unsigned vertex_index, const Vector3 *normals, const Matrix3D &world_transform,
 	const RenderInfoClass &render_info, MaterialLightDirections &directions,
-	bool discarded_skin_rgb, bool = false)
+	bool discarded_skin_rgb, bool skip_vertex_cache = false)
 {
+	++g_statistics.material_color_evaluations;
+	if (skip_vertex_cache) ++g_skipped;
 	CHECK(world_transform.offset == kWorldOffset && render_info.id == kRenderInfoId);
 	CHECK(normals == g_fixture->normals.data());
 	CHECK(vertex_index < static_cast<unsigned>(g_fixture->vertex_count));
@@ -353,6 +382,7 @@ struct Recording {
 	std::vector<Event> events;
 	unsigned immediate_draws = 0U;
 	unsigned array_draws = 0U;
+	unsigned skipped = 0U;
 	std::set<std::tuple<int, unsigned, unsigned, bool, bool>> evaluations;
 };
 
@@ -802,6 +832,8 @@ struct Options {
 static Recording Run(const Fixture &fixture, const Options &options, bool arrays)
 {
 	Recording recording;
+	g_skipped = 0U;
+	g_mixed_vertices = g_mixed_evaluations = g_mixed_hits = 0;
 	g_recording = &recording;
 	g_fixture = &fixture;
 	Reset_Shim();
@@ -818,6 +850,9 @@ static Recording Run(const Fixture &fixture, const Options &options, bool arrays
 	MeshClass mesh = {&fixture};
 	RenderInfoClass render_info = {kRenderInfoId};
 	Run_Pass_Loop(&model, mesh, render_info, fixture);
+	CHECK(!g_timer);
+	CHECK(g_mixed_vertices == g_mixed_evaluations && g_mixed_hits == 0);
+	recording.skipped = g_skipped;
 	CHECK(g_vertex_array_batch.Vertices() == 0U && g_vertex_array_batch.Count() == 0U);
 	recording.evaluations = g_evaluations;
 	g_recording = nullptr;
@@ -1036,6 +1071,13 @@ int main()
 			const Recording reference = Run(fixture, options, false);
 			const Recording arrays = Run(fixture, options, true);
 			Compare(fixture, reference, arrays);
+			CHECK(reference.skipped == 0U);
+			g_batch_color = true;
+			const Recording trial = Run(fixture, options, true);
+			g_batch_color = false;
+			Compare(fixture, reference, trial);
+			CHECK(trial.skipped == arrays.skipped + g_mixed_vertices);
+			if (options.logged) CHECK(g_mixed_vertices != 0U);
 			if (options.logged) {
 				CHECK(arrays.array_draws != 0U);
 				// Ineligible batches (generated, transformed or projective

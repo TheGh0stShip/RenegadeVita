@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Mesh colour comparison · December 28, 2026
+
+[Dev479](DEV479_BATCH_COLORS.md) · The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Fallback drawing took about 3.5 ms per frame. Dev478 remains the player build.
+
 ## Profile deletion · December 28, 2026
 
 [Dev478](DEV478_PROFILE_DELETION.md) is the current internal player build. On the host, a failed list update left the old bindings and selection intact. The PSTV loaded a profile saved after deletion on the host. Its secondary-only forward binding worked in M02. Deletion on hardware and handheld startup remain open.

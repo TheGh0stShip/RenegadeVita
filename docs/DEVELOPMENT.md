@@ -2,6 +2,23 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Compare mesh colour work
+
+For the [M02 dam test](../reports/DEV479_BATCH_COLORS.md), use one
+checkpoint executable, save and camera. Confirm effective mask `07`
+for the normal cache or `87` for the batch-only trial. Compare the
+first four gameplay windows before taking any captures.
+
+In `A4 batches v1`, divide each time by its window's frame count.
+State includes texture and material setup. Mixed and uniform gather
+include triangle traversal and detection of the next state change.
+Remap covers submission of those arrays. Fallback includes drawing.
+These scopes and direct range, colour and draw are parts of the
+immediate pass. Never add them to the parent time. `mixed-array`
+reports cumulative vertices, evaluations and hits since the last
+renderer statistics reset. Constant colours can count as hits even
+when the vertex cache is bypassed.
+
 ## How to compare indexed draws
 
 Use the same checkpoint executable, save, camera and first four

@@ -1,5 +1,10 @@
 # M02 readiness
 
+## Dev479 · Mesh colour work
+
+[Both timed runs](../DEV479_BATCH_COLORS.md) used the same dam save and camera. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
+The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms. The camera turned after the timing interval, with the player still.
+
 ## Dev478 · Secondary-only movement
 
 [Dev478](../DEV478_PROFILE_DELETION.md) loaded the same M02 dam save as dev477 after the original host manager removed the first of two custom profiles. The surviving profile mapped forward only to the secondary slot. On PSTV one 700 ms input moved the player 2.099 game units. The player stopped and EVA selected objective 203. Hardware deletion and a full playthrough remain open.

@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev479](reports/DEV479_BATCH_COLORS.md) separated mesh setup, vertex gathering and fallback drawing. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
 - [Dev478](reports/DEV478_PROFILE_DELETION.md) keeps a profile if the game cannot update the list during deletion. The name field follows the next row or clears at Empty Slot.
 - [Dev477](reports/DEV477_CONTROL_RECOVERY.md) restores default Vita controls when a selected custom profile cannot load. Secondary bindings survive an empty primary slot. Failed manual loads keep the current controls.
 

@@ -249,6 +249,13 @@ int main(int argc, char **argv)
                 Work(i + 1);
             }
         }
+        for (unsigned i = 0; i < 10; ++i) {
+            { RENEGADE_FRAME_PROFILE("Vita Mesh State"); Work(i); }
+            { RENEGADE_FRAME_PROFILE("Vita Mixed Gather"); Work(i * 2); }
+            { RENEGADE_FRAME_PROFILE("Vita Uniform Gather"); Work(i * 3); }
+            { RENEGADE_FRAME_PROFILE("Vita Remap Draw"); Work(i * 4); }
+            { RENEGADE_FRAME_PROFILE("Vita Mesh Fallback"); Work(i * 5); }
+        }
         {
             RENEGADE_FRAME_PROFILE("Scene Cast AABox");
             Work(17);
@@ -293,6 +300,13 @@ int main(int argc, char **argv)
     assert(Field(arrays,"draw_us")==10800 && Field(arrays,"draw_calls")==1200);
     assert(Field(arrays,"indexed_us")==8400 && Field(arrays,"indexed_calls")==1200);
     assert(Field(arrays,"sequential_us")==3000 && Field(arrays,"sequential_calls")==600);
+    const auto batches = Last_Line("A4 batches v1:");
+    assert(Field(batches,"window")==Field(mesh,"window"));
+    assert(Field(batches,"state_us")==5400 && Field(batches,"state_calls")==1200);
+    assert(Field(batches,"mixed_us")==10800 && Field(batches,"mixed_calls")==1200);
+    assert(Field(batches,"uniform_us")==16200 && Field(batches,"uniform_calls")==1200);
+    assert(Field(batches,"remap_us")==21600 && Field(batches,"remap_calls")==1200);
+    assert(Field(batches,"fallback_us")==27000 && Field(batches,"fallback_calls")==1200);
     assert(Field(mesh,"submit_calls")==1200 && Field(mesh,"immediate_calls")==1200);
     assert(detail.find("Scene_Cast_AABox=17/1.0") != std::string::npos);
     assert(detail.find("Skin_Cache_Path=16/1.0") != std::string::npos);

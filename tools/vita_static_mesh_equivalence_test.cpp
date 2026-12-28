@@ -26,6 +26,7 @@
 #include "ww3d_vita_indexed_mesh_batch.h"
 #include "ww3d_vita_static_mesh_cache.h"
 #include "ww3d_vita_vertex_array_batch.h"
+#include "../port/compatibility/include/renegade_vita_kernels.h"
 
 using namespace RenegadeVitaRenderer;
 

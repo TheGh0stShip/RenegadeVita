@@ -207,7 +207,11 @@ int main() {
             unsigned i=(j%2 ? j*8192U : j)%vertices;
             VertexMaterialClass *m=j%11 ? &materials[j%2] : nullptr;
             auto reference=Evaluate_Original_Material_Vertex_Color(m,a,b,i,n,world,info,nullptr);
+            const auto &slot = g_material_color_scratch[i & 8191U];
+            unsigned char before[sizeof slot];
+            std::memcpy(before, &slot, sizeof slot);
             equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions,false,true));
+            assert(std::memcmp(before, &slot, sizeof slot) == 0);
             equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions));
             equal(reference,Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions));
             auto submitted=Evaluate_Material_Vertex_Color(true,m,a,b,i,n,world,info,directions,true);

@@ -10,6 +10,8 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+[Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Both missed 30 FPS in every measured frame.
+
 [Dev478](../reports/DEV478_PROFILE_DELETION.md) is the current internal alpha. A failed deletion preserved the profile in the original host dialog. PSTV loaded the surviving profile and moved in M02 with only a secondary forward binding. The Delete dialog itself still needs hardware checks.
 
 [Dev477](../reports/DEV477_CONTROL_RECOVERY.md) restored default controls on PSTV when the selected profile was missing. The player moved and stopped in M02 and Quit preserved the profile list. The [Controls guide](CONTROLS.md#saved-controls) explains how to recover the bindings.

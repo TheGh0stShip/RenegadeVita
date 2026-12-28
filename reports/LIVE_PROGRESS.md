@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev479 · December 28, 2026
+
+[████] 4/4 mesh colour checks complete.
+
+[Dev479](DEV479_BATCH_COLORS.md) passed the host, ARM package, Vita3K
+install and paired PSTV checks. The default averaged 23.87 FPS and the
+trial 23.69 FPS. All 960 frames missed the 30 FPS budget. Keep the
+default and address repeated normal transforms in the fallback path.
+The PSTV is idle on dev478. Handheld and beta remain open.
+
 ## Dev478 · December 28, 2026
 
 [████] 4/4 profile deletion checks complete.

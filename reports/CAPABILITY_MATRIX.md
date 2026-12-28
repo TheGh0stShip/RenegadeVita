@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev479](DEV479_BATCH_COLORS.md) · The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms. | Test camera normal and reflection transforms. Check moving views and handheld frame times. |
 | [Dev478](DEV478_PROFILE_DELETION.md) · A refused delete preserved the row and bindings on the host. PSTV loaded the survivor and moved using its secondary binding. | Check Delete and its warning on both devices. Repeat the startup test on handheld. |
 | [Dev477](DEV477_CONTROL_RECOVERY.md) · PSTV fell back to the default controls, moved in M02 and stopped on release with the selected file missing. | Check the manual warning and failed writes on hardware. Repeat missing-profile startup on handheld. |
 | [Dev476](DEV476_INDEXED_RENDER.md) · At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |

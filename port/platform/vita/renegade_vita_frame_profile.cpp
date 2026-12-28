@@ -46,12 +46,13 @@ constexpr uint32_t kTokenSampled = 0x10000U;
 // two mesh window fields stable for existing frame-budget reports.
 enum DrawScope : unsigned char {
 	Ordinary, Submit, Immediate, DirectRange, DirectColors, DirectDraw,
-	Indexed, Sequential, DrawScopeCount
+	Indexed, Sequential, MeshState, MixedGather, UniformGather, RemapDraw, MeshFallback, DrawScopeCount
 };
 constexpr const char *kDrawNames[] = {
 	"", "Vita Render Submit Mesh", "Vita Render Immediate Mesh Pass",
 	"Vita Direct Range", "Vita Direct Colors", "Vita Direct Draw",
-	"Vita Render Indexed Triangles", "Vita Sequential Batch"
+	"Vita Render Indexed Triangles", "Vita Sequential Batch",
+	"Vita Mesh State", "Vita Mixed Gather", "Vita Uniform Gather", "Vita Remap Draw", "Vita Mesh Fallback"
 };
 static_assert(sizeof(kDrawNames) / sizeof(*kDrawNames) == DrawScopeCount, "missing draw name");
 #endif
@@ -704,6 +705,12 @@ void Report_Window()
 			"draw_us=%llu draw_calls=%u indexed_us=%llu indexed_calls=%u sequential_us=%llu sequential_calls=%u\n",
 			g_total_windows, us[DirectRange], calls[DirectRange], us[DirectColors], calls[DirectColors],
 			us[DirectDraw], calls[DirectDraw], us[Indexed], calls[Indexed], us[Sequential], calls[Sequential]);
+	if (calls[MeshState])
+		A30_Vita_Log("A4 batches v1: window=%u state_us=%llu state_calls=%u mixed_us=%llu mixed_calls=%u "
+			"uniform_us=%llu uniform_calls=%u remap_us=%llu remap_calls=%u fallback_us=%llu fallback_calls=%u\n",
+			g_total_windows, us[MeshState], calls[MeshState], us[MixedGather], calls[MixedGather],
+			us[UniformGather], calls[UniformGather], us[RemapDraw], calls[RemapDraw],
+			us[MeshFallback], calls[MeshFallback]);
 #endif
 
 	Clear_Profile_Window();

@@ -1,4 +1,115 @@
 {
+  "dev479_batch_colors_20261228": {
+    "status": "Checkpoint only. Keep the normal cache. PSTV restored to dev478. Handheld untested.",
+    "host": {
+      "focused": 415,
+      "renderer_probes": 26,
+      "pure": 1431,
+      "pure_modules": 190,
+      "canonical_suites": [
+        592,
+        5,
+        32,
+        1,
+        1
+      ],
+      "reused_integrated_log": "dev318",
+      "material_comparisons": 192000
+    },
+    "build": {
+      "label": "A3.5-dev479",
+      "vpk": "228d72ea57df78cfcb7138d71193e1f212ebed5abe1165d62ffd1fddec3b2d3e",
+      "self": "9d2f1ed2d12ae3de199f6efd8d1dd4e714d49b1d08a10bbc2f6a057ab3481012",
+      "elf": "f67a4fd8fbc4402933e209eca5a10100ebdc2cb4bcf5e0cee199c085531ce70a",
+      "vpk_bytes": 6902804,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 849,
+      "map_sha256": "6a174a27d939df0e0f8dfe41282554fbfb37134dd4b1a4a9d56fe71c6443e43c",
+      "symbols_sha256": "d4dc25de65513d32727617c980df6bdf5f3021cc224857d5ddfade7ade1760e4",
+      "inventory_sha256": "3d24e6b3ed45c347e8b21191b0cf8195a58f9bff995fb1f499ce0ab53446ecbb",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": true
+    },
+    "pstv": {
+      "frames_per_mask": 480,
+      "default": "07",
+      "runs": [
+        {
+          "mask": "07",
+          "fps": 23.867,
+          "frame_us_median_p95_p99_max": [
+            41916,
+            45580,
+            49272,
+            53715
+          ],
+          "late_30fps": 480,
+          "mesh_immediate_us": 7716.25,
+          "batch_us_state_mixed_uniform_remap_fallback": [
+            1044.177,
+            569.973,
+            13.773,
+            353.904,
+            3498.127
+          ],
+          "mixed_vertices_evaluations_hits": [
+            231840,
+            76320,
+            14400
+          ],
+          "heap_max_sample": 131637792,
+          "vitagl_min_free": 147598912,
+          "capture_frames": [
+            558,
+            719
+          ],
+          "session_sha256": "639e4f2b26e53361dcb05add210d47b5ca2b4fb590e537d72f3b2ea5b02b478b",
+          "receipt_sha256": "dfe0d78cf2de535161e90689ea50be8d9b427f142926dc31b54c20b02b75eefe"
+        },
+        {
+          "mask": "87",
+          "fps": 23.693,
+          "frame_us_median_p95_p99_max": [
+            41981.5,
+            46396,
+            48520,
+            55520
+          ],
+          "late_30fps": 480,
+          "mesh_immediate_us": 7847.62,
+          "batch_us_state_mixed_uniform_remap_fallback": [
+            1066.881,
+            556.544,
+            13.721,
+            355.773,
+            3531.123
+          ],
+          "mixed_vertices_evaluations_hits": [
+            231927,
+            90807,
+            0
+          ],
+          "heap_max_sample": 131572624,
+          "vitagl_min_free": 147598912,
+          "capture_frames": [
+            541,
+            710
+          ],
+          "session_sha256": "04d2bb2e7e43c5812fd2e247d76e49a3170b7d96aefc531dde6f66f155773f8e",
+          "receipt_sha256": "81aa465d85efa3daf22996adebe261fae85d7a5c591e596bdd444850b40bb1af"
+        }
+      ],
+      "original_view": {
+        "changed": 128134,
+        "total": 522240,
+        "mean_abs_channel_error": 1.7747
+      },
+      "restored_player": "dev478"
+    },
+    "next": "Reuse normal transform preparation across vertices of a pass. Check moving camera and handheld."
+  },
   "dev478_profile_deletion_20261228": {
     "status": "Internal player build. Delete exercised on host. Surviving custom profile and secondary-only movement verified in M02 on PSTV.",
     "host": {

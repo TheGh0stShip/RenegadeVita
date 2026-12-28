@@ -20,9 +20,13 @@ using RenegadeVitaRenderer::INDEXED_VERTEX_RECORD_CHUNK;
 using RenegadeVitaRenderer::Decode_Indexed_Record_Color;
 using RenegadeVitaRenderer::Sequential_Indexed_Corners;
 using RenegadeVitaRenderer::Pack_Sequential_Records;
-enum { RENEGADE_KERNEL_SEQUENTIAL=0x40, D3DTTFF_DISABLE=0 };
+enum { RENEGADE_KERNEL_SEQUENTIAL=0x40, RENEGADE_KERNEL_BATCH_COLOR=0x80, D3DTTFF_DISABLE=0 };
 static bool use_sequence=false;
-static bool Renegade_Kernel_Enabled(unsigned flag) { assert(flag==0x40); return use_sequence; }
+static bool Renegade_Kernel_Enabled(unsigned flag) {
+    if (flag == RENEGADE_KERNEL_BATCH_COLOR) return false;
+    assert(flag == RENEGADE_KERNEL_SEQUENTIAL);
+    return use_sequence;
+}
 static const uint16_t *original_indices=nullptr;
 static unsigned observed_identity;
 static void Note_Indexed_Passthrough_Texture(unsigned, unsigned, const char*) {}

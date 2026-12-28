@@ -2,8 +2,8 @@
 
 ## M02 frame time · December 28, 2026
 
-[Dev476](DEV476_INDEXED_RENDER.md) used one stationary camera on PSTV. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
-Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
+[Dev479](DEV479_BATCH_COLORS.md) measured 17,280 fallback draws in 480 frames. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
+Check the reflection mapper, moving views and handheld frame pacing. No timed frame met the 30 FPS budget.
 
 ## Control profiles · December 28, 2026
 

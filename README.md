@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Keep the player default. |
 | [Dev478 · internal](reports/DEV478_PROFILE_DELETION.md) | The host preserved both profiles when Delete failed. PSTV loaded the surviving profile and moved in M02 using a secondary binding. |
 | [Dev477 · internal](reports/DEV477_CONTROL_RECOVERY.md) | With a missing custom profile, the player could still move and stop in M02 on PSTV. Quit preserved the profile list. |
 | [Dev476 · comparison](reports/DEV476_INDEXED_RENDER.md) | At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. |

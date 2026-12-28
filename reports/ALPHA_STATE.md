@@ -2,6 +2,8 @@
 
 ## December 28, 2026
 
+[Dev479](DEV479_BATCH_COLORS.md) is a diagnostic build. The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS. Keep the player default.
+
 [Dev478](DEV478_PROFILE_DELETION.md) is the current internal player build. PSTV loaded the surviving custom profile and moved in M02 with a secondary-only forward binding.
 [Dev477](DEV477_CONTROL_RECOVERY.md) recovered from a missing custom profile and retained the list after Quit.
 [Dev475](DEV475_CONTROL_PROFILES.md) kept selection after deleting an earlier profile on the host.

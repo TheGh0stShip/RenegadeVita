@@ -1,5 +1,11 @@
 # Performance hypothesis ledger
 
+## Mixed mesh colours · December 28, 2026
+
+[Dev479](DEV479_BATCH_COLORS.md) · The normal cache averaged 23.87 FPS at the M02 dam on PSTV. Bypassing it for mixed batches averaged 23.69 FPS.
+The normal cache stays on. Mixed vertex gathering took 0.570 ms per frame and fallback drawing took 3.498 ms.
+Check repeated world and view normal preparation in the fallback path.
+
 ## Sequential indexed triangles · December 28, 2026
 
 [Dev476](DEV476_INDEXED_RENDER.md) compared the original general indexing path with

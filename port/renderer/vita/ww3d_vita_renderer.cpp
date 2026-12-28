@@ -422,6 +422,9 @@ bool g_vertex_array_enabled = false;
 bool g_logged_first_vertex_array_batch = false;
 uint64_t g_vertex_array_batches = 0, g_vertex_array_corners = 0;
 uint64_t g_vertex_array_vertices = 0;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+uint64_t g_mixed_vertices = 0, g_mixed_evaluations = 0, g_mixed_hits = 0;
+#endif
 #if !RENEGADE_VITA_M00_DEMO
 enum { MESH_BOUNDARY_TIMING_SAMPLE_STRIDE = 16U };
 struct MeshBoundaryTiming {
@@ -2500,7 +2503,7 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 	VertexMaterialClass *material, const unsigned *color1, const unsigned *color2,
 	unsigned vertex_index, const Vector3 *normals, const Matrix3D &world_transform,
 	const RenderInfoClass &render_info, const MaterialLightDirections &light_directions,
-	bool discarded_skin_rgb = false, bool unique_in_pass = false)
+	bool discarded_skin_rgb = false, bool skip_vertex_cache = false)
 {
 	const PreparedMaterialColor *prepared =
 		cache_material_colors && light_directions.has_world_normals ?
@@ -2523,7 +2526,7 @@ MaterialVertexColor Evaluate_Material_Vertex_Color(bool cache_material_colors,
 			light_directions);
 	}
 	MaterialVertexColor vertex_color;
-	CachedMaterialVertexColor *cached_color = cache_material_colors && !unique_in_pass ?
+	CachedMaterialVertexColor *cached_color = cache_material_colors && !skip_vertex_cache ?
 		&g_material_color_scratch[vertex_index & 8191U] : NULL;
 	if (cached_color != NULL &&
 		cached_color->generation == g_material_color_generation &&
@@ -3180,6 +3183,13 @@ void Log_Vertex_Array_Statistics()
 		static_cast<unsigned long long>(g_vertex_array_corners),
 		static_cast<unsigned long long>(g_vertex_array_vertices),
 		g_vertex_array_batch.Bytes());
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	Vita_Append_A22_Runtime_Breadcrumb("mixed-array",
+		"frame=%u vertices=%llu evaluations=%llu hits=%llu",
+		Shown_Frame(), static_cast<unsigned long long>(g_mixed_vertices),
+		static_cast<unsigned long long>(g_mixed_evaluations),
+		static_cast<unsigned long long>(g_mixed_hits));
+#endif
 }
 
 // Build default from CMake; a user config file containing exactly
@@ -6518,13 +6528,14 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 		// The colour emit_vertex would submit for this vertex. Array batches open
 		// only after its first-occurrence breadcrumbs fired, so its pass-through
 		// argument reduces to the batch's.
-		auto array_color = [&](unsigned vertex_index, float *color) {
+		const bool batch_colors = Renegade_Kernel_Enabled(RENEGADE_KERNEL_BATCH_COLOR);
+		auto array_color = [&](unsigned vertex_index, float *color, bool skip_vertex_cache) {
 			VertexMaterialClass *material = single_material ? pass_material :
 				material_for(static_cast<int>(vertex_index), pass);
 			const MaterialVertexColor vertex_color = Evaluate_Material_Vertex_Color(
 				cache_material_colors, material, color1, color2, vertex_index,
 				normals, original_world_transform, render_info, light_directions,
-				batch_skin_color_passthrough, uniform_pass);
+				batch_skin_color_passthrough, skip_vertex_cache);
 			const Vector3 final_color = batch_skin_color_passthrough ?
 				Vector3(1.0f, 1.0f, 1.0f) : vertex_color.final_color;
 			color[0] = Clamp01(final_color.X);
@@ -6559,13 +6570,32 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 					uv[1] = detail_uvs[vertex_index].Y;
 				}
 			}
-			array_color(vertex_index, g_vertex_array_batch.Color(slot));
+			// Append already coalesced every repeated corner in this draw.
+			// The pass cache can only help across batches. The optional path
+			// recomputes there, still using the source vertex's own material.
+			array_color(vertex_index, g_vertex_array_batch.Color(slot), uniform_pass || batch_colors);
 			float *position = g_vertex_array_batch.Position(slot);
 			position[0] = vertices[vertex_index].X;
 			position[1] = vertices[vertex_index].Y;
 			position[2] = vertices[vertex_index].Z;
 		};
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+		// One clock pair per batch, never per vertex. Count material work
+		// between admission and flush even if a later index is invalid.
+		uint64_t gather_token = 0, evaluations_at_open = 0, hits_at_open = 0;
+		bool mixed_at_open = false;
+#endif
 		auto end_batch = [&]() {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+			if (array_batch && gather_token) {
+				Renegade_Frame_Profile_End(gather_token);
+				if (mixed_at_open) {
+					g_mixed_vertices += g_vertex_array_batch.Vertices();
+					g_mixed_evaluations += g_statistics.material_color_evaluations - evaluations_at_open;
+					g_mixed_hits += g_statistics.material_color_cache_hits - hits_at_open;
+				}
+			}
+#endif
 #if !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_DETAILED_TIMING)
 			const bool sample_draw_end =
 				(g_draw_end_timing_sequence++ % MESH_BOUNDARY_TIMING_SAMPLE_STRIDE) == 0U;
@@ -6573,6 +6603,9 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				sceKernelGetProcessTimeWide() : 0U;
 #endif
 			if (array_batch) {
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+				RENEGADE_FRAME_PROFILE("Vita Remap Draw");
+#endif
 				Draw_Vertex_Array_Batch(g_vertex_array_batch, bound_textures[0] != NULL,
 					current_detail_stage, mesh.Get_Name(), is_skin);
 			} else if (indexed_batch && g_indexed_mesh_batch.Count() != 0U) {
@@ -6585,6 +6618,10 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				g_mesh_unique_vertices += g_indexed_mesh_batch.Vertices();
 				++g_mesh_indexed_batches;
 			} else glEnd();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+			if (!array_batch && gather_token) Renegade_Frame_Profile_End(gather_token);
+			gather_token = 0;
+#endif
 #if !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_DETAILED_TIMING)
 			++g_mesh_boundary_timing.draw_end_count;
 			if (sample_draw_end) {
@@ -6623,6 +6660,10 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 					detail_stage != current_detail_stage ||
 					triangle_shader_bits != current_shader_bits || !primitive_open) {
 					if (primitive_open) end_batch();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+					const uint64_t state_token = g_renegade_frame_profile_active ?
+						Renegade_Frame_Profile_Begin("Vita Mesh State") : 0U;
+#endif
 					bound_textures[0] = triangle_textures[0];
 					bound_textures[1] = triangle_textures[1];
 					current_material = triangle_material;
@@ -6711,6 +6752,9 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 								original_world_transform, original_view_transform, coordinate_rows[stage]);
 						}
 					}
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+					if (state_token) Renegade_Frame_Profile_End(state_token);
+#endif
 					if (array_batch && uniform_pass && model_triangle_order &&
 						!position_coordinates[0] && !position_coordinates[1] &&
 						Mesh_Indices_In_Range(triangles, triangle_count, vertex_count)) {
@@ -6729,7 +6773,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 #endif
 							for (int vertex = colored ? vertex_count : 0; vertex < vertex_count; ++vertex) {
 								array_color(static_cast<unsigned>(vertex),
-									g_vertex_array_batch.Color(static_cast<uint32_t>(vertex)));
+									g_vertex_array_batch.Color(static_cast<uint32_t>(vertex)), true);
 							}
 						}
 						const Vector2 *detail_uvs =
@@ -6747,6 +6791,16 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 							current_detail_stage, mesh.Get_Name(), is_skin);
 						break;
 					}
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+					mixed_at_open = array_batch && !uniform_pass;
+					gather_token = g_renegade_frame_profile_active ? Renegade_Frame_Profile_Begin(
+						!array_batch ? "Vita Mesh Fallback" :
+						mixed_at_open ? "Vita Mixed Gather" : "Vita Uniform Gather") : 0U;
+					if (mixed_at_open && gather_token) {
+						evaluations_at_open = g_statistics.material_color_evaluations;
+						hits_at_open = g_statistics.material_color_cache_hits;
+					}
+#endif
 					if (indexed_batch && !array_batch) g_indexed_mesh_batch.Reset();
 					if (!array_batch) Begin_Texture_Coordinate_Primitive(current_texture_coordinates);
 					primitive_open = true;
@@ -6764,6 +6818,10 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 			}
 			if (indexed_batch && g_indexed_mesh_batch.Full()) {
 				end_batch();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(RENEGADE_VITA_FRAME_PROFILE)
+				gather_token = g_renegade_frame_profile_active ?
+					Renegade_Frame_Profile_Begin("Vita Mesh Fallback") : 0U;
+#endif
 				g_indexed_mesh_batch.Reset();
 				Begin_Texture_Coordinate_Primitive(current_texture_coordinates);
 			}
@@ -7496,6 +7554,9 @@ void Reset_Statistics()
 	g_logged_first_original_shader_state_skip = false;
 	g_logged_first_viewport_state_skip = false;
 	g_mesh_expanded_corners = g_mesh_unique_vertices = g_mesh_indexed_batches = 0;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_mixed_vertices = g_mixed_evaluations = g_mixed_hits = 0;
+#endif
 	g_material_skin_rgb_skips = 0U;
 	g_skin_constant_vertices = g_skin_argb_vertices = 0U;
 #if !RENEGADE_VITA_M00_DEMO

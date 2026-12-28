@@ -10,9 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev475](../reports/DEV475_CONTROL_PROFILES.md) is the current internal alpha. The Controls menu keeps the selected profile when you delete one above it. PSTV loaded M02, returned to the menu and quit without rewriting unchanged settings. Deletion has been tested on the host.
+[Dev477](../reports/DEV477_CONTROL_RECOVERY.md) is the current internal alpha. When the selected profile was missing, PSTV started with default controls. The player moved and stopped in M02 and Quit preserved the profile list. The [Controls guide](CONTROLS.md#saved-controls) explains how to recover the bindings.
 
-[Dev476](../reports/DEV476_INDEXED_RENDER.md) compared two ways to draw triangles on PSTV. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. The dev475 player build was restored.
+[Dev476](../reports/DEV476_INDEXED_RENDER.md) compared two ways to draw triangles on PSTV. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
 
 [Dev473](../reports/DEV473_SAVE_ORDER.md) protects a manual overwrite when a slow quicksave finishes while Save Game is open.
 

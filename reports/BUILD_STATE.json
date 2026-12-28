@@ -1,4 +1,82 @@
 {
+  "dev477_control_recovery_20261228": {
+    "status": "Internal player build. Missing selected profile recovered in M02 on PSTV.",
+    "host": {
+      "focused": 415,
+      "pure": 1431,
+      "pure_modules": 190,
+      "dialog_cycles": 2,
+      "asan_ubsan_dialog_cycles": 2,
+      "leak_detection": false,
+      "canonical_suites": [
+        592,
+        5,
+        32,
+        1,
+        1
+      ],
+      "integrated_log_reused": "dev318",
+      "prior_focused_interruption": 143
+    },
+    "build": {
+      "label": "A3.5-dev477",
+      "vpk": "5d4f5f6dba670da6815f88f548f883e4f0ef58b48bf37dc51756b6579710c34d",
+      "self": "4b505b48bd5c6637c844cf360f23eccb2e2b14ca771322dbcdeed89b8b9df454",
+      "elf": "a35ffee268c392bdf78aed362bfe5b4aa199b77beb7da6dbac137fd534ffb175",
+      "vpk_bytes": 6748185,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 848,
+      "map_sha256": "1041d6434e4fabf65797bf7d26b1c415da03c0368234411d679b1e480922678b",
+      "symbols_sha256": "c1fad8c761823bbca9d42a53ad11ee2819b1a887102a3353f5ab3af08efe014f",
+      "inventory_sha256": "e4daad5dd548f1625195ffb350917862bb8966fea1f5bb5b4abee512f1553d6a",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "receipt": "f178255a05af8140369967abab4a7e9eecb1fdc8edf4f474c20edd5dcab1617f",
+      "session": "fbbb03c179a779ae18945e5c1b7cb84a1673206af213b82ab830c73ab637cc30",
+      "profile": "5105f40d89d73a1224e1c0825df838ca3c2d3453d808c5f6e334ee09461161cd",
+      "slot_02": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "hashes": 46,
+      "first_change": 162,
+      "last_change": 178,
+      "displacement": 2.064,
+      "frames": 637,
+      "events": 59,
+      "idle": true,
+      "restored": true,
+      "fixture_phases": [
+        "test-list",
+        "startup",
+        "home",
+        "after"
+      ],
+      "input_ms": 700,
+      "fallback_lines": [
+        190,
+        2463
+      ],
+      "eva": 203,
+      "stationary_after_release_through_frame": 600,
+      "position_start": [
+        897.555,
+        905.762,
+        33.55
+      ],
+      "position_stop": [
+        899.584,
+        906.117,
+        33.687
+      ],
+      "over_33_ms_first_600": 600,
+      "released_event_count": 9
+    },
+    "handheld_tested": false,
+    "beta": false,
+    "next": "Keep the old bindings if the list cannot commit during Delete. Refresh the next row's name. Check manual recovery on both devices."
+  },
   "dev476_sequential_records_20261228": {
     "candidate": "A3.5-dev476",
     "review": "reports/DEV476_INDEXED_RENDER.md",

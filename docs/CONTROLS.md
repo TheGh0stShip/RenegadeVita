@@ -58,4 +58,16 @@ For radio commands, keep Select and the shoulder buttons held. Use D-pad Up, Dow
 
 These are source mappings. Remote chat, radio delivery and TT server compatibility still need live verification.
 
+## Saved controls
+
+[Internal dev477](../reports/DEV477_CONTROL_RECOVERY.md) keeps a secondary
+binding across a restart even when its primary slot is blank. If the selected
+custom profile cannot load at startup, the game uses the default Vita controls
+for that session. Quitting without changing profiles leaves the list alone.
+
+Choosing an unreadable profile in **Controls** keeps your current bindings.
+Dismiss **Load failed** and choose another row. After **Save failed**, your
+edits may still work in the current session. Check free space and save again
+before quitting.
+
 [Installation](INSTALLING.md) · [Report a control issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose)

@@ -1,0 +1,622 @@
+--- a/combat/input.cpp
++++ b/combat/input.cpp
+@@ -35,6 +35,7 @@
+  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+ 
+ #include "input.h"
++#include <limits>
+ #include "slist.h"
+ #include "assets.h"
+ #include "ini.h"
+@@ -1261,7 +1262,7 @@
+ /*
+ **
+ */
+-void
++bool
+ Input::Save_Configuration (const char *filename)
+ {
+ 	INIClass	input_ini;
+@@ -1310,14 +1311,24 @@
+ 	//
+ 	StringClass	config_filename;
+ 	config_filename.Format( "config\\%s", filename );
++	if (_TheWritingFileFactory == NULL || input_ini.Entry_Count ("Generic Key Mappings") == 0)
++		return false;
+ 	FileClass *ini_file = _TheWritingFileFactory->Get_File (config_filename);
+-	if (ini_file != NULL) {
+-		ini_file->Open (FileClass::WRITE);
+-		input_ini.Save (*ini_file);
+-		_TheWritingFileFactory->Return_File (ini_file);
+-	}
+-
+-	return ;
++	if (ini_file == NULL) return false;
++	bool saved = ini_file->Open (FileClass::WRITE) != 0;
++	if (saved) {
++		saved = input_ini.Save (*ini_file) > 0;
++#if defined(RENEGADE_VITA_PORT)
++		if (!saved) ini_file->Abort_Write ();
++#endif
++		ini_file->Close ();
++#if defined(RENEGADE_VITA_PORT)
++		// The rooted provider can fail while publishing the staged file.
++		saved = saved && !ini_file->Has_Write_Failed ();
++#endif
++	}
++	_TheWritingFileFactory->Return_File (ini_file);
++	return saved;
+ }
+ 
+ /*
+@@ -1463,35 +1474,63 @@
+ /*
+ **
+ */
+-void
+-Input::Load_Configuration (const char *filename)
+-{
+-	Free_Mappings ();
+-
+-	//
+-	//	Try to load the INI file
+-	//
++bool
++Input::Load_Configuration (const char *filename, bool custom)
++{
+ 	INIClass	*input_ini = NULL;
+ #if defined(RENEGADE_VITA_PORT)
+-	// Custom profiles are writable user state. Prefer that rooted provider,
+-	// then retain the original retail/MIX lookup for DEFAULT_INPUT.CFG.
+ 	StringClass user_filename;
+-	user_filename.Format("user/config/%s", filename);
++	user_filename.Format ("user/config/%s", filename);
+ 	FileClass *user_file = _TheWritingFileFactory != NULL ?
+-		_TheWritingFileFactory->Get_File(user_filename) : NULL;
++		_TheWritingFileFactory->Get_File (user_filename) : NULL;
+ 	if (user_file != NULL) {
+-		if (user_file->Is_Available()) input_ini = new INIClass(*user_file);
+-		_TheWritingFileFactory->Return_File(user_file);
+-	}
+-	if (input_ini == NULL) input_ini = Get_INI(filename);
+-#else
++		if (user_file->Open (FileClass::READ)) {
++			input_ini = new INIClass (*user_file);
++			user_file->Close ();
++		}
++		_TheWritingFileFactory->Return_File (user_file);
++	}
++	if (input_ini != NULL) {
++		const bool applied = Apply_Configuration (input_ini, custom);
++		Release_INI (input_ini);
++		if (applied) return true;
++	}
++	// Missing user profiles must not resolve to unrelated MIX entries.
++	// A damaged user override of the default can retry the retail default.
++	if (custom) return false;
++#endif
+ 	input_ini = Get_INI (filename);
+-#endif
+-	if (input_ini == NULL) {
+-		Debug_Say(("Input::Load_Configuration - Unable to load %s\n", filename));
+-		return ;
+-	}
+-
++	if (input_ini == NULL) return false;
++	const bool applied = Apply_Configuration (input_ini, false);
++	Release_INI (input_ini);
++	return applied;
++}
++
++bool
++Input::Apply_Configuration (INIClass *input_ini, bool custom)
++{
++	// An interrupted file can parse as a valid prefix. The original writer
++	// finishes with these six settings. The later Vita camera option and
++	// the accelerated-key list are optional.
++	if (custom) {
++		const char *required[] = {ENTRY_DAMAGE_INDICATORS, ENTRY_MOUSE_SENSITIVITY,
++			ENTRY_MOUSE_SCALE, ENTRY_MOUSE_INVERT, ENTRY_MOUSE_2D_INVERT, ENTRY_TARGET_STEERING};
++		for (const char *key : required) {
++			if (!input_ini->Is_Present (SECTION_MISC_SETTINGS, key)) {
++				return false;
++			}
++		}
++	}
++
++	// Clamping cannot repair NaN. Preserve the INI parser's percent syntax.
++	if (input_ini->Is_Present (SECTION_MISC_SETTINGS, ENTRY_MOUSE_SENSITIVITY) &&
++		!WWMath::Is_Valid_Float (input_ini->Get_Float (SECTION_MISC_SETTINGS,
++			ENTRY_MOUSE_SENSITIVITY, std::numeric_limits<float>::quiet_NaN ()))) return false;
++
++	// Decode both slots before replacing any live bindings or preferences.
++	int primary[NUM_FUNCTIONS] = {};
++	int secondary[NUM_FUNCTIONS] = {};
++	bool mapped = false;
+ 	//
+ 	//	Loop over each function and try to read data about it from the INI
+ 	//
+@@ -1509,37 +1548,29 @@
+ 		StringClass sec_key(0,true);
+ 		input_ini->Get_String (sec_key,"Generic Key Mappings", sec_name);
+ 
+-		//
+-		//	Set the primary key for this function
+-		//
+-		if (pri_key.Is_Empty () == false) {
+-			FunctionPrimaryKeys[index] = Get_Key (pri_key);
+-		}
+-
+-		//
+-		//	Set the secondary key for this function
+-		//
+-		if (pri_key.Is_Empty () == false) {
+-			FunctionSecondaryKeys[index] = Get_Key (sec_key);
+-		}
+-	}
+-
+-	//
+-	//	Load the accelerated keys from the ini
+-	//
++		primary[index] = Get_Key (pri_key);
++		secondary[index] = Get_Key (sec_key);
++		if (custom && ((!pri_key.Is_Empty () && !primary[index]) ||
++				(!sec_key.Is_Empty () && !secondary[index]))) {
++			return false;
++		}
++		mapped |= primary[index] != 0 || secondary[index] != 0;
++	}
++	if (!mapped) {
++		return false;
++	}
++
++	Free_Mappings ();
++	::memcpy (FunctionPrimaryKeys, primary, sizeof (primary));
++	::memcpy (FunctionSecondaryKeys, secondary, sizeof (secondary));
+ 	Load_Accelerated_Keys (input_ini);
+ 	Load_Misc_Settings (input_ini);
+ 
+ 	//
+-	//	Free the INI
+-	//
+-	Release_INI (input_ini);
+-
+-	//
+ 	//	Reset the mouse sensitivity to ensure its clamped properly
+ 	//
+ 	Input::Set_Mouse_Sensitivity (MouseSensitivity);
+-	return ;
++	return true;
+ }
+ 
+ 
+@@ -1577,8 +1608,11 @@
+ 	//
+ 	//	Fill in the structure we use to describe the accelerated key from the INI section.
+ 	//
+-	AcceleratedKeyDef	def;
++	// Get_Function returns zero for both an unknown name and MoveForward.
++	// Skip malformed acceleration records rather than applying them to movement.
++	AcceleratedKeyDef	def = {};
+ 	def.Function				= Get_Function (function_name);
++	if (def.Function == 0 && ::stricmp (function_name, Functions[0].Name) != 0) return;
+ 	def.Min						= input_ini->Get_Float (section_name, ENTRY_MIN, 0);
+ 	def.Max						= input_ini->Get_Float (section_name, ENTRY_MAX, 0);
+ 	def.Acceleration			= input_ini->Get_Float (section_name, ENTRY_ACCELERATION, 1);
+--- a/combat/input.h
++++ b/combat/input.h
+@@ -332,8 +332,8 @@
+ 	static	int	Find_First_Function_By_Secondary_Key (int key_id);
+ 	static	int	Find_Next_Function_By_Secondary_Key (int function_id, int key_id);
+ 
+-	static	void	Load_Configuration (const char *filename);
+-	static	void	Save_Configuration (const char *filename);
++	static	bool	Load_Configuration (const char *filename, bool custom = false);
++	static	bool	Save_Configuration (const char *filename);
+ 
+ 	//
+ 	//	Misc key settings
+@@ -376,6 +376,7 @@
+ 	static	void	Load_Misc_Settings (INIClass	*input_ini);
+ 	static	void	Save_Misc_Settings (INIClass	*input_ini);
+ 
++	static	bool	Apply_Configuration (INIClass *input_ini, bool custom);
+ 	static	void	Free_Mappings( void );
+ 	static	float	Get_Value( int function_index, int input, float clamp );
+ 	static	short	Get_Function( const char *name );
+--- a/commando/inputconfigmgr.cpp
++++ b/commando/inputconfigmgr.cpp
+@@ -52,6 +52,9 @@
+ #if defined(RENEGADE_VITA_PORT)
+ #include "a31_interactive_runtime_policy.h"
+ #include "renegade_find_files.h"
++#if defined(__vita__)
++#include "a30_vita_runtime.h"
++#endif
+ #endif
+ 
+ 
+@@ -204,7 +207,14 @@
+ 		//
+ 		//	Load this configuration
+ 		//
+-		Load_Configuration (ConfigList[CurrentConfigIndex]);
++		if (!Load_Configuration (ConfigList[CurrentConfigIndex])) {
++#if defined(__vita__)
++			A30_Vita_Log ("A4 controls: selected profile unavailable index=%d fallback=default\n",
++				CurrentConfigIndex);
++#endif
++			CurrentConfigIndex = -1;
++			Load_Default_Configuration ();
++		}
+ 	}
+ 
+ 	return ;
+@@ -216,18 +226,11 @@
+ //	Save_Current_Configuration
+ //
+ ////////////////////////////////////////////////////////////////
+-void
++bool
+ InputConfigMgrClass::Save_Current_Configuration (void)
+ {
+-	if (CurrentConfigIndex < 0 || CurrentConfigIndex >= ConfigList.Count ()) {
+-		return ;
+-	}
+-
+-	//
+-	//	Save this configuration
+-	//
+-	Save_Configuration (ConfigList[CurrentConfigIndex]);
+-	return ;
++	if (CurrentConfigIndex < 0 || CurrentConfigIndex >= ConfigList.Count ()) return false;
++	return Save_Configuration (ConfigList[CurrentConfigIndex]);
+ }
+ 
+ 
+@@ -239,30 +242,11 @@
+ int
+ InputConfigMgrClass::Add_Configuration (const WCHAR *display_name)
+ {
+-	//
+-	//	Get a filename for the configuration
+-	//
+-	StringClass filename;
+-	Get_Unique_Config_Filename (filename);
+-
+-	//
+-	//	Build a new input config object
+-	//
++	// Do not publish the new row until its user file has been saved.
+ 	InputConfigClass config;
+ 	config.Set_Display_Name (display_name);
+-	config.Set_Filename (filename);
+ 	config.Set_Is_Custom (true);
+-
+-	//
+-	//	Add the object to our list
+-	//
+-	CurrentConfigIndex = ConfigList.Add (config);
+-
+-	//
+-	//	Now save the current configuration to this file
+-	//
+-	Save_Configuration (config);
+-	return CurrentConfigIndex;
++	return Store_Custom_Profile (config, -1) ? CurrentConfigIndex : -1;
+ }
+ 
+ 
+@@ -415,18 +399,14 @@
+ //	Load_Configuration
+ //
+ ////////////////////////////////////////////////////////////////
+-void
++bool
+ InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)
+ {
+-	//
+-	//	Anytime we loada configuration, it becomes our current config
+-	//
+-	CurrentConfigIndex = Find_Configuration (config.Get_Filename ());
+-
+-	//
+-	//	Load the configuration into memory
+-	//
+-	Input::Load_Configuration (config.Get_Filename ());
++	const int selected = Find_Configuration (config.Get_Filename ());
++	if (selected < 0) return false;
++	const bool loaded = Input::Load_Configuration (config.Get_Filename (), config.Is_Custom ());
++	if (!loaded && !config.Is_Default ()) return false;
++	CurrentConfigIndex = selected;
+ #if defined(RENEGADE_VITA_PORT)
+ 	//
+ 	//	The retail default profile is a keyboard/mouse map (W/A/S/D, mouse
+@@ -450,7 +430,7 @@
+ 		ControlsMenuClass::Get_Instance ()->Reload ();
+ 	}
+ 
+-	return ;
++	return true;
+ }
+ 
+ 
+@@ -459,53 +439,84 @@
+ //	Save_Configuration
+ //
+ ////////////////////////////////////////////////////////////////
+-void
++bool
+ InputConfigMgrClass::Save_Configuration (const InputConfigClass &config)
+ {
+-	//
+-	//	We can only save custom configurations
+-	//
+-	if (config.Is_Custom ()) {
+-
+-		//
+-		//	Anytime we save a configuration, it becomes our current config...
+-		//
+-		CurrentConfigIndex = Find_Configuration (config.Get_Filename ());
+-		Input::Save_Configuration (config.Get_Filename ());
+-
+-		//
+-		//	Update the copy of this config in our internal list
+-		//
+-		if (CurrentConfigIndex != -1) {
+-			ConfigList[CurrentConfigIndex] = config;
+-		}
+-#if defined(RENEGADE_VITA_PORT)
+-		//
+-		//	The list names the profile to load next time. Closing the program
+-		// from the home screen never reaches Shutdown, so write it now.
+-		//
+-		Profile_List_Edited = true;
+-		Save ();
+-#endif
+-
+-	} else {
+-
+-		//
+-		//	Make a name for a new configuration
+-		//
++	if (!config.Is_Custom ()) {
+ 		WideStringClass new_name = TRANSLATE (IDS_MENU_CUSTOM);
+ 		new_name += config.Get_Display_Name ();
+-
+-		//
+-		//	Add a new configuration to list (this saves the new
+-		// configuration as well)
+-		//
+-		Add_Configuration (new_name);
+-	}
+-
+-	return ;
+-}
+-
++		return Add_Configuration (new_name) >= 0;
++	}
++
++	const int selected = Find_Configuration (config.Get_Filename ());
++	if (selected < 0 || !ConfigList[selected].Is_Custom ()) return false;
++#if defined(RENEGADE_VITA_PORT)
++	// An unchanged list needs only the provider's single-file replacement.
++	if (!Profile_List_Edited && Startup_Profile == selected && CurrentConfigIndex == selected &&
++		::rv_utf16_compare (ConfigList[selected].Get_Display_Name (), config.Get_Display_Name ()) == 0) {
++		return Input::Save_Configuration (config.Get_Filename ());
++	}
++#endif
++	return Store_Custom_Profile (config, selected);
++}
++
++
++// Only retire files named by Get_Unique_Config_Filename. Never remove
++// another settings file on the strength of a damaged dictionary entry.
++static void Retire_Profile_File (const char *name)
++{
++	if (::strnicmp (name, "input", 5) != 0) return;
++	const char *end = name + 5;
++	while (*end >= '0' && *end <= '9') ++end;
++	if (end - name < 7 || ::stricmp (end, ".cfg") != 0) return;
++	StringClass path;
++	path.Format ("user/config/%s", name);
++	FileClass *file = _TheWritingFileFactory->Get_File (path);
++	if (file != NULL) {
++		file->Delete ();
++		_TheWritingFileFactory->Return_File (file);
++	}
++}
++
++bool
++InputConfigMgrClass::Store_Custom_Profile (const InputConfigClass &config, int selected)
++{
++	// Switching profiles or renaming one touches two files. Publish a fresh
++	// binding file first. Until the dictionary commits, the old row and its
++	// complete bindings remain usable even across a home-screen close.
++	StringClass filename;
++	Get_Unique_Config_Filename (filename);
++	if (!Input::Save_Configuration (filename)) return false;
++	InputConfigClass updated = config;
++	updated.Set_Filename (filename);
++	const bool adding = selected < 0;
++	const int previous = CurrentConfigIndex;
++	InputConfigClass original;
++	if (adding) {
++		if (!ConfigList.Add (updated)) {
++			Retire_Profile_File (filename);
++			return false;
++		}
++		selected = ConfigList.Count () - 1;
++	} else {
++		original = ConfigList[selected];
++		ConfigList[selected] = updated;
++	}
++	CurrentConfigIndex = selected;
++	if (!Save ()) {
++		CurrentConfigIndex = previous;
++		if (adding) ConfigList.Delete (selected);
++		else ConfigList[selected] = original;
++		Retire_Profile_File (filename);
++		return false;
++	}
++#if defined(RENEGADE_VITA_PORT)
++	Profile_List_Edited = true;
++#endif
++	if (!adding && Find_Configuration (original.Get_Filename ()) < 0)
++		Retire_Profile_File (original.Get_Filename ());
++	return true;
++}
+ 
+ ////////////////////////////////////////////////////////////////
+ //
+@@ -541,7 +552,8 @@
+ 		FileClass *probe = _TheWritingFileFactory->Get_File(full_path);
+ 		const bool exists = probe != NULL && probe->Is_Available();
+ 		if (probe != NULL) _TheWritingFileFactory->Return_File(probe);
+-		if (!exists) break;
++		// A missing file can still belong to a recoverable profile in CONFIG.DAT.
++		if (!exists && Find_Configuration (filename) < 0) break;
+ #else
+ 		full_path.Format ("%s\\%s", (const char *)config_path, filename);
+ 		if (::GetFileAttributes (full_path) == 0xFFFFFFFF) break;
+@@ -557,7 +569,7 @@
+ //	Save
+ //
+ ////////////////////////////////////////////////////////////////
+-void
++bool
+ InputConfigMgrClass::Save (void)
+ {
+ #if defined(RENEGADE_VITA_PORT)
+@@ -567,7 +579,7 @@
+ #endif
+ 	WWASSERT (file != NULL);
+ 	if (file == NULL) {
+-		return ;
++		return false;
+ 	}
+ 
+ 	//
+@@ -577,7 +589,7 @@
+ 	// The Controls menu saves too. A card that takes no file must not end the game.
+ 	if (file->Open (FileClass::WRITE) == 0) {
+ 		_TheWritingFileFactory->Return_File (file);
+-		return ;
++		return false;
+ 	}
+ #else
+ 	file->Open (FileClass::WRITE);
+@@ -602,12 +614,14 @@
+ 	//	Close the file
+ 	//
+ 	file->Close ();
+-#if defined(RENEGADE_VITA_PORT)
++	bool saved = true;
++#if defined(RENEGADE_VITA_PORT)
++	saved = !file->Has_Write_Failed ();
+ 	_TheWritingFileFactory->Return_File (file);
+ #else
+ 	_TheFileFactory->Return_File (file);
+ #endif
+-	return ;
++	return saved;
+ }
+ 
+ 
+--- a/commando/inputconfigmgr.h
++++ b/commando/inputconfigmgr.h
+@@ -75,7 +75,7 @@
+ 	//
+ 	//	Save/load support
+ 	//
+-	static void		Save (void);
++	static bool		Save (void);
+ 	static void		Load (void);
+ 
+ 	//
+@@ -86,9 +86,9 @@
+ 	static bool		Current_Configuration_Is_Custom (void);
+ 	static void		Load_Current_Configuration (void);
+ 	static void		Load_Default_Configuration (void);
+-	static void		Load_Configuration (const InputConfigClass &config);
+-	static void		Save_Current_Configuration (void);	
+-	static void		Save_Configuration (const InputConfigClass &config);
++	static bool		Load_Configuration (const InputConfigClass &config);
++	static bool		Save_Current_Configuration (void);
++	static bool		Save_Configuration (const InputConfigClass &config);
+ 
+ 
+ 	//
+@@ -112,6 +112,7 @@
+ 	////////////////////////////////////////////////////////////////
+ 	static int		Find_Configuration (const char *filename);
+ 	static void		Get_Unique_Config_Filename (StringClass &filename);
++	static bool		Store_Custom_Profile (const InputConfigClass &config, int selected);
+ 	static void		Get_Config_Path (StringClass &full_path);
+ 
+ 	//
+--- a/commando/dlgcontrolsaveload.cpp
++++ b/commando/dlgcontrolsaveload.cpp
+@@ -274,8 +274,11 @@
+ 			//
+ 			//	Load this configuration
+ 			//
+-			InputConfigMgrClass::Load_Configuration (*config);
+-			End_Dialog ();
++			if (InputConfigMgrClass::Load_Configuration (*config)) {
++				End_Dialog ();
++			} else {
++				DlgMsgBox::DoDialog (L"Load failed", L"This control profile is missing or damaged. Your controls are unchanged.");
++			}
+ 		}
+ 	}
+ 
+@@ -336,14 +339,13 @@
+ 						//
+ 						//	Update the name of this configuration
+ 						//
+-						config->Set_Display_Name (display_name);
+-						list_ctrl->Set_Entry_Text (curr_sel, 0, display_name);
+-						
+-						//
+-						//	Save the configuration
+-						//
+-						InputConfigMgrClass::Save_Configuration (*config);
+-						End_Dialog ();
++						InputConfigClass proposed = *config;
++						proposed.Set_Display_Name (display_name);
++						if (InputConfigMgrClass::Save_Configuration (proposed)) {
++							End_Dialog ();
++						} else {
++							DlgMsgBox::DoDialog (L"Save failed", L"Could not finish saving this control profile. Check free space and try again.");
++						}
+ 					}
+ 
+ 				} else {
+@@ -366,8 +368,11 @@
+ 				//
+ 				//	Add a new configuration
+ 				//
+-				InputConfigMgrClass::Add_Configuration (display_name);
+-				End_Dialog ();
++				if (InputConfigMgrClass::Add_Configuration (display_name) >= 0) {
++					End_Dialog ();
++				} else {
++					DlgMsgBox::DoDialog (L"Save failed", L"Could not create this control profile. Check free space and try again.");
++				}
+ 
+ 			} else {
+ 
+--- a/commando/dlgcontrols.cpp
++++ b/commando/dlgcontrols.cpp
+@@ -155,7 +155,9 @@
+ 			//
+ 			//	Save the changes
+ 			//
+-			InputConfigMgrClass::Save_Current_Configuration ();
++			if (!InputConfigMgrClass::Save_Current_Configuration ()) {
++				DlgMsgBox::DoDialog (L"Controls", L"Could not finish saving your controls. Check free space and try again.");
++			}
+ 		}
+ 	}
+ 

@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "input.h"
+#include <limits>
 #include "slist.h"
 #include "assets.h"
 #include "ini.h"
@@ -1261,7 +1262,7 @@ Input::Set_Secondary_Key_For_Function (int function_id, int key_id)
 /*
 **
 */
-void
+bool
 Input::Save_Configuration (const char *filename)
 {
 	INIClass	input_ini;
@@ -1310,14 +1311,24 @@ Input::Save_Configuration (const char *filename)
 	//
 	StringClass	config_filename;
 	config_filename.Format( "config\\%s", filename );
+	if (_TheWritingFileFactory == NULL || input_ini.Entry_Count ("Generic Key Mappings") == 0)
+		return false;
 	FileClass *ini_file = _TheWritingFileFactory->Get_File (config_filename);
-	if (ini_file != NULL) {
-		ini_file->Open (FileClass::WRITE);
-		input_ini.Save (*ini_file);
-		_TheWritingFileFactory->Return_File (ini_file);
+	if (ini_file == NULL) return false;
+	bool saved = ini_file->Open (FileClass::WRITE) != 0;
+	if (saved) {
+		saved = input_ini.Save (*ini_file) > 0;
+#if defined(RENEGADE_VITA_PORT)
+		if (!saved) ini_file->Abort_Write ();
+#endif
+		ini_file->Close ();
+#if defined(RENEGADE_VITA_PORT)
+		// The rooted provider can fail while publishing the staged file.
+		saved = saved && !ini_file->Has_Write_Failed ();
+#endif
 	}
-
-	return ;
+	_TheWritingFileFactory->Return_File (ini_file);
+	return saved;
 }
 
 /*
@@ -1463,35 +1474,63 @@ const int KEYNAME_MAP_COUNT	= sizeof (DIK_KEY_NAME_ARRAY) / sizeof (KEY_NAME_MAP
 /*
 **
 */
-void
-Input::Load_Configuration (const char *filename)
+bool
+Input::Load_Configuration (const char *filename, bool custom)
 {
-	Free_Mappings ();
-
-	//
-	//	Try to load the INI file
-	//
 	INIClass	*input_ini = NULL;
 #if defined(RENEGADE_VITA_PORT)
-	// Custom profiles are writable user state. Prefer that rooted provider,
-	// then retain the original retail/MIX lookup for DEFAULT_INPUT.CFG.
 	StringClass user_filename;
-	user_filename.Format("user/config/%s", filename);
+	user_filename.Format ("user/config/%s", filename);
 	FileClass *user_file = _TheWritingFileFactory != NULL ?
-		_TheWritingFileFactory->Get_File(user_filename) : NULL;
+		_TheWritingFileFactory->Get_File (user_filename) : NULL;
 	if (user_file != NULL) {
-		if (user_file->Is_Available()) input_ini = new INIClass(*user_file);
-		_TheWritingFileFactory->Return_File(user_file);
+		if (user_file->Open (FileClass::READ)) {
+			input_ini = new INIClass (*user_file);
+			user_file->Close ();
+		}
+		_TheWritingFileFactory->Return_File (user_file);
 	}
-	if (input_ini == NULL) input_ini = Get_INI(filename);
-#else
-	input_ini = Get_INI (filename);
+	if (input_ini != NULL) {
+		const bool applied = Apply_Configuration (input_ini, custom);
+		Release_INI (input_ini);
+		if (applied) return true;
+	}
+	// Missing user profiles must not resolve to unrelated MIX entries.
+	// A damaged user override of the default can retry the retail default.
+	if (custom) return false;
 #endif
-	if (input_ini == NULL) {
-		Debug_Say(("Input::Load_Configuration - Unable to load %s\n", filename));
-		return ;
+	input_ini = Get_INI (filename);
+	if (input_ini == NULL) return false;
+	const bool applied = Apply_Configuration (input_ini, false);
+	Release_INI (input_ini);
+	return applied;
+}
+
+bool
+Input::Apply_Configuration (INIClass *input_ini, bool custom)
+{
+	// An interrupted file can parse as a valid prefix. The original writer
+	// finishes with these six settings. The later Vita camera option and
+	// the accelerated-key list are optional.
+	if (custom) {
+		const char *required[] = {ENTRY_DAMAGE_INDICATORS, ENTRY_MOUSE_SENSITIVITY,
+			ENTRY_MOUSE_SCALE, ENTRY_MOUSE_INVERT, ENTRY_MOUSE_2D_INVERT, ENTRY_TARGET_STEERING};
+		for (const char *key : required) {
+			if (!input_ini->Is_Present (SECTION_MISC_SETTINGS, key)) {
+				return false;
+			}
+		}
 	}
 
+	// Clamping cannot repair NaN. Preserve the INI parser's percent syntax.
+	if (input_ini->Is_Present (SECTION_MISC_SETTINGS, ENTRY_MOUSE_SENSITIVITY) &&
+		!WWMath::Is_Valid_Float (input_ini->Get_Float (SECTION_MISC_SETTINGS,
+			ENTRY_MOUSE_SENSITIVITY, std::numeric_limits<float>::quiet_NaN ()))) return false;
+
+	// Decode both slots before replacing any live bindings or preferences.
+	int primary[NUM_FUNCTIONS] = {};
+	int secondary[NUM_FUNCTIONS] = {};
+	bool mapped = false;
 	//
 	//	Loop over each function and try to read data about it from the INI
 	//
@@ -1509,37 +1548,29 @@ Input::Load_Configuration (const char *filename)
 		StringClass sec_key(0,true);
 		input_ini->Get_String (sec_key,"Generic Key Mappings", sec_name);
 
-		//
-		//	Set the primary key for this function
-		//
-		if (pri_key.Is_Empty () == false) {
-			FunctionPrimaryKeys[index] = Get_Key (pri_key);
+		primary[index] = Get_Key (pri_key);
+		secondary[index] = Get_Key (sec_key);
+		if (custom && ((!pri_key.Is_Empty () && !primary[index]) ||
+				(!sec_key.Is_Empty () && !secondary[index]))) {
+			return false;
 		}
-
-		//
-		//	Set the secondary key for this function
-		//
-		if (pri_key.Is_Empty () == false) {
-			FunctionSecondaryKeys[index] = Get_Key (sec_key);
-		}
+		mapped |= primary[index] != 0 || secondary[index] != 0;
+	}
+	if (!mapped) {
+		return false;
 	}
 
-	//
-	//	Load the accelerated keys from the ini
-	//
+	Free_Mappings ();
+	::memcpy (FunctionPrimaryKeys, primary, sizeof (primary));
+	::memcpy (FunctionSecondaryKeys, secondary, sizeof (secondary));
 	Load_Accelerated_Keys (input_ini);
 	Load_Misc_Settings (input_ini);
-
-	//
-	//	Free the INI
-	//
-	Release_INI (input_ini);
 
 	//
 	//	Reset the mouse sensitivity to ensure its clamped properly
 	//
 	Input::Set_Mouse_Sensitivity (MouseSensitivity);
-	return ;
+	return true;
 }
 
 
@@ -1577,8 +1608,11 @@ Input::Load_Accelerated_Key (INIClass *input_ini, const char *section_name)
 	//
 	//	Fill in the structure we use to describe the accelerated key from the INI section.
 	//
-	AcceleratedKeyDef	def;
+	// Get_Function returns zero for both an unknown name and MoveForward.
+	// Skip malformed acceleration records rather than applying them to movement.
+	AcceleratedKeyDef	def = {};
 	def.Function				= Get_Function (function_name);
+	if (def.Function == 0 && ::stricmp (function_name, Functions[0].Name) != 0) return;
 	def.Min						= input_ini->Get_Float (section_name, ENTRY_MIN, 0);
 	def.Max						= input_ini->Get_Float (section_name, ENTRY_MAX, 0);
 	def.Acceleration			= input_ini->Get_Float (section_name, ENTRY_ACCELERATION, 1);

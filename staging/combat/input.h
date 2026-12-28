@@ -332,8 +332,8 @@ public:
 	static	int	Find_First_Function_By_Secondary_Key (int key_id);
 	static	int	Find_Next_Function_By_Secondary_Key (int function_id, int key_id);
 
-	static	void	Load_Configuration (const char *filename);
-	static	void	Save_Configuration (const char *filename);
+	static	bool	Load_Configuration (const char *filename, bool custom = false);
+	static	bool	Save_Configuration (const char *filename);
 
 	//
 	//	Misc key settings
@@ -376,6 +376,7 @@ private:
 	static	void	Load_Misc_Settings (INIClass	*input_ini);
 	static	void	Save_Misc_Settings (INIClass	*input_ini);
 
+	static	bool	Apply_Configuration (INIClass *input_ini, bool custom);
 	static	void	Free_Mappings( void );
 	static	float	Get_Value( int function_index, int input, float clamp );
 	static	short	Get_Function( const char *name );

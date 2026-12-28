@@ -1,13 +1,17 @@
 # Renegade Vita port status
 
+## Missing controls · December 28, 2026
+
+[Dev477](DEV477_CONTROL_RECOVERY.md) is the current internal player build. With a missing selected profile, the player moved in M02 and stopped on release. The PSTV retained the list after Quit. Failed saves and secondary-only bindings passed on the host. Handheld verification remains open.
+
 ## Indexed drawing · December 28, 2026
 
 [Dev476](DEV476_INDEXED_RENDER.md) is a checkpoint build. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
-Keep the change opt-in. All 960 frames missed 30 FPS. The PSTV is back on dev475.
+Keep the change opt-in. All 960 frames missed 30 FPS.
 
 ## Control profiles · December 28, 2026
 
-[Dev475](DEV475_CONTROL_PROFILES.md) is the internal player build.
+[Dev475](DEV475_CONTROL_PROFILES.md) covered the original deletion path.
 The host kept the active profile after deletion and restart. PSTV
 loaded M02, returned to the menu and quit with the same settings and
 zero dictionary writes. Custom profile deletion and handheld checks

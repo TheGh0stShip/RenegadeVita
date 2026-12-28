@@ -2935,6 +2935,20 @@ test "$(sha256sum "$rv_stage/combat/bullet.cpp" | cut -d' ' -f1)" = \
 	"f05c985ac02fc9db398afb5659518e44ff2d8f012a3213c2ec327b0a4480283a"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a47-save-model-checksum.patch"
+test "$(sha256sum "$rv_stage/combat/input.cpp" | cut -d' ' -f1)" = "093c6082987b0957edd71d564d3f3f06bc99a793a9a25962481995a1e18c56bd"
+test "$(sha256sum "$rv_stage/combat/input.h" | cut -d' ' -f1)" = "7b56b6a515e38b0b95dc6a086f35954522ddb99a158f43361f0a34bf0ba862fe"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "0f7bbfc33dfe06b57e1cea9faf386a1b9394601de918cf30bb4f547489d9c496"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "91c0bd29a27703d6ddbb20f0feec4261cb623e02b9e1d94fdfd8baed12df421e"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "50c349b495fd0f4db860254e2b30d6740c0b3bc61e62ef011250e2b951ed9a2a"
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "a02a1ec2cb8a0844fe84748ea33cf309887488692f0b959e3ba10387ade8d5c1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/controls-a50-profile-recovery.patch"
+test "$(sha256sum "$rv_stage/combat/input.cpp" | cut -d' ' -f1)" = "b8378a3aeabe54c07f516e9a52d7fadb7691c2b80015be5d7c6ae882938090ce"
+test "$(sha256sum "$rv_stage/combat/input.h" | cut -d' ' -f1)" = "ba776e5eba97f17dd6ecb129b83b140f5bc8f70b3201303defd5e2f0065920be"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "f8049188b7a344f8539d9266671bfe14ff4bf06df5b70d54f627a772e08958b2"
+test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "b744ec41be652fdea0eb1bacb7947c829f5f8576284a3446eb78f3d8db22779f"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "13350281156eb814605ddc216dc2f3bdaccd5e00e4b6d5700afca290af72db7f"
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "9259be2c07a5526a5c43c89d0abc1f2533bfd32c51a32c5de20af435841f77fe"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

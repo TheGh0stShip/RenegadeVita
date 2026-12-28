@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev477](reports/DEV477_CONTROL_RECOVERY.md) restores default Vita controls when a selected custom profile cannot load. Secondary bindings survive an empty primary slot. Failed manual loads keep the current controls.
+
 - [Dev476](reports/DEV476_INDEXED_RENDER.md) added an optional path for triangles that use each vertex once in order. On PSTV at the M02 dam, indexed drawing took 23% less time. Average speed rose from 24.33 to 24.58 FPS, and the slowest frame took longer. The player default is unchanged.
 - [Dev475](reports/DEV475_CONTROL_PROFILES.md) keeps the selected control profile when you delete an earlier one. Returning to the menu and quitting now skip unchanged profile lists.
 - [Dev474](reports/DEV474_WEATHER_RENDER.md) compared two ways to draw snow. Camera reuse made little difference to frame time at the dam and remains optional.

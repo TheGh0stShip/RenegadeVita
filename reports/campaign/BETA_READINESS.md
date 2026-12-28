@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev477](../DEV477_CONTROL_RECOVERY.md) · PSTV fell back to the default controls, moved in M02 and stopped on release with the selected file missing. | Check manual warnings, secondary bindings and failed writes on hardware. Test startup on handheld. |
 | [Dev476](../DEV476_INDEXED_RENDER.md) · At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |
 | [Dev475](../DEV475_CONTROL_PROFILES.md) · The host preserved control selection through deletion and restart. PSTV kept the existing default settings through M02 and exit. | Check custom profile deletion and interrupted writes on both devices. |
 | [Dev474](../DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | [Dev476](../DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing. |

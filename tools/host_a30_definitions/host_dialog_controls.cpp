@@ -485,6 +485,228 @@ std::vector<char> Profile_List_Bytes()
 	return bytes;
 }
 
+// Fail only after INI::Save has returned a positive byte count. Use the
+// real staged writer so the previous file must survive a rejected commit.
+struct Refuse_Profile_Close : RenegadeRootedFileClass {
+	bool wrote = false;
+	unsigned &refused;
+	Refuse_Profile_Close(const RenegadePathRoots &roots, const char *name, unsigned &count)
+		: RenegadeRootedFileClass(roots, name), refused(count) {}
+	int Write(const void *data, int size) override
+	{
+		const int n = RenegadeRootedFileClass::Write(data, size);
+		wrote |= n > 0;
+		return n;
+	}
+	void Close() override
+	{
+		if (wrote) { wrote = false; ++refused; Abort_Write(); }
+		RenegadeRootedFileClass::Close();
+	}
+};
+
+struct Profile_Card : RenegadeRootedFileFactoryClass {
+	RenegadePathRoots roots;
+	bool fail_close = false;
+	unsigned refused = 0;
+	explicit Profile_Card(const RenegadePathRoots &paths)
+		: RenegadeRootedFileFactoryClass(paths), roots(paths) {}
+	FileClass *Get_File(const char *name) override
+	{
+		if (fail_close && strstr(name, ".cfg"))
+			return new Refuse_Profile_Close(roots, name, refused);
+		return RenegadeRootedFileFactoryClass::Get_File(name);
+	}
+};
+
+bool Check_Missing_Profile_Dialog()
+{
+	START_DIALOG(ControlSaveLoadMenuClass);
+	DialogBaseClass *dialog = Opened(IDD_MENU_CONTROL_SAVELOAD);
+	if (!dialog) return false;
+	ListCtrlClass *list = static_cast<ListCtrlClass *>(dialog->Get_Dlg_Item(IDC_LIST_CTRL));
+	int match = -1;
+	for (int row = 0; list && row < list->Get_Entry_Count(); ++row) {
+		const InputConfigClass *entry = static_cast<InputConfigClass *>(
+			Renegade_Ui_Pointer_From_Token(list->Get_Entry_Data(row, 0)));
+		if (entry && entry->Is_Custom()) match = row;
+	}
+	if (match < 0) { Close(dialog); return false; }
+	list->Set_Curr_Sel(match);
+	DialogMgrClass::Set_Focus(dialog->Get_Dlg_Item(IDC_LOAD_BUTTON));
+	Press(VK_RETURN);
+	DialogBaseClass *warning = Opened(IDD_MESSAGEBOX_OK);
+	if (warning) Close(warning);
+	const bool retained = Opened(IDD_MENU_CONTROL_SAVELOAD) == dialog;
+	const bool ok = warning && retained && list->Get_Curr_Sel() == match;
+	if (retained) Close(dialog);
+	return Check("bad_profile_warning_keeps_row", ok);
+}
+
+// Drive the original manager against a separate card. Obstruct only the
+// temporary destination so a failed save has a writable dictionary.
+bool Check_Profile_Recovery()
+{
+	using Profiles = InputConfigMgrClass;
+	char root[] = "/tmp/renegade-controls-XXXXXX";
+	if (!mkdtemp(root)) return false;
+	const std::string folder = std::string(root) + "/config/";
+	if (mkdir(folder.c_str(), 0700) != 0) { rmdir(root); return false; }
+	const RenegadePathRoots roots = {root, root, root, root};
+	Profile_Card factory(roots);
+	FileFactoryClass *const writing = _TheWritingFileFactory;
+	_TheWritingFileFactory = &factory;
+	const std::string profile = folder + "input01.cfg";
+	const std::string blocked = profile + ".pending";
+	const int move = INPUT_FUNCTION_MOVE_FORWARD;
+	auto primary = [=]() { return Input::Get_Primary_Key_For_Function(move); };
+	auto secondary = [=]() { return Input::Get_Secondary_Key_For_Function(move); };
+	auto write = [&](const std::string &bytes) {
+		FILE *f = fopen(profile.c_str(), "wb");
+		if (!f) return false;
+		const bool ok = fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
+		return fclose(f) == 0 && ok;
+	};
+	Profiles::Initialize();
+	const int original = primary();
+	const int walk = Input::Get_Primary_Key_For_Function(INPUT_FUNCTION_WALK_MODE);
+	bool ok = Check("working_default_mapping", original != 0);
+	Input::Set_Primary_Key_For_Function(move, 0);
+	Input::Set_Secondary_Key_For_Function(move, original);
+	const int custom = Profiles::Add_Configuration(L"Secondary");
+	InputConfigClass saved, active;
+	ok = Check("secondary_profile_saved", custom == 1 &&
+		Profiles::Get_Current_Configuration(saved) && !strcmp(saved.Get_Filename(), "input01.cfg")) && ok;
+	Profiles::Shutdown();
+	const auto list = Profile_List_Bytes();
+	Profiles::Initialize();
+	ok = Check("secondary_only_survives", Profiles::Current_Configuration_Is_Custom() &&
+		!primary() && secondary() == original) && ok;
+	Profiles::Shutdown();
+	const std::string legacy = "[Generic Key Mappings]\r\nMoveForward_Secondary=Joystick_Up\r\n"
+		"[Misc Settings]\r\nDamageIndicatorsEnabled=yes\r\nMouseSensitivity=0.75\r\n"
+		"MouseScale=0.007906\r\nMouseInvert=no\r\nMouse2DInvert=no\r\nTargetSteering=no\r\n";
+	ok = write(legacy) && ok;
+	Profiles::Initialize();
+	ok = Check("legacy_secondary_survives", Profiles::Current_Configuration_Is_Custom() &&
+		!primary() && secondary() == original && Input::Get_Mouse_Sensitivity() == 0.75F) && ok;
+	Profiles::Shutdown();
+	std::string bad_look = legacy;
+	bad_look.replace(bad_look.find("0.75"), 4, "nan");
+	ok = write(bad_look) && ok;
+	Profiles::Initialize();
+	ok = Check("invalid_sensitivity_rejected", !Profiles::Current_Configuration_Is_Custom() &&
+		primary() == original && Input::Get_Mouse_Sensitivity() >= 0.0F) && ok;
+	Profiles::Shutdown();
+	std::string unknown = legacy;
+	unknown.replace(unknown.find("Joystick_Up"), strlen("Joystick_Up"), "Unknown_Input");
+	for (const char *damage : {"", "[Generic Key Mappings]\nMoveForward_Primary=W_Key\n", unknown.c_str(), "missing"}) {
+		const bool missing = !strcmp(damage, "missing");
+		ok = (missing ? remove(profile.c_str()) == 0 : write(damage)) && ok;
+		Input::Set_Primary_Key_For_Function(move, 0);
+		Profiles::Initialize();
+		ok = Check(missing ? "missing_profile_default" : damage == unknown.c_str() ? "unknown_key_default" :
+			*damage ? "short_profile_default" : "empty_profile_default",
+			Profiles::Get_Current_Configuration(active) && active.Is_Default() &&
+			primary() == original && !secondary()) && ok;
+		Profiles::Load_Default_Configuration();
+		Input::Set_Mouse_Sensitivity(0.625F);
+		Profiles::Load_Configuration(saved);
+		ok = Check("bad_manual_profile_keeps_live_controls", Profiles::Get_Current_Configuration(active) &&
+			active.Is_Default() && primary() == original && !secondary() &&
+			Input::Get_Mouse_Sensitivity() == 0.625F) && ok;
+		Profiles::Shutdown();
+		ok = Check("fallback_leaves_dictionary", list == Profile_List_Bytes()) && ok;
+	}
+	Profiles::Initialize();
+	ok = Check_Missing_Profile_Dialog() && ok;
+	const int next = Profiles::Add_Configuration(L"Another");
+	ok = Check("missing_profile_name_reserved", next == 2 &&
+		Profiles::Get_Current_Configuration(active) && !strcmp(active.Get_Filename(), "input02.cfg") &&
+		access(profile.c_str(), F_OK) != 0) && ok;
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	ok = Check("reserved_name_restart", Profiles::Get_Current_Configuration_Index() == 2 &&
+		primary() == original) && ok;
+	Profiles::Shutdown();
+	for (const char *leaf : {"input01.cfg", "input02.cfg", "CONFIG.DAT"})
+		remove((folder + leaf).c_str());
+	Profiles::Initialize();
+	Profiles::Save();
+	const auto previous = Profile_List_Bytes();
+	ok = mkdir(blocked.c_str(), 0700) == 0 && ok;
+	const int result = Profiles::Add_Configuration(L"Refused");
+	ok = Check("refused_binding_save_preserves_selection", result < 0 &&
+		Profiles::Get_Configuration_Count() == 1 && !Profiles::Current_Configuration_Is_Custom() &&
+		primary() == original && previous == Profile_List_Bytes()) && ok;
+	Profiles::Shutdown();
+	ok = rmdir(blocked.c_str()) == 0 && ok;
+	Profiles::Initialize();
+	const std::string list_pending = folder + "CONFIG.DAT.pending";
+	ok = mkdir(list_pending.c_str(), 0700) == 0 && ok;
+	const int refused = Profiles::Add_Configuration(L"List failed");
+	ok = Check("refused_dictionary_discards_new_file", refused < 0 &&
+		Profiles::Get_Configuration_Count() == 1 && !Profiles::Current_Configuration_Is_Custom() &&
+		access(profile.c_str(), F_OK) != 0 && previous == Profile_List_Bytes()) && ok;
+	ok = rmdir(list_pending.c_str()) == 0 && ok;
+	ok = Profiles::Add_Configuration(L"Saved") == 1 && Profiles::Get_Current_Configuration(saved) && ok;
+	Profiles::Load_Default_Configuration();
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	const std::string bad_default = folder + "DEFAULT_INPUT.CFG";
+	FILE *empty = fopen(bad_default.c_str(), "wb");
+	ok = empty && fclose(empty) == 0 && ok;
+	Input::Set_Primary_Key_For_Function(INPUT_FUNCTION_WALK_MODE, DIK_K);
+	Profiles::Load_Default_Configuration();
+	ok = Check("empty_default_reads_retail", walk != DIK_K &&
+		Input::Get_Primary_Key_For_Function(INPUT_FUNCTION_WALK_MODE) == walk) && ok;
+	ok = remove(bad_default.c_str()) == 0 && ok;
+	const auto good_list = Profile_List_Bytes();
+	const int before = primary();
+	Input::Set_Primary_Key_For_Function(move, DIK_K);
+	saved.Set_Display_Name(L"Refused replacement");
+	factory.fail_close = true;
+	const bool replaced = Profiles::Save_Configuration(saved);
+	factory.fail_close = false;
+	Profiles::Get_Configuration(1, active);
+	ok = Check("refused_close_keeps_profile", !replaced && factory.refused == 1 &&
+		!Profiles::Current_Configuration_Is_Custom() && good_list == Profile_List_Bytes() &&
+		!rv_utf16_compare(active.Get_Display_Name(), L"Saved") && primary() == DIK_K) && ok;
+	ok = Check("refused_close_keeps_old_mapping", Profiles::Load_Configuration(active) &&
+		before != DIK_K && primary() == before) && ok;
+	Profiles::Load_Default_Configuration();
+	Input::Set_Primary_Key_For_Function(move, DIK_K);
+	ok = mkdir(list_pending.c_str(), 0700) == 0 && ok;
+	const bool renamed = Profiles::Save_Configuration(saved);
+	ok = rmdir(list_pending.c_str()) == 0 && ok;
+	Profiles::Get_Configuration(1, active);
+	ok = Check("failed_rename_keeps_both_files", !renamed &&
+		!Profiles::Current_Configuration_Is_Custom() && good_list == Profile_List_Bytes() &&
+		!rv_utf16_compare(active.Get_Display_Name(), L"Saved") &&
+		!strcmp(active.Get_Filename(), "input01.cfg") &&
+		access((folder + "input02.cfg").c_str(), F_OK) != 0 &&
+		Profiles::Load_Configuration(active) && primary() == before) && ok;
+	Input::Set_Primary_Key_For_Function(move, DIK_K);
+	saved.Set_Display_Name(L"Replacement");
+	ok = Profiles::Save_Configuration(saved) && ok;
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	ok = Check("renamed_profile_restarts", Profiles::Get_Current_Configuration(active) &&
+		Profiles::Get_Configuration_Count() == 2 && !rv_utf16_compare(active.Get_Display_Name(), L"Replacement") &&
+		primary() == DIK_K) && ok;
+	Input::Set_Primary_Key_For_Function(move, before);
+	ok = Profiles::Save_Current_Configuration() && ok;
+	Profiles::Shutdown();
+	Profiles::Initialize();
+	ok = Check("active_profile_replaces_in_place", Profiles::Get_Current_Configuration(saved) &&
+		!strcmp(active.Get_Filename(), saved.Get_Filename()) && primary() == before) && ok;
+	Profiles::Shutdown();
+	_TheWritingFileFactory = writing;
+	for (const char *leaf : {"input01.cfg", "input02.cfg", "CONFIG.DAT"})
+		remove((folder + leaf).c_str());
+	return rmdir(folder.c_str()) == 0 && rmdir(root) == 0 && ok;
+}
+
 bool Check_Profile_List()
 {
 	using Profiles = InputConfigMgrClass;
@@ -1198,6 +1420,7 @@ bool Host_Validate_Dialog_Controls()
 	valid = Check_Load_Menu() && valid;
 	valid = Check_Settings_Survive() && valid;
 	valid = Check_Profile_List() && valid;
+	valid = Check_Profile_Recovery() && valid;
 	valid = Check_Start_Leaves_Pause_Screen() && valid;
 	return Check("valid", valid);
 }

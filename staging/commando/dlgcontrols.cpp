@@ -155,7 +155,9 @@ ControlsMenuClass::Apply_Changes (void)
 			//
 			//	Save the changes
 			//
-			InputConfigMgrClass::Save_Current_Configuration ();
+			if (!InputConfigMgrClass::Save_Current_Configuration ()) {
+				DlgMsgBox::DoDialog (L"Controls", L"Could not finish saving your controls. Check free space and try again.");
+			}
 		}
 	}
 

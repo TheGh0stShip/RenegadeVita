@@ -52,6 +52,9 @@
 #if defined(RENEGADE_VITA_PORT)
 #include "a31_interactive_runtime_policy.h"
 #include "renegade_find_files.h"
+#if defined(__vita__)
+#include "a30_vita_runtime.h"
+#endif
 #endif
 
 
@@ -204,7 +207,14 @@ InputConfigMgrClass::Load_Current_Configuration (void)
 		//
 		//	Load this configuration
 		//
-		Load_Configuration (ConfigList[CurrentConfigIndex]);
+		if (!Load_Configuration (ConfigList[CurrentConfigIndex])) {
+#if defined(__vita__)
+			A30_Vita_Log ("A4 controls: selected profile unavailable index=%d fallback=default\n",
+				CurrentConfigIndex);
+#endif
+			CurrentConfigIndex = -1;
+			Load_Default_Configuration ();
+		}
 	}
 
 	return ;
@@ -216,18 +226,11 @@ InputConfigMgrClass::Load_Current_Configuration (void)
 //	Save_Current_Configuration
 //
 ////////////////////////////////////////////////////////////////
-void
+bool
 InputConfigMgrClass::Save_Current_Configuration (void)
 {
-	if (CurrentConfigIndex < 0 || CurrentConfigIndex >= ConfigList.Count ()) {
-		return ;
-	}
-
-	//
-	//	Save this configuration
-	//
-	Save_Configuration (ConfigList[CurrentConfigIndex]);
-	return ;
+	if (CurrentConfigIndex < 0 || CurrentConfigIndex >= ConfigList.Count ()) return false;
+	return Save_Configuration (ConfigList[CurrentConfigIndex]);
 }
 
 
@@ -239,30 +242,11 @@ InputConfigMgrClass::Save_Current_Configuration (void)
 int
 InputConfigMgrClass::Add_Configuration (const WCHAR *display_name)
 {
-	//
-	//	Get a filename for the configuration
-	//
-	StringClass filename;
-	Get_Unique_Config_Filename (filename);
-
-	//
-	//	Build a new input config object
-	//
+	// Do not publish the new row until its user file has been saved.
 	InputConfigClass config;
 	config.Set_Display_Name (display_name);
-	config.Set_Filename (filename);
 	config.Set_Is_Custom (true);
-
-	//
-	//	Add the object to our list
-	//
-	CurrentConfigIndex = ConfigList.Add (config);
-
-	//
-	//	Now save the current configuration to this file
-	//
-	Save_Configuration (config);
-	return CurrentConfigIndex;
+	return Store_Custom_Profile (config, -1) ? CurrentConfigIndex : -1;
 }
 
 
@@ -415,18 +399,14 @@ InputConfigMgrClass::Load_Default_Configuration (void)
 //	Load_Configuration
 //
 ////////////////////////////////////////////////////////////////
-void
+bool
 InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)
 {
-	//
-	//	Anytime we loada configuration, it becomes our current config
-	//
-	CurrentConfigIndex = Find_Configuration (config.Get_Filename ());
-
-	//
-	//	Load the configuration into memory
-	//
-	Input::Load_Configuration (config.Get_Filename ());
+	const int selected = Find_Configuration (config.Get_Filename ());
+	if (selected < 0) return false;
+	const bool loaded = Input::Load_Configuration (config.Get_Filename (), config.Is_Custom ());
+	if (!loaded && !config.Is_Default ()) return false;
+	CurrentConfigIndex = selected;
 #if defined(RENEGADE_VITA_PORT)
 	//
 	//	The retail default profile is a keyboard/mouse map (W/A/S/D, mouse
@@ -450,7 +430,7 @@ InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)
 		ControlsMenuClass::Get_Instance ()->Reload ();
 	}
 
-	return ;
+	return true;
 }
 
 
@@ -459,53 +439,84 @@ InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)
 //	Save_Configuration
 //
 ////////////////////////////////////////////////////////////////
-void
+bool
 InputConfigMgrClass::Save_Configuration (const InputConfigClass &config)
 {
-	//
-	//	We can only save custom configurations
-	//
-	if (config.Is_Custom ()) {
-
-		//
-		//	Anytime we save a configuration, it becomes our current config...
-		//
-		CurrentConfigIndex = Find_Configuration (config.Get_Filename ());
-		Input::Save_Configuration (config.Get_Filename ());
-
-		//
-		//	Update the copy of this config in our internal list
-		//
-		if (CurrentConfigIndex != -1) {
-			ConfigList[CurrentConfigIndex] = config;
-		}
-#if defined(RENEGADE_VITA_PORT)
-		//
-		//	The list names the profile to load next time. Closing the program
-		// from the home screen never reaches Shutdown, so write it now.
-		//
-		Profile_List_Edited = true;
-		Save ();
-#endif
-
-	} else {
-
-		//
-		//	Make a name for a new configuration
-		//
+	if (!config.Is_Custom ()) {
 		WideStringClass new_name = TRANSLATE (IDS_MENU_CUSTOM);
 		new_name += config.Get_Display_Name ();
-
-		//
-		//	Add a new configuration to list (this saves the new
-		// configuration as well)
-		//
-		Add_Configuration (new_name);
+		return Add_Configuration (new_name) >= 0;
 	}
 
-	return ;
+	const int selected = Find_Configuration (config.Get_Filename ());
+	if (selected < 0 || !ConfigList[selected].Is_Custom ()) return false;
+#if defined(RENEGADE_VITA_PORT)
+	// An unchanged list needs only the provider's single-file replacement.
+	if (!Profile_List_Edited && Startup_Profile == selected && CurrentConfigIndex == selected &&
+		::rv_utf16_compare (ConfigList[selected].Get_Display_Name (), config.Get_Display_Name ()) == 0) {
+		return Input::Save_Configuration (config.Get_Filename ());
+	}
+#endif
+	return Store_Custom_Profile (config, selected);
 }
 
+
+// Only retire files named by Get_Unique_Config_Filename. Never remove
+// another settings file on the strength of a damaged dictionary entry.
+static void Retire_Profile_File (const char *name)
+{
+	if (::strnicmp (name, "input", 5) != 0) return;
+	const char *end = name + 5;
+	while (*end >= '0' && *end <= '9') ++end;
+	if (end - name < 7 || ::stricmp (end, ".cfg") != 0) return;
+	StringClass path;
+	path.Format ("user/config/%s", name);
+	FileClass *file = _TheWritingFileFactory->Get_File (path);
+	if (file != NULL) {
+		file->Delete ();
+		_TheWritingFileFactory->Return_File (file);
+	}
+}
+
+bool
+InputConfigMgrClass::Store_Custom_Profile (const InputConfigClass &config, int selected)
+{
+	// Switching profiles or renaming one touches two files. Publish a fresh
+	// binding file first. Until the dictionary commits, the old row and its
+	// complete bindings remain usable even across a home-screen close.
+	StringClass filename;
+	Get_Unique_Config_Filename (filename);
+	if (!Input::Save_Configuration (filename)) return false;
+	InputConfigClass updated = config;
+	updated.Set_Filename (filename);
+	const bool adding = selected < 0;
+	const int previous = CurrentConfigIndex;
+	InputConfigClass original;
+	if (adding) {
+		if (!ConfigList.Add (updated)) {
+			Retire_Profile_File (filename);
+			return false;
+		}
+		selected = ConfigList.Count () - 1;
+	} else {
+		original = ConfigList[selected];
+		ConfigList[selected] = updated;
+	}
+	CurrentConfigIndex = selected;
+	if (!Save ()) {
+		CurrentConfigIndex = previous;
+		if (adding) ConfigList.Delete (selected);
+		else ConfigList[selected] = original;
+		Retire_Profile_File (filename);
+		return false;
+	}
+#if defined(RENEGADE_VITA_PORT)
+	Profile_List_Edited = true;
+#endif
+	if (!adding && Find_Configuration (original.Get_Filename ()) < 0)
+		Retire_Profile_File (original.Get_Filename ());
+	return true;
+}
 
 ////////////////////////////////////////////////////////////////
 //
@@ -541,7 +552,8 @@ InputConfigMgrClass::Get_Unique_Config_Filename (StringClass &filename)
 		FileClass *probe = _TheWritingFileFactory->Get_File(full_path);
 		const bool exists = probe != NULL && probe->Is_Available();
 		if (probe != NULL) _TheWritingFileFactory->Return_File(probe);
-		if (!exists) break;
+		// A missing file can still belong to a recoverable profile in CONFIG.DAT.
+		if (!exists && Find_Configuration (filename) < 0) break;
 #else
 		full_path.Format ("%s\\%s", (const char *)config_path, filename);
 		if (::GetFileAttributes (full_path) == 0xFFFFFFFF) break;
@@ -557,7 +569,7 @@ InputConfigMgrClass::Get_Unique_Config_Filename (StringClass &filename)
 //	Save
 //
 ////////////////////////////////////////////////////////////////
-void
+bool
 InputConfigMgrClass::Save (void)
 {
 #if defined(RENEGADE_VITA_PORT)
@@ -567,7 +579,7 @@ InputConfigMgrClass::Save (void)
 #endif
 	WWASSERT (file != NULL);
 	if (file == NULL) {
-		return ;
+		return false;
 	}
 
 	//
@@ -577,7 +589,7 @@ InputConfigMgrClass::Save (void)
 	// The Controls menu saves too. A card that takes no file must not end the game.
 	if (file->Open (FileClass::WRITE) == 0) {
 		_TheWritingFileFactory->Return_File (file);
-		return ;
+		return false;
 	}
 #else
 	file->Open (FileClass::WRITE);
@@ -602,12 +614,14 @@ InputConfigMgrClass::Save (void)
 	//	Close the file
 	//
 	file->Close ();
+	bool saved = true;
 #if defined(RENEGADE_VITA_PORT)
+	saved = !file->Has_Write_Failed ();
 	_TheWritingFileFactory->Return_File (file);
 #else
 	_TheFileFactory->Return_File (file);
 #endif
-	return ;
+	return saved;
 }
 
 

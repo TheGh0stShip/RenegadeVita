@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev477](DEV477_CONTROL_RECOVERY.md) · PSTV fell back to the default controls, moved in M02 and stopped on release with the selected file missing. | Check manual warnings, secondary bindings and failed writes on hardware. Test startup on handheld. |
 | [Dev476](DEV476_INDEXED_RENDER.md) · At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches. | Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld. |
 | [Dev475](DEV475_CONTROL_PROFILES.md) · Host deletion kept the selected profile. PSTV skipped two unchanged list writes. | Check custom profile deletion and interrupted writes on both devices. |
 | [Dev474](DEV474_WEATHER_RENDER.md) · At the dam, PSTV averaged 24.23 FPS with the original draw and 24.24 with camera reuse. | [Dev476](DEV476_INDEXED_RENDER.md) separated direct array costs. Check moving views and handheld frame pacing. |

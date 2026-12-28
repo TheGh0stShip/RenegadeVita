@@ -702,8 +702,12 @@ int main() {
         text = INPUTCONFIGMGR.read_text(encoding='latin-1')
         load = text[text.index('InputConfigMgrClass::Load_Configuration (const InputConfigClass &config)'):]
         load = load[:load.index('\n}\n')]
-        self.assertRegex(load, r'Input::Load_Configuration \(config\.Get_Filename \(\)\);\s*'
-                         r'#if defined\(RENEGADE_VITA_PORT\)[\s\S]*?if \(config\.Is_Default \(\)\) \{\s*'
+        read = 'Input::Load_Configuration (config.Get_Filename (), config.Is_Custom ())'
+        self.assertIn(read, load)
+        self.assertLess(load.index(read), load.index('if (!loaded && !config.Is_Default ()) return false;'))
+        self.assertLess(load.index('if (!loaded && !config.Is_Default ()) return false;'),
+                        load.index('CurrentConfigIndex = selected;'))
+        self.assertRegex(load, r'if \(config\.Is_Default \(\)\) \{\s*'
                          r'A31_Interactive_Configure_Vita_Controls \(\);')
         # The UI reload must observe the Vita bindings, not the retail ones.
         self.assertLess(load.index('A31_Interactive_Configure_Vita_Controls'),

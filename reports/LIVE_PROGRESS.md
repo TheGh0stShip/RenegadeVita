@@ -1,12 +1,22 @@
 # Live engineering progress
 
+## Dev477 · December 28, 2026
+
+[████] 4/4 control recovery checks complete.
+
+[Dev477](DEV477_CONTROL_RECOVERY.md) passed the host dialogs, ARM package,
+Vita3K installation and PSTV trial. With the selected custom file missing,
+the M02 player moved 2.064 game units and stopped. Quit preserved the list.
+The original saves and settings were restored. Check failure during
+profile deletion next. Handheld verification and beta remain open.
+
 ## Dev476 · December 28, 2026
 
 [████] 4/4 indexed rendering checks complete.
 
 [Dev476](DEV476_INDEXED_RENDER.md) passed the host comparison, ARM packaging,
 Vita3K installation and two 480-frame PSTV trials. At the M02 dam, PSTV averaged 24.33 FPS with the original draw and 24.58 with sequential batches.
-Keep the change opt-in. All 960 frames missed 30 FPS. The PSTV is idle on dev475.
+Keep the change opt-in. All 960 frames missed 30 FPS. The test ended on dev475.
 Measure mesh setup and batches that still copy individual vertices. Repeat with a moving camera and on handheld.
 
 ## Dev475 · December 28, 2026

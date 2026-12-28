@@ -75,7 +75,7 @@ public:
 	//
 	//	Save/load support
 	//
-	static void		Save (void);
+	static bool		Save (void);
 	static void		Load (void);
 
 	//
@@ -86,9 +86,9 @@ public:
 	static bool		Current_Configuration_Is_Custom (void);
 	static void		Load_Current_Configuration (void);
 	static void		Load_Default_Configuration (void);
-	static void		Load_Configuration (const InputConfigClass &config);
-	static void		Save_Current_Configuration (void);	
-	static void		Save_Configuration (const InputConfigClass &config);
+	static bool		Load_Configuration (const InputConfigClass &config);
+	static bool		Save_Current_Configuration (void);
+	static bool		Save_Configuration (const InputConfigClass &config);
 
 
 	//
@@ -112,6 +112,7 @@ private:
 	////////////////////////////////////////////////////////////////
 	static int		Find_Configuration (const char *filename);
 	static void		Get_Unique_Config_Filename (StringClass &filename);
+	static bool		Store_Custom_Profile (const InputConfigClass &config, int selected);
 	static void		Get_Config_Path (StringClass &full_path);
 
 	//

@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev477 · Player movement with a missing control profile
+
+[Dev477](../DEV477_CONTROL_RECOVERY.md) used the same save as dev476 in slot 02. PSTV started with default controls after a custom file failed to load. One 700 ms forward input moved the grounded player 2.06 game units. The player stopped, EVA opened on objective 203 and Quit preserved the list. Mission completion remains open.
+
 ## Dev476 · Triangle submission at the dam
 
 [Dev476](../DEV476_INDEXED_RENDER.md) compared 480 stationary frames per setting on PSTV.

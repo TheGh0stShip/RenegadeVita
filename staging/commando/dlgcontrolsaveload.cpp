@@ -274,8 +274,11 @@ ControlSaveLoadMenuClass::Load_Config (void)
 			//
 			//	Load this configuration
 			//
-			InputConfigMgrClass::Load_Configuration (*config);
-			End_Dialog ();
+			if (InputConfigMgrClass::Load_Configuration (*config)) {
+				End_Dialog ();
+			} else {
+				DlgMsgBox::DoDialog (L"Load failed", L"This control profile is missing or damaged. Your controls are unchanged.");
+			}
 		}
 	}
 
@@ -336,14 +339,13 @@ ControlSaveLoadMenuClass::Save_Config (bool prompt)
 						//
 						//	Update the name of this configuration
 						//
-						config->Set_Display_Name (display_name);
-						list_ctrl->Set_Entry_Text (curr_sel, 0, display_name);
-						
-						//
-						//	Save the configuration
-						//
-						InputConfigMgrClass::Save_Configuration (*config);
-						End_Dialog ();
+						InputConfigClass proposed = *config;
+						proposed.Set_Display_Name (display_name);
+						if (InputConfigMgrClass::Save_Configuration (proposed)) {
+							End_Dialog ();
+						} else {
+							DlgMsgBox::DoDialog (L"Save failed", L"Could not finish saving this control profile. Check free space and try again.");
+						}
 					}
 
 				} else {
@@ -366,8 +368,11 @@ ControlSaveLoadMenuClass::Save_Config (bool prompt)
 				//
 				//	Add a new configuration
 				//
-				InputConfigMgrClass::Add_Configuration (display_name);
-				End_Dialog ();
+				if (InputConfigMgrClass::Add_Configuration (display_name) >= 0) {
+					End_Dialog ();
+				} else {
+					DlgMsgBox::DoDialog (L"Save failed", L"Could not create this control profile. Check free space and try again.");
+				}
 
 			} else {
 

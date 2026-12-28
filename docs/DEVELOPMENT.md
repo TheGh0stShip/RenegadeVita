@@ -29,6 +29,15 @@ change only the selection and check it after normal exit. See the
 [dev475 results](../reports/DEV475_CONTROL_PROFILES.md) for the
 unchanged-file check and the remaining hardware cases.
 
+For [dev477](../reports/DEV477_CONTROL_RECOVERY.md), save a secondary binding
+with its primary blank. Restart, check the secondary, then close the game
+and move the selected profile file out of the disposable folder. Leave
+`CONFIG.DAT` intact. Start again, verify movement and release, then quit
+without editing the controls. Compare the list with its original hash.
+Restore the file and verify the profile works again. Test a refused load
+in the menu separately. The same row should still be selected after
+dismissing the warning, with the previous bindings intact.
+
 ## Check slow quicksaves
 
 Run `python3 -B -m unittest tools.test_vita_user_settings tools.test_quick_save_writer tools.test_manual_save` after staging. The [dev473 test](../reports/DEV473_SAVE_ORDER.md) holds the host writer through the actual pause timeout. Check both overwrite directions, the next quicksave and a cold start. Use disposable saves. Keep the card inserted throughout hardware checks.

@@ -145,6 +145,18 @@ is readable. [The menu](../reports/DEV451_SAVE_MENU.md) also reserves
 names with partial writes or recovery copies. These safeguards are
 absent from dev419 and dev433.
 
+## My custom controls are missing
+
+[Internal dev477](../reports/DEV477_CONTROL_RECOVERY.md) starts with default
+controls if it cannot read the selected custom profile. To recover that
+profile, close the game and back up the entire `user/config` folder. Restore
+`CONFIG.DAT` and its matching `inputNN.cfg` files together from a known
+good backup. Restoring only the list cannot recover the bindings.
+
+If **Load failed** appears in the menu, dismiss it and select a working
+profile. If **Save failed** appears, check available space and retry before
+exiting. A change that works in the current session may not survive a restart.
+
 ## My controls changed after deleting a profile
 
 On older builds, deleting a profile above the one in use can shift

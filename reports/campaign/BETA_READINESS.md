@@ -12,6 +12,9 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev450 recovery](../DEV450_SAVE_RECOVERY.md) restored all 12 early campaign saves in fresh host processes and preserved each original hash and partial file. PSTV restored and loaded a missing M03 slot. | Verify interrupted writes on handheld, including storage exhaustion and the visible outcome. |
+| [Dev450 assisted host campaign](CLAUDE_INTEGRATION_REVIEW.md) completed 12 missions, 11 handoffs and 12 saved ranks with no retries. | The pilot restored 49,035 points and skipped the finale movie. Two [fresh unassisted profiles](M01_READINESS.md) stopped in M02 and an uneven one stopped in M01. |
+| [Dev449 PSTV](M03_READINESS.md) restored pending 1000 and 1001 together on a cold launch and preserved them in the next quicksave. | Verify later script callbacks, presentation and the rest of M03 in ordinary play. |
 | [Dev449 M03](M03_READINESS.md) restored the beach autosave on PSTV. A native save confirmed primary 1000 and EVA then selected secondary 1001. The host separately verified primary 1000 at all three steps. | Observe dialogue and labels and finish M03 under ordinary controls. |
 | [Dev449 fresh profiles](M01_READINESS.md) cleared M13 three times. Two passed M01, and one reached goal 36 in M02. | The 33 ms profile stopped at the first M01 goal. No fresh profile cleared M02. |
 | [Dev448 PSTV](M02_READINESS.md) won from a late M02 save, wrote rank 2, finished the movie and restored control in M03. The host independently reached the M03 beach from a dam save. | Finish M02 from its start on hardware. Check the movie, subtitles, audio and [M03 progress](M03_READINESS.md) beyond the host stop at goal 15. |

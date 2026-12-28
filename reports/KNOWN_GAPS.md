@@ -1,5 +1,21 @@
 # Known gaps
 
+## Dev450 · December 28, 2026
+
+The [recovery test](DEV450_SAVE_RECOVERY.md) starts with the file
+layout left by an interrupted replacement. Actual power loss, full
+storage, removal, a failing directory scan and visible feedback on
+both devices remain untested. A partial file alone cannot restore
+the last completed save. The host link tests do not establish how
+the Vita filesystem treats links.
+
+All eight fresh [M02 attempts](campaign/M02_READINESS.md) ended in
+death. The uneven profile ran out of retries in M01. Check the
+approach with ordinary player controls. The M03 route stopped after
+secondary 1002 appeared, before its completion check. Compare later
+script state across reloads. The pilot results do not settle visible
+content, audio, suspension or handheld input.
+
 ## Dev449 · December 28, 2026
 
 The [M02 win on PSTV](campaign/M02_READINESS.md) started just outside

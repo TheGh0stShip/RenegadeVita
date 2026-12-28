@@ -1,5 +1,41 @@
 # M03 readiness: source and retail-data trace
 
+## Cold restarts on PSTV and host · December 28, 2026
+
+On dev449 PSTV a new process loaded the native file containing only
+primary 1000. Control was available at frame zero. The count changed
+from one to two at frame 93. Slot A contained exactly pending primary
+1000 and pending secondary 1001. A second process loaded that same
+file, reported control and two objectives on the first frame, then
+wrote B. Both saves held the same objective IDs, types and statuses.
+EVA selected 1001 in both sessions. The next-slot setting moved to B
+then A. The first save stayed byte-identical when the second was written.
+
+| PSTV process | Gameplay frames | Worker total | Flush and close |
+| --- | ---: | ---: | ---: |
+| Single objective to A | 298 | 268.894 ms | 181.721 ms |
+| Cold A to B | 380 | 1,384.784 ms | 1,207.964 ms |
+
+Both sessions exited cleanly. The two original saves, three configs
+and executable matched after cleanup. A long worker time can overlap
+gameplay. It does not measure the length of a visible pause.
+
+The dev450 host separately loaded the primary-only file with the
+repeating steps 16, 33, 50, 33, 66, 25, 41 and 33 ms. The pilot
+reported 1001 at 2.64 seconds and stopped after 2,673 simulated
+milliseconds. The resulting file passed a separate 600-frame
+pilot-free reload at 33 ms.
+
+### Where the unassisted handoff stopped
+
+In the dev449 handoff log, the village marker 1100006 preceded the
+addition of pending secondary 1002. Goal 15 is a separate route target.
+The explicit check for 1002 comes later, at goal 18. The original
+`M03_Mission_Complete_Zone` at 2000817 does not require secondary 1002.
+This stop cannot establish that the mission is unwinnable. Check the
+objective controller's saved counters and queued callbacks before and
+after another restart later in M03.
+
 ## Dev449 PSTV beach objective check · December 28, 2026
 
 The dev449 player loaded a private copy of the previous PSTV autosave
@@ -338,7 +374,7 @@ parameter selects the action: 1 complete, 2 fail, 3 add, 4 unhide (:185-197).
 |---|---|---|
 | Intro | `M03_Intro_Substitute` starts M03CON039 after 8.5 seconds. M03CON001 and M03CON012 completion send 300,3 and 301,3 | Adds 1000 "Locate Comm Center" and 1001 beachhead |
 | Beach | gunboat 1100003 `M03_Gunboat_Controller_RMV` (:820), `x3b_hoverxplode.txt` → 1212283/1212284 | Completing 1001 drops a power-up and sends gunboat `2000,1` (:634-651) |
-| SAMs | `M03_SAM_Site_Logic` (:5009) → 302/304; `x3c_bigguns*.txt` → `306,1` | 1002/1004 counters (:574-632) |
+| Village and shore objectives | `M00_Trigger_When_Killed_RMV` observers 6004095 and 6004244 send `302,1`. Observers 6004089 and 6004083 send `304,1`. The separate `M03_SAM_Site_Logic` callback creates the replacement visual. | The objective controller receives the 1002 and 1004 counter events. The cinematic scripts send `306,1` separately. |
 | Base entry | type `300,1` → `Complete_Mission_Objective(1000)` sends `BASE_ENTERED` to 1150002 (:524-528) | Comm Center stops self-healing (:6188-6201) |
 | Con yard | zone 1144636 `RMV_Trigger_Zone 1100004,308,3` | Adds 1008 "Access mainframe" (:431) |
 | Terminal | 1100009 `RMV_M03_Comm_Center_Terminal::Poked` sends `308,1` (:1339) and starts M03CON008; `M03_Mct_Poke` sends `MCT_ACCESSED` to 2009818 (:6166) | When the conversation ends: `SAKURA_DOGFIGHT`, `Grant_Key(5)`, creates "Boss" (:1349-1367) |

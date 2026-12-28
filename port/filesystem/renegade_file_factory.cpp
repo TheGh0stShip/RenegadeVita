@@ -13,9 +13,14 @@
 #include <stdlib.h>
 #include <atomic>
 #include <chrono>
+#include <dirent.h>
+#include <errno.h>
+#include <string>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <vector>
 #if defined(__vita__)
 #include <psp2/kernel/threadmgr.h>
 #endif
@@ -353,13 +358,13 @@ bool Renegade_Recover_Interrupted_Replace(const char *destination)
 	const int length = snprintf(previous, sizeof(previous), "%s.previous", destination);
 	if (length <= 0 || length >= static_cast<int>(sizeof(previous))) return false;
 	struct stat status;
-	if (stat(previous, &status) != 0) return false;
-	if (stat(destination, &status) == 0) {
+	if (lstat(previous, &status) != 0 || !S_ISREG(status.st_mode)) return false;
+	if (lstat(destination, &status) == 0) {
 		// The new file reached its slot; only the cleanup was interrupted.
-		remove(previous);
+		if (S_ISREG(status.st_mode)) remove(previous);
 		return false;
 	}
-	return Platform_Rename(previous, destination) == 0;
+	return errno == ENOENT && Platform_Rename(previous, destination) == 0;
 }
 
 namespace {
@@ -433,6 +438,39 @@ void *Write_Save(void *)
 }
 
 }  // namespace
+
+unsigned Renegade_Recover_Interrupted_Saves(const RenegadePathRoots &roots)
+{
+	// An interruption between the two native renames hides the old slot
+	// from both *.sav menus. An exact-name open would recover it too late.
+	if (Is_Save_Running()) return 0;
+	const auto folder = Renegade_Resolve_Path(roots, "save", RENEGADE_PATH_READ);
+	struct stat status;
+	if (!folder.success || !folder.writable_namespace ||
+		lstat(folder.physical, &status) != 0 || !S_ISDIR(status.st_mode)) return 0;
+	DIR *directory = opendir(folder.physical);
+	if (!directory) return 0;
+	std::vector<std::string> slots;
+	while (dirent *entry = readdir(directory)) {
+		const char *name = entry->d_name;
+		const size_t length = strlen(name);
+		constexpr size_t suffix = sizeof(".previous") - 1;
+		if (length <= 4 + suffix || strcmp(name + length - suffix, ".previous") ||
+			strncasecmp(name + length - suffix - 4, ".sav", 4) || strpbrk(name, "\\:")) continue;
+		slots.emplace_back(name, length - suffix);
+	}
+	closedir(directory);
+
+	// Resolve each bare save name after closing the directory. This also
+	// protects a committed slot whose spelling differs only in case.
+	unsigned recovered = 0;
+	for (const auto &slot : slots) {
+		const auto path = Renegade_Resolve_Path(roots, slot.c_str(), RENEGADE_PATH_READ);
+		if (path.success && path.writable_namespace && path.confirmed_missing &&
+			Renegade_Recover_Interrupted_Replace(path.physical)) ++recovered;
+	}
+	return recovered;
+}
 
 void Renegade_File_Factory_Write_Next_Beside_Play(void)
 {

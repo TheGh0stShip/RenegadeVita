@@ -661,6 +661,20 @@ int main()
 		CHECK(second_reader.Is_Available());
 		CHECK(Read_All(user + "/save/slot.sav") == "new");
 		CHECK(stat((user + "/save/slot.sav.previous").c_str(), &status) != 0);
+
+		// Neither a directory nor a dangling link is a committed replacement.
+		const std::string blocked = user + "/save/blocked.sav";
+		const std::string aside = blocked + ".previous";
+		FILE *backup = std::fopen(aside.c_str(), "wb");
+		CHECK(backup && std::fputs("keep", backup) >= 0 && std::fclose(backup) == 0);
+		CHECK(mkdir(blocked.c_str(), 0700) == 0);
+		CHECK(!Renegade_Recover_Interrupted_Replace(blocked.c_str()));
+		CHECK(Read_All(aside) == "keep" && rmdir(blocked.c_str()) == 0);
+		CHECK(symlink("unavailable", blocked.c_str()) == 0);
+		CHECK(!Renegade_Recover_Interrupted_Replace(blocked.c_str()));
+		CHECK(lstat(blocked.c_str(), &status) == 0 && S_ISLNK(status.st_mode));
+		CHECK(Read_All(aside) == "keep");
+		CHECK(unlink(blocked.c_str()) == 0 && unlink(aside.c_str()) == 0);
 	}
 
 	// A crash mid-write leaves a stale, longer "<slot>.pending"; the next

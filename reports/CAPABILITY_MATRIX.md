@@ -4,6 +4,9 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev450 recovery](DEV450_SAVE_RECOVERY.md) passed across all 12 maps on the host. PSTV restored a missing M03 save at startup and loaded it through the original menu. | Check real storage failures, slow media and handheld recovery. |
+| [Dev450 host](campaign/CLAUDE_INTEGRATION_REVIEW.md) recorded 12 assisted wins and 11 inventory handoffs. All three archived complete runs passed the stronger checks as assisted. | Complete an unassisted campaign on hardware. Fresh profiles stopped in M01 or M02. |
+| [Dev449 M03 reload](campaign/M03_READINESS.md) carried 1000 and 1001 through a new PSTV process and into the other quicksave. | Compare later counters and timers with continued play. |
 | [Dev449 M03](campaign/M03_READINESS.md) restored the dev448 PSTV autosave. A native save confirmed primary 1000 and EVA then selected secondary 1001. All six host checkpoint reloads passed 600 frames. | Verify presentation, play past the beach and check the goal 15 stop. |
 | [Dev449](campaign/M02_READINESS.md) reads the 40-byte and 44-byte movement records. Six native-save replays which previously failed to load now reach gameplay on the host. | Check further recovery through a complete level and verify behavior on handheld. |
 | [Dev448 PSTV](campaign/M02_READINESS.md) confirmed the dam objective, key 6, a fresh quicksave load and M02 completion from a separate late save. The original movie finished and M03 returned control. | Finish the entire mission, check subtitles and observe the movie. Investigate [M03 goal 15](campaign/M03_READINESS.md) on the host. |

@@ -56,6 +56,18 @@ to read during play and prepares them on the next loading screen. These lists
 are `ux0:data/renegade/user/cache/*.first-use`. They hold file names only and
 can be deleted at any time.
 
+## A save disappears after an interrupted write
+
+Close the game and back up the whole `user/save/` directory, including
+files ending in `.previous` or `.pending`. Keep your configuration
+backup with it. A `.sav.pending` file can be incomplete. Do not rename
+it over a working save.
+
+Internal dev450 checks for missing slots before opening the menus. If
+`savegame03.sav` is missing and its `savegame03.sav.previous` backup
+exists, the game restores the earlier file. The normal load checks
+still apply. This change is absent from the dev419 and dev433 downloads.
+
 ## Quicksave rotation after a storage error
 
 Back up the entire `ux0:data/renegade/user/` directory before making

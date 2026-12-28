@@ -23,7 +23,9 @@ def timestamp():
 
 
 def run_map(binary, retail, folder, mission, signals=False, fresh_process=False, frame=600, vehicle=None,
-            play_storage=None):
+            play_storage=None, interrupted_replace=False):
+    if interrupted_replace and not fresh_process:
+        raise ValueError("Interrupted replacement requires a fresh process")
     user = folder / "user"
     for subdir in (user / "save", folder / "cache", folder / "mods"):
         subdir.mkdir(parents=True)
@@ -39,6 +41,10 @@ def run_map(binary, retail, folder, mission, signals=False, fresh_process=False,
     if play_storage:
         env["A31_HOST_PLAY_STORAGE"] = play_storage
     log = folder / "run.log"
+    save = user / "save" / "hostresume.sav"
+    previous = save.with_suffix(".sav.previous")
+    pending = save.with_suffix(".sav.pending")
+    committed = None
     start = timestamp()
     with log.open("xb") as stream:
         for step in ("save", "load") if fresh_process else (None,):
@@ -54,9 +60,18 @@ def run_map(binary, retail, folder, mission, signals=False, fresh_process=False,
                 status = "timeout"
             if status != 0:
                 break
+            if interrupted_replace and step == "save":
+                # Only this probe's newly written file, in its fresh private
+                # profile. Reproduce the gap between the two Vita renames.
+                if not save.is_file() or not save.stat().st_size or previous.exists() or pending.exists():
+                    status = "unexpected save layout"
+                    break
+                committed = digest(save)
+                with pending.open("xb") as partial:
+                    partial.write(b"partial")
+                save.rename(previous)
     text = log.read_text(errors="replace")
     lines = text.splitlines()
-    save = user / "save" / "hostresume.sav"
     objects = re.findall(r"^a31\.resume_objects saved=.*$", text, re.M)
     observers = re.findall(r"^a31\.resume_observers saved=(\d+) loaded=(\d+) match=1$", text, re.M)
     checks = {
@@ -73,6 +88,16 @@ def run_map(binary, retail, folder, mission, signals=False, fresh_process=False,
     }
     if fresh_process:
         checks["fresh_process"] = "a31.campaign_resume_fresh_process_written=true" in lines
+    if interrupted_replace:
+        # An exact-name open can also restore the file. Require discovery
+        # at startup, before admission, and compare the actual bytes.
+        stages = ("a31.campaign_resume_fresh_process_written=", "a31.interrupted_saves_restored=",
+                  "a31.campaign_resume_archive_admitted=")
+        checks["startup_recovery"] = [line for line in lines if line.startswith(stages)] == [
+            stages[0] + "true", stages[1] + "1", stages[2] + "true"]
+        checks["committed_intact"] = (committed is not None and save.is_file() and digest(save) == committed
+                                      and not previous.exists())
+        checks["partial_untouched"] = pending.is_file() and pending.read_bytes() == b"partial"
     if vehicle:
         checks["vehicle"] = "a31.resume_vehicle_exit out=1 " in text and re.search(
             r"^a31\.resume_moment conversations=\d+ vehicle=([1-9]\d*)/\1 ", text, re.M) is not None
@@ -86,7 +111,8 @@ def run_map(binary, retail, folder, mission, signals=False, fresh_process=False,
         checks["signals"] = signal is not None and int(signal[1]) <= int(signal[2])
     return dict(mission=mission, start=start, end=timestamp(), status=status,
                 passed=all(checks.values()), checks=checks, observers=observers, objects=objects,
-                log_sha256=digest(log), save_sha256=digest(save) if save.is_file() else None)
+                log_sha256=digest(log), save_sha256=digest(save) if save.is_file() else None,
+                before_interruption_sha256=committed)
 
 
 def main():
@@ -97,12 +123,16 @@ def main():
     parser.add_argument("--signals", action="store_true",
                         help="Save while script signals and a monitored sound are still under way")
     parser.add_argument("--fresh-process", action="store_true", help="Load each save in a new process")
+    parser.add_argument("--interrupted-replace", action="store_true",
+                        help="Simulate an interrupted save replacement between fresh processes")
     parser.add_argument("--frame", type=int, default=600, help="Save after this many frames (default 600)")
     parser.add_argument("--vehicle", help="Save from the driver's seat of this type, for example GDI_Humm-vee_Player")
     parser.add_argument("--play-storage", choices=("on", "off"),
                         help="Prepare each mission as the console does, with the shared files in memory or without")
     parser.add_argument("--mission", action="append", choices=MISSIONS, help="Only this map; may be repeated")
     args = parser.parse_args()
+    if args.interrupted_replace and not args.fresh_process:
+        parser.error("--interrupted-replace requires --fresh-process")
     folder = args.output.resolve()
     if (ROOT / "build").resolve() not in folder.parents or folder.exists():
         parser.error("Choose a new directory below build/")
@@ -116,11 +146,12 @@ def main():
     report = dict(platform="desktop", probe="CAMPAIGN_RESUME", signals=args.signals,
                   fresh_process=args.fresh_process, save_frame=args.frame, vehicle=args.vehicle,
                   play_storage=args.play_storage, binary_sha256=digest(binary),
+                  interrupted_replace=args.interrupted_replace,
                   limitations="Fixed-step early save and reload. No mission completion or hardware validation.",
                   runs=runs)
     for mission in args.mission or MISSIONS:
         result = run_map(binary, retail, folder / mission, mission, args.signals, args.fresh_process, args.frame,
-                         args.vehicle, args.play_storage)
+                         args.vehicle, args.play_storage, args.interrupted_replace)
         runs.append(result)
         (folder / "manifest.json").write_text(json.dumps(report, indent=2) + "\n")
         print(mission, "PASS" if result["passed"] else "FAIL", flush=True)

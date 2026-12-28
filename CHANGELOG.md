@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Restored a missing save from its previous copy at startup so Load Game can list the slot after an interrupted replacement. Partial writes stay separate.
+- Tightened [campaign pilot verification](tools/campaign_pilot/README.md). It checks assistance, mission counts, retries, timing and handoffs. Uneven runs now respect their simulated time limit.
+- Verified that [both M03 beach objectives](reports/campaign/M03_READINESS.md) survived a cold PSTV reload and a second native quicksave.
 - Fixed host reloads of saves containing Vita path actions. Both layouts now load, and new saves use the existing Vita layout.
 - Verified [M02 to M03 on PSTV](reports/campaign/M02_READINESS.md) from a late save. Added checks for the dam objective, key ring and unassisted host handoff from a pending save.
 - Prevented a held rear contact from toggling the camera twice after a missed sample or menu change. A deliberate right-stick reversal or stronger push can now register as soon as the menu opens or closes.

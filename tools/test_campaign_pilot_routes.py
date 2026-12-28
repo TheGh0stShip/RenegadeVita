@@ -267,7 +267,7 @@ class ScoreProgressTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        options = mock.Mock(mission="M10", assist=True, output=Path(folder.name),
+        options = mock.Mock(mission="M10", assist=False, steps=None, output=Path(folder.name),
                             binary=ROOT / "fake", retail=ROOT, route=None, checkpoint_goal=None, load_save=None)
         with mock.patch.object(run_campaign_pilot.subprocess, "Popen"), contextlib.redirect_stdout(io.StringIO()):
             _, self.log = run_campaign_pilot.play(options, 33)
@@ -276,13 +276,21 @@ class ScoreProgressTests(unittest.TestCase):
         self.path.write_text(self.ranks)
         self.trace = [
             "a31.mission_ranks_loaded=true,count=0,error=0",
+            "A4 campaign pilot: begin mission=M10.mix goals=25 class=UNASSISTED",
+            "a31.campaign_pilot_route_loaded=true",
             "a31.campaign_pilot_mission_won=true",
             "a31.stage=campaign_original_score_movie_level_handoff",
+            "a31.campaign_handoff_original_end_game=true",
             "a31.campaign_handoff_next_archive=M11.mix",
+            "a31.campaign_handoff_state_saved=true",
             "a31.campaign_pilot_handed_off=true",
             "A3.1 original M10.mix pilot runtime: PASS",
             "a31.mission_ranks_loaded=true,count=1,error=0",
             "a31.campaign_handoff_state_restored=true",
+            "a31.campaign_handoff_vitals health=60/100 shield=0/100 restored=1",
+            "a31.campaign_handoff_inventory_restored=true",
+            "A4 campaign pilot: begin mission=M11.mix goals=60 class=UNASSISTED",
+            "a31.campaign_pilot_route_loaded=true",
             "a31.campaign_pilot_mission_won=true",
             "a31.stage=campaign_original_m11_finale",
             "a31.campaign_finale_score_boundary=true",
@@ -331,7 +339,64 @@ class ScoreProgressTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.check(self.trace)
         # A single non-final mission stops before the score dialog.
-        self.check([self.trace[0], self.trace[1], self.trace[5]], count=1)
+        self.check(self.trace[:4] + ["A3.1 original M10.mix pilot runtime: PASS"], count=1)
+
+    def test_each_attempt_requires_the_requested_assistance_and_mission(self):
+        self.check(self.trace)
+        with self.assertRaises(ValueError):
+            self.check(self.trace, count=3)
+        retry = [self.trace[1], "a31.campaign_pilot_restarted=true"]
+        trace = self.trace[:3] + retry + self.trace[3:]
+        self.check(trace)
+        with self.assertRaises(ValueError):
+            run_campaign_pilot.verify_progress(self.log, "M10", 2, restarts=0)
+        for index in [i for i, row in enumerate(trace) if "begin mission=" in row]:
+            for bad in ["class=ASSISTED", "class=UNKNOWN", ""]:
+                changed = trace.copy()
+                changed[index] = changed[index].replace("class=UNASSISTED", bad)
+                with self.subTest(index=index, bad=bad), self.assertRaises(ValueError):
+                    self.check(changed)
+        with self.assertRaises(ValueError):
+            self.check(self.trace[:3] + ["A4 campaign pilot: t=1 pos=0 assist teleport"] + self.trace[3:])
+        aided = [s.replace("UNASSISTED", "ASSISTED") for s in trace]
+        self.log.write_text("\n".join(aided))
+        run_campaign_pilot.verify_progress(self.log, "M10", 2, assisted=True)
+        with self.assertRaises(ValueError):
+            run_campaign_pilot.verify_progress(self.log, "M10", 2)
+
+    def test_step_pattern_and_nominal_rate_must_match_every_mission(self):
+        nominal = "a31.host_replay_frame_ms=33 native_timing_changed=0"
+        pattern = "a31.campaign_pilot_steps_ms=16,33,50"
+        lines = []
+        for line in self.trace:
+            if line.startswith("a31.mission_ranks_loaded="):
+                lines.append(nominal)
+            lines.append(line)
+            if line == "a31.campaign_pilot_route_loaded=true":
+                lines.append(pattern)
+        self.log.write_text("\n".join(lines))
+        run_campaign_pilot.verify_progress(self.log, "M10", 2, step=33, steps="16,33,50")
+        for step, steps in [(16, "16,33,50"), (33, None), (33, "50,33,16")]:
+            with self.assertRaises(ValueError):
+                run_campaign_pilot.verify_progress(self.log, "M10", 2, step=step, steps=steps)
+        self.log.write_text("\n".join(lines).replace(pattern, "", 1))
+        with self.assertRaises(ValueError):
+            run_campaign_pilot.verify_progress(self.log, "M10", 2, step=33, steps="16,33,50")
+        lines.remove(pattern)
+        self.log.write_text("\n".join(lines + [pattern]))
+        with self.assertRaises(ValueError):
+            run_campaign_pilot.verify_progress(self.log, "M10", 2, step=33, steps="16,33,50")
+
+    def test_run_dimensions_are_checked_before_launch(self):
+        parse = run_campaign_pilot.parse_options
+        parse(["M13", "--missions", "12"])
+        parse(["M00", "--step", "33", "--steps", "16,33,50,33,66,25,41,33"])
+        for args in (["--missions", "13"], ["--step", "33", "--step", "33"],
+                     ["--step", "16", "--step", "50", "--steps", "50"],
+                     ["--seconds", "0"], ["--seconds", "4294968"], ["--restarts", "-1"],
+                     *(["--steps", bad] for bad in ("", "0", "201", "50garbage", "4,,5", "16,", "3.3"))):
+            with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parse(["M13", *args])
 
 
 class M01HandoffTests(unittest.TestCase):
@@ -403,7 +468,11 @@ class CheckpointTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.log = self.root / "run.log"
         self.opts = mock.Mock(mission="M08", checkpoint_goal=12, load_frames=600, require_vehicle=False, load_save=None,
+                              assist=False, steps=None,
                               binary=ROOT / "fake", retail=ROOT)
+        self.start = ["a31.host_replay_frame_ms=33 native_timing_changed=0",
+                      "A4 campaign pilot: begin mission=M08.mix goals=38 class=UNASSISTED",
+                      "a31.campaign_pilot_route_loaded=true"]
         self.written = [
             "A4 campaign pilot: t=90.0 pos=88.0,310.0,-13.2 goal_begin 12 line=14 goto 100361 #",
             "A4 campaign pilot: t=104.71 pos=88.8,320.3,-13.2 goal_done 12 goto 100361 seconds=16.9",
@@ -418,7 +487,7 @@ class CheckpointTests(unittest.TestCase):
         self.save.with_suffix(".txt").write_text("probe")
 
     def check(self, change=False):
-        self.log.write_text("\n".join(self.written))
+        self.log.write_text("\n".join(self.start + self.written))
         (self.root / "reload.log").unlink(missing_ok=True)
 
         def reload(command, *, cwd, env, stdout, **kwargs):
@@ -426,7 +495,8 @@ class CheckpointTests(unittest.TestCase):
             self.assertEqual(cwd, self.root)
             self.assertEqual(env["A31_HOST_FRESH_PROCESS"], "load")
             self.assertFalse(any(name.startswith("A31_HOST_PILOT") for name in env))
-            stdout.write("\n".join(self.loaded).encode())
+            stdout.write(("a31.host_replay_frame_ms=33 native_timing_changed=0\n" +
+                          "\n".join(self.loaded)).encode())
             if change:
                 self.save.write_bytes(b"replaced")
             return subprocess.CompletedProcess(command, 0)
@@ -435,6 +505,15 @@ class CheckpointTests(unittest.TestCase):
                 mock.patch.object(run_campaign_pilot.subprocess, "run", side_effect=reload), \
                 contextlib.redirect_stdout(io.StringIO()):
             run_campaign_pilot.check_checkpoint(self.opts, 33, self.log, 20)
+
+    def test_checkpoint_requires_original_class_and_no_restart(self):
+        self.opts.assist = True
+        with self.assertRaises(ValueError):
+            self.check()
+        self.opts.assist = False
+        self.start += [self.start[1], "a31.campaign_pilot_restarted=true"]
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_checkpoint_must_be_written_and_reloaded_without_a_pilot(self):
         self.check()
@@ -489,6 +568,14 @@ class CheckpointTests(unittest.TestCase):
     def test_reload_must_leave_the_save_unchanged(self):
         with self.assertRaises(ValueError):
             self.check(change=True)
+
+    def test_cold_reload_rejects_a_second_clock_or_pilot(self):
+        for extra in ("a31.host_replay_frame_ms=16 native_timing_changed=0",
+                      "a31.campaign_pilot_steps_ms=16,50", self.start[1]):
+            self.loaded.append(extra)
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "pilot-free"):
+                self.check()
+            self.loaded.pop()
 
     def test_occupied_checkpoint_requires_one_matching_nonzero_vehicle(self):
         def moment(ids):

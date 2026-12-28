@@ -57,6 +57,11 @@ further changes lift boarding and the M00 route. The pilot lives in
 `tools/run_campaign_pilot.py`, `tools/campaign_pilot/` and
 `port/developer/campaign_pilot.cpp`.
 
+The next check at `630de92a` found all 891 paths, 824 unchanged.
+Of the 648 source, build and tool paths, 598 still matched. Nine of
+the 13 archived routes matched byte for byte. This review leaves
+all 13 current routes and the in-game pilot logic unchanged.
+
 ## Hardware evidence audit
 
 The archive contains 153 handheld receipts. Of those, 151 have runtime logs
@@ -92,6 +97,58 @@ Durations ranged from 187.124 to 221.160 ms, median 215.655 ms.
 Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
+
+## Dev450 review of the pilot and recovery tests
+
+### How the runner could overstate progress
+
+The old verifier accepted a request for 13 missions against a successful
+12-mission log. Its expected list stopped silently at M11. The checker
+also lacked an assistance argument. It could accept an assisted run as
+evidence for an ordinary run if the ranks and score transitions matched.
+The retained logs still identified their actual assistance class.
+
+The [runner](../../tools/run_campaign_pilot.py) now checks the campaign
+length, every attempt and restart, the requested assistance, the frame
+steps, and the original handoff markers. The score checks require the
+previous session to end and save state, followed by the next map
+restoring state, vitals and inventory. A checkpoint reload must run
+at the nominal fixed step without pilot output.
+
+All three [recorded 12-mission campaigns](#continuous-host-campaigns)
+matched their log and rank hashes. The revised verifier accepted all
+three as assisted and rejected each as unaided or as a 13-mission run.
+
+### Timing and repeatability
+
+The old runner accepted `--steps 50garbage` and could label identical
+variable-step runs as different fixed rates. On M03, specifying
+`--step 16 --steps 50 --seconds 10` produced 625 frames and a final
+pilot timestamp of 31.20 seconds. The limit had used the nominal 16 ms
+instead of the 50 ms actually simulated. The same input now stops at
+10,000 simulated milliseconds. Both runs intentionally timed out.
+The new limit counts mission frames through retries and excludes time
+in the restart menu. This changes only the host harness.
+
+The [uneven M03 test](M03_READINESS.md) restored one native objective
+and saved both. Separate [fresh profiles](M01_READINESS.md) still
+failed in M01 or M02. No route, trigger or player difficulty was
+changed to improve those outcomes.
+
+### Continuous assisted repeat
+
+At 33 ms, the dev450 host recorded 12 wins in 12 attempts, 11 original
+handoffs with restored inventories, 12 saved ranks and a return to the
+menu. No goal skips or teleports were recorded. The assistance totals
+still report **49,035 health and armour points restored**. The host
+skipped the finale movie. This run tests campaign progression and
+cannot establish normal playability on either device.
+
+| Private result | SHA-256 |
+| --- | --- |
+| Runtime log | `51ec42755ca20431af32fdc89fa078900ce89488794fd3d760166445a76280ea` |
+| Saved ranks | `3fba3563c4addd6f30c4b44bf7bb6a6497474848d794b124fbfc535ca1be15ab` |
+| [Interrupted-save probe](../DEV450_SAVE_RECOVERY.md) across all 12 maps | `c724e6e6a10a1386e3b18826726167e6153b6e9ba325365703859899961c645d` |
 
 ## Dev449 save compatibility
 

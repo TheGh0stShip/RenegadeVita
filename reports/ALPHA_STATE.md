@@ -2,8 +2,12 @@
 
 ## December 28, 2026
 
-Dev449 is the latest internal player build. It fixes host reloads of
-saved Vita paths. On dev448, a late [M02 checkpoint](campaign/M02_READINESS.md)
+Dev450 is the latest internal player build. It restores missing slots
+before Load Game lists them. [All 12 host maps](DEV450_SAVE_RECOVERY.md)
+passed the interrupted replacement test. Fresh unassisted profiles
+stopped in [M01 or M02](campaign/M01_READINESS.md).
+
+Dev449 fixed host reloads of saved Vita paths. On dev448, a late [M02 checkpoint](campaign/M02_READINESS.md)
 on PSTV led to rank 2, natural M03 briefing completion, player control
 and an autosave. The host separately reached M03 from a dam quicksave.
 Fresh campaign completion and handheld confirmation remain open.

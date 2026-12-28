@@ -150,6 +150,10 @@ int main()
 	CHECK(Save(A, 's', SIZE, true));
 	while (!inside) usleep(500);
 	const int reported = good_reports;
+	CHECK(rename("user/save/a.sav", "user/save/a.sav.previous") == 0);
+	CHECK(Renegade_Recover_Interrupted_Saves(roots) == 0);
+	CHECK(!Exists("user/save/a.sav") && Exists("user/save/a.sav.previous"));
+	CHECK(rename("user/save/a.sav.previous", "user/save/a.sav") == 0);
 	CHECK(!Renegade_File_Factory_Is_Pending_Save_Slot(nullptr));
 	CHECK(!Renegade_File_Factory_Is_Pending_Save_Slot("aa.sav"));
 	Select("A.SAV");

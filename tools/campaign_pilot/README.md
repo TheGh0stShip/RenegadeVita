@@ -21,6 +21,29 @@ builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
 
 ## Checking campaign progress
 
+The runner checks the requested mission, assistance setting and retry
+limit against every attempt, including the runs before a restart.
+It checks the end of each level, saved campaign state, restored vitals
+and inventory at the next level, and the final ranks. A run from M13
+can request at most 12 missions. A later start has fewer available.
+
+For a fixed-step comparison, repeat `--step` with distinct values. For
+an uneven run, use one nominal step and a comma-separated sequence.
+
+```bash
+python3 tools/run_campaign_pilot.py M13 --missions 3 --step 33 \
+  --steps 16,33,50,33,66,25,41,33 --seconds 4800 --restarts 3
+```
+
+Each value in `--steps` must be an integer from 1 to 200 milliseconds.
+The sequence repeats during play. The log records the pattern per map
+in `a31.campaign_pilot_steps_ms`. The per-map budget includes retries
+and counts the actual simulation steps. The last complete step must
+fit within the budget. The separate `--checkpoint-goal` reload runs
+without the pilot at the fixed nominal step. A run from an assisted
+save still depends on that setup, even when the current attempt uses
+ordinary input.
+
 Each run gets a fresh profile with separate save and configuration
 directories. Use two missions to exercise a score screen, persist the
 first mission's rank and reload it in the next mission.

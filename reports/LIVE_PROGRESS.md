@@ -1,5 +1,23 @@
 # Live engineering progress
 
+## Dev450 save discovery and pilot review · December 28, 2026
+
+PSTV restored a missing M03 save at startup and loaded it through the original menu. All 12 host maps passed the [interrupted-save
+probe](DEV450_SAVE_RECOVERY.md). Both dev449 PSTV quicksaves retained
+pending [M03 objectives 1000 and 1001](campaign/M03_READINESS.md).
+
+The [campaign pilot](campaign/CLAUDE_INTEGRATION_REVIEW.md) counted
+10,000 simulated milliseconds in a test that formerly reached 31.20
+seconds. The new assisted chain saved 12 ranks. Fresh unassisted
+profiles stopped in M01 or M02. Check ordinary play from the start,
+handheld recovery, frame pacing, audio, visuals and lifecycle.
+
+The current 583 checks passed alongside the retained dev318 integrated
+host log. The final 76 focused checks and 1,431 pure cases passed.
+The ARM build completed 711 steps with 828 zero-fuzz patches.
+All 18 package checksums and the installed Vita3K executable matched.
+Vita3K was not launched. Public downloads remain unchanged.
+
 ## Dev449 compatibility and dev448 campaign progress · December 28, 2026
 
 Dev448 reached the original [M02 score screen](campaign/M02_READINESS.md)

@@ -17,23 +17,85 @@ START_SAVE = ["a31.campaign_checkpoint_present=true", "a31.campaign_resume_archi
               "a31.campaign_checkpoint_restored=true"]
 
 
-def verify_progress(log, mission, missions, from_save=False):
+def mission_sequence(mission, missions):
+    if missions < 1:
+        raise ValueError("--missions must be positive")
+    if mission in CAMPAIGN:
+        start = CAMPAIGN.index(mission)
+        route = CAMPAIGN[start:start + missions]
+    else:
+        route = ["M00_Tutorial" if mission == "M00" else mission]
+    if len(route) != missions:
+        raise ValueError("--missions exceeds the remaining campaign")
+    return route
+
+
+def verify_attempts(lines, route, assisted, restarts, step, steps):
+    """Match every original start and retry to the requested run."""
+    classification = "ASSISTED" if assisted else "UNASSISTED"
+    start = "A4 campaign pilot: begin mission="
+    admission = ("a31.campaign_pilot_route_loaded=", "a31.campaign_pilot_restarted=")
+    cadence = []
+    index, retries, pending = -1, 0, None
+    for raw in lines:
+        line = raw.rstrip()
+        if line.startswith("a31.host_replay_frame_ms="):
+            if step is not None:
+                cadence.append(line)
+        elif line.startswith("a31.campaign_pilot_steps_ms="):
+            cadence.append(line)
+        elif line.startswith(start):
+            match = re.fullmatch(r"(.+)\.mix goals=[1-9]\d* class=" + classification, line[len(start):])
+            if not match or pending is not None:
+                raise ValueError("wrong assistance class or unmatched pilot start")
+            pending = match[1]
+        elif line.startswith(admission):
+            if line == admission[0] + "true":
+                index += 1
+                retries = 0
+                cadence.append(line)
+            elif line == admission[1] + "true":
+                retries += 1
+            else:
+                raise ValueError("pilot rejected route or restart")
+            if index < 0 or index >= len(route) or pending != route[index] or retries > restarts:
+                raise ValueError("unexpected pilot mission or restart")
+            pending = None
+        elif not assisted and line.startswith("A4 campaign pilot: ") and " assist " in line:
+            raise ValueError("assistance recorded in an unassisted run")
+    if pending is not None or index + 1 != len(route):
+        raise ValueError("missing pilot start or route")
+    expected = [f"a31.host_replay_frame_ms={step} native_timing_changed=0"] if step is not None else []
+    expected.append(admission[0] + "true")
+    if steps:
+        expected.append(f"a31.campaign_pilot_steps_ms={steps}")
+    if cadence != expected * len(route):
+        raise ValueError("simulation steps differ from the requested sequence")
+
+
+def verify_progress(log, mission, missions, from_save=False, *, assisted=False, restarts=10,
+                    step=None, steps=None):
     """A successful engine exit can still hide rejected score writes."""
+    route = mission_sequence(mission, missions)
+    with log.open(errors="replace") as stream:
+        verify_attempts(stream, route, assisted, restarts, step, steps)
     if mission not in CAMPAIGN:
         return  # The tutorial and custom maps have no campaign rank contract.
-    start = CAMPAIGN.index(mission)
-    route = CAMPAIGN[start:start + missions]
     expected, scored = [], []
     for i, name in enumerate(route):
         expected.append(f"a31.mission_ranks_loaded=true,count={len(scored)},error=0")
         if from_save and not i:
             expected.extend(START_SAVE)
         if i:
-            expected.append("a31.campaign_handoff_state_restored=true")
+            expected.extend(["a31.campaign_handoff_state_restored=true",
+                             "a31.campaign_handoff_vitals restored=1",
+                             "a31.campaign_handoff_inventory_restored=true"])
         expected.append("a31.campaign_pilot_mission_won=true")
         if i + 1 < len(route):
             expected.extend(["a31.stage=campaign_original_score_movie_level_handoff",
+                             "a31.campaign_handoff_original_end_game=true",
                              f"a31.campaign_handoff_next_archive={route[i+1]}.mix",
+                             "a31.campaign_handoff_state_saved=true",
                              "a31.campaign_pilot_handed_off=true"])
             scored.append(name)
         elif name == "M11":
@@ -44,6 +106,8 @@ def verify_progress(log, mission, missions, from_save=False):
         expected.append(f"A3.1 original {name}.mix pilot runtime: PASS")
 
     markers = ("a31.mission_ranks_loaded=", "a31.campaign_handoff_state_restored=",
+               "a31.campaign_handoff_original_end_game=", "a31.campaign_handoff_state_saved=",
+               "a31.campaign_handoff_vitals ", "a31.campaign_handoff_inventory_restored=",
                "a31.campaign_checkpoint_present=", "a31.campaign_resume_archive_admitted=",
                "a31.campaign_checkpoint_restored=",
                "a31.campaign_pilot_mission_won=", "a31.stage=campaign_original_score_movie_level_handoff",
@@ -57,6 +121,10 @@ def verify_progress(log, mission, missions, from_save=False):
             if "Renegade mission ranks: user-config" in line:
                 raise ValueError(f"line {number}: mission rank write failed")
             if line.startswith(markers) or " pilot runtime: " in line:
+                if line.startswith("a31.campaign_handoff_vitals "):
+                    if not re.fullmatch(r"a31\.campaign_handoff_vitals health=\S+/\S+ shield=\S+/\S+ restored=1", line.rstrip()):
+                        raise ValueError(f"line {number}: player vitals not restored")
+                    line = "a31.campaign_handoff_vitals restored=1"
                 if seen >= len(expected) or line.rstrip() != expected[seen]:
                     raise ValueError(f"line {number}: unexpected mission, score or handoff result")
                 seen += 1
@@ -85,6 +153,7 @@ def check_checkpoint(options, step, log, timeout):
     notes = save.with_suffix(".txt")
     goal = options.checkpoint_goal
     lines = log.read_text(errors="replace").splitlines()
+    verify_attempts(lines, [options.mission], options.assist, 0, step, options.steps)
     required = [f"a31.campaign_pilot_checkpoint_goal={goal}", "a31.campaign_resume_written=true",
                 "a31.campaign_resume_fresh_process_written=true"]
     events = [line for line in lines if line.startswith("A4 campaign pilot: t=")]
@@ -120,6 +189,10 @@ def check_checkpoint(options, step, log, timeout):
              folder / "mods", options.mission + ".mix", "CAMPAIGN_RESUME"],
             env=env, cwd=folder, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
     loaded = cold.read_text(errors="replace").splitlines()
+    timing = [line for line in loaded if line.startswith(("a31.host_replay_frame_ms=",
+                                                         "a31.campaign_pilot_", "A4 campaign pilot: "))]
+    if timing != [f"a31.host_replay_frame_ms={step} native_timing_changed=0"]:
+        raise ValueError(f"expected a pilot-free reload at {step} ms, see {cold}")
     required = ["a31.campaign_resume_archive_admitted=true", "a31.campaign_resume_loaded=true",
                 f"a31.hardware_equivalent_complete_frames={options.load_frames}",
                 "a31.campaign_resume_later_player_outcome_valid=true"]
@@ -147,11 +220,12 @@ def check_checkpoint(options, step, log, timeout):
             raise ValueError(f"vehicle seat, driver or control changed across reload, see {folder}")
     if loaded.count("a31.campaign_resume_survived=true") != 1:
         raise ValueError(f"restored checkpoint did not keep the player alive, see {cold}")
-    print(f"{save}: verified cold reload for {options.load_frames} frames, sha256={digest}")
+    print(f"{save}: verified cold reload for {options.load_frames} frames at {step} ms, sha256={digest}")
 
 
 def play(options, step):
-    folder = options.output / f"{options.mission}-{'assisted-' if options.assist else ''}{step}ms-{time.strftime('%H%M%S')}"
+    cadence = f"variable-base{step}ms" if options.steps else f"{step}ms"
+    folder = options.output / f"{options.mission}-{'assisted-' if options.assist else ''}{cadence}-{time.strftime('%H%M%S')}"
     user = folder / "user"
     # Original score screens persist mission ranks between host sessions.
     for path in (user / "save", user / "config", folder / "cache", folder / "mods"):
@@ -192,7 +266,7 @@ def play(options, step):
     if options.play_storage:
         env["A31_HOST_PLAY_STORAGE"] = options.play_storage
     log = folder / "run.log"
-    print(f"{step} ms: {log}", flush=True)
+    print(f"{options.steps or step} ms: {log}", flush=True)
     with log.open("w") as stream:
         return subprocess.Popen(
             [options.binary.resolve(), options.retail.absolute(), user, folder / "cache", folder / "mods",
@@ -239,8 +313,22 @@ def parse_options(argv=None):
     parser.add_argument("--retail", type=Path)
     parser.add_argument("--output", type=Path)
     options = parser.parse_args(argv)
-    if options.missions < 1:
-        parser.error("--missions must be positive")
+    try:
+        mission_sequence(options.mission, options.missions)
+    except ValueError as error:
+        parser.error(str(error))
+    if options.restarts is not None and not 0 <= options.restarts <= 2147483647:
+        parser.error("--restarts must be a nonnegative signed integer")
+    if not 1 <= options.seconds <= 4294967:
+        parser.error("--seconds must fit a positive 32-bit millisecond duration")
+    if options.step and len(set(options.step)) != len(options.step):
+        parser.error("duplicate --step")
+    if options.steps is not None:
+        if options.step and len(options.step) > 1:
+            parser.error("--steps replaces the fixed cadence and accepts only one nominal --step")
+        if any(not re.fullmatch(r"[0-9]{1,3}", token) or not 1 <= int(token) <= 200
+               for token in options.steps.split(",")):
+            parser.error("--steps requires comma-separated milliseconds from 1 to 200")
     if options.require_vehicle and options.checkpoint_goal is None:
         parser.error("--require-vehicle requires --checkpoint-goal")
     if options.load_frames is not None and (options.checkpoint_goal is None or not 1 <= options.load_frames <= 36000):
@@ -284,7 +372,9 @@ def main():
                 if options.checkpoint_goal:
                     check_checkpoint(options, step, log, max(1, deadline - time.monotonic()))
                 else:
-                    verify_progress(log, options.mission, options.missions, bool(options.load_save))
+                    verify_progress(log, options.mission, options.missions, bool(options.load_save),
+                                    assisted=options.assist, restarts=options.restarts,
+                                    step=step, steps=options.steps)
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{log}: progress verification failed: {error}", file=sys.stderr)
                 won = False

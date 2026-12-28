@@ -1,5 +1,21 @@
 # M01 readiness
 
+## Dev450 fresh profiles · December 28, 2026
+
+The [reviewed host pilot](CLAUDE_INTEGRATION_REVIEW.md) began three
+unassisted profiles on M13 with three retries available per map.
+All three won M13 on their first attempt and saved rank 4. The two
+fixed-step runs restored both ranks and reached the first M02 marker.
+
+| Step in milliseconds | M01 attempts | Outcome |
+| --- | ---: | --- |
+| 16 | 4 | Rank 3, then four unsuccessful [M02 attempts](M02_READINESS.md) |
+| 50 | 3 | Rank 2, then four unsuccessful M02 attempts |
+| Repeating 16, 33, 50, 33, 66, 25, 41, 33 | 4 | Died at goals 1, 3, 1 and 1. Only the second attempt used terminal 107809 and reached objective 108. |
+
+These profiles used the same current routes. The uneven run is one
+synthetic timing pattern. It does not reproduce a measured handheld trace.
+
 ## Dev449 fresh profiles · December 28, 2026
 
 All three runs cleared M13 on the first attempt and wrote rank 4.

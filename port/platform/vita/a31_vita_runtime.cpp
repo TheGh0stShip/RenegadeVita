@@ -6913,6 +6913,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	A30_Vita_Log("A3.5 startup: pre-cache visibility before MIX factory construction display=%d\n",
 		startup_screen_result >= 0 ? 1 : 0);
 	Renegade_Set_Find_Roots(kVitaRoots);
+	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(kVitaRoots);
+	if (recovered_saves) A30_Vita_Log("A4 save recovery: restored=%u\n", recovered_saves);
 	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report_Atomic_Write);
 	if (Heap_Allows_Recorder()) Run_Recorder_Latch();
 	RenegadeRootedFileFactoryClass root_factory(kVitaRoots);

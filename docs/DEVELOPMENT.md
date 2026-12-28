@@ -2,6 +2,25 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Reproduce interrupted save recovery
+
+Use the current interactive host binary and a new private directory
+below `build/`. The [pilot guide](../tools/campaign_pilot/README.md)
+covers assistance, checkpoints and variable simulation steps separately.
+
+```bash
+python3 -B tools/run_campaign_resume.py build/recovery-check \
+  --fresh-process --interrupted-replace
+```
+
+For each map the probe writes a new save, retains its hash, moves the
+file to `.sav.previous` and leaves an incomplete `.sav.pending`. The
+next process must report recovery before archive admission. The save
+must match its original hash and the partial file must remain untouched.
+The normal state, observer, frame-count and teardown checks still apply.
+Use `--mission M03` for a single map. This simulates the gap between
+two renames. It does not test a power cut during a write.
+
 ## Rules
 
 - Preserve EA/Westwood ownership above platform boundaries.

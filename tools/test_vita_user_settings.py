@@ -60,7 +60,18 @@ struct CombatGameModeClass { static void Quick_Save(); static void Process_Quick
 int main(int argc, char **argv) {
     roots = {argv[1], argv[1], argv[1], argv[1]};
     Renegade_Set_Find_Roots(roots);
+    unsigned recovered = Renegade_Recover_Interrupted_Saves(roots);
     RenegadeQuicksave::Configure(roots, APPLICATION_SUB_KEY_NAME_OPTIONS);
+    if (!strcmp(argv[2], "?")) {
+        printf("%u\n", recovered);
+        WIN32_FIND_DATA info = {};
+        HANDLE f = Renegade_Find_First("data\\save\\*.sav", &info);
+        if (f != INVALID_HANDLE_VALUE) {
+            do { puts(info.cFileName); } while (Renegade_Find_Next(f, &info));
+            Renegade_Find_Close(f);
+        }
+        return 0;
+    }
     RegistryClass other("Other");
     other.Set_Bool("QuicksaveA", false);
     for (const char *p = argv[2]; *p; ++p) {
@@ -97,6 +108,43 @@ int main(int argc, char **argv) {
                     env={**os.environ, 'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',
                          'UBSAN_OPTIONS':'halt_on_error=1'})
                 self.assertEqual(output.splitlines(), [f'save\\quicksave{s}.sav' for s in slots])
+
+            # A valid preference skips timestamp probes. The first *.sav
+            # listing must work without an exact-name open of either slot.
+            profile = d/'recovery'
+            saves = profile/'save'
+            saves.mkdir(parents=True)
+            (profile/'config').mkdir()
+            preference = profile/'config/quicksave-v1.cfg'
+            preference.write_bytes(b'RVQS1 A\n')
+            expected = ['savegame03.sav', 'quicksaveB.sav', 'Savegame04.SAV']
+            for name in expected:
+                (saves/(name+'.previous')).write_bytes(name.encode())
+                (saves/(name+'.pending')).write_bytes(b'partial')
+            untouched = {
+                'save/keep.sav': b'current', 'save/keep.sav.previous': b'old',
+                'save/KEEP.SAV.previous': b'other case', 'save/new.sav.pending': b'partial',
+                'save/other.dat.previous': b'other', 'config/not.sav.previous': b'config',
+                'save/sub/inner.sav.previous': b'nested', 'save/.sav.previous': b'empty',
+            }
+            (saves/'sub').mkdir()
+            for name, data in untouched.items():
+                (profile/name).write_bytes(data)
+            (saves/'folder.sav.previous').mkdir()
+            (saves/'link.sav.previous').symlink_to('keep.sav')
+            for count in (3, 0):
+                rows = subprocess.check_output([d/'probe', profile, '?'], text=True).splitlines()
+                self.assertEqual(rows[0], str(count))
+                self.assertCountEqual(rows[1:], [*expected, 'keep.sav'])
+                for name in expected:
+                    self.assertEqual((saves/name).read_bytes(), name.encode())
+                    self.assertFalse((saves/(name+'.previous')).exists())
+                    self.assertEqual((saves/(name+'.pending')).read_bytes(), b'partial')
+                for name, data in untouched.items():
+                    self.assertEqual((profile/name).read_bytes(), data)
+                self.assertTrue((saves/'folder.sav.previous').is_dir())
+                self.assertTrue((saves/'link.sav.previous').is_symlink())
+                self.assertEqual(preference.read_bytes(), b'RVQS1 A\n')
 
             a, b = [d/'save'/f'quicksave{s}.sav' for s in 'AB']
             marker = d/'config/quicksave-v1.cfg'

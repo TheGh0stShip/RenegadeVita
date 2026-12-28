@@ -2044,6 +2044,8 @@ static int Run_Session(int argc, char **argv)
 	printf("a31.mission_ranks_loaded=%s,count=%u,error=%d\n",
 		ranks_loaded ? "true" : "false", ranks_status.count, ranks_status.error);
 	Renegade_Set_Find_Roots(roots);
+	const unsigned recovered_saves = Renegade_Recover_Interrupted_Saves(roots);
+	if (recovered_saves) printf("a31.interrupted_saves_restored=%u\n", recovered_saves);
 	RenegadeRootedFileFactoryClass root_factory(roots);
 	MixFileFactoryClass always2_factory(kAlways2Archive, &root_factory);
 	MixFileFactoryClass always_dbs_factory(kAlwaysDbsArchive, &root_factory);
@@ -3178,7 +3180,7 @@ static int Run_Session(int argc, char **argv)
 				if (const char *points = getenv("A31_HOST_PILOT_PATHS")) Campaign_Pilot_Survey_Paths(points);
 				if (const char *area = getenv("A31_HOST_PILOT_FLOORS")) Campaign_Pilot_Survey_Floors(area);
 				const char *limit = getenv("A31_HOST_PILOT_SECONDS");
-				const unsigned last = (limit ? unsigned(atoi(limit)) : 3600U) * 1000U / HostReplayFrameMilliseconds;
+				const unsigned budget_ms = (limit ? unsigned(atoi(limit)) : 3600U) * 1000U;
 				std::string route_path = pilot_route;
 				if (cycle > 1U) route_path = route_path.substr(0, route_path.find_last_of('/') + 1) +
 					std::string(level_mix, 3) + ".route";
@@ -3201,10 +3203,18 @@ static int Run_Session(int argc, char **argv)
 				// "16,50,33": these steps in turn instead of one, as on the console.
 				std::vector<unsigned> steps;
 				if (const char *list = getenv("A31_HOST_PILOT_STEPS")) {
-					for (const char *at = list; *at; at += strcspn(at, ","), at += *at == ',') {
-						steps.push_back(unsigned(strtoul(at, NULL, 10)));
-						if (steps.back() < 1U || steps.back() > 200U) passed = false;
+					for (const char *at = list; ; ) {
+						char *end = nullptr;
+						const unsigned long value = strtoul(at, &end, 10);
+						if (*at < '0' || *at > '9' || value < 1 || value > 200 || (*end && *end != ',')) {
+							passed = false;
+							break;
+						}
+						steps.push_back(unsigned(value));
+						if (!*end) break;
+						at = end + 1;
 					}
+					if (passed) printf("a31.campaign_pilot_steps_ms=%s\n", list);
 				}
 				// Another place in the free random numbers, as after a longer or shorter time in the menus.
 				if (const char *drawn = getenv("A31_HOST_RANDOM_START"))
@@ -3212,14 +3222,17 @@ static int Run_Session(int argc, char **argv)
 				const char *slide_watch = getenv("A31_HOST_SLIDE_WATCH");
 				if (const char *trace = getenv("A31_HOST_SLIDE_TRACE")) Soldier_Slide_Watch_Trace(atoi(trace));
 				unsigned game_milliseconds = 0U;
-				for (unsigned frame = 0; passed && frame < last; ++frame) {
+				for (unsigned frame = 0; passed; ++frame) {
+					// Bound each mission by simulated time, including restarts.
+					// The nominal step is only the baseline for a variable replay.
+					const unsigned step = steps.empty() ? HostReplayFrameMilliseconds : steps[frame % steps.size()];
+					if (step > budget_ms - game_milliseconds) break;
 					if (!steps.empty()) {
-						HostReplayFrameMilliseconds = steps[frame % steps.size()];
+						HostReplayFrameMilliseconds = step;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 						audio_mix.assign(HostReplayFrameMilliseconds * 48U * 2U, 0);
 #endif
 					}
-					game_milliseconds += HostReplayFrameMilliseconds;
 					HostSharedFiles::Playing(true, frame);
 					if (frame == 0U) MemoryGrowthProbe::Report("mission_start", cycle, frame);
 					MemoryGrowthProbe::Watch(frame, 1000U / HostReplayFrameMilliseconds);
@@ -3235,9 +3248,10 @@ static int Run_Session(int argc, char **argv)
 					// must compare only the observers installed by the original game.
 					if (!save_after_goal && frame % 8U == 0U) Campaign_Pilot_Watch_Deaths();
 					if (const char *shadows = getenv("A31_HOST_SHADOW_WATCH")) Watch_Campaign_Shadows(shadows, frame);
-					if (const char *walk = getenv("A31_HOST_PILOT_WALK")) Campaign_Pilot_Survey_Walk(walk, frame * HostReplayFrameMilliseconds);
-					if (const char *walker = getenv("A31_HOST_PILOT_WALKERS")) Campaign_Pilot_Watch_Walkers(walker, frame * HostReplayFrameMilliseconds);
+					if (const char *walk = getenv("A31_HOST_PILOT_WALK")) Campaign_Pilot_Survey_Walk(walk, game_milliseconds);
+					if (const char *walker = getenv("A31_HOST_PILOT_WALKERS")) Campaign_Pilot_Watch_Walkers(walker, game_milliseconds);
 					if (Campaign_Pilot_Frame() == PILOT_BLOCKED) { ending = "blocked"; break; }
+					game_milliseconds += step;
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 					HostAudioClockMilliseconds += HostReplayFrameMilliseconds;
 #endif
@@ -3278,6 +3292,7 @@ static int Run_Session(int argc, char **argv)
 				HostSharedFiles::Playing(false);
 				if (!passed) ending = "engine_stopped";
 				Campaign_Pilot_Stop(ending);
+				Print_Number("campaign_pilot_simulated_ms", game_milliseconds);
 				if (slide_watch) Soldier_Slide_Watch_End();
 				if (const char *folder = getenv("A31_HOST_PROFILE_FOLDER"))
 					Print_Number("compiler_profile_units", Renegade_Write_Compiler_Profile(folder, "profile.bin"));

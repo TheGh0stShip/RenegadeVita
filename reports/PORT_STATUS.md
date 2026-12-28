@@ -1,5 +1,19 @@
 # Renegade Vita port status
 
+## Dev450 internal player build · December 28, 2026
+
+PSTV restored a missing M03 save at startup and loaded it through the original menu. The [startup recovery check](DEV450_SAVE_RECOVERY.md)
+also restored each of 12 fresh host saves before admission, leaving
+the partial files unchanged. The [dev449 PSTV sessions](campaign/M03_READINESS.md)
+preserved both opening M03 objectives across a cold restart.
+
+The [campaign pilot](campaign/CLAUDE_INTEGRATION_REVIEW.md) now checks
+assistance, mission counts, timing and player state at handoffs. The
+33 ms assisted host run saved 12 ranks. Of three unassisted profiles,
+two reached M02 and one stopped in M01. The port remains in alpha.
+The handheld, presentation, sustained play and lifecycle checks remain
+open. No public downloads changed.
+
 ## Dev449 internal player build · December 28, 2026
 
 The [save compatibility test](campaign/M02_READINESS.md) restored six

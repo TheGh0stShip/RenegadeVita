@@ -10,11 +10,12 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-Internal dev449 fixes a saved path record that the host could not reload from PSTV. The development pilot reached M03 without assistance from an M02 dam quicksave. Fresh host campaigns still stop earlier in M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
+Internal dev450 restores missing slots after an interrupted save replacement. All 12 campaign maps passed an early save and cold-reload check on the host. Fresh unassisted campaigns still stop in M01 or M02. See the [integration review](../reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) and [beta checklist](../reports/campaign/BETA_READINESS.md).
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
-| [Dev449 · M03](../reports/campaign/M03_READINESS.md) | PSTV loaded the beach autosave. A native save confirmed primary 1000 and EVA then selected secondary 1001. | No full M03 run or visual verification. |
+| [Dev450 · internal](../reports/DEV450_SAVE_RECOVERY.md) | PSTV restored a missing M03 save at startup and loaded it through the original menu. | Simulated file state. Power loss, full storage and handheld recovery remain open. |
+| [Dev449 · M03](../reports/campaign/M03_READINESS.md) | PSTV restored both opening objectives on a cold launch and saved them again in B without changing A. | No full M03 run or visual verification. |
 | [Dev449 · M02](../reports/campaign/M02_READINESS.md) | PSTV loaded an older host save, wrote A and loaded it on a fresh launch. Both A and B loaded back on the host. | First save took 1.232 seconds. Check visible delay and handheld recovery. |
 | [Dev448 · M02 to M03](../reports/campaign/M02_READINESS.md) | PSTV preserved the dam objective and key across reloads. A separate late save reached the score screen, M03 briefing, player control and autosave. | One dropped movie frame. Subtitles unavailable. Full M02, presentation and handheld testing remain open. |
 | [Dev447 · controls](../reports/campaign/M02_READINESS.md) | PSTV recorded Triangle triggering the original vehicle exit. The player resumed from EVA and moved on foot. | One M02 save and remote input. No full approach to the dam, visual or handheld result. |

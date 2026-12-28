@@ -1,5 +1,18 @@
 # M02 readiness
 
+## Dev450 fresh campaign attempts · December 28, 2026
+
+Two [unassisted profiles](M01_READINESS.md) reached M02 without a
+starting save. At 16 ms the four attempts ended at route goals 14,
+3, 12 and 17. At 50 ms all four ended at 17, on the approach to
+400269. All eight ended in player death. These stops establish a
+repeated limit in this test. They do not identify a broken trigger.
+
+A separate [assisted campaign](CLAUDE_INTEGRATION_REVIEW.md) at
+33 ms completed M02 on its first attempt, saved rank 3 and restored
+the player inventory in M03. The [interrupted-save test](../DEV450_SAVE_RECOVERY.md)
+also passed on M02. Full ordinary play from the start remains open.
+
 ## Dev449 path actions on PSTV · December 28, 2026
 
 The player build loaded the older completed host save with two 44-byte

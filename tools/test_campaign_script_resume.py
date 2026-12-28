@@ -1,11 +1,50 @@
 """Exercise post-load settings without spawning gameplay objects."""
 from pathlib import Path
 import re
+import tempfile
 import unittest
+from unittest import mock
 
+from tools import run_campaign_resume
 from tools.test_campaign_and_round_binding import run_cpp, script
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'staging/scripts'
+
+
+class InterruptedSaveProbe(unittest.TestCase):
+    def test_discovery_must_precede_admission_and_preserve_both_files(self):
+        def process(command, *, env, stdout, **kwargs):
+            save = command[2] / 'save/hostresume.sav'
+            if env['A31_HOST_FRESH_PROCESS'] == 'save':
+                save.write_bytes(b'committed')
+                stdout.write(b'a31.campaign_resume_fresh_process_written=true\n')
+            else:
+                self.assertFalse(save.exists())
+                previous = save.with_suffix('.sav.previous')
+                pending = save.with_suffix('.sav.pending')
+                self.assertEqual(previous.read_bytes(), b'committed')
+                self.assertEqual(pending.read_bytes(), b'partial')
+                previous.rename(save)
+                if fault == 'committed_intact':
+                    save.write_bytes(b'wrong')
+                if fault == 'partial_untouched':
+                    pending.unlink()
+                rows = [b'a31.interrupted_saves_restored=1', b'a31.campaign_resume_archive_admitted=true']
+                if fault == 'startup_recovery':
+                    rows.reverse()
+                stdout.write(b'\n'.join(rows) + b'\n')
+            return mock.Mock(returncode=0)
+
+        keys = ('startup_recovery', 'committed_intact', 'partial_untouched')
+        for fault in (None, *keys):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(run_campaign_resume.subprocess, 'run', side_effect=process):
+                result = run_campaign_resume.run_map('probe', 'retail', Path(folder), 'M03',
+                                                     fresh_process=True, interrupted_replace=True)
+                for key in keys:
+                    self.assertEqual(result['checks'][key], key != fault)
+        with self.assertRaises(ValueError):
+            run_campaign_resume.run_map('probe', 'retail', None, 'M03', interrupted_replace=True)
 
 
 class CampaignResume(unittest.TestCase):

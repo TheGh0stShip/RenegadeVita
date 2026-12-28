@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev446 · December 28, 2026
+
+Remote PSTV input and WWUI state confirm [M01 objective selection](campaign/M01_READINESS.md).
+Map content, text legibility, audio and physical controls remain unverified.
+Test multi-touch drags, interrupted contact and focus changes on handheld.
+The remote tap delay is a separate observation.
+
+The 16 ms unassisted pilot exhausted its M01 retries. Both later host
+runs died before the [M02 dam terminal](campaign/M02_READINESS.md).
+No continuous physical campaign, long moving handheld restart test
+or [beta acceptance](campaign/BETA_READINESS.md) is recorded.
+
 ## Dev445 · December 28, 2026
 
 The [M08 checksum correction](campaign/M08_READINESS.md) recovered the

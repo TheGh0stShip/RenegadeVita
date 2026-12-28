@@ -1,5 +1,77 @@
 # M01 readiness
 
+## Dev446 beach and EVA on PSTV · December 28, 2026
+
+The internal player build loaded an existing beach autosave on the
+paired PSTV. Its earlier play history is unknown. This session used
+remote controller input with no pilot or developer checkpoint support.
+It started with control enabled at (153.480, −49.438, −8.049) and no
+listed objectives.
+
+| Frame or action | Observation |
+| --- | --- |
+| 576–600 | The start conversation began. At frame 600 the player was at (123.503, −70.404, −7.252) in the beach trigger. |
+| 798 | The objective count rose to one and the conversation explaining how to view objectives began. |
+| Select + Down | The player had moved 45.258 horizontal units. WWUI selected tab 0 of seven. The visible list selected its only row, primary 106 pending. Label, status and description were nonempty. |
+| Circle, then move left | Gameplay resumed. By frame 2,520 the player had moved another 3.825 units to (119.595, −79.889, −7.546). |
+| Select + Up, then Circle | Map opened on tab 1. The objectives list was hidden. Gameplay resumed a second time. |
+| Start, Exit Game, Quit | Start retained Map with no explicit tab request. Quit completed after 3,236 gameplay frames, with teardown complete and no reported render error or recovered failure. |
+
+The original `M01_Announce_First_ObjectiveZone_JDG` in
+`staging/scripts/Mission01.cpp` connects zone 116380 to the intro.
+The conversation completion path posts the primary defined in
+`mission1.h` as 106. The new EVA diagnostic samples the original dialog
+after it opens. It cannot verify how the text, map or scene looked or
+how the conversations sounded. Neither a physical controller nor the
+handheld front panel was tested. Both saves and all three configuration
+files matched their preflight hashes after exit. The PSTV is idle.
+Session and receipt hashes are in [build state](../BUILD_STATE.json).
+
+## Unassisted host progression · December 28, 2026
+
+The [short beach route](../../tools/campaign_pilot/checkpoints/M01-beach.route)
+starts a fresh M01 and stops only after entering the authored zone and
+observing 106 pending. Each checkpoint was reloaded in a separate
+process without the pilot. All three matched inventory, vitals, one
+objective, 291 objects, 255 statics and one conversation. Each survived
+600 idle frames. These runs use the same M01.mix with SHA-256
+`3d814a11fb306b425da74d40648f17053644e6a58ce521182d7c178683b354eb`.
+
+| Simulation step | Entered zone | Primary 106 pending | Cold reload |
+| --- | --- | --- | --- |
+| 16 ms | 6.19 s | 9.94 s | Passed |
+| 33 ms | 6.20 s | 10.00 s | Passed |
+| 50 ms | 6.25 s | 10.10 s | Passed |
+
+The longer tests used the unchanged default campaign routes. With a
+1,800-second limit, the 33 ms pilot finished M13 and M01 after one
+M01 retry. The 16 and 50 ms runs timed out at M01 route goal 3.
+Separate fresh profiles ran through the M02 transition with a
+4,800-second limit and up to three normal death-menu restarts per
+mission. None received assistance.
+
+| Step | M13 | M01 | Ranks read back | First M02 attempt |
+| --- | --- | --- | --- | --- |
+| 16 ms | Won | Four deaths before the terminal | M13 4 | Never entered |
+| 33 ms | Won | Won after two restarts | M13 4, M01 3 | Control and marker 405119 |
+| 50 ms | Won | Won after one restart | M13 4, M01 2 | Control and marker 405119 |
+
+The [handoff checker](../../tools/check_m01_handoff.py) accepted both
+arrivals and rejected the 16 ms run. It required primaries 106, 107,
+108 and 113 to progress from pending to accomplished on the **same
+winning attempt**. Both score transitions, saved ranks, inventory
+and vitals checks preceded M02 movement. The two pilots then exhausted
+their retries in [M02](M02_READINESS.md). All three full commands
+returned failure. No complete campaign or handheld pass is implied.
+
+The earlier deaths followed the Hand of Nod trigger and scripted
+buggy encounter. Shortening one pilot stop helped a standalone 33 ms
+attempt reach the terminal but failed to reproduce from M13 at any
+step. An experimental path through 100978 reached 107 at 50 ms and
+then timed out. Neither experiment changed the shipped route, pilot
+rules or game. Compare timing and player movement at the trigger before
+attributing these deaths to mission logic.
+
 ## Unassisted arrivals from M13 · December 28, 2026
 
 Three fresh host profiles on the dev445 pilot reached M01 through the

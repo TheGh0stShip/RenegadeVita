@@ -1,5 +1,19 @@
 # M02 readiness
 
+## Unassisted arrivals from M01 · December 28, 2026
+
+Two [fresh host campaigns](M01_READINESS.md) reached M02 through the
+original score screens. The first attempt at both 33 and 50 ms restored
+the handoff state, acquired player control and reached zone 405119.
+Each then exhausted three retries. At 33 ms the four deaths occurred
+at route goals 12, 12, 17 and 17. At 50 ms they occurred at 12, 12,
+17 and 14. The 16 ms profile never cleared M01.
+
+Next compare player movement and vehicle state on the road to the dam
+at goals 12–17. These deaths precede the dam terminal. The assisted
+key, scientist and lift checks below remain separate from ordinary
+campaign progression.
+
 ## Dam terminal, rooftop pickup and lift · December 28, 2026
 
 The updated pilot withholds both keys 1 and 6. In three fresh assisted

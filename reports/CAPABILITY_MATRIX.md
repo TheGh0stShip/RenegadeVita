@@ -4,6 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev446 PSTV](campaign/M01_READINESS.md) activated 106, selected the original Objectives and Map tabs, resumed twice and quit cleanly. Fourteen simulated input cases passed. | Observe text, audio and map rendering. Verify touch interruption and multi-finger drags on the handheld. |
+| Two unassisted host profiles completed M13 and M01 with normal retries and reloaded both ranks in M02. | Repeat M01 at 16 ms and reach the [dam](campaign/M02_READINESS.md) under player control. |
 | [Dev445 PSTV M11](campaign/M11_READINESS.md) recorded 5,433 decoded frames, natural movie completion, menu activation, rank 4 and the unlock after Quit | Six dropped video frames and no subtitles reported. Verify presentation, sound and a full unaided playthrough |
 | [Dev445 PSTV](campaign/M08_READINESS.md) loaded the same M08 save rejected on dev444. One 850 ms movement input changed position by 2.764 units. | Finish the prison and later mission under ordinary controls, including on handheld |
 | [M02 host](campaign/M02_READINESS.md) verified both original keys and the lift at three speeds. [M07](campaign/M07_READINESS.md) passed three paired evacuation replays after an earlier move. | Check player-controlled progression, escort survival and camera behavior in continuous play |

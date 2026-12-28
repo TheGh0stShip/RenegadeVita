@@ -74,6 +74,19 @@ class RouteTests(unittest.TestCase):
             self.assertIn(used, restart)
         self.assertRegex(host, r"failed\) && \+\+deaths <= lives")
 
+    def test_m01_beach_checkpoint_waits_for_the_original_pending_objective(self):
+        route = ROOT / "tools/campaign_pilot/checkpoints/M01-beach.route"
+        self.assertEqual([(verb, target) for _, verb, target in goals(route)],
+                         [("goto", ["116380"]), ("until-objective-pending", ["106"])])
+        scripts = ROOT / "staging/scripts"
+        header = (scripts / "mission1.h").read_text(encoding="latin1")
+        source = (scripts / "Mission01.cpp").read_text(encoding="latin1")
+        self.assertRegex(header, r"#define\s+M01_PRISONER_OBJECTIVE_JDG\s+106\b")
+        self.assertRegex(source, r"DECLARE_SCRIPT\(M01_Announce_First_ObjectiveZone_JDG, [^\n]*//116380")
+        intro = source.split("if (action_id == missionIntro)", 1)[1].split("escKeyConv =", 1)[0]
+        self.assertIn("Add_Objective( M01_PRISONER_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, "
+                      "OBJECTIVE_STATUS_PENDING", intro)
+
     def test_m02_boards_the_tank_the_mission_drops(self):
         # Mission02.cpp creates it when the player enters zone 405120.
         route = [(verb, target[0] if target else "") for _, verb, target in
@@ -304,6 +317,68 @@ class ScoreProgressTests(unittest.TestCase):
             self.check(self.trace)
         # A single non-final mission stops before the score dialog.
         self.check([self.trace[0], self.trace[1], self.trace[5]], count=1)
+
+
+class M01HandoffTests(unittest.TestCase):
+    ranks = b"RVRANK1\nCOUNT 2\nM13 4\nM01 3\nEND\n"
+
+    def setUp(self):
+        from tools.check_m01_handoff import verify
+        self.check = verify
+        self.lines = []
+        for i, name in enumerate(("M13", "M01", "M02")):
+            self.lines.append(f"a31.mission_ranks_loaded=true,count={i},error=0")
+            if i:
+                self.lines += ["a31.campaign_handoff_state_restored=true",
+                               "a31.campaign_handoff_vitals health=60/100 shield=0/100 restored=1",
+                               "a31.campaign_handoff_inventory_restored=true"]
+            begin = f"A4 campaign pilot: begin mission={name}.mix goals=6 class=UNASSISTED"
+            self.lines += [begin, "a31.campaign_pilot_route_loaded=true"]
+            event = "A4 campaign pilot: t=2.0 pos=1,2,3 "
+            if name == "M02":
+                self.lines += [event + "status goal=1/46 goto 405119 control=1 cinematic=0 state=0",
+                               event + "goal_done 1 goto 405119 seconds=3.3",
+                               "A3.1 original M02.mix pilot runtime: FAIL"]
+                break
+            if name == "M01":
+                self.lines += [event + "objective id=106 type=1 status=0",
+                               event + "restart goal=1/6", begin, "a31.campaign_pilot_restarted=true"]
+                self.lines += [event + f"objective id={key} type=1 status={state}"
+                               for key in (106, 107, 108, 113) for state in (0, 1)]
+            self.lines += [event + "mission_won goal=6/6", f"a31.campaign_pilot_deaths={i}",
+                           "a31.campaign_pilot_mission_won=true",
+                           "a31.stage=campaign_original_score_movie_level_handoff",
+                           "a31.campaign_handoff_original_end_game=true",
+                           f"a31.campaign_handoff_next_archive=M0{i+1}.mix",
+                           "a31.campaign_handoff_state_saved=true", "a31.campaign_pilot_handed_off=true",
+                           f"A3.1 original {name}.mix pilot runtime: PASS"]
+        self.log = "\n".join(self.lines)
+
+    def test_failed_m02_is_independent_of_successful_arrival(self):
+        self.assertEqual(self.check(self.log, self.ranks), (0, 1))
+        with self.assertRaises(ValueError):
+            self.check(self.log, self.ranks.replace(b"M01 3\n", b""))
+
+    def test_each_attempt_and_both_handoffs_are_required(self):
+        for old, new in (("class=UNASSISTED", "class=ASSISTED"),
+                         ("restart goal=", "assist teleport goal="),
+                         ("pilot_deaths=1", "pilot_deaths=0"),
+                         ("pilot_restarted=true", "pilot_restarted=false"),
+                         ("handoff_inventory_restored=true", "handoff_inventory_restored=false"),
+                         ("restored=1", "restored=0"), ("M02.mix\n", "M03.mix\n"),
+                         ("status=1", "status=2"), ("control=1", "control=0"),
+                         ("goal_done 1 goto 405119", "goal_done 1 goto 405120")):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                self.check(self.log.replace(old, new, 1), self.ranks)
+        with self.assertRaises(ValueError):
+            self.check(self.log + "\n" + self.log, self.ranks)
+
+    def test_prior_attempt_cannot_supply_a_missing_objective(self):
+        line = "A4 campaign pilot: t=2.0 pos=1,2,3 objective id=106 type=1 status=1\n"
+        restart = "A4 campaign pilot: t=2.0 pos=1,2,3 restart goal=1/6"
+        bad = self.log.replace(line, "").replace(restart, line + restart)
+        with self.assertRaises(ValueError):
+            self.check(bad, self.ranks)
 
 
 class CheckpointTests(unittest.TestCase):

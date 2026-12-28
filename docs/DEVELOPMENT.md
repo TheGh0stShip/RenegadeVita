@@ -19,6 +19,16 @@ both processes. Check the mission status, every assistance total and
 the saved ranks. Keep the binary identity and route with each result.
 Never publish generated saves or the companion state snapshots.
 
+Use the [M01 handoff check](../tools/campaign_pilot/README.md#checking-the-unassisted-m01-handoff)
+to separate M02 arrival from a later failure. See the
+[beach test](../reports/campaign/M01_READINESS.md) for the first
+objective and cold reload. The native `A4 EVA selection` record samples
+the original WWUI controls once after opening EVA. Requested tab −1
+means Start, 0 means Objectives and 1 means Map. Compare the selected
+tab and child visibility separately. A hidden objectives list may still
+contain a selected row. The three text flags indicate nonempty strings.
+They cannot establish correct translation, rendering or readability.
+
 With local dependencies under `build/host-deps/usr`, include its
 `bin` directory in `PATH` and its `lib/x86_64-linux-gnu` directory in
 both `LIBRARY_PATH` and `LD_LIBRARY_PATH` when running the Linux host

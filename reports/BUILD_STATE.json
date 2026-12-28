@@ -1,4 +1,191 @@
 {
+  "dev446_20261228": {
+    "candidate": "A3.5-dev446",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "patches": 827,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "canonical_separate_group": {
+      "passed": 582,
+      "skipped": 1,
+      "followup": "TTFS engine probe ran in the focused group with the rebuilt host."
+    },
+    "focused_tests": {
+      "passed": 201,
+      "skipped": 0
+    },
+    "pure_tests": {
+      "modules": 189,
+      "cases": 1423,
+      "failed_modules": 0
+    },
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "handheld": "No dev446 handheld run. Fourteen simulated input cases passed under ASan and UBSan.",
+    "pstv_m01": {
+      "mission": "M01",
+      "start": "Original PSTV beach autosave, remote input",
+      "conversation_frame": 576,
+      "first_objective_frame": 798,
+      "objective_id": 106,
+      "primary": true,
+      "status": "pending",
+      "selected_tabs": [
+        "objectives",
+        "map",
+        "map retained on Start"
+      ],
+      "rows": 1,
+      "nonempty_text": [
+        "label",
+        "status",
+        "description"
+      ],
+      "horizontal_travel": [
+        45.258,
+        3.825
+      ],
+      "resumes": 2,
+      "frames": 3236,
+      "clean_exit": true,
+      "visual_acceptance": false,
+      "session_sha256": "db3c5d4518c60fb1336e54938b327c2c51ddc42b2848022a876354c9a837f8da",
+      "full_log_sha256": "db3c5d4518c60fb1336e54938b327c2c51ddc42b2848022a876354c9a837f8da",
+      "executable_sha256": "0ff065a6c4000289f716886313cdb058a4af92d31b4e63e8b75cc9cbbf11242c",
+      "receipt_sha256": "213351e65e98180eb6c7a23e9ba6e9e5626c312544b6270a3c894989c0779185"
+    },
+    "unassisted_beach_checkpoints": [
+      {
+        "step_ms": 16,
+        "entry_s": 6.19,
+        "pending_s": 9.94,
+        "checkpoint_sha256": "0bb8870cdeda97c2032007f65d740ce19dafd6aef938f84cf1bdfc01d6ff530f",
+        "log_sha256": "c93d688176dc80a8486845000a1f2f4b42889f03513ab383b23c145ee50b852b",
+        "reload_sha256": "09f21a0c75c98ead7c7d61ba3c5e0cb4ec1ea0c4fcf60a7c88744539b39be284"
+      },
+      {
+        "step_ms": 33,
+        "entry_s": 6.2,
+        "pending_s": 10,
+        "checkpoint_sha256": "24bfdfe992864bf9847ff2c0db0a81d54d6f55e15c8341e4165fa44bb8cb18e4",
+        "log_sha256": "55fbe0e3ef3506156e4caec8d85733bb3c3a68459ac3e4d7de62b17fe2656672",
+        "reload_sha256": "a4242dde35a09c68bec3a1d9e276e905a56be6f0dc57054d4da485830b361db8"
+      },
+      {
+        "step_ms": 50,
+        "entry_s": 6.25,
+        "pending_s": 10.1,
+        "checkpoint_sha256": "695e50e5195ab21336497ca971ced34cb5db7a5169d2445ca725941114f67cc8",
+        "log_sha256": "f07a3e478c8318e981f92edab8672eb6819d30ba79d54fe8d350c96ec07cc876",
+        "reload_sha256": "6ce056474d09b032b757959a762c0b83f90fc9cb4670b0348ca14097cd0f5039"
+      }
+    ],
+    "unassisted_two_missions": [
+      {
+        "step_ms": 16,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 restart:1",
+          "M01 time_limit:3"
+        ],
+        "rank_lines": [
+          "M13 4"
+        ],
+        "ranks_sha256": "ac74f7be467af82fe6e603722ed8e44cab4966a9f1d38d7766ac9d49e5ddc0bb",
+        "log_sha256": "8e94e1ae78fbe5b9f05ed9c54dea3b0461495d5edd06118951da68527ea237c8"
+      },
+      {
+        "step_ms": 33,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 mission_won:6"
+        ],
+        "rank_lines": [
+          "M13 4"
+        ],
+        "ranks_sha256": "ac74f7be467af82fe6e603722ed8e44cab4966a9f1d38d7766ac9d49e5ddc0bb",
+        "log_sha256": "c4aec4e99385db936123c28ddd3b899f94be3e4de521a69a2ea337198195275a"
+      },
+      {
+        "step_ms": 50,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 time_limit:3"
+        ],
+        "rank_lines": [
+          "M13 4"
+        ],
+        "ranks_sha256": "ac74f7be467af82fe6e603722ed8e44cab4966a9f1d38d7766ac9d49e5ddc0bb",
+        "log_sha256": "ca0e938be3d35ac91caf252ad2159c21cacd9bbac921a2a8132a9d600a05976d"
+      }
+    ],
+    "unassisted_three_missions": [
+      {
+        "step_ms": 16,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 restart:1",
+          "M01 restart:1",
+          "M01 star_killed:1"
+        ],
+        "rank_lines": [
+          "M13 4"
+        ],
+        "ranks_sha256": "ac74f7be467af82fe6e603722ed8e44cab4966a9f1d38d7766ac9d49e5ddc0bb",
+        "log_sha256": "de5cfe3703c920e95d2989ba960d9d62eebcf14465ada866f1a2f308999a8c56"
+      },
+      {
+        "step_ms": 33,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 restart:3",
+          "M01 mission_won:6",
+          "M02 restart:12",
+          "M02 restart:12",
+          "M02 restart:17",
+          "M02 star_killed:17"
+        ],
+        "rank_lines": [
+          "M13 4",
+          "M01 3"
+        ],
+        "ranks_sha256": "82ab2d59b5adaeee88dcbcb63470b6bbb30e699ce6911d502bb3670d74e96d11",
+        "log_sha256": "9b029ce75d3cf7cf28660049ca858437ccecdb0e6b5ce0112496a5715cd0f445"
+      },
+      {
+        "step_ms": 50,
+        "attempts": [
+          "M13 mission_won:21",
+          "M01 restart:1",
+          "M01 mission_won:6",
+          "M02 restart:12",
+          "M02 restart:12",
+          "M02 restart:17",
+          "M02 star_killed:14"
+        ],
+        "rank_lines": [
+          "M13 4",
+          "M01 2"
+        ],
+        "ranks_sha256": "f975cfab6dd11534937ab12dc21e00f65683a68c0d0a666c17d46c1aba1ebda9",
+        "log_sha256": "2a7e6663d78bc15d1c5160262e7e3ba49665a03239a27d0af0a8ed3fcd6c5094"
+      }
+    ],
+    "handoff_check": "33 and 50 ms verified M13 and M01 wins and arrival in M02. 16 ms rejected. All three full runs failed before M02 completion.",
+    "sha256": {
+      "host": "923624f37b7e41fc071a6ea2096547eff20040c910db5123c1713fb153fd83e5",
+      "vpk": "974fded1746df8dca2693b5adff1f10197a6ffd4657ae6f2774998adc38a5dd1",
+      "elf": "c3fd20918690c3601f353e8ffc48617e144dd3305e1abbdf130a5313fba65846",
+      "eboot.bin": "0ff065a6c4000289f716886313cdb058a4af92d31b4e63e8b75cc9cbbf11242c"
+    }
+  },
   "dev445_20261228": {
     "candidate": "A3.5-dev445",
     "development_checkpoint": false,

@@ -1,0 +1,4 @@
+# Use with M01 --checkpoint-goal 2. The original intro conversation
+# must finish before the mission controller posts the prisoner objective.
+goto 116380 limit=30 direct
+until-objective-pending 106 limit=40 direct

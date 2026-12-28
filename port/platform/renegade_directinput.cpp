@@ -109,6 +109,8 @@ uint64_t g_route_replay_elapsed_us = 0U;
 uint64_t g_route_current_sample_elapsed_us = 0U;
 bool g_front_touch_sampling_initialized = false;
 bool g_back_touch_sampling_initialized = false;
+enum { NO_FRONT_CONTACT = -1, WAIT_FOR_FRONT_RELEASE = -2 };
+int g_front_contact = NO_FRONT_CONTACT;
 bool g_logged_front_touch_mouse = false;
 bool g_logged_menu_pointer = false;
 bool g_logged_back_touch_camera_toggle = false;
@@ -133,7 +135,8 @@ const float kVitaTouchRawHeight = 1087.0f;
 
 struct VitaTouchSample
 {
-	bool down;
+	bool down;          // Any physical contact, including a resting second finger.
+	bool pointer_valid; // Only the original front contact may drive the mouse.
 	float x;
 	float y;
 };
@@ -267,38 +270,38 @@ VitaTouchSample Sample_Touch_Port(int port, bool &sampling_initialized)
 		g_frontend_input_timing.touch_samples[index] = samples;
 	}
 #endif
-	// Multi-touch: keep following the finger that began the press so a second
-	// finger landing or the first lifting cannot teleport the held cursor.
-	static int tracked_id[2] = {-1, -1};
-	int &tracked = tracked_id[port == SCE_TOUCH_PORT_FRONT ? 0 : 1];
-	if (samples > 0 && touch.reportNum > 0U) {
-		result.down = true;
-		unsigned int chosen = 0U;
-		bool found = false;
-		const unsigned int count = touch.reportNum < SCE_TOUCH_MAX_REPORT ?
-			touch.reportNum : SCE_TOUCH_MAX_REPORT;
-		for (unsigned int index = 0U; index < count; ++index) {
-			if (static_cast<int>(touch.report[index].id) == tracked) {
-				chosen = index;
-				found = true;
-				break;
-			}
-		}
-		if (!found) tracked = static_cast<int>(touch.report[0].id);
-		if (port == SCE_TOUCH_PORT_FRONT) {
-			const RectClass &logical = Render2DClass::Get_Screen_Resolution();
-			const float x = Clamp_Float(static_cast<float>(touch.report[chosen].x) *
-				RenegadeVitaRenderer::DISPLAY_WIDTH / kVitaTouchRawWidth,
-				0.0f, RenegadeVitaRenderer::DISPLAY_WIDTH - 1.0f);
-			const float y = Clamp_Float(static_cast<float>(touch.report[chosen].y) *
-				RenegadeVitaRenderer::DISPLAY_HEIGHT / kVitaTouchRawHeight,
-				0.0f, RenegadeVitaRenderer::DISPLAY_HEIGHT - 1.0f);
-			result.down = RenegadeVitaRenderer::Map_Native_Pixel_To_Logical(
-				x, y, logical.Width(), logical.Height(), result.x, result.y);
-		}
-	} else {
-		tracked = -1;
+	result.down = samples > 0 && touch.reportNum > 0U;
+	if (port != SCE_TOUCH_PORT_FRONT) return result;
+
+	// WWUI processes movement before button release. End a drag at the last
+	// known position and never transfer it to a remaining or recycled ID.
+	if (samples <= 0) {
+		if (g_front_contact != NO_FRONT_CONTACT) g_front_contact = WAIT_FOR_FRONT_RELEASE;
+		return result;
 	}
+	if (!result.down) {
+		g_front_contact = NO_FRONT_CONTACT;
+		return result;
+	}
+	if (g_front_contact == WAIT_FOR_FRONT_RELEASE) return result;
+	if (g_front_contact == NO_FRONT_CONTACT) g_front_contact = touch.report[0].id;
+	const unsigned int count = touch.reportNum < SCE_TOUCH_MAX_REPORT ?
+		touch.reportNum : SCE_TOUCH_MAX_REPORT;
+	unsigned int chosen = 0U;
+	while (chosen < count && touch.report[chosen].id != g_front_contact) ++chosen;
+	if (chosen == count) {
+		g_front_contact = WAIT_FOR_FRONT_RELEASE;
+		return result;
+	}
+	const RectClass &logical = Render2DClass::Get_Screen_Resolution();
+	const float x = Clamp_Float(static_cast<float>(touch.report[chosen].x) *
+		RenegadeVitaRenderer::DISPLAY_WIDTH / kVitaTouchRawWidth,
+		0.0f, RenegadeVitaRenderer::DISPLAY_WIDTH - 1.0f);
+	const float y = Clamp_Float(static_cast<float>(touch.report[chosen].y) *
+		RenegadeVitaRenderer::DISPLAY_HEIGHT / kVitaTouchRawHeight,
+		0.0f, RenegadeVitaRenderer::DISPLAY_HEIGHT - 1.0f);
+	result.pointer_valid = RenegadeVitaRenderer::Map_Native_Pixel_To_Logical(
+		x, y, logical.Width(), logical.Height(), result.x, result.y);
 	return result;
 }
 
@@ -771,6 +774,10 @@ void DirectInput::Unacquire(void) { Captured = false; }
 
 void DirectInput::Flush(void)
 {
+#if !defined(RENEGADE_HOST_ABI_TEST)
+	// A keyboard or focus transition can clear the mouse while a finger is down.
+	if (g_front_contact != NO_FRONT_CONTACT) g_front_contact = WAIT_FOR_FRONT_RELEASE;
+#endif
 	g_select_tap.Reset();
 	g_select_chord.Flush();
 	g_crouch_latch.Reset();
@@ -901,7 +908,8 @@ void DirectInput::Read(void)
 					front_touch.down ? 1 : 0, back_touch.down ? 1 : 0);
 				g_logged_first_read_touch = true;
 			}
-		if (front_touch.down) {
+		const bool touch_click = front_touch.down && front_touch.pointer_valid;
+		if (touch_click) {
 			CursorPos.X = front_touch.x;
 			CursorPos.Y = front_touch.y;
 			if (!g_logged_front_touch_mouse) {
@@ -1051,7 +1059,8 @@ void DirectInput::Read(void)
 		(buttons & SCE_CTRL_CROSS) != 0,
 		(buttons & (SCE_CTRL_UP | SCE_CTRL_DOWN | SCE_CTRL_LEFT |
 			SCE_CTRL_RIGHT | SCE_CTRL_SELECT)) != 0,
-		front_touch.down, TimeManager::Get_Frame_Real_Seconds(), CursorPos);
+		front_touch.down || g_front_contact == WAIT_FOR_FRONT_RELEASE,
+		TimeManager::Get_Frame_Real_Seconds(), CursorPos);
 	if (!g_logged_menu_pointer && g_menu_pointer.Active()) {
 		Vita_Append_A22_Runtime_Breadcrumb("input",
 			"right stick moves original menu cursor");
@@ -1130,8 +1139,8 @@ void DirectInput::Read(void)
 		(ordinary_gameplay_input || dialog_navigation) &&
 		(buttons & SCE_CTRL_SQUARE) != 0 && !quicksave_chord);
 	Set_Button(DIMouseButtons, DirectInput::BUTTON_MOUSE_LEFT & 0xFF,
-		front_touch.down || pointer_click);
-	if (!front_touch.down && !pointer_click) {
+		touch_click || pointer_click);
+	if (!touch_click && !pointer_click) {
 		EatMouseHeld = false;
 	}
 	if (EatMouseHeld) {
@@ -1203,7 +1212,7 @@ void DirectInput::Read(void)
 			"D-pad Down delivered original sniper zoom-out key DIK_DOWN");
 		g_logged_zoom_out_hit = true;
 	}
-	if (!g_logged_back_touch_camera_toggle &&
+	if (back_touch.down && !g_logged_back_touch_camera_toggle &&
 		(DIKeyboardButtons[DIK_F] & DirectInput::DI_BUTTON_HIT) != 0) {
 		Vita_Append_A22_Runtime_Breadcrumb("input",
 			"rear touch delivered original first/third-person toggle key DIK_F");

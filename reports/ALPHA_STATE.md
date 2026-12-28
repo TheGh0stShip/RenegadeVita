@@ -2,7 +2,14 @@
 
 ## December 28, 2026
 
-Dev445 is the latest internal player build. Vita3K verified the installation
+Dev446 is the latest internal player build. PSTV opened both EVA tabs
+after [M01 objective 106](campaign/M01_READINESS.md) appeared and
+returned to play twice. The first finger now owns a touch drag through
+release. That fix awaits handheld confirmation. Vita3K verified the
+installed executable without launch. Two unassisted host profiles
+cleared M13 and M01 with retries but stopped in M02.
+
+On dev445, Vita3K verified the installation
 without launch. PSTV loaded an [M08 checkpoint](campaign/M08_READINESS.md)
 that dev444 rejected. The pilot now checks both M02 keys and retries
 boarding a lift after a same-floor exit. PSTV also completed the

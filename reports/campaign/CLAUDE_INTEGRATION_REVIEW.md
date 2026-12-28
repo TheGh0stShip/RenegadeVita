@@ -78,6 +78,21 @@ Those rows do not show reloads. No inspected archive log contains a complete
 natural playback result for the finale movie. That inventory predates
 the new [dev445 ending check](M11_READINESS.md).
 
+## Dev446 integration checks
+
+Claude's host pilot now has a separate [M01 beach checkpoint and
+handoff check](M01_READINESS.md). All three simulation steps passed
+the first objective and cold reload. With ordinary restarts, two
+fresh unassisted profiles completed M13 and M01, persisted both ranks
+and reached M02 under player control. The checker rejected the third
+profile and preserves later M02 failures. Temporary navigation trials
+were discarded. The default campaign routes are unchanged.
+
+The player build separately recorded the first primary and original
+EVA tab selection on PSTV. The input harness reproduced and verified
+a correction for multi-touch drags and duplicate clicks on interrupted
+contact. Hardware confirmation of handheld touch is still open.
+
 ## Dev445 integration checks
 
 ### What a checkpoint proves

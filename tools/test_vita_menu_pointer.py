@@ -104,10 +104,10 @@ inline int sceCtrlPeekBufferPositiveExt2(int, SceCtrlData *, int) { return 0; }
     'psp2/touch.h': '''#pragma once
 enum { SCE_TOUCH_PORT_FRONT, SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START, SCE_TOUCH_MAX_REPORT = 8 };
 struct SceTouchData { unsigned reportNum; struct { unsigned char id; short x, y; } report[8]; };
-extern SceTouchData g_touch;
+extern SceTouchData g_touch, g_rear;
 inline int sceTouchSetSamplingState(int, int) { return 0; }
 inline int sceTouchPeek(int port, SceTouchData *out, int)
-{ if (port == SCE_TOUCH_PORT_FRONT) *out = g_touch; return Peek(1 + port); }
+{ *out = port == SCE_TOUCH_PORT_FRONT ? g_touch : g_rear; return Peek(1 + port); }
 ''',
     'psp2/io/fcntl.h': '''#pragma once
 typedef int SceUID; typedef long long SceOff;
@@ -154,10 +154,10 @@ bool g_menu_loop = false, g_keyboard_open = false;
 void *g_game = NULL;
 RectClass g_screen = {0, 0, 800, 600};
 SceCtrlData g_pad = {0, 0, 128, 128, 128, 128};
-SceTouchData g_touch = {};
+SceTouchData g_touch = {}, g_rear = {};
 bool g_renegade_frame_profile_active = false;
 static uint64_t now_us = 0;
-static unsigned clocks, peeks, rows;
+static unsigned clocks, peeks, rows, rear_toggles;
 static int delays[] = {3, 5, 7}, returns[] = {1, 1, 1};
 static char last_row[256];
 uint64_t sceKernelGetProcessTimeWide() { ++clocks; return now_us; }
@@ -170,6 +170,7 @@ int Peek(int source)
 }
 int Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *format, ...)
 {
+	if (strstr(format, "rear touch delivered")) ++rear_toggles;
 	if (!strstr(format, "frontend-peek ")) return 0;
 	++rows;
 	va_list args;
@@ -306,6 +307,49 @@ int main(int argc, char **argv)
 		CHECK(Mouse() && fabsf(Cursor().X - 400) < 1 && fabsf(Cursor().Y - 300) < 1);
 		Finger(false); Poll(); CHECK(!Mouse());
 		Poll(128, 128, SCE_CTRL_CROSS); CHECK(Key(VK_RETURN) && !Mouse());
+	} else if (!strcmp(test, "multi_touch")) {
+		Menu(true); Poll();
+		Finger(true, 480, 544); Poll();
+		CHECK(Mouse() && (DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_HIT));
+		// A moves while B arrives as report zero. A still owns this drag.
+		g_touch.reportNum = 2;
+		g_touch.report[0] = {255, 1680, 960};
+		g_touch.report[1] = {1, 960, 544};
+		Poll();
+		const auto held = Cursor();
+		CHECK(Mouse() && !(DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_HIT));
+		CHECK(fabsf(held.X - 400) < 1 && fabsf(held.Y - 300) < 1);
+		// A lifts. Release at A's last position even with the stick deflected.
+		g_touch.reportNum = 1; Poll(255);
+		CHECK(!Mouse() && (DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_RELEASED));
+		CHECK(Cursor().X == held.X && Cursor().Y == held.Y);
+		Poll(255, 128, 0, 4);
+		CHECK(!DirectInput::Get_Mouse_Button(0) && Cursor().X == held.X && Cursor().Y == held.Y);
+		// A missed peek and a recycled ID are not evidence of a lifted panel.
+		returns[1] = -9; Poll(); returns[1] = 1;
+		g_touch.report[0].id = 1; Poll();
+		CHECK(!Mouse() && Cursor().X == held.X && Cursor().Y == held.Y);
+		Finger(false); Poll();
+		g_touch.reportNum = 1; g_touch.report[0] = {255, 1680, 960}; Poll();
+		CHECK(Mouse() && (DirectInput::Get_Mouse_Button(0) & DirectInput::DI_BUTTON_HIT));
+		CHECK(Cursor().X > 690 && Cursor().Y > 520);
+	} else if (!strcmp(test, "touch_gap")) {
+		Menu(true); Poll(); Finger(true, 480, 544); Poll(); CHECK(Mouse());
+		const auto held = Cursor();
+		returns[1] = 0; Poll(255); CHECK(!Mouse() && Cursor().X == held.X); returns[1] = 1;
+		Poll(); CHECK(!Mouse());
+		Finger(false); Poll(); Finger(true, 480, 544); Poll(); CHECK(Mouse());
+		g_keyboard_open = true; Poll(); g_keyboard_open = false;
+		Poll(); CHECK(!Mouse());
+		Finger(false); Poll(); Finger(true, 480, 544); Poll(); CHECK(Mouse());
+	} else if (!strcmp(test, "rear_toggle")) {
+		g_game = &g_game;
+		const auto hit = []() { return DirectInput::Get_Button_Value(DIK_F) & DirectInput::DI_BUTTON_HIT; };
+		Poll(128, 128, SCE_CTRL_R3); CHECK(hit() && rear_toggles == 0); Poll();
+		Poll(128, 128, SCE_CTRL_SELECT | SCE_CTRL_CIRCLE); CHECK(hit() && rear_toggles == 0); Poll();
+		g_rear.reportNum = 2; Poll(); CHECK(hit() && rear_toggles == 1);
+		g_rear.reportNum = 1; g_rear.report[0].id = 2; Poll();
+		CHECK(!hit() && rear_toggles == 1);
 	} else if (!strcmp(test, "handover")) {
 		// Aiming while the menu opens moves nothing until the stick is released.
 		Poll(255, 128, 0, 5); CHECK(Aim());
@@ -354,7 +398,7 @@ int main(int argc, char **argv)
 '''
 
 CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick',
-         'eva_pages', 'peek_timing', 'peek_lost')
+         'eva_pages', 'peek_timing', 'peek_lost', 'multi_touch', 'touch_gap', 'rear_toggle')
 
 
 class VitaMenuPointerTests(unittest.TestCase):

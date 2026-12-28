@@ -168,6 +168,91 @@ int main() {
         boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
         self.assertIn("const bool map = Input::Get_State(INPUT_FUNCTION_EVA_MAP_SCREEN);", boundary)
 
+    def test_eva_selection_reports_the_sorted_row_and_actual_tab(self):
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        start = runtime.index("void Log_Eva_Selection(int requested)")
+        probe = runtime[start:runtime.index("\n}", start) + 2]
+        run_cpp("eva-selection", r"""
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+using WCHAR = wchar_t;
+enum { IDC_GENERIC_TABCTRL, IDD_ENCYCLOPEDIA_OBJECTIVES_TAB,
+       IDC_OBJECTIVES_LIST_CTRL, IDC_DESCRIPTION_EDIT };
+struct Objective { int ID, Type, Status; };
+struct ObjectiveManager {
+    static int Get_Objective_Count() { return 2; }
+    static Objective *Get_Objective(int index) {
+        static Objective data[] = {{103, 2, 3}, {106, 1, 0}};
+        assert(index >= 0 && index < 2);
+        return data + index;
+    }
+};
+struct TabCtrlClass {
+    int tab = 0;
+    int Get_Curr_Tab() { return tab; }
+    int Get_Tab_Count() { return 7; }
+} tabs;
+struct ListCtrlClass {
+    int rows = 1, columns = 3;
+    unsigned index = 1;
+    int Get_Entry_Count() { return rows; }
+    int Get_Column_Count() { return columns; }
+    int Get_Curr_Sel() { return 0; }
+    unsigned Get_Entry_Data(int row, int col) { assert(!row && !col); return index; }
+    const WCHAR *Get_Entry_Text(int row, int col) {
+        assert(row < rows && col < columns);
+        return col == 1 ? L"label" : L"status";
+    }
+} list;
+struct DialogControlClass {
+    TabCtrlClass *As_TabCtrlClass() { return &tabs; }
+    ListCtrlClass *As_ListCtrlClass() { return &list; }
+} control;
+struct EVAEncyclopediaMenuClass {
+    static EVAEncyclopediaMenuClass *Get_Instance() { static EVAEncyclopediaMenuClass m; return &m; }
+    DialogControlClass *Get_Dlg_Item(int id) { assert(id == IDC_GENERIC_TABCTRL); return &control; }
+};
+struct ChildDialogClass {
+    bool attached = true;
+    ChildDialogClass *As_ChildDialogClass() { return this; }
+    EVAEncyclopediaMenuClass *Get_Parent_Dialog() {
+        return attached ? EVAEncyclopediaMenuClass::Get_Instance() : nullptr;
+    }
+    DialogControlClass *Get_Dlg_Item(int id) { assert(id == IDC_OBJECTIVES_LIST_CTRL); return &control; }
+    const WCHAR *Get_Dlg_Item_Text(int id) { assert(id == IDC_DESCRIPTION_EDIT); return L"detail"; }
+    bool Is_Visible() { return tabs.tab == 0; }
+} child;
+using DialogBaseClass = ChildDialogClass;
+struct DialogMgrClass {
+    static DialogBaseClass *Find_Dialog(int id) { assert(id == IDD_ENCYCLOPEDIA_OBJECTIVES_TAB); return &child; }
+};
+char line[384];
+#define A30_Vita_Log(...) snprintf(line, sizeof(line), __VA_ARGS__)
+""" + probe + r"""
+int main() {
+    Log_Eva_Selection(0);
+    assert(strstr(line, "requested=0 selected=0 tabs=7 objectives_visible=1 rows=1 row=0 id=106 type=1 status=0 label/status/description=1/1/1"));
+    tabs.tab = 1;
+    Log_Eva_Selection(0);
+    assert(strstr(line, "requested=0 selected=1 tabs=7 objectives_visible=0"));
+    list.index = ~0U;
+    Log_Eva_Selection(1);
+    assert(strstr(line, "id=-1 type=-1 status=-1"));
+    list.index = 1;
+    list.columns = 2;
+    Log_Eva_Selection(0);
+    assert(strstr(line, "id=-1 type=-1 status=-1 label/status/description=0/0/0"));
+    list.columns = 3;
+    list.rows = 0;
+    Log_Eva_Selection(0);
+    assert(strstr(line, "rows=0 row=0 id=-1"));
+    child.attached = false;
+    Log_Eva_Selection(-1);
+    assert(strstr(line, "objectives_visible=0 rows=-1 row=-1 id=-1"));
+}
+""")
+
     def test_crouch_latch_keeps_hold_and_adds_solo_tap_toggle(self):
         source = r'''
         #include "renegade_vita_input_contract.h"

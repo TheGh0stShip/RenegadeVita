@@ -29,13 +29,14 @@ Use this table for the source mappings. Full physical verification is pending.
 - In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
 - Or move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
 - A stick that is still tilted when a menu opens or closes does nothing until you release it.
+- On internal dev446 the first finger controls a drag. Lifting that finger releases the button where it was. Lift all fingers before starting another drag. This passed simulated touch tests. Handheld confirmation is pending.
 - In a list, Up and Down select and Left and Right leave the list. On a slider, Left and Right change the value. Hold a direction to repeat it.
 - Start opens the EVA and closes it again.
 - The EVA Help button shows these controls for the device in use. The tutorial names the same buttons.
 - Cross toggles a check box. On a key binding, press Cross and then the button you want.
 - On physical dev282, Circle opened the main menu Quit confirmation and Cross exited cleanly. [Startup test](../reports/DEV282_PHYSICAL_STARTUP.md)
 - A physical dev265 quicksave succeeded in M02. Dev269 reloaded M02 separately. Back up `ux0:data/renegade/user/save/` before changing packages.
-- The table describes Vita mappings. Touch input and controller behavior on PSTV need separate confirmation.
+- On [dev446 PSTV](../reports/campaign/M01_READINESS.md), remote Select + Down opened Objectives and Select + Up opened Map. Circle returned to play after each. A physical controller and the handheld touch panel still need separate checks.
 - Experimental remote sessions can use Start to disconnect instead of opening EVA. See [multiplayer limits](MULTIPLAYER.md).
 
 ## Practice and multiplayer

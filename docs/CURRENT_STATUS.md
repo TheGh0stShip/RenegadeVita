@@ -14,6 +14,7 @@ Internal dev445 fixes a save compatibility problem between the Linux test host a
 
 | Build | Physical Vita evidence | Limits |
 | --- | --- | --- |
+| [Dev446 · M01](../reports/campaign/M01_READINESS.md) | On PSTV, objective 106 appeared after the beach conversation. Both EVA shortcuts selected the intended tab. Movement resumed and Quit completed. | Remote input from a beach autosave. No visual, audio or handheld confirmation. The new touch fix has host coverage only. |
 | [Dev445 · M11](../reports/campaign/M11_READINESS.md) | PSTV reached the score screen, wrote rank 4, played the finale through its last decoded frame and returned to the menu. The unlock survived Quit. | Assisted late save. Six video frames dropped and the subtitle provider reported no subtitles. Picture and audible output remain unverified. |
 | [Dev445 · M08](../reports/campaign/M08_READINESS.md) | PSTV loaded a previously rejected checkpoint. Control returned and the player moved before a clean exit. | The checkpoint was prepared with assistance after the prison yard. The handheld has no dev445 result. |
 | [Dev444 · internal](../reports/campaign/M08_READINESS.md) | PSTV recorded short lateral walks and two M08 restarts. Control returned each time. | The player stayed near the starting area. Longer routes and physical completion remain open. |

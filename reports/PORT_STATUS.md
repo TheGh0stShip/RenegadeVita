@@ -1,5 +1,18 @@
 # Renegade Vita port status
 
+## Dev446 internal player build · December 28, 2026
+
+PSTV reached [M01 primary 106](campaign/M01_READINESS.md) from a beach
+autosave. Objectives and Map opened on the requested tabs. Circle
+resumed twice and movement continued. Quit completed cleanly. Two
+saves and three configurations were unchanged. Handheld verification
+of the touch drag fix, visual quality and audio are pending.
+
+Two unassisted host campaigns completed M13 and M01 with retries and
+restored both ranks in M02. Both ended on the road to the dam. The
+16 ms run ended in M01. The [beta assessment](campaign/BETA_READINESS.md)
+remains open. See [build state](BUILD_STATE.json) for evidence hashes.
+
 ## Dev445 internal player build · December 28, 2026
 
 PSTV loaded the exact [M08 file](campaign/M08_READINESS.md) rejected

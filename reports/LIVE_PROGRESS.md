@@ -1,5 +1,24 @@
 # Live engineering progress
 
+## Dev446 beach, EVA and host handoffs · December 28, 2026
+
+PSTV recorded [M01 primary 106](campaign/M01_READINESS.md), the
+requested EVA tabs, two resumes and a clean exit after 3,236 gameplay
+frames. Both saves and three configs matched their backups. The title
+is idle with dev446 installed. No handheld test or visual acceptance.
+
+All 201 focused tests and 1,423 pure host cases passed. The build
+reused the dev318 integrated host log. The separate 583-case group
+skipped one TTFS probe, which passed with the rebuilt host in the
+focused run. All 711 ARM steps and 18 package checksums passed.
+Vita3K verified installation without launch.
+
+The [pilot](campaign/CLAUDE_INTEGRATION_REVIEW.md) restored the first
+M01 objective at three speeds. Two longer unassisted runs made it
+through M01 into M02. Next, compare the 16 ms M01 deaths and
+[M02 goals 12–17](campaign/M02_READINESS.md) with player movement,
+and verify interrupted drags on an actual handheld.
+
 ## Dev445 campaign saves and ending · December 28, 2026
 
 PSTV restored both [M08 formats](campaign/M08_READINESS.md), including

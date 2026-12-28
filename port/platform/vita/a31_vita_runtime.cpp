@@ -113,6 +113,12 @@
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 #include "dialogmgr.h"
 #include "dlgevaencyclopedia.h"
+#include "dialogresource.h"
+#include "childdialog.h"
+#include "tabctrl.h"
+#include "listctrl.h"
+#include "objectives.h"
+#include "resource.h"
 #include "gamemenu.h"
 #include "movie.h"
 #include "renegadedialogmgr.h"
@@ -3390,6 +3396,39 @@ void Wait_For_Menu_Turn(RenegadeVitaMenuPace &pace)
 }
 
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
+// Sample the original WWUI controls once on entry, after Display has populated
+// and sorted the tabs. The selected row stores an ObjectiveManager index.
+void Log_Eva_Selection(int requested)
+{
+	EVAEncyclopediaMenuClass *menu = EVAEncyclopediaMenuClass::Get_Instance();
+	DialogControlClass *control = menu ? menu->Get_Dlg_Item(IDC_GENERIC_TABCTRL) : NULL;
+	TabCtrlClass *tabs = control ? control->As_TabCtrlClass() : NULL;
+	DialogBaseClass *dialog = DialogMgrClass::Find_Dialog(IDD_ENCYCLOPEDIA_OBJECTIVES_TAB);
+	ChildDialogClass *child = dialog ? dialog->As_ChildDialogClass() : NULL;
+	if (!menu || !child || child->Get_Parent_Dialog() != menu) child = NULL;
+	control = child ? child->Get_Dlg_Item(IDC_OBJECTIVES_LIST_CTRL) : NULL;
+	ListCtrlClass *list = control ? control->As_ListCtrlClass() : NULL;
+	const int rows = list ? list->Get_Entry_Count() : -1;
+	const int row = list ? list->Get_Curr_Sel() : -1;
+	const Objective *objective = NULL;
+	const WCHAR *label = NULL, *status = NULL, *description = NULL;
+	if (row >= 0 && row < rows && list->Get_Column_Count() >= 3) {
+		const unsigned index = list->Get_Entry_Data(row, 0);
+		const int count = ObjectiveManager::Get_Objective_Count();
+		if (count > 0 && index < static_cast<unsigned>(count)) {
+			objective = ObjectiveManager::Get_Objective(static_cast<int>(index));
+		}
+		label = list->Get_Entry_Text(row, 1);
+		status = list->Get_Entry_Text(row, 2);
+		description = child->Get_Dlg_Item_Text(IDC_DESCRIPTION_EDIT);
+	}
+	A30_Vita_Log("A4 EVA selection: requested=%d selected=%d tabs=%d objectives_visible=%d rows=%d row=%d id=%d type=%d status=%d label/status/description=%d/%d/%d\n",
+		requested, tabs ? tabs->Get_Curr_Tab() : -1, tabs ? tabs->Get_Tab_Count() : -1,
+		child && child->Is_Visible() ? 1 : 0, rows, row, objective ? objective->ID : -1,
+		objective ? objective->Type : -1, objective ? objective->Status : -1,
+		label && *label ? 1 : 0, status && *status ? 1 : 0, description && *description ? 1 : 0);
+}
+
 bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	WWAudioClass *audio, bool &pause_observed,
 	bool &resume_observed, bool death_dialog = false)
@@ -3429,6 +3468,7 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		// The objectives and map keys name their page; Start names none.
 		if (page >= 0) EVAEncyclopediaMenuClass::Display(static_cast<EVAEncyclopediaMenuClass::TAB_ID>(page));
 		else EVAEncyclopediaMenuClass::Display();
+		Log_Eva_Selection(page);
 	}
 	Save_Noted_First_Use(death_dialog ? "death" : "pause");
 	A30_Vita_Log("A4 pause: original %s entered; Combat suspended=%d; retained WWUI owner\n",

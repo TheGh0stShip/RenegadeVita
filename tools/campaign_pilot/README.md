@@ -43,7 +43,45 @@ Check the assistance totals for every attempt, including failed ones.
 Successful score persistence says nothing about whether a person could
 complete that route unaided. Keep the generated profile and logs private.
 
+### Checking the unassisted M01 handoff
+
+Run from a fresh profile through the M02 arrival. The first command
+continues into M02 and reports failure if M02 does not finish. The
+second command checks just the first two wins and entry into M02.
+Use the log path printed for the run and keep the profile beside it.
+
+```bash
+python3 tools/run_campaign_pilot.py M13 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --missions 3 --step 33 --restarts 3 --seconds 4800
+python3 tools/check_m01_handoff.py path/to/run.log
+```
+
+The handoff check requires unassisted play, records retries separately
+for M13 and M01, and checks primary objectives 106, 107, 108 and 113
+on the winning M01 attempt. It verifies the saved rank file, both
+score transitions, the engine's inventory and vitals checks, player
+control and the first M02 route marker. It leaves the original run's
+result unchanged. Keep the M02 outcome with the handoff result.
+
 ## Checking a checkpoint in a fresh process
+
+To check the first M01 objective without assistance, run the beach
+route from a new profile at each simulation step.
+
+```bash
+python3 tools/run_campaign_pilot.py M01 \
+  --binary build/host-a30-definitions/a31_m00_interactive_runtime \
+  --route tools/campaign_pilot/checkpoints/M01-beach.route \
+  --step 16 --step 33 --step 50 --restarts 0 --checkpoint-goal 2 --load-frames 600
+```
+
+Goal 1 enters zone 116380. The mission script adds primary objective
+106 after the opening conversation. Goal 2 requires its pending status.
+The separate reload process compares the saved objective, inventory
+and vitals before checking survival. This short route is for host
+checkpoint testing only. The default M01 route still plays from spawn
+to the mission ending.
 
 Use a one-based goal number from the route's `goal_done` log. For example,
 this runs past the M08 prison yard to waypoint 100361 and checks 6,363

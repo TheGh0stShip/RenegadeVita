@@ -126,6 +126,53 @@ class RouteTests(unittest.TestCase):
         at = route.index(("until-objective-done", "702"))
         self.assertEqual(route[at + 1:at + 3], [("goto", "100910"), ("until-objective", "703")])
 
+    def test_completed_objective_cancels_only_its_active_recovery(self):
+        from tools.test_campaign_and_round_binding import run_cpp
+        start = SOURCE.index('static bool Objective_Goal_Met(')
+        query = SOURCE[start:SOURCE.index('\n}', start) + 2]
+        start = SOURCE.index('if (Now < Detour_Until && Objective_Goal_Met(goal))')
+        end = SOURCE.index('if (!boarded && Now < Detour_Until)', start)
+        self.assertLess(end, SOURCE.index('const bool done = boarded || Work(goal);', end))
+        run_cpp(r"""
+#include <cassert>
+#include <cstdlib>
+#include <cstring>
+struct Objective { int ID, Status; } current;
+struct ObjectiveManager {
+    enum { STATUS_IS_PENDING, STATUS_ACCOMPLISHED, STATUS_FAILED };
+    static int Get_Objective_Count() { return 2; }
+    static Objective *Get_Objective(int i) { return i ? &current : nullptr; }
+};
+struct Goal { const char *verb, *target; float value; };
+""" + query + r"""
+int drops;
+float Now = 114.95f, Detour_Until = 121.30f;
+void Drop_Path() { ++drops; }
+void sample(const Goal &goal) {
+""" + SOURCE[start:end] + r"""
+}
+int main() {
+    const Goal terminal{"disable", "1111116", 203};
+    current = {203, ObjectiveManager::STATUS_IS_PENDING};
+    sample(terminal);
+    assert(Objective_Goal_Met({"until-objective-pending", "203", 0}));
+    current.Status = ObjectiveManager::STATUS_FAILED;
+    sample(terminal);
+    assert(Objective_Goal_Met({"until-objective", "203", 0}));
+    assert(!Objective_Goal_Met({"until-objective-done", "203", 0}));
+    current.Status = ObjectiveManager::STATUS_ACCOMPLISHED;
+    sample({"disable", "1111116", 203.5f});
+    sample({"until-objective-done", "201", 0});
+    sample({"until-objective-pending", "203", 0});
+    sample({"goto", "203", 203});
+    assert(!drops && Detour_Until > Now);
+    sample(terminal);
+    sample(terminal);
+    assert(drops == 1 && Detour_Until < Now);
+    assert(Objective_Goal_Met({"until-objective-done", "203", 0}));
+}
+""")
+
     def test_disable_requires_the_accomplished_objective(self):
         from tools.test_campaign_and_round_binding import run_cpp
         start = SOURCE.index('if (is("disable")) {')
@@ -1025,7 +1072,8 @@ int main() {
     def test_only_a_reached_boarding_point_can_advance_during_lift_steering(self):
         start = SOURCE.index('static bool At_Boarding_Point(')
         stop = SOURCE.index('void Pilot::Think()', start)
-        retry = SOURCE[SOURCE.index('static bool Retry_Boarding('):SOURCE.index('bool Pilot::Work(')]
+        retry_start = SOURCE.index('static bool Retry_Boarding(')
+        retry = SOURCE[retry_start:SOURCE.index('\n}', retry_start) + 2]
         program = r'''
 #include <cassert>
 #include <cmath>

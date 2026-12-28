@@ -1,5 +1,12 @@
 # M03 readiness: source and retail-data trace
 
+## Dev459 · Cold reload
+
+The [host profile test](../DEV459_PROFILE_RECOVERY.md) combined an older
+M02 checkpoint and a two-rank profile. After scoring M02, M03 reloaded
+for 120 frames with all three ranks. The three earlier M03 inventory
+differences still require comparison with retail. PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game.
+
 ## Dev458 recovery · December 28, 2026
 
 [Dev458](../DEV458_SAVE_IDENTITY.md) verified the M03 rank key after removing or replacing the starting slot in a host probe. A separate 50 ms run won M02 and reloaded the M03 checkpoint for 120 frames. The three earlier inventory mismatches remain open.

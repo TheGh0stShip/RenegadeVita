@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev458",
+  "milestone": "A3.5-dev459",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 834,
-  "mechanically_patched_upstream_files": 1039,
+  "patch_count": 835,
+  "mechanically_patched_upstream_files": 1040,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1569,6 +1569,7 @@
     "patch-target/commando-a45-safe-save-menu.patch/commando/dlgloadspgame.cpp",
     "patch-target/commando-a45-safe-save-menu.patch/commando/dlgsavegame.cpp",
     "patch-target/commando-a45-single-load-request.patch/commando/dlgloadspgame.cpp",
+    "patch-target/commando-a45-valid-mission-stars.patch/commando/dlgloadspgame.cpp",
     "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.cpp",
     "patch-target/commando-a47-datasafe-open-lists.patch/commando/datasafe.h",
     "patch-target/dev168-m13-loader-summary.patch/combat/gameobjmanager.cpp",
@@ -10234,6 +10235,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/scorescreen.cpp",
+        "commando/dlgloadspgame.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-a45-valid-mission-stars.patch",
+      "stage_directory": "",
+      "sha256": "7ed4ed7bb4559d1d1ab0f5546a0cd6f57ffb681f2b4151cb23f966ec837446ad",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
         "commando/dlgloadspgame.cpp"
       ]
     },

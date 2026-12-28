@@ -12,17 +12,7 @@
 #include <new>
 #include <pthread.h>
 
-#ifdef __vita__
-// sceIoRename does not replace an existing destination; use the rooted
-// file-factory replace helper (renegade_file_factory.cpp).
-bool Renegade_Replace_File(const char *source, const char *destination);
-bool Renegade_Recover_Interrupted_Replace(const char *destination);
-#define RENEGADE_STORE_REPLACE(source, destination) Renegade_Replace_File(source, destination)
-#define RENEGADE_STORE_RECOVER(destination) ((void)Renegade_Recover_Interrupted_Replace(destination))
-#else
-#define RENEGADE_STORE_REPLACE(source, destination) (rename(source, destination) == 0)
-#define RENEGADE_STORE_RECOVER(destination) ((void)0)
-#endif
+#include "renegade_profile_file.h"
 
 namespace RenegadeMovieUnlocks {
 enum { MaxEntries = 64, NameBytes = 192, DescriptionBytes = 192, PathBytes = 1024 };
@@ -152,18 +142,19 @@ inline bool Configure(const char *path, const char *key)
 		store.error = EINVAL;
 		return false;
 	}
-	RENEGADE_STORE_RECOVER(path);
-	FILE *file = fopen(path, "rb");
-	if (file == NULL) {
-		if (errno == ENOENT) { store.writable = true; return true; }
-		store.error = errno;
+	RenegadeProfileFile::Reader reader;
+	FILE *file;
+	if (!reader.Open(path, file)) {
+		store.error = errno ? errno : EIO;
 		return false;
 	}
+	if (!file) { store.writable = true; return true; }
 	std::unique_ptr<Record> loaded(new (std::nothrow) Record);
 	const bool valid = loaded && Read(file, *loaded);
 	int error = valid ? 0 : (loaded ? EINVAL : ENOMEM);
 	if (fclose(file) != 0 && error == 0) error = errno ? errno : EIO;
 	if (error != 0) { store.error = error; return false; }
+	reader.Validated();
 	store.record = *loaded;
 	store.writable = true;
 	return true;

@@ -1,5 +1,12 @@
 # M01 readiness
 
+## Dev459 fresh profiles · December 28, 2026
+
+All four [new host campaigns](../DEV459_PROFILE_RECOVERY.md) earned
+M13 rank 4. At 16, 33 and 50 ms M01 earned rank 2 after three, one
+and one retries respectively. The uneven interval run earned rank 3
+after eight retries. All four restored both previous ranks in M02.
+
 ## Dev458 fresh profiles · December 28, 2026
 
 The four fresh host profiles reached M02. None completed it. See the [test conditions](../DEV458_SAVE_IDENTITY.md).

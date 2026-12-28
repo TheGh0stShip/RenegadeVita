@@ -1,5 +1,22 @@
 # M02 readiness
 
+## Dev459 · Objective 203
+
+Three [fresh runs](../DEV459_PROFILE_RECOVERY.md) logged five timeouts
+each with objective 203 pending. The fourth ended earlier. On an older
+dam save the original callbacks ran at 16 and 50 ms. The 33 ms run
+never reached them. Two checkpoints preserved the change to 203 and
+the key grant across a 120-frame cold reload. The pilot now recognises
+the event promptly when it occurs. The fresh stalls remain open.
+
+In nine replays from three [goal 23 saves](../DEV457_RESTART.md) the
+original callback ran in all nine. One completed 203. That attempt
+encountered a missing waypoint at 405116. The verifier rejected arrival.
+A repeat stopped at the earlier key grant and passed a 120-frame cold
+reload with both prior ranks.
+
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game.
+
 ## Dev458 saved starts · December 28, 2026
 
 All three [live slot checks](../DEV458_SAVE_IDENTITY.md) at 50 ms

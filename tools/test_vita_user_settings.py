@@ -250,12 +250,81 @@ int main(int argc, char **argv) {
 
     def run_contract(self, defines):
         source = r'''
-#include "renegade_vita_user_settings.h"
 #include <assert.h>
 #include <string>
+#include <sys/stat.h>
+#include <fstream>
+// Exercise the same profile headers as Vita against the separately
+// compiled factory, including the non-replacing rename test platform.
+#define __vita__ 1
+#include "renegade_vita_user_settings.h"
+#include "renegade_mission_ranks.h"
+#include "renegade_movie_unlocks.h"
+#undef __vita__
+static std::string fail_restore, fail_stat;
+extern "C" int __real_rename(const char *, const char *);
+extern "C" int __wrap_rename(const char *old_path, const char *new_path) {
+ if (old_path == fail_restore) {
+  fail_restore.clear();
+  errno = EACCES;
+  return -1;
+ }
+ return __real_rename(old_path, new_path);
+}
+extern "C" int __real_lstat(const char *, struct stat *);
+extern "C" int __wrap_lstat(const char *path, struct stat *info) {
+ if (path == fail_stat) {
+  fail_stat.clear();
+  errno = EIO;
+  return -1;
+ }
+ return __real_lstat(path, info);
+}
+static std::string bytes(const std::string &path) {
+ std::ifstream in(path, std::ios::binary);
+ assert(in);
+ return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+template<class Configure, class Write>
+static void interrupted(const std::string &path, Configure configure, Write write) {
+ const std::string backup = path + ".previous", expected = bytes(path);
+ assert(!rename(path.c_str(), backup.c_str()));
+ for (auto fault : {&fail_restore, &fail_stat}) {
+  *fault = backup;
+  assert(!configure() && fault->empty());
+  assert(!write());
+  assert(access(path.c_str(), F_OK) != 0 && errno == ENOENT);
+  assert(bytes(backup) == expected);
+ }
+ assert(configure() && bytes(path) == expected);
+ assert(access(backup.c_str(), F_OK) != 0 && errno == ENOENT);
+ assert(write() && configure());
+ // A corrupt primary must not consume a valid recovery copy.
+ const auto committed = bytes(path);
+ assert(!rename(path.c_str(), backup.c_str()));
+ std::ofstream(path, std::ios::binary) << "incomplete";
+ assert(!configure() && !write() && bytes(backup) == committed);
+ assert(!unlink(path.c_str()) && configure() && bytes(path) == committed);
+}
 using namespace RenegadeVitaUserSettings;
 int main(int argc, char **argv) {
  assert(argc == 2);
+ {
+  namespace R = RenegadeMissionRanks;
+  const std::string ranks = std::string(argv[1]) + "/ranks.cfg";
+  auto load = [&] { return R::Configure(ranks.c_str(), "Ranks"); };
+  assert(load() && R::Set("M13", 3) && R::Set("M01", 4));
+  interrupted(ranks, load, [&] {return R::Set("M03", 2);});
+  assert(R::Get("M13") == 3 && R::Get("M01") == 4 && R::Get("M03") == 2);
+  namespace M = RenegadeMovieUnlocks;
+  const std::string movies = std::string(argv[1]) + "/movies.cfg";
+  auto open = [&] { return M::Configure(movies.c_str(), "Movies"); };
+  assert(open() && M::Set("first.bik", "one"));
+  interrupted(movies, open, [&] {return M::Set("second.bik", "two");});
+  char value[8];
+  assert(M::Get("first.bik", value, sizeof(value)) && !strcmp(value, "one"));
+  assert(M::Get("second.bik", value, sizeof(value)) && !strcmp(value, "two"));
+ }
  const std::string path = std::string(argv[1]) + "/options.cfg";
  assert(Configure(path.c_str()));
  assert(State().record.value[0] == 0);
@@ -309,6 +378,7 @@ int main(int argc, char **argv) {
  assert(!Save(r));
  assert(Configure(path.c_str()) && State().record.value[9] == 12345);
  // Interrupted replace: only options.cfg.previous survives; Configure restores it.
+ interrupted(path, [&] {return Configure(path.c_str());}, [&] {return Save(r);});
  assert(rename(path.c_str(), (path + ".previous").c_str()) == 0);
  State().record = Record{};
  assert(Configure(path.c_str()) && State().record.value[9] == 12345);
@@ -323,7 +393,7 @@ int main(int argc, char **argv) {
             (directory/'main.cpp').write_text(source)
             subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror',
                             '-fsanitize=address,undefined','-fno-omit-frame-pointer','-fno-pie','-no-pie',
-                            '-I'+str(ROOT/'port/platform'),str(directory/'main.cpp'),
+                            '-I'+str(ROOT/'port/platform'),'-I'+str(ROOT/'port/filesystem'),str(directory/'main.cpp'),
                             '-o',str(directory/'main.o'),'-c'],check=True)
             # Link the real replacement owner (and its staged wwlib deps).
             subprocess.run(['g++','-std=c++17',*defines,'-D_UNIX=1','-DRENEGADE_VITA_PORT=1',
@@ -339,6 +409,7 @@ int main(int argc, char **argv) {
                             str(ROOT/'port/filesystem/renegade_paths.cpp'),
                             str(STAGE/'wwlib/rawfile.cpp'),str(STAGE/'wwlib/bufffile.cpp'),
                             str(STAGE/'wwlib/wwstring.cpp'),str(STAGE/'wwlib/chunkio.cpp'),
+                            '-Wl,--wrap=rename', '-Wl,--wrap=lstat',
                             '-o',str(directory/'test')],check=True)
             subprocess.run([str(directory/'test'),str(directory)],check=True,
                            env={**os.environ,'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',

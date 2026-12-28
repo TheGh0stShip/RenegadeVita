@@ -1,5 +1,10 @@
 # Campaign pilot
 
+[Dev459](../../reports/DEV459_PROFILE_RECOVERY.md) checks the live
+objective while a recovery path is active. An already satisfied goal
+releases that path. The ordinary goal check still decides progression.
+Distinguish an event that arrived late from one that was never recorded.
+
 [Dev458](../../reports/DEV458_SAVE_IDENTITY.md) preserves the source
 slot name on a saved start. The score screen uses the loaded mission,
 so a later change to that slot cannot transfer its rank to a different

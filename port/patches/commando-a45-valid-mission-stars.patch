@@ -1,0 +1,29 @@
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -339,4 +339,9 @@
+ 	}
+ 	delete registry;
++#if defined(RENEGADE_VITA_PORT)
++	// This value unlocks a replay and sets the number of icons to draw.
++	// The original score screen awards one through five stars.
++	if (rank < 1 || rank > 5) return 0;
++#endif
+ 	return rank;
+ }
+@@ -355,4 +360,7 @@
+ )
+ {
++#if defined(RENEGADE_VITA_PORT)
++	if (rank < 1 || rank > 5) return;
++#endif
+ 	// Strip extention
+ 	StringClass name = filename;
+@@ -364,4 +372,8 @@
+ 	if ( registry->Is_Valid() ) {
+ 		int old_rank = registry->Get_Int( name, 0 );
++#if defined(RENEGADE_VITA_PORT)
++		// Let the next earned score repair an invalid stored value.
++		if (old_rank < 1 || old_rank > 5) old_rank = 0;
++#endif
+ 		// Set to the max of old and rank
+ 		if ( old_rank > rank ) {

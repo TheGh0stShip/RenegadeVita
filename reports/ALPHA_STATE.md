@@ -2,7 +2,10 @@
 
 ## December 28, 2026
 
-[Dev458](DEV458_SAVE_IDENTITY.md) is the latest internal player build. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02.
+[Dev459](DEV459_PROFILE_RECOVERY.md) is the latest internal player build.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Four new unassisted host runs reached M02. None finished it.
+
+[Dev458](DEV458_SAVE_IDENTITY.md) loaded M07 from slot 03 after the player died in M03 from slot 02 on PSTV.
 The host verified M02 rank 3 after the starting save changed during play.
 
 [Dev457](DEV457_RESTART.md) covered Restart after M03 death. The [dev456 tests](DEV456_LOAD_REQUEST.md)

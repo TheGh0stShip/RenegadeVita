@@ -92,6 +92,7 @@ struct RegistryClass {
     explicit RegistryClass(const char *key) { assert(RenegadeMissionRanks::Matches_Key(key)); }
     bool Is_Valid() const { return true; }
     int Get_Int(const char *name, int fallback) { return RenegadeMissionRanks::Get(name, fallback); }
+    void Set_Int(const char *name, int value) { assert(RenegadeMissionRanks::Set(name, value)); }
 };
 struct Trace {
     bool pause_loop_active, terminal_dialog_active;
@@ -135,6 +136,7 @@ struct LoadSPGameMenuClass : MenuDialogClass {
     void On_ListCtrl_DblClk(ListCtrlClass *, int, int);
     void On_Last_Menu_Ending() override;
     static int Get_Game_Rank(const char *);
+    static void Set_Game_Rank(const char *, int);
 };
 @BASE_END@
 @LOAD_END@
@@ -144,6 +146,7 @@ struct LoadSPGameMenuClass : MenuDialogClass {
 @DOUBLE_CLICK@
 #pragma GCC diagnostic pop
 @RANK@
+@SET_RANK@
 int main(int argc, char **argv) {
     assert(argc == 3);
     if (std::string(argv[1]) == "rank") {
@@ -155,6 +158,19 @@ int main(int argc, char **argv) {
         assert(LoadSPGameMenuClass::Get_Game_Rank("m02.SAV") == 0);
         assert(LoadSPGameMenuClass::Get_Game_Rank("savegame02.sav") == 0);
         assert(RenegadeMissionRanks::Get("M02", 0) == 3);
+        for (int invalid : {INT32_MIN, -1, 6, INT32_MAX}) {
+            assert(RenegadeMissionRanks::Set("M03", invalid));
+            assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+            assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 0);
+            LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 3);
+            assert(RenegadeMissionRanks::Get("M03") == 3);
+            LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", invalid);
+            assert(RenegadeMissionRanks::Get("M03") == 3);
+        }
+        LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 5);
+        LoadSPGameMenuClass::Set_Game_Rank("M03.lsd", 1);
+        assert(RenegadeMissionRanks::Configure(argv[2], "ranks"));
+        assert(LoadSPGameMenuClass::Get_Game_Rank("M03.mix") == 5);
         return 0;
     }
     LoadSPGameMenuClass menu;
@@ -292,6 +308,7 @@ int main(int argc, char **argv) {
             ("@COMMAND@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_Command (int"),
             ("@DOUBLE_CLICK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::On_ListCtrl_DblClk\n("),
             ("@RANK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::Get_Game_Rank\n("),
+            ("@SET_RANK@", "commando/dlgloadspgame.cpp", "LoadSPGameMenuClass::Set_Game_Rank\n("),
         ):
             data = (ROOT / "staging" / source).read_text(errors="replace")
             start = data.index(signature)

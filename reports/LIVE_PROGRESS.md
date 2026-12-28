@@ -1,5 +1,17 @@
 # Live engineering progress
 
+## Dev459 profile recovery · December 28, 2026
+
+[Candidate verification](DEV459_PROFILE_RECOVERY.md) · [█████] 5/5 checks complete for this candidate.
+
+The host passed 351 focused checks and 1,428 tests in 190 pure Python
+modules. The build reused the dev318 integrated host log. All 835 patches
+staged and 18 checksums matched. Vita3K received the verified executable.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game.
+
+The assisted run completed 12 missions. All four fresh unassisted
+profiles stopped in M02. See the [eight-hour breakdown and beta plan](DEVELOPMENT_2026-12-28_0708.md).
+
 ## Dev458 saved missions · December 28, 2026
 
 [Candidate verification](DEV458_SAVE_IDENTITY.md) · [█████] 5/5 checks complete for this candidate.

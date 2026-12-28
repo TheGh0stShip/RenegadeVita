@@ -2024,20 +2024,33 @@ static bool Retry_Boarding(const Goal &previous, const Vector3 &position, Vector
 	return fabsf(gap.Z) < 1 && distance > (previous.value > 0 ? previous.value : 1.0f) && distance < 6;
 }
 
+// The original script can finish an objective while a recovery path is
+// active. This query observes that transition without issuing another input.
+static bool Objective_Goal_Met(const Goal &goal)
+{
+	const auto is = [&goal](const char *verb) { return !strcmp(goal.verb, verb); };
+	const bool present = is("until-objective");
+	const bool pending = is("until-objective-pending");
+	const bool terminal = is("disable");
+	if (!present && !pending && !terminal && !is("until-objective-done")) return false;
+	const int id = terminal ? 0 : atoi(goal.target);
+	for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
+		const Objective *objective = ObjectiveManager::Get_Objective(i);
+		if (!objective) continue;
+		if (terminal ? (goal.value <= 0 || objective->ID != goal.value) : objective->ID != id) continue;
+		if (pending) return objective->Status == ObjectiveManager::STATUS_IS_PENDING;
+		return present || objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED;
+	}
+	return false;
+}
+
 bool Pilot::Work(const Goal &goal)
 {
 	const auto is = [&goal](const char *verb) { return !strcmp(goal.verb, verb); };
 	if (is("wait") || !strncmp(goal.verb, "until-", 6)) Hunt(60);
 	if (is("wait")) return Now - Goal_Start >= goal.value;
-	if (is("until-objective") || is("until-objective-done") || is("until-objective-pending")) {
-		for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
-			Objective *objective = ObjectiveManager::Get_Objective(i);
-			if (!objective || objective->ID != atoi(goal.target)) continue;
-			if (is("until-objective-pending")) return objective->Status == ObjectiveManager::STATUS_IS_PENDING;
-			return is("until-objective") || objective->Status == ObjectiveManager::STATUS_ACCOMPLISHED;
-		}
-		return false;
-	}
+	if (is("until-objective") || is("until-objective-done") || is("until-objective-pending"))
+		return Objective_Goal_Met(goal);
 	// Stand still until the floor has carried the player to this height.
 	if (is("ride")) {
 		if (fabsf(Position.Z - float(atof(goal.target))) < 1.0f) return true;
@@ -2771,6 +2784,11 @@ void Pilot::Think()
 				Path_Failures = 0;
 				Log("goal_begin %d line=%d %s %s #%s", Current + 1, goal.line,
 					goal.verb, goal.target, goal.note);
+			}
+			if (Now < Detour_Until && Objective_Goal_Met(goal)) {
+				// Release the old path. Work still checks the live goal below.
+				Drop_Path();
+				Detour_Until = -1;
 			}
 			if (!boarded && Now < Detour_Until) {
 				if (Attempt == 2 && !Fighting) Hunt(80);

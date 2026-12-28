@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Dev459 internal player build · December 28, 2026
+
+[Profile recovery](DEV459_PROFILE_RECOVERY.md) now blocks writes after
+a failed restore and protects a backup beside a damaged primary.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. The assisted host campaign saved 12 ranks. The four new
+unassisted profiles reached M02. Three timed out on goal 24. One
+ended in player death. Public downloads are unchanged.
+
 ## Dev458 internal player build · December 28, 2026
 
 [Dev458](DEV458_SAVE_IDENTITY.md) uses the loaded world for the mission rank

@@ -2827,6 +2827,10 @@ test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
 	"0a8d0469383c836bb3d13b9be262f0f1cd0bc01f1f7f3cd83b28ccbf8670f764"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-loaded-score-and-save-selection.patch"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"b62528ffcbc6c8fd91851fca755a3784be6963554d89523158f0dcecced3f469"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-valid-mission-stars.patch"
 test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = \
 	"b28e88a05384b1c42efd7905c3405cdccbb8a9f69c7d85c52af307cbb8393933"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

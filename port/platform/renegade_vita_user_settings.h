@@ -7,10 +7,7 @@
 #include <unistd.h>
 #include <errno.h>
 
-// Use the rooted factory's replacement and recovery path for occupied
-// files. Vita newlib's rename can remove the old settings before a failure.
-bool Renegade_Replace_File(const char *source, const char *destination);
-bool Renegade_Recover_Interrupted_Replace(const char *destination);
+#include "../filesystem/renegade_profile_file.h"
 
 namespace RenegadeVitaUserSettings {
 // RVOPT1 records end before the shadow values. They stay readable; without the
@@ -60,16 +57,19 @@ inline bool Configure(const char *path)
 	Store &state = State();
 	state = Store{};
 	if (path == NULL || strlen(path) + 5 >= sizeof(state.path)) return false;
-	strcpy(state.path, path);
-	(void)Renegade_Recover_Interrupted_Replace(path);
-	FILE *file = fopen(path, "rb");
-	if (file == NULL) return errno == ENOENT;
+	RenegadeProfileFile::Reader reader;
+	FILE *file;
+	if (!reader.Open(path, file)) return false;
+	if (!file) { strcpy(state.path, path); return true; }
 	char text[256] = {};
 	const size_t count = fread(text, 1, sizeof(text) - 1, file);
 	const bool read_ok = !ferror(file) && feof(file) && count != 0 &&
 		memchr(text, 0, count) == NULL;
 	const bool closed = fclose(file) == 0;
-	return read_ok && closed && Parse(text, state.record);
+	if (!read_ok || !closed || !Parse(text, state.record)) return false;
+	reader.Validated();
+	strcpy(state.path, path);
+	return true;
 }
 
 inline bool Save(const Record &record)

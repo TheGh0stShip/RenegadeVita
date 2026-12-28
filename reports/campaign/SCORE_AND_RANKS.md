@@ -1,8 +1,18 @@
-# Score-screen stats and mission-rank persistence across session handoff (2026-10-07)
+# Campaign scores and mission ranks
 
-Evidence class: host source review only. Nothing here was ARM-built, installed in
-Vita3K or run on hardware. The one host unit test touched
-(`tools.test_vita_mission_ranks`, 2 tests) passes but exercises only the store.
+## December 28, 2026
+
+[Dev458](../DEV458_SAVE_IDENTITY.md) uses the live world to credit a
+mission loaded from a save. [Dev459](../DEV459_PROFILE_RECOVERY.md)
+checks the original one-to-five-star range when showing replays and
+updating a best result. A failed profile restore blocks writes.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Failed rank writes still need a visible warning.
+
+## Historical source review · October 7, 2026
+
+The following observations cover the host source and two store tests
+available in October. The later candidate reports above cover the
+saved-start defect, the ARM build and device results.
 
 Question: after a mission, does the original score screen see correct per-mission
 stats when the campaign continues into a new Vita session, and is the rank store

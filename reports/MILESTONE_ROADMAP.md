@@ -3,11 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-[Dev458](DEV458_SAVE_IDENTITY.md) verifies how a saved mission is scored on
-the host. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Test rank persistence after a changed starting slot
-on hardware. Check the three affected M03 saves against retail. The
-failure followed the saved state at every reload interval. The
-[eight-hour review](DEVELOPMENT_2026-12-28_0708.md) lists the remaining gates.
+[Dev459](DEV459_PROFILE_RECOVERY.md) protects interrupted profiles.
+PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. Isolate the missing M02 objective event in three fresh runs
+and compare three M03 saves with retail. Verify the full campaign,
+cold recovery, presentation and long sessions on both devices. The
+[eight-hour review](DEVELOPMENT_2026-12-28_0708.md) lists remaining work.
 
 Two of four fresh dev457 host campaigns reached 405117. None finished M02.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a

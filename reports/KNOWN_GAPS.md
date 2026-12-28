@@ -1,5 +1,15 @@
 # Known gaps
 
+## Dev459 · December 28, 2026
+
+The [profile tests](DEV459_PROFILE_RECOVERY.md) preserved a good backup
+beside a corrupt primary. Recovery required the damaged file to be moved
+aside. Rank-write failures still lack a visible warning. Physical storage
+faults and handheld rank retention remain open. Three fresh profiles
+timed out with objective 203 pending. Compare the events before
+completion with a saved start that advances. Check M03 inventory against
+retail before changing the comparison.
+
 ## Dev458 · December 28, 2026
 
 [Host scoring](DEV458_SAVE_IDENTITY.md) passed with the starting save replaced

@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev459](DEV459_PROFILE_RECOVERY.md) · PSTV retained M02 rank 2 and M13 rank 3 after removing the temporary starting save and restarting the game. The host protected all three profile stores during failed recovery. | Verify hardware storage failures, the player warning and handheld persistence. |
 | [Dev458](DEV458_SAVE_IDENTITY.md) · PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. Three host repeats kept the earned M02 rank. | Verify the changed-slot rank after a cold restart on both devices. |
 | [Dev457](DEV457_RESTART.md) · PSTV restarted M03 after death and showed primary 1000 pending in EVA. The pilot discarded stale vehicle paths on all nine host repeats. | Verify recovery on handheld and compare M03 inventory with retail. |
 | [Dev456](DEV456_LOAD_REQUEST.md) · One request per Cross on the host. M07 on PSTV restarted from mission data and separately reloaded the original slot after failure. | Check loading another slot and visual results. |

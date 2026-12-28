@@ -1,4 +1,319 @@
 {
+  "dev459_20261228": {
+    "candidate": "A3.5-dev459",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "review": "reports/DEV459_PROFILE_RECOVERY.md",
+    "development_review": "reports/DEVELOPMENT_2026-12-28_0708.md",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "base_commit": "d7b07ade0126096015564d45c15f37b3237a42fe",
+      "paths_present": 891,
+      "byte_matches": 814,
+      "code_build_tool_matches": 589,
+      "routes_unchanged_from_base": 13,
+      "routes_matching_archive": 9,
+      "patches": 226,
+      "numbered_submissions": 213,
+      "board_records": 1504
+    },
+    "host": {
+      "sha256": "0c6d4722bbcf53b7207d98c5334fb6666c6369dc966cb45d134bc873bb5352ab",
+      "M02_slot_change": {
+        "seed_sha256": "0f333c9d70972a651e8b85deeca90b3ba15220e4879d0606d56021924bdb8773",
+        "replacement_M07_sha256": "09ba9a7ea66ea7091bee75ec850ccdb47fde5a6f24be8f24bd23eab60bf4e8fc",
+        "step_ms": 50,
+        "assistance": false,
+        "each_rank": "M02 3",
+        "each_next_goal": "M03 1/45",
+        "run_sha256": {
+          "same": "0f57c5225276cc8405d255bdba9d8face34ead34a3a41c239abd69f48f6d5a7a",
+          "removed": "68d266e6f15d7a6bf533a20446bc256954df4f8a7293e3422e2ad503fd98971f",
+          "replaced": "c4df8eac8a940c3df4403950d2730efefc1c3b55e5bd29dd16623c67aeae9ad0"
+        }
+      },
+      "M03_cold_reload": {
+        "frames": 120,
+        "step_ms": 50,
+        "save_sha256": "48ca15dcad214cf4766bc68acf391b2893933f2be4794622b3d14f2cc94869e3",
+        "reload_log_sha256": "4f2f36dac8bc66799657b167d8b449ab44f6269da0c1c34fb79924fc695d3bf3"
+      },
+      "M02_continuations": {
+        "16ms": "player death 9/27",
+        "33ms": "blocked 5/27",
+        "50ms": "M02 rank 3 and M03 1/45"
+      },
+      "profile_recovery": {
+        "old_ranks": {
+          "M13": 4,
+          "M01": 2
+        },
+        "new_rank": {
+          "M02": 3
+        },
+        "final_rank_sha256": "0db751d58f5505733ff0831752eddc224f0fab88ff349d3924eb7792614673d6",
+        "M03_save_sha256": "320d2b33777cd9fde2a9cef2cc89c8179af48a3d6db97d18c60d0ffe0176b746",
+        "win_log_sha256": "b407ac45d1bc4f6bee84647031996731a16e0e76874769b0dd6def7f946255ab",
+        "cold_log_sha256": "fdd324c51a7908ab7c8157c5ba13387ca44ee94b800708dfaf6a5968a185e751",
+        "corrupt_log_sha256": "d21e3c9bd81c52f20a3f4cc3906bd88091330a64a6d670bb3993a99ce631dc5f",
+        "recovered_log_sha256": "40a4dca430c7c2a2e618af94885efebfebb88dcb7d1ee5a669e54a9bdd6976de"
+      },
+      "M02_goal_observations": {
+        "16": {
+          "callback_sha256": "15c20afc86d388e895cd4fd75436cfce37a601a973e867a6ef03fbac911bd4c4",
+          "callbacks": [
+            "latch",
+            "send",
+            "accomplished",
+            "grant"
+          ],
+          "event_s": 86.96,
+          "old_completion_s": 95.64,
+          "new_completion_s": 86.96,
+          "new_checkpoint_sha256": "0f226431f7d58d040b10390518c7cf01e2b6ad2ec604e3ca88a71d49c5e587de",
+          "cold_frames": 120,
+          "objective_count": 18,
+          "entry_log_sha256": "d737537bcb6a0da74c3dcf0c8046c9216ea59647a3f1671399f4e0b64d10ae8b",
+          "observed_entries": 16,
+          "preset_at_first_callback": false,
+          "completion_branch_entries": 1
+        },
+        "33": {
+          "callback_sha256": "48b447dbcbb2c71a97970216cf3a4d0bb326dec3d9ede7306e244901c0e2f2ae",
+          "callbacks": [],
+          "event_s": null,
+          "blocked_observations": 5,
+          "entry_log_sha256": "3fbf706b85a389a6bc7f77f9000dda23972bb7a2a909ed9b31c734f2da388e29",
+          "observed_entries": 4,
+          "preset_at_first_callback": false,
+          "completion_branch_entries": 0
+        },
+        "50": {
+          "callback_sha256": "53266ef4c95caa1abc1925ba9ae022069782a9edf6addf939258d583dfc93f18",
+          "callbacks": [
+            "latch",
+            "send",
+            "accomplished",
+            "grant"
+          ],
+          "event_s": 114.95,
+          "old_completion_s": 121.3,
+          "new_completion_s": 114.95,
+          "new_checkpoint_sha256": "f2b715d8b54dab412cb440da5632b88f5c39ec7a949c161e743ca965b74d32cd",
+          "cold_frames": 120,
+          "objective_count": 18,
+          "entry_log_sha256": "1afdf82281ae9d1876e5b0f291aa23009899fb0c94cef1e8d519acaeda57e3d9",
+          "observed_entries": 14,
+          "preset_at_first_callback": false,
+          "completion_branch_entries": 2
+        }
+      },
+      "M02_saved_goal_23": {
+        "16": {
+          "16": {
+            "entry_count": 156,
+            "completed_203": false,
+            "log_sha256": "39b6cbc28801d3123f5c1ee35ba0a7ad5d88da1f286cfbeda71a2ef9ed540fd5"
+          },
+          "33": {
+            "entry_count": 73,
+            "completed_203": false,
+            "log_sha256": "97f6b6c5fdd9506e025d5740a5b1114531cd6ba66e78f6cf5770b30530ead942"
+          },
+          "50": {
+            "entry_count": 49,
+            "completed_203": false,
+            "log_sha256": "386f919fc1228f7e9e9cec563109264bf7568b9cf7a0d810a0b28e1408e79be7"
+          },
+          "seed_sha256": "f46f413e3f26144b435f48452311fb0c105bb6c0b15422ca4de2c5aa52663a6d"
+        },
+        "33": {
+          "16": {
+            "entry_count": 225,
+            "completed_203": true,
+            "log_sha256": "148ca526ae55dcb12c1aa58f5ce91e73af2a7c3cb59e18d8a339f0d88fe752e6"
+          },
+          "33": {
+            "entry_count": 89,
+            "completed_203": false,
+            "log_sha256": "b48db1438c7c1bdc27f3403b022f8b32738a02da8e7c1827400af78d6ec7a2e5"
+          },
+          "50": {
+            "entry_count": 37,
+            "completed_203": false,
+            "log_sha256": "86f2da84cf2a5279a016b6df7a0e7e93e64dd2ea2e5a2d77ea32f61b7dc33835"
+          },
+          "seed_sha256": "ee442be71d20a4bd8c193a7637877956ae07f4a49fa971ae4ee99643f37d2367"
+        },
+        "50": {
+          "16": {
+            "entry_count": 136,
+            "completed_203": false,
+            "log_sha256": "b95fc076283e53e2459b27a39baabb4fe0bb8d062cbe827d24dbb8a88d866895"
+          },
+          "33": {
+            "entry_count": 113,
+            "completed_203": false,
+            "log_sha256": "dd82207485772315a64aa6d76e24fb4b72561770213e20dafcafce73dbe091ed"
+          },
+          "50": {
+            "entry_count": 46,
+            "completed_203": false,
+            "log_sha256": "a0f07af9dc3b7985a179c1dc72a02ad8352054350fc31c58dcfaf216c6207c56"
+          },
+          "seed_sha256": "bc757ca3a86744bdd74973d3c7d0cde6c6f1b469c1b2f18a81ae1fc9b3505724"
+        },
+        "waypoint_405116_verified": false,
+        "repeat_checkpoint_25": {
+          "played_ms": 16,
+          "seed_ms": 33,
+          "frames_reloaded": 120,
+          "save_sha256": "26eb59d1558c939a37e91e299260bb591e7d8caaf675ddbd807650401e9a6004",
+          "log_sha256": "6f4640a3195d1b1ec9323d78baafee2b072dcb74913f8e050035ee6d1fa01e4e",
+          "reload_sha256": "593f86b52da66736740ac4dc5d027654986a928027bc7b51dda8681dff9ed30f"
+        }
+      },
+      "fresh_profiles": {
+        "assistance": false,
+        "profiles": {
+          "16": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 3,
+            "M02_retries": 5,
+            "end": "blocked",
+            "goal": 24,
+            "log_sha256": "8962d336cc254dc4481c1c591a5b45d31f2f8650004a037a84e3456ba919732f"
+          },
+          "33": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 1,
+            "M02_retries": 10,
+            "end": "star_killed",
+            "goal": 15,
+            "log_sha256": "6a3fef960b002e88caf50f872f50afd8c1a5ff8c408a06c58bf37c158cb1013c"
+          },
+          "50": {
+            "rank_M13": 4,
+            "rank_M01": 2,
+            "M01_retries": 1,
+            "M02_retries": 0,
+            "end": "blocked",
+            "goal": 24,
+            "log_sha256": "d92fb700731b440e5ba4c64592fc1cff3031599491c2d269e38d2920de3a0fff"
+          },
+          "mixed": {
+            "rank_M13": 4,
+            "rank_M01": 3,
+            "M01_retries": 8,
+            "M02_retries": 0,
+            "end": "blocked",
+            "goal": 24,
+            "log_sha256": "5f861fd2c94cd97eb8d922e0bd0b7aff8dfaabc2686217db7c76dd46efc50f5b"
+          }
+        }
+      },
+      "assisted_campaign": {
+        "step_ms": 33,
+        "assisted": true,
+        "won": 12,
+        "handoffs": 11,
+        "retries": 0,
+        "ranks": {
+          "M13": 4,
+          "M01": 3,
+          "M02": 3,
+          "M03": 4,
+          "M04": 4,
+          "M05": 3,
+          "M06": 3,
+          "M07": 3,
+          "M08": 3,
+          "M09": 4,
+          "M10": 3,
+          "M11": 4
+        },
+        "teleports": 0,
+        "skipped_goals": 0,
+        "restored": 47997,
+        "movie_skipped": true,
+        "main_menu": true,
+        "unassisted_rejected": "wrong assistance class or unmatched pilot start",
+        "log_sha256": "65e7f5b1d40e2b2bfe610f1796505c7d064ef305160d4b7d9983341ed745f9f0",
+        "ranks_sha256": "3fba3563c4addd6f30c4b44bf7bb6a6497474848d794b124fbfc535ca1be15ab"
+      }
+    },
+    "package": {
+      "build": "tools/build.sh",
+      "integrated_host_log_reused": "A3.5-dev318",
+      "ordered_patches": 835,
+      "inventory_sha256": "f77eaab03c808d4e729385ec8516639b7ee985bd5936831c1ed6d95298de87f8",
+      "canonical_test_groups": [
+        590,
+        5,
+        32,
+        1,
+        1
+      ],
+      "focused": 351,
+      "verified_checksums": 18,
+      "vpk_entries": 7,
+      "dev_checkpoint": false,
+      "demo": false,
+      "elf_sha256": "30492865877bb550de202932d20466230401852ce74770c3710276f872642fc7",
+      "self_sha256": "0487d39d58d750cd6dce17f66067ca1224bf420039aafd672818c31e1a3fb17b",
+      "vpk_sha256": "72d80d379120fbd7eb8934b59b339fc6fa724ea1894495f273da0019c074ec08",
+      "vita3k_installed_self_matches": true,
+      "vita3k_launched": false,
+      "pure_modules": 190,
+      "pure_tests": 1428,
+      "arm_steps": 711,
+      "inventory_file_sha256": "74ec9db291d3a050dd3d7ab26de9d54e7f560c64bdf702db94ffe46358dee48b"
+    },
+    "pstv": {
+      "case": "Remove private slot after M02 loads, score, enter M03 and cold-start title",
+      "candidate": "A3.5-dev459",
+      "session_sha256": "9994c893a7709c93c536c54fe61d9c9ec329790b9b3aeb5b0da4df0882e26ced",
+      "source_M02_sha256": "1df4742a53d98339c2b68c2252bd763500a5cbd8adda9e9617921116a571fe4d",
+      "initial_ranks_sha256": "21e02dd03f1604dfd27b943280be8255b1a19501b20942efe6faa8ec616e5346",
+      "rank_readback_sha256": "ec9d41364a7d9e9bbb05c01914366bb4241403c993c277ff6d6bedf53844905c",
+      "score_frame": 311,
+      "ranks": {
+        "M13": 3,
+        "M02": 2
+      },
+      "temporary_slot": 2,
+      "slot_confirmations": 2,
+      "removed_while_paused": true,
+      "starting_objectives": 23,
+      "movie": "R_L03",
+      "movie_ms": 108718,
+      "frames": 1631,
+      "uploaded": 1626,
+      "dropped": 5,
+      "next_mission": "M03",
+      "control_frame": 0,
+      "autosave_sha256": "d23356ed5d45eebe2153a50d85414f84bde4556809af8dd96a682da6b497498f",
+      "changed_during_run": [
+        "config/mission-ranks-v1.cfg",
+        "config/movie-unlocks-v1.cfg",
+        "save/autosave.sav"
+      ],
+      "cold_launch_new_process": true,
+      "cold_ranks_match": true,
+      "cold_session_sha256": "9e9e5a7347663bbe77d68b1df0ee2f73c95c77a7fb5be01b14e524322542173a",
+      "full_log_sha256": "8b45c3df074f3634d692bc59fb816034068e9a9fa2c88cfeea4f21e89e4e221a",
+      "clean_quits": 2,
+      "receipt_sha256": "3a12a858035c39382f7cd6f116cabc10b9cb01e79d87023665c4d902b566e0da",
+      "files_validated": 55,
+      "original_saves_verified": 2,
+      "configs_verified": 3,
+      "idle": true,
+      "post_quit_identity_retry": true
+    },
+    "handheld_tested": false,
+    "accepted_for_beta": false
+  },
   "dev458_20261228": {
     "candidate": "A3.5-dev458",
     "status": "Internal alpha. Public downloads unchanged.",

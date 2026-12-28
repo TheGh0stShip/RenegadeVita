@@ -2,6 +2,23 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Verify profile recovery
+
+[Dev459](../reports/DEV459_PROFILE_RECOVERY.md) distinguishes a new
+profile from a failed attempt to restore a previous file. Use private
+test copies for a missing file, a failed rename, unreadable metadata
+and a truncated primary beside a valid backup. Check both files before
+retrying. Confirm that a fresh launch retains earlier ranks and can add
+a new one. Include an out-of-range stored rank in the replay test.
+
+```bash
+python3 -B -m unittest tools.test_vita_user_settings tools.test_vita_mission_ranks tools.test_campaign_pilot_routes
+```
+
+The host checks inject filesystem failures. The PSTV test uses a
+separate private save slot and a normal profile. A successful cold
+launch does not exercise storage failure on the device.
+
 ## Verify the selected save and the earned rank
 
 [Dev458](../reports/DEV458_SAVE_IDENTITY.md) keeps the slot name in

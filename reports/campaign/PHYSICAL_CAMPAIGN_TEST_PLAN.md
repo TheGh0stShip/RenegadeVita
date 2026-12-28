@@ -20,6 +20,13 @@ Record the original death or failure dialog, the new source and actual world
 loaded, objectives, restored control, exit, and the final profile state.
 Check rank persistence separately after a cold launch.
 
+For [saved-start scoring](../DEV459_PROFILE_RECOVERY.md), record the
+starting ranks. Use a verified copy in an otherwise empty slot. Confirm
+control and pause before removing only that copy. Read the earned rank
+from disk before the next mission and after a clean exit and new launch.
+Check the other ranks, unlocks and autosave against the backups. Treat
+a failed storage operation and the visible error as separate tests.
+
 Log helper: `python3 tools/extract_campaign_log_signatures.py <pulled log>`
 (per-mission breakdown, residual table, rank-write order, flags). Details in
 section 3.

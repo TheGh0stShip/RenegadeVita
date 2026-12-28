@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev459](reports/DEV459_PROFILE_RECOVERY.md) protects mission ranks, movie unlocks and settings when recovery fails. The replay list accepts only one to five stars.
+- Claude’s development pilot now notices completed objectives during a recovery path. The [assisted campaign](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) passed with 12 saved ranks. Three fresh unassisted runs stalled at the same M02 objective.
 - [Dev458](reports/DEV458_SAVE_IDENTITY.md) scores the loaded mission even when its starting slot changes. Load Game checks that the selected name fits the frontend before ending play.
 - The [development report](reports/DEVELOPMENT_2026-12-28_0708.md) separates assisted campaign runs, hardware checks and the work remaining for beta.
 - [Dev457](reports/DEV457_RESTART.md) checks the retained Restart level against the decoded save. PSTV verified Restart after M03 death on dev457 and M07 failure on dev456.

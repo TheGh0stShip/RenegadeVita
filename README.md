@@ -26,6 +26,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev459 · internal](reports/DEV459_PROFILE_RECOVERY.md) | Protects progress when a profile backup cannot be restored. All four new unassisted host campaigns reached M02. None finished it. |
 | [Dev458 · internal](reports/DEV458_SAVE_IDENTITY.md) | Three host runs earned the correct rank with the starting save kept, removed or replaced. See the [eight-hour review and beta plan](reports/DEVELOPMENT_2026-12-28_0708.md). |
 | [Dev457 · internal](reports/DEV457_RESTART.md) | PSTV restarted M03 after player death and showed the first objective in EVA. The test pilot now drops vehicle paths when returning to walking. |
 | [Dev456 · internal](reports/DEV456_LOAD_REQUEST.md) | Cross now submits one request for a save. PSTV suppressed duplicate callbacks on both the first M07 load and a reload after mission failure. |

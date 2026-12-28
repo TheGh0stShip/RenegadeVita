@@ -1,5 +1,24 @@
 # Claude integration review · December 28, 2026
 
+## Dev459 · Isolating pilot recovery from mission progress
+
+The [comparison](../DEV459_PROFILE_RECOVERY.md) retained all 891
+archived paths. Of these, 814 matched byte for byte, including 589 of
+648 implementation and build files and nine of 13 routes. Three
+previously identical profile readers changed since `d7b07ade`.
+No route or mission script changed in this candidate.
+
+At 16 and 50 ms on the same saved M02 approach the pilot used to
+notice objective 203 completing 8.68 and 6.35 simulated seconds late.
+It now checks the live objective during a detour. Three fresh runs
+recorded only the pending state. No event was available to act on.
+
+The 33 ms assisted campaign finished 12 missions, 11 handoffs and 12
+rank writes without retries, teleports or skipped goals. It restored
+47,997 health and armour points and skipped the finale movie. The
+runner rejected that log as an unassisted result. The [fresh runs](M01_READINESS.md)
+each finished M13 and M01 without assistance. None finished M02.
+
 ## Dev458 review of Claude’s saved campaign starts
 
 The [pilot](../../tools/host_a30_definitions/a31_interactive_main.cpp)

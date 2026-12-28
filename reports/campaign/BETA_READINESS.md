@@ -12,6 +12,7 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev469](../DEV469_SAVE_RECOVERY_AND_M02.md) · PSTV loaded a protected M02 slot, then blocked overwrite and deletion in Save Game. | Repeat on handheld and test recovery on a full card. M02 still needs a full playthrough. |
 | [Dev468](../DEV468_MANUAL_QUICKSAVE.md) · PSTV kept a manual save in A when the next quicksave wrote B. The first 120 frames at the M02 dam averaged 25.6 FPS. | Cold-load both results, repeat on handheld and investigate the 42.9 ms p95 before beta. |
 | [Dev467](../DEV467_EVA_OBJECTIVES.md) · M02 opened on 203 on PSTV. Down and Up selected 202 and 203 with matching descriptions. | Inspect long lists and attached map markers on both displays. Complete M02 from New Game. |
 | [Dev466](../DEV466_QUICKSAVE_FEEDBACK.md) · The PSTV campaign window accepted a quicksave refusal before the M03 death popup. Host tests preserved existing mission help. | Check legibility, line expiry, normal saving alongside hints and handheld behavior. |

@@ -13,6 +13,13 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
+## When startup leaves two files in one slot
+
+[Dev469](../DEV469_SAVE_RECOVERY_AND_M02.md) checks for a recovery copy before deletion or
+overwrite, including after confirmation. Load still works for a
+readable primary. If the warning persists, back up both files and
+continue in a different slot.
+
 ## Saving over quicksave slots
 
 [Dev468](../DEV468_MANUAL_QUICKSAVE.md) records the opposite slot

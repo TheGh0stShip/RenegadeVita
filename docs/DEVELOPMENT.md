@@ -2,6 +2,18 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Test an interrupted save and M02 frame pacing
+
+Use disposable copies in a vacant slot. Check that a readable primary
+loads beside an unreadable backup. Both delete commands and the
+overwrite command should stop before confirmation. Compare both
+files after leaving the menu. Then check ordinary deletion without
+a backup. See the [dev469 test record](../reports/DEV469_SAVE_RECOVERY_AND_M02.md).
+
+For timing, compare the first 120 gameplay frames before opening EVA
+with the same save, viewpoint and profile settings. The visibility
+census requires the frame profiler. Exclude menus from the sample.
+
 ## Check manual saves in quicksave slots
 
 Use a disposable profile with both quicksaves present. In

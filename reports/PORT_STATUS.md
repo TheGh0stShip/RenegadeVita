@@ -1,5 +1,13 @@
 # Renegade Vita port status
 
+## Save recovery and M02 rendering · December 28, 2026
+
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects save backups in both menus.
+The PSTV loaded a protected M02 save and blocked both overwrite
+and deletion in Save Game. Each warning returned to the same row.
+The first 120 frames at the dam averaged 25.84 FPS with profiling
+off. All 120 exceeded 33.33 ms.
+
 ## Save Game and quicksave rotation · December 28, 2026
 
 [Dev468](DEV468_MANUAL_QUICKSAVE.md) preserved a manual overwrite

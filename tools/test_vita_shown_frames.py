@@ -109,6 +109,9 @@ class ShownFrameTests(unittest.TestCase):
 
     def test_the_renderer_uses_shown_frames(self):
         source = RENDERER.read_text()
+        reset = source.split("void Reset_Statistics()", 1)[1].split("g_statistics = {};", 1)[0]
+        self.assertIn("g_present_window = {};", reset)
+        self.assertIn("g_present_window_scenes = 0U;", reset)
         # The raw count is raised once and logged per window, nothing else.
         uses = re.findall(r".*g_statistics\.frames\b.*", source)
         self.assertEqual(len(uses), 3, uses)

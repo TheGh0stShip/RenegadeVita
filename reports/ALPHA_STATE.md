@@ -2,9 +2,11 @@
 
 ## December 28, 2026
 
-[Dev468](DEV468_MANUAL_QUICKSAVE.md) is the current internal player build.
-A successful manual overwrite of quicksave A or B now reserves the
-other slot for the next quicksave.
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) is the current internal player build. It protects
+interrupted saves and removes a periodic diagnostic scan from play.
+
+[Dev468](DEV468_MANUAL_QUICKSAVE.md) sends the next quicksave to the other
+slot after a successful manual overwrite of quicksave A or B.
 
 [Dev467](DEV467_EVA_OBJECTIVES.md) fixed the Objectives shortcut.
 It follows the HUD marker and focuses the list. Map markers resolve

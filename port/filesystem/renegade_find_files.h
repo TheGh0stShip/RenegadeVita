@@ -16,4 +16,6 @@ bool Renegade_Get_User_Free_Space(uint64_t &bytes);
 int Renegade_Manual_Save_Slot_Number(const char *name, bool include_companions = false);
 // Positive slot number after a complete scan, or zero on a directory error.
 int Renegade_First_Free_Manual_Save_Slot();
+// A recovered copy must be separated from its slot before the player changes it.
+bool Renegade_Save_Recovery_Blocked(const char *logical_path);
 bool Renegade_Delete_User_Save(const char *logical_path);

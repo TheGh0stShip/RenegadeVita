@@ -169,12 +169,22 @@ int main()
 	Occupy("user/save/savegame+6.sav");
 	Occupy("user/save/savegame100.sav");
 	expect("save\\savegame06.sav");
+	CHECK(!Renegade_Save_Recovery_Blocked("savegame01.sav"));
+	CHECK(!Renegade_Save_Recovery_Blocked("skirmish.mix"));
+	CHECK(Renegade_Save_Recovery_Blocked("DATA\\SAVE\\SAVEGAME02.SAV"));
+	CHECK(Renegade_Save_Recovery_Blocked("savegame03.sav"));
+	CHECK(!Renegade_Delete_User_Save("SAVEGAME02.SAV"));
 	scan_error = true;
 	expect("");
+	CHECK(Renegade_Save_Recovery_Blocked("savegame01.sav"));
+	CHECK(!Renegade_Delete_User_Save("savegame01.sav"));
 	scan_error = false;
 	close_error = true;
 	expect("");
+	CHECK(Renegade_Save_Recovery_Blocked("savegame01.sav"));
+	CHECK(!Renegade_Delete_User_Save("savegame01.sav"));
 	close_error = false;
+	CHECK(!Renegade_Save_Recovery_Blocked("savegame01.sav"));
 	expect("save\\savegame06.sav");
 	for (int i = 6; i < 100; ++i) {
 		char path[64]; snprintf(path, sizeof(path), "user/save/savegame%.2d.sav", i);

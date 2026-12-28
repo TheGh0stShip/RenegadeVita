@@ -7397,6 +7397,8 @@ void Reset_Statistics()
 {
 #if defined(__vita__)
 	g_present_window = {};
+	// The scene count starts at zero again when leaving the menus.
+	g_present_window_scenes = 0U;
 	// Render-target switches invalidate GL state repeatedly within a level.
 	// Keep first-use diagnostics scoped to the gameplay statistics window.
 	g_logged_first_state_cache_skip = false;

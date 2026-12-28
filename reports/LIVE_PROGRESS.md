@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Dev469 · December 28, 2026
+
+[████] 4/4 recovery checks complete.
+
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) passed host, ARM, Vita3K installation and
+PSTV checks. Both files survived Save Game overwrite and delete
+requests. The extra visibility scan was absent. The dam still
+ran below 30 FPS. Verify Load Game deletion on hardware and
+measure the immediate mesh pass with matching camera captures.
+
 ## Dev468 · December 28, 2026
 
 [████] 4/4 manual overwrite checks complete.

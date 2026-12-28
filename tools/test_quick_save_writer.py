@@ -198,7 +198,23 @@ int main()
 	RequestChange(A);
 	CHECK(!Renegade_Delete_User_Save(nullptr) && !Renegade_Delete_User_Save(""));
 	CHECK(!Renegade_Delete_User_Save("a.sav/") && Is_Whole(A, 's', SIZE));
+	// A backup can appear after the prompt. Recheck on confirmation and
+	// protect the pair even if deletion bypasses either menu.
+	FILE *prior = fopen("user/save/a.sav.previous", "wb");
+	CHECK(prior && fputs("intact", prior) >= 0 && !fclose(prior));
+	RequestChange("A.SAV");
+	CHECK(prompts == 2 && notices == 6);
+	CHECK(!Renegade_Delete_User_Save("a.sav") && !Renegade_Delete_User_Save("data\\save\\A.SAV"));
+	CHECK(Is_Whole(A, 's', SIZE) && Read("save/a.sav.previous") == "intact");
+	CHECK(!rename("user/save/a.sav.previous", "user/save/A.sav.Previous"));
+	RequestChange("save\\a.sav");
+	CHECK(prompts == 2 && notices == 7 && !Renegade_Delete_User_Save(A));
+	CHECK(Is_Whole(A, 's', SIZE) && Read("save/A.sav.Previous") == "intact");
+	CHECK(!remove("user/save/A.sav.Previous"));
+	FILE *stale = fopen("user/save/a.sav.pending", "wb");
+	CHECK(stale && !fclose(stale));
 	CHECK(prompts == 2 && Renegade_Delete_User_Save(A) && !Exists("user/save/a.sav"));
+	CHECK(!Exists("user/save/a.sav.pending"));
 	CHECK(Save(A, 'h', SIZE, false) && Is_Whole(A, 'h', SIZE));
 
 	// The same file object again, at once: its known path does not skip the wait.

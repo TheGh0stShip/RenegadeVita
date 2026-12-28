@@ -1039,7 +1039,7 @@ uint32_t Count_Physics_Objects(RefPhysListIterator iterator)
 #include "phys.h"
 #include "vistable.h"
 
-/* Sampled read-only census of the original precomputed visibility (PVS) and
+/* Profiler-only census of the original precomputed visibility (PVS) and
 ** frustum culling, taken once per 120 render frames directly after
 ** PhysicsSceneClass::Pre_Render_Processing.  The PVS comes from
 ** Get_Vis_Table_For_Rendering with the same camera, which is idempotent: the
@@ -1284,8 +1284,12 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 		RENEGADE_FRAME_PROFILE("Vita Render Pre_Render_Processing");
 		scene->Pre_Render_Processing(*camera);
 	}
-#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO
-	Sample_Original_Visibility_Census(*scene, *camera);
+#if defined(__vita__) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_FRAME_PROFILE)
+	// The second frustum walk alone costs 6–8 ms on the M02 dam. Only
+	// collect it when the player has enabled the frame profiler.
+	if (g_renegade_frame_profile_active) {
+		Sample_Original_Visibility_Census(*scene, *camera);
+	}
 #endif
 	trace.pre_render_completed = true;
 	{

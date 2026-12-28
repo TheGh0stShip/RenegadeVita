@@ -2881,6 +2881,14 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a52-manual-quicksave-rotation.patch"
 test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
 	"a65185d5a9071b3be2e22a6f4f9cb9dd5fba07ef9ebdcad11020ac3e80228849"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"16bd401d292c918e1c0a9169c18422e3636fa26dac573081849e6bf74bfc911b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a53-save-recovery-guard.patch"
+test "$(sha256sum "$rv_stage/commando/dlgsavegame.cpp" | cut -d' ' -f1)" = \
+	"5086ec2314a4aeaafe5e29fb1a4004796d5899e7a9e7d9f3e2ec452dd5b87894"
+test "$(sha256sum "$rv_stage/commando/dlgloadspgame.cpp" | cut -d' ' -f1)" = \
+	"e999c70f86ac2f8604eb4c30960794f8886bb1549a0f7b160dd5f374a486f085"
 test "$(sha256sum "$rv_stage/commando/textdisplay.cpp" | cut -d' ' -f1)" = \
 	"101ff69a3a0482f96a5e7bb1c9df802cff73acbd12ac0cd670794d3967b582b9"
 test "$(sha256sum "$rv_stage/commando/multihud.cpp" | cut -d' ' -f1)" = \

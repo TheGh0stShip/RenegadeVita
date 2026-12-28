@@ -1,5 +1,16 @@
 # M02 readiness
 
+## Dev469 · Save recovery and visibility work
+
+[Dev469](../DEV469_SAVE_RECOVERY_AND_M02.md) moved the redundant visibility scan behind the frame profiler.
+
+The PSTV loaded a protected M02 save and blocked both overwrite
+and deletion in Save Game. Each warning returned to the same row.
+The first 120 frames at the dam averaged 25.84 FPS with profiling
+off. All 120 exceeded 33.33 ms. The 95th percentile fell from 42.88 to 42.28 ms in this
+sample. A longer 600-frame window averaged 26.15 FPS. Check the
+immediate mesh path with matching captures.
+
 ## Dev468 · Save Game and frame time at the dam
 
 The [PSTV save check](../DEV468_MANUAL_QUICKSAVE.md) preserved the

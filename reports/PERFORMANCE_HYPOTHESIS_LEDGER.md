@@ -1,5 +1,44 @@
 # Performance hypothesis ledger
 
+## M02 dam · visibility diagnostics · December 28, 2026
+
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) removes a 6–8 ms diagnostic traversal every 120 frames
+from normal play. We expected it to cause a periodic hitch.
+The main risk was changing visibility state. The original query
+and draw sequence are intact. The second query now runs only
+while profiling.
+
+Both PSTV sessions used the same M02 save, including the same 18
+objective records. The player was stationary at the same recorded
+position in first person at frame 120. Neither run opened EVA until
+after this sample. The original engine continued to simulate the
+scene. Camera orientation and pixel equivalence remain unverified.
+
+Frame and stage times are in milliseconds. The render stage includes
+presentation. The swap measurement spans the adjacent 120 intervals
+ending on frame 121. Heap usage is the frame 120 sample. A continuous
+memory high-water measurement was unavailable for this comparison.
+
+| Build | FPS | Median | p95 | p99 | Worst | Mean simulation | Mean render | Mean swap | Heap at 120, MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dev468 | 25.585 | 38.467 | 42.878 | 44.600 | 47.369 | 14.003 | 25.077 | 0.227 | 121.97 |
+| dev469 | 25.838 | 38.082 | 42.283 | 43.250 | 44.421 | 13.993 | 24.704 | 0.226 | 121.96 |
+
+The extra scan was absent in dev469. The first gameplay presentation
+window reported 271 scenes, including off-screen passes, instead of
+the wrapped 4,294,965,887. Both windows logged zero backend errors.
+Mesh submissions differed slightly, 16,666 and 16,658 respectively.
+
+The slowest frame in the sample fell by 2.95 ms. The 0.25 FPS
+difference between runs is too small to establish a sustained
+improvement. Every frame in both samples exceeded 33.33 ms.
+Over the first 600 frames dev469 averaged 26.15 FPS and its worst
+frame reached 52.24 ms. The change leaves other hitches unresolved.
+
+Keep the extra scan behind profiling. Measure the immediate mesh
+path with matching captures before changing the renderer's texture
+or material handling.
+
 ## Poses for boxes nobody reads, frames that were never shown, and honest counters (host tested, unmeasured on hardware)
 
 1. After every simulation step each awake object asked its model for an exact

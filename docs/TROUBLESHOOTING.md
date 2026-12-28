@@ -76,10 +76,16 @@ A readable backup can appear under its original in-game description in
 a new slot. The newer file keeps its name. Check the mission and the
 saved position before you resume.
 
-If the backup cannot be checked or the move fails, the game leaves the
-pair in place and refuses to overwrite it. Use a different slot. Keep
-both files for recovery. The public dev419 and dev433 downloads predate
-these changes.
+If you see **Save recovery** in [internal dev469](../reports/DEV469_SAVE_RECOVERY_AND_M02.md),
+choose **Empty Slot** to keep playing. Preserve both files. Once you
+have a backup, check the card for free space and restart the game
+to retry recovery. You can still load a readable primary.
+
+A storage error or a backup with different capitalization can keep
+the warning active. Startup separates only exact pairs. Keep the
+originals intact and work on copies if manual recovery is needed.
+Earlier builds could delete both files when you deleted the visible
+row. The public dev419 and dev433 downloads predate this protection.
 
 ## Saving after the player dies
 

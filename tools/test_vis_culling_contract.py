@@ -155,6 +155,10 @@ class VisCullingContractTests(unittest.TestCase):
         begin = frame.index("WW3D::Begin_Render(")
         combat = frame.index("CombatManager::Render();")
         self.assertLess(pre, sample)
+        # The expensive second pass must stay inside the profiler switch.
+        self.assertRegex(frame[pre:begin], r"if \(g_renegade_frame_profile_active\) \{\s*"
+                         r"Sample_Original_Visibility_Census\(\*scene, \*camera\);\s*\}")
+        self.assertEqual(frame.count("Sample_Original_Visibility_Census("), 1)
         # Camera shakes are applied inside CombatManager::Render; the census
         # must see the exact camera Pre_Render_Processing used.
         self.assertLess(sample, begin)

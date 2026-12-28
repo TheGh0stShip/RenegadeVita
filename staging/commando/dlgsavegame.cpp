@@ -343,6 +343,10 @@ SaveGameMenuClass::Save_Game (bool prompt)
 				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
 				return;
 			}
+			if (Renegade_Save_Recovery_Blocked(filename.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Save recovery", L"This slot may have a backup. Choose another slot or restart the game to retry recovery.");
+				return;
+			}
 #endif
 
 			//
@@ -551,6 +555,10 @@ SaveGameMenuClass::Delete_Game (bool prompt)
 #if defined(RENEGADE_VITA_PORT)
 			if (Renegade_File_Factory_Is_Pending_Save_Slot(filename.Peek_Buffer())) {
 				DlgMsgBox::DoDialog(L"Save in progress", L"This slot is still being written. Try again in a moment.");
+				return;
+			}
+			if (Renegade_Save_Recovery_Blocked(filename.Peek_Buffer())) {
+				DlgMsgBox::DoDialog(L"Save recovery", L"This slot may have a backup. Choose another slot or restart the game to retry recovery.");
 				return;
 			}
 #endif

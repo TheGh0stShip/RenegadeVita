@@ -1,5 +1,13 @@
 # Known gaps
 
+## Interrupted saves and M02 frame time · December 28, 2026
+
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) protects ambiguous recovery pairs. A backup with a
+different filename case can still require manual recovery. Check
+the warning on both displays, retry on a full card and verify a
+normal save to another slot. The M02 dam still needs a sustained
+frame-time improvement and matched camera captures.
+
 ## Campaign objectives · December 28, 2026
 
 [Dev467](DEV467_EVA_OBJECTIVES.md) changes list order, focus and map

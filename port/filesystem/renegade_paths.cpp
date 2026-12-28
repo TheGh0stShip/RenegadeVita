@@ -249,7 +249,7 @@ bool Append_With_Existing_Case(char *physical, size_t capacity,
 				}
 			}
 			scan_complete = errno == 0;
-			closedir(directory);
+			if (closedir(directory) != 0) scan_complete = false;
 			if (selected[0] == 0 && insensitive[0] != 0) {
 				strcpy(selected, insensitive);
 			}

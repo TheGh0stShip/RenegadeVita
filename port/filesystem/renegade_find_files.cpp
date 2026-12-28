@@ -218,6 +218,35 @@ int Renegade_First_Free_Manual_Save_Slot()
 	return slot;
 }
 
+static bool Backup_Clear(const RenegadeResolvedPath &slot)
+{
+	// Resolve the companion with the same case folding as the original menus.
+	// A failed directory scan cannot establish that a recovery copy is absent.
+	if (!slot.success || !slot.writable_namespace ||
+		strncasecmp(slot.normalized_logical, "save/", 5) != 0 ||
+		strchr(slot.normalized_logical + 5, '/')) return false;
+	char logical[sizeof(slot.normalized_logical)];
+	const int length = snprintf(logical, sizeof(logical), "%s.previous", slot.normalized_logical);
+	if (length <= 0 || static_cast<size_t>(length) >= sizeof(logical)) return false;
+	const auto backup = Renegade_Resolve_Path(Roots, logical, RENEGADE_PATH_READ);
+	struct stat status;
+	return backup.success && backup.writable_namespace && backup.confirmed_missing &&
+		lstat(backup.physical, &status) != 0 && errno == ENOENT;
+}
+
+bool Renegade_Save_Recovery_Blocked(const char *logical_path)
+{
+	if (!logical_path) return true;
+	const size_t length = strlen(logical_path);
+	// The load menu also lists .MIX entries. Leave those to its original check.
+	if (length <= 4 || strcasecmp(logical_path + length - 4, ".sav")) return false;
+	if (Backup_Clear(Renegade_Resolve_Path(Roots, logical_path, RENEGADE_PATH_READ))) return false;
+#if defined(__vita__)
+	A30_Vita_Log("A4 save recovery: slot change blocked before confirmation\n");
+#endif
+	return true;
+}
+
 bool Renegade_Delete_User_Save(const char *logical_path)
 {
 	// The resolver strips trailing separators. Reject directory spellings
@@ -234,17 +263,13 @@ bool Renegade_Delete_User_Save(const char *logical_path)
 	const size_t length = strlen(name);
 	struct stat status;
 	if (length <= 4 || strchr(name, '/') || strcasecmp(name + length - 4, ".sav") ||
-		lstat(resolved.physical, &status) != 0 || !S_ISREG(status.st_mode)) return false;
+		lstat(resolved.physical, &status) != 0 || !S_ISREG(status.st_mode) ||
+		!Backup_Clear(resolved)) return false;
 	if (remove(resolved.physical) != 0) return false;
-	/* Drop stray atomic-replace companions so a deleted slot cannot resurface. */
-	static const char *const suffixes[] = { ".pending", ".previous" };
-	for (unsigned i = 0U; i < sizeof(suffixes) / sizeof(suffixes[0]); ++i) {
-		char companion[sizeof(resolved.physical) + 16];
-		const int length = snprintf(companion, sizeof(companion), "%s%s",
-			resolved.physical, suffixes[i]);
-		if (length > 0 && static_cast<size_t>(length) < sizeof(companion))
-			remove(companion);
-	}
+	// Only an uncommitted write is disposable. Recovery owns .previous.
+	char pending[sizeof(resolved.physical) + sizeof(".pending")];
+	snprintf(pending, sizeof(pending), "%s.pending", resolved.physical);
+	if (lstat(pending, &status) == 0 && S_ISREG(status.st_mode)) remove(pending);
 	return true;
 }
 

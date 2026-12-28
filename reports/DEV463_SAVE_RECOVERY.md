@@ -8,6 +8,10 @@ manual slot. Look for its original description in **Load Game**.
 The [recovery guide](../docs/TROUBLESHOOTING.md#a-save-disappears-after-an-interrupted-write)
 covers what to do if the backup still cannot be read.
 
+[Dev469](DEV469_SAVE_RECOVERY_AND_M02.md) adds a second safeguard. If startup leaves
+the pair in place, neither menu can discard the backup by deleting
+the visible slot.
+
 ## The fault
 
 A menu checks whether a file exists before it tries to read the

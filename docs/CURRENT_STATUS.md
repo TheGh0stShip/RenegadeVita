@@ -10,7 +10,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev468](../reports/DEV468_MANUAL_QUICKSAVE.md) is the current internal alpha. Saving over quicksave A or B in Save Game now sends the next quicksave to the other slot. Choose **Empty Slot** for a save you want to keep out of rotation.
+[Dev469](../reports/DEV469_SAVE_RECOVERY_AND_M02.md) is the current internal alpha. If a recovery copy remains, choose **Empty Slot** to save elsewhere. The menu protects the original pair from deletion and overwrite. A diagnostic scan that cost 6–8 ms every 120 frames at the M02 dam now runs only during profiling.
+
+[Dev468](../reports/DEV468_MANUAL_QUICKSAVE.md) changed quicksave rotation. Saving over quicksave A or B in Save Game now sends the next quicksave to the other slot. Choose **Empty Slot** for a save you want to keep out of rotation.
 
 [Dev467](../reports/DEV467_EVA_OBJECTIVES.md) changed Select + Down to open the objective tracked on the HUD. Use Up or Down to read another description. The map now checks a moving target’s position when it opens.
 

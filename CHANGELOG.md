@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev469](reports/DEV469_SAVE_RECOVERY_AND_M02.md) blocks deletion and overwrite of a save that may still have a recovery copy. The normal player build skips a second visibility scan that cost 6–8 ms every 120 frames on PSTV.
 - [Dev468](reports/DEV468_MANUAL_QUICKSAVE.md) protects a manual overwrite of quicksave A or B from the next quicksave. Cancelling or failing to save leaves the rotation unchanged.
 - [Dev467](reports/DEV467_EVA_OBJECTIVES.md) fixes EVA opening on the wrong objective in long missions. Select + Down focuses the list, and Map reads the current position of attached targets.
 - [Dev466](reports/DEV466_QUICKSAVE_FEEDBACK.md) reports a refused quicksave during the death animation. Save messages use the campaign window so that mission hints stay in place.

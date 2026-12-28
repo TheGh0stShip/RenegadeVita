@@ -1,0 +1,25 @@
+--- a/commando/dlgsavegame.cpp
++++ b/commando/dlgsavegame.cpp
+@@ -345,2 +345,6 @@
+ 			}
++			if (Renegade_Save_Recovery_Blocked(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save recovery", L"This slot may have a backup. Choose another slot or restart the game to retry recovery.");
++				return;
++			}
+ #endif
+@@ -555,2 +559,6 @@
+ 			}
++			if (Renegade_Save_Recovery_Blocked(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save recovery", L"This slot may have a backup. Choose another slot or restart the game to retry recovery.");
++				return;
++			}
+ #endif
+--- a/commando/dlgloadspgame.cpp
++++ b/commando/dlgloadspgame.cpp
+@@ -810,2 +810,6 @@
+ 			}
++			if (Renegade_Save_Recovery_Blocked(filename.Peek_Buffer())) {
++				DlgMsgBox::DoDialog(L"Save recovery", L"This slot may have a backup. Choose another slot or restart the game to retry recovery.");
++				return;
++			}
+ #endif

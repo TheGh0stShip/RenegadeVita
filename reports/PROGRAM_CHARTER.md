@@ -43,7 +43,7 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 28, 2026, [dev468](DEV468_MANUAL_QUICKSAVE.md) is the internal
+As of December 28, 2026, [dev469](DEV469_SAVE_RECOVERY_AND_M02.md) is the internal
 alpha. The [public VPK and prerelease](../docs/CURRENT_STATUS.md) remain
 dev419 and dev433. The [development review](DEVELOPMENT_2026-12-28_0708.md)
 lists the remaining work for [campaign beta](campaign/BETA_READINESS.md).

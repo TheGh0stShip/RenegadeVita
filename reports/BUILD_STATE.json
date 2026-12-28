@@ -1,4 +1,194 @@
 {
+  "dev469_save_recovery_and_m02_20261228": {
+    "candidate": "A3.5-dev469",
+    "review": "reports/DEV469_SAVE_RECOVERY_AND_M02.md",
+    "status": "Internal alpha. PSTV protected both files and skipped the optional visibility scan. The M02 dam remains below 30 FPS.",
+    "host": {
+      "focused": 353,
+      "pure": 1431,
+      "modules": 190,
+      "canonical_main": 592,
+      "integrated_log_reused": "dev318",
+      "m03_pair_bytes": [
+        3,
+        765634
+      ],
+      "lost_pairs_before": 2,
+      "lost_pairs_after": 0,
+      "late_backup": true,
+      "mixed_case": true,
+      "readdir_error": true,
+      "closedir_error": true
+    },
+    "build": {
+      "label": "A3.5-dev469",
+      "vpk": "aa50dcec27fc19c1974e1069e9d66c13bc68bc3407780f716bcfe260bfe18e12",
+      "self": "d8f38ac8760dc463fd1a59e0eabecb863943212a883f18dd73381b1d5fd0801c",
+      "elf": "1d41c3c099929238271492b4a38ed287a30c12bd8e00937fbd546f84074f5b25",
+      "vpk_bytes": 6739161,
+      "manifest_entries": 18,
+      "identity_checks": 19,
+      "patches": 843,
+      "map_sha256": "aaf2adc96c2b538043d78b7bf0f523671acce7156c51fdcfa7626915651771d7",
+      "symbols_sha256": "cb38837ae5235465b277437f6a48ed22da2dee637e6bb1cb79d20e20514614c2",
+      "inventory_sha256": "5e5ba3f17ce6760b459bebadb914c4e7bee27d2773051cf37ffe3c7306717533",
+      "vita3k_installed": true,
+      "vita3k_launched": false,
+      "development_checkpoint": false
+    },
+    "pstv": {
+      "candidate": "A3.5-dev469",
+      "receipt": "e309ba4e10a7cee59cd18d64d4c075db6c2caf6b6f931347567fa78fe248f40f",
+      "files": 44,
+      "lines": 53,
+      "session": "3f79d00f16c268ca7e44a34078ecf96a1c28eca0fcba3e22a50608d2fffa946d",
+      "start_save": "559a5a7a54cdbeecd1386a4ddc13f089bb45ef4524adc426ece7dc9a606a77ea",
+      "backup": "6d386bfb3123df2cd2a80be64a718a0b01c24d652f73fce6e98e14de2849c458",
+      "level": "M02",
+      "objectives": 18,
+      "objective_203": "pending",
+      "frames": 627,
+      "blocked_actions": [
+        "Save Game overwrite",
+        "Save Game delete"
+      ],
+      "guard_lines": [
+        2391,
+        2518
+      ],
+      "ok_only_dialogs": 2,
+      "hash_checks": 2,
+      "save_writes": 0,
+      "original_saves_verified": 2,
+      "original_configs_verified": 3,
+      "released": true,
+      "idle": true,
+      "visual_review": false,
+      "load_menu_delete_tested": false,
+      "first_120_frames": {
+        "fps": 25.838,
+        "frame_us": [
+          34983,
+          38082,
+          42283,
+          43250,
+          44421
+        ],
+        "over_33ms": 120,
+        "stages_us": [
+          3,
+          13993,
+          24704
+        ],
+        "swap_sum_us": 27150,
+        "swap_max_us": 265,
+        "swap_avg_us": 226.25,
+        "perf_line": 1813,
+        "swap_line": 1825,
+        "heap_at_120": 127882656,
+        "max_heap_sample": 127882656,
+        "sample_count": 1,
+        "scenes": 271,
+        "census_us": [],
+        "meshes": 16658,
+        "triangles": 807652,
+        "backend_errors": 0
+      },
+      "avg_fps_600": 26.15,
+      "worst_us_600": 52236
+    },
+    "previous_pstv_player_120": {
+      "fps": 25.585,
+      "frame_us": [
+        35081,
+        38467,
+        42878,
+        44600,
+        47369
+      ],
+      "over_33ms": 120,
+      "stages_us": [
+        3,
+        14003,
+        25077
+      ],
+      "swap_sum_us": 27285,
+      "swap_max_us": 311,
+      "swap_avg_us": 227.38,
+      "perf_line": 1781,
+      "swap_line": 1793,
+      "heap_at_120": 127894304,
+      "max_heap_sample": 127894304,
+      "sample_count": 1,
+      "scenes": 4294965887,
+      "census_us": [
+        7935
+      ],
+      "meshes": 16666,
+      "triangles": 808388,
+      "backend_errors": 0
+    },
+    "dev468_pstv_profile": {
+      "receipt": "1cb9e1b75659c1575b277610997d83dfdbf0761a8ff637d15b5a1db2c7ac9ad9",
+      "log": "afed8a13bbf00a55228df9f48c5571f1e1207162495f14c14c606eaf5665d602",
+      "verified_files": 29,
+      "verified_lines": 71,
+      "windows": [
+        [
+          40749,
+          49112,
+          19177,
+          13158,
+          7075
+        ],
+        [
+          41203,
+          52854,
+          19514,
+          13221,
+          7301
+        ],
+        [
+          39985,
+          47389,
+          20382,
+          14059,
+          7898
+        ],
+        [
+          40610,
+          52864,
+          19863,
+          13525,
+          8632
+        ]
+      ],
+      "census_us": [
+        7856,
+        5995,
+        6147,
+        6017
+      ],
+      "restored": true,
+      "window_fields_us": [
+        "mean_frame",
+        "worst_frame",
+        "combat_render",
+        "meshes",
+        "immediate_mesh_pass"
+      ],
+      "frames_per_window": 120,
+      "inclusive": true,
+      "avg_fps": 24.607
+    },
+    "open": [
+      "Handheld and visible dialog verification",
+      "Delete from Load Game on hardware",
+      "Low space and case variant recovery",
+      "Matched visuals and sustained M02 performance",
+      "Ordinary campaign from New Game through M02 and M03"
+    ]
+  },
   "dev468_manual_quicksave_20261228": {
     "candidate": "A3.5-dev468",
     "review": "reports/DEV468_MANUAL_QUICKSAVE.md",

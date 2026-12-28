@@ -42,7 +42,7 @@ void Check(A30WorldRuntimeResult &result, bool condition, const char *name)
 	}
 
 	++result.failures;
-	if (result.first_failure[0] == 0) {
+	if (result.failures == 1U) {
 		snprintf(result.first_failure, sizeof(result.first_failure), "%s", name);
 	}
 }
@@ -90,7 +90,7 @@ int main(int argc, char **argv)
 	}
 	if (!audio_lifecycle_passed) {
 		++result.failures;
-		if (result.first_failure[0] == 0) {
+		if (result.failures == 1U) {
 			snprintf(result.first_failure, sizeof(result.first_failure),
 				"A3.1 WWAudio/M00 lifecycle regression");
 		}

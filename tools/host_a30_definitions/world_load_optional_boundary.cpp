@@ -37,6 +37,7 @@ namespace {
 bool CombatManager::IAmServer = false;
 GameObjReference CombatManager::TheStar;
 SList<SoldierGameObj> GameObjManager::StarGameObjList;
+SList<SmartGameObj> GameObjManager::SmartGameObjList;
 
 void DiagLogClass::Log_Timed(const char *, const char *, ...)
 {

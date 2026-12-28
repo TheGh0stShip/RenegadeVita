@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Dev435 and dev434 device checks · December 27, 2026
+
+Dev435 passed 711 ARM steps, 18 manifest checks and Vita3K installation
+without launch. The host suite ran 583 tests with one skip plus 39
+supplemental tests. All 12 early saves reloaded in fresh desktop processes.
+Packaging reused the dev318 integrated log. The newly linked M00 static
+probe failed the geometry checksum in both regular and sanitizer builds.
+Investigate submission order before accepting a new baseline.
+
+Both devices remain on dev434. The handheld restored M02 but the in-game
+exit check was inconclusive. PSTV advanced from a late M13 save into M01
+and exited cleanly. [Beta readiness](campaign/BETA_READINESS.md) records
+the evidence and remaining checks.
+
 ## Beta preparation · December 27, 2026
 
 Corrected the missing platform include in the host loading backdrop target.

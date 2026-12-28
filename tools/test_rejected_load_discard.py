@@ -195,6 +195,11 @@ int main() {
                         menu.index('A4_Frontend_Resolve_Single_Player_Archive(trace.tutorial_map'))
         self.assertLess(menu.index('!reload_valid && reload_replay_difficulty < 0'),
                         menu.index('} else if (start_at_main_menu) {'))
+        score = body(runtime, 'bool Run_Original_Campaign_Intermission(')
+        rejected = score.split('if (defer_local_selection)', 1)[1].split('result.start_exit_requested = true;', 1)[0]
+        self.assertIn('!single_player_source && !trace.client_only_selected', rejected)
+        self.assertIn('!result.return_to_lan_menu_requested && A4_Frontend_Is_Save_Path(trace.tutorial_map)', rejected)
+        self.assertIn('g_refused_save_notice = L"This saved game cannot be loaded.";', rejected)
         run = runtime.split('A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(', 1)[1]
         self.assertLess(run.index('g_loading_saved_game = false;'), run.index('"frontend-source-validation"'))
         self.assertLess(run.index('A4_Frontend_Is_Save_Path(load_source)'), run.index('"selected-source"'))

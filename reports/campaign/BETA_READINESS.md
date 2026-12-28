@@ -17,6 +17,40 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 | 3. Playability | Replay fixed combat routes on Vita, including M13 input, M02 surfaces and M03 first-use audio. Match results to the tested binary. | Apply the frame and audio targets below. Check visual fidelity and player control directly. |
 | 4. Distribution | Test clean install and upgrade, preserve saves, check long sessions, sleep, resume and exit. | Require a reproducible package without retail data, development shortcuts disabled and documented support scope. |
 
+### December 27 · player configuration
+
+With development checkpoints off, dev434 played both startup films,
+reached the main menu and exited through Quit on both devices. Both
+executables matched the [build record](../BUILD_STATE.json). The first
+Quit preserved all three handheld saves and the one PSTV save. The
+handheld restored an M02 quicksave through Load Game and reached gameplay.
+The handheld reached its first M02 frame in 26,042 ms. EVA pause and
+resume worked, but the remote button sequence did not confirm exit and
+the bridge rejected a touch request. The test stopped only the title.
+All three saves and nine configuration files were unchanged. The frame
+3000 audio sample reported one starvation event and zero output failures.
+The separate main-menu Quit passed. Visual and audio quality remain open.
+
+PSTV restored an existing late M13 save through the same menu. The game
+reported success at frame 748. After the score screen and a skipped movie,
+the original campaign manager carried 20 bytes of state into M01. Gameplay
+ran for 244 frames before EVA exit and Quit. The original save was unchanged.
+The new M01 autosave parsed successfully. A fresh launch still needs to
+reload that autosave. This covers the end of a saved mission only.
+
+The rebuilt desktop probe repeated the frame-600 test below for all 12
+missions. All save and log hashes matched the new manifest. The host
+binary SHA-256 was
+`3a29dbbc33316251acff2bb26b032cee76f21a5a117511a1e7368d16f6b86a7b`.
+
+The static M00 host probe now links with ASan/UBSan. The regular and
+instrumented probes both failed the submitted-geometry checksum. Both
+reported `2E5183CE` against the retained `34FFAD42`. All other recorded
+world fields matched, including 652 meshes, 30,603 vertices and 16,939
+triangles. The checksum mixes vertex and triangle counts in submission
+order. Compare the submission sequences before changing the expected value.
+The dev318 validation log used for packaging predates this result.
+
 ### December 27 · save recovery and restart evidence
 
 On source `0d9e072b`, the desktop campaign probe saved at frame 600,
@@ -38,8 +72,8 @@ matching preparation markers. Another M08 run recorded 11,763,648,
 9,762,176 and 9,199,600 free VRAM bytes. Only two preparations had complete
 markers there. The routes cannot establish a common leak rate. Retest
 the latter route with [paired markers](../../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts).
-Device save restoration, regular progression and sustained performance
-on the player configuration remain open.
+Save restoration across the remaining missions, regular progression and
+sustained performance on the player configuration remain open.
 
 ### Dev397 desktop save and reload
 

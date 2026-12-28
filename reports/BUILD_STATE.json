@@ -1,5 +1,22 @@
 {
+  "dev435_20261227": {
+    "candidate": "A3.5-dev435",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "current_m00_static_host": "FAIL expected 34FFAD42 observed 2E5183CE regular and ASan/UBSan",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "sha256": {
+      "vpk": "62f388c8f3c0f4520b60c8d5f9e388e30879dba3d3ce0c02ecd749f717c062ef",
+      "elf": "ef368c10cab1e5309ac8a475b7319aac69fdb5e5482a52043353e5bcb306c897",
+      "eboot.bin": "56e766da55073bec3c583420b18acfa4651d8bfff697a17d0a22e932a5f12341"
+    }
+  },
   "dev434_20261227": {
+    "handheld": "Menu Quit and M02 reload, pause and resume passed. EVA exit unverified. Title stopped.",
+    "pstv": "M13 save to score to M01 gameplay, EVA exit and Quit passed. New autosave reload pending.",
     "candidate": "A3.5-dev434",
     "development_checkpoint": false,
     "public_release": false,

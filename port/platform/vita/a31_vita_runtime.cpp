@@ -6565,6 +6565,10 @@ bool Run_Original_Campaign_Intermission(WWAudioClass *audio,
 					result.return_to_menu_requested = true;
 					result.return_to_lan_menu_requested =
 						trace.lan_host_selected || trace.lan_client_selected;
+					if (!single_player_source && !trace.client_only_selected &&
+						!result.return_to_lan_menu_requested && A4_Frontend_Is_Save_Path(trace.tutorial_map)) {
+						g_refused_save_notice = L"This saved game cannot be loaded.";
+					}
 				}
 				result.start_exit_requested = true;
 				A30_Vita_Log("A4 campaign: non-campaign frontend selection source=%s practice/client/lan=%d/%d/%d deferred=%d; clean session teardown\n",
@@ -8131,7 +8135,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						"interactive_session_ready", result.frames, sceKernelGetProcessTimeWide(),
 						"original player/session ready; entering campaign frame loop");
 				}
-#if !RENEGADE_VITA_M00_DEMO
+#if !RENEGADE_VITA_M00_DEMO && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 				if (direct_client) {
 					const char *const terminal_request =
 						"ux0:data/renegade/user/config/dev-tt-purchase-menu-once.flag";

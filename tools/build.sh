@@ -561,7 +561,12 @@ rv_vpk_sha256=$(sha256sum "$rv_vpk" | awk '{print $1}')
 	echo "Runtime log: $rv_runtime_log (remove or rename an older file before launch)."
 	echo "Startup pre-cache receipt: $rv_startup_precache_receipt."
 	echo "Required device prerequisite: ur0:/data/libshacccg.suprx."
-	echo "Controls: frontend menu active: D-pad=WWUI focus navigation, Cross=confirm, Circle=back/cancel, Select=next focus, front touch=original mouse cursor/left click. M00 gameplay: left-stick movement; right-stick camera with normal up/down look; R=fire; L=alternate original joystick button; Cross=jump; Circle=crouch; Triangle=action/use; Square=reload; D-pad Left/Right=previous/next weapon only; D-pad Up/Down=sniper zoom in/out; front touch=original mouse cursor/left click for UI/terminals; rear touch=first/third-person camera toggle; Select tap=cycle objectives; Select+Square=quicksave; Start=original EVA pause menu; Circle=back/resume; Exit Demo=orderly teardown. SELECT screenshots require input-capture-select.flag."
+	echo "Controls: frontend menu active: D-pad=WWUI focus navigation, Cross=confirm, Circle=back/cancel, Select=next focus, front touch=original mouse cursor/left click. M00 gameplay: left-stick movement; right-stick camera with normal up/down look; R=fire; L=alternate original joystick button; Cross=jump; Circle=crouch; Triangle=action/use; Square=reload; D-pad Left/Right=previous/next weapon only; D-pad Up/Down=sniper zoom in/out; front touch=original mouse cursor/left click for UI/terminals; rear touch=first/third-person camera toggle; Select tap=cycle objectives; Select+Square=quicksave; Start=original EVA pause menu; Circle=back/resume; Exit Demo=orderly teardown."
+	if [[ "$rv_development_checkpoint" == 1 ]]; then
+		echo "SELECT screenshots require input-capture-select.flag."
+	else
+		echo "Development input replay and SELECT screenshots are disabled."
+	fi
 	echo "Play tests are HELD until remaining implementation and the complete retail-gameplay content inventory close. A successful build does not satisfy that gate."
 	echo "Return: $rv_runtime_log, ux0:data/renegade/user/captures/, screenshots, and any psp2core-*.psp2dmp. Run tools/collect_a35_diagnostics.sh with this dist directory and returned files."
 } > "$rv_dist/$rv_candidate_label-HARDWARE-CANDIDATE.txt"

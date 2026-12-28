@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev435 work · December 27, 2026
+
+The direct-client purchase diagnostic now requires development checkpoints.
+A rejected save after the score screen requests the same notice as a
+rejection in the main menu. The static M00 host probe links again, but its
+geometry checksum differs from the retained baseline. See the
+[Beta review](campaign/BETA_READINESS.md) for both host runs and the
+dev434 handheld M02 and PSTV M13 to M01 save checks.
+
 ## Dev434 internal candidate · December 27, 2026
 
 Failed quicksaves now report an error. A second request while the first
@@ -7,7 +16,7 @@ write is still pending gets a separate message. An unreadable save can
 trigger a notice before level loading. With development checkpoints off,
 startup ignores leftover input replay, capture, script coverage and tutorial
 benchmark requests. The package passed ARM and Vita3K installation checks.
-The direct-client purchase diagnostic still needs a development guard.
+The direct-client purchase diagnostic remained enabled in this build.
 See [Beta readiness](campaign/BETA_READINESS.md) for the outstanding gates.
 
 ## December 27, 2026

@@ -17,17 +17,21 @@ class DevelopmentCheckpointTests(unittest.TestCase):
         end = runtime.index("flight_memory_age = 0U;", start)
         bench_start = runtime.index("static RenegadeVitaTutorialBench::Controller tutorial_bench;")
         bench_end = runtime.index("RenegadeVitaTutorialBench::Session_Guard", bench_start)
+        terminal = runtime.index("dev-tt-purchase-menu-once.flag")
+        terminal_block = runtime[runtime.rindex("#if", 0, terminal):runtime.index("#endif", terminal) + 6]
         for enabled in (0, 1):
             text = subprocess.run(
                 ["c++", "-E", "-P", "-x", "c++", "-",
                  f"-DRENEGADE_VITA_DEVELOPMENT_CHECKPOINT={enabled}"],
-                input=controls + "\n" + runtime[start:end] + "\n" + runtime[bench_start:bench_end], capture_output=True,
+                input="\n".join((controls, runtime[start:end], runtime[bench_start:bench_end], terminal_block)),
+                capture_output=True,
                 text=True, check=True).stdout
             for marker in ("input-capture-select.flag", "Initialize_Route_Mode();",
                            "RenegadeVitaDevInput::Initialize(", "RenegadeVitaDevInput::Apply(",
                            "Apply_Replay_Sample(controller)", "Record_Sample(controller)",
                            "Commit_Recorded_Route()", "script-coverage.flag",
-                           "RenegadeVitaTutorialBench::Read_Flag_File()"):
+                           "RenegadeVitaTutorialBench::Read_Flag_File()", "dev-tt-purchase-menu-once.flag",
+                           "terminal->Display_Default_Terminal_For_Player(star)"):
                 self.assertEqual(marker in text, bool(enabled), marker)
             self.assertIn("sceCtrlPeekBufferPositive", text)
             self.assertEqual("const bool lookup_enabled = false;" in text, not enabled)

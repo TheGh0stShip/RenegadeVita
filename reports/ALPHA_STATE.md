@@ -2,7 +2,11 @@
 
 ## December 27, 2026
 
-Main includes [dev433](../docs/releases/A3.5-dev433.md) at `7b057636`. The prerelease reports unassisted M13 completion on PSTV and handheld M08/M11 observations. Dev419 remains the main download. Its [Vita3K install](LIVE_PROGRESS.md#dev419--2026-12-23) was verified without launch. No new device run. Compare M08 level-start samples over a longer fixed sequence using the [restart report](../docs/DEVELOPMENT.md#comparing-memory-across-campaign-restarts). Full campaign acceptance remains open.
+Dev419 remains the main download and [dev433](../docs/releases/A3.5-dev433.md)
+the prerelease. Internal dev434 restored an M02 save on handheld and a
+late M13 save on PSTV. Both devices passed a separate menu Quit check.
+See [Beta readiness](campaign/BETA_READINESS.md) for the scope of those
+checks and the remaining M08 restart and campaign work.
 
 ## Dev332 multiplayer work · 2026-12-18
 

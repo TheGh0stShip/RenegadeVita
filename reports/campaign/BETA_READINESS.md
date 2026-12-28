@@ -10,6 +10,26 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 ## What would change the decision
 
+Dev438 extends the dev436 structural check using the original subsystem
+registry. It refuses missing or duplicate required owners before ending
+the current session. It permits optional and unknown chunks. The
+selection check does not invoke Load, remap pointers or alter shared
+load flags. Focused tests cover the real registry and copies of 16 saves.
+An individual required member may be empty, as the original audio owner
+permits. A regression fixture verifies that case alongside a populated
+required member. A completely empty payload remains invalid.
+
+PSTV restored the existing M01 autosave on dev438 through Load Game.
+Player control and the saved camera returned. After 366 gameplay frames,
+EVA exit and Quit completed teardown. The executable and both saves matched.
+This run verified valid-save compatibility. Malformed-save cases were
+exercised on the host, with hardware storage-fault checks still open.
+
+The assisted pilot no longer advances an escort goal when its actor is
+missing, dead or pending removal. The original mission failure remains
+authoritative. The known M11 casualty from the assisted chain should
+therefore remain on the escort goal until the game handles it.
+
 The [archived development review](CLAUDE_INTEGRATION_REVIEW.md) inventories
 the imported work and later submissions. A new assisted host chain completed
 all 12 missions in one process with 11 original handoffs, 15 attempts and
@@ -32,6 +52,7 @@ and partial child headers are refused. Deeper payloads remain with their
 original subsystem readers. The 24 focused checks passed under host
 sanitizers, including copies of 16 real saves. Missing or duplicate required
 subsystems in an unsealed save remain a separate preflight gap.
+Dev438 addresses that gap through the original registry.
 
 PSTV verified the dev436 executable, restored its existing M01 autosave,
 ran 302 gameplay frames and returned through EVA and Quit. Both saves

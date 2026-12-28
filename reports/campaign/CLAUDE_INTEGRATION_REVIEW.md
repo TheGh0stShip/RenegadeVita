@@ -169,6 +169,12 @@ remark bounds and a valid following conversation. Dev437 passed 711 ARM
 steps and 18 package manifest checks. Vita3K verified installation without
 launch. Physical acceptance remains open.
 
+The follow-up dev438 work adds a registry-owned selection check for
+missing and duplicate required subsystems. It also corrects missing-escort
+goal accounting in the pilot. Focused tests cover the production branch
+with absent, dead, removed and living escorts, plus unchanged behavior
+for ordinary missing-object and pickup goals.
+
 | Submission | Current decision |
 | --- | --- |
 | 183 | Split out the tutorial final-objective ordering fix. A delayed officer conversation can reopen an accomplished objective. Preserve the serialized officer count and check old mid-conversation saves. Defer broader HUD changes. |

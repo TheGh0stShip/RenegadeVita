@@ -149,6 +149,7 @@ public:
 	static bool		Save (ChunkSaveClass &csave, SaveLoadSubSystemClass & subsystem);
 	static bool		Load (ChunkLoadClass &cload,bool auto_post_load = true,
 		bool require_player_save_subsystems = false);
+	static bool		Check_Player_Save_Subsystems (ChunkLoadClass &cload);
 	static bool		Post_Load_Processing (void(*network_callback)(void));
 	static void		Discard_Post_Load_Callbacks (void);
 	static void		Report_Load_Failure (void);

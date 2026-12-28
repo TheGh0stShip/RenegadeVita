@@ -95,6 +95,54 @@ int g_failures = 0;
 
 #define CHECK(cond) do { if (!(cond)) { std::printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #cond); ++g_failures; } } while (0)
 
+class SelectionSubSystem : public SaveLoadSubSystemClass {
+public:
+	SelectionSubSystem(uint32 id, bool required) : id_(id), required_(required) {}
+	uint32 Chunk_ID() const override { return id_; }
+	bool Required_For_Player_Save() const override { return required_; }
+	bool Save(ChunkSaveClass &) override { std::abort(); }
+	bool Load(ChunkLoadClass &) override { std::abort(); }
+	const char *Name() const override { return "selection"; }
+private:
+	uint32 id_;
+	bool required_;
+};
+
+void Check_Selection()
+{
+	SelectionSubSystem first(0x12301, true), second(0x12302, true), optional(0x12303, false);
+	const auto check = [](std::initializer_list<uint32> ids, uint32 empty = 0) {
+		unsigned char bytes[512] = {};
+		RAMFileClass file(bytes, sizeof(bytes));
+		file.Open(FileClass::WRITE);
+		ChunkSaveClass save(&file);
+		CHECK(save.Begin_Chunk(1));
+		for (uint32 id : ids) {
+			CHECK(save.Begin_Chunk(id));
+			if (empty != id && empty != 0xffffffffU) CHECK(save.Write(&id, sizeof(id)) == sizeof(id));
+			CHECK(save.End_Chunk());
+		}
+		CHECK(save.End_Chunk());
+		file.Close();
+		file.Open(FileClass::READ);
+		ChunkLoadClass load(&file);
+		CHECK(load.Open_Chunk());
+		const bool ok = SaveLoadSystemClass::Check_Player_Save_Subsystems(load);
+		CHECK(load.Close_Chunk());
+		file.Close();
+		return ok;
+	};
+	CHECK(check({0x12301, 0x12302}));
+	CHECK(check({0x12301, 0x12302}, 0x12302));
+	CHECK(!check({0x12301, 0x12302}, 0xffffffffU));
+	CHECK(check({0x12302, 0x12303, 0x12303, 0x77777, 0x12301}));
+	CHECK(!check({0x12301}));
+	CHECK(!check({0x12302}));
+	CHECK(!check({0x12301, 0x12302, 0x12301}));
+	CHECK(!check({}));
+	CHECK(check({0x12301, 0x12302}));
+}
+
 bool Round_Trip(bool reject, bool player_save = true)
 {
 	g_loaded_target = NULL;
@@ -213,6 +261,7 @@ void Expect_Crash_Without_Fix()
 
 int main()
 {
+	Check_Selection();
 	// g_subsystem registered itself in the SaveLoadSubSystemClass constructor.
 	// 1. Accepted load: post-load relinks, target destruction clears the ref.
 	CHECK(Round_Trip(false));

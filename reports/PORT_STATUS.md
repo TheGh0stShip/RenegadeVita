@@ -1,5 +1,21 @@
 # Renegade Vita port status
 
+## Dev438 work · December 27, 2026
+
+Selected saves now require each registered mandatory subsystem exactly
+once before the current session ends. Optional and unknown chunks remain
+allowed. The check uses local state and does not run subsystem loaders.
+The pilot also waits when an escort is missing, dead or being removed,
+leaving the original mission script to decide failure.
+
+The corrected autosave probe passed 1,637 factories and 2,353 saved fields.
+All 12 campaign saves reloaded in fresh host processes with matching
+binary, save and log hashes. The package passed 711 ARM steps, 18 manifest
+checks and Vita3K installation without launch. PSTV restored the existing
+M01 autosave, ran 366 gameplay frames and exited through EVA and Quit.
+Both saves were unchanged. Malformed saves were tested on the host.
+PSTV passed dev437 M01 reload, EVA exit and Quit with unchanged saves.
+
 ## Dev437 integration review · December 27, 2026
 
 The [archived-work review](campaign/CLAUDE_INTEGRATION_REVIEW.md) maps the
@@ -11,6 +27,8 @@ Dev437 adds a guard when ending a rejected conversation whose definition
 is missing. Twenty focused sanitizer checks passed. The ARM package passed
 711 steps and 18 manifest checks. Vita3K verified installation without
 launch. Physical acceptance remains open.
+The separate PSTV check restored M01, ran 358 gameplay frames and
+exited through EVA and Quit with both saves unchanged.
 
 ## Dev436 work · December 27, 2026
 

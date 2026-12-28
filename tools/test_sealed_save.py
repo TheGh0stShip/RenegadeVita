@@ -18,14 +18,30 @@ HARNESS = r'''
 #include "widestring.h"
 #include "chunkio.h"
 #include "realcrc.h"
+#include "saveload.h"
+#include "saveloadsubsystem.h"
 #include "renegade_file_factory.h"
 FileFactoryClass *_TheFileFactory = NULL;
 FileFactoryClass *_TheWritingFileFactory = NULL;
+void _Force_Link_Twiddler(void) {}
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
 enum { CHUNKID_LEVEL_INFO = 1011991648, CHUNKID_LEVEL_DATA, MICROCHUNKID_MAP_FILENAME = 1,
 	MICROCHUNKID_MISSION_DESCRIPTION, MICROCHUNKID_DESCRIPTION, MICROCHUNKID_SEAL };
 struct SaveGameManager { static bool Is_Intact(const char *); };
 @SOURCE@
+
+class SelectionSystem : public SaveLoadSubSystemClass {
+public:
+	SelectionSystem(uint32 id) : id_(id) {}
+	uint32 Chunk_ID() const override { return id_; }
+	bool Required_For_Player_Save() const override { return true; }
+	bool Save(ChunkSaveClass &) override { abort(); }
+	bool Load(ChunkLoadClass &) override { abort(); }
+	const char *Name() const override { return "selection"; }
+private:
+	uint32 id_;
+};
+static SelectionSystem combat(0x40000), commando(0x70000);
 
 static void Save(const char *name, bool sealed, bool finished)
 {
@@ -47,7 +63,7 @@ static void Save(const char *name, bool sealed, bool finished)
 		csave.Begin_Chunk(0x40000);
 		for (int i = 0; i < 20000; i++) csave.Write(&i, 4);
 		csave.End_Chunk();
-		csave.Begin_Chunk(0x40700);
+		csave.Begin_Chunk(0x70000);
 		const int marker = 123;
 		csave.Write(&marker, sizeof(marker));
 		csave.End_Chunk();
@@ -87,6 +103,11 @@ static void CheckSelection(const char *name, const char *path, const std::string
 	std::string bad = whole;
 	memset(&bad[data + 12], 0xff, 4);
 	Put(path, bad); CHECK(!SaveGameManager::Is_Intact(name));
+	// Only an ID changes. Chunk bounds still fit, but a required owner is missing.
+	for (unsigned id : {0x77777U, 0x70000U}) {
+		bad = whole; memcpy(&bad[data + 8], &id, 4);
+		Put(path, bad); CHECK(!SaveGameManager::Is_Intact(name));
+	}
 	// Preserve the outer length while leaving a partial second child header.
 	bad = whole;
 	unsigned short_child = unsigned(whole.size() - data - 16 - 3);
@@ -176,11 +197,16 @@ class SealedSaveTests(unittest.TestCase):
                                                               'widestring.cpp', 'chunkio.cpp', 'realcrc.cpp')]
             subprocess.run(['g++', '-std=c++17', '-O1', '-fsanitize=address,undefined', '-g', '-D_UNIX=1',
                             '-DRENEGADE_VITA_PORT=1', '-DNDEBUG=1', '-fno-strict-aliasing', '-fshort-wchar', '-w',
+                            '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',
                             '-include', str(ROOT / 'port/compatibility/include/msvc_compat.h'),
                             '-I' + str(ROOT / 'port/compatibility/include'), '-I' + str(ROOT / 'port/filesystem'),
                             '-I' + str(STAGE / 'wwlib'), '-I' + str(STAGE / 'wwmath'), '-I' + str(STAGE / 'wwdebug'),
+                            '-I' + str(STAGE / 'wwsaveload'),
                             str(work / 'test.cpp'), str(ROOT / 'port/filesystem/renegade_file_factory.cpp'),
                             str(ROOT / 'port/filesystem/renegade_paths.cpp'), *wwlib,
+                            *[str(STAGE / 'wwsaveload' / n) for n in
+                              ('saveload.cpp', 'saveloadsubsystem.cpp', 'pointerremap.cpp', 'persistfactory.cpp')],
+                            str(STAGE / 'wwlib/slnode.cpp'), str(STAGE / 'wwlib/systimer.cpp'),
                             '-o', str(work / 'test')], check=True)
             samples = [str(Path(f).resolve(strict=True)) for f in
                        os.getenv('RENEGADE_TEST_SAVE_SAMPLES', '').split(os.pathsep) if f]

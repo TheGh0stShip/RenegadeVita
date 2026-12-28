@@ -1,0 +1,54 @@
+--- a/combat/savegame.cpp
++++ b/combat/savegame.cpp
+@@ -277,10 +277,5 @@ static bool Read_Player_Save_Envelope(ChunkLoadClass &cload,
+ 					// and chunks internally, so never walk their payloads here.
+ 					if (check != NULL) {
+-						bool has_payload = false;
+-						while (cload.Open_Chunk()) {
+-							if (cload.Cur_Chunk_Length() != 0U) has_payload = true;
+-							if (!cload.Close_Chunk()) break;
+-						}
+-						if (!has_payload || cload.Has_Error()) loaded = false;
++						loaded = SaveLoadSystemClass::Check_Player_Save_Subsystems(cload) && loaded;
+ 					}
+ 				}
+
+
+--- a/wwsaveload/saveload.cpp
++++ b/wwsaveload/saveload.cpp
+@@ -74,4 +74,25 @@ bool SaveLoadSystemClass::Save (ChunkSaveClass &csave,SaveLoadSubSystemClass & s
+ }
+ 
++bool SaveLoadSystemClass::Check_Player_Save_Subsystems (ChunkLoadClass &cload)
++{
++	// Selection must not invoke loaders, remapping or shared load-state flags.
++	DynamicVectorClass<SaveLoadSubSystemClass *> seen;
++	bool ok = true;
++	bool has_payload = false;
++	while (cload.Open_Chunk()) {
++		const uint32 length = cload.Cur_Chunk_Length();
++		if (length != 0U) has_payload = true;
++		SaveLoadSubSystemClass *sys = Find_Sub_System(cload.Cur_Chunk_ID());
++		if (sys != NULL && sys->Required_For_Player_Save()) {
++			if (seen.ID(sys) >= 0 || !seen.Add(sys)) ok = false;
++		}
++		if (!cload.Close_Chunk()) break;
++	}
++	for (SaveLoadSubSystemClass *sys = SubSystemListHead; sys != NULL; sys = sys->NextSubSystem) {
++		if (sys->Required_For_Player_Save() && seen.ID(sys) < 0) ok = false;
++	}
++	return ok && has_payload && !cload.Has_Error();
++}
++
+ bool SaveLoadSystemClass::Load (ChunkLoadClass &cload,bool auto_post_load,
+ 	bool require_player_save_subsystems)
+
+
+--- a/wwsaveload/saveload.h
++++ b/wwsaveload/saveload.h
+@@ -150,4 +150,5 @@ public:
+ 	static bool		Load (ChunkLoadClass &cload,bool auto_post_load = true,
+ 		bool require_player_save_subsystems = false);
++	static bool		Check_Player_Save_Subsystems (ChunkLoadClass &cload);
+ 	static bool		Post_Load_Processing (void(*network_callback)(void));
+ 	static void		Discard_Post_Load_Callbacks (void);

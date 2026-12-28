@@ -195,6 +195,7 @@ private:
 	float Step = 0.033f;
 	float Now = 0, Goal_Start = 0, Last_Status = -100;
 	bool Goal_Open = false;
+	bool Escort_Unavailable_Logged = false;
 	float Next_Use_Report = 0, Arrived = 0;
 	bool Climbed = false;
 	int Kept_Alive = 0;		// vehicle that cannot be destroyed while aided
@@ -2072,6 +2073,13 @@ bool Pilot::Work(const Goal &goal)
 		return false;
 	}
 	if (is("take") && !object && Goal_Object) return true;
+	if (is("escort") && (!object || object->Is_Delete_Pending() ||
+		(object->As_DamageableGameObj() &&
+		 object->As_DamageableGameObj()->Get_Defense_Object()->Get_Health() <= 0))) {
+		if (!Escort_Unavailable_Logged) Log("escort_target_unavailable target=%s", goal.target);
+		Escort_Unavailable_Logged = true;
+		return false; // The original mission script owns casualty/failure handling.
+	}
 	if (!object) {
 		if (Now - Goal_Start < 1) return false;
 		Log("goal_target_absent target=%s", goal.target);
@@ -2657,6 +2665,7 @@ void Pilot::Think()
 			const Goal &goal = Goals[Current];
 			if (!Goal_Open) {
 				Goal_Open = true;
+				Escort_Unavailable_Logged = false;
 				Goal_Object = Victim_ID = Goal_Stuck = Rides = Car_Tries = 0;
 				Arrived = Now;
 				Sidestep_Until = 0;

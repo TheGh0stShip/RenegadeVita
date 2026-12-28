@@ -1,9 +1,28 @@
 {
+  "dev438_20261227": {
+    "candidate": "A3.5-dev438",
+    "development_checkpoint": false,
+    "public_release": false,
+    "physical_acceptance": false,
+    "arm_steps_completed": 711,
+    "manifest_checks": 18,
+    "retained_integrated_host_log": "A3.5-dev318",
+    "vita3k": "INSTALLED_NOT_LAUNCHED",
+    "fresh_process_campaign_reloads": 12,
+    "host_binary_sha256": "c5e0b7c2c5138651b5a24c2cd2727701e22cb488f3c66f1d03436fb873c755f8",
+    "pstv": "PASS normal M01 autosave reload, 366 gameplay frames, EVA exit and Quit. Both saves unchanged. Valid-save test only, visual/audio acceptance open.",
+    "sha256": {
+      "vpk": "579f37fc10e002811867709ca3cd66ee82de2f6b680fae8c87cb615a2bd6c406",
+      "elf": "72cd558054e0f1b9dd94a51cfea8540d72b0fdf5ad419ea3a56251170f3cd757",
+      "eboot.bin": "d54a501df780d7b3d72a0ca22e4221f29509ff5b3400ddfdfbe97f1a79320e17"
+    }
+  },
   "dev437_20261227": {
     "candidate": "A3.5-dev437",
     "development_checkpoint": false,
     "public_release": false,
     "physical_acceptance": false,
+    "pstv": "PASS M01 autosave reload, 358 gameplay frames, EVA exit and Quit. Both saves unchanged. Visual/audio acceptance open.",
     "focused_sanitizer_checks": 20,
     "arm_steps_completed": 711,
     "vita3k": "INSTALLED_NOT_LAUNCHED",
@@ -4314,6 +4333,26 @@
     "vdb_read_only": "Paired PS Vita VDB1.1, broker ABI 1.6, RNEGA3101 stopped",
     "content_gates": "6/10",
     "play_tests": "HELD"
+  },
+  "subtitle_restoration_20261104": {
+    "state": "HISTORICAL_OBJECT_PASS_SUPERSEDED_BY_RECOVERED_DEV247",
+    "build_directory": "build/subtitle-restoration/native-configure",
+    "historical_session": 62977,
+    "target": "RenegadeVitaA31",
+    "configured_target_inputs": 685,
+    "configured_original_units": 635,
+    "unmapped_staged_inputs": 0,
+    "focused_native_objects_compiled": 6,
+    "focused_object_receipt": "build/subtitle-restoration/configured-object-receipt.json",
+    "full_build_input_capture": "build/subtitle-restoration/full-build-inputs.json",
+    "sanitizers": "Parser and manager/adapter fixtures PASS; recording renderer only, no playback",
+    "full_link": "Original log incomplete. Separate dev247 ELF verified",
+    "self_vpk_install_launch": "NOT_PERFORMED",
+    "play_tests": "HELD",
+    "research_minimum_qualified_rounds": 100,
+    "historical_documented_rounds": 39,
+    "historical_grooming_audit": "OPEN",
+    "content_inventory_complete": false
   },
   "retail_mix_mount_correction_20261104": {
     "state": "FOCUSED_NONPLAY_AND_ARM_OBJECT_PASS_NOT_LINKED_OR_PACKAGED",

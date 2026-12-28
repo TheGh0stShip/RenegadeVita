@@ -1,5 +1,23 @@
 # Live engineering progress
 
+## Dev438 selection and escort recovery · December 27, 2026
+
+The required-subsystem preflight uses the original registry and local
+tracking. Twenty save and rejected-load tests passed, including sanitizer
+probes, as did 17 pilot route checks. Copies of 16 real saves were accepted while
+malformed, missing-owner and duplicate-owner fixtures were rejected.
+The autosave probe now verifies 1,636 retail factories plus the named
+tutorial extension and passed all 2,353 fields.
+
+PSTV passed the dev437 M01 reload, 358 gameplay frames, EVA exit and
+Quit. Saves and executable hashes matched. Dev438 passed 711 ARM steps,
+18 manifest checks and Vita3K installation without launch.
+The corrected host binary passed all 12 fresh-process reloads and their
+hash checks. Eighteen additional save and registry regression tests passed.
+The final focused run passed 37 tests, including the 16 real save copies.
+PSTV restored M01 on dev438, ran 366 frames and exited cleanly. Both
+saves and the executable matched. This hardware check used a valid save.
+
 ## Archived work integration and assisted campaign · December 27, 2026
 
 The [review](campaign/CLAUDE_INTEGRATION_REVIEW.md) inventories 226 submitted

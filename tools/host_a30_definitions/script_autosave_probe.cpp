@@ -214,7 +214,8 @@ int Run_Script_Autosave_Probe()
 	api.Commands = Get_Script_Commands();
 	Require(Set_Script_Commands(&api), "provider", "command ABI");
 	const int count = Get_Script_Count();
-	Require(count == 1636, "provider", "factory count");
+	const int retail_factories = 1636;
+	Require(count == retail_factories + 1, "provider", "retail factories plus tutorial extension");
 	std::set<std::string> names;
 	size_t fields = 0;
 	for (int i = 0; i < count; ++i) {
@@ -229,6 +230,7 @@ int Run_Script_Autosave_Probe()
 			std::printf("script_field %s %u %zu\n", name, field.first, field.second.size());
 		fields += saved.size();
 	}
+	Require(names.count("MTU_Lesson_Hints") == 1, "provider", "tutorial extension");
 	std::printf("script_autosave.factories=%d fields=%zu\n", count, fields);
 	std::fflush(stdout);
 	for (const auto &item : cases) CheckEnum(item);

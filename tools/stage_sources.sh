@@ -2790,6 +2790,14 @@ test "$(sha256sum "$rv_stage/combat/activeconversation.cpp" | cut -d' ' -f1)" = 
 	"cdddc22f4a64c428ca2206c67dccb44173b4f3a836ebb8a200120ce15e1d379f"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a45-refused-conversation-end.patch"
+test "$(sha256sum "$rv_stage/wwsaveload/saveload.cpp" | cut -d' ' -f1)" = \
+	"b8e796808424c3b120be5407606dec35fcf99f44beb2fc5a02c27398242110e2"
+test "$(sha256sum "$rv_stage/wwsaveload/saveload.h" | cut -d' ' -f1)" = \
+	"ade9a22bf3c1dda9655ebee9adfc5a0d41e3ee836a75879cb5e1643d3bbd9f82"
+test "$(sha256sum "$rv_stage/combat/savegame.cpp" | cut -d' ' -f1)" = \
+	"44ecc8dc517271bab599fd9bb5434e9f5bffe836b9ac52eac55f611a595e0aec"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/campaign-a45-save-required-preflight.patch"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

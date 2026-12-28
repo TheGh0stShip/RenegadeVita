@@ -70,7 +70,7 @@ the player turns the tank towards tanks, launchers and fixed guns.
 | `jump X Y Z` | as `at` (within 1 m by default); the player turns to the point, runs and jumps, for the top of a crate |
 | `use T` | the action key was pressed on the object |
 | `with T` | the companion is within `value` metres (8); after 10 s the player walks back for them |
-| `escort T` | the zone with ID `value` is gone; until then the player stays beside T and enters the zone once T waits near it |
+| `escort T` | the living companion remains present and the zone with ID `value` is gone; until then the player stays beside T and enters the zone once T waits near it |
 | `ride Z` | the lift has carried the player to height Z |
 | `unaided` / `aided` | at once; switches the help off or on in assisted runs, for scenes that need Havoc hurt or disarmed |
 | `keys-not N M` | not a goal: assisted runs start without keys N and M |

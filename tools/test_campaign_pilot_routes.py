@@ -162,5 +162,68 @@ class RouteTests(unittest.TestCase):
             self.assertTrue(near, (x, y, z))
 
 
+class EscortOutcomeTests(unittest.TestCase):
+    def test_missing_escort_does_not_advance_the_route(self):
+        start = SOURCE.index('if (is("take") && !object && Goal_Object)')
+        stop = SOURCE.index('const Vector3 at = Where(object);', start)
+        fragment = SOURCE[start:stop]
+        program = r'''
+#include <cassert>
+#include <cstring>
+struct Object {
+    bool pending = false;
+    float health = 10;
+    bool Is_Delete_Pending() { return pending; }
+    Object *As_DamageableGameObj() { return this; }
+    Object *Get_Defense_Object() { return this; }
+    float Get_Health() { return health; }
+};
+using ScriptableGameObj = Object;
+static Object *zone;
+struct GameObjManager { static Object *Find_ScriptableGameObj(int) { return zone; } };
+static unsigned logs;
+void Log(const char *, const char *) { ++logs; }
+static bool Escort_Unavailable_Logged;
+bool Work(const char *verb, Object *object, bool Goal_Object = false, float Now = 2) {
+    struct { const char *target = "100644"; float value = 7; } goal;
+    const float Goal_Start = 0;
+    const auto is = [verb](const char *name) { return !strcmp(verb, name); };
+@FRAGMENT@
+        return false;
+    }
+    return false;
+}
+int main() {
+    Object live, dead, pending, marker;
+    dead.health = 0; pending.pending = true;
+    for (Object *target : {static_cast<Object *>(nullptr), &dead, &pending}) {
+        Escort_Unavailable_Logged = false; logs = 0;
+        for (Object *place : {&marker, static_cast<Object *>(nullptr)}) {
+            zone = place;
+            assert(!Work("escort", target));
+            assert(!Work("escort", target));
+        }
+        assert(logs == 1);
+    }
+    zone = nullptr;
+    assert(Work("escort", &live));
+    zone = &marker;
+    assert(!Work("escort", &live));
+    assert(Work("goto", nullptr));
+    assert(!Work("goto", nullptr, false, 0.5f));
+    assert(Work("take", nullptr, true, 0));
+}
+'''
+        program = '#include <initializer_list>\n' + program.replace('@FRAGMENT@', fragment)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'escort.cpp'
+            source.write_text(program)
+            binary = Path(directory) / 'escort'
+            subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra',
+                            '-fsanitize=address,undefined', str(source), '-o', str(binary)],
+                           check=True, capture_output=True)
+            subprocess.run([str(binary)], check=True, capture_output=True)
+
+
 if __name__ == "__main__":
     unittest.main()

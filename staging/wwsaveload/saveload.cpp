@@ -73,6 +73,27 @@ bool SaveLoadSystemClass::Save (ChunkSaveClass &csave,SaveLoadSubSystemClass & s
 	return ok && !csave.Has_Error();
 }
 
+bool SaveLoadSystemClass::Check_Player_Save_Subsystems (ChunkLoadClass &cload)
+{
+	// Selection must not invoke loaders, remapping or shared load-state flags.
+	DynamicVectorClass<SaveLoadSubSystemClass *> seen;
+	bool ok = true;
+	bool has_payload = false;
+	while (cload.Open_Chunk()) {
+		const uint32 length = cload.Cur_Chunk_Length();
+		if (length != 0U) has_payload = true;
+		SaveLoadSubSystemClass *sys = Find_Sub_System(cload.Cur_Chunk_ID());
+		if (sys != NULL && sys->Required_For_Player_Save()) {
+			if (seen.ID(sys) >= 0 || !seen.Add(sys)) ok = false;
+		}
+		if (!cload.Close_Chunk()) break;
+	}
+	for (SaveLoadSubSystemClass *sys = SubSystemListHead; sys != NULL; sys = sys->NextSubSystem) {
+		if (sys->Required_For_Player_Save() && seen.ID(sys) < 0) ok = false;
+	}
+	return ok && has_payload && !cload.Has_Error();
+}
+
 bool SaveLoadSystemClass::Load (ChunkLoadClass &cload,bool auto_post_load,
 	bool require_player_save_subsystems)
 {

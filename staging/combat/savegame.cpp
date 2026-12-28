@@ -276,12 +276,7 @@ static bool Read_Player_Save_Envelope(ChunkLoadClass &cload,
 					// owns the immediate children. Subsystems can mix raw fields
 					// and chunks internally, so never walk their payloads here.
 					if (check != NULL) {
-						bool has_payload = false;
-						while (cload.Open_Chunk()) {
-							if (cload.Cur_Chunk_Length() != 0U) has_payload = true;
-							if (!cload.Close_Chunk()) break;
-						}
-						if (!has_payload || cload.Has_Error()) loaded = false;
+						loaded = SaveLoadSystemClass::Check_Player_Save_Subsystems(cload) && loaded;
 					}
 				}
 				break;

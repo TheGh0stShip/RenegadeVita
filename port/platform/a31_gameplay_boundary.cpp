@@ -913,14 +913,6 @@ void A31_Interactive_Run_Simulation_Frame()
 #endif
 	if (IS_MISSION && Input::Get_State(INPUT_FUNCTION_QUICKSAVE)) {
 		Vita_Append_A22_Runtime_Breadcrumb("save", "original quicksave requested; file and reload success unassessed");
-#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
-		// Sample only on the input edge. Quick_Save owns the actual decision.
-		if (!cGod::Can_Save_Current_State()) {
-			SoldierGameObj *star = CombatManager::Get_The_Star();
-			A30_Vita_Log("A4 quicksave: ineligible player=%d death=%d destroyed=%d\n",
-				star != NULL, star && star->Is_Dead(), star && star->Is_Destroyed());
-		}
-#endif
 		CombatGameModeClass::Quick_Save();
 	}
 	CombatGameModeClass::Process_Quick_Save(false);

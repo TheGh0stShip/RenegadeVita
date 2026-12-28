@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev453](DEV453_RECOVERY.md) rejected saves during death on the host. PSTV saved and reloaded a living player at 45 health. The earlier dev452 session loaded M03 after death. | Verify refusal during death on hardware and test failure dialog 197. |
+| [Dev454](DEV454_DEATH_RECOVERY.md) rejected one M03 quicksave during death on PSTV. A separate host attempt won M02 from the dam and entered M03. | Test failure dialog 197, handheld recovery and normal campaign progress from a fresh profile. |
+| [Dev453](DEV453_RECOVERY.md) rejected saves during death on the host. PSTV saved and reloaded a living player at 45 health. The earlier dev452 session loaded M03 after death. | Repeat the living and dying cases together on the same build. |
 | [Dev452](DEV452_SAVE_VALIDATION.md) preserved pending script events across interrupted saves on 12 host maps. PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 save menu](DEV451_SAVE_MENU.md) guards slow writes and reserves unreadable names. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [Dev450 M02](campaign/M02_READINESS.md) completed the scientist sequence on PSTV from a checkpoint. Two host continuations reached [M03 goal 20](campaign/M03_READINESS.md). | Run the full approach from spawn and verify progression beyond goal 20. |

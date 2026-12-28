@@ -70,12 +70,14 @@ still apply. This change is absent from the dev419 and dev433 downloads.
 
 ## Saving after the player dies
 
-On internal dev453, manual saves and quicksaves are unavailable once
+Starting with internal dev453, manual saves and quicksaves are unavailable once
 the character enters the death animation. The popup can take several
 seconds to appear. Choose **Load Game** for an earlier save or
 **Restart** to begin the mission again. On dev452, the dedicated PSTV
 restored an [M03 save through Load Game](../reports/DEV453_RECOVERY.md)
-from this popup. A mission failure has a separate dialog.
+from this popup. [Dev454 logs](../reports/DEV454_DEATH_RECOVERY.md)
+identify the death dialog as 196 and mission failure as 197. Include
+the build label and dialog ID when reporting a recovery problem.
 
 ## Save in progress or no available save location
 

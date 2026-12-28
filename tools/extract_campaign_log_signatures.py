@@ -60,7 +60,10 @@ SIGNATURES = [
     ("raveshaw_land", "warn", "M08", r"A3\.8 Raveshaw jump: grounded landing fallback", "A3.8 Raveshaw jump: grounded landing fallback", "boss jump-landing fallback fired (max 4/run)"),
     ("elev_timeout", "warn", "M09,M11,all", r"A4 elevator entry timeout v1: obj=(?P<obj>-?\d+) def=(?P<def>\S+) elevator=(?P<elev>\d+) floor=(?P<floor>-?\d+) entry_seconds=(?P<sec>[\d.]+) dist=(?P<dist>[\d.]+) inside=(?P<inside>[01]) action=(?P<action>\S+)", "A4 elevator entry timeout v1:", "AI elevator ENTERING 5 s fallback (inside=1 fired; inside=0 still stuck)"),
     ("anim_forced", "warn", "M09,M11,all", r"A4 animation action forced complete: obj=(?P<obj>-?\d+) def=(?P<def>\S+) anim=(?P<anim>\S+) stalled_seconds=(?P<sec>[\d.]+)", "A4 animation action forced complete: obj=", "5 s animation-stall watchdog"),
-    ("death_popup", "warn", "all", r"A4 death: original popup active dialogs=(?P<dialogs>\d+)", "A4 death: original popup active", "death/failure popup shown"),
+    ("player_death", "warn", "all", r"^A4 player death: v=1 frame=(?P<frame>\d+) player=(?P<player>-?\d+) death=(?P<death>[01]) destroyed=(?P<destroyed>[01]) t_us=(?P<us>\d+)$", "A4 player death: v=1 frame=", "first observed death state before the original popup"),
+    ("quicksave_request", "flow", "all", r"original quicksave requested; file and reload success unassessed", "original quicksave requested", "input requested a quicksave"),
+    ("quicksave_ineligible", "warn", "all", r"^A4 quicksave: ineligible player=(?P<present>[01]) death=(?P<death>[01]) destroyed=(?P<destroyed>[01])$", "A4 quicksave: ineligible player=", "ineligible when sampled, inside the rejection branch from dev454"),
+    ("death_popup", "warn", "all", r"^A4 death: original popup active dialogs=(?P<dialogs>\d+)(?: id=(?P<id>-?\d+))?(?=;|$)", "A4 death: original popup active", "death or mission failure dialog"),
     ("reload", "warn", "all", r"A4 (?P<owner>[\w-]+): original reload begin map=(?P<map>\S+)", "original reload begin map=", "restart/load reload inside the same process"),
     ("replay", "mission", "all", r"A4 replay: original CampaignManager started source=(?P<source>\S+) difficulty=(?P<d>\d)", "A4 replay: original CampaignManager started", "mission replay"),
     ("autosave_cleared", "warn", "all", r"A4 campaign: cleared unconsumed autosave request at session end", "A4 campaign: cleared unconsumed autosave request", "autosave request dropped (pause->quit on frame 1)"),
@@ -83,6 +86,35 @@ RESIDUAL = re.compile(r"\[LIFECYCLE\] SESSION residual index=(\d+) frames=(\d+) 
 PERF = re.compile(r"A3\.5 perf: frames=(\d+) .*?avg_fps=([\d.]+) frame_us min/p50/p95/p99/max=(\d+)/(\d+)/(\d+)/(\d+)/(\d+).*?backend_errors=(\d+)")
 MIB = 1024 * 1024
 GROWTH_WARN = MIB  # SESSION_CHAIN_ACCUMULATION.md: >= 1 MiB per handoff is retained state
+
+
+def new_player_death(previous: bytes, current: bytes) -> dict[str, int] | None:
+    """Read one whole death record newly appended to a single mission log.
+
+    Compare the raw byte ranges before decoding. The earlier read may end
+    inside an unrelated line, even inside a UTF-8 character. A marker that
+    had already started at the previous read cannot establish freshness.
+    The caller still checks elapsed time, session, player and dialog state.
+    """
+    if not previous or not current.startswith(previous) or not current.endswith(b"\n"):
+        return None
+    prefix = b"A4 player death:"
+    start = current.find(prefix)
+    if start < len(previous) or current.count(prefix) != 1 or current[start - 1:start] != b"\n":
+        return None
+    line = current[start:current.index(b"\n", start)].removesuffix(b"\r")
+    if len(line) > 128:
+        return None
+    pattern = next(s[3] for s in COMPILED if s[0] == "player_death")
+    match = pattern.fullmatch(line.decode("ascii", errors="replace"))
+    if not match:
+        return None
+    fields = {key: int(value) for key, value in match.groupdict().items()}
+    if min(fields["frame"], fields["player"], fields["us"]) <= 0:
+        return None
+    if fields["frame"] >= 2**32 or fields["player"] >= 2**31 or fields["us"] >= 2**64:
+        return None
+    return fields if fields["death"] or fields["destroyed"] else None
 
 
 def read_log(path: Path):
@@ -171,6 +203,9 @@ def analyse(lines):
         for _n, m, _t in hits.get("anim_forced", []):
             if m.group("obj") in ("2000010",):
                 entry["flags"].append("animation watchdog fired on Mobius (2000010)")
+        for number, popup, _text in hits.get("death_popup", []):
+            kind = {"196": "player death", "197": "mission failure"}.get(popup["id"], "unidentified")
+            entry["verdicts"].append(f"{kind} popup (line {number})")
         perf = [PERF.search(t) for _n, t in seg["lines"]]
         perf = [p for p in perf if p]
         if perf:
@@ -183,7 +218,7 @@ def analyse(lines):
                 entry["flags"].append(f"backend_errors reached {errors}")
         if report["truncated_at_line"] and seg["start"] > report["truncated_at_line"]:
             entry["flags"].append("session starts after the log cap: only priority lines are available")
-        for sid in ("trunc", "fatal", "controlled_fail", "handoff_fail", "rank_fail", "save_fail", "unsupported", "star_killed", "death_popup", "reload", "pct_watchdog", "gate_fallback", "raveshaw_land", "mendoza_wp", "m08_fallback_missing", "autosave_cleared"):
+        for sid in ("trunc", "fatal", "controlled_fail", "handoff_fail", "rank_fail", "save_fail", "unsupported", "star_killed", "player_death", "quicksave_ineligible", "death_popup", "reload", "pct_watchdog", "gate_fallback", "raveshaw_land", "mendoza_wp", "m08_fallback_missing", "autosave_cleared"):
             if sid in hits:
                 entry["flags"].append(f"{sid} x{len(hits[sid])} (first line {hits[sid][0][0]})")
         for number, text in seg["lines"]:

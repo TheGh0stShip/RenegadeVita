@@ -1,0 +1,22 @@
+--- a/commando/combatgmode.cpp
++++ b/commando/combatgmode.cpp
+@@ -127,2 +127,3 @@
+ #include "a31_vita_runtime.h"
++#include "a30_vita_runtime.h"
+ #endif
+@@ -1818,6 +1819,11 @@
+ {
+-	if (!cGod::Can_Save_Current_State()) {
+-		Debug_Say(( "Quicksave rejected outside the running single-player state\n" ));
+-		return;
+-	}
++	if (!cGod::Can_Save_Current_State()) {
++#if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++		SoldierGameObj *star = COMBAT_STAR;
++		A30_Vita_Log("A4 quicksave: ineligible player=%d death=%d destroyed=%d\n",
++			star != NULL, star && star->Is_Dead(), star && star->Is_Destroyed());
++#endif
++		Debug_Say(( "Quicksave rejected outside the running single-player state\n" ));
++		return;
++	}
+ #if defined(RENEGADE_VITA_PORT)

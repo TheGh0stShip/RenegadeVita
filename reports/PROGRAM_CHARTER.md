@@ -17,11 +17,11 @@ the full-port roadmap. Demo-only launch restrictions and completion credits
 belong to a separate build profile, not permanent restrictions on the engine.
 The existing representative-campaign milestones are intermediate deliveries,
 not a declaration that the full port is finished. The target remains 60 FPS+.
-Final physical acceptance requires both PS Vita and PSTV; physical testing is
-authorized on PS Vita by the user's 2026-09-14 full-demo test request.
-PSTV testing remains on hold. Earlier emulator evidence does not establish
-physical correctness, and emulator incompatibilities alone do not justify
-changes to the native port.
+Final physical acceptance requires both PS Vita and PSTV. The December 20
+owner authorization covers autonomous, title-scoped testing on the dedicated
+PSTV with verified backups and restoration. The handheld has separate
+authorization limits. Emulator results alone cannot establish physical
+correctness or justify changes to the native port.
 
 Evidence precedence is: immutable physical evidence with matching artifacts;
 current source/build/test evidence; reconciled state/status reports; then

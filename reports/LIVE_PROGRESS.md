@@ -1,5 +1,20 @@
 # Live engineering progress
 
+## Dev454 recovery · December 28, 2026
+
+[The PSTV run](DEV454_DEATH_RECOVERY.md) captured a single quicksave
+request after death at frame 156. The original game rejected it before
+opening dialog 196 at frame 314. The player returned to the menu and
+quit cleanly. Both original saves and all three settings files matched.
+
+A fresh host profile completed M02 objective 203 but died before
+400192. An older save led to an M02 win with rank 3 and entry into
+M03, where goal 15 timed out. No route or assistance change was kept.
+The 319 focused checks, 1,439 final pure cases, 711 ARM steps, 18
+checksums and Vita3K installation passed. The build reused the dev318
+integrated host log. Next compare the two paths before 405117 and
+test mission failure separately from death.
+
 ## Dev453 campaign recovery · December 28, 2026
 
 The [new checkpoint tests](DEV453_RECOVERY.md) retain the original

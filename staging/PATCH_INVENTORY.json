@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "2b369c0d263aaa5dac94150114eb55b52ad6869bcc480d6b04e0b49f4dfd5e70",
-  "patch_count": 830,
+  "stage_script_sha256": "1303f357038222b31fb37737e6992c0db66e8e9d0665c3c018a7865c1f7859a8",
+  "patch_count": 831,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4145,6 +4145,11 @@
       "sha256": "2b22c80c9c51efec9f52f66356af3a29dbfa5adbbf8850fa535948f2c8cc75cf"
     },
     {
+      "path": "port/patches/commando-a45-quicksave-refusal.patch",
+      "stage_directory": "",
+      "sha256": "85c656bd07a6c61e5737bd7aac9eb7a3d863d202a871757f8368a362515187f9"
+    },
+    {
       "path": "port/patches/combat-a47-ladder-zone-size.patch",
       "stage_directory": "",
       "sha256": "d0b531d69cbb5057164d655b0662fc2acc29bfeb7b7aa043935cfc51454f4829"
@@ -4155,5 +4160,5 @@
       "sha256": "53b65f8cea0bfcfd7bc1efbf915eabf0f93b8ea5807f896c8cb429d44b72905c"
     }
   ],
-  "registry_sha256": "1250cfa19f057e0bc70adc91ab1c888fdab0993d77b6f95a022af39135556117"
+  "registry_sha256": "ddeb742bbfe3998a7812a607a168caa413b4832ba97198b04e8769b1c5014e3e"
 }

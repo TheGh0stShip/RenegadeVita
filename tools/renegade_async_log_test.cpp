@@ -315,6 +315,8 @@ void Test_Player_Reload_Records_After_Cap()
 		"A4 level preparation: begin owner=initial-load archive=M08.mix campaign=1\n",
 		"[LIFECYCLE] MEMORY point=level-start mission=M08.mix frame=0\n",
 		"A4 level preparation: complete owner=initial-load archive=M08.mix elapsed_us=123\n",
+		"A4 player death: v=1 frame=600 player=17 death=1 destroyed=0 t_us=98642\n",
+		"A4 death: original popup active dialogs=1 id=196; entering WWUI pump\n",
 		"A4 pause: original death dialog entered; Combat suspended=1; retained WWUI owner\n",
 		"A4 pause: original death dialog left; resumed=1 exit=0\n",
 		"A4 campaign-restart: original reload begin map=M08.mix frame=1000\n",
@@ -452,6 +454,14 @@ void Test_Frame_Hold_Keeps_Play_Off_The_Card()
 	}
 	s = ring.Snapshot();
 	assert(s.synced == expected.size() && s.writes == loaded.writes + 1U);
+	// A first death notice must reach the card before the later popup,
+	// even if ordinary play has a long hold and no explicit sync follows.
+	log("A4 player death: v=1 frame=600 player=17 death=1 destroyed=0 t_us=98642\n");
+	for (int i = 0; i < 100 && ring.Snapshot().synced != expected.size(); ++i) {
+		ring.Frame_Tick();
+		Sleep_Ms(10);
+	}
+	assert(ring.Snapshot().synced == expected.size());
 	// Standby asks for a write while frames still arrive.
 	log("before standby\n");
 	assert(ring.Request_Sync());

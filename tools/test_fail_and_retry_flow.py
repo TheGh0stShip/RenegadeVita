@@ -33,6 +33,61 @@ def function_body(source: str, signature: str) -> str:
     raise AssertionError("unterminated function: " + signature)
 
 
+class RecoveryLogTests(unittest.TestCase):
+    def test_byte_ranges_may_split_an_ordinary_line_before_death(self):
+        from tools.extract_campaign_log_signatures import new_player_death
+        live = "control=1\nname=André\n".encode()
+        marker = b"A4 player death: v=1 frame=537 player=17 death=1 destroyed=0 t_us=70389174\r\n"
+        complete = live + marker + b"another line\n"
+        for end in range(1, len(live) + 1):
+            with self.subTest(end=end):
+                self.assertEqual(new_player_death(live[:end], complete), {
+                    "frame": 537, "player": 17, "death": 1, "destroyed": 0, "us": 70389174,
+                })
+        for end in range(len(live) + 1, len(complete) + 1):
+            with self.subTest(stale=end):
+                self.assertIsNone(new_player_death(complete[:end], complete))
+        for previous, current in [
+            (b"", complete), (b"other session\n", complete), (complete, live),
+            (live, complete[:-1]), (live, live + marker[:-1]), (live, complete + marker),
+            (live, live + b"prefix " + marker), (live, live + marker.replace(b"v=1", b"v=2")),
+            (live, live + marker.replace(b"death=1", b"death=0")),
+            (live, live + marker.replace(b"frame=537", b"frame=0")),
+            (live, live + marker.replace(b"t_us=70389174", b"t_us=0")),
+            (live, live + marker.replace(b"player=17", b"player=-1")),
+            (live, live + marker.replace(b"frame=537", b"frame=4294967296")),
+            (live, live + marker.replace(b"player=17", b"player=2147483648")),
+            (live, live + marker.replace(b"t_us=70389174", b"t_us=" + b"9" * 5000)),
+        ]:
+            with self.subTest(current=current):
+                self.assertIsNone(new_player_death(previous, current))
+        destroyed = marker.replace(b"death=1 destroyed=0", b"death=0 destroyed=1")
+        self.assertEqual(new_player_death(live, live + destroyed)["destroyed"], 1)
+
+    def test_save_state_and_popup_are_attributed_to_each_load(self):
+        from tools import extract_campaign_log_signatures as logs
+        load = r"A4 campaign: original selection source=save\savegame02.sav archive=M03.mix save=1 mix_valid=1"
+        popup = "A4 death: original popup active dialogs=1"
+        events = [
+            load,
+            "A4 player death: v=1 frame=599 player=17 death=1 destroyed=0 t_us=5100000000",
+            "[A3.5-dev454 save 17] original quicksave requested; file and reload success unassessed",
+            "A4 quicksave: ineligible player=1 death=1 destroyed=0",
+            popup + " id=196; entering WWUI pump",
+            load, popup + " id=197; entering WWUI pump",
+            load, popup + "; entering WWUI pump",
+            load, popup + " id=-1; entering WWUI pump",
+        ]
+        sessions = logs.analyse(events)["segments"]
+        self.assertEqual(len(sessions), 4)
+        names = ("player_death", "quicksave_request", "quicksave_ineligible", "death_popup")
+        self.assertEqual([sessions[0]["hits"][key]["first_line"] for key in names], [2, 3, 4, 5])
+        for later in sessions[1:]:
+            self.assertFalse(set(names[:3]).intersection(later["hits"]))
+        for section, label in zip(sessions, ["player death", "mission failure", "unidentified", "unidentified"]):
+            self.assertTrue(any(item.startswith(label + " popup ") for item in section["verdicts"]))
+
+
 class TimeScaleDoesNotLeakIntoRestartTests(unittest.TestCase):
     def test_original_boss_sequence_is_the_only_slow_motion_owner(self) -> None:
         # Premise: the original sets a process-global TimeScale that neither

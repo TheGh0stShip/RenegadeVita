@@ -1,4 +1,251 @@
 {
+  "dev454_20261228": {
+    "candidate": "A3.5-dev454",
+    "status": "Internal alpha. Public downloads unchanged.",
+    "claude_review": {
+      "archive_manifest_sha256": "2149b6b1cc4322f6856356bc166af8f7aa20d110dc835896eee72ad5f51d5440",
+      "import_matches": 890,
+      "import_code_build_and_tool_matches": 648,
+      "base_commit": "73e8aedb4c204d9e52326972baf2378d6d7d345f",
+      "base_present": 891,
+      "base_matches": 818,
+      "base_code_build_and_tool_matches": 593,
+      "base_route_matches": 9,
+      "default_routes_changed": 0,
+      "numbered_submissions": 213,
+      "patch_files": 226,
+      "board_records": 1504,
+      "current_matches": 818,
+      "current_code_build_and_tool_matches": 593,
+      "current_route_matches": 9,
+      "returned_to_archive_bytes": "port/platform/a31_gameplay_boundary.cpp",
+      "additional_difference": "tools/extract_campaign_log_signatures.py"
+    },
+    "package": {
+      "candidate": "A3.5-dev454",
+      "vpk_sha256": "b915d81a4e6ee4309fe0eea4a7880d1ce676a8e22d46296f87539839fc3b3012",
+      "elf_sha256": "485dfadde74ba62bee253f20263f2f784dd5a808cd4193b0c8d84a0683beb447",
+      "self_sha256": "f0bca3e7df562c6be467a5ebc6edf3b223cedfd11cb01891b9a839690cf99ca9",
+      "host_sha256": "b411b65965f9c3239dbecb325fa07662c6f6fa6e0c77158e16b84e4fd53ef4b8",
+      "prior_host_sha256": "055539516ff45a6d11a033565d17e15669d07f3423b7cc67da71403fdcb545bf",
+      "vita3k": "Installed and matched. No launch.",
+      "development_checkpoints": false,
+      "demo": false,
+      "retail_assets": false,
+      "entries": 7,
+      "manifest_passed": 18,
+      "arm_steps": 711,
+      "patches": 831,
+      "ordered_patch_digest": "ddeb742bbfe3998a7812a607a168caa413b4832ba97198b04e8769b1c5014e3e",
+      "factories": 1637,
+      "owner_initializers": 38,
+      "integrated_host_log_reused": "dev318",
+      "current_test_groups": [
+        584,
+        5,
+        32,
+        1,
+        1
+      ],
+      "initial_observer_cases": 29,
+      "sanitizers_and_retry": 42,
+      "log_reader_cases": 22,
+      "focused": 319,
+      "pure_modules": 191,
+      "pure_cases_before_byte_reader": 1438,
+      "pure_cases": 1439,
+      "retry_tests_after_byte_reader": 16,
+      "post_package": "Host-only log reader and tests, plus documentation.",
+      "prior_line_positions": 368,
+      "marker_splits_each_direction": 82
+    },
+    "host_pilot": {
+      "assisted": false,
+      "default_routes_changed": 0,
+      "older_host": {
+        "source": "Dev453 host. Private copy of the route suppressed optional pickups after 405117.",
+        "continuations": 9,
+        "reached_400192": 0,
+        "pre_key_control": "27 goals on the older dam save",
+        "control_16": "Died at goal 9",
+        "control_33": "Blocked at goal 5",
+        "control_50": {
+          "objective_203_s": 114.95,
+          "marker_400192_s": 191.06,
+          "marker_400193_s": 494.1,
+          "cold_frames": 1100,
+          "save_sha256": "c8c21cd3d9e5f7610a5ff0ccbf96b05baffc6c2edaa1c9e87f9a008ca5217e51"
+        }
+      },
+      "dev454": {
+        "source": "Repeated rounded 120-frame median samples from M02 on PSTV. Synthetic host steps, no hardware performance claim.",
+        "cadences_ms": {
+          "approach": [
+            35,
+            33,
+            37,
+            36
+          ],
+          "action": [
+            37,
+            35,
+            34,
+            35,
+            33,
+            32,
+            32
+          ],
+          "pending": [
+            38,
+            39
+          ],
+          "completed": [
+            21,
+            21,
+            21
+          ]
+        },
+        "dev453_key6_sha256": [
+          "00d748db9ee3ae3c9b096533cd9aae8569c30c3f6958ea542d023e91f279255c",
+          "cae78c7cfb9ce0417edaf67bfd4302b8150b2efaeedca1bdf144dcf85724fb77",
+          "616b340787ff959802239726e0852fdcae6171f052eb7af95ec65a040b86bf46"
+        ],
+        "from_key6": {
+          "runs": 12,
+          "reached_400192": 0,
+          "deaths_at_goal_3_of_21": 12
+        },
+        "from_fresh_profile_dam": {
+          "save_sha256": "8f3846196956daf214dc531b430e9c836b952d90360105a7dffe3585177851a0",
+          "prior_ranks": [
+            4,
+            2
+          ],
+          "blocked_at_goal_5": 3,
+          "pending_pattern_203_s": 79.46,
+          "pending_pattern_death_goal": 9
+        },
+        "fresh_M13": {
+          "m13_rank": 4,
+          "m01_restarts_until_success": {
+            "approach": 3,
+            "action": null,
+            "pending": null,
+            "completed": null
+          },
+          "m01_rank_approach": 2,
+          "m02_death_goals_approach": [
+            14,
+            14,
+            5,
+            28,
+            17
+          ],
+          "fourth_attempt": {
+            "objective_203_s": 5590.47,
+            "goal_25_key6_s": 5598.26,
+            "marker_405117_s": 5649.23,
+            "marker_400270_observed": false
+          },
+          "approach_repeat_to_capture_key6": "Stopped in M01 after five attempts. No M02 save.",
+          "full_route_log_sha256": "ee8928cab77bedee3c9d6ede351125dd2593138bf67ddd45e501eda2917b6d5a"
+        },
+        "older_dam_to_M03": {
+          "source_sha256": "0f333c9d70972a651e8b85deeca90b3ba15220e4879d0606d56021924bdb8773",
+          "step_ms": 50,
+          "rank_m02": 3,
+          "win_s": 600.78,
+          "health": 24,
+          "deaths": 0,
+          "m03_goals": 45,
+          "objective_1002": "pending",
+          "blocked_at_goal": 15,
+          "timeouts": 5,
+          "log_sha256": "67a5876fa51bde19bbef8ca9661d087e9b005d2aad1f1c7713be0898769e5b4e"
+        }
+      }
+    },
+    "pstv": {
+      "first": {
+        "platform": "PSTV",
+        "receipt_sha256": "1e86c5aaac0989ac7dcf2244c0c9f01b6a3e3fdd12d9920302912a57cf248228",
+        "session_sha256": "f34ec474d083557d68115450a67a14a56b97e35ae5fac13db2040076b1a7c942",
+        "native_M03_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+        "player": 1500000282,
+        "frame_zero": {
+          "health": 100,
+          "control": true,
+          "objectives": 3
+        },
+        "death_frame": 537,
+        "observed_us": 70389174,
+        "star_killed_frame": 712,
+        "active_dialog": 196,
+        "action": "Skipped quicksave because a clean preceding poll was unavailable. Circle returned to menu 128.",
+        "quicksave_requested": false,
+        "rejection_verified": false,
+        "save_writes": 0,
+        "clean_exit": true,
+        "original_saves_verified": 2,
+        "original_configs_verified": 3,
+        "executable_verified": true,
+        "idle": true
+      },
+      "follow_up": {
+        "platform": "PSTV",
+        "receipt_sha256": "e09fb4885a683d087a6797c6314c965890eaa91eef91deeb0a0d6bbbd83eac4f",
+        "session_sha256": "be6a699db60d0df10424314883bae801975ff754e576eaebde518f1333e4587c",
+        "native_M03_sha256": "ed795ac113022bff873077a0860b1aacd1461c29ceb354e4269484a29c2cbab6",
+        "player": 1500000282,
+        "frame_zero": {
+          "health": 100,
+          "control": true,
+          "objectives": 3
+        },
+        "death_frame": 156,
+        "observed_us": 61342668,
+        "star_killed_frame": 314,
+        "active_dialog": 196,
+        "action": "One 125 ms Select + Square input after the death notice, released. Circle returned to menu 128. Quit.",
+        "quicksave_requested": true,
+        "rejection_verified": true,
+        "save_writes": 0,
+        "clean_exit": true,
+        "original_saves_verified": 2,
+        "original_configs_verified": 3,
+        "executable_verified": true,
+        "idle": true,
+        "full_log_sha256": "fe0cd8cecd551c6ec20fb7caf062774c84a3bd842207576dba6410ca71c85004",
+        "sample_times_sha256": "4287cd59c85600f48d5d943a84d549e1000e057ac6d7425157e5d1be6a73aefb",
+        "samples_verified": 30,
+        "range": [
+          237499,
+          238653
+        ],
+        "rotation_unchanged": true,
+        "session_lines": {
+          "player_death": 1548,
+          "quicksave_request": 1554,
+          "quicksave_refusal": 1555,
+          "star_killed": 1602,
+          "popup": 1604,
+          "teardown": 1680,
+          "clean_end": 1934
+        }
+      }
+    },
+    "archive": {
+      "previous": "dev453",
+      "candidate_tar_sha256": "32f75247086f1123d4daa3f78957fe5671e36be98ccfc9f20e772fd39b24bba5",
+      "previous_build_retained_on_archive_drive": true
+    },
+    "open": [
+      "Unassisted campaign from a fresh profile on a single player build",
+      "M02 progression before 400192 and M03 goal 15",
+      "Mission failure 197, manual save during death and handheld recovery",
+      "Full retail content, visuals, sound, lifecycle and stability"
+    ]
+  },
   "dev453_20261228": {
     "candidate": "A3.5-dev453",
     "status": "Internal alpha. Public downloads unchanged.",

@@ -1,5 +1,24 @@
 # M02 readiness
 
+## Dev454 comparison after key 6 · December 28, 2026
+
+One [fresh campaign](../DEV454_DEATH_RECOVERY.md) reached goal 28
+of 46. On its fourth M02 attempt, the game completed 203 and the
+pilot recorded key 6. The player reached 405117 and died before
+400192. The log reported 400270 absent, leaving that trigger open.
+
+On the earlier host, suppressing optional pickups left all nine
+post-key continuations short of 400192. All 12 uneven dev454
+continuations from the same three files also died before arrival.
+The default pilot route is unchanged.
+
+A different save from before the key led to an M02 victory at
+50 ms on dev454. From that older checkpoint the pilot reached
+400192 in 191.06 s, reached 400193 in 494.10 s and won at 600.78 s.
+Rank 3, inventory and control carried into M03 in the same process.
+Compare world and player state before 405117 across the two origins.
+The win is specific to that checkpoint.
+
 ## Dev453 dam and key 6 · December 28, 2026
 
 A [fresh 50 ms run from M13](../DEV453_RECOVERY.md) reached M02

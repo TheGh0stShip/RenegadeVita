@@ -1,5 +1,14 @@
 # M01 readiness
 
+## Dev454 fresh profiles · December 28, 2026
+
+All four [uneven host runs](../DEV454_DEATH_RECOVERY.md) earned
+M13 rank 4. The 35, 33, 37, 36 ms pattern finished M01 after
+three retries, earned rank 2 and passed the handoff checks.
+That run reached M02 goal 28. Three other patterns and a repeat
+of the first one each stopped after five M01 attempts. The same
+input schedule does not guarantee the same result.
+
 ## Dev453 terminal checkpoint · December 28, 2026
 
 Three fresh M13 profiles [saved after M01 goal 2](../DEV453_RECOVERY.md)

@@ -4,6 +4,9 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- Verified [quicksave refusal during death](reports/DEV454_DEATH_RECOVERY.md) on PSTV. The log now identifies the original save decision and distinguishes death from mission failure.
+- Checked Claude’s campaign pilot against fresh profiles and older saves. One host run finished M02 from the dam and entered M03 with rank 3. A fresh campaign still stops earlier.
+
 - Protected saves during the death animation. On PSTV, verified [Load Game after death and a separate quicksave reload](reports/DEV453_RECOVERY.md).
 - Added [campaign checkpoint tests](tools/campaign_pilot/README.md#save-after-a-campaign-handoff) that retain earlier ranks. Following a symlink to a route no longer changes which later maps the pilot uses.
 

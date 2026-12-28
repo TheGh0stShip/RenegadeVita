@@ -12,6 +12,80 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MissionCompletionContractTests(unittest.TestCase):
+    def test_early_death_notice_is_once_per_world_and_does_not_end_play(self) -> None:
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text()
+        start = runtime.index("void Observe_Campaign_Player_Death(")
+        observer = runtime[start:runtime.index("\n}", start) + 2]
+        # Compile the actual Vita observer with an instrumented player and writer.
+        harness = textwrap.dedent(r"""
+            #include <cassert>
+            #include <cstdint>
+            #include <cstdio>
+            #include <string>
+            struct SoldierGameObj {
+                int state;
+                bool Is_Dead() const { return state == 1; }
+                bool Is_Destroyed() const { return state == 2; }
+                int Get_ID() const { return 17; }
+            };
+            static SoldierGameObj *star;
+            namespace CombatManager { SoldierGameObj *Get_The_Star() { return star; } }
+            static unsigned syncs;
+            static std::string output;
+            static uint64_t sceKernelGetProcessTimeWide() { return 5000000001ULL; }
+            static void A30_Vita_Log(const char *fmt, unsigned f, int id, int d, int gone,
+                                     unsigned long long t) {
+                char line[160];
+                std::snprintf(line, sizeof(line), fmt, f, id, d, gone, t);
+                output += line;
+            }
+            static bool Renegade_Runtime_Log_Request_Sync() {
+                assert(!output.empty());
+                ++syncs;
+                return false; // writer unavailable: no synchronous fallback
+            }
+        """) + observer + textwrap.dedent(r"""
+            int main() {
+                bool reported = false;
+                SoldierGameObj player = {0};
+                Observe_Campaign_Player_Death(reported, 0);
+                star = &player;
+                Observe_Campaign_Player_Death(reported, 1);
+                assert(!reported && !syncs && output.empty());
+                player.state = 1;
+                Observe_Campaign_Player_Death(reported, 2);
+                assert(reported && syncs == 1 && player.state == 1);
+                assert(output == "A4 player death: v=1 frame=2 player=17 death=1 destroyed=0 t_us=5000000001\n");
+                player.state = 2;
+                Observe_Campaign_Player_Death(reported, 3);
+                assert(syncs == 1);
+                reported = false;
+                output.clear();
+                Observe_Campaign_Player_Death(reported, 4);
+                assert(reported && syncs == 2 && player.state == 2);
+                assert(output == "A4 player death: v=1 frame=4 player=17 death=0 destroyed=1 t_us=5000000001\n");
+            }
+        """)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "observer"
+            subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-x", "c++",
+                            "-", "-o", str(out)], input=harness, text=True, check=True)
+            subprocess.run([str(out)], check=True)
+
+        restart = runtime.index("result.star_killed_observed = false;")
+        self.assertIn("player_death_reported = false;", runtime[restart:restart + 250])
+        loop = runtime[runtime.index("A31_Interactive_Run_Simulation_Frame();", restart):]
+        sample = loop.index("A31_Interactive_Get_Mission_Completion_State();")
+        end = loop.index("const bool first_star_death", sample)
+        gate = loop[sample:end]
+        for token in ("!multiplayer_client", "IS_MISSION", "!was_suspended",
+                      "combat_mode->Is_Active()", "!mission_state.star_killed_observed",
+                      "!mission_state.completion_observed", "DialogMgrClass::Get_Dialog_Count() == 0",
+                      "Observe_Campaign_Player_Death(player_death_reported, result.frames)"):
+            self.assertIn(token, gate)
+        self.assertIn("A4 death: original popup active dialogs=%d id=%d", loop)
+        self.assertIn("popup ? popup->Get_Dlg_ID() : -1", loop)
+
     def test_dependency_free_latch_preserves_first_terminal_result(self) -> None:
         source = textwrap.dedent(
             r"""

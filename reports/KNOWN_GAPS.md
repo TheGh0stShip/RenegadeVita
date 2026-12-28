@@ -1,5 +1,17 @@
 # Known gaps
 
+## Dev454 · December 28, 2026
+
+[PSTV verified one M03 quicksave refusal](DEV454_DEATH_RECOVERY.md)
+during death. Test manual save behavior, mission failure dialog 197,
+and handheld controls and recovery separately. One successful return
+to the menu does not cover all failure and restart paths.
+
+The host won M02 from an older checkpoint and reached M03 goal 15.
+The fresh profile stopped before 400192. Compare player and world
+state before 405117. Optional pickup suppression did not improve
+arrival. Unassisted campaign completion and retail parity remain open.
+
 ## Dev453 · December 28, 2026
 
 The [M03 death tests](DEV453_RECOVERY.md) leave mission failure

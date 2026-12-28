@@ -2,9 +2,11 @@
 
 ## December 28, 2026
 
-[Dev453](DEV453_RECOVERY.md) is the latest internal player build.
-The host rejected saves during death. PSTV saved and reloaded a
-living player at 45 health. Rejection still needs a hardware test.
+[Dev454](DEV454_DEATH_RECOVERY.md) is the latest internal player build.
+PSTV rejected one M03 quicksave while the player was dying. The
+save files stayed unchanged and the game returned to the main menu.
+[Dev453](DEV453_RECOVERY.md) saved and reloaded a living player
+at 45 health. Mission failure and handheld recovery remain open.
 
 On dev452, [all 12 host maps](DEV452_SAVE_VALIDATION.md)
 recovered interrupted saves with pending script events.

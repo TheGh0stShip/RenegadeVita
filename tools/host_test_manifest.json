@@ -2177,7 +2177,7 @@
     "compiles-host-c++"
    ],
    "reasons": [
-    "compiler: g++"
+    "compiler: c++, g++"
    ]
   },
   "tools/test_mission_content_bindings.py": {

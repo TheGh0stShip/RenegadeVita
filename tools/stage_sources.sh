@@ -2817,6 +2817,10 @@ test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = \
 	"b28e88a05384b1c42efd7905c3405cdccbb8a9f69c7d85c52af307cbb8393933"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-player-save-state.patch"
+test "$(sha256sum "$rv_stage/commando/combatgmode.cpp" | cut -d' ' -f1)" = \
+	"b1392cbb94dd8503d6e5c4aa3164a9ae04c053992a0b553018ee46a2920fd714"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-a45-quicksave-refusal.patch"
 test "$(sha256sum "$rv_stage/combat/unitcoordinationzonemgr.cpp" | cut -d' ' -f1)" = \
 	"725c68946fb0e3f7d33a42cf89b4946457245eb3be92d1ea3b5492174985b47e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

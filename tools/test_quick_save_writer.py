@@ -315,11 +315,23 @@ struct CombatGameModeClass {
 	static void Process_Autosave_Request();
 };
 @AUTOSAVE@
+#define __vita__ 1
+#define RENEGADE_A4_ORIGINAL_FRONTEND 1
+#define RENEGADE_VITA_M00_DEMO 0
+static int rejections;
+static int A30_Vita_Log(const char *message, int present, int death, int destroyed) {
+	CHECK(std::string(message) == "A4 quicksave: ineligible player=%d death=%d destroyed=%d\n");
+	CHECK(present == (COMBAT_STAR != nullptr));
+	CHECK(death == (COMBAT_STAR && COMBAT_STAR->Is_Dead()));
+	CHECK(destroyed == (COMBAT_STAR && COMBAT_STAR->Is_Destroyed()));
+	return ++rejections;
+}
 @SOURCE@
 static void Check_Refusal()
 {
 	const int before = refusals;
 	CombatGameModeClass::Quick_Save();
+	CHECK(rejections == before + 1);
 	CHECK(last.empty() && slot_a && !armed && state == RENEGADE_SAVE_WRITE_NONE);
 	Try_Manual_Save();
 	CHECK(refusals == before + 1 && manual_requests == 0);
@@ -372,6 +384,7 @@ int main()
 	CombatGameModeClass::Process_Quick_Save(false); CHECK(!slot_a && texts == 5 && busy == 1 && errors == 2);
 	star.phase = SoldierGameObj::DEATH; last.clear(); CombatGameModeClass::Quick_Save();
 	CHECK(last.empty() && !slot_a && !armed && texts == 5);
+	CHECK(rejections == 7);
 	puts("PASS");
 }
 '''

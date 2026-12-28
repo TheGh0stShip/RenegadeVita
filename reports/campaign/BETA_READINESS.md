@@ -12,7 +12,8 @@ the [program roadmap](../MILESTONE_ROADMAP.md). It leaves the
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Dev453](../DEV453_RECOVERY.md) rejected saves during death on the host. PSTV reloaded a quicksave at 45 health on dev453 and recovered from death on dev452. Three host continuations completed 203 with prior ranks intact. | Verify rejection on hardware, test mission failure and finish the campaign unassisted. All nine runs from the later saves ended before 400192. |
+| [Dev454](../DEV454_DEATH_RECOVERY.md) rejected an M03 quicksave during death on PSTV before dialog 196 opened. No save changed. A host run won M02 from an older dam checkpoint and entered M03 with rank 3. | Verify mission failure dialog 197 and handheld recovery. No fresh profile finished M02. Complete an unassisted campaign on one player build. |
+| [Dev453](../DEV453_RECOVERY.md) rejected saves during death on the host. PSTV reloaded a quicksave at 45 health on dev453 and recovered from death on dev452. Three host continuations completed 203 with prior ranks intact. | All nine runs from the later saves ended before 400192. |
 | [Dev452](../DEV452_SAVE_VALIDATION.md) passed combined save interruption and script event checks on all 12 host maps. PSTV saved M03 to slot 02, preserved slot 01 and reloaded slot 02. | One inventory value differed. Retail and handheld comparisons remain open. |
 | [Dev451 save menu](../DEV451_SAVE_MENU.md) passed delayed-writer and read-error tests on the host. PSTV created and cold-loaded a manual M02 save with both keys and all 23 objectives. | Handheld saves and physical storage failures remain open. |
 | [M02 on dev450](M02_READINESS.md) restored control after the scientist sequence on PSTV. Both 16 and 33 ms host continuations reached [M03 goal 20](M03_READINESS.md). | Both attempts ended with player death. Repeat the full campaign from a fresh profile. |

@@ -3,8 +3,9 @@
 Evidence class: host source review, ARM `-fsyntax-only` of
 `port/platform/vita/a31_vita_runtime.cpp` (exit 0, pre-existing warnings only)
 and source-contract tests (`python3 tools/test_fail_and_retry_flow.py`, 14
-tests). Nothing was built, linked, emulated or run on a Vita. No physical or
-Vita3K evidence of any failure popup exists. This extends
+tests). The October review covered the host only. For later PSTV observations
+see [dev453](../DEV453_RECOVERY.md) and [dev454](../DEV454_DEATH_RECOVERY.md).
+Mission failure dialog 197 still needs separate evidence. This extends
 [MISSION_FAILURE_PATHS.md](MISSION_FAILURE_PATHS.md), which inventories the 22
 `Mission_Complete(false)` sites and the Vita observer order; that material is
 not repeated here.
@@ -12,7 +13,16 @@ not repeated here.
 Line numbers: `R` = `port/platform/vita/a31_vita_runtime.cpp`, `G` =
 `port/platform/a31_gameplay_boundary.cpp`, others are under `staging/`.
 
-## Verdict
+## December 28 PSTV evidence
+
+Dev452 reloaded a native M03 save through dialog 196. Dev453 saved
+and reloaded a living player. Dev454 recorded death, one request,
+an explicit quicksave refusal and then dialog 196. The player returned
+to the main menu without changing the original saves. See the
+[physical checklist](PHYSICAL_CAMPAIGN_TEST_PLAN.md#checking-death-and-save-refusal-on-dev454)
+for the required order and the distinction from mission failure.
+
+## October source review
 
 No soft-lock found: every terminal path reaches a popup or session teardown
 that the Vita buttons can drive. One state leak was found and fixed (time
@@ -132,7 +142,7 @@ deferral, and the navigation mapping.
 6. Prepared-object prewarm is not repeated on restart (see
    MISSION_FAILURE_PATHS.md section 5, unchanged).
 
-## Physical checklist (nothing here is verified)
+## Remaining physical checklist
 
 For M01, M05, M07, M09, M11 and M13: kill the star, then fail the mission, then
 pick each of Restart, Load, Quit. Confirm D-pad and Cross navigation, that a

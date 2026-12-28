@@ -1,5 +1,33 @@
 # Claude integration review · December 28, 2026
 
+## Dev454 review of Claude’s pilot and recovery tools
+
+The archive contains 226 patch files covering all 213 numbered
+submissions and 1,504 board records. Rechecking the 891 archived
+files against the original import confirmed all 648 code, build
+and tool files. At `73e8aedb` all 891 paths remained, with 818
+byte matches including 593 code, build and tool files and nine
+of 13 routes. Dev454 has the same totals. Moving the refusal record
+to the original save function restored the archived bytes of
+`a31_gameplay_boundary.cpp`. The campaign log reader now differs.
+All 13 routes are unchanged from that parent.
+
+The [new comparison](../DEV454_DEATH_RECOVERY.md) used the imported
+pilot with assistance off. One fresh profile retained both ranks,
+completed M02 objective 203 and reached the approach to 400192.
+It died before arrival. An older checkpoint won M02 with rank 3 and
+entered M03 in one process. That run stops at M03 goal 15. These
+results leave a continuous unassisted campaign open. The earlier
+assisted 12-map run remains useful for finding handoff problems.
+
+Keep the original player save decision and the newer fixes on main.
+The updated reader separates a request from an actual refusal and
+identifies the active death or failure popup. An early player state
+alone cannot prove what happened to a save. The host pilot stays
+out of the player build. The [submission review](#submission-review)
+explains why the broader collision and draw-order proposals remain
+deferred.
+
 ## Dev453 checkpoint and save review
 
 At `a6ceca60`, all 891 archived paths remained present. The comparison

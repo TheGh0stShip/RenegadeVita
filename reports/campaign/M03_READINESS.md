@@ -1,5 +1,18 @@
 # M03 readiness: source and retail-data trace
 
+## Dev454 death and recovery · December 28, 2026
+
+The [first PSTV session](../DEV454_DEATH_RECOVERY.md) observed
+death at frame 537 and dialog 196 at frame 712. The quicksave
+input was skipped. A second launch caught the same player dying at frame 156.
+The original game rejected one quicksave before dialog 196 opened
+at frame 314. The saves and rotation preference stayed unchanged.
+Circle returned to the menu. Mission failure 197 remains open.
+
+On the host an older dam checkpoint led to an M02 win and the
+original M03 handoff. The pilot stopped alive after five timeouts
+at goal 15 of 45 with secondary 1002 pending.
+
 ## Death and recovery on PSTV · December 28, 2026
 
 On dev452 the original death popup opened at frame 719. Load Game
@@ -11,8 +24,8 @@ The session ended cleanly after 78 frames.
 On PSTV, dev453 saved a living M03 player and retained all 21
 inventory values from the native save. A fresh launch restored the
 quicksave at 45 health with player control and three objectives.
-EVA selected pending primary 1000. The death-state refusal still
-needs a hardware test.
+EVA selected pending primary 1000. The dev453 player was alive
+when the save succeeded.
 
 The host loaded the new quicksave at health 45 and reached
 1100001 at all three steps. New checkpoints there each passed

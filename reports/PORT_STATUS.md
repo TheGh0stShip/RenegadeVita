@@ -1,5 +1,14 @@
 # Renegade Vita port status
 
+## Dev454 internal player build · December 28, 2026
+
+On PSTV the game [rejected a quicksave during death](DEV454_DEATH_RECOVERY.md)
+in M03 before opening dialog 196. Both saves stayed intact and Quit
+ended cleanly. A separate host run from an older checkpoint won M02
+and entered M03 with rank 3. A fresh profile completed 203 but died
+before 400192. Handheld recovery, mission failure and the unassisted
+campaign remain open. Public downloads are unchanged.
+
 ## Dev453 internal player build · December 28, 2026
 
 The shared save check now rejects a dead, destroyed or absent player.

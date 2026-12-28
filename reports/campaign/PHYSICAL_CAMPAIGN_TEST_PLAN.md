@@ -11,10 +11,9 @@ Follow-up sections of every `Mxx_READINESS.md`, plus `CONVERSATION_COMPLETION`,
 `SCRIPT_ZONE_TUNNELLING`, `ESCORT_ROBUSTNESS`, `ELEVATORS`, `CINEMATIC_LOW_FPS`,
 `SESSION_CHAIN_ACCUMULATION`, `OBJECTIVE_STATE_LIFECYCLE`, `M02_SNIPER_CONTROL`,
 `WEATHER_BY_MISSION`, `STEALTH_RENDERING`, `reports/VITA_CONTROLS.md`). Every
-statement about what the game does came from static source and retail-metadata
-review. None of it has been observed on a Vita. Nothing here is accepted until
-a returned physical log and your own eyes agree, and a log never proves visual,
-audio or control correctness.
+statement in the original plan came from static source and retail metadata.
+For current observed results, see [campaign readiness](BETA_READINESS.md).
+A log cannot confirm visual quality, audible output or control feel.
 
 Log helper: `python3 tools/extract_campaign_log_signatures.py <pulled log>`
 (per-mission breakdown, residual table, rank-write order, flags). Details in
@@ -23,6 +22,24 @@ section 3.
 Legend: `[ ]` do it and tick it. **N** = normal route step. **E** = deliberate
 edge case (a reproduction of a hazard the audits found). **S** = save to make.
 **G** = text to grep afterwards.
+
+## Checking death and save refusal on dev454
+
+Start with backed-up saves and a known living player. Compare the
+[dev454 session](../DEV454_DEATH_RECOVERY.md) and collect a single
+uninterrupted load with control, player ID and objective count.
+Record the first `A4 player death: v=1` line. Confirm the original
+quicksave request follows it, then check for `A4 quicksave: ineligible`
+with that player present and dead or destroyed. All three records
+must precede the original popup. Check the save files and rotation
+preference against their pre-test hashes before cleanup.
+
+Count an omitted input, a split or stale death notice, a changed
+session or an incomplete log as inconclusive. Check the active
+dialog ID. Death is 196 and mission failure is 197. Test each
+menu action separately and confirm control, restored mission,
+saved ranks and lifecycle after recovery. Keep handheld and PSTV
+results separate.
 
 ## 1. Before you start (once)
 

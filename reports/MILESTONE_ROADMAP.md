@@ -3,10 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Use the [dev453 checkpoints](DEV453_RECOVERY.md) to compare M02
-after key 6 with the earlier successful approach to 400192. Verify
-save refusal during death on hardware using observed player state.
-Test mission failure dialog 197 separately from the death popup.
+[Dev454](DEV454_DEATH_RECOVERY.md) verified quicksave refusal during
+death on PSTV. Test mission failure dialog 197, manual save behavior
+and handheld recovery. The older dam checkpoint led to an M02 win
+on the host. Compare state before 405117 with the fresh campaign
+that completed 203 and died before 400192.
 Repeat the full [M02 approach](campaign/M02_READINESS.md) from a
 fresh campaign. Five of eight dev450 attempts ended at zero health
 before 400269. A separate host trace confirmed 400270 at all three

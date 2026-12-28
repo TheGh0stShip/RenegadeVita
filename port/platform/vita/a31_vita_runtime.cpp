@@ -2561,6 +2561,25 @@ bool Mission_Goals_Changed(const A31MissionProgressState &left,
 		memcmp(left.objective_status, right.objective_status, sizeof(left.objective_status)) != 0;
 }
 
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+// The player can enter DEATH before Combat sends Star_Killed. Record that
+// interval once per world, without ending play or waiting on the card.
+void Observe_Campaign_Player_Death(bool &reported, uint32_t frame)
+{
+	if (reported) return;
+	SoldierGameObj *star = CombatManager::Get_The_Star();
+	if (!star) return;
+	const bool death = star->Is_Dead();
+	const bool destroyed = star->Is_Destroyed();
+	if (!death && !destroyed) return;
+	reported = true;
+	A30_Vita_Log("A4 player death: v=1 frame=%u player=%d death=%d destroyed=%d t_us=%llu\n",
+		frame, star->Get_ID(), death ? 1 : 0, destroyed ? 1 : 0,
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide()));
+	(void)Renegade_Runtime_Log_Request_Sync();
+}
+#endif
+
 // A won or failed mission and a death go to storage at once: what follows is a
 // popup, a film or a load, and a crash there must not hide them.
 void Record_Mission_End(const char *name, const char *archive, uint32_t frame)
@@ -7213,6 +7232,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		A31InteractiveRenderTrace last_render_trace = {};
 		A31MissionProgressState last_mission_progress = {};
 		bool mission_progress_recorded = false;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		bool player_death_reported = false;
+#endif
 		bool tutorial_control_ready_observed = false;
 		do {
 			if (capture_history == NULL) {
@@ -8701,6 +8723,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					result.mission_completion_observed = false;
 					result.mission_succeeded = false;
 					result.star_killed_observed = false;
+					player_death_reported = false;
 					if (capture_history != NULL) capture_history->Reset();
 					if (campaign_restart) {
 						Run_First_Frames_Behind_Picture(audio, reload_prepare_presenter,
@@ -9007,6 +9030,13 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #endif
 				const A31MissionCompletionState mission_state =
 					A31_Interactive_Get_Mission_Completion_State();
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+				if (!multiplayer_client && IS_MISSION && !was_suspended &&
+					!mission_state.star_killed_observed && !mission_state.completion_observed &&
+					combat_mode->Is_Active() && DialogMgrClass::Get_Dialog_Count() == 0) {
+					Observe_Campaign_Player_Death(player_death_reported, result.frames);
+				}
+#endif
 				const bool first_star_death = mission_state.star_killed_observed &&
 					!result.star_killed_observed;
 				result.star_killed_observed = mission_state.star_killed_observed;
@@ -9096,8 +9126,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					if ((result.star_killed_observed ||
 						(result.mission_completion_observed && !result.mission_succeeded)) &&
 						DialogMgrClass::Get_Dialog_Count() > 0) {
-						A30_Vita_Log("A4 death: original popup active dialogs=%d; entering WWUI pump\n",
-							DialogMgrClass::Get_Dialog_Count());
+						DialogBaseClass *popup = DialogMgrClass::Get_Active_Dialog();
+						A30_Vita_Log("A4 death: original popup active dialogs=%d id=%d; entering WWUI pump\n",
+							DialogMgrClass::Get_Dialog_Count(), popup ? popup->Get_Dlg_ID() : -1);
 						if (!Run_Original_Gameplay_Pause_Menu(frontend_menu_mode, audio,
 							result.pause_observed, result.resume_observed, true)) {
 							const A4FrontendTrace request = A4_Frontend_Get_Trace();

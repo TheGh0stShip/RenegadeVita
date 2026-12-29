@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev504](DEV504_ENGINE.md) still needs console checks for first-use I/O, M11 pacing, memory and audio. Separate host experiments reproduced missing fixed radar markers on M07 and M11. They are outside this package.
+[Dev504 console results](DEV504_HARDWARE.md) leave M04 weather and M11 frame pacing open. The two M09 repeats stayed below 33.33 ms in their first 120 frames. M04 extraction directions disagree and pending M07 and M11 destinations lack radar markers. Check newly issued objectives and active saves.
 
 [Dev503](DEV503_HARDWARE.md) repeated the M09 file delay and M11 rendering limit. One audio starvation was present during startup on the second M11 run. No further starvation was counted during play.
 

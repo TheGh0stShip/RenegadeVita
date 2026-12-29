@@ -2,7 +2,7 @@
 
 ## Native campaign loading, weather and sound · December 29, 2026
 
-[█████░] 5/6 dev504 engineering checks complete. [The host tests](DEV504_ENGINE.md) passed 125 focused and 1,425 pure cases, including the renderer and audio regressions. Eighteen mission loads and six checkpoint comparisons passed. ARM packaging and Vita3K readback passed. Matched console testing is next.
+[██████] 6/6 dev504 engineering checks complete. [Dev504 hardware results](DEV504_HARDWARE.md) cover nine clean timing sessions and 3,280 complete frames on Vita and PSTV. The M09 opening stall did not recur in either repeat. M04 still had an 86 ms first frame and M11 averaged 29.2 FPS on default settings. This remains an internal alpha. Public downloads are unchanged. Host tests, native package and Vita3K readback passed. Full campaign, visual and listening gates remain open.
 
 ## Renderer, weather, storage and mixer · December 29, 2026
 

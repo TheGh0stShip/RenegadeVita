@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev504 timing checks](reports/DEV504_HARDWARE.md) covered six missions on both consoles. Both M09 runs avoided the previous storage hitch. M11 still averaged 29.2 FPS on default settings.
 - [Dev504](reports/DEV504_ENGINE.md) prepares a shared decal during loading, reduces repeated weather calculations and fixes silent playback when a saved 3D emitter shares a name with a cached stream. The optional renderer trial is disabled by default.
 
 - [Dev503 console checks](reports/DEV503_HARDWARE.md) recorded eight clean exits on the two consoles. M09 and M11 still need work.

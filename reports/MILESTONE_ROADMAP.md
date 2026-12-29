@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev504](DEV504_ENGINE.md) passed native package and install checks. Repeat the M09 opening, M04 and M06 first weather update, M10 conversation and M11 rendering tests. Verify the handheld M03 comparison and separate timing from image capture.
+[Dev504 timing checks](DEV504_HARDWARE.md) are complete. The next priorities are M04 first-frame weather, M11 pacing and campaign navigation. Keep listening, visual parity, mission completion and stability checks open.
 
 [Dev503 console checks](DEV503_HARDWARE.md) are complete. Next, target the M09 first-use read, M04 weather setup and M11 render cost. Keep visual, listening, mission completion and stability checks open.
 

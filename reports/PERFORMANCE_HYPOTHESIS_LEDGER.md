@@ -2,7 +2,7 @@
 
 ## Dev504 · December 29, 2026
 
-[Host results](DEV504_ENGINE.md) show a ready texture on six checkpoint replays. Weather costs fell at the median but M06 had a worse p99. M11 mapped stream reuse remains experimental. A separate trial removed discarded texture-state reads in 1,920 equivalent combinations. Across 101 host samples the median fell from 3.29 to 2.12 µs per M11-sized workload. That saving is too small to justify a change on its own.
+[Host results](DEV504_ENGINE.md) show a ready texture on six checkpoint replays. Weather costs fell at the median but M06 had a worse p99. M11 mapped stream reuse remains experimental. A separate trial removed discarded texture-state reads in 1,920 equivalent combinations. Across 101 host samples the median fell from 3.29 to 2.12 µs per M11-sized workload. That saving is too small to justify a change on its own. [Console timing](DEV504_HARDWARE.md) supports keeping the effect preload. Weather remains costly on the first frame and the optional stream gave no clear gain.
 
 ## Dev503 · December 29, 2026
 

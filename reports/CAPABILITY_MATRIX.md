@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev504](DEV504_ENGINE.md) prepared all 28 pictures in 18 M03–M11 loads. Five sound restoration cases played and ended correctly on host. | Compare console I/O, first-frame weather cost and M11 rendering with identical checkpoints. |
+| [Dev504 hardware](DEV504_HARDWARE.md) recorded nine clean timing sessions on six missions across both consoles. | Continue M04 weather, M11 rendering and audio checks under sustained load. |
+| [Dev504](DEV504_ENGINE.md) prepared all 28 pictures in 18 M03–M11 loads. Five sound restoration cases played and ended correctly on host. | Confirm restored sounds by listening during play. |
 | [Dev503 hardware](DEV503_HARDWARE.md) recorded eight clean exits across six missions on handheld and PSTV. | Investigate the repeated M09 delay and M11 frame cost. Check pictures and sound in play. |
 | [Dev503](DEV503_ENGINE.md) matches the original triangle results on 88,321 inputs. Each of 18 host loads across M03–M11 prepared all 27 surface decal pictures. | Check visual results with representative effects. |
 | [M03–M11 on dev502](DEV502_CAMPAIGN_TIMING.md) reached EVA in all nine checkpoint sessions. The M06 host check verified single activation for zones 2, 3 and 8. | Check sustained M11 performance, weather startup, audio contention, normal escort play and collapse visuals. |

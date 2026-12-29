@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+[Dev504 on both consoles](DEV504_HARDWARE.md) includes repeated M04, M09 and M11 measurements. The results below describe the pre-deployment tests.
+
 The [dev503 measurements](DEV503_HARDWARE.md) showed an early storage stall on M09, a long first weather update on M04 and sustained render cost on M11. This build changes how the original engine prepares effect pictures, walks weather geometry and restores positional sounds. A graphics experiment is off by default. Public downloads are unchanged.
 
 ## Effect pictures and the M09 stall

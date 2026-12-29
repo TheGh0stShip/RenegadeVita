@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev490](reports/DEV490_SOUND_LOADING.md) keeps startup sounds first and prepares other sounds in the order players encountered them. During the M03 opening on PSTV, 99 files were ready at entry, up from 79. Check the end of the fifth spoken line and repeat the walk with the same start cue.
+
 - [Dev489](reports/DEV489_PLAYER_BUILD.md) passed the M02 to M03 transition on PSTV with development checkpoints and media recording off. Public downloads are unchanged.
 
 - [Dev488](reports/DEV488_MOVIE_FRAMING.md) lets players press Square during a movie to switch between full screen and its original proportions.

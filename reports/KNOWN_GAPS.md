@@ -1,5 +1,9 @@
 # Known gaps
 
+## Sound loading · December 28, 2026
+
+[Dev490](DEV490_SOUND_LOADING.md) The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. Check the end of the fifth spoken line and repeat the walk with the same start cue.
+
 ## Player build and movie display · December 28, 2026
 
 [Dev489](DEV489_PLAYER_BUILD.md) used a late M02 checkpoint and a rooftop drop. Check the lift route and play through M03 in one session. Repeat on handheld. [Dev488](DEV488_MOVIE_FRAMING.md) verified movie proportions on PSTV. Check the gallery and captions with matching data. The timing difference between the two builds does not establish the cause of late frames.

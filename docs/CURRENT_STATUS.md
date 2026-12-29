@@ -2,7 +2,7 @@
 
 Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
-[Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
+[Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. The same route averaged 25.04 fps during movement with recording on and 25.15 fps with it off. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
 
 ## Campaign status
 
@@ -12,7 +12,9 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
-[Dev489](../reports/DEV489_PLAYER_BUILD.md) is the current internal player build. On PSTV, timed controller input took the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. Public downloads are unchanged.
+[Dev490](../reports/DEV490_SOUND_LOADING.md) is the current internal player build. It prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
+
+[Dev489](../reports/DEV489_PLAYER_BUILD.md) used timed controller input on PSTV to take the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly.
 
 [Dev488](../reports/DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit.
 

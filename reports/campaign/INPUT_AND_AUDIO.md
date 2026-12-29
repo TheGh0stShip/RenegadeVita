@@ -2,6 +2,11 @@
 
 ## First use of a sound
 
+[Dev490](../DEV490_SOUND_LOADING.md) keeps sounds that start immediately
+first, then prepares earlier misses in the order the player encountered
+them. The same report compares five opening lines in M03 with the actual
+stereo mix on dev488. The end of the fifth line remains unverified.
+
 WWAudio reads a sound when it is first played, on the game thread. The
 handheld owner session (dev420) holds 555 such reads during play, 6.4 s in
 all, with 6.2 s of it in frames that were already late; one read took 309 ms.
@@ -14,9 +19,9 @@ effects. `A35SoundReadahead` reads them on a background thread, one file at a
 time, and hands the image over at the first use. `A35SoundForesight` reads
 the shared sounds on the loading screen, at most 1.5 s, and the rest during
 play. The next lines of a running conversation, and those of soldiers within
-50 m, go first. Up to 12 MB hold images that were not used yet, less if the
-heap would keep under 64 MB free. A sound that is not ready takes the old
-path. What is played, and when, is not changed.
+50 m, go first. The current Vita runtime allows up to 24 MiB for sound files
+awaiting playback. The shared memory budget can reduce that allowance.
+The original sound definitions and conversation scripts still govern playback.
 
 When the memory is full, the sounds many objects share (weapons, vehicles,
 scripts) stay, unless a line of a conversation finds no other room. A
@@ -80,8 +85,8 @@ not measured.
 The cache of decoded sounds held 4 MB for the whole session. It was full after
 the first level, and since the loading screen evicts nothing, the preparation
 of the next level stopped after a few sounds. Now each level starts without
-the idle sounds of the previous one, with 4 to 16 MB, depending on what the
-heap can spare beside 64 MB for the level and 12 MB for the read-ahead. The
+the idle sounds of the previous one. The current decoded cache gets 4 to
+8 MiB, depending on the allowance above the 24 MiB read-ahead cap. The
 buffer for WAVE files that start again and again grew from 320 to 512 KB, so
 that both surf loops of M01 (494,808 bytes) stay in it.
 

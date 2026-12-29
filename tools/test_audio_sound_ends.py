@@ -53,22 +53,27 @@ class StartSoundsTest(unittest.TestCase):
 class ScriptParameterSoundsTest(unittest.TestCase):
     """The level's sound plan holds what the scripts of placed objects play."""
 
-    def test_m02_ambience_is_planned(self):
+    def m02_plan(self, history=()):
         data = ROOT / 'retail-pc'
         if not (data / 'Data/M02.mix').is_file():
             self.skipTest('retail data is not available')
         binary = os.environ.get('RENEGADE_HOST_RUNTIME',
                                 str(ROOT / 'build/host-a31-asan/a31_m00_interactive_runtime'))
         with tempfile.TemporaryDirectory() as work:
-            for name in ('user/save', 'cache', 'mods'):
+            for name in ('user/save', 'user/cache', 'cache', 'mods'):
                 (Path(work) / name).mkdir(parents=True)
+            env = dict(os.environ, ASAN_OPTIONS='detect_leaks=0',
+                       A31_HOST_SOUND_AHEAD='12', A31_HOST_SOUND_PLAN='1')
+            if history:
+                (Path(work) / 'user/cache/M02.first-use').write_text(
+                    'RVFIRST1 M02.mix\n' + ''.join(f's 0 {name}\n' for name in history)
+                    + f'END {len(history)}\n')
+                env['A31_HOST_FIRST_USE'] = '1'
             lines = []
             with subprocess.Popen(
                     [binary, str(data), f'{work}/user', f'{work}/cache', f'{work}/mods', 'M02.mix'],
                     cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                    errors='replace', env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0',
-                                               A31_HOST_SOUND_AHEAD='12',
-                                               A31_HOST_SOUND_PLAN='1')) as engine:
+                    errors='replace', env=env) as engine:
                 # The plan is complete before the first frame; the rest is not needed.
                 for line in engine.stdout:
                     lines.append(line)
@@ -76,8 +81,12 @@ class ScriptParameterSoundsTest(unittest.TestCase):
                         break
                 engine.kill()
         self.assertTrue(lines and lines[-1].startswith('a31.sound_ahead cycle=1'), lines[-20:])
-        first = re.findall(r'^a31\.sound_plan group=start .*name=(\S+)', ''.join(lines), re.M)
-        planned = set(re.findall(r'^a31\.sound_plan group=scripts .*name=(\S+)', ''.join(lines), re.M))
+        return ''.join(lines)
+
+    def test_m02_ambience_is_planned(self):
+        log = self.m02_plan()
+        first = re.findall(r'^a31\.sound_plan group=start .*name=(\S+)', log, re.M)
+        planned = set(re.findall(r'^a31\.sound_plan group=scripts .*name=(\S+)', log, re.M))
         # Played in the first frame. The console reads about 45 files while loading.
         self.assertLessEqual({
             'radior1.wav', 'radio1.wav', 'comloop4.wav', 'comloop11.wav', 'comoper1.wav',
@@ -90,11 +99,31 @@ class ScriptParameterSoundsTest(unittest.TestCase):
         planned |= set(first)
         # Announcements of a destroyed building are large and come later.
         self.assertEqual([name for name in planned if name.startswith('m00evan_')], [])
-        groups = re.findall(r'^a31\.sound_plan group=(\w+)', ''.join(lines), re.M)
+        groups = re.findall(r'^a31\.sound_plan group=(\w+)', log, re.M)
         order = list(dict.fromkeys(groups))
         self.assertEqual(groups, sorted(groups, key=order.index))
         self.assertEqual(order[:2], ['start', 'scripts'])
         self.assertLess(order.index('vehicles'), order.index('mission'))
+
+    def test_replay_preserves_first_frame_then_recorded_order(self):
+        # The first-use list can mix animation-independent sounds with ambient
+        # loops, footsteps and script entries already known to WWAudio.
+        history = ('StpSnowR3.wav', 'Radio1.wav', 'history_only.wav',
+                   'HELI_CHINOOK_START.WAV', 'stpsnowr1.wav')
+        log = self.m02_plan(history)
+        self.assertIn('first_use_list read=1 names=5', log)
+        rows = re.findall(r'^a31\.sound_plan group=(\w+) positional=(\d) bytes=-?\d+ name=(.+)$',
+                          log, re.M)
+        rows = [(group, int(spatial), name.lower()) for group, spatial, name in rows]
+        self.assertEqual([r for r in rows if r[2] == 'radio1.wav'], [('start', 1, 'radio1.wav')])
+        first = sum(group == 'start' for group, _, _ in rows)
+        self.assertTrue(all(group == 'start' for group, _, _ in rows[:first]))
+        self.assertEqual(rows[first:first + 4], [
+            ('noted', 1, 'stpsnowr3.wav'), ('noted', 0, 'history_only.wav'),
+            ('noted', 1, 'heli_chinook_start.wav'), ('noted', 1, 'stpsnowr1.wav')])
+        self.assertEqual(sum(group == 'noted' for group, _, _ in rows), 4)
+        for name in history:
+            self.assertEqual(sum(key == name.lower() for _, _, key in rows), 1, name)
 
     def test_interval_is_the_parameter_the_scripts_declare(self):
         plan = (ROOT / 'port/platform/a35_level_sound_plan.h').read_text(encoding='latin1')

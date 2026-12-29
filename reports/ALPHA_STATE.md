@@ -2,7 +2,9 @@
 
 ## December 28, 2026
 
-[Dev489](DEV489_PLAYER_BUILD.md) is the current internal player build. On PSTV, timed controller input took the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. [Dev488](DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit.
+[Dev490](DEV490_SOUND_LOADING.md) is the current internal player build. It prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
+
+[Dev489](DEV489_PLAYER_BUILD.md) used timed controller input on PSTV to take the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. [Dev488](DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit.
 
 [Dev487](DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. Check handheld framing, close walls, camera motion and visibility at the new edges.
 

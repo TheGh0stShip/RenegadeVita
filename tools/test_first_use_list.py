@@ -231,9 +231,11 @@ class FirstUseListTests(unittest.TestCase):
         self.assertIn("enum Group : unsigned char { Start, Noted, Scripts,", plan)
         collect = plan[plan.index("void Collect("):]
         collect = collect[:collect.index("\n\t}\n")]
-        # Marked and added once the plan is complete, before it is sorted.
+        # The retail test in test_audio_sound_ends exercises this order in the
+        # engine. Check that all input sources are present before promotion.
         self.assertTrue(collect.index("Add_Presets(files, \"surfaceeffects.ini\", false, Surfaces);")
-                        < collect.index("sound.group = Noted;") < collect.index("Add_File(A35PlannedSound{ name, false, Noted });")
+                        < collect.index("Add_File(A35PlannedSound{ noted[i], false, Noted });")
+                        < collect.index("if (sound.group == Start) continue;") < collect.index("sound.group = Noted;")
                         < collect.index("std::stable_sort("))
         text = RUNTIME.read_text(encoding="latin1")
         clear = text.index('\t\tsounds->foresight.Clear();\n\t\tLog_Stuck_Sound_Reader(sounds->foresight, "level_start");\n\t}\n\tRenegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_LOADING);\n'

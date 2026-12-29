@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev490 · Campaign audio on PSTV
+
+[Dev490](../DEV490_SOUND_LOADING.md) passed the scientist scene and reached rank 2. Both player builds had 438 files ready and 18 read-ahead failures on entering M02. Dev490 logged a 181.930 ms sound wait by frame 600. The lift and front door still need a playthrough.
+
 ## Dev489 · Player build on PSTV
 
 [Dev489](../DEV489_PLAYER_BUILD.md) resumed before the scientist scene and reached the score screen with two stars. Continue played all of the briefing and opened M03. The first attempt ended when the host stopped the game on a delayed log entry. The repeat used timed controller input. The route down from the roof leaves the lift and front door unverified.

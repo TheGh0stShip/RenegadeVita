@@ -75,6 +75,40 @@ published file matched every gameplay timestamp within 0.5 ms.
 The original [prerecorded movies](DEV485_MOVIE_PLAYBACK.md) run at
 15 fps. Gameplay in this clip follows the PSTV's own timing.
 
+### How the same route ran without recording
+
+We repeated the route on the paired PSTV with the recorder off. The
+executable, checkpoint and three controller input sequences matched
+the recorded run byte for byte. The two runs started at the same
+position. During movement the game averaged **25.04 fps with recording**
+and **25.15 fps without it**. The published shot tracks the speed of
+this part of the game closely.
+
+| Window | Game frames | Seconds | FPS | Median | P95 | P99 | Worst |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recording on, full run | 1–722 | 28.868 | 24.98 | 41.564 | 46.824 | 52.789 | 75.045 |
+| Recording off, full run | 1–685 | 27.084 | 25.25 | 41.233 | 47.370 | 53.867 | 65.974 |
+| Recording on, movement | 87–619 | 21.248 | 25.04 | 41.626 | 47.501 | 52.789 | 55.383 |
+| Recording off, movement | 67–582 | 20.474 | 25.15 | 41.590 | 48.101 | 53.867 | 64.566 |
+
+The last four columns give milliseconds between consecutive frame
+timestamps. Each movement window runs from one frame before the first
+position change over 0.001 game units to the last such change. It
+includes short gaps between input sequences. The published edit
+starts partway through the walk and continues after the player stops.
+
+The walks covered 67.25 and 67.88 game units. The endpoints were
+0.57 units apart. Comparing positions at each whole unit of travel
+from 10 to 60, the largest separation was 0.29 units or less.
+The repeat had normal music playback enabled and 351 entries in its
+first-use list, compared with 347 during recording. This pair of runs
+cannot isolate the cost of the recorder or predict handheld speed.
+
+All 685 renders closed on the repeat. The game returned through EVA
+to the main menu and quit cleanly. The test verified input release,
+the restored executable, saves, settings, diagnostic files, first-use
+lists and the previous capture listing.
+
 ### Playback checks
 
 The MP4 uses variable frame timing. All 986 output pictures, including
@@ -83,6 +117,15 @@ Short fades at the audio cuts avoid clicks. The decoded stereo tracks
 correlated above 0.99 with the original samples for both shots. Local
 Chromium tests at desktop and phone widths verified playback, audio
 decoding and seeking into gameplay.
+
+A separate check downloaded the live MP4 and matched it byte for
+byte to the copy on GitHub. The decoder returned 522 distinct
+gameplay pictures. We also followed **Jump to gameplay** in desktop
+Chromium at normal speed with audio enabled. The browser's presentation
+counter reached 522 and its playback quality counters reported zero
+dropped or corrupt frames. The page received 511 frame callbacks.
+Callbacks can skip a presentation, so the timestamp comparison above
+uses the file itself. Playback on other devices can vary.
 
 ## Checks and limits
 
@@ -118,6 +161,9 @@ listing were verified after restoration.
 | Local session log | `32967cae4c2af204a6cb747b1810c05b86a0808025299eff70af9a4cd0ebb069` |
 | Local frame records | `e5ec7b4a1e029e812c882074c643a2bb737d9205ce1a92753cb6e11de5e59347` |
 | Local evidence receipt | `b1b48b889f52cbd9c6e3261a8515ec55334ab433ad0afe8b3e54d882c663f92e` |
+| Repeat without recording, session log | `f9d3a02d9299592d428cd8386d884a732257d502cc0070085e90e8d63891fc08` |
+| Repeat without recording, frame records | `8c60b587118da868f72e5226616f4e73f0231feeef8ed1446b396f8f36d31744` |
+| Repeat without recording, evidence receipt | `5c080528c375736ec554bee2f4a962b9b7ea58ba20d5bfdaf883b85926e3b2da` |
 
 Only the reviewed MP4 and poster are published as new media. The
 raw pictures, audio blocks, console logs and player files stay private.

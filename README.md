@@ -16,6 +16,8 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physical PSTV. Gameplay starts at **0:16**. Dev483 averaged **25.3 fps** in this shot. The video preserves all 522 gameplay frames and the game’s stereo sound effects and dialogue. Loading and the start of the checkpoint are trimmed.
 
+[We repeated the same route with recording off](reports/DEV483_PSTV_VIDEO.md#how-the-same-route-ran-without-recording). During movement, the PSTV averaged **25.04 fps with recording and 25.15 fps without it**. Only the original movies use a 15 fps clock.
+
 [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691) · [Watch from the menu](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4) · [Video on GitHub](https://github.com/TheGh0stShip/RenegadeVita/blob/gh-pages/dev483-pstv-m02.mp4) · [Recording details and frame timing](reports/DEV483_PSTV_VIDEO.md)
 
 ## Get playing
@@ -36,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev490 · internal](reports/DEV490_SOUND_LOADING.md) | PSTV reached M03 with 99 sound files ready, up from 79 on dev489. The beach walk averaged 30.9 fps, down from 32.8 in the earlier run. |
 | [Dev489 · internal](reports/DEV489_PLAYER_BUILD.md) | From an M02 checkpoint, PSTV reached the score screen, played the full briefing, saved in M03 and accepted movement on the beach. |
 | [Dev488 · diagnostic](reports/DEV488_MOVIE_FRAMING.md) | Square switched movies between full screen and the original 4:3 picture. The menu and game kept their full width. |
 | [Dev487 · diagnostic](reports/DEV487_COMBAT_CAMERA.md) | PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. |

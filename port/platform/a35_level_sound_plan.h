@@ -37,6 +37,7 @@ struct A35PlannedSound {
 	std::string name;
 	bool positional; // WWAudio keeps larger files resident for 3D sounds
 	unsigned char group;
+	unsigned history_order = 0U;
 };
 
 class A35LevelSoundPlan {
@@ -80,8 +81,8 @@ public:
 	// Sounds that only the code of the mission's scripts names.
 	void Set_Mission(const char *archive) { mission = archive != NULL ? archive : ""; }
 
-	// A file that earlier games still had to read during this mission. It comes
-	// first, whatever else names it. Before Collect.
+	// The recorder visits these in first-use order. Keep that order just
+	// behind sounds that the placed scripts start immediately.
 	void Add_Noted(const char *name) { if (name != NULL && *name != 0) noted.push_back(Key(name)); }
 
 	// Objects the level creates later. Before Collect.
@@ -151,13 +152,27 @@ public:
 				[this](int id) { Add_Sound(id, Mission); });
 		for (DefinitionClass *definition : objects) Add_Soldier(definition);
 		Add_Presets(files, "surfaceeffects.ini", false, Surfaces);
-		const std::unordered_set<std::string> first(noted.begin(), noted.end());
-		for (A35PlannedSound &sound : sounds) if (first.count(Key(sound.name)) != 0U) sound.group = Noted;
-		for (const std::string &name : noted) Add_File(A35PlannedSound{ name, false, Noted });
-		// The spoken sounds of placed scripts were found first, but belong to
-		// the later group.
+		// The loading batch can fit only a prefix of the plan. Grouping past
+		// misses alone would put late encounters ahead of the opening sounds
+		// whenever the definition scan happened to find them first.
+		if (!noted.empty()) {
+			std::unordered_map<std::string, unsigned> first;
+			for (unsigned i = 0U; i < noted.size(); ++i) {
+				first.emplace(noted[i], i);
+				Add_File(A35PlannedSound{ noted[i], false, Noted });
+			}
+			for (A35PlannedSound &sound : sounds) {
+				if (sound.group == Start) continue;
+				const auto found = first.find(Key(sound.name));
+				if (found == first.end()) continue;
+				sound.group = Noted;
+				sound.history_order = found->second;
+			}
+		}
 		std::stable_sort(sounds.begin(), sounds.end(),
-			[](const A35PlannedSound &a, const A35PlannedSound &b) { return a.group < b.group; });
+			[](const A35PlannedSound &a, const A35PlannedSound &b) {
+				return a.group != b.group ? a.group < b.group : a.history_order < b.history_order;
+			});
 		texts.clear();
 		named = std::unordered_map<std::string, DefinitionClass *>();
 	}

@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev490 · Campaign audio on PSTV
+
+[Dev490](../DEV490_SOUND_LOADING.md) entered with 99 sound files ready, saved on the beach and walked 25.25 units. EVA showed the first objective. A separate dev488 stereo capture contained five matching speech onsets. The final line was still playing near pause. Verify its end and continue past the beach.
+
 ## Dev489 · Player build on PSTV
 
 [Dev489](../DEV489_PLAYER_BUILD.md) reached the beach through the M02 score screen. The autosave identified M03. The player moved 22.21 game units from the initial position. The game registered objectives on frames 844 and 1,173. EVA selected objective 1001 from two rows before the return to the menu. Quit ended the session cleanly. The rest of M03 remains open.

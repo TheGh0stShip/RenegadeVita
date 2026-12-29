@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev490](DEV490_SOUND_LOADING.md) · The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. | Check the end of the fifth spoken line and repeat the walk with the same start cue. |
 | [Dev489](DEV489_PLAYER_BUILD.md) · PSTV completed M02 from a checkpoint and opened M03 with recording and development checkpoints off. | Check the lift route and play through M03 in one session. Repeat on handheld. |
 | [Dev488](DEV488_MOVIE_FRAMING.md) · Six 4:3 movie stills on PSTV had 117 black pixels on each side. Full width returned on demand. | Check handheld controls, captions with matching data and gallery playback. |
 | [Dev487](DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. | Check handheld framing, close walls, camera motion and visibility at the new edges. |

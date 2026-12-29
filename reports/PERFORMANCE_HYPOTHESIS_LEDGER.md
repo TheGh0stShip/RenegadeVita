@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Sound loading · December 28, 2026
+
+[Dev490](DEV490_SOUND_LOADING.md) keeps startup sounds first and admits prior requests in first-use order. With history and a 5 MiB cap, six host cycles made 39 file requests after cache checks, down from 70. M03 reached frame 600 with 18 late read-ahead requests, down from 26. Walking P95 rose from 35.067 to 37.030 ms. Retain the ordering fix in alpha and repeat the timing test before making any speed claim.
+
 ## Camera-space normal preparation · December 28, 2026
 
 [Dev480](DEV480_CAMERA_NORMALS.md) reuses two inverse transposes within a mesh pass. Both settings drew 17,280 fallback batches. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms.

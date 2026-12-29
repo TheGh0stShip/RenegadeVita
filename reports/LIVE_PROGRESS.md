@@ -1,5 +1,23 @@
 # Live engineering progress
 
+## Gameplay recording · December 28, 2026
+
+[███] 3/3 [playback checks](DEV483_PSTV_VIDEO.md) complete.
+All 522 gameplay pictures matched the edit times within 0.5 ms.
+Chromium reported zero dropped frames. The paired PSTV averaged
+25.04 fps during movement with recording on and 25.15 with it off.
+The game quit cleanly and the previous state was verified.
+
+## Campaign sound loading · December 28, 2026
+
+[████] 4/4 [dev490 checks](DEV490_SOUND_LOADING.md) complete.
+The engine regression, sanitizer checks, 1,431 pure tests,
+canonical ARM package and Vita3K installation passed. The PSTV
+reached M03 and saved. Through frame 600, late read-ahead requests
+fell from 26 to 18. Walking averaged 30.9 fps versus 32.8 before.
+The console quit cleanly and restoration passed. Check the last
+spoken line and repeat the walk at the same point in the dialogue.
+
 ## Player build · December 28, 2026
 
 [████] 4/4 [dev489 checks](DEV489_PLAYER_BUILD.md) complete.

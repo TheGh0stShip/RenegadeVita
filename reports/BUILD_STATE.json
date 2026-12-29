@@ -1,4 +1,90 @@
 {
+  "dev490_sound_loading_20261228": {
+    "source_parent": "569ced3a05e37d49d90c4bce3ed70b3e59b5fff6",
+    "report": "reports/DEV490_SOUND_LOADING.md",
+    "status": "Internal player build. Alpha. Public dev419 and prerelease dev433 unchanged.",
+    "host": {
+      "focused": 14,
+      "pure_cases": 1431,
+      "pure_modules": 190,
+      "per_run_bytes": 5242880,
+      "cycles_per_comparison": 6,
+      "history_wav_requests_before_after": [
+        70,
+        39
+      ],
+      "fresh_wav_requests_before_after": [
+        70,
+        72
+      ],
+      "unchanged_fresh_plan_order": true,
+      "canonical_cases": 596,
+      "canonical_skipped": 1,
+      "canonical_additional_groups": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "reused_integrated_validation": "dev318"
+    },
+    "arm": {
+      "elf": "2fb59b429b3548afb3716c8ea288bfae639e6cd08788732ff7a60d210d0093ef",
+      "vpk": "76196aef4710db0290976f386df888c75894b9b044c625562655bcb719d2efe5",
+      "self": "f4ed4047d49a3140519d717f85ba25b6ae5916ef85940a3d29b5c6eca2db6dc7",
+      "vpk_entries": 7,
+      "package_checks": 19,
+      "artifact_checksums": 18,
+      "vita3k_self_verified": true,
+      "vita3k_launched": false
+    },
+    "pstv": {
+      "session": "25dc9522422d31d7964af103259268ef405838a5d5c9c30afdd687a3a9a1f446",
+      "flight": "42f15cbd794e6f399c86e5ed370913ef131ef503aa553ed5144d996c6c2023ad",
+      "receipt": "9ac354db2da420a13d50fdf76aef6db284166c7b7df61efa98ebc2ed8dc03093",
+      "title": "RNEGA3101",
+      "recording": false,
+      "development_checkpoints": false,
+      "campaign_pilot": false,
+      "m02_rank": 2,
+      "m03_briefing": {
+        "uploaded": 1631,
+        "dropped": 0,
+        "wall_ms": 108716
+      },
+      "m03_autosave_bytes": 765634,
+      "m03_frames": 1045,
+      "m03_walking_fps": 30.882,
+      "m03_read_ahead": {
+        "planned": 1221,
+        "budget_bytes": 5030904,
+        "ready": 99,
+        "at_frame_600": {
+          "used": 52,
+          "late": 18,
+          "evicted": 42
+        }
+      },
+      "session_through_m03_frame_600": {
+        "waited": 65,
+        "arrived": 64,
+        "over_50_ms": 3,
+        "peak_us": 181930,
+        "total_us": 880787
+      },
+      "eva_objectives": 1,
+      "inputs_released": 23,
+      "clean_exit": true,
+      "restored": true
+    },
+    "dev488_diagnostic_audio": {
+      "speech_onsets": 5,
+      "final_line_ending_verified": false,
+      "stereo_blocks": 2615,
+      "dropped": 0,
+      "receipt": "b8a7bd78d26fde219ef9d61436cc1623a7447fd465551bd79081cd6af92e5a44"
+    }
+  },
   "dev489_player_build_20261228": {
     "source_parent": "e94022fec7d6bce72ec88fd7613280fa731b64ec",
     "report": "reports/DEV489_PLAYER_BUILD.md",

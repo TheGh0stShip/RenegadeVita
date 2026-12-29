@@ -110,7 +110,7 @@ static VitaIndexedMeshBatch g_indexed_mesh_batch;
 static VitaVertexArrayBatch g_vertex_array_batch;
 static bool g_vertex_array_enabled=false;
 bool Vertex_Array_Batch_Eligible(const OriginalTextureCoordinateState *,bool,bool,
-    const Vector2 *const *) {
+    const Vector2 *const *,const Vector3 *,bool *) {
     assert(false && "vertex-array batches are disabled in this fixture");
     return false;
 }
@@ -167,6 +167,9 @@ bool Position_Coordinates(const OriginalTextureCoordinateState&) { return false;
 void Prepare_Position_Coordinates(const OriginalTextureCoordinateState&,const Matrix3D&,const Matrix3D&,float (*)[4]) { std::abort(); }
 float Position_Coordinate(const float*,const Vector3&) { std::abort(); }
 struct CameraNormalTransforms {};
+void Write_Mapped_Array_UV(const OriginalTextureCoordinateState &,const Vector2 *,
+    const Vector3 *,const Vector3 *,unsigned,const Matrix3D &,const Matrix3D &,
+    CameraNormalTransforms &,float *) { std::abort(); }
 bool Emit_Original_Texture_Coordinate(unsigned stage,unsigned,const OriginalTextureCoordinateState &s,
     const Vector2 *uv,const Vector3 *p,const Vector3 *n,unsigned i,
     const Matrix3D &world,const Matrix3D &view,const char *, CameraNormalTransforms &) {

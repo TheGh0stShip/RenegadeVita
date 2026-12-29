@@ -89,6 +89,33 @@ void glMultiTexCoord2f(unsigned unit,float s,float t) { emitted[unit]={s,t,1}; }
 void vglRenegadeTexCoord3f(unsigned unit,float s,float t,float q) { emitted[unit]={s,t,q}; }
 #include "material-production.inc"
 void equal(Vector3 a, Vector3 b) { assert(std::memcmp(&a, &b, sizeof(a)) == 0); }
+// Exercise both production paths. A mapped array write must not mutate GL
+// attributes, and the two stored floats must match the immediate submission.
+static void Compare_Mapped(const Matrix3D &world, const Matrix3D &view,
+    const Vector3 &point, const Vector3 &normal, const Vector2 &uv,
+    CameraNormalTransforms &array_transforms, CameraNormalTransforms &reference_transforms)
+{
+    for (DWORD mode : {D3DTSS_TCI_PASSTHRU, D3DTSS_TCI_CAMERASPACENORMAL,
+                       D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR}) {
+        OriginalTextureCoordinateState state = {};
+        state.texcoord_index = mode | 1U;
+        state.texture_transform_flags = D3DTTFF_COUNT2;
+        // Distinguish UV extension (u,v,1,0) from (x,y,z,1).
+        const float rows[4][2] = {{0.25f,-0.5f},{0.625f,0.25f},{-1.5f,0.125f},{0.5f,0.375f}};
+        for (unsigned i=0;i<4;++i)
+            for (unsigned j=0;j<2;++j) state.texture_transform.m[i][j]=rows[i][j];
+        const Vector2 *input = mode == D3DTSS_TCI_PASSTHRU ? &uv : nullptr;
+        const Vector3 *n = input ? nullptr : &normal;
+        float output[4] = {-10.f, 0.f, 0.f, -20.f};
+        const Vector3 before = emitted[1];
+        Write_Mapped_Array_UV(state,input,&point,n,0,world,view,array_transforms,output+1);
+        equal(before,emitted[1]);
+        assert(output[0]==-10.f && output[3]==-20.f);
+        assert(Emit_Original_Texture_Coordinate(1,1,state,input,&point,n,
+            0,world,view,nullptr,reference_transforms));
+        equal({output[1],output[2],1.f},emitted[1]);
+    }
+}
 void equal(const MaterialVertexColor &a, const MaterialVertexColor &b) {
     equal(a.final_color,b.final_color); assert(a.alpha==b.alpha);
     assert(a.lighting==b.lighting && a.light_count==b.light_count);
@@ -174,7 +201,7 @@ int main() {
         detail.texture_transform.m[1][0]=-0.25f;
         detail.texture_transform.m[0][1]=0.25f;
         detail.texture_transform.m[2][2]=1.0f;
-        CameraNormalTransforms stages;
+        CameraNormalTransforms stages, array_transforms;
         assert(!Emit_Original_Texture_Coordinate(0,0,base,nullptr,nullptr,nullptr,
             0,world_case,view_case,nullptr,stages) && !stages.ready);
         assert(!Emit_Original_Texture_Coordinate(1,1,detail,nullptr,nullptr,nullptr,
@@ -193,6 +220,8 @@ int main() {
                 0,world_case,view_case,nullptr,stages));
             equal(emitted[0],{expected.X*0.5f+0.0f,expected.Y*0.5f+0.0f,1.0f});
             equal(emitted[1],{reflection.Y*-0.25f+0.0f,reflection.X*0.25f+0.0f,reflection.Z+0.0f});
+            Compare_Mapped(world_case, view_case, point, normal, {n[0]*0.5f,n[1]*-1.25f},
+                           array_transforms, stages);
         }
         Vector3 indexed = Compute_Indexed_Camera_Space_Normal(world_row, view_row, input);
         assert(std::fabs(direct.X-indexed.X) < 0.00001f);
@@ -204,6 +233,9 @@ int main() {
     }
     Matrix3D singular;
     std::fill(singular.m, singular.m+9, 0.0f);
+    CameraNormalTransforms singular_array, singular_reference;
+    Compare_Mapped(singular, normal_world, {0,0,0}, {0,0,0}, {-0.f, 7.f},
+                   singular_array, singular_reference);
     const Vector3 fallback = Compute_World_Space_Normal(singular, {1,1,1});
     assert(fallback.X==0 && fallback.Y==0 && fallback.Z==1);
     for (bool invalid_world : {true,false}) {

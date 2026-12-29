@@ -128,8 +128,7 @@ DECLARE_SCRIPT(M06_Objective_Controller, "") // 100018
 		case 604: 
 			{
 				Commands->Add_Objective(604, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M06_04, NULL, IDS_Enc_Obj_Primary_M06_04);
-			//	object = Commands->Find_Object(mendoza_id);
-				object = Commands->Find_Object(108275);
+				object = mendoza_id ? Commands->Find_Object(mendoza_id) : NULL;
 				if(object)
 				{
 					Commands->Set_Objective_Radar_Blip_Object(604, object);
@@ -523,7 +522,12 @@ DECLARE_SCRIPT(M06_Sydney_Mobius, "")
 		//		}
 				
 				// Mission objective to defeat Mendoza
-				Commands->Send_Custom_Event(obj, Commands->Find_Object(100018), 604, 3, 0.0f);
+				// The courtyard creates a new object. Bind its runtime ID before
+				// the controller adds the objective and resolves its HUD target.
+				GameObject *controller = Commands->Find_Object(100018);
+				Commands->Send_Custom_Event(obj, controller, M06_MENDOZA_ID,
+					mendoza != NULL ? Commands->Get_ID(mendoza) : 0, 0.0f);
+				Commands->Send_Custom_Event(obj, controller, 604, 3, 0.0f);
 				// Make Sydney indestructible
 				Commands->Set_Shield_Strength (obj, 100 );
 				Commands->Set_Shield_Type (obj, "Blamo");

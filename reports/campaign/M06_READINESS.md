@@ -1,5 +1,14 @@
 # M06 completion readiness
 
+## Dev497 · Courtyard objective
+
+The [courtyard script](../../staging/scripts/Mission06.cpp) passes the
+runtime ID to the objective controller before adding 604. The native
+end sequence resolves a pending 604 before calling mission success once.
+The [host route](../DEV497_CAMPAIGN_OBJECTIVES.md) verified the live actor
+reference, priority, position and completed status at 16 and 33 ms. Both
+runs reached all twelve escort destinations and continued into M07.
+
 ## Dev367 · Mendoza arrival and interrupted sound delivery
 
 At a 16 ms step, saving immediately after Mendoza appeared interrupted
@@ -204,10 +213,8 @@ object 100018 together with `M06_Destruction_Stub` and
    the flyover controller picks one of them (`:4941-4980`), Test_Cinematic
    destroys its empty controller and the ambient flyover chain stops. Retail PC
    does the same, and it does not affect completion.
-4. **Radar blip lookup.** Objective 604 looks up 108275, which is not
-   serialized (null-guarded at `:127`), so Mendoza gets no radar blip.
-   Objective 604 also stays Pending at success because the boss class, not the
-   script, completes the mission.
+4. **Radar blip lookup.** Fixed in dev497. Earlier builds looked up
+   an absent actor at 108275 and left 604 pending after mission success.
 5. **Sydney pathing.** Sydney must reach `SYDNEY_END_POS` within 5 m
    (`:3106-3113`) for the cowering state and death trigger. This depends on
    the pathfind `Goto` working on the Vita.

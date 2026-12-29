@@ -1,5 +1,14 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev497 · Six secondary objectives
+
+[Dev497](../DEV497_CAMPAIGN_OBJECTIVES.md) changed the handling of 1008,
+1009, 1010, 1011, 1014 and 1017. Each conversation registers its monitor
+before startup. A missing conversation uses the same completion callback.
+The remaining LOW site, 1019, already receives credit before playback.
+The static audit classifies secondary effects as LOW even with a monitor
+in place. The host handed off to M11 at both 16 and 33 ms.
+
 ## Dev445 eastern gate · December 28, 2026
 
 The 16 ms assisted campaign completed objective 1005 at (65.8, −68.3,
@@ -436,7 +445,7 @@ patches, PASS, zero fuzz, and only `staging/scripts/Mission10.cpp` changes (plus
   non-pending objective. Counting, the seventh-primary cinematic and the 1003
   completion timer are unchanged.
 - **7 LOW gates** (M10CON052, 045, 021, 031, 037, 043, 040 for secondaries 1019,
-  1017, 1008, 1009, 1010, 1011, 1014). Not changed. A preempted conversation leaves
+  1017, 1008, 1009, 1010, 1011, 1014). Before dev497, a preempted conversation could leave
   only a secondary pending. Secondary HUD priorities are 50-59, always below every
   primary (73-80), so none of them hides primary guidance. M10CON052 is also
   redundant: the controller already adds and accomplishes 1019 before starting it

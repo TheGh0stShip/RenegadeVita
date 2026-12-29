@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Campaign objectives · December 28, 2026
+
+[Dev497](DEV497_CAMPAIGN_OBJECTIVES.md) fixes the M06 courtyard marker and completion status, six M10 secondary objectives and the M11 rescue marker. Separate assisted host checks covered M03–M11. All nine checks passed at a 16 ms simulation step. At 33 ms the player died in M05 twice before the first contact. M03 covered travel only. The ARM package passed local checks. Physical testing remains paused.
+
 ## Renderer · December 28, 2026
 
 [Dev495](PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) removes redundant texture state changes and checks one box corner per camera plane when deciding whether to draw a mesh. Host comparisons matched the original decisions across 209,260 cases. The ARM build passed packaging. Hardware testing is paused.

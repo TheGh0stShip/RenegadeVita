@@ -1,5 +1,11 @@
 # Campaign beta readiness · 2026-12-28
 
+[Dev497 covered M03–M11 on the host](../DEV497_CAMPAIGN_OBJECTIVES.md).
+At 16 ms the M03 travel test, seven separate handoffs and M11 finale
+passed. At 33 ms the player died twice in M05 before the first contact.
+These runs use assistance and separate starting states. Full traversal
+and visual confirmation of the new markers remain open.
+
 **Decision — remain in alpha.** A campaign beta should let a player install
 the game, start a new profile, finish the campaign through normal play,
 recover from failure and return to the menu with progress intact. Reserve

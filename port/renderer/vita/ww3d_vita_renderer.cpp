@@ -1489,6 +1489,26 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, GLenum texture_unit,
 	return true;
 }
 
+// Only for nonprojected COUNT2 stages admitted by Vertex_Array_Batch_Eligible.
+// Use the same camera and DX8 math as the immediate emitter. In particular,
+// ordinary UVs and generated vectors have different homogeneous extensions.
+static void Write_Mapped_Array_UV(const OriginalTextureCoordinateState &state,
+	const Vector2 *uvs, const Vector3 *vertices, const Vector3 *normals, unsigned index,
+	const Matrix3D &world, const Matrix3D &view, CameraNormalTransforms &transforms, float *uv)
+{
+	const DWORD mode = Texture_Coordinate_Mode(state);
+	Vector3 source;
+	if (mode == D3DTSS_TCI_PASSTHRU) {
+		source = Vector3(uvs[index].X, uvs[index].Y, 0.0f);
+	} else if (mode == D3DTSS_TCI_CAMERASPACENORMAL) {
+		source = Compute_Camera_Space_Normal(world, view, normals[index], transforms);
+	} else {
+		source = Compute_Camera_Space_Reflection(world, view, vertices[index], normals[index], transforms);
+	}
+	float q;
+	Apply_DX8_Texture_Transform(state, source.X, source.Y, source.Z, 1.0f, uv, uv + 1, &q);
+}
+
 Vector3 Transform_DX8_Row_Point(const float *matrix, const Vector3 &position)
 {
 	return Vector3(
@@ -5754,30 +5774,41 @@ static float Position_Coordinate(const float *row, const Vector3 &position)
 	return row[0] * position.X + row[1] * position.Y + row[2] * position.Z + row[3];
 }
 
-// A per-frame batch may use client arrays only when they hand vitaGL exactly
-// what the immediate path would: original pass-through UVs on every stage that
-// carries coordinates (no generated, transformed or projective ones), a UV
-// array behind each such stage, the GL texture units enabled for exactly those
-// stages (vitaGL derives the attribute layout from the enabled units), and no
-// pending first-occurrence coordinate breadcrumb from the per-vertex path.
+// vitaGL derives the attribute layout from the enabled units. Only admit
+// stages whose two output components we can reproduce for every vertex.
+// Projected stages still need the immediate path's interpolated divisor.
 static bool Vertex_Array_Batch_Eligible(const OriginalTextureCoordinateState *states,
-	bool texture0, bool detail, const Vector2 *const *uvs)
+	bool texture0, bool detail, const Vector2 *const *uvs, const Vector3 *normals,
+	bool *mapped)
 {
 	if (detail && !texture0) return false;
 	const bool active[MeshMatDescClass::MAX_TEX_STAGES] = { texture0, detail };
 	for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
+		mapped[stage] = false;
 		const NativeTextureStageCache &unit = g_texture_stage_cache[stage];
 		if (!unit.enabled_known || unit.enabled != active[stage]) return false;
 		const DWORD flags = states[stage].texture_transform_flags;
 		const DWORD count = flags & 0xffU;
-		if (active[stage] ? !Position_Coordinates(states[stage]) &&
-				(Texture_Coordinate_Mode(states[stage]) != D3DTSS_TCI_PASSTHRU ||
-				flags != D3DTTFF_DISABLE) :
-			(flags & D3DTTFF_PROJECTED) != 0U && count >= D3DTTFF_COUNT2 &&
-				count <= D3DTTFF_COUNT4) return false;
+		if ((flags & D3DTTFF_PROJECTED) != 0U && count >= D3DTTFF_COUNT2 &&
+			count <= D3DTTFF_COUNT4) return false;
+		if (!active[stage]) continue;
+		if (Position_Coordinates(states[stage])) {
+			if (!g_logged_first_generated_texture_coordinate) return false;
+			continue;
+		}
+		const DWORD mode = Texture_Coordinate_Mode(states[stage]);
+		if (mode == D3DTSS_TCI_PASSTHRU) {
+			if (uvs[stage] == NULL && (stage == 0U || uvs[0] == NULL)) return false;
+			if (flags == D3DTTFF_DISABLE) continue;
+		} else if (mode == D3DTSS_TCI_CAMERASPACENORMAL ||
+			mode == D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR) {
+			if (normals == NULL || !g_logged_first_generated_texture_coordinate) return false;
+		} else {
+			return false;
+		}
+		if (flags != D3DTTFF_COUNT2) return false;
+		mapped[stage] = true;
 	}
-	if (texture0 && uvs[0] == NULL && !Position_Coordinates(states[0])) return false;
-	if (detail && uvs[1] == NULL && uvs[0] == NULL && !Position_Coordinates(states[1])) return false;
 	return !texture0 || g_logged_first_passthrough_texture_v_preserved;
 }
 
@@ -6474,6 +6505,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				static_cast<uint32_t>(submitted_triangle_count) * 3U);
 		bool array_batch = false;
 		bool position_coordinates[MeshMatDescClass::MAX_TEX_STAGES] = {};
+		bool mapped_coordinates[MeshMatDescClass::MAX_TEX_STAGES] = {};
 		float coordinate_rows[MeshMatDescClass::MAX_TEX_STAGES][2][4];
 		bool current_texturing = false;
 		// Per-batch hoists (SKIN_PATH_COST item 6): texture names, the skin
@@ -6567,6 +6599,10 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				if (position_coordinates[0]) {
 					uv[0] = Position_Coordinate(coordinate_rows[0][0], vertices[vertex_index]);
 					uv[1] = Position_Coordinate(coordinate_rows[0][1], vertices[vertex_index]);
+				} else if (mapped_coordinates[0]) {
+					Write_Mapped_Array_UV(current_texture_coordinates[0], current_uvs[0],
+						vertices, normals, vertex_index, original_world_transform,
+						original_view_transform, camera_normals, uv);
 				} else {
 					uv[0] = current_uvs[0][vertex_index].X;
 					uv[1] = current_uvs[0][vertex_index].Y;
@@ -6579,6 +6615,10 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 				if (position_coordinates[1]) {
 					uv[0] = Position_Coordinate(coordinate_rows[1][0], vertices[vertex_index]);
 					uv[1] = Position_Coordinate(coordinate_rows[1][1], vertices[vertex_index]);
+				} else if (mapped_coordinates[1]) {
+					Write_Mapped_Array_UV(current_texture_coordinates[1], detail_uvs,
+						vertices, normals, vertex_index, original_world_transform,
+						original_view_transform, camera_normals, uv);
 				} else {
 					uv[0] = detail_uvs[vertex_index].X;
 					uv[1] = detail_uvs[vertex_index].Y;
@@ -6756,7 +6796,8 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 					array_batch = array_pass && g_logged_first_material_lighting &&
 						!batch_skin_names_recordable &&
 						Vertex_Array_Batch_Eligible(current_texture_coordinates,
-							bound_textures[0] != NULL, current_detail_stage, current_uvs);
+							bound_textures[0] != NULL, current_detail_stage, current_uvs,
+							normals, mapped_coordinates);
 					for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
 						position_coordinates[stage] = array_batch &&
 							(stage == 0U ? bound_textures[0] != NULL : current_detail_stage) &&
@@ -6771,6 +6812,7 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 #endif
 					if (array_batch && uniform_pass && model_triangle_order &&
 						!position_coordinates[0] && !position_coordinates[1] &&
+						!mapped_coordinates[0] && !mapped_coordinates[1] &&
 						Mesh_Indices_In_Range(triangles, triangle_count, vertex_count)) {
 						// The whole pass is this one batch. Positions, coordinates
 						// and indices already are its streams; only colours change.

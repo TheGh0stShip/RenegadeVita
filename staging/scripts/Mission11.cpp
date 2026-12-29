@@ -485,7 +485,11 @@ DECLARE_SCRIPT(M11_Mission_Controller_JDG, "")
 						Vector3 sydenysLocation (0.000f, 96.000f, -34.250f);
 						//Commands->Add_Objective( M11_SECOND_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M11_01 );
 						Commands->Add_Objective( M11_SECOND_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M11_01, NULL, IDS_Enc_Obj_Primary_M11_01 );
-						Commands->Set_Objective_HUD_Info_Position( M11_SECOND_OBJECTIVE_JDG, -1, "POG_M11_1_01.tga", IDS_POG_RESCUE, sydenysLocation );
+						// The museum ping can arrive while the intro is still pending.
+						// Apply the same target check when the objective arrives last.
+						const bool pinged = evaPingedSydneyConvDelivered &&
+							Commands->Find_Object ( M11_SIMPLE_SYDNEY_MOBIUS_JDG ) != NULL;
+						Commands->Set_Objective_HUD_Info_Position( M11_SECOND_OBJECTIVE_JDG, pinged ? 90 : -1, "POG_M11_1_01.tga", IDS_POG_RESCUE, sydenysLocation );
 						
 					}
 					break;

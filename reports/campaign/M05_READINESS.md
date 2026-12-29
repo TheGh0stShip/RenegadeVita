@@ -1,5 +1,15 @@
 # M05 campaign readiness
 
+## Dev497 · Second simulation step
+
+The assisted town route passed at 16 ms and loaded M06. Two fresh
+33 ms runs ended at frame 509 with a player death. The
+[route](../../tools/host_a30_definitions/m05_cathedral_probe.h)
+waits until frame 1,200 for its first contact. The player was still
+at the opening when both runs ended. This leaves the approach open.
+Retain the original difficulty and triggers pending a comparison with
+movement through the town. See the [campaign checks](../DEV497_CAMPAIGN_OBJECTIVES.md).
+
 ## Dev445 assisted campaign · December 28, 2026
 
 At 16 ms the pilot stopped just outside zone 107478 at (−554.5, −87.6,

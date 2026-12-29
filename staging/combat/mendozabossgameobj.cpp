@@ -61,6 +61,7 @@
 #include "activeconversation.h"
 #include "conversation.h"
 #include "combat.h"
+#include "objectives.h"
 #include "assetmgr.h"
 #include "ccamera.h"
 #include "gameobjmanager.h"
@@ -1614,6 +1615,15 @@ MendozaBossGameObjClass::On_CAMERA_STATE_LOOK_AT_DEAD_BOSS_Think (void)
 		//
 		//	Trigger mission success
 		//
+		// The native end sequence owns success. Sending the script's
+		// completion event here would also finish the mission a second time.
+		for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
+			const Objective *objective = ObjectiveManager::Get_Objective (i);
+			if (objective->ID == 604 && objective->Status == ObjectiveManager::STATUS_IS_PENDING) {
+				ObjectiveManager::Set_Objective_Status (604, ObjectiveManager::STATUS_ACCOMPLISHED);
+				break;
+			}
+		}
 		CombatManager::Mission_Complete (true);
 	}
 

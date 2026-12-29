@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5db0c2b9ae43a05830d3986b9913ed2b9777f75ffe2de579d4e37d3d30a62589",
-  "patch_count": 855,
+  "stage_script_sha256": "e3d19f3cef451304f7550c62926494f43c066e603815bb22773f6eeab08a8fcc",
+  "patch_count": 859,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4278,7 +4278,27 @@
       "path": "port/patches/ww3d2-a55-mesh-frustum.patch",
       "stage_directory": "",
       "sha256": "e10f77042e3a3f521e9d64b2d845f7b21100a6bfdc3a559c466a92e34470de8c"
+    },
+    {
+      "path": "port/patches/scripts-a56-m06-courtyard-marker.patch",
+      "stage_directory": "",
+      "sha256": "21f0486d9b8619430bd891f0d563a280c1424096fd153ebd10626c3c8d8a502c"
+    },
+    {
+      "path": "port/patches/combat-a56-m06-courtyard-completion.patch",
+      "stage_directory": "",
+      "sha256": "c8dba1334d24b6c24d4e9c71b76485b6f1843f7bb905f06453b4483d79f5d329"
+    },
+    {
+      "path": "port/patches/scripts-a56-m10-secondary-conversations.patch",
+      "stage_directory": "",
+      "sha256": "1908e5809f0c997ab7f59ed612f8e6a644992bb245c9559c3f3227cf5f147041"
+    },
+    {
+      "path": "port/patches/scripts-a56-m11-rescue-marker.patch",
+      "stage_directory": "",
+      "sha256": "10a27b2eed2f188a6bb5a1c98e710c22fe2eebb2a26f57cb8dbd1a3d66b2c094"
     }
   ],
-  "registry_sha256": "39f0c6163e82b35a327e1ea66b5333ad06343752ecf4713416c229a6fc6230c7"
+  "registry_sha256": "ce3773ae693271cb0c211d42715c2f2b65502ee483dc15d8d6f1723bbf6a22b0"
 }

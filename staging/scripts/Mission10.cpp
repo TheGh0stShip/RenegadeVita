@@ -508,10 +508,17 @@ DECLARE_SCRIPT(M10_Objective_Controller, "")
 						if (++w_sam_count == 2)
 						{
 							int id = Commands->Create_Conversation("M10CON045", 99, 2000, false);
-							Commands->Join_Conversation(NULL, id);
-							Commands->Join_Conversation(STAR, id);
-							Commands->Start_Conversation(id, 100045);
-							Commands->Monitor_Conversation(obj, id);
+							if (id < 0)
+							{
+								Action_Complete(obj, 100045, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+							}
+							else
+							{
+								Commands->Join_Conversation(NULL, id);
+								Commands->Join_Conversation(STAR, id);
+								Commands->Monitor_Conversation(obj, id);
+								Commands->Start_Conversation(id, 100045);
+							}
 
 							Vector3 drop_loc = Commands->Get_Position (Commands->Find_Object (2005997));
 							float facing = Commands->Get_Facing (Commands->Find_Object (2005997));
@@ -988,10 +995,17 @@ DECLARE_SCRIPT(M10_Hand_Of_Nod, "")
 	void Killed(GameObject * obj, GameObject * killer)
 	{
 		int id = Commands->Create_Conversation("M10CON021", 99, 2000, false);
-		Commands->Join_Conversation(NULL, id);
-		Commands->Join_Conversation(STAR, id);
-		Commands->Start_Conversation(id, 100021);
-		Commands->Monitor_Conversation(obj, id);
+		if (id < 0)
+		{
+			Action_Complete(obj, 100021, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+		}
+		else
+		{
+			Commands->Join_Conversation(NULL, id);
+			Commands->Join_Conversation(STAR, id);
+			Commands->Monitor_Conversation(obj, id);
+			Commands->Start_Conversation(id, 100021);
+		}
 	}
 };
 
@@ -1010,10 +1024,17 @@ DECLARE_SCRIPT(M10_Refinery, "")
 	void Killed(GameObject * obj, GameObject * killer)
 	{
 		int id = Commands->Create_Conversation("M10CON031", 99, 2000, false);
-		Commands->Join_Conversation(STAR, id);
-		Commands->Join_Conversation(NULL, id);
-		Commands->Start_Conversation(id, 100031);
-		Commands->Monitor_Conversation(obj, id);
+		if (id < 0)
+		{
+			Action_Complete(obj, 100031, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+		}
+		else
+		{
+			Commands->Join_Conversation(STAR, id);
+			Commands->Join_Conversation(NULL, id);
+			Commands->Monitor_Conversation(obj, id);
+			Commands->Start_Conversation(id, 100031);
+		}
 	}
 };
 
@@ -1034,9 +1055,16 @@ DECLARE_SCRIPT(M10_Airstrip, "")
 		Commands->Send_Custom_Event(obj, Commands->Find_Object (1100161), NO_DROP, 0);
 
 		int id = Commands->Create_Conversation("M10CON037", 99, 2000, false);
-		Commands->Join_Conversation(NULL, id);
-		Commands->Start_Conversation(id, 100037);
-		Commands->Monitor_Conversation(obj, id);
+		if (id < 0)
+		{
+			Action_Complete(obj, 100037, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+		}
+		else
+		{
+			Commands->Join_Conversation(NULL, id);
+			Commands->Monitor_Conversation(obj, id);
+			Commands->Start_Conversation(id, 100037);
+		}
 	}
 };
 
@@ -1087,10 +1115,17 @@ DECLARE_SCRIPT(M10_Silo_Controller, "")
 			if (count >= 2)
 			{
 				int id = Commands->Create_Conversation("M10CON043", 99, 2000, false);
-				Commands->Join_Conversation(STAR, id);
-				Commands->Join_Conversation(NULL, id);
-				Commands->Start_Conversation(id, 100043);
-				Commands->Monitor_Conversation(obj, id);
+				if (id < 0)
+				{
+					Action_Complete(obj, 100043, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+				}
+				else
+				{
+					Commands->Join_Conversation(STAR, id);
+					Commands->Join_Conversation(NULL, id);
+					Commands->Monitor_Conversation(obj, id);
+					Commands->Start_Conversation(id, 100043);
+				}
 			}
 		}
 	}
@@ -4137,10 +4172,17 @@ DECLARE_SCRIPT(M10_Helipad_Destroyed, "PadNumber:int")
 		case 1: 
 			{
 				int id = Commands->Create_Conversation("M10CON040", 99, 2000, false);
-				Commands->Join_Conversation(NULL, id);
-				Commands->Join_Conversation(STAR, id);
-				Commands->Start_Conversation(id, 100040);
-				Commands->Monitor_Conversation(obj, id);
+				if (id < 0)
+				{
+					Action_Complete(obj, 100040, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+				}
+				else
+				{
+					Commands->Join_Conversation(NULL, id);
+					Commands->Join_Conversation(STAR, id);
+					Commands->Monitor_Conversation(obj, id);
+					Commands->Start_Conversation(id, 100040);
+				}
 			}
 			break;
 		case 2:

@@ -2,6 +2,8 @@
 
 ## December 28, 2026
 
+[Dev497](DEV497_CAMPAIGN_OBJECTIVES.md) fixes the M06 courtyard marker and completion status, six M10 secondary objectives and the M11 rescue marker. Separate assisted host checks covered M03–M11. All nine checks passed at a 16 ms simulation step. At 33 ms the player died in M05 twice before the first contact. M03 covered travel only. The ARM package passed local checks. Physical testing remains paused.
+
 [Dev495](PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) removes redundant texture state changes and checks one box corner per camera plane when deciding whether to draw a mesh. Host comparisons matched the original decisions across 209,260 cases. The ARM build passed packaging. Hardware testing is paused.
 
 [Dev494](DEV494_DAM_WALK.md) is the most recent player build tested on hardware. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.

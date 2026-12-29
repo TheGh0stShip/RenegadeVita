@@ -498,6 +498,9 @@ float Clamp01(float value)
 }
 
 struct CameraNormalTransforms {};
+void Write_Mapped_Array_UV(const OriginalTextureCoordinateState &, const Vector2 *,
+	const Vector3 *, const Vector3 *, unsigned, const Matrix3D &, const Matrix3D &,
+	CameraNormalTransforms &, float *) { std::abort(); }
 bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
 	const OriginalTextureCoordinateState &state, const Vector2 *uvs, const Vector3 *,
 	const Vector3 *, unsigned vertex_index, const Matrix3D &world_transform,
@@ -573,7 +576,7 @@ VitaVertexArrayBatch g_vertex_array_batch;
 bool g_vertex_array_enabled = false;
 uint64_t g_vertex_array_batches = 0, g_vertex_array_corners = 0;
 bool Vertex_Array_Batch_Eligible(const OriginalTextureCoordinateState *, bool, bool,
-	const Vector2 *const *)
+	const Vector2 *const *, const Vector3 *, bool *)
 {
 	return false;
 }

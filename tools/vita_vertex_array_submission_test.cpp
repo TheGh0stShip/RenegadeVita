@@ -83,6 +83,7 @@ enum : DWORD {
 	D3DTSS_TCI_PASSTHRU = 0x00000000U,
 	D3DTSS_TCI_CAMERASPACENORMAL = 0x00010000U,
 	D3DTSS_TCI_CAMERASPACEPOSITION = 0x00020000U,
+	D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR = 0x00030000U,
 	D3DTTFF_DISABLE = 0U,
 	D3DTTFF_COUNT1 = 1U,
 	D3DTTFF_COUNT2 = 2U,
@@ -260,6 +261,7 @@ static bool g_logged_first_stage1_mesh = false;
 static bool g_logged_first_skin_texture_color = false;
 static bool g_logged_first_material_lighting = false;
 static bool g_logged_first_passthrough_texture_v_preserved = false;
+static bool g_logged_first_generated_texture_coordinate = false;
 static void Record_Breadcrumb(const char *tag, const char *format);
 // First-occurrence breadcrumbs are part of the compared sequence; only the
 // array path's own breadcrumb is mode specific.
@@ -523,9 +525,30 @@ void Prepare_Position_Coordinates(const OriginalTextureCoordinateState &state,
 static float Position_Coordinate(const float *row, const Vector3 &position);
 
 struct CameraNormalTransforms {};
+// Distinct, easily checked sources for the full draw comparison. The
+// material test separately exercises the real camera and transform math.
+Vector3 Compute_Camera_Space_Normal(const Matrix3D &world, const Matrix3D &view,
+	const Vector3 &normal, CameraNormalTransforms &)
+{
+	return Vector3(normal.Y + world.offset, normal.Z + view.offset, normal.X);
+}
+Vector3 Compute_Camera_Space_Reflection(const Matrix3D &world, const Matrix3D &view,
+	const Vector3 &position, const Vector3 &normal, CameraNormalTransforms &)
+{
+	return Vector3(normal.X + position.Z + view.offset, normal.Z - position.Y + world.offset, position.X);
+}
+void Apply_DX8_Texture_Transform(const OriginalTextureCoordinateState &state, float x, float y,
+	float z, float w, float *s, float *t, float *q)
+{
+	CHECK(state.texture_transform_flags == D3DTTFF_COUNT2 && w == 1.f);
+	*s = x * 2.f + z + 0.125f;
+	*t = y * -3.f - z;
+	*q = 1.f;
+}
+
 bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
 	const OriginalTextureCoordinateState &state, const Vector2 *uvs, const Vector3 *positions,
-	const Vector3 *, unsigned vertex_index, const Matrix3D &world_transform,
+	const Vector3 *normals, unsigned vertex_index, const Matrix3D &world_transform,
 	const Matrix3D &view_transform, const char *, CameraNormalTransforms &)
 {
 	CHECK(stage < 2U && texture_unit == (stage == 0U ? GL_TEXTURE0 : GL_TEXTURE1));
@@ -536,6 +559,25 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
 		Prepare_Position_Coordinates(state, world_transform, view_transform, rows);
 		g_uv[stage][0] = Position_Coordinate(rows[0], positions[vertex_index]);
 		g_uv[stage][1] = Position_Coordinate(rows[1], positions[vertex_index]);
+		if (!g_logged_first_generated_texture_coordinate)
+			Record_Breadcrumb("mesh-submit", "first generated texture coordinates");
+		g_logged_first_generated_texture_coordinate = true;
+		return true;
+	}
+	const DWORD mode = Texture_Coordinate_Mode(state);
+	if (mode == D3DTSS_TCI_CAMERASPACENORMAL || mode == D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR) {
+		if (!normals) return false;
+		const Vector3 &n = normals[vertex_index], &p = positions[vertex_index];
+		if (mode == D3DTSS_TCI_CAMERASPACENORMAL) {
+			g_uv[stage][0] = (n.Y + kWorldOffset) * 2.f + n.X + 0.125f;
+			g_uv[stage][1] = (n.Z + kViewOffset) * -3.f - n.X;
+		} else {
+			g_uv[stage][0] = (n.X + p.Z + kViewOffset) * 2.f + p.X + 0.125f;
+			g_uv[stage][1] = (n.Z - p.Y + kWorldOffset) * -3.f - p.X;
+		}
+		if (!g_logged_first_generated_texture_coordinate)
+			Record_Breadcrumb("mesh-submit", "first generated texture coordinates");
+		g_logged_first_generated_texture_coordinate = true;
 		return true;
 	}
 	if (uvs == nullptr) return false;
@@ -549,7 +591,7 @@ bool Emit_Original_Texture_Coordinate(unsigned stage, unsigned texture_unit,
 		g_uv[stage][1] = uvs[vertex_index].Y;
 		return true;
 	}
-	// Stand-in for generated/transformed coordinates: any distinct function.
+	// Transformed pass-through coordinates.
 	g_uv[stage][0] = uvs[vertex_index].X * 2.0f + 0.125f;
 	g_uv[stage][1] = uvs[vertex_index].Y * -3.0f;
 	return true;
@@ -844,6 +886,7 @@ static Recording Run(const Fixture &fixture, const Options &options, bool arrays
 	g_logged_first_material_lighting = options.logged;
 	g_logged_first_skin_texture_color = options.logged;
 	g_logged_first_passthrough_texture_v_preserved = options.logged;
+	g_logged_first_generated_texture_coordinate = options.logged;
 	g_logged_first_user_lighting = g_logged_first_skin_passthrough_texture_v_preserved =
 		g_logged_first_stage1_mesh = options.logged;
 	g_evaluations.clear();
@@ -898,6 +941,130 @@ static void Compare(const Fixture &fixture, const Recording &reference, const Re
 			used.count(std::get<1>(evaluation)) == 0U);
 }
 
+static void Check_Mapping_Admission()
+{
+	const Vector2 one = {2.f, -3.f};
+	const Vector3 n(1, 0, 0);
+	const Vector2 *uvs[2] = {nullptr, nullptr};
+	OriginalTextureCoordinateState states[2] = {
+		{D3DTSS_TCI_CAMERASPACENORMAL, D3DTTFF_COUNT2},
+		{D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR | 1U, D3DTTFF_COUNT2}};
+	bool mapped[2] = {};
+	Reset_Shim();
+	for (auto &unit : g_texture_stage_cache) unit = {true, true};
+	g_logged_first_passthrough_texture_v_preserved = true;
+	g_logged_first_generated_texture_coordinate = false;
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+	g_logged_first_generated_texture_coordinate = true;
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, nullptr, mapped));
+	CHECK(Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+	CHECK(mapped[0] && mapped[1]);
+	for (DWORD flag : {DWORD(D3DTTFF_COUNT1), DWORD(D3DTTFF_COUNT3), DWORD(D3DTTFF_COUNT4),
+		DWORD(D3DTTFF_COUNT2 | D3DTTFF_PROJECTED), DWORD(D3DTTFF_COUNT3 | D3DTTFF_PROJECTED),
+		DWORD(D3DTTFF_COUNT4 | D3DTTFF_PROJECTED)}) {
+		states[1].texture_transform_flags = flag;
+		CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+	}
+	g_texture_stage_cache[1].enabled = false;
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, false, uvs, &n, mapped));
+	g_texture_stage_cache[1].enabled = true;
+	states[1] = {1U, D3DTTFF_COUNT2};
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+	uvs[0] = &one; // The detail stage can use the base UV array.
+	CHECK(Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+	states[0] = {0U, D3DTTFF_DISABLE};
+	CHECK(Vertex_Array_Batch_Eligible(states, true, true, uvs, nullptr, mapped));
+	CHECK(!mapped[0] && mapped[1]);
+	states[0] = {D3DTSS_TCI_CAMERASPACEPOSITION, D3DTTFF_COUNT2};
+	g_logged_first_generated_texture_coordinate = false;
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, nullptr, mapped));
+	g_logged_first_generated_texture_coordinate = true;
+	CHECK(Vertex_Array_Batch_Eligible(states, true, true, uvs, nullptr, mapped));
+	states[1].texcoord_index = 0x40000U;
+	CHECK(!Vertex_Array_Batch_Eligible(states, true, true, uvs, &n, mapped));
+}
+
+static void Check_Mapped_Draws(World &world)
+{
+	struct Stage { DWORD mode, flags; bool mapped; };
+	const Stage stages[] = {
+		{D3DTSS_TCI_PASSTHRU, D3DTTFF_DISABLE, false},
+		{D3DTSS_TCI_CAMERASPACEPOSITION, D3DTTFF_COUNT2, false},
+		{D3DTSS_TCI_PASSTHRU, D3DTTFF_COUNT2, true},
+		{D3DTSS_TCI_CAMERASPACENORMAL, D3DTTFF_COUNT2, true},
+		{D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR, D3DTTFF_COUNT2, true}};
+	unsigned draws = 0, corners = 0, slots = 0;
+	for (auto base : stages) for (auto detail : stages) for (bool skin : {false, true}) {
+		if (!base.mapped && !detail.mapped) continue;
+		Fixture f = Make_Fixture("mapped", world, 496U, skin, 64, 220, 1, false);
+		g_fixture_name = "mapped";
+		VertexMaterialClass mat;
+		mat.mode[0] = base.mode;
+		mat.mode[1] = detail.mode;
+		mat.flags[0] = base.flags;
+		mat.flags[1] = detail.flags;
+		for (auto &m : f.materials[0]) m = &mat;
+		for (auto &t : f.textures[0][0]) t = &world.textures[0];
+		for (auto &t : f.textures[0][1]) t = &world.textures[1];
+		for (auto &s : f.shaders[0]) s = SHADER_TEXTURING | SHADER_POST_DETAIL;
+		f.triangles.back()[2] = f.triangles.front()[0];
+		if (base.mode != D3DTSS_TCI_PASSTHRU && detail.mode != D3DTSS_TCI_PASSTHRU) {
+			for (auto &uv : f.uv_by_index) uv.clear();
+			for (auto &uv : f.pass_uvs[0]) uv.clear();
+		} else if (detail.mode == D3DTSS_TCI_PASSTHRU) {
+			f.uv_by_index[1].clear();
+			f.pass_uvs[0][1].clear();
+		}
+		for (bool indexed : {false, true}) {
+			const Options options = {indexed, true, true};
+			const uint64_t old_vertices = g_mesh_unique_vertices;
+			const Recording reference = Run(f, options, false);
+			// The usual indexed fallback already shares vertices in small draws.
+			if (indexed) CHECK(g_mesh_unique_vertices - old_vertices == 64U);
+			g_model_stream_draws = 0U;
+			const uint64_t before = g_vertex_array_vertices;
+			const Recording arrays = Run(f, options, true);
+			CHECK(arrays.array_draws == 1U && arrays.immediate_draws == 0U);
+			CHECK(g_model_stream_draws == 0U);
+			CHECK(g_vertex_array_vertices - before == 64U);
+			slots += g_vertex_array_vertices - before;
+			corners += f.triangles.size() * 3U;
+			Compare(f, reference, arrays);
+			++draws;
+		}
+	}
+	std::printf("mapped stage pairs PASS draws=%u corners=%u slots=%u\n", draws, corners, slots);
+}
+
+static void Check_Reflection_Split(World &world)
+{
+	// An ordinary base and reflected detail. Deliberately alternate sources
+	// which collide in the old direct-mapped table, across its split point.
+	const unsigned stride = VitaIndexedMeshBatch::Slots;
+	const unsigned triangles = VitaIndexedMeshBatch::IndexCapacity / 3U + 2U;
+	Fixture f = Make_Fixture("reflection-split", world, 496U, false, stride + 3U, triangles, 1, false);
+	g_fixture_name = "reflection-split";
+	VertexMaterialClass mat;
+	mat.mode[1] = D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR;
+	mat.flags[1] = D3DTTFF_COUNT2;
+	for (auto &m : f.materials[0]) m = &mat;
+	for (unsigned t = 0; t < triangles; ++t) {
+		f.textures[0][0][t] = &world.textures[0];
+		f.textures[0][1][t] = &world.textures[1];
+		f.shaders[0][t] = SHADER_TEXTURING | SHADER_POST_DETAIL;
+		for (unsigned c = 0; c < 3; ++c) f.triangles[t][c] = (t & 1U) * stride + c;
+	}
+	const uint64_t old_vertices = g_mesh_unique_vertices, before = g_vertex_array_vertices;
+	const Recording indexed = Run(f, {true, true, true}, false);
+	CHECK(indexed.immediate_draws == 2U && g_mesh_unique_vertices - old_vertices == 3U * triangles);
+	const Recording arrays = Run(f, {true, true, true}, true);
+	CHECK(arrays.array_draws == 1U && arrays.immediate_draws == 0U);
+	CHECK(g_vertex_array_vertices - before == 6U);
+	// The unindexed reference gives one uninterrupted stream for comparison.
+	Compare(f, Run(f, {false, true, true}, false), arrays);
+	std::printf("reflection split PASS corners=%u indexed_draws=2 array_draws=1 slots=6\n", 3U * triangles);
+}
+
 int main()
 {
 	CHECK(VitaReferenceMenuPlane("IF_RENLOGO.PLANE05"));
@@ -915,6 +1082,7 @@ int main()
 	world.materials[1].uv_source[1] = 6;
 	world.materials[2].uv_source[1] = 5;  // no such array: falls back
 	world.materials[3].mode[0] = D3DTSS_TCI_CAMERASPACENORMAL;  // generated stage 0
+	world.materials[3].flags[0] = D3DTTFF_COUNT2;
 	world.materials[4].flags[1] = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;  // projective stage 1
 	world.materials[5].flags[0] = D3DTTFF_COUNT2;  // transformed stage 0
 	// Projectors: texture from above, with and without a depth gradient.
@@ -927,6 +1095,9 @@ int main()
 	world.materials[8] = world.materials[7];  // perspective projector
 	world.materials[8].id = 9U;
 	world.materials[8].flags[0] = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;
+	Check_Mapping_Admission();
+	Check_Mapped_Draws(world);
+	Check_Reflection_Split(world);
 	{
 		Fixture logo = Make_Fixture("IF_RENLOGO.PLANE05", world, 11U, false, 4, 2, 1, false);
 		for (auto &m : logo.materials[0]) m = &world.materials[0];
@@ -1081,8 +1252,7 @@ int main()
 			if (options.logged) CHECK(g_mixed_vertices != 0U);
 			if (options.logged) {
 				CHECK(arrays.array_draws != 0U);
-				// Ineligible batches (generated, transformed or projective
-				// coordinates, failed textures) must stay immediate.
+				// Projected coordinates and failed textures must stay immediate.
 				CHECK(arrays.immediate_draws != 0U);
 			} else {
 				// Pending first-occurrence breadcrumbs keep at least the first

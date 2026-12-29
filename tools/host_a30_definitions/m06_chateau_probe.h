@@ -15,6 +15,23 @@ struct M06ChateauProbe : M04RescueProbe {
 	float saved_health = 0;
 	unsigned appearance = 0;
 	bool clearance_checked = false;
+	bool courtyard_marker = false;
+
+	bool Check_Courtyard_Marker(unsigned frame) {
+		auto *actor = Preset("Mendoza Boss");
+		if (!actor) return false;
+		for (int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i) {
+			auto *objective = ObjectiveManager::Get_Objective(i);
+			if (!objective || objective->ID != 604) continue;
+			Vector3 location;
+			actor->Get_Position(&location);
+			courtyard_marker = objective->Object.Get_Ptr() == actor &&
+				objective->HUDPriority == 90.f && objective->Get_Position() == location;
+			printf("a31.m06_marker frame=%u actor=%d follows=%d\n", frame, actor->Get_ID(), courtyard_marker);
+			return courtyard_marker;
+		}
+		return false;
+	}
 
 	// The uninterrupted 16 ms route removes exactly these two listeners.
 	// Check identities as well as victory so a global replay cannot silently
@@ -146,6 +163,8 @@ struct M06ChateauProbe : M04RescueProbe {
 	}
 
 	bool Step(unsigned frame, int &attacker, bool escort) {
+		if (!courtyard_marker && Status(604) == ObjectiveManager::STATUS_IS_PENDING &&
+			!Check_Courtyard_Marker(frame)) return false;
 		auto *star = CombatManager::Get_The_Star();
 		if (!star || star->Is_Dead() || star->Is_Destroyed()) return false;
 		const bool control = star->Is_Control_Enabled();
@@ -216,7 +235,9 @@ struct M06ChateauProbe : M04RescueProbe {
 		printf("a31.m06_end lab=%d courtyard=%u movie=%d hits=%u win=%d killed=%d\n",
 			lab_movie, courtyard, courtyard_movie, hits, result.mission_succeeded, result.star_killed_observed);
 		printf("a31.m06_escort last=%u missed=%u\n", escort_target, missed);
-		return !missed && key && lab_movie && courtyard_movie && hits && result.completion_observed &&
+		printf("a31.m06_objective604 marker=%d status=%d\n", courtyard_marker, Status(604));
+		return courtyard_marker && Status(604) == ObjectiveManager::STATUS_ACCOMPLISHED &&
+			!missed && key && lab_movie && courtyard_movie && hits && result.completion_observed &&
 			result.mission_succeeded && !result.star_killed_observed;
 	}
 };

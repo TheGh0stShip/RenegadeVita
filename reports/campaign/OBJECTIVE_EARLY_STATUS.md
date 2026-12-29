@@ -87,8 +87,8 @@ After this patch the objective is added already accomplished or failed instead o
 
 Not covered:
 
-- **604 (M06).** It is added but never completed, because the boss class, not the script, completes
-  the mission.
+- **604 (M06).** The [dev497 end sequence](../DEV497_CAMPAIGN_OBJECTIVES.md) completes a
+  pending courtyard objective directly. It needs no early status replay.
 - **710 (M07).** It stays pending when the SAMs are captured before the nuke impact. The status call
   is never made, so there is nothing to remember.
 

@@ -1,0 +1,123 @@
+M10: monitor six secondary objective conversations before synchronous interruption.
+Failed creation uses the same completion callback without starting an invalid conversation.
+
+--- a/scripts/Mission10.cpp
++++ b/scripts/Mission10.cpp
+@@ -509,8 +509,15 @@
+ 						{
+ 							int id = Commands->Create_Conversation("M10CON045", 99, 2000, false);
+-							Commands->Join_Conversation(NULL, id);
+-							Commands->Join_Conversation(STAR, id);
+-							Commands->Start_Conversation(id, 100045);
+-							Commands->Monitor_Conversation(obj, id);
++							if (id < 0)
++							{
++								Action_Complete(obj, 100045, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++							}
++							else
++							{
++								Commands->Join_Conversation(NULL, id);
++								Commands->Join_Conversation(STAR, id);
++								Commands->Monitor_Conversation(obj, id);
++								Commands->Start_Conversation(id, 100045);
++							}
+ 
+ 							Vector3 drop_loc = Commands->Get_Position (Commands->Find_Object (2005997));
+@@ -989,8 +996,15 @@
+ 	{
+ 		int id = Commands->Create_Conversation("M10CON021", 99, 2000, false);
+-		Commands->Join_Conversation(NULL, id);
+-		Commands->Join_Conversation(STAR, id);
+-		Commands->Start_Conversation(id, 100021);
+-		Commands->Monitor_Conversation(obj, id);
++		if (id < 0)
++		{
++			Action_Complete(obj, 100021, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++		}
++		else
++		{
++			Commands->Join_Conversation(NULL, id);
++			Commands->Join_Conversation(STAR, id);
++			Commands->Monitor_Conversation(obj, id);
++			Commands->Start_Conversation(id, 100021);
++		}
+ 	}
+ };
+@@ -1011,8 +1025,15 @@
+ 	{
+ 		int id = Commands->Create_Conversation("M10CON031", 99, 2000, false);
+-		Commands->Join_Conversation(STAR, id);
+-		Commands->Join_Conversation(NULL, id);
+-		Commands->Start_Conversation(id, 100031);
+-		Commands->Monitor_Conversation(obj, id);
++		if (id < 0)
++		{
++			Action_Complete(obj, 100031, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++		}
++		else
++		{
++			Commands->Join_Conversation(STAR, id);
++			Commands->Join_Conversation(NULL, id);
++			Commands->Monitor_Conversation(obj, id);
++			Commands->Start_Conversation(id, 100031);
++		}
+ 	}
+ };
+@@ -1035,7 +1056,14 @@
+ 
+ 		int id = Commands->Create_Conversation("M10CON037", 99, 2000, false);
+-		Commands->Join_Conversation(NULL, id);
+-		Commands->Start_Conversation(id, 100037);
+-		Commands->Monitor_Conversation(obj, id);
++		if (id < 0)
++		{
++			Action_Complete(obj, 100037, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++		}
++		else
++		{
++			Commands->Join_Conversation(NULL, id);
++			Commands->Monitor_Conversation(obj, id);
++			Commands->Start_Conversation(id, 100037);
++		}
+ 	}
+ };
+@@ -1088,8 +1116,15 @@
+ 			{
+ 				int id = Commands->Create_Conversation("M10CON043", 99, 2000, false);
+-				Commands->Join_Conversation(STAR, id);
+-				Commands->Join_Conversation(NULL, id);
+-				Commands->Start_Conversation(id, 100043);
+-				Commands->Monitor_Conversation(obj, id);
++				if (id < 0)
++				{
++					Action_Complete(obj, 100043, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++				}
++				else
++				{
++					Commands->Join_Conversation(STAR, id);
++					Commands->Join_Conversation(NULL, id);
++					Commands->Monitor_Conversation(obj, id);
++					Commands->Start_Conversation(id, 100043);
++				}
+ 			}
+ 		}
+@@ -4138,8 +4173,15 @@
+ 			{
+ 				int id = Commands->Create_Conversation("M10CON040", 99, 2000, false);
+-				Commands->Join_Conversation(NULL, id);
+-				Commands->Join_Conversation(STAR, id);
+-				Commands->Start_Conversation(id, 100040);
+-				Commands->Monitor_Conversation(obj, id);
++				if (id < 0)
++				{
++					Action_Complete(obj, 100040, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++				}
++				else
++				{
++					Commands->Join_Conversation(NULL, id);
++					Commands->Join_Conversation(STAR, id);
++					Commands->Monitor_Conversation(obj, id);
++					Commands->Start_Conversation(id, 100040);
++				}
+ 			}
+ 			break;

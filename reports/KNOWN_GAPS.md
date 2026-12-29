@@ -1,5 +1,9 @@
 # Known gaps
 
+## M03–M11 · December 28, 2026
+
+[Dev497](DEV497_CAMPAIGN_OBJECTIVES.md) verified two M03 travel legs. The rest of M03 and its handoff to M04 still need an uninterrupted run. In M05 the player died before the first contact twice at a 33 ms simulation step. Test movement through the town opening. Check the M06 and M11 markers in play and the six M10 secondary objectives during overlapping dialogue. No new physical checks are scheduled.
+
 ## M02 dam walk · December 28, 2026
 
 [Dev494](DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld.

@@ -1,5 +1,19 @@
 # Live engineering progress
 
+## Campaign objectives · December 28, 2026
+
+[████] 4/4 [local checks](DEV497_CAMPAIGN_OBJECTIVES.md) complete. Staging,
+regression tests, assisted host routes for the three fixes and the
+dev497 ARM package passed. The broader 33 ms run left M05 open after
+two early deaths. M03 covered travel only. The next checks concern
+the M05 approach and M03 progression. Device work remains paused.
+
+## Mapped textures · December 28, 2026
+
+[████] 4/4 local checks on dev496. Original coordinate math, draw
+comparisons, broader host tests and ARM packaging passed. Dev497
+also protects the first camera-position diagnostic on mixed draws.
+
 ## Renderer · December 28, 2026
 
 [████] 4/4 [local checks](PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) complete. Dev495 removes two

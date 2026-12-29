@@ -1,0 +1,24 @@
+M06: resolve the pending courtyard objective before the existing success transition.
+
+--- a/combat/mendozabossgameobj.cpp
++++ b/combat/mendozabossgameobj.cpp
+@@ -62,4 +62,5 @@
+ #include "conversation.h"
+ #include "combat.h"
++#include "objectives.h"
+ #include "assetmgr.h"
+ #include "ccamera.h"
+@@ -1615,4 +1616,13 @@
+ 		//	Trigger mission success
+ 		//
++		// The native end sequence owns success. Sending the script's
++		// completion event here would also finish the mission a second time.
++		for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
++			const Objective *objective = ObjectiveManager::Get_Objective (i);
++			if (objective->ID == 604 && objective->Status == ObjectiveManager::STATUS_IS_PENDING) {
++				ObjectiveManager::Set_Objective_Status (604, ObjectiveManager::STATUS_ACCOMPLISHED);
++				break;
++			}
++		}
+ 		CombatManager::Mission_Complete (true);
+ 	}

@@ -38,6 +38,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev497 · internal](reports/DEV497_CAMPAIGN_OBJECTIVES.md) | Fixed objectives in M06, M10 and M11. Separate assisted host checks covered M03 travel, seven mission transitions and the finale at 16 ms. At 33 ms the player died before the first contact in M05. |
+| [Dev496 · internal](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev496-mapped-textures) | The renderer batches reflections and transformed textures. Host comparisons matched the original coordinates. In-game timing remains open. |
 | [Dev495 · internal](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) | The renderer skips redundant GL calls and visibility calculations. All 209,260 host visibility checks matched. Console performance remains unmeasured for this build. |
 | [Dev494 · internal](reports/DEV494_DAM_WALK.md) | On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. |
 | [Dev493 · diagnostic](reports/DEV493_WEATHER_PARTICLES.md) | Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. |

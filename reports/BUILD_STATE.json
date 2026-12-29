@@ -1,4 +1,76 @@
 {
+  "dev497_campaign_objectives_20261228": {
+    "source_parent": "9547dd4fc18bb385825240bcd078ca2b9ecc36d3",
+    "report": "reports/DEV497_CAMPAIGN_OBJECTIVES.md",
+    "status": "Internal ARM build. Alpha. Physical testing paused. No new release.",
+    "arm": {
+      "vpk": "9f97dac7a646c84ca244686349e0ab903f9b0447e825c71d4b582b8b86d087a8",
+      "elf": "6505fd8e047c50c7530318281483691a5adbb1c556fb4f0f98112970b795b514",
+      "self": "d0e4696fe2614c40007e88ff808206ce5f0114427e954cdd05ba91192bfa292b",
+      "checkpoint": false,
+      "staging_patches": 859,
+      "host_validation_reused": "dev318",
+      "identity_checks": 19,
+      "checksums": 18,
+      "vpk_members": 7,
+      "vita3k_installed_and_matched": true,
+      "vita3k_launched": false
+    },
+    "host": {
+      "runtime_sha256": "bb2148dcad5b8b6de4680c41194d167278a74df697015253405d0d96cfa23ee5",
+      "callbacks_regressed_on_parent": [
+        "M06",
+        "M10",
+        "M11"
+      ],
+      "regressions_fixed": [
+        "M06",
+        "M10",
+        "M11"
+      ],
+      "assisted_separate_runs": true,
+      "scope": "M03 travel, M04 through M10 handoffs, M11 finale",
+      "step_16ms": {
+        "passed": 9
+      },
+      "step_33ms": {
+        "passed": 8,
+        "failed": [
+          "M05"
+        ],
+        "repeat_failure_frame": 509
+      },
+      "focused_tests": 141,
+      "pure_tests": 1431
+    },
+    "hardware_tested": false
+  },
+  "dev496_mapped_textures_20261228": {
+    "source_parent": "9547dd4fc18bb385825240bcd078ca2b9ecc36d3",
+    "report": "reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev496-mapped-textures",
+    "status": "Internal ARM build. Superseded by dev497.",
+    "arm": {
+      "vpk": "95b90d4b054f00fbd3a8053b309ce814b14371e15b7f814794a048b56d643487",
+      "elf": "d03ac8f2235314ff2f034ab726ca004ab033f408072a3dd2e8d5e9e93a89c897",
+      "self": "2169caf51f815247737e2deb12aba2d3ba79c37c4cb31cde432f968c67e1fc65",
+      "checkpoint": false,
+      "staging_patches": 855,
+      "host_validation_reused": "dev318",
+      "identity_checks": 19,
+      "checksums": 18,
+      "vpk_members": 7,
+      "vita3k_installed_and_matched": true,
+      "vita3k_launched": false
+    },
+    "host": {
+      "math_comparisons": 771003,
+      "stage_pair_draws": 84,
+      "draw_corners": 55440,
+      "draw_slots": 5376,
+      "mixed_runs": 40
+    },
+    "hardware_tested": false
+  },
   "dev495_renderer_20261228": {
     "source_parent": "00761660ed8ac151a695d0b201068d69eccce3fd",
     "report": "reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer",

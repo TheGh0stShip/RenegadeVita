@@ -1,5 +1,14 @@
 # M11 readiness (final campaign mission)
 
+## Dev497 · Rescue marker
+
+If the museum ping arrives before the briefing finishes, the objective
+controller now checks Sydney's presence when it creates the rescue
+objective. The marker keeps its original location and priority 90.
+[Reversed callback tests](../DEV497_CAMPAIGN_OBJECTIVES.md) also cover
+an absent actor and repeated delivery. Host runs at 16 and 33 ms reached
+the score screen boundary and returned to the main menu.
+
 ## Dev445 PSTV ending · December 28, 2026
 
 The player build loaded the [assisted late checkpoint](#resuming-at-the-last-console--december-28-2026)

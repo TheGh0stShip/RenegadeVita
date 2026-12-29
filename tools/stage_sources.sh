@@ -2987,6 +2987,22 @@ test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "538cecf3010cfb
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a55-mesh-frustum.patch"
 test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "285146fb120b0efdf413b4f3f43fdb15963e74be1e3da748c810a7327c59f413"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "39c36374fbbbde5fb4f6ed94fe4728933980eb7a86e332e52791bbf1ce2beebb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a56-m06-courtyard-marker.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "fc74146a7205dcb5c756e02dd5aba1c217621c5277c700ffcf9a24ad54ea198f"
+test "$(sha256sum "$rv_stage/combat/mendozabossgameobj.cpp" | cut -d' ' -f1)" = "a50b7228aca98c32f7fd99533266fda0e498616b83592d347520f3a26fb30fd0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a56-m06-courtyard-completion.patch"
+test "$(sha256sum "$rv_stage/combat/mendozabossgameobj.cpp" | cut -d' ' -f1)" = "3c3dc15e2d4d345d89c1848af105e198b37dc6a45dea48513baf828c1c9f57fc"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "3cbb233cf092f5698939cbf93e08c4e16413794bfc5e726e42717cfb245255c0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a56-m10-secondary-conversations.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "2f1f14445a025c060ab20dfc85500d411c782df2f50371fd9822feab1aeaa050"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "70c89793e46bce1023f6490f3cae063ec3b9ab513f255e2be0017caec4102468"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a56-m11-rescue-marker.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "7956822268545072c62b649f44ad3eafa21a5d8e52b0ef63a1ad2c97dc01e6eb"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

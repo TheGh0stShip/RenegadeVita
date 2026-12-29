@@ -6,6 +6,7 @@ Start_Conversation stops them at once while a key conversation plays. The
 patch registers the monitor before Start_Conversation, so that stop reaches
 Action_Complete, and guards each objective send with a saved flag.
 """
+from collections import Counter
 from pathlib import Path
 import re
 import unittest
@@ -115,12 +116,13 @@ class M10ObjectiveConversationTests(unittest.TestCase):
     def test_other_conversation_sites_keep_retail_order(self):
         if not UPSTREAM_MISSION10.is_file():
             self.skipTest('upstream source not present in this checkout')
-        pattern = re.compile(r'Start_Conversation\((\w+), \d+\);\s*\n\s*Commands->Monitor_Conversation\(obj, \1\);')
-        upstream = len(pattern.findall(UPSTREAM_MISSION10.read_text(errors='replace')))
-        staged = len(pattern.findall(self.source))
-        # + M10CON018 (zone 18), scripts-a38-m10-ne-gate-briefing-monitor-first.patch;
-        # its contract is in test_m10_follow_up_fixes.py.
-        self.assertEqual(upstream - staged, len(SITES) + 1)
+        pattern = re.compile(r'Start_Conversation\((\w+), (\d+)\);\s*\n\s*Commands->Monitor_Conversation\(obj, \1\);')
+        upstream = Counter(pattern.findall(UPSTREAM_MISSION10.read_text(errors='replace')))
+        staged = Counter(pattern.findall(self.source))
+        # Four primaries, the northeast gate briefing and six secondaries.
+        # A count alone would miss moving the wrong conversation.
+        changed = [site[3] for site in SITES] + [100018, 100021, 100031, 100037, 100040, 100043, 100045]
+        self.assertEqual(upstream, staged + Counter(('id', str(action)) for action in changed))
 
     def test_patch_registered_once_after_existing_m10_patches(self):
         stage = STAGE.read_text()

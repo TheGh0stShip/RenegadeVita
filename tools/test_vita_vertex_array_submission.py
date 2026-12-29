@@ -27,6 +27,7 @@ def extract_function(source, signature):
 def production_text():
     source = RENDERER.read_text()
     helpers = '\n'.join(extract_function(source, signature) for signature in (
+        'static void Write_Mapped_Array_UV(',
         'static bool Position_Coordinates(',
         'static float Position_Coordinate(',
         'static bool Vertex_Array_Batch_Eligible(',
@@ -77,11 +78,28 @@ MUTATIONS = (
     ('texture-unit enable check removed',
      'if (!unit.enabled_known || unit.enabled != active[stage]) return false;',
      'if (!unit.enabled_known) return false;'),
-    ('generated/transformed coordinates admitted',
-     "if (active[stage] ? !Position_Coordinates(states[stage]) &&\n\t\t\t\t(Texture_Coordinate_Mode(states[stage]) != D3DTSS_TCI_PASSTHRU ||\n\t\t\t\tflags != D3DTTFF_DISABLE) :",
-     "if (active[stage] ? false :"),
-    ('perspective projector drawn without its divisor',
-     'state.texture_transform_flags == D3DTTFF_COUNT2;', 'state.texture_transform_flags != D3DTTFF_DISABLE;'),
+    ('wrong mapping for the second stage',
+     'Write_Mapped_Array_UV(current_texture_coordinates[1], detail_uvs,',
+     'Write_Mapped_Array_UV(current_texture_coordinates[0], detail_uvs,'),
+    ('uniform mapped material uses the model UV streams',
+     '!mapped_coordinates[0] && !mapped_coordinates[1] &&', ''),
+    ('mapped stages silently stay immediate',
+     'mapped[stage] = true;', 'return false;'),
+    ('missing normal incorrectly admitted',
+     'normals == NULL || !g_logged_first_generated_texture_coordinate',
+     '!g_logged_first_generated_texture_coordinate'),
+    ('projective state on an inactive unit ignored',
+     'if ((flags & D3DTTFF_PROJECTED) != 0U && count >= D3DTTFF_COUNT2 &&',
+     'if (active[stage] && (flags & D3DTTFF_PROJECTED) != 0U && count >= D3DTTFF_COUNT2 &&'),
+    ('pending generated coordinate breadcrumb ignored',
+     'normals == NULL || !g_logged_first_generated_texture_coordinate', 'normals == NULL'),
+    ('pending camera position breadcrumb ignored',
+     'if (!g_logged_first_generated_texture_coordinate) return false;', ''),
+    ('last detail coordinates not restored',
+     'if (detail) glMultiTexCoord2f(GL_TEXTURE1, streams.uv1[last * 2U],',
+     'if (false) glMultiTexCoord2f(GL_TEXTURE1, streams.uv1[last * 2U],'),
+    ('unsupported coordinate count accepted',
+     'if (flags != D3DTTFF_COUNT2) return false;', 'if (flags == D3DTTFF_DISABLE) return false;'),
     ('projector coordinates taken from the mesh',
      'position_coordinates[stage] = array_batch &&', 'position_coordinates[stage] = false && array_batch &&'),
     ('model streams used for projector coordinates',
@@ -114,6 +132,9 @@ class VertexArraySubmissionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='renegade-vertex-array-') as folder:
             result = build_and_run(folder, helpers, loop, sanitize=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('mapped stage pairs PASS draws=84 corners=55440 slots=5376', result.stdout)
+            self.assertIn('reflection split PASS corners=12294 indexed_draws=2 array_draws=1 slots=6',
+                          result.stdout)
             self.assertIn('runs compared', result.stdout)
 
     def test_mutations_are_detected(self):

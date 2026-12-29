@@ -1,5 +1,50 @@
 # Performance hypothesis ledger
 
+## Dev496 mapped textures
+
+The [renderer](../port/renderer/vita/ww3d_vita_renderer.cpp) now uses
+client arrays for two-component texture transforms, camera normals
+and environment reflections. It computes the original DX8 coordinates
+once per referenced vertex slot. A uniform mapped material still needs
+those coordinates. It cannot use the model's raw UV stream. Perspective
+projections keep their interpolated divisor on the original path.
+Missing inputs, incompatible stage state or pending first-use diagnostics
+also keep the immediate path. Dev497 covers the first camera-position
+diagnostic on mixed draws. The existing `RVVA1 0` override disables arrays.
+
+### Cost and evidence
+
+The [earlier profile](DEV494_DAM_WALK.md) measured 2.99 ms per frame
+in the entire fallback path during one late window. The share due to
+reflections is unknown. A local CPU replay used the owner's unmodified
+`L02B.OBL^LOWER` geometry with its pass-zero reflection mode, constant
+colour and twelve test views. Both paths emitted the same 219 vertices
+and 306 indices, including the same final attributes. Alternating 101
+samples of 512 draws with the final view fixed gave the following times
+in microseconds per draw. The host used stand-ins for GL, including the
+stream copies. An ARM build was running concurrently.
+
+| Host path | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Indexed immediate | 16.66 | 20.85 | 21.07 | 21.36 |
+| Mapped arrays | 13.68 | 16.56 | 16.67 | 18.20 |
+
+Both paths already share vertices on this mesh. The array path reuses
+11,124 bytes of existing renderer scratch and adds 9,636 bytes of
+transient client attributes to the circular pool per two-texture draw.
+Each path copies 612 index bytes. The immediate pool remains reserved.
+Prior [pool measurements](DEV494_DAM_WALK.md) cannot establish the new
+high-water mark. Retain this as an internal candidate pending frame
+timing, pool use and visual checks. No hardware work is scheduled.
+
+The [math test](../tools/vita_material_cache_test.cpp) compared 771,003
+coordinate pairs byte for byte. The [draw test](../tools/vita_vertex_array_submission_test.cpp)
+covered 84 fixed draws and 40 mixed runs. A deliberate index collision
+across the old split point took two indexed draws and one array draw
+for the same 12,294 corners. The 25 altered implementations in the
+[negative controls](../tools/test_vita_vertex_array_submission.py)
+were all detected. The collision case is synthetic.
+
 ## Dev495 renderer
 
 Two changes remove repeated work in the native port. Hardware testing

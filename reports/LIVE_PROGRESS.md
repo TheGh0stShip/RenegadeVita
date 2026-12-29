@@ -2,7 +2,7 @@
 
 ## Crowded grid cells and movement · December 29, 2026
 
-[███░░░] 3/6 checks complete. The [12-hour report](ENGINEERING_STATUS.md) covers dev501–515. Local dev516 work measured the M11 bottleneck, matched all 674,744 ordered results in ten host probes and passed nine fresh-process reloads. At 12:46 p.m. the assisted campaign also finished with all 9,553 pilot lines identical to dev515. M10 median grid time including maintenance rose by 0.52 µs. Next, test sparse cells, allocation failures and restored bounds, then check ARM packaging and matched hardware timing.
+[█████░] 5/6 checks complete. [Dev516](DEV516_DENSE_GRID.md) matched 674,744 ordered grid results. All nine later mission reloads, 451 host modules, 19 package checks and seven Vita3K files verified. The first PSTV preflight found another application and stopped before installation. Matched hardware comparisons remain open. On [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume), M10 resumed after selecting both objectives with both logging configurations. Only the diagnostic test reached clean Quit.
 
 ## Campaign sequences and save compatibility · December 29, 2026
 

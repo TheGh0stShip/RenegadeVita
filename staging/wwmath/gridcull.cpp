@@ -59,6 +59,117 @@
 #include "iostruct.h"
 #include "colmath.h"
 #include "colmathinlines.h"
+#include <new>
+
+// Short lists stay on the original links. Crowded cells keep an optional
+// copy of the boxes in insertion order. Walk backwards to preserve the exact
+// linked-list order, including equal-distance ties and collection prepends.
+// Links own membership. No object references or cache state are serialized.
+struct GridBoxList
+{
+	struct Entry {
+		AABoxClass Box;
+		CullableClass *Object;
+	};
+	enum { Threshold = 32, MaxEntries = 4096 };
+	Entry *Rows;
+	unsigned Used, Live, Capacity;
+
+	GridBoxList() : Rows(NULL), Used(0), Live(0), Capacity(0) {}
+	~GridBoxList() { delete[] Rows; }
+
+	static GridLinkClass *Link(CullableClass *obj)
+	{
+		return static_cast<GridLinkClass *>(obj->Get_Cull_Link());
+	}
+
+	// Discarding the mirror never changes the authoritative links.
+	static void Discard(GridBoxList *list, CullableClass *head, unsigned count)
+	{
+		for (CullableClass *p = head; p; p = Link(p)->Next) Link(p)->Boxes = NULL;
+		if (head) Link(head)->BoxIndex = count;
+		delete list;
+	}
+
+	// Rebuild from the actual links, never from stale entries. One pass
+	// handles promotion, compaction, growth and shrinkage.
+	static void Rebuild(GridBoxList *list, CullableClass *head, unsigned count, unsigned capacity)
+	{
+		if (capacity != list->Capacity) {
+			Entry *rows = capacity <= MaxEntries ? new (std::nothrow) Entry[capacity] : NULL;
+			if (!rows) {
+				Discard(list, head, count);
+				return;
+			}
+			delete[] list->Rows;
+			list->Rows = rows;
+			list->Capacity = capacity;
+		}
+		unsigned i = count;
+		for (CullableClass *p = head; p; p = Link(p)->Next) {
+			GridLinkClass *member = Link(p);
+			member->Boxes = list;
+			member->BoxIndex = --i;
+			list->Rows[i].Object = p;
+			list->Rows[i].Box = p->Get_Cull_Box();
+		}
+		WWASSERT(i == 0);
+		list->Used = list->Live = count;
+	}
+
+	static void Insert(CullableClass *obj, GridLinkClass *link)
+	{
+		GridLinkClass *old = link->Next ? Link(link->Next) : NULL;
+		GridBoxList *list = old ? old->Boxes : NULL;
+		if (!list) {
+			// On an unpacked list only the head stores the current length.
+			link->BoxIndex = old ? old->BoxIndex + 1 : 1;
+			if (link->BoxIndex != Threshold) return;
+			list = new (std::nothrow) GridBoxList;
+			if (!list) return;
+			Rebuild(list, obj, Threshold, Threshold * 2);
+			return;
+		}
+		if (list->Used == list->Capacity) {
+			const bool grow = list->Live > list->Capacity * 3 / 4;
+			Rebuild(list, obj, list->Live + 1, grow ? list->Capacity * 2 : list->Capacity);
+			return;
+		}
+		link->Boxes = list;
+		link->BoxIndex = list->Used++;
+		++list->Live;
+		list->Rows[link->BoxIndex].Object = obj;
+		list->Rows[link->BoxIndex].Box = obj->Get_Cull_Box();
+	}
+
+	static void Remove(GridLinkClass *link, CullableClass *old_head, CullableClass *head)
+	{
+		GridBoxList *list = link->Boxes;
+		if (!list) {
+			if (head) Link(head)->BoxIndex = Link(old_head)->BoxIndex - 1;
+			return;
+		}
+		list->Rows[link->BoxIndex].Object = NULL;
+		link->Boxes = NULL;
+		--list->Live;
+		while (list->Used && !list->Rows[list->Used - 1].Object) --list->Used;
+		// Removing the oldest objects can leave holes at the start even
+		// if nothing is inserted again. Keep at most two rows per live scan.
+		if (list->Live < Threshold / 2) {
+			Discard(list, head, list->Live);
+		} else if (list->Capacity > Threshold * 2 && list->Live <= list->Capacity / 4) {
+			Rebuild(list, head, list->Live, list->Capacity / 2);
+		} else if (list->Used > list->Live * 2) {
+			Rebuild(list, head, list->Live, list->Capacity);
+		}
+	}
+};
+
+void GridLinkClass::Restore_Cull_Box(const AABoxClass &box)
+{
+	if (Boxes) Boxes->Rows[BoxIndex].Box = box;
+}
+
 
 
 
@@ -584,6 +695,8 @@ void GridCullSystemClass::Update_Culling(CullableClass * obj)
 	if (address != link->GridAddress) {
 		unlink_object(obj);
 		link_object(obj,address);
+	} else if (link->Boxes) {
+		link->Boxes->Rows[link->BoxIndex].Box = obj->Get_Cull_Box();
 	}
 }
 
@@ -915,6 +1028,7 @@ void GridCullSystemClass::link_object_to_list(CullableClass ** head,CullableClas
 	}
 
 	*head = obj;
+	GridBoxList::Insert(obj,link);
 }
 
 
@@ -952,6 +1066,7 @@ void GridCullSystemClass::unlink_object_from_list(CullableClass ** head,Cullable
 	/*
 	** If we were the head of the list, make the head point to the next object
 	*/
+	CullableClass *old_head = *head;
 	if (obj == *head) {
 		*head = link->Next;
 	}
@@ -972,6 +1087,7 @@ void GridCullSystemClass::unlink_object_from_list(CullableClass ** head,Cullable
 		next_link->Prev = link->Prev;
 	}
 
+	GridBoxList::Remove(link,old_head,*head);
 	link->Prev = NULL;
 	link->Next = NULL;
 }
@@ -999,6 +1115,15 @@ void GridCullSystemClass::collect_objects_in_leaf(const Vector3 & point,Cullable
 void GridCullSystemClass::collect_objects_in_leaf(const AABoxClass & box,CullableClass * head)
 {
 	if (head != NULL) {
+		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
+		if (list) {
+			for (unsigned i = list->Used; i; --i) {
+				const auto &row = list->Rows[i-1];
+				if (row.Object && CollisionMath::Overlap_Test(box,row.Box) != CollisionMath::OUTSIDE)
+					Add_To_Collection(row.Object);
+			}
+			return;
+		}
 		GridListIterator it(head);
 		for (;!it.Is_Done(); it.Next()) {
 			CullableClass * obj = it.Peek_Obj();
@@ -1022,10 +1147,7 @@ void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,Culla
 		const float reach_sum = reach.X + reach.Y + reach.Z;
 		const bool finite = (reach_sum - reach_sum == 0.0f);
 
-		GridListIterator it(head);
-		for (;!it.Is_Done(); it.Next()) {
-			CullableClass * obj = it.Peek_Obj();
-			const AABoxClass & box = obj->Get_Cull_Box();
+		const auto check = [&](CullableClass *obj,const AABoxClass &box) {
 			const float dx = box.Center.X - obbox.Center.X;
 			const float dy = box.Center.Y - obbox.Center.Y;
 			const float dz = box.Center.Z - obbox.Center.Z;
@@ -1035,12 +1157,24 @@ void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,Culla
 			{
 				const float sum = dx + dy + dz;
 				if (finite && (sum - sum == 0.0f)) {
-					continue;
+					return;
 				}
 			}
 			if (CollisionMath::Overlap_Test(obbox,box) != CollisionMath::OUTSIDE) {
 				Add_To_Collection(obj);
 			}
+		};
+		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
+		if (list) {
+			for (unsigned i = list->Used; i; --i) {
+				const auto &row = list->Rows[i-1];
+				if (row.Object) check(row.Object,row.Box);
+			}
+			return;
+		}
+		for (GridListIterator it(head); !it.Is_Done(); it.Next()) {
+			CullableClass *obj = it.Peek_Obj();
+			check(obj,obj->Get_Cull_Box());
 		}
 	}
 }

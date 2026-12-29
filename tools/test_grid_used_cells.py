@@ -2,11 +2,14 @@
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "staging"
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 LEAF = re.compile(r"(void GridCullSystemClass::collect_objects_in_leaf\([^)]*\)\s*\{)")
 SOURCES = ("wwmath/cullsys.cpp", "wwmath/colmath.cpp", "wwmath/colmathobbobb.cpp",
            "wwmath/colmathfrustum.cpp", "wwmath/colmathaabox.cpp", "wwmath/colmathobbox.cpp",
@@ -24,6 +27,36 @@ static CollisionMath::OverlapType Counted_Overlap_Test(const OBBoxClass &obbox,c
 	return CollisionMath::Overlap_Test(obbox,box);
 }
 '''
+
+
+# Faults are injected only in the private copy. No engine-wide allocator hook.
+def instrument_box_lists(source):
+    allocations = (
+        ("new (std::nothrow) GridBoxList;", "fail_list ? NULL : new (std::nothrow) GridBoxList;"),
+        ("capacity <= MaxEntries ?", "!fail_rows && capacity <= MaxEntries ?"),
+    )
+    for old, new in allocations:
+        assert source.count(old) == 1, old
+        source = source.replace(old, new)
+    return "bool fail_list = false, fail_rows = false;\n" + source + r"""
+bool Check_List(CullableClass *object, unsigned live, unsigned capacity)
+{
+    GridLinkClass *link = GridBoxList::Link(object);
+    const GridBoxList *list = link->Boxes;
+    if (!capacity) return !list && !link->Prev && link->BoxIndex == live;
+    if (!list || list->Live != live || list->Capacity != capacity ||
+        list->Used > capacity || list->Used > 2 * live) return false;
+    unsigned found = 0;
+    for (unsigned i = 0; i < list->Used; ++i) {
+        if (CullableClass *p = list->Rows[i].Object) {
+            auto member = GridBoxList::Link(p);
+            if (member->Boxes != list || member->BoxIndex != i) return false;
+            ++found;
+        }
+    }
+    return found == live;
+}
+"""
 
 
 def compile_flags(flags):
@@ -63,6 +96,8 @@ def build_and_run(directory, library, source=None, header=None, flags=()):
                               "Counted_Overlap_Test(obbox,")
     counted = counted.replace('#include "gridcull.h"', '#include "gridcull.h"\n' + COUNTED, 1)
     assert COUNTED in counted
+    if "-DGRID_TEST_MIRRORS" in flags:
+        counted = instrument_box_lists(counted)
     (directory / "gridcull.cpp").write_text(counted, encoding="latin-1")
     if header is not None:
         (directory / "gridcull.h").write_text(header, encoding="latin-1")
@@ -79,12 +114,22 @@ def read(relative):
 
 
 class GridUsedCellsTests(unittest.TestCase):
+    def test_grid_patch_replays_against_upstream(self):
+        from tools.original_owner_source_replay import replay_to_patch
+        files = ("gridcull.cpp", "gridcull.h", "cullsys.cpp", "cullsys.h")
+        with tempfile.TemporaryDirectory(prefix="renegade-grid-") as directory:
+            replay_to_patch(directory, "wwmath", files, "wwmath-grid-box-lists.patch")
+            for name in files:
+                self.assertEqual((Path(directory) / name).read_bytes(), (STAGE / "wwmath" / name).read_bytes())
+
     def test_same_objects_in_the_same_order(self):
         with tempfile.TemporaryDirectory(prefix="renegade-grid-") as directory:
-            flags = ("-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined")
+            flags = ("-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined",
+                     "-DGRID_TEST_MIRRORS")
             result = build_and_run(directory, build_library(directory, flags), flags=flags)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("PASS", result.stdout)
+            self.assertIn("PASS dense grid", result.stdout)
+            self.assertIn("PASS cells=", result.stdout)
 
     def test_wrong_lookups_are_detected(self):
         source, header = read("wwmath/gridcull.cpp"), read("wwmath/gridcull.h")

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev515",
+  "milestone": "A3.5-dev516",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 919,
-  "mechanically_patched_upstream_files": 1168,
+  "patch_count": 920,
+  "mechanically_patched_upstream_files": 1172,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1923,6 +1923,10 @@
     "patch-target/wwmath-beta-nearest-triangle.patch/wwmath/tri.cpp",
     "patch-target/wwmath-beta-overlap-normal.patch/ww3d2/aabtree.cpp",
     "patch-target/wwmath-beta-overlap-normal.patch/wwmath/colmathaabtri.cpp",
+    "patch-target/wwmath-grid-box-lists.patch/wwmath/cullsys.cpp",
+    "patch-target/wwmath-grid-box-lists.patch/wwmath/cullsys.h",
+    "patch-target/wwmath-grid-box-lists.patch/wwmath/gridcull.cpp",
+    "patch-target/wwmath-grid-box-lists.patch/wwmath/gridcull.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -11210,6 +11214,18 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combat/weapons.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-grid-box-lists.patch",
+      "stage_directory": "",
+      "sha256": "d8a96990dc484eaf00297375ddf72e5baee60033e1f5310d873af0d714d7e0a8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/gridcull.cpp",
+        "wwmath/gridcull.h",
+        "wwmath/cullsys.h",
+        "wwmath/cullsys.cpp"
       ]
     }
   ],

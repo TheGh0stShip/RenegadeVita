@@ -1,4 +1,67 @@
 {
+  "dev516_crowded_grid_20261229": {
+    "build": "A3.5-dev516",
+    "report": "reports/DEV516_DENSE_GRID.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "e4480e94b6605f1b2bc3390c079f726645769d6c81df4e6116bc999eb24dd19a",
+      "elf": "5bf768ca864540fc513344e101a78830ffdd0684e6ef08e030fc51f993a4ebe3",
+      "self": "cdcb0745d43239ecc62ed51f75dbcd0c29426358d82fece48dee36c2563b563f",
+      "diagnostics": "6d7cc5c782b3a765bb4ea0ab96ccc8e175a33f87f93a238cd1e70b77f1386f5f",
+      "host": "d2de767ebf48915e254034bd51be8ce19120e12a1687ca61310c7274bc456406",
+      "inventory": "a251c599fb2a0befa11e17821a4ebfd1f0f617a7c5495bddc3fceaf6656b5d98",
+      "registry": "952d97810c4a7ae2388ea31888b5007d9ea830e6e226abbdd15760c1c5d89c63"
+    },
+    "patches": 920,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "host": {
+      "modules": 451,
+      "sanitizer_modules": 176,
+      "cases_including_skips": 2418,
+      "skipped": 20,
+      "focused_tests": 21,
+      "deliberate_faults_detected": 6,
+      "m03_m11_fresh_process_reloads": 9,
+      "ordered_grid_comparisons": 674744,
+      "peak_mirror_payload_arm_estimate_bytes": 51808,
+      "paired_simulation_cpu_percent_reduction": {
+        "M03": 3.92,
+        "M10": 2.02,
+        "M11": 19.38
+      },
+      "pairs_per_map": 12,
+      "assisted_full_route": {
+        "wins": 12,
+        "handoffs": 11,
+        "protection": true,
+        "grants": true,
+        "restored_points": 45341,
+        "teleports": 0,
+        "reported_goal_skips": 0,
+        "main_menu": true,
+        "movie_requests_skipped": 36,
+        "matched_dev515_pilot_lines": 9553
+      },
+      "unassisted_later_missions": {
+        "attempts": 27,
+        "won": 0,
+        "matched_dev515_pilot_lines": 8254
+      }
+    },
+    "pstv_preflight": {
+      "attempt": "M11-01",
+      "other_title_foreground": true,
+      "installed": false,
+      "launched": false
+    },
+    "pstv_sessions": []
+  },
   "dev515_petra_inventory_speech_20261229": {
     "build": "A3.5-dev515",
     "report": "reports/DEV515_PETRA_AND_SOUND.md",
@@ -282,6 +345,63 @@
         },
         "restored_files": 23,
         "log_sha256": "beb1c38620a21bae9ef6a08b585056cf0612d941a7dd963bb2c18ec0165ddef6"
+      },
+      {
+        "map": "M10",
+        "fixture": "controlled forward airstrip save",
+        "hold_ms": 0,
+        "diagnostic": true,
+        "objectives": [
+          1003,
+          1010
+        ],
+        "pause_resume": true,
+        "resumed_playing": 166,
+        "gameplay_checkpoint_before_after": [
+          480,
+          600
+        ],
+        "frames": 710,
+        "quit": {
+          "primary": true,
+          "entries": 170,
+          "paused": 170,
+          "playing": 0
+        },
+        "writes": 5833,
+        "failed": 0,
+        "recovered": 0,
+        "silent": 0,
+        "clean": true,
+        "all_inputs_released": true,
+        "temporary_flag_removed": true,
+        "restored_files": 23,
+        "log_sha256": "a44d0fe037971942654414f97343434a8d6241167c9716aaad0c36c5e667d55e"
+      },
+      {
+        "map": "M10",
+        "fixture": "controlled forward airstrip save",
+        "hold_ms": 30000,
+        "diagnostic": false,
+        "objectives": [
+          1003,
+          1010
+        ],
+        "pause_resume": true,
+        "resumed_playing": 165,
+        "gameplay_checkpoint_before_after": [
+          360,
+          2160
+        ],
+        "clean": false,
+        "guarded_stop": true,
+        "stop_reason": "observer rejected a historical idle animation at frame 1440",
+        "matching_frame_rows": 0,
+        "excluded_rows": 627,
+        "excluded_source": "A3.5-dev469 M02",
+        "all_inputs_released": true,
+        "restored_files": 23,
+        "log_sha256": "caafe9229d10865a124ebdcab5423bc4f823f63323da13641ec90fdb28bfa3a6"
       }
     ]
   },

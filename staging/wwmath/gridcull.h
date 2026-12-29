@@ -255,6 +255,9 @@ class GridLinkClass : public CullLinkClass, public AutoPoolClass<GridLinkClass,2
 public:
 	GridLinkClass(GridCullSystemClass * system);
 	virtual ~GridLinkClass(void);
+	void Restore_Cull_Box(const AABoxClass &box) override;
+	struct GridBoxList *Boxes = NULL;
+	unsigned BoxIndex = 0;
 	
 	int									GridAddress;		// address in the grid.
 	CullableClass *					Prev;					// prev object in this cell

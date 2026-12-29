@@ -182,3 +182,21 @@ The measured path covered 11.189 metres including descent. Only the first 120 st
 Private log SHA-256 `beb1c38620a21bae9ef6a08b585056cf0612d941a7dd963bb2c18ec0165ddef6`.
 
 **Dev515 total through 12:44 p.m. CST** · Five PSTV launches, four clean exits with 914 matching frames, one guarded stop and a separate preflight that ended before installation. No handheld launch. [Engineering report](ENGINEERING_STATUS.md)
+
+## M10 Resume
+
+These two checks followed the 12:44 p.m. report. Both used the same prepared airstrip save as the [earlier M10 menu check](DEV514_PETRA_AND_AIRSTRIP.md). The original objective menu selected 1003 and 1010 and matched both descriptions. One Circle press returned the primary audio page, then the engine reported active gameplay and advancing input. Neither test establishes normal entry into those zones or the quality of the audio.
+
+| Configuration | What happened after Resume | Exit |
+| --- | --- | --- |
+| Diagnostic, log hold disabled | All 166 entries played. The checkpoint advanced from frame 480 to 600 with full health and active control. | Reopened EVA. All 170 entries paused on Quit. All 710 records matched. The mixer reported 5,833 writes, no failures, recoveries or silence. |
+| Player defaults, 30-second log hold | All 165 entries played. The live observer received the delayed response after approximately 34 seconds. The prior checkpoint was frame 360 and 15 subsequent checkpoints reached frame 2,160. Health stayed at 100 and control remained active. | The observer stopped the title because frame 1,440 in the batch showed an idle animation. Later checkpoints showed the player upright. No clean Quit. The 627 stale dev469 M02 rows are excluded. |
+
+The runtime writes the [audio summary before updating input and reporting Resume](../port/platform/vita/a31_vita_runtime.cpp). The [storage hold](../port/platform/renegade_quiet_storage.h) can delay that second line during play. The earlier observer timed out after about 16 seconds. This explains how confirmation can arrive late. It cannot recover the missing result on dev514.
+
+Both sessions released all input, verified the original executable and 23 files, confirmed the temporary flag was absent and returned the console to idle. Dev515 now has seven PSTV launches, five clean exits with 1,624 recorded frames and two guarded stops. The earlier foreground preflight never launched.
+
+| Private session | Log SHA-256 |
+| --- | --- |
+| Diagnostic | `a44d0fe037971942654414f97343434a8d6241167c9716aaad0c36c5e667d55e` |
+| Player defaults | `caafe9229d10865a124ebdcab5423bc4f823f63323da13641ec90fdb28bfa3a6` |

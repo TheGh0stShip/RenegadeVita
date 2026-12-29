@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev516 · Collision queries](reports/DEV516_DENSE_GRID.md) | Preserved collision order in 674,744 host comparisons. The same assisted campaign finished. Console performance is under test. |
 | [Dev515 · Petra Canyon and speech preparation](reports/DEV515_PETRA_AND_SOUND.md) | Restored three M08 sequences, preserved inventory in new saves and reduced audio queue work. All 12 missions completed with assistance on the host. [12-hour engineering report](reports/ENGINEERING_STATUS.md) |
 | [Dev514 · Petra Canyon and the airstrip](reports/DEV514_PETRA_AND_AIRSTRIP.md) | Restored the M08 helicopter handoff and M10 briefings. An assisted host run completed all 12 missions with no retries. |
 | [Dev513 · EVA audio](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) | Keeps mission audio paused during Quit and checks vertex layouts in place. All nine M03–M11 host reloads passed. |

@@ -62,6 +62,8 @@ class CullLinkClass
 {
 public:
 	WWINLINE CullLinkClass(CullSystemClass * system)								{ System = system; WWASSERT(System); }
+	// A restored box may change without relinking a saved node.
+	virtual void Restore_Cull_Box(const AABoxClass &) {}
 	virtual ~CullLinkClass(void)												{ WWASSERT(System == NULL); }
 	
 	WWINLINE void					Set_Culling_System(CullSystemClass * sys)		{ System = sys; }	

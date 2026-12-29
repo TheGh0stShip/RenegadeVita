@@ -68,7 +68,9 @@ void CullableClass::Set_Cull_Box(const AABoxClass & box,bool just_loaded)
 	// Just_loaded flag allows us to update the box without notifying the
 	// culling system.  Use this when you've saved and loaded the linkage 
 	// so you know you're in the right node of the culling system...
-	if (!just_loaded) {
+	if (just_loaded) {
+		if (CullLink) CullLink->Restore_Cull_Box(box);
+	} else {
 		CullSystemClass * sys = Get_Culling_System();
 		if (sys != NULL) {
 			sys->Update_Culling(this);

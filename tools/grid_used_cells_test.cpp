@@ -94,6 +94,7 @@ static void Require(bool ok,const char *what)
 {
 	if (!ok) {
 		printf("FAIL %s\n",what);
+		fflush(stdout);
 		exit(1);
 	}
 }
@@ -168,8 +169,143 @@ static AABoxClass Some_Box(void)
 	return box;
 }
 
+#ifdef GRID_TEST_MIRRORS
+extern bool fail_list, fail_rows;
+extern bool Check_List(CullableClass *, unsigned live, unsigned capacity);
+
+static void Check_Dense_Lists()
+{
+	Grid grid;
+	grid.Re_Partition(Vector3(-80,-80,-80),Vector3(80,80,80),10);
+	std::vector<Thing *> objects;
+	const AABoxClass home(Vector3(2,2,2),Vector3(.25f,.25f,.25f));
+	const AABoxClass away(Vector3(3,2,2),home.Extent);
+	auto grow = [&](size_t n) {
+		while (objects.size() < n) {
+			auto item = new Thing;
+			item->Set_Cull_Box(home);
+			objects.push_back(item);
+			grid.Add_Object(item);
+		}
+	};
+	auto remove = [&](Thing *item) {
+		grid.Remove_Object(item);
+		item->Release_Ref();
+	};
+	auto trim = [&](size_t n) {
+		while (objects.size() > n) {
+			remove(objects.back());
+			objects.pop_back();
+		}
+	};
+	auto check = [&](unsigned capacity) {
+		Require(Check_List(objects.back(),objects.size(),capacity),"bounded storage and reverse indices");
+		Compare(grid,home);
+		Compare(grid,away);
+		Compare(grid,home.Center);
+		Compare(grid,OBBoxClass(Vector3(2.5f,2,2),home.Extent,Matrix3(true)));
+	};
+
+	// Both failures during promotion, followed by a retry from the plain head.
+	grow(31);
+	check(0);
+	fail_list = true;
+	grow(32);
+	check(0);
+	trim(31);
+	fail_list = false;
+	fail_rows = true;
+	grow(32);
+	check(0);
+	trim(31);
+	fail_rows = false;
+	grow(32);
+	check(64);
+
+	// One ordinary update and one restored box that bypasses Update_Culling.
+	objects[0]->Set_Cull_Box(away);
+	objects[15]->Set_Cull_Box(away,true);
+	check(64);
+	Require(grid.Lookup(away).size() == 2,"restored and moving boxes are both visible");
+	objects[0]->Set_Cull_Box(home);
+	objects[15]->Set_Cull_Box(home,true);
+	check(64);
+
+	fail_rows = true;
+	grow(65);
+	check(0);
+	fail_rows = false;
+	trim(31);
+	grow(65);
+	check(128);
+	fail_rows = true;
+	trim(32);
+	check(0);
+	fail_rows = false;
+	trim(31);
+	grow(4096);
+	check(4096);
+	// Remove the oldest entries first. Trimming only the high end cannot reclaim these.
+	for (int i=0; i<4080; ++i) {
+		remove(objects[i]);
+		// Half full triggers compaction before the first quarter-full shrink.
+		if (i == 2048) {
+			Require(Check_List(objects.back(),2047,4096),"bounded storage before shrink");
+			Compare(grid,home);
+		}
+	}
+	objects.erase(objects.begin(),objects.begin()+4080);
+	check(64);
+	trim(15);
+	check(0);
+	grow(4097);
+	check(0);
+	trim(31);
+	grow(96);
+	check(128);
+
+	// Exercise holes, another dense cell, the overflow list and a repartition.
+	for (int i=0; i<96; ++i) {
+		if (i%3 == 0) objects[i]->Set_Cull_Box(AABoxClass(Vector3(45,2,2),home.Extent));
+		// Update_Culling tests the center address before it checks the size.
+		if (i%3 == 1) objects[i]->Set_Cull_Box(AABoxClass(Vector3(-45,2,2),Vector3(30,30,30)));
+	}
+	Require(Check_List(objects[93],32,64) && Check_List(objects[94],32,64),"second and overflow lists");
+	for (int i=1; i<96; i+=3) objects[i]->Set_Cull_Box(AABoxClass(away.Center,Vector3(31,31,31)));
+	Compare(grid,AABoxClass(home.Center,Vector3(60,60,60)));
+	Look_Around(grid,32);
+	grid.Re_Partition(Vector3(-90,-90,-90),Vector3(90,90,90),12);
+	Look_Around(grid,32);
+	// Load replacement dimensions while all three lists are populated.
+	char bytes[4096];
+	RAMFileClass file(bytes,sizeof(bytes));
+	Grid saved;
+	saved.Re_Partition(Vector3(-80,-80,-80),Vector3(80,80,80),10);
+	file.Open(FileClass::WRITE);
+	ChunkSaveClass writer(&file);
+	saved.Save(writer);
+	file.Close();
+	file.Open(FileClass::READ);
+	ChunkLoadClass reader(&file);
+	grid.Load(reader);
+	file.Close();
+	Require(grid.Cell_Count() == saved.Cell_Count(),"restored dense grid dimensions");
+	Compare(grid,AABoxClass(home.Center,Vector3(60,60,60)));
+	Look_Around(grid,32);
+	for (Thing *item : objects) item->Set_Cull_Box(home);
+	Compare(grid,home);
+	trim(0);
+	Require(grid.Get_Object_Count() == 0,"dense grid empty after teardown");
+	printf("PASS dense grid\n");
+}
+#endif
+
 int main(void)
 {
+#ifdef GRID_TEST_MIRRORS
+	Check_Dense_Lists();
+	g_random.seed(45);
+#endif
 	Grid grid;
 	Look_Around(grid,20);			// nothing in it
 

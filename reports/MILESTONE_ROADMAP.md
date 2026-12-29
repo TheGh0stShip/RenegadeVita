@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev516](DEV516_DENSE_GRID.md) passed ordered grid comparisons, the host campaign regression and native packaging. Measure the same stationary and moving scenes on PSTV. M10 Resume is confirmed on a prepared [dev515 save](DEV515_PETRA_AND_SOUND.md#m10-resume). Verify ordinary zone entry, return and progression on one handheld build.
+
 [Dev515](DEV515_PETRA_AND_SOUND.md) passed 11 new inventory checks, three M08 mid-flight continuations and a full assisted host campaign. Verify the M08 canyon sequences and prison drop triggers during ordinary play. Recheck M10 Resume, unassisted campaign progression, M03 and M11 performance in motion and compatibility with older saves.
 
 [Dev514](DEV514_PETRA_AND_AIRSTRIP.md) completed all 12 missions on the host with assists. Check the M08 helicopter and M10 briefings during ordinary traversal, resolve five strict inventory mismatches, and measure M03 and M11 during movement. Verify M07 evacuation and the two M08 troop drop triggers. The full host campaign required assistance.

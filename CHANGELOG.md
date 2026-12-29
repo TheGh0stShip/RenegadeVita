@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev516](reports/DEV516_DENSE_GRID.md) keeps compact bounding boxes for crowded cells and falls back to the original linked walk when storage is unavailable. The [M10 follow-up](reports/DEV515_PETRA_AND_SOUND.md#m10-resume) confirmed gameplay Resume on dev515.
 - [Dev515](reports/DEV515_PETRA_AND_SOUND.md) restores the M08 Petra Canyon sequences, prevents repeated starts and timers, preserves ambiguous empty slots in new saves and reduces repeated speech lookups and queue moves. Six older files still differ.
 - [Dev514](reports/DEV514_PETRA_AND_AIRSTRIP.md) reconnects the M08 helicopter escort, restores the M10 airstrip briefings, secondary objective and power shutdown, and skips redundant lighting calculations on eligible materials.
 - [Dev513](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) leaves paused mission sounds for normal cleanup after EVA Quit, preserves Resume behavior and checks vertex layouts in place without adding cache storage.

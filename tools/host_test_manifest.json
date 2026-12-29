@@ -28,7 +28,7 @@
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
    "needs-retail-data": 22,
-   "needs-upstream": 75,
+   "needs-upstream": 76,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 191,
@@ -1623,6 +1623,7 @@
    "lane": "sanitizer",
    "tags": [
     "compiles-host-c++",
+    "needs-upstream",
     "sanitizer"
    ],
    "reasons": [

@@ -3331,6 +3331,18 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-inventory-empty-save.patch"
 test "$(sha256sum "$rv_stage/combat/weapons.cpp" | cut -d' ' -f1)" = "f71a86eee9c010412eeb41d57a615889891b72fc7a335ee562dad2a8ba534ae9"
 
+# Retain the linked order while scanning boxes from crowded dynamic cells.
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "fa6f002369d6333d839a58b7f741b2372aaed20222bda104bcb3b7a0d8bc2e1b"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "fa3378dea36309056f76281464192065abdb33f6946aa7a67bbf75adcaec94e7"
+test "$(sha256sum "$rv_stage/wwmath/cullsys.h" | cut -d' ' -f1)" = "d8015025e4ee4d1d92730bad3918e0f99cc15425928878c5c79388d41eba019c"
+test "$(sha256sum "$rv_stage/wwmath/cullsys.cpp" | cut -d' ' -f1)" = "f469cfe8dabc656c5627486c31656804ac84168731307f190c3190644e164c31"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-grid-box-lists.patch"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "a86eff0b5404236eaf1d64d0d5a5e05cc36a22bfce5cf687f95d84ab2547602e"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "95b60a6bd615adee564932fe3ba59412b5ab1c013b976df251c32ce5a0cbae62"
+test "$(sha256sum "$rv_stage/wwmath/cullsys.h" | cut -d' ' -f1)" = "889ce7c66973fa6b12053355cc1cee3d64d923dcc091bf2f37366ec421e1db7b"
+test "$(sha256sum "$rv_stage/wwmath/cullsys.cpp" | cut -d' ' -f1)" = "255af410790cb4dede2a3e6bb895e5ac5bd2cae7fb85ac3d5abbc1aa3573cf1a"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

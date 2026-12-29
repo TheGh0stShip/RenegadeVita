@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "debf5849e6926543f0b60fc7ecbc09a5b218d1e5195d507378b25a29c5717023",
-  "patch_count": 919,
+  "stage_script_sha256": "623efce0c009613b94b3934e3645c247ad39727eae412b7767a80b24c6ec3eb4",
+  "patch_count": 920,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4598,7 +4598,12 @@
       "path": "port/patches/combat-inventory-empty-save.patch",
       "stage_directory": "",
       "sha256": "4d747efb62b4ba3c17de06dbc8f42bc286690d85aad9a7487f10a86e6cf1fcf4"
+    },
+    {
+      "path": "port/patches/wwmath-grid-box-lists.patch",
+      "stage_directory": "",
+      "sha256": "d8a96990dc484eaf00297375ddf72e5baee60033e1f5310d873af0d714d7e0a8"
     }
   ],
-  "registry_sha256": "55f40c87f4272c32d365cac529f241170d1560017ae1c65226d52168ccb980d9"
+  "registry_sha256": "952d97810c4a7ae2388ea31888b5007d9ea830e6e226abbdd15760c1c5d89c63"
 }

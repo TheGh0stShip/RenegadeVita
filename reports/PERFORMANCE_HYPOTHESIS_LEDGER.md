@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev516 · December 29, 2026
+
+[Grid queries](DEV516_DENSE_GRID.md) examined 8,846,925 objects for 85,419 axis-aligned hits in a 500-frame M11 replay. Compact copies reduced median complete simulation CPU time by 19.38% in 12 paired host trials. On M10 the separate query timer rose from 3.02 to 3.54 µs including maintenance instrumentation. Complete simulation cost fell by 2.02%. The largest estimated additional ARM payload was 51,808 bytes. All 674,744 ordered comparisons matched. Adopted for native measurement. Console timing and visual review remain open.
+
 ## Dev515 · December 29, 2026
 
 [Speech planning](DEV515_PETRA_AND_SOUND.md#speech-planning-measurements) · Repeated temporary strings and vector front erasure made work scale with dialogue density. Reuse the lookup string and advance a cursor. All 909 host comparisons matched state and queue order. M11 median fell from 83.769 to 66.569 µs and M08 from 74.568 to 59.389 µs. Worst M03 and M05 samples increased. The 345-entry drain fell from 6.27 to 1.50 µs at median and rose from 6.70 to 13.099 µs at worst. Adopted for reduced CPU work with 12 extra ARM bytes per queue manager. [PSTV timings](DEV515_PETRA_AND_SOUND.md#matched-stationary-openings) showed 37 late intervals out of 238 again. M11 walking slowed from 29.53 to 28.41 FPS. The moving sample included more draws and 1.068 ms higher mean simulation cost. [Longer M11 trials](DEV515_PETRA_AND_SOUND.md#longer-m11-walks) recorded a death during profiling and 32.70 FPS over a different 11.189-metre path with profiling disabled. Repeat on a matched safe route. Peak memory and listening checks remain open.

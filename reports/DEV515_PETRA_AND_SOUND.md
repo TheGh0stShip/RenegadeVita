@@ -127,3 +127,36 @@ EVA displayed three objective rows according to the log. The first row was pendi
 The player remained stationary. One of 119 opening intervals exceeded 33.333 ms. Across all 190 intervals, median, p95, p99 and worst were 20.267, 29.097, 30.957 and 33.919 ms, averaging 47.87 FPS. Sampled heap in use was 109,426,992 bytes at frame 120 and 107,649,736 at frame 191. Those are spot measurements. All 191 frame records matched this mission and build. The game exited normally. All 14 inputs were released and the prior executable and 23 files verified at idle.
 
 Private log SHA-256 `10a12ad2ccebbe87065df8ff41bc849a6e7ca3b41acf925109b5d3d3fc1e1e7f`.
+
+### M11 movement
+
+The first M11 preflight found another application in the foreground and stopped before a launch, file change or input. After two idle checks more than a minute apart, a fresh test ran from 12:25 to 12:27 p.m. CST. The same starting save and camera produced 229 first-frame draws and two hidden updates on both dev514 and dev515. The player stood still for the first 120 visible frames. A 650 ms forward input followed by 180 ms neutral moved the player along a 4.055-metre path. Only intervals with changed player coordinates count below.
+
+| Build | Moving intervals | Late | FPS | Median / p95 / p99 / worst, ms | Mean simulation / render, ms | Draws per moving frame |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| [Dev512](DEV512_ANIMATION_AND_EVACUATION.md#matched-pstv-openings) | 22 | 5 | 31.84 | 30.930 / 34.487 / 35.069 / 35.223 | 11.054 / 20.164 | 208.4 |
+| [Dev514](DEV514_PETRA_AND_AIRSTRIP.md#matched-m11-and-m03-openings) | 20 | 11 | 29.53 | 33.492 / 37.656 / 41.665 / 42.667 | 11.778 / 21.663 | 221.4 |
+| Dev515 | 19 | 12 | 28.41 | 35.296 / 40.526 / 41.600 / 41.868 | 12.846 / 21.941 | 229.2 |
+
+The mean interval grew by 1.330 ms versus dev514. Simulation accounted for 1.068 ms of the difference and rendering for 0.278 ms. Mean time outside the measured frame fell from 0.421 to 0.406 ms. No texture decode or upload counter increased during any of these walks. The number of draw calls changed, and the walks were short. The result warrants a longer matched route with simulation and render timing. It cannot isolate the cost of the speech changes.
+
+All 203 dev515 frame records matched the build and mission. Sampled heap was 101,383,344 bytes at frame 120 and 100,687,160 at frame 203. Both movies completed with zero dropped frames. The audio provider recorded 5,253 writes without a failed write, recovery or silent block. All 140 primary sounds stayed paused on Quit. The 15 input sequences were released. The original executable and all 23 files verified at idle.
+
+Private log SHA-256 `ed1c44bd2882eea5214c54a347a6f1e60ef1a918071edf563bdb833b3a6d679c`.
+
+### Matched stationary openings
+
+For each map we matched the dev514 save, initial draw count, camera and player positions over the first 120 visible frames. Each interval runs from the end of one frame to the end of the next, including any work between them. A late interval exceeds 33.333 ms.
+
+| Map | Dev514 late | Dev515 late | Dev515 median / p95 / p99 / worst, ms | Average FPS |
+| --- | ---: | ---: | --- | ---: |
+| M03 | 11/119 | 13/119 | 21.840 / 39.728 / 47.613 / 49.591 | 39.19 |
+| M11 | 26/119 | 24/119 | 30.472 / 35.337 / 36.690 / 37.188 | 32.20 |
+
+Both builds had 37 late intervals in 238. Both maps missed the interim 95% target. Eleven of M03’s 13 late intervals occurred by frame 25. Seventeen of M11’s 24 occurred after frame 25. M11 time outside the measured frame between frames 16 and 17 fell from 6.580 to 5.543 ms. The complete interval still took 33.487 ms. These checks do not establish a console speedup from speech preparation.
+
+**M03 · December 29, 12:28–12:31 p.m. CST.** All 292 frames were stationary, with 170 draws in the first visible frame and three hidden updates. The intro movies reported zero drops. Heap samples at frames 120, 240 and 292 were 112,457,744, 112,781,552 and 110,732,976 bytes. The audio provider reported 5,315 writes, no failures, recoveries or silent blocks. All 279 primary sounds stayed paused on Quit. All 14 inputs were released. The original executable and all 23 files verified at idle.
+
+Private log SHA-256 `cff5f1f9cdd53457cd3b7c7c685b2a53a44ae1118ee74557671873f4a8b071af`.
+
+In total, three clean PSTV launches yielded 686 matching frames. All 43 input sequences were released. There was no handheld launch for dev515. These runs followed the [12-hour cutoff](2026-12-29_1206_CST_STATUS.md).

@@ -117,6 +117,100 @@
         },
         "restored_files": 23,
         "log_sha256": "10a12ad2ccebbe87065df8ff41bc849a6e7ca3b41acf925109b5d3d3fc1e1e7f"
+      },
+      {
+        "map": "M11",
+        "fixture": "same opening save as dev514",
+        "frames": 203,
+        "stationary": false,
+        "clean": true,
+        "all_inputs_released": true,
+        "quit": {
+          "primary": true,
+          "entries": 140,
+          "paused": 140,
+          "playing": 0
+        },
+        "writes": 5253,
+        "failed": 0,
+        "recovered": 0,
+        "silent": 0,
+        "opening": {
+          "med_p95_p99_worst_ms": [
+            30.472,
+            35.337,
+            36.69,
+            37.188
+          ],
+          "late": 24,
+          "fps": 32.2
+        },
+        "session": {
+          "med_p95_p99_worst_ms": [
+            31.647,
+            36.55,
+            40.368,
+            41.868
+          ],
+          "late": 60,
+          "fps": 31.26
+        },
+        "moving_intervals": {
+          "first": 165,
+          "last": 183,
+          "frames": 19,
+          "travel": 4.055,
+          "gaps": [
+            35.296,
+            40.526,
+            41.6,
+            41.868
+          ],
+          "late": 12,
+          "fps": 28.41
+        },
+        "restored_files": 23,
+        "log_sha256": "ed1c44bd2882eea5214c54a347a6f1e60ef1a918071edf563bdb833b3a6d679c"
+      },
+      {
+        "map": "M03",
+        "fixture": "same opening save as dev514",
+        "frames": 292,
+        "stationary": true,
+        "clean": true,
+        "all_inputs_released": true,
+        "quit": {
+          "primary": true,
+          "entries": 279,
+          "paused": 279,
+          "playing": 0
+        },
+        "writes": 5315,
+        "failed": 0,
+        "recovered": 0,
+        "silent": 0,
+        "opening": {
+          "med_p95_p99_worst_ms": [
+            21.84,
+            39.728,
+            47.613,
+            49.591
+          ],
+          "late": 13,
+          "fps": 39.19
+        },
+        "session": {
+          "med_p95_p99_worst_ms": [
+            21.552,
+            33.525,
+            43.932,
+            49.591
+          ],
+          "late": 20,
+          "fps": 41.98
+        },
+        "restored_files": 23,
+        "log_sha256": "cff5f1f9cdd53457cd3b7c7c685b2a53a44ae1118ee74557671873f4a8b071af"
       }
     ]
   },

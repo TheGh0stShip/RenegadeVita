@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "64db36ac3c683015548675c28176a84c79a6efde6868fb496b3f650611580f1c",
-  "patch_count": 907,
+  "stage_script_sha256": "b1bf95c547818a4c991b02a9108d5e25fb907baade8612d68efa61ad18e8da25",
+  "patch_count": 910,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4538,7 +4538,22 @@
       "path": "port/patches/wwmath-beta-overlap-normal.patch",
       "stage_directory": "",
       "sha256": "74a8cdc0ae9ece8f256949f2523df05105a7f366739be9e5d2eebae4f8082313"
+    },
+    {
+      "path": "port/patches/wwlib-stable-name-table-reload.patch",
+      "stage_directory": "",
+      "sha256": "5c6cb75cf6bf671595bdd894a79608e0c9a5a55d53ac064b328f9d30447cf84b"
+    },
+    {
+      "path": "port/patches/wwphys-weather-dynamic-groups.patch",
+      "stage_directory": "",
+      "sha256": "91eaa46e3941fa0f5416bb3c5ebfb2cf98275ae5946a73d11cdec57fbe83e098"
+    },
+    {
+      "path": "port/patches/ww3d-decal-material-runs.patch",
+      "stage_directory": "",
+      "sha256": "9622749be13e26d32fa70dd95f18478b5bcc843d55033f8b77a9f52cf6c707c2"
     }
   ],
-  "registry_sha256": "4458e57ae2441bab9d42a52c38128d7581ba1d141a868796a82f7ffec0251b0b"
+  "registry_sha256": "db24fc26ab70e360aeaebce058baa912bdbd0c0078a894411141393b0c6114af"
 }

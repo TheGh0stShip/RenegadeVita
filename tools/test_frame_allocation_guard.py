@@ -37,6 +37,7 @@ HOT_FUNCTIONS = [
     (RENDERER, "IndexedSubmissionResult Submit_Indexed_Triangles(\n"),
     (RENDERER, "static void Draw_Vertex_Array_Batch(VitaVertexArrayBatch &batch, bool texture0,"),
     (RENDERER, "void Replay_Static_Mesh_Entry(const StaticMeshEntry &entry)\n{"),
+    (RENDERER, "void Replay_Static_Mesh_Batch(const StaticMeshBatch &batch,"),
     (RENDERER, "void End_Frame(bool present)\n{"),
     (RENDERER, "bool Begin_Material_Color_Pass(int vertex_count)\n{"),
     (RENDERER, "bool Ensure_Deformed_Skin_Scratch(int vertex_count)\n{"),

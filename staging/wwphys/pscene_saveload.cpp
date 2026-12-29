@@ -700,7 +700,10 @@ bool PhysicsSceneClass::Load_Dynamic_Objects(ChunkLoadClass & cload)
 			/* 
 			** Add the object to the dynamic culling system
 			*/
-			if (object_loaded) DynamicCullingSystem->Add_Object(obj);
+			if (object_loaded) {
+				WeatherRayBatch::Invalidate();
+				DynamicCullingSystem->Add_Object(obj);
+			}
 
 			/*
 			** Finish installing the object into the physics scene

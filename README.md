@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev511 · weather and rendering](reports/DEV511_WEATHER_AND_RENDERING.md) | Reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. |
 | [Dev510 · loading and collision](reports/DEV510_LOADING.md) | Reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. |
 | [Dev509 · frame pacing](reports/DEV509_FRAME_PACING.md) | Cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11. |
 | [Dev508 · player build](reports/DEV508_PLAYER.md) | Fixes directional sound and restores volume after walking back into range. 6 PSTV tests covered the menu and five missions. Audio gaps and frame pacing remain open. |

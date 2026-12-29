@@ -48,6 +48,37 @@ DEFINE_AUTO_POOL({name}::ParticleStruct, Inputs::GROWTH_STEP);
 
 
 class WeatherRayTests(unittest.TestCase):
+    def test_dynamic_groups_after_static_callbacks(self):
+        root = STAGE / "wwphys"
+        header = (root / "phys.h").read_text("latin1")
+        scene = (root / "pscene_collision.cpp").read_text("latin1")
+        proof = header.index("class WeatherRayBatch\n")
+        group = header.index("Set_Collision_Group(unsigned")
+        group = header.rindex("\n", 0, group)
+        end = header.index("}", header.index("Get_Collision_Group(void)", group)) + 1
+        methods = scene[scene.index("const PhysicsSceneClass *WeatherRayBatch::"):
+                        scene.index("void PhysicsSceneClass::Set_Collision_Region")]
+        cast = scene.index("bool PhysicsSceneClass::Cast_Ray(")
+        methods += scene[cast:scene.index("\n}", cast)+2]
+        for path in ("pscene.cpp", "pscene_saveload.cpp"):
+            text = (root / path).read_text("latin1")
+            self.assertEqual(text.count("DynamicCullingSystem->Add_Object("), 1)
+            self.assertRegex(text, r"WeatherRayBatch::Invalidate\(\);\s+DynamicCullingSystem->Add_Object\(")
+        impl = (root / "phys.cpp").read_text("latin1")
+        self.assertRegex(impl, r"WeatherRayBatch::Invalidate\(\);\s+Flags = DEFAULT_FLAGS")
+        self.assertRegex(impl, r"case PHYS_CHUNK_VARIABLES:\s+WeatherRayBatch::Invalidate\(\);")
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            (work / "proof.inc").write_text("class PhysicsSceneClass;\n" +
+                                            header[proof:header.index("\n};", proof)+3])
+            (work / "group.inc").write_text(header[group:end])
+            (work / "scene.inc").write_text(methods)
+            binary = work / "groups"
+            subprocess.run(["g++", "-std=c++17", "-O2", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-no-pie", "-I", work,
+                            ROOT / "tools/weather_dynamic_groups_test.cpp", "-o", binary], check=True)
+            subprocess.run([binary], check=True, timeout=10)
+
     def test_ray_and_particle_order(self):
         old = ROOT / "upstream/CnC_Renegade/Code/Combat/WeatherMgr.cpp"
         new = STAGE / "combat/WeatherMgr.cpp"

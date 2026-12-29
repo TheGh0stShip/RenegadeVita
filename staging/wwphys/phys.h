@@ -78,6 +78,28 @@ class PhysOBBoxCollisionTestClass;
 class PhysAABoxIntersectionTestClass;
 class PhysOBBoxIntersectionTestClass;
 class PhysMeshIntersectionTestClass;
+
+class PhysicsSceneClass;
+
+// Only the synchronous initial weather scan may establish a negative result.
+// Any change that can add an eligible object cancels it, even during a static
+// cast. A nested scan can discard the outer result, never restore stale state.
+class WeatherRayBatch
+{
+public:
+	WeatherRayBatch(PhysicsSceneClass *scene, int group, bool requested);
+	~WeatherRayBatch() { Invalidate(); }
+	static void Invalidate() { EmptyScene = NULL; }
+	static bool Excludes(const PhysicsSceneClass *scene, int group)
+	{
+		return EmptyScene == scene && EmptyGroup == group;
+	}
+private:
+	static const PhysicsSceneClass *EmptyScene;
+	static int EmptyGroup;
+	WeatherRayBatch(const WeatherRayBatch &);
+	WeatherRayBatch &operator=(const WeatherRayBatch &);
+};
 class AABTreeNodeClass;
 class CullLinkClass;
 class BitStreamClass;
@@ -433,7 +455,12 @@ public:
 	** between 0 and 15.  Collisions between any two groups can be enabled/disabled through
 	** the physics system.
 	*/
-	void								Set_Collision_Group(unsigned char group)				{ group &= COLLISION_MASK; Flags &= ~COLLISION_MASK; Flags |= group; }
+	void								Set_Collision_Group(unsigned char group)				{
+		group &= COLLISION_MASK;
+		if ((Flags & COLLISION_MASK) != group) WeatherRayBatch::Invalidate();
+		Flags &= ~COLLISION_MASK;
+		Flags |= group;
+	}
 	unsigned char					Get_Collision_Group(void) const							{ return Flags & COLLISION_MASK; }
 
 
@@ -625,7 +652,10 @@ public:
 protected:
 
 	bool									Get_Flag(unsigned int flag) const 					{ return ((Flags & flag) == flag); }
-	void									Set_Flag(unsigned int flag,bool onoff)			 	{ (onoff ? Flags |= flag : Flags &= ~flag); }
+	void									Set_Flag(unsigned int flag,bool onoff)			 	{
+		if (flag & COLLISION_MASK) WeatherRayBatch::Invalidate();
+		(onoff ? Flags |= flag : Flags &= ~flag);
+	}
 	
 	void									Push_Effects(RenderInfoClass & rinfo);
 	void									Pop_Effects(RenderInfoClass & rinfo);

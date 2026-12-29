@@ -1,4 +1,5 @@
-"""Source-only temporary patch replay; does not compile or execute renderer."""
+"""Replay the effect patch chain and exercise both decal material selectors."""
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -24,9 +25,22 @@ class OriginalDecalSubmission(unittest.TestCase):
                 signature = f'void {kind}DecalMeshClass::Render(void)'
                 body = decal.split(signature, 1)[1].split('/***********************************************************************************************', 1)[0]
                 reference = original.split(signature, 1)[1].split('/***********************************************************************************************', 1)[0]
-                restored = '{\n' + body.split('#else\n', 1)[1].replace('#endif\n}', '}', 1)
-                self.assertEqual(restored.strip(), reference.strip())
-                self.assertIn('&& !defined(__vita__)', body)
+                self.assertEqual(body.strip(), reference.strip())
+                self.assertNotIn("Submit_Decals_Unsupported", body)
+
+    def test_materials_are_indexed_by_vertex(self):
+        source = (ROOT / "staging/ww3d2/decalmsh.cpp").read_text(encoding="latin1")
+        methods = []
+        for kind in ("Rigid", "Skin"):
+            start = source.index(f"int {kind}DecalMeshClass::Process_Material_Run(")
+            methods.append(source[start:source.index("\n}", start)+2])
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / "decal"
+            subprocess.run(["g++", "-std=c++17", "-O2", "-no-pie",
+                            "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                            "-x", "c++", "-", "-o", exe], check=True, text=True,
+                           input=FIXTURE + "\n".join(methods) + RUN)
+            subprocess.run([exe], check=True, timeout=10)
 
     def test_original_list_owner_and_reset(self):
         boundary = (ROOT / 'port/renderer/vita/ww3d_dx8_boundary.cpp').read_text()
@@ -35,3 +49,50 @@ class OriginalDecalSubmission(unittest.TestCase):
                           'decal_mesh->Render()', 'Peek_Next_Visible()', 'visible_decal_meshes = NULL',
                           'D3DRS_ZBIAS, 8', 'D3DRS_ZBIAS, 0'):
             self.assertIn(statement, queue)
+
+
+FIXTURE = r"""
+#include <cassert>
+namespace DX8Wrapper {
+    int texture, material, shader;
+    void Set_Texture(int stage, int value) { assert(!stage); texture = value; }
+    void Set_Material(int value) { material = value; }
+    void Set_Shader(int value) { shader = value; }
+}
+struct Mesh {
+    struct Face { int I; };
+    struct Faces {
+        Face faces[8];
+        int count = 0;
+        int Count() const { return count; }
+        Face &operator[](int i) { assert(i >= 0 && i < count); return faces[i]; }
+    } Polys;
+    int Textures[8], Shaders[8], VertexMaterials[24];
+};
+struct RigidDecalMeshClass : Mesh { int Process_Material_Run(int); };
+struct SkinDecalMeshClass : Mesh { int Process_Material_Run(int); };
+"""
+
+RUN = r"""
+template<class T> void check(bool skin) {
+    T m = {};
+    // Two faces per decal. A rigid clipped fan shares its first vertex,
+    // while the skin path emits three new vertices per triangle.
+    for (int removed=0; removed<=2; removed+=2) {
+        int count = m.Polys.count = 8-removed;
+        for (int i=0; i<count; ++i) {
+            m.Polys[i].I = skin ? 3*i : 4*(i/2);
+            m.Textures[i] = (i+removed >= 4) ? 11 : 9;
+            m.Shaders[i] = (i+removed >= 6) ? 22 : 8;
+        }
+        for (int i=0; i<count*(skin ? 3 : 2); ++i)
+            m.VertexMaterials[i] = (!removed && i < (skin ? 6 : 4)) ? 5 : 7;
+        for (int i=0; i<count; i+=2) {
+            assert(m.Process_Material_Run(i) == i+2);
+            assert(DX8Wrapper::texture == m.Textures[i] && DX8Wrapper::shader == m.Shaders[i]);
+            assert(DX8Wrapper::material == (i+removed ? 7 : 5));
+        }
+    }
+}
+int main() { check<RigidDecalMeshClass>(false); check<SkinDecalMeshClass>(true); }
+"""

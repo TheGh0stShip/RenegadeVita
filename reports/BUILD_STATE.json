@@ -1,4 +1,1144 @@
 {
+  "dev511_weather_and_rendering_20261229": {
+    "build": "A3.5-dev511",
+    "report": "reports/DEV511_WEATHER_AND_RENDERING.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "31d5839c9690a90e7ee94aef8446e47e2921473889fed9148a831d923f334626",
+      "elf": "d346da54499462c0548d29d8a7d4f2d48285dbb0b15e6c201809619b793f8888",
+      "self": "f913d8f527a68ca7a9bbe929a30ea2ced62e4737268631123601aa1ca77277aa",
+      "diagnostics": "b8f9c24e22ebb2e5d0fbe6a295c3fe3b1ca37b8d245a309ad6280751aee88276",
+      "host": "5aff5cef40ab779b47c71670b92135d8ba41d34c059bed74e420b1c28dd3dcc7",
+      "inventory": "58d5b3a594372c4683ba0798ff12622a7fac1850179d84fc5921342264fe7a94",
+      "registry": "db24fc26ab70e360aeaebce058baa912bdbd0c0078a894411141393b0c6114af"
+    },
+    "patches": 910,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "focused_cases_including_skips": 401,
+    "focused_skipped": 1,
+    "general_cases_including_skips": 1423,
+    "general_skipped": 17,
+    "host_fresh_process_reloads": 9,
+    "signal_registrations": 94,
+    "lost_signals": 0,
+    "excess_repeats": 0,
+    "late_m11_victory_frame_by_step_ms": {
+      "16": 246,
+      "20": 197,
+      "25": 158,
+      "33": 120,
+      "40": 99,
+      "50": 80
+    },
+    "weather": {
+      "rays_per_batch": 666,
+      "pairs_matched": 318,
+      "timed_pairs_faster": 303,
+      "median_us_before_after": {
+        "16": [
+          1917.1,
+          1502.6
+        ],
+        "33": [
+          1880.6,
+          1479.3
+        ],
+        "50": [
+          1876.2,
+          1445.7
+        ]
+      }
+    },
+    "host_draws_compared": 8192,
+    "host_texture_array_toggles_before_after": [
+      16384,
+      4300
+    ],
+    "deliberate_faults_rejected": 9,
+    "preliminary_host_failures": [
+      {
+        "session": 44,
+        "cause": "host decal stub",
+        "runs": 2
+      }
+    ],
+    "host_passed_sessions_including_profile": 117,
+    "host_passed_restarts": 234,
+    "host_passed_restart_frames": 35100,
+    "long_m11_profile_heap_bytes_by_session": {
+      "5": 39663381,
+      "15": 39756529,
+      "25": 39760225,
+      "35": 39761693,
+      "45": 39762965
+    },
+    "m11_profile_string_bytes": 457907,
+    "m11_profile_buffer_count": 11843,
+    "profile_rigid_decal_render_calls": 60,
+    "m03_rigid_decal_draws": 1524,
+    "m03_rigid_decal_triangles": 9130,
+    "host_m08_clock_probe": {
+      "step_ms": 33,
+      "extra_ww3d_ms": [
+        0,
+        1000,
+        5000
+      ],
+      "facial_frames_at_cue_295": [
+        295.02,
+        325.02,
+        445.02
+      ],
+      "simulation_rows_matched": 2060,
+      "commands_matched": 11,
+      "camera_return_tick": 2084,
+      "actual_menu": false
+    },
+    "verified_pstv_restores": 11,
+    "complete_pstv_sessions": 10,
+    "excluded_pstv_m03_attempt": {
+      "attempt": 1,
+      "menu_load": true,
+      "reason": "late checkpoint telemetry",
+      "guarded_stop": true,
+      "clean_exit": false,
+      "stale_frames_excluded": true,
+      "original_self_verified": true,
+      "restored_files": 23,
+      "session_sha256": "c18efe785e634cdcfff3f860f494e0121f535d2109947df8403f28ee988e3787"
+    },
+    "m04_first_run_death_frame": 1195,
+    "handheld_operations": 0,
+    "paired_opening_late_intervals_without_repeat": 34,
+    "intro_frames_dropped": 1,
+    "complete_timing_frames": 3680,
+    "opening_frames": 1200,
+    "opening_frames_over_33333_us": 28,
+    "opening_intervals": 1190,
+    "opening_intervals_over_33333_us": 34,
+    "output_written_failed_starved": [
+      52917,
+      0,
+      1
+    ],
+    "setup_snapshots_without_retry_or_silence": 20,
+    "sessions": {
+      "pstv/dev511-m03-02": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "cb65b4710b1002a1c72c82663b47482986d20ed794ea90c86cc85bbf9bea594a",
+        "frames": 265,
+        "fps": 36.74,
+        "first_recorded_frame_us": 41238,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          27.47,
+          27.293,
+          40.252,
+          48.359,
+          49.483
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          27.512,
+          40.759,
+          48.649,
+          49.741
+        ],
+        "startup_and_return_ms": [
+          1451,
+          1584
+        ],
+        "repaints_on_startup_and_return": [
+          10,
+          12
+        ],
+        "first_simulation_us": 22891,
+        "post_start_depth_sample": {
+          "frame": 23,
+          "dt": 27704,
+          "outside": 2478,
+          "after": 25226,
+          "query_us": 2177
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 23199,
+          "outside": 2195,
+          "after": 21004
+        },
+        "dev510_to_dev511_over_33333_us": [
+          20,
+          25
+        ],
+        "opening_frame_over_33333_us": 21,
+        "opening_interval_over_33333_us": 25,
+        "opening_mean_render_sim_ms": [
+          19.393,
+          8.074
+        ],
+        "load_ms": 24214,
+        "hidden_ticks": 3,
+        "movement": 0,
+        "heap_sample_max_bytes": 114107432,
+        "graphics_sample_min_free_bytes": 153649536,
+        "output_written_failed_starved": [
+          5358,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            265,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m04-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "d7cf5ec9ca6b8a7188f4418485ab25bc4df267a564037a834ee659c62c16c2af",
+        "frames": 1299,
+        "fps": 59.99,
+        "first_recorded_frame_us": 14412,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.404,
+          16.651,
+          17.586,
+          18.415,
+          18.478
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.686,
+          17.633,
+          18.466,
+          18.497
+        ],
+        "startup_and_return_ms": [
+          1485,
+          550
+        ],
+        "repaints_on_startup_and_return": [
+          12,
+          8
+        ],
+        "first_simulation_us": 6431,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 16721,
+          "outside": 1432,
+          "after": 15289,
+          "query_us": 1304
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 17070,
+          "outside": 2902,
+          "after": 14168
+        },
+        "dev510_to_dev511_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          10.587,
+          5.813
+        ],
+        "load_ms": 24080,
+        "hidden_ticks": 3,
+        "movement": 0,
+        "heap_sample_max_bytes": 98329360,
+        "graphics_sample_min_free_bytes": 151549344,
+        "output_written_failed_starved": [
+          6099,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            360,
+            0,
+            0,
+            0
+          ],
+          [
+            480,
+            0,
+            0,
+            0
+          ],
+          [
+            600,
+            0,
+            0,
+            0
+          ],
+          [
+            720,
+            0,
+            0,
+            0
+          ],
+          [
+            840,
+            0,
+            0,
+            0
+          ],
+          [
+            960,
+            1,
+            0,
+            1
+          ],
+          [
+            1080,
+            2,
+            0,
+            2
+          ],
+          [
+            1200,
+            2,
+            0,
+            2
+          ],
+          [
+            1299,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m04-02": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "6e402459d3e1d136c9bc988be325a498ce1e428f2e2c049b29137994a68c4dd9",
+        "frames": 266,
+        "fps": 60.26,
+        "first_recorded_frame_us": 14066,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.366,
+          16.646,
+          17.249,
+          18.52,
+          18.649
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.678,
+          17.567,
+          18.662,
+          18.692
+        ],
+        "startup_and_return_ms": [
+          1485,
+          1585
+        ],
+        "repaints_on_startup_and_return": [
+          10,
+          11
+        ],
+        "first_simulation_us": 6448,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 16636,
+          "outside": 1526,
+          "after": 15110,
+          "query_us": 1419
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 15584,
+          "outside": 1800,
+          "after": 13784
+        },
+        "dev510_to_dev511_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          10.485,
+          5.879
+        ],
+        "load_ms": 23563,
+        "hidden_ticks": 3,
+        "movement": 0,
+        "heap_sample_max_bytes": 97368712,
+        "graphics_sample_min_free_bytes": 151549344,
+        "output_written_failed_starved": [
+          5223,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            266,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m05-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "65c2536dd437b9d4341eaa566cf4f603605747340598a1ca7b63d43190267772",
+        "frames": 309,
+        "fps": 59.26,
+        "first_recorded_frame_us": 20444,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          17.077,
+          16.668,
+          19.954,
+          20.467,
+          21.32
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.704,
+          20.388,
+          21.686,
+          24.497
+        ],
+        "startup_and_return_ms": [
+          600,
+          550
+        ],
+        "repaints_on_startup_and_return": [
+          9,
+          8
+        ],
+        "first_simulation_us": 8116,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 21703,
+          "outside": 1991,
+          "after": 19712,
+          "query_us": 1883
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 17416,
+          "outside": 1874,
+          "after": 15542
+        },
+        "dev510_to_dev511_over_33333_us": null,
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          12.424,
+          4.651
+        ],
+        "load_ms": 20559,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 106054984,
+        "graphics_sample_min_free_bytes": 156572688,
+        "output_written_failed_starved": [
+          5075,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            2,
+            0,
+            2
+          ],
+          [
+            309,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          1
+        ]
+      },
+      "pstv/dev511-m06-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "e68fccded611adc4ce310bef3afdf93da71ee107707cf16d425361e73e9f7db5",
+        "frames": 249,
+        "fps": 59.72,
+        "first_recorded_frame_us": 17374,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.699,
+          16.587,
+          18.825,
+          21.808,
+          24.953
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.674,
+          18.886,
+          21.894,
+          24.992
+        ],
+        "startup_and_return_ms": [
+          550,
+          867
+        ],
+        "repaints_on_startup_and_return": [
+          8,
+          9
+        ],
+        "first_simulation_us": 4526,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 16839,
+          "outside": 1503,
+          "after": 15336,
+          "query_us": 1368
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 15601,
+          "outside": 2082,
+          "after": 13519
+        },
+        "dev510_to_dev511_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          12.36,
+          4.336
+        ],
+        "load_ms": 20205,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 95294224,
+        "graphics_sample_min_free_bytes": 159051792,
+        "output_written_failed_starved": [
+          5168,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            1,
+            0,
+            1
+          ],
+          [
+            249,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m07-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "c49336a4708e4986f7ff85393c7bc41cca5d1e87d716b3b51d4e7bf144207fea",
+        "frames": 221,
+        "fps": 58.53,
+        "first_recorded_frame_us": 23901,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          17.414,
+          16.652,
+          21.903,
+          23.337,
+          23.901
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.677,
+          21.96,
+          23.497,
+          26.183
+        ],
+        "startup_and_return_ms": [
+          617,
+          534
+        ],
+        "repaints_on_startup_and_return": [
+          10,
+          8
+        ],
+        "first_simulation_us": 13109,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 23708,
+          "outside": 1860,
+          "after": 21848,
+          "query_us": 1735
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 18368,
+          "outside": 2478,
+          "after": 15890
+        },
+        "dev510_to_dev511_over_33333_us": null,
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          11.2,
+          6.211
+        ],
+        "load_ms": 20681,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 100810944,
+        "graphics_sample_min_free_bytes": 155057776,
+        "output_written_failed_starved": [
+          5048,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            221,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m08-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "5572f56bf5bcfdfd3a8c966875f7f7107781ba2fdba3274f5b9f0af478c0b725",
+        "frames": 278,
+        "fps": 58.91,
+        "first_recorded_frame_us": 19896,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          17.096,
+          16.476,
+          20.882,
+          22.001,
+          24.122
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.712,
+          21.234,
+          24.203,
+          28.031
+        ],
+        "startup_and_return_ms": [
+          550,
+          567
+        ],
+        "repaints_on_startup_and_return": [
+          8,
+          8
+        ],
+        "first_simulation_us": 15203,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 23389,
+          "outside": 1463,
+          "after": 21926,
+          "query_us": 1334
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 15663,
+          "outside": 1944,
+          "after": 13719
+        },
+        "dev510_to_dev511_over_33333_us": null,
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          8.618,
+          8.475
+        ],
+        "load_ms": 28899,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 107808360,
+        "graphics_sample_min_free_bytes": 109269248,
+        "output_written_failed_starved": [
+          5440,
+          0,
+          1
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            1,
+            0,
+            1
+          ],
+          [
+            240,
+            1,
+            0,
+            1
+          ],
+          [
+            278,
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m09-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "7adaf88b218d02d4fdf2cf7d6e6c63adfbc2834c2beb1b3d24b96219c32d6ccb",
+        "frames": 357,
+        "fps": 59.42,
+        "first_recorded_frame_us": 17130,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.998,
+          16.684,
+          19.51,
+          21.883,
+          23.464
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.718,
+          20.459,
+          21.976,
+          23.493
+        ],
+        "startup_and_return_ms": [
+          600,
+          633
+        ],
+        "repaints_on_startup_and_return": [
+          9,
+          8
+        ],
+        "first_simulation_us": 7323,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 19341,
+          "outside": 1853,
+          "after": 17488,
+          "query_us": 1733
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 17252,
+          "outside": 1899,
+          "after": 15353
+        },
+        "dev510_to_dev511_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          11.502,
+          5.492
+        ],
+        "load_ms": 21836,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 96858032,
+        "graphics_sample_min_free_bytes": 126926864,
+        "output_written_failed_starved": [
+          5121,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            357,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m10-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "4c7fc74165067a3d83880278f66b26e9b58a469a7519d871b137ecf64bbe5e13",
+        "frames": 212,
+        "fps": 59.21,
+        "first_recorded_frame_us": 19296,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.947,
+          16.64,
+          19.088,
+          20.305,
+          23.274
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.701,
+          19.416,
+          20.387,
+          23.306
+        ],
+        "startup_and_return_ms": [
+          600,
+          567
+        ],
+        "repaints_on_startup_and_return": [
+          9,
+          8
+        ],
+        "first_simulation_us": 9404,
+        "post_start_depth_sample": {
+          "frame": 8,
+          "dt": 20013,
+          "outside": 2143,
+          "after": 17870,
+          "query_us": 2019
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 15713,
+          "outside": 1946,
+          "after": 13767
+        },
+        "dev510_to_dev511_over_33333_us": null,
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          11.395,
+          5.55
+        ],
+        "load_ms": 25562,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 114685024,
+        "graphics_sample_min_free_bytes": 151393760,
+        "output_written_failed_starved": [
+          5271,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            212,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev511-m11-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "861946b38f6099e9977682e54b710977339b64534275adacb793c5fa842a97fc",
+        "frames": 224,
+        "fps": 32.51,
+        "first_recorded_frame_us": 31461,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          29.918,
+          29.367,
+          34.039,
+          34.921,
+          38.735
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          29.536,
+          34.195,
+          34.96,
+          38.776
+        ],
+        "startup_and_return_ms": [
+          550,
+          567
+        ],
+        "repaints_on_startup_and_return": [
+          8,
+          9
+        ],
+        "first_simulation_us": 9139,
+        "post_start_depth_sample": {
+          "frame": 120,
+          "dt": 34281,
+          "outside": 4602,
+          "after": 29679,
+          "query_us": 2515
+        },
+        "after_frame_120": {
+          "frame": 120,
+          "dt": 34281,
+          "outside": 4602,
+          "after": 29679
+        },
+        "dev510_to_dev511_over_33333_us": [
+          26,
+          9
+        ],
+        "opening_frame_over_33333_us": 7,
+        "opening_interval_over_33333_us": 9,
+        "opening_mean_render_sim_ms": [
+          20.858,
+          9.058
+        ],
+        "load_ms": 19423,
+        "hidden_ticks": 2,
+        "movement": 4.134,
+        "heap_sample_max_bytes": 103516696,
+        "graphics_sample_min_free_bytes": 156317344,
+        "output_written_failed_starved": [
+          5114,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            224,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      }
+    }
+  },
   "dev510_loading_20261229": {
     "build": "A3.5-dev510",
     "report": "reports/DEV510_LOADING.md",

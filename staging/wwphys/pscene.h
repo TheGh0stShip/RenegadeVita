@@ -1278,6 +1278,7 @@ private:
 	** WW3D is a friend because we let it call our protected Render function (which no
 	** one else is allowed to call... trying to "contain" surrender :-)
 	*/
+	friend class WeatherRayBatch;
 	friend class WW3D;
 
 	/*

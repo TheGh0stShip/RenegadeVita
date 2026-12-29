@@ -310,7 +310,7 @@ AnimatedSoundMgrClass::Shutdown (void)
 	//
 	//	Reset the animation name hash
 	//
-	AnimationNameHash.Remove_All ();
+	AnimationNameHash.Reset_For_Reload ();
 
 	//
 	//	Free each of the sound objects

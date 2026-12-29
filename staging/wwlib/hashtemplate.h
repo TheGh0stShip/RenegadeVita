@@ -93,6 +93,7 @@ public:
 	bool Exists(const KeyType& s) const;
 	bool Exists(const KeyType& s, const ValueType& d) const;
 	void Remove_All(void);
+	void Reset_For_Reload(void);
 	unsigned int Get_Size(void) const;
 
 	int* Get_Hash() { return Hash; }
@@ -191,6 +192,21 @@ template <class KeyType, class ValueType> inline void HashTemplateClass<KeyType,
 template <class KeyType, class ValueType> inline unsigned int HashTemplateClass<KeyType,ValueType>::Get_Size (void) const
 {
 	return Size;
+}
+
+// A full reload inserts the same names in file order. Return slots in table
+// order so each retained string buffer sees the same key on the next reload.
+// Rehashing once during growth can change that order. Keep general Remove_All
+// and partial removals on their original bucket chains.
+template <class KeyType, class ValueType> inline void HashTemplateClass<KeyType,ValueType>::Reset_For_Reload (void)
+{
+	if (Size == 0) return;
+	for (unsigned int i = 0; i < Size; ++i) {
+		Hash[i] = NIL;
+		Table[i].Next = i + 1;
+	}
+	Table[Size - 1].Next = NIL;
+	First = 0;
 }
 
 template <class KeyType, class ValueType> inline void HashTemplateClass<KeyType,ValueType>::Remove_All (void)

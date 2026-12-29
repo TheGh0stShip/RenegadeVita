@@ -604,6 +604,10 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	const bool stationary = wind == NULL && EmitterPosition == oldemitterposition &&
 		EmitterPosition.Z != 0.0f && raystartoffset.X == 0.0f && raystartoffset.Y == 0.0f;
 	rayptr = (RayStartsClean && stationary && EmitterSize == CheckedEmitterSize) ? NULL : RayHead;
+	// Only a large initial fill amortizes scanning the full dynamic list.
+	// The rotating refresh below is outside this scope.
+	WeatherRayBatch batch(Scene, TERRAIN_ONLY_COLLISION_GROUP,
+		rayptr && !rayptr->Initialized && RayCount >= 64U && rayptr == RaySpawnPtr);
 	RayStartsClean = EmitterPosition.Is_Valid();
 	CheckedEmitterSize = EmitterSize;
 	while (rayptr != NULL) {

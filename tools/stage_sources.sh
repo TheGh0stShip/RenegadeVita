@@ -3249,6 +3249,39 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/ww3d2/aabtree.cpp" | cut -d' ' -f1)" = "58bd6d820d5b274a6c28d920888b3b74f6189006e71a1effd457a12860307ed7"
 test "$(sha256sum "$rv_stage/wwmath/colmathaabtri.cpp" | cut -d' ' -f1)" = "1744e0dd844d5e92eee9b9b9a0570e3bffc7a75a5e791d379b1a84987aec3631"
 
+test "$(sha256sum "$rv_stage/wwlib/hashtemplate.h" | cut -d' ' -f1)" = "d927da4b70831f4e07307211008ec03beb49a9a027cd3bfc4bade8870a61e495"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translatedb.cpp" | cut -d' ' -f1)" = "df4a368f5b6e2dd8b72f327f4270ada51101a5795abcb22a8cbe62387767e14a"
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "9bdeb0a550bf05f19c92b4cd84510b5ae7b087ad1b1a48e8a42c33cae0f284cf"
+test "$(sha256sum "$rv_stage/ww3d2/animatedsoundmgr.cpp" | cut -d' ' -f1)" = "e5aa85e619bf1760bc4c2a7126b93b619c9b322e21a732c0bbebb91b58e3fab0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-stable-name-table-reload.patch"
+test "$(sha256sum "$rv_stage/wwlib/hashtemplate.h" | cut -d' ' -f1)" = "10a5f44f1c1063e25ec5ae737474f97f4f1d4093275924aff55e8a22e21b84e7"
+test "$(sha256sum "$rv_stage/wwtranslatedb/translatedb.cpp" | cut -d' ' -f1)" = "6359dfc83411ec87b3e52ee13d380c18eece9c4a8040893167450981be74dca3"
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "039d41661eb260b29a00ace96e1a0b70b6742c7a0dd251dc4a3a6f086a06580f"
+test "$(sha256sum "$rv_stage/ww3d2/animatedsoundmgr.cpp" | cut -d' ' -f1)" = "9b93f57431101bcbeb84060b0542ed8bdcfad0d8128abac731bb40748e3bf745"
+
+test "$(sha256sum "$rv_stage/wwphys/phys.h" | cut -d' ' -f1)" = "86cbc8765f0f7c106fcd65ff242e68cf854bed11883de1df064cebf202be06b4"
+test "$(sha256sum "$rv_stage/wwphys/phys.cpp" | cut -d' ' -f1)" = "b954a10b20ceaac4f913293b5deec07e1c4ac8e49b74ea608db97f7aee0f0cca"
+test "$(sha256sum "$rv_stage/wwphys/pscene.h" | cut -d' ' -f1)" = "c9a06297ef0f5efa23349023109e842455681f88f34b8ec7d8b18fc053b4348b"
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "8b4d5eb16cbf5d779bd41d2aa81a61edb219691549124807cc77be9378982048"
+test "$(sha256sum "$rv_stage/wwphys/pscene_saveload.cpp" | cut -d' ' -f1)" = "e56ec8aa910073713533c08f85ffef1c5492741e3dd5a1bd6c07744021d2e656"
+test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "33b57d4b46551bd954d47485ac518640eac065163fe9a5926dd48e7b7d796863"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "f5904274790f010c63c420d1aaf17a0f63699ac560a319bb40b7349ea6180715"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-weather-dynamic-groups.patch"
+test "$(sha256sum "$rv_stage/wwphys/phys.h" | cut -d' ' -f1)" = "cb63c504a4ce612fad4e45de95b7832a0df769f65d836971efe9fc6392dcf32f"
+test "$(sha256sum "$rv_stage/wwphys/phys.cpp" | cut -d' ' -f1)" = "34fb8aa5722b7ba1e97c55c6a3fca794263539395c2a1cfbb33746c203fa0ffd"
+test "$(sha256sum "$rv_stage/wwphys/pscene.h" | cut -d' ' -f1)" = "47939ddb56f01141ae4b3e2c70e167b8f5fad86e0aba9e59f4184e7dd00b2c28"
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "3648d00ed232bd9c59ef2b4f881adcd861a5cee1a71968da0b4c06cc7d89ec7f"
+test "$(sha256sum "$rv_stage/wwphys/pscene_saveload.cpp" | cut -d' ' -f1)" = "b9a59fbb075c9e5cbbc0c1ffcd26b0954a029f578df1d0fda98db91403aba045"
+test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "e8710e3887f1f254d94e93bd04924a7b6b85b26e2e4136b0bd7c7966b7bbc99b"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "a4fdf55ec4d3889c0a5e9168cbeabf3958a3bb51c82265ecd7fd74d11b857dde"
+
+test "$(sha256sum "$rv_stage/ww3d2/decalmsh.cpp" | cut -d' ' -f1)" = "9cec0d5dcb333181a7f3acd6e61fa44c0b50013d4332c2526c20c3b245950161"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-decal-material-runs.patch"
+test "$(sha256sum "$rv_stage/ww3d2/decalmsh.cpp" | cut -d' ' -f1)" = "6e8dc635c11fec9553057662646d7869498d6a66112472a2e3143479ae1b0312"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

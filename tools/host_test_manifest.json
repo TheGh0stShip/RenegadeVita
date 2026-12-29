@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 447,
+  "modules": 448,
   "lanes": {
-   "pure": 192,
+   "pure": 191,
    "retail": 9,
    "artifact": 8,
-   "compiled": 71,
-   "sanitizer": 167,
+   "compiled": 70,
+   "sanitizer": 170,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 441
+   "unittest": 442
   },
   "tags": {
-   "compiles-host-c++": 238,
+   "compiles-host-c++": 240,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,10 +31,10 @@
    "needs-upstream": 69,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 192,
+   "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 167,
-   "sanitizer-optional": 14,
+   "sanitizer": 170,
+   "sanitizer-optional": 13,
    "skips-without-retail": 18,
    "tsan": 6,
    "uses-repo-build-dir": 3
@@ -2503,6 +2503,20 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_name_table_reload.py": {
+   "module": "tools.test_name_table_reload",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_nearest_first_ray.py": {
    "module": "tools.test_nearest_first_ray",
    "kind": "unittest",
@@ -2675,12 +2689,16 @@
    "module": "tools.test_original_decal_submission",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
+    "compiles-host-c++",
     "needs-upstream",
-    "pure-python"
+    "sanitizer"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_original_dx8_statistics.py": {
    "module": "tools.test_original_dx8_statistics",
@@ -4886,14 +4904,14 @@
    "module": "tools.test_vita_opaque_sort_native",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
     "compiles-host-c++",
-    "sanitizer-optional"
+    "sanitizer"
    ],
    "reasons": [
     "compiler: g++",
-    "-fsanitize behind a condition or in an invoked script"
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_open_source_references.py": {
@@ -5486,7 +5504,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: c++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

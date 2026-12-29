@@ -445,6 +445,7 @@ void PhysicsSceneClass::Add_Dynamic_Object(PhysClass * newobj)
 	WWASSERT(newobj->Get_Culling_System() == NULL);
 
 	// Add the object to the dynamic culling system
+	WeatherRayBatch::Invalidate();
 	DynamicCullingSystem->Add_Object(newobj);
 
 	// Add the object to the lists in the physics scene

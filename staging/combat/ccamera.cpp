@@ -255,7 +255,7 @@ void	CCameraProfileClass::Shutdown( void )
 		CCameraProfileClass * profile=ite.Peek_Value();
 		delete profile;
 	}
-	ProfileHash.Remove_All();
+	ProfileHash.Reset_For_Reload();
 	_ProfilesInitted = false;
 }
 

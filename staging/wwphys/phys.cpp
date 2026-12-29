@@ -162,6 +162,7 @@ PhysClass::~PhysClass(void)
 void PhysClass::Init(const PhysDefClass & def)
 {
 	Definition = &def;
+	WeatherRayBatch::Invalidate();
 	Flags = DEFAULT_FLAGS; 
 	if (!def.ModelName.Is_Empty()) {
 
@@ -586,6 +587,7 @@ bool PhysClass::Load (ChunkLoadClass &cload)
 		switch(cload.Cur_Chunk_ID()) 
 		{
 			case PHYS_CHUNK_VARIABLES:
+				WeatherRayBatch::Invalidate();
 				while (cload.Open_Micro_Chunk()) {
 					switch(cload.Cur_Micro_Chunk_ID()) {
 						// (gth) not saving observer pointers any more!

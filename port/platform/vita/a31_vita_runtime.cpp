@@ -2025,19 +2025,24 @@ bool g_depth_followup = false;
 uint32_t g_depth_start_cycles = 0U;
 
 // Detached depth storage can remain in the deferred collector for several
-// swaps. Sample the next checkpoint separately without updating loader budgets.
-void Log_Offscreen_Depth(const char *point, const char *mission, uint32_t frame)
+// swaps. A budget snapshot already contains the allocator measurement.
+void Log_Offscreen_Depth(const char *point, const char *mission, uint32_t frame,
+	const RenegadeVitaRenderer::BackendMemoryStatistics *pools = NULL)
 {
 	const bool initial = !strcmp(point, "level-start");
+	const bool followup = !strcmp(point, "post-start");
 	if (initial) g_depth_followup = false;
 	RenegadeVitaRenderer::OffscreenDepthStatistics depth = {};
-	if (!RenegadeVitaRenderer::Query_Offscreen_Depth(depth)) return;
+	const uint64_t start = sceKernelGetProcessTimeWide();
+	if (!RenegadeVitaRenderer::Query_Offscreen_Depth(depth, pools,
+		followup ? &g_depth_start_cycles : NULL)) return;
 	if (initial) {
 		g_depth_start_cycles = depth.purge_cycles;
 		g_depth_followup = true;
-	} else if (!strcmp(point, "post-start")) {
-		if (depth.purge_cycles - g_depth_start_cycles < 8U) return;
+	} else if (followup) {
 		g_depth_followup = false;
+		A30_Vita_Log("A4 depth query: frame=%u measure_us=%u\n", frame,
+			static_cast<unsigned>(sceKernelGetProcessTimeWide() - start));
 	}
 	A30_Vita_Log("[LIFECYCLE] DEPTH v1 point=%s mission=%s frame=%u purge_cycles=%u created=%u attached=%u bytes=%u vram_bytes=%u attached_256=%u vram_bytes_256=%u vram_free=%u textures=%llu meshes=%u\n",
 		point, mission, frame, depth.purge_cycles, depth.created, depth.attached, depth.bytes,
@@ -2072,7 +2077,14 @@ void Log_Memory_Budget(const char *point, const char *mission, uint32_t frame)
 		RenegadeVitaRenderer::Static_Mesh_Cache_Bytes(),
 		audio != NULL ? audio->Get_Current_Cache_Size() : 0,
 		g_memory_budget.Stopped(stopped, sizeof(stopped)), static_cast<unsigned>(now_us - started_us));
-	Log_Offscreen_Depth(point, mission, frame);
+	Log_Offscreen_Depth(point, mission, frame, &reading.pools);
+}
+
+// Spread the one-off VRAM walk away from the full checkpoint. On a busy
+// opening keep the checkpoint fallback. The renderer checks actual purge age.
+bool Early_Depth_Sample_Due(uint32_t frame, uint64_t elapsed_us)
+{
+	return frame >= 8U && frame < kTimingWindowFrames && elapsed_us < 26000U;
 }
 
 void Log_Memory_Budget_In_Play(const char *mission, uint32_t frame)
@@ -9860,6 +9872,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 							Renegade_File_Factory_Get_Load_Io_Mode());
 					}
 				}
+#if !RENEGADE_VITA_M00_DEMO
+				if (g_depth_followup &&
+					Early_Depth_Sample_Due(result.frames, sceKernelGetProcessTimeWide() - frame_begin)) {
+					Log_Offscreen_Depth("post-start", selected_archive, result.frames);
+				}
+#endif
 		if ((result.frames % kTimingWindowFrames) == 0U) {
 			Log_File_Factory_Statistics(result.frames);
 					A30_Vita_Log("A3.5 breadcrumb: %u-frame checkpoint PASS\n",

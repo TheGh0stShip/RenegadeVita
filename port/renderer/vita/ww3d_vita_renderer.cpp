@@ -3685,6 +3685,70 @@ bool Static_Mesh_Passthrough_Stage(const OriginalTextureCoordinateState &state)
 		state.texture_transform_flags == D3DTTFF_DISABLE;
 }
 
+// Both replay paths have the same material transitions and vertex layout.
+// Buffer changes force all four pointer bindings. Array enables depend only
+// on the two texture stages and survive buffer switches within this run.
+void Replay_Static_Mesh_Batch(const StaticMeshBatch &batch,
+	const StaticMeshBatch *&previous, uint32_t &window)
+{
+	TextureClass *texture0 = static_cast<TextureClass *>(batch.texture0);
+	TextureClass *texture1 = static_cast<TextureClass *>(batch.texture1);
+	if (previous == NULL || !Opaque_Sort_Same_State(*previous, batch)) {
+		const ShaderClass shader(batch.shader_bits);
+		Begin_Batch_Texture_State(texture0 != NULL);
+		Apply_Original_Shader_State(shader);
+		if (texture0 != NULL) Apply_Platform_Texture_Stage(*texture0, 0U);
+		else Bind_Texture(0U, false);
+		if (batch.detail_stage) Apply_Platform_Texture_Stage(*texture1, 1U);
+		else Disable_Texture_Stage(1U);
+		Apply_Original_Texture_Coordinate_State(
+			static_cast<VertexMaterialClass *>(batch.material));
+		// Cached UVs are already baked. Keep mapper side effects and both
+		// invalidations, omitting the unused DX8 matrix readbacks.
+		for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
+			Shadow_Load_Texture_Identity(stage);
+			RenegadeVita_Invalidate_DX8_Texture_Stage_Transform(stage);
+		}
+		glMatrixMode(GL_MODELVIEW);
+		glActiveTexture(GL_TEXTURE0);
+		Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);
+		End_Batch_Texture_State();
+	}
+	const bool bind = window != batch.window_base;
+	const uintptr_t base = static_cast<uintptr_t>(batch.window_base) * STATIC_MESH_VERTEX_STRIDE;
+	if (bind) {
+		window = batch.window_base;
+		glVertexPointer(3, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
+			reinterpret_cast<const GLvoid *>(base + STATIC_MESH_POSITION_OFFSET));
+		glColorPointer(4, GL_UNSIGNED_BYTE, STATIC_MESH_VERTEX_STRIDE,
+			reinterpret_cast<const GLvoid *>(base + STATIC_MESH_COLOR_OFFSET));
+		glClientActiveTexture(GL_TEXTURE0);
+		glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
+			reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV0_OFFSET));
+	}
+	// Set both explicitly on entry. Between draws we always leave unit 0
+	// selected. vitaGL marks both fixed-function shaders dirty on each toggle.
+	if (!previous || (previous->texture0 != NULL) != (texture0 != NULL)) {
+		if (texture0 != NULL) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	}
+	const bool detail_changed = !previous || previous->detail_stage != batch.detail_stage;
+	if (bind || detail_changed) {
+		glClientActiveTexture(GL_TEXTURE1);
+		if (bind) glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
+			reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV1_OFFSET));
+		if (detail_changed) {
+			if (batch.detail_stage) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+		}
+		glClientActiveTexture(GL_TEXTURE0);
+	}
+	previous = &batch;
+	glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(batch.index_count),
+		GL_UNSIGNED_SHORT, reinterpret_cast<const GLvoid *>(
+			static_cast<uintptr_t>(batch.first_index) * sizeof(uint16_t)));
+}
+
 // render-sort-v1: replays the queued static meshes in the planned order with
 // Replay_Static_Mesh_Entry's state sequence. Consecutive batches with the same
 // state skip the reapplication even across meshes: nothing between them
@@ -3717,51 +3781,7 @@ void Opaque_Sort_Flush()
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, item.index_buffer);
 			window = 0xffffffffU;
 		}
-		TextureClass *texture0 = static_cast<TextureClass *>(batch.texture0);
-		TextureClass *texture1 = static_cast<TextureClass *>(batch.texture1);
-		if (previous == NULL || !Opaque_Sort_Same_State(*previous, batch)) {
-			const ShaderClass shader(batch.shader_bits);
-			Begin_Batch_Texture_State(texture0 != NULL);
-			Apply_Original_Shader_State(shader);
-			if (texture0 != NULL) Apply_Platform_Texture_Stage(*texture0, 0U);
-			else Bind_Texture(0U, false);
-			if (batch.detail_stage) Apply_Platform_Texture_Stage(*texture1, 1U);
-			else Disable_Texture_Stage(1U);
-			Apply_Original_Texture_Coordinate_State(
-				static_cast<VertexMaterialClass *>(batch.material));
-			OriginalTextureCoordinateState coordinates;
-			for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
-				Capture_Original_Texture_Coordinate_State(stage, &coordinates);
-			}
-			Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);
-			End_Batch_Texture_State();
-		}
-		previous = &batch;
-		if (batch.window_base != window) {
-			window = batch.window_base;
-			const uintptr_t base = static_cast<uintptr_t>(window) *
-				STATIC_MESH_VERTEX_STRIDE;
-			glVertexPointer(3, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_POSITION_OFFSET));
-			glColorPointer(4, GL_UNSIGNED_BYTE, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_COLOR_OFFSET));
-			glClientActiveTexture(GL_TEXTURE0);
-			glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV0_OFFSET));
-			glClientActiveTexture(GL_TEXTURE1);
-			glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV1_OFFSET));
-		}
-		glClientActiveTexture(GL_TEXTURE0);
-		if (texture0 != NULL) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-		glClientActiveTexture(GL_TEXTURE1);
-		if (batch.detail_stage) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-		glClientActiveTexture(GL_TEXTURE0);
-		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(batch.index_count),
-			GL_UNSIGNED_SHORT, reinterpret_cast<const GLvoid *>(
-				static_cast<uintptr_t>(batch.first_index) * sizeof(uint16_t)));
+		Replay_Static_Mesh_Batch(batch, previous, window);
 	}
 	glClientActiveTexture(GL_TEXTURE1);
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -4135,60 +4155,7 @@ void Replay_Static_Mesh_Entry(const StaticMeshEntry &entry)
 	uint32_t window = 0xffffffffU;
 	for (uint32_t index = 0U; index < entry.batch_count; ++index) {
 		const StaticMeshBatch &batch = entry.batches[index];
-		TextureClass *texture0 = static_cast<TextureClass *>(batch.texture0);
-		TextureClass *texture1 = static_cast<TextureClass *>(batch.texture1);
-		const bool same_state = previous != NULL &&
-			previous->texture0 == batch.texture0 && previous->texture1 == batch.texture1 &&
-			previous->material == batch.material &&
-			previous->shader_bits == batch.shader_bits &&
-			previous->detail_stage == batch.detail_stage;
-		if (!same_state) {
-			const ShaderClass shader(batch.shader_bits);
-			Begin_Batch_Texture_State(texture0 != NULL);
-			Apply_Original_Shader_State(shader);
-			if (texture0 != NULL) Apply_Platform_Texture_Stage(*texture0, 0U);
-			else Bind_Texture(0U, false);
-			if (batch.detail_stage) Apply_Platform_Texture_Stage(*texture1, 1U);
-			else Disable_Texture_Stage(1U);
-			Apply_Original_Texture_Coordinate_State(
-				static_cast<VertexMaterialClass *>(batch.material));
-			// Capturing also restores identity texture matrices; cached UVs are
-			// already the original pass-through coordinates.
-			OriginalTextureCoordinateState coordinates;
-			for (unsigned stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
-				Capture_Original_Texture_Coordinate_State(stage, &coordinates);
-			}
-			Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);
-			End_Batch_Texture_State();
-		}
-		previous = &batch;
-		if (batch.window_base != window) {
-			// Every pointer change re-patches the vertex program; set all four
-			// once per window and only toggle the texture arrays per batch.
-			window = batch.window_base;
-			const uintptr_t base = static_cast<uintptr_t>(window) *
-				STATIC_MESH_VERTEX_STRIDE;
-			glVertexPointer(3, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_POSITION_OFFSET));
-			glColorPointer(4, GL_UNSIGNED_BYTE, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_COLOR_OFFSET));
-			glClientActiveTexture(GL_TEXTURE0);
-			glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV0_OFFSET));
-			glClientActiveTexture(GL_TEXTURE1);
-			glTexCoordPointer(2, GL_FLOAT, STATIC_MESH_VERTEX_STRIDE,
-				reinterpret_cast<const GLvoid *>(base + STATIC_MESH_UV1_OFFSET));
-		}
-		glClientActiveTexture(GL_TEXTURE0);
-		if (texture0 != NULL) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-		glClientActiveTexture(GL_TEXTURE1);
-		if (batch.detail_stage) glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-		else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-		glClientActiveTexture(GL_TEXTURE0);
-		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(batch.index_count),
-			GL_UNSIGNED_SHORT, reinterpret_cast<const GLvoid *>(
-				static_cast<uintptr_t>(batch.first_index) * sizeof(uint16_t)));
+		Replay_Static_Mesh_Batch(batch, previous, window);
 	}
 	glClientActiveTexture(GL_TEXTURE1);
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -7573,19 +7540,6 @@ void Submit_Unsupported(RenderObjClass *object)
 	}
 }
 
-void Submit_Decals_Unsupported()
-{
-	++g_statistics.unsupported_submissions;
-	if (!g_logged_first_unsupported) {
-#if defined(__vita__)
-		Vita_Append_A22_Runtime_Breadcrumb("unsupported-submit",
-			"first unsupported operation: decal mesh render");
-#else
-		fprintf(stderr, "A2.2 first unsupported operation: decal mesh render\n");
-#endif
-		g_logged_first_unsupported = true;
-	}
-}
 
 bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	bool presented_frame)
@@ -7625,22 +7579,28 @@ bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	return true;
 }
 
-bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth)
+bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth,
+	const BackendMemoryStatistics *pools, const uint32_t *after_purge)
 {
 	depth = {};
 #if defined(__vita__)
 	uint32_t stats[6];
-	if (!Known_VitaGL_Pools() || vglRenegadeGetDepthStats(stats, 6U) != 6U ||
-		vglRenegadeGetPurgeStats(&depth.purge_cycles, 1U) != 1U) return false;
+	// Reject an early follow-up before asking the allocator to walk VRAM.
+	if (!Known_VitaGL_Pools() || vglRenegadeGetPurgeStats(&depth.purge_cycles, 1U) != 1U ||
+		(after_purge && depth.purge_cycles - *after_purge < 8U) ||
+		vglRenegadeGetDepthStats(stats, 6U) != 6U) return false;
 	depth.created = stats[0];
 	depth.attached = stats[1];
 	depth.bytes = stats[2];
 	depth.vram_bytes = stats[3];
 	depth.attached_256 = stats[4];
 	depth.vram_bytes_256 = stats[5];
-	depth.vram_free = vglMemFree(VGL_MEM_VRAM);
+	depth.vram_free = pools && pools->available ? static_cast<uint32_t>(pools->vram_free) :
+		vglMemFree(VGL_MEM_VRAM);
 	return true;
 #else
+	(void)pools;
+	(void)after_purge;
 	return false;
 #endif
 }

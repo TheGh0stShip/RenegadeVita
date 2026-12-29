@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev511 · December 29, 2026
+
+[Paired player runs](DEV511_WEATHER_AND_RENDERING.md) · Late intervals fell from 46 to 34 across five matched openings. M03 and preparation time regressed. M11 still used the depth check fallback. Keep the guarded changes under review pending repeated comparisons. The initial M04 ray batch improved at all three host steps. The M11 string buffers held at 457,907 bytes across five samples.
+
 ## Dev510 · December 29, 2026
 
 [Paired player runs](DEV510_LOADING.md) · Keep the archive changes. Median preparation fell from 951 to 600 ms at boot and from 934 to 600 ms on return. There is no verified gameplay speedup. Late intervals rose from 36 to 46 of 595 and the M03 intro dropped two frames. Treat the mixer result as provisional after five sessions with no silent blocks. The host scan of Always.dat fell from 13.829 to 8.338 ms at median. The tree needed 1,496 normals in 169,278 tests. All 214 stream probes kept the mixer lock available.

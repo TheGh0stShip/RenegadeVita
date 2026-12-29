@@ -1,0 +1,196 @@
+--- a/wwphys/phys.h
++++ b/wwphys/phys.h
+@@ -78,6 +78,28 @@
+ class PhysAABoxIntersectionTestClass;
+ class PhysOBBoxIntersectionTestClass;
+ class PhysMeshIntersectionTestClass;
++
++class PhysicsSceneClass;
++
++// Only the synchronous initial weather scan may establish a negative result.
++// Any change that can add an eligible object cancels it, even during a static
++// cast. A nested scan can discard the outer result, never restore stale state.
++class WeatherRayBatch
++{
++public:
++	WeatherRayBatch(PhysicsSceneClass *scene, int group, bool requested);
++	~WeatherRayBatch() { Invalidate(); }
++	static void Invalidate() { EmptyScene = NULL; }
++	static bool Excludes(const PhysicsSceneClass *scene, int group)
++	{
++		return EmptyScene == scene && EmptyGroup == group;
++	}
++private:
++	static const PhysicsSceneClass *EmptyScene;
++	static int EmptyGroup;
++	WeatherRayBatch(const WeatherRayBatch &);
++	WeatherRayBatch &operator=(const WeatherRayBatch &);
++};
+ class AABTreeNodeClass;
+ class CullLinkClass;
+ class BitStreamClass;
+@@ -433,7 +455,12 @@
+ 	** between 0 and 15.  Collisions between any two groups can be enabled/disabled through
+ 	** the physics system.
+ 	*/
+-	void								Set_Collision_Group(unsigned char group)				{ group &= COLLISION_MASK; Flags &= ~COLLISION_MASK; Flags |= group; }
++	void								Set_Collision_Group(unsigned char group)				{
++		group &= COLLISION_MASK;
++		if ((Flags & COLLISION_MASK) != group) WeatherRayBatch::Invalidate();
++		Flags &= ~COLLISION_MASK;
++		Flags |= group;
++	}
+ 	unsigned char					Get_Collision_Group(void) const							{ return Flags & COLLISION_MASK; }
+ 
+ 
+@@ -625,7 +652,10 @@
+ protected:
+ 
+ 	bool									Get_Flag(unsigned int flag) const 					{ return ((Flags & flag) == flag); }
+-	void									Set_Flag(unsigned int flag,bool onoff)			 	{ (onoff ? Flags |= flag : Flags &= ~flag); }
++	void									Set_Flag(unsigned int flag,bool onoff)			 	{
++		if (flag & COLLISION_MASK) WeatherRayBatch::Invalidate();
++		(onoff ? Flags |= flag : Flags &= ~flag);
++	}
+ 	
+ 	void									Push_Effects(RenderInfoClass & rinfo);
+ 	void									Pop_Effects(RenderInfoClass & rinfo);
+--- a/wwphys/phys.cpp
++++ b/wwphys/phys.cpp
+@@ -162,6 +162,7 @@
+ void PhysClass::Init(const PhysDefClass & def)
+ {
+ 	Definition = &def;
++	WeatherRayBatch::Invalidate();
+ 	Flags = DEFAULT_FLAGS; 
+ 	if (!def.ModelName.Is_Empty()) {
+ 
+@@ -586,6 +587,7 @@
+ 		switch(cload.Cur_Chunk_ID()) 
+ 		{
+ 			case PHYS_CHUNK_VARIABLES:
++				WeatherRayBatch::Invalidate();
+ 				while (cload.Open_Micro_Chunk()) {
+ 					switch(cload.Cur_Micro_Chunk_ID()) {
+ 						// (gth) not saving observer pointers any more!
+--- a/wwphys/pscene.h
++++ b/wwphys/pscene.h
+@@ -1278,6 +1278,7 @@
+ 	** WW3D is a friend because we let it call our protected Render function (which no
+ 	** one else is allowed to call... trying to "contain" surrender :-)
+ 	*/
++	friend class WeatherRayBatch;
+ 	friend class WW3D;
+ 
+ 	/*
+--- a/wwphys/pscene.cpp
++++ b/wwphys/pscene.cpp
+@@ -445,6 +445,7 @@
+ 	WWASSERT(newobj->Get_Culling_System() == NULL);
+ 
+ 	// Add the object to the dynamic culling system
++	WeatherRayBatch::Invalidate();
+ 	DynamicCullingSystem->Add_Object(newobj);
+ 
+ 	// Add the object to the lists in the physics scene
+--- a/wwphys/pscene_saveload.cpp
++++ b/wwphys/pscene_saveload.cpp
+@@ -700,7 +700,10 @@
+ 			/* 
+ 			** Add the object to the dynamic culling system
+ 			*/
+-			if (object_loaded) DynamicCullingSystem->Add_Object(obj);
++			if (object_loaded) {
++				WeatherRayBatch::Invalidate();
++				DynamicCullingSystem->Add_Object(obj);
++			}
+ 
+ 			/*
+ 			** Finish installing the object into the physics scene
+--- a/wwphys/pscene_collision.cpp
++++ b/wwphys/pscene_collision.cpp
+@@ -62,6 +62,27 @@
+ 
+ 
+ 
++const PhysicsSceneClass *WeatherRayBatch::EmptyScene = NULL;
++int WeatherRayBatch::EmptyGroup = 0;
++
++WeatherRayBatch::WeatherRayBatch(PhysicsSceneClass *scene, int group, bool requested)
++{
++	Invalidate();
++	if (!requested || !scene || !scene->DynamicCullingSystem) return;
++	// Include ignored, sleeping and distant objects. Moving or waking one
++	// cannot invalidate a negative result. A partial load must fail open.
++	int count = 0;
++	for (RefPhysListIterator it = scene->Get_Dynamic_Object_Iterator(); !it.Is_Done(); it.Next()) {
++		PhysClass *obj = it.Peek_Obj();
++		if (!obj || obj->Get_Culling_System() != scene->DynamicCullingSystem ||
++			scene->Do_Groups_Collide(obj->Get_Collision_Group(), group)) return;
++		++count;
++	}
++	if (count != scene->DynamicCullingSystem->Get_Object_Count()) return;
++	EmptyGroup = group;
++	EmptyScene = scene;
++}
++
+ bool PhysicsSceneClass::Do_Groups_Collide(int group0,int group1)
+ {
+ 	int index = group0 | (group1 << COLLISION_FLAG_SHIFT);
+@@ -71,6 +92,7 @@
+ 
+ void PhysicsSceneClass::Enable_Collision_Detection(int group0,int group1)
+ {
++	WeatherRayBatch::Invalidate();
+ 	assert(group0 >= 0);
+ 	assert(group1 >= 0);
+ 	assert(group0 <= MAX_COLLISION_GROUP);
+@@ -87,6 +109,7 @@
+ 
+ void PhysicsSceneClass::Disable_Collision_Detection(int group0,int group1)
+ {
++	WeatherRayBatch::Invalidate();
+ 	assert(group0 >= 0);
+ 	assert(group1 >= 0);
+ 	assert(group0 <= MAX_COLLISION_GROUP);
+@@ -103,6 +126,7 @@
+ 
+ void PhysicsSceneClass::Enable_All_Collision_Detections(int group)
+ {
++	WeatherRayBatch::Invalidate();
+ 	assert(group >= 0);
+ 	assert(group <= MAX_COLLISION_GROUP);
+ 
+@@ -120,6 +144,7 @@
+ 
+ void PhysicsSceneClass::Disable_All_Collision_Detections(int group)
+ {
++	WeatherRayBatch::Invalidate();
+ 	assert(group >= 0);
+ 	assert(group <= MAX_COLLISION_GROUP);
+ 
+@@ -197,7 +222,10 @@
+ 		ray_profile.Moving_Objects();
+ #endif
+ 		
+-		if (raytest.CheckDynamicObjs) {
++		// Check after static model updates. The current cast must see even
++		// a group or membership change made by one of those updates.
++		if (raytest.CheckDynamicObjs &&
++			!(raytest.NearestFirst && WeatherRayBatch::Excludes(this, raytest.CollisionGroup))) {
+ 			res |= DynamicCullingSystem->Cast_Ray(raytest);
+ 			if (raytest.Result->StartBad) return true;
+ 		}
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -604,6 +604,10 @@
+ 	const bool stationary = wind == NULL && EmitterPosition == oldemitterposition &&
+ 		EmitterPosition.Z != 0.0f && raystartoffset.X == 0.0f && raystartoffset.Y == 0.0f;
+ 	rayptr = (RayStartsClean && stationary && EmitterSize == CheckedEmitterSize) ? NULL : RayHead;
++	// Only a large initial fill amortizes scanning the full dynamic list.
++	// The rotating refresh below is outside this scope.
++	WeatherRayBatch batch(Scene, TERRAIN_ONLY_COLLISION_GROUP,
++		rayptr && !rayptr->Initialized && RayCount >= 64U && rayptr == RaySpawnPtr);
+ 	RayStartsClean = EmitterPosition.Is_Valid();
+ 	CheckedEmitterSize = EmitterSize;
+ 	while (rayptr != NULL) {

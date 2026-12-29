@@ -11,7 +11,9 @@ At 15–30 fps, with loading or first-spawn frames of 200–600 ms, does `Test_C
 - Keeps `Send_Custom` timing and camera animations in sync when `TimeManager` clamps a frame.
 - Behaves correctly across pause and suspend.
 
-**Answer: yes.** No low-fps scheduling defect was found, so no source change was made. The staged dispatch is the original code. The only differences from upstream are Vita trace/diagnostic logging, member initializers, the destructor, and the save/load bounds; dispatch-loop semantics are unchanged.
+**Command scheduling passed the host tests.** The staged dispatch retains the original loop. No change to command scheduling was needed.
+
+**Facial timing across pause remains open.** In the [dev511 M08 host comparison](../DEV511_WEATHER_AND_RENDERING.md#m08-cinematic-timing-remains-open), advancing the render clock by one or five seconds moved Petrova’s face forward by 30 or 150 frames at the same audio cue. Combat time, Havoc’s body animation and camera control matched. The test simulated the clock difference. It still needs comparison with the actual pause menu and retail playback.
 
 ## What runs each frame (original order, unchanged by the port)
 

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev510",
+  "milestone": "A3.5-dev511",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 907,
-  "mechanically_patched_upstream_files": 1146,
+  "patch_count": 910,
+  "mechanically_patched_upstream_files": 1158,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1804,6 +1804,7 @@
     "patch-target/ww3d-a35-pointgroup-lifecycle.patch/ww3d.cpp",
     "patch-target/ww3d-a35-raw-animation-frame-floor.patch/hrawanim.cpp",
     "patch-target/ww3d-a35-texture-worker-cancellation.patch/textureloader.cpp",
+    "patch-target/ww3d-decal-material-runs.patch/ww3d2/decalmsh.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/agg_def.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/hlod.cpp",
     "patch-target/ww3d2-a39-marked-light-map-missing.patch/ww3d2/meshmdlio.cpp",
@@ -1888,6 +1889,10 @@
     "patch-target/wwlib-a45-archive-place.patch/wwlib/wwfile.h",
     "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.cpp",
     "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.h",
+    "patch-target/wwlib-stable-name-table-reload.patch/combat/ccamera.cpp",
+    "patch-target/wwlib-stable-name-table-reload.patch/ww3d2/animatedsoundmgr.cpp",
+    "patch-target/wwlib-stable-name-table-reload.patch/wwlib/hashtemplate.h",
+    "patch-target/wwlib-stable-name-table-reload.patch/wwtranslatedb/translatedb.cpp",
     "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathaabox.cpp",
     "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathobbobb.cpp",
     "patch-target/wwmath-a39-box-face-axes-first.patch/wwmath/colmathobbobb.cpp",
@@ -1944,6 +1949,13 @@
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
     "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
+    "patch-target/wwphys-weather-dynamic-groups.patch/combat/WeatherMgr.cpp",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.cpp",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.h",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/pscene.h",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/pscene_collision.cpp",
+    "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/pscene_saveload.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
     "patch-target/wwtranslatedb-a45-device-text.patch/wwtranslatedb/translateobj.cpp",
@@ -11070,6 +11082,42 @@
       "upstream_targets": [
         "ww3d2/aabtree.cpp",
         "wwmath/colmathaabtri.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-stable-name-table-reload.patch",
+      "stage_directory": "",
+      "sha256": "5c6cb75cf6bf671595bdd894a79608e0c9a5a55d53ac064b328f9d30447cf84b",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/hashtemplate.h",
+        "wwtranslatedb/translatedb.cpp",
+        "combat/ccamera.cpp",
+        "ww3d2/animatedsoundmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-weather-dynamic-groups.patch",
+      "stage_directory": "",
+      "sha256": "91eaa46e3941fa0f5416bb3c5ebfb2cf98275ae5946a73d11cdec57fbe83e098",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/phys.h",
+        "wwphys/phys.cpp",
+        "wwphys/pscene.h",
+        "wwphys/pscene.cpp",
+        "wwphys/pscene_saveload.cpp",
+        "wwphys/pscene_collision.cpp",
+        "combat/WeatherMgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d-decal-material-runs.patch",
+      "stage_directory": "",
+      "sha256": "9622749be13e26d32fa70dd95f18478b5bcc843d55033f8b77a9f52cf6c707c2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/decalmsh.cpp"
       ]
     }
   ],

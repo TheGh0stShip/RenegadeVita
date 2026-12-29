@@ -35,6 +35,21 @@ def fixtures(seed=4242, count=300):
 
 
 class OpaqueSortNativeTests(unittest.TestCase):
+    def test_cached_draw_state(self):
+        renderer = ROOT / "port/renderer/vita"
+        source = (renderer / "ww3d_vita_renderer.cpp").read_text()
+        start = source.index("void Replay_Static_Mesh_Batch(")
+        body = source[start:source.index("\n}\n", start) + 3]
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            (work / "batch.inc").write_text(body)
+            exe = work / "batch"
+            subprocess.run(["g++", "-std=c++17", "-O2", "-no-pie",
+                            "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                            "-I", renderer, "-I", work, ROOT / "tools/vita_static_batch_test.cpp",
+                            "-o", exe], check=True)
+            subprocess.run([exe], check=True, timeout=10)
+
     def test_header_matches_model(self):
         flags = ['-O2']
         if os.environ.get('RENEGADE_MESH_SANITIZE', '1') == '1':

@@ -71,18 +71,20 @@ class TextureStageOnceTests(unittest.TestCase):
     def test_both_replays_hold_the_state_for_one_batch(self):
         source = RENDERER.read_text()
         for signature in ('void Opaque_Sort_Flush()', 'void Replay_Static_Mesh_Entry('):
-            body = function_body(source, signature)
-            order = [body.index(text) for text in (
-                'Begin_Batch_Texture_State(texture0 != NULL);',
-                'Apply_Original_Shader_State(shader);',
-                'Apply_Platform_Texture_Stage(*texture1, 1U);',
-                'Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);',
-                'End_Batch_Texture_State();', 'glDrawElements(')]
-            self.assertEqual(order, sorted(order), signature)
-            self.assertNotIn('return', body[order[0]:order[4]])
+            self.assertIn('Replay_Static_Mesh_Batch(batch, previous, window);',
+                          function_body(source, signature))
+        body = function_body(source, 'void Replay_Static_Mesh_Batch(')
+        order = [body.index(text) for text in (
+            'Begin_Batch_Texture_State(texture0 != NULL);',
+            'Apply_Original_Shader_State(shader);',
+            'Apply_Platform_Texture_Stage(*texture1, 1U);',
+            'Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);',
+            'End_Batch_Texture_State();', 'glDrawElements(')]
+        self.assertEqual(order, sorted(order))
+        self.assertNotIn('return', body[order[0]:order[4]])
         # Nothing else holds the combiner back.
-        self.assertEqual(source.count('\tBegin_Batch_Texture_State('), 2)
-        self.assertEqual(source.count('\tEnd_Batch_Texture_State();'), 2)
+        self.assertEqual(source.count('\tBegin_Batch_Texture_State('), 1)
+        self.assertEqual(source.count('\tEnd_Batch_Texture_State();'), 1)
         self.assertEqual(BOUNDARY.read_text().count('Texture_Combiner_Follows()'), 1)
 
     def test_identity_is_loaded_once(self):

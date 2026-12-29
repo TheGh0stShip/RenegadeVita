@@ -1,0 +1,65 @@
+--- a/wwlib/hashtemplate.h
++++ b/wwlib/hashtemplate.h
+@@ -93,6 +93,7 @@
+ 	bool Exists(const KeyType& s) const;
+ 	bool Exists(const KeyType& s, const ValueType& d) const;
+ 	void Remove_All(void);
++	void Reset_For_Reload(void);
+ 	unsigned int Get_Size(void) const;
+ 
+ 	int* Get_Hash() { return Hash; }
+@@ -191,6 +192,21 @@
+ template <class KeyType, class ValueType> inline unsigned int HashTemplateClass<KeyType,ValueType>::Get_Size (void) const
+ {
+ 	return Size;
++}
++
++// A full reload inserts the same names in file order. Return slots in table
++// order so each retained string buffer sees the same key on the next reload.
++// Rehashing once during growth can change that order. Keep general Remove_All
++// and partial removals on their original bucket chains.
++template <class KeyType, class ValueType> inline void HashTemplateClass<KeyType,ValueType>::Reset_For_Reload (void)
++{
++	if (Size == 0) return;
++	for (unsigned int i = 0; i < Size; ++i) {
++		Hash[i] = NIL;
++		Table[i].Next = i + 1;
++	}
++	Table[Size - 1].Next = NIL;
++	First = 0;
+ }
+ 
+ template <class KeyType, class ValueType> inline void HashTemplateClass<KeyType,ValueType>::Remove_All (void)
+--- a/wwtranslatedb/translatedb.cpp
++++ b/wwtranslatedb/translatedb.cpp
+@@ -180,7 +180,7 @@
+ 	m_ObjectList.Delete_All ();
+ 
+ 	// Remove the stuff from the hash table as well..
+-	m_ObjectHash.Remove_All();
++	m_ObjectHash.Reset_For_Reload();
+ 
+ 	return ;
+ }
+--- a/combat/ccamera.cpp
++++ b/combat/ccamera.cpp
+@@ -255,7 +255,7 @@
+ 		CCameraProfileClass * profile=ite.Peek_Value();
+ 		delete profile;
+ 	}
+-	ProfileHash.Remove_All();
++	ProfileHash.Reset_For_Reload();
+ 	_ProfilesInitted = false;
+ }
+ 
+--- a/ww3d2/animatedsoundmgr.cpp
++++ b/ww3d2/animatedsoundmgr.cpp
+@@ -310,7 +310,7 @@
+ 	//
+ 	//	Reset the animation name hash
+ 	//
+-	AnimationNameHash.Remove_All ();
++	AnimationNameHash.Reset_For_Reload ();
+ 
+ 	//
+ 	//	Free each of the sound objects

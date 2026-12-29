@@ -336,13 +336,14 @@ bool Apply_DX8_Render_State(uint32_t state, uint32_t value);
 void Record_Texture_Unsupported_Stage(uint32_t stage);
 void Release_Texture(uint32_t native_texture);
 void Submit_Unsupported(RenderObjClass *object);
-void Submit_Decals_Unsupported();
+
 // Select the just-presented front buffer after End_Render(true); the default
 // retains the current back buffer for callers capturing before presentation.
 bool Capture_Resolved_Frame_RGBA(uint8_t *output, size_t output_bytes,
 	bool presented_frame = false);
 bool Query_Backend_Memory(BackendMemoryStatistics &memory);
-bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth);
+bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth,
+	const BackendMemoryStatistics *pools, const uint32_t *after_purge);
 // Main memory for the whole session from the pool that vitaGL sets aside for
 // pictures which find no room in graphics memory. NULL unless that much and
 // another keep_free bytes are left. Slow to read in small pieces: not cached.

@@ -51,9 +51,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "decalmsh.h"
-#if defined(RENEGADE_VITA_PORT)
-#include "ww3d_vita_renderer.h"
-#endif
 #include "decalsys.h"
 #include "rinfo.h"
 #include "mesh.h"
@@ -293,10 +290,6 @@ RigidDecalMeshClass::~RigidDecalMeshClass(void)
  *=============================================================================================*/
 void RigidDecalMeshClass::Render(void)
 {
-#if defined(RENEGADE_VITA_PORT) && !defined(__vita__)
-	RenegadeVitaRenderer::Submit_Decals_Unsupported();
-	return;
-#else
 	if ((Decals.Count() == 0) || (WW3D::Are_Decals_Enabled() == false)) return;
 	
 	/*
@@ -369,7 +362,6 @@ void RigidDecalMeshClass::Render(void)
 		cur_poly_index = next_poly_index;
 	}
 		
-#endif
 }
 
 
@@ -398,7 +390,7 @@ int RigidDecalMeshClass::Process_Material_Run(int start_index)
 	while (	(next_index < Polys.Count()) && 
 				(Textures[next_index] == Textures[start_index]) &&
 				(Shaders[next_index] == Shaders[start_index]) &&
-				(VertexMaterials[next_index] == VertexMaterials[start_index])) 
+				(VertexMaterials[Polys[next_index].I] == VertexMaterials[Polys[start_index].I]))
 	{
 		next_index++;
 	}
@@ -781,10 +773,6 @@ SkinDecalMeshClass::~SkinDecalMeshClass(void)
  *=============================================================================================*/
 void SkinDecalMeshClass::Render(void)
 {
-#if defined(RENEGADE_VITA_PORT) && !defined(__vita__)
-	RenegadeVitaRenderer::Submit_Decals_Unsupported();
-	return;
-#else
 	if ((Decals.Count() == 0) || (WW3D::Are_Decals_Enabled() == false)) return;
 
 	/*
@@ -872,7 +860,6 @@ void SkinDecalMeshClass::Render(void)
 		
 		cur_poly_index = next_poly_index;
 	}
-#endif
 }
 
 
@@ -901,7 +888,7 @@ int SkinDecalMeshClass::Process_Material_Run(int start_index)
 	while (	(next_index < Polys.Count()) && 
 				(Textures[next_index] == Textures[start_index]) &&
 				(Shaders[next_index] == Shaders[start_index]) &&
-				(VertexMaterials[next_index] == VertexMaterials[start_index])) 
+				(VertexMaterials[Polys[next_index].I] == VertexMaterials[Polys[start_index].I]))
 	{
 		next_index++;
 	}

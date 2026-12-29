@@ -180,7 +180,7 @@ TranslateDBClass::Free_Objects (void)
 	m_ObjectList.Delete_All ();
 
 	// Remove the stuff from the hash table as well..
-	m_ObjectHash.Remove_All();
+	m_ObjectHash.Reset_For_Reload();
 
 	return ;
 }

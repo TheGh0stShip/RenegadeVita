@@ -33,6 +33,9 @@ struct PhysRayCollisionTestClass {
 	bool NearestFirst = false;
 	PhysRayCollisionTestClass(const LineSegClass &s, CastResultStruct *r, int, int) : segment(s), Result(r) {}
 };
+// The grid proof has its own scene fixture. This scene still receives
+// every ray, including the same particle refreshes as upstream.
+struct WeatherRayBatch { WeatherRayBatch(void *, int, bool) {} };
 struct TestScene {
 	unsigned calls = 0;
 	bool trace = true;

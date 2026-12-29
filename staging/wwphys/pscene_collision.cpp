@@ -62,6 +62,27 @@ unsigned int g_renegade_phys_cast_counts[6] = { 0U, 0U, 0U, 0U, 0U, 0U };
 
 
 
+const PhysicsSceneClass *WeatherRayBatch::EmptyScene = NULL;
+int WeatherRayBatch::EmptyGroup = 0;
+
+WeatherRayBatch::WeatherRayBatch(PhysicsSceneClass *scene, int group, bool requested)
+{
+	Invalidate();
+	if (!requested || !scene || !scene->DynamicCullingSystem) return;
+	// Include ignored, sleeping and distant objects. Moving or waking one
+	// cannot invalidate a negative result. A partial load must fail open.
+	int count = 0;
+	for (RefPhysListIterator it = scene->Get_Dynamic_Object_Iterator(); !it.Is_Done(); it.Next()) {
+		PhysClass *obj = it.Peek_Obj();
+		if (!obj || obj->Get_Culling_System() != scene->DynamicCullingSystem ||
+			scene->Do_Groups_Collide(obj->Get_Collision_Group(), group)) return;
+		++count;
+	}
+	if (count != scene->DynamicCullingSystem->Get_Object_Count()) return;
+	EmptyGroup = group;
+	EmptyScene = scene;
+}
+
 bool PhysicsSceneClass::Do_Groups_Collide(int group0,int group1)
 {
 	int index = group0 | (group1 << COLLISION_FLAG_SHIFT);
@@ -71,6 +92,7 @@ bool PhysicsSceneClass::Do_Groups_Collide(int group0,int group1)
 
 void PhysicsSceneClass::Enable_Collision_Detection(int group0,int group1)
 {
+	WeatherRayBatch::Invalidate();
 	assert(group0 >= 0);
 	assert(group1 >= 0);
 	assert(group0 <= MAX_COLLISION_GROUP);
@@ -87,6 +109,7 @@ void PhysicsSceneClass::Enable_Collision_Detection(int group0,int group1)
 
 void PhysicsSceneClass::Disable_Collision_Detection(int group0,int group1)
 {
+	WeatherRayBatch::Invalidate();
 	assert(group0 >= 0);
 	assert(group1 >= 0);
 	assert(group0 <= MAX_COLLISION_GROUP);
@@ -103,6 +126,7 @@ void PhysicsSceneClass::Disable_Collision_Detection(int group0,int group1)
 
 void PhysicsSceneClass::Enable_All_Collision_Detections(int group)
 {
+	WeatherRayBatch::Invalidate();
 	assert(group >= 0);
 	assert(group <= MAX_COLLISION_GROUP);
 
@@ -120,6 +144,7 @@ void PhysicsSceneClass::Enable_All_Collision_Detections(int group)
 
 void PhysicsSceneClass::Disable_All_Collision_Detections(int group)
 {
+	WeatherRayBatch::Invalidate();
 	assert(group >= 0);
 	assert(group <= MAX_COLLISION_GROUP);
 
@@ -197,7 +222,10 @@ bool PhysicsSceneClass::Cast_Ray(PhysRayCollisionTestClass & raytest,bool use_co
 		ray_profile.Moving_Objects();
 #endif
 		
-		if (raytest.CheckDynamicObjs) {
+		// Check after static model updates. The current cast must see even
+		// a group or membership change made by one of those updates.
+		if (raytest.CheckDynamicObjs &&
+			!(raytest.NearestFirst && WeatherRayBatch::Excludes(this, raytest.CollisionGroup))) {
 			res |= DynamicCullingSystem->Cast_Ray(raytest);
 			if (raytest.Result->StartBad) return true;
 		}

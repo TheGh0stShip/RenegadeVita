@@ -358,15 +358,20 @@ class OpaqueSortWiringTests(unittest.TestCase):
         self.assertEqual(flush.count('vglRenegadeInvalidateVertexAttributes();'), 2)
         self.assertIn('Shadow_Load_Transforms(item.projection, item.modelview);', flush)
         self.assertNotRegex(flush, r'\bgl(LoadMatrixf|LoadIdentity|BlendFunc|DepthMask|DepthFunc)\(')
-        # Same state predicate and the same per-batch state sequence as the replay.
+        # Both paths share state, vertex binding and draw order.
+        batch = function_body(source, 'void Replay_Static_Mesh_Batch(')
+        for path in (flush, replay):
+            self.assertEqual(path.count('Replay_Static_Mesh_Batch(batch, previous, window);'), 1)
+            self.assertNotIn('glDrawElements(', path)
+        self.assertNotIn('Capture_Original_Texture_Coordinate_State', batch)
         for call in ('Apply_Original_Shader_State(shader);',
                      'Apply_Platform_Texture_Stage(*texture0, 0U);',
                      'Apply_Platform_Texture_Stage(*texture1, 1U);',
-                     'Apply_Original_Texture_Coordinate_State(\n\t\t\t\tstatic_cast<VertexMaterialClass *>(batch.material));',
-                     'Capture_Original_Texture_Coordinate_State(stage, &coordinates);',
+                     'Apply_Original_Texture_Coordinate_State(\n\t\t\tstatic_cast<VertexMaterialClass *>(batch.material));',
+                     'Shadow_Load_Texture_Identity(stage);',
+                     'RenegadeVita_Invalidate_DX8_Texture_Stage_Transform(stage);',
                      'Apply_Original_Texture_Stage_State(shader, texture0 != NULL, batch.detail_stage);'):
-            self.assertIn(call, flush, call)
-            self.assertIn(call, replay, call)
+            self.assertIn(call, batch, call)
         # Item change rebinds buffers and forces the pointers to be set again.
         bind = flush[flush.index('if (queue.Batch_Item(slot) != item_index) {'):]
         bind = bind[:bind.index('\n\t\t}\n')]
@@ -382,11 +387,9 @@ class OpaqueSortWiringTests(unittest.TestCase):
         header = HEADER.read_text()
         same = header[header.index('inline bool Opaque_Sort_Same_State('):]
         same = same[:same.index('\n}\n')]
-        replay_same = replay[replay.index('const bool same_state'):]
-        replay_same = replay_same[:replay_same.index(';')]
+        self.assertIn('!Opaque_Sort_Same_State(*previous, batch)', batch)
         for field in ('texture0', 'texture1', 'material', 'shader_bits', 'detail_stage'):
             self.assertIn('.' + field, same)
-            self.assertIn('.' + field, replay_same)
 
     def test_static_batches_record_their_pass(self):
         source = RENDERER.read_text()

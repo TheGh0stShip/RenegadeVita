@@ -29,6 +29,7 @@ class DeferredPositionTests(unittest.TestCase):
                      'UBSAN_OPTIONS': 'halt_on_error=1:print_stacktrace=1'})
             for name in ('locked scan', 'non-blocking', 'ordering', 'mix', 'release', 'full queue', 'concurrent'):
                 self.assertIn('deferred position %s PASS' % name, completed.stdout)
+            self.assertIn('stream prefix audible ticks 2/2 PASS', completed.stdout)
 
     def test_sanitized(self):
         self.build_and_run(['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer'])
@@ -37,6 +38,14 @@ class DeferredPositionTests(unittest.TestCase):
         self.build_and_run(['-O3', '-fno-math-errno', '-fno-trapping-math'])
 
     def test_wiring(self):
+        loader = (ROOT / 'staging/wwaudio/SoundBuffer.cpp').read_text(encoding='latin1')
+        stream = loader[loader.index('StreamSoundBufferClass::Load_From_File (FileClass &file)'):]
+        prefix = stream[stream.index('unsigned char buffer[4096]'):]
+        self.assertLess(prefix.index('file.Read'), prefix.index('MMSLockClass lock;'))
+        self.assertLess(prefix.index('MMSLockClass lock;'), prefix.index('Renegade_Miles_Locked_Stream_Info'))
+        self.assertLess(prefix.index('Renegade_Miles_Locked_Stream_Info'), prefix.index('Free_Buffer ();'))
+        self.assertIn('if (parsed) Set_Stats (info);', prefix)
+        self.assertIn('else Determine_Stats (NULL, 0);', prefix)
         owner = (ROOT / 'staging/wwaudio/WWAudio.cpp').read_text(encoding='latin1')
         self.assertEqual(owner.count('Renegade_Miles_Locked_User_Data('), 4)
         for kind in ('2D', '3D'):

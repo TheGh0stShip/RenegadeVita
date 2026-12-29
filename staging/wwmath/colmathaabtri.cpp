@@ -804,7 +804,13 @@ exit:
 	if (CollisionContext.StartBad) {
 		result->StartBad = true;
 		result->Fraction = 0.0f;
-		result->Normal = *tri.N;
+		if (tri.N != NULL) {
+			result->Normal = *tri.N;
+		} else {
+			// Same ordered edge cross product as TriClass::Compute_Normal.
+			result->Normal = CollisionContext.N;
+			result->Normal.Normalize();
+		}
 		TRACK_COLLISION_AABOX_TRI_HIT;
 		return true;
 	}

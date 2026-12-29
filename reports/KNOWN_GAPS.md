@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev510](DEV510_LOADING.md) M03 and M11 had 20 and 26 late opening intervals. The first recorded frame on M04 took 87.179 ms. Two intro frames dropped before M03. Host memory after repeated restarts still rose. Ordinary campaign completion, physical listening and visual checks, stable frame pacing, suspend and long sessions remain open.
+
 [Dev509](DEV509_FRAME_PACING.md) M03 had 19 late opening intervals and M11 had 17. M11’s mixer sent one silent block while loading. Ordinary campaign completion, physical listening and visual checks, stable frame pacing, suspend and long sessions remain open.
 
 [Dev508](DEV508_PLAYER.md) still recorded 2 silent blocks on PSTV. M06 had one before EVA opened. A recurring delay after frame 16 falls outside the game timer. All nine unassisted host routes ended at zero health. Audio listening, visible parity, longer campaigns, suspend and soak remain open.

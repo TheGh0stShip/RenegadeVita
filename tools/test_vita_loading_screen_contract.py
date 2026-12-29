@@ -228,7 +228,16 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
         self.assertNotIn("sceKernelDelayThread(250000)", runtime)
         self.assertNotIn("sceKernelDelayThread(180000)", runtime)
         self.assertNotIn("sceKernelDelayThread(450000)", runtime)
-        self.assertIn("Flush_Debug_Status(3U);", runtime)
+        self.assertIn("factory.Count_Filenames(entries)", runtime)
+        self.assertIn("factory.Build_Filename_List(*keep)", runtime)
+        cache = runtime[runtime.index("bool Startup_Write_Mix_Index_Cache"):
+                        runtime.index("bool Startup_Touch_File")]
+        self.assertNotIn("Build_Filename_List", cache)
+        self.assertIn("if (startup_screen_result < 0) return;", phase)
+        self.assertIn("now - last_draw_us < 50000U", phase)
+        self.assertIn("progress(5U);", phase)
+        self.assertIn("progress(100U, 3U);", phase)
+        self.assertEqual(phase.count("Flush_Debug_Status("), 1)
         startup_precache_call = runtime.index(
             "Run_Visible_Startup_Precache_Phase("
         )

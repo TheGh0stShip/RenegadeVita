@@ -73,6 +73,7 @@ public:
 	//	Filename access
 	//
 	bool		Build_Filename_List (DynamicVectorClass<StringClass> &list);
+	bool		Count_Filenames (int &count) { return Read_Filenames (NULL, count); }
 	bool		Build_Internal_Filename_List (void)									{ return Build_Filename_List (FilenameList); }
 	void		Get_Filename_List (DynamicVectorClass<StringClass> **list)	{ *list = &FilenameList; }
 	void		Get_Filename_List (DynamicVectorClass<StringClass> &list)	{ list = FilenameList; }
@@ -90,6 +91,7 @@ public:
 	bool		Is_Valid (void) const	{ return IsValid; }
 
 private:
+	bool Read_Filenames (DynamicVectorClass<StringClass> *list, int &count);
 
 	//
 	//	Utility functions

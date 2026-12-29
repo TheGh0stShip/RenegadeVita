@@ -187,6 +187,9 @@ void AIL_set_stream_playback_rate(HSTREAM stream, S32 rate);
 
 S32 AIL_WAV_info(const void *data, AILSOUNDINFO *info);
 S32 AIL_WAV_info_bounded(const void *data, size_t bytes, AILSOUNDINFO *info);
+// Caller owns the prefix privately and holds a Miles lock through publication.
+S32 Renegade_Miles_Locked_Stream_Info(const MMSLockClass &lock, const void *prefix,
+	size_t bytes, AILSOUNDINFO *info);
 S32 AIL_enumerate_filters(HPROENUM *next, HPROVIDER *provider, char **name);
 void AIL_set_sample_processor(HSAMPLE sample, S32 stage, HPROVIDER provider);
 S32 AIL_set_filter_sample_preference(HSAMPLE sample, const char *name,

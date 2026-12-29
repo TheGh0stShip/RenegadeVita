@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev510](DEV510_LOADING.md) reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. Measure sustained rendering on M03 and M11, check the first visible frame on M04 and trace the larger retained string buffers.
+
 [Dev509](DEV509_FRAME_PACING.md) cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11. Measure the M03 render cost and occasional slow simulation frames, sustained M11 frame pacing and mixer contention during level loading. Continue ordinary campaign routes.
 
 [Dev508](DEV508_PLAYER.md) verified spatial gain, nine host reloads and the player menu path on PSTV. Next, measure the work after frame 16 in M03, M04, M09 and M11. Check low-queue mixer contention during movement and test longer ordinary campaign routes.

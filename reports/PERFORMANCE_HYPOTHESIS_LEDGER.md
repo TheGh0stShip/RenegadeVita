@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev510 · December 29, 2026
+
+[Paired player runs](DEV510_LOADING.md) · Keep the archive changes. Median preparation fell from 951 to 600 ms at boot and from 934 to 600 ms on return. There is no verified gameplay speedup. Late intervals rose from 36 to 46 of 595 and the M03 intro dropped two frames. Treat the mixer result as provisional after five sessions with no silent blocks. The host scan of Always.dat fell from 13.829 to 8.338 ms at median. The tree needed 1,496 normals in 169,278 tests. All 214 stream probes kept the mixer lock available.
+
 ## Dev509 · December 29, 2026
 
 [Paired player runs](DEV509_FRAME_PACING.md) · Keep the bounded dialogue index. On M04 the time outside the timer after frame 16 fell from 46.163 to 5.125 ms. On M11 it fell from 56.966 to 6.774 ms. M06 stayed under 0.3 ms. Sustained M11 pacing remains open. Cache snapshots matched all 20,428 states. With 62 entries the median host statistics read fell from 213 to 61 ns. A pinned full-cache rejection cost 195 ns, up from 190 ns.

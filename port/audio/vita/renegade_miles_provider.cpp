@@ -2712,14 +2712,22 @@ void AIL_stream_ms_position(HSTREAM stream, S32 *length, S32 *position) { AIL_sa
 S32 AIL_stream_playback_rate(HSTREAM stream) { return AIL_sample_playback_rate(Stream_Sample(stream)); }
 void AIL_set_stream_playback_rate(HSTREAM stream, S32 rate) { AIL_set_sample_playback_rate(Stream_Sample(stream), rate); }
 
-S32 AIL_WAV_info_bounded(const void *data, size_t bytes, AILSOUNDINFO *info)
+static S32 Inspect_Sound_Info(const void *data, size_t bytes, AILSOUNDINFO *info,
+	bool private_prefix)
 {
 	if (data == nullptr || info == nullptr || bytes < 12U ||
 		bytes > kMaximumWaveBytes) return 0;
 	WaveInfo wave;
 	const char *error = nullptr;
-	if (!RenegadeVitaAudio::Inspect_Wave(
-		static_cast<const uint8_t *>(data), bytes, &wave, &error, true, true)) {
+	bool valid;
+	{
+		// The stream loader owns its stack prefix. Only the pure parse (which
+		// can include a decoder probe) can run alongside the output thread.
+		SourcePreparation prepare(private_prefix);
+		valid = RenegadeVitaAudio::Inspect_Wave(
+			static_cast<const uint8_t *>(data), bytes, &wave, &error, true, true);
+	}
+	if (!valid) {
 		Set_Error(error);
 		return 0;
 	}
@@ -2734,6 +2742,17 @@ S32 AIL_WAV_info_bounded(const void *data, size_t bytes, AILSOUNDINFO *info)
 	info->block_size = wave.block_align;
 	info->initial_ptr = data;
 	return 1;
+}
+
+S32 AIL_WAV_info_bounded(const void *data, size_t bytes, AILSOUNDINFO *info)
+{
+	return Inspect_Sound_Info(data, bytes, info, false);
+}
+
+S32 Renegade_Miles_Locked_Stream_Info(const MMSLockClass &, const void *prefix,
+	size_t bytes, AILSOUNDINFO *info)
+{
+	return Inspect_Sound_Info(prefix, bytes, info, true);
 }
 
 S32 AIL_WAV_info(const void *data, AILSOUNDINFO *info)

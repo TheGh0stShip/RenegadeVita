@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Archive startup, collision and sound loading · December 29, 2026
+
+[██████] 6/6 dev510 evidence collection steps complete. [Dev510](DEV510_LOADING.md) reduced median preparation time on PSTV from 951 to 600 ms at startup and from 934 to 600 ms on return. There were no silent mixer blocks. Late opening intervals rose from 36 to 46 of 595. Two intro frames dropped before M03. The player build completed 1,336 frames across five PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged. Measure sustained rendering on M03 and M11, check the first visible frame on M04 and trace the larger retained string buffers.
+
 ## Dialogue lookups and mixer contention · December 29, 2026
 
 [██████] 6/6 dev509 engineering checks complete. [Dev509](DEV509_FRAME_PACING.md) shortened the frame 16–17 interval on all five PSTV saves. M03 and M11 had more late intervals overall. The player build completed 1,345 frames across 5 PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged. Measure the M03 render cost and occasional slow simulation frames, sustained M11 frame pacing and mixer contention during level loading. Continue ordinary campaign routes.

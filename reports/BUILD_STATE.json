@@ -1,4 +1,531 @@
 {
+  "dev510_loading_20261229": {
+    "build": "A3.5-dev510",
+    "report": "reports/DEV510_LOADING.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "9a47efc41d9637cf5873c366c6eea6114008d76606bff26fe7438c192bbd78f6",
+      "elf": "a21420bd7165237760354c17e25bafa2e1ef201fa699ff1101dcfec06c15de7f",
+      "self": "f7d73a61d90ef8764c74fa2f74dceba2b7b8967fe5d65aff8f9d1adbc3a1b4cc",
+      "diagnostics": "d27c3eed9f1cd3dce047e39b2736857a40675a2389fc59886b359b562dec8e65",
+      "host": "25888d259675e569329ab7784ddc13ee2da5ec21662b61c0cd7eebf6359c409d",
+      "inventory": "ba43dc2d15028eab4482e53781e6ec1e3611357de1dc4e7895ae119f82fb4b52",
+      "registry": "4458e57ae2441bab9d42a52c38128d7581ba1d141a868796a82f7ffec0251b0b"
+    },
+    "patches": 907,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "focused_cases_including_skips": 284,
+    "focused_skipped": 1,
+    "general_cases_including_skips": 1425,
+    "general_skipped": 17,
+    "host_fresh_process_reloads": 9,
+    "signal_registrations": 94,
+    "lost_signals": 0,
+    "excess_repeats": 0,
+    "late_m11_victory_frame_by_step_ms": {
+      "16": 246,
+      "20": 197,
+      "25": 158,
+      "33": 120,
+      "40": 99,
+      "50": 80
+    },
+    "archived_names_compared": 18836,
+    "archives_compared": 31,
+    "triangles_compared": 169278,
+    "tree_leaves_compared": 50982,
+    "overlap_normals_used": 1496,
+    "private_headers_checked": 214,
+    "private_mpeg_headers": 56,
+    "synthetic_stream_cases": 168,
+    "synthetic_box_sweeps": 100000,
+    "host_restart_sessions_including_probes": 118,
+    "host_restarts": 236,
+    "intro_frames_dropped": 2,
+    "zero_intro_drops": false,
+    "host_restart_frames": 35400,
+    "long_m11_profile_heap_bytes_by_session": {
+      "5": 39774224,
+      "15": 39797796,
+      "25": 39815413,
+      "35": 39826521,
+      "45": 39835631
+    },
+    "m11_profile_string_growth_bytes": 49663,
+    "verified_pstv_restores": 6,
+    "complete_pstv_sessions": 5,
+    "pstv_prelaunch_abort": {
+      "mission": "M03",
+      "attempt": 1,
+      "launched": false,
+      "inputs": false,
+      "restored_files": 23,
+      "original_executable_verified": true
+    },
+    "handheld_operations": 0,
+    "complete_timing_frames": 1336,
+    "opening_frames": 600,
+    "opening_frames_over_33333_us": 41,
+    "opening_intervals": 595,
+    "opening_intervals_over_33333_us": 46,
+    "output_written_failed_starved": [
+      26126,
+      0,
+      0
+    ],
+    "setup_snapshots_without_retry_or_silence": 10,
+    "sessions": {
+      "pstv/dev510-m03-02": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "31cf4e71fb8add0262545738915a78cbba646123c587be3775c671295ecd1a26",
+        "frames": 399,
+        "fps": 37.03,
+        "first_recorded_frame_us": 42665,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          27.538,
+          26.793,
+          40.559,
+          44.227,
+          48.09
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          26.876,
+          41.9,
+          44.298,
+          48.309
+        ],
+        "dev509_to_dev510_visible_preparation_ms": {
+          "startup": [
+            1435,
+            617
+          ],
+          "return": [
+            917,
+            534
+          ]
+        },
+        "preparation_draw_attempts": [
+          9,
+          8
+        ],
+        "dev509_to_dev510_over_33333_us": [
+          19,
+          20
+        ],
+        "opening_frame_over_33333_us": 20,
+        "opening_interval_over_33333_us": 20,
+        "opening_mean_render_sim_ms": [
+          19.673,
+          7.862
+        ],
+        "load_ms": 24610,
+        "hidden_ticks": 3,
+        "movement": 25.114,
+        "heap_sample_max_bytes": 116593760,
+        "graphics_sample_min_free_bytes": 153649536,
+        "output_written_failed_starved": [
+          5523,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            360,
+            0,
+            0,
+            0
+          ],
+          [
+            399,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          2
+        ]
+      },
+      "pstv/dev510-m04-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "508e6cd0b74fa6ca5f2aae788d4eed31dbd6fe611fcc794c189ebcc67ea152b0",
+        "frames": 238,
+        "fps": 60.23,
+        "first_recorded_frame_us": 87179,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          17.021,
+          16.646,
+          17.579,
+          18.439,
+          87.179
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.685,
+          17.591,
+          18.37,
+          18.468
+        ],
+        "dev509_to_dev510_visible_preparation_ms": {
+          "startup": [
+            951,
+            600
+          ],
+          "return": [
+            934,
+            600
+          ]
+        },
+        "preparation_draw_attempts": [
+          9,
+          9
+        ],
+        "dev509_to_dev510_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 1,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          10.57,
+          6.448
+        ],
+        "load_ms": 24173,
+        "hidden_ticks": 1,
+        "movement": 0,
+        "heap_sample_max_bytes": 97312168,
+        "graphics_sample_min_free_bytes": 151025040,
+        "output_written_failed_starved": [
+          5315,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            238,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev510-m06-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "e2617052fb41fc6c1368541f27ade0b550812dd9763e4c10656ea93881f18735",
+        "frames": 302,
+        "fps": 59.95,
+        "first_recorded_frame_us": 16998,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.58,
+          16.48,
+          18.504,
+          20.604,
+          22.676
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.657,
+          18.701,
+          20.816,
+          22.72
+        ],
+        "dev509_to_dev510_visible_preparation_ms": {
+          "startup": [
+            1151,
+            583
+          ],
+          "return": [
+            1868,
+            767
+          ]
+        },
+        "preparation_draw_attempts": [
+          9,
+          10
+        ],
+        "dev509_to_dev510_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          12.258,
+          4.32
+        ],
+        "load_ms": 19170,
+        "hidden_ticks": 2,
+        "movement": 3.303,
+        "heap_sample_max_bytes": 95809816,
+        "graphics_sample_min_free_bytes": 159054528,
+        "output_written_failed_starved": [
+          4945,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            302,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev510-m09-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "63cedd90b1120df6c2beb773461acd2f6975b9d7ea801b339b287fd12a70be35",
+        "frames": 213,
+        "fps": 59.48,
+        "first_recorded_frame_us": 17442,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          16.82,
+          16.68,
+          19.237,
+          20.267,
+          23.444
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          16.717,
+          19.339,
+          21.296,
+          23.502
+        ],
+        "dev509_to_dev510_visible_preparation_ms": {
+          "startup": [
+            917,
+            600
+          ],
+          "return": [
+            917,
+            617
+          ]
+        },
+        "preparation_draw_attempts": [
+          9,
+          8
+        ],
+        "dev509_to_dev510_over_33333_us": [
+          0,
+          0
+        ],
+        "opening_frame_over_33333_us": 0,
+        "opening_interval_over_33333_us": 0,
+        "opening_mean_render_sim_ms": [
+          11.438,
+          5.379
+        ],
+        "load_ms": 22526,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 96546632,
+        "graphics_sample_min_free_bytes": 126926864,
+        "output_written_failed_starved": [
+          5101,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            213,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      },
+      "pstv/dev510-m11-01": {
+        "clean_exit": true,
+        "restored_files": 23,
+        "session_sha256": "717a9f686493eff7dcf172748a74a02e28a01c2c5a46455f2c3810ebc2e6087c",
+        "frames": 184,
+        "fps": 30.92,
+        "first_recorded_frame_us": 32524,
+        "opening_frame_ms_mean_median_p95_p99_max": [
+          31.006,
+          30.504,
+          35.207,
+          36.793,
+          37.936
+        ],
+        "opening_interval_ms_median_p95_p99_max": [
+          30.697,
+          35.246,
+          36.829,
+          37.977
+        ],
+        "dev509_to_dev510_visible_preparation_ms": {
+          "startup": [
+            934,
+            934
+          ],
+          "return": [
+            1184,
+            567
+          ]
+        },
+        "preparation_draw_attempts": [
+          10,
+          8
+        ],
+        "dev509_to_dev510_over_33333_us": [
+          17,
+          26
+        ],
+        "opening_frame_over_33333_us": 20,
+        "opening_interval_over_33333_us": 26,
+        "opening_mean_render_sim_ms": [
+          21.509,
+          9.495
+        ],
+        "load_ms": 21245,
+        "hidden_ticks": 2,
+        "movement": 0,
+        "heap_sample_max_bytes": 103517296,
+        "graphics_sample_min_free_bytes": 156317344,
+        "output_written_failed_starved": [
+          5242,
+          0,
+          0
+        ],
+        "frame_recovered_silent_low_queue": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            120,
+            0,
+            0,
+            0
+          ],
+          [
+            184,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "intro_video_frames_dropped": [
+          0,
+          0
+        ]
+      }
+    }
+  },
   "dev509_frame_pacing_20261229": {
     "build": "A3.5-dev509",
     "report": "reports/DEV509_FRAME_PACING.md",

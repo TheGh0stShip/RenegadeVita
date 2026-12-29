@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev509",
+  "milestone": "A3.5-dev510",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 904,
-  "mechanically_patched_upstream_files": 1141,
+  "patch_count": 907,
+  "mechanically_patched_upstream_files": 1146,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1859,6 +1859,7 @@
     "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/AudibleSound.cpp",
     "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/AudibleSound.h",
     "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/Sound3D.cpp",
+    "patch-target/wwaudio-beta-private-stream-prefix.patch/wwaudio/SoundBuffer.cpp",
     "patch-target/wwaudio-beta-sample-lock.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/AudibleSound.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.cpp",
@@ -1885,6 +1886,8 @@
     "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
     "patch-target/wwlib-a45-archive-place.patch/wwlib/wwfile.h",
+    "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.cpp",
+    "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.h",
     "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathaabox.cpp",
     "patch-target/wwmath-a35-touching-box-contact.patch/wwmath/colmathobbobb.cpp",
     "patch-target/wwmath-a39-box-face-axes-first.patch/wwmath/colmathobbobb.cpp",
@@ -1903,6 +1906,8 @@
     "patch-target/wwmath-beta-nearest-triangle.patch/ww3d2/mesh.cpp",
     "patch-target/wwmath-beta-nearest-triangle.patch/wwmath/colmathline.cpp",
     "patch-target/wwmath-beta-nearest-triangle.patch/wwmath/tri.cpp",
+    "patch-target/wwmath-beta-overlap-normal.patch/ww3d2/aabtree.cpp",
+    "patch-target/wwmath-beta-overlap-normal.patch/wwmath/colmathaabtri.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -11036,6 +11041,35 @@
         "wwaudio/AudibleSound.h",
         "wwaudio/AudibleSound.cpp",
         "wwaudio/Sound3D.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-beta-private-stream-prefix.patch",
+      "stage_directory": "",
+      "sha256": "8c8d18ece25850b7f75355f4593637939df408e78f95fb6dc072c9dfa8a936ee",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/SoundBuffer.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-beta-mix-filename-scan.patch",
+      "stage_directory": "",
+      "sha256": "7854a4d7a5a83e99ce41f0a59f7b699352c1b745472e564c1801c05917269438",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/mixfile.cpp",
+        "wwlib/mixfile.h"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-beta-overlap-normal.patch",
+      "stage_directory": "",
+      "sha256": "74a8cdc0ae9ece8f256949f2523df05105a7f366739be9e5d2eebae4f8082313",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/aabtree.cpp",
+        "wwmath/colmathaabtri.cpp"
       ]
     }
   ],

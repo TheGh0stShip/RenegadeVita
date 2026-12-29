@@ -858,9 +858,8 @@ bool AABTreeClass::Cast_AABox_To_Polys(CullNodeStruct * node,AABoxCollisionTestC
 #if (!OPTIMIZE_PLANEEQ_RAM)
 			tri.N = (Vector3*)&(norms[poly_index]);
 #else
-			Vector3 normal;
-			tri.N = &normal;
-			tri.Compute_Normal();
+			// The AABox test can derive the normal on initial overlap.
+			tri.N = NULL;
 #endif
 			if (CollisionMath::Collide(boxtest.Box,boxtest.Move,tri,boxtest.Result)) {
 				polyhit = poly_index;

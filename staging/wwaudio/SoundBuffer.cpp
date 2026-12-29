@@ -468,10 +468,14 @@ StreamSoundBufferClass::Load_From_File (FileClass &file)
 
 	{
 		MMSLockClass lock;
+		AILSOUNDINFO info = { 0 };
+		const bool parsed = complete &&
+			::Renegade_Miles_Locked_Stream_Info (lock, buffer, header, &info) != 0;
 		Free_Buffer ();
 		Set_Filename (file.File_Name ());
 		m_Length = complete ? length : 0;
-		Determine_Stats (complete ? buffer : NULL, complete ? header : 0);
+		if (parsed) Set_Stats (info);
+		else Determine_Stats (NULL, 0);
 		if (!complete) {
 			m_Duration = UNREADABLE_SOUND_MS;
 		}

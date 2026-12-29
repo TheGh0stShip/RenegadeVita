@@ -6,6 +6,13 @@
 #include "renegade_wave_decoder.h"
 namespace RenegadeVitaAudio {
 static void (*on_decode)() = nullptr;
+static void (*on_inspect)() = nullptr;
+static bool Checked_Inspect(const uint8_t *data, size_t bytes, WaveInfo *info,
+	const char **error, bool truncated, bool trailing)
+{
+	if (on_inspect) on_inspect();
+	return Inspect_Wave(data, bytes, info, error, truncated, trailing);
+}
 static bool Checked_Decode(const uint8_t *data, size_t bytes, DecodedWave *wave,
 	WaveInfo *info, const char **error)
 {
@@ -14,11 +21,13 @@ static bool Checked_Decode(const uint8_t *data, size_t bytes, DecodedWave *wave,
 }
 }
 #define Decode_Wave_With_Info Checked_Decode
+#define Inspect_Wave Checked_Inspect
 #define RENEGADE_VITA_DEVELOPMENT_CHECKPOINT 1
 static uint32_t fake_clock_us = 7;
 static uint32_t sceKernelGetProcessTimeLow() { return fake_clock_us; }
 #include "../port/audio/vita/renegade_miles_provider.cpp"
 #undef Decode_Wave_With_Info
+#undef Inspect_Wave
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #include "../staging/wwaudio/utils.h"
@@ -219,6 +228,46 @@ void Check_Stream_Read()
 	AIL_release_sample_handle(opening);
 	AIL_release_3D_sample_handle(voice);
 	AIL_set_file_callbacks(nullptr, nullptr, nullptr, nullptr);
+}
+
+void Check_Private_Stream_Prefix()
+{
+	auto voice = AIL_allocate_3D_sample_handle(kNative3DProvider);
+	CHECK(voice && AIL_set_3D_sample_file_bounded(voice, stream_image.data(), stream_image.size()));
+	AIL_start_3D_sample(voice);
+	opening = AIL_allocate_sample_handle(nullptr);
+	CHECK(opening);
+	const unsigned before = mixed_reads;
+	uint8_t prefix[4096];
+	std::memcpy(prefix, stream_image.data(), sizeof(prefix));
+	for (bool invalid : {false, true}) {
+		prefix[0] = invalid ? 0 : 'R';
+		MMSLockClass outer;
+		{
+			MMSLockClass inner;
+			AILSOUNDINFO borrowed = {}, owned = {};
+			RenegadeVitaAudio::on_inspect = [] { CHECK(!Output_Tick(false)); };
+			const S32 expected = AIL_WAV_info_bounded(prefix, sizeof(prefix), &borrowed);
+			CHECK((expected != 0) == !invalid);
+			Set_Error("unchanged during inspect");
+			RenegadeVitaAudio::on_inspect = [] {
+				CHECK(g_api_depth == 0 && g_suspended_preparations == 1);
+				CHECK(std::strcmp(AIL_last_error(), "unchanged during inspect") == 0);
+				if (Output_Tick(true)) ++mixed_reads;
+			};
+			CHECK(Renegade_Miles_Locked_Stream_Info(inner, prefix, sizeof(prefix), &owned) == expected);
+			CHECK(g_api_depth == 2 && !g_suspended_preparations && !Output_Tick(false));
+			CHECK((std::strcmp(AIL_last_error(), "unchanged during inspect") != 0) == invalid);
+			CHECK(std::strcmp(g_stats.last_error, AIL_last_error()) == 0);
+			CHECK(std::memcmp(&borrowed, &owned, sizeof(owned)) == 0);
+			RenegadeVitaAudio::on_inspect = nullptr;
+		}
+		CHECK(g_api_depth == 1 && !Output_Tick(false));
+	}
+	CHECK(Output_Tick(false) && mixed_reads - before == 2);
+	AIL_release_sample_handle(opening);
+	AIL_release_3D_sample_handle(voice);
+	std::printf("stream prefix audible ticks 2/2 PASS\n");
 }
 
 void Check_Effect_Decode()
@@ -618,6 +667,7 @@ int main()
 	Check_Flight_Sampling();
 	Check_Stream_Read();
 	Check_Effect_Decode();
+	Check_Private_Stream_Prefix();
 	Check_Does_Not_Block_And_Applies_Before_Observation();
 	Check_Call_Order_Is_Preserved();
 	Check_Mix_Uses_Published_Position();

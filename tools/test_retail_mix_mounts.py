@@ -49,6 +49,17 @@ class RetailMixMountTests(unittest.TestCase):
                             (mode == 'missing-tutorial' and name == 'M00_Tutorial.mix')):
                         continue
                     write_mix(data / name, members)
+                if mode == 'valid':
+                    names = [(f'Item-{i % 100}.TXT', b'x') for i in range(2502)]
+                    write_mix(data / 'names.dat', names + [('v' * 254, b'x')])
+                    table = (data / 'names.dat').read_bytes()
+                    at = int.from_bytes(table[8:12], 'little')
+                    (data / 'short.dat').write_bytes(table[:-3])
+                    (data / 'zero.dat').write_bytes(table[:-256] + b'\0')
+                    (data / 'unterminated.dat').write_bytes(table[:-1] + b'x')
+                    for label, count in [('negative', -1), ('excess', 2**31 - 1)]:
+                        (data / (label + '.dat')).write_bytes(
+                            table[:at] + count.to_bytes(4, 'little', signed=True) + table[at + 4:])
                 (data / 'folder.mix').mkdir()
                 (data / 'nested').mkdir()
                 write_mix(data / 'nested/extra.mix', [('cross_mission.txt', b'nested')])

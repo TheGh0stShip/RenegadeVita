@@ -17,6 +17,25 @@ FLAGS = ["-std=c++17", "-O1", "-g", "-w", "-fpermissive", "-ftrivial-auto-var-in
 
 
 class TouchingBoxSweepTests(unittest.TestCase):
+    def test_tree_triangle_normals(self):
+        tree = (ROOT / "staging/ww3d2/aabtree.cpp").read_text(encoding="latin1")
+        leaf = tree.split("bool AABTreeClass::Cast_AABox_To_Polys(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("tri.N = NULL;", leaf)
+        self.assertNotIn("tri.Compute_Normal();", leaf)
+        with tempfile.TemporaryDirectory(prefix="renegade-tree-triangles-") as folder:
+            binary = Path(folder) / "triangles"
+            command = ["c++", *FLAGS, "-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
+            for relative in ("port/compatibility/include", "staging/wwmath", "staging/wwlib",
+                             "staging/wwdebug", "staging/wwsaveload"):
+                command += ["-I", str(ROOT / relative)]
+            command += [str(ROOT / "tools/host_aabox_triangle_test.cpp"),
+                        str(ROOT / "staging/wwmath/colmathaabtri.cpp"), "-o", str(binary)]
+            subprocess.run(command, check=True)
+            result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("AABox triangles PASS", result.stdout)
+            print(result.stdout.strip())
+
     def test_every_contact_is_defined(self):
         with tempfile.TemporaryDirectory(prefix="renegade-touching-boxes-") as folder:
             folder = Path(folder)

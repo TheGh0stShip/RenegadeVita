@@ -9,8 +9,8 @@
    "pure": 192,
    "retail": 9,
    "artifact": 8,
-   "compiled": 72,
-   "sanitizer": 166,
+   "compiled": 71,
+   "sanitizer": 167,
    "device": 0
   },
   "kinds": {
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 192,
    "runs-build-script": 2,
-   "sanitizer": 166,
+   "sanitizer": 167,
    "sanitizer-optional": 14,
    "skips-without-retail": 18,
    "tsan": 6,
@@ -3842,12 +3842,14 @@
    "module": "tools.test_touching_box_sweep",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "sanitizer"
    ],
    "reasons": [
-    "compiler: c++"
+    "compiler: c++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_trackedvehicle_uv_time_units.py": {

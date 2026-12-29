@@ -3,6 +3,7 @@
 #include "renegade_file_factory.h"
 #include "wwfile.h"
 #include <stdlib.h>
+#include <initializer_list>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); abort(); } } while (0)
 
@@ -26,6 +27,35 @@ int main(int argc, char **argv)
 	MixFileFactoryClass tutorial("Data\\M00_Tutorial.mix", &root);
 	MixFileFactoryClass global("Data\\Always.dat", &root);
 	MixFileFactoryClass temp("Data\\network.dat", &root);
+	if (strcmp(argv[2], "valid") == 0) {
+		MixFileFactoryClass names("Data\\names.dat", &root);
+		DynamicVectorClass<StringClass> values;
+		values.Set_Growth_Step(1000);
+		int count = -1;
+		CHECK(names.Count_Filenames(count) && count == 2503);
+		CHECK(names.Build_Filename_List(values) && values.Count() == count);
+		CHECK(values.Length() == count);
+		for (int i = 0; i < 2502; ++i) {
+			char expected[40];
+			snprintf(expected, sizeof(expected), "Item-%d.TXT", i % 100);
+			CHECK(strcmp(values[i], expected) == 0);
+		}
+		CHECK(strlen(values[2502]) == 254);
+		CHECK(global.Build_Filename_List(values) && values.Count() == count + 1);
+		CHECK(strcmp(values[count], "shared.txt") == 0);
+
+		for (const char *name : {"Data\\short.dat", "Data\\zero.dat", "Data\\unterminated.dat",
+			"Data\\negative.dat", "Data\\excess.dat"}) {
+			MixFileFactoryClass bad(name, &root);
+			int stale = 7;
+			CHECK(bad.Is_Valid() && !bad.Count_Filenames(stale) && stale == 0);
+			CHECK(!bad.Build_Filename_List(values) && values.Count() == count + 1);
+			CHECK(strcmp(values[count], "shared.txt") == 0);
+		}
+		DynamicVectorClass<StringClass> fixed;
+		fixed.Set_Growth_Step(0);
+		CHECK(!global.Build_Filename_List(fixed) && fixed.Count() == 0);
+	}
 	FileFactoryListClass list;
 	list.Add_FileFactory(&root, "");
 	list.Add_FileFactory(&global, "Always.dat");

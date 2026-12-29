@@ -985,21 +985,30 @@ static A35FlyoverScripts g_flyover_scripts;
 #endif
 
 bool Startup_Index_Mix_Archive(const char *name, MixFileFactoryClass &factory,
-	A31StartupPrecacheResult &state)
+	A31StartupPrecacheResult &state, DynamicVectorClass<StringClass> *keep = NULL)
 {
 	++state.archives_total;
-	DynamicVectorClass<StringClass> names;
-	names.Set_Growth_Step(1000);
-	const bool listed = factory.Is_Valid() && factory.Build_Filename_List(names);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	DynamicVectorClass<StringClass> scripts;
+	if (name == kAlwaysArchive) keep = &scripts;
+#endif
+	int entries = 0;
+	bool listed;
+	if (keep) {
+		keep->Set_Growth_Step(1000);
+		listed = factory.Build_Filename_List(*keep);
+		entries = keep->Count();
+	} else {
+		listed = factory.Count_Filenames(entries);
+	}
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (name == kAlwaysArchive) {
 		g_flyover_scripts.Reset_Index();
 		if (listed)
-			for (int i = 0; i < names.Count(); ++i) g_flyover_scripts.Index(names[i]);
+			for (int i = 0; i < scripts.Count(); ++i) g_flyover_scripts.Index(scripts[i]);
 	}
 #endif
-	const unsigned count = listed && names.Count() > 0 ?
-		static_cast<unsigned>(names.Count()) : 0U;
+	const unsigned count = listed && entries > 0 ? static_cast<unsigned>(entries) : 0U;
 	if (count != 0U) {
 		++state.archives_valid;
 		state.entries_indexed += count;
@@ -1022,14 +1031,12 @@ bool Safe_Startup_Cache_Entry_Name(const char *name)
 }
 
 bool Startup_Write_Mix_Index_Cache(const char *archive_label, bool required,
-	const char *cache_logical, MixFileFactoryClass &factory,
+	const char *cache_logical, const DynamicVectorClass<StringClass> &names,
 	A31StartupPrecacheResult &state)
 {
 	++state.cache_indexes_attempted;
-	DynamicVectorClass<StringClass> names;
-	names.Set_Growth_Step(1000);
 	std::vector<std::string> entries;
-	bool ok = factory.Is_Valid() && factory.Build_Filename_List(names);
+	bool ok = names.Count() > 0;
 	for (int index = 0; ok && index < names.Count(); ++index) {
 		const char *name = names[index];
 		if (!Safe_Startup_Cache_Entry_Name(name)) {
@@ -1244,27 +1251,40 @@ bool Run_Visible_Startup_Precache_Phase(int startup_screen_result,
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	A30_Vita_Log("A3.5 prewarm: startup-precache begin visible=%d before_frontend=1 before_movies=1 before_gameplay=1 input_enabled=0\n",
 		startup_screen_result >= 0 ? 1 : 0);
-	Draw_Startup_Precache_Screen(startup_screen_result, 5U);
-	Flush_Debug_Status(1U);
+	// Keep the first and last screens visible. Between them, report real
+	// work at most every 50 ms instead of waiting a vblank per three files.
+	uint64_t last_draw_us = 0;
+	unsigned repaints = 0;
+	auto progress = [&](unsigned percent, unsigned frames = 1U) {
+		if (startup_screen_result < 0) return;
+		const uint64_t now = sceKernelGetProcessTimeWide();
+		if (repaints && percent < 100U && now - last_draw_us < 50000U) return;
+		Draw_Startup_Precache_Screen(startup_screen_result, percent);
+		Flush_Debug_Status(frames);
+		last_draw_us = now;
+		++repaints;
+	};
+	progress(5U);
 
 	bool archives_ok = true;
 	archives_ok = Startup_Index_Mix_Archive(kAlways2Archive, always2_factory,
 		state) && archives_ok;
-	Draw_Startup_Precache_Screen(startup_screen_result, 25U);
-	Flush_Debug_Status(1U);
+	progress(25U);
 	archives_ok = Startup_Index_Mix_Archive(kAlwaysDbsArchive,
 		always_dbs_factory, state) && archives_ok;
 	archives_ok = Startup_Index_Mix_Archive(kAlwaysArchive, always_factory,
 		state) && archives_ok;
-	Draw_Startup_Precache_Screen(startup_screen_result, 50U);
-	Flush_Debug_Status(1U);
-	archives_ok = Startup_Index_Mix_Archive(kM00Archive, m00_factory, state) &&
-		archives_ok;
-	Draw_Startup_Precache_Screen(startup_screen_result, 55U);
-	const bool m00_cache_ok = Startup_Write_Mix_Index_Cache(
-		"M00_Tutorial.mix", true, kM00CacheIndex, m00_factory, state);
-	Draw_Startup_Precache_Screen(startup_screen_result, 60U);
-	Flush_Debug_Status(1U);
+	progress(50U);
+	bool m00_cache_ok;
+	{
+		DynamicVectorClass<StringClass> names;
+		archives_ok = Startup_Index_Mix_Archive(kM00Archive, m00_factory, state,
+			&names) && archives_ok;
+		progress(55U);
+		m00_cache_ok = Startup_Write_Mix_Index_Cache(
+			"M00_Tutorial.mix", true, kM00CacheIndex, names, state);
+	}
+	progress(60U);
 
 	const A31StartupPrecacheFileSpec startup_files[] = {
 		{ kAlways2Archive, true, kStartupPrecacheRequiredReadBytes },
@@ -1315,16 +1335,16 @@ bool Run_Visible_Startup_Precache_Phase(int startup_screen_result,
 		Startup_Touch_File(factory, startup_files[index], state);
 		if ((index % 3U) == 2U || index + 1U ==
 			sizeof(startup_files) / sizeof(startup_files[0])) {
-			Draw_Startup_Precache_Screen(startup_screen_result, 62U + ((index + 1U) * 30U) /
+			progress(62U + ((index + 1U) * 30U) /
 				(sizeof(startup_files) / sizeof(startup_files[0])));
-			Flush_Debug_Status(1U);
 		}
 	}
 	state.passed = archives_ok && state.archives_valid == state.archives_total &&
 		state.required_files_opened == state.required_files_touched &&
 		m00_cache_ok;
-	Draw_Startup_Precache_Screen(startup_screen_result, 100U);
-	Flush_Debug_Status(3U);
+	progress(100U, 3U);
+	A30_Vita_Log("A3.5 prewarm: startup-precache repaints=%u cache_names_reused=%u\n",
+		repaints, state.cache_entries_written);
 	Write_Startup_Precache_Receipt(state,
 		sceKernelGetProcessTimeWide() - started_us);
 	A30_Vita_Log("A3.5 prewarm: startup-precache complete pass=%d archives=%u/%u entries=%u files=%u/%u required_files=%u/%u optional_files=%u/%u movie_files=%u/%u cache_indexes=%u/%u cache_entries=%u bytes=%llu elapsed_ms=%llu receipt=%s missing_required=%s missing_optional=%s cache_issue=%s before_frontend=1 before_movies=1 before_gameplay=1 original_mix_owner=1\n",

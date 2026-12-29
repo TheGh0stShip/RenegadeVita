@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev510](DEV510_LOADING.md) reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. | M03 and M11 had 20 and 26 late opening intervals. The first recorded frame on M04 took 87.179 ms. Two intro frames dropped before M03. Host memory after repeated restarts still rose. |
 | [Dev509](DEV509_FRAME_PACING.md) cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11. | M03 had 19 late opening intervals and M11 had 17. M11’s mixer sent one silent block while loading. |
 | [Dev508](DEV508_PLAYER.md) passed 22 spatial mixer checks, nine host reloads and 6 PSTV menu and restoration checks. | Investigate the frame 16 delay and 2 silent audio blocks. Normal campaign completion remains open. |
 | [Dev507 console and campaign results](DEV507_HARDWARE.md) include six PSTV sessions and a complete assisted M03–M11 host sequence. | Verify unassisted progress, player audio, long sessions and visible motion. |

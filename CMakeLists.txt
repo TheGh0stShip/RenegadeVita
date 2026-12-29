@@ -65,6 +65,7 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   port/filesystem/renegade_file_factory.cpp
   port/platform/vita/vita_platform.cpp
   port/platform/vita/renegade_vita_frame_profile.cpp
+  port/platform/vita/renegade_vita_kernels.cpp
   staging/ww3d2/assetmgr.cpp
   staging/combat/hud.cpp
   staging/commando/sctextobj.cpp

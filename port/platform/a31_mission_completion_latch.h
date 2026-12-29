@@ -27,14 +27,14 @@ public:
 		StateValue.star_killed_observed = false;
 	}
 
-	void Mission_Complete(bool success)
+	// Only the first callback may dispatch the terminal UI. A delayed
+	// failure can arrive after a win, before the game leaves the level.
+	bool Mission_Complete(bool success)
 	{
-		/* Preserve the first original terminal result if a script reports it
-		** more than once during the same simulation frame. */
-		if (!StateValue.completion_observed) {
-			StateValue.completion_observed = true;
-			StateValue.mission_succeeded = success;
-		}
+		if (StateValue.completion_observed) return false;
+		StateValue.completion_observed = true;
+		StateValue.mission_succeeded = success;
+		return true;
 	}
 
 	void Star_Killed()

@@ -43,6 +43,13 @@ enum RenegadeVitaKernelBit {
 // code that runs earlier use the scalar originals.
 extern unsigned g_renegade_vita_kernels;
 
+#if defined(__vita__)
+// Defined only in development builds. Count SIMD groups, including padded and
+// overlapping tails. The profiler samples only between frame boundaries.
+struct RenegadeNormalGroups { unsigned tested, unit; };
+extern RenegadeNormalGroups g_renegade_normal_groups;
+#endif
+
 inline bool Renegade_Kernel_Enabled(unsigned bit)
 {
 	return __builtin_expect((g_renegade_vita_kernels & bit) != 0U, 1);

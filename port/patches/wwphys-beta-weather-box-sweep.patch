@@ -1,0 +1,125 @@
+--- a/ww3d2/coltest.h
++++ b/ww3d2/coltest.h
+@@ -170,4 +170,36 @@
+ 	bool Cull_Box(const AABoxClass & box) const	{ return Cull_Whole_Ray(box.Center,box.Extent); }
+ 
++	// For repeated tests of fixed boxes against one unchanged segment.
++	// Keep the cache on the caller's stack, outside every collision object.
++	class BoxSweep
++	{
++	public:
++		explicit BoxSweep(const RayCollisionTestClass &test) : Test(test)
++		{
++			const Vector3 &move = Test.Ray.Get_DP();
++			for (int i = 0; i < 3; ++i) {
++				Low[i] = WWMath::Min(move[i],0.0f);
++				High[i] = WWMath::Max(move[i],0.0f);
++			}
++		}
++		bool Cull(const AABoxClass &box) const
++		{
++			const Vector3 &extent = box.Extent;
++			if (extent.X < 0 || extent.Y < 0 || extent.Z < 0) return Test.Cull_Box(box);
++			const Vector3 offset = Test.Ray.Get_P0() - box.Center;
++			// Both bounds are nonnegative. The extra comparison, on the
++			// opposite side from offset, cannot separate the segment.
++			const bool separated =
++				offset.X > extent.X - Low.X || -offset.X > extent.X + High.X ||
++				offset.Y > extent.Y - Low.Y || -offset.Y > extent.Y + High.Y ||
++				offset.Z > extent.Z - Low.Z || -offset.Z > extent.Z + High.Z;
++			return Test.Cull_After_Axes(box.Center,extent,offset,separated);
++		}
++
++	private:
++		const RayCollisionTestClass &Test;
++		Vector3 Low, High;
++	};
++
+ public:
+ 
+@@ -180,4 +212,5 @@
+ 	float Useful_Fraction(void) const;
+ 	bool Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const;
++	bool Cull_After_Axes(const Vector3 &center,const Vector3 &extent,Vector3 offset,bool separated) const;
+ 	static bool Separated(float offset,float extent,float move);
+ 
+@@ -246,10 +279,15 @@
+ {
+ 	const Vector3 & move = Ray.Get_DP();
+-	const Vector3 & dir = Ray.Get_Dir();
+-	Vector3 offset = Ray.Get_P0() - center;
+-
+-	if (	!Separated(offset.X,extent.X,move.X) &&
+-			!Separated(offset.Y,extent.Y,move.Y) &&
+-			!Separated(offset.Z,extent.Z,move.Z) &&
++	const Vector3 offset = Ray.Get_P0() - center;
++	const bool separated = Separated(offset.X,extent.X,move.X) ||
++		Separated(offset.Y,extent.Y,move.Y) || Separated(offset.Z,extent.Z,move.Z);
++	return Cull_After_Axes(center,extent,offset,separated);
++}
++
++inline bool RayCollisionTestClass::Cull_After_Axes(const Vector3 &center,const Vector3 &extent,
++	Vector3 offset,bool separated) const
++{
++	const Vector3 &dir = Ray.Get_Dir();
++	if (	!separated &&
+ 			!(WWMath::Fabs(dir.Y*offset.Z - dir.Z*offset.Y) > WWMath::Fabs(dir.Z*extent.Y) + WWMath::Fabs(dir.Y*extent.Z)) &&
+ 			!(WWMath::Fabs(dir.Z*offset.X - dir.X*offset.Z) > WWMath::Fabs(dir.Z*extent.X) + WWMath::Fabs(dir.X*extent.Z)) &&
+--- a/wwphys/physaabtreecull.cpp
++++ b/wwphys/physaabtreecull.cpp
+@@ -127,5 +127,5 @@
+ // Only order two intersecting children. Walk a lone child without recursing.
+ static bool Cast_Weather_Node(PhysicsSceneClass *scene,AABTreeNodeClass *node,
+-	PhysRayCollisionTestClass &raytest)
++	PhysRayCollisionTestClass &raytest,const RayCollisionTestClass::BoxSweep &sweep)
+ {
+ 	bool res = false;
+@@ -134,6 +134,6 @@
+ 		AABTreeNodeClass *back = node->Back;
+ 		AABTreeNodeClass *front = node->Front;
+-		if (back && raytest.Cull_Box(back->Box)) back = NULL;
+-		if (front && raytest.Cull_Box(front->Box)) front = NULL;
++		if (back && sweep.Cull(back->Box)) back = NULL;
++		if (front && sweep.Cull(front->Box)) front = NULL;
+ 		if (!back || !front) {
+ 			node = back ? back : front;
+@@ -144,5 +144,5 @@
+ 		if (Is_Nearer(front->Box,back->Box,raytest.Ray.Get_Dir())) {
+ 			const float before = raytest.Result->Fraction;
+-			res |= Cast_Weather_Node(scene,front,raytest);
++			res |= Cast_Weather_Node(scene,front,raytest,sweep);
+ 			const float nearest = raytest.Result->Fraction;
+ 			if (nearest < before) {
+@@ -151,5 +151,5 @@
+ 				const float limit = nextafterf(nearest,1.0f);
+ 				raytest.Result->Fraction = limit;
+-				res |= Cast_Weather_Node(scene,back,raytest);
++				res |= Cast_Weather_Node(scene,back,raytest,sweep);
+ 				if (raytest.Result->Fraction == limit) raytest.Result->Fraction = nearest;
+ 				return res;
+@@ -157,8 +157,17 @@
+ 			node = back;
+ 		} else {
+-			res |= Cast_Weather_Node(scene,back,raytest);
++			res |= Cast_Weather_Node(scene,back,raytest,sweep);
+ 			node = front;
+ 		}
+ 	}
++}
++
++// One sweep per weather ray. Do not reserve its scratch space in every
++// recursive frame of the ordinary back-first walk.
++static __attribute__((noinline)) bool Cast_Weather_Ray(PhysicsSceneClass *scene,AABTreeNodeClass *node,
++	PhysRayCollisionTestClass &raytest)
++{
++	const RayCollisionTestClass::BoxSweep sweep(raytest);
++	return !sweep.Cull(node->Box) && Cast_Weather_Node(scene,node,raytest,sweep);
+ }
+ 
+@@ -170,5 +179,5 @@
+ {
+ 	if (raytest.NearestFirst) {
+-		return !raytest.Cull_Box(node->Box) && Cast_Weather_Node(Scene,node,raytest);
++		return Cast_Weather_Ray(Scene,node,raytest);
+ 	}
+ 	if (raytest.Cull(node->Box)) return false;

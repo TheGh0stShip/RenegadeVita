@@ -12,6 +12,26 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class VitaAudioProviderTest(unittest.TestCase):
+    def test_real_output_thread_setup_and_deadlines(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="renegade-mixer-start-") as temporary:
+            executable = pathlib.Path(temporary) / "mixer-start"
+            command = [
+                "g++", "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror",
+                "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                "-fno-omit-frame-pointer", "-pthread", "-D_UNIX=1",
+                "-Wl,--wrap=pthread_create,--wrap=pthread_cond_wait,--wrap=nanosleep",
+                f"-I{ROOT / 'port/audio/miles'}",
+                f"-I{ROOT / 'port/audio/vita'}",
+                f"-I{ROOT / 'port/compatibility/include'}",
+                str(ROOT / "tools/vita_audio_startup_test.cpp"),
+                str(ROOT / "port/audio/vita/renegade_wave_decoder.cpp"),
+                "-o", str(executable),
+            ]
+            subprocess.run(command, cwd=ROOT, check=True)
+            result = subprocess.run([str(executable)], cwd=ROOT, check=True, timeout=30,
+                                    stdout=subprocess.PIPE, text=True)
+            self.assertIn("mixer startup and deadline checks passed", result.stdout)
+
     def test_decoder_allocation_failure_preserves_previous_output(self) -> None:
         source = r'''
         #include "renegade_wave_decoder.h"

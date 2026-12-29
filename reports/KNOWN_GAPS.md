@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev506](DEV506_ENGINE.md) protects the initial audio buffer from the opening lock. Later deadlines can still be missed. A late M11 host win leaves objectives 14 and 17 pending at the instant gameplay ends. There is no evidence of a lost score. An ordinary live escort defeat and a complete successful route still need verification.
+
 [Dev505 console checks](DEV505_HARDWARE.md) confirmed M04, M07 and M11 markers on fresh saves. Retain older saves as a separate compatibility question. M10 objectives 1013 and 1014 have no confirmed persistent pending interval. M04 weather, M11 rendering, occasional silent audio buffers and M07’s guarded stop remain open.
 
 [Dev504 console results](DEV504_HARDWARE.md) leave M04 weather and M11 frame pacing open. The two M09 repeats stayed below 33.33 ms in their first 120 frames. M04 extraction directions disagree and pending M07 and M11 destinations lack radar markers. Check newly issued objectives and active saves.

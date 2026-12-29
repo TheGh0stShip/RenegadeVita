@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev506 · December 29, 2026
+
+[Weather and lighting evidence](DEV506_ENGINE.md) includes three paired M04 replays. At 33 ms per step, median host time for the same 666 queries fell from 1,952.7 to 1,811.2 µs. The ARM stack cost increased once per weather ray, with no change per recursive call. Lighting matched 4,804,232 color values. Both changes require matched hardware timing and visual checks.
+
 ## Dev505 · December 29, 2026
 
 [Host results](DEV505_ENGINE.md) show 3,498 of 3,995 nonempty WW3D budget passes could skip both heaps. The engine also shares a read-only 1,280-byte table across particle buffers. All 18 detail traces matched. The M07 heap comparison had a worse p99. [Dev505 console data](DEV505_HARDWARE.md) shows no clear improvement in M11 frame cost. The first 120 M11 frames averaged 33.535 ms versus 33.278 ms. Keep the host-only experiments separate until validated on the console.

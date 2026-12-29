@@ -2,6 +2,7 @@
 #include "renegade_vita_script_cost.h"
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 #include "renegade_io_activity.h"
+#include "renegade_vita_kernels.h"
 #include "../../developer/frame_load.h"
 #include <atomic>
 #endif
@@ -180,6 +181,9 @@ const char *g_requested_sound = nullptr;
 uint32_t g_archive_seeks = 0, g_archive_seek_us = 0;
 SoundLoads g_frame_loads{}, g_window_loads{};
 bool g_inside_frame = false;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(__vita__) && RENEGADE_VITA_KERNELS
+RenegadeNormalGroups g_window_normals = {};
+#endif
 unsigned g_w3d_depth = 0;
 struct W3DLoads {
 	RenegadeLoadCounters counters;
@@ -478,6 +482,9 @@ void Clear_Profile_Window()
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	g_ray_callers_used = 0U;
 	g_ray_calls_omitted = 0U;
+#if defined(__vita__) && RENEGADE_VITA_KERNELS
+	g_window_normals = {};
+#endif
 #endif
 	for (auto &slot : g_slots) {
 		slot.window_us = slot.window_calls = slot.worst_frame_us = 0U;
@@ -705,6 +712,11 @@ void Report_Window()
 			"draw_us=%llu draw_calls=%u indexed_us=%llu indexed_calls=%u sequential_us=%llu sequential_calls=%u\n",
 			g_total_windows, us[DirectRange], calls[DirectRange], us[DirectColors], calls[DirectColors],
 			us[DirectDraw], calls[DirectDraw], us[Indexed], calls[Indexed], us[Sequential], calls[Sequential]);
+#if defined(__vita__) && RENEGADE_VITA_KERNELS
+	if (g_window_normals.tested)
+		A30_Vita_Log("A4 normal groups v1: window=%u groups=%u unit=%u\n",
+			g_total_windows, g_window_normals.tested, g_window_normals.unit);
+#endif
 	if (calls[MeshState])
 		A30_Vita_Log("A4 batches v1: window=%u state_us=%llu state_calls=%u mixed_us=%llu mixed_calls=%u "
 			"uniform_us=%llu uniform_calls=%u remap_us=%llu remap_calls=%u fallback_us=%llu fallback_calls=%u\n",
@@ -1148,6 +1160,9 @@ void Renegade_Frame_Profile_Begin_Frame(void)
 	g_reads = {};
 	g_seeks = {};
 	g_read_owner.store(g_inside_frame ? g_profiled_thread : -1);
+#if defined(__vita__) && RENEGADE_VITA_KERNELS
+	g_renegade_normal_groups = {};
+#endif
 #endif
 	if (g_frame_loads.calls) g_frame_loads = {};
 	if (g_w3d_frame.calls) g_w3d_frame = {};
@@ -1168,6 +1183,10 @@ void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 	if (g_renegade_frame_profile_active) Commit_Reads();
 #endif
 	if (!g_renegade_frame_profile_active) return;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(__vita__) && RENEGADE_VITA_KERNELS
+	g_window_normals.tested += g_renegade_normal_groups.tested;
+	g_window_normals.unit += g_renegade_normal_groups.unit;
+#endif
 	Commit_Sound_Loads(frame_us);
 	Commit_W3D_Loads(frame_us);
 	const bool worst = g_window_frames == 0U || frame_us > g_window_worst_us;

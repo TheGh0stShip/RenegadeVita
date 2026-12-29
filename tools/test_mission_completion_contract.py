@@ -270,15 +270,18 @@ class MissionCompletionContractTests(unittest.TestCase):
                 assert(!state.mission_succeeded);
                 assert(!state.star_killed_observed);
 
-                latch.Mission_Complete(true);
-                latch.Mission_Complete(false);
+                assert(latch.Mission_Complete(true));
+                assert(!latch.Mission_Complete(false));
+                assert(!latch.Mission_Complete(true));
                 state = latch.State();
                 assert(state.completion_observed);
                 assert(state.mission_succeeded);
                 assert(!state.star_killed_observed);
 
                 latch.Reset();
-                latch.Mission_Complete(false);
+                assert(latch.Mission_Complete(false));
+                assert(!latch.Mission_Complete(true));
+                assert(!latch.Mission_Complete(false));
                 latch.Star_Killed();
                 state = latch.State();
                 assert(state.completion_observed);
@@ -308,6 +311,50 @@ class MissionCompletionContractTests(unittest.TestCase):
                 check=True,
             )
             subprocess.run([str(executable)], check=True)
+
+    def test_late_failure_cannot_open_a_popup_after_victory(self) -> None:
+        boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
+        start = boundary.index("class A31VitaCombatMiscHandler final")
+        handler = boundary[start:boundary.index("\n};", start) + 3]
+        source = r"""
+            #include <cassert>
+            #include "port/platform/a31_mission_completion_latch.h"
+            #define __vita__ 1
+            #define RENEGADE_A4_ORIGINAL_FRONTEND 1
+            #define RENEGADE_VITA_M00_DEMO 0
+            bool IS_MISSION = false;
+            A31MissionCompletionLatch g_mission_completion_latch;
+            struct CombatMiscHandlerClass {};
+            struct RenegadeScopedPopupLayout {};
+            int failed = 0;
+            namespace cGod {
+                void Mission_Failed() { ++failed; }
+                void Star_Killed() {}
+            }
+        """ + handler + r"""
+            int main() {
+                A31VitaCombatMiscHandler h;
+                h.Mission_Complete(false);
+                assert(!g_mission_completion_latch.State().completion_observed);
+                IS_MISSION = true;
+                h.Mission_Complete(true);
+                h.Mission_Complete(false);
+                assert(!failed && g_mission_completion_latch.State().mission_succeeded);
+                g_mission_completion_latch.Reset();
+                h.Mission_Complete(false);
+                h.Mission_Complete(false);
+                h.Mission_Complete(true);
+                assert(failed == 1 && !g_mission_completion_latch.State().mission_succeeded);
+                g_mission_completion_latch.Reset();
+                h.Mission_Complete(false);
+                assert(failed == 2);
+            }
+        """
+        with tempfile.TemporaryDirectory(prefix="renegade-mission-popup-") as tmp:
+            exe = Path(tmp) / "popup"
+            subprocess.run(["c++", "-std=c++11", "-I", str(ROOT), "-x", "c++", "-", "-o", exe],
+                           check=True, input=source, text=True)
+            subprocess.run([exe], check=True)
 
     def test_vita_adapter_uses_original_combat_misc_handler_seam(self) -> None:
         boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text(

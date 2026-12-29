@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev505",
+  "milestone": "A3.5-dev506",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 899,
-  "mechanically_patched_upstream_files": 1131,
+  "patch_count": 901,
+  "mechanically_patched_upstream_files": 1134,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1790,6 +1790,7 @@
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -1928,6 +1929,8 @@
     "patch-target/wwphys-a39-wheel-update-region.patch/wwphys/vehiclephys.cpp",
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
+    "patch-target/wwphys-beta-weather-box-sweep.patch/ww3d2/coltest.h",
+    "patch-target/wwphys-beta-weather-box-sweep.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
@@ -10976,6 +10979,25 @@
       "upstream_targets": [
         "ww3d2/part_buf.cpp",
         "ww3d2/predlod.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-beta-weather-box-sweep.patch",
+      "stage_directory": "",
+      "sha256": "2b64ea6e163aff13abba5b9aeed29d02da1366dce460e926febf8b686a8eb951",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/coltest.h",
+        "wwphys/physaabtreecull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-sydney-warnings.patch",
+      "stage_directory": "",
+      "sha256": "becf4a23a1e112b2cc3e629a6160382ee8e3ef4f1a8fb740f3cad8aaa8d9a38c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission11.cpp"
       ]
     }
   ],

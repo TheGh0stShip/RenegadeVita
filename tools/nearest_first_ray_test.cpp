@@ -216,8 +216,47 @@ static void Check_Settled_Poses(bool nearest_first, bool settled)
 	CHECK(ignored.visits == 0);
 }
 
+// Compare the prepared sweep to the original whole-segment test before
+// any hit is allowed to mask a wrong node decision. Use a local generator
+// so the original traversal corpus and tie cases remain identical.
+static void Check_Box_Sweeps()
+{
+	std::mt19937 rng(0xa01c47U);
+	const auto coordinate = [&]() { return float(int(rng() % 33U) - 16) * 0.25f; };
+	for (int i = 0; i < 4096; ++i) {
+		Vector3 p0, p1;
+		for (int j = 0; j < 3; ++j) {
+			p0[j] = coordinate();
+			p1[j] = i % 7 == 0 ? p0[j] : coordinate();
+		}
+		LineSegClass line(p0, p1);
+		CastResultStruct result;
+		RayCollisionTestClass ray(line, &result);
+		const RayCollisionTestClass::BoxSweep sweep(ray);
+		for (int k = 0; k < 32; ++k) {
+			AABoxClass box;
+			for (int j = 0; j < 3; ++j) {
+				box.Center[j] = coordinate();
+				box.Extent[j] = std::fabs(coordinate());
+			}
+			const int axis = k % 3;
+			switch (k % 8) {
+				case 0: box.Extent[axis] *= -1.0f; break;
+				case 1: box.Extent[axis] = -0.0f; break;
+				case 2: box.Center[axis] = p0[axis] - box.Extent[axis]; break;
+				case 3: box.Center[axis] = p1[axis] + box.Extent[axis]; break;
+				case 4: box.Center[axis] = nextafterf(p0[axis] + box.Extent[axis], INFINITY); break;
+				case 5: box.Center[axis] = nextafterf(p1[axis] - box.Extent[axis], -INFINITY); break;
+			}
+			result.Fraction = k % 2 ? 1.0f : 0.25f;
+			CHECK(sweep.Cull(box) == ray.Cull_Box(box));
+		}
+	}
+}
+
 int main()
 {
+	Check_Box_Sweeps();
 	for (bool nearest_first : {false, true})
 		for (bool settled : {false, true}) Check_Settled_Poses(nearest_first, settled);
 	size_t rays = 0, hits = 0, level_rays = 0, original = 0, nearer = 0, ties = 0;

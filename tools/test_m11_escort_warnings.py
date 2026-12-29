@@ -66,7 +66,10 @@ struct Sink {
     int id=1000, monitor=0, joined=0, expected=1, create_failure=1;
     ActionCompleteReason immediate=NONE;
     std::function<void(int,ActionCompleteReason)> callback;
-    void Set_HUD_Help_Text(int, int) {}
+    int help=0;
+    float health=50.f;
+    float Get_Health(GameObject *who) { assert(who==&escort); return health; }
+    void Set_HUD_Help_Text(int, int) { ++help; }
     int Create_Conversation(const char *name, int priority, float distance, bool interruptible) {
         assert(std::string(name) == "M11_Sydney_Damaged_Conversation_0" + std::to_string(expected));
         assert(priority==90 && distance==1000 && interruptible);
@@ -148,6 +151,21 @@ struct Trial {
 
 int main() {
     for (int stage : {1,2,3}) {
+        // Damaged runs even for healing, blocked hits and lethal damage.
+        // None may spend a warning or replace the authored death notice.
+        {
+            Trial t(stage);
+            auto &q=t.sink;
+            const int help=q.help;
+            t.s.Damaged(&escort,nullptr,0.f);
+            t.s.Damaged(&escort,nullptr,-10.f);
+            q.health=0.f;
+            t.s.hit();
+            t.s.check(stage);
+            assert(q.help==help && q.created==stage-1 && q.started==stage-1);
+            t.s.Killed(&escort,nullptr);
+            assert(q.help==help+1 && q.failed==1 && !q.stopped);
+        }
         for (int failure : {-1,0}) {
             Trial t(stage);
             t.sink.create_failure=failure;

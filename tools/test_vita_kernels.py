@@ -54,6 +54,9 @@ WRONG = {
         "vshrq_n_u32(vld1q_u32(argb + index), 16)", "skin colour"),
     "skin tail loses opacity": (
         "out[3] = argb != NULL ?", "out[3] = false ?", "skin colour"),
+    "normal scale skipped two ulps above one": (
+        "vget_lane_u32(vpmax_u32(pair, pair), 0) <= 1U",
+        "vget_lane_u32(vpmax_u32(pair, pair), 0) <= 2U", "light"),
     "short normals normalised": (
         "Greater(squared, vdupq_n_f32(0.000001f))", "Greater(squared, vdupq_n_f32(0.0f))", "light"),
     "cross axis with a swapped extent": (

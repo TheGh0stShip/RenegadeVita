@@ -9913,7 +9913,9 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 	{	//M11_Sydney_Damaged_Conversation_01
 		//M11_Sydney_Damaged_Conversation_02
 		//M11_Sydney_Damaged_Conversation_03
-		if (obj && killedYet == false)
+		// Damaged runs before Killed and also receives blocked hits and
+		// healing. Only spend a warning when Sydney survives a real loss.
+		if (obj && !killedYet && amount > 0.0f && Commands->Get_Health(obj) > 0.0f)
 		{
 			if (first_time_damaged == true)
 			{

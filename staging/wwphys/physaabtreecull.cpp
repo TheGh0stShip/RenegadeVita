@@ -126,15 +126,15 @@ static inline bool Cast_Node_Objects(PhysicsSceneClass *scene,AABTreeNodeClass *
 // Child boxes are fixed and Cull_Box does not depend on the current hit.
 // Only order two intersecting children. Walk a lone child without recursing.
 static bool Cast_Weather_Node(PhysicsSceneClass *scene,AABTreeNodeClass *node,
-	PhysRayCollisionTestClass &raytest)
+	PhysRayCollisionTestClass &raytest,const RayCollisionTestClass::BoxSweep &sweep)
 {
 	bool res = false;
 	for (;;) {
 		res |= Cast_Node_Objects(scene,node,raytest);
 		AABTreeNodeClass *back = node->Back;
 		AABTreeNodeClass *front = node->Front;
-		if (back && raytest.Cull_Box(back->Box)) back = NULL;
-		if (front && raytest.Cull_Box(front->Box)) front = NULL;
+		if (back && sweep.Cull(back->Box)) back = NULL;
+		if (front && sweep.Cull(front->Box)) front = NULL;
 		if (!back || !front) {
 			node = back ? back : front;
 			if (!node) return res;
@@ -143,23 +143,32 @@ static bool Cast_Weather_Node(PhysicsSceneClass *scene,AABTreeNodeClass *node,
 
 		if (Is_Nearer(front->Box,back->Box,raytest.Ray.Get_Dir())) {
 			const float before = raytest.Result->Fraction;
-			res |= Cast_Weather_Node(scene,front,raytest);
+			res |= Cast_Weather_Node(scene,front,raytest,sweep);
 			const float nearest = raytest.Result->Fraction;
 			if (nearest < before) {
 				// The original back-first order wins ties. Restore the exact
 				// fraction if no hit replaced the temporarily wider limit.
 				const float limit = nextafterf(nearest,1.0f);
 				raytest.Result->Fraction = limit;
-				res |= Cast_Weather_Node(scene,back,raytest);
+				res |= Cast_Weather_Node(scene,back,raytest,sweep);
 				if (raytest.Result->Fraction == limit) raytest.Result->Fraction = nearest;
 				return res;
 			}
 			node = back;
 		} else {
-			res |= Cast_Weather_Node(scene,back,raytest);
+			res |= Cast_Weather_Node(scene,back,raytest,sweep);
 			node = front;
 		}
 	}
+}
+
+// One sweep per weather ray. Do not reserve its scratch space in every
+// recursive frame of the ordinary back-first walk.
+static __attribute__((noinline)) bool Cast_Weather_Ray(PhysicsSceneClass *scene,AABTreeNodeClass *node,
+	PhysRayCollisionTestClass &raytest)
+{
+	const RayCollisionTestClass::BoxSweep sweep(raytest);
+	return !sweep.Cull(node->Box) && Cast_Weather_Node(scene,node,raytest,sweep);
 }
 
 bool PhysAABTreeCullClass::Cast_Ray_Recursive
@@ -169,7 +178,7 @@ bool PhysAABTreeCullClass::Cast_Ray_Recursive
 )
 {
 	if (raytest.NearestFirst) {
-		return !raytest.Cull_Box(node->Box) && Cast_Weather_Node(Scene,node,raytest);
+		return Cast_Weather_Ray(Scene,node,raytest);
 	}
 	if (raytest.Cull(node->Box)) return false;
 	bool res = Cast_Node_Objects(Scene,node,raytest);

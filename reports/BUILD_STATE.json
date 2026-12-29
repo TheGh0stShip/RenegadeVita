@@ -1,4 +1,36 @@
 {
+  "dev506_engine_20261229": {
+    "build": "A3.5-dev506",
+    "report": "reports/DEV506_ENGINE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "hashes_sha256": {
+      "vpk": "b1da7f5ec53ee2f0d6bdfc77b5516df356149dd6701715b3bde8968d8c3eee26",
+      "elf": "09ff85fcd65ecd418768038be0872fc399f9153a25d558e3a870b1ae8f471e11",
+      "self": "fb979d40b41d7cae5db66a5f73d5cd2ec070a6f3e1b948bd7eab4d3e0440cf78",
+      "diagnostics": "2ae0b3b7a891db6b93717926579025ecab1afff2bdd2904bb6d7a16f950d3a6c",
+      "host": "d5a942576f17cca99c39e11b872c3e3f397b830716cf85e07e346411daaaf6c6",
+      "inventory": "7c3fc5cffd82a234e5f42d5fbe30a7df08503d7a902bd89a3b7dc99c51af283b",
+      "registry": "8440d953bdcfc7d5780717026ec7225c6c99cef61c708ad6e7e5a162fb09f656"
+    },
+    "patches": 901,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "current_focused_cases": 242,
+    "pure_cases": 1425,
+    "host_fresh_process_reloads": 9,
+    "assisted_origin_m11_win_frames": {
+      "ms16": 246,
+      "ms33": 120,
+      "ms50": 80
+    },
+    "m04_faster_paired_replays": 292,
+    "m04_paired_replays": 303,
+    "near_unit_group_matches": 69904
+  },
   "dev505_physical_20261229": {
     "report": "reports/DEV505_HARDWARE.md",
     "engine_commit": "d086e3e8638e6d4fd809e3dcf15f44508724eda0",

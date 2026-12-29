@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "c6b3801204254e3eaf2717c14ff7270546d1d81851a44292e465b96fd1b39844",
-  "patch_count": 899,
+  "stage_script_sha256": "cc052c56420bbf2bdc90b41b9a88618d14b742f737aeec85a13df24aa942b875",
+  "patch_count": 901,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4498,7 +4498,17 @@
       "path": "port/patches/ww3d2-beta-lod-work.patch",
       "stage_directory": "",
       "sha256": "4e2617d59b2baf1c07445575c5080bb9ec21e628e60a69583d8e7ec6615750d6"
+    },
+    {
+      "path": "port/patches/wwphys-beta-weather-box-sweep.patch",
+      "stage_directory": "",
+      "sha256": "2b64ea6e163aff13abba5b9aeed29d02da1366dce460e926febf8b686a8eb951"
+    },
+    {
+      "path": "port/patches/scripts-beta-sydney-warnings.patch",
+      "stage_directory": "",
+      "sha256": "becf4a23a1e112b2cc3e629a6160382ee8e3ef4f1a8fb740f3cad8aaa8d9a38c"
     }
   ],
-  "registry_sha256": "b204b964175d1afc349a4881eb0f706bbb9fb6c64d3172b8d6b99d5ddfd99b41"
+  "registry_sha256": "8440d953bdcfc7d5780717026ec7225c6c99cef61c708ad6e7e5a162fb09f656"
 }

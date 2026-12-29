@@ -350,6 +350,27 @@ static void Test_Light(uint64_t rounds)
 		if (Random() % 4U == 0U) prepared.emissive_colors = colors[2];
 		Compare_Light(prepared, directions, normals, count, round);
 	}
+	// Isolate the rounded-square-root boundary in each lane. The
+	// half-intensity channel exposes a one-ulp error without clipping.
+	{
+		PreparedMaterialColor material;
+		MaterialLightDirections lights;
+		Random_Light(0, material, lights, Matrix3D(true));
+		material.lighting = true;
+		material.directional_lights = material.light_count = 1;
+		material.base.Set(0.0f, 0.0f, 0.0f);
+		material.diffuse.Set(0.5f, 0.5f, 0.5f);
+		material.light_diffuse[0].Set(1.0f, 1.0f, 1.0f);
+		lights.normalized[0].Set(1.0f, 0.0f, 0.0f);
+		for (unsigned pattern = 0; pattern < 256U; ++pattern) {
+			for (unsigned lane = 0; lane < 4U; ++lane) {
+				const unsigned kind = (pattern >> (lane * 2U)) & 3U;
+				const float y[] = { 0.0f, 0x1.6a09e6p-12f, 0x1p-11f, 0.0f };
+				normals[lane].Set(kind == 3U ? 0x1.fffffep-1f : 1.0f, y[kind], -0.0f);
+			}
+			Compare_Light(material, lights, normals, 4, rounds + 1U + pattern);
+		}
+	}
 	// Every byte of a stored colour, in every channel.
 	PreparedMaterialColor prepared;
 	MaterialLightDirections directions;

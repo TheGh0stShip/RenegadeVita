@@ -6,6 +6,9 @@
 #include <math.h>
 
 unsigned g_renegade_vita_kernels = 0U;
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+RenegadeNormalGroups g_renegade_normal_groups = {};
+#endif
 
 namespace {
 
@@ -309,7 +312,7 @@ inline float32x4_t Inverse_Square_Root(float32x4_t value)
 }
 
 inline Colors4 World_Normals(const RenegadeKernelLight &light, bool divide,
-	double reciprocal, const float32x4x3_t &source)
+	double reciprocal, const float32x4x3_t &source, unsigned &unit_groups)
 {
 	Colors4 n = { source.val[0], source.val[1], source.val[2] };
 	if (!light.identity) {
@@ -332,7 +335,14 @@ inline Colors4 World_Normals(const RenegadeKernelLight &light, bool divide,
 	// Too short, infinite or NaN: the original falls back to +Z.
 	const uint32x4_t usable = vandq_u32(Greater(squared, vdupq_n_f32(0.000001f)),
 		Greater(vdupq_n_f32(__builtin_inff()), squared));
-	const float32x4_t scale = Inverse_Square_Root(squared);
+	// Round-to-nearest sqrtf returns 1 for exactly these two binary32
+	// inputs, 1 and 1 + 2^-23. Require all four lanes. Preserve the
+	// original multiplies and masks even when the scale is one.
+	const uint32x4_t delta = veorq_u32(vreinterpretq_u32_f32(squared), vdupq_n_u32(0x3f800000U));
+	const uint32x2_t pair = vorr_u32(vget_low_u32(delta), vget_high_u32(delta));
+	const bool unit = vget_lane_u32(vpmax_u32(pair, pair), 0) <= 1U;
+	unit_groups += unit;
+	const float32x4_t scale = unit ? vdupq_n_f32(1.0f) : Inverse_Square_Root(squared);
 	// A zero for the first two components, 1.0f for the third.
 	n.r = vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vmulq_f32(n.r, scale)), usable));
 	n.g = vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vmulq_f32(n.g, scale)), usable));
@@ -351,6 +361,7 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 	const Colors4 constant_diffuse = Splat(light.diffuse);
 	const Colors4 constant_start = Splat(light.lighting ? light.base : light.diffuse);
 	const float32x4_t constant_alpha = Clamp_Unit(vdupq_n_f32(light.alpha));
+	unsigned unit_groups = 0U;
 	unsigned index = 0U;
 	for (;;) {
 		Colors4 diffuse = constant_diffuse;
@@ -381,7 +392,7 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 				normal.b = vdupq_n_f32(1.0f);
 			} else {
 				__builtin_prefetch(normals + 3U * index + 24U);
-				normal = World_Normals(light, divide, reciprocal, vld3q_f32(normals + 3U * index));
+				normal = World_Normals(light, divide, reciprocal, vld3q_f32(normals + 3U * index), unit_groups);
 			}
 			unsigned number = 0U;
 			do {
@@ -405,9 +416,15 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 		out.val[2] = Clamp_Unit(lit.b);
 		vst4q_f32(colors + 4U * index, out);
 		index += 4U;
-		if (index == count) return;
+		if (index == count) break;
 		if (index + 4U > count) index = count - 4U;
 	}
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (directional && !flat_normals) {
+		g_renegade_normal_groups.tested += (count + 3U) / 4U;
+		g_renegade_normal_groups.unit += unit_groups;
+	}
+#endif
 }
 
 } // namespace

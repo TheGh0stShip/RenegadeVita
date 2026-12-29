@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev506](DEV506_ENGINE.md) passed M03–M11 host reloads and M11 finale replays at three simulation rates. The audio worker now waits for driver setup. | Verify console loads, audio, weather frame time and lighting. Ordinary escort completion remains open. |
 | [Dev505 hardware](DEV505_HARDWARE.md) recorded 3,914 timing frames in nine missions. The M04, M07 and M11 markers appeared at the predicted locations on PSTV. | Confirm the full routes, audio and sustained performance. Repeat M07’s interrupted menu exit. |
 | [Dev505](DEV505_ENGINE.md) fixed M04, M07 and M11 guidance and matched all 18 host detail traces. | Older saves can retain their previous markers. |
 | [Dev504 hardware](DEV504_HARDWARE.md) recorded nine clean timing sessions on six missions across both consoles. | Continue M04 weather, M11 rendering and audio checks under sustained load. |

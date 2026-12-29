@@ -3123,6 +3123,12 @@ void Check_Light_Kernel()
 			argb[index] = state;
 		}
 		normals[3].Set(0.0f, -0.0f, 0.0f);
+		if (pass % 4U == 3U) {
+			// Exercise both sides of the exact unit-scale boundary on ARM.
+			for (unsigned i = 4U; i < 12U; ++i)
+				normals[i].Set(1.0f, (i & 1U) ? 0x1.6a09e6p-12f : 0.0f, -0.0f);
+			normals[8U + pass / 4U].Y = 0x1p-11f;
+		}
 		PreparedMaterialColor prepared = {};
 		MaterialLightDirections directions;
 		const float c = next(), s = next();

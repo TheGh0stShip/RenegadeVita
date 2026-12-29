@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev506](reports/DEV506_ENGINE.md) fixes audio startup contention, reuses weather bounds, skips redundant normal scaling work and guards Sydney’s warnings and the first mission result.
 - [Dev505 hardware checks](reports/DEV505_HARDWARE.md) covered M03 through M11 and confirmed three radar destinations on PSTV. The M09 storage stall stayed absent. M04 weather and M11 rendering still need work.
 - [Dev505](reports/DEV505_ENGINE.md) aligns the M04 extraction targets, fixes missing M07 and M11 radar markers, and avoids repeated particle and detail calculations.
 - [Dev504 timing checks](reports/DEV504_HARDWARE.md) covered six missions on both consoles. Both M09 runs avoided the previous storage hitch. M11 still averaged 29.2 FPS on default settings.

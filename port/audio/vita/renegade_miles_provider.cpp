@@ -135,6 +135,9 @@ pthread_once_t g_mutex_once = PTHREAD_ONCE_INIT;
 // owner of this recursive mutex can touch the depth or change handle lifetime.
 pthread_mutex_t g_api_mutex;
 unsigned g_api_depth = 0;
+// Preparing an idle source temporarily drops the mixer lock. A file callback
+// can then re-enter the API at depth zero while the original caller is active.
+unsigned g_suspended_preparations = 0;
 pthread_mutex_t g_mutex;
 // AIL_set_3D_position runs for every 3D sound each frame. When the mixer holds
 // g_mutex the call publishes its position here instead of waiting for the mix;
@@ -161,6 +164,24 @@ inline void Record_Output_Result(int result)
 pthread_t g_output_thread;
 bool g_output_thread_running = false;
 std::atomic<bool> g_output_stop{false};
+// WWAudio may open the driver inside a larger AIL_lock scope. Let the first
+// mix begin only after setup gives up g_mutex. The worker must never wait
+// directly on either API lock because shutdown joins it under both locks.
+pthread_mutex_t g_output_launch = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t g_output_ready = PTHREAD_COND_INITIALIZER;
+bool g_output_opening = false;
+
+// API writers are serialized by g_api_mutex. The worker only reads this
+// flag, under g_output_launch, after creation and before its first buffer.
+void Finish_Output_Setup()
+{
+	if (!g_output_opening) return;
+	pthread_mutex_lock(&g_output_launch);
+	g_output_opening = false;
+	pthread_cond_signal(&g_output_ready);
+	pthread_mutex_unlock(&g_output_launch);
+}
+
 #if defined(__vita__)
 int g_audio_port = -1;
 #endif
@@ -556,6 +577,7 @@ public:
 	explicit SourcePreparation(bool idle = true) : depth_(idle ? g_api_depth : 0)
 	{
 		if (!depth_) return;
+		++g_suspended_preparations;
 		g_api_depth = 0;
 		RV_MIX_BOUNDARY(PrepareExit);
 		pthread_mutex_unlock(&g_mutex);
@@ -565,6 +587,7 @@ public:
 		if (!depth_) return;
 		pthread_mutex_lock(&g_mutex);
 		g_api_depth = depth_;
+		--g_suspended_preparations;
 		Apply_Pending_Positions_Locked();
 	}
 	SourcePreparation(const SourcePreparation &) = delete;
@@ -1457,6 +1480,9 @@ void *Output_Thread(void *)
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_1);
 #endif
+	pthread_mutex_lock(&g_output_launch);
+	while (g_output_opening) pthread_cond_wait(&g_output_ready, &g_output_launch);
+	pthread_mutex_unlock(&g_output_launch);
 	RenegadeAudioOutputBuffers<kOutputFrames * 2U> buffers;
 	for (;;) {
 		RenegadeMilesMixSummary mix_summary = {};
@@ -1552,7 +1578,9 @@ bool Start_Output()
 	}
 #endif
 	g_output_stop.store(false, std::memory_order_release);
+	g_output_opening = true;
 	if (pthread_create(&g_output_thread, nullptr, Output_Thread, nullptr) != 0) {
+		Finish_Output_Setup();
 		Set_Error("audio output thread creation failed");
 		++g_stats.output_start_failures;
 #if defined(__vita__)
@@ -1572,6 +1600,7 @@ void Stop_Output()
 #if !defined(RENEGADE_MILES_MANUAL_MIX)
 	if (g_output_thread_running) {
 		g_output_stop.store(true, std::memory_order_release);
+		Finish_Output_Setup();
 		pthread_join(g_output_thread, nullptr);
 		g_output_thread_running = false;
 	}
@@ -2103,6 +2132,9 @@ void AIL_unlock(void)
 	if (--g_api_depth == 0) {
 		RV_MIX_BOUNDARY(ApiExit);
 		pthread_mutex_unlock(&g_mutex);
+#if !defined(RENEGADE_MILES_MANUAL_MIX)
+		if (!g_suspended_preparations) Finish_Output_Setup();
+#endif
 	}
 	pthread_mutex_unlock(&g_api_mutex);
 }

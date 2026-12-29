@@ -434,7 +434,7 @@ public:
 		// Practice and multiplayer use their own round-ending paths.
 		if (!IS_MISSION) return;
 #endif
-		g_mission_completion_latch.Mission_Complete(success);
+		if (!g_mission_completion_latch.Mission_Complete(success)) return;
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 		if (!success) {
 			RenegadeScopedPopupLayout popup_layout;

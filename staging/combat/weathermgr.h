@@ -170,15 +170,16 @@ class WeatherSystemClass : public RenderObjClass
 		{
 			public:
 
-				ParticleStruct *Prev;					// Previous particle in list.
+				// A rejected flake needs only this link and its position.
 				ParticleStruct *Next;					// Next particle in list.
+				Vector3			 CurrentPosition;		// Current position of particle (in world space).
 				float				 CollisionTime;		// Time when particle hits something (in seconds).
 				float				 LifeTime;				// Lifetime of particle (in seconds).
 				float				 ElapsedTime;			// Time elapsed since birth of particle (in seconds).
 				Vector3			 Velocity;				// Velocity of particle (in metres per second).
 				Vector2			 UnitZVelocity;		// Velocity / Velocity.Z (precomputed for optimization purposes).
 				Vector3			 CollisionPosition;	// Position of collision.
-				Vector3			 CurrentPosition;		// Current position of particle (in world space).
+				ParticleStruct *Prev;					// Previous particle in list.
 				Vector3			 SurfaceNormal;		// Normal of surface particle collides with (if any).
 
 				unsigned char	 Page;					// Texture page for this particle.

@@ -1,5 +1,9 @@
 # Known gaps
 
+## M02 snowfall · December 28, 2026
+
+[Dev493](DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+
 ## Analog movement · December 28, 2026
 
 [Dev491](DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld.

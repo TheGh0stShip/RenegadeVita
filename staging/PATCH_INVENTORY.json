@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "026a0541b2c1919c8d76e600447fa8a05dcfdaa8a4fbd5d0165357ad354a809a",
-  "patch_count": 853,
+  "stage_script_sha256": "1bf1c930b2c1344261c4d0115e256d1356faa7c456809a20b2c465cc5fe009bd",
+  "patch_count": 854,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4268,7 +4268,12 @@
       "path": "port/patches/combat-a53-analog-sliders.patch",
       "stage_directory": "",
       "sha256": "174bfceaec8216dfd94fdbea8665c46f1cff34587a28c48eff62b9392f293597"
+    },
+    {
+      "path": "port/patches/combat-a54-weather-particles.patch",
+      "stage_directory": "",
+      "sha256": "b777b119c1a2fa138316eac5512e315b5b35a0e3cf82a75979e718b959ceca01"
     }
   ],
-  "registry_sha256": "944c4323b6dd46710676b298d5a18243ad93432cf72d3f2dd50703312cb7cd92"
+  "registry_sha256": "459650bb2c7b4ed1445384dac6b6ec3a8dcfaf1bb3027e87c7d71b5bfec4535b"
 }

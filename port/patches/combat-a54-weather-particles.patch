@@ -1,0 +1,36 @@
+--- a/combat/WeatherMgr.h
++++ b/combat/WeatherMgr.h
+@@ -173 +173 @@
+-				ParticleStruct *Prev;					// Previous particle in list.
++				// A rejected flake needs only this link and its position.
+@@ -174,0 +175 @@
++				Vector3			 CurrentPosition;		// Current position of particle (in world space).
+@@ -181 +182 @@
+-				Vector3			 CurrentPosition;		// Current position of particle (in world space).
++				ParticleStruct *Prev;					// Previous particle in list.
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -60,0 +61,2 @@
++#include "colmath.h"
++#include "colmathplane.h"
+@@ -774,0 +777,3 @@
++#if defined(__GNUC__)
++		if (nextparticleptr) __builtin_prefetch(nextparticleptr);
++#endif
+@@ -1073,0 +1079,9 @@
++
++		// The draw needs only rejection. Keep CollisionMath's plane order,
++		// sign and boundary tolerance, including points on a plane.
++		const auto visible = [](const FrustumClass &view, const Vector3 &point) {
++			for (const auto &plane : view.Planes) {
++				if (CollisionMath::Overlap_Test(plane, point) == CollisionMath::OUTSIDE) return false;
++			}
++			return true;
++		};
+@@ -1113,0 +1128,3 @@
++#if defined(__GNUC__)
++					if (particleptr->Next) __builtin_prefetch(particleptr->Next);
++#endif
+@@ -1117 +1134 @@
+-					if (CollisionMath::Overlap_Test (reuse ? *frustum : rinfo.Camera.Get_Frustum(), position) != CollisionMath::OUTSIDE) {
++					if (visible(reuse ? *frustum : rinfo.Camera.Get_Frustum(), position)) {

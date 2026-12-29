@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev493 · Snow at the dam
+
+[Dev493](../DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+
 ## Dev491 · Analog controls on PSTV
 
 [Dev491](../DEV491_ANALOG_CONTROLS.md) moved 5.11 units right and 5.01 units left on the dam. Dev490 stayed still during both holds. This checkpoint test ended through EVA and Quit. The full route into M03 needs another run with the revised controls.

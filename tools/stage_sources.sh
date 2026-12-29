@@ -2973,6 +2973,16 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a53-analog-sliders.patch"
 test "$(sha256sum "$rv_stage/combat/directinput.h" | cut -d' ' -f1)" = "6dcc66389c60abdee048751655777957a59af0563bbaee99fd44c5a201d13769"
 test "$(sha256sum "$rv_stage/combat/input.cpp" | cut -d' ' -f1)" = "3f617102e5e5f48ef6b06b7786d063aa5e7806b989559c76b0ee33a28ab607be"
+# Keep weather list traversal local and reject only outside points.
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "3fd16b500869147635fcf15a9c02349b956aed0c2e95250056b56830f7af0d85"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "7bd634f46c44a8fd72de7c710741fd6c4df5c23448e89c10fd62bb6d69482dc7"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a54-weather-particles.patch"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "b8d016b563cf77b0382671f2abc2f77aef4b4370857462ecc9875c0d6a365a70"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "328a49ed5f2a8b8af55fb7d369f1eb09cbc433033953d167f3f0d73e9248f752"
+# This patch follows the lowercase alias pass. WeatherMgr.cpp includes
+# weathermgr.h, while savegame.cpp includes WeatherMgr.h.
+cp -- "$rv_stage/combat/WeatherMgr.h" "$rv_stage/combat/weathermgr.h"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

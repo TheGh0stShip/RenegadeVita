@@ -22,6 +22,7 @@ briefing. [Dev486](../DEV486_LEVEL_HELP.md) repeated that route to check the HUD
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev493](../DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. | Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld. |
 | [Dev491](../DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. | Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld. |
 | [Dev490](../DEV490_SOUND_LOADING.md) · The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. | Check the end of the fifth spoken line and repeat the walk with the same start cue. |
 | [Dev489](../DEV489_PLAYER_BUILD.md) · PSTV passed the M02 to M03 transition, movement and Quit with development checkpoints off. The repeat began late in M02. | Check the lift route and play through M03 in one session. Repeat on handheld. |

@@ -1,4 +1,334 @@
 {
+  "dev493_weather_particles_20261228": {
+    "source_parent": "68deadbe30659d7029ba47fb7b27b780b5ebf750",
+    "report": "reports/DEV493_WEATHER_PARTICLES.md",
+    "status": "Internal diagnostic comparison. Dev491 remains the player build. Alpha. Dev419 and prerelease dev433 unchanged.",
+    "host": {
+      "focused": 15,
+      "pool_live_checks": 324289,
+      "settled": 78223,
+      "scenes": 360,
+      "particles": 664524,
+      "ordered_vertices": 947823,
+      "ordered_batches": 385,
+      "pure_cases": 1431,
+      "pure_modules": 190,
+      "canonical_cases_per_build": 596,
+      "canonical_skipped_per_build": 1,
+      "canonical_additional_groups": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "reused_integrated_validation": "dev318"
+    },
+    "arm": {
+      "dev492": {
+        "elf": "439da39169aa65daa7666a4264a254761792c49b8bc45ee6d3a5adb588a2371f",
+        "vpk": "1db8e3456f6092209562a48cc70038a1baec963b2c85ad5b611050382f283b3f",
+        "self": "7d787ba6bc0538afb5803cb117d917da0d561688e57d92c2b3e591f104ef827d"
+      },
+      "dev493": {
+        "elf": "6fac021b67da10ecf0103f8b91fc97cedc01f7cc52fc1dd91937e86b5e2ef379",
+        "vpk": "94f898b73fd7d33d875692a9fe7dccb5f4ece436434104bec3f8468dafe41e95",
+        "self": "388549ba89d6bb9ca70634beb00b16c80f56af784df0d46288dc155223aae092"
+      },
+      "particle_bytes": 80,
+      "alignment": 4,
+      "vpk_entries_each": 7,
+      "identity_checks_each": 19,
+      "manifest_checksums_each": 18,
+      "vita3k_install_hash_verified": true,
+      "vita3k_launched": false
+    },
+    "pstv": {
+      "title": "RNEGA3101",
+      "map": "M02.mix",
+      "location": "dam",
+      "mask": "07",
+      "development_checkpoints": true,
+      "video": false,
+      "pilot": false,
+      "neutral_timed_frames_per_run": 480,
+      "intervals_per_run": 479,
+      "position": [
+        "897.555",
+        "905.762",
+        "33.550",
+        "897.555",
+        "905.762",
+        "35.170"
+      ],
+      "look_plan": "8d9f9c9f10b62716a104d528de6d1a94b279b31310a1bbf9eb6ecb90400a96ad",
+      "runs": [
+        {
+          "candidate": "A3.5-dev492",
+          "run": "A",
+          "session": "40f20dea41d000c31048a28b22c5a956ee0505c174d06162d4e2a060e7fa841e",
+          "flight": "683a7573e04fd824792dc3b3acb5094d0eabf088a349e50ae56c5b68d4756484",
+          "receipt": "cee9bf6e3608c1af80527b0356ffef96cd6daa6aa0d770ac22a401832a1daa02",
+          "work_ms": {
+            "mean": 41.60541,
+            "median": 41.5345,
+            "p95": 45.646,
+            "p99": 49.933,
+            "worst": 53.501,
+            "late": 480
+          },
+          "interval_ms": {
+            "mean": 42.03365,
+            "median": 41.972,
+            "p95": 46.587,
+            "p99": 51.108,
+            "worst": 68.043,
+            "late": 479
+          },
+          "fps": 23.79,
+          "means_ms": {
+            "Weather": 3.65225,
+            "Weather_Rays": 1.8645,
+            "Weather_Drops": 1.7385,
+            "Weather_Render": 3.64125,
+            "Timestep": 3.14325,
+            "Pre_Render_Processing": 3.7395,
+            "weather_total": 7.2935,
+            "gpu_busy": 9.95633,
+            "clock": 1.01525,
+            "frame_us": 41.60542,
+            "render_us": 27.09332,
+            "simulation_us": 14.50886,
+            "sync_us": 0.00323
+          },
+          "heap_max": 131632944,
+          "vitagl_min_free": 147594096,
+          "pool_windows": {
+            "candidate": "dev492-snow",
+            "ends": [
+              137,
+              257,
+              377
+            ],
+            "immediate": 157732,
+            "circular": 4445568,
+            "neutrals": 3
+          },
+          "manual_frames": [
+            689,
+            905
+          ],
+          "errors": {
+            "backend_errors": 0,
+            "render_incomplete": 0,
+            "output_write_failures": 0,
+            "stream_open_failures": 0,
+            "texture_missing": 0
+          },
+          "restored": true
+        },
+        {
+          "candidate": "A3.5-dev492",
+          "run": "B",
+          "session": "688fa719fa07a8dca66e008f801f47dca28b2cc43b3e92c10ce25fc18a67b7f3",
+          "flight": "d7aaa3ec2271df9ca64f730c116b5cbc3c066ba33e3cfc2ed030ac8ea09d02a9",
+          "receipt": "44fc57c28f1037feb298ea1fe5b6300ee8e23ed1a50a92799114e999e1234657",
+          "work_ms": {
+            "mean": 42.01389,
+            "median": 41.9595,
+            "p95": 45.806,
+            "p99": 48.49,
+            "worst": 58.078,
+            "late": 480
+          },
+          "interval_ms": {
+            "mean": 42.43764,
+            "median": 42.38,
+            "p95": 46.616,
+            "p99": 49.835,
+            "worst": 68.256,
+            "late": 479
+          },
+          "fps": 23.564,
+          "means_ms": {
+            "Weather": 3.6545,
+            "Weather_Rays": 1.85725,
+            "Weather_Drops": 1.7465,
+            "Weather_Render": 3.5955,
+            "Timestep": 3.221,
+            "Pre_Render_Processing": 3.78975,
+            "weather_total": 7.25,
+            "gpu_busy": 9.96167,
+            "clock": 0.8825,
+            "frame_us": 42.01389,
+            "render_us": 27.25092,
+            "simulation_us": 14.75972,
+            "sync_us": 0.00324
+          },
+          "heap_max": 131686184,
+          "vitagl_min_free": 147594096,
+          "pool_windows": {
+            "candidate": "dev492-snow-repeat",
+            "ends": [
+              185,
+              305,
+              425
+            ],
+            "immediate": 156004,
+            "circular": 4445974,
+            "neutrals": 3
+          },
+          "manual_frames": [
+            685,
+            882
+          ],
+          "errors": {
+            "backend_errors": 0,
+            "render_incomplete": 0,
+            "output_write_failures": 0,
+            "stream_open_failures": 0,
+            "texture_missing": 0
+          },
+          "restored": true
+        },
+        {
+          "candidate": "A3.5-dev493",
+          "run": "A",
+          "session": "03936f9c11ebdecde5a7257b6d8d03975336afeded981f831838c32648429bbc",
+          "flight": "a9a23b51b0eaace78ceb40f36594acb319ab99921e7ab80cf79a26a6086d88c8",
+          "receipt": "f78fd4ab38ee2abc45d18618de5461f0b7ded178a999fc05b64603ca2e31f4ec",
+          "work_ms": {
+            "mean": 40.86922,
+            "median": 40.6645,
+            "p95": 44.809,
+            "p99": 48.416,
+            "worst": 51.705,
+            "late": 480
+          },
+          "interval_ms": {
+            "mean": 41.30594,
+            "median": 41.092,
+            "p95": 45.643,
+            "p99": 49.211,
+            "worst": 67.966,
+            "late": 479
+          },
+          "fps": 24.21,
+          "means_ms": {
+            "Weather": 3.3895,
+            "Weather_Rays": 1.84775,
+            "Weather_Drops": 1.49475,
+            "Weather_Render": 2.66225,
+            "Timestep": 3.2365,
+            "Pre_Render_Processing": 3.78325,
+            "weather_total": 6.05175,
+            "gpu_busy": 10.046,
+            "clock": 0.95975,
+            "frame_us": 40.86922,
+            "render_us": 26.31978,
+            "simulation_us": 14.54647,
+            "sync_us": 0.00296
+          },
+          "heap_max": 131681712,
+          "vitagl_min_free": 147594096,
+          "pool_windows": {
+            "candidate": "dev493-snow",
+            "ends": [
+              198,
+              318,
+              438
+            ],
+            "immediate": 159568,
+            "circular": 4445962,
+            "neutrals": 3
+          },
+          "manual_frames": [
+            668,
+            864
+          ],
+          "errors": {
+            "backend_errors": 0,
+            "render_incomplete": 0,
+            "output_write_failures": 0,
+            "stream_open_failures": 0,
+            "texture_missing": 0
+          },
+          "restored": true
+        },
+        {
+          "candidate": "A3.5-dev493",
+          "run": "B",
+          "session": "b967172af7823b07fa7d650d7742f9637b16a1b0bef46fd6a6baeb82b5477306",
+          "flight": "58e2d051ff2d6f38c0d00299c507879b5fcc229b5530be47af30d79b68c415b2",
+          "receipt": "8accfa375e74d60464054aa7ea3520c72f413191ceaec0b48fcd956bed709c23",
+          "work_ms": {
+            "mean": 40.55887,
+            "median": 40.2205,
+            "p95": 44.553,
+            "p99": 48.532,
+            "worst": 53.496,
+            "late": 480
+          },
+          "interval_ms": {
+            "mean": 40.98683,
+            "median": 40.598,
+            "p95": 45.784,
+            "p99": 49.975,
+            "worst": 64.771,
+            "late": 479
+          },
+          "fps": 24.398,
+          "means_ms": {
+            "Weather": 3.35525,
+            "Weather_Rays": 1.82725,
+            "Weather_Drops": 1.48275,
+            "Weather_Render": 2.60425,
+            "Timestep": 3.2115,
+            "Pre_Render_Processing": 3.728,
+            "weather_total": 5.9595,
+            "gpu_busy": 10.01533,
+            "clock": 0.861,
+            "frame_us": 40.55887,
+            "render_us": 26.06805,
+            "simulation_us": 14.48776,
+            "sync_us": 0.00307
+          },
+          "heap_max": 131761504,
+          "vitagl_min_free": 147594096,
+          "pool_windows": {
+            "candidate": "dev493-snow-repeat",
+            "ends": [
+              173,
+              293,
+              413
+            ],
+            "immediate": 155428,
+            "circular": 4445544,
+            "neutrals": 3
+          },
+          "manual_frames": [
+            676,
+            861
+          ],
+          "errors": {
+            "backend_errors": 0,
+            "render_incomplete": 0,
+            "output_write_failures": 0,
+            "stream_open_failures": 0,
+            "texture_missing": 0
+          },
+          "restored": true
+        }
+      ],
+      "frames_above_30fps_budget": 1920,
+      "decision": "Keep the particle layout and early exit for points outside the view in development. The evidence covers one stationary scene."
+    },
+    "pending": [
+      "sustained 30 FPS",
+      "moving camera and mission transitions",
+      "handheld performance",
+      "campaign beta"
+    ]
+  },
   "dev491_analog_controls_20261228": {
     "source_parent": "c5adce3121053a011729089db35b3ee44bdef2de",
     "report": "reports/DEV491_ANALOG_CONTROLS.md",

@@ -16,10 +16,44 @@ def draw_loop(text):
     return text[start:text.index("\n}", start) + 2]
 
 
+def particle_list(name, source):
+    """Compile the engine's pool nodes, list operations and per-frame particle loop."""
+    header = source.with_suffix(".h").read_text("latin1")
+    text = source.read_text("latin1")
+
+    def body(signature):
+        start = text.index("\n{", text.index(signature))
+        return text[start:text.index("\n}", start) + 2]
+
+    nodes = header.index("struct RayStruct : public AutoPoolClass")
+    particle = header.index("struct ParticleStruct : public AutoPoolClass", nodes)
+    end_nodes = header.index("};", particle) + 2
+    can_spawn = header.index("Can_Spawn (const RayStruct", end_nodes)
+    update = text.index("particleptr = ParticleHead;", text.index("bool WeatherSystemClass::Update ("))
+    end = text.index("\n\t}", text.index("while (particleptr != NULL)", update)) + 3
+    return f"""
+struct {name} : ListInputs {{
+    {header[nodes:end_nodes]}
+    bool {header[can_spawn:header.index(chr(10), can_spawn)]}
+    ParticleStruct *ParticleHead = nullptr;
+    RayStruct *RaySpawnPtr = nullptr, *RayHead = nullptr;
+    bool Spawn(RayStruct *suppliedrayptr = nullptr) {body('bool WeatherSystemClass::Spawn (')}
+    void Kill(ParticleStruct *particleptr) {body('void WeatherSystemClass::Kill (')}
+    void Step(float time) {{
+        ParticleStruct *particleptr;
+        {text[update:end]}
+    }}
+}};
+DEFINE_AUTO_POOL({name}::ParticleStruct, ListInputs::GROWTH_STEP);
+"""
+
+
 class WeatherDrawTests(unittest.TestCase):
     def test_vertex_stream(self):
         upstream = ROOT / "upstream/CnC_Renegade/Code/Combat/WeatherMgr.cpp"
         staged = STAGE / "combat/WeatherMgr.cpp"
+        alias = staged.with_name("weathermgr.h")
+        self.assertEqual(alias.read_bytes(), staged.with_suffix(".h").read_bytes())
         vertex = (STAGE / "ww3d2/dx8fvf.h").read_text("latin1")
         start = vertex.index("struct VertexFormatXYZNDUV2\n{")
         with tempfile.TemporaryDirectory(prefix="weather-render-") as tmp:
@@ -28,6 +62,8 @@ class WeatherDrawTests(unittest.TestCase):
             for name, source in (("original", upstream), ("staged", staged)):
                 text = source.read_text("latin1")
                 (work / f"weather_{name}.inc").write_text(draw_loop(text), "latin1")
+            (work / "weather_lists.inc").write_text(
+                particle_list("OriginalList", upstream) + particle_list("StagedList", staged), "latin1")
             binary = work / "draw"
             compile_into(work, binary, "-DRENEGADE_VITA_KERNELS_HOST_MODEL=1",
                          "-fno-fast-math", "-ffp-contract=off", "-fsanitize=address,undefined",

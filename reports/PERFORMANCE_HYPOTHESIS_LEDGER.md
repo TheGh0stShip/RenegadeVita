@@ -1,5 +1,25 @@
 # Performance hypothesis ledger
 
+## M02 particle traversal · December 28, 2026
+
+The [unrecorded dev483 run](DEV483_PSTV_VIDEO.md) spent 4.52 ms
+updating weather and 3.77 ms drawing it per frame across five
+120-frame windows. Updates include 2.35 ms for the particle list.
+The ARM draw reads a link and a position 48 bytes apart, then
+computes three possible outcomes of each point test. Only outside
+points are rejected. The [camera reuse trial](DEV474_WEATHER_RENDER.md)
+did not remove those classifications.
+
+Test whether grouping frequently used fields and asking only for
+outside points reduces CPU time. Compare the first 480 frames at
+the same M02 dam save with unchanged input, camera and kernel mask.
+Check the original update order, plane boundaries and ordered vertex
+stream before timing. Changes to pooled allocation, list lifetime,
+rounding at the view edge or submitted flake order would invalidate
+the comparison. Record captures after the timing interval.
+
+[Dev493](DEV493_WEATHER_PARTICLES.md) · reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS. Keep the particle layout and early exit for points outside the view in development. The evidence covers one stationary scene. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+
 ## Sound loading · December 28, 2026
 
 [Dev490](DEV490_SOUND_LOADING.md) keeps startup sounds first and admits prior requests in first-use order. With history and a 5 MiB cap, six host cycles made 39 file requests after cache checks, down from 70. M03 reached frame 600 with 18 late read-ahead requests, down from 26. Walking P95 rose from 35.067 to 37.030 ms. Retain the ordering fix in alpha and repeat the timing test before making any speed claim.

@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev493](reports/DEV493_WEATHER_PARTICLES.md) reduces snow update and draw time at the M02 dam. In four PSTV runs, the fixed view improved from 23.68 to 24.30 FPS. The public builds are unchanged.
+
 - [Dev491](reports/DEV491_ANALOG_CONTROLS.md) removes a second dead zone that swallowed small sideways movements. Short right-stick nudges now turn the player. The PSTV comparison used the same M02 checkpoint and six identical input sequences.
 
 - [Dev490](reports/DEV490_SOUND_LOADING.md) keeps startup sounds first and prepares other sounds in the order players encountered them. During the M03 opening on PSTV, 99 files were ready at entry, up from 79. Check the end of the fifth spoken line and repeat the walk with the same start cue.

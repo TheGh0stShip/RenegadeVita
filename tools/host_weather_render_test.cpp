@@ -7,9 +7,14 @@
 #include <random>
 #include <type_traits>
 #include <vector>
+#include <climits>
+#include <cstddef>
+#include "vector2.h"
 #include "vector3.h"
+#include "mempool.h"
 #include "frustum.h"
 #include "colmath.h"
+#include "colmathplane.h"
 #include "renegade_vita_kernels.h"
 #include "weather_vertex.inc"
 
@@ -19,12 +24,83 @@
 enum { RENDER_MODE_AXIS_ALIGNED, RENDER_MODE_CAMERA_ALIGNED, RENDER_MODE_SURFACE_ALIGNED,
        VERTICES_PER_TRIANGLE = 3, MAX_IB_PARTICLE_COUNT = 2048, BUFFER_TYPE_DYNAMIC_DX8, dynamic_fvf_type };
 unsigned g_renegade_vita_kernels;
-struct ParticleStruct {
-	Vector3 CurrentPosition, Velocity, SurfaceNormal;
-	float ElapsedTime, CollisionTime, LifeTime;
-	unsigned Page, RenderMode;
-	ParticleStruct *Next;
+
+// Use the production pool and both engine layouts, including during list churn.
+struct ListInputs {
+	enum { GROWTH_STEP = 256 };
+	unsigned ParticleCount = 0, _GlobalParticleCount = 0, PageCount = 4;
+	unsigned RenderMode = RENDER_MODE_CAMERA_ALIGNED;
+	bool StaticPageExists = true;
+	Vector3 EmitterPosition = Vector3(0.f, 0.f, 8.f);
+	struct { Vector2 Min, Max; } emitterbounds;
+	float Age = 2.f, MinStaticTime = .05f, MaxStaticTime = .6f;
+	std::mt19937 random{123456};
+	unsigned _RandomNumber(unsigned lo, unsigned hi) { return lo + random() % (hi - lo + 1); }
 };
+#include "weather_lists.inc"
+using ParticleStruct = StagedList::ParticleStruct;
+static_assert(sizeof(ParticleStruct) == sizeof(OriginalList::ParticleStruct));
+static_assert(alignof(ParticleStruct) == alignof(OriginalList::ParticleStruct));
+static_assert(offsetof(ParticleStruct, Next) == 0);
+static_assert(offsetof(ParticleStruct, CurrentPosition) == sizeof(ParticleStruct *));
+
+template<class List>
+static void Advance(List &list, unsigned frame) {
+	typename List::RayStruct ray{};
+	ray.ParticleVelocity.Set(.4f, -.7f, -4.f);
+	ray.ValidSurfaceNormal = true;
+	ray.SurfaceNormal.Set(0.f, 0.f, 1.f);
+	list.StaticPageExists = frame % 2;
+	list.RenderMode = frame % 2 ? RENDER_MODE_AXIS_ALIGNED : RENDER_MODE_CAMERA_ALIGNED;
+	list.RayHead = list.RaySpawnPtr = &ray;
+	for (unsigned i = 0; i < (frame ? 53U : 4100U); ++i) {
+		ray.StartPosition.Set(float(i % 29) - 14.f, float(i % 23) - 11.f);
+		ray.EndPosition.Set(ray.StartPosition.X, ray.StartPosition.Y, float(i % 8));
+		WWASSERT(list.Spawn(i % 2 ? &ray : nullptr));
+	}
+	list.RaySpawnPtr = list.RayHead = nullptr;
+	const float x = float(int(frame % 17) - 8) * .25f;
+	list.emitterbounds.Min.Set(-13.f + x, -11.f);
+	list.emitterbounds.Max.Set(13.f + x, 11.f);
+	list.Step(frame % 3 == 0 ? .017f : .043f);
+}
+
+static void CheckPool() {
+	OriginalList old;
+	StagedList current;
+	unsigned checked = 0, settled = 0;
+	for (unsigned frame = 0; frame < 180; ++frame) {
+		Advance(old, frame);
+		Advance(current, frame);
+		WWASSERT(old.random == current.random && old.ParticleCount == current.ParticleCount);
+		auto *a = old.ParticleHead;
+		auto *b = current.ParticleHead;
+		unsigned live = 0;
+		while (a && b) {
+			if (live) {
+				WWASSERT(a->Prev && b->Prev && a->Prev->Next == a && b->Prev->Next == b);
+			} else {
+				WWASSERT(!a->Prev && !b->Prev);
+			}
+			WWASSERT(a->ElapsedTime == b->ElapsedTime && a->LifeTime == b->LifeTime);
+			WWASSERT(a->CollisionTime == b->CollisionTime && a->CollisionPosition == b->CollisionPosition);
+			WWASSERT(a->CurrentPosition == b->CurrentPosition && a->Velocity == b->Velocity);
+			WWASSERT(a->UnitZVelocity == b->UnitZVelocity && a->SurfaceNormal == b->SurfaceNormal);
+			WWASSERT(a->RenderMode == b->RenderMode && a->Page == b->Page);
+			settled += b->RenderMode == RENDER_MODE_SURFACE_ALIGNED;
+			a = a->Next;
+			b = b->Next;
+			++live;
+		}
+		WWASSERT(!a && !b && live == current.ParticleCount);
+		WWASSERT(live == current._GlobalParticleCount && live == old._GlobalParticleCount);
+		checked += live;
+	}
+	while (old.ParticleHead) old.Kill(old.ParticleHead);
+	while (current.ParticleHead) current.Kill(current.ParticleHead);
+	WWASSERT(!current.ParticleCount && !old.ParticleCount && checked && settled);
+	printf("Pool live checks=%u settled=%u\n", checked, settled);
+}
 struct UV { float U, V; } TextureArray[12];
 struct Basis {
 	Vector3 x, y, z;
@@ -133,6 +209,7 @@ static void Compare(const Result &a, const Result &b) {
 }
 
 int main() {
+	CheckPool();
 	RenderInfoClass r;
 	for (unsigned i = 0; i < 6; ++i) {
 		auto &plane = r.Camera.volume.Planes[i];
@@ -141,6 +218,32 @@ int main() {
 		plane.D = 19.f;
 	}
 	for (unsigned i = 0; i < 12; ++i) TextureArray[i] = {(i % 3) * .5f, i * .07f};
+	// The original plane test accepts a point exactly at its positive
+	// tolerance. Exercise both adjacent floats on every face, including
+	// oblique normals, before comparing the larger randomized draws.
+	for (auto &plane : r.Camera.volume.Planes) {
+		const auto saved = plane;
+		plane.D = 0.f;
+		for (const auto &normal : {saved.N, Vector3(.6f, -.8f, 0.f)}) {
+			plane.N = normal;
+			std::vector<ParticleStruct> edge(9);
+			const float epsilon = .000001f;
+			unsigned i = 0;
+			for (float d : {-epsilon, 0.f, epsilon}) {
+				for (float delta : {nextafterf(d, -INFINITY), d, nextafterf(d, INFINITY)}) {
+					auto &p = edge[i++];
+					p.CurrentPosition = normal * delta;
+					p.RenderMode = RENDER_MODE_CAMERA_ALIGNED;
+					p.Page = i % 4;
+					p.Next = i < edge.size() ? &edge[i] : nullptr;
+				}
+			}
+			const auto reference = Draw(r, edge, true, 0, false);
+			if (normal == saved.N) WWASSERT(reference.vertices.size() == 8 * 3);
+			for (unsigned mask : {0x07U, 0x27U}) Compare(reference, Draw(r, edge, false, mask, false));
+		}
+		plane = saved;
+	}
 	std::mt19937 rng(4472);
 	std::uniform_real_distribution<float> random(-1.f, 1.f);
 	unsigned trials = 0, total = 0, vertices = 0, batches = 0, frusta = 0, transforms = 0, cached = 0;

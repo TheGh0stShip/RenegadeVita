@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## M02 snowfall · December 28, 2026
+
+[████] 4/4 [weather checks](DEV493_WEATHER_PARTICLES.md) complete.
+The original and revised loops agreed on 324,289 particle samples
+and 947,823 ordered vertices. Both builds passed the package and
+Vita3K install checks. In four PSTV launches, weather work fell
+from 7.27 to 6.01 ms per frame. Total frame work fell from
+41.81 to 40.71 ms. All 1,920 samples exceeded 33.33 ms. Snow
+remained visible in both views. The PSTV is restored. Dev491 remains
+the internal player build. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+
 ## Analog movement · December 28, 2026
 
 [████] 4/4 [dev491 checks](DEV491_ANALOG_CONTROLS.md) complete.

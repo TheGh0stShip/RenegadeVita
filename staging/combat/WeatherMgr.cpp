@@ -58,6 +58,8 @@
 #include "wwmemlog.h"
 #include "wwprofile.h"
 #include "renegade_vita_kernels.h"
+#include "colmath.h"
+#include "colmathplane.h"
 #include <type_traits>
 
 
@@ -772,6 +774,9 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 		bool	  outside;
 
 		ParticleStruct *nextparticleptr = particleptr->Next;
+#if defined(__GNUC__)
+		if (nextparticleptr) __builtin_prefetch(nextparticleptr);
+#endif
 
 		// Advance time.
 		particleptr->ElapsedTime += time;
@@ -1072,6 +1077,15 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 		DX8Wrapper::Set_DX8_Render_State (D3DRS_ZBIAS, 12);
 		#endif
 
+		// The draw needs only rejection. Keep CollisionMath's plane order,
+		// sign and boundary tolerance, including points on a plane.
+		const auto visible = [](const FrustumClass &view, const Vector3 &point) {
+			for (const auto &plane : view.Planes) {
+				if (CollisionMath::Overlap_Test(plane, point) == CollisionMath::OUTSIDE) return false;
+			}
+			return true;
+		};
+
 		const auto &camera_transform = rinfo.Camera.Get_Transform();
 		camerafocus = camera_transform.Get_Z_Vector();
 		particleptr = ParticleHead;
@@ -1111,10 +1125,13 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 					Vector3	position;
 
 					WWASSERT (particleptr != NULL);
+#if defined(__GNUC__)
+					if (particleptr->Next) __builtin_prefetch(particleptr->Next);
+#endif
 					position = particleptr->CurrentPosition;
 
 					// Optimization: only submit this particle for rendering if it is in the view frustum.
-					if (CollisionMath::Overlap_Test (reuse ? *frustum : rinfo.Camera.Get_Frustum(), position) != CollisionMath::OUTSIDE) {
+					if (visible(reuse ? *frustum : rinfo.Camera.Get_Frustum(), position)) {
 
 						unsigned base;
 						float		alphaheight, alpha;

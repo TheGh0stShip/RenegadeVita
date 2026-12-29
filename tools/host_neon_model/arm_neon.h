@@ -70,6 +70,13 @@ inline uint32x4_t vreinterpretq_u32_f32(float32x4_t a) { return Neon_Model_Bits<
 inline float32x4_t vreinterpretq_f32_u32(uint32x4_t a) { return Neon_Model_Bits<float32x4_t>(a); }
 inline uint32x2_t vreinterpret_u32_f32(float32x2_t a) { return Neon_Model_Bits<uint32x2_t>(a); }
 inline float32x2_t vreinterpret_f32_u32(uint32x2_t a) { return Neon_Model_Bits<float32x2_t>(a); }
+typedef NeonModel<int32_t, 4> int32x4_t;
+inline uint32x4_t vsubq_u32(uint32x4_t a, uint32x4_t b) { NEON_MODEL_EACH(uint32x4_t, 4, a.v[i] - b.v[i]); }
+inline int32x4_t vreinterpretq_s32_u32(uint32x4_t a) { return Neon_Model_Bits<int32x4_t>(a); }
+inline uint32x4_t vreinterpretq_u32_s32(int32x4_t a) { return Neon_Model_Bits<uint32x4_t>(a); }
+inline int32x4_t vmaxq_s32(int32x4_t a, int32x4_t b) { NEON_MODEL_EACH(int32x4_t, 4, a.v[i] > b.v[i] ? a.v[i] : b.v[i]); }
+inline int32x4_t vshrq_n_s32(int32x4_t a, int n) { NEON_MODEL_EACH(int32x4_t, 4, a.v[i] >> n); }
+
 inline uint32x4_t vandq_u32(uint32x4_t a, uint32x4_t b) { NEON_MODEL_EACH(uint32x4_t, 4, a.v[i] & b.v[i]); }
 inline uint32x4_t vorrq_u32(uint32x4_t a, uint32x4_t b) { NEON_MODEL_EACH(uint32x4_t, 4, a.v[i] | b.v[i]); }
 inline uint32x4_t veorq_u32(uint32x4_t a, uint32x4_t b) { NEON_MODEL_EACH(uint32x4_t, 4, a.v[i] ^ b.v[i]); }

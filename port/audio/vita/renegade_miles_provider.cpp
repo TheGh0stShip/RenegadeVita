@@ -79,7 +79,6 @@ struct RenegadeMilesSample {
 	F32 maximum_distance = 100.0F;
 	F32 minimum_distance = 1.0F;
 	bool spatial = false;
-	bool pan_from_position = false;
 	bool streaming = false;
 	bool playing = false;
 	bool paused = false;
@@ -324,10 +323,16 @@ void Apply_3D_Position_Locked(RenegadeMilesSample *sample, F32 x, F32 y, F32 z)
 	sample->position[0] = x;
 	sample->position[1] = y;
 	sample->position[2] = z;
-	sample->pan_from_position = true;
-	const F32 scale = std::max(1.0F, sample->maximum_distance);
-	const F32 normalized = std::max(-1.0F, std::min(1.0F, x / scale));
-	sample->pan = static_cast<S32>(std::lround((normalized + 1.0F) * 63.5F));
+	// Sound3D already converted listener space to Miles (+X right, +Y up,
+	// +Z forward). SoundPseudo3D's horizontal -sin(azimuth) is therefore
+	// x / sqrt(x*x + z*z). Retain the native mixer's exact centre at 64.
+	// A tilted listener's matrix inverse can leave a tiny horizontal
+	// residual for an overhead source. At WWMath epsilon its yaw is undefined.
+	constexpr F32 epsilon = 0.0001F; // WWMATH_EPSILON in wwmath.h
+	const F32 horizontal2 = x * x + z * z;
+	const F32 side = horizontal2 > epsilon * epsilon && std::isfinite(horizontal2)
+		? x / std::sqrt(horizontal2) : 0.0F;
+	sample->pan = static_cast<S32>(std::lround((std::clamp(side, -1.0F, 1.0F) + 1.0F) * 63.5F));
 }
 
 // Called with g_mutex held before provider state is read or changed. Every
@@ -1058,7 +1063,6 @@ void Reset_Sample(RenegadeMilesSample *sample)
 	sample->maximum_distance = 100.0F;
 	sample->minimum_distance = 1.0F;
 	sample->spatial = false;
-	sample->pan_from_position = false;
 	sample->streaming = false;
 }
 
@@ -2248,7 +2252,6 @@ void AIL_set_sample_pan(HSAMPLE sample, S32 pan)
 {
 	AIL_lock();
 	if (sample != nullptr) {
-		sample->pan_from_position = false;
 		sample->pan = std::max<S32>(0, std::min<S32>(127, pan));
 	}
 	AIL_unlock();
@@ -2500,13 +2503,9 @@ void AIL_set_3D_sample_distances(H3DSAMPLE sample, F32 maximum, F32 minimum)
 {
 	AIL_lock();
 	if (sample != nullptr) {
-		const F32 previous = sample->maximum_distance;
 		sample->maximum_distance = std::max(0.0F, maximum);
 		sample->minimum_distance = std::max(0.0F,
 			std::min(minimum, sample->maximum_distance));
-		if (sample->pan_from_position && previous != sample->maximum_distance)
-			Apply_3D_Position_Locked(sample, sample->position[0],
-				sample->position[1], sample->position[2]);
 	}
 	AIL_unlock();
 }

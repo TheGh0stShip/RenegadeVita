@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev508](DEV508_PLAYER.md) still recorded 2 silent blocks on PSTV. M06 had one before EVA opened. A recurring delay after frame 16 falls outside the game timer. All nine unassisted host routes ended at zero health. Audio listening, visible parity, longer campaigns, suspend and soak remain open.
+
 [Dev507](DEV507_HARDWARE.md) reached M11 from M03 on two assisted host repeats. One completed the campaign. Earlier attempts stopped at M07. Initial M05 discovery timing varied even on the same executable. PSTV still has an M03 hitch and an M04 opening over 87 ms. Player audio and unassisted progress remain open.
 
 [Dev506 console checks](DEV506_HARDWARE.md) confirmed slower M04 rain queries on both attempts. The M11 opening averaged 28.98 FPS. Every frame-zero audio snapshot needed the longer diagnostic retry. A separate host replay exposed a stale Protect objective during M11 defeat. Ordinary escort progress in M06, M09 and M11 remains open.

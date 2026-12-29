@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev507",
+  "milestone": "A3.5-dev508",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 903,
-  "mechanically_patched_upstream_files": 1138,
+  "patch_count": 904,
+  "mechanically_patched_upstream_files": 1141,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1856,6 +1856,9 @@
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/sound2dhandle.cpp",
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/soundstreamhandle.cpp",
+    "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/AudibleSound.cpp",
+    "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/AudibleSound.h",
+    "patch-target/wwaudio-beta-listener-gain.patch/wwaudio/Sound3D.cpp",
     "patch-target/wwaudio-beta-sample-lock.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/AudibleSound.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.cpp",
@@ -11022,6 +11025,17 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwaudio/WWAudio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-beta-listener-gain.patch",
+      "stage_directory": "",
+      "sha256": "b47c48717a6d128b0c59c05312d369697959b008afdeb59d6cce729292adb1cb",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/AudibleSound.h",
+        "wwaudio/AudibleSound.cpp",
+        "wwaudio/Sound3D.cpp"
       ]
     }
   ],

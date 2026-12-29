@@ -245,40 +245,27 @@ Sound3DClass::On_Frame_Update (unsigned int milliseconds)
 //	Update_Edge_Volume
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////
+// Use the same distance as scene admission. Quick_Length can exceed
+// the radius for an audible source, leaving the previous gain in place.
+static float Edge_Volume (const Matrix3D &listener, const Matrix3D &source,
+	float radius, float target)
+{
+	if (radius <= 0.0F) return target;
+	const Vector3 delta = listener.Get_Translation () - source.Get_Translation ();
+	const float distance2 = delta.Length2 ();
+	const float start = radius * 0.85F;
+	if (distance2 <= start * start) return target;
+	if (distance2 >= radius * radius) return 0.0F;
+	const float fraction = (WWMath::Sqrt (distance2) - start) / (radius - start);
+	return target * WWMath::Clamp (1.0F - fraction, 0.0F, 1.0F);
+}
+
 void
 Sound3DClass::Update_Edge_Volume (void)
 {
-	if (m_DropOffRadius == 0.0F || As_SoundPseudo3DClass () != NULL) {
-		return ;
-	}
-
-	//
-	// Find the difference in the sound position and its listener's position
-	//
-	Vector3 sound_pos	= m_ListenerTransform.Get_Translation () - m_Transform.Get_Translation ();
-	float distance		= sound_pos.Quick_Length ();
-
-	const float FALLOFF_RANGE = 0.85F;
-
-	//
-	//	Are we close to the edge of the dropoff radius?
-	//
-	float falloff_start = (m_DropOffRadius * FALLOFF_RANGE);
-	if (distance >= falloff_start && distance <= m_DropOffRadius) {
-
-		//
-		//	Normalize our distance from the edge
-		//
-		float percent	= (distance - falloff_start) / (m_DropOffRadius - falloff_start);
-		percent			= WWMath::Clamp (1.0F - percent, 0.0F, 1.0F);
-
-		//
-		//	Update the sound volume
-		//
-		Internal_Set_Volume (m_RealVolume * percent);
-	}
-
-	return ;
+	if (As_SoundPseudo3DClass () != NULL || m_FadeType != FADE_NONE) return;
+	const float volume = Edge_Volume (m_ListenerTransform, m_Transform, m_DropOffRadius, m_RealVolume);
+	if (volume != m_Volume) Internal_Set_Volume (volume);
 }
 
 
@@ -538,6 +525,10 @@ Sound3DClass::Initialize_Miles_Handle (void)
 		//
 		// Pass our cached settings onto miles
 		//
+		// Recompute before Start_Sample can publish a new or reacquired voice.
+		if (m_FadeType == FADE_NONE && As_SoundPseudo3DClass () == NULL) {
+			m_Volume = Edge_Volume (m_ListenerTransform, m_Transform, m_DropOffRadius, m_RealVolume);
+		}
 		float real_volume = Determine_Real_Volume ();
 		m_SoundHandle->Set_Sample_Volume (int(real_volume * 127.0F));
 		m_SoundHandle->Set_Sample_Pan (int(m_Pan * 127.0F));

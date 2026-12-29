@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev508](DEV508_PLAYER.md) verified spatial gain, nine host reloads and the player menu path on PSTV. Next, measure the work after frame 16 in M03, M04, M09 and M11. Check low-queue mixer contention during movement and test longer ordinary campaign routes.
+
 [Dev507](DEV507_HARDWARE.md) passed eight consecutive inventory handoffs and the M11 terminal reset in an assisted host repeat. Next, cover ordinary mission routes and the release audio configuration. M03 still hitches on frame 12. Keep separate physical checks for M04 entry, the longer M11 route, lifecycle and sustained pacing.
 
 [Dev506 checks](DEV506_HARDWARE.md) include the M11 score and ending on PSTV. Restore dev505 weather traversal, fix the M11 delayed defeat display and verify driver initialization at player retry limits. Full campaign routes and sustained performance remain open.

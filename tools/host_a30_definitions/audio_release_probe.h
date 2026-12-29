@@ -12,6 +12,7 @@
 #include "sound3dhandle.h"
 #include "Listener.h"
 #include "nullrobj.h"
+#include "ww3d.h"
 #include "ccamera.h"
 #include "chunkio.h"
 #include "ramfile.h"
@@ -305,6 +306,109 @@ inline int Run_Continuous_Removal() {
 	ending->Release_Ref();
 	std::printf("audio_continuous_removal=%s\n", passed ? "passed" : "failed");
 	return passed ? 0 : 1;
+}
+
+// Exercise scene ownership, listener space, WWAudio's volume ramp and the
+// native mixer together. Loop_Wave contains a constant mono sample of 4096.
+inline int Run_Spatial_Mix() {
+	auto wave = Loop_Wave();
+	WWAudioClass audio(false);
+	audio.Initialize();
+	auto *scene = audio.Get_Sound_Scene();
+	if (!scene) return 2;
+	audio.Set_Sound_Effects_Volume(1.0f);
+	scene->Set_Listener_Transform(Matrix3D(1));
+	auto *sound = audio.Create_3D_Sound("spatial.wav", wave.data(), wave.size(), CLASSID_3D);
+	if (!sound || sound->Get_Class_ID() != CLASSID_3D) return 3;
+	sound->Set_Type(AudibleSoundClass::TYPE_SOUND_EFFECT);
+	sound->Set_Loop_Count(0);
+	sound->Set_Volume(0.8f);
+	sound->Set_DropOff_Radius(20.0f);
+	sound->Set_Max_Vol_Radius(2.0f);
+	unsigned failures = 0, checks = 0;
+	auto check = [&](const char *step, int left, int right, bool update = true) {
+		if (update) audio.On_Frame_Update(16);
+		int16_t out[2] = {};
+		bool ok = Renegade_Miles_Mix_For_Test(out, 1) && out[0] == left && out[1] == right;
+		std::printf("spatial %s pcm=%d/%d expected=%d/%d ok=%d\n",
+			step, out[0], out[1], left, right, ok);
+		++checks;
+		failures += !ok;
+	};
+	const int full = int(4096.0f * (101.0f / 127.0f));
+	const int half = int(4096.0f * (50.0f / 127.0f));
+	const int edge = int(4096.0f * ((50.0f / 127.0f) * (2.0f / 18.5f)));
+	sound->Set_Position(Vector3(18.5f, 0, 0));
+	sound->Add_To_Scene();
+	check("first-block", edge, edge, false);
+	sound->Set_Position(Vector3(1, 0, 0));
+	check("front", full, full);
+	sound->Set_Position(Vector3(0, -1, 0));
+	check("right", 0, full);
+	sound->Set_Position(Vector3(0, 1, 0));
+	check("left", full, 0);
+	Matrix3D turned(1);
+	turned.Rotate_Z(WWMATH_PI);
+	scene->Set_Listener_Transform(turned);
+	check("turn", 0, full);
+	scene->Set_Listener_Transform(Matrix3D(1));
+	sound->Set_Position(Vector3(0, 0, 1));
+	check("above", full, full);
+	sound->Set_Position(Vector3(18.5f, 0, 0));
+	check("edge", edge, edge);
+	// This diagonal is audible by the scene's sphere test but Quick_Length
+	// estimates 20.0625. Its louder channel must match the axial level.
+	sound->Set_Position(Vector3(17, 6, 4));
+	check("diagonal", 178, 116);
+	sound->Set_Position(Vector3(WWMath::Sqrt(341.0f), 0, 0));
+	check("same-distance", 178, 178);
+	sound->Set_Position(Vector3(18.5f, 0, 0));
+	check("edge-repeat", edge, edge);
+	scene->Set_Listener_Position(Vector3(18, 0, 0));
+	check("return", full, full);
+	sound->Set_Volume(0.8f);
+	scene->Set_Listener_Position(Vector3(0, 0, 0));
+	check("edge-again", edge, edge);
+	audio.Set_Sound_Effects_Volume(0.5f);
+	scene->Set_Listener_Position(Vector3(18, 0, 0));
+	check("category", half, half);
+	// Reading a voice must not feed the scaled hardware level back into it.
+	float observed = sound->Get_Volume();
+	failures += observed != 50.0f / 127.0f;
+	audio.Set_Sound_Effects_Volume(1.0f);
+	check("readback-first-block", full, full, false);
+	check("readback", full, full);
+	scene->Set_Listener_Position(Vector3(0, 0, 0));
+	check("before-cull", edge, edge);
+	scene->Set_Listener_Position(Vector3(-10, 0, 0));
+	check("culled", 0, 0);
+	scene->Set_Listener_Position(Vector3(18, 0, 0));
+	// Only update the scene. There is a real interval before the playlist
+	// update during which the mixer can consume the reacquired handle.
+	struct SceneProbe : SoundSceneClass {
+		static void Tick(SoundSceneClass *s) {
+			auto update = &SceneProbe::On_Frame_Update;
+			(s->*update)(16);
+		}
+	};
+	SceneProbe::Tick(scene);
+	check("reacquire-first-block", full, full, false);
+	check("reacquire", full, full);
+	sound->Fade_Out(64);
+	WW3D::Sync(WW3D::Get_Sync_Time() + 16U);
+	const int three_quarters = int(4096.0f * (76.0f / 127.0f));
+	check("fade", three_quarters, three_quarters);
+	audio.Set_Sound_Effects_Volume(0.5f);
+	WW3D::Sync(WW3D::Get_Sync_Time() + 16U);
+	const int quarter = int(4096.0f * (25.0f / 127.0f));
+	check("fade-category", quarter, quarter);
+	WW3D::Sync(WW3D::Get_Sync_Time() + 32U);
+	check("fade-stop", 0, 0);
+	sound->Remove_From_Scene();
+	sound->Release_Ref();
+	audio.On_Frame_Update(16);
+	std::printf("spatial_mix checks=%u failures=%u\n", checks, failures);
+	return failures ? 1 : 0;
 }
 
 inline int Run_Scene_Motion() {

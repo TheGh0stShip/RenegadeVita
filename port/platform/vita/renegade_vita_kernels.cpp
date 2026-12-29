@@ -311,8 +311,30 @@ inline float32x4_t Inverse_Square_Root(float32x4_t value)
 #endif
 }
 
+// Correctly rounded 1.f / sqrtf(x) on a bounded binary32 interval.
+// Let d be the signed distance in bit patterns from 1. For d >= 0
+// sqrt rounds to 1+floor(d/2)*2^-23, reciprocal rounds to
+// 1-2*floor(d/2)*2^-24. For d < 0 sqrt rounds to
+// 1-ceil(-d/2)*2^-24 and the reciprocal to 1+ceil(-d/4)*2^-23.
+// Both roundings are to nearest, as in the original. For all other
+// inputs (including NaNs) retain the exact original four-lane path.
+inline float32x4_t Normal_Scale(float32x4_t squared, unsigned &near_groups)
+{
+	const uint32x4_t one = vdupq_n_u32(0x3f800000U);
+	const uint32x4_t bits = vreinterpretq_u32_f32(squared);
+	const uint32x4_t offset = vsubq_u32(bits, vdupq_n_u32(0x3f800000U - 2048U));
+	const uint32x2_t pair = vorr_u32(vget_low_u32(offset), vget_high_u32(offset));
+	if (vget_lane_u32(vpmax_u32(pair, pair), 0) >= 4096U) return Inverse_Square_Root(squared);
+	++near_groups;
+	const uint32x4_t d = vsubq_u32(bits, one);
+	const int32x4_t even = vreinterpretq_s32_u32(vandq_u32(d, vdupq_n_u32(~1U)));
+	const int32x4_t quarter = vshrq_n_s32(vreinterpretq_s32_u32(d), 2);
+	return vreinterpretq_f32_u32(vsubq_u32(one, vreinterpretq_u32_s32(vmaxq_s32(even, quarter))));
+}
+
+
 inline Colors4 World_Normals(const RenegadeKernelLight &light, bool divide,
-	double reciprocal, const float32x4x3_t &source, unsigned &unit_groups)
+	double reciprocal, const float32x4x3_t &source, unsigned &near_groups)
 {
 	Colors4 n = { source.val[0], source.val[1], source.val[2] };
 	if (!light.identity) {
@@ -335,14 +357,7 @@ inline Colors4 World_Normals(const RenegadeKernelLight &light, bool divide,
 	// Too short, infinite or NaN: the original falls back to +Z.
 	const uint32x4_t usable = vandq_u32(Greater(squared, vdupq_n_f32(0.000001f)),
 		Greater(vdupq_n_f32(__builtin_inff()), squared));
-	// Round-to-nearest sqrtf returns 1 for exactly these two binary32
-	// inputs, 1 and 1 + 2^-23. Require all four lanes. Preserve the
-	// original multiplies and masks even when the scale is one.
-	const uint32x4_t delta = veorq_u32(vreinterpretq_u32_f32(squared), vdupq_n_u32(0x3f800000U));
-	const uint32x2_t pair = vorr_u32(vget_low_u32(delta), vget_high_u32(delta));
-	const bool unit = vget_lane_u32(vpmax_u32(pair, pair), 0) <= 1U;
-	unit_groups += unit;
-	const float32x4_t scale = unit ? vdupq_n_f32(1.0f) : Inverse_Square_Root(squared);
+	const float32x4_t scale = Normal_Scale(squared, near_groups);
 	// A zero for the first two components, 1.0f for the third.
 	n.r = vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vmulq_f32(n.r, scale)), usable));
 	n.g = vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32(vmulq_f32(n.g, scale)), usable));
@@ -361,7 +376,7 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 	const Colors4 constant_diffuse = Splat(light.diffuse);
 	const Colors4 constant_start = Splat(light.lighting ? light.base : light.diffuse);
 	const float32x4_t constant_alpha = Clamp_Unit(vdupq_n_f32(light.alpha));
-	unsigned unit_groups = 0U;
+	unsigned near_groups = 0U;
 	unsigned index = 0U;
 	for (;;) {
 		Colors4 diffuse = constant_diffuse;
@@ -392,7 +407,7 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 				normal.b = vdupq_n_f32(1.0f);
 			} else {
 				__builtin_prefetch(normals + 3U * index + 24U);
-				normal = World_Normals(light, divide, reciprocal, vld3q_f32(normals + 3U * index), unit_groups);
+				normal = World_Normals(light, divide, reciprocal, vld3q_f32(normals + 3U * index), near_groups);
 			}
 			unsigned number = 0U;
 			do {
@@ -422,12 +437,27 @@ inline void Light_Vertices(const RenegadeKernelLight &light, const float *normal
 #if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	if (directional && !flat_normals) {
 		g_renegade_normal_groups.tested += (count + 3U) / 4U;
-		g_renegade_normal_groups.unit += unit_groups;
+		g_renegade_normal_groups.near_unit += near_groups;
 	}
 #endif
 }
 
 } // namespace
+
+bool Renegade_Kernel_Check_Normal_Scale()
+{
+	// Check the console's actual FP mode and generated instructions once at
+	// renderer startup. The caller falls back to scalar lighting on failure.
+	unsigned hits = 0U;
+	for (unsigned first = 0x3f800000U - 2048U; first < 0x3f800000U + 2048U; first += 4U) {
+		const uint32_t values[4] = { first, first + 1U, first + 2U, first + 3U };
+		const float32x4_t input = vreinterpretq_f32_u32(vld1q_u32(values));
+		const float32x4_t scale = Normal_Scale(input, hits);
+		const float32x4_t reference = Inverse_Square_Root(input);
+		if (__builtin_memcmp(&reference, &scale, sizeof(scale)) != 0) return false;
+	}
+	return hits == 1024U;
+}
 
 void Renegade_Kernel_Skin_Colors(const unsigned *argb, float opacity,
 	unsigned count, float *colors)

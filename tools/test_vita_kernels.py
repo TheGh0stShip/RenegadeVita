@@ -54,9 +54,8 @@ WRONG = {
         "vshrq_n_u32(vld1q_u32(argb + index), 16)", "skin colour"),
     "skin tail loses opacity": (
         "out[3] = argb != NULL ?", "out[3] = false ?", "skin colour"),
-    "normal scale skipped two ulps above one": (
-        "vget_lane_u32(vpmax_u32(pair, pair), 0) <= 1U",
-        "vget_lane_u32(vpmax_u32(pair, pair), 0) <= 2U", "light"),
+    "incorrect negative exponent scale": (
+        "vshrq_n_s32(vreinterpretq_s32_u32(d), 2)", "vshrq_n_s32(vreinterpretq_s32_u32(d), 1)", "light"),
     "short normals normalised": (
         "Greater(squared, vdupq_n_f32(0.000001f))", "Greater(squared, vdupq_n_f32(0.0f))", "light"),
     "cross axis with a swapped extent": (
@@ -138,6 +137,54 @@ class VitaKernelTests(unittest.TestCase):
                                "-o", str(executable)], capture_output=True, text=True)
         self.assertEqual(link.returncode, 0, link.stderr[-4000:])
         return subprocess.run([str(executable), str(rounds)], capture_output=True, text=True, timeout=600)
+
+    def test_near_normal_scale(self):
+        # An integer unit here is 2^-24. Prove both strict midpoint
+        # inequalities independently. No ties, doubles or libm involved.
+        def fixed(d):
+            return (1 << 24) + (d if d < 0 else 2*d)
+        for d in range(-2048, 2048):
+            root = d // 2
+            result = -max(d & ~1, d // 4)
+            self.assertTrue((fixed(root-1)+fixed(root))**2 < fixed(d) << 26 <
+                            (fixed(root)+fixed(root+1))**2, d)
+            self.assertTrue((fixed(result-1)+fixed(result))*fixed(root) < 1 << 49 <
+                            (fixed(result)+fixed(result+1))*fixed(root), d)
+
+        # Exercise the actual helper in each lane. One outlier must send
+        # all four values through the existing sqrt/divide.
+        main = r"""
+#include <string.h>
+int main() {
+    if (!Renegade_Kernel_Check_Normal_Scale()) return 3;
+    const uint32_t one = 0x3f800000U;
+    const uint32_t bad[] = {one-2049, one+2048, one-8191, one+2898,
+        0U, 1U, 0x80000000U, 0x7f800000U, 0x7fc12345U, 0x7f7fffffU};
+    for (int d=-2048; d<2048; ++d) for (unsigned lane=0; lane<4; ++lane) {
+        uint32_t x[] = {one-2048, one+2047, one+2, one-1};
+        x[lane] = one+d;
+        auto check = [&](unsigned expected) {
+            unsigned used=0;
+            const auto input=vreinterpretq_f32_u32(vld1q_u32(x));
+            const auto actual=Normal_Scale(input, used);
+            const auto original=Inverse_Square_Root(input);
+            return used==expected && !memcmp(&actual, &original, sizeof(original));
+        };
+        if (!check(1)) return 1;
+        for (uint32_t v : bad) {
+            x[(lane+1)%4]=v;
+            if (!check(0)) return 2;
+        }
+    }
+    return 0;
+}
+"""
+        source = self.directory / "scale.cpp"
+        source.write_text(KERNELS.read_text() + "\n" + main)
+        obj = self.compile(source, "scale")
+        subprocess.run(["c++", str(obj), "-o", str(self.directory / "scale")], check=True)
+        subprocess.run([str(self.directory / "scale")], check=True)
+
 
     def test_kernels_equal_scalar_code(self):
         result = self.run_kernels(KERNELS.read_text(), "kernels", 60000)

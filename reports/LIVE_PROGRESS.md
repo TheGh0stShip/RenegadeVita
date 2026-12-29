@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Player audio and lighting · December 29, 2026
+
+[██████] 6/6 dev508 engineering checks complete. [Dev508](DEV508_PLAYER.md) fixes stereo direction and restores 3D sound levels when the listener returns. The player build completed 6 PSTV sessions and 1,502 frames. The mixer substituted silence for 2 blocks. Nine unassisted automated host runs ended at zero health. The port remains in alpha and public downloads are unchanged. Next, measure the recurring gap between frames 16 and 17 and capture mixer misses under the player retry limits.
+
 ## Weather rollback, driver initialization and mission display · December 29, 2026
 
 [██████] 6/6 dev507 engineering checks complete. [Dev507 console and campaign results](DEV507_HARDWARE.md) cover 1,863 PSTV frames across six sessions. Both M04 repeats improved after the weather rollback. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. An assisted 33 ms host run completed M03–M11 with eight inventory handoffs. The initial run stopped in M07. Normal progression and physical acceptance remain open. Public downloads are unchanged.

@@ -996,12 +996,11 @@ AudibleSoundClass::Get_Volume (void)
 {
 	MMSLockClass lock;
 
-	// Do we have a valid sample handle from miles?
+	// The device level already includes the category gain and quantization.
+	// Reading it must not feed either back into a later volume update.
 	if (m_SoundHandle != NULL) {
-		m_Volume = ((float)m_SoundHandle->Get_Sample_Volume ()) / 127.0F;
+		return ((float)m_SoundHandle->Get_Sample_Volume ()) / 127.0F;
 	}
-
-	// Return the current pan value
 	return m_Volume;
 }
 
@@ -1965,7 +1964,11 @@ AudibleSoundClass::Save (ChunkSaveClass &csave)
 		WRITE_MICRO_CHUNK (csave, VARID_TYPE,						m_Type);
 
 		WRITE_MICRO_CHUNK (csave, VARID_PRIORITY,					m_Priority);
-		WRITE_MICRO_CHUNK (csave, VARID_VOLUME,					m_Volume);
+		// The listener can move before the voice is next heard. Save its
+		// unattenuated target in the existing float, preserving timed fades.
+		const float saved_volume = Get_Class_ID () == CLASSID_3D && m_FadeType == FADE_NONE
+			? m_RealVolume : m_Volume;
+		WRITE_MICRO_CHUNK (csave, VARID_VOLUME, saved_volume);
 		WRITE_MICRO_CHUNK (csave, VARID_PAN,						m_Pan);
 		WRITE_MICRO_CHUNK (csave, VARID_LOOP_COUNT,				m_LoopCount);
 		WRITE_MICRO_CHUNK (csave, VARID_LOOPS_LEFT,				m_LoopsLeft);
@@ -2063,6 +2066,11 @@ AudibleSoundClass::Load (ChunkLoadClass &cload)
 
 		cload.Close_Chunk ();
 	}
+
+	//
+	// The original format has one volume. A restored voice must return
+	// to that level after a fade instead of its constructor default.
+	m_RealVolume = m_Volume;
 
 	//
 	//	Reconstruct the sound buffer we had before we saved

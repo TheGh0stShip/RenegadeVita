@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev508](DEV508_PLAYER.md) passed 22 spatial mixer checks, nine host reloads and 6 PSTV menu and restoration checks. | Investigate the frame 16 delay and 2 silent audio blocks. Normal campaign completion remains open. |
 | [Dev507 console and campaign results](DEV507_HARDWARE.md) include six PSTV sessions and a complete assisted M03–M11 host sequence. | Verify unassisted progress, player audio, long sessions and visible motion. |
 | [Dev507](DEV507_ENGINE.md) passed nine host reloads, the M11 loss display check and three late victories. | Check attachment motion and ordinary escort play. |
 | [Dev506 hardware](DEV506_HARDWARE.md) recorded 2,082 frames across six missions and a separate M11 finale from a late checkpoint. | Restore the previous M04 weather traversal. Check player audio startup and normal escort progress. |

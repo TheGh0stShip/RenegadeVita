@@ -274,11 +274,11 @@ void Check_Effect_Decode()
 	CHECK(mixed_reads - before == 4);
 }
 
-S32 Expected_Pan(F32 x, F32 maximum)
+S32 Expected_Pan(F32 x, F32 z)
 {
-	const F32 scale = std::max(1.0F, maximum);
-	const F32 normalized = std::max(-1.0F, std::min(1.0F, x / scale));
-	return static_cast<S32>(std::lround((normalized + 1.0F) * 63.5F));
+	// WWAudio's azimuth formula, with true-3D nearest-integer rounding.
+	const double angle = std::atan2(-static_cast<double>(x), static_cast<double>(z));
+	return static_cast<S32>(std::lround((1.0 - std::sin(angle)) * 63.5));
 }
 
 void Check_Does_Not_Block_And_Applies_Before_Observation()
@@ -292,7 +292,7 @@ void Check_Does_Not_Block_And_Applies_Before_Observation()
 		CHECK(sample->position_pending && sample->position[0] == 0.0F);
 	}
 	// Any locked access applies it first.
-	CHECK(AIL_sample_pan(sample) == Expected_Pan(30.0F, 100.0F));
+	CHECK(AIL_sample_pan(sample) == Expected_Pan(30.0F, 2.0F));
 	CHECK(!sample->position_pending && sample->position[0] == 30.0F &&
 		sample->position[1] == 1.0F && sample->position[2] == 2.0F);
 	AIL_release_3D_sample_handle(sample);
@@ -310,7 +310,7 @@ void Check_Call_Order_Is_Preserved()
 	AIL_set_3D_sample_distances(sample, 10.0F, 1.0F);
 	CHECK(sample->pan == 127);
 	AIL_set_3D_sample_distances(sample, 100.0F, 1.0F);
-	CHECK(sample->pan == 95);
+	CHECK(sample->pan == 127);
 	// An explicit pan after the position wins.
 	{
 		LockHolder mixer;
@@ -486,7 +486,7 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 		state = state * 6364136223846793005ULL + 1442695040888963407ULL;
 		return static_cast<uint32_t>(state >> 33U);
 	};
-	struct Expected { F32 x = 0.0F, y = 0.0F, z = 0.0F, maximum = 100.0F; S32 pan = 64; bool positioned = false; };
+	struct Expected { F32 x = 0.0F, y = 0.0F, z = 0.0F, maximum = 100.0F; S32 pan = 64; };
 	Expected expected[kVoices];
 	bool first_position = true;
 	uint32_t checks = 0U;
@@ -509,14 +509,11 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 				published_first.set_value();
 				first_position = false;
 			}
-			model.pan = Expected_Pan(model.x, model.maximum);
-			model.positioned = true;
+			model.pan = Expected_Pan(model.x, model.z);
 		} else if (action == 12U) {
 			model.maximum = static_cast<F32>(1U + next() % 150U);
 			AIL_set_3D_sample_distances(sample, model.maximum, 1.0F);
-			if (model.positioned) model.pan = Expected_Pan(model.x, model.maximum);
 		} else if (action == 13U) {
-			model.positioned = false;
 			model.pan = static_cast<S32>(next() % 128U);
 			AIL_set_sample_pan(sample, model.pan);
 		} else {

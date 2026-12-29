@@ -714,8 +714,8 @@ void Report_Window()
 			us[DirectDraw], calls[DirectDraw], us[Indexed], calls[Indexed], us[Sequential], calls[Sequential]);
 #if defined(__vita__) && RENEGADE_VITA_KERNELS
 	if (g_window_normals.tested)
-		A30_Vita_Log("A4 normal groups v1: window=%u groups=%u unit=%u\n",
-			g_total_windows, g_window_normals.tested, g_window_normals.unit);
+		A30_Vita_Log("A4 normal groups v2: window=%u groups=%u near_unit=%u\n",
+			g_total_windows, g_window_normals.tested, g_window_normals.near_unit);
 #endif
 	if (calls[MeshState])
 		A30_Vita_Log("A4 batches v1: window=%u state_us=%llu state_calls=%u mixed_us=%llu mixed_calls=%u "
@@ -1185,7 +1185,7 @@ void Renegade_Frame_Profile_End_Frame(uint32_t frame_us)
 	if (!g_renegade_frame_profile_active) return;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(__vita__) && RENEGADE_VITA_KERNELS
 	g_window_normals.tested += g_renegade_normal_groups.tested;
-	g_window_normals.unit += g_renegade_normal_groups.unit;
+	g_window_normals.near_unit += g_renegade_normal_groups.near_unit;
 #endif
 	Commit_Sound_Loads(frame_us);
 	Commit_W3D_Loads(frame_us);

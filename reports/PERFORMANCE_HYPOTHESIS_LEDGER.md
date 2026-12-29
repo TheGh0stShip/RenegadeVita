@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev508 · December 29, 2026
+
+[Player measurements](DEV508_PLAYER.md) show 46.163 ms outside the game timer after frame 16 in M04 and 56.966 ms in the first M11 run. Inspect the repeated conversation search on the same saves. Retain the gain and direction fixes. The wider lighting shortcut matched all 4,096 inputs on PSTV. Native speed remains unproven because dev507 enabled profiling and used a different retry budget.
+
 ## Dev507 · December 29, 2026
 
 [Physical decision](DEV507_HARDWARE.md) · Keep dev505 weather traversal. Average M04 opening weather time fell from 76.969 to 72.725 ms between the paired dev506 and dev507 PSTV runs. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. The M03 opening still peaked at 51.537 ms. The private direction-based pan comparison needs physical listening and timing evidence.

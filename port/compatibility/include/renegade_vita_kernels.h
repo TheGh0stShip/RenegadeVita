@@ -46,7 +46,7 @@ extern unsigned g_renegade_vita_kernels;
 #if defined(__vita__)
 // Defined only in development builds. Count SIMD groups, including padded and
 // overlapping tails. The profiler samples only between frame boundaries.
-struct RenegadeNormalGroups { unsigned tested, unit; };
+struct RenegadeNormalGroups { unsigned tested, near_unit; };
 extern RenegadeNormalGroups g_renegade_normal_groups;
 #endif
 
@@ -89,6 +89,9 @@ struct RenegadeKernelLight {
 	const unsigned *ambient_colors;
 	const unsigned *emissive_colors;
 };
+
+// Compare every admitted squared length with the original sqrt and divide.
+bool Renegade_Kernel_Check_Normal_Scale();
 
 // Writes count RGBA colours, four floats each, clamped to 0..1.
 void Renegade_Kernel_Light(const RenegadeKernelLight &light, const float *normals,

@@ -3104,6 +3104,7 @@ void Log_Opaque_Sort_Statistics()
 void Check_Light_Kernel()
 {
 	if ((g_renegade_vita_kernels & RENEGADE_KERNEL_LIGHT) == 0U) return;
+	const bool scale_matches = Renegade_Kernel_Check_Normal_Scale();
 	enum { VERTICES = 67, PASSES = 12 };
 	static Vector3 normals[VERTICES];
 	static unsigned argb[VERTICES];
@@ -3124,10 +3125,14 @@ void Check_Light_Kernel()
 		}
 		normals[3].Set(0.0f, -0.0f, 0.0f);
 		if (pass % 4U == 3U) {
-			// Exercise both sides of the exact unit-scale boundary on ARM.
+			// Exercise both sides of one, plus a mixed group outside the
+			// accelerated interval. Check the final colours, including alpha.
 			for (unsigned i = 4U; i < 12U; ++i)
 				normals[i].Set(1.0f, (i & 1U) ? 0x1.6a09e6p-12f : 0.0f, -0.0f);
 			normals[8U + pass / 4U].Y = 0x1p-11f;
+			for (unsigned i = 12U; i < 20U; ++i)
+				normals[i].Set(0x1.fffffcp-1f, 0.0f, 0.0f);
+			normals[16U + pass / 4U].X = 1.01f;
 		}
 		PreparedMaterialColor prepared = {};
 		MaterialLightDirections directions;
@@ -3168,7 +3173,8 @@ void Check_Light_Kernel()
 		for (unsigned index = 0U; index < VERTICES * 4U; ++index)
 			differences += memcmp(&scalar[index], &kernel[index], sizeof(float)) != 0 ? 1U : 0U;
 	}
-	if (differences != 0U) g_renegade_vita_kernels &= ~static_cast<unsigned>(RENEGADE_KERNEL_LIGHT);
+	if (!scale_matches || differences != 0U)
+		g_renegade_vita_kernels &= ~static_cast<unsigned>(RENEGADE_KERNEL_LIGHT);
 	unsigned skin_differences = 0U;
 	if (Renegade_Kernel_Enabled(RENEGADE_KERNEL_SKIN_COLOR)) {
 		// Test both material opacity and every possible high byte on the ARM.
@@ -3181,14 +3187,14 @@ void Check_Light_Kernel()
 			Renegade_Kernel_Skin_Colors(pass == 4U ? NULL : argb, 0.75f, VERTICES, kernel);
 			if (memcmp(scalar, kernel, sizeof(scalar)) != 0) ++skin_differences;
 		}
-		if (skin_differences != 0U || differences != 0U)
+		if (skin_differences != 0U || differences != 0U || !scale_matches)
 			g_renegade_vita_kernels &= ~static_cast<unsigned>(RENEGADE_KERNEL_SKIN_COLOR);
 	}
 	Vita_Append_A22_Runtime_Breadcrumb("kernels",
-		"light: vertices=%u scalar_us=%llu kernel_us=%llu differences=%u mask=%02x skin_color_mismatches=%u",
+		"light: vertices=%u scalar_us=%llu kernel_us=%llu differences=%u mask=%02x skin_color_mismatches=%u normal_scale_matches=%u",
 		static_cast<unsigned>(VERTICES * PASSES), static_cast<unsigned long long>(scalar_us),
 		static_cast<unsigned long long>(kernel_us), differences, g_renegade_vita_kernels,
-		skin_differences);
+		skin_differences, scale_matches ? 4096U : 0U);
 }
 #endif
 

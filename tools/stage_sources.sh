@@ -3217,6 +3217,19 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-startup-scope.patch"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "1b9dad6bb7c2743c779aecb37114f553d81bcd43510e51dc68d903e25dd68c39"
 
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.h" | cut -d' ' -f1)" = "17198d29f85cdf754379fb53af791d096418aafdc1a212c09087678189d0c8ce"
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.cpp" | cut -d' ' -f1)" = "b327dd79a9ebdc47a8a68815d642aec83b043e520a70153b17984a43b3b3a925"
+test "$(sha256sum "$rv_stage/wwaudio/Sound3D.cpp" | cut -d' ' -f1)" = "8feeee06fc31f788e06cd439e6264f49767cecf2481155f288c66296abe2eb4f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-listener-gain.patch"
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.h" | cut -d' ' -f1)" = "c9788b6c4e51952a05bb4dfa4b695578b816b1b713e9e97154c69900a5604bd1"
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.cpp" | cut -d' ' -f1)" = "546764b99f594c03509dd0532b90610a789e39d07e1379bd76a262dcd6582055"
+test "$(sha256sum "$rv_stage/wwaudio/Sound3D.cpp" | cut -d' ' -f1)" = "09c7bedbbf6e93ee9bc50e680d8a88ffd0f6bfe79b16bc96f836ce1ee8549038"
+
+for rv_alias in AudibleSound.H audiblesound.h audiblesound.H; do
+	cp -- "$rv_stage/wwaudio/AudibleSound.h" "$rv_stage/wwaudio/$rv_alias"
+done
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

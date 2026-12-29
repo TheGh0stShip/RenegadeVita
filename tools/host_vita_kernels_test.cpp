@@ -362,6 +362,11 @@ static void Test_Light(uint64_t rounds)
 		material.diffuse.Set(0.5f, 0.5f, 0.5f);
 		material.light_diffuse[0].Set(1.0f, 1.0f, 1.0f);
 		lights.normalized[0].Set(1.0f, 0.0f, 0.0f);
+		// Squared norm is four bit steps below one. Its rounded root
+		// is two steps below, so the reciprocal is ONE step above.
+		for (unsigned lane=0; lane<4; ++lane)
+			normals[lane].Set(0x1.fffffcp-1f, 0.0f, 0.0f);
+		Compare_Light(material, lights, normals, 4, rounds);
 		for (unsigned pattern = 0; pattern < 256U; ++pattern) {
 			for (unsigned lane = 0; lane < 4U; ++lane) {
 				const unsigned kind = (pattern >> (lane * 2U)) & 3U;

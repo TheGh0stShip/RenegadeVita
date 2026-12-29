@@ -15,6 +15,18 @@ def probe(name):
     return subprocess.run([binary, name], capture_output=True, text=True, timeout=110)
 
 
+class SpatialSoundTest(unittest.TestCase):
+    def test_listener_direction_and_return_from_dropoff(self):
+        result = probe('--audio-spatial-mix-selftest')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("spatial_mix checks=22 failures=0", result.stdout)
+
+    def test_attached_sounds_and_two_listeners(self):
+        result = probe('--audio-scene-motion-selftest')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("audio_scene_motion failures=0", result.stdout)
+
+
 class RestoredSoundTest(unittest.TestCase):
     def test_stream_and_resident_image_ownership(self):
         result = probe("--audio-restore-selftest")

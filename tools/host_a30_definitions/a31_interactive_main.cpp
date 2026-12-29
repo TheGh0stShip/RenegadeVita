@@ -1734,6 +1734,8 @@ static int Run_Session(int argc, char **argv)
 		return AudioReleaseProbe::Run_Completed_Sounds();
 	if (argc == 2 && strcmp(argv[1], "--audio-continuous-removal-selftest") == 0)
 		return AudioReleaseProbe::Run_Continuous_Removal();
+	if (argc == 2 && strcmp(argv[1], "--audio-spatial-mix-selftest") == 0)
+		return AudioReleaseProbe::Run_Spatial_Mix();
 	if (argc == 2 && strcmp(argv[1], "--audio-scene-motion-selftest") == 0)
 		return AudioReleaseProbe::Run_Scene_Motion();
 	if (argc == 2 && strcmp(argv[1], "--vehicle-animation-load-selftest") == 0)

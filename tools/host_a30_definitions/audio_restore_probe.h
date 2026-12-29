@@ -10,6 +10,36 @@ namespace AudioReleaseProbe {
 template<class Base>
 struct RestoredSound : Base {
 	using Base::Peek_Buffer;
+	float Target() const { return this->m_RealVolume; }
+	// Read the actual save's nested VARID_VOLUME without relying on the
+	// writer's idea of the field width or loading an object ID twice.
+	float Saved_Level() {
+		unsigned char image[2048] = {};
+		RAMFileClass file(image, sizeof(image));
+		if (!file.Open(FileClass::WRITE)) return -1;
+		ChunkSaveClass save(&file);
+		const bool ok = this->Save(save) && !save.Has_Error();
+		const int length = file.Tell();
+		file.Close();
+		if (!ok || length <= 0 || length > int(sizeof(image))) return -1;
+		RAMFileClass source(image, length);
+		if (!source.Open(FileClass::READ)) return -1;
+		ChunkLoadClass load(&source);
+		float value = -1;
+		while (load.Open_Chunk()) {
+			if (load.Cur_Chunk_ID() == 0x11090956) while (load.Open_Chunk()) {
+				if (load.Cur_Chunk_ID() == 0x100) while (load.Open_Micro_Chunk()) {
+					if (load.Cur_Micro_Chunk_ID() == 4 && load.Cur_Micro_Chunk_Length() == sizeof(value))
+						load.Read(&value, sizeof(value));
+					load.Close_Micro_Chunk();
+				}
+				load.Close_Chunk();
+			}
+			load.Close_Chunk();
+		}
+		source.Close();
+		return load.Has_Error() ? -1 : value;
+	}
 	bool Read_Name(const char *key) {
 		unsigned char image[256] = {};
 		RAMFileClass file(image, sizeof(image));
@@ -17,6 +47,10 @@ struct RestoredSound : Base {
 		ChunkSaveClass save(&file);
 		save.Begin_Chunk(0x11090956); // Sound3DClass base
 		save.Begin_Chunk(0x100);      // AudibleSoundClass variables
+		const float level = 0.625f;
+		save.Begin_Micro_Chunk(4);    // volume
+		save.Write(&level, sizeof(level));
+		save.End_Micro_Chunk();
 		save.Begin_Micro_Chunk(15);   // filename
 		save.Write(key, std::strlen(key) + 1);
 		save.End_Micro_Chunk();
@@ -100,7 +134,7 @@ inline int Run_Restored_Sound() {
 		} else {
 			const unsigned requests = t.files.requests;
 			auto *saved = new RestoredSound<Sound3DClass>;
-			if (!saved->Read_Name(name)) return 4;
+			if (!saved->Read_Name(name) || saved->Target() != 0.625f) return 4;
 			ok &= t.files.requests == requests + 1;
 			auto *image = saved->Peek_Buffer();
 			ok &= !image->Is_Streaming() && image->Get_Raw_Buffer() && image->Get_Raw_Length() == wave.size();
@@ -125,7 +159,12 @@ inline int Run_Restored_Sound() {
 		sound->Set_DropOff_Radius(20.0f);
 		sound->Set_Position(Vector3(0.0f, 0.0f, 0.0f));
 		sound->Register_Callback(AudioCallbackClass::EVENT_SOUND_ENDED, &ended);
+		if (!large) sound->Set_Position(Vector3(18.5f, 0, 0));
 		sound->Add_To_Scene();
+		if (!large) {
+			auto *voice = static_cast<RestoredSound<Sound3DClass> *>(sound);
+			ok &= voice->Get_Volume() < 0.4f && voice->Saved_Level() == 0.625f;
+		}
 		t.Frames(60);
 		const auto active = stats();
 		if (test == 2) audio.Flush_Cache();

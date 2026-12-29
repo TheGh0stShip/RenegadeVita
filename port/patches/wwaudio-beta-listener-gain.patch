@@ -1,0 +1,117 @@
+Restore the authored voice level on return from the spatial fade and on category changes.
+
+--- a/wwaudio/AudibleSound.h
++++ b/wwaudio/AudibleSound.h
+@@ -203,5 +203,5 @@
+ 		virtual float				Get_Volume (void);
+ 		virtual void				Set_Volume (float volume = 1.0F);
+-		virtual void				Update_Volume (void)						{ Set_Volume (m_Volume); }
++		virtual void				Update_Volume (void)						{ Internal_Set_Volume (m_Volume); }
+ 
+ 		//////////////////////////////////////////////////////////////////////
+--- a/wwaudio/AudibleSound.cpp
++++ b/wwaudio/AudibleSound.cpp
+@@ -997,10 +997,9 @@
+ 	MMSLockClass lock;
+ 
+-	// Do we have a valid sample handle from miles?
++	// The device level already includes the category gain and quantization.
++	// Reading it must not feed either back into a later volume update.
+ 	if (m_SoundHandle != NULL) {
+-		m_Volume = ((float)m_SoundHandle->Get_Sample_Volume ()) / 127.0F;
+-	}
+-
+-	// Return the current pan value
++		return ((float)m_SoundHandle->Get_Sample_Volume ()) / 127.0F;
++	}
+ 	return m_Volume;
+ }
+@@ -1966,5 +1965,9 @@
+ 
+ 		WRITE_MICRO_CHUNK (csave, VARID_PRIORITY,					m_Priority);
+-		WRITE_MICRO_CHUNK (csave, VARID_VOLUME,					m_Volume);
++		// The listener can move before the voice is next heard. Save its
++		// unattenuated target in the existing float, preserving timed fades.
++		const float saved_volume = Get_Class_ID () == CLASSID_3D && m_FadeType == FADE_NONE
++			? m_RealVolume : m_Volume;
++		WRITE_MICRO_CHUNK (csave, VARID_VOLUME, saved_volume);
+ 		WRITE_MICRO_CHUNK (csave, VARID_PAN,						m_Pan);
+ 		WRITE_MICRO_CHUNK (csave, VARID_LOOP_COUNT,				m_LoopCount);
+@@ -2066,4 +2069,9 @@
+ 
+ 	//
++	// The original format has one volume. A restored voice must return
++	// to that level after a fade instead of its constructor default.
++	m_RealVolume = m_Volume;
++
++	//
+ 	//	Reconstruct the sound buffer we had before we saved
+ 	//
+--- a/wwaudio/Sound3D.cpp
++++ b/wwaudio/Sound3D.cpp
+@@ -246,38 +246,25 @@
+ //
+ ////////////////////////////////////////////////////////////////////////////////////////////////
++// Use the same distance as scene admission. Quick_Length can exceed
++// the radius for an audible source, leaving the previous gain in place.
++static float Edge_Volume (const Matrix3D &listener, const Matrix3D &source,
++	float radius, float target)
++{
++	if (radius <= 0.0F) return target;
++	const Vector3 delta = listener.Get_Translation () - source.Get_Translation ();
++	const float distance2 = delta.Length2 ();
++	const float start = radius * 0.85F;
++	if (distance2 <= start * start) return target;
++	if (distance2 >= radius * radius) return 0.0F;
++	const float fraction = (WWMath::Sqrt (distance2) - start) / (radius - start);
++	return target * WWMath::Clamp (1.0F - fraction, 0.0F, 1.0F);
++}
++
+ void
+ Sound3DClass::Update_Edge_Volume (void)
+ {
+-	if (m_DropOffRadius == 0.0F || As_SoundPseudo3DClass () != NULL) {
+-		return ;
+-	}
+-
+-	//
+-	// Find the difference in the sound position and its listener's position
+-	//
+-	Vector3 sound_pos	= m_ListenerTransform.Get_Translation () - m_Transform.Get_Translation ();
+-	float distance		= sound_pos.Quick_Length ();
+-
+-	const float FALLOFF_RANGE = 0.85F;
+-
+-	//
+-	//	Are we close to the edge of the dropoff radius?
+-	//
+-	float falloff_start = (m_DropOffRadius * FALLOFF_RANGE);
+-	if (distance >= falloff_start && distance <= m_DropOffRadius) {
+-
+-		//
+-		//	Normalize our distance from the edge
+-		//
+-		float percent	= (distance - falloff_start) / (m_DropOffRadius - falloff_start);
+-		percent			= WWMath::Clamp (1.0F - percent, 0.0F, 1.0F);
+-
+-		//
+-		//	Update the sound volume
+-		//
+-		Internal_Set_Volume (m_RealVolume * percent);
+-	}
+-
+-	return ;
++	if (As_SoundPseudo3DClass () != NULL || m_FadeType != FADE_NONE) return;
++	const float volume = Edge_Volume (m_ListenerTransform, m_Transform, m_DropOffRadius, m_RealVolume);
++	if (volume != m_Volume) Internal_Set_Volume (volume);
+ }
+ 
+@@ -539,4 +526,8 @@
+ 		// Pass our cached settings onto miles
+ 		//
++		// Recompute before Start_Sample can publish a new or reacquired voice.
++		if (m_FadeType == FADE_NONE && As_SoundPseudo3DClass () == NULL) {
++			m_Volume = Edge_Volume (m_ListenerTransform, m_Transform, m_DropOffRadius, m_RealVolume);
++		}
+ 		float real_volume = Determine_Real_Volume ();
+ 		m_SoundHandle->Set_Sample_Volume (int(real_volume * 127.0F));

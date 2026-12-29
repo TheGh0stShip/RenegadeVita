@@ -561,6 +561,24 @@ int main()
 		std::all_of(std::begin(continuous), std::end(continuous), [](int16_t v) { return v == 0; }) &&
 		AIL_3D_sample_offset(sample3d) == 0,
 		"ended infinite 3D sound remained audible or failed to rewind");
+	// The synthetic mono sample starts at 1000. Miles uses X right, Y up,
+	// Z forward. Match WWAudio's azimuth, independently of radial rolloff.
+	auto direction = [&](float x, float y, float z, float radius, int pan, int left, int right) {
+		AIL_end_3D_sample(sample3d);
+		AIL_set_3D_position(sample3d, x, y, z);
+		AIL_set_3D_sample_distances(sample3d, radius, 2.0F);
+		AIL_start_3D_sample(sample3d);
+		return AIL_sample_pan(sample3d) == pan && Renegade_Miles_Mix_For_Test(spatial, 1)
+			&& spatial[0] == left && spatial[1] == right;
+	};
+	passed &= Require(direction(1,0,0,40,127,0,1000) && direction(-1,0,0,40,0,1000,0)
+		&& direction(0,0,1,40,64,1000,1000) && direction(0,0,-1,40,64,1000,1000)
+		&& direction(0,0,0,40,64,1000,1000) && direction(-0.0F,-4,0,40,64,500,500)
+		&& direction(0.00001F,4,-0.00001F,40,64,500,500)
+		&& direction(-0.00001F,4,0.00001F,40,64,500,500)
+		&& direction(3,0,4,40,102,158,400) && direction(3,0,-4,80,102,158,400)
+		&& direction(-3,4,0,80,0,400,0) && direction(6,0,8,80,102,79,200),
+		"3D position must separate direction from distance");
 	AIL_release_3D_sample_handle(sample3d);
 	sample3d = AIL_allocate_3D_sample_handle(1);
 	passed &= Require(sample3d != nullptr && AIL_set_3D_sample_file(sample3d, pcm.data()) != 0 &&

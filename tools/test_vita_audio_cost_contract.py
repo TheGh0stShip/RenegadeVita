@@ -457,7 +457,7 @@ class AudioCostSourceContractTest(unittest.TestCase):
         order = ['Hash_Image(data, bytes)', 'AIL_lock();',
                  'Find_Cached_Pcm(prepared->source_hash, bytes)', '++pcm->references;',
                  'prepared->pinned = pcm;', 'AIL_unlock();',
-                 'prepared->pinned != nullptr ||\n\t\tRenegadeVitaAudio::Decode_Wave_With_Info(']
+                 'prepared->pinned != nullptr ||\n\t\tPrepare_Wave(image, data, bytes, prepared, lease.data == nullptr)']
         positions = [costed.index(token) for token in order]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('RENEGADE_AUDIO_COST_STREAM_CACHE_PROBE', costed)

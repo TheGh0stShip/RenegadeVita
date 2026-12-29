@@ -168,6 +168,7 @@ protected:
 	////////////////////////////////////////////////////////////////
 	void		On_Init_Dialog (void);	
 	void		On_Destroy_Dialog (void);	
+	void		On_Frame_Update (void) override;
 	void		View_Entry (int entry_index);
 
 	void		Build_Object_List (void);
@@ -181,6 +182,7 @@ protected:
 	////////////////////////////////////////////////////////////////
 	//	Protected member data
 	////////////////////////////////////////////////////////////////
+	bool				PreviewPending;
 	ListCtrlClass *	ListCtrl;
 	DialogTextClass *	DescriptionCtrl;
 	DialogTextClass *	AffiliationCtrl;

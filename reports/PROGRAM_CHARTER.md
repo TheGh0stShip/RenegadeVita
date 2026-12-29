@@ -43,10 +43,10 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 29, 2026, [dev500](DEV500_ENGINE_AND_CAMPAIGN.md) is the
-latest internal alpha package. The [engine](BETA_CAMPAIGN_AND_ENGINE.md) and
-[renderer and campaign](BETA_TEXTURES_AND_PLAYBACK.md) changes passed native
-linkage. The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
+As of December 29, 2026, [dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is the
+latest internal diagnostic alpha package. It includes the [engine](BETA_CAMPAIGN_AND_ENGINE.md)
+and [renderer and campaign](BETA_TEXTURES_AND_PLAYBACK.md) changes.
+The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
 remain dev419 and dev433. See [campaign beta readiness](campaign/BETA_READINESS.md)
 and [port status](PORT_STATUS.md) for outstanding checks.
 

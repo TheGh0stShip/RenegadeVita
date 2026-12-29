@@ -72,14 +72,6 @@ class TexturePackingProofs(unittest.TestCase):
             self.assertLessEqual(abs(cpu - ((value << 3) | (value >> 2))), 1)
             self.assertLessEqual(abs(cpu - round(value * 255 / 31)), 1)
 
-    def test_row_packer_reads_little_endian_and_mixes_packed_words(self):
-        body = self.header[self.header.index('inline uint32_t Pack_A1R5G5B5_Row'):]
-        body = body[:body.index('\n}\n')]
-        self.assertIn('static_cast<uint16_t>(source[x * 2U])', body)
-        self.assertIn('static_cast<uint16_t>(source[x * 2U + 1U]) << 8U', body)
-        self.assertIn('destination[x] = packed;', body)
-        self.assertIn('checksum = (checksum ^ packed) * 16777619U;', body)
-
     def test_flag_grammar_is_strict_and_default_off(self):
         parse = self.header[self.header.index('inline unsigned Parse_Mode'):]
         parse = parse[:parse.index('\n}\n')]
@@ -190,21 +182,22 @@ class TexturePackingBoundaryContract(unittest.TestCase):
         packed = self.section('IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(',
                               '\n#endif\n')
         self.assertIn('description.Format != D3DFMT_A1R5G5B5', packed)
-        self.assertIn('surface->Get_Pitch() < description.Width * 2U', packed)
+        self.assertIn('surface->Get_Pitch() != description.Width * 2U', packed)
+        self.assertNotIn('std::vector', packed)
         self.assertIn('glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, description.Width, description.Height,\n'
-                      '\t\t0, GL_RGBA, GL_UNSIGNED_SHORT_5_5_5_1, packed.data());', packed)
+                      '\t\t0, GL_RGBA, GL_UNSIGNED_SHORT_5_5_5_1, pixels);', packed)
         self.assertNotIn('glGenerateMipmap', packed)
         self.assertNotIn('GL_LINEAR_MIPMAP', packed)
         self.assertIn('glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);', packed)
         self.assertLess(packed.index('glBindTexture(GL_TEXTURE_2D, native);'),
                         packed.index('RenegadeVitaRenderer::Invalidate_Texture_State_Cache();'))
-        failure = packed[packed.index('if (glGetError() != GL_NO_ERROR) {'):]
+        failure = packed[packed.index('if (!Bound_Linear_Upload_Succeeded(0U)) {'):]
         failure = failure[:failure.index('}')]
         self.assertIn('RenegadeVitaRenderer::Release_Texture(native);', failure)
         self.assertIn('return NULL;', failure)
         self.assertIn('texture->SourceFormat = description.Format;', packed)
         self.assertIn('texture->HasAlpha = true;', packed)
-        self.assertIn('texture->ResidentBytes = packed.size() * sizeof(uint16_t);', packed)
+        self.assertIn('description.Width, description.Height, 2U);', packed)
         self.assertIn('RenegadeVitaRenderer::Record_Texture_Upload(texture->ResidentBytes);', packed)
         self.assertNotIn('Attach_Texture_Surface_Copy', packed)
 

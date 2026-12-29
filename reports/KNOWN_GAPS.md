@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) still needs in-game visual confirmation of the M06 floor effect and M11 pivot, the voice fallback’s attenuation, and normal progression beyond the M06 escort. The 16 ms host run lost Sydney again at step 12 of 25.
+
 [M06 and M08](BETA_TEXTURES_AND_PLAYBACK.md) recover bonus totals from
 registered objectives if the saved count is zero. Older saves carrying a
 wrong nonzero total remain uncorrected. Confirm M09 EVA order, DXT3 HUD

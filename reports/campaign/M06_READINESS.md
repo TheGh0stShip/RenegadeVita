@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Collapse animation · December 29, 2026
+
+[Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) restores the fifth floor animation on its matching hierarchy. The staged trigger test covers arming, player entry and repeat entry. The archive confirms a 61-frame animation at 30 fps. Visual confirmation is pending. The 16 ms assisted run still lost Sydney at step 12 of 25.
+
 ## Bonus objectives · December 29, 2026
 
 The score screen now counts the three hidden tasks 605, 607 and 608

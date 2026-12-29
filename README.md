@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev501 · diagnostic](reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) | Fixed M06 and M11 animation requests and delayed hidden EVA previews. Long audio streams use less memory. All 26 large archive files matched the full decoder on the host. |
 | [Campaign, movies and graphics](reports/BETA_TEXTURES_AND_PLAYBACK.md) | M09 now credits the evacuation before victory. Host tests covered M06 and M08 bonus totals, DXT3 textures and movie audio. The ARM build linked. Escort reliability remains open. |
 | [Earlier engine work](reports/BETA_CAMPAIGN_AND_ENGINE.md) | The host credits M08’s final objective. Priority dialogue, campaign notices, texture decoding and sound caching changed. |
 | [Dev500 · internal](reports/DEV500_ENGINE_AND_CAMPAIGN.md) | Reworked mesh, settings and audio memory. Improved weather and spatial queries. Fixed EVA map scrolling and shared radar markers. The full campaign still needs testing. |

@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Campaign, EVA, renderer and WWAudio · December 29, 2026
+
+[█████░] 5/6 [local checks](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) passed. Staging, host link, 275 focused tests,
+1,423 pure tests and the packaged ARM build passed. The assisted M03 start
+cleared M03–M11 at 33 ms and lost Sydney in M06 at 16 ms. The emulator
+installation matched all seven files and stayed closed. Physical checks
+remain separate. The overnight backup check passed for both devices.
+
 ## Escort, movie and texture work · December 29, 2026
 
 [█████░] 5/6 [local checks](BETA_TEXTURES_AND_PLAYBACK.md) passed.

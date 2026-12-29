@@ -1,0 +1,11 @@
+Play the fifth floor effect on its own animated hierarchy.
+
+--- a/scripts/Mission06.cpp
++++ b/scripts/Mission06.cpp
+@@ -5634,5 +5634,5 @@
+ 					GameObject * l6_floorfire05 = Commands->Create_Object("Invisible_Object", Vector3(0.0f, 0.0f, 0.0f) );
+ 					Commands->Set_Model ( l6_floorfire05, "L6_floorfire05" );
+-					Commands->Set_Animation(l6_floorfire05, "L6_floorfire04.L6_floorfire05", true);
++					Commands->Set_Animation(l6_floorfire05, "L6_floorfire05.L6_floorfire05", true);
+ 					
+ 					GameObject * l6_falldust15 = Commands->Create_Object("Invisible_Object", Vector3(0.0f, 0.0f, 0.0f) );

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "382accb0f81bcc5118726d2ea04e2098721bef9db3898ffb9a59b033f35b8935",
-  "patch_count": 886,
+  "stage_script_sha256": "db6eeaa3d1591a129d5c22fc15727bf002356997ac805c434a4d703081151f83",
+  "patch_count": 890,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4433,7 +4433,27 @@
       "path": "port/patches/ww3d2-a63-atlas-surface.patch",
       "stage_directory": "",
       "sha256": "1ec542dbcd22d290be21de70778b0b9d527cf7a9397c7f02ff1a2f6581163b92"
+    },
+    {
+      "path": "port/patches/scripts-beta-m11-sydney-pivot.patch",
+      "stage_directory": "",
+      "sha256": "510a70fd8e610938503834315f279bea35a1264cc6dc1ec22aa8e82508fb7ea0"
+    },
+    {
+      "path": "port/patches/scripts-beta-m06-collapse-hierarchy.patch",
+      "stage_directory": "",
+      "sha256": "911ae13be0d326166071c381585a819e1f3ff2c79872f8001d3e2140712d646d"
+    },
+    {
+      "path": "port/patches/commando-beta-eva-visible-preview-h.patch",
+      "stage_directory": "",
+      "sha256": "67622341648c0738572bd9d3ff41bf06fd7fbf2b3533e0d45b8ce4f390ef09f4"
+    },
+    {
+      "path": "port/patches/commando-beta-eva-visible-preview-cpp.patch",
+      "stage_directory": "",
+      "sha256": "4ad9aadaa82af133c04fec8a8d24e85e93a77eda7be4d204357042f36bec92c0"
     }
   ],
-  "registry_sha256": "05dcf4c4c73acb577627c531b621f27b212e0857dd159e7e942963abb17f1a48"
+  "registry_sha256": "256e712344ea81ce8e575a4368abaaccfb6d4585c0eebc70efd47c6d697ee64c"
 }

@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 // Pure, host-testable helpers for the RVTX1 texture upload switch
 // (ux0:data/renegade/user/config/tutorial-texture-v1.flag). The DX8 boundary
@@ -43,26 +44,35 @@ inline uint16_t Pack_RGBA5551_From_A1R5G5B5(uint16_t pixel)
 	return static_cast<uint16_t>(((pixel & 0x7fffU) << 1U) | (pixel >> 15U));
 }
 
-// Inverse, for proofs only: every 16-bit value round-trips.
+// Inverse used immediately after the synchronous upload.
 inline uint16_t Unpack_A1R5G5B5_From_RGBA5551(uint16_t packed)
 {
 	return static_cast<uint16_t>((packed >> 1U) | ((packed & 1U) << 15U));
 }
 
-// Re-packs one tightly packed destination row from a surface row of `width`
-// little-endian A1R5G5B5 texels. Returns the FNV-1a style identity mix of the
-// packed words (diagnostic only; not the RGBA8888 checksum domain).
-inline uint32_t Pack_A1R5G5B5_Row(const unsigned char *source, unsigned width,
-	uint16_t *destination, uint32_t checksum)
+// The transient archive surface is byte storage, possibly unaligned. Copy
+// little-endian Vita words without aliasing. Keep the original checksum.
+inline uint32_t Pack_A1R5G5B5_In_Place(unsigned char *pixels, size_t count)
 {
-	for (unsigned x = 0U; x < width; ++x) {
-		const uint16_t pixel = static_cast<uint16_t>(source[x * 2U]) |
-			static_cast<uint16_t>(static_cast<uint16_t>(source[x * 2U + 1U]) << 8U);
+	uint32_t checksum = 2166136261U;
+	for (size_t i = 0U; i < count; ++i, pixels += 2) {
+		uint16_t pixel;
+		memcpy(&pixel, pixels, sizeof(pixel));
 		const uint16_t packed = Pack_RGBA5551_From_A1R5G5B5(pixel);
-		destination[x] = packed;
+		memcpy(pixels, &packed, sizeof(packed));
 		checksum = (checksum ^ packed) * 16777619U;
 	}
 	return checksum;
+}
+
+inline void Restore_A1R5G5B5_In_Place(unsigned char *pixels, size_t count)
+{
+	for (size_t i = 0U; i < count; ++i, pixels += 2) {
+		uint16_t packed;
+		memcpy(&packed, pixels, sizeof(packed));
+		const uint16_t pixel = Unpack_A1R5G5B5_From_RGBA5551(packed);
+		memcpy(pixels, &pixel, sizeof(pixel));
+	}
 }
 
 // The low four bits of a Targa descriptor count the alpha bits of a texel. A

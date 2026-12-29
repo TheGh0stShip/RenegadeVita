@@ -4,7 +4,7 @@
 
 The [previous engine pass](BETA_CAMPAIGN_AND_ENGINE.md) is followed by
 source changes and a verified native ARM link. [Dev500](DEV500_ENGINE_AND_CAMPAIGN.md)
-remains the latest internal package. No new VPK, emulator install, physical
+was the latest internal package at this point. No new VPK, emulator install, physical
 test or public release was made. The [beta checklist](campaign/BETA_READINESS.md)
 remains open.
 

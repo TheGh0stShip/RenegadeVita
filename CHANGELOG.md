@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev501](reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines campaign, EVA, audio and texture work in one internal diagnostic package. It restores five animation references and an M11 voice cue. No download changed.
+
 - [Campaign, graphics and movie changes](reports/BETA_TEXTURES_AND_PLAYBACK.md) correct the M06 and M08 score totals, finish M09’s escort objectives before victory, add native DXT3 uploads and speed up texture conversion. Movies wait for the final audio block and distinguish a skip from a completed film. This is source work with no new download.
 
 - [Campaign and engine changes](reports/BETA_CAMPAIGN_AND_ENGINE.md) keep rejected dialogue from silencing a speaker. The port records early M03 keycards in EVA, follows and credits M08’s final target, supplies the original M10 radar warning and retries interrupted M11 warnings. Targa images can decode into the destination surface. Low heap space pauses speculative sound reads and releases unused images.

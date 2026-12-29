@@ -6,7 +6,11 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-[The latest source checks](../reports/BETA_TEXTURES_AND_PLAYBACK.md)
+[Dev501](../reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is an internal diagnostic alpha. It fixes M06 and M11 animation references, defers hidden encyclopedia models and reduces memory for long sounds. Host tests matched all 26 large IMA files. The 33 ms assisted route finished M03–M11. The 16 ms route lost Sydney in M06. Public downloads are unchanged.
+
+### Previous source checks
+
+[The previous source checks](../reports/BETA_TEXTURES_AND_PLAYBACK.md)
 cover M06 and M08 bonus totals, M09 evacuation, DXT3 HUD textures and
 movie audio. The ARM link and host checks passed. The port remains in
 alpha. One assisted run completed M03–M11. Another on the same binary lost

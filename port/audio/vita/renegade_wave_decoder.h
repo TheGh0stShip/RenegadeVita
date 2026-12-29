@@ -104,6 +104,38 @@ struct DecodedWave {
 	}
 };
 
+// An owned 512-byte-per-channel IMA stream. The provider serializes
+// readers. Pair returns two adjacent interleaved frames, valid until the
+// next call, with the final frame repeated for interpolation.
+class ImaPlayback {
+public:
+	static std::unique_ptr<ImaPlayback> Try_Open(std::unique_ptr<uint8_t[]> &image,
+		size_t bytes, DecodedWave &metadata, WaveInfo &parsed);
+	size_t Frame_Count() const { return info_.sample_frames; }
+	size_t Resident_Bytes() const { return sizeof(*this) + bytes_; }
+	const int16_t *Pair(size_t frame)
+	{
+		if (frame >= Frame_Count()) return nullptr;
+		if (frame >= physical_) {
+			static constexpr int16_t silence[4] = {};
+			return silence;
+		}
+		if (frame < first_ || frame - first_ >= kFrames) Refill(frame);
+		return window_ + (frame - first_) * info_.channels;
+	}
+
+private:
+	static constexpr size_t kFrames = 1017U;
+	ImaPlayback() = default;
+	void Refill(size_t frame);
+	std::unique_ptr<uint8_t[]> image_;
+	WaveInfo info_;
+	size_t bytes_ = 0;
+	size_t physical_ = 0;
+	size_t first_ = static_cast<size_t>(-1);
+	int16_t window_[(kFrames + 1U) * 2U];
+};
+
 // Strict by default. Retail compatibility tolerates an oversized outer length
 // or malformed post-data content only after bounded format/data validation.
 // Truncated-data admission remains metadata-only and is never used to decode.

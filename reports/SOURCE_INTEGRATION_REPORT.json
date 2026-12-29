@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev500",
+  "milestone": "A3.5-dev501",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 869,
-  "mechanically_patched_upstream_files": 1092,
+  "patch_count": 890,
+  "mechanically_patched_upstream_files": 1113,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1508,6 +1508,13 @@
     "patch-target/combat-a58-shared-objective-radar.patch/combat/objectives.cpp",
     "patch-target/combat-a59-weather-ray-scan.patch/combat/WeatherMgr.cpp",
     "patch-target/combat-a59-weather-ray-scan.patch/combat/WeatherMgr.h",
+    "patch-target/combat-a60-conversation-owner.patch/combat/physicalgameobj.h",
+    "patch-target/combat-a60-dialogue-ownership.patch/combat/activeconversation.cpp",
+    "patch-target/combat-a60-key-dialogue-lifetime.patch/combat/conversationmgr.cpp",
+    "patch-target/combat-a61-m08-objective-credit.patch/combat/raveshawbossgameobj.cpp",
+    "patch-target/combat-a61-script-stop-reference.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a62-localized-announcement.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a63-bonus-count.patch/combat/objectives.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1603,6 +1610,8 @@
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.cpp",
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.h",
     "patch-target/commando-a55-manual-save-order.patch/commando/dlgsavegame.cpp",
+    "patch-target/commando-beta-eva-visible-preview-cpp.patch/commando/dlgevaviewertab.cpp",
+    "patch-target/commando-beta-eva-visible-preview-h.patch/commando/dlgevaviewertab.h",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrols.cpp",
@@ -1768,6 +1777,13 @@
     "patch-target/scripts-a57-m05-objective-routing.patch/scripts/Mission05.cpp",
     "patch-target/scripts-a58-m05-objective-events.patch/scripts/Mission05.cpp",
     "patch-target/scripts-a58-m07-objective-events.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-a60-m03-early-keycard-history.patch/scripts/Mission03.cpp",
+    "patch-target/scripts-a60-m11-escort-warnings.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-a61-m08-objective-targets.patch/scripts/mission08.cpp",
+    "patch-target/scripts-a62-m10-radar-notice.patch/scripts/Mission10.cpp",
+    "patch-target/scripts-a63-m09-evacuation.patch/scripts/Mission09.cpp",
+    "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
+    "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -1794,6 +1810,10 @@
     "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.cpp",
     "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.h",
     "patch-target/ww3d2-a55-mesh-frustum.patch/ww3d2/mesh.cpp",
+    "patch-target/ww3d2-a63-atlas-surface.patch/ww3d2/render2dsentence.cpp",
+    "patch-target/ww3d2-a63-dxt3-pixels.patch/ww3d2/ddsfile.cpp",
+    "patch-target/ww3d2-a63-metalmap-surface.patch/ww3d2/metalmap.cpp",
+    "patch-target/ww3d2-a63-texture-readback.patch/ww3d2/texture.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
@@ -1890,6 +1910,7 @@
     "patch-target/wwphys-a39-wheel-update-region.patch/ww3d2/coltest.h",
     "patch-target/wwphys-a39-wheel-update-region.patch/wwphys/vehiclephys.cpp",
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
+    "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
     "patch-target/wwtranslatedb-a45-device-text.patch/wwtranslatedb/translateobj.cpp",
@@ -10658,6 +10679,195 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwui/mapctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a60-conversation-owner.patch",
+      "stage_directory": "",
+      "sha256": "d8e1e5ed04d15ca9afbf0fdb406381c915ec6b1b7a835f9f15a3daf1a161b1f1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/physicalgameobj.h"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a60-key-dialogue-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "4e04e005d6af176f63b49f120f0ee1838b196d49f5fb35eef842c9d5cef03274",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a60-dialogue-ownership.patch",
+      "stage_directory": "",
+      "sha256": "ba8fcb3d50f229985cd81e8ae5bb5531bf6a093ece61a465600637c02159c3b4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/activeconversation.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a60-m11-escort-warnings.patch",
+      "stage_directory": "",
+      "sha256": "27fb55ae3af4f4cf927c3031bf4a1de66815fa7f64a804c6938bd22f7f30ffec",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a60-m03-early-keycard-history.patch",
+      "stage_directory": "",
+      "sha256": "a775cc2a426e01641563fb0a24ca079da6708937c6b31e1eb63f77dad19b17ec",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a61-m08-objective-targets.patch",
+      "stage_directory": "",
+      "sha256": "7e1afc04e5e6336b84e63e5d2b5a859e3386eda8fd0dd13df6661a54010ae9be",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a61-m08-objective-credit.patch",
+      "stage_directory": "",
+      "sha256": "338d0438f1d184c6ee8e569e2cc9f82f18afb25c71bfbb7fc5d0f6c562032a9a",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/raveshawbossgameobj.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a61-script-stop-reference.patch",
+      "stage_directory": "",
+      "sha256": "3dd03c9242d74b3106662410d4f1daf84f0e91b99b00679029ed8e0eca9f1c53",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a62-localized-announcement.patch",
+      "stage_directory": "",
+      "sha256": "9d066764e01c4d1f3dbb6287c12a56f41a1c27236ddd29adec227d80f4efc0cf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a62-m10-radar-notice.patch",
+      "stage_directory": "",
+      "sha256": "83dcaea9039fd0f66735b6dd9041e6b6b139e67b280b616874d56809993c8cc1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a63-m09-evacuation.patch",
+      "stage_directory": "",
+      "sha256": "cd83cd0c52d93f8fa6774b0a3ac80d88ff1a1af34bd3482a8ff8df257c969c33",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission09.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a63-dxt3-pixels.patch",
+      "stage_directory": "",
+      "sha256": "216a8e4d3f8d78e8749b3ee89635f31e99007cf282010feb126abdd315b8b7ae",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/ddsfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a63-texture-readback.patch",
+      "stage_directory": "",
+      "sha256": "08933719def8e44f0ce389af3ffeb584cca35e4311eb7c867111b64ec59ec890",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/texture.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a63-metalmap-surface.patch",
+      "stage_directory": "",
+      "sha256": "e71ca7d4d1b7e399f368fbb09676fb4a984c8d7c748bfca37c83b83002e55ad9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/metalmap.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-a63-shadow-readback.patch",
+      "stage_directory": "",
+      "sha256": "e329f9ce09f23a69a58ba6905ca34f52873de3a118e0af8d45bb606ce1ccf97e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene_projectors.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a63-bonus-count.patch",
+      "stage_directory": "",
+      "sha256": "daf970139c06c3a7a0034e26c8609f2419dcd14cbe79f9d9ac08dac061998247",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a63-atlas-surface.patch",
+      "stage_directory": "",
+      "sha256": "1ec542dbcd22d290be21de70778b0b9d527cf7a9397c7f02ff1a2f6581163b92",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/render2dsentence.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m11-sydney-pivot.patch",
+      "stage_directory": "",
+      "sha256": "510a70fd8e610938503834315f279bea35a1264cc6dc1ec22aa8e82508fb7ea0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m06-collapse-hierarchy.patch",
+      "stage_directory": "",
+      "sha256": "911ae13be0d326166071c381585a819e1f3ff2c79872f8001d3e2140712d646d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission06.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-eva-visible-preview-h.patch",
+      "stage_directory": "",
+      "sha256": "67622341648c0738572bd9d3ff41bf06fd7fbf2b3533e0d45b8ce4f390ef09f4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgevaviewertab.h"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-eva-visible-preview-cpp.patch",
+      "stage_directory": "",
+      "sha256": "4ad9aadaa82af133c04fec8a8d24e85e93a77eda7be4d204357042f36bec92c0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgevaviewertab.cpp"
       ]
     }
   ],

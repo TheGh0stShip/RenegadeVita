@@ -1,4 +1,54 @@
 {
+  "dev501_campaign_audio_rendering_20261229": {
+    "source_parent": "797070c21ec7eb5317951c5feb187870b7cac4c9",
+    "report": "reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md",
+    "status": "Internal diagnostic alpha. No change to public downloads.",
+    "arm": {
+      "vpk": "c74a52ef49b969da8882af00afd5e7d1f326c772b6f6b869ba1f3a8cd5a9f18d",
+      "self": "3d0222c0ad94f84725d7a190d513ebb6bcc99b0ca978ab2606effbab9a863175",
+      "elf": "523b5f5ca029bea82e57cb6e7ec75c74cc9cc3421da30bc481ab71e181623690",
+      "checkpoint": true,
+      "identity_checks_passed": 19,
+      "installed_files_compared": 7,
+      "local_install": "INSTALLED_NOT_LAUNCHED",
+      "patch_count": 890,
+      "patch_inventory_sha256": "256e712344ea81ce8e575a4368abaaccfb6d4585c0eebc70efd47c6d697ee64c",
+      "runtime_log": "ux0:data/renegade/user/logs/a35-dev501-runtime.log",
+      "artifact_hashes_verified": 18
+    },
+    "host": {
+      "final_runtime_sha256": "400de387710e6f438c95fa23952ae8835180059de9f604ab69f155dcf668e20d",
+      "retained_integrated_log": "A3.5-dev318",
+      "pure": 1423,
+      "focused": 275,
+      "quick_including_skip": 601,
+      "quick_skipped": 1,
+      "additional_checks": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "verified_ima_streams": 26,
+      "compared_frames": 17083611,
+      "M03_assisted_16ms": {
+        "completed": 3,
+        "failed": "M06 step 12/25, Sydney died",
+        "restorations": 7429,
+        "teleports": 1,
+        "skips": 0
+      },
+      "M03_assisted_33ms": {
+        "completed": 9,
+        "handoffs": 8,
+        "restorations": 37855,
+        "teleports": 0,
+        "skips": 0
+      }
+    },
+    "physical_acceptance": false,
+    "content_complete": false
+  },
   "source_campaign_media_20261229": {
     "source_parent": "a8fa1b944cefa45d4862cd011b9b1d42e96b3b52",
     "report": "reports/BETA_TEXTURES_AND_PLAYBACK.md",

@@ -1,6 +1,10 @@
 # ADPCM streaming design (incremental IMA / MS ADPCM stream playback)
 
-Status: design only. Nothing here is built, host-tested or physically validated.
+## Long IMA streams · December 29, 2026
+
+[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) implements bounded decoding for eligible owned IMA streams. The 26 large files in the supplied archive matched the full decoder on the host. Microsoft ADPCM, prewarmed samples and borrowed images still use full PCM. The design and estimates below describe the earlier implementation.
+
+## Earlier analysis
 Scope: `port/audio/vita/renegade_miles_provider.cpp` stream path and
 `port/audio/vita/renegade_wave_decoder.{h,cpp}`.
 

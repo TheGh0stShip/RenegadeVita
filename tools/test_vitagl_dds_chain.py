@@ -55,7 +55,8 @@ class DDSChainTests(unittest.TestCase):
             end = boundary.index('\n#endif', start)
             (p/'dds-upload-probe-production.inc').write_text(boundary[start:end])
             start = boundary.index('bool Upload_Retained_DDS_Chain(')
-            end = boundary.index('\n#endif', start)
+            # The next function is a linear upload check with its own GL mocks.
+            end = boundary.index('\n}', start) + 2
             (p/'dds-surface-production.inc').write_text(boundary[start:end])
             subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
                 '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-I'+folder,

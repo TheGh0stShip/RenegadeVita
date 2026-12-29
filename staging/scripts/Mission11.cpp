@@ -7168,28 +7168,28 @@ DECLARE_SCRIPT(M11_Sydney_SandM_Sydney_Bone_JDG, "")
 			{
 				Commands->Enable_Hibernation( obj, false  );
 				Commands->Debug_Message ( "**********************Sydney bone custom received....going to anim A\n" );
-				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_SYD_A", false);
+				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_BN_SYD_A", false);
 			}
 
 			else if (param == M01_MODIFY_YOUR_ACTION_02_JDG)//play animation B
 			{
 				Commands->Enable_Hibernation( obj, false  );
 				Commands->Debug_Message ( "**********************Sydney bone custom received....going to anim B\n" );
-				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_SYD_B", false);
+				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_BN_SYD_B", false);
 			}
 
 			else if (param == M01_MODIFY_YOUR_ACTION_03_JDG)//play animation c
 			{
 				Commands->Enable_Hibernation( obj, false  );
 				Commands->Debug_Message ( "**********************Sydney bone custom received....going to anim C\n" );
-				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_SYD_C", false);
+				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_BN_SYD_C", false);
 			}
 
 			else if (param == M01_MODIFY_YOUR_ACTION_04_JDG)//play animation d
 			{
 				Commands->Enable_Hibernation( obj, false  );
 				Commands->Debug_Message ( "**********************Sydney bone custom received....going to anim D\n" );
-				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_SYD_D", false);
+				Commands->Set_Animation ( obj, "X11C_BN_Sydney.X11C_BN_SYD_D", false);
 			}
 		}
 	}
@@ -7804,7 +7804,12 @@ DECLARE_SCRIPT(M11_Petrova_Taunt_Controller_JDG, "")//103797
 				if (petrova != NULL)
 				{
 					Vector3 petrovaLocation = Commands->Get_Position ( petrova );
-					Commands->Create_Sound ( taunt_sound[random], petrovaLocation, petrova );
+					const int sound_id = Commands->Create_Sound ( taunt_sound[random], petrovaLocation, petrova );
+					// This line ships as a WAV without a corresponding sound preset.
+					if (!sound_id && random == 6 && Commands->Create_3D_WAV_Sound_At_Bone) {
+						Commands->Create_3D_WAV_Sound_At_Bone (
+							"M00GCTK_KIOV0004I1MBPT_SND.wav", petrova, "ROOTTRANSFORM" );
+					}
 
 					float delayTimer = Commands->Get_Random ( 5, 10 );
 					Commands->Send_Custom_Event ( obj, obj,  0, M01_MODIFY_YOUR_ACTION_JDG, delayTimer );

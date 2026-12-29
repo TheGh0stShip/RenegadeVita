@@ -3115,6 +3115,22 @@ test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "7b
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-atlas-surface.patch"
 test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "9c47112435d63f96e1501c7b934f527252298049403d2b0cd960ee12849cd660"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "f841b13b9bae47dc98921f4740f9956ff4bdab5ef4195c00babfeb933dd1ab5d"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m11-sydney-pivot.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "6361b411e711c472af46014812b40b6f670b72f0d3ceae1e416da7f3f6129d48"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "fc74146a7205dcb5c756e02dd5aba1c217621c5277c700ffcf9a24ad54ea198f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m06-collapse-hierarchy.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "e64721bcac733f28f684b55bad15610bf9b32447c19593811fd7c261ac95d418"
+test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.h" | cut -d' ' -f1)" = "64484ad39ca271ae1151312cd533cf19d2372fe8a5b92fd7981b6d75287e2a15"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-eva-visible-preview-h.patch"
+test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.h" | cut -d' ' -f1)" = "5d8deb046c09b666c5983634b735bd88c90f368a58c974d66cc0764de98c46e7"
+test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.cpp" | cut -d' ' -f1)" = "db04afa8b7554d9666d92e21df0fea13283231be74591871418af9233cd5c485"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-eva-visible-preview-cpp.patch"
+test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.cpp" | cut -d' ' -f1)" = "393a3fa1dc623ecbf4ac7fb7c5080cb0c5e6f84b6caf0dd8916c627979c1b304"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

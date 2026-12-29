@@ -808,6 +808,84 @@ try {
 	return Fail("WAVE decode allocation failed", error);
 }
 
+std::unique_ptr<ImaPlayback> ImaPlayback::Try_Open(std::unique_ptr<uint8_t[]> &image,
+	size_t bytes, DecodedWave &metadata, WaveInfo &parsed)
+{
+	WaveInfo info;
+	if (!image || !Inspect_Wave(image.get(), bytes, &info, nullptr, false, true) ||
+		info.encoding != WaveEncoding::ImaAdpcm || info.bits_per_sample != 4U ||
+		info.block_align != 512U * info.channels || info.samples_per_block != kFrames ||
+		!info.fact_sample_frames) return {};
+
+	// Every complete block has four predictor bytes and 508 payload bytes
+	// per channel. Only the step index can invalidate this shape at decode.
+	const size_t blocks = info.data_bytes / info.block_align;
+	const size_t tail = info.data_bytes % info.block_align;
+	if (blocks == 0U || blocks > kMaximumDecodedSamples / (kFrames * info.channels) ||
+		info.sample_frames > kMaximumDecodedSamples / info.channels) return {};
+	const uint8_t *data = image.get() + info.data_offset;
+	std::unique_ptr<ImaPlayback> playback(new (std::nothrow) ImaPlayback);
+	if (!playback) return {};
+	// Use the full decoder's per-block routine for a partial final group.
+	// A shorter-than-header retail predictor stays on the compatibility path.
+	size_t tail_frames = 0;
+	if (tail && !Decode_Ima_Block(data + blocks * info.block_align, tail, info,
+		playback->window_, kFrames, &tail_frames)) return {};
+	const size_t physical = blocks * kFrames + tail_frames;
+	if (physical > kMaximumDecodedSamples / info.channels ||
+		(info.channels != 1U && info.sample_frames > physical)) return {};
+	// A large RIFF image can consist mostly of metadata or trailing chunks.
+	// Only adopt when the whole image and the window beat even trimmed PCM.
+	const size_t pcm_bytes = std::min<size_t>(physical, info.sample_frames) * info.channels * sizeof(int16_t);
+	if (bytes >= pcm_bytes || sizeof(ImaPlayback) >= pcm_bytes - bytes) return {};
+	for (size_t block = 0; block < blocks; ++block) {
+		for (size_t channel = 0; channel < info.channels; ++channel) {
+			if (data[block * info.block_align + 4U * channel + 2U] > 88U) return {};
+		}
+	}
+
+	playback->physical_ = physical;
+	playback->info_ = info;
+	playback->image_ = std::move(image);
+	playback->bytes_ = bytes;
+	playback->Refill(0U);
+	metadata = {};
+	metadata.channels = info.channels;
+	metadata.sample_rate = info.sample_rate;
+	metadata.fact_sample_frames = info.fact_sample_frames;
+	metadata.estimated_sample_frames = info.estimated_sample_frames;
+	metadata.untrimmed_sample_frames = static_cast<uint32_t>(physical);
+	metadata.trimmed_sample_frames = physical > info.sample_frames
+		? static_cast<uint32_t>(physical - info.sample_frames) : 0U;
+	parsed = std::move(info);
+	return playback;
+}
+
+void ImaPlayback::Refill(size_t frame)
+{
+	first_ = (frame / kFrames) * kFrames;
+	const uint8_t *block = image_.get() + info_.data_offset +
+		(frame / kFrames) * info_.block_align;
+	const size_t bytes = std::min<size_t>(info_.block_align,
+		info_.data_bytes - (frame / kFrames) * info_.block_align);
+	size_t written = 0;
+	if (!Decode_Ima_Block(block, bytes, info_, window_, kFrames, &written) ||
+		written != std::min(kFrames, physical_ - first_)) {
+		// Unreachable for the prevalidated immutable block layout.
+		std::fill_n(window_, (kFrames + 1U) * info_.channels, 0);
+		return;
+	}
+	// The first sample of the next block is its raw predictor. Read it
+	// directly so a fractional step across the boundary never decodes twice.
+	const size_t count = std::min(written, Frame_Count() - first_);
+	int16_t *next = window_ + count * info_.channels;
+	for (size_t ch = 0; ch < info_.channels; ++ch) {
+		if (first_ + count == Frame_Count()) next[ch] = window_[(count - 1U) * info_.channels + ch];
+		else if (first_ + count == physical_) next[ch] = 0; // mono fact padding
+		else next[ch] = Read_S16(block + info_.block_align + 4U * ch);
+	}
+}
+
 void Set_Exact_Decode_Reserve(bool enabled)
 {
 	g_exact_decode_reserve.store(enabled, std::memory_order_relaxed);

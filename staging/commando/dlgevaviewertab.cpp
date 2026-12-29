@@ -61,6 +61,7 @@
 //
 ////////////////////////////////////////////////////////////////
 EvaViewerTabClass::EvaViewerTabClass (int resource_id)	:
+	PreviewPending (false),
 	ListCtrl (NULL),
 	DescriptionCtrl (NULL),
 	AffiliationCtrl (NULL),
@@ -141,11 +142,11 @@ EvaViewerTabClass::On_Init_Dialog (void)
 	ListCtrl->Sort (ListSortCallback, 0);
 
 	//
-	//	Select and view the first entry by default
+	//	All pages initialize together, including the ones behind Objectives.
 	//
-	if (total_obj_count > 0) {
+	PreviewPending = (total_obj_count > 0);
+	if (PreviewPending) {
 		ListCtrl->Set_Curr_Sel (0);
-		View_Entry (0);
 	} else {
 		
 		if (AffiliationCtrl != NULL) {
@@ -275,8 +276,23 @@ EvaViewerTabClass::On_ListCtrl_Sel_Change
 	int					new_index
 )
 {
-	View_Entry (new_index);
-	return ;
+	PreviewPending = !Is_Visible ();
+	if (!PreviewPending) {
+		View_Entry (new_index);
+	}
+}
+
+
+void
+EvaViewerTabClass::On_Frame_Update (void)
+{
+	// Hidden pages tick too. Create the selected model just before the
+	// visible viewer's first camera and lighting update.
+	if (PreviewPending && Is_Visible ()) {
+		PreviewPending = false;
+		View_Entry (ListCtrl->Get_Curr_Sel ());
+	}
+	ChildDialogClass::On_Frame_Update ();
 }
 
 

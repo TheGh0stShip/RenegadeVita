@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Bounded audio and packed textures · December 29, 2026
+
+The [dev501 test table](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) records median and tail timings, memory, tradeoffs and validation. The M03 host stream occupied 475,380 bytes versus 1,871,392 bytes. Median stereo preparation fell from 1,084.96 to 76.63 µs and mixing rose from 3.02 to 7.60 µs per buffer. Adopted for eligible owned streams. The packed texture path saves 128 KiB per 256 × 256 upload and cost about 7% more host time. It remains optional pending native visual and performance checks.
+
 ## Compressed block layout and text atlases · December 29, 2026
 
 [Campaign and movie checks](BETA_TEXTURES_AND_PLAYBACK.md) · [Campaign memory model](campaign/MISSION_MEMORY_ESTIMATES.md)

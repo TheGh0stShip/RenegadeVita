@@ -1,5 +1,9 @@
 # Campaign beta readiness · 2026-12-29
 
+[Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) completed all nine M03–M11 missions with assistance at a 33 ms step. At 16 ms Sydney died in M06. The assisted run cannot establish normal progression. The latest internal package enables diagnostics and is unsuitable for a public release.
+
+## Earlier host checks
+
 [The current host and ARM checks](../BETA_TEXTURES_AND_PLAYBACK.md) passed
 M09 evacuation and reload, M06 and M08 bonus accounting, texture layout
 comparisons and simulated movie playback. The 33 ms assisted M08 start

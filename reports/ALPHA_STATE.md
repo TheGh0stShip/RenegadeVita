@@ -2,10 +2,15 @@
 
 ## December 29, 2026
 
+[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is the latest internal diagnostic alpha. It combines
+late campaign fixes, deferred EVA previews, bounded IMA audio and texture
+upload recovery. The 33 ms assisted run finished M03–M11. The 16 ms run
+lost Sydney in M06. Public downloads are unchanged.
+
 [Campaign and renderer work](BETA_TEXTURES_AND_PLAYBACK.md) credits the M09
 evacuation before victory, corrects M06 and M08 bonus totals, adds DXT3
-support and improves movie timing and audio drain. The latest source
-remains in alpha. Dev500 is the latest internal package.
+support and improves movie timing and audio drain. Dev500 was the latest
+internal package when those changes were first checked.
 
 [Work after dev500](BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged.
 

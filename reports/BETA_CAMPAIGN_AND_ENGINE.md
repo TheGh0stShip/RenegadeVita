@@ -1,7 +1,7 @@
 # Campaign and engine changes after dev500
 
 **Internal alpha · December 29, 2026.** [Dev500](DEV500_ENGINE_AND_CAMPAIGN.md)
-remains the last packaged build. The source in this revision passed a
+was the last packaged build at this point. This revision passed a
 native ARM link. No new VPK, emulator install, physical run or public
 release was made. The [campaign beta gates](campaign/BETA_READINESS.md)
 remain open.

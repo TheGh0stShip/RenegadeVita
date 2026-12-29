@@ -1,0 +1,16 @@
+Defer hidden EVA models until their first visible viewer update.
+
+--- a/commando/dlgevaviewertab.h
++++ b/commando/dlgevaviewertab.h
+@@ -169,4 +169,5 @@
+ 	void		On_Init_Dialog (void);	
+ 	void		On_Destroy_Dialog (void);	
++	void		On_Frame_Update (void) override;
+ 	void		View_Entry (int entry_index);
+ 
+@@ -182,4 +183,5 @@
+ 	//	Protected member data
+ 	////////////////////////////////////////////////////////////////
++	bool				PreviewPending;
+ 	ListCtrlClass *	ListCtrl;
+ 	DialogTextClass *	DescriptionCtrl;

@@ -35,13 +35,15 @@
 
 using RenegadeVitaAudio::DecodedWave;
 using RenegadeVitaAudio::WaveInfo;
+using RenegadeVitaAudio::ImaPlayback;
 
-// One decoded PCM image. Every voice that plays the same source image shares
+// One PCM image or an IMA image with a bounded decode window. Voices share
 // it, and a bounded cache keeps recently used images, so replaying a sound
 // does not decode its whole file again. References are guarded by the
 // provider mutex.
 struct RenegadeMilesPcm {
 	DecodedWave wave;
+	std::unique_ptr<ImaPlayback> ima;
 	size_t frames = 0;
 	U32 encoded_data_bytes = 0;
 	uint64_t source_hash = 0;
@@ -101,6 +103,7 @@ struct RenegadeMilesPreparedSource {
 	std::chrono::steady_clock::time_point image_ready;
 	DecodedWave wave;
 	WaveInfo info;
+	std::unique_ptr<ImaPlayback> ima;
 	std::unique_ptr<RenegadeVitaAudio::MpegPlayback> mpeg;
 	uint64_t source_hash = 0U;
 	size_t source_bytes = 0U;
@@ -416,7 +419,8 @@ uint64_t Hash_Image(const uint8_t *data, size_t bytes)
 
 size_t Pcm_Bytes(const RenegadeMilesPcm *pcm)
 {
-	return sizeof(*pcm) + pcm->wave.samples.capacity() * sizeof(int16_t);
+	return sizeof(*pcm) + pcm->wave.samples.capacity() * sizeof(int16_t) +
+		(pcm->ima ? pcm->ima->Resident_Bytes() : 0U);
 }
 
 void Release_Pcm(RenegadeMilesPcm *pcm)
@@ -516,6 +520,10 @@ bool Make_Pcm_Cache_Room(size_t bytes)
 
 void Cache_Pcm(RenegadeMilesPcm *pcm)
 {
+	// Preserve the single-image admission ceiling. Shrinking active dialogue
+	// must not displace effects that previously survived it.
+	if (pcm->ima && sizeof(*pcm) + pcm->wave.untrimmed_sample_frames *
+		pcm->wave.channels * sizeof(int16_t) > g_pcm_cache_budget / 4U) return;
 	const size_t bytes = Pcm_Bytes(pcm);
 	if (bytes > g_pcm_cache_budget / 4U || !Make_Pcm_Cache_Room(bytes)) return;
 	for (RenegadeMilesPcm *&slot : g_pcm_cache) {
@@ -876,10 +884,22 @@ bool Decode_Into_Sample(RenegadeMilesSample *sample, const void *data,
 	return true;
 }
 
-// An MPEG source adopts `source` (the playback keeps the encoded image);
-// any other source is decoded from it and leaves it with the caller.
+// Long IMA streams expand to roughly four times the file size. Only
+// transfer a privately owned image. Slabs and WWAudio's borrowed images
+// continue through the full decoder, as do all noncanonical block layouts.
+bool Prepare_Wave(std::unique_ptr<uint8_t[]> &image, const uint8_t *data,
+	size_t bytes, RenegadeMilesPreparedSource *prepared, bool can_adopt)
+{
+	if (can_adopt && image && bytes > 256U * 1024U) {
+		prepared->ima = ImaPlayback::Try_Open(image, bytes, prepared->wave, prepared->info);
+		if (prepared->ima) return true;
+	}
+	return RenegadeVitaAudio::Decode_Wave_With_Info(data, bytes,
+		&prepared->wave, &prepared->info, &prepared->error);
+}
+
 bool Prepare_Stream_Source(std::unique_ptr<uint8_t[]> &source, size_t bytes,
-	RenegadeMilesPreparedSource *prepared)
+	RenegadeMilesPreparedSource *prepared, bool can_adopt = true)
 {
 	if (prepared == nullptr || !source || bytes < 12U ||
 		bytes > kMaximumWaveBytes) {
@@ -896,8 +916,7 @@ bool Prepare_Stream_Source(std::unique_ptr<uint8_t[]> &source, size_t bytes,
 	}
 	prepared->cacheable = bytes <= kPcmCacheMaximumSourceBytes;
 	prepared->source_hash = prepared->cacheable ? Hash_Image(image, bytes) : 0U;
-	return RenegadeVitaAudio::Decode_Wave_With_Info(image, bytes,
-		&prepared->wave, &prepared->info, &prepared->error);
+	return Prepare_Wave(source, image, bytes, prepared, can_adopt);
 }
 
 // RVAU1 bit 2. A stream's decoded PCM enters the cache on its second open
@@ -968,7 +987,8 @@ bool Publish_Stream_Source_Locked(RenegadeMilesSample *sample,
 				Set_Error("decoded PCM allocation failed");
 				return false;
 			}
-			pcm->frames = prepared->wave.Frame_Count();
+			pcm->ima = std::move(prepared->ima);
+			pcm->frames = pcm->ima ? pcm->ima->Frame_Count() : prepared->wave.Frame_Count();
 			pcm->wave = std::move(prepared->wave);
 			pcm->encoded_data_bytes = prepared->info.data_bytes;
 			pcm->source_hash = prepared->source_hash;
@@ -1165,8 +1185,8 @@ void Advance_Silent_Voice(RenegadeMilesSample *sample, size_t source_frames,
 	sample->cursor = cursor;
 }
 
-template <bool Mono, bool Stream>
-void Mix_Pcm_Voice(RenegadeMilesSample *sample, const int16_t *pcm,
+template <bool Mono, bool Stream, bool Windowed>
+void Mix_Pcm_Frames(RenegadeMilesSample *sample, const int16_t *pcm,
 	size_t source_frames, size_t stride, double step, const float gains[2],
 	int32_t *accumulator, int32_t *stream_accumulator, size_t frames)
 {
@@ -1182,15 +1202,15 @@ void Mix_Pcm_Voice(RenegadeMilesSample *sample, const int16_t *pcm,
 		const float fraction = static_cast<float>(cursor - first);
 		int32_t left = 0;
 		int32_t right = 0;
+		const int16_t *a = Windowed ? sample->pcm->ima->Pair(first) : pcm + first * stride;
+		const int16_t *b = Windowed ? a + stride : pcm + second * stride;
 		if (Mono) {
-			const float start = pcm[first];
-			const float finish = pcm[second];
+			const float start = a[0];
+			const float finish = b[0];
 			const float interpolated = start + (finish - start) * fraction;
 			left = static_cast<int32_t>(interpolated * left_gain);
 			right = static_cast<int32_t>(interpolated * right_gain);
 		} else {
-			const int16_t *a = pcm + first * stride;
-			const int16_t *b = pcm + second * stride;
 			const float left_start = a[0];
 			const float left_finish = b[0];
 			const float left_value = left_start + (left_finish - left_start) * fraction;
@@ -1209,6 +1229,20 @@ void Mix_Pcm_Voice(RenegadeMilesSample *sample, const int16_t *pcm,
 		cursor += step;
 	}
 	sample->cursor = cursor;
+}
+
+template <bool Mono, bool Stream>
+void Mix_Pcm_Voice(RenegadeMilesSample *sample, const int16_t *pcm,
+	size_t source_frames, size_t stride, double step, const float gains[2],
+	int32_t *accumulator, int32_t *stream_accumulator, size_t frames)
+{
+	if (sample->pcm->ima) {
+		Mix_Pcm_Frames<Mono, Stream, true>(sample, pcm, source_frames, stride, step,
+			gains, accumulator, stream_accumulator, frames);
+	} else {
+		Mix_Pcm_Frames<Mono, Stream, false>(sample, pcm, source_frames, stride, step,
+			gains, accumulator, stream_accumulator, frames);
+	}
 }
 
 template <bool Stream>
@@ -1684,9 +1718,8 @@ bool Load_Stream_Source_Costed(const char *name, AIL_FILE_OPEN_CALLBACK file_ope
 		AIL_unlock();
 	}
 	*source_prepared = prepared->pinned != nullptr ||
-		RenegadeVitaAudio::Decode_Wave_With_Info(data, bytes, &prepared->wave,
-			&prepared->info, &prepared->error);
-	// The decode owns its PCM; publication never reads the image.
+		Prepare_Wave(image, data, bytes, prepared, lease.data == nullptr);
+	// Publication owns either the PCM or the adopted heap image.
 	g_stream_image_pool.Release(&lease);
 	image.reset();
 	return true;
@@ -1767,7 +1800,7 @@ RenegadeMilesPreparedSource *Prepare_Sound_Load(RenegadeSoundLoad &load, Renegad
 	}
 	// Preparation takes an MPEG image away, and WWAudio still has its address.
 	if (load.keep && RenegadeVitaAudio::Is_Mpeg_Media(load.image.get(), load.bytes)) return nullptr;
-	const bool decoded = Prepare_Stream_Source(load.image, load.bytes, prepared.get());
+	const bool decoded = Prepare_Stream_Source(load.image, load.bytes, prepared.get(), !load.keep);
 	if (!load.keep) load.image.reset();
 	return decoded ? prepared.release() : nullptr;
 }

@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Sydney and Petrova · December 29, 2026
+
+[Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) pairs four attachment animations with the actor tracks and restores a voice line through the original WAV fallback API. Host tests check the callback sequence and exact asset headers. Visual alignment, audible distance and normal completion remain open.
+
 ## Finale playback · December 29, 2026
 
 The movie player now waits for the last output block and hardware drain.

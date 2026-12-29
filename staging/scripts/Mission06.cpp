@@ -5633,7 +5633,7 @@ DECLARE_SCRIPT(M06_Collapse_Zone, "Zone_ID=0:int")
 
 					GameObject * l6_floorfire05 = Commands->Create_Object("Invisible_Object", Vector3(0.0f, 0.0f, 0.0f) );
 					Commands->Set_Model ( l6_floorfire05, "L6_floorfire05" );
-					Commands->Set_Animation(l6_floorfire05, "L6_floorfire04.L6_floorfire05", true);
+					Commands->Set_Animation(l6_floorfire05, "L6_floorfire05.L6_floorfire05", true);
 					
 					GameObject * l6_falldust15 = Commands->Create_Object("Invisible_Object", Vector3(0.0f, 0.0f, 0.0f) );
 					Commands->Set_Model ( l6_falldust15, "L6_falldust15" );

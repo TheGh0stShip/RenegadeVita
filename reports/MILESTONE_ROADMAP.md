@@ -2,6 +2,10 @@
 
 ## December 29, 2026
 
+[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines the post-dev500 work in a full diagnostic build. Compare fresh and saved M03 audio, confirm late-campaign presentation and test multi-scene memory. Keep the public alpha designation until the campaign gates pass.
+
+### Earlier source checks
+
 [Current campaign and renderer evidence](BETA_TEXTURES_AND_PLAYBACK.md)
 keeps the alpha designation. Establish reliable unassisted escorts, check
 M08 and M09 GPU use against the [revised model](campaign/MISSION_MEMORY_ESTIMATES.md)

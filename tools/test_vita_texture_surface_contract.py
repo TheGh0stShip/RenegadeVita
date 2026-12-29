@@ -77,7 +77,10 @@ int main() {
             "ULONG IDirect3DSurface8::Release(", "HRESULT IDirect3DSurface8::GetDesc(",
             "void IDirect3DSurface8::Set_Texture_Owner(", "void Destroy_Texture_Surface_Levels(",
             "bool Allocate_Texture_Surface_Levels(", "bool Attach_Texture_Surface_Copy(",
-            "bool Convert_Surface_To_RGBA(", "IDirect3DTexture8 *Create_Texture_From_Surface(",
+            "bool Convert_Surface_To_RGBA(", "bool Bound_Linear_Upload_Succeeded(",
+            "bool Upload_Texture_Level_From_Surface(", "IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(",
+            "ULONG IDirect3DBaseTexture8::AddRef(", "IDirect3DTexture8 *Create_Checkerboard_Fallback()\n{",
+            "IDirect3DTexture8 *Create_Texture_From_Surface(",
             "ULONG IDirect3DBaseTexture8::Release(",
         )
         with tempfile.TemporaryDirectory(prefix="atlas-upload-") as folder:

@@ -1188,6 +1188,14 @@ bool Upload_Retained_DDS_Chain(IDirect3DTexture8 *texture, bool replace,
 	texture->Uploaded = true;
 	return true;
 }
+
+// Pinned vitaGL's gpu_alloc_texture can fail a level-zero allocation without
+// raising a GL error. Query the bound object before publishing its name.
+bool Bound_Linear_Upload_Succeeded(UINT level)
+{
+	return glGetError() == GL_NO_ERROR &&
+		(level != 0U || vglGetTexDataPointer(GL_TEXTURE_2D) != NULL);
+}
 #endif
 
 bool Upload_Texture_Level_From_Surface(IDirect3DTexture8 *texture, UINT level)
@@ -1213,13 +1221,16 @@ bool Upload_Texture_Level_From_Surface(IDirect3DTexture8 *texture, UINT level)
 	}
 #if defined(__vita__)
 	(void)glGetError();
-	if (texture->NativeTexture == 0U) {
-		GLuint native = 0U;
+	// Redefining a packed image in place would free its storage before the
+	// larger allocation succeeds. Replace its single level transactionally.
+	const bool expand = texture->NativePackedTarga;
+	if (level != 0U && (expand || !texture->Uploaded)) return false;
+	GLuint native = expand ? 0U : texture->NativeTexture;
+	if (native == 0U) {
 		glGenTextures(1, &native);
 		if (native == 0U) return false;
-		texture->NativeTexture = native;
 	}
-	glBindTexture(GL_TEXTURE_2D, texture->NativeTexture);
+	glBindTexture(GL_TEXTURE_2D, native);
 	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
 		texture->GetLevelCount() > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
@@ -1232,7 +1243,25 @@ bool Upload_Texture_Level_From_Surface(IDirect3DTexture8 *texture, UINT level)
 		description.Height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
 	Texture_Pool_Probe_End(pool_probe, static_cast<unsigned>(description.Width), static_cast<unsigned>(description.Height));
 	}
-	if (glGetError() != GL_NO_ERROR) return false;
+	if (!Bound_Linear_Upload_Succeeded(level)) {
+		if (native != texture->NativeTexture) {
+			RenegadeVitaRenderer::Release_Texture(native);
+		} else if (level == 0U && vglGetTexDataPointer(GL_TEXTURE_2D) == NULL) {
+			// vitaGL freed the old allocation during this in-place redefinition.
+			// Keep the handle for a retry, but never draw from missing storage.
+			texture->Uploaded = false;
+		}
+		return false;
+	}
+	if (expand) {
+		RenegadeVitaRenderer::Release_Texture(texture->NativeTexture);
+		RenegadeVitaRenderer::Record_Texture_Release(texture->ResidentBytes);
+		texture->ResidentBytes = RenegadeVitaTexturePacking::Linear_Texture_Bytes(
+			description.Width, description.Height, 4U);
+		RenegadeVitaRenderer::Record_Texture_Upload(texture->ResidentBytes);
+		texture->NativePackedTarga = false;
+	}
+	texture->NativeTexture = native;
 #else
 	if (texture->NativeTexture == 0U) texture->NativeTexture = 1U;
 #endif
@@ -1385,17 +1414,8 @@ IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(IDirect3DSurface8 *surface,
 	const D3DSURFACE_DESC &description, TextureClass::MipCountType mip_level_count)
 {
 	if (description.Format != D3DFMT_A1R5G5B5 ||
-		surface->Get_Pitch() < description.Width * 2U) {
+		surface->Get_Pitch() != description.Width * 2U) {
 		return NULL;
-	}
-	std::vector<uint16_t> packed(static_cast<size_t>(description.Width) *
-		description.Height);
-	uint32_t checksum = 2166136261U;
-	for (unsigned y = 0U; y < description.Height; ++y) {
-		checksum = RenegadeVitaTexturePacking::Pack_A1R5G5B5_Row(
-			surface->Get_Data() + static_cast<size_t>(y) * surface->Get_Pitch(),
-			description.Width,
-			packed.data() + static_cast<size_t>(y) * description.Width, checksum);
 	}
 	IDirect3DTexture8 *texture = new (std::nothrow) IDirect3DTexture8;
 	if (texture == NULL) return NULL;
@@ -1406,10 +1426,8 @@ IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(IDirect3DSurface8 *surface,
 		static_cast<uint32_t>(mip_level_count);
 	if (texture->MipLevels == 0U) texture->MipLevels = 1U;
 	texture->SourceFormat = description.Format;
-	// Identity of the packed 5551 words (diagnostic; a different checksum
-	// domain from the RGBA8888 path, like the native DXT block checksum).
-	texture->PixelChecksum = checksum;
-	texture->ResidentBytes = packed.size() * sizeof(uint16_t);
+	texture->ResidentBytes = RenegadeVitaTexturePacking::Linear_Texture_Bytes(
+		description.Width, description.Height, 2U);
 	texture->ReferenceCount = 1U;
 	texture->HasAlpha = true;
 	(void)glGetError();
@@ -1425,16 +1443,22 @@ IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(IDirect3DSurface8 *surface,
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	// GL_RGBA/GL_UNSIGNED_SHORT_5_5_5_1 with internal GL_RGBA is vitaGL's
-	// fast_store copy into SCE_GXM_TEXTURE_FORMAT_U5U5U5U1_RGBA.
+	// The archive decoder owns this private surface. vitaGL's fast_store
+	// copies synchronously to SCE_GXM_TEXTURE_FORMAT_U5U5U5U1_RGBA. Restore
+	// the source even on failure, before the ordinary RGBA fallback reads it.
+	unsigned char *pixels = surface->Get_Data();
+	const size_t count = static_cast<size_t>(description.Width) * description.Height;
+	texture->PixelChecksum = RenegadeVitaTexturePacking::Pack_A1R5G5B5_In_Place(pixels, count);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, description.Width, description.Height,
-		0, GL_RGBA, GL_UNSIGNED_SHORT_5_5_5_1, packed.data());
-	if (glGetError() != GL_NO_ERROR) {
+		0, GL_RGBA, GL_UNSIGNED_SHORT_5_5_5_1, pixels);
+	RenegadeVitaTexturePacking::Restore_A1R5G5B5_In_Place(pixels, count);
+	if (!Bound_Linear_Upload_Succeeded(0U)) {
 		RenegadeVitaRenderer::Release_Texture(native);
 		delete texture;
 		return NULL;
 	}
 	texture->NativeTexture = native;
+	texture->NativePackedTarga = true;
 	texture->Uploaded = true;
 	RenegadeVitaRenderer::Record_Texture_Decode();
 	RenegadeVitaRenderer::Record_Texture_Upload(texture->ResidentBytes);
@@ -1523,7 +1547,12 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 	if (texture->MipLevels == 0U) texture->MipLevels = 1U;
 	texture->SourceFormat = description.Format;
 	texture->PixelChecksum = checksum;
+#if defined(__vita__)
+	texture->ResidentBytes = RenegadeVitaTexturePacking::Linear_Texture_Bytes(
+		description.Width, description.Height, 4U);
+#else
 	texture->ResidentBytes = rgba.size();
+#endif
 	texture->ReferenceCount = 1U;
 	texture->HasAlpha = description.Format == D3DFMT_A8R8G8B8 ||
 		description.Format == D3DFMT_A4R4G4B4 ||
@@ -1549,7 +1578,7 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 		0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
 	Texture_Pool_Probe_End(pool_probe, static_cast<unsigned>(description.Width), static_cast<unsigned>(description.Height));
 	}
-	if (glGetError() != GL_NO_ERROR) {
+	if (!Bound_Linear_Upload_Succeeded(0U)) {
 		RenegadeVitaRenderer::Release_Texture(native);
 		delete texture;
 		RenegadeVitaRenderer::Record_Texture_Upload_Failure();
@@ -1594,7 +1623,11 @@ IDirect3DTexture8 *Create_Checkerboard_Fallback()
 	texture->MipLevels = 1U;
 	texture->SourceFormat = D3DFMT_A8R8G8B8;
 	texture->PixelChecksum = 0xA7B5A561U;
+#if defined(__vita__)
+	texture->ResidentBytes = RenegadeVitaTexturePacking::Linear_Texture_Bytes(2U, 2U, 4U);
+#else
 	texture->ResidentBytes = sizeof(pixels);
+#endif
 	texture->ReferenceCount = 1U;
 	texture->HasAlpha = true;
 	texture->DiagnosticFallback = true;
@@ -1613,7 +1646,7 @@ IDirect3DTexture8 *Create_Checkerboard_Fallback()
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2, 2, 0, GL_RGBA,
 		GL_UNSIGNED_BYTE, pixels);
-	if (glGetError() != GL_NO_ERROR) {
+	if (!Bound_Linear_Upload_Succeeded(0U)) {
 		RenegadeVitaRenderer::Release_Texture(native);
 		delete texture;
 		return NULL;
@@ -2082,7 +2115,7 @@ IDirect3DTexture8 *Load_Targa_Texture(const char *filename,
 #if defined(__vita__)
 	const uint64_t decoded_us = sceKernelGetProcessTimeWide();
 #endif
-	// The archive member can be decoded again, so the RGBA8888 GPU image is the
+	// The archive member can be decoded again, so the GPU image is the
 	// only resident form; the source-format CPU surface is rebuilt on the first
 	// GetSurfaceLevel/LockRect (Materialize_Lazy_Targa_Surface_Levels). If the
 	// name cannot be kept, retain the copy exactly as before.

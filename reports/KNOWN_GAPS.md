@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev507](DEV507_ENGINE.md) fixes Protect remaining visible or arriving late during the M11 failure countdown. A late win still ends play before the last two primary objectives change. Full ordinary routes through M06, M09 and M11 remain open. Validate console weather, audio startup and animation bounds.
+[Dev507](DEV507_HARDWARE.md) reached M11 from M03 on two assisted host repeats. One completed the campaign. Earlier attempts stopped at M07. Initial M05 discovery timing varied even on the same executable. PSTV still has an M03 hitch and an M04 opening over 87 ms. Player audio and unassisted progress remain open.
 
 [Dev506 console checks](DEV506_HARDWARE.md) confirmed slower M04 rain queries on both attempts. The M11 opening averaged 28.98 FPS. Every frame-zero audio snapshot needed the longer diagnostic retry. A separate host replay exposed a stale Protect objective during M11 defeat. Ordinary escort progress in M06, M09 and M11 remains open.
 

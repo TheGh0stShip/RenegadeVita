@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+[Physical results](DEV507_HARDWARE.md) now cover six PSTV sessions. A separate assisted host repeat reached the end of M11 from M03. The tests below describe the earlier engineering checks.
+
 The [dev506 console sessions](DEV506_HARDWARE.md) exposed a slower rain query, an audio setup race that the development build could mask, and repeated animation work during M03 loading. A separate M11 host run showed an active objective surviving the loss of the escort. This build keeps the original engine, scripts, data formats and frame sequence.
 
 ## Weather collision

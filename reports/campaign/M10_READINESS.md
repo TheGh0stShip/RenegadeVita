@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · The assisted M03–M11 repeat at 33 ms reached the original M10 victory callback at 4,009.81 seconds and restored inventory into M11. This run used player assistance throughout the campaign and leaves ordinary progression open.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 799 complete frames. The first 600 stationary frames averaged 59.42 FPS. The control check missed its exact sample and skipped movement. EVA showed pending objective 1003 and the original Quit path completed. A separate recording captured short forward and reverse movement, followed by the menu. The helipad objective review below leaves two possible radar targets unresolved.

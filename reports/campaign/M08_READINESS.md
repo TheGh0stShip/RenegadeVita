@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · The assisted 33 ms run from M03 reached the original M08 victory callback at 2,923.22 seconds and restored inventory into M09. This host observation adds no new physical M08 evidence.
+
 ## Dev506 on PSTV · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · The PSTV session reached EVA 801 and a clean Quit after 290 frames. One of the first 120 exceeded 33.333 ms. The lighting shortcut applied to 240 groups in the opening, a small workload. Assisted host runs reached M09 at all three simulation steps.

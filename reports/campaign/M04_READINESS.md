@@ -1,5 +1,9 @@
 # M04 cargo ship readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · Both matched PSTV repeats improved on dev506 after the weather rollback. The first frames took 88.225 and 87.005 ms with identical opening camera coordinates, draws and vertices. Startup still exceeds the frame budget.
+
 ## Dev506 on PSTV · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · Both stationary checks reached the same 7,200 opening draws. The first frame took 91.971 and 91.441 ms, against 86.875 ms in dev505. Restore the previous weather traversal. Those runs do not cover the complete cargo ship route.

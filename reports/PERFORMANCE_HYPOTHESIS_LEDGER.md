@@ -2,7 +2,7 @@
 
 ## Dev507 · December 29, 2026
 
-[Engine tests](DEV507_ENGINE.md) restore the dev505 weather walk after two slower PSTV openings. Bounds-only pose reuse avoided 3,800 child transformations in two M03 opening bursts. The median host batch fell from 34.074 to 18.095 µs. A broader cache added 50 ns to the median later frame and was dropped. A separate M11 lookup saved under 0.6% of host pre-render time and was omitted.
+[Physical decision](DEV507_HARDWARE.md) · Keep dev505 weather traversal. Average M04 opening weather time fell from 76.969 to 72.725 ms between the paired dev506 and dev507 PSTV runs. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. The M03 opening still peaked at 51.537 ms. The private direction-based pan comparison needs physical listening and timing evidence.
 
 ## Dev506 · December 29, 2026
 

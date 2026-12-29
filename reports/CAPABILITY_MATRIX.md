@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev507](DEV507_ENGINE.md) passed nine host reloads, the M11 loss display check and three late victories. | Measure weather and audio startup on PSTV, check animation and cover ordinary escort play. |
+| [Dev507 console and campaign results](DEV507_HARDWARE.md) include six PSTV sessions and a complete assisted M03–M11 host sequence. | Verify unassisted progress, player audio, long sessions and visible motion. |
+| [Dev507](DEV507_ENGINE.md) passed nine host reloads, the M11 loss display check and three late victories. | Check attachment motion and ordinary escort play. |
 | [Dev506 hardware](DEV506_HARDWARE.md) recorded 2,082 frames across six missions and a separate M11 finale from a late checkpoint. | Restore the previous M04 weather traversal. Check player audio startup and normal escort progress. |
 | [Dev506](DEV506_ENGINE.md) passed M03–M11 host reloads and M11 finale replays at three simulation rates. The audio worker now waits for driver setup. | Check audible playback and visible lighting in normal play. |
 | [Dev505 hardware](DEV505_HARDWARE.md) recorded 3,914 timing frames in nine missions. The M04, M07 and M11 markers appeared at the predicted locations on PSTV. | Confirm the full routes, audio and sustained performance. Repeat M07’s interrupted menu exit. |

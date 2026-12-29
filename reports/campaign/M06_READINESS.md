@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · PSTV M06 took 38.846 ms on its first frame, with 16.445 ms in weather queries. Dev506 spent 16.938 ms on those queries. The first frame drew 93 batches against 88 previously, so the effect of traversal alone is unclear. A separate assisted host run from M03 completed this escort and restored inventory into M07. The initial dev506 attempts at 33 and 50 ms had lost Sydney. This variability leaves ordinary play open.
+
 ## Dev506 on PSTV · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · The 335-frame session reached EVA 601 and a clean Quit. Weather took 16.938 ms on the first frame. Two separate assisted host routes ended with Sydney’s death. The script immediately marks 611 failed and dispatches the loss. No successful ordinary escort run is claimed.

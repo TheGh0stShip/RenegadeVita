@@ -1,5 +1,9 @@
 # M09 readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · A 33 ms assisted run from M03 completed the M09 escort and restored inventory into M10. Starts from M07 lost the escort at point 44 on both 16 and 50 ms steps. The active M09 callbacks fail Protect immediately. The M11 delayed display fix is specific to that mission.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 399 complete frames. Frame five took 26.584 ms. All 120 opening frames stayed below 33.33 ms with no foreground reads or seeks. EVA selected objective 900. This supports retaining the [effect preload](../DEV504_ENGINE.md).

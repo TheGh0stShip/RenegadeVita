@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev507 · console and campaign](reports/DEV507_HARDWARE.md) | Both PSTV rain checks improved. An assisted host repeat completed M03–M11 with no teleports or skipped goals. |
 | [Dev507 · engine](reports/DEV507_ENGINE.md) | Restores the earlier rain queries, coordinates audio setup, reuses unchanged poses for attachment bounds and corrects the M11 loss display. |
 | [Dev506 · hardware](reports/DEV506_HARDWARE.md) | The PSTV completed the M11 ending from a late checkpoint. Two M04 checks confirmed slower weather queries. |
 | [Dev506 · engine](reports/DEV506_ENGINE.md) | The mixer waits for driver setup. M04 weather queries use less CPU time on host. M11 now guards escort warnings and late mission results. |

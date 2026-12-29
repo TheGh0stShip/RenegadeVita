@@ -62,7 +62,7 @@ The [finale checker](../tools/check_m11_finale.py) matched the M11 rank and movi
 
 ## Host progression checks
 
-Six assisted runs used the [same host executable](DEV506_ENGINE.md) at fixed steps without restarts. These are separate from the console timings. The original engine restored inventory on 18 handoffs. Assistance recorded 76,940 restorations, one teleport in M05 and zero skipped goals. All six attempts ultimately ended in a mission loss.
+Six assisted runs used the [same host executable](DEV506_ENGINE.md) at fixed steps without restarts. These are separate from the console timings. The original engine restored inventory on 18 handoffs. Assistance recorded 76,940 health and armor points restored, one teleport in M05 and zero skipped goals. All six attempts ultimately ended in a mission loss.
 
 | Start | Step | Successful handoffs | Last observed event |
 | --- | ---: | ---: | --- |
@@ -79,7 +79,7 @@ The M11 loss exposed a HUD problem. In a replay instrumented at the original mis
 
 Three additional assisted starts used a private relink of the dev506 host build. The probe counted every [automatic check, explicit enable request and spawn call](../staging/combat/spawn.cpp), including direct calls while a spawner was disabled. Each of 100581, 100582 and 100586 stayed disabled at all 1,286 checks. None received an enable request or attempted a spawn. Positive controls 100323 and 105889 attempted six and nine spawns respectively. This narrows the [three unresolved bindings](campaign/SCRIPT_BINDING_CLOSURE.md) on these routes. It does not establish their retail behavior or cover other routes.
 
-| Step | Checks per ID | Control attempts 100323 / 105889 | Restorations / teleports / skipped goals | Original result |
+| Step | Checks per ID | Control attempts 100323 / 105889 | Health and armor points restored / teleports / skipped goals | Original result |
 | ---: | ---: | --- | --- | --- |
 | 16 ms | 699 | 2 / 3 | 9,002 / 1 / 1 | Won at 1,396.71 s |
 | 33 ms | 314 | 2 / 4 | 8,405 / 0 / 0 | Won at 631.03 s |

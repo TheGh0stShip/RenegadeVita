@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · The PSTV M11 opening averaged 34.379 ms across the first 120 frames, with 70 late frames. Over 193 recorded frames the session averaged 27.73 FPS. The first 120 frames had 27,541 draw calls, up from 27,083 in dev506, and 24,862 mesh submissions, up from 24,533. The mean exceeded the 30 FPS budget. Different workloads limit the comparison. The assisted 33 ms M03 repeat reached all nine original wins and reset the terminal state. Both M11 defeat comparisons added only the failed objective and its HUD message. The earlier [PSTV score and movie run](../DEV506_HARDWARE.md) used dev506 and a late save.
+
 ## Dev506 on PSTV · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · The opening averaged 28.98 FPS across 213 frames. A separate assisted host run lost Sydney before the terminal. Protect remained on screen during the five-second failure delay. A host probe counted 1,286 automatic checks per unresolved spawner across three assisted M11 starts, including two wins. None of the three received an enable request or attempted a spawn. Both positive controls did. Other routes and retail parity remain open. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint.

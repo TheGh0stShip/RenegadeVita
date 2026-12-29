@@ -1,4 +1,257 @@
 {
+  "dev507_physical_20261229": {
+    "report": "reports/DEV507_HARDWARE.md",
+    "engine_commit": "a42b37eeacbe7d374b07ca3aabf4581c3b228b9b",
+    "self_sha256": "9aed64f5e182ccfcaee1da29bc52ce1326ab3f82157043a4f18688cd255ece61",
+    "engineering_checks": 6,
+    "physical_acceptance": false,
+    "public_release": false,
+    "verified_pstv_restores": 6,
+    "handheld_operations": 0,
+    "complete_timing_frames": 1863,
+    "opening_frames": 720,
+    "opening_frames_over_33333_us": 90,
+    "startup_snapshots": 12,
+    "startup_no_retry_or_silence": 12,
+    "setup_fields": [
+      "recovered",
+      "silent",
+      "recovered_low",
+      "extended",
+      "recovery_peak_us"
+    ],
+    "sessions": {
+      "pstv/dev507-m03-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "4abf990cb7e90818b4cc2a7099aebf318b866de861b383b2a83c6af19670dc97",
+        "frames": 370,
+        "first_120_normal_groups": [
+          44037,
+          3331
+        ],
+        "first_120_mean_p95_ms": [
+          28.07,
+          43.854
+        ],
+        "over_33333_us": 17,
+        "output_written_failed_starved": "2670/0/0"
+      },
+      "pstv/dev507-m04-01": {
+        "clean_exit": true,
+        "stationary": true,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "9a0eec4c090962fe140c08d1ad8ac102d2bae8f852da5bf2c42032aee380fec3",
+        "frames": 324,
+        "first_120_normal_groups": [
+          18000,
+          666
+        ],
+        "first_120_mean_p95_ms": [
+          16.92,
+          17.542
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2679/0/0"
+      },
+      "pstv/dev507-m04-02": {
+        "clean_exit": true,
+        "stationary": true,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "aaeaf789df74769a1256fd3b8738e884d19fbde0c577a77532f832014405360c",
+        "frames": 248,
+        "first_120_normal_groups": [
+          18000,
+          616
+        ],
+        "first_120_mean_p95_ms": [
+          16.978,
+          17.837
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2525/0/0"
+      },
+      "pstv/dev507-m06-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "d8f75a76824cad6a72e7b79d16833c64e98cbc63b8e8f402133fee9c99d564ea",
+        "frames": 360,
+        "first_120_normal_groups": [
+          20876,
+          934
+        ],
+        "first_120_mean_p95_ms": [
+          17.521,
+          20.29
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2456/0/0"
+      },
+      "pstv/dev507-m07-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "04a6cae6591a53468d958602548781850e53a9faa3e71cef6474cd419cf3740c",
+        "frames": 368,
+        "first_120_normal_groups": [
+          51720,
+          1689
+        ],
+        "first_120_mean_p95_ms": [
+          17.793,
+          24.15
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "2573/0/0"
+      },
+      "pstv/dev507-m11-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "setup": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "first_mixer_wait": null,
+        "session_sha256": "be3341d0fe4ce2f3ea0ae7dbded01f7dc89951bdd1e1fa9a57efedec9989359e",
+        "frames": 193,
+        "first_120_normal_groups": [
+          83735,
+          7996
+        ],
+        "first_120_mean_p95_ms": [
+          34.379,
+          39.423
+        ],
+        "over_33333_us": 70,
+        "output_written_failed_starved": "2270/0/0"
+      }
+    },
+    "assisted_route_repeats": {
+      "ms33": {
+        "start": "M03",
+        "end": "M11",
+        "won": 9,
+        "inventory_handoffs": 8,
+        "health_armor_points_restored": 35416,
+        "restarts": 0,
+        "teleports": 0,
+        "skipped_goals": 0,
+        "finale_state_reset": true,
+        "host_log_sha256": "67f7db8e514480f3140c50c1701dadd54d387f9feadebfe2c42867b83bc3d212"
+      },
+      "ms50": {
+        "start": "M03",
+        "failed": "M11",
+        "won": 8,
+        "inventory_handoffs": 8,
+        "health_armor_points_restored": 32008,
+        "restarts": 0,
+        "teleports": 0,
+        "skipped_goals": 0,
+        "host_log_sha256": "065a56038a23483ba195caf5ea146753ae16a4badde93c07e4580851569f833e"
+      }
+    },
+    "bounds_comparison": {
+      "host_runs": 2,
+      "hits": 11452,
+      "verified_pivots": 170011,
+      "transform_or_visibility_mismatches": 0
+    }
+  },
   "dev507_engine_20261229": {
     "build": "A3.5-dev507",
     "report": "reports/DEV507_ENGINE.md",
@@ -276,7 +529,7 @@
       "assisted_attempts": 6,
       "successful_inventory_handoffs": 18,
       "failed_attempts": 6,
-      "restorations": 76940,
+      "health_armor_points_restored": 76940,
       "teleports": 1,
       "skipped_goals": 0
     }

@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · The PSTV run covered 25.162 game units and reached a clean Quit after 370 frames. The worst frame still took 51.537 ms. The dev506 comparison came from a different console. No handheld speedup is claimed.
+
 ## Dev506 on Vita · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · The first handheld attempt stopped under the input guard. The retry reached 379 frames, 6.616 units of travel and a clean Quit. Frame 12 was slowest in both attempts. A replay traced repeated hierarchy bounds evaluations to that point.

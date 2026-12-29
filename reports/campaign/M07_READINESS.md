@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · The PSTV run reached EVA 709, moved 1.152 units and exited through Quit after 368 frames. None of the opening frames exceeded 33.333 ms. One assisted M03 start lost this mission at 33 ms. A repeat crossed it on the way to M11.
+
 ## Dev506 on PSTV · December 29, 2026
 
 [Console and host checks](../DEV506_HARDWARE.md) · The PSTV session reached EVA 709 and exited through Quit after 321 frames. None of the first 120 frames exceeded 33.333 ms. There was one silent fallback by frame 120. The independent assisted run from M03 at 16 ms lost objective 702.

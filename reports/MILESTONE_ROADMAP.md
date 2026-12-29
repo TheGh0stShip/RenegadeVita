@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev507](DEV507_ENGINE.md) restores dev505 weather traversal and fixes two M11 objective display races. Compare M04 and M06 opening weather, M03 bounds and M07 audio startup on console. Longer normal escort routes, audio and visual checks remain.
+[Dev507](DEV507_HARDWARE.md) passed eight consecutive inventory handoffs and the M11 terminal reset in an assisted host repeat. Next, cover ordinary mission routes and the release audio configuration. M03 still hitches on frame 12. Keep separate physical checks for M04 entry, the longer M11 route, lifecycle and sustained pacing.
 
 [Dev506 checks](DEV506_HARDWARE.md) include the M11 score and ending on PSTV. Restore dev505 weather traversal, fix the M11 delayed defeat display and verify driver initialization at player retry limits. Full campaign routes and sustained performance remain open.
 

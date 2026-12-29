@@ -1,5 +1,9 @@
 # M05 campaign readiness
 
+## Dev507 · December 29, 2026
+
+[Campaign evidence](../DEV507_HARDWARE.md) · Two repeats of the same host build at the same 33 ms step diverged in a logged discovery message, while the opening dialogue and issue time of objective 503 matched. A separate instrumented comparison found no transform or visibility mismatch across 170,011 recalculated pivots in M03–M05.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 290 complete frames. The player moved 4.05 units and EVA selected objective 503. All 120 opening frames were below 33.33 ms. The mixer reported 2,221 successful output writes with no starvation. Normal completion remains open.

@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev507](DEV507_ENGINE.md) restores the previous weather traversal after the PSTV slowdown. It keeps the mixer waiting through 3D setup, avoids repeated M03 hierarchy work and fixes the M11 escort loss display. The host passed all nine M03–M11 reloads. Native packaging and Vita3K readback passed. This is an internal alpha. Public downloads are unchanged.
+[Dev507 console and campaign results](DEV507_HARDWARE.md) cover 1,863 PSTV frames across six sessions. Both M04 repeats improved after the weather rollback. All 12 mixer startup snapshots recorded zero retries and zero silent buffers. An assisted 33 ms host run completed M03–M11 with eight inventory handoffs. The initial run stopped in M07. Normal progression and physical acceptance remain open. Public downloads are unchanged.
 
 [Dev506 hardware results](DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS. This internal alpha leaves public downloads unchanged.
 

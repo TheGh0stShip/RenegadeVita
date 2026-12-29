@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Physical checkpoint · December 29, 2026
+
+The [PSTV load](../DEV501_HARDWARE.md) restored three objectives and M10CON064, which completed at frame 458. EVA showed pending 1003 and its description. The stationary run completed 2,818 renders. The initial dynamic count differed from host by three. Later objectives and memory pressure while moving remain unverified.
+
 ## Radar notice · December 29, 2026
 
 M03CON068 is local to M03. M10CON068 uses a different string. When the named lookup fails, the two linked entry zones now request the original localized remark 3765 once through the speech engine. A live key conversation takes priority. The static name miss remains visible. Verify audible delivery and subtitle timing during normal play. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).

@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Physical movement · December 29, 2026
+
+[Hardware record](../DEV501_HARDWARE.md) covers the same beach checkpoint on both devices. All 657 measured renders closed. The movement totals were 25.24 game units on PSTV and 6.67 on handheld. Both entered EVA and quit. The PSTV footage missed 68 frames. This does not cover village progression or the keycard route.
+
 ## Keycard history · December 29, 2026
 
 An early pickup can bypass the briefing entirely. A confirmed grant now creates a hidden 1007 entry when needed, then credits it once. A late briefing leaves the completed entry alone. Both host steps recorded completed 1007. Check EVA and guidance visually. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).

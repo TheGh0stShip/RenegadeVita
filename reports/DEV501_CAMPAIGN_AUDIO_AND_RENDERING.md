@@ -117,5 +117,4 @@ on readback. The emulator stayed closed.
 
 ## Hardware checks
 
-The original saves, settings and executables for the handheld and PSTV
-passed a 19-file backup check. Device results are pending.
+[Dev501 hardware tests](DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.

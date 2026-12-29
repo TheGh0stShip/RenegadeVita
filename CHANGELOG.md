@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Physical checks](reports/DEV501_HARDWARE.md) cover M03 on handheld and PSTV, the M10 conversation and objective display, and an M08 memory test. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free.
+
 - [Dev501](reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines campaign, EVA, audio and texture work in one internal diagnostic package. It restores five animation references and an M11 voice cue. No download changed.
 
 - [Campaign, graphics and movie changes](reports/BETA_TEXTURES_AND_PLAYBACK.md) correct the M06 and M08 score totals, finish M09’s escort objectives before victory, add native DXT3 uploads and speed up texture conversion. Movies wait for the final audio block and distinguish a skip from a completed film. This is source work with no new download.

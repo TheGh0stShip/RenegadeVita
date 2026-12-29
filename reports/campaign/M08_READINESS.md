@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Physical checkpoint · December 29, 2026
+
+[Hardware record](../DEV501_HARDWARE.md) covers a stationary test from the assisted goal 14 fixture. Free video memory at frames 120 and 10,800 was 12,669,056 and 12,139,280 bytes. A depth buffer and texture storage account for all but 20 bytes of the difference. The original goal 14 setup used assistance. Movement, progression and a longer soak remain open.
+
 ## Bonus objectives · December 29, 2026
 
 The score screen now counts the two hidden tasks 808 and 809

@@ -1,4 +1,113 @@
 {
+  "dev501_physical_20261229": {
+    "build": "A3.5-dev501",
+    "source": "1341e3e6480b20533a29a23d1daaa3d1537bbfd4",
+    "self": "3d0222c0ad94f84725d7a190d513ebb6bcc99b0ca978ab2606effbab9a863175",
+    "report": "reports/DEV501_HARDWARE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "M03": {
+      "source": "PSTV M02 to M03 campaign checkpoint",
+      "sha256": "a4559f670b733de3e6e4d24a4f01f4e8932b6b88168b6efcbe122baad44efed0",
+      "pilot": false,
+      "pstv": {
+        "log_sha256": "714c1a35435bbb209e8cb27962c149375f48e87bd19db7985611c5c70ca125e8",
+        "frames": 266,
+        "avg_fps": 36.772,
+        "frame_us_median_p95_p99_max": [
+          26056.5,
+          37390,
+          45677.45,
+          53628
+        ],
+        "over_33333us": 21,
+        "motion": 25.244,
+        "clean_exit": true,
+        "restored_files": 23,
+        "original_self_restored": true,
+        "recorded_gameplay_frames": 198,
+        "longest_capture_gap_us": 613697,
+        "stereo_blocks": 3356,
+        "stereo_drops": 0,
+        "elapsed_fps": 36.085
+      },
+      "handheld": {
+        "log_sha256": "fc032025ea6dc5957d6d7820f28db86038a48894d8ac7310e330df0cf176e73d",
+        "frames": 391,
+        "avg_fps": 37.31,
+        "frame_us_median_p95_p99_max": [
+          25139,
+          35944,
+          43147.9,
+          49367
+        ],
+        "over_33333us": 32,
+        "motion": 6.669,
+        "clean_exit": true,
+        "restored_files": 29,
+        "original_self_restored": true,
+        "recording": false,
+        "elapsed_fps": 36.882
+      }
+    },
+    "M10": {
+      "device": "PSTV",
+      "source": "standalone neutral host checkpoint",
+      "sha256": "8b01d76c9e1757257599329ae6ec1a368063b4b27dd8c520c45e59e8c53b8db7",
+      "log_sha256": "66a28168b9de4b0e6442f661cc6f6e7bfec48b4431f901b7ffcf7557dbeb710b",
+      "pilot": false,
+      "recording": false,
+      "frames": 2818,
+      "movement": 0,
+      "elapsed_fps": 59.829,
+      "frame_us_median_p95_p99_max": [
+        16501.5,
+        17095.6,
+        20388.79,
+        26809
+      ],
+      "over_33333us": 0,
+      "restored_objective_count": 3,
+      "visible_objective": 1003,
+      "conversation_end_frame": 458,
+      "clean_exit": true,
+      "restored_files": 23,
+      "original_self_restored": true
+    },
+    "M08": {
+      "device": "PSTV",
+      "source": "assisted host goal 14 checkpoint",
+      "sha256": "fd525f5bd34c880dc1dd9a925683845693b064144fd836f0c4c7c81d6ccad885",
+      "log_sha256": "298174ff9ad6f60dfb68f5d4672115ea8e1d94a7781c1041dafe47be7b00b322",
+      "pilot": false,
+      "recording": false,
+      "movement_input": false,
+      "frames": 11076,
+      "pacing_frames": 11077,
+      "elapsed_ms": 185045,
+      "flight_rows": 4096,
+      "over_33333us": 2,
+      "objective": 804,
+      "frame_120": {
+        "vram_free": 12669056,
+        "depth": 0,
+        "mesh": 131818,
+        "textures": 70440360,
+        "heap_in_use": 109560416
+      },
+      "frame_10800": {
+        "vram_free": 12139280,
+        "depth": 524300,
+        "mesh": 131818,
+        "textures": 70445816,
+        "heap_in_use": 110419224,
+        "heap_left": 99115336
+      },
+      "clean_exit": true,
+      "restored_files": 23,
+      "original_self_restored": true
+    }
+  },
   "dev501_campaign_audio_rendering_20261229": {
     "source_parent": "797070c21ec7eb5317951c5feb187870b7cac4c9",
     "report": "reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md",

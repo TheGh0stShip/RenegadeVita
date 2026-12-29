@@ -2,11 +2,10 @@
 
 ## Campaign, EVA, renderer and WWAudio · December 29, 2026
 
-[█████░] 5/6 [local checks](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) passed. Staging, host link, 275 focused tests,
-1,423 pure tests and the packaged ARM build passed. The assisted M03 start
-cleared M03–M11 at 33 ms and lost Sydney in M06 at 16 ms. The emulator
-installation matched all seven files and stayed closed. Physical checks
-remain separate. The overnight backup check passed for both devices.
+[█████░] 5/6 [local checks](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) passed. The assisted 16 ms route still lost Sydney in M06.
+The [physical tests](DEV501_HARDWARE.md) covered M03 on both devices and M10 on PSTV. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free.
+All trials ended with original files restored. Unassisted progression, moving
+late-game performance and content parity remain open.
 
 ## Escort, movie and texture work · December 29, 2026
 

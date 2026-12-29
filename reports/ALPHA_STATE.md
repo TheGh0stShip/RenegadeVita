@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev501 hardware tests](DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.
+
 [Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is the latest internal diagnostic alpha. It combines
 late campaign fixes, deferred EVA previews, bounded IMA audio and texture
 upload recovery. The 33 ms assisted run finished M03–M11. The 16 ms run

@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Physical dev501 measurements · December 29, 2026
+
+The [hardware record](DEV501_HARDWARE.md) separates elapsed times from the engine’s measured frame durations and capture timestamps. The M03 frame-time p95 was 37.39 ms on PSTV and 35.94 ms on handheld. Each reported a 583,772-byte largest live PCM allocation at frame 120, compared with 1,871,368 bytes in an older PSTV slot 2 load. Effects, input and recording differed. Keep the memory change and avoid attributing a frame-rate change to it.
+
 ## Bounded audio and packed textures · December 29, 2026
 
 The [dev501 test table](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) records median and tail timings, memory, tradeoffs and validation. The M03 host stream occupied 475,380 bytes versus 1,871,392 bytes. Median stereo preparation fell from 1,084.96 to 76.63 µs and mixing rose from 3.02 to 7.60 µs per buffer. Adopted for eligible owned streams. The packed texture path saves 128 KiB per 256 × 256 upload and cost about 7% more host time. It remains optional pending native visual and performance checks.

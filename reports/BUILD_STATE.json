@@ -103,6 +103,31 @@
         "clean": true,
         "restored_files": 23,
         "log_sha256": "3e14eea1de9c7bcdabcf4c0cc19f61a889f4e4a2fc23d7682b7cbe9c39e21d99"
+      },
+      {
+        "map": "M03",
+        "frames": 251,
+        "stationary": true,
+        "quit": {
+          "primary": true,
+          "entries": 276,
+          "playing": 0,
+          "paused": 276
+        },
+        "writes": 5632,
+        "recovered": 1,
+        "silent": 1,
+        "late": 14,
+        "intervals": 119,
+        "interval_ms": [
+          22.67,
+          40.167,
+          49.122,
+          50.241
+        ],
+        "clean": true,
+        "restored_files": 23,
+        "log_sha256": "90be6b245c2fc09560150de1685e6282aebc493260a49ef7344ab5956899e2b7"
       }
     ]
   },

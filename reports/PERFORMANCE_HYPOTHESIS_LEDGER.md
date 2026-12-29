@@ -4,6 +4,8 @@
 
 [Campaign and engine measurements](DEV512_ANIMATION_AND_EVACUATION.md#engine-measurements) · The M03 two-frame bounds median fell from 164.439 to 141.088 µs. The worst sample rose from 218.127 to 285.305 µs. Over 192 M08 host pauses the median longest mixer hold fell from 1.220 to 0.610 µs. The warm-only worst rose. Retain both targeted changes for device comparison. Keep the original ray traversal and lighting path.
 
+[Matched PSTV results](DEV512_ANIMATION_AND_EVACUATION.md#matched-pstv-openings) · Four dev512 PSTV sessions exited cleanly. M07 reached pending objective 703 and logged two silent blocks by exit. Across three matched openings, late intervals fell from 34 to 25 of 357. M03 improved from 25 to 11, M11 rose from 9 to 13 and M08 from zero to one. The matched saves had different draw counts. The measurements cannot isolate either host optimization. Keep the comparisons open for sustained movement and audible playback.
+
 ## Dev511 · December 29, 2026
 
 [Paired player runs](DEV511_WEATHER_AND_RENDERING.md) · Late intervals fell from 46 to 34 across five matched openings. M03 and preparation time regressed. M11 still used the depth check fallback. Keep the guarded changes under review pending repeated comparisons. The initial M04 ray batch improved at all three host steps. The M11 string buffers held at 457,907 bytes across five samples.

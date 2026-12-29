@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev512](DEV512_ANIMATION_AND_EVACUATION.md) Check M05 facial motion against speech and M07 evacuation through ordinary interaction on hardware. Two M08 drop scripts animate when invoked, but their campaign trigger is unconfirmed. The remaining 143 failed registry checks span 13 names. Physical frame pacing, audio and campaign acceptance remain open.
+[Dev512](DEV512_ANIMATION_AND_EVACUATION.md) Check M05 facial motion against speech and M07 evacuation through ordinary interaction on hardware. Two M08 drop scripts animate when invoked, but their campaign trigger is unconfirmed. The remaining 143 failed registry checks span 13 names. M03 and M11 still miss the opening frame budget. Two silent blocks in the M07 final reading require follow-up. Physical campaign acceptance remains open.
 
 [Dev511](DEV511_WEATHER_AND_RENDERING.md) M03 missed 25 of 119 intervals, up from 20. The M11 checkpoint still exceeded 33.333 ms. M04 needs a short warm-up run. A simulated M08 pause advanced facial animation ahead of the dialogue clock. M08 also recorded a silent block on exit and the intro before M05 dropped one frame. Ordinary campaign completion, physical listening and visual checks, stable frame pacing, suspend and long sessions remain open.
 

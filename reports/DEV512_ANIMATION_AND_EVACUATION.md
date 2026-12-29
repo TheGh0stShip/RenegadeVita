@@ -105,3 +105,36 @@ The canonical package consumed the retained dev318 host integration log. It ran 
 - The mixer reported 8,618 writes and no failed writes. It recorded no silence through frame 4,560, then two silent blocks by exit. The last decision came 9.529 seconds after the final gameplay frame and 1.022 seconds before the pre-exit record. The first decision time is unknown. The two intro movies dropped no frames. Sound and picture still need direct review.
 
 The game exited through the original menu. The original executable and all 23 backed-up files matched after restoration. The PSTV was idle. The verified private session log has SHA-256 `48b50ea2615c41220b48c2eb37abad8b5ac75280bf48c96a0232dca3a0fdcdec`.
+
+## Matched PSTV openings
+
+The three ordinary player runs below followed the M07 test. The paired [dev511 runs](DEV511_WEATHER_AND_RENDERING.md#pstv-player-sessions) used the same save bytes and load path. Player and camera positions were fixed and matched across all 120 opening frames. M03 used the earlier PSTV transition save. M11 and M08 used host checkpoints. M07 used a different save and is excluded.
+
+The table uses 119 differences between consecutive frame timestamps per opening, including work outside the frame timer. Entries are median / p95 / p99 / worst in ms with linear interpolation. Late means over 33.333 ms. Hidden steps ran behind the loading picture.
+
+| Save | Dev511 | Dev512 | Late intervals | Hidden steps |
+| --- | --- | --- | ---: | ---: |
+| M03 | 27.512 / 40.759 / 48.649 / 49.741 | 21.398 / 39.832 / 47.186 / 50.197 | 25 → 11 | 3 → 3 |
+| M11 | 29.536 / 34.195 / 34.960 / 38.776 | 29.897 / 34.766 / 38.005 / 40.556 | 9 → 13 | 2 → 2 |
+| M08 | 16.712 / 21.234 / 24.203 / 28.031 | 16.735 / 21.346 / 26.538 / 38.907 | 0 → 1 | 2 → 2 |
+
+**M03.** The 11 late intervals in frames 2–30 persisted. Total time beyond the threshold in those frames fell from 98.447 to 95.631 ms. In frames 31–120, late intervals fell from 14 to zero and mean render time fell from 20.292 to 16.277 ms. The worst opening interval still rose slightly. The first 120 frames submitted 19,474 draws on dev511 and 19,784 on dev512. The runs differed in scene work and cannot isolate the character bounds change. The live checkpoint did not confirm health and control in time to start walking. The trace verifies a stationary comparison only.
+
+**M11.** The opening had four more late intervals. The first 120 frames recorded 27,274 draws on dev511 and 27,111 on dev512. Each trial then applied the same 830 ms input sequence including release. The moving portion averaged 30.87 and 31.84 FPS respectively. The following rows include every consecutive interval in which the logged player position changed. The walk is too short to estimate sustained performance.
+
+| Build | Moving frames | Distance along path | Median / p95 / p99 / worst, ms | Late |
+| --- | ---: | ---: | --- | ---: |
+| Dev511 | 184–204 | 4.134 | 31.600 / 36.910 / 38.357 / 38.719 | 8 of 21 |
+| Dev512 | 200–221 | 4.194 | 30.930 / 34.487 / 35.069 / 35.223 | 5 of 22 |
+
+**M08.** Frame 19 accounted for the one late interval. It took 38.907 ms between timestamps, with 20.068 ms of simulation and 18.769 ms of rendering. It included two texture requests and two uploads, with no decode recorded. The earlier run had none on this frame and submitted 25 draws against 31 on dev512. The trace does not identify the cause of the extra work. The silent block seen on dev511 exit did not recur here. This run covered the opening only. It did not trigger either troop drop or test synchronization after suspension.
+
+All four dev512 sessions used the ordinary menu and exited cleanly through EVA and Quit. Each session restored the previous executable, verified all 23 backed-up files, released inputs and left the PSTV idle. The handheld was untouched. There were 5,406 gameplay frames and 4,871 retained rows. All retained rows matched the executable and mission. None reported an incomplete render, missing texture, renderer error or audio write failure. No visual or listening assessment was made.
+
+| Save | Frames | Session FPS | Audio writes / silent blocks | Intro drops | Verified log SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| M03 | 283 | 41.12 | 5,404 / 0 | 0 | `52f47304f162ef09dc1e7037706b082cd19268b88ea2f4649d8d96f30cd705e4` |
+| M11 | 239 | 32.51 | 5,192 / 0 | 0 | `429854ac6def8cf13ec74c4b836d20a8be771e3884a0c7c3601fff85a833f1b8` |
+| M08 | 253 | 58.76 | 5,409 / 0 | 0 | `f9adae3137904bee6c7578a39ec910f4b1494661651be349611c009a36becbb6` |
+
+The [GitHub workflow for the dev512 code](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52561665794) was still running at the end of the four sessions. ThreadSanitizer had passed. The ARM and ASan/UBSan jobs were pending at that time.

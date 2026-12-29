@@ -2,7 +2,7 @@
 
 ## Campaign evacuation, assets and frame pacing · December 29, 2026
 
-[█████░] 5/6 evidence checks complete. [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) passed the corrected ARM build, all 40,925 dispatch slots, 19 identity checks and a seven-file Vita3K installation comparison. The final assisted 33 ms host run cleared M03–M11 with two teleports, 32,264 restored points and no skipped route goals. Both other steps ended in M07. From a mid-mission save the PSTV advanced through the M07 departure conversation to pending objective 703 and exited cleanly. The last 4,096 stationary frames averaged 59.94 FPS. Two silent audio blocks were counted by exit. Compare M03, M11 and M08 on the same player build. The port remains in alpha.
+[██████] 6/6 dev512 evidence checks complete. [PSTV results](DEV512_ANIMATION_AND_EVACUATION.md#matched-pstv-openings) · Four dev512 PSTV sessions exited cleanly. M07 reached pending objective 703 and logged two silent blocks by exit. Across three matched openings, late intervals fell from 34 to 25 of 357. M03 improved from 25 to 11, M11 rose from 9 to 13 and M08 from zero to one. Compare longer movement routes and check audio during the transition from EVA to Quit. The port remains in alpha.
 
 ## Restart memory, frame pacing and M04 rain · December 29, 2026
 

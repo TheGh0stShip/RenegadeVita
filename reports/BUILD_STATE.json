@@ -69,6 +69,69 @@
         "silent_blocks": 2,
         "verified_files": 23,
         "idle": true
+      },
+      {
+        "mission": "M03",
+        "log_sha256": "52f47304f162ef09dc1e7037706b082cd19268b88ea2f4649d8d96f30cd705e4",
+        "frames": 283,
+        "retained": 283,
+        "opening_intervals_over_33333_us": 11,
+        "opening_gaps_ms": [
+          21.398,
+          39.832,
+          47.186,
+          50.197
+        ],
+        "elapsed_fps": 41.12,
+        "distance": 0,
+        "video_drops": 0,
+        "audio_writes": 5404,
+        "audio_failed": 0,
+        "silent_blocks": 0,
+        "verified_files": 23,
+        "idle": true
+      },
+      {
+        "mission": "M11",
+        "log_sha256": "429854ac6def8cf13ec74c4b836d20a8be771e3884a0c7c3601fff85a833f1b8",
+        "frames": 239,
+        "retained": 239,
+        "opening_intervals_over_33333_us": 13,
+        "opening_gaps_ms": [
+          29.897,
+          34.766,
+          38.005,
+          40.556
+        ],
+        "elapsed_fps": 32.51,
+        "distance": 4.194,
+        "video_drops": 0,
+        "audio_writes": 5192,
+        "audio_failed": 0,
+        "silent_blocks": 0,
+        "verified_files": 23,
+        "idle": true
+      },
+      {
+        "mission": "M08",
+        "log_sha256": "f9adae3137904bee6c7578a39ec910f4b1494661651be349611c009a36becbb6",
+        "frames": 253,
+        "retained": 253,
+        "opening_intervals_over_33333_us": 1,
+        "opening_gaps_ms": [
+          16.735,
+          21.346,
+          26.538,
+          38.907
+        ],
+        "elapsed_fps": 58.76,
+        "distance": 0,
+        "video_drops": 0,
+        "audio_writes": 5409,
+        "audio_failed": 0,
+        "silent_blocks": 0,
+        "verified_files": 23,
+        "idle": true
       }
     ]
   },

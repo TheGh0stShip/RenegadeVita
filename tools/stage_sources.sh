@@ -3139,6 +3139,26 @@ test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "3d44cef18c
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-transport-hierarchy.patch"
 test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "883efc46f47abd0bdddea38b484d329355519983aa4d2b31adcf4d81580863be"
+test "$(sha256sum "$rv_stage/wwlib/rndstrng.h" | cut -d' ' -f1)" = "a995b7770eae6a2bd0f7fae4bdb6b9fcf69d883183eefc2d0999dc5d02f04098"
+test "$(sha256sum "$rv_stage/combat/surfaceeffects.h" | cut -d' ' -f1)" = "dfb65d153f2c058f9a035eaa0704e3e7c010e340a27b3ae21da0ed669f76c5d3"
+test "$(sha256sum "$rv_stage/combat/surfaceeffects.cpp" | cut -d' ' -f1)" = "00f3df78bb0ffd0885d0dff5a4b2a96a61c3b26b9d17e8c974fd5d6148e4d51b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-beta-decal-pictures.patch"
+test "$(sha256sum "$rv_stage/wwlib/rndstrng.h" | cut -d' ' -f1)" = "8e404829a7e1939afaaa3c6543bc0112787990d06169718549e467b96dbb8c6b"
+test "$(sha256sum "$rv_stage/combat/surfaceeffects.h" | cut -d' ' -f1)" = "2b978c245aa6c97ae909b09ebd75108b2c4e246344d207a56b16013d009d11fd"
+test "$(sha256sum "$rv_stage/combat/surfaceeffects.cpp" | cut -d' ' -f1)" = "15dd19e09b57410334b3b206626d9e2074dd06465ed7709e7f7047f368463653"
+test "$(sha256sum "$rv_stage/wwmath/colmathline.cpp" | cut -d' ' -f1)" = "9ffba687f547d39ab2ab69beda1fd43dee989049456cc432e81180dbedfc6429"
+test "$(sha256sum "$rv_stage/wwmath/tri.cpp" | cut -d' ' -f1)" = "e66a2392290e29a2bcaebb04d1ac08f721188a0f2f7d41a4ce7a40a9ff0a3b1c"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "285146fb120b0efdf413b4f3f43fdb15963e74be1e3da748c810a7327c59f413"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-beta-nearest-triangle.patch"
+test "$(sha256sum "$rv_stage/wwmath/colmathline.cpp" | cut -d' ' -f1)" = "41acdb1b9c1c812eb7f378333352225f8f0653276cf74515373b020e85fb0434"
+test "$(sha256sum "$rv_stage/wwmath/tri.cpp" | cut -d' ' -f1)" = "a5b00bd3d2cfe2a3bd9e518f261b702d127bca785894b1953815ca0d7d4f4d8a"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "a7760c64ab16689c85eef35c8f00b34372cb26e1ca0ac6df222ef0c98306d08d"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "bf6969a6f9c919423e0d84b43edb215def6938cdd6cbdad4912d014e6f31042c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-sample-lock.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "0f03719c9a1efc3b80134c0e92ab5d20b893ff1da547d9c044c440ab8c978b2c"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

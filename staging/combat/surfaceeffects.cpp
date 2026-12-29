@@ -431,6 +431,28 @@ void	SurfaceEffectsManager::Init( void )
    _IsSurfaceEffectsInitted = true;
 }
 
+// Called on the loading thread after Init. Use the resolved database, including
+// any level overrides. Never draw a random choice or retain database pointers.
+void SurfaceEffectsManager::Collect_Decal_Textures(DynamicVectorClass<StringClass> &names)
+{
+	if (!_IsSurfaceEffectsInitted) return;
+	for (int surface = 0; surface < SURFACE_TYPE_MAX; ++surface) {
+		for (int hitter = 0; hitter < NUM_HITTER_TYPES; ++hitter) {
+			const SurfaceEffectClass *effect = SurfaceEffectsDatabase[surface][hitter];
+			if (!effect) continue;
+			const auto &choices = effect->Decal.Get_Choices();
+			for (int index = 0; index < choices.Count(); ++index) {
+				StringClass leaf(true);
+				Strip_Path_From_Filename(leaf, choices[index]);
+				if (leaf.Is_Empty()) continue;
+				int i = 0;
+				while (i < names.Count() && names[i].Compare_No_Case(leaf) != 0) ++i;
+				if (i == names.Count() && !names.Add(leaf)) return;
+			}
+		}
+	}
+}
+
 void	SurfaceEffectsManager::Shutdown( void )
 {
 #if (RECYCLE_EMITTERS)

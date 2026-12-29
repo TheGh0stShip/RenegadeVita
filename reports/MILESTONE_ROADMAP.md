@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev503](DEV503_ENGINE.md) reached a native package. Compare frame time, peak heap, graphics memory and mixer gaps with dev502. Check images created directly by effects outside the surface table.
+
 [Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) adds M04–M09. Next, address weather ray setup on first display, identify the M09 mid-frame read and compare sustained M11 mesh cost while preserving script timing. Confirm actual escort progression separately.
 
 [Dev502](DEV502_SCENE_LOADING.md) restores three asset lookups in the original loader. Check the transport and particle effects in play, investigate the unresolved M06 animation requests and measure moving scenes on both consoles.

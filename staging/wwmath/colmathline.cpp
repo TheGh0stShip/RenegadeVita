@@ -211,36 +211,17 @@ bool CollisionMath::Collide(const LineSegClass & line,const TriClass & tri,CastR
 	num = -(Vector3::Dot_Product(plane.N,line.Get_P0()) - plane.D);
 	t = num/den;
 
-	/*
-	** If t is not between 0 and 1, the line containing the segment intersects
-	** the plane but the segment does not
-	*/
-	if ((t < 0.0f) || (t > 1.0f)) {
-		return false;
-	}
-
+	// A farther hit cannot change the result. Keep the original strict
+	// comparison so coplanar ties still belong to the first triangle.
+	if (!(t >= 0.0f && t <= 1.0f && t < res->Fraction)) return false;
 	ipoint = line.Get_P0() + t*line.Get_DP();
+	if (!tri.Contains_Point(ipoint)) return false;
 
-	/*
-	** Check if this point is inside the triangle
-	*/
-	if (!tri.Contains_Point(ipoint)) {
-		return false;
-	}
-
-	/*
-	** Ok, we hit the triangle, set the collision results
-	*/
-	if (t < res->Fraction) {
-		res->Fraction = t;
-		res->Normal = plane.N;
-		if (res->ComputeContactPoint) {
-			res->ContactPoint = line.Get_P0() + res->Fraction * line.Get_DP();
-		}
-		TRACK_COLLISION_RAY_TRI_HIT;
-		return true;
-	}
-	return false;
+	res->Fraction = t;
+	res->Normal = plane.N;
+	if (res->ComputeContactPoint) res->ContactPoint = ipoint;
+	TRACK_COLLISION_RAY_TRI_HIT;
+	return true;
 }
 
 bool CollisionMath::Collide(const LineSegClass & line,const SphereClass & sphere,CastResultStruct * res)

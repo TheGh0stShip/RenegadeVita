@@ -28,13 +28,13 @@
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
    "needs-retail-data": 19,
-   "needs-upstream": 67,
+   "needs-upstream": 68,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 192,
    "runs-build-script": 2,
    "sanitizer": 164,
-   "sanitizer-optional": 13,
+   "sanitizer-optional": 14,
    "skips-without-retail": 18,
    "tsan": 6,
    "uses-repo-build-dir": 3
@@ -1747,7 +1747,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },
@@ -2960,10 +2960,13 @@
    "run": "module",
    "lane": "compiled",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer-optional"
    ],
    "reasons": [
-    "compiler: c++"
+    "compiler: c++",
+    "-fsanitize behind a condition or in an invoked script"
    ]
   },
   "tools/test_registry_storage.py": {

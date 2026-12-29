@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Renderer, weather, storage and mixer · December 29, 2026
+
+[█████░] 5/6 evidence gates complete. [Dev503](DEV503_ENGINE.md) passed 74 focused and 1,424 pure tests. All seven installed files matched in Vita3K. The first four physical runs exited cleanly and both consoles were restored. M09 still had the frame-five file wait, M04 spent 77.33 ms on weather in the first frame and M11 averaged below 30 FPS. M06, M10 and repeat measurements remain.
+
 ## Scene loading and rendering · December 29, 2026
 
 [█████░] 5/6 local gates complete. [M03–M11 on PSTV](DEV502_CAMPAIGN_TIMING.md) now have nine clean checkpoint sessions. All paired restores matched. The M06 host check confirmed the original zone and emitter behavior at three simulation steps. Normal progression, visual parity and M11 performance remain open.

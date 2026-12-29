@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev503](DEV503_ENGINE.md) still needs a fix for the M09 frame-five stall and sustained work on M11 rendering. Host timings cover isolated CPU paths. Verify both against the original device checkpoints.
+
 [Nine PSTV checkpoints](DEV502_CAMPAIGN_TIMING.md) still leave M04 and M06 weather startup, M09 file waits, M11 mesh costs and brief audio contention unresolved. The M06 host test observed live particles in both triggered fixed-position effects. Zone 6 stayed inactive in the original relocation sequence. Compare the collapse in normal play.
 
 [Dev502](DEV502_SCENE_LOADING.md) still lacks the M06 fall-fire animation tracks numbered 02, 03 and 05. Evaluate their scene behavior against retail. One shared file still returns a loader failure. Assisted runs lost Sydney in M06 and M11. The 28 unresolved audio names are loading-plan findings, with audible impact still unknown.

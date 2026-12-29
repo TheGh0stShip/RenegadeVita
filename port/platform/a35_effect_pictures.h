@@ -11,6 +11,7 @@
 #include "physresourcemgr.h"
 #include "ringobj.h"
 #include "sphereobj.h"
+#include "surfaceeffects.h"
 #include "texture.h"
 #include "weaponmanager.h"
 #include <string>
@@ -64,6 +65,28 @@ void For_Each_Effect_Picture(Load load)
 		if (texture != NULL) load(*texture);
 		body->Release_Ref();
 	}
+}
+
+// PhysDecalSysClass asks for the stripped filename and the full mip chain.
+// Leave addressing and random selection to the original surface effect.
+template <typename Continue, typename Load>
+unsigned For_Each_Decal_Picture(Continue may_load, Load load)
+{
+	WW3DAssetManager *const assets = WW3DAssetManager::Get_Instance();
+	if (assets == NULL) return 0;
+	DynamicVectorClass<StringClass> decals;
+	SurfaceEffectsManager::Collect_Decal_Textures(decals);
+	for (int i = 0; i < decals.Count(); ++i) {
+		// DDSFileClass replaces the last three bytes in a 256-byte name.
+		const int length = decals[i].Get_Length();
+		if (length < 5 || length >= 256 || decals[i].Peek_Buffer()[length - 4] != '.') continue;
+		if (!may_load()) break;
+		TextureClass *texture = assets->Get_Texture(decals[i], TextureClass::MIP_LEVELS_ALL);
+		if (texture == NULL) continue;
+		load(*texture);
+		texture->Release_Ref();
+	}
+	return static_cast<unsigned>(decals.Count());
 }
 
 // Renegade Vita, the PS Vita and PlayStation TV port. Copyright (C) 2026 TheGh0stShip and contributors.

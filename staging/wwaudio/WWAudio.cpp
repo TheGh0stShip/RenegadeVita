@@ -1742,7 +1742,7 @@ WWAudioClass::Get_2D_Sample (const AudibleSoundClass &sound_obj)
 		if (sample != NULL) {
 
 			// Get a pointer to the object that is currently using this sample
-			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::AIL_sample_user_data (sample, INFO_OBJECT_PTR);
+			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
 			if (sound_obj == NULL) {
 
 				// Return this sample handle to the caller
@@ -1811,7 +1811,7 @@ WWAudioClass::Get_3D_Sample (const Sound3DClass &sound_obj)
 		if (sample != NULL) {
 
 			// Get a pointer to the object that is currently using this sample
-			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::AIL_3D_object_user_data (sample, INFO_OBJECT_PTR);
+			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
 			if (sound_obj == NULL) {
 
 				// Return this sample handle to the caller
@@ -3701,11 +3701,11 @@ WWAudioClass::Update_Fade (void)
 AudibleSoundClass *
 WWAudioClass::Peek_2D_Sample (int index)
 {
-	if (index < 0 || index > m_2DSampleHandles.Count ()) {
+	MMSLockClass lock;
+	if (index < 0 || index >= m_2DSampleHandles.Count ()) {
 		return NULL;
 	}
 
-	MMSLockClass lock;
 	AudibleSoundClass *retval = NULL;
 
 	//
@@ -3713,7 +3713,7 @@ WWAudioClass::Peek_2D_Sample (int index)
 	//
 	HSAMPLE sample = m_2DSampleHandles[index];
 	if (sample != NULL) {
-		retval = (AudibleSoundClass *)::AIL_sample_user_data (sample, INFO_OBJECT_PTR);
+		retval = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
 	}
 
 	return retval;
@@ -3728,11 +3728,11 @@ WWAudioClass::Peek_2D_Sample (int index)
 AudibleSoundClass *
 WWAudioClass::Peek_3D_Sample (int index)
 {
-	if (index < 0 || index > m_3DSampleHandles.Count ()) {
+	MMSLockClass lock;
+	if (index < 0 || index >= m_3DSampleHandles.Count ()) {
 		return NULL;
 	}
 
-	MMSLockClass lock;
 	AudibleSoundClass *retval = NULL;
 
 	//
@@ -3740,7 +3740,7 @@ WWAudioClass::Peek_3D_Sample (int index)
 	//
 	H3DSAMPLE sample = m_3DSampleHandles[index];
 	if (sample != NULL) {
-		retval = (AudibleSoundClass *)::AIL_3D_object_user_data (sample, INFO_OBJECT_PTR);
+		retval = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
 	}
 
 	return retval;

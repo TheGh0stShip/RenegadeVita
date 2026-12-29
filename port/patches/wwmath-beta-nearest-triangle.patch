@@ -1,0 +1,85 @@
+Reject losing triangle hits before containment, preserve strict ties and reuse the validated mesh transform.
+
+--- a/wwmath/colmathline.cpp
++++ b/wwmath/colmathline.cpp
+@@ -212,34 +212,15 @@
+ 	t = num/den;
+ 
+-	/*
+-	** If t is not between 0 and 1, the line containing the segment intersects
+-	** the plane but the segment does not
+-	*/
+-	if ((t < 0.0f) || (t > 1.0f)) {
+-		return false;
+-	}
+-
++	// A farther hit cannot change the result. Keep the original strict
++	// comparison so coplanar ties still belong to the first triangle.
++	if (!(t >= 0.0f && t <= 1.0f && t < res->Fraction)) return false;
+ 	ipoint = line.Get_P0() + t*line.Get_DP();
+-
+-	/*
+-	** Check if this point is inside the triangle
+-	*/
+-	if (!tri.Contains_Point(ipoint)) {
+-		return false;
+-	}
+-
+-	/*
+-	** Ok, we hit the triangle, set the collision results
+-	*/
+-	if (t < res->Fraction) {
+-		res->Fraction = t;
+-		res->Normal = plane.N;
+-		if (res->ComputeContactPoint) {
+-			res->ContactPoint = line.Get_P0() + res->Fraction * line.Get_DP();
+-		}
+-		TRACK_COLLISION_RAY_TRI_HIT;
+-		return true;
+-	}
+-	return false;
++	if (!tri.Contains_Point(ipoint)) return false;
++
++	res->Fraction = t;
++	res->Normal = plane.N;
++	if (res->ComputeContactPoint) res->ContactPoint = ipoint;
++	TRACK_COLLISION_RAY_TRI_HIT;
++	return true;
+ }
+ 
+--- a/wwmath/tri.cpp
++++ b/wwmath/tri.cpp
+@@ -282,8 +282,8 @@
+ 			side_mask |= NEG;
+ 		}
+-	}
+-	
+-	bool my_intersect = (side_mask != (POS | NEG));
+-	return my_intersect;
++		// No later edge can clear either bit.
++		if (side_mask == (POS | NEG)) return false;
++	}
++	return true;
+ #endif
+ 
+--- a/ww3d2/mesh.cpp
++++ b/ww3d2/mesh.cpp
+@@ -1223,4 +1223,5 @@
+ 	** everything need not.
+ 	*/
++	const Matrix3D &validated_world = Get_Transform();
+ 	if (	raytest.CollisionType != COLLISION_TYPE_ALL &&
+ 			!Model->Get_Flag(MeshModelClass::ALIGNED) &&
+@@ -1230,10 +1231,10 @@
+ 		Model->Get_Bounding_Sphere(&sphere);
+ 		Vector3 center;
+-		Matrix3D::Transform_Vector(Get_Transform(),sphere.Center,&center);
++		Matrix3D::Transform_Vector(validated_world,sphere.Center,&center);
+ 		if (raytest.Cull_Geometry(center,sphere.Radius * 1.001f + 0.02f)) return false;
+ 	}
+ 
+ 	Matrix3D world_to_obj;
+-	Matrix3D world=Get_Transform();
++	Matrix3D world=validated_world;
+ 
+ 	// if aligned or oriented rotate the mesh so that it's aligned to the ray

@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev503 · December 29, 2026
+
+[Host comparisons and decisions](DEV503_ENGINE.md) cover triangle tests, vertex layouts, guarded sample scans and preloading surface pictures. M06 had a worse p99 for the isolated triangle test. A second normal cache was slower and was discarded. The console check must account for the different shader timer scope and measure loading cost as well as frame time.
+
 ## Campaign frame and transform costs · December 29, 2026
 
 [Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) separates the M04 and M06 weather startup cost from M09 storage work and M11 per-frame mesh work. Preserve the current startup behavior until the timing of script and input delivery can be matched.

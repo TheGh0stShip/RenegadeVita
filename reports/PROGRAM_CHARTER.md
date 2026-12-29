@@ -43,7 +43,7 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 29, 2026, [dev502](DEV502_SCENE_LOADING.md) is the
+As of December 29, 2026, [dev503](DEV503_ENGINE.md) is the
 latest internal diagnostic alpha package. It includes the [engine](BETA_CAMPAIGN_AND_ENGINE.md)
 and [renderer and campaign](BETA_TEXTURES_AND_PLAYBACK.md) changes.
 The [public VPK and prerelease](../docs/CURRENT_STATUS.md)

@@ -46,6 +46,8 @@
 #endif
 
 class	Matrix3D;
+class StringClass;
+template<class T> class DynamicVectorClass;
 class PhysClass;
 class	PhysicalGameObj;
 
@@ -74,6 +76,7 @@ public:
 	static	void	Shutdown( void );
 	// Between two levels, once the scene is empty and before the assets go.
 	static	void	Release_Idle_Emitters( void );
+	static void Collect_Decal_Textures(DynamicVectorClass<StringClass> &names);
 
 	static	void	Enable_Effects( bool enable )			{ Mode = MODE_FULL; }
 	static	bool	Are_Effects_Enabled( void )			{ return (Mode != MODE_OFF); }

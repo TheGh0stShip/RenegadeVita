@@ -5756,6 +5756,24 @@ static void Warm_Effect_Pictures(A31VitaLoadingPresenter &presenter, const char 
 	});
 	A30_Vita_Log("A4 %s effect pictures: named=%u loaded=%u stopped=%u elapsed_us=%llu\n", label, named, loaded,
 		stopped ? 1U : 0U, static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+	if (stopped) return;
+	const auto &stats = RenegadeVitaRenderer::Get_Statistics();
+	const uint64_t begin = sceKernelGetProcessTimeWide(), uploads = stats.texture_uploads;
+	const uint64_t missing = stats.texture_missing, fallback = stats.texture_checkerboard_fallbacks;
+	unsigned attempts = 0U;
+	const unsigned decals = For_Each_Decal_Picture([&] {
+		if (attempts % 8U == 0U) stopped = Loading_Must_Stop(RenegadeMemoryBudget::LEVEL_TEXTURES);
+		return !stopped;
+	}, [&](TextureClass &texture) {
+		if (texture.Is_Initialized()) return;
+		texture.Init();
+		if (++attempts % 32U == 0U) presenter.Render_Original_Progress("effect_pictures");
+	});
+	A30_Vita_Log("A4 %s surface decals: named=%u attempts=%u uploads=%llu missing=%llu fallback=%llu stopped=%u elapsed_us=%llu\n",
+		label, decals, attempts, static_cast<unsigned long long>(stats.texture_uploads - uploads),
+		static_cast<unsigned long long>(stats.texture_missing - missing),
+		static_cast<unsigned long long>(stats.texture_checkerboard_fallbacks - fallback),
+		stopped ? 1U : 0U, static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - begin));
 }
 
 // The static mesh cache builds and uploads each rigid world mesh on its

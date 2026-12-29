@@ -46,6 +46,14 @@ class FfpProgramCacheTests(unittest.TestCase):
                      ffp.index('void _glDrawArrays_FixedFunctionIMPL(')]
         self.assertEqual(reload.count('renegade_obtain_ffp_program('), 2)
         self.assertEqual(reload.count('GL_FALSE, &builtin)'), 2)
+        # The patcher owns both timestamp reads. A cached draw never starts
+        # an outer timer, and first-use events report the actual link time.
+        # vitaGL's separate optional HAVE_PROFILING wraps the whole reload.
+        linking = reload[reload.index('if (ffp_dirty_vert_attr) {'):
+                         reload.index('ffp_blend_info.raw = blend_info.raw;')]
+        self.assertNotIn('sceKernelGetProcessTimeLow()', linking)
+        self.assertEqual(reload.count('&link_us))'), 2)
+        self.assertEqual(reload.count(', link_us);'), 2)
         obtain = ffp[ffp.index('static SceGxmProgram *renegade_obtain_ffp_program('):]
         obtain = obtain[:obtain.index('\n}\n')]
         self.assertLess(obtain.index('renegade_ffp_source('),

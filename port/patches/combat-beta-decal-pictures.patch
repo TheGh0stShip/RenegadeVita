@@ -1,0 +1,56 @@
+Collect the resolved surface decal names for the existing loading pass without sampling any random choices.
+
+--- a/wwlib/rndstrng.h
++++ b/wwlib/rndstrng.h
+@@ -59,4 +59,7 @@
+ 	const char * Get_String( void );
+ 
++	// Loading can inspect every configured choice without advancing Randomizer.
++	const DynamicVectorClass<StringClass> & Get_Choices() const { return Strings; }
++
+ private:
+ 	DynamicVectorClass<StringClass>	Strings;
+--- a/combat/surfaceeffects.h
++++ b/combat/surfaceeffects.h
+@@ -47,4 +47,6 @@
+ 
+ class	Matrix3D;
++class StringClass;
++template<class T> class DynamicVectorClass;
+ class PhysClass;
+ class	PhysicalGameObj;
+@@ -75,4 +77,5 @@
+ 	// Between two levels, once the scene is empty and before the assets go.
+ 	static	void	Release_Idle_Emitters( void );
++	static void Collect_Decal_Textures(DynamicVectorClass<StringClass> &names);
+ 
+ 	static	void	Enable_Effects( bool enable )			{ Mode = MODE_FULL; }
+--- a/combat/surfaceeffects.cpp
++++ b/combat/surfaceeffects.cpp
+@@ -432,4 +432,26 @@
+ }
+ 
++// Called on the loading thread after Init. Use the resolved database, including
++// any level overrides. Never draw a random choice or retain database pointers.
++void SurfaceEffectsManager::Collect_Decal_Textures(DynamicVectorClass<StringClass> &names)
++{
++	if (!_IsSurfaceEffectsInitted) return;
++	for (int surface = 0; surface < SURFACE_TYPE_MAX; ++surface) {
++		for (int hitter = 0; hitter < NUM_HITTER_TYPES; ++hitter) {
++			const SurfaceEffectClass *effect = SurfaceEffectsDatabase[surface][hitter];
++			if (!effect) continue;
++			const auto &choices = effect->Decal.Get_Choices();
++			for (int index = 0; index < choices.Count(); ++index) {
++				StringClass leaf(true);
++				Strip_Path_From_Filename(leaf, choices[index]);
++				if (leaf.Is_Empty()) continue;
++				int i = 0;
++				while (i < names.Count() && names[i].Compare_No_Case(leaf) != 0) ++i;
++				if (i == names.Count() && !names.Add(leaf)) return;
++			}
++		}
++	}
++}
++
+ void	SurfaceEffectsManager::Shutdown( void )
+ {

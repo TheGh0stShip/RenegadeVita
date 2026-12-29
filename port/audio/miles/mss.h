@@ -128,6 +128,9 @@ void AIL_set_sample_ms_position(HSAMPLE sample, U32 milliseconds);
 void AIL_sample_ms_position(HSAMPLE sample, S32 *length, S32 *position);
 void AIL_set_sample_user_data(HSAMPLE sample, S32 index, AIL_USER_DATA value);
 AIL_USER_DATA AIL_sample_user_data(HSAMPLE sample, S32 index);
+// The WWAudio handle scans already hold both provider locks via MMSLockClass.
+class MMSLockClass;
+AIL_USER_DATA Renegade_Miles_Locked_User_Data(const MMSLockClass &lock, HSAMPLE sample, S32 index);
 S32 AIL_sample_playback_rate(HSAMPLE sample);
 void AIL_set_sample_playback_rate(HSAMPLE sample, S32 rate);
 

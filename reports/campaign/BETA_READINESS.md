@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-29
 
+[Dev503](../DEV503_ENGINE.md) is the latest internal diagnostic alpha. It reduces shader lookup and sample scan work, skips redundant triangle tests and prepares 27 surface decal textures during loading. Initial console runs still show slow M11 frames and an M09 storage stall. Public downloads are unchanged.
+
 [Dev502 on PSTV](../DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
 
 [Dev502](../DEV502_SCENE_LOADING.md) loaded M03 through M11 twice each on host. The 16 ms assisted replay failed in M06 and the 33 ms replay reached M11 before failing. M06 still fails the stricter animation check. Beta remains open.

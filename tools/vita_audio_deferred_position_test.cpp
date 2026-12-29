@@ -19,6 +19,10 @@ static uint32_t fake_clock_us = 7;
 static uint32_t sceKernelGetProcessTimeLow() { return fake_clock_us; }
 #include "../port/audio/vita/renegade_miles_provider.cpp"
 #undef Decode_Wave_With_Info
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#include "../staging/wwaudio/utils.h"
+#pragma GCC diagnostic pop
 
 #include <cerrno>
 #include <chrono>
@@ -544,9 +548,43 @@ void Check_Concurrent_Mixer_Matches_Sequential()
 
 } // namespace
 
+static void Check_Locked_Scan()
+{
+	HSAMPLE sample = AIL_allocate_sample_handle(nullptr);
+	CHECK(sample != nullptr);
+	const AIL_USER_DATA owner = reinterpret_cast<AIL_USER_DATA>(sample);
+	AIL_set_sample_user_data(sample, 7, owner);
+	{
+		MMSLockClass lock;
+		CHECK(g_api_depth == 1);
+		std::thread other([&] {
+			CHECK(pthread_mutex_trylock(&g_api_mutex) == EBUSY);
+			CHECK(pthread_mutex_trylock(&g_mutex) == EBUSY);
+			AIL_set_3D_position(sample, 5.0f, 4.0f, -6.0f);
+		});
+		other.join();
+		CHECK(g_positions_pending.load());
+		CHECK(Renegade_Miles_Locked_User_Data(lock, sample, 7) == owner);
+		CHECK(!g_positions_pending.load() && sample->position[0] == 5.0f);
+		CHECK(Renegade_Miles_Locked_User_Data(lock, nullptr, 7) == 0U);
+		CHECK(Renegade_Miles_Locked_User_Data(lock, sample, -1) == 0U);
+		CHECK(Renegade_Miles_Locked_User_Data(lock, sample, 8) == 0U);
+		{
+			MMSLockClass nested;
+			CHECK(Renegade_Miles_Locked_User_Data(nested, sample, 7) == AIL_3D_object_user_data(sample, 7));
+			CHECK(g_api_depth == 2);
+		}
+		CHECK(g_api_depth == 1);
+	}
+	CHECK(g_api_depth == 0 && AIL_sample_user_data(sample, 7) == owner);
+	AIL_release_sample_handle(sample);
+	std::puts("deferred position locked scan PASS");
+}
+
 int main()
 {
 	AIL_startup();
+	Check_Locked_Scan();
 	AIL_lock();
 	std::thread device([] {
 		CHECK(pthread_mutex_trylock(&g_mutex) == EBUSY);

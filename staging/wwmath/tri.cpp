@@ -281,10 +281,10 @@ bool TriClass::Contains_Point(const Vector3 & ipoint) const
 		if (cross < -WWMATH_EPSILON) {
 			side_mask |= NEG;
 		}
+		// No later edge can clear either bit.
+		if (side_mask == (POS | NEG)) return false;
 	}
-	
-	bool my_intersect = (side_mask != (POS | NEG));
-	return my_intersect;
+	return true;
 #endif
 
 

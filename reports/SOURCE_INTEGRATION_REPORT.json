@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev502",
+  "milestone": "A3.5-dev503",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 892,
-  "mechanically_patched_upstream_files": 1115,
+  "patch_count": 895,
+  "mechanically_patched_upstream_files": 1122,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1515,6 +1515,9 @@
     "patch-target/combat-a61-script-stop-reference.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a62-localized-announcement.patch/combat/scriptcommands.cpp",
     "patch-target/combat-a63-bonus-count.patch/combat/objectives.cpp",
+    "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
+    "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
+    "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1842,6 +1845,7 @@
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/sound2dhandle.cpp",
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/soundstreamhandle.cpp",
+    "patch-target/wwaudio-beta-sample-lock.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
@@ -1878,6 +1882,9 @@
     "patch-target/wwmath-a45-grid-used-cells.patch/wwmath/gridcull.h",
     "patch-target/wwmath-a45-grid-used-cells.patch/wwphys/physgridcull.cpp",
     "patch-target/wwmath-a59-grid-volume.patch/wwmath/gridcull.h",
+    "patch-target/wwmath-beta-nearest-triangle.patch/ww3d2/mesh.cpp",
+    "patch-target/wwmath-beta-nearest-triangle.patch/wwmath/colmathline.cpp",
+    "patch-target/wwmath-beta-nearest-triangle.patch/wwmath/tri.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -10888,6 +10895,37 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/hrawanim.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-beta-decal-pictures.patch",
+      "stage_directory": "",
+      "sha256": "eba834f88e0a61e77b8faa3fb2fc1180361b36c3e55b5398c3e16e04721d6487",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/rndstrng.h",
+        "combat/surfaceeffects.h",
+        "combat/surfaceeffects.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-beta-nearest-triangle.patch",
+      "stage_directory": "",
+      "sha256": "7d60a19a7246d2d060e992d0b16edb1bc7abe8f4baebd5972cd506253d43162c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmathline.cpp",
+        "wwmath/tri.cpp",
+        "ww3d2/mesh.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-beta-sample-lock.patch",
+      "stage_directory": "",
+      "sha256": "4f8bb4e58fcf180a6565d104cd3d722a3354c7caf988b615023da4a94c85be8c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/WWAudio.cpp"
       ]
     }
   ],

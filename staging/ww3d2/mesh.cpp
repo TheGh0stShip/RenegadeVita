@@ -1222,6 +1222,7 @@ bool MeshClass::Cast_Ray(RayCollisionTestClass & raytest)
 	** the game lies inside its stored sphere. Meshes that only answer to a cast against
 	** everything need not.
 	*/
+	const Matrix3D &validated_world = Get_Transform();
 	if (	raytest.CollisionType != COLLISION_TYPE_ALL &&
 			!Model->Get_Flag(MeshModelClass::ALIGNED) &&
 			!Model->Get_Flag(MeshModelClass::ORIENTED)	)
@@ -1229,12 +1230,12 @@ bool MeshClass::Cast_Ray(RayCollisionTestClass & raytest)
 		SphereClass sphere;
 		Model->Get_Bounding_Sphere(&sphere);
 		Vector3 center;
-		Matrix3D::Transform_Vector(Get_Transform(),sphere.Center,&center);
+		Matrix3D::Transform_Vector(validated_world,sphere.Center,&center);
 		if (raytest.Cull_Geometry(center,sphere.Radius * 1.001f + 0.02f)) return false;
 	}
 
 	Matrix3D world_to_obj;
-	Matrix3D world=Get_Transform();
+	Matrix3D world=validated_world;
 
 	// if aligned or oriented rotate the mesh so that it's aligned to the ray
 	if (Model->Get_Flag(MeshModelClass::ALIGNED)) {

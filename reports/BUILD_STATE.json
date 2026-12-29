@@ -1,4 +1,41 @@
 {
+  "dev503_engine_20261229": {
+    "build": "A3.5-dev503",
+    "report": "reports/DEV503_ENGINE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "hashes_sha256": {
+      "self": "fdd6ac96f31c74bf42bc0b8dae2110703931e408399983b0a28e8df9eef65f1e",
+      "vpk": "25d4cd7a27464746e03c3b2ab4c120468d7e26e037192ea519d0cf45a856c0b0",
+      "elf": "4bc77ec90826f145feeecc18afae8517a005e1b7ff22532f823a30f31f8fa849",
+      "diagnostics": "01f691ed3eb7825bda45cf8dc1cc72cea28b25fed9193ab573379c83913fd4de",
+      "host": "e23b79ca5f00b01f810666565756ea5436046ca2befd861ff979d57635981af5",
+      "registry": "1ccbeee28a6b46d9697bcc70a6f81550a119d1bce7c65aa5fb75300b3a98b98a",
+      "vitagl_patch": "d5d5ad1817f030c0bfd65d63888555e4a533948264385ce05c16743dff915cde"
+    },
+    "patches": 895,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "emulator_launched": false,
+    "current_host": {
+      "focused": 74,
+      "pure": 1424,
+      "canonical": [
+        604,
+        5,
+        32,
+        1,
+        1
+      ],
+      "canonical_skipped": 1,
+      "loads_m03_m11": 18,
+      "surface_decal_uploads": 486,
+      "generated_ray_results": 65536,
+      "weather_line_comparisons": 22785
+    }
+  },
   "dev502_campaign_timing_20261229": {
     "build": "A3.5-dev502",
     "source": "952bdbe713fafd6e95f84ffcce6740e671e86d18",

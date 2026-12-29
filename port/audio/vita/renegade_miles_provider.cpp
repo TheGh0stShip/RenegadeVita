@@ -2297,11 +2297,25 @@ void AIL_set_sample_user_data(HSAMPLE sample, S32 index, AIL_USER_DATA value)
 	AIL_unlock();
 }
 
+static AIL_USER_DATA Sample_User_Data(HSAMPLE sample, S32 index)
+{
+	return sample != nullptr && index >= 0 && index < 8
+		? sample->user_data[index] : 0U;
+}
+
+AIL_USER_DATA Renegade_Miles_Locked_User_Data(const MMSLockClass &, HSAMPLE sample, S32 index)
+{
+	// Preserve the normal API's observation point even inside a long scan.
+	// Position publishers and the loader can finish while the guard is held.
+	Apply_Pending_Positions_Locked();
+	Deliver_Sounds_Locked();
+	return Sample_User_Data(sample, index);
+}
+
 AIL_USER_DATA AIL_sample_user_data(HSAMPLE sample, S32 index)
 {
 	AIL_lock();
-	const AIL_USER_DATA value = sample != nullptr && index >= 0 && index < 8
-		? sample->user_data[index] : 0U;
+	const AIL_USER_DATA value = Sample_User_Data(sample, index);
 	AIL_unlock();
 	return value;
 }

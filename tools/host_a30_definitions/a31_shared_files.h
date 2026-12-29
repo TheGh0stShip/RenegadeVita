@@ -46,6 +46,16 @@ class HostSharedFiles {
 		For_Each_Weather_Picture(level, load);
 		unsigned effects = 0U;
 		For_Each_Effect_Picture([&](TextureClass &texture) { effects += !texture.Is_Initialized(); texture.Init(); });
+		const auto &stats = RenegadeVitaRenderer::Get_Statistics();
+		const auto uploads = stats.texture_uploads, missing = stats.texture_missing;
+		const auto fallback = stats.texture_checkerboard_fallbacks;
+		const unsigned decals = For_Each_Decal_Picture([] { return true; }, [](TextureClass &texture) {
+			if (!texture.Is_Initialized()) texture.Init();
+		});
+		printf("a31.surface_decals map=%s named=%u uploads=%llu missing=%llu fallback=%llu\n", level, decals,
+			static_cast<unsigned long long>(stats.texture_uploads - uploads),
+			static_cast<unsigned long long>(stats.texture_missing - missing),
+			static_cast<unsigned long long>(stats.texture_checkerboard_fallbacks - fallback));
 		unsigned all = 0U;
 		uint64_t bytes = 0U;
 		For_Each_Picture([&](TextureClass &texture) { ++all; bytes += texture.Get_Width() * texture.Get_Height(); });

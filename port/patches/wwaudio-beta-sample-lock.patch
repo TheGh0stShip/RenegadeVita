@@ -1,0 +1,56 @@
+Reuse the existing Miles lock while scanning handles. Reject indices at or beyond the current count.
+
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -1743,5 +1743,5 @@
+ 
+ 			// Get a pointer to the object that is currently using this sample
+-			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::AIL_sample_user_data (sample, INFO_OBJECT_PTR);
++			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
+ 			if (sound_obj == NULL) {
+ 
+@@ -1812,5 +1812,5 @@
+ 
+ 			// Get a pointer to the object that is currently using this sample
+-			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::AIL_3D_object_user_data (sample, INFO_OBJECT_PTR);
++			AudibleSoundClass *sound_obj = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
+ 			if (sound_obj == NULL) {
+ 
+@@ -3702,9 +3702,9 @@
+ WWAudioClass::Peek_2D_Sample (int index)
+ {
+-	if (index < 0 || index > m_2DSampleHandles.Count ()) {
++	MMSLockClass lock;
++	if (index < 0 || index >= m_2DSampleHandles.Count ()) {
+ 		return NULL;
+ 	}
+ 
+-	MMSLockClass lock;
+ 	AudibleSoundClass *retval = NULL;
+ 
+@@ -3714,5 +3714,5 @@
+ 	HSAMPLE sample = m_2DSampleHandles[index];
+ 	if (sample != NULL) {
+-		retval = (AudibleSoundClass *)::AIL_sample_user_data (sample, INFO_OBJECT_PTR);
++		retval = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
+ 	}
+ 
+@@ -3729,9 +3729,9 @@
+ WWAudioClass::Peek_3D_Sample (int index)
+ {
+-	if (index < 0 || index > m_3DSampleHandles.Count ()) {
++	MMSLockClass lock;
++	if (index < 0 || index >= m_3DSampleHandles.Count ()) {
+ 		return NULL;
+ 	}
+ 
+-	MMSLockClass lock;
+ 	AudibleSoundClass *retval = NULL;
+ 
+@@ -3741,5 +3741,5 @@
+ 	H3DSAMPLE sample = m_3DSampleHandles[index];
+ 	if (sample != NULL) {
+-		retval = (AudibleSoundClass *)::AIL_3D_object_user_data (sample, INFO_OBJECT_PTR);
++		retval = (AudibleSoundClass *)::Renegade_Miles_Locked_User_Data(lock, sample, INFO_OBJECT_PTR);
+ 	}
+ 

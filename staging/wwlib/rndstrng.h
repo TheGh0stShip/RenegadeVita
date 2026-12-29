@@ -58,6 +58,9 @@ public:
 	// Get a random string from the class
 	const char * Get_String( void );
 
+	// Loading can inspect every configured choice without advancing Randomizer.
+	const DynamicVectorClass<StringClass> & Get_Choices() const { return Strings; }
+
 private:
 	DynamicVectorClass<StringClass>	Strings;
 	Random2Class							Randomizer;

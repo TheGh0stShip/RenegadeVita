@@ -2,9 +2,11 @@
 
 ## December 29, 2026
 
+[Dev503](DEV503_ENGINE.md) is the latest internal diagnostic alpha. It reduces shader lookup and sample scan work, skips redundant triangle tests and prepares 27 surface decal textures during loading. Initial console runs still show slow M11 frames and an M09 storage stall. Public downloads are unchanged.
+
 [Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
 
-[Dev502](DEV502_SCENE_LOADING.md) is the latest internal diagnostic alpha. It restores two particle definitions, the campaign transport clip and the M11 skeleton lookups. Assisted routes stopped in M06 and M11. Public releases are unchanged.
+[Dev502](DEV502_SCENE_LOADING.md) was an earlier internal diagnostic alpha. It restores two particle definitions, the campaign transport clip and the M11 skeleton lookups. Assisted routes stopped in M06 and M11. Public releases are unchanged.
 
 [Dev502 on hardware](DEV502_HARDWARE.md) · Both consoles ran M03 and quit through EVA. On PSTV, M10 restored the conversation and objective 1003, then completed a short movement test. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. These are checkpoint tests. Normal progression remains unverified.
 

@@ -79,6 +79,105 @@ def source(path):
 
 
 class HudPictureTests(unittest.TestCase):
+    def test_resolved_decal_choices(self):
+        def function(path, signature):
+            text = (ROOT / path).read_text(encoding="latin1")
+            start = text.index(signature)
+            return text[start:text.index("\n}", start) + 2]
+
+        collect = function("staging/combat/surfaceeffects.cpp",
+                           "void SurfaceEffectsManager::Collect_Decal_Textures(")
+        strip = function("staging/combat/assets.cpp", "void Strip_Path_From_Filename(")
+        load = function("port/platform/a35_effect_pictures.h", "template <typename Continue, typename Load>")
+        fixture = r'''
+#include <cassert>
+#include <cstring>
+#include <string>
+#include <strings.h>
+#include <vector>
+
+struct StringClass : std::string {
+    using std::string::string;
+    using std::string::operator=;
+    explicit StringClass(bool) {}
+    const char *Peek_Buffer() const { return c_str(); }
+    operator const char *() const { return c_str(); }
+    int Get_Length() const { return int(size()); }
+    bool Is_Empty() const { return empty(); }
+    int Compare_No_Case(const char *s) const { return strcasecmp(c_str(), s); }
+};
+template<class T> struct DynamicVectorClass : std::vector<T> {
+    using std::vector<T>::operator=;
+    int Count() const { return int(this->size()); }
+    bool Add(const T &v) { this->push_back(v); return true; }
+};
+struct SurfaceEffectClass {
+    struct Choices {
+        DynamicVectorClass<StringClass> entries;
+        const auto &Get_Choices() const { return entries; }
+        const char *Get_String() = delete;
+    } Decal;
+};
+constexpr int SURFACE_TYPE_MAX = 2;
+struct SurfaceEffectsManager {
+    enum { NUM_HITTER_TYPES = 3 };
+    static void Collect_Decal_Textures(DynamicVectorClass<StringClass> &);
+};
+bool _IsSurfaceEffectsInitted;
+SurfaceEffectClass *SurfaceEffectsDatabase[2][3];
+struct TextureClass {
+    enum { MIP_LEVELS_ALL = 7 };
+    int refs = 0;
+    void Release_Ref() { assert(refs == 1); --refs; }
+} texture;
+struct WW3DAssetManager {
+    static WW3DAssetManager *Get_Instance() { static WW3DAssetManager a; return &a; }
+    std::vector<std::string> names;
+    TextureClass *Get_Texture(const char *name, int levels) {
+        assert(levels == TextureClass::MIP_LEVELS_ALL && !texture.refs);
+        names.emplace_back(name);
+        if (!strcmp(name, "absent.tga")) return nullptr;
+        ++texture.refs;
+        return &texture;
+    }
+};
+'''
+        checks = r'''
+int main() {
+    SurfaceEffectClass a, b;
+    a.Decal.entries = {"old\\One.tga", "two.dds", "a", "noext", "folder\\", "absent.tga"};
+    b.Decal.entries = {"else\\ONE.TGA", "third.tga"};
+    b.Decal.entries.emplace_back(256, 'd');
+    SurfaceEffectsDatabase[0][1] = &a;
+    SurfaceEffectsDatabase[1][2] = &b;
+    int loads = 0;
+    auto enabled = [] { return true; };
+    auto load = [&](TextureClass &t) { assert(t.refs == 1); ++loads; };
+    auto &names = WW3DAssetManager::Get_Instance()->names;
+    assert(!For_Each_Decal_Picture(enabled, load) && names.empty());
+    _IsSurfaceEffectsInitted = true;
+    For_Each_Decal_Picture([&] { return !loads; }, load);
+    assert(loads == 1 && names.size() == 1 && names[0] == "One.tga");
+    names.clear();
+    For_Each_Decal_Picture(enabled, load);
+    assert((names == std::vector<std::string>{"One.tga", "two.dds", "absent.tga", "third.tga"}));
+    assert(loads == 4 && !texture.refs);
+    _IsSurfaceEffectsInitted = false;
+    assert(!For_Each_Decal_Picture(enabled, load));
+    SurfaceEffectsDatabase[0][1] = nullptr;
+    b.Decal.entries = {"new\\override.dds"};
+    _IsSurfaceEffectsInitted = true;
+    assert(For_Each_Decal_Picture(enabled, load) == 1);
+    assert(loads == 5 && names.back() == "override.dds" && !texture.refs);
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="decal-pictures-") as directory:
+            test = Path(directory) / "test"
+            subprocess.run(["g++", "-std=c++17", "-Wall", "-Werror", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", test],
+                           input="\n".join((fixture, strip, collect, load, checks)), text=True, check=True)
+            subprocess.run([test], check=True)
+
     def names(self, table):
         block = HEADER.read_text().split(table)[1].split("};")[0].split(";")[0]
         return re.findall(r'"([^"]+)"', block)

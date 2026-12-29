@@ -302,10 +302,13 @@ static void test_links(void)
 	SceGxmFragmentProgram *program = NULL;
 	const SceGxmProgram *vertex = vert_shader_cache[vert_shader_cache_idx].prog;
 	CHECK((void *)vertex == shipped_vertex);
-	CHECK(!renegade_link_fragment(frag_shader_cache[entry].id, vertex, 0x5454110Fu, &program));
+	uint32_t link_us = UINT32_MAX;
+	const uint32_t hit_time = fake_time;
+	CHECK(!renegade_link_fragment(frag_shader_cache[entry].id, vertex, 0x5454110Fu, &program, &link_us));
+	CHECK(fake_time == hit_time && link_us == UINT32_MAX);
 	CHECK(program == (SceGxmFragmentProgram *)0x10002 && fragment_links == 2);
 	patcher_error = 1;
-	CHECK(!renegade_link_fragment(frag_shader_cache[entry].id, vertex, 0x1111110Fu, &program));
+	CHECK(!renegade_link_fragment(frag_shader_cache[entry].id, vertex, 0x1111110Fu, &program, &link_us));
 	CHECK(program == (SceGxmFragmentProgram *)0x10002); // an error keeps the previous program
 	patcher_error = 0;
 	// Many more variants than the memo holds: always the right one, at worst
@@ -313,24 +316,79 @@ static void test_links(void)
 	for (uint32_t round = 0; round < 2; round++) {
 		for (uint32_t blend = 1; blend <= 3000; blend++) {
 			const uintptr_t links_before = fragment_links;
-			const GLboolean created = renegade_link_fragment(1, vertex, blend, &program);
+			const GLboolean created = renegade_link_fragment(1, vertex, blend, &program, &link_us);
 			CHECK(created == (fragment_links != links_before));
+			if (created) CHECK(link_us == 7);
+			const uint32_t time_before = fake_time;
 			SceGxmFragmentProgram *again = NULL;
-			CHECK(!renegade_link_fragment(1, vertex, blend, &again) && again == program);
+			CHECK(!renegade_link_fragment(1, vertex, blend, &again, &link_us) && again == program);
+			CHECK(fake_time == time_before);
 		}
 	}
 	SceGxmVertexAttribute attrs[2] = {{0, 0, 1, 3, 0}, {0, 12, 1, 2, 4}};
 	SceGxmVertexStream streams[2] = {{24, 0}, {24, 0}};
 	SceGxmVertexProgram *first = NULL, *second = NULL;
-	CHECK(renegade_link_vertex(7, attrs, streams, 2, &first));
-	CHECK(!renegade_link_vertex(7, attrs, streams, 2, &second) && first == second);
+	fake_time = UINT32_MAX - 10; // wrap between the two patcher timestamps
+	CHECK(renegade_link_vertex(7, attrs, streams, 2, &first, &link_us));
+	CHECK(link_us == 7 && fake_time == 3);
+	CHECK(!renegade_link_vertex(7, attrs, streams, 2, &second, &link_us) && first == second);
+	CHECK(fake_time == 3);
 	attrs[1].offset = 16;
-	CHECK(renegade_link_vertex(7, attrs, streams, 2, &second) && first != second);
-	CHECK(renegade_link_vertex(8, attrs, streams, 2, &second));
+	CHECK(renegade_link_vertex(7, attrs, streams, 2, &second, &link_us) && first != second);
+	CHECK(renegade_link_vertex(8, attrs, streams, 2, &second, &link_us));
 	uint32_t stats[RENEGADE_FFP_STAT_COUNT];
 	vglRenegadeGetFfpStats(stats, RENEGADE_FFP_STAT_COUNT);
 	CHECK(stats[RENEGADE_FFP_STAT_FRAG_LINKS] == fragment_links && stats[RENEGADE_FFP_STAT_VERT_LINKS] == vertex_links);
 	CHECK(stats[RENEGADE_FFP_STAT_LINK_FAILURES] == 1);
+	CHECK(stats[RENEGADE_FFP_STAT_LINK_US] == 7 * (fragment_links + vertex_links));
+
+	// Offset bit 5 and stride bit 0 both reach bit 21 of the layout hash.
+	// Force a collision in an empty table, then retrieve both programs.
+	renegade_forget_links();
+	SceGxmVertexAttribute pair_attr[2] = {{0, 0, 1, 3, 0}, {0, 32, 1, 3, 0}};
+	SceGxmVertexStream pair_stream[2] = {{64, 0}, {65, 0}};
+	SceGxmVertexProgram *pair[2] = {NULL, NULL};
+	for (int k = 0; k < 2; ++k)
+		CHECK(renegade_link_vertex(7, pair_attr + k, pair_stream + k, 1, pair + k, &link_us));
+	CHECK(pair[0] != pair[1] && renegade_vert_link_count == 2);
+	const uint32_t pair_time = fake_time;
+	for (int k = 0; k < 8; ++k) {
+		int i = k & 1;
+		SceGxmVertexProgram *again = NULL;
+		CHECK(!renegade_link_vertex(7, pair_attr + i, pair_stream + i, 1, &again, &link_us));
+		CHECK(again == pair[i] && fake_time == pair_time);
+	}
+
+	// Change every descriptor byte in turn and retrieve the original.
+	SceGxmVertexAttribute a[FFP_VERTEX_ATTRIBS_NUM] = {0};
+	SceGxmVertexStream s[FFP_VERTEX_ATTRIBS_NUM] = {0};
+	for (unsigned n = 1; n <= FFP_VERTEX_ATTRIBS_NUM; ++n) {
+		CHECK(renegade_link_vertex(9, a, s, n, &first, &link_us));
+		for (unsigned j = 0; j < n * (sizeof(*a) + sizeof(*s)); ++j) {
+			unsigned char *b = j < n * sizeof(*a) ? (unsigned char *)a + j :
+				(unsigned char *)s + (j - n * sizeof(*a));
+			*b ^= 0x40;
+			CHECK(renegade_link_vertex(9, a, s, n, &second, &link_us) && first != second);
+			const uint32_t stamp = fake_time;
+			SceGxmVertexProgram *again = NULL;
+			CHECK(!renegade_link_vertex(9, a, s, n, &again, &link_us) && again == second);
+			CHECK(fake_time == stamp);
+			*b ^= 0x40;
+			// A full cache may have been cleared during the insertion.
+			if (renegade_link_vertex(9, a, s, n, &again, &link_us)) {
+				CHECK(renegade_vert_link_count == 2);
+				first = again;
+			}
+			CHECK(again == first && first != second);
+		}
+	}
+	patcher_error = 1;
+	second = first;
+	CHECK(!renegade_link_vertex(10, a, s, 1, &second, &link_us) && first == second);
+	patcher_error = 0;
+	CHECK(!renegade_link_vertex(10, a, s, FFP_VERTEX_ATTRIBS_NUM + 1, &second, &link_us));
+	CHECK(first == second);
+	CHECK(renegade_link_vertex(10, a, s, 1, &second, &link_us) && first != second);
 }
 
 static void test_full_ring(void)

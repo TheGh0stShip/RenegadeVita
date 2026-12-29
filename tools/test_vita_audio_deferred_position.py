@@ -27,7 +27,7 @@ class DeferredPositionTests(unittest.TestCase):
                 [str(binary)], check=True, capture_output=True, text=True, timeout=600,
                 env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=1:halt_on_error=1',
                      'UBSAN_OPTIONS': 'halt_on_error=1:print_stacktrace=1'})
-            for name in ('non-blocking', 'ordering', 'mix', 'release', 'full queue', 'concurrent'):
+            for name in ('locked scan', 'non-blocking', 'ordering', 'mix', 'release', 'full queue', 'concurrent'):
                 self.assertIn('deferred position %s PASS' % name, completed.stdout)
 
     def test_sanitized(self):
@@ -37,6 +37,14 @@ class DeferredPositionTests(unittest.TestCase):
         self.build_and_run(['-O3', '-fno-math-errno', '-fno-trapping-math'])
 
     def test_wiring(self):
+        owner = (ROOT / 'staging/wwaudio/WWAudio.cpp').read_text(encoding='latin1')
+        self.assertEqual(owner.count('Renegade_Miles_Locked_User_Data('), 4)
+        for kind in ('2D', '3D'):
+            for method in ('Get', 'Peek'):
+                fn = owner.split(f'WWAudioClass::{method}_{kind}_Sample (', 1)[1].split('\n}', 1)[0]
+                self.assertLess(fn.index('MMSLockClass lock;'), fn.index('Renegade_Miles_Locked_User_Data(lock,'))
+                if method == 'Peek':
+                    self.assertIn(f'index >= m_{kind}SampleHandles.Count ()', fn)
         source = PROVIDER.read_text()
         lock = source[source.index('void AIL_lock(void)'):source.index('void AIL_unlock(void)')]
         self.assertIn('Apply_Pending_Positions_Locked();', lock)

@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev513 · December 29, 2026
+
+[Vertex layout comparisons](DEV513_EVA_AUDIO_AND_RENDERING.md#vertex-layout-comparisons) · A 25,855-hit host batch took 180.762 µs at the median for 12 clustered layouts, down from 240.457 µs. The candidate won 101 pairs on each of four input sets. No new cache storage. The native frame-time effect is unknown. Rejected the partial hash, library call and two slower M03 ray traversals.
+
 ## Dev512 · December 29, 2026
 
 [Campaign and engine measurements](DEV512_ANIMATION_AND_EVACUATION.md#engine-measurements) · The M03 two-frame bounds median fell from 164.439 to 141.088 µs. The worst sample rose from 218.127 to 285.305 µs. Over 192 M08 host pauses the median longest mixer hold fell from 1.220 to 0.610 µs. The warm-only worst rose. Retain both targeted changes for device comparison. Keep the original ray traversal and lighting path.

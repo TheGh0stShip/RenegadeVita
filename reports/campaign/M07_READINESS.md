@@ -490,19 +490,19 @@ default reason, ENDED.
 - **(b) Order.**
   - 703/param 1 does not need 703 to have been added.
   - 701/709/710/702 accomplish events can only come after their adds.
-  - Secondary 704–708 can be accomplished before their briefing zone adds them,
-    and then stay pending. Same on retail; secondary only.
+  - Secondary objectives 704–708 can receive status changes before their briefing.
+    The [objective manager](../../staging/combat/objectives.cpp#L684) replays a saved
+    early status when adding a pending row. An explicit removal cancels it.
   - If the SAMs are captured before nuke impact, the ESCAPED check (`:1560`)
     sees `SYDNEY` already destroyed, so 710 stays pending. This does not block
     completion.
 - **(c) Counters.**
-  - Inn evac (5, `:5984`/`:5989`): Sydney2 and the three DEAD-6 "2" units send on
-    **any** completion reason of their waypath. If one is killed, the mission
-    fails (710/701 param 2), so the count is never stuck short. If a spawn point
-    is blocked, `Check_Auto_Spawn` retries every frame. Hotwire's `Destroyed`
-    sends a sixth event (Find_Object(1) is NULL), which is harmless. Duplicate
-    events can only overcount, and `== 4`/`== 5` then fire early, which does not
-    block.
+  - The [inn controller](../../staging/scripts/Mission07.cpp#L6131) accepts up to five
+    distinct live actors. Each must report its own ID. Hotwire’s removal used
+    to send an extra report, which could start departure after only four
+    arrivals. [Dev512](../DEV512_ANIMATION_AND_EVACUATION.md) removed that report
+    and guards against duplicate arrivals. The fifth starts the conversation.
+    The controller awards 701 on departure, after the dialogue callback and timer.
   - Evac site (`:1792`, needs 4): 2 APCs plus 6 gun emplacements, counted on
     any killer.
   - SAM (`:2129`): converted `== 1`. Killed `== 2` fails the mission.

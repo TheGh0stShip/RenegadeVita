@@ -294,7 +294,7 @@ index b55c26d..0a74dfc 100644
  // Reads one cached GXP. A missing, empty, oversized, short-read or
  // structurally invalid file returns NULL so the caller recompiles and
  // rewrites it, instead of registering a truncated program.
-@@ -534,6 +427,295 @@ static SceGxmProgram *renegade_load_cached_ffp_program(const char *fname) {
+@@ -534,6 +427,311 @@ static SceGxmProgram *renegade_load_cached_ffp_program(const char *fname) {
  	return prog;
  }
  
@@ -463,6 +463,23 @@ index b55c26d..0a74dfc 100644
 +	return GL_TRUE;
 +}
 +
++// Layouts contain two attribute words and one stream word per input.
++// Descriptors need only halfword alignment. Keep the full comparison
++// next to the probe so common hits need no calls to the C library.
++static inline GLboolean renegade_layout_equal(const uint32_t *layout,
++		const SceGxmVertexAttribute *attrs, const SceGxmVertexStream *streams, uint32_t count) {
++	const uint32_t *strides = layout + 2U * count;
++	for (uint32_t i = 0; i < count; ++i) {
++		uint32_t a0, a1, s;
++		__builtin_memcpy(&a0, attrs + i, sizeof(a0));
++		__builtin_memcpy(&a1, (const unsigned char *)(attrs + i) + sizeof(a0), sizeof(a1));
++		__builtin_memcpy(&s, streams + i, sizeof(s));
++		if (layout[2U * i] != a0 || layout[2U * i + 1U] != a1 || strides[i] != s)
++			return GL_FALSE;
++	}
++	return GL_TRUE;
++}
++
 +static GLboolean renegade_link_vertex(SceGxmShaderPatcherId id, const SceGxmVertexAttribute *attrs, const SceGxmVertexStream *streams, uint32_t count, SceGxmVertexProgram **out, uint32_t *link_us) {
 +	// Hash each attribute and stream together, then compare both arrays
 +	// in place. Only a new link needs to store the full layout.
@@ -487,8 +504,7 @@ index b55c26d..0a74dfc 100644
 +		if (!link->program)
 +			break;
 +		if (link->id == id && link->count == count &&
-+			(!count || (!sceClibMemcmp(link->layout, attrs, count * sizeof(*attrs)) &&
-+			!sceClibMemcmp(link->layout + count * 2, streams, count * sizeof(*streams))))) {
++				renegade_layout_equal(link->layout, attrs, streams, count)) {
 +			*out = link->program;
 +			return GL_FALSE;
 +		}
@@ -590,7 +606,7 @@ index b55c26d..0a74dfc 100644
  uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *streams, SceGxmIndexSource index_type) {
  #ifdef HAVE_PROFILING
  	uint32_t reload_ffp_shaders_start = sceKernelGetProcessTimeLow();
-@@ -590,14 +772,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -590,14 +788,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  				mask.tex_env_mode_pass0 = texture_units[base_texture_id].env_mode;
  #ifndef DISABLE_TEXTURE_COMBINER
  				if (mask.tex_env_mode_pass0 == COMBINE)
@@ -607,7 +623,7 @@ index b55c26d..0a74dfc 100644
  #endif
  				break;
  #ifdef HAVE_HIGH_FFP_TEXUNITS
-@@ -617,6 +799,13 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -617,6 +815,13 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  		}
  	}
  
@@ -621,7 +637,7 @@ index b55c26d..0a74dfc 100644
  	vector4f *clip_planes;
  	vector4f temp_clip_planes[MAX_CLIP_PLANES_NUM];
  	if (clip_planes_aligned) {
-@@ -723,16 +912,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -723,16 +928,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  		if (is_ffp_mask_matching(ffp_mask.raw & FRAGMENT_SHADER_MASK, frag_shader_mask)) {
  			ffp_dirty_frag = GL_FALSE;
  		} else {
@@ -646,7 +662,7 @@ index b55c26d..0a74dfc 100644
  			}
  			dirty_frag_unifs = 0xFFFFFFFF;
  		}
-@@ -750,59 +937,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -750,59 +953,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  
  	// Checking if vertex shader requires a recompilation
  	if (ffp_dirty_vert) {
@@ -713,7 +729,7 @@ index b55c26d..0a74dfc 100644
  
  		// Clearing dirty flags
  		ffp_dirty_vert = GL_FALSE;
-@@ -951,7 +1093,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -951,7 +1109,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  		
  		// Creating patched vertex shader
  		renegade_ffp_stats[RENEGADE_FFP_STAT_VERT_REPATCHES]++;
@@ -724,7 +740,7 @@ index b55c26d..0a74dfc 100644
  		
  #ifndef INDICES_SPEEDHACK
  		for (int i = 0; i < ffp_vertex_num_params; i++) {
-@@ -962,141 +1106,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -962,141 +1122,14 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  
  	// Checking if fragment shader requires a recompilation
  	if (ffp_dirty_frag) {
@@ -873,7 +889,7 @@ index b55c26d..0a74dfc 100644
  
  		// Clearing dirty flags
  		ffp_dirty_frag = GL_FALSE;
-@@ -1105,7 +1122,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
+@@ -1105,7 +1138,9 @@ uint8_t reload_ffp_shaders(SceGxmVertexAttribute *attrs, SceGxmVertexStream *str
  	// Checking if fragment shader requires a blend settings change
  	if (ffp_dirty_frag_blend) {
  		renegade_ffp_stats[RENEGADE_FFP_STAT_FRAG_REPATCHES]++;
@@ -884,7 +900,7 @@ index b55c26d..0a74dfc 100644
  
  		// Updating current fixed function pipeline blend config
  		ffp_blend_info.raw = blend_info.raw;
-@@ -4104,17 +4123,16 @@ void vglRenegadeGetFfpKeys(uint32_t *vert, int max_vert, int *n_vert, uint32_t *
+@@ -4104,17 +4139,16 @@ void vglRenegadeGetFfpKeys(uint32_t *vert, int max_vert, int *n_vert, uint32_t *
  }
  
  // Renegade platform extension: loading-time pre-warm. Each key that is not
@@ -906,7 +922,7 @@ index b55c26d..0a74dfc 100644
  	int nv = 0, nf = 0;
  	for (int k = 0; k < n_vert && vert_shader_cache_size < SHADER_CACHE_SIZE; k++) {
  		uint32_t key = vert[k];
-@@ -4123,61 +4141,27 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
+@@ -4123,61 +4157,27 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
  			resident = vert_shader_cache[i].mask.raw == key;
  		if (resident)
  			continue;
@@ -983,7 +999,7 @@ index b55c26d..0a74dfc 100644
  		nf++;
  	}
  	ffp_vertex_program = saved_vertex_program;
-@@ -4188,3 +4172,30 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
+@@ -4188,3 +4188,30 @@ void vglRenegadePrewarmFfpPrograms(const uint32_t *vert, int n_vert, const uint3
  	*vert_loaded = nv;
  	*frag_loaded = nf;
  }

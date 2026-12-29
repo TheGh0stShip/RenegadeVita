@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev513 · EVA audio](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) | Keeps mission audio paused during Quit and checks vertex layouts in place. All nine M03–M11 host reloads passed. |
 | [Dev512 · campaign animation](reports/DEV512_ANIMATION_AND_EVACUATION.md) | Restored Gunner’s facial animation on the M05 host route, corrected M07 boarding and completed an assisted M03–M11 run. |
 | [Dev511 · weather and rendering](reports/DEV511_WEATHER_AND_RENDERING.md) | Reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. |
 | [Dev510 · loading and collision](reports/DEV510_LOADING.md) | Reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. |

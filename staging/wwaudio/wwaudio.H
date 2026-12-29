@@ -505,6 +505,20 @@ public:
 	void					Set_Active_Sound_Page (SOUND_PAGE page);
 	SOUND_PAGE			Get_Active_Sound_Page (void)					{ return m_CurrPage; }
 
+	// The mission page still owns its paused voices when EVA commits to
+	// quitting. Select it for normal level teardown without restarting
+	// those voices just to release them again in Core_Shutdown.
+	void Finish_Menu_Sound_Page (bool resume_game)
+	{
+		Flush_Playlist (PAGE_SECONDARY);
+		if (!resume_game && m_CurrPage == PAGE_SECONDARY &&
+				m_Playlist[PAGE_SECONDARY].Count () == 0) {
+			m_CurrPage = PAGE_PRIMARY;
+		} else {
+			Set_Active_Sound_Page (PAGE_PRIMARY);
+		}
+	}
+
 	void					Push_Active_Sound_Page (SOUND_PAGE page);
 	void					Pop_Active_Sound_Page (void);
 

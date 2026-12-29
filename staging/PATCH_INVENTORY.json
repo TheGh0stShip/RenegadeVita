@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "3110e1412a0bbe74dbb6d3e7f793a3bd48008f559da58b9ceab615935590a073",
-  "patch_count": 914,
+  "stage_script_sha256": "fb246e2763973ca227c2ce7b8b0efd05db95016414e226adc6941cc95f03e78d",
+  "patch_count": 915,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4573,7 +4573,12 @@
       "path": "port/patches/ww3d-hlod-bounds.patch",
       "stage_directory": "",
       "sha256": "f531db8cf1bc04fe21565c474e282b6b37905ca60b5ee251e856d3bf9b7fea82"
+    },
+    {
+      "path": "port/patches/wwaudio-eva-quit.patch",
+      "stage_directory": "",
+      "sha256": "46abf49580603f934c7b2412a06bac5e2a5af35210696cd4663730f4f82cfc04"
     }
   ],
-  "registry_sha256": "164c2dbfab6ac1274bd817791ca2b4b219592a997f193e3159bacb7e129757a6"
+  "registry_sha256": "d05650fbb6368d904b7c1c6eb1e5d371097f61e6496467637d512aea1ae785e0"
 }

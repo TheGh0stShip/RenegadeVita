@@ -3767,6 +3767,22 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	GameModeManager::Safely_Deactivate();
 	Input::Menu_Enable(false);
 	A4_Frontend_End_Menu_Loop();
+#if !RENEGADE_VITA_M00_DEMO
+	if (!reference_menu && !death_dialog && audio != NULL) {
+		int playing = 0, paused = 0;
+		const int count = audio->Get_Playlist_Count();
+		for (int i = 0; i < count; ++i) {
+			const AudibleSoundClass *sound = audio->Peek_Playlist_Entry(i);
+			if (sound == NULL) continue;
+			const auto state = sound->Get_State();
+			playing += state == AudibleSoundClass::STATE_PLAYING;
+			paused += state == AudibleSoundClass::STATE_PAUSED;
+		}
+		A30_Vita_Log("A4 EVA audio v1: primary=%d entries=%d playing=%d paused=%d exit=%d reload=%d\n",
+			audio->Get_Active_Sound_Page() == WWAudioClass::PAGE_PRIMARY ? 1 : 0,
+			count, playing, paused, exit_requested ? 1 : 0, reload_requested ? 1 : 0);
+	}
+#endif
 	// Consume the menu button's gameplay edge before control generation resumes.
 	Input::Update();
 	A30_Vita_Log("A4 pause: original %s left; resumed=%d exit=%d\n",

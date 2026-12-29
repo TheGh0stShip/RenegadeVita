@@ -481,6 +481,26 @@ inline int Run_Scene_Motion() {
 		check(samples() == 0, "paused");
 		audio.Pop_Active_Sound_Page();
 		check(samples() == 1 && audible(), "onscreen resume");
+
+		// The same level voice survives EVA Resume, but Quit must leave it
+		// paused until the level owner disposes of the primary playlist.
+		for (bool resume : {true, false}) {
+			audio.Set_Active_Sound_Page(WWAudioClass::PAGE_SECONDARY);
+			check(sound->Get_State() == AudibleSoundClass::STATE_PAUSED && samples() == 0,
+				"EVA pause");
+			audio.Finish_Menu_Sound_Page(resume);
+			check(audio.Get_Active_Sound_Page() == WWAudioClass::PAGE_PRIMARY &&
+				audio.Get_Playlist_Count() == 1 && audio.Peek_Playlist_Entry(0) == sound,
+				"EVA playlist owner");
+			check(sound->Get_State() == (resume ? AudibleSoundClass::STATE_PLAYING :
+				AudibleSoundClass::STATE_PAUSED), "EVA voice state");
+			check(samples() == (resume ? 1 : 0) && audible() == resume, "EVA mix");
+		}
+		audio.Push_Active_Sound_Page(WWAudioClass::PAGE_PRIMARY);
+		audio.Flush_Playlist(WWAudioClass::PAGE_PRIMARY);
+		audio.Pop_Active_Sound_Page();
+		check(sound->Get_State() == AudibleSoundClass::STATE_STOPPED &&
+			audio.Get_Playlist_Count() == 0 && samples() == 0, "EVA teardown");
 		sound->Remove_From_Scene();
 		sound->Release_Ref();
 		parent->Release_Ref();

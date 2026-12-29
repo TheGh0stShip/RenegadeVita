@@ -3302,6 +3302,17 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-hlod-bounds.patch"
 test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "0ab97e3d888ff67c3beee2730a5548ca1b6055d1486d147f47fbc804c5dde244"
 
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "282fcd8efb14e73b4fb451820faca9b3170a276b7eb4c90a6c40cdb80ca694c0"
+test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "1f79925d36d2e3d10b370f036337227e5b66177075849aa5773191d5b6b29674"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-eva-quit.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "a784199ae1871cb71b4065761c58e9efdac3fdef94a0a43ee801627156e49fc1"
+test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "aca6ef5860655306ebc451093d434bd8b87479e10dbf3593fccaee9da7874cef"
+for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
+	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+	cmp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+done
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

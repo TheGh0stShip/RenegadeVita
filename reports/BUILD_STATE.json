@@ -1,4 +1,44 @@
 {
+  "dev513_eva_audio_and_rendering_20261229": {
+    "build": "A3.5-dev513",
+    "report": "reports/DEV513_EVA_AUDIO_AND_RENDERING.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "b0c3f59dd350aea50dfc41d8c4185c22df4cc2394aaba8699b3b4f613718b221",
+      "elf": "0e011e41e7f886e8c8c902f629554d736bcb5a1731648f0496fdd2242365f74a",
+      "self": "ee41d59b7422ed71c2cc3bdcbf362acd832c2a4ca7ae4d4dde872c28b5abb920",
+      "diagnostics": "6f6cc6ef5a5b45c4dbc587440adc8ea41b72b55d71a9eb17f60735ff231347b2",
+      "host": "b192968b523685a2512340950cc767960365a0e9d04c01eb0f5018792155e55c",
+      "inventory": "9b459d4cc82c7ec2bfffbd4df26144c440b634ceda24575cf2626cfb7896e318",
+      "registry": "d05650fbb6368d904b7c1c6eb1e5d371097f61e6496467637d512aea1ae785e0"
+    },
+    "patches": 915,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "focused_cases_including_skips": 509,
+    "focused_skipped": 1,
+    "general_cases_including_skips": 1423,
+    "general_skipped": 17,
+    "overlap_modules": 21,
+    "host": {
+      "m03_m11_fresh_process_reloads": 9,
+      "negative_audio_checks": 3,
+      "layout_tests": 20,
+      "vertex_layout_paired_samples": 404
+    },
+    "dev512_asset_analysis": {
+      "typed_checks": 293760,
+      "missing": 143,
+      "displaced_declarations": 104,
+      "missing_clip_hierarchies": 39
+    },
+    "pstv_sessions": []
+  },
   "dev512_animation_and_evacuation_20261229": {
     "build": "A3.5-dev512",
     "report": "reports/DEV512_ANIMATION_AND_EVACUATION.md",

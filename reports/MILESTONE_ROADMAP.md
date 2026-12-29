@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) passed the linked mixer and M03–M11 host checks. Compare both EVA exit paths on PSTV and repeat the M03, M08 and M11 opening benchmarks.
+
 [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) passed all nine later host reloads and an assisted M03–M11 route. Compare the M03 and M11 openings against dev511 and check the M05 and M07 sequences with ordinary controls.
 
 [Dev511](DEV511_WEATHER_AND_RENDERING.md) reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. Repeat M03 and M11 with matched movement, check M04 after one hidden step and compare M08 facial timing across a real pause.

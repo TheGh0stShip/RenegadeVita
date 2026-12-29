@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev512",
+  "milestone": "A3.5-dev513",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 914,
-  "mechanically_patched_upstream_files": 1162,
+  "patch_count": 915,
+  "mechanically_patched_upstream_files": 1164,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1870,6 +1870,8 @@
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-beta-startup-scope.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-eva-quit.patch/commando/gamemenu.cpp",
+    "patch-target/wwaudio-eva-quit.patch/wwaudio/WWAudio.h",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
@@ -11158,6 +11160,16 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/hlod.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-eva-quit.patch",
+      "stage_directory": "",
+      "sha256": "46abf49580603f934c7b2412a06bac5e2a5af35210696cd4663730f4f82cfc04",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/WWAudio.h",
+        "commando/gamemenu.cpp"
       ]
     }
   ],

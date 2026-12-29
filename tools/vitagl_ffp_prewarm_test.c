@@ -359,15 +359,40 @@ static void test_links(void)
 		CHECK(again == pair[i] && fake_time == pair_time);
 	}
 
+	// The SDK permits two-byte alignment. Include a zero-length layout
+	// with null arrays and every nonempty size at a halfword offset.
+	struct {
+		uint16_t pad;
+		SceGxmVertexAttribute attrs[FFP_VERTEX_ATTRIBS_NUM];
+		SceGxmVertexStream streams[FFP_VERTEX_ATTRIBS_NUM];
+	} _Alignas(4) half = {0};
+	CHECK(((uintptr_t)half.attrs & 3U) == 2 && ((uintptr_t)half.streams & 3U) == 2);
+	for (unsigned n = 0; n <= FFP_VERTEX_ATTRIBS_NUM; ++n) {
+		SceGxmVertexAttribute *ha = n ? half.attrs : NULL;
+		SceGxmVertexStream *hs = n ? half.streams : NULL;
+		for (unsigned k = 0; k < n; ++k) {
+			ha[k] = (SceGxmVertexAttribute){k, k * 12, 1, 3, k * 4};
+			hs[k] = (SceGxmVertexStream){16 + k * 4, k & 1};
+		}
+		CHECK(renegade_link_vertex(14, ha, hs, n, &first, &link_us));
+		CHECK(!renegade_link_vertex(14, ha, hs, n, &second, &link_us) && second == first);
+	}
+	renegade_forget_links();
+
 	// Change every descriptor byte in turn and retrieve the original.
 	SceGxmVertexAttribute a[FFP_VERTEX_ATTRIBS_NUM] = {0};
 	SceGxmVertexStream s[FFP_VERTEX_ATTRIBS_NUM] = {0};
+	const renegade_vert_link empty = {0};
+	CHECK(renegade_layout_equal(empty.layout, NULL, NULL, 0));
 	for (unsigned n = 1; n <= FFP_VERTEX_ATTRIBS_NUM; ++n) {
+		CHECK(renegade_layout_equal(empty.layout, a, s, n));
 		CHECK(renegade_link_vertex(9, a, s, n, &first, &link_us));
 		for (unsigned j = 0; j < n * (sizeof(*a) + sizeof(*s)); ++j) {
 			unsigned char *b = j < n * sizeof(*a) ? (unsigned char *)a + j :
 				(unsigned char *)s + (j - n * sizeof(*a));
 			*b ^= 0x40;
+			// Bypass the hash so a changed slot cannot mask a partial comparison.
+			CHECK(!renegade_layout_equal(empty.layout, a, s, n));
 			CHECK(renegade_link_vertex(9, a, s, n, &second, &link_us) && first != second);
 			const uint32_t stamp = fake_time;
 			SceGxmVertexProgram *again = NULL;

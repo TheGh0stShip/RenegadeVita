@@ -404,10 +404,13 @@ M08 has no Sakura boss encounter. `M08_Sakura` (spawner 100773, spawned by
 `M08_Activate_Sakura`) is a friendly GDI-team soldier escort in Petra canyon
 (`mission08.cpp:5683-5845`). The only `SakuraBoss` definitions are `Boss`
 (82120001, `Sakura_Killed`) and `M03_Cinematic_Boss`, and M08 reaches neither.
-`M08_Sakura` sends its ID to 100356, which is absent from the retail data, so
-`M08_Move_Sakura` (zone 109604) never learns her ID and her second move does
-not happen. This is retail behaviour, it is not on the completion path, and the
-port leaves it alone.
+The released script sends Sakura’s ID to object 100356. The installed level
+has no such instance. Zone 109604 owns `M08_Move_Sakura` with movement
+parameter 2. In [five assisted host checkpoints](../DEV513_EVA_AUDIO_AND_RENDERING.md#petra-canyon-and-the-two-troop-drops),
+the zone recorded entry with actor ID zero. The initial patrol advanced,
+but none of the checkpoints show the second movement. This optional handoff
+needs a comparison with the retail executable. The port preserves the
+released destination pending that comparison.
 
 ## Defects fixed
 

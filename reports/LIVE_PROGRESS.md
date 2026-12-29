@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Mission audio, scene submission and campaign checks · December 29, 2026
+
+[█████░] 5/6 dev513 checks complete. [Player package](DEV513_EVA_AUDIO_AND_RENDERING.md) · All nine M03–M11 host reloads passed. The ARM player package passed 19 identity checks and all seven installed Vita3K files matched. Awaiting paired PSTV checks of EVA, audio and frame pacing. [12-hour report](2026-12-29_1045_CST_STATUS.md)
+
 ## Campaign evacuation, assets and frame pacing · December 29, 2026
 
 [██████] 6/6 dev512 evidence checks complete. [PSTV results](DEV512_ANIMATION_AND_EVACUATION.md#matched-pstv-openings) · Four dev512 PSTV sessions exited cleanly. M07 reached pending objective 703 and logged two silent blocks by exit. Across three matched openings, late intervals fell from 34 to 25 of 357. M03 improved from 25 to 11, M11 rose from 9 to 13 and M08 from zero to one. Compare longer movement routes and check audio during the transition from EVA to Quit. The port remains in alpha.

@@ -90,6 +90,9 @@
 #include "menubackdrop.h"
 #include "dlgmainmenu.h"
 #include "ccamera.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "a4_frontend_lifecycle_boundary.h"
+#endif
 
 
 bool g_is_loading = false;
@@ -243,8 +246,20 @@ MenuGameModeClass2::Deactivate (void)
 	//	Resume game sounds as necessary
 	//
 	if (WWAudioClass::Get_Instance () != NULL) {
-		WWAudioClass::Get_Instance ()->Flush_Playlist (WWAudioClass::PAGE_SECONDARY);
-		WWAudioClass::Get_Instance ()->Set_Active_Sound_Page (WWAudioClass::PAGE_PRIMARY);
+		bool resume_game = true;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		if (A4_Frontend_Exit_Requested ()) {
+			const A4FrontendTrace request = A4_Frontend_Get_Trace ();
+			if (request.menu_loop_active && request.pause_loop_active &&
+					!request.terminal_dialog_active && !request.reload_requested &&
+					!request.replay_requested && request.exit_code == 0 &&
+					IS_SOLOPLAY && IS_MISSION) {
+				GameModeClass *combat = GameModeManager::Find ("Combat");
+				if (combat && combat->Is_Suspended ()) resume_game = false;
+			}
+		}
+#endif
+		WWAudioClass::Get_Instance ()->Finish_Menu_Sound_Page (resume_game);
 	}
 
 	DialogMgrClass::Flush_Dialogs ();

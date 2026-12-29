@@ -6945,6 +6945,12 @@ bool Run_Original_Campaign_Intermission(WWAudioClass *audio,
 
 } // namespace
 
+uint32_t A31_Vita_Resume_Epoch()
+{
+	return g_power_resume_events.load(std::memory_order_acquire) +
+		g_power_app_resume_events.load(std::memory_order_acquire);
+}
+
 // Called by the original TimeManager::Update_Frame_Time on its own thread
 // (staged combat-a38-timemgr-resume-real-step-cap.patch) before the frame
 // deltas are taken; returns the LastTicks value to use. timeGetTime is

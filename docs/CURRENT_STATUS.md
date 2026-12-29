@@ -6,6 +6,12 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
+[The latest source checks](../reports/BETA_TEXTURES_AND_PLAYBACK.md)
+cover M06 and M08 bonus totals, M09 evacuation, DXT3 HUD textures and
+movie audio. The ARM link and host checks passed. The port remains in
+alpha. One assisted run completed M03–M11. Another on the same binary lost
+Sydney in M11. The downloads are unchanged.
+
 [Work after dev500](../reports/BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged.
 
 [Dev500](../reports/DEV500_ENGINE_AND_CAMPAIGN.md) pages mesh and settings data on demand, shares audio buffers, speeds up grid and weather queries, and fixes EVA map bounds and shared M07 radar markers. The 33 ms assisted host route from M03 cleared eight missions before Sydney died in M11. A run from M07 cleared the finale. This is an internal alpha. Physical performance and unassisted progression remain open.

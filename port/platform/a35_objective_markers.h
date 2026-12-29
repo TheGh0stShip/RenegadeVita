@@ -110,7 +110,7 @@ static const char *const ObjectiveMarkerNames[] = {
 struct BorrowedObjectiveMarker { const char *mission, *name; };
 static const BorrowedObjectiveMarker BorrowedObjectiveMarkers[] = {
 	{ "M01", "POG_M02_2_01.TGA" }, { "M02", "POG_M07_2_05.TGA" }, { "M02", "POG_M08_1_04.TGA" },
-	{ "M06", "POG_M08_2_02.TGA" }, { "M09", "POG_M08_1_03.TGA" }, { "M10", "POG_M03_1_02.TGA" },
+	{ "M06", "POG_M08_2_02.TGA" }, { "M10", "POG_M03_1_02.TGA" },
 	{ "M11", "POG_M07_1_04.TGA" },
 };
 

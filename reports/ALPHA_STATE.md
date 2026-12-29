@@ -2,6 +2,11 @@
 
 ## December 29, 2026
 
+[Campaign and renderer work](BETA_TEXTURES_AND_PLAYBACK.md) credits the M09
+evacuation before victory, corrects M06 and M08 bonus totals, adds DXT3
+support and improves movie timing and audio drain. The latest source
+remains in alpha. Dev500 is the latest internal package.
+
 [Work after dev500](BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged.
 
 ## December 28, 2026

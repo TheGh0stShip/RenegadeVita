@@ -1,4 +1,22 @@
-# M09 readiness — 2026-10-07
+# M09 readiness
+
+## M09 evacuation and message order · December 29, 2026
+
+The evacuation timer used to report success with 900 and 903 pending.
+The two arrival orders now share one saved timer state. The original
+controller credits rendezvous and protection before mission success.
+Repeated entries cannot schedule another completion. Death or a missing
+actor while the timer is pending prevents success. The original loss
+timer remains in charge when Mobius dies. The 902 escort icon now matches
+the M09 removal path and its archive member.
+
+A 16 ms host run observed victory at frame 12,722 and continued into M10.
+The second run restored the escort at frame 7,200 with the same actor,
+action, four observers, 300 health and zero displacement. It won at frame
+13,059. Both checks required objectives 900–903 to be complete. The
+[callback test](../../tools/test_m09_evac_objectives.py) also covers
+an older queued timer without the new state byte. Verify the EVA order,
+icon and results screen visually. See the [integrated results](../BETA_TEXTURES_AND_PLAYBACK.md).
 
 ## Dev498 · December 28, 2026
 

@@ -1,0 +1,104 @@
+Close escort and evacuation through the M09 controller before victory.
+
+--- a/scripts/Mission09.cpp
++++ b/scripts/Mission09.cpp
+@@ -157,5 +157,5 @@
+ 				{
+ 					Commands->Set_Objective_Radar_Blip_Object(902, object);
+-					Commands->Set_Objective_HUD_Info_Position( 902, 98, "POG_M08_1_03.tga", IDS_POG_ESCORT, Commands->Get_Position (object));
++					Commands->Set_Objective_HUD_Info_Position( 902, 98, "POG_M09_1_02.tga", IDS_POG_ESCORT, Commands->Get_Position (object));
+ 				}
+ 			}
+@@ -234,4 +234,5 @@
+ 		if (type == MOBIUS_KILLED)
+ 		{
++			Commands->Set_Objective_Status(900, OBJECTIVE_STATUS_FAILED);
+ 			Commands->Set_HUD_Help_Text ( IDS_M09DSGN_DSGN0073I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY );
+ 
+@@ -558,4 +559,7 @@
+ 	bool star_in_zone;
+ 	bool mobius_in_zone;
++	// Legacy saves may restore the completion timer without a state byte.
++	enum { WAITING, EVACUATING, FINISHED };
++	unsigned char evacuation_state = WAITING;
+ 
+ 	REGISTER_VARIABLES()
+@@ -563,4 +567,5 @@
+ 		SAVE_VARIABLE( star_in_zone, 1 );
+ 		SAVE_VARIABLE( mobius_in_zone, 2 );
++		SAVE_VARIABLE( evacuation_state, 3 );
+ 	}
+ 
+@@ -569,4 +574,5 @@
+ 		star_in_zone = false;
+ 		mobius_in_zone = false;
++		evacuation_state = WAITING;
+ 	}
+ 
+@@ -588,33 +594,25 @@
+ 	void Entered (GameObject * obj, GameObject * enterer)
+ 	{
+-		GameObject * mobius = Commands->Find_Object (2000010);
+-
++		if (evacuation_state != WAITING || !enterer) return;
++		GameObject *mobius = Commands->Find_Object (2000010);
+ 		if (enterer == STAR)
+ 		{
+ 			star_in_zone = true;
+-
+-			if (mobius_in_zone)
+-			{
+-				Commands->Attach_Script(mobius, "M00_Damage_Modifier_DME", "0.05f, 1, 1, 0, 0");
+-				Commands->Start_Timer (obj, this, 1.0f, M09_MISSION_COMPLETE);				
+-			}
+-
+-			if (!mobius_in_zone)
+-			{
++			if (mobius && !mobius_in_zone)
+ 				Commands->Send_Custom_Event( obj, mobius, FOLLOW, 2000969, 0.0f );
+-			}
+-		}
+-
+-		if (enterer == mobius)
++		}
++		else if (enterer == mobius)
+ 		{
+ 			mobius_in_zone = true;
+-
+-			if (star_in_zone)
+-			{
+-				Commands->Attach_Script(mobius, "M00_Damage_Modifier_DME", "0.05f, 1, 1, 0, 0");
+-				Commands->Start_Timer (obj, this, 1.0f, M09_MISSION_COMPLETE);
+-			}
+-		}
+-	
++		}
++		else return;
++
++		if (mobius && star_in_zone && mobius_in_zone && evacuation_state == WAITING)
++		{
++			evacuation_state = EVACUATING;
++			Commands->Attach_Script(mobius, "M00_Damage_Modifier_DME", "0.05f, 1, 1, 0, 0");
++			Commands->Start_Timer (obj, this, 1.0f, M09_MISSION_COMPLETE);
++		}
++
+ 		/*GameObject *mobius = Commands->Find_Object (2000010);
+ 		float mobius_distance = Commands->Get_Distance(Commands->Get_Position (Commands->Find_Object (2000969)), Commands->Get_Position (mobius));
+@@ -651,4 +649,17 @@
+ 		if (timer_id == M09_MISSION_COMPLETE)
+ 		{
++			if (evacuation_state == FINISHED) return;
++			evacuation_state = FINISHED;
++			GameObject *star = STAR;
++			GameObject *mobius = Commands->Find_Object (2000010);
++			if (!star || !mobius || Commands->Get_Health(star) <= 0.0f ||
++				Commands->Get_Health(mobius) <= 0.0f) return;
++
++			GameObject *controller = Commands->Find_Object (2000071);
++			if (controller)
++			{
++				Commands->Send_Custom_Event (obj, controller, 903, 1, 0.0f);
++				Commands->Send_Custom_Event (obj, controller, 900, 1, 0.0f);
++			}
+ 			Commands->Mission_Complete ( true );
+ 		}

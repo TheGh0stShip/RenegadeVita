@@ -408,6 +408,30 @@ WWINLINE static unsigned Combine_Colors(unsigned col1, unsigned col2, unsigned r
 //
 // ----------------------------------------------------------------------------
 
+// BC2 stores explicit four-bit alpha, with four colors for BOTH endpoint
+// orders. Byte loads are also valid for an unaligned MIX member.
+static void DXT3_Palette(const unsigned char *block, unsigned *colors)
+{
+	for (unsigned i=0; i<2; ++i) {
+		const unsigned rgb=block[8+i*2] | (unsigned(block[9+i*2])<<8);
+		const unsigned r=rgb>>11, g=(rgb>>5)&63, b=rgb&31;
+		colors[i]=(((r<<3)|(r>>2))<<16) | (((g<<2)|(g>>4))<<8) | (b<<3) | (b>>2);
+	}
+	colors[2]=colors[3]=0;
+	for (unsigned shift=0; shift<=16; shift+=8) {
+		const unsigned a=(colors[0]>>shift)&255, b=(colors[1]>>shift)&255;
+		colors[2]|=((2*a+b)/3)<<shift;
+		colors[3]|=((a+2*b)/3)<<shift;
+	}
+}
+
+static unsigned DXT3_Pixel(const unsigned char *block, const unsigned *colors, unsigned i)
+{
+	const unsigned alpha=(block[i/2]>>((i&1)*4))&15;
+	const unsigned index=(block[12+i/4]>>((i&3)*2))&3;
+	return colors[index] | ((alpha*17U)<<24);
+}
+
 unsigned DDSFileClass::Get_Pixel(unsigned level,unsigned x,unsigned y) const
 {
 	WWASSERT(level<MipLevels);
@@ -450,7 +474,12 @@ unsigned DDSFileClass::Get_Pixel(unsigned level,unsigned x,unsigned y) const
 	case WW3D_FORMAT_DXT2:
 		return 0xffffffff;
 	case WW3D_FORMAT_DXT3:
-		return 0xffffffff;
+		{
+			const unsigned char *block=Get_Memory_Pointer(level)+16*((y/4)*(Get_Width(level)/4)+x/4);
+			unsigned colors[4];
+			DXT3_Palette(block,colors);
+			return DXT3_Pixel(block,colors,(y&3)*4+(x&3));
+		}
 	case WW3D_FORMAT_DXT4:
 		return 0xffffffff;
 	case WW3D_FORMAT_DXT5:
@@ -618,7 +647,18 @@ bool DDSFileClass::Get_4x4_Block(
 	case WW3D_FORMAT_DXT2:
 		return false;
 	case WW3D_FORMAT_DXT3:
-		return false;
+		{
+			const unsigned char *block=Get_Memory_Pointer(level)+16*((source_y/4)*(Get_Width(level)/4)+source_x/4);
+			unsigned colors[4];
+			DXT3_Palette(block,colors);
+			bool translucent=false;
+			for (unsigned i=0; i<16; ++i) {
+				const unsigned pixel=DXT3_Pixel(block,colors,i);
+				translucent|=(pixel>>24)!=255U;
+				BitmapHandlerClass::Write_B8G8R8A8(dest_ptr+(i/4)*dest_pitch+(i&3)*dest_bpp,dest_format,pixel);
+			}
+			return translucent;
+		}
 	case WW3D_FORMAT_DXT4:
 		return false;
 	case WW3D_FORMAT_DXT5:

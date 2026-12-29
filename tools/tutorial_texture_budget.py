@@ -64,7 +64,7 @@ MIP_REQUEST = {0x0000: 0, 0x0040: 2, 0x0080: 3, 0x00c0: 4}
 
 DXT_BLOCK_BYTES = {'DXT1': 8, 'DXT2': 16, 'DXT3': 16, 'DXT4': 16, 'DXT5': 16}
 # Native_DXT_Level_Count / vglRenegadeUploadDXTChain accept only these.
-NATIVE_FORMATS = ('DXT1', 'DXT5')
+NATIVE_FORMATS = ('DXT1', 'DXT3', 'DXT5')
 MAX_NATIVE_DIMENSION = 2048
 MAX_NATIVE_LEVELS = 10
 M00_PREWARM_SOFT_BUDGET = 32 * 1024 * 1024
@@ -567,43 +567,21 @@ def savings(rows, groups):
     decoded = [r for r in rows if r['path'] == 'cpu_decode_rgba8888']
     dxt_tail = [r for r in decoded if r['format'] in NATIVE_FORMATS and tail(r)
                 and len(r['decode_reasons']) == 1]
-    dxt3 = [r for r in decoded if r['format'] == 'DXT3' and r['decode_reasons'] == ['format_dxt3']]
-    dxt3_tail = [r for r in decoded if r['format'] == 'DXT3' and tail(r)
-                 and set(r['decode_reasons']) == {'format_dxt3', 'sub_block_tail_levels'}]
     tga = [r for r in rows if r['path'] == 'cpu_convert_rgba8888_level0']
     tga16 = [r for r in tga if r.get('bits_per_pixel') == 16]
-    other = [r for r in decoded if r not in dxt_tail and r not in dxt3 and r not in dxt3_tail]
+    other = [r for r in decoded if r not in dxt_tail]
     by_source = Counter((r.get('source'), r.get('source_member')) for r in rows
                         if r.get('source_member'))
     duplicate_keys = [r for r in rows if r.get('source_member') and
                       by_source[(r['source'], r['source_member'])] > 1]
 
-    def compressed_gain(items, truncate):
-        gpu = 0
-        for r in items:
-            if truncate:
-                kept = r['full_block_levels']
-                block = DXT_BLOCK_BYTES[r['format']]
-                after = sum(dxt_level_bytes(max(1, r['width'] >> l), max(1, r['height'] >> l),
-                                            block) for l in range(kept))
-            else:
-                after = r['compressed_chain_bytes']
-            gpu += r['gpu_bytes'] - after
-        return gpu
-
     candidates = [
         {'id': 'dxt_sub_block_tail_keep_compressed', 'textures': len(dxt_tail),
-         'gpu_bytes_saved_estimate': compressed_gain(dxt_tail, False),
+         'gpu_bytes_saved_estimate': sum(r['gpu_bytes'] - r['compressed_chain_bytes'] for r in dxt_tail),
          'cpu_decode_texels_avoided': total(dxt_tail, 'cpu_decode_texels'),
          'retained_cpu_bytes_avoided': total(dxt_tail, 'retained_cpu_bytes'),
-         'note': 'DXT1/DXT5 decoded to RGBA8888 only because the requested chain has '
+         'note': 'DXT1/DXT3/DXT5 decoded to RGBA8888 only because the requested chain has '
                  'levels under 4 texels; upload the archive blocks with block-rounded tails'},
-        {'id': 'dxt3_native_ubc2', 'textures': len(dxt3) + len(dxt3_tail),
-         'gpu_bytes_saved_estimate': compressed_gain(dxt3 + dxt3_tail, False),
-         'cpu_decode_texels_avoided': total(dxt3 + dxt3_tail, 'cpu_decode_texels'),
-         'retained_cpu_bytes_avoided': total(dxt3 + dxt3_tail, 'retained_cpu_bytes'),
-         'note': 'DXT3 is decoded per pixel (DDSFileClass::Get_Pixel) although GXM '
-                 'samples UBC2 natively'},
         {'id': 'tga16_keep_16bit', 'textures': len(tga16),
          'gpu_bytes_saved_estimate': sum(r['gpu_bytes'] - r['gpu_bytes_rvtx1_pack16'] for r in tga16),
          'cpu_decode_texels_avoided': 0, 'retained_cpu_bytes_avoided': 0,
@@ -707,7 +685,7 @@ def build_receipt(data_dir, level=DEFAULT_LEVEL, archives=DEFAULT_ARCHIVES,
         'model': {
             'boundary': 'port/renderer/vita/ww3d_dx8_boundary.cpp Load_DDS_Texture/Load_Targa_Texture',
             'dds_levels': 'DDSFileClass drops the two smallest file levels (ddsfile.cpp:83-85)',
-            'native_compressed': 'DXT1/DXT5, power-of-two, <=2048, every requested level >=4x4',
+            'native_compressed': 'DXT1/DXT3/DXT5, power-of-two, <=2048, every requested level >=4x4',
             'cpu_decode_gpu_bytes': 'vitaGL level 0 linear RGBA8888 plus gpu_alloc_mipmaps chain',
             'tga': 'level 0 only, RGBA8888, no mip chain (Create_Texture_From_Surface)',
             'missing': 'shared 2x2 checkerboard fallback',

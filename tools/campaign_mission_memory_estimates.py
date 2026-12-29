@@ -15,7 +15,12 @@ import struct
 from collections import Counter
 from pathlib import Path
 
-from renegade_cinematic_dependency_scan import MixArchive, level_asset_dependencies
+if __package__:
+    from .renegade_cinematic_dependency_scan import MixArchive, level_asset_dependencies
+    from . import tutorial_texture_budget as budget
+else:
+    from renegade_cinematic_dependency_scan import MixArchive, level_asset_dependencies
+    import tutorial_texture_budget as budget
 
 MIB = 1024.0 * 1024.0
 MISSIONS = ["M00_Tutorial", "M01", "M02", "M03", "M04", "M05", "M06",
@@ -23,81 +28,25 @@ MISSIONS = ["M00_Tutorial", "M01", "M02", "M03", "M04", "M05", "M06",
 SHARED = ["Always2.dat", "always3.dat", "always.dat"]  # lookup priority after mission mix
 
 
-def mip_chain_blocks(width, height, block_bytes):
-    total, levels = 0, 0
-    w, h = width, height
-    while w >= 4 and h >= 4:
-        total += (w // 4) * (h // 4) * block_bytes
-        levels += 1
-        if w == 4 and h == 4:
-            break
-        w = max(w // 2, 1)
-        h = max(h // 2, 1)
-    return total, levels
-
-
-def rgba_chain(width, height, mips):
-    total, w, h = 0, width, height
-    for _ in range(max(mips, 1)):
-        total += w * h * 4
-        if w == 1 and h == 1:
-            break
-        w = max(w >> 1, 1)
-        h = max(h >> 1, 1)
-    return total
-
-
-def full_mips(width, height):
-    count, w, h = 1, width, height
-    while w > 1 or h > 1:
-        w, h = max(w >> 1, 1), max(h >> 1, 1)
-        count += 1
-    return count
-
-
-def is_pot(v):
-    return v > 0 and (v & (v - 1)) == 0
-
-
 def classify_texture(kind, header, file_bytes):
-    """Return dict(name-less): w,h,fmt,gpu,cpu (bytes), path."""
-    if kind == "dds":
-        if len(header) < 128 or header[:4] != b"DDS ":
+    """Use the renderer budget's all-mips request and default TGA upload mode."""
+    try:
+        if kind == "dds":
+            desc = budget.parse_dds_header(header)
+            row = budget.model_dds(desc, 0, file_bytes)
+            fmt = desc["format"]
+        elif kind == "tga":
+            desc = budget.parse_tga_header(header)
+            row = budget.model_tga(desc)
+            fmt = "TGA%d%s" % (desc["bits_per_pixel"], "rle" if desc["rle"] else "")
+        else:
             return None
-        height, width = struct.unpack_from("<II", header, 12)
-        mips = max(struct.unpack_from("<I", header, 28)[0], 1)
-        flags = struct.unpack_from("<I", header, 80)[0]
-        fourcc = header[84:88].decode("latin1") if flags & 4 else "RGB"
-        bpp = struct.unpack_from("<I", header, 88)[0]
-        fmt = fourcc if flags & 4 else "RAW%d" % bpp
-        native = fourcc in ("DXT1", "DXT5") and is_pot(width) and is_pot(height) \
-            and width <= 2048 and height <= 2048 and width >= 4 and height >= 4
-        if native:
-            gpu, _ = mip_chain_blocks(width, height, 8 if fourcc == "DXT1" else 16)
-            # clamp to the stored mip count when the file carries fewer levels
-            if mips < full_mips(width, height):
-                gpu, w, h = 0, width, height
-                for _ in range(mips):
-                    if w < 4 or h < 4:
-                        break
-                    gpu += (w // 4) * (h // 4) * (8 if fourcc == "DXT1" else 16)
-                    w, h = w >> 1, h >> 1
-            return dict(w=width, h=height, fmt=fmt, mips=mips, gpu=gpu, cpu=0, path="native-dxt")
-        rgba = rgba_chain(width, height, mips)
-        return dict(w=width, h=height, fmt=fmt, mips=mips, gpu=rgba, cpu=rgba, path="decode-rgba")
-    if kind == "tga":
-        if len(header) < 18:
-            return None
-        id_len, cmap, itype = header[0], header[1], header[2]
-        width, height = struct.unpack_from("<HH", header, 12)
-        bpp = header[16]
-        # Create_Texture_From_Surface uploads level 0 only as RGBA8888 and keeps
-        # one copy of the source-format surface in the C heap.
-        src_bytes = {8: 1, 15: 2, 16: 2, 24: 3, 32: 4}.get(bpp, 4)
-        return dict(w=width, h=height, fmt="TGA%d%s" % (bpp, "rle" if itype >= 8 else ""),
-                    mips=1, gpu=width * height * 4, cpu=width * height * src_bytes,
-                    path="tga-rgba")
-    return None
+    except ValueError:
+        return None
+    paths = {"native_compressed": "native-dxt", "cpu_decode_rgba8888": "decode-rgba",
+             "cpu_convert_rgba8888_level0": "tga-rgba"}
+    return dict(w=desc["width"], h=desc["height"], fmt=fmt, mips=row["upload_levels"],
+                gpu=row["gpu_bytes"], cpu=row["retained_cpu_bytes"], path=paths.get(row["path"], row["path"]))
 
 
 class Source:
@@ -358,23 +307,21 @@ def render(results, shared_info, data_dir_label):
     w = out.append
     w("# Campaign mission memory estimates")
     w("")
-    w("Status: static, read-only estimate from MIX/DDS/TGA/WAV/W3D headers of an unchanged retail")
-    w("Data directory (`%s`). Numbers only: no retail bytes, names beyond file names, or" % data_dir_label)
-    w("thumbnails are stored. Host/static analysis; **not a hardware measurement**. M13 is the")
-    w("only campaign level known to load on physical Vita and is the 1.00x baseline. M00 is shown")
-    w("as a second reference. Regenerate with")
+    w("These static estimates use MIX, DDS, TGA, WAV and W3D metadata from the %s." % data_dir_label)
+    w("M13 is the 1.00× comparison point. The tables model the cost of referenced assets.")
+    w("Device memory use remains unmeasured here. Regenerate the tables with")
     w("`python3 tools/campaign_mission_memory_estimates.py --data-dir <Data> --output reports/campaign/MISSION_MEMORY_ESTIMATES.md`.")
     w("")
     w("## Method and assumptions")
     w("")
-    w("- Texture residency follows `port/renderer/vita/ww3d_dx8_boundary.cpp`: power-of-two DXT1/DXT5")
-    w("  DDS (4 <= side <= 2048) uploads DXT blocks unchanged (`native-dxt`; GPU bytes = block chain over")
-    w("  the stored mips, no retained CPU copy). Uncompressed/DXT3/non-power-of-two DDS takes the RGBA8888")
-    w("  decode path (`decode-rgba`): GPU bytes = `sum(w*h*4)` over the mip chain plus an equal retained")
-    w("  CPU surface chain. TGA (`tga-rgba`, `Create_Texture_From_Surface`) uploads **level 0 only** as")
-    w("  RGBA8888 (GPU bytes = `w*h*4`, no mips) and retains one source-format surface copy in the C heap")
-    w("  (`w*h*{1,2,3,4}` for 8/16/24/32-bit TGA). Retained-surface sizes are from source reading, not measured.")
-    w("- Closure set: the original per-level `.dep` W3D list, plus HLOD sub-object W3Ds found in")
+    w("- The campaign and tutorial share the texture model in `tools/tutorial_texture_budget.py`.")
+    w("  It requests all levels retained by DDSFileClass after dropping the two smallest levels")
+    w("  (minimum one). Power-of-two DXT1, DXT3 and DXT5 chains up to 2048 per axis and ten levels")
+    w("  use native blocks if every requested level has at least one 4×4 block on each axis.")
+    w("  A decoded DDS retains its CPU surfaces. Native DDS and ordinary archive TGA textures")
+    w("  defer CPU surfaces until readback. TGA estimates use the level-zero RGBA8888 path")
+    w("  without the optional packed 16-bit mode. Scratch and metadata allocations are excluded.")
+    w("- We count the original per-level `.dep` W3D list, plus HLOD sub-object W3Ds found in")
     w("  the mission MIX or the shared archives, plus every texture name (`W3D_CHUNK_TEXTURE_NAME`,")
     w("  emitter texture) those W3Ds carry. `.tga` names resolve through the `.dds` alias first, then")
     w("  `.tga`, searching mission MIX, `Always2.dat`, `always3.dat`, `always.dat`. This approximates")
@@ -434,17 +381,11 @@ def render(results, shared_info, data_dir_label):
           " CPU copies; closure GPU total %s MiB vs the 48 MiB prepare budget. The DXT share is only %s MiB." % (
               name, len(non), fmt_mib(sum(t["gpu"] for t in non)), fmt_mib(sum(t["cpu"] for t in non)),
               fmt_mib(x["gpu"]), fmt_mib(sum(t["gpu"] for t in x["r"]["closure_tex"] if t["path"] == "native-dxt"))))
-    w("- The M08/M09 TGAs are 256x256 16-bit images expanded to 4 bytes per pixel on upload; a 16-bit")
-    w("  GL upload format or skipping the retained surface copy would roughly halve GPU or heap cost")
-    w("  (candidate mitigations only; not evaluated and not applied).")
-    w("- Medium-band missions are driven by `.lsd/.ldd` bytes and W3D closure size (largest: M02 and M01),")
-    w("  not textures; their closure textures are DXT-native and only %s-%s MiB." % (
-        fmt_mib(min(by[n]["gpu"] for n in ("M01", "M02", "M03", "M07", "M10"))),
-        fmt_mib(max(by[n]["gpu"] for n in ("M01", "M02", "M03", "M07", "M10")))))
-    w("- Context pool sizes: a Vita3K dev148 log (128 MiB heap, not physical) reported vitaGL RAM 112 MiB,")
-    w("  VRAM 110 MiB, phycont 26 MiB. Physical pool sizes with the current 200 MiB heap have not been")
-    w("  measured here; the closure GPU numbers above should be compared to a physical")
-    w("  `texture_bytes_resident` for M13 before treating any absolute threshold as safe.")
+    w("- M08 and M09 include many 16-bit TGAs. Compare the optional packed upload mode against")
+    w("  this RGBA8888 baseline before drawing conclusions about GPU allocation on a device.")
+    w("- M10 has a large W3D dependency set. The heap proxy excludes runtime object growth")
+    w("  and streamed data. Compare the estimate with live allocation peaks before setting budgets.")
+    w("- These figures do not establish free GPU memory or physical device limits.")
     w("")
     w("## Per-mission archive inventory")
     w("")
@@ -510,7 +451,7 @@ def render(results, shared_info, data_dir_label):
         top = sorted(r["closure_tex"], key=lambda t: -t["gpu"])[:5]
         w("- **%s**: " % r["name"] + "; ".join(
             "%s %dx%d %s %s MiB%s" % (t["name"], t["w"], t["h"], t["fmt"],
-                                      fmt_mib(t["gpu"]), "" if t["path"] == "native-dxt" else " (+CPU)")
+                                      fmt_mib(t["gpu"]), " (+CPU)" if t["cpu"] else "")
             for t in top))
     w("")
     w("## Audio")
@@ -524,9 +465,8 @@ def render(results, shared_info, data_dir_label):
             b["wav_n"], fmt_mib(b["wav_comp"]), fmt_mib(b["wav_pcm"]),
             fmt_mib(b["wav_max_pcm"]), b["mp3_n"], fmt_mib(b["mp3_bytes"])))
     w("")
-    w("Per `reports/AUDIO_STREAM_MEMORY.md`, WAV streams currently decode fully to PCM16 on open")
-    w("(sources over 1 MiB bypass the 4 MiB PCM cache), so concurrent-stream peak is the practical")
-    w("audio risk, not the per-level file totals above.")
+    w("Decoded byte totals assume full PCM16 expansion. Actual memory depends on simultaneous")
+    w("playback, streaming and cache pressure. See [audio memory](../AUDIO_STREAM_MEMORY.md).")
     return "\n".join(out) + "\n"
 
 

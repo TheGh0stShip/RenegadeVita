@@ -81,6 +81,8 @@ const RenegadePathRoots kVitaRoots = {
 bool g_initialized = false;
 bool g_active = false;
 bool g_complete = true;
+bool g_user_skipped = false;
+std::atomic<bool> g_playback_error(false);
 std::atomic<bool> g_demux_eof(false);
 std::atomic<bool> g_audio_decode_eof(false);
 bool g_decoders_flushed = false;
@@ -267,6 +269,12 @@ const char *Build_FFmpeg_File_URL(const RenegadeResolvedPath &resolved,
 	return url;
 }
 
+// Render and update run on the game thread. The PCM worker only uses the
+// atomic start stamp as a latch, never the media clock below.
+uint32_t g_movie_resume_epoch = 0;
+int64_t g_movie_sample_us = 0;
+int64_t g_movie_elapsed_us = 0;
+
 bool Start_Presentation_Clock(const char *reason)
 {
 	int64_t expected = 0;
@@ -275,6 +283,9 @@ bool Start_Presentation_Clock(const char *reason)
 			std::memory_order_acq_rel, std::memory_order_acquire)) {
 		return false;
 	}
+	g_movie_resume_epoch = A31_Vita_Resume_Epoch();
+	g_movie_sample_us = now;
+	g_movie_elapsed_us = 0;
 	A30_Vita_Log("A4 Bink: presentation clock started reason=%s movie=%s\n",
 		reason != NULL ? reason : "unknown",
 		g_movie_name[0] != '\0' ? g_movie_name : "none");
@@ -288,7 +299,15 @@ int64_t Current_Movie_Elapsed_Us()
 	if (start_us <= 0) {
 		return 0;
 	}
-	return static_cast<int64_t>(sceKernelGetProcessTimeWide()) - start_us;
+	const int64_t now = static_cast<int64_t>(sceKernelGetProcessTimeWide());
+	const uint32_t epoch = A31_Vita_Resume_Epoch();
+	// Ignore the interval spanning a resume. Ordinary stalls still count so
+	// the late-frame policy keeps the stream synchronized with audio.
+	if (epoch == g_movie_resume_epoch && now > g_movie_sample_us)
+		g_movie_elapsed_us += now - g_movie_sample_us;
+	g_movie_resume_epoch = epoch;
+	g_movie_sample_us = now;
+	return g_movie_elapsed_us;
 }
 
 size_t Queued_Audio_Samples()
@@ -343,6 +362,7 @@ bool Check_Skip_Request()
 		static_cast<unsigned>(newly_pressed),
 		g_movie_name[0] != '\0' ? g_movie_name : "none");
 	A4_Frontend_Record_Bink_Skip(g_movie_name);
+	g_user_skipped = true;
 	g_complete = true;
 	return true;
 }
@@ -367,11 +387,13 @@ void Queue_Audio(const int16_t *samples, size_t sample_count)
 	pthread_mutex_lock(&g_audio_mutex);
 	const size_t capacity = g_audio_ring.size();
 	if (capacity == 0U || g_audio_count >= capacity) {
+		const size_t queued = g_audio_count;
 		pthread_mutex_unlock(&g_audio_mutex);
+		g_playback_error.store(true, std::memory_order_relaxed);
 		if (!g_audio_drop_logged) {
 			A30_Vita_Log("A4 Bink: audio ring unavailable/full capacity=%u count=%u samples=%u movie=%s\n",
 				static_cast<unsigned>(capacity),
-				static_cast<unsigned>(g_audio_count),
+				static_cast<unsigned>(queued),
 				static_cast<unsigned>(sample_count), g_movie_name);
 			g_audio_drop_logged = true;
 		}
@@ -398,11 +420,13 @@ void Queue_Audio(const int16_t *samples, size_t sample_count)
 	** buzzy audio.  This keeps a bounded 128 ms cushion of original decoded
 	** samples; it never inserts synthetic silence. */
 	if (start_output && !Start_Audio_Output_Thread()) {
+		g_playback_error.store(true, std::memory_order_relaxed);
 		A30_Vita_Log("A4 Bink: audio output worker start failed; video continues\n");
 		g_audio_enabled = false;
 		g_audio_drained.store(true, std::memory_order_release);
 	}
 	if (accepted != sample_count && !g_audio_drop_logged) {
+		g_playback_error.store(true, std::memory_order_relaxed);
 		A30_Vita_Log("A4 Bink: audio ring full; dropped=%u samples movie=%s\n",
 			static_cast<unsigned>(sample_count - accepted), g_movie_name);
 		g_audio_drop_logged = true;
@@ -430,21 +454,18 @@ void *Audio_Output_Thread(void *)
 		}
 		pthread_mutex_lock(&g_audio_mutex);
 		const size_t capacity = g_audio_ring.size();
-		const bool drained_before_output = g_audio_decode_eof.load(std::memory_order_acquire) &&
-			g_audio_count == 0U;
+		const bool eof = g_audio_decode_eof.load(std::memory_order_acquire);
 		const bool full_output_ready = capacity > 0U &&
 			g_audio_count >= kAudioFramesPerBuffer * kAudioChannels;
-		if (drained_before_output) {
+		if (eof && g_audio_count == 0U) {
 			pthread_mutex_unlock(&g_audio_mutex);
-			g_audio_drained.store(true, std::memory_order_release);
 			break;
 		}
 		/* Never submit a zero-filled startup/starvation buffer.  A BINK decode
 		** may occupy the frontend thread for longer than one hardware buffer;
 		** wait for real samples and record the wait instead of turning that
 		** decoder latency into audible buzz. */
-		if (!full_output_ready &&
-			!g_audio_decode_eof.load(std::memory_order_acquire)) {
+		if (!full_output_ready && !eof) {
 			pthread_mutex_unlock(&g_audio_mutex);
 			g_audio_wait_count.fetch_add(1U, std::memory_order_relaxed);
 			sceKernelDelayThread(1000U);
@@ -460,10 +481,8 @@ void *Audio_Output_Thread(void *)
 		}
 		std::fill(output.begin() + copied, output.end(), 0);
 		g_audio_count -= copied;
-		const bool drained = g_audio_decode_eof.load(std::memory_order_acquire) &&
-			g_audio_count == 0U;
+		const bool drained = eof && g_audio_count == 0U;
 		pthread_mutex_unlock(&g_audio_mutex);
-		if (drained) g_audio_drained.store(true, std::memory_order_release);
 		if (g_audio_port >= 0) {
 			unsigned peak = 0U;
 			uint64_t nonzero = 0U;
@@ -482,6 +501,7 @@ void *Audio_Output_Thread(void *)
 			}
 			const int result = sceAudioOutOutput(g_audio_port, output.data());
 			if (result < 0) {
+				g_playback_error.store(true, std::memory_order_relaxed);
 				A30_Vita_Log("A4 Bink: sceAudioOutOutput failed code=%08X\n",
 					static_cast<unsigned>(result));
 				break;
@@ -498,7 +518,10 @@ void *Audio_Output_Thread(void *)
 		}
 	}
 	// Drain while both aligned blocks still exist, including the final partial.
-	if (g_audio_port >= 0) sceAudioOutOutput(g_audio_port, NULL);
+	if (g_audio_port >= 0 && sceAudioOutOutput(g_audio_port, NULL) < 0) {
+		g_playback_error.store(true, std::memory_order_relaxed);
+		A30_Vita_Log("A4 Bink: audio port drain failed movie=%s\n", g_movie_name);
+	}
 	g_audio_drained.store(true, std::memory_order_release);
 	return NULL;
 }
@@ -530,6 +553,7 @@ void Drain_Deferred_Audio_Output()
 	** At EOF it is still real movie audio, so drain it as a recorded partial
 	** final buffer rather than leaving the original MovieGameMode waiting. */
 	if (!Start_Audio_Output_Thread()) {
+		g_playback_error.store(true, std::memory_order_relaxed);
 		A30_Vita_Log("A4 Bink: final audio drain worker start failed; video continues\n");
 		g_audio_enabled = false;
 		g_audio_drained.store(true, std::memory_order_release);
@@ -645,6 +669,8 @@ void Release_Decoder_State()
 	g_dropped_video_frames = 0U;
 	g_pending_subtitle_ticks = g_uploaded_subtitle_ticks = 0;
 	g_last_movie_buttons = 0U;
+	g_user_skipped = false;
+	g_playback_error.store(false, std::memory_order_relaxed);
 	g_presentation_start_us.store(0, std::memory_order_release);
 	g_update_budget_logged = false;
 	g_update_entry_logged = false;
@@ -724,6 +750,7 @@ void Decode_Audio_Frames()
 		const int result = avcodec_receive_frame(g_audio_decoder, g_audio_frame);
 		if (result == AVERROR(EAGAIN) || result == AVERROR_EOF) break;
 		if (result < 0) {
+			g_playback_error.store(true, std::memory_order_relaxed);
 			Log_FFmpeg_Error("audio receive", result);
 			break;
 		}
@@ -740,16 +767,19 @@ void Decode_Audio_Frames()
 		const int frames = swr_convert(g_resampler, output, output_frames,
 			reinterpret_cast<const uint8_t *const *>(g_audio_frame->extended_data),
 			g_audio_frame->nb_samples);
-			if (frames > 0) {
-				if (!g_audio_first_frame_logged) {
-					A30_Vita_Log("A4 Bink: first decoded audio frame input_samples=%d output_frames=%d movie=%s\n",
-						g_audio_frame->nb_samples, frames, g_movie_name);
-					g_audio_first_frame_logged = true;
-				}
-				Queue_Audio(g_audio_conversion.data(), static_cast<size_t>(frames) * kAudioChannels);
+		if (frames < 0) {
+			g_playback_error.store(true, std::memory_order_relaxed);
+			Log_FFmpeg_Error("audio convert", frames);
+		} else if (frames > 0) {
+			if (!g_audio_first_frame_logged) {
+				A30_Vita_Log("A4 Bink: first decoded audio frame input_samples=%d output_frames=%d movie=%s\n",
+					g_audio_frame->nb_samples, frames, g_movie_name);
+				g_audio_first_frame_logged = true;
 			}
-			av_frame_unref(g_audio_frame);
+			Queue_Audio(g_audio_conversion.data(), static_cast<size_t>(frames) * kAudioChannels);
 		}
+		av_frame_unref(g_audio_frame);
+	}
 }
 
 bool Receive_Video_Frame()
@@ -759,6 +789,7 @@ bool Receive_Video_Frame()
 	const int result = avcodec_receive_frame(g_video_decoder, g_video_frame);
 	if (result == AVERROR(EAGAIN) || result == AVERROR_EOF) return false;
 	if (result < 0) {
+		g_playback_error.store(true, std::memory_order_relaxed);
 		Log_FFmpeg_Error("video receive", result);
 		return false;
 	}
@@ -912,6 +943,10 @@ bool Drop_Pending_Video_If_Late(int64_t elapsed_us)
 {
 	if (!g_pending_video) return false;
 	if (!g_texture_allocated && g_uploaded_video_frames == 0U) return false;
+	// Bink timestamps start at zero and duration is the header's frame count.
+	// Read-ahead EOF alone can still leave a FIFO of pictures to catch up on.
+	const int64_t duration = g_format->streams[g_video_stream]->duration;
+	if (duration > 0 && g_video_frame->best_effort_timestamp == duration - 1) return false;
 	const int64_t late_us = elapsed_us - g_pending_video_pts_us;
 	// Audio pressure is not permission to discard a frame before its PTS.
 	if (late_us < 0) return false;
@@ -959,6 +994,7 @@ bool Submit_Video_Packet()
 			continue;
 		}
 		if (result < 0) {
+			g_playback_error.store(true, std::memory_order_relaxed);
 			Log_FFmpeg_Error("video send", result);
 		}
 		Receive_Video_Frame();
@@ -981,12 +1017,22 @@ bool Submit_Audio_Packet()
 			continue;
 		}
 		if (result < 0) {
+			g_playback_error.store(true, std::memory_order_relaxed);
 			Log_FFmpeg_Error("audio send", result);
 		}
 		Decode_Audio_Frames();
 		return true;
 	}
 	return false;
+}
+
+void End_Demux(int result)
+{
+	if (result != AVERROR_EOF) {
+		g_playback_error.store(true, std::memory_order_relaxed);
+		Log_FFmpeg_Error("demux", result);
+	}
+	g_demux_eof.store(true, std::memory_order_release);
 }
 
 bool Prefetch_Audio_For_Pending_Video()
@@ -1001,7 +1047,7 @@ bool Prefetch_Audio_For_Pending_Video()
 		g_prefetched_video_bytes >= kMaxPrefetchedVideoBytes) return false;
 	const int result = av_read_frame(g_format, g_packet);
 	if (result < 0) {
-		g_demux_eof.store(true, std::memory_order_release);
+		End_Demux(result);
 		return false;
 	}
 	g_packet_pending = true;
@@ -1030,15 +1076,53 @@ bool Prefetch_Audio_For_Pending_Video()
 
 void Flush_Decoders()
 {
-	if (g_decoders_flushed) return;
-	g_decoders_flushed = true;
-	if (g_video_decoder != NULL) avcodec_send_packet(g_video_decoder, NULL);
-	if (g_audio_decoder != NULL) {
-		avcodec_send_packet(g_audio_decoder, NULL);
-		Decode_Audio_Frames();
+	if (!g_decoders_flushed) {
+		g_decoders_flushed = true;
+		if (g_video_decoder != NULL) {
+			const int result = avcodec_send_packet(g_video_decoder, NULL);
+			if (result < 0 && result != AVERROR_EOF) {
+				g_playback_error.store(true, std::memory_order_relaxed);
+				Log_FFmpeg_Error("video flush", result);
+			}
+		}
+		if (g_audio_enabled && g_audio_decoder != NULL) {
+			const int result = avcodec_send_packet(g_audio_decoder, NULL);
+			if (result < 0 && result != AVERROR_EOF) {
+				g_playback_error.store(true, std::memory_order_relaxed);
+				Log_FFmpeg_Error("audio flush", result);
+			}
+			Decode_Audio_Frames();
+		}
 	}
-	// Demux EOF can precede decoder drain. The output worker must wait for
-	// the final decoded audio before deciding that its queue is terminal.
+	if (g_audio_decode_eof.load(std::memory_order_acquire)) return;
+	if (g_audio_enabled && g_resampler != NULL &&
+		!g_audio_drained.load(std::memory_order_acquire)) {
+		// Only this thread produces PCM. The worker can only increase the
+		// space we reserve here. Never block the movie loop on a full ring.
+		pthread_mutex_lock(&g_audio_mutex);
+		const size_t free_frames = (g_audio_ring.size() - g_audio_count) / kAudioChannels;
+		pthread_mutex_unlock(&g_audio_mutex);
+		const int limit = static_cast<int>(std::min<size_t>(free_frames, kAudioFramesPerBuffer));
+		if (limit == 0) return;
+		g_audio_conversion.resize(static_cast<size_t>(limit) * kAudioChannels);
+		uint8_t *output[] = { reinterpret_cast<uint8_t *>(g_audio_conversion.data()) };
+		// Let a short tail and its zero confirmation fit in the same update.
+		// At most one hardware block and two calls, even on a stalled output.
+		int remaining = limit;
+		for (int attempt = 0; attempt < 2; ++attempt) {
+			const int frames = swr_convert(g_resampler, output, remaining, NULL, 0);
+			if (frames <= 0) {
+				if (frames < 0) {
+					g_playback_error.store(true, std::memory_order_relaxed);
+					Log_FFmpeg_Error("audio resampler drain", frames);
+				}
+				break;
+			}
+			Queue_Audio(g_audio_conversion.data(), static_cast<size_t>(frames) * kAudioChannels);
+			remaining -= frames;
+			if (remaining == 0 || attempt == 1) return;
+		}
+	}
 	g_audio_decode_eof.store(true, std::memory_order_release);
 }
 
@@ -1072,8 +1156,9 @@ void Log_Playback_Statistics(const char *reason)
 	g_playback_statistics_logged = true;
 	const int64_t start_us =
 		g_presentation_start_us.load(std::memory_order_acquire);
-	const uint64_t wall_us = start_us > 0 ?
-		sceKernelGetProcessTimeWide() - static_cast<uint64_t>(start_us) : 0U;
+	const int64_t now_us = static_cast<int64_t>(sceKernelGetProcessTimeWide());
+	const uint64_t wall_us = start_us > 0 && now_us > start_us ?
+		static_cast<uint64_t>(now_us - start_us) : 0U;
 	const size_t queued_audio = Queued_Audio_Samples();
 	A30_Vita_Log("A4 Bink: presentation conversion calls/total/worst_us=%llu/%llu/%llu movie=%s\n",
 		static_cast<unsigned long long>(g_video_conversion_timing.calls),
@@ -1127,7 +1212,7 @@ void Log_Playback_Statistics(const char *reason)
 
 void Mark_Failed(const char *reason)
 {
-	Log_Playback_Statistics(reason);
+	Log_Playback_Statistics("failed");
 	A30_Vita_Log("A4 Bink: playback skipped reason=%s movie=%s; original menu route continues\n",
 		reason, g_movie_name[0] != '\0' ? g_movie_name : "unnamed");
 	A4_Frontend_Record_Bink_Skip(g_movie_name);
@@ -1227,6 +1312,7 @@ void BINKMovie::Play(const char *filename, const char *subtitle_name, FontCharsC
 		audio_ready = Configure_Audio();
 	}
 	if (!audio_ready) {
+		if (g_audio_stream >= 0) g_playback_error.store(true, std::memory_order_relaxed);
 		g_audio_enabled = false;
 		g_audio_drained.store(true, std::memory_order_release);
 	}
@@ -1252,7 +1338,7 @@ void BINKMovie::Stop()
 {
 	const bool skipped = g_active && !g_complete;
 	if (skipped) A4_Frontend_Record_Bink_Skip(g_movie_name);
-	if (g_active) Log_Playback_Statistics(skipped ? "skip-or-stop" : "complete");
+	if (g_active) Log_Playback_Statistics(g_user_skipped ? "skip" : skipped ? "stop" : "complete");
 	Release_Decoder_State();
 	g_active = false;
 	g_complete = true;
@@ -1321,12 +1407,17 @@ void BINKMovie::Update()
 				Mark_Failed("movie ended before first video frame");
 				return;
 			}
+			if (!g_audio_decode_eof.load(std::memory_order_acquire)) break;
 			Drain_Deferred_Audio_Output();
 			const bool audio_done = !g_audio_enabled ||
 				g_audio_drained.load(std::memory_order_acquire);
 			// The movie and game mode can both update before the next draw.
 			// Their completion handlers may immediately release the texture.
 			if (audio_done && g_last_drawn_frame == g_last_uploaded_frame) {
+				if (g_playback_error.load(std::memory_order_acquire)) {
+					Mark_Failed("movie stream or output error");
+					return;
+				}
 				g_complete = true;
 				A30_Vita_Log("A4 Bink: playback complete movie=%s frames=%llu drawn_frame=%llu\n",
 					g_movie_name, static_cast<unsigned long long>(g_decoded_video_frames),
@@ -1342,7 +1433,7 @@ void BINKMovie::Update()
 				}
 				const int read_result = av_read_frame(g_format, g_packet);
 				if (read_result < 0) {
-					g_demux_eof.store(true, std::memory_order_release);
+					End_Demux(read_result);
 					continue;
 			}
 			g_packet_pending = true;

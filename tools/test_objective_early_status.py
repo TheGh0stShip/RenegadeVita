@@ -323,6 +323,34 @@ static void Run_New() {
     Add(5);
     CHECK(Status(5) == PENDING);
     ObjectiveManager::Reset();
+
+    // Explicit totals (M03, M09, M10) are a floor for the current map only.
+    ObjectiveManager::Set_Num_Specified_Tertiary_Objectives(4);
+    Add(309, HIDDEN, TERTIARY);
+    CHECK(ObjectiveManager::Get_Num_Objectives(TERTIARY) == 4);
+    ObjectiveManager::Reset();
+    CHECK(ObjectiveManager::Get_Num_Objectives(TERTIARY) == 0);
+    const int bonus[2][3] = {{605,607,608}, {808,809,0}};
+    for (int map = 0; map < 2; ++map) {
+        const int total = 3 - map;
+        Add(609, HIDDEN, SECONDARY);
+        for (int i = 0; i < total; ++i) Add(bonus[map][i], HIDDEN, TERTIARY);
+        CHECK(ObjectiveManager::Get_Num_HUD_Objectives() == 0);
+        CHECK(ObjectiveManager::Get_Num_Objectives(SECONDARY) == 0);
+        for (int i = 0; i <= total; ++i) {
+            if (i) ObjectiveManager::Set_Objective_Status(bonus[map][i-1], ACCOMPLISHED);
+            if (i == 1) {
+                int bytes = Save_Manager();
+                ObjectiveManager::Reset();
+                CHECK(Load_Manager(bytes));
+            }
+            CHECK(ObjectiveManager::Get_Num_Objectives(TERTIARY) == total);
+            CHECK(ObjectiveManager::Get_Num_Completed_Objectives(TERTIARY) == i);
+            for (int j = i; j < total; ++j) CHECK(Status(bonus[map][j]) == HIDDEN);
+        }
+        ObjectiveManager::Reset();
+        CHECK(ObjectiveManager::Get_Num_Objectives(TERTIARY) == 0);
+    }
 }
 
 // Writes a save with two early entries for the cross-version check.
@@ -400,10 +428,13 @@ class ObjectiveEarlyStatusTests(unittest.TestCase):
         old_dir = Path(cls.folder.name) / "pre-patch"
         old_dir.mkdir()
         (old_dir / "objectives.cpp").write_text(staged)
-        reverted = subprocess.run(["patch", "--batch", "--fuzz=0", "-R", "-p1", "-d", str(old_dir),
-                                   "-i", str(PATCH)], text=True, capture_output=True)
-        if reverted.returncode != 0:
-            raise AssertionError(reverted.stdout + reverted.stderr)
+        # Unwind the later Reset hunk first so the historical loader still
+        # builds from its exact original context.
+        for patch in (PATCH.with_name("combat-a63-bonus-count.patch"), PATCH):
+            reverted = subprocess.run(["patch", "--batch", "--fuzz=0", "-R", "-p2" if patch != PATCH else "-p1",
+                                       "-d", str(old_dir), "-i", str(patch)], text=True, capture_output=True)
+            if reverted.returncode != 0:
+                raise AssertionError(reverted.stdout + reverted.stderr)
         cls.old_exe = compile_probe(cls.folder.name, (old_dir / "objectives.cpp").read_text(), "old")
 
     @classmethod

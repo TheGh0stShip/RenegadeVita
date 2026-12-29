@@ -1,5 +1,14 @@
 # M11 readiness (final campaign mission)
 
+## Finale playback · December 29, 2026
+
+The movie player now waits for the last output block and hardware drain.
+The finale checker requires the final frame when the completion line records
+a draw number. It accepts historical completion records without that field,
+checks the rank and unlock and rejects interrupted playback. The
+[host checks](../BETA_TEXTURES_AND_PLAYBACK.md) do not establish output
+quality or confirm an uninterrupted physical finale.
+
 ## Escort warnings · December 29, 2026
 
 All three warnings now register before starting and clear their playing flags on interruption. A subsequent damage event can retry the same warning while Sydney is alive. The failure timer, health and mission-end conditions are unchanged. Assisted losses remain possible. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).

@@ -64,11 +64,12 @@ def check(session, ranks, movies, candidate, frames):
     success, _ = one("A4 campaign: dispatching observed mission success to original CampaignManager")
     rank_at, rank = one(r"A3\.5 mission ranks: write=1 op=set key=M11 value=([1-5]) entries=(\d+) error=0 original_registry=1")
     score, _ = one("A4 campaign: original Continue returned combat_inactive=1 score_active=1")
-    # Both a button skip and EOF can yield a stats row with reason=complete.
-    # Only the decoder's EOF and audio drain emit the separate completion row.
+    # Historical players also logged reason=complete after a skip. Require
+    # the distinct EOF record and match the last draw when recorded.
     movie = "(?i:" + re.escape(MOVIE) + ")"
     start, _ = one(r"A4 Bink: playback started movie=" + movie + r" .* audio=1(?: .*)?")
-    end, _ = one(r"A4 Bink: playback complete movie=" + movie + f" frames={frames}")
+    end, _ = one(r"A4 Bink: playback complete movie=" + movie +
+                 f" frames={frames}(?: drawn_frame={frames})?")
     stats_at, stats = one(r"A4 Bink: playback stats reason=complete movie=" + movie + r" (.+)")
     resume, _ = one("A4 MovieGameMode: continuing campaign after movie")
     outcome, _ = one(r"A3\.1 interactive: complete .* frames=[1-9]\d* exit=1 render_error=0 teardown=1 "

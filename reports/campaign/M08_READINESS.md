@@ -1,5 +1,14 @@
 # Mission 08 readiness
 
+## Bonus objectives · December 29, 2026
+
+The score screen now counts the two hidden tasks 808 and 809
+when the mission supplies no total. Remaining tasks stay hidden in EVA.
+The [manager test](../../tools/test_objective_early_status.py) covers
+partial completion, reload and level reset. A legacy save that already
+contains an unrelated nonzero total still needs review.
+See [integrated results](../BETA_TEXTURES_AND_PLAYBACK.md).
+
 ## Objective 805 · December 29, 2026
 
 The two-second event carries the spawned actor. A saved player sender or a missing sender falls back to the authored spawn position. The native landing callback now credits a pending 805 before victory. The HUD clears 805, 806 and 807 independently. The host passed the M09 handoff and both checkpoint reloads at 16 ms. The old end probe incorrectly required a pending objective at victory. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).

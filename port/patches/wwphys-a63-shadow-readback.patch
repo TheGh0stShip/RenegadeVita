@@ -1,0 +1,20 @@
+Abort a failed shadow readback before caching or attaching the projector.
+
+--- a/wwphys/pscene_projectors.cpp
++++ b/wwphys/pscene_projectors.cpp
+@@ -1051,4 +1051,5 @@
+ {
+ 	SurfaceClass * surf = render_target->Get_Surface_Level();
++	if (!surf) return false;
+ 	SurfaceClass::SurfaceDescription desc;
+ 	surf->Get_Description(desc);
+@@ -1309,4 +1310,9 @@
+ 
+ 		SurfaceClass * surf = render_target->Get_Surface_Level();
++		if (!surf) {
++			shadow_projector->Set_Render_Target(NULL);
++			REF_PTR_RELEASE(shadow_projector);
++			return;
++		}
+ 
+ 		SurfaceClass::SurfaceDescription desc;

@@ -1,0 +1,16 @@
+Leave an unavailable metal map alone during lighting refresh.
+
+--- a/ww3d2/metalmap.cpp
++++ b/ww3d2/metalmap.cpp
+@@ -307,6 +307,11 @@
+ 
+ 		SurfaceClass * metal_map_surface = Textures[i]->Get_Surface_Level(0);
++		if (!metal_map_surface) continue;
+ 		int pitch;
+ 		unsigned char *map=(unsigned char *) metal_map_surface->Lock(&pitch);
++		if (!map) {
++			REF_PTR_RELEASE(metal_map_surface);
++			continue;
++		}
+ 		int idx=0;
+ 		for (int y = 0; y < METALMAP_SIZE; y++) {			

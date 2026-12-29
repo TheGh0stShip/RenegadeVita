@@ -3087,6 +3087,34 @@ test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "2f1f144
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a62-m10-radar-notice.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "663ecc6fbaea7d009297560b8f8324262d1b573545085c2d6a7b64790e109f9a"
+test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "a27d0ac6f1692cb48b374e041e79ba3780220eced2c7bc88e590fc3922399bd3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a63-m09-evacuation.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "e5aa6b242262092f63b110ef46089ddc57882f7b916e32bf6e00aa72591e2e3b"
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "662ca73ecd5e58077a2289dd282dc2d0122ae8674b154c1a6e7176a197dfbc72"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-dxt3-pixels.patch"
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "d95a6ad932847ac47acd77d40e2c74f5b2c45de78993f915844c124f4fb13125"
+test "$(sha256sum "$rv_stage/ww3d2/texture.cpp" | cut -d' ' -f1)" = "839063dbb077c84df3ef5c2d1321d6d5fbf2969b020a65efff96aecf70b6a4b0"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-texture-readback.patch"
+test "$(sha256sum "$rv_stage/ww3d2/texture.cpp" | cut -d' ' -f1)" = "948ea0459da6812409af820b8174abdbfc1d9c02d30cb311074cf6a76df5a3a3"
+test "$(sha256sum "$rv_stage/ww3d2/metalmap.cpp" | cut -d' ' -f1)" = "a1d5d7390090bf0c887242e011119c0223227b8e3175fce52b80ff0d99335297"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-metalmap-surface.patch"
+test "$(sha256sum "$rv_stage/ww3d2/metalmap.cpp" | cut -d' ' -f1)" = "5e1e809b0ea27963ba661f0998cfd3d98db78e2b43b88d140bedd65be348ef26"
+test "$(sha256sum "$rv_stage/wwphys/pscene_projectors.cpp" | cut -d' ' -f1)" = "a07388002eda2c3817eab5ae26499a347a959f0147bf2caa5d3d6a59181d4c43"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-a63-shadow-readback.patch"
+test "$(sha256sum "$rv_stage/wwphys/pscene_projectors.cpp" | cut -d' ' -f1)" = "18cdccda367d84bfb20b595a2e8c5ec1dbf0f15ccb26d916baafbda43fdce1dc"
+test "$(sha256sum "$rv_stage/combat/objectives.cpp" | cut -d' ' -f1)" = "8fe6225f33e4773b01e0f9fbb2df029f7d3b57b589e6fde2b2f1f395e1ed54b1"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a63-bonus-count.patch"
+test "$(sha256sum "$rv_stage/combat/objectives.cpp" | cut -d' ' -f1)" = "bb8be051626c8df1830ca0bac0741512eda92c77c17d61ff799dba7ab68e0556"
+test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "7bce8e2f5d05a151779378a782640a724afc8898dd9c0e6746149faca45d1c48"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-atlas-surface.patch"
+test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "9c47112435d63f96e1501c7b934f527252298049403d2b0cd960ee12849cd660"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

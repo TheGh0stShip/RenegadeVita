@@ -1,5 +1,14 @@
 # M06 completion readiness
 
+## Bonus objectives · December 29, 2026
+
+The score screen now counts the three hidden tasks 605, 607 and 608
+when the mission supplies no total. Remaining tasks stay hidden in EVA.
+The [manager test](../../tools/test_objective_early_status.py) covers
+partial completion, reload and level reset. A legacy save that already
+contains an unrelated nonzero total still needs review.
+See [integrated results](../BETA_TEXTURES_AND_PLAYBACK.md).
+
 ## Dev500 · December 28, 2026
 
 At 16 ms the M03 start lost Sydney while 611 was pending on the way to zone 101572, step 13 of 25. The 33 ms run passed the escort. Wait and follow remain dormant as in the released controller. The evidence does not justify changing the failure condition. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).

@@ -1,5 +1,49 @@
 # Performance hypothesis ledger
 
+## Compressed block layout and text atlases · December 29, 2026
+
+[Campaign and movie checks](BETA_TEXTURES_AND_PLAYBACK.md) · [Campaign memory model](campaign/MISSION_MEMORY_ESTIMATES.md)
+
+The previous VitaGL upload loop rebuilt Morton indices one bit at a time
+for every block. The new loop walks square tiles and increments interleaved
+row and column bits. It leaves the compressed bytes and mip order unchanged.
+The A4R4G4B4 conversion now expands each nibble directly and folds the same
+RGBA values into the existing checksum.
+
+Both measurements ran on the host. Each line covers a batch, in microseconds.
+The timings exclude archive reads, GL allocation, GPU time and rendering.
+
+| Workload | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| M10 block layout before | 4,175.65 | 4,237.98 | 4,267.28 | 4,287.07 |
+| M10 block layout after | 341.32 | 429.49 | 467.81 | 508.94 |
+| 64 text atlases before | 815.86 | 998.71 | 1,052.19 | 1,074.55 |
+| 64 text atlases after | 541.24 | 657.50 | 682.99 | 683.52 |
+
+- **DDS** — 100 paired host samples after six warmups, alternating order
+  under GCC `-O3`. The 118 DDS headers in M10 supplied 820 level shapes
+  after the engine's mip reduction. Each pass moved 638,254 blocks or
+  5,116,952 bytes from the same unaligned synthetic buffer. Every pair
+  compared equal. The production comparison against the pinned VitaGL
+  swizzler covered 1,200 layouts and 14,643,282 blocks, with distinct
+  block identifiers so a misplaced row cannot hide behind a repeating pattern.
+- **Text** — The [atlas test](../tools/host_atlas_upload_test.cpp) uses
+  52 surfaces at 64×64, eleven at 128×128 and one at 256×256. All 65,536
+  possible A4R4G4B4 values matched the scalar conversion, including the
+  checksum. Six allocation failures exercised cleanup. A separate test
+  checks direct and copied text atlases with missing handles or surfaces.
+- **Memory** — These layout loops need no index tables. The decoded DDS
+  path eliminates a separate four-byte-per-texel image when the caller
+  needs only the original BGRA surfaces. A real RGBA upload still allocates
+  its conversion image and handles failure. Archive TGA and native DDS
+  readback remain lazy. The campaign estimates now account for this.
+- **Decision** — Keep both changes in source. The per-batch median fell
+  91.8% for block layout and 33.7% for text conversion in these samples.
+  The fixed M10 host route showed no material heap improvement. Native
+  frame times, GPU pool peaks, text appearance and transparency still need
+  an identical camera and content comparison. The estimates exclude dynamic
+  actors, HUD and transient working memory.
+
 ## Texture decoding and audio pressure after dev500
 
 [Campaign and build evidence](BETA_CAMPAIGN_AND_ENGINE.md) · December 29, 2026

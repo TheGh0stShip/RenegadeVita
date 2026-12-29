@@ -609,9 +609,10 @@ struct M09MobiusProbe : M04RescueProbe {
 		return escort && suit && key1_collected && key2_collected && door_entered && door_ready &&
 			route_complete && surface && post_route_complete && evac &&
 			midtro_control_lost && victory &&
+			Status(900) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			Status(901) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			Status(902) == ObjectiveManager::STATUS_ACCOMPLISHED &&
-			Status(903) == ObjectiveManager::STATUS_IS_PENDING &&
+			Status(903) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			state.completion_observed && state.mission_succeeded && !state.star_killed_observed;
 	}
 };

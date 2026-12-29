@@ -1,4 +1,6 @@
 import pathlib
+import subprocess
+import tempfile
 import unittest
 
 
@@ -6,6 +8,94 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class VitaTextureSurfaceContractTests(unittest.TestCase):
+    def test_sentence_fallback_never_draws_a_missing_atlas(self):
+        owner = (ROOT / "staging/ww3d2/render2dsentence.cpp").read_text()
+        start = owner.index("TextureClass *new_texture = NULL;", owner.index("::Build_Textures (void)"))
+        body = owner[start:owner.index("REF_PTR_RELEASE (curr_surface);", start)]
+        harness = r"""
+#include <cassert>
+#include <cstddef>
+#define __vita__ 1
+#define RENEGADE_VITA_PORT 1
+#define REF_PTR_RELEASE(p) do { delete p; p = nullptr; } while(0)
+enum { WW3D_FORMAT_A4R4G4B4 };
+bool direct;
+int failure, copies;
+namespace RenegadeVitaRenderer { bool Use_Direct_Text_Atlas_Upload() { return direct; } }
+struct SurfaceClass { void *Peek_D3D_Surface() { return this; } };
+struct TextureClass {
+    enum { MIP_LEVELS_1 };
+    TextureClass(int,int,int,int) {}
+    TextureClass(SurfaceClass*,int) {}
+    void *Peek_DX8_Texture() { return failure == 1 ? nullptr : this; }
+    SurfaceClass *Get_Surface_Level() {
+        assert(Peek_DX8_Texture());
+        return failure == 2 ? nullptr : new SurfaceClass;
+    }
+};
+namespace DX8Wrapper {
+void _Copy_DX8_Rects(void *s,void*,int,void *d,void*) { assert(s && d); ++copies; }
+}
+struct Render2DClass {
+    bool hidden, assigned;
+    void Set_Hidden(bool f) { hidden = f; }
+    void Set_Texture(TextureClass *t) { assigned = t != nullptr; }
+} renderer;
+struct { struct {
+    int Count() { return 1; }
+    Render2DClass *operator[](int) { return &renderer; }
+} Renderers; } surface_info;
+int main() {
+    SurfaceClass source, *curr_surface = &source;
+    struct { int Format=0, Width=32, Height=32; } desc;
+    for (int mode=0; mode<2; ++mode) for (failure=2; failure>=0; --failure) {
+        copies = 0;
+        direct = mode;
+""" + body + r"""
+        const bool valid = failure == 0 || (direct && failure == 2);
+        assert(renderer.hidden == !valid && renderer.assigned == valid);
+        assert(copies == (!direct && valid));
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            exe = pathlib.Path(folder) / "sentence"
+            subprocess.run(["g++", "-std=c++17", "-O1", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", exe],
+                           input=harness, text=True, check=True)
+            subprocess.run([exe], check=True)
+
+    def test_atlas_conversion_and_snapshot_rollback(self):
+        vita = ROOT / "port/renderer/vita"
+        dx = (vita / "ww3d_dx8_boundary.cpp").read_text()
+        signatures = (
+            "uint32_t Mix_Texture_Checksum(", "unsigned Surface_Bytes_Per_Pixel(",
+            "bool Convert_Surface_Pixel_To_RGBA(", "bool Surface_Format_Can_Convert_To_RGBA(",
+            "uint32_t Expand_A4R4G4B4_Row(", "uint32_t Expand_A1R5G5B5_Row(",
+            "UINT IDirect3DTexture8::GetLevelCount(", "IDirect3DSurface8::IDirect3DSurface8(",
+            "IDirect3DSurface8::~IDirect3DSurface8(", "ULONG IDirect3DSurface8::AddRef(",
+            "ULONG IDirect3DSurface8::Release(", "HRESULT IDirect3DSurface8::GetDesc(",
+            "void IDirect3DSurface8::Set_Texture_Owner(", "void Destroy_Texture_Surface_Levels(",
+            "bool Allocate_Texture_Surface_Levels(", "bool Attach_Texture_Surface_Copy(",
+            "bool Convert_Surface_To_RGBA(", "IDirect3DTexture8 *Create_Texture_From_Surface(",
+            "ULONG IDirect3DBaseTexture8::Release(",
+        )
+        with tempfile.TemporaryDirectory(prefix="atlas-upload-") as folder:
+            work = pathlib.Path(folder)
+            starts = [dx.index(signature) for signature in signatures]
+            (work / "atlas.inc").write_text("\n".join(
+                dx[start:dx.index("\n}", start) + 2] for start in starts))
+            exe = work / "test"
+            for flags in (("-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-no-pie"),
+                          ("-O3",)):
+                subprocess.run(["c++", "-std=c++17", *flags, "-I", work, "-I", vita,
+                                "-I", ROOT / "port/compatibility/include",
+                                ROOT / "tools/host_atlas_upload_test.cpp", "-o", exe], check=True)
+                run = subprocess.run([exe] + (["time"] if flags == ("-O3",) else []),
+                                     capture_output=True, text=True, timeout=45)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                print(run.stdout, end="")
+
     def test_procedural_textures_keep_the_original_vita_surface_allocation_path(self):
         texture = (ROOT / "staging/ww3d2/texture.cpp").read_text(
             encoding="utf-8", errors="replace"
@@ -202,7 +292,9 @@ class VitaTextureSurfaceContractTests(unittest.TestCase):
         self.assertIn("width, height, D3DFMT_A8R8G8B8,", method)
         self.assertIn("RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At", method)
         self.assertNotIn("Store_RGBA_From_ARGB_Flipped(argb,", method)
-        self.assertIn("Write_RGBA_To_Surface_Pixel(D3DFMT_A8R8G8B8,", method)
+        self.assertIn("if (rgba != NULL)", method)
+        self.assertIn("bytes += level_bytes;", method)
+        self.assertNotIn("std::vector<unsigned char> rgba(", method)
         self.assertIn("surface->Set_Texture_Owner(texture, level);", method)
         self.assertIn("texture->SurfaceLevels[level] = surface;", method)
         self.assertIn("Destroy_Texture_Surface_Levels(texture);", method)
@@ -221,10 +313,8 @@ class VitaTextureSurfaceContractTests(unittest.TestCase):
             boundary.index("IDirect3DTexture8 *Create_Checkerboard_Fallback()\n{")
         ]
         self.assertIn("bool retain_surface_copy = true)", create)
-        self.assertIn(
-            "if (retain_surface_copy) (void)Attach_Texture_Surface_Copy(texture, 0U, surface);",
-            create,
-        )
+        self.assertLess(create.index("if (retain_surface_copy && !Attach_Texture_Surface_Copy("),
+                        create.index("RenegadeVitaRenderer::Record_Texture_Upload("))
         self.assertIn(
             "return Create_Texture_From_Surface(surface, mip_level_count);", boundary
         )

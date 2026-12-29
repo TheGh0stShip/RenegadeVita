@@ -22,12 +22,19 @@ bool g_demux_read_entry_logged = false, g_video_drop_logged = false;
 bool g_pending_video = false, g_packet_pending = false, g_texture_allocated = false;
 bool g_video_prefetch_failed = false, clone_failure = false, skip_requested = false;
 bool g_audio_thread_running = false;
-std::atomic<bool> g_demux_eof(false), g_audio_drained(false);
+std::atomic<bool> g_demux_eof(false), g_audio_drained(false), g_audio_decode_eof(false);
+std::atomic<bool> g_playback_error(false);
+bool drain_pending = false;
+constexpr int AVERROR_EOF = -1;
+int read_end = AVERROR_EOF;
+void Log_FFmpeg_Error(const char *, int) {}
 const char *g_movie_name = "synthetic-bink";
-int dummy, *g_format = &dummy, *g_audio_decoder = &dummy;
-int *g_video_frame = &dummy;
+int dummy, *g_audio_decoder = &dummy;
+struct Stream { int64_t duration; } stream{};
+struct Format { Stream *streams[1]; } format{{&stream}}, *g_format = &format;
+struct Frame { int64_t best_effort_timestamp; } frame{}, *g_video_frame = &frame;
 unsigned released_video_frames = 0;
-void av_frame_unref(int *frame) { assert(frame == g_video_frame); ++released_video_frames; }
+void av_frame_unref(Frame *frame) { assert(frame == g_video_frame); ++released_video_frames; }
 int g_video_stream = 0, g_audio_stream = 1;
 AVPacket packet = {};
 AVPacket *g_packet = &packet;
@@ -48,9 +55,9 @@ bool Check_Skip_Request() { if (skip_requested) g_complete = true; return skip_r
 size_t Queued_Audio_Samples() { return queued_audio; }
 int64_t Current_Movie_Elapsed_Us() { return clock_start < 0 ? 0 : now_us - clock_start; }
 void Mark_Failed(const char *) { g_active = false; g_complete = true; }
-int av_read_frame(int *, AVPacket *out) {
+int av_read_frame(Format *, AVPacket *out) {
 	++read_calls;
-	if (source_packets.empty()) return -1;
+	if (source_packets.empty()) return read_end;
 	*out = source_packets.front(); source_packets.pop_front(); return 0;
 }
 AVPacket *av_packet_clone(AVPacket *in) { return clone_failure ? nullptr : new AVPacket(*in); }
@@ -82,9 +89,9 @@ bool Upload_Pending_Video() {
 	if (clock_start < 0) clock_start = now_us;
 	return true;
 }
-void Flush_Decoders() {}
+void Flush_Decoders() { g_audio_decode_eof = !drain_pending; }
 bool Receive_Video_Frame() { return false; }
-void Drain_Deferred_Audio_Output() { g_audio_drained.store(queued_audio == 0); }
+void Drain_Deferred_Audio_Output() { assert(!drain_pending); g_audio_drained.store(queued_audio == 0); }
 
 // BINKMovie::Update keeps the display awake during movies (power tick seam).
 #define SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND 1
@@ -148,8 +155,30 @@ int main(int argc, char **argv) {
 		g_frame_duration_us = 66667;
 		g_last_video_upload_elapsed_us = g_pending_video_pts_us = 100000;
 		queued_audio = 3978;
+		stream.duration = 100;
+		frame.best_effort_timestamp = 98;
+		if (late) g_prefetched_video_packets.push_back(new AVPacket{0, 1, 99});
 		assert(Drop_Pending_Video_If_Late(g_pending_video_pts_us + (late ? 87693 : 12055)));
 		assert(!g_pending_video && g_dropped_video_frames == 1 && released_video_frames == 1);
+		if (late) {
+			av_packet_free(&g_prefetched_video_packets.front());
+			g_prefetched_video_packets.pop_front();
+			g_pending_video = true;
+			frame.best_effort_timestamp = 99;
+			g_decoded_video_frames = 100;
+			clock_start = 0;
+			now_us = g_pending_video_pts_us + 87693;
+			queued_audio = 0;
+			drain_pending = true;
+			BINKMovie::Update();
+			assert(!g_complete && g_last_uploaded_frame == 100 && g_dropped_video_frames == 1);
+			g_last_drawn_frame = 100;
+			BINKMovie::Update();
+			assert(!g_complete && !g_audio_drained);
+			drain_pending = false;
+			BINKMovie::Update();
+			assert(g_complete && g_active && g_audio_drained);
+		}
 	} else if (!std::strcmp(test, "last-draw")) {
 		// Two original owners can update a silent movie before one render.
 		g_audio_enabled = false;
@@ -160,6 +189,12 @@ int main(int argc, char **argv) {
 		g_last_drawn_frame = g_last_uploaded_frame;
 		BINKMovie::Update();
 		assert(g_complete && g_last_drawn_frame == 1);
+		assert(g_active && !g_playback_error);
+		// A read error after a successful picture is not a clean EOF.
+		g_complete = g_demux_eof = false;
+		read_end = -2;
+		BINKMovie::Update();
+		assert(g_complete && !g_active && g_playback_error);
 	} else if (!std::strcmp(test, "late-frame-progress")) {
 		g_texture_allocated = true;
 		g_uploaded_video_frames = 1;

@@ -8,6 +8,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DDSChainTests(unittest.TestCase):
+    def test_dxt3_readback_reopens_validates_and_rolls_back(self):
+        vita = ROOT / 'port/renderer/vita'
+        dds = (ROOT / 'staging/ww3d2/ddsfile.cpp').read_text()
+        dx = (vita / 'ww3d_dx8_boundary.cpp').read_text()
+        parts = [dds[dds.index('WWINLINE static unsigned RGB565_To_ARGB8888'):
+                     dds.index('\n}', dds.index('bool DDSFileClass::Get_4x4_Block(')) + 2]]
+        for signature in ('unsigned Surface_Bytes_Per_Pixel(', 'UINT IDirect3DTexture8::GetLevelCount(',
+                          'IDirect3DSurface8::IDirect3DSurface8(', 'IDirect3DSurface8::~IDirect3DSurface8(',
+                          'ULONG IDirect3DSurface8::Release(', 'void IDirect3DSurface8::Set_Texture_Owner(',
+                          'void Destroy_Texture_Surface_Levels(', 'bool Allocate_Texture_Surface_Levels(',
+                          'bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename)\n{',
+                          'GLenum DDS_Native_Format(', 'unsigned Native_DXT_Level_Count(',
+                          'IDirect3DSurface8 *Decode_DXT_Level_Surface(',
+                          'bool Materialize_Lazy_DDS_Surface_Levels('):
+            start = dx.index(signature)
+            parts.append(dx[start:dx.index('\n}', start) + 2])
+        with tempfile.TemporaryDirectory(prefix='dds-readback-') as folder:
+            work = Path(folder)
+            (work / 'readback.inc').write_text('\n'.join(parts))
+            subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
+                            '-fno-sanitize-recover=all', '-I', work, '-I', vita,
+                            '-I', ROOT / 'port/compatibility/include',
+                            ROOT / 'tools/host_dds_readback_test.cpp', '-o', work / 'test'], check=True)
+            subprocess.run([work / 'test'], check=True)
+
     def test_native_chain_pixels_layout_and_failure(self):
         with tempfile.TemporaryDirectory(prefix='renegade-dds-chain-') as folder:
             p = Path(folder)

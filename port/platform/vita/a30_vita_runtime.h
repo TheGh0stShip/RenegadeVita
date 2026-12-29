@@ -4,6 +4,9 @@
 
 #include <stdint.h>
 
+// System and application power callbacks share a resume epoch.
+uint32_t A31_Vita_Resume_Epoch();
+
 struct A30VitaWorldRenderResult
 {
 	bool attempted;

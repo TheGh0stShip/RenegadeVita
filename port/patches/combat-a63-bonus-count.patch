@@ -1,0 +1,24 @@
+Use registered bonus tasks on the score screen when the map omits its total.
+
+--- a/combat/objectives.cpp
++++ b/combat/objectives.cpp
+@@ -484,4 +484,5 @@
+ {
+ 	HUDUpdate = true;
++	NumSpecifiedTertiaryObjectives = 0;
+ 	EarlyStatusCount = 0;
+ 	EarlyStatusLogBudget = 64;
+@@ -929,7 +930,10 @@
+ {
+ 	int count = 0;
+-    for ( int i = 0; i < ObjectiveList.Count(); i++ ) {
+-		if ( ( ObjectiveList[i]->Type == type ) && 
+-			 ( ObjectiveList[i]->Status != STATUS_HIDDEN ) ) {
++	// M06 and M08 register hidden bonus tasks without an explicit total.
++	// Include registered tasks in that case, including when reading old saves.
++	const bool count_hidden = type == TYPE_TERTIARY && NumSpecifiedTertiaryObjectives == 0;
++	for ( int i = 0; i < ObjectiveList.Count(); i++ ) {
++		if ( ( ObjectiveList[i]->Type == type ) &&
++			 ( count_hidden || ObjectiveList[i]->Status != STATUS_HIDDEN ) ) {
+ 			count++;
+ 		}

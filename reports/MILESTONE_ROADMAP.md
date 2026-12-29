@@ -2,6 +2,11 @@
 
 ## December 29, 2026
 
+[Current campaign and renderer evidence](BETA_TEXTURES_AND_PLAYBACK.md)
+keeps the alpha designation. Establish reliable unassisted escorts, check
+M08 and M09 GPU use against the [revised model](campaign/MISSION_MEMORY_ESTIMATES.md)
+and verify playback, audio and HUD output on the target when testing resumes.
+
 [The latest ARM link](BETA_CAMPAIGN_AND_ENGINE.md) includes the dialogue, objective, Targa and sound changes. Prioritize an independent review of the remaining authored bindings, repeatable M07 and M11 escort outcomes, and native memory and sound timing evidence when hardware testing resumes. Keep [beta readiness](campaign/BETA_READINESS.md) open.
 
 ## December 28, 2026

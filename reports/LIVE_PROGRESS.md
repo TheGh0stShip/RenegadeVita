@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Escort, movie and texture work · December 29, 2026
+
+[█████░] 5/6 [local checks](BETA_TEXTURES_AND_PLAYBACK.md) passed.
+Staging, host and ARM links, 251 focused tests and 1,423 pure host tests
+passed. Repeatable progression from M03 through M11 at both steps remains
+open. The final 16 ms run lost Sydney in M06. At 33 ms the M03 start
+lost Sydney in M11, then completed all nine missions on a repeat. None of the 18
+unassisted starts finished. Dev500 remains the last internal package.
+No hardware or emulator work was performed.
+
 ## Campaign and engine checks after dev500 · December 29, 2026
 
 [█████░] 5/6 [local checks](BETA_CAMPAIGN_AND_ENGINE.md) passed.

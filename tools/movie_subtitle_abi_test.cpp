@@ -428,6 +428,8 @@ constexpr int64_t AV_NOPTS_VALUE = INT64_MIN;
 enum { AVMEDIA_TYPE_VIDEO, AVMEDIA_TYPE_AUDIO };
 
 bool g_initialized = true, g_active = false, g_complete = true;
+bool g_user_skipped = false;
+std::atomic<bool> g_playback_error(false);
 bool g_open_failure = false;
 bool g_audio_enabled = false, g_texture_allocated = false, g_pending_video = false;
 bool g_video_prefetch_failed = false, g_packet_pending = false, g_decoders_flushed = false;
@@ -508,7 +510,8 @@ int sceCtrlPeekBufferPositive(int, SceCtrlData *pad, int)
     return 1;
 }
 void Reset_Playback_Statistics() {}
-void Log_Playback_Statistics(const char *) {}
+const char *last_end_reason = NULL;
+void Log_Playback_Statistics(const char *reason) { last_end_reason = reason; }
 void Log_FFmpeg_Error(const char *, int) {}
 void A30_Vita_Log(const char *, ...) {}
 void A4_Frontend_Record_Bink_Init(bool) {}
@@ -601,6 +604,7 @@ void Run(const char *root, FontCharsClass *font)
 
     // Replacement must release the old sentence/font before acquiring anew.
     BINKMovie::Play("Data/fixture.bik", "data\\subtitle.ini", font);
+    CHECK(!strcmp(last_end_reason, "stop"));
     CHECK(Fixture_Alive_Renderers() == 1U);
     CHECK(Fixture_Constructed_Renderers() == 2U);
     CHECK(Fixture_Destroyed_Renderers() == 1U);
@@ -622,13 +626,17 @@ void Run(const char *root, FontCharsClass *font)
     CHECK(!Check_Skip_Request());
     g_buttons = SCE_CTRL_CROSS | SCE_CTRL_SQUARE;
     CHECK(Check_Skip_Request() && g_complete);
-    Mark_Failed("synthetic decode failure");
+    BINKMovie::Stop();
+    CHECK(!strcmp(last_end_reason, "skip"));
     CHECK(!g_active && g_complete && g_subtitles == NULL && g_format == NULL);
     CHECK(Fixture_Alive_Renderers() == 0U && Fixture_Font_References(font) == 1U);
     BINKMovie::Stop(); // A second cleanup must be harmless.
     CHECK(Fixture_Destroyed_Renderers() == 2U);
 
     BINKMovie::Play("Data/fixture.bik", "data\\subtitle.ini", font);
+    CHECK(!g_user_skipped);
+    Mark_Failed("synthetic decode failure");
+    CHECK(!strcmp(last_end_reason, "failed") && !g_active && g_subtitles == NULL);
     g_open_failure = true;
     BINKMovie::Play("Data/fixture.bik", "data\\subtitle.ini", font);
     CHECK(!g_active && g_complete && g_subtitles == NULL);
@@ -637,7 +645,9 @@ void Run(const char *root, FontCharsClass *font)
     BINKMovie::Play("Data/fixture.bik", NULL, font);
     CHECK(g_active && g_subtitles == NULL);
     CHECK(Fixture_Font_References(font) == 1U);
+    g_complete = true;
     BINKMovie::Shutdown();
+    CHECK(!strcmp(last_end_reason, "complete"));
     CHECK(!g_initialized && !g_active && g_complete && g_format == NULL);
     Fixture_Set_Render_Guard(NULL);
 }

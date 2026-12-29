@@ -1,22 +1,20 @@
 # Campaign mission memory estimates
 
-Status: static, read-only estimate from MIX/DDS/TGA/WAV/W3D headers of an unchanged retail
-Data directory (`retail Data tree`). Numbers only: no retail bytes, names beyond file names, or
-thumbnails are stored. Host/static analysis; **not a hardware measurement**. M13 is the
-only campaign level known to load on physical Vita and is the 1.00x baseline. M00 is shown
-as a second reference. Regenerate with
+These static estimates use MIX, DDS, TGA, WAV and W3D metadata from the retail Data tree.
+M13 is the 1.00× comparison point. The tables model the cost of referenced assets.
+Device memory use remains unmeasured here. Regenerate the tables with
 `python3 tools/campaign_mission_memory_estimates.py --data-dir <Data> --output reports/campaign/MISSION_MEMORY_ESTIMATES.md`.
 
 ## Method and assumptions
 
-- Texture residency follows `port/renderer/vita/ww3d_dx8_boundary.cpp`: power-of-two DXT1/DXT5
-  DDS (4 <= side <= 2048) uploads DXT blocks unchanged (`native-dxt`; GPU bytes = block chain over
-  the stored mips, no retained CPU copy). Uncompressed/DXT3/non-power-of-two DDS takes the RGBA8888
-  decode path (`decode-rgba`): GPU bytes = `sum(w*h*4)` over the mip chain plus an equal retained
-  CPU surface chain. TGA (`tga-rgba`, `Create_Texture_From_Surface`) uploads **level 0 only** as
-  RGBA8888 (GPU bytes = `w*h*4`, no mips) and retains one source-format surface copy in the C heap
-  (`w*h*{1,2,3,4}` for 8/16/24/32-bit TGA). Retained-surface sizes are from source reading, not measured.
-- Closure set: the original per-level `.dep` W3D list, plus HLOD sub-object W3Ds found in
+- The campaign and tutorial share the texture model in `tools/tutorial_texture_budget.py`.
+  It requests all levels retained by DDSFileClass after dropping the two smallest levels
+  (minimum one). Power-of-two DXT1, DXT3 and DXT5 chains up to 2048 per axis and ten levels
+  use native blocks if every requested level has at least one 4×4 block on each axis.
+  A decoded DDS retains its CPU surfaces. Native DDS and ordinary archive TGA textures
+  defer CPU surfaces until readback. TGA estimates use the level-zero RGBA8888 path
+  without the optional packed 16-bit mode. Scratch and metadata allocations are excluded.
+- We count the original per-level `.dep` W3D list, plus HLOD sub-object W3Ds found in
   the mission MIX or the shared archives, plus every texture name (`W3D_CHUNK_TEXTURE_NAME`,
   emitter texture) those W3Ds carry. `.tga` names resolve through the `.dds` alias first, then
   `.tga`, searching mission MIX, `Always2.dat`, `always3.dat`, `always.dat`. This approximates
@@ -41,35 +39,31 @@ static mesh cache 24 MiB.
 
 | Rank | Mission | Score vs M13 | GPU tex ratio | Heap ratio | Closure GPU tex MiB | Heap proxy MiB | Main driver |
 |---:|---|---:|---:|---:|---:|---:|---|
-| 1 | M08 | 8.88x | 8.88x | 3.79x | 62.88 | 54.81 | GPU textures; 217 non-native tex = 53.33 MiB GPU + 26.67 MiB CPU-retained |
-| 2 | M09 | 5.66x | 5.66x | 2.20x | 40.06 | 31.77 | GPU textures; 134 non-native tex = 33.05 MiB GPU + 16.54 MiB CPU-retained |
-| 3 | M02 | 3.20x | 2.89x | 3.20x | 20.48 | 46.33 | heap proxy; 11 non-native tex = 1.10 MiB GPU + 0.55 MiB CPU-retained |
-| 4 | M10 | 2.85x | 2.85x | 2.63x | 20.21 | 38.04 | GPU textures; 10 non-native tex = 1.55 MiB GPU + 0.78 MiB CPU-retained |
-| 5 | M01 | 2.83x | 2.73x | 2.83x | 19.33 | 40.88 | heap proxy; 10 non-native tex = 0.82 MiB GPU + 0.53 MiB CPU-retained |
-| 6 | M03 | 2.72x | 2.04x | 2.72x | 14.44 | 39.33 | heap proxy; 10 non-native tex = 0.82 MiB GPU + 0.47 MiB CPU-retained |
-| 7 | M07 | 2.47x | 2.05x | 2.47x | 14.51 | 35.77 | heap proxy; 8 non-native tex = 0.59 MiB GPU + 0.31 MiB CPU-retained |
-| 8 | M04 | 2.37x | 2.37x | 1.82x | 16.75 | 26.27 | GPU textures; 33 non-native tex = 7.03 MiB GPU + 3.57 MiB CPU-retained |
-| 9 | M05 | 1.92x | 1.65x | 1.92x | 11.65 | 27.77 | heap proxy; 5 non-native tex = 0.57 MiB GPU + 0.30 MiB CPU-retained |
-| 10 | M06 | 1.35x | 1.31x | 1.35x | 9.29 | 19.53 | heap proxy; 5 non-native tex = 1.54 MiB GPU + 0.53 MiB CPU-retained |
-| 11 | M11 | 1.35x | 1.35x | 1.20x | 9.53 | 17.38 | GPU textures; 1 non-native tex = 0.02 MiB GPU + 0.01 MiB CPU-retained |
-| 12 | M00_Tutorial | 1.33x | 1.33x | 0.94x | 9.43 | 13.54 | GPU textures; 14 non-native tex = 1.83 MiB GPU + 0.98 MiB CPU-retained |
-| 13 | M13 | 1.00x | 1.00x | 1.00x | 7.08 | 14.47 | GPU textures; 2 non-native tex = 0.04 MiB GPU + 0.02 MiB CPU-retained |
+| 1 | M08 | 8.88x | 8.88x | 1.95x | 62.89 | 28.14 | GPU textures; 217 non-native tex = 53.33 MiB GPU + 0.00 MiB CPU-retained |
+| 2 | M09 | 5.66x | 5.66x | 1.05x | 40.06 | 15.24 | GPU textures; 134 non-native tex = 33.05 MiB GPU + 0.00 MiB CPU-retained |
+| 3 | M02 | 3.17x | 2.89x | 3.17x | 20.48 | 45.77 | heap proxy; 11 non-native tex = 1.10 MiB GPU + 0.00 MiB CPU-retained |
+| 4 | M10 | 2.85x | 2.85x | 2.58x | 20.21 | 37.26 | GPU textures; 10 non-native tex = 1.55 MiB GPU + 0.00 MiB CPU-retained |
+| 5 | M01 | 2.79x | 2.73x | 2.79x | 19.33 | 40.35 | heap proxy; 10 non-native tex = 0.82 MiB GPU + 0.00 MiB CPU-retained |
+| 6 | M03 | 2.69x | 2.04x | 2.69x | 14.44 | 38.86 | heap proxy; 10 non-native tex = 0.82 MiB GPU + 0.00 MiB CPU-retained |
+| 7 | M07 | 2.45x | 2.05x | 2.45x | 14.51 | 35.45 | heap proxy; 8 non-native tex = 0.60 MiB GPU + 0.00 MiB CPU-retained |
+| 8 | M04 | 2.37x | 2.37x | 1.57x | 16.75 | 22.69 | GPU textures; 33 non-native tex = 7.03 MiB GPU + 0.00 MiB CPU-retained |
+| 9 | M05 | 1.90x | 1.65x | 1.90x | 11.66 | 27.46 | heap proxy; 5 non-native tex = 0.57 MiB GPU + 0.00 MiB CPU-retained |
+| 10 | M11 | 1.35x | 1.35x | 1.20x | 9.53 | 17.38 | GPU textures; 1 non-native tex = 0.02 MiB GPU + 0.00 MiB CPU-retained |
+| 11 | M00_Tutorial | 1.33x | 1.33x | 0.87x | 9.44 | 12.56 | GPU textures; 14 non-native tex = 1.83 MiB GPU + 0.00 MiB CPU-retained |
+| 12 | M06 | 1.32x | 1.31x | 1.32x | 9.30 | 19.00 | heap proxy; 5 non-native tex = 1.54 MiB GPU + 0.00 MiB CPU-retained |
+| 13 | M13 | 1.00x | 1.00x | 1.00x | 7.08 | 14.45 | GPU textures; 2 non-native tex = 0.04 MiB GPU + 0.00 MiB CPU-retained |
 
 ## Findings (computed from the tables below)
 
-- M13 baseline: closure GPU textures 7.08 MiB (178 resolved names), heap proxy 14.47 MiB. M00 sits at 1.33x.
-- Risk bands (score >= 5.0x high, >= 2.0x medium, else low): high M08, M09; medium M02, M10, M01, M03, M07, M04; low M05, M06, M11, M00_Tutorial.
-- M08: 217 non-native (TGA) closure textures = 53.33 MiB GPU RGBA8888 (level 0 only) + 26.67 MiB retained CPU copies; closure GPU total 62.88 MiB vs the 48 MiB prepare budget. The DXT share is only 9.55 MiB.
-- M09: 134 non-native (TGA) closure textures = 33.05 MiB GPU RGBA8888 (level 0 only) + 16.54 MiB retained CPU copies; closure GPU total 40.06 MiB vs the 48 MiB prepare budget. The DXT share is only 7.01 MiB.
-- The M08/M09 TGAs are 256x256 16-bit images expanded to 4 bytes per pixel on upload; a 16-bit
-  GL upload format or skipping the retained surface copy would roughly halve GPU or heap cost
-  (candidate mitigations only; not evaluated and not applied).
-- Medium-band missions are driven by `.lsd/.ldd` bytes and W3D closure size (largest: M02 and M01),
-  not textures; their closure textures are DXT-native and only 14.44-20.48 MiB.
-- Context pool sizes: a Vita3K dev148 log (128 MiB heap, not physical) reported vitaGL RAM 112 MiB,
-  VRAM 110 MiB, phycont 26 MiB. Physical pool sizes with the current 200 MiB heap have not been
-  measured here; the closure GPU numbers above should be compared to a physical
-  `texture_bytes_resident` for M13 before treating any absolute threshold as safe.
+- M13 baseline: closure GPU textures 7.08 MiB (178 resolved names), heap proxy 14.45 MiB. M00 sits at 1.33x.
+- Risk bands (score >= 5.0x high, >= 2.0x medium, else low): high M08, M09; medium M02, M10, M01, M03, M07, M04; low M05, M11, M00_Tutorial, M06.
+- M08: 217 non-native (TGA) closure textures = 53.33 MiB GPU RGBA8888 (level 0 only) + 0.00 MiB retained CPU copies; closure GPU total 62.89 MiB vs the 48 MiB prepare budget. The DXT share is only 9.55 MiB.
+- M09: 134 non-native (TGA) closure textures = 33.05 MiB GPU RGBA8888 (level 0 only) + 0.00 MiB retained CPU copies; closure GPU total 40.06 MiB vs the 48 MiB prepare budget. The DXT share is only 7.01 MiB.
+- M08 and M09 include many 16-bit TGAs. Compare the optional packed upload mode against
+  this RGBA8888 baseline before drawing conclusions about GPU allocation on a device.
+- M10 has a large W3D dependency set. The heap proxy excludes runtime object growth
+  and streamed data. Compare the estimate with live allocation peaks before setting budgets.
+- These figures do not establish free GPU memory or physical device limits.
 
 ## Per-mission archive inventory
 
@@ -104,14 +98,14 @@ Shared archives (always present, mounted for every level):
 | M00_Tutorial | 44 | 44 | 1.83 | 0 | 0.00 | 0.00 | 256x256 DXT1 |
 | M01 | 95 | 95 | 3.72 | 0 | 0.00 | 0.00 | 512x512 DXT1 |
 | M02 | 184 | 184 | 7.55 | 0 | 0.00 | 0.00 | 256x256 DXT1 |
-| M03 | 119 | 116 | 4.68 | 3 | 1.85 | 1.84 | 800x600 TGA32rle |
-| M04 | 99 | 73 | 2.12 | 26 | 6.25 | 3.13 | 512x512 DXT5 |
+| M03 | 119 | 116 | 4.68 | 3 | 1.85 | 0.00 | 800x600 TGA32rle |
+| M04 | 99 | 73 | 2.12 | 26 | 6.25 | 0.00 | 512x512 DXT5 |
 | M05 | 92 | 92 | 3.72 | 0 | 0.00 | 0.00 | 256x256 DXT1 |
-| M06 | 91 | 90 | 2.52 | 1 | 1.00 | 0.25 | 512x512 TGA8 |
+| M06 | 91 | 90 | 2.52 | 1 | 1.00 | 0.00 | 512x512 TGA8 |
 | M07 | 119 | 119 | 5.10 | 0 | 0.00 | 0.00 | 512x512 DXT1 |
-| M08 | 225 | 16 | 0.49 | 209 | 52.25 | 26.12 | 256x256 TGA16 |
-| M09 | 134 | 4 | 0.17 | 130 | 32.50 | 16.25 | 256x256 TGA16 |
-| M10 | 119 | 118 | 4.88 | 1 | 0.25 | 0.12 | 512x512 DXT1 |
+| M08 | 225 | 16 | 0.49 | 209 | 52.25 | 0.00 | 256x256 TGA16 |
+| M09 | 134 | 4 | 0.17 | 130 | 32.50 | 0.00 | 256x256 TGA16 |
+| M10 | 119 | 118 | 4.88 | 1 | 0.25 | 0.00 | 512x512 DXT1 |
 | M11 | 85 | 85 | 3.28 | 0 | 0.00 | 0.00 | 512x512 DXT1 |
 | M13 | 48 | 48 | 1.86 | 0 | 0.00 | 0.00 | 256x256 DXT1 |
 
@@ -119,19 +113,19 @@ Shared archives (always present, mounted for every level):
 
 | Mission | .dep names | W3D closure n | W3D local MiB | W3D shared MiB | Unresolved W3D | Textures resolved | Unresolved tex names | Native DXT GPU MiB | Non-native GPU MiB | Non-native CPU MiB | Total GPU MiB | Of which local-MIX MiB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| M00_Tutorial | 280 | 249 | 2.99 | 8.93 | 7 | 245 | 0 | 7.61 | 1.83 | 0.98 | 9.43 | 1.83 |
-| M01 | 1016 | 915 | 9.32 | 25.46 | 14 | 547 | 1 | 18.51 | 0.82 | 0.53 | 19.33 | 3.72 |
-| M02 | 640 | 592 | 14.29 | 22.97 | 10 | 571 | 0 | 19.38 | 1.10 | 0.55 | 20.48 | 7.53 |
-| M03 | 639 | 573 | 8.63 | 16.63 | 7 | 411 | 1 | 13.62 | 0.82 | 0.47 | 14.44 | 4.58 |
-| M04 | 657 | 554 | 11.02 | 9.16 | 22 | 354 | 1 | 9.73 | 7.03 | 3.57 | 16.75 | 8.37 |
-| M05 | 480 | 424 | 11.22 | 12.71 | 4 | 288 | 0 | 11.08 | 0.57 | 0.30 | 11.65 | 3.72 |
-| M06 | 507 | 495 | 9.25 | 7.56 | 7 | 269 | 0 | 7.75 | 1.54 | 0.53 | 9.29 | 3.51 |
-| M07 | 394 | 357 | 9.94 | 12.89 | 5 | 386 | 0 | 13.92 | 0.59 | 0.31 | 14.51 | 5.10 |
-| M08 | 394 | 373 | 12.72 | 9.87 | 9 | 523 | 0 | 9.55 | 53.33 | 26.67 | 62.88 | 52.74 |
-| M09 | 207 | 205 | 6.69 | 5.98 | 6 | 359 | 0 | 7.01 | 33.05 | 16.54 | 40.06 | 32.67 |
-| M10 | 619 | 558 | 6.00 | 26.03 | 11 | 577 | 0 | 18.66 | 1.55 | 0.78 | 20.21 | 5.13 |
-| M11 | 350 | 320 | 7.68 | 7.14 | 2 | 276 | 0 | 9.52 | 0.02 | 0.01 | 9.53 | 3.28 |
-| M13 | 315 | 285 | 5.01 | 8.32 | 3 | 178 | 0 | 7.04 | 0.04 | 0.02 | 7.08 | 1.85 |
+| M00_Tutorial | 280 | 249 | 2.99 | 8.93 | 7 | 245 | 0 | 7.61 | 1.83 | 0.00 | 9.44 | 1.83 |
+| M01 | 1016 | 915 | 9.32 | 25.46 | 14 | 547 | 1 | 18.51 | 0.82 | 0.00 | 19.33 | 3.72 |
+| M02 | 640 | 592 | 14.29 | 22.97 | 10 | 571 | 0 | 19.38 | 1.10 | 0.00 | 20.48 | 7.53 |
+| M03 | 639 | 573 | 8.63 | 16.63 | 7 | 411 | 1 | 13.62 | 0.82 | 0.00 | 14.44 | 4.58 |
+| M04 | 657 | 554 | 11.02 | 9.16 | 22 | 354 | 1 | 9.73 | 7.03 | 0.00 | 16.75 | 8.37 |
+| M05 | 480 | 424 | 11.22 | 12.71 | 4 | 288 | 0 | 11.08 | 0.57 | 0.00 | 11.66 | 3.72 |
+| M06 | 507 | 495 | 9.25 | 7.56 | 7 | 269 | 0 | 7.75 | 1.54 | 0.00 | 9.30 | 3.51 |
+| M07 | 394 | 357 | 9.94 | 12.89 | 5 | 386 | 0 | 13.92 | 0.60 | 0.00 | 14.51 | 5.10 |
+| M08 | 394 | 373 | 12.72 | 9.87 | 9 | 523 | 0 | 9.55 | 53.33 | 0.00 | 62.89 | 52.74 |
+| M09 | 207 | 205 | 6.69 | 5.98 | 6 | 359 | 0 | 7.01 | 33.05 | 0.00 | 40.06 | 32.67 |
+| M10 | 619 | 558 | 6.00 | 26.03 | 11 | 577 | 0 | 18.66 | 1.55 | 0.00 | 20.21 | 5.13 |
+| M11 | 350 | 320 | 7.68 | 7.14 | 2 | 276 | 0 | 9.52 | 0.02 | 0.00 | 9.53 | 3.28 |
+| M13 | 315 | 285 | 5.01 | 8.32 | 3 | 178 | 0 | 7.04 | 0.04 | 0.00 | 7.08 | 1.85 |
 
 Total GPU above the 48 MiB prepare budget means the loader defers textures (lazy upload on
 first draw); deferred textures still allocate GPU memory when first drawn, so the budget
@@ -139,17 +133,17 @@ only moves the cost into gameplay frames.
 
 ## Largest closure textures per mission (top 5 by GPU bytes)
 
-- **M00_Tutorial**: e_master01.dds 512x512 DXT5 0.33 MiB; agd_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU); bar_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU); mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M01**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB (+CPU); mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); gdflor-gdi.tga 223x256 TGA24 0.22 MiB (+CPU)
-- **M02**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; atr_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU); mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M03**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB (+CPU); mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); ref_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M04**: e_master01.dds 512x512 DXT5 0.33 MiB; water_caustic_grid1.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB (+CPU); l4_sr_b_lm04+\0.tga 256x256 TGA16 0.25 MiB (+CPU); l4_sr_b_lm04+\1.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M05**: e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); mct_wep-atr.tga 256x256 TGA16 0.25 MiB (+CPU); 01_gdi a-10.dds 512x512 DXT1 0.17 MiB; 01_orca.dds 512x512 DXT1 0.17 MiB
-- **M06**: rshaw_statue.tga 512x512 TGA8 1.00 MiB (+CPU); c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); mct_wep-atr.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M07**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU); mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB (+CPU); c_flametroop.dds 512x512 DXT1 0.17 MiB
-- **M08**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; l08_cave_lm+\0.tga 256x256 TGA16 0.25 MiB (+CPU); l08_cave_lm+\1.tga 256x256 TGA16 0.25 MiB (+CPU); l08_cave_lm+\10.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M09**: e_master01.dds 512x512 DXT5 0.33 MiB; l09_cave_lm01+\0.tga 256x256 TGA16 0.25 MiB (+CPU); l09_cave_lm01+\1.tga 256x256 TGA16 0.25 MiB (+CPU); l09_cave_lm01+\10.tga 256x256 TGA16 0.25 MiB (+CPU); l09_cave_lm01+\11.tga 256x256 TGA16 0.25 MiB (+CPU)
-- **M10**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; atr_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU); con_pct_master.tga 256x256 TGA16 0.25 MiB (+CPU); mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB (+CPU)
+- **M00_Tutorial**: e_master01.dds 512x512 DXT5 0.33 MiB; agd_pct_master.tga 256x256 TGA16 0.25 MiB; bar_pct_master.tga 256x256 TGA16 0.25 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB
+- **M01**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; gdflor-gdi.tga 223x256 TGA24 0.22 MiB
+- **M02**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; atr_pct_master.tga 256x256 TGA16 0.25 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB
+- **M03**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; ref_pct_master.tga 256x256 TGA16 0.25 MiB
+- **M04**: e_master01.dds 512x512 DXT5 0.33 MiB; water_caustic_grid1.dds 512x512 DXT5 0.33 MiB; bump_water.tga 256x256 TGA24 0.25 MiB; l4_sr_b_lm04+\0.tga 256x256 TGA16 0.25 MiB; l4_sr_b_lm04+\1.tga 256x256 TGA16 0.25 MiB
+- **M05**: e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; mct_wep-atr.tga 256x256 TGA16 0.25 MiB; 01_gdi a-10.dds 512x512 DXT1 0.17 MiB; 01_orca.dds 512x512 DXT1 0.17 MiB
+- **M06**: rshaw_statue.tga 512x512 TGA8 1.00 MiB; c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; mct_wep-atr.tga 256x256 TGA16 0.25 MiB
+- **M07**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB; mct_pwr-com-obl.tga 256x256 TGA16 0.25 MiB; c_flametroop.dds 512x512 DXT1 0.17 MiB
+- **M08**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; l08_cave_lm+\0.tga 256x256 TGA16 0.25 MiB; l08_cave_lm+\1.tga 256x256 TGA16 0.25 MiB; l08_cave_lm+\10.tga 256x256 TGA16 0.25 MiB
+- **M09**: e_master01.dds 512x512 DXT5 0.33 MiB; l09_cave_lm01+\0.tga 256x256 TGA16 0.25 MiB; l09_cave_lm01+\1.tga 256x256 TGA16 0.25 MiB; l09_cave_lm01+\10.tga 256x256 TGA16 0.25 MiB; l09_cave_lm01+\11.tga 256x256 TGA16 0.25 MiB
+- **M10**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; atr_pct_master.tga 256x256 TGA16 0.25 MiB; con_pct_master.tga 256x256 TGA16 0.25 MiB; mct_con-ref-hnd.tga 256x256 TGA16 0.25 MiB
 - **M11**: c_nod_chemt.dds 512x512 DXT5 0.33 MiB; e_master01.dds 512x512 DXT5 0.33 MiB; 19_ravebod.dds 512x512 DXT1 0.17 MiB; c_flametroop.dds 512x512 DXT1 0.17 MiB; c_nod_mg.dds 512x512 DXT1 0.17 MiB
 - **M13**: e_master01.dds 512x512 DXT5 0.33 MiB; c_havoc.dds 512x512 DXT1 0.17 MiB; c_nod_mg.dds 512x512 DXT1 0.17 MiB; havoc_desert.dds 512x512 DXT1 0.17 MiB; havoc_nightops.dds 512x512 DXT1 0.17 MiB
 
@@ -171,6 +165,5 @@ only moves the cost into gameplay frames.
 | M11 | 0 | 0.00 | 0.00 | 0.00 | 38 | 4.23 | 6.86 | 0.51 | 1 / 2.73 |
 | M13 | 0 | 0.00 | 0.00 | 0.00 | 4 | 0.53 | 0.93 | 0.27 | 1 / 2.73 |
 
-Per `reports/AUDIO_STREAM_MEMORY.md`, WAV streams currently decode fully to PCM16 on open
-(sources over 1 MiB bypass the 4 MiB PCM cache), so concurrent-stream peak is the practical
-audio risk, not the per-level file totals above.
+Decoded byte totals assume full PCM16 expansion. Actual memory depends on simultaneous
+playback, streaming and cache pressure. See [audio memory](../AUDIO_STREAM_MEMORY.md).

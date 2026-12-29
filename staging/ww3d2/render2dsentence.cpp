@@ -613,11 +613,16 @@ Render2DSentenceClass::Build_Textures (void)
 #endif
 		{
 			new_texture = new TextureClass (desc.Width, desc.Height, WW3D_FORMAT_A4R4G4B4, TextureClass::MIP_LEVELS_1);
-			SurfaceClass *texture_surface = new_texture->Get_Surface_Level ();
+			SurfaceClass *texture_surface = new_texture && new_texture->Peek_DX8_Texture () ?
+				new_texture->Get_Surface_Level () : NULL;
 
 			// Preserve the baseline conversion/copy path for other formats.
-			DX8Wrapper::_Copy_DX8_Rects (curr_surface->Peek_D3D_Surface (), NULL, 0, texture_surface->Peek_D3D_Surface (), NULL);
-			REF_PTR_RELEASE (texture_surface);
+			if (texture_surface) {
+				DX8Wrapper::_Copy_DX8_Rects (curr_surface->Peek_D3D_Surface (), NULL, 0, texture_surface->Peek_D3D_Surface (), NULL);
+				REF_PTR_RELEASE (texture_surface);
+			} else {
+				REF_PTR_RELEASE (new_texture);
+			}
 		}
 
 		//
@@ -625,7 +630,10 @@ Render2DSentenceClass::Build_Textures (void)
 		//
 		for (int renderer_index = 0; renderer_index < surface_info.Renderers.Count (); renderer_index ++) {
 			Render2DClass *renderer = surface_info.Renderers[renderer_index];
-			renderer->Set_Texture (new_texture);
+			// A failed atlas must not draw stale texture coordinates or solid quads.
+			const bool valid = new_texture && new_texture->Peek_DX8_Texture ();
+			renderer->Set_Hidden (!valid);
+			renderer->Set_Texture (valid ? new_texture : NULL);
 		}
 
 		//

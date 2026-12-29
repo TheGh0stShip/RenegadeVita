@@ -351,14 +351,10 @@ TextureClass::TextureClass(IDirect3DTexture8* d3d_texture)
 	LastInactivationSyncTime(0)
 {
 	D3DTexture->AddRef();
-	IDirect3DSurface8* surface;
-	DX8_ErrorCode(D3DTexture->GetSurfaceLevel(0,&surface));
+	// Metadata does not require opening an archive member or decoding mips.
 	D3DSURFACE_DESC d3d_desc;
 	::ZeroMemory(&d3d_desc, sizeof(D3DSURFACE_DESC));
-	DX8_ErrorCode(surface->GetDesc(&d3d_desc));
-	// GetSurfaceLevel returns a temporary owned reference. D3DTexture already
-	// has its own reference above; retain only that long-lived texture owner.
-	surface->Release();
+	DX8_ErrorCode(D3DTexture->GetLevelDesc(0,&d3d_desc));
 	Width=d3d_desc.Width;
 	Height=d3d_desc.Height;
 	TextureFormat=D3DFormat_To_WW3DFormat(d3d_desc.Format);
@@ -575,6 +571,7 @@ SurfaceClass *TextureClass::Get_Surface_Level(unsigned int level)
 
 	IDirect3DSurface8 *d3d_surface = NULL;
 	DX8_ErrorCode(D3DTexture->GetSurfaceLevel(level, &d3d_surface));
+	if (!d3d_surface) return NULL;
 	SurfaceClass *surface = new SurfaceClass(d3d_surface);
 	d3d_surface->Release();
 	return surface;

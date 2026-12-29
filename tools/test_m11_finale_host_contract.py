@@ -100,6 +100,15 @@ class FinaleSessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(self.lines[:9] + self.lines[10:11] + self.lines[9:10] + self.lines[11:])
 
+    def test_current_eof_includes_the_final_drawn_frame(self):
+        current = [line + " drawn_frame=3" if "playback complete movie=" in line else line
+                   for line in self.lines]
+        self.assertIn("2 uploaded, 1 dropped", self.check(current))
+        for actual in ("0", "2", "4", "unknown"):
+            with self.subTest(actual=actual), self.assertRaises(ValueError):
+                self.check([line.replace("drawn_frame=3", "drawn_frame=" + actual)
+                            for line in current])
+
     def test_a_complete_stats_line_cannot_hide_an_interrupted_film(self):
         for event in ["skip requested", "playback stopped early", "playback failed"]:
             with self.subTest(event=event), self.assertRaises(ValueError):

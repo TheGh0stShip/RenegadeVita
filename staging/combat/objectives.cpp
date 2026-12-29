@@ -483,6 +483,7 @@ void	ObjectiveManager::Shutdown( void )
 void	ObjectiveManager::Reset( void )
 {
 	HUDUpdate = true;
+	NumSpecifiedTertiaryObjectives = 0;
 	EarlyStatusCount = 0;
 	EarlyStatusLogBudget = 64;
 	while ( ObjectiveList.Count() != 0 ) {
@@ -928,9 +929,12 @@ float	ObjectiveManager::Get_HUD_Objectives_Age( int index )
 int		ObjectiveManager::Get_Num_Objectives( int type )
 {
 	int count = 0;
-    for ( int i = 0; i < ObjectiveList.Count(); i++ ) {
-		if ( ( ObjectiveList[i]->Type == type ) && 
-			 ( ObjectiveList[i]->Status != STATUS_HIDDEN ) ) {
+	// M06 and M08 register hidden bonus tasks without an explicit total.
+	// Include registered tasks in that case, including when reading old saves.
+	const bool count_hidden = type == TYPE_TERTIARY && NumSpecifiedTertiaryObjectives == 0;
+	for ( int i = 0; i < ObjectiveList.Count(); i++ ) {
+		if ( ( ObjectiveList[i]->Type == type ) &&
+			 ( count_hidden || ObjectiveList[i]->Status != STATUS_HIDDEN ) ) {
 			count++;
 		}
 	}

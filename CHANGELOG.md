@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Campaign, graphics and movie changes](reports/BETA_TEXTURES_AND_PLAYBACK.md) correct the M06 and M08 score totals, finish M09’s escort objectives before victory, add native DXT3 uploads and speed up texture conversion. Movies wait for the final audio block and distinguish a skip from a completed film. This is source work with no new download.
+
 - [Campaign and engine changes](reports/BETA_CAMPAIGN_AND_ENGINE.md) keep rejected dialogue from silencing a speaker. The port records early M03 keycards in EVA, follows and credits M08’s final target, supplies the original M10 radar warning and retries interrupted M11 warnings. Targa images can decode into the destination surface. Low heap space pauses speculative sound reads and releases unused images.
 
 - [Dev500](reports/DEV500_ENGINE_AND_CAMPAIGN.md) allocates mesh and registry records on demand, shares read-only sound data, recovers unused shared-file memory, reduces weather and grid work, keeps the M07 radar target active while needed and corrects EVA map scrolling. M05 and M07 now ignore system notifications in objective callbacks.

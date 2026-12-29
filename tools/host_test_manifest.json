@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 441,
+  "modules": 442,
   "lanes": {
-   "pure": 193,
+   "pure": 192,
    "retail": 9,
    "artifact": 8,
    "compiled": 72,
-   "sanitizer": 159,
+   "sanitizer": 161,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 435
+   "unittest": 436
   },
   "tags": {
-   "compiles-host-c++": 231,
+   "compiles-host-c++": 233,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 67,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 193,
+   "pure-python": 192,
    "runs-build-script": 2,
-   "sanitizer": 159,
+   "sanitizer": 161,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -2020,6 +2020,20 @@
    ],
    "reasons": [
     "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_m09_evac_objectives.py": {
+   "module": "tools.test_m09_evac_objectives",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },
@@ -4296,7 +4310,7 @@
     "sanitizer-optional"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize behind a condition or in an invoked script"
    ]
   },
@@ -5175,11 +5189,15 @@
    "module": "tools.test_vita_texture_surface_contract",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
-    "pure-python"
+    "compiles-host-c++",
+    "sanitizer"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
   },
   "tools/test_vita_touch_presentation.py": {
    "module": "tools.test_vita_touch_presentation",

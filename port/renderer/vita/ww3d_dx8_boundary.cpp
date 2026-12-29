@@ -673,6 +673,25 @@ bool Convert_Surface_Pixel_To_RGBA(D3DFORMAT format,
 	}
 }
 
+// Sentence atlases use A4R4G4B4. Spread the four nibbles into separate
+// bytes before replicating them, keeping RGBA8 filtering and checksum order.
+uint32_t Expand_A4R4G4B4_Row(const unsigned char *source, unsigned width,
+	unsigned char *rgba, uint32_t checksum)
+{
+	for (unsigned x = 0; x < width; ++x, source += 2, rgba += 4) {
+		const uint32_t lo = source[0], hi = source[1];
+		const uint32_t channels = (hi & 15U) | ((lo & 240U) << 4U) |
+			((lo & 15U) << 16U) | ((hi & 240U) << 20U);
+		const uint32_t pixel = channels * 17U;
+		rgba[0] = static_cast<unsigned char>(pixel);
+		rgba[1] = static_cast<unsigned char>(pixel >> 8U);
+		rgba[2] = static_cast<unsigned char>(pixel >> 16U);
+		rgba[3] = static_cast<unsigned char>(pixel >> 24U);
+		checksum = Mix_Texture_Checksum(checksum, pixel);
+	}
+	return checksum;
+}
+
 // Same floor(v * 255 / 31) as Convert_Surface_Pixel_To_RGBA. Replicating
 // the high bits instead would change the sampled color and the checksum.
 uint32_t Expand_A1R5G5B5_Row(const unsigned char *source, unsigned width,
@@ -1078,11 +1097,16 @@ bool Convert_Surface_To_RGBA(IDirect3DSurface8 *surface,
 		return false;
 	}
 	const unsigned bytes_per_pixel = Surface_Bytes_Per_Pixel(description.Format);
-	rgba.assign(static_cast<size_t>(description.Width) * description.Height * 4U, 0U);
+	rgba.resize(static_cast<size_t>(description.Width) * description.Height * 4U);
 	uint32_t mixed = 2166136261U;
 	for (unsigned y = 0U; y < description.Height; ++y) {
 		const unsigned char *source_row = surface->Get_Data() +
 			static_cast<size_t>(y) * surface->Get_Pitch();
+		if (description.Format == D3DFMT_A4R4G4B4) {
+			mixed = Expand_A4R4G4B4_Row(source_row, description.Width,
+				rgba.data() + static_cast<size_t>(y) * description.Width * 4U, mixed);
+			continue;
+		}
 		for (unsigned x = 0U; x < description.Width; ++x) {
 			unsigned char *destination = rgba.data() +
 				(static_cast<size_t>(y) * description.Width + x) * 4U;
@@ -1181,7 +1205,7 @@ bool Upload_Texture_Level_From_Surface(IDirect3DTexture8 *texture, UINT level)
 	}
 	// Reused conversion scratch: dynamic surfaces (Render2D/HUD text, video)
 	// re-upload on Unlock; keep capacity instead of a heap round trip each time.
-	// Convert_Surface_To_RGBA assign()s the full size, so contents are unchanged.
+	// Every successful conversion overwrites all four channels before upload.
 	std::vector<unsigned char> &rgba = g_surface_upload_rgba;
 	uint32_t checksum = 0U;
 	if (!Convert_Surface_To_RGBA(texture->SurfaceLevels[level], rgba, &checksum)) {
@@ -1466,6 +1490,11 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 				rgba.data() + static_cast<size_t>(y) * description.Width * 4U, checksum);
 			continue;
 		}
+		if (description.Format == D3DFMT_A4R4G4B4) {
+			checksum = Expand_A4R4G4B4_Row(source_row, description.Width,
+				rgba.data() + static_cast<size_t>(y) * description.Width * 4U, checksum);
+			continue;
+		}
 		for (unsigned x = 0U; x < description.Width; ++x) {
 			unsigned char *destination = rgba.data() +
 				(static_cast<size_t>(y) * description.Width + x) * 4U;
@@ -1530,10 +1559,18 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 #else
 	texture->NativeTexture = 1U;
 #endif
+	// A procedural source may disappear immediately. Never publish a texture
+	// whose later CPU access would return a blank, detached surface.
+	if (retain_surface_copy && !Attach_Texture_Surface_Copy(texture, 0U, surface)) {
+		Destroy_Texture_Surface_Levels(texture);
+		RenegadeVitaRenderer::Release_Texture(texture->NativeTexture);
+		delete texture;
+		RenegadeVitaRenderer::Record_Texture_Upload_Failure();
+		return Create_Checkerboard_Fallback();
+	}
 	texture->Uploaded = true;
 	RenegadeVitaRenderer::Record_Texture_Decode();
 	RenegadeVitaRenderer::Record_Texture_Upload(texture->ResidentBytes);
-	if (retain_surface_copy) (void)Attach_Texture_Surface_Copy(texture, 0U, surface);
 	return texture;
 }
 
@@ -1596,15 +1633,26 @@ IDirect3DTexture8 *Create_Checkerboard_Fallback()
 }
 
 #if defined(__vita__)
+bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename);
+
+GLenum DDS_Native_Format(WW3DFormat format)
+{
+	switch (format) {
+	case WW3D_FORMAT_DXT1: return GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
+	case WW3D_FORMAT_DXT3: return GL_COMPRESSED_RGBA_S3TC_DXT3_EXT;
+	case WW3D_FORMAT_DXT5: return GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+	default: return 0;
+	}
+}
+
 // DXT levels that vitaGL can keep compressed: power-of-two, at least one 4x4
 // block in each dimension, at most ten levels. The caller accepts this path
 // only when it covers the complete requested chain; otherwise the decoded
 // path preserves the original sub-block tail mips.
 unsigned Native_DXT_Level_Count(DDSFileClass &dds, unsigned mip_count)
 {
-	if (!RenegadeVitaRenderer::Use_Native_DDS_Upload() ||
-		(dds.Get_Format() != WW3D_FORMAT_DXT1 && dds.Get_Format() != WW3D_FORMAT_DXT5))
-		return 0U;
+	if (DDS_Native_Format(dds.Get_Format()) == 0 || mip_count == 0U ||
+		mip_count > dds.Get_Mip_Level_Count()) return 0U;
 	const unsigned width = dds.Get_Width(0U), height = dds.Get_Height(0U);
 	if (width > 2048U || height > 2048U || (width & (width - 1U)) != 0U ||
 		(height & (height - 1U)) != 0U) return 0U;
@@ -1654,14 +1702,16 @@ bool Materialize_Lazy_DDS_Surface_Levels(IDirect3DTexture8 *texture)
 	if (texture == NULL || texture->LazyDDSSource == NULL) return texture != NULL;
 	if (texture->SurfaceLevels != NULL) return true;
 	DDSFileClass dds(texture->LazyDDSSource, 0U, true);
+	// The archive can be reopened long after upload. Validate the complete
+	// request before allocating surfaces or reading a single compressed block.
 	if (!dds.Is_Available() || !dds.Load() ||
+		!DDS_Chain_Fits_Loaded_Data(dds, texture->LazyDDSSource) ||
+		WW3DFormat_To_D3DFormat(dds.Get_Format()) != texture->SourceFormat ||
+		texture->MipLevels == 0U || texture->MipLevels > dds.Get_Mip_Level_Count() ||
+		dds.Get_Width(0U) != texture->Width || dds.Get_Height(0U) != texture->Height ||
+		Native_DXT_Level_Count(dds, texture->MipLevels) != texture->MipLevels ||
 		!Allocate_Texture_Surface_Levels(texture)) return false;
 	for (UINT level = 0U; level < texture->MipLevels; ++level) {
-		if (dds.Get_Width(level) != (texture->Width >> level) ||
-			dds.Get_Height(level) != (texture->Height >> level)) {
-			Destroy_Texture_Surface_Levels(texture);
-			return false;
-		}
 		IDirect3DSurface8 *surface = Decode_DXT_Level_Surface(dds, level, texture);
 		if (surface == NULL) {
 			Destroy_Texture_Surface_Levels(texture);
@@ -1724,7 +1774,8 @@ bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename)
 	if (levels == 0U || dds.Get_Memory_Pointer(0U) == NULL) return false;
 	uint64_t required = 0U;
 	for (unsigned level = 0U; level < levels; ++level) required += dds.Get_Level_Size(level);
-	if (dds.Get_File_Size() != 0U) return dds.Get_File_Size() - 128U >= required;
+	if (dds.Get_File_Size() != 0U)
+		return dds.Get_File_Size() >= 128U && dds.Get_File_Size() - 128U >= required;
 	char name[256];
 	strncpy(name, filename, sizeof(name) - 1U);
 	name[sizeof(name) - 1U] = 0;
@@ -1790,7 +1841,8 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	// skip the per-texel CPU decode and the retained 32-bit copies of every mip
 	// (decoded lazily on the first CPU access instead). This decode used to run
 	// inside the gameplay frame that first drew each texture.
-	const unsigned native_levels = Native_DXT_Level_Count(dds, mip_count);
+	const unsigned native_levels = RenegadeVitaRenderer::Use_Native_DDS_Upload() ?
+		Native_DXT_Level_Count(dds, mip_count) : 0U;
 	const size_t name_length = strlen(filename);
 	char *lazy_source = native_levels == mip_count ?
 		new (std::nothrow) char[name_length + 1U] : NULL;
@@ -1818,8 +1870,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-			const GLenum fast_format = dds.Get_Format() == WW3D_FORMAT_DXT1 ?
-				GL_COMPRESSED_RGBA_S3TC_DXT1_EXT : GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+			const GLenum fast_format = DDS_Native_Format(dds.Get_Format());
 			if (Probed_Upload_DXT_Chain(fast_native, fast_format, texture->Width,
 				texture->Height, native_levels, fast_pixels, fast_sizes) &&
 				glGetError() == GL_NO_ERROR) {
@@ -1860,20 +1911,13 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 #if defined(__vita__)
 	const void *native_pixels[10] = {};
 	GLsizei native_sizes[10] = {};
-	const GLenum native_format = dds.Get_Format() == WW3D_FORMAT_DXT1 ?
-		GL_COMPRESSED_RGBA_S3TC_DXT1_EXT : GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
-	bool native_dxt = RenegadeVitaRenderer::Use_Native_DDS_Upload() && mip_count <= 10U &&
-		(dds.Get_Format() == WW3D_FORMAT_DXT1 || dds.Get_Format() == WW3D_FORMAT_DXT5) &&
-		texture->Width <= 2048U && texture->Height <= 2048U &&
-		(texture->Width & (texture->Width - 1U)) == 0U &&
-		(texture->Height & (texture->Height - 1U)) == 0U;
+	const GLenum native_format = DDS_Native_Format(dds.Get_Format());
+	const bool native_dxt = native_levels == mip_count;
 	uint64_t compressed_bytes = 0U;
 	for (unsigned level = 0; native_dxt && level < mip_count; ++level) {
 		const unsigned width = texture->Width >> level, height = texture->Height >> level;
 		const unsigned count = (width / 4U) * (height / 4U) *
 			(dds.Get_Format() == WW3D_FORMAT_DXT1 ? 8U : 16U);
-		native_dxt = width >= 4U && height >= 4U && dds.Get_Width(level) == width &&
-			dds.Get_Height(level) == height && dds.Get_Level_Size(level) >= count;
 		native_pixels[level] = dds.Get_Memory_Pointer(level);
 		native_sizes[level] = static_cast<GLsizei>(count);
 		compressed_bytes += count;
@@ -1900,7 +1944,25 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	for (unsigned level = 0U; level < mip_count; ++level) {
 		const unsigned width = dds.Get_Width(level);
 		const unsigned height = dds.Get_Height(level);
-		std::vector<unsigned char> rgba(static_cast<size_t>(width) * height * 4U);
+		const size_t level_bytes = static_cast<size_t>(width) * height * 4U;
+		// CPU readback uses BGRA directly. Only an actual GL_RGBA upload
+		// needs a second image, never a host decode or retained DXT chain.
+		unsigned char *rgba = NULL;
+#if defined(__vita__)
+		std::unique_ptr<unsigned char[]> upload;
+		if (!native_dxt) {
+			upload.reset(new (std::nothrow) unsigned char[level_bytes]);
+			if (!upload) {
+				RenegadeVitaRenderer::Release_Texture(native);
+				Destroy_Texture_Surface_Levels(texture);
+				delete texture;
+				Log_Texture_Fallback("dds-upload-alloc", filename);
+				RenegadeVitaRenderer::Record_Texture_Upload_Failure();
+				return Create_Checkerboard_Fallback();
+			}
+			rgba = upload.get();
+		}
+#endif
 		IDirect3DSurface8 *surface = new (std::nothrow) IDirect3DSurface8(
 			width, height, D3DFMT_A8R8G8B8,
 			Surface_Bytes_Per_Pixel(D3DFMT_A8R8G8B8));
@@ -1917,12 +1979,12 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		}
 		const unsigned surface_bpp = Surface_Bytes_Per_Pixel(D3DFMT_A8R8G8B8);
 		const bool use_block_decode = surface_bpp == sizeof(uint32_t) &&
-			(dds.Get_Format() == WW3D_FORMAT_DXT1 || dds.Get_Format() == WW3D_FORMAT_DXT5) &&
+			(dds.Get_Format() == WW3D_FORMAT_DXT1 || dds.Get_Format() == WW3D_FORMAT_DXT3 ||
+			 dds.Get_Format() == WW3D_FORMAT_DXT5) &&
 			(width & 3U) == 0U && (height & 3U) == 0U;
 		for (unsigned y = 0U; y < height; ++y) {
 			unsigned char *surface_row = surface->Get_Data() +
 				static_cast<size_t>(y) * surface->Get_Pitch();
-			const size_t rgba_row_offset = static_cast<size_t>(y) * width * 4U;
 			if (use_block_decode && (y & 3U) == 0U) {
 				// Original DDS block decode shares endpoint/alpha work across
 				// sixteen pixels. The retained CPU surface is also our row cache;
@@ -1942,28 +2004,26 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 						sizeof(argb));
 				} else {
 					argb = dds.Get_Pixel(level, x, y);
+					unsigned char *pixel = surface_row + static_cast<size_t>(x) * surface_bpp;
+					pixel[0] = static_cast<unsigned char>(argb);
+					pixel[1] = static_cast<unsigned char>(argb >> 8);
+					pixel[2] = static_cast<unsigned char>(argb >> 16);
+					pixel[3] = static_cast<unsigned char>(argb >> 24);
 				}
-				RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At(argb,
-					x, y, width, rgba.data());
+				if (rgba != NULL)
+					RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At(argb, x, y, width, rgba);
 				checksum = Mix_Texture_Checksum(checksum, argb);
-				// Populate the retained CPU surface while this decoded pixel is
-				// hot, rather than traversing the whole RGBA image a second time.
-				if (!use_block_decode) {
-					Write_RGBA_To_Surface_Pixel(D3DFMT_A8R8G8B8,
-						rgba.data() + rgba_row_offset + static_cast<size_t>(x) * 4U,
-						surface_row + static_cast<size_t>(x) * surface_bpp);
-				}
 			}
 		}
 		surface->Set_Texture_Owner(texture, level);
 		texture->SurfaceLevels[level] = surface;
-		bytes += rgba.size();
+		bytes += level_bytes;
 #if defined(__vita__)
 		if (!native_dxt) {
 			{
 			const bool pool_probe = Texture_Pool_Probe_Begin(static_cast<unsigned>(width), static_cast<unsigned>(height));
 			glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA, width, height, 0,
-				GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+				GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 			Texture_Pool_Probe_End(pool_probe, static_cast<unsigned>(width), static_cast<unsigned>(height));
 			}
 		}
@@ -2670,6 +2730,8 @@ HRESULT IDirect3DTexture8::GetSurfaceLevel(UINT level, IDirect3DSurface8 **surfa
 HRESULT IDirect3DTexture8::LockRect(UINT level, D3DLOCKED_RECT *locked,
 	const RECT *rectangle, DWORD flags)
 {
+	if (locked == NULL || level >= GetLevelCount())
+		return static_cast<HRESULT>(D3DERR_INVALIDCALL);
 #if defined(__vita__)
 	if (LazyDDSSource != NULL && !Materialize_Lazy_DDS_Surface_Levels(this)) {
 		RenegadeVitaRenderer::Record_Texture_Decode_Failure();
@@ -2680,8 +2742,7 @@ HRESULT IDirect3DTexture8::LockRect(UINT level, D3DLOCKED_RECT *locked,
 		RenegadeVitaRenderer::Record_Texture_Decode_Failure();
 		return static_cast<HRESULT>(D3DERR_INVALIDCALL);
 	}
-	if (locked == NULL || level >= GetLevelCount() ||
-		SurfaceLevels == NULL || SurfaceLevels[level] == NULL ||
+	if (SurfaceLevels == NULL || SurfaceLevels[level] == NULL ||
 		SurfaceLocked == NULL || SurfaceLockFlags == NULL ||
 		SurfaceLocked[level]) {
 		return static_cast<HRESULT>(D3DERR_INVALIDCALL);

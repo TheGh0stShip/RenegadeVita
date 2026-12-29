@@ -1,4 +1,86 @@
 {
+  "source_campaign_media_20261229": {
+    "source_parent": "a8fa1b944cefa45d4862cd011b9b1d42e96b3b52",
+    "report": "reports/BETA_TEXTURES_AND_PLAYBACK.md",
+    "status": "Internal alpha. Local ARM compile only. No new VPK, emulator or hardware test.",
+    "staging": {
+      "ordered_patches": 886,
+      "sha256": "05dcf4c4c73acb577627c531b621f27b212e0857dd159e7e942963abb17f1a48"
+    },
+    "native_compile": {
+      "target": "RenegadeVitaA31",
+      "ci_fixture_label": "A3.5-dev209",
+      "elf_sha256": "6323b2f02292226e29dcda72352acf69cb5a099a71eb63b0d62a46080b5a1c75",
+      "vitagl_sha256": "be33b25c4e14a262d26d4241a09ab889d2b3b3140cfaa11bd6dea51b98e6d207",
+      "registrations": 1637,
+      "checksums_verified": 7,
+      "repeat_binary_match": true
+    },
+    "checks": {
+      "focused": 251,
+      "pure": 1423,
+      "fast_suite": 597,
+      "dds_alias": 32,
+      "render_state": 13,
+      "counts_overlap": true,
+      "dds_layouts": 1200,
+      "dxt_blocks": 14643282,
+      "atlas_values": 65536
+    },
+    "host": {
+      "sha256": "b5d57489182c5e81dd5859500ba7d35202086860c962abea2b50abfc54a1cea0",
+      "m09_handoff_victory_frame": 12722,
+      "m09_escort_reload_victory_frame": 13059,
+      "m09_objectives_accomplished": [
+        900,
+        901,
+        902,
+        903
+      ],
+      "m10_single_33ms_peak_bytes": {
+        "parent": 222750320,
+        "final": 222749008
+      },
+      "assisted_zero_restart_routes": [
+        [
+          "M03",
+          16,
+          "M06 failed at 12/25"
+        ],
+        [
+          "M03",
+          33,
+          "M11 failed at 51/60"
+        ],
+        [
+          "M08",
+          16,
+          "M11 failed at 39/60"
+        ],
+        [
+          "M08",
+          33,
+          "M11 complete"
+        ]
+      ],
+      "assisted_m03_33ms_repeat": {
+        "wins": 9,
+        "handoffs": 8,
+        "restored_health_and_armor": 35203,
+        "teleports": 0,
+        "skipped_goals": 0
+      },
+      "unassisted_starts": 18,
+      "unassisted_player_deaths": 16,
+      "unassisted_m07_mission_failures": 2,
+      "unassisted_victories": 0
+    },
+    "remaining": [
+      "Repeatable unassisted escort play",
+      "Full retail content coverage",
+      "Physical timing, graphics memory, audio and visual parity"
+    ]
+  },
   "source_after_dev500_20261229": {
     "source_parent": "48bf7ecd99484b5b0d7a79a0eabf47e78895a082",
     "report": "reports/BETA_CAMPAIGN_AND_ENGINE.md",

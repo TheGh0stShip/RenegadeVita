@@ -1,6 +1,6 @@
 --- a/source/textures.c
 +++ b/source/textures.c
-@@ -2741,3 +2741,99 @@
+@@ -2741,3 +2741,112 @@
  		SET_GL_ERROR_WITH_RET(GL_INVALID_ENUM, NULL)
  	}
  }
@@ -25,6 +25,9 @@
 +    if (internal_format == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT) {
 +        format = SCE_GXM_TEXTURE_FORMAT_UBC1_ABGR;
 +        block_bytes = 8;
++    } else if (internal_format == GL_COMPRESSED_RGBA_S3TC_DXT3_EXT) {
++        format = SCE_GXM_TEXTURE_FORMAT_UBC2_ABGR;
++        block_bytes = 16;
 +    } else if (internal_format == GL_COMPRESSED_RGBA_S3TC_DXT5_EXT) {
 +        format = SCE_GXM_TEXTURE_FORMAT_UBC3_ABGR;
 +        block_bytes = 16;
@@ -60,18 +63,28 @@
 +            continue;
 +        }
 +        w /= 4; h /= 4;
-+        unsigned tile = w < h ? w : h;
-+        for (unsigned y = 0; y < h; ++y) {
-+            for (unsigned x = 0; x < w; ++x) {
-+                unsigned local_x = x & (tile - 1), local_y = y & (tile - 1);
-+                unsigned morton = 0;
-+                for (unsigned bit = 0; (1U << bit) < tile; ++bit) {
-+                    morton |= ((local_x >> bit) & 1U) << (2U * bit + 1U);
-+                    morton |= ((local_y >> bit) & 1U) << (2U * bit);
++        // The validated power-of-two rectangle is a row-major series of
++        // square Morton tiles. Increment the interleaved coordinate bits
++        // directly. Using unsigned masks also wraps a single-block tile.
++        const unsigned tile = w < h ? w : h;
++        unsigned base = 0;
++        for (unsigned top = 0; top < h; top += tile) {
++            for (unsigned left = 0; left < w; left += tile) {
++                unsigned row = 0;
++                for (unsigned y = 0; y < tile; ++y) {
++                    const uint8_t *src = source + ((top + y) * w + left) * block_bytes;
++                    uint8_t *dst = storage + offset + (base + row) * block_bytes;
++                    unsigned col = 0;
++                    for (unsigned x = 0; x < tile; ++x) {
++                        if (block_bytes == 8)
++                            memcpy(dst + col * 8, src + x * 8, 8);
++                        else
++                            memcpy(dst + col * 16, src + x * 16, 16);
++                        col = (col - 0xAAAAAAAAU) & 0xAAAAAAAAU;
++                    }
++                    row = (row - 0x55555555U) & 0x55555555U;
 +                }
-+                unsigned block = ((y / tile) * (w / tile) + x / tile) * tile * tile + morton;
-+                memcpy(storage + offset + block * block_bytes,
-+                    source + (y * w + x) * block_bytes, block_bytes);
++                base += tile * tile;
 +            }
 +        }
 +        offset += w * h * block_bytes;

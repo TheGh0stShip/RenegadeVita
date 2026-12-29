@@ -12,6 +12,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 from tools import tutorial_texture_budget as budget
+from tools import campaign_mission_memory_estimates as campaign
 
 
 def chunk(kind, payload, nested=False):
@@ -169,11 +170,27 @@ class TutorialTextureBudgetTests(unittest.TestCase):
         self.assertEqual(row['compressed_chain_bytes'], 1024 + 256 + 64 + 32 + 16)
         self.assertEqual(row['authored_levels_discarded_by_gl'], 4)
 
-    def test_dxt3_is_decoded_per_pixel(self):
+    def test_campaign_residency_matches_the_complete_chain(self):
+        for fmt in (b'DXT1', b'DXT3', b'DXT5'):
+            size = 8 if fmt == b'DXT1' else 16
+            src = dds(16, 16, fmt, 5, 21 * size, 0)
+            row = campaign.classify_texture('dds', src[:128], len(src))
+            self.assertEqual((row['path'], row['mips'], row['gpu'], row['cpu']),
+                             ('native-dxt', 3, 21 * size, 0))
+            short = campaign.classify_texture('dds', src[:128], len(src) - 1)
+            self.assertEqual(short['path'], 'fallback_truncated_dds')
+        src = dds(64, 16, b'DXT3', 7, 1392, 0)
+        row = campaign.classify_texture('dds', src[:128], len(src))
+        self.assertEqual((row['path'], row['gpu'], row['cpu']), ('decode-rgba', 5472, 5568))
+        tga = tga16(32, 32, 7)
+        row = campaign.classify_texture('tga', tga[:18], len(tga))
+        self.assertEqual((row['gpu'], row['cpu']), (4096, 0))
+
+    def test_dxt3_uses_native_blocks_and_retains_no_rgba(self):
         row = self.rows['tex_dxt3.tga']
-        self.assertEqual(row['decode_reasons'], ['format_dxt3'])
-        self.assertTrue(row['per_pixel_decode'])
-        self.assertEqual(row['gpu_bytes'], 32 * 32 * 4)
+        self.assertEqual(row['path'], 'native_compressed')
+        self.assertEqual((row['gpu_bytes'], row['retained_cpu_bytes']), (1024, 0))
+        self.assertEqual(row['cpu_decode_texels'], 0)
         self.assertEqual(row['compressed_chain_bytes'], 8 * 8 * 16)
 
     def test_tga16_level_zero_rgba8888_and_rvtx1_estimate(self):
@@ -208,11 +225,11 @@ class TutorialTextureBudgetTests(unittest.TestCase):
         ranked = {c['id']: c for c in self.receipt['savings_ranked']}
         self.assertEqual(ranked['dxt_sub_block_tail_keep_compressed']['gpu_bytes_saved_estimate'],
                          5472 - 1392)
-        self.assertEqual(ranked['dxt3_native_ubc2']['gpu_bytes_saved_estimate'], 4096 - 1024)
+        self.assertNotIn('dxt3_native_ubc2', ranked)
         self.assertEqual(ranked['tga16_keep_16bit']['gpu_bytes_saved_estimate'], 256)
         self.assertEqual(ranked['duplicate_name_variants']['gpu_bytes_saved_estimate'], 32)
         order = [c['id'] for c in self.receipt['savings_ranked']]
-        self.assertEqual(order[:4], ['dxt_sub_block_tail_keep_compressed', 'dxt3_native_ubc2',
+        self.assertEqual(order[:3], ['dxt_sub_block_tail_keep_compressed',
                                      'tga16_keep_16bit', 'duplicate_name_variants'])
         self.assertEqual([c['rank'] for c in self.receipt['savings_ranked']],
                          list(range(1, len(order) + 1)))

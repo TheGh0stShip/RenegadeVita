@@ -1050,6 +1050,7 @@ static void Create_Render_Target_Test(TextureClass* render_target)
 static bool Test_Render_Target_Surface(TextureClass* render_target)
 {
 	SurfaceClass * surf = render_target->Get_Surface_Level();
+	if (!surf) return false;
 	SurfaceClass::SurfaceDescription desc;
 	surf->Get_Description(desc);
 	SurfaceClass * new_surf = NEW_REF(SurfaceClass,(desc.Width,desc.Height,desc.Format));
@@ -1308,6 +1309,11 @@ void PhysicsSceneClass::Setup_Static_Directional_Shadow
 		shadow_projector->Compute_Texture(&obj,def->Shadow_Is_Additive());
 
 		SurfaceClass * surf = render_target->Get_Surface_Level();
+		if (!surf) {
+			shadow_projector->Set_Render_Target(NULL);
+			REF_PTR_RELEASE(shadow_projector);
+			return;
+		}
 
 		SurfaceClass::SurfaceDescription desc;
 		surf->Get_Description(desc);

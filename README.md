@@ -38,7 +38,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Source after dev500](reports/BETA_CAMPAIGN_AND_ENGINE.md) | The host now credits M08’s last objective at victory. Priority dialogue, M03, M10 and M11 notices, and texture and audio memory handling changed. The native build linked. No new download. |
+| [Campaign, movies and graphics](reports/BETA_TEXTURES_AND_PLAYBACK.md) | M09 now credits the evacuation before victory. Host tests covered M06 and M08 bonus totals, DXT3 textures and movie audio. The ARM build linked. Escort reliability remains open. |
+| [Earlier engine work](reports/BETA_CAMPAIGN_AND_ENGINE.md) | The host credits M08’s final objective. Priority dialogue, campaign notices, texture decoding and sound caching changed. |
 | [Dev500 · internal](reports/DEV500_ENGINE_AND_CAMPAIGN.md) | Reworked mesh, settings and audio memory. Improved weather and spatial queries. Fixed EVA map scrolling and shared radar markers. The full campaign still needs testing. |
 | [Dev498 · internal](reports/DEV498_CAMPAIGN_ESCORT.md) | Fixed the M04 prisoner rally and M03/M05 objective guidance. An assisted host run finished M03–M11 at 33 ms per step. The 16 ms run ended in M06. |
 | [Dev497 · internal](reports/DEV497_CAMPAIGN_OBJECTIVES.md) | Fixed objectives in M06, M10 and M11. Separate assisted host checks covered M03 travel, seven mission transitions and the finale at 16 ms. At 33 ms the player died before the first contact in M05. |

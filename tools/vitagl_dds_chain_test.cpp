@@ -8,6 +8,7 @@ using GLboolean=bool;using GLuint=unsigned;using GLenum=unsigned;using GLsizei=i
 using SceGxmTextureFormat=unsigned;
 enum {TEXTURES_NUM=4,TEX_UNINITIALIZED=1,TEX_VALID=2,GL_FALSE=0,GL_TRUE=1,
  GL_COMPRESSED_RGBA_S3TC_DXT1_EXT=11,GL_COMPRESSED_RGBA_S3TC_DXT5_EXT=15,
+ GL_COMPRESSED_RGBA_S3TC_DXT3_EXT=13,SCE_GXM_TEXTURE_FORMAT_UBC2_ABGR=23,
  SCE_GXM_TEXTURE_FORMAT_UBC1_ABGR=21,SCE_GXM_TEXTURE_FORMAT_UBC3_ABGR=25,OBJ_NOT_USED=999,
  GL_BGRA=77,SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR=78};
 struct Descriptor {void *data;unsigned format,w,h,mips,u,v,min,mag,mip,bias;};
@@ -123,13 +124,19 @@ void test_surface_owner_transaction(){
  puts("Production DDS surface-owner transaction PASS cases=8 OOM/error retains old GPU image; all CPU mips preserved");
 }
 int main(){unsigned cases=0;uint64_t blocks=0;
- for(unsigned b:{8,16})for(unsigned w=4;w<=2048;w*=2)for(unsigned h=4;h<=2048;h*=2)
+ for(unsigned format:{11,13,15})for(unsigned w=4;w<=2048;w*=2)for(unsigned h=4;h<=2048;h*=2)
  for(unsigned offset:{0,1})for(bool full:{false,true}) {
+  unsigned b=format==11?8:16;
   std::vector<std::vector<uint8_t>> images;std::vector<const void*> pointers;std::vector<GLsizei> sizes;
   unsigned levels=1;if(full){unsigned n=std::min(w,h);while(n>4){++levels;n/=2;}}
   std::vector<uint8_t> expected;
   for(unsigned l=0;l<levels;++l){unsigned bw=(w>>l)/4,bh=(h>>l)/4,size=bw*bh*b;
    images.emplace_back(size+offset);auto &src=images.back();for(unsigned i=0;i<src.size();++i)src[i]=uint8_t(i*73+l*19+17);
+   // Give every block its own identity even across rows wider than 256 bytes.
+   for(uint32_t i=0;i<bw*bh;++i){
+    uint32_t id=(l<<24)|i;
+    memcpy(src.data()+offset+i*b,&id,sizeof(id));
+   }
    pointers.push_back(src.data()+offset);sizes.push_back(size);
    size_t start=expected.size();expected.resize(start+size);
    if(b==8)SwizzleTexData1x1<8,copy8>(expected.data()+start,src.data()+offset,0,0,bw,bh,bw,std::min(bw,bh));
@@ -137,7 +144,8 @@ int main(){unsigned cases=0;uint64_t blocks=0;
    blocks+=bw*bh;
   }
   const auto original=images;texture_slots[1]=fresh();allocations=0;
-  assert(vglRenegadeUploadDXTChain(1,b==8?11:15,w,h,levels,pointers.data(),sizes.data()));
+  assert(vglRenegadeUploadDXTChain(1,format,w,h,levels,pointers.data(),sizes.data()));
+  assert(texture_slots[1].gxm_tex.format==format+10);
   assert(storage==expected&&images==original&&allocations==1);
   const auto &t=texture_slots[1];const auto &d=t.gxm_tex;
   assert(t.status==TEX_VALID&&t.data==storage.data()&&t.mip_count==levels&&t.last_frame==OBJ_NOT_USED);

@@ -1,0 +1,32 @@
+Protect the original sentence renderer when an atlas surface allocation fails.
+
+--- a/ww3d2/render2dsentence.cpp
++++ b/ww3d2/render2dsentence.cpp
+@@ -614,9 +614,14 @@
+ 		{
+ 			new_texture = new TextureClass (desc.Width, desc.Height, WW3D_FORMAT_A4R4G4B4, TextureClass::MIP_LEVELS_1);
+-			SurfaceClass *texture_surface = new_texture->Get_Surface_Level ();
++			SurfaceClass *texture_surface = new_texture && new_texture->Peek_DX8_Texture () ?
++				new_texture->Get_Surface_Level () : NULL;
+ 
+ 			// Preserve the baseline conversion/copy path for other formats.
+-			DX8Wrapper::_Copy_DX8_Rects (curr_surface->Peek_D3D_Surface (), NULL, 0, texture_surface->Peek_D3D_Surface (), NULL);
+-			REF_PTR_RELEASE (texture_surface);
++			if (texture_surface) {
++				DX8Wrapper::_Copy_DX8_Rects (curr_surface->Peek_D3D_Surface (), NULL, 0, texture_surface->Peek_D3D_Surface (), NULL);
++				REF_PTR_RELEASE (texture_surface);
++			} else {
++				REF_PTR_RELEASE (new_texture);
++			}
+ 		}
+ 
+@@ -626,5 +631,8 @@
+ 		for (int renderer_index = 0; renderer_index < surface_info.Renderers.Count (); renderer_index ++) {
+ 			Render2DClass *renderer = surface_info.Renderers[renderer_index];
+-			renderer->Set_Texture (new_texture);
++			// A failed atlas must not draw stale texture coordinates or solid quads.
++			const bool valid = new_texture && new_texture->Peek_DX8_Texture ();
++			renderer->Set_Hidden (!valid);
++			renderer->Set_Texture (valid ? new_texture : NULL);
+ 		}
+ 

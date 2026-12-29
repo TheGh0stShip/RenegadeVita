@@ -2,6 +2,12 @@
 
 ## December 29, 2026
 
+[M06 and M08](BETA_TEXTURES_AND_PLAYBACK.md) recover bonus totals from
+registered objectives if the saved count is zero. Older saves carrying a
+wrong nonzero total remain uncorrected. Confirm M09 EVA order, DXT3 HUD
+alpha, text atlas output, audio sync after resume and the M11 final frame
+on hardware. The assisted routes still depend on escort survival.
+
 [Campaign checks](BETA_CAMPAIGN_AND_ENGINE.md) still show variable M07 and M11 outcomes. Verify live HUD positions, speech timing and the M10 radar notice during normal play. Compare native M10 heap and graphics peaks separately. Check whether reclaiming speculative audio under pressure causes late sounds. The [19 unmatched script bindings](campaign/SCRIPT_BINDING_CLOSURE.md) still need an impact review.
 
 ## Dev500 · December 28, 2026

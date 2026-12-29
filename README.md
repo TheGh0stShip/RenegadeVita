@@ -38,8 +38,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Dev515 · Petra Canyon and speech preparation](reports/DEV515_PETRA_AND_SOUND.md) | Restored three M08 sequences, preserved inventory in new saves and reduced audio queue work. All 12 missions completed with assistance on the host. |
-| [Dev514 · Petra Canyon and the airstrip](reports/DEV514_PETRA_AND_AIRSTRIP.md) | Restored the M08 helicopter handoff and M10 briefings. An assisted host run completed all 12 missions with no retries. [12-hour report](reports/2026-12-29_1206_CST_STATUS.md) |
+| [Dev515 · Petra Canyon and speech preparation](reports/DEV515_PETRA_AND_SOUND.md) | Restored three M08 sequences, preserved inventory in new saves and reduced audio queue work. All 12 missions completed with assistance on the host. [12-hour engineering report](reports/ENGINEERING_STATUS.md) |
+| [Dev514 · Petra Canyon and the airstrip](reports/DEV514_PETRA_AND_AIRSTRIP.md) | Restored the M08 helicopter handoff and M10 briefings. An assisted host run completed all 12 missions with no retries. |
 | [Dev513 · EVA audio](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) | Keeps mission audio paused during Quit and checks vertex layouts in place. All nine M03–M11 host reloads passed. |
 | [Dev512 · campaign animation](reports/DEV512_ANIMATION_AND_EVACUATION.md) | Restored Gunner’s facial animation on the M05 host route, corrected M07 boarding and completed an assisted M03–M11 run. |
 | [Dev511 · weather and rendering](reports/DEV511_WEATHER_AND_RENDERING.md) | Reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. |

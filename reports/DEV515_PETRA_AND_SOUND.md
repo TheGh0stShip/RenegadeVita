@@ -159,4 +159,26 @@ Both builds had 37 late intervals in 238. Both maps missed the interim 95% targe
 
 Private log SHA-256 `cff5f1f9cdd53457cd3b7c7c685b2a53a44ae1118ee74557671873f4a8b071af`.
 
-In total, three clean PSTV launches yielded 686 matching frames. All 43 input sequences were released. There was no handheld launch for dev515. These runs followed the [12-hour cutoff](2026-12-29_1206_CST_STATUS.md).
+The first three clean PSTV launches yielded 686 matching frames. All 43 input sequences were released. These runs followed the [earlier cutoff](2026-12-29_1206_CST_STATUS.md).
+
+### Longer M11 walks
+
+Two more PSTV runs used the same save. The original executable and all 23 files verified after each. All inputs were released, temporary flags were absent and the device returned to idle.
+
+**Profile enabled.** After 120 frames at rest, 2,500 ms forward and 180 ms neutral took the player over the edge of the starting area. The log records an airborne player at frame 240, death at 307 and the original death dialog. The operator stopped the title under guard. The mixer reported one silent block by frame 240. The 627 existing frame rows belonged to dev469 M02. We excluded them from every timing and frame total.
+
+Private log SHA-256 `0ab3bdc67697ac798edcc864226e08f273ce9de293a76b9d46ef2467464dce2b`.
+
+**Profile disabled.** A 1,250 ms forward input and 180 ms neutral ended with the player descending. EVA Quit succeeded. All 141 primary entries remained paused. The mixer recorded 5,180 writes, two recoveries, zero failed writes and zero silent blocks. All 228 game frames matched the build and map. The subsequent menu recorded zero gameplay frames.
+
+| Segment | Intervals | Above 33.333 ms | Median / p95 / p99 / worst, ms | Average FPS |
+| --- | ---: | ---: | --- | ---: |
+| Opening at rest | 119 | 12 | 29.549 / 34.041 / 35.680 / 38.003 | 33.34 |
+| Moving, frames 166–219 | 54 | 11 | 30.066 / 35.314 / 37.516 / 39.614 | 32.70 |
+| Entire session | 227 | 30 | 29.756 / 34.336 / 35.783 / 39.614 | 33.21 |
+
+The measured path covered 11.189 metres including descent. Only the first 120 stationary frames are comparable to the short walk. The difference between 12 and 24 late intervals in those two matched openings shows how much individual runs can vary. Keep the original cross-build series intact.
+
+Private log SHA-256 `beb1c38620a21bae9ef6a08b585056cf0612d941a7dd963bb2c18ec0165ddef6`.
+
+**Dev515 total through 12:44 p.m. CST** · Five PSTV launches, four clean exits with 914 matching frames, one guarded stop and a separate preflight that ended before installation. No handheld launch. [Engineering report](ENGINEERING_STATUS.md)

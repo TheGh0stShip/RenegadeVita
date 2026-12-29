@@ -211,6 +211,77 @@
         },
         "restored_files": 23,
         "log_sha256": "cff5f1f9cdd53457cd3b7c7c685b2a53a44ae1118ee74557671873f4a8b071af"
+      },
+      {
+        "map": "M11",
+        "fixture": "same opening save as dev514, profiling on",
+        "forward_ms": 2500,
+        "neutral_ms": 180,
+        "clean": false,
+        "guarded_stop": true,
+        "death_frame": 307,
+        "matching_frame_rows": 0,
+        "excluded_rows": 627,
+        "excluded_source": "A3.5-dev469 M02",
+        "all_inputs_released": true,
+        "restored_files": 23,
+        "log_sha256": "0ab3bdc67697ac798edcc864226e08f273ce9de293a76b9d46ef2467464dce2b"
+      },
+      {
+        "map": "M11",
+        "fixture": "same opening save as dev514, profiling off",
+        "forward_ms": 1250,
+        "neutral_ms": 180,
+        "frames": 228,
+        "stationary": false,
+        "clean": true,
+        "all_inputs_released": true,
+        "quit": {
+          "primary": true,
+          "entries": 141,
+          "paused": 141,
+          "playing": 0
+        },
+        "writes": 5180,
+        "failed": 0,
+        "recovered": 2,
+        "silent": 0,
+        "opening": {
+          "med_p95_p99_worst_ms": [
+            29.549,
+            34.041,
+            35.68,
+            38.003
+          ],
+          "late": 12,
+          "fps": 33.34
+        },
+        "session": {
+          "med_p95_p99_worst_ms": [
+            29.756,
+            34.336,
+            35.783,
+            39.614
+          ],
+          "late": 30,
+          "fps": 33.21
+        },
+        "moving_intervals": {
+          "first": 166,
+          "last": 219,
+          "frames": 54,
+          "travel": 11.189,
+          "gaps": [
+            30.066,
+            35.314,
+            37.516,
+            39.614
+          ],
+          "late": 11,
+          "fps": 32.7
+        },
+        "restored_files": 23,
+        "log_sha256": "beb1c38620a21bae9ef6a08b585056cf0612d941a7dd963bb2c18ec0165ddef6"
       }
     ]
   },

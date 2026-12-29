@@ -1,8 +1,12 @@
 # Live engineering progress
 
+## Crowded grid cells and movement · December 29, 2026
+
+[███░░░] 3/6 checks complete. The [12-hour report](ENGINEERING_STATUS.md) covers dev501–515. Local dev516 work measured the M11 bottleneck, matched all 674,744 ordered results in ten host probes and passed nine fresh-process reloads. At 12:46 p.m. the assisted campaign also finished with all 9,553 pilot lines identical to dev515. M10 median grid time including maintenance rose by 0.52 µs. Next, test sparse cells, allocation failures and restored bounds, then check ARM packaging and matched hardware timing.
+
 ## Campaign sequences and save compatibility · December 29, 2026
 
-[██████] 6/6 dev515 checks complete. The [ARM player build](DEV515_PETRA_AND_SOUND.md) passed 19 identity checks and all seven installed files matched in Vita3K. All 451 host modules passed. Eleven new saves matched, including six that failed with the previous reader. Six older files still differed. The assisted host finished all 12 missions with 45,341 points restored. None of the 27 unassisted M03–M11 attempts finished. All 8,254 pilot lines matched the earlier source comparison. PSTV loaded the M08 mid-flight save, recorded 191 stationary frames and exited cleanly. Across M08, M11 and M03 all three launches exited cleanly with 686 matching frames. M03 and M11 recorded 37 late opening intervals out of 238, unchanged from dev514. The short M11 walk slowed to 28.41 FPS. All 23 files and the prior executable were restored each time. These checks cover this build. The campaign still needs unassisted hardware evidence.
+[██████] 6/6 dev515 checks complete. The [ARM player build](DEV515_PETRA_AND_SOUND.md) passed 19 identity checks and all seven installed files matched in Vita3K. All 451 host modules passed. Eleven new saves matched, including six that failed with the previous reader. Six older files still differed. The assisted host finished all 12 missions with 45,341 points restored. None of the 27 unassisted M03–M11 attempts finished. All 8,254 pilot lines matched the earlier source comparison. PSTV loaded the M08 mid-flight save, recorded 191 stationary frames and exited cleanly. Across M08, M11 and M03 four of five launches exited cleanly with 914 matching frames. A profiled M11 walk ended in a fall and a guarded stop. M03 and M11 recorded 37 late opening intervals out of 238, unchanged from dev514. The short M11 walk slowed to 28.41 FPS. All 23 files and the prior executable were restored each time. These checks cover this build. The campaign still needs unassisted hardware evidence.
 
 ## Petra Canyon, airstrip briefings and lighting · December 29, 2026
 

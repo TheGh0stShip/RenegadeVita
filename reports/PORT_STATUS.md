@@ -1,8 +1,12 @@
 # Renegade Vita port status
 
+## Analog movement · December 28, 2026
+
+[Dev491](DEV491_ANALOG_CONTROLS.md) is the current internal player build. On PSTV, gentle left and right input now moves the player in M02. Equal forward and right input produced a 45.25° diagonal, up from 12.36°. After 16 light camera nudges, the next walk changed direction by 1.27°. Handheld and vehicle checks remain open.
+
 ## Campaign audio · December 28, 2026
 
-[Dev490](DEV490_SOUND_LOADING.md) is the current internal player build. It prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
+[Dev490](DEV490_SOUND_LOADING.md) prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
 
 ## Player build on PlayStation TV · December 28, 2026
 

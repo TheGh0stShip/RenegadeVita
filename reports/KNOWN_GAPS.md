@@ -1,5 +1,9 @@
 # Known gaps
 
+## Analog movement · December 28, 2026
+
+[Dev491](DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld.
+
 ## Sound loading · December 28, 2026
 
 [Dev490](DEV490_SOUND_LOADING.md) The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. Check the end of the fifth spoken line and repeat the walk with the same start cue.

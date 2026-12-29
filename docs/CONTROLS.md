@@ -26,6 +26,8 @@ Use this table for the source mappings. Full physical verification is pending.
 
 ## Campaign and menus
 
+In [internal dev491](../reports/DEV491_ANALOG_CONTROLS.md), a light sideways push moves the player as readily as a light forward push. Short right-stick nudges turn the view even when you recenter between them. These changes have been tested on PSTV. They are absent from dev419 and dev433.
+
 - In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
 - Or move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
 - When a menu opens or closes, center the right stick to start moving again. Internal dev448 also accepts a clear reversal or stronger push immediately. Holding the same tilt still leaves the cursor or camera at rest.

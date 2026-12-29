@@ -115,7 +115,14 @@ public:
 	static	int	Get_Keyboard_Button(	int button )	{	return DIKeyboardButtons[ button & 0xFF ]; }
 	static	int	Get_Mouse_Button(	int button )		{	return DIMouseButtons[ button & 0xFF ]; }
 	static	int	Get_Joystick_Button(	int button )	{	return DIJoystickButtons[ button & 0xFF ]; }
-	static	long	Get_Mouse_Axis( MouseAxis axis )		{	return DIMouseAxis[axis]; }
+#if defined(RENEGADE_VITA_PORT)
+	// Stick motion is continuous. Preserve fractions until the original
+	// slider applies sensitivity and divides by elapsed time.
+	typedef float MouseAxisValue;
+#else
+	typedef long MouseAxisValue;
+#endif
+	static	MouseAxisValue	Get_Mouse_Axis( MouseAxis axis )		{	return DIMouseAxis[axis]; }
 
 	/*
 	**
@@ -157,7 +164,7 @@ private:
 	//
 	static	char						DIKeyboardButtons[NUM_KEYBOARD_BUTTONS];
 	static	char						DIMouseButtons[NUM_MOUSE_BUTTONS];
-	static	long						DIMouseAxis[NUM_MOUSE_AXIS];
+	static	MouseAxisValue			DIMouseAxis[NUM_MOUSE_AXIS];
 	static	char						DIJoystickButtons[NUM_MOUSE_BUTTONS];
 	static	float						ButtonLastHitTime[NUM_KEYBOARD_BUTTONS];
 

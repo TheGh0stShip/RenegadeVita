@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Analog movement · December 28, 2026
+
+[████] 4/4 [dev491 checks](DEV491_ANALOG_CONTROLS.md) complete.
+The host reproduced both faults. The fix passed 31 focused tests,
+1,431 pure cases and all package checks. The installed Vita3K
+executable matched. On PSTV, gentle strafing worked both ways and
+the diagonal improved from 12.36° to 45.25°. Sixteen small nudges
+changed the next walk by 1.27°. Both full runs exited cleanly.
+The console is restored. Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld.
+
 ## Gameplay recording · December 28, 2026
 
 [███] 3/3 [playback checks](DEV483_PSTV_VIDEO.md) complete.

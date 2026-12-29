@@ -3,6 +3,7 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld. See the [dev491 comparison](DEV491_ANALOG_CONTROLS.md).
 Check the end of the fifth spoken line and repeat the walk with the same start cue. See the [dev490 measurements](DEV490_SOUND_LOADING.md).
 Repeat the [player build transition](DEV489_PLAYER_BUILD.md) on handheld. Check [movie framing](DEV488_MOVIE_FRAMING.md) in the gallery and with matching subtitle data.
 Check the [wider camera](DEV487_COMBAT_CAMERA.md) at close walls, during zoom and in moving scenes on both devices.

@@ -833,12 +833,16 @@ void	Input::Update_Sliders( void )
 	float	joystick_x = (float)DirectInput::Get_Joystick_Axis_State( DirectInput::JOYSTICK_X_AXIS ) / 1000.0f;
 	float	joystick_y = (float)DirectInput::Get_Joystick_Axis_State( DirectInput::JOYSTICK_Y_AXIS ) / 1000.0f;
 
+#if !defined(RENEGADE_VITA_PORT)
+	// The Vita adapter already applies a radial dead zone to both axes.
+	// This desktop X adjustment would filter strafe a second time.
 	const float DEAD_ZONE = 0.15f;
 	if (WWMath::Fabs(joystick_x) < DEAD_ZONE) {
 		joystick_x = 0.0f;
 	} else {
 		joystick_x = WWMath::Sign(joystick_x) * (WWMath::Fabs(joystick_x) - DEAD_ZONE) * 1.5f / (1.0f - DEAD_ZONE);
 	}
+#endif
 
 	Sliders[ SLIDER_JOYSTICK_LEFT - FIRST_SLIDER ]	= MAX( -joystick_x , 0.0f );
 	Sliders[ SLIDER_JOYSTICK_RIGHT - FIRST_SLIDER ]	= MAX(  joystick_x , 0.0f );

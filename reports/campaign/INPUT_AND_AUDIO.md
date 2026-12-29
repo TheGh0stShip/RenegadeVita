@@ -1,5 +1,9 @@
 # Campaign input and audio
 
+## Gentle stick input
+
+[Dev491](../DEV491_ANALOG_CONTROLS.md) applies the left stick’s radial dead zone once. The original camera sliders receive fractional motion on each frame. The PSTV turned by an estimated 1.27° after 16 short nudges. Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld.
+
 ## First use of a sound
 
 [Dev490](../DEV490_SOUND_LOADING.md) keeps sounds that start immediately

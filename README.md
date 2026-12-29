@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev491 · internal](reports/DEV491_ANALOG_CONTROLS.md) | Gentle strafing and small camera turns worked on PSTV. Equal forward and right input moved the player at 45.25° from forward, up from 12.36°. |
 | [Dev490 · internal](reports/DEV490_SOUND_LOADING.md) | PSTV reached M03 with 99 sound files ready, up from 79 on dev489. The beach walk averaged 30.9 fps, down from 32.8 in the earlier run. |
 | [Dev489 · internal](reports/DEV489_PLAYER_BUILD.md) | From an M02 checkpoint, PSTV reached the score screen, played the full briefing, saved in M03 and accepted movement on the beach. |
 | [Dev488 · diagnostic](reports/DEV488_MOVIE_FRAMING.md) | Square switched movies between full screen and the original 4:3 picture. The menu and game kept their full width. |

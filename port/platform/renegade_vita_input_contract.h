@@ -6,8 +6,8 @@
 
 // Device-to-DirectInput contract for the Vita controller boundary.  Renegade's
 // original joystick consumers divide this logical value by 1000.0f before
-// applying their own dead-zone and slider processing.  Keep that historic
-// contract here; device values must never leak directly into gameplay code.
+// splitting it into sliders. Both axes have already passed through the same
+// radial dead zone here. Keep raw device bytes out of gameplay code.
 namespace RenegadeVitaInput {
 
 // A button used by a Select shortcut belongs to that shortcut until release.
@@ -349,7 +349,9 @@ inline float Apply_Camera_Response(float normalized)
 // and CCamera then integrates the resulting action amount by the same frame
 // time. Supplying a rate multiplied by this bounded elapsed time preserves a
 // stable angular response at 30, 60, and variable frame rates.
-inline int32_t To_Camera_Mouse_Delta(float normalized, float frame_seconds,
+// Keep fractions all the way to the original float sliders. A light tilt
+// can be less than one mouse unit on every frame of a short gesture.
+inline float To_Camera_Mouse_Delta(float normalized, float frame_seconds,
 	float axis_scale = 1.0f, bool invert = false)
 {
 	const float bounded_seconds = Clamp(frame_seconds, 0.0f,
@@ -357,28 +359,7 @@ inline int32_t To_Camera_Mouse_Delta(float normalized, float frame_seconds,
 	float response = Apply_Camera_Response(normalized) *
 		Clamp(axis_scale, 0.0f, 2.0f);
 	if (invert) response = -response;
-	const float delta = response * CAMERA_MOUSE_UNITS_PER_SECOND * bounded_seconds;
-	return static_cast<int32_t>(delta + (delta >= 0.0f ? 0.5f : -0.5f));
-}
-
-// Integer mouse deltas truncate small per-frame camera motion: at 60 Hz a
-// light right-stick tilt yields <0.5 units and rounds to zero every frame,
-// while the same tilt at 30 Hz produces motion. Carry the sub-unit remainder
-// across frames so slow aiming is continuous and frame-rate independent.
-inline int32_t To_Camera_Mouse_Delta(float normalized, float frame_seconds,
-	float axis_scale, bool invert, float &residual)
-{
-	const float bounded_seconds = Clamp(frame_seconds, 0.0f,
-		MAX_INPUT_FRAME_SECONDS);
-	float response = Apply_Camera_Response(normalized) *
-		Clamp(axis_scale, 0.0f, 2.0f);
-	if (invert) response = -response;
-	if (response == 0.0f) { residual = 0.0f; return 0; }
-	const float delta = residual +
-		response * CAMERA_MOUSE_UNITS_PER_SECOND * bounded_seconds;
-	const int32_t whole = static_cast<int32_t>(delta);
-	residual = Clamp(delta - static_cast<float>(whole), -1.0f, 1.0f);
-	return whole;
+	return response * CAMERA_MOUSE_UNITS_PER_SECOND * bounded_seconds;
 }
 
 } // namespace RenegadeVitaInput

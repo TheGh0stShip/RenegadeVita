@@ -1,0 +1,23 @@
+--- a/combat/directinput.h
++++ b/combat/directinput.h
+@@ -118 +118,8 @@
+-	static	long	Get_Mouse_Axis( MouseAxis axis )		{	return DIMouseAxis[axis]; }
++#if defined(RENEGADE_VITA_PORT)
++	// Stick motion is continuous. Preserve fractions until the original
++	// slider applies sensitivity and divides by elapsed time.
++	typedef float MouseAxisValue;
++#else
++	typedef long MouseAxisValue;
++#endif
++	static	MouseAxisValue	Get_Mouse_Axis( MouseAxis axis )		{	return DIMouseAxis[axis]; }
+@@ -160 +167 @@
+-	static	long						DIMouseAxis[NUM_MOUSE_AXIS];
++	static	MouseAxisValue			DIMouseAxis[NUM_MOUSE_AXIS];
+--- a/combat/input.cpp
++++ b/combat/input.cpp
+@@ -835,0 +836,3 @@
++#if !defined(RENEGADE_VITA_PORT)
++	// The Vita adapter already applies a radial dead zone to both axes.
++	// This desktop X adjustment would filter strafe a second time.
+@@ -841,0 +845 @@
++#endif

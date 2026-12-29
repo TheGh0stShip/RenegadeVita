@@ -132,6 +132,63 @@ uint64_t sceKernelGetProcessTimeWide();
 ''',
 }
 
+def slider_probe():
+    """Exercise Combat's slider math, binding choice and vehicle turn inheritance."""
+    combat = ROOT / 'staging/combat'
+    source = (combat / 'input.cpp').read_text(encoding='latin-1')
+    header = (combat / 'input.h').read_text(encoding='latin-1')
+    def section(text, first, end):
+        begin = text.index(first)
+        return text[begin:text.index(end, begin)]
+    sliders = section(header, 'FIRST_SLIDER\t', '\n\t};')
+    update = section(source, 'void\tInput::Update_Sliders', '\n}') + '\n}'
+    lookup = section(source, 'float\tInput::Get_Value', '\n\t} else {')
+    bind = section(source, 'for (int index = 0; index < INPUT_FUNCTION_COUNT;', '_StatsHelpScreen +=')
+    turn = section(source, 'FunctionValue[INPUT_FUNCTION_VEHICLE_TURN_LEFT]', '//\n\t\t// Apply accelerated keys')
+    return r'''
+#include "timemgr.h"
+#include <algorithm>
+#include <cassert>
+using std::max;
+#define MAX(a,b) std::max(a,b)
+#define WWASSERT(x) assert(x)
+namespace WWMath {
+inline bool Is_Valid_Float(float v) { return isfinite(v); }
+inline float Fabs(float v) { return fabsf(v); }
+inline float Sign(float v) { return v < 0 ? -1.0f : 1.0f; }
+}
+enum { INPUT_FUNCTION_MOVE_LEFT, INPUT_FUNCTION_MOVE_RIGHT, INPUT_FUNCTION_TURN_LEFT,
+       INPUT_FUNCTION_TURN_RIGHT, INPUT_FUNCTION_VEHICLE_TURN_LEFT, INPUT_FUNCTION_VEHICLE_TURN_RIGHT,
+       Forward, Backward, LookLeft, LookRight, LookUp, LookDown, INPUT_FUNCTION_COUNT };
+static float MouseScale = .0025f;
+static bool MouseInvert = true;
+static bool UsingDirectInput = true;
+static float FunctionValue[INPUT_FUNCTION_COUNT];
+struct Input {
+    enum { ''' + sliders + r''' };
+    inline static float Sliders[NUM_SLIDERS];
+    static void Update_Sliders();
+    static float Get_Value(int, int, float);
+};
+''' + update + '\n' + lookup + r'''
+    }
+    return 0; // no keyboard buttons in these samples
+}
+static void Actions(bool secondary = false) {
+    using I = Input;
+    int axes[INPUT_FUNCTION_COUNT] = {I::SLIDER_JOYSTICK_LEFT, I::SLIDER_JOYSTICK_RIGHT, 0, 0, 0, 0,
+        I::SLIDER_JOYSTICK_UP, I::SLIDER_JOYSTICK_DOWN, I::SLIDER_MOUSE_LEFT, I::SLIDER_MOUSE_RIGHT,
+        I::SLIDER_MOUSE_UP, I::SLIDER_MOUSE_DOWN};
+    int empty[INPUT_FUNCTION_COUNT] = {};
+    const int *FunctionPrimaryKeys = secondary ? empty : axes;
+    const int *FunctionSecondaryKeys = secondary ? axes : empty;
+    auto Get_Value = Input::Get_Value;
+    Input::Update_Sliders();
+''' + bind + turn + r'''
+}
+'''
+
+
 HARNESS = r'''
 #include "directinput.h"
 #include "dinput.h"
@@ -199,13 +256,47 @@ static void Menu(bool open) { g_menu_loop = open; }
 static void Finger(bool down, int x = 0, int y = 0)
 { g_touch.reportNum = down; g_touch.report[0].id = 1; g_touch.report[0].x = x; g_touch.report[0].y = y; }
 
+// INSERT_SLIDER_PROBE
 int main(int argc, char **argv)
 {
 	if (argc != 2) return 2;
 	const char *test = argv[1];
 	DirectInput::Init();
 	Poll();
-	if (!strcmp(test, "peek_timing")) {
+	if (!strcmp(test, "movement_axes")) {
+		g_game = &g_game;
+		for (const int x : {0, 96, 108, 127, 128, 129, 146, 160, 218, 255}) {
+			for (const int y : {0, 38, 96, 128, 160, 255}) {
+				g_pad.lx = x; g_pad.ly = y; Poll();
+				const auto stick = RenegadeVitaInput::Sample_Device_Stick(x, y);
+				for (bool secondary : {false, true}) {
+					Actions(secondary);
+					const float side = FunctionValue[INPUT_FUNCTION_MOVE_RIGHT] - FunctionValue[INPUT_FUNCTION_MOVE_LEFT];
+					const float down = FunctionValue[Backward] - FunctionValue[Forward];
+					CHECK(fabsf(side - stick.x.normalized) <= 0.000501f);
+					CHECK(fabsf(down - stick.y.normalized) <= 0.000501f);
+					CHECK(FunctionValue[INPUT_FUNCTION_VEHICLE_TURN_LEFT] == FunctionValue[INPUT_FUNCTION_MOVE_LEFT]);
+					CHECK(FunctionValue[INPUT_FUNCTION_VEHICLE_TURN_RIGHT] == FunctionValue[INPUT_FUNCTION_MOVE_RIGHT]);
+				}
+			}
+		}
+	} else if (!strcmp(test, "camera_axes")) {
+		g_game = &g_game;
+		for (float dt : {0.016f, 0.026f, 0.033f, 0.049f, 0.017f, 0.2f, 0.0f}) {
+			g_dt = dt;
+			for (const int x : {152, 128, 104, 150, 106, 255, 0, 128}) {
+				Poll(x, 128); Actions();
+				const float speed = RenegadeVitaInput::Apply_Camera_Response(
+					RenegadeVitaInput::Sample_Device_Stick(x, 128).x.normalized) * 800.0f;
+				const float scale = dt > 0 ? std::min(dt, RenegadeVitaInput::MAX_INPUT_FRAME_SECONDS) / dt : 0.0f;
+				CHECK(fabsf(FunctionValue[LookRight] - FunctionValue[LookLeft] - MouseScale * speed * scale) < 0.00001f);
+				Poll(128, x); Actions(true);
+				CHECK(fabsf(FunctionValue[LookUp] - FunctionValue[LookDown] - 0.85f * MouseScale * speed * scale) < 0.00001f);
+				Poll(); Actions();
+				CHECK(!Aim() && !FunctionValue[LookUp] && !FunctionValue[LookDown]);
+			}
+		}
+	} else if (!strcmp(test, "peek_timing")) {
 		Menu(true); Poll();
 		CHECK(clocks == 0 && rows == 0 && peeks == 6);
 		g_renegade_frame_profile_active = true;
@@ -436,7 +527,8 @@ int main(int argc, char **argv)
 
 CASES = ('moves', 'frame_rate', 'noise', 'clamp', 'confirm', 'touch', 'handover', 'worn_stick',
          'eva_pages', 'peek_timing', 'peek_lost', 'multi_touch', 'touch_gap', 'rear_toggle',
-         'rear_gap', 'rear_focus', 'handover_reverse', 'handover_push', 'handover_ramp')
+         'rear_gap', 'rear_focus', 'handover_reverse', 'handover_push', 'handover_ramp',
+         'movement_axes', 'camera_axes')
 
 
 class VitaMenuPointerTests(unittest.TestCase):
@@ -462,7 +554,7 @@ class VitaMenuPointerTests(unittest.TestCase):
         keys += [line for line in win32.splitlines() if line.startswith('#define VK_')]
         (folder / 'dinput.h').write_text('#pragma once\ntypedef unsigned char BYTE;\n'
             'extern BYTE RenegadeVitaWWUIKeyState[256];\n' + '\n'.join(keys) + '\n')
-        (folder / 'harness.cpp').write_text(HARNESS)
+        (folder / 'harness.cpp').write_text(HARNESS.replace('// INSERT_SLIDER_PROBE', slider_probe()))
         cls.binary = folder / 'pointer'
         subprocess.run(['g++', '-std=gnu++17', '-g', '-fsanitize=address,undefined', '-D__vita__',
             '-DRENEGADE_VITA_PORT=1', '-DRENEGADE_A4_ORIGINAL_FRONTEND=1', '-DRENEGADE_VITA_M00_DEMO=0',

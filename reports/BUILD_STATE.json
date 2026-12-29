@@ -1,4 +1,94 @@
 {
+  "dev491_analog_controls_20261228": {
+    "source_parent": "c5adce3121053a011729089db35b3ee44bdef2de",
+    "report": "reports/DEV491_ANALOG_CONTROLS.md",
+    "status": "Internal player build. Alpha. Public dev419 and prerelease dev433 unchanged.",
+    "host": {
+      "focused": 31,
+      "old_code_failures": [
+        "movement_axes",
+        "camera_axes"
+      ],
+      "standalone_checks": 26,
+      "pure_cases": 1431,
+      "pure_modules": 190,
+      "canonical_cases": 596,
+      "canonical_skipped": 1,
+      "canonical_additional_groups": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "reused_integrated_validation": "dev318"
+    },
+    "arm": {
+      "elf": "098696e4635cff0e38525a5a11301872652d1c9d96ec911fd9b3854c4caf68fa",
+      "vpk": "ca627be43c41803774a4bd702faed1dadc113d5a71f717e7f2eef65a1a5646f2",
+      "self": "936781c9acde5a39bb893f8baf7e825b62d9428db7b5ebbedc941288995e8989",
+      "vpk_entries": 7,
+      "package_checks": 19,
+      "artifact_checksums": 18,
+      "vita3k_self_verified": true,
+      "vita3k_launched": false
+    },
+    "pstv": {
+      "title": "RNEGA3101",
+      "archive": "M02.mix",
+      "campaign_pilot": false,
+      "development_checkpoints": false,
+      "recording": false,
+      "matched_plans": 6,
+      "initial_dev490_run": "Interrupted by input plan length limit. Excluded from comparison.",
+      "distance_order": [
+        "right",
+        "left",
+        "forward",
+        "diagonal",
+        "forward_after_nudges"
+      ],
+      "dev490": {
+        "session": "07c6dc63a7d4443e7c54dc74ec815373d7e9e0c6fe2991c9a37e6ad7b6ef4b1c",
+        "flight": "1de3e8471c480319c3776516f60fb688fa7d8e31a61966f4dcc8f87af350d68e",
+        "receipt": "5ad2c516a6925c1cb3eed17b06c78a9012597458b5d5b037842189bf3c1c986b",
+        "frames": 1340,
+        "horizontal_distances": [
+          0,
+          0,
+          4.3686,
+          6.4718,
+          4.3705
+        ],
+        "diagonal_degrees": 12.356,
+        "forward_change_degrees": 0.005
+      },
+      "dev491": {
+        "session": "517eab2b91fe4670ceece4a59deb476a6d3df29fe25a8d4323e66d9527e6391f",
+        "flight": "c9d6aa1061309446e7a3c91c13462ff256164c9d6913ef0a157022ce1e0133e1",
+        "receipt": "d2e4704cdd4692ff20e9670284bbc7a7e99049dd9b5b571b7dd03a41a90db159",
+        "frames": 1294,
+        "horizontal_distances": [
+          5.1121,
+          5.0069,
+          4.3817,
+          8.9063,
+          4.38
+        ],
+        "diagonal_degrees": 45.2546,
+        "forward_change_degrees": 1.2687
+      },
+      "heading_estimate": "Direction of forward travel before and after sixteen 80 ms right-stick pulses",
+      "clean_exits": 2,
+      "restored": true
+    },
+    "pending": [
+      "physical handheld",
+      "stick drift",
+      "vehicle handling",
+      "M02 to M03 on dev491",
+      "campaign beta"
+    ]
+  },
   "dev490_sound_loading_20261228": {
     "source_parent": "569ced3a05e37d49d90c4bce3ed70b3e59b5fff6",
     "report": "reports/DEV490_SOUND_LOADING.md",

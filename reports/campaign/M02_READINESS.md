@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev491 · Analog controls on PSTV
+
+[Dev491](../DEV491_ANALOG_CONTROLS.md) moved 5.11 units right and 5.01 units left on the dam. Dev490 stayed still during both holds. This checkpoint test ended through EVA and Quit. The full route into M03 needs another run with the revised controls.
+
 ## Dev490 · Campaign audio on PSTV
 
 [Dev490](../DEV490_SOUND_LOADING.md) passed the scientist scene and reached rank 2. Both player builds had 438 files ready and 18 read-ahead failures on entering M02. Dev490 logged a 181.930 ms sound wait by frame 600. The lift and front door still need a playthrough.

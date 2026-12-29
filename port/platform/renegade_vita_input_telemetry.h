@@ -19,8 +19,8 @@ struct RenegadeVitaInputTelemetry
 	int32_t logical_ly;
 	int32_t logical_rx;
 	int32_t logical_ry;
-	int32_t mouse_dx;
-	int32_t mouse_dy;
+	float mouse_dx;
+	float mouse_dy;
 	float frame_seconds;
 	uint32_t buttons;
 	uint64_t sample_count;

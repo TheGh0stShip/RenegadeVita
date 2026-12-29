@@ -49,7 +49,7 @@
 
 char DirectInput::DIKeyboardButtons[NUM_KEYBOARD_BUTTONS] = {};
 char DirectInput::DIMouseButtons[NUM_MOUSE_BUTTONS] = {};
-long DirectInput::DIMouseAxis[NUM_MOUSE_AXIS] = {};
+DirectInput::MouseAxisValue DirectInput::DIMouseAxis[NUM_MOUSE_AXIS] = {};
 char DirectInput::DIJoystickButtons[NUM_MOUSE_BUTTONS] = {};
 float DirectInput::ButtonLastHitTime[NUM_KEYBOARD_BUTTONS] = {};
 Vector3 DirectInput::CursorPos(0, 0, 0);
@@ -62,7 +62,6 @@ namespace {
 
 RenegadeVitaInputTelemetry g_vita_input_telemetry = {};
 long g_vita_joystick_axis[2] = {};
-float g_vita_camera_residual[2] = {};
 RenegadeVitaInput::SelectTap g_select_tap;
 RenegadeVitaInput::SelectChord g_select_chord;
 RenegadeVitaInput::CrouchLatch g_crouch_latch;
@@ -579,7 +578,7 @@ bool g_pad_source_applied = false;
 
 // Same device mapping as the controller path below: left stick to the
 // joystick sliders, right stick to mouse deltas, buttons to original keys.
-void Apply_Pad_Source(char *keys, char *joystick, long *mouse)
+void Apply_Pad_Source(char *keys, char *joystick, DirectInput::MouseAxisValue *mouse)
 {
 	CampaignPilotPad pad;
 	const bool active = g_pad_source && g_pad_source(pad);
@@ -613,11 +612,9 @@ void Apply_Pad_Source(char *keys, char *joystick, long *mouse)
 	const float seconds = TimeManager::Get_Frame_Real_Seconds();
 	const auto &response = RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE;
 	mouse[DirectInput::MOUSE_X_AXIS] = RenegadeVitaInput::To_Camera_Mouse_Delta(
-		right.x.normalized, seconds, response.horizontal_scale, false,
-		g_vita_camera_residual[DirectInput::MOUSE_X_AXIS]);
+		right.x.normalized, seconds, response.horizontal_scale, false);
 	mouse[DirectInput::MOUSE_Y_AXIS] = RenegadeVitaInput::To_Camera_Mouse_Delta(
-		right.y.normalized, seconds, response.vertical_scale, response.invert_y,
-		g_vita_camera_residual[DirectInput::MOUSE_Y_AXIS]);
+		right.y.normalized, seconds, response.vertical_scale, response.invert_y);
 }
 #endif
 
@@ -805,7 +802,6 @@ void DirectInput::Flush(void)
 	memset(DIMouseAxis, 0, sizeof(DIMouseAxis));
 	memset(RenegadeVitaWWUIKeyState, 0, sizeof(RenegadeVitaWWUIKeyState));
 	memset(g_vita_joystick_axis, 0, sizeof(g_vita_joystick_axis));
-	memset(g_vita_camera_residual, 0, sizeof(g_vita_camera_residual));
 	LastKeyPressed = 0;
 }
 
@@ -1255,18 +1251,11 @@ void DirectInput::Read(void)
 	if (gameplay_input_active) {
 		DIMouseAxis[MOUSE_X_AXIS] = RenegadeVitaInput::To_Camera_Mouse_Delta(
 			right.x.normalized, frame_seconds,
-			RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE.horizontal_scale, false,
-			g_vita_camera_residual[MOUSE_X_AXIS]);
+			RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE.horizontal_scale, false);
 		DIMouseAxis[MOUSE_Y_AXIS] = RenegadeVitaInput::To_Camera_Mouse_Delta(
 			right.y.normalized, frame_seconds,
 			RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE.vertical_scale,
-			RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE.invert_y,
-			g_vita_camera_residual[MOUSE_Y_AXIS]);
-	} else {
-		g_vita_camera_residual[MOUSE_X_AXIS] = 0.0f;
-		g_vita_camera_residual[MOUSE_Y_AXIS] = 0.0f;
-		DIMouseAxis[MOUSE_X_AXIS] = 0;
-		DIMouseAxis[MOUSE_Y_AXIS] = 0;
+			RenegadeVitaInput::DEFAULT_CAMERA_RESPONSE.invert_y);
 	}
 	g_vita_input_telemetry.lx = left.x.raw;
 	g_vita_input_telemetry.ly = left.y.raw;
@@ -1280,8 +1269,8 @@ void DirectInput::Read(void)
 	g_vita_input_telemetry.logical_ly = left.y.logical;
 	g_vita_input_telemetry.logical_rx = right.x.logical;
 	g_vita_input_telemetry.logical_ry = right.y.logical;
-	g_vita_input_telemetry.mouse_dx = static_cast<int32_t>(DIMouseAxis[MOUSE_X_AXIS]);
-	g_vita_input_telemetry.mouse_dy = static_cast<int32_t>(DIMouseAxis[MOUSE_Y_AXIS]);
+	g_vita_input_telemetry.mouse_dx = DIMouseAxis[MOUSE_X_AXIS];
+	g_vita_input_telemetry.mouse_dy = DIMouseAxis[MOUSE_Y_AXIS];
 	g_vita_input_telemetry.frame_seconds = frame_seconds;
 	buttons = controller.buttons;
 	g_vita_input_telemetry.buttons = buttons;

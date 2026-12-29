@@ -175,12 +175,12 @@ int main() {
 	                if (!DEFAULT_CAMERA_RESPONSE.invert_y) return 1;
                 const StickSample physical_up = Sample_Device_Stick(128U, 0U);
                 const StickSample physical_down = Sample_Device_Stick(128U, 255U);
-                const int up_dy = To_Camera_Mouse_Delta(
+                const float up_dy = To_Camera_Mouse_Delta(
                     physical_up.y.normalized,
                     1.0f / 60.0f,
                     DEFAULT_CAMERA_RESPONSE.vertical_scale,
                     DEFAULT_CAMERA_RESPONSE.invert_y);
-                const int down_dy = To_Camera_Mouse_Delta(
+                const float down_dy = To_Camera_Mouse_Delta(
                     physical_down.y.normalized,
                     1.0f / 60.0f,
                     DEFAULT_CAMERA_RESPONSE.vertical_scale,

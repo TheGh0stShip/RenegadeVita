@@ -2966,6 +2966,13 @@ test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "1aa55fbb5c
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a52-display-aspect.patch"
 test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "9bdeb0a550bf05f19c92b4cd84510b5ae7b087ad1b1a48e8a42c33cae0f284cf"
+# Preserve both filtered stick axes and sub-unit camera motion on Vita.
+test "$(sha256sum "$rv_stage/combat/directinput.h" | cut -d' ' -f1)" = "d9ed6a7d2d39aa763eb09363fbbe9bbbcfc65ababadc20aa52e2aec2126b511e"
+test "$(sha256sum "$rv_stage/combat/input.cpp" | cut -d' ' -f1)" = "b8378a3aeabe54c07f516e9a52d7fadb7691c2b80015be5d7c6ae882938090ce"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a53-analog-sliders.patch"
+test "$(sha256sum "$rv_stage/combat/directinput.h" | cut -d' ' -f1)" = "6dcc66389c60abdee048751655777957a59af0563bbaee99fd44c5a201d13769"
+test "$(sha256sum "$rv_stage/combat/input.cpp" | cut -d' ' -f1)" = "3f617102e5e5f48ef6b06b7786d063aa5e7806b989559c76b0ee33a28ab607be"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

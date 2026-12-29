@@ -3167,7 +3167,7 @@ void Log_Timing_Statistics(const InteractiveTiming &timing,
 void Log_Input_Telemetry()
 {
 	const RenegadeVitaInputTelemetry &input = Renegade_Vita_Last_Input_Telemetry();
-	A30_Vita_Log("A3.5 input: samples=%llu raw lx/ly/rx/ry=%u/%u/%u/%u normalized=%.3f/%.3f/%.3f/%.3f logical=%ld/%ld/%ld/%ld mouse_delta=%ld/%ld dt=%.4f buttons=%08X physical square/triangle/select/circle/cross/l/r/front/dpad_udlr=%u/%u/%u/%u/%u/%u/%u/%u/%u/%u/%u/%u key action/reload/camera/prev/next/zoom/objectives=%u/%u/%u/%u/%u/%u/%u/%u route_mode/active/index/count/truncated=%u/%u/%u/%u/%u\n",
+	A30_Vita_Log("A3.5 input: samples=%llu raw lx/ly/rx/ry=%u/%u/%u/%u normalized=%.3f/%.3f/%.3f/%.3f logical=%ld/%ld/%ld/%ld mouse_delta=%.5f/%.5f dt=%.4f buttons=%08X physical square/triangle/select/circle/cross/l/r/front/dpad_udlr=%u/%u/%u/%u/%u/%u/%u/%u/%u/%u/%u/%u key action/reload/camera/prev/next/zoom/objectives=%u/%u/%u/%u/%u/%u/%u/%u route_mode/active/index/count/truncated=%u/%u/%u/%u/%u\n",
 		static_cast<unsigned long long>(input.sample_count),
 		static_cast<unsigned>(input.lx), static_cast<unsigned>(input.ly),
 		static_cast<unsigned>(input.rx), static_cast<unsigned>(input.ry),
@@ -3177,7 +3177,7 @@ void Log_Input_Telemetry()
 		static_cast<double>(input.normalized_ry),
 		static_cast<long>(input.logical_lx), static_cast<long>(input.logical_ly),
 		static_cast<long>(input.logical_rx), static_cast<long>(input.logical_ry),
-		static_cast<long>(input.mouse_dx), static_cast<long>(input.mouse_dy),
+		static_cast<double>(input.mouse_dx), static_cast<double>(input.mouse_dy),
 		static_cast<double>(input.frame_seconds), input.buttons,
 		input.square_down, input.triangle_down, input.select_down,
 		input.circle_down, input.cross_down, input.left_shoulder_down,

@@ -60,7 +60,46 @@
       "installed": false,
       "launched": false
     },
-    "pstv_sessions": []
+    "pstv_sessions": [
+      {
+        "map": "M03",
+        "match": "dev515-m03-01",
+        "clean": true,
+        "frames": 304,
+        "opening_late_of_119": 37,
+        "opening_median_p95_p99_worst_ms": [
+          28.656,
+          41.864,
+          45.378,
+          49.019
+        ],
+        "verified_restored": 23,
+        "original_self_restored": true,
+        "idle": true,
+        "log_sha256": "e20431df3344db7bc6b5eeff21436cf4d3e1a197e0ae19ecf07303d00a737187"
+      },
+      {
+        "map": "M11",
+        "match": "dev515-m11-04",
+        "clean": true,
+        "frames": 223,
+        "opening_late_of_119": 12,
+        "opening_median_p95_p99_worst_ms": [
+          30.02,
+          34.425,
+          35.662,
+          38.5
+        ],
+        "moving_intervals": 51,
+        "moving_late": 14,
+        "moving_fps": 31.07,
+        "travel_metres": 10.947,
+        "verified_restored": 23,
+        "original_self_restored": true,
+        "idle": true,
+        "log_sha256": "97b6121c0c45a64e96ae08f0ff8a13fa33dc0117669c78fc21392c72a52cc78d"
+      }
+    ]
   },
   "dev515_petra_inventory_speech_20261229": {
     "build": "A3.5-dev515",

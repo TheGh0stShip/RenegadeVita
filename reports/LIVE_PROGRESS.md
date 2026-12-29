@@ -1,8 +1,16 @@
 # Live engineering progress
 
+## [12-hour report](ENGINEERING_STATUS.md) · December 29, 2026 · 01:13–13:13 CST
+
+15 internal packages and 111 physical launches. Of those launches, 101 exited cleanly and 10 ended under guard. All 112 installs started during the window were restored, including the rollback before launch. Dev516 finished 12 missions on the host with assistance. None of the 27 unassisted later-map attempts won. The M03 dev516 result below arrived after cutoff.
+
+## M08 prison routes · December 29, 2026
+
+[███░░░] 3/6 checks complete. Four prisoners used waypath IDs as object IDs. At three timings, all 12 releases failed to find a valid destination. The local change reads the first authored waypoint from each level path. All 12 reached it and six finished the route. The remaining six died before finishing. All 24 focused tests and nine baseline reloads passed. At 13:14 the full assisted route failed after losing Mobius in M09. Independent M09 starts matched dev516 at all three timings. Verify the transition, reload during approach and ARM integration. The change is outside dev516.
+
 ## Crowded grid cells and movement · December 29, 2026
 
-[█████░] 5/6 checks complete. [Dev516](DEV516_DENSE_GRID.md) matched 674,744 ordered grid results. All nine later mission reloads, 451 host modules, 19 package checks and seven Vita3K files verified. The first PSTV preflight found another application and stopped before installation. Matched hardware comparisons remain open. On [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume), M10 resumed after selecting both objectives with both logging configurations. Only the diagnostic test reached clean Quit.
+[██████] 6/6 checks complete. [Dev516](DEV516_DENSE_GRID.md) matched 674,744 ordered grid results. All nine later mission reloads, 451 host modules, 19 package checks and seven Vita3K files verified. The first PSTV preflight found another application and stopped before installation. The M11 retry exited cleanly. Movement slowed from 32.70 to 31.07 FPS. M03 missed 37 of 119 opening intervals, up from 13. Both sessions restored the previous executable and 23 files. These results complete the comparison and leave the performance target open. On [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume), M10 resumed after selecting both objectives with both logging configurations. Only the diagnostic test reached clean Quit.
 
 ## Campaign sequences and save compatibility · December 29, 2026
 

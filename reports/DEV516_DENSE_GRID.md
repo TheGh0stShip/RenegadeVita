@@ -69,4 +69,21 @@ The original ARM engine linked 1,637 script factories with development checkpoin
 
 ## PlayStation TV
 
-The first preflight detected another foreground application before installation and stopped without changing any files or sending input. The host timing and correctness results above do not establish a console improvement. The [M10 Resume observations](DEV515_PETRA_AND_SOUND.md#m10-resume) used the preceding package.
+Two comparable sets of observations used the original player menus, matching saves and fixed initial player and camera positions. The first M11 preflight found another application in the foreground and stopped before installation. The retry ran after the console returned to idle. The [M10 Resume observations](DEV515_PETRA_AND_SOUND.md#m10-resume) used the preceding package.
+
+| PSTV segment | Dev515 late / intervals | Dev516 late / intervals | Dev516 elapsed median / p95 / p99 / worst, ms | Mean FPS, dev515 → dev516 |
+| --- | ---: | ---: | --- | ---: |
+| M11 first 120 frames | 12 / 119 | 12 / 119 | 30.020 / 34.425 / 35.662 / 38.500 | 33.34 → 32.76 |
+| M11 moving | 11 / 54 | 14 / 51 | 32.055 / 37.343 / 38.437 / 38.500 | 32.70 → 31.07 |
+| M03 first 120 frames | 13 / 119 | 37 / 119 | 28.656 / 41.864 / 45.378 / 49.019 | 39.19 → 34.43 |
+
+Each interval measures elapsed time between adjacent monotonic frame timestamps. Late intervals exceeded 33.333 ms. The M11 comparison used the [longer dev515 walk](DEV515_PETRA_AND_SOUND.md#longer-m11-walks) with profiling off. Both trials used 1,250 ms forward and 180 ms neutral after the stationary opening. Movement covered 11.189 → 10.947 metres including descent. The endpoints differed by about a quarter metre. During movement, median simulation time rose from 10.912 to 11.188 ms and median rendering time rose from 18.899 to 19.759 ms. Draws per interval rose from 196.4 to 199.7. Neither movement sample decoded or uploaded textures.
+
+Both openings missed the interim pacing threshold. These single pairs show no player speed gain from the host optimization. Repeat the comparison on level ground with longer samples before deciding whether to keep it for release. Visual quality, audible output and peak memory remain unverified.
+
+The M11 test ended at 13:12 CST with 223 matching frames. The M03 comparison ended at 13:16 with 304 frames, outside the [12-hour totals](ENGINEERING_STATUS.md). Each completed both intro movies without a dropped frame, selected the intended slot and quit through EVA. The mixer reported no failed writes or silent blocks. Both sessions released all input, restored the original executable, verified all 23 tracked files and returned the console to idle.
+
+| Private log | SHA-256 |
+| --- | --- |
+| M11 | `97b6121c0c45a64e96ae08f0ff8a13fa33dc0117669c78fc21392c72a52cc78d` |
+| M03 | `e20431df3344db7bc6b5eeff21436cf4d3e1a197e0ae19ecf07303d00a737187` |

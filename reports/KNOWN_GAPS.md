@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev516](DEV516_DENSE_GRID.md) still needs console timing and unassisted handheld progression. M10 Resume is confirmed from a controlled save on [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume). Normal entry and full campaign play remain unverified. The M08 prison script treats two authored waypaths as object IDs, sending four prisoners to invalid destinations. The correction is under test separately.
+[Dev516](DEV516_DENSE_GRID.md) recorded slower M11 movement and more M03 opening hitches on PSTV. Repeat longer comparisons and verify unassisted handheld progression. M10 Resume is confirmed from a controlled save on [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume). Normal entry and full campaign play remain unverified. The M08 prison script treats two authored waypaths as object IDs, sending four prisoners to invalid destinations. The correction is under test separately.
 
 [Dev515](DEV515_PETRA_AND_SOUND.md) leaves six older inventory mismatches unresolved. Verify the M08 canyon sequences and prison drop triggers during ordinary play. Recheck M10 Resume, unassisted campaign progression, M03 and M11 performance in motion and compatibility with older saves.
 

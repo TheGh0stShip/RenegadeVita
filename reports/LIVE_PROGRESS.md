@@ -2,7 +2,7 @@
 
 ## Renderer, weather, storage and mixer · December 29, 2026
 
-[█████░] 5/6 evidence gates complete. [Dev503](DEV503_ENGINE.md) passed 74 focused and 1,424 pure tests. All seven installed files matched in Vita3K. The first four physical runs exited cleanly and both consoles were restored. M09 still had the frame-five file wait, M04 spent 77.33 ms on weather in the first frame and M11 averaged below 30 FPS. M06, M10 and repeat measurements remain.
+[██████] 6/6 dev503 engineering checks complete. [Dev503 hardware results](DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS. The public downloads are unchanged. Earlier checks covered the host suite, ARM package and Vita3K file readback. Visual and listening checks and campaign completion remain open.
 
 ## Scene loading and rendering · December 29, 2026
 

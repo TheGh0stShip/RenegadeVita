@@ -2,7 +2,7 @@
 
 ## Dev503 · December 29, 2026
 
-[Host comparisons and decisions](DEV503_ENGINE.md) cover triangle tests, vertex layouts, guarded sample scans and preloading surface pictures. M06 had a worse p99 for the isolated triangle test. A second normal cache was slower and was discarded. The console check must account for the different shader timer scope and measure loading cost as well as frame time.
+[Host comparisons and decisions](DEV503_ENGINE.md) cover triangle tests, vertex layouts, guarded sample scans and preloading surface pictures. M06 had a worse p99 for the isolated triangle test. A second normal cache was slower and was discarded. [Eight console checks](DEV503_HARDWARE.md) show the load cost and continued M09 storage and M11 frame-time issues. No general speedup is established.
 
 ## Campaign frame and transform costs · December 29, 2026
 

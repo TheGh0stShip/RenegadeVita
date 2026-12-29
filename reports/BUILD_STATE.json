@@ -1,4 +1,95 @@
 {
+  "dev503_physical_20261229": {
+    "report": "reports/DEV503_HARDWARE.md",
+    "self_sha256": "fdd6ac96f31c74bf42bc0b8dae2110703931e408399983b0a28e8df9eef65f1e",
+    "engineering_checks": 6,
+    "physical_acceptance": false,
+    "clean_exits": 8,
+    "verified_restores": 8,
+    "complete_frames": 2703,
+    "sessions": {
+      "handheld/dev503-m03-01": {
+        "session_sha256": "0b9f27de42b6073ed510934e2a292f0522374eb777f3e548720a02e71ee45588",
+        "frames": 370,
+        "first_120_mean_p95_ms": [
+          26.136,
+          41.486
+        ],
+        "over_33333_us": 15,
+        "output_written_failed_starved": "3285/0/0"
+      },
+      "pstv/dev503-m04-01": {
+        "session_sha256": "92951fd505a4a5ca22f2ab66c908a9ee78c99d2d5d27ba02c87faa82bb5d09dc",
+        "frames": 272,
+        "first_120_mean_p95_ms": [
+          17.06,
+          17.916
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2287/0/0"
+      },
+      "pstv/dev503-m06-01": {
+        "session_sha256": "defc7acec3a1a7abaefb248ce6ae8141bb450707d4a3fcc1ca3a38f0f2154ee1",
+        "frames": 331,
+        "first_120_mean_p95_ms": [
+          17.497,
+          20.632
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2311/0/0"
+      },
+      "pstv/dev503-m09-01": {
+        "session_sha256": "880a7fb8d4a58643f023a1a7bf877500af853f08f2028e96db865c2543cb2a79",
+        "frames": 260,
+        "first_120_mean_p95_ms": [
+          17.988,
+          21.983
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2542/0/0"
+      },
+      "pstv/dev503-m09-02": {
+        "session_sha256": "2cfbb61f6f95e565ef324343d7c0ac12438c361f42679373c1a408bb148a69de",
+        "frames": 311,
+        "first_120_mean_p95_ms": [
+          17.923,
+          21.428
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2599/0/0"
+      },
+      "pstv/dev503-m10-01": {
+        "session_sha256": "a3ca9b4a5640002730cd135d94ec963d8d87563a42ea4b850febf27733ba3196",
+        "frames": 776,
+        "first_120_mean_p95_ms": [
+          17.241,
+          21.123
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "3025/0/0"
+      },
+      "pstv/dev503-m11-01": {
+        "session_sha256": "ab43160bbb6843022210e99ac1b0c3823a091b482ee98970c43d8706eac2637b",
+        "frames": 151,
+        "first_120_mean_p95_ms": [
+          34.343,
+          39.892
+        ],
+        "over_33333_us": 68,
+        "output_written_failed_starved": "2531/0/0"
+      },
+      "pstv/dev503-m11-02": {
+        "session_sha256": "7ad389096fe22a952949a79b4165419ab6b77cb74a401b9ffdb19ce06778bdb3",
+        "frames": 232,
+        "first_120_mean_p95_ms": [
+          33.572,
+          38.096
+        ],
+        "over_33333_us": 56,
+        "output_written_failed_starved": "2542/0/1"
+      }
+    }
+  },
   "dev503_engine_20261229": {
     "build": "A3.5-dev503",
     "report": "reports/DEV503_ENGINE.md",

@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev503](DEV503_ENGINE.md) still needs a fix for the M09 frame-five stall and sustained work on M11 rendering. Host timings cover isolated CPU paths. Verify both against the original device checkpoints.
+[Dev503](DEV503_HARDWARE.md) repeated the M09 file delay and M11 rendering limit. One audio starvation was present during startup on the second M11 run. No further starvation was counted during play.
 
 [Nine PSTV checkpoints](DEV502_CAMPAIGN_TIMING.md) still leave M04 and M06 weather startup, M09 file waits, M11 mesh costs and brief audio contention unresolved. The M06 host test observed live particles in both triggered fixed-position effects. Zone 6 stayed inactive in the original relocation sequence. Compare the collapse in normal play.
 

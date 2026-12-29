@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev503 console checks](reports/DEV503_HARDWARE.md) recorded eight clean exits on the two consoles. M09 and M11 still need work.
 - [Dev503](reports/DEV503_ENGINE.md) cuts redundant work in shader lookup, collision tests and audio sample selection. The loader prepares surface decals before play. The public builds are unchanged.
 
 - [PSTV campaign timing](reports/DEV502_CAMPAIGN_TIMING.md) now covers M03 through M11 on one native executable. The host M06 collapse check exercises the original zone callbacks and confirms which emitters start.

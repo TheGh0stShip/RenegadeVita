@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev503](DEV503_ENGINE.md) reached a native package. Compare frame time, peak heap, graphics memory and mixer gaps with dev502. Check images created directly by effects outside the surface table.
+[Dev503 console checks](DEV503_HARDWARE.md) are complete. Next, target the M09 first-use read, M04 weather setup and M11 render cost. Keep visual, listening, mission completion and stability checks open.
 
 [Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) adds M04–M09. Next, address weather ray setup on first display, identify the M09 mid-frame read and compare sustained M11 mesh cost while preserving script timing. Confirm actual escort progression separately.
 

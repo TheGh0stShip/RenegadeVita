@@ -6,7 +6,7 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-[Dev503](../reports/DEV503_ENGINE.md) is the latest internal diagnostic alpha. It reduces shader lookup and sample scan work, skips redundant triangle tests and prepares 27 surface decal textures during loading. Initial console runs still show slow M11 frames and an M09 storage stall. Public downloads are unchanged.
+[Dev503 hardware results](../reports/DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS. The public downloads are unchanged.
 
 [Dev502 on PSTV](../reports/DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
 

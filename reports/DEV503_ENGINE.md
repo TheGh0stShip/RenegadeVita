@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+[Eight console sessions](DEV503_HARDWARE.md) now cover both devices, including repeated M09 and M11 timings.
+
 The [previous console tests](DEV502_CAMPAIGN_TIMING.md) showed recurring rendering cost on M11, weather work on M04 and M06, file waits during the opening scenes and occasional silent audio buffers. This build changes four paths in the native port. Public downloads stay at dev419 and dev433.
 
 ## What runs on the console

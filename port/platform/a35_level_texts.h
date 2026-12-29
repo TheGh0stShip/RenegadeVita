@@ -1,7 +1,7 @@
 #pragma once
 // The control files of a mission's own scripted scenes: at most 54 files and
 // 176 KB. Each was read in the frame that starts its scene. The loading screen
-// reads them all, and play gets a copy from memory. Game thread only.
+// reads them all, and play opens independent read-only cursors. Game thread only.
 #include "a35_opening_streams.h"
 #include "ffactory.h"
 #include "ffactorylist.h"

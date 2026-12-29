@@ -1,0 +1,27 @@
+--- a/wwmath/gridcull.h
++++ b/wwmath/gridcull.h
+@@ -527,9 +527,24 @@
+ 	grid_max.Y += MaxObjExtent;
+ 	grid_max.Z += MaxObjExtent;
+ 
++#if defined(RENEGADE_VITA_PORT)
++	// This query clamps both ends to the grid. Truncation and floor agree
++	// above zero, and even a negative fraction ends up at cell zero. Keep
++	// map_point_to_cell unchanged: object placement needs negative indices.
++	const auto cell = [](float scaled) {
++		if (!(scaled > 0.0f)) return 0; // also unordered
++		if (scaled >= 2147483648.0f) return INT32_MAX;
++		return static_cast<int>(scaled);
++	};
++	for (int axis = 0; axis < 3; ++axis) {
++		set_vol->Min[axis] = cell((grid_min[axis] - Origin[axis]) * OOCellDim[axis]);
++		set_vol->Max[axis] = cell((grid_max[axis] - Origin[axis]) * OOCellDim[axis]);
++	}
++#else
+ 	// now compute the grid coordinates of the corners of the box
+ 	GridCullSystemClass::map_point_to_cell(grid_min,set_vol->Min[0],set_vol->Min[1],set_vol->Min[2]);
+ 	GridCullSystemClass::map_point_to_cell(grid_max,set_vol->Max[0],set_vol->Max[1],set_vol->Max[2]);
++#endif
+ 
+ 	// now clamp the volume to the actual grid
+ 	clamp_indices_to_grid(&(set_vol->Min[0]),&(set_vol->Min[1]),&(set_vol->Min[2]));

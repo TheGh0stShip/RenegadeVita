@@ -23,7 +23,7 @@ as a second reference. Regenerate with
   the texture hash the Vita loader walks in `Warm_Original_Campaign_Referenced_Textures`
   (48 MiB extra-prepare budget, 24 MiB vitaGL free floor). It excludes HUD/UI, characters spawned
   from definitions only in `always.dbs`, effects spawned by scripts, and cinematic-only assets.
-- Heap proxy (main 192 MiB newlib heap): `.lsd + .ldd` bytes + W3D closure file bytes +
+- Heap proxy (main 200 MiB newlib heap): `.lsd + .ldd` bytes + W3D closure file bytes +
   retained CPU texture copies + decoded PCM of mission-local WAVs. W3D/LSD in-memory expansion
   factors are unknown and treated as 1.0x; this is a relative ranking input, not an absolute
   total. It omits the engine/physics baseline, vitaGL meshes, and streamed dialogue.
@@ -33,7 +33,7 @@ as a second reference. Regenerate with
   by name from level data (`.ldd/.lsd/.txt/.dep` strings); this is a lower bound because
   most sound/conversation definitions live in `always.dbs`.
 
-Vita budgets for context: newlib heap 192 MiB (`a30_main.cpp`), vitaGL extended init with 4 MiB
+Vita budgets for context: newlib heap 200 MiB (`a30_main.cpp`), vitaGL extended init with 4 MiB
 legacy pool and a 16 MiB RAM threshold (`ww3d_vita_renderer.cpp`), texture prepare 48 MiB,
 static mesh cache 24 MiB.
 
@@ -67,7 +67,7 @@ static mesh cache 24 MiB.
 - Medium-band missions are driven by `.lsd/.ldd` bytes and W3D closure size (largest: M02 and M01),
   not textures; their closure textures are DXT-native and only 14.44-20.48 MiB.
 - Context pool sizes: a Vita3K dev148 log (128 MiB heap, not physical) reported vitaGL RAM 112 MiB,
-  VRAM 110 MiB, phycont 26 MiB. Physical pool sizes with the current 192 MiB heap have not been
+  VRAM 110 MiB, phycont 26 MiB. Physical pool sizes with the current 200 MiB heap have not been
   measured here; the closure GPU numbers above should be compared to a physical
   `texture_bytes_resident` for M13 before treating any absolute threshold as safe.
 

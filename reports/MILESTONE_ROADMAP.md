@@ -4,6 +4,8 @@
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
 
+[Dev500](DEV500_ENGINE_AND_CAMPAIGN.md) groups the engine, memory, weather, map and campaign improvements. Investigate the M06, M07 and M11 escort outcomes across starting states, check M10 memory use and keep the retail-content audit open. Physical checks below remain deferred while device work is paused.
+
 [Dev494](DEV494_DAM_WALK.md) averaged 26.57 FPS on the PSTV dam walk, up from 25.52 on dev491. All three runs from the later checkpoint reached M03. Two ended at the death screen and one exited through the menu. The public builds are unchanged. Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld.
 Repeat the fixed view and walk on handheld. See the [dev493 comparison](DEV493_WEATHER_PARTICLES.md).
 Check stick drift and driving on both devices. See the [dev491 comparison](DEV491_ANALOG_CONTROLS.md).

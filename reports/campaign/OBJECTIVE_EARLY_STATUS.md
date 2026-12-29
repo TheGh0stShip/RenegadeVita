@@ -82,8 +82,8 @@ After this patch the objective is added already accomplished or failed instead o
 | M04 | 400 torpedoes | `550` (`Mission04.cpp:667`) before announce `450` | `scripts-a38-m04-torpedo-objective-race` (soft-lock). The engine replay plus absorption gives one announcement |
 | M06 | 609 alarm (secondary) | `609,1` (`:1474`) before CON060 adds it (`:5696-5701`). The stale HUD pog goes away because the objective is no longer pending | None |
 | M06 | 603 rescue scientists, 601 war room | `603,1` (`:471`) before the hack adds 603. Hack before CON059 adds 601 | None |
-| M07 | 704-708 (secondary briefings), 703, 710 | Accomplished before the briefing zone or the `703,3` add (`Mission07.cpp:6031`) | None |
-| M05 | 513 | `:1438` sets the status, but the add at `:1311` is commented out | Entry stays unused until level unload (harmless) |
+| M07 | 704-708 (secondary briefings), 703, 710 | Accomplished before the briefing zone or the `703,3` add (`Mission07.cpp:6188`) | None |
+| M05 | 513 | `:1440` sets the status, but the add at `:1313` is commented out | Entry stays unused until level unload (harmless) |
 
 Not covered:
 

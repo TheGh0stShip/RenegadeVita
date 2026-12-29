@@ -121,6 +121,96 @@ class SharedFilesTests(unittest.TestCase):
                         "-o", str(Path(folder) / "test")], check=True)
         return subprocess.run([str(Path(folder) / "test"), *arguments], check=True, capture_output=True, text=True)
 
+    def test_session_block_ownership(self):
+        renderer = (ROOT / "port/renderer/vita/ww3d_vita_renderer.cpp").read_text()
+        runtime = RUNTIME.read_text()
+
+        def method(source, signature):
+            first = source.index(signature)
+            return source[first:source.index("\n}", first) + 2]
+
+        probe = r"""
+#include <cassert>
+#include <cstdlib>
+#include <cstdint>
+#include <cstring>
+#include <pthread.h>
+static bool fail_reader;
+static int start_reader(pthread_t *thread, const pthread_attr_t *attr,
+                        void *(*entry)(void *), void *arg) {
+    return fail_reader ? 11 : pthread_create(thread, attr, entry, arg);
+}
+#define pthread_create start_reader
+#include "a35_shared_files.h"
+#undef pthread_create
+static RenegadePathRoots kVitaRoots;
+static const char *kAlwaysArchive = "Data\\Always.dat";
+static const char *kAlways2Archive = "Data\\Always2.dat";
+static const size_t MiB = 1024U * 1024U;
+static size_t available = 72 * MiB;
+static bool known = true, reject;
+static void *block;
+static unsigned allocated, released, logged;
+static void A30_Vita_Log(const char *, const char *, unsigned bytes) { logged = bytes; }
+
+namespace RenegadeVitaRenderer {
+static bool Known_VitaGL_Pools() { return known; }
+enum { VGL_MEM_RAM = 1 };
+static size_t vglMemFree(int) { return available; }
+static void *vglAlloc(uint32_t size, int pool) {
+    assert(pool == VGL_MEM_RAM && size == 32 * MiB && !block);
+    if (reject) return nullptr;
+    ++allocated;
+    return block = malloc(size);
+}
+static void vglFree(void *memory) {
+    assert(memory && block == memory);
+    ++released;
+    free(memory);
+    block = nullptr;
+}
+#define __vita__ 1
+""" + method(renderer, "void *Allocate_Session_Memory(") + "\n" + method(
+            renderer, "void Free_Unused_Session_Memory(") + r"""
+#undef __vita__
+}
+""" + method(runtime, "static void Start_Shared_Files()") + r"""
+int main(int, char **argv) {
+    kVitaRoots = { argv[1], argv[1], argv[1], argv[1] };
+    using RenegadeVitaRenderer::Allocate_Session_Memory;
+    assert(!Allocate_Session_Memory(SIZE_MAX, 1));
+    assert(!Allocate_Session_Memory(1, SIZE_MAX));
+    known = false;
+    assert(!Allocate_Session_Memory(1, 1));
+    known = true;
+    fail_reader = !strcmp(argv[2], "thread");
+    reject = !strcmp(argv[2], "allocation");
+    if (!strcmp(argv[2], "missing")) kAlwaysArchive = "Data\\Gone.dat";
+    if (!strcmp(argv[2], "budget")) --available;
+    const bool success = !strcmp(argv[2], "success");
+    Start_Shared_Files();
+    Start_Shared_Files();
+    assert(A35SharedFiles::Get().Tried() && A35SharedFiles::Get().Started() == success);
+    assert(allocated == (available == 72 * MiB && !reject ? 1u : 0u));
+    assert(released == allocated - (success ? 1u : 0u));
+    assert((block != nullptr) == success && (served_from != nullptr) == success);
+    assert(logged == (success ? 32 * MiB : 0));
+    if (success) {
+        A35SharedFiles::Get().Finish(5000U, [] {});
+        assert(A35SharedFiles::Get().Ready());
+    }
+}
+"""
+        with tempfile.TemporaryDirectory(prefix="shared-block-") as folder:
+            for name, text in STUBS.items():
+                (Path(folder) / name).write_text(text)
+            game = Path(folder) / "game"
+            fixture(game)
+            self.compile_and_run(folder, probe, str(game), "thread",
+                                 sources=[ROOT / "port/filesystem/renegade_paths.cpp"])
+            for case in ("allocation", "missing", "budget", "success"):
+                subprocess.run([str(Path(folder) / "test"), str(game), case], check=True, timeout=10)
+
     def test_session_and_list(self):
         with tempfile.TemporaryDirectory(prefix="shared-files-") as folder:
             for name, text in STUBS.items():

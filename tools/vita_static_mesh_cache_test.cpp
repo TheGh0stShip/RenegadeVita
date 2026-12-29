@@ -271,19 +271,87 @@ static void Test_Table_Lifetime_Budget_And_Invalidation()
 	assert(table.Live() == 0U && table.Bytes() == 0U && released.size() == 2U);
 }
 
+static bool refuse_storage = false;
+static size_t requested_bytes = 0U;
+static void *Test_Allocate(size_t bytes)
+{
+	requested_bytes = bytes;
+	return refuse_storage ? NULL : std::malloc(bytes);
+}
+
+static void Test_Page_Lifetime_And_Failure()
+{
+	StaticMeshCacheTable table(Test_Allocate);
+	table.Set_Release_Callback(Release);
+	released.clear();
+	const uint32_t page = StaticMeshCacheTable::PageSize;
+	const size_t bytes = page * sizeof(StaticMeshEntry);
+	assert(table.Record_Bytes() == 0U && sizeof(table) < 40000U);
+	const void *model = reinterpret_cast<void *>(0x4000U);
+	StaticMeshCacheStatistics stats = {};
+	refuse_storage = true;
+	assert(!Static_Mesh_Insert(table, stats, model, NULL, NULL, 0U, 1U, 1U));
+	assert(requested_bytes == bytes && stats.allocation_failures == 1U);
+	requested_bytes = 0U;
+	assert(!Static_Mesh_Insert(table, stats, model, NULL, NULL, 0U, 1U, 1U));
+	assert(requested_bytes == 0U && stats.allocation_failures == 1U);
+	assert(!table.Live() && !table.Record_Bytes() && !table.Find(model, NULL));
+	refuse_storage = false;
+	StaticMeshEntry *retry = Static_Mesh_Insert(table, stats, model, NULL, NULL, 0U, 2U, 1U);
+	assert(retry && requested_bytes == bytes && !stats.record_alloc_blocked);
+	table.Remove(*retry);
+	StaticMeshEntry *first = Ready(table, 0x4000U, 0U, 1U, 150U);
+	const uint32_t family = first->family;
+	for (uint32_t i = 1; i < page; ++i)
+		assert(table.Insert(model, reinterpret_cast<void *>(i)));
+	assert(table.Record_Bytes() == bytes);
+	refuse_storage = true;
+	// A failed page allocation is not a full table. Do not evict stale records.
+	assert(!Static_Mesh_Insert(table, stats, model, reinterpret_cast<void *>(page),
+		NULL, 0U, 5000U, 1U));
+	assert(stats.evictions == 0U && stats.allocation_failures == 2U);
+	assert(table.Live() == page && table.Bytes() == 150U && released.empty());
+	assert(table.Find(model, NULL) == first && first->family == family);
+	StaticMeshEntry *second = table.Find(model, reinterpret_cast<void *>(1U));
+	assert(second);
+	table.Remove(*second);
+	table.Remove(*second);
+	assert(table.Insert(model, reinterpret_cast<void *>(page)) == second);
+	assert(table.Find(model, reinterpret_cast<void *>(2U)));
+	assert(table.Live() == page && table.Record_Bytes() == bytes);
+	refuse_storage = false;
+	assert(table.Insert(model, reinterpret_cast<void *>(page + 1U)));
+	assert(table.Record_Bytes() == 2U * bytes && table.Find(model, NULL) == first);
+	table.Clear();
+	table.Clear();
+	assert(released.size() == 1U && !table.Record_Bytes() && !table.Bytes());
+	assert(table.Insert(model, NULL)->family != family);
+	assert(table.Record_Bytes() == bytes);
+	table.Clear();
+}
+
 static void Test_Table_Fills_And_Compacts()
 {
-	static StaticMeshCacheTable table;
+	static StaticMeshCacheTable table(Test_Allocate);
 	table.Set_Release_Callback(Release);
 	const uint32_t limit = (StaticMeshCacheTable::Capacity * 3U) / 4U;
 	for (uint32_t i = 0U; i < limit; ++i) {
 		assert(table.Insert(reinterpret_cast<void *>(0x10000U + i * 16U), NULL) != NULL);
 	}
 	assert(table.Insert(reinterpret_cast<void *>(0x9U), NULL) == NULL);
+	const void *survivor = reinterpret_cast<void *>(0x10010U);
+	StaticMeshEntry *stable = table.Find(survivor, NULL);
+	assert(stable);
+	stable->built_frame = 123U;
 	for (uint32_t i = 0U; i < limit; i += 2U) {
 		assert(table.Forget_Model(reinterpret_cast<void *>(0x10000U + i * 16U)) == 1U);
 	}
 	// Tombstone-heavy tables compact instead of refusing new entries.
+	refuse_storage = true;
+	assert(!table.Insert(reinterpret_cast<void *>(0x900000U), NULL));
+	assert(requested_bytes == sizeof(uint16_t) * (limit / 2U));
+	assert(table.Live() == limit / 2U && table.Find(survivor, NULL) == stable);
+	refuse_storage = false;
 	for (uint32_t i = 0U; i < limit / 2U; ++i) {
 		assert(table.Insert(reinterpret_cast<void *>(0x900000U + i * 16U), NULL) != NULL);
 	}
@@ -293,6 +361,10 @@ static void Test_Table_Fills_And_Compacts()
 	for (uint32_t i = 0U; i < limit / 2U; ++i) {
 		assert(table.Find(reinterpret_cast<void *>(0x900000U + i * 16U), NULL) != NULL);
 	}
+	assert(table.Find(survivor, NULL) == stable && stable->built_frame == 123U);
+	table.Remove(*stable);
+	assert(!table.Find(survivor, NULL) && table.Live() == limit - 1U);
+	assert(table.Record_Bytes() == limit * sizeof(StaticMeshEntry));
 	table.Clear();
 }
 
@@ -825,6 +897,7 @@ int main()
 	Test_Material_Snapshot_And_Colors();
 	Test_Lighting_Signature();
 	Test_Table_Lifetime_Budget_And_Invalidation();
+	Test_Page_Lifetime_And_Failure();
 	Test_Table_Fills_And_Compacts();
 	Test_Unlit_Instances_Share_One_Entry();
 	Test_Lit_Instances_Keep_Their_Own_Entries();

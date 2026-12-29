@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev500 · internal](reports/DEV500_ENGINE_AND_CAMPAIGN.md) | Reworked mesh, settings and audio memory. Improved weather and spatial queries. Fixed EVA map scrolling and shared radar markers. The full campaign still needs testing. |
 | [Dev498 · internal](reports/DEV498_CAMPAIGN_ESCORT.md) | Fixed the M04 prisoner rally and M03/M05 objective guidance. An assisted host run finished M03–M11 at 33 ms per step. The 16 ms run ended in M06. |
 | [Dev497 · internal](reports/DEV497_CAMPAIGN_OBJECTIVES.md) | Fixed objectives in M06, M10 and M11. Separate assisted host checks covered M03 travel, seven mission transitions and the finale at 16 ms. At 33 ms the player died before the first contact in M05. |
 | [Dev496 · internal](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev496-mapped-textures) | The renderer batches reflections and transformed textures. Host comparisons matched the original coordinates. In-game timing remains open. |

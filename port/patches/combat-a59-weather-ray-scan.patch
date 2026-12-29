@@ -1,0 +1,63 @@
+--- a/combat/WeatherMgr.h
++++ b/combat/WeatherMgr.h
+@@ -158,2 +158,3 @@
+ 
++				// Keep the link, scan flags and start together in the pool.
+ 				RayStruct		*Next;				  	// Next ray in list.
+@@ -161,6 +162,6 @@
+ 				bool				 RayCast;				// Does this ray need to be relocated in the emitter (and therefore needs to be raycast).
++				bool				 ValidSurfaceNormal;	// Does the ray intersect a phyical object?
++				Vector2			 StartPosition;		// Start position of ray inside emitter.
+ 				Vector3			 ParticleVelocity;	// Velocity of all particles spawned by this ray.
+-				Vector2			 StartPosition;		// Start position of ray inside emitter.
+ 				Vector3			 EndPosition;			// Point of collision of ray with environment.
+-				bool				 ValidSurfaceNormal;	// Does the ray intersect a phyical object?
+ 				Vector3			 SurfaceNormal;		// Normal of surface ray intersects (if any).
+@@ -237,2 +238,4 @@
+ 		bool										 CameraPositionValid;
++		bool RayStartsClean = false;
++		float CheckedEmitterSize = 0.0f;
+ 
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -63,2 +63,3 @@
+ #include <type_traits>
++#include <cstddef>
+ 
+@@ -70,2 +71,6 @@
+ // Static data.
++#if defined(__arm__) && defined(RENEGADE_VITA_PORT)
++static_assert(sizeof(WeatherSystemClass::RayStruct) == 52, "Weather ray pool stride");
++static_assert(offsetof(WeatherSystemClass::RayStruct, StartPosition) == 8, "Weather ray scan prefix");
++#endif
+ DEFINE_AUTO_POOL(WeatherSystemClass::RayStruct, WeatherSystemClass::GROWTH_STEP);
+@@ -415,2 +420,3 @@
+ 	if (signedcount < 0) {
++		RayStartsClean = false;
+ 
+@@ -594,3 +600,10 @@
+ 	WWPROFILE("Weather Rays");
+-	rayptr = RayHead;
++	// A clean scan left every start inside the emitter and every RayCast
++	// flag clear. Without wind at the same position the projection adds
++	// negative zero. The rotating refresh below still runs every frame.
++	const bool stationary = wind == NULL && EmitterPosition == oldemitterposition &&
++		EmitterPosition.Z != 0.0f && raystartoffset.X == 0.0f && raystartoffset.Y == 0.0f;
++	rayptr = (RayStartsClean && stationary && EmitterSize == CheckedEmitterSize) ? NULL : RayHead;
++	RayStartsClean = EmitterPosition.Is_Valid();
++	CheckedEmitterSize = EmitterSize;
+ 	while (rayptr != NULL) {
+@@ -646,2 +659,3 @@
+ 
++		RayStartsClean = false;
+ 		raystartposition.Set (rayptr->StartPosition.X, rayptr->StartPosition.Y, EmitterPosition.Z);
+@@ -716,3 +730,9 @@
+ 				RayUpdatePtr->StartPosition = emitterbounds.Min + range;
++				// Rounding at the upper edge may put even a new start outside.
++				const Vector2 &start = RayUpdatePtr->StartPosition;
++				if (RayStartsClean && !(start.X >= emitterbounds.Min.X && start.X <= emitterbounds.Max.X &&
++						start.Y >= emitterbounds.Min.Y && start.Y <= emitterbounds.Max.Y)) {
++					RayStartsClean = false;
++				}
+ 
+ 				// Raycast to find the ray's collision point with the environment.

@@ -217,6 +217,8 @@ DECLARE_SCRIPT(M07_Objective_Controller, "") // 100657
 
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
+		// Conversation remark numbers 1-4 are not objective commands.
+		if (type >= CUSTOM_EVENT_SYSTEM_FIRST) return;
 		switch (param)
 		{
 			case 1: 

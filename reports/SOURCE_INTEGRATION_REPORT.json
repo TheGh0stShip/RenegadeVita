@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev498",
+  "milestone": "A3.5-dev500",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 863,
-  "mechanically_patched_upstream_files": 1085,
+  "patch_count": 869,
+  "mechanically_patched_upstream_files": 1092,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1505,6 +1505,9 @@
     "patch-target/combat-a54-weather-particles.patch/combat/WeatherMgr.h",
     "patch-target/combat-a56-m06-courtyard-completion.patch/combat/mendozabossgameobj.cpp",
     "patch-target/combat-a57-path-action-busy.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-a58-shared-objective-radar.patch/combat/objectives.cpp",
+    "patch-target/combat-a59-weather-ray-scan.patch/combat/WeatherMgr.cpp",
+    "patch-target/combat-a59-weather-ray-scan.patch/combat/WeatherMgr.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1763,6 +1766,8 @@
     "patch-target/scripts-a57-m03-keycard-guidance.patch/scripts/Mission03.cpp",
     "patch-target/scripts-a57-m04-prisoner-path-refresh.patch/scripts/Mission04.cpp",
     "patch-target/scripts-a57-m05-objective-routing.patch/scripts/Mission05.cpp",
+    "patch-target/scripts-a58-m05-objective-events.patch/scripts/Mission05.cpp",
+    "patch-target/scripts-a58-m07-objective-events.patch/scripts/Mission07.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -1850,6 +1855,7 @@
     "patch-target/wwmath-a45-grid-used-cells.patch/wwmath/gridcull.cpp",
     "patch-target/wwmath-a45-grid-used-cells.patch/wwmath/gridcull.h",
     "patch-target/wwmath-a45-grid-used-cells.patch/wwphys/physgridcull.cpp",
+    "patch-target/wwmath-a59-grid-volume.patch/wwmath/gridcull.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -1891,7 +1897,8 @@
     "patch-target/wwui-a35-chat-utf16-boundary.patch/commando/dlgmpingamechat.cpp",
     "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp",
     "patch-target/wwui-a35-dropdown-cell-height.patch/wwui/dropdownctrl.cpp",
-    "patch-target/wwui-a45-pointer-after-first-move.patch/wwui/mousemgr.cpp"
+    "patch-target/wwui-a45-pointer-after-first-move.patch/wwui/mousemgr.cpp",
+    "patch-target/wwui-a58-map-viewport.patch/wwui/mapctrl.cpp"
   ],
   "patches": [
     {
@@ -10009,6 +10016,15 @@
       ]
     },
     {
+      "path": "port/patches/wwmath-a59-grid-volume.patch",
+      "stage_directory": "",
+      "sha256": "add020d0bd48c8de675cc67050b2d4df67d4c4f43b02a9bbc6c479bd71ad8011",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/gridcull.h"
+      ]
+    },
+    {
       "path": "port/patches/combat-a47-weather-rays-nearest-first.patch",
       "stage_directory": "",
       "sha256": "1e4a98701595340e976a1bf8ead6061b28cbc7f3f18967845530e0b726dc6e6a",
@@ -10518,6 +10534,16 @@
       ]
     },
     {
+      "path": "port/patches/combat-a59-weather-ray-scan.patch",
+      "stage_directory": "",
+      "sha256": "f2abe44e7ff644fe480fb970fbe6f67199caaa57f49e57fd869d2c2eae00d810",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/WeatherMgr.h",
+        "combat/WeatherMgr.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a55-mesh-frustum.patch",
       "stage_directory": "",
       "sha256": "e10f77042e3a3f521e9d64b2d845f7b21100a6bfdc3a559c466a92e34470de8c",
@@ -10596,6 +10622,42 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission04.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a58-shared-objective-radar.patch",
+      "stage_directory": "",
+      "sha256": "c6cb3c0b4e44fb43bd6ba7727e1b1af3134df4df1c18c47bf1fa019c40806f43",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/objectives.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a58-m05-objective-events.patch",
+      "stage_directory": "",
+      "sha256": "29e7a2b61d661b32c86cfa66a94530b804f50ddd0082107d2b2e7c947e7d8bb2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a58-m07-objective-events.patch",
+      "stage_directory": "",
+      "sha256": "2d9c61727ea74ef6c58550db5c4be5b34b71d10f92e1753c4c8cb37cb656cd47",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-a58-map-viewport.patch",
+      "stage_directory": "",
+      "sha256": "be182a8de5d02733ab571ddf7f213ebcd49a6585b188dda29b636135bc757503",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwui/mapctrl.cpp"
       ]
     }
   ],

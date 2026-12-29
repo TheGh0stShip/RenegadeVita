@@ -1,0 +1,11 @@
+Do not let engine conversation notifications write status for nonexistent objectives.
+
+--- a/scripts/Mission05.cpp
++++ b/scripts/Mission05.cpp
+@@ -307,4 +307,6 @@
+ 		}
+ 
++		// Conversation remark numbers 1-4 are not objective commands.
++		if (type >= CUSTOM_EVENT_SYSTEM_FIRST) return;
+ 		switch (param)
+ 		{

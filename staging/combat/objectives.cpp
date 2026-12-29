@@ -258,29 +258,41 @@ int	Objective::Radar_Blip_Color_Type( void )
 	return Type - ObjectiveManager::TYPE_PRIMARY + RadarManager::BLIP_COLOR_TYPE_PRIMARY_OBJECTIVE;
 }
 
-void	Objective::Set_Object( PhysicalGameObj * object )
+// Several objectives can share one physical radar target (M07 709 and 710).
+// Reconcile changes here, never per frame. A pending primary takes precedence.
+static void Refresh_Objective_Blip( PhysicalGameObj * obj )
 {
-	PhysicalGameObj * obj = (PhysicalGameObj*)Object.Get_Ptr();
-	if ( obj != NULL ) {
+	if ( obj == NULL ) return;
+	Objective * owner = NULL;
+	for ( int i = 0; i < ObjectiveManager::Get_Objective_Count(); ++i ) {
+		Objective * candidate = ObjectiveManager::Get_Objective(i);
+		if ( candidate->Status == ObjectiveManager::STATUS_IS_PENDING &&
+			candidate->Object.Get_Ptr() == obj && (owner == NULL || candidate->Type < owner->Type) ) {
+			owner = candidate;
+			if ( owner->Type == ObjectiveManager::TYPE_PRIMARY ) break;
+		}
+	}
+	if ( owner != NULL ) {
+		obj->Set_Radar_Blip_Shape_Type( RadarManager::BLIP_SHAPE_TYPE_OBJECTIVE );
+		obj->Set_Radar_Blip_Color_Type( owner->Radar_Blip_Color_Type() );
+	} else {
 		obj->Reset_Radar_Blip_Shape_Type();
 		obj->Reset_Radar_Blip_Color_Type();
 	}
+}
+
+void	Objective::Set_Object( PhysicalGameObj * object )
+{
+	PhysicalGameObj * old = (PhysicalGameObj*)Object.Get_Ptr();
 	Object = object;
+	if ( old != object ) Refresh_Objective_Blip( old );
+	if ( object != NULL ) DrawBlip = false;
 	Update_Object_Blip();
 }
 
 void	Objective::Update_Object_Blip( void )
 {
-	PhysicalGameObj * obj = (PhysicalGameObj*)Object.Get_Ptr();
-	if ( obj != NULL ) {
-		if ( Status == ObjectiveManager::STATUS_IS_PENDING ) {
-			obj->Set_Radar_Blip_Shape_Type( RadarManager::BLIP_SHAPE_TYPE_OBJECTIVE );
-			obj->Set_Radar_Blip_Color_Type( Radar_Blip_Color_Type() );
-		} else {
-			obj->Reset_Radar_Blip_Shape_Type();
-			obj->Reset_Radar_Blip_Color_Type();
-		}
-	}
+	Refresh_Objective_Blip( (PhysicalGameObj*)Object.Get_Ptr() );
 }
 
 Vector3	Objective::Get_Position( void )

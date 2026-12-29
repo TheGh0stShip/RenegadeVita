@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## Engine and campaign · December 28, 2026
+
+[Dev500](DEV500_ENGINE_AND_CAMPAIGN.md) pages mesh and settings data on demand, shares audio buffers, speeds up grid and weather queries, and fixes EVA map bounds and shared M07 radar markers. The 33 ms assisted host route from M03 cleared eight missions before Sydney died in M11. A run from M07 cleared the finale. This is an internal alpha. Physical performance and unassisted progression remain open.
+
 ## Campaign escorts · December 28, 2026
 
 [Dev498](DEV498_CAMPAIGN_ESCORT.md) fixes a stalled prisoner in M04, keycard guidance in M03 and misdirected objective markers in M05. It also restores the engine’s movement status for escort scripts. One assisted host run cleared M03 through M11 at a 33 ms step. At 16 ms Sydney died in M06. Normal play and device performance remain unverified.

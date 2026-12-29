@@ -1,4 +1,93 @@
 {
+  "dev500_engine_campaign_20261228": {
+    "source_parent": "109c2f0f9afa5edf3e190c7edec797c8e60951f7",
+    "report": "reports/DEV500_ENGINE_AND_CAMPAIGN.md",
+    "status": "Internal ARM build. Alpha. Physical testing paused. No public release.",
+    "arm": {
+      "vpk": "3a76e9d843e60d150812feb6f80bb8024f4e5836e9b3282a8e179c556852f1ac",
+      "elf": "6f9c9e579d2f3479465eaef05dbb3b428d743909c6fe3bf13fc54368ac168744",
+      "self": "73de1bc87e9fbf617390faf6f36e9ead6ea6376a18c8ab70148b381ff2ddfc42",
+      "checkpoint": false,
+      "artifact_hashes_verified": 18,
+      "identity_checks_passed": 19,
+      "installed_files_compared": 7,
+      "local_install": "INSTALLED_NOT_LAUNCHED",
+      "bss_bytes": 8936236,
+      "bss_reduction_vs_dev498_bytes": 9049072,
+      "newlib_heap_bytes": 209715200,
+      "load_segments_plus_heap_reduction_vs_dev498_bytes": 658160,
+      "patch_count": 869,
+      "patch_inventory_sha256": "2442fd6e5a4fe424bbc59d6b36e8ff9724c04e405d37872e78a8efe50582597d"
+    },
+    "host": {
+      "runtime_sha256": "f9e16444bd43cfc1598499f53305731838a57a053c1a0fa4fafce62a37597aa5",
+      "focused_tests": 174,
+      "pure_tests": 1431,
+      "canonical_retained_base": "dev318",
+      "quick_cases": 597,
+      "quick_skipped": 1,
+      "unassisted_starts": 18,
+      "unassisted_wins": 0,
+      "assisted": {
+        "M03_16ms": {
+          "wins": 3,
+          "outcome": "mission_failed M06 13/25",
+          "handoffs": 3,
+          "teleports": 1,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 7483
+        },
+        "M03_33ms": {
+          "wins": 8,
+          "outcome": "mission_failed M11 56/60",
+          "handoffs": 8,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 33096
+        },
+        "M07_16ms": {
+          "wins": 0,
+          "outcome": "mission_failed M07 17/34",
+          "handoffs": 0,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 2024
+        },
+        "M07_33ms": {
+          "wins": 5,
+          "outcome": "M11 complete",
+          "handoffs": 4,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 28787
+        },
+        "M08_16ms": {
+          "wins": 3,
+          "outcome": "mission_failed M11 56/60",
+          "handoffs": 3,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 21427
+        },
+        "M11_16ms": {
+          "wins": 1,
+          "outcome": "M11 complete",
+          "handoffs": 0,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 12877
+        },
+        "M11_33ms": {
+          "wins": 1,
+          "outcome": "M11 complete",
+          "handoffs": 0,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 14900
+        }
+      }
+    }
+  },
   "dev498_campaign_escort_20261228": {
     "source_parent": "6e1dbb87d5efcfc0f807039717878f974d847010",
     "report": "reports/DEV498_CAMPAIGN_ESCORT.md",

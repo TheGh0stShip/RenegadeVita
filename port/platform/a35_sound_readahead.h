@@ -18,7 +18,7 @@
 // closed by the game thread, and only read by the reader.
 
 #include "ffactory.h"
-#include "ramfile.h"
+#include "a35_cached_member.h"
 #include "renegade_archive_reader.h"
 #include <pthread.h>
 #include <time.h>
@@ -151,6 +151,12 @@ public:
 		size_t next;
 		while (Next(next)) {
 			Entry &entry = entries[next];
+			// Begin_Batch also records sizes it could never fit. Don't let one
+			// block every later request when the level has a small allowance.
+			if (entry.size > 0 && static_cast<size_t>(entry.size) > budget) {
+				Fail(entry);
+				continue;
+			}
 			// A known size that does not fit yet waits for used images to go.
 			// A remark does not wait: it would keep the others from being read.
 			if (entry.size > 0 && !Make_Room(entry)) {
@@ -325,22 +331,20 @@ public:
 			++statistics.late;
 		}
 		if (entry.state != Ready) return nullptr;
-		unsigned char *data = entry.data;
-		const bool resident = Is_Resident(entry);
-		if (!resident) {
-			data = static_cast<unsigned char *>(std::malloc(static_cast<size_t>(entry.size)));
-			if (data == nullptr) return nullptr;
-			std::memcpy(data, entry.data, static_cast<size_t>(entry.size));
-		}
-		Image *image = new (std::nothrow) Image(entry.name, data, entry.size);
-		if (image == nullptr) {
-			if (!resident) std::free(data);
-			return nullptr;
-		}
-		if (resident) {
+		FileClass *image;
+		if (Is_Resident(entry)) {
+			image = new (std::nothrow) Image(entry.name, entry.data, entry.size);
+			if (!image) return nullptr;
 			statistics.bytes -= static_cast<size_t>(entry.size);
 			entry.data = nullptr;
 			entry.state = Used;
+		} else {
+			// Allocate shared ownership only on first use by a stream.
+			if (!entry.shared_image)
+				entry.shared_image = A35CachedMember::Take(entry.name.c_str(), entry.data, entry.size);
+			if (!entry.shared_image) return nullptr;
+			image = entry.shared_image->Open_Cursor();
+			if (!image) return nullptr;
 		}
 		if (entry.uses < 255U) ++entry.uses;
 		++statistics.used;
@@ -352,7 +356,7 @@ public:
 	{
 		End_Batch();
 		if (!Collect(limit_ms)) Give_Up();
-		for (Entry &entry : entries) std::free(entry.data);
+		for (Entry &entry : entries) Release_Image(entry);
 		entries.clear();
 		index.clear();
 		for (auto &queue : front) queue.clear();
@@ -367,6 +371,7 @@ private:
 	enum State : unsigned char { Queued, Batched, Reading, Ready, Used, Failed, Evicted };
 	struct Entry {
 		std::string name;
+		A35CachedMember *shared_image = nullptr;
 		unsigned char *data = nullptr;
 		int size = 0;
 		bool positional = false;
@@ -510,11 +515,18 @@ private:
 		++statistics.failed;
 	}
 
+	static void Release_Image(Entry &entry)
+	{
+		if (entry.shared_image) entry.shared_image->Release();
+		entry.shared_image = nullptr;
+		std::free(entry.data);
+		entry.data = nullptr;
+	}
+
 	void Drop(Entry &entry)
 	{
 		if (entry.state == Ready) {
-			std::free(entry.data);
-			entry.data = nullptr;
+			Release_Image(entry);
 			statistics.bytes -= static_cast<size_t>(entry.size);
 		}
 		entry.state = Evicted;

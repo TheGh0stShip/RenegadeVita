@@ -1,5 +1,5 @@
 #pragma once
-#include "ramfile.h"
+#include "a35_cached_member.h"
 #include <atomic>
 #include <mutex>
 #include <cstdlib>
@@ -11,23 +11,7 @@
 template<unsigned Capacity, bool RequireWave, unsigned MemberLimit = 192U * 1024U,
          unsigned TotalLimit = 384U * 1024U>
 class A35OpeningMemberBank {
-    struct Entry {
-        unsigned char *data;
-        unsigned size;
-        char name[96];
-    };
-    class Image final : public RAMFileClass {
-        unsigned char *data;
-        char name[96];
-    public:
-        Image(const Entry &entry, unsigned char *owned)
-            : RAMFileClass(owned, entry.size), data(owned) {
-            std::strcpy(name, entry.name);
-        }
-        ~Image() override { std::free(data); }
-        const char *File_Name() const override { return name; }
-    };
-    Entry entries[Capacity]{};
+    A35CachedMember *entries[Capacity]{};
     mutable std::mutex guard;
     std::atomic<unsigned> bytes{0};
     unsigned count = 0, hits = 0;
@@ -41,8 +25,8 @@ public:
         std::lock_guard<std::mutex> lock(guard);
         bytes = 0;
         for (unsigned i = 0; i < count; ++i) {
-            std::free(entries[i].data);
-            entries[i] = {};
+            entries[i]->Release();
+            entries[i] = nullptr;
         }
         count = hits = 0;
     }
@@ -56,22 +40,20 @@ public:
         std::lock_guard<std::mutex> lock(guard);
         if (!name || !*name || !data || count >= Capacity || size < 12 ||
             size > MemberLimit || size > TotalLimit - bytes ||
-            std::strlen(name) >= sizeof(entries[0].name) || std::strpbrk(name, "/\\:") ||
+            std::strlen(name) >= 96U || std::strpbrk(name, "/\\:") ||
             (RequireWave && (std::memcmp(data, "RIFF", 4) || std::memcmp(data + 8, "WAVE", 4)))) return false;
         for (unsigned i = 0; i < count; ++i)
-            if (!stricmp(entries[i].name, name)) return false;
-        auto &entry = entries[count++];
-        std::strcpy(entry.name, name);
-        entry.size = size;
-        entry.data = data;
+            if (!stricmp(entries[i]->Name(), name)) return false;
+        A35CachedMember *entry = A35CachedMember::Take(name, data, static_cast<int>(size));
+        if (!entry) return false;
+        entries[count++] = entry;
         bytes += size;
-        data = nullptr;
         return true;
     }
     bool Contains(const char *name) const {
         std::lock_guard<std::mutex> lock(guard);
         for (unsigned i = 0; i < count; ++i)
-            if (!stricmp(entries[i].name, name)) return true;
+            if (!stricmp(entries[i]->Name(), name)) return true;
         return false;
     }
     // Preparation happens during level loading before gameplay. The
@@ -99,14 +81,9 @@ public:
         if (!name || !Bytes()) return nullptr;
         std::lock_guard<std::mutex> lock(guard);
         for (unsigned i = 0; i < count; ++i) {
-            const auto &entry = entries[i];
-            if (stricmp(entry.name, name)) continue;
-            auto *copy = static_cast<unsigned char *>(std::malloc(entry.size));
-            if (!copy) return nullptr;
-            std::memcpy(copy, entry.data, entry.size);
-            auto *file = new (std::nothrow) Image(entry, copy);
-            if (!file) std::free(copy);
-            else ++hits;
+            if (stricmp(entries[i]->Name(), name)) continue;
+            FileClass *file = entries[i]->Open_Cursor();
+            if (file) ++hits;
             return file;
         }
         return nullptr;

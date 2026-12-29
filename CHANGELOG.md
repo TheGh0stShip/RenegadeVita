@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev500](reports/DEV500_ENGINE_AND_CAMPAIGN.md) allocates mesh and registry records on demand, shares read-only sound data, recovers unused shared-file memory, reduces weather and grid work, keeps the M07 radar target active while needed and corrects EVA map scrolling. M05 and M07 now ignore system notifications in objective callbacks.
+
 - [Dev498](reports/DEV498_CAMPAIGN_ESCORT.md) lets the M04 prisoner retry a stalled path, points M03’s marker at the dropped keycard, keeps M05 objectives from hiding Gunner’s marker and restores the engine’s busy response to movement scripts.
 
 - [Dev497](reports/DEV497_CAMPAIGN_OBJECTIVES.md) restores the M06 courtyard marker, completes objective 604 at mission success, protects six secondary objectives in M10 during interrupted dialogue and preserves an early M11 rescue ping.

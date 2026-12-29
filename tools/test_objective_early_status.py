@@ -44,8 +44,9 @@ STUBS = {
                            "  void Get_Position(Vector3 *pos) const { *pos = Vector3(0, 0, 0); } };\n",
     "physicalgameobj.h": '#include "scriptablegameobj.h"\n'
                          "class PhysicalGameObj : public ScriptableGameObj { public:\n"
-                         "  void Reset_Radar_Blip_Shape_Type() {} void Reset_Radar_Blip_Color_Type() {}\n"
-                         "  void Set_Radar_Blip_Shape_Type(int) {} void Set_Radar_Blip_Color_Type(int) {} };\n",
+                         "  int shape=0, color=0;\n"
+                         "  void Reset_Radar_Blip_Shape_Type() {shape=0;} void Reset_Radar_Blip_Color_Type() {color=0;}\n"
+                         "  void Set_Radar_Blip_Shape_Type(int v) {shape=v;} void Set_Radar_Blip_Color_Type(int v) {color=v;} };\n",
     "wwaudio.h": "",
     "hud.h": "class HUDClass { public: static void Add_Objective(int type); };\n",
     "a30_vita_runtime.h": "int A30_Vita_Log(const char *format, ...);\n",
@@ -168,6 +169,35 @@ static int Craft(const int (*entries)[2], int count) {
     int size = file.Seek(0, SEEK_CUR);
     file.Close();
     return size;
+}
+
+static void Shared_Radar() {
+    PhysicalGameObj rally, other;
+    ObjectiveManager::Init();
+    Add(709); Add(710); Add(707, PENDING, SECONDARY);
+    ObjectiveManager::Set_Objective_Radar_Blip(709, &rally);
+    ObjectiveManager::Set_Objective_Radar_Blip(710, &rally);
+    ObjectiveManager::Set_Objective_Radar_Blip(707, &rally);
+    CHECK(rally.shape==1 && rally.color==5);
+    ObjectiveManager::Set_Objective_Status(710, ACCOMPLISHED);
+    CHECK(rally.shape==1 && rally.color==5);
+    ObjectiveManager::Set_Objective_Radar_Blip(709, &other);
+    CHECK(rally.shape==1 && rally.color==6 && other.color==5);
+    ObjectiveManager::Set_Objective_Status(707, FAILED);
+    CHECK(!rally.shape && !rally.color && other.shape==1);
+    ObjectiveManager::Set_Objective_Status(710, PENDING);
+    ObjectiveManager::Set_Objective_Radar_Blip(709, &rally);
+    CHECK(!other.shape && rally.color==5);
+    ObjectiveManager::Remove_Objective(709);
+    CHECK(rally.color==5);
+    ObjectiveManager::Set_Objective_Radar_Blip(710, Vector3(1,2,3));
+    CHECK(!rally.shape);
+    ObjectiveManager::Set_Objective_Radar_Blip(710, &other);
+    for (int i=0; i<ObjectiveManager::Get_Objective_Count(); ++i)
+        if (ObjectiveManager::Get_Objective(i)->ID==710)
+            CHECK(!ObjectiveManager::Get_Objective(i)->DrawBlip);
+    ObjectiveManager::Shutdown();
+    CHECK(!other.shape && !other.color);
 }
 
 static void Run_New() {
@@ -320,6 +350,7 @@ static void Load_Save(const char *path, bool new_loader) {
 int main(int argc, char **argv) {
     const char *mode = argc > 1 ? argv[1] : "new";
     if (!std::strcmp(mode, "new")) Run_New();
+    else if (!std::strcmp(mode, "radar")) Shared_Radar();
     else if (!std::strcmp(mode, "write")) Write_Save(argv[2]);
     else if (!std::strcmp(mode, "load-new")) Load_Save(argv[2], true);
     else if (!std::strcmp(mode, "load-old")) Load_Save(argv[2], false);
@@ -378,6 +409,9 @@ class ObjectiveEarlyStatusTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.folder.cleanup()
+
+    def test_shared_physical_radar_ownership(self):
+        self.assertIn("radar failures=0", run(self.new_exe, "radar").stdout)
 
     def test_mission_orderings_save_round_trip_and_admission(self):
         result = run(self.new_exe, "new")

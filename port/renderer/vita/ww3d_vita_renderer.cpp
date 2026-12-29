@@ -7587,12 +7587,23 @@ bool Query_Backend_Memory(BackendMemoryStatistics &memory)
 void *Allocate_Session_Memory(size_t bytes, size_t keep_free)
 {
 #if defined(__vita__)
-	if (!Known_VitaGL_Pools() || vglMemFree(VGL_MEM_RAM) < bytes + keep_free) return NULL;
+	if (!Known_VitaGL_Pools()) return NULL;
+	const size_t available = vglMemFree(VGL_MEM_RAM);
+	if (bytes > available || keep_free > available - bytes) return NULL;
 	return vglAlloc(static_cast<uint32_t>(bytes), VGL_MEM_RAM);
 #else
 	(void)bytes;
 	(void)keep_free;
 	return NULL;
+#endif
+}
+
+void Free_Unused_Session_Memory(void *memory)
+{
+#if defined(__vita__)
+	vglFree(memory);
+#else
+	(void)memory;
 #endif
 }
 
@@ -7784,7 +7795,9 @@ StaticMeshPrebuildResult Prebuild_Static_Mesh(MeshClass &mesh, RenderInfoClass &
 	if (g_static_mesh_cache.Bytes() + staged_bytes > (STATIC_MESH_CACHE_BUDGET_BYTES / 4U) * 3U)
 		return STATIC_MESH_PREBUILD_BUDGET_FULL;
 	const uint32_t frame = Shown_Frame();
-	StaticMeshEntry *entry = g_static_mesh_cache.Insert(model, user_lighting);
+	bool failed = false;
+	StaticMeshEntry *entry = g_static_mesh_cache.Insert(model, user_lighting, NULL, 0U, &failed);
+	if (failed) ++g_static_mesh_statistics.allocation_failures;
 	if (entry == NULL) return STATIC_MESH_PREBUILD_BUDGET_FULL;
 	entry->vertex_count = static_cast<uint32_t>(vertex_count);
 	entry->triangle_count = static_cast<uint32_t>(triangle_count);

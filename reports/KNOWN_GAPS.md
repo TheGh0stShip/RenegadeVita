@@ -1,5 +1,9 @@
 # Known gaps
 
+## Dev500 · December 28, 2026
+
+[The assisted M03 run](DEV500_ENGINE_AND_CAMPAIGN.md) failed during M06 at 16 ms and at the last M11 platform at 33 ms. An M07 start cleared M11 at 33 ms. Compare escort arrival, objective state and ordinary play before changing any failure conditions. Check map edges, overlapping radar targets and legacy saves visually. Verify the new heap split, M10 high-water, moving weather tails, mesh admission and evicted audio lifetime on a future authorized device run.
+
 ## M03–M11 escort checks · December 28, 2026
 
 [Dev498](DEV498_CAMPAIGN_ESCORT.md) resolved both reproduced M04 stalls. The M05 opening passed with movement at 16 and 33 ms. At 16 ms the M03 start lost Sydney in M06 and a separate M06 start failed in M07. Check the escort scripts against the events before each failure. Confirm M03’s dropped-card guidance and M05’s markers visually. Unassisted traversal remains open.

@@ -156,13 +156,14 @@ class WeatherSystemClass : public RenderObjClass
 		{
 			public:
 
+				// Keep the link, scan flags and start together in the pool.
 				RayStruct		*Next;				  	// Next ray in list.
 				bool				 Initialized;			// Has the ray been defined?
 				bool				 RayCast;				// Does this ray need to be relocated in the emitter (and therefore needs to be raycast).
-				Vector3			 ParticleVelocity;	// Velocity of all particles spawned by this ray.
-				Vector2			 StartPosition;		// Start position of ray inside emitter.
-				Vector3			 EndPosition;			// Point of collision of ray with environment.
 				bool				 ValidSurfaceNormal;	// Does the ray intersect a phyical object?
+				Vector2			 StartPosition;		// Start position of ray inside emitter.
+				Vector3			 ParticleVelocity;	// Velocity of all particles spawned by this ray.
+				Vector3			 EndPosition;			// Point of collision of ray with environment.
 				Vector3			 SurfaceNormal;		// Normal of surface ray intersects (if any).
 		};
 
@@ -235,6 +236,8 @@ class WeatherSystemClass : public RenderObjClass
 		float										 MaxStaticTime;
 		Vector3									 CameraPosition;
 		bool										 CameraPositionValid;
+		bool RayStartsClean = false;
+		float CheckedEmitterSize = 0.0f;
 
 		static Random2Class					_RandomNumber;				// Random no. generator.
 		static unsigned						_GlobalParticleCount;	// Total no. of particles over all weather systems.

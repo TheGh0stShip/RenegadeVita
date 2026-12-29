@@ -75,7 +75,13 @@ public:
 		block = static_cast<unsigned char *>(memory);
 		capacity = static_cast<uint32_t>(size);
 		begin_us = Now_Us();
-		if (pthread_create(&thread, nullptr, Run, this) != 0) return false;
+		if (pthread_create(&thread, nullptr, Run, this) != 0) {
+			// The caller can return an unused block to vitaGL immediately.
+			block = nullptr;
+			capacity = 0;
+			archive_count = 0;
+			return false;
+		}
 		started = true;
 		return true;
 	}

@@ -31,8 +31,8 @@ public:
 	bool Started() const { return store.Started(); }
 	RenegadeAssetStore::Statistics Get_Statistics() const { return store.Get_Statistics(); }
 
-	// Once in a session. The memory is never given back. Without it everything
-	// stays as it was: files come from the card when they are needed.
+	// Once per session. A successful reader keeps its block until exit.
+	// On failure the caller can free it and reads continue from the card.
 	bool Start(const RenegadePathRoots &roots, const char *const *archives, unsigned count,
 		void *memory, size_t bytes)
 	{

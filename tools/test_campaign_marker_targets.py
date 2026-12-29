@@ -1,4 +1,4 @@
-"""Execute the staged M03/M05 controllers with an instrumented script command table."""
+"""Exercise the staged M03, M05 and M07 objective handlers."""
 from pathlib import Path
 import re
 import subprocess
@@ -14,7 +14,9 @@ SOURCES = ROOT / "staging/scripts"
 def production(sources):
     m3, m5 = ((sources / ("Mission" + m + ".cpp")).read_text(encoding="latin1")
               for m in ("03", "05"))
+    m7 = script_body((sources / "Mission07.cpp").read_text(encoding="latin1"), "M07_Objective_Controller")
     scripts = "\n".join((
+        m7[:m7.index("void Timer_Expired")] + "};",
         m3[m3.index("enum { M03_KEYCARD_DROPPED"):m3.index("DECLARE_SCRIPT(M03_Objective_Controller")],
         script_body(m3, "M03_Objective_Controller"), script_body(m3, "M03_Key_Card"),
         script_body(m3, "M03_Conversation_Zone"), script_body(m5, "M05_Objective_Controller"),
@@ -38,7 +40,8 @@ enum { OBJECTIVE_STATUS_PENDING, OBJECTIVE_STATUS_ACCOMPLISHED, OBJECTIVE_STATUS
        ACTION_COMPLETE_CONVERSATION_ENDED, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT,
        TEXT_COLOR_OBJECTIVE_PRIMARY, SECONDARY_POG_DELAY, CUSTOM_EVENT_POWERUP_GRANTED,
        ENTERED, BASE_ENTERED, DOGFIGHT_ENDED, SAKURA_DOGFIGHT, GUNBOAT_KILLED,
-       REMOVE_SECONDARY_POG, M05_RELOCATE=5028 };
+       REMOVE_SECONDARY_POG, OBJECTIVE_STATUS_HIDDEN,
+       M05_RELOCATE=5028, CUSTOM_EVENT_SYSTEM_FIRST=1000000000 };
 using ActionCompleteReason = int;
 struct ActionParamsStruct {};
 struct Vector3 { float x; Vector3(float x=0,float=0,float=0):x(x) {} };
@@ -165,10 +168,37 @@ void routing(int id,int param) {
     assert(o.status==(param==1 ? OBJECTIVE_STATUS_ACCOMPLISHED : OBJECTIVE_STATUS_FAILED));
     assert(sink.wins==(id==506 && param==1));
     sink.clears=0;
+    for(int event: {1000000032,1000000033}) for(int remark: {1,2,3,4}) {
+        m.Custom(STAR,event,remark,STAR);
+        assert(!sink.objectives.count(event) && !sink.clears);
+    }
     for(int location: {0,1}) {
         m.Custom(STAR,M05_RELOCATE,location,STAR);
         assert(sink.moves==108474+location && !sink.clears && !sink.objectives.count(M05_RELOCATE));
     }
+}
+void shared_target() {
+    sink=Table{};
+    M07_Objective_Controller m{};
+    m.Created(&controller);
+    m.Custom(&controller,710,3,STAR);
+    for(int id: {709,710}) {
+        auto& o=sink.objectives[id];
+        assert(o.added==1 && o.radar==100717 && o.status==OBJECTIVE_STATUS_PENDING);
+    }
+    for(int event: {1000000032,1000000033}) for(int remark: {1,2,3,4,5}) {
+        m.Custom(&controller,event,remark,STAR);
+        assert(!sink.objectives.count(event) && !sink.clears && !sink.wins);
+    }
+    m.Custom(&controller,710,5,STAR);
+    assert(sink.objectives[710].status==OBJECTIVE_STATUS_HIDDEN);
+    m.Custom(&controller,710,4,STAR);
+    assert(sink.objectives[710].status==OBJECTIVE_STATUS_PENDING);
+    m.Custom(&controller,710,1,STAR);
+    assert(sink.clears==710 && sink.objectives[710].status==OBJECTIVE_STATUS_ACCOMPLISHED);
+    assert(!sink.objectives[709].changes && !sink.wins);
+    m.Custom(&controller,709,2,STAR);
+    assert(sink.clears==709 && sink.objectives[709].status==OBJECTIVE_STATUS_FAILED && sink.wins==-1);
 }
 void briefing(int mission,int mode) {
     sink=Table{}; sink.mode=mode;
@@ -192,6 +222,7 @@ int main(int argc,char **argv) {
     std::string which=argv[1];
     if(which=="guidance") for(int n: {0,1,2,3}) guidance(n);
     else if(which=="feedback") feedback();
+    else if(which=="shared") shared_target();
     else if(which=="routing") for(int id: {504,506}) for(int param: {1,2}) routing(id,param);
     else if(which=="briefing") for(int m: {3,5}) for(int mode: {0,1,2}) briefing(m,mode);
     else assert(false);
@@ -212,6 +243,6 @@ class CampaignMarkerTargets(unittest.TestCase):
             subprocess.run(["g++", "-std=c++17", "-O1", "-g", "-fsanitize=address,undefined",
                             "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", str(exe)],
                            input=production(SOURCES), text=True, check=True)
-            for case in ("guidance", "feedback", "routing", "briefing"):
+            for case in ("guidance", "feedback", "routing", "briefing", "shared"):
                 with self.subTest(case=case):
                     subprocess.run([str(exe), case], check=True)

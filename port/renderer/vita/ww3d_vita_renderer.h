@@ -344,6 +344,7 @@ bool Query_Offscreen_Depth(OffscreenDepthStatistics &depth);
 // pictures which find no room in graphics memory. NULL unless that much and
 // another keep_free bytes are left. Slow to read in small pieces: not cached.
 void *Allocate_Session_Memory(size_t bytes, size_t keep_free);
+void Free_Unused_Session_Memory(void *memory);
 void Reset_Statistics();
 const Statistics &Get_Statistics();
 // False only while the diagnostic switch RVVS1 turns the wait for the display off.

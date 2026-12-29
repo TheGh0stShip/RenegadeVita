@@ -1,5 +1,107 @@
 # Performance hypothesis ledger
 
+## Dev500 memory, caches and scene queries
+
+The [build report](DEV500_ENGINE_AND_CAMPAIGN.md) has the ARM memory
+accounting, campaign outcomes and remaining checks. All timings below
+are host measurements. Each cell gives the median, p95, p99 and maximum
+of sample means unless specified. These tests isolate the named work.
+They do not predict console frame time. The comparison build is
+[dev498](https://github.com/TheGh0stShip/RenegadeVita/commit/109c2f0f9afa5edf3e190c7edec797c8e60951f7).
+
+### Scene queries and weather
+
+Grid bounds immediately clamp coordinates to valid cells. Removing
+redundant floor operations on this path leaves insertion and negative
+cell placement unchanged. The [grid test](../tools/grid_volume_test.cpp)
+checks edge neighbors, negative coordinates, oversized bounds and the
+reference results across 789,774 comparisons. The fixed set of 65,536
+queries produced checksum 37,646,576. Timings use 41 paired samples
+after two warmups. Adopt for clamped queries only.
+
+The [weather test](../tools/host_weather_rays_test.cpp) compares both
+implementations with the same camera, scene replies and random stream.
+It covers 960 frames, 1,094,680 ray states, 3,193,474 particle states,
+38,607 segment pairs and 249,795 random numbers. Four deliberately
+broken variants were detected. The emitter may skip a clean scan only
+when its size and position match and there is no wind or projected
+displacement. Relocation, growth and out-of-bounds replacement points
+invalidate the shortcut. Original rotating refresh and spawning continue.
+An ARM ray shrank from 56 to 52 bytes, saving 1,024 bytes per 256 rays.
+At six blocks that saves 6,144 bytes before emitter bookkeeping.
+The timing loop uses a fixed snow workload with 41 alternating samples
+of 256 updates and deterministic scene replies.
+
+| Work in ns | Before | Dev500 |
+| --- | --- | --- |
+| Grid bounds per query | 9.814 / 10.437 / 10.446 / 10.446 | 6.995 / 7.365 / 7.597 / 7.597 |
+| Weather rays per stationary update | 2,970 / 3,562 / 3,578 / 3,578 | 336 / 453 / 507 / 507 |
+| Weather rays per moving update | 3,023 / 3,526 / 4,617 / 4,617 | 2,557 / 3,159 / 11,175 / 11,175 |
+
+The moving case had a slower worst sample. Three further comparisons
+gave candidate maxima of 3,979, 3,650 and 3,672 ns against 6,566, 4,561
+and 3,878 ns. Adopt the layout and conditional scan. Check moving
+tail latency with real scene collisions before claiming a frame-time gain.
+
+### Static mesh metadata
+
+Fixed storage for every hash slot was costly even when almost empty.
+Keep the 16,384 slots and 12,288 live limit. Allocate pages of 128
+stable records and reuse removed records. A failed page request defers
+draw-time retries until the next frame. GPU buffers have a separate
+budget. The high-water page count persists until the table is cleared.
+The [cache tests](../tools/vita_static_mesh_cache_test.cpp) cover failed
+allocations, retry, reuse, compaction, saturation and buffer lifetime.
+
+Dev494's retained dam-walk log showed 546 entries at frame 720.
+Insert synthetic model keys at 16-byte intervals, shuffle lookups with
+MT19937 seed 500, check at least 100,000 hits and their frame sum per
+sample, then clear. Use 101 alternating pairs after four warmups.
+Host table bytes include allocated pages, excluding allocator overhead
+and GPU streams. Dev498 used 4,587,552 bytes at all three occupancies.
+Dev500 used 212,784, 1,180,464 and 3,474,224 bytes respectively.
+
+| Entries and operation | Before | Dev500 |
+| --- | --- | --- |
+| 546 lookup, ns | 2.084 / 2.300 / 2.587 / 2.751 | 2.372 / 2.627 / 2.715 / 2.828 |
+| 546 populate, µs | 8.55 / 12.40 / 16.67 / 17.16 | 23.40 / 30.33 / 32.56 / 36.60 |
+| 546 clear, µs | 65.50 / 88.78 / 123.49 / 129.21 | 15.47 / 18.64 / 28.94 / 42.17 |
+| 4,096 lookup, ns | 2.741 / 3.046 / 3.143 / 3.144 | 3.872 / 4.136 / 4.230 / 4.442 |
+| 4,096 populate, µs | 81.35 / 84.24 / 109.59 / 113.04 | 421.51 / 451.62 / 467.08 / 477.36 |
+| 4,096 clear, µs | 98.02 / 118.54 / 129.92 / 136.37 | 89.90 / 103.53 / 113.51 / 118.31 |
+| 12,288 lookup, ns | 8.906 / 9.658 / 10.393 / 10.568 | 13.124 / 14.334 / 15.415 / 15.520 |
+| 12,288 populate, µs | 314.67 / 485.03 / 540.72 / 616.60 | 1,437.90 / 1,539.48 / 1,601.35 / 1,638.96 |
+| 12,288 clear, µs | 138.46 / 165.13 / 191.53 / 206.07 | 232.79 / 264.76 / 310.25 / 313.36 |
+
+Adopt for memory pressure. At 546 entries this uses 95.4% less host
+metadata. Lookups and initial population cost more. At saturation all
+three operations cost more. Check admissions during fast camera turns,
+level transitions and a long session before increasing any cache limits.
+
+### Repeated sound opens
+
+For each bank, hold 16 cursors on one synthetic 192 KiB RIFF member.
+Then open, read and verify the first 4 KiB, close and destroy the cursor
+2,048 times per batch. Each sample is the median of nine batches.
+Use 41 alternating process pairs after two warmups while other checks
+run. Each side performed 18,432 opens per sample. Count allocations of
+the full payload only. Cursor objects still allocate.
+
+| Time per open in ns | Before | Dev500 |
+| --- | --- | --- |
+| Opening bank | 3,980 / 4,279 / 4,414 / 4,414 | 63 / 79 / 85 / 85 |
+| Readahead bank | 5,230 / 5,720 / 5,917 / 5,917 | 73 / 100 / 107 / 107 |
+
+Both banks went from 18,432 payload copies per sample to zero.
+Peak live payload bytes including the bank fell from 3,342,336 to
+196,608. Adopt sharing for read-only cursors. Each cursor keeps its own
+position and may retain an evicted payload past the bank's byte count.
+[Sound tests](../tools/sound_readahead_test.cpp) cover eviction, clear,
+reader concurrency and the queued 30,000-byte item that blocked a
+5,000-byte item under a 24,000-byte budget. The original resident handoff
+remains separate. Check total heap high-water and audible playback on
+a future authorized device run.
+
 ## Dev496 mapped textures
 
 The [renderer](../port/renderer/vita/ww3d_vita_renderer.cpp) now uses

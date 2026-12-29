@@ -14,6 +14,7 @@ static ssize_t Watched_Pread(int fd, void *to, size_t bytes, off_t at);
 #include <chrono>
 #include <cstdio>
 #include <memory>
+#include <thread>
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #x); std::exit(1); } } while (0)
 
@@ -221,6 +222,36 @@ int main(int argc, char **argv)
 	}
 	CHECK(archive.lent == 0);
 	{
+		// Two independent stream cursors survive eviction and name reuse.
+		A35SoundReadahead ahead(30000U);
+		ahead.Plan("flat.wav", false);
+		Drain(ahead, archive);
+		std::unique_ptr<FileClass> a(ahead.Get("flat.wav")), b(ahead.Get("FLAT.wav"));
+		CHECK(a && b && a != b && ahead.Stats().bytes == 30000U);
+		CHECK(!a->Create() && !a->Delete() && !a->Open(FileClass::WRITE) &&
+			!a->Open("other", FileClass::READ | FileClass::WRITE) && !a->Write("x", 1));
+		CHECK(a->Open() && b->Open() && !a->Write("x", 1) && a->Seek(8, SEEK_SET) == 8);
+		ahead.Plan("small.wav", true, A35SoundReadahead::Line);
+		Drain(ahead, archive);
+		CHECK(ahead.Stats().evicted == 1 && ahead.Stats().bytes == 5000U);
+		ahead.Clear();
+		auto replacement = archive.members["flat.wav"];
+		replacement.back() ^= 1U;
+		auto *data = static_cast<unsigned char *>(std::malloc(replacement.size()));
+		CHECK(data);
+		std::memcpy(data, replacement.data(), replacement.size());
+		CHECK(ahead.Remember("flat.wav", false, data, static_cast<int>(replacement.size())) && !data);
+		CHECK(Matches(ahead.Get("flat.wav"), "flat.wav", replacement));
+		char marker[4];
+		CHECK(a->Read(marker, 4) == 4 && !std::memcmp(marker, "WAVE", 4));
+		CHECK(b->Read(marker, 4) == 4 && !std::memcmp(marker, "RIFF", 4));
+		a->Close();
+		b->Close();
+		std::thread other([&] { CHECK(Matches(a.release(), "flat.wav", archive.members.at("flat.wav"))); });
+		CHECK(Matches(b.release(), "flat.wav", archive.members.at("flat.wav")));
+		other.join();
+	}
+	{
 		// The budget holds; a used image makes room for the next.
 		A35SoundReadahead ahead(40000U);
 		ahead.Plan("shot.wav", true);
@@ -393,6 +424,19 @@ int main(int argc, char **argv)
 				CHECK(Matches(ahead.Get(name), name, archive.members[name]));
 			CHECK(ahead.Begin_Batch(archive) == 0U && ahead.Batch_Ended());
 			ahead.End_Batch();
+		}
+		// A known member larger than the whole allowance must not block the
+		// next read, even when promoted to the front of the dialogue queue.
+		for (bool promoted : { false, true }) {
+			A35SoundReadahead ahead(24000U);
+			ahead.Plan("flat.wav", false);
+			CHECK(ahead.Begin_Batch(archive) == 0U);
+			ahead.End_Batch();
+			if (promoted) ahead.Plan("flat.wav", false, A35SoundReadahead::Line);
+			ahead.Plan("small.wav", true);
+			CHECK(ahead.Pump(archive) && ahead.Wait() && !ahead.Pump(archive));
+			CHECK(ahead.Stats().failed == 1U && !ahead.Urgent() && !ahead.Get("flat.wav"));
+			CHECK(Matches(ahead.Get("small.wav"), "small.wav", archive.members["small.wav"]));
 		}
 		{
 			// The budget holds for the batch, and what it did not reach before

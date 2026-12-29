@@ -5387,6 +5387,9 @@ static void Read_Level_Sounds_Ahead(const char *label, A35SoundForesight &foresi
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	for (const VehicleGameObjDef *aircraft : flyovers) foresight.plan.Add_Object(aircraft->Get_ID());
 	foresight.Begin_Level(*_TheFileFactory);
+	// The queue owns its filenames. Release the level discovery graph before
+	// the reader starts allocating file images. Host Prepare still uses its plan.
+	foresight.plan = A35LevelSoundPlan();
 	const uint64_t planned_us = sceKernelGetProcessTimeWide();
 	foresight.Start(*_TheFileFactory);
 	A30_Vita_Log("A4 %s sound plan v1: planned=%u plan_us=%llu start_us=%llu\n", label,
@@ -5846,11 +5849,13 @@ static void Start_Shared_Files()
 	static const char *const archives[] = { kAlways2Archive, kAlwaysArchive };
 	const size_t bytes = 32U * 1024U * 1024U;
 	void *const memory = RenegadeVitaRenderer::Allocate_Session_Memory(bytes, 40U * 1024U * 1024U);
+	const bool allocated = memory != NULL;
 	const bool started = shared.Start(kVitaRoots, archives,
 		sizeof(archives) / sizeof(archives[0]), memory, bytes);
+	if (allocated && !started) RenegadeVitaRenderer::Free_Unused_Session_Memory(memory);
 	A30_Vita_Log("A4 shared files v1: state=%s block=%u\n",
-		started ? "started" : memory != NULL ? "no_reader" : "no_memory",
-		memory != NULL ? static_cast<unsigned>(bytes) : 0U);
+		started ? "started" : allocated ? "no_reader" : "no_memory",
+		started ? static_cast<unsigned>(bytes) : 0U);
 }
 
 // Everything the first loading screen still has to wait for. Later levels of

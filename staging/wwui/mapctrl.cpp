@@ -532,6 +532,7 @@ MapCtrlClass::Update_Client_Rect (void)
 	//	Set the client area
 	//
 	ClientRect = Rect;
+	Clamp_Scroll_Pos ();
 
 	//
 	//	Build the zoom button rectangles
@@ -675,6 +676,7 @@ MapCtrlClass::Set_Map_Texture (const char *filename)
 		//
 		MapSize.X = texture->Get_Width();
 		MapSize.Y = texture->Get_Height();
+		Clamp_Scroll_Pos ();
 		texture->Set_U_Addr_Mode (TextureClass::TEXTURE_ADDRESS_CLAMP);
 		texture->Set_V_Addr_Mode (TextureClass::TEXTURE_ADDRESS_CLAMP);
 
@@ -871,7 +873,8 @@ MapCtrlClass::On_Frame_Update (void)
 			//	Zoom-In
 			//
 			Zoom += (DialogMgrClass::Get_Frame_Time () / 1000.F) * ZOOM_RATE;
-			Zoom = WWMath::Clamp (Zoom, 0.5F, 1.5F);		
+			Zoom = WWMath::Clamp (Zoom, 0.5F, 1.5F);
+			Clamp_Scroll_Pos ();
 			Set_Dirty ();
 
 		} else if (IsZoomingOut) {
@@ -881,6 +884,7 @@ MapCtrlClass::On_Frame_Update (void)
 			//
 			Zoom -= (DialogMgrClass::Get_Frame_Time () / 1000.0F) * ZOOM_RATE;
 			Zoom = WWMath::Clamp (Zoom, 0.5F, 1.5F);
+			Clamp_Scroll_Pos ();
 			Set_Dirty ();
 		}
 	}
@@ -1099,26 +1103,13 @@ MapCtrlClass::Marker_From_Pos (const Vector2 &mouse_pos)
 void
 MapCtrlClass::Clamp_Scroll_Pos (void)
 {
-	float width		= Rect.Width ();
-	float height	= Rect.Height ();
-
-	//
-	//	Determine what our scroll offset should be
-	// at this zoom factor
-	//	
-	float max_x_offset	= WWMath::Clamp (MapSize.X - width, 0, MapSize.X);
-	float max_y_offset	= WWMath::Clamp (MapSize.Y - height, 0, MapSize.Y);
-
-	float offset_x			= ScrollPos.X / Zoom;
-	float offset_y			= ScrollPos.Y / Zoom;
-	offset_x					= WWMath::Clamp (offset_x, -max_x_offset, max_x_offset);
-	offset_y					= WWMath::Clamp (offset_y, -max_y_offset, max_y_offset);
-
-	//
-	//	Re-adjust our scroll position so it doesn't go off the page
-	//
-	ScrollPos.X				= offset_x * Zoom;
-	ScrollPos.Y				= offset_y * Zoom;
+	// ScrollPos is in texture pixels. Only half of the unused map extent
+	// lies on either side of the center. A smaller map stays centered.
+	if (Zoom <= 0.0F) return;
+	const float x = 0.5F * WWMath::Clamp (MapSize.X - Rect.Width () / Zoom, 0.0F, MapSize.X);
+	const float y = 0.5F * WWMath::Clamp (MapSize.Y - Rect.Height () / Zoom, 0.0F, MapSize.Y);
+	ScrollPos.X = WWMath::Clamp (ScrollPos.X, -x, x);
+	ScrollPos.Y = WWMath::Clamp (ScrollPos.Y, -y, y);
 	return ;
 }
 

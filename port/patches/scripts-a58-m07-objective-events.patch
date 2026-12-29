@@ -1,0 +1,11 @@
+Do not let engine conversation notifications write status for nonexistent objectives.
+
+--- a/scripts/Mission07.cpp
++++ b/scripts/Mission07.cpp
+@@ -218,4 +218,6 @@
+ 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+ 	{
++		// Conversation remark numbers 1-4 are not objective commands.
++		if (type >= CUSTOM_EVENT_SYSTEM_FIRST) return;
+ 		switch (param)
+ 		{

@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## Dev500 engine and campaign work · December 28, 2026
+
+[████░] 4/5 [local checks](DEV500_ENGINE_AND_CAMPAIGN.md) passed.
+Staging, host linkage, regression tests and native packaging passed.
+The combined suite passed 174 focused and 1,431 pure tests. All seven
+Vita3K files matched. The emulator remained closed. Continuous M03–M11
+completion stays open. At 33 ms the sequence lost Sydney at the final
+M11 platform. At 16 ms it ended in M06. Both direct assisted M11 starts
+won. Compare arrival state across the different starts and check the
+M10 heap peak. Handheld and PSTV work remains paused.
+
 ## Campaign movement and objectives · December 28, 2026
 
 [████] 4/4 [local checks](DEV498_CAMPAIGN_ESCORT.md) complete. Staging,

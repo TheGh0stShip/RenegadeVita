@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Dev500 · December 28, 2026
+
+The 33 ms start from M03 lost Sydney at the final platform, before escort step 56 could finish. The separate 33 ms run starting in M07 completed the same sequence and won M11. Starting in M08 at 16 ms led to another loss at step 56. Both assisted starts in M11 won. A successful late start does not establish reliable full-campaign completion. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).
+
 ## Dev497 · Rescue marker
 
 If the museum ping arrives before the briefing finishes, the objective

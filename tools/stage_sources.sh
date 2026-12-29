@@ -2713,6 +2713,13 @@ test "$(sha256sum "$rv_stage/wwphys/physgridcull.cpp" | cut -d' ' -f1)" = \
 	"25735a163e5593f25857c70a07a76333149c2e17070dee8da8e68aa221ef8860"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a45-grid-used-cells.patch"
+# Volume queries clamp both ends, unlike grid placement of individual objects.
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = \
+	"0de795dcd2ebb51dc006c48b5877102ff49e52e67928d2729223f983fe6cc13c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-a59-grid-volume.patch"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = \
+	"fa3378dea36309056f76281464192065abdb33f6946aa7a67bbf75adcaec94e7"
 # The rays of rain and snow search the nearer branch of the level first, with the
 # answer of the original order. The log times the rays and the drops apart.
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = \
@@ -2980,6 +2987,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a54-weather-particles.patch"
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "b8d016b563cf77b0382671f2abc2f77aef4b4370857462ecc9875c0d6a365a70"
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "328a49ed5f2a8b8af55fb7d369f1eb09cbc433033953d167f3f0d73e9248f752"
+# Skip a proven unchanged windless projection, retaining the rotating refresh.
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a59-weather-ray-scan.patch"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "b3eb13d56dade7777cd35f8bb5dbe1d537f2dd620140c35e790cb4dd36364e20"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "f5904274790f010c63c420d1aaf17a0f63699ac560a319bb40b7349ea6180715"
 # This patch follows the lowercase alias pass. WeatherMgr.cpp includes
 # weathermgr.h, while savegame.cpp includes WeatherMgr.h.
 cp -- "$rv_stage/combat/WeatherMgr.h" "$rv_stage/combat/weathermgr.h"
@@ -3019,6 +3031,22 @@ test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "a601efc
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a57-m04-prisoner-path-refresh.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "60f5e927ccbf95bfd8ae19d382e62223c9073b352f7a0be97292dc558fdaaaeb"
+test "$(sha256sum "$rv_stage/combat/objectives.cpp" | cut -d' ' -f1)" = "099011b39f7403e79688ddd5fbe39c21f70203fea58573984b0256fab036edc3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a58-shared-objective-radar.patch"
+test "$(sha256sum "$rv_stage/combat/objectives.cpp" | cut -d' ' -f1)" = "8fe6225f33e4773b01e0f9fbb2df029f7d3b57b589e6fde2b2f1f395e1ed54b1"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "54cd798b5cdf68230e2c9bd6b0e6062d91830d86b0eecccee1dacec38c36de2c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a58-m05-objective-events.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "456a34d28191d8ad7e72d7659e2adc6e67836430cc47fa5e94ca4f767903f6f6"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "3bf9e5521c3e44091afdfa0575cdce8736a797547e7e341280acdb14eb880ca6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a58-m07-objective-events.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "8418b0d120b5b0d539d47336f9fa2512655d063b7e6faebcfcd3cffd4fb97236"
+test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = "e1ebceb7ef0559f2ecc4fce5e0fead7f83185869558774d76e732d6e1f933b37"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-a58-map-viewport.patch"
+test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = "ee4515639ef4d576a77a99934357c59869cddd3dc83fa148f5322867636347d0"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

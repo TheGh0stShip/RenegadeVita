@@ -61,6 +61,7 @@
 #include "colmath.h"
 #include "colmathplane.h"
 #include <type_traits>
+#include <cstddef>
 
 
 // Singletons.
@@ -68,6 +69,10 @@ WeatherMgrClass _TheWeatherMgr;
 
 
 // Static data.
+#if defined(__arm__) && defined(RENEGADE_VITA_PORT)
+static_assert(sizeof(WeatherSystemClass::RayStruct) == 52, "Weather ray pool stride");
+static_assert(offsetof(WeatherSystemClass::RayStruct, StartPosition) == 8, "Weather ray scan prefix");
+#endif
 DEFINE_AUTO_POOL(WeatherSystemClass::RayStruct, WeatherSystemClass::GROWTH_STEP);
 DEFINE_AUTO_POOL(WeatherSystemClass::ParticleStruct, WeatherSystemClass::GROWTH_STEP);
 
@@ -413,6 +418,7 @@ void WeatherSystemClass::Set_Density (float density)
 	// Is the ray count increasing or decreasing in size?
 	signedcount = ((int) RayCount) - ((int) raycount);
 	if (signedcount < 0) {
+		RayStartsClean = false;
 
 		// Add new, uninitialized rays to head of list.
 		for (r = signedcount; r < 0; r++) {
@@ -592,7 +598,14 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	spawncountfraction = 0.0f;
 	{
 	WWPROFILE("Weather Rays");
-	rayptr = RayHead;
+	// A clean scan left every start inside the emitter and every RayCast
+	// flag clear. Without wind at the same position the projection adds
+	// negative zero. The rotating refresh below still runs every frame.
+	const bool stationary = wind == NULL && EmitterPosition == oldemitterposition &&
+		EmitterPosition.Z != 0.0f && raystartoffset.X == 0.0f && raystartoffset.Y == 0.0f;
+	rayptr = (RayStartsClean && stationary && EmitterSize == CheckedEmitterSize) ? NULL : RayHead;
+	RayStartsClean = EmitterPosition.Is_Valid();
+	CheckedEmitterSize = EmitterSize;
 	while (rayptr != NULL) {
 
 	  	Vector3 raystartposition;
@@ -644,6 +657,7 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 			}
 		}
 
+		RayStartsClean = false;
 		raystartposition.Set (rayptr->StartPosition.X, rayptr->StartPosition.Y, EmitterPosition.Z);
 
 		// Raycast to find the ray's collision point with the environment.
@@ -714,6 +728,12 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 				range = emitterbounds.Max - emitterbounds.Min;
 				range.Scale (alpha, beta);
 				RayUpdatePtr->StartPosition = emitterbounds.Min + range;
+				// Rounding at the upper edge may put even a new start outside.
+				const Vector2 &start = RayUpdatePtr->StartPosition;
+				if (RayStartsClean && !(start.X >= emitterbounds.Min.X && start.X <= emitterbounds.Max.X &&
+						start.Y >= emitterbounds.Min.Y && start.Y <= emitterbounds.Max.Y)) {
+					RayStartsClean = false;
+				}
 
 				// Raycast to find the ray's collision point with the environment.
 				{

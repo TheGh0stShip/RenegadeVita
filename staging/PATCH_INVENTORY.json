@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "90116609072fa4ea43f33aa54ed0c56d40741ef7cc8ac26b1abd1ab529ce55cb",
-  "patch_count": 863,
+  "stage_script_sha256": "3b3f410a8c521c8f769d19be9c5fe27f56437b360b42f8e9b45d9a5fe2d7c927",
+  "patch_count": 869,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4050,6 +4050,11 @@
       "sha256": "9ba0fe672e90eba12eae86291e4e188ccd79aec6600f752dbfee6941cdd6e961"
     },
     {
+      "path": "port/patches/wwmath-a59-grid-volume.patch",
+      "stage_directory": "",
+      "sha256": "add020d0bd48c8de675cc67050b2d4df67d4c4f43b02a9bbc6c479bd71ad8011"
+    },
+    {
       "path": "port/patches/combat-a47-weather-rays-nearest-first.patch",
       "stage_directory": "",
       "sha256": "1e4a98701595340e976a1bf8ead6061b28cbc7f3f18967845530e0b726dc6e6a"
@@ -4275,6 +4280,11 @@
       "sha256": "b777b119c1a2fa138316eac5512e315b5b35a0e3cf82a75979e718b959ceca01"
     },
     {
+      "path": "port/patches/combat-a59-weather-ray-scan.patch",
+      "stage_directory": "",
+      "sha256": "f2abe44e7ff644fe480fb970fbe6f67199caaa57f49e57fd869d2c2eae00d810"
+    },
+    {
       "path": "port/patches/ww3d2-a55-mesh-frustum.patch",
       "stage_directory": "",
       "sha256": "e10f77042e3a3f521e9d64b2d845f7b21100a6bfdc3a559c466a92e34470de8c"
@@ -4318,7 +4328,27 @@
       "path": "port/patches/scripts-a57-m04-prisoner-path-refresh.patch",
       "stage_directory": "",
       "sha256": "40aba06e082488d3f2d4eb2de07897bd0342848a843cb200f75e88ec02a48c20"
+    },
+    {
+      "path": "port/patches/combat-a58-shared-objective-radar.patch",
+      "stage_directory": "",
+      "sha256": "c6cb3c0b4e44fb43bd6ba7727e1b1af3134df4df1c18c47bf1fa019c40806f43"
+    },
+    {
+      "path": "port/patches/scripts-a58-m05-objective-events.patch",
+      "stage_directory": "",
+      "sha256": "29e7a2b61d661b32c86cfa66a94530b804f50ddd0082107d2b2e7c947e7d8bb2"
+    },
+    {
+      "path": "port/patches/scripts-a58-m07-objective-events.patch",
+      "stage_directory": "",
+      "sha256": "2d9c61727ea74ef6c58550db5c4be5b34b71d10f92e1753c4c8cb37cb656cd47"
+    },
+    {
+      "path": "port/patches/wwui-a58-map-viewport.patch",
+      "stage_directory": "",
+      "sha256": "be182a8de5d02733ab571ddf7f213ebcd49a6585b188dda29b636135bc757503"
     }
   ],
-  "registry_sha256": "adde18ca4257d4203238e805b830e828f5b0678e42f6ebec792718978ec657d4"
+  "registry_sha256": "2442fd6e5a4fe424bbc59d6b36e8ff9724c04e405d37872e78a8efe50582597d"
 }

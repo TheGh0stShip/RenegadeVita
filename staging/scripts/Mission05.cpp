@@ -306,6 +306,8 @@ DECLARE_SCRIPT(M05_Objective_Controller, "")  // 100001
 			return;
 		}
 
+		// Conversation remark numbers 1-4 are not objective commands.
+		if (type >= CUSTOM_EVENT_SYSTEM_FIRST) return;
 		switch (param)
 		{
 			case 1: 

@@ -23,11 +23,11 @@
 // physics/scene data and decoded audio all share that heap, and physical M13
 // exhausted it (dev230 operator-new abort in the WAVE decoder) while ~15 MiB
 // of user memory sat unused. The SFO requests the extended application
-// budget (ATTRIBUTE2=12); 192 MiB of it goes to the C heap and vitaGL's
-// RAM pool takes the remainder above its reserve at vglInitExtended. 192 MiB
-// still leaves vitaGL a working pool if extended memory is unavailable.
+// budget (ATTRIBUTE2=12). The sparse registry and mesh tables moved over
+// 8 MiB out of fixed storage. Put 8 MiB in the shared heap to cover their
+// demand-allocated pages. vitaGL takes the remainder above its reserve.
 extern "C" {
-unsigned int _newlib_heap_size_user = 192U * 1024U * 1024U;
+unsigned int _newlib_heap_size_user = 200U * 1024U * 1024U;
 }
 
 namespace {

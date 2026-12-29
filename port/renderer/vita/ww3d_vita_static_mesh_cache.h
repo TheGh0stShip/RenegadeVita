@@ -385,7 +385,7 @@ private:
 	bool failed_;
 };
 
-enum StaticMeshEntryState {
+enum StaticMeshEntryState : uint8_t {
 	STATIC_MESH_ENTRY_EMPTY = 0,
 	STATIC_MESH_ENTRY_TOMBSTONE,
 	STATIC_MESH_ENTRY_READY,
@@ -412,6 +412,9 @@ struct StaticMeshEntry {
 	// dangle and it is dropped without being read.
 	uint32_t family;
 	StaticMeshEntryState state;
+	// Live records point back to their probe slot. Retired records link
+	// the free list using the same space.
+	uint16_t slot_or_next;
 	uint32_t vertex_count;
 	uint32_t triangle_count;
 	uint32_t pass_count;
@@ -444,6 +447,8 @@ struct StaticMeshCacheStatistics {
 	uint64_t evictions;
 	uint64_t invalidations;
 	uint64_t allocation_failures;
+	uint32_t failed_record_frame;
+	bool record_alloc_blocked;
 	uint64_t cached_batches;
 	uint64_t cached_triangles;
 	// Misses of a READY or INELIGIBLE entry, by first differing input group.
@@ -481,11 +486,21 @@ struct StaticMeshCacheStatistics {
 // instance, so many instances of one model do not lengthen its probe run.
 class StaticMeshCacheTable {
 public:
-	enum { Capacity = 16384, MaxRebuilds = 4 };
+	enum { Capacity = 16384, MaxRebuilds = 4, PageSize = 128, Limit = Capacity * 3 / 4 };
 	typedef void (*ReleaseBuffers)(uint32_t vertex_buffer, uint32_t index_buffer);
+	typedef void *(*Allocate)(size_t);
 
-	StaticMeshCacheTable() : entries_(), live_(0U), used_(0U), bytes_(0U),
-		volatile_(0U), next_family_(0U), release_(NULL) {}
+	// Allocation hook for testing storage exhaustion. Storage must be free-compatible.
+	explicit StaticMeshCacheTable(Allocate allocate = std::malloc) :
+		slots_(), pages_(), issued_(0U), free_head_(0U), allocate_(allocate),
+		live_(0U), used_(0U), bytes_(0U), volatile_(0U), next_family_(0U), release_(NULL) {}
+	StaticMeshCacheTable(const StaticMeshCacheTable &) = delete;
+	StaticMeshCacheTable &operator=(const StaticMeshCacheTable &) = delete;
+	~StaticMeshCacheTable() {
+		// The renderer owns GL shutdown. Never call vitaGL during static destruction.
+		release_ = NULL;
+		Clear();
+	}
 
 	void Set_Release_Callback(ReleaseBuffers release) { release_ = release; }
 
@@ -493,11 +508,13 @@ public:
 		const void *instance = NULL) {
 		uint32_t slot = Hash(model, instance);
 		for (uint32_t probe = 0U; probe < Capacity; ++probe) {
-			StaticMeshEntry &entry = entries_[slot];
-			if (entry.state == STATIC_MESH_ENTRY_EMPTY) return NULL;
-			if (entry.state != STATIC_MESH_ENTRY_TOMBSTONE && entry.model == model &&
-				entry.user_lighting == user_lighting && entry.instance == instance)
-				return &entry;
+			const uint16_t id = slots_[slot];
+			if (id == Empty) return NULL;
+			if (id != Tombstone) {
+				StaticMeshEntry &entry = Record(id);
+				if (entry.model == model && entry.user_lighting == user_lighting &&
+					entry.instance == instance) return &entry;
+			}
 			slot = (slot + 1U) & (Capacity - 1U);
 		}
 		return NULL;
@@ -505,24 +522,38 @@ public:
 
 	// Returns NULL when the table is too full; the caller then draws normally.
 	// Shared entries (no instance) start a new family; instance entries join
-	// the given one. Any insertion may compact the table and move entries.
+	// the given one. Compaction only moves indices, never live entries.
 	StaticMeshEntry *Insert(const void *model, const void *user_lighting,
-		const void *instance = NULL, uint32_t family = 0U) {
-		if (used_ >= (3U * Capacity) / 4U) Compact();
-		if (used_ >= (Capacity * 3U) / 4U) return NULL;
-		uint32_t slot = Hash(model, instance);
-		StaticMeshEntry *reuse = NULL;
-		for (uint32_t probe = 0U; probe < Capacity; ++probe) {
-			StaticMeshEntry &entry = entries_[slot];
-			if (entry.state == STATIC_MESH_ENTRY_TOMBSTONE && reuse == NULL) reuse = &entry;
-			if (entry.state == STATIC_MESH_ENTRY_EMPTY) {
-				if (reuse == NULL) { reuse = &entry; ++used_; }
-				break;
-			}
-			slot = (slot + 1U) & (Capacity - 1U);
+		const void *instance = NULL, uint32_t family = 0U, bool *allocation_failed = NULL) {
+		if (allocation_failed) *allocation_failed = false;
+		if (live_ >= Limit) return NULL;
+		if (used_ >= Limit && !Compact()) {
+			if (allocation_failed) *allocation_failed = true;
+			return NULL;
 		}
-		if (reuse == NULL) return NULL;
+		uint32_t slot = Hash(model, instance);
+		while (slots_[slot] != Empty && slots_[slot] != Tombstone)
+			slot = (slot + 1U) & (Capacity - 1U);
+		uint16_t id = free_head_;
+		if (id != Empty) {
+			free_head_ = Record(id).slot_or_next;
+		} else {
+			if (issued_ % PageSize == 0U) {
+				StaticMeshEntry *page = static_cast<StaticMeshEntry *>(
+					allocate_(PageSize * sizeof(StaticMeshEntry)));
+				if (!page) {
+					if (allocation_failed) *allocation_failed = true;
+					return NULL;
+				}
+				pages_[issued_ / PageSize] = page;
+			}
+			id = ++issued_;
+		}
+		if (slots_[slot] == Empty) ++used_;
+		slots_[slot] = id;
+		StaticMeshEntry *reuse = &Record(id);
 		std::memset(reuse, 0, sizeof(*reuse));
+		reuse->slot_or_next = static_cast<uint16_t>(slot);
 		reuse->model = model;
 		reuse->user_lighting = user_lighting;
 		reuse->instance = instance;
@@ -569,7 +600,10 @@ public:
 			entry.state == STATIC_MESH_ENTRY_TOMBSTONE) return;
 		if (entry.state == STATIC_MESH_ENTRY_VOLATILE) --volatile_;
 		Release_Storage(entry);
-		std::memset(&entry, 0, sizeof(entry));
+		const uint16_t slot = entry.slot_or_next;
+		entry.slot_or_next = free_head_;
+		free_head_ = slots_[slot];
+		slots_[slot] = Tombstone;
 		entry.state = STATIC_MESH_ENTRY_TOMBSTONE;
 		--live_;
 	}
@@ -581,10 +615,10 @@ public:
 		uint32_t removed = 0U;
 		uint32_t slot = Hash(model);
 		for (uint32_t probe = 0U; probe < Capacity; ++probe) {
-			StaticMeshEntry &entry = entries_[slot];
-			if (entry.state == STATIC_MESH_ENTRY_EMPTY) break;
-			if (entry.state != STATIC_MESH_ENTRY_TOMBSTONE && entry.model == model) {
-				Remove(entry);
+			const uint16_t id = slots_[slot];
+			if (id == Empty) break;
+			if (id != Tombstone && Record(id).model == model) {
+				Remove(Record(id));
 				++removed;
 			}
 			slot = (slot + 1U) & (Capacity - 1U);
@@ -614,11 +648,16 @@ public:
 
 	// Mirrors DX8MeshRendererClass::Invalidate().
 	void Clear() {
+		if (!issued_) return;
 		for (uint32_t i = 0U; i < Capacity; ++i) {
-			if (entries_[i].state != STATIC_MESH_ENTRY_EMPTY &&
-				entries_[i].state != STATIC_MESH_ENTRY_TOMBSTONE) Release_Storage(entries_[i]);
+			if (slots_[i] != Empty && slots_[i] != Tombstone) Release_Storage(Record(slots_[i]));
 		}
-		std::memset(entries_, 0, sizeof(entries_));
+		for (uint32_t first = 0U; first < issued_; first += PageSize) {
+			std::free(pages_[first / PageSize]);
+			pages_[first / PageSize] = NULL;
+		}
+		std::memset(slots_, 0, sizeof(slots_));
+		issued_ = free_head_ = 0U;
 		live_ = used_ = 0U;
 		bytes_ = 0U;
 		volatile_ = 0U;
@@ -637,7 +676,8 @@ public:
 		while (bytes_ > budget) {
 			StaticMeshEntry *oldest = NULL;
 			for (uint32_t i = 0U; i < Capacity; ++i) {
-				StaticMeshEntry &entry = entries_[i];
+				if (slots_[i] == Empty || slots_[i] == Tombstone) continue;
+				StaticMeshEntry &entry = Record(slots_[i]);
 				if (entry.state != STATIC_MESH_ENTRY_READY || entry.bytes == 0U ||
 					entry.last_used_frame == current_frame) continue;
 				if (oldest == NULL || static_cast<int32_t>(entry.last_used_frame -
@@ -655,9 +695,8 @@ public:
 	uint32_t Evict_Stale(uint32_t current_frame, uint32_t max_age) {
 		uint32_t evicted = 0U;
 		for (uint32_t i = 0U; i < Capacity; ++i) {
-			StaticMeshEntry &entry = entries_[i];
-			if (entry.state == STATIC_MESH_ENTRY_EMPTY ||
-				entry.state == STATIC_MESH_ENTRY_TOMBSTONE) continue;
+			if (slots_[i] == Empty || slots_[i] == Tombstone) continue;
+			StaticMeshEntry &entry = Record(slots_[i]);
 			if (current_frame - entry.last_used_frame > max_age) {
 				Remove(entry);
 				++evicted;
@@ -669,8 +708,18 @@ public:
 	uint32_t Live() const { return live_; }
 	uint32_t Bytes() const { return bytes_; }
 	uint32_t Volatile() const { return volatile_; }
+	size_t Record_Bytes() const {
+		return ((issued_ + PageSize - 1U) / PageSize) * PageSize * sizeof(StaticMeshEntry);
+	}
 
 private:
+	enum : uint16_t { Empty = 0U, Tombstone = 0xffffU };
+	static_assert(Limit < 0xffff && Limit % PageSize == 0, "record index and page bounds");
+	StaticMeshEntry &Record(uint16_t id) {
+		const uint32_t offset = id - 1U;
+		return pages_[offset / PageSize][offset % PageSize];
+	}
+
 	static uint32_t Hash(const void *model, const void *instance = NULL) {
 		uintptr_t key = reinterpret_cast<uintptr_t>(model);
 		if (instance != NULL)
@@ -687,30 +736,31 @@ private:
 	}
 
 	// Rehash in place to drop tombstones when the table fills with them.
-	void Compact() {
-		if (used_ == live_) return;
-		StaticMeshEntry *saved = static_cast<StaticMeshEntry *>(
-			std::malloc(sizeof(StaticMeshEntry) * (live_ != 0U ? live_ : 1U)));
-		if (saved == NULL) return;
+	bool Compact() {
+		uint16_t *saved = live_ ? static_cast<uint16_t *>(allocate_(sizeof(uint16_t) * live_)) : NULL;
+		if (live_ && !saved) return false;
 		uint32_t count = 0U;
 		for (uint32_t i = 0U; i < Capacity; ++i) {
-			if (entries_[i].state != STATIC_MESH_ENTRY_EMPTY &&
-				entries_[i].state != STATIC_MESH_ENTRY_TOMBSTONE) saved[count++] = entries_[i];
+			if (slots_[i] != Empty && slots_[i] != Tombstone) saved[count++] = slots_[i];
 		}
-		std::memset(entries_, 0, sizeof(entries_));
-		used_ = live_ = 0U;
+		std::memset(slots_, 0, sizeof(slots_));
+		used_ = live_;
 		for (uint32_t i = 0U; i < count; ++i) {
-			uint32_t slot = Hash(saved[i].model, saved[i].instance);
-			while (entries_[slot].state != STATIC_MESH_ENTRY_EMPTY)
+			StaticMeshEntry &entry = Record(saved[i]);
+			uint32_t slot = Hash(entry.model, entry.instance);
+			while (slots_[slot] != Empty)
 				slot = (slot + 1U) & (Capacity - 1U);
-			entries_[slot] = saved[i];
-			++used_;
-			++live_;
+			slots_[slot] = saved[i];
+			entry.slot_or_next = static_cast<uint16_t>(slot);
 		}
 		std::free(saved);
+		return true;
 	}
 
-	StaticMeshEntry entries_[Capacity];
+	uint16_t slots_[Capacity];
+	StaticMeshEntry *pages_[Limit / PageSize];
+	uint16_t issued_, free_head_;
+	Allocate allocate_;
 	uint32_t live_;
 	uint32_t used_;
 	uint32_t bytes_;
@@ -827,11 +877,23 @@ inline StaticMeshEntry *Static_Mesh_Insert(StaticMeshCacheTable &table,
 	StaticMeshCacheStatistics &statistics, const void *model, const void *user_lighting,
 	const void *instance, uint32_t family, uint32_t frame, uint32_t stale_frames)
 {
-	StaticMeshEntry *entry = table.Insert(model, user_lighting, instance, family);
-	if (entry == NULL) {
+	// A page or compaction failure affects new admissions only. Live entries
+	// still hit, and the caller can always draw using the original path.
+	if (statistics.record_alloc_blocked && statistics.failed_record_frame == frame) return NULL;
+	statistics.record_alloc_blocked = false;
+	bool failed = false;
+	StaticMeshEntry *entry = table.Insert(model, user_lighting, instance, family, &failed);
+	if (entry == NULL && !failed) {
 		statistics.evictions += table.Evict_Stale(frame, stale_frames);
-		entry = table.Insert(model, user_lighting, instance, family);
-		if (entry == NULL) return NULL;
+		entry = table.Insert(model, user_lighting, instance, family, &failed);
+	}
+	if (entry == NULL) {
+		if (failed) {
+			++statistics.allocation_failures;
+			statistics.failed_record_frame = frame;
+			statistics.record_alloc_blocked = true;
+		}
+		return NULL;
 	}
 	entry->last_used_frame = frame;
 	return entry;

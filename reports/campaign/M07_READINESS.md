@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev500 · December 28, 2026
+
+Objectives 709 and 710 both use 100717. The radar now keeps the marker until the last pending owner lets go. In the 33 ms route from M03, 709 stayed pending 233.78 seconds after 710 finished. The controller ignores system events and retains authored hide, resume and failure behavior. The independent 16 ms start failed at step 17. Legacy saves with an already-cleared marker and the on-screen result still need checks. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).
+
 ## Dev498 · December 28, 2026
 
 The assisted chain from M03 won M07 and loaded M08 at 33 ms. At 16 ms a separate assisted start from M06 failed at M07 step 17 of 34. Both unassisted M07 starts failed. The 16 ms player had zero health and the 33 ms log recorded Sydney’s death while the player survived. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).

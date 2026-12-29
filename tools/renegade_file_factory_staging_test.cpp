@@ -229,7 +229,8 @@ int main()
 		}
 		CHECK(bank.Bytes() == 320 && bank.Contains("STEP19.wav"));
 		FileClass *a = bank.Get("Step19.wav"), *b = bank.Get("step19.wav");
-		CHECK(a && b && a != b && a->Open() && b->Open());
+		CHECK(a && b && a != b && !a->Open(FileClass::WRITE) && !b->Write("x", 1));
+		CHECK(a->Open() && b->Open() && !a->Write("x", 1));
 		CHECK(bank.Hits() == 2 && a->Seek(8, SEEK_SET) == 8);
 		bank.Clear();
 		CHECK(!bank.Get("step19.wav") && !bank.Bytes() && !bank.Hits());

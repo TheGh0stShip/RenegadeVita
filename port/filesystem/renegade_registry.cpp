@@ -65,14 +65,46 @@ enum {
 
 struct RegistryValue {
 	char name[MAX_REGISTRY_NAME];
-	char value[MAX_REGISTRY_VALUE];
+	// Keep a terminator even if a full binary payload is read back as text.
+	char value[MAX_REGISTRY_VALUE + 1];
 	int binary_size;
 };
 
 struct RegistryStore {
+	// Most keys have few or no ordinary values. Keep handles and existing
+	// entries stable without reserving all 8192 payloads at startup.
+	enum { PageSize = 8 };
 	char path[MAX_REGISTRY_NAME];
-	RegistryValue values[MAX_REGISTRY_VALUES];
+	RegistryValue *pages[MAX_REGISTRY_VALUES / PageSize];
 	int value_count;
+
+	RegistryValue &At(int index) { return pages[index / PageSize][index % PageSize]; }
+	RegistryValue *Append()
+	{
+		if (value_count >= MAX_REGISTRY_VALUES) return NULL;
+		if (value_count % PageSize == 0) {
+			RegistryValue *page = static_cast<RegistryValue *>(malloc(sizeof(RegistryValue) * PageSize));
+			if (page == NULL) return NULL;
+			pages[value_count / PageSize] = page;
+		}
+		RegistryValue &slot = At(value_count++);
+		slot = RegistryValue{};
+		return &slot;
+	}
+	void Remove(int index)
+	{
+		--value_count;
+		if (index != value_count) At(index) = At(value_count);
+		if (value_count % PageSize == 0) {
+			free(pages[value_count / PageSize]);
+			pages[value_count / PageSize] = NULL;
+		}
+	}
+	void Clear()
+	{
+		while (value_count > 0) Remove(value_count - 1);
+	}
+	~RegistryStore() { Clear(); }
 };
 
 RegistryStore g_registry[MAX_REGISTRY_KEYS] = {};
@@ -133,19 +165,17 @@ RegistryValue *Find_Value(int key, const char *name, bool create)
 	}
 	RegistryStore &store = g_registry[key];
 	for (int index = 0; index < store.value_count; ++index) {
-		if (strcmp(store.values[index].name, name) == 0) {
-			return &store.values[index];
+		if (strcmp(store.At(index).name, name) == 0) {
+			return &store.At(index);
 		}
 	}
 	if (!create || store.value_count == MAX_REGISTRY_VALUES) {
 		return NULL;
 	}
-	RegistryValue &value = store.values[store.value_count++];
-	strncpy(value.name, name, sizeof(value.name) - 1U);
-	value.name[sizeof(value.name) - 1U] = 0;
-	value.value[0] = 0;
-	value.binary_size = 0;
-	return &value;
+	RegistryValue *value = store.Append();
+	if (value == NULL) return NULL;
+	strncpy(value->name, name, sizeof(value->name) - 1U);
+	return value;
 }
 
 void Copy_Wide_To_Narrow(const WCHAR *source, char *destination, size_t capacity)
@@ -225,7 +255,10 @@ void RegistryClass::Set_Int(const char *name, int value)
 			return;
 		}
 		RegistryValue *entry = Find_Value(Key, name, true);
-		if (entry != NULL) snprintf(entry->value, sizeof(entry->value), "%d", value);
+		if (entry != NULL) {
+			entry->binary_size = 0;
+			snprintf(entry->value, MAX_REGISTRY_VALUE, "%d", value);
+		}
 	}
 }
 
@@ -249,7 +282,10 @@ void RegistryClass::Set_Float(const char *name, float value)
 {
 	if (!IsLocked) {
 		RegistryValue *entry = Find_Value(Key, name, true);
-		if (entry != NULL) snprintf(entry->value, sizeof(entry->value), "%.9g", value);
+		if (entry != NULL) {
+			entry->binary_size = 0;
+			snprintf(entry->value, MAX_REGISTRY_VALUE, "%.9g", value);
+		}
 	}
 }
 
@@ -298,8 +334,9 @@ bool RegistryClass::Set_String_Checked(const char *name, const char *value)
 	}
 	RegistryValue *entry = Find_Value(Key, name, true);
 	if (entry == NULL) return false;
-	strncpy(entry->value, value == NULL ? "" : value, sizeof(entry->value) - 1U);
-	entry->value[sizeof(entry->value) - 1U] = 0;
+	entry->binary_size = 0;
+	strncpy(entry->value, value == NULL ? "" : value, MAX_REGISTRY_VALUE - 1U);
+	entry->value[MAX_REGISTRY_VALUE - 1U] = 0;
 	return true;
 }
 
@@ -347,8 +384,9 @@ void RegistryClass::Set_Bin(const char *name, const void *buffer, int buffer_siz
 	if (IsLocked || buffer == NULL || buffer_size < 0) return;
 	RegistryValue *entry = Find_Value(Key, name, true);
 	if (entry != NULL) {
-		const int copy_size = buffer_size < (int)sizeof(entry->value) ? buffer_size : (int)sizeof(entry->value);
+		const int copy_size = buffer_size < MAX_REGISTRY_VALUE ? buffer_size : MAX_REGISTRY_VALUE;
 		memcpy(entry->value, buffer, (size_t)copy_size);
+		entry->value[copy_size] = 0;
 		entry->binary_size = copy_size;
 	}
 }
@@ -370,7 +408,7 @@ void RegistryClass::Get_Value_List(DynamicVectorClass<StringClass> &list)
 	if (Key < 0 || g_registry_count <= Key) return;
 	RegistryStore &store = g_registry[Key];
 	for (int index = 0; index < store.value_count; ++index) {
-		list.Add(StringClass(store.values[index].name));
+		list.Add(StringClass(store.At(index).name));
 	}
 }
 
@@ -387,8 +425,8 @@ void RegistryClass::Delete_Value(const char *name)
 	}
 	RegistryStore &store = g_registry[Key];
 	for (int index = 0; index < store.value_count; ++index) {
-		if (strcmp(store.values[index].name, name) == 0) {
-			store.values[index] = store.values[--store.value_count];
+		if (strcmp(store.At(index).name, name) == 0) {
+			store.Remove(index);
 			return;
 		}
 	}
@@ -404,7 +442,7 @@ void RegistryClass::Deleta_All_Values(void)
 		RenegadeMovieUnlocks::Clear();
 		return;
 	}
-	if (!IsLocked && Key >= 0 && g_registry_count > Key) g_registry[Key].value_count = 0;
+	if (!IsLocked && Key >= 0 && g_registry_count > Key) g_registry[Key].Clear();
 }
 
 void RegistryClass::Delete_Registry_Tree(char *) {}

@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev515](DEV515_PETRA_AND_SOUND.md) passed 11 new inventory checks, three M08 mid-flight continuations and a full assisted host campaign. Verify the M08 canyon sequences and prison drop triggers during ordinary play. Recheck M10 Resume, unassisted campaign progression, M03 and M11 performance in motion and compatibility with older saves.
+
 [Dev514](DEV514_PETRA_AND_AIRSTRIP.md) completed all 12 missions on the host with assists. Check the M08 helicopter and M10 briefings during ordinary traversal, resolve five strict inventory mismatches, and measure M03 and M11 during movement. Verify M07 evacuation and the two M08 troop drop triggers. The full host campaign required assistance.
 
 [Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) passed the linked mixer and M03–M11 host checks. Compare both EVA exit paths on PSTV and repeat the M03, M08 and M11 opening benchmarks.

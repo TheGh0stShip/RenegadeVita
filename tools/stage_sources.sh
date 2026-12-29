@@ -3322,6 +3322,14 @@ test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "380b547
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-m08-petra-escort.patch"
 test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "810e41f4d3843dcd0acb5e0b81a550d004ce08e351f5bdcc1f671ab43e6d5e60"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-m08-petra-controller.patch"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "3fb052cc1859fb581bfecfe81fd796ea6ab35e304689ff3f24d6307175bd5161"
+
+test "$(sha256sum "$rv_stage/combat/weapons.cpp" | cut -d' ' -f1)" = "0ee2e2fcc3885cb31b3f265394872d49787fc5996368842e5cda2213549cee0a"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-inventory-empty-save.patch"
+test "$(sha256sum "$rv_stage/combat/weapons.cpp" | cut -d' ' -f1)" = "f71a86eee9c010412eeb41d57a615889891b72fc7a335ee562dad2a8ba534ae9"
 
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a

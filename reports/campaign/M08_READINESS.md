@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev515 · December 29, 2026
+
+[Petra C](../DEV515_PETRA_AND_SOUND.md#three-petra-canyon-sequences) · The three X8I sequences registered one participant each after all three mid-flight reloads. Rapid re-entry produced the same starts as the ordinary assisted route at 16, 33 and 50 ms. Older saves inside the active zone may require exiting and entering again. PSTV loaded the mid-flight save with matching object and observer counts and exited normally. The log does not identify the three participants. The X8D prison drops still need ordinary activation evidence.
+
 ## Dev514 · December 29, 2026
 
 [Petra Canyon](../DEV514_PETRA_AND_AIRSTRIP.md#m08-escort) · All 12 new checkpoints held the correct escort ID. The new saves reached the second patrol after cold loading at 16, 33 and 50 ms. Earlier checkpoints taken after the helicopter spawned retain the missing registration. [PSTV](../DEV514_PETRA_AND_AIRSTRIP.md#playstation-tv-after-the-cutoff) followed the active helicopter from 100795 to 100800 after loading a prepared save. Normal activation and visual review remain open.

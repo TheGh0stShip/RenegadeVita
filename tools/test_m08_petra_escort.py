@@ -34,7 +34,10 @@ class PetraEscortTests(unittest.TestCase):
             before, _ = replay_to_patch(directory, "scripts", [STAGED.name],
                                         "scripts-m08-petra-escort.patch")
             after = (Path(directory) / STAGED.name).read_bytes()
-            self.assertEqual(after, STAGED.read_bytes())
+            # The controller patch only changes an earlier part of this file.
+            marker = b"DECLARE_SCRIPT(M08_Sakura,"
+            final = STAGED.read_bytes()
+            self.assertEqual(after[after.index(marker):], final[final.index(marker):])
             # Keep all save slots, action priorities, callbacks and later scripts unchanged.
             def outside_registration(text):
                 actor = text.index("DECLARE_SCRIPT(M08_Sakura,")

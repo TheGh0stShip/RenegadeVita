@@ -1,0 +1,499 @@
+--- a/mission08.cpp
++++ b/mission08.cpp
+@@ -3827,6 +3827,18 @@
+ 	
+ };
+ 
++// Internal registration from the existing frame-zero flight observer.
++// The last authored event in Mission8.h is 8048.
++static const int M08_PETRA_C_FLIGHT_STARTED = 8049;
++
++// The installed map activates 109626. Use the same owner for status,
++// vehicle registration, unit callbacks and deactivation.
++static GameObject *M08_Find_Petra_C()
++{
++	GameObject *controller = Commands->Find_Object(109626);
++	return controller ? controller : Commands->Find_Object(100389);
++}
++
+ // Petra B
+ 
+ DECLARE_SCRIPT(M08_Petra_B_Controller, "")  //100346
+@@ -3899,7 +3911,7 @@
+ 				GameObject * player_vehicle = Commands->Create_Object("Nod_Stealth_Tank_Player", Vector3(145.898f, 269.404f, -14.918f));
+ 				Commands->Set_Facing(player_vehicle, 150.000f);
+ 				// Send the player vehicle id to Petra_C
+-				Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PLAYER_VEHICLE_ID, Commands->Get_ID(player_vehicle), 0.0f);
++				Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PLAYER_VEHICLE_ID, Commands->Get_ID(player_vehicle), 0.0f);
+ 			}
+ 
+ 		}
+@@ -4217,7 +4229,7 @@
+ 
+ // Petra C
+ 
+-DECLARE_SCRIPT(M08_Petra_C_Controller, "")  //100389
++DECLARE_SCRIPT(M08_Petra_C_Controller, "")
+ {
+ 	int m08_petra_c1_unit;
+ 	int m08_petra_c2_unit;
+@@ -4228,6 +4240,9 @@
+ 	bool petra_c_active;
+ 	bool created_vehicle;
+ 	int player_vehicle_id;
++	// A cinematic starts before its participant registers at frame 401.
++	// Track the owner until the primary registers, then track that flight.
++	int pending_drop[3] = {};
+ 	
+ 	// Register variables to be Auto-Saved
+ 	// All variables must have a unique ID, less than 256, that never changes
+@@ -4242,6 +4257,9 @@
+ 		SAVE_VARIABLE( petra_c_active, 7 );
+ 		SAVE_VARIABLE( created_vehicle, 8 );
+ 		SAVE_VARIABLE( player_vehicle_id, 9 );
++		SAVE_VARIABLE( pending_drop[0], 10 );
++		SAVE_VARIABLE( pending_drop[1], 11 );
++		SAVE_VARIABLE( pending_drop[2], 12 );
+ 	}
+ 
+ 	void Created(GameObject * obj)
+@@ -4261,6 +4279,20 @@
+ 		
+ 	}
+ 
++	void Start_Drop(int index, int first, int &last, const char *sequence)
++	{
++		if (pending_drop[index] && Commands->Find_Object(pending_drop[index])) return;
++		const int next = last == first ? first + 1 : first;
++		GameObject *location = Commands->Find_Object(next);
++		if (!location) return;
++		GameObject *owner = Commands->Create_Object("Invisible_Object", Commands->Get_Position(location));
++		if (!owner) return;
++		last = next;
++		pending_drop[index] = Commands->Get_ID(owner);
++		Commands->Set_Facing(owner, Commands->Get_Facing(location));
++		Commands->Attach_Script(owner, "Test_Cinematic", sequence);
++	}
++
+ 	void Custom (GameObject * obj, int type, int param, GameObject * sender)
+ 	{
+ 		if(type == M08_PLAYER_VEHICLE_ID)
+@@ -4277,9 +4309,9 @@
+ 			Commands->Create_Logical_Sound(obj, M08_PETRA_C_LOGICAL, Vector3 (0,0,0), 2500.0f);
+ 
+ 			// Custom to bring in helo troop drop
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_HELO_KILLED, 1, 0.0f);
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_HELO_KILLED, 2, 1.0f);
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_HELO_KILLED, 3, 2.0f);
++			Commands->Send_Custom_Event(obj, obj, M08_PETRA_C_HELO_KILLED, 1, 0.0f);
++			Commands->Send_Custom_Event(obj, obj, M08_PETRA_C_HELO_KILLED, 2, 1.0f);
++			Commands->Send_Custom_Event(obj, obj, M08_PETRA_C_HELO_KILLED, 3, 2.0f);
+ 
+ 		}
+ 		if(type == M08_PETRA_C_DEACTIVATE && petra_c_active)
+@@ -4288,145 +4320,133 @@
+ 
+ 			Commands->Create_Logical_Sound(obj, M08_PETRA_C_LOGICAL, Vector3 (0,0,0), 2500.0f);
+ 		}
+-		if(type == M08_PETRA_C_CREATED)
+-		{
+-			switch(param)
+-			{
+-			case 1:
+-				{
+-					m08_petra_c1_unit++;
+-				}
+-				break;
+-			case 2:
+-				{
+-					m08_petra_c2_unit++;
+-				}
+-				break;
+-			case 3:
+-				{
+-					m08_petra_c3_unit++;
+-				}
+-				break;
+-			}
+-		}
+-
+-		if(type == M08_PETRA_C_KILLED)
+-		{
+-			switch(param)
+-			{
+-			case 1:
+-				{
+-					m08_petra_c1_unit--;
+-				}
+-				break;
+-			case 2:
+-				{
+-					m08_petra_c2_unit--;
+-				}
+-				break;
+-			case 3:
+-				{
+-					m08_petra_c3_unit--;
+-				}
+-				break;
+-			}
+-		}
+-
+-		if((type == M08_PETRA_C_KILLED || type == M08_PETRA_C_HELO_KILLED) && petra_c_active)
+-		{
+-			
+-			switch(param)
+-			{
+-			case 1:
+-				{
+-					if(m08_petra_c1_unit == 0)
+-					{
+-						GameObject * drop_loc = Commands->Find_Object(111759);
+-						float drop_facing = Commands->Get_Facing(drop_loc);
+-
+-						if(c1_last_loc == 111759)
+-						{
+-							drop_loc = Commands->Find_Object(111760);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c1_last_loc = 111760;
+-						}
+-						else if(c1_last_loc == 111760)
+-						{
+-							drop_loc = Commands->Find_Object(111759);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c1_last_loc = 111759;
+-						}
+-						
+-						GameObject * chinook_obj1 = Commands->Create_Object ( "Invisible_Object", Commands->Get_Position(drop_loc));
+-						Commands->Set_Facing(chinook_obj1, drop_facing);
+-						Commands->Attach_Script(chinook_obj1, "Test_Cinematic", "X8I_TroopDropC1.txt");
+-					}
+-				}
+-				break;
+-			case 2:
+-				{
+-					if(m08_petra_c2_unit == 0)
+-					{
+-						GameObject * drop_loc = Commands->Find_Object(111761);
+-						float drop_facing = Commands->Get_Facing(drop_loc);
+-
+-						if(c2_last_loc == 111761)
+-						{
+-							drop_loc = Commands->Find_Object(111762);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c2_last_loc = 111762;
+-						}
+-						else if(c2_last_loc == 111762)
+-						{
+-							drop_loc = Commands->Find_Object(111761);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c2_last_loc = 111761;
+-						}
+-						
+-						GameObject * chinook_obj1 = Commands->Create_Object ( "Invisible_Object", Commands->Get_Position(drop_loc));
+-						Commands->Set_Facing(chinook_obj1, drop_facing);
+-						Commands->Attach_Script(chinook_obj1, "Test_Cinematic", "X8I_TroopDropC2.txt");
+-					}
+-				}
+-				break;
+-			case 3:
+-				{
+-					if(m08_petra_c3_unit == 0)
+-					{
+-						GameObject * drop_loc = Commands->Find_Object(111763);
+-						float drop_facing = Commands->Get_Facing(drop_loc);
+-
+-						if(c3_last_loc == 111763)
+-						{
+-							drop_loc = Commands->Find_Object(111764);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c3_last_loc = 111764;
+-						}
+-						else if(c3_last_loc == 111764)
+-						{
+-							drop_loc = Commands->Find_Object(111763);
+-							drop_facing = Commands->Get_Facing(drop_loc);
+-							c3_last_loc = 111763;
+-						}
+-						
+-						GameObject * chinook_obj1 = Commands->Create_Object ( "Invisible_Object", Commands->Get_Position(drop_loc));
+-						Commands->Set_Facing(chinook_obj1, drop_facing);
+-						Commands->Attach_Script(chinook_obj1, "Test_Cinematic", "X8I_TroopDropC3.txt");
+-					}
+-				}
+-				break;
+-			}
+-		}
+-		
+-	}
+-
++		if (type == M08_PETRA_C_FLIGHT_STARTED) {
++			if (sender && param >= 1 && param <= 3 && pending_drop[param - 1])
++				pending_drop[param - 1] = Commands->Get_ID(sender);
++			return;
++		}
++		if (type != M08_PETRA_C_CREATED && type != M08_PETRA_C_KILLED &&
++			type != M08_PETRA_C_HELO_KILLED) return;
++		if (param < 1 || param > 3) return;
++		const int index = param - 1;
++		int *counts[] = { &m08_petra_c1_unit, &m08_petra_c2_unit, &m08_petra_c3_unit };
++		int &count = *counts[index];
++		if (type == M08_PETRA_C_CREATED) {
++			pending_drop[index] = 0;
++			++count;
++			return;
++		}
++		if (type == M08_PETRA_C_KILLED) {
++			if (count <= 0) return;
++			--count;
++		} else if (sender && sender != obj) {
++			// Only the current flight can release its pending slot. An old
++			// primary may still exist after its participant left the area.
++			if (pending_drop[index] != Commands->Get_ID(sender)) return;
++			pending_drop[index] = 0;
++		}
++		if (!petra_c_active || count != 0) return;
++		switch (param) {
++			case 1: Start_Drop(index, 111759, c1_last_loc, "X8I_TroopDropC1.txt"); break;
++			case 2: Start_Drop(index, 111761, c2_last_loc, "X8I_TroopDropC2.txt"); break;
++			case 3: Start_Drop(index, 111763, c3_last_loc, "X8I_TroopDropC3.txt"); break;
++		}
++	}
+ };
+ 
+ DECLARE_SCRIPT(M08_Petra_C_Unit, "Unit_ID=0:int")
+ {
+ 	
+ 	enum{GO_STAR, GO_PETRA_C};
+-
++	bool following = false;
++	bool follow_timer_pending = false;
++
++	REGISTER_VARIABLES()
++	{
++		SAVE_VARIABLE( following, 1 );
++		SAVE_VARIABLE( follow_timer_pending, 2 );
++	}
++
++	void Created(GameObject *obj)
++	{
++		const int unit_id = Get_Int_Parameter("Unit_ID");
++		GameObject *controller = M08_Find_Petra_C();
++		if (!controller) return;
++		Commands->Send_Custom_Event(obj, controller, M08_PETRA_C_CREATED, unit_id, 0.0f);
++		Commands->Send_Custom_Event(obj, controller, M08_PETRA_C_UNIT_STATUS, unit_id, 0.0f);
++	}
++
++	void Follow(GameObject *obj)
++	{
++		ActionParamsStruct params;
++		params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN - 5, GO_STAR);
++		params.Set_Movement(STAR, RUN, 1.5f);
++		Commands->Action_Goto(obj, params);
++		// Engine observer timers survive saves and append on every call.
++		if (!follow_timer_pending) {
++			follow_timer_pending = true;
++			Commands->Start_Timer(obj, this, 20.0f, GO_STAR);
++		}
++	}
++
++	void Timer_Expired(GameObject *obj, int timer_id)
++	{
++		if (timer_id != GO_STAR || !follow_timer_pending) return;
++		follow_timer_pending = false;
++		if (following) Follow(obj);
++	}
++
++	void Custom(GameObject *obj, int type, int param, GameObject *sender)
++	{
++		if (type != M08_PETRA_C_UNIT_STATUS) return;
++		following = param == 1;
++		Commands->Action_Reset(obj, INNATE_PRIORITY_ENEMY_SEEN + 5);
++		if (following) {
++			Follow(obj);
++		} else {
++			ActionParamsStruct params;
++			params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN + 5, GO_PETRA_C);
++			params.Set_Movement(Commands->Find_Object(100370), RUN, 8.5f);
++			Commands->Action_Goto(obj, params);
++		}
++	}
++
++	void Sound_Heard(GameObject* obj, const CombatSound & sound)
++	{
++		ActionParamsStruct params;
++		
++		if ( sound.Type == M08_PETRA_C_LOGICAL )
++		{
++			int unit_id = Commands->Get_ID(obj);
++			Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PETRA_C_UNIT_STATUS, unit_id, 0.0f);
++		}
++
++	}
++
++	void Action_Complete(GameObject * obj, int action_id, ActionCompleteReason reason)
++	{
++		ActionParamsStruct params;
++
++		if(action_id == GO_PETRA_C && reason == ACTION_COMPLETE_NORMAL)
++		{
++			Commands->Apply_Damage( obj, 10000.0f, "STEEL");
++		}
++		
++		
++	}
++
++
++	void Killed (GameObject * obj, GameObject * killer)
++	{
++		int unit_id = Get_Int_Parameter("Unit_ID");
++		Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PETRA_C_KILLED, unit_id, 0.0f);
++	}
++
++};
++
++DECLARE_SCRIPT(M08_Petra_C_Helo, "Unit_ID=0:int")
++{
++	
+ 	// Register variables to be Auto-Saved
+ 	// All variables must have a unique ID, less than 256, that never changes
+ 	REGISTER_VARIABLES()
+@@ -4434,110 +4454,17 @@
+ //		SAVE_VARIABLE( m08_petra_a1_unit, 1 );
+ 	}
+ 
+-	void Created(GameObject * obj)
+-	{
+-		ActionParamsStruct params;
+-
++	void Created(GameObject *obj)
++	{
++		GameObject *controller = M08_Find_Petra_C();
++		if (controller) Commands->Send_Custom_Event(obj, controller,
++			M08_PETRA_C_FLIGHT_STARTED, Get_Int_Parameter("Unit_ID"), 0.0f);
++	}
++
++	void Killed (GameObject * obj, GameObject * killer)
++	{
+ 		int unit_id = Get_Int_Parameter("Unit_ID");
+-		Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_CREATED, unit_id, 0.0f);
+-
+-		Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_UNIT_STATUS, unit_id, 0.0f);
+-		
+-	}
+-
+-	void Timer_Expired(GameObject * obj, int timer_id )
+-	{
+-		ActionParamsStruct params;
+-
+-		if(timer_id == GO_STAR)
+-		{
+-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN - 5, GO_STAR );
+-			params.Set_Movement( STAR, RUN, 1.5f );
+-			Commands->Action_Goto( obj, params );
+-
+-			Commands->Start_Timer (obj, this, 20.0f, GO_STAR);
+-		}
+-	}
+-
+-	void Custom (GameObject * obj, int type, int param, GameObject * sender)
+-	{
+-		ActionParamsStruct params;
+-
+-		if(type == M08_PETRA_C_UNIT_STATUS)
+-		{
+-			Commands->Action_Reset(obj, INNATE_PRIORITY_ENEMY_SEEN + 5);
+-
+-			bool petra_c_active = (param == 1) ? true : false;
+-
+-			if(petra_c_active)
+-			{
+-				params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN - 5, GO_STAR );
+-				params.Set_Movement( STAR, RUN, 1.5f );
+-				Commands->Action_Goto( obj, params );
+-
+-				Commands->Start_Timer (obj, this, 20.0f, GO_STAR);
+-			}
+-			else
+-			{
+-				params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, GO_PETRA_C );
+-				params.Set_Movement( Commands->Find_Object(100370), RUN, 8.5f );
+-				Commands->Action_Goto( obj, params );
+-			}
+-		}
+-	}
+-
+-	void Sound_Heard(GameObject* obj, const CombatSound & sound)
+-	{
+-		ActionParamsStruct params;
+-		
+-		if ( sound.Type == M08_PETRA_C_LOGICAL )
+-		{
+-			int unit_id = Commands->Get_ID(obj);
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_UNIT_STATUS, unit_id, 0.0f);
+-		}
+-
+-	}
+-
+-	void Action_Complete(GameObject * obj, int action_id, ActionCompleteReason reason)
+-	{
+-		ActionParamsStruct params;
+-
+-		if(action_id == GO_PETRA_C && reason == ACTION_COMPLETE_NORMAL)
+-		{
+-			Commands->Apply_Damage( obj, 10000.0f, "STEEL");
+-		}
+-		
+-		
+-	}
+-
+-
+-	void Killed (GameObject * obj, GameObject * killer)
+-	{
+-		int unit_id = Get_Int_Parameter("Unit_ID");
+-		Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_KILLED, unit_id, 0.0f);
+-	}
+-
+-};
+-
+-DECLARE_SCRIPT(M08_Petra_C_Helo, "Unit_ID=0:int")
+-{
+-	
+-	// Register variables to be Auto-Saved
+-	// All variables must have a unique ID, less than 256, that never changes
+-	REGISTER_VARIABLES()
+-	{
+-//		SAVE_VARIABLE( m08_petra_a1_unit, 1 );
+-	}
+-
+-	void Created(GameObject * obj)
+-	{
+-		
+-	}
+-
+-	void Killed (GameObject * obj, GameObject * killer)
+-	{
+-		int unit_id = Get_Int_Parameter("Unit_ID");
+-		Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_HELO_KILLED, unit_id, 0.0f);
++		Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PETRA_C_HELO_KILLED, unit_id, 0.0f);
+ 	}
+ 
+ };
+@@ -4560,7 +4487,7 @@
+ 	{
+ 		if (Commands->Is_A_Star(enterer))
+ 		{
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(109626), M08_PETRA_C_ACTIVATE, 1, 0.0f);
++			Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PETRA_C_ACTIVATE, 1, 0.0f);
+ 			
+ 		}
+ 	}
+@@ -4585,7 +4512,7 @@
+ 	{
+ 		if (Commands->Is_A_Star(enterer))
+ 		{
+-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100389), M08_PETRA_C_DEACTIVATE, 1, 0.0f);
++			Commands->Send_Custom_Event(obj, M08_Find_Petra_C(), M08_PETRA_C_DEACTIVATE, 1, 0.0f);
+ 			
+ 		}
+ 	}

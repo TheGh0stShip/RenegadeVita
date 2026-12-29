@@ -135,8 +135,17 @@ public:
 	// remarks, each in the order given.
 	void Plan(const char *name, bool positional, Rank rank = Planned, bool shared = false)
 	{
+		std::string key;
+		Plan_With_Key(name, positional, rank, shared, key);
+	}
+
+	// Reuse one scratch key across a batch of lookups. The name must be
+	// independent of the mutable key. Neither buffer is retained by reference.
+	void Plan_With_Key(const char *name, bool positional, Rank rank, bool shared, std::string &key)
+	{
 		if (name == nullptr || *name == 0 || std::strpbrk(name, "/\\:") != nullptr) return;
-		const std::string key = Key(name);
+		key.assign(name);
+		Fold_Key(key);
 		// The provider reads music in the background itself.
 		if (key.size() > 4U && key.compare(key.size() - 4U, 4U, ".mp3") == 0) return;
 		const auto found = index.find(key);
@@ -148,7 +157,7 @@ public:
 			if (rank <= known.rank) return;
 			known.rank = rank;
 			if (known.state == Evicted) known.state = Queued;
-			if (known.state == Queued) front[rank].push_back(found->second);
+			if (known.state == Queued) Enqueue(rank, found->second);
 			return;
 		}
 		Entry entry;
@@ -157,7 +166,7 @@ public:
 		entry.rank = rank;
 		entry.shared = shared;
 		index[key] = entries.size();
-		if (rank != Planned) front[rank].push_back(entries.size());
+		if (rank != Planned) Enqueue(rank, entries.size());
 		entries.push_back(entry);
 		++statistics.planned;
 	}
@@ -396,6 +405,7 @@ public:
 		entries.clear();
 		index.clear();
 		for (auto &queue : front) queue.clear();
+		for (size_t &first : front_begin) first = 0U;
 		cursor = 0U;
 		spoken_end = 0U;
 		trim_cursor = trim_target = 0U;
@@ -509,6 +519,7 @@ private:
 	std::vector<Entry> entries;
 	std::unordered_map<std::string, size_t> index;
 	std::vector<size_t> front[3]; // by rank, planned ones follow the cursor
+	size_t front_begin[3] = {};
 	size_t cursor = 0U;
 	// Exclusive upper bound on ready, non-shared streams opened at least
 	// twice. Indices remain stable when the level appends more sounds.
@@ -539,8 +550,13 @@ private:
 	static std::string Key(const char *name)
 	{
 		std::string key(name);
-		for (char &c : key) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
+		Fold_Key(key);
 		return key;
+	}
+
+	static void Fold_Key(std::string &key)
+	{
+		for (char &c : key) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
 	}
 
 	static bool Is_Wave(const unsigned char *data)
@@ -619,15 +635,32 @@ private:
 		++statistics.read;
 	}
 
+	void Enqueue(Rank rank, size_t at)
+	{
+		auto &queue = front[rank];
+		size_t &first = front_begin[rank];
+		// Reclaim a consumed prefix before growing the vector. Move at most
+		// one live index per discarded index, even with interleaved appends.
+		if (first && queue.size() == queue.capacity() && first >= queue.size() - first) {
+			queue.erase(queue.begin(), queue.begin() + first);
+			first = 0U;
+		}
+		queue.push_back(at);
+	}
+
 	bool Next(size_t &next)
 	{
 		for (const Rank rank : {Line, Remark}) {
-			std::vector<size_t> &queue = front[rank];
-			while (!queue.empty()) {
-				next = queue.front();
+			auto &queue = front[rank];
+			size_t &first = front_begin[rank];
+			while (first < queue.size()) {
+				next = queue[first];
+				// A blocked read keeps its place until it changes state.
 				if (entries[next].state == Queued && entries[next].rank == rank) return true;
-				queue.erase(queue.begin());
+				++first;
 			}
+			queue.clear();
+			first = 0U;
 		}
 		while (cursor < entries.size() && entries[cursor].state != Queued) ++cursor;
 		next = cursor;

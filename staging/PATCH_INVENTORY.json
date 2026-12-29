@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "a40a563df0d747d43327b9e91780f025117fcae8d26e95a2876b9ccd77610480",
-  "patch_count": 917,
+  "stage_script_sha256": "debf5849e6926543f0b60fc7ecbc09a5b218d1e5195d507378b25a29c5717023",
+  "patch_count": 919,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4588,7 +4588,17 @@
       "path": "port/patches/scripts-m08-petra-escort.patch",
       "stage_directory": "scripts",
       "sha256": "fec3f23775861df6fd5a433d47f39114c16c528c4893ebb039fd4a8d7cb2674f"
+    },
+    {
+      "path": "port/patches/scripts-m08-petra-controller.patch",
+      "stage_directory": "scripts",
+      "sha256": "5e6d3a9f3dfac4509d00cf6fa9c72737b7662de4011c57dff2856b887bcea3ea"
+    },
+    {
+      "path": "port/patches/combat-inventory-empty-save.patch",
+      "stage_directory": "",
+      "sha256": "4d747efb62b4ba3c17de06dbc8f42bc286690d85aad9a7487f10a86e6cf1fcf4"
     }
   ],
-  "registry_sha256": "719dc91201bab6c2f0a679726f2b973b05cf3c6fa3629b907d29dcb85681fbfb"
+  "registry_sha256": "55f40c87f4272c32d365cac529f241170d1560017ae1c65226d52168ccb980d9"
 }

@@ -4,38 +4,38 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 452,
+  "modules": 454,
   "lanes": {
    "pure": 191,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 174,
+   "sanitizer": 176,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 446
+   "unittest": 448
   },
   "tags": {
-   "compiles-host-c++": 244,
+   "compiles-host-c++": 246,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
-   "needs-retail-data": 21,
-   "needs-upstream": 73,
+   "needs-retail-data": 22,
+   "needs-upstream": 75,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 174,
+   "sanitizer": 176,
    "sanitizer-optional": 13,
-   "skips-without-retail": 20,
+   "skips-without-retail": 21,
    "tsan": 6,
    "uses-repo-build-dir": 3
   }
@@ -1872,6 +1872,21 @@
    ],
    "reasons": []
   },
+  "tools/test_inventory_persistence.py": {
+   "module": "tools.test_inventory_persistence",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_inventory_remaining_original_sources.py": {
    "module": "tools.test_inventory_remaining_original_sources",
    "kind": "unittest",
@@ -2092,6 +2107,24 @@
    "reasons": [
     "compiler: c++, g++",
     "-fsanitize always on"
+   ]
+  },
+  "tools/test_m08_petra_controller.py": {
+   "module": "tools.test_m08_petra_controller",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data, retail-pc/Data/M08.mix, retail-pc/Data/always.dat"
    ]
   },
   "tools/test_m08_petra_escort.py": {

@@ -43,10 +43,11 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 29, 2026, [dev514](DEV514_PETRA_AND_AIRSTRIP.md) is the
-latest internal alpha player build. It restores the M08 helicopter handoff
-and M10 airstrip briefings. An assisted host run passed all 12 missions.
-Unassisted campaign completion on the handheld remains open.
+As of December 29, 2026, [dev515](DEV515_PETRA_AND_SOUND.md) is the
+latest internal alpha player build. It restores the Petra Canyon sequences,
+preserves empty inventory state in new files and reduces speech queue work.
+The assisted host cleared all 12 missions. An unassisted campaign on a
+handheld remains open.
 The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
 remain dev419 and dev433. See [campaign beta readiness](campaign/BETA_READINESS.md)
 and [port status](PORT_STATUS.md) for outstanding checks.

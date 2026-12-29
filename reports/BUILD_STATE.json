@@ -1,4 +1,125 @@
 {
+  "dev515_petra_inventory_speech_20261229": {
+    "build": "A3.5-dev515",
+    "report": "reports/DEV515_PETRA_AND_SOUND.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "833e7ed509a500c64bdf50bf1dfe6d74a5a67bd52d772f833cc7134ddd17ddff",
+      "elf": "26656a351160cee8ea1a04534b2bfbfe222296788ef00ee11d8f190b4fbdeb75",
+      "self": "ebc1aacb9f3d10d78e7c3a849e5d4e9298deba5d2c882a80eb549bf79b96e91b",
+      "diagnostics": "051dd6a5756f4db8eded56fa1ac5c9be113048808c2df2e412d5d5ee7b309a16",
+      "host": "54f383b5746c3afc71fda46774784cacdbe15a69a270a931c183a29d23101066",
+      "inventory": "3d1a03593a42e2d7c12a1d1f14715592f9c033f9b394563a37bf46e3ca8313e5",
+      "registry": "55f40c87f4272c32d365cac529f241170d1560017ae1c65226d52168ccb980d9"
+    },
+    "patches": 919,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "host": {
+      "modules": 451,
+      "sanitizer_modules": 176,
+      "cases_including_skips": 2417,
+      "skipped": 20,
+      "m03_m11_fresh_process_reloads": 9,
+      "petra_reentry_pairs": 9,
+      "petra_midflight_continuations": 3,
+      "strict_new_saves": {
+        "tested": 11,
+        "matched": 11,
+        "prior_reader_matched": 5
+      },
+      "archived_files": {
+        "tested": 8,
+        "matched": 2,
+        "mismatched": {
+          "M03": 1,
+          "M08": 3,
+          "M10": 2
+        }
+      },
+      "sound_scan_pairs": 909,
+      "assisted_full_route": {
+        "start": "M13",
+        "finish": "M11",
+        "step_ms": 33,
+        "wins": 12,
+        "handoffs": 11,
+        "retries": 0,
+        "reported_goal_skips": 0,
+        "teleports": 0,
+        "restored_points": 45341,
+        "protection": true,
+        "grants": true,
+        "movie_requests_skipped": 36,
+        "main_menu": true
+      },
+      "unassisted_later_missions": {
+        "steps_ms": [
+          16,
+          33,
+          50
+        ],
+        "attempts": 27,
+        "won": 0,
+        "star_killed": 23,
+        "mission_failed": 3,
+        "time_limit": 1,
+        "previous_source_pairs": 27,
+        "identical_pilot_lines": 8254
+      }
+    },
+    "pstv_sessions": [
+      {
+        "map": "M08",
+        "fixture": "assisted host goal 13 at 33 ms, active Petra C flight",
+        "frames": 191,
+        "stationary": true,
+        "clean": true,
+        "all_inputs_released": true,
+        "physical_objects": 581,
+        "observer_references": 553,
+        "objective": 804,
+        "escort_path": 100800,
+        "quit": {
+          "primary": true,
+          "entries": 108,
+          "paused": 108,
+          "playing": 0
+        },
+        "writes": 5534,
+        "failed": 0,
+        "recovered": 0,
+        "silent": 0,
+        "opening": {
+          "med_p95_p99_worst_ms": [
+            21.001,
+            30.364,
+            31.846,
+            33.919
+          ],
+          "late": 1,
+          "fps": 45.56
+        },
+        "session": {
+          "med_p95_p99_worst_ms": [
+            20.267,
+            29.097,
+            30.957,
+            33.919
+          ],
+          "late": 1,
+          "fps": 47.87
+        },
+        "restored_files": 23,
+        "log_sha256": "10a12ad2ccebbe87065df8ff41bc849a6e7ca3b41acf925109b5d3d3fc1e1e7f"
+      }
+    ]
+  },
   "dev514_petra_airstrip_lighting_20261229": {
     "build": "A3.5-dev514",
     "report": "reports/DEV514_PETRA_AND_AIRSTRIP.md",

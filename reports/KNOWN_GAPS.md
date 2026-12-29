@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev515](DEV515_PETRA_AND_SOUND.md) leaves six older inventory mismatches unresolved. Verify the M08 canyon sequences and prison drop triggers during ordinary play. Recheck M10 Resume, unassisted campaign progression, M03 and M11 performance in motion and compatibility with older saves.
+
 [Dev514](DEV514_PETRA_AND_AIRSTRIP.md) Check the M08 helicopter and M10 briefings during ordinary traversal, resolve five strict inventory mismatches, and measure M03 and M11 during movement. Verify M07 evacuation and the two M08 troop drop triggers. The full host campaign required assistance.
 
 [Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) Compare ordinary EVA Resume and Quit on PSTV, measure M03 and M11 during movement and check M07 recruitment and loss. The M08 escort receiver and troop drop triggers remain unresolved. The 143 registry misses include 104 names counted across superseded models and 39 animation lookups with absent hierarchies.

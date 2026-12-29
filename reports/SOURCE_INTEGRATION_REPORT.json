@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev514",
+  "milestone": "A3.5-dev515",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 917,
-  "mechanically_patched_upstream_files": 1166,
+  "patch_count": 919,
+  "mechanically_patched_upstream_files": 1168,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1518,6 +1518,7 @@
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
     "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
+    "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
@@ -1794,6 +1795,7 @@
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
     "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-m08-petra-controller.patch/mission08.cpp",
     "patch-target/scripts-m08-petra-escort.patch/mission08.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
@@ -11190,6 +11192,24 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m08-petra-controller.patch",
+      "stage_directory": "scripts",
+      "sha256": "5e6d3a9f3dfac4509d00cf6fa9c72737b7662de4011c57dff2856b887bcea3ea",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-inventory-empty-save.patch",
+      "stage_directory": "",
+      "sha256": "4d747efb62b4ba3c17de06dbc8f42bc286690d85aad9a7487f10a86e6cf1fcf4",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/weapons.cpp"
       ]
     }
   ],

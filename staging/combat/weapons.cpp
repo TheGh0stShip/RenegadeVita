@@ -228,6 +228,7 @@ enum	{
 	MICROCHUNKID_WEAPON_EXISTS,
 	MICROCHUNKID_SAFETY_SET,
 	XXXMICROCHUNKID_OWNER_ERROR_ANGLE,
+	MICROCHUNKID_EXPLICIT_EMPTY = 33,
 };
 
 bool	WeaponClass::Save( ChunkSaveClass & csave )
@@ -262,6 +263,13 @@ bool	WeaponClass::Save( ChunkSaveClass & csave )
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_WEAPON_EXISTS, WeaponExists );
 		WRITE_MICRO_CHUNK( csave, MICROCHUNKID_SAFETY_SET, SafetySet );
 
+		// Old saves use this pair as a default. A live empty slot can
+		// have the same values. Keep both original fields for old readers.
+		if (ClipRounds == 0 && InventoryRounds < 0) {
+			unsigned char version = 1;
+			WRITE_MICRO_CHUNK( csave, MICROCHUNKID_EXPLICIT_EMPTY, version );
+		}
+
 	csave.End_Chunk();
 
 	if ( Owner != NULL ) {
@@ -290,6 +298,7 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 {
 	bool loaded = true;
 	bool variables_seen = false;
+	bool explicit_empty = false;
 	while (cload.Open_Chunk()) {
 		switch(cload.Cur_Chunk_ID()) {
 
@@ -298,6 +307,7 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 				if (variables_seen) loaded = false;
 				variables_seen = true;
 				int def_id = 0;
+				bool clip_seen = false, inventory_seen = false;
 
 				while (cload.Open_Micro_Chunk()) {
 					switch(cload.Cur_Micro_Chunk_ID()) {
@@ -309,8 +319,33 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_NEXT_ANIM_STATE, NextAnimState );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_CURR_ANIM_STATE, CurrentAnimState );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_UPDATE_MODEM, UpdateModel );
-						READ_SAFE_MICRO_CHUNK( cload, MICROCHUNKID_CLIP_ROUNDS, ClipRounds, int );
-						READ_SAFE_MICRO_CHUNK( cload, MICROCHUNKID_INVENTORY_ROUNDS, InventoryRounds, int );
+						case MICROCHUNKID_CLIP_ROUNDS:
+						case MICROCHUNKID_INVENTORY_ROUNDS:
+						{
+							const bool clip = cload.Cur_Micro_Chunk_ID() == MICROCHUNKID_CLIP_ROUNDS;
+							bool &seen = clip ? clip_seen : inventory_seen;
+							int value = 0;
+							if (seen || cload.Cur_Micro_Chunk_Length() != sizeof(value) ||
+								cload.Read(&value, sizeof(value)) != sizeof(value)) {
+								loaded = false;
+							} else {
+								seen = true;
+								if (clip) ClipRounds = value;
+								else InventoryRounds = value;
+							}
+							break;
+						}
+						case MICROCHUNKID_EXPLICIT_EMPTY:
+						{
+							unsigned char version = 0;
+							if (explicit_empty || cload.Cur_Micro_Chunk_Length() != sizeof(version) ||
+								cload.Read(&version, sizeof(version)) != sizeof(version) || version != 1) {
+								loaded = false;
+							} else {
+								explicit_empty = true;
+							}
+							break;
+						}
 						READ_SAFE_MICRO_CHUNK( cload, MICROCHUNKID_BURST_TIMER, BurstDelayTimer, float );
 						READ_SAFE_MICRO_CHUNK( cload, MICROCHUNKID_BURST_COUNT, BurstCount, int );
 						READ_MICRO_CHUNK( cload, MICROCHUNKID_DEFINITION_ID, def_id );
@@ -349,6 +384,10 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 					cload.Close_Micro_Chunk();
 				}
 
+				// The optional field only describes a complete, ambiguous pair.
+				if (explicit_empty && (!clip_seen || !inventory_seen ||
+					ClipRounds != 0 || InventoryRounds >= 0)) loaded = false;
+
 				// In an unknown state Update_State never comes to an end.
 				if ((unsigned)State > STATE_END_SWITCH) loaded = false;
 
@@ -385,8 +424,8 @@ bool	WeaponClass::Load( ChunkLoadClass &cload )
 			SaveLoadSystemClass::Is_Kind<SaveLoadSystemClass::KIND_RENDER_OBJ> );
 	}
 
-	// Legacy
-	if (Definition != NULL && ClipRounds == 0 && InventoryRounds < 0) {
+	// Preserve the original migration for unmarked saves.
+	if (!explicit_empty && Definition != NULL && ClipRounds == 0 && InventoryRounds < 0) {
 		ClipRounds = Definition->ClipSize;
 	}
 

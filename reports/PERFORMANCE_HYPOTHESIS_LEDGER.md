@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev515 · December 29, 2026
+
+[Speech planning](DEV515_PETRA_AND_SOUND.md#speech-planning-measurements) · Repeated temporary strings and vector front erasure made work scale with dialogue density. Reuse the lookup string and advance a cursor. All 909 host comparisons matched state and queue order. M11 median fell from 83.769 to 66.569 µs and M08 from 74.568 to 59.389 µs. Worst M03 and M05 samples increased. The 345-entry drain fell from 6.27 to 1.50 µs at median and rose from 6.70 to 13.099 µs at worst. Adopted for reduced CPU work with 12 extra ARM bytes per queue manager. Console frame pacing, audible quality and peak memory effects require independent evidence.
+
 ## Dev514 · December 29, 2026
 
 [Material lighting](DEV514_PETRA_AND_AIRSTRIP.md#renderer-measurements) · On changing M11 transforms, avoiding zero light contributions cut modeled median lighting time from 43.377 to 39.885 µs per frame. Bit comparisons passed for 5,850 dispatcher cases and 40,000 adversarial packets. The ARM renderer grew by 300 bytes of code with unchanged BSS. Keep the change in the candidate for physical comparison. Review sustained frame times, memory headroom and visible lighting before accepting it.

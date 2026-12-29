@@ -226,6 +226,16 @@ public:
 	// The archive member a sound preset opens, or false.
 	static bool Resolve(DefinitionClass *definition, std::string &name, bool &positional, bool *spoken = NULL)
 	{
+		const char *leaf = Resolve_Filename(definition, positional, spoken);
+		if (leaf == NULL) return false;
+		name = leaf;
+		return true;
+	}
+
+	// Borrow the definition's buffer only for the immediate game-thread
+	// lookup. Retained level plans still own their original-case names.
+	static const char *Resolve_Filename(DefinitionClass *definition, bool &positional, bool *spoken = NULL)
+	{
 		struct Access : AudibleSoundDefinitionClass {
 			static bool Is_3D(const AudibleSoundDefinitionClass &sound) { return sound.*&Access::m_Is3D; }
 			// A spoken loop, such as a radio, is ambience.
@@ -234,17 +244,16 @@ public:
 				return sound.*&Access::m_Type == AudibleSoundClass::TYPE_DIALOG && sound.*&Access::m_LoopCount != 0;
 			}
 		};
-		if (definition == NULL || definition->Get_Class_ID() != CLASSID_SOUND) return false;
+		if (definition == NULL || definition->Get_Class_ID() != CLASSID_SOUND) return NULL;
 		auto *sound = static_cast<AudibleSoundDefinitionClass *>(definition);
 		// AudibleSoundDefinitionClass::Create_Sound strips relative paths.
 		const char *leaf = sound->Get_Filename().Peek_Buffer();
-		if (leaf == NULL) return false;
+		if (leaf == NULL) return NULL;
 		if (const char *slash = std::strrchr(leaf, '\\')) leaf = slash + 1;
-		if (*leaf == 0 || std::strpbrk(leaf, "/:") != NULL) return false;
-		name = leaf;
+		if (*leaf == 0 || std::strpbrk(leaf, "/:") != NULL) return NULL;
 		positional = Access::Is_3D(*sound);
 		if (spoken != NULL) *spoken = Access::Is_Speech(*sound);
-		return true;
+		return leaf;
 	}
 
 private:

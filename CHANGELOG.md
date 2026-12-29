@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev515](reports/DEV515_PETRA_AND_SOUND.md) restores the M08 Petra Canyon sequences, prevents repeated starts and timers, preserves ambiguous empty slots in new saves and reduces repeated speech lookups and queue moves. Six older files still differ.
 - [Dev514](reports/DEV514_PETRA_AND_AIRSTRIP.md) reconnects the M08 helicopter escort, restores the M10 airstrip briefings, secondary objective and power shutdown, and skips redundant lighting calculations on eligible materials.
 - [Dev513](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) leaves paused mission sounds for normal cleanup after EVA Quit, preserves Resume behavior and checks vertex layouts in place without adding cache storage.
 - [Dev512](reports/DEV512_ANIMATION_AND_EVACUATION.md) restores Gunner’s facial animation and the transport animation in two directly tested sequences, counts M07 evacuation arrivals once, reduces repeated bounds searches, frees detached audio decoders outside the mixer lock and fixes the host loading-screen link.

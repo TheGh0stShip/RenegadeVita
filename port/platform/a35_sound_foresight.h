@@ -91,12 +91,12 @@ private:
 	// Everything but speech: any object can need it at any moment.
 	static bool Is_Effect(const A35PlannedSound &sound) { return sound.group < A35LevelSoundPlan::Mission; }
 
-	void Plan_Next(int id, A35SoundReadahead::Rank rank)
+	void Plan_Next(int id, A35SoundReadahead::Rank rank, std::string &key)
 	{
-		std::string name;
 		bool positional = false;
-		if (A35LevelSoundPlan::Resolve(DefinitionMgrClass::Find_Definition(id, false), name, positional))
-			ahead.Plan(name.c_str(), positional, rank);
+		const char *leaf = A35LevelSoundPlan::Resolve_Filename(
+			DefinitionMgrClass::Find_Definition(id, false), positional);
+		if (leaf != NULL) ahead.Plan_With_Key(leaf, positional, rank, false, key);
 	}
 
 	// While one remark is spoken the next ones are read.
@@ -106,7 +106,9 @@ private:
 			ActiveConversationClass *active = ConversationMgrClass::Peek_Active_Conversation_For_Diagnostics(i);
 			ConversationClass *conversation = active != NULL ? active->Peek_Conversation() : NULL;
 			if (conversation == NULL || !conversations.insert(active->Get_ID()).second) continue;
-			A35LevelSoundPlan::Visit_Conversation(conversation, [this](int id) { Plan_Next(id, A35SoundReadahead::Line); });
+			std::string key;
+			A35LevelSoundPlan::Visit_Conversation(conversation,
+				[this, &key](int id) { Plan_Next(id, A35SoundReadahead::Line, key); });
 		}
 	}
 
@@ -114,6 +116,7 @@ private:
 	{
 		SoldierGameObj *star = CombatManager::Get_The_Star();
 		if (star == NULL) return;
+		std::string key;
 		Vector3 origin;
 		star->Get_Position(&origin);
 		for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
@@ -125,9 +128,9 @@ private:
 			if ((position - origin).Length2() > kSoldierRange * kSoldierRange) continue;
 			const int id = physical->Get_Definition().Get_ID();
 			if (!soldiers.insert(id).second) continue;
-			const auto next = [this](int text) {
+			const auto next = [this, &key](int text) {
 				A35LevelSoundPlan::Visit_Remark(text,
-					[this](int sound) { Plan_Next(sound, A35SoundReadahead::Remark); });
+					[this, &key](int sound) { Plan_Next(sound, A35SoundReadahead::Remark, key); });
 			};
 			if (!remarks.Replay(id, next))
 				A35LevelSoundPlan::Visit_Soldier_Texts(DefinitionMgrClass::Find_Definition(id, false), next);

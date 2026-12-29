@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Campaign sequences and save compatibility · December 29, 2026
+
+[██████] 6/6 dev515 checks complete. The [ARM player build](DEV515_PETRA_AND_SOUND.md) passed 19 identity checks and all seven installed files matched in Vita3K. All 451 host modules passed. Eleven new saves matched, including six that failed with the previous reader. Six older files still differed. The assisted host finished all 12 missions with 45,341 points restored. None of the 27 unassisted M03–M11 attempts finished. All 8,254 pilot lines matched the earlier source comparison. PSTV loaded the M08 mid-flight save, recorded 191 stationary frames and exited cleanly. All 23 files and the prior executable were restored. These checks cover this build. The campaign still needs unassisted hardware evidence.
+
 ## Petra Canyon, airstrip briefings and lighting · December 29, 2026
 
 [██████] 6/6 dev514 checks complete. The original engine reached the second M08 patrol in all three fresh timing trials and after all three new checkpoint reloads. M10 added objective 1010 in both controlled zone orders. M03–M11 passed nine fresh-process reloads. All 449 host modules passed, including 174 sanitizer modules. The [ordinary ARM build](DEV514_PETRA_AND_AIRSTRIP.md) passed 19 identity checks. All seven Vita3K files matched. The assisted host completed M13 and M01–M11 with no retries and 48,508 restored points. Five extra assisted snapshots failed strict inventory checks. [PSTV results](DEV514_PETRA_AND_AIRSTRIP.md#playstation-tv-after-the-cutoff) include the M08 patrol change and a clean exit. M10 selected both objectives, then stopped without confirmed gameplay Resume. Both tests used prepared saves and both restorations verified. These six checks cover evidence collection. Physical acceptance remains open.

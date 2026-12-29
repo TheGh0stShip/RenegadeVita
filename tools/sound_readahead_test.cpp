@@ -115,7 +115,7 @@ public:
 	}
 };
 
-static void Drain(A35SoundReadahead &ahead, Archive &archive, unsigned steps = 100000)
+static void Drain(A35SoundReadahead &ahead, FileFactoryClass &archive, unsigned steps = 100000)
 {
 	while (steps-- > 0U && ahead.Pump(archive)) usleep(20);
 }
@@ -172,9 +172,62 @@ static void Check_Remark_Index()
 	CHECK(!index.Replay(A35RemarkIndex::kMaxDefinitions, visit));
 }
 
+// No I/O is needed to observe priority order. An unavailable member fails
+// once and consumes exactly one request, leaving every other entry queued.
+static void Check_Dialogue_Queue()
+{
+	using Reader = A35SoundReadahead;
+	struct Names final : FileFactoryClass {
+		std::vector<std::string> requested;
+		FileClass *Get_File(const char *name) override { requested.emplace_back(name); return nullptr; }
+		void Return_File(FileClass *) override { CHECK(false); }
+	} files;
+	const auto name = [](int i) { return "LongConversationMember" + std::to_string(i) + ".WAV"; };
+	Reader ahead(1U << 20);
+	std::string scratch;
+	const auto schedule = [&](int i, Reader::Rank rank) {
+		std::string leaf = name(i);
+		ahead.Plan_With_Key(leaf.c_str(), true, rank, false, scratch);
+		// Both buffers can be reused immediately. Variants retain the
+		// first spelling and cannot duplicate or demote the entry.
+		leaf[0] = 'l';
+		ahead.Plan_With_Key(leaf.c_str(), false, rank, true, scratch);
+		scratch.assign(300, 'x');
+	};
+	for (auto bad : {"", "a/b", "a:b", "a\\b", "voice.Mp3"})
+		ahead.Plan_With_Key(bad, false, Reader::Line, false, scratch);
+	CHECK(ahead.Stats().planned == 0U);
+	for (int i = 0; i < 512; ++i) schedule(i, Reader::Remark);
+	for (int i = 0; i < 512; i += 4) schedule(i, Reader::Line);
+	std::vector<std::string> expected;
+	for (int i = 0; i < 512; i += 4) expected.push_back(name(i));
+	for (int i = 0; i < 400; ++i) if (i % 4) expected.push_back(name(i));
+	for (size_t i = 0; i < expected.size(); ++i) CHECK(ahead.Pump(files));
+	CHECK(files.requested == expected);
+	// Append while a long consumed prefix and stale promotions remain.
+	for (int i = 512; i < 768; ++i) schedule(i, Reader::Remark);
+	schedule(401, Reader::Line);
+	schedule(101, Reader::Line); // already failed
+	expected.push_back(name(401));
+	for (int i = 402; i < 768; ++i) if (i >= 512 || i % 4) expected.push_back(name(i));
+	Drain(ahead, files);
+	CHECK(files.requested == expected && !ahead.Urgent());
+	CHECK(ahead.Stats().planned == 768U && ahead.Stats().failed == 768U);
+	for (int i = 800; i < 805; ++i) schedule(i, Reader::Line);
+	CHECK(ahead.Pump(files) && ahead.Pump(files));
+	ahead.Clear();
+	CHECK(!ahead.Urgent());
+	schedule(900, Reader::Planned);
+	schedule(901, Reader::Line);
+	Drain(ahead, files);
+	CHECK(files.requested[files.requested.size() - 2U] == name(901));
+	CHECK(files.requested.back() == name(900) && ahead.Stats().failed == 2U);
+}
+
 int main(int argc, char **argv)
 {
 	Check_Remark_Index();
+	Check_Dialogue_Queue();
 	Archive archive;
 	const auto add = [&](const char *name, int size) { archive.members[name] = Wave(name, size); };
 	add("shot.wav", 30000); add("taunt.wav", 6000); add("flat.wav", 30000);

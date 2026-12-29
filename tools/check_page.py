@@ -67,6 +67,8 @@ assert 'poster="dev483-pstv.jpg"' in player and 'src="dev483-pstv-m02.mp4"' in p
 assert 'muted' not in player and 'autoplay' not in player
 assert "DEV483_PSTV_VIDEO.md" in player and "25.3 fps" in page
 assert "25.0 fps" in page and "DEV485_MOVIE_PLAYBACK.md" in page
+assert "DEV490_SOUND_LOADING.md" in page and "522 gameplay frames" in page
+assert "25.04 fps with recording and 25.15 fps without it" in page and "15 fps" in page
 assert 'src="playback.js?v=486"' in page
 assert 'href="dev483-pstv-m02.mp4#t=0"' in player
 assert 'href="dev483-pstv-m02.mp4#t=15.691"' in player

@@ -6,7 +6,7 @@
 
 ## M08 prison routes · December 29, 2026
 
-[███░░░] 3/6 checks complete. Four prisoners used waypath IDs as object IDs. At three timings, all 12 releases failed to find a valid destination. The local change reads the first authored waypoint from each level path. All 12 reached it and six finished the route. The remaining six died before finishing. All 24 focused tests and nine baseline reloads passed. At 13:14 the full assisted route failed after losing Mobius in M09. Independent M09 starts matched dev516 at all three timings. Verify the transition, reload during approach and ARM integration. The change is outside dev516.
+[████░░] 4/6 checks complete. The [local M08 change](campaign/M08_READINESS.md#prison-exits-under-test) passed 452 host modules and an isolated ARM link. All 12 prisoner attempts reached the first waypoint and six finished. The 50 ms unassisted late reload lost the player at frame 109. The full assisted campaign failed after losing Mobius in M09. Independent M09 starts matched dev516 at three timings. Keep both failures open. Separately, [dev516 on PSTV](DEV516_DENSE_GRID.md#m08-after-the-reporting-window) closed three sessions cleanly with 802 verified frames and three verified restorations. The M08 escort moved during the final 275-frame session.
 
 ## Crowded grid cells and movement · December 29, 2026
 

@@ -98,8 +98,27 @@
         "original_self_restored": true,
         "idle": true,
         "log_sha256": "97b6121c0c45a64e96ae08f0ff8a13fa33dc0117669c78fc21392c72a52cc78d"
+      },
+      {
+        "map": "M08",
+        "match": "dev515-m08-01",
+        "clean": true,
+        "frames": 275,
+        "opening_late_of_119": 1,
+        "opening_median_p95_p99_worst_ms": [
+          21.238,
+          30.994,
+          32.652,
+          34.321
+        ],
+        "escort_path": 100800,
+        "verified_restored": 23,
+        "original_self_restored": true,
+        "idle": true,
+        "log_sha256": "3ef60e639a429d2b9059958cf40d0c7e68908881be01eeb6b704590e7972d204"
       }
-    ]
+    ],
+    "pstv_clean_frames": 802
   },
   "dev515_petra_inventory_speech_20261229": {
     "build": "A3.5-dev515",

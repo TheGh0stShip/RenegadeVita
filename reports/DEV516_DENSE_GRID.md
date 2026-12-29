@@ -87,3 +87,9 @@ The M11 test ended at 13:12 CST with 223 matching frames. The M03 comparison end
 | --- | --- |
 | M11 | `97b6121c0c45a64e96ae08f0ff8a13fa33dc0117669c78fc21392c72a52cc78d` |
 | M03 | `e20431df3344db7bc6b5eeff21436cf4d3e1a197e0ae19ecf07303d00a737187` |
+
+### M08 after the reporting window
+
+The third dev516 PSTV test ended at 13:21 CST. The same in-flight save used on dev515 opened with matching camera, position and draw count. One of 119 elapsed intervals was late on each build. Dev516 recorded 21.238 / 30.994 / 32.652 / 34.321 ms at median / p95 / p99 / worst, averaging 44.79 FPS. The player stood still. The escort advanced along path 100800 between frames 120 and 240. EVA Quit kept all 112 entries paused. Two mixer recoveries occurred with no failed writes or silent blocks. This covers Petra, separate from the [local prison change](campaign/M08_READINESS.md#prison-exits-under-test).
+
+All three dev516 launches exited cleanly with 802 matching frames. Each restored the original executable and all 23 tracked files, released controls and returned the console to idle. Only M11 falls inside the [12-hour report](ENGINEERING_STATUS.md). M08 private log SHA-256 `3ef60e639a429d2b9059958cf40d0c7e68908881be01eeb6b704590e7972d204`.

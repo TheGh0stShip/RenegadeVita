@@ -3159,6 +3159,22 @@ test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "bf6969a6f
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-sample-lock.patch"
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "0f03719c9a1efc3b80134c0e92ab5d20b893ff1da547d9c044c440ab8c978b2c"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "5961c817dd341205e752553223ec4fda764d46fbd888725c97f01bb9d2bc7364"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-beta-weather-branches.patch"
+test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "e0bc2737d5d3bbeb6dcf62e3749bba66c0eba9c8bb5f8eda01373fb577b9b2d9"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "0f03719c9a1efc3b80134c0e92ab5d20b893ff1da547d9c044c440ab8c978b2c"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "4d0a598658515ddc1369e9e155e3467c43dc27faa64f2e5c670e8ff9d320bc83"
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.cpp" | cut -d' ' -f1)" = "9dabb1efc7f3123146208cca7d11d79570169373896ab223f257a17695cba53e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-spatial-restore.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "c7c61941124d395d296453ff1c2b628d21c4cda4d1e1db47fe76b76efea5b2b4"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.h" | cut -d' ' -f1)" = "282fcd8efb14e73b4fb451820faca9b3170a276b7eb4c90a6c40cdb80ca694c0"
+test "$(sha256sum "$rv_stage/wwaudio/AudibleSound.cpp" | cut -d' ' -f1)" = "b327dd79a9ebdc47a8a68815d642aec83b043e520a70153b17984a43b3b3a925"
+for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
+	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+	cmp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
+done
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

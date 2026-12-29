@@ -24,6 +24,55 @@ def stat_names(text, prefix):
 
 class FfpProgramCacheTests(unittest.TestCase):
     @unittest.skipUnless(TARBALL.exists(), 'pinned vitaGL tarball unavailable')
+    def test_opaque_white_stream_is_scoped_to_one_frame(self):
+        def function(source, name):
+            start = source.index('void ' + name + '(')
+            return source[start:source.index('\n}', start) + 2]
+
+        with tempfile.TemporaryDirectory(prefix='renegade-ffp-white-') as tmp:
+            folder = Path(tmp)
+            subprocess.run(['tar', '-xzf', str(TARBALL), '--strip-components=1', '-C', tmp], check=True)
+            for name in [*ORDER, 'purge-lists', 'draw-state', 'depth-stats', 'white-stream']:
+                subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i',
+                                str(PATCHES / ('vitagl-' + name + '.patch'))],
+                               cwd=tmp, check=True, capture_output=True)
+            ffp = (folder / 'source/ffp.c').read_text()
+            draw = (folder / 'source/draw.c').read_text()
+            gxm = (folder / 'source/gxm.c').read_text()
+            self.assertIn('vglRenegadeForgetWhiteStream();\n\tvgl_framecount++;', gxm)
+            start = ffp.index('static const GLfloat *rv_white_source;')
+            end = ffp.index('void _glDrawElements_FixedFunctionIMPL(', start)
+            upload = ffp.index('// Uploading vertex streams', end)
+            stop = ffp.index('#ifdef HAVE_PROFILING', upload)
+            (folder / 'white_upload.inc').write_text('\n'.join((
+                function(ffp, 'glColorPointer'), function(draw, 'glDrawRangeElements'),
+                ffp[start:end], 'static void upload(uint32_t top_idx, uint32_t base_idx) {',
+                ffp[upload:stop], '}')))
+            # Static arrays must fit vitaGL's 32-bit pointer slots in this host fixture.
+            for extra in ([], ['-DDISABLE_CIRCULAR_POOL'], ['-DCIRCULAR_POOL_SPEEDHACK']):
+                with self.subTest(flags=extra):
+                    subprocess.run(['gcc', '-std=gnu11', '-O1', '-fno-pie', '-no-pie',
+                                    '-Wno-pointer-to-int-cast', '-fsanitize=address,undefined',
+                                    '-fno-sanitize-recover=all', *extra, '-I', tmp,
+                                    str(ROOT / 'tools/vitagl_white_stream_test.c'), '-o', 'white'],
+                                   cwd=tmp, check=True)
+                    subprocess.run([str(folder / 'white')], cwd=tmp, check=True, timeout=30)
+
+            renderer = (ROOT / 'port/renderer/vita/ww3d_vita_renderer.cpp').read_text()
+            start = renderer.index('struct VertexArrayStreams {')
+            end = renderer.index('static void Draw_Vertex_Array_Batch(', start)
+            (folder / 'white_draw.inc').write_text(renderer[start:end])
+            flags = ['-O1', '-fno-pie', '-fsanitize=address,undefined',
+                     '-fno-sanitize-recover=all', '-I', tmp]
+            subprocess.run(['gcc', *flags, '-Dmain=white_test_main', '-Wno-pointer-to-int-cast',
+                            '-c', str(ROOT / 'tools/vitagl_white_stream_test.c'), '-o', 'white.o'],
+                           cwd=tmp, check=True)
+            subprocess.run(['g++', *flags, '-no-pie', '-std=c++17', 'white.o',
+                            str(ROOT / 'tools/vitagl_white_dispatch_test.cpp'), '-o', 'dispatch'],
+                           cwd=tmp, check=True)
+            subprocess.run([str(folder / 'dispatch')], cwd=tmp, check=True, timeout=30)
+
+    @unittest.skipUnless(TARBALL.exists(), 'pinned vitaGL tarball unavailable')
     def test_patch_applies_in_build_order_and_redirects_every_ffp_path(self):
         with tempfile.TemporaryDirectory(prefix='renegade-ffp-cache-') as folder:
             subprocess.run(['tar', '-xzf', str(TARBALL), '--strip-components=1', '-C', folder],

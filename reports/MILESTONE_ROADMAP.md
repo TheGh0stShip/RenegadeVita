@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev504](DEV504_ENGINE.md) passed native package and install checks. Repeat the M09 opening, M04 and M06 first weather update, M10 conversation and M11 rendering tests. Verify the handheld M03 comparison and separate timing from image capture.
+
 [Dev503 console checks](DEV503_HARDWARE.md) are complete. Next, target the M09 first-use read, M04 weather setup and M11 render cost. Keep visual, listening, mission completion and stability checks open.
 
 [Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) adds M04–M09. Next, address weather ray setup on first display, identify the M09 mid-frame read and compare sustained M11 mesh cost while preserving script timing. Confirm actual escort progression separately.

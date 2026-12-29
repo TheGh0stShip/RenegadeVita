@@ -118,6 +118,24 @@ struct SurfaceEffectClass {
         const char *Get_String() = delete;
     } Decal;
 };
+struct DefinitionClass {};
+struct ExplosionDefinitionClass : DefinitionClass {
+    StringClass DecalFilename{true};
+};
+enum { CLASSID_DEF_EXPLOSION = 3 };
+static ExplosionDefinitionClass direct[5];
+static unsigned defined = 0;
+struct DefinitionMgrClass {
+    static DefinitionClass *Get_First(int kind) {
+        assert(kind == CLASSID_DEF_EXPLOSION);
+        return defined ? direct : nullptr;
+    }
+    static DefinitionClass *Get_Next(DefinitionClass *def, int kind) {
+        assert(kind == CLASSID_DEF_EXPLOSION);
+        auto *next = static_cast<ExplosionDefinitionClass *>(def) + 1;
+        return next < direct + defined ? next : nullptr;
+    }
+};
 constexpr int SURFACE_TYPE_MAX = 2;
 struct SurfaceEffectsManager {
     enum { NUM_HITTER_TYPES = 3 };
@@ -169,6 +187,20 @@ int main() {
     _IsSurfaceEffectsInitted = true;
     assert(For_Each_Decal_Picture(enabled, load) == 1);
     assert(loads == 5 && names.back() == "override.dds" && !texture.refs);
+    // Direct effects have an independent owner and may also name an image
+    // that the surface table has already supplied with a different path.
+    direct[0].DecalFilename = "extra\\OVERRIDE.dds";
+    direct[1].DecalFilename = "";
+    direct[2].DecalFilename = "fx\\soil.tga";
+    direct[3].DecalFilename = "effects\\Soil.TGA";
+    direct[4].DecalFilename = "x";
+    defined = 5;
+    names.clear();
+    For_Each_Decal_Picture(enabled, load);
+    assert((names == std::vector<std::string>{"override.dds", "soil.tga"}));
+    assert(loads == 7 && !texture.refs);
+    defined = 0;
+    assert(For_Each_Decal_Picture(enabled, load) == 1 && loads == 8);
 }
 '''
         with tempfile.TemporaryDirectory(prefix="decal-pictures-") as directory:

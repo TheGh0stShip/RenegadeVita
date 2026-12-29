@@ -10,9 +10,9 @@ resolved file against the current Vita provider admission rules:
 * container: RIFF/WAVE PCM(1), MS ADPCM(2), IMA ADPCM(17), or MPEG audio;
 * channels 1..2, sample rate 8000..192000 (WAVE) or <=48000 (MPEG);
 * original WWAudioClass::Create_Sound_Buffer preload threshold
-  (``DEF_MAX_3D_BUFFER_SIZE`` doubled in ``WWAudioClass::Initialize``): a 3D
-  file larger than that becomes a StreamSoundBufferClass, which has no raw
-  buffer and cannot be handed to ``AIL_set_3D_sample_file_bounded``.
+  (``DEF_MAX_3D_BUFFER_SIZE`` doubled in ``WWAudioClass::Initialize``). Only
+  persisted true-3D handles require a raw image. Pseudo-3D handles can
+  play streams. Definition flags alone do not determine the handle class.
 
 No audio is decoded, exported or modified; retail bytes are never written.
 This is metadata evidence only, not a playback or audibility claim.
@@ -319,7 +319,7 @@ def check_file(record, data):
     is_3d = record['class'] in ('Sound3DClass', 'SoundPseudo3DClass')
     limit = MAX_3D_PRELOAD_BYTES if is_3d else MAX_2D_PRELOAD_BYTES
     info['streaming_buffer'] = len(data) > limit
-    if is_3d and len(data) > limit:
+    if record['class'] == 'Sound3DClass' and info['streaming_buffer']:
         findings.append('3d_file_exceeds_preload_threshold_stream_buffer_has_no_raw_buffer')
     if len(data) > PROVIDER_MAX_WAVE_BYTES:
         findings.append('exceeds_provider_wave_byte_ceiling')
@@ -365,8 +365,10 @@ def audit_mission(data_root, mission):
             finding_counts['record_without_filename'] += 1
             continue
         key = basename(name).lower()
-        if key in unique:
-            unique[key]['instances'] += 1
+        # One saved class can stream a file that a different class cannot.
+        group = (key, record['class'])
+        if group in unique:
+            unique[group]['instances'] += 1
             continue
         mounted_in, hits, data = resolve(name, archives, data_root)
         row = {'file': basename(name), 'saved_name': name, 'class': record['class'], 'instances': 1,
@@ -385,7 +387,7 @@ def audit_mission(data_root, mission):
             row.update(info)
             findings.extend(more)
         row['findings'] = findings
-        unique[key] = row
+        unique[group] = row
         rows.append(row)
     for row in rows:
         for finding in row['findings']:
@@ -403,7 +405,8 @@ def audit_mission(data_root, mission):
         else:
             music['findings'] = ['not_found_in_mounted_archives']
     return {'mission': mission, 'lsd': lsd_name, 'ldd': ldd_name, 'static_sound_instances': len(sounds),
-            'unique_files': len(rows), 'class_counts': dict(class_counts), 'structure_findings': structure,
+            'unique_files': len({name for name, _ in unique}), 'class_counts': dict(class_counts),
+            'structure_findings': structure,
             'finding_counts': dict(sorted(finding_counts.items())), 'dynamic_audio': dynamic,
             'background_music': music, 'files': sorted(rows, key=lambda r: r['file'].lower())}
 

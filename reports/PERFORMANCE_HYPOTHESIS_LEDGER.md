@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev504 · December 29, 2026
+
+[Host results](DEV504_ENGINE.md) show a ready texture on six checkpoint replays. Weather costs fell at the median but M06 had a worse p99. M11 mapped stream reuse remains experimental. A separate trial removed discarded texture-state reads in 1,920 equivalent combinations. Across 101 host samples the median fell from 3.29 to 2.12 µs per M11-sized workload. That saving is too small to justify a change on its own.
+
 ## Dev503 · December 29, 2026
 
 [Host comparisons and decisions](DEV503_ENGINE.md) cover triangle tests, vertex layouts, guarded sample scans and preloading surface pictures. M06 had a worse p99 for the isolated triangle test. A second normal cache was slower and was discarded. [Eight console checks](DEV503_HARDWARE.md) show the load cost and continued M09 storage and M11 frame-time issues. No general speedup is established.

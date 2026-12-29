@@ -2069,7 +2069,10 @@ AudibleSoundClass::Load (ChunkLoadClass &cload)
 	//
 	if (filename.Get_Length () > 0) {
 		bool is_3d = (As_Sound3DClass () != NULL);
-		SoundBufferClass *buffer = WWAudioClass::Get_Instance ()->Get_Sound_Buffer (filename, is_3d);
+		WWAudioClass *audio = WWAudioClass::Get_Instance ();
+		SoundBufferClass *buffer = Get_Class_ID () == CLASSID_3D
+			? audio->Get_Restored_3D_Buffer (filename)
+			: audio->Get_Sound_Buffer (filename, is_3d);
 		Set_Buffer (buffer);
 		REF_PTR_RELEASE (buffer);
 	}

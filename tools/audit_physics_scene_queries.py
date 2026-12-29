@@ -105,6 +105,18 @@ REGISTERED = (
                  'update would collect itself.'),
     },
     {
+        'path': 'port/patches/wwphys-beta-weather-branches.patch',
+        'api': 'Cast_Ray',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'once per eligible object in each visited static node',
+        'note': ('Cast_Node_Objects shares the original object dispatch across the '
+                 'ordinary and nearest-first walks. The existing group, ignore '
+                 'and settled-ray pose checks still guard this single call.'),
+    },
+    {
         'path': 'port/patches/wwphys-a39-settled-ray-end.patch',
         'api': 'Cast_Ray',
         'count': 1,

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev503",
+  "milestone": "A3.5-dev504",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 895,
-  "mechanically_patched_upstream_files": 1122,
+  "patch_count": 897,
+  "mechanically_patched_upstream_files": 1126,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1846,6 +1846,9 @@
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/sound2dhandle.cpp",
     "patch-target/wwaudio-a45-unplayable-sound-ends.patch/wwaudio/soundstreamhandle.cpp",
     "patch-target/wwaudio-beta-sample-lock.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/AudibleSound.cpp",
+    "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.cpp",
+    "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.h",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
@@ -1920,6 +1923,7 @@
     "patch-target/wwphys-a39-wheel-update-region.patch/wwphys/vehiclephys.cpp",
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
+    "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
     "patch-target/wwtranslatedb-a45-device-text.patch/wwtranslatedb/translateobj.cpp",
@@ -10926,6 +10930,26 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "wwaudio/WWAudio.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-beta-weather-branches.patch",
+      "stage_directory": "",
+      "sha256": "7a94409f69c4d4880b485381012b0f223029aa368c7279ac50138f8744eae348",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/physaabtreecull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-beta-spatial-restore.patch",
+      "stage_directory": "",
+      "sha256": "e0b66bdbb0278c07ef4585e0929331b869d7ae1ee3f6e8229aa467002d40f256",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/WWAudio.cpp",
+        "wwaudio/WWAudio.h",
+        "wwaudio/AudibleSound.cpp"
       ]
     }
   ],

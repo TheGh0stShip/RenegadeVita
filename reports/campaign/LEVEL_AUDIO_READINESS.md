@@ -1,8 +1,8 @@
 # Level-data audio readiness: M04, M09, M10, M11
 
-Evidence class: host source review plus read-only retail metadata scan. Nothing
-here is a physical-Vita, Vita3K, decode, or audibility result. No C++ was built
-or run for this report; no retail bytes were written, exported or committed.
+This report combines a read-only archive survey with source review. The
+December 29 update distinguishes the persisted handle types and uses a
+synthetic WWAudio playback test. Audio fidelity still needs a listening check.
 
 Reproduce (read-only, Python only):
 
@@ -17,13 +17,12 @@ python3 -m unittest tools.test_audit_level_static_sounds
 For the four missions, every level-data audio reference that the original
 loader reaches (static sounds in the `.lsd`, background music in the `.ldd`)
 resolves in the archives the Vita runtime mounts, uses a format the Vita
-provider admits, and stays inside the original preload thresholds. No defect
-was found that needs a source fix for these four levels. Two provider/engine
-observations that affect fidelity or other levels are listed under "Open
-observations"; neither was changed because they cannot be compiled or
-listened to in this task.
+provider admits, and fits the original preload limits for each saved class.
+A filename can be cached first as a 2D stream. The December 29 change covers
+that case when a saved true-3D emitter needs a resident copy. The survey does
+not establish that this order occurs on any specific mission.
 
-## How level audio reaches the Vita provider (original path, unchanged)
+## How level audio reaches the Vita provider
 
 Level audio lives in two original subsystems:
 
@@ -42,18 +41,16 @@ hardening patches):
    (`Sound3DClass::Load` > `AudibleSoundClass::Load`). The persisted record
    carries a bare file name (no definition ID), volume, drop-off, loop count,
    transform, and Sound3D max-volume radius.
-3. `AudibleSoundClass::Load` calls `WWAudioClass::Get_Sound_Buffer(name, is_3d)`.
-   That goes through `_TheFileFactory` (the Vita FileFactoryList: loose Data,
-   Always2.dat, always.dbs, always.dat, the selected mission MIX), then
-   `Create_Sound_Buffer`, which preloads a file unless it is larger than the
-   2D/3D limit (20,000 / 200,000 bytes; `DEF_MAX_3D_BUFFER_SIZE` 100,000 is
-   doubled in `WWAudioClass::Initialize`). Larger files become
-   `StreamSoundBufferClass`.
-4. `Add_To_Scene(true)` registers each sound with the static cull tree
-   (`StaticSoundCullObj`, AABox of the drop-off radius), `On_Frame_Update(0)`
-   culls/starts them, and `Sound3DHandleClass::Initialize` hands the raw buffer
-   and its true length to `AIL_set_3D_sample_file_bounded` (the a35 bounded
-   patch), which decodes into the Vita provider sample.
+3. `AudibleSoundClass::Load` restores the saved class. The file factory
+   searches loose files and mounted archives. On a cold lookup WWAudio
+   streams images above 20,000 bytes for 2D and 200,000 bytes for 3D.
+   `Get_Restored_3D_Buffer` handles a saved true-3D emitter whose first
+   cached entry is already a stream on the same stable mount. It keeps
+   the stream alive and shares a validated resident copy within the 3D limit.
+4. `Add_To_Scene(true)` registers the sound with the static cull tree.
+   `On_Frame_Update(0)` culls and starts emitters. True-3D handles require
+   a raw image and length for `AIL_set_3D_sample_file_bounded`. Pseudo-3D
+   emitters use the original audible-sound handle and can stream.
 5. `DynamicAudioSaveLoadClass::Load` calls `Set_Background_Music(name)`, which
    creates a TYPE_MUSIC 2D sound with infinite loops; the file is large, so it
    is a streaming buffer and uses the same `AIL_open_stream` /
@@ -99,13 +96,11 @@ Checks applied to every unique file with the same rules as
 - All tags are 1 or 17, channels 1 or 2, rates 11025 or 22050: inside the
   provider limits (`tag` 1/2/17, 1..2 channels, 8000..192000 Hz,
   decoded ceiling 16 Mi samples, 64 MiB image ceiling).
-- Every 3D file is at most 180,394 bytes, below the 200,000-byte stream
-  threshold, so every static sound gets a raw buffer and a normal 3D sample.
-  No level static sound takes the `StreamSoundBufferClass` route.
-- The one stereo file is a `SoundPseudo3DClass`. The provider mixes stereo
-  PCM on a spatial sample (`Mix_Pcm_Voice` with stride 2, same distance gain
-  on both channels), so it is admitted, not rejected. The tool flags it only
-  as a review item.
+- The largest 3D image in these four levels is 180,394 bytes. All fit
+  the 3D limit on a cold lookup. The saved class still controls playback.
+- The stereo image belongs to a `SoundPseudo3DClass`. The scanner records
+  stereo sources for review. Their channel count alone cannot establish
+  the audible result.
 - Independent evidence: `reports/ALL_ARCHIVE_WAVE_SWEEP.md` already decodes
   all 10,241 WAV entries in the 31 archives with the host C++ decoder under
   sanitizers with zero rejections. The 265 strict-header findings in
@@ -157,35 +152,21 @@ sound-definition records in `always.dbs/objects.ddb`.
 - M09 has no literal script-created sounds; its audio is the 123 static
   sounds plus music.
 
-## Open observations (not changed)
+## Wider scan and remaining checks
 
-1. **3D sounds above 200,000 bytes have no raw buffer (original behavior,
-   other levels/events).** `StreamSoundBufferClass::Get_Raw_Buffer()` is NULL,
-   `Sound3DClass` always uses `Sound3DHandleClass`, and the provider rejects a
-   NULL image (`Decode_Into_Sample`: "invalid or oversized WAVE image"). The
-   result is a silent sound plus a debug line, not a crash. In
-   `objects.ddb` 56 definitions flagged 3D are larger than 200,000 bytes
-   (examples: `Explosion_Large_05/07/09` at 218 to 253 KB, `Thunder03`
-   266 KB, `Ambient_Screams_03` 274 KB, `Ocean_Heavy_Surf_03/04`, plus M00 and
-   idle-dialog voice definitions up to 531 KB). None is referenced by a
-   literal script call or static sound in M04/M09/M10/M11, so these four
-   levels are unaffected, but large explosions and some ambience elsewhere
-   would be silent. Nothing in upstream calls `Set_Max_3D_Sound_Buffer`, so
-   retail PC used the same thresholds; whether PC audibly played them is not
-   established here. A candidate (not adopted) is a Vita-side
-   `Set_Max_3D_Sound_Buffer(600000)` after `Initialize`; it changes memory
-   behavior (preloading up to 531 KB images, 4:1 ADPCM decode to PCM) and
-   needs a measured decision and a listening check.
-2. **Spatial samples ignore stereo placement.** Commit `0fda496` makes
-   `Mix_Locked` use center pan for any `spatial` sample, while
-   `AIL_set_3D_position` still computes a pan from the listener-space X value
-   (`x / max_distance`) that is now unused. All 3D level emitters (the 51 to
-   171 static sounds per level) therefore get distance attenuation only, with
-   no left/right localization. The earlier formula was a weak approximation
-   (it normalised by the drop-off radius, not the actual distance), so a proper
-   fix would pan from the azimuth (`x / distance`) rather than restore the old
-   line. Candidate for a later, listening-validated change with an updated
-   `vita_audio_mixer_equivalence_test`.
+1. **Handle type matters.** Across M00 Tutorial, M01 through M11 and M13,
+   1,669 static placements resolved. The 1,124 true-3D placements and 525
+   pseudo-3D placements between 20,001 and 200,000 bytes fit the 3D limit.
+   All 20 larger placements used pseudo-3D handles, with 15 in M01 and
+   five in M03. The 56 larger definitions marked 3D reference 54 distinct
+   filenames. A definition flag alone cannot establish silence. The original
+   creation path selects a pseudo-3D handle for streams. Keep the thresholds.
+   The audit groups each filename by saved class and still counts each
+   distinct file once.
+2. **Spatial placement.** `Apply_3D_Position_Locked` derives pan from
+   listener-space X divided by maximum distance. `Mix_Locked` uses this
+   pan for separate left and right gains along with distance attenuation.
+   Check perceived direction and distance with headphones.
 3. **always3.dat is not mounted** by the original `Game_Init` (it mounts
    Always2.dat, always.dbs, always.dat and `data\*.mix`) or by the Vita file
    factory list. Its 23 WAVs are not referenced by M04/M09/M10/M11 level audio.

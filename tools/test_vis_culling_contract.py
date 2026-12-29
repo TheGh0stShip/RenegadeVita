@@ -5,6 +5,7 @@ vis enabled by default, no port code or staging patch toggling it, the PVS
 passed to both culling systems, and the sampled vis census staying a
 read-only observer placed before any camera mutation of the frame.
 """
+import hashlib
 from pathlib import Path
 import re
 import unittest
@@ -27,61 +28,14 @@ PRISTINE_VIS_FILES = (
 # meshes, a ray of the weather searches the nearer branch first, and the grid of
 # moving objects steps over its empty cells; these places are the whole difference,
 # and none is visibility.
-RAY_CHANGES = {"physaabtreecull.cpp": (
-    (b"""/*
-** A ray whose answer is known has no use for a plain mesh. A model with parts still sees it,
-** to bring its pose up to date.
-*/
-static inline bool Has_Pose(PhysClass * obj)
-{
-	RenderObjClass * model = obj->Peek_Model();
-	return model != NULL && model->Class_ID() != RenderObjClass::CLASSID_MESH;
-}
-
-
-""", b""),
-    (b"""!obj->Is_Ignore_Me() &&
-					(!raytest.Is_Enough() || Has_Pose(obj))) """, b"!obj->Is_Ignore_Me()) "),
-    (b"""/*
-** Whether the ray reaches the first box before the second. Only the order of the search
-** depends on it.
-*/
-static inline bool Is_Nearer(const AABoxClass & first,const AABoxClass & second,const Vector3 & dir)
-{
-	const Vector3 center = first.Center - second.Center;
-	const Vector3 extent = first.Extent - second.Extent;
-	return Vector3::Dot_Product(center,dir) < WWMath::Fabs(dir.X)*extent.X +
-				WWMath::Fabs(dir.Y)*extent.Y + WWMath::Fabs(dir.Z)*extent.Z;
-}
-
-
-""", b""),
-    (b"raytest.NearestFirst ? raytest.Cull_Box(node->Box) : raytest.Cull(node->Box)", b"raytest.Cull(node->Box)"),
-    (b"""	/*
-	** The original searches the back first and keeps the first of several hits at the same
-	** distance. When the front comes first here, a hit of the back at the same distance still
-	** has to win: the back is searched up to the next larger fraction.
-	*/
-	if (	raytest.NearestFirst && node->Back && node->Front &&
-			Is_Nearer(node->Front->Box,node->Back->Box,raytest.Ray.Get_Dir())	)
-	{
-		const float before = raytest.Result->Fraction;
-		res = res | Cast_Ray_Recursive(node->Front,raytest);
-		const float nearest = raytest.Result->Fraction;
-		if (nearest < before) {
-			const float limit = nextafterf(nearest,1.0f);
-			raytest.Result->Fraction = limit;
-			res = res | Cast_Ray_Recursive(node->Back,raytest);
-			if (raytest.Result->Fraction == limit) {
-				raytest.Result->Fraction = nearest;
-			}
-			return res;
-		}
-		return res | Cast_Ray_Recursive(node->Back,raytest);
-	}
-
-""", b""),
-), "physgridcull.cpp": (
+# Pin both reviewed implementations of the static ray walk. Compare every
+# byte outside the walk with upstream, including all visibility functions.
+# test_nearest_first_ray exercises traversal order, ties and pose updates.
+RAY_WALK_SHA256 = (
+    "9db6bb72d3a05f687b0e6144d8bc13cdaccfea029dd1042ad586941d6d61e3f0",
+    "47f042b009bf777a2273e93bf410215c1e75c8828fad3f775fa5aa563f03a666",
+)
+RAY_CHANGES = {"physgridcull.cpp": (
     # A row steps over its empty cells: same cells with objects, same order.
     (b"\t\tint j,k;\n\t\tint address = map_indices", b"\t\tint i,j,k;\n\t\tint address = map_indices"),
     (b"""				const int row_end = address + delta_x;
@@ -172,6 +126,17 @@ class VisCullingContractTests(unittest.TestCase):
         for name in PRISTINE_VIS_FILES:
             up = (UPSTREAM / name).read_bytes().replace(b"\r", b"")
             st = (ROOT / "staging/wwphys" / name).read_bytes().replace(b"\r", b"")
+            if name == "physaabtreecull.cpp":
+                prefix = b"return Verify_Recursive(RootNode,error_report);\n}\n\n\n"
+                suffix = b"bool PhysAABTreeCullClass::Cast_AABox_Recursive"
+                bodies = []
+                for src, expected in zip((up, st), RAY_WALK_SHA256):
+                    self.assertEqual(src.count(prefix), 1)
+                    self.assertEqual(src.count(suffix), 1)
+                    body = src.split(prefix, 1)[1].split(suffix, 1)[0]
+                    self.assertEqual(hashlib.sha256(body).hexdigest(), expected, name)
+                    bodies.append(body)
+                st = st.replace(bodies[1], bodies[0], 1)
             for port, original in RAY_CHANGES.get(name, ()):
                 self.assertEqual(st.count(port), 1, name)
                 st = st.replace(port, original)

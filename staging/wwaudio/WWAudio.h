@@ -588,6 +588,7 @@ protected:
 	SoundBufferClass *	Get_Sound_Buffer (FileClass &file, const char *string_id, bool is_3d);
 	SoundBufferClass *	Get_Sound_Buffer (const char *filename, bool is_3d);
 	SoundBufferClass *	Find_Cached_Buffer (const char *string_id, bool *verified = NULL);
+	SoundBufferClass *	Get_Restored_3D_Buffer (const char *filename);
 	SoundBufferClass *	Create_Sound_Buffer (FileClass &file, const char *string_id, bool is_3d, FileFactoryClass *source = NULL);
 	SoundBufferClass *	Create_Sound_Buffer (unsigned char *file_image, unsigned long bytes, const char *string_id, bool is_3d);
 	bool Cache_Buffer (SoundBufferClass *buffer, const char *string_id, FileFactoryClass *source = NULL);

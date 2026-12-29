@@ -15,6 +15,17 @@ def probe(name):
     return subprocess.run([binary, name], capture_output=True, text=True, timeout=110)
 
 
+class RestoredSoundTest(unittest.TestCase):
+    def test_stream_and_resident_image_ownership(self):
+        result = probe("--audio-restore-selftest")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        cases = [line for line in result.stdout.splitlines() if line.startswith("sound_route ")]
+        self.assertEqual(len(cases), 5)
+        for i, line in enumerate(cases):
+            self.assertIn(f"case={i} prior={int(i in (1, 2, 4))} pseudo={int(i >= 3)}", line)
+            self.assertIn(f"starts=1 streams={int(i >= 3)} silent=0 ends=1 ok=1", line)
+
+
 class SoundEndTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

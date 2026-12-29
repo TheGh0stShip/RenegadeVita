@@ -1,0 +1,101 @@
+--- a/source/ffp.c
++++ b/source/ffp.c
+@@ -1550,6 +1550,71 @@
+ #endif
+ }
+ 
++// Only the renderer's opaque constant skin pass supplies this promise.
++// Keep the complete ordinary F32 client array even on a hit. The GPU reads
++// an immutable prefix of a previous normal upload, never a shorter stride.
++static const GLfloat *rv_white_source;
++static uint32_t rv_white_count;
++static void *rv_white_stream;
++static uint32_t rv_white_capacity;
++static uint32_t rv_white_hits, rv_white_vertices, rv_white_offered;
++
++void vglRenegadeForgetWhiteStream(void) {
++	rv_white_stream = NULL;
++	rv_white_capacity = 0;
++	rv_white_source = NULL;
++	rv_white_count = 0;
++}
++
++void vglRenegadeTakeWhiteStats(uint32_t *out) {
++	out[0] = rv_white_offered;
++	out[1] = rv_white_hits;
++	out[2] = rv_white_vertices;
++	rv_white_offered = rv_white_hits = rv_white_vertices = 0;
++}
++
++void vglRenegadeDrawWhiteRange(const GLfloat *source, uint32_t vertices,
++	GLsizei count, const GLushort *indices) {
++	rv_white_source = source;
++	rv_white_count = vertices;
++	glDrawRangeElements(GL_TRIANGLES, 0, vertices - 1, count, GL_UNSIGNED_SHORT, indices);
++	rv_white_source = NULL;
++	rv_white_count = 0;
++}
++
++// The circular pool never wraps inside a frame in this configuration.
++// Overflow allocations retire through a separate queue and are not cached.
++static inline void *rv_upload_color(const void *src, uint32_t size, uint32_t vertices) {
++#if !defined(DISABLE_CIRCULAR_POOL) && !defined(CIRCULAR_POOL_SPEEDHACK)
++	const SceGxmVertexAttribute *a = &ffp_vertex_attrib_config[FFP_ATTRIB_COLOR];
++	if (rv_white_source && src == rv_white_source && vertices == rv_white_count &&
++		vertices >= 4 && vertices <= 65536 && !lighting_state && !ffp_lighting_streams &&
++		a->format == SCE_GXM_ATTRIBUTE_FORMAT_F32 && a->componentCount == 4 && a->offset == 0 &&
++		ffp_vertex_stream_config[FFP_ATTRIB_COLOR].stride == 16 && size == vertices * 16) {
++		rv_white_offered += vertices;
++		if (rv_white_stream && vertices <= rv_white_capacity) {
++			++rv_white_hits;
++			rv_white_vertices += vertices;
++			return rv_white_stream;
++		}
++		void *ptr = gpu_alloc_mapped_temp(size);
++		vgl_fast_memcpy(ptr, src, size);
++		const uintptr_t start = (uintptr_t)circular_data_pool[vgl_circular_idx];
++		const uintptr_t end = (uintptr_t)circular_data_pool_limit[vgl_circular_idx];
++		const uintptr_t at = (uintptr_t)ptr;
++		if (start && at >= start && at <= end && size <= end - at && !(at & 3U)) {
++			rv_white_stream = ptr;
++			rv_white_capacity = vertices;
++		}
++		return ptr;
++	}
++#endif
++	void *ptr = gpu_alloc_mapped_temp(size);
++	vgl_fast_memcpy(ptr, src, size);
++	return ptr;
++}
++
++
+ void _glDrawElements_FixedFunctionIMPL(uint16_t *idx_buf, GLsizei count, uint32_t top_idx, uint32_t base_idx, SceGxmIndexSource index_type) {
+ 	uint8_t mask_state = reload_ffp_shaders(NULL, NULL, index_type);
+ #ifdef HAVE_PROFILING
+@@ -1708,8 +1773,13 @@
+ 				} else
+ #endif
+ 				{
+-					ptr = gpu_alloc_mapped_temp(size);
+-					vgl_fast_memcpy(ptr, (void *)ffp_vertex_attrib_offsets[attr_idx], size);
++					const void *src = (const void *)ffp_vertex_attrib_offsets[attr_idx];
++					if (attr_idx == FFP_ATTRIB_COLOR && rv_white_source && !base_idx)
++						ptr = rv_upload_color(src, size, top_idx);
++					else {
++						ptr = gpu_alloc_mapped_temp(size);
++						vgl_fast_memcpy(ptr, src, size);
++					}
+ 				}
+ #endif
+ 			}
+--- a/source/gxm.c
++++ b/source/gxm.c
+@@ -820,6 +820,8 @@
+ 	frame_start_profiler_cnt = tick;
+ #endif
+ 
++	extern void vglRenegadeForgetWhiteStream(void);
++	vglRenegadeForgetWhiteStream();
+ 	vgl_framecount++;
+ #if !defined(DISABLE_CIRCULAR_POOL) && !defined(CIRCULAR_POOL_SPEEDHACK)
+ #ifdef HAVE_DEBUG_INTERFACE

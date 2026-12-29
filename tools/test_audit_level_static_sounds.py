@@ -1,6 +1,9 @@
 """Synthetic-data tests for tools.audit_level_static_sounds (no retail data)."""
 import struct
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from tools import audit_level_static_sounds as audit
 
@@ -37,6 +40,28 @@ def wave(tag=1, channels=1, rate=22050, bits=16, frames=100):
 
 
 class LevelStaticSoundTests(unittest.TestCase):
+    def test_same_file_with_different_persisted_handles(self):
+        pseudo = sound_record(audit.CHUNKID_PSEUDO_SOUND3D, 'Shared.wav')
+        real = sound_record(audit.CHUNKID_SOUND3D, 'shared.WAV')
+        audio = wave(frames=audit.MAX_3D_PRELOAD_BYTES // 2)
+        for records in (pseudo + real + pseudo, real + pseudo + pseudo):
+            scene = chunk(audit.CHUNKID_STATIC_SOUNDS, records, True)
+            lsd = chunk(audit.CHUNKID_STATIC_SAVELOAD,
+                        chunk(audit.CHUNKID_STATIC_SCENE, scene, True), True)
+            with TemporaryDirectory() as tmp, patch.object(audit, 'MixArchive') as mix, \
+                    patch.object(audit, 'load_archives', return_value=[]), \
+                    patch.object(audit, 'resolve', return_value=('always.dat', ['always.dat'], audio)):
+                mix.return_value.entries = ['sample.lsd', 'sample.ldd']
+                mix.return_value.read_binary.side_effect = [lsd, b'']
+                report = audit.audit_mission(Path(tmp), 'sample')
+            self.assertEqual((report['unique_files'], report['static_sound_instances']), (1, 3))
+            rows = {r['class']: r for r in report['files']}
+            self.assertEqual(rows['SoundPseudo3DClass']['instances'], 2)
+            self.assertEqual(rows['SoundPseudo3DClass']['findings'], [])
+            self.assertEqual(rows['Sound3DClass']['instances'], 1)
+            self.assertEqual(rows['Sound3DClass']['findings'],
+                             ['3d_file_exceeds_preload_threshold_stream_buffer_has_no_raw_buffer'])
+
     def test_surface_wave_reverse_lookup(self):
         def preset(kind, index, name, variables):
             base = micro(1, struct.pack('<I', index)) + micro(3, name + b'\0')
@@ -101,7 +126,14 @@ class LevelStaticSoundTests(unittest.TestCase):
         info, findings = audit.check_file({'class': 'Sound3DClass'}, big)
         self.assertTrue(info['streaming_buffer'])
         self.assertIn('3d_file_exceeds_preload_threshold_stream_buffer_has_no_raw_buffer', findings)
-        # The same size is acceptable for a 2D sound only below its own smaller threshold.
+        info, findings = audit.check_file({'class': 'SoundPseudo3DClass'}, big)
+        self.assertTrue(info['streaming_buffer'])
+        self.assertEqual(findings, [])
+        exact = wave(frames=(audit.MAX_3D_PRELOAD_BYTES - 44) // 2)
+        for owner in ('Sound3DClass', 'SoundPseudo3DClass'):
+            info, findings = audit.check_file({'class': owner}, exact)
+            self.assertFalse(info['streaming_buffer'])
+            self.assertEqual(findings, [])
         info, findings = audit.check_file({'class': 'AudibleSoundClass'}, big)
         self.assertTrue(info['streaming_buffer'])
         self.assertNotIn('3d_file_exceeds_preload_threshold_stream_buffer_has_no_raw_buffer', findings)

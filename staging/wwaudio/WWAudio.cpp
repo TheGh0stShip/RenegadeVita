@@ -524,6 +524,58 @@ WWAudioClass::Get_Sound_Buffer (const char *filename, bool is_3d)
 	return buffer;
 }
 
+// An authored Sound3DClass must stay a true 3D sound when it is restored.
+// An earlier 2D stream has timing information but no image for its 3D handle.
+SoundBufferClass *
+WWAudioClass::Get_Restored_3D_Buffer (const char *filename)
+{
+	SoundBufferClass *stream = Get_Sound_Buffer (filename, true);
+	if (!stream || !stream->Is_Streaming () || !m_StableNames || !m_FileFactory ||
+		m_Max3DBufferSize <= 0 || !stream->Get_Raw_Length () ||
+		stream->Get_Raw_Length () > static_cast<unsigned long>(m_Max3DBufferSize)) return stream;
+
+	// Preserve the first entry and its live stream handles. Share a single
+	// resident image across all placements of this sound on the same mount.
+	const int bucket = ::CRC_Stringi (filename) & CACHE_HASH_MASK;
+	bool same_source = false;
+	for (int i = 0; i < m_CachedBuffers[bucket].Count (); ++i) {
+		const CACHE_ENTRY_STRUCT &entry = m_CachedBuffers[bucket][i];
+		if (entry.source != m_FileFactory || ::lstrcmpi (entry.string_id, filename)) continue;
+		if (entry.buffer == stream) same_source = true;
+		if (same_source && !entry.buffer->Is_Streaming ()) {
+			entry.buffer->Add_Ref ();
+			stream->Release_Ref ();
+			return entry.buffer;
+		}
+	}
+	if (!same_source) return stream;
+
+	FileClass *file = Get_File (filename);
+	SoundBufferClass *image = NULL;
+	if (file && file->Is_Available () && file->Size () == static_cast<int>(stream->Get_Raw_Length ())) {
+		// Publish only a complete, playable image. A full byte count alone
+		// does not guarantee valid timing metadata for the sound-end event.
+#if defined(RENEGADE_VITA_FRAME_PROFILE)
+		RenegadeSoundRequestProfile request(filename);
+#endif
+		image = new SoundBufferClass;
+		SET_REF_OWNER(image);
+		image->Set_Filename (filename);
+		const bool loaded = image->Load_From_File (*file);
+		image->Set_Filename (filename);
+		if (!loaded || !image->Get_Raw_Buffer () || !image->Get_Duration () ||
+			(stream->Get_Duration () && image->Get_Duration () != stream->Get_Duration ()) ||
+			image->Get_Raw_Length () != stream->Get_Raw_Length ()) {
+			REF_PTR_RELEASE (image);
+		}
+	}
+	if (file) Return_File (file);
+	if (!image) return stream;
+	Cache_Buffer (image, filename, m_FileFactory);
+	stream->Release_Ref ();
+	return image;
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 //

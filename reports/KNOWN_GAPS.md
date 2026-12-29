@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev504](DEV504_ENGINE.md) still needs console checks for first-use I/O, M11 pacing, memory and audio. Separate host experiments reproduced missing fixed radar markers on M07 and M11. They are outside this package.
+
 [Dev503](DEV503_HARDWARE.md) repeated the M09 file delay and M11 rendering limit. One audio starvation was present during startup on the second M11 run. No further starvation was counted during play.
 
 [Nine PSTV checkpoints](DEV502_CAMPAIGN_TIMING.md) still leave M04 and M06 weather startup, M09 file waits, M11 mesh costs and brief audio contention unresolved. The M06 host test observed live particles in both triggered fixed-position effects. Zone 6 stayed inactive in the original relocation sequence. Compare the collapse in normal play.

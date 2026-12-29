@@ -76,11 +76,13 @@ class NearestFirstRayTests(unittest.TestCase):
                 ("raytest.Result->Fraction = nearest;", ""),
                 # the farther branch first
                 ("Vector3::Dot_Product(center,dir) < ", "Vector3::Dot_Product(center,dir) > "),
-                # the back left out, or cut off at the hit so that poses there go stale
-                ("return res | Cast_Ray_Recursive(node->Back,raytest);", "return res;"),
-                ("raytest.NearestFirst ? raytest.Cull_Box(node->Box)",
-                 "raytest.NearestFirst ? raytest.Cull_Geometry(node->Box.Center - node->Box.Extent,"
-                 "node->Box.Center + node->Box.Extent)")):
+                # Lose one child, discard a hit or cut off pose updates.
+                ("node = back ? back : front;", "node = front;"),
+                ("node = back ? back : front;", "node = back;"),
+                ("if (!node) return res;", "if (!node) return false;"),
+                ("raytest.Cull_Box(front->Box)",
+                 "raytest.Cull_Geometry(front->Box.Center - front->Box.Extent,"
+                 "front->Box.Center + front->Box.Extent)")):
             with self.subTest(new=new), tempfile.TemporaryDirectory(prefix="renegade-nearest-first-") as directory:
                 self.assertEqual(source.count(old), 1)
                 self.assertNotEqual(self.build_and_run(directory, source.replace(old, new)).returncode, 0)

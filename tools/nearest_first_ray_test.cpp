@@ -65,6 +65,7 @@ struct AABTreeNodeClass {
 static PhysClass *get_first_object(AABTreeNodeClass *node) { return node->Object; }
 static PhysClass *get_next_object(PhysClass *object) { return object->next; }
 struct SceneClass { bool Do_Groups_Collide(int a, int b) const { return a == b; } };
+using PhysicsSceneClass = SceneClass;
 struct PhysAABTreeCullClass {
 	bool Cast_Ray_Recursive(AABTreeNodeClass *node, PhysRayCollisionTestClass &raytest);
 	SceneClass *Scene;

@@ -93,6 +93,9 @@ extern "C" GLboolean vglRenegadeImmediateVertices(const GLfloat *records, GLsize
 extern "C" void vglRenegadeBeginProjective(GLenum mode);
 extern "C" void vglRenegadeTexCoord3f(GLenum target, GLfloat s, GLfloat t, GLfloat q);
 extern "C" void vglRenegadeInvalidateVertexAttributes(void);
+extern "C" void vglRenegadeDrawWhiteRange(const GLfloat *, uint32_t, GLsizei, const GLushort *);
+extern "C" void vglRenegadeTakeWhiteStats(uint32_t *);
+extern "C" void vglRenegadeForgetWhiteStream(void);
 extern "C" void vglRenegadeSetDrawState(uint32_t enabled);
 extern "C" uint32_t vglRenegadeGetDrawStateSets(void);
 extern "C" uint32_t vglRenegadeGetDepthStats(uint32_t *out, uint32_t max_count);
@@ -565,6 +568,21 @@ AppliedFogStateCache g_applied_fog_state = {};
 // user/config/gl-draw-state-v1.flag switches it on; read once at start.
 uint32_t g_gl_draw_state_sets = 0U;
 bool g_gl_draw_state_enabled = false;
+bool g_white_stream = false;
+
+void Read_White_Stream_Mode()
+{
+	g_white_stream = false;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	FILE *file = fopen("ux0:data/renegade/user/config/white-stream-v1.flag", "rb");
+	if (file != NULL) {
+		char b[9];
+		g_white_stream = fread(b, 1U, sizeof(b), file) == 8U && !ferror(file) &&
+			memcmp(b, "RVWH1 1\n", 8U) == 0;
+		fclose(file);
+	}
+#endif
+}
 
 void Read_GL_Draw_State_Mode()
 {
@@ -638,6 +656,13 @@ void Log_Draw_Cost_Window(uint32_t frame)
 		"version=1 frame=%u window=120 enabled=%d sets=%u", frame,
 		g_gl_draw_state_enabled ? 1 : 0, sets - g_gl_draw_state_sets);
 	g_gl_draw_state_sets = sets;
+	if (g_white_stream) {
+		uint32_t w[3];
+		vglRenegadeTakeWhiteStats(w);
+		Vita_Append_A22_Runtime_Breadcrumb("white-stream",
+			"version=1 frame=%u eligible_vertices=%u hits=%u saved_vertices=%u",
+			frame, w[0], w[1], w[2]);
+	}
 	Vita_Append_A22_Runtime_Breadcrumb("texture-stage-once",
 		"version=1 frame=%u window=120 enabled=%d combiners=%u modes=%u matrices=%u",
 		frame, g_texture_stage_once_enabled ? 1 : 0, g_texture_stage_once_combiners,
@@ -2509,8 +2534,9 @@ const PreparedMaterialColor &Prepared_Material_Color(VertexMaterialClass *materi
 bool Kernel_Pass_Colors(bool cache_material_colors, VertexMaterialClass *material,
 	const unsigned *color1, const unsigned *color2, const Vector3 *normals,
 	const RenderInfoClass &render_info, const MaterialLightDirections &light_directions,
-	bool white, int vertex_count, float *colors)
+	bool white, int vertex_count, float *colors, bool *opaque_white = NULL)
 {
+	if (opaque_white) *opaque_white = false;
 	// Below four vertices the kernel would light padding and save nothing.
 	if (!Renegade_Kernel_Enabled(RENEGADE_KERNEL_LIGHT) || !cache_material_colors ||
 		!light_directions.has_world_normals || vertex_count < 4) return false;
@@ -2518,6 +2544,8 @@ bool Kernel_Pass_Colors(bool cache_material_colors, VertexMaterialClass *materia
 		Prepared_Material_Color(material, color1, color2, normals, render_info);
 	const uint64_t count = static_cast<uint64_t>(vertex_count);
 	if (white) {
+		if (opaque_white && prepared.diffuse_colors == NULL && prepared.alpha == 1.0f)
+			*opaque_white = true;
 		// Count the same eligible vertices in both arms of the comparison.
 		if (prepared.diffuse_colors != NULL) g_skin_argb_vertices += count;
 		else g_skin_constant_vertices += count;
@@ -4821,6 +4849,7 @@ bool Initialize()
 	Read_Render_Work_Cache_Mode();
 	Read_GL_State_Shadow_Mode();
 	Read_GL_Draw_State_Mode();
+	Read_White_Stream_Mode();
 	Read_Texture_Stage_Once_Mode();
 #if !RENEGADE_VITA_M00_DEMO
 	Read_Static_Mesh_Cache_Mode();
@@ -4978,6 +5007,9 @@ bool Initialize()
 
 void Shutdown()
 {
+#if defined(__vita__)
+	vglRenegadeForgetWhiteStream();
+#endif
 	// vitaGL does not expose a process-lifetime shutdown call. The application
 	// owns it until clean process exit.  This ends only WW3D's logical session.
 	if (g_statistics.initialized || g_lifecycle.logical_session_active) {
@@ -5840,6 +5872,7 @@ struct VertexArrayStreams {
 	const float *positions, *colors, *uv0, *uv1;
 	const uint16_t *indices;
 	uint32_t index_count, vertices, last;
+	bool opaque_white = false;
 };
 
 // Draws the streams with one indexed draw, then leaves the final corner's colour
@@ -5871,8 +5904,14 @@ static void Draw_Vertex_Arrays(const VertexArrayStreams &streams, bool texture0,
 		} else glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 		glClientActiveTexture(GL_TEXTURE0);
 		// The range spares vitaGL a scan of the indices for their maximum.
-		glDrawRangeElements(GL_TRIANGLES, 0U, streams.vertices - 1U,
-			static_cast<GLsizei>(index_count), GL_UNSIGNED_SHORT, streams.indices);
+#if RENEGADE_VITA_KERNELS
+		if (g_white_stream && streams.opaque_white && is_skin && texture0)
+			vglRenegadeDrawWhiteRange(streams.colors, streams.vertices,
+				static_cast<GLsizei>(index_count), streams.indices);
+		else
+#endif
+			glDrawRangeElements(GL_TRIANGLES, 0U, streams.vertices - 1U,
+				static_cast<GLsizei>(index_count), GL_UNSIGNED_SHORT, streams.indices);
 		glClientActiveTexture(GL_TEXTURE1);
 		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 		glClientActiveTexture(GL_TEXTURE0);
@@ -6838,6 +6877,9 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 						Mesh_Indices_In_Range(triangles, triangle_count, vertex_count)) {
 						// The whole pass is this one batch. Positions, coordinates
 						// and indices already are its streams; only colours change.
+#if RENEGADE_VITA_KERNELS
+						bool opaque_white = false;
+#endif
 						{
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 							RENEGADE_FRAME_PROFILE("Vita Direct Colors");
@@ -6845,7 +6887,8 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 #if RENEGADE_VITA_KERNELS
 							const bool colored = Kernel_Pass_Colors(cache_material_colors, pass_material,
 								color1, color2, normals, render_info, light_directions,
-								batch_skin_color_passthrough, vertex_count, g_vertex_array_batch.Color(0U));
+								batch_skin_color_passthrough, vertex_count, g_vertex_array_batch.Color(0U),
+								g_white_stream ? &opaque_white : NULL);
 #else
 							const bool colored = false;
 #endif
@@ -6861,7 +6904,11 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 							bound_textures[0] != NULL ? &current_uvs[0]->X : NULL,
 							current_detail_stage ? &detail_uvs->X : NULL, &triangles[0][0],
 							static_cast<uint32_t>(triangle_count) * 3U,
-							static_cast<uint32_t>(vertex_count), triangles[triangle_count - 1][2] };
+							static_cast<uint32_t>(vertex_count), triangles[triangle_count - 1][2],
+#if RENEGADE_VITA_KERNELS
+							opaque_white
+#endif
+						};
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 						RENEGADE_FRAME_PROFILE("Vita Direct Draw");
 #endif
@@ -7648,6 +7695,11 @@ void Reset_Statistics()
 #endif
 	g_material_skin_rgb_skips = 0U;
 	g_skin_constant_vertices = g_skin_argb_vertices = 0U;
+	if (g_white_stream) {
+		// Loading and hidden frames are outside the gameplay window.
+		uint32_t discarded[3];
+		vglRenegadeTakeWhiteStats(discarded);
+	}
 #if !RENEGADE_VITA_M00_DEMO
 	g_mesh_boundary_timing = {};
 #endif

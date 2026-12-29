@@ -6,6 +6,7 @@
 #include "assets.h"
 #include "combatchunkid.h"
 #include "definitionmgr.h"
+#include "explosion.h"
 #include "part_emt.h"
 #include "part_ldr.h"
 #include "physresourcemgr.h"
@@ -76,6 +77,19 @@ unsigned For_Each_Decal_Picture(Continue may_load, Load load)
 	if (assets == NULL) return 0;
 	DynamicVectorClass<StringClass> decals;
 	SurfaceEffectsManager::Collect_Decal_Textures(decals);
+	// Some effects create their decal directly, outside the surface table.
+	// Match the owner's basename and reuse a texture shared by both paths.
+	for (DefinitionClass *def = DefinitionMgrClass::Get_First(CLASSID_DEF_EXPLOSION); def != NULL;
+		def = DefinitionMgrClass::Get_Next(def, CLASSID_DEF_EXPLOSION)) {
+		const StringClass &path = static_cast<const ExplosionDefinitionClass *>(def)->DecalFilename;
+		if (path.Is_Empty()) continue;
+		StringClass leaf(true);
+		Strip_Path_From_Filename(leaf, path);
+		if (leaf.Is_Empty()) continue;
+		int i = 0;
+		while (i < decals.Count() && decals[i].Compare_No_Case(leaf) != 0) ++i;
+		if (i == decals.Count() && !decals.Add(leaf)) break;
+	}
 	for (int i = 0; i < decals.Count(); ++i) {
 		// DDSFileClass replaces the last three bytes in a 256-byte name.
 		const int length = decals[i].Get_Length();

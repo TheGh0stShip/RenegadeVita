@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "4605ca7ceba098b30f369a2ad1d06ff07f469be5a182d85bbab08ef07dd9b623",
-  "patch_count": 895,
+  "stage_script_sha256": "d8aaa11938ebc11e81e1cb8a6f434ce85896d30c7c13990944ae92b48b820f98",
+  "patch_count": 897,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4478,7 +4478,17 @@
       "path": "port/patches/wwaudio-beta-sample-lock.patch",
       "stage_directory": "",
       "sha256": "4f8bb4e58fcf180a6565d104cd3d722a3354c7caf988b615023da4a94c85be8c"
+    },
+    {
+      "path": "port/patches/wwphys-beta-weather-branches.patch",
+      "stage_directory": "",
+      "sha256": "7a94409f69c4d4880b485381012b0f223029aa368c7279ac50138f8744eae348"
+    },
+    {
+      "path": "port/patches/wwaudio-beta-spatial-restore.patch",
+      "stage_directory": "",
+      "sha256": "e0b66bdbb0278c07ef4585e0929331b869d7ae1ee3f6e8229aa467002d40f256"
     }
   ],
-  "registry_sha256": "1ccbeee28a6b46d9697bcc70a6f81550a119d1bce7c65aa5fb75300b3a98b98a"
+  "registry_sha256": "bf72b8fa0411834e374aae1f5955a67f36782ec392897b6a236ba8ad6ffc4c7d"
 }

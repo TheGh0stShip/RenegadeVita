@@ -70,6 +70,8 @@ class PortQueryAuditTests(unittest.TestCase):
                            'Collect_Objects')] +
                          [('port/patches/wwphys-a39-settled-ray-end.patch',
                            'Cast_Ray')] +
+                         [('port/patches/wwphys-beta-weather-branches.patch',
+                           'Cast_Ray')] +
                          [('port/platform/a31_gameplay_boundary.cpp',
                            'Get_Vis_Table_For_Rendering')])
 

@@ -118,7 +118,7 @@ MUTATIONS = (
      'if (array_batch && uniform_pass && model_triangle_order &&',
      'if (array_batch && model_triangle_order &&'),
     ('wrong final corner after a model stream draw',
-     'triangles[triangle_count - 1][2] };', 'triangles[triangle_count - 1][1] };'),
+     'triangles[triangle_count - 1][2],', 'triangles[triangle_count - 1][1],'),
     ('detail coordinates taken from stage 0 in a model stream draw',
      'current_detail_stage ? &detail_uvs->X : NULL', 'current_detail_stage ? &current_uvs[0]->X : NULL'),
 )

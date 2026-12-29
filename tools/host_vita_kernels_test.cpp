@@ -121,8 +121,10 @@ static void Test_Skin_Colors()
 			}
 			g_renegade_vita_kernels = RENEGADE_KERNEL_LIGHT | RENEGADE_KERNEL_SKIN_COLOR;
 			g_skin_constant_vertices = g_skin_argb_vertices = g_material_skin_rgb_skips = 0U;
+			bool opaque_white = true;
 			const bool filled = Kernel_Pass_Colors(true, NULL, NULL, NULL, NULL,
-				info, directions, true, count, actual.data() + 4U);
+				info, directions, true, count, actual.data() + 4U, &opaque_white);
+			if (opaque_white != (filled && !varying && alpha == 1.0f)) ++g_failures;
 			if (filled != (count >= 4) ||
 				g_material_skin_rgb_skips != (filled ? unsigned(count) : 0U) ||
 				g_skin_constant_vertices != (filled && !varying ? unsigned(count) : 0U) ||

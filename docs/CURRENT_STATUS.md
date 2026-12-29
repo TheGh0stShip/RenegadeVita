@@ -6,6 +6,8 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
+[Dev504](../reports/DEV504_ENGINE.md) is the latest internal diagnostic alpha. It prepares a previously cold effect texture, reduces repeated weather work and restores positional sounds when a 2D stream was cached first. The graphics experiment is off by default. Both hardware comparisons and beta acceptance remain open.
+
 [Dev503 hardware results](../reports/DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS. The public downloads are unchanged.
 
 [Dev502 on PSTV](../reports/DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.

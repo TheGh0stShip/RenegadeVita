@@ -14,6 +14,7 @@
 #include "renegade_sound_arrivals.h"
 #include <unistd.h>
 #include "audio_release_probe.h"
+#include "audio_restore_probe.h"
 #include "host_stepped_time.h"
 #endif
 #include "renegade_find_files.h"
@@ -1711,6 +1712,8 @@ static int Run_Session(int argc, char **argv)
 		return AudioReleaseProbe::Run();
 	if (argc == 2 && strcmp(argv[1], "--audio-release-owner-selftest") == 0)
 		return AudioReleaseProbe::Run_Release_Owner();
+	if (argc == 2 && strcmp(argv[1], "--audio-restore-selftest") == 0)
+		return AudioReleaseProbe::Run_Restored_Sound();
 	if (argc == 2 && strcmp(argv[1], "--audio-sound-end-selftest") == 0)
 		return AudioReleaseProbe::Run_Sound_Ends();
 	if (argc == 2 && strcmp(argv[1], "--audio-start-sounds-selftest") == 0)

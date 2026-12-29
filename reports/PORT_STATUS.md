@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) keeps mission sounds paused when quitting through EVA and shortens vertex layout comparisons. The original host mixer resumed the same voice during ordinary play and left no active sample after teardown. All nine M03–M11 reload checks passed. PSTV results are pending.
+[Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) keeps mission sounds paused when quitting through EVA and shortens vertex layout comparisons. The original host mixer resumed the same voice during ordinary play and left no active sample after teardown. All nine M03–M11 reload checks passed. M07 reached pending 703 on PSTV from an assisted checkpoint. All 140 M07 and 133 M11 primary sounds stayed paused on Quit. M11 recorded a silent block before Quit and 21 late intervals out of 119. The first M08 trial stopped before pause and was restored.
 
 [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) restored Gunner’s facial animation on the M05 Town Square route and removed nine false boarding events from M07 replays. The assisted 33 ms host run completed M03–M11 with 32,264 restored points and two teleports. The 16 and 50 ms attempts both failed in M07. Four dev512 PSTV sessions exited cleanly. M07 reached pending objective 703 and logged two silent blocks by exit. Across three matched openings, late intervals fell from 34 to 25 of 357. M03 improved from 25 to 11, M11 rose from 9 to 13 and M08 from zero to one. Unassisted hardware progression remains open.
 

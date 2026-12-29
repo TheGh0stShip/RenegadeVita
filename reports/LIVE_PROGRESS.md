@@ -2,7 +2,7 @@
 
 ## Mission audio, scene submission and campaign checks · December 29, 2026
 
-[█████░] 5/6 dev513 checks complete. [Player package](DEV513_EVA_AUDIO_AND_RENDERING.md) · All nine M03–M11 host reloads passed. The ARM player package passed 19 identity checks and all seven installed Vita3K files matched. Awaiting paired PSTV checks of EVA, audio and frame pacing. [12-hour report](2026-12-29_1045_CST_STATUS.md)
+[█████░] 5/6 dev513 checks complete. [Player package](DEV513_EVA_AUDIO_AND_RENDERING.md) · All nine M03–M11 host reloads passed. The ARM player package passed 19 identity checks and all seven installed Vita3K files matched. PSTV kept all 140 M07 and 133 M11 sounds paused on Quit. M11 had 21 late opening intervals out of 119. M08 stopped before pause and was restored. Resume and further opening checks remain open. [12-hour report](2026-12-29_1110_CST_STATUS.md)
 
 ## Campaign evacuation, assets and frame pacing · December 29, 2026
 

@@ -28,7 +28,7 @@
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
    "needs-retail-data": 19,
-   "needs-upstream": 70,
+   "needs-upstream": 71,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 191,
@@ -3617,7 +3617,8 @@
    "run": "module",
    "lane": "compiled",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "needs-upstream"
    ],
    "reasons": [
     "compiler: c++, g++"

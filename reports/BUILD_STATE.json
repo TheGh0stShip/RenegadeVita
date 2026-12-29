@@ -37,7 +37,74 @@
       "displaced_declarations": 104,
       "missing_clip_hierarchies": 39
     },
-    "pstv_sessions": []
+    "pstv_sessions": [
+      {
+        "map": "M07",
+        "fixture": "assisted mid-mission host checkpoint",
+        "frames": 4564,
+        "retained": 4096,
+        "stationary": true,
+        "eva_pending": 703,
+        "quit": {
+          "primary": true,
+          "entries": 140,
+          "playing": 0,
+          "paused": 140
+        },
+        "writes": 8533,
+        "recovered": 2,
+        "silent": 0,
+        "late": 0,
+        "intervals": 4095,
+        "interval_ms": [
+          16.683,
+          16.837,
+          17.569,
+          18.328
+        ],
+        "clean": true,
+        "restored_files": 23,
+        "log_sha256": "67bc1b375784a9b46fcc7000ec90c80fe7518953e0f2479f54f9c6ed02d7904a"
+      },
+      {
+        "map": "M08",
+        "attempt": 1,
+        "clean": false,
+        "guarded_stop": true,
+        "all_inputs_released": true,
+        "death_frame": 763,
+        "silent_by_frame_720": 1,
+        "eva_tested": false,
+        "restored_files": 23,
+        "log_sha256": "523e073036f521e9f38b4a1c2c36d132267d6f0da312c14fba77dbb98a5dee18"
+      },
+      {
+        "map": "M11",
+        "frames": 160,
+        "stationary": true,
+        "walk_omitted": "WOUNDED at frame 120",
+        "quit": {
+          "primary": true,
+          "entries": 133,
+          "playing": 0,
+          "paused": 133
+        },
+        "writes": 5085,
+        "recovered": 1,
+        "silent": 1,
+        "late": 21,
+        "intervals": 119,
+        "interval_ms": [
+          30.823,
+          35.281,
+          37.73,
+          38.902
+        ],
+        "clean": true,
+        "restored_files": 23,
+        "log_sha256": "3e14eea1de9c7bcdabcf4c0cc19f61a889f4e4a2fc23d7682b7cbe9c39e21d99"
+      }
+    ]
   },
   "dev512_animation_and_evacuation_20261229": {
     "build": "A3.5-dev512",

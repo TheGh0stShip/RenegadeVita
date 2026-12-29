@@ -110,13 +110,25 @@ class PlayStorageTests(unittest.TestCase):
                 self.assertIsNotNone(files)
                 left_out, failed, listed, present, loaded, not_loaded = map(int, files.groups())
                 self.assertEqual((left_out, failed), (0, 0))
-                # The whole list, but for three names that the retail archives do not hold.
+                # The two emitter definitions now load. The duplicate prototype
+                # is the only known rejection. Detect substitutions as well as
+                # additional misses, even if the total stays the same.
                 self.assertGreater(listed, 1500)
-                self.assertEqual((present + loaded, not_loaded), (listed - 3, 3))
+                rejected = re.findall(r"^a31\.shared_rejected map=\S+ file=(\S+)$", text, re.M)
+                self.assertEqual(rejected, ["p_pist.w3d"])
+                self.assertEqual((present + loaded, not_loaded), (listed - 1, 1))
                 self.assertEqual(offences(reads_in_play(text, names)), [])
                 self.assertRegex(text, r"(?m)^a31\.pictures map=\S+ all=\d{3,} effects=\d+")
                 self.assertEqual(pictures_in_play(text), [])
-                self.assertRegex(text, r"(?m)^a31\.level_texts map=\S+ kept=[1-9]\d* bytes=\d{4,}$")
+                # M07 and M10 have no scene text members. Require the exact
+                # retail inventory, including a positive report of an empty set.
+                archive = f"{mission}.mix"
+                members = names.archives.index(names.files[archive.lower()])
+                self.assertTrue(members)
+                sizes = [size for name, (_, _, size) in members.items()
+                         if name.lower().endswith(".txt")]
+                observed = re.findall(r"^a31\.level_texts map=(\S+) kept=(\d+) bytes=(\d+)$", text, re.M)
+                self.assertEqual(observed, [(archive, str(len(sizes)), str(sum(sizes)))])
 
     def test_preparation_does_not_change_the_fight(self):
         """The same mission with everything prepared and with nothing: every

@@ -71,3 +71,35 @@ The canonical build reused the historical dev318 integration log alongside the f
 | Diagnostics | `6f6cc6ef5a5b45c4dbc587440adc8ea41b72b55d71a9eb17f60735ff231347b2` |
 | Host runtime | `b192968b523685a2512340950cc767960365a0e9d04c01eb0f5018792155e55c` |
 | Patch registry | `d05650fbb6368d904b7c1c6eb1e5d371097f61e6496467637d512aea1ae785e0` |
+
+## M07 on PlayStation TV
+
+The paired PSTV ran the ordinary player executable through both intro movies and Single Player → Load Game. The temporary slot contained the same assisted mid-mission save as [dev512](DEV512_ANIMATION_AND_EVACUATION.md#m07-on-playstation-tv). The player remained still for 74 seconds.
+
+**EVA Quit kept all 140 primary entries paused with none playing.** The mixer reported 8,533 writes, two recoveries, no failed writes and no silent blocks. Dev512 had two silent blocks by exit. A single repeat confirms the new sound state on this route. It cannot establish the cause of the earlier silence, a general fix for audio interruptions or what the speakers sounded like.
+
+The log shows all five remarks in `M07_CON017`, with the conversation active from frames 2,093 through 3,336. The objective count rose from four to five at 3,337. EVA selected pending 703. The player did not recruit or board the team from the start in this test. Objectives 701 and 709 still need a direct check on the console.
+
+The session logged 4,564 gameplay frames. The recorder retained frames 469–4,564. Across those 4,095 stationary intervals the median was 16.683 ms, p95 16.837, p99 17.569 and worst 18.328. None exceeded 33.333 ms. Average throughput was 59.94 FPS. Both intro movies reported zero drops.
+
+The game exited through the menu. Inputs were released and the original executable and all 23 files matched their backups. The PSTV returned to idle. Private log SHA-256 `67bc1b375784a9b46fcc7000ec90c80fe7518953e0f2479f54f9c6ed02d7904a`.
+
+## M08 and M11 on PlayStation TV
+
+The first M08 trial stopped before sending Start. The console briefly could not confirm the game as the sole active title. All prior buttons had been released. The stationary player died at frame 763. The game continued into the original death dialog. The mixer had already reported one silent block by frame 720. Once exclusive title control, a responsive process and stable saves were confirmed, the test stopped the game and restored the original executable and 23 files. This counts as a guarded stop. It provides no EVA result. Private log SHA-256 `523e073036f521e9f38b4a1c2c36d132267d6f0da312c14fba77dbb98a5dee18`.
+
+M11 launched four seconds after the [12-hour cutoff](2026-12-29_1110_CST_STATUS.md). The save, opening player and camera positions, two hidden ticks and 229 first-frame draws matched dev512. The player was grounded at 100 health but the game reported the wounded animation at frame 120, so the planned walk was omitted.
+
+**M11 had 21 late intervals out of the first 119, up from 13 in dev512.** The median / p95 / p99 / worst were 30.823 / 35.281 / 37.730 / 38.902 ms. A single pair does not identify the cause. All 133 primary entries stayed paused on Quit. The mixer reported 5,085 writes, no write failures, one recovery and one silent block. The silence already appeared by frame 120, before Quit. Both movies reported zero drops. The session ended cleanly after 160 gameplay frames. All inputs were released and the original executable and 23 files verified at idle. Private log SHA-256 `3e14eea1de9c7bcdabcf4c0cc19f61a889f4e4a2fc23d7682b7cbe9c39e21d99`.
+
+## Collision patch verification
+
+The [dev512 code workflow](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52561665794) passed ARM, ThreadSanitizer and the sanitized host build. Its Python suite reported one failure among 2,390 cases with 63 skips. A later weather patch added code inside the context of the earlier scene counter patch. Reversing the earlier patch directly against final staging could no longer validate the first hunk. The failure reproduced locally.
+
+The [test](../tools/test_sim_hotpaths_contract.py) now replays the counter patch at its position in the original sequence without fuzz or offsets, then checks the complete file byte for byte after later patches. All six module tests passed. Changing the counter or the later weather code in separate scratch copies made the test fail. No collision code changed in this correction.
+
+## Retail storage checks after the cutoff
+
+The [storage test](../tools/test_play_storage.py) still expected three rejected shared models after two emitter definitions began loading in dev502. It now checks the exact remaining duplicate name and the totals. The wider run also exposed a faulty assumption that every mission contains text files. Independent retail inventories showed 188 members in M07 and 149 in M10, with zero scene text files in either one. All 447 storage opens recorded across those two runs were audio.
+
+The test now requires a nonempty mission archive and a single record matching the map name, text member count and total bytes. All 12 tested missions, M01 through M11 and M13, passed their 240-second simulated routes. The checks for unprepared models, unknown reads and new pictures stayed in force. The M01 comparison also matched with preparation on and off. Turning preparation off in M13 still exposed more than 100 watched reads. The engine and retail files were unchanged by this correction.

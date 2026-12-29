@@ -2,7 +2,10 @@
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
+
+from tools.original_owner_source_replay import replay_to_patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_H = ROOT / 'staging/wwdebug/wwprofile.h'
@@ -107,11 +110,15 @@ class PatchRegistrationTests(unittest.TestCase):
             self.assertTrue(path.is_file(), patch)
             self.assertEqual(stage.count('-d "$rv_stage/%s" -p1 < "$rv_root/port/patches/%s"'
                                          % (module, patch)), 1, patch)
-            # The staged file is exactly the patch result: reverse applies cleanly.
-            result = subprocess.run(['patch', '--dry-run', '-R', '-F0', '-p1', '-d',
-                                     str(staged.parent), '-i', str(path)],
-                                    text=True, capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            # Later weather code occupies the context of the first cast-counter
+            # hunk. Check that hunk at its own place in the ordered patch chain,
+            # then compare the complete file after the subsequent edits.
+            with self.subTest(patch=patch), tempfile.TemporaryDirectory() as tmp:
+                replay_to_patch(tmp, module, (staged.name,), patch)
+                if staged == COLLISION:
+                    replay_to_patch(tmp, module, (staged.name,),
+                                    'wwphys-weather-dynamic-groups.patch')
+                self.assertEqual((Path(tmp) / staged.name).read_bytes(), staged.read_bytes())
 
 
 if __name__ == '__main__':

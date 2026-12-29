@@ -2,7 +2,9 @@
 
 ## December 28, 2026
 
-[Dev494](DEV494_DAM_WALK.md) is the current internal player build. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
+[Dev495](PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) removes redundant texture state changes and checks one box corner per camera plane when deciding whether to draw a mesh. Host comparisons matched the original decisions across 209,260 cases. The ARM build passed packaging. Hardware testing is paused.
+
+[Dev494](DEV494_DAM_WALK.md) is the most recent player build tested on hardware. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
 
 [Dev493](DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS.
 

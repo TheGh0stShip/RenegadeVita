@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 431,
+  "modules": 432,
   "lanes": {
    "pure": 193,
    "retail": 9,
    "artifact": 8,
    "compiled": 72,
-   "sanitizer": 149,
+   "sanitizer": 150,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 425
+   "unittest": 426
   },
   "tags": {
-   "compiles-host-c++": 221,
+   "compiles-host-c++": 222,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 149,
+   "sanitizer": 150,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -4605,6 +4605,20 @@
    "reasons": [
     "compiler: g++",
     "-fsanitize behind a condition or in an invoked script"
+   ]
+  },
+  "tools/test_vita_mesh_frustum.py": {
+   "module": "tools.test_vita_mesh_frustum",
+   "kind": "unittest",
+   "run": "discover",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_mission_ranks.py": {

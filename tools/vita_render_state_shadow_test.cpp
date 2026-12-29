@@ -75,6 +75,7 @@ struct GLModel {
 	GLfloat projection[16], modelview[16], texture[2][16];
 	GLfloat saved_projection[16], saved_modelview[16];
 	unsigned long long calls;
+	unsigned invalidations[2];
 };
 
 static bool Same_Bits(const void *left, const void *right, size_t bytes)
@@ -94,7 +95,8 @@ static bool Raster_Equal(const GLModel &a, const GLModel &b)
 		Same_Bits(&a.polygon_offset_factor, &b.polygon_offset_factor, sizeof(GLfloat)) &&
 		Same_Bits(&a.polygon_offset_units, &b.polygon_offset_units, sizeof(GLfloat)) &&
 		a.matrix_mode == b.matrix_mode && a.active_unit == b.active_unit &&
-		Same_Bits(a.texture, b.texture, sizeof(a.texture));
+		Same_Bits(a.texture, b.texture, sizeof(a.texture)) &&
+		Same_Bits(a.invalidations, b.invalidations, sizeof(a.invalidations));
 }
 
 static bool Transforms_Equal(const GLModel &a, const GLModel &b)
@@ -321,6 +323,61 @@ void Reset_Models()
 }
 
 // Returns the first diverging operation index, or -1 when equivalent.
+// The DX8 boundary also uses the identity loader. Its fast path is different
+// from a reset: it can leave both selectors alone on a hit.
+bool Check_Boundary_Identity()
+{
+	Reset_Models();
+	using namespace shadowed;
+	g_gl.texture[0][0] = 3.0f;
+	g_gl.texture[1][0] = 7.0f;
+	if (!Load_Texture_Identity_Once(1U) || g_gl.calls != 5 ||
+		g_gl.texture[0][0] != 3.0f || g_gl.texture[1][0] != 1.0f ||
+		g_gl.active_unit != 0 || g_gl.matrix_mode != GL_MODELVIEW) return false;
+	if (!Load_Texture_Identity_Once(1U) || g_gl.calls != 5 ||
+		g_texture_stage_once_matrices != 1) return false;
+	Invalidate_Texture_Identity_Shadow(1U);
+	if (!Load_Texture_Identity_Once(1U) || g_gl.calls != 10) return false;
+	if (Load_Texture_Identity_Once(2U) || plain::Load_Texture_Identity_Once(1U)) return false;
+	g_texture_stage_once_enabled = false;
+	const bool disabled = Load_Texture_Identity_Once(0U);
+	g_texture_stage_once_enabled = true;
+	return !disabled && g_gl.calls == 10 && plain::g_gl.calls == 0;
+}
+
+// Prebuilds can reset outside a draw. A hit must still normalize both
+// selectors and invalidate the DX8 transform cache for the correct stage.
+bool Check_Texture_Resets()
+{
+	Reset_Models();
+	for (unsigned stage = 0; stage < 2; ++stage) {
+		for (unsigned step = 0; step < 4; ++step) {
+			if (step == 2) {
+				shadowed::Invalidate_Texture_Identity_Shadow(stage);
+				plain::Invalidate_Texture_Identity_Shadow(stage);
+				shadowed::g_gl.texture[stage][0] = plain::g_gl.texture[stage][0] = 7.0f;
+			}
+			shadowed::glActiveTexture(GL_TEXTURE0 + 1U);
+			plain::glActiveTexture(GL_TEXTURE0 + 1U);
+			const GLenum mode = step < 2 ? GL_PROJECTION : GL_TEXTURE;
+			shadowed::glMatrixMode(mode);
+			plain::glMatrixMode(mode);
+			const auto before = shadowed::g_gl.calls;
+			const auto reference = plain::g_gl.calls;
+			shadowed::Reset_Texture_Matrix_Stage(stage);
+			plain::Reset_Texture_Matrix_Stage(stage);
+			const GLModel &gl = shadowed::g_gl;
+			if (!Raster_Equal(gl, plain::g_gl) || !Transforms_Equal(gl, plain::g_gl) ||
+				gl.active_unit != 0 || gl.matrix_mode != GL_MODELVIEW ||
+				gl.invalidations[stage] != step + 1 || gl.texture[stage][0] != 1.0f ||
+				gl.calls - before != (step % 2 ? 2U : 5U) ||
+				plain::g_gl.calls - reference != 5U) return false;
+		}
+	}
+	return shadowed::g_gl_state_shadow_counters.texture_matrix_loads == 4 &&
+		shadowed::g_gl_state_shadow_counters.texture_matrix_skips == 4;
+}
+
 long Run_Sequence(uint64_t seed, unsigned length, bool boundary_hook)
 {
 	Reset_Models();
@@ -357,6 +414,10 @@ int main(int argc, char **argv)
 	const unsigned sequences = argc > 1 ? static_cast<unsigned>(atoi(argv[1])) : 2000U;
 	const unsigned length = argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 400U;
 	Build_Matrix_Pool();
+	if (!Check_Boundary_Identity() || !Check_Texture_Resets()) {
+		printf("texture reset FAIL selector or transform cache contract\n");
+		return 1;
+	}
 	unsigned long long shadowed_calls = 0ULL, plain_calls = 0ULL;
 	unsigned long long raster_skips = 0ULL, transform_skips = 0ULL, texture_skips = 0ULL;
 	for (unsigned seed = 0; seed < sequences; ++seed) {

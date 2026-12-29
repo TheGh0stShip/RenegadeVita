@@ -2983,6 +2983,10 @@ test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "328a49e
 # This patch follows the lowercase alias pass. WeatherMgr.cpp includes
 # weathermgr.h, while savegame.cpp includes WeatherMgr.h.
 cp -- "$rv_stage/combat/WeatherMgr.h" "$rv_stage/combat/weathermgr.h"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "538cecf3010cfbda1a3ff729add79248902161af77dc7c0496b5ad1e1bf4ae46"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a55-mesh-frustum.patch"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "285146fb120b0efdf413b4f3f43fdb15963e74be1e3da748c810a7327c59f413"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

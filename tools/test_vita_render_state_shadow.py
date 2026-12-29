@@ -55,6 +55,7 @@ def extract(source):
     return {
         'shadow_block.inc': shadow_block(source),
         'reset_texture_matrix_stage.inc': function_body(source, 'void Reset_Texture_Matrix_Stage(unsigned stage)'),
+        'load_texture_identity_once.inc': function_body(source, 'bool Load_Texture_Identity_Once(uint32_t stage)'),
         'dx8_translators.inc': translators,
         'dx8_render_state_switch.inc': apply_state[switch_start:switch_end],
     }

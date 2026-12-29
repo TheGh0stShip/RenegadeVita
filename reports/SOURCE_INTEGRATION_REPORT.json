@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev494",
+  "milestone": "A3.5-dev495",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 854,
-  "mechanically_patched_upstream_files": 1076,
+  "patch_count": 855,
+  "mechanically_patched_upstream_files": 1077,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1780,6 +1780,7 @@
     "patch-target/ww3d2-a45-emitter-copy-flags.patch/ww3d2/part_emt.cpp",
     "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.cpp",
     "patch-target/ww3d2-a45-tree-builder-numbers.patch/ww3d2/aabtreebuilder.h",
+    "patch-target/ww3d2-a55-mesh-frustum.patch/ww3d2/mesh.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
@@ -10506,6 +10507,15 @@
       "upstream_targets": [
         "combat/WeatherMgr.h",
         "combat/WeatherMgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-a55-mesh-frustum.patch",
+      "stage_directory": "",
+      "sha256": "e10f77042e3a3f521e9d64b2d845f7b21100a6bfdc3a559c466a92e34470de8c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/mesh.cpp"
       ]
     }
   ],

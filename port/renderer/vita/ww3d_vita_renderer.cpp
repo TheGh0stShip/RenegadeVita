@@ -890,7 +890,8 @@ void Release_Submission_Transforms()
 	Shadow_Load_Transforms(NULL, NULL);
 }
 
-// The caller has selected GL_TEXTURE0 + stage and the GL_TEXTURE matrix mode.
+// Select the target only when it needs a write. Both callers restore
+// GL_MODELVIEW and texture unit zero, even on a cached reset.
 void Shadow_Load_Texture_Identity(unsigned stage)
 {
 	const uint32_t field = stage < MeshMatDescClass::MAX_TEX_STAGES ?
@@ -900,6 +901,8 @@ void Shadow_Load_Texture_Identity(unsigned stage)
 		++g_gl_state_shadow_counters.texture_matrix_skips;
 		return;
 	}
+	glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(stage));
+	glMatrixMode(GL_TEXTURE);
 	glLoadIdentity();
 	g_gl_state_shadow.known |= field;
 	++g_gl_state_shadow_counters.texture_matrix_loads;
@@ -1234,10 +1237,9 @@ void Make_D3D_Identity(D3DMATRIX *matrix)
 
 void Reset_Texture_Matrix_Stage(unsigned stage)
 {
-	glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(stage));
-	glMatrixMode(GL_TEXTURE);
 	Shadow_Load_Texture_Identity(stage);
 	glMatrixMode(GL_MODELVIEW);
+	// DX8's record of the applied transform is separate from the GL shadow.
 	RenegadeVita_Invalidate_DX8_Texture_Stage_Transform(stage);
 	glActiveTexture(GL_TEXTURE0);
 }
@@ -4284,8 +4286,6 @@ bool Load_Texture_Identity_Once(uint32_t stage)
 		++g_texture_stage_once_matrices;
 		return true;
 	}
-	glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(stage));
-	glMatrixMode(GL_TEXTURE);
 	Shadow_Load_Texture_Identity(stage);
 	glMatrixMode(GL_MODELVIEW);
 	glActiveTexture(GL_TEXTURE0);

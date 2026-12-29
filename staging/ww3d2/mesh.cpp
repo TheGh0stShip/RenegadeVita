@@ -107,6 +107,7 @@
 #include "meshgeometry.h"
 #if defined(RENEGADE_VITA_PORT)
 #include "ww3d_vita_renderer.h"
+#include "ww3d_vita_frustum.h"
 #endif
 #include "ww3d.h"
 #include "camera.h"
@@ -737,7 +738,11 @@ void MeshClass::Render(RenderInfoClass & rinfo)
 		const FrustumClass & frustum=rinfo.Camera.Get_Frustum();
 
 		if (	Model->Get_Flag(MeshGeometryClass::SKIN) ||
+#if defined(RENEGADE_VITA_PORT)
+				!RenegadeVitaRenderer::Mesh_Outside_Frustum(frustum, Get_Bounding_Box()))
+#else
 				CollisionMath::Overlap_Test(frustum,Get_Bounding_Box())!=CollisionMath::OUTSIDE ) 
+#endif
 		{
 #if defined(RENEGADE_VITA_PORT)
 			bool render_base_passes = ((rinfo.Current_Override_Flags() &

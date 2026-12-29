@@ -1,5 +1,64 @@
 # Performance hypothesis ledger
 
+## Dev495 renderer
+
+Two changes remove repeated work in the native port. Hardware testing
+is paused. The [dev494 timings](DEV494_DAM_WALK.md) remain the latest
+measurements of the game. Keep these changes in the internal build
+pending visual, memory and full-frame comparisons.
+
+### Texture matrices
+
+The [renderer](../port/renderer/vita/ww3d_vita_renderer.cpp) selected
+the target unit and matrix mode even when the texture matrix already
+held the identity. A hit now issues two GL calls instead of four.
+The reset still restores modelview and unit zero and invalidates the
+DX8 transform record. A miss or a disabled cache still uses five calls.
+
+The archived dev494 dam walk counted 265,101 hits over frames 241–720.
+At that same workload the change would avoid 530,202 selector calls,
+about 1,105 per frame. This is an estimate from the original counters.
+
+The [host comparison](../tools/vita_render_state_shadow_test.cpp)
+ran 3,000 sequences of 600 operations. The previous implementation
+made 10,804,886 GL calls. Dev495 made 9,086,256. Both had 859,315
+texture hits. The test compares state after each operation and now
+checks resets starting in the wrong unit and matrix mode. With DX8
+invalidation deliberately removed, all 200 negative controls detected
+a mismatch.
+
+### Visibility
+
+[MeshClass::Render](../staging/ww3d2/mesh.cpp) only needs to decide if a
+box is outside the camera frustum. The [new predicate](../port/renderer/vita/ww3d_vita_frustum.h)
+tests the same first corner against the same six planes in order.
+The second corner only distinguishes intersecting from fully inside.
+Both still draw. Skinned meshes keep their bypass. The engine still
+owns plane masks, tree traversal and collision classification.
+
+The [comparison](../tools/vita_mesh_frustum_test.cpp) checked 209,260
+boxes against the original WWMath overload, including signed zero,
+values on either side of the coincidence tolerance, zero thickness,
+and 12 camera views of 4,096 fixed boxes. All decisions matched. Three
+separate mutations used the wrong corner, skipped a plane or rejected
+a touching box. Each caused a mismatch.
+
+A local optimized host benchmark alternated the two paths for 41
+pairs after two warm-ups. Each sample timed six sweeps of the 12
+views. Both paths kept the same 26,581 of 49,152 submissions per
+sweep. The measurements below are nanoseconds per box averaged
+within each sample.
+
+| Host path | Median | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Full classifier | 25.113 | 28.193 | 31.222 | 31.222 |
+| Outside only | 14.503 | 16.689 | 18.204 | 18.204 |
+
+The ARM compiler inlined six plane tests. The mesh render function
+grew from 572 to 1,224 bytes in the object file. Check instruction
+cache effects along with total timing before attributing a gameplay
+speedup to this change.
+
 ## M02 dam walk · December 28, 2026
 
 [Dev494](DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. All three legs met the alignment limits on both pairs. Removing the gaps between commands gave 25.72 and 26.71 FPS on the player builds. The number of intervals above 50 ms fell from eight to four on the full walk. Keep the snow change. Each build ran once. Repeat the slowest leg before changing the mesh renderer.

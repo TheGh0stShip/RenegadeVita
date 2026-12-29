@@ -1,4 +1,33 @@
 {
+  "dev495_renderer_20261228": {
+    "source_parent": "00761660ed8ac151a695d0b201068d69eccce3fd",
+    "report": "reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer",
+    "status": "Internal ARM build. Physical testing paused. No new release.",
+    "arm": {
+      "vpk": "e3a81a6432d5627c83a3f5655312570b414cefe1bd9dbe8c2c7ce3cd1330c48e",
+      "elf": "0771418d8f1fca9765a28ae11d01580d55607545a5726cd6d9006d5703d59437",
+      "self": "ed5ff046b00c71de40ebc2e008e002b3b0e9792d0ac4efde46dff9411772f571",
+      "checkpoint": false,
+      "staging_patches": 855,
+      "host_validation_reused": "dev318",
+      "identity_checks": 19,
+      "checksums": 18,
+      "vpk_members": 7,
+      "vita3k_installed_and_matched": true,
+      "vita3k_launched": false
+    },
+    "host": {
+      "mesh_decisions": 209260,
+      "mesh_disagreements": 0,
+      "negative_controls_detected": 3,
+      "texture_cache_hits": 859315,
+      "gl_calls_before": 10804886,
+      "gl_calls_after": 9086256,
+      "operations": 1800000,
+      "pure_tests": 1431
+    },
+    "hardware_tested": false
+  },
   "dev494_dam_walk_20261228": {
     "source_parent": "4fd5dda101a8ab2f26d5591312b8e39b3f46a79b",
     "report": "reports/DEV494_DAM_WALK.md",

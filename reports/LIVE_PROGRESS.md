@@ -1,5 +1,13 @@
 # Live engineering progress
 
+## Renderer · December 28, 2026
+
+[████] 4/4 [local checks](PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) complete. Dev495 removes two
+GL calls per cached texture reset. Mesh visibility agreed with WWMath
+on 209,260 cases. The ARM build passed all 19 identity and 18 checksum
+checks. Vita3K installed the matching executable without launching.
+Physical testing is paused. Console frame time and visuals are open.
+
 ## M02 dam walk · December 28, 2026
 
 [████] 4/4 [PSTV checks](DEV494_DAM_WALK.md) complete. The player

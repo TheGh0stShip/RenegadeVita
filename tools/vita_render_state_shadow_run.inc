@@ -88,10 +88,18 @@ void glLoadIdentity()
 	memset(matrix, 0, 16U * sizeof(GLfloat));
 	matrix[0] = matrix[5] = matrix[10] = matrix[15] = 1.0f;
 }
-void RenegadeVita_Invalidate_DX8_Texture_Stage_Transform(unsigned) {}
+void RenegadeVita_Invalidate_DX8_Texture_Stage_Transform(unsigned stage)
+{
+	++g_gl.invalidations[stage];
+}
 
 #include "shadow_block.inc"
 #include "reset_texture_matrix_stage.inc"
+bool g_texture_stage_once_enabled = true;
+uint64_t g_texture_stage_once_matrices = 0;
+#define __vita__ 1
+#include "load_texture_identity_once.inc"
+#undef __vita__
 #include "dx8_translators.inc"
 
 bool Harness_DX8_Render_State(uint32_t state, uint32_t value)

@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev495](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) removes redundant texture state changes and checks one box corner per camera plane when deciding whether to draw a mesh. Host comparisons matched the original decisions across 209,260 cases. The ARM build passed packaging. Hardware testing is paused.
+
 - [Dev494](reports/DEV494_DAM_WALK.md) averaged 26.57 FPS on the PSTV dam walk, up from 25.52 on dev491. All three runs from the later checkpoint reached M03. Two ended at the death screen and one exited through the menu. The public builds are unchanged.
 
 - [Dev493](reports/DEV493_WEATHER_PARTICLES.md) reduces snow update and draw time at the M02 dam. In four PSTV runs, the fixed view improved from 23.68 to 24.30 FPS. The public builds are unchanged.

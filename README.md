@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev495 · internal](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) | The renderer skips redundant GL calls and visibility calculations. All 209,260 host visibility checks matched. Console performance remains unmeasured for this build. |
 | [Dev494 · internal](reports/DEV494_DAM_WALK.md) | On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. |
 | [Dev493 · diagnostic](reports/DEV493_WEATHER_PARTICLES.md) | Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. |
 | [Dev491 · internal](reports/DEV491_ANALOG_CONTROLS.md) | Gentle strafing and small camera turns worked on PSTV. Equal forward and right input moved the player at 45.25° from forward, up from 12.36°. |

@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+[The physical checks](DEV506_HARDWARE.md) confirmed that the M04 host improvement reversed on PSTV. The development build still relied on its longer mixer retry during initialization. The results below describe the pre-deployment tests.
+
 The [previous console checks](DEV505_HARDWARE.md) found an 86.88 ms opening frame in M04, occasional silent mixer buffers and sustained slow rendering in M11. This build addresses three specific costs and two mission callbacks. It keeps the original simulation timing, renderer, menus and score handling. No public package changed.
 
 ## Campaign behavior

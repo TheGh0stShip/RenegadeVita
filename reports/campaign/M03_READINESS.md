@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev506 on Vita · December 29, 2026
+
+[Console and host checks](../DEV506_HARDWARE.md) · The first handheld attempt stopped under the input guard. The retry reached 379 frames, 6.616 units of travel and a clean Quit. Frame 12 was slowest in both attempts. A replay traced repeated hierarchy bounds evaluations to that point.
+
 ## Dev505 on Vita · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 361 complete frames. The first 120 frames averaged 26.439 ms. Frame 12 took 50.553 ms, including roughly 16 ms in post-update work. The handheld moved 6.60 game units and exited normally. Rotor motion and full mission progression still need observation.

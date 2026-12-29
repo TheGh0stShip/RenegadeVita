@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev506 on PSTV · December 29, 2026
+
+[Console and host checks](../DEV506_HARDWARE.md) · The PSTV session reached EVA 801 and a clean Quit after 290 frames. One of the first 120 exceeded 33.333 ms. The lighting shortcut applied to 240 groups in the opening, a small workload. Assisted host runs reached M09 at all three simulation steps.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 323 complete frames. Frame 17 again carried the largest opening cost, with 23.428 ms in physics. The player moved 1.34 units before EVA selected 801 and the game exited normally. The short route does not exercise the later boss encounter.

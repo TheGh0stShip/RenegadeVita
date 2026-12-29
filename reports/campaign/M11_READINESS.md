@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Dev506 on PSTV · December 29, 2026
+
+[Console and host checks](../DEV506_HARDWARE.md) · The opening averaged 28.98 FPS across 213 frames. A separate assisted host run lost Sydney before the terminal. Protect remained on screen during the five-second failure delay. A host probe counted 1,286 automatic checks per unresolved spawner across three assisted M11 starts, including two wins. None of the three received an enable request or attempted a spawn. Both positive controls did. Other routes and retail parity remain open. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 215 complete frames. M11 averaged 28.19 FPS. Mesh submission took 13.06 ms per frame over the first 120. A separate active-objective save showed the green star at (73, 410) twice. EVA showed pending objective 11. The escort and full ending remain unverified.

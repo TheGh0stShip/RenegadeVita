@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev506](DEV506_ENGINE.md) passed the host campaign checks. Next, compare M04 and M06 precipitation, M07 audio startup and M11 lighting against dev505. Test the M11 score, finale, rank, unlock and return to the menu on PSTV. The M06 and M11 escort routes still need normal play.
+[Dev506 checks](DEV506_HARDWARE.md) include the M11 score and ending on PSTV. Restore dev505 weather traversal, fix the M11 delayed defeat display and verify driver initialization at player retry limits. Full campaign routes and sustained performance remain open.
 
 [Dev505 hardware checks](DEV505_HARDWARE.md) cover M03–M11. Next, follow the M06 and M11 escorts through normal play, isolate the M04 rain and M11 mesh costs and check both early and mid-session audio contention. Repeat the M07 menu exit when the foreground is stable.
 

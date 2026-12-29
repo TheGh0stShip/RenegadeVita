@@ -2,7 +2,7 @@
 
 ## Audio startup, weather and lighting · December 29, 2026
 
-[█████░] 5/6 dev506 engineering checks complete. [Dev506](DEV506_ENGINE.md) is an internal alpha. It fixes audio startup contention, avoids repeated work in weather and lighting, and guards M11 warnings and mission results. All nine M03–M11 host reloads passed. The late M11 checkpoint reached victory at three simulation rates. Console results and full progression remain open. Public downloads are unchanged. The native package and Vita3K readback passed.
+[██████] 6/6 dev506 engineering checks complete. [Dev506 hardware results](DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS. This internal alpha leaves public downloads unchanged. The first M03 attempt ended under an input guard. Both consoles returned to their original idle state. Ordinary progression, visual fidelity, player audio and endurance remain open.
 
 ## Campaign guidance and scene detail · December 29, 2026
 

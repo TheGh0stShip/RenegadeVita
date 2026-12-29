@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev506 on PSTV · December 29, 2026
+
+[Console and host checks](../DEV506_HARDWARE.md) · The 335-frame session reached EVA 601 and a clean Quit. Weather took 16.938 ms on the first frame. Two separate assisted host routes ended with Sydney’s death. The script immediately marks 611 failed and dispatches the loss. No successful ordinary escort run is claimed.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 324 complete frames. The first frame took 39.283 ms. EVA selected 601. A silent audio buffer was logged after initialization by frame 120. Recheck playback during loading and play, and follow the escort through the collapse.

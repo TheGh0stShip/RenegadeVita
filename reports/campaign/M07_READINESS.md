@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev506 on PSTV · December 29, 2026
+
+[Console and host checks](../DEV506_HARDWARE.md) · The PSTV session reached EVA 709 and exited through Quit after 321 frames. None of the first 120 frames exceeded 33.333 ms. There was one silent fallback by frame 120. The independent assisted run from M03 at 16 ms lost objective 702.
+
 ## Dev505 on PSTV · December 29, 2026
 
 [The checkpoint run](../DEV505_HARDWARE.md) recorded 840 complete frames. The pre-movement check could not confirm the foreground title. The session stayed stationary and ended with a controlled stop. A separate capture showed the new blue star for 708 near (111, 462) in two frames. EVA opened on 709. The timing run recorded one silent buffer at startup.

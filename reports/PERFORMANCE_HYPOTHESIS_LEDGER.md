@@ -2,7 +2,7 @@
 
 ## Dev506 · December 29, 2026
 
-[Weather and lighting evidence](DEV506_ENGINE.md) includes three paired M04 replays. At 33 ms per step, median host time for the same 666 queries fell from 1,952.7 to 1,811.2 µs. The ARM stack cost increased once per weather ray, with no change per recursive call. Lighting matched 4,804,232 color values. Both changes require matched hardware timing and visual checks.
+[Physical decision](DEV506_HARDWARE.md) · Withdraw the prepared weather box test. With the same camera coordinates, draw counts and vertex counts, M04 weather took 77.290 and 76.648 ms on PSTV against 71.141 ms in dev505. M06 also showed no improvement. M11 drew 281 fewer batches during its opening, so its lower mean cannot be attributed to lighting alone.
 
 ## Dev505 · December 29, 2026
 

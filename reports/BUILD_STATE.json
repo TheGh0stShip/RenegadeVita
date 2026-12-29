@@ -1,4 +1,250 @@
 {
+  "dev506_physical_20261229": {
+    "report": "reports/DEV506_HARDWARE.md",
+    "engine_commit": "f26166d70de136a151dabb23b74ef4fac900a5c4",
+    "self_sha256": "fb979d40b41d7cae5db66a5f73d5cd2ec070a6f3e1b948bd7eab4d3e0440cf78",
+    "engineering_checks": 6,
+    "physical_acceptance": false,
+    "public_release": false,
+    "timing_clean_exits": 7,
+    "timing_guarded_stops": 1,
+    "timing_verified_restores": 8,
+    "complete_timing_frames": 2082,
+    "opening_frames_over_33333_us": 60,
+    "opening_frames": 840,
+    "frame_zero_extended_recoveries": 15,
+    "interrupted_m03_session_sha256": "73a1e0e5342de1cf30d774c917173a709d394caa7a5ee6bf11f912bd51185162",
+    "sessions": {
+      "handheld/dev506-m03-02": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": null,
+        "session_sha256": "a85582d8eeebfe41bc4f03214facea98a585c7795fc0c3309f362732ca56e330",
+        "frames": 379,
+        "first_120_normal_groups": [
+          36546,
+          3317
+        ],
+        "first_120_mean_p95_ms": [
+          26.27,
+          41.293
+        ],
+        "over_33333_us": 17,
+        "output_written_failed_starved": "3348/0/0"
+      },
+      "pstv/dev506-m04-01": {
+        "clean_exit": true,
+        "stationary": true,
+        "first_mixer_wait": null,
+        "session_sha256": "561f2f4e5e37be3d6306a2f8817a49ece24f3e46ec50272a2268024d3d60b102",
+        "frames": 315,
+        "first_120_normal_groups": [
+          18000,
+          634
+        ],
+        "first_120_mean_p95_ms": [
+          17.032,
+          18.219
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2598/0/0"
+      },
+      "pstv/dev506-m04-02": {
+        "clean_exit": true,
+        "stationary": true,
+        "first_mixer_wait": null,
+        "session_sha256": "f83cba07e9ad5e9b59f5b69e345bd64f48a2a31a8d70bf02a421da78a94270f1",
+        "frames": 229,
+        "first_120_normal_groups": [
+          18000,
+          640
+        ],
+        "first_120_mean_p95_ms": [
+          17.021,
+          17.621
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2247/0/0"
+      },
+      "pstv/dev506-m06-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": null,
+        "session_sha256": "4afcbe9e427d884d5ea4ebcc4ef41293f88baf5c1dd5910f14c6e39f671daac7",
+        "frames": 335,
+        "first_120_normal_groups": [
+          20933,
+          1015
+        ],
+        "first_120_mean_p95_ms": [
+          17.502,
+          20.517
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2221/0/0"
+      },
+      "pstv/dev506-m07-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": [
+          "120",
+          "1",
+          "0",
+          "106",
+          "1",
+          "208"
+        ],
+        "session_sha256": "a0aec4c33da6d3fa1916547bdeb3ca0de73a2b7be005572cedb96d572ade189a",
+        "frames": 321,
+        "first_120_normal_groups": [
+          51720,
+          1530
+        ],
+        "first_120_mean_p95_ms": [
+          17.803,
+          23.835
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "2340/0/1"
+      },
+      "pstv/dev506-m08-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": null,
+        "session_sha256": "d600ed606881f8e23f58ce692c1cb3a628babbbf93001ae386f65b174b6ba6b2",
+        "frames": 290,
+        "first_120_normal_groups": [
+          240,
+          240
+        ],
+        "first_120_mean_p95_ms": [
+          17.167,
+          21.917
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2786/0/0"
+      },
+      "pstv/dev506-m11-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": null,
+        "session_sha256": "62ad04cdbc84e6b7a95059d313b0392fe4012ffe1c3e99c96a62fd779ace8ed0",
+        "frames": 213,
+        "first_120_normal_groups": [
+          82392,
+          8016
+        ],
+        "first_120_mean_p95_ms": [
+          32.987,
+          36.799
+        ],
+        "over_33333_us": 39,
+        "output_written_failed_starved": "2441/0/0"
+      }
+    },
+    "finale": {
+      "terminal_checkpoint_assisted_origin": true,
+      "rank": 4,
+      "decoded": 5433,
+      "uploaded": 5418,
+      "dropped": 15,
+      "last_drawn": 5433,
+      "wall_ms": 362244,
+      "audio_waits": 0,
+      "queued_samples_after": 0,
+      "menu_return": true,
+      "movie_unlock": true,
+      "unrelated_profile_entries_preserved": true,
+      "restored": true,
+      "session_sha256": "70ad2aed397039982d6e9a11dc8ac21899efe6ad62524489f17f33d1935c0b88",
+      "gameplay_frames": 206
+    },
+    "verified_restores_all_sessions": 9,
+    "m04_weather_first_frame_us": [
+      71141,
+      77290,
+      76648
+    ],
+    "m04_weather_builds": [
+      "dev505",
+      "dev506",
+      "dev506"
+    ],
+    "weather_decision": "withdraw",
+    "m11_spawner_checks": {
+      "16": {
+        "checks_per_id": 699,
+        "attempts_100323_105889": [
+          2,
+          3
+        ],
+        "assist": [
+          [
+            "1",
+            "1",
+            "9002"
+          ]
+        ],
+        "outcome": [
+          [
+            "1396.71",
+            "mission_won",
+            "60"
+          ]
+        ]
+      },
+      "33": {
+        "checks_per_id": 314,
+        "attempts_100323_105889": [
+          2,
+          4
+        ],
+        "assist": [
+          [
+            "0",
+            "0",
+            "8405"
+          ]
+        ],
+        "outcome": [
+          [
+            "631.03",
+            "mission_won",
+            "60"
+          ]
+        ]
+      },
+      "50": {
+        "checks_per_id": 273,
+        "attempts_100323_105889": [
+          2,
+          2
+        ],
+        "assist": [
+          [
+            "0",
+            "0",
+            "7853"
+          ]
+        ],
+        "outcome": [
+          [
+            "558.89",
+            "mission_failed",
+            "56"
+          ]
+        ]
+      }
+    },
+    "multi_mission_host": {
+      "assisted_attempts": 6,
+      "successful_inventory_handoffs": 18,
+      "failed_attempts": 6,
+      "restorations": 76940,
+      "teleports": 1,
+      "skipped_goals": 0
+    }
+  },
   "dev506_engine_20261229": {
     "build": "A3.5-dev506",
     "report": "reports/DEV506_ENGINE.md",

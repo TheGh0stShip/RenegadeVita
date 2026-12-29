@@ -422,9 +422,11 @@ The following are the custom parameter number values used to control objectives 
 					{
 						protect_pows_step_done = true;
 						Commands->Add_Objective(  800, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M04_06, NULL, IDS_Enc_Obj_Primary_M04_06 );
-						Commands->Add_Radar_Marker ( 801, Vector3 (2.55f, -5.29f, -16.96f), RADAR_BLIP_SHAPE_OBJECTIVE, RADAR_BLIP_COLOR_PRIMARY_OBJECTIVE );
-
-						Vector3 subLocation (-0.401f, 3.878f, -8.850f);
+						// Guide both displays to the original extraction trigger. Keep the
+						// authored fallback points if this map has no rendezvous zone.
+						GameObject * rallyZone = Commands->Find_Object(101194);
+						Vector3 subLocation = rallyZone ? Commands->Get_Position(rallyZone) : Vector3(-0.401f, 3.878f, -8.850f);
+						Commands->Add_Radar_Marker ( 801, rallyZone ? subLocation : Vector3 (2.55f, -5.29f, -16.96f), RADAR_BLIP_SHAPE_OBJECTIVE, RADAR_BLIP_COLOR_PRIMARY_OBJECTIVE );
 						Commands->Set_Objective_HUD_Info_Position( 800, 99, "POG_M04_1_06.tga", IDS_POG_PROTECT, subLocation );
 					}
 				}
@@ -831,6 +833,15 @@ The following are params for when the individual objectives are completed.
 
 			else if (param == M01_END_MISSION_PASS_JDG)
 			{
+				// Another arrival can queue a second pass before the level changes.
+				// Consume the same mission flag that admitted the original check.
+				if (!mission_started) return;
+				mission_started = false;
+				if (protect_pows_step_done)
+				{
+					Commands->Set_Objective_Status( 800, OBJECTIVE_STATUS_ACCOMPLISHED );
+					Commands->Clear_Radar_Marker ( 801 );
+				}
 				Commands->Create_Sound ( "00-n048e", Vector3 (0,0,0), obj);
 				Commands->Mission_Complete ( true );
 			}
@@ -9570,6 +9581,7 @@ DECLARE_SCRIPT(M04_Firefight_RallyZone, "")//this guys ID number is 101194
 	void Created( GameObject * obj ) 
 	{
 		ok_to_end = false;
+		prisoner01_ID = prisoner02_ID = prisoner03_ID = 0;
 		
 		player_at_rallypoint = false;	
 

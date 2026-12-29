@@ -169,8 +169,10 @@ DECLARE_SCRIPT(M07_Objective_Controller, "") // 100657
 				object = Commands->Find_Object(168926);
 				if(object)
 				{
-					Commands->Set_Objective_Radar_Blip_Object(708, object);
-					Commands->Set_Objective_HUD_Info_Position(708, 90.0f, "POG_M07_2_05.tga", IDS_POG_DEFEAT, Commands->Get_Position (object));
+					// The building has a world position but no PhysicalGameObj to track.
+					const Vector3 position = Commands->Get_Position(object);
+					Commands->Set_Objective_Radar_Blip(708, position);
+					Commands->Set_Objective_HUD_Info_Position(708, 90.0f, "POG_M07_2_05.tga", IDS_POG_DEFEAT, position);
 				}
 			}
 			break;

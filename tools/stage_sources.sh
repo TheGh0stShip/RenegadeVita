@@ -3175,6 +3175,22 @@ for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 	cmp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done
+test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "60f5e927ccbf95bfd8ae19d382e62223c9073b352f7a0be97292dc558fdaaaeb"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "8418b0d120b5b0d539d47336f9fa2512655d063b7e6faebcfcd3cffd4fb97236"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "6361b411e711c472af46014812b40b6f670b72f0d3ceae1e416da7f3f6129d48"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-fixed-radar-targets.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission04.cpp" | cut -d' ' -f1)" = "9525daf5cd52dbe483ba1fc0e84822b56c62bf3e9a664a4d51f4c484710663ab"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "14a1ea340899d49c9396dc2c2fb03d51bb965d257028fa093c3800757537ad7d"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "78717ddec4f07fdeae06591bc69ae5612c5361720e8473023ad90af8ab71752e"
+
+test "$(sha256sum "$rv_stage/ww3d2/part_buf.cpp" | cut -d' ' -f1)" = "fa641896d3bce016f0e0d116213e89cdafc89db71b7d49f63384535b1f762448"
+test "$(sha256sum "$rv_stage/ww3d2/predlod.cpp" | cut -d' ' -f1)" = "f64fc4d3ca659c654169b77441d22436934571aa453af37ac8a64201584e6967"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-lod-work.patch"
+test "$(sha256sum "$rv_stage/ww3d2/part_buf.cpp" | cut -d' ' -f1)" = "8801479df0d598a6d99194c4c655162f7bd69ba8235be88b1f783377a9578cae"
+test "$(sha256sum "$rv_stage/ww3d2/predlod.cpp" | cut -d' ' -f1)" = "30b023926b4117a178b6a18ad6ea46433f2c94d515f7f7e5be8ee74c1b789a3a"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

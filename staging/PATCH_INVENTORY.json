@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "d8aaa11938ebc11e81e1cb8a6f434ce85896d30c7c13990944ae92b48b820f98",
-  "patch_count": 897,
+  "stage_script_sha256": "c6b3801204254e3eaf2717c14ff7270546d1d81851a44292e465b96fd1b39844",
+  "patch_count": 899,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4488,7 +4488,17 @@
       "path": "port/patches/wwaudio-beta-spatial-restore.patch",
       "stage_directory": "",
       "sha256": "e0b66bdbb0278c07ef4585e0929331b869d7ae1ee3f6e8229aa467002d40f256"
+    },
+    {
+      "path": "port/patches/scripts-beta-fixed-radar-targets.patch",
+      "stage_directory": "",
+      "sha256": "058b5c9950d059c1bc6595ca2d6e0fd76c5a07b7aeb7a3ac6bb93feec31e1df3"
+    },
+    {
+      "path": "port/patches/ww3d2-beta-lod-work.patch",
+      "stage_directory": "",
+      "sha256": "4e2617d59b2baf1c07445575c5080bb9ec21e628e60a69583d8e7ec6615750d6"
     }
   ],
-  "registry_sha256": "bf72b8fa0411834e374aae1f5955a67f36782ec392897b6a236ba8ad6ffc4c7d"
+  "registry_sha256": "b204b964175d1afc349a4881eb0f706bbb9fb6c64d3172b8d6b99d5ddfd99b41"
 }

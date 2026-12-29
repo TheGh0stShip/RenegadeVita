@@ -531,7 +531,8 @@ DECLARE_SCRIPT(M11_Mission_Controller_JDG, "")
 						if (entryZone != NULL)
 						{
 							Vector3 pogLocation = Commands->Get_Position ( entryZone );
-							Commands->Set_Objective_Radar_Blip_Object( M11_THIRD_OBJECTIVE_JDG, entryZone );
+							// The destination is a script zone with a fixed center.
+							Commands->Set_Objective_Radar_Blip( M11_THIRD_OBJECTIVE_JDG, pogLocation );
 							Commands->Set_Objective_HUD_Info_Position( M11_THIRD_OBJECTIVE_JDG, 91, "POG_M11_1_03.tga", IDS_POG_INFILTRATE, pogLocation );
 						}
 					}

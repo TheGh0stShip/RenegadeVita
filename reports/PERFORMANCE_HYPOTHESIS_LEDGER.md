@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev505 · December 29, 2026
+
+[Host results](DEV505_ENGINE.md) show 3,498 of 3,995 nonempty WW3D budget passes could skip both heaps. The engine also shares a read-only 1,280-byte table across particle buffers. All 18 detail traces matched. The M07 heap comparison had a worse p99. Compare timings on hardware before making a performance claim.
+
 ## Dev504 · December 29, 2026
 
 [Host results](DEV504_ENGINE.md) show a ready texture on six checkpoint replays. Weather costs fell at the median but M06 had a worse p99. M11 mapped stream reuse remains experimental. A separate trial removed discarded texture-state reads in 1,920 equivalent combinations. Across 101 host samples the median fell from 3.29 to 2.12 µs per M11-sized workload. That saving is too small to justify a change on its own. [Console timing](DEV504_HARDWARE.md) supports keeping the effect preload. Weather remains costly on the first frame and the optional stream gave no clear gain.

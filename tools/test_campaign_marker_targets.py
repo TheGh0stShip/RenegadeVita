@@ -1,4 +1,4 @@
-"""Exercise the staged M03, M05 and M07 objective handlers."""
+"""Exercise the staged M03, M05, M07 and M11 objective handlers."""
 from pathlib import Path
 import re
 import subprocess
@@ -15,7 +15,11 @@ def production(sources):
     m3, m5 = ((sources / ("Mission" + m + ".cpp")).read_text(encoding="latin1")
               for m in ("03", "05"))
     m7 = script_body((sources / "Mission07.cpp").read_text(encoding="latin1"), "M07_Objective_Controller")
+    m11 = (sources / "Mission11.cpp").read_text(encoding="latin1")
+    add = m11.index("case M11_ADD_THIRD_OBJECTIVE_JDG:")
+    end = m11.index("case M11_ADD_FORTH_OBJECTIVE_JDG:", add)
     scripts = "\n".join((
+        "void third(int event) { switch(event) {" + m11[add:end] + "} }",
         m7[:m7.index("void Timer_Expired")] + "};",
         m3[m3.index("enum { M03_KEYCARD_DROPPED"):m3.index("DECLARE_SCRIPT(M03_Objective_Controller")],
         script_body(m3, "M03_Objective_Controller"), script_body(m3, "M03_Key_Card"),
@@ -41,6 +45,7 @@ enum { OBJECTIVE_STATUS_PENDING, OBJECTIVE_STATUS_ACCOMPLISHED, OBJECTIVE_STATUS
        TEXT_COLOR_OBJECTIVE_PRIMARY, SECONDARY_POG_DELAY, CUSTOM_EVENT_POWERUP_GRANTED,
        ENTERED, BASE_ENTERED, DOGFIGHT_ENDED, SAKURA_DOGFIGHT, GUNBOAT_KILLED,
        REMOVE_SECONDARY_POG, OBJECTIVE_STATUS_HIDDEN,
+       M11_ADD_THIRD_OBJECTIVE_JDG=10, M11_THIRD_OBJECTIVE_JDG, M11_END_THIRD_OBJECTIVE_JDG,
        M05_RELOCATE=5028, CUSTOM_EVENT_SYSTEM_FIRST=1000000000 };
 using ActionCompleteReason = int;
 struct ActionParamsStruct {};
@@ -54,17 +59,20 @@ struct Script {
 };
 struct Objective {
     int added=0, initial=-1, changes=0, status=-1, radar=0, message=-1, priority=-1;
-    float x=0;
+    int fixed_calls=0;
+    float x=0, fixed_x=0;
     std::string texture;
 };
 struct Table {
     int mode=0, starts=0, drops=0, timers=0, moves=0, clears=0, wins=0;
     bool watched=false, present=true;
+    int absent=0;
     std::map<int,GameObject> objects;
     std::map<int,Objective> objectives;
     std::function<void(int)> finish;
     std::function<void(GameObject*,int,int)> deliver;
     GameObject *Find_Object(int id) {
+        if(id==absent) return nullptr;
         if(id==card.id) return present ? &card : nullptr;
         auto& g=objects[id]; g.id=id; return &g;
     }
@@ -74,6 +82,9 @@ struct Table {
     bool Has_Key(GameObject*,int) { return false; }
     void Add_Objective(int id,int,int status,int,void*,int) {
         auto& o=objectives[id]; ++o.added; o.initial=o.status=status;
+    }
+    void Set_Objective_Radar_Blip(int id,Vector3 pos) {
+        auto& o=objectives[id]; ++o.fixed_calls; o.fixed_x=pos.x;
     }
     void Set_Objective_Radar_Blip_Object(int id,GameObject *g) { objectives[id].radar=g->id; }
     void Set_Objective_HUD_Info(int id,float p,const char *texture,int msg) {
@@ -182,6 +193,27 @@ void routing(int id,int param) {
         assert(sink.moves==108474+location && !sink.clears && !sink.objectives.count(M05_RELOCATE));
     }
 }
+void fixed_targets() {
+    // Both destinations have world coordinates but no PhysicalGameObj.
+    // The position setter is the only way to give the radar a blip.
+    for (bool missing : {false, true}) {
+        sink=Table{};
+        M07_Objective_Controller m{};
+        m.Created(&controller);
+        if (missing) sink.absent=168926;
+        m.Custom(&controller,708,3,STAR);
+        if (missing) sink.absent=100688;
+        third(M11_ADD_THIRD_OBJECTIVE_JDG);
+        for (int id : {708, int(M11_THIRD_OBJECTIVE_JDG)}) {
+            auto& o=sink.objectives.at(id);
+            assert(o.added==1 && !o.radar && o.status==OBJECTIVE_STATUS_PENDING);
+            assert(o.fixed_calls==int(!missing));
+            assert(o.fixed_x==o.x && o.x==(missing ? 0 : id==708 ? 168926 : 100688));
+        }
+        third(M11_END_THIRD_OBJECTIVE_JDG);
+        assert(sink.objectives.at(M11_THIRD_OBJECTIVE_JDG).status==OBJECTIVE_STATUS_ACCOMPLISHED);
+    }
+}
 void shared_target() {
     sink=Table{};
     M07_Objective_Controller m{};
@@ -189,7 +221,7 @@ void shared_target() {
     m.Custom(&controller,710,3,STAR);
     for(int id: {709,710}) {
         auto& o=sink.objectives[id];
-        assert(o.added==1 && o.radar==100717 && o.status==OBJECTIVE_STATUS_PENDING);
+        assert(o.added==1 && o.radar==100717 && !o.fixed_calls && o.status==OBJECTIVE_STATUS_PENDING);
     }
     for(int event: {1000000032,1000000033}) for(int remark: {1,2,3,4,5}) {
         m.Custom(&controller,event,remark,STAR);
@@ -228,6 +260,7 @@ int main(int argc,char **argv) {
     if(which=="guidance") for(int n: {0,1,2,3,4}) guidance(n);
     else if(which=="feedback") feedback();
     else if(which=="shared") shared_target();
+    else if(which=="fixed") fixed_targets();
     else if(which=="routing") for(int id: {504,506}) for(int param: {1,2}) routing(id,param);
     else if(which=="briefing") for(int m: {3,5}) for(int mode: {0,1,2}) briefing(m,mode);
     else assert(false);
@@ -248,6 +281,6 @@ class CampaignMarkerTargets(unittest.TestCase):
             subprocess.run(["g++", "-std=c++17", "-O1", "-g", "-fsanitize=address,undefined",
                             "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", str(exe)],
                            input=production(SOURCES), text=True, check=True)
-            for case in ("guidance", "feedback", "routing", "briefing", "shared"):
+            for case in ("guidance", "feedback", "routing", "briefing", "shared", "fixed"):
                 with self.subTest(case=case):
                     subprocess.run([str(exe), case], check=True)

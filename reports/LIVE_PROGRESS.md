@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Campaign guidance and scene detail · December 29, 2026
+
+[█████░] 5/6 dev505 engineering checks complete. [Host results](DEV505_ENGINE.md) cover all nine missions from M03 to M11. Three assisted M04 handoffs reached M05. Four active M07 and M11 marker saves reloaded. The native package and Vita3K file checks passed. Matched console tests remain.
+
 ## Native campaign loading, weather and sound · December 29, 2026
 
 [██████] 6/6 dev504 engineering checks complete. [Dev504 hardware results](DEV504_HARDWARE.md) cover nine clean timing sessions and 3,280 complete frames on Vita and PSTV. The M09 opening stall did not recur in either repeat. M04 still had an 86 ms first frame and M11 averaged 29.2 FPS on default settings. This remains an internal alpha. Public downloads are unchanged. Host tests, native package and Vita3K readback passed. Full campaign, visual and listening gates remain open.

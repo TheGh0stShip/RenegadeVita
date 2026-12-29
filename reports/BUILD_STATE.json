@@ -1,4 +1,34 @@
 {
+  "dev505_engine_20261229": {
+    "build": "A3.5-dev505",
+    "report": "reports/DEV505_ENGINE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "hashes_sha256": {
+      "vpk": "0053372ae52eede7c0310989909a872ff0ddc110964c6ede0a241c61128a0ec9",
+      "elf": "8522aded505e423a1c8ffb4f8b83ed9c5c223462ee77e65a52c497ee604471e7",
+      "diagnostics": "9ce7cece6f684ce9f8739568e4aa6dbe0d48ed472a256322c4b184eb50724ab5",
+      "host": "d99191071a7b85c4a9bed2ca495c6ad0c87afad9740311b4d3181f92d673f151",
+      "inventory": "80dd9e63e1db4e9ecf38f6945bd8da16e9289fd58331ee6707ce9b7c74271bb9",
+      "self": "cb5c31bf8b56fe52d49efec48a1836c0476774a3f8a559c60bc3980970b1d21e",
+      "registry": "b204b964175d1afc349a4881eb0f706bbb9fb6c64d3172b8d6b99d5ddfd99b41"
+    },
+    "patches": 899,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "current_focused_cases": 174,
+    "pure_cases": 1425,
+    "additional_owner_cases": 109,
+    "ray_cases": 10,
+    "host_mission_loads": 18,
+    "matched_detail_windows": 18,
+    "assisted_handoffs_m04": 3,
+    "fresh_marker_reloads": 4,
+    "white_stream_default": false
+  },
   "dev504_physical_20261229": {
     "report": "reports/DEV504_HARDWARE.md",
     "self_sha256": "25b5666ede1f3d35cab81cfabc796303299f38b0c5dd1596471050a28f1054b9",

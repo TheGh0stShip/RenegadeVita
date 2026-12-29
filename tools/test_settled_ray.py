@@ -83,8 +83,15 @@ class SettledRayTests(unittest.TestCase):
         cast = body("ww3d2/hlod.cpp", "bool HLodClass::Cast_Ray(")
         self.assertLess(cast.index("Update_Sub_Object_Transforms"), cast.index("raytest.Is_Enough()"))
         self.assertEqual(cast.count("Refresh_Part_For_Ray("), 2)
-        walk = body("wwphys/physaabtreecull.cpp", "bool PhysAABTreeCullClass::Cast_Ray_Recursive")
-        self.assertIn("(!raytest.Is_Enough() || Has_Pose(obj))", walk)
+        tree = "wwphys/physaabtreecull.cpp"
+        objects = body(tree, "static inline bool Cast_Node_Objects(")
+        self.assertIn("(!raytest.Is_Enough() || Has_Pose(obj))", objects)
+        walk = body(tree, "bool PhysAABTreeCullClass::Cast_Ray_Recursive")
+        weather = body(tree, "static bool Cast_Weather_Node(")
+        self.assertIn("Cast_Node_Objects(Scene,node,raytest)", walk)
+        self.assertIn("Cast_Weather_Node(Scene,node,raytest)", walk)
+        self.assertIn("Cast_Node_Objects(scene,node,raytest)", weather)
+        self.assertNotIn("Is_Enough", walk + weather)
         for relative in ("wwphys/physgridcull.cpp", "wwphys/pscene_collision.cpp"):
             self.assertNotIn("Is_Enough", read(relative))
 

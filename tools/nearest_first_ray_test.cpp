@@ -186,8 +186,40 @@ static Answer Cast(Level &level, const LineSegClass &line, bool nearest_first)
 	return answer;
 }
 
+// A settled query skips plain meshes but still refreshes animated poses.
+// Exercise both dispatch paths with the same three objects in one leaf.
+static void Check_Settled_Poses(bool nearest_first, bool settled)
+{
+	SceneClass scene;
+	PhysAABTreeCullClass tree;
+	tree.Scene = &scene;
+	const Vector3 center(0, 0, 3);
+	AABTreeNodeClass node;
+	node.Box = AABoxClass(center, Vector3(0.25f, 0.25f, 0.25f));
+	PhysClass mesh, pose, ignored;
+	node.Object = &mesh;
+	mesh.next = &pose;
+	pose.next = &ignored;
+	pose.model.id = ignored.model.id = RenderObjClass::CLASSID_HLOD;
+	ignored.ignored = true;
+	mesh.sphere = pose.sphere = ignored.sphere = SphereClass(center, 0.5f);
+	LineSegClass line(Vector3(0, 0, 4), Vector3(0, 0, -4));
+	CastResultStruct result;
+	PhysRayCollisionTestClass raytest(line, &result, 0, COLLISION_TYPE_PROJECTILE);
+	raytest.NearestFirst = nearest_first;
+	raytest.EnoughBelow = 0.5f;
+	result.Fraction = settled ? 0.25f : 0.5f;
+	CHECK(raytest.Is_Enough() == settled);
+	CHECK(!tree.Cast_Ray_Recursive(&node, raytest));
+	CHECK(mesh.visits == (settled ? 0 : 1));
+	CHECK(pose.visits == 1);
+	CHECK(ignored.visits == 0);
+}
+
 int main()
 {
+	for (bool nearest_first : {false, true})
+		for (bool settled : {false, true}) Check_Settled_Poses(nearest_first, settled);
 	size_t rays = 0, hits = 0, level_rays = 0, original = 0, nearer = 0, ties = 0;
 	for (int round = 0; round < 120; ++round) {
 		Level level;

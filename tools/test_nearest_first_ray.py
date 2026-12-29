@@ -77,6 +77,7 @@ class NearestFirstRayTests(unittest.TestCase):
                 # the farther branch first
                 ("Vector3::Dot_Product(center,dir) < ", "Vector3::Dot_Product(center,dir) > "),
                 # Lose one child, discard a hit or cut off pose updates.
+                ("(!raytest.Is_Enough() || Has_Pose(obj))", "!raytest.Is_Enough()"),
                 ("node = back ? back : front;", "node = front;"),
                 ("node = back ? back : front;", "node = back;"),
                 ("if (!node) return res;", "if (!node) return false;"),

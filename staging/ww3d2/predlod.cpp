@@ -278,6 +278,22 @@ void PredictiveLODOptimizerClass::Optimize_LODs(float max_cost)
 {
 	if (!ObjectArray || NumObjects == 0) return;
 
+	// If every candidate is already at the limit in the budget's direction,
+	// the original heap loop stops at its first top check. Do not allocate or
+	// order either heap in that case. Keep the existing release order.
+	int limit = 0;
+	if (TotalCost <= max_cost) {
+		while (limit < NumObjects &&
+			ObjectArray[limit]->Get_Post_Increment_Value() == RenderObjClass::AT_MAX_LOD) ++limit;
+	} else if (TotalCost > max_cost) {
+		while (limit < NumObjects &&
+			ObjectArray[limit]->Get_Value() == RenderObjClass::AT_MIN_LOD) ++limit;
+	}
+	if (limit == NumObjects) {
+		Clear();
+		return;
+	}
+
 	AllocVisibleObjArrays(NumObjects);
 
 	// Allocate and fill arrays. (one extra entry since the zeroth entry is not used).

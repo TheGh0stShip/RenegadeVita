@@ -38,6 +38,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev505 · engine and campaign](reports/DEV505_ENGINE.md) | The internal build aligns M04 extraction directions, restores M07 and M11 radar markers and reduces work when choosing scene detail. |
 | [Dev504 · hardware](reports/DEV504_HARDWARE.md) | Nine timing sessions on both devices ended cleanly. The M09 stall did not recur. M04 weather and M11 pacing remain open. |
 | [Dev504 · engine](reports/DEV504_ENGINE.md) | The loader prepares a missing effect texture earlier. The engine reduces weather calculations and fixes a sound restoration issue. |
 | [Dev503 · console checks](reports/DEV503_HARDWARE.md) | Eight checkpoint sessions on Vita and PSTV exited cleanly. M09 still paused briefly at the start and M11 ran below 30 FPS. |

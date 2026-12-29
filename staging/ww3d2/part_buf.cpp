@@ -188,6 +188,65 @@ static void Particle_Cost_Telemetry_Tick(void)
 static const W3dEmitterLinePropertiesStruct _DefaultLineEmitterProps=
 { 0,0,0.0f,1.5f,1.0f,0.0f,0.0f,0,0,0,0,0,0,0,0,0 };
 
+// Render mode, particle limit and LOD count are fixed by both constructors.
+// Keep costs on the buffer. Independently supplied output arrays still receive
+// the complete calculation, including the original order for overlapping spans.
+static void Particle_LOD_Costs(int RenderMode, unsigned MaxNum, unsigned LodCount, float *costs)
+{
+	unsigned int lod = 0;
+
+	// Calculate Cost heuristic for each LOD (we currently ignore pixel costs for particle systems)
+	// The cost factor is later multiplied by the LOD level. The LOD level is the numerator of the
+	// fraction of particles rendered, where 16 is the denominator. For this reason the cost factor
+	// is based on a 1/16 (0.0625) of the total.
+	float cost_factor=0.0f;
+	switch (RenderMode)
+	{
+	case W3D_EMITTER_RENDER_MODE_TRI_PARTICLES:
+		cost_factor = (float)MaxNum * 0.0625f;
+		break;
+	case W3D_EMITTER_RENDER_MODE_QUAD_PARTICLES:
+		cost_factor = (float)MaxNum * 2.0f * 0.0625f;
+		break;
+	case W3D_EMITTER_RENDER_MODE_LINE:
+		cost_factor = (float) (2*MaxNum-1) * 0.0625f;
+		break;
+	case W3D_EMITTER_RENDER_MODE_LINEGRP_TETRA:
+		cost_factor = (float)MaxNum * 4.0f * 0.0625f;
+		break;
+	case W3D_EMITTER_RENDER_MODE_LINEGRP_PRISM:
+		cost_factor = (float)MaxNum * 8.0f * 0.0625f;
+		break;
+	}
+	for (lod = 0; lod < LodCount; lod++) {
+		costs[lod] = cost_factor * (float)lod;
+		// If cost is zero set it to a small nonzero amount to avoid divisions by zero.
+		costs[lod] = (costs[lod] != 0) ? costs[lod] : 0.000001f;
+	}
+}
+
+// A buffer with weight w costs w * lod / 16. These small integers are
+// exactly representable. Share the fixed part of the value calculation
+// across common sizes without growing every live particle buffer.
+static constexpr float Particle_LOD_Benefit(float polycount)
+{
+	return (polycount > WWMATH_EPSILON) ? (1 - (0.5f / (polycount * polycount))) : 0.0f;
+}
+
+struct ParticleLODBenefits {
+	enum { ROWS = 20 };
+	float values[ROWS][16];
+
+	constexpr ParticleLODBenefits() : values{} {
+		for (unsigned w = 1; w <= ROWS; ++w) {
+			for (unsigned lod = 1; lod <= 16; ++lod) {
+				values[w - 1][lod - 1] = Particle_LOD_Benefit(float(w * lod) * 0.0625f);
+			}
+		}
+	}
+};
+static constexpr ParticleLODBenefits ParticleBenefits;
+
 ParticleBufferClass::ParticleBufferClass
 (
 	ParticleEmitterClass *emitter, 
@@ -414,6 +473,7 @@ ParticleBufferClass::ParticleBufferClass
 	// So that the object is ready for use after construction, we will
 	// complete its initialization by initializing its cost and value arrays
 	// according to a screen area of 1.
+	Particle_LOD_Costs(RenderMode, MaxNum, LodCount, Cost);
 	int minlod = Calculate_Cost_Value_Arrays(1.0f, Value, Cost);
 
 	// Ensure lod is no less than minimum allowed
@@ -789,6 +849,7 @@ ParticleBufferClass::ParticleBufferClass(const ParticleBufferClass & src) :
 	// So that the object is ready for use after construction, we will
 	// complete its initialization by initializing its cost and value arrays
 	// according to a screen area of 1.
+	Particle_LOD_Costs(RenderMode, MaxNum, LodCount, Cost);
 	int minlod = Calculate_Cost_Value_Arrays(1.0f, Value, Cost);
 
 	// Ensure lod is no less than minimum allowed
@@ -1422,34 +1483,14 @@ int ParticleBufferClass::Get_LOD_Count(void) const
 int ParticleBufferClass::Calculate_Cost_Value_Arrays(float screen_area, float *values, float *costs) const
 {
 	unsigned int lod = 0;
-
-	// Calculate Cost heuristic for each LOD (we currently ignore pixel costs for particle systems)
-	// The cost factor is later multiplied by the LOD level. The LOD level is the numerator of the
-	// fraction of particles rendered, where 16 is the denominator. For this reason the cost factor
-	// is based on a 1/16 (0.0625) of the total.
-	float cost_factor=0.0f;
-	switch (RenderMode)
-	{
-	case W3D_EMITTER_RENDER_MODE_TRI_PARTICLES:
-		cost_factor = (float)MaxNum * 0.0625f;
-		break;
-	case W3D_EMITTER_RENDER_MODE_QUAD_PARTICLES:
-		cost_factor = (float)MaxNum * 2.0f * 0.0625f;
-		break;
-	case W3D_EMITTER_RENDER_MODE_LINE:
-		cost_factor = (float) (2*MaxNum-1) * 0.0625f;
-		break;
-	case W3D_EMITTER_RENDER_MODE_LINEGRP_TETRA:
-		cost_factor = (float)MaxNum * 4.0f * 0.0625f;
-		break;
-	case W3D_EMITTER_RENDER_MODE_LINEGRP_PRISM:
-		cost_factor = (float)MaxNum * 8.0f * 0.0625f;
-		break;
-	}	
-	for (lod = 0; lod < LodCount; lod++) {
-		costs[lod] = cost_factor * (float)lod;
-		// If cost is zero set it to a small nonzero amount to avoid divisions by zero.
-		costs[lod] = (costs[lod] != 0) ? costs[lod] : 0.000001f;
+	const float *benefits = NULL;
+	if (costs != Cost || values != Value) {
+		Particle_LOD_Costs(RenderMode, MaxNum, LodCount, costs);
+	} else if (LodCount > 1) {
+		const float w = costs[1] * 16.0f;
+		if (w >= 1.0f && w <= ParticleLODBenefits::ROWS && w == float(unsigned(w))) {
+			benefits = ParticleBenefits.values[unsigned(w) - 1];
+		}
 	}
 
 	// Calculate Value heuristic. First, all LOD levels for which
@@ -1476,7 +1517,7 @@ int ParticleBufferClass::Calculate_Cost_Value_Arrays(float screen_area, float *v
 		// point poly count since costs[] contains an approximation to the true polycount which may
 		// be less than one in some cases (we want to avoid 0 polycounts except for true null LODs)
 		float polycount = costs[lod];
-		float benefit_factor = (polycount > WWMATH_EPSILON) ? (1 - (0.5f / (polycount * polycount))) : 0.0f;
+		float benefit_factor = benefits ? benefits[lod - 1] : Particle_LOD_Benefit(polycount);
 		values[lod] = (benefit_factor * screen_area * LodBias) / costs[lod];
 	}
 	values[LodCount] = AT_MAX_LOD; 	// Post-inc value will flag max LOD.

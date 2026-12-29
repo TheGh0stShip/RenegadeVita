@@ -1,0 +1,70 @@
+Align M04 guidance with its rally zone and restore fixed radar targets on M07 and M11.
+
+--- a/scripts/Mission04.cpp
++++ b/scripts/Mission04.cpp
+@@ -422,9 +422,11 @@
+ 					{
+ 						protect_pows_step_done = true;
+ 						Commands->Add_Objective(  800, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M04_06, NULL, IDS_Enc_Obj_Primary_M04_06 );
+-						Commands->Add_Radar_Marker ( 801, Vector3 (2.55f, -5.29f, -16.96f), RADAR_BLIP_SHAPE_OBJECTIVE, RADAR_BLIP_COLOR_PRIMARY_OBJECTIVE );
+-
+-						Vector3 subLocation (-0.401f, 3.878f, -8.850f);
++						// Guide both displays to the original extraction trigger. Keep the
++						// authored fallback points if this map has no rendezvous zone.
++						GameObject * rallyZone = Commands->Find_Object(101194);
++						Vector3 subLocation = rallyZone ? Commands->Get_Position(rallyZone) : Vector3(-0.401f, 3.878f, -8.850f);
++						Commands->Add_Radar_Marker ( 801, rallyZone ? subLocation : Vector3 (2.55f, -5.29f, -16.96f), RADAR_BLIP_SHAPE_OBJECTIVE, RADAR_BLIP_COLOR_PRIMARY_OBJECTIVE );
+ 						Commands->Set_Objective_HUD_Info_Position( 800, 99, "POG_M04_1_06.tga", IDS_POG_PROTECT, subLocation );
+ 					}
+ 				}
+@@ -831,6 +833,15 @@
+ 
+ 			else if (param == M01_END_MISSION_PASS_JDG)
+ 			{
++				// Another arrival can queue a second pass before the level changes.
++				// Consume the same mission flag that admitted the original check.
++				if (!mission_started) return;
++				mission_started = false;
++				if (protect_pows_step_done)
++				{
++					Commands->Set_Objective_Status( 800, OBJECTIVE_STATUS_ACCOMPLISHED );
++					Commands->Clear_Radar_Marker ( 801 );
++				}
+ 				Commands->Create_Sound ( "00-n048e", Vector3 (0,0,0), obj);
+ 				Commands->Mission_Complete ( true );
+ 			}
+@@ -9570,6 +9581,7 @@
+ 	void Created( GameObject * obj ) 
+ 	{
+ 		ok_to_end = false;
++		prisoner01_ID = prisoner02_ID = prisoner03_ID = 0;
+ 		
+ 		player_at_rallypoint = false;	
+ 
+--- a/scripts/Mission07.cpp
++++ b/scripts/Mission07.cpp
+@@ -169,8 +169,10 @@
+ 				object = Commands->Find_Object(168926);
+ 				if(object)
+ 				{
+-					Commands->Set_Objective_Radar_Blip_Object(708, object);
+-					Commands->Set_Objective_HUD_Info_Position(708, 90.0f, "POG_M07_2_05.tga", IDS_POG_DEFEAT, Commands->Get_Position (object));
++					// The building has a world position but no PhysicalGameObj to track.
++					const Vector3 position = Commands->Get_Position(object);
++					Commands->Set_Objective_Radar_Blip(708, position);
++					Commands->Set_Objective_HUD_Info_Position(708, 90.0f, "POG_M07_2_05.tga", IDS_POG_DEFEAT, position);
+ 				}
+ 			}
+ 			break;
+--- a/scripts/Mission11.cpp
++++ b/scripts/Mission11.cpp
+@@ -531,7 +531,8 @@
+ 						if (entryZone != NULL)
+ 						{
+ 							Vector3 pogLocation = Commands->Get_Position ( entryZone );
+-							Commands->Set_Objective_Radar_Blip_Object( M11_THIRD_OBJECTIVE_JDG, entryZone );
++							// The destination is a script zone with a fixed center.
++							Commands->Set_Objective_Radar_Blip( M11_THIRD_OBJECTIVE_JDG, pogLocation );
+ 							Commands->Set_Objective_HUD_Info_Position( M11_THIRD_OBJECTIVE_JDG, 91, "POG_M11_1_03.tga", IDS_POG_INFILTRATE, pogLocation );
+ 						}
+ 					}

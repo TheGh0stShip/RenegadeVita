@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev504",
+  "milestone": "A3.5-dev505",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 897,
-  "mechanically_patched_upstream_files": 1126,
+  "patch_count": 899,
+  "mechanically_patched_upstream_files": 1131,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1785,6 +1785,9 @@
     "patch-target/scripts-a61-m08-objective-targets.patch/scripts/mission08.cpp",
     "patch-target/scripts-a62-m10-radar-notice.patch/scripts/Mission10.cpp",
     "patch-target/scripts-a63-m09-evacuation.patch/scripts/Mission09.cpp",
+    "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission04.cpp",
+    "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
@@ -1818,6 +1821,8 @@
     "patch-target/ww3d2-a63-metalmap-surface.patch/ww3d2/metalmap.cpp",
     "patch-target/ww3d2-a63-texture-readback.patch/ww3d2/texture.cpp",
     "patch-target/ww3d2-beta-emitter-keyframes.patch/ww3d2/part_ldr.cpp",
+    "patch-target/ww3d2-beta-lod-work.patch/ww3d2/part_buf.cpp",
+    "patch-target/ww3d2-beta-lod-work.patch/ww3d2/predlod.cpp",
     "patch-target/ww3d2-beta-transport-hierarchy.patch/ww3d2/hrawanim.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
@@ -10950,6 +10955,27 @@
         "wwaudio/WWAudio.cpp",
         "wwaudio/WWAudio.h",
         "wwaudio/AudibleSound.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-fixed-radar-targets.patch",
+      "stage_directory": "",
+      "sha256": "058b5c9950d059c1bc6595ca2d6e0fd76c5a07b7aeb7a3ac6bb93feec31e1df3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission04.cpp",
+        "scripts/Mission07.cpp",
+        "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-beta-lod-work.patch",
+      "stage_directory": "",
+      "sha256": "4e2617d59b2baf1c07445575c5080bb9ec21e628e60a69583d8e7ec6615750d6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/part_buf.cpp",
+        "ww3d2/predlod.cpp"
       ]
     }
   ],

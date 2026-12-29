@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 445,
+  "modules": 446,
   "lanes": {
    "pure": 192,
    "retail": 9,
    "artifact": 8,
    "compiled": 72,
-   "sanitizer": 164,
+   "sanitizer": 165,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 439
+   "unittest": 440
   },
   "tags": {
-   "compiles-host-c++": 236,
+   "compiles-host-c++": 237,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -28,12 +28,12 @@
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
    "needs-retail-data": 19,
-   "needs-upstream": 68,
+   "needs-upstream": 69,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 192,
    "runs-build-script": 2,
-   "sanitizer": 164,
+   "sanitizer": 165,
    "sanitizer-optional": 14,
    "skips-without-retail": 18,
    "tsan": 6,
@@ -2036,6 +2036,21 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_m04_rally_guidance.py": {
+   "module": "tools.test_m04_rally_guidance",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
   "tools/test_m08_raveshaw_host_contract.py": {
    "module": "tools.test_m08_raveshaw_host_contract",
    "kind": "unittest",
@@ -2712,7 +2727,7 @@
     "sanitizer"
    ],
    "reasons": [
-    "compiler: g++",
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

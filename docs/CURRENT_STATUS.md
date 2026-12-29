@@ -6,6 +6,8 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
+[Dev505](../reports/DEV505_ENGINE.md) is the latest internal diagnostic alpha. It aligns the M04 extraction directions, restores two radar markers in M07 and M11 and reduces repeated WW3D detail calculations. The host checks, ARM package and Vita3K file checks passed. Console testing is next. Public downloads are unchanged.
+
 [Dev504 hardware results](../reports/DEV504_HARDWARE.md) cover nine clean timing sessions and 3,280 complete frames on Vita and PSTV. The M09 opening stall did not recur in either repeat. M04 still had an 86 ms first frame and M11 averaged 29.2 FPS on default settings. This remains an internal alpha. Public downloads are unchanged.
 
 [Dev503 hardware results](../reports/DEV503_HARDWARE.md) cover eight clean checkpoint exits and 2,703 complete frames. The handheld ran M03. PSTV ran M04, M06, M09, M10 and M11. M09 still paused on frame five in both runs and M11 averaged below 30 FPS. The public downloads are unchanged.

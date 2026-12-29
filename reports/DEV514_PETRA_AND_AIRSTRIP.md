@@ -115,4 +115,22 @@ All 707 frame records matched the mission, executable label and slot. The camera
 
 Both intros completed with zero recorded drops. All 140 primary entries stayed paused on EVA Quit. The mixer recorded 5,809 writes, two recoveries, no failed writes and zero silent blocks. Audio quality still needs listening review. The player exited cleanly. All 14 inputs were released and the original executable and 23 tracked files verified at idle. Private log SHA-256 `2411e99b336c2dd4b34dba8676f27c52453254396d88392878141aa905701079`.
 
-The next comparison is the matched stationary M11 opening. Neither session proves unassisted progression or a native improvement from lighting changes.
+## Matched M11 and M03 openings
+
+**December 29, 11:49–11:56 a.m. CST.** The fixtures and all 120 player and camera positions matched the corresponding dev513 openings. Each sample starts at frame 1 and measures 119 consecutive intervals. Both missed the interim goal of at least 95% within 33.333 ms.
+
+| Map | Median / p95 / p99 / worst in ms | Late on dev513 | Late on dev514 | Total frames | Mixer writes | Paused on Quit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| M11 | 30.740 / 35.447 / 37.963 / 38.166 | 21 | 26 | 202 | 5,062 | 143 of 143 |
+| M03 | 21.658 / 39.999 / 47.373 / 49.368 | 14 | 11 | 255 | 5,341 | 277 of 277 |
+
+M11 received 650 ms of forward input after the stationary sample. The position changed over 20 intervals ending at frames 163–182. The path covered 4.109 metres and averaged 29.53 FPS. Eleven intervals were late. Median, p95, p99 and worst were 33.492, 37.656, 41.665 and 42.667 ms. [Dev512](DEV512_ANIMATION_AND_EVACUATION.md#matched-pstv-openings) averaged 31.84 FPS with five of 22 moving intervals late. M03 remained still because the movement check arrived too late. These brief tests leave sustained movement performance and the effect of the lighting change open.
+
+Both sessions exited through EVA with no reported mixer failures, recoveries or silent blocks. M11 dropped one intro frame. M03 dropped none. The original executable and all 23 files verified at idle after each session. All inputs were released.
+
+| Private session log | SHA-256 |
+| --- | --- |
+| M11 | `69fad006d3ae704cd978ec307a3b2e07ef16d6e8bb3f8c1360ccb62857079555` |
+| M03 | `cb68fa770a243864730603959ecb1064c0635fb7700965986c3719e1310b894c` |
+
+The [12-hour report through 12:06 p.m. CST](2026-12-29_1206_CST_STATUS.md) includes all four dev514 sessions.

@@ -6,7 +6,7 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-[12-hour engineering report · December 29, 11:39 a.m. CST](../reports/2026-12-29_1139_CST_STATUS.md) covers 14 internal packages, 101 completed hardware attempts and the remaining campaign work.
+[12-hour engineering report · December 29, 12:06 p.m. CST](../reports/2026-12-29_1206_CST_STATUS.md) covers 14 internal builds, 105 restored hardware attempts and the remaining work for beta. The M03 opening improved on dev514 and M11 slowed down. Both missed the interim frame pacing target.
 
 [Dev514](../reports/DEV514_PETRA_AND_AIRSTRIP.md) restores M08 helicopter movement and both M10 airstrip briefings, corrects objective 1010 and airstrip power, and trims material lighting work. The assisted host run won all 12 missions in one attempt with 11 handoffs and 48,508 points restored. Protection, equipment and key grants were active. The host skipped movie playback. All nine baseline reloads passed. Five extra assisted snapshots failed strict inventory checks. On PSTV the helicopter changed patrols from a prepared M08 save and the game exited cleanly. In M10 the original EVA menu selected 1003 and 1010 from a controlled save. That trial stopped after the audio resumed, before gameplay Resume was confirmed. Both sessions were restored. Unassisted hardware completion remains open.
 

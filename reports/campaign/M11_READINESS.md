@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Dev502 opening on PSTV · December 29, 2026
+
+[The original opening checkpoint](../DEV502_HARDWARE.md) restored 325 physical objects, 518 observer references and the Kane and Blackhand conversation. The player died at frame 434 when left idle. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. This test does not cover the final escort or finale.
+
 ## Skeletons and dialogue · December 29, 2026
 
 [Dev502](../DEV502_SCENE_LOADING.md) resolves both standalone head and body hierarchies and includes the dialogue fallback in the sound preload table. The two-cycle host check passed. The longer 33 ms assisted route lost Sydney at step 41 of 60.

@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev502 on hardware · December 29, 2026
+
+[Frame and subsystem timings](DEV502_HARDWARE.md) show a drop from 198,880 to 7,094 sampler writes in the first 600 stationary M10 frames. Elapsed FPS barely moved, from 59.41 to 59.45. Preserve the sampler change for the work avoided. In a slow M11 interval mesh submission averaged 14.588 ms within 41.717 ms per frame. The optional GXM cache halved state calls but had no clear frame-time benefit. Leave it disabled.
+
 ## Framebuffer switches and full sound queues · December 29, 2026
 
 [Dev502](DEV502_SCENE_LOADING.md) checks two sources of repeated work. A stable six-texture draw sequence went from 9,600 parameter writes to 24 at the same 2,400 binds, with an identical effective state trace. A blocked 1,128-entry plan went from 85.959 to 1.190 µs per 120 updates at the median. Retain both for device testing. Reused names, in-place uploads and dialogue promotion are the principal correctness risks. Native frame times, heap and scene quality need separate checks.

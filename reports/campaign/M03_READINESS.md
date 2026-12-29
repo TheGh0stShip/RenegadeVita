@@ -4,6 +4,8 @@
 
 [Dev502](../DEV502_SCENE_LOADING.md) now resolves the raw transport animation through the hierarchy of the model named by the original cinematic. Verify rotor motion in the drop sequence.
 
+[Dev502 on hardware](../DEV502_HARDWARE.md) completed 236 renders on PSTV and 372 on handheld. Both first-use lists resolved all three entries. The review footage shows the menu, beach and HUD. The transport sequence still needs visual comparison.
+
 ## Physical movement · December 29, 2026
 
 [Hardware record](../DEV501_HARDWARE.md) covers the same beach checkpoint on both devices. All 657 measured renders closed. The movement totals were 25.24 game units on PSTV and 6.67 on handheld. Both entered EVA and quit. The PSTV footage missed 68 frames. This does not cover village progression or the keycard route.

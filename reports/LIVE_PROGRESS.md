@@ -2,7 +2,7 @@
 
 ## Scene loading and rendering · December 29, 2026
 
-[█████░] 5/6 checks complete. [Dev502](DEV502_SCENE_LOADING.md) passed focused and pure tests, the native build and Vita3K readback. Assisted replay losses in M06 and M11 and the missing M06 animation remain open. Compare M03 on both consoles and later missions on PSTV.
+[█████░] 5/6 local checks complete. [Dev502 on hardware](DEV502_HARDWARE.md) covered both devices in M03 and PSTV in M10 and M11. The [full registry comparison](campaign/DEV502_ASSET_CORPUS.md) recovered 39 lookups. M06 animation and normal progression remain open. Prioritize repeated M11 mesh timings and visual parity.
 
 ## Campaign, EVA, renderer and WWAudio · December 29, 2026
 

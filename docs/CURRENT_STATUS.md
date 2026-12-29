@@ -8,6 +8,8 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 [Dev502](../reports/DEV502_SCENE_LOADING.md) is an internal diagnostic alpha. M03–M11 each loaded twice on host. Assisted replays lost Sydney in M06 and M11. Public downloads are unchanged.
 
+[Dev502 on hardware](../reports/DEV502_HARDWARE.md) · Both consoles ran M03 and quit through EVA. On PSTV, M10 restored the conversation and objective 1003, then completed a short movement test. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. These are checkpoint tests. Normal progression remains unverified.
+
 [Dev501 hardware tests](../reports/DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.
 
 [Dev501](../reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is an internal diagnostic alpha. It fixes M06 and M11 animation references, defers hidden encyclopedia models and reduces memory for long sounds. Host tests matched all 26 large IMA files. The 33 ms assisted route finished M03–M11. The 16 ms route lost Sydney in M06. Public downloads are unchanged.

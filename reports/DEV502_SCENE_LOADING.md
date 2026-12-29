@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+Follow-up evidence covers [movement and performance on both consoles](DEV502_HARDWARE.md) and a [complete per-map W3D registry comparison](campaign/DEV502_ASSET_CORPUS.md).
+
 One native build combines the changes below. The public downloads remain dev419 and dev433. No retail files or saves are included.
 
 ## What changed in the game

@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev502 movement · December 29, 2026
+
+[The matching PSTV checkpoint](../DEV502_HARDWARE.md) restored 362 physical objects, 541 observer references, three objective records and M10CON064. The conversation ended at frame 458. EVA showed pending 1003 after 4.01 game units of movement. All 844 frames rendered and the game quit cleanly. The first 600 were stationary. Later objectives remain open.
+
 ## Physical checkpoint · December 29, 2026
 
 The [PSTV load](../DEV501_HARDWARE.md) restored three objectives and M10CON064, which completed at frame 458. EVA showed pending 1003 and its description. The stationary run completed 2,818 renders. The initial dynamic count differed from host by three. Later objectives and memory pressure while moving remain unverified.

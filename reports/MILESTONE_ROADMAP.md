@@ -4,6 +4,8 @@
 
 [Dev502](DEV502_SCENE_LOADING.md) restores three asset lookups in the original loader. Check the transport and particle effects in play, investigate the unresolved M06 animation requests and measure moving scenes on both consoles.
 
+Use the [M11 hardware measurements](DEV502_HARDWARE.md) to compare CPU mesh submission and the surrounding scene under movement. Keep unassisted M06 and M11 escort outcomes, scene fidelity and sustained audio and memory under load as separate gates.
+
 [Dev501 hardware tests](DEV501_HARDWARE.md) cover the M03 beach and an early M10 conversation. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. Next, compare the M10 dynamic entries by identity and validate moving late-game scenes, unassisted escorts and the remaining retail content.
 
 [Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines the post-dev500 work in a full diagnostic build. Compare fresh and saved M03 audio, confirm late-campaign presentation and test multi-scene memory. Keep the public alpha designation until the campaign gates pass.

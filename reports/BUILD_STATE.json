@@ -1,4 +1,110 @@
 {
+  "dev502_physical_20261229": {
+    "build": "A3.5-dev502",
+    "source": "952bdbe713fafd6e95f84ffcce6740e671e86d18",
+    "self_sha256": "047f81d8e8c2042df7053be75315e64892770de95d89b01501237d470d759715",
+    "report": "reports/DEV502_HARDWARE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "tests": [
+      {
+        "session": "handheld/dev502-m03-01",
+        "verified_log_sha256": "3a19f920878564c07dd008aca5e4b639922a091165b4f7150a413a6fed238629",
+        "restored": true,
+        "clean_exit": true,
+        "frames_retained": 372,
+        "closed": 372,
+        "elapsed_fps": 38.44,
+        "over_33333us": 23,
+        "distance": 6.621,
+        "audio_written_failed_starved": "3318/0/0"
+      },
+      {
+        "session": "pstv/dev502-m03-01",
+        "verified_log_sha256": "1df6007579442d4ec4aa72856e6cff9826d61d90388b7d6ea9d3186b639e1eba",
+        "restored": true,
+        "clean_exit": true,
+        "frames_retained": 236,
+        "closed": 236,
+        "elapsed_fps": 36.35,
+        "over_33333us": 17,
+        "distance": 25.267,
+        "audio_written_failed_starved": "5564/0/0"
+      },
+      {
+        "session": "pstv/dev502-m10-01",
+        "verified_log_sha256": "8334deacc22d561acf3ee05bd4229362149f3584410ee84ef68c86834a82881c",
+        "restored": true,
+        "clean_exit": true,
+        "frames_retained": 844,
+        "closed": 844,
+        "elapsed_fps": 59.59,
+        "over_33333us": 0,
+        "distance": 4.01,
+        "audio_written_failed_starved": "3092/0/0"
+      },
+      {
+        "session": "pstv/dev502-m11-01",
+        "verified_log_sha256": "32870f429bb28f5994af5ac816b3773683589c3a0f2350f1f8cfa3f9d3786119",
+        "restored": true,
+        "clean_exit": false,
+        "frames_retained": 480,
+        "closed": 480,
+        "elapsed_fps": 25.35,
+        "over_33333us": 410,
+        "distance": 0,
+        "audio_written_failed_starved": null,
+        "note": "Idle death at frame 434, original dialog at 551. Guard stopped the trial. No clean quit."
+      },
+      {
+        "session": "pstv/dev502-m11-02",
+        "verified_log_sha256": "55d96061d71ba85a020a9e40b7d1a248877b46c1157520d4735a8eba10e85583",
+        "restored": true,
+        "clean_exit": false,
+        "note": "Aborted before gameplay during log creation. No input."
+      },
+      {
+        "session": "pstv/dev502-m11-02b",
+        "verified_log_sha256": "e150b7867a2b6dab6e305cd921ede702ff55f74d1cbd1d76c4ae04d4c0996126",
+        "restored": true,
+        "clean_exit": true,
+        "frames_retained": 226,
+        "closed": 226,
+        "elapsed_fps": 27.09,
+        "over_33333us": 168,
+        "distance": 4.156,
+        "audio_written_failed_starved": "2557/0/1"
+      },
+      {
+        "session": "pstv/dev502-m11-03",
+        "verified_log_sha256": "744b7520865f8d9b55001eb272c8646f2852e59662d6d5fedb11ab22ab5a83df",
+        "restored": true,
+        "clean_exit": true,
+        "frames_retained": 205,
+        "closed": 205,
+        "elapsed_fps": 27.32,
+        "over_33333us": 137,
+        "distance": 4.149,
+        "audio_written_failed_starved": "2250/0/0",
+        "note": "Temporary GXM state comparison. Default unchanged."
+      }
+    ],
+    "private_pstv_m03_capture": {
+      "gameplay_pictures": 202,
+      "game_frames": 236,
+      "review_sha256": "7925644373f596507b940529218633b7d7ffbca406f1799513ccd300ff65c46a"
+    },
+    "comparison": {
+      "report": "reports/campaign/DEV502_ASSET_CORPUS.md",
+      "levels": 13,
+      "files_requested": 40943,
+      "registry_checks": 293760,
+      "missing_before": 195,
+      "missing_after": 156,
+      "distinct_missing": 14,
+      "new_misses": 0
+    }
+  },
   "dev502_scene_loading_20261229": {
     "build": "A3.5-dev502",
     "source_parent": "32f2ada2ee2a805a2cb62f4dadfe52132b7758d5",

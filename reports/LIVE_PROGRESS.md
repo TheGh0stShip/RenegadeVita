@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Mission text on the M03 beach · December 28, 2026
+
+[████] 4/4 HUD checks complete for [dev486](DEV486_LEVEL_HELP.md).
+The port no longer shows M02’s completion text on the M03 beach.
+The paired PSTV captured the same view after the full briefing.
+All 13 stills and the restored player files were verified. The
+test script stopped the title during return to the menu. Normal
+Quit and the handheld transition remain open.
+
 ## M02 to M03 on PSTV · December 28, 2026
 
 [████] 4/4 checks complete for [dev485](DEV485_MOVIE_PLAYBACK.md).

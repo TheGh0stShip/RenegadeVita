@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev486 · Clearing the HUD between missions
+
+[Dev486](../DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.
+
 ## Dev485 · Arrival from M02 on PSTV
 
 [Dev485](../DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Further progress through M03 still needs a continuous run.

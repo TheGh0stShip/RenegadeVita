@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev486](reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.
+
 - [Dev485](reports/DEV485_MOVIE_PLAYBACK.md) lets the final movie picture reach the renderer before normal completion. On PSTV, the M02 score screen led through the full M03 briefing into play.
 
 - [Dev484](reports/DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen when several are active. On PSTV, 11 taps of Select cycled through the markers and back to the first.

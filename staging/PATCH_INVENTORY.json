@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "13a7774bbfa1eef3ad9accbd34f803fb70baab75e18da227159dd580f25e6350",
+  "stage_script_sha256": "5c1eceed06f5689a62bd0a4fdad75ab6750d0f4f4aa0b23367b87cfbb7f26465",
   "patch_count": 851,
   "patches": [
     {
@@ -302,7 +302,7 @@
     {
       "path": "port/patches/combat-a31-gcc15.patch",
       "stage_directory": "combat",
-      "sha256": "2a5cd8b03bc2299e87a98d944b2da5c7e7a53af142e4205031dd798f541893b7"
+      "sha256": "c306fece5b66fe850d178227d0b4ccaae1e34906802d885e7e0a1b02fb374ef7"
     },
     {
       "path": "port/patches/combat-a31-assetdep-gcc15.patch",
@@ -4260,5 +4260,5 @@
       "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f"
     }
   ],
-  "registry_sha256": "83ee1e0de41c73b2fc132cd64f0a449b8d16795bc0388ebd7b82d4f422fadfa3"
+  "registry_sha256": "1bae10d175f77b69912b1bae7c8eb5cb699e826b53d71665e217e31aa72e5eb5"
 }

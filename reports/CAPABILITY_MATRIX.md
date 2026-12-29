@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev485](DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Clear the stale completion text, check the lift route and repeat on handheld. |
+| [Dev486](DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | Repeat on handheld and verify a normal exit on dev486. |
+| [Dev485](DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Check the lift route and repeat the transition on handheld. |
 | [Dev484](DEV484_OBJECTIVE_HUD.md) · On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. Four host checkpoint runs continued into M03. | Compare the wall view with retail and check the handheld HUD. |
 | [Dev481](DEV481_CINEMATIC_LOADING.md) · M02 on PSTV resolved 77 of 91 cinematic animation requests. Camera control returned before the rooftop move. | Check the two drops in play on both devices. |
 | [Dev480](DEV480_CAMERA_NORMALS.md) · At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. | Check frame pacing on moving views and handheld. |

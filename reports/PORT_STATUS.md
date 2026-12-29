@@ -1,8 +1,12 @@
 # Renegade Vita port status
 
+## Level changes and HUD text · December 28, 2026
+
+[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Repeat on handheld and verify a normal exit on dev486. Dev478 remains the internal player build.
+
 ## Campaign movie playback · December 28, 2026
 
-[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Dev478 is still the internal player build. Clear the stale completion text, check the lift route and repeat on handheld.
+[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Dev478 is still the internal player build.
 
 ## M02 objective markers · December 28, 2026
 

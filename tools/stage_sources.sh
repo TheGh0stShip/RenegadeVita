@@ -2115,7 +2115,7 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a35-save-description-utf16-boundary.patch"
 # LevelEdit omits the game-only history field on first load.
 test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
-	"5a93e29e2ab087078c092940ceae91da81a07de16f703196c4e4140428d8ba2f"
+	"9f696bec2a459d5da7ddd4e2dab196f453f40edb1b450086e59adea5769f5e3f"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/combat" -p1 < "$rv_root/port/patches/combat-a39-editor-startup.patch"
 test "$(sha256sum "$rv_stage/combat/weaponview.cpp" | cut -d' ' -f1)" = "6a5cbdbb4f10743a0b0b7f2d8f75504b956c06c38e1f3f25f191217a21469e46"
@@ -2283,7 +2283,7 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/combat/inventory.cpp" | cut -d' ' -f1)" = "3982f79b809360486a549f4d6419b9d93f0c329a38ddf8dd685c373bf7988078"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-inventory-restore-missing-weapon.patch"
-test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = "e67f8f0e5464a72636b8e306dfdfa2e857050e1fef6c6d85d41effa667064e42"
+test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = "afb8c26602cf2331777ef99e950c40a5f8f704b2d89a5a20728a3dc5b02a35b4"
 test "$(sha256sum "$rv_stage/combat/spawn.h" | cut -d' ' -f1)" = "d2f18ac79026a9f0f670d03e683d3ecab9747dc8aa9f30849f6fb47107870a30"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a35-release-level-spawners.patch"
@@ -2489,7 +2489,7 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 # does. The reuse pool marked every explosion as pre-lit and restarted
 # emitters that the original keeps hidden.
 test "$(sha256sum "$rv_stage/combat/combat.cpp" | cut -d' ' -f1)" = \
-	"026c19ccdfd8c52d2908fcbbc8ab92ab80308d58b2386c6911f3f28967e162ca"
+	"e8ca1719f5de72a90aaf386788536f255c2c03dac6fb7e47d4709b56529beeec"
 test "$(sha256sum "$rv_stage/combat/explosion.cpp" | cut -d' ' -f1)" = \
 	"6b20b986a0beb8b376e5e8fbdadc9473d8aec126ad4cb71c9e40ddd8294848fa"
 test "$(sha256sum "$rv_stage/combat/explosion.h" | cut -d' ' -f1)" = \

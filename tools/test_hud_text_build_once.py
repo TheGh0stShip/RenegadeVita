@@ -108,7 +108,8 @@ public:
 	bool Is_Empty() const { return S.empty(); }
 	bool operator==(const WCHAR *o) const { return S == o; }
 	bool operator!=(const WCHAR *o) const { return S != o; }
-	WideStringClass &operator=(const WCHAR *o) { S = o ? o : L""; return *this; }
+	// wwlib/widestring.h leaves the previous value intact on null assignment.
+	WideStringClass &operator=(const WCHAR *o) { if (o) S = o; return *this; }
 	void Format(const WCHAR *f, ...) {
 		WCHAR buffer[256]; va_list args; va_start(args, f);
 		vswprintf(buffer, 256, f, args); va_end(args); S = buffer;
@@ -385,8 +386,33 @@ static int Check_Objective_Stack()
 }
 #endif
 
-int main(int argc, char **)
+static int Check_Level_Change()
 {
+	HUD_Help_Text_Init();
+	for (bool drawn : {false, true}) {
+		HUDInfo::Set_HUD_Help_Text(L"Objective Accomplished");
+		if (drawn) HUD_Help_Text_Render();
+		assert(!HUDInfo::Get_HUD_Help_Text().Is_Empty());
+		Clear_Level_Help();
+		assert(HUDInfo::Get_HUD_Help_Text().Is_Empty());
+		assert(HUDInfo::Is_HUD_Help_Text_Dirty());
+		Trace.clear();
+		HUD_Help_Text_Render();
+		assert(Trace.empty());
+		assert(LiveTextures == 0);
+		HUDInfo::Set_HUD_Help_Text(L"New mission");
+		HUD_Help_Text_Render();
+		assert(Trace.find("text:New mission|") != std::string::npos);
+		assert(Trace.find("Objective Accomplished") == std::string::npos);
+	}
+	HUD_Help_Text_Shutdown();
+	assert(LiveTextures == 0);
+	return 0;
+}
+
+int main(int argc, char **argv)
+{
+	if (argc > 1 && std::string(argv[1]) == "level") return Check_Level_Change();
 #if defined(RENEGADE_VITA_PORT)
 	if (argc > 1) return Check_Objective_Stack();
 #endif
@@ -451,7 +477,10 @@ class HudTextBuildOnceTests(unittest.TestCase):
                             'static\tvoid\tWeapon_Init( void )')
         objective = section(source, 'DynamicVectorClass<Render2DClass *>\tObjectivePogRenderers;',
                             '/*\n** Info Display')
-        program = MOCK + help_text + objective + SCRIPT
+        combat = HUD.with_name('combat.cpp').read_text(errors='replace')
+        preload = section(combat, 'CombatManager::Pre_Load_Level(', '\n}')
+        clear = preload.split('ScreenFadeManager::Set_Screen_Overlay_Opacity( 0, 0 );', 1)[1]
+        program = MOCK + help_text + objective + '\nstatic void Clear_Level_Help() {\n' + clear + '\n}\n' + SCRIPT
         cls.results = {}
         cls.stay = {}
         with tempfile.TemporaryDirectory(prefix='renegade-hud-text-') as folder:
@@ -470,6 +499,10 @@ class HudTextBuildOnceTests(unittest.TestCase):
 
                 if name == 'port':
                     cls.stack = subprocess.run([str(exe), 'stack'], capture_output=True, text=True)
+                    cls.level = subprocess.run([str(exe), 'level'], capture_output=True, text=True)
+
+    def test_level_change_clears_pending_and_displayed_help(self):
+        self.assertEqual(self.level.returncode, 0, self.level.stderr)
 
     def test_objective_stack_stays_in_view_when_cycling(self):
         self.assertEqual(self.stack.returncode, 0, self.stack.stderr)

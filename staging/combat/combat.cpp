@@ -367,8 +367,8 @@ void	CombatManager::Pre_Load_Level( bool render_available )
 
 	ScreenFadeManager::Enable_Letterbox( 0, 0 );
 	ScreenFadeManager::Set_Screen_Overlay_Opacity( 0, 0 );
-
-	HUDInfo::Set_HUD_Help_Text( NULL );	// Clear text
+	static const WCHAR empty_help_text[] = { 0 };
+	HUDInfo::Set_HUD_Help_Text( empty_help_text );	// Clear text
 }
 
 bool	_preload_assets;

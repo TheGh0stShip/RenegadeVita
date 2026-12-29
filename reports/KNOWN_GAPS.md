@@ -2,10 +2,7 @@
 
 ## Mission text on the beach · December 28, 2026
 
-The [dev485 PSTV capture](DEV485_MOVIE_PLAYBACK.md) shows “Objective
-Accomplished” on M03 frame 30 with zero objectives at entry. The port
-passes a null pointer at level start. The wide string class ignores
-that assignment. Restore the original empty string and repeat the run.
+[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Repeat on handheld and verify a normal exit on dev486.
 
 ## M02 cinematic handoff · December 28, 2026
 

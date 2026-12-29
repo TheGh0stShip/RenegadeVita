@@ -1,4 +1,75 @@
 {
+  "dev486_level_help_20261228": {
+    "source_parent": "220116bc88ed4366dba7ff002320697f5c6467c7",
+    "report": "reports/DEV486_LEVEL_HELP.md",
+    "status": "Diagnostic ARM build. Alpha. Player packages unchanged.",
+    "host": {
+      "regression_before": "Previous help survived Pre_Load_Level",
+      "focused": 41,
+      "hud_sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "pure": 1431,
+      "pure_modules": 190,
+      "stage_patches": 851,
+      "stage_hashes_verified": 3
+    },
+    "build": {
+      "mode": "incremental diagnostic",
+      "artifacts": 11,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "checkpoints_off": "ARM combat.cpp compile only",
+      "vita3k": "INSTALLED_NOT_LAUNCHED",
+      "last_canonical": "A3.5-dev485"
+    },
+    "hardware": {
+      "model": "PSTV",
+      "title": "RNEGA3101",
+      "pilot": false,
+      "approach": "M02 slot 02 outside zone 400193",
+      "cinematic_control_off": 257,
+      "cinematic_control_on": 1807,
+      "rooftop": 1843,
+      "m02_success_frame": 2226,
+      "m02_rank": 2,
+      "briefing_frames": 1631,
+      "briefing_drops": 0,
+      "briefing_wall_ms": 108719,
+      "m03_control": true,
+      "m03_autosave_bytes": 765634,
+      "m03_displacement": 9.02,
+      "m03_frames": 427,
+      "stale_help_visible": false,
+      "beach_frame": 31,
+      "private_stills": 13,
+      "host_reconnected_during_briefing": true,
+      "launches": 1,
+      "clean_exit": false,
+      "stop": "Test script stopped the title during return to the main menu after the HUD check.",
+      "restored": "A3.5-dev478"
+    },
+    "sha256": {
+      "elf": "d951d13bc5be16190d6e8b964fc244ec1805400975dc92232f7ba6d9b2c02609",
+      "self": "6414c6fdd9231f37c5593a3c4a9e7514a6438ac41be0da4db3e8f09b91ef56ac",
+      "vpk": "8a87c4c8fd5c0efc6dd891149980365045eb5394d0071ae7b03d41af3ccd6656",
+      "ARM combat object with checkpoints off": "c10fe0bd19cb5b351e4e9c8479ba415e810429c322b2ba6aa588eef570de3ee1",
+      "approach": "a89e1ce98d15833ae8742114e87d12c0bef4b2406e5229fc3f0ce23d4f661fc4",
+      "session": "1ec84d76b6a49d5824b966d930a2001615ac35944adf3ae0e6bbc449d4f9e2f3",
+      "flight": "c82edfe65053fe0267c0502a0427eba8e762106ddc1cfaab847d9c8dc0b3576f",
+      "receipt": "144ecec42ea8903981f8c615ae6a0e7737866b07579c0866d74f4ef751186c1c",
+      "Dev485 beach still": "a103e63a9cc50399f77c3351572f195e74996f22ae9e3d16edef31655f722593",
+      "Dev486 beach still": "c088eea051b0f36093ac0fc3249ee83cf6d1f25bea9d9c4b66b916589bd397d4",
+      "M03 autosave": "b4b5206dd27eeedb3b79e22014909db63099f68ddaa46e6a101351207591f270"
+    },
+    "open": [
+      "Normal Quit on dev486",
+      "Handheld transition",
+      "M02 lift route",
+      "Full campaign under player control"
+    ]
+  },
   "dev485_movie_handoff_20261228": {
     "source_parent": "cfaf1a3e7ac040fa02517c80dac983da41a3d3c2",
     "report": "reports/DEV485_MOVIE_PLAYBACK.md",

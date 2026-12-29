@@ -2,7 +2,7 @@
 
 ## Petra Canyon, airstrip briefings and lighting · December 29, 2026
 
-[█████░] 5/6 dev514 checks complete. The original engine reached the second M08 patrol in all three fresh timing trials and after all three new checkpoint reloads. M10 added objective 1010 in both controlled zone orders. M03–M11 passed nine fresh-process reloads. All 449 host modules passed, including 174 sanitizer modules. The [ordinary ARM build](DEV514_PETRA_AND_AIRSTRIP.md) passed 19 identity checks. All seven Vita3K files matched. The assisted host completed M13 and M01–M11 with no retries and 48,508 restored points. Five extra assisted snapshots failed strict inventory checks. PSTV checks are in progress.
+[██████] 6/6 dev514 checks complete. The original engine reached the second M08 patrol in all three fresh timing trials and after all three new checkpoint reloads. M10 added objective 1010 in both controlled zone orders. M03–M11 passed nine fresh-process reloads. All 449 host modules passed, including 174 sanitizer modules. The [ordinary ARM build](DEV514_PETRA_AND_AIRSTRIP.md) passed 19 identity checks. All seven Vita3K files matched. The assisted host completed M13 and M01–M11 with no retries and 48,508 restored points. Five extra assisted snapshots failed strict inventory checks. [PSTV results](DEV514_PETRA_AND_AIRSTRIP.md#playstation-tv-after-the-cutoff) include the M08 patrol change and a clean exit. M10 selected both objectives, then stopped without confirmed gameplay Resume. Both tests used prepared saves and both restorations verified. These six checks cover evidence collection. Physical acceptance remains open.
 
 ## Mission audio, scene submission and campaign checks · December 29, 2026
 

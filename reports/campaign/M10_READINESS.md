@@ -2,7 +2,7 @@
 
 ## Dev514 · December 29, 2026
 
-[Airstrip briefings](../DEV514_PETRA_AND_AIRSTRIP.md#m10-airstrip) · The two conversation zones and the power plant now find airstrip 1154061 when the original ID is absent. Controlled entry in both orders started both conversations once. Three assisted campaign routes produced objective 1010 without an added waypoint. The original building state showed power off after the plant shutdown in two matched trials. Check ordinary traversal, the HUD marker and destruction credit on the console.
+[Airstrip briefings](../DEV514_PETRA_AND_AIRSTRIP.md#m10-airstrip) · The two conversation zones and the power plant now find airstrip 1154061 when the original ID is absent. Controlled entry in both orders started both conversations once. Four assisted campaign routes produced objective 1010 without an added waypoint. The original building state showed power off after the plant shutdown in two matched trials. Check ordinary traversal, the HUD marker and destruction credit on the console. [PSTV](../DEV514_PETRA_AND_AIRSTRIP.md#playstation-tv-after-the-cutoff) selected the saved 1010 entry in the original EVA menu. The test stopped without confirmation that gameplay resumed.
 
 ## Dev507 · December 29, 2026
 

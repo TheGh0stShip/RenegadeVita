@@ -100,3 +100,19 @@ The player build has development checkpoint launch disabled. It passed 19 identi
 | Patch inventory | `f8567b796a713344815b9c86fb2dbe704a89450ac5d83b4614a88c4abf949f54` |
 
 The [12-hour report](2026-12-29_1139_CST_STATUS.md) closes before the first dev514 console test. Public downloads remain unchanged.
+
+## PlayStation TV after the cutoff
+
+**M10 · December 29, 11:40–11:43 a.m. CST.** The player build ran both intro movies without a dropped frame. We loaded slot 2 from the controlled host test in which both zones had already fired. Select and Down opened the original EVA objectives. It showed two rows. Focus moved from primary 1003 to secondary 1010, both pending. Both rows had nonempty labels and status text. The focused descriptions matched their translations. This was a log check without visual review. This verifies menu navigation and a saved objective on hardware. The console did not activate the briefing zones during this trial.
+
+Circle returned the primary sound page with 166 entries playing and none paused. This was the last line in all three log copies. The next confirmation of resumed play never appeared during the 16-second wait. The [runtime](../port/platform/vita/a31_vita_runtime.cpp#L3804) samples the audio state before it updates input and reports gameplay Resume. The evidence leaves the cause open. We stopped without sending further input. The test produced no verified gameplay Resume or normal Quit, and the old dev469 frame file was excluded. Through frame 360, the mixer reported 4,849 writes, no failures and no silent blocks.
+
+All eight inputs were released. The original executable, all 23 tracked files and absence of temporary flags were verified at idle. Private log SHA-256 `5259f77a706e597271bf25c152f991013e84f9df58121996d0e626304cc9411b`.
+
+**M08 · December 29, 11:44–11:47 a.m. CST.** The player build loaded the assisted 50 ms checkpoint 10 save through the original menu. This save starts with the helicopter in transit. The same active vehicle, ID 1500000323, changed position at each sample. At frames 120, 240, 360 and 480 its active path was 100795. By frame 600 it was following 100800. This establishes the transition on PSTV from the prepared save. The console did not test the initial trigger. The separate troop drops and visual appearance remain open.
+
+All 707 frame records matched the mission, executable label and slot. The camera and player remained still. Seven of the first 119 intervals exceeded 33.333 ms. None of the remaining 587 did. Median, p95, p99 and worst across all 706 intervals were 19.058, 23.258, 33.317 and 36.350 ms. The average was 51.17 FPS. The save differs from earlier M08 opening checks, so this is an isolated observation.
+
+Both intros completed with zero recorded drops. All 140 primary entries stayed paused on EVA Quit. The mixer recorded 5,809 writes, two recoveries, no failed writes and zero silent blocks. Audio quality still needs listening review. The player exited cleanly. All 14 inputs were released and the original executable and 23 tracked files verified at idle. Private log SHA-256 `2411e99b336c2dd4b34dba8676f27c52453254396d88392878141aa905701079`.
+
+The next comparison is the matched stationary M11 opening. Neither session proves unassisted progression or a native improvement from lighting changes.

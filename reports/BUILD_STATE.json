@@ -51,7 +51,85 @@
         "main_menu": true
       }
     },
-    "pstv_sessions": []
+    "pstv_sessions": [
+      {
+        "map": "M10",
+        "fixture": "controlled host zone test, saved after both briefings",
+        "clean": false,
+        "guarded_stop": true,
+        "all_inputs_released": true,
+        "eva_focused_pending": [
+          1003,
+          1010
+        ],
+        "focused_descriptions_matched": 2,
+        "audio": {
+          "primary": true,
+          "entries": 166,
+          "playing": 166,
+          "paused": 0
+        },
+        "gameplay_resume_confirmed": false,
+        "through_frame_360": {
+          "writes": 4849,
+          "failed": 0,
+          "silent": 0
+        },
+        "matched_flight_record": false,
+        "restored_files": 23,
+        "log_sha256": "5259f77a706e597271bf25c152f991013e84f9df58121996d0e626304cc9411b"
+      },
+      {
+        "map": "M08",
+        "fixture": "prepared checkpoint in Petra Canyon after activation",
+        "frames": 707,
+        "stationary": true,
+        "clean": true,
+        "all_inputs_released": true,
+        "actor": 1500000323,
+        "transit_frames": [
+          120,
+          240,
+          360,
+          480
+        ],
+        "transit_path": 100795,
+        "patrol_frame": 600,
+        "patrol_path": 100800,
+        "quit": {
+          "primary": true,
+          "entries": 140,
+          "paused": 140,
+          "playing": 0
+        },
+        "writes": 5809,
+        "failed": 0,
+        "recovered": 2,
+        "silent": 0,
+        "opening": {
+          "med_p95_p99_worst_ms": [
+            21.085,
+            33.535,
+            36.053,
+            36.35
+          ],
+          "late": 7,
+          "fps": 45.32
+        },
+        "session": {
+          "med_p95_p99_worst_ms": [
+            19.058,
+            23.258,
+            33.317,
+            36.35
+          ],
+          "late": 7,
+          "fps": 51.17
+        },
+        "restored_files": 23,
+        "log_sha256": "2411e99b336c2dd4b34dba8676f27c52453254396d88392878141aa905701079"
+      }
+    ]
   },
   "dev513_eva_audio_and_rendering_20261229": {
     "build": "A3.5-dev513",

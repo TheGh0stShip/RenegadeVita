@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev512 · December 29, 2026
+
+[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Nine assisted comparisons retained all 44 real boarding events and prevented nine spurious arrivals. A late removal no longer starts departure dialogue during teardown. Six wins and three losses occurred on each version. In a separate 16 ms run from M03 the failure timer elapsed before 701 completed. The 33 ms run reached M11 victory. Test ordinary evacuation, losses and retries on hardware.
+
 ## Dev507 · December 29, 2026
 
 [Campaign evidence](../DEV507_HARDWARE.md) · The PSTV run reached EVA 709, moved 1.152 units and exited through Quit after 368 frames. None of the opening frames exceeded 33.333 ms. One assisted M03 start lost this mission at 33 ms. A repeat crossed it on the way to M11.

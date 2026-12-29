@@ -824,8 +824,10 @@ class VitaLoadingScreenContractTests(unittest.TestCase):
             ROOT / "tools/host_a30_definitions/loading_backdrop_contract_main.cpp"
         ).read_text(encoding="utf-8")
 
-        self.assertIn("a35_loading_backdrop_contract", host_cmake)
-        self.assertIn("${RENEGADE_A22_ORIGINAL_SOURCES}", host_cmake)
+        target = host_cmake.split("add_executable(a35_loading_backdrop_contract", 1)[1].split(")", 1)[0]
+        self.assertIn("${RENEGADE_A22_ORIGINAL_SOURCES}", target)
+        for source in ("dx8fvf.cpp", "dx8vertexbuffer.cpp", "dx8indexbuffer.cpp"):
+            self.assertIn("${RV_STAGE}/ww3d2/" + source, target)
         self.assertIn("if_lvl94load.w3d", probe)
         for texture in (
             "loadscreen_cnc_1.tga",

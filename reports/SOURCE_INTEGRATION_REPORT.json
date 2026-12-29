@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev511",
+  "milestone": "A3.5-dev512",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 910,
-  "mechanically_patched_upstream_files": 1158,
+  "patch_count": 914,
+  "mechanically_patched_upstream_files": 1162,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1518,6 +1518,7 @@
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
     "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
+    "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1792,6 +1793,7 @@
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -1805,6 +1807,8 @@
     "patch-target/ww3d-a35-raw-animation-frame-floor.patch/hrawanim.cpp",
     "patch-target/ww3d-a35-texture-worker-cancellation.patch/textureloader.cpp",
     "patch-target/ww3d-decal-material-runs.patch/ww3d2/decalmsh.cpp",
+    "patch-target/ww3d-gdi-transport-base.patch/ww3d2/hrawanim.cpp",
+    "patch-target/ww3d-hlod-bounds.patch/ww3d2/hlod.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/agg_def.cpp",
     "patch-target/ww3d2-a35-unused-instance-templates.patch/ww3d2/hlod.cpp",
     "patch-target/ww3d2-a39-marked-light-map-missing.patch/ww3d2/meshmdlio.cpp",
@@ -11118,6 +11122,42 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/decalmsh.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m07-evac-arrivals.patch",
+      "stage_directory": "",
+      "sha256": "c40b1fe379c300922882b45cc31e4a5bb7d4695a57f4ad2f38f5609966c814de",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission07.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d-gdi-transport-base.patch",
+      "stage_directory": "",
+      "sha256": "537dc8520753fe142d0ffdd46487bc443b60bfa525c3cd6ba2bab4c428829baf",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/hrawanim.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-m05-gunner-head.patch",
+      "stage_directory": "",
+      "sha256": "3c160be3fbe059d260a5767b259ba20106fa5255c740bd5f59e7d31c43b803a3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d-hlod-bounds.patch",
+      "stage_directory": "",
+      "sha256": "f531db8cf1bc04fe21565c474e282b6b37905ca60b5ee251e856d3bf9b7fea82",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/hlod.cpp"
       ]
     }
   ],

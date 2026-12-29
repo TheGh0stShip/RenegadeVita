@@ -1,4 +1,61 @@
 {
+  "dev512_animation_and_evacuation_20261229": {
+    "build": "A3.5-dev512",
+    "report": "reports/DEV512_ANIMATION_AND_EVACUATION.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "e44f71dd374655a42b91acf48d782415cdd17f9b183510ce8b696808e28970a7",
+      "elf": "31c8efd72e65c1454aa503e5e7e834b3c12f4467b082b1670faf67f5c48d629a",
+      "self": "13c31937f5b80835432d638904d1ca74fc5b40fbd26c0ad3e137a49f79be1679",
+      "diagnostics": "69339a4a6163c1b1e0ac77f821ba9d14ef31ae883fe50f43a4c3ee3be88fc695",
+      "host": "6964896b70472b4871a80343c58fa86eee966b2e3526679e3797296ba6bb89ac",
+      "inventory": "8e6d16d1a65eae38db2193dfe7cb0f7a7c6d1fa0aa0661df1ce2b16a9ee8caa8",
+      "registry": "164c2dbfab6ac1274bd817791ca2b4b219592a997f193e3159bacb7e129757a6"
+    },
+    "patches": 914,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "focused_cases_including_skips": 479,
+    "focused_skipped": 1,
+    "general_cases_including_skips": 1423,
+    "general_skipped": 17,
+    "overlap_modules": 20,
+    "asan_ubsan_probes_passed": 84,
+    "loading_screen_checks_passed": 19,
+    "tsan_stream_close": 6,
+    "host": {
+      "m05_town_face_advances": [
+        0,
+        321
+      ],
+      "m07_arrivals": 44,
+      "m07_false_arrivals": [
+        9,
+        0
+      ],
+      "registry_checks": 293760,
+      "registry_misses": [
+        156,
+        143
+      ],
+      "fresh_process_reloads": 9,
+      "late_m11_timing_steps_passed": 6,
+      "assisted_m03_start": {
+        "step_16": "M07 loss",
+        "step_33": "completed M11",
+        "step_50": "M07 loss",
+        "step_33_restored": 32264,
+        "step_33_teleports": 2,
+        "step_33_skips": 0
+      }
+    },
+    "pstv_sessions": []
+  },
   "dev511_weather_and_rendering_20261229": {
     "build": "A3.5-dev511",
     "report": "reports/DEV511_WEATHER_AND_RENDERING.md",

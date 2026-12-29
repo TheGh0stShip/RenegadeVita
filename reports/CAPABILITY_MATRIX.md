@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) restored M05 facial motion and prevented duplicate M07 arrivals. The assisted host route cleared all nine missions at 33 ms. | Check M05 facial motion against speech and M07 evacuation through ordinary interaction on hardware. Two M08 drop scripts animate when invoked, but their campaign trigger is unconfirmed. The remaining 143 failed registry checks span 13 names. Physical frame pacing, audio and campaign acceptance remain open. |
 | [Dev511](DEV511_WEATHER_AND_RENDERING.md) reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. | M03 missed 25 of 119 intervals, up from 20. The M11 checkpoint still exceeded 33.333 ms. M04 needs a short warm-up run. A simulated M08 pause advanced facial animation ahead of the dialogue clock. M08 also recorded a silent block on exit and the intro before M05 dropped one frame. |
 | [Dev510](DEV510_LOADING.md) reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. | M03 and M11 had 20 and 26 late opening intervals. The first recorded frame on M04 took 87.179 ms. Two intro frames dropped before M03. Host memory after repeated restarts still rose. |
 | [Dev509](DEV509_FRAME_PACING.md) cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11. | M03 had 19 late opening intervals and M11 had 17. M11’s mixer sent one silent block while loading. |

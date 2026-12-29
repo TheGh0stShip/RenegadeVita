@@ -21,6 +21,7 @@ def production(sources):
     scripts = "\n".join((
         "void third(int event) { switch(event) {" + m11[add:end] + "} }",
         m7[:m7.index("void Timer_Expired")] + "};",
+        script_body((sources / "Mission07.cpp").read_text("latin1"), "M07_Stockpile_Controller"),
         m3[m3.index("enum { M03_KEYCARD_DROPPED"):m3.index("DECLARE_SCRIPT(M03_Objective_Controller")],
         script_body(m3, "M03_Objective_Controller"), script_body(m3, "M03_Key_Card"),
         script_body(m3, "M03_Conversation_Zone"), script_body(m5, "M05_Objective_Controller"),
@@ -46,7 +47,7 @@ enum { OBJECTIVE_STATUS_PENDING, OBJECTIVE_STATUS_ACCOMPLISHED, OBJECTIVE_STATUS
        ENTERED, BASE_ENTERED, DOGFIGHT_ENDED, SAKURA_DOGFIGHT, GUNBOAT_KILLED,
        REMOVE_SECONDARY_POG, OBJECTIVE_STATUS_HIDDEN,
        M11_ADD_THIRD_OBJECTIVE_JDG=10, M11_THIRD_OBJECTIVE_JDG, M11_END_THIRD_OBJECTIVE_JDG,
-       M05_RELOCATE=5028, CUSTOM_EVENT_SYSTEM_FIRST=1000000000 };
+       M05_RELOCATE=5028, M07_SSM_CRATE_KILLED, CUSTOM_EVENT_SYSTEM_FIRST=1000000000 };
 using ActionCompleteReason = int;
 struct ActionParamsStruct {};
 struct Vector3 { float x; Vector3(float x=0,float=0,float=0):x(x) {} };
@@ -99,7 +100,7 @@ struct Table {
     void Clear_Radar_Marker(int id) { clears=id; }
     void Mission_Complete(bool won) { wins+=won ? 1 : -1; }
     void Send_Custom_Event(GameObject *from,GameObject *to,int type,int param,float delay=0) {
-        if(to && to->id==controller.id && delay==0) deliver(from,type,param);
+        if(to && (to->id==controller.id || to->id==100657) && delay==0) deliver(from,type,param);
     }
     int Create_Conversation(const char*,float,float,bool) { return mode==2 ? -1 : 8; }
     void Join_Conversation(GameObject*,int id,bool=false,bool=false) { assert(id==8); }
@@ -112,6 +113,7 @@ struct Table {
     void Start_Timer(GameObject*,Script*,float,int id) { if(id==1004) ++timers; }
     float Get_Random(float a,float) { return a; }
     void Set_Facing(GameObject*,float) {}
+    void Enable_Spawner(int,bool) {}
     void Attach_Script(GameObject*,const char*,const char*) {}
     void Set_HUD_Help_Text(int,int) {}
     void Set_Wind(float,float,float,float) {}
@@ -215,6 +217,32 @@ void fixed_targets() {
     }
 }
 void shared_target() {
+    for(bool completed: {false,true}) {
+        sink=Table{};
+        M07_Objective_Controller m{};
+        m.Created(&controller);
+        m.Custom(&controller,702,3,STAR);
+        m.Custom(&controller,702,1,STAR);
+        if(completed) m.Custom(&controller,701,1,STAR);
+        m.Custom(&controller,702,2,STAR);
+        assert(sink.wins==(completed ? 0 : -1));
+        assert(sink.objectives[702].status==(completed ? OBJECTIVE_STATUS_ACCOMPLISHED : OBJECTIVE_STATUS_FAILED));
+    }
+    sink=Table{};
+    M07_Objective_Controller objectives{};
+    objectives.Created(&controller);
+    objectives.Custom(&controller,706,3,STAR);
+    M07_Stockpile_Controller stockpile{};
+    stockpile.Created(&controller);
+    sink.deliver=[&](GameObject *from,int type,int param) {
+        assert(type==706 && param==1);
+        objectives.Custom(&controller,type,param,from);
+    };
+    for(int i=1;i<=5;++i) {
+        stockpile.Custom(&controller,M07_SSM_CRATE_KILLED,1,STAR);
+        assert(sink.objectives[706].changes==int(i>=4));
+    }
+    assert(sink.objectives[706].status==OBJECTIVE_STATUS_ACCOMPLISHED);
     sink=Table{};
     M07_Objective_Controller m{};
     m.Created(&controller);

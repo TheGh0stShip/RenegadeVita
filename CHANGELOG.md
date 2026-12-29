@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev512](reports/DEV512_ANIMATION_AND_EVACUATION.md) restores Gunner’s facial animation and the transport animation in two directly tested sequences, counts M07 evacuation arrivals once, reduces repeated bounds searches, frees detached audio decoders outside the mixer lock and fixes the host loading-screen link.
 - [Dev511](reports/DEV511_WEATHER_AND_RENDERING.md) corrects decal grouping, limits redundant weather and renderer work and reuses name buffers across restarts. The player build reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25.
 - [Dev510](reports/DEV510_LOADING.md) checks archive names without retaining unused lists, defers triangle normals until initial overlap and lets the mixer run during stream header inspection. It reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595.
 - [Dev509](reports/DEV509_FRAME_PACING.md) reuses the dialogue list built during loading and avoids extra scans of the decoded audio cache. It cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11.

@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev512](DEV512_ANIMATION_AND_EVACUATION.md) passed all nine later host reloads and an assisted M03–M11 route. Compare the M03 and M11 openings against dev511 and check the M05 and M07 sequences with ordinary controls.
+
 [Dev511](DEV511_WEATHER_AND_RENDERING.md) reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25. Repeat M03 and M11 with matched movement, check M04 after one hidden step and compare M08 facial timing across a real pause.
 
 [Dev510](DEV510_LOADING.md) reduced median PSTV preparation to 600 ms at startup and on return. All five sessions exited cleanly. Late opening intervals rose from 36 to 46 of 595. Measure sustained rendering on M03 and M11, check the first visible frame on M04 and trace the larger retained string buffers.

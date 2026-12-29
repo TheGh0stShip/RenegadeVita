@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev512 · December 29, 2026
+
+[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Both X8D troop drops now animate when triggered directly. Normal activation remains unconfirmed. The input probe blocked menu, map and objectives on all 1,965 camera-controlled updates. Check playback and system resume on hardware.
+
 ## Dev507 · December 29, 2026
 
 [Campaign evidence](../DEV507_HARDWARE.md) · The assisted 33 ms run from M03 reached the original M08 victory callback at 2,923.22 seconds and restored inventory into M09. This host observation adds no new physical M08 evidence.

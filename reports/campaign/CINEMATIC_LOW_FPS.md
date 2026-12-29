@@ -13,7 +13,7 @@ At 15–30 fps, with loading or first-spawn frames of 200–600 ms, does `Test_C
 
 **Command scheduling passed the host tests.** The staged dispatch retains the original loop. No change to command scheduling was needed.
 
-**Facial timing across pause remains open.** In the [dev511 M08 host comparison](../DEV511_WEATHER_AND_RENDERING.md#m08-cinematic-timing-remains-open), advancing the render clock by one or five seconds moved Petrova’s face forward by 30 or 150 frames at the same audio cue. Combat time, Havoc’s body animation and camera control matched. The test simulated the clock difference. It still needs comparison with the actual pause menu and retail playback.
+**M08 blocks ordinary menu input while the camera owns the scene.** The [dev511 host experiment](../DEV511_WEATHER_AND_RENDERING.md#m08-cinematic-timing-remains-open) moved the render clock ahead of Combat and advanced Petrova’s face by 30 or 150 frames at the same cue. In a follow-up host run, the original [input code](../../staging/combat/input.cpp) rejected menu, map and objective requests on all 1,965 camera-controlled updates. It accepted all three requests immediately before and after the scene. The injected delay is a clock experiment. Check face and voice timing during uninterrupted playback and after a real system suspend.
 
 ## What runs each frame (original order, unchanged by the port)
 
@@ -51,17 +51,16 @@ What does drift is wall-clock content: Play_Audio 2D/3D sounds, streamed music a
 
 ## Pause and suspend
 
-**EVA/pause menu** (`Run_Original_Gameplay_Pause_Menu`):
+**EVA in single-player gameplay**
 
-- Combat is `Suspend()`ed and `CombatManager::Think` does not run.
-- `SyncTime`, cinematic timers and scene animation steps all stop together. The cinematic resumes exactly where it was, with no burst and no skipped line.
-- `TimeManager::Update` keeps advancing `WW3D::Sync` during the menu. As on PC, render-object-managed animations keep running while paused: `Play_Animation` with a sub-object name sets the animation directly on the sub render object. Sounds are not paused by the original either.
+- The [frame boundary](../../port/platform/a31_gameplay_boundary.cpp) acts on the mapped menu request. Cinematic input stays disabled in the player build. The M08 probe supplied all three key edges at each tick and cleared them before the ordinary update. At 33 ms per tick the raw input mask was 7. The mapped mask was 0 before simulation on ticks 120–2,084, and 7 on ticks 119, 2,085 and 2,086. The camera handed back control during tick 2,084.
+- When EVA opens in ordinary play, Combat suspends. Its director timers and scene animation steps stop. The menu still advances the WW3D render clock, which can advance subobject animation.
+- The [solo menu](../../staging/commando/gamemenu.cpp) switches to the secondary audio page. [WWAudio](../../staging/wwaudio/WWAudio.cpp) pauses the old playlist and resumes the newly selected one. On return the menu flushes the secondary page and restores the primary one. [Audible sounds](../../staging/wwaudio/AudibleSound.cpp) keep a position for resume. Listening on hardware remains necessary to confirm synchronization.
 
-**System suspend/resume:**
+**System suspend and resume**
 
-- The first frame after resume is one clamped 200 ms step for every clock.
-- The power callback then routes to the same original EVA pause owner.
-- Order and exactly-once execution are preserved. The host profile includes a 30 s gap.
+- The [Vita runtime](../../port/platform/vita/a31_vita_runtime.cpp) requests automatic EVA only when Combat is active and a cinematic camera is absent.
+- The timing model reduces a 30-second gap to one 200 ms step. Command order and exactly-once execution passed that model. A device suspend also involves the platform, audio output and display recovery.
 
 **`Is_Game_Paused`:** `FrameTicks = 0` freezes every clock. The host test covers 60 such frames.
 

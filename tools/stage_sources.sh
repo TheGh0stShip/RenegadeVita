@@ -3282,6 +3282,26 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-decal-material-runs.patch"
 test "$(sha256sum "$rv_stage/ww3d2/decalmsh.cpp" | cut -d' ' -f1)" = "6e8dc635c11fec9553057662646d7869498d6a66112472a2e3143479ae1b0312"
 
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "14a1ea340899d49c9396dc2c2fb03d51bb965d257028fa093c3800757537ad7d"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m07-evac-arrivals.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission07.cpp" | cut -d' ' -f1)" = "163a0a9586a44b28fe61f2c3bc793ba8257f8b567fb06213b0b6e1afc259e9c5"
+
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "883efc46f47abd0bdddea38b484d329355519983aa4d2b31adcf4d81580863be"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-gdi-transport-base.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "47b53a7f0fe949a41e422eb213429d96c83df30ef8be9accacc5633042f051e4"
+
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "e9a3758139b0ceb0c9d6b78465ed22a54d9a2dc8fd196d7af121572ab0a24bbf"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-m05-gunner-head.patch"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "4887eea3a27590637cc6b7833d4891d4b8d77fcc8b887270d40aa7c1433ba5ba"
+
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "96eec5119a8f4c1a5961006e4e20bfb0b2d4171be38abc4866202b7c3139a37e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-hlod-bounds.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "0ab97e3d888ff67c3beee2730a5548ca1b6055d1486d147f47fbc804c5dde244"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

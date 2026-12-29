@@ -1,5 +1,9 @@
 # M05 campaign readiness
 
+## Dev512 · December 29, 2026
+
+[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · The integrated host Town Square route recorded 321 positive changes in Gunner’s facial animation, previously zero. All 67 scene records matched. Control returned by frame 5,880. A separate ASan/UBSan run confirmed the M06 inventory handoff. Check the face against the voice on hardware.
+
 ## Dev507 · December 29, 2026
 
 [Campaign evidence](../DEV507_HARDWARE.md) · Two repeats of the same host build at the same 33 ms step diverged in a logged discovery message, while the opening dialogue and issue time of objective 503 matched. A separate instrumented comparison found no transform or visibility mismatch across 170,011 recalculated pivots in M03–M05.

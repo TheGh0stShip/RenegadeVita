@@ -1,0 +1,96 @@
+# Campaign evacuation, animation and mixer cleanup
+
+**December 29, 2026 · A3.5-dev512 · Internal alpha player build**
+
+The M05 Town Square sequence now animates Gunner’s face. The M07 evacuation no longer counts Hotwire’s removal as an arrival. An assisted host run finished M03 through M11 at a 33 ms step. Both other runs on the final host lost in M07. A full campaign with ordinary player controls and unassisted progression remains open.
+
+## M05 Town Square
+
+The authored scene asks for a head missing from Gunner’s preset. [The original animation command](../staging/combat/scriptcommands.cpp) still tries the requested part first. If that fails, only the named Gunner clip, expected head and actor model can select the alternate part. Its skeleton must be `S_A_HEAD`. A mismatched candidate releases its reference. The [focused tests](../tools/test_campaign_presentation.py) exercise the original part, unrelated clips and actors, absent or incompatible trees and reference balance.
+
+Two private host probes logged the engine’s binding and changes of face frame. Direct dispatch at 33 ms produced 144 positive advances, previously zero. The more useful check was the [Town Square interaction](campaign/M05_READINESS.md). It used the original contact and mission callbacks with assisted positioning, interaction and combat at a 16 ms step. It did not dispatch the cinematic directly.
+
+| Observation | Earlier host | Integrated host |
+| --- | ---: | ---: |
+| Gunner face advances | 0 | 321 |
+| Havoc facial start frame | 0.320 | 0.320 |
+| Town Square complete by frame | 4,950 | 4,950 |
+| Player control off at frame | 5,550 | 5,550 |
+| Objective 501 complete by frame | 5,850 | 5,850 |
+| Player control back by frame | 5,880 | 5,880 |
+| Inventory carried into M06 | Yes | Yes |
+
+All 67 Town Square records matched, including player location, health, shield and control. Gunner’s animation advanced from 0.400 to 154.480. Both runs ended with normal shutdown. To repeat, use `M05.mix CAMPAIGN_HANDOFF` with `A31_HOST_M05_CATHEDRAL=town`, `A31_HOST_REPLAY_FRAME_MS=16` and `A31_HOST_RESUME_DAMAGE=1`. Counting face frames needs the observation probe. Check facial motion and voice together on hardware.
+
+## M07 evacuation
+
+[The inn controller](../staging/scripts/Mission07.cpp) received five real reports and a sixth one when the engineer was removed. The extra report used 1 in place of an actor ID. In a failed run with only four arrivals, it started the departure conversation during level teardown.
+
+The first ARM package check rejected a removed callback before publication. The corrected removal handler closes pending retries without sending an arrival. Hotwire reports through the arrival handler only. The controller checks sender identity, health, count and the IDs already accepted. It reserves a place before calling back into the script engine. The fourth arrival requests Hotwire and the fifth starts the conversation. The five IDs use a new 20-byte saved field. A prior save retains its count. It cannot reconstruct individual IDs absent from the file.
+
+Three route variants from saved M07 checkpoints ran with health assistance at 16, 33 and 50 ms per step. All 44 real arrivals matched on actor ID and time. Nine false arrivals disappeared, including the one at teardown. Both versions won six runs and lost three. Later timing diverged.
+
+- On the early 16 ms checkpoint route the game offered secondary objective 706 in both runs. Four qualifying callbacks reached the original controller on the first run and none on the new run. Secondary credit changed from one of five to zero of five. The fourth callback still awards credit in the [controlled test](../tools/test_campaign_marker_targets.py).
+- Two later failure messages for 702 were absent on replays. The baseline already ignored those messages because 701 had succeeded. The test checks failure before 701 and protection after 701.
+- [Arrival tests](../tools/test_campaign_presentation.py) exercise missing, dead, duplicate and mismatched senders, reentrant callbacks, invalid counts, restored IDs and older count-only data. Physical evacuation, genuine losses and retry remain open.
+
+We also loaded three existing assisted checkpoints without driving the player. Each save ran for 67 simulated seconds at each of the three steps. All nine recordings show five climbs and one departure. The two earlier saves reached the 703 assignment, 701 completion and 709 completion at all steps without a terminal result. All runs from the third save latched a mission loss. The host continues to simulate after that event. Any subsequent objective updates do not reverse the loss.
+
+## M08 assets and input
+
+Both authored troop drops request a clip whose named hierarchy is absent. [WW3D](../staging/ww3d2/hrawanim.cpp) first asks for the original hierarchy. The existing transport fallback now admits the corresponding GDI clip after validating its paired names, format, frame count, rate, pivot count and animated pivot layout. The retail channel headers matched the earlier transport clip. Neither retail file changed.
+
+In both directly invoked sequences the animation now advances from 9.890 to 19.790 between ticks 20 and 30, with a changing rotor transform. Both ended with normal shutdown. The map controller has different observers. A normal campaign trigger has yet to be demonstrated.
+
+Using the [same 13-map request lists](campaign/DEV502_ASSET_CORPUS.md), both executables processed 40,943 file requests and 293,760 typed checks. Missing lookups fell from 156 to 143 and distinct missing names from 14 to 13. The only change on each map was the newly available GDI transport clip. Both scans still report missing entries. No other name was aliased to make the inventory pass.
+
+The earlier [M08 clock experiment](campaign/CINEMATIC_LOW_FPS.md) injected a timing gap while the camera was active. A separate input probe rejected all three menu actions on every one of the 1,965 camera-controlled ticks. It accepted them on all three outside checks. Keep the original timing. Check playback during ordinary viewing and an actual suspend.
+
+## Host campaign evidence
+
+These three trials used the final host executable after restoring the M07 removal callback.
+
+| Step from M03 | Wins | Handoffs | Restored health and armor | Teleports / skips | Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 16 ms | 4 | 4 | 8,430 | 1 / 0 | M07 loss at point 17 |
+| 33 ms | 9 | 8 | 32,264 | 2 / 0 | Campaign finished |
+| 50 ms | 4 | 4 | 7,568 | 0 / 0 | M07 loss at point 4 |
+
+The two teleports occurred in M09 and M10. In the 50 ms trial Sydney died before the inn evacuation. A separate earlier host iteration without the removal callback also finished at 33 ms, with 35,010 points restored, no teleports and no skips. Its 50 ms run stopped in M06 at point 14 after three handoffs, with 6,165 points restored and no teleports or skips. Its 16 ms attempt matched the final loss at point 17.
+
+The earlier M06 log records Sydney’s death while 611 was pending. The [original failure callback](../staging/scripts/Mission06.cpp) ends the mission in that case. This run also included a pickup detour. It cannot establish a physics regression. In M07, the warning at 2,535.60 seconds schedules a one-second failure check. Departure dialogue started 0.08 seconds later. The log shows failure before 701 completed, with the player alive. The corresponding 33 ms run completed evacuation. These events agree with the original scripts.
+
+The [existing runner](../tools/run_campaign_pilot.py) used `M03 --missions 9 --assist --restarts 0` with each step and a fresh directory. It confirmed all eight inventory transfers on the clear, including M08’s authored reset. The sample cannot establish an unassisted success rate. In separate fresh-process checks, each M03–M11 level passed 600 frames, a save and a further 600 frames after reload. A late assisted M11 checkpoint reached victory with the player alive at 16, 20, 25, 33, 40 and 50 ms.
+
+## Engine measurements
+
+Times are host microseconds, reported as median / p95 / p99 / worst. Each test used the same input on both paths. Percentiles use linear interpolation.
+
+| Work | Original | Candidate |
+| --- | ---: | ---: |
+| M03 bounds over two adjacent simulation frames | 164.439 / 176.642 / 187.380 / 218.127 | 141.088 / 153.067 / 181.676 / 285.305 |
+| M08 longest mixer hold per pause, all 192 | 1.220 / 1.988 / 251.577 / 354.895 | 0.610 / 0.925 / 2.138 / 13.479 |
+| M08 longest hold on each of six first pauses | 249.052 / 332.505 / 350.417 / 354.895 | 0.720 / 0.858 / 0.868 / 0.870 |
+
+**M03 character bounds.** The [hierarchy walk](../staging/ww3d2/hlod.cpp) used to scan the child list a second time for every bone, even for a uniquely held child. The walk uses the node’s bone when only the node and temporary reference own the object. Shared objects still search for the first match across all detail levels. The replay used the dev494 transition save and dev511 opening steps. Across two cycles, 346 bounds evaluations and 8,738 child visits, all 34,946 timed comparisons matched sphere and box bytes. The new path was faster in 197 of 202 paired two-frame samples. The worst sample rose by 67.178 µs. The [sanitizer test](../tools/test_hlod_bounds.py) also compared reference changes, traversal order, duplicates and membership changes across 2,048 cases. The change adds no persistent cache.
+
+**M08 stream closure.** A decoder could free its file image while holding the mixer mutex. [The audio provider](../port/audio/vita/renegade_miles_provider.cpp) detaches the decoder under the lock, finishes sample and registry cleanup, then releases the mixer lock during private destruction. The client API remains serialized. The [test](../tools/vita_audio_deferred_position_test.cpp) confirms audible unrelated playback, handle ownership and lock restoration for two ownership modes at three lock depths. It fails against the prior provider. Six M08 processes per version ran 32 audio page changes each. The worst warm-only hold rose from 2.450 to 13.479 µs. The earlier PSTV silence during exit has no established cause. No retry limit changed.
+
+**Deferred work.** A different ray-culling test preserved 81,268 decisions but increased the median for the same host batch from 145.19 to 177.15 µs. A proposed normal remap reduced lighting time in an M11 host model. It requires additional persistent storage, and the first six mesh patterns seen on the device can differ from the model. Neither change entered this package.
+
+## Validation
+
+The [dev511 workflow](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52554330465) passed ARM and ThreadSanitizer. Its ASan/UBSan build stopped at the loading-screen executable. A local reproduction found the same twelve unresolved WW3D buffer symbols. The [host target](../tools/host_a30_definitions/CMakeLists.txt) now links the original vertex format, vertex buffer and index buffer implementations. All 19 backdrop checks passed using the retail loading mesh under ASan/UBSan. The full sanitized host build and all 84 retail-free probes then passed locally. The separately sanitized Town Square run completed the M06 handoff with leak detection enabled.
+
+The focused selection ran 479 cases across 79 modules with one skip. General tests ran 1,423 cases across 188 modules with 17 skips. Twenty modules overlap. Eight deliberate faults in temporary campaign fixtures failed their assertions. The audio concurrency fixture passed optimized, ASan/UBSan and separate ThreadSanitizer runs. These tests cover host behavior.
+
+The canonical package consumed the retained dev318 host integration log. It ran 606 cases with one skip, then passing groups of 5, 32, 1 and 1. The host checks above were fresh. The build verified 914 ordered patches, 1,637 script factories, all 40,925 dispatch slots, 18 hashes and 19 identity checks. Development checkpoints were disabled. All seven files in the 6,777,017-byte VPK matched the installed Vita3K title. Vita3K stayed closed. The public downloads are unchanged.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| VPK | `e44f71dd374655a42b91acf48d782415cdd17f9b183510ce8b696808e28970a7` |
+| ARM ELF | `31c8efd72e65c1454aa503e5e7e834b3c12f4467b082b1670faf67f5c48d629a` |
+| SELF | `13c31937f5b80835432d638904d1ca74fc5b40fbd26c0ad3e137a49f79be1679` |
+| Diagnostics | `69339a4a6163c1b1e0ac77f821ba9d14ef31ae883fe50f43a4c3ee3be88fc695` |
+| Host runtime | `6964896b70472b4871a80343c58fa86eee966b2e3526679e3797296ba6bb89ac` |
+| Patch registry | `164c2dbfab6ac1274bd817791ca2b4b219592a997f193e3159bacb7e129757a6` |

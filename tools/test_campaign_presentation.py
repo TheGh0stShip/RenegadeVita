@@ -60,6 +60,13 @@ struct WW3DAssetManager {
 int main() {
     W3dAnimHeaderStruct h;
     assert(Transport_Clip_Base_Pose(h) == &tree);
+    h.HierarchyName = "V_GDI_CHINOOK";
+    assert(!Transport_Clip_Base_Pose(h));
+    h.Name = "vf_gdi_chinook";
+    assert(Transport_Clip_Base_Pose(h) == &tree);
+    h.HierarchyName = "V_NOD_CHINOOK";
+    assert(!Transport_Clip_Base_Pose(h));
+    h.HierarchyName = "V_GDI_CHINOOK";
     for (int i : {1,6,7,8,9,10}) {
         auto original = tree.names[i];
         tree.names[i] = "WRONG";
@@ -112,6 +119,70 @@ int main() {
         scene = archive.read_binary("X3I_GDI_Drop_PowerUp.txt").lower()
         self.assertIn(b'"v_gdi_trnspt"', scene)
         self.assertIn(b'"v_nod_chinook.vf_nod_chinook"', scene)
+
+        gdi = dict(chunks(archive.read_binary("vf_gdi_chinook.w3d")))[0x200]
+        self.assertEqual([b[:10] for t, b in chunks(gdi) if t == 0x202],
+                         [b[:10] for t, b in chunks(raw) if t == 0x202])
+        for n in (1, 2):
+            scene = archive.read_binary(f"X8D_CHTroopdrop{n}.txt").lower()
+            self.assertIn(b'"v_gdi_trnspt"', scene)
+            self.assertIn(b'"v_gdi_chinook.vf_gdi_chinook"', scene)
+
+    def test_gunner_facial_animation_uses_only_the_matching_head(self):
+        src = (ROOT / "staging/combat/scriptcommands.cpp").read_text("latin1")
+        start = src.index("RenderObjClass * sub = model->Get_Sub_Object_By_Name( sub_obj_name );")
+        end = src.index("if ( sub != NULL )", start)
+        exercise(r"""
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#define stricmp strcasecmp
+struct Tree {
+    const char *name = "S_A_HEAD";
+    const char *Get_Name() const { return name; }
+} tree;
+struct RenderObjClass {
+    const char *name = "c_ag_gdi_gun";
+    Tree *skeleton = &tree;
+    RenderObjClass *original = nullptr, *alternate = nullptr;
+    int refs = 0;
+    const char *Get_Name() { return name; }
+    Tree *Get_HTree() { return skeleton; }
+    void Release_Ref() { assert(refs > 0); --refs; }
+    RenderObjClass *Get_Sub_Object_By_Name(const char *n) {
+        auto *result = !strcasecmp(n, "C_GDI_GUN_HEAD") ? alternate : original;
+        if (result) ++result->refs;
+        return result;
+    }
+};
+RenderObjClass *resolve(RenderObjClass *model, const char *anim_name = "s_a_head.x5m_Gun_facial",
+                        const char *sub_obj_name = "c_gdi_pr_head") {
+""" + src[start:end] + r"""
+    return sub;
+}
+int main() {
+    RenderObjClass model, head, supplied;
+    assert(!resolve(&model));
+    model.alternate = &head;
+    assert(resolve(&model) == &head);
+    head.Release_Ref();
+    model.original = &supplied;
+    assert(resolve(&model) == &supplied);
+    supplied.Release_Ref();
+    model.original = nullptr;
+    assert(!resolve(&model, nullptr));
+    assert(!resolve(&model, "s_a_head.x5m_hav_facial"));
+    assert(!resolve(&model, "s_a_head.x5m_gun_facial", "another_head"));
+    model.name = "other";
+    assert(!resolve(&model));
+    model.name = "C_AG_GDI_GUN";
+    tree.name = "S_B_HEAD";
+    assert(!resolve(&model));
+    head.skeleton = nullptr;
+    assert(!resolve(&model));
+    assert(head.refs == 0 && supplied.refs == 0);
+}
+""")
 
     def test_selected_preview_is_ready_before_camera(self):
         source = (ROOT / "staging/commando/dlgevaviewertab.cpp").read_text("latin1")
@@ -180,6 +251,119 @@ int main() {
     e.init(5);
     e.On_Frame_Update();
     assert(e.events==std::vector<int>({10}));
+}
+""")
+
+    def test_inn_evacuation_counts_only_distinct_living_arrivals(self):
+        engineer = script("07", "M07_Dead6_Engineer")
+        removed = engineer[engineer.index("void Destroyed("):engineer.index("void Sound_Heard(")]
+        report = engineer[engineer.index("void Report_Evac("):engineer.index("void Created(")]
+        inn = script("07", "M07_Inn_Evac")
+        # Stop after the arrival handler. The following cases start the aircraft.
+        arrival = inn[:inn.index("if (type == M07_EVAC_INN)")]
+        exercise(r"""
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+enum { M07_DEAD6_EVAC=1, M07_EVAC_INN };
+struct GameObject { int id; float health=1; };
+struct Vector3 {};
+GameObject actors[]={{1500000190},{1500000191},{1500000192},{1500000193},{100658},{77}};
+GameObject inn{104496}, bone{42}, *STAR=&inn;
+std::vector<int> climbs;
+int called=0, departures=0, monitored=0;
+std::function<void(int)> on_attach;
+struct Engine {
+    GameObject *Find_Object(int id) {
+        for(auto& a: actors) if(a.id==id) return &a;
+        return nullptr;
+    }
+    int Get_ID(GameObject *p) {return p->id;}
+    float Get_Health(GameObject *p) {return p->health;}
+    Vector3 Get_Position(GameObject *) {return {};}
+    float Get_Facing(GameObject *) {return 0;}
+    GameObject *Create_Object(const char*,Vector3) {return &bone;}
+    void Set_Model(GameObject *,const char*) {}
+    void Set_Facing(GameObject *,float) {}
+    void Attach_Script(GameObject *p,const char *script,const char *id) {
+        assert(p==&bone && !strcmp(script,"M07_Inn_Evac_Climb"));
+        int i=int(climbs.size());
+        assert(i<5 && std::to_string(actors[i].id)==id);
+        climbs.push_back(actors[i].id);
+        if(on_attach) on_attach(i);
+    }
+    void Send_Custom_Event(GameObject *from,GameObject *to,int event,int arg,float delay) {
+        assert(from==&inn && to==&actors[4] && event==M07_EVAC_INN && arg==1 && delay==0);
+        ++called;
+    }
+    int Create_Conversation(const char *s,float,float,bool) {
+        assert(!strcmp(s,"M07_CON017")); return 17;
+    }
+    void Join_Conversation(GameObject *,int,bool,bool) {}
+    void Start_Conversation(int id,int action) {
+        assert(id==17 && action==300703); ++departures;
+    }
+    void Monitor_Conversation(GameObject *p,int id) {
+        assert(p==&inn && id==17); ++monitored;
+    }
+} engine, *Commands=&engine;
+using Save = std::map<int,std::string>;
+#define REGISTER_VARIABLES() void transfer(Save& data,bool load)
+#define SAVE_VARIABLE(field,id) do { \
+    if(!load) data[id].assign(reinterpret_cast<const char*>(&field),sizeof(field)); \
+    else if(data.count(id)) { assert(data[id].size()==sizeof(field)); \
+        memcpy(&field,data[id].data(),sizeof(field)); } \
+} while(0)
+struct Hotwire {
+    bool evac_reported=false;
+""" + removed + report + r"""
+};
+struct Evac """ + arrival + r"""
+    }
+};
+int main() {
+    Hotwire removed{};
+    removed.Destroyed(&actors[4]);
+    removed.Report_Evac(&actors[4]); // A late action completion cannot send an arrival.
+    assert(removed.evac_reported && !called);
+    Evac e{};
+    e.Created(&inn);
+    auto report=[&](int i){ e.Custom(&inn,M07_DEAD6_EVAC,actors[i].id,&actors[i]); };
+    e.Custom(&inn,M07_DEAD6_EVAC,1,&actors[4]);
+    e.Custom(&inn,M07_DEAD6_EVAC,actors[0].id,nullptr);
+    e.Custom(&inn,M07_DEAD6_EVAC,actors[0].id,&actors[1]);
+    actors[0].health=0; report(0); actors[0].health=1;
+    assert(!e.dead6_cnt && climbs.empty());
+    report(0); report(0); report(1); report(2);
+    assert(e.dead6_cnt==3 && called==0 && departures==0);
+    Save saved;
+    e.transfer(saved,false);
+    assert(saved.size()==5 && saved[5].size()==20);
+    e=Evac{};
+    e.transfer(saved,true);
+    report(2);
+    assert(climbs.size()==3 && e.dead6_cnt==3);
+    on_attach=[&](int i) {
+        report(i); // Reentrant delivery must see the reservation.
+        if(i==3) report(4);
+    };
+    report(3); report(4); report(5);
+    assert(called==1 && departures==1 && monitored==1);
+    assert(e.dead6_cnt==5 && climbs.size()==5);
+    // Older saves contain only the count and the three object handles.
+    saved.erase(5);
+    e=Evac{};
+    e.transfer(saved,true);
+    assert(e.dead6_cnt==3 && e.boarded[0]==0);
+    climbs.resize(3); called=departures=monitored=0; on_attach=nullptr;
+    report(3); assert(called==1 && !departures);
+    report(4); assert(departures==1 && monitored==1 && climbs.size()==5);
+    e.dead6_cnt=-1; report(0);
+    assert(climbs.size()==5);
 }
 """)
 

@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Campaign evacuation, assets and frame pacing · December 29, 2026
+
+[█████░] 5/6 evidence checks complete. [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) passed the corrected ARM build, all 40,925 dispatch slots, 19 identity checks and a seven-file Vita3K installation comparison. The final assisted 33 ms host run cleared M03–M11 with two teleports, 32,264 restored points and no skipped objectives. Both other steps ended in M07. Compare the player build on PSTV with dev511 and check the M07 evacuation from a mid-mission save. The port remains in alpha.
+
 ## Restart memory, frame pacing and M04 rain · December 29, 2026
 
 [██████] 6/6 dev511 evidence collection steps complete. [Dev511](DEV511_WEATHER_AND_RENDERING.md) recorded 34 late intervals out of 595 across five matched PSTV openings, down from 46 on dev510 and 35 on dev508. M11 improved from 26 to 9, M03 worsened from 20 to 25 and both M04 runs initialized rain behind the loading picture. M08 recorded one silent block on exit. The player build completed 3,680 frames across 10 PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged. Repeat M03 and M11 with matched movement, check M04 after one hidden step and compare M08 facial timing across a real pause.

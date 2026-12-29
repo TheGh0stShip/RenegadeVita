@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev512 · December 29, 2026
+
+[Campaign and engine measurements](DEV512_ANIMATION_AND_EVACUATION.md#engine-measurements) · The M03 two-frame bounds median fell from 164.439 to 141.088 µs. The worst sample rose from 218.127 to 285.305 µs. Over 192 M08 host pauses the median longest mixer hold fell from 1.220 to 0.610 µs. The warm-only worst rose. Retain both targeted changes for device comparison. Keep the original ray traversal and lighting path.
+
 ## Dev511 · December 29, 2026
 
 [Paired player runs](DEV511_WEATHER_AND_RENDERING.md) · Late intervals fell from 46 to 34 across five matched openings. M03 and preparation time regressed. M11 still used the depth check fallback. Keep the guarded changes under review pending repeated comparisons. The initial M04 ray batch improved at all three host steps. The M11 string buffers held at 457,907 bytes across five samples.

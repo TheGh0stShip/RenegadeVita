@@ -1,0 +1,28 @@
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -66,6 +66,7 @@
+ #include "pscene.h"
+ #include "staticanimphys.h"
+ #include "hanim.h"
++#include "htree.h"
+ #include "objectives.h"
+ #include "spawn.h"
+ #include "assets.h"
+@@ -832,6 +833,17 @@
+ 		RenderObjClass * model = pgobj->Peek_Model();
+ 		SCRIPT_PTR_CHECK( model );
+ 		RenderObjClass * sub = model->Get_Sub_Object_By_Name( sub_obj_name );
++		// X5M_MIDTRO_A requests a head absent from the current Gunner preset.
++		if (!sub && anim_name && !stricmp(anim_name, "s_a_head.x5m_Gun_facial") &&
++			!stricmp(sub_obj_name, "c_gdi_pr_head") && model->Get_Name() &&
++			!stricmp(model->Get_Name(), "C_AG_GDI_GUN")) {
++			sub = model->Get_Sub_Object_By_Name("C_GDI_GUN_HEAD");
++			const auto *tree = sub ? sub->Get_HTree() : NULL;
++			if (sub && (!tree || stricmp(tree->Get_Name(), "S_A_HEAD"))) {
++				sub->Release_Ref();
++				sub = NULL;
++			}
++		}
+ 
+ 		if ( sub != NULL ) {
+ 			HAnimClass * anim = WW3DAssetManager::Get_Instance()->Get_HAnim( anim_name );

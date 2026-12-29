@@ -1,0 +1,26 @@
+--- a/ww3d2/hrawanim.cpp
++++ b/ww3d2/hrawanim.cpp
+@@ -210,15 +210,17 @@
+ }
+ 
+ 
+-// X3I_GDI_Drop_PowerUp puts this raw clip on V_GDI_TRNSPT. The retail
+-// transport models share the same 17 pivots, but the clip names a separate
+-// tree that is absent from the data. Only borrow the node layout. Keep the
+-// original clip name, timing, hierarchy identifier and motion channels.
++// X3I_GDI_Drop_PowerUp and both X8D_CHTroopdrop scripts target V_GDI_TRNSPT.
++// The two transport models share the same 17 pivots. The named clip trees
++// are absent. Borrow only the node layout and retain each clip's own name,
++// timing, hierarchy identifier and motion channels.
+ static HTreeClass *Transport_Clip_Base_Pose(const W3dAnimHeaderStruct &header)
+ {
+ 	if (header.Version != W3D_MAKE_VERSION(4,1) || header.NumFrames != 60U ||
+-		header.FrameRate != 30U || stricmp(header.HierarchyName, "V_NOD_CHINOOK") ||
+-		stricmp(header.Name, "VF_NOD_CHINOOK")) return NULL;
++		header.FrameRate != 30U) return NULL;
++	const bool nod = !stricmp(header.HierarchyName, "V_NOD_CHINOOK") && !stricmp(header.Name, "VF_NOD_CHINOOK");
++	const bool gdi = !stricmp(header.HierarchyName, "V_GDI_CHINOOK") && !stricmp(header.Name, "VF_GDI_CHINOOK");
++	if (!nod && !gdi) return NULL;
+ 	HTreeClass *tree = WW3DAssetManager::Get_Instance()->Get_HTree("V_GDI_TRNSPT");
+ 	if (!tree || tree->Num_Pivots() != 17) return NULL;
+ 	static const struct { int index; const char *name; } animated[] = {

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "b1bf95c547818a4c991b02a9108d5e25fb907baade8612d68efa61ad18e8da25",
-  "patch_count": 910,
+  "stage_script_sha256": "3110e1412a0bbe74dbb6d3e7f793a3bd48008f559da58b9ceab615935590a073",
+  "patch_count": 914,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4553,7 +4553,27 @@
       "path": "port/patches/ww3d-decal-material-runs.patch",
       "stage_directory": "",
       "sha256": "9622749be13e26d32fa70dd95f18478b5bcc843d55033f8b77a9f52cf6c707c2"
+    },
+    {
+      "path": "port/patches/scripts-m07-evac-arrivals.patch",
+      "stage_directory": "",
+      "sha256": "c40b1fe379c300922882b45cc31e4a5bb7d4695a57f4ad2f38f5609966c814de"
+    },
+    {
+      "path": "port/patches/ww3d-gdi-transport-base.patch",
+      "stage_directory": "",
+      "sha256": "537dc8520753fe142d0ffdd46487bc443b60bfa525c3cd6ba2bab4c428829baf"
+    },
+    {
+      "path": "port/patches/combat-m05-gunner-head.patch",
+      "stage_directory": "",
+      "sha256": "3c160be3fbe059d260a5767b259ba20106fa5255c740bd5f59e7d31c43b803a3"
+    },
+    {
+      "path": "port/patches/ww3d-hlod-bounds.patch",
+      "stage_directory": "",
+      "sha256": "f531db8cf1bc04fe21565c474e282b6b37905ca60b5ee251e856d3bf9b7fea82"
     }
   ],
-  "registry_sha256": "db24fc26ab70e360aeaebce058baa912bdbd0c0078a894411141393b0c6114af"
+  "registry_sha256": "164c2dbfab6ac1274bd817791ca2b4b219592a997f193e3159bacb7e129757a6"
 }

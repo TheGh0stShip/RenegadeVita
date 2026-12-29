@@ -43,9 +43,10 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 29, 2026, [dev511](DEV511_WEATHER_AND_RENDERING.md) is the
-latest internal alpha player build. It includes the weather, decal and memory
-changes. Handheld validation and longer campaign checks remain open.
+As of December 29, 2026, [dev512](DEV512_ANIMATION_AND_EVACUATION.md) is the
+latest internal alpha player build. It updates mission animations, evacuation,
+character bounds and audio cleanup. Handheld validation and unassisted
+campaign completion remain open.
 The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
 remain dev419 and dev433. See [campaign beta readiness](campaign/BETA_READINESS.md)
 and [port status](PORT_STATUS.md) for outstanding checks.

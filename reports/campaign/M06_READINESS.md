@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev512 · December 29, 2026
+
+[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · In the earlier 50 ms assisted M03 start before restoring the M07 callback, Sydney died while 611 was pending. The mission ended with the player alive. The original loss callback explains the result. All three steps on the final host reached M07. A pickup detour on the 50 ms route prevents a timing-only comparison.
+
 ## Dev507 · December 29, 2026
 
 [Campaign evidence](../DEV507_HARDWARE.md) · PSTV M06 took 38.846 ms on its first frame, with 16.445 ms in weather queries. Dev506 spent 16.938 ms on those queries. The first frame drew 93 batches against 88 previously, so the effect of traversal alone is unclear. A separate assisted host run from M03 completed this escort and restored inventory into M07. The initial dev506 attempts at 33 and 50 ms had lost Sydney. This variability leaves ordinary play open.

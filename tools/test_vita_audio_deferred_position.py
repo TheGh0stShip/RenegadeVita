@@ -1,6 +1,5 @@
-"""AIL_set_3D_position must not wait for the mixer, and a published position
-must be applied in call order before anything can observe it (ASan/UBSan with
-deterministic interleavings; TSan is unavailable on this WSL kernel)."""
+"""Check deferred position ordering and continued mixing during stream cleanup
+with deterministic interleavings in sanitized and optimized host builds."""
 from pathlib import Path
 import os
 import subprocess
@@ -30,6 +29,7 @@ class DeferredPositionTests(unittest.TestCase):
             for name in ('locked scan', 'non-blocking', 'ordering', 'mix', 'release', 'full queue', 'concurrent'):
                 self.assertIn('deferred position %s PASS' % name, completed.stdout)
             self.assertIn('stream prefix audible ticks 2/2 PASS', completed.stdout)
+            self.assertIn('stream close audible ticks 6/6 PASS', completed.stdout)
 
     def test_sanitized(self):
         self.build_and_run(['-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer'])

@@ -190,6 +190,83 @@ void Check_Flight_Sampling()
 	AIL_release_3D_sample_handle(voice);
 }
 
+// Force a mixer turn from inside decoder destruction. No file, timing
+// assumption or decoder library is needed to exercise AIL_close_stream.
+void Check_Stream_Close()
+{
+	struct Playback final : RenegadeVitaAudio::MpegPlayback {
+		HSAMPLE other;
+		HSAMPLE pooled;
+		unsigned &closed;
+
+		Playback(HSAMPLE other, HSAMPLE pooled, unsigned &closed)
+			: other(other), pooled(pooled), closed(closed) {}
+		size_t Frame_Count() const override { return 1024U; }
+		uint32_t Sample_Rate() const override { return 48000U; }
+		uint16_t Channels() const override { return 1U; }
+		size_t PCM_Storage_Bytes() const override { return 0U; }
+		int16_t Sample(size_t, uint16_t) override { CHECK(false); return 0; }
+
+		~Playback() override
+		{
+			std::thread mixer([this] {
+				CHECK(pthread_mutex_trylock(&g_api_mutex) == EBUSY);
+				CHECK(pthread_mutex_trylock(&g_mutex) == 0);
+				// Never retain the freed address of an owned sample.
+				CHECK(g_samples.size() == (pooled ? 2U : 1U));
+				CHECK(g_samples.begin()[0] == other);
+				if (pooled) {
+					CHECK(g_samples.begin()[1] == pooled);
+					CHECK(!pooled->playing && !pooled->streaming && !pooled->paused);
+					CHECK(!pooled->load && !pooled->pcm && !pooled->mpeg);
+				}
+				const double cursor = other->cursor;
+				int16_t output[256 * 2] = {};
+				Apply_Pending_Positions_Locked();
+				Mix_Locked(output, 256U);
+				CHECK(other->cursor > cursor);
+				CHECK(std::any_of(std::begin(output), std::end(output),
+					[](int16_t v) { return v != 0; }));
+				CHECK(pthread_mutex_unlock(&g_mutex) == 0);
+			});
+			mixer.join();
+			++closed;
+		}
+	};
+
+	CHECK(g_samples.size() == 0U);
+	HSAMPLE other = AIL_allocate_sample_handle(nullptr);
+	CHECK(other && AIL_set_named_sample_file(other, nullptr, stream_image.data(), stream_image.size(), 0));
+	AIL_start_sample(other);
+	unsigned closed = 0;
+	for (unsigned depth : {0U, 1U, 2U}) {
+		for (bool owns : {false, true}) {
+			HSAMPLE sample = AIL_allocate_sample_handle(nullptr);
+			CHECK(sample);
+			sample->mpeg.reset(new Playback(other, owns ? nullptr : sample, closed));
+			sample->streaming = sample->playing = true;
+			auto *stream = new RenegadeMilesStream{sample, owns};
+			for (unsigned i = 0; i < depth; ++i) AIL_lock();
+			AIL_close_stream(stream);
+			CHECK(g_api_depth == depth && g_suspended_preparations == 0U);
+			for (unsigned i = 0; i < depth; ++i) {
+				CHECK(!Output_Tick(false));
+				AIL_unlock();
+			}
+			CHECK(Output_Tick(false));
+			if (!owns) {
+				CHECK(AIL_set_named_sample_file(sample, nullptr, stream_image.data(), stream_image.size(), 0));
+				AIL_start_sample(sample);
+				CHECK(sample->playing && sample->pcm && !sample->mpeg);
+				AIL_release_sample_handle(sample);
+			}
+		}
+	}
+	AIL_release_sample_handle(other);
+	CHECK(closed == 6U && g_samples.size() == 0U);
+	std::puts("stream close audible ticks 6/6 PASS");
+}
+
 void Check_Stream_Read()
 {
 	AIL_set_file_callbacks(Open_Test, Close_Test, Seek_Test, Read_Test);
@@ -631,6 +708,7 @@ int main()
 {
 	AIL_startup();
 	Check_Locked_Scan();
+	Check_Stream_Close();
 	AIL_lock();
 	std::thread device([] {
 		CHECK(pthread_mutex_trylock(&g_mutex) == EBUSY);

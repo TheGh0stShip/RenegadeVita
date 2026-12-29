@@ -469,6 +469,11 @@ include("${RV_ROOT}/cmake/A31OriginalSources.cmake")
 add_executable(a35_loading_backdrop_contract
   ${RENEGADE_A22_ORIGINAL_SOURCES}
   ${RV_STAGE}/wwlib/TARGA.CPP
+  # The original sorted draw path retained by the DX8 boundary locks both
+  # dynamic buffers, even in a build that only inspects the loading mesh.
+  ${RV_STAGE}/ww3d2/dx8fvf.cpp
+  ${RV_STAGE}/ww3d2/dx8vertexbuffer.cpp
+  ${RV_STAGE}/ww3d2/dx8indexbuffer.cpp
   ${RV_STAGE}/ww3d2/bitmaphandler.cpp
   ${RV_STAGE}/ww3d2/ww3dformat.cpp
   ${RV_STAGE}/ww3d2/font3d.cpp

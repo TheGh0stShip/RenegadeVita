@@ -2664,6 +2664,10 @@ void AIL_close_stream(HSTREAM stream)
 	if (stream == nullptr) return;
 	AIL_lock();
 	AIL_end_sample(stream->sample);
+	// The registry and sample state must change under the mixer lock. Once
+	// detached, the decoder can release its file image while other voices play.
+	std::unique_ptr<RenegadeVitaAudio::MpegPlayback> retired;
+	if (stream->sample) retired = std::move(stream->sample->mpeg);
 	if (stream->owns_sample) {
 		Release_Sample(stream->sample);
 	} else {
@@ -2672,6 +2676,10 @@ void AIL_close_stream(HSTREAM stream)
 		Reset_Sample(stream->sample);
 	}
 	delete stream;
+	if (retired) {
+		SourcePreparation preparation;
+		retired.reset();
+	}
 	AIL_unlock();
 }
 

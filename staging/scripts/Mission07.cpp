@@ -1312,8 +1312,9 @@ DECLARE_SCRIPT(M07_Dead6_Engineer, "")  // Hotwire
 
 	void Destroyed(GameObject * obj)
 	{
-		Commands->Send_Custom_Event(obj, Commands->Find_Object(104496), M07_DEAD6_EVAC, 1, 0.0f);
-		
+		// Close any pending retry without reporting a boarding. Removal also
+		// runs during teardown, even when Hotwire never reached the inn.
+		evac_reported = true;
 	}
 
 	void Sound_Heard(GameObject * obj, const CombatSound &sound)
@@ -6105,6 +6106,7 @@ DECLARE_SCRIPT(M07_Inn_Evac, "")//104496
 	int evac_helicopter_id;
 	int dead6_cnt;
 	int evac_rope_id;
+	int boarded[5] = {};
 
 	enum{LOWER_ROPE, CHINOOK_OUT, DESTROY_SYDNEY};
 
@@ -6114,6 +6116,7 @@ DECLARE_SCRIPT(M07_Inn_Evac, "")//104496
 		SAVE_VARIABLE(evac_helicopter_id, 2);
 		SAVE_VARIABLE(dead6_cnt, 3);
 		SAVE_VARIABLE(evac_rope_id, 4);
+		SAVE_VARIABLE(boarded, 5);
 	}
 
 	void Created( GameObject * obj ) 
@@ -6128,6 +6131,16 @@ DECLARE_SCRIPT(M07_Inn_Evac, "")//104496
 	{
 		if (type == M07_DEAD6_EVAC) //SAM sites captured, evac DEAD6 and Sydney
 		{
+			// Only a live actor reporting its own arrival may start a climb.
+			// Reserve its place before attaching the script, which can invoke
+			// another action callback synchronously.
+			if (dead6_cnt < 0 || dead6_cnt >= 5 || !sender || param <= 0 ||
+				Commands->Find_Object(param) != sender || Commands->Get_Health(sender) <= 0.0f) return;
+			for (int i = 0; i < dead6_cnt; ++i) {
+				if (boarded[i] == param) return;
+			}
+			boarded[dead6_cnt] = param;
+			const int arrivals = ++dead6_cnt;
 
 			char param1[16];
 			snprintf(param1, sizeof(param1), "%d", param);
@@ -6139,13 +6152,12 @@ DECLARE_SCRIPT(M07_Inn_Evac, "")//104496
 			Commands->Set_Facing ( troopBone, evacFacing );
 			Commands->Attach_Script(troopBone, "M07_Inn_Evac_Climb", param1);
 			
-			dead6_cnt++;
-			if(dead6_cnt == 4)
+			if(arrivals == 4)
 			{
 				Commands->Send_Custom_Event(obj, Commands->Find_Object(100658), M07_EVAC_INN, 1, 0.0f);
 
 			}
-			if(dead6_cnt == 5)
+			if(arrivals == 5)
 			{
 				// This is Resistance Radio.  Nod SSM deployment confirmed.  All available personnel to the park.\n
 				const char *conv_name = ("M07_CON017");

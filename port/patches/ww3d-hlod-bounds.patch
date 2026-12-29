@@ -1,0 +1,46 @@
+--- a/ww3d2/hlod.cpp
++++ b/ww3d2/hlod.cpp
+@@ -3727,10 +3727,28 @@
+ 
+ 	HTree->Update_Bounds_Pose();
+ 	
+-	robj = Get_Sub_Object(0);
++	// Use the same flat ordering as Get_Sub_Object. Each node holds a reference.
++	// With only this node and our temporary reference, its bone is unambiguous.
++	// Shared objects must still select the first match, even across LODs.
++	const auto acquire_bone = [&](int index) {
++		ModelArrayClass *group = &AdditionalModels;
++		for (int lod = 0; lod < LodCount; ++lod) {
++			if (index < Lod[lod].Count()) {
++				group = &Lod[lod];
++				break;
++			}
++			index -= Lod[lod].Count();
++		}
++		WWASSERT(index >= 0 && index < group->Count());
++		robj = (*group)[index].Model;
++		robj->Add_Ref();
++		return robj->Num_Refs() == 2 ? (*group)[index].BoneIndex : Get_Sub_Object_Bone_Index(robj);
++	};
++
++	const int first_bone = acquire_bone(0);
+ 	WWASSERT(robj);
+ 	
+-	const Matrix3D & bonetm = HTree->Get_Transform(Get_Sub_Object_Bone_Index(robj));
++	const Matrix3D & bonetm = HTree->Get_Transform(first_bone);
+ 	robj->Get_Obj_Space_Bounding_Sphere(sphere);
+ 	sphere.Transform(bonetm);
+ 	robj->Get_Obj_Space_Bounding_Box(obj_aabox);
+@@ -3741,10 +3759,10 @@
+ 	robj->Release_Ref();
+ 
+ 	for (i=1; i<Get_Num_Sub_Objects(); i++) {
+-		robj = Get_Sub_Object(i);
++		const int child_bone = acquire_bone(i);
+ 		WWASSERT(robj);
+ 		
+-		const Matrix3D & bonetm = HTree->Get_Transform(Get_Sub_Object_Bone_Index(robj));
++		const Matrix3D & bonetm = HTree->Get_Transform(child_bone);
+ 		
+ 		SphereClass tmpsphere;
+ 		robj->Get_Obj_Space_Bounding_Sphere(tmpsphere);

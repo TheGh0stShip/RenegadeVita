@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [M03–M11 on dev502](DEV502_CAMPAIGN_TIMING.md) reached EVA in all nine checkpoint sessions. The M06 host check verified single activation for zones 2, 3 and 8. | Check sustained M11 performance, weather startup, audio contention, normal escort play and collapse visuals. |
 | [Physical dev502](DEV502_HARDWARE.md) completed M03 movement on both consoles and confirmed M10 dialogue and objective state on PSTV. The [full scan](campaign/DEV502_ASSET_CORPUS.md) recovered three entries per map. | Investigate slow M11 mesh submission, outstanding animation names and actual campaign progression. |
 | [Dev502](DEV502_SCENE_LOADING.md) reduced missing registry lookups from 16 to 3 across 24 requests and passed both M10 and M11 checkpoint comparisons. | Check the fire animations, escort outcomes, moving frame times and on-screen presentation. |
 | [Physical dev501](DEV501_HARDWARE.md) restored M03 on both devices and displayed the M10 conversation and objective state on PSTV. | Check normal mission progression and a moving late-game scene. |

@@ -1,5 +1,9 @@
 # M04 cargo ship readiness
 
+## Dev502 on PSTV · December 29, 2026
+
+[The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 279 complete renders, 4.12 game units of travel and the matching description for objective 100. The first displayed frame spent 78.706 ms on weather rays. One mixer lock miss occurred by frame 120.
+
 ## Dev498 · December 28, 2026
 
 After M03, prisoner 3 stalled outside zone 101194 while the player waited. The priority-50 refresh could not replace the priority-100 order from the player. A stalled order can now retry at its original priority. The 16 and 33 ms runs recorded both characters inside the zone and loaded M05. A 50 ms run also won M04. Direct starts passed at all three steps. The original zone still decides when the rescue succeeds. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).

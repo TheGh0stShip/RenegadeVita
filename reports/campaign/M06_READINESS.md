@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev502 on PSTV · December 29, 2026
+
+[The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 338 complete renders, 3.22 game units of travel and the matching description for objective 601. The first displayed frame spent 18.108 ms on weather rays. In a separate host check, zones 2, 3 and 8 each created one emitter after Sydney’s relocation event. Zone 6 stayed inactive. No animation lookup was relaxed.
+
 ## Collapse and escort · December 29, 2026
 
 [Dev502](../DEV502_SCENE_LOADING.md) can load the fall-fire models and hierarchies for 02, 03 and 05, but the corresponding animation tracks remain unresolved. The stricter first-use test fails for 02. The 16 ms replay failed after Sydney reached the first authored stopping radius and before the player triggered the next movement zone.

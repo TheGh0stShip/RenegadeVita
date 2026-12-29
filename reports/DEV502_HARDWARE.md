@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha · [Engine changes](DEV502_SCENE_LOADING.md) · [Dev501 comparison](DEV501_HARDWARE.md)**
 
+The [nine-map comparison](DEV502_CAMPAIGN_TIMING.md) adds M04–M09 and compares startup, rendering, sound and EVA across M03–M11.
+
 Both devices ran the native executable from [952bdbe7](https://github.com/TheGh0stShip/RenegadeVita/commit/952bdbe713fafd6e95f84ffcce6740e671e86d18). The main findings are lower texture state traffic on both devices and slow frames in the opening M11 scene. These are sessions resumed from checkpoints, with short controller inputs and no campaign pilot, health assistance, teleport or goal skips.
 
 ## M03 beach

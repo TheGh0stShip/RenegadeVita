@@ -38,7 +38,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Dev502 · hardware](reports/DEV502_HARDWARE.md) | Both devices ran M03. PSTV resumed M10 and showed objective 1003. The opening M11 scene fell below 30 FPS. |
+| [Dev502 · nine PSTV checkpoints](reports/DEV502_CAMPAIGN_TIMING.md) | M03 through M11 loaded, opened EVA and quit cleanly. The M11 opening ran below 30 FPS. Full mission progression remains unverified. |
+| [Dev502 · hardware](reports/DEV502_HARDWARE.md) | Both devices ran M03. PSTV resumed M10 and showed objective 1003. The M11 test compared two rendering settings. |
 | [Dev502 · diagnostic](reports/DEV502_SCENE_LOADING.md) | Restored two particle effects and the M03, M09 and M10 transport animation in host asset tests. Both assisted campaign replays ended in escort failures. |
 | [Dev501 · hardware](reports/DEV501_HARDWARE.md) | Both devices loaded M03, moved and quit through EVA. PSTV resumed an M10 conversation and displayed the expected objective. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. |
 | [Dev501 · diagnostic](reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) | Fixed M06 and M11 animation requests and delayed hidden EVA previews. Long audio streams use less memory. All 26 large archive files matched the full decoder on the host. |

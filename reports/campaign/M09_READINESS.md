@@ -1,5 +1,9 @@
 # M09 readiness
 
+## Dev502 on PSTV · December 29, 2026
+
+[The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 308 complete renders, 3.91 game units of travel and the matching description for objective 900. Frame 5 took 72.269 ms with two seeks and one read. The run did not reach evacuation. A silent mixer block occurred during later frontend initialization.
+
 ## M09 evacuation and message order · December 29, 2026
 
 The evacuation timer used to report success with 900 and 903 pending.

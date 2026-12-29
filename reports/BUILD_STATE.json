@@ -1,4 +1,90 @@
 {
+  "dev502_campaign_timing_20261229": {
+    "build": "A3.5-dev502",
+    "source": "952bdbe713fafd6e95f84ffcce6740e671e86d18",
+    "report": "reports/DEV502_CAMPAIGN_TIMING.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "default_pstv_sessions": 9,
+    "closed_frames": 3199,
+    "over_33333us": 189,
+    "host_only_m06_collapse": {
+      "steps_ms": [
+        16,
+        33,
+        40
+      ],
+      "zones_armed": [
+        2,
+        3,
+        8
+      ],
+      "zone_inactive": 6,
+      "host_sha256": "631a2c0566323cc40b823b8a03d27f925933f6398d23ffa76f894333b8f2e845"
+    },
+    "additional_pstv_sessions": [
+      {
+        "map": "M04",
+        "log_sha256": "8c818c6078d74daf81ad8e2fe3794d2a516f0a12ba02d962997c762f0f06cf10",
+        "elapsed_fps": 59.74,
+        "frames": 279,
+        "distance": 4.118,
+        "eva_id": 100,
+        "audio_written_failed_silent": "2292/0/1",
+        "restored": true
+      },
+      {
+        "map": "M05",
+        "log_sha256": "c028155978ffdada614c54df343822d8f9549b386a144c51c67dd093491c7632",
+        "elapsed_fps": 57.77,
+        "frames": 322,
+        "distance": 3.988,
+        "eva_id": 503,
+        "audio_written_failed_silent": "2572/0/0",
+        "restored": true
+      },
+      {
+        "map": "M06",
+        "log_sha256": "b8fedea95191f834ffbf9204a65bb12c19978f7820345deff505acd6b0c9cb6d",
+        "elapsed_fps": 59.02,
+        "frames": 338,
+        "distance": 3.217,
+        "eva_id": 601,
+        "audio_written_failed_silent": "2487/0/0",
+        "restored": true
+      },
+      {
+        "map": "M07",
+        "log_sha256": "ecb1958c0cdd377e7cbbc40da17f57e1f5170c0c0440425dd25512ee6a0da278",
+        "elapsed_fps": 57.74,
+        "frames": 307,
+        "distance": 1.115,
+        "eva_id": 709,
+        "audio_written_failed_silent": "2506/0/0",
+        "restored": true
+      },
+      {
+        "map": "M08",
+        "log_sha256": "60e7e57616343fb3fea521e295cc0b1e152dd670742c8bd998b4a553e304a0b2",
+        "elapsed_fps": 58.46,
+        "frames": 339,
+        "distance": 1.341,
+        "eva_id": 801,
+        "audio_written_failed_silent": "2645/0/0",
+        "restored": true
+      },
+      {
+        "map": "M09",
+        "log_sha256": "57a6a5e4e53a741b35e1d47045746fb178df31b14368c967b96d485899b5be38",
+        "elapsed_fps": 57.87,
+        "frames": 308,
+        "distance": 3.907,
+        "eva_id": 900,
+        "audio_written_failed_silent": "2596/0/0",
+        "restored": true
+      }
+    ]
+  },
   "dev502_physical_20261229": {
     "build": "A3.5-dev502",
     "source": "952bdbe713fafd6e95f84ffcce6740e671e86d18",

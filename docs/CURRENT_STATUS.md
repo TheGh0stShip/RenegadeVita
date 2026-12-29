@@ -6,6 +6,8 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
+[Dev502 on PSTV](../reports/DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
+
 [Dev502](../reports/DEV502_SCENE_LOADING.md) is an internal diagnostic alpha. M03–M11 each loaded twice on host. Assisted replays lost Sydney in M06 and M11. Public downloads are unchanged.
 
 [Dev502 on hardware](../reports/DEV502_HARDWARE.md) · Both consoles ran M03 and quit through EVA. On PSTV, M10 restored the conversation and objective 1003, then completed a short movement test. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. These are checkpoint tests. Normal progression remains unverified.

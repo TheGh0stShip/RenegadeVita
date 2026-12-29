@@ -1,5 +1,9 @@
 # M05 campaign readiness
 
+## Dev502 on PSTV · December 29, 2026
+
+[The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 322 complete renders, 3.99 game units of travel and the matching description for objective 503. The gameplay session recorded zero silent mixer buffers. One appeared later as the frontend restarted.
+
 ## Dev500 · December 28, 2026
 
 The controller now ignores engine notifications before interpreting objective actions. The 33 ms run from M03 no longer stored the opening conversation event as an objective. Both assisted M03 starts loaded M06. The 16 ms route used a recovery teleport in M05 at step 35. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).

@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-29
 
+[Dev502 on PSTV](../DEV502_CAMPAIGN_TIMING.md) · All nine M03–M11 checkpoint sessions reached EVA and quit cleanly. The recorder counted 3,199 complete renders. M11 showed sustained slow frames. M04 and M11 each recorded one silent mixer buffer during the mission session. These results leave continuous play and the escort outcomes open.
+
 [Dev502](../DEV502_SCENE_LOADING.md) loaded M03 through M11 twice each on host. The 16 ms assisted replay failed in M06 and the 33 ms replay reached M11 before failing. M06 still fails the stricter animation check. Beta remains open.
 
 [Dev502 on hardware](../DEV502_HARDWARE.md) · Both consoles ran M03 and quit through EVA. On PSTV, M10 restored the conversation and objective 1003, then completed a short movement test. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. These are checkpoint tests. Normal progression remains unverified.

@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev502 on PSTV · December 29, 2026
+
+[The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 307 complete renders, 1.11 game units of travel and the matching description for objective 709. The short path establishes only initial movement and objective state. Arrival, resistance and extraction still need normal play.
+
 ## Dev500 · December 28, 2026
 
 Objectives 709 and 710 both use 100717. The radar now keeps the marker until the last pending owner lets go. In the 33 ms route from M03, 709 stayed pending 233.78 seconds after 710 finished. The controller ignores system events and retains authored hide, resume and failure behavior. The independent 16 ms start failed at step 17. Legacy saves with an already-cleared marker and the on-screen result still need checks. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).

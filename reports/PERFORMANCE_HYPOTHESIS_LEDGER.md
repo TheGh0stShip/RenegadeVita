@@ -1,5 +1,29 @@
 # Performance hypothesis ledger
 
+## Campaign frame and transform costs · December 29, 2026
+
+[Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) separates the M04 and M06 weather startup cost from M09 storage work and M11 per-frame mesh work. Preserve the current startup behavior until the timing of script and input delivery can be matched.
+
+### Repeating the last mesh transform
+
+**Defer.** A one-entry host trial compared all 48 bytes each of the source world and view matrices, the 64-byte D3D projection and the render target orientation before reusing a successful conversion. The cache stores one input and two output matrices, about 292 bytes before padding. A bitwise mismatch performs the original transposes, multiplication and clip conversion. No changes were made to the running game.
+
+The [mesh callback](../port/renderer/vita/ww3d_vita_renderer.h) recorded 94,370 submissions during the first 120 neutral host frames of nine separate early checkpoints at 16 ms. Of these, 50,843 repeated all three inputs. None used an offscreen target. Replaying each list with and without reuse produced byte-identical results. Each row shows nanoseconds per conversion at the median / p95 / p99 / worst over 101 alternating host samples. These are CPU microbenchmarks, with no graphics driver or presentation costs.
+
+| Scene | Submissions | Exact repeats | Original | With last result |
+| --- | ---: | ---: | --- | --- |
+| M03 | 16,732 | 7,657 | 31.883 / 35.551 / 37.819 / 38.488 | 28.901 / 31.151 / 31.669 / 32.084 |
+| M04 | 4,195 | 3,720 | 32.326 / 37.997 / 41.673 / 43.265 | 14.293 / 15.113 / 16.708 / 17.821 |
+| M05 | 10,511 | 4,934 | 31.677 / 34.940 / 38.869 / 39.336 | 29.436 / 30.987 / 33.380 / 33.455 |
+| M06 | 6,608 | 4,486 | 31.590 / 34.388 / 36.962 / 40.977 | 21.339 / 23.598 / 26.348 / 26.413 |
+| M07 | 11,867 | 8,515 | 31.692 / 32.908 / 33.514 / 35.913 | 19.785 / 21.105 / 21.543 / 22.132 |
+| M08 | 1,200 | 1,199 | 30.966 / 32.550 / 42.958 / 44.024 | 9.833 / 9.892 / 14.983 / 18.067 |
+| M09 | 6,004 | 3,212 | 32.943 / 34.675 / 36.873 / 39.635 | 27.000 / 29.018 / 30.286 / 32.160 |
+| M10 | 9,505 | 3,718 | 32.014 / 34.257 / 36.697 / 38.022 | 31.317 / 34.443 / 35.161 / 35.312 |
+| M11 | 27,748 | 13,402 | 31.932 / 34.347 / 35.840 / 36.214 | 27.549 / 29.177 / 29.381 / 30.300 |
+
+The M11 median difference amounts to about 1 µs per host frame. A synthetic sequence of unique inputs cost 42.116 ns versus 33.331 ns without the cache. That comparison also exercised signed zero, orientation changes and rejected zero projections. No native speed or quality improvement is established. The callback includes meshes that may take a different path on Vita. Do not enable a cache on this evidence.
+
 ## Dev502 on hardware · December 29, 2026
 
 [Frame and subsystem timings](DEV502_HARDWARE.md) show a drop from 198,880 to 7,094 sampler writes in the first 600 stationary M10 frames. Elapsed FPS barely moved, from 59.41 to 59.45. Preserve the sampler change for the work avoided. In a slow M11 interval mesh submission averaged 14.588 ms within 41.717 ms per frame. The optional GXM cache halved state calls but had no clear frame-time benefit. Leave it disabled.

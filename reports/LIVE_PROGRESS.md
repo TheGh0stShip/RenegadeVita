@@ -2,7 +2,7 @@
 
 ## Scene loading and rendering · December 29, 2026
 
-[█████░] 5/6 local checks complete. [Dev502 on hardware](DEV502_HARDWARE.md) covered both devices in M03 and PSTV in M10 and M11. The [full registry comparison](campaign/DEV502_ASSET_CORPUS.md) recovered 39 lookups. M06 animation and normal progression remain open. Prioritize repeated M11 mesh timings and visual parity.
+[█████░] 5/6 local gates complete. [M03–M11 on PSTV](DEV502_CAMPAIGN_TIMING.md) now have nine clean checkpoint sessions. All paired restores matched. The M06 host check confirmed the original zone and emitter behavior at three simulation steps. Normal progression, visual parity and M11 performance remain open.
 
 ## Campaign, EVA, renderer and WWAudio · December 29, 2026
 

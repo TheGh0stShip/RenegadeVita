@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev502 on PSTV](DEV502_CAMPAIGN_TIMING.md) adds M04–M09. Next, address weather ray setup on first display, identify the M09 mid-frame read and compare sustained M11 mesh cost while preserving script timing. Confirm actual escort progression separately.
+
 [Dev502](DEV502_SCENE_LOADING.md) restores three asset lookups in the original loader. Check the transport and particle effects in play, investigate the unresolved M06 animation requests and measure moving scenes on both consoles.
 
 Use the [M11 hardware measurements](DEV502_HARDWARE.md) to compare CPU mesh submission and the surrounding scene under movement. Keep unassisted M06 and M11 escort outcomes, scene fidelity and sustained audio and memory under load as separate gates.

@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [PSTV campaign timing](reports/DEV502_CAMPAIGN_TIMING.md) now covers M03 through M11 on one native executable. The host M06 collapse check exercises the original zone callbacks and confirms which emitters start.
+
 - [Dev502 hardware evidence](reports/DEV502_HARDWARE.md) covers movement on both consoles, the M10 conversation and a slow M11 opening. The [complete asset comparison](reports/campaign/DEV502_ASSET_CORPUS.md) found 39 fewer missing lookups and no new misses across 13 levels.
 
 - [Dev502](reports/DEV502_SCENE_LOADING.md) restores two particle definitions, loads the original transport clip, and avoids repeated texture and audio queue work. Campaign progression remains under test.

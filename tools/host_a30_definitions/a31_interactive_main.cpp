@@ -386,6 +386,7 @@ static bool Check_C4_View_Cache()
 #include "m05_cathedral_probe.h"
 #include "m05_reinforcement_probe.h"
 #include "m06_chateau_probe.h"
+#include "m06_collapse_probe.h"
 #include "m07_evac_probe.h"
 #include "m08_raveshaw_probe.h"
 #include "m09_mobius_probe.h"
@@ -1901,6 +1902,7 @@ static int Run_Session(int argc, char **argv)
 	if (rescue && !rescue_chain && strcmp(getenv("A31_HOST_M04_RESCUE"), "1")) return 2;
 	const bool rescue_handoff = rescue_chain && campaign_handoff;
 	const char *chateau = getenv("A31_HOST_M06_CHATEAU");
+	const bool m06_collapse = chateau && !strcmp(chateau, "collapse");
 	const bool lab_save = chateau && !strcmp(chateau, "lab");
 	const bool m06_escort = chateau && !strcmp(chateau, "escort");
 	const bool m06_appearance = chateau && !strcmp(chateau, "appearance");
@@ -1908,7 +1910,8 @@ static int Run_Session(int argc, char **argv)
 	static unsigned m06_save_frame;
 	if (cycle == 1) m06_save_frame = lab_save ? 4500U : 8800U;
 	if (chateau && (stricmp(requested_level_mix, "M06.mix") || campaign_auto ||
-		(m06_reload ? !campaign_resume : (!m06_escort && strcmp(chateau, "1")) || !campaign_handoff))) return 2;
+		((m06_reload || m06_collapse) ? !campaign_resume : (!m06_escort && strcmp(chateau, "1")) || !campaign_handoff))) return 2;
+	if (m06_collapse && (fresh_process || getenv("A31_HOST_ASSET_CORPUS") || getenv("A31_HOST_EXPLOSION_REPEAT"))) return 2;
 	const char *evac = getenv("A31_HOST_M07_EVAC");
 	const char *resistance = getenv("A31_HOST_M07_RESCUE");
 	if (resistance && (evac || campaign_auto || !campaign_resume || stricmp(requested_level_mix, "M07.mix") ||
@@ -2966,6 +2969,25 @@ static int Run_Session(int argc, char **argv)
 					Print("campaign_handoff_m08_authored_inventory_reset", weapons_match);
 				Print("campaign_handoff_inventory_restored", inventory_restored);
 				if (!inventory_restored) { passed = false; break; }
+			}
+			if (m06_collapse) {
+				auto *camera = CombatManager::Get_Camera();
+				if (!camera) { passed = false; break; }
+				const Matrix3D original = camera->Get_Transform();
+				unsigned elapsed = 0;
+				passed = passed && M06CollapseProbe::Run(HostReplayFrameMilliseconds, [&](const Matrix3D *view) {
+#if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
+					HostAudioClockMilliseconds += HostReplayFrameMilliseconds;
+#endif
+					elapsed += HostReplayFrameMilliseconds;
+					WW3D::Sync(elapsed);
+					A31_Interactive_Run_Simulation_Frame();
+					if (view) camera->Set_Transform(*view);
+					const auto drawn = A31_Interactive_Run_Render_Frame();
+					return drawn.scene_available && drawn.combat_render_called && drawn.end_render_completed;
+				});
+				camera->Set_Transform(original);
+				break;
 			}
 			if (const char *corpus = getenv("A31_HOST_ASSET_CORPUS")) {
 				passed = AssetCorpusProbe::Run(corpus);
@@ -4933,7 +4955,7 @@ static int Run_Session(int argc, char **argv)
 		return passed ? 0 : 1;
 	}
 	// These stop before the first cycle writes its save, so there is no second.
-	if (getenv("A31_HOST_ASSET_CORPUS") || getenv("A31_HOST_EXPLOSION_REPEAT")) {
+	if (m06_collapse || getenv("A31_HOST_ASSET_CORPUS") || getenv("A31_HOST_EXPLOSION_REPEAT")) {
 		printf("A3.1 original %s resource probe: %s\n", level_mix, passed ? "PASS" : "FAIL");
 		return passed ? 0 : 1;
 	}

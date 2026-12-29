@@ -2,9 +2,11 @@
 
 ## December 28, 2026
 
+[Dev494](DEV494_DAM_WALK.md) is the current internal player build. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
+
 [Dev493](DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS.
 
-[Dev491](DEV491_ANALOG_CONTROLS.md) is the current internal player build. On PSTV, gentle left and right input now moves the player in M02. Equal forward and right input produced a 45.25° diagonal, up from 12.36°. After 16 light camera nudges, the next walk changed direction by 1.27°. Handheld and vehicle checks remain open.
+[Dev491](DEV491_ANALOG_CONTROLS.md) corrected analog movement. On PSTV, gentle left and right input now moves the player in M02. Equal forward and right input produced a 45.25° diagonal, up from 12.36°. After 16 light camera nudges, the next walk changed direction by 1.27°. Handheld and vehicle checks remain open.
 
 [Dev490](DEV490_SOUND_LOADING.md) prepares sounds in order of first use after startup sounds. The PSTV reached M03 from an M02 checkpoint and saved on the beach. Through M03 frame 600, the loader recorded 18 late requests, down from 26. The short walk averaged 30.9 fps versus 32.8 on dev489. Timing varied between runs. Public downloads are unchanged.
 

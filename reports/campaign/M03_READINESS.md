@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev494 · From the M02 checkpoint
+
+[Dev494](../DEV494_DAM_WALK.md) entered M03 from the M02 score screen three times on PSTV. The game autosaved on the beach each time. The briefing dropped one picture on the third run and none on the first two. After movement input ended, the player died at frames 1,138 and 959. The host stopped both runs at the death screen. In the third run the player walked 25.19 units at 31.78 FPS, opened EVA straight away and exited cleanly. Play beyond the beach and check the full fifth line in stereo.
+
 ## Dev490 · Campaign audio on PSTV
 
 [Dev490](../DEV490_SOUND_LOADING.md) entered with 99 sound files ready, saved on the beach and walked 25.25 units. EVA showed the first objective. A separate dev488 stereo capture contained five matching speech onsets. The final line was still playing near pause. Verify its end and continue past the beach.

@@ -1,12 +1,16 @@
 # M02 readiness
 
+## Dev494 · Movement and campaign transition
+
+[Dev494](../DEV494_DAM_WALK.md) is the current internal player build. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
+
 ## Dev493 · Snow at the dam
 
-[Dev493](../DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+[Dev493](../DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS. Repeat the fixed view and walk on handheld.
 
 ## Dev491 · Analog controls on PSTV
 
-[Dev491](../DEV491_ANALOG_CONTROLS.md) moved 5.11 units right and 5.01 units left on the dam. Dev490 stayed still during both holds. This checkpoint test ended through EVA and Quit. The full route into M03 needs another run with the revised controls.
+[Dev491](../DEV491_ANALOG_CONTROLS.md) moved 5.11 units right and 5.01 units left on the dam. Dev490 stayed still during both holds. This checkpoint test ended through EVA and Quit. The earlier dam route and the later checkpoint are still separate tests.
 
 ## Dev490 · Campaign audio on PSTV
 

@@ -3,9 +3,11 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
-Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld. See the [dev493 comparison](DEV493_WEATHER_PARTICLES.md).
-Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld. See the [dev491 comparison](DEV491_ANALOG_CONTROLS.md).
-Check the end of the fifth spoken line and repeat the walk with the same start cue. See the [dev490 measurements](DEV490_SOUND_LOADING.md).
+
+[Dev494](DEV494_DAM_WALK.md) averaged 26.57 FPS on the PSTV dam walk, up from 25.52 on dev491. All three runs from the later checkpoint reached M03. Two ended at the death screen and one exited through the menu. The public builds are unchanged. Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld.
+Repeat the fixed view and walk on handheld. See the [dev493 comparison](DEV493_WEATHER_PARTICLES.md).
+Check stick drift and driving on both devices. See the [dev491 comparison](DEV491_ANALOG_CONTROLS.md).
+Verify the end of the fifth spoken line in a longer stereo recording. See the [dev490 measurements](DEV490_SOUND_LOADING.md).
 Repeat the [player build transition](DEV489_PLAYER_BUILD.md) on handheld. Check [movie framing](DEV488_MOVIE_FRAMING.md) in the gallery and with matching subtitle data.
 Check the [wider camera](DEV487_COMBAT_CAMERA.md) at close walls, during zoom and in moving scenes on both devices.
 Compare the [M02 wall view](DEV484_OBJECTIVE_HUD.md) with retail.

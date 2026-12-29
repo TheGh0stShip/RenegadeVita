@@ -1,4 +1,754 @@
 {
+  "dev494_dam_walk_20261228": {
+    "source_parent": "4fd5dda101a8ab2f26d5591312b8e39b3f46a79b",
+    "report": "reports/DEV494_DAM_WALK.md",
+    "status": "Internal player build. Alpha. Public dev419 and prerelease dev433 unchanged.",
+    "arm": {
+      "self": "0e97744cf66259f1b778f0124a8c290419622d557d9d9faa7c17cef7fdce95a3",
+      "elf": "2efc6b1a81d372dbd7af5f6f410108d177bd9d53b0feac28c1f90eddb9061411",
+      "vpk": "28b67a78099b3b8010475babdc9e57d41400045ddcdb88b642a7ec4590f4bd0a",
+      "profile": "player",
+      "checkpoint": false,
+      "stage_patches": 854,
+      "host_tests": 596,
+      "skips": 1,
+      "additional_groups": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "integrated_host_log_reused": "dev318",
+      "manifest": 18,
+      "identity": 19,
+      "vpk_members": 7,
+      "vita3k_installed_and_matched": true,
+      "vita3k_launched": false
+    },
+    "pstv": {
+      "title": "RNEGA3101",
+      "map": "M02.mix",
+      "video": false,
+      "pilot": false,
+      "kernel_mask": "07",
+      "order": [
+        493,
+        492,
+        491,
+        494
+      ],
+      "route_source": "dev483-no-video",
+      "input_plans": [
+        "7676644fde21caae7a677dd20d750092a4de2a24d7a7eb53fec1f456815b973a",
+        "e0046e4ca90bdc5149016d271a88b2630ea1ef3d99fd6f2035f6e47bc1ce185b",
+        "ceb7776d197b33e41755ec341980fff2b661410e7ec041712151a2d253ca50aa"
+      ],
+      "walks": [
+        {
+          "build": "dev492",
+          "executable": "7d787ba6bc0538afb5803cb117d917da0d561688e57d92c2b3e591f104ef827d",
+          "diagnostics": true,
+          "session": "4dc88d3ad6317b683ec83b6d900ad7d3679acde73701fc91e7a4d6abefd677c8",
+          "flight": "6a21e0894949d355da24224e55d6d3c92cd6f1feeca12f8577d2b92ec81a9a11",
+          "receipt": "e580aeb07b7eb5428fd403b38c87ab21e7c7efbae8e0f1835994017890997904",
+          "restored": true,
+          "frame_bounds": [
+            151,
+            674
+          ],
+          "intervals": 523,
+          "seconds": 21.824925,
+          "fps": 23.9634,
+          "interval_ms": {
+            "mean": 41.7303,
+            "median": 42.558,
+            "p95": 50.136,
+            "p99": 52.634,
+            "worst": 61.869
+          },
+          "work_ms": {
+            "mean": 41.3856,
+            "median": 42.213,
+            "p95": 49.569,
+            "p99": 52.297,
+            "worst": 61.385
+          },
+          "late_intervals": 473,
+          "over_50_ms": 27,
+          "closed": 523,
+          "errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "leg_fps": [
+            23.8913,
+            25.9762,
+            21.7553
+          ],
+          "moving_only_fps": 24.1021,
+          "pause_s": 2.2416,
+          "leg_first_four_seconds_fps": 24.4195,
+          "travel": 68.4632,
+          "heap_sample_peak": 133089912,
+          "minimum_vitagl_free": 147594096,
+          "pool_peaks": {
+            "n": 4,
+            "immediate": 156876,
+            "circular": 4405344
+          },
+          "display": {
+            "n": 360,
+            "refresh": 879,
+            "elapsed_ms": 14660.04,
+            "hz": 59.959,
+            "rate": 24.557,
+            "peak_swap": 385
+          },
+          "frame_capture": 839,
+          "frame_counts": {
+            "whole_seconds": [
+              23,
+              23,
+              25,
+              24,
+              25,
+              25,
+              23,
+              21,
+              23,
+              24,
+              31,
+              30,
+              28,
+              24,
+              23,
+              23,
+              23,
+              22,
+              22,
+              21,
+              22
+            ],
+            "rolling_1s_range": [
+              20,
+              31
+            ],
+            "rolling_1s_windows": 502,
+            "first_minimum_at_frame": 610
+          }
+        },
+        {
+          "build": "dev493",
+          "executable": "388549ba89d6bb9ca70634beb00b16c80f56af784df0d46288dc155223aae092",
+          "diagnostics": true,
+          "session": "5742d77062469c84465ace4c8c507b734d3109cfb63cab58dab0b827f54f3cd8",
+          "flight": "d3eb9bdbdee2b20045ca33d4a24b0b48b0f7c4d4db5a57fdc4af541574ec19aa",
+          "receipt": "db8164d7f414e7ae859053f8ef8a385bcf9344ad244dfb08931f5ba68d9ff65a",
+          "restored": true,
+          "frame_bounds": [
+            89,
+            619
+          ],
+          "intervals": 530,
+          "seconds": 20.814053,
+          "fps": 25.4636,
+          "interval_ms": {
+            "mean": 39.2718,
+            "median": 41.3,
+            "p95": 44.915,
+            "p99": 51.98,
+            "worst": 59.168
+          },
+          "work_ms": {
+            "mean": 38.9075,
+            "median": 40.918,
+            "p95": 44.576,
+            "p99": 51.483,
+            "worst": 58.516
+          },
+          "late_intervals": 435,
+          "over_50_ms": 13,
+          "closed": 530,
+          "errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "leg_fps": [
+            24.0124,
+            28.4296,
+            24.0057
+          ],
+          "moving_only_fps": 25.6188,
+          "pause_s": 1.2971,
+          "leg_first_four_seconds_fps": 26.5073,
+          "travel": 68.1297,
+          "heap_sample_peak": 132428832,
+          "minimum_vitagl_free": 147594096,
+          "pool_peaks": {
+            "n": 3,
+            "immediate": 159072,
+            "circular": 4444466
+          },
+          "display": {
+            "n": 480,
+            "refresh": 1121,
+            "elapsed_ms": 18700.762,
+            "hz": 59.944,
+            "rate": 25.667,
+            "peak_swap": 378
+          },
+          "frame_capture": 787,
+          "frame_counts": {
+            "whole_seconds": [
+              23,
+              23,
+              25,
+              24,
+              25,
+              25,
+              23,
+              23,
+              25,
+              31,
+              34,
+              36,
+              29,
+              23,
+              22,
+              23,
+              23,
+              24,
+              25,
+              24
+            ],
+            "rolling_1s_range": [
+              22,
+              36
+            ],
+            "rolling_1s_windows": 507,
+            "first_minimum_at_frame": 104
+          }
+        },
+        {
+          "build": "dev491",
+          "executable": "936781c9acde5a39bb893f8baf7e825b62d9428db7b5ebbedc941288995e8989",
+          "diagnostics": false,
+          "session": "2607229d249c6d0058b6536e76c40274f94c0ee63b027bfb075ba87422f88a9f",
+          "flight": "eb1015569a805a0a00f2d768032c37478ce1616b09da3fad8824a3327cec3ae9",
+          "receipt": "548118dffcf38a8074fdf64bbed5aa832650adf4c7643660a22664f1c63b6da7",
+          "restored": true,
+          "frame_bounds": [
+            199,
+            743
+          ],
+          "intervals": 544,
+          "seconds": 21.320025,
+          "fps": 25.5159,
+          "interval_ms": {
+            "mean": 39.1912,
+            "median": 40.33,
+            "p95": 45.782,
+            "p99": 50.796,
+            "worst": 60.984
+          },
+          "work_ms": {
+            "mean": 38.9812,
+            "median": 40.027,
+            "p95": 45.72,
+            "p99": 50.287,
+            "worst": 60.95
+          },
+          "late_intervals": 453,
+          "over_50_ms": 8,
+          "closed": 544,
+          "errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "leg_fps": [
+            25.3395,
+            28.1908,
+            22.7823
+          ],
+          "moving_only_fps": 25.7242,
+          "pause_s": 1.7665,
+          "leg_first_four_seconds_fps": 26.186,
+          "travel": 68.3214,
+          "heap_sample_peak": 131235176,
+          "minimum_vitagl_free": 147594096,
+          "pool_peaks": {
+            "n": 3,
+            "immediate": 157236,
+            "circular": 4402444
+          },
+          "display": {
+            "n": 480,
+            "refresh": 1119,
+            "elapsed_ms": 18669.225,
+            "hz": 59.938,
+            "rate": 25.711,
+            "peak_swap": 373
+          },
+          "frame_capture": null,
+          "frame_counts": {
+            "whole_seconds": [
+              24,
+              25,
+              25,
+              26,
+              27,
+              26,
+              25,
+              22,
+              24,
+              28,
+              34,
+              34,
+              30,
+              25,
+              24,
+              23,
+              23,
+              22,
+              23,
+              23,
+              23
+            ],
+            "rolling_1s_range": [
+              22,
+              34
+            ],
+            "rolling_1s_windows": 522,
+            "first_minimum_at_frame": 370
+          }
+        },
+        {
+          "build": "dev494",
+          "executable": "0e97744cf66259f1b778f0124a8c290419622d557d9d9faa7c17cef7fdce95a3",
+          "diagnostics": false,
+          "session": "8a4c4cc1362fa2a226041989370d6fb3e2c2cde7bdfd6d5e6a0f8954355cd004",
+          "flight": "e5115540e3a0ae903ce86ff3dd055235df4afad96fbbad92c3a34e364ace361d",
+          "receipt": "7050ffe474bd69b305e5d25d97c1a99a89968ef028f349f09464bb37018268fc",
+          "restored": true,
+          "frame_bounds": [
+            193,
+            760
+          ],
+          "intervals": 567,
+          "seconds": 21.343599,
+          "fps": 26.5653,
+          "interval_ms": {
+            "mean": 37.643,
+            "median": 38.118,
+            "p95": 43.787,
+            "p99": 49.033,
+            "worst": 60.121
+          },
+          "work_ms": {
+            "mean": 37.4271,
+            "median": 37.872,
+            "p95": 43.635,
+            "p99": 48.423,
+            "worst": 59.713
+          },
+          "late_intervals": 475,
+          "over_50_ms": 4,
+          "closed": 567,
+          "errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "leg_fps": [
+            26.375,
+            28.9223,
+            24.0639
+          ],
+          "moving_only_fps": 26.707,
+          "pause_s": 1.7233,
+          "leg_first_four_seconds_fps": 27.1598,
+          "travel": 68.2759,
+          "heap_sample_peak": 130951752,
+          "minimum_vitagl_free": 147594096,
+          "pool_peaks": {
+            "n": 4,
+            "immediate": 156444,
+            "circular": 4419970
+          },
+          "display": {
+            "n": 480,
+            "refresh": 1068,
+            "elapsed_ms": 17813.541,
+            "hz": 59.954,
+            "rate": 26.946,
+            "peak_swap": 357
+          },
+          "frame_capture": null,
+          "frame_counts": {
+            "whole_seconds": [
+              25,
+              26,
+              27,
+              27,
+              27,
+              28,
+              25,
+              24,
+              25,
+              28,
+              32,
+              35,
+              34,
+              26,
+              24,
+              25,
+              25,
+              25,
+              24,
+              23,
+              23
+            ],
+            "rolling_1s_range": [
+              22,
+              36
+            ],
+            "rolling_1s_windows": 544,
+            "first_minimum_at_frame": 702
+          }
+        }
+      ],
+      "alignment": {
+        "step_ms": 50,
+        "max_median": 0.5,
+        "max_p95": 1,
+        "max_end": 1,
+        "diagnostic": [
+          {
+            "samples": 148,
+            "median": 0.1096,
+            "p95": 0.144,
+            "max": 0.1783,
+            "end": 0.075,
+            "z_max": 0.0058,
+            "matched": true
+          },
+          {
+            "samples": 143,
+            "median": 0.0804,
+            "p95": 0.2183,
+            "max": 0.2401,
+            "end": 0.288,
+            "z_max": 0,
+            "matched": true
+          },
+          {
+            "samples": 101,
+            "median": 0.3812,
+            "p95": 0.6107,
+            "max": 0.6495,
+            "end": 0.3874,
+            "z_max": 0,
+            "matched": true
+          }
+        ],
+        "player": [
+          {
+            "samples": 147,
+            "median": 0.1259,
+            "p95": 0.1693,
+            "max": 0.1969,
+            "end": 0.0305,
+            "z_max": 0.0072,
+            "matched": true
+          },
+          {
+            "samples": 144,
+            "median": 0.0793,
+            "p95": 0.1457,
+            "max": 0.1614,
+            "end": 0.1208,
+            "z_max": 0,
+            "matched": true
+          },
+          {
+            "samples": 101,
+            "median": 0.0554,
+            "p95": 0.1222,
+            "max": 0.1278,
+            "end": 0.0201,
+            "z_max": 0,
+            "matched": true
+          }
+        ]
+      },
+      "transition": {
+        "m02_read_ahead_each": {
+          "ready": 438,
+          "failed": 18
+        },
+        "first_attempt": {
+          "executable": "0e97744cf66259f1b778f0124a8c290419622d557d9d9faa7c17cef7fdce95a3",
+          "session": "0070f3168833418f3f6a49fd4313267861bd657977e1d415648a891360fca2e3",
+          "m02_flight": "aa1e6cba60cf98db01aa2544c1885e7c3a8f101ea16a34c4926735698b6a9ad8",
+          "intervals": {
+            "1-373": [
+              8.49,
+              43.816,
+              21.922,
+              27.788,
+              30.557,
+              81.31
+            ],
+            "373-2153": [
+              39.017,
+              45.621,
+              20.928,
+              27.451,
+              29.839,
+              84.727
+            ],
+            "2153-2712": [
+              14.647,
+              38.165,
+              25.655,
+              30.924,
+              33.153,
+              52.747
+            ],
+            "1-2712": [
+              62.154,
+              43.617,
+              22.027,
+              28.561,
+              31.826,
+              84.727
+            ]
+          },
+          "m02_errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "m02_closed": 2712,
+          "rank": 2,
+          "m03_autosaved": true,
+          "objectives": [
+            802,
+            1099
+          ],
+          "speech_first_last": [
+            [
+              804,
+              1
+            ],
+            [
+              1098,
+              0
+            ]
+          ],
+          "death": 1138,
+          "death_menu": 1284,
+          "host_stopped": true,
+          "clean_exit": false,
+          "restored": true,
+          "events": "de28640a14b1d38c1db7d887e7fbf59fe5d7e302807881fda4656cb34da47c24",
+          "receipt": "2e2bd515a470b03ee10ba9ac4ec3adb24b2e07d1260307dba7ac79f51f1e0e22"
+        },
+        "second_attempt": {
+          "executable": "0e97744cf66259f1b778f0124a8c290419622d557d9d9faa7c17cef7fdce95a3",
+          "session": "8803f7a8387974bdf277bdac75bf2b86ae835a82eab1fddc550f41f67befcb91",
+          "m02_flight": "c8a65bca0fe7f1b8b59b4cf1e0eb6a4ebd2aba540f11565480a9f9465f66897e",
+          "intervals": {
+            "1-428": [
+              9.661,
+              44.198,
+              21.82,
+              27.38,
+              29.266,
+              78.864
+            ],
+            "428-2205": [
+              39.005,
+              45.558,
+              20.942,
+              27.437,
+              29.693,
+              91.043
+            ],
+            "2205-2754": [
+              14.558,
+              37.712,
+              25.881,
+              32.448,
+              34.824,
+              52.643
+            ],
+            "1-2754": [
+              63.224,
+              43.544,
+              21.932,
+              28.801,
+              32.917,
+              91.043
+            ]
+          },
+          "m02_errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "m02_closed": 2754,
+          "rank": 2,
+          "m03_autosaved": true,
+          "objectives": [
+            782,
+            960
+          ],
+          "speech_first_last": [
+            [
+              784,
+              1
+            ],
+            [
+              929,
+              1
+            ]
+          ],
+          "death": 959,
+          "death_menu": 1132,
+          "host_stopped": true,
+          "clean_exit": false,
+          "restored": true,
+          "events": "6654e190f9033d15d9db9b6e64cbe9a11e1a0ad4221ecaef6dd859532a9a0601",
+          "receipt": "959c058bee83da219fcc467bed7ee910a104bbfe38fa3d360507836aa7002248"
+        },
+        "early_exit": {
+          "version": "A3.5-dev494",
+          "executable": "0e97744cf66259f1b778f0124a8c290419622d557d9d9faa7c17cef7fdce95a3",
+          "session": "062ab3d54473a4dc892aa1b892042b650ee6f32100439f680438313425b82ed4",
+          "flight": "d8620b913e2a0a93546b7c9075dd7cf657e8576ba88fd243d2c917e2aa8069c8",
+          "controls": [
+            513,
+            2286,
+            2328,
+            2838
+          ],
+          "rank": 2,
+          "movies": [
+            [
+              15350,
+              230,
+              230,
+              0,
+              0
+            ],
+            [
+              31637,
+              475,
+              475,
+              0,
+              0
+            ],
+            [
+              108729,
+              1631,
+              1630,
+              1,
+              0
+            ]
+          ],
+          "objectives": {
+            "1": null,
+            "2": null
+          },
+          "eva": [
+            0,
+            -1
+          ],
+          "ready": [
+            1221,
+            96,
+            0,
+            5000880,
+            5002584
+          ],
+          "usage": null,
+          "speech_first_last_next": null,
+          "speech_playing": 0,
+          "frames": 578,
+          "errors": {
+            "texture_missing": 0,
+            "backend_errors": 0,
+            "stream_open_failures": 0,
+            "output_write_failures": 0,
+            "render_incomplete": 0
+          },
+          "walk": {
+            "first": 417,
+            "last": 551,
+            "seconds": 4.2162,
+            "fps": 31.782,
+            "median": 30.1785,
+            "p95": 40.218,
+            "p99": 41.888,
+            "worst": 52.183,
+            "late": 40
+          },
+          "full": {
+            "first": 1,
+            "last": 578,
+            "seconds": 15.907,
+            "fps": 36.273,
+            "median": 27.237,
+            "p95": 36.719,
+            "p99": 43.627,
+            "worst": 52.183,
+            "late": 67
+          },
+          "distance": 25.1905,
+          "end": [
+            -93.064,
+            -96.688,
+            -0.296
+          ],
+          "net": 22.0671,
+          "save_bytes": 765634,
+          "save_level": true,
+          "released": 21,
+          "restored": true,
+          "events": "075c7b53ab9b3ca9aca9dee4c6c2d9b7436d1e892d3c5c48aee2189d8ff5e1f5",
+          "inputs": {
+            "enter": "213c79136f1b8f6c83262b72bd5eff9458f63018d78c5752a7088b2823822354",
+            "roof-to-zone": "294b3a17c4a6bb24879e6f4eee0b3865dfd4af3f0b168d1e2367b29bb88d656b",
+            "beach": "1e5d68ab0430a22cb5e30f8ad4be10975e77e12ff8f4b689ef622f22c299e98d"
+          },
+          "receipt": "396e2a7c78808a5df5cbb415bbb682693b29fb7b6bd818f30409f3523e7f6be5"
+        }
+      }
+    },
+    "pending": [
+      "Repeat the last leg and measure the remaining rendering cost",
+      "Continuous M02 including lift and front door",
+      "M03 beyond the beach",
+      "Longer stereo capture for the fifth spoken line",
+      "Handheld validation"
+    ]
+  },
   "dev493_weather_particles_20261228": {
     "source_parent": "68deadbe30659d7029ba47fb7b27b780b5ebf750",
     "report": "reports/DEV493_WEATHER_PARTICLES.md",

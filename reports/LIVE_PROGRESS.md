@@ -1,5 +1,16 @@
 # Live engineering progress
 
+## M02 dam walk · December 28, 2026
+
+[████] 4/4 [PSTV checks](DEV494_DAM_WALK.md) complete. The player
+build averaged 26.57 FPS on the M02 dam walk versus 25.52 on dev491.
+The lowest rolling second stayed at 22 frames. Three launches from
+a later checkpoint reached rank 2 and saved on the M03 beach. The
+player died twice after the walk. The third run averaged 31.78 FPS
+during the short walk and exited cleanly through EVA and Quit. All
+seven launches restored the PSTV. Repeat the final dam leg and cover
+the rest of M02 and M03. Handheld validation remains open.
+
 ## M02 snowfall · December 28, 2026
 
 [████] 4/4 [weather checks](DEV493_WEATHER_PARTICLES.md) complete.
@@ -8,8 +19,8 @@ and 947,823 ordered vertices. Both builds passed the package and
 Vita3K install checks. In four PSTV launches, weather work fell
 from 7.27 to 6.01 ms per frame. Total frame work fell from
 41.81 to 40.71 ms. All 1,920 samples exceeded 33.33 ms. Snow
-remained visible in both views. The PSTV is restored. Dev491 remains
-the internal player build. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+remained visible in both views. The PSTV is restored. The subsequent player
+build and route measurements are in the dev494 report above.
 
 ## Analog movement · December 28, 2026
 

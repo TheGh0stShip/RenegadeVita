@@ -22,9 +22,10 @@ briefing. [Dev486](../DEV486_LEVEL_HELP.md) repeated that route to check the HUD
 
 | December 28 evidence | What remains open |
 | --- | --- |
-| [Dev493](../DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. | Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld. |
-| [Dev491](../DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. | Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld. |
-| [Dev490](../DEV490_SOUND_LOADING.md) · The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. | Check the end of the fifth spoken line and repeat the walk with the same start cue. |
+| [Dev494](../DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. | Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld. |
+| [Dev493](../DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. | Repeat the fixed view and walk on handheld. |
+| [Dev491](../DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. | Check stick drift and driving on both devices. |
+| [Dev490](../DEV490_SOUND_LOADING.md) · The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. | Verify the end of the fifth spoken line in a longer stereo recording. |
 | [Dev489](../DEV489_PLAYER_BUILD.md) · PSTV passed the M02 to M03 transition, movement and Quit with development checkpoints off. The repeat began late in M02. | Check the lift route and play through M03 in one session. Repeat on handheld. |
 | [Dev487](../DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. | Check handheld framing, close walls, camera motion and visibility at the new edges. |
 | [Dev486](../DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | A separate PSTV run verified Quit on dev486. Repeat on handheld. |

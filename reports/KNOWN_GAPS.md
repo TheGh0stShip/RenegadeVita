@@ -1,16 +1,20 @@
 # Known gaps
 
+## M02 dam walk · December 28, 2026
+
+[Dev494](DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld.
+
 ## M02 snowfall · December 28, 2026
 
-[Dev493](DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. Measure a moving route across the dam and the M02 to M03 transition, then repeat on handheld.
+[Dev493](DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. Repeat the fixed view and walk on handheld.
 
 ## Analog movement · December 28, 2026
 
-[Dev491](DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. Check stick drift, driving and the M02 to M03 route with the revised controls. Repeat on handheld.
+[Dev491](DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. Check stick drift and driving on both devices.
 
 ## Sound loading · December 28, 2026
 
-[Dev490](DEV490_SOUND_LOADING.md) The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. Check the end of the fifth spoken line and repeat the walk with the same start cue.
+[Dev490](DEV490_SOUND_LOADING.md) The PSTV entered M03 with 99 files ready and marked 18 requests late through frame 600. The comparable dev489 counts were 79 and 26. Verify the end of the fifth spoken line in a longer stereo recording.
 
 ## Player build and movie display · December 28, 2026
 

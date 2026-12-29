@@ -4,11 +4,13 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev494](reports/DEV494_DAM_WALK.md) averaged 26.57 FPS on the PSTV dam walk, up from 25.52 on dev491. All three runs from the later checkpoint reached M03. Two ended at the death screen and one exited through the menu. The public builds are unchanged.
+
 - [Dev493](reports/DEV493_WEATHER_PARTICLES.md) reduces snow update and draw time at the M02 dam. In four PSTV runs, the fixed view improved from 23.68 to 24.30 FPS. The public builds are unchanged.
 
 - [Dev491](reports/DEV491_ANALOG_CONTROLS.md) removes a second dead zone that swallowed small sideways movements. Short right-stick nudges now turn the player. The PSTV comparison used the same M02 checkpoint and six identical input sequences.
 
-- [Dev490](reports/DEV490_SOUND_LOADING.md) keeps startup sounds first and prepares other sounds in the order players encountered them. During the M03 opening on PSTV, 99 files were ready at entry, up from 79. Check the end of the fifth spoken line and repeat the walk with the same start cue.
+- [Dev490](reports/DEV490_SOUND_LOADING.md) keeps startup sounds first and prepares other sounds in the order players encountered them. During the M03 opening on PSTV, 99 files were ready at entry, up from 79. Verify the end of the fifth spoken line in a longer stereo recording.
 
 - [Dev489](reports/DEV489_PLAYER_BUILD.md) passed the M02 to M03 transition on PSTV with development checkpoints and media recording off. Public downloads are unchanged.
 

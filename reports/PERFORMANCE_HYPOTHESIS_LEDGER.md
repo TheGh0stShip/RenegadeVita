@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## M02 dam walk · December 28, 2026
+
+[Dev494](DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. All three legs met the alignment limits on both pairs. Removing the gaps between commands gave 25.72 and 26.71 FPS on the player builds. The number of intervals above 50 ms fell from eight to four on the full walk. Keep the snow change. Each build ran once. Repeat the slowest leg before changing the mesh renderer.
+
 ## M02 particle traversal · December 28, 2026
 
 The [unrecorded dev483 run](DEV483_PSTV_VIDEO.md) spent 4.52 ms

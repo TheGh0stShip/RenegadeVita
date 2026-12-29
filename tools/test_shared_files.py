@@ -72,6 +72,7 @@ int main(int, char **argv)
 	assert(assets.Load_3D_Assets("B_Listed.W3D"));
 	A35SharedFiles::Prepared result = shared.Load_Listed(all);
 	assert(result.named == 5U && result.present == 1U && result.loaded == 3U && result.failed == 1U && !result.stopped);
+	assert(std::string(result.rejected[0]) == "not_there.w3d" && result.rejected[1] == nullptr);
 	assert((assets.read == std::vector<std::string>{ "B_Listed.W3D", "h_a_walk.w3d", "not_there.w3d", "w_big.w3d", "p_box.w3d" }));
 	result = shared.Load_Listed(all);
 	assert(result.present == 4U && result.loaded == 0U);
@@ -80,6 +81,7 @@ int main(int, char **argv)
 	unsigned left = 1U;
 	result = shared.Load_Listed([&] { return left-- != 0U; });
 	assert(result.stopped && result.loaded == 1U && result.named == 2U);
+	assert(result.rejected[0] == nullptr);
 	puts("shared files PASS");
 	return 0;
 }

@@ -23,7 +23,7 @@ void Opaque_Sort_Barrier() {}
 int glGetError() { return errors[error_index++]; }
 void glBindFramebuffer(int, unsigned) { ++binds; }
 void glFrontFace(int) { ++front_faces; }
-void Invalidate_Native_State_Cache() { ++invalidations; }
+void Invalidate_Render_Target_State() { ++invalidations; }
 '''
         harness += body + r'''
 int main() {

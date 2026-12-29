@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-29
 
+[Dev502](../DEV502_SCENE_LOADING.md) loaded M03 through M11 twice each on host. The 16 ms assisted replay failed in M06 and the 33 ms replay reached M11 before failing. M06 still fails the stricter animation check. Beta remains open.
+
 [Dev501 hardware tests](../DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.
 
 [Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) completed all nine M03–M11 missions with assistance at a 33 ms step. At 16 ms Sydney died in M06. The assisted run cannot establish normal progression. The latest internal package enables diagnostics and is unsuitable for a public release.
@@ -405,12 +407,11 @@ archive holds aircraft_prop_c130_loop_1.wav, orcaloop2.wav or
 EXPLODELARGE11.wav. Compare the affected sequences against a retail
 recording before classifying the missing sounds.
 
-Seventeen declared names remain. The unmodified loaders refuse them as well:
+The earlier full scan found 17 declared names that the unmodified loaders refused. The [dev502 comparison](../DEV502_SCENE_LOADING.md) recovered both emitters and one transport animation in targeted tests. A complete rescan is still due. The original breakdown follows.
 
 - Seven animations lack their skeleton in the mission that was loaded.
 - Eight names exist only in always.dat files that Always2.dat replaces.
-- The emitters e_19_Aflame1 and e_19_Ex4Big announce one rotation key more
-  than the file holds.
+- The emitters e_19_Aflame1 and e_19_Ex4Big omit the time-zero rotation and sprite records.
 
 ### Script registrations and unresolved bindings
 

@@ -138,6 +138,34 @@ int main(int argc, char **argv)
 	add("small.wav", 5000); add("broken.wav", 4000); add("huge.wav", 600000);
 	archive.members["text.wav"] = std::vector<unsigned char>(4000, 'x');
 	archive.broken = "broken.wav";
+	// Match the length of the M08 plan. Once the next read is waiting for
+	// space, pumping the same request must not open another file or evict
+	// the first stream until it has been opened twice.
+	{
+		A35SoundReadahead ahead(30000U);
+		ahead.Plan("flat.wav", false);
+		ahead.Plan("shot.wav", true);
+		for (int n = 2; n < 1128; ++n) ahead.Plan((std::to_string(n) + ".wav").c_str(), true);
+		CHECK(ahead.Pump(archive) && ahead.Wait() && ahead.Pump(archive));
+		CHECK(ahead.Stats().read == 1U && ahead.Stats().planned == 1128U);
+		const int requests = archive.requests;
+		const bool benchmark = std::getenv("RENEGADE_READAHEAD_BENCHMARK") != nullptr;
+		for (int run = 0; run < (benchmark ? 101 : 1); ++run) {
+			const auto begin = std::chrono::steady_clock::now();
+			for (unsigned frame = 0; frame < 120U; ++frame) CHECK(ahead.Pump(archive));
+			const auto elapsed = std::chrono::steady_clock::now() - begin;
+			if (benchmark) std::printf("blocked_ns=%lld\n", static_cast<long long>(
+				std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count()));
+		}
+		CHECK(archive.requests == requests && !ahead.Stats().evicted);
+		CHECK(Matches(ahead.Get("flat.wav"), "flat.wav", archive.members["flat.wav"]));
+		CHECK(ahead.Pump(archive) && !ahead.Stats().evicted);
+		CHECK(Matches(ahead.Get("flat.wav"), "flat.wav", archive.members["flat.wav"]));
+		CHECK(ahead.Pump(archive) && ahead.Stats().evicted == 1U);
+		ahead.Clear();
+		archive.requests = 0;
+		reads = 0;
+	}
 	{
 		// PCM warming can supply an image before the level plan identifies
 		// the effect as shared. A later ordinary request must not unmark it.
@@ -223,6 +251,7 @@ int main(int argc, char **argv)
 		CHECK(ahead.Stats().planned == 8U);
 		Drain(ahead, archive);
 		CHECK(archive.lent == 0 && archive.most_lent == 1 && ahead.Stats().read == 4U && ahead.Stats().failed == 4U);
+		CHECK(ahead.Stats().unavailable == 1U && !ahead.Get("missing.wav"));
 
 		// Resident sounds are handed over once; WWAudio caches them itself.
 		const size_t before = ahead.Stats().bytes;
@@ -399,6 +428,22 @@ int main(int argc, char **argv)
 		CHECK(ahead.Stats().read == 2U && ahead.Stats().bytes == 30000U && !ahead.Get("flat.wav"));
 	}
 	{
+		// A reloaded stream retains its open count. A plain queued read
+		// must be able to reclaim it even before another cursor is opened.
+		A35SoundReadahead ahead(30000U);
+		ahead.Plan("flat.wav", false);
+		CHECK(ahead.Pump(archive) && ahead.Wait());
+		for (int open = 0; open < 2; ++open)
+			CHECK(Matches(ahead.Get("flat.wav"), "flat.wav", archive.members["flat.wav"]));
+		ahead.Plan("shot.wav", true);
+		CHECK(ahead.Pump(archive) && ahead.Wait() && ahead.Stats().evicted == 1U);
+		ahead.Plan("flat.wav", false, A35SoundReadahead::Line);
+		CHECK(ahead.Pump(archive) && ahead.Wait() && ahead.Stats().evicted == 2U);
+		ahead.Plan("small.wav", true);
+		CHECK(ahead.Pump(archive) && ahead.Wait() && ahead.Stats().evicted == 3U);
+		CHECK(Matches(ahead.Get("small.wav"), "small.wav", archive.members["small.wav"]));
+	}
+	{
 		// No budget: nothing is opened. Files that fail: one a call.
 		A35SoundReadahead ahead;
 		archive.requests = 0;
@@ -492,6 +537,7 @@ int main(int argc, char **argv)
 			hold = false;
 			batch_end(ahead, 5U);
 			CHECK(archive_reads == 5 && ahead.Stats().read == 4U && ahead.Stats().failed == 2U);
+			CHECK(ahead.Stats().unavailable == 1U && !ahead.Get("missing.wav"));
 			CHECK(!ahead.Get("shot.wav") && !ahead.Get("text.wav") && ahead.Stats().bytes == 41000U);
 			for (const char *name : { "small.wav", "taunt.wav", "flat.wav" })
 				CHECK(Matches(ahead.Get(name), name, archive.members[name]));

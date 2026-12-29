@@ -5409,10 +5409,10 @@ static void Finish_Level_Sounds(A31VitaLoadingPresenter &presenter, const char *
 	});
 	Log_Stuck_Sound_Reader(foresight, "level_sounds");
 	const A35SoundReadahead::Statistics &ahead = foresight.ahead.Stats();
-	A30_Vita_Log("A4 %s sound read-ahead v2: planned=%u ready=%u failed=%u bytes=%u budget=%u waited_us=%llu\n",
+	A30_Vita_Log("A4 %s sound read-ahead v2: planned=%u ready=%u failed=%u bytes=%u budget=%u waited_us=%llu unavailable=%u\n",
 		label, ahead.planned, ready, ahead.failed, static_cast<unsigned>(ahead.bytes),
 		static_cast<unsigned>(foresight.ahead.Budget()),
-		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us));
+		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us), ahead.unavailable);
 }
 
 // Weapon fire/reload/empty and explosion sound definitions referenced by this
@@ -5626,7 +5626,12 @@ static void Warm_Recorded_First_Use(A31VitaLoadingPresenter &presenter, const ch
 			stopped = true;
 			continue;
 		}
-		if (entry.animation) {
+		if (entry.kind == RecordedFirstUse::Hierarchy) {
+			// The tree manager retains ownership. No render object or
+			// animation reference exists for a hierarchy-only file.
+			if (assets->Get_HTree(entry.name)) ++loaded;
+			else ++missing;
+		} else if (entry.kind == RecordedFirstUse::Animation) {
 			HAnimClass *animation = assets->Get_HAnim(entry.name);
 			if (animation != NULL) { ++loaded; animation->Release_Ref(); }
 			else ++missing;
@@ -5890,6 +5895,8 @@ static void Warm_Shared_List(A31VitaLoadingPresenter &presenter, const char *lab
 	A30_Vita_Log("A4 %s shared list preparation: named=%u present=%u loaded=%u failed=%u stopped=%u elapsed_us=%llu\n",
 		label, result.named, result.present, result.loaded, result.failed, result.stopped ? 1U : 0U,
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - start));
+	for (const char *file : result.rejected)
+		if (file) A30_Vita_Log("A4 %s shared list rejected file=%.96s\n", label, file);
 }
 
 void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter,
@@ -9661,10 +9668,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					audio_file_factory.foresight.Frame(*_TheFileFactory);
 					if (result.frames % 600U == 0U) {
 						const A35SoundReadahead::Statistics &ahead = audio_file_factory.foresight.ahead.Stats();
-						A30_Vita_Log("A4 sound read-ahead v1: frame=%u planned=%u read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u bytes=%u peak=%u reclaimed=%u\n",
+						A30_Vita_Log("A4 sound read-ahead v1: frame=%u planned=%u read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u bytes=%u peak=%u reclaimed=%u unavailable=%u\n",
 							result.frames, ahead.planned, ahead.read, ahead.used, ahead.overtaken, ahead.late,
 							ahead.failed, ahead.evicted, static_cast<unsigned>(ahead.bytes),
-							static_cast<unsigned>(ahead.peak_bytes), static_cast<unsigned>(ahead.reclaimed_bytes));
+							static_cast<unsigned>(ahead.peak_bytes), static_cast<unsigned>(ahead.reclaimed_bytes),
+							ahead.unavailable);
 					}
 				}
 				// WWAudio's header and Miles' stream own separate copies. Bound

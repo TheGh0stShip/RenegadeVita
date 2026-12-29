@@ -27,7 +27,12 @@ def build_contract(directory: Path, source: Path, sanitize: bool = False) -> Pat
         section("struct NativeTextureObjectSampler {", "void Read_Render_Work_Cache_Mode()"),
         section("bool Set_Texture_Stage_Enabled(", "bool Render_State_Cache_Matches("),
         section("GLenum To_GL_Texture_Argument(", "uint32_t Original_Primary_Color_Op("),
+        function("void Invalidate_Render_Target_State()"),
+        function("void Invalidate_Native_State_Cache()"),
+        function("void Invalidate_Texture_Upload("),
         function("void Invalidate_Texture_State_Cache()"),
+        function("bool Bind_Offscreen_Render_Target("),
+        function("bool Restore_Default_Render_Target()"),
         section("bool Bind_Texture(uint32_t", "bool Apply_DX8_Texture_Stage_State("),
         section("bool Apply_DX8_Texture_Stage_State(", "void Apply_Platform_Texture_Stage("),
         function("void Release_Texture(uint32_t"),
@@ -79,6 +84,9 @@ class VitaSamplerCacheTests(unittest.TestCase):
     def test_batch_release_drops_pending(self): self.run_case("batch-release")
     def test_release_keeps_unrelated_state(self): self.run_case("release-scope")
     def test_texenv_shadow(self): self.run_case("texenv-shadow")
+    def test_target_changes(self): self.run_case("target-switch")
+    def test_upload_failure_and_alias(self): self.run_case("upload-scope")
+    def test_colliding_names(self): self.run_case("collisions")
 
     def test_randomized_equivalence(self):
         """Random op streams (uploads, name reuse, releases, batched applies,

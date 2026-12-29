@@ -1,4 +1,5 @@
 import pathlib
+import re
 import subprocess
 import tempfile
 import unittest
@@ -379,12 +380,19 @@ int main() {
         )
 
         self.assertIn("void Invalidate_Texture_State_Cache();", header)
+        self.assertIn("void Invalidate_Texture_Upload(uint32_t texture);", header)
         invalidate_method = renderer[
-            renderer.index("void Invalidate_Texture_State_Cache()"):
-            renderer.index("bool Build_Indexed_Transform_Matrices")
+            renderer.index("void Invalidate_Texture_Upload(uint32_t texture)"):
+            renderer.index("bool Bind_Offscreen_Render_Target(")
         ]
         self.assertIn("memset(g_texture_stage_cache, 0, sizeof(g_texture_stage_cache));", invalidate_method)
         self.assertIn("Invalidate_Original_Shader_State_Cache();", invalidate_method)
+        self.assertIn("Invalidate_Texture_Parameters(texture);", invalidate_method)
+        self.assertIn("Invalidate_Texture_Upload(0U);", invalidate_method)
+        binds = re.findall(r"glBindTexture\(GL_TEXTURE_2D, (\w+)\);\s*"
+                           r"RenegadeVitaRenderer::Invalidate_Texture_Upload\((\w+)\);", boundary)
+        self.assertEqual(len(binds), boundary.count("glBindTexture(GL_TEXTURE_2D,"))
+        self.assertTrue(all(upload == bound for bound, upload in binds))
 
         for function_name in (
             "bool Upload_Texture_Level_From_Surface",
@@ -397,10 +405,10 @@ int main() {
                 boundary.index("glTexParameteri", boundary.index(function_name))
             ]
             self.assertIn("glBindTexture(GL_TEXTURE_2D,", function)
-            self.assertIn("RenegadeVitaRenderer::Invalidate_Texture_State_Cache();", function)
+            self.assertIn("RenegadeVitaRenderer::Invalidate_Texture_Upload(", function)
             self.assertLess(
                 function.index("glBindTexture(GL_TEXTURE_2D,"),
-                function.index("RenegadeVitaRenderer::Invalidate_Texture_State_Cache();"),
+                function.index("RenegadeVitaRenderer::Invalidate_Texture_Upload("),
             )
 
     def test_lock_state_supports_original_multi_level_texture_loader_pattern(self):

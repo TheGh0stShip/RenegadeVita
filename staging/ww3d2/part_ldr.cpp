@@ -378,7 +378,16 @@ ParticleEmitterDefClass::Load_W3D (ChunkLoadClass &chunk_load)
 
 	// (gth) Handle all future additions to the particle emitter file format
 	// in the typical chunk fashion.  
-	while (chunk_load.Open_Chunk() && ret_val == WW3D_ERROR_OK) {
+	// Some v2 exporters omit both time-zero records. Accept the compact
+	// rotation only together with the immediately following empty frame
+	// track. A lone short chunk must still fail.
+	bool need_empty_frame = false;
+	bool saw_rotation = false, saw_frame = false;
+	while (ret_val == WW3D_ERROR_OK && chunk_load.Open_Chunk()) {
+		if (need_empty_frame && chunk_load.Cur_Chunk_ID() != W3D_CHUNK_EMITTER_FRAME_KEYFRAMES) {
+			chunk_load.Close_Chunk();
+			return WW3D_ERROR_LOAD_FAILED;
+		}
 		
 		switch (chunk_load.Cur_Chunk_ID()) 
 		{
@@ -387,11 +396,34 @@ ParticleEmitterDefClass::Load_W3D (ChunkLoadClass &chunk_load)
 				break;
 			
 			case W3D_CHUNK_EMITTER_ROTATION_KEYFRAMES:
+				if (saw_rotation) {
+					ret_val = WW3D_ERROR_LOAD_FAILED;
+					break;
+				}
+				saw_rotation = true;
 				ret_val = Read_Rotation_Keyframes(chunk_load);
+				need_empty_frame = m_RotationKeyframes.NumKeyFrames == 1 &&
+					chunk_load.Cur_Chunk_Length() == sizeof(W3dEmitterRotationHeaderStruct) +
+						sizeof(W3dEmitterRotationKeyframeStruct);
 				break;
 
 			case W3D_CHUNK_EMITTER_FRAME_KEYFRAMES:
-				ret_val = Read_Frame_Keyframes(chunk_load);
+				if (saw_frame) {
+					ret_val = WW3D_ERROR_LOAD_FAILED;
+				} else if (need_empty_frame) {
+					W3dEmitterFrameHeaderStruct header;
+					if (chunk_load.Cur_Chunk_Length() != sizeof(header) ||
+						chunk_load.Read(&header, sizeof(header)) != sizeof(header) ||
+						header.KeyframeCount != 0U || header.Random != 0.0f) {
+						ret_val = WW3D_ERROR_LOAD_FAILED;
+					} else {
+						m_FrameKeyframes.Start = m_FrameKeyframes.Rand = 0.0f;
+						need_empty_frame = false;
+					}
+				} else {
+					ret_val = Read_Frame_Keyframes(chunk_load);
+				}
+				saw_frame = true;
 				break;
 
 			case W3D_CHUNK_EMITTER_BLUR_TIME_KEYFRAMES:
@@ -406,6 +438,7 @@ ParticleEmitterDefClass::Load_W3D (ChunkLoadClass &chunk_load)
 		chunk_load.Close_Chunk();
 	}
 
+	if (need_empty_frame) return WW3D_ERROR_LOAD_FAILED;
 	// Return the WW3DErrorType return code
 	return ret_val;
 }
@@ -994,94 +1027,62 @@ ParticleEmitterDefClass::Read_Line_Properties(ChunkLoadClass & chunk_load)
 }
 
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-//	Read_Rotation_Keyframes
-//
-WW3DErrorType 
-ParticleEmitterDefClass::Read_Rotation_Keyframes (ChunkLoadClass &chunk_load)
+// Rotation and frame tracks normally start with a separate time-zero
+// record. Validate the declared count before allocating or reading arrays.
+template<class Key>
+static WW3DErrorType Read_Emitter_Track(ChunkLoadClass &input, unsigned header_bytes,
+	unsigned count, float Key::*value, ParticlePropertyStruct<float> &track,
+	bool allow_compact_rotation)
 {
-	// Assume success
-	WW3DErrorType ret_val = WW3D_ERROR_OK;
+	const unsigned length = input.Cur_Chunk_Length();
+	if (length < header_bytes + sizeof(Key)) return WW3D_ERROR_LOAD_FAILED;
+	const unsigned bytes = length - header_bytes;
+	const bool compact = allow_compact_rotation && count == 1U && bytes == sizeof(Key);
+	if (!compact && count > (bytes - sizeof(Key)) / sizeof(Key)) return WW3D_ERROR_LOAD_FAILED;
 
-	// Read the header
-	W3dEmitterRotationHeaderStruct header;
-	if (chunk_load.Read(&header,sizeof(header)) != sizeof(header)) {
-		ret_val = WW3D_ERROR_LOAD_FAILED;
+	Key key;
+	if (input.Read(&key, sizeof(key)) != sizeof(key)) return WW3D_ERROR_LOAD_FAILED;
+	if (compact) {
+		// The particle buffer converts seconds to unsigned milliseconds and
+		// divides by the delta from the time-zero record.
+		const float ms = key.Time * 1000.0f;
+		if (!(ms >= 1.0f && ms < 4294967296.0f) || !WWMath::Is_Valid_Float(key.*value))
+			return WW3D_ERROR_LOAD_FAILED;
 	}
-	m_RotationKeyframes.NumKeyFrames		= header.KeyframeCount;
-	m_RotationKeyframes.Rand				= header.Random;
-	m_InitialOrientationRandom				= header.OrientationRandom;
-
-	// Read in the first key
-	W3dEmitterRotationKeyframeStruct key;
-	if (chunk_load.Read(&key,sizeof(key)) == sizeof(key)) {
-		m_RotationKeyframes.Start = key.Rotation;
+	track.Start = compact ? 0.0f : key.*value;
+	if (count) {
+		track.KeyTimes = new float[count];
+		track.Values = new float[count];
 	}
-	
-	// Allocate the rotation keys
-	if (m_RotationKeyframes.NumKeyFrames > 0) {
-		m_RotationKeyframes.KeyTimes = new float[m_RotationKeyframes.NumKeyFrames];
-		m_RotationKeyframes.Values = new float[m_RotationKeyframes.NumKeyFrames];
+	for (unsigned i = 0; i < count; ++i) {
+		if (!compact && input.Read(&key, sizeof(key)) != sizeof(key)) return WW3D_ERROR_LOAD_FAILED;
+		track.KeyTimes[i] = key.Time;
+		track.Values[i] = key.*value;
 	}
-
-	// Read in the keys
-	for (unsigned int i=0; (i<header.KeyframeCount) && (ret_val == WW3D_ERROR_OK); i++) {
-		W3dEmitterRotationKeyframeStruct key;
-		if (chunk_load.Read(&key,sizeof(key)) == sizeof(key)) {
-			m_RotationKeyframes.KeyTimes[i] = key.Time;
-			m_RotationKeyframes.Values[i] = key.Rotation;
-		} else {
-			m_RotationKeyframes.KeyTimes[i] = 0.0f;
-			m_RotationKeyframes.Values[i] = 0.0f;
-			ret_val = WW3D_ERROR_LOAD_FAILED;
-		}
-	}
-	return ret_val;
+	track.NumKeyFrames = count;
+	return WW3D_ERROR_OK;
 }
 
+WW3DErrorType
+ParticleEmitterDefClass::Read_Rotation_Keyframes (ChunkLoadClass &chunk_load)
+{
+	W3dEmitterRotationHeaderStruct header;
+	if (chunk_load.Read(&header, sizeof(header)) != sizeof(header)) return WW3D_ERROR_LOAD_FAILED;
+	m_RotationKeyframes.Rand = header.Random;
+	m_InitialOrientationRandom = header.OrientationRandom;
+	return Read_Emitter_Track(chunk_load, sizeof(header), header.KeyframeCount,
+		&W3dEmitterRotationKeyframeStruct::Rotation, m_RotationKeyframes, m_Version == 0x00020000 &&
+			WWMath::Is_Valid_Float(header.Random) && WWMath::Is_Valid_Float(header.OrientationRandom));
+}
 
-//////////////////////////////////////////////////////////////////////////////////
-//
-//	Read_Frame_Keyframes
-//
-WW3DErrorType 
+WW3DErrorType
 ParticleEmitterDefClass::Read_Frame_Keyframes (ChunkLoadClass &chunk_load)
 {
-	// Assume success
-	WW3DErrorType ret_val = WW3D_ERROR_OK;
-
-	// Read the header
 	W3dEmitterFrameHeaderStruct header;
-	if (chunk_load.Read(&header,sizeof(header)) != sizeof(header)) {
-		ret_val = WW3D_ERROR_LOAD_FAILED;
-	}
-
-	// Read in the first key
-	W3dEmitterFrameKeyframeStruct key;
-	if (chunk_load.Read(&key,sizeof(key)) == sizeof(key)) {
-		m_FrameKeyframes.Start = key.Frame;
-	}
-	
-	// Allocate the keys
-	m_FrameKeyframes.NumKeyFrames		= header.KeyframeCount;
-	m_FrameKeyframes.Rand				= header.Random;
-
-	if (m_FrameKeyframes.NumKeyFrames > 0) {
-		m_FrameKeyframes.KeyTimes = new float[m_FrameKeyframes.NumKeyFrames];
-		m_FrameKeyframes.Values = new float[m_FrameKeyframes.NumKeyFrames];
-	}
-
-	// Read in the keys
-	for (unsigned int i=0; (i<header.KeyframeCount) && (ret_val == WW3D_ERROR_OK); i++) {
-		W3dEmitterFrameKeyframeStruct key;
-		if (chunk_load.Read(&key,sizeof(key)) != sizeof(key)) {
-			ret_val = WW3D_ERROR_LOAD_FAILED;
-		}
-		m_FrameKeyframes.KeyTimes[i] = key.Time;
-		m_FrameKeyframes.Values[i] = key.Frame;
-	}
-	return ret_val;
+	if (chunk_load.Read(&header, sizeof(header)) != sizeof(header)) return WW3D_ERROR_LOAD_FAILED;
+	m_FrameKeyframes.Rand = header.Random;
+	return Read_Emitter_Track(chunk_load, sizeof(header), header.KeyframeCount,
+		&W3dEmitterFrameKeyframeStruct::Frame, m_FrameKeyframes, false);
 }
 
 //////////////////////////////////////////////////////////////////////////////////

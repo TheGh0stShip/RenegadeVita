@@ -483,13 +483,20 @@ uint32_t Texture_Object_Sampler_Slot(uint32_t texture)
 
 void Invalidate_Texture_Object_Samplers()
 {
-	// Uploads and external GL users invalidate all object parameters. Tags make
-	// the normal invalidation O(1), including repeated procedural HUD uploads.
+	// External GL users and backend resets can change arbitrary objects.
+	// A generation change invalidates the whole table in constant time.
 	++g_texture_object_sampler_generation;
 	if (g_texture_object_sampler_generation == 0U) {
 		memset(g_texture_object_samplers, 0, sizeof(g_texture_object_samplers));
 		g_texture_object_sampler_generation = 1U;
 	}
+}
+
+void Invalidate_Texture_Parameters(uint32_t texture)
+{
+	NativeTextureObjectSampler &object =
+		g_texture_object_samplers[Texture_Object_Sampler_Slot(texture)];
+	if (object.texture == texture) object.generation = 0U;
 }
 
 // glDeleteTextures frees one object's parameters and unbinds its name from
@@ -498,9 +505,7 @@ void Invalidate_Texture_Object_Samplers()
 // every memo of this name, and any deferred request for it, is dropped.
 void Invalidate_Texture_Object_State(uint32_t texture)
 {
-	NativeTextureObjectSampler &object =
-		g_texture_object_samplers[Texture_Object_Sampler_Slot(texture)];
-	if (object.texture == texture) object.generation = 0U;
+	Invalidate_Texture_Parameters(texture);
 	for (uint32_t stage = 0U; stage < MeshMatDescClass::MAX_TEX_STAGES; ++stage) {
 		NativeTextureStageCache &cache = g_texture_stage_cache[stage];
 		if (cache.texture == texture) cache.texture_known = false;
@@ -953,16 +958,23 @@ void Log_GL_State_Shadow_Window(uint32_t frame)
 	memset(&g_gl_state_shadow_counters, 0, sizeof(g_gl_state_shadow_counters));
 }
 
-void Invalidate_Native_State_Cache()
+// Framebuffer switches change viewport, winding and draw state. They do
+// not rewrite any texture object's wrap or filter parameters.
+void Invalidate_Render_Target_State()
 {
 	memset(&g_applied_fog_state, 0, sizeof(g_applied_fog_state));
 	Invalidate_GL_State_Shadow();
 	memset(g_texture_stage_cache, 0, sizeof(g_texture_stage_cache));
-	Invalidate_Texture_Object_Samplers();
 	memset(&g_render_state_cache, 0, sizeof(g_render_state_cache));
 	Invalidate_Original_Shader_State_Cache();
 	memset(&g_current_native_viewport, 0, sizeof(g_current_native_viewport));
 	g_current_native_viewport_known = false;
+}
+
+void Invalidate_Native_State_Cache()
+{
+	Invalidate_Render_Target_State();
+	Invalidate_Texture_Object_Samplers();
 }
 
 bool Texture_Stage_Index_Valid(uint32_t stage)
@@ -2084,6 +2096,7 @@ void Apply_Original_Texture_Coordinate_State(VertexMaterialClass *material)
 #else
 // Host probes have no native GL state; render-target switches still call this.
 void Invalidate_Native_State_Cache() {}
+void Invalidate_Render_Target_State() {}
 #endif // __vita__: color evaluation below is shared with the host probe.
 
 float Clamp01(float value)
@@ -4325,15 +4338,24 @@ void Invalidate_Texture_Matrix_Shadow(uint32_t stage)
 #endif
 }
 
-void Invalidate_Texture_State_Cache()
+void Invalidate_Texture_Upload(uint32_t texture)
 {
 #if defined(__vita__)
+	// The raw bind may displace a different texture. Forget both stages, but
+	// only this object's parameters. A queued DX8 request still applies when
+	// its batch closes, even if this upload failed partway through.
 	memset(g_texture_stage_cache, 0, sizeof(g_texture_stage_cache));
-	// Uploads, external GL mutation and deletion may change a native object's
-	// parameters or recycle its name. Never retain object memos across them.
-	Invalidate_Texture_Object_Samplers();
+	if (texture != 0U) Invalidate_Texture_Parameters(texture);
+	else Invalidate_Texture_Object_Samplers();
 	Invalidate_Original_Shader_State_Cache();
+#else
+	(void)texture;
 #endif
+}
+
+void Invalidate_Texture_State_Cache()
+{
+	Invalidate_Texture_Upload(0U);
 }
 
 bool Bind_Offscreen_Render_Target(uint32_t framebuffer, uint32_t width,
@@ -4371,7 +4393,7 @@ bool Bind_Offscreen_Render_Target(uint32_t framebuffer, uint32_t width,
 #endif
 	g_active_render_target_width = width;
 	g_active_render_target_height = height;
-	Invalidate_Native_State_Cache();
+	Invalidate_Render_Target_State();
 	return true;
 }
 
@@ -4390,7 +4412,7 @@ bool Restore_Default_Render_Target()
 #endif
 	g_active_render_target_width = 0U;
 	g_active_render_target_height = 0U;
-	Invalidate_Native_State_Cache();
+	Invalidate_Render_Target_State();
 	return true;
 }
 
@@ -7636,6 +7658,7 @@ void Reset_Statistics()
 	g_statistics.initialized = before.initialized;
 	g_statistics.texture_resident = before.texture_resident;
 	g_statistics.texture_bytes_resident = before.texture_bytes_resident;
+	g_statistics.material_color_cache_bytes = before.material_color_cache_bytes;
 	g_logged_first_unsupported = false;
 	g_logged_first_indexed_rejection = false;
 }

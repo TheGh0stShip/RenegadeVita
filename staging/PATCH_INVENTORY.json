@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "db6eeaa3d1591a129d5c22fc15727bf002356997ac805c434a4d703081151f83",
-  "patch_count": 890,
+  "stage_script_sha256": "38822e110fef6d3ee64400742145ed56b4b8993a5917b401377bba6145e145d2",
+  "patch_count": 892,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4453,7 +4453,17 @@
       "path": "port/patches/commando-beta-eva-visible-preview-cpp.patch",
       "stage_directory": "",
       "sha256": "4ad9aadaa82af133c04fec8a8d24e85e93a77eda7be4d204357042f36bec92c0"
+    },
+    {
+      "path": "port/patches/ww3d2-beta-emitter-keyframes.patch",
+      "stage_directory": "",
+      "sha256": "196801d2dc537b80ea71aa92122ab996f8ea0ae0c7f74dcd9a067bc8544c8b47"
+    },
+    {
+      "path": "port/patches/ww3d2-beta-transport-hierarchy.patch",
+      "stage_directory": "",
+      "sha256": "5535cd5df436ab3c417ce85c05f1a93f576281bf74799749c157410717ab2e19"
     }
   ],
-  "registry_sha256": "256e712344ea81ce8e575a4368abaaccfb6d4585c0eebc70efd47c6d697ee64c"
+  "registry_sha256": "15605011a556bee9395f9dbde0842a382b17f63ce25576cb7d667101069b3d5c"
 }

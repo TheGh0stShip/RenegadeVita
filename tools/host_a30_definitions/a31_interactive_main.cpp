@@ -229,11 +229,13 @@ static bool Check_Level_First_Use(const char *level)
 	for (const auto &entry : RecordedFirstUseNames) {
 		if (stricmp(entry.mission, level)) continue;
 		++recorded;
-		HAnimClass *animation = entry.animation ? WW3DAssetManager::Get_Instance()->Get_HAnim(entry.name) : nullptr;
-		if (entry.animation ? animation == nullptr : !load(entry.name)) {
+		auto *assets = WW3DAssetManager::Get_Instance();
+		HAnimClass *animation = entry.kind == RecordedFirstUse::Animation ? assets->Get_HAnim(entry.name) : nullptr;
+		const bool found = entry.kind == RecordedFirstUse::Animation ? animation != nullptr :
+			entry.kind == RecordedFirstUse::Hierarchy ? assets->Get_HTree(entry.name) != nullptr : load(entry.name);
+		if (!found) {
 			printf("a31.first_use map=%s recorded=%s found=0\n", level, entry.name);
-			// This retail emitter announces a rotation key that it does not hold.
-			if (stricmp(entry.name, "E_19_AFLAME1")) ++missing;
+			++missing;
 		}
 		if (animation) animation->Release_Ref();
 	}
@@ -4829,9 +4831,9 @@ static int Run_Session(int argc, char **argv)
 					printf("a31.decoded_sounds cycle=%u decodes=%u evicted=%u cached=%u bytes=%u\n", cycle,
 						decoded_sounds.pcm_decodes, decoded_sounds.pcm_cache_evictions,
 						decoded_sounds.pcm_cache_entries, decoded_sounds.pcm_cache_bytes);
-					printf("a31.sound_reads cycle=%u on_game_thread=%u ahead read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u peak_bytes=%zu\n",
+					printf("a31.sound_reads cycle=%u on_game_thread=%u ahead read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u peak_bytes=%zu unavailable=%u\n",
 						cycle, audio_factory.archive_waves, ahead.read, ahead.used, ahead.overtaken, ahead.late,
-						ahead.failed, ahead.evicted, ahead.peak_bytes);
+						ahead.failed, ahead.evicted, ahead.peak_bytes, ahead.unavailable);
 					RenegadeSoundArrivalStats arrivals;
 					Renegade_Sound_Arrivals_Get_Stats(&arrivals);
 					printf("a31.sound_arrivals cycle=%u opened_by_game_thread=%u described=%u unknown=%u waited=%u arrived=%u failed=%u replayed=%u\n",

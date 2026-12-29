@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev502](DEV502_SCENE_LOADING.md) reduced missing registry lookups from 16 to 3 across 24 requests and passed both M10 and M11 checkpoint comparisons. | Check the fire animations, escort outcomes, moving frame times and on-screen presentation. |
 | [Physical dev501](DEV501_HARDWARE.md) restored M03 on both devices and displayed the M10 conversation and objective state on PSTV. | Check normal mission progression and a moving late-game scene. |
 | [Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) passed native packaging, EVA callback tests and comparison of 17,083,611 audio frames. | Confirm the new M06 and M11 effects and check sustained audio and GPU behavior. |
 | [M09 host checks](BETA_TEXTURES_AND_PLAYBACK.md) passed evacuation and escort reload with all four primary objectives complete. M06 and M08 score totals survived a partial reload. | Check HUD, score screen and unassisted escort outcomes. |

@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Collapse and escort · December 29, 2026
+
+[Dev502](../DEV502_SCENE_LOADING.md) can load the fall-fire models and hierarchies for 02, 03 and 05, but the corresponding animation tracks remain unresolved. The stricter first-use test fails for 02. The 16 ms replay failed after Sydney reached the first authored stopping radius and before the player triggered the next movement zone.
+
 ## Collapse animation · December 29, 2026
 
 [Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) restores the fifth floor animation on its matching hierarchy. The staged trigger test covers arming, player entry and repeat entry. The archive confirms a 61-frame animation at 30 fps. Visual confirmation is pending. The 16 ms assisted run still lost Sydney at step 12 of 25.

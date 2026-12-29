@@ -103,12 +103,16 @@ struct WW3DAssetManager {
 	HAnimClass animation;
 	static WW3DAssetManager *Get_Instance() { static WW3DAssetManager one; return &one; }
 	HAnimClass *Get_HAnim(const char *n) { loaded += std::string("anim ") + n + ";"; now += cost; return &animation; }
+	void *Get_HTree(const char *n) { loaded += std::string("tree ") + n + ";"; now += cost; return this; }
 	bool Render_Obj_Exists(const char *n) { return !strcmp(n, "KNOWN"); }
 };
-struct RecordedFirstUse { const char *mission; bool animation; const char *name; };
+struct RecordedFirstUse { const char *mission; enum Kind { Model, Animation, Hierarchy } kind; const char *name; };
 static const RecordedFirstUse RecordedFirstUseNames[] = {
-	{ "M01.mix", true, "S_A_HUMAN.H_A_J04C" }, { "M02.mix", false, "OTHER" }, { "M02.mix", false, "BROKEN" },
-	{ "M01.mix", false, "KNOWN" }, { "M01.mix", false, "EXPLOSION_1" }, { "M01.mix", false, "P_IONB" } };
+	{ "M01.mix", RecordedFirstUse::Animation, "S_A_HUMAN.H_A_J04C" },
+	{ "M02.mix", RecordedFirstUse::Hierarchy, "RIG" },
+	{ "M02.mix", RecordedFirstUse::Model, "OTHER" }, { "M02.mix", RecordedFirstUse::Model, "BROKEN" },
+	{ "M01.mix", RecordedFirstUse::Model, "KNOWN" }, { "M01.mix", RecordedFirstUse::Model, "EXPLOSION_1" },
+	{ "M01.mix", RecordedFirstUse::Model, "P_IONB" } };
 """
 
 MAIN = r"""
@@ -155,7 +159,7 @@ int main()
 	assert(loaded == "anim S_A_HUMAN.H_A_J04C;EXPLOSION_1;");  // P_IONB is past the time limit
 	loaded.clear(); cost = 0;
 	Warm_Recorded_First_Use(presenter, "test", "M02.mix");
-	assert(loaded == "OTHER;BROKEN;BROKEN;");
+	assert(loaded == "tree RIG;OTHER;BROKEN;BROKEN;");
 	loaded.clear(); floor_hit = true;
 	Warm_Recorded_First_Use(presenter, "test", "M01.mix");
 	Warm_Campaign_First_Use(presenter, "full");

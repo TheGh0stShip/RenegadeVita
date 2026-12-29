@@ -112,7 +112,7 @@ class Archives:
         return members
 
     def request(self, leaf, mission):
-        """(animation, name) that makes the game load this file, or None."""
+        """(asset kind, name) that makes the game load this file, or None."""
         if mission not in self.missions:
             exists = (self.folder / mission).is_file()
             self.missions[mission] = self.index(mission) if exists else {}
@@ -124,9 +124,19 @@ class Archives:
             f.seek(offset)
             data = f.read(size)
         position, animation, other = 0, None, False
+        hierarchy = None
         while position + 8 <= len(data):
             kind, length = struct.unpack_from("<II", data, position)
             length &= 0x7FFFFFFF
+            if position + 8 + length > len(data):
+                return None
+            if kind == 0x100 and position == 0 and length >= 28 and length + 8 == len(data):
+                # A standalone hierarchy has no render prototype. The original
+                # manager finds it on demand only if the name matches the leaf.
+                child, size = struct.unpack_from("<II", data, 8)
+                name = data[20:36].split(b"\0")[0].decode("latin1")
+                if child == 0x101 and 20 <= size <= length - 8 and name.lower() + ".w3d" == leaf.lower():
+                    hierarchy = name
             if kind in (0x200, 0x280, 0x2C0):  # animation, compressed, morph
                 # The first sub-chunk is the header: version, name, hierarchy.
                 fields = data[position + 20:position + 20 + 32]
@@ -136,9 +146,11 @@ class Archives:
             else:
                 other = True
             position += 8 + length
+        if hierarchy:
+            return "h", hierarchy
         if animation and not other:
-            return True, animation
-        return False, os.path.splitext(leaf)[0]
+            return "a", animation
+        return "m", os.path.splitext(leaf)[0]
 
 
 def read_log(text):
@@ -181,7 +193,7 @@ def merge(known, text, archives):
             request = archives.request(name, mission)
             if request is None or archives.is_shared(name):
                 continue
-            kind, name = ("a" if request[0] else "m"), request[1]
+            kind, name = request
         elif kind == "a" and (archives.request(name.split(".", 1)[-1] + ".w3d", mission) is None or
                               archives.is_shared(name.split(".", 1)[-1] + ".w3d")):
             continue
@@ -216,7 +228,7 @@ def ordered(known):
 
 
 def write_list(known):
-    return ("# Files that play still loaded, by mission: kind (a animation, m model, s sound),\n"
+    return ("# Files that play still loaded, by mission: kind (a animation, h hierarchy, m model, s sound),\n"
             "# longest load in microseconds, name. Kept by tools/merge_play_loads.py.\n" +
             "".join(f"{m} {k} {us} {n}\n" for (m, k, n), us in ordered(known)))
 
@@ -228,9 +240,11 @@ def write_header(known):
             continue
         counts[mission] = counts.get(mission, 0) + 1
         if counts[mission] <= PER_MISSION:
-            rows.append(f'\t{{ "{mission}", {"true" if kind == "a" else "false"}, "{name}" }},\n')
+            asset = {"a": "Animation", "h": "Hierarchy", "m": "Model"}[kind]
+            rows.append(f'\t{{ "{mission}", RecordedFirstUse::{asset}, "{name}" }},\n')
     return ("// Written by tools/merge_play_loads.py from recorded_first_use.txt.\n#pragma once\n\n"
-            "struct RecordedFirstUse { const char *mission; bool animation; const char *name; };\n\n"
+            "struct RecordedFirstUse {\n\tconst char *mission;\n"
+            "\tenum Kind { Model, Animation, Hierarchy } kind;\n\tconst char *name;\n};\n\n"
             "// By mission, the longest load first.\n"
             "static const RecordedFirstUse RecordedFirstUseNames[] = {\n" + "".join(rows) + "};\n")
 

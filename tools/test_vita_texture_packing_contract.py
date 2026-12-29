@@ -190,7 +190,7 @@ class TexturePackingBoundaryContract(unittest.TestCase):
         self.assertNotIn('GL_LINEAR_MIPMAP', packed)
         self.assertIn('glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);', packed)
         self.assertLess(packed.index('glBindTexture(GL_TEXTURE_2D, native);'),
-                        packed.index('RenegadeVitaRenderer::Invalidate_Texture_State_Cache();'))
+                        packed.index('RenegadeVitaRenderer::Invalidate_Texture_Upload(native);'))
         failure = packed[packed.index('if (!Bound_Linear_Upload_Succeeded(0U)) {'):]
         failure = failure[:failure.index('}')]
         self.assertIn('RenegadeVitaRenderer::Release_Texture(native);', failure)

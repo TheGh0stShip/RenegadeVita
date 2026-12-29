@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 444,
+  "modules": 445,
   "lanes": {
    "pure": 192,
    "retail": 9,
    "artifact": 8,
    "compiled": 72,
-   "sanitizer": 163,
+   "sanitizer": 164,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 438
+   "unittest": 439
   },
   "tags": {
-   "compiles-host-c++": 235,
+   "compiles-host-c++": 236,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 192,
    "runs-build-script": 2,
-   "sanitizer": 163,
+   "sanitizer": 164,
    "sanitizer-optional": 13,
    "skips-without-retail": 18,
    "tsan": 6,
@@ -822,7 +822,7 @@
    "reasons": [
     "compiler: c++",
     "-fsanitize always on",
-    "retail: retail-pc/Data, retail-pc/Data/M06.mix, retail-pc/Data/M11.mix"
+    "retail: retail-pc/Data, retail-pc/Data/M06.mix, retail-pc/Data/M11.mix, retail-pc/Data/always.dat"
    ]
   },
   "tools/test_campaign_profile_defaults.py": {
@@ -1345,6 +1345,20 @@
    "tags": [
     "compiles-host-c++",
     "needs-upstream",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_emitter_tracks.py": {
+   "module": "tools.test_emitter_tracks",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
     "sanitizer"
    ],
    "reasons": [

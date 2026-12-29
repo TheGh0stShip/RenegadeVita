@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Framebuffer switches and full sound queues · December 29, 2026
+
+[Dev502](DEV502_SCENE_LOADING.md) checks two sources of repeated work. A stable six-texture draw sequence went from 9,600 parameter writes to 24 at the same 2,400 binds, with an identical effective state trace. A blocked 1,128-entry plan went from 85.959 to 1.190 µs per 120 updates at the median. Retain both for device testing. Reused names, in-place uploads and dialogue promotion are the principal correctness risks. Native frame times, heap and scene quality need separate checks.
+
 ## Physical dev501 measurements · December 29, 2026
 
 The [hardware record](DEV501_HARDWARE.md) separates elapsed times from the engine’s measured frame durations and capture timestamps. The M03 frame-time p95 was 37.39 ms on PSTV and 35.94 ms on handheld. Each reported a 583,772-byte largest live PCM allocation at frame 120, compared with 1,871,368 bytes in an older PSTV slot 2 load. Effects, input and recording differed. Keep the memory change and avoid attributing a frame-rate change to it.

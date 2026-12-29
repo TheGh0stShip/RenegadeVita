@@ -105,6 +105,7 @@ static const A35ScriptSound A35ScriptSounds[] = {
 	{ "M11.mix", false, "Mutant_Heal_Cry" },
 	{ "M11.mix", false, "M11DSGN_DSGN0089I1EVAC_SND" },
 	{ "M11.mix", false, "M11DSGN_DSGN0097I1EVAC_SND" },
+	{ "M11.mix", true, "M00GCTK_KIOV0004I1MBPT_SND.wav" },
 	{ "M11.mix", false, "Air_Compressor_01" },
 	{ "M11.mix", false, "Metal_Thunk_03" },
 	{ "M11.mix", false, "M11DSGN_DSGN0086I1GBRS_SND" },

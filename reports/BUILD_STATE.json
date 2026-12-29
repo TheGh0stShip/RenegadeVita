@@ -1,4 +1,53 @@
 {
+  "dev502_scene_loading_20261229": {
+    "build": "A3.5-dev502",
+    "source_parent": "32f2ada2ee2a805a2cb62f4dadfe52132b7758d5",
+    "report": "reports/DEV502_SCENE_LOADING.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "host": {
+      "runtime": "d93d910d6e394ee8f3c09bda065457e5f271af25baf5b1d1f4217d8401c18020",
+      "focused": 335,
+      "pure": 1424,
+      "checkpoints": [
+        "M10",
+        "M11"
+      ],
+      "cycles_per_level": 2,
+      "levels": [
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M13"
+      ],
+      "strict_first_use_failed": [
+        "M06"
+      ],
+      "asset_lookups": 24,
+      "old_missing": 16,
+      "new_missing": 3,
+      "assisted_16ms": "M06 escort lost at 12/25",
+      "assisted_33ms": "M11 escort lost at 41/60"
+    },
+    "native": {
+      "vpk": "2ff93497fbf240970408f5d8e55f367de80dffcb74933ca5e65c978e76aac77c",
+      "self": "047f81d8e8c2042df7053be75315e64892770de95d89b01501237d470d759715",
+      "elf": "60396a658b1b39670d1eb19b9e5bfa3b962094d14162d743b748dc9edb9e9018",
+      "checkpoint": true,
+      "identity_checks_passed": 19,
+      "installed_files_compared": 7,
+      "local_install": "INSTALLED_NOT_LAUNCHED",
+      "patch_count": 892,
+      "patch_inventory_sha256": "15605011a556bee9395f9dbde0842a382b17f63ce25576cb7d667101069b3d5c",
+      "runtime_log": "ux0:data/renegade/user/logs/a35-dev502-runtime.log"
+    }
+  },
   "dev501_physical_20261229": {
     "build": "A3.5-dev501",
     "source": "1341e3e6480b20533a29a23d1daaa3d1537bbfd4",

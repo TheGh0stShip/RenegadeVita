@@ -12,6 +12,7 @@
 using GLenum = unsigned;
 using GLint = int;
 using GLuint = unsigned;
+using GLsizei = int;
 using GLfloat = float;
 enum : unsigned {
 	GL_NO_ERROR, GL_TEXTURE0 = 100, GL_TEXTURE_2D = 200,
@@ -27,7 +28,8 @@ enum : unsigned {
 	GL_OPERAND0_ALPHA, GL_OPERAND1_ALPHA, GL_OPERAND2_ALPHA,
 	GL_COMBINE, GL_REPLACE, GL_MODULATE, GL_ADD, GL_INTERPOLATE, GL_SUBTRACT,
 	GL_SRC_COLOR, GL_SRC_ALPHA, GL_CONSTANT, GL_PREVIOUS, GL_TEXTURE,
-	GL_PRIMARY_COLOR
+	GL_PRIMARY_COLOR, GL_FRAMEBUFFER, GL_FRAMEBUFFER_BINDING, GL_VIEWPORT,
+	GL_FRAMEBUFFER_COMPLETE, GL_CW, GL_CCW
 };
 enum : unsigned {
 	D3DTOP_DISABLE = 1, D3DTOP_SELECTARG1 = 2, D3DTOP_SELECTARG2 = 3,
@@ -55,6 +57,21 @@ struct {
 	unsigned texture_sampler_parameter_writes, texture_combiner_skips;
 } g_statistics = {};
 bool g_logged_first_state_cache_skip = false;
+unsigned g_active_render_target_width = 0, g_active_render_target_height = 0;
+unsigned g_applied_fog_state, g_render_state_cache, g_current_native_viewport;
+bool g_current_native_viewport_known;
+unsigned framebuffer = 0U, winding = GL_CCW, shadow_resets = 0U;
+void Invalidate_GL_State_Shadow() { ++shadow_resets; }
+void Opaque_Sort_Barrier() {}
+void glBindFramebuffer(GLenum, GLuint target) { framebuffer = target; }
+void glGetIntegerv(GLenum key, GLint *out) {
+	if (key == GL_FRAMEBUFFER_BINDING) *out = static_cast<int>(framebuffer);
+	else assert(key == GL_VIEWPORT);
+}
+GLenum glCheckFramebufferStatus(GLenum) { return GL_FRAMEBUFFER_COMPLETE; }
+void glFrontFace(GLenum value) { winding = value; }
+void glViewport(GLint, GLint, GLsizei, GLsizei) {}
+void glDepthRangef(float, float) {}
 void Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *, ...) {}
 void Record_Texture_Unsupported_Stage(unsigned) { ++g_statistics.texture_unsupported_stages; }
 void Invalidate_Original_Shader_State_Cache() {}
@@ -174,7 +191,7 @@ void upload_new() {
 	glGenTextures(1, &name);
 	if (name == 0) return;
 	glBindTexture(GL_TEXTURE_2D, name);
-	Invalidate_Texture_State_Cache();
+	Invalidate_Texture_Upload(name);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -186,7 +203,7 @@ void upload_new() {
 }
 void reupload(unsigned name) {
 	glBindTexture(GL_TEXTURE_2D, name);
-	Invalidate_Texture_State_Cache();
+	Invalidate_Texture_Upload(name);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -347,6 +364,9 @@ int run_random(unsigned seed) {
 			release(rnd(live_count));
 		} else if (op < 75U) {
 			Invalidate_Texture_State_Cache();
+		} else if (op < 82U) {
+			if (framebuffer) assert(Restore_Default_Render_Target());
+			else assert(Bind_Offscreen_Render_Target(1, 128, 128));
 		} else {
 			draw();
 		}
@@ -531,6 +551,69 @@ int main(int argc, char **argv) {
 		Apply_DX8_Texture_Stage_State(0, D3DTOP_ADDSMOOTH, D3DTA_TEXTURE,
 			D3DTA_DIFFUSE, D3DTOP_MODULATE, D3DTA_TEXTURE, D3DTA_DIFFUSE, true);
 		assert(env_calls - third == first);
+	} else if (!std::strcmp(test, "target-switch")) {
+		// Four shadow and main passes per pair of frames, six persistent
+		// textures. Re-evaluate stage bindings and inspect every sample.
+		for (unsigned frame = 0; frame < 600U; ++frame) {
+			for (unsigned pass = 0; pass < 2U; ++pass) {
+				g_current_native_viewport_known = true;
+				if (pass == 0U) assert(Bind_Offscreen_Render_Target(7, 128, 128));
+				else assert(Restore_Default_Render_Target());
+				assert(framebuffer == (pass == 0U ? 7U : 0U));
+				assert(winding == (pass == 0U ? GL_CW : GL_CCW));
+				assert(!g_current_native_viewport_known);
+				for (unsigned stage = 0; stage < 2U; ++stage) {
+					const unsigned name = 1U + 3U * stage + frame % 3U;
+					assert(!g_texture_stage_cache[stage].texture_known);
+					assert(configure(stage, name, stage ? 3U : 1U));
+					assert(bindings[stage] == name);
+					const Texture &t = textures[name];
+					assert(t.u == (stage ? GL_CLAMP_TO_EDGE : GL_REPEAT) && t.u == t.v);
+					assert(t.min == GL_LINEAR && t.mag == GL_LINEAR);
+					for (unsigned value : {name, t.u, t.v, t.min, t.mag}) mix(value);
+				}
+			}
+		}
+		assert(shadow_resets == 1200U && bind_calls == 2400U);
+		std::printf("target-switch binds=%u writes=%u trace=%08X\n", bind_calls, parameter_calls, trace);
+		assert(parameter_calls == (g_render_work_cache_mode ? 24U : 9600U));
+		Invalidate_Native_State_Cache();
+		assert(configure(0U, 3U));
+		assert(parameter_calls == (g_render_work_cache_mode ? 28U : 9604U));
+	} else if (!std::strcmp(test, "upload-scope")) {
+		assert(configure(0U, 1U));
+		assert(configure(1U, 2U, 3U));
+		glBindTexture(GL_TEXTURE_2D, 2U);
+		Invalidate_Texture_Upload(2U);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		fail_parameter = true;
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+		assert(glGetError() != GL_NO_ERROR);
+		const unsigned after = parameter_calls;
+		assert(configure(0U, 1U) && bindings[0] == 1U);
+		assert(parameter_calls == after + (g_render_work_cache_mode ? 0U : 4U));
+		assert(configure(1U, 2U, 3U));
+		assert(textures[2].u == GL_CLAMP_TO_EDGE && textures[2].v == GL_CLAMP_TO_EDGE);
+		assert(Bind_Texture_Stage(0U, 2U, true));
+		Begin_Texture_Sampler_Batch();
+		assert(configure(0U, 2U, 3U));
+		if (g_render_work_cache_mode) {
+			assert(g_pending_texture_samplers[0].pending);
+			reupload(2U);
+			assert(g_pending_texture_samplers[0].pending);
+		}
+		End_Texture_Sampler_Batch();
+		assert(textures[2].u == GL_CLAMP_TO_EDGE && bindings[0] == 2U);
+	} else if (!std::strcmp(test, "collisions")) {
+		assert(configure(0U, 1U));
+		Invalidate_Texture_Upload(1U + TEXTURE_OBJECT_SAMPLER_SLOTS);
+		assert(configure(0U, 1U));
+		assert(parameter_calls == (g_render_work_cache_mode ? 4U : 8U));
+		g_texture_object_sampler_generation = UINT32_MAX;
+		Invalidate_Native_State_Cache();
+		assert(g_texture_object_sampler_generation == 1U);
+		assert(configure(0U, 1U));
+		assert(parameter_calls == (g_render_work_cache_mode ? 8U : 12U));
 	} else if (!std::strcmp(test, "benchmark")) {
 		uint32_t fingerprint = 2166136261U;
 		for (unsigned frame = 0; frame < 600; ++frame) {

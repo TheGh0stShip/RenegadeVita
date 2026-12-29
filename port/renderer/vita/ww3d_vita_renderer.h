@@ -292,6 +292,9 @@ void Record_Texture_Checkerboard_Fallback();
 void Record_Texture_Checkerboard_Bind();
 void Record_Texture_Upload(uint64_t resident_bytes);
 void Record_Texture_Release(uint64_t resident_bytes);
+// After a raw bind and before mutating the named texture. Unknown GL
+// clients must use the full cache reset below.
+void Invalidate_Texture_Upload(uint32_t texture);
 void Invalidate_Texture_State_Cache();
 // A GL_TEXTURE matrix load outside the renderer (the DX8 boundary's
 // D3DTS_TEXTUREn path) ends the renderer's known-identity state for that stage.

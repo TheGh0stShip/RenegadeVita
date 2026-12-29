@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Scene loading and rendering · December 29, 2026
+
+[█████░] 5/6 checks complete. [Dev502](DEV502_SCENE_LOADING.md) passed focused and pure tests, the native build and Vita3K readback. Assisted replay losses in M06 and M11 and the missing M06 animation remain open. Compare M03 on both consoles and later missions on PSTV.
+
 ## Campaign, EVA, renderer and WWAudio · December 29, 2026
 
 [█████░] 5/6 [local checks](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) passed. The assisted 16 ms route still lost Sydney in M06.

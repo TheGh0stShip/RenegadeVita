@@ -2,9 +2,11 @@
 
 ## December 29, 2026
 
+[Dev502](DEV502_SCENE_LOADING.md) is the latest internal diagnostic alpha. It restores two particle definitions, the campaign transport clip and the M11 skeleton lookups. Assisted routes stopped in M06 and M11. Public releases are unchanged.
+
 [Dev501 hardware tests](DEV501_HARDWARE.md) confirmed movement and an EVA exit on the M03 beach on both devices. PSTV also resumed M10 conversation M10CON064 and showed objective 1003 in EVA. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free. These are checkpoint tests. Beta readiness remains open.
 
-[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) is the latest internal diagnostic alpha. It combines
+[Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines
 late campaign fixes, deferred EVA previews, bounded IMA audio and texture
 upload recovery. The 33 ms assisted run finished M03–M11. The 16 ms run
 lost Sydney in M06. Public downloads are unchanged.

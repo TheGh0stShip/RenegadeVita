@@ -170,7 +170,7 @@ int main() {
         source = RENDERER.read_text()
         reset = source[source.index('void Reset_Statistics()'):]
         reset = reset[:reset.index('\n}\n')]
-        for field in ('texture_resident', 'texture_bytes_resident'):
+        for field in ('texture_resident', 'texture_bytes_resident', 'material_color_cache_bytes'):
             self.assertIn('g_statistics.%s = before.%s;' % (field, field), reset)
 
     def test_array_and_immediate_layout_transitions_repatch(self):

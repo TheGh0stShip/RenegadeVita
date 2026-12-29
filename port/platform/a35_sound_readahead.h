@@ -41,6 +41,7 @@ class A35SoundReadahead {
 public:
 	struct Statistics {
 		unsigned planned, read, failed, used, overtaken, late, evicted;
+		unsigned unavailable; // subset of failed for which the factory had no file
 		size_t bytes, peak_bytes, reclaimed_bytes;
 	};
 
@@ -220,6 +221,7 @@ public:
 				std::free(data);
 				if (open) file->Close();
 				if (file != nullptr) factory.Return_File(file);
+				if (!available) ++statistics.unavailable;
 				Fail(entry);
 				return true;
 			}
@@ -272,6 +274,7 @@ public:
 			FileClass *file = factory.Get_File(entry.name.c_str());
 			if (file == nullptr || !file->Is_Available()) {
 				if (file != nullptr) factory.Return_File(file);
+				++statistics.unavailable;
 				Fail(entry);
 				continue;
 			}
@@ -379,6 +382,7 @@ public:
 			if (!image) return nullptr;
 		}
 		if (entry.uses < 255U) ++entry.uses;
+		if (entry.uses == 2U && entry.state == Ready) Note_Spoken(entry);
 		++statistics.used;
 		return image;
 	}
@@ -393,6 +397,7 @@ public:
 		index.clear();
 		for (auto &queue : front) queue.clear();
 		cursor = 0U;
+		spoken_end = 0U;
 		trim_cursor = trim_target = 0U;
 		pause_planned = false;
 		statistics = {};
@@ -505,6 +510,9 @@ private:
 	std::unordered_map<std::string, size_t> index;
 	std::vector<size_t> front[3]; // by rank, planned ones follow the cursor
 	size_t cursor = 0U;
+	// Exclusive upper bound on ready, non-shared streams opened at least
+	// twice. Indices remain stable when the level appends more sounds.
+	size_t spoken_end = 0U;
 	size_t trim_cursor = 0U, trim_target = 0U;
 	bool pause_planned = false;
 	size_t reading = 0U;
@@ -569,6 +577,13 @@ private:
 		++statistics.evicted;
 	}
 
+	void Note_Spoken(const Entry &entry)
+	{
+		if (entry.shared) return;
+		const size_t end = static_cast<size_t>(&entry - entries.data()) + 1U;
+		if (end > spoken_end) spoken_end = end;
+	}
+
 	bool Make_Room(const Entry &wanted)
 	{
 		if (static_cast<size_t>(wanted.size) > budget) return false;
@@ -578,12 +593,16 @@ private:
 		enum { Spoken, Lower_Rank, Shared, Passes };
 		const int passes = wanted.rank == Line ? Passes : wanted.rank == Remark ? Shared : Lower_Rank;
 		for (int pass = Spoken; pass < passes; ++pass) {
-			for (size_t at = entries.size(); !Room(wanted.size) && at-- > 0U;) {
-				Entry &victim = entries[at];
+			// A full cache can block the same speculative read every frame.
+			// Revisit the drained range only when a stream becomes eligible.
+			size_t at = pass == Spoken ? spoken_end : entries.size();
+			while (at && !Room(wanted.size)) {
+				Entry &victim = entries[--at];
 				if (victim.state != Ready || victim.shared != (pass == Shared)) continue;
 				if (pass == Shared || (pass == Spoken ? victim.uses >= 2U : victim.rank < wanted.rank))
 					Drop(victim);
 			}
+			if (pass == Spoken) spoken_end = at;
 		}
 		return Room(wanted.size);
 	}
@@ -593,6 +612,8 @@ private:
 		entry.data = data;
 		entry.size = size;
 		entry.state = Ready;
+		// A priority promotion can reload a previously evicted stream.
+		if (entry.uses >= 2U) Note_Spoken(entry);
 		statistics.bytes += static_cast<size_t>(size);
 		if (statistics.bytes > statistics.peak_bytes) statistics.peak_bytes = statistics.bytes;
 		++statistics.read;

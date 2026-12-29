@@ -17,7 +17,14 @@
 
 class A35SharedFiles {
 public:
-	struct Prepared { unsigned named, present, loaded, failed; bool stopped; };
+	struct Prepared {
+		unsigned named, present, loaded, failed;
+		bool stopped;
+		// The completed store owns the immutable list for the session. Keep
+		// a bounded sample even when a malformed archive rejects every load.
+		static constexpr unsigned SampleLimit = 4U;
+		const char *rejected[SampleLimit];
+	};
 
 	static A35SharedFiles &Get()
 	{
@@ -84,7 +91,10 @@ public:
 			if (A35FirstUseRecorder::Get().Has(file)) { ++result.present; return true; }
 			if (!go_on()) { result.stopped = true; return false; }
 			if (assets->Load_3D_Assets(file)) ++result.loaded;
-			else ++result.failed;
+			else {
+				if (result.failed < Prepared::SampleLimit) result.rejected[result.failed] = file;
+				++result.failed;
+			}
 			return true;
 		});
 		return result;

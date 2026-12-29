@@ -64,7 +64,7 @@ void Record_Texture_Decode() { ++decodes; }
 void Record_Texture_Checkerboard_Fallback() {}
 void Record_Texture_Upload(uint64_t n) { ++uploads; resident += n; }
 void Record_Texture_Release(uint64_t n) { assert(n <= resident); resident -= n; }
-void Invalidate_Texture_State_Cache() {}
+void Invalidate_Texture_Upload(unsigned name) { assert(name == bound); }
 void Release_Texture(uint32_t name) { assert(name && name <= names); storage[name].clear(); ++releases; }
 }
 struct TextureClass { enum MipCountType { MIP_LEVELS_ALL, MIP_LEVELS_1 }; };

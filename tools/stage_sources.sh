@@ -3131,6 +3131,14 @@ test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.cpp" | cut -d' ' -f1)" = "
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-eva-visible-preview-cpp.patch"
 test "$(sha256sum "$rv_stage/commando/dlgevaviewertab.cpp" | cut -d' ' -f1)" = "393a3fa1dc623ecbf4ac7fb7c5080cb0c5e6f84b6caf0dd8916c627979c1b304"
+test "$(sha256sum "$rv_stage/ww3d2/part_ldr.cpp" | cut -d' ' -f1)" = "f0e3377f9fe1ea2c333461d52eb5e582320a04f18077456c2a224623669838ea"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-emitter-keyframes.patch"
+test "$(sha256sum "$rv_stage/ww3d2/part_ldr.cpp" | cut -d' ' -f1)" = "dde8aeefa56832d36cc992c0869ebcefa015a54e7747ae385d91651e2b8f50cb"
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "3d44cef18ce7fc1f13f827358e4dc61bd0b148fb6a61895a12f5d774a1810ce2"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-transport-hierarchy.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hrawanim.cpp" | cut -d' ' -f1)" = "883efc46f47abd0bdddea38b484d329355519983aa4d2b31adcf4d81580863be"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

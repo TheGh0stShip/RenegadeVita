@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Transport animation · December 29, 2026
+
+[Dev502](../DEV502_SCENE_LOADING.md) now resolves the raw transport animation through the hierarchy of the model named by the original cinematic. Verify rotor motion in the drop sequence.
+
 ## Physical movement · December 29, 2026
 
 [Hardware record](../DEV501_HARDWARE.md) covers the same beach checkpoint on both devices. All 657 measured renders closed. The movement totals were 25.24 game units on PSTV and 6.67 on handheld. Both entered EVA and quit. The PSTV footage missed 68 frames. This does not cover village progression or the keycard route.

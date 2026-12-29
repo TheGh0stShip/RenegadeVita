@@ -336,6 +336,7 @@ python3 -m unittest tools.test_runtime_log_contract tools.test_verify_candidate_
 
 echo "Clean-restaging original source pools with the deterministic patch set..."
 bash "$rv_root/tools/stage_sources.sh"
+python3 -B "$rv_root/tools/list_script_sounds.py" --check
 python3 -m unittest tools.test_scoreboard_wide_literals tools.test_m09_keycard_reentry tools.test_m03_gunboat
 python3 -m unittest tools.test_vita_text_readiness tools.test_vita_demo_ending tools.test_wwui_resource_styles tools.test_vita_touch_presentation tools.test_vita_user_settings tools.test_vita_text_entry tools.test_vita_select_tap tools.test_vita_m13_cinematic_preparation
 python3 -m unittest tools.test_cinematic_save

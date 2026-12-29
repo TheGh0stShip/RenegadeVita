@@ -210,6 +210,28 @@ void HRawAnimClass::Free(void)
 }
 
 
+// X3I_GDI_Drop_PowerUp puts this raw clip on V_GDI_TRNSPT. The retail
+// transport models share the same 17 pivots, but the clip names a separate
+// tree that is absent from the data. Only borrow the node layout. Keep the
+// original clip name, timing, hierarchy identifier and motion channels.
+static HTreeClass *Transport_Clip_Base_Pose(const W3dAnimHeaderStruct &header)
+{
+	if (header.Version != W3D_MAKE_VERSION(4,1) || header.NumFrames != 60U ||
+		header.FrameRate != 30U || stricmp(header.HierarchyName, "V_NOD_CHINOOK") ||
+		stricmp(header.Name, "VF_NOD_CHINOOK")) return NULL;
+	HTreeClass *tree = WW3DAssetManager::Get_Instance()->Get_HTree("V_GDI_TRNSPT");
+	if (!tree || tree->Num_Pivots() != 17) return NULL;
+	static const struct { int index; const char *name; } animated[] = {
+		{1, "V_FUSELAGE"}, {6, "WHEELP01"}, {7, "WHEELP03"},
+		{8, "WHEELP02"}, {9, "ROTOR00"}, {10, "ROTOR01"}
+	};
+	for (const auto &pivot : animated) {
+		const char *actual = tree->Get_Bone_Name(pivot.index);
+		if (!actual || stricmp(actual, pivot.name)) return NULL;
+	}
+	return tree;
+}
+
 /*********************************************************************************************** 
  * HRawAnimClass::Load -- Loads hierarchy animation from a file                                   * 
  *                                                                                             * 
@@ -267,6 +289,7 @@ int HRawAnimClass::Load_W3D(ChunkLoadClass & cload)
    strncpy(HierarchyName,aheader.HierarchyName,W3D_NAME_LEN);
 
 	HTreeClass * base_pose = WW3DAssetManager::Get_Instance()->Get_HTree(HierarchyName);
+	if (base_pose == NULL) base_pose = Transport_Clip_Base_Pose(aheader);
 	if (base_pose == NULL) {
 		goto Error;
 	}

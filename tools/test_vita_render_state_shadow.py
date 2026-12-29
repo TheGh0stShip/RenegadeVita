@@ -40,7 +40,7 @@ def function_body(source, signature):
 
 def shadow_block(source):
     start = source.index('// Exact GL-level shadow of the fixed-function raster state')
-    end = source.index('void Invalidate_Native_State_Cache()')
+    end = source.index('void Invalidate_Render_Target_State()')
     return source[start:end]
 
 
@@ -126,7 +126,10 @@ class VitaRenderStateShadowTests(unittest.TestCase):
         self.assertIn('Shadow_Load_Transforms(NULL, NULL);',
                       function_body(source, 'void Begin_Frame(bool clear_color, bool clear_depth, float red, float green,'))
         # Invalidation points and the runtime switch/telemetry.
-        self.assertIn('Invalidate_GL_State_Shadow();', function_body(source, 'void Invalidate_Native_State_Cache()'))
+        full = function_body(source, 'void Invalidate_Native_State_Cache()')
+        self.assertIn('Invalidate_Render_Target_State();', full)
+        self.assertIn('Invalidate_Texture_Object_Samplers();', full)
+        self.assertIn('Invalidate_GL_State_Shadow();', function_body(source, 'void Invalidate_Render_Target_State()'))
         apply_state = function_body(source, 'bool Apply_DX8_Render_State(uint32_t state, uint32_t value)')
         error_path = apply_state[apply_state.index('const GLenum error = glGetError();'):]
         self.assertIn('Invalidate_GL_State_Shadow();', error_path[:error_path.index('return false;')])

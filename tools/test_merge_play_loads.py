@@ -55,6 +55,8 @@ class MergePlayLoadsTests(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         folder = Path(self.folder.name)
         archive(folder / "always.dat", {
+            "rig.w3d": chunk(0x100, chunk(0x101, struct.pack("<I16s", 1, b"RIG"), False)),
+            "mixed.w3d": chunk(0x100, chunk(0x101, struct.pack("<I16s", 1, b"MIXED"), False)) + chunk(0x700, b""),
             "H_A_D3B4.w3d": animation("H_A_D3B4", "S_A_HUMAN"),
             "H_A_J04C.w3d": animation("H_A_J04C", "S_A_HUMAN"),
             "H_A_F2A0.w3d": animation("H_A_F2A0", "S_A_HUMAN"),
@@ -84,8 +86,15 @@ class MergePlayLoadsTests(unittest.TestCase):
         self.assertEqual(tool.read_list(text), known)
         self.assertLess(text.index("BOOM"), text.index("S_A_HUMAN"))
         header = tool.write_header(known)
-        self.assertIn('{ "M13.mix", true, "S_A_HUMAN.H_A_J04C" }', header)
+        self.assertIn('{ "M13.mix", RecordedFirstUse::Animation, "S_A_HUMAN.H_A_J04C" }', header)
         self.assertNotIn("bang.wav", header)
+
+    def test_standalone_hierarchy_and_mixed_model(self):
+        log = "RVFIRST1 M11.mix\nm 17 RiG.w3d\nm 31 mixed.w3d\nEND 2\n"
+        known = tool.merge({}, log, self.archives)
+        self.assertEqual(known, {("M11.mix", "h", "RIG"): 17, ("M11.mix", "m", "MIXED"): 31})
+        self.assertIn("RecordedFirstUse::Hierarchy", tool.write_header(known))
+        self.assertEqual(tool.read_list(tool.write_list(known)), known)
 
     def test_shared_files_need_no_entry(self):
         log = ("A4 level preparation: begin owner=initial-load archive=M13.mix campaign=1\n"

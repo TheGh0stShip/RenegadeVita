@@ -61,7 +61,7 @@ void glTexParameteri(unsigned target,unsigned key,unsigned value){
 }
 unsigned glGetError(){unsigned e=error;error=0;return e;}
 namespace RenegadeVitaRenderer {
- void Invalidate_Texture_State_Cache(){}
+ void Invalidate_Texture_Upload(unsigned name){assert(name == bound);}
  void Release_Texture(unsigned id){deleted.push_back(id);texture_slots[id].status=0;}
  void Record_Texture_Release(uint64_t bytes){++released_count;released_bytes=bytes;}
  void Record_Texture_Upload(uint64_t bytes){++uploaded_count;uploaded_bytes=bytes;}

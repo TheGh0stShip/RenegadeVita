@@ -1,4 +1,4 @@
-# Files that play still loaded, by mission: kind (a animation, m model, s sound),
+# Files that play still loaded, by mission: kind (a animation, h hierarchy, m model, s sound),
 # longest load in microseconds, name. Kept by tools/merge_play_loads.py.
 M00_TUTORIAL.mix a 45367 S_A_HUMAN.H_A_X33C
 M00_TUTORIAL.mix a 28494 S_A_HUMAN.H_A_J15C
@@ -57,7 +57,7 @@ M01.mix a 23639 S_A_HUMAN.H_A_J99A
 M01.mix m 21272 SFX_GDI_ORCA
 M01.mix m 21241 W_C4-R
 M01.mix a 21052 S_A_HUMAN.H_A_A0A0_L41
-M01.mix m 20090 S_Z_HEAD
+M01.mix h 20090 S_Z_HEAD
 M01.mix m 18799 W_PIST_B
 M01.mix a 17465 S_A_HUMAN.H_A_HOST_L2C
 M01.mix m 16972 SFX_NOD_HELI
@@ -78,7 +78,7 @@ M01.mix m 10578 GRNSHL_1
 M01.mix a 9307 S_A_HUMAN.H_A_J08C
 M01.mix m 9249 EXPLOSION_1
 M01.mix m 8817 AG_EXPLOSION_2
-M01.mix m 8804 S_Z_HUMAN
+M01.mix h 8804 S_Z_HUMAN
 M01.mix m 8646 AG_GENERICEXP2
 M01.mix m 8579 EXPLOSION_2
 M01.mix m 8393 P_IONB
@@ -169,9 +169,9 @@ M10.mix m 12701 V_NOD_SSM_MISSL
 M10.mix m 3203 V_AG_NOD_SSM_MS
 M11.mix m 44608 V_NOD_APACHE
 M11.mix m 40705 V_GDI_ORCA
-M11.mix m 5254 S_Z_HUMAN
+M11.mix h 5254 S_Z_HUMAN
 M11.mix m 3943 AG_PUCREATION
-M11.mix m 3258 S_Z_HEAD
+M11.mix h 3258 S_Z_HEAD
 M13.mix m 117522 XG_IONC_PART1
 M13.mix m 95409 E_SAND
 M13.mix a 74371 S_A_HUMAN.H_A_A0A0_L32

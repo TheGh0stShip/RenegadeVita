@@ -1154,7 +1154,7 @@ bool Upload_Retained_DDS_Chain(IDirect3DTexture8 *texture, bool replace,
 	if (replace) glGenTextures(1, &native);
 	if (native == 0U) return false;
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
 		texture->MipLevels > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -1231,7 +1231,7 @@ bool Upload_Texture_Level_From_Surface(IDirect3DTexture8 *texture, UINT level)
 		if (native == 0U) return false;
 	}
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
 		texture->GetLevelCount() > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -1438,7 +1438,7 @@ IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(IDirect3DSurface8 *surface,
 		return NULL;
 	}
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -1567,7 +1567,7 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 		return Create_Checkerboard_Fallback();
 	}
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -1639,7 +1639,7 @@ IDirect3DTexture8 *Create_Checkerboard_Fallback()
 	glGenTextures(1, &native);
 	if (native == 0U) { delete texture; return NULL; }
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -1897,7 +1897,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		glGenTextures(1, &fast_native);
 		if (fast_native != 0U) {
 			glBindTexture(GL_TEXTURE_2D, fast_native);
-			RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+			RenegadeVitaRenderer::Invalidate_Texture_Upload(fast_native);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
 				native_levels > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -1967,7 +1967,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	}
 	texture->NativeTexture = native;
 	glBindTexture(GL_TEXTURE_2D, native);
-	RenegadeVitaRenderer::Invalidate_Texture_State_Cache();
+	RenegadeVitaRenderer::Invalidate_Texture_Upload(native);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
 		mip_count > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

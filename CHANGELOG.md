@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev502](reports/DEV502_SCENE_LOADING.md) restores two particle definitions, loads the original transport clip, and avoids repeated texture and audio queue work. Campaign progression remains under test.
+
 - [Physical checks](reports/DEV501_HARDWARE.md) cover M03 on handheld and PSTV, the M10 conversation and objective display, and an M08 memory test. The stationary M08 test reached 10,800 frames with 12.14 MB of video memory free.
 
 - [Dev501](reports/DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) combines campaign, EVA, audio and texture work in one internal diagnostic package. It restores five animation references and an M11 voice cue. No download changed.

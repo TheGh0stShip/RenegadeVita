@@ -90,6 +90,8 @@ public:
 		const unsigned texts = A35LevelTexts::Get().Prepare(*_TheFileFactory, root_factory, level);
 		Host_Prepare_Level_As_Console(level, root_factory);
 		const A35SharedFiles::Prepared listed = A35SharedFiles::Get().Load_Listed([] { return true; });
+		for (const char *file : listed.rejected)
+			if (file) printf("a31.shared_rejected map=%s file=%.96s\n", level, file);
 		Prepare_Pictures(level);
 		printf("a31.level_texts map=%s kept=%u bytes=%u\n", level, texts, A35LevelTexts::Get().Bytes());
 		const RenegadeAssetStore::Statistics files = A35SharedFiles::Get().Get_Statistics();

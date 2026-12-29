@@ -27,6 +27,92 @@ def exercise(code):
 
 
 class Presentation(unittest.TestCase):
+    def test_transport_clip_requires_compatible_tree(self):
+        src = (ROOT / "staging/ww3d2/hrawanim.cpp").read_text()
+        start = src.index("static HTreeClass *Transport_Clip_Base_Pose(")
+        fallback = src[start:src.index("\n}", start) + 2]
+        self.assertIn("if (base_pose == NULL) base_pose = Transport_Clip_Base_Pose(aheader);", src)
+        exercise(r"""
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#include <initializer_list>
+#define stricmp strcasecmp
+#define W3D_MAKE_VERSION(a,b) ((a << 16) | b)
+struct W3dAnimHeaderStruct {
+    unsigned Version = 0x40001;
+    const char *Name = "vf_nod_chinook", *HierarchyName = "v_NOD_chinook";
+    unsigned NumFrames = 60, FrameRate = 30;
+};
+struct HTreeClass {
+    int count = 17;
+    int Num_Pivots() const { return count; }
+    const char *names[17] = {nullptr,"V_FUSELAGE",nullptr,nullptr,nullptr,nullptr,
+        "WHEELP01","WHEELP03","WHEELP02","ROTOR00","ROTOR01"};
+    const char *Get_Bone_Name(int i) const { assert(i >= 0 && i < count); return names[i]; }
+} tree;
+struct WW3DAssetManager {
+    static WW3DAssetManager *Get_Instance() { static WW3DAssetManager a; return &a; }
+    HTreeClass *available = &tree;
+    HTreeClass *Get_HTree(const char *n) { assert(!strcmp(n,"V_GDI_TRNSPT")); return available; }
+};
+""" + fallback + r"""
+int main() {
+    W3dAnimHeaderStruct h;
+    assert(Transport_Clip_Base_Pose(h) == &tree);
+    for (int i : {1,6,7,8,9,10}) {
+        auto original = tree.names[i];
+        tree.names[i] = "WRONG";
+        assert(!Transport_Clip_Base_Pose(h));
+        tree.names[i] = original;
+    }
+    tree.count = 16;
+    assert(!Transport_Clip_Base_Pose(h));
+    tree.count = 17;
+    h.Name = "OTHER";
+    assert(!Transport_Clip_Base_Pose(h));
+    h = {}; h.HierarchyName = "OTHER";
+    assert(!Transport_Clip_Base_Pose(h));
+    h = {}; h.NumFrames = 59;
+    assert(!Transport_Clip_Base_Pose(h));
+    h = {}; h.Version = 0x20000;
+    assert(!Transport_Clip_Base_Pose(h));
+    h = {}; h.FrameRate = 24;
+    assert(!Transport_Clip_Base_Pose(h));
+    h = {}; WW3DAssetManager::Get_Instance()->available = nullptr;
+    assert(!Transport_Clip_Base_Pose(h));
+}
+""")
+
+    @unittest.skipUnless((LOCAL / "always.dat").exists(), "private retail data unavailable")
+    def test_transport_animation_channels(self):
+        from tools.renegade_cinematic_dependency_scan import MixArchive
+
+        def chunks(data):
+            at = 0
+            while at < len(data):
+                tag, length = struct.unpack_from("<II", data, at)
+                end = at + 8 + (length & 0x7fffffff)
+                self.assertLessEqual(end, len(data))
+                yield tag, data[at + 8:end]
+                at = end
+
+        archive = MixArchive(LOCAL / "always.dat")
+        def pivots(file):
+            tree = dict(chunks(archive.read_binary(file)))[0x100]
+            return dict(chunks(tree))[0x102]
+        layout = pivots("V_GDI_TRNSPT.w3d")
+        self.assertEqual(layout, pivots("V_NOD_TRNSPT.w3d"))
+        self.assertEqual(len(layout), 17 * 60)
+        raw = dict(chunks(archive.read_binary("vf_nod_chinook.w3d")))[0x200]
+        tracks = [struct.unpack_from("<H", b, 8)[0] for t, b in chunks(raw) if t == 0x202]
+        self.assertEqual(sorted(tracks), [1, 1, 6, 7, 8, 9, 10])
+        self.assertEqual([layout[i*60:i*60+16].split(b"\0")[0] for i in sorted(set(tracks))],
+                         [b"V_FUSELAGE", b"WHEELP01", b"WHEELP03", b"WHEELP02", b"ROTOR00", b"ROTOR01"])
+        scene = archive.read_binary("X3I_GDI_Drop_PowerUp.txt").lower()
+        self.assertIn(b'"v_gdi_trnspt"', scene)
+        self.assertIn(b'"v_nod_chinook.vf_nod_chinook"', scene)
+
     def test_selected_preview_is_ready_before_camera(self):
         source = (ROOT / "staging/commando/dlgevaviewertab.cpp").read_text("latin1")
         init = source[source.index("ListCtrl->Sort (ListSortCallback"):].split("\n}", 1)[0]

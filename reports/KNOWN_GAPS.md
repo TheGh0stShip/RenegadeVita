@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev502](DEV502_SCENE_LOADING.md) still lacks the M06 fall-fire animation tracks numbered 02, 03 and 05. Evaluate their scene behavior against retail. One shared file still returns a loader failure. Assisted runs lost Sydney in M06 and M11. The 28 unresolved audio names are loading-plan findings, with audible impact still unknown.
+
 The [physical runs](DEV501_HARDWARE.md) leave several questions open. PSTV M03 retained 198 of 266 gameplay pictures. Both devices recorded slow frames. M03 had 13 failed read-ahead entries. M10 reported 434 initial dynamic entries against 437 on host. The evidence does not identify the differing objects. Check these paths and normal late campaign progression before beta.
 
 [Dev501](DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) still needs in-game visual confirmation of the M06 floor effect and M11 pivot, the voice fallback’s attenuation, and normal progression beyond the M06 escort. The 16 ms host run lost Sydney again at step 12 of 25.

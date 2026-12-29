@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Skeletons and dialogue · December 29, 2026
+
+[Dev502](../DEV502_SCENE_LOADING.md) resolves both standalone head and body hierarchies and includes the dialogue fallback in the sound preload table. The two-cycle host check passed. The longer 33 ms assisted route lost Sydney at step 41 of 60.
+
 ## Sydney and Petrova · December 29, 2026
 
 [Dev501](../DEV501_CAMPAIGN_AUDIO_AND_RENDERING.md) pairs four attachment animations with the actor tracks and restores a voice line through the original WAV fallback API. Host tests check the callback sequence and exact asset headers. Visual alignment, audible distance and normal completion remain open.

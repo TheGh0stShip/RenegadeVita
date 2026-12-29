@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev505](DEV505_ENGINE.md) corrects M04, M07 and M11 guidance on newly issued objectives. Older saved objectives retain their saved markers. Confirm the revised guidance in play. Two M10 targets need more evidence. M04 weather and M11 frame time remain open.
+[Dev505 console checks](DEV505_HARDWARE.md) confirmed M04, M07 and M11 markers on fresh saves. Retain older saves as a separate compatibility question. M10 objectives 1013 and 1014 have no confirmed persistent pending interval. M04 weather, M11 rendering, occasional silent audio buffers and M07’s guarded stop remain open.
 
 [Dev504 console results](DEV504_HARDWARE.md) leave M04 weather and M11 frame pacing open. The two M09 repeats stayed below 33.33 ms in their first 120 frames. M04 extraction directions disagree and pending M07 and M11 destinations lack radar markers. Check newly issued objectives and active saves.
 

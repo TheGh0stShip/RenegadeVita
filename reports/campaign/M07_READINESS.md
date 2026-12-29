@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 840 complete frames. The pre-movement check could not confirm the foreground title. The session stayed stationary and ended with a controlled stop. A separate capture showed the new blue star for 708 near (111, 462) in two frames. EVA opened on 709. The timing run recorded one silent buffer at startup.
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 307 complete renders, 1.11 game units of travel and the matching description for objective 709. The short path establishes only initial movement and objective state. Arrival, resistance and extraction still need normal play.

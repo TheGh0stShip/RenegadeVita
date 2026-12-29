@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 215 complete frames. M11 averaged 28.19 FPS. Mesh submission took 13.06 ms per frame over the first 120. A separate active-objective save showed the green star at (73, 410) twice. EVA showed pending objective 11. The escort and full ending remain unverified.
+
 ## Dev502 opening on PSTV · December 29, 2026
 
 [The original opening checkpoint](../DEV502_HARDWARE.md) restored 325 physical objects, 518 observer references and the Kane and Blackhand conversation. The player died at frame 434 when left idle. M11 movement reached EVA with objective 8, but the opening scene ran below 30 FPS. This test does not cover the final escort or finale.

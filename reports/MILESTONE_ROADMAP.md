@@ -2,7 +2,7 @@
 
 ## December 29, 2026
 
-[Dev505](DEV505_ENGINE.md) passed the build checks. Next, test the M07 and M11 markers on hardware and compare M11 and M03 timing. Full progression, listening, visual parity and stability checks remain open.
+[Dev505 hardware checks](DEV505_HARDWARE.md) cover M03–M11. Next, follow the M06 and M11 escorts through normal play, isolate the M04 rain and M11 mesh costs and check both early and mid-session audio contention. Repeat the M07 menu exit when the foreground is stable.
 
 [Dev504 timing checks](DEV504_HARDWARE.md) are complete. The next priorities are M04 first-frame weather, M11 pacing and campaign navigation. Keep listening, visual parity, mission completion and stability checks open.
 

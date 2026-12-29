@@ -2,6 +2,8 @@
 
 **December 29, 2026 · Internal diagnostic alpha**
 
+[Console results](DEV505_HARDWARE.md) cover M03 through M11, including the three revised radar targets on PSTV. The tests below describe the build before deployment. [GitHub Actions](https://github.com/TheGh0stShip/RenegadeVita/actions/runs/52501117652) passed the ARM build and both host sanitizer jobs.
+
 This build changes how three missions guide the player and how WW3D chooses scene detail. [Dev504 console results](DEV504_HARDWARE.md) showed that M11 still spends about 23 ms rendering an opening frame. The changes below remove repeated work without reducing the requested detail. They do not establish a console speedup. Public downloads remain unchanged.
 
 ## Mission guidance

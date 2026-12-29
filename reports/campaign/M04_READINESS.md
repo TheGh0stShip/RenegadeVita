@@ -1,5 +1,9 @@
 # M04 cargo ship readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 363 complete frames. With a single step behind the loading picture, the first frame spent 71.141 ms on rain queries. A separate test reloaded a fresh extraction save. The PSTV radar star covered (82, 437) at frames 21 and 58 and the HUD read Protect at 20 m. EVA opened on pending objective 800. The [original victory check](../DEV505_ENGINE.md#mission-guidance) still needs a normal playthrough.
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 279 complete renders, 4.12 game units of travel and the matching description for objective 100. The first displayed frame spent 78.706 ms on weather rays. One mixer lock miss occurred by frame 120.

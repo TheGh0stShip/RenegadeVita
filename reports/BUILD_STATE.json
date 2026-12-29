@@ -1,4 +1,216 @@
 {
+  "dev505_physical_20261229": {
+    "report": "reports/DEV505_HARDWARE.md",
+    "engine_commit": "d086e3e8638e6d4fd809e3dcf15f44508724eda0",
+    "self_sha256": "cb5c31bf8b56fe52d49efec48a1836c0476774a3f8a559c60bc3980970b1d21e",
+    "engineering_checks": 6,
+    "physical_acceptance": false,
+    "public_release": false,
+    "timing_clean_exits": 8,
+    "timing_guarded_stops": 1,
+    "timing_verified_restores": 9,
+    "complete_timing_frames": 3914,
+    "complete_windows_cross_checked": 29,
+    "opening_frames_over_33333_us": 79,
+    "sessions": {
+      "handheld/dev505-m03-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "de208208545bffa5259b8be2050f22919674dcadfd893748b13bf4070a402d3d",
+        "frames": 361,
+        "first_120_mean_p95_ms": [
+          26.439,
+          41.511
+        ],
+        "over_33333_us": 15,
+        "output_written_failed_starved": "3277/0/0"
+      },
+      "pstv/dev505-m04-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "6e0da50319c57ed8c501b6abe593dfdd8120be496ef3424f93380250466f46cd",
+        "frames": 363,
+        "first_120_mean_p95_ms": [
+          16.935,
+          17.702
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2618/0/0"
+      },
+      "pstv/dev505-m05-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "bdd1d51284ee4d87fd4cf96ae09aff9122cd393db4edd4ab747133e670b0eed6",
+        "frames": 290,
+        "first_120_mean_p95_ms": [
+          17.554,
+          21.269
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "2221/0/0"
+      },
+      "pstv/dev505-m06-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "first_mixer_wait": {
+          "reported_at_frame": 120,
+          "cumulative_misses": 1,
+          "queued_frames": 0,
+          "retry_us": 94,
+          "next_boundary": 1,
+          "us_to_boundary": 530
+        },
+        "session_sha256": "c0540bb5886d85a6d78a7f4aa7a55f2994480370e95269be51fad0ea748fb359",
+        "frames": 324,
+        "first_120_mean_p95_ms": [
+          17.387,
+          20.249
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2343/0/1"
+      },
+      "pstv/dev505-m07-01": {
+        "clean_exit": false,
+        "stationary": true,
+        "first_mixer_wait": {
+          "reported_at_frame": 0,
+          "cumulative_misses": 1,
+          "queued_frames": 0,
+          "retry_us": 106,
+          "next_boundary": 1,
+          "us_to_boundary": 1
+        },
+        "session_sha256": "2e8259d82fe4228e058310ddd6623757d1d0446ff29957872d95c3604465fc03",
+        "frames": 840,
+        "first_120_mean_p95_ms": [
+          17.868,
+          23.616
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "2365/0/1"
+      },
+      "pstv/dev505-m08-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "326e48db31b36bf5dd2d55486a772e818de790c032cbc9d856165550943a8da5",
+        "frames": 323,
+        "first_120_mean_p95_ms": [
+          17.211,
+          21.524
+        ],
+        "over_33333_us": 1,
+        "output_written_failed_starved": "2787/0/0"
+      },
+      "pstv/dev505-m09-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "c0012a692728420e222f2cb542c4c65fa185a48826dcd17d2aaeb77896c3b4d4",
+        "frames": 399,
+        "first_120_mean_p95_ms": [
+          17.133,
+          20.084
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "2642/0/0"
+      },
+      "pstv/dev505-m10-01": {
+        "clean_exit": true,
+        "stationary": true,
+        "session_sha256": "7f49083d2f958d6941e6e0b136737ec5b4119ed68c826f06f35da5de4973161b",
+        "frames": 799,
+        "first_120_mean_p95_ms": [
+          17.302,
+          21.046
+        ],
+        "over_33333_us": 0,
+        "output_written_failed_starved": "3127/0/0"
+      },
+      "pstv/dev505-m11-01": {
+        "clean_exit": true,
+        "stationary": false,
+        "session_sha256": "c86285fffe63cecdce85e62172b78532896bcbad462bd85292cb6707aa1e0c61",
+        "frames": 215,
+        "first_120_mean_p95_ms": [
+          33.535,
+          38.616
+        ],
+        "over_33333_us": 61,
+        "output_written_failed_starved": "2578/0/0"
+      }
+    },
+    "marker_sessions": [
+      {
+        "mission": "M04",
+        "save_sha256": "46b3eeb51ea6597489e1798bab3ba703a966b877bd7caa80223791de39654d10",
+        "session_sha256": "66c3f799846c8cce9e34aebdc215f4b579d863cbda2ba6b22c2f600349f736b7",
+        "frames": 67,
+        "restored_files": 23,
+        "images": {
+          "0001-M04-f000021-s0040-level_start.bmp": "708a28419efc26a186126e375358aadc96d2f43807c105833137381a5de3f5bc",
+          "0002-M04-f000058-s0042-timer.bmp": "ae263143e3f2f25af71200a75a00eb6c833075c221f6e3a6cac6ee2264d8bd75"
+        },
+        "output_written_failed_starved": "2328/0/0"
+      },
+      {
+        "mission": "M07",
+        "save_sha256": "a7baf0aa8deba46b3c18d8dc863bd3e80ed0c7d745cc17083012df6d3d39b264",
+        "session_sha256": "e5465ec0c4b4cd40c0bc80bdf90c8c9a9040a691b903509298e81ab34aec04be",
+        "frames": 203,
+        "restored_files": 23,
+        "images": {
+          "0001-M07-f000082-s0039-level_start.bmp": "f9d88e5378a1275d22f1787caba48dcf90b3189bb985fdc79144cdbdf31648d4",
+          "0002-M07-f000201-s0041-timer.bmp": "24f0b3af9a6977b51b0f4e4ed2c8303d2f26e2253837bf092335d18e2d0d25af"
+        },
+        "output_written_failed_starved": "2459/0/0"
+      },
+      {
+        "mission": "M11",
+        "save_sha256": "daebc22b036729f42a102f53f0cb5d10feec1d8759c95ca74193a36633e78ce3",
+        "session_sha256": "8576923e51ddeec025f6ba667fc603bbc5ae31ab0b854126031cdedefa2bfdbb",
+        "frames": 63,
+        "restored_files": 23,
+        "images": {
+          "0001-M11-f000023-s0038-level_start.bmp": "77cb995932ea4982845469d67bcdf0246eb02f3052462382186a50db0e084987",
+          "0002-M11-f000062-s0040-timer.bmp": "ae490ecf52e2ba4d8682b57853b464d7752e4f5371e336ee0b17bea20294cc57"
+        },
+        "output_written_failed_starved": "2412/0/0"
+      }
+    ],
+    "recording_session": {
+      "mission": "M10",
+      "session_sha256": "5bee6737bd6309f80e0a1ec2876b1976418fc3b35716eb0988de2a287297a541",
+      "frames": 1296,
+      "travel": 37.183,
+      "elapsed_fps": 59.68,
+      "clean_exit": true,
+      "restored_files": 23,
+      "output_written_failed_starved": "3476/0/0",
+      "music_excluded": true,
+      "gameplay_pictures": 670,
+      "gameplay_dropped": 626,
+      "stereo_blocks": 1028,
+      "stereo_dropped": 0,
+      "mjpeg_sha256": "1841a80098c4c77ae4fe99d71078088556dbeca51fe8febb7ea052054034f955",
+      "audio_sha256": "f84f9b6d1b3f8837bed12feef24ca353ee1796a278e601942ac59e77d98e4005",
+      "excerpt": {
+        "first_gameplay_frame": 448,
+        "last_gameplay_frame": 813,
+        "duration_us": 6156104,
+        "pictures": 209,
+        "highest_gap_us": 67741,
+        "average_fps": 33.95,
+        "stereo_sample_frames": 295493
+      },
+      "mp4_sha256": "d9ce11bf1647c1740f6d62b6a94e5e17cf428aa47d271d4fecb2959282bc4620",
+      "menu_cut": {
+        "pictures": 421,
+        "duration_us": 11729548,
+        "menu_audio": false,
+        "sha256": "2a6f455d95bcc83d1d5752888814a862f9441ab9ecb02f16c567c7b710e943df"
+      }
+    },
+    "verified_restores_all_sessions": 13
+  },
   "dev505_engine_20261229": {
     "build": "A3.5-dev505",
     "report": "reports/DEV505_ENGINE.md",

@@ -1,5 +1,9 @@
 # M05 campaign readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 290 complete frames. The player moved 4.05 units and EVA selected objective 503. All 120 opening frames were below 33.33 ms. The mixer reported 2,221 successful output writes with no starvation. Normal completion remains open.
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 322 complete renders, 3.99 game units of travel and the matching description for objective 503. The gameplay session recorded zero silent mixer buffers. One appeared later as the frontend restarted.

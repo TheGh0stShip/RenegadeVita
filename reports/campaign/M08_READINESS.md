@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 323 complete frames. Frame 17 again carried the largest opening cost, with 23.428 ms in physics. The player moved 1.34 units before EVA selected 801 and the game exited normally. The short route does not exercise the later boss encounter.
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 339 complete renders, 1.34 game units of travel and the matching description for objective 801. This early checkpoint differs from the assisted dev501 fixture. Frame 17 spent 23.609 ms on vehicle physics.

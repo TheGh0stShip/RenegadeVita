@@ -2,7 +2,7 @@
 
 ## Campaign guidance and scene detail · December 29, 2026
 
-[█████░] 5/6 dev505 engineering checks complete. [Host results](DEV505_ENGINE.md) cover all nine missions from M03 to M11. Three assisted M04 handoffs reached M05. Four active M07 and M11 marker saves reloaded. The native package and Vita3K file checks passed. Matched console tests remain.
+[██████] 6/6 dev505 engineering checks complete. [Dev505 hardware results](DEV505_HARDWARE.md) cover 3,914 complete frames across M03–M11 on Vita and PSTV. Separate PSTV captures confirmed the M04, M07 and M11 markers. Eight timing sessions exited normally. M07 stopped under a foreground guard. M04 still hit 86.88 ms on its first frame and M11 averaged 28.19 FPS. This is an internal alpha. Public downloads are unchanged. Host tests, native package and Vita3K readback passed. Normal campaign progression, audio fidelity and long play remain open.
 
 ## Native campaign loading, weather and sound · December 29, 2026
 

@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev505 on Vita · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 361 complete frames. The first 120 frames averaged 26.439 ms. Frame 12 took 50.553 ms, including roughly 16 ms in post-update work. The handheld moved 6.60 game units and exited normally. Rotor motion and full mission progression still need observation.
+
 ## Transport animation · December 29, 2026
 
 [Dev502](../DEV502_SCENE_LOADING.md) now resolves the raw transport animation through the hierarchy of the model named by the original cinematic. Verify rotor motion in the drop sequence.

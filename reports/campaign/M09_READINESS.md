@@ -1,5 +1,9 @@
 # M09 readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 399 complete frames. Frame five took 26.584 ms. All 120 opening frames stayed below 33.33 ms with no foreground reads or seeks. EVA selected objective 900. This supports retaining the [effect preload](../DEV504_ENGINE.md).
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 308 complete renders, 3.91 game units of travel and the matching description for objective 900. Frame 5 took 72.269 ms with two seeks and one read. The run did not reach evacuation. A silent mixer block occurred during later frontend initialization.

@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev505](DEV505_ENGINE.md) fixed M04, M07 and M11 guidance and matched all 18 host detail traces. | Test newly issued markers on both consoles and measure frame cost. |
+| [Dev505 hardware](DEV505_HARDWARE.md) recorded 3,914 timing frames in nine missions. The M04, M07 and M11 markers appeared at the predicted locations on PSTV. | Confirm the full routes, audio and sustained performance. Repeat M07’s interrupted menu exit. |
+| [Dev505](DEV505_ENGINE.md) fixed M04, M07 and M11 guidance and matched all 18 host detail traces. | Older saves can retain their previous markers. |
 | [Dev504 hardware](DEV504_HARDWARE.md) recorded nine clean timing sessions on six missions across both consoles. | Continue M04 weather, M11 rendering and audio checks under sustained load. |
 | [Dev504](DEV504_ENGINE.md) prepared all 28 pictures in 18 M03–M11 loads. Five sound restoration cases played and ended correctly on host. | Confirm restored sounds by listening during play. |
 | [Dev503 hardware](DEV503_HARDWARE.md) recorded eight clean exits across six missions on handheld and PSTV. | Investigate the repeated M09 delay and M11 frame cost. Check pictures and sound in play. |

@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 324 complete frames. The first frame took 39.283 ms. EVA selected 601. A silent audio buffer was logged after initialization by frame 120. Recheck playback during loading and play, and follow the escort through the collapse.
+
 ## Dev502 on PSTV · December 29, 2026
 
 [The checkpoint trial](../DEV502_CAMPAIGN_TIMING.md) recorded 338 complete renders, 3.22 game units of travel and the matching description for objective 601. The first displayed frame spent 18.108 ms on weather rays. In a separate host check, zones 2, 3 and 8 each created one emitter after Sydney’s relocation event. Zone 6 stayed inactive. No animation lookup was relaxed.

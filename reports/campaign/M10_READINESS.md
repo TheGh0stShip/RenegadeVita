@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev505 on PSTV · December 29, 2026
+
+[The checkpoint run](../DEV505_HARDWARE.md) recorded 799 complete frames. The first 600 stationary frames averaged 59.42 FPS. The control check missed its exact sample and skipped movement. EVA showed pending objective 1003 and the original Quit path completed. A separate recording captured short forward and reverse movement, followed by the menu. The helipad objective review below leaves two possible radar targets unresolved.
+
 ## Dev502 movement · December 29, 2026
 
 [The matching PSTV checkpoint](../DEV502_HARDWARE.md) restored 362 physical objects, 541 observer references, three objective records and M10CON064. The conversation ended at frame 458. EVA showed pending 1003 after 4.01 game units of movement. All 844 frames rendered and the game quit cleanly. The first 600 were stationary. Later objectives remain open.
@@ -219,17 +223,28 @@ Line numbers are staged `Mission10.cpp` unless noted.
 
 ### Event and object closure
 
-- 154 of 162 literal `Find_Object` call sites resolve to serialized level objects. Six ids are absent:
-  1153934 (Airstrip power-off, :712; conversation zone 36/38 health gates),
-  2010415/6000728 (`M10_Obelisk::Killed`, `M10_Obelisk_MCT::Poked`),
-  2063322/2063323/2063324 (zone 39/42/47 health gates). All go through null-safe
-  commands (`Get_Health`/`Set_Building_Power`/`Send_Custom_Event` use
-  `SCRIPT_PTR_CHECK`); `Get_Health(NULL)==0` only suppresses zone conversations 36,
-  38, 39 and 47 (secondary objectives), and zone 42 still fires through silo 1153935.
-  Retail-identical.
-- Level-parameter targets: `RMV_Trigger_Killed(1100177,100,100)` on the Power Plant
-  targets a missing object (no-op). `M03_Zone_Enabled_Spawner` ids 2008181-2008186
-  are soldiers, not spawners (`Spawner_Enable` no-op). Retail-identical.
+- Of 162 literal `Find_Object` call sites, 154 resolve to serialized level
+  objects. Six IDs are absent. They include 1153934 for the airstrip and zones
+  36 and 38, 2010415 and 6000728 for the Obelisk callbacks, and 2063322,
+  2063323 and 2063324 for zones 39, 42 and 47. The null checks in the original
+  commands avoid a dereference. In the supplied data the missing objects can
+  suppress conversations in zones 36, 38, 39 and 47. Zone 42 can still fire
+  through silo 1153935. The retail behavior remains unverified.
+- The Power Plant’s `RMV_Trigger_Killed(1100177,100,100)` targets a missing
+  object. The six IDs 2008181–2008186 passed to `M03_Zone_Enabled_Spawner`
+  resolve to soldiers. The commands have no demonstrated effect here. Retail
+  equivalence remains open.
+- [The helipad callbacks](../../staging/scripts/Mission10.cpp#L4155) send
+  add and complete events consecutively for 1014 and 1013. The other
+  [1013 pair](../../staging/scripts/Mission10.cpp#L4192) follows the same
+  pattern. [Zero-delay dispatch](../../staging/combat/scriptcommands.cpp#L682)
+  invokes the [objective controller](../../staging/scripts/Mission10.cpp#L539)
+  synchronously, so no frame intervenes. The earlier
+  [1014 event](../../staging/scripts/Mission10.cpp#L3706) needs action 100039.
+  Its [conversation gate](../../staging/scripts/Mission10.cpp#L3991) tests
+  missing object 2063322. No persistent pending interval was established in
+  the 26 retained host logs reviewed. Keep this question open without
+  inventing a substitute target.
 - Custom/timer receivers checked: 1110009 carries both `M10_Apache_Controller` and
   `M10_Reinforcement_Controller`, so 1000-5000 (Apache) and 3000/10000/20000
   (reinforcement) all have handlers. Objective controller 1100154 handles 1000-1025

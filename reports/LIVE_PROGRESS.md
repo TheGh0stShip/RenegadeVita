@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Dialogue lookups and mixer contention · December 29, 2026
+
+[██████] 6/6 dev509 engineering checks complete. [Dev509](DEV509_FRAME_PACING.md) shortened the frame 16–17 interval on all five PSTV saves. M03 and M11 had more late intervals overall. The player build completed 1,345 frames across 5 PSTV sessions with verified restoration. The port remains in alpha. Public downloads are unchanged. Measure the M03 render cost and occasional slow simulation frames, sustained M11 frame pacing and mixer contention during level loading. Continue ordinary campaign routes.
+
 ## Player audio and lighting · December 29, 2026
 
 [██████] 6/6 dev508 engineering checks complete. [Dev508](DEV508_PLAYER.md) fixes stereo direction and restores 3D sound levels when the listener returns. The player build completed 6 PSTV sessions and 1,502 frames. The mixer substituted silence for 2 blocks. Nine unassisted automated host runs ended at zero health. The port remains in alpha and public downloads are unchanged. Next, measure the recurring gap between frames 16 and 17 and capture mixer misses under the player retry limits.

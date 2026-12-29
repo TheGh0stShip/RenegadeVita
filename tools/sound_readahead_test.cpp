@@ -11,6 +11,7 @@ static ssize_t Watched_Pread(int fd, void *to, size_t bytes, off_t at);
 #define pread Watched_Pread
 #include "../port/platform/a35_sound_readahead.h"
 #undef pread
+#include "../port/platform/a35_remark_index.h"
 #include <chrono>
 #include <cstdio>
 #include <memory>
@@ -130,8 +131,50 @@ static bool Matches(FileClass *file, const char *name, const std::vector<unsigne
 	return ok;
 }
 
+static void Check_Remark_Index()
+{
+	A35RemarkIndex index;
+	std::vector<int> seen;
+	auto visit = [&](int text) { seen.push_back(text); };
+	CHECK(!index.Replay(7, visit));
+	index.Collect(7, [](auto emit) { emit(13); emit(17); emit(13); }, visit);
+	CHECK((seen == std::vector<int>{13, 17, 13}));
+	seen.clear();
+	CHECK(index.Replay(7, visit));
+	CHECK((seen == std::vector<int>{13, 17, 13}));
+	index.Collect(8, [](auto) {}, visit);
+	seen.clear();
+	CHECK(index.Replay(8, visit) && seen.empty());
+
+	// One entry past capacity must keep planning, leave no saved prefix,
+	// and give the next definition back the entire unused tail.
+	const unsigned remaining = A35RemarkIndex::kMaxTexts - 3U;
+	auto count = [](unsigned n) {
+		return [n](auto emit) { for (unsigned i = 0; i < n; ++i) emit(int(i + 1)); };
+	};
+	index.Collect(9, count(remaining + 1U), visit);
+	CHECK(seen.size() == remaining + 1U);
+	seen.clear();
+	CHECK(!index.Replay(9, visit) && seen.empty());
+	index.Collect(10, count(remaining), visit);
+	seen.clear();
+	CHECK(index.Replay(10, visit) && seen.size() == remaining);
+	CHECK(seen.front() == 1 && seen.back() == int(remaining));
+	index.Collect(11, count(1), visit);
+	CHECK(!index.Replay(11, visit));
+
+	index = A35RemarkIndex();
+	CHECK(!index.Replay(7, visit));
+	for (unsigned i = 0; i <= A35RemarkIndex::kMaxDefinitions; ++i)
+		index.Collect(int(i), count(1), visit);
+	seen.clear();
+	CHECK(index.Replay(7, visit) && seen.size() == 1 && seen.front() == 1);
+	CHECK(!index.Replay(A35RemarkIndex::kMaxDefinitions, visit));
+}
+
 int main(int argc, char **argv)
 {
+	Check_Remark_Index();
 	Archive archive;
 	const auto add = [&](const char *name, int size) { archive.members[name] = Wave(name, size); };
 	add("shot.wav", 30000); add("taunt.wav", 6000); add("flat.wav", 30000);

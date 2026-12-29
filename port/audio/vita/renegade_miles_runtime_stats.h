@@ -15,6 +15,7 @@ struct RenegadeMilesRuntimeStats {
 	uint32_t output_lock_extended_recoveries;
 	uint32_t output_lock_recovery_peak_us;
 	uint32_t contention_samples;
+	uint32_t contention_decision_low_us; // process time, modulo 2^32
 	int32_t contention_last_queue;
 	uint32_t contention_retry_us;
 	uint32_t contention_boundary_us;

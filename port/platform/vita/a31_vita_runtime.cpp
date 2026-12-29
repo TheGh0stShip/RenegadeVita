@@ -3204,17 +3204,19 @@ void Log_Audio_Runtime_Statistics(const char *reason, uint32_t frame)
 		static_cast<unsigned>(heap.fordblks), static_cast<unsigned>(heap.keepcost));
 	RenegadeMilesRuntimeStats stats = {};
 	Renegade_Miles_Get_Runtime_Stats(&stats);
-#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	// Player builds keep their shorter retry limits. Report only new misses.
 	static uint32_t previous_contention_samples = 0;
+	// A new driver can already have the same miss count as the last one.
+	if (frame == 0U && reason && strcmp(reason, "post-initialize") == 0)
+		previous_contention_samples = 0;
 	if (stats.contention_samples != previous_contention_samples) {
 		previous_contention_samples = stats.contention_samples;
 		if (stats.contention_samples)
-			A30_Vita_Log("A3.5 mixer wait v1: frame=%u samples=%u queued_frames=%d retry_us=%u next=%u next_us=%u peak_us=%u\n",
+			A30_Vita_Log("A3.5 mixer wait v1: frame=%u samples=%u queued_frames=%d retry_us=%u next=%u next_us=%u peak_us=%u decision_low_us=%u\n",
 				frame, stats.contention_samples, int(stats.contention_last_queue),
 				stats.contention_retry_us, stats.contention_boundary,
-				stats.contention_boundary_us, stats.contention_peak_us);
+				stats.contention_boundary_us, stats.contention_peak_us, stats.contention_decision_low_us);
 	}
-#endif
 	WWAudioClass *audio = WWAudioClass::Get_Instance();
 	A30_Vita_Log("A3.5 flight sample peaks: frame=%u memory_us=%u audio_us=%u deferred=%u\n",
 		frame, flight_memory_peak_us, flight_audio_peak_us, flight_audio_deferred);

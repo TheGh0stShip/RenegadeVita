@@ -8,6 +8,7 @@
 
 #include "a35_hud_pictures.h"
 #include "a35_level_sounds.h"
+#include "a35_remark_index.h"
 #include "a35_script_sounds.h"
 #include "audiblesound.h"
 #include "building.h"
@@ -100,7 +101,7 @@ public:
 		if (Kind_Of(definition) != Other) objects.push_back(definition);
 	}
 
-	void Collect(FileFactoryClass *files)
+	void Collect(FileFactoryClass *files, A35RemarkIndex &remarks)
 	{
 		for (SLNode<BaseGameObj> *node = GameObjManager::Get_Game_Obj_List()->Head();
 			node != NULL; node = node->Next()) {
@@ -150,7 +151,7 @@ public:
 		for (int i = 0; i < count; ++i)
 			Visit_Conversation(ConversationMgrClass::Peek_Conversation(ConversationMgrClass::CATEGORY_LEVEL, i),
 				[this](int id) { Add_Sound(id, Mission); });
-		for (DefinitionClass *definition : objects) Add_Soldier(definition);
+		for (DefinitionClass *definition : objects) Add_Soldier(definition, remarks);
 		Add_Presets(files, "surfaceeffects.ini", false, Surfaces);
 		// The loading batch can fit only a prefix of the plan. Grouping past
 		// misses alone would put late encounters ahead of the opening sounds
@@ -179,7 +180,7 @@ public:
 
 	// Everything a soldier of this type can remark on by himself.
 	template<class Visitor>
-	static void Visit_Soldier(DefinitionClass *definition, Visitor visit)
+	static void Visit_Soldier_Texts(DefinitionClass *definition, Visitor visit)
 	{
 		if (definition == NULL || Kind_Of(definition) != Soldier) return;
 		DialogueClass *dialogue = static_cast<SoldierGameObjDef *>(definition)->Get_Dialog_List();
@@ -188,7 +189,7 @@ public:
 			for (int i = 0; i < options.Count(); ++i) {
 				ConversationClass *conversation =
 					ConversationMgrClass::Find_Conversation(options[i]->Get_Conversation_ID());
-				Visit_Conversation(conversation, visit);
+				Visit_Conversation_Texts(conversation, visit);
 				if (conversation != NULL) conversation->Release_Ref();
 			}
 		}
@@ -196,16 +197,30 @@ public:
 
 	// The remarks of one conversation, in the order they are spoken.
 	template<class Visitor>
-	static void Visit_Conversation(ConversationClass *conversation, Visitor visit)
+	static void Visit_Conversation_Texts(ConversationClass *conversation, Visitor visit)
 	{
 		if (conversation == NULL) return;
 		for (int i = 0; i < conversation->Get_Remark_Count(); ++i) {
 			ConversationRemarkClass remark;
 			if (!conversation->Get_Remark_Info(i, remark) || remark.Get_Text_ID() <= 0) continue;
-			TDBObjClass *text = TranslateDBClass::Find_Object(remark.Get_Text_ID());
-			if (text != NULL && static_cast<int>(text->Get_Sound_ID()) > 0)
-				visit(static_cast<int>(text->Get_Sound_ID()));
+			visit(remark.Get_Text_ID());
 		}
+	}
+
+	template<class Visitor>
+	static void Visit_Remark(int id, Visitor visit)
+	{
+		// Get_Sound_ID is virtual and can make a new selection. Preserve
+		// both original calls, including the positive-ID check.
+		TDBObjClass *text = TranslateDBClass::Find_Object(id);
+		if (text != NULL && static_cast<int>(text->Get_Sound_ID()) > 0)
+			visit(static_cast<int>(text->Get_Sound_ID()));
+	}
+
+	template<class Visitor>
+	static void Visit_Conversation(ConversationClass *conversation, Visitor visit)
+	{
+		Visit_Conversation_Texts(conversation, [&](int text) { Visit_Remark(text, visit); });
 	}
 
 	// The archive member a sound preset opens, or false.
@@ -447,7 +462,7 @@ private:
 			Add_Weapon(static_cast<PowerUpGameObjDef *>(definition)->Get_Grant_Weapon_ID());
 	}
 
-	void Add_Soldier(DefinitionClass *definition)
+	void Add_Soldier(DefinitionClass *definition, A35RemarkIndex &remarks)
 	{
 		struct Access : SoldierGameObjDef {
 			static int Death(const SoldierGameObjDef &soldier) { return soldier.*&Access::DeathSoundPresetID; }
@@ -455,7 +470,9 @@ private:
 		if (Kind_Of(definition) != Soldier) return;
 		auto *soldier = static_cast<SoldierGameObjDef *>(definition);
 		Add_Sound(Access::Death(*soldier), Soldiers);
-		Visit_Soldier(definition, [this](int id) { Add_Sound(id, Soldiers); });
+		remarks.Collect(definition->Get_ID(),
+			[definition](auto visit) { Visit_Soldier_Texts(definition, visit); },
+			[this](int text) { Visit_Remark(text, [this](int id) { Add_Sound(id, Soldiers); }); });
 	}
 
 	void Add_Vehicle(DefinitionClass *definition)

@@ -460,6 +460,58 @@ void Check_Pinned_Cache_Pressure()
 	Clear_Pcm_Cache();
 }
 
+void Check_Pcm_Cache_Slots()
+{
+	Clear_Pcm_Cache();
+	const auto check = [](size_t expected) {
+		RenegadeMilesRuntimeStats stats = {};
+		Renegade_Miles_Get_Runtime_Stats(&stats);
+		size_t count = 0, bytes = 0;
+		for (const auto *pcm : g_pcm_cache) if (pcm) {
+			++count;
+			bytes += Pcm_Bytes(pcm);
+		}
+		CHECK(count == expected && stats.pcm_cache_entries == count);
+		CHECK(stats.pcm_cache_bytes == bytes && stats.pcm_live_bytes == bytes);
+	};
+	const auto insert = [](size_t slot) {
+		auto *pcm = new RenegadeMilesPcm;
+		Track_New_Pcm(pcm);
+		Cache_Pcm(pcm);
+		CHECK(pcm->cached && g_pcm_cache[slot] == pcm);
+	};
+	for (size_t i = 0; i < kPcmCacheSlots; ++i) insert(i);
+	Renegade_Miles_Reset_Runtime_Stats();
+	check(kPcmCacheSlots);
+	for (auto *pcm : g_pcm_cache) ++pcm->references;
+	CHECK(!Make_Pcm_Cache_Room(1U)); // full and pinned despite spare bytes
+	for (auto *pcm : g_pcm_cache) Release_Pcm(pcm);
+	const auto wave = Pcm_Wave(1, 22050, 64, 9);
+	CHECK(Renegade_Miles_Prewarm_Pcm(wave.data(), wave.size(), nullptr, "test") ==
+		RENEGADE_MILES_PREWARM_FULL); // prewarm must not evict even idle entries
+	Remove_Cached_Pcm(29);
+	Remove_Cached_Pcm(7);
+	check(kPcmCacheSlots - 2);
+	insert(7);
+	CHECK(Renegade_Miles_Prewarm_Pcm(wave.data(), wave.size(), nullptr, "test") ==
+		RENEGADE_MILES_PREWARM_CACHED);
+	CHECK(g_pcm_cache[29] != nullptr);
+	insert(0); // full, tied oldest idle entries use the lowest index
+	CHECK(g_stats.pcm_cache_evictions == 1U);
+	check(kPcmCacheSlots);
+	auto *held = g_pcm_cache[29];
+	++held->references;
+	Renegade_Miles_Begin_Pcm_Cache(0U);
+	check(1);
+	CHECK(held->cached && held->name_key == 0 && !Make_Pcm_Cache_Room(1U));
+	Release_Pcm(held);
+	Renegade_Miles_Begin_Pcm_Cache(kPcmCacheDefaultBudgetBytes);
+	check(0);
+	insert(0);
+	Clear_Pcm_Cache();
+	check(0);
+}
+
 void Check_Pcm_Cache()
 {
 	AIL_shutdown();
@@ -714,6 +766,7 @@ int main(int argc, char **argv)
 	Check_Block_Peaks();
 	Check_Mixer_Equivalence(scenarios);
 	Check_Pinned_Cache_Pressure();
+	Check_Pcm_Cache_Slots();
 	Check_Pcm_Cache();
 	Check_3D_Handle_Reuse();
 	Check_Loop_Timing();

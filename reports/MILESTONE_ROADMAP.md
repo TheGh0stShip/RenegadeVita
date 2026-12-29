@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev509](DEV509_FRAME_PACING.md) cut the frame 16–17 interval from 60.4 to 17.6 ms on M04 and 90.7 to 34.3 ms on M11. Measure the M03 render cost and occasional slow simulation frames, sustained M11 frame pacing and mixer contention during level loading. Continue ordinary campaign routes.
+
 [Dev508](DEV508_PLAYER.md) verified spatial gain, nine host reloads and the player menu path on PSTV. Next, measure the work after frame 16 in M03, M04, M09 and M11. Check low-queue mixer contention during movement and test longer ordinary campaign routes.
 
 [Dev507](DEV507_HARDWARE.md) passed eight consecutive inventory handoffs and the M11 terminal reset in an assisted host repeat. Next, cover ordinary mission routes and the release audio configuration. M03 still hitches on frame 12. Keep separate physical checks for M04 entry, the longer M11 route, lifecycle and sustained pacing.

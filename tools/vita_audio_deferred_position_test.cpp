@@ -600,19 +600,21 @@ int main()
 	Renegade_Miles_Get_Runtime_Stats(&totals);
 	CHECK(totals.output_buffers_written == 2 && totals.output_write_failures == 1);
 	CHECK(totals.contention_samples == 1 && totals.contention_last_queue == 37);
+	CHECK(totals.contention_decision_low_us == UINT32_MAX - 2);
 	CHECK(totals.contention_retry_us == 6 && totals.contention_boundary_us == 10);
 	CHECK(totals.contention_boundary == ApiExit && totals.contention_peak_us == 10);
 	AIL_lock();
 	Record_Mix_Miss(UINT32_MAX, 1, -1);
 	{ SourcePreparation release; }
 	CHECK(g_stats.contention_boundary == PrepareExit && g_stats.contention_samples == 2);
+	CHECK(g_stats.contention_decision_low_us == 1);
 	CHECK(g_stats.contention_retry_us == 2 && g_stats.contention_last_queue == -1);
 	CHECK(g_stats.contention_boundary_us == 6 && g_stats.contention_peak_us == 10);
 	AIL_unlock();
 	Renegade_Miles_Reset_Runtime_Stats();
 	Renegade_Miles_Get_Runtime_Stats(&totals);
 	CHECK(!totals.output_buffers_written && !totals.output_write_failures);
-	CHECK(!totals.contention_samples && !totals.contention_peak_us);
+	CHECK(!totals.contention_samples && !totals.contention_peak_us && !totals.contention_decision_low_us);
 	Check_Flight_Sampling();
 	Check_Stream_Read();
 	Check_Effect_Decode();

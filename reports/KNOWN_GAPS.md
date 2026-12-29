@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev509](DEV509_FRAME_PACING.md) M03 had 19 late opening intervals and M11 had 17. M11’s mixer sent one silent block while loading. Ordinary campaign completion, physical listening and visual checks, stable frame pacing, suspend and long sessions remain open.
+
 [Dev508](DEV508_PLAYER.md) still recorded 2 silent blocks on PSTV. M06 had one before EVA opened. A recurring delay after frame 16 falls outside the game timer. All nine unassisted host routes ended at zero health. Audio listening, visible parity, longer campaigns, suspend and soak remain open.
 
 [Dev507](DEV507_HARDWARE.md) reached M11 from M03 on two assisted host repeats. One completed the campaign. Earlier attempts stopped at M07. Initial M05 discovery timing varied even on the same executable. PSTV still has an M03 hitch and an M04 opening over 87 ms. Player audio and unassisted progress remain open.

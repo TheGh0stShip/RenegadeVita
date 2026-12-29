@@ -16,7 +16,8 @@ public:
 	// Once the level's objects, spawners and conversations are loaded.
 	void Begin_Level(FileFactoryClass &factory)
 	{
-		plan.Collect(&factory);
+		remarks = A35RemarkIndex();
+		plan.Collect(&factory, remarks);
 		for (const A35PlannedSound &sound : plan.Sounds())
 			ahead.Plan(sound.name.c_str(), sound.positional, A35SoundReadahead::Planned,
 				Is_Effect(sound));
@@ -67,6 +68,7 @@ public:
 	{
 		ahead.Clear();
 		plan = A35LevelSoundPlan();
+		remarks = A35RemarkIndex();
 		conversations.clear();
 		soldiers.clear();
 		frame = 0U;
@@ -78,6 +80,9 @@ private:
 	static constexpr unsigned kSoldierFrames = 16U;
 	static constexpr float kSoldierRange = 50.0F; // twice the reach of a remark
 
+	// The Vita frees the discovery plan before play. These compact spans
+	// belong to the loaded level and must expire even on a same-map reload.
+	A35RemarkIndex remarks;
 	std::unordered_set<int> conversations;
 	std::unordered_set<int> soldiers;
 	unsigned frame = 0U;
@@ -120,8 +125,12 @@ private:
 			if ((position - origin).Length2() > kSoldierRange * kSoldierRange) continue;
 			const int id = physical->Get_Definition().Get_ID();
 			if (!soldiers.insert(id).second) continue;
-			A35LevelSoundPlan::Visit_Soldier(DefinitionMgrClass::Find_Definition(id, false),
-				[this](int sound) { Plan_Next(sound, A35SoundReadahead::Remark); });
+			const auto next = [this](int text) {
+				A35LevelSoundPlan::Visit_Remark(text,
+					[this](int sound) { Plan_Next(sound, A35SoundReadahead::Remark); });
+			};
+			if (!remarks.Replay(id, next))
+				A35LevelSoundPlan::Visit_Soldier_Texts(DefinitionMgrClass::Find_Definition(id, false), next);
 		}
 	}
 };

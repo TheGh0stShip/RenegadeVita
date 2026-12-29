@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev509 · December 29, 2026
+
+[Paired player runs](DEV509_FRAME_PACING.md) · Keep the bounded dialogue index. On M04 the time outside the timer after frame 16 fell from 46.163 to 5.125 ms. On M11 it fell from 56.966 to 6.774 ms. M06 stayed under 0.3 ms. Sustained M11 pacing remains open. Cache snapshots matched all 20,428 states. With 62 entries the median host statistics read fell from 213 to 61 ns. A pinned full-cache rejection cost 195 ns, up from 190 ns.
+
 ## Dev508 · December 29, 2026
 
 [Player measurements](DEV508_PLAYER.md) show 46.163 ms outside the game timer after frame 16 in M04 and 56.966 ms in the first M11 run. Inspect the repeated conversation search on the same saves. Retain the gain and direction fixes. The wider lighting shortcut matched all 4,096 inputs on PSTV. Native speed remains unproven because dev507 enabled profiling and used a different retry budget.

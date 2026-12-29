@@ -221,7 +221,7 @@ SampleRegistry g_samples;
 char g_last_error[160] = "no error";
 RenegadeMilesRuntimeStats g_stats = {};
 
-#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#if defined(__vita__) || RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 // One writer (output thread). Readers are serialized by g_mutex. Keep the
 // first unresolved miss if the same long hold spans several output blocks.
 static std::atomic<bool> g_miss_pending{false};
@@ -243,9 +243,13 @@ enum MixBoundary : unsigned { ApiExit = 1, PrepareExit, PositionExit, StatsExit,
 template<class Clock>
 static void Observe_Mix_Boundary(MixBoundary boundary, Clock now)
 {
-	if (!g_miss_pending.load(std::memory_order_acquire)) return;
+	// A single relaxed read on ordinary unlocks. Only consume a published
+	// miss after acquiring its fields, with no clock query on the fast path.
+	if (!g_miss_pending.load(std::memory_order_relaxed) ||
+		!g_miss_pending.load(std::memory_order_acquire)) return;
 	const uint32_t elapsed = now() - g_miss_start;
 	++g_stats.contention_samples;
+	g_stats.contention_decision_low_us = g_miss_start;
 	g_stats.contention_last_queue = g_miss_queue;
 	g_stats.contention_retry_us = g_miss_retry;
 	g_stats.contention_boundary_us = elapsed;
@@ -273,6 +277,7 @@ OpeningStream g_opening;
 unsigned g_opening_generation = 0;
 #endif
 RenegadeMilesPcm *g_pcm_cache[kPcmCacheSlots] = {};
+uint32_t g_pcm_cache_entries = 0U;
 size_t g_pcm_cache_bytes = 0U;
 size_t g_pcm_cache_budget = kPcmCacheDefaultBudgetBytes; // under the provider lock
 uint64_t g_pcm_cache_clock = 0U;
@@ -482,6 +487,7 @@ void Remove_Cached_Pcm(size_t slot)
 {
 	RenegadeMilesPcm *pcm = g_pcm_cache[slot];
 	g_pcm_cache[slot] = nullptr;
+	--g_pcm_cache_entries;
 	g_pcm_cache_bytes -= Pcm_Bytes(pcm);
 	pcm->cached = false;
 	Release_Pcm(pcm);
@@ -513,12 +519,22 @@ RenegadeMilesPcm *Find_Named_Pcm(uint64_t name_key)
 // Evicts least recently used idle images (referenced only by the cache) until
 // `bytes` more fit the budget and a slot is free. Images that voices still
 // play are never evicted; if they fill the budget, nothing new is retained.
-bool Make_Pcm_Cache_Room(size_t bytes)
+bool Make_Pcm_Cache_Room(size_t bytes, size_t *destination = nullptr)
 {
 	if (bytes > g_pcm_cache_budget) return false;
 	// If pinned images alone prevent admission, evicting idle effects would
 	// only cause more decoding. Check feasibility before changing the LRU.
 	bool check_capacity = g_pcm_cache_bytes > g_pcm_cache_budget - bytes;
+	// Preserve first-hole placement without touching every image's LRU.
+	if (!check_capacity && g_pcm_cache_entries < kPcmCacheSlots) {
+		if (destination != nullptr) {
+			size_t slot = 0;
+			while (slot < kPcmCacheSlots && g_pcm_cache[slot] != nullptr) ++slot;
+			if (slot == kPcmCacheSlots) return false;
+			*destination = slot;
+		}
+		return true;
+	}
 	for (;;) {
 		size_t pinned_bytes = 0;
 		size_t free_slot = kPcmCacheSlots;
@@ -534,8 +550,10 @@ bool Make_Pcm_Cache_Room(size_t bytes)
 				victim = slot;
 			}
 		}
-		if (free_slot != kPcmCacheSlots && g_pcm_cache_bytes + bytes <= g_pcm_cache_budget)
+		if (free_slot != kPcmCacheSlots && g_pcm_cache_bytes + bytes <= g_pcm_cache_budget) {
+			if (destination != nullptr) *destination = free_slot;
 			return true;
+		}
 		if (victim == kPcmCacheSlots || pinned_bytes > g_pcm_cache_budget - bytes)
 			return false;
 		check_capacity = false;
@@ -551,15 +569,13 @@ void Cache_Pcm(RenegadeMilesPcm *pcm)
 	if (pcm->ima && sizeof(*pcm) + pcm->wave.untrimmed_sample_frames *
 		pcm->wave.channels * sizeof(int16_t) > g_pcm_cache_budget / 4U) return;
 	const size_t bytes = Pcm_Bytes(pcm);
-	if (bytes > g_pcm_cache_budget / 4U || !Make_Pcm_Cache_Room(bytes)) return;
-	for (RenegadeMilesPcm *&slot : g_pcm_cache) {
-		if (slot != nullptr) continue;
-		slot = pcm;
-		++pcm->references;
-		pcm->cached = true;
-		g_pcm_cache_bytes += bytes;
-		return;
-	}
+	size_t slot;
+	if (bytes > g_pcm_cache_budget / 4U || !Make_Pcm_Cache_Room(bytes, &slot)) return;
+	g_pcm_cache[slot] = pcm;
+	++g_pcm_cache_entries;
+	++pcm->references;
+	pcm->cached = true;
+	g_pcm_cache_bytes += bytes;
 }
 
 DecodedWave Wave_Metadata(const DecodedWave &wave)
@@ -1501,15 +1517,15 @@ void *Output_Thread(void *)
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			RenegadeLowQueueTrial measurement;
 			trial = &measurement;
-			const uint32_t retry_start = sceKernelGetProcessTimeLow();
 #endif
+			const uint32_t retry_start = sceKernelGetProcessTimeLow();
 			locked = RenegadeRetryAudioLock(
 				[&queued] { return queued = sceAudioOutGetRestSample(g_audio_port); },
 				[](unsigned us) { return sceKernelDelayThread(us); },
 				[] { return pthread_mutex_trylock(&g_mutex) == 0; },
 				[] { return sceKernelGetProcessTimeLow(); }, trial);
-#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			if (!locked) Record_Mix_Miss(retry_start, sceKernelGetProcessTimeLow(), queued);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			if (locked && measurement.extended) ++g_stats.output_lock_extended_recoveries;
 			if (locked && measurement.elapsed_us > g_stats.output_lock_recovery_peak_us)
 				g_stats.output_lock_recovery_peak_us = measurement.elapsed_us;
@@ -2854,11 +2870,7 @@ int Renegade_Miles_Prewarm_Pcm(const void *data, size_t bytes, size_t *retained_
 		result = RENEGADE_MILES_PREWARM_SKIPPED;
 	} else if (g_pcm_cache_bytes + pcm_bytes <= g_pcm_cache_budget) {
 		// Never evict: Cache_Pcm only fills a free slot when it already fits.
-		bool free_slot = false;
-		for (const RenegadeMilesPcm *slot : g_pcm_cache) {
-			if (slot == nullptr) { free_slot = true; break; }
-		}
-		if (free_slot) {
+		if (g_pcm_cache_entries < kPcmCacheSlots) {
 			Track_New_Pcm(pcm);
 			pcm->last_use = ++g_pcm_cache_clock;
 			Cache_Pcm(pcm);
@@ -2875,7 +2887,7 @@ void Renegade_Miles_Reset_Runtime_Stats()
 {
 	AIL_lock();
 	g_stats = {};
-#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#if defined(__vita__) || RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	g_miss_pending.store(false, std::memory_order_release);
 #endif
 	g_pcm_live_high_water_bytes = g_pcm_live_bytes;
@@ -2895,10 +2907,7 @@ static void Copy_Runtime_Stats_Locked(RenegadeMilesRuntimeStats *stats)
 	stats->output_lock_starvation_buffers =
 		g_output_lock_starvation_buffers.load(std::memory_order_relaxed);
 	stats->allocated_samples = static_cast<uint32_t>(g_samples.size());
-	stats->pcm_cache_entries = 0U;
-	for (const RenegadeMilesPcm *pcm : g_pcm_cache) {
-		if (pcm != nullptr) ++stats->pcm_cache_entries;
-	}
+	stats->pcm_cache_entries = g_pcm_cache_entries;
 	stats->pcm_cache_bytes = Saturate_Size_To_U32(g_pcm_cache_bytes);
 	stats->pcm_live_bytes = Saturate_Size_To_U32(g_pcm_live_bytes);
 	stats->pcm_live_high_water_bytes =

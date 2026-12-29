@@ -3343,6 +3343,29 @@ test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "95b60a6bd61
 test "$(sha256sum "$rv_stage/wwmath/cullsys.h" | cut -d' ' -f1)" = "889ce7c66973fa6b12053355cc1cee3d64d923dcc091bf2f37366ec421e1db7b"
 test "$(sha256sum "$rv_stage/wwmath/cullsys.cpp" | cut -d' ' -f1)" = "255af410790cb4dede2a3e6bb895e5ac5bd2cae7fb85ac3d5abbc1aa3573cf1a"
 
+# Use authored M08 waypaths for the two pairs of prisoners without object destinations.
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "3fb052cc1859fb581bfecfe81fd796ea6ab35e304689ff3f24d6307175bd5161"
+test "$(sha256sum "$rv_stage/wwphys/waypath.cpp" | cut -d' ' -f1)" = "dbef93c3ca43839234e9c5aef4197b2e684baf2d3fba9e43505983537d197eb3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m08-prison-exits.patch"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "6b233a24e726ab3de252e1ba2fdb8752e4e416d673bb3c45481bb84eb0df320e"
+test "$(sha256sum "$rv_stage/wwphys/waypath.cpp" | cut -d' ' -f1)" = "269917d920c8e8df81314815efc31f9c7943a42ed35cecc99bc5190620993b7c"
+
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "d95a6ad932847ac47acd77d40e2c74f5b2c45de78993f915844c124f4fb13125"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-dds-block-rows.patch"
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "1f912b35ce36089bbb885b42398df21d19508cf98fef697843c6e381304c2ebb"
+
+test "$(sha256sum "$rv_stage/ww3d2/bitmaphandler.h" | cut -d' ' -f1)" = "e5d1eb0c37a5e9a9d9221ad52b7501a21f832c28ce959a3ec944c8f56edb75cb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-packed-bitmap-pixels.patch"
+test "$(sha256sum "$rv_stage/ww3d2/bitmaphandler.h" | cut -d' ' -f1)" = "f4348c5aa5a134c905cba947d77f4e56f3dbc8a7e933509d68dc7cc25dd34469"
+
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "1f912b35ce36089bbb885b42398df21d19508cf98fef697843c6e381304c2ebb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-dds-level-layout.patch"
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "c2e15f0201d0740004e45ead148a96ce92077889b15d4c9d67a3bdd663e6ca52"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

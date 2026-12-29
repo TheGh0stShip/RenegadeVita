@@ -14,11 +14,14 @@
 static unsigned g_opens = 0, g_reads = 0;
 static int g_longest_read = 0x7fffffff;	// a storage that delivers less than asked
 
-// A read of the whole file asks for memory that may be refused.
+// Reject one allocation to exercise the whole-file fallback, or all of
+// them to exercise exhaustion even when the smaller reads are attempted.
 static bool g_refuse_memory = false;
+static int g_refuse_after = -1;
 void *operator new[](size_t size, const std::nothrow_t &) noexcept
 {
-	return g_refuse_memory ? NULL : ::operator new[](size);
+	if (g_refuse_memory || (g_refuse_after >= 0 && g_refuse_after-- == 0)) return NULL;
+	return ::operator new[](size);
 }
 
 class MemoryFileClass : public FileClass
@@ -286,10 +289,32 @@ int main()
 	g_longest_read = 0x7fffffff;
 	failures += !Check(again == Read_DDS(chain, 0, false) && again.opens == 2, "a short read goes the former way", checks);
 
-	g_refuse_memory = true;
+	g_refuse_after = 0;
 	const Loaded refused = Read_DDS(chain, 0, true);
+	g_refuse_after = -1;
+	failures += !Check(refused == Read_DDS(chain, 0, false) && refused.opens == 2,
+		"refused whole-file allocation still loads by streaming", checks);
+
+	for (bool whole : {false, true}) {
+		for (int table = 0; table < 2; ++table) {
+			g_refuse_after = (whole ? 1 : 0) + table;
+			const Loaded no_table = Read_DDS(chain, 0, whole);
+			g_refuse_after = -1;
+			failures += !Check(!no_table.available && !no_table.loaded,
+				"failure of either mip table leaves the DDS unavailable", checks);
+		}
+	}
+	g_refuse_after = 2;
+	const Loaded no_data = Read_DDS(chain, 0, false);
+	g_refuse_after = -1;
+	failures += !Check(no_data.available && !no_data.loaded && no_data.levels.empty(),
+		"stream allocation failure exposes no levels", checks);
+
+	g_refuse_memory = true;
+	const Loaded exhausted = Read_DDS(chain, 0, true);
 	g_refuse_memory = false;
-	failures += !Check(refused == Read_DDS(chain, 0, false) && refused.opens == 2, "refused memory goes the former way", checks);
+	failures += !Check(!exhausted.available && !exhausted.loaded,
+		"complete memory exhaustion leaves the DDS unavailable", checks);
 
 	_TheFileFactory = previous_factory;
 	printf("A3.5 DDSFileClass tga-alias contract: %u checks, %u failures\n", checks, failures);

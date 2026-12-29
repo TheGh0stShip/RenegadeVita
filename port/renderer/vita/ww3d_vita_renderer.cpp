@@ -21,6 +21,7 @@
 #include "meshmatdesc.h"
 #include "meshmdl.h"
 #include "matrix4.h"
+#include "ww3d_vita_mesh_matrices.h"
 #include "obbox.h"
 #include "rendobj.h"
 #include "rinfo.h"
@@ -145,6 +146,9 @@ bool g_dx8_color_vertex = true;
 bool g_dx8_normalize_normals = false;
 uint32_t g_active_render_target_width = 0U;
 uint32_t g_active_render_target_height = 0U;
+#if defined(__vita__)
+MeshMatrixCache g_mesh_matrices;
+#endif
 #if defined(RENEGADE_HOST_ABI_TEST)
 void (*g_host_indexed_observer)(const IndexedTriangleSubmission &) = NULL;
 void (*g_host_mesh_observer)(const HostMeshSubmission &) = NULL;
@@ -5115,6 +5119,7 @@ void Begin_Frame(bool clear_color, bool clear_depth, float red, float green,
 	}
 	++g_statistics.frames;
 #if defined(__vita__)
+	g_mesh_matrices.Reset();
 	if (!g_logged_first_frame) {
 		Vita_Append_A22_Runtime_Breadcrumb("render-frame",
 			"WW3D first Begin_Frame entry: clear=(%.3f,%.3f,%.3f)", red, green, blue);
@@ -6479,17 +6484,13 @@ static void Submit_Mesh_Internal(MeshClass &mesh, RenderInfoClass &render_info,
 	 * the CPU and then submitted divided coordinates under identity matrices;
 	 * that discarded homogeneous W and made texture interpolation affine.
 	 */
-	const Matrix4 world_transform(original_world_transform);
 	const Matrix3D &original_view_transform = render_info.Camera.Get_View_Matrix();
-	const Matrix4 view_transform(original_view_transform);
 	Matrix4 d3d_projection;
 	render_info.Camera.Get_D3D_Projection_Matrix(&d3d_projection);
-	const Matrix4 dx8_world = world_transform.Transpose();
-	const Matrix4 dx8_view = view_transform.Transpose();
-	const Matrix4 dx8_projection = d3d_projection.Transpose();
-	IndexedTransformMatrices transform_matrices = {};
-	if (!Build_Indexed_Transform_Matrices(&dx8_world[0][0], &dx8_view[0][0],
-		&dx8_projection[0][0], transform_matrices)) {
+	IndexedTransformMatrices transform_matrices;
+	if (!g_mesh_matrices.Prepare(original_world_transform, original_view_transform,
+		d3d_projection, g_active_render_target_width && g_active_render_target_height,
+		transform_matrices)) {
 		++g_statistics.backend_errors;
 		Vita_Append_A22_Runtime_Breadcrumb("mesh-submit",
 			"original MeshClass transform conversion failed");

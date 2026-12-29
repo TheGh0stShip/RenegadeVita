@@ -45,6 +45,19 @@
 
 DECLARE_FORCE_LINK(waypath);
 
+// Scripts need only the entry position. Keep the level's pointers and
+// search in WWPhys and leave the serialized script command table intact.
+bool WWPhys_Get_Human_Waypath_Start(int id, Vector3 &start)
+{
+	PathfindClass *finder = PathfindClass::Get_Instance();
+	WaypathClass *path = finder ? finder->Find_Waypath(id) : NULL;
+	if (!path || !path->Get_Flag(WaypathClass::FLAG_HUMAN) || path->Get_Point_Count() < 2) return false;
+	const WaypointClass *first = path->Get_Point(0);
+	if (!first) return false;
+	start = first->Get_Position();
+	return true;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 //	Persist factory
 //////////////////////////////////////////////////////////////////////////////

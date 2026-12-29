@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "623efce0c009613b94b3934e3645c247ad39727eae412b7767a80b24c6ec3eb4",
-  "patch_count": 920,
+  "stage_script_sha256": "d44169b435c76cf96737f89e78224530fa0de02d197aad3de6e62e9e8ecead04",
+  "patch_count": 924,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4603,7 +4603,27 @@
       "path": "port/patches/wwmath-grid-box-lists.patch",
       "stage_directory": "",
       "sha256": "d8a96990dc484eaf00297375ddf72e5baee60033e1f5310d873af0d714d7e0a8"
+    },
+    {
+      "path": "port/patches/scripts-m08-prison-exits.patch",
+      "stage_directory": "",
+      "sha256": "846f1d2eaba9da0b52248226a9664da272fa0e1b954e7739c798af314b10204c"
+    },
+    {
+      "path": "port/patches/ww3d2-dds-block-rows.patch",
+      "stage_directory": "",
+      "sha256": "8df98da9e977af59b3de883f0b3690495e7e2f8334c7c3c1ac315c9670366ccc"
+    },
+    {
+      "path": "port/patches/ww3d2-packed-bitmap-pixels.patch",
+      "stage_directory": "",
+      "sha256": "7a4158cec61e0c38f136312f9db0f4180d7610c33f8d945583dbe3130435ded6"
+    },
+    {
+      "path": "port/patches/ww3d2-dds-level-layout.patch",
+      "stage_directory": "",
+      "sha256": "95668296ae82c5a7791d577f3cb9b75b54ccc14abbcc7c45baec6138de4d12a6"
     }
   ],
-  "registry_sha256": "952d97810c4a7ae2388ea31888b5007d9ea830e6e226abbdd15760c1c5d89c63"
+  "registry_sha256": "c2204af7c4ba69b1343a32024155fe7a7923dd1100c78d0912b62684faaf0b5e"
 }

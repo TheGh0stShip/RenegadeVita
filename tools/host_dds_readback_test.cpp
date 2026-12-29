@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <cstring>
 #include <new>
+#include <cstdio>
+#include <vector>
 #include "d3d8.h"
 
 #define WWINLINE inline
@@ -15,17 +17,30 @@ enum : unsigned {
 	WW3D_FORMAT_DXT1 = D3DFMT_DXT1, WW3D_FORMAT_DXT2 = D3DFMT_DXT2,
 	WW3D_FORMAT_DXT3 = D3DFMT_DXT3, WW3D_FORMAT_DXT4 = D3DFMT_DXT4,
 	WW3D_FORMAT_DXT5 = D3DFMT_DXT5, WW3D_FORMAT_A8R8G8B8 = D3DFMT_A8R8G8B8,
+	WW3D_FORMAT_X8R8G8B8 = D3DFMT_X8R8G8B8,
+	WW3D_FORMAT_R8G8B8 = D3DFMT_R8G8B8,
+	WW3D_FORMAT_A4R4G4B4 = D3DFMT_A4R4G4B4,
+	WW3D_FORMAT_A1R5G5B5 = D3DFMT_A1R5G5B5,
+	WW3D_FORMAT_R5G6B5 = D3DFMT_R5G6B5,
+	WW3D_FORMAT_R3G3B2 = D3DFMT_R3G3B2,
+	WW3D_FORMAT_L8 = D3DFMT_L8,
+	WW3D_FORMAT_A8 = D3DFMT_A8,
+	WW3D_FORMAT_P8 = D3DFMT_P8,
 	GL_COMPRESSED_RGBA_S3TC_DXT1_EXT = 11, GL_COMPRESSED_RGBA_S3TC_DXT3_EXT = 13,
 	GL_COMPRESSED_RGBA_S3TC_DXT5_EXT = 15
 };
 unsigned WW3DFormat_To_D3DFormat(unsigned f) { return f; }
-unsigned Get_Bytes_Per_Pixel(unsigned f) { assert(f == D3DFMT_A8R8G8B8); return 4; }
-namespace BitmapHandlerClass {
-void Write_B8G8R8A8(unsigned char *dest, unsigned f, unsigned pixel) {
-	assert(f == D3DFMT_A8R8G8B8);
-	memcpy(dest, &pixel, 4);
+void Bitmap_Assert(bool condition) { assert(condition); }
+unsigned Get_Bytes_Per_Pixel(unsigned f) {
+	switch (f) {
+	case D3DFMT_A8R8G8B8: case D3DFMT_X8R8G8B8: return 4;
+	case D3DFMT_R8G8B8: return 3;
+	case D3DFMT_A4R4G4B4: case D3DFMT_A1R5G5B5: case D3DFMT_R5G6B5: return 2;
+	case D3DFMT_R3G3B2: case D3DFMT_A8: case D3DFMT_L8: return 1;
+	default: assert(false); return 0;
+	}
 }
-}
+#include "bitmap.inc"
 static unsigned char bytes[81];
 static unsigned mip_count = 2, format = D3DFMT_DXT3, file_size = 208, opens = 0;
 static int fail_after = -1;
@@ -60,7 +75,226 @@ struct file_auto_ptr {
 };
 #include "readback.inc"
 
+// Use the real DDS constructor, mip table, file reads, surface copy and
+// both decoders. Only the archive and the DX8 format lookup are simulated.
+namespace Archive {
+constexpr WW3DFormat WW3D_FORMAT_UNKNOWN = D3DFMT_UNKNOWN;
+WW3DFormat D3DFormat_To_WW3DFormat(D3DFORMAT f) { return f; }
+static std::vector<unsigned char> member;
+static bool short_read;
+struct file_auto_ptr {
+	unsigned at = 0;
+	file_auto_ptr(int, const char *name) { assert(!strcmp(name, "fixture.dds")); }
+	file_auto_ptr *operator->() { return this; }
+	bool Is_Available() const { return true; }
+	void Open() {}
+	void Close() {}
+	int Get_Date_Time() const { return 1; }
+	int Size() const { return int(member.size()); }
+	int Seek(unsigned offset, int = SEEK_SET) { return at = offset; }
+	int Read(void *out, unsigned n) {
+		assert(at <= member.size());
+		n = std::min(n, unsigned(member.size() - at));
+		if (short_read && at >= 128 && n) --n;
+		if (n) memcpy(out, member.data() + at, n);
+		at += n;
+		return n;
+	}
+};
+struct StringClass {
+	StringClass(int, bool) {}
+	void Format(const char *, ...) {}
+};
+#define WWASSERT_PRINT(check, message) assert(check)
+#define WWDEBUG_SAY(message) ((void)0)
+#include "layout.inc"
+#undef WWASSERT_PRINT
+#undef WWDEBUG_SAY
+
+static void Check_Layout(unsigned w, unsigned h, unsigned fmt, unsigned count, unsigned skip) {
+	const unsigned stride = fmt == D3DFMT_DXT1 ? 8 : 16;
+	const unsigned levels = count > skip + 2 ? count - skip - 2 : 1;
+	LegacyDDSURFACEDESC2 desc = {};
+	desc.Size = sizeof(desc);
+	desc.Width = w;
+	desc.Height = h;
+	desc.PixelFormat.FourCC = fmt;
+	desc.MipMapCount = count;
+	member.assign(128, 0);
+	memcpy(member.data(), "DDS ", 4);
+	memcpy(member.data() + 4, &desc, sizeof(desc));
+	const unsigned requested = skip;
+	if (skip >= count && count) skip = count - 1;
+	unsigned first[12], sizes[12];
+	unsigned block = 0;
+	for (unsigned i = 0; i < skip + levels; ++i) {
+		const unsigned nx = std::max(1u, ((w >> i) + 3) / 4);
+		const unsigned ny = std::max(1u, ((h >> i) + 3) / 4);
+		first[i] = block;
+		sizes[i] = nx * ny * stride;
+		for (unsigned j = 0; j < nx * ny; ++j) {
+			const size_t off = member.size();
+			member.resize(off + stride, 0);
+			// Give each block a distinct blue endpoint, selector 0.
+			member[off + stride - 8] = ++block & 31;
+			if (fmt == D3DFMT_DXT3) memset(member.data() + off, 255, 8);
+			if (fmt == D3DFMT_DXT5) member[off] = 255;
+		}
+	}
+	for (bool whole : {false, true}) {
+		DDSFileClass dds("fixture.tga", requested, whole);
+		assert(dds.Is_Available() && dds.Load() && !dds.Load());
+		assert(dds.Get_Mip_Level_Count() == levels);
+		for (unsigned l = 0; l < levels; ++l) {
+			const unsigned i = skip + l;
+			const unsigned width = std::max(4u, w >> i), height = std::max(4u, h >> i);
+			const unsigned pitch = width * 4 + 3;
+			assert(dds.Get_Level_Size(l) == sizes[i]);
+			assert(dds.Get_Width(l) == width && dds.Get_Height(l) == height);
+			assert(dds.Get_Memory_Pointer(l) == dds.Get_Memory_Pointer(0) + (first[i] - first[skip]) * stride);
+			std::vector<unsigned char> actual(pitch * height + 2, 0xca), expected(actual);
+			dds.Copy_Level_To_Surface(l, D3DFMT_A8R8G8B8, width, height, actual.data() + 1, pitch);
+			for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < width; ++x) {
+				const unsigned b = (first[i] + (y / 4) * ((width + 3) / 4) + x / 4 + 1) & 31;
+				const unsigned pixel = 0xff000000U | (b << 3) | (fmt == D3DFMT_DXT3 ? b >> 2 : 0);
+				assert(dds.Get_Pixel(l, x, y) == pixel);
+				memcpy(expected.data() + 1 + y * pitch + x * 4, &pixel, 4);
+			}
+			assert(expected == actual);
+			// Pitches of compressed surfaces advance once per row of blocks.
+			for (bool expand : {false, true}) {
+				if (expand && fmt != D3DFMT_DXT1) continue;
+				const unsigned blocks = (width + 3) / 4, rows = (height + 3) / 4;
+				const unsigned dst_size = expand ? 16 : stride;
+				const unsigned step = blocks * dst_size + 5;
+				std::vector<unsigned char> out(step * rows + 2, 0x5a), ref(out);
+				dds.Copy_Level_To_Surface(l, expand ? unsigned(D3DFMT_DXT2) : fmt,
+				                          width, height, out.data() + 1, step);
+				for (unsigned y = 0; y < rows; ++y) for (unsigned x = 0; x < blocks; ++x) {
+					unsigned char *dest = ref.data() + 1 + y * step + x * dst_size;
+					if (expand) memset(dest, 255, 8);
+					memcpy(dest + (expand ? 8 : 0), member.data() + 128 +
+					       (first[i] + y * blocks + x) * stride, stride);
+				}
+				assert(out == ref);
+			}
+		}
+		// Truncation of the final retained block must fail in both access modes.
+		const unsigned char last = member.back();
+		member.pop_back();
+		DDSFileClass missing("fixture.dds", requested, whole);
+		assert(!missing.Load());
+		member.push_back(last);
+	}
+	DDSFileClass retry("fixture.tga", skip, false);
+	short_read = true;
+	assert(!retry.Load());
+	short_read = false;
+	assert(retry.Load());
+}
+
+static void Check_Reads() {
+	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
+		Check_Layout(2, 2, f, 0, 0);
+		Check_Layout(6, 4, f, 1, 0);
+		Check_Layout(6, 8, f, 4, 0);
+		Check_Layout(8, 6, f, 4, 0);
+		Check_Layout(32, 4, f, 6, 0);
+		Check_Layout(32, 4, f, 6, 1);
+		Check_Layout(32, 4, f, 6, 50);
+		Check_Layout(64, 16, f, 7, 2);
+		Check_Layout(4, 32, f, 6, 2);
+	}
+}
+} // namespace Archive
+
+// Compare both decoders on unaligned blocks at the lower-right of an 8x8
+// surface. Check every output byte, including the guards and row padding.
+static void Check_Block_Readback() {
+	DDSFileClass dds(nullptr, 0, true);
+	uint32_t state = 0xb53c0de1U;
+	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
+		dds.Format = f;
+		const unsigned size = f == D3DFMT_DXT1 ? 8 : 16;
+		unsigned char *p = bytes + 1 + 3 * size;
+		for (unsigned trial = 0; trial < 4096; ++trial) {
+			for (unsigned i = 0; i < size; ++i) {
+				state ^= state << 13;
+				state ^= state >> 17;
+				state ^= state << 5;
+				p[i] = state & 255;
+			}
+			if (f == D3DFMT_DXT5 && trial % 4 == 0) {
+				memset(p + 2, 0, 6);
+				p[0] = trial % 8 ? 255 : 0;
+			}
+			if (f == D3DFMT_DXT1 && trial % 4 == 0) {
+				memcpy(p + 2, p, 2);
+				memset(p + 4, trial % 8 ? 0xaa : 0xc0, 4);
+			}
+			for (unsigned out : {D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_R8G8B8,
+			                     D3DFMT_R5G6B5, D3DFMT_A4R4G4B4, D3DFMT_A1R5G5B5,
+			                     D3DFMT_R3G3B2}) {
+				const unsigned bpp = Get_Bytes_Per_Pixel(out), pitch = 4 * bpp + 3;
+				unsigned char actual[78], expected[78];
+				memset(actual, 0x5a, sizeof(actual));
+				memset(expected, 0x5a, sizeof(expected));
+				bool transparent = false;
+				for (unsigned y = 0; y < 4; ++y) for (unsigned x = 0; x < 4; ++x) {
+					unsigned pixel = dds.Get_Pixel(0, 4 + x, 4 + y);
+					transparent |= (pixel >> 24) != 255;
+					BitmapHandlerClass::Write_B8G8R8A8(expected + 1 + pitch * y + bpp * x, out, pixel);
+				}
+				assert(dds.Get_4x4_Block(actual + 1, pitch, out, 0, 4, 4) == transparent);
+				assert(!memcmp(actual, expected, sizeof(actual)));
+			}
+		}
+	}
+	memset(bytes, 0, sizeof(bytes));
+	opens = 0;
+}
+
+static void Check_Packed_Pixels() {
+	// Each RGB332 write owns exactly one byte, including the last pixel.
+	unsigned char packed[257];
+	memset(packed, 0x5a, sizeof(packed));
+	for (unsigned i = 0; i < 256; ++i) {
+		unsigned char p = i;
+		unsigned pixel;
+		BitmapHandlerClass::Read_B8G8R8A8(pixel, &p, D3DFMT_R3G3B2, nullptr, 0);
+		BitmapHandlerClass::Write_B8G8R8A8(packed + i, D3DFMT_R3G3B2, pixel);
+		assert(packed[i] == i && packed[i + 1] == 0x5a);
+	}
+	// Exercise both directions of the real converter on odd-sized rows.
+	for (unsigned out : {D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_R8G8B8,
+			                     D3DFMT_R5G6B5, D3DFMT_A4R4G4B4, D3DFMT_A1R5G5B5,
+			                     D3DFMT_R3G3B2}) {
+		unsigned char buf[6] = {0x5a, 0, 0, 0, 0, 0x5a};
+		unsigned char color[] = {0, 0x80, 0xc0, 0xe0, 0xff};
+		unsigned char again[6] = {};
+		const unsigned n = Get_Bytes_Per_Pixel(out);
+		BitmapHandlerClass::Write_B8G8R8A8(buf + 1, out, color + 1);
+		BitmapHandlerClass::Read_B8G8R8A8(again + 1, buf + 1, out, nullptr, 0);
+		assert(!memcmp(again + 1, color + 1, 3));
+		assert(again[4] == (out == D3DFMT_A4R4G4B4 ? 0xf0 : 0xff));
+		assert(buf[0] == 0x5a && buf[5] == 0x5a && !again[0] && !again[5]);
+		unsigned char copy[6] = {};
+		BitmapHandlerClass::Copy_Pixel(copy + 1, out, buf + 1, out, nullptr, 0);
+		// Copy_Pixel retains the engine's packed channel permutations.
+		uint16_t value;
+		memcpy(&value, copy + 1, sizeof(value));
+		if (out == D3DFMT_A4R4G4B4) assert(value == 0x8cef);
+		else if (out == D3DFMT_A1R5G5B5) assert(value == 0x8639);
+		else if (out == D3DFMT_R5G6B5) assert(value == 0x861c);
+		else assert(!memcmp(buf + 1, copy + 1, n));
+		assert(!copy[0] && !copy[n + 1]);
+	}
+}
+
 int main() {
+	Archive::Check_Reads();
+	Check_Packed_Pixels();
+	Check_Block_Readback();
 	// The lower endpoint comes first. Index 3 is a color even in this order.
 	const unsigned palette[] = {0x0000ff, 0xff0000, 0x5500aa, 0xaa0055};
 	for (unsigned block = 0; block < 5; ++block) {

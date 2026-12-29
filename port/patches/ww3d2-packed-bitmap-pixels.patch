@@ -1,0 +1,133 @@
+--- a/ww3d2/bitmaphandler.h
++++ b/ww3d2/bitmaphandler.h
+@@ -25,6 +25,7 @@
+ 
+ #include "always.h"
+ #include "ww3dformat.h"
++#include <string.h>
+ 
+ void Bitmap_Assert(bool condition);
+ 
+@@ -137,7 +138,7 @@
+ 	switch (src_format) {
+ 	case WW3D_FORMAT_A8R8G8B8:
+ 	case WW3D_FORMAT_X8R8G8B8:
+-		*(unsigned*)argb=*(unsigned*)src_ptr;
++		memmove(argb,src_ptr,sizeof(unsigned));
+ 		break;
+ 	case WW3D_FORMAT_R8G8B8:
+ 		*argb++=src_ptr[0];
+@@ -148,7 +149,7 @@
+ 	case WW3D_FORMAT_A4R4G4B4:
+ 		{
+ 			unsigned short tmp;
+-			tmp=*(unsigned short*)src_ptr;
++			memcpy(&tmp,src_ptr,sizeof(tmp));
+ 			*argb++=((tmp&0x000f)<<4);
+ 			*argb++=((tmp&0x00f0));
+ 			*argb++=((tmp&0x0f00)>>4);
+@@ -158,7 +159,7 @@
+ 	case WW3D_FORMAT_A1R5G5B5:
+ 		{
+ 			unsigned short tmp;
+-			tmp=*(unsigned short*)src_ptr;
++			memcpy(&tmp,src_ptr,sizeof(tmp));
+ 			argb[3]=tmp&0x8000 ? 0xff : 0x0;
+ 			argb[2]=(tmp>>7)&0xf8;
+ 			argb[1]=(tmp>>2)&0xf8;
+@@ -168,7 +169,7 @@
+ 	case WW3D_FORMAT_R5G6B5:
+ 		{
+ 			unsigned short tmp;
+-			tmp=*(unsigned short*)src_ptr;
++			memcpy(&tmp,src_ptr,sizeof(tmp));
+ 			argb[3]=0xff;
+ 			argb[2]=(tmp>>8)&0xf8;
+ 			argb[1]=(tmp>>3)&0xfc;
+@@ -286,7 +287,7 @@
+ 	switch (dest_format) {
+ 	case WW3D_FORMAT_A8R8G8B8:
+ 	case WW3D_FORMAT_X8R8G8B8:
+-		*(unsigned*)dest_ptr=*(unsigned*)argb;
++		memmove(dest_ptr,argb,sizeof(unsigned));
+ 		break;
+ 	case WW3D_FORMAT_R8G8B8:
+ 		*dest_ptr++=*argb++;
+@@ -300,7 +301,7 @@
+ 			tmp|=((argb[2])&0xf0)<<4;
+ 			tmp|=((argb[1])&0xf0);
+ 			tmp|=((argb[0])&0xf0)>>4;
+-			*(unsigned short*)dest_ptr=tmp;
++			memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 		}
+ 		break;
+ 	case WW3D_FORMAT_A1R5G5B5:
+@@ -310,7 +311,7 @@
+ 			tmp|=((argb[2])&0xf8)<<7;
+ 			tmp|=((argb[1])&0xf8)<<2;
+ 			tmp|=((argb[0])&0xf8)>>3;
+-			*(unsigned short*)dest_ptr=tmp;
++			memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 		}
+ 		break;
+ 	case WW3D_FORMAT_R5G6B5:
+@@ -319,7 +320,7 @@
+ 			tmp=((argb[2])&0xf8)<<8;
+ 			tmp|=((argb[1])&0xfc)<<3;
+ 			tmp|=((argb[0])&0xf8)>>3;
+-			*(unsigned short*)dest_ptr=tmp;
++			memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 		}
+ 		break;
+ 	case WW3D_FORMAT_R3G3B2:
+@@ -328,7 +329,7 @@
+ 			tmp=((argb[2])&0xe0);
+ 			tmp|=((argb[1])&0xe0)>>3;
+ 			tmp|=((argb[0])&0xc0)>>6;
+-			*(unsigned short*)dest_ptr=tmp;
++			*dest_ptr=tmp;
+ 		}
+ 		break;
+ 	case WW3D_FORMAT_L8:
+@@ -386,7 +387,7 @@
+ 		switch (dest_format) {
+ 		case WW3D_FORMAT_A8R8G8B8:
+ 		case WW3D_FORMAT_X8R8G8B8:
+-			*(unsigned*)dest_ptr=*(unsigned*)src_ptr;
++			memmove(dest_ptr,src_ptr,sizeof(unsigned));
+ 			break;
+ 		case WW3D_FORMAT_R8G8B8:
+ 			*dest_ptr++=src_ptr[0];
+@@ -395,20 +396,26 @@
+ 			break;
+ 		case WW3D_FORMAT_A4R4G4B4:
+ 			{
+-				unsigned short tmp=*(unsigned short*)src_ptr;
+-				*(unsigned short*)dest_ptr=((tmp&0x000f)<<12)|((tmp&0x00f0)<<4)|((tmp&0x0f00)>>4)|((tmp&0xf000)>>12);
++				unsigned short tmp;
++				memcpy(&tmp,src_ptr,sizeof(tmp));
++				tmp=((tmp&0x000f)<<12)|((tmp&0x00f0)<<4)|((tmp&0x0f00)>>4)|((tmp&0xf000)>>12);
++				memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 			}
+ 			break;
+ 		case WW3D_FORMAT_A1R5G5B5:
+ 			{
+-				unsigned short tmp=*(unsigned short*)src_ptr;
+-				*(unsigned short*)dest_ptr=((tmp&0x001f)<<11)|((tmp&0x03e0)<<1)|((tmp&0x7c00)>>9)|((tmp&0x8000)>>15);
++				unsigned short tmp;
++				memcpy(&tmp,src_ptr,sizeof(tmp));
++				tmp=((tmp&0x001f)<<11)|((tmp&0x03e0)<<1)|((tmp&0x7c00)>>9)|((tmp&0x8000)>>15);
++				memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 			}
+ 			break;
+ 		case WW3D_FORMAT_R5G6B5:
+ 			{
+-				unsigned short tmp=*(unsigned short*)src_ptr;
+-				*(unsigned short*)dest_ptr=((tmp&0x001f)<<11)|(tmp&0x07e0)|((tmp&0xf800)>>11);
++				unsigned short tmp;
++				memcpy(&tmp,src_ptr,sizeof(tmp));
++				tmp=((tmp&0x001f)<<11)|(tmp&0x07e0)|((tmp&0xf800)>>11);
++				memcpy(dest_ptr,&tmp,sizeof(tmp));
+ 			}
+ 			break;
+ 		case WW3D_FORMAT_R3G3B2:

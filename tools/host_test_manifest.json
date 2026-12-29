@@ -4,38 +4,38 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 454,
+  "modules": 456,
   "lanes": {
    "pure": 191,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 176,
+   "sanitizer": 178,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 448
+   "unittest": 450
   },
   "tags": {
-   "compiles-host-c++": 246,
+   "compiles-host-c++": 248,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
-   "needs-retail-data": 22,
-   "needs-upstream": 76,
+   "needs-retail-data": 23,
+   "needs-upstream": 77,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 176,
+   "sanitizer": 178,
    "sanitizer-optional": 13,
-   "skips-without-retail": 21,
+   "skips-without-retail": 22,
    "tsan": 6,
    "uses-repo-build-dir": 3
   }
@@ -2130,6 +2130,24 @@
   },
   "tools/test_m08_petra_escort.py": {
    "module": "tools.test_m08_petra_escort",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data/M08.mix"
+   ]
+  },
+  "tools/test_m08_prison_exits.py": {
+   "module": "tools.test_m08_prison_exits",
    "kind": "unittest",
    "run": "module",
    "lane": "sanitizer",
@@ -4945,6 +4963,20 @@
    ],
    "reasons": [
     "compiler: c++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_vita_mesh_matrices.py": {
+   "module": "tools.test_vita_mesh_matrices",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
     "-fsanitize always on"
    ]
   },

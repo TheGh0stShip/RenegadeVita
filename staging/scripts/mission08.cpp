@@ -5580,11 +5580,13 @@ DECLARE_SCRIPT(M08_Lower_Cavern_Buggy, "")
 	
 };
 
+extern bool WWPhys_Get_Human_Waypath_Start(int id, Vector3 &start);
+
 DECLARE_SCRIPT(M08_Unarmed_Prisoner, "Exit_Cell_ID=0:int, Weapon_Loc_ID=0:int")
 {
 	bool free;
 
-	enum{EXIT_CELL, WEAPONS, KEEP_TRYING};
+	enum{EXIT_CELL, WEAPONS, KEEP_TRYING, APPROACH_PATH};
 	
 	// Register variables to be Auto-Saved
 	// All variables must have a unique ID, less than 256, that never changes
@@ -5604,6 +5606,10 @@ DECLARE_SCRIPT(M08_Unarmed_Prisoner, "Exit_Cell_ID=0:int, Weapon_Loc_ID=0:int")
 	{
 		ActionParamsStruct params;
 
+		if (action_id == APPROACH_PATH && reason == ACTION_COMPLETE_NORMAL) {
+			Exit_Cell(obj, true);
+			return;
+		}
 		if(action_id == WEAPONS && reason == ACTION_COMPLETE_NORMAL)
 		{
 			Commands->Give_PowerUp(obj, "POW_Chaingun_AI");
@@ -5611,8 +5617,12 @@ DECLARE_SCRIPT(M08_Unarmed_Prisoner, "Exit_Cell_ID=0:int, Weapon_Loc_ID=0:int")
 		}
 		if(action_id == EXIT_CELL && reason == ACTION_COMPLETE_NORMAL)
 		{
+			const int next_id = Get_Int_Parameter("Weapon_Loc_ID");
+			if (!next_id) return;
+			GameObject *next = Commands->Find_Object(next_id);
+			if (!next) return;
 			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, WEAPONS );
-			params.Set_Movement( Commands->Find_Object(Get_Int_Parameter("Weapon_Loc_ID")), RUN, 1.0f );
+			params.Set_Movement(next, RUN, 1.0f);
 			Commands->Action_Goto( obj, params );
 		}
 		if(reason == ACTION_COMPLETE_LOW_PRIORITY)
@@ -5623,23 +5633,40 @@ DECLARE_SCRIPT(M08_Unarmed_Prisoner, "Exit_Cell_ID=0:int, Weapon_Loc_ID=0:int")
 		
 	}
 
-	void Timer_Expired(GameObject * obj, int timer_id )
+	// Four prisoners have a waypath as their sole exit. The other three
+	// use two target objects. Approach the first waypoint through the
+	// navigation mesh so prisoners in adjoining cells can reach the path.
+	void Exit_Cell(GameObject *obj, bool at_path = false)
 	{
+		const int id = Get_Int_Parameter("Exit_Cell_ID");
+		if (!id) return;
+		GameObject *target = Commands->Find_Object(id);
 		ActionParamsStruct params;
-		
-		if(timer_id == KEEP_TRYING)
-		{
-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, EXIT_CELL );
-			params.Set_Movement( Commands->Find_Object(Get_Int_Parameter("Exit_Cell_ID")), RUN, 1.0f );
-			Commands->Action_Goto( obj, params );
+		params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN + 5, EXIT_CELL);
+		if (target) {
+			params.Set_Movement(target, RUN, 1.0f);
+		} else {
+			if ((id != 100750 && id != 100759) || Get_Int_Parameter("Weapon_Loc_ID") != 0) return;
+			Vector3 start;
+			if (!WWPhys_Get_Human_Waypath_Start(id, start)) return;
+			if (!at_path) {
+				params.Set_Basic(this, INNATE_PRIORITY_ENEMY_SEEN + 5, APPROACH_PATH);
+				params.Set_Movement(start, RUN, 1.0f);
+			} else {
+				params.Set_Movement(Vector3(0,0,0), RUN, 1.0f);
+				params.WaypathID = id;
+			}
 		}
-		
+		Commands->Action_Goto(obj, params);
+	}
+
+	void Timer_Expired(GameObject *obj, int timer_id)
+	{
+		if (timer_id == KEEP_TRYING) Exit_Cell(obj);
 	}
 
 	void Custom (GameObject * obj, int type, int param, GameObject * sender)
 	{
-		ActionParamsStruct params;
-
 		if(type == M08_FREE_PRISONER && !free)
 		{
 			free = true;
@@ -5647,16 +5674,9 @@ DECLARE_SCRIPT(M08_Unarmed_Prisoner, "Exit_Cell_ID=0:int, Weapon_Loc_ID=0:int")
 			Commands->Set_Player_Type(obj, SCRIPT_PLAYERTYPE_GDI );
 			Commands->Set_Innate_Is_Stationary(obj, false);
 			Commands->Grant_Key (obj, 1, true);
-
-
-			params.Set_Basic( this, INNATE_PRIORITY_ENEMY_SEEN + 5, EXIT_CELL );
-			params.Set_Movement( Commands->Find_Object(Get_Int_Parameter("Exit_Cell_ID")), RUN, 1.0f );
-			Commands->Action_Goto( obj, params );
-
+			Exit_Cell(obj);
 		}
-
 	}
-
 
 	void Poked(GameObject * obj, GameObject * poker)
 	{

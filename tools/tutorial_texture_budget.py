@@ -344,15 +344,10 @@ def ddsfile_mip_levels(mip_map_count):
 
 
 def ddsfile_chain_bytes(width, height, fmt, levels):
-    """Sum of DDSFileClass LevelSizes (ddsfile.cpp:92-110), as checked by
-    DDS_Chain_Fits_Loaded_Data before any upload."""
-    size = (width // 4) * (height // 4) * DXT_BLOCK_BYTES.get(fmt, 1)
-    total = 0
-    for _ in range(levels):
-        total += size
-        if size > 16:
-            size //= 4
-    return total
+    """Bytes retained by DDSFileClass, with each axis rounded to whole blocks."""
+    block = DXT_BLOCK_BYTES.get(fmt, 1)
+    return sum(dxt_level_bytes(max(1, width >> level), max(1, height >> level), block)
+               for level in range(levels))
 
 
 def vitagl_linear_bytes(width, height):

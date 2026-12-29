@@ -126,7 +126,7 @@ class MeshDrawOrderTests(unittest.TestCase):
         renderer = (RENDERER / 'ww3d_vita_renderer.cpp').read_text()
         # Drawing, face sorting and the host observation share one transform.
         self.assertIn('Matrix4(original_world_transform), vertices, vertex_count, triangles,', renderer)
-        self.assertIn('const Matrix4 world_transform(original_world_transform);', renderer)
+        self.assertIn('g_mesh_matrices.Prepare(original_world_transform, original_view_transform,', renderer)
 
     def test_startup_enables_the_static_sort_lists(self):
         # Game_Init is not part of the port, so each startup makes its setting.

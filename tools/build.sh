@@ -247,7 +247,7 @@ require_host_line "A3.5 Vita button-state contract: PASS (10 checks, 0 failures)
 require_host_line "A3.5 Vita ShaderClass render-state contract: 13 checks, 0 failures"
 require_host_line "flight recorder append, replacement, ring rollover and owner thread PASS"
 require_host_line "WWMath 32/64-bit validity storage PASS"
-require_host_line "A3.5 DDSFileClass tga-alias contract: 32 checks, 0 failures"
+require_host_line "A3.5 DDSFileClass tga-alias contract: 38 checks, 0 failures"
 require_host_line "direct_client.bandwidth_change=PASS"
 require_host_line "direct_client.repeated_accept_refuse_cleanup=PASS"
 require_host_line "A3 renderer process lifecycle: 13 checks, 0 failures; native=1 sessions=2 shutdowns=2"

@@ -1,0 +1,325 @@
+--- a/ww3d2/ddsfile.cpp
++++ b/ww3d2/ddsfile.cpp
+@@ -43,9 +43,11 @@
+ 	FileMemory(NULL),
+ 	FileSize(0)
+ {
+-	strncpy(Name,name,sizeof(Name));
++	if (!name) return;
++	const size_t len=strlen(name);
++	if (len<3 || len>=sizeof(Name)) return;
++	memcpy(Name,name,len+1);
+ 	// The name could be given in .tga or .dds format, so ensure we're opening .dds...
+-	int len=strlen(Name);
+ 	Name[len-3]='d';
+ 	Name[len-2]='d';
+ 	Name[len-1]='s';
+@@ -73,14 +75,16 @@
+ 	char header[4];
+ 	unsigned read_bytes;
+ 	if (FileMemory) {
++		memcpy(header,FileMemory,4);
+ 		memcpy(&SurfaceDesc,FileMemory+4,sizeof(LegacyDDSURFACEDESC2));
+ 		read_bytes=sizeof(LegacyDDSURFACEDESC2);
+ 	} else {
+-		file->Read(header,4);
++		if (file->Read(header,4)!=4) return;
+ 		// Now, we read DDSURFACEDESC2 defining the compressed data
+ 		read_bytes=file->Read(&SurfaceDesc,sizeof(LegacyDDSURFACEDESC2));
+ 	}
+ 	// Verify the structure size matches the read size
++	if (read_bytes!=sizeof(SurfaceDesc) || memcmp(header,"DDS ",4)!=0) return;
+ 	if (read_bytes!=SurfaceDesc.Size) {
+ 		StringClass tmp(0,true);
+ 		tmp.Format("File %s loading failed.\nTried to read %d bytes, got %d. (SurfDesc.size=%d)\n",name,sizeof(LegacyDDSURFACEDESC2),read_bytes,SurfaceDesc.Size);
+@@ -96,40 +100,46 @@
+ 		Format==WW3D_FORMAT_DXT4 ||
+ 		Format==WW3D_FORMAT_DXT5);
+ 
+-	MipLevels=SurfaceDesc.MipMapCount;
+-	if (MipLevels==0) MipLevels=1;
+-	if (MipLevels>ReductionFactor) MipLevels-=ReductionFactor;
+-	else {
+-		MipLevels=1;
+-		ReductionFactor=ReductionFactor-MipLevels;
+-	}
+-
+-	// Drop the two lowest miplevels!
+-	if (MipLevels>2) MipLevels-=2;
+-	else MipLevels=1;
+-
+ 	FullWidth=SurfaceDesc.Width;
+ 	FullHeight=SurfaceDesc.Height;
+-	Width=SurfaceDesc.Width>>ReductionFactor;
+-	Height=SurfaceDesc.Height>>ReductionFactor;
+-
+-	unsigned level_size=Calculate_DXTC_Surface_Size(SurfaceDesc.Width,SurfaceDesc.Height,Format);
++	if (!FullWidth || !FullHeight || SurfaceDesc.MipMapCount>32 ||
++		(unsigned long long)(FullWidth<4 ? 4 : FullWidth)*
++			(FullHeight<4 ? 4 : FullHeight)>0x3fffffffU) return;
++
++	// Keep the original two-level reduction policy. Reduction must leave
++	// a real source level, even for a file containing only the base image.
++	MipLevels=SurfaceDesc.MipMapCount ? SurfaceDesc.MipMapCount : 1;
++	if (ReductionFactor>=MipLevels) ReductionFactor=MipLevels-1;
++	MipLevels-=ReductionFactor;
++	MipLevels=MipLevels>2 ? MipLevels-2 : 1;
++	Width=FullWidth>>ReductionFactor;
++	Height=FullHeight>>ReductionFactor;
++
++	LevelSizes=new(std::nothrow) unsigned[MipLevels];
++	LevelOffsets=new(std::nothrow) unsigned[MipLevels];
++	if (!LevelSizes || !LevelOffsets) {
++		delete[] LevelSizes;
++		LevelSizes=NULL;
++		return;
++	}
++
++	// Round each axis independently in blocks. A 32x4 level becomes
++	// 16x2 (four blocks), not one quarter of its former byte count.
+ 	unsigned level_offset=0;
+-
+-	LevelSizes=new unsigned[MipLevels];
+-	LevelOffsets=new unsigned[MipLevels];
+-	for (unsigned level=0;level<ReductionFactor;++level) {
+-		if (level_size>16) {	// If surface is bigger than one block (8 or 16 bytes)...
+-			level_size/=4;
+-		}
+-	}
+-	for (unsigned level=0;level<MipLevels;++level) {
+-		LevelSizes[level]=level_size;
+-		LevelOffsets[level]=level_offset;
+-		level_offset+=level_size;
+-		if (level_size>16) {	// If surface is bigger than one block (8 or 16 bytes)...
+-			level_size/=4;
+-		}
++	unsigned file_offset=header_size;
++	for (unsigned i=0;i<ReductionFactor+MipLevels;++i) {
++		const unsigned size=Calculate_DXTC_Surface_Size(FullWidth>>i,FullHeight>>i,Format);
++		// FileClass uses signed 32-bit positions.
++		if (size>0x7fffffffU-file_offset) {
++			delete[] LevelSizes;
++			LevelSizes=NULL;
++			return;
++		}
++		file_offset+=size;
++		if (i<ReductionFactor) continue;
++		LevelSizes[i-ReductionFactor]=size;
++		LevelOffsets[i-ReductionFactor]=level_offset;
++		level_offset+=size;
+ 	}
+ 	file->Close();
+ }
+@@ -175,7 +185,9 @@
+ // For some reason DX-Tex tool doesn't fill the surface size field, so we need to calculate it...
+ unsigned DDSFileClass::Calculate_DXTC_Surface_Size(unsigned width, unsigned height, WW3DFormat format)
+ {
+-	unsigned level_size=(width/4)*(height/4);
++	const unsigned blocks_x=width ? (width+3)/4 : 1;
++	const unsigned blocks_y=height ? (height+3)/4 : 1;
++	unsigned level_size=blocks_x*blocks_y;
+ 	switch (format) {
+ 	case WW3D_FORMAT_DXT1:
+ 		level_size*=8;
+@@ -197,65 +209,36 @@
+ 	if (DDSMemory) return false;
+ 	if (!LevelSizes || !LevelOffsets) return false;
+ 
++	const unsigned last=MipLevels-1;
++	const unsigned needed=LevelOffsets[last]+LevelSizes[last];
++	unsigned offset=SurfaceDesc.Size+4;
++	for (unsigned i=0;i<ReductionFactor;++i) {
++		offset+=Calculate_DXTC_Surface_Size(FullWidth>>i,FullHeight>>i,Format);
++	}
++
+ 	if (FileMemory) {
+-		// The same skipped levels and checks as below, without another access.
+-		unsigned offset=SurfaceDesc.Size+4;
+-		unsigned level_size=Calculate_DXTC_Surface_Size(SurfaceDesc.Width,SurfaceDesc.Height,Format);
+-		for (unsigned i=0;i<ReductionFactor;++i) {
+-			if (level_size>FileSize-offset) return false;
+-			offset+=level_size;
+-			if (level_size>16) level_size/=4;
+-		}
+-		if (offset<FileSize) DDSMemory=FileMemory+offset;
++		if (offset>FileSize || needed>FileSize-offset) return false;
++		DDSMemory=FileMemory+offset;
+ 		return true;
+ 	}
+ 
+-	file_auto_ptr file(_TheFileFactory,Name);	
+-	if (!file->Is_Available()) {
+-		return false;
+-	}
+-
++	file_auto_ptr file(_TheFileFactory,Name);
++	if (!file->Is_Available()) return false;
+ 	file->Open();
+-#if defined(__vita__)
+-	/* Vita: reject files shorter than the header instead of wrapping size. */
+-	if (file->Size()<0 || (unsigned)file->Size()<(unsigned)SurfaceDesc.Size+4) {
++	const int size=file->Size();
++	if (size<0 || offset>(unsigned)size || needed>(unsigned)size-offset ||
++		file->Seek(offset,SEEK_SET)!=(int)offset) {
+ 		file->Close();
+ 		return false;
+ 	}
+-#endif
+-	// Data size is file size minus the header and info block
+-	unsigned size=file->Size()-SurfaceDesc.Size-4;
+-	// Skip mip levels if reduction factor is not zero
+-	unsigned level_size=Calculate_DXTC_Surface_Size(SurfaceDesc.Width,SurfaceDesc.Height,Format);
+-	unsigned skipped_offset=0;
+-	for (unsigned i=0;i<ReductionFactor;++i) {
+-		skipped_offset+=level_size;
+-#if defined(__vita__)
+-		if (level_size>size) {
+-			file->Close();
+-			return false;
+-		}
+-#endif
+-		size-=level_size;
+-		if (level_size>16) {	// If surface is bigger than one block (8 or 16 bytes)...
+-			level_size/=4;
+-		}
+-	}
+-
+-	// Skip the header and info block and possible unused mip levels
+-	unsigned seek_size=file->Seek(SurfaceDesc.Size+4+skipped_offset);
+-	WWASSERT(seek_size==(SurfaceDesc.Size+4+skipped_offset));
+-
+-	if (size) {
+-		// Allocate memory for the data excluding the headers
+-		DDSMemory=new unsigned char[size];
+-		// Read data
+-		unsigned read_size=file->Read(DDSMemory,size);
+-		// Verify we got all the data
+-		WWASSERT(read_size==size);
+-	}
++
++	// The last two mips are deliberately discarded. Only read the chain
++	// exposed by this instance, and publish it only after a complete read.
++	unsigned char *data=new(std::nothrow) unsigned char[needed];
++	if (data && file->Read(data,needed)==(int)needed) DDSMemory=data;
++	else delete[] data;
+ 	file->Close();
+-	return true;
++	return DDSMemory!=NULL;
+ }
+ 
+ // ----------------------------------------------------------------------------
+@@ -311,8 +294,12 @@
+ 
+ 	// If the format and size is a match just copy the contents
+ 	if (dest_format==Format && dest_width==Get_Width(level) && dest_height==Get_Height(level)) {
+-		unsigned compressed_size=Get_Level_Size(level);
+-		memcpy(dest_surface,Get_Memory_Pointer(level),compressed_size);
++		const unsigned rows=(dest_height+3)/4;
++		const unsigned row_bytes=Get_Level_Size(level)/rows;
++		if (dest_pitch<row_bytes) return;
++		for (unsigned y=0;y<rows;++y) {
++			memcpy(dest_surface+y*dest_pitch,Get_Memory_Pointer(level)+y*row_bytes,row_bytes);
++		}
+ 	}
+ 	else {
+ 		// If size matches, copy each pixel linearly with color space conversion
+@@ -321,14 +308,15 @@
+ 			// is DXT2, just copy the contents and create an empty alpha channel.
+ 			// This is needed on NVidia cards that have problems with DXT1 compression.
+ 			if (Format==WW3D_FORMAT_DXT1 && dest_format==WW3D_FORMAT_DXT2) {
+-				const unsigned* src_ptr=reinterpret_cast<const unsigned*>(Get_Memory_Pointer(level));
+-				unsigned* dest_ptr=reinterpret_cast<unsigned*>(dest_surface);
++				const unsigned char* src_ptr=Get_Memory_Pointer(level);
++				if (dest_pitch<((dest_width+3)/4)*16) return;
+ 				for (unsigned y=0;y<dest_height;y+=4) {
++					unsigned char* dest_ptr=dest_surface+(y/4)*dest_pitch;
+ 					for (unsigned x=0;x<dest_width;x+=4) {
+-						*dest_ptr++=0xffffffff;		// Bytes 1-4 of alpha block
+-						*dest_ptr++=0xffffffff;		// Bytes 5-8 of alpha block
+-						*dest_ptr++=*src_ptr++;		// Bytes 1-4 of color block
+-						*dest_ptr++=*src_ptr++;		// Bytes 5-8 of color block
++						memset(dest_ptr,255,8);
++						memcpy(dest_ptr+8,src_ptr,8);
++						dest_ptr+=16;
++						src_ptr+=8;
+ 					}
+ 				}
+ 			}
+@@ -340,8 +328,21 @@
+ 				for (unsigned y=0;y<dest_height;y+=4) {
+ 					unsigned char* dest_ptr=dest_surface;
+ 					dest_ptr+=y*dest_pitch;
+-					for (unsigned x=0;x<dest_width;x+=4,dest_ptr+=dest_bpp*4) {
+-						contains_alpha|=Get_4x4_Block(dest_ptr,dest_pitch,dest_format,level,x,y);
++					for (unsigned x=0;x<dest_width;x+=4) {
++						unsigned char *block=dest_ptr+x*dest_bpp;
++						if (x+4<=dest_width && y+4<=dest_height) {
++							contains_alpha|=Get_4x4_Block(block,dest_pitch,dest_format,level,x,y);
++							continue;
++						}
++						// A partial right or bottom block cannot write into row padding.
++						for (unsigned dy=0;dy<4 && y+dy<dest_height;++dy) {
++							for (unsigned dx=0;dx<4 && x+dx<dest_width;++dx) {
++								const unsigned pixel=Get_Pixel(level,x+dx,y+dy);
++								contains_alpha|=(pixel>>24)!=255U;
++								BitmapHandlerClass::Write_B8G8R8A8(
++									block+dy*dest_pitch+dx*dest_bpp,dest_format,pixel);
++							}
++						}
+ 					}
+ 				}
+ 				if (Format==WW3D_FORMAT_DXT1 && contains_alpha) {
+@@ -453,7 +454,7 @@
+ 	// or we don't.
+ 	case WW3D_FORMAT_DXT1:
+ 		{
+-			const unsigned char* block_memory=Get_Memory_Pointer(level)+(x/4)*8+((y/4)*(Get_Width(level)/4))*8;
++			const unsigned char* block_memory=Get_Memory_Pointer(level)+(x/4)*8+((y/4)*((Get_Width(level)+3)/4))*8;
+ 
+ 			unsigned col0=DXT_Color(block_memory);
+ 			unsigned col1=DXT_Color(block_memory + 2);
+@@ -482,7 +483,7 @@
+ 		return 0xffffffff;
+ 	case WW3D_FORMAT_DXT3:
+ 		{
+-			const unsigned char *block=Get_Memory_Pointer(level)+16*((y/4)*(Get_Width(level)/4)+x/4);
++			const unsigned char *block=Get_Memory_Pointer(level)+16*((y/4)*((Get_Width(level)+3)/4)+x/4);
+ 			unsigned colors[4];
+ 			DXT3_Palette(block,colors);
+ 			return DXT3_Pixel(block,colors,(y&3)*4+(x&3));
+@@ -491,7 +492,7 @@
+ 		return 0xffffffff;
+ 	case WW3D_FORMAT_DXT5:
+ 		{
+-			const unsigned char* alpha_block=Get_Memory_Pointer(level)+(x/4)*16+((y/4)*(Get_Width(level)/4))*16;
++			const unsigned char* alpha_block=Get_Memory_Pointer(level)+(x/4)*16+((y/4)*((Get_Width(level)+3)/4))*16;
+ 
+ 			unsigned alpha0=alpha_block[0];
+ 			unsigned alpha1=alpha_block[1];
+@@ -624,7 +625,7 @@
+ 	switch (Format) {
+ 	case WW3D_FORMAT_DXT1:
+ 		{
+-			const unsigned char *block=Get_Memory_Pointer(level)+8*((source_y/4)*(Get_Width(level)/4)+source_x/4);
++			const unsigned char *block=Get_Memory_Pointer(level)+8*((source_y/4)*((Get_Width(level)+3)/4)+source_x/4);
+ 			unsigned indices;
+ 			memcpy(&indices,block+4,sizeof(indices));
+ 			if (indices==0 && dest_format==WW3D_FORMAT_A8R8G8B8) {
+@@ -651,7 +652,7 @@
+ 		}
+ 	case WW3D_FORMAT_DXT3:
+ 		{
+-			const unsigned char *block=Get_Memory_Pointer(level)+16*((source_y/4)*(Get_Width(level)/4)+source_x/4);
++			const unsigned char *block=Get_Memory_Pointer(level)+16*((source_y/4)*((Get_Width(level)+3)/4)+source_x/4);
+ 			unsigned colors[4];
+ 			DXT3_Palette(block,colors);
+ 			unsigned alpha=0xff000000U;
+@@ -674,7 +675,7 @@
+ 		return false;
+ 	case WW3D_FORMAT_DXT5:
+ 		{
+-			const unsigned char* alpha_block=Get_Memory_Pointer(level)+(source_x/4)*16+((source_y/4)*(Get_Width(level)/4))*16;
++			const unsigned char* alpha_block=Get_Memory_Pointer(level)+(source_x/4)*16+((source_y/4)*((Get_Width(level)+3)/4))*16;
+ 
+ 			const unsigned char *color_block=alpha_block+8;
+ 			const unsigned col0=DXT_Color(color_block), col1=DXT_Color(color_block+2);

@@ -24,8 +24,21 @@ class DDSChainTests(unittest.TestCase):
                           'bool Materialize_Lazy_DDS_Surface_Levels('):
             start = dx.index(signature)
             parts.append(dx[start:dx.index('\n}', start) + 2])
+        bitmap = (ROOT / 'staging/ww3d2/bitmaphandler.h').read_text()
         with tempfile.TemporaryDirectory(prefix='dds-readback-') as folder:
             work = Path(folder)
+            (work / 'bitmap.inc').write_text(bitmap[bitmap.index('class BitmapHandlerClass'):
+                                                     bitmap.rindex('#endif')])
+            header = (ROOT / 'staging/ww3d2/ddsfile.h').read_text()
+            # Exclude only the IDirect3DSurface8 lock wrapper. Exercise its
+            # underlying byte-surface implementation against a memory file.
+            layout = [header[header.index('struct IDirect3DSurface8;'):
+                             header.index('\n};', header.index('class DDSFileClass')) + 3],
+                      dds[dds.index('DDSFileClass::DDSFileClass('):
+                          dds.index('void DDSFileClass::Copy_Level_To_Surface(unsigned level,')],
+                      dds[dds.index('void DDSFileClass::Copy_Level_To_Surface(\n'):
+                          dds.index('\n}', dds.index('bool DDSFileClass::Get_4x4_Block(')) + 2]]
+            (work / 'layout.inc').write_text('\n'.join(layout))
             (work / 'readback.inc').write_text('\n'.join(parts))
             subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
                             '-fno-sanitize-recover=all', '-I', work, '-I', vita,

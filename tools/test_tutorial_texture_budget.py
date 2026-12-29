@@ -259,8 +259,11 @@ class TutorialTextureBudgetTests(unittest.TestCase):
         self.assertEqual(budget.mip_request(None), 0)
         self.assertEqual(budget.mip_request(0x0004 | 0x00c0), 1)
         self.assertEqual(budget.mip_request(0x0080), 3)
-        # DDSFileClass stops dividing at one block, unlike block-rounded files.
-        self.assertEqual(budget.ddsfile_chain_bytes(64, 16, 'DXT5', 5), 1024 + 256 + 64 + 16 + 16)
+        self.assertEqual(budget.ddsfile_chain_bytes(64, 16, 'DXT5', 5), 1024 + 256 + 64 + 32 + 16)
+        self.assertEqual(budget.ddsfile_chain_bytes(6, 8, 'DXT1', 2), 32 + 8)
+        self.assertEqual(budget.ddsfile_chain_bytes(2, 2, 'DXT1', 1), 8)
+        tail = dict(format='DXT5', width=64, height=16, mip_map_count=7)
+        self.assertEqual(budget.model_dds(tail, 0, 128 + 1391)['path'], 'fallback_truncated_dds')
 
 
 if __name__ == '__main__':

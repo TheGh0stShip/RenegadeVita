@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev516",
+  "milestone": "A3.5-dev517",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 920,
-  "mechanically_patched_upstream_files": 1172,
+  "patch_count": 924,
+  "mechanically_patched_upstream_files": 1177,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1797,6 +1797,8 @@
     "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
     "patch-target/scripts-m08-petra-controller.patch/mission08.cpp",
     "patch-target/scripts-m08-petra-escort.patch/mission08.cpp",
+    "patch-target/scripts-m08-prison-exits.patch/scripts/mission08.cpp",
+    "patch-target/scripts-m08-prison-exits.patch/wwphys/waypath.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -1839,6 +1841,9 @@
     "patch-target/ww3d2-beta-lod-work.patch/ww3d2/part_buf.cpp",
     "patch-target/ww3d2-beta-lod-work.patch/ww3d2/predlod.cpp",
     "patch-target/ww3d2-beta-transport-hierarchy.patch/ww3d2/hrawanim.cpp",
+    "patch-target/ww3d2-dds-block-rows.patch/ww3d2/ddsfile.cpp",
+    "patch-target/ww3d2-dds-level-layout.patch/ww3d2/ddsfile.cpp",
+    "patch-target/ww3d2-packed-bitmap-pixels.patch/ww3d2/bitmaphandler.h",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-a35-cache-entry-lifetime.patch/wwaudio/WWAudio.h",
     "patch-target/wwaudio-a35-load-profile.patch/wwaudio/SoundBuffer.cpp",
@@ -11226,6 +11231,43 @@
         "wwmath/gridcull.h",
         "wwmath/cullsys.h",
         "wwmath/cullsys.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m08-prison-exits.patch",
+      "stage_directory": "",
+      "sha256": "846f1d2eaba9da0b52248226a9664da272fa0e1b954e7739c798af314b10204c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/mission08.cpp",
+        "wwphys/waypath.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-dds-block-rows.patch",
+      "stage_directory": "",
+      "sha256": "8df98da9e977af59b3de883f0b3690495e7e2f8334c7c3c1ac315c9670366ccc",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/ddsfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-packed-bitmap-pixels.patch",
+      "stage_directory": "",
+      "sha256": "7a4158cec61e0c38f136312f9db0f4180d7610c33f8d945583dbe3130435ded6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/bitmaphandler.h"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-dds-level-layout.patch",
+      "stage_directory": "",
+      "sha256": "95668296ae82c5a7791d577f3cb9b75b54ccc14abbcc7c45baec6138de4d12a6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/ddsfile.cpp"
       ]
     }
   ],

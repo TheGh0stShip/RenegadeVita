@@ -40,7 +40,7 @@ class StaticMeshEquivalenceTests(unittest.TestCase):
         # host-only loop and the transform setup).
         immediate = extract(source, '\tfor (int pass = 0; pass < draw_pass_count;',
                             '\n\tDisable_Texture_Stage(1U);',
-                            source.index('const Matrix4 world_transform',
+                            source.index('g_mesh_matrices.Prepare(',
                                          source.index('static void Submit_Mesh_Internal(')))
         self.assertNotIn('Capture_Static_Mesh_Lighting', helpers)
         self.assertIn('Evaluate_Original_Material_Vertex_Color(', build)

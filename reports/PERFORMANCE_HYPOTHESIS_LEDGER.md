@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev514 · December 29, 2026
+
+[Material lighting](DEV514_PETRA_AND_AIRSTRIP.md#renderer-measurements) · On changing M11 transforms, avoiding zero light contributions cut modeled median lighting time from 43.377 to 39.885 µs per frame. Bit comparisons passed for 5,850 dispatcher cases and 40,000 adversarial packets. The ARM renderer grew by 300 bytes of code with unchanged BSS. Keep the change in the candidate for physical comparison. Review sustained frame times, memory headroom and visible lighting before accepting it.
+
 ## Dev513 · December 29, 2026
 
 [Vertex layout comparisons](DEV513_EVA_AUDIO_AND_RENDERING.md#vertex-layout-comparisons) · A 25,855-hit host batch took 180.762 µs at the median for 12 clustered layouts, down from 240.457 µs. The candidate won 101 pairs on each of four input sets. No new cache storage. The native frame-time effect is unknown. Rejected the partial hash, library call and two slower M03 ray traversals.

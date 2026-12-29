@@ -329,6 +329,81 @@ static void Random_World(int kind, Matrix3D &world)
 	if (Random() % 32U == 0U) for (int column = 0; column < 3; ++column) world[2][column] = world[1][column];
 }
 
+// Exercise the actual pass dispatcher as well as the filter. The untouched
+// kernel supplies the reference, including alpha, exceptional normals and tails.
+static void Test_Light_Pruning()
+{
+	const unsigned saved_mask = g_renegade_vita_kernels;
+	g_renegade_vita_kernels = RENEGADE_KERNEL_LIGHT;
+	const uint64_t saved_random = g_state;
+	unsigned cases = 0;
+	for (int count : {4, 31, 32, 33, 39}) for (unsigned lights = 1; lights <= 4; ++lights)
+	for (unsigned mask = 0; mask < (1U << lights); ++mask) for (unsigned transform = 0; transform < 3; ++transform) {
+		RenderInfoClass info = {};
+		MaterialLightDirections directions = {};
+		PreparedMaterialColor &material = info.prepared;
+		Matrix3D world(true);
+		if (transform == 1) { world[0][1] = 0.5f; world[1][1] = -1.5f; }
+		if (transform == 2) world[2][2] = 0;
+		Random_Light(0, material, directions, world);
+		material.lighting = true;
+		material.directional_lights = material.light_count = lights;
+		material.diffuse.Set(1.0f, 1.0f, 1.0f);
+		for (unsigned i = 0; i < 4; ++i) {
+			if (!(mask & (1U << i))) material.light_diffuse[i].Set(0, 0, 0);
+			else material.light_diffuse[i].Set(0.03125f * (i + 1), 0.0f, 0.0f);
+		}
+		Vector3 normals[40];
+		unsigned argb[40];
+		for (int i = 0; i < count; ++i) {
+			normals[i].Set(Value(2, 1.0f), Value(2, 1.0f), Value(2, 1.0f));
+			argb[i] = Random();
+		}
+		for (unsigned mode = 0; mode < 13; ++mode) {
+			RenderInfoClass input = info;
+			auto dirs = directions;
+			auto &p = input.prepared;
+			p.base.Set(0.125f, 0.25f, 0.5f);
+			switch (mode) {
+			case 1: p.base.Set(1.0f, 1.125f, 256.0f); break;
+			case 2: p.base.X = From_Bits(0x80000000U); break;
+			case 3: p.base.Z = From_Bits(0x357fffffU); break;
+			case 4: p.diffuse.Y = From_Bits(0x3f7fffffU); break;
+			case 5: p.light_diffuse[lights - 1].Y = -0.125f; break;
+			case 6: p.light_diffuse[lights - 1].Z = From_Bits(0x7fc00000U); break;
+			case 7: dirs.normalized[lights - 1].X = From_Bits(0x7f800000U); break;
+			case 8: p.ambient_colors = argb; break;
+			case 9: p.diffuse_colors = argb; break;
+			case 10: p.emissive_colors = argb; break;
+			case 11: p.lighting = false; break;
+			case 12: p.base.Set(1.0f, 1.0f, 1.0f); p.light_diffuse[lights - 1].X = -1.0f; break;
+			}
+			RenegadeKernelLight reference = {};
+			Prepare_Kernel_Light(p, dirs, reference);
+			auto filtered = reference;
+			Prune_Redundant_Lights(filtered, unsigned(count));
+			const unsigned expected_mask = count < 32 || mode > 1 ? (1U << lights) - 1U : mode == 1 ? 0U : mask;
+			unsigned kept = 0;
+			for (unsigned i = 0; i < 4; ++i) {
+				if (!(expected_mask & (1U << i))) continue;
+				if (memcmp(filtered.direction[kept], reference.direction[i], sizeof(reference.direction[i])) ||
+					memcmp(filtered.light_diffuse[kept], reference.light_diffuse[i], sizeof(reference.light_diffuse[i])))
+					++g_failures;
+				++kept;
+			}
+			if (filtered.lights != kept) ++g_failures;
+			float expected[40 * 4] = {}, actual[40 * 4] = {};
+			Renegade_Kernel_Light(reference, &normals->X, count, expected);
+			if (!Kernel_Pass_Colors(true, NULL, NULL, NULL, normals, input, dirs, false, count, actual))
+				++g_failures;
+			Same("light filtering", expected, actual, 40 * 4, cases++);
+		}
+	}
+	g_renegade_vita_kernels = saved_mask;
+	g_state = saved_random;
+	fprintf(g_output, "light filtering cases=%u\n", cases);
+}
+
 static void Test_Light(uint64_t rounds)
 {
 	Vector3 normals[40];
@@ -527,6 +602,7 @@ int main(int argc, char **argv)
 	Test_Matrices(rounds);
 	Test_Skins(rounds);
 	Test_Light(rounds);
+	Test_Light_Pruning();
 	Test_Skin_Colors();
 	Test_Segment_Box(rounds * 4U);
 	bool data_ok = true;

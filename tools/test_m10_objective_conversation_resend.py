@@ -119,9 +119,10 @@ class M10ObjectiveConversationTests(unittest.TestCase):
         pattern = re.compile(r'Start_Conversation\((\w+), (\d+)\);\s*\n\s*Commands->Monitor_Conversation\(obj, \1\);')
         upstream = Counter(pattern.findall(UPSTREAM_MISSION10.read_text(errors='replace')))
         staged = Counter(pattern.findall(self.source))
-        # Four primaries, the northeast gate briefing and six secondaries.
+        # Include the northeast gate briefing and the two airstrip zones.
         # A count alone would miss moving the wrong conversation.
-        changed = [site[3] for site in SITES] + [100018, 100021, 100031, 100037, 100040, 100043, 100045]
+        changed = [site[3] for site in SITES] + [
+            100018, 100021, 100031, 100036, 100037, 100038, 100040, 100043, 100045]
         self.assertEqual(upstream, staged + Counter(('id', str(action)) for action in changed))
 
     def test_patch_registered_once_after_existing_m10_patches(self):

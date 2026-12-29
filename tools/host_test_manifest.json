@@ -4,38 +4,38 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 450,
+  "modules": 452,
   "lanes": {
    "pure": 191,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 172,
+   "sanitizer": 174,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 444
+   "unittest": 446
   },
   "tags": {
-   "compiles-host-c++": 242,
+   "compiles-host-c++": 244,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
-   "needs-retail-data": 19,
-   "needs-upstream": 71,
+   "needs-retail-data": 21,
+   "needs-upstream": 73,
    "optional-build-artifact": 8,
    "override": 3,
    "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 172,
+   "sanitizer": 174,
    "sanitizer-optional": 13,
-   "skips-without-retail": 18,
+   "skips-without-retail": 20,
    "tsan": 6,
    "uses-repo-build-dir": 3
   }
@@ -2094,6 +2094,24 @@
     "-fsanitize always on"
    ]
   },
+  "tools/test_m08_petra_escort.py": {
+   "module": "tools.test_m08_petra_escort",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data/M08.mix"
+   ]
+  },
   "tools/test_m08_raveshaw_host_contract.py": {
    "module": "tools.test_m08_raveshaw_host_contract",
    "kind": "unittest",
@@ -2164,6 +2182,24 @@
     "pure-python"
    ],
    "reasons": []
+  },
+  "tools/test_m10_airstrip.py": {
+   "module": "tools.test_m10_airstrip",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
+    "needs-upstream",
+    "sanitizer",
+    "skips-without-retail"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data/M10.mix"
+   ]
   },
   "tools/test_m10_base_host_contract.py": {
    "module": "tools.test_m10_base_host_contract",

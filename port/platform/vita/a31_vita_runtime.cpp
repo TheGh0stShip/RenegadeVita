@@ -2465,6 +2465,29 @@ void Insert_Nearby_Actor(A31NearbyActorSnapshot *nearest, unsigned capacity,
 	}
 }
 
+// M08 saves can contain the helicopter before, during or after the move
+// between patrols. Observe the live action only at the existing checkpoints.
+void Log_M08_Escort_Snapshot(uint32_t frame)
+{
+	SList<SmartGameObj> *objects = GameObjManager::Get_Smart_Game_Obj_List();
+	for (SLNode<SmartGameObj> *node = objects ? objects->Head() : NULL; node; node = node->Next()) {
+		SmartGameObj *actor = node->Data();
+		if (!actor || actor->Is_Delete_Pending() || !actor->As_VehicleGameObj()) continue;
+		const GameObjObserverList &observers = actor->Get_Observers();
+		for (int i = 0; i < observers.Count(); ++i) {
+			const char *name = observers[i] ? observers[i]->Get_Name() : NULL;
+			if (!name || stricmp(name, "M08_Sakura")) continue;
+			ActionClass *action = actor->Get_Action();
+			Vector3 position;
+			actor->Get_Position(&position);
+			A30_Vita_Log("A4 M08 escort v1: frame=%u id=%d active=%d path=%d pos=(%.2f,%.2f,%.2f)\n",
+				frame, actor->Get_ID(), action && action->Is_Active() ? 1 : 0,
+				action ? action->Get_Parameters().WaypathID : 0, position.X, position.Y, position.Z);
+			return;
+		}
+	}
+}
+
 void Log_M13_Nearby_Actor_Snapshot(uint32_t frame)
 {
 	SoldierGameObj *star = CombatManager::Get_The_Star();
@@ -9910,6 +9933,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					}
 					if (stricmp(selected_archive, "M13.mix") == 0) {
 						Log_M13_Nearby_Actor_Snapshot(result.frames);
+					} else if (stricmp(selected_archive, "M08.mix") == 0) {
+						Log_M08_Escort_Snapshot(result.frames);
 					}
 #endif
 					Log_Timing_Statistics(timing,

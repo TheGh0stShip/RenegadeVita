@@ -3313,6 +3313,16 @@ for rv_alias in WWAudio.H wwaudio.h wwaudio.H; do
 	cmp -- "$rv_stage/wwaudio/WWAudio.h" "$rv_stage/wwaudio/$rv_alias"
 done
 
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "663ecc6fbaea7d009297560b8f8324262d1b573545085c2d6a7b64790e109f9a"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-m10-airstrip-briefing.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "10aec2a875bbed29f78511af1305a59f7a0ca3417cc97b272725e996a410f091"
+
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "380b54780e33730015e24b627368266646bfbdc9cd483ef02a81cc10d6b7b0cd"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/scripts" -p1 < "$rv_root/port/patches/scripts-m08-petra-escort.patch"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "810e41f4d3843dcd0acb5e0b81a550d004ce08e351f5bdcc1f671ab43e6d5e60"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

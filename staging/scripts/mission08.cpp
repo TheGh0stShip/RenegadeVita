@@ -5808,7 +5808,14 @@ DECLARE_SCRIPT(M08_Sakura, "")
 	{
 		// Send Sakura's id to the movement zones
 		int sakura_id = Commands->Get_ID(obj);
-		Commands->Send_Custom_Event(obj, Commands->Find_Object(100356), M08_SAKURA_ID, sakura_id, 0.0f);
+		// Retail M08 binds M08_Move_Sakura(2) to 109604. Keep the original
+		// target on maps that still provide it and register only once.
+		GameObject *movement_zone = Commands->Find_Object(100356);
+		if (!movement_zone) movement_zone = Commands->Find_Object(109604);
+		if (movement_zone)
+		{
+			Commands->Send_Custom_Event(obj, movement_zone, M08_SAKURA_ID, sakura_id, 0.0f);
+		}
 
 		Commands->Set_Player_Type(obj, SCRIPT_PLAYERTYPE_GDI );
 		Commands->Enable_Enemy_Seen( obj, true);

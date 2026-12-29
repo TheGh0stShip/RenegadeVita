@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Dev514 · December 29, 2026
+
+[Petra Canyon](../DEV514_PETRA_AND_AIRSTRIP.md#m08-escort) · All 12 new checkpoints held the correct escort ID. The new saves reached the second patrol after cold loading at 16, 33 and 50 ms. Earlier checkpoints taken after the helicopter spawned retain the missing registration.
+
 ## Dev512 · December 29, 2026
 
 [Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Both X8D troop drops now animate when triggered directly. Normal activation remains unconfirmed. The input probe blocked menu, map and objectives on all 1,965 camera-controlled updates. Check playback and system resume on hardware.
@@ -400,17 +404,20 @@ maps.
 
 ## Sakura
 
-M08 has no Sakura boss encounter. `M08_Sakura` (spawner 100773, spawned by
-`M08_Activate_Sakura`) is a friendly GDI-team soldier escort in Petra canyon
-(`mission08.cpp:5683-5845`). The only `SakuraBoss` definitions are `Boss`
-(82120001, `Sakura_Killed`) and `M03_Cinematic_Boss`, and M08 reaches neither.
-The released script sends Sakura’s ID to object 100356. The installed level
-has no such instance. Zone 109604 owns `M08_Move_Sakura` with movement
-parameter 2. In [five assisted host checkpoints](../DEV513_EVA_AUDIO_AND_RENDERING.md#petra-canyon-and-the-two-troop-drops),
-the zone recorded entry with actor ID zero. The initial patrol advanced,
-but none of the checkpoints show the second movement. This optional handoff
-needs a comparison with the retail executable. The port preserves the
-released destination pending that comparison.
+M08 has no Sakura boss encounter. Spawner 100773 activates the friendly
+helicopter escort in Petra Canyon. Its saved definition 3831 resolves to
+`Nod_Comanche`, and the `M08_Sakura` observer sets the GDI team.
+The two `SakuraBoss` definitions are `Boss` (82120001, `Sakura_Killed`)
+and `M03_Cinematic_Boss`. M08 reaches neither.
+
+The released script targeted 100356, absent in this level. The [dev514
+comparison](../DEV514_PETRA_AND_AIRSTRIP.md#m08-escort) traced the sole
+movement receiver to 109604 with parameter 2. The new registration preserves
+the original target where available. At all three timing steps the host
+followed the second route through 100795 to patrol 100800. Saves made after
+the old script spawned the escort retain a zero receiver-side actor ID.
+Verify the transition through normal play on hardware. The PC executable’s
+behavior and the separate troop drop triggers remain open.
 
 ## Defects fixed
 

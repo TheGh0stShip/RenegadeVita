@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev513",
+  "milestone": "A3.5-dev514",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 915,
-  "mechanically_patched_upstream_files": 1164,
+  "patch_count": 917,
+  "mechanically_patched_upstream_files": 1166,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1794,6 +1794,8 @@
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
     "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
+    "patch-target/scripts-m08-petra-escort.patch/mission08.cpp",
+    "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -11170,6 +11172,24 @@
       "upstream_targets": [
         "wwaudio/WWAudio.h",
         "commando/gamemenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m10-airstrip-briefing.patch",
+      "stage_directory": "scripts",
+      "sha256": "8d26dab490f303d020075f345b4933cd9fad08bfaf2876de481faf80c42fd0c8",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m08-petra-escort.patch",
+      "stage_directory": "scripts",
+      "sha256": "fec3f23775861df6fd5a433d47f39114c16c528c4893ebb039fd4a8d7cb2674f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "mission08.cpp"
       ]
     }
   ],

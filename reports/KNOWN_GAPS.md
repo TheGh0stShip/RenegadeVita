@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev514](DEV514_PETRA_AND_AIRSTRIP.md) Check the M08 helicopter and M10 briefings during ordinary traversal, resolve five strict inventory mismatches, and measure M03 and M11 during movement. Verify M07 evacuation and the two M08 troop drop triggers. The full host campaign required assistance.
+
 [Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) Compare ordinary EVA Resume and Quit on PSTV, measure M03 and M11 during movement and check M07 recruitment and loss. The M08 escort receiver and troop drop triggers remain unresolved. The 143 registry misses include 104 names counted across superseded models and 39 animation lookups with absent hierarchies.
 
 [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) Check M05 facial motion against speech and M07 evacuation through ordinary interaction on hardware. Two M08 drop scripts animate when invoked, but their campaign trigger is unconfirmed. The remaining 143 failed registry checks span 13 names. M03 and M11 still miss the opening frame budget. Two silent blocks in the M07 final reading require follow-up. Physical campaign acceptance remains open.

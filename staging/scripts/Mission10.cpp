@@ -692,6 +692,14 @@ DECLARE_SCRIPT(M10_Turret_Tank, "CheckBlocked=1:int")
 	}
 };
 
+// M10's retail level attaches M10_Airstrip to 1154061. Preserve the
+// earlier mission ID where present, including a destroyed building.
+static GameObject *M10_Find_Airstrip()
+{
+	GameObject *building = Commands->Find_Object(1153934);
+	return building ? building : Commands->Find_Object(1154061);
+}
+
 DECLARE_SCRIPT(M10_Power_Plant, "")
 {
 	bool con_yard_destroyed;
@@ -728,7 +736,7 @@ DECLARE_SCRIPT(M10_Power_Plant, "")
 		Commands->Set_Building_Power(building, false);
 		building = Commands->Find_Object(1153932); //Comm Center
 		Commands->Set_Building_Power(building, false);
-		building = Commands->Find_Object(1153934); //Airstrip
+		building = M10_Find_Airstrip(); //Airstrip
 		Commands->Set_Building_Power(building, false);
 		building = Commands->Find_Object(1153940); //Refinery
 		Commands->Set_Building_Power(building, false);
@@ -3961,28 +3969,39 @@ DECLARE_SCRIPT (M10_Conversation_Zone, "Conv_Num:int")
 				break;
 			case 36: 
 				{
-					if (Commands->Get_Health (Commands->Find_Object (1153934)) > 0.0f)
+					GameObject *airstrip = M10_Find_Airstrip();
+					if (airstrip && Commands->Get_Health(airstrip) > 0.0f)
 					{
 						already_entered = true;
 
 						int id = Commands->Create_Conversation("M10CON036", 99, 2000, false);
-						Commands->Join_Conversation(STAR, id);		
-						Commands->Start_Conversation(id, 100036);
+						if (id < 0)
+						{
+							Action_Complete(obj, 100036, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+							break;
+						}
+						Commands->Join_Conversation(STAR, id);
 						Commands->Monitor_Conversation(obj, id);
+						Commands->Start_Conversation(id, 100036);
 					}
 				}
 				break;
 			case 38: 
 				{
-					if (Commands->Get_Health (Commands->Find_Object (1153934)) > 0.0f)
+					GameObject *airstrip = M10_Find_Airstrip();
+					if (airstrip && Commands->Get_Health(airstrip) > 0.0f)
 					{
 						already_entered = true;
 
 						int id = Commands->Create_Conversation("M10CON038", 99, 2000, false);
+						if (id < 0)
+						{
+							break;
+						}
 						Commands->Join_Conversation(NULL, id);
-						Commands->Join_Conversation(STAR, id);		
-						Commands->Start_Conversation(id, 100038);
+						Commands->Join_Conversation(STAR, id);
 						Commands->Monitor_Conversation(obj, id);
+						Commands->Start_Conversation(id, 100038);
 					}
 				}
 				break;

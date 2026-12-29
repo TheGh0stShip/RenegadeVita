@@ -2486,7 +2486,55 @@ inline MaterialVertexColor Evaluate_Prepared_Material_Color(
 	return result;
 }
 
+uint32_t Float_Bits(float);
+
 #if RENEGADE_VITA_KERNELS
+// Only edit the scratch packet used by this draw. For a constant white
+// diffuse material and a positive base, a black light cannot change RGB.
+// If every base channel already clamps to one, no nonnegative light can
+// change it either. Leave small batches and per-vertex sources alone.
+void Prune_Redundant_Lights(RenegadeKernelLight &light, unsigned count)
+{
+	if (!light.lighting || !light.lights || light.lights > 4U || count < 32U ||
+		light.diffuse_colors || light.ambient_colors || light.emissive_colors) return;
+
+	// Compare binary32 encodings so negative zero, NaNs and infinities take
+	// the original path. Keep the base away from flush-to-zero and reject
+	// outlying inputs before moving anything. World_Normals supplies either
+	// a normalized vector or +Z, so these directional products are finite.
+	bool saturated = true;
+	for (unsigned axis = 0; axis < 3U; ++axis) {
+		const uint32_t base = Float_Bits(light.base[axis]);
+		if (Float_Bits(light.diffuse[axis]) != Float_Bits(1.0f) ||
+			base < Float_Bits(0x1p-20f) || base > Float_Bits(256.0f)) return;
+		saturated &= base >= Float_Bits(1.0f);
+	}
+	unsigned keep = 0;
+	for (unsigned i = 0; i < light.lights; ++i) {
+		uint32_t color = 0;
+		for (unsigned axis = 0; axis < 3U; ++axis) {
+			const uint32_t channel = Float_Bits(light.light_diffuse[i][axis]);
+			if (channel > Float_Bits(256.0f) ||
+				(Float_Bits(light.direction[i][axis]) & 0x7fffffffU) > Float_Bits(2.0f)) return;
+			color |= channel;
+		}
+		if (color && !saturated) keep |= 1U << i;
+	}
+	if (keep == (1U << light.lights) - 1U) return;
+
+	// Preserve the original addition order and pair each light with its direction.
+	unsigned kept = 0;
+	for (unsigned i = 0; i < light.lights; ++i) {
+		if (!(keep & (1U << i))) continue;
+		if (kept != i) {
+			memcpy(light.direction[kept], light.direction[i], sizeof(light.direction[i]));
+			memcpy(light.light_diffuse[kept], light.light_diffuse[i], sizeof(light.light_diffuse[i]));
+		}
+		++kept;
+	}
+	light.lights = kept;
+}
+
 void Prepare_Kernel_Light(const PreparedMaterialColor &prepared,
 	const MaterialLightDirections &light_directions, RenegadeKernelLight &light)
 {
@@ -2569,6 +2617,7 @@ bool Kernel_Pass_Colors(bool cache_material_colors, VertexMaterialClass *materia
 	} else if (!prepared.lighting && prepared.diffuse_colors == NULL) {
 		g_statistics.material_color_cache_hits += count;
 	} else g_statistics.material_color_evaluations += count;
+	Prune_Redundant_Lights(light, static_cast<unsigned>(vertex_count));
 	Renegade_Kernel_Light(light, normals != NULL ? &normals->X : NULL,
 		static_cast<unsigned>(vertex_count), colors);
 	return true;

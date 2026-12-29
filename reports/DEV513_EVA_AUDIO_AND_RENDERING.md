@@ -111,3 +111,9 @@ After the [12-hour cutoff](2026-12-29_1110_CST_STATUS.md), the PSTV loaded the s
 The mixer reported 5,632 writes, no write failures, one recovery and one silent block. Silence had already appeared by frame 120. On Quit all 276 primary entries remained paused. The game exited cleanly after 251 gameplay frames. Both movies had zero recorded drops. All inputs were released, the original executable and 23 files verified, and the PSTV was idle. Private log SHA-256 `90be6b245c2fc09560150de1685e6282aebc493260a49ef7344ab5956899e2b7`.
 
 After correcting the storage checks, the working tree ran 2,406 cases across 447 modules, including local renderer work outside this package. All 172 sanitizer modules passed. The parallel run passed 446 modules. The remaining module encountered a host memory allocation error reading the retail audio archive. Its 14 cases passed twice in isolation, including 8,915 audio headers. The parallel run remains recorded as failed.
+
+## M08 Resume on PSTV
+
+A separate retry of the original M08 save reached EVA. Returning to the game put the primary page back in service with 87 entries, all 87 playing and none paused. The next line confirmed Resume without Exit. The live read timed out before those messages appeared. The complete log later supplied both lines. There was no second EVA or normal Quit result. The stationary player died at frame 785. By frame 960 the mixer had reported four recoveries and zero silent blocks. Audibility was not assessed.
+
+The trial ended in a guarded stop. All seven inputs were released. The original executable, 23 files and absence of temporary flags were verified at idle. Private log SHA-256 `dcbdee70c857dfe61d8d70e1017007dcead2f1c54fb476c88d3e2d24a1167df5`.

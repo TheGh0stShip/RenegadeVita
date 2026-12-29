@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev514](reports/DEV514_PETRA_AND_AIRSTRIP.md) reconnects the M08 helicopter escort, restores the M10 airstrip briefings, secondary objective and power shutdown, and skips redundant lighting calculations on eligible materials.
 - [Dev513](reports/DEV513_EVA_AUDIO_AND_RENDERING.md) leaves paused mission sounds for normal cleanup after EVA Quit, preserves Resume behavior and checks vertex layouts in place without adding cache storage.
 - [Dev512](reports/DEV512_ANIMATION_AND_EVACUATION.md) restores Gunner’s facial animation and the transport animation in two directly tested sequences, counts M07 evacuation arrivals once, reduces repeated bounds searches, frees detached audio decoders outside the mixer lock and fixes the host loading-screen link.
 - [Dev511](reports/DEV511_WEATHER_AND_RENDERING.md) corrects decal grouping, limits redundant weather and renderer work and reuses name buffers across restarts. The player build reduced late intervals on M11 from 26 to 9 and increased them on M03 from 20 to 25.

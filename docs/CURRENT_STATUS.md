@@ -6,7 +6,9 @@ Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-[12-hour engineering report · December 29, 11:10 a.m. CST](../reports/2026-12-29_1110_CST_STATUS.md) covers 13 internal packages, 98 completed hardware attempts and the remaining campaign work.
+[12-hour engineering report · December 29, 11:39 a.m. CST](../reports/2026-12-29_1139_CST_STATUS.md) covers 14 internal packages, 101 completed hardware attempts and the remaining campaign work.
+
+[Dev514](../reports/DEV514_PETRA_AND_AIRSTRIP.md) restores M08 helicopter movement and both M10 airstrip briefings, corrects objective 1010 and airstrip power, and trims material lighting work. The assisted host run won all 12 missions in one attempt with 11 handoffs and 48,508 points restored. Protection, equipment and key grants were active. The host skipped movie playback. All nine baseline reloads passed. Five extra assisted snapshots failed strict inventory checks. Unassisted hardware completion remains open.
 
 [Dev513](../reports/DEV513_EVA_AUDIO_AND_RENDERING.md) keeps mission sounds paused when quitting through EVA and shortens vertex layout comparisons. The original host mixer resumed the same voice during ordinary play and left no active sample after teardown. All nine M03–M11 reload checks passed. M07 reached pending 703 on PSTV from an assisted checkpoint. All 140 M07 and 133 M11 primary sounds stayed paused on Quit. M11 recorded a silent block before Quit and 21 late intervals out of 119. The first M08 trial stopped before pause and was restored.
 

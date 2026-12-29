@@ -1,4 +1,58 @@
 {
+  "dev514_petra_airstrip_lighting_20261229": {
+    "build": "A3.5-dev514",
+    "report": "reports/DEV514_PETRA_AND_AIRSTRIP.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "07f894e51a464c4404105bb409d85f2e88a02378b01016061d61dd50831b62d6",
+      "elf": "5c8cc44c51482c80d33a5ac06cc1c8b60e2c0cec181891ccb24dc7d8626497b8",
+      "self": "457aed464232f6812401c4d12bb1b576b52dfdda2b155f31fbecb436e1a2fd0b",
+      "diagnostics": "406a9401a64149fb423b0349e8b2b33957908cf1e9e203e9e51f5ca5703b04d3",
+      "host": "a9db0eecdf2b3298eb9931627a9f0922a44c9fd1a0025928be993e4f7b5f1ebb",
+      "inventory": "f8567b796a713344815b9c86fb2dbe704a89450ac5d83b4614a88c4abf949f54",
+      "registry": "719dc91201bab6c2f0a679726f2b973b05cf3c6fa3629b907d29dcb85681fbfb"
+    },
+    "patches": 917,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "host": {
+      "modules": 449,
+      "sanitizer_modules": 174,
+      "cases_including_skips": 2412,
+      "skipped": 20,
+      "m03_m11_fresh_process_reloads": 9,
+      "additional_strict_inventory_mismatches": {
+        "M08": 3,
+        "M10": 2
+      },
+      "negative_script_checks": 8,
+      "m08_paired_checkpoints": 12,
+      "m10_zone_orders": 2,
+      "lighting_dispatch_cases": 5850,
+      "lighting_adversarial_cases": 40000,
+      "assisted_full_route": {
+        "start": "M13",
+        "finish": "M11",
+        "step_ms": 33,
+        "wins": 12,
+        "handoffs": 11,
+        "retries": 0,
+        "reported_goal_skips": 0,
+        "teleports": 0,
+        "restored_points": 48508,
+        "protection": true,
+        "grants": true,
+        "movie_requests_skipped": 36,
+        "main_menu": true
+      }
+    },
+    "pstv_sessions": []
+  },
   "dev513_eva_audio_and_rendering_20261229": {
     "build": "A3.5-dev513",
     "report": "reports/DEV513_EVA_AUDIO_AND_RENDERING.md",
@@ -128,6 +182,24 @@
         "clean": true,
         "restored_files": 23,
         "log_sha256": "90be6b245c2fc09560150de1685e6282aebc493260a49ef7344ab5956899e2b7"
+      },
+      {
+        "map": "M08",
+        "attempt": 2,
+        "clean": false,
+        "guarded_stop": true,
+        "all_inputs_released": true,
+        "death_frame": 785,
+        "resume": {
+          "primary": true,
+          "entries": 87,
+          "playing": 87,
+          "paused": 0
+        },
+        "recovered_by_frame_960": 4,
+        "silent_by_frame_960": 0,
+        "restored_files": 23,
+        "log_sha256": "dcbdee70c857dfe61d8d70e1017007dcead2f1c54fb476c88d3e2d24a1167df5"
       }
     ]
   },

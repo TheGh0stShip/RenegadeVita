@@ -21,6 +21,7 @@ SCALAR = (
     "struct MaterialVertexColor {", "struct MaterialLightDirections {",
     "struct PreparedMaterialColor {",
     "inline MaterialVertexColor Evaluate_Prepared_Material_Color(",
+    "uint32_t Float_Bits(float value)", "void Prune_Redundant_Lights(",
     "void Prepare_Kernel_Light(",
     "bool Kernel_Pass_Colors(",
 )
@@ -191,6 +192,7 @@ int main() {
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS failures=0", result.stdout)
         self.assertIn("skin colour cases=4180", result.stdout)
+        self.assertIn("light filtering cases=5850", result.stdout)
 
     def test_wrong_kernels_are_noticed(self):
         text = KERNELS.read_text()

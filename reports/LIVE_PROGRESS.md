@@ -1,8 +1,12 @@
 # Live engineering progress
 
+## Petra Canyon, airstrip briefings and lighting · December 29, 2026
+
+[█████░] 5/6 dev514 checks complete. The original engine reached the second M08 patrol in all three fresh timing trials and after all three new checkpoint reloads. M10 added objective 1010 in both controlled zone orders. M03–M11 passed nine fresh-process reloads. All 449 host modules passed, including 174 sanitizer modules. The [ordinary ARM build](DEV514_PETRA_AND_AIRSTRIP.md) passed 19 identity checks. All seven Vita3K files matched. The assisted host completed M13 and M01–M11 with no retries and 48,508 restored points. Five extra assisted snapshots failed strict inventory checks. PSTV checks are in progress.
+
 ## Mission audio, scene submission and campaign checks · December 29, 2026
 
-[█████░] 5/6 dev513 checks complete. [Player package](DEV513_EVA_AUDIO_AND_RENDERING.md) · All nine M03–M11 host reloads passed. The ARM player package passed 19 identity checks and all seven installed Vita3K files matched. On PSTV, M07, M11 and M03 kept all primary sounds paused on Quit. M11 and M03 recorded 35 late intervals in 238, up from 24 in dev512. Both recorded a silent block before Quit. The first M08 test stopped before pause. All four attempts restored the original files. EVA Resume remains open. [12-hour report](2026-12-29_1110_CST_STATUS.md)
+[██████] 6/6 dev513 checks complete. [Player package](DEV513_EVA_AUDIO_AND_RENDERING.md) · All nine M03–M11 host reloads passed. The ARM player package passed 19 identity checks and all seven installed Vita3K files matched. On PSTV, M07, M11 and M03 kept all primary sounds paused on Quit. M11 and M03 recorded 35 late intervals in 238, up from 24 in dev512. Both recorded a silent block before Quit. The second M08 attempt resumed all 87 voices. Both M08 attempts required guarded stops and all five trials restored the original files. [12-hour report](2026-12-29_1110_CST_STATUS.md)
 
 ## Campaign evacuation, assets and frame pacing · December 29, 2026
 

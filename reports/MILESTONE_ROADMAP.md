@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev514](DEV514_PETRA_AND_AIRSTRIP.md) completed all 12 missions on the host with assists. Check the M08 helicopter and M10 briefings during ordinary traversal, resolve five strict inventory mismatches, and measure M03 and M11 during movement. Verify M07 evacuation and the two M08 troop drop triggers. The full host campaign required assistance.
+
 [Dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) passed the linked mixer and M03–M11 host checks. Compare both EVA exit paths on PSTV and repeat the M03, M08 and M11 opening benchmarks.
 
 [Dev512](DEV512_ANIMATION_AND_EVACUATION.md) passed all nine later host reloads and an assisted M03–M11 route. Compare the M03 and M11 openings against dev511 and check the M05 and M07 sequences with ordinary controls.

@@ -43,10 +43,10 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 29, 2026, [dev513](DEV513_EVA_AUDIO_AND_RENDERING.md) is the
-latest internal alpha player build. It updates EVA sound teardown and
-vertex layout checks. Handheld validation and unassisted campaign
-completion remain open.
+As of December 29, 2026, [dev514](DEV514_PETRA_AND_AIRSTRIP.md) is the
+latest internal alpha player build. It restores the M08 helicopter handoff
+and M10 airstrip briefings. An assisted host run passed all 12 missions.
+Unassisted campaign completion on the handheld remains open.
 The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
 remain dev419 and dev433. See [campaign beta readiness](campaign/BETA_READINESS.md)
 and [port status](PORT_STATUS.md) for outstanding checks.

@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Dev514 · December 29, 2026
+
+[Airstrip briefings](../DEV514_PETRA_AND_AIRSTRIP.md#m10-airstrip) · The two conversation zones and the power plant now find airstrip 1154061 when the original ID is absent. Controlled entry in both orders started both conversations once. Three assisted campaign routes produced objective 1010 without an added waypoint. The original building state showed power off after the plant shutdown in two matched trials. Check ordinary traversal, the HUD marker and destruction credit on the console.
+
 ## Dev507 · December 29, 2026
 
 [Campaign evidence](../DEV507_HARDWARE.md) · The assisted M03–M11 repeat at 33 ms reached the original M10 victory callback at 4,009.81 seconds and restored inventory into M11. This run used player assistance throughout the campaign and leaves ordinary progression open.

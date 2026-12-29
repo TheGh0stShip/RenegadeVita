@@ -353,8 +353,9 @@ int main() {
 class EscortWarnings(unittest.TestCase):
     def test_staged_sydney_callbacks(self):
         boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
-        start = boundary.index("bool A31_Interactive_Has_Live_Primary_Objective(")
-        query = boundary[start:boundary.index("\n}", start) + 2]
+        start = boundary.index("static bool Primary_Objective_Has_Status(")
+        live = boundary.index("bool A31_Interactive_Has_Live_Primary_Objective(", start)
+        query = boundary[start:boundary.index("\n}", live) + 2]
         source = HARNESS.replace("// CALLBACKS", callbacks()).replace("// LIVE_QUERY", query)
         for token, folder in (("// PREVIOUS_ADD", "upstream/CnC_Renegade/Code/Scripts"),
                               ("// DELAYED_ADD", "staging/scripts")):

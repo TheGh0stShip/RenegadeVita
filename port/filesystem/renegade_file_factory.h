@@ -147,6 +147,7 @@ private:
 	bool Sync_Member_Cursor(void);
 	bool Leave_Asset_Store(void);
 	int Read_Stored(void *buffer, int size);
+	int Read_Stream(void *buffer, int size, int start);
 
 	RenegadePathRoots Roots;
 	char LogicalName[768];

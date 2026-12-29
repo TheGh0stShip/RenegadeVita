@@ -6,11 +6,11 @@
  "counts": {
   "modules": 456,
   "lanes": {
-   "pure": 191,
+   "pure": 190,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 178,
+   "sanitizer": 179,
    "device": 0
   },
   "kinds": {
@@ -20,22 +20,22 @@
    "unittest": 450
   },
   "tags": {
-   "compiles-host-c++": 248,
+   "compiles-host-c++": 249,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
    "kind:script": 1,
    "needs-build-artifact": 13,
    "needs-module:yaml": 1,
-   "needs-retail-data": 23,
+   "needs-retail-data": 24,
    "needs-upstream": 77,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 191,
+   "pure-python": 190,
    "runs-build-script": 2,
-   "sanitizer": 178,
+   "sanitizer": 179,
    "sanitizer-optional": 13,
-   "skips-without-retail": 22,
+   "skips-without-retail": 23,
    "tsan": 6,
    "uses-repo-build-dir": 3
   }
@@ -2281,12 +2281,19 @@
    "module": "tools.test_m10_objective_conversation_resend",
    "kind": "unittest",
    "run": "module",
-   "lane": "pure",
+   "lane": "sanitizer",
    "tags": [
+    "compiles-host-c++",
+    "needs-retail-data",
     "needs-upstream",
-    "pure-python"
+    "sanitizer",
+    "skips-without-retail"
    ],
-   "reasons": []
+   "reasons": [
+    "compiler: c++",
+    "-fsanitize always on",
+    "retail: retail-pc/Data/M10.mix"
+   ]
   },
   "tools/test_m11_escort_warnings.py": {
    "module": "tools.test_m11_escort_warnings",

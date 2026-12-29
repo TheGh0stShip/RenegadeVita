@@ -39,6 +39,8 @@ public:
 	}
 	virtual int Open(int = READ) { return 0; }
 	virtual int Read(void *, int) { return 0; }
+	bool Read_Small_Buffered(void *, int) { return false; }
+	bool Skip_Buffered(int) { return false; }
 	virtual int Write(void const *, int size) { return size; }
 	virtual bool Is_Open(void) const { return false; }
 	virtual int Seek(int, int = 1) { return 0; }

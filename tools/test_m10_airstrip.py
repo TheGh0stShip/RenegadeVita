@@ -31,7 +31,7 @@ class AirstripTests(unittest.TestCase):
     def test_patch_replay(self):
         with tempfile.TemporaryDirectory() as directory:
             replay_to_patch(directory, "scripts", [MISSION10.name],
-                            "scripts-m10-airstrip-briefing.patch")
+                            "scripts-beta-m10-gate-confirmations.patch")
             self.assertEqual((Path(directory) / MISSION10.name).read_bytes(), MISSION10.read_bytes())
 
     def test_airstrip_commands(self):

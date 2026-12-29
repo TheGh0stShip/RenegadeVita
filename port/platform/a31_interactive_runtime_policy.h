@@ -199,6 +199,7 @@ void A31_Interactive_Begin_Mission_Completion_Observation();
 bool A31_Interactive_Restart_Mission_Completion_Observation();
 A31MissionCompletionState A31_Interactive_Get_Mission_Completion_State();
 bool A31_Interactive_Has_Live_Primary_Objective(int id);
+bool A31_Interactive_Has_Completed_Primary_Objective(int id);
 void A31_Interactive_End_Mission_Completion_Observation();
 /* Observe only original ObjectiveManager, ConversationMgr, and Star state.
 ** This API cannot advance scripts, objectives, or player control. */

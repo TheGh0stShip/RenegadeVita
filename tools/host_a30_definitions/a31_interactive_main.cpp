@@ -3707,7 +3707,7 @@ static int Run_Session(int argc, char **argv)
 			unsigned target_frames = run_pen ? (save_pen ? detention.SaveFrame() : detention.Frame(90000)) :
 				run_rooftop ? 120U + 90000U / HostReplayFrameMilliseconds : run_m11_finale ?
 				(save_m11_finale ? 60000U : 120000U - m11_offset) : run_m10_base ?
-				(save_m10_base ? 224U : (m10_reload ? 2000U - m10_offset : 30000U)) : run_mobius ?
+				(m10_reload ? 2000U - m10_offset : 30000U) : run_mobius ?
 				(save_mobius ? 7200U : (m09_reload ? 20000U - m09_offset : 120000U)) : run_raveshaw ?
 				(save_raveshaw ? (m08_midtro_save ? 3500U : 6600U) : 9000U - m08_offset) :
 				run_evac ? (save_evac && !rope ? 1600U : 32000U - evac_offset) :
@@ -3958,6 +3958,11 @@ static int Run_Session(int argc, char **argv)
 				if (save_evac && rope && evac_probe.rope_start)
 					target_frames = evac_probe.rope_start + 45;
 				if (save_rooftop && rooftop_probe.At_Checkpoint()) target_frames = complete_frames + 1U;
+				// Checkpoint between the power plant and comm center. The first
+				// gate's dialogue makes the absolute frame depend on replay timing.
+				if (save_m10_base && m10_base_probe.power_plant && !m10_base_probe.comm_center &&
+					m10_base_probe.Status(1001) == ObjectiveManager::STATUS_ACCOMPLISHED)
+					target_frames = complete_frames + 1U;
 				if (run_pen || run_rooftop || cathedral || run_chateau || run_evac || run_m10_base || run_m11_finale) {
 					auto result = A31_Interactive_Get_Mission_Completion_State();
 					// M10's probe observes the original completion at the start of the

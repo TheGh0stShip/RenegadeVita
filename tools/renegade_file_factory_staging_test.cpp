@@ -314,6 +314,40 @@ int main()
 				}
 				CHECK(logical.Tell() == position);
 			}
+			// Walk a live refill with unaligned destinations, then straddle a
+			// refill boundary and the end of the biased member. Exercise both
+			// tracked and ordinary streams against the same reference bytes.
+			CHECK(logical.Seek(0, SEEK_SET) == 0);
+			int cursor = 0;
+			for (int shift = 0; shift < 16; ++shift) {
+				for (int size = 1; size <= 33; ++size) {
+					const int skip = (size + shift) % 13;
+					CHECK(logical.Seek(skip, SEEK_CUR) == cursor + skip);
+					cursor += skip;
+					unsigned char dst[52];
+					memset(dst, 0xa5, sizeof(dst));
+					CHECK(logical.Read(dst + shift + 1, size) == size);
+					CHECK(dst[shift] == 0xa5 && dst[shift + 1 + size] == 0xa5);
+					CHECK(!memcmp(dst + shift + 1, archive.data() + offset + cursor, size));
+					cursor += size;
+					CHECK(logical.Tell() == cursor);
+				}
+			}
+			CHECK(logical.Seek(0, SEEK_SET) == 0);
+			CHECK(logical.Read(image.data(), 4) == 4);
+			CHECK(logical.Seek(16376, SEEK_CUR) == 16380);
+			CHECK(logical.Read(image.data(), 12) == 12);
+			CHECK(!memcmp(image.data(), archive.data() + offset + 16380, 12));
+			CHECK(logical.Seek(16376, SEEK_CUR) == 32768);
+			CHECK(logical.Read(image.data(), 8) == 8);
+			CHECK(!memcmp(image.data(), archive.data() + offset + 32768, 8));
+			CHECK(logical.Seek(16375, SEEK_CUR) == 49151);
+			CHECK(logical.Read(image.data(), 32) == 6 && logical.Tell() == 49157);
+			CHECK(!memcmp(image.data(), archive.data() + offset + 49151, 6));
+			CHECK(logical.Read(image.data(), 1) == 0);
+			CHECK(logical.Seek(-5, SEEK_CUR) == 49152);
+			CHECK(logical.Read(image.data(), 1) == 1);
+			CHECK(logical.Seek(4, SEEK_CUR) == 49157 && logical.Read(image.data(), 1) == 0);
 			// A native handle may move again after the first subsequent Tell.
 			CHECK(member.Seek(0, SEEK_SET) == 0 && logical.Tell() == 0);
 			FILE *raw = static_cast<FILE *>(member.Get_File_Handle());

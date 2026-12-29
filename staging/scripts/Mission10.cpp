@@ -2761,6 +2761,8 @@ DECLARE_SCRIPT (M10_Refinery_Key_Grant, "")
 	}
 };
 
+extern bool A31_Interactive_Has_Completed_Primary_Objective(int id);
+
 DECLARE_SCRIPT (M10_Gate_Check, "Objective:int, Gate1:int, Gate2:int")
 {
 	bool already_poked, first, second;
@@ -2769,7 +2771,7 @@ DECLARE_SCRIPT (M10_Gate_Check, "Objective:int, Gate1:int, Gate2:int")
 	REGISTER_VARIABLES()
 	{
 		SAVE_VARIABLE( already_poked, 1 );
-		// Vita save/load: first/second route objectives 1005/1006/1007 in Poked().
+		// Keep the saved first/second slots compatible with earlier builds.
 		SAVE_VARIABLE( first, 2 );
 		SAVE_VARIABLE( second, 3 );
 		// Vita: objective 1005 is sent once, from M10CON002's end or its preemption.
@@ -2797,18 +2799,6 @@ DECLARE_SCRIPT (M10_Gate_Check, "Objective:int, Gate1:int, Gate2:int")
 				Commands->Send_Custom_Event(obj, obj_con, 1005, 1);
 			}
 		}
-
-		if (action_id == 100008)
-		{
-			second = true;
-			Commands->Send_Custom_Event(obj, obj_con, 1007, 1);
-		}
-
-		if (action_id == 100017)
-		{
-			Commands->Send_Custom_Event(obj, obj_con, 1006, 1);
-		}
-
 	}
 	
 	void Poked(GameObject * obj, GameObject * poker)
@@ -2843,41 +2833,40 @@ DECLARE_SCRIPT (M10_Gate_Check, "Objective:int, Gate1:int, Gate2:int")
 					}
 				}
 
-				if (objective == 1007 && first)
+				// Each terminal has its own script. Read the completed gates from
+				// the mission, including after reload, before choosing the line.
+				// Neither optional confirmation owns objective credit. A key
+				// briefing can interrupt Start_Conversation synchronously.
+				if (objective == 1007)
 				{
-					int id = Commands->Create_Conversation("M10CON008", 99, 2000, false);
-					Commands->Join_Conversation(NULL, id);
-					Commands->Start_Conversation(id, 100008);
-					Commands->Monitor_Conversation(obj, id);
-				}
-
-				if (objective == 1007 && !first)
-				{
+					first = A31_Interactive_Has_Completed_Primary_Objective(1005);
+					if (first && !A31_Interactive_Has_Completed_Primary_Objective(1006))
+					{
+						int id = Commands->Create_Conversation("M10CON008", 99, 2000, false);
+						if (id >= 0)
+						{
+							Commands->Join_Conversation(NULL, id);
+							Commands->Start_Conversation(id, 100008);
+						}
+					}
 					second = true;
 					Commands->Send_Custom_Event(obj, obj_con, 1007, 1);
 				}
 
-				if (objective == 1006 && first && second)
+				if (objective == 1006)
 				{
-					int id = Commands->Create_Conversation("M10CON017", 99, 2000, false);
-					Commands->Join_Conversation(NULL, id);
-					Commands->Join_Conversation(STAR, id);
-					Commands->Start_Conversation(id, 100017);
-					Commands->Monitor_Conversation(obj, id);
-				}
-
-				if (objective == 1006 && !first && second)
-				{
-					Commands->Send_Custom_Event(obj, obj_con, 1006, 1);
-				}
-
-				if (objective == 1006 && first && !second)
-				{
-					Commands->Send_Custom_Event(obj, obj_con, 1006, 1);
-				}
-
-				if (objective == 1006 && !first && !second)
-				{
+					first = A31_Interactive_Has_Completed_Primary_Objective(1005);
+					second = A31_Interactive_Has_Completed_Primary_Objective(1007);
+					if (first && second)
+					{
+						int id = Commands->Create_Conversation("M10CON017", 99, 2000, false);
+						if (id >= 0)
+						{
+							Commands->Join_Conversation(NULL, id);
+							Commands->Join_Conversation(STAR, id);
+							Commands->Start_Conversation(id, 100017);
+						}
+					}
 					Commands->Send_Custom_Event(obj, obj_con, 1006, 1);
 				}
 			}

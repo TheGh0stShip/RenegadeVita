@@ -758,7 +758,7 @@ A31MissionCompletionState A31_Interactive_Get_Mission_Completion_State()
 // ScriptCommands has no status getter. Query the original list before a
 // script updates a goal, since writing a missing ID queues the
 // status for a future Add_Objective. Ignore callbacks after a terminal event.
-bool A31_Interactive_Has_Live_Primary_Objective(int id)
+static bool Primary_Objective_Has_Status(int id, int status)
 {
 	const A31MissionCompletionState state = g_mission_completion_latch.State();
 	if (!g_mission_completion_observation_active || state.completion_observed || state.star_killed_observed)
@@ -768,10 +768,20 @@ bool A31_Interactive_Has_Live_Primary_Objective(int id)
 		const Objective *objective = ObjectiveManager::Get_Objective(i);
 		if (objective && objective->ID == id) {
 			return objective->Type == ObjectiveManager::TYPE_PRIMARY &&
-				objective->Status == ObjectiveManager::STATUS_IS_PENDING;
+				objective->Status == status;
 		}
 	}
 	return false;
+}
+
+bool A31_Interactive_Has_Live_Primary_Objective(int id)
+{
+	return Primary_Objective_Has_Status(id, ObjectiveManager::STATUS_IS_PENDING);
+}
+
+bool A31_Interactive_Has_Completed_Primary_Objective(int id)
+{
+	return Primary_Objective_Has_Status(id, ObjectiveManager::STATUS_ACCOMPLISHED);
 }
 
 void A31_Interactive_End_Mission_Completion_Observation()

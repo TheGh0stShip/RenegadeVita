@@ -3366,6 +3366,16 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-dds-level-layout.patch"
 test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "c2e15f0201d0740004e45ead148a96ce92077889b15d4c9d67a3bdd663e6ca52"
 
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "10aec2a875bbed29f78511af1305a59f7a0ca3417cc97b272725e996a410f091"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m10-gate-confirmations.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "d9d2c6f4440327f22b71271f8255deb5da0ec76f00892b7bd8cf45805f5665c3"
+
+test "$(sha256sum "$rv_stage/wwlib/bufffile.h" | cut -d' ' -f1)" = "714a37acfbfb8e53f35aca212f863fd4fcf3c94376e63bd6cb4e998ca532a880"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-beta-buffered-member-fields.patch"
+test "$(sha256sum "$rv_stage/wwlib/bufffile.h" | cut -d' ' -f1)" = "36afb6657f2e7318e4ffa65a76121883ca4608b861bbef3460d1ff2f77846388"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

@@ -1,0 +1,47 @@
+--- a/wwlib/bufffile.h
++++ b/wwlib/bufffile.h
+@@ -46,6 +46,7 @@
+ #define BUFFFILE_H
+ 
+ #include	"rawfile.h"
++#include <string.h>
+ 
+ 
+ /*
+@@ -73,6 +74,36 @@
+ 		static	void		Set_Desired_Buffer_Size( int size ) { _DesiredBufferSize = size; }
+ 
+ 		void					Reset_Buffer( void );
++
++		// Chunk headers and fields commonly fit entirely in the current refill.
++		// Copy exactly the requested bytes, including from unaligned offsets.
++		bool Read_Small_Buffered(void *out, int size)
++		{
++			if (size <= 0 || size > 32 || size > BufferAvailable) return false;
++			const unsigned char *data = Buffer + BufferOffset;
++			switch (size) {
++				case 1:  ::memcpy(out, data, 1); break;
++				case 2:  ::memcpy(out, data, 2); break;
++				case 4:  ::memcpy(out, data, 4); break;
++				case 8:  ::memcpy(out, data, 8); break;
++				case 12: ::memcpy(out, data, 12); break;
++				case 32: ::memcpy(out, data, 32); break;
++				default: ::memcpy(out, data, size); break;
++			}
++			BufferOffset += size;
++			BufferAvailable -= size;
++			return true;
++		}
++
++		// The caller must already know the logical position. Advancing
++		// within unread data leaves the underlying file cursor unchanged.
++		bool Skip_Buffered(int amount)
++		{
++			if (amount <= 0 || amount > BufferAvailable) return false;
++			BufferOffset += amount;
++			BufferAvailable -= amount;
++			return true;
++		}
+ 		
+ 	private:
+ 		unsigned char *	Buffer;				// The read buffer 

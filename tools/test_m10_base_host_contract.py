@@ -50,6 +50,8 @@ class M10BaseHostContract(unittest.TestCase):
 
     def test_mid_base_reload_is_checked_before_resuming(self):
         self.assertIn('strcmp(m10_base, "checkpoint")', self.main)
+        self.assertIn("save_m10_base && m10_base_probe.power_plant && !m10_base_probe.comm_center", self.main)
+        self.assertIn("m10_base_probe.Status(1001) == ObjectiveManager::STATUS_ACCOMPLISHED", self.main)
         self.assertIn("m10_base_probe.Checkpoint(false)", self.main)
         self.assertIn("m10_base_probe.Checkpoint(true)", self.main)
         self.assertIn("saved_gate_frame", self.probe)

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "d44169b435c76cf96737f89e78224530fa0de02d197aad3de6e62e9e8ecead04",
-  "patch_count": 924,
+  "stage_script_sha256": "71c0df47dce3316e0bc0482f59a4dafa9037d28091076ae1bfbda1c68d641b84",
+  "patch_count": 926,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4623,7 +4623,17 @@
       "path": "port/patches/ww3d2-dds-level-layout.patch",
       "stage_directory": "",
       "sha256": "95668296ae82c5a7791d577f3cb9b75b54ccc14abbcc7c45baec6138de4d12a6"
+    },
+    {
+      "path": "port/patches/scripts-beta-m10-gate-confirmations.patch",
+      "stage_directory": "",
+      "sha256": "bf58b236c7c6ecee3225303c86d6d5e478cae7391acdc191d09a30e748fa0e35"
+    },
+    {
+      "path": "port/patches/wwlib-beta-buffered-member-fields.patch",
+      "stage_directory": "",
+      "sha256": "16d8791b22532dd1a126dcc9725703751f0d690c6f963b28a3dc63ccc1abe344"
     }
   ],
-  "registry_sha256": "c2204af7c4ba69b1343a32024155fe7a7923dd1100c78d0912b62684faaf0b5e"
+  "registry_sha256": "2f384f3dd6380b98d4b364bd5a7b319396243166d46035c251023708f8d3e8b0"
 }

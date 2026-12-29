@@ -1215,6 +1215,14 @@ int RenegadeRootedFileClass::Seek(int pos, int dir)
 	if (!Sync_Member_Cursor()) return -1;
 	if (DirectReadPending) Apply_Direct_Reads();
 	if (TrackMember) {
+		// WWLib normally consumes these bytes, then seeks by zero to find
+		// the physical offset. Only an unexposed, tracked member can supply
+		// that position cheaply. A refill's internal Seek(0) must reach WWLib.
+		if (dir == SEEK_CUR && MemberPosition >= 0 && pos <= BiasLength - MemberPosition &&
+			Skip_Buffered(pos)) {
+			MemberPosition += pos;
+			return MemberPosition;
+		}
 		MemberPosition = BufferedFileClass::Seek(pos, dir);
 		return MemberPosition;
 	}
@@ -1312,6 +1320,24 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 		if (!Sync_Member_Cursor()) return 0;
 	}
 	const int start = TrackMember ? MemberPosition : -1;
+	const int bytes_read = !DeferredCursor && Read_Small_Buffered(buffer, size)
+		? size : Read_Stream(buffer, size, start);
+
+	// A refill can seek internally. Advance from the caller's original
+	// logical position using only the bytes actually delivered.
+	if (TrackMember) {
+		MemberPosition = start >= 0 && start <= BiasLength && bytes_read >= 0 &&
+			bytes_read <= BiasLength - start ? start + bytes_read : -1;
+	}
+	if (bytes_read > 0) {
+		g_file_factory_counters.read_bytes.fetch_add(static_cast<uint32_t>(bytes_read),
+			std::memory_order_relaxed);
+	}
+	return bytes_read;
+}
+
+int RenegadeRootedFileClass::Read_Stream(void *buffer, int size, int start)
+{
 	const bool eligible = size == BiasLength && size >= 32768 &&
 		size <= static_cast<int>(sizeof(g_wave_data)) && BiasStart > 0 &&
 		BiasStart <= INT_MAX - size && buffer && Is_Open() && Is_Immutable_Retail_Read() &&
@@ -1379,16 +1405,6 @@ int RenegadeRootedFileClass::Read(void *buffer, int size)
 		}
 		if (eligible && bytes_read == size)
 			Remember_Wave_Member(LastResolution.physical, BiasStart, size, buffer);
-	}
-	// A refill can seek internally. Advance from the caller's original
-	// logical position using only the bytes actually delivered.
-	if (TrackMember) {
-		MemberPosition = start >= 0 && start <= BiasLength && bytes_read >= 0 &&
-			bytes_read <= BiasLength - start ? start + bytes_read : -1;
-	}
-	if (bytes_read > 0) {
-		g_file_factory_counters.read_bytes.fetch_add(static_cast<uint32_t>(bytes_read),
-			std::memory_order_relaxed);
 	}
 	return bytes_read;
 }

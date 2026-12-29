@@ -1,5 +1,18 @@
 # M05 campaign readiness
 
+## Resistance dialogue in M05 and M07
+
+The [shared poke script](../../port/patches/scripts-beta-resistance-replies.patch)
+now selects slots 22–36 for the v2b and v2c civilians. Their authored
+dialogue tables match v1b and v1c respectively. Female civilians use
+slots 1–11. Slot 0 belongs to Deadeye's mission failure and is absent in
+M07. Existing save indices and sound references stay intact.
+
+The [host test](../../tools/test_m05_resistance_replies.py) exercises
+line selection and retry after a failed lookup. It supplies the end
+callback explicitly. The original script still has no conversation
+monitor, so repeat interactions and audible playback need separate checks.
+
 ## Dev512 · December 29, 2026
 
 [Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · The integrated host Town Square route recorded 321 positive changes in Gunner’s facial animation, previously zero. All 67 scene records matched. Control returned by frame 5,880. A separate ASan/UBSan run confirmed the M06 inventory handoff. Check the face against the voice on hardware.

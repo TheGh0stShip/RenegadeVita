@@ -35,6 +35,10 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "gamemenu.h"
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+#include "renegade_vita_user_settings.h"
+#include "dlgmessagebox.h"
+#endif
 #include "scene.h"
 #include "camera.h"
 #include "ww3d.h"
@@ -184,6 +188,18 @@ MenuGameModeClass2::Think (void)
 		}
 	}
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	if (RenegadeVitaUserSettings::Save_Error_Pending() && Is_Active () &&
+			!DialogMgrClass::Is_Flushing_Dialogs() && !DialogMgrClass::Peek_Transitioning_Dialog() &&
+			DlgMsgBox::Get_Current_Count() == 0) {
+		DialogBaseClass *parent = DialogMgrClass::Get_Active_Dialog();
+		if (parent && parent->As_MenuDialogClass()) {
+			RenegadeVitaUserSettings::Save_Error_Pending() = false;
+			DlgMsgBox::DoDialog(IDS_MENU_TEXT257, IDS_MENU_CANT_SAVE_CONFIG);
+		}
+	}
+#endif
+
 	if (Is_Active () && DialogMgrClass::Get_Dialog_Count () == 0) {
 		Deactivate ();
 	}
@@ -241,6 +257,9 @@ MenuGameModeClass2::Activate (void)
 void 
 MenuGameModeClass2::Deactivate (void)
 {
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+	RenegadeVitaUserSettings::Save_Error_Pending() = false;
+#endif
 	WWMEMLOG(MEM_GAMEDATA);
 	//
 	//	Resume game sounds as necessary

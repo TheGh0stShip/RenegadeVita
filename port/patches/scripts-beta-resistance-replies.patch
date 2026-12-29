@@ -1,0 +1,63 @@
+--- a/scripts/Mission05.cpp
++++ b/scripts/Mission05.cpp
+@@ -7914,9 +7914,8 @@
+ 			return;
+ 		}
+ 
+-		conversation = true;
+-
+ 		const char * preset_name = Commands->Get_Preset_Name( obj );
++		if(!preset_name) return;
+ 		int min = 0;
+ 		int max = 0;
+ 
+@@ -7926,7 +7925,9 @@
+ 			(::strncmp( "Civ_Resist_Female_v0d", preset_name, ::strlen( "Civ_Resist_Female_v0d" ) ) == 0 ))
+ 
+ 		{
+-			min = 0;
++			// Slot 0 is Deadeye's M05 mission failure, not a civilian reply.
++			// Keep the table offsets used by saved random/last values.
++			min = 1;
+ 			max = 11;
+ 		}
+ 
+@@ -7943,23 +7944,24 @@
+ 		if((::strncmp( "Civ_Resist_Male_v1a", preset_name, ::strlen( "Civ_Resist_Male_v1a" ) ) == 0 ) ||
+ 			(::strncmp( "Civ_Resist_Male_v1b", preset_name, ::strlen( "Civ_Resist_Male_v1b" ) ) == 0 ) ||
+ 			(::strncmp( "Civ_Resist_Male_v1c", preset_name, ::strlen( "Civ_Resist_Male_v1c" ) ) == 0 ) ||
+-			(::strncmp( "Civ_Resist_Male_v1d", preset_name, ::strlen( "Civ_Resist_Male_v1d" ) ) == 0 ))
++			(::strncmp( "Civ_Resist_Male_v1d", preset_name, ::strlen( "Civ_Resist_Male_v1d" ) ) == 0 ) ||
++			// Both M05 and M07 spawn v2b/c with the v1b/c dialogue tables.
++			::strcmp(preset_name, "Civ_Resist_Male_v2b") == 0 ||
++			::strcmp(preset_name, "Civ_Resist_Male_v2c") == 0)
+ 
+ 		{
+ 			min = 22;
+ 			max = 36;
+ 		}
+ 
+-		Play_Conversation(obj, min, max);
++		if(max != 0) Play_Conversation(obj, min, max);
+ 	
+ 	}
+ 
+ 	
+ 	int Index(int Min, int Max)
+ 	{
+-		// Vita: an unmatched preset (Civ_Resist_Male_v2b/v2c) gives Min == Max
+-		// == 0. The loop below can never exit once last == 0, which hangs the
+-		// game thread. A one-entry range has only one possible answer.
++		// A one-entry range cannot exclude the previous choice.
+ 		if(Min >= Max)
+ 		{
+ 			last = Min;
+@@ -7977,6 +7979,8 @@
+ 	{
+ 		const char *conv_name = Resistance_Conv_Table[Index(Min, Max)];
+ 		int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
++		if(conv_id < 0) return;
++		conversation = true;
+ 		Commands->Join_Conversation(obj, conv_id, false, true);
+ 		Commands->Start_Conversation (conv_id, 0);
+ 	}

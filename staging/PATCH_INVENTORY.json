@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "71c0df47dce3316e0bc0482f59a4dafa9037d28091076ae1bfbda1c68d641b84",
-  "patch_count": 926,
+  "stage_script_sha256": "d4adb4172802f45897b91a23fdc34cd3fdc5ee45e0fc3f45106e38c6a975a859",
+  "patch_count": 932,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4633,7 +4633,37 @@
       "path": "port/patches/wwlib-beta-buffered-member-fields.patch",
       "stage_directory": "",
       "sha256": "16d8791b22532dd1a126dcc9725703751f0d690c6f963b28a3dc63ccc1abe344"
+    },
+    {
+      "path": "port/patches/ww3d-beta-dds-endpoints.patch",
+      "stage_directory": "",
+      "sha256": "c19f0a62802f3ad7f54e31d7c7430868f834ac4d2217a514184955237ebeb116"
+    },
+    {
+      "path": "port/patches/scripts-beta-resistance-replies.patch",
+      "stage_directory": "",
+      "sha256": "3a57e0b2ea81135a899b0ba505c3f34c3aacbabedd2e224c999d0b8b0d126466"
+    },
+    {
+      "path": "port/patches/commando-beta-dlgtechoptions-preferences.patch",
+      "stage_directory": "",
+      "sha256": "b0e8acc941c89251928b33c4091e5c0ba944bbbf827f17f3856eec5f32c6db28"
+    },
+    {
+      "path": "port/patches/commando-beta-dlgconfigaudiotab-preferences.patch",
+      "stage_directory": "",
+      "sha256": "4c96e0705aad9a3e1a64f40cdf7396f1fc776eb837dff32949e44d28ffeff014"
+    },
+    {
+      "path": "port/patches/commando-beta-gamemenu-preferences.patch",
+      "stage_directory": "",
+      "sha256": "daea7c86fb2cfc1e6591f24ad79ce85d3267eebe105544d94db415a7e81888e1"
+    },
+    {
+      "path": "port/patches/commando-beta-retry-scene-preferences.patch",
+      "stage_directory": "",
+      "sha256": "d32c22f2f0e4156fe3fdf3a582273a3e949e8196647f7ef505f84f02d427b832"
     }
   ],
-  "registry_sha256": "2f384f3dd6380b98d4b364bd5a7b319396243166d46035c251023708f8d3e8b0"
+  "registry_sha256": "27e09fafa188885b778744863e8ff5a07176a7082f029219a3eef1eda03408a6"
 }

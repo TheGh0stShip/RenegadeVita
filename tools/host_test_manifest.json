@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 456,
+  "modules": 457,
   "lanes": {
    "pure": 190,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 179,
+   "sanitizer": 180,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 450
+   "unittest": 451
   },
   "tags": {
-   "compiles-host-c++": 249,
+   "compiles-host-c++": 250,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 190,
    "runs-build-script": 2,
-   "sanitizer": 179,
+   "sanitizer": 180,
    "sanitizer-optional": 13,
    "skips-without-retail": 23,
    "tsan": 6,
@@ -2107,6 +2107,20 @@
    ],
    "reasons": [
     "compiler: c++, g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_m05_resistance_replies.py": {
+   "module": "tools.test_m05_resistance_replies",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: g++",
     "-fsanitize always on"
    ]
   },

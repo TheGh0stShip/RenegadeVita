@@ -3376,6 +3376,36 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-beta-buffered-member-fields.patch"
 test "$(sha256sum "$rv_stage/wwlib/bufffile.h" | cut -d' ' -f1)" = "36afb6657f2e7318e4ffa65a76121883ca4608b861bbef3460d1ff2f77846388"
 
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "c2e15f0201d0740004e45ead148a96ce92077889b15d4c9d67a3bdd663e6ca52"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-beta-dds-endpoints.patch"
+test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "b0c05970590c166d6f83c478b8caf5acb77c63de48dfc599b9036b07c0ea308d"
+
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "456a34d28191d8ad7e72d7659e2adc6e67836430cc47fa5e94ca4f767903f6f6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-resistance-replies.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "0ee4f863328977d2754b6545c864ba6b2dd76ee15b2337f6e5656ab164819895"
+
+test "$(sha256sum "$rv_stage/commando/dlgtechoptions.cpp" | cut -d' ' -f1)" = "640add8a01a665ccc2834f6e01598b39295128d716cdde5d40f48560d9cf55ff"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-dlgtechoptions-preferences.patch"
+test "$(sha256sum "$rv_stage/commando/dlgtechoptions.cpp" | cut -d' ' -f1)" = "b67f4d228c63aeea5bbeb6ec4b0b48033a6b5dab4a564086b6ae549b67583afb"
+
+test "$(sha256sum "$rv_stage/commando/dlgconfigaudiotab.cpp" | cut -d' ' -f1)" = "c383acfd169c463f488f82e4d11337e8ad8561051fa6e80668a529e5c490a3ae"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-dlgconfigaudiotab-preferences.patch"
+test "$(sha256sum "$rv_stage/commando/dlgconfigaudiotab.cpp" | cut -d' ' -f1)" = "163a4b2c475abdf71ac06f046b336d6ce2e0f429faf7f5c54432b709e957d5a0"
+
+test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "aca6ef5860655306ebc451093d434bd8b87479e10dbf3593fccaee9da7874cef"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-gamemenu-preferences.patch"
+test "$(sha256sum "$rv_stage/commando/gamemenu.cpp" | cut -d' ' -f1)" = "2f643ed6324b5ddc0f320ff93a2bd7cfd30f8fba3fb6309dc4f5585437dc9afc"
+
+test "$(sha256sum "$rv_stage/commando/dlgconfigperformancetab.cpp" | cut -d' ' -f1)" = "91fdb9950f17a6288354f4575b0b2c8ae799c5ddd8da8b259bc0657caf4bd820"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-retry-scene-preferences.patch"
+test "$(sha256sum "$rv_stage/commando/dlgconfigperformancetab.cpp" | cut -d' ' -f1)" = "a5906395e1b000e41d687cd736eb5e2d69855e40cbcb48d57e49f89fdb1fa5ad"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

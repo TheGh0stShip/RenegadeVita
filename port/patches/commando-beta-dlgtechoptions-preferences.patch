@@ -1,0 +1,30 @@
+--- a/commando/dlgtechoptions.cpp
++++ b/commando/dlgtechoptions.cpp
+@@ -40,6 +40,10 @@
+ #include "dlgconfigvideotab.h"
+ #include "dlgconfigperformancetab.h"
+ #include "systemsettings.h"
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++#include "renegade_vita_user_settings.h"
++#include "dialogmgr.h"
++#endif
+ 
+ 
+ ////////////////////////////////////////////////////////////////
+@@ -113,7 +117,16 @@
+ 		//
+ 		//	Save the changes on each tab of the control
+ 		//
++#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
++		RenegadeVitaUserSettings::TabEdit edit;
++		const bool saved = tab_ctrl->Apply_Changes_On_Tabs () && edit.Commit();
++		// The closing dialog is still registered here. Notify its parent
++		// on the next menu tick, never while flushing the dialog stack.
++		RenegadeVitaUserSettings::Save_Error_Pending() =
++			!saved && !DialogMgrClass::Is_Flushing_Dialogs();
++#else
+ 		tab_ctrl->Apply_Changes_On_Tabs ();
++#endif
+ 	}
+ 
+ 	//

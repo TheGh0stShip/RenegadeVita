@@ -13,6 +13,7 @@
 #include "renegade_miles_runtime_stats.h"
 #include "renegade_sound_arrivals.h"
 #include <unistd.h>
+#include <sys/stat.h>
 #include "audio_release_probe.h"
 #include "audio_restore_probe.h"
 #include "host_stepped_time.h"
@@ -746,6 +747,67 @@ bool Validate_Pre_Scene_Settings()
 	return rmdir(scratch) == 0 && valid && !COMBAT_SCENE && WW3D::Get_Texture_Reduction() == old_texture;
 }
 
+// Close the real three-tab dialog. Calling On_Apply separately misses the
+// early exit in TabCtrl when the first tab cannot write its preferences.
+bool Validate_Settings_Close(MenuGameModeClass2 &menu, const char *path)
+{
+	using namespace RenegadeVitaUserSettings;
+	char blocked[320];
+	snprintf(blocked, sizeof(blocked), "%s.tmp", path);
+	const Record committed = State().record;
+	WWAudioClass *sound = WWAudioClass::Get_Instance();
+	const auto original = SurfaceEffectsManager::Get_Mode();
+	const int next = original == SurfaceEffectsManager::MODE_FULL ? 1 : 2;
+	if (!menu.Is_Active()) menu.Activate();
+	auto *parent = new MenuDialogClass(IDD_MENU_OPTIONS);
+	parent->Start_Dialog();
+	bool ok = menu.Is_Active() && !Save_Error_Pending();
+	for (int pass = 0; pass < 3 && ok; ++pass) {
+		// Fail a changed close, retry it, then block an unchanged close.
+		if (pass != 1 && mkdir(blocked, 0700) != 0) { ok = false; break; }
+		auto *dialog = new SettingsDialogProbe;
+		dialog->Start_Dialog();
+		auto *audio = dialog->Find_Tab(IDD_CONFIG_AUDIO);
+		auto *perf = dialog->Find_Tab(IDD_CONFIG_PERFORMANCE);
+		auto *volume = audio ? static_cast<SliderCtrlClass *>(audio->Get_Dlg_Item(IDC_SOUND_EFFECTS_SLIDER)) : NULL;
+		auto *surface = perf ? static_cast<SliderCtrlClass *>(perf->Get_Dlg_Item(IDC_SURFACE_DETAIL_SLIDER)) : NULL;
+		ok = volume && surface;
+		if (ok && pass == 0) {
+			volume->Set_Pos(53, false);
+			surface->Set_Pos(next, false);
+		} else if (ok) {
+			ok = volume->Get_Pos() == 53 && surface->Get_Pos() == next;
+		}
+		dialog->End_Dialog();
+		REF_PTR_RELEASE(dialog);
+		if (pass != 1 && rmdir(blocked) != 0) ok = false;
+		ok = ok && WWMath::Fabs(sound->Get_Sound_Effects_Volume() - 0.53F) < 0.001F &&
+			SurfaceEffectsManager::Get_Mode() == next &&
+			Save_Error_Pending() == (pass == 0) && !DlgMsgBox::Get_Current_Count();
+		if (!pass) ok = ok && !memcmp(State().record.value, committed.value, sizeof(committed.value));
+		if (!pass) {
+			// Inspect the file independently without discarding the failed
+			// edit's retry state or resetting either live owner.
+			const auto live = State();
+			ok = ok && Configure(path) && !memcmp(State().record.value, committed.value, sizeof(committed.value));
+			State() = live;
+			menu.Think();
+			DialogBaseClass *alert = DialogMgrClass::Get_Active_Dialog();
+			ok = ok && !Save_Error_Pending() && DlgMsgBox::Get_Current_Count() == 1 && alert && alert != parent;
+			if (alert && alert != parent) alert->End_Dialog();
+		} else {
+			ok = ok && Configure(path) && State().record.value[1] == 53 &&
+				State().record.value[12] == unsigned(next) &&
+				State().record.value[9] == 12345 && State().record.value[10] == 6789;
+		}
+		menu.Think();
+		ok = ok && !DlgMsgBox::Get_Current_Count() && DialogMgrClass::Get_Active_Dialog() == parent;
+	}
+	parent->End_Dialog();
+	REF_PTR_RELEASE(parent);
+	return ok;
+}
+
 bool Validate_Original_Native_Settings()
 {
 	char scratch[] = "renegade-options-ui-XXXXXX";
@@ -817,6 +879,9 @@ bool Validate_Original_Native_Settings()
 		COMBAT_SCENE->Get_Shadow_Mode() == PhysicsSceneClass::SHADOW_MODE_BLOBS_PLUS &&
 		COMBAT_SCENE->Are_Static_Projectors_Enabled() && COMBAT_SCENE->Are_Dynamic_Projectors_Enabled() &&
 		WWMath::Fabs(WWAudioClass::Get_Instance()->Get_Sound_Effects_Volume() - 0.37F) < 0.001F;
+	const bool close_valid = Validate_Settings_Close(menu_mode, settings_path);
+	printf("a31.options_combined_close_retry=%s\n", close_valid ? "true" : "false");
+	valid = valid && close_valid;
 	COMBAT_SCENE->Set_Polygon_Budgets(old_static, old_dynamic);
 	SurfaceEffectsManager::Set_Mode(old_surface);
 	COMBAT_SCENE->Set_Shadow_Mode(old_shadows);

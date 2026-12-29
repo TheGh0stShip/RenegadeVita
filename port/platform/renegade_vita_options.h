@@ -13,7 +13,7 @@ namespace RenegadeVitaOptions {
 inline bool Save_Audio(WWAudioClass &audio)
 {
 	using namespace RenegadeVitaUserSettings;
-	Record r = State().record;
+	Record r = TabEdit::Current();
 	r.value[0] |= Audio;
 	const float volumes[] = {audio.Get_Sound_Effects_Volume(), audio.Get_Music_Volume(),
 		audio.Get_Dialog_Volume(), audio.Get_Cinematic_Volume()};
@@ -25,7 +25,7 @@ inline bool Save_Audio(WWAudioClass &audio)
 	r.value[6] = audio.Is_Music_On();
 	r.value[7] = audio.Is_Dialog_On();
 	r.value[8] = audio.Is_Cinematic_Sound_On();
-	return Save(r);
+	return TabEdit::Submit(r);
 }
 
 inline void Apply_Audio(WWAudioClass &audio)
@@ -56,7 +56,7 @@ inline void Apply_Audio(WWAudioClass &audio)
 inline bool Save_Performance(const RenegadeVitaPerformanceDefaults::Performance &p)
 {
 	using namespace RenegadeVitaUserSettings;
-	Record r = State().record;
+	Record r = TabEdit::Current();
 	r.value[0] |= Performance | Shadows;
 	r.value[9] = p.static_budget;
 	r.value[10] = p.dynamic_budget;
@@ -64,7 +64,7 @@ inline bool Save_Performance(const RenegadeVitaPerformanceDefaults::Performance 
 	r.value[12] = p.surface_effect_mode;
 	r.value[13] = p.shadow_mode;
 	r.value[14] = p.static_projectors;
-	return Save(r);
+	return TabEdit::Submit(r);
 }
 
 // Read once. The two values count only when this returns true.

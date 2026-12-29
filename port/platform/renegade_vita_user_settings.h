@@ -14,7 +14,11 @@ namespace RenegadeVitaUserSettings {
 // Shadows bit the reader applies the default for those two values only.
 enum { Audio = 1, Performance = 2, Shadows = 4, CountV1 = 13, Count = 15 };
 struct Record { unsigned value[Count] = {}; };
-struct Store { Record record; char path[1024] = {}; };
+struct Store {
+	Record record;
+	char path[1024] = {};
+	bool retry_performance = false;
+};
 inline Store &State() { static Store state; return state; }
 
 inline bool Valid(const Record &r)
@@ -90,6 +94,51 @@ inline bool Save(const Record &record)
 	if (!ok) { remove(temporary); return false; }
 	state.record = record;
 	return true;
+}
+
+// WWUI applies tabs synchronously on the frontend thread. A write failure
+// on Audio would stop the tab loop before it reached Performance. Collect
+// both panels here and publish their combined record only after the loop.
+class TabEdit {
+	static Record *&Draft() { static Record *draft = NULL; return draft; }
+	Record next;
+	Record *previous;
+public:
+	TabEdit() : next(Current()), previous(Draft()) { Draft() = &next; }
+	~TabEdit() { Draft() = previous; }
+	TabEdit(const TabEdit &) = delete;
+	TabEdit &operator=(const TabEdit &) = delete;
+
+	static const Record &Current() { return Draft() ? *Draft() : State().record; }
+	static bool Submit(const Record &record)
+	{
+		if (!Draft()) return Save(record);
+		if (!Valid(record)) return false;
+		*Draft() = record;
+		return true;
+	}
+
+	bool Commit()
+	{
+		Draft() = previous;
+		if (previous) return Submit(next);
+		if (!State().path[0]) return false;
+		Store &state = State();
+		const bool unchanged = memcmp(next.value, state.record.value, sizeof(next.value)) == 0;
+		const bool saved = unchanged || Save(next);
+		// On reopen the live scene already reflects the unsaved edit and
+		// the sliders will appear unchanged. Let that close retry both tabs.
+		state.retry_performance = !saved && (
+			((state.record.value[0] ^ next.value[0]) & (Performance | Shadows)) ||
+			memcmp(next.value + 9, state.record.value + 9, (Count - 9) * sizeof(unsigned)) != 0);
+		return saved;
+	}
+};
+
+inline bool &Save_Error_Pending()
+{
+	static bool pending = false;
+	return pending;
 }
 } // namespace RenegadeVitaUserSettings
 

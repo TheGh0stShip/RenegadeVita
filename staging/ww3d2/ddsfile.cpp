@@ -357,11 +357,9 @@ void DDSFileClass::Copy_Level_To_Surface(
 
 WWINLINE static unsigned RGB565_To_ARGB8888(unsigned short rgb)
 {
-	unsigned rgba=0;
-	rgba|=unsigned(rgb&0x001f)<<3;
-	rgba|=unsigned(rgb&0x07e0)<<5;
-	rgba|=unsigned(rgb&0xf800)<<8;
-	return rgba;
+	// Expand endpoints to the full 8-bit range for all BC formats.
+	const unsigned r=rgb>>11, g=(rgb>>5)&63, b=rgb&31;
+	return (((r<<3)|(r>>2))<<16) | (((g<<2)|(g>>4))<<8) | (b<<3) | (b>>2);
 }
 
 // ----------------------------------------------------------------------------
@@ -373,64 +371,30 @@ WWINLINE static unsigned DXT_Color(const unsigned char *p)
 	return RGB565_To_ARGB8888(static_cast<unsigned short>(p[0] | (unsigned(p[1]) << 8)));
 }
 
-WWINLINE static unsigned Combine_Colors(unsigned col1, unsigned col2, unsigned rel)
+// Interpolate each channel independently. Weighting by 255/256 darkens
+// even a constant endpoint when a block selects an intermediate color.
+WWINLINE static unsigned DXT_Third(unsigned a, unsigned b)
 {
-	const unsigned R_B_MASK=0x00ff00ff;
-	const unsigned G_MASK=0x0000ff00;
-
-	unsigned rel2=255-rel;
-
-	unsigned r_b_col1=col1&R_B_MASK;
-	r_b_col1*=rel;
-	unsigned r_b_col2=col2&R_B_MASK;
-	r_b_col2*=rel2;
-	r_b_col1+=r_b_col2;
-	r_b_col1>>=8;
-	r_b_col1&=R_B_MASK;
-
-
-	unsigned g_col1=col1&G_MASK;
-	g_col1*=rel;
-	unsigned g_col2=col2&G_MASK;
-	g_col2*=rel2;
-	g_col1+=g_col2;
-	g_col1>>=8;
-	g_col1&=G_MASK;
-
-	return r_b_col1|g_col1;
-
-/*	float f=float(rel)/256.0f;
-
-	unsigned new_col=0;
-	new_col|=int(float(int(col1&0x00ff0000))*f+float(int(col2&0x00ff0000))*(1.0f-f))&0x00ff0000;
-	new_col|=int(float(int(col1&0x0000ff00))*f+float(int(col2&0x0000ff00))*(1.0f-f))&0x0000ff00;
-	new_col|=int(float(int(col1&0x000000ff))*f+float(int(col2&0x000000ff))*(1.0f-f))&0x000000ff;
-	return new_col;
-*/
+	unsigned color=0;
+	for (unsigned shift=0; shift<=16; shift+=8) {
+		color|=((2*((a>>shift)&255)+((b>>shift)&255))/3)<<shift;
+	}
+	return color;
 }
 
-// ----------------------------------------------------------------------------
-//
-// Note that this is NOT an efficient way of extracting pixels from compressed image - we should implement
-// faster block-copy method for non-scaled copying.
-//
-// ----------------------------------------------------------------------------
+WWINLINE static unsigned DXT_Average(unsigned a, unsigned b)
+{
+	// Floor the half sum without carrying between adjacent channels.
+	return (a&b)+(((a^b)&0x00fefefeU)>>1);
+}
 
-// BC2 stores explicit four-bit alpha, with four colors for BOTH endpoint
-// orders. Byte loads are also valid for an unaligned MIX member.
+// BC2 stores explicit four-bit alpha, with four colors for BOTH endpoint orders.
 static void DXT3_Palette(const unsigned char *block, unsigned *colors)
 {
-	for (unsigned i=0; i<2; ++i) {
-		const unsigned rgb=block[8+i*2] | (unsigned(block[9+i*2])<<8);
-		const unsigned r=rgb>>11, g=(rgb>>5)&63, b=rgb&31;
-		colors[i]=(((r<<3)|(r>>2))<<16) | (((g<<2)|(g>>4))<<8) | (b<<3) | (b>>2);
-	}
-	colors[2]=colors[3]=0;
-	for (unsigned shift=0; shift<=16; shift+=8) {
-		const unsigned a=(colors[0]>>shift)&255, b=(colors[1]>>shift)&255;
-		colors[2]|=((2*a+b)/3)<<shift;
-		colors[3]|=((a+2*b)/3)<<shift;
-	}
+	colors[0]=DXT_Color(block+8);
+	colors[1]=DXT_Color(block+10);
+	colors[2]=DXT_Third(colors[0],colors[1]);
+	colors[3]=DXT_Third(colors[1],colors[0]);
 }
 
 static unsigned DXT3_Pixel(const unsigned char *block, const unsigned *colors, unsigned i)
@@ -465,15 +429,15 @@ unsigned DDSFileClass::Get_Pixel(unsigned level,unsigned x,unsigned y) const
 				switch (line) {
 				case 0: return col0|0xff000000;
 				case 1: return col1|0xff000000;
-				case 2: return Combine_Colors(col1,col0,85)|0xff000000;
-				case 3: return Combine_Colors(col0,col1,85)|0xff000000;
+				case 2: return DXT_Third(col0,col1)|0xff000000;
+				case 3: return DXT_Third(col1,col0)|0xff000000;
 				}
 			}
 			else {
 				switch (line) {
 				case 0: return col0|0xff000000;
 				case 1: return col1|0xff000000;
-				case 2: return Combine_Colors(col1,col0,128)|0xff000000;
+				case 2: return DXT_Average(col0,col1)|0xff000000;
 				case 3: return 0x00000000;
 				}
 			}
@@ -556,8 +520,8 @@ unsigned DDSFileClass::Get_Pixel(unsigned level,unsigned x,unsigned y) const
 			switch (line) {
 			case 0: return col0|alpha_value;
 			case 1: return col1|alpha_value;
-			case 2: return Combine_Colors(col1,col0,85)|alpha_value;
-			case 3: return Combine_Colors(col0,col1,85)|alpha_value;
+			case 2: return DXT_Third(col0,col1)|alpha_value;
+			case 3: return DXT_Third(col1,col0)|alpha_value;
 			}
 		}
 		break;
@@ -640,10 +604,10 @@ bool DDSFileClass::Get_4x4_Block(
 			unsigned palette[4] = { col0 | 0xff000000U, col1 | 0xff000000U };
 			bool transparent=false;
 			if (opaque) {
-				palette[2]=Combine_Colors(col1,col0,85) | 0xff000000U;
-				palette[3]=Combine_Colors(col0,col1,85) | 0xff000000U;
+				palette[2]=DXT_Third(col0,col1) | 0xff000000U;
+				palette[3]=DXT_Third(col1,col0) | 0xff000000U;
 			} else {
-				palette[2]=Combine_Colors(col1,col0,128) | 0xff000000U;
+				palette[2]=DXT_Average(col0,col1) | 0xff000000U;
 				// A selector is transparent if both bits are set.
 				transparent=(indices & (indices>>1) & 0x55555555U)!=0;
 			}
@@ -680,7 +644,7 @@ bool DDSFileClass::Get_4x4_Block(
 			const unsigned char *color_block=alpha_block+8;
 			const unsigned col0=DXT_Color(color_block), col1=DXT_Color(color_block+2);
 			unsigned palette[4] = {
-				col0, col1, Combine_Colors(col1,col0,85), Combine_Colors(col0,col1,85)
+				col0, col1, DXT_Third(col0,col1), DXT_Third(col1,col0)
 			};
 
 			// Six zero bytes select endpoint 0 for the entire block.

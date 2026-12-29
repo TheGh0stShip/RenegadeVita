@@ -75,6 +75,8 @@ static const ScriptPreset ScriptPresets[] = {
 	{ "M05.mix", "Civ_Resist_Male_v1b" },
 	{ "M05.mix", "Civ_Resist_Male_v1c" },
 	{ "M05.mix", "Civ_Resist_Male_v1d" },
+	{ "M05.mix", "Civ_Resist_Male_v2b" },
+	{ "M05.mix", "Civ_Resist_Male_v2c" },
 	{ "M05.mix", "M05_Roof" },
 	{ "M05.mix", "M05_X5A_AG_DExplode" },
 	{ "M05.mix", "Nod_Apache" },

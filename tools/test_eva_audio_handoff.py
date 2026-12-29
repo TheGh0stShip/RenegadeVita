@@ -16,7 +16,9 @@ def method(text, signature):
 
 def fixture(directory):
     for component, name in [('commando', 'gamemenu.cpp'), ('wwaudio', 'WWAudio.h')]:
-        replay_to_patch(directory, component, (name,), 'wwaudio-eva-quit.patch')
+        target = ('commando-beta-gamemenu-preferences.patch' if component == 'commando'
+                  else 'wwaudio-eva-quit.patch')
+        replay_to_patch(directory, component, (name,), target)
         if (directory / name).read_bytes() != (ROOT / 'staging' / component / name).read_bytes():
             raise AssertionError(name + ' differs from canonical staging')
     header = (directory / 'WWAudio.h').read_text(encoding='latin1')

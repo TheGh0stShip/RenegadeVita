@@ -399,6 +399,12 @@ int main(int argc, char **argv) {
 #include "renegade_movie_unlocks.h"
 #undef __vita__
 static std::string fail_restore, fail_stat;
+static int syncs;
+extern "C" int __real_fsync(int);
+extern "C" int __wrap_fsync(int fd) {
+ ++syncs;
+ return __real_fsync(fd);
+}
 extern "C" int __real_rename(const char *, const char *);
 extern "C" int __wrap_rename(const char *old_path, const char *new_path) {
  if (old_path == fail_restore) {
@@ -474,6 +480,29 @@ int main(int argc, char **argv) {
  assert(Configure(path.c_str()));
  assert(State().record.value[1] == 37 && State().record.value[3] == 65);
  assert(State().record.value[9] == 12345 && State().record.value[10] == 6789);
+ // Both tabs submit, but only the dialog close may publish a record.
+ const int before = syncs;
+ {
+  TabEdit edit;
+  Record audio = TabEdit::Current(); audio.value[1] = 53;
+  assert(TabEdit::Submit(audio) && State().record.value[1] == 37);
+  Record perf = TabEdit::Current(); perf.value[12] = 1;
+  assert(TabEdit::Submit(perf) && syncs == before && edit.Commit());
+ }
+ assert(syncs == before + 1 && Configure(path.c_str()));
+ assert(State().record.value[1] == 53 && State().record.value[12] == 1);
+ {
+  TabEdit edit;
+  assert(TabEdit::Submit(State().record) && edit.Commit());
+ }
+ {
+  TabEdit edit;
+  assert(TabEdit::Submit(r));
+  Record invalid = TabEdit::Current(); invalid.value[12] = 3;
+  assert(!TabEdit::Submit(invalid)); // A rejected tab aborts the whole edit.
+ }
+ assert(syncs == before + 1 && TabEdit::Current().value[1] == 53);
+ assert(Save(r));
  // A record of an earlier build stays readable and holds no shadow choice.
  Record shadows;
  assert(Parse("RVOPT1 3 37 22 50 100 1 0 1 1 12345 6789 0 2\n",shadows));
@@ -546,7 +575,7 @@ int main(int argc, char **argv) {
                             str(ROOT/'port/filesystem/renegade_paths.cpp'),
                             str(STAGE/'wwlib/rawfile.cpp'),str(STAGE/'wwlib/bufffile.cpp'),
                             str(STAGE/'wwlib/wwstring.cpp'),str(STAGE/'wwlib/chunkio.cpp'),
-                            '-Wl,--wrap=rename', '-Wl,--wrap=lstat',
+                            '-Wl,--wrap=rename', '-Wl,--wrap=lstat', '-Wl,--wrap=fsync',
                             '-o',str(directory/'test')],check=True)
             subprocess.run([str(directory/'test'),str(directory)],check=True,
                            env={**os.environ,'ASAN_OPTIONS':'detect_leaks=1:halt_on_error=1',

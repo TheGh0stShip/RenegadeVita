@@ -156,7 +156,7 @@ static void Check_Layout(unsigned w, unsigned h, unsigned fmt, unsigned count, u
 			dds.Copy_Level_To_Surface(l, D3DFMT_A8R8G8B8, width, height, actual.data() + 1, pitch);
 			for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < width; ++x) {
 				const unsigned b = (first[i] + (y / 4) * ((width + 3) / 4) + x / 4 + 1) & 31;
-				const unsigned pixel = 0xff000000U | (b << 3) | (fmt == D3DFMT_DXT3 ? b >> 2 : 0);
+				const unsigned pixel = 0xff000000U | (b * 8 + b / 4);
 				assert(dds.Get_Pixel(l, x, y) == pixel);
 				memcpy(expected.data() + 1 + y * pitch + x * 4, &pixel, 4);
 			}
@@ -207,6 +207,48 @@ static void Check_Reads() {
 	}
 }
 } // namespace Archive
+
+// Use an independent component oracle. The scalar and block decoders
+// share palette math, so comparing them alone can miss a common error.
+static void Check_Endpoints() {
+	DDSFileClass dds(nullptr, 0, true);
+	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
+		dds.Format = f;
+		unsigned char *p = bytes + 1;
+		memset(p, 0, 16);
+		if (f == D3DFMT_DXT3) memset(p, 255, 8);
+		if (f == D3DFMT_DXT5) p[0] = 255;
+		if (f != D3DFMT_DXT1) p += 8;
+		memset(p + 4, 0xe4, 4);
+		for (unsigned a = 0; a < 65536; ++a) for (unsigned b : {a, 65535U-a}) {
+			p[0] = a; p[1] = a >> 8;
+			p[2] = b; p[3] = b >> 8;
+			const bool three = f == D3DFMT_DXT1 && a <= b;
+			unsigned out[16];
+			assert(dds.Get_4x4_Block(reinterpret_cast<unsigned char *>(out), 16,
+				D3DFMT_A8R8G8B8, 0, 0, 0) == three);
+			unsigned expected[] = {0xff000000U, 0xff000000U, 0xff000000U, three ? 0 : 0xff000000U};
+			for (unsigned k = 0; k < 3; ++k) {
+				auto expand = [k](unsigned value) {
+					if (k == 1) { value = value / 32 % 64; return value * 4 + value / 16; }
+					value = (k ? value / 2048 : value) % 32;
+					return value * 8 + value / 4;
+				};
+				const unsigned u = expand(a), v = expand(b), shift = 8 * k;
+				expected[0] |= u << shift;
+				expected[1] |= v << shift;
+				expected[2] |= (three ? (u + v) / 2 : (2*u + v) / 3) << shift;
+				if (!three) expected[3] |= ((u + 2*v) / 3) << shift;
+			}
+			for (unsigned x = 0; x < 4; ++x) {
+				assert(dds.Get_Pixel(0, x, 0) == expected[x]);
+				for (unsigned y = 0; y < 4; ++y) assert(out[4*y+x] == expected[x]);
+			}
+		}
+	}
+	memset(bytes, 0, sizeof(bytes));
+	opens = 0;
+}
 
 // Compare both decoders on unaligned blocks at the lower-right of an 8x8
 // surface. Check every output byte, including the guards and row padding.
@@ -294,6 +336,7 @@ static void Check_Packed_Pixels() {
 int main() {
 	Archive::Check_Reads();
 	Check_Packed_Pixels();
+	Check_Endpoints();
 	Check_Block_Readback();
 	// The lower endpoint comes first. Index 3 is a color even in this order.
 	const unsigned palette[] = {0x0000ff, 0xff0000, 0x5500aa, 0xaa0055};

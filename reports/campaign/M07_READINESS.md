@@ -1,5 +1,12 @@
 # M07 campaign readiness
 
+## Bridge civilian replies
+
+The [shared resistance script](M05_READINESS.md#resistance-dialogue-in-m05-and-m07)
+covers the v2b and v2c variants spawned by `M07_Civ_Resist_dsbl`.
+The host test checks the chosen conversation names. The bridge walk
+and voice playback still need an in-game check.
+
 ## Dev512 · December 29, 2026
 
 [Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Nine assisted comparisons retained all 44 real boarding events and prevented nine spurious arrivals. A late removal no longer starts departure dialogue during teardown. Six wins and three losses occurred on each version. In a separate 16 ms run from M03 M07 ended before 701 completed, consistent with the delayed 702 failure callback. The 33 ms run reached M11 victory. A [PSTV check](../DEV512_ANIMATION_AND_EVACUATION.md#m07-on-playstation-tv) from a mid-mission save reached the departure conversation and pending objective 703. Ordinary recruitment, losses and retry remain open.

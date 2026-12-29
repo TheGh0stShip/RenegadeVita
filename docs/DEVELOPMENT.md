@@ -2,6 +2,19 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check texture readback and settings changes
+
+Run `python3 -B -m unittest tools.test_vitagl_dds_chain tools.test_vita_user_settings`.
+The DDS test checks every RGB565 endpoint, equal and reversed endpoint
+pairs, transparency and unaligned output. It exercises CPU readback.
+Check direct compressed texture uploads separately on the device.
+
+The interactive host's `options_combined_close_retry` check closes the
+original three-tab Configuration dialog with the temporary file blocked.
+It checks both live changes, the previous file, one warning and a retry
+without moving either slider. The storage tests count the file syncs for
+two changed tabs and for an unchanged close.
+
 ## Check cinematic animation requests
 
 Run `python3 -B -m unittest tools.test_shared_files tools.test_vita_m13_cinematic_preparation`.
@@ -32,6 +45,22 @@ the mean of `frame_us` and the mean difference between consecutive
 `monotonic_us` samples separately. Both are CPU timings. Counting
 displayed frames requires presentation evidence. Keep the same renderer
 baseline, build flags and input route when comparing a single change.
+
+## Measure diagnostic overhead
+
+For consecutive flight recorder rows, subtract the previous
+`monotonic_us` from the current one, then subtract the current `frame_us`.
+This gives the time between timed frames. For a 120-frame checkpoint,
+inspect the interval from frame 120 to 121. Discard discontinuous rows
+and intervals containing a pause, capture, level change or exit.
+
+The gap includes game work such as audio planning. Some diagnostics run
+inside the timed frame. To isolate logging, repeat the same save, camera
+and input on the same device with matching clocks and graphics settings.
+Compare a reference build with a build that removes optional collection,
+formatting and writes. Keep an independent timing source in both runs.
+Report frame intervals and the count over 33.33 ms alongside average FPS.
+Deferring writes alone leaves the collection and formatting costs in place.
 
 ## Compare mesh colour work
 

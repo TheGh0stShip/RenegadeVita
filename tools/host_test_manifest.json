@@ -9,8 +9,8 @@
    "pure": 193,
    "retail": 9,
    "artifact": 8,
-   "compiled": 73,
-   "sanitizer": 148,
+   "compiled": 72,
+   "sanitizer": 149,
    "device": 0
   },
   "kinds": {
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 193,
    "runs-build-script": 2,
-   "sanitizer": 148,
+   "sanitizer": 149,
    "sanitizer-optional": 13,
    "skips-without-retail": 16,
    "tsan": 6,
@@ -4191,12 +4191,14 @@
    "module": "tools.test_vita_camera_input_contract",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "sanitizer"
    ],
    "reasons": [
-    "compiler: g++"
+    "compiler: c++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_vita_campaign_control_coverage.py": {

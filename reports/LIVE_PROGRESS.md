@@ -1,13 +1,30 @@
 # Live engineering progress
 
+## Combat camera · December 28, 2026
+
+[████] 4/4 checks complete for [dev487](DEV487_COMBAT_CAMERA.md).
+The host projection test, ARM package, Vita3K installation and
+PSTV comparison passed. Three matched views in M02 and M03 measured
+0.756 times the earlier width at the same height. The first attempt
+ended in player death. The repeat reached M03, returned to the menu
+and quit normally. The original files were restored and verified.
+Check the moving cinematic, edges of the new view and handheld framing.
+
+## Quit from M03 on dev486 · December 28, 2026
+
+The PSTV opened a copy of its M03 autosave in slot 02, moved 8.96 game
+units, returned through EVA and quit cleanly. All 460 renders closed.
+The earlier interrupted run remains separate. The original executable,
+saves, settings and diagnostics were restored and verified.
+
 ## Mission text on the M03 beach · December 28, 2026
 
 [████] 4/4 HUD checks complete for [dev486](DEV486_LEVEL_HELP.md).
 The port no longer shows M02’s completion text on the M03 beach.
 The paired PSTV captured the same view after the full briefing.
 All 13 stills and the restored player files were verified. The
-test script stopped the title during return to the menu. Normal
-Quit and the handheld transition remain open.
+test script stopped the title during return to the menu. The separate Quit check
+is above. The handheld transition remains open.
 
 ## M02 to M03 on PSTV · December 28, 2026
 

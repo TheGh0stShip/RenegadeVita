@@ -3,6 +3,7 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Check the [wider camera](DEV487_COMBAT_CAMERA.md) at close walls, during zoom and in moving scenes on both devices.
 Compare the [M02 wall view](DEV484_OBJECTIVE_HUD.md) with retail.
 The [PSTV handoff](DEV485_MOVIE_PLAYBACK.md) used the drop from the
 roof. Check the lift and front door, complete M03 on the same run,

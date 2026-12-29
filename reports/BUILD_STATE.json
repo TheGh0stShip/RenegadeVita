@@ -1,4 +1,177 @@
 {
+  "dev487_combat_camera_20261228": {
+    "source_parent": "499c831e9dee6661fcbcfb793dced743dbd98cb0",
+    "report": "reports/DEV487_COMBAT_CAMERA.md",
+    "status": "Diagnostic ARM build. Alpha. Player packages unchanged.",
+    "host": {
+      "regression_before": "A square projected 1.323529 times as wide as tall.",
+      "focused": 26,
+      "camera_sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "pure": 1431,
+      "pure_modules": 190,
+      "stage_patches": 852
+    },
+    "build": {
+      "mode": "incremental diagnostic",
+      "artifacts": 11,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "checkpoints_off": "ARM ccamera.cpp compile only",
+      "vita3k": "INSTALLED_NOT_LAUNCHED",
+      "last_full_build": "A3.5-dev485"
+    },
+    "pstv": {
+      "first_attempt": {
+        "device": "PSTV",
+        "observer_interrupted": true,
+        "death_frame": 3149,
+        "stills": 14,
+        "clean_exit": false,
+        "restored": "A3.5-dev478"
+      },
+      "repeat": {
+        "device": "PSTV",
+        "title": "RNEGA3101",
+        "pilot": false,
+        "route": "M02 checkpoint before scientist scene, rooftop drop, score, briefing, M03 beach, EVA, main menu, Quit",
+        "display": [
+          960,
+          544
+        ],
+        "aspect": 1.764706,
+        "control_disabled": 297,
+        "control_returned": 1838,
+        "rooftop": 1873,
+        "m02_win": 2269,
+        "stars": 2,
+        "briefing_frames": 1631,
+        "briefing_ms": 108721,
+        "briefing_dropped": 0,
+        "beach_frame": 18,
+        "stills": 15,
+        "inputs_released": 18,
+        "clean_exit": true,
+        "recovered_load_failures": 0,
+        "m03_frames": 403,
+        "render_closed": 403,
+        "displacement": 8.94,
+        "autosave_bytes": 765634,
+        "restored": "A3.5-dev478"
+      }
+    },
+    "geometry": {
+      "horizontal_vertical_correlation_vs_dev486": {
+        "M02": [
+          0.756,
+          1,
+          0.95
+        ],
+        "roof": [
+          0.756,
+          1,
+          0.901
+        ],
+        "M03": [
+          0.756,
+          1,
+          0.971
+        ]
+      },
+      "expected": [
+        0.7555555555555555,
+        1
+      ],
+      "moving_cinematic": "Inconclusive. Camera and characters moved between samples."
+    },
+    "timing": {
+      "clock": "M03 monotonic intervals in ms, median/p95/p99/max. Static frames 61 to 180 before movement. All includes a screenshot.",
+      "runs": {
+        "dev485": {
+          "static": [
+            23.681,
+            29.338,
+            33.023,
+            33.427
+          ],
+          "render_ms": 17.053,
+          "simulation_ms": 6.964,
+          "all_frames": 432,
+          "all_fps": 36.2,
+          "all": [
+            26.811,
+            35.431,
+            47.986,
+            66.971
+          ]
+        },
+        "dev486": {
+          "static": [
+            27.192,
+            33.466,
+            34.213,
+            35.055
+          ],
+          "render_ms": 20.093,
+          "simulation_ms": 6.605,
+          "all_frames": 427,
+          "all_fps": 35.76,
+          "all": [
+            27.622,
+            34.348,
+            46.864,
+            67.146
+          ]
+        },
+        "dev487": {
+          "static": [
+            24.393,
+            29.638,
+            33.171,
+            34.728
+          ],
+          "render_ms": 17.856,
+          "simulation_ms": 6.837,
+          "all_frames": 403,
+          "all_fps": 36.759,
+          "all": [
+            25.169,
+            35.315,
+            47.146,
+            75.176
+          ]
+        }
+      }
+    },
+    "exit486": {
+      "route": "Separate M03 reload, movement, EVA, main menu and Quit",
+      "frames": 460,
+      "displacement": 8.96,
+      "clean_exit": true,
+      "restored": "A3.5-dev478",
+      "sha256": {
+        "session": "431d488011883e083b64470282476b6253b4126eff60d4c20d2784840a7951c7",
+        "flight": "102d7ab9034ed435622682c62a6ca85a9e5e6b682fc1b7408e70ff736d228b92",
+        "receipt": "4f207f5d748ad84ee6c363ab9799963a268ac52f24b3f3c352f3738f10157a71"
+      }
+    },
+    "sha256": {
+      "elf": "cf7a84eecc12a63470d6a73557020ea9e05907cb91cd058b603a179e79faba2c",
+      "self": "e5dcbedb79a4f419665072890c0d7ddc01a2d5d9979cb952f51f245360f8ce40",
+      "vpk": "38043a06b04deaf1a529a76a09482f6b3f96510b134bfc76fde02e5c6e9943d2",
+      "ARM camera object with checkpoints off": "0f4c6835ed3d2b05b3ea787199121ccfa39e947a59d8392d8d11c133ba8b407a",
+      "First attempt receipt": "5d29a8422655f6d70547d28fa5413d8e78d099f72ebf85428640413714cd2177",
+      "Dev486 Quit receipt": "4f207f5d748ad84ee6c363ab9799963a268ac52f24b3f3c352f3738f10157a71",
+      "Dev487 beach still": "16a34de185d895945d719084b06056dcbc498a18821e43f1733800cc03106593",
+      "Dev487 M03 autosave": "3c62c949bbba068c9ad58b15abbb430089b0198932590eec2fe16590d6312dda",
+      "session": "c669c23413deb0491658f4d40a212efe70f49dfd9c031e04045b6a165773a6b7",
+      "flight": "2fc0b2933d4d686c367bef776b44c283c067d99115397794a3fb510bf4662f32",
+      "receipt": "505f31d1c9fadac20d1744b022013a238f2547dc2c9e4d834bc764b1da1e097b"
+    },
+    "open": "Check handheld framing, close walls, camera motion and visibility at the new edges."
+  },
   "dev486_level_help_20261228": {
     "source_parent": "220116bc88ed4366dba7ff002320697f5c6467c7",
     "report": "reports/DEV486_LEVEL_HELP.md",

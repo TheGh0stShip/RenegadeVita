@@ -48,8 +48,8 @@ The resumed host script lacked the variable used to identify the
 main menu. Its recovery handler stopped the title during menu
 initialization. There is no clean application exit record. The
 earlier [dev485 run](DEV485_MOVIE_PLAYBACK.md) exited cleanly.
-Verify normal Quit on dev486 separately and repeat the HUD check
-on a handheld.
+A [separate PSTV test](DEV487_COMBAT_CAMERA.md) verified normal Quit on
+dev486 after reloading M03. The handheld HUD check remains open.
 
 All 16 input requests reported release. The console was idle when
 the original dev478 executable, two saves, three settings files,

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "5c1eceed06f5689a62bd0a4fdad75ab6750d0f4f4aa0b23367b87cfbb7f26465",
-  "patch_count": 851,
+  "stage_script_sha256": "d6a509086e334d8eef7e734ed718dcf08259f89200e89d423a6678b201fa0134",
+  "patch_count": 852,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4258,7 +4258,12 @@
       "path": "port/patches/controls-a51-profile-delete.patch",
       "stage_directory": "",
       "sha256": "7666329a795166c4ad90385082b741c63b81b53b401fc5d76ea575aa0b63189f"
+    },
+    {
+      "path": "port/patches/combat-a52-display-aspect.patch",
+      "stage_directory": "",
+      "sha256": "f68e58835a5d18c68c9531a10c438ad92f28469b7bfb750783b0c19e9e464400"
     }
   ],
-  "registry_sha256": "1bae10d175f77b69912b1bae7c8eb5cb699e826b53d71665e217e31aa72e5eb5"
+  "registry_sha256": "47661e6c065265114fda754c3d96966d459a67c4b16e2528d8df896154c21bf6"
 }

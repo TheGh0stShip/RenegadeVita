@@ -2961,6 +2961,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/inputconfigmgr.cpp" | cut -d' ' -f1)" = "5637cff0689f01cb3541abb55776c09ce3f0807b0c9c134c0500fe7d18c6d0d0"
 test "$(sha256sum "$rv_stage/commando/inputconfigmgr.h" | cut -d' ' -f1)" = "2fc2e082a77d5d374977cd0bd38d08335d0c2c4bbea19825c199927fbce8777e"
 test "$(sha256sum "$rv_stage/commando/dlgcontrolsaveload.cpp" | cut -d' ' -f1)" = "fc9ee120ba7d9caec8ab776df94ec4c70232f5b6df85bf4a50227375dcefabf2"
+# Apply the display aspect to the original combat camera only.
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "1aa55fbb5c6efa6ff696bd45bcfdbd1403d6a7c4e0188fc4c8ad45f6497962d6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a52-display-aspect.patch"
+test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = "9bdeb0a550bf05f19c92b4cd84510b5ae7b087ad1b1a48e8a42c33cae0f284cf"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

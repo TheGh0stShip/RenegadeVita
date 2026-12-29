@@ -13,6 +13,88 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 class VitaCameraInputContractTests(unittest.TestCase):
+    def test_combat_view_keeps_vertical_framing_and_square_pixels(self) -> None:
+        # Use the three production call sites and the original WW3D view-plane
+        # setters. The old camera selftest supplies its own aspect ratio.
+        combat = (ROOT / "staging/combat/ccamera.cpp").read_text()
+        camera = (ROOT / "staging/ww3d2/camera.cpp").read_text()
+        matrix = (ROOT / "staging/wwmath/matrix4.h").read_text()
+
+        def method(source, signature):
+            start = source.index(signature)
+            return source[start:source.index("\n}", start) + 2]
+
+        setup = re.findall(r"^\t(Set_(?:Combat_)?View_Plane\(.*?\);)", combat, re.M)
+        self.assertEqual(len(setup), 3)
+        helper = ("static void Set_Combat_View_Plane" in combat and
+                  method(combat, "static void Set_Combat_View_Plane")) or ""
+        fixture = r'''
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include "ww3d_vita_renderer.h"
+#define DEG_TO_RAD(n) ((n) * 0.017453292519943295)
+struct Vector2 {
+    float X, Y;
+    Vector2(float x=0, float y=0): X(x), Y(y) {}
+    void Set(float x, float y) { X=x; Y=y; }
+};
+struct Matrix4 {
+    float Row[4][4] = {};
+    void Make_Identity() { for (int i=0;i<4;i++) Row[i][i]=1; }
+    void Init_Perspective(float,float,float,float,float,float);
+};
+struct CameraClass {
+    struct {Vector2 Min, Max;} ViewPlane;
+    float AspectRatio=4.0f/3.0f;
+    bool FrustumValid=true;
+    void Set_View_Plane(float, float=-1);
+    void Set_View_Plane(const Vector2 &, const Vector2 &);
+    void run(int mode, float fov);
+};
+''' + method(camera, "void CameraClass::Set_View_Plane(const Vector2") + "\n" + \
+            method(camera, "void CameraClass::Set_View_Plane(float hfov") + "\n" + \
+            method(matrix, "void Matrix4::Init_Perspective\n(") + "\n" + helper + r'''
+void CameraClass::run(int mode, float fov) {
+    struct Profile {float FOV;} profile{fov}, *CurrentProfile=&profile;
+    if (mode==0) { INIT_CALL }
+    else if (mode==1) { HOST_CALL }
+    else { PLAYER_CALL }
+}
+int main() {
+    CameraClass c;
+    for (int m : {0, 2, 1, 2}) {
+        for (float v : {1.57079633f, 1.30899694f, .02f, 2.6f, .8f}) {
+            const float fov=m==0 ? static_cast<float>(DEG_TO_RAD(90.0)) : v;
+            c.FrustumValid=true;
+            c.run(m, v);
+            const auto lo=c.ViewPlane.Min, hi=c.ViewPlane.Max;
+            assert(!c.FrustumValid && lo.X==-hi.X && lo.Y==-hi.Y);
+            const float reference=std::tan(fov/2.0f);
+            assert(std::abs(hi.Y-reference*.75f) < 1.e-5f);
+            Matrix4 p;
+            p.Init_Perspective(lo.X*.26f,hi.X*.26f,lo.Y*.26f,hi.Y*.26f,.26f,300.f);
+            const float ratio=960*p.Row[0][0]/(544*p.Row[1][1]);
+            if (std::abs(ratio-1.f)>1.e-5f) {
+                std::fprintf(stderr,"mode %d: projected square is %.6f times as wide as tall\n",m,ratio);
+                return 1;
+            }
+            assert(hi.X>reference && std::abs(c.AspectRatio-960.f/544.f)<1.e-5f);
+        }
+    }
+}
+'''
+        for key, call in zip(("INIT_CALL", "HOST_CALL", "PLAYER_CALL"), setup):
+            fixture = fixture.replace(key, call)
+        with tempfile.TemporaryDirectory(prefix="renegade-combat-camera-") as folder:
+            exe = pathlib.Path(folder) / "camera"
+            subprocess.run(["g++", "-std=c++17", "-O1", "-D__vita__", "-include", "initializer_list",
+                            "-I", str(ROOT / "port/renderer/vita"), "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", str(exe)],
+                           input=fixture, text=True, check=True)
+            run = subprocess.run([str(exe)], text=True, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_original_combat_suspend_before_viewer_initialization(self) -> None:
         source = (ROOT / "staging/commando/combatgmode.cpp").read_text()
         start = source.index("void\tCombatGameModeClass::Suspend(void)")

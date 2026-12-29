@@ -1,0 +1,30 @@
+--- a/combat/ccamera.cpp
++++ b/combat/ccamera.cpp
+@@ -65,0 +66,18 @@
++#if defined(__vita__)
++#include "ww3d_vita_renderer.h"
++#endif
++
++// Combat profiles specify horizontal FOV for the original 4:3 view.
++// Keep its vertical extent and let WW3D build the wider projection,
++// visibility frustum and camera collision box from the same view plane.
++static void Set_Combat_View_Plane(CameraClass &camera, float hfov)
++{
++#if defined(__vita__)
++	const float half_height = static_cast<float>(tan(hfov / 2.0)) * 0.75f;
++	const float half_width = half_height *
++		(static_cast<float>(RenegadeVitaRenderer::DISPLAY_WIDTH) / RenegadeVitaRenderer::DISPLAY_HEIGHT);
++	camera.Set_View_Plane(Vector2(-half_width, -half_height), Vector2(half_width, half_height));
++#else
++	camera.Set_View_Plane(hfov);
++#endif
++}
+@@ -334 +352 @@
+-	Set_View_Plane( DEG_TO_RAD( 90.0 ) );
++	Set_Combat_View_Plane( *this, DEG_TO_RAD( 90.0 ) );
+@@ -638 +656 @@
+-	Set_View_Plane( CurrentProfile->FOV );
++	Set_Combat_View_Plane( *this, CurrentProfile->FOV );
+@@ -849 +867 @@
+-	Set_View_Plane( profile.FOV );	// Apply Zoom
++	Set_Combat_View_Plane( *this, profile.FOV );	// Apply Zoom

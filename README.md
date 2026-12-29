@@ -36,6 +36,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev487 · diagnostic](reports/DEV487_COMBAT_CAMERA.md) | PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. |
 | [Dev486 · diagnostic](reports/DEV486_LEVEL_HELP.md) | The M03 beach on PSTV was clear of M02’s completion message. |
 | [Dev485 · diagnostic](reports/DEV485_MOVIE_PLAYBACK.md) | PSTV finished M02, played the briefing and accepted movement in M03. The test started from a checkpoint. |
 | [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. The public downloads are unchanged. |

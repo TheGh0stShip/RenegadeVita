@@ -12,6 +12,8 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+[Dev487](../reports/DEV487_COMBAT_CAMERA.md) corrects the shape of the 3D view on the 960 × 544 display. PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. The video above shows the earlier dev483 build.
+
 [Dev486](../reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Public downloads are unchanged.
 
 [Dev485](../reports/DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach.

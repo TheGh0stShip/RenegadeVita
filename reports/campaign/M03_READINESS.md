@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev487 · View on the beach
+
+[Dev487](../DEV487_COMBAT_CAMERA.md) · On PSTV, the beach showed more scenery on both sides. M02’s completion text was absent. Movement, EVA, return to the menu and Quit all worked. A separate dev486 reload also verified Quit. The remainder of M03 needs a continuous run.
+
 ## Dev486 · Clearing the HUD between missions
 
 [Dev486](../DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.

@@ -63,6 +63,24 @@
 #include "wwphysids.h"
 #include "buildingaggregate.h"
 #include "persistfactory.h"
+#if defined(__vita__)
+#include "ww3d_vita_renderer.h"
+#endif
+
+// Combat profiles specify horizontal FOV for the original 4:3 view.
+// Keep its vertical extent and let WW3D build the wider projection,
+// visibility frustum and camera collision box from the same view plane.
+static void Set_Combat_View_Plane(CameraClass &camera, float hfov)
+{
+#if defined(__vita__)
+	const float half_height = static_cast<float>(tan(hfov / 2.0)) * 0.75f;
+	const float half_width = half_height *
+		(static_cast<float>(RenegadeVitaRenderer::DISPLAY_WIDTH) / RenegadeVitaRenderer::DISPLAY_HEIGHT);
+	camera.Set_View_Plane(Vector2(-half_width, -half_height), Vector2(half_width, half_height));
+#else
+	camera.Set_View_Plane(hfov);
+#endif
+}
 
 
 #define MIN_FOV				0.02f
@@ -331,7 +349,7 @@ CCameraClass::CCameraClass() :
 	DisableLag( false )
 {
 	Set_Clip_Planes( NearClipPlane, FarClipPlane );
-	Set_View_Plane( DEG_TO_RAD( 90.0 ) );
+	Set_Combat_View_Plane( *this, DEG_TO_RAD( 90.0 ) );
 
 #if !defined(RENEGADE_VITA_PORT) || defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 	SniperListener = new Listener3DClass;
@@ -635,7 +653,7 @@ void	CCameraClass::Use_Host_Model( void )
 	if ( !CinematicSnipingEnabled ) {
 		CurrentProfile->FOV = DEG_TO_RADF( 75.0f );
 	}
-	Set_View_Plane( CurrentProfile->FOV );
+	Set_Combat_View_Plane( *this, CurrentProfile->FOV );
 
 #ifdef ATI_DEMO_HACK
 	static GameObjReference DemoFocusObject;
@@ -846,7 +864,7 @@ void CCameraClass::Update()
 		LastHeading	= Heading;
 	}
 
-	Set_View_Plane( profile.FOV );	// Apply Zoom
+	Set_Combat_View_Plane( *this, profile.FOV );	// Apply Zoom
 
 
 	// Calculate the Camera Transform

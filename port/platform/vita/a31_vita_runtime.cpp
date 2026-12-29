@@ -9430,6 +9430,20 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				if (!mission_progress_recorded ||
 					Mission_Progress_Changed(last_mission_progress, mission_progress)) {
 					Log_Mission_Progress(mission_progress, render_trace, result.frames);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+					if (!mission_progress_recorded ||
+						last_mission_progress.player_control_enabled != mission_progress.player_control_enabled) {
+						CCameraClass *camera = CombatManager::Get_Camera();
+						if (camera != NULL) {
+							Vector2 lo, hi;
+							camera->Get_View_Plane(lo, hi);
+							A30_Vita_Log("A4 combat view: v=1 frame=%u control=%d hosted=%d display=%ux%u aspect=%.6f plane=%.6fx%.6f\n",
+								static_cast<unsigned>(result.frames), mission_progress.player_control_enabled ? 1 : 0,
+								camera->Is_Using_Host_Model() ? 1 : 0, RenegadeVitaRenderer::DISPLAY_WIDTH,
+								RenegadeVitaRenderer::DISPLAY_HEIGHT, camera->Get_Aspect_Ratio(), hi.X - lo.X, hi.Y - lo.Y);
+						}
+					}
+#endif
 					A35_Campaign_Flight_Record_Mission(Make_Flight_Mission_State(
 						mission_progress, render_trace, result.frames,
 						selected_archive, load_source));

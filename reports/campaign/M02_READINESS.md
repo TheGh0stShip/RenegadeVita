@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev487 · View before and after the scientist scene
+
+[Dev487](../DEV487_COMBAT_CAMERA.md) · The same correction was visible indoors and on the roof. One delayed rooftop descent ended in death. The repeat finished with two stars, played the full briefing and reached M03. The lift and front door remain unverified on hardware.
+
 ## Dev486 · Clearing the HUD between missions
 
 [Dev486](../DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.

@@ -4,7 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
-| [Dev486](DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | Repeat on handheld and verify a normal exit on dev486. |
+| [Dev487](DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. | Check handheld framing, close walls, camera motion and visibility at the new edges. |
+| [Dev486](DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | A separate PSTV run verified Quit on dev486. Repeat on handheld. |
 | [Dev485](DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Check the lift route and repeat the transition on handheld. |
 | [Dev484](DEV484_OBJECTIVE_HUD.md) · On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. Four host checkpoint runs continued into M03. | Compare the wall view with retail and check the handheld HUD. |
 | [Dev481](DEV481_CINEMATIC_LOADING.md) · M02 on PSTV resolved 77 of 91 cinematic animation requests. Camera control returned before the rooftop move. | Check the two drops in play on both devices. |

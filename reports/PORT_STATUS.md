@@ -1,8 +1,12 @@
 # Renegade Vita port status
 
+## Combat camera · December 28, 2026
+
+[Dev487](DEV487_COMBAT_CAMERA.md) corrects horizontal stretch in the original combat camera. PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. Check handheld framing, close walls, camera motion and visibility at the new edges.
+
 ## Level changes and HUD text · December 28, 2026
 
-[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Repeat on handheld and verify a normal exit on dev486. Dev478 remains the internal player build.
+[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. A separate [PSTV run](DEV487_COMBAT_CAMERA.md) verified a clean exit from M03 on dev486. Repeat the HUD check on handheld. Dev478 remains the internal player build.
 
 ## Campaign movie playback · December 28, 2026
 

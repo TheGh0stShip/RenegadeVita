@@ -94,6 +94,7 @@ public:
 	int					Get_Parent_Index(int bone_indx)		const;
 
 	void					Base_Update(const Matrix3D & root);
+	void					Update_Bounds_Pose(void);
 
 	void					Anim_Update(		const Matrix3D &		root,
 													HAnimClass *			motion,

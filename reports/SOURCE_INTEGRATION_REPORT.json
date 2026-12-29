@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev506",
+  "milestone": "A3.5-dev507",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 901,
-  "mechanically_patched_upstream_files": 1134,
+  "patch_count": 903,
+  "mechanically_patched_upstream_files": 1138,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1788,6 +1788,7 @@
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission04.cpp",
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission07.cpp",
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-beta-live-escort-status.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
@@ -1822,6 +1823,10 @@
     "patch-target/ww3d2-a63-metalmap-surface.patch/ww3d2/metalmap.cpp",
     "patch-target/ww3d2-a63-texture-readback.patch/ww3d2/texture.cpp",
     "patch-target/ww3d2-beta-emitter-keyframes.patch/ww3d2/part_ldr.cpp",
+    "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/hlod.cpp",
+    "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/htree.cpp",
+    "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/htree.h",
+    "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/pivot.h",
     "patch-target/ww3d2-beta-lod-work.patch/ww3d2/part_buf.cpp",
     "patch-target/ww3d2-beta-lod-work.patch/ww3d2/predlod.cpp",
     "patch-target/ww3d2-beta-transport-hierarchy.patch/ww3d2/hrawanim.cpp",
@@ -1855,6 +1860,7 @@
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/AudibleSound.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwaudio-beta-spatial-restore.patch/wwaudio/WWAudio.h",
+    "patch-target/wwaudio-beta-startup-scope.patch/wwaudio/WWAudio.cpp",
     "patch-target/wwlib-a35-host-enum-load.patch/wwlib/chunkio.h",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.cpp",
     "patch-target/wwlib-a35-host-save-tokens.patch/combat/reflist.h",
@@ -1929,8 +1935,6 @@
     "patch-target/wwphys-a39-wheel-update-region.patch/wwphys/vehiclephys.cpp",
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
-    "patch-target/wwphys-beta-weather-box-sweep.patch/ww3d2/coltest.h",
-    "patch-target/wwphys-beta-weather-box-sweep.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwsaveload-a36-persist-save-status.patch/PersistFactory.h",
     "patch-target/wwsaveload-a47-definitions-by-name.patch/wwsaveload/definitionmgr.cpp",
@@ -10982,13 +10986,15 @@
       ]
     },
     {
-      "path": "port/patches/wwphys-beta-weather-box-sweep.patch",
+      "path": "port/patches/ww3d2-beta-hlod-bounds.patch",
       "stage_directory": "",
-      "sha256": "2b64ea6e163aff13abba5b9aeed29d02da1366dce460e926febf8b686a8eb951",
+      "sha256": "a1fcdf56e59c2e58894f3f1827c56d5b378542c73ffaaa83a50cd86cb3be7ffa",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
-        "ww3d2/coltest.h",
-        "wwphys/physaabtreecull.cpp"
+        "ww3d2/htree.h",
+        "ww3d2/htree.cpp",
+        "ww3d2/hlod.cpp",
+        "ww3d2/pivot.h"
       ]
     },
     {
@@ -10998,6 +11004,24 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-live-escort-status.patch",
+      "stage_directory": "",
+      "sha256": "8b215a7f142dbc414949e67c7c2821be27998a21aab052d874b0e6b8ceee5bb6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwaudio-beta-startup-scope.patch",
+      "stage_directory": "",
+      "sha256": "8114b41a5d0c9469601a7af7081eacb7d14e68daaae51e59aa424a9aca3e3a4f",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwaudio/WWAudio.cpp"
       ]
     }
   ],

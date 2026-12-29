@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## Weather rollback, driver initialization and mission display · December 29, 2026
+
+[█████░] 5/6 dev507 engineering checks complete. [Dev507](DEV507_ENGINE.md) restores the previous weather traversal after the PSTV slowdown. It keeps the mixer waiting through 3D setup, avoids repeated M03 hierarchy work and fixes the M11 escort loss display. The host passed all nine M03–M11 reloads. Native packaging and Vita3K readback passed. This is an internal alpha. Public downloads are unchanged. A matched physical check remains.
+
 ## Audio startup, weather and lighting · December 29, 2026
 
 [██████] 6/6 dev506 engineering checks complete. [Dev506 hardware results](DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS. This internal alpha leaves public downloads unchanged. The first M03 attempt ended under an input guard. Both consoles returned to their original idle state. Ordinary progression, visual fidelity, player audio and endurance remain open.

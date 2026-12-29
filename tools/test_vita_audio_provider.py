@@ -15,6 +15,14 @@ class VitaAudioProviderTest(unittest.TestCase):
     def test_real_output_thread_setup_and_deadlines(self) -> None:
         with tempfile.TemporaryDirectory(prefix="renegade-mixer-start-") as temporary:
             executable = pathlib.Path(temporary) / "mixer-start"
+            staged = (ROOT / "staging/wwaudio/WWAudio.cpp").read_text(encoding="latin-1")
+            start = staged.index("WWAudioClass::Initialize\n(")
+            body = staged[start:staged.index("\n}", start) + 2]
+            current = "void " + body.replace("WWAudioClass::Initialize", "DriverSetup::Initialize", 1)
+            guard = "MMSLockClass driver_setup;"
+            self.assertEqual(current.count(guard), 1)
+            previous = current.replace(guard, "").replace("DriverSetup::Initialize", "DriverSetup::Previous", 1)
+            (executable.parent / "driver_setup.inc").write_text(current + "\n" + previous + "\n")
             command = [
                 "g++", "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror",
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
@@ -23,6 +31,7 @@ class VitaAudioProviderTest(unittest.TestCase):
                 f"-I{ROOT / 'port/audio/miles'}",
                 f"-I{ROOT / 'port/audio/vita'}",
                 f"-I{ROOT / 'port/compatibility/include'}",
+                f"-I{ROOT / 'staging'}", f"-I{temporary}",
                 str(ROOT / "tools/vita_audio_startup_test.cpp"),
                 str(ROOT / "port/audio/vita/renegade_wave_decoder.cpp"),
                 "-o", str(executable),

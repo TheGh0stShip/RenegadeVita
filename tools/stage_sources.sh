@@ -3191,17 +3191,31 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/ww3d2/part_buf.cpp" | cut -d' ' -f1)" = "8801479df0d598a6d99194c4c655162f7bd69ba8235be88b1f783377a9578cae"
 test "$(sha256sum "$rv_stage/ww3d2/predlod.cpp" | cut -d' ' -f1)" = "30b023926b4117a178b6a18ad6ea46433f2c94d515f7f7e5be8ee74c1b789a3a"
 
-test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = "90a80a340b856b7014ba489fe66586b0db2c84fb109fdffaef1df10a32a9a106"
-test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "e0bc2737d5d3bbeb6dcf62e3749bba66c0eba9c8bb5f8eda01373fb577b9b2d9"
+test "$(sha256sum "$rv_stage/ww3d2/htree.h" | cut -d' ' -f1)" = "d4fdc6cc8797b8557f21fb64c9496b1f91706d5c1db29d5f2f3bf79392dce7cb"
+test "$(sha256sum "$rv_stage/ww3d2/htree.cpp" | cut -d' ' -f1)" = "0f8e2178aa9a9ac527b8c1cbae16679bc25b2c9703aeb131b429ec8b2d43292d"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "09b08cc5d21e0a07697ff8fdc5603ef66e1cd5c49a8c9a61374f74b3bf720879"
+test "$(sha256sum "$rv_stage/ww3d2/pivot.h" | cut -d' ' -f1)" = "b31b0eff197490a0296b5ae86813317e0f120673801390c4225a4b66b7d6be61"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-beta-weather-box-sweep.patch"
-test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = "3a1b140ae24d8d34245ef9fa348628fcea12a5f5e61d317b57aee8233482f58c"
-test "$(sha256sum "$rv_stage/wwphys/physaabtreecull.cpp" | cut -d' ' -f1)" = "3907ecd5f526b7558e1a2f65d4de6f6d61c7a14fab4cfac3dbb57f5fc78f6427"
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-hlod-bounds.patch"
+test "$(sha256sum "$rv_stage/ww3d2/htree.h" | cut -d' ' -f1)" = "cdbc528830bc06f2c4fd0c729b4cbad6e7e75f865d8e3988bdec1efae4672b53"
+test "$(sha256sum "$rv_stage/ww3d2/htree.cpp" | cut -d' ' -f1)" = "1b5df88f2d20ce00dbda0bf3c84e73ef7a73f3d441db611582adb30e5c4c800f"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "96eec5119a8f4c1a5961006e4e20bfb0b2d4171be38abc4866202b7c3139a37e"
+test "$(sha256sum "$rv_stage/ww3d2/pivot.h" | cut -d' ' -f1)" = "ab5ee6ff38b1e6e322d2e4c6ac4facf8e24867a9876c83e3f62afd3864e9b34b"
 
 test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "78717ddec4f07fdeae06591bc69ae5612c5361720e8473023ad90af8ab71752e"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-sydney-warnings.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "eb297ce7c5866d42bf10fc31cb1fbedab0cd34e4ca26f03623724c6ad2221b97"
+
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "eb297ce7c5866d42bf10fc31cb1fbedab0cd34e4ca26f03623724c6ad2221b97"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-live-escort-status.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "131a36ddfa71bbd37601a5e7e53cb5c2fb5f5f8bb196c0b0a8936e2b2ffcad83"
+
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "c7c61941124d395d296453ff1c2b628d21c4cda4d1e1db47fe76b76efea5b2b4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwaudio-beta-startup-scope.patch"
+test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "1b9dad6bb7c2743c779aecb37114f553d81bcd43510e51dc68d903e25dd68c39"
 
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a

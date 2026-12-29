@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "cc052c56420bbf2bdc90b41b9a88618d14b742f737aeec85a13df24aa942b875",
-  "patch_count": 901,
+  "stage_script_sha256": "1364d28a0f73a47641bd7d2f43485d198c4e74966d283d436e59cfc9d099479e",
+  "patch_count": 903,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4500,15 +4500,25 @@
       "sha256": "4e2617d59b2baf1c07445575c5080bb9ec21e628e60a69583d8e7ec6615750d6"
     },
     {
-      "path": "port/patches/wwphys-beta-weather-box-sweep.patch",
+      "path": "port/patches/ww3d2-beta-hlod-bounds.patch",
       "stage_directory": "",
-      "sha256": "2b64ea6e163aff13abba5b9aeed29d02da1366dce460e926febf8b686a8eb951"
+      "sha256": "a1fcdf56e59c2e58894f3f1827c56d5b378542c73ffaaa83a50cd86cb3be7ffa"
     },
     {
       "path": "port/patches/scripts-beta-sydney-warnings.patch",
       "stage_directory": "",
       "sha256": "becf4a23a1e112b2cc3e629a6160382ee8e3ef4f1a8fb740f3cad8aaa8d9a38c"
+    },
+    {
+      "path": "port/patches/scripts-beta-live-escort-status.patch",
+      "stage_directory": "",
+      "sha256": "8b215a7f142dbc414949e67c7c2821be27998a21aab052d874b0e6b8ceee5bb6"
+    },
+    {
+      "path": "port/patches/wwaudio-beta-startup-scope.patch",
+      "stage_directory": "",
+      "sha256": "8114b41a5d0c9469601a7af7081eacb7d14e68daaae51e59aa424a9aca3e3a4f"
     }
   ],
-  "registry_sha256": "8440d953bdcfc7d5780717026ec7225c6c99cef61c708ad6e7e5a162fb09f656"
+  "registry_sha256": "348782d5092d71d2a5ce7b9b6de8e0649e58c7830845d5897178c7e7fede7cca"
 }

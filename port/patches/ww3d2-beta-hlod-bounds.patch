@@ -1,0 +1,185 @@
+--- a/ww3d2/htree.h
++++ b/ww3d2/htree.h
+@@ -94,6 +94,7 @@
+ 	int					Get_Parent_Index(int bone_indx)		const;
+ 
+ 	void					Base_Update(const Matrix3D & root);
++	void					Update_Bounds_Pose(void);
+ 
+ 	void					Anim_Update(		const Matrix3D &		root,
+ 													HAnimClass *			motion,
+--- a/ww3d2/htree.cpp
++++ b/ww3d2/htree.cpp
+@@ -61,6 +61,21 @@
+ #include "w3d_file.h"
+ #include "wwmemlog.h"
+ 
++namespace {
++// A virtual motion callback can evaluate the base pose while the rest of
++// the animated pose is still being written. Never publish such a hit.
++struct AnimationPoseScope {
++	PivotClass &Root;
++	bool Previous;
++	explicit AnimationPoseScope(PivotClass &root) : Root(root), Previous(root.UpdatingAnimation)
++	{
++		Root.BoundsPoseValid = false;
++		Root.UpdatingAnimation = true;
++	}
++	~AnimationPoseScope() { Root.UpdatingAnimation = Previous; }
++};
++}
++
+ 
+ /*********************************************************************************************** 
+  * HTreeClass::HTreeClass -- constructor                                                       * 
+@@ -151,6 +166,11 @@
+ 		}
+ 	}
+ 
++	// Morphing and interpolation both modify the copied base transforms.
++	if (NumPivots > 0) {
++		Pivot[0].BoundsPoseValid = false;
++		Pivot[0].UpdatingAnimation = false;
++	}
+ 	ScaleFactor = src.ScaleFactor;
+ }
+ 
+@@ -497,10 +517,12 @@
+  * HISTORY:                                                                                    * 
+  *   08/11/1997 GH  : Created.                                                                 * 
+  *=============================================================================================*/
+-void HTreeClass::Base_Update(const Matrix3D & root)
++template<bool ForBounds>
++static void Update_Base_Pivots(PivotClass *Pivot, int NumPivots, const Matrix3D &root)
+ {
+ 	PivotClass *pivot;
+-
++	bool ordered = false;
++	if constexpr (ForBounds) ordered = !Pivot[0].UpdatingAnimation;
+ 	Pivot[0].Transform = root;
+ 	Pivot[0].IsVisible = true;
+ 
+@@ -509,11 +531,29 @@
+ 		pivot = &Pivot[piv_idx];
+ 		
+ 		assert(pivot->Parent != NULL);
++		// A forward parent can change the result of a second identical update.
++		if constexpr (ForBounds) ordered &= pivot->Parent < pivot;
+ 		Matrix3D::Multiply(pivot->Parent->Transform,pivot->BaseTransform,&(pivot->Transform));
+ 		pivot->IsVisible = 1;
+ 
+ 		if (pivot->IsCaptured) pivot->Capture_Update();
+ 	}
++	if constexpr (ForBounds) Pivot[0].BoundsPoseValid = ordered;
++}
++
++void HTreeClass::Base_Update(const Matrix3D & root)
++{
++	// Ordinary transforms must always be applied, even for an identity root.
++	Pivot[0].BoundsPoseValid = false;
++	Update_Base_Pivots<false>(Pivot, NumPivots, root);
++}
++
++void HTreeClass::Update_Bounds_Pose(void)
++{
++	// Reuse only the identity-root pose published by this bounds pass.
++	// The caller still recomputes every attached object's bounds.
++	if (Pivot[0].BoundsPoseValid) return;
++	Update_Base_Pivots<true>(Pivot, NumPivots, Matrix3D(1));
+ }
+ 
+ 
+@@ -533,6 +573,7 @@
+ {
+ 	PivotClass *pivot;
+ 
++	AnimationPoseScope scope(Pivot[0]);
+ 	Pivot[0].Transform = root;
+ 	Pivot[0].IsVisible = true;
+ 
+@@ -595,6 +636,7 @@
+ {
+ 	PivotClass *pivot;
+ 
++	AnimationPoseScope scope(Pivot[0]);
+ 	Pivot[0].Transform = root;
+ 	Pivot[0].IsVisible = true;
+ 
+@@ -662,6 +704,7 @@
+ 
+ 	PivotClass *pivot;
+ 
++	AnimationPoseScope scope(Pivot[0]);
+ 	Pivot[0].Transform = root;
+ 	Pivot[0].IsVisible = true;
+ 	
+@@ -864,6 +907,7 @@
+ void HTreeClass::Scale(float factor)
+ {
+ 	if (factor == 1.0f) return;
++	if (NumPivots > 0) Pivot[0].BoundsPoseValid = false;
+ 
+ 	// Scale pivot translations
+ 	for (int i = 0; i < NumPivots; i++) {
+@@ -882,6 +926,7 @@
+ {
+ 	assert(boneindex >= 0);
+ 	assert(boneindex < NumPivots);
++	Pivot[0].BoundsPoseValid = false;
+ 	Pivot[boneindex].IsCaptured = true;
+ }
+ 
+@@ -889,6 +934,7 @@
+ {
+ 	assert(boneindex >= 0);
+ 	assert(boneindex < NumPivots);
++	Pivot[0].BoundsPoseValid = false;
+ 	Pivot[boneindex].IsCaptured = false;
+ }
+ 
+@@ -905,6 +951,7 @@
+ 	assert(boneindex < NumPivots);
+ 	assert(Pivot[boneindex].IsCaptured);
+ 
++	Pivot[0].BoundsPoseValid = false;
+ 	Pivot[boneindex].WorldSpaceTranslation = world_space_translation;
+ 	Pivot[boneindex].CapTransform = relative_tm;
+ }
+--- a/ww3d2/hlod.cpp
++++ b/ww3d2/hlod.cpp
+@@ -3725,7 +3725,7 @@
+ 	AABoxClass obj_aabox;
+ 	MinMaxAABoxClass box;
+ 
+-	HTree->Base_Update(Matrix3D(1));
++	HTree->Update_Bounds_Pose();
+ 	
+ 	robj = Get_Sub_Object(0);
+ 	WWASSERT(robj);
+--- a/ww3d2/pivot.h
++++ b/ww3d2/pivot.h
+@@ -81,6 +81,9 @@
+ 	// User control.  When a pivot is 'captured' animation data is ignored and the
+ 	// user data is used to control the pivot.
+ 	bool					IsCaptured;
++	// Root only. These flags occupy existing padding before CapTransform.
++	bool                BoundsPoseValid = false;
++	bool                UpdatingAnimation = false;
+ 	Matrix3D				CapTransform;
+ 	bool					WorldSpaceTranslation;
+ 
+@@ -88,6 +91,13 @@
+ 
+ };
+ 
++// Keep the original ILP32 and LP64 layouts, including all fields after the flag.
++static_assert(sizeof(Matrix3D) == 48 && sizeof(bool) == 1, "HTree matrix or flag layout changed");
++static_assert(__builtin_offsetof(PivotClass,BoundsPoseValid) == (sizeof(void*) == 4 ? 122 : 130) &&
++              __builtin_offsetof(PivotClass,CapTransform) == (sizeof(void*) == 4 ? 124 : 132) &&
++              __builtin_offsetof(PivotClass,WorldSpaceTranslation) == (sizeof(void*) == 4 ? 172 : 180) &&
++              sizeof(PivotClass) == (sizeof(void*) == 4 ? 176 : 184), "PivotClass ABI changed");
++
+ 
+ 
+ #endif
+\ No newline at end of file

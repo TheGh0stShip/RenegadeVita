@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev507](DEV507_ENGINE.md) restores the previous weather traversal after the PSTV slowdown. It keeps the mixer waiting through 3D setup, avoids repeated M03 hierarchy work and fixes the M11 escort loss display. The host passed all nine M03–M11 reloads. Native packaging and Vita3K readback passed. This is an internal alpha. Public downloads are unchanged.
+
 [Dev506 hardware results](DEV506_HARDWARE.md) cover 2,082 complete gameplay frames across six missions on Vita and PSTV. PSTV verified the M11 score, rank 4, finale unlock and return to the main menu from a late checkpoint. Repeated M04 checks show a slower first frame. The M11 opening averaged 28.98 FPS. This internal alpha leaves public downloads unchanged.
 
 [Dev505 hardware results](DEV505_HARDWARE.md) cover 3,914 complete frames across M03–M11 on Vita and PSTV. Separate PSTV captures confirmed the M04, M07 and M11 markers. Eight timing sessions exited normally. M07 stopped under a foreground guard. M04 still hit 86.88 ms on its first frame and M11 averaged 28.19 FPS. This is an internal alpha. Public downloads are unchanged.

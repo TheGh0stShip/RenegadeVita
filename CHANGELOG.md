@@ -4,6 +4,7 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 29, 2026
 
+- [Dev507](reports/DEV507_ENGINE.md) restores the previous weather traversal, keeps the mixer waiting until WWAudio setup finishes and fixes two cases where Protect could appear during M11 defeat. Repeated hierarchy bounds checks can reuse an unchanged pose.
 - [Dev506 hardware results](reports/DEV506_HARDWARE.md) cover six missions, the M11 ending and menu return, and a confirmed M04 weather slowdown.
 - [Dev506](reports/DEV506_ENGINE.md) fixes audio startup contention, reuses weather bounds, skips redundant normal scaling work and guards Sydney’s warnings and the first mission result.
 - [Dev505 hardware checks](reports/DEV505_HARDWARE.md) covered M03 through M11 and confirmed three radar destinations on PSTV. The M09 storage stall stayed absent. M04 weather and M11 rendering still need work.

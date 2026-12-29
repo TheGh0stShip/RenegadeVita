@@ -81,12 +81,22 @@ public:
 	// User control.  When a pivot is 'captured' animation data is ignored and the
 	// user data is used to control the pivot.
 	bool					IsCaptured;
+	// Root only. These flags occupy existing padding before CapTransform.
+	bool                BoundsPoseValid = false;
+	bool                UpdatingAnimation = false;
 	Matrix3D				CapTransform;
 	bool					WorldSpaceTranslation;
 
 	void Capture_Update(void);
 
 };
+
+// Keep the original ILP32 and LP64 layouts, including all fields after the flag.
+static_assert(sizeof(Matrix3D) == 48 && sizeof(bool) == 1, "HTree matrix or flag layout changed");
+static_assert(__builtin_offsetof(PivotClass,BoundsPoseValid) == (sizeof(void*) == 4 ? 122 : 130) &&
+              __builtin_offsetof(PivotClass,CapTransform) == (sizeof(void*) == 4 ? 124 : 132) &&
+              __builtin_offsetof(PivotClass,WorldSpaceTranslation) == (sizeof(void*) == 4 ? 172 : 180) &&
+              sizeof(PivotClass) == (sizeof(void*) == 4 ? 176 : 184), "PivotClass ABI changed");
 
 
 

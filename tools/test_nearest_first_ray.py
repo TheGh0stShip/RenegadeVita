@@ -81,25 +81,25 @@ class NearestFirstRayTests(unittest.TestCase):
                 ("node = back ? back : front;", "node = front;"),
                 ("node = back ? back : front;", "node = back;"),
                 ("if (!node) return res;", "if (!node) return false;"),
-                ("sweep.Cull(front->Box)",
+                ("raytest.Cull_Box(front->Box)",
                  "raytest.Cull_Geometry(front->Box.Center - front->Box.Extent,"
                  "front->Box.Center + front->Box.Extent)")):
             with self.subTest(new=new), tempfile.TemporaryDirectory(prefix="renegade-nearest-first-") as directory:
                 self.assertEqual(source.count(old), 1)
                 self.assertNotEqual(self.build_and_run(directory, source.replace(old, new)).returncode, 0)
 
-    def test_prepared_box_faults_are_detected(self):
+    def test_box_separation_faults_are_detected(self):
         header = read("ww3d2/coltest.h")
         for old, new in (
-                ("if (extent.X < 0 || extent.Y < 0 || extent.Z < 0) return Test.Cull_Box(box);", ""),
-                ("offset.X > extent.X - Low.X", "offset.X >= extent.X - Low.X"),
-                ("extent.Y + High.Y", "extent.Y + High.X")):
+                ("offset > extent - WWMath::Min", "offset >= extent - WWMath::Min"),
+                ("-offset > extent + WWMath::Max", "-offset >= extent + WWMath::Max"),
+                ("Separated(offset.Y,extent.Y,move.Y)", "Separated(offset.Y,extent.Y,move.X)")):
             with self.subTest(old=old), tempfile.TemporaryDirectory(prefix="renegade-ray-box-") as directory:
                 self.assertEqual(header.count(old), 1)
                 (Path(directory) / "coltest.h").write_text(header.replace(old, new), encoding="latin-1")
                 result = self.build_and_run(directory, search())
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("sweep.Cull(box) == ray.Cull_Box(box)", result.stderr)
+                self.assertIn("ray.Cull_Box(box) == ray.Cull(box)", result.stderr)
 
     def test_only_the_weather_asks_for_it(self):
         users = {path.relative_to(STAGE).as_posix(): path.read_text(encoding="latin-1").count("NearestFirst = true;")

@@ -1,0 +1,11 @@
+--- a/wwaudio/WWAudio.cpp
++++ b/wwaudio/WWAudio.cpp
+@@ -2595,4 +2595,8 @@
+ )
+ {
++	// The Vita output thread starts at the outermost Miles unlock. Keep
++	// both drivers and the file callbacks together through initialization.
++	MMSLockClass driver_setup;
++
+ 	// Open the default 2D device, then build a list of 3D
+ 	// devices and open the default.

@@ -2594,6 +2594,10 @@ WWAudioClass::Initialize
 	int hertz
 )
 {
+	// The Vita output thread starts at the outermost Miles unlock. Keep
+	// both drivers and the file callbacks together through initialization.
+	MMSLockClass driver_setup;
+
 	// Open the default 2D device, then build a list of 3D
 	// devices and open the default.
 	if (Is_Disabled () == false) {

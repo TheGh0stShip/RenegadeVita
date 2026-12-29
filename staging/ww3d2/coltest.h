@@ -169,38 +169,6 @@ public:
 	*/
 	bool Cull_Box(const AABoxClass & box) const	{ return Cull_Whole_Ray(box.Center,box.Extent); }
 
-	// For repeated tests of fixed boxes against one unchanged segment.
-	// Keep the cache on the caller's stack, outside every collision object.
-	class BoxSweep
-	{
-	public:
-		explicit BoxSweep(const RayCollisionTestClass &test) : Test(test)
-		{
-			const Vector3 &move = Test.Ray.Get_DP();
-			for (int i = 0; i < 3; ++i) {
-				Low[i] = WWMath::Min(move[i],0.0f);
-				High[i] = WWMath::Max(move[i],0.0f);
-			}
-		}
-		bool Cull(const AABoxClass &box) const
-		{
-			const Vector3 &extent = box.Extent;
-			if (extent.X < 0 || extent.Y < 0 || extent.Z < 0) return Test.Cull_Box(box);
-			const Vector3 offset = Test.Ray.Get_P0() - box.Center;
-			// Both bounds are nonnegative. The extra comparison, on the
-			// opposite side from offset, cannot separate the segment.
-			const bool separated =
-				offset.X > extent.X - Low.X || -offset.X > extent.X + High.X ||
-				offset.Y > extent.Y - Low.Y || -offset.Y > extent.Y + High.Y ||
-				offset.Z > extent.Z - Low.Z || -offset.Z > extent.Z + High.Z;
-			return Test.Cull_After_Axes(box.Center,extent,offset,separated);
-		}
-
-	private:
-		const RayCollisionTestClass &Test;
-		Vector3 Low, High;
-	};
-
 public:
 
 	LineSegClass 		Ray;
@@ -211,7 +179,6 @@ private:
 
 	float Useful_Fraction(void) const;
 	bool Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const;
-	bool Cull_After_Axes(const Vector3 &center,const Vector3 &extent,Vector3 offset,bool separated) const;
 	static bool Separated(float offset,float extent,float move);
 
 	float					UsefulFor;			// the Result->Fraction that UsefulMove was made for
@@ -278,17 +245,12 @@ inline bool RayCollisionTestClass::Separated(float offset,float extent,float mov
 inline bool RayCollisionTestClass::Cull_Whole_Ray(const Vector3 & center,const Vector3 & extent) const
 {
 	const Vector3 & move = Ray.Get_DP();
-	const Vector3 offset = Ray.Get_P0() - center;
-	const bool separated = Separated(offset.X,extent.X,move.X) ||
-		Separated(offset.Y,extent.Y,move.Y) || Separated(offset.Z,extent.Z,move.Z);
-	return Cull_After_Axes(center,extent,offset,separated);
-}
+	const Vector3 & dir = Ray.Get_Dir();
+	Vector3 offset = Ray.Get_P0() - center;
 
-inline bool RayCollisionTestClass::Cull_After_Axes(const Vector3 &center,const Vector3 &extent,
-	Vector3 offset,bool separated) const
-{
-	const Vector3 &dir = Ray.Get_Dir();
-	if (	!separated &&
+	if (	!Separated(offset.X,extent.X,move.X) &&
+			!Separated(offset.Y,extent.Y,move.Y) &&
+			!Separated(offset.Z,extent.Z,move.Z) &&
 			!(WWMath::Fabs(dir.Y*offset.Z - dir.Z*offset.Y) > WWMath::Fabs(dir.Z*extent.Y) + WWMath::Fabs(dir.Y*extent.Z)) &&
 			!(WWMath::Fabs(dir.Z*offset.X - dir.X*offset.Z) > WWMath::Fabs(dir.Z*extent.X) + WWMath::Fabs(dir.X*extent.Z)) &&
 			!(WWMath::Fabs(dir.X*offset.Y - dir.Y*offset.X) > WWMath::Fabs(dir.Y*extent.X) + WWMath::Fabs(dir.X*extent.Y))	)

@@ -41,6 +41,20 @@ HARNESS = r"""
 #include <functional>
 #include <string>
 #include <cstdio>
+#include "a31_mission_completion_latch.h"
+
+struct Objective { int ID, Type, Status; };
+struct ObjectiveManager {
+    enum { TYPE_PRIMARY=1, STATUS_IS_PENDING=0 };
+    static Objective *list[3];
+    static int Get_Objective_Count() { return 3; }
+    static const Objective *Get_Objective(int i) { return list[i]; }
+};
+Objective *ObjectiveManager::list[3]={};
+A31MissionCompletionLatch g_mission_completion_latch;
+bool g_mission_completion_observation_active=true;
+enum { M11_FORTH_OBJECTIVE_JDG=14, OBJECTIVE_STATUS_FAILED=2 };
+// LIVE_QUERY
 
 struct GameObject {} escort, controller;
 enum ActionCompleteReason {
@@ -66,7 +80,14 @@ struct Sink {
     int id=1000, monitor=0, joined=0, expected=1, create_failure=1;
     ActionCompleteReason immediate=NONE;
     std::function<void(int,ActionCompleteReason)> callback;
-    int help=0;
+    int help=0, status_changes=0;
+    void Set_Objective_Status(int n, int status) {
+        assert(n==M11_FORTH_OBJECTIVE_JDG && status==OBJECTIVE_STATUS_FAILED);
+        auto *goal=ObjectiveManager::list[2];
+        assert(goal && goal->ID==n && goal->Status==0 && goal->Type==1);
+        goal->Status=status;
+        ++status_changes;
+    }
     float health=50.f;
     float Get_Health(GameObject *who) { assert(who==&escort); return health; }
     void Set_HUD_Help_Text(int, int) { ++help; }
@@ -114,6 +135,55 @@ struct Sink {
         ++animations;
     }
 };
+enum { M11_ADD_FORTH_OBJECTIVE_JDG=100, M11_REAL_SYDNEY_MOBIUS_JDG=100644,
+       OBJECTIVE_TYPE_PRIMARY=1, OBJECTIVE_STATUS_PENDING=0,
+       IDS_Enc_ObjTitle_Primary_M11_04=300, IDS_Enc_Obj_Primary_M11_04, IDS_POG_PROTECT };
+struct ObjectiveSink : Sink {
+    int additions=0, blips=0, displays=0;
+    bool present=true;
+    GameObject *Find_Object(int n) {
+        assert(n==M11_REAL_SYDNEY_MOBIUS_JDG);
+        return present ? &escort : nullptr;
+    }
+    void Add_Objective(int id, int type, int status, int title, const char *sound, int text) {
+        assert(id==14 && type==1 && status==0 && title==IDS_Enc_ObjTitle_Primary_M11_04);
+        assert(!sound && text==IDS_Enc_Obj_Primary_M11_04);
+        ++additions;
+    }
+    void Set_Objective_Radar_Blip_Object(int n, GameObject *who) {
+        assert(n==14 && who==&escort && additions==1);
+        ++blips;
+    }
+    void Set_Objective_HUD_Info(int n, int priority, const char *texture, int label) {
+        assert(n==14 && priority==93 && texture && label==IDS_POG_PROTECT && additions==1);
+        ++displays;
+    }
+    void Debug_Message(const char*) {}
+};
+
+void delayed_protect() {
+    // The controller queued the event five seconds earlier, before death.
+    for (bool present : {false,true}) {
+        for (float health : {-1.f,0.f,1.f,100.f}) {
+            ObjectiveSink previous, current;
+            previous.health=current.health=health;
+            previous.present=current.present=present;
+            auto *Commands=&previous;
+            switch (M11_ADD_FORTH_OBJECTIVE_JDG) {
+                // PREVIOUS_ADD
+            }
+            assert(previous.additions==1);
+            Commands=&current;
+            switch (M11_ADD_FORTH_OBJECTIVE_JDG) {
+                // DELAYED_ADD
+            }
+            const int live=present && health>0.f;
+            assert(current.additions==live && current.blips==live && current.displays==live);
+            assert(!current.failed && !current.status_changes);
+        }
+    }
+}
+
 struct Sydney {
     Sink *Commands;
     // CALLBACKS
@@ -149,7 +219,39 @@ struct Trial {
     }
 };
 
+void escort_loss() {
+    for (int mode=0; mode<9; ++mode) {
+        Objective other{17,1,0}, protect{14,1,0};
+        auto &list=ObjectiveManager::list;
+        list[0]=&other;
+        list[1]=nullptr;
+        list[2]=mode==1 ? nullptr : &protect;
+        if (mode==2) protect.Type=2;
+        if (mode==3) protect.Status=1;
+        if (mode==4) protect.Status=OBJECTIVE_STATUS_FAILED;
+        g_mission_completion_latch.Reset();
+        if (mode==5 || mode==6) g_mission_completion_latch.Mission_Complete(mode==5);
+        if (mode==7) g_mission_completion_latch.Star_Killed();
+        g_mission_completion_observation_active=mode!=8;
+        const int before=protect.Status;
+        Trial t(1);
+        t.s.Killed(&escort,nullptr);
+        assert(t.sink.failed==1 && t.sink.status_changes==(mode==0));
+        assert(protect.Status==(mode==0 ? OBJECTIVE_STATUS_FAILED : before));
+        assert(other.Status==0 && t.s.killedYet);
+        // Reissue the same ID before a duplicate death callback.
+        protect.Status=0;
+        t.s.Killed(&escort,nullptr);
+        assert(t.sink.status_changes==(mode==0) && protect.Status==0 && other.Status==0);
+        list[0]=list[2]=nullptr;
+    }
+    g_mission_completion_latch.Reset();
+    g_mission_completion_observation_active=true;
+}
+
 int main() {
+    escort_loss();
+    delayed_protect();
     for (int stage : {1,2,3}) {
         // Damaged runs even for healing, blocked hits and lethal damage.
         // None may spend a warning or replace the authored death notice.
@@ -250,10 +352,19 @@ int main() {
 
 class EscortWarnings(unittest.TestCase):
     def test_staged_sydney_callbacks(self):
-        source = HARNESS.replace("// CALLBACKS", callbacks())
+        boundary = (ROOT / "port/platform/a31_gameplay_boundary.cpp").read_text()
+        start = boundary.index("bool A31_Interactive_Has_Live_Primary_Objective(")
+        query = boundary[start:boundary.index("\n}", start) + 2]
+        source = HARNESS.replace("// CALLBACKS", callbacks()).replace("// LIVE_QUERY", query)
+        for token, folder in (("// PREVIOUS_ADD", "upstream/CnC_Renegade/Code/Scripts"),
+                              ("// DELAYED_ADD", "staging/scripts")):
+            script = (ROOT / folder / "Mission11.cpp").read_text(encoding="latin-1")
+            add = between(script, "case M11_ADD_FORTH_OBJECTIVE_JDG:", "case M11_END_FORTH_OBJECTIVE_JDG:")
+            source = source.replace(token, add)
         with tempfile.TemporaryDirectory(prefix="m11-escort-") as work:
             exe = Path(work) / "warnings"
-            subprocess.run(["c++", "-std=c++17", "-O1", "-g", "-fsanitize=address,undefined",
+            subprocess.run(["c++", "-std=c++17", "-I", ROOT / "port/platform",
+                            "-O1", "-g", "-fsanitize=address,undefined",
                             "-fno-sanitize-recover=all", "-no-pie", "-x", "c++", "-", "-o", exe],
                            check=True, text=True, input=source)
             run = subprocess.run([exe], capture_output=True, text=True, timeout=15)

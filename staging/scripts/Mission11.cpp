@@ -42,6 +42,7 @@
 #include "mission11.h"
 
 extern int A30_Vita_Log(const char *format, ...);
+extern bool A31_Interactive_Has_Live_Primary_Objective(int id);
 
 
 /***********************************************************************************************************************
@@ -552,11 +553,12 @@ DECLARE_SCRIPT(M11_Mission_Controller_JDG, "")
 
 				case M11_ADD_FORTH_OBJECTIVE_JDG: //player's forth objective is to PROTECT SYDNEY  
 					{
-						Commands->Add_Objective( M11_FORTH_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M11_04, NULL, IDS_Enc_Obj_Primary_M11_04 );
-						
 						GameObject * sydney = Commands->Find_Object ( M11_REAL_SYDNEY_MOBIUS_JDG );
 						if (sydney != NULL)
 						{
+							// This delayed event can arrive after the escort has died.
+							if (Commands->Get_Health(sydney) <= 0.0f) break;
+							Commands->Add_Objective( M11_FORTH_OBJECTIVE_JDG, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M11_04, NULL, IDS_Enc_Obj_Primary_M11_04 );
 							Commands->Set_Objective_Radar_Blip_Object( M11_FORTH_OBJECTIVE_JDG, sydney );
 							Commands->Set_Objective_HUD_Info( M11_FORTH_OBJECTIVE_JDG, 93, "POG_M07_1_04.tga", IDS_POG_PROTECT );
 						}
@@ -9972,6 +9974,11 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 
 	void Killed( GameObject * obj, GameObject * killer ) //M11_Sydney_Dead_Conversation_01 and/or M11_Sydney_Dead_Conversation_02
 	{
+		// The controller waits five seconds before ending the mission.
+		// Stop showing Protect during that interval, only if issued.
+		if (!killedYet && A31_Interactive_Has_Live_Primary_Objective(M11_FORTH_OBJECTIVE_JDG)) {
+			Commands->Set_Objective_Status(M11_FORTH_OBJECTIVE_JDG, OBJECTIVE_STATUS_FAILED);
+		}
 		Commands->Set_HUD_Help_Text ( IDS_M11DSGN_DSGN1008I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY );
 		killedYet = true;
 

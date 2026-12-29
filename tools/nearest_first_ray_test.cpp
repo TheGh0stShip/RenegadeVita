@@ -216,7 +216,7 @@ static void Check_Settled_Poses(bool nearest_first, bool settled)
 	CHECK(ignored.visits == 0);
 }
 
-// Compare the prepared sweep to the original whole-segment test before
+// Compare the node culler directly against CollisionMath before
 // any hit is allowed to mask a wrong node decision. Use a local generator
 // so the original traversal corpus and tie cases remain identical.
 static void Check_Box_Sweeps()
@@ -232,7 +232,6 @@ static void Check_Box_Sweeps()
 		LineSegClass line(p0, p1);
 		CastResultStruct result;
 		RayCollisionTestClass ray(line, &result);
-		const RayCollisionTestClass::BoxSweep sweep(ray);
 		for (int k = 0; k < 32; ++k) {
 			AABoxClass box;
 			for (int j = 0; j < 3; ++j) {
@@ -249,7 +248,7 @@ static void Check_Box_Sweeps()
 				case 5: box.Center[axis] = nextafterf(p1[axis] - box.Extent[axis], -INFINITY); break;
 			}
 			result.Fraction = k % 2 ? 1.0f : 0.25f;
-			CHECK(sweep.Cull(box) == ray.Cull_Box(box));
+			CHECK(ray.Cull_Box(box) == ray.Cull(box));
 		}
 	}
 }

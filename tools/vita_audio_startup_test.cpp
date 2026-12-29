@@ -67,12 +67,81 @@ extern "C" int __wrap_nanosleep(const timespec *duration, timespec *)
 	return 0;
 }
 
+// The source generator in test_vita_audio_provider.py supplies both WWAudio
+// initialization bodies. Let the real output thread start as the driver list
+// is being enumerated. Force the old interleaving without timing sleeps.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#include "wwaudio/utils.h"
+#pragma GCC diagnostic pop
+
+struct DriverSetup {
+	bool Is_Disabled() const { return false; }
+	static constexpr HPROVIDER INVALID_MILES_HANDLE = 0;
+	HPROVIDER m_ReverbFilter = 1;
+	HDIGDRIVER driver = nullptr;
+	static constexpr auto File_Open_Callback = nullptr;
+	static constexpr auto File_Close_Callback = nullptr;
+	static constexpr auto File_Seek_Callback = nullptr;
+	static constexpr auto File_Read_Callback = nullptr;
+	static constexpr auto File_Place_Callback = nullptr;
+	bool guarded = false;
+	void Open_2D_Device(bool stereo, int bits, int rate)
+	{
+		assert(stereo && bits == 16 && rate == 44100);
+		MMSLockClass lock;
+		WAVEFORMAT format = { WAVE_FORMAT_PCM, 2, 44100, 176400, 4 };
+		assert(AIL_waveOutOpen(&driver, nullptr, 0, &format) == AIL_NO_ERROR);
+	}
+	void Build_3D_Driver_List()
+	{
+		MMSLockClass lock;
+		guarded = g_output_opening;
+		start_late = true;
+		if (guarded) {
+			Await([] { return waiting.load(); });
+			assert(!deadlines);
+		} else {
+			Await([] { return deadlines.load() == 1; });
+		}
+		HPROENUM next = HPROENUM_FIRST;
+		HPROVIDER provider = 0;
+		char *name = nullptr;
+		assert(AIL_enumerate_3D_providers(&next, &provider, &name) == 1);
+		assert(AIL_open_3D_provider(provider) == M3D_NOERR);
+		AIL_close_3D_provider(provider);
+	}
+	void Initialize(bool, int, int);
+	void Previous(bool, int, int);
+};
+
+#include "driver_setup.inc"
+
+static void Check_Driver_Setup()
+{
+	for (const bool fixed : {false, true}) {
+		DriverSetup setup;
+		schedule = Schedule::Late;
+		const auto misses = g_output_lock_starvation_buffers.load();
+		const auto prior = g_stats.mixed_frames;
+		if (fixed) setup.Initialize(true, 16, 44100);
+		else setup.Previous(true, 16, 44100);
+		Await([] { return deadlines.load() == 1; });
+		assert(setup.guarded == fixed && !g_output_opening && !g_api_depth);
+		assert(g_output_lock_starvation_buffers.load() == misses + !fixed);
+		assert(g_stats.mixed_frames == prior + (fixed ? kOutputFrames : 0));
+		assert(!setup.m_ReverbFilter);
+		AIL_waveOutClose(setup.driver);
+	}
+}
+
 int main()
 {
 	WAVEFORMAT format = { WAVE_FORMAT_PCM, 2, 48000, 192000, 4 };
 	HDIGDRIVER driver = nullptr;
 	auto open = [&] { return AIL_waveOutOpen(&driver, nullptr, 0, &format); };
 	AIL_startup();
+	Check_Driver_Setup();
 	for (int n = 0; n < 12; ++n) {
 		for (auto timing : { Schedule::Early, Schedule::Late }) {
 			for (bool nested : { false, true }) {

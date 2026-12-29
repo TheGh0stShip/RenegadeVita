@@ -89,10 +89,7 @@ class SettledRayTests(unittest.TestCase):
         walk = body(tree, "bool PhysAABTreeCullClass::Cast_Ray_Recursive")
         weather = body(tree, "static bool Cast_Weather_Node(")
         self.assertIn("Cast_Node_Objects(Scene,node,raytest)", walk)
-        self.assertIn("Cast_Weather_Ray(Scene,node,raytest)", walk)
-        start = body(tree, "bool Cast_Weather_Ray(")
-        self.assertIn("Cast_Weather_Node(scene,node,raytest,sweep)", start)
-        self.assertNotIn("Is_Enough", start)
+        self.assertIn("Cast_Weather_Node(Scene,node,raytest)", walk)
         self.assertIn("Cast_Node_Objects(scene,node,raytest)", weather)
         self.assertNotIn("Is_Enough", walk + weather)
         for relative in ("wwphys/physgridcull.cpp", "wwphys/pscene_collision.cpp"):

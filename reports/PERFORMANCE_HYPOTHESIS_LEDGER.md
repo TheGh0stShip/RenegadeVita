@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## Dev507 · December 29, 2026
+
+[Engine tests](DEV507_ENGINE.md) restore the dev505 weather walk after two slower PSTV openings. Bounds-only pose reuse avoided 3,800 child transformations in two M03 opening bursts. The median host batch fell from 34.074 to 18.095 µs. A broader cache added 50 ns to the median later frame and was dropped. A separate M11 lookup saved under 0.6% of host pre-render time and was omitted.
+
 ## Dev506 · December 29, 2026
 
 [Physical decision](DEV506_HARDWARE.md) · Withdraw the prepared weather box test. With the same camera coordinates, draw counts and vertex counts, M04 weather took 77.290 and 76.648 ms on PSTV against 71.141 ms in dev505. M06 also showed no improvement. M11 drew 281 fewer batches during its opening, so its lower mean cannot be attributed to lighting alone.

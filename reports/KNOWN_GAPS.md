@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev507](DEV507_ENGINE.md) fixes Protect remaining visible or arriving late during the M11 failure countdown. A late win still ends play before the last two primary objectives change. Full ordinary routes through M06, M09 and M11 remain open. Validate console weather, audio startup and animation bounds.
+
 [Dev506 console checks](DEV506_HARDWARE.md) confirmed slower M04 rain queries on both attempts. The M11 opening averaged 28.98 FPS. Every frame-zero audio snapshot needed the longer diagnostic retry. A separate host replay exposed a stale Protect objective during M11 defeat. Ordinary escort progress in M06, M09 and M11 remains open.
 
 [Dev505 console checks](DEV505_HARDWARE.md) confirmed M04, M07 and M11 markers on fresh saves. Retain older saves as a separate compatibility question. M10 objectives 1013 and 1014 have no confirmed persistent pending interval. M04 weather, M11 rendering, occasional silent audio buffers and M07’s guarded stop remain open.

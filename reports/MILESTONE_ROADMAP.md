@@ -2,6 +2,8 @@
 
 ## December 29, 2026
 
+[Dev507](DEV507_ENGINE.md) restores dev505 weather traversal and fixes two M11 objective display races. Compare M04 and M06 opening weather, M03 bounds and M07 audio startup on console. Longer normal escort routes, audio and visual checks remain.
+
 [Dev506 checks](DEV506_HARDWARE.md) include the M11 score and ending on PSTV. Restore dev505 weather traversal, fix the M11 delayed defeat display and verify driver initialization at player retry limits. Full campaign routes and sustained performance remain open.
 
 [Dev505 hardware checks](DEV505_HARDWARE.md) cover M03–M11. Next, follow the M06 and M11 escorts through normal play, isolate the M04 rain and M11 mesh costs and check both early and mid-session audio contention. Repeat the M07 menu exit when the foreground is stable.

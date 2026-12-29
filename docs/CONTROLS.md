@@ -58,6 +58,10 @@ For radio commands, keep Select and the shoulder buttons held. Use D-pad Up, Dow
 
 These are source mappings. Remote chat, radio delivery and TT server compatibility still need live verification.
 
+## Prerecorded movies
+
+In [dev488 and later](../reports/DEV488_MOVIE_FRAMING.md), press **Square** while a movie plays to switch between full-screen playback and the original 4:3 picture. The choice lasts until you close the game. Start, Cross, Circle and Triangle still skip the movie. The public dev419 and dev433 packages predate this option.
+
 ## Saved controls
 
 On [internal dev478](../reports/DEV478_PROFILE_DELETION.md),

@@ -1,5 +1,25 @@
 # Live engineering progress
 
+## Player build · December 28, 2026
+
+[████] 4/4 [dev489 checks](DEV489_PLAYER_BUILD.md) complete.
+The canonical package, Vita3K installation, M02 score and M03
+session passed. The first test stopped during a log delay. The
+repeat dropped one of 1,631 briefing pictures. The PSTV saved
+on the beach, accepted movement and reached two objectives.
+All 1,215 renders closed. Quit and restoration were verified.
+Check the lift route, continue through M03 and repeat on handheld.
+
+## Movie proportions · December 28, 2026
+
+[████] 4/4 dev488 checks complete. The original 4:3 picture matched
+six PSTV stills with 117 black pixels per side. Three other pictures
+matched full-screen playback. The game opened M03, showed the first
+objective in EVA and quit cleanly. All 21 pictures and the restored
+files were verified. The recorder run dropped nine movie pictures.
+Dev489 checked the same controls and the M02 to M03 transition
+with development checkpoints and media recording off.
+
 ## Combat camera · December 28, 2026
 
 [████] 4/4 checks complete for [dev487](DEV487_COMBAT_CAMERA.md).

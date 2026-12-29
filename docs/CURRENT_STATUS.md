@@ -12,6 +12,10 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
+[Dev489](../reports/DEV489_PLAYER_BUILD.md) is the current internal player build. On PSTV, timed controller input took the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. Public downloads are unchanged.
+
+[Dev488](../reports/DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit.
+
 [Dev487](../reports/DEV487_COMBAT_CAMERA.md) corrects the shape of the 3D view on the 960 × 544 display. PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. The video above shows the earlier dev483 build.
 
 [Dev486](../reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. Public downloads are unchanged.
@@ -26,7 +30,7 @@ Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 [Dev479](../reports/DEV479_BATCH_COLORS.md) compared mesh colours. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Both missed 30 FPS in every measured frame.
 
-[Dev478](../reports/DEV478_PROFILE_DELETION.md) is the current internal alpha. A failed deletion preserved the profile in the original host dialog. PSTV loaded the surviving profile and moved in M02 with only a secondary forward binding. The Delete dialog itself still needs hardware checks.
+[Dev478](../reports/DEV478_PROFILE_DELETION.md) was the previous internal alpha. A failed deletion preserved the profile in the original host dialog. PSTV loaded the surviving profile and moved in M02 with only a secondary forward binding. The Delete dialog itself still needs hardware checks.
 
 [Dev477](../reports/DEV477_CONTROL_RECOVERY.md) restored default controls on PSTV when the selected profile was missing. The player moved and stopped in M02 and Quit preserved the profile list. The [Controls guide](CONTROLS.md#saved-controls) explains how to recover the bindings.
 

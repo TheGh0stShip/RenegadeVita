@@ -65,6 +65,11 @@ constexpr AVPixelFormat kVideoUploadPixelFormat = AV_PIX_FMT_RGBA;
 constexpr size_t kVideoUploadBytesPerPixel = 4U;
 constexpr uint32_t kSkipButtonMask =
 	SCE_CTRL_START | SCE_CTRL_CROSS | SCE_CTRL_CIRCLE | SCE_CTRL_TRIANGLE;
+constexpr uint32_t kMovieButtonMask = kSkipButtonMask | SCE_CTRL_SQUARE;
+
+// The player's choice lasts across movies until the application exits.
+bool g_original_movie_aspect = false;
+uint32_t g_last_movie_buttons = 0U;
 
 const RenegadePathRoots kVitaRoots = {
 	"ux0:data/renegade/retail",
@@ -139,7 +144,6 @@ size_t g_audio_count = 0U;
 bool g_audio_enabled = false;
 bool g_audio_drop_logged = false;
 SceAudioOutPortType g_audio_port_type = SCE_AUDIO_OUT_PORT_TYPE_MAIN;
-uint32_t g_last_skip_buttons = 0U;
 bool g_update_budget_logged = false;
 bool g_update_entry_logged = false;
 bool g_render_entry_logged = false;
@@ -308,24 +312,33 @@ bool Audio_Output_Under_Pressure()
 	return pressure_threshold > queued;
 }
 
-uint32_t Read_Skip_Buttons()
+uint32_t Read_Movie_Buttons()
 {
 	SceCtrlData controller = {};
-	if (sceCtrlPeekBufferPositive(0, &controller, 1) <= 0) return 0U;
-	return controller.buttons & kSkipButtonMask;
+	// A missed poll must not turn a held button into another press.
+	if (sceCtrlPeekBufferPositive(0, &controller, 1) <= 0) return g_last_movie_buttons;
+	return controller.buttons & kMovieButtonMask;
 }
 
 void Prime_Skip_Button_Latch()
 {
-	g_last_skip_buttons = Read_Skip_Buttons();
+	g_last_movie_buttons = kMovieButtonMask;
+	g_last_movie_buttons = Read_Movie_Buttons();
 }
 
 bool Check_Skip_Request()
 {
-	const uint32_t buttons = Read_Skip_Buttons();
-	const uint32_t newly_pressed = buttons & ~g_last_skip_buttons;
-	g_last_skip_buttons = buttons;
-	if (newly_pressed == 0U) return false;
+	const uint32_t buttons = Read_Movie_Buttons();
+	const uint32_t newly_pressed = buttons & ~g_last_movie_buttons;
+	g_last_movie_buttons = buttons;
+	if ((newly_pressed & kSkipButtonMask) == 0U) {
+		if ((newly_pressed & SCE_CTRL_SQUARE) != 0U) {
+			g_original_movie_aspect = !g_original_movie_aspect;
+			A30_Vita_Log("A4 Bink: framing=%s movie=%s\n",
+				g_original_movie_aspect ? "original" : "full", g_movie_name);
+		}
+		return false;
+	}
 	A30_Vita_Log("A4 Bink: skip requested buttons=%08X movie=%s\n",
 		static_cast<unsigned>(newly_pressed),
 		g_movie_name[0] != '\0' ? g_movie_name : "none");
@@ -631,7 +644,7 @@ void Release_Decoder_State()
 	g_last_uploaded_frame = g_last_drawn_frame = 0U;
 	g_dropped_video_frames = 0U;
 	g_pending_subtitle_ticks = g_uploaded_subtitle_ticks = 0;
-	g_last_skip_buttons = 0U;
+	g_last_movie_buttons = 0U;
 	g_presentation_start_us.store(0, std::memory_order_release);
 	g_update_budget_logged = false;
 	g_update_entry_logged = false;
@@ -1381,8 +1394,8 @@ void BINKMovie::Render()
 	const GLboolean depth_enabled = glIsEnabled(GL_DEPTH_TEST);
 	const GLboolean cull_enabled = glIsEnabled(GL_CULL_FACE);
 	const GLboolean blend_enabled = glIsEnabled(GL_BLEND);
-	// Map the entire decoded frame to the display, including at reduced
-	// internal resolutions. UVs exclude any unused texture storage.
+	// Keep the full viewport. vitaGL halves integer viewport dimensions,
+	// which loses a pixel on an odd-width fitted picture.
 	uint32_t physical_width = 960U;
 	uint32_t physical_height = 544U;
 	RenegadeVitaRenderer::Get_Physical_Display_Size(physical_width, physical_height);
@@ -1391,6 +1404,10 @@ void BINKMovie::Render()
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_BLEND);
+	const bool fit = g_original_movie_aspect &&
+		g_source_video_width > 0 && g_source_video_height > 0;
+	const bool restore_scissor = fit && glIsEnabled(GL_SCISSOR_TEST);
+	if (restore_scissor) glDisable(GL_SCISSOR_TEST);
 	glActiveTexture(GL_TEXTURE0);
 	texture0_enabled = glIsEnabled(GL_TEXTURE_2D);
 	glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous_texture);
@@ -1400,7 +1417,25 @@ void BINKMovie::Render()
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
-	glOrtho(0.0, 1.0, 1.0, 0.0, -1.0, 1.0);
+	if (fit) {
+		// The display buffer always scans out at the logical aspect. Use
+		// source dimensions before the upload size was rounded.
+		const float display = static_cast<float>(RenegadeVitaRenderer::DISPLAY_WIDTH) /
+			RenegadeVitaRenderer::DISPLAY_HEIGHT;
+		const float source = static_cast<float>(g_source_video_width) / g_source_video_height;
+		const float pad_x = 0.5F * std::max(0.0F, display / source - 1.0F);
+		const float pad_y = 0.5F * std::max(0.0F, source / display - 1.0F);
+		// GameModeManager can draw dialogs between the two movie draws.
+		// Cover them on each pass without clearing depth or stencil.
+		GLfloat clear_color[4] = {};
+		glGetFloatv(GL_COLOR_CLEAR_VALUE, clear_color);
+		glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+		glClear(GL_COLOR_BUFFER_BIT);
+		glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
+		glOrtho(-pad_x, 1.0 + pad_x, 1.0 + pad_y, -pad_y, -1.0, 1.0);
+	} else {
+		glOrtho(0.0, 1.0, 1.0, 0.0, -1.0, 1.0);
+	}
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
@@ -1431,6 +1466,7 @@ void BINKMovie::Render()
 	if (depth_enabled) glEnable(GL_DEPTH_TEST);
 	if (cull_enabled) glEnable(GL_CULL_FACE);
 	if (blend_enabled) glEnable(GL_BLEND);
+	if (restore_scissor) glEnable(GL_SCISSOR_TEST);
 	glViewport(previous_viewport[0], previous_viewport[1],
 		previous_viewport[2], previous_viewport[3]);
 	// The original owner draws after the movie and after restoring GL state.

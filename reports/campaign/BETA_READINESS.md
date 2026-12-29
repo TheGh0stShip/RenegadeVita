@@ -22,6 +22,7 @@ briefing. [Dev486](../DEV486_LEVEL_HELP.md) repeated that route to check the HUD
 
 | December 28 evidence | What remains open |
 | --- | --- |
+| [Dev489](../DEV489_PLAYER_BUILD.md) · PSTV passed the M02 to M03 transition, movement and Quit with development checkpoints off. The repeat began late in M02. | Check the lift route and play through M03 in one session. Repeat on handheld. |
 | [Dev487](../DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. | Check handheld framing, close walls, camera motion and visibility at the new edges. |
 | [Dev486](../DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | A separate PSTV run verified Quit on dev486. Repeat on handheld. |
 | [Dev485](../DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Check the lift route and repeat the transition on handheld. |

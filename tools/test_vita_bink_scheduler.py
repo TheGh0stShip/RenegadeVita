@@ -21,7 +21,7 @@ class BinkSchedulerTests(unittest.TestCase):
             return source[offset:source.index(end, offset)]
 
         (directory / "bink-scheduler-production.inc").write_text("\n".join([
-            section("bool Audio_Output_Under_Pressure()", "uint32_t Read_Skip_Buttons()"),
+            section("bool Audio_Output_Under_Pressure()", "uint32_t Read_Movie_Buttons()"),
             section("bool Drop_Pending_Video_If_Late(", "bool Submit_Video_Packet()"),
             section("bool Prefetch_Audio_For_Pending_Video()", "void Flush_Decoders()"),
             section("void BINKMovie::Update()", "void BINKMovie::Render()"),

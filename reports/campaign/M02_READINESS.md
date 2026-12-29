@@ -1,5 +1,9 @@
 # M02 readiness
 
+## Dev489 · Player build on PSTV
+
+[Dev489](../DEV489_PLAYER_BUILD.md) resumed before the scientist scene and reached the score screen with two stars. Continue played all of the briefing and opened M03. The first attempt ended when the host stopped the game on a delayed log entry. The repeat used timed controller input. The route down from the roof leaves the lift and front door unverified.
+
 ## Dev487 · View before and after the scientist scene
 
 [Dev487](../DEV487_COMBAT_CAMERA.md) · The same correction was visible indoors and on the roof. One delayed rooftop descent ended in death. The repeat finished with two stars, played the full briefing and reached M03. The lift and front door remain unverified on hardware.

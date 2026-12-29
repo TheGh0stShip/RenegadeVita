@@ -1,28 +1,32 @@
 # Renegade Vita port status
 
+## Player build on PlayStation TV · December 28, 2026
+
+[Dev489](DEV489_PLAYER_BUILD.md) is the current internal player build. On PSTV, timed controller input took the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. The first test stopped on a delayed log entry. [Dev488](DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit. Dev419 and dev433 remain the public choices.
+
 ## Combat camera · December 28, 2026
 
 [Dev487](DEV487_COMBAT_CAMERA.md) corrects horizontal stretch in the original combat camera. PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. Check handheld framing, close walls, camera motion and visibility at the new edges.
 
 ## Level changes and HUD text · December 28, 2026
 
-[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. A separate [PSTV run](DEV487_COMBAT_CAMERA.md) verified a clean exit from M03 on dev486. Repeat the HUD check on handheld. Dev478 remains the internal player build.
+[Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message. A separate [PSTV run](DEV487_COMBAT_CAMERA.md) verified a clean exit from M03 on dev486. Repeat the HUD check on handheld.
 
 ## Campaign movie playback · December 28, 2026
 
-[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach. Dev478 is still the internal player build.
+[Dev485](DEV485_MOVIE_PLAYBACK.md) continued from M02 through the score screen and full briefing into M03 on PSTV. The previous mission’s completion text remained visible on the beach.
 
 ## M02 objective markers · December 28, 2026
 
-[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. The four host runs reached M03 from checkpoints. Two runs from M13 exhausted their retries. Dev478 remains the internal player build.
+[Dev484](DEV484_OBJECTIVE_HUD.md) keeps the M02 objective icons inside the screen. On PSTV, 11 taps of Select cycled through the markers and back to the first. The PSTV showed the wall for 0.98 seconds before the rooftop appeared. The four host runs reached M03 from checkpoints. Two runs from M13 exhausted their retries.
 
 ## Native PSTV gameplay · December 28, 2026
 
-[Dev483](DEV483_PSTV_VIDEO.md) recorded the menus and M02 on PlayStation TV with stereo game audio. The [published clip](https://thegh0stship.github.io/RenegadeVita/#pstv) preserves 522 consecutive gameplay frames at an average of 25.3 fps. Loading and the start of the checkpoint are trimmed. The console is back on dev478.
+[Dev483](DEV483_PSTV_VIDEO.md) recorded the menus and M02 on PlayStation TV with stereo game audio. The [published clip](https://thegh0stship.github.io/RenegadeVita/#pstv) preserves 522 consecutive gameplay frames at an average of 25.3 fps. Loading and the start of the checkpoint are trimmed. The console returned to dev478 after recording.
 
 ## Cinematic loading · December 28, 2026
 
-[Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91. Dev478 remains the internal player build.
+[Dev481](DEV481_CINEMATIC_LOADING.md) resolved all four short animation names on the PSTV in M02, raising the count from 73 to 77 of 91.
 
 ## Adversarial review · December 28, 2026
 
@@ -31,19 +35,19 @@ the late-write ordering and interrupted replacement logic. Host checks
 found inconsistent handling of alternate backup spellings and stale
 notifications after a simulated timeout. Neither has a matching hardware
 reproduction. The [M02 follow-up](DEV484_OBJECTIVE_HUD.md) covers the
-scientist scene and the return of player control. Dev478 remains the internal player build.
+scientist scene and the return of player control.
 
 ## Reflections · December 28, 2026
 
-[Dev480](DEV480_CAMERA_NORMALS.md) verified the same normal and reflection results on the host. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms. Dev478 remains the internal player build.
+[Dev480](DEV480_CAMERA_NORMALS.md) verified the same normal and reflection results on the host. At the M02 dam, PSTV fallback drawing fell from 3.498 to 3.341 ms per frame. Mean time inside the game loop rose from 41.90 to 42.22 ms.
 
 ## Mesh colour comparison · December 28, 2026
 
-[Dev479](DEV479_BATCH_COLORS.md) · At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Fallback drawing took about 3.5 ms per frame. Dev478 remains the player build.
+[Dev479](DEV479_BATCH_COLORS.md) · At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Fallback drawing took about 3.5 ms per frame.
 
 ## Profile deletion · December 28, 2026
 
-[Dev478](DEV478_PROFILE_DELETION.md) is the current internal player build. On the host, a failed list update left the old bindings and selection intact. The PSTV loaded a profile saved after deletion on the host. Its secondary-only forward binding worked in M02. Deletion on hardware and handheld startup remain open.
+[Dev478](DEV478_PROFILE_DELETION.md) was the previous internal player build. On the host, a failed list update left the old bindings and selection intact. The PSTV loaded a profile saved after deletion on the host. Its secondary-only forward binding worked in M02. Deletion on hardware and handheld startup remain open.
 
 ## Missing controls · December 28, 2026
 

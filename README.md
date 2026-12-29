@@ -36,12 +36,14 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev489 · internal](reports/DEV489_PLAYER_BUILD.md) | From an M02 checkpoint, PSTV reached the score screen, played the full briefing, saved in M03 and accepted movement on the beach. |
+| [Dev488 · diagnostic](reports/DEV488_MOVIE_FRAMING.md) | Square switched movies between full screen and the original 4:3 picture. The menu and game kept their full width. |
 | [Dev487 · diagnostic](reports/DEV487_COMBAT_CAMERA.md) | PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. |
 | [Dev486 · diagnostic](reports/DEV486_LEVEL_HELP.md) | The M03 beach on PSTV was clear of M02’s completion message. |
 | [Dev485 · diagnostic](reports/DEV485_MOVIE_PLAYBACK.md) | PSTV finished M02, played the briefing and accepted movement in M03. The test started from a checkpoint. |
 | [Dev484 · diagnostic](reports/DEV484_OBJECTIVE_HUD.md) | On PSTV, all 11 M02 markers fit on screen and Select cycled back to the first. The public downloads are unchanged. |
 | [Dev481 · diagnostic](reports/DEV481_CINEMATIC_LOADING.md) | On PSTV, the M02 loading screen resolved 77 of 91 animation requests, up from 73. The camera briefly faced a wall before the rooftop objective. |
-| [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. Dev478 remains the internal player build. |
+| [Dev480 · comparison](reports/DEV480_CAMERA_NORMALS.md) | Reusing camera transforms reduced time spent on fallback draws. The full frame was slightly slower. |
 | [Dev479 · comparison](reports/DEV479_BATCH_COLORS.md) | At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Keep the player default. |
 | [Dev478 · internal](reports/DEV478_PROFILE_DELETION.md) | The host preserved both profiles when Delete failed. PSTV loaded the surviving profile and moved in M02 using a secondary binding. |
 | [Dev477 · internal](reports/DEV477_CONTROL_RECOVERY.md) | With a missing custom profile, the player could still move and stop in M02 on PSTV. Quit preserved the profile list. |

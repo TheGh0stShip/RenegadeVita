@@ -2,6 +2,8 @@
 
 ## December 28, 2026
 
+[Dev489](DEV489_PLAYER_BUILD.md) is the current internal player build. On PSTV, timed controller input took the player from an M02 checkpoint through the score screen and full briefing into M03. The game saved on the beach, accepted movement and quit cleanly. [Dev488](DEV488_MOVIE_FRAMING.md) added a **Square** toggle between full screen and the original 4:3 movie picture. The setting lasts until exit.
+
 [Dev487](DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. Check handheld framing, close walls, camera motion and visibility at the new edges.
 
 [Dev486](DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.
@@ -16,7 +18,7 @@
 
 [Dev479](DEV479_BATCH_COLORS.md) is a diagnostic build. At the M02 dam on PSTV, timed work averaged 41.90 ms with the default colour cache and 42.21 ms when mixed batches bypassed it. Keep the player default.
 
-[Dev478](DEV478_PROFILE_DELETION.md) is the current internal player build. PSTV loaded the surviving custom profile and moved in M02 with a secondary-only forward binding.
+[Dev478](DEV478_PROFILE_DELETION.md) was the previous internal player build. PSTV loaded the surviving custom profile and moved in M02 with a secondary-only forward binding.
 [Dev477](DEV477_CONTROL_RECOVERY.md) recovered from a missing custom profile and retained the list after Quit.
 [Dev475](DEV475_CONTROL_PROFILES.md) kept selection after deleting an earlier profile on the host.
 [Dev476](DEV476_INDEXED_RENDER.md) compared rendering on PSTV. The default stays at 07.

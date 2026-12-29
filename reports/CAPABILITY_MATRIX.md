@@ -4,6 +4,8 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev489](DEV489_PLAYER_BUILD.md) · PSTV completed M02 from a checkpoint and opened M03 with recording and development checkpoints off. | Check the lift route and play through M03 in one session. Repeat on handheld. |
+| [Dev488](DEV488_MOVIE_FRAMING.md) · Six 4:3 movie stills on PSTV had 117 black pixels on each side. Full width returned on demand. | Check handheld controls, captions with matching data and gallery playback. |
 | [Dev487](DEV487_COMBAT_CAMERA.md) · PSTV captures in M02 and M03 show more scenery at the sides with the same vertical framing. | Check handheld framing, close walls, camera motion and visibility at the new edges. |
 | [Dev486](DEV486_LEVEL_HELP.md) · The M03 beach on PSTV was clear of M02’s completion message. | A separate PSTV run verified Quit on dev486. Repeat on handheld. |
 | [Dev485](DEV485_MOVIE_PLAYBACK.md) · PSTV finished M02, played the briefing and accepted movement in M03. | Check the lift route and repeat the transition on handheld. |

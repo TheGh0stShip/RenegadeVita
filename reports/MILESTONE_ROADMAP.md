@@ -3,6 +3,7 @@
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.
+Repeat the [player build transition](DEV489_PLAYER_BUILD.md) on handheld. Check [movie framing](DEV488_MOVIE_FRAMING.md) in the gallery and with matching subtitle data.
 Check the [wider camera](DEV487_COMBAT_CAMERA.md) at close walls, during zoom and in moving scenes on both devices.
 Compare the [M02 wall view](DEV484_OBJECTIVE_HUD.md) with retail.
 The [PSTV handoff](DEV485_MOVIE_PLAYBACK.md) used the drop from the

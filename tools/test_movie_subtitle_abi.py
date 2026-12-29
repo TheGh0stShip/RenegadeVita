@@ -71,8 +71,10 @@ class MovieSubtitleAbiTests(unittest.TestCase):
             start = bink.index(signature)
             return bink[start:bink.index("\n}\n", start) + 3]
 
-        (directory / "subtitle-bink-routing.inc").write_text("\n".join(
+        buttons = bink[bink.index("constexpr uint32_t kSkipButtonMask"):bink.index("const RenegadePathRoots kVitaRoots")]
+        (directory / "subtitle-bink-routing.inc").write_text(buttons + "\n".join(
             bink_function(signature) for signature in (
+                "uint32_t Read_Movie_Buttons()", "void Prime_Skip_Button_Latch()", "bool Check_Skip_Request()",
                 "void Release_Decoder_State()", "void Mark_Failed(", "bool Receive_Video_Frame()",
                 "void BINKMovie::Play(", "void BINKMovie::Stop()",
                 "void BINKMovie::Shutdown()", "void BINKMovie::Render()",

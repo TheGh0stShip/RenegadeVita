@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev489 · Player build on PSTV
+
+[Dev489](../DEV489_PLAYER_BUILD.md) reached the beach through the M02 score screen. The autosave identified M03. The player moved 22.21 game units from the initial position. The game registered objectives on frames 844 and 1,173. EVA selected objective 1001 from two rows before the return to the menu. Quit ended the session cleanly. The rest of M03 remains open.
+
 ## Dev487 · View on the beach
 
 [Dev487](../DEV487_COMBAT_CAMERA.md) · On PSTV, the beach showed more scenery on both sides. M02’s completion text was absent. Movement, EVA, return to the menu and Quit all worked. A separate dev486 reload also verified Quit. The remainder of M03 needs a continuous run.

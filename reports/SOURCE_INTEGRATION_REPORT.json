@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev485",
+  "milestone": "A3.5-dev489",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 851,
-  "mechanically_patched_upstream_files": 1071,
+  "patch_count": 852,
+  "mechanically_patched_upstream_files": 1072,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1498,6 +1498,7 @@
     "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physaabtreecull.cpp",
     "patch-target/combat-a47-weather-rays-nearest-first.patch/wwphys/physcoltest.h",
     "patch-target/combat-a48-weather-camera.patch/combat/WeatherMgr.cpp",
+    "patch-target/combat-a52-display-aspect.patch/combat/ccamera.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -2534,7 +2535,7 @@
     {
       "path": "port/patches/combat-a31-gcc15.patch",
       "stage_directory": "combat",
-      "sha256": "2a5cd8b03bc2299e87a98d944b2da5c7e7a53af142e4205031dd798f541893b7",
+      "sha256": "c306fece5b66fe850d178227d0b4ccaae1e34906802d885e7e0a1b02fb374ef7",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "dialogue.cpp",
@@ -10472,6 +10473,15 @@
         "commando/inputconfigmgr.cpp",
         "commando/inputconfigmgr.h",
         "commando/dlgcontrolsaveload.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a52-display-aspect.patch",
+      "stage_directory": "",
+      "sha256": "f68e58835a5d18c68c9531a10c438ad92f28469b7bfb750783b0c19e9e464400",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/ccamera.cpp"
       ]
     }
   ],

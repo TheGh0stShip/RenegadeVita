@@ -1,4 +1,202 @@
 {
+  "dev489_player_build_20261228": {
+    "source_parent": "e94022fec7d6bce72ec88fd7613280fa731b64ec",
+    "report": "reports/DEV489_PLAYER_BUILD.md",
+    "status": "Internal player build. Alpha. Public dev419 and prerelease dev433 unchanged.",
+    "host": {
+      "focused": 42,
+      "focused_scope": "Movie change shared with dev488",
+      "canonical_suite": 596,
+      "skipped": 1,
+      "additional_suites": [
+        5,
+        32,
+        1,
+        1
+      ],
+      "integrated_validation_reused": "A3.5-dev318",
+      "stage_patches": 852
+    },
+    "build": {
+      "mode": "canonical player",
+      "development_checkpoints": false,
+      "artifacts": 18,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "vita3k": "INSTALLED_NOT_LAUNCHED",
+      "campaign_factories": 1637,
+      "owner_initializers": 38,
+      "slots": 40925,
+      "overrides": 5148
+    },
+    "pstv": {
+      "first_attempt": {
+        "observer_interrupted": true,
+        "clean_exit": false,
+        "control_disabled": 411,
+        "restored": "A3.5-dev478",
+        "sha256": {
+          "receipt": "bd429c46582ffbd75c46dc6a952c2a2b3b8bc245078dbf2fe8b383d889178e07",
+          "session": "b790cdeb5e05dbb3fd6218af49a29fbc981a67e0293358aed42a49a0de42895f"
+        }
+      },
+      "repeat": {
+        "device": "PSTV",
+        "title": "RNEGA3101",
+        "pilot": false,
+        "media_recorder": false,
+        "quiet_storage_ms": 30000,
+        "route": "Single Player, Load Game, M02 scientist scene, roof, score, briefing, M03 beach, EVA, main menu, Quit",
+        "control_disabled": 379,
+        "control_returned": 2021,
+        "rooftop": 2060,
+        "m02_win": 2443,
+        "stars": 2,
+        "distance": 22.21,
+        "m03_objective_frames": [
+          844,
+          1173
+        ],
+        "eva_selected_id": 1001,
+        "inputs_released": 23,
+        "clean_exit": true,
+        "recovered_load_failures": 0,
+        "movies": [
+          {
+            "movie": "EA_WW",
+            "frames": 230,
+            "drawn": 230,
+            "wall_ms": 15344,
+            "uploaded": 230,
+            "dropped": 0,
+            "waits": 0,
+            "queued": 0
+          },
+          {
+            "movie": "R_INTRO",
+            "frames": 475,
+            "drawn": 475,
+            "wall_ms": 31646,
+            "uploaded": 475,
+            "dropped": 0,
+            "waits": 0,
+            "queued": 0
+          },
+          {
+            "movie": "R_L03",
+            "frames": 1631,
+            "drawn": 1631,
+            "wall_ms": 108723,
+            "uploaded": 1630,
+            "dropped": 1,
+            "waits": 0,
+            "queued": 0
+          }
+        ],
+        "m03_autosave_bytes": 765634,
+        "m03_render_closed": 1215,
+        "m03_render_incomplete": 0,
+        "m03_walk": {
+          "first_frame": 375,
+          "last_frame": 514,
+          "intervals": 139,
+          "duration_us": 4241380,
+          "fps": 32.772,
+          "median_ms": 29.677,
+          "p95_ms": 35.067,
+          "p99_ms": 42.422,
+          "worst_ms": 48.56,
+          "over_33_33_ms": 18
+        },
+        "m03_all": {
+          "intervals": 1214,
+          "duration_us": 31726022,
+          "fps": 38.265,
+          "median_ms": 25.002,
+          "p95_ms": 33.78,
+          "p99_ms": 38.156,
+          "worst_ms": 57.112
+        },
+        "restored": "A3.5-dev478",
+        "player_files_verified": true,
+        "diagnostics_verified": true,
+        "prior_capture_entries": 134
+      }
+    },
+    "sha256": {
+      "elf": "26ad3673dea4769c86929bc542d7d844ddcd77cc9305e174c22d5df575ea45ff",
+      "self": "537b6ab01776a250c7f0528038bfa8cd6ebf29dfe9083c52b7b1942b49b662fc",
+      "vpk": "bc418d39bf55dab44c8c699f3be22ae7e00d52064d87ef08d7d50b891eaa3adc",
+      "session": "6cd4c5935b00d386325fb0081c837a4d21eda36b19616a40516d099a7a116922",
+      "flight": "2f5f701c529370e8177b9e81e0288278d56f733e2fe4273935f8ab37fdf6b293",
+      "receipt": "0ce375abccce654e231bb4a16bd7eb7f48c388113c79120b8e271327ba3a2f08"
+    },
+    "open": [
+      "Handheld verification",
+      "Uninterrupted campaign",
+      "M02 lift and front door",
+      "M03 beyond the beach",
+      "Late movie frame"
+    ]
+  },
+  "dev488_movie_framing_20261228": {
+    "source_parent": "e94022fec7d6bce72ec88fd7613280fa731b64ec",
+    "report": "reports/DEV488_MOVIE_FRAMING.md",
+    "status": "Diagnostic ARM build. Alpha. Full screen remains the default.",
+    "host": {
+      "regression_before": "The new test measured a stretched 4:3 picture after pressing Square.",
+      "focused": 42,
+      "sanitizers": [
+        "address",
+        "undefined"
+      ],
+      "pure": 1431,
+      "pure_modules": 190
+    },
+    "build": {
+      "mode": "incremental diagnostic",
+      "artifacts": 11,
+      "identity_checks": 19,
+      "vpk_entries": 7,
+      "vita3k": "INSTALLED_NOT_LAUNCHED"
+    },
+    "pstv": {
+      "title": "RNEGA3101",
+      "device": "PSTV",
+      "pilot": false,
+      "route": "Startup, Single Player, Load Game, M03 beach autosave, movement, EVA, main menu, Quit",
+      "stills": 21,
+      "square_presses": 3,
+      "verified_original_frames": 6,
+      "verified_full_frames": 3,
+      "black_columns_per_side": 117,
+      "intro_frame_218_identical_to_dev487": true,
+      "logo_dropped": 3,
+      "intro_dropped": 6,
+      "m03_render_closed": 895,
+      "inputs_released": 20,
+      "clean_exit": true,
+      "restored": "A3.5-dev478",
+      "player_files_verified": true,
+      "diagnostics_verified": true,
+      "prior_capture_entries": 134
+    },
+    "sha256": {
+      "elf": "98c9911e82d877cdb31b0972791c8cb6ac4e82326375d5b0563d72f91b3961b5",
+      "self": "73c9fc229fd4ab9d8f9c886930731b40783e50cb29944fd54bcc2fd30bbf4c47",
+      "vpk": "7912186faa89c396f989190ac59e5295c232bffd3ba547c8758e422f070a6bc3",
+      "session": "5258f38e4224adc04adc0b8f692e9e831e20ead365a83f0a4cbf65c8cd92e0ae",
+      "flight": "052defc981f621c260c88fee22427b3a86882b1d456ac5154301341f7541e094",
+      "receipt": "108221d6f614ed1110761faf2696b8b34d158c12d2bb19b15fd845dee1e76763",
+      "Intro frame 218 on both builds": "3d93aca2f877b58bc3dd32b63ffc06007c929e22b17396bff587d9cdbec448ec"
+    },
+    "open": [
+      "Handheld controls and appearance",
+      "Subtitles on hardware with caption data",
+      "Movie gallery",
+      "Late movie frames"
+    ]
+  },
   "dev487_combat_camera_20261228": {
     "source_parent": "499c831e9dee6661fcbcfb793dced743dbd98cb0",
     "report": "reports/DEV487_COMBAT_CAMERA.md",

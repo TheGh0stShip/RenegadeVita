@@ -251,6 +251,7 @@ extern "C" uint32_t Fixture_Caption_Is(const char *caption)
 #include "renegade_paths.h"
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <deque>
 #include <string>
 #include <vector>
@@ -280,7 +281,7 @@ enum {
     GL_FALSE = 0, GL_VIEWPORT, GL_MATRIX_MODE, GL_ACTIVE_TEXTURE,
     GL_CURRENT_COLOR, GL_DEPTH_TEST, GL_CULL_FACE, GL_BLEND, GL_TEXTURE_2D,
     GL_TEXTURE_BINDING_2D, GL_PROJECTION, GL_MODELVIEW, GL_TEXTURE0,
-    GL_TEXTURE1, GL_TRIANGLE_STRIP,
+    GL_TEXTURE1, GL_TRIANGLE_STRIP, GL_COLOR_CLEAR_VALUE, GL_COLOR_BUFFER_BIT, GL_SCISSOR_TEST,
 };
 
 struct GraphicsState {
@@ -289,6 +290,7 @@ struct GraphicsState {
     GLint active_texture = GL_TEXTURE1;
     GLint texture = 99;
     GLfloat color[4] = {0.2F, 0.3F, 0.4F, 0.5F};
+    GLfloat clear_color[4] = {0.3F, 0.5F, 0.1F, 0.8F};
     bool enabled[32] = {};
     int projection_depth = 0;
     int modelview_depth = 0;
@@ -298,6 +300,9 @@ GraphicsState g_expected_gl;
 uint32_t g_quad_draws = 0U;
 uint32_t g_guard_calls = 0U;
 uint32_t g_quad_vertices = 0U;
+unsigned g_black_clears = 0;
+double g_image_width, g_image_height;
+uint32_t g_display_width = 960, g_display_height = 544;
 
 void glGetIntegerv(GLenum field, GLint *value)
 {
@@ -309,6 +314,10 @@ void glGetIntegerv(GLenum field, GLint *value)
 }
 void glGetFloatv(GLenum field, GLfloat *value)
 {
+    if (field == GL_COLOR_CLEAR_VALUE) {
+        memcpy(value, g_gl.clear_color, sizeof(g_gl.clear_color));
+        return;
+    }
     CHECK(field == GL_CURRENT_COLOR);
     memcpy(value, g_gl.color, sizeof(g_gl.color));
 }
@@ -335,7 +344,27 @@ void glViewport(GLint x, GLint y, GLsizei width, GLsizei height)
     g_gl.viewport[2] = width; g_gl.viewport[3] = height;
 }
 void glLoadIdentity() {}
-void glOrtho(double, double, double, double, double, double) {}
+void glClearColor(float r, float g, float b, float a)
+{
+    g_gl.clear_color[0] = r; g_gl.clear_color[1] = g;
+    g_gl.clear_color[2] = b; g_gl.clear_color[3] = a;
+}
+void glClear(GLenum mask)
+{
+    CHECK(mask == GL_COLOR_BUFFER_BIT && !g_gl.enabled[GL_SCISSOR_TEST]);
+    CHECK(g_gl.clear_color[0] == 0 && g_gl.clear_color[1] == 0 &&
+          g_gl.clear_color[2] == 0 && g_gl.clear_color[3] == 1);
+    ++g_black_clears;
+}
+void glOrtho(double left, double right, double bottom, double top, double, double)
+{
+    CHECK(g_gl.viewport[0] == 0 && g_gl.viewport[1] == 0);
+    CHECK(g_gl.viewport[2] == int(g_display_width) && g_gl.viewport[3] == int(g_display_height));
+    CHECK(left <= 0 && top <= 0 && right >= 1 && bottom >= 1);
+    CHECK(std::abs(left + right - 1) < 1e-6 && std::abs(top + bottom - 1) < 1e-6);
+    g_image_width = 960.0 / (right - left);
+    g_image_height = 544.0 / (bottom - top);
+}
 void glColor4f(GLfloat r, GLfloat g, GLfloat b, GLfloat a)
 {
     g_gl.color[0] = r; g_gl.color[1] = g;
@@ -346,8 +375,16 @@ void glColor4ub(unsigned char r, unsigned char g, unsigned char b, unsigned char
     glColor4f(r / 255.0F, g / 255.0F, b / 255.0F, a / 255.0F);
 }
 void glBegin(GLenum mode) { CHECK(mode == GL_TRIANGLE_STRIP); g_quad_vertices = 0U; }
-void glTexCoord2f(float, float) {}
-void glVertex3f(float, float, float) { ++g_quad_vertices; }
+void glTexCoord2f(float u, float v)
+{
+    CHECK(u == (g_quad_vertices % 2 ? 320.0F / 512 : 0.0F));
+    CHECK(v == (g_quad_vertices / 2 ? 240.0F / 256 : 0.0F));
+}
+void glVertex3f(float x, float y, float)
+{
+    CHECK(x == g_quad_vertices % 2 && y == g_quad_vertices / 2);
+    ++g_quad_vertices;
+}
 void glEnd() { CHECK(g_quad_vertices == 4U); ++g_quad_draws; }
 
 // The boundary asks for a plain opaque picture; the fixture only counts it.
@@ -355,12 +392,13 @@ struct ShaderClass { static ShaderClass _PresetOpaque2DShader; };
 ShaderClass ShaderClass::_PresetOpaque2DShader;
 unsigned g_plain_picture_states = 0;
 namespace RenegadeVitaRenderer {
+enum { DISPLAY_WIDTH = 960U, DISPLAY_HEIGHT = 544U };
 void Apply_Indexed_Shader_State(const ShaderClass &shader, bool stage0, bool stage1)
 {
     if (&shader == &ShaderClass::_PresetOpaque2DShader && stage0 && !stage1) ++g_plain_picture_states;
 }
 void Get_Physical_Display_Size(uint32_t &width, uint32_t &height)
-{ width = 640U; height = 360U; }
+{ width = g_display_width; height = g_display_height; }
 void Invalidate_Texture_State_Cache() {}
 }
 
@@ -370,6 +408,7 @@ void Check_Render_State()
     ++g_guard_calls;
     CHECK(memcmp(g_gl.viewport, g_expected_gl.viewport, sizeof(g_gl.viewport)) == 0);
     CHECK(memcmp(g_gl.color, g_expected_gl.color, sizeof(g_gl.color)) == 0);
+    CHECK(memcmp(g_gl.clear_color, g_expected_gl.clear_color, sizeof(g_gl.clear_color)) == 0);
     CHECK(memcmp(g_gl.enabled, g_expected_gl.enabled, sizeof(g_gl.enabled)) == 0);
     CHECK(g_gl.matrix_mode == g_expected_gl.matrix_mode);
     CHECK(g_gl.active_texture == g_expected_gl.active_texture);
@@ -421,7 +460,6 @@ uint32_t g_pending_subtitle_ticks = 0, g_uploaded_subtitle_ticks = 0;
 int64_t g_frame_duration_us = 33333;
 uint64_t g_decoded_video_frames = 0U, g_uploaded_video_frames = 0U, g_dropped_video_frames = 0U;
 uint64_t g_last_uploaded_frame = 0U, g_last_drawn_frame = 0U;
-uint32_t g_last_skip_buttons = 0U;
 constexpr int kMaxMovieUploadWidth = 320, kMaxMovieUploadHeight = 240;
 int g_video_render_timing = 0, g_video_decode_timing = 0;
 int64_t g_pending_video_pts_us = 0;
@@ -457,7 +495,18 @@ int64_t av_rescale_q(int64_t value, AVRational from, AVRational to)
 bool Open_Decoder(AVCodecContext **codec, AVStream *) { *codec = new AVCodecContext(); return true; }
 bool Configure_Audio() { return false; }
 void Stop_Audio_Output() {}
-void Prime_Skip_Button_Latch() {}
+enum : uint32_t {
+    SCE_CTRL_START=1, SCE_CTRL_CROSS=2, SCE_CTRL_CIRCLE=4, SCE_CTRL_TRIANGLE=8, SCE_CTRL_SQUARE=16
+};
+struct SceCtrlData {uint32_t buttons;};
+uint32_t g_buttons = SCE_CTRL_SQUARE;
+bool g_controller_connected = true;
+int sceCtrlPeekBufferPositive(int, SceCtrlData *pad, int)
+{
+    if (!g_controller_connected) return -1;
+    pad->buttons = g_buttons;
+    return 1;
+}
 void Reset_Playback_Statistics() {}
 void Log_Playback_Statistics(const char *) {}
 void Log_FFmpeg_Error(const char *, int) {}
@@ -487,6 +536,7 @@ void Run(const char *root, FontCharsClass *font)
     kVitaRoots = {retail.c_str(), user.c_str(), cache.c_str(), mods.c_str()};
     g_gl.enabled[GL_DEPTH_TEST] = g_gl.enabled[GL_CULL_FACE] = true;
     g_gl.enabled[GL_BLEND] = g_gl.enabled[GL_TEXTURE_2D] = true;
+    g_gl.enabled[GL_SCISSOR_TEST] = true;
     g_expected_gl = g_gl;
     Fixture_Set_Render_Guard(Check_Render_State);
 
@@ -518,17 +568,34 @@ void Run(const char *root, FontCharsClass *font)
     g_uploaded_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(999999, 1, 1000000);
     g_pending_subtitle_ticks = 120;
     g_decoded_video_frames = 60000U; // Decode-ahead must not select captions.
+    CHECK(!Check_Skip_Request()); // Held across the menu transition.
     BINKMovie::Render();
+    CHECK(g_image_width == 960 && g_image_height == 544 && g_black_clears == 0);
     CHECK(g_last_drawn_frame == 1631U);
     CHECK(!Fixture_Visible());
     g_uploaded_subtitle_ticks = Renegade_Movie_Subtitle_Ticks(15, 1, 15);
+    g_buttons = 0;
+    CHECK(!Check_Skip_Request());
+    g_buttons = SCE_CTRL_SQUARE;
+    CHECK(!Check_Skip_Request() && !g_complete);
     BINKMovie::Render();
+    CHECK(std::abs(g_image_width - 544.0 * 4 / 3) < 0.001 && g_image_height == 544);
+    CHECK(g_black_clears == 1);
     CHECK(Fixture_Caption_Is("Alpha"));
     g_decoded_video_frames += 60000U;
+    g_controller_connected = false;
+    CHECK(!Check_Skip_Request());
+    g_controller_connected = true;
+    CHECK(!Check_Skip_Request());
+    g_display_width = 640; g_display_height = 360;
     BINKMovie::Render();
+    CHECK(std::abs(g_image_width - 544.0 * 4 / 3) < 0.001 && g_black_clears == 2);
     CHECK(Fixture_Caption_Is("Alpha"));
     g_uploaded_subtitle_ticks = g_pending_subtitle_ticks;
+    g_source_video_width = 1920; g_source_video_height = 800;
     BINKMovie::Render();
+    CHECK(g_image_width == 960 && std::abs(g_image_height - 400) < 0.001);
+    CHECK(g_black_clears == 3);
     CHECK(Fixture_Caption_Is("Beta"));
     CHECK(g_guard_calls == 4U);
 
@@ -540,6 +607,21 @@ void Run(const char *root, FontCharsClass *font)
     CHECK(Fixture_Font_References(font) == 2U);
     CHECK(g_uploaded_subtitle_ticks == 0 && g_pending_subtitle_ticks == 0);
     CHECK(g_last_uploaded_frame == 0U && g_last_drawn_frame == 0U);
+    CHECK(!Check_Skip_Request()); // Square held into the following movie.
+    g_video_texture = 1U; g_texture_allocated = true;
+    g_texture_width = 512; g_texture_height = 256;
+    BINKMovie::Render();
+    CHECK(std::abs(g_image_width - 544.0 * 4 / 3) < 0.001);
+    g_buttons = 0;
+    CHECK(!Check_Skip_Request());
+    g_buttons = SCE_CTRL_SQUARE;
+    CHECK(!Check_Skip_Request());
+    BINKMovie::Render();
+    CHECK(g_image_width == 960 && g_image_height == 544 && g_black_clears == 4);
+    g_buttons = 0;
+    CHECK(!Check_Skip_Request());
+    g_buttons = SCE_CTRL_CROSS | SCE_CTRL_SQUARE;
+    CHECK(Check_Skip_Request() && g_complete);
     Mark_Failed("synthetic decode failure");
     CHECK(!g_active && g_complete && g_subtitles == NULL && g_format == NULL);
     CHECK(Fixture_Alive_Renderers() == 0U && Fixture_Font_References(font) == 1U);

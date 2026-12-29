@@ -1,5 +1,9 @@
 # Known gaps
 
+## Player build and movie display · December 28, 2026
+
+[Dev489](DEV489_PLAYER_BUILD.md) used a late M02 checkpoint and a rooftop drop. Check the lift route and play through M03 in one session. Repeat on handheld. [Dev488](DEV488_MOVIE_FRAMING.md) verified movie proportions on PSTV. Check the gallery and captions with matching data. The timing difference between the two builds does not establish the cause of late frames.
+
 ## Combat camera · December 28, 2026
 
 [Dev487](DEV487_COMBAT_CAMERA.md) widens the view. Check handheld framing, close walls, camera motion and visibility at the new edges.
@@ -22,7 +26,7 @@ without capture overhead and verify picture and sound together.
 
 ## M02 frame time · December 28, 2026
 
-[Dev480](DEV480_CAMERA_NORMALS.md) reduced the fallback cost in all four windows. The average frame still took about 42 ms. Check CPU costs outside the fallback, moving-camera frame times and the handheld. Dev478 remains the internal player build.
+[Dev480](DEV480_CAMERA_NORMALS.md) reduced the fallback cost in all four windows. The average frame still took about 42 ms. Check CPU costs outside the fallback, moving-camera frame times and the handheld.
 
 ## Control profiles · December 28, 2026
 

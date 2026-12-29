@@ -4,6 +4,10 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev489](reports/DEV489_PLAYER_BUILD.md) passed the M02 to M03 transition on PSTV with development checkpoints and media recording off. Public downloads are unchanged.
+
+- [Dev488](reports/DEV488_MOVIE_FRAMING.md) lets players press Square during a movie to switch between full screen and its original proportions.
+
 - [Dev487](reports/DEV487_COMBAT_CAMERA.md) corrects horizontal stretch in the 3D view. The original vertical framing stays intact and more scenery appears on both sides.
 
 - [Dev486](reports/DEV486_LEVEL_HELP.md) clears the previous mission’s help text when the next level loads. The M03 beach on PSTV was clear of M02’s completion message.

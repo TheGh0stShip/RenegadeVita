@@ -4,6 +4,8 @@ This changelog records public-facing source, process, and evidence changes. It d
 
 ## Unreleased · December 28, 2026
 
+- [Dev498](reports/DEV498_CAMPAIGN_ESCORT.md) lets the M04 prisoner retry a stalled path, points M03’s marker at the dropped keycard, keeps M05 objectives from hiding Gunner’s marker and restores the engine’s busy response to movement scripts.
+
 - [Dev497](reports/DEV497_CAMPAIGN_OBJECTIVES.md) restores the M06 courtyard marker, completes objective 604 at mission success, protects six secondary objectives in M10 during interrupted dialogue and preserves an early M11 rescue ping.
 - [Dev496](reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev496-mapped-textures) batches transformed textures and reflections. Perspective projection retains its original rendering path.
 

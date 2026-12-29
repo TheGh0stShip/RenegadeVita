@@ -1,5 +1,9 @@
 # Known gaps
 
+## M03–M11 escort checks · December 28, 2026
+
+[Dev498](DEV498_CAMPAIGN_ESCORT.md) resolved both reproduced M04 stalls. The M05 opening passed with movement at 16 and 33 ms. At 16 ms the M03 start lost Sydney in M06 and a separate M06 start failed in M07. Check the escort scripts against the events before each failure. Confirm M03’s dropped-card guidance and M05’s markers visually. Unassisted traversal remains open.
+
 ## M03–M11 · December 28, 2026
 
 [Dev497](DEV497_CAMPAIGN_OBJECTIVES.md) verified two M03 travel legs. The rest of M03 and its handoff to M04 still need an uninterrupted run. In M05 the player died before the first contact twice at a 33 ms simulation step. Test movement through the town opening. Check the M06 and M11 markers in play and the six M10 secondary objectives during overlapping dialogue. No new physical checks are scheduled.

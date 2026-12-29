@@ -1,0 +1,77 @@
+M05: isolate relocation, keep objective removals local and monitor the opening briefing before playback.
+
+--- a/scripts/Mission05.cpp
++++ b/scripts/Mission05.cpp
+@@ -241,5 +241,5 @@
+ 		case 504: 
+ 			{
+-				Commands->Set_Objective_HUD_Info(501, -1, "POG_M05_1_02.tga", IDS_POG_RENDEZVOUS);
++				Commands->Set_Objective_HUD_Info(504, -1, "POG_M05_1_02.tga", IDS_POG_CONTACT);
+ 			}
+ 			break;
+@@ -247,5 +247,5 @@
+ 		case 506: 
+ 			{
+-				Commands->Set_Objective_HUD_Info(501, -1, "POG_M05_1_02.tga", IDS_POG_RENDEZVOUS);
++				Commands->Set_Objective_HUD_Info(506, -1, "POG_M05_1_01.tga", IDS_POG_ELIMINATE);
+ 			}
+ 			break;
+@@ -292,4 +292,19 @@
+ 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+ 	{
++		if(type == M05_RELOCATE)
++		{
++			if(param == 0)
++			{
++				//Hotwire Midtro
++				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108474)));
++			}
++			if(param == 1)
++			{
++				// Gunner Midtro
++				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108475)));
++			}
++			return;
++		}
++
+ 		switch (param)
+ 		{
+@@ -333,18 +348,4 @@
+ 				break;
+ 		}
+-
+-		if(type == M05_RELOCATE)
+-		{
+-			if(param == 0)
+-			{
+-				//Hotwire Midtro
+-				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108474)));
+-			}
+-			if(param == 1)
+-			{
+-				// Gunner Midtro
+-				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108475)));
+-			}
+-		}
+ 	}
+ 
+@@ -362,8 +363,15 @@
+ 			const char *conv_name = ("M05_CON001");
+ 			int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
+-			Commands->Join_Conversation(NULL, conv_id, false, true);
+-			Commands->Join_Conversation(STAR, conv_id, false, true);
+-			Commands->Start_Conversation (conv_id, 300503);
+-			Commands->Monitor_Conversation (obj, conv_id);	
++			if (conv_id < 0)
++			{
++				Action_Complete(obj, 300503, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
++			}
++			else
++			{
++				Commands->Join_Conversation(NULL, conv_id, false, true);
++				Commands->Join_Conversation(STAR, conv_id, false, true);
++				Commands->Monitor_Conversation (obj, conv_id);
++				Commands->Start_Conversation (conv_id, 300503);
++			}
+ 		}
+ 		

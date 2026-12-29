@@ -1,0 +1,11 @@
+Propagate ActionClass::Is_Busy to script movement callbacks. Preserve the null and non-smart cases.
+
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -207,5 +207,5 @@
+ 	SmartGameObj * smart = obj->As_SmartGameObj();
+ 	if (	smart != NULL && smart->Get_Action() != NULL ) {
+-		smart->Get_Action()->Is_Busy();
++		retval = smart->Get_Action()->Is_Busy();
+ 	}
+ 

@@ -9110,6 +9110,8 @@ DECLARE_SCRIPT(M04_CargoHold_Stationary_Officer_JDG, "")
 
 DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 {
+	// Transient one-second movement sample. After load, sample again before retrying.
+	Vector3 last_rally_position = Vector3(0,0,0);
 	float last_health;
 	bool rallying;
 	bool pokable;
@@ -9206,6 +9208,20 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 				Vector3 rally_spot (-8.57f,-0.72f,-9.00f);
 				params.Set_Basic(this, 50, 100);
 				params.Set_Movement(rally_spot, 0.75f, 1.0f);
+				// A player call runs at priority 100. A normal 50 refresh cannot
+				// replace it if the path stalls. Retry only our own stalled call
+				// outside the arrival radius, leaving mechanism actions alone.
+				ActionParamsStruct active;
+				Vector3 here = Commands->Get_Position(obj);
+				if (Commands->Get_Action_Params(obj, active) && active.ObserverID == params.ObserverID &&
+					active.ActionID == params.ActionID && active.Priority == 100 &&
+					!Commands->Is_Performing_Pathfind_Action(obj) &&
+					Commands->Get_Distance(here, last_rally_position) < 0.5f &&
+					Commands->Get_Distance(here, rally_spot) > 1.0f) {
+					params.Set_Basic(this, 100, 100);
+					params.Set_Movement(rally_spot, RUN, 1.0f);
+				}
+				last_rally_position = here;
 				Commands->Action_Goto (obj, params);
 				Commands->Set_Innate_Soldier_Home_Location ( obj, rally_spot, 1.0f );
 
@@ -9215,6 +9231,7 @@ DECLARE_SCRIPT(M04_Firefight_Prisoner, "")
 			else if (param == 667)//everybody rally in front of the sub
 			{
 				const bool start_refresh = !rallying;
+				last_rally_position = Commands->Get_Position(obj);
 				rallying = true;
 				ActionParamsStruct params;
 				Vector3 rally_spot (-8.57f,-0.72f,-9.00f);

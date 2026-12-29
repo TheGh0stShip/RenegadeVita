@@ -88,21 +88,37 @@ class M04ConversationGateTests(unittest.TestCase):
 #include <cassert>
 #include <initializer_list>
 struct GameObject {} prisoner, controller, *STAR = &controller;
-struct Vector3 { Vector3(float,float,float) {} };
+struct Vector3 {
+    float x;
+    Vector3(float x=0,float=0,float=0):x(x) {}
+};
 const float RUN = 1.0f;
 struct ActionParamsStruct {
-    int priority;
-    void Set_Basic(void *, int p, int id) { priority = p; assert(id == 100); }
+    int Priority=0, ActionID=0;
+    void *ObserverID=nullptr;
+    void Set_Basic(void *owner, int p, int id) {
+        Priority=p; ActionID=id; ObserverID=owner; assert(id==100);
+    }
     void Set_Movement(Vector3,float,float) {}
 };
 struct Recorder {
     int calls = 0, delayed = 0, refresh = 0, last_priority = 0;
     bool prompt = false;
+    ActionParamsStruct active;
+    bool busy=false;
+    Vector3 position{9.3f,-13.9f,-9};
+    Vector3 Get_Position(GameObject *) { return position; }
+    float Get_Distance(Vector3 a,Vector3 b) { return a.x>b.x ? a.x-b.x : b.x-a.x; }
+    bool Get_Action_Params(GameObject *,ActionParamsStruct &p) { p=active; return true; }
+    bool Is_Performing_Pathfind_Action(GameObject *) { return busy; }
     void Enable_HUD_Pokable_Indicator(GameObject *, bool on) { prompt = on; }
     int Create_Conversation(const char *,int,int,bool) { return ++calls; }
     void Join_Conversation(GameObject *,int,bool,bool) {}
     void Start_Conversation(int,int) {}
-    void Action_Goto(GameObject *,ActionParamsStruct &p) { last_priority = p.priority; }
+    void Action_Goto(GameObject *,ActionParamsStruct &p) {
+        last_priority=p.Priority;
+        if(p.Priority>=active.Priority) active=p;
+    }
     void Set_Innate_Soldier_Home_Location(GameObject *,Vector3,float) {}
     void Send_Custom_Event(GameObject *from,GameObject *to,int type,int param,int delay) {
         assert(from == to && !type);
@@ -112,6 +128,7 @@ struct Recorder {
 } events, *Commands = &events;
 struct Prisoner {
     bool rallying = false, pokable = false;
+    Vector3 last_rally_position;
 """ + poke + custom + r"""
 };
 int main() {
@@ -129,8 +146,29 @@ int main() {
         assert(events.last_priority == 100 && events.refresh == 1);
         p.Custom(&prisoner,0,666,&controller);
         assert(events.refresh == 1);
+        events.position.x-=1;
         p.Custom(&prisoner,0,666,&prisoner);
         assert(events.refresh == 2 && events.last_priority == 50);
+        assert(events.active.Priority==100);
+        events.busy=true;
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh==3 && events.last_priority==50);
+        events.busy=false;
+        events.position.x+=0.1f;
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh==4 && events.last_priority==100);
+        events.active.ObserverID=&controller;
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh==5 && events.last_priority==50);
+        events.active.ObserverID=&p;
+        events.active.ActionID=101;
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh==6 && events.last_priority==50);
+        events.active.ActionID=100;
+        events.position.x=-8.57f;
+        p.Custom(&prisoner,0,666,&prisoner);
+        p.Custom(&prisoner,0,666,&prisoner);
+        assert(events.refresh==8 && events.last_priority==50);
     }
 }
 """)

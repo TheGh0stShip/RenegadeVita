@@ -44,6 +44,10 @@
 #include "renegade_script_pointer_exchange.h"
 #endif
 
+// Objective event 307 uses params 1-4 for status changes. The card itself
+// reports its location separately, without granting the objective.
+enum { M03_KEYCARD_DROPPED = 5 };
+
 DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 {
 	enum {WEATHER_TIMER};
@@ -59,6 +63,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 	int sender1;
 	// Vita port: bit 0 = objective 1007 added, bit 1 = keycard picked up.
 	int keycard_objective_flags;
+	int dropped_keycard_id = 0;
 	// Vita port: bit 0 = objective 1008 added, bit 1 = mainframe poked.
 	int mainframe_objective_flags;
 	// Vita port: bit 0 = objective 1004 added, bit 1 = both shore SAMs destroyed.
@@ -83,6 +88,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		SAVE_VARIABLE(shore_sam_objective_flags, 11);
 		SAVE_VARIABLE(village_sam_objective_flags, 12);
 		SAVE_VARIABLE(base_objective_flags, 13);
+		SAVE_VARIABLE(dropped_keycard_id, 14);
 	}
 
 	void Created(GameObject * obj)
@@ -96,6 +102,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		gunboat_triggered = gunboat1 = gunboat2 = gunboat3 = false;
 		rain = true;
 		keycard_objective_flags = 0;
+		dropped_keycard_id = 0;
 		mainframe_objective_flags = 0;
 		shore_sam_objective_flags = 0;
 		village_sam_objective_flags = 0;
@@ -183,6 +190,18 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		}
 	}
 	
+	void Update_Keycard_Marker()
+	{
+		if (keycard_objective_flags != 1) return; // Only while added and uncollected.
+		GameObject * target = dropped_keycard_id ? Commands->Find_Object(dropped_keycard_id) : NULL;
+		if (!target) target = Commands->Find_Object(1215546);
+		if (target)
+		{
+			Commands->Set_Objective_Radar_Blip_Object(1007, target);
+			Commands->Set_Objective_HUD_Info_Position(1007, 95, "POG_M03_1_02.tga", IDS_POG_LOCATE, Commands->Get_Position(target));
+		}
+	}
+
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
 		if (type == GUNBOAT_KILLED)
@@ -218,6 +237,16 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		// Complete_Mission_Objective(1008)). A later base-entry 300,1 is a repeat.
 		if (type == 300 && param == 1 && (base_objective_flags & 2))
 		{
+			return;
+		}
+
+		if (type == 307 && param == M03_KEYCARD_DROPPED)
+		{
+			if (sender && !(keycard_objective_flags & 2))
+			{
+				dropped_keycard_id = Commands->Get_ID(sender);
+				Update_Keycard_Marker();
+			}
 			return;
 		}
 
@@ -346,7 +375,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 			Commands->Set_Facing(chinook_obj, 0.0f);
 			Commands->Attach_Script(chinook_obj, "Test_Cinematic", "X3I_GDI_Drop_PowerUp.txt");
 			
-			Commands->Set_Objective_Status(1004, OBJECTIVE_STATUS_ACCOMPLISHED);
+			// Complete_Mission_Objective already posted the status before this timer.
 			Sam_Sites_2_Complete_Dialog();
 		}
 
@@ -357,7 +386,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 			Commands->Attach_Script(chinook_obj, "Test_Cinematic", "X3I_GDI_Drop_PowerUp.txt");
 		}
 
-		if (timer_id == 1007)
+		if (timer_id == 1007 && !(keycard_objective_flags & 2))
 		{
 			Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_PENDING);
 		}
@@ -479,12 +508,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 						Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_ACCOMPLISHED);
 					}
 				}
-				object = Commands->Find_Object(1215546);
-				if(object)
-				{
-					Commands->Set_Objective_Radar_Blip_Object(1007, object);
-					Commands->Set_Objective_HUD_Info_Position( 1007, 95, "POG_M03_1_02.tga", IDS_POG_LOCATE, Commands->Get_Position (object));
-				}
+				Update_Keycard_Marker();
 
 				/*int id = Commands->Create_Conversation("M03CON063", 99, 2000, false);
 				Commands->Join_Conversation(NULL, id);
@@ -648,6 +672,8 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 
 		if (id == 1007)
 		{
+			if (keycard_objective_flags & 2) return;
+			dropped_keycard_id = 0;
 			keycard_objective_flags |= 2; // Vita port: see Add_Mission_Objective(1007).
 		}
 
@@ -704,7 +730,7 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		if (id == 1004)
 		{
 			sam_count_2++;
-			if (sam_count_2 >= 2)
+			if (sam_count_2 == 2)
 			{
 				gunboat3 = true;
 				shore_sam_objective_flags |= 2; // Vita port: see Action_Complete(2).
@@ -4805,14 +4831,17 @@ DECLARE_SCRIPT(M03_Officer_With_Key_Card2, "")
 
 DECLARE_SCRIPT(M03_Key_Card, "")
 {
-	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+	void Created(GameObject * obj)
 	{
 		GameObject * con = Commands->Find_Object(1100004);
-		if (con)
-		{
-			//Commands->Send_Custom_Event(obj, con, 307, 3);
-			Commands->Send_Custom_Event(obj, con, 307, 1);
-		}
+		if (con) Commands->Send_Custom_Event(obj, con, 307, M03_KEYCARD_DROPPED);
+	}
+
+	void Custom(GameObject * obj, int type, int param, GameObject * sender)
+	{
+		if (type != CUSTOM_EVENT_POWERUP_GRANTED) return;
+		GameObject * con = Commands->Find_Object(1100004);
+		if (con) Commands->Send_Custom_Event(obj, con, 307, 1);
 	}
 };
 
@@ -6462,10 +6491,17 @@ DECLARE_SCRIPT (M03_Conversation_Zone, "Conv_Num:int")
 						Commands->Send_Custom_Event(obj, Commands->Find_Object (2013087), ENTERED, 0);
 
 						int id = Commands->Create_Conversation("M03CON004", 99, 2000, true);
-						Commands->Join_Conversation(NULL, id);
-						Commands->Join_Conversation(STAR, id);
-						Commands->Start_Conversation(id, 100004);
-						Commands->Monitor_Conversation(obj, id);
+						if (id < 0)
+						{
+							Action_Complete(obj, 100004, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+						}
+						else
+						{
+							Commands->Join_Conversation(NULL, id);
+							Commands->Join_Conversation(STAR, id);
+							Commands->Monitor_Conversation(obj, id);
+							Commands->Start_Conversation(id, 100004);
+						}
 					}
 				}
 				break;

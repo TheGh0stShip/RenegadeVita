@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "e3d19f3cef451304f7550c62926494f43c066e603815bb22773f6eeab08a8fcc",
-  "patch_count": 859,
+  "stage_script_sha256": "90116609072fa4ea43f33aa54ed0c56d40741ef7cc8ac26b1abd1ab529ce55cb",
+  "patch_count": 863,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4298,7 +4298,27 @@
       "path": "port/patches/scripts-a56-m11-rescue-marker.patch",
       "stage_directory": "",
       "sha256": "10a27b2eed2f188a6bb5a1c98e710c22fe2eebb2a26f57cb8dbd1a3d66b2c094"
+    },
+    {
+      "path": "port/patches/scripts-a57-m03-keycard-guidance.patch",
+      "stage_directory": "",
+      "sha256": "c7e5f08d409ea19ea0e03930567866a8875993b01abeb4cf4639d26ca532cbbe"
+    },
+    {
+      "path": "port/patches/scripts-a57-m05-objective-routing.patch",
+      "stage_directory": "",
+      "sha256": "46d55e2ceaed60e9ae34457da22003854fb51c8f4d27eacdb40edcbf74c0b146"
+    },
+    {
+      "path": "port/patches/combat-a57-path-action-busy.patch",
+      "stage_directory": "",
+      "sha256": "194c1fa87f49d0468a8b6ab9d71080f2fa61f131bbc7131d9f562be80a2be49d"
+    },
+    {
+      "path": "port/patches/scripts-a57-m04-prisoner-path-refresh.patch",
+      "stage_directory": "",
+      "sha256": "40aba06e082488d3f2d4eb2de07897bd0342848a843cb200f75e88ec02a48c20"
     }
   ],
-  "registry_sha256": "ce3773ae693271cb0c211d42715c2f2b65502ee483dc15d8d6f1723bbf6a22b0"
+  "registry_sha256": "adde18ca4257d4203238e805b830e828f5b0678e42f6ebec792718978ec657d4"
 }

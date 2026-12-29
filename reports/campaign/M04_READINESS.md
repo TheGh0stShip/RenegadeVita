@@ -1,5 +1,9 @@
 # M04 cargo ship readiness
 
+## Dev498 · December 28, 2026
+
+After M03, prisoner 3 stalled outside zone 101194 while the player waited. The priority-50 refresh could not replace the priority-100 order from the player. A stalled order can now retry at its original priority. The 16 and 33 ms runs recorded both characters inside the zone and loaded M05. A 50 ms run also won M04. Direct starts passed at all three steps. The original zone still decides when the rescue succeeds. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## December 28 · M05 reached from a selected host checkpoint
 
 In a later 33 ms test, the player and prisoner 3 entered zone 101194
@@ -18,7 +22,7 @@ The [paired saves](../DEV461_CAMPAIGN_CONTINUITY.md) verified all three card bit
 third card preceded completion of 700 by about three seconds in
 three reloads. Two separate 33 ms tests recorded the player entering
 101194. On entry, saved flags 5 through 8 of the
-[rally script](../../staging/scripts/Mission04.cpp#L9530-L9638)
+[rally script](../../staging/scripts/Mission04.cpp#L9547-L9655)
 counted prisoners 1 and 2 and the player. Prisoner 3 was uncounted.
 Primary 800 remained pending. The longer control timed out after
 55 of 55 pilot actions. Trace the third prisoner's entry and the

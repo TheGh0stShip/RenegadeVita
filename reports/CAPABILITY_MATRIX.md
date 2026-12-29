@@ -4,6 +4,7 @@
 
 | Evidence | Remaining check |
 | --- | --- |
+| [Dev498](DEV498_CAMPAIGN_ESCORT.md) · M04 rescue succeeded after M03 at 16, 33 and 50 ms. A continuous assisted run cleared M03–M11 at 33 ms. | Verify M06 and M07 escorts at 16 ms and establish unassisted play. |
 | [Dev494](DEV494_DAM_WALK.md) · On PSTV the M02 dam walk rose from 25.52 to 26.57 FPS. Only three of 21 seconds reached 30 FPS. From a later checkpoint, the game finished M02 and saved on the M03 beach. | Repeat the slowest leg, cover the M02 lift and front door, continue past the M03 beach and check the handheld. |
 | [Dev493](DEV493_WEATHER_PARTICLES.md) · Weather work fell 17.4% in one fixed PSTV view of the M02 dam. The game went from 23.68 to 24.30 FPS. | Repeat the fixed view and walk on handheld. |
 | [Dev491](DEV491_ANALOG_CONTROLS.md) · In M02 on PSTV, gentle strafing worked both ways. The diagonal changed from 12.36° to 45.25°. | Check stick drift and driving on both devices. |

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev497",
+  "milestone": "A3.5-dev498",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 859,
-  "mechanically_patched_upstream_files": 1081,
+  "patch_count": 863,
+  "mechanically_patched_upstream_files": 1085,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1504,6 +1504,7 @@
     "patch-target/combat-a54-weather-particles.patch/combat/WeatherMgr.cpp",
     "patch-target/combat-a54-weather-particles.patch/combat/WeatherMgr.h",
     "patch-target/combat-a56-m06-courtyard-completion.patch/combat/mendozabossgameobj.cpp",
+    "patch-target/combat-a57-path-action-busy.patch/combat/scriptcommands.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1759,6 +1760,9 @@
     "patch-target/scripts-a56-m06-courtyard-marker.patch/scripts/Mission06.cpp",
     "patch-target/scripts-a56-m10-secondary-conversations.patch/scripts/Mission10.cpp",
     "patch-target/scripts-a56-m11-rescue-marker.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-a57-m03-keycard-guidance.patch/scripts/Mission03.cpp",
+    "patch-target/scripts-a57-m04-prisoner-path-refresh.patch/scripts/Mission04.cpp",
+    "patch-target/scripts-a57-m05-objective-routing.patch/scripts/Mission05.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/ww3d.cpp",
@@ -10556,6 +10560,42 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a57-m03-keycard-guidance.patch",
+      "stage_directory": "",
+      "sha256": "c7e5f08d409ea19ea0e03930567866a8875993b01abeb4cf4639d26ca532cbbe",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission03.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a57-m05-objective-routing.patch",
+      "stage_directory": "",
+      "sha256": "46d55e2ceaed60e9ae34457da22003854fb51c8f4d27eacdb40edcbf74c0b146",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-a57-path-action-busy.patch",
+      "stage_directory": "",
+      "sha256": "194c1fa87f49d0468a8b6ab9d71080f2fa61f131bbc7131d9f562be80a2be49d",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-a57-m04-prisoner-path-refresh.patch",
+      "stage_directory": "",
+      "sha256": "40aba06e082488d3f2d4eb2de07897bd0342848a843cb200f75e88ec02a48c20",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission04.cpp"
       ]
     }
   ],

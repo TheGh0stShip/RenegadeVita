@@ -240,13 +240,13 @@ DECLARE_SCRIPT(M05_Objective_Controller, "")  // 100001
 		// Rendezvous with Special Forces Unit - Patch
 		case 504: 
 			{
-				Commands->Set_Objective_HUD_Info(501, -1, "POG_M05_1_02.tga", IDS_POG_RENDEZVOUS);
+				Commands->Set_Objective_HUD_Info(504, -1, "POG_M05_1_02.tga", IDS_POG_CONTACT);
 			}
 			break;
 		// Repel Black Hand assault
 		case 506: 
 			{
-				Commands->Set_Objective_HUD_Info(501, -1, "POG_M05_1_02.tga", IDS_POG_RENDEZVOUS);
+				Commands->Set_Objective_HUD_Info(506, -1, "POG_M05_1_01.tga", IDS_POG_ELIMINATE);
 			}
 			break;
 		// Assist village resistance in retaking Town Square
@@ -291,6 +291,21 @@ DECLARE_SCRIPT(M05_Objective_Controller, "")  // 100001
 	
 	void Custom(GameObject * obj, int type, int param, GameObject * sender)
 	{
+		if(type == M05_RELOCATE)
+		{
+			if(param == 0)
+			{
+				//Hotwire Midtro
+				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108474)));
+			}
+			if(param == 1)
+			{
+				// Gunner Midtro
+				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108475)));
+			}
+			return;
+		}
+
 		switch (param)
 		{
 			case 1: 
@@ -332,20 +347,6 @@ DECLARE_SCRIPT(M05_Objective_Controller, "")  // 100001
 			case 4: Commands->Set_Objective_Status(type, OBJECTIVE_STATUS_PENDING);
 				break;
 		}
-
-		if(type == M05_RELOCATE)
-		{
-			if(param == 0)
-			{
-				//Hotwire Midtro
-				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108474)));
-			}
-			if(param == 1)
-			{
-				// Gunner Midtro
-				Commands->Set_Position (STAR, Commands->Get_Position(Commands->Find_Object(108475)));
-			}
-		}
 	}
 
 	void Timer_Expired(GameObject * obj, int timer_id )
@@ -361,10 +362,17 @@ DECLARE_SCRIPT(M05_Objective_Controller, "")  // 100001
 			// Hotwire here, I can't rendezvous at your position, I've got tons of armor pounding my location in the southwest quarter.\n
 			const char *conv_name = ("M05_CON001");
 			int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
-			Commands->Join_Conversation(NULL, conv_id, false, true);
-			Commands->Join_Conversation(STAR, conv_id, false, true);
-			Commands->Start_Conversation (conv_id, 300503);
-			Commands->Monitor_Conversation (obj, conv_id);	
+			if (conv_id < 0)
+			{
+				Action_Complete(obj, 300503, ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT);
+			}
+			else
+			{
+				Commands->Join_Conversation(NULL, conv_id, false, true);
+				Commands->Join_Conversation(STAR, conv_id, false, true);
+				Commands->Monitor_Conversation (obj, conv_id);
+				Commands->Start_Conversation (conv_id, 300503);
+			}
 		}
 		
 	}

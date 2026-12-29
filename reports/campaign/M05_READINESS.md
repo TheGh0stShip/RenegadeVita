@@ -1,5 +1,9 @@
 # M05 campaign readiness
 
+## Dev498 · December 28, 2026
+
+Immediate movement reached Hotwire and completed 503 without assistance at 16 and 33 ms, both before and after these fixes. Both runs ended later in town. The opening briefing now registers the callback before playback. Relocation no longer posts a false objective update. Ending 504 or 506 leaves 501 alone. Assisted starts from M03 loaded M06 at both steps. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## Dev497 · Second simulation step
 
 The assisted town route passed at 16 ms and loaded M06. Two fresh

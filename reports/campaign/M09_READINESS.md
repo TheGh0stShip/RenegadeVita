@@ -1,5 +1,9 @@
 # M09 readiness — 2026-10-07
 
+## Dev498 · December 28, 2026
+
+The movement callback can now distinguish a busy path action from an idle one. The controller tests cover the five-second retry and suppression when the engine is busy. The assisted 33 ms run from M03 cleared M09 and loaded M10. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## Reference recheck · 2026-12-20
 
 The Steam installer's backup/2/data/M09.mix matches the emulator backup

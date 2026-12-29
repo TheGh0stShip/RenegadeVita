@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Dev498 · December 28, 2026
+
+The radar and HUD now follow the dropped card while objective 1007 is pending. The room marker is the fallback. Only a power-up grant counts as collection. The controller tests cover a drop before or after the briefing, early pickup, missing objects and late timers. Both assisted routes took the real card but did not show the pending marker. Visual confirmation remains open. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## Dev494 · From the M02 checkpoint
 
 [Dev494](../DEV494_DAM_WALK.md) entered M03 from the M02 score screen three times on PSTV. The game autosaved on the beach each time. The briefing dropped one picture on the third run and none on the first two. After movement input ended, the player died at frames 1,138 and 959. The host stopped both runs at the death screen. In the third run the player walked 25.19 units at 31.78 FPS, opened EVA straight away and exited cleanly. Play beyond the beach and check the full fifth line in stereo.

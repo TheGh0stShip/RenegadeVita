@@ -1,5 +1,9 @@
 # M07 campaign readiness
 
+## Dev498 · December 28, 2026
+
+The assisted chain from M03 won M07 and loaded M08 at 33 ms. At 16 ms a separate assisted start from M06 failed at M07 step 17 of 34. Both unassisted M07 starts failed. The 16 ms player had zero health and the 33 ms log recorded Sydney’s death while the player survived. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## Dev458 selection · December 28, 2026
 
 [Dev458](../DEV458_SAVE_IDENTITY.md) checked the original list selection after each Down press. PSTV loaded M07 from slot 03 after the player died in M03 from slot 02. The host used a copy of an M07 save to replace the starting M02 slot during play and still earned M02 rank 3.

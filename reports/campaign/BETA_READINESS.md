@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-28
 
+[Dev498](../DEV498_CAMPAIGN_ESCORT.md) cleared M03–M11 in sequence with assistance at a 33 ms step. Both previously stalled M04 runs now reach the submarine and load M05. At 16 ms the sequence failed in M06 during Sydney’s escort. None of 18 separate unassisted attempts finished its mission. The host driver restored health and supplied equipment and keys in the successful run.
+
 [Dev497 covered M03–M11 on the host](../DEV497_CAMPAIGN_OBJECTIVES.md).
 At 16 ms the M03 travel test, seven separate handoffs and M11 finale
 passed. At 33 ms the player died twice in M05 before the first contact.

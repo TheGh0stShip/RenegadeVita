@@ -1,5 +1,14 @@
 # Live engineering progress
 
+## Campaign movement and objectives · December 28, 2026
+
+[████] 4/4 [local checks](DEV498_CAMPAIGN_ESCORT.md) complete. Staging,
+regression tests, the M04 rescue after M03 and the ARM package passed.
+An assisted host run at a 33 ms step cleared M03–M11 in one session.
+The 16 ms chain lost Sydney in M06. All 18 unassisted mission starts
+ended before victory. Next, check the M06 and M07 escorts under ordinary
+play conditions. Device work remains paused.
+
 ## Campaign objectives · December 28, 2026
 
 [████] 4/4 [local checks](DEV497_CAMPAIGN_OBJECTIVES.md) complete. Staging,

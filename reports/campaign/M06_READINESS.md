@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Dev498 · December 28, 2026
+
+The 33 ms chain from M03 won M06 and entered M07. At 16 ms the same start lost Sydney during objective 611 on the way to 101570. A separate 16 ms start in M06 won. The engine now reports busy movement actions to Sydney’s retry callback. The escort still needs repeated checks under ordinary play. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).
+
 ## Dev497 · Courtyard objective
 
 The [courtyard script](../../staging/scripts/Mission06.cpp) passes the

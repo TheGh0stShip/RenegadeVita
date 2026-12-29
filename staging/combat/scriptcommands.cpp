@@ -206,7 +206,7 @@ bool	Is_Performing_Pathfind_Action( GameObject * obj )
 	//
 	SmartGameObj * smart = obj->As_SmartGameObj();
 	if (	smart != NULL && smart->Get_Action() != NULL ) {
-		smart->Get_Action()->Is_Busy();
+		retval = smart->Get_Action()->Is_Busy();
 	}
 
 	return retval;

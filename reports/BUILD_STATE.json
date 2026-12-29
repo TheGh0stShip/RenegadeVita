@@ -1,4 +1,71 @@
 {
+  "dev498_campaign_escort_20261228": {
+    "source_parent": "6e1dbb87d5efcfc0f807039717878f974d847010",
+    "report": "reports/DEV498_CAMPAIGN_ESCORT.md",
+    "status": "Internal ARM build. Alpha. Physical testing paused. No new release.",
+    "arm": {
+      "vpk": "cf5ccef4fa8be5c93e0f47e8d34b7c728345aa3779668fa29287f4c9cff8ed5d",
+      "elf": "6faaf44fbd7992522516442260aa1c8107b7078b628af36a76abbf981a9b8abd",
+      "self": "01276d16ecddf70de5ce66bd124d5be52a627d63b14d411b76263242da4d400e",
+      "checkpoint": false,
+      "artifact_hashes_verified": 18,
+      "identity_checks_passed": 19,
+      "local_install": "INSTALLED_NOT_LAUNCHED"
+    },
+    "host": {
+      "runtime_sha256": "8e23384ddcf31118ad2208caf6c91592946736c96813a86a2d295c97dfc41aa2",
+      "focused_tests": 144,
+      "pure_tests": 1431,
+      "canonical_retained_base": "dev318",
+      "assisted_from_m03": {
+        "step_33ms": {
+          "wins": [
+            "M03",
+            "M04",
+            "M05",
+            "M06",
+            "M07",
+            "M08",
+            "M09",
+            "M10",
+            "M11"
+          ],
+          "handoffs": 8,
+          "restarts": 0,
+          "deaths": 0,
+          "teleports": 0,
+          "skipped_goals": 0,
+          "restored_health_and_armor_rounded_sum": 36147
+        },
+        "step_16ms": {
+          "wins": [
+            "M03",
+            "M04",
+            "M05"
+          ],
+          "failure": "M06 escort 611, Sydney died at route step 12 of 25"
+        },
+        "step_50ms": {
+          "wins": [
+            "M03",
+            "M04"
+          ],
+          "requested_missions": 2
+        }
+      },
+      "unassisted_fresh_m03_to_m11": {
+        "steps_ms": [
+          16,
+          33
+        ],
+        "starts": 18,
+        "wins": 0,
+        "player_death": 16,
+        "mission_failure": 2
+      }
+    },
+    "hardware_tested": false
+  },
   "dev497_campaign_objectives_20261228": {
     "source_parent": "9547dd4fc18bb385825240bcd078ca2b9ecc36d3",
     "report": "reports/DEV497_CAMPAIGN_OBJECTIVES.md",

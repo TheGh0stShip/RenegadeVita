@@ -54,6 +54,29 @@ was 41.47 ms, the 95th percentile was 47.05 ms and the longest
 interval was 55.36 ms. Whole seconds contained 21 to 34 frames.
 No frame interpolation or speed change was applied.
 
+### How the excerpt compares with the whole run
+
+The PSTV logged a timestamp for every M02 frame, including the 16
+pictures that the recorder missed. The full checkpoint run averaged
+**25.0 fps**. The published excerpt averaged **25.3 fps** on the same
+clock. The longest interval in the full run was 75.045 ms, so the
+excerpt leaves out the slowest frame. Both measurements include the
+cost of recording. Neither measures a whole mission.
+
+| PSTV game clock | Frames | Median interval | Longest interval |
+| --- | ---: | ---: | ---: |
+| Whole M02 recording | 1–722 | 41.564 ms | 75.045 ms |
+| Published gameplay | 189–710 | 41.615 ms | 55.383 ms |
+
+These intervals use the game's frame log. The slightly different
+numbers above use the capture timestamps. All 522 source pictures
+in the excerpt have distinct JPEG payloads. A fresh decode of the
+published file matched every gameplay timestamp within 0.5 ms.
+The original [prerecorded movies](DEV485_MOVIE_PLAYBACK.md) run at
+15 fps. Gameplay in this clip follows the PSTV's own timing.
+
+### Playback checks
+
 The MP4 uses variable frame timing. All 986 output pictures, including
 the title card, decoded in order within 0.5 ms of the edit timestamps.
 Short fades at the audio cuts avoid clicks. The decoded stereo tracks

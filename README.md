@@ -16,7 +16,7 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physical PSTV. Gameplay starts at **0:16**. Dev483 averaged **25.3 fps** in this shot. The video preserves all 522 gameplay frames and the game’s stereo sound effects and dialogue. Loading and the start of the checkpoint are trimmed.
 
-[Watch the MP4](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4) · [Video on GitHub](https://github.com/TheGh0stShip/RenegadeVita/blob/gh-pages/dev483-pstv-m02.mp4) · [Recording details and frame timing](reports/DEV483_PSTV_VIDEO.md)
+[Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691) · [Watch from the menu](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4) · [Video on GitHub](https://github.com/TheGh0stShip/RenegadeVita/blob/gh-pages/dev483-pstv-m02.mp4) · [Recording details and frame timing](reports/DEV483_PSTV_VIDEO.md)
 
 ## Get playing
 

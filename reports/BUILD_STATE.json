@@ -1,4 +1,65 @@
 {
+  "source_after_dev500_20261229": {
+    "source_parent": "48bf7ecd99484b5b0d7a79a0eabf47e78895a082",
+    "report": "reports/BETA_CAMPAIGN_AND_ENGINE.md",
+    "status": "Internal alpha. No package or device run. Continuous and unassisted play remain open.",
+    "last_internal_package": "A3.5-dev500",
+    "stage": {
+      "patches": 879,
+      "sha256": "ff5eaddcaca4abcc4a1c3d64429d9004fe9f01c0e7072d01394f768b46a6e485"
+    },
+    "native_compile": {
+      "target": "RenegadeVitaA31",
+      "ci_fixture_label": "A3.5-dev209",
+      "elf_sha256": "25f086ec26467d769506d41f8daef00b03db60c16c4dbc3d2cfcac91ced1162e",
+      "registrations": 1637,
+      "checksums_verified": 7
+    },
+    "checks": {
+      "focused": 144,
+      "pure": 1433,
+      "fast_suite": 593,
+      "dds_alias": 32,
+      "render_state": 13,
+      "counts_overlap": true
+    },
+    "host": {
+      "runtime_sha256": "868ff8ce78ed92ae5df52788be05e92838e187b8e26c973280aeacc4c8bdb047",
+      "m08_16ms": [
+        "M09 handoff",
+        "mid-scene reload",
+        "lab reload"
+      ],
+      "assisted_from_m08": [
+        {
+          "step_ms": 16,
+          "wins": 3,
+          "loss": "M11 49/60",
+          "restored": 18189,
+          "teleports": 0,
+          "skipped": 0,
+          "m10_peak_bytes": 228681488
+        },
+        {
+          "step_ms": 33,
+          "wins": 4,
+          "loss": null,
+          "restored": 32518,
+          "teleports": 0,
+          "skipped": 0,
+          "m10_peak_bytes": 224942496
+        }
+      ]
+    },
+    "coverage": {
+      "dialogue_cases": 292,
+      "dialogue_review": 2,
+      "dialogue_missing_names": 3,
+      "authored_bindings": 7663,
+      "unresolved_bindings": 19,
+      "content_complete": false
+    }
+  },
   "dev500_engine_campaign_20261228": {
     "source_parent": "109c2f0f9afa5edf3e190c7edec797c8e60951f7",
     "report": "reports/DEV500_ENGINE_AND_CAMPAIGN.md",

@@ -139,6 +139,79 @@ int main(int argc, char **argv)
 	archive.members["text.wav"] = std::vector<unsigned char>(4000, 'x');
 	archive.broken = "broken.wav";
 	{
+		// PCM warming can supply an image before the level plan identifies
+		// the effect as shared. A later ordinary request must not unmark it.
+		A35SoundReadahead ahead(1U << 20);
+		const auto &bytes = archive.members["shot.wav"];
+		auto *data = static_cast<unsigned char *>(std::malloc(bytes.size()));
+		CHECK(data);
+		std::memcpy(data, bytes.data(), bytes.size());
+		CHECK(ahead.Remember("shot.wav", true, data, static_cast<int>(bytes.size())) && !data);
+		ahead.Plan("SHOT.wav", true, A35SoundReadahead::Planned, true);
+		ahead.Plan("shot.wav", true);
+		ahead.Set_Heap_Deficit(1U << 20);
+		ahead.Trim_Planned();
+		CHECK(!ahead.Stats().evicted && Matches(ahead.Get("shot.wav"), "shot.wav", bytes));
+	}
+	{
+		// The pressure check should drop unrequested images last-in first-out,
+		// one per frame. Opening, elevating or sharing an image protects it.
+		constexpr size_t mib = 1U << 20;
+		constexpr int size = A35SoundReadahead::kMaximumMember;
+		A35SoundReadahead ahead(24U * mib);
+		for (int i = 0; i < 48; ++i) {
+			const std::string name = "member" + std::to_string(i) + ".wav";
+			ahead.Plan(name.c_str(), false, A35SoundReadahead::Planned, i == 47);
+			auto *data = static_cast<unsigned char *>(std::malloc(size));
+			CHECK(data);
+			const auto bytes = Wave(name.c_str(), size);
+			std::memcpy(data, bytes.data(), size);
+			CHECK(ahead.Remember(name.c_str(), false, data, size) && !data);
+		}
+		CHECK(ahead.Stats().bytes == 24U * mib);
+		FileClass *live = ahead.Get("member46.wav");
+		ahead.Plan("member45.wav", false, A35SoundReadahead::Line);
+		ahead.Plan("member44.wav", false, A35SoundReadahead::Remark);
+		ahead.Set_Heap_Deficit(12U * mib);
+		for (unsigned frame = 1; frame <= 24; ++frame) {
+			ahead.Trim_Planned();
+			CHECK(ahead.Stats().evicted == frame && ahead.Stats().reclaimed_bytes == frame * size);
+		}
+		ahead.Trim_Planned();
+		CHECK(ahead.Stats().bytes == 12U * mib && ahead.Stats().peak_bytes == 24U * mib);
+		CHECK(Matches(live, "member46.wav", Wave("member46.wav", size)));
+		for (const char *name : {"member47.wav", "member46.wav", "member45.wav", "member44.wav", "member19.wav"})
+			CHECK(Matches(ahead.Get(name), name, Wave(name, size)));
+		CHECK(!ahead.Get("member20.wav") && !ahead.Get("member43.wav"));
+		ahead.Plan("small.wav", true);
+		const int before = archive.requests;
+		CHECK(!ahead.Pump(archive) && archive.requests == before);
+		ahead.Plan("taunt.wav", true, A35SoundReadahead::Line);
+		Drain(ahead, archive);
+		CHECK(Matches(ahead.Get("taunt.wav"), "taunt.wav", archive.members["taunt.wav"]));
+		ahead.Set_Heap_Deficit(0U);
+		Drain(ahead, archive);
+		CHECK(Matches(ahead.Get("small.wav"), "small.wav", archive.members["small.wav"]));
+	}
+	{
+		A35SoundReadahead ahead(1U << 20);
+		ahead.Plan("flat.wav", false);
+		Drain(ahead, archive);
+		for (int i = 0; i < 64; ++i) ahead.Plan(("later" + std::to_string(i)).c_str(), true);
+		ahead.Set_Heap_Deficit(1);
+		ahead.Trim_Planned();
+		CHECK(ahead.Stats().bytes == 30000U);
+		ahead.Trim_Planned();
+		CHECK(!ahead.Stats().bytes && ahead.Stats().evicted == 1U);
+		ahead.Plan("flat.wav", false, A35SoundReadahead::Line);
+		Drain(ahead, archive);
+		CHECK(Matches(ahead.Get("flat.wav"), "flat.wav", archive.members["flat.wav"]));
+		ahead.Clear();
+		ahead.Plan("small.wav", true);
+		Drain(ahead, archive);
+		CHECK(ahead.Stats().bytes == 5000U && !ahead.Stats().reclaimed_bytes);
+	}
+	{
 		A35SoundReadahead ahead(1U << 20);
 		CHECK(!ahead.Pump(archive) && !ahead.Get("shot.wav"));
 		for (const char *name : { "shot.wav", "taunt.wav", "missing.wav", "broken.wav", "text.wav", "huge.wav" })

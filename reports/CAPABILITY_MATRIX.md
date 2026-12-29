@@ -1,5 +1,12 @@
 # Capability matrix
 
+## December 29, 2026
+
+| Evidence | Remaining check |
+| --- | --- |
+| [M08 host checks](BETA_CAMPAIGN_AND_ENGINE.md) passed a handoff and two reloads with objective 805 pending before victory and credited afterward. | Confirm HUD direction, range and EVA history visually. Recheck natural campaign progression. |
+| Host tests covered speaker handoffs, localized warnings and the texture and audio memory paths. | Measure native audio timing, texture uploads and heap pressure. |
+
 ## December 28, 2026
 
 | Evidence | Remaining check |

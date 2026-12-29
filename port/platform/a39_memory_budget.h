@@ -78,6 +78,16 @@ inline uint64_t Heap_Left(uint64_t limit, uint64_t claimed, uint64_t top)
 	return (limit > claimed ? limit - claimed : 0U) + top;
 }
 
+// A small top chunk can just mean that usable space is split across the
+// arena. Reclaim optional data only if total space is also below the reserve.
+inline uint64_t Play_Heap_Deficit(uint64_t limit, uint64_t used, uint64_t left)
+{
+	const uint64_t reserve = static_cast<uint64_t>(Floors_Of(LEVEL_TEXTURES).heap_mib) << 20U;
+	const uint64_t unused = limit > used ? limit - used : 0U;
+	const uint64_t available = unused > left ? unused : left;
+	return available < reserve ? reserve - available : 0U;
+}
+
 // Bytes the user may still take. Without a graphics figure only the heap counts.
 inline uint64_t Allowance(User user, const Free &free)
 {

@@ -61,6 +61,7 @@
 #include "activeconversation.h"
 #include "conversation.h"
 #include "combat.h"
+#include "objectives.h"
 #include "assetmgr.h"
 #include "ccamera.h"
 #include "gameobjmanager.h"
@@ -2886,6 +2887,15 @@ RaveshawBossGameObjClass::STATE_IMPL_THINK(RAVESHAW_STATE_DEATH_LANDING) (void)
 			//
 			//	Trigger mission success
 			//
+			// The native landing owns victory. The script's 805 completion
+			// event would invoke Mission_Complete a second time.
+			for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
+				const Objective *objective = ObjectiveManager::Get_Objective (i);
+				if (objective->ID == 805 && objective->Status == ObjectiveManager::STATUS_IS_PENDING) {
+					ObjectiveManager::Set_Objective_Status (805, ObjectiveManager::STATUS_ACCOMPLISHED);
+					break;
+				}
+			}
 			CombatManager::Mission_Complete (true);
 		}
 	} else {

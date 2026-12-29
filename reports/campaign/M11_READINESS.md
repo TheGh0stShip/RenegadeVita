@@ -1,5 +1,9 @@
 # M11 readiness (final campaign mission)
 
+## Escort warnings · December 29, 2026
+
+All three warnings now register before starting and clear their playing flags on interruption. A subsequent damage event can retry the same warning while Sydney is alive. The failure timer, health and mission-end conditions are unchanged. Assisted losses remain possible. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).
+
 ## Dev500 · December 28, 2026
 
 The 33 ms start from M03 lost Sydney at the final platform, before escort step 56 could finish. The separate 33 ms run starting in M07 completed the same sequence and won M11. Starting in M08 at 16 ms led to another loss at step 56. Both assisted starts in M11 won. A successful late start does not establish reliable full-campaign completion. [Host checks and limits](../DEV500_ENGINE_AND_CAMPAIGN.md).

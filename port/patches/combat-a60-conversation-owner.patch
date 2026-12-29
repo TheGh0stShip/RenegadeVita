@@ -1,0 +1,10 @@
+Allow the original actor to identify the conversation that currently controls it.
+
+--- a/combat/physicalgameobj.h
++++ b/combat/physicalgameobj.h
+@@ -240,4 +240,5 @@
+ 	void				Enable_Innate_Conversations( bool enable )				{ IsInnateConversationsEnabled = enable; }
+ 	bool				Is_In_Conversation( void ) const							{ return ActiveConversation != NULL; }
++	bool				Owns_Conversation(const ActiveConversationClass *conversation) const { return ActiveConversation == conversation; }
+ 	void				Set_Conversation( ActiveConversationClass *conversation );
+ 

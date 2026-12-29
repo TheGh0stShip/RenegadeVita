@@ -1,4 +1,6 @@
-# Campaign beta readiness · 2026-12-28
+# Campaign beta readiness · 2026-12-29
+
+[Work after dev500](../BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged. Physical acceptance, normal play, performance and [retail-content coverage](../RETAIL_CONTENT_PARITY_CONTRACT.md) remain open.
 
 [Dev500](../DEV500_ENGINE_AND_CAMPAIGN.md) passed the native build and focused engine checks. The 33 ms assisted route from M03 cleared M03–M10 and lost Sydney at M11 step 56. A separate 33 ms start in M07 completed all five remaining missions. At 16 ms the M03 start failed in M06 and the M07 start failed at step 17. All 18 unassisted starts ended before victory. Keep campaign readiness open.
 

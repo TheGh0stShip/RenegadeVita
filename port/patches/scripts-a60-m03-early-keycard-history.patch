@@ -1,0 +1,40 @@
+Record a confirmed early keycard grant in EVA even when the briefing is bypassed.
+
+--- a/scripts/Mission03.cpp
++++ b/scripts/Mission03.cpp
+@@ -498,15 +498,11 @@
+ 		case 1007:
+ 			{
++				// The grant can arrive before M03CON004, or skip the briefing
++				// entirely. A later duplicate briefing must never reopen the row.
++				if (keycard_objective_flags & 1) break;
++				keycard_objective_flags |= 1;
+ 				Commands->Add_Objective(id, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M03_02, NULL, IDS_Enc_Obj_Primary_M03_02);
+-				// Vita port: the keycard can be picked up while M03CON004 still plays,
+-				// before its end callback adds 1007. Credit the pickup once here.
+-				if (!(keycard_objective_flags & 1))
+-				{
+-					keycard_objective_flags |= 1;
+-					if (keycard_objective_flags & 2)
+-					{
+-						Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_ACCOMPLISHED);
+-					}
+-				}
++				if (keycard_objective_flags & 2)
++					Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_ACCOMPLISHED);
+ 				Update_Keycard_Marker();
+ 
+@@ -675,5 +671,12 @@
+ 			if (keycard_objective_flags & 2) return;
+ 			dropped_keycard_id = 0;
+-			keycard_objective_flags |= 2; // Vita port: see Add_Mission_Objective(1007).
++			if (!(keycard_objective_flags & 1))
++			{
++				// Create the authored EVA entry silently. The normal completion
++				// below reveals it once without announcing a new pending objective.
++				keycard_objective_flags |= 1;
++				Commands->Add_Objective(id, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_HIDDEN, IDS_Enc_ObjTitle_Primary_M03_02, NULL, IDS_Enc_Obj_Primary_M03_02);
++			}
++			keycard_objective_flags |= 2;
+ 		}
+ 

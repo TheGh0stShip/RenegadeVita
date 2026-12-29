@@ -42,6 +42,12 @@
 #include <stdio.h>
 
 // Objective Controller
+// Also supplies a fixed HUD position for old delayed events sent by the player.
+static Vector3 M08_Raveshaw_Spawn()
+{
+	return Vector3 (-127.209F, 484.503F, -189.532F);
+}
+
 DECLARE_SCRIPT(M08_Objective_Controller, "")   // 100002
 {
 	
@@ -69,7 +75,7 @@ DECLARE_SCRIPT(M08_Objective_Controller, "")   // 100002
 		Add_An_Objective(809);
 	}
 
-	void Add_An_Objective(int id)
+	void Add_An_Objective(int id, GameObject *sender = NULL)
 	{
 		GameObject *object;
 		
@@ -129,7 +135,11 @@ DECLARE_SCRIPT(M08_Objective_Controller, "")   // 100002
 		case 805: 
 			{
 				Commands->Add_Objective(805, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M08_04, NULL, IDS_Enc_Obj_Primary_M08_04);
-				Commands->Set_Objective_HUD_Info(805, 90.0f, "POG_M08_1_01.tga", IDS_POG_ELIMINATE);
+				// Follow the actual spawned character. Legacy saves used STAR as the sender.
+				object = sender != STAR ? sender : NULL;
+				if (object) Commands->Set_Objective_Radar_Blip_Object(805, object);
+				Commands->Set_Objective_HUD_Info_Position(805, 90.0f, "POG_M08_1_01.tga", IDS_POG_ELIMINATE,
+					object ? Commands->Get_Position(object) : M08_Raveshaw_Spawn());
 				
 			}
 			break;
@@ -204,19 +214,19 @@ DECLARE_SCRIPT(M08_Objective_Controller, "")   // 100002
 		// Destroy Mutated Raveshaw
 		case 805: 
 			{
-				Commands->Set_Objective_HUD_Info(806, -1, "POG_M08_1_02.tga", IDS_POG_DISABLE);
+				Commands->Set_Objective_HUD_Info(805, -1, "POG_M08_1_01.tga", IDS_POG_ELIMINATE);
 			}
 			break;
 		// Disable Research Station Alpha
 		case 806: 
 			{
-				Commands->Set_Objective_HUD_Info(801, -1, "POG_M08_1_02.tga", IDS_POG_ESCAPE);
+				Commands->Set_Objective_HUD_Info(806, -1, "POG_M08_2_02.tga", IDS_POG_DISABLE);
 			}
 			break;
 		// Disable Research Station Beta
 		case 807: 
 			{
-				Commands->Set_Objective_HUD_Info(807, -1, "POG_M08_1_03.tga", IDS_POG_DISABLE);
+				Commands->Set_Objective_HUD_Info(807, -1, "POG_M08_2_03.tga", IDS_POG_DISABLE);
 			}
 			break;
 		}
@@ -246,7 +256,7 @@ DECLARE_SCRIPT(M08_Objective_Controller, "")   // 100002
 				}
 				break;
 			case 3: 
-					Add_An_Objective(type);
+					Add_An_Objective(type, sender);
 				break;
 			case 4: 
 					Commands->Set_Objective_Status(type, OBJECTIVE_STATUS_PENDING);
@@ -303,9 +313,6 @@ DECLARE_SCRIPT(M08_Havoc_DLS, "")
 		{
 			Commands->Set_Position (obj, Commands->Get_Position(Commands->Find_Object(108819)));
 			
-			// Mission objective to destroy raveshaw
-			Commands->Send_Custom_Event(obj, Commands->Find_Object(100002), 805, 3, 2.0f);
-
 			//
 			//	Play the boss music
 			//
@@ -314,10 +321,12 @@ DECLARE_SCRIPT(M08_Havoc_DLS, "")
 			//
 			//	Create the Raveshaw Boss character
 			//
-			GameObject *raveshaw = Commands->Create_Object ("Raveshaw", Vector3 (-127.209F, 484.503F, -189.532F));
+			GameObject *raveshaw = Commands->Create_Object ("Raveshaw", M08_Raveshaw_Spawn());
 			if (raveshaw != NULL) {
 				Commands->Set_Facing (raveshaw, 0.0F);
 			}
+			// The existing timer retains a remappable sender reference.
+			Commands->Send_Custom_Event(raveshaw ? raveshaw : obj, Commands->Find_Object(100002), 805, 3, 2.0f);
 
 		}
 	}

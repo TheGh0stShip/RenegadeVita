@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "3b3f410a8c521c8f769d19be9c5fe27f56437b360b42f8e9b45d9a5fe2d7c927",
-  "patch_count": 869,
+  "stage_script_sha256": "32cae3f95deb593f506c4fd7f4115a51ad5058ced49e4fa9aeb14907060a34c1",
+  "patch_count": 879,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4348,7 +4348,57 @@
       "path": "port/patches/wwui-a58-map-viewport.patch",
       "stage_directory": "",
       "sha256": "be182a8de5d02733ab571ddf7f213ebcd49a6585b188dda29b636135bc757503"
+    },
+    {
+      "path": "port/patches/combat-a60-conversation-owner.patch",
+      "stage_directory": "",
+      "sha256": "d8e1e5ed04d15ca9afbf0fdb406381c915ec6b1b7a835f9f15a3daf1a161b1f1"
+    },
+    {
+      "path": "port/patches/combat-a60-key-dialogue-lifetime.patch",
+      "stage_directory": "",
+      "sha256": "4e04e005d6af176f63b49f120f0ee1838b196d49f5fb35eef842c9d5cef03274"
+    },
+    {
+      "path": "port/patches/combat-a60-dialogue-ownership.patch",
+      "stage_directory": "",
+      "sha256": "ba8fcb3d50f229985cd81e8ae5bb5531bf6a093ece61a465600637c02159c3b4"
+    },
+    {
+      "path": "port/patches/scripts-a60-m11-escort-warnings.patch",
+      "stage_directory": "",
+      "sha256": "27fb55ae3af4f4cf927c3031bf4a1de66815fa7f64a804c6938bd22f7f30ffec"
+    },
+    {
+      "path": "port/patches/scripts-a60-m03-early-keycard-history.patch",
+      "stage_directory": "",
+      "sha256": "a775cc2a426e01641563fb0a24ca079da6708937c6b31e1eb63f77dad19b17ec"
+    },
+    {
+      "path": "port/patches/scripts-a61-m08-objective-targets.patch",
+      "stage_directory": "",
+      "sha256": "7e1afc04e5e6336b84e63e5d2b5a859e3386eda8fd0dd13df6661a54010ae9be"
+    },
+    {
+      "path": "port/patches/combat-a61-m08-objective-credit.patch",
+      "stage_directory": "",
+      "sha256": "338d0438f1d184c6ee8e569e2cc9f82f18afb25c71bfbb7fc5d0f6c562032a9a"
+    },
+    {
+      "path": "port/patches/combat-a61-script-stop-reference.patch",
+      "stage_directory": "",
+      "sha256": "3dd03c9242d74b3106662410d4f1daf84f0e91b99b00679029ed8e0eca9f1c53"
+    },
+    {
+      "path": "port/patches/combat-a62-localized-announcement.patch",
+      "stage_directory": "",
+      "sha256": "9d066764e01c4d1f3dbb6287c12a56f41a1c27236ddd29adec227d80f4efc0cf"
+    },
+    {
+      "path": "port/patches/scripts-a62-m10-radar-notice.patch",
+      "stage_directory": "",
+      "sha256": "83dcaea9039fd0f66735b6dd9041e6b6b139e67b280b616874d56809993c8cc1"
     }
   ],
-  "registry_sha256": "2442fd6e5a4fe424bbc59d6b36e8ff9724c04e405d37872e78a8efe50582597d"
+  "registry_sha256": "ff5eaddcaca4abcc4a1c3d64429d9004fe9f01c0e7072d01394f768b46a6e485"
 }

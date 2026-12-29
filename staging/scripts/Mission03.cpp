@@ -497,17 +497,13 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 			break;
 		case 1007:
 			{
+				// The grant can arrive before M03CON004, or skip the briefing
+				// entirely. A later duplicate briefing must never reopen the row.
+				if (keycard_objective_flags & 1) break;
+				keycard_objective_flags |= 1;
 				Commands->Add_Objective(id, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M03_02, NULL, IDS_Enc_Obj_Primary_M03_02);
-				// Vita port: the keycard can be picked up while M03CON004 still plays,
-				// before its end callback adds 1007. Credit the pickup once here.
-				if (!(keycard_objective_flags & 1))
-				{
-					keycard_objective_flags |= 1;
-					if (keycard_objective_flags & 2)
-					{
-						Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_ACCOMPLISHED);
-					}
-				}
+				if (keycard_objective_flags & 2)
+					Commands->Set_Objective_Status(1007, OBJECTIVE_STATUS_ACCOMPLISHED);
 				Update_Keycard_Marker();
 
 				/*int id = Commands->Create_Conversation("M03CON063", 99, 2000, false);
@@ -674,7 +670,14 @@ DECLARE_SCRIPT(M03_Objective_Controller, "")  //1100004
 		{
 			if (keycard_objective_flags & 2) return;
 			dropped_keycard_id = 0;
-			keycard_objective_flags |= 2; // Vita port: see Add_Mission_Objective(1007).
+			if (!(keycard_objective_flags & 1))
+			{
+				// Create the authored EVA entry silently. The normal completion
+				// below reveals it once without announcing a new pending objective.
+				keycard_objective_flags |= 1;
+				Commands->Add_Objective(id, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_HIDDEN, IDS_Enc_ObjTitle_Primary_M03_02, NULL, IDS_Enc_Obj_Primary_M03_02);
+			}
+			keycard_objective_flags |= 2;
 		}
 
 		if (id == 1008)

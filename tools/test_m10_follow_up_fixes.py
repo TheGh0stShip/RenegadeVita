@@ -228,6 +228,98 @@ int main() {
         self.assertRegex(add_fn, r'if \( Find_Objective\( id \) != NULL \) \{\s*'
                          r'Debug_Say\(\( "Adding a duplicate Objective ID\\n" \)\);\s*return;')
 
+    def test_shared_radar_warning(self):
+        scripts = MISSION10.read_text(encoding="latin1")
+        commands = (ROOT / "staging/combat/scriptcommands.cpp").read_text(encoding="latin1")
+        scramble = script_body(scripts, "M10_Radar_Scramble")
+        restore = script_body(scripts, "M10_Radar_UnScramble")
+        code = r"""
+#include <cassert>
+#include <cstring>
+#include "string_ids.h"
+static_assert(IDS_M01DSGN_DSGN0281I1EVAG_TXT == 3765);
+enum { ENTERED = 1 };
+struct GameObject { int id; } zones[] = {{1110022}, {1100160}, {1153932}, {1153931}};
+struct ConversationMgrClass {
+    static inline bool key;
+    static bool Is_Key_Conversation_Playing() { return key; }
+};
+struct SoldierGameObj {
+    static inline int spoken;
+    static void Say_Dynamic_Dialogue(int text, SoldierGameObj *actor) {
+        assert(text == 3765 && !actor);
+        ++spoken;
+    }
+};
+@ANNOUNCE@
+struct Sink {
+    bool radar=true, missing=false;
+    int lookups=0, disabled=0, start=0, joined=0, monitored=0;
+    GameObject *offline=nullptr;
+    float Get_Health(GameObject *g) { return g == offline ? 0 : 100; }
+    GameObject *Find_Object(int id) {
+        for (auto &zone : zones) if (zone.id == id) return &zone;
+        assert(false); return nullptr;
+    }
+    void Send_Custom_Event(GameObject*, GameObject*, int, int);
+    int Create_Conversation(const char *name, int priority, int distance, bool interruptible) {
+        assert(!strcmp(name,"M03CON068") && priority==99 && distance==2000 && !interruptible);
+        ++lookups;
+        return missing ? -1 : 37;
+    }
+    void Join_Conversation(GameObject *g, int id) { assert(!g && id==37); ++joined; }
+    void Start_Conversation(int id, int action) { assert(id==37 && action==100068); ++start; }
+    void Monitor_Conversation(GameObject *g, int id) { assert(g==zones && id==37); ++monitored; }
+    void Enable_Radar(bool on) { radar=on; disabled += !on; }
+} sink, *Commands=&sink;
+struct Zone {
+    bool already_entered=false;
+    @CUSTOM@
+    @ENTER@
+} a, b;
+struct Exit { @EXIT@ };
+void Sink::Send_Custom_Event(GameObject *sender, GameObject *dest, int type, int param) {
+    assert(dest == zones || dest == zones+1);
+    (dest == zones ? a : b).Custom(dest,type,param,sender);
+}
+int main() {
+    for (int scenario=0; scenario<3; ++scenario) {
+        a=Zone{}; b=Zone{}; sink=Sink{};
+        sink.missing=scenario!=0;
+        SoldierGameObj::spoken=0;
+        ConversationMgrClass::key=scenario==2;
+        for (int i : {2,3}) {
+            sink.offline=zones+i;
+            a.Entered(zones,nullptr);
+            assert(sink.radar && !sink.lookups && !a.already_entered && !b.already_entered);
+        }
+        sink.offline=nullptr;
+        a.Entered(zones,nullptr);
+        assert(!sink.radar && a.already_entered && b.already_entered);
+        Exit{}.Entered(nullptr,nullptr);
+        assert(sink.radar);
+        b.Entered(zones+1,nullptr);
+        assert(!sink.radar && sink.disabled==2 && sink.lookups==1);
+        assert(sink.start==(scenario==0) && sink.joined==sink.start && sink.monitored==sink.start);
+        assert(SoldierGameObj::spoken==(scenario==1));
+    }
+}
+"""
+        for tag, source, name in (
+            ("ANNOUNCE", commands, "void A35_Play_Non_Key_Announcement("),
+            ("CUSTOM", scramble, "void Custom("),
+            ("ENTER", scramble, "void Entered ("),
+            ("EXIT", restore, "void Entered ("),
+        ):
+            code = code.replace(f"@{tag}@", block(source, name))
+        with tempfile.TemporaryDirectory() as folder:
+            exe = Path(folder) / "radar"
+            subprocess.run(["g++", "-std=c++17", "-include", "initializer_list",
+                            "-I", str(MISSION10.parent), "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-no-pie", "-x", "c++", "-", "-o", str(exe)],
+                           input=code, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_patches_registered_after_resend_patch(self):
         stage = STAGE.read_text()
         previous = stage.index(PREVIOUS)

@@ -41,7 +41,7 @@ class A35SoundReadahead {
 public:
 	struct Statistics {
 		unsigned planned, read, failed, used, overtaken, late, evicted;
-		size_t bytes, peak_bytes;
+		size_t bytes, peak_bytes, reclaimed_bytes;
 	};
 
 	// WWAudio streams larger files. A stream opens its file twice, and again
@@ -102,6 +102,34 @@ public:
 	void Set_Budget(size_t bytes) { budget = bytes; }
 	size_t Budget() const { return budget; }
 
+	// Only the game thread changes the plan. Under pressure suspend background
+	// filling, but keep accepting live dialogue and nearby remarks.
+	void Set_Heap_Deficit(size_t bytes)
+	{
+		pause_planned = bytes != 0U;
+		trim_target = statistics.bytes > bytes ? statistics.bytes - bytes : 0U;
+		trim_cursor = pause_planned ? entries.size() : 0U;
+	}
+
+	// One release per frame, from the back of the plan. Never wait for the
+	// reader or reclaim a stream, a shared effect, or an elevated request.
+	void Trim_Planned()
+	{
+		if (!trim_cursor || batch != nullptr) return;
+		if (statistics.bytes <= trim_target) {
+			trim_cursor = 0U;
+			return;
+		}
+		for (unsigned inspected = 0; trim_cursor && inspected < 64U; ++inspected) {
+			Entry &entry = entries[--trim_cursor];
+			if (entry.state != Ready || entry.rank != Planned || entry.shared ||
+					entry.uses || entry.shared_image || !entry.data) continue;
+			statistics.reclaimed_bytes += static_cast<size_t>(entry.size);
+			Drop(entry);
+			break;
+		}
+	}
+
 	// Adds a name behind those already planned. Lines are read next, then
 	// remarks, each in the order given.
 	void Plan(const char *name, bool positional, Rank rank = Planned, bool shared = false)
@@ -113,6 +141,9 @@ public:
 		const auto found = index.find(key);
 		if (found != index.end()) {
 			Entry &known = entries[found->second];
+			// PCM warming can remember the bytes before the level plan
+			// identifies the effect as shared. Never demote it on reuse.
+			known.shared = known.shared || shared;
 			if (rank <= known.rank) return;
 			known.rank = rank;
 			if (known.state == Evicted) known.state = Queued;
@@ -151,6 +182,7 @@ public:
 		size_t next;
 		while (Next(next)) {
 			Entry &entry = entries[next];
+			if (pause_planned && entry.rank == Planned) return false;
 			// Begin_Batch also records sizes it could never fit. Don't let one
 			// block every later request when the level has a small allowance.
 			if (entry.size > 0 && static_cast<size_t>(entry.size) > budget) {
@@ -361,6 +393,8 @@ public:
 		index.clear();
 		for (auto &queue : front) queue.clear();
 		cursor = 0U;
+		trim_cursor = trim_target = 0U;
+		pause_planned = false;
 		statistics = {};
 	}
 
@@ -471,6 +505,8 @@ private:
 	std::unordered_map<std::string, size_t> index;
 	std::vector<size_t> front[3]; // by rank, planned ones follow the cursor
 	size_t cursor = 0U;
+	size_t trim_cursor = 0U, trim_target = 0U;
+	bool pause_planned = false;
 	size_t reading = 0U;
 	bool running = false; // a job is with the reader
 	FileFactoryClass *source = nullptr;

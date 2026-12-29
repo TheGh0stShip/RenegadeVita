@@ -53,7 +53,7 @@ struct Script {
     int Get_Int_Parameter(const char*) { return 4; }
 };
 struct Objective {
-    int added=0, changes=0, status=-1, radar=0, message=-1, priority=-1;
+    int added=0, initial=-1, changes=0, status=-1, radar=0, message=-1, priority=-1;
     float x=0;
     std::string texture;
 };
@@ -73,7 +73,7 @@ struct Table {
     void Set_Position(GameObject *g,Vector3 p) { assert(g==STAR); moves=int(p.x); }
     bool Has_Key(GameObject*,int) { return false; }
     void Add_Objective(int id,int,int status,int,void*,int) {
-        auto& o=objectives[id]; ++o.added; o.status=status;
+        auto& o=objectives[id]; ++o.added; o.initial=o.status=status;
     }
     void Set_Objective_Radar_Blip_Object(int id,GameObject *g) { objectives[id].radar=g->id; }
     void Set_Objective_HUD_Info(int id,float p,const char *texture,int msg) {
@@ -129,11 +129,16 @@ void guidance(int order) {
     if(order!=0) {
         assert(!o.added && !o.radar);
         if(order==2) sink.present=false;
-        if(order==3) key.Custom(&card,CUSTOM_EVENT_POWERUP_GRANTED,0,STAR);
-        m.Custom(&controller,307,3,&zone);
+        if(order>=3) {
+            key.Custom(&card,CUSTOM_EVENT_POWERUP_GRANTED,0,STAR);
+            assert(o.added==1 && o.initial==OBJECTIVE_STATUS_HIDDEN && o.changes==1);
+            assert(o.status==OBJECTIVE_STATUS_ACCOMPLISHED && !o.radar && o.priority==-1);
+        }
+        // Holding the card can bypass the briefing zone completely.
+        if(order!=4) m.Custom(&controller,307,3,&zone);
     }
-    if(order==3) {
-        assert(!o.radar && o.status==OBJECTIVE_STATUS_ACCOMPLISHED);
+    if(order>=3) {
+        assert(!o.radar && o.status==OBJECTIVE_STATUS_ACCOMPLISHED && o.changes==1);
     } else {
         assert(o.radar==(order==2 ? 1215546 : card.id) && o.x==o.radar);
         assert(o.priority==95 && o.message==IDS_POG_LOCATE && !o.changes);
@@ -220,7 +225,7 @@ void briefing(int mission,int mode) {
 int main(int argc,char **argv) {
     assert(argc==2);
     std::string which=argv[1];
-    if(which=="guidance") for(int n: {0,1,2,3}) guidance(n);
+    if(which=="guidance") for(int n: {0,1,2,3,4}) guidance(n);
     else if(which=="feedback") feedback();
     else if(which=="shared") shared_target();
     else if(which=="routing") for(int id: {504,506}) for(int param: {1,2}) routing(id,param);

@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## December 29, 2026
+
+[The latest ARM link](BETA_CAMPAIGN_AND_ENGINE.md) includes the dialogue, objective, Targa and sound changes. Prioritize an independent review of the remaining authored bindings, repeatable M07 and M11 escort outcomes, and native memory and sound timing evidence when hardware testing resumes. Keep [beta readiness](campaign/BETA_READINESS.md) open.
+
 ## December 28, 2026
 
 Keep the [campaign beta gates](campaign/BETA_READINESS.md) open.

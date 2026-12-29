@@ -1,5 +1,9 @@
 # M03 readiness: source and retail-data trace
 
+## Keycard history · December 29, 2026
+
+An early pickup can bypass the briefing entirely. A confirmed grant now creates a hidden 1007 entry when needed, then credits it once. A late briefing leaves the completed entry alone. Both host steps recorded completed 1007. Check EVA and guidance visually. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).
+
 ## Dev498 · December 28, 2026
 
 The radar and HUD now follow the dropped card while objective 1007 is pending. The room marker is the fallback. Only a power-up grant counts as collection. The controller tests cover a drop before or after the briefing, early pickup, missing objects and late timers. Both assisted routes took the real card but did not show the pending marker. Visual confirmation remains open. [Host checks and limits](../DEV498_CAMPAIGN_ESCORT.md).

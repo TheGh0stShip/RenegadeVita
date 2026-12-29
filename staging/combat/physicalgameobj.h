@@ -239,6 +239,7 @@ public:
 	bool				Are_Innate_Conversations_Enabled( void )				{ return Get_Definition().AllowInnateConversations && IsInnateConversationsEnabled; }
 	void				Enable_Innate_Conversations( bool enable )				{ IsInnateConversationsEnabled = enable; }
 	bool				Is_In_Conversation( void ) const							{ return ActiveConversation != NULL; }
+	bool				Owns_Conversation(const ActiveConversationClass *conversation) const { return ActiveConversation == conversation; }
 	void				Set_Conversation( ActiveConversationClass *conversation );
 
 	void				Hide_Muzzle_Flashes( bool hide = true );

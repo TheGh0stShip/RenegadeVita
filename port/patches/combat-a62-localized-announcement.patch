@@ -1,0 +1,18 @@
+Permit a localized non-key announcement without a temporary conversation definition.
+
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -2531,4 +2531,13 @@
+ }
+ 
++// Some level scripts reference a single off-screen remark in a different
++// map. Keep the original translation, voice, caption and key priority without
++// creating a temporary definition that would be missing on save restoration.
++void A35_Play_Non_Key_Announcement(int text_id)
++{
++	if (!ConversationMgrClass::Is_Key_Conversation_Playing ())
++		SoldierGameObj::Say_Dynamic_Dialogue (text_id, NULL);
++}
++
+ int	Create_Conversation( const char *conversation_name, int priority, float max_dist, bool is_interruptable )
+ {

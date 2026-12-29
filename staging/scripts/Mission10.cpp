@@ -4489,6 +4489,8 @@ DECLARE_SCRIPT (M10_Pokeable_Item_OnePoke, "")
 	}
 };
 
+extern void A35_Play_Non_Key_Announcement(int text_id);
+
 DECLARE_SCRIPT(M10_Radar_Scramble, "")
 {
 	bool already_entered;
@@ -4522,9 +4524,15 @@ DECLARE_SCRIPT(M10_Radar_Scramble, "")
 				already_entered = true;
 
 				int id = Commands->Create_Conversation("M03CON068", 99, 2000, false);
-				Commands->Join_Conversation(NULL, id);
-				Commands->Start_Conversation(id, 100068);
-				Commands->Monitor_Conversation(obj, id);
+				if (id < 0) {
+					// M03CON068 is local to M03. Its sole remark is the
+					// shared EVA warning, not the unrelated M10CON068.
+					A35_Play_Non_Key_Announcement(IDS_M01DSGN_DSGN0281I1EVAG_TXT);
+				} else {
+					Commands->Join_Conversation(NULL, id);
+					Commands->Start_Conversation(id, 100068);
+					Commands->Monitor_Conversation(obj, id);
+				}
 			}
 			Commands->Enable_Radar ( false );
 		}

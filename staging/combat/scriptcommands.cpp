@@ -2530,6 +2530,15 @@ void	Attach_To_Object_Bone( GameObject * object, GameObject * host_object, const
 	}
 }
 
+// Some level scripts reference a single off-screen remark in a different
+// map. Keep the original translation, voice, caption and key priority without
+// creating a temporary definition that would be missing on save restoration.
+void A35_Play_Non_Key_Announcement(int text_id)
+{
+	if (!ConversationMgrClass::Is_Key_Conversation_Playing ())
+		SoldierGameObj::Say_Dynamic_Dialogue (text_id, NULL);
+}
+
 int	Create_Conversation( const char *conversation_name, int priority, float max_dist, bool is_interruptable )
 {
 	int active_conversation_id = -1;
@@ -2685,6 +2694,7 @@ void	Stop_Conversation( int active_conversation_id )
 		//	Stop the conversation
 		//
 		active_conversation->Stop_Conversation (ACTION_COMPLETE_CONVERSATION_INTERRUPTED);
+		REF_PTR_RELEASE( active_conversation );
 	}
 
 	return ;

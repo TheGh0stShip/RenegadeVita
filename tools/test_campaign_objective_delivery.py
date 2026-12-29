@@ -26,8 +26,9 @@ struct Vector3 {
     Vector3(float x, float y, float z) : x(x), y(y), z(z) {}
 };
 struct GameObject { int id; };
-GameObject self{100018}, actor{1500000250}, decoy{108275}, sydney{101010};
+GameObject self{100018}, actor{1500000250}, decoy{108275}, sydney{101010}, lab{100002};
 GameObject *obj=&self, *STAR=&self;
+@LAB_SPAWN@
 void Action_Complete(GameObject*,int,int);
 enum { M06_MENDOZA_ID=6001, M11_ADD_SECOND_OBJECTIVE_JDG=11,
        M11_ADD_SECOND_OBJECTIVE_POG_JDG, M11_PLAY_SECOND_INTRO_CONVERSATION_JDG,
@@ -35,28 +36,65 @@ enum { M06_MENDOZA_ID=6001, M11_ADD_SECOND_OBJECTIVE_JDG=11,
        OBJECTIVE_TYPE_PRIMARY=1, OBJECTIVE_STATUS_PENDING=0, OBJECTIVE_STATUS_ACCOMPLISHED=1,
        IDS_Enc_ObjTitle_Primary_M11_01=3, IDS_Enc_Obj_Primary_M11_01, IDS_POG_RESCUE,
        IDS_Enc_ObjTitle_Primary_M06_04, IDS_Enc_Obj_Primary_M06_04, IDS_POG_ELIMINATE,
+       IDS_Enc_ObjTitle_Primary_M08_04, IDS_Enc_Obj_Primary_M08_04, IDS_POG_DISABLE,
+       IDS_POG_ESCAPE, IDS_POG_INFILTRATE, IDS_POG_DESTROY,
        ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT=7 };
 struct Sink {
     bool present=true, monitored=false;
     int adds=0, priority=-99, blip=0, mode=0, action=0, starts=0, completions=0, credited=0;
     Vector3 pos{0,0,0};
+    Vector3 actor_pos{0,0,0};
+    GameObject *delayed=nullptr;
+    int queued=0, removed=0, removal_message=0, updates=0;
+    const char *removal_texture=nullptr;
+    bool faced=false;
     std::function<void(int,int)> send;
-    void Send_Custom_Event(GameObject*,GameObject*,int type,int param,float delay=0) {
+    void Send_Custom_Event(GameObject *from,GameObject *to,int type,int param,float delay=0) {
+        if(type==805) {
+            assert(to==&lab && param==3 && delay==2.0f && (!present || faced));
+            delayed=from; ++queued; return;
+        }
         if (delay==0) send(type,param);
     }
+    GameObject *Create_Object(const char *name,Vector3 point) {
+        assert(!strcmp(name,"Raveshaw"));
+        assert(point.x==-127.209f && point.y==484.503f && point.z==-189.532f);
+        actor_pos=point;
+        return present ? &actor : nullptr;
+    }
+    void Set_Facing(GameObject *g,float angle) { assert(g==&actor && angle==0); faced=true; }
+    bool Is_A_Star(GameObject *g) { return g==STAR; }
+    const char *Get_Preset_Name(GameObject *g) { return g==&actor ? "Raveshaw" : "Commando"; }
     int Get_ID(GameObject *g) { assert(g); return g->id; }
     GameObject *Find_Object(int id) {
+        if (id==lab.id) return &lab;
         if (id==self.id) return &self;
         if (id==decoy.id) return &decoy;
         if (id==actor.id) return present ? &actor : nullptr;
         if (id==sydney.id) return present ? &sydney : nullptr;
         return nullptr;
     }
-    Vector3 Get_Position(GameObject *g) { return {float(g->id),1,2}; }
-    void Add_Objective(int,int,int,int,void*,int) { ++adds; }
-    void Set_Objective_Radar_Blip_Object(int,GameObject *g) { blip=g->id; }
-    void Set_Objective_HUD_Info_Position(int,int p,const char*,int,Vector3 point) {
+    Vector3 Get_Position(GameObject *g) {
+        return g==&actor ? actor_pos : Vector3(float(g->id),1,2);
+    }
+    void Add_Objective(int id,int type,int status,int title,void*,int description) {
+        if(queued) {
+            assert(id==805 && type==OBJECTIVE_TYPE_PRIMARY && status==OBJECTIVE_STATUS_PENDING);
+            assert(title==IDS_Enc_ObjTitle_Primary_M08_04 && description==IDS_Enc_Obj_Primary_M08_04);
+        }
+        ++adds;
+    }
+    void Set_Objective_Radar_Blip_Object(int id,GameObject *g) {
+        if(queued) assert(id==805 && adds==1);
+        blip=g->id;
+    }
+    void Set_Objective_HUD_Info_Position(int id,int p,const char *texture,int msg,Vector3 point) {
+        if(queued) assert(id==805 && !strcmp(texture,"POG_M08_1_01.tga") && msg==IDS_POG_ELIMINATE);
         if(adds) { priority=p; pos=point; }
+    }
+    void Set_Objective_HUD_Info(int id,int p,const char *texture,int message) {
+        assert(p==-1 && !removed);
+        removed=id; removal_texture=texture; removal_message=message;
     }
     void Debug_Message(const char*) {}
     void Set_Objective_Status(int id,int status) {
@@ -82,11 +120,13 @@ struct ObjectiveManager {
     enum { STATUS_IS_PENDING=0, STATUS_ACCOMPLISHED=1 };
     static int Get_Objective_Count() { return 1; }
     static Objective *Get_Objective(int i) { assert(i==0); return &entry; }
-    static void Set_Objective_Status(int id,int state) { assert(entry.ID==id);entry.Status=state; }
+    static void Set_Objective_Status(int id,int state) {
+        assert(entry.ID==id);entry.Status=state; ++sink.updates;
+    }
 };
 struct CombatManager {
     static void Mission_Complete(bool ok) {
-        assert(ok && (entry.ID!=604 || entry.Status!=0)); ++sink.completions;
+        assert(ok && ((entry.ID!=604 && entry.ID!=805) || entry.Status!=0)); ++sink.completions;
     }
 };
 struct Controller {
@@ -104,6 +144,13 @@ struct Controller {
     }
     void spawn(GameObject *mendoza) { @SPAWN@ }
     void finish() { @FINISH@ }
+    void create_lab_actor() { @LAB_CREATE@ }
+    void lab_objective(GameObject *sender) {
+        GameObject *object=nullptr;
+        switch(805) { @LAB_ADD@ }
+    }
+    @LAB_REMOVE@
+    void landing(float RaveshawStateTimer) { @LAB_FINISH@ }
 };
 void conversation(int action) {
     switch(action) { @LINES@ }
@@ -124,6 +171,34 @@ int main(int argc,char **argv) {
             sink=Sink{}; Controller c; entry={state==4 ? 611 : 604,state==4 ? 0 : state};
             c.finish();
             assert(sink.completions==1 && entry.Status==(state==4 ? 0 : state==0 ? 1 : state));
+        }
+    } else if(!strcmp(argv[1],"M08")) {
+        // An old timer names Havoc. A lost sender must not attach the marker to him either.
+        for(int mode : {0,1,2,3}) {
+            sink=Sink{}; Controller c; sink.present=mode!=1;
+            c.create_lab_actor();
+            assert(sink.queued==1 && !sink.adds && sink.delayed==(mode==1 ? STAR : &actor));
+            const Vector3 spawn=sink.actor_pos;
+            sink.actor_pos={-112,482,-191};
+            c.lab_objective(mode==2 ? nullptr : mode==3 ? STAR : sink.delayed);
+            const Vector3 expected=mode==0 ? sink.actor_pos : spawn;
+            assert(sink.adds==1 && sink.priority==90 && sink.blip==(mode==0 ? actor.id : 0));
+            assert(sink.pos.x==expected.x && sink.pos.y==expected.y && sink.pos.z==expected.z);
+        }
+        const char *icons[]={"POG_M08_1_01.tga","POG_M08_2_02.tga","POG_M08_2_03.tga"};
+        for(int id : {805,806,807}) {
+            sink=Sink{}; Controller c; c.Remove_Pog(id);
+            assert(sink.removed==id && !strcmp(sink.removal_texture,icons[id-805]));
+            assert(sink.removal_message==(id==805 ? IDS_POG_ELIMINATE : IDS_POG_DISABLE));
+        }
+        for(int state : {0,1,2,3,4}) {
+            sink=Sink{}; Controller c; entry={state==4 ? 806 : 805,state==4 ? 0 : state};
+            c.landing(0.1f);
+            assert(!sink.updates && !sink.completions);
+            c.landing(0.0f);
+            assert(sink.completions==1);
+            c.landing(-0.1f);
+            assert(sink.updates==(state==0) && entry.Status==(state==4 ? 0 : state==0 ? 1 : state));
         }
     } else if(!strcmp(argv[1],"M11")) {
         for(bool early : {true,false}) for(bool present : {true,false}) {
@@ -164,6 +239,11 @@ def production(sources):
     m6, m10, m11 = ((sources / f"scripts/Mission{m}.cpp").read_text(encoding="latin1")
                     for m in ("06", "10", "11"))
     boss = (sources / "combat/mendozabossgameobj.cpp").read_text(encoding="latin1")
+    m8 = (sources / "scripts/mission08.cpp").read_text(encoding="latin1")
+    controller = script_body(m8, "M08_Objective_Controller")
+    relocate = block(script_body(m8, "M08_Havoc_DLS"), "if(type == M08_RELOCATE)")
+    landing = (sources / "combat/raveshawbossgameobj.cpp").read_text(encoding="latin1")
+    landing = block(landing, "RaveshawBossGameObjClass::STATE_IMPL_THINK(RAVESHAW_STATE_DEATH_LANDING)")
     m11 = script_body(m11, "M11_Mission_Controller_JDG")
     lines, handlers = [], []
     for number in ("021", "031", "037", "040", "043", "045"):
@@ -185,6 +265,11 @@ def production(sources):
         "COURTYARD": block(m6, "case 604:"),
         "SPAWN": between(m6, "// Mission objective to defeat Mendoza", "// Make Sydney indestructible"),
         "FINISH": between(boss[boss.rindex("Trigger mission success"):], "\n", "\n\t}"),
+        "LAB_SPAWN": block(m8, "static Vector3 M08_Raveshaw_Spawn("),
+        "LAB_CREATE": relocate[relocate.index("GameObject *raveshaw"): -1],
+        "LAB_ADD": block(controller, "case 805:"),
+        "LAB_REMOVE": block(controller, "void Remove_Pog("),
+        "LAB_FINISH": block(landing, "if (RaveshawStateTimer <= 0)"),
     }
     code = HARNESS
     for key, value in snippets.items():
@@ -199,6 +284,6 @@ class CampaignObjectiveDelivery(unittest.TestCase):
             subprocess.run(["g++", "-std=c++17", "-O1", "-g", "-fsanitize=address,undefined",
                             "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", str(exe)],
                            input=production(SOURCES), text=True, check=True)
-            for mission in ("M06", "M10", "M11"):
+            for mission in ("M06", "M08", "M10", "M11"):
                 with self.subTest(mission=mission):
                     subprocess.run([str(exe), mission], check=True)

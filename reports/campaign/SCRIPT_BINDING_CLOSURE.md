@@ -5,16 +5,16 @@ Scope: M00, M01..M11, M13 level data, objects.ddb presets with mission overlays,
 
 ## Headline
 
-Of 7663 authored bindings across 15 scopes, **0 remain unresolved** and 19 name scripts that the retail game cannot create either. This audit found 0 blockers to content acceptance. DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.
+Of 7663 authored bindings across 15 scopes, **19 remain unresolved** in the selected source. The decoded retail registry also lacks the names used by 19 of those bindings. The static checks flagged 0 potential completion blockers. The `matches retail` label compares registrations only. Each unresolved binding still needs a gameplay impact review. Mission progression and gameplay parity remain open.
 
 ## Registry and CMake selection
 
-- Registrations in `staging/scripts`: **1639**; in Vita-selected units: **1636**.
+- Registrations in `staging/scripts`: **1640**; in Vita-selected units: **1637**.
 - Vita-selected script units: 44; units with registrations that are not selected: `GroupScript.cpp`, `MissionS04.cpp`, `unitcombat.cpp`.
 
 ## Retail registry
 
-The 1636 registrations decoded from `Scripts2.dll` linked 2002-12-10 (SHA-256 `a0439b3bfe6cb497f402291548a312a9f43c0d38bdaf26c83e21dbd3f4d55702`), `scripts.dll` linked 2025-02-18 (SHA-256 `2c7c08525af4446ca3f5d851d12027ab885928d61a7806e827cdb8987517ef0f`) equal the Vita-selected registrations in name and parameter descriptor. The receipt comes from `tools/retail_script_registry.py`. ScriptRegistrar::CreateScript returns NULL for a name outside its list. Object presets, spawners, cinematics, Attach_Script and save loading all skip that script and continue.
+The 1636 registrations decoded from `Scripts2.dll` linked 2002-12-10 (SHA-256 `a0439b3bfe6cb497f402291548a312a9f43c0d38bdaf26c83e21dbd3f4d55702`), `scripts.dll` linked 2025-02-18 (SHA-256 `2c7c08525af4446ca3f5d851d12027ab885928d61a7806e827cdb8987517ef0f`) equal the Vita-selected registrations in name and parameter descriptor, apart from the port's own `MTU_Lesson_Hints`. The receipt comes from `tools/retail_script_registry.py`. ScriptRegistrar::CreateScript returns NULL for a name outside its list. Object presets, spawners, cinematics, Attach_Script and save loading all skip that script and continue.
 
 ## Per mission
 
@@ -33,8 +33,8 @@ The 1636 registrations decoded from `Scripts2.dll` linked 2002-12-10 (SHA-256 `a
 | M10.mix | 680 | 70 | level:persisted_script 600, level:spawner_script 28, preset 52 | 0 | excess_supplied_values [requires review] x323; read_name_absent_from_descriptor [requires review] x99 |
 | M11.mix | 532 | 151 | cinematic 19, level:persisted_script 465, level:spawner_script 8, preset 40 | 3 | excess_supplied_values [requires review] x443; read_name_absent_from_descriptor [requires review] x44; unregistered_script [matches retail] x3 |
 | M13.mix | 221 | 47 | cinematic 107, level:persisted_script 94, level:spawner_script 6, preset 14 | 0 | excess_supplied_values [requires review] x62; read_name_absent_from_descriptor [requires review] x21 |
-| always.dat+Always2.dat | 383 | 71 | cinematic 383 | 6 | excess_supplied_values [requires review] x147; fewer_supplied_values [requires review] x7; read_beyond_supplied_values [requires review] x7; read_name_absent_from_descriptor [requires review] x4; unregistered_script [matches retail] x6 |
 | objects.ddb (all presets) | 531 | 54 | preset 531 | 7 | excess_supplied_values [requires review] x257; fewer_supplied_values [requires review] x3; read_beyond_supplied_values [requires review] x3; read_name_absent_from_descriptor [requires review] x17; unregistered_script [matches retail] x7 |
+| always.dat+Always2.dat | 383 | 71 | cinematic 383 | 6 | excess_supplied_values [requires review] x147; fewer_supplied_values [requires review] x7; read_beyond_supplied_values [requires review] x7; read_name_absent_from_descriptor [requires review] x4; unregistered_script [matches retail] x6 |
 
 ## Shared archive overrides
 
@@ -52,12 +52,6 @@ Binding totals use the first available shared DAT control. Loose files and missi
 | M11.mix | `M11_ObeliskWall_FodderGuy01_JDG` | level:spawner_script | m11.ldd@650090 | unregistered_script | matches retail | False |
 | M11.mix | `M11_ObeliskWall_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650279 | unregistered_script | matches retail | False |
 | M11.mix | `M11_TempleRoof_FodderGuy02_JDG` | level:spawner_script | m11.ldd@650468 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M05_Cache_Tank` | cinematic | always.dat:m05_xg_vehicledrop3.txt:58 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:72 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:79 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:72 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:79 | unregistered_script | matches retail | False |
-| always.dat+Always2.dat | `M07_Nod_Window_Unit` | cinematic | always.dat:x7c_wintroops01.txt:50 | unregistered_script | matches retail | False |
 | objects.ddb (all presets) | `M00_LandMine_DLS` | preset | definition 82060001 (LandMineZone) | unregistered_script | matches retail | False |
 | objects.ddb (all presets) | `M01_Outro` | preset | definition 1075 (Level01_Outro) | unregistered_script | matches retail | False |
 | objects.ddb (all presets) | `M08_Alarm_Switch` | preset | definition 81960078 (M08_Alarm_Switch) | unregistered_script | matches retail | False |
@@ -65,13 +59,19 @@ Binding totals use the first available shared DAT control. Loose files and missi
 | objects.ddb (all presets) | `MPR_A02_Orca_Dogfight_RMV` | preset | definition 2066 (Orca Dogfight) | unregistered_script | matches retail | False |
 | objects.ddb (all presets) | `MPR_A05_A10_Air_Strike_RMV` | preset | definition 1986 (A-10 with bomb dropper) | unregistered_script | matches retail | False |
 | objects.ddb (all presets) | `ScriptCommandoFailure` | preset | definition 1078 (MissionFailureObject) | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Cache_Tank` | cinematic | always.dat:m05_xg_vehicledrop3.txt:58 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:72 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop5.txt:79 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:72 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M05_Inn_Reinforcements` | cinematic | always.dat:x5d_chtroopdrop6.txt:79 | unregistered_script | matches retail | False |
+| always.dat+Always2.dat | `M07_Nod_Window_Unit` | cinematic | always.dat:x7c_wintroops01.txt:50 | unregistered_script | matches retail | False |
 
 ## Registry, source-attachment and custom-event findings
 
 | Scope | Kind | Severity | Detail |
 | --- | --- | --- | --- |
-| custom_events | patched_event_surface_added | requires review | `{"count": 14, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:param_exact:37", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438004", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438004", "Mission02.cpp:M02_Respawn_Controller:range:101:109", "Mission03.cpp:M03_Objective_Controller:exact:300", "Mission04.cpp:M04_Objective_Controller_JDG:param_exact:441", "Mission06.cpp:M06_Objective_Controller:exact:603", "Mission11.cpp:M11_Sydney_Script_JDG:param_exact:32"], "which": "receivers"}` |
-| custom_events | patched_event_surface_added | requires review | `{"count": 9, "items": ["Mission01.cpp:M01_GDIBase_BaseCommander_JDG:send:0:37", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438001", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438002", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438003", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438004", "Mission03.cpp:M03_Mission_Complete_Zone:send:310:None", "Mission04.cpp:M04_Objective_Controller_JDG:send:0:441", "Mission09.cpp:M09_Elevator_All_Controller:send:40071:None", "Mission11.cpp:M11_Sydney_Script_JDG:send:0:32"], "which": "senders"}` |
+| custom_events | patched_event_surface_added | requires review | `{"count": 16, "items": ["Mission00.cpp::send:57:None", "Mission00.cpp:MTU_Tutorial_Controller:send:58:None", "Mission00.cpp:MTU_Tutorial_Instructor:send:1:45", "Mission00.cpp:MTU_Tutorial_Instructor:send:1:46", "Mission00.cpp:MTU_Tutorial_Instructor:send:60:0", "Mission01.cpp:M01_GDIBase_BaseCommander_JDG:send:0:37", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438001", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438002", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438003", "Mission01.cpp:M01_Mission_Controller_JDG:send:0:438004", "Mission03.cpp:M03_Key_Card:send:307:5", "Mission03.cpp:M03_Mission_Complete_Zone:send:310:None", "Mission04.cpp:M04_Objective_Controller_JDG:send:0:441", "Mission06.cpp:M06_Sydney_Mobius:send:6001:None", "Mission09.cpp:M09_Elevator_All_Controller:send:40071:None", "Mission11.cpp:M11_Sydney_Script_JDG:send:0:32"], "which": "senders"}` |
+| custom_events | patched_event_surface_added | requires review | `{"count": 59, "items": ["Mission00.cpp:MTU_Commando:exact:45", "Mission00.cpp:MTU_Commando:exact:46", "Mission00.cpp:MTU_Commando:param_exact:45", "Mission00.cpp:MTU_Commando:param_exact:46", "Mission00.cpp:MTU_Lesson_Hints:exact:10", "Mission00.cpp:MTU_Lesson_Hints:exact:12", "Mission00.cpp:MTU_Lesson_Hints:exact:14", "Mission00.cpp:MTU_Lesson_Hints:exact:16", "Mission00.cpp:MTU_Lesson_Hints:exact:20", "Mission00.cpp:MTU_Lesson_Hints:exact:21", "Mission00.cpp:MTU_Lesson_Hints:exact:22", "Mission00.cpp:MTU_Lesson_Hints:exact:28", "Mission00.cpp:MTU_Lesson_Hints:exact:31", "Mission00.cpp:MTU_Lesson_Hints:exact:33", "Mission00.cpp:MTU_Lesson_Hints:exact:34", "Mission00.cpp:MTU_Lesson_Hints:exact:35", "Mission00.cpp:MTU_Lesson_Hints:exact:44", "Mission00.cpp:MTU_Lesson_Hints:exact:5", "Mission00.cpp:MTU_Lesson_Hints:exact:57", "Mission00.cpp:MTU_Lesson_Hints:exact:58", "Mission00.cpp:MTU_Lesson_Hints:exact:8", "Mission00.cpp:MTU_Lesson_Hints:param_exact:10", "Mission00.cpp:MTU_Lesson_Hints:param_exact:12", "Mission00.cpp:MTU_Lesson_Hints:param_exact:14", "Mission00.cpp:MTU_Lesson_Hints:param_exact:16", "Mission00.cpp:MTU_Lesson_Hints:param_exact:2", "Mission00.cpp:MTU_Lesson_Hints:param_exact:20", "Mission00.cpp:MTU_Lesson_Hints:param_exact:21", "Mission00.cpp:MTU_Lesson_Hints:param_exact:22", "Mission00.cpp:MTU_Lesson_Hints:param_exact:28", "Mission00.cpp:MTU_Lesson_Hints:param_exact:31", "Mission00.cpp:MTU_Lesson_Hints:param_exact:33", "Mission00.cpp:MTU_Lesson_Hints:param_exact:34", "Mission00.cpp:MTU_Lesson_Hints:param_exact:35", "Mission00.cpp:MTU_Lesson_Hints:param_exact:44", "Mission00.cpp:MTU_Lesson_Hints:param_exact:5", "Mission00.cpp:MTU_Lesson_Hints:param_exact:57", "Mission00.cpp:MTU_Lesson_Hints:param_exact:58", "Mission00.cpp:MTU_Lesson_Hints:param_exact:8", "Mission00.cpp:MTU_Lesson_Hints:receiver", "Mission00.cpp:MTU_Tutorial_Controller:exact:60", "Mission00.cpp:MTU_Tutorial_Controller:param_exact:60", "Mission01.cpp:M01_GDIBase_BaseCommander_JDG:param_exact:37", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:exact:438004", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438001", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438002", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438003", "Mission01.cpp:M01_Mission_Controller_JDG:param_exact:438004", "Mission02.cpp:M02_Respawn_Controller:range:101:109", "Mission03.cpp:M03_Objective_Controller:exact:300", "Mission03.cpp:M03_Objective_Controller:exact:307", "Mission03.cpp:M03_Objective_Controller:param_exact:5", "Mission04.cpp:M04_Objective_Controller_JDG:param_exact:441", "Mission06.cpp:M06_Objective_Controller:exact:603", "Mission07.cpp:M07_Objective_Controller:range:1000000000:None", "Mission11.cpp:M11_Sydney_Script_JDG:param_exact:32"], "which": "receivers"}` |
 | source | literal_attach_unregistered | matches retail | `{"owner": "Mission04.cpp", "script": "M04_BH_MessHall_Guy_JDG", "target": "M04_ForeDeck_Reinforcement_03_JDG"}` |
 | source | literal_attach_unregistered | matches retail | `{"owner": "Mission09.cpp", "script": "M09_Entrance_Zone", "target": "M09_Nod_Damage_Mod_1"}` |
 
@@ -82,14 +82,14 @@ Staged and upstream event sets match **False**. The comparison excludes multipli
 | Unit | Literal senders | Computed senders | Receiver values | Without literal sender | Range receivers |
 | --- | --- | --- | --- | --- | --- |
 | Group.cpp | 0 | 1 | 0 | 0 | 0 |
-| Mission00.cpp | 143 | 0 | 105 | 0 | 0 |
+| Mission00.cpp | 149 | 0 | 126 | 0 | 0 |
 | Mission01.cpp | 753 | 0 | 545 | 3 | 0 |
 | Mission02.cpp | 369 | 3 | 45 | 0 | 2 |
-| Mission03.cpp | 188 | 2 | 93 | 2 | 2 |
+| Mission03.cpp | 189 | 2 | 95 | 2 | 2 |
 | Mission04.cpp | 302 | 0 | 188 | 6 | 0 |
 | Mission05.cpp | 100 | 0 | 86 | 2 | 0 |
-| Mission06.cpp | 121 | 0 | 100 | 6 | 1 |
-| Mission07.cpp | 124 | 0 | 103 | 0 | 0 |
+| Mission06.cpp | 122 | 0 | 100 | 5 | 1 |
+| Mission07.cpp | 124 | 0 | 103 | 0 | 1 |
 | Mission09.cpp | 93 | 0 | 86 | 8 | 0 |
 | Mission10.cpp | 160 | 0 | 68 | 3 | 1 |
 | Mission11.cpp | 455 | 0 | 280 | 0 | 0 |

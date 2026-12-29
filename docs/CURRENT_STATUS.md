@@ -1,10 +1,12 @@
 # Current status
 
-Updated December 28, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
+Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
 
 [Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. The same route averaged 25.04 fps during movement with recording on and 25.15 fps with it off. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
 
 ## Campaign status
+
+[Work after dev500](../reports/BETA_CAMPAIGN_AND_ENGINE.md) protects priority dialogue, credits the final M08 objective, restores missing campaign notices and reduces temporary texture memory. The ARM link and host checks passed. Assisted runs still differ at escort objectives. The port remains in alpha and downloads are unchanged.
 
 [Dev500](../reports/DEV500_ENGINE_AND_CAMPAIGN.md) pages mesh and settings data on demand, shares audio buffers, speeds up grid and weather queries, and fixes EVA map bounds and shared M07 radar markers. The 33 ms assisted host route from M03 cleared eight missions before Sydney died in M11. A run from M07 cleared the finale. This is an internal alpha. Physical performance and unassisted progression remain open.
 

@@ -1,0 +1,10 @@
+Release the script stop lookup after synchronous conversation callbacks.
+
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -2686,4 +2686,5 @@
+ 		//
+ 		active_conversation->Stop_Conversation (ACTION_COMPLETE_CONVERSATION_INTERRUPTED);
++		REF_PTR_RELEASE( active_conversation );
+ 	}
+ 

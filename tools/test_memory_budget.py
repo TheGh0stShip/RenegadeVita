@@ -27,6 +27,11 @@ int main()
 	// The console figures of 24 December: 192 MiB of heap, 64.7 MB claimed.
 	assert(Heap_Left(201326592U, 64704512U, 58904U) == 136680984U);
 	assert(Heap_Left(100U, 200U, 7U) == 7U);
+	assert(Play_Heap_Deficit(192*MiB, 160*MiB, MiB) == 0);
+	assert(Play_Heap_Deficit(192*MiB, 170*MiB, 32*MiB) == 0);
+	assert(Play_Heap_Deficit(192*MiB, 172*MiB, 9*MiB) == 12*MiB);
+	assert(Play_Heap_Deficit(192*MiB, 172*MiB, 24*MiB) == 8*MiB);
+	assert(Play_Heap_Deficit(192*MiB, 193*MiB, 0) == 32*MiB);
 	// Free main memory before vitaGL starts: handheld with the extension, PSTV without.
 	assert(Extended_Memory_Granted(148897792U) && !Extended_Memory_Granted(34603008U));
 

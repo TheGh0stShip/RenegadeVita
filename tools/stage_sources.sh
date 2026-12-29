@@ -3047,6 +3047,46 @@ test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = "e1ebceb7ef05
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-a58-map-viewport.patch"
 test "$(sha256sum "$rv_stage/wwui/mapctrl.cpp" | cut -d' ' -f1)" = "ee4515639ef4d576a77a99934357c59869cddd3dc83fa148f5322867636347d0"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "5f6be1403114f0bb1108e995abb2e247e0fb1ad9a222ad759a81d519ff5f5924"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a60-conversation-owner.patch"
+test "$(sha256sum "$rv_stage/combat/physicalgameobj.h" | cut -d' ' -f1)" = "34244e03a137dabefd82aa4abb209031efb788c4aca5879f5612de8f9bdf46d9"
+test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = "86a92dda1ebe533fd82eabf5720367029c798335506a8d15802076d5db4696d4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a60-key-dialogue-lifetime.patch"
+test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = "731c323d416132b7d62795dbb4b08f5a91c47ace131cb0eed2b1cf9c807f47b9"
+test "$(sha256sum "$rv_stage/combat/activeconversation.cpp" | cut -d' ' -f1)" = "233c9ff8d455d91d4f11592963cefaf8efd9e9475bd1d426d2bbf4d6947148de"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a60-dialogue-ownership.patch"
+test "$(sha256sum "$rv_stage/combat/activeconversation.cpp" | cut -d' ' -f1)" = "4c64835bae92e29c094764441a418110bd948965c5fe160bc9f5165055730205"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "7956822268545072c62b649f44ad3eafa21a5d8e52b0ef63a1ad2c97dc01e6eb"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a60-m11-escort-warnings.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "f841b13b9bae47dc98921f4740f9956ff4bdab5ef4195c00babfeb933dd1ab5d"
+test "$(sha256sum "$rv_stage/scripts/Mission03.cpp" | cut -d' ' -f1)" = "b83b7eafaef5da463f1d67a76d4db61bb7e9579076540f66a4e4d0863b17b251"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a60-m03-early-keycard-history.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission03.cpp" | cut -d' ' -f1)" = "0e9adf0861843ca9f175b6477fe746cba464a4bc9db7824a66c4fe09331ba680"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "e92df951fd9a6d9c4da9d3222c1e77f7b1eacb2820e68d7e57a1f3cf1b335431"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a61-m08-objective-targets.patch"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "380b54780e33730015e24b627368266646bfbdc9cd483ef02a81cc10d6b7b0cd"
+test "$(sha256sum "$rv_stage/combat/raveshawbossgameobj.cpp" | cut -d' ' -f1)" = "9acc31a915061240d1eb1d0db262f6582050645c98ff7f34e424ba8f24331394"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a61-m08-objective-credit.patch"
+test "$(sha256sum "$rv_stage/combat/raveshawbossgameobj.cpp" | cut -d' ' -f1)" = "71c63d57bf5a2cb0a63b335a94a6951625d181df013508375d622295f743998b"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "8580fbefbef7a538f6fc79c100991899a8f0383b6f52dfa20a90757668208faf"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a61-script-stop-reference.patch"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "58a9dabb00aaf3855d69fbf7352846859095c6796ee93cb85044da1b0ffa4968"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "58a9dabb00aaf3855d69fbf7352846859095c6796ee93cb85044da1b0ffa4968"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-a62-localized-announcement.patch"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "e9a3758139b0ceb0c9d6b78465ed22a54d9a2dc8fd196d7af121572ab0a24bbf"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "2f1f14445a025c060ab20dfc85500d411c782df2f50371fd9822feab1aeaa050"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a62-m10-radar-notice.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "663ecc6fbaea7d009297560b8f8324262d1b573545085c2d6a7b64790e109f9a"
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

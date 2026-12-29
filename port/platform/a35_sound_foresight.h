@@ -58,6 +58,7 @@ public:
 		++frame;
 		Follow_Conversations();
 		if (frame % kSoldierFrames == 0U) Follow_Soldiers();
+		ahead.Trim_Planned();
 		// Every read occupies the storage the game thread may need itself.
 		if (ahead.Urgent() || frame % kIdleFrames == 0U) ahead.Pump(factory);
 	}

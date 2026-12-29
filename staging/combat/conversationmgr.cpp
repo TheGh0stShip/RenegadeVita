@@ -1113,7 +1113,11 @@ ConversationMgrClass::Is_Key_Conversation_Playing (void)
 		//
 		//	Is this a "key" conversation?
 		//
-		if (active_conversation->Peek_Conversation ()->Is_Key ()) {
+		// An end callback can start another conversation before Think unlinks
+		// this one. A completed key must no longer veto that next line.
+		if (active_conversation != NULL && !active_conversation->Is_Finished () &&
+				active_conversation->Peek_Conversation () != NULL &&
+				active_conversation->Peek_Conversation ()->Is_Key ()) {
 			retval = true;
 			break;
 		}
@@ -1142,11 +1146,12 @@ ConversationMgrClass::Think (void)
 		while (index --) {
 			bool reset = false;
 			ActiveConversationClass *active_conversation = ActiveConversationList[index];
-			if (active_conversation != NULL) {
-				active_conversation->Add_Ref ();
-			}
-			if (active_conversation != NULL &&
-					(active_conversation->Peek_Conversation ()->Is_Key () == false || release_key_conv)) {
+			// Finished entries are retired in the normal pass below. They
+			// cannot displace an older key that is still running.
+			if (active_conversation == NULL || active_conversation->Is_Finished () ||
+					active_conversation->Peek_Conversation () == NULL) continue;
+			active_conversation->Add_Ref ();
+			if (!active_conversation->Peek_Conversation ()->Is_Key () || release_key_conv) {
 
 				//
 				//	Stop any non-key conversation

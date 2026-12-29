@@ -375,7 +375,11 @@ CONVERSATION_HARNESS = r'''
 enum ActionCompleteReason { ACTION_COMPLETE_CONVERSATION_ENDED };
 static int silenced, ended;
 struct SoldierGameObj { void Stop_Current_Speech() { ++silenced; } };
-struct PhysicalGameObj { SoldierGameObj soldier; SoldierGameObj *As_SoldierGameObj() { return &soldier; } };
+struct PhysicalGameObj {
+	SoldierGameObj soldier;
+	SoldierGameObj *As_SoldierGameObj() { return &soldier; }
+	bool Owns_Conversation(const void *) const { return true; }
+};
 struct OratorClass { PhysicalGameObj object; PhysicalGameObj *Get_Game_Obj() { return &object; } };
 struct ConversationRemarkClass { int Get_Orator_ID() { return 0; } };
 struct ConversationClass {

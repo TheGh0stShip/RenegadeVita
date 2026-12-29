@@ -9646,13 +9646,19 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_ARRIVE);
 				if (result.frames % 600U == 0U) Log_Sound_Arrivals(result.frames);
 				if (audio_file_factory.foresight.ahead.Stats().planned != 0U && _TheFileFactory != NULL) {
+					if (result.frames % 600U == 0U) {
+						const struct mallinfo heap = mallinfo();
+						audio_file_factory.foresight.ahead.Set_Heap_Deficit(static_cast<size_t>(
+							RenegadeMemoryBudget::Play_Heap_Deficit(_newlib_heap_size_user,
+								static_cast<unsigned>(heap.uordblks), Heap_Left(heap))));
+					}
 					audio_file_factory.foresight.Frame(*_TheFileFactory);
 					if (result.frames % 600U == 0U) {
 						const A35SoundReadahead::Statistics &ahead = audio_file_factory.foresight.ahead.Stats();
-						A30_Vita_Log("A4 sound read-ahead v1: frame=%u planned=%u read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u bytes=%u peak=%u\n",
+						A30_Vita_Log("A4 sound read-ahead v1: frame=%u planned=%u read=%u used=%u overtaken=%u late=%u failed=%u evicted=%u bytes=%u peak=%u reclaimed=%u\n",
 							result.frames, ahead.planned, ahead.read, ahead.used, ahead.overtaken, ahead.late,
 							ahead.failed, ahead.evicted, static_cast<unsigned>(ahead.bytes),
-							static_cast<unsigned>(ahead.peak_bytes));
+							static_cast<unsigned>(ahead.peak_bytes), static_cast<unsigned>(ahead.reclaimed_bytes));
 					}
 				}
 				// WWAudio's header and Miles' stream own separate copies. Bound

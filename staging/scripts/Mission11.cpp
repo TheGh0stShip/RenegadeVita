@@ -9912,13 +9912,19 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 			if (first_time_damaged == true)
 			{
 				Commands->Set_HUD_Help_Text ( IDS_M11DSGN_DSGN1007I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY );
+				// Start can synchronously interrupt. Arm the monitor and the
+				// playing flag first, then let the callback own the transition.
 				first_time_damaged = false;
 				sydney_damaged_conv01 = Commands->Create_Conversation( "M11_Sydney_Damaged_Conversation_01", 90, 1000, true);
+				if (sydney_damaged_conv01 <= 0) {
+					sydney_damaged_conv01 = 0;
+					first_time_damaged = true;
+					return;
+				}
 				Commands->Join_Conversation( obj, sydney_damaged_conv01, false, true, true );
-				Commands->Start_Conversation( sydney_damaged_conv01, sydney_damaged_conv01 );
-
 				Commands->Monitor_Conversation( obj, sydney_damaged_conv01 );
 				sydney_damaged_conv01_playing = true;
+				Commands->Start_Conversation( sydney_damaged_conv01, sydney_damaged_conv01 );
 			}
 
 			else if (second_time_damaged == true)
@@ -9926,11 +9932,15 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 				Commands->Set_HUD_Help_Text ( IDS_M11DSGN_DSGN1007I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY );
 				second_time_damaged = false;
 				sydney_damaged_conv02 = Commands->Create_Conversation( "M11_Sydney_Damaged_Conversation_02", 90, 1000, true);
+				if (sydney_damaged_conv02 <= 0) {
+					sydney_damaged_conv02 = 0;
+					second_time_damaged = true;
+					return;
+				}
 				Commands->Join_Conversation( NULL, sydney_damaged_conv02, false, false, false );
-				Commands->Start_Conversation( sydney_damaged_conv02, sydney_damaged_conv02 );
-
 				Commands->Monitor_Conversation( obj, sydney_damaged_conv02 );
 				sydney_damaged_conv02_playing = true;
+				Commands->Start_Conversation( sydney_damaged_conv02, sydney_damaged_conv02 );
 
 			}
 
@@ -9939,11 +9949,15 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 				Commands->Set_HUD_Help_Text ( IDS_M11DSGN_DSGN1007I1DSGN_TXT, TEXT_COLOR_OBJECTIVE_PRIMARY );
 				third_time_damaged = false;
 				sydney_damaged_conv03 = Commands->Create_Conversation( "M11_Sydney_Damaged_Conversation_03", 90, 1000, true);
+				if (sydney_damaged_conv03 <= 0) {
+					sydney_damaged_conv03 = 0;
+					third_time_damaged = true;
+					return;
+				}
 				Commands->Join_Conversation( NULL, sydney_damaged_conv03, false, false, false );
-				Commands->Start_Conversation( sydney_damaged_conv03, sydney_damaged_conv03 );
-
 				Commands->Monitor_Conversation( obj, sydney_damaged_conv03 );
 				sydney_damaged_conv03_playing = true;
+				Commands->Start_Conversation( sydney_damaged_conv03, sydney_damaged_conv03 );
 			}
 		}
 	}
@@ -10286,22 +10300,25 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 						}
 					}
 
-					else if (action_id == sydney_damaged_conv01) 
+					else if (sydney_damaged_conv01_playing && action_id == sydney_damaged_conv01)
 					{
 						second_time_damaged = true;
 						sydney_damaged_conv01_playing = false;
+						sydney_damaged_conv01 = 0;
 					}
 
-					else if (action_id == sydney_damaged_conv02) 
+					else if (sydney_damaged_conv02_playing && action_id == sydney_damaged_conv02)
 					{
 						third_time_damaged = true;
 						sydney_damaged_conv02_playing = false;
+						sydney_damaged_conv02 = 0;
 					}
 
-					else if (action_id == sydney_damaged_conv03) //missionEndConv
+					else if (sydney_damaged_conv03_playing && action_id == sydney_damaged_conv03)
 					{
 						third_time_damaged = true;
 						sydney_damaged_conv03_playing = false;
+						sydney_damaged_conv03 = 0;
 					}
 
 					else if (action_id == missionEndConv) 
@@ -10319,6 +10336,26 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 			case ACTION_COMPLETE_CONVERSATION_INTERRUPTED:
 			case ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT:
 				{
+					// Retry only on the next damage event. Never enqueue speech
+					// during death, shutdown or another priority conversation.
+					if (sydney_damaged_conv01_playing && action_id == sydney_damaged_conv01) {
+						sydney_damaged_conv01_playing = false;
+						sydney_damaged_conv01 = 0;
+						first_time_damaged = !killedYet;
+						break;
+					}
+					if (sydney_damaged_conv02_playing && action_id == sydney_damaged_conv02) {
+						sydney_damaged_conv02_playing = false;
+						sydney_damaged_conv02 = 0;
+						second_time_damaged = !killedYet;
+						break;
+					}
+					if (sydney_damaged_conv03_playing && action_id == sydney_damaged_conv03) {
+						sydney_damaged_conv03_playing = false;
+						sydney_damaged_conv03 = 0;
+						third_time_damaged = !killedYet;
+						break;
+					}
 					if (missionEndConv != 0 && action_id == missionEndConv && killedYet == false)
 					{
 						missionEndConv = 0;

@@ -1,6 +1,8 @@
 import pathlib
 import unittest
 
+from tools.test_m10_follow_up_fixes import block
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROBE = ROOT / "tools" / "host_a30_definitions" / "m08_raveshaw_probe.h"
@@ -39,6 +41,13 @@ class M08RaveshawHostContract(unittest.TestCase):
         self.assertIn('strcmp(raveshaw, "boss")', self.main)
         self.assertIn("raveshaw_probe.Checkpoint(m08_boss_save, false)", self.main)
         self.assertIn("raveshaw_probe.Checkpoint(m08_boss_save, true)", self.main)
+
+    def test_805_changes_only_at_victory(self):
+        checkpoint = block(self.probe, "bool Checkpoint(")
+        passed = block(self.probe, "bool Passed(")
+        self.assertIn("Status(805) != ObjectiveManager::STATUS_IS_PENDING", checkpoint)
+        self.assertIn("Status(805) == ObjectiveManager::STATUS_ACCOMPLISHED", passed)
+        self.assertNotIn("Status(805) == ObjectiveManager::STATUS_IS_PENDING", passed)
 
 
 if __name__ == "__main__":

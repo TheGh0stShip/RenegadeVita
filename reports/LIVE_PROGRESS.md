@@ -1,5 +1,15 @@
 # Live engineering progress
 
+## Campaign and engine checks after dev500 · December 29, 2026
+
+[█████░] 5/6 [local checks](BETA_CAMPAIGN_AND_ENGINE.md) passed.
+Staging, host linking, 144 focused tests, 1,433 pure tests and native
+linkage passed. The continuous M03–M11 check at both simulation steps
+remains open. The final M08 start cleared M11 at 33 ms and lost Sydney
+at step 49 of 60 at 16 ms. Both M08 reloads and the M09 handoff passed.
+Review the remaining content gaps and escort outcomes. Device testing
+remains paused. Dev500 is still the latest internal package.
+
 ## Dev500 engine and campaign work · December 28, 2026
 
 [████░] 4/5 [local checks](DEV500_ENGINE_AND_CAMPAIGN.md) passed.

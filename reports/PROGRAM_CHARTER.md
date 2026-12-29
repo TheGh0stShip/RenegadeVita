@@ -43,11 +43,11 @@ The force-included `renegade_target_abi.h` enforces the native target contract;
 
 ## Active status
 
-As of December 28, 2026, [dev473](DEV473_SAVE_ORDER.md) is the internal
-alpha. The [public VPK and prerelease](../docs/CURRENT_STATUS.md) remain
-dev419 and dev433. The [development review](DEVELOPMENT_2026-12-28_0708.md)
-lists the remaining work for [campaign beta](campaign/BETA_READINESS.md).
-Use [port status](PORT_STATUS.md) for later candidates and device results.
+As of December 29, 2026, [dev500](DEV500_ENGINE_AND_CAMPAIGN.md) is the
+latest internal alpha package. [Later source changes](BETA_CAMPAIGN_AND_ENGINE.md)
+passed native linkage. The [public VPK and prerelease](../docs/CURRENT_STATUS.md)
+remain dev419 and dev433. See [campaign beta readiness](campaign/BETA_READINESS.md)
+and [port status](PORT_STATUS.md) for outstanding checks.
 
 ### Earlier candidate history
 

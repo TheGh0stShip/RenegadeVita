@@ -1256,12 +1256,11 @@ def render_markdown(report):
              '## Why this matters', '',
              'A script that does `Create_Conversation` -> `Start_Conversation(id, ACTION)` -> `Monitor_Conversation(obj, id)` and then '
              'advances the mission from `Action_Complete(ACTION)` depends on `Notify_Monitors_On_End`. '
-             '`ActiveConversationClass::Start_Conversation` (activeconversation.cpp:399) stops a **non-key** conversation with INTERRUPTED '
-             'before the script reaches `Monitor_Conversation` when any key conversation is already in the active list, so the late '
-             '`Register_Monitor` never fires and the gated effect is lost. A key conversation that starts later does not lose the callback '
-             '(`ConversationMgrClass::Think` stops non-key conversations with ENDED and still notifies monitors). Priority and the '
-             'interruptable flag are not consulted. This is retail behaviour, not a port defect; the report lets mission owners decide '
-             'which gates need a design decision.', '',
+             '`ActiveConversationClass::Start_Conversation` in `activeconversation.cpp` stops a **non-key** conversation with INTERRUPTED '
+             'if a live key conversation already has priority. Registering the monitor after that synchronous stop loses the callback. '
+             'A finished key awaiting removal no longer blocks the next line. When a key starts later, '
+             '`ConversationMgrClass::Think` ends the displaced conversation with ENDED and notifies its monitors. '
+             'This audit checks registration order and authored keys. It cannot determine the actual timing of a collision.', '',
              '## Summary per mission', '',
              '| Mission | Gates | ' + ' | '.join(CLASSES) + ' |', '| --- | --- | ' + ' | '.join('---' for _ in CLASSES) + ' |']
     totals = Counter()

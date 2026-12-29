@@ -137,6 +137,16 @@ class ClosureTests(unittest.TestCase):
         self.assertEqual(closure.classify_binding(gamma, registry['gamma_script'], None, True, retail)[0]['severity'],
                          'blocks completion')
 
+    def test_missing_in_both_registries_still_counts_as_unresolved(self):
+        report = {'maps': {'M08': {'bindings': 4, 'unresolved': [
+            {'severity': 'matches retail'}, {'severity': 'blocks completion'}]}},
+            'findings': []}
+        headline = closure.headline(report)
+        self.assertIn('**2 remain unresolved**', headline)
+        self.assertIn('names used by 1 of those bindings', headline)
+        self.assertIn('1 potential completion blocker.', headline)
+        self.assertNotIn('blockers to content acceptance', headline)
+
     def test_legacy_report_requires_rescan(self):
         with self.assertRaisesRegex(ValueError, 'Rescan'):
             closure.render_markdown({'schema_version': 1})

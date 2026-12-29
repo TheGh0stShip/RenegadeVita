@@ -1,10 +1,8 @@
 # Content coverage audit index
 
-Campaign asset closure: [M13 and M01-M11 resolved through the Vita and PC lookup orders](campaign/ASSET_CLOSURE.md)
-covers preload lists, HLOD children, textures (DDS then TGA), animations, level and preset sounds,
-conversation text/voice and movies. One port-side texture gap (`lv8_hbag.tga`, M01/M04); all other misses
-are retail-data defects the PC shares and every miss class degrades without a crash. Host-only metadata; no
-build, launch or physical result.
+The [campaign asset audit](campaign/ASSET_CLOSURE.md) covers preload lists, models, textures, animations, sounds, conversation text and movies across M13 and M01–M11. It found no reference that resolved only under the PC lookup model. Both models left 178 distinct name and category pairs unresolved. Their in-game impact remains open.
+
+The [script binding audit](campaign/SCRIPT_BINDING_CLOSURE.md) counts 19 unresolved bindings among 7,663. The decoded retail registries also omit their names. Review the affected gameplay before closing them. The [campaign changes](BETA_CAMPAIGN_AND_ENGINE.md) trace the M03, M08, M10 and M11 corrections to their engine owners.
 
 Zone ownership: [original membership and callbacks](SCRIPT_ZONE_OWNER_REVIEW.md)
 traces point-in-oriented-box checks, star/all-smart gathering, callback ordering

@@ -147,7 +147,9 @@ ActiveConversationClass::Free_Orator_List (void)
 		if (orator != NULL) {
 
 			PhysicalGameObj *game_obj = orator->Get_Game_Obj ();
-			if (game_obj != NULL) {
+			// A new line may already own the same actor. Do not silence it,
+			// release its reference or reset its look and idle animation.
+			if (game_obj != NULL && game_obj->Owns_Conversation (this)) {
 
 				//
 				//	Was this a soldier we were talking to?
@@ -230,7 +232,10 @@ ActiveConversationClass::Add_Orator (PhysicalGameObj *game_obj)
 	//
 	//	Let the game obj know he's part of a conversation
 	//
-	if (game_obj != NULL) {
+	// Leave an existing speaker with its owner while the manager decides
+	// which key survives. Preserve normal reservations between ordinary lines.
+	if (game_obj != NULL && (!game_obj->Is_In_Conversation () ||
+			!ConversationMgrClass::Is_Key_Conversation_Playing ())) {
 		game_obj->Set_Conversation (this);
 	}
 
@@ -264,6 +269,15 @@ void
 ActiveConversationClass::Start_Conversation (void)
 {
 	WWASSERT (OratorList.Count () > 0);
+	if (Is_Finished ()) return;
+	// Reject a preempted line before it can commandeer movement, disable
+	// idles or change the speaker's active conversation.
+	if (Conversation != NULL && Conversation->Is_Key ()) {
+		Set_Is_Interruptable (false);
+	} else if (ConversationMgrClass::Is_Key_Conversation_Playing ()) {
+		Stop_Conversation (ACTION_COMPLETE_CONVERSATION_INTERRUPTED);
+		return;
+	}
 	OratorSpokenBitmask = 0;
 
 	//
@@ -329,6 +343,9 @@ ActiveConversationClass::Start_Conversation (void)
 			PhysicalGameObj *game_obj = OratorList[index]->Get_Game_Obj ();
 			if (game_obj != NULL) {
 
+				// A reservation deferred at join may now be free.
+				if (!game_obj->Is_In_Conversation ()) game_obj->Set_Conversation (this);
+
 				//
 				//	Turn off idle animations for soldiers when they are
 				// having a conversation
@@ -380,27 +397,6 @@ ActiveConversationClass::Start_Conversation (void)
 	//
 	State = STATE_WAITING_FOR_AUDIENCE;
 
-	//
-	//	Don't allow a key conversation to be interrupted
-	//
-	if (Conversation != NULL && Conversation->Is_Key ()) {
-		Set_Is_Interruptable (false);
-
-		//
-		//	Clear all other conversations from the manager
-		//
-		//ConversationMgrClass::Reset_All_Other_Conversations (this);
-	} else {
-
-		//
-		//	Stop this conversation before it can start if there is
-		// a key conversation playing
-		//
-		if (ConversationMgrClass::Is_Key_Conversation_Playing ()) {
-			Stop_Conversation (ACTION_COMPLETE_CONVERSATION_INTERRUPTED);
-		}
-	}
-
 	return ;
 }
 
@@ -418,6 +414,14 @@ ActiveConversationClass::Think (void)
 	//
 	for (int index = 0; index < OratorList.Count (); index ++) {
 		PhysicalGameObj *game_obj = OratorList[index]->Get_Game_Obj ();
+		// The manager retires superseded lines before ticking the survivor.
+		// Only now is it safe to claim their speakers and disable idles again.
+		if (game_obj != NULL && !game_obj->Is_In_Conversation () &&
+				(State == STATE_WAITING_FOR_AUDIENCE || State == STATE_TALKING)) {
+			game_obj->Set_Conversation (this);
+			SoldierGameObj *speaker = game_obj->As_SoldierGameObj ();
+			if (speaker != NULL) speaker->Set_Loiters_Allowed (false);
+		}
 		if (game_obj != NULL && game_obj->As_SoldierGameObj () != NULL) {
 			SoldierGameObj *soldier = game_obj->As_SoldierGameObj ();
 			
@@ -488,8 +492,10 @@ ActiveConversationClass::Say_Next_Remark (void)
 		//
 		if (CurrentRemark > 0) {			
 			Notify_Monitors (CUSTOM_EVENT_CONVERSATION_REMARK_ENDED, CurrentRemark - 1);
+			if (Is_Finished ()) return;
 		}
 		Notify_Monitors (CUSTOM_EVENT_CONVERSATION_REMARK_STARTED, CurrentRemark);
+		if (Is_Finished ()) return;
 
 
 		//
@@ -1276,7 +1282,7 @@ ActiveConversationClass::Stop_Conversation (ActionCompleteReason reason)
 			//
 			//	Have the current speaker stop speaking
 			//
-			if (orator != NULL && orator->As_SoldierGameObj () != NULL) {
+			if (orator != NULL && orator->Owns_Conversation (this) && orator->As_SoldierGameObj () != NULL) {
 				orator->As_SoldierGameObj ()->Stop_Current_Speech ();
 			}
 		}

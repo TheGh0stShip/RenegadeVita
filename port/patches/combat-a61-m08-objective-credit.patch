@@ -1,0 +1,24 @@
+Credit pending objective 805 when the original death landing succeeds.
+
+--- a/combat/raveshawbossgameobj.cpp
++++ b/combat/raveshawbossgameobj.cpp
+@@ -62,4 +62,5 @@
+ #include "conversation.h"
+ #include "combat.h"
++#include "objectives.h"
+ #include "assetmgr.h"
+ #include "ccamera.h"
+@@ -2887,4 +2888,13 @@
+ 			//	Trigger mission success
+ 			//
++			// The native landing owns victory. The script's 805 completion
++			// event would invoke Mission_Complete a second time.
++			for (int i = 0; i < ObjectiveManager::Get_Objective_Count (); ++i) {
++				const Objective *objective = ObjectiveManager::Get_Objective (i);
++				if (objective->ID == 805 && objective->Status == ObjectiveManager::STATUS_IS_PENDING) {
++					ObjectiveManager::Set_Objective_Status (805, ObjectiveManager::STATUS_ACCOMPLISHED);
++					break;
++				}
++			}
+ 			CombatManager::Mission_Complete (true);
+ 		}

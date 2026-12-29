@@ -688,10 +688,11 @@ def headline(report):
     blocking = by_severity.get('blocks completion', 0) + sum(
         item['severity'] == 'blocks completion' for item in report['findings'])
     return (f"Of {sum(row['bindings'] for row in maps)} authored bindings across {len(maps)} scopes, "
-            f"**{len(unresolved) - by_severity.get('matches retail', 0)} remain unresolved** and "
-            f"{by_severity.get('matches retail', 0)} name scripts that the retail game cannot create either. "
-            f"This audit found {blocking} blockers to content acceptance. "
-            'DLL token searches cannot establish runtime behavior. Mission progression and gameplay parity remain open.')
+            f"**{len(unresolved)} remain unresolved** in the selected source. "
+            f"The decoded retail registry also lacks the names used by {by_severity.get('matches retail', 0)} of those bindings. "
+            f"The static checks flagged {blocking} potential completion blocker{'s' if blocking != 1 else ''}. "
+            'The `matches retail` label compares registrations only. Each unresolved binding still needs '
+            'a gameplay impact review. Mission progression and gameplay parity remain open.')
 
 
 def retail_lines(report):

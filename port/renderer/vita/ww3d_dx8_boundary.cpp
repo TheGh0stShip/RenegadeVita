@@ -673,6 +673,30 @@ bool Convert_Surface_Pixel_To_RGBA(D3DFORMAT format,
 	}
 }
 
+// Same floor(v * 255 / 31) as Convert_Surface_Pixel_To_RGBA. Replicating
+// the high bits instead would change the sampled color and the checksum.
+uint32_t Expand_A1R5G5B5_Row(const unsigned char *source, unsigned width,
+	unsigned char *rgba, uint32_t checksum)
+{
+	static const unsigned char expand[32] = {
+		0, 8, 16, 24, 32, 41, 49, 57, 65, 74, 82, 90, 98, 106, 115, 123,
+		131, 139, 148, 156, 164, 172, 180, 189, 197, 205, 213, 222, 230, 238, 246, 255
+	};
+	for (unsigned x = 0; x < width; ++x, source += 2, rgba += 4) {
+		const unsigned pixel = source[0] | (static_cast<unsigned>(source[1]) << 8U);
+		const unsigned red = expand[(pixel >> 10U) & 31U];
+		const unsigned green = expand[(pixel >> 5U) & 31U];
+		const unsigned blue = expand[pixel & 31U];
+		const unsigned alpha = pixel & 0x8000U ? 255U : 0U;
+		rgba[0] = red;
+		rgba[1] = green;
+		rgba[2] = blue;
+		rgba[3] = alpha;
+		checksum = Mix_Texture_Checksum(checksum, red | (green << 8U) | (blue << 16U) | (alpha << 24U));
+	}
+	return checksum;
+}
+
 bool Surface_Format_Can_Convert_To_RGBA(D3DFORMAT format)
 {
 	switch (format) {
@@ -1437,6 +1461,11 @@ IDirect3DTexture8 *Create_Texture_From_Surface(IDirect3DSurface8 *surface,
 	for (unsigned y = 0U; y < description.Height; ++y) {
 		const unsigned char *source_row = surface->Get_Data() +
 			static_cast<size_t>(y) * surface->Get_Pitch();
+		if (description.Format == D3DFMT_A1R5G5B5) {
+			checksum = Expand_A1R5G5B5_Row(source_row, description.Width,
+				rgba.data() + static_cast<size_t>(y) * description.Width * 4U, checksum);
+			continue;
+		}
 		for (unsigned x = 0U; x < description.Width; ++x) {
 			unsigned char *destination = rgba.data() +
 				(static_cast<size_t>(y) * description.Width + x) * 4U;
@@ -2390,40 +2419,57 @@ IDirect3DSurface8 *DX8Wrapper::_Create_DX8_Surface(const char *filename)
 	** Targa::Load().  The same Targa object must remain open so Load consumes
 	** that adjusted descriptor instead of re-reading the file header. */
 	targa.Header.ImageDescriptor ^= TGAIDF_YORIGIN;
-	if (targa.Load(filename, TGAF_IMAGE, false) != 0) {
-		RenegadeVitaRenderer::Record_Texture_Decode_Failure();
-		return NULL;
-	}
 	WW3DFormat source_format = WW3D_FORMAT_UNKNOWN;
 	unsigned source_bpp = 0U;
 	Get_WW3D_Format(source_format, source_bpp, targa);
+	// Targa uses signed dimensions and passes the byte count to File_Read(int).
 	if (source_format == WW3D_FORMAT_UNKNOWN || source_bpp == 0U ||
-		targa.Header.Width == 0U || targa.Header.Height == 0U ||
-		targa.GetImage() == NULL) {
+		targa.Header.Width <= 0 || targa.Header.Height <= 0 ||
+		static_cast<unsigned>(targa.Header.Height) > INT32_MAX / (targa.Header.Width * source_bpp)) {
 		RenegadeVitaRenderer::Record_Texture_Invalid_Data();
 		return NULL;
 	}
+	const size_t row_bytes = static_cast<size_t>(targa.Header.Width) * source_bpp;
 	IDirect3DSurface8 *surface = _Create_DX8_Surface(targa.Header.Width,
 		targa.Header.Height, source_format);
 	if (surface == NULL) return NULL;
 	D3DLOCKED_RECT locked = {};
-	if (surface->LockRect(&locked, NULL, 0U) != D3D_OK || locked.pBits == NULL ||
-		locked.Pitch < static_cast<int>(targa.Header.Width * source_bpp)) {
+	const bool acquired = surface->LockRect(&locked, NULL, 0U) == D3D_OK;
+	if (!acquired || locked.pBits == NULL || locked.Pitch < static_cast<int>(row_bytes)) {
+		if (acquired) surface->UnlockRect();
 		surface->Release();
 		RenegadeVitaRenderer::Record_Texture_Upload_Failure();
 		return NULL;
 	}
-	const size_t row_bytes = static_cast<size_t>(targa.Header.Width) * source_bpp;
+	// SetImage borrows the destination without setting the ownership bit.
+	// Targa still handles RLE, the palette and both origin flips. Padded
+	// surfaces need its tightly packed temporary image and the row copy.
+	const bool direct = locked.Pitch == static_cast<int>(row_bytes);
+	if (direct) targa.SetImage(static_cast<char *>(locked.pBits));
+	const long result = targa.Load(filename, TGAF_IMAGE, false);
+	if (direct) targa.SetImage(NULL);
+	if (result != 0 || (!direct && targa.GetImage() == NULL)) {
+		surface->UnlockRect();
+		surface->Release();
+		RenegadeVitaRenderer::Record_Texture_Decode_Failure();
+		return NULL;
+	}
 	const bool lacks_alpha = RenegadeVitaTexturePacking::Targa_Lacks_Alpha(
 		targa.Header.PixelDepth, static_cast<unsigned char>(targa.Header.ImageDescriptor));
-	for (unsigned y = 0U; y < targa.Header.Height; ++y) {
+	for (int y = 0; (!direct || lacks_alpha) && y < targa.Header.Height; ++y) {
 		unsigned char *row = static_cast<unsigned char *>(locked.pBits) +
 			static_cast<size_t>(y) * locked.Pitch;
-		memcpy(row, reinterpret_cast<const unsigned char *>(targa.GetImage()) + y * row_bytes,
-			row_bytes);
+		if (!direct) {
+			memcpy(row, reinterpret_cast<const unsigned char *>(targa.GetImage()) + y * row_bytes,
+				row_bytes);
+		}
 		if (lacks_alpha) RenegadeVitaTexturePacking::Set_A1R5G5B5_Row_Opaque(row, targa.Header.Width);
 	}
-	surface->UnlockRect();
+	if (surface->UnlockRect() != D3D_OK) {
+		surface->Release();
+		RenegadeVitaRenderer::Record_Texture_Upload_Failure();
+		return NULL;
+	}
 	return surface;
 }
 

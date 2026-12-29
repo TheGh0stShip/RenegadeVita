@@ -152,7 +152,7 @@ struct M08RaveshawProbe : M04RescueProbe {
 			boss_spawn && boss_hits && victory && Status(801) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			Status(802) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			Status(803) == ObjectiveManager::STATUS_ACCOMPLISHED &&
-			Status(805) == ObjectiveManager::STATUS_IS_PENDING &&
+			Status(805) == ObjectiveManager::STATUS_ACCOMPLISHED &&
 			state.completion_observed && state.mission_succeeded && !state.star_killed_observed;
 	}
 };

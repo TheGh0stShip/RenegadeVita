@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Radar notice · December 29, 2026
+
+M03CON068 is local to M03. M10CON068 uses a different string. When the named lookup fails, the two linked entry zones now request the original localized remark 3765 once through the speech engine. A live key conversation takes priority. The static name miss remains visible. Verify audible delivery and subtitle timing during normal play. See the [engine and campaign evidence](../BETA_CAMPAIGN_AND_ENGINE.md).
+
 ## Dev497 · Six secondary objectives
 
 [Dev497](../DEV497_CAMPAIGN_OBJECTIVES.md) changed the handling of 1008,

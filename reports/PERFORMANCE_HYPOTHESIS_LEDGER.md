@@ -1,5 +1,68 @@
 # Performance hypothesis ledger
 
+## Texture decoding and audio pressure after dev500
+
+[Campaign and build evidence](BETA_CAMPAIGN_AND_ENGINE.md) · December 29, 2026
+
+### Targa surfaces
+
+The old path allocated a complete extra image and copied every row.
+For a 256 × 256, 16-bit image the redundant allocation was 131,072 bytes.
+The decoder can write directly to a tightly packed surface. It detaches
+the borrowed pointer before unlocking the surface. Padded surfaces still
+take the original copy path. An exact 32-entry table implements the
+original five-bit channel expansion with the same integer rounding.
+
+`tools/test_targa_surface.py` measured the original and updated code in
+alternating order. Each of 41 samples averages 16 images after two warmup
+pairs. The table uses microseconds per image on the host with in-memory
+files and simulated surfaces. The 99th percentile and worst sample
+coincide at this sample count.
+
+| Operation | Median before → after | p95 | p99 | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Tight decode | 161.96 → 125.39 | 234.97 → 181.32 | 266.81 → 217.90 | 266.81 → 217.90 |
+| Color expansion | 307.72 → 144.09 | 446.89 → 219.76 | 500.42 → 236.51 | 500.42 → 236.51 |
+| Padded decode | 156.74 → 125.81 | 208.11 → 210.59 | 339.17 → 228.94 | 339.17 → 228.94 |
+
+Keep the direct path and exact expansion. All 128 comparisons and all
+65,536 packed pixel values matched, including the running checksum.
+The tight image temporary fell to zero. Padded p95 rose in this run, and
+an earlier tight run had a worse tail (175.27 → 183.52 µs). The fixture
+does not time storage, GPU uploads or a rendered frame. Check those costs,
+palette and extension cases, alpha and orientation on the target.
+
+### Sound read-ahead
+
+A historical M08 session held 25,154,834 bytes at both frames 600 and
+10,800 with only 19 opens by the latter sample. At 512 KiB per member
+those opens could account for at most 9,961,472 bytes. Retaining unused
+speculative audio while the heap is low can take space needed during play.
+
+Every 600 frames the native path checks both total and contiguous heap
+headroom against the existing 32 MiB play reserve. When both are low it
+pauses background filling and works back through the plan. Each frame
+examines at most 64 entries and frees at most one unused, non-shared,
+ordinary image. Elevated requests still run. A later sample can restore
+background reads. The existing log reports cumulative reclaimed bytes.
+
+Keep this bounded pressure response. In the fixed host case, 48 images
+occupied 24 MiB. A 12 MiB deficit released exactly 24 images over 24
+steps and left 12 MiB resident. Shared effects, an open stream and two
+promoted requests survived byte-for-byte. Reversing PCM warming and plan
+registration exposed a shared-flag bug. The negative control failed
+before preserving that flag and passed afterward. Address, undefined
+behavior and thread sanitizer runs passed.
+
+This is a capacity check. There are no timing percentiles for actual
+pressure events yet. The sample can miss short spikes and a transfer to
+WWAudio can reduce cache accounting before heap use falls. Compare first
+voice latency, late reads, missed reads, heap lows and frame tails on a
+matching native route before drawing a playback or performance conclusion.
+The host routes had sound read-ahead off and retained CPU texture data.
+M10 peaked at 228,681,488 bytes (16 ms) and 224,942,496 bytes (33 ms)
+after M08. Neither reading establishes a native memory limit or saving.
+
 ## Dev500 memory, caches and scene queries
 
 The [build report](DEV500_ENGINE_AND_CAMPAIGN.md) has the ARM memory

@@ -78,7 +78,7 @@ After this patch the objective is added already accomplished or failed instead o
 |---|---|---|---|
 | M02 | 203 (primary, Dam MCT), 202, 217, 213 (convoy count) | Controller `(id,1)` (`Mission02.cpp:118-123`) or convoy count (`:130-142`) before zone 400269/400188 sends `(id,0)` | None, pending forever (M02_READINESS (b)) |
 | M02 | other controller-added secondaries 204-221 | Same controller `(id,1)` before `(id,0)` path | None |
-| M03 | 1007 keycard, 1008 mainframe, 1004 shore SAMs, 1002 village SAMs | Pickup, poke or SAM kills before the key-conversation or zone add | Script patches `scripts-a38-m03-*-late-add`. The engine now replays the status and absorbs the script's own credit, so there is one announcement |
+| M03 | 1007 keycard, 1008 mainframe, 1004 shore SAMs, 1002 village SAMs | Early pickup, interaction or completion | A confirmed early 1007 grant now creates a hidden row before credit, even if the briefing never runs. The other late additions still use status replay. |
 | M04 | 400 torpedoes | `550` (`Mission04.cpp:667`) before announce `450` | `scripts-a38-m04-torpedo-objective-race` (soft-lock). The engine replay plus absorption gives one announcement |
 | M06 | 609 alarm (secondary) | `609,1` (`:1474`) before CON060 adds it (`:5696-5701`). The stale HUD pog goes away because the objective is no longer pending | None |
 | M06 | 603 rescue scientists, 601 war room | `603,1` (`:471`) before the hack adds 603. Hack before CON059 adds 601 | None |

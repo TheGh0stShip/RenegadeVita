@@ -1,5 +1,9 @@
 # Known gaps
 
+## December 29, 2026
+
+[Campaign checks](BETA_CAMPAIGN_AND_ENGINE.md) still show variable M07 and M11 outcomes. Verify live HUD positions, speech timing and the M10 radar notice during normal play. Compare native M10 heap and graphics peaks separately. Check whether reclaiming speculative audio under pressure causes late sounds. The [19 unmatched script bindings](campaign/SCRIPT_BINDING_CLOSURE.md) still need an impact review.
+
 ## Dev500 · December 28, 2026
 
 [The assisted M03 run](DEV500_ENGINE_AND_CAMPAIGN.md) failed during M06 at 16 ms and at the last M11 platform at 33 ms. An M07 start cleared M11 at 33 ms. Compare escort arrival, objective state and ordinary play before changing any failure conditions. Check map edges, overlapping radar targets and legacy saves visually. Verify the new heap split, M10 high-water, moving weather tails, mesh admission and evicted audio lifetime on a future authorized device run.

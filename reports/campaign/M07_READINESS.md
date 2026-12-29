@@ -2,7 +2,7 @@
 
 ## Dev512 · December 29, 2026
 
-[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Nine assisted comparisons retained all 44 real boarding events and prevented nine spurious arrivals. A late removal no longer starts departure dialogue during teardown. Six wins and three losses occurred on each version. In a separate 16 ms run from M03 the failure timer elapsed before 701 completed. The 33 ms run reached M11 victory. Test ordinary evacuation, losses and retries on hardware.
+[Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · Nine assisted comparisons retained all 44 real boarding events and prevented nine spurious arrivals. A late removal no longer starts departure dialogue during teardown. Six wins and three losses occurred on each version. In a separate 16 ms run from M03 M07 ended before 701 completed, consistent with the delayed 702 failure callback. The 33 ms run reached M11 victory. A [PSTV check](../DEV512_ANIMATION_AND_EVACUATION.md#m07-on-playstation-tv) from a mid-mission save reached the departure conversation and pending objective 703. Ordinary recruitment, losses and retry remain open.
 
 ## Dev507 · December 29, 2026
 

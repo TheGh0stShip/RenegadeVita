@@ -54,7 +54,23 @@
         "step_33_skips": 0
       }
     },
-    "pstv_sessions": []
+    "pstv_sessions": [
+      {
+        "mission": "M07",
+        "source": "mid-mission save from assisted host route",
+        "log_sha256": "48b50ea2615c41220b48c2eb37abad8b5ac75280bf48c96a0232dca3a0fdcdec",
+        "frames": 4631,
+        "retained": 4096,
+        "intervals_over_33333_us": 0,
+        "first_conversation_017": 2052,
+        "eva_pending": 703,
+        "audio_writes": 8618,
+        "audio_failed": 0,
+        "silent_blocks": 2,
+        "verified_files": 23,
+        "idle": true
+      }
+    ]
   },
   "dev511_weather_and_rendering_20261229": {
     "build": "A3.5-dev511",

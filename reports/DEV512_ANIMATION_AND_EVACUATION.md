@@ -50,13 +50,13 @@ The earlier [M08 clock experiment](campaign/CINEMATIC_LOW_FPS.md) injected a tim
 
 These three trials used the final host executable after restoring the M07 removal callback.
 
-| Step from M03 | Wins | Handoffs | Restored health and armor | Teleports / skips | Outcome |
+| Step from M03 | Wins | Handoffs | Restored health and armor | Teleports / skipped route goals | Outcome |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 16 ms | 4 | 4 | 8,430 | 1 / 0 | M07 loss at point 17 |
 | 33 ms | 9 | 8 | 32,264 | 2 / 0 | Campaign finished |
 | 50 ms | 4 | 4 | 7,568 | 0 / 0 | M07 loss at point 4 |
 
-The two teleports occurred in M09 and M10. In the 50 ms trial Sydney died before the inn evacuation. A separate earlier host iteration without the removal callback also finished at 33 ms, with 35,010 points restored, no teleports and no skips. Its 50 ms run stopped in M06 at point 14 after three handoffs, with 6,165 points restored and no teleports or skips. Its 16 ms attempt matched the final loss at point 17.
+The runner granted keys and teleported in M09 and M10. Its [skip counter](../port/developer/campaign_pilot.cpp#L1710) tracks bypassed route goals. It cannot establish completion of every objective. In the 50 ms trial Sydney died before the inn evacuation. A separate earlier host iteration without the removal callback also finished at 33 ms, with 35,010 points restored, no teleports and no skips. Its 50 ms run stopped in M06 at point 14 after three handoffs, with 6,165 points restored and no teleports or skips. Its 16 ms attempt matched the final loss at point 17.
 
 The earlier M06 log records Sydney’s death while 611 was pending. The [original failure callback](../staging/scripts/Mission06.cpp) ends the mission in that case. This run also included a pickup detour. It cannot establish a physics regression. In M07, the warning at 2,535.60 seconds schedules a one-second failure check. Departure dialogue started 0.08 seconds later. The log shows failure before 701 completed, with the player alive. The corresponding 33 ms run completed evacuation. These events agree with the original scripts.
 
@@ -94,3 +94,14 @@ The canonical package consumed the retained dev318 host integration log. It ran 
 | Diagnostics | `69339a4a6163c1b1e0ac77f821ba9d14ef31ae883fe50f43a4c3ee3be88fc695` |
 | Host runtime | `6964896b70472b4871a80343c58fa86eee966b2e3526679e3797296ba6bb89ac` |
 | Patch registry | `164c2dbfab6ac1274bd817791ca2b4b219592a997f193e3159bacb7e129757a6` |
+
+## M07 on PlayStation TV
+
+**December 29, after the [10:15 a.m. report](2026-12-29_1015_CST_STATUS.md).** The ordinary dev512 player build played the opening movies and loaded a temporary slot through Single Player → Load Game. The save came from the 33 ms assisted host route and was already partway through M07. The player stayed still for the 74-second observation.
+
+- At frame 2,052 the log recorded `M07_CON017` with action 300703. The [inn script](../staging/scripts/Mission07.cpp#L6160) starts that action on the fifth accepted arrival. The log shows all five remarks and the last active sample at frame 3,295. Frame 3,296 had five objective records, up from four, and no active conversation. EVA selected pending objective 703 with matching description text.
+- This establishes the transition to the next objective on the console. The log does not identify all five actors, confirm 701 or 709 completion, or show the player reaching this point from the start. The script accepts both ended and interrupted conversation callbacks. Normal recruitment, losses and retry remain open.
+- The game logged 4,631 frames. The recorder retained frames 536–4,631. Its 4,095 intervals had a median of 16.683 ms, p95 of 16.839, p99 of 17.532 and worst of 18.647. No interval exceeded 33.333 ms. The stationary average was 59.94 FPS. This is a different checkpoint from the dev511 opening.
+- The mixer reported 8,618 writes and no failed writes. It recorded no silence through frame 4,560, then two silent blocks by exit. The last decision came 9.529 seconds after the final gameplay frame and 1.022 seconds before the pre-exit record. The first decision time is unknown. The two intro movies dropped no frames. Sound and picture still need direct review.
+
+The game exited through the original menu. The original executable and all 23 backed-up files matched after restoration. The PSTV was idle. The verified private session log has SHA-256 `48b50ea2615c41220b48c2eb37abad8b5ac75280bf48c96a0232dca3a0fdcdec`.

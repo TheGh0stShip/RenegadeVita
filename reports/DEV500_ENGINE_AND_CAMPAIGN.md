@@ -166,3 +166,17 @@ installation. No handheld or PSTV was contacted. Visual and audio
 quality, reliable unassisted progression, physical memory margins,
 suspend and resume, sustained FPS and retail-content coverage remain
 open [beta gates](campaign/BETA_READINESS.md).
+
+### Renderer test correction
+
+The [dev500 runtime commit](https://github.com/TheGh0stShip/RenegadeVita/commit/054777e89a4c938a2b43b4ca8dd875318688a528)
+also reproduced a failure seen in the earlier GitHub Python suite.
+The skin cache test selected only the first platform conditional in
+`MeshClass::Render`. That block handles frustum culling. A separate
+conditional handles the base mesh and queued material passes.
+The [corrected test](../tools/test_vita_skin_deform_cache.py) preprocesses
+the whole function and requires each call exactly once in the original
+order. Thirteen related tests passed locally. Four negative controls
+caught a hidden draw, duplicate queue operation, reversed order and
+removed translucency guard. This follow-up changes test coverage only.
+The packaged runtime and hashes above are unchanged.

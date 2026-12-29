@@ -123,9 +123,17 @@ class SkinDeformCacheTests(unittest.TestCase):
     def test_store_predicate_matches_original_material_pass_queueing(self):
         mesh = (ROOT / 'staging/ww3d2/mesh.cpp').read_text(errors='replace')
         render = _function(mesh, 'void MeshClass::Render(RenderInfoClass & rinfo)')
-        vita = render[render.index('#if defined(RENEGADE_VITA_PORT)'):render.index('#else')]
-        self.assertLess(vita.index('RenegadeVitaRenderer::Submit_Mesh(*this, rinfo);'),
-                        vita.index('TheDX8MeshRenderer.Queue_Material_Pass(matpass, this, skin, delayed)'))
+        # Frustum culling and pass submission have separate platform guards.
+        # Select the whole Vita path, including any nested conditionals.
+        vita = subprocess.run(
+            ['g++', '-E', '-P', '-x', 'c++', '-DRENEGADE_VITA_PORT=1', '-'],
+            input=render, text=True, capture_output=True, check=True, timeout=15,
+        ).stdout
+        submit = 'RenegadeVitaRenderer::Submit_Mesh(*this, rinfo);'
+        queue = 'TheDX8MeshRenderer.Queue_Material_Pass(matpass, this, skin, delayed)'
+        self.assertEqual(vita.count(submit), 1)
+        self.assertEqual(vita.count(queue), 1)
+        self.assertLess(vita.index(submit), vita.index(queue))
         self.assertIn('if ((!Is_Translucent()) || matpass->Is_Enabled_On_Translucent_Meshes()) {', vita)
         source = RENDERER.read_text()
         follows = _function(source, 'bool Skin_Material_Pass_Follows(')

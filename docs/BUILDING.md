@@ -55,7 +55,7 @@ RENEGADE_INCREMENTAL_STAGE=1 bash ./tools/build_fast_candidate.sh
 Fast builds reduce iteration work but are not canonical evidence. Before a physical handoff, run the canonical build for the exact candidate.
 
 Always set the candidate label explicitly; the legacy script default is not
-the public current candidate. Use a new number for
+the public release label. Use a new number for
 changed runtime code rather than replacing a published tag.
 Do not restage sources while a compiler is running. Incremental staging
 preserves unchanged file timestamps while applying the same zero-fuzz patches.
@@ -76,6 +76,8 @@ VitaSDK identity, flags). Any mismatch falls back to the normal build. See
 
 ## Fixed-function shader programs
 
+[Published packs and the reusable cache](SHADERS.md) · The [export tool](../tools/export_ffp_cache.py) writes a tagged developer ZIP from the reviewed dev433 table. Players install the VPK directly.
+
 `port/renderer/vita/ffp_program_pack.inc` holds every vitaGL program the
 renderer can select: 6 vertex and 1380 fragment programs, stored as compressed
 blocks in the executable. `ww3d_vita_ffp_program_select.h` maps a draw
@@ -94,7 +96,7 @@ pack is made again:
 
 1. Install a development checkpoint of the new build. Put the line `RVFB1 1`
    in `ux0:data/renegade/user/config/ffp-batch-v1.txt` and start the game. It
-   compiles one program per frame, the whole set once, and leaves the programs
+   compiles one program per frame, the whole set once, and leaves new or changed programs
    and `receipt.txt` in `ux0:data/renegade/user/ffp-batch/`. The request is
    used up by one start.
 2. Pack the result. `$TAG` is in the receipt; `$PROGRAMS` holds `v/` and `f/`.
@@ -113,7 +115,9 @@ python3 -m unittest tools.test_vita_ffp_program_set tools.test_vita_ffp_program_
 
 With an unchanged generator the same request checks the pack: the receipt says
 `same` or `different` for each program, with its compile time. `RVFB1 20`
-checks every twentieth.
+checks every twentieth. Matching programs need no output file. For a full repack,
+use a clean directory and check that every expected key is present. The
+[exported cache](SHADERS.md) provides the complete set for the matching tag.
 
 A program first used after the loading screen is logged as
 `first-use: ... phase=play` with its key and cost. `kind=compile` and

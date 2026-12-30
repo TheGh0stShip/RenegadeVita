@@ -52,6 +52,8 @@ If the checks pass and the game still closes, include the last
 a [startup report](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=01-startup.yml).
 Keep the original installation, saves and crash dumps locally.
 
+**Dev433** includes all 1,386 precompiled fixed-function programs. Keep the compiler installed. You can skip the [developer cache ZIP](SHADERS.md) on both public builds. A stall can also come from level data, audio or graphics memory. If it happens once, that is worth reporting.
+
 Dev419 includes 18 compiled vitaGL fixed-function programs. Only a matching
 shader generator can use them. Existing local files take precedence and
 other variants can still compile during play. Keep `libshacccg.suprx`
@@ -196,7 +198,9 @@ See [quicksave recovery](../reports/DEV447_QUICKSAVE_ROTATION.md).
 
 ## Reporting a campaign problem
 
-Check [package identity](INSTALLING.md) first. Include the mission, last
+[Tell me what went wrong](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml). A landmark and the last thing you did are enough to get started. You can skip the log and you don't have to repeat a crash.
+
+If you know them, include the [build](INSTALLING.md), mission, last
 objective, camera view, Vita or PSTV and whether you loaded a save or
 started a campaign. Describe what happened before and after a hitch.
 For sound problems, distinguish short gaps from a track that stays quiet.

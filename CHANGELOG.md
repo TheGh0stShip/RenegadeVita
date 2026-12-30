@@ -2,6 +2,12 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## Unreleased · December 30, 2026
+
+- [Dev518](reports/DEV518_CAMPAIGN_AND_SHADERS.md) restores M05 and M07 civilian responses and M10 gate lines. It corrects DDS color readback, reduces redundant file operations and saves changes from both Configuration tabs together.
+- [Dev517](reports/DEV518_CAMPAIGN_AND_SHADERS.md#dev517) routes M08 prisoners to their exit paths, reuses mesh transforms and corrects DDS block and mip handling.
+- The [shader guide](docs/SHADERS.md) documents both published VPKs and the optional dev433 cache export. The [gameplay form](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml) accepts single sightings without logs.
+
 ## Unreleased · December 29, 2026
 
 - [Dev516](reports/DEV516_DENSE_GRID.md) keeps compact bounding boxes for crowded cells and falls back to the original linked walk when storage is unavailable. The [M10 follow-up](reports/DEV515_PETRA_AND_SOUND.md#m10-resume) confirmed gameplay Resume on dev515.

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev517",
+  "milestone": "A3.5-dev518",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 924,
-  "mechanically_patched_upstream_files": 1177,
+  "patch_count": 932,
+  "mechanically_patched_upstream_files": 1185,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1615,8 +1615,12 @@
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.cpp",
     "patch-target/commando-a55-manual-save-order.patch/commando/combatgmode.h",
     "patch-target/commando-a55-manual-save-order.patch/commando/dlgsavegame.cpp",
+    "patch-target/commando-beta-dlgconfigaudiotab-preferences.patch/commando/dlgconfigaudiotab.cpp",
+    "patch-target/commando-beta-dlgtechoptions-preferences.patch/commando/dlgtechoptions.cpp",
     "patch-target/commando-beta-eva-visible-preview-cpp.patch/commando/dlgevaviewertab.cpp",
     "patch-target/commando-beta-eva-visible-preview-h.patch/commando/dlgevaviewertab.h",
+    "patch-target/commando-beta-gamemenu-preferences.patch/commando/gamemenu.cpp",
+    "patch-target/commando-beta-retry-scene-preferences.patch/commando/dlgconfigperformancetab.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrols.cpp",
@@ -1792,7 +1796,9 @@
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-live-escort-status.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
+    "patch-target/scripts-beta-m10-gate-confirmations.patch/scripts/Mission10.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-beta-resistance-replies.patch/scripts/Mission05.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
     "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
     "patch-target/scripts-m08-petra-controller.patch/mission08.cpp",
@@ -1812,6 +1818,7 @@
     "patch-target/ww3d-a35-pointgroup-lifecycle.patch/ww3d.cpp",
     "patch-target/ww3d-a35-raw-animation-frame-floor.patch/hrawanim.cpp",
     "patch-target/ww3d-a35-texture-worker-cancellation.patch/textureloader.cpp",
+    "patch-target/ww3d-beta-dds-endpoints.patch/ww3d2/ddsfile.cpp",
     "patch-target/ww3d-decal-material-runs.patch/ww3d2/decalmsh.cpp",
     "patch-target/ww3d-gdi-transport-base.patch/ww3d2/hrawanim.cpp",
     "patch-target/ww3d-hlod-bounds.patch/ww3d2/hlod.cpp",
@@ -1902,6 +1909,7 @@
     "patch-target/wwlib-a36-registry-checked-string-write.patch/commando/campaign.cpp",
     "patch-target/wwlib-a36-registry-checked-string-write.patch/wwlib/registry.h",
     "patch-target/wwlib-a45-archive-place.patch/wwlib/wwfile.h",
+    "patch-target/wwlib-beta-buffered-member-fields.patch/wwlib/bufffile.h",
     "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.cpp",
     "patch-target/wwlib-beta-mix-filename-scan.patch/wwlib/mixfile.h",
     "patch-target/wwlib-stable-name-table-reload.patch/combat/ccamera.cpp",
@@ -11268,6 +11276,78 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "ww3d2/ddsfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m10-gate-confirmations.patch",
+      "stage_directory": "",
+      "sha256": "bf58b236c7c6ecee3225303c86d6d5e478cae7391acdc191d09a30e748fa0e35",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-beta-buffered-member-fields.patch",
+      "stage_directory": "",
+      "sha256": "16d8791b22532dd1a126dcc9725703751f0d690c6f963b28a3dc63ccc1abe344",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwlib/bufffile.h"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d-beta-dds-endpoints.patch",
+      "stage_directory": "",
+      "sha256": "c19f0a62802f3ad7f54e31d7c7430868f834ac4d2217a514184955237ebeb116",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/ddsfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-resistance-replies.patch",
+      "stage_directory": "",
+      "sha256": "3a57e0b2ea81135a899b0ba505c3f34c3aacbabedd2e224c999d0b8b0d126466",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-dlgtechoptions-preferences.patch",
+      "stage_directory": "",
+      "sha256": "b0e8acc941c89251928b33c4091e5c0ba944bbbf827f17f3856eec5f32c6db28",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgtechoptions.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-dlgconfigaudiotab-preferences.patch",
+      "stage_directory": "",
+      "sha256": "4c96e0705aad9a3e1a64f40cdf7396f1fc776eb837dff32949e44d28ffeff014",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgconfigaudiotab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-gamemenu-preferences.patch",
+      "stage_directory": "",
+      "sha256": "daea7c86fb2cfc1e6591f24ad79ce85d3267eebe105544d94db415a7e81888e1",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/gamemenu.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-retry-scene-preferences.patch",
+      "stage_directory": "",
+      "sha256": "d32c22f2f0e4156fe3fdf3a582273a3e949e8196647f7ef505f84f02d427b832",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgconfigperformancetab.cpp"
       ]
     }
   ],

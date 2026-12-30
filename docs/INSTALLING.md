@@ -2,7 +2,9 @@
 
 [Download A3.5-dev419](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk) · [Release notes](releases/A3.5-dev419.md)
 
-For the **[dev433 prerelease](releases/A3.5-dev433.md)**, use its separate download and checksums. The table below applies to dev419.
+The **[dev433 prerelease](releases/A3.5-dev433.md)** is available for playtesting. [Download dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk) and use its own checksum. The [browser checker](https://thegh0stship.github.io/RenegadeVita/#install) recognises either VPK. The table below applies to dev419.
+
+**The shaders are already inside the VPK.** Dev419 includes 18 starter programs. Dev433 includes 1,386 precompiled programs. Leave your existing cache alone. No separate ZIP is needed to play on Vita or PSTV. Keep the compiler module installed. [Shader details](SHADERS.md)
 
 This experimental build requires the full retail game. The
 [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo)
@@ -26,6 +28,8 @@ before installation. The title ID is `RNEGA3101`.
 2. Confirm `ur0:/data/libshacccg.suprx` is available. Copy your game files as shown below. Check for an accidental second `Data/Data/` folder.
 3. Install the verified VPK using [VitaShell](#manual-vitashell-installation). Keep installed game data and writable saves separate.
 4. On first launch, allow startup to finish. Open Single Player. See [controls](CONTROLS.md) and [troubleshooting](TROUBLESHOOTING.md).
+
+[Report a gameplay problem](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml) or [tell me if the game never starts](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=01-startup.yml). One occurrence is enough.
 
 ## Filesystem boundary
 

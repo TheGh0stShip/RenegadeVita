@@ -1,4 +1,6 @@
-# Campaign beta readiness · 2026-12-29
+# Campaign beta readiness · 2026-12-30
+
+**Alpha.** [Dev518](../DEV518_CAMPAIGN_AND_SHADERS.md) passed all nine M03–M11 fresh-process host reloads. The 27 unassisted automated attempts ended in 23 player deaths, three mission failures and one timeout. The installed package awaits a console run. Dev517 reached an M03 checkpoint on PSTV. M08 prisoner survival, M10 gate speech and a continuous unassisted playthrough still need player evidence. [Report an issue on a public build](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml).
 
 [Dev516](../DEV516_DENSE_GRID.md) reduces collision query work in crowded areas. Across 12 paired host trials per map, median simulation CPU time fell 19.38% on M11, 3.92% on M03 and 2.02% on M10. The 12-mission assisted run and 27 unsuccessful unassisted attempts matched dev515. In matched PSTV tests, M11 movement slowed from 32.70 to 31.07 FPS and M03 late opening intervals rose from 13 to 37 of 119. Unassisted handheld completion remains open. The [M10 menu check](../DEV515_PETRA_AND_SOUND.md#m10-resume) confirmed gameplay resumed on dev515 with default and diagnostic logging.
 

@@ -1,5 +1,9 @@
 # Capability matrix
 
+## December 30, 2026
+
+[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Dev517 logged 296 M03 frames on PSTV. Dev518 passed nine fresh-process host reloads. Confirm the latter on hardware. Both published VPKs contain precompiled shaders.
+
 ## December 29, 2026
 
 | Evidence | Remaining check |

@@ -1,5 +1,9 @@
 # Known gaps
 
+## December 30, 2026
+
+[Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) still needs a physical run. Check civilian replies in M05/M07, prisoner survival in M08, the second and third M10 gate lines, texture colors and Configuration persistence. Unassisted campaign completion and consistent frame pacing remain open.
+
 ## December 29, 2026
 
 [Dev516](DEV516_DENSE_GRID.md) recorded slower M11 movement and more M03 opening hitches on PSTV. Repeat longer comparisons and verify unassisted handheld progression. M10 Resume is confirmed from a controlled save on [dev515](DEV515_PETRA_AND_SOUND.md#m10-resume). Normal entry and full campaign play remain unverified. The M08 prison script treats two authored waypaths as object IDs, sending four prisoners to invalid destinations. The correction is under test separately.

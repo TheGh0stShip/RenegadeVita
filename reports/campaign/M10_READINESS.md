@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Gate dialogue in dev518
+
+[Dev518](../DEV518_CAMPAIGN_AND_SHADERS.md) uses completed primary objectives to select the lines. After 1005, the 1007 console can start M10CON008. After both 1005 and 1007, the 1006 console can start M10CON017. Each console sends its objective event even when the conversation cannot start. Check this order and an out-of-order visit on hardware.
+
 ## Dev514 · December 29, 2026
 
 [Airstrip briefings](../DEV514_PETRA_AND_AIRSTRIP.md#m10-airstrip) · The two conversation zones and the power plant now find airstrip 1154061 when the original ID is absent. Controlled entry in both orders started both conversations once. Four assisted campaign routes produced objective 1010 without an added waypoint. The original building state showed power off after the plant shutdown in two matched trials. Check ordinary traversal, the HUD marker and destruction credit on the console. [PSTV](../DEV514_PETRA_AND_AIRSTRIP.md#playstation-tv-after-the-cutoff) selected the saved 1010 entry in the original EVA menu. The test stopped without confirmation that gameplay resumed.
@@ -193,7 +197,7 @@ persisted level script in `m10.ldd`.
    1012.
 3. Use the key on the SE, NW and NE gate consoles in turn. Confirm M10CON002
    and 1005 when it ends, then 1007 and 1006 completing on the poke itself.
-   M10CON008/M10CON017 never play with retail data (see the full audit).
+   On dev518, listen for M10CON008 and M10CON017 in that order.
    On a second run, poke the SE console while a key conversation (for example
    the M10CON064 intro) is playing. 1005 should complete on the poke, with no
    M10CON002 line (see the fix section below).
@@ -280,10 +284,10 @@ Line numbers are staged `Mission10.cpp` unless noted.
 The seven counted primaries are 1001, 1002, 1004, 1005, 1006, 1007 and 1012; nothing
 sends a duplicate, so losing one makes `Mission_Complete(true)` unreachable.
 
-- Gate routing correction: `first`/`second` are per-instance members. Only the 1005
-  instance monitors M10CON002 and sets `first`, so the 1007 and 1006 instances always
+- Before dev518, `first` and `second` were per-instance members. Only the 1005
+  instance monitored M10CON002 and set `first`, so the 1007 and 1006 instances would
   send their objective directly from `Poked` (:2721-2749). M10CON008 and M10CON017
-  never play with retail data. Only 1005 depends on a conversation end.
+  never played in that version with retail data. Only 1005 depended on a conversation end.
 - Conversation data (m10.ldd, `ConversationClass::VARID_ISKEY`): M10CON002, M10CON005,
   M10CON011 and M10CON014 are **not key** (stored priority 30; scripts pass 99,
   interruptable false). 23 M10 conversations are key: 001, 003, 004, 007, 010, 013,
@@ -395,9 +399,9 @@ SE gate (1005 instance) :2770. Retail called it after.
   `RMV_Trigger_Killed`, `M10_Con_Yard_Repair`, `M10_NBase_Damage_Modifier`,
   `M10_Mrls_Grant`, `M10_Pokeable_Item_OnePoke`, per the `m10.ldd` binding receipt)
   have no `Action_Complete`, so the earlier callback reaches no other code.
-- Not changed: the M10CON008/M10CON017 gate sites (unreachable with retail data;
-  only the 1005 instance sets `first`), the other 53 M10 Start→Monitor sites, and
-  every other mission.
+- That earlier fix left the M10CON008/M10CON017 gate sites, the other 53 M10
+  Start→Monitor sites and every other mission unchanged. At that point only the
+  1005 instance set `first`.
 
 Evidence:
 - `tools/test_m10_objective_conversation_resend.py`: 5 tests, OK with the upstream

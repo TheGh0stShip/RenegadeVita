@@ -1,4 +1,59 @@
 {
+  "dev518_campaign_20261229": {
+    "build": "A3.5-dev518",
+    "report": "reports/DEV518_CAMPAIGN_AND_SHADERS.md",
+    "source": "32e8e27278ed9e3572c73f70c970a448a24e9d4c",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "26c08fac0ddf84afc91cc3fb5ad867cf32270f19dcabf1719eb94e420b1b9d1c",
+      "elf": "51381a2f05e677b5592d8e61808ac9e284d5deb8bfea29be6e41360c330c671e",
+      "self": "fe91b3d951ee26688ed922c68103945eb7d4f86d77aa5facafbdb95714380b8f",
+      "diagnostics": "41d4ea9ea17ac871bfff652436c03fbb1fb77464c10919b14a64652604179396",
+      "host": "e063064773d055872faecfa5be053683c05edc4f4526e0ae81a1add5efaafe9d",
+      "inventory": "a8d5525ae1ab487a96959e2b8665319879addf5b737b022c9430ed0c8e7c0898",
+      "registry": "27e09fafa188885b778744863e8ff5a07176a7082f029219a3eef1eda03408a6"
+    },
+    "patches": 932,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "host": {
+      "modules": 454,
+      "cases": 2425,
+      "sanitizer_modules": 180,
+      "sanitizer_cases": 650,
+      "m03_m11_fresh_process_reloads": 9,
+      "unassisted_attempts": 27,
+      "unassisted_victories": 0
+    },
+    "physical_runs": 0
+  },
+  "dev517_prisoner_routes_20261229": {
+    "build": "A3.5-dev517",
+    "report": "reports/DEV518_CAMPAIGN_AND_SHADERS.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "hashes_sha256": {
+      "vpk": "8cf3f67b962c82efddb164314b4df99cd05d5f87f0ff06572eaf44cbbaac186f",
+      "elf": "1e7c8da7048977fe358264cde7e7769cbe244c72468401234a31b2fdc55341e0",
+      "self": "077daab549bbf07978502065ae114e9a485b6208b8e6529cf640a76c034996f6",
+      "diagnostics": "0d38d5abb34fa99cb77caa133ed4c3cf191522aad367978900937374a10ee3b0",
+      "host": "2aa3bc9721a16932a397d71e63fc1790b74395cc4cb08797a4b77ac36d783a63",
+      "inventory": "c2bed82a5346fc1037cc6cd1133a61c128e42c255aa920eb1ba0ce94db7ffe9d",
+      "registry": "c2204af7c4ba69b1343a32024155fe7a7923dd1100c78d0912b62684faaf0b5e"
+    },
+    "pstv_m03": {
+      "clean_exit": true,
+      "frames": 296,
+      "opening_intervals": 119,
+      "late_intervals": 12,
+      "stationary_fps": 40.23
+    }
+  },
   "dev516_crowded_grid_20261229": {
     "build": "A3.5-dev516",
     "report": "reports/DEV516_DENSE_GRID.md",

@@ -364,11 +364,11 @@ Line numbers refer to the staged `Mission05.cpp` after these patches.
    - `Civ_Resist_Male_v1*`
 
    The `M05_Civ_Resist` spawners (100104, 100115, 100140, 100227, 100228,
-   100771, 100772) can also spawn `Civ_Resist_Male_v2b` and
-   `Civ_Resist_Male_v2c`. Those civilians call `Index(0, 0)`, whose loop can
+   100771, 100772) could also spawn `Civ_Resist_Male_v2b` and
+   `Civ_Resist_Male_v2c`. Before the hang fix they called `Index(0, 0)`, whose loop can
    only exit when `random == 0 && last != 0`. `last` was never initialized,
    because scripts are allocated with `new T`. On zero-filled heap memory the
-   first poke therefore spins forever.
+   first poke therefore could spin forever. Dev518 now selects their authored replies.
 
    There is no `Monitor_Conversation`, and orator-only conversations with
    two or fewer orators never report `CONVERSATION_ENDED`. Each civilian

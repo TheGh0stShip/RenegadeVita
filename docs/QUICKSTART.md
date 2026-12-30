@@ -2,6 +2,8 @@
 
 To play on hardware, [install A3.5-dev419](INSTALLING.md). The [A3.5-dev433 prerelease](releases/A3.5-dev433.md) has separate checksums and restart test results. The steps below are for work on the engine.
 
+Both downloads and current source builds include [precompiled shader programs](SHADERS.md). A normal build uses the checked-in pack automatically. No console cache import is needed.
+
 ## Clone the source
 
 Use Linux or WSL2 with Git, Python 3, Bash and GNU patch. Keep the checkout on a case-sensitive filesystem.

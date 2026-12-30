@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## December 30, 2026
+
+[Dev517 and dev518](DEV518_CAMPAIGN_AND_SHADERS.md) · The dev517 M03 PSTV checkpoint exited cleanly. Dev518 passed 454 host modules, nine reloads and package verification. It awaits hardware testing. Both public VPKs passed download and shader checks. The [optional dev433 cache](../docs/SHADERS.md) reproduced the embedded table byte for byte.
+
 ## [12-hour report](ENGINEERING_STATUS.md) · December 29, 2026 · 01:13–13:13 CST
 
 15 internal packages and 111 physical launches. Of those launches, 101 exited cleanly and 10 ended under guard. All 112 installs started during the window were restored, including the rollback before launch. Dev516 finished 12 missions on the host with assistance. None of the 27 unassisted later-map attempts won. The M03 dev516 result below arrived after cutoff.

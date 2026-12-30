@@ -31,6 +31,7 @@ DOCUMENTS = (
     "docs/INSTALLING.md",
     "docs/MULTIPLAYER.md",
     "docs/QUICKSTART.md",
+    "docs/SHADERS.md",
     "docs/TROUBLESHOOTING.md",
     "docs/releases/A3.5-dev202.md",
     "docs/releases/A3.5-dev203.md",

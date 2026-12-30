@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## December 30, 2026
+
+[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Dev518 passed local packaging and all nine M03–M11 host reloads. Dev517 reached a saved M03 scene on PSTV. The public downloads are dev419 and the dev433 prerelease.
+
 ## December 29, 2026
 
 [Dev516](DEV516_DENSE_GRID.md) reduces collision query work in crowded areas. Across 12 paired host trials per map, median simulation CPU time fell 19.38% on M11, 3.92% on M03 and 2.02% on M10. The 12-mission assisted run and 27 unsuccessful unassisted attempts matched dev515. In matched PSTV tests, M11 movement slowed from 32.70 to 31.07 FPS and M03 late opening intervals rose from 13 to 37 of 119. Unassisted handheld completion remains open. The [M10 menu check](DEV515_PETRA_AND_SOUND.md#m10-resume) confirmed gameplay resumed on dev515 with default and diagnostic logging.

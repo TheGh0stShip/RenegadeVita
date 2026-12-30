@@ -1,12 +1,18 @@
 # Current status
 
-Updated December 29, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md)
+Updated December 30, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md) · [Report a gameplay issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
+
+**[Dev419](releases/A3.5-dev419.md)** is the main download. **[Dev433](releases/A3.5-dev433.md)** is the playtest prerelease. Both include [precompiled shaders](SHADERS.md). Back up saves off the console before switching builds.
 
 [Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. The same route averaged 25.04 fps during movement with recording on and 25.15 fps with it off. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
 
 ## Campaign status
 
-[12-hour engineering report · December 29, 1:13 p.m. CST](../reports/ENGINEERING_STATUS.md) covers 15 internal builds and 111 physical launches across M03–M11. Of those, 101 exited cleanly and 10 ended under guard. The latest M11 walk averaged 31.07 FPS on PSTV, down from 32.70 in a matched dev515 trial.
+**[Dev518](../reports/DEV518_CAMPAIGN_AND_SHADERS.md) is an internal alpha.** It fixes M05 and M07 civilian replies, M10 gate dialogue, texture readback and Configuration saves. All nine M03–M11 saves loaded on the host. The VPK was verified in Vita3K without launching it. Physical testing remains open.
+
+[Dev517](../reports/DEV518_CAMPAIGN_AND_SHADERS.md#dev517) contains the M08 prisoner route correction. A separate M03 checkpoint on PSTV exited cleanly after 296 frames. A complete, unassisted playthrough on hardware remains unverified.
+
+[12-hour engineering report · December 29, 1:13 p.m. CST](../reports/ENGINEERING_STATUS.md) covers 15 internal builds and 111 physical launches across M03–M11. Of those, 101 exited cleanly and 10 ended under guard. The M11 walk in that window averaged 31.07 FPS on PSTV, down from 32.70 in a matched dev515 trial.
 
 [Dev516](../reports/DEV516_DENSE_GRID.md) reduces collision query work in crowded areas. Across 12 paired host trials per map, median simulation CPU time fell 19.38% on M11, 3.92% on M03 and 2.02% on M10. The 12-mission assisted run and 27 unsuccessful unassisted attempts matched dev515. In matched PSTV tests, M11 movement slowed from 32.70 to 31.07 FPS and M03 late opening intervals rose from 13 to 37 of 119. Unassisted handheld completion remains open. The [M10 menu check](../reports/DEV515_PETRA_AND_SOUND.md#m10-resume) confirmed gameplay resumed on dev515 with default and diagnostic logging.
 
@@ -62,7 +68,7 @@ Sydney in M11. The downloads are unchanged.
 
 **[A3.5-dev433](releases/A3.5-dev433.md) is the prerelease.** A PSTV completed M13 unassisted. Some missions load more slowly. Back up saves before testing.
 
-**[Dev419](releases/A3.5-dev419.md) is the public VPK.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
+**[Dev419](releases/A3.5-dev419.md) is the main download.** The handheld reached the menu with its existing shader cache. Full campaign completion, first-launch performance and a PSTV run on this build remain unverified.
 
 **Development remains in alpha.** Assisted host runs finished all 12 missions and saved all 12 ranks. The host skipped the finale movie. A full campaign under ordinary player control on hardware remains unverified.
 
@@ -70,7 +76,7 @@ Sydney in M11. The downloads are unchanged.
 
 [Dev495](../reports/PERFORMANCE_HYPOTHESIS_LEDGER.md#dev495-renderer) removes redundant texture state changes and checks one box corner per camera plane when deciding whether to draw a mesh. Host comparisons matched the original decisions across 209,260 cases. The ARM build passed packaging. Hardware testing is paused.
 
-[Dev494](../reports/DEV494_DAM_WALK.md) is the most recent player build tested on hardware. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
+[Dev494](../reports/DEV494_DAM_WALK.md) ran on a physical PSTV. On PSTV, the M02 dam walk averaged 26.57 FPS, up from 25.52 on dev491. Only three of 21 full seconds reached 30 FPS. In three separate launches from a later checkpoint, the game finished M02 and autosaved on the M03 beach. The player died twice after movement input ended. The third run exited cleanly after walking.
 
 [Dev493](../reports/DEV493_WEATHER_PARTICLES.md) reduced the time spent updating and drawing snow from 7.27 to 6.01 ms per frame at the M02 dam. With a fixed camera on PSTV, the game averaged 23.68 FPS before and 24.30 FPS after the change across two runs per build. All 1,920 timed frames exceeded the 33.33 ms budget for 30 FPS.
 
@@ -197,6 +203,6 @@ These routes include noninteractive frames. The two recorded EVA pauses are excl
 
 ## What to report
 
-Include the exact build, hardware, mission, last objective and whether you started fresh or reloaded. For a hitch, describe the line of dialogue, vehicle or encounter. For a visual issue, include the camera position and direction. Use the [report forms](https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose) and keep saves, private logs and retail files local.
+[Report a problem from one playthrough](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml). Tell me what you were playing on, where you were and what happened. If you remember the build or whether you loaded a save, add that too. Please keep saves, private logs and retail files local.
 
 [Multiplayer limits](MULTIPLAYER.md) · [Evidence policy](EVIDENCE.md) · [Historical campaign captures](HISTORICAL_CAPTURE_CAMPAIGN.md) · [Build history](../CHANGELOG.md)

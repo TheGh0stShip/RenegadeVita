@@ -2,7 +2,9 @@
 
 ## Prison exits under test
 
-**Local source after dev516, December 29.** Four prisoners reference two human waypaths, 100750 and 100759, where the released script expects objects. All 12 releases at 16, 33 and 50 ms returned an invalid destination. Assigning the path directly left one prisoner at a wall. The local change walks to the authored first node before following the path. All 12 reached that node. Six finished the route and six died before finishing. The separate X8D prison drop triggers remain open.
+[Dev517](../DEV518_CAMPAIGN_AND_SHADERS.md#dev517) packaged the exit-path change. The PSTV run was in M03. M08 still needs a console playthrough. The following comparison predates that package.
+
+**Initial comparison after dev516, December 29.** Four prisoners reference two human waypaths, 100750 and 100759, where the released script expects objects. All 12 releases at 16, 33 and 50 ms returned an invalid destination. Assigning the path directly left one prisoner at a wall. The local change walks to the authored first node before following the path. All 12 reached that node. Six finished the route and six died before finishing. The separate X8D prison drop triggers remain open.
 
 - All 24 focused tests and 452 host modules passed, including 177 sanitizer modules. The two changed translation units linked to an isolated ARM ELF. The dev516 build directory’s 22 top-level files remained identical. No new package was built.
 - Assisted checkpoints after the first release reloaded for 120 frames at all three simulation steps. An independent unassisted route through both prison zones passed the early and late reload checks at 16 and 33 ms. At 50 ms the first run timed out at 330 seconds. With a longer limit it reached goal eight. The late save restored matching vitals, inventory and objectives, then the player died at frame 109 of 120. This remains a failed survival check.

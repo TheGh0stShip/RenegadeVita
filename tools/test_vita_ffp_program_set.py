@@ -12,7 +12,12 @@ import struct
 import subprocess
 import tempfile
 import unittest
-import zlib
+if __package__:
+    from .export_ffp_cache import TAG, cache_files, pack_programs
+    from .pack_ffp_programs import leaf
+else:
+    from export_ffp_cache import TAG, cache_files, pack_programs
+    from pack_ffp_programs import leaf
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDERER = ROOT / 'port/renderer/vita'
@@ -45,33 +50,6 @@ def body(source, signature):
     while source.find(';', start) < source.index('{', start):  # a declaration
         start = source.index(signature, start + 1)
     return source[start:source.index('\n}\n', start) + 3]
-
-
-def pack_programs():
-    """((stage, mask, low, high) -> program bytes, keys in pack order, likely
-    count, links and tag) of the shipped pack."""
-    text = (RENDERER / 'ffp_program_pack.inc').read_text(encoding='ascii')
-    tag = re.search(r'PackTag\[\] = "([^"]+)"', text).group(1)
-    count, likely, link_count = map(int, re.search(
-        r'PackEntries = (\d+), PackLikely = (\d+), PackLinks = (\d+)', text).groups())
-    table = [tuple(map(int, row)) for row in re.findall(
-        r'\{(\d+)U, (\d+)U, (\d+)U\}', text[:text.index('PackData[] = {')])]
-    data = b''.join(struct.pack('<I', int(value, 16)) for value in re.findall(
-        r'0x([0-9a-f]+)U', text[text.index('PackData[] = {'):]))
-    parts = [zlib.decompress(data[start:start + packed]) for start, packed, _ in table]
-    assert [len(part) for part in parts] == [size for _, _, size in table]
-    index, blocks = parts[0], parts[1:]
-    programs, keys = {}, []
-    for number in range(count):
-        mask, low, high, block, offset = struct.unpack_from('<3I2H', index, number * 16)
-        start = (offset & 0x7fff) * 16
-        size = (struct.unpack_from('<I', blocks[block], start + 8)[0] + 3) & ~3
-        keys.append(('v' if offset & 0x8000 else 'f', mask, low, high))
-        programs[keys[-1]] = blocks[block][start:start + size]
-    start = count * 16 + ((count * 2 + 3) & ~3)
-    links = {(vertex, *keys[entry][1:], blend) for vertex, blend, entry in (
-        struct.unpack_from('<3I', index, start + number * 12) for number in range(link_count))}
-    return programs, keys, likely, links, tag
 
 
 class ProgramSelectionTests(unittest.TestCase):
@@ -211,6 +189,18 @@ class ProgramPackTests(unittest.TestCase):
                 for row in rows if row[0] in 'vf'}
         links = {tuple(int(value, 16) for value in row[1:]) for row in rows if row[0] == 'l'}
         return keys, links
+
+    def test_exported_cache_matches_pack_and_uses_bounded_warm_list(self):
+        files = cache_files()
+        prefix = 'ffp-' + TAG + '/'
+        rows = files.pop(prefix + 'program-keys.txt').decode('ascii').splitlines()
+        self.assertEqual(rows[:2], ['renegade-vgl-ffp-keys 1', 'tag ' + self.tag])
+        self.assertEqual(rows[-1], 'end 5 34')
+        self.assertEqual(len(rows), self.likely + 3)
+        warm = {(stage, *(int(n, 16) for n in (words + ['0', '0'])[:3]))
+                for stage, *words in (line.split() for line in rows[2:-1])}
+        self.assertEqual(warm, set(self.keys[:self.likely]))
+        self.assertEqual(files, {prefix + leaf(k): v for k, v in self.programs.items()})
 
     def test_pack_holds_exactly_the_reachable_programs(self):
         keys, _ = self.listed('all')

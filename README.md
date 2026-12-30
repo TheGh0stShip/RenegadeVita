@@ -6,7 +6,11 @@ Play **Command & Conquer: Renegade** on PS Vita and PSTV using a native ARM port
 
 **[Download A3.5-dev419 · VPK · 6.11 MiB](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev419/RenegadeVita-A3.5-dev419.vpk)**  ·  [Install guide](docs/INSTALLING.md)  ·  [Project site and file checker](https://thegh0stship.github.io/RenegadeVita/)  ·  [Release notes](docs/releases/A3.5-dev419.md)
 
-**[Try the dev433 prerelease](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433)** · [Test results and known issues](docs/releases/A3.5-dev433.md). Back up saves before testing.
+**[Help test dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433)** · [Prerelease notes](docs/releases/A3.5-dev433.md) · [Report a gameplay bug](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
+
+I can only replay the campaign so many ways. If a door stays shut, a line of dialogue cuts out or a save puts you somewhere strange, tell me where you were and what you did just before it happened. Once is enough. Reports from later missions are especially useful.
+
+Both VPKs include [precompiled shaders](docs/SHADERS.md). Dev419 carries 18 starter programs. Dev433 carries all 1,386 fixed-function programs. The [optional cache ZIP](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip) is for developers. Players only need the VPK, the compiler module and their PC game files.
 
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
@@ -32,12 +36,16 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV484_OBJECTIVE_HUD.md) shows what happens when control returns after the scientist sequence.
 
+**Internal alpha, December 30, 2026.** [Dev518](reports/DEV518_CAMPAIGN_AND_SHADERS.md) fixes civilian dialogue in M05 and M07, gate conversations in M10, texture readback and settings saves. The package passed local checks. It has yet to run on a console. The public choices above remain dev419 and dev433.
+
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
 On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)** on dev265. Later tests sampled missions including M08 and M11. A full campaign run remains unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
 
 | Build | What we verified |
 | --- | --- |
+| [Dev518 · Dialogue and settings](reports/DEV518_CAMPAIGN_AND_SHADERS.md) | All nine M03–M11 saves loaded in fresh host processes. Unassisted campaign completion on hardware remains open. |
+| [Dev517 · Prisoner routes](reports/DEV518_CAMPAIGN_AND_SHADERS.md#dev517) | M08 now uses the authored exit paths. A separate M03 checkpoint ran for 296 frames on PSTV and exited cleanly. |
 | [Dev516 · Collision queries](reports/DEV516_DENSE_GRID.md) | Preserved collision order in 674,744 host comparisons. The assisted campaign finished. The matched M11 walk slowed from 32.70 to 31.07 FPS on PSTV. [12-hour engineering report](reports/ENGINEERING_STATUS.md) |
 | [Dev515 · Petra Canyon and speech preparation](reports/DEV515_PETRA_AND_SOUND.md) | Restored three M08 sequences, preserved inventory in new saves and reduced audio queue work. All 12 missions completed with assistance on the host. |
 | [Dev514 · Petra Canyon and the airstrip](reports/DEV514_PETRA_AND_AIRSTRIP.md) | Restored the M08 helicopter handoff and M10 briefings. An assisted host run completed all 12 missions with no retries. |

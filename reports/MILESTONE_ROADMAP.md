@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## December 30, 2026
+
+[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Check M08 prison exits and M10 gate conversations during normal play, then repeat after reloading. Dev518 is packaged. Continuous, unassisted campaign completion on hardware remains open.
+
 ## December 29, 2026
 
 [Dev516](DEV516_DENSE_GRID.md) passed ordered grid comparisons, the host campaign regression and native packaging. Repeat longer PSTV comparisons after slower M11 movement and 37 late M03 opening intervals. M10 Resume is confirmed on a prepared [dev515 save](DEV515_PETRA_AND_SOUND.md#m10-resume). Verify ordinary zone entry, return and progression on one handheld build.

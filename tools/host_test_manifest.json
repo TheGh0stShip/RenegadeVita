@@ -4703,7 +4703,7 @@
   "tools/test_vita_ffp_program_set.py": {
    "module": "tools.test_vita_ffp_program_set",
    "kind": "unittest",
-   "run": "module",
+   "run": "discover",
    "lane": "sanitizer",
    "tags": [
     "compiles-host-c++",

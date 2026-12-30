@@ -25,7 +25,15 @@ root = Path(__file__).resolve().parents[1]
 page = (root / "index.html").read_text(encoding="utf-8")
 parser = Links()
 parser.feed(page)
-assert "Latest published build: A3.5-dev419" in page
+assert "Main download · A3.5-dev419" in page
+assert "Playtest dev433" in page and "Dev518 · Internal" in page
+assert 'data-size="6852339" data-build="dev433"' in page
+assert "22249c63e78ea58188a1defac529b649638b00deb3646d6793e91e1c1c1c0a91" in page
+assert "A3.5-dev433/RenegadeVita-A3.5-dev433.vpk" in page
+assert "RenegadeVita-ffp-6e7fe40-m28-w0-p1ebc26ded322.zip" in page and "docs/SHADERS.md" in page
+assert "1,386 precompiled" in page and "18 starter" in page
+assert "physical-test-report.yml" in page and "01-startup.yml" in page
+assert {"feedback", "shaders", "digest433", "prerelease"} <= parser.ids
 assert "A3.5-dev419/RenegadeVita-A3.5-dev419.vpk" in page
 assert "df064075743681c1718083cec72a644cd15eeabc58f06bdd6a7fa837a876a24f" in page
 assert "Dev265 · Physical Vita" in page
@@ -33,12 +41,12 @@ assert "Armored Assault (M02)" in page
 assert "DEV265_PHYSICAL_CAMPAIGN.md" in page
 assert 'data-size="6401638" data-build="dev419"' in page
 assert 'Dev285 · Physical Vita' in page and 'Dev419 · Public VPK' in page
-assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=419' in page
+assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=518' in page
 assert "Dev207 download" not in page
 assert "108 numbered builds plus A3.1" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page
-assert "Issue #1 remains open" in page
-for build in (205, 206, 207, 265, 287, 419):
+assert "/issues/1" in page
+for build in (205, 206, 207, 265, 287, 419, 433):
     assert f"releases/tag/A3.5-dev{build}" in page
 assert "Dev204 LiveArea in Vita3K" in page
 assert "Historical Dev87" in page
@@ -93,4 +101,4 @@ for name, digest in {
     "dev202-practice-gameplay.png": "041a76808d9fe611b7176d660a718f3541e4212b84f77791537128eb0e04e9f2",
 }.items():
     assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-print("PASS: Dev483 PSTV player and video hashes, Dev419 package, timeline and historical media")
+print("PASS: Dev483 PSTV player and video hashes, dev419 and dev433 packages, shader cache, player feedback, timeline and historical media")

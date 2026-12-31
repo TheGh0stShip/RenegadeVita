@@ -26,7 +26,7 @@ Use this table for the source mappings. Full physical verification is pending.
 
 ## Invert vertical look
 
-Open **Options → Controls**. The setting is on the fourth tab.
+Open **Options → Controls**. The setting is on the fourth tab. On **dev433 for PSTV**, you can get there from a fresh main menu by pressing **Down 4 times**, then **✕ twice**.
 
 - **Dev419 on Vita** — Open **Look/Mouse → Invert Mouse Look** and tap the checkbox on the touchscreen. Cross alone won’t toggle it.
 - **Dev419 on PSTV** — If [Sony’s touch pointer](https://manuals.playstation.net/document/en/pstv/game/touchpointer.html) is available, hold **PS** and enable **Use Touch Pointer in Games**. Press **L3**, move the pointer with the left stick and press **L2** on the checkbox. If the pointer is unavailable, [dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433) supports the D-pad method below.

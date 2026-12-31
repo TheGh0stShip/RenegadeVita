@@ -30,7 +30,12 @@ assert "Playtest dev433" in page and "Dev518 · Internal" in page
 assert "Dev519 · Internal" in page and "DEV519_LOOK_AND_OBJECTIVES.md" in page
 assert "invert-look" in parser.ids
 assert "Look/Mouse → Invert Mouse Look" in page and "Look → Invert Look" in page
-assert "Checked means pushing up looks down." in page
+look = page.split('<div id="invert-look">', 1)[1].split("</div>", 1)[0]
+older, newer = look.split("<strong>Dev433</strong>")
+assert "Tap the checkbox on Vita" in older and "touchpointer.html" in older
+assert "Cross" not in older and "Cross" in newer
+assert "Right three times" in newer and "Up four times" in newer
+assert "Circle" in newer and "Checked means pushing up looks down." in newer
 assert "240 frames" in page and "awaits a console run" not in page
 assert 'data-size="6852339" data-build="dev433"' in page
 assert "22249c63e78ea58188a1defac529b649638b00deb3646d6793e91e1c1c1c0a91" in page

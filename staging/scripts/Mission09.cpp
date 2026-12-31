@@ -1029,6 +1029,8 @@ DECLARE_SCRIPT (M09_Mobius_Follow, "")  //Mobius (Pre-Suit): 2000010
 	bool nofollow;
 	// Vita escort guard: set when the TOO_FAR catch-up loop ends on nofollow.
 	bool too_far_stopped;
+	// Transient sample only. A restored move gets one fresh five-second interval.
+	float last_evac_distance = -1.0f;
 
 	
 
@@ -1048,9 +1050,27 @@ DECLARE_SCRIPT (M09_Mobius_Follow, "")  //Mobius (Pre-Suit): 2000010
 		SAVE_VARIABLE( too_far_stopped, 12 );
 	}
 	
+	bool Moving_To_Evacuation(GameObject * obj)
+	{
+		ActionParamsStruct action;
+		if (!Commands->Get_Action_Params(obj, action) || action.ObserverID != Get_ID() ||
+			action.ActionID != MOBIUS_GOTO ||
+			action.Priority != 96 || action.MoveArrivedDistance != 0.8f || action.MoveObject)
+			return false;
+		GameObject * marker = Commands->Find_Object(2000969);
+		if (!marker || !(action.MoveLocation == Commands->Get_Position(marker))) return false;
+		// A five-metre catch-up can stop short of the zone. Preserve the marker
+		// order while it makes progress, but let a blocked escort recover.
+		float distance = Commands->Get_Distance(Commands->Get_Position(obj), action.MoveLocation);
+		bool moving = last_evac_distance < 0.0f || distance < last_evac_distance;
+		last_evac_distance = distance;
+		return moving;
+	}
+
 	void Follow_Function (GameObject * obj, int waypath_id)
 	{
 		attack_path = waypath_id;
+		last_evac_distance = -1.0f;
 		//Vector3 loc = Commands->Get_Position (Commands->Find_Object (waypath_id));
 
 		ActionParamsStruct params;
@@ -1398,7 +1418,7 @@ DECLARE_SCRIPT (M09_Mobius_Follow, "")  //Mobius (Pre-Suit): 2000010
 			{
 				float distance = (Commands->Get_Distance ( Commands->Get_Position (STAR), Commands->Get_Position (Commands->Find_Object (2000010))) );
 
-				if (distance >= 25.0f)
+				if (distance >= 25.0f && !Moving_To_Evacuation(obj))
 				{
 					ActionParamsStruct params;
 

@@ -8,6 +8,26 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+def atlas_source(dx):
+    signatures = (
+        "uint32_t Mix_Texture_Checksum(", "unsigned Surface_Bytes_Per_Pixel(",
+        "bool Convert_Surface_Pixel_To_RGBA(", "bool Surface_Format_Can_Convert_To_RGBA(",
+        "uint32_t Expand_A4R4G4B4_Row(", "uint32_t Expand_A1R5G5B5_Row(",
+        "UINT IDirect3DTexture8::GetLevelCount(", "IDirect3DSurface8::IDirect3DSurface8(",
+        "IDirect3DSurface8::~IDirect3DSurface8(", "ULONG IDirect3DSurface8::AddRef(",
+        "ULONG IDirect3DSurface8::Release(", "HRESULT IDirect3DSurface8::GetDesc(",
+        "void IDirect3DSurface8::Set_Texture_Owner(", "void Destroy_Texture_Surface_Levels(",
+        "bool Allocate_Texture_Surface_Levels(", "bool Attach_Texture_Surface_Copy(",
+        "bool Convert_Surface_To_RGBA(", "bool Bound_Linear_Upload_Succeeded(",
+        "bool Upload_Texture_Level_From_Surface(", "IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(",
+        "ULONG IDirect3DBaseTexture8::AddRef(", "IDirect3DTexture8 *Create_Checkerboard_Fallback()\n{",
+        "IDirect3DTexture8 *Create_Texture_From_Surface(",
+        "ULONG IDirect3DBaseTexture8::Release(",
+    )
+    starts = [dx.index(signature) for signature in signatures]
+    return "\n".join(dx[start:dx.index("\n}", start) + 2] for start in starts)
+
+
 class VitaTextureSurfaceContractTests(unittest.TestCase):
     def test_sentence_fallback_never_draws_a_missing_atlas(self):
         owner = (ROOT / "staging/ww3d2/render2dsentence.cpp").read_text()
@@ -69,26 +89,9 @@ int main() {
     def test_atlas_conversion_and_snapshot_rollback(self):
         vita = ROOT / "port/renderer/vita"
         dx = (vita / "ww3d_dx8_boundary.cpp").read_text()
-        signatures = (
-            "uint32_t Mix_Texture_Checksum(", "unsigned Surface_Bytes_Per_Pixel(",
-            "bool Convert_Surface_Pixel_To_RGBA(", "bool Surface_Format_Can_Convert_To_RGBA(",
-            "uint32_t Expand_A4R4G4B4_Row(", "uint32_t Expand_A1R5G5B5_Row(",
-            "UINT IDirect3DTexture8::GetLevelCount(", "IDirect3DSurface8::IDirect3DSurface8(",
-            "IDirect3DSurface8::~IDirect3DSurface8(", "ULONG IDirect3DSurface8::AddRef(",
-            "ULONG IDirect3DSurface8::Release(", "HRESULT IDirect3DSurface8::GetDesc(",
-            "void IDirect3DSurface8::Set_Texture_Owner(", "void Destroy_Texture_Surface_Levels(",
-            "bool Allocate_Texture_Surface_Levels(", "bool Attach_Texture_Surface_Copy(",
-            "bool Convert_Surface_To_RGBA(", "bool Bound_Linear_Upload_Succeeded(",
-            "bool Upload_Texture_Level_From_Surface(", "IDirect3DTexture8 *Create_Packed_A1R5G5B5_Texture(",
-            "ULONG IDirect3DBaseTexture8::AddRef(", "IDirect3DTexture8 *Create_Checkerboard_Fallback()\n{",
-            "IDirect3DTexture8 *Create_Texture_From_Surface(",
-            "ULONG IDirect3DBaseTexture8::Release(",
-        )
         with tempfile.TemporaryDirectory(prefix="atlas-upload-") as folder:
             work = pathlib.Path(folder)
-            starts = [dx.index(signature) for signature in signatures]
-            (work / "atlas.inc").write_text("\n".join(
-                dx[start:dx.index("\n}", start) + 2] for start in starts))
+            (work / "atlas.inc").write_text(atlas_source(dx))
             exe = work / "test"
             for flags in (("-O1", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-no-pie"),
                           ("-O3",)):

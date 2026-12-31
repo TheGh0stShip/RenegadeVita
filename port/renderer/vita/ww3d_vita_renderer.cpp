@@ -2075,7 +2075,7 @@ uint32_t Original_Post_Detail_Alpha_Op(const ShaderClass &shader)
 	}
 }
 
-void Apply_Original_Texture_Stage_State(const ShaderClass &shader,
+void Apply_Original_Texture_Combiners(const ShaderClass &shader,
 	bool stage0_texture, bool stage1_texture)
 {
 	Apply_DX8_Texture_Stage_State(0U,
@@ -2088,6 +2088,21 @@ void Apply_Original_Texture_Stage_State(const ShaderClass &shader,
 		Original_Post_Detail_Color_Arg2(shader),
 		Original_Post_Detail_Alpha_Op(shader), D3DTA_TEXTURE, D3DTA_CURRENT,
 		stage1_texture);
+}
+
+void Apply_Original_Texture_Stage_State(const ShaderClass &shader,
+	bool stage0_texture, bool stage1_texture)
+{
+	// TextureClass::Init on stage 1 can upload through unit 0 after its
+	// Apply. DX8Wrapper can then skip both SetTexture and every sampler
+	// write on equal state. Reconcile after both applies, before enabling
+	// either combiner. A missing upload must not sample the previous image.
+	const NativeTextureStageCache &base = g_texture_stage_cache[0];
+	const NativeTextureStageCache &detail = g_texture_stage_cache[1];
+	unsigned active = unsigned(stage0_texture) | (unsigned(stage1_texture) << 1U);
+	if (active) active = RenegadeVita_Prepare_DX8_Texture_Stages(active,
+		base.texture_known ? base.texture : 0U, detail.texture_known ? detail.texture : 0U);
+	Apply_Original_Texture_Combiners(shader, active & 1U, active & 2U);
 }
 
 int Get_Original_UV_Source(VertexMaterialClass *material, unsigned stage)
@@ -4776,7 +4791,7 @@ extern "C" int __wrap_shark_init(const char *path)
 #endif
 
 void Apply_Indexed_Shader_State(const ShaderClass &shader,
-	bool stage0_texture, bool stage1_texture)
+	bool stage0_texture, bool stage1_texture, IndexedTextureSource source)
 {
 	++g_statistics.indexed_state_applications;
 #if defined(__vita__)
@@ -4787,8 +4802,12 @@ void Apply_Indexed_Shader_State(const ShaderClass &shader,
 	** a Render2D glyph atlas to inherit a preceding mesh's combiner.  In
 	** particular, Render2DSentence requires texture alpha modulated by its
 	** vertex color for the procedural A4R4G4B4 atlas to remain visible. */
-	Apply_Original_Texture_Stage_State(shader, stage0_texture, stage1_texture);
+	if (source == IndexedTextureSource::DX8)
+		Apply_Original_Texture_Stage_State(shader, stage0_texture, stage1_texture);
+	else
+		Apply_Original_Texture_Combiners(shader, stage0_texture, stage1_texture);
 #else
+	(void)source;
 	if (RenegadeVitaHostProgramObserver::Enabled()) {
 		RenegadeVitaHostProgramObserver::Observe(shader.Get_Bits(),
 			DX8Wrapper::Get_Fog_Enable(), stage0_texture, stage1_texture ? 2U : 0U, false);
@@ -5019,6 +5038,11 @@ bool Initialize()
 			gl_ready ? 1 : 0);
 		return false;
 	}
+#if RENEGADE_VITA_DDS_MIP_FILTERS && !RENEGADE_VITA_M00_DEMO
+	// Native WW3D skips DX8Wrapper's one-time device setup. Use its
+	// original filter owner once, after native initialization succeeds.
+	WW3D::Set_Texture_Filter(TextureClass::TEXTURE_FILTER_BILINEAR);
+#endif
 	g_logged_first_frame = false;
 	g_logged_first_present = false;
 	g_logged_first_mesh = false;

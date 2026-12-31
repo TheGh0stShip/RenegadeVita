@@ -1,4 +1,86 @@
 {
+  "dev539_rendering_and_escorts_20261231": {
+    "build": "A3.5-dev539",
+    "report": "reports/DEV539_RENDERING_AND_ESCORTS.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "host": {
+      "focused": 185,
+      "sanitizer_probes": 84,
+      "canonical_suite": 611,
+      "skips": 1,
+      "retained_validation_log": "A3.5-dev318",
+      "controlled_replays": 10,
+      "identity_checks": 20,
+      "vita3k_installed_files": 9,
+      "vita3k_install_retried": true,
+      "emulator_launched": false
+    },
+    "renderer": {
+      "wrong_draws_before": 216,
+      "wrong_draws_after": 0,
+      "control_draws": 312,
+      "validated_software_draws": 16992,
+      "paired_dds_checks": 27,
+      "dxt5_512x128_peak_array_bytes": [
+        612056,
+        437400
+      ],
+      "experimental_mip_filter": false,
+      "device_gain_verified": false
+    },
+    "m09": {
+      "evacuation_boundary_host_pass": true,
+      "walking_away_during_escort": "still targets marker in dev539",
+      "handheld_retest": "usb21",
+      "unassisted": true,
+      "containment_keys": 2,
+      "step_at_stop": 11,
+      "total_steps": 68,
+      "pickup_attempts": 5,
+      "pickup_interval_s": 129.69,
+      "normal_app_exit_verified": false,
+      "original_executable_restored": true,
+      "tracked_files_restored": 29,
+      "verified_log_sha256": "8c732f26d162f6f7b900454e180be18705c66040e97eab2d91f0125f02a50936",
+      "review_excerpt": {
+        "source_seconds": [
+          32,
+          122
+        ],
+        "counter_samples": 419,
+        "median_game_fps": 42.8,
+        "low_10s_median_game_fps": 18.9,
+        "seconds_below_20": 5.4,
+        "video_rate": 59.939,
+        "audio_channels": 2,
+        "last_pts_difference_ms": 7.5,
+        "sha256": "f0664dd0c90c8ee3cb34d435c28e99c2e46da5e2c603fc587929ac28d7f34572"
+      },
+      "victory_verified": false
+    },
+    "m10": {
+      "key_marker_host_pass": true,
+      "hardware_retest": false
+    },
+    "m11": {
+      "finale_loss_host_pass": true,
+      "hardware_retest": false
+    },
+    "shaders": {
+      "programs": 1386,
+      "bytes": 84344,
+      "sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "usb_logs": 21,
+      "builds": 15,
+      "complete_startups": 20,
+      "new_disk_or_compiler_keys": 0
+    },
+    "elf_sha256": "a7eaa3831c6afa4244716c674d84f84f6389e2646480f3ccb007a579889441d7",
+    "self_sha256": "70052fab05228a245c903c54fb0b68bf3a1705622a234768cabb986d9d4fdfa3",
+    "vpk_sha256": "898834f07007af7fae273525f60bf3e861b575a74e742a79b3e17a8b4022d43d"
+  },
   "dev538_menu_and_cliff_20261231": {
     "build": "A3.5-dev538",
     "report": "reports/DEV538_MENU_AND_CLIFF.md",

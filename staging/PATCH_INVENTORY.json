@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9843d42cbf37225767ca545f258fb83728c563a9b79dabdab1a384e09b927d7e",
-  "patch_count": 945,
+  "stage_script_sha256": "bd275bd8286544eba6145a319960f1d354d068ba05a4d6a6b915303f33ad6b10",
+  "patch_count": 948,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4410,6 +4410,11 @@
       "sha256": "cd83cd0c52d93f8fa6774b0a3ac80d88ff1a1af34bd3482a8ff8df257c969c33"
     },
     {
+      "path": "port/patches/scripts-m09-evacuation-follow.patch",
+      "stage_directory": "",
+      "sha256": "560968758a59fc80a9e2dc4edbfe536727faee3e5720fef270d61eefaae1a0c0"
+    },
+    {
       "path": "port/patches/ww3d2-a63-dxt3-pixels.patch",
       "stage_directory": "",
       "sha256": "216a8e4d3f8d78e8749b3ee89635f31e99007cf282010feb126abdd315b8b7ae"
@@ -4518,6 +4523,11 @@
       "path": "port/patches/scripts-beta-live-escort-status.patch",
       "stage_directory": "",
       "sha256": "8b215a7f142dbc414949e67c7c2821be27998a21aab052d874b0e6b8ceee5bb6"
+    },
+    {
+      "path": "port/patches/scripts-beta-m11-finale-loss.patch",
+      "stage_directory": "",
+      "sha256": "773c6853f87dc690d4283475ebb8ad0da60343636f85f6eeaff47ac1adb258e3"
     },
     {
       "path": "port/patches/wwaudio-beta-startup-scope.patch",
@@ -4640,6 +4650,11 @@
       "sha256": "bf58b236c7c6ecee3225303c86d6d5e478cae7391acdc191d09a30e748fa0e35"
     },
     {
+      "path": "port/patches/scripts-beta-m10-key-guidance.patch",
+      "stage_directory": "",
+      "sha256": "219b14dda638888411d392cd1f6130d2a1b630b3b7694aff91e26cd53ca9efd5"
+    },
+    {
       "path": "port/patches/wwlib-beta-buffered-member-fields.patch",
       "stage_directory": "",
       "sha256": "16d8791b22532dd1a126dcc9725703751f0d690c6f963b28a3dc63ccc1abe344"
@@ -4730,5 +4745,5 @@
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "dff8227b69dd0927dc1d4fd5788978e597c05c86abc7f76d3cabfea1fcdc0200"
+  "registry_sha256": "0cda9de09eadf5243763038589c428fc450b9773f8e87b97a21f88a99b4b6748"
 }

@@ -255,6 +255,9 @@ struct IDirect3DDevice8 {
 };
 
 void RenegadeVita_Release_DX8_Bound_Textures();
+// Return the subset of requested stages (bits 0 and 1) backed by valid DX8
+// textures. A zero bound name means the renderer's binding is unknown.
+unsigned RenegadeVita_Prepare_DX8_Texture_Stages(unsigned active, uint32_t bound0, uint32_t bound1);
 void RenegadeVita_Release_DX8_Scratch();
 bool RenegadeVita_Get_DX8_Texture_Coordinate_State(DWORD stage,
 	DWORD *texcoord_index, DWORD *texture_transform_flags,

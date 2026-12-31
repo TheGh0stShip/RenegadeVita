@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev539](DEV539_RENDERING_AND_ESCORTS.md) has a host reproduction of Möbius continuing toward evacuation after the player leaves. Test departure, reload and re-entry together. The M09 Vita run reached step 11 before repeated optional detours. Verify the M10 dropped-card cue and the M11 ending on hardware. The new renderer needs matched scene and memory comparisons.
+
 [Dev538](DEV538_MENU_AND_CLIFF.md) needs a timed physical test of early EVA exit, reload, deferred death-menu Quit and an immediate restart. The M08 handheld and 16 ms host runs both ended on the approach to 109583 after the great lift. Neither completed M08. Keep the first-lift shortcut experimental until it preserves the rest of the route.
 
 [Dev536](DEV536_USB_CAMPAIGN.md) still needs a complete M05 take. On M06 the handheld left the war room for optional pickups before using the computer. Recheck the key and escort once that detour is resolved. On M07 three new host routes failed to improve evacuation completion across frame timings.

@@ -44,6 +44,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
+| [Dev539 · Textures and M09–M11](reports/DEV539_RENDERING_AND_ESCORTS.md) | Fixes incorrect texture layers, reduces peak DDS loading memory and addresses three mission events. The Vita reached both M09 keys. Evacuation, the M10 marker and the M11 ending still need hardware tests. |
 | [Dev538 · Menus and the M08 cliff](reports/DEV538_MENU_AND_CLIFF.md) | Host tests cover Exit and Load before the first gameplay frame. On the Vita, Havoc cleared the bend in 7.5 seconds and reached the research facility. The run ended beyond the great lift. |
 | [Dev536 · Campaign recordings](reports/DEV536_USB_CAMPAIGN.md) | The handheld finished M06 on dev534. The dev536 retest reached the war room sooner, then stalled at the stairs. PC recordings now check both audio channels. |
 | [Dev535 · Weather test](reports/DEV535_WEATHER_PARTICLES.md) | Stowaway reached four stars on the first attempt, but ran below 20 FPS longer. The default build keeps dev534’s static lookup and weather storage. |

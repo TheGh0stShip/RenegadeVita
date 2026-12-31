@@ -10596,7 +10596,7 @@ DECLARE_SCRIPT(M11_Sydney_Script_JDG, "")//M11_REAL_SYDNEY_MOBIUS_JDG 100644
 						Commands->Start_Conversation( missionEndConv,  missionEndConv );
 					}
 
-					else if (action_id == M01_DOING_ANIMATION_02_JDG)//end mission--success
+					else if (action_id == M01_DOING_ANIMATION_02_JDG && !killedYet)//end mission--success
 					{
 						Commands->Send_Custom_Event( obj, Commands->Find_Object (M11_MISSION_CONTROLLER_JDG), 0, M11_END_MISSION_PASS_JDG, 0 );
 					}

@@ -3095,6 +3095,9 @@ test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "a27d0ac
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-a63-m09-evacuation.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "e5aa6b242262092f63b110ef46089ddc57882f7b916e32bf6e00aa72591e2e3b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m09-evacuation-follow.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "ffc56943b1f773127db04a5fa709e3307673ecfc52d38b210e322adb14da3374"
 test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "662ca73ecd5e58077a2289dd282dc2d0122ae8674b154c1a6e7176a197dfbc72"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-dxt3-pixels.patch"
@@ -3215,6 +3218,9 @@ test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "eb297ce
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-live-escort-status.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "131a36ddfa71bbd37601a5e7e53cb5c2fb5f5f8bb196c0b0a8936e2b2ffcad83"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m11-finale-loss.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission11.cpp" | cut -d' ' -f1)" = "39651fd8bef7ae92fa761382cbd96cab5a283668d2ac37b094627e63deeb9c86"
 
 test "$(sha256sum "$rv_stage/wwaudio/WWAudio.cpp" | cut -d' ' -f1)" = "c7c61941124d395d296453ff1c2b628d21c4cda4d1e1db47fe76b76efea5b2b4"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
@@ -3382,6 +3388,11 @@ test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "10aec2a
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m10-gate-confirmations.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "d9d2c6f4440327f22b71271f8255deb5da0ec76f00892b7bd8cf45805f5665c3"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "4887eea3a27590637cc6b7833d4891d4b8d77fcc8b887270d40aa7c1433ba5ba"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m10-key-guidance.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission10.cpp" | cut -d' ' -f1)" = "d623b3847a5652de532e7e601d9f2918d228368749c189172c4d28be75e0e372"
+test "$(sha256sum "$rv_stage/combat/scriptcommands.cpp" | cut -d' ' -f1)" = "d6fd86c70d3d9fe87e156c21e65d39de114c87d85ce164e99f299c1ef1d2474d"
 
 test "$(sha256sum "$rv_stage/wwlib/bufffile.h" | cut -d' ' -f1)" = "714a37acfbfb8e53f35aca212f863fd4fcf3c94376e63bd6cb4e998ca532a880"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

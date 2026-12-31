@@ -208,6 +208,181 @@ static void Check_Reads() {
 }
 } // namespace Archive
 
+// Drive the production Vita loader with the staged reader above. Record the
+// synchronous GL arguments, not a simulated mip generator or GPU residency.
+#include "texture_upload_contract.h"
+#include <memory>
+using GLuint = unsigned;
+using GLsizei = int;
+enum { GL_NO_ERROR, GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER,
+	GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T, GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR,
+	GL_REPEAT, GL_RGBA, GL_UNSIGNED_BYTE, GL_BGRA = 77 };
+struct TextureClass { enum MipCountType { MIP_LEVELS_ALL, MIP_LEVELS_1, MIP_LEVELS_2 }; };
+struct DDSUpload {
+	unsigned width, height;
+	const unsigned char *source;
+	std::vector<unsigned char> data;
+};
+static struct DDSCalls {
+	std::vector<DDSUpload> levels;
+	unsigned error, bound, names, releases, failed, uploaded, decoded, loaded, chains, probes;
+	uint64_t resident;
+	bool no_storage, native_disabled, refuse_name;
+	unsigned error_at; // 1-based to allow zero-initialized success
+} calls;
+static IDirect3DTexture8 fallback;
+static IDirect3DTexture8 *Create_Checkerboard_Fallback() { return &fallback; }
+static void Log_Texture_Fallback(const char *, const char *) {}
+static void Log_Texture_Load(const char *, const char *, const IDirect3DTexture8 *) {}
+static unsigned glGetError() { unsigned e = calls.error; calls.error = 0; return e; }
+static void glGenTextures(int n, GLuint *out) {
+	assert(n == 1);
+	*out = calls.refuse_name ? 0U : ++calls.names;
+	calls.refuse_name = false;
+}
+static void glBindTexture(unsigned, GLuint t) { calls.bound = t; }
+static void glTexParameteri(unsigned, unsigned, unsigned) {}
+static void glDeleteRenderbuffers(int, const GLuint *) { assert(false); }
+static void glDeleteFramebuffers(int, const GLuint *) { assert(false); }
+static void glTexImage2D(unsigned target, unsigned level, unsigned internal, unsigned w, unsigned h,
+	int border, unsigned fmt, unsigned type, const unsigned char *pixels) {
+	assert(calls.bound && target == GL_TEXTURE_2D && !border && level == calls.levels.size());
+	assert(internal == GL_RGBA && fmt == GL_RGBA && type == GL_UNSIGNED_BYTE);
+	calls.levels.push_back({w, h, pixels, {pixels, pixels + w*h*4}});
+	if (calls.error_at == level + 1) calls.error = 1;
+}
+static const void *vglGetTexDataPointer(unsigned target) {
+	assert(target == GL_TEXTURE_2D && calls.bound && calls.levels.size() == 1);
+	++calls.probes;
+	return calls.no_storage ? nullptr : calls.levels[0].data.data();
+}
+static bool Texture_Pool_Probe_Begin(unsigned, unsigned) { return false; }
+static void Texture_Pool_Probe_End(bool, unsigned, unsigned) {}
+static bool Probed_Upload_DXT_Chain(GLuint id, GLenum fmt, unsigned w, unsigned h,
+	unsigned count, const void *const *src, const GLsizei *sizes) {
+	assert(id == calls.bound && fmt != GL_BGRA && !calls.native_disabled && count > 0);
+	unsigned offset = 128;
+	for (unsigned i = 0; i < count; ++i) {
+		unsigned n = ((w >> i)/4) * ((h >> i)/4) * (fmt == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT ? 8 : 16);
+		assert(n && sizes[i] == int(n) && !memcmp(Archive::member.data()+offset, src[i], n));
+		offset += n;
+	}
+	++calls.chains;
+	return true;
+}
+static bool Materialize_Lazy_Targa_Surface_Levels(IDirect3DTexture8 *) { assert(false); return false; }
+namespace RenegadeVitaRenderer {
+bool Use_Native_DDS_Upload() { return !calls.native_disabled; }
+void Record_Texture_Decode_Failure() { ++calls.failed; }
+void Record_Texture_Invalid_Data() { ++calls.failed; }
+void Record_Texture_Unsupported_Format() { assert(false); }
+void Record_Texture_Upload_Failure() { ++calls.failed; }
+void Record_Texture_Decode() { ++calls.decoded; }
+void Record_Texture_DDS_Load() { ++calls.loaded; }
+void Record_Texture_Upload(uint64_t n) { ++calls.uploaded; calls.resident += n; }
+void Record_Texture_Release(uint64_t n) { assert(n == calls.resident); calls.resident -= n; }
+void Invalidate_Texture_Upload(unsigned id) { assert(id == calls.bound); }
+void Release_Texture(uint32_t id) { assert(id && id == calls.bound); ++calls.releases; calls.bound = 0; }
+}
+#define __vita__ 1
+#include "dds-loader.inc"
+#undef __vita__
+
+static void Make_DDS(unsigned w, unsigned h, unsigned f, unsigned count) {
+	Archive::LegacyDDSURFACEDESC2 desc = {};
+	desc.Size = sizeof(desc); desc.Width = w; desc.Height = h;
+	desc.PixelFormat.FourCC = f; desc.MipMapCount = count;
+	auto &m = Archive::member;
+	m.assign(128, 0);
+	memcpy(m.data(), "DDS ", 4);
+	memcpy(m.data() + 4, &desc, sizeof(desc));
+	for (unsigned l = 0; l < count; ++l) {
+		unsigned nx = std::max(1U, ((w >> l)+3)/4), ny = std::max(1U, ((h >> l)+3)/4);
+		for (unsigned b = 0; b < nx*ny; ++b) {
+			unsigned seed = 29*l + 7*b;
+			for (unsigned i = 0; i < (f == D3DFMT_DXT1 ? 8U : 16U); ++i)
+				m.push_back(static_cast<unsigned char>(seed + 53*i));
+		}
+	}
+}
+
+static void Check_DDS_Upload(unsigned w, unsigned h, unsigned f, unsigned count, bool disable = false) {
+	calls = {};
+	calls.native_disabled = disable;
+	Make_DDS(w,h,f,count);
+	bool available = false;
+	auto *t = Loader::Load_DDS_Texture("fixture.tga", TextureClass::MIP_LEVELS_ALL, &available);
+	assert(available && t && t != &fallback && t->Uploaded && !t->DiagnosticFallback);
+	assert(t->Width == w && t->Height == h && t->MipLevels == count-2 && t->SourceFormat == f);
+	assert(t->HasAlpha == (f != D3DFMT_DXT1) && !t->LazyDDSSource && !t->NativeCompressed);
+	assert(calls.uploaded == 1 && calls.loaded == 1 && calls.decoded == 1 && !calls.failed);
+	assert(!calls.chains && calls.levels.size() == t->MipLevels && calls.probes == 1);
+	Archive::DDSFileClass oracle("fixture.dds", 0, true);
+	assert(oracle.Load());
+	Archive::member.clear(); // no new reads after loading, including a retained reference
+	uint32_t sum = 2166136261U;
+	uint64_t total = 0;
+	IDirect3DSurface8 *s = nullptr;
+	for (unsigned l = 0; l < t->MipLevels; ++l) {
+		const auto &gl = calls.levels[l];
+		assert(gl.width == std::max(4U,w>>l) && gl.height == std::max(4U,h>>l));
+		D3DSURFACE_DESC d{};
+		assert(t->GetLevelDesc(l, &d) == D3D_OK && d.Format == f);
+		assert(d.Width == std::max(1U,w>>l) && d.Height == std::max(1U,h>>l));
+		assert(t->GetSurfaceLevel(l, &s) == D3D_OK && s->GetDesc(&d) == D3D_OK);
+		assert(d.Format == D3DFMT_A8R8G8B8 && d.Width == gl.width && d.Height == gl.height);
+		assert(s->Get_Texture_Owner() == t && s->Get_Texture_Owner_Level() == l);
+		assert(s->Get_Pitch() == d.Width*4 && s->Get_Data() == gl.source);
+		total += d.Size;
+		for (unsigned y = 0; y < d.Height; ++y) for (unsigned x = 0; x < d.Width; ++x) {
+			const uint32_t argb = oracle.Get_Pixel(l,x,y);
+			const size_t offset = (y*d.Width+x)*4;
+			uint32_t actual;
+			memcpy(&actual, s->Get_Data() + offset, 4);
+			assert(actual == argb);
+			const auto *p = gl.data.data() + offset;
+			assert(p[0] == ((argb >> 16) & 255) && p[1] == ((argb >> 8) & 255));
+			assert(p[2] == (argb & 255) && p[3] == (argb >> 24));
+			sum = (sum ^ argb)*16777619U;
+		}
+		if (l + 1 < t->MipLevels) assert(s->Release() == 1);
+	}
+	assert(total == calls.resident && t->ResidentBytes == total && t->PixelChecksum == sum);
+	assert(!t->Release() && !calls.resident && calls.releases == 1);
+	assert(!s->Get_Texture_Owner() && !s->Release());
+}
+
+static void Check_DDS_Loading() {
+	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
+		Check_DDS_Upload(32,4,f,6);
+		Check_DDS_Upload(4,32,f,6);
+		Check_DDS_Upload(512,128,f,10);
+		Check_DDS_Upload(11,7,f,4);
+		Check_DDS_Upload(16,16,f,5,true);
+		calls = {};
+		Make_DDS(32,4,f,6);
+		auto *t = Loader::Load_DDS_Texture("fixture.dds", TextureClass::MIP_LEVELS_1, nullptr);
+		assert(t != &fallback && t->NativeCompressed && t->LazyDDSSource && !t->SurfaceLevels);
+		assert(calls.chains == 1 && calls.levels.empty() && !calls.decoded);
+		assert(t->ResidentBytes == (f == D3DFMT_DXT1 ? 64U : 128U));
+		assert(!t->Release() && !calls.resident && calls.releases == 1);
+	}
+	for (unsigned mode = 0; mode < 6; ++mode) {
+		calls = {};
+		Make_DDS(32,4,D3DFMT_DXT5,6);
+		if (!mode) calls.no_storage = true; // silent allocation failure at level 0
+		if (mode == 1 || mode == 2) calls.error_at = mode;
+		if (mode == 3) fail_after = 2; // texture, first surface, then second surface fails
+		if (mode == 4) Archive::member.resize(128 + 239); // final retained block one byte short
+		if (mode == 5) calls.refuse_name = true;
+		auto *t = Loader::Load_DDS_Texture("fixture.dds", TextureClass::MIP_LEVELS_ALL, nullptr);
+		assert(t == &fallback && calls.failed == 1 && !calls.loaded && !calls.uploaded);
+		assert(!calls.resident && !calls.bound && !calls.chains && !calls.decoded);
+		assert(!calls.refuse_name && calls.names == (mode >= 4 ? 0U : 1U) && calls.releases == calls.names);
+		assert(calls.levels.size() == (mode >= 4 ? 0U : mode == 2 ? 2U : 1U));
+	}
+}
+
 // Use an independent component oracle. The scalar and block decoders
 // share palette math, so comparing them alone can miss a common error.
 static void Check_Endpoints() {
@@ -335,6 +510,7 @@ static void Check_Packed_Pixels() {
 
 int main() {
 	Archive::Check_Reads();
+	Check_DDS_Loading();
 	Check_Packed_Pixels();
 	Check_Endpoints();
 	Check_Block_Readback();

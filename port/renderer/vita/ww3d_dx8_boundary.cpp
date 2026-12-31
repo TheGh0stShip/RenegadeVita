@@ -414,6 +414,12 @@ TextureStageCombinerState g_texture_combiner_states[MAX_TEXTURE_STAGES] = {
 	}
 };
 IDirect3DBaseTexture8 *g_texture_stage_textures[MAX_TEXTURE_STAGES] = {};
+// Both stages can reference the same object. Its GL parameters belong to
+// the last DX8 sampler request, even when only the other unit needs a bind.
+DWORD g_last_texture_sampler_stage = 0U;
+// A unit can keep its GL name while the other unit changes its sampler.
+// Restore that unit's own request if the pair splits or one goes inactive.
+bool g_texture_sampler_overridden[MAX_TEXTURE_STAGES] = {};
 
 /*
 ** Texture mappers are applied once per material submission.  The original
@@ -453,20 +459,40 @@ bool Retain_Bound_Texture_Stage(DWORD stage, IDirect3DBaseTexture8 *texture)
 void Release_Bound_Texture_Stages()
 {
 	for (DWORD stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) {
+		// Clear the wrapper's reference too. Otherwise its pointer early-out
+		// can skip restoring the device owner after a logical renderer restart.
+		DX8Wrapper::Set_DX8_Texture(stage, NULL);
 		Retain_Bound_Texture_Stage(stage, NULL);
 	}
 }
 
-bool Apply_Texture_Stage_Sampler(DWORD stage)
+bool Apply_Texture_Stage_Sampler(DWORD stage, DWORD source = MAX_TEXTURE_STAGES)
 {
 	if (stage >= MAX_TEXTURE_STAGES) return false;
 	IDirect3DBaseTexture8 *texture = g_texture_stage_textures[stage];
 	if (texture == NULL) return true;
-	const TextureStageSamplerState &sampler = g_texture_sampler_states[stage];
-	return RenegadeVitaRenderer::Configure_Texture_Sampler_Stage(stage,
+	if (source == MAX_TEXTURE_STAGES) {
+		source = stage;
+		g_last_texture_sampler_stage = stage;
+	}
+	const TextureStageSamplerState &sampler = g_texture_sampler_states[source];
+	DWORD min_filter = sampler.min_filter, mag_filter = sampler.mag_filter, mip_filter = sampler.mip_filter;
+#if defined(__vita__) && RENEGADE_VITA_DDS_MIP_FILTERS && !RENEGADE_VITA_M00_DEMO
+	// The native DDS uploader validates every requested compressed
+	// level. A surface or TGA can report the requested level
+	// count after uploading just level zero. Keep all other draws unchanged.
+	if (!texture->NativeCompressed || texture->MipLevels <= 1U) {
+		min_filter = mag_filter = D3DTEXF_LINEAR;
+		mip_filter = D3DTEXF_NONE;
+	}
+#endif
+	const bool applied = RenegadeVitaRenderer::Configure_Texture_Sampler_Stage(stage,
 		texture->NativeTexture, texture->Uploaded && texture->NativeTexture != 0U,
-		sampler.address_u, sampler.address_v, sampler.min_filter,
-		sampler.mag_filter, sampler.mip_filter);
+		sampler.address_u, sampler.address_v, min_filter, mag_filter, mip_filter);
+	g_texture_sampler_overridden[source] = !applied;
+	const DWORD other = 1U - source;
+	if (g_texture_stage_textures[other] == texture) g_texture_sampler_overridden[other] = true;
+	return applied;
 }
 
 bool Apply_Texture_Stage_Combiner(DWORD stage)
@@ -1946,6 +1972,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	GLsizei native_sizes[10] = {};
 	const GLenum native_format = DDS_Native_Format(dds.Get_Format());
 	const bool native_dxt = native_levels == mip_count;
+	bool native_upload_ok = true;
 	uint64_t compressed_bytes = 0U;
 	for (unsigned level = 0; native_dxt && level < mip_count; ++level) {
 		const unsigned width = texture->Width >> level, height = texture->Height >> level;
@@ -1974,28 +2001,17 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 #endif
+	// RGBA and BGRA differ only in bytes 0 and 2. Copy whole words without
+	// imposing a uint32_t alignment or aliasing requirement on surface bytes.
+	const auto store_swapped = [](unsigned char *out, uint32_t pixel) {
+		const uint32_t swapped = (pixel & 0xff00ff00U) |
+			((pixel & 0xffU) << 16U) | ((pixel >> 16U) & 0xffU);
+		memcpy(out, &swapped, sizeof(swapped));
+	};
 	for (unsigned level = 0U; level < mip_count; ++level) {
 		const unsigned width = dds.Get_Width(level);
 		const unsigned height = dds.Get_Height(level);
 		const size_t level_bytes = static_cast<size_t>(width) * height * 4U;
-		// CPU readback uses BGRA directly. Only an actual GL_RGBA upload
-		// needs a second image, never a host decode or retained DXT chain.
-		unsigned char *rgba = NULL;
-#if defined(__vita__)
-		std::unique_ptr<unsigned char[]> upload;
-		if (!native_dxt) {
-			upload.reset(new (std::nothrow) unsigned char[level_bytes]);
-			if (!upload) {
-				RenegadeVitaRenderer::Release_Texture(native);
-				Destroy_Texture_Surface_Levels(texture);
-				delete texture;
-				Log_Texture_Fallback("dds-upload-alloc", filename);
-				RenegadeVitaRenderer::Record_Texture_Upload_Failure();
-				return Create_Checkerboard_Fallback();
-			}
-			rgba = upload.get();
-		}
-#endif
 		IDirect3DSurface8 *surface = new (std::nothrow) IDirect3DSurface8(
 			width, height, D3DFMT_A8R8G8B8,
 			Surface_Bytes_Per_Pixel(D3DFMT_A8R8G8B8));
@@ -2010,6 +2026,13 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 			RenegadeVitaRenderer::Record_Texture_Upload_Failure();
 			return Create_Checkerboard_Fallback();
 		}
+		// The surface stays private until this upload completes. Use its
+		// tightly packed pixels for the synchronous RGBA upload and restore
+		// BGRA for DX8 readback before handing it to the texture.
+		unsigned char *rgba = NULL;
+#if defined(__vita__)
+		if (!native_dxt) rgba = surface->Get_Data();
+#endif
 		const unsigned surface_bpp = Surface_Bytes_Per_Pixel(D3DFMT_A8R8G8B8);
 		const bool use_block_decode = surface_bpp == sizeof(uint32_t) &&
 			(dds.Get_Format() == WW3D_FORMAT_DXT1 || dds.Get_Format() == WW3D_FORMAT_DXT3 ||
@@ -2032,38 +2055,47 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 			}
 			for (unsigned x = 0U; x < width; ++x) {
 				uint32_t argb;
+				unsigned char *pixel = surface_row + static_cast<size_t>(x) * surface_bpp;
 				if (use_block_decode) {
-					memcpy(&argb, surface_row + static_cast<size_t>(x) * surface_bpp,
-						sizeof(argb));
+					memcpy(&argb, pixel, sizeof(argb));
+					if (rgba != NULL) store_swapped(pixel, argb);
 				} else {
 					argb = dds.Get_Pixel(level, x, y);
-					unsigned char *pixel = surface_row + static_cast<size_t>(x) * surface_bpp;
-					pixel[0] = static_cast<unsigned char>(argb);
-					pixel[1] = static_cast<unsigned char>(argb >> 8);
-					pixel[2] = static_cast<unsigned char>(argb >> 16);
-					pixel[3] = static_cast<unsigned char>(argb >> 24);
+					if (rgba != NULL) {
+						RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At(argb, x, y, width, rgba);
+					} else {
+						pixel[0] = static_cast<unsigned char>(argb);
+						pixel[1] = static_cast<unsigned char>(argb >> 8);
+						pixel[2] = static_cast<unsigned char>(argb >> 16);
+						pixel[3] = static_cast<unsigned char>(argb >> 24);
+					}
 				}
-				if (rgba != NULL)
-					RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At(argb, x, y, width, rgba);
 				checksum = Mix_Texture_Checksum(checksum, argb);
 			}
 		}
-		surface->Set_Texture_Owner(texture, level);
-		texture->SurfaceLevels[level] = surface;
-		bytes += level_bytes;
 #if defined(__vita__)
-		if (!native_dxt) {
-			{
-			const bool pool_probe = Texture_Pool_Probe_Begin(static_cast<unsigned>(width), static_cast<unsigned>(height));
+		if (rgba != NULL) {
+			const bool pool_probe = Texture_Pool_Probe_Begin(width, height);
 			glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA, width, height, 0,
 				GL_RGBA, GL_UNSIGNED_BYTE, rgba);
-			Texture_Pool_Probe_End(pool_probe, static_cast<unsigned>(width), static_cast<unsigned>(height));
+			Texture_Pool_Probe_End(pool_probe, width, height);
+			if (!Bound_Linear_Upload_Succeeded(level)) {
+				surface->Release();
+				native_upload_ok = false;
+				break;
+			}
+			for (size_t offset = 0U; offset < level_bytes; offset += 4U) {
+				uint32_t pixel;
+				memcpy(&pixel, rgba + offset, sizeof(pixel));
+				store_swapped(rgba + offset, pixel);
 			}
 		}
 #endif
+		surface->Set_Texture_Owner(texture, level);
+		texture->SurfaceLevels[level] = surface;
+		bytes += level_bytes;
 	}
 #if defined(__vita__)
-	bool native_upload_ok = true;
 	if (native_dxt) {
 		if (Probed_Upload_DXT_Chain(native, native_format, texture->Width,
 			texture->Height, mip_count, native_pixels, native_sizes)) {
@@ -2295,7 +2327,7 @@ void Submit_Bound_Triangles(const RenderStateStruct &state,
 	// binding/sampler. Apply the draw's original ShaderClass after those calls
 	// so a previous mesh or movie cannot overwrite the glyph alpha contract.
 	RenegadeVitaRenderer::Apply_Indexed_Shader_State(state.shader,
-		stage0_texture, stage1_texture);
+		stage0_texture, stage1_texture, RenegadeVitaRenderer::IndexedTextureSource::DX8);
 	Apply_Indexed_Texture_Coordinate_State(state.material);
 	RenegadeVitaRenderer::Submit_Indexed_Triangles(submission);
 }
@@ -2326,6 +2358,10 @@ DX8Caps::DX8Caps(IDirect3D8 *direct3d, const D3DCAPS8 &caps,
 	Caps.TextureOpCaps = D3DTEXOPCAPS_SELECTARG1 | D3DTEXOPCAPS_MODULATE |
 		D3DTEXOPCAPS_ADD | D3DTEXOPCAPS_SUBTRACT | D3DTEXOPCAPS_ADDSMOOTH |
 		D3DTEXOPCAPS_BLENDTEXTUREALPHA | D3DTEXOPCAPS_BLENDCURRENTALPHA;
+#if defined(__vita__) && RENEGADE_VITA_DDS_MIP_FILTERS && !RENEGADE_VITA_M00_DEMO
+	// _Init_Filters otherwise falls back to point sampling at every size.
+	Caps.TextureFilterCaps = D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR;
+#endif
 	Caps.MaxTextureBlendStages = MAX_TEXTURE_STAGES;
 	Caps.MaxSimultaneousTextures = MAX_TEXTURE_STAGES;
 	memset(SupportTextureFormat, 0, sizeof(SupportTextureFormat));
@@ -3098,6 +3134,23 @@ HRESULT D3DXFilterTexture(IDirect3DTexture8 *texture, const void *palette,
 void RenegadeVita_Release_DX8_Bound_Textures()
 {
 	Release_Bound_Texture_Stages();
+}
+
+unsigned RenegadeVita_Prepare_DX8_Texture_Stages(unsigned active, uint32_t bound0, uint32_t bound1)
+{
+	// A single active stage always owns its sampler, even if the disabled
+	// unit still holds the same object. Preserve the last DX8 write on rejoin.
+	const bool shared = active == 3U && g_texture_stage_textures[0] == g_texture_stage_textures[1];
+	const auto prepare = [shared](DWORD stage, uint32_t bound) {
+		const IDirect3DBaseTexture8 *texture = g_texture_stage_textures[stage];
+		if (texture == NULL || !texture->Uploaded || texture->NativeTexture == 0U) return false;
+		const DWORD source = shared ? g_last_texture_sampler_stage : stage;
+		if (texture->NativeTexture == bound && !g_texture_sampler_overridden[source]) return true;
+		return Apply_Texture_Stage_Sampler(stage, source);
+	};
+	if ((active & 1U) && !prepare(0U, bound0)) active &= ~1U;
+	if ((active & 2U) && !prepare(1U, bound1)) active &= ~2U;
+	return active;
 }
 
 void RenegadeVita_Release_DX8_Scratch()

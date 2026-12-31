@@ -1,4 +1,4 @@
-"""Run Sydney's staged warning callbacks with synchronous and delayed engine events."""
+"""Run Sydney's staged warning and finale callbacks with synchronous and delayed events."""
 from pathlib import Path
 import subprocess
 import tempfile
@@ -31,7 +31,11 @@ def callbacks():
         + between(staged, "void Action_Complete(", "if (action_id == sydney_conv01)")
         + "if (action_id == sydney_conv01) { assert(false); }\n"
         + between(staged, "else if (sydney_damaged_conv01_playing &&", "case ACTION_COMPLETE_PATH_BAD_START:")
-        + "} }\n"
+        # Retain the production normal-completion case and its final branch.
+        # Omit the unrelated walking and first-console actions.
+        + between(staged, "case ACTION_COMPLETE_NORMAL:", "if (action_id == M01_WALKING_WAYPATH_01_JDG)")
+        + "if (false) {}\n"
+        + between(staged, "else if (action_id == M01_DOING_ANIMATION_02_JDG", "\n};")
     )
 
 
@@ -58,7 +62,7 @@ enum { M11_FORTH_OBJECTIVE_JDG=14, OBJECTIVE_STATUS_FAILED=2 };
 
 struct GameObject {} escort, controller;
 enum ActionCompleteReason {
-    NONE, ACTION_COMPLETE_CONVERSATION_ENDED, ACTION_COMPLETE_CONVERSATION_INTERRUPTED,
+    NONE, ACTION_COMPLETE_NORMAL, ACTION_COMPLETE_CONVERSATION_ENDED, ACTION_COMPLETE_CONVERSATION_INTERRUPTED,
     ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT
 };
 constexpr auto ended = ACTION_COMPLETE_CONVERSATION_ENDED;
@@ -66,7 +70,7 @@ constexpr auto interrupted = ACTION_COMPLETE_CONVERSATION_INTERRUPTED;
 constexpr auto unable = ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT;
 enum { IDS_M11DSGN_DSGN1007I1DSGN_TXT, IDS_M11DSGN_DSGN1008I1DSGN_TXT,
        TEXT_COLOR_OBJECTIVE_PRIMARY, M11_MISSION_CONTROLLER_JDG, M11_END_MISSION_FAIL_JDG,
-       M01_MODIFY_YOUR_ACTION_06_JDG, M01_DOING_ANIMATION_02_JDG };
+       M01_MODIFY_YOUR_ACTION_06_JDG, M01_DOING_ANIMATION_02_JDG, M11_END_MISSION_PASS_JDG };
 struct ActionParamsStruct {
     void Set_Basic(void*, int priority, int id) {
         assert(priority == 100 && id == M01_DOING_ANIMATION_02_JDG);
@@ -76,6 +80,17 @@ struct ActionParamsStruct {
     }
 };
 struct Sink {
+    int passes=0, losses=0, accepted=0;
+    void Mission_Complete(bool success) {
+        if (success) ++passes; else ++losses;
+        if (g_mission_completion_latch.Mission_Complete(success)) ++accepted;
+    }
+    void dispatch(int param) {
+        auto *Commands=this;
+        switch (param) {
+            // CONTROLLER_RESULTS
+        }
+    }
     int created=0, started=0, stopped=0, failed=0, retries=0, animations=0;
     int id=1000, monitor=0, joined=0, expected=1, create_failure=1;
     ActionCompleteReason immediate=NONE;
@@ -125,6 +140,9 @@ struct Sink {
         if (code==M11_END_MISSION_FAIL_JDG) {
             assert(to==&controller && delay==5);
             ++failed;
+        } else if (code==M11_END_MISSION_PASS_JDG) {
+            assert(to==&controller && delay==0);
+            dispatch(code);
         } else {
             assert(to==&escort && code==M01_MODIFY_YOUR_ACTION_06_JDG && delay==2);
             ++retries;
@@ -249,7 +267,46 @@ void escort_loss() {
     g_mission_completion_observation_active=true;
 }
 
+void finale_order() {
+    // A finished death animation can report NORMAL for the interrupted console action.
+    enum { alive, late_loss, death_before_completion, failure_already_received };
+    for (int mode : {alive, late_loss, death_before_completion, failure_already_received}) {
+        g_mission_completion_latch.Reset();
+        Objective other{17,1,0}, protect{14,1,0};
+        ObjectiveManager::list[0]=&other;
+        ObjectiveManager::list[2]=&protect;
+        Trial t(1);
+        auto &q=t.sink;
+        t.s.missionEndConv=4001;
+        q.callback(4001,ended);
+        assert(q.animations==1);
+        q.callback(4002,ACTION_COMPLETE_NORMAL);
+        assert(!q.passes && !q.failed);
+        const bool lost=mode==death_before_completion || mode==failure_already_received;
+        if (lost) {
+            q.health=0;
+            t.s.Killed(&escort,nullptr);
+            assert(q.failed==1 && protect.Status==OBJECTIVE_STATUS_FAILED);
+            if (mode==failure_already_received) q.dispatch(M11_END_MISSION_FAIL_JDG);
+        }
+        q.callback(M01_DOING_ANIMATION_02_JDG,ACTION_COMPLETE_NORMAL);
+        assert(q.passes==int(!lost));
+        if (mode==late_loss) {
+            q.health=0;
+            t.s.Killed(&escort,nullptr);
+            assert(q.failed==1 && protect.Status==0);
+        }
+        if (mode==death_before_completion) assert(!q.accepted);
+        if (mode==late_loss || mode==death_before_completion) q.dispatch(M11_END_MISSION_FAIL_JDG);
+        assert(q.accepted==1 && q.losses==int(mode!=alive));
+        assert(g_mission_completion_latch.State().mission_succeeded==!lost && other.Status==0);
+        ObjectiveManager::list[0]=ObjectiveManager::list[2]=nullptr;
+    }
+    g_mission_completion_latch.Reset();
+}
+
 int main() {
+    finale_order();
     escort_loss();
     delayed_protect();
     for (int stage : {1,2,3}) {
@@ -357,6 +414,10 @@ class EscortWarnings(unittest.TestCase):
         live = boundary.index("bool A31_Interactive_Has_Live_Primary_Objective(", start)
         query = boundary[start:boundary.index("\n}", live) + 2]
         source = HARNESS.replace("// CALLBACKS", callbacks()).replace("// LIVE_QUERY", query)
+        mission = (ROOT / "staging/scripts/Mission11.cpp").read_text("latin1")
+        controller = between(mission, "DECLARE_SCRIPT(M11_Mission_Controller_JDG,", "\n};")
+        source = source.replace("// CONTROLLER_RESULTS", between(
+            controller, "case M11_END_MISSION_PASS_JDG:", "case M11_ADD_FIRST_OBJECTIVE_JDG:"))
         for token, folder in (("// PREVIOUS_ADD", "upstream/CnC_Renegade/Code/Scripts"),
                               ("// DELAYED_ADD", "staging/scripts")):
             script = (ROOT / folder / "Mission11.cpp").read_text(encoding="latin-1")

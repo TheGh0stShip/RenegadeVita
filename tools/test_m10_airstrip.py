@@ -25,14 +25,112 @@ class AirstripTests(unittest.TestCase):
         self.assertEqual(owners["M10_Conversation_Zone", "36"], 2016253)
         self.assertEqual(owners["M10_Conversation_Zone", "38"], 2016252)
         self.assertEqual(owners["M10_Objective_Controller", "0"], 1100154)
+        self.assertEqual(owners["M10_Conversation_Zone", "1"], 2014069)
+        self.assertEqual([r["owner"]["instance_id"] for r in level["script_records"]
+                          if r["name"] == "M10_Refinery_Key_Grant"], [2000890])
         self.assertEqual([r["owner"]["instance_id"] for r in level["script_records"]
                           if r["name"] == "M10_Airstrip"], [1154061])
 
     def test_patch_replay(self):
+        for component, name in (("scripts", "Mission10.cpp"), ("combat", "scriptcommands.cpp")):
+            with self.subTest(owner=name), tempfile.TemporaryDirectory() as directory:
+                replay_to_patch(directory, component, [name], "scripts-beta-m10-key-guidance.patch")
+                self.assertEqual((Path(directory) / name).read_bytes(),
+                                 (ROOT / "staging" / component / name).read_bytes())
+
+    def test_refinery_key_guidance(self):
+        source = MISSION10.read_text("latin1")
+        commands = (ROOT / "staging/combat/scriptcommands.cpp").read_text("latin1")
+        controller = script_body(source, "M10_Objective_Controller")
+        add = block(block(controller, "void Add_An_Objective"), "case 1012:")
+        briefing = script_body(source, "M10_Conversation_Zone")
+        timer = block(briefing, "void Timer_Expired(")
+        lookup = block(commands, "int A35_Unique_Powerup_ID(")
+        harness = r"""
+#include <cassert>
+#include <cstring>
+#include <strings.h>
+#define stricmp strcasecmp
+enum { OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M10_08,
+       IDS_Enc_Obj_Primary_M10_08, IDS_POG_ACQUIRE, KEY_OBJ };
+struct Observer { const char *name; const char *Get_Name() { return name; } };
+struct GameObjObserverList {
+    Observer *observer;
+    int Count() const { return 1; }
+    Observer *operator[](int) const { return observer; }
+};
+Observer grant{"M10_Refinery_Keycard"}, other{"Unrelated"};
+struct GameObject {
+    int id;
+    const char *name;
+    GameObjObserverList observers;
+    bool pending=false;
+    GameObject *As_PhysicalGameObj() { return this; }
+    GameObject *As_PowerUpGameObj() { return this; }
+    bool Is_Delete_Pending() { return pending; }
+    GameObject &Get_Definition() { return *this; }
+    const char *Get_Name() { return name; }
+    const GameObjObserverList &Get_Observers() { return observers; }
+    int Get_ID() { return id; }
+} officer{2000890}, controller{1100154}, card{77,"Level_01_Keycard",{&grant}}, extra{78,"Level_01_Keycard",{&other}};
+struct Node {
+    GameObject *obj;
+    Node *next;
+    Node *Next() { return next; }
+    GameObject *Data() { return obj; }
+    Node *Head() { return this; }
+} second{&card}, first{&extra,&second};
+struct GameObjManager { static Node *Get_Game_Obj_List() { return &first; } };
+@LOOKUP@
+struct Engine {
+    GameObject *carrier=&officer, *target=nullptr;
+    int health=100, issued=0, priority=0;
+    GameObject *Find_Object(int id) {
+        if(id==1100154) return &controller;
+        if(id==2000890) return carrier;
+        if(id==77 || id==78) return id==77 ? &card : &extra;
+        assert(false); return nullptr;
+    }
+    int Get_Health(GameObject *o) { assert(o==&officer); return health; }
+    int Get_Position(GameObject *o) { return o->id; }
+    void Add_Objective(int id,int,int status,int,const char*,int) {
+        assert(id==1012 && status==OBJECTIVE_STATUS_PENDING); ++issued;
+    }
+    void Set_Objective_Radar_Blip_Object(int id,GameObject *o) { assert(id==1012); target=o; }
+    void Set_Objective_HUD_Info_Position(int id,int p,const char *pog,int,int pos) {
+        assert(id==1012 && target->id==pos && !strcmp(pog,"POG_M10_1_08.tga")); priority=p;
+    }
+    void Send_Custom_Event(GameObject*,GameObject *dest,int id,int param) {
+        assert(dest==&controller && id==1012 && param==3);
+        auto *Commands=this;
+        GameObject *object;
+        switch(id) { @ADD@ }
+    }
+} engine, *Commands=&engine;
+struct Briefing { @TIMER@ };
+int main() {
+    auto check=[](GameObject *expected) {
+        engine.target=nullptr; engine.priority=engine.issued=0;
+        Briefing{}.Timer_Expired(nullptr,KEY_OBJ);
+        assert(engine.issued==1 && engine.target==expected && engine.priority==(expected ? 79 : 0));
+    };
+    check(&officer);
+    engine.health=0; check(&card); // Officer still in the object list.
+    engine.carrier=nullptr; check(&card); // Older save: only the object's observer survives.
+    card.pending=true; check(nullptr);
+    card.pending=false; extra.observers.observer=&grant; check(nullptr);
+    extra.name="Different"; check(&card);
+    card.observers.observer=&other; check(nullptr); // Reused ID with unrelated owner.
+}
+"""
+        harness = (harness.replace("@LOOKUP@", lookup).replace("@ADD@", add)
+                   .replace("@TIMER@", timer))
         with tempfile.TemporaryDirectory() as directory:
-            replay_to_patch(directory, "scripts", [MISSION10.name],
-                            "scripts-beta-m10-gate-confirmations.patch")
-            self.assertEqual((Path(directory) / MISSION10.name).read_bytes(), MISSION10.read_bytes())
+            exe = Path(directory) / "keycard"
+            subprocess.run(["g++", "-std=c++17", "-O1", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-x", "c++", "-", "-o", exe],
+                           input=harness, text=True, check=True)
+            subprocess.run([exe], check=True, timeout=10)
 
     def test_airstrip_commands(self):
         source = MISSION10.read_text(encoding="latin-1")

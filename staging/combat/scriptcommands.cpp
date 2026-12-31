@@ -2542,6 +2542,25 @@ void	Attach_To_Object_Bone( GameObject * object, GameObject * host_object, const
 	}
 }
 
+// Resolve a dropped mission pickup without guessing between duplicate scripted objects.
+int A35_Unique_Powerup_ID(const char *preset, const char *script)
+{
+	int found = 0;
+	for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
+		auto *obj = node->Data()->As_PhysicalGameObj();
+		if (!obj || !obj->As_PowerUpGameObj() || obj->Is_Delete_Pending() ||
+			stricmp(obj->Get_Definition().Get_Name(), preset)) continue;
+		const GameObjObserverList &observers = obj->Get_Observers();
+		for (int i = 0; i < observers.Count(); ++i) {
+			if (!observers[i] || !observers[i]->Get_Name() || stricmp(observers[i]->Get_Name(), script)) continue;
+			if (found) return 0;
+			found = obj->Get_ID();
+			break;
+		}
+	}
+	return found;
+}
+
 // Some level scripts reference a single off-screen remark in a different
 // map. Keep the original translation, voice, caption and key priority without
 // creating a temporary definition that would be missing on save restoration.

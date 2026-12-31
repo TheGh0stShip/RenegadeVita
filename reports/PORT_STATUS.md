@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev539](DEV539_RENDERING_AND_ESCORTS.md) passed 84 sanitizer probes and 20 package identity checks. The Vita ran M09 through both containment keys. Five optional pickup attempts delayed the door approach. The laboratory recording is a partial run. At the evacuation zone, a host replay found that walking away can leave Möbius headed for the marker.
+
 [Dev538](DEV538_MENU_AND_CLIFF.md) handles mission Exit and Load before the first counted frame in 92 simulated host sessions. The M08 handheld run cleared the cliff in 7.5 seconds on the third attempt and entered the research facility. Havoc died approaching waypoint 23 of 38. The early menu cases still need physical tests.
 
 [Dev536](DEV536_USB_CAMPAIGN.md) cut the M06 entrance-to-war-room trip from 173.16 to 22.26 seconds on the handheld. The pilot then left the room for supplies and circled the stairs. The dev534 take remains the only completed M06 recording in this comparison. M07 failed at the same waypoint three times.

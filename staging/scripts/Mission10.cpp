@@ -39,6 +39,8 @@
 #include "toolkit.h"
 #include "mission10.h"
 
+extern int A35_Unique_Powerup_ID(const char *preset, const char *script);
+
 DECLARE_SCRIPT(M10_Objective_Controller, "")
 {
 	int silo_count, turret_count;
@@ -327,6 +329,12 @@ DECLARE_SCRIPT(M10_Objective_Controller, "")
 				Commands->Add_Objective(1012, OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Primary_M10_08, NULL, IDS_Enc_Obj_Primary_M10_08);
 				
 				object = Commands->Find_Object(2000890);
+				// The key may have dropped before the briefing, even in an older save.
+				if (!object || Commands->Get_Health(object) <= 0.0f)
+				{
+					int card = A35_Unique_Powerup_ID("Level_01_Keycard", "M10_Refinery_Keycard");
+					object = card ? Commands->Find_Object(card) : NULL;
+				}
 				if(object)
 				{
 					Commands->Set_Objective_Radar_Blip_Object(1012, object);

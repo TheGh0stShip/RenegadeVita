@@ -31,6 +31,15 @@ enum : unsigned {
 	GL_PRIMARY_COLOR, GL_FRAMEBUFFER, GL_FRAMEBUFFER_BINDING, GL_VIEWPORT,
 	GL_FRAMEBUFFER_COMPLETE, GL_CW, GL_CCW
 };
+#if defined(RENEGADE_TEST_TEXTURE_DRAW)
+#include "d3d8.h"
+#include "shader.h"
+#include "ww3d_vita_renderer.h"
+#include "ww3d_vita_opaque_sort.h"
+#include "texture_upload_contract.h"
+#include "texture_upload_packing.h"
+#define __vita__ 1
+#else
 enum : unsigned {
 	D3DTOP_DISABLE = 1, D3DTOP_SELECTARG1 = 2, D3DTOP_SELECTARG2 = 3,
 	D3DTOP_MODULATE = 4, D3DTOP_ADD = 7, D3DTOP_SUBTRACT = 10,
@@ -38,6 +47,7 @@ enum : unsigned {
 	D3DTOP_BLENDCURRENTALPHA = 16,
 	D3DTA_DIFFUSE = 0, D3DTA_CURRENT = 1, D3DTA_TEXTURE = 2
 };
+#endif
 struct MeshMatDescClass { static const unsigned MAX_TEX_STAGES = 2; };
 
 enum { NAMES = 16, ENV_NAMES = 256 };
@@ -55,6 +65,7 @@ struct {
 	unsigned texture_bind_skips, texture_binds, texture_sampler_skips;
 	unsigned texture_sampler_updates, backend_errors, texture_unsupported_stages;
 	unsigned texture_sampler_parameter_writes, texture_combiner_skips;
+	unsigned indexed_state_applications;
 } g_statistics = {};
 bool g_logged_first_state_cache_skip = false;
 unsigned g_active_render_target_width = 0, g_active_render_target_height = 0;
@@ -123,6 +134,9 @@ void glDeleteTextures(unsigned count, const unsigned *ids) {
 		for (unsigned &binding : bindings) if (binding == ids[i]) binding = 0;
 	}
 }
+#if defined(RENEGADE_TEST_TEXTURE_DRAW)
+#include "vita_texture_draw_test.inc"
+#else
 bool Bind_Texture_Stage(uint32_t, uint32_t, bool);
 bool Configure_Texture_Sampler_Stage(uint32_t, uint32_t, bool,
 	uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
@@ -631,3 +645,4 @@ int main(int argc, char **argv) {
 	} else { return 2; }
 	std::printf("sampler_cache=%s PASS\n", test);
 }
+#endif

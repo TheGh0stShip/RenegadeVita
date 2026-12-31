@@ -1,0 +1,34 @@
+--- a/combat/scriptcommands.cpp
++++ b/combat/scriptcommands.cpp
+@@ -2544,0 +2545,19 @@
++// Resolve a dropped mission pickup without guessing between duplicate scripted objects.
++int A35_Unique_Powerup_ID(const char *preset, const char *script)
++{
++	int found = 0;
++	for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
++		auto *obj = node->Data()->As_PhysicalGameObj();
++		if (!obj || !obj->As_PowerUpGameObj() || obj->Is_Delete_Pending() ||
++			stricmp(obj->Get_Definition().Get_Name(), preset)) continue;
++		const GameObjObserverList &observers = obj->Get_Observers();
++		for (int i = 0; i < observers.Count(); ++i) {
++			if (!observers[i] || !observers[i]->Get_Name() || stricmp(observers[i]->Get_Name(), script)) continue;
++			if (found) return 0;
++			found = obj->Get_ID();
++			break;
++		}
++	}
++	return found;
++}
++
+--- a/scripts/Mission10.cpp
++++ b/scripts/Mission10.cpp
+@@ -41,0 +42,2 @@
++extern int A35_Unique_Powerup_ID(const char *preset, const char *script);
++
+@@ -329,0 +332,6 @@
++				// The key may have dropped before the briefing, even in an older save.
++				if (!object || Commands->Get_Health(object) <= 0.0f)
++				{
++					int card = A35_Unique_Powerup_ID("Level_01_Keycard", "M10_Refinery_Keycard");
++					object = card ? Commands->Find_Object(card) : NULL;
++				}

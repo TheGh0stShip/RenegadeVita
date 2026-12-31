@@ -1,0 +1,5 @@
+--- a/scripts/Mission11.cpp
++++ b/scripts/Mission11.cpp
+@@ -10599 +10599 @@
+-					else if (action_id == M01_DOING_ANIMATION_02_JDG)//end mission--success
++					else if (action_id == M01_DOING_ANIMATION_02_JDG && !killedYet)//end mission--success

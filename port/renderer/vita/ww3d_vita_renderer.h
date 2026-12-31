@@ -1,5 +1,11 @@
 #pragma once
 
+// Experimental native DDS sampler comparison. Enable for both renderer
+// translation units only after validating the corresponding upload path.
+#ifndef RENEGADE_VITA_DDS_MIP_FILTERS
+#define RENEGADE_VITA_DDS_MIP_FILTERS 0
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -227,8 +233,11 @@ StaticMeshPrebuildResult Prebuild_Static_Mesh(MeshClass &mesh, RenderInfoClass &
 // ShaderClass as the owner of both blend/depth state and the per-stage texture
 // combiner contract.  The texture-presence arguments make that complete state
 // explicit before the native indexed emitter submits the geometry.
+// The movie renderer sets up its combiner before binding its own GL image.
+enum class IndexedTextureSource { External, DX8 };
 void Apply_Indexed_Shader_State(const ShaderClass &shader,
-	bool stage0_texture, bool stage1_texture);
+	bool stage0_texture, bool stage1_texture,
+	IndexedTextureSource source = IndexedTextureSource::External);
 IndexedSubmissionResult Submit_Indexed_Triangles(
 	const IndexedTriangleSubmission &submission);
 // Primary (ambient/diffuse/emissive) color before the texture cascade.

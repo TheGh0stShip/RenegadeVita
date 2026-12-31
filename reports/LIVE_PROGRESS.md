@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev539](DEV539_RENDERING_AND_ESCORTS.md) · [████░░░░░░░░] 4/12 mission videos passed review. The Vita ran M09 through both containment keys. The 90-second lab excerpt has stereo sound and a 42.8 FPS median on the displayed counter. The attempt ended during step 11. The original executable and 29 tracked files matched after restoration.
+
 [Dev538](DEV538_MENU_AND_CLIFF.md) · [████░░░░░░░░] 4/12 mission videos passed review. On the third handheld attempt Havoc cleared the M08 cliff in 7.5 seconds, entered the research facility and rode the great lift. The 90-second clip is an excerpt. We verified the original executable and all 29 tracked files after the test. Early menu timing still needs a hardware test.
 
 [Dev536](DEV536_USB_CAMPAIGN.md) · [████░░░░░░░░] 4/12 mission videos passed review. The full dev534 M06 recording and the dev536 château excerpt stay in review. The handheld and all 29 tracked files were restored after each test. All 18 USB sessions matched the embedded shader pack.

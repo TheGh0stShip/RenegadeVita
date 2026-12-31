@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev538",
+  "milestone": "A3.5-dev539",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 945,
-  "mechanically_patched_upstream_files": 1209,
+  "patch_count": 948,
+  "mechanically_patched_upstream_files": 1213,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1805,6 +1805,9 @@
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m06-shared-objective.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m10-gate-confirmations.patch/scripts/Mission10.cpp",
+    "patch-target/scripts-beta-m10-key-guidance.patch/combat/scriptcommands.cpp",
+    "patch-target/scripts-beta-m10-key-guidance.patch/scripts/Mission10.cpp",
+    "patch-target/scripts-beta-m11-finale-loss.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-resistance-replies.patch/scripts/Mission05.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
@@ -1815,6 +1818,7 @@
     "patch-target/scripts-m08-prison-exits.patch/scripts/mission08.cpp",
     "patch-target/scripts-m08-prison-exits.patch/wwphys/waypath.cpp",
     "patch-target/scripts-m08-prisoner-replies.patch/scripts/mission08.cpp",
+    "patch-target/scripts-m09-evacuation-follow.patch/scripts/Mission09.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -10886,6 +10890,15 @@
       ]
     },
     {
+      "path": "port/patches/scripts-m09-evacuation-follow.patch",
+      "stage_directory": "",
+      "sha256": "560968758a59fc80a9e2dc4edbfe536727faee3e5720fef270d61eefaae1a0c0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission09.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a63-dxt3-pixels.patch",
       "stage_directory": "",
       "sha256": "216a8e4d3f8d78e8749b3ee89635f31e99007cf282010feb126abdd315b8b7ae",
@@ -11090,6 +11103,15 @@
       "path": "port/patches/scripts-beta-live-escort-status.patch",
       "stage_directory": "",
       "sha256": "8b215a7f142dbc414949e67c7c2821be27998a21aab052d874b0e6b8ceee5bb6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission11.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m11-finale-loss.patch",
+      "stage_directory": "",
+      "sha256": "773c6853f87dc690d4283475ebb8ad0da60343636f85f6eeaff47ac1adb258e3",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission11.cpp"
@@ -11329,6 +11351,16 @@
       "sha256": "bf58b236c7c6ecee3225303c86d6d5e478cae7391acdc191d09a30e748fa0e35",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
+        "scripts/Mission10.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m10-key-guidance.patch",
+      "stage_directory": "",
+      "sha256": "219b14dda638888411d392cd1f6130d2a1b630b3b7694aff91e26cd53ca9efd5",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptcommands.cpp",
         "scripts/Mission10.cpp"
       ]
     },

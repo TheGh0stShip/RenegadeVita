@@ -142,6 +142,14 @@ bool g_logged_first_original_shader_state_skip, g_logged_first_state_cache_skip;
 void Vita_Append_A22_Runtime_Breadcrumb(const char *, const char *, ...) {}
 void Record_Texture_Unsupported_Stage(uint32_t) { ++errors; }
 void Invalidate_Render_State_Cache(uint32_t) {}
+// This program-key comparison supplies resident inputs for every enabled
+// stage. The sampler draw regression also exercises missing and replaced images.
+static unsigned resident_stages;
+unsigned RenegadeVita_Prepare_DX8_Texture_Stages(unsigned active, uint32_t, uint32_t)
+{
+	if (active != resident_stages) ++errors;
+	return active & resident_stages;
+}
 bool Apply_DX8_Render_State(uint32_t state, uint32_t value)
 {
 	if (state == D3DRS_FOGENABLE) {
@@ -210,6 +218,7 @@ int main()
 			draw.scene_fog = g_scene_fog = (dice & 1U) != 0U;
 			draw.stage0 = (dice & 2U) != 0U;
 			draw.stage1 = (dice & 4U) != 0U;
+			resident_stages = (draw.stage0 ? 1U : 0U) | (draw.stage1 ? 2U : 0U);
 			draw.projective = (dice & 8U) != 0U;
 			const ShaderClass shader(bits);
 			// Half of the draws are batches of the static mesh cache, which leave

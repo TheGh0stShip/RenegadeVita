@@ -1,0 +1,40 @@
+--- a/commando/dlgcontrols.h
++++ b/commando/dlgcontrols.h
+@@ -76,4 +76,5 @@
+ 	void		Apply_Changes (void);
+ 	void		Reload (void);
++	void		Reload_Key_Mappings (void);
+ 
+ 	//
+--- a/commando/dlgcontrols.cpp
++++ b/commando/dlgcontrols.cpp
+@@ -166,4 +166,15 @@
+ 
+ 
++// A confirmed key change may clear the same key on another tab. Refresh
++// the bindings on all five controls tabs without discarding pending edits.
++void
++ControlsMenuClass::Reload_Key_Mappings (void)
++{
++	for (int i = 0; i < ChildDialogList.Count (); ++i) {
++		ControlsListTabClass *tab = static_cast<ControlsListTabClass *>(ChildDialogList[i]);
++		tab->ControlsListTabClass::On_Reload ();
++	}
++}
++
+ ////////////////////////////////////////////////////////////////
+ //
+--- a/commando/dlgcontrolslisttab.cpp
++++ b/commando/dlgcontrolslisttab.cpp
+@@ -492,9 +492,9 @@
+ 
+ 		//
+-		//	Now, update all the controls on the dialog
++		//	Refresh only bindings. Options apply when the player leaves.
+ 		//
+ 		DialogBaseClass *parent_dlg = Get_Parent_Dialog ();
+ 		if (parent_dlg != NULL) {
+-			((ControlsMenuClass *)parent_dlg)->Reload ();
++			((ControlsMenuClass *)parent_dlg)->Reload_Key_Mappings ();
+ 		}
+ 

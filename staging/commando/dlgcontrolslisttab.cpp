@@ -491,11 +491,11 @@ ControlsListTabClass::HandleNotification (DlgMsgBoxEvent &event)
 		Remap_Key (PendingCtrlID, PendingFunctionID, PendingDIK_ID);
 
 		//
-		//	Now, update all the controls on the dialog
+		//	Refresh only bindings. Options apply when the player leaves.
 		//
 		DialogBaseClass *parent_dlg = Get_Parent_Dialog ();
 		if (parent_dlg != NULL) {
-			((ControlsMenuClass *)parent_dlg)->Reload ();
+			((ControlsMenuClass *)parent_dlg)->Reload_Key_Mappings ();
 		}
 
 		//

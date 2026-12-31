@@ -696,6 +696,12 @@ Render2DSentenceClass::Draw_Sentence (uint32 color)
 				//
 				//	Allocate a new renderer
 				//
+				// Add cannot grow a vector backed by PreAllocatedRenderers.
+				// Reserve the page before handing its renderer to a pending surface.
+				if (Renderers.Count () == Renderers.Length () &&
+					!Renderers.Resize (Renderers.Count () + 16)) {
+					return;
+				}
 				curr_renderer = new Render2DClass;
 				curr_renderer->Set_Coordinate_Range (Render2DClass::Get_Screen_Resolution ());
 				ShaderClass *curr_shader = curr_renderer->Get_Shader ();

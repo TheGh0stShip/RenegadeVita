@@ -1,0 +1,13 @@
+--- a/ww3d2/render2dsentence.cpp
++++ b/ww3d2/render2dsentence.cpp
+@@ -697,4 +697,10 @@
+ 				//	Allocate a new renderer
+ 				//
++				// Add cannot grow a vector backed by PreAllocatedRenderers.
++				// Reserve the page before handing its renderer to a pending surface.
++				if (Renderers.Count () == Renderers.Length () &&
++					!Renderers.Resize (Renderers.Count () + 16)) {
++					return;
++				}
+ 				curr_renderer = new Render2DClass;
+ 				curr_renderer->Set_Coordinate_Range (Render2DClass::Get_Screen_Resolution ());

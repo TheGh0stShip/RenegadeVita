@@ -43,6 +43,9 @@ def check_package(archive: ZipFile, bundled: bool | None = None) -> bool:
 
 def stage_fonts(root: Path, output: Path) -> None:
     """Use canonical destination case even when the PC installation uses lowercase."""
+    if not root.is_dir():
+        raise ValueError(f"PC game folder not found at {root}. Set RENEGADE_RETAIL_ROOT "
+                         "to the PC game folder containing both retail TTFs")
     pair = {}
     for member, (size, _) in RETAIL_FONTS.items():
         name = Path(member).name

@@ -290,6 +290,8 @@ EditCtrlClass::Render (void)
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
 	wchar_t native_text[2049];
 	if (RenegadeVitaTextEntry::Take_Result(this, native_text, 2049)) {
+		// Rewind the old horizontal scroll before replacing the selection.
+		Set_Caret_Pos(0);
 		Set_Text(native_text);
 		Set_Caret_Pos(Get_Text_Length());
 		ADVISE_NOTIFY(On_EditCtrl_Change(this, Get_ID()));

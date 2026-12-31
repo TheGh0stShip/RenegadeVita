@@ -165,6 +165,17 @@ ControlsMenuClass::Apply_Changes (void)
 }
 
 
+// A confirmed key change may clear the same key on another tab. Refresh
+// the bindings on all five controls tabs without discarding pending edits.
+void
+ControlsMenuClass::Reload_Key_Mappings (void)
+{
+	for (int i = 0; i < ChildDialogList.Count (); ++i) {
+		ControlsListTabClass *tab = static_cast<ControlsListTabClass *>(ChildDialogList[i]);
+		tab->ControlsListTabClass::On_Reload ();
+	}
+}
+
 ////////////////////////////////////////////////////////////////
 //
 //	Reload

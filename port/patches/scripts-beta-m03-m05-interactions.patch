@@ -1,0 +1,126 @@
+--- a/scripts/Mission03.cpp
++++ b/scripts/Mission03.cpp
+@@ -5930,7 +5930,8 @@
+ 			Commands->Join_Conversation(NULL, conv_id);
+ 			Commands->Join_Conversation(poker, conv_id);
++			// A key conversation can refuse this start synchronously.
++			conv_active = true;
++			Commands->Monitor_Conversation(obj, conv_id);
+ 			Commands->Start_Conversation(conv_id);
+-			Commands->Monitor_Conversation(obj, conv_id);
+-			conv_active = true;
+ 		}
+ 	}
+@@ -5946,4 +5947,11 @@
+ 		{
+ 			conv_active = false;
++		}
++		else if (conv_active && (reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
++			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT))
++		{
++			// Replay the unfinished message on the next interaction.
++			conv_active = false;
++			if (conv_count > 0) --conv_count;
+ 		}
+ 	}
+--- a/scripts/Mission05.cpp
++++ b/scripts/Mission05.cpp
+@@ -2074,6 +2074,6 @@
+ 					Commands->Join_Conversation(obj, conv_id, false, true);
+ 					Commands->Join_Conversation(STAR, conv_id, false, true);
++					Commands->Monitor_Conversation (obj, conv_id);
+ 					Commands->Start_Conversation (conv_id, 300508);
+-					Commands->Monitor_Conversation (obj, conv_id);
+ 					
+ 					// start objective 508
+@@ -2092,6 +2092,6 @@
+ 					int conv_id = Commands->Create_Conversation (conv_name);
+ 					Commands->Join_Conversation(obj, conv_id, false, true);
++					Commands->Monitor_Conversation (obj, conv_id);
+ 					Commands->Start_Conversation (conv_id, 1);
+-					Commands->Monitor_Conversation (obj, conv_id);
+ 
+ 					params.Set_Basic (this, (INNATE_PRIORITY_ENEMY_SEEN - 5), GO_CHINOOK);
+@@ -2110,6 +2110,6 @@
+ 					int conv_id = Commands->Create_Conversation (conv_name);
+ 					Commands->Join_Conversation(obj, conv_id, false, true);
++					Commands->Monitor_Conversation (obj, conv_id);
+ 					Commands->Start_Conversation (conv_id, 1);
+-					Commands->Monitor_Conversation (obj, conv_id);
+ 					
+ 					Vector3 my_loc = Commands->Get_Position(obj);
+@@ -2130,6 +2130,6 @@
+ 					int conv_id = Commands->Create_Conversation (conv_name);
+ 					Commands->Join_Conversation(obj, conv_id, false, true);
++					Commands->Monitor_Conversation (obj, conv_id);
+ 					Commands->Start_Conversation (conv_id, 1);
+-					Commands->Monitor_Conversation (obj, conv_id);
+ 
+ 
+@@ -2178,6 +2178,6 @@
+ 					Commands->Join_Conversation(obj, conv_id, false, true);
+ 					Commands->Join_Conversation(STAR, conv_id, false, true);
++					Commands->Monitor_Conversation (obj, conv_id);
+ 					Commands->Start_Conversation (conv_id, 1);
+-					Commands->Monitor_Conversation (obj, conv_id);
+ 				}
+ 			}
+@@ -2189,6 +2189,6 @@
+ 				Commands->Join_Conversation(obj, conv_id, false, true);
+ 				Commands->Join_Conversation(STAR, conv_id, false, true);
++				Commands->Monitor_Conversation (obj, conv_id);
+ 				Commands->Start_Conversation (conv_id, 1);
+-				Commands->Monitor_Conversation (obj, conv_id);
+ 			}
+ 			
+@@ -2207,5 +2207,8 @@
+ 		ActionParamsStruct params;
+ 
+-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
++		// A key line can interrupt this reply, even during Start_Conversation.
++		if (reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
++			reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
++			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT)
+ 		{
+ 			conversation = false;
+@@ -4081,10 +4084,14 @@
+ 		}
+ 
+-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
++		// A key line can interrupt this reply, even during Start_Conversation.
++		if (reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
++			reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
++			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT)
+ 		{
+ 			conversation = false;
+ 		}
+ 
+-		if(action_id == GO_CIV_CACHE )
++		// Holds replace a walk. The dialogue also shares this action ID.
++		if (action_id == GO_CIV_CACHE && reason == ACTION_COMPLETE_NORMAL)
+ 		{
+ 			// at resistance. no longer pokable
+@@ -4103,6 +4110,6 @@
+ 			int conv_id = Commands->Create_Conversation (conv_name);
+ 			Commands->Join_Conversation(obj, conv_id, false, true);
++			Commands->Monitor_Conversation (obj, conv_id);
+ 			Commands->Start_Conversation (conv_id, 1007551);
+-			Commands->Monitor_Conversation (obj, conv_id);
+ 			Commands->Enable_HUD_Pokable_Indicator( obj, false );
+ 		}
+@@ -4122,6 +4129,6 @@
+ 						int conv_id = Commands->Create_Conversation (conv_name);
+ 						Commands->Join_Conversation(STAR, conv_id, false, true);
++						Commands->Monitor_Conversation (obj, conv_id);
+ 						Commands->Start_Conversation (conv_id, 1);
+-						Commands->Monitor_Conversation (obj, conv_id);
+ 						
+ 						Vector3 my_loc = Commands->Get_Position(obj);
+@@ -4143,6 +4150,6 @@
+ 						int conv_id = Commands->Create_Conversation (conv_name);
+ 						Commands->Join_Conversation(STAR, conv_id, false, true);
++						Commands->Monitor_Conversation (obj, conv_id);
+ 						Commands->Start_Conversation (conv_id, 1);
+-						Commands->Monitor_Conversation (obj, conv_id);
+ 
+ 						Commands->Set_Innate_Is_Stationary(obj, false);

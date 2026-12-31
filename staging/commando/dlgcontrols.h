@@ -75,6 +75,7 @@ public:
 	//
 	void		Apply_Changes (void);
 	void		Reload (void);
+	void		Reload_Key_Mappings (void);
 
 	//
 	//	Singleton instance access

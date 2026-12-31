@@ -156,7 +156,8 @@ DialogTextClass::Create_Text_Renderer (void)
 			//
 			//	Render the title text using a glow
 			//
-			GlowRenderer.Reset_Polys ();
+			GlowRenderer.Reset ();
+			GlowRenderer.Build_Sentence (Title);
 			StyleMgrClass::Render_Glow (Title, &GlowRenderer, Rect, 5, 5, RGB_TO_INT32 (14, 0, 0), StyleMgrClass::CENTER_JUSTIFY);
 			StyleMgrClass::Render_Text (Title, &TextRenderer, RGB_TO_INT32 (255, 255, 36), 0, Rect, false, false, StyleMgrClass::CENTER_JUSTIFY, true);
 
@@ -220,8 +221,6 @@ DialogTextClass::On_Create (void)
 			IsTitle = true;
 			StyleMgrClass::Assign_Font (&TextRenderer, StyleMgrClass::FONT_TITLE);
 			StyleMgrClass::Assign_Font (&GlowRenderer, StyleMgrClass::FONT_TITLE);	
-
-			GlowRenderer.Build_Sentence (Title);
 
 		} else if (Title[0] == L'%' && Title[1] == L'h') {
 			

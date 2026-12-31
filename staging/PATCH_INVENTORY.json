@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "0cb8aa1946096ac37fd59c3fee7a7ca3e8ac308305fef50595955c68762d6163",
-  "patch_count": 937,
+  "stage_script_sha256": "7d57f33243ddfc54d1121695b0e273cccfe542b950891780919b0303a5a6a4e9",
+  "patch_count": 943,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4688,7 +4688,37 @@
       "path": "port/patches/combat-conversation-category-ownership.patch",
       "stage_directory": "",
       "sha256": "f6200848146b611d2d6dce2e2a129d8cd131fdab85d863ecb5cfdd34796d31aa"
+    },
+    {
+      "path": "port/patches/ww3d2-beta-font-page-growth.patch",
+      "stage_directory": "",
+      "sha256": "e867e572e70c921e68984109bfb3b1a989901f7d8433882b2afaab6a5a412617"
+    },
+    {
+      "path": "port/patches/wwui-beta-text-and-confirm.patch",
+      "stage_directory": "",
+      "sha256": "7c881ccbbbc7aa60526407681fee94cc3730ff8fc8ee768cdcc7a1a7353175f6"
+    },
+    {
+      "path": "port/patches/combat-beta-message-window-resolution.patch",
+      "stage_directory": "",
+      "sha256": "82f2511e11f2c144cb3c612bca94a12f3799baad907461819fe6e00349cd37f0"
+    },
+    {
+      "path": "port/patches/wwui-beta-glow-labels.patch",
+      "stage_directory": "",
+      "sha256": "0862050d8874a9c3823efb9eae5ca67eae3811c4b36e7d021305c268024bd12e"
+    },
+    {
+      "path": "port/patches/scripts-beta-m03-m05-interactions.patch",
+      "stage_directory": "",
+      "sha256": "ed5590a9fc7279a243761ce6e48f9b81b6a1ca635f352ad4d22414125591022c"
+    },
+    {
+      "path": "port/patches/commando-beta-rebind-settings.patch",
+      "stage_directory": "",
+      "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "ed925c31e52a4875983058cc97719eef6e7cfb37cc9827dc9649dfefcb91e954"
+  "registry_sha256": "6af4b1627376e9ba3bdf31d38ab8e62f00bf98a30078464f03ecac5bbb318811"
 }

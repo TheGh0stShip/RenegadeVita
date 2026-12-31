@@ -5929,9 +5929,10 @@ DECLARE_SCRIPT(M03_Beach_Radio, "")
 			conv_id = Commands->Create_Conversation(conv[conv_count++]);
 			Commands->Join_Conversation(NULL, conv_id);
 			Commands->Join_Conversation(poker, conv_id);
-			Commands->Start_Conversation(conv_id);
-			Commands->Monitor_Conversation(obj, conv_id);
+			// A key conversation can refuse this start synchronously.
 			conv_active = true;
+			Commands->Monitor_Conversation(obj, conv_id);
+			Commands->Start_Conversation(conv_id);
 		}
 	}
 
@@ -5945,6 +5946,13 @@ DECLARE_SCRIPT(M03_Beach_Radio, "")
 		if (reason == ACTION_COMPLETE_CONVERSATION_ENDED)
 		{
 			conv_active = false;
+		}
+		else if (conv_active && (reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
+			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT))
+		{
+			// Replay the unfinished message on the next interaction.
+			conv_active = false;
+			if (conv_count > 0) --conv_count;
 		}
 	}
 };

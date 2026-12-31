@@ -18,27 +18,37 @@ rv_output=$(realpath -m -- "$rv_output")
 test -d "$rv_dist"
 test -d "$(dirname -- "$rv_output")"
 case "$rv_output" in *.zip) ;; *) echo "diagnostic output must end in .zip" >&2; exit 2 ;; esac
-rm -f -- "$rv_output"
-rv_stage=$(mktemp -d)
+rv_stage=$(mktemp -d -- "$(dirname -- "$rv_output")/.diagnostics.XXXXXXXX")
 trap 'rm -rf -- "$rv_stage"' EXIT
 mkdir -p "$rv_stage/candidate" "$rv_stage/device-return"
-
-for rv_name in \
-	RenegadeVita-"$rv_candidate".elf \
-	RenegadeVita-"$rv_candidate".map RenegadeVita-"$rv_candidate".elf-header.txt \
-	RenegadeVita-"$rv_candidate".symbols.txt RenegadeVita-"$rv_candidate".vpk-contents.txt \
-	"$rv_candidate"-BUILD_REPORT.txt "$rv_candidate"-HOST-VALIDATION.log \
-	"$rv_candidate"-COMPILER_LOG.txt "$rv_candidate"-EXPECTED-RUNTIME-LOG.txt \
-	"$rv_candidate"-SOURCE_INTEGRATION_REPORT.json "$rv_candidate"-HARDWARE-CANDIDATE.txt \
-	"$rv_candidate"-MILESTONE-GATE.md "$rv_candidate"-CRASH-SYMBOLICATION.txt \
-	"$rv_candidate"-IDENTITY-VERIFICATION.json "$rv_candidate"-SCRIPT-LINK.json; do
-	test -f "$rv_dist/$rv_name" && cp -- "$rv_dist/$rv_name" "$rv_stage/candidate/"
+rv_names=(
+	RenegadeVita-"$rv_candidate".elf
+	RenegadeVita-"$rv_candidate".map RenegadeVita-"$rv_candidate".elf-header.txt
+	RenegadeVita-"$rv_candidate".symbols.txt RenegadeVita-"$rv_candidate".vpk-contents.txt
+	"$rv_candidate"-BUILD_REPORT.txt "$rv_candidate"-HOST-VALIDATION.log
+	"$rv_candidate"-COMPILER_LOG.txt "$rv_candidate"-EXPECTED-RUNTIME-LOG.txt
+	"$rv_candidate"-SOURCE_INTEGRATION_REPORT.json "$rv_candidate"-HARDWARE-CANDIDATE.txt
+	"$rv_candidate"-MILESTONE-GATE.md "$rv_candidate"-CRASH-SYMBOLICATION.txt
+	"$rv_candidate"-IDENTITY-VERIFICATION.json "$rv_candidate"-SCRIPT-LINK.json
+)
+rv_missing=()
+for rv_name in "${rv_names[@]}"; do
+	if test -f "$rv_dist/$rv_name"; then
+		cp -- "$rv_dist/$rv_name" "$rv_stage/candidate/"
+	else
+		rv_missing+=("$rv_name")
+	fi
 done
 
 # The VPK can contain the owner's retail fonts. Record its hash without
 # copying it into a diagnostic upload.
 if test -f "$rv_dist/RenegadeVita-$rv_candidate.vpk"; then
 	(cd "$rv_dist" && sha256sum "RenegadeVita-$rv_candidate.vpk") > "$rv_stage/candidate/vpk.sha256"
+elif (( ${#rv_missing[@]} == ${#rv_names[@]} )); then
+	echo "no $rv_candidate artifacts in $rv_dist" >&2
+	exit 2
+else
+	rv_missing+=("RenegadeVita-$rv_candidate.vpk")
 fi
 
 rv_copy_evidence() {
@@ -71,10 +81,13 @@ done
 	echo "source_revision=3e00c3a1b97381bb28be89a35b856375e0629a08"
 	echo "generated_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 	echo "device_return_files=$(find "$rv_stage/device-return" -type f | wc -l)"
-	find "$rv_stage" -type f -print0 | sort -z | xargs -0 sha256sum
+	if (( ${#rv_missing[@]} )); then printf 'missing %s\n' "${rv_missing[@]}"; fi
+	# The receiver can check the extracted payload from any directory.
+	(cd "$rv_stage" && find candidate device-return -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
 } > "$rv_stage/MANIFEST-SHA256.txt"
 (
 	cd "$rv_stage"
-	zip -q -r "$rv_output" candidate device-return MANIFEST-SHA256.txt
+	zip -q -r bundle.zip candidate device-return MANIFEST-SHA256.txt
 )
+mv -- "$rv_stage/bundle.zip" "$rv_output"
 echo "Diagnostics bundle: $rv_output"

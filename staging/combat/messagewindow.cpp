@@ -459,6 +459,11 @@ MessageWindowClass::Update_Window_Rectangle (void)
 	float total_height = TextWindow->Get_Total_Display_Height ();
 	if (IsRectangleDirty || (total_height > (CurrentRect.Height () - vert_border))) {
 
+#if defined(RENEGADE_VITA_PORT)
+		// Reset_Current_Rect may have run at the menu or loading resolution.
+		// Rebuild the backdrop in the same HUD coordinates as its text.
+		CurrentRect = screen_rect;
+#endif
 		CurrentRect.Bottom = WWMath::Clamp (CurrentRect.Top + total_height + vert_border, 0, screen_rect.Bottom);
 
 		//

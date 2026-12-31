@@ -166,7 +166,9 @@ FontFace *Find_Face(const char *family)
 		entry.data.clear();
 		if (Read_Retail_Font(candidates.files[index], &entry.data) &&
 			FT_New_Memory_Face(g_library, entry.data.data(),
-				static_cast<FT_Long>(entry.data.size()), 0, &entry.face) == 0) {
+				static_cast<FT_Long>(entry.data.size()), 0, &entry.face) == 0 &&
+			(FT_Select_Charmap(entry.face, FT_ENCODING_UNICODE) == 0 ||
+				entry.face->charmap != nullptr)) {
 			entry.source = candidates.files[index];
 			loaded = true;
 			break;
@@ -177,12 +179,6 @@ FontFace *Find_Face(const char *family)
 		}
 	}
 	if (!loaded) {
-		g_missing_faces.push_back(face_key);
-		return nullptr;
-	}
-	if (FT_Select_Charmap(entry.face, FT_ENCODING_UNICODE) != 0 &&
-		entry.face->charmap == nullptr) {
-		FT_Done_Face(entry.face);
 		g_missing_faces.push_back(face_key);
 		return nullptr;
 	}

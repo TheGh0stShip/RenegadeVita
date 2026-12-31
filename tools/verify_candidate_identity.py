@@ -9,6 +9,7 @@ import json
 import re
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 from render_livearea import SIZES, png_geometry_bytes
@@ -104,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
                     check(f"livearea_{name}", png_geometry_bytes(archive.read(member)) == (*dimensions, 3), member)
                 except (KeyError, ValueError):
                     check(f"livearea_{name}", False, member)
-    except (OSError, zipfile.BadZipFile, KeyError) as error:
+    except (OSError, zipfile.BadZipFile, zlib.error, KeyError) as error:
         check("vpk_readable", False, type(error).__name__)
     else:
         check("vpk_readable", True, "eboot.bin")

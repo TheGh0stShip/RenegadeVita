@@ -143,7 +143,7 @@ ButtonCtrlClass::Render (void)
 void
 ButtonCtrlClass::On_Create (void)
 {
-	GlowRenderer.Build_Sentence (Title);
+	// The dialog can replace the template title after creation.
 	return ;
 }
 
@@ -552,7 +552,8 @@ void
 ButtonCtrlClass::Create_Text_Renderers (void)
 {
 	TextRenderer.Reset ();
-	GlowRenderer.Reset_Polys ();
+	GlowRenderer.Reset ();
+	GlowRenderer.Build_Sentence (Title);
 
 	//
 	//	Draw the text

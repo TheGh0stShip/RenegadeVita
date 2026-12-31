@@ -82,6 +82,7 @@ class CandidateIdentityTests(unittest.TestCase):
         elf_bytes: bytes,
         mutate_vpk: bool = False,
         candidate: str = CANDIDATE,
+        damaged_stream: bool = False,
     ) -> tuple[int, dict]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -91,7 +92,7 @@ class CandidateIdentityTests(unittest.TestCase):
             output = root / "identity.json"
             elf.write_bytes(elf_bytes)
             self_file.write_bytes(b"self-payload")
-            with zipfile.ZipFile(vpk, "w") as archive:
+            with zipfile.ZipFile(vpk, "w", compression=zipfile.ZIP_DEFLATED) as archive:
                 archive.writestr("eboot.bin", b"wrong" if mutate_vpk else b"self-payload")
                 archive.writestr("sce_sys/param.sfo", b"sfo")
                 for name, (width, height) in SIZES.items():
@@ -105,6 +106,12 @@ class CandidateIdentityTests(unittest.TestCase):
                        "--vpk", str(vpk), "--candidate", candidate,
                        "--runtime-log", f"ux0:data/renegade/user/logs/{candidate.lower().replace('.', '')}-runtime.log",
                        "--output", str(output)]
+            if damaged_stream:
+                # The first entry has no extra fields. Use a reserved deflate block type.
+                data = bytearray(vpk.read_bytes())
+                data[30 + len("eboot.bin")] |= 6
+                vpk.write_bytes(data)
+                output.write_text('{"status": "PASS"}')
             result = subprocess.run(command, text=True, capture_output=True, check=False)
             return result.returncode, json.loads(output.read_text(encoding="utf-8"))
 
@@ -149,6 +156,36 @@ class CandidateIdentityTests(unittest.TestCase):
                 (root / Path(second).name.lower()).unlink()
                 with self.assertRaises(ValueError):
                     v.stage_fonts(root, dest)
+
+    def test_unreadable_package_replaces_previous_pass(self):
+        code, report = self.run_tool(b"fixture", damaged_stream=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("vpk_readable", [item["name"] for item in report["checks"]
+                                      if item["status"] == "FAIL"])
+
+    def test_diagnostics_are_verifiable_without_the_private_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "return.zip"
+            vpk = root / f"RenegadeVita-{CANDIDATE}.vpk"
+            vpk.write_bytes(b"private fixture")
+            log = root / "test run.log"
+            log.write_text("device evidence")
+            command = ["bash", str(TOOL.with_name("collect_a35_diagnostics.sh")), str(root), str(output)]
+            subprocess.run([*command, CANDIDATE, str(log)], check=True, capture_output=True)
+            with zipfile.ZipFile(output) as bundle:
+                self.assertFalse(any(name.lower().endswith((".ttf", ".vpk")) for name in bundle.namelist()))
+                self.assertIn(b"missing ", bundle.read("MANIFEST-SHA256.txt"))
+                self.assertEqual(bundle.read("candidate/vpk.sha256").split()[0],
+                                 hashlib.sha256(vpk.read_bytes()).hexdigest().encode())
+                bundle.extractall(root / "return")
+            subprocess.run(["sha256sum", "-c", "MANIFEST-SHA256.txt"], cwd=root / "return",
+                           check=True, capture_output=True)
+            saved = output.read_bytes()
+            for args in (["A3.5-dev9999"], [CANDIDATE, str(vpk)]):
+                self.assertNotEqual(subprocess.run([*command, *args], capture_output=True).returncode, 0)
+                self.assertEqual(output.read_bytes(), saved)
 
     def test_accepts_coherent_identity(self) -> None:
         log_path = f"ux0:data/renegade/user/logs/{CANDIDATE.lower().replace('.', '')}-runtime.log"

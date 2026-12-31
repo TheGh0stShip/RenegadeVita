@@ -3439,6 +3439,46 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-conversation-category-ownership.patch"
 test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = "48f4f957aab3fd3178fd44a21843a1a8c35a48bb843510d8c377a37c88f64d62"
 
+test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "9c47112435d63f96e1501c7b934f527252298049403d2b0cd960ee12849cd660"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-beta-font-page-growth.patch"
+test "$(sha256sum "$rv_stage/ww3d2/render2dsentence.cpp" | cut -d' ' -f1)" = "a688bdeef0dd003b7c6e9a3f749dae096962305f8f32022c03a92d2302c9d2a3"
+
+test "$(sha256sum "$rv_stage/wwui/editctrl.cpp" | cut -d' ' -f1)" = "d9b58c5b3d231b1f7283656ac06348fac609ce2ac89f00b6d00314e856657a4b"
+test "$(sha256sum "$rv_stage/wwui/dropdownctrl.cpp" | cut -d' ' -f1)" = "d99f542f611cb77bad78315129a3c9eeff121d540f1974aa4240ff121602aabf"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-beta-text-and-confirm.patch"
+test "$(sha256sum "$rv_stage/wwui/editctrl.cpp" | cut -d' ' -f1)" = "a8c2f73451bec9622b73573b115adf7e1974452268e47d413d4217796fcf7907"
+test "$(sha256sum "$rv_stage/wwui/dropdownctrl.cpp" | cut -d' ' -f1)" = "1dabcece6ec28c62e8d043f7ed5202448e320cf9bd672bcd0bbdf535a7ebc11f"
+
+test "$(sha256sum "$rv_stage/combat/messagewindow.cpp" | cut -d' ' -f1)" = "3523404984b921aa27de22841a89884fedf8eb93c5761269d23af617c0784139"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-beta-message-window-resolution.patch"
+test "$(sha256sum "$rv_stage/combat/messagewindow.cpp" | cut -d' ' -f1)" = "032a7a938372b373cc56e3544874bf19b536b36a8ac10ebebe790401d392d35c"
+
+test "$(sha256sum "$rv_stage/wwui/buttonctrl.cpp" | cut -d' ' -f1)" = "aecf71baa8eab64adc30d4634729efce20ccf9666901925bc8919d00a231ab5b"
+test "$(sha256sum "$rv_stage/wwui/dialogtext.cpp" | cut -d' ' -f1)" = "bc81da8973411ef05a058616024372738a964f26fa264624120c59734cff07d4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwui-beta-glow-labels.patch"
+test "$(sha256sum "$rv_stage/wwui/buttonctrl.cpp" | cut -d' ' -f1)" = "b727b8d81924195faea3169f1e691621b2d3725946eb80fe98d1687595e733bf"
+test "$(sha256sum "$rv_stage/wwui/dialogtext.cpp" | cut -d' ' -f1)" = "ad3a7aa50f6a9190587fe490dd31d7c65a51c908459419ba2cd7920b6a474417"
+
+test "$(sha256sum "$rv_stage/scripts/Mission03.cpp" | cut -d' ' -f1)" = "0e9adf0861843ca9f175b6477fe746cba464a4bc9db7824a66c4fe09331ba680"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "eb282f8069362bb6e6149f0fe262be428b3be7bfa4bf05cbbe869430de0e15da"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m03-m05-interactions.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission03.cpp" | cut -d' ' -f1)" = "963e476a051f42fa491c9a2b922d6e849840d8833f843be59eab9becfb9a2f94"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "aca421d2a2731a4876555e672adf4e795b70eaae48592cac8975cee9b8dd9795"
+
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.h" | cut -d' ' -f1)" = "0009375c19c9dcefb18086d3fb2ab1504015e170ed30adec9c8ff64cc1e2dfcd"
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "9259be2c07a5526a5c43c89d0abc1f2533bfd32c51a32c5de20af435841f77fe"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolslisttab.cpp" | cut -d' ' -f1)" = "d4789ac937bb56f3576166f3e98d317035eb9f3e68b409345624ca2cba72994a"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-rebind-settings.patch"
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.h" | cut -d' ' -f1)" = "0ac49c7ecfe88055174bf0bcdcb8d6d951546a21cd37abe36e33c128be04111e"
+test "$(sha256sum "$rv_stage/commando/dlgcontrols.cpp" | cut -d' ' -f1)" = "3c5d507cf4777da8fb3f16dfe4fbbbb12ef66059e5788c9484042a9fb63522b0"
+test "$(sha256sum "$rv_stage/commando/dlgcontrolslisttab.cpp" | cut -d' ' -f1)" = "f57d3f94df6d7136fb35548abc4e0e22d03d77baae94891a08ddaf9a0e0ba151"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

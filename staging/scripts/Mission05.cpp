@@ -2073,8 +2073,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 					int conv_id = Commands->Create_Conversation (conv_name);
 					Commands->Join_Conversation(obj, conv_id, false, true);
 					Commands->Join_Conversation(STAR, conv_id, false, true);
-					Commands->Start_Conversation (conv_id, 300508);
 					Commands->Monitor_Conversation (obj, conv_id);
+					Commands->Start_Conversation (conv_id, 300508);
 					
 					// start objective 508
 					Commands->Send_Custom_Event(obj, Commands->Find_Object(100001), 508, 3, 0.0f);
@@ -2091,8 +2091,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 					const char *conv_name = ("M05_CON018");
 					int conv_id = Commands->Create_Conversation (conv_name);
 					Commands->Join_Conversation(obj, conv_id, false, true);
-					Commands->Start_Conversation (conv_id, 1);
 					Commands->Monitor_Conversation (obj, conv_id);
+					Commands->Start_Conversation (conv_id, 1);
 
 					params.Set_Basic (this, (INNATE_PRIORITY_ENEMY_SEEN - 5), GO_CHINOOK);
 					params.Set_Movement (Commands->Find_Object(104374), RUN, 3.0f);
@@ -2109,8 +2109,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 					const char *conv_name = ("M05_CON019");
 					int conv_id = Commands->Create_Conversation (conv_name);
 					Commands->Join_Conversation(obj, conv_id, false, true);
-					Commands->Start_Conversation (conv_id, 1);
 					Commands->Monitor_Conversation (obj, conv_id);
+					Commands->Start_Conversation (conv_id, 1);
 					
 					Vector3 my_loc = Commands->Get_Position(obj);
 					params.Set_Basic (this, (INNATE_PRIORITY_ENEMY_SEEN - 5), 1);
@@ -2129,8 +2129,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 					const char *conv_name = ("M05_CON021");
 					int conv_id = Commands->Create_Conversation (conv_name);
 					Commands->Join_Conversation(obj, conv_id, false, true);
-					Commands->Start_Conversation (conv_id, 1);
 					Commands->Monitor_Conversation (obj, conv_id);
+					Commands->Start_Conversation (conv_id, 1);
 
 
 				}
@@ -2177,8 +2177,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 					int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
 					Commands->Join_Conversation(obj, conv_id, false, true);
 					Commands->Join_Conversation(STAR, conv_id, false, true);
-					Commands->Start_Conversation (conv_id, 1);
 					Commands->Monitor_Conversation (obj, conv_id);
+					Commands->Start_Conversation (conv_id, 1);
 				}
 			}
 			else
@@ -2188,8 +2188,8 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 				int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
 				Commands->Join_Conversation(obj, conv_id, false, true);
 				Commands->Join_Conversation(STAR, conv_id, false, true);
-				Commands->Start_Conversation (conv_id, 1);
 				Commands->Monitor_Conversation (obj, conv_id);
+				Commands->Start_Conversation (conv_id, 1);
 			}
 			
 			// Establish homepoints around cache
@@ -2206,7 +2206,10 @@ DECLARE_SCRIPT(M05_Cache_Escort, "")
 	{
 		ActionParamsStruct params;
 
-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
+		// A key line can interrupt this reply, even during Start_Conversation.
+		if (reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
+			reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
+			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT)
 		{
 			conversation = false;
 		}
@@ -4080,12 +4083,16 @@ DECLARE_SCRIPT(M05_Civ_Lead, "")
 			Commands->Start_Timer (obj, this, 6.0f, GO_CIV_CACHE_TIMER);
 		}
 
-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
+		// A key line can interrupt this reply, even during Start_Conversation.
+		if (reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
+			reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
+			reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT)
 		{
 			conversation = false;
 		}
 
-		if(action_id == GO_CIV_CACHE )
+		// Holds replace a walk. The dialogue also shares this action ID.
+		if (action_id == GO_CIV_CACHE && reason == ACTION_COMPLETE_NORMAL)
 		{
 			// at resistance. no longer pokable
 			at_resistance = true;
@@ -4102,8 +4109,8 @@ DECLARE_SCRIPT(M05_Civ_Lead, "")
 			const char *conv_name = ("M05_CON033");
 			int conv_id = Commands->Create_Conversation (conv_name);
 			Commands->Join_Conversation(obj, conv_id, false, true);
-			Commands->Start_Conversation (conv_id, 1007551);
 			Commands->Monitor_Conversation (obj, conv_id);
+			Commands->Start_Conversation (conv_id, 1007551);
 			Commands->Enable_HUD_Pokable_Indicator( obj, false );
 		}
 
@@ -4121,8 +4128,8 @@ DECLARE_SCRIPT(M05_Civ_Lead, "")
 						const char *conv_name = ("M05_CON019");
 						int conv_id = Commands->Create_Conversation (conv_name);
 						Commands->Join_Conversation(STAR, conv_id, false, true);
-						Commands->Start_Conversation (conv_id, 1);
 						Commands->Monitor_Conversation (obj, conv_id);
+						Commands->Start_Conversation (conv_id, 1);
 						
 						Vector3 my_loc = Commands->Get_Position(obj);
 						params.Set_Basic (this, (INNATE_PRIORITY_ENEMY_SEEN - 5), 6);
@@ -4142,8 +4149,8 @@ DECLARE_SCRIPT(M05_Civ_Lead, "")
 						const char *conv_name = ("M05_CON018");
 						int conv_id = Commands->Create_Conversation (conv_name);
 						Commands->Join_Conversation(STAR, conv_id, false, true);
-						Commands->Start_Conversation (conv_id, 1);
 						Commands->Monitor_Conversation (obj, conv_id);
+						Commands->Start_Conversation (conv_id, 1);
 
 						Commands->Set_Innate_Is_Stationary(obj, false);
 						hold = false;

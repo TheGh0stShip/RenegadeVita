@@ -758,6 +758,10 @@ unsigned Minimum_Visible_Glyph_Columns(int width)
 	return width >= 4 ? 2U : 1U;
 }
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+bool g_font_proof_run = false;
+#endif
+
 bool Validate_StyleMgr_Font_Glyphs(const char *scope)
 {
 	struct FontProbe {
@@ -865,8 +869,10 @@ bool Validate_StyleMgr_Font_Glyphs(const char *scope)
 				rows[i].Render();
 				y += font->Get_Char_Height() + 10.0f;
 			}
-			if (WW3D::End_Render() == WW3D_ERROR_OK)
+			if (WW3D::End_Render() == WW3D_ERROR_OK) {
 				Run_Recorder_Event_Now("font_sheet", "menu", 0U);
+				g_font_proof_run = true;
+			}
 		}
 	}
 #endif
@@ -953,7 +959,7 @@ public:
 		g_startup_status_screen_result = startup_screen_result;
 		Set_Startup_Status_Repaint_Phase(
 			"Opening original retail data factories",
-			"verbose status repaints until visible pre-cache starts");
+			"Opening the game files");
 		g_startup_status_repaint_active.store(1, std::memory_order_release);
 		Thread = sceKernelCreateThread("RenegadeStartupStatus",
 			Startup_Status_Repaint_Thread, 0x10000100, 0x4000, 0,
@@ -1337,8 +1343,11 @@ bool Run_Visible_Startup_Precache_Phase(int startup_screen_result,
 		{ "M00_Tutorial.lsd", true, kStartupPrecacheRequiredReadBytes },
 		{ "M00_Tutorial.ldd", true, kStartupPrecacheRequiredReadBytes },
 		{ "m00_tutorial.dep", true, kStartupPrecacheRequiredReadBytes },
+#if defined(RENEGADE_EXTERNAL_FONTS_ONLY)
+		// Only external builds expect loose font files in the retail tree.
 		{ "54251___.TTF", false, kStartupPrecacheRequiredReadBytes },
 		{ "ARI_____.TTF", false, kStartupPrecacheRequiredReadBytes },
+#endif
 		{ "FONT12x16.TGA", false, kStartupPrecacheOptionalReadBytes },
 		{ "FONT6x8.TGA", false, kStartupPrecacheOptionalReadBytes },
 		{ "FONT8x8.TGA", false, kStartupPrecacheOptionalReadBytes },
@@ -3770,6 +3779,9 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 	ManualSaveTrace save_trace;
 	TerminalMenuTrace terminal_trace;
 	LoadMenuTrace load_trace;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	unsigned eva_frame = 0U;
+#endif
 	while ((multiplayer_menu ? combat_mode->Is_Active() && menu_mode.Is_Active()
 		: combat_mode->Is_Suspended()) && !A4_Frontend_Exit_Requested() &&
 		!A4_Frontend_Get_Trace().reload_requested &&
@@ -3801,6 +3813,10 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 		if (death_dialog) terminal_trace.Sample();
 		else if (!reference_menu) save_trace.Sample();
 		GameModeManager::Render();
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+		if (g_font_proof_run && !reference_menu && !death_dialog)
+			Run_Recorder_Frame("EVA", ++eva_frame);
+#endif
 		if (audio != NULL) audio->On_Frame_Update(0);
 		Wait_For_Menu_Turn(pace);
 	}
@@ -8230,6 +8246,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				A30_Vita_Log("A3.5 CombatGameMode: original post-load finalization complete radar_initialized=1\n");
 				Warm_Original_M00_Presentation_Cache(loading_presenter);
 				loading_presenter.Render_Original_Progress("level_ready", true, 7);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+				// The main thread has presented the final original loading frame.
+				if (g_font_proof_run) Run_Recorder_Event_Now("loading", "loading", 0U);
+#endif
 				if (Renegade_Vita_Session_Capture_Enabled()) {
 					if (capture_pixels == NULL) {
 						capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));

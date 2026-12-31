@@ -1,5 +1,6 @@
 """Exercise the staged M05/M07 and M08 reply scripts through the monitor contract."""
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -17,10 +18,39 @@ def reply_script(name, table, following):
 class ResistanceReplies(unittest.TestCase):
     def test_patch_replay(self):
         with tempfile.TemporaryDirectory() as directory:
-            name = "Mission05.cpp"
-            replay_to_patch(directory, "scripts", [name], "scripts-m05-m07-repeat-replies.patch")
-            self.assertEqual((Path(directory) / name).read_bytes(),
-                             (ROOT / "staging/scripts" / name).read_bytes())
+            names = ["Mission03.cpp", "Mission05.cpp"]
+            replay_to_patch(directory, "scripts", names, "scripts-beta-m03-m05-interactions.patch")
+            for name in names:
+                self.assertEqual((Path(directory) / name).read_bytes(),
+                                 (ROOT / "staging/scripts" / name).read_bytes())
+
+    def test_radio_retry_and_escort_orders(self):
+        scripts = ROOT / "staging/scripts"
+        action = (ROOT / "staging/combat/action.cpp").read_text("latin1")
+        toolkit = (scripts / "toolkit.h").read_text("latin1")
+
+        def callback(name):
+            start = action.index("ActionClass::" + name + "(")
+            return action[action.rindex("\n", 0, start):action.index("\n}", start) + 2]
+
+        def owner(level, name):
+            text = (scripts / f"Mission{level:02}.cpp").read_text("latin1")
+            start = text.index("DECLARE_SCRIPT(" + name + ",")
+            return text[start:text.index("\n};", start) + 3]
+
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            (work / "prio.inc").write_text("\n".join(re.findall(
+                r"^#define INNATE_PRIORITY_\w+[ \t]+\d+", toolkit, re.MULTILINE)) + "\n")
+            (work / "action.inc").write_text("\n".join(callback(name) for name in
+                ("Done", "Reset", "Notify_Completed", "Request_Action")))
+            (work / "scripts.inc").write_text("\n".join((
+                owner(3, "M03_Beach_Radio"), owner(5, "M05_Cache_Escort"), owner(5, "M05_Civ_Lead"))))
+            subprocess.run(["g++", "-std=c++17", "-g", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-I", work,
+                            ROOT / "tools/fixtures/mission_interactions.cpp", "-o", work / "test"],
+                           check=True)
+            subprocess.run([work / "test"], timeout=10, check=True)
 
     def test_preset_groups_failure_and_saved_indices(self):
         script = reply_script("Mission05.cpp", "RESISTANCE", "M05_DataDisc_01_DLS")

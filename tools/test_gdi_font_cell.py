@@ -197,6 +197,11 @@ class GdiFontCellTests(unittest.TestCase):
             small.write_bytes(b'not a font')
             large.write_bytes(b'')
             subprocess.run([str(self.exe), str(first), str(second)], cwd=directory, check=True)
+            # A valid face without a character map still cannot render text.
+            # Rename the synthetic cmap table, keeping the font container intact.
+            small.write_bytes(first.read_bytes().replace(b'cmap', b'xxxx', 1))
+            large.write_bytes(second.read_bytes().replace(b'cmap', b'xxxx', 1))
+            subprocess.run([str(self.exe), str(first), str(second)], cwd=directory, check=True)
             if all((RETAIL / p.name).is_file() for p in (small, large)):
                 for p in (small, large):
                     p.write_bytes((RETAIL / p.name).read_bytes())
@@ -207,6 +212,25 @@ class GdiFontCellTests(unittest.TestCase):
         if not all(path.is_file() for path in fonts):
             self.skipTest('no retail fonts')
         subprocess.run([str(self.exe), *map(str, fonts), 'retail'], check=True)
+
+
+class SentencePageTests(unittest.TestCase):
+    def test_message_window_rebuilds_across_inline_page_capacity(self):
+        fixtures = ROOT / "tools/fixtures/sentence_pages"
+        with tempfile.TemporaryDirectory() as directory:
+            build = Path(directory)
+            for path in ("ww3d2/render2dsentence.cpp", "ww3d2/render2dsentence.h",
+                         "wwlib/vector.h", "wwmath/rect.h"):
+                (build / Path(path).name).write_bytes((ROOT / "staging" / path).read_bytes())
+            for name in ("always", "bittype", "dx8wrapper", "new", "refcount", "surfaceclass",
+                         "texture", "vector2", "vector2i", "win", "wwmemlog", "wwprofile", "wwstring"):
+                (build / (name + ".h")).write_text('#include "stubs.h"\n')
+            exe = build / "pages"
+            subprocess.run(["g++", "-std=c++17", "-g", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-DRENEGADE_VITA_PORT", f"-I{build}",
+                            f"-I{fixtures}", f"-I{RENDERER}", str(fixtures / "pages.cpp"),
+                            "-o", str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
 
 
 if __name__ == '__main__':

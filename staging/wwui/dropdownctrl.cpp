@@ -381,8 +381,18 @@ DropDownCtrlClass::On_Key_Down (uint32 key_id, uint32 key_data)
 			Set_Curr_Sel (EntryList.Count () - 1);
 			break;
 
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+		case VK_RETURN:
+			// The D-pad transfers Cross from pointer clicks to key events.
+			if (ComboBox != NULL) ComboBox->On_Drop_Down_End (CurrSel);
+			break;
+#endif
+
 		case VK_UP:
 		case VK_LEFT:
+#if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER)
+			if (CurrSel <= 0) break;
+#endif
 			Set_Curr_Sel (CurrSel - 1);
 			break;
 

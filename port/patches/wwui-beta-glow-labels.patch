@@ -1,0 +1,34 @@
+--- a/wwui/buttonctrl.cpp
++++ b/wwui/buttonctrl.cpp
+@@ -144,5 +144,5 @@
+ ButtonCtrlClass::On_Create (void)
+ {
+-	GlowRenderer.Build_Sentence (Title);
++	// The dialog can replace the template title after creation.
+ 	return ;
+ }
+@@ -553,5 +553,6 @@
+ {
+ 	TextRenderer.Reset ();
+-	GlowRenderer.Reset_Polys ();
++	GlowRenderer.Reset ();
++	GlowRenderer.Build_Sentence (Title);
+ 
+ 	//
+--- a/wwui/dialogtext.cpp
++++ b/wwui/dialogtext.cpp
+@@ -157,5 +157,6 @@
+ 			//	Render the title text using a glow
+ 			//
+-			GlowRenderer.Reset_Polys ();
++			GlowRenderer.Reset ();
++			GlowRenderer.Build_Sentence (Title);
+ 			StyleMgrClass::Render_Glow (Title, &GlowRenderer, Rect, 5, 5, RGB_TO_INT32 (14, 0, 0), StyleMgrClass::CENTER_JUSTIFY);
+ 			StyleMgrClass::Render_Text (Title, &TextRenderer, RGB_TO_INT32 (255, 255, 36), 0, Rect, false, false, StyleMgrClass::CENTER_JUSTIFY, true);
+@@ -222,6 +223,4 @@
+ 			StyleMgrClass::Assign_Font (&GlowRenderer, StyleMgrClass::FONT_TITLE);	
+ 
+-			GlowRenderer.Build_Sentence (Title);
+-
+ 		} else if (Title[0] == L'%' && Title[1] == L'h') {
+ 			

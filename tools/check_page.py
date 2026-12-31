@@ -29,7 +29,7 @@ assert "Main download · A3.5-dev419" in page
 assert "Playtest dev433" in page and "Dev518 · Internal" in page
 assert "Dev519 · Internal" in page and "DEV519_LOOK_AND_OBJECTIVES.md" in page
 assert "Dev520 · Internal" in page and "DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance" in page
-assert "DEV522_RETAIL_FONTS.md#pstv-captures" in page and "All 15 text styles on PSTV" in page
+assert "DEV522_RETAIL_FONTS.md#handheld-captures" in page and "All 15 text styles on Vita and PSTV" in page
 assert "Dev419 and dev433 still need both font files beside Data." in page
 assert "16 matched PSTV runs" in page and "36.56 FPS" in page and "25.98 FPS" in page
 assert "invert-look" in parser.ids

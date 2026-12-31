@@ -332,16 +332,17 @@ def verify_observation(attempt, goal, through, step, save, *, route_file=None):
         if not player_keys(sample.read_bytes())[1] & (1 << key):
             raise ValueError(f"saved player lacks key {key} required by goal {number}")
     if reached and start[1] == "M02.mix" and through == goal + 2:
-        # A requested route is authoritative. For a standalone log, retain
-        # the previous 46-goal route and its saved-start suffixes. The
-        # two terminal actions begin after goal 23 in both full routes.
+        # For standalone logs count back from the end. The vehicle detour
+        # moved the terminal two goals later without changing its suffix.
+        # Older full routes and their checkpoint starts are still readable.
         terminal = ["disable 1111116", "take-key 1111116"]
         if planned is not None:
             dam = planned[goal:through] == terminal
         else:
             current, _ = observation_route(ROOT / "tools/campaign_pilot/M02.route")
             count = int(start[2])
-            dam = (count - goal in (46 - 23, len(current) - 23) or
+            offset = current.index(terminal[0])
+            dam = (count - goal in (46 - 23, 65 - 23, len(current) - offset) or
                    (count == 27 and goal == 23))
         if dam:
             verify_dam_transition(attempt[:split], tail, goal, save)

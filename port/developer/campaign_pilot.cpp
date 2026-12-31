@@ -1,7 +1,7 @@
 #include "campaign_pilot.h"
-#include "campaign_pilot_camera.h"
 
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT || defined(RENEGADE_HOST_ABI_TEST)
+#include "campaign_pilot_camera.h"
 #include "run_recorder.h"
 
 #include "aabox.h"
@@ -411,6 +411,7 @@ private:
 	float Pace_Time[PACE_COUNT] = {};
 	float Pace_Way = 0, Pace_Possible = 0, Pace_Best = 0;
 	Vector3 Pace_Position;
+	float Road_Slope = 0;
 	bool Pace_Known = false, Path_Wait = false;
 	Pace Stop_Reason = WALKING;
 	float Stop_Start = -1;
@@ -603,8 +604,9 @@ void Pilot::Move_Towards(const Vector3 &point, bool look)
 		Pad.ly = static_cast<unsigned char>(128 - cosf(turn) * 127);
 	}
 	if (look) {
-		way.Z = 0;
-		if (Flat(way) > 0.3f) Look_Along(way);
+		const float distance = Flat(way);
+		way.Z = !Ride && Keep_Course() ? distance * Road_Slope : 0;
+		if (distance > 0.3f) Look_Along(way);
 	}
 }
 
@@ -2982,8 +2984,15 @@ void Pilot::Think()
 void Pilot::Measure_Pace(bool ready)
 {
 	static const char *const reasons[] = {"-", "path", "wait", "fight", "ladder", "held_up", "goal"};
-	const float way = (Position - Pace_Position).Length();
+	const Vector3 walked = ready && Pace_Known ? Position - Pace_Position : Vector3(0, 0, 0);
+	const float way = walked.Length();
 	const bool usable = ready && Pace_Known && way < 5;	// not across a teleport
+	// On foot, a level camera can fill the view with the next steep ramp.
+	// Follow actual terrain only during directed walks. Targeting owns its pitch.
+	if (usable && !Ride && Keep_Course() && Path_Action == PathClass::ACTION_NONE &&
+		Star->Peek_Human_Phys() && Star->Peek_Human_Phys()->Is_In_Contact()) {
+		Road_Slope = CampaignPilotCamera::Road_Slope(Road_Slope, Flat(walked), walked.Z, Step);
+	} else Road_Slope = 0;
 	Pace_Position = Position;
 	Pace_Known = ready;
 	if (!usable) { Stop_Start = -1; return; }

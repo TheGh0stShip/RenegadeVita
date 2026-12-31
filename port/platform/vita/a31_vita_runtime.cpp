@@ -9174,6 +9174,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					result.star_killed_observed = false;
 					player_death_reported = false;
 					if (capture_history != NULL) capture_history->Reset();
+					// A live reload keeps the HUD but starts a new gameplay clock.
+					if (fps) fps->counter = RenegadeGameplayFPS::Counter();
 					if (campaign_restart) {
 						Run_First_Frames_Behind_Picture(audio, reload_prepare_presenter,
 							result.frames, reload_owner);

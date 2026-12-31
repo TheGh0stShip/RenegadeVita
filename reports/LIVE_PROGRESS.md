@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev527 M01 route](DEV527_M01_CLIFF.md) · [████░] 4/5 capture checks complete. The physical Vita passed the farm in 9.0 seconds and the cliff bend in 5.2. The FPS readout stayed clear of the objective. The first attempt ended at the ramp. The remaining capture check covers the complete campaign.
+[Dev528 dam route](DEV528_M02_DEPOT.md) · [████░] 4/5 capture checks complete. The handheld is recording M02 with the revised route. M13 and M01 passed video and stereo review. Ten mission videos remain.
+
+[Dev527 M01 recording](DEV527_M01_CLIFF.md) · [████░] 4/5 capture checks complete. The handheld cleared the cliff twice. The second take reached the original score screen and continued to M02. Reviewed stereo recordings now cover M13 and M01, two of twelve campaign missions.
 
 [Dev526 gameplay FPS](DEV526_GAMEPLAY_CAPTURE.md) · [████░] 4/5 capture checks complete. The handheld passed the M13 route check and the game's counter visibly updated every quarter second. The first mission MP4 passed a full decode with stereo audio. The remaining check covers the other eleven campaign videos.
 

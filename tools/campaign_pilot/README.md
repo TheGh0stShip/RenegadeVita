@@ -5,7 +5,7 @@
 For a fixed-step host run, try the [dev461 comparison](../../reports/DEV461_RANK_RECOVERY_AND_M02.md).
 
 ```sh
-python3 tools/run_campaign_pilot.py M13 --missions 3 --step 33 --restarts 10 --checkpoint-goal 23 --observe-through-goal 25 --load-frames 120 --seconds 14400 --timeout 1100
+python3 tools/run_campaign_pilot.py M13 --missions 3 --step 33 --restarts 10 --checkpoint-goal 25 --observe-through-goal 27 --load-frames 120 --seconds 14400 --timeout 1100
 ```
 
 The host saves after simulation consumes the checkpoint input.
@@ -27,15 +27,25 @@ pilot's own path and timers are local to its process.
 
 ## M02 dam routes
 
-The campaign route follows the lower passage after the terminal grants
-key six. It visits the power plant, waits for the game to report objective
-202 complete, then returns through the east lift. The original scripts
-remove warning zones 405116 and 405117 once the power is off.
+The campaign route checks for a replacement vehicle at the depot after
+zone 400501. If the player is already driving, the pilot stays in that
+vehicle. If the replacement is absent, it continues on foot. It gets
+out at the dam before taking the path to the terminal. Only the original
+mission script supplies vehicles.
+
+For a fresh check of the terminal, run
+`python3 tools/run_campaign_pilot.py M02 --easy --step 33 --checkpoint-goal 25 --observe-through-goal 27 --load-frames 20`.
+On the dev528 campaign route these two saves bracket objective 203
+and the grant of key six. The lower passage leads to the power plant.
+Once the game reports objective 202 complete, the pilot returns through
+the east lift. The scripts remove warning zones 405116 and 405117 when
+the power goes off.
 
 For a repeatable check of the two warnings on the upper road, run
 `python3 tools/run_campaign_pilot.py M02 --easy --step 33 --route tools/campaign_pilot/checkpoints/M02-dam.route --checkpoint-goal 25 --observe-through-goal 27 --load-frames 20`.
-This diagnostic route ends after the second warning. Its first 25 goals
-match the campaign route.
+This diagnostic route retains the older approach on foot and ends
+after the second warning. Goal 25 here is the key grant. The two routes
+use the same numbers for different checks.
 
 [Dev460](../../reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a host-only record for the player entering a zone.
 For M02, run `python3 tools/check_m02_approach.py REFERENCE.log OTHER.log`
@@ -95,6 +105,13 @@ The original campaign selects the player stats and aim help for that
 difficulty. The pilot does not replenish health, grant items or teleport.
 Omitting just ` easy` preserves the existing unassisted request. Omitting
 ` unassisted` entirely selects the old assisted test mode.
+
+## Following a climb on foot
+
+On directed walks the pilot estimates the uphill slope from recent
+grounded footsteps. The right stick gradually raises the view instead
+of pointing at the ramp surface. On a descent it keeps the road ahead
+in view. This leaves manual input, target tracking and driving unchanged.
 
 ## Moving through the M13 canyon
 

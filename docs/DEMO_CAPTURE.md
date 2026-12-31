@@ -115,6 +115,10 @@ stalls. Dev526 moves it to the upper right to leave room for a system
 overlay. It refreshes at the first frame after each quarter-second mark
 and combines the two most recent intervals, about half a second in total.
 A long stall is shown separately. A pause or resume resets the window.
+From dev528 a live mission restart or round change also clears the
+counter before the loading screen gives way to play. The first visible
+frame starts a new sample. Earlier builds could include the loading
+interval in the first reading after a restart.
 Earlier builds updated once per second in the upper left. From dev524
 the counter moves down when a mission message is visible. Dev527 also
 reserves space for the objective icon and distance after the message

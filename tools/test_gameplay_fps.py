@@ -49,9 +49,9 @@ int main(int argc, char **argv)
     hz.Presented(hz.start + 45000);
     hz.Presented(hz.start + 10000);  // Backwards within the same span.
     assert(!hz.ready && hz.previous_us == 0 && hz.intervals == 0);
-    hz = Counter();          // Pause or suspend resets the gameplay window.
+    hz = Counter();          // Pause, suspend and a live world reload reset the window.
     hz.Presented(6000000000ULL);
-    assert(!hz.ready);
+    assert(!hz.ready && hz.intervals == 0 && hz.previous_us == 0 && hz.carry_us == 0);
     int updates = 0;
     for (int i = 1; i <= 300; ++i) {
         hz.Presented(6000000000ULL + 33334ULL * i);
@@ -64,6 +64,16 @@ int main(int argc, char **argv)
 
 
 class GameplayFPSTest(unittest.TestCase):
+    def test_live_reload_discards_the_previous_world_before_warmup(self):
+        runtime = (ROOT / "port/platform/vita/a31_vita_runtime.cpp").read_text(encoding="latin1")
+        begin = runtime.index("world_first_render_pending = true;")
+        warmup = runtime.index("Run_First_Frames_Behind_Picture(audio, reload_prepare_presenter,", begin)
+        # Restart reuses the HUD. Drop the old sample even on a round change
+        # that doesn't run the campaign's hidden frames.
+        reset = runtime.index("if (fps) fps->counter = RenegadeGameplayFPS::Counter();", begin)
+        self.assertLess(reset, runtime.rindex("if (campaign_restart) {", begin, warmup))
+        self.assertNotIn("fps->counter.Presented(", runtime[begin:warmup])
+
     def test_clock_and_opt_in(self):
         with tempfile.TemporaryDirectory() as folder:
             exe = Path(folder) / "fps"

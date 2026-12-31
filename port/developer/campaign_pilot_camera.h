@@ -19,6 +19,17 @@ struct Sidestep {
 	}
 };
 
+// Raise the view on a climb using real steps. Looking down on the way
+// back would hide the road beyond the bend. A goal may be on another floor.
+inline float Road_Slope(float previous, float distance, float rise, float seconds)
+{
+	if (!(seconds > 0 && seconds < 0.25f && distance > 0.01f) ||
+		rise > distance || rise < -distance) return 0;
+	const float slope = rise / distance;
+	const float limited = slope < 0.10f ? 0.0f : slope > 0.45f ? 0.45f : slope;
+	return previous + (limited - previous) * seconds / (0.20f + seconds);
+}
+
 inline float Axis(float request, float previous, float seconds, bool tracking)
 {
 	// A full deflection from neutral takes about 80 ms, independent of the

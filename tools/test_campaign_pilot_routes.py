@@ -147,14 +147,19 @@ class RouteTests(unittest.TestCase):
             return [(verb, target) for _, verb, target in goals(path) if verb != "keys-not"]
         main = planned(base / "M02.route")
         probe = planned(base / "checkpoints/M02-dam.route")
-        self.assertEqual(probe[:25], main[:25])
+        # Keep the original walking probe and its existing checkpoint numbers.
+        self.assertEqual(main[15:21], [
+            ("goto", ["400501"]), ("board", ["Nod_Light_Tank_Player"]),
+            ("goto", ["400269"]), ("goto", ["401982"]), ("exit", []),
+            ("until-objective-pending", ["203"])])
+        self.assertEqual(probe[:25], main[:16] + main[17:19] + main[20:27])
         self.assertEqual(probe[25:], [("goto", ["405116"]), ("goto", ["405117"])])
         self.assertTrue(set(("goto", v) for v in ("405116", "405117")).isdisjoint(
             (verb, target[0]) for verb, target in main if target))
-        self.assertEqual(main[35:41], [
+        self.assertEqual(main[37:43], [
             ("goto", ["400272"]), ("goto", ["400273"]), ("kill", ["400199"]),
             ("kill", ["1153846"]), ("until-objective-done", ["202"]), ("goto", ["400274"])])
-        self.assertEqual(main[44:47], [("at", ["1063.9", "903.3", "-1.7"]),
+        self.assertEqual(main[46:49], [("at", ["1063.9", "903.3", "-1.7"]),
                                        ("at", ["1062.8", "906.6", "34.3"]), ("goto", ["400192"])])
 
     def test_m03_keeps_the_rim_and_junction_clear_of_pickup_detours(self):
@@ -940,36 +945,39 @@ class CheckpointTests(unittest.TestCase):
         sample = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "
         route = ROOT / "tools/campaign_pilot/M02.route"
         count = sum(1 for _, verb, _ in goals(route) if verb != "keys-not")
-        trace = [f"A4 campaign pilot: begin mission=M02.mix goals={count} class=UNASSISTED",
-                 sample + "objective id=203 type=1 status=0",
-                 "a31.resume_keys phase=save player=123 ring=2",
-                 "a31.pilot_snapshot goal=23 through=25 frame=9 elapsed_ms=500 retries=0",
-                 sample + "goal_begin 24 line=27 disable 1111116 #",
-                 sample + "objective id=203 type=1 status=1",
-                 sample + "goal_done 24 disable 1111116 seconds=0.0",
-                 sample + "goal_begin 25 line=28 take-key 1111116 #",
-                 sample + "goal_done 25 take-key 1111116 seconds=0.0",
-                 "a31.resume_keys phase=after player=123 ring=66",
-                 "a31.pilot_observation_saved=true",
-                 f"A4 campaign pilot: end reason=observation mission=M02.mix goal=25/{count}",
-                 "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
+
+        def example(length, saved):
+            return [f"A4 campaign pilot: begin mission=M02.mix goals={length} class=UNASSISTED",
+                    sample + "objective id=203 type=1 status=0",
+                    "a31.resume_keys phase=save player=123 ring=2",
+                    f"a31.pilot_snapshot goal={saved} through={saved + 2} frame=9 elapsed_ms=500 retries=0",
+                    sample + f"goal_begin {saved + 1} line={saved + 4} disable 1111116 #",
+                    sample + "objective id=203 type=1 status=1",
+                    sample + f"goal_done {saved + 1} disable 1111116 seconds=0.0",
+                    sample + f"goal_begin {saved + 2} line={saved + 5} take-key 1111116 #",
+                    sample + f"goal_done {saved + 2} take-key 1111116 seconds=0.0",
+                    "a31.resume_keys phase=after player=123 ring=66",
+                    "a31.pilot_observation_saved=true",
+                    f"A4 campaign pilot: end reason=observation mission=M02.mix goal={saved + 2}/{length}",
+                    "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
+
+        trace = example(count, 25)
         check = run_campaign_pilot.verify_observation
-        self.assertEqual(check(trace, 23, 25, 50, self.save), (trace[:3], True))
-        self.assertEqual(check(trace, 23, 25, 50, self.save, route_file=route), (trace[:3], True))
-        for length in (27, 46, count):
-            sample_log = [line.replace(f"goals={count}", f"goals={length}")
-                          .replace(f"goal=25/{count}", f"goal=25/{length}") for line in trace]
+        self.assertEqual(check(trace, 25, 27, 50, self.save), (trace[:3], True))
+        self.assertEqual(check(trace, 25, 27, 50, self.save, route_file=route), (trace[:3], True))
+        for length, saved in ((27, 23), (46, 23), (65, 23), (count, 25), (50, 8)):
+            sample_log = example(length, saved)
             with self.subTest(length=length):
-                self.assertTrue(check(sample_log, 23, 25, 50, self.save)[1])
+                self.assertTrue(check(sample_log, saved, saved + 2, 50, self.save)[1])
                 with self.assertRaises(ValueError):
-                    check(sample_log[:1] + sample_log[2:], 23, 25, 50, self.save)
+                    check(sample_log[:1] + sample_log[2:], saved, saved + 2, 50, self.save)
         custom = self.root / "M02.route"
         custom.write_text("wait\n" * count)
         alternate = [line.replace("disable 1111116", "wait").replace("take-key 1111116", "wait")
                      for line in trace if "objective id=203" not in line]
-        self.assertTrue(check(alternate, 23, 25, 50, self.save, route_file=custom)[1])
+        self.assertTrue(check(alternate, 25, 27, 50, self.save, route_file=custom)[1])
         with self.assertRaisesRegex(ValueError, "requested route"):
-            check(alternate, 23, 25, 50, self.save, route_file=route)
+            check(alternate, 25, 27, 50, self.save, route_file=route)
         for invalid in (trace[:1] + trace[2:], trace[:5] + trace[6:],
                         trace[:5] + [trace[1]] + trace[6:], trace[:6] + trace[5:],
                         trace[:5] + [trace[6], trace[5]] + trace[7:],
@@ -979,12 +987,12 @@ class CheckpointTests(unittest.TestCase):
                         [line.replace("ring=66", "ring=2") for line in trace],
                         [line.replace("after player=123", "after player=124") for line in trace]):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                check(invalid, 23, 25, 50, self.save)
+                check(invalid, 25, 27, 50, self.save)
         for data in (save(0, 66, player=123), save(1, 2, player=123), save(1, 64, player=123),
                      save(1, 66, player=124), save(1, 66, player=123, other=1)):
             after.write_bytes(data)
             with self.assertRaises(ValueError):
-                check(trace, 23, 25, 50, self.save)
+                check(trace, 25, 27, 50, self.save)
 
     def test_observation_checks_live_entries_against_the_saved_player(self):
         first = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "

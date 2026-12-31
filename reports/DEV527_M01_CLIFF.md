@@ -79,3 +79,33 @@ The median gap was 250 ms. The FPS readout remained below the objective
 icon after the message cleared. M01 restarted after a vehicle encounter
 at the ramp on the first attempt. That take was excluded from the
 finished recordings.
+
+## Successful M01 recording
+
+On the second attempt the farm road took 9.0 seconds, the bend 5.1,
+the lower slope 5.6 and the climb 10.0. The original game reported
+mission success at session frame 28,972. The video shows the detention
+pen opening, the final scene and the Rescue and Retribution score
+screen. The campaign advanced to Armored Assault.
+
+The private M01 MP4 starts with the briefing previously captured on
+the same handheld at the end of the dev526 M13 run. The rest is one
+continuous dev527 take from the beach through the score screen. The
+failed attempt and the loading gap between the briefing and play are
+excluded. The first FPS reading on the beach briefly showed 0.2 after
+the restart because the previous sample included loading time.
+
+The export decoded through 573.96 seconds, with 34,404 video frames
+and audible signal in both 48 kHz audio channels. The last audio and
+video timestamps differed by 0.83 ms. The USB stream averaged 59.94
+pictures per second. Only the game counter measures gameplay FPS.
+
+M02 played all 2,082 frames of the next briefing. Havoc lost the
+Mammoth at the bridge and died on the road to the dam on the first
+attempt. The second attempt ended at the bridge. On the third, the
+pilot passed the vehicle depot on foot and died at the building on the
+dam road. All three takes are excluded. The original game reported
+deaths at frames 15,521, 26,947 and 44,362. The operator stopped the
+session as the next attempt loaded. The executable and all 29 tracked
+files matched their backups. The session log was recovered and checked.
+A controlled stop does not demonstrate a clean exit.

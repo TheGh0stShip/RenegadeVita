@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev527](DEV527_M01_CLIFF.md) corrects two M01 detours seen in handheld footage and keeps the FPS counter below the objective icon. A 33 ms host rehearsal won M01 through M04 in order before failing in M05. The physical results and remaining capture work are tracked separately.
+[Dev528](DEV528_M02_DEPOT.md) is an internal build. It resets the FPS sample after loading and adjusts the recording pilot’s uphill view and M02 route. Two host timing profiles completed M02. The handheld run is in progress.
+
+[Dev527](DEV527_M01_CLIFF.md) reached the M01 score screen on a physical PS Vita and advanced to M02. The M13 and M01 recordings passed picture and stereo checks. A 33 ms host rehearsal won M01 through M04 in order before failing in M05.
 
 [Dev526](DEV526_GAMEPLAY_CAPTURE.md) updates the FPS counter four times a second during gameplay. A handheld M13 run reached the original score screen and produced a verified local MP4. A separate host run won M13 and M01 on Easy. The rest of the handheld campaign is still being checked.
 

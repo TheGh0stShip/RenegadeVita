@@ -222,7 +222,16 @@ class FirstUseListTests(unittest.TestCase):
         reasons = re.findall(r"Save_Noted_First_Use\(([^)]*)\);", text)
         self.assertEqual(sorted(reasons), ['"level_end"', '"mission_won"', '"pause"', '"restart"', '"resume"',
                                            'death_dialog ? "death" : "pause"'])
-        self.assertIn('if (!was_suspended && is_suspended) {\n\t\t\t\t\tSave_Noted_First_Use("pause");', text)
+        # Both transitions reset the in-memory FPS window before the cache write.
+        # Keep the write inside its transition guard, independent of indentation.
+        for guard, reason in (("!was_suspended && is_suspended", "pause"),
+                              ("Consume_Power_Resume(result.frames)", "resume")):
+            with self.subTest(reason=reason):
+                block = loop.split("if (" + guard + ") {", 1)[1].split("}", 1)[0]
+                self.assertEqual([line.strip() for line in block.splitlines() if line.strip()][:2], [
+                    "if (fps) fps->counter = RenegadeGameplayFPS::Counter();",
+                    'Save_Noted_First_Use("' + reason + '");',
+                ])
         self.assertLess(text.index('Save_Noted_First_Use("level_end");'), text.index("CombatManager::Unload_Level();"))
 
     def test_noted_sounds_come_first(self):

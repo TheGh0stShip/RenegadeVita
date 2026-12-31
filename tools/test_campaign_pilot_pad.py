@@ -82,6 +82,26 @@ class PadSource(unittest.TestCase):
 int main()
 {
     using CampaignPilotCamera::Axis;
+    // Raise the view uphill and keep a level view downhill across frame rates.
+    // A step, a vertical ride or a long interruption cannot throw the view.
+    for (float dt : {.016f, .033f, .05f}) {
+        for (float sign : {-1.f, 1.f}) {
+            float slope = 0;
+            for (float t = 0; t < 1; t += dt)
+                slope = CampaignPilotCamera::Road_Slope(slope, 6 * dt, sign * 2 * dt, dt);
+            assert(std::fabs(slope - (sign > 0 ? 1.f / 3 : 0.f)) < .01f);
+            for (float t = 0; t < 1; t += dt)
+                slope = CampaignPilotCamera::Road_Slope(slope, 6 * dt, 0, dt);
+            assert(std::fabs(slope) < .01f);
+            for (int i = 0; i < 80; ++i)
+                slope = CampaignPilotCamera::Road_Slope(slope, 5 * dt, sign * 4 * dt, dt);
+            assert(sign > 0 ? (slope <= .45f && slope > .44f) : slope == 0);
+            assert(CampaignPilotCamera::Road_Slope(slope, 0, 1, dt) == 0);
+            assert(CampaignPilotCamera::Road_Slope(slope, .03f, .45f, dt) == 0);
+            assert(CampaignPilotCamera::Road_Slope(slope, 1, .5f, 0) == 0);
+            assert(CampaignPilotCamera::Road_Slope(slope, 1, .5f, 1) == 0);
+        }
+    }
     // A new target must not extend the same sidestep indefinitely.
     CampaignPilotCamera::Sidestep window;
     assert(window.Active(100.f));

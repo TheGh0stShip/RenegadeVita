@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev527](DEV527_M01_CLIFF.md) cleared the M01 cliff and farm checks on the handheld. The first take ended during the next vehicle encounter. Full campaign recordings and later-mission validation remain open. A separate host run stopped at the approach to the M05 alley.
+[Dev528](DEV528_M02_DEPOT.md) needs handheld confirmation of the M02 depot visit, the uphill camera and the first FPS reading after a restart. Three dev527 M02 attempts ended before the dam. The M05 rehearsal still fails near the bridge or on the route through the park.
+
+[Dev527](DEV527_M01_CLIFF.md) cleared the M01 farm, cliff and mission completion checks. The first FPS sample after a restart can include loading time. The first M02 take ended on the road to the dam. M02 through M11 still need reviewed handheld recordings.
 
 [Dev526](DEV526_GAMEPLAY_CAPTURE.md) closes the dev525 M13 route check. M01 through M11 still need individually reviewed handheld recordings with visible FPS and stereo sound. The original M02 pilot route failed on the dam in a host run.
 

@@ -35,6 +35,8 @@ older, newer = look.split("<strong>Dev433</strong>")
 assert "Tap the checkbox on Vita" in older and "touchpointer.html" in older
 assert "Cross" not in older and "Cross" in newer
 assert "Right three times" in newer and "Up four times" in newer
+assert "Down four times" in newer and "Cross twice" in newer
+assert "DEV519_LOOK_AND_OBJECTIVES.md#right-stick-direction" in newer
 assert "Circle" in newer and "Checked means pushing up looks down." in newer
 assert "240 frames" in page and "awaits a console run" not in page
 assert 'data-size="6852339" data-build="dev433"' in page

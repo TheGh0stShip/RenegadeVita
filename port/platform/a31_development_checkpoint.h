@@ -78,11 +78,12 @@ inline bool Parse_Mission(const char *data, size_t bytes, char *source,
 }
 
 // "RVPL1 Mxx.mix\n" plays assisted, "RVPL1 Mxx.mix unassisted\n" without help.
-// The missions are those of Parse_Mission, the tutorial included.
-enum { PILOT_REQUEST_CAPACITY = 40 }; // longest request: 35 bytes
+// Only a fresh unassisted campaign start accepts the original easy setting.
+enum { PILOT_REQUEST_CAPACITY = 40 };
 inline bool Parse_Campaign_Pilot(const char *data, size_t bytes, char *source,
-	size_t capacity, bool &assisted)
+	size_t capacity, bool &assisted, bool *easy = NULL)
 {
+	if (easy) *easy = false;
 	if (source == NULL || capacity == 0U) return false;
 	source[0] = '\0';
 	if (data == NULL || bytes < 14U || bytes >= PILOT_REQUEST_CAPACITY ||
@@ -91,14 +92,28 @@ inline bool Parse_Campaign_Pilot(const char *data, size_t bytes, char *source,
 	if (data[end - 1U] == '\r') --end;
 	static const char unassisted[] = " unassisted";
 	const size_t option = sizeof(unassisted) - 1U;
+	const bool easier = end >= 18U && !memcmp(data + end - 5U, " easy", 5U);
+	if (easier) {
+		if (!easy || end != 13U + option + 5U) return false;
+		end -= 5U;
+	}
 	assisted = end < 13U + option ||
 		memcmp(data + end - option, unassisted, option) != 0;
 	if (!assisted) end -= option;
-	if (data[end - 1U] == '\r') return false;
+	if ((easier && assisted) || data[end - 1U] == '\r') return false;
 	char mission[PILOT_REQUEST_CAPACITY] = "RVMS1 ";
 	memcpy(mission + 6U, data + 6U, end - 6U);
 	mission[end] = '\n';
-	return Parse_Mission(mission, end + 1U, source, capacity);
+	if (!Parse_Mission(mission, end + 1U, source, capacity)) return false;
+	if (easier) {
+		const int number = 10 * (source[1] - '0') + source[2] - '0';
+		if (number != 13 && (number < 1 || number > 11)) {
+			source[0] = '\0';
+			return false;
+		}
+		*easy = true;
+	}
+	return true;
 }
 
 inline bool Parse_M13_Completion(const char *data, size_t bytes)

@@ -35,7 +35,7 @@ void Renegade_Set_Pad_Source(CampaignPilotPadSource source);
 // From the main menu: sets the original campaign flow to the entry before this
 // level and lets the original Continue select it, so that the score screen and
 // the next mission follow by themselves. False if the campaign has no such level.
-bool Campaign_Pilot_Enter_Level(const char *archive);
+bool Campaign_Pilot_Enter_Level(const char *archive, bool easy = false);
 // Once the level is loaded. The text is a route file; it is copied. The mission
 // name only labels the log.
 //
@@ -61,7 +61,7 @@ bool Campaign_Pilot_Completed_Goal(unsigned number);
 // "restart" mean play goes on; every other reason logs the end of the session.
 void Campaign_Pilot_Stop(const char *reason);
 #else
-inline bool Campaign_Pilot_Enter_Level(const char *) { return false; }
+inline bool Campaign_Pilot_Enter_Level(const char *, bool = false) { return false; }
 inline bool Campaign_Pilot_Start(const char *, const char * = "", bool = false) { return false; }
 inline CampaignPilotState Campaign_Pilot_Frame() { return PILOT_IDLE; }
 inline void Campaign_Pilot_Stop(const char *) {}

@@ -19,23 +19,40 @@ int main(int argc, char **argv)
     assert(Visible(mode) == (expected == 1 || expected == 2));
     assert(Reduced(mode) == (expected == 2 || expected == 3));
     Counter hz;
-    // Endpoints are not extra frames, and time zero is a valid origin.
-    for (int i = 0; i < 60; ++i) hz.Presented(16683ULL * i);
+    // The first timestamp is an endpoint. Fifteen intervals give a
+    // quarter-second reading without waiting for a whole second.
+    for (int i = 0; i < 15; ++i) hz.Presented(16683ULL * i);
     assert(!hz.ready);
-    hz.Presented(16683ULL * 60);
+    hz.Presented(16683ULL * 15);
     assert(hz.ready && hz.tenths == 599 && hz.intervals == 0);
+    for (int i = 16; i <= 60; ++i) hz.Presented(16683ULL * i);
+    assert(hz.tenths == 599 && hz.intervals == 0);
     const uint64_t start = hz.start;
-    for (int i = 1; i <= 25; ++i) hz.Presented(start + 40000ULL * i);
+    // An abrupt drop changes the visible result at the next boundary.
+    // Weight the actual 250245 and 280000 us spans, not their two rates.
+    for (int i = 1; i <= 6; ++i) hz.Presented(start + 40000ULL * i);
+    assert(hz.tenths == 599);
+    hz.Presented(start + 280000ULL);
+    assert(hz.tenths == 415);
+    for (int i = 8; i <= 25; ++i) hz.Presented(start + 40000ULL * i);
     assert(hz.tenths == 250 && hz.intervals == 0);
     hz.Presented(hz.start + 2000000ULL);
-    assert(hz.tenths == 5);  // A stall remains in the denominator.
-    hz.Presented(1);
-    assert(!hz.ready);
+    assert(hz.tenths == 5);  // A two-second stall remains visible.
+    const uint64_t recovery = hz.start;
+    for (int i = 1; i <= 15; ++i) hz.Presented(recovery + 16683ULL * i);
+    assert(hz.tenths == 599);
+    hz.Presented(hz.start + 45000);
+    hz.Presented(hz.start + 10000);  // Backwards within the same span.
+    assert(!hz.ready && hz.previous_us == 0 && hz.intervals == 0);
     hz = Counter();          // Pause or suspend resets the gameplay window.
     hz.Presented(6000000000ULL);
     assert(!hz.ready);
-    for (int i = 1; i <= 30; ++i) hz.Presented(6000000000ULL + 33334ULL * i);
-    assert(hz.ready && hz.tenths == 300);
+    int updates = 0;
+    for (int i = 1; i <= 300; ++i) {
+        hz.Presented(6000000000ULL + 33334ULL * i);
+        updates += hz.intervals == 0;
+    }
+    assert(hz.ready && hz.tenths == 300 && updates == 40);
     return 0;
 }
 """

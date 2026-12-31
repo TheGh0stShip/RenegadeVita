@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev526](DEV526_GAMEPLAY_CAPTURE.md) closes the dev525 M13 route check. M01 through M11 still need individually reviewed handheld recordings with visible FPS and stereo sound. The original M02 pilot route failed on the dam in a host run.
+
 [Dev525](DEV525_USB_CAMPAIGN.md) still needs a handheld check of the revised M13 route. A host campaign rehearsal stopped in M01. A complete recording requires each original mission result, visible gameplay FPS, full stereo decode and visual review of the route.
 
 [Dev522](DEV522_RETAIL_FONTS.md) needs ordinary-play checks for the M03 beach radio and M05 hold and resume orders. Also check long translated messages, glow alignment, the native keyboard, dropdown confirmation and pending Look edits on both systems. The font sample covers Latin letters and digits. Other scripts and full subtitle tracks need separate evidence.

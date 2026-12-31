@@ -651,6 +651,19 @@ class ScoreProgressTests(unittest.TestCase):
             with self.subTest(args=args), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 parse(["M13", *args])
 
+    def test_easy_uses_game_difficulty_without_pilot_assistance(self):
+        runner = run_campaign_pilot
+        opts = runner.parse_options(["M13", "--easy", "--output", str(self.log.parent),
+                                     "--binary", "host", "--retail", "."])
+        with mock.patch.object(runner.subprocess, "Popen") as launch, contextlib.redirect_stdout(io.StringIO()):
+            runner.play(opts, 33)
+        env = launch.call_args.kwargs["env"]
+        self.assertEqual(env["A31_HOST_PILOT_EASY"], "1")
+        self.assertNotIn("A31_HOST_PILOT_ASSIST", env)
+        for args in (["M00"], ["M13", "--assist"], ["M13", "--load-save", str(self.log)]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                runner.parse_options([*args, "--easy"])
+
     def test_next_map_uses_the_route_directory_supplied_by_the_caller(self):
         folder = self.log.parent / "routes"
         folder.mkdir()

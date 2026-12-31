@@ -463,13 +463,16 @@ public:
 			sentence.Set_Font(font);
 			const Vector2 size = sentence.Get_Text_Extents(text);
 			sentence.Build_Sentence(text);
-			sentence.Set_Location(Vector2(17.0f, top + 3.0f));
+			// Leave the system plugin's usual upper-left display unobstructed.
+			const float right = kGameplayHUDLogicalWidth - 10.0f;
+			const float left = right - 14.0f - size.X;
+			sentence.Set_Location(Vector2(left + 7.0f, top + 3.0f));
 			sentence.Draw_Sentence(0xFFFFDF72U);
 			backdrop.Reset();
 			backdrop.Set_Coordinate_Range(RectClass(0, 0, kGameplayHUDLogicalWidth, kGameplayHUDLogicalHeight));
 			backdrop.Enable_Texturing(false);
 			backdrop.Enable_Alpha(true);
-			backdrop.Add_Quad(RectClass(10.0f, top, 24.0f + size.X, top + 6.0f + size.Y), 0xCE000000U);
+			backdrop.Add_Quad(RectClass(left, top, right, top + 6.0f + size.Y), 0xCE000000U);
 			last_top = top;
 			shown = counter.tenths;
 		}
@@ -4220,7 +4223,7 @@ RENEGADE_VITA_COLD_DIAGNOSTIC void Confirm_Campaign_Pilot_Score(unsigned frame)
 // Back in the main menu the session is over; the next mission is the player's.
 inline void Forget_Campaign_Pilot() { g_campaign_pilot.armed = false; }
 
-// Config request "RVPL1 Mxx.mix", optionally followed by " unassisted".
+// A fresh campaign may select " unassisted" or " unassisted easy".
 RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Campaign_Pilot()
 {
 	const char *const request_path =
@@ -4232,14 +4235,19 @@ RENEGADE_VITA_COLD_DIAGNOSTIC bool Try_Latch_Campaign_Pilot()
 	const bool read_failed = ferror(file) != 0;
 	const bool close_failed = fclose(file) != 0;
 	char source[32];
-	bool assisted = false;
+	bool assisted = false, easy = false;
 	if (read_failed || close_failed || !A31DevelopmentCheckpoint::Parse_Campaign_Pilot(
-			request, bytes, source, sizeof(source), assisted) || remove(request_path) != 0) {
+			request, bytes, source, sizeof(source), assisted, &easy) || remove(request_path) != 0) {
 		A30_Vita_Log("A4 campaign pilot: end reason=invalid_request mission=- goal=0/0\n");
 		return false;
 	}
 	// Inside the campaign, so that the original flow leads on to the next mission.
-	const bool campaign = Campaign_Pilot_Enter_Level(source);
+	const bool campaign = Campaign_Pilot_Enter_Level(source, easy);
+	if (easy && (!campaign || CombatManager::Get_Difficulty_Level() != 0)) {
+		A30_Vita_Log("A4 campaign pilot: end reason=difficulty_unavailable mission=%s goal=0/0\n", source);
+		return false;
+	}
+	if (easy) A30_Vita_Log("A4 campaign pilot: original difficulty=0\n");
 	if (!campaign) A4_Frontend_Latch_Start_Game(source, -1, 0UL);
 	g_campaign_pilot.armed = A4_Frontend_Get_Trace().tutorial_start_latched;
 	g_campaign_pilot.assisted = assisted;

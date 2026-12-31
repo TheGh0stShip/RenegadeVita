@@ -955,7 +955,7 @@ bool Validate_Frontend_Campaign_First_Latch()
 // Initialize only the previous catalog position. Continue owns the authored
 // level selection, backdrop and autosave request. No mission success is
 // inferred from this isolated intermission-to-level fixture.
-static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosave)
+static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosave, bool easy)
 {
 	MovieGameModeClass movie;
 	ScoreScreenGameModeClass score;
@@ -964,7 +964,7 @@ static bool Begin_Campaign_Level_Probe(const char *archive, bool consume_autosav
 	A4_Frontend_Reset_Trace();
 	A4_Frontend_Begin_Menu_Loop();
 	CombatManager::Request_Autosave(false);
-	const bool entered = Campaign_Pilot_Enter_Level(archive);
+	const bool entered = Campaign_Pilot_Enter_Level(archive, easy);
 	const A4FrontendTrace trace = A4_Frontend_Get_Trace();
 	A4_Frontend_End_Menu_Loop();
 	GameModeManager::Remove(&score);
@@ -2495,7 +2495,9 @@ static int Run_Session(int argc, char **argv)
 			if (combat_mode == NULL) { passed = false; break; }
 			// The tutorial was already chosen in the original menu above.
 			if (((campaign_pilot && campaign_map) || campaign_resume || campaign_handoff || campaign_finale) && cycle == 1U) {
-				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto);
+				const char *easy = campaign_pilot ? getenv("A31_HOST_PILOT_EASY") : NULL;
+				const bool selected = Begin_Campaign_Level_Probe(level_mix, campaign_auto,
+					easy != NULL && !strcmp(easy, "1"));
 				Print(campaign_handoff ? "campaign_handoff_level_selected" :
 					campaign_finale ? "campaign_finale_level_selected" :
 					"campaign_resume_level_selected", selected);
@@ -3316,6 +3318,7 @@ static int Run_Session(int argc, char **argv)
 				const std::string route((std::istreambuf_iterator<char>(route_file)), std::istreambuf_iterator<char>());
 				const char *ending = "time_limit";
 				const bool assisted = getenv("A31_HOST_PILOT_ASSIST") != NULL;
+				printf("a31.campaign_pilot_difficulty=%d\n", CombatManager::Get_Difficulty_Level());
 				passed = Campaign_Pilot_Start(route.c_str(), level_mix, assisted);
 				if (passed && save_after_goal) Campaign_Pilot_Stop_After_Goal(save_after_goal);
 				Print("campaign_pilot_route_loaded", passed);

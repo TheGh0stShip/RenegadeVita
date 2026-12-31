@@ -1,4 +1,58 @@
 {
+  "dev526_gameplay_capture_20261231": {
+    "build": "A3.5-dev526",
+    "report": "reports/DEV526_GAMEPLAY_CAPTURE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "dev525_handheld": {
+      "m13_original_success_frame": 12084,
+      "canyon_seconds": 4.8,
+      "repaired_vehicle_wait_seconds": 81.1,
+      "turret_recoveries": 0,
+      "restored_tracked_files": 29,
+      "captured_plugin_fps_during_gameplay": false
+    },
+    "counter": {
+      "refresh_ms": 250,
+      "nominal_smoothing_ms": 500,
+      "sample_s": 10,
+      "captured_pictures": 599,
+      "visible_changes": 39,
+      "median_gap_ms": 250,
+      "upper_right": true
+    },
+    "host_easy": {
+      "step_ms": 33,
+      "unassisted_wins": [
+        "M13",
+        "M01"
+      ],
+      "restarts": 0
+    },
+    "campaign_recordings_complete": false,
+    "hashes_sha256": {
+      "vpk": "cd44866a1c9d5601e85e17ef00394dfe4fad9b1f4853df9591fdd0347692475b",
+      "self": "08ad9d27a4057aa3be5e73f67366d71f0fdb08d3da7c02b96d8588728d998398",
+      "elf": "2ed5f1d1cef7237d47ee14eb8498fc6e053bcf9ee4999284ad154e524814af5a"
+    },
+    "focused_checks_passed": 193,
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "retained_validation": "dev318",
+    "dev526_handheld": {
+      "m13_original_success_frame": 12848,
+      "unassisted": true,
+      "difficulty": "Easy",
+      "score_screen": true,
+      "video_seconds": 326.21,
+      "video_pictures": 19553,
+      "usb_rate": 59.939,
+      "audio_hz": 48000,
+      "channels": 2,
+      "last_pts_delta_ms": 9.167,
+      "mp4_sha256": "e984b16fb6b0c0aabcf23dcf6dd56b37f760577584698b2baa084a7ff6b66656"
+    }
+  },
   "dev525_usb_campaign_20261231": {
     "build": "A3.5-dev525",
     "report": "reports/DEV525_USB_CAMPAIGN.md",

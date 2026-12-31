@@ -110,10 +110,19 @@ appears in a recorded gameplay frame before choosing mode 3. Some overlays
 may be visible only on the handheld. The game reads this setting once at
 startup. It does not change any plugin settings.
 
-The upper-left number uses elapsed time between completed game frames.
-It updates after at least one second and restarts after a pause or resume.
-It includes stalls. From dev524 the number moves down while mission
-messages occupy the upper left. Both reduced modes skip the GPU
+The number uses elapsed time between completed gameplay frames, including
+stalls. Dev526 moves it to the upper right to leave room for a system
+overlay. It refreshes at the first frame after each quarter-second mark
+and combines the two most recent intervals, about half a second in total.
+A long stall is shown separately. A pause or resume resets the window.
+Earlier builds updated once per second in the upper left. From dev524
+the counter moves down when a mission message is visible.
+
+On the test handheld, the small PSVshellPlus number appeared during
+startup but was absent from the recorded M13 gameplay. Use mode 2 for
+recordings in that setup. Mode 3 leaves the game HUD counter off.
+
+Both reduced modes skip the GPU
 timing worker, the frame profiler, periodic statistics reports and ordinary
 per-frame flight data. Explicit diagnostic captures can still request
 history. Startup, lifecycle, mission events and error reporting remain.

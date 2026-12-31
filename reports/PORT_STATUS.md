@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev526](DEV526_GAMEPLAY_CAPTURE.md) updates the FPS counter four times a second during gameplay. A handheld M13 run reached the original score screen and produced a verified local MP4. A separate host run won M13 and M01 on Easy. The rest of the handheld campaign is still being checked.
+
 [Dev525](DEV525_USB_CAMPAIGN.md) is an internal route and capture candidate. The handheld recorded M13 through its score screen and continued to M01 on dev524. The first take failed visual review. The revised pilot passed three host M13 runs. Full campaign recording remains open.
 
 [Dev522](DEV522_RETAIL_FONTS.md) is an internal alpha. The private VPK contains both original PC fonts. All 15 WWUI styles appeared on PS Vita and PSTV. I checked the menu, M05 loading screen, HUD and EVA from a prepared save. M03 radio and M05 escort changes passed host tests and still need ordinary play on hardware.

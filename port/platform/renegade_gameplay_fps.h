@@ -38,27 +38,40 @@ inline Mode Setting()
 }
 
 struct Counter {
-	uint64_t start = 0;
-	uint32_t intervals = 0;
+	uint64_t start = 0, last = 0;
+	uint32_t intervals = 0, previous_intervals = 0;
+	uint32_t previous_us = 0, carry_us = 0;
 	uint32_t tenths = 0;
 	bool started = false;
 	bool ready = false;
 
-	// After each successfully presented gameplay frame. Count elapsed
-	// intervals between endpoints, including stalls and work between frames.
+	// Refresh at the first completed frame after each quarter-second boundary.
+	// Average the two latest spans by elapsed time, not by averaging two rates.
+	// A long stall stands on its own and must not contaminate the next span.
 	void Presented(uint64_t now)
 	{
-		if (!started || now < start) {
+		const uint32_t period = 250000U;
+		if (!started || now < last) {
 			*this = Counter();
-			start = now;
+			start = last = now;
 			started = true;
 			return;
 		}
+		last = now;
 		++intervals;
 		const uint64_t elapsed = now - start;
-		if (elapsed < 1000000U) return;
-		tenths = static_cast<uint32_t>((10000000ULL * intervals + elapsed / 2U) / elapsed);
+		if (elapsed < period - carry_us) return;
+
+		const bool stalled = elapsed >= 2U * period;
+		const uint64_t duration = elapsed + (stalled ? 0U : previous_us);
+		const uint64_t count = intervals + (stalled ? 0U : previous_intervals);
+		tenths = static_cast<uint32_t>((10000000ULL * count + duration / 2U) / duration);
 		ready = true;
+		previous_us = stalled ? 0U : static_cast<uint32_t>(elapsed);
+		previous_intervals = stalled ? 0U : intervals;
+		// Keep cadence at 25/30 fps without scheduling catch-up draws.
+		const uint32_t over = previous_us + carry_us;
+		carry_us = !stalled && over < 2U * period ? over - period : 0U;
 		start = now;
 		intervals = 0;
 	}

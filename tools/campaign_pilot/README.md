@@ -68,6 +68,22 @@ before input is read, `Campaign_Pilot_Stop` before the level is unloaded.
 `DirectInput::Read` takes the sample through `Renegade_Set_Pad_Source`. Console
 builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
 
+## Using the original difficulty menu settings
+
+For the game's easy setting add `--easy` to a fresh host campaign run.
+For example, `python3 tools/run_campaign_pilot.py M13 --easy --step 33 --missions 2 --seconds 2400`.
+The runner checks the game's difficulty at each level start. A saved
+start retains its own difficulty. This option is unavailable for the
+tutorial and cannot be combined with `--assist`.
+
+The internal dev526 handheld build accepts the one-shot request
+`RVPL1 M13.mix unassisted easy` followed by a newline in
+`ux0:data/renegade/user/config/dev-campaign-pilot-v1.txt`.
+The original campaign selects the player stats and aim help for that
+difficulty. The pilot does not replenish health, grant items or teleport.
+Omitting just ` easy` preserves the existing unassisted request. Omitting
+` unassisted` entirely selects the old assisted test mode.
+
 ## Moving through the M13 canyon
 
 On the unassisted route, `direct` keeps the left stick on the waypoint

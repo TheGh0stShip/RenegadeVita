@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev526 gameplay FPS](DEV526_GAMEPLAY_CAPTURE.md) · [████░] 4/5 capture checks complete. The handheld passed the M13 route check and the game's counter visibly updated every quarter second. The first mission MP4 passed a full decode with stereo audio. The remaining check covers the other eleven campaign videos.
+
 [Dev525 handheld capture](DEV525_USB_CAMPAIGN.md) · [███░░] 3/5 capture checks complete. Verified USB stereo, a menu-to-game recording with live FPS, and the revised M13 route at three host simulation steps. The dev524 take reached M01 but failed visual review. Next, repeat M13 on the handheld and verify each remaining mission before exporting it.
 
 [Retail fonts, controls and campaign interactions](DEV522_RETAIL_FONTS.md) · [██████] 6/6 focused checks complete. Dev522 passed all 455 host modules, nine M03–M11 reloads, 20 identity checks and nine installed-file comparisons. The handheld and PSTV both displayed all 15 styles. I verified 40 handheld and 43 PSTV captures. The handheld capture stopped after an input transfer failed in EVA. A separate handheld test and the PSTV run exited cleanly. Restoration checks passed on both devices. Campaign acceptance remains open.

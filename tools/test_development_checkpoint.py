@@ -129,6 +129,23 @@ int main() {
         assert(strcmp(output, "M00_Tutorial.mix") == 0 && assisted == (i < 2));
         assert(!A31DevelopmentCheckpoint::Parse_Campaign_Pilot(tutorial[i], strlen(tutorial[i]), output, 16, assisted));
     }
+    const char *easy_requests[] = {"RVPL1 M13.mix unassisted easy\n", "RVPL1 M02.mix unassisted easy\r\n"};
+    for (auto text : easy_requests) {
+        bool easy = false, assisted = true;
+        assert(A31DevelopmentCheckpoint::Parse_Campaign_Pilot(text, strlen(text), output, sizeof(output), assisted, &easy));
+        assert(easy && !assisted && strncmp(output, text + 6, 7) == 0);
+        assert(!A31DevelopmentCheckpoint::Parse_Campaign_Pilot(text, strlen(text), output, sizeof(output), assisted));
+        assert(A31DevelopmentCheckpoint::Parse_Campaign_Pilot(pilot[2], strlen(pilot[2]), output, sizeof(output), assisted, &easy));
+        assert(!easy && !assisted);
+    }
+    const char *invalid_easy[] = {"RVPL1 M13.mix easy\n", "RVPL1 M13.mix unassisted  easy\n",
+        "RVPL1 M00.mix unassisted easy\n", "RVPL1 M12.mix unassisted easy\n",
+        "RVPL1 M00_Tutorial.mix unassisted easy\n", "RVPL1 M13.mix unassisted easy easy\n"};
+    for (auto text : invalid_easy) {
+        bool easy = true, assisted = true;
+        assert(!A31DevelopmentCheckpoint::Parse_Campaign_Pilot(text, strlen(text), output, sizeof(output), assisted, &easy));
+        assert(!easy && !output[0]);
+    }
     const char *bad_pilot[] = {"RVPL1 M13.mix\r unassisted\n", "RVPL1 M13.mix\r\r\n",
         "RVPL1 M00_Tutorial.mix", "RVPL1 M00_Tutorial\n", "RVPL1 M01_Tutorial.mix\n",
         "RVPL1 M00_Tutorial.mix unassisted unassisted\n", "RVPL1  unassisted\n",

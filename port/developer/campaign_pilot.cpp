@@ -3061,7 +3061,7 @@ bool Current_Pad(CampaignPilotPad &pad)
 
 } // namespace
 
-bool Campaign_Pilot_Enter_Level(const char *archive)
+bool Campaign_Pilot_Enter_Level(const char *archive, bool easy)
 {
 	int level = -1;
 	for (int i = 0; i < CampaignFlowDescriptions.Count(); ++i) {
@@ -3072,7 +3072,7 @@ bool Campaign_Pilot_Enter_Level(const char *archive)
 	}
 	if (level < 0) return false;
 	if (level == 0) {
-		CampaignManager::Start_Campaign(1);
+		CampaignManager::Start_Campaign(easy ? 0 : 1);
 		return CampaignManager::Current_Level_Matches_Archive(archive);
 	}
 	// The flow position is private; the save format is its original way in.
@@ -3095,6 +3095,8 @@ bool Campaign_Pilot_Enter_Level(const char *archive)
 	const bool loaded = CampaignManager::Load(reader);
 	input.Close();
 	if (!loaded || CampaignManager::Current_Level_Matches_Archive(archive)) return false;
+	// Match the original difficulty selection before an isolated level start.
+	if (easy) CombatManager::Set_Difficulty_Level(0);
 	CampaignManager::Continue();
 	return CampaignManager::Current_Level_Matches_Archive(archive);
 }

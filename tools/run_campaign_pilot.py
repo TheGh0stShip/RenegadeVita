@@ -535,6 +535,8 @@ def play(options, step):
         env["A31_HOST_CLOCK_START_MS"] = str(options.clock_start)
     if options.assist:
         env["A31_HOST_PILOT_ASSIST"] = "1"
+    if options.easy:
+        env["A31_HOST_PILOT_EASY"] = "1"
     if options.survey:
         env["A31_HOST_PILOT_SURVEY"] = "1"
     if options.walk:
@@ -590,6 +592,8 @@ def parse_options(argv=None):
     parser.add_argument("--clock-start", type=int, metavar="MS",
                         help="game clock at the start; it seeds the choice of sound variants, so another value is another run")
     parser.add_argument("--route", type=Path)
+    parser.add_argument("--easy", action="store_true",
+                        help="start a fresh campaign route on the game's original easy difficulty")
     parser.add_argument("--assist", action="store_true",
                         help="assisted run: full health and ammunition, teleport past goals that block")
     parser.add_argument("--survey", action="store_true", help="list objects, zones and spawners first")
@@ -607,6 +611,8 @@ def parse_options(argv=None):
     parser.add_argument("--retail", type=Path)
     parser.add_argument("--output", type=Path)
     options = parser.parse_args(argv)
+    if options.easy and (options.mission not in CAMPAIGN or options.assist or options.load_save):
+        parser.error("--easy requires a fresh campaign route without --assist")
     try:
         mission_sequence(options.mission, options.missions)
     except ValueError as error:
@@ -688,6 +694,11 @@ def main():
         passed = status == 0 and not timed_out
         if passed:
             try:
+                if options.easy:
+                    with log.open(errors="replace") as stream:
+                        modes = [line.strip() for line in stream if line.startswith("a31.campaign_pilot_difficulty=")]
+                    if modes != ["a31.campaign_pilot_difficulty=0"] * options.missions:
+                        raise ValueError("The game did not confirm easy difficulty for each mission")
                 if options.checkpoint_goal:
                     check_checkpoint(options, step, log, max(1, deadline - time.monotonic()))
                 else:

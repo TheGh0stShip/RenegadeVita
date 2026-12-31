@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev529](DEV529_LIFT_AND_PARK.md) is a private build for another M02 recording. In matched host runs the pilot boarded the return lift without searching the whole floor. The M05 route through the park passed one fixed-step host run. Hardware confirmation remains open.
+[Dev530](DEV530_SHIP_AND_TOWN.md) is a private build for the ship and town routes. The paired handheld finished [M02 on dev529](DEV529_LIFT_AND_PARK.md) and entered M03 through the original campaign transition. M04 passed four host timing profiles. M05 still fails after the M04 handoff in both tested profiles.
 
 [Dev528](DEV528_M02_DEPOT.md) completed M02 on PS Vita on its first attempt and showed the M03 briefing. The visible FPS value changed every 250 ms at the median in a 16-second sample. The M02 recording includes a long pause at the return lift.
 

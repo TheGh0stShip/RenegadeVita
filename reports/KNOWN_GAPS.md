@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev529](DEV529_LIFT_AND_PARK.md) needs a handheld M02 lift test. M03 has a complete briefing but only partial gameplay. In M05, Hotwire’s doorway delays the pilot and the route through town still fails under variable timing. Two of twelve mission recordings passed review.
+[Dev530](DEV530_SHIP_AND_TOWN.md) needs a handheld run through the ship and town. M05 still fails both linked host runs after M04. The [dev529 lift check](DEV529_LIFT_AND_PARK.md) passed on the handheld. M03 through M11 still need reviewed video.
 
 [Dev528](DEV528_M02_DEPOT.md) confirmed the M02 depot route. The uphill camera and first FPS value after a live restart still need handheld checks. The complete M02 take includes a long search at the return lift.
 

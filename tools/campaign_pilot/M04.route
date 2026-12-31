@@ -2,14 +2,15 @@
 # The pathfinder does not know the outside stairs, hence the walked points
 keys-not 1 2 3 # each card pickup is an objective
 until-objective 100 limit=60
-goto 101034 limit=400 # speak to the prisoners
-until-objective 110 limit=120
-kill 100399 limit=300 # warden with the first key card
-take-key M04_L01_Keycard value=1 limit=120
-goto 101146 limit=300 # cell door
+goto 101034 limit=400 direct # speak to the prisoners
+until-objective 110 limit=120 direct
+kill 100399 limit=300 direct # warden with the first key card
+take-key M04_L01_Keycard value=1 limit=120 direct
+goto 101146 limit=300 direct # cell door
 until-objective-done 100 limit=180
-at 11.5 -77.0 3.0 value=0.8 # outside stairs, starboard
-at 11.5 -82.6 6.5 value=0.8
+at 8.1 -72.8 0 value=0.65 limit=35 direct # supplies
+at 11.5 -77.0 3.0 value=0.8 direct # outside stairs, starboard
+at 11.5 -82.6 6.5 value=0.8 direct
 kill 100400 limit=400 # first mate with the second key card
 take-key M04_L02_Keycard value=2 limit=120
 at 8.7 -85.1 9.2 value=1 # down the way he came
@@ -46,19 +47,21 @@ goto 105238 limit=400 # torpedo room
 use 100409 limit=240
 use 100410 limit=240
 until-objective-done 400 limit=60
-at 11.5 78.0 3.0 value=0.8 # up the outside stairs, starboard then port
-at 11.5 82.8 6.5 value=0.8
-at -11.5 77.5 6.0 value=0.8
-at -11.5 83.2 9.5 value=0.8
+at 11.5 78.0 3.0 value=0.8 direct # up the outside stairs, starboard then port
+at 11.5 82.8 6.5 value=0.8 direct
+at -11.5 77.5 6.5 value=0.8 direct
+at -11.5 83.2 9.5 value=0.8 direct
 kill 100401 limit=500 # captain with the third key card
 take-key M04_L03_Keycard value=3 limit=120
-at 11.5 82.6 0.3 value=0.8 # down again, starboard then amidships
-at 11.5 77.0 -3.2 value=0.8
-at 3.2 83.0 -3.0 value=0.8
-at -3.0 83.0 -6.2 value=0.8
-at -6.2 83.2 -6.0 value=0.8
-at -6.2 86.5 -6.0 value=0.8
-goto 101131 limit=400 # upper entrance to the submarine bay
+at 3.2 89.2 3.0 value=0.7 limit=80 direct # supplies
+at 9.9 88.7 3.0 value=0.7 limit=30 direct
+at 11.5 82.6 0.3 value=0.8 direct # down again, starboard then amidships
+at 11.5 77.0 -3.2 value=0.8 direct
+at 3.2 83.0 -3.0 value=0.8 direct
+at -3.0 83.0 -6.2 value=0.8 direct
+at -6.2 83.2 -6.0 value=0.8 direct
+at -6.2 86.5 -6.0 value=0.8 direct
+goto 101131 limit=400 direct # upper entrance to the submarine bay
 until-present GDI_Prisoner_v2b limit=120
 use GDI_Prisoner_v2b limit=240 # tell him to go to the submarine
 with GDI_Prisoner_v2b value=8 limit=240

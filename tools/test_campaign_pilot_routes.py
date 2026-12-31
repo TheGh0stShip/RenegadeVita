@@ -19,11 +19,16 @@ VERBS = set(re.findall(r'\bis\("([a-z-]+)"\)', SOURCE)) | {"keys-not"}
 NO_TARGET = {"wait", "exit", "aided", "unaided"}
 
 
-def goals(route):
+def route_steps(route):
     for number, line in enumerate(route.read_text().splitlines(), 1):
-        words = line.split("#")[0].split()
+        words = line.partition("#")[0].split()
         if words:
-            yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value|lane)=-?[\d.]+", w)]
+            yield number, words
+
+
+def goals(route):
+    for number, words in route_steps(route):
+        yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value|lane)=-?[\d.]+", w)]
 
 
 class RouteTests(unittest.TestCase):
@@ -209,8 +214,40 @@ class RouteTests(unittest.TestCase):
         for mission, cards in (("M03", ["Level_01_Keycard"]),
                                ("M04", [f"M04_L0{i}_Keycard" for i in (1, 2, 3)])):
             lines = (ROOT / f"tools/campaign_pilot/{mission}.route").read_text().splitlines()
-            self.assertEqual([line for line in lines if "_Keycard " in line],
-                             [f"take-key {card} value={i} limit=120" for i, card in enumerate(cards, 1)])
+            expected = [f"take-key {card} value={i} limit=120" for i, card in enumerate(cards, 1)]
+            if mission == "M04":
+                expected[0] += " direct"
+            self.assertEqual([line for line in lines if "_Keycard " in line], expected)
+
+    def test_m04_keeps_the_prisoner_conversation_on_the_cell_deck(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M04.route")]
+        first = next(i for i, step in enumerate(steps) if step[:2] == ["goto", "101034"])
+        self.assertEqual([(s[0], s[1], s[-1]) for s in steps[first:first + 5]], [
+            ("goto", "101034", "direct"), ("until-objective", "110", "direct"),
+            ("kill", "100399", "direct"), ("take-key", "M04_L01_Keycard", "direct"),
+            ("goto", "101146", "direct")])
+
+    def test_m04_port_landing_cannot_complete_from_the_deck_below(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M04.route")]
+        start = next(i for i, step in enumerate(steps) if step[:2] == ["until-objective-done", "400"])
+        climb = steps[start + 1:start + 5]
+        self.assertTrue(all(step[0] == "at" and step[-1] == "direct" for step in climb))
+        self.assertEqual([step[1:3] for step in climb], [
+            ["11.5", "78.0"], ["11.5", "82.8"], ["-11.5", "77.5"], ["-11.5", "83.2"]])
+        # Go_To allows nearly three metres of vertical separation.
+        port_height = float(climb[2][3])
+        self.assertGreater(port_height - 3.0, 3.0)
+        self.assertLess(abs(port_height - 6.0), 1.0)
+
+    def test_m05_enters_hotwires_house_through_the_open_side(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M05.route")]
+        door = next(i for i, step in enumerate(steps) if step[:2] == ["goto", "107478"])
+        approach = steps[door - 2:door]
+        self.assertTrue(all(step[0] == "at" and step[-1] == "direct" for step in approach))
+        self.assertEqual([step[1:4] for step in approach], [
+            ["-553.1", "-86.52", "14.6"], ["-555.1", "-86.52", "14.6"]])
+        self.assertEqual(steps[door][-1], "direct")
+        self.assertEqual(steps[door + 1][:2], ["until-objective-done", "503"])
 
     def test_only_optional_m03_waits_accept_a_terminal_failure(self):
         waits = {int(args[0]): verb for _, verb, args in
@@ -227,7 +264,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual([line for line in actions if line.startswith("enter-for ")],
                          ["enter-for 100429 value=300 limit=400", "enter-for 100425 value=200 limit=500"])
         self.assertEqual(actions[-7:], [
-            "goto 101131 limit=400", "until-present GDI_Prisoner_v2b limit=120",
+            "goto 101131 limit=400 direct", "until-present GDI_Prisoner_v2b limit=120",
             "use GDI_Prisoner_v2b limit=240", "with GDI_Prisoner_v2b value=8 limit=240",
             "goto 101194 limit=240", "at -9.0 2.0 -9.0 value=2 limit=120",
             "rally GDI_Prisoner_v2b value=101194 limit=600 direct"])

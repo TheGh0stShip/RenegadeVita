@@ -102,7 +102,19 @@ After the tram tunnel entrance at 401080, stay on the way to 401102.
 A detour for a pickup near the side ledge held up one 16 ms replay for
 over five minutes. The turn into 400193 starts the original scene.
 
+## Staying on the right deck in M04
+
+Keep the prisoner conversation and the first key on a direct route.
+An optional pickup below the cell deck can send the pilot back down
+the lift. The waypoint across the ship uses a height of 6.5 so that
+the arrival check cannot accept the deck at 3.0. Havoc must climb
+the stairs and cross on the landing at 6.0.
+
 ## M05 western road
+
+After clearing the debris by Hotwire’s house, walk along the open
+side of the doorway before turning into zone 107478. Wait for the
+game to complete objective 503 before leaving.
 
 The bridge has a collision barrier. Visit the overlook and bridge, then
 go back through the western road and the park. The route visits the

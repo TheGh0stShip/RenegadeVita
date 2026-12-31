@@ -7,7 +7,9 @@ kill 100608 limit=180 # APC on the road, its script fires up to 250 m, also into
 at -548.0 -88.5 14.3 value=1 # the way into Hotwire's house
 at -553.0 -88.2 14.6 value=0.8
 kill M05_X5A_AG_DLoiter limit=60 # rubble from the collapse, it has to be shot
-goto 107478 limit=60 # inside, she speaks in a scene
+at -553.1 -86.52 14.6 value=0.38 limit=15 direct
+at -555.1 -86.52 14.6 value=0.37 limit=18 direct
+goto 107478 limit=40 direct # inside, she speaks in a scene
 until-objective-done 503 limit=120
 goto 107478 limit=60 # and out again
 at -553.0 -88.2 14.6 value=0.8
@@ -32,25 +34,28 @@ at -448.1 -39.5 14.6 value=1.1 limit=40 # supplies
 kill 100144 limit=150 # roadblock
 at -526 -6 14.5 value=4 limit=75
 at -544 4.5 21.2 value=3 limit=45 direct
-at -517.6 7.3 27.8 value=0.8 limit=55 direct # resistance house
+at -518.0 7.4 27.8 value=0.38 limit=55 direct
+at -517.1 7.2 27.8 value=0.38 limit=12 direct # resistance house
 at -518.8 15.6 27.8 value=0.8 limit=45 direct
-at -504.4 39 23.2 value=0.8 limit=70 direct
+at -504.4 39 23.2 value=0.45 limit=70 direct
 at -498.3 41 23 value=0.9 limit=30 direct
 goto 100039 limit=35 direct # enter the park
 goto 100741 limit=65
 at -421 41 20.4 value=3 limit=55
-at -409.9 63.5 28.3 value=0.8 limit=60
+at -410.2 63.5 28.3 value=0.38 limit=60
+at -409.5 63.5 28.3 value=0.38 limit=12 direct
 at -401.7 65.7 28.3 value=0.8 limit=45 direct
-at -357.6 24.2 20 value=0.8 limit=70
+at -357.6 24.2 20 value=0.8 limit=70 direct
 kill 101338 limit=85 # debris yard
-at -293.9 28.2 17.2 value=0.8 limit=55 direct # supplies
-at -289.6 27.9 17.2 value=0.8 limit=20 direct
+at -294.0 27.6 17.2 value=0.45 limit=55 direct # supplies
+at -293.8 29.0 17.2 value=0.42 limit=10 direct
+at -289.6 27.9 17.2 value=0.42 limit=20 direct
 kill 100170 limit=70 # defend the rescue
 kill 100169 limit=70
 goto 100174 limit=55 # release the captives
-goto 100082 limit=60
+goto 100082 limit=60 direct
 goto 100046 limit=110 direct # alley
-goto 100669 limit=240
+goto 100669 limit=240 direct
 goto 100673 limit=65 direct
 kill 100247 limit=240 # APC below the inn: Deadeye can die once he is free, and that loses the mission
 goto 100045 limit=60 direct # inn

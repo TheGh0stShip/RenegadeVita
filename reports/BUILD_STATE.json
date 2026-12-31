@@ -1,4 +1,53 @@
 {
+  "dev530_ship_20261231": {
+    "build": "A3.5-dev530",
+    "report": "reports/DEV530_SHIP_AND_TOWN.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "host_easy": {
+      "assisted": false,
+      "limited_search_locations_per_update": 3,
+      "m04_limited_step_ms": [
+        33,
+        50,
+        "17-35 variable"
+      ],
+      "m04_limited_first_win_s": [
+        726.62,
+        705.25,
+        677.45
+      ],
+      "m04_16ms_won": false,
+      "m04_standard_33ms_won_s": 716.68,
+      "m04_crossing_33ms_s": 6.31,
+      "m05_zone_107478_old_s": 171.24,
+      "m05_zone_107478_new_s": 99.79,
+      "m05_objective_503_old_s": 178.01,
+      "m05_objective_503_new_s": 106.55,
+      "m05_limited_33ms_won_s": 1005.87,
+      "m05_limited_50ms_won_attempt": 3,
+      "m05_limited_16ms_won": false,
+      "m05_limited_variable_won": false,
+      "m05_standard_33ms_won": false,
+      "m05_linked_won": [
+        false,
+        false
+      ]
+    },
+    "focused_checks_passed": 123,
+    "retained_validation": "dev318",
+    "staging_verified_files": 1954,
+    "identity_checks_passed": 20,
+    "sha256": {
+      "vpk": "f6a92ade88fde384ca46f50fcfbb91df3a68ae626b9b4a35469413dd2b9e0414",
+      "eboot": "fd2e3e44eb04b13256323a6947fdc76503adae050544eb966b382c791fec51b7",
+      "elf": "07c80de3a8abf04cbac80dd81c383b77d5a6167d3eb47638404507c7d831895d"
+    },
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "handheld": null
+  },
   "dev529_lift_20261231": {
     "build": "A3.5-dev529",
     "report": "reports/DEV529_LIFT_AND_PARK.md",
@@ -55,7 +104,33 @@
       "fresh_start": true,
       "difficulty": "easy",
       "assisted": false,
-      "recording_reviewed": false
+      "recording_reviewed": true,
+      "depot_board_s": 4,
+      "dam_exit_to_zone_405118_s": 8.8,
+      "objective_203_s": 635.92,
+      "objective_202_s": 762.49,
+      "lift_upper_call_s": 783.86,
+      "lift_moves_s": 785.5,
+      "lift_lower_exit_s": 790.8,
+      "lift_total_s": 6.94,
+      "dev528_lift_total_s": 41.04,
+      "lift_floor_search": false,
+      "fps_visible_sample_s": 25,
+      "fps_counter_changes": 98,
+      "median_fps_counter_refresh_ms": 250,
+      "dam_tunnel_s": 43.65,
+      "first_attempt_success_frame": 39455,
+      "score_screen_confirmed": true,
+      "first_session_m03_briefing_started": true,
+      "video": {
+        "briefing": "dev527",
+        "gameplay": "dev529",
+        "duration_s": 1214.009,
+        "decoded_frames": 72768,
+        "stereo_hz": 48000,
+        "last_pts_delta_ms": 1.5,
+        "sha256": "bbdece2907ba7d332adc83da76ca79275c2da739cf4563a643681be8f7a56c32"
+      }
     }
   },
   "dev528_m02_depot_20261231": {

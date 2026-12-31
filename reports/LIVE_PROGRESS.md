@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev529 lift and park](DEV529_LIFT_AND_PARK.md) · [██░░░░░░░░░░] 2/12 mission videos passed review. M13 and M01 are ready. M02 reached the score screen. The first recording stays in review because of a 33.89 second wait at the lift. M03 needs a fresh take.
+[Dev530 ship and town](DEV530_SHIP_AND_TOWN.md) · [███░░░░░░░░░] 3/12 mission videos passed review. M13, M01 and M02 are ready. The handheld completed [M02 on dev529](DEV529_LIFT_AND_PARK.md) on the first attempt. The return lift took 6.94 seconds. M03 is in progress.
 
 [Dev528 dam route](DEV528_M02_DEPOT.md) · The first handheld attempt completed M02. Both audio channels and all 78,519 video frames decoded. The PC capture stopped during M03. The original executable and all 29 tracked files were restored and verified.
 

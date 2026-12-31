@@ -44,7 +44,7 @@ search at this lift. A separate pair of full 33 ms starts reached the
 same call point at 783.15 seconds. The original took 46.13 seconds
 to descend, the revised pilot 7.57 seconds. Both finished the mission.
 These checks measure time spent playing the route on the host. The
-handheld needs another pass.
+handheld result is below.
 
 ## Leaving the dam
 
@@ -89,3 +89,43 @@ was not launched. This checkpoint build stays private.
 | ARM ELF | `de6f281d58973658af71c8f6b4257480860dd1b638b0faa3bdd003ea2021ace1` |
 | SELF | `cb23046e23135dee3774d2de0fb16132fd9e80a1ae69dd43fe8c9688bcc6f722` |
 | VPK | `4ddc9ca323a7946442fc0988083a5f4359df8eef24e6b8bf88fd6d875c1cd4cf` |
+
+## Handheld lift check
+
+On December 31 the paired PS Vita ran the verified dev529 executable
+from a fresh M02 Easy start. The recording used the unassisted pilot
+and the in-game FPS display. Across 25 seconds of USB footage the
+digits visibly changed 98 times, with a median interval of 250 ms.
+
+| Game time | Dev528 | Dev529 |
+| --- | ---: | ---: |
+| At upper call point | 812.05 s | 783.86 s |
+| Lift starts moving | 847.80 s | 785.50 s |
+| Out on the lower floor | 853.09 s | 790.80 s |
+| Total from call point to exit | 41.04 s | 6.94 s |
+
+Both runs use the same route markers, goals 43
+and 44. In each case the first path request at the landing failed.
+Dev528 exhausted its search of 3,412 locations. Dev529 matched the
+lift on the next update, after 0.01 seconds. The USB footage shows
+Havoc boarding, descending and leaving on the lower floor.
+
+The 34.10 seconds saved here measure movement through this section.
+The two runs had different conditions elsewhere in the mission.
+
+## Completed recording
+
+The first attempt reached the depot vehicle in 4.0 seconds and took
+8.8 seconds to reach zone 405118 after leaving it. The original game
+completed objectives 203 and 202, then the pilot followed the tram
+tunnel from 401080 to 401102 in 43.65 seconds. The game reported
+success at frame 39,455. The three-star score screen was visible for
+ten seconds before the M03 briefing.
+
+The private M02 MP4 combines the original briefing recorded on dev527
+with this one continuous playthrough and score screen. It runs 20:14.
+All 72,768 video frames and both 48 kHz audio channels decoded. The
+last presentation timestamps differ by 1.5 ms. The game’s FPS display
+is visible during gameplay. The earlier dev528 take stays in review.
+
+MP4 SHA-256 `bbdece2907ba7d332adc83da76ca79275c2da739cf4563a643681be8f7a56c32`

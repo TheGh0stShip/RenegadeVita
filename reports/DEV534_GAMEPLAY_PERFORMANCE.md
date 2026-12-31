@@ -33,9 +33,9 @@ The Vita ran dev534 over USB with the game counter enabled and reduced diagnosti
 | Return, goal 53 to victory | 22.8 → 27.9 | 17.90 → 23.60 | 28.5% → 4.9% |
 | Ship, spawn to victory | 33.0 → 34.2 | 15.70 → 19.90 | 9.2% → 2.4% |
 
-The captain section is inside the upper deck window. The first, interrupted dev534 attempt also reached the first mate, with a median of 23.6 FPS and a ten-second low of 20.9. It never reached the captain. The completed dev534 attempt had 17.0 seconds under 20 FPS out of 707.4 readable seconds, against 64.2 out of 695.8 on dev532. The upper deck still dipped into the teens.
+The captain section is inside the upper deck window. The first, interrupted dev534 attempt also reached the first mate, with a median of 23.6 FPS and a ten-second low of 20.9. It never reached the captain. The completed dev534 attempt had 17.0 seconds under 20 FPS out of 707.4 readable seconds, against 63.8 out of 695.8 on dev532. The full dev532 recording includes two more samples below 20 FPS after the victory event, which brings the survey total to 64.2 seconds. The upper deck still dipped into the teens.
 
-These comparisons align route events to the first gameplay frame of each attempt. Dev532 entered from M03. Dev534 started at M04 and reloaded once. Positions, time spent in each view, active characters and combat vary. The two takes show how those runs played, without isolating how much the cache changed FPS. A fixed camera comparison and an M02 handheld retest are still open. The separate rain storage experiment was absent from this executable.
+These comparisons align route events to the first gameplay frame of each attempt. Dev532 entered from M03. Dev534 started at M04 and reloaded once. Positions, time spent in each view, active characters and combat vary. The two takes show how those runs played, without isolating how much the cache changed FPS. The [follow-up test](DEV535_WEATHER_PARTICLES.md) covers M02 on the handheld. A fixed-camera comparison remains open. The separate rain storage experiment was absent from this executable.
 
 The only M04 lifecycle heap readings were at level start. Used bytes were 80,343,688 on dev532 and 90,023,080 then 97,394,528 across the two dev534 starts. The starting conditions differed, and these snapshots cannot show peak use or attribute the differences to the 516-byte cache.
 

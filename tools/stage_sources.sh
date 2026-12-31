@@ -3280,12 +3280,6 @@ test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "3648d00ed23
 test "$(sha256sum "$rv_stage/wwphys/pscene_saveload.cpp" | cut -d' ' -f1)" = "b9a59fbb075c9e5cbbc0c1ffcd26b0954a029f578df1d0fda98db91403aba045"
 test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "e8710e3887f1f254d94e93bd04924a7b6b85b26e2e4136b0bd7c7966b7bbc99b"
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "a4fdf55ec4d3889c0a5e9168cbeabf3958a3bb51c82265ecd7fd74d11b857dde"
-# Compact survivors in birth order and traverse them backwards at draw time.
-patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
-	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-weather-particle-pages.patch"
-test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "b9d65fcdca59f77235f90a42ad715b9260ba43ca61937b5c9bb29710086ee2be"
-test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "6f4d1e3e1d859ad771b0b5540de2ac214212a212abebe34ecc763104e9c00284"
-cp -- "$rv_stage/combat/WeatherMgr.h" "$rv_stage/combat/weathermgr.h"
 
 test "$(sha256sum "$rv_stage/wwphys/staticphys.cpp" | cut -d' ' -f1)" = "fd8452301d95f80ed458b3a5c991fac98b411f595fbdcc138385cba686952aa8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

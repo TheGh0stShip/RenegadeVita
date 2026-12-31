@@ -74,6 +74,7 @@ static_assert(sizeof(WeatherSystemClass::RayStruct) == 52, "Weather ray pool str
 static_assert(offsetof(WeatherSystemClass::RayStruct, StartPosition) == 8, "Weather ray scan prefix");
 #endif
 DEFINE_AUTO_POOL(WeatherSystemClass::RayStruct, WeatherSystemClass::GROWTH_STEP);
+DEFINE_AUTO_POOL(WeatherSystemClass::ParticleStruct, WeatherSystemClass::GROWTH_STEP);
 
 Random2Class									 WeatherSystemClass::_RandomNumber (0x60486223);
 unsigned											 WeatherSystemClass::_GlobalParticleCount = 0;
@@ -267,6 +268,7 @@ WeatherSystemClass::WeatherSystemClass	(PhysicsSceneClass *scene,
 	  RayCount (0),
 	  RaySpawnPtr (NULL),
 	  RayUpdatePtr (NULL),
+	  ParticleHead (NULL),
 	  ParticleCount (0),
 	  MinRayEndZ (FLT_MAX),
 	  SpawnCountFraction (0.0f),
@@ -356,6 +358,7 @@ WeatherSystemClass::WeatherSystemClass	(PhysicsSceneClass *scene,
 WeatherSystemClass::~WeatherSystemClass()
 {
 	RayStruct		*rayptr;
+	ParticleStruct *particleptr;
 
 	// Clean-up rays.
 	rayptr = RayHead;
@@ -371,8 +374,17 @@ WeatherSystemClass::~WeatherSystemClass()
 
 	WWASSERT (RayCount == 0);
 
-	// ParticlePages releases its own storage.
-	_GlobalParticleCount -= ParticleCount;
+	// Clean-up particles.
+	particleptr = ParticleHead;
+	while (particleptr != NULL) {
+
+		ParticleStruct *nextparticleptr = particleptr->Next;
+
+		Kill (particleptr);
+		particleptr = nextparticleptr;
+	}
+
+	WWASSERT (ParticleCount == 0);
 
 	REF_PTR_RELEASE (Material);
 	delete [] TextureArray;
@@ -488,6 +500,7 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	Vector2				range;
 	Vector3				minrayendposition;
 	float					l, boxoffset;
+	ParticleStruct	  *particleptr;
 	float					s;
 	unsigned				spawncount;
 	float					time;
@@ -778,19 +791,25 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	time = WW3D::Get_Frame_Time() * 0.001f;
 	{
 	WWPROFILE("Weather Drops");
-	// Each particle advances independently. Keep survivors in birth order
-	// and close holes without allocating or following per-particle links.
-	unsigned kept = 0;
-	for (unsigned p = 0; p < ParticleCount; ++p) {
-		ParticleStruct *particleptr = &Particles[p];
+	particleptr = ParticleHead;
+	while (particleptr != NULL) {
+
 		Vector2 emitterposition;
-		bool outside;
+		bool	  outside;
+
+		ParticleStruct *nextparticleptr = particleptr->Next;
+#if defined(__GNUC__)
+		if (nextparticleptr) __builtin_prefetch(nextparticleptr);
+#endif
 
 		// Advance time.
 		particleptr->ElapsedTime += time;
 
 		// Has it expired?
 		if (particleptr->ElapsedTime >= particleptr->LifeTime) {
+
+			Kill (particleptr);
+			particleptr = nextparticleptr;
 			continue;
 		}
 
@@ -820,12 +839,12 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 					 (emitterposition.Y < emitterbounds.Min.Y) ||
 					 (emitterposition.Y > emitterbounds.Max.Y);
 
-		if (outside) continue;
-		if (kept != p) Particles[kept] = *particleptr;
-		++kept;
+		if (outside) {
+			Kill (particleptr);
+		}
+
+		particleptr = nextparticleptr;
 	}
-	_GlobalParticleCount -= ParticleCount - kept;
-	ParticleCount = kept;
 	}
 
 
@@ -847,7 +866,6 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	if (Age < MAX_AGE) Age += time;
 
 	// Is the weather still active (ie. it is contributing to the scene visually or audibly)?
-	Particles.Trim(ParticleCount);
 	return ((ParticleDensity > 0.0f) || (ParticleCount > 0));
 }
 
@@ -900,7 +918,18 @@ bool WeatherSystemClass::Spawn (RayStruct *suppliedrayptr)
 			const float		ooz			  = 1.0f / rayptr->ParticleVelocity.Z;
 			const float		collisiontime = (rayptr->EndPosition.Z - EmitterPosition.Z) * ooz;
 
-			ParticleStruct *particleptr = Particles.Append(ParticleCount);
+			ParticleStruct *particleptr;
+
+			particleptr = new ParticleStruct;
+			WWASSERT (particleptr != NULL);
+
+			// Add this particle to the head of the list.
+			if (ParticleHead != NULL) {
+				ParticleHead->Prev = particleptr;
+			}
+			particleptr->Prev = NULL;
+			particleptr->Next = ParticleHead;
+			ParticleHead		= particleptr;
 
 			// Increment the no. of particles.
 			ParticleCount++;
@@ -919,8 +948,6 @@ bool WeatherSystemClass::Spawn (RayStruct *suppliedrayptr)
 				particleptr->SurfaceNormal = rayptr->SurfaceNormal;
 			} else {
 				particleptr->LifeTime = collisiontime;
-				// A miss has no normal, but compaction copies the full record.
-				particleptr->SurfaceNormal.Set (0.0f, 0.0f, 0.0f);
 			}
 
 			if (suppliedrayptr == NULL) {
@@ -967,6 +994,42 @@ bool WeatherSystemClass::Spawn (RayStruct *suppliedrayptr)
 
 
 /***********************************************************************************************
+ * WeatherSystemClass::Kill --																					  *
+ *                                                                                             *
+ * INPUT:                                                                                      *
+ *                                                                                             *
+ * OUTPUT:                                                                                     *
+ *                                                                                             *
+ * WARNINGS:                                                                                   *
+ *                                                                                             *
+ * HISTORY:                                                                                    *
+ *   03/06/01    IML : Created.                                                                *
+ *=============================================================================================*/
+void WeatherSystemClass::Kill (ParticleStruct *particleptr)
+{
+	WWASSERT (ParticleCount > 0);
+
+	// Remove this particle from the list.
+	if (particleptr->Prev != NULL) {
+		particleptr->Prev->Next = particleptr->Next;
+	} else {
+		ParticleHead = particleptr->Next;
+	}
+	if (particleptr->Next != NULL) {
+		particleptr->Next->Prev = particleptr->Prev;
+	}
+
+	delete particleptr;
+
+	// Decrement the no. of particles.
+	ParticleCount--;
+
+	// Decrement the no. of global weather particles.
+	_GlobalParticleCount--;
+}
+
+
+/***********************************************************************************************
  * WeatherSystemClass::Render --																					  *
  *                                                                                             *
  * INPUT:                                                                                      *
@@ -1005,6 +1068,7 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 		float				 w, h;
 		Vector3			 dynamic_offset [VERTICES_PER_TRIANGLE];
 		Vector3			 camerafocus;
+		ParticleStruct *particleptr;
 		unsigned			 processedparticlecount, bufferparticlecount;
 
 		if (CameraPositionValid) {
@@ -1048,6 +1112,7 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 
 		const auto &camera_transform = rinfo.Camera.Get_Transform();
 		camerafocus = camera_transform.Get_Z_Vector();
+		particleptr = ParticleHead;
 		processedparticlecount = 0;
 		bufferparticlecount = MIN (MAX_IB_PARTICLE_COUNT, ParticleCount);
 		// Use the final draw camera, including shake. Nothing survives this call.
@@ -1083,7 +1148,10 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 
 					Vector3	position;
 
-					const auto *particleptr = &Particles[ParticleCount - 1 - processedparticlecount - p];
+					WWASSERT (particleptr != NULL);
+#if defined(__GNUC__)
+					if (particleptr->Next) __builtin_prefetch(particleptr->Next);
+#endif
 					position = particleptr->CurrentPosition;
 
 					// Optimization: only submit this particle for rendering if it is in the view frustum.
@@ -1145,6 +1213,10 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 									break;
 
 								} else {
+
+				  					// Advance to next particle.
+									particleptr = particleptr->Next;
+
 									continue;
 								}
 
@@ -1199,6 +1271,9 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 
 						submittedparticlecount++;
 					}
+
+					// Advance to next particle.
+					particleptr = particleptr->Next;
 				}
 			}
 
@@ -1216,7 +1291,7 @@ void WeatherSystemClass::Render (RenderInfoClass &rinfo)
 			processedparticlecount += particlecount;
 		}
 
-		WWASSERT (processedparticlecount == ParticleCount);
+		WWASSERT (particleptr == NULL);
 
 		#if WEATHER_PARTICLE_SORT
 		#else

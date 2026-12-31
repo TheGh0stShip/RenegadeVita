@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev535](DEV535_WEATHER_PARTICLES.md) finished M04 with four stars, but the handheld spent 82.2 seconds below 20 FPS versus 17.0 on dev534. The default engine stays on dev534. Its M02 retake finished with three stars and no reloads. The shader audit found no new keys in 16 logs from 12 builds.
+
 [Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) found the lowest sustained FPS on M04’s upper deck and at the M02 power plant. The handheld finished M04 on its second attempt with four stars. Thirteen verified logs showed no shader compiles. One early menu log lacked the final unpack.
 
 [Dev533](DEV533_ARCHIVE_AND_VALLEY.md) handles a failed archive open and shortens the M03 valley crossing. The host regression and ARM package checks passed. The revised M03 route still needs a handheld recording.

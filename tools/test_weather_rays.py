@@ -19,17 +19,7 @@ def weather(name, path):
         return source[first:source.index("\n}", first) + 2]
 
     nodes = header.index("struct RayStruct : public AutoPoolClass")
-    if "class ParticlePages" in header:
-        stop = header.index("\n\tprotected:", nodes)
-        storage = "ParticlePages Particles;"
-        cleanup = "_GlobalParticleCount -= ParticleCount;"
-        release = pool = ""
-    else:
-        stop = header.index("};", header.index("struct ParticleStruct :", nodes)) + 2
-        storage = "ParticleStruct *ParticleHead = nullptr;"
-        cleanup = "while (ParticleHead) Kill(ParticleHead);"
-        release = "void Kill(ParticleStruct *particleptr) " + body("Kill")
-        pool = f"DEFINE_AUTO_POOL({name}::ParticleStruct, Inputs::GROWTH_STEP);"
+    stop = header.index("};", header.index("struct ParticleStruct :", nodes)) + 2
     helpers = header.index("float Spawn_Count (float time)", stop)
     cache = "\n".join(line for line in header.splitlines() if "RayStartsClean" in line or "CheckedEmitterSize" in line)
     update = body("Update")
@@ -42,18 +32,18 @@ struct {name} : Inputs {{
     {header[helpers:header.index("bool Spawn (", helpers)]}
     {cache}
     RayStruct *RayHead = nullptr, *RaySpawnPtr = nullptr, *RayUpdatePtr = nullptr;
-    {storage}
+    ParticleStruct *ParticleHead = nullptr;
     void Set_Density(float density) {body("Set_Density")}
     bool Spawn(RayStruct *suppliedrayptr = nullptr) {body("Spawn")}
-    {release}
+    void Kill(ParticleStruct *particleptr) {body("Kill")}
     bool Update(WindClass *wind, const Vector3 &cameraposition, bool rays_only = false) {update}
     ~{name}() {{
         Set_Density(0.f);
-        {cleanup}
+        while (ParticleHead) Kill(ParticleHead);
     }}
 }};
 DEFINE_AUTO_POOL({name}::RayStruct, Inputs::GROWTH_STEP);
-{pool}
+DEFINE_AUTO_POOL({name}::ParticleStruct, Inputs::GROWTH_STEP);
 """
 
 
@@ -112,8 +102,7 @@ class WeatherRayTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("weather rays PASS", result.stdout)
                 print(result.stdout, end="")
-            for before, after in (("Particles[kept] = *particleptr", "Particles[kept] = Particles[kept]"),
-                                  ("RayStartsClean && stationary", "RayStartsClean"),
+            for before, after in (("RayStartsClean && stationary", "RayStartsClean"),
                                   ("RayStartsClean = false;\n\t\traystartposition.Set",
                                    "RayStartsClean = true;\n\t\traystartposition.Set"),
                                   ("&& EmitterSize == CheckedEmitterSize", ""),

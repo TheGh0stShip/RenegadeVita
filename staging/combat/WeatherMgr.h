@@ -167,58 +167,25 @@ class WeatherSystemClass : public RenderObjClass
 				Vector3			 SurfaceNormal;		// Normal of surface ray intersects (if any).
 		};
 
-		struct ParticleStruct
+		struct ParticleStruct : public AutoPoolClass <ParticleStruct, GROWTH_STEP>
 		{
-			Vector3			 CurrentPosition;		// Current position of particle (in world space).
-			float				 CollisionTime;		// Time when particle hits something (in seconds).
-			float				 LifeTime;				// Lifetime of particle (in seconds).
-			float				 ElapsedTime;			// Time elapsed since birth of particle (in seconds).
-			Vector3			 Velocity;				// Velocity of particle (in metres per second).
-			Vector2			 UnitZVelocity;		// Velocity / Velocity.Z (precomputed for optimization purposes).
-			Vector3			 CollisionPosition;	// Position of collision.
-			Vector3			 SurfaceNormal;		// Normal of surface particle collides with (if any).
+			public:
 
-			unsigned char	 Page;					// Texture page for this particle.
-			unsigned char	 RenderMode;
-		};
+				// A rejected flake needs only this link and its position.
+				ParticleStruct *Next;					// Next particle in list.
+				Vector3			 CurrentPosition;		// Current position of particle (in world space).
+				float				 CollisionTime;		// Time when particle hits something (in seconds).
+				float				 LifeTime;				// Lifetime of particle (in seconds).
+				float				 ElapsedTime;			// Time elapsed since birth of particle (in seconds).
+				Vector3			 Velocity;				// Velocity of particle (in metres per second).
+				Vector2			 UnitZVelocity;		// Velocity / Velocity.Z (precomputed for optimization purposes).
+				Vector3			 CollisionPosition;	// Position of collision.
+				ParticleStruct *Prev;					// Previous particle in list.
+				Vector3			 SurfaceNormal;		// Normal of surface particle collides with (if any).
 
-		// Append in birth order. The draw loop reads backwards, preserving the
-		// original head insertion order even across vertex buffer boundaries.
-		class ParticlePages
-		{
-			enum { Limit = 0xffffU / (2 * VERTICES_PER_TRIANGLE) };
-			ParticleStruct *Pages[(Limit + GROWTH_STEP - 1) / GROWTH_STEP] = {};
-			unsigned Capacity = 0;
-		public:
-			ParticlePages() = default;
-			ParticlePages(const ParticlePages &) = delete;
-			ParticlePages &operator=(const ParticlePages &) = delete;
-			~ParticlePages() { Trim(0); }
-
-			ParticleStruct &operator[](unsigned index)
-			{
-				return Pages[index / GROWTH_STEP][index % GROWTH_STEP];
-			}
-
-			ParticleStruct *Append(unsigned count)
-			{
-				WWASSERT(count < Limit && count <= Capacity);
-				if (count == Capacity) {
-					Pages[count / GROWTH_STEP] = new ParticleStruct[GROWTH_STEP];
-					Capacity += GROWTH_STEP;
-				}
-				return &(*this)[count];
-			}
-
-			void Trim(unsigned count)
-			{
-				// Leave half a page of slack before freeing an empty tail page.
-				while (Capacity && (!count || count + GROWTH_STEP + GROWTH_STEP / 2 <= Capacity)) {
-					Capacity -= GROWTH_STEP;
-					delete [] Pages[Capacity / GROWTH_STEP];
-					Pages[Capacity / GROWTH_STEP] = NULL;
-				}
-			}
+				unsigned char	 Page;					// Texture page for this particle.
+				unsigned char	 RenderMode;
+				unsigned char	 Pad [2];				// Pad structure to 4-byte multiple.
 		};
 
 	protected:
@@ -227,6 +194,7 @@ class WeatherSystemClass : public RenderObjClass
 		bool	Can_Spawn (const RayStruct *rayptr) {return (rayptr->EndPosition.Z < EmitterPosition.Z);}
 
 		bool Spawn (RayStruct *suppliedrayptr = NULL);
+		void Kill (ParticleStruct *particleptr);
 
 		PhysicsSceneClass						*Scene;						// The scene that contains the weather system.
 		float										 Age;							// Age of this weather system (in seconds).
@@ -247,7 +215,7 @@ class WeatherSystemClass : public RenderObjClass
 		float										 SpawnCountFraction;		// Cumulative fractional spawn counts (for improved accuracy).
 		Vector3									 SceneMin, SceneMax;		// Bounding box around the scene that the particle system lives in.
 		Vector3									 ObjectMin, ObjectMax;	// Bounding box around this render object (for culling purposes).
-		ParticlePages							 Particles;
+		ParticleStruct							*ParticleHead;				// Head of list of particles in system.
 		unsigned									 ParticleCount;			// No. of particles in system.
 
 		#if WEATHER_PARTICLE_SORT

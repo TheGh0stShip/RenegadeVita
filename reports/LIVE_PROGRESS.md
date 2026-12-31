@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev535](DEV535_WEATHER_PARTICLES.md) · [████░░░░░░░░] 4/12 mission videos passed review. The M04 weather experiment remains out of the default engine. The dev534 M02 retake passed video and stereo checks. All 29 tracked files were restored. The default passed all 460 runnable host modules with 26 individual test skips.
+
 [Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) · [████░░░░░░░░] 4/12 mission videos passed review. The M04 retest finished with both secondary objectives. The slowest ten seconds of the completed take measured 19.9 FPS. The original executable and 29 tracked files were restored and verified.
 
 [Dev533](DEV533_ARCHIVE_AND_VALLEY.md) · [████░░░░░░░░] 4/12 mission videos passed review. The archive recovery test and all four M03 host runs passed. The ARM build passed identity checks and Vita3K installation. The revised valley and tunnel need a handheld run.

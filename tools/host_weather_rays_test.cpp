@@ -108,18 +108,17 @@ static void Check(Original &a, Candidate &b) {
 	}
 	WWASSERT(!r && !s);
 	auto *p = a.ParticleHead;
-	WWASSERT(a._GlobalParticleCount == b._GlobalParticleCount);
+	auto *q = b.ParticleHead;
 	for (unsigned i = 0; i < a.ParticleCount; ++i) {
-		auto *q = &b.Particles[b.ParticleCount - 1 - i];
-		WWASSERT(p && same(p->CurrentPosition, q->CurrentPosition) && same(p->Velocity, q->Velocity));
+		WWASSERT(p && q && same(p->CurrentPosition, q->CurrentPosition) && same(p->Velocity, q->Velocity));
 		WWASSERT(same(p->UnitZVelocity, q->UnitZVelocity) && same(p->CollisionPosition, q->CollisionPosition));
 		WWASSERT(same(p->LifeTime, q->LifeTime) && same(p->ElapsedTime, q->ElapsedTime));
 		WWASSERT(same(p->CollisionTime, q->CollisionTime) && p->RenderMode == q->RenderMode && p->Page == q->Page);
 		if (p->LifeTime > p->CollisionTime) WWASSERT(same(p->SurfaceNormal, q->SurfaceNormal));
 		++drops;
-		p = p->Next;
+		p = p->Next; q = q->Next;
 	}
-	WWASSERT(!p);
+	WWASSERT(!p && !q);
 }
 
 static void Compare(int mode) {

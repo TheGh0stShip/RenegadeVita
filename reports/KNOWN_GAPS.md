@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) still dropped below 20 FPS on the M04 upper deck. The ship attempts differed in route timing and combat. The improved lookup needs a fixed-view comparison and the M02 power plant needs a handheld retest. No compiled shader was missing in the observed runs.
+[Dev535](DEV535_WEATHER_PARTICLES.md) is held out of the default build. M04’s upper deck and M02’s power plant still fall below 20 FPS. Camera and combat varied between takes. A fixed-camera comparison and peak Vita memory measurements remain open.
+
+[Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) still dropped below 20 FPS on the M04 upper deck. The ship attempts differed in route timing and combat. The [M02 retest](DEV535_WEATHER_PARTICLES.md) confirmed a sustained dip at the plant. The improved lookup still needs a fixed-view comparison. No compiled shader was missing in the observed runs.
 
 [Dev533](DEV533_ARCHIVE_AND_VALLEY.md) needs handheld verification. The jump before the village still touched Tiberium in host tests. On dev532, M05 reached Hotwire, cleared the square and restarted on the western road. Four optional pickups delayed entry to the house by 28 seconds on that attempt.
 

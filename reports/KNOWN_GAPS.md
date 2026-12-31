@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev536](DEV536_USB_CAMPAIGN.md) still needs a full M05 win. M06 took longer to reach the lab at two of four host frame timings. Check M07 evacuation waypoint 124572 against the original objective 710 events. The first three host alternatives did not improve completion across frame timings.
+[Dev536](DEV536_USB_CAMPAIGN.md) still needs a complete M05 take. On M06 the handheld left the war room for optional pickups before using the computer. Recheck the key and escort once that detour is resolved. On M07 three new host routes failed to improve evacuation completion across frame timings.
 
 [Dev535](DEV535_WEATHER_PARTICLES.md) is held out of the default build. M04’s upper deck and M02’s power plant still fall below 20 FPS. Camera and combat varied between takes. A fixed-camera comparison and peak Vita memory measurements remain open.
 

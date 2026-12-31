@@ -26,6 +26,14 @@ The [offline reader](../tools/analyze_gameplay_fps.py) accepted 3,317 readings o
 
 The file contains 47,801 video frames at 59.939 frames per second with stereo sound. The last audio and video timestamps differ by 4 ms. Only the loading and score screens had five-second blocks below −65 dBFS on both channels. The capture rate measures the USB stream. A single rendered frame can appear in several video frames.
 
+### Handheld retest on dev536
+
+The revised player reached the war room on the first attempt. Between the château entrance and the library the route took 4.17 seconds, down from 93.25. From the library to the war room it took 18.09 seconds, down from 79.91. Both measurements use the simulation clock at the same original zones 101149, 101362 and 101373. These are two different runs, with different combat and inventory.
+
+**The retest did not finish M06.** After collecting the health and armor in the room, Havoc went back downstairs for more pickups. He spent over a minute returning to the lower stairwell instead of operating the computer. The operator stopped the take. The key check, the descent to the lab and the escort still need a handheld retest.
+
+A 42.54-second excerpt shows the approach. It contains 2,551 video frames with stereo audio. The last timestamps differ by 7.5 ms. The game counter was readable for all 213 samples, with a median of 51.0 FPS and a lowest ten-second median of 34.3. The excerpt ends before the detour and cannot establish a whole-mission improvement.
+
 ### Route comparison on the host
 
 Dev536 keeps Havoc in the library on the way to the stairs. It checks for the level 3 key after the war room conversation because receiving objective 603 alone did not guarantee pickup. It also guides him down to the lab floor before allowing supply detours and keeps him with Sydney through the first two side rooms.
@@ -40,6 +48,10 @@ The table gives the simulation clock in seconds on the first attempt. All runs s
 | Variable | 147.14 → 83.66 | 604.65 → 163.08 | Loss → win |
 
 The four revised runs had no goal timeouts. The lab was still slower twice, particularly at 16 ms. A fresh host executable from the canonical build repeated the variable run's war room, lab and victory times at 83.66, 163.08 and 379.19 seconds. Route time measures progress through a mission. It does not measure renderer speed.
+
+### Follow-up after the handheld detour
+
+Two more host trials kept Havoc on course through the computer and key pickup. One went directly to the console. The other visited the supplies by the stairs first. Both reached the computer in under 20 seconds from the war room in all four timing tests, but the direct route finished three out of four missions and the supply stop finished two. The packaged route finished four. Neither trial replaced it. Recheck the optional pickup behavior across floors before another recording.
 
 ## M05 · Hotwire's house
 
@@ -63,6 +75,6 @@ All 129 focused tests and 84 ASan/UBSan probes passed. The canonical build used 
 | SELF | `f34dac0de2cfed086f261de0ed64ad1997d721cf091e58934cabb2474f9489dd` |
 | Private VPK | `0f1dc65117211fb1f4ce923cfa36e0ebb0ef8ebf871ecc6523c2043b828bc4ab` |
 
-The private package and recordings stay local. The build retains the 84,344-byte shader pack with 1,386 programs. Its SHA-256 is `1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903`. The first 17 USB sessions matched that pack. Sixteen had complete startup evidence. The earliest menu session ended before unpacking finished. No session logged a fixed-function compile or disk first use. The idle-device check after USB17 found no additional compiled program to package. Runtime links still occur.
+The private package and recordings stay local. The build retains the 84,344-byte shader pack with 1,386 programs. Its SHA-256 is `1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903`. The first 18 USB sessions matched that pack. Seventeen had complete startup evidence. The earliest menu session ended before unpacking finished. No session logged a fixed-function compile or disk first use. The idle-device checks after USB17 and USB18 found no additional compiled program to package. Runtime links still occur.
 
-USB17 ended with a controlled title stop. The original executable and all 29 tracked files matched their preflight hashes. This does not verify a normal application exit or establish physical acceptance of dev536.
+USB17 and USB18 ended with controlled title stops. After each one, the original executable and all 29 tracked files matched their preflight hashes. The handheld was idle. This does not verify a normal application exit or establish physical acceptance of dev536.

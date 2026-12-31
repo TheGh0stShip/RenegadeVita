@@ -70,9 +70,31 @@
       "programs": 1386,
       "bytes": 84344,
       "sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
-      "sessions_checked": 17,
-      "complete_startups": 16,
+      "sessions_checked": 18,
+      "complete_startups": 17,
       "compile_or_disk_keys": 0
+    },
+    "retest_usb18": {
+      "build": "A3.5-dev536",
+      "mode": "unassisted easy",
+      "mission": "M06",
+      "mission_completed": false,
+      "stopped_at": "optional pickups at the lower stairs before using the war room computer",
+      "entrance_to_war_room_seconds": {
+        "dev534": 173.16,
+        "dev536": 22.26
+      },
+      "clean_exit": false,
+      "restored_files": 29,
+      "log_sha256": "c9837329b500e7ea3a688e5440ac5160dc4dc73774465fd7d8c22b17f07818b9",
+      "excerpt": {
+        "mp4_sha256": "0fd07b4f2f28d779b3a75d0b1696d3149dde642dd1d644ddc40690394cafbabf",
+        "decoded_frames": 2551,
+        "last_pts_delta_ms": -7.5,
+        "readable_samples": 213,
+        "median_fps": 51,
+        "low_10s_fps": 34.3
+      }
     }
   },
   "dev535_weather_performance_20261231": {

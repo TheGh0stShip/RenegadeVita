@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev538](DEV538_MENU_AND_CLIFF.md) needs a timed physical test of early EVA exit, reload, deferred death-menu Quit and an immediate restart. The M08 handheld and 16 ms host runs both ended on the approach to 109583 after the great lift. Neither completed M08. Keep the first-lift shortcut experimental until it preserves the rest of the route.
+
 [Dev536](DEV536_USB_CAMPAIGN.md) still needs a complete M05 take. On M06 the handheld left the war room for optional pickups before using the computer. Recheck the key and escort once that detour is resolved. On M07 three new host routes failed to improve evacuation completion across frame timings.
 
 [Dev535](DEV535_WEATHER_PARTICLES.md) is held out of the default build. M04’s upper deck and M02’s power plant still fall below 20 FPS. Camera and combat varied between takes. A fixed-camera comparison and peak Vita memory measurements remain open.

@@ -9152,6 +9152,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						: 0U;
 					++result.world_generations_started;
 					if (campaign_restart) {
+						// This restart replaced a bound world. Keep any unpresented
+						// predecessor separate from actual successful renders.
+						if (!result.first_frame_completed || world_first_render_pending) {
+							++result.campaign_restarts_before_render;
+						}
 						++result.world_generations_bound;
 					}
 					{
@@ -9266,6 +9271,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						if (!Run_Original_Gameplay_Pause_Menu(frontend_menu_mode, audio,
 							result.pause_observed, result.resume_observed)) {
 							const A4FrontendTrace request = A4_Frontend_Get_Trace();
+							result.campaign_menu_exit = IS_MISSION && (request.exit_requested || request.reload_requested);
 							if (request.reload_requested) {
 								memcpy(result.reload_source, request.tutorial_map, sizeof(result.reload_source));
 								result.reload_is_replay = request.replay_requested;
@@ -9581,11 +9587,14 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 						(result.mission_completion_observed && !result.mission_succeeded)) &&
 						DialogMgrClass::Get_Dialog_Count() > 0) {
 						DialogBaseClass *popup = DialogMgrClass::Get_Active_Dialog();
+						// The terminal dialog supersedes a pause raised by this update.
+						g_gameplay_pause_requested = false;
 						A30_Vita_Log("A4 death: original popup active dialogs=%d id=%d; entering WWUI pump\n",
 							DialogMgrClass::Get_Dialog_Count(), popup ? popup->Get_Dlg_ID() : -1);
 						if (!Run_Original_Gameplay_Pause_Menu(frontend_menu_mode, audio,
 							result.pause_observed, result.resume_observed, true)) {
 							const A4FrontendTrace request = A4_Frontend_Get_Trace();
+							result.campaign_menu_exit = IS_MISSION && (request.exit_requested || request.reload_requested);
 							if (request.reload_requested) {
 								memcpy(result.reload_source, request.tutorial_map, sizeof(result.reload_source));
 								result.reload_is_replay = request.replay_requested;
@@ -9608,6 +9617,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 							// A closed death dialog must not continue a dead world.
 							GameInitMgrClass::Set_Needs_Game_Exit(true);
 						}
+						// Quit and closing the terminal load dialog can request a
+						// deferred GameInitMgr exit without setting the EVA exit flag.
+						result.campaign_menu_exit = IS_MISSION &&
+							GameInitMgrClass::Has_Pending_Game_Exit() && !cGod::Has_Pending_Restart();
 						A30_Vita_Log("A4 death: deferred original exit/restart pending; callback evidence retained until consumption\n");
 						continue;
 					}

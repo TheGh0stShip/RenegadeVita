@@ -10,11 +10,11 @@ goto 100349 direct # leave the yard while the conversation runs
 until-objective-pending 802 limit=60 direct
 until-objective-done 801 limit=60 direct
 goto 109604 direct
-goto 109610
-goto 100361
-goto 109613
-goto 109616
-goto 100008 limit=300 # research facility
+goto 109610 direct
+goto 100361 direct
+goto 109613 direct
+goto 109616 direct
+goto 100008 limit=300 direct # research facility
 until-objective 803 limit=60
 goto 100018 # by the first lift down
 at 39.9 514.7 -22.6 value=0.8 limit=60 direct # west entrance to the great lift

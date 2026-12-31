@@ -274,6 +274,10 @@ int main()
 	A30_Vita_Log("A4 world generations: started/bound/rendered=%u/%u/%u\n",
 		interactive.world_generations_started, interactive.world_generations_bound,
 		interactive.world_generations_rendered);
+	if (interactive.campaign_restarts_before_render != 0U) {
+		A30_Vita_Log("A4 campaign restarts before first render=%u\n",
+			interactive.campaign_restarts_before_render);
+	}
 	A30_Vita_Log("A3.5 original Combat pause: suspend/resume=%d/%d paused_input_frames=%u\n",
 		interactive.pause_observed ? 1 : 0,
 		interactive.resume_observed ? 1 : 0,
@@ -283,18 +287,32 @@ int main()
 			interactive.campaign_handoff_failure,
 			interactive.return_to_menu_requested ? 1 : 0);
 	}
-	const bool gameplay_ok = interactive.attempted && interactive.initialized &&
+	const bool bound_session_released = interactive.initialized &&
 		interactive.transport_established && interactive.level_loaded &&
 		interactive.player_created && interactive.player_registered &&
-		interactive.commando_created && interactive.first_frame_completed &&
-		interactive.first_frame_geometry && interactive.clean_exit_requested &&
-		interactive.world_generations_started != 0U &&
+		interactive.commando_created && interactive.clean_exit_requested &&
+		interactive.campaign_restarts_before_render < interactive.world_generations_started &&
 		interactive.world_generations_started == interactive.world_generations_bound &&
-		interactive.world_generations_started == interactive.world_generations_rendered &&
 		!interactive.render_error && interactive.level_load_failure == 0U &&
 		interactive.campaign_handoff_failure == A31_CAMPAIGN_HANDOFF_NO_FAILURE &&
-		interactive.teardown_completed &&
-		audio_teardown_completed;
+		interactive.teardown_completed && audio_teardown_completed;
+	const bool gameplay_ok = interactive.attempted && bound_session_released &&
+		interactive.first_frame_completed && interactive.first_frame_geometry &&
+		interactive.world_generations_rendered ==
+			interactive.world_generations_started - interactive.campaign_restarts_before_render;
+	// EVA can open under the loading picture, including after a power resume.
+	// Honor its explicit destination without crediting an unpresented world.
+	const bool pause_handoff = interactive.attempted && bound_session_released &&
+		interactive.campaign_menu_exit && interactive.pause_observed &&
+		interactive.start_exit_requested && !interactive.return_to_lan_menu_requested &&
+		!interactive.frontend_exit_requested && !interactive.frontend_selection_deferred &&
+		!interactive.campaign_handoff_completed &&
+		(interactive.return_to_menu_requested != (interactive.reload_source[0] != '\0')) &&
+		interactive.world_generations_rendered ==
+			interactive.world_generations_bound - interactive.campaign_restarts_before_render - 1U &&
+		(interactive.frames != 0U) == (interactive.world_generations_rendered != 0U) &&
+		interactive.first_frame_completed == (interactive.frames != 0U) &&
+		interactive.first_frame_geometry == interactive.first_frame_completed;
 	runtime_ok = gameplay_ok || (interactive.frontend_exit_requested &&
 		interactive.clean_exit_requested && !interactive.render_error &&
 		interactive.level_load_failure == 0U &&
@@ -311,6 +329,7 @@ int main()
 		interactive.return_to_menu_requested && !interactive.frontend_exit_requested &&
 		!interactive.render_error && interactive.teardown_completed && audio_teardown_completed;
 	A30_Vita_Log("A3.1 breadcrumb: runtime teardown complete result=%s\n",
+		pause_handoff ? "PAUSE_BEFORE_RENDER" :
 		runtime_ok ? "PASS" : (load_recovery_ready ? "LOAD_FAILURE_RECOVERY" :
 			(campaign_recovery_ready ? "CAMPAIGN_HANDOFF_RECOVERY" : "FAIL")));
 	if (load_recovery_ready) {
@@ -329,7 +348,7 @@ int main()
 			interactive.campaign_handoff_failure, static_cast<unsigned>(interactive.world_generations_started));
 		continue;
 	}
-	if (runtime_ok && interactive.reload_source[0] != '\0') {
+	if ((runtime_ok || pause_handoff) && interactive.reload_source[0] != '\0') {
 		memcpy(pending_reload, interactive.reload_source, sizeof(pending_reload));
 		pending_replay_difficulty = interactive.reload_is_replay
 			? interactive.reload_replay_difficulty : -1;
@@ -367,7 +386,7 @@ int main()
 		continue;
 	}
 #endif
-	if (runtime_ok && interactive.return_to_menu_requested) {
+	if ((runtime_ok || pause_handoff) && interactive.return_to_menu_requested) {
 		start_at_lan_menu = interactive.return_to_lan_menu_requested;
 		start_at_main_menu = !start_at_lan_menu;
 		A30_Vita_Log("A4 frontend: clean session released; reopening original %s menu\n",

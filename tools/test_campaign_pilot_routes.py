@@ -257,6 +257,16 @@ class RouteTests(unittest.TestCase):
         at = route.index(("until-objective-done", "702"))
         self.assertEqual(route[at + 1:at + 3], [("goto", "100910"), ("until-objective", "703")])
 
+    def test_m08_follows_the_cliff_road_until_the_research_gate(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M08.route")]
+        start = steps.index(["goto", "109604", "direct"])
+        road = steps[start:start + 6]
+        self.assertEqual([row[:2] for row in road], [["goto", zone] for zone in
+                         ("109604", "109610", "100361", "109613", "109616", "100008")])
+        self.assertTrue(all("direct" in row for row in road))
+        self.assertIn("limit=300", road[-1])
+        self.assertEqual(steps[start + 6], ["until-objective", "803", "limit=60"])
+
     def test_m03_and_m04_require_a_granted_key_even_after_the_pickup_disappears(self):
         for mission, cards in (("M03", ["Level_01_Keycard"]),
                                ("M04", [f"M04_L0{i}_Keycard" for i in (1, 2, 3)])):

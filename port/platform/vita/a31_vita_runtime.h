@@ -62,6 +62,8 @@ struct A31VitaInteractiveResult
 	bool teardown_completed;
 	bool pause_observed;
 	bool resume_observed;
+	// The mission pause or death dialog explicitly chose Exit or Load.
+	bool campaign_menu_exit;
 	bool return_to_menu_requested;
 	bool return_to_lan_menu_requested;
 	bool frontend_exit_requested;
@@ -80,6 +82,8 @@ struct A31VitaInteractiveResult
 	uint32_t world_generations_started;
 	uint32_t world_generations_bound;
 	uint32_t world_generations_rendered;
+	// Successfully restarted campaign worlds that never presented a frame.
+	uint32_t campaign_restarts_before_render;
 	uint32_t frames;
 	uint32_t paused_input_frames;
 	uint32_t mesh_submissions;

@@ -1,4 +1,78 @@
 {
+  "dev538_menu_and_cliff_20261231": {
+    "build": "A3.5-dev538",
+    "report": "reports/DEV538_MENU_AND_CLIFF.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "host": {
+      "focused": 156,
+      "sanitizer_probes": 84,
+      "canonical_suite": 609,
+      "skips": 1,
+      "simulated_session_cases": 92,
+      "vita3k_installed_files": 9,
+      "identity_checks": 20,
+      "early_menu_on_device": "unverified"
+    },
+    "m08": {
+      "route": "tools/campaign_pilot/M08.route",
+      "host_pairs": 12,
+      "at_cliff": 5,
+      "past_cliff": [
+        1,
+        4
+      ],
+      "at_facility": [
+        0,
+        3
+      ],
+      "host_victories": 0,
+      "handheld_retest": "usb20",
+      "handheld_attempts": 3,
+      "handheld_attempt_past_cliff": 3,
+      "bend_seconds": 7.5,
+      "facility_zone": 100008,
+      "objective_803": "pending",
+      "last_zone": 109592,
+      "died_approaching": 109583,
+      "stopped_after_third_death": true,
+      "normal_app_exit_verified": false,
+      "original_executable_restored": true,
+      "tracked_files_restored": 29,
+      "verified_log_sha256": "206322f46f89cd4f182492662fbd197cc17c664430d2ba087c174250c8396051",
+      "review_excerpt": {
+        "source_seconds": [389, 479],
+        "counter_samples": 450,
+        "median_game_fps": 41.0,
+        "low_10s_median_game_fps": 24.3,
+        "seconds_below_20": 3.0,
+        "video_rate": 59.94,
+        "audio_channels": 2,
+        "last_pts_difference_ms": 5.5,
+        "sha256": "9225e7529d999789c8648bc5513858cb0399c47c80b9c562f326710dee5a4c61"
+      },
+      "victory_verified": false
+    },
+    "usb_shader_audit": {
+      "runs": 20,
+      "builds": 14,
+      "complete_startups": 19,
+      "new_ffp_compiler_or_disk_keys": 0
+    },
+    "claude_inventory": {
+      "cutoff": "2026-12-31T17:10:37-06:00",
+      "assignment_rows": 666,
+      "individual_reports": 662,
+      "assignments_with_change_files": 409,
+      "distinct_top_level_changes": 457,
+      "archived_submission_groups": 213
+    },
+    "elf_sha256": "f6b99adc33db91f03ff826f1cbc7f2e5f8f8c74cb3d0fd781f1536c49e81f694",
+    "vpk_sha256": "39084741229d95f64b8c6ef1c45c22a78569f3db43de5cfc5a681421d6da3fdb",
+    "self_sha256": "13ba1bff7a47dcf3209d134347f2f137de6d5b8ef255f8147cce6854872d650c",
+    "pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+  },
   "dev536_usb_campaign_20261231": {
     "build": "A3.5-dev536",
     "report": "reports/DEV536_USB_CAMPAIGN.md",

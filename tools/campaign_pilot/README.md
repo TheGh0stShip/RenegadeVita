@@ -167,6 +167,18 @@ Descend to the lab floor before looking for supplies again. Once Sydney
 joins Havoc, pass through zones 101572 and 101574 without detours into
 the nearby rooms. The original script still controls her movement.
 
+## M08 cliff and research gate
+
+After 109604 the pilot used to turn back for three successive optional
+health pickups. Short movements kept its standing-still timer from expiring.
+Follow 109610, 100361, 109613, 109616 and 100008 with `direct` to stay
+on the road. Resume normal pickup decisions at the wait for objective 803.
+That wait checks the appearance of the objective, not its completion.
+
+Compare attempts by zone entry. Count the attempts that reach 109604
+separately from deaths in the cell block and yard. A successful bend
+crossing alone does not show facility entry or a completed mission.
+
 ## Using the original difficulty menu settings
 
 For the game's easy setting add `--easy` to a fresh host campaign run.

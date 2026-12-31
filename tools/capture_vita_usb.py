@@ -92,10 +92,39 @@ def frames(text):
     return points, pictures
 
 
+def stereo_levels(log):
+    """Read each channel independently. Digital silence has no finite dB value."""
+    channels = {}
+    current = None
+    for line in log.splitlines():
+        match = re.search(r"\[Parsed_astats_\d+ @ [^]]+\]\s+(.*)", line)
+        if not match:
+            continue
+        item = match[1].strip()
+        if item.startswith("Channel: "):
+            channel = item.split()[-1]
+            if channel not in ("1", "2") or channel in channels:
+                raise ValueError("Unexpected or repeated audio channel")
+            current = channels[channel] = {}
+        elif item == "Overall":
+            current = None
+        elif current is not None:
+            level = re.fullmatch(r"(Peak|RMS) level dB: (-?[\d.]+|-inf)", item)
+            if level:
+                key = level[1].lower() + "_dbfs"
+                if key in current:
+                    raise ValueError("Repeated audio level")
+                current[key] = None if level[2] == "-inf" else float(level[2])
+    if len(channels) != 2 or any(len(levels) != 2 for levels in channels.values()):
+        raise ValueError("Expected peak and RMS levels for both audio channels")
+    return {"left": channels["1"], "right": channels["2"]}
+
+
 def measure(command, timeout, *, recorded=False):
     command = command + [
                "-fps_mode:v", "passthrough", "-enc_time_base:v", "1:90000",
-               "-c:v", "rawvideo", "-c:a", "pcm_s16le", "-af", "volumedetect",
+               "-c:v", "rawvideo", "-c:a", "pcm_s16le", "-af",
+               "aformat=sample_fmts=s16,astats=measure_perchannel=Peak_level+RMS_level:measure_overall=none",
                "-f", "framehash", "-hash", "adler32", "-"]
     if recorded:
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -109,15 +138,15 @@ def measure(command, timeout, *, recorded=False):
     if not re.search(rf"Video: {video}\b", log) or not re.search(rf"Audio: {audio}\b.*48000 Hz, stereo", log):
         raise ValueError(f"Expected {video} with 48 kHz stereo {audio}")
     points, pictures = frames(data)
-    peaks = re.findall(r"max_volume:\s*(-?[\d.]+) dB", log)
-    if not peaks:
-        raise ValueError("Missing decoded audio level")
+    channels = stereo_levels(log)
+    peaks = [side["peak_dbfs"] for side in channels.values()]
     v = timings(points["video"])
     a = timings(points["audio"])
     return {"video": v, "audio_blocks": a, "different_decoded_frames": len(pictures),
-            "audio_above_noise_floor": float(peaks[-1]) > -65,
+            "audio_channels": channels,
+            "audio_above_noise_floor": all(peak is not None and peak > -65 for peak in peaks),
             "capture_warnings": warnings(log),
-            "audio_peak_db": float(peaks[-1]),
+            "audio_peak_db": max((peak for peak in peaks if peak is not None), default=None),
             "start_delta_ms": round((v["first_s"] - a["first_s"]) * 1000, 3),
             "last_pts_delta_ms": round((v["last_s"] - a["last_s"]) * 1000, 3)}
 
@@ -130,7 +159,7 @@ def warnings(log):
 def decode(path, ffmpeg):
     command = [ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-xerror",
                "-i", directory_name(path, ffmpeg), "-map", "0:v:0", "-map", "0:a:0"]
-    return measure(command, 180, recorded=True)
+    return measure(command, 900, recorded=True)
 
 
 def player_args(vlc):
@@ -273,7 +302,8 @@ def main(argv=None):
     parser.add_argument("--vlc", default=r"C:\Program Files\VideoLAN\VLC\vlc.exe" if os.name == "nt" else "vlc")
     parser.add_argument("--size", choices=["896x504", "960x544", "864x488", "480x272"], default="864x488")
     parser.add_argument("--rate", type=int, choices=(30, 60), default=60)
-    parser.add_argument("--seconds", type=int, default=20)
+    parser.add_argument("--seconds", type=int, default=20,
+                        help="2–3600 for live playback or recording, 2–300 for measurement")
     parser.add_argument("--preview", action="store_true",
                         help="Also play live video and audio in VLC while recording")
     group = parser.add_mutually_exclusive_group(required=True)
@@ -287,10 +317,15 @@ def main(argv=None):
     if args.preview and not args.record:
         parser.error("--preview requires --record")
     if args.check:
-        print(json.dumps(decode(args.check, args.ffmpeg), indent=2))
+        report = decode(args.check, args.ffmpeg)
+        print(json.dumps(report, indent=2))
+        if report["capture_warnings"] or not report["audio_above_noise_floor"]:
+            raise ValueError("Check the reported input errors or near-silent audio channels")
         return
-    if not 2 <= args.seconds <= 300:
-        parser.error("Choose 2 to 300 seconds")
+    # Long captures stay on the PC. Bound the size of the two checksum logs.
+    maximum = 3600 if args.record or args.live else 300
+    if not 2 <= args.seconds <= maximum:
+        parser.error(f"Choose 2 to {maximum} seconds")
     listing = subprocess.run([args.ffmpeg, "-hide_banner", "-list_devices", "true", "-f",
                               "dshow", "-i", "dummy"], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                              encoding="utf-8", errors="replace", timeout=12, check=False)

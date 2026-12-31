@@ -4,16 +4,16 @@ at -496.5 -65.5 14.4 value=0.8 # supplies
 goto 100656 limit=240
 goto 100633 limit=300 # triangle
 kill 100608 limit=180 # APC on the road, its script fires up to 250 m, also into the house
-at -548.0 -88.5 14.3 value=1 # the way into Hotwire's house
-at -553.0 -88.2 14.6 value=0.8
+at -548.0 -88.5 14.3 value=1 direct # the way into Hotwire's house
+at -553.0 -88.2 14.6 value=0.8 direct
 kill M05_X5A_AG_DLoiter limit=60 # rubble from the collapse, it has to be shot
 at -553.1 -86.52 14.6 value=0.38 limit=15 direct
 at -555.1 -86.52 14.6 value=0.37 limit=18 direct
 goto 107478 limit=40 direct # inside, she speaks in a scene
-until-objective-done 503 limit=120
-goto 107478 limit=60 # and out again
-at -553.0 -88.2 14.6 value=0.8
-at -548.0 -88.5 14.3 value=1
+until-objective-done 503 limit=120 direct
+goto 107478 limit=60 direct # and out again
+at -553.0 -88.2 14.6 value=0.8 direct
+at -548.0 -88.5 14.3 value=1 direct
 goto 100007 limit=300
 goto 100623 limit=300 # roadblock
 goto 100009 limit=300

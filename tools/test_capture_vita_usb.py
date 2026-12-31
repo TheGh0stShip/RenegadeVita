@@ -19,6 +19,14 @@ LIST = '''
 [dshow @ d] "Line (vitastream)" (audio)
 '''
 
+LEVELS = """[Parsed_astats_1 @ a] Channel: 1
+[Parsed_astats_1 @ a] Peak level dB: -0.1
+[Parsed_astats_1 @ a] RMS level dB: -14.0
+[Parsed_astats_1 @ a] Channel: 2
+[Parsed_astats_1 @ a] Peak level dB: -1.2
+[Parsed_astats_1 @ a] RMS level dB: -15.0
+"""
+
 
 class VitaUsbTest(unittest.TestCase):
     def test_pick_pair(self):
@@ -47,6 +55,26 @@ class VitaUsbTest(unittest.TestCase):
                     "#tb 0: 1/90000\n0, 2, broken"):
             with self.assertRaises(ValueError):
                 usb.frames(raw)
+
+    def test_full_mission_goes_to_pc_without_a_player(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "mission.mp4"
+            listing = subprocess.CompletedProcess([], 1, stderr=LIST)
+            with patch.object(usb.subprocess, "run", return_value=listing), \
+                    patch.object(usb, "record", side_effect=OSError("test stop")) as record, \
+                    patch.object(usb, "play") as player, redirect_stderr(io.StringIO()):
+                for seconds in (301, 1800, 3600):
+                    with self.assertRaisesRegex(OSError, "test stop"):
+                        usb.main(["--record", str(path), "--seconds", str(seconds)])
+                    cmd, target, args = record.call_args.args
+                    self.assertEqual((target, args.preview), (path, False))
+                    self.assertEqual(cmd[cmd.index("-t") + 1], str(seconds))
+                for mode in (["--record", str(path), "--seconds", "3601"],
+                             ["--live", "--seconds", "3601"], ["--measure", "--seconds", "301"]):
+                    with self.assertRaises(SystemExit):
+                        usb.main(mode)
+                player.assert_not_called()
+                self.assertEqual(record.call_count, 3)
 
     def test_measured_raw_video_is_independent_of_compression(self):
         listing = subprocess.CompletedProcess([], 1, stderr=LIST)
@@ -139,8 +167,7 @@ class VitaUsbTest(unittest.TestCase):
     def test_check_separates_frame_and_audio_clocks(self):
         data = """Video: h264 (High)
 Audio: aac (LC), 48000 Hz, stereo
-[Parsed_volumedetect_1 @ a] max_volume: -0.1 dB
-"""
+""" + LEVELS
         records = """#tb 0: 1/90000
 #tb 1: 1/48000
 0, 3600, 3600, 1800, 100, ab123456
@@ -154,8 +181,28 @@ Audio: aac (LC), 48000 Hz, stereo
         self.assertEqual(report["video"]["count"], 2)
         self.assertEqual(report["different_decoded_frames"], 1)
         self.assertEqual(report["audio_peak_db"], -0.1)
+        self.assertEqual(report["audio_channels"]["right"], {"peak_dbfs": -1.2, "rms_dbfs": -15.0})
+        self.assertTrue(report["audio_above_noise_floor"])
         self.assertEqual(report["start_delta_ms"], 20)
         self.assertEqual(report["last_pts_delta_ms"], 18.667)
         with patch.object(usb.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stderr=data)):
             with self.assertRaises(ValueError):
                 usb.decode(Path("fixture.mp4"), "ffmpeg")
+
+        for channel, peak, rms in (("right", "-1.2", "-15.0"), ("left", "-0.1", "-14.0")):
+            muted = data.replace(peak, "-inf").replace(rms, "-inf")
+            done = subprocess.CompletedProcess([], 0, stdout=records, stderr=muted)
+            output = io.StringIO()
+            with patch.object(usb.subprocess, "run", return_value=done), redirect_stdout(output):
+                with self.assertRaisesRegex(ValueError, "near-silent"):
+                    usb.main(["--check", "fixture.mp4"])
+            result = json.loads(output.getvalue())
+            self.assertIsNone(result["audio_channels"][channel]["peak_dbfs"])
+            self.assertFalse(result["audio_above_noise_floor"])
+            self.assertGreater(result["audio_peak_db"], -65)
+
+    def test_incomplete_or_mixed_stereo_reports_are_rejected(self):
+        for data in ("", LEVELS.split("Channel: 2")[0], LEVELS.replace("Channel: 2", "Channel: 1"),
+                     LEVELS.replace("RMS level dB: -15.0", "Overall"), LEVELS + LEVELS):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                usb.stereo_levels(data)

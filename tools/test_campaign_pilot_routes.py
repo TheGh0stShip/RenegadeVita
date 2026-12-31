@@ -221,6 +221,36 @@ class RouteTests(unittest.TestCase):
         self.assertFalse(any(step[0] == "goto" and step[1] in ("1144625", "1100014")
                              for step in steps))
 
+    def test_m06_confirms_the_war_room_card_before_pathfinding_to_the_lab(self):
+        script = (ROOT / "staging/scripts/Mission06.cpp").read_text(encoding="latin1")
+        computer = script.split("DECLARE_SCRIPT(M06_WarRoom_Computer,", 1)[1].split("DECLARE_SCRIPT(", 1)[0]
+        self.assertIn('Create_Object ("Level_03_Keycard"', computer)
+        steps = [words for _, words in route_steps(ROOT / "tools/campaign_pilot/M06.route")]
+        computer_index = next(i for i, row in enumerate(steps) if row[:2] == ["use", "101546"])
+        # While the dialogue plays the original pickup often succeeds on its own.
+        # The objective alone does not mean the player can open the lower door.
+        after = steps[computer_index + 1:]
+        self.assertEqual(after[0][:4], ["at", "35.3", "16.4", "13.4"])
+        self.assertEqual(after[1][:2], ["until-objective", "603"])
+        self.assertEqual(after[2], ["take-key", "Level_03_Keycard", "value=3", "limit=60", "direct"])
+        self.assertEqual(after[3][:4], ["at", "43.8", "31.8", "-9.0"])
+        self.assertIn("direct", after[3])
+        self.assertEqual(after[4][:2], ["goto", "101011"])
+        self.assertNotIn("direct", after[4])
+
+    def test_m06_stays_on_the_stairs_and_visits_every_escort_zone_in_order(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M06.route")]
+        library = next(i for i, row in enumerate(steps) if row[:2] == ["goto", "101362"])
+        self.assertEqual(steps[library + 1][:4], ["at", "13.6", "-20.9", "0.0"])
+        self.assertEqual(steps[library + 2][:2], ["goto", "101373"])
+        self.assertTrue(all("direct" in row for row in steps[library:library + 3]))
+        start = next(i for i, row in enumerate(steps) if row[:2] == ["until-objective", "611"])
+        escort = [row for row in steps[start + 1:] if row[0] == "goto"]
+        self.assertEqual([row[1] for row in escort],
+                         "101568 101570 101572 101574 101576 101578 101580 101324 101583 "
+                         "101585 101390 101389 108285".split())
+        self.assertEqual([row[1] for row in escort if "direct" in row], ["101572", "101574"])
+
     def test_m07_covers_the_evacuation_site_before_waiting_for_703(self):
         route = [(verb, target[0] if target else "") for _, verb, target in
                  goals(ROOT / "tools/campaign_pilot/M07.route")]
@@ -265,6 +295,14 @@ class RouteTests(unittest.TestCase):
             ["-553.1", "-86.52", "14.6"], ["-555.1", "-86.52", "14.6"]])
         self.assertEqual(steps[door][-1], "direct")
         self.assertEqual(steps[door + 1][:2], ["until-objective-done", "503"])
+        # Ignore optional detours at both sides of the doorway, including
+        # the wait for Hotwire, then resume normal collection on the road.
+        self.assertTrue(all(row[-1] == "direct" for row in steps[door - 5:door - 3]))
+        self.assertEqual([row[:2] for row in steps[door + 2:door + 5]],
+                         [["goto", "107478"], ["at", "-553.0"], ["at", "-548.0"]])
+        self.assertTrue(all(row[-1] == "direct" for row in steps[door + 1:door + 5]))
+        self.assertEqual(steps[door + 5][:2], ["goto", "100007"])
+        self.assertNotIn("direct", steps[door + 5])
 
     def test_only_optional_m03_waits_accept_a_terminal_failure(self):
         waits = {int(args[0]): verb for _, verb, args in

@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev536](DEV536_USB_CAMPAIGN.md) · [████░░░░░░░░] 4/12 mission videos passed review. The dev534 M06 take shows three stars and stays in review because of repeated detours. All 84 host sanitizer probes and 20 package checks passed for dev536. The private Vita3K install matched all nine files.
+
 [Dev535](DEV535_WEATHER_PARTICLES.md) · [████░░░░░░░░] 4/12 mission videos passed review. The M04 weather experiment remains out of the default engine. The dev534 M02 retake passed video and stereo checks. All 29 tracked files were restored. The default passed all 460 runnable host modules with 26 individual test skips.
 
 [Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) · [████░░░░░░░░] 4/12 mission videos passed review. The M04 retest finished with both secondary objectives. The slowest ten seconds of the completed take measured 19.9 FPS. The original executable and 29 tracked files were restored and verified.

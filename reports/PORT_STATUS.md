@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev536](DEV536_USB_CAMPAIGN.md) updates the PC recorder and the routes through Hotwire's house and the château. The dev534 handheld recording reaches the M06 score and M07 briefing. M07 failed at the same early waypoint three times.
+
 [Dev535](DEV535_WEATHER_PARTICLES.md) finished M04 with four stars, but the handheld spent 82.2 seconds below 20 FPS versus 17.0 on dev534. The default engine stays on dev534. Its M02 retake finished with three stars and no reloads. The shader audit found no new keys in 16 logs from 12 builds.
 
 [Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) found the lowest sustained FPS on M04’s upper deck and at the M02 power plant. The handheld finished M04 on its second attempt with four stars. Thirteen verified logs showed no shader compiles. One early menu log lacked the final unpack.

@@ -140,13 +140,32 @@ the stairs and cross on the landing at 6.0.
 
 After clearing the debris by Hotwire’s house, walk along the open
 side of the doorway before turning into zone 107478. Wait for the
-game to complete objective 503 before leaving.
+game to complete objective 503 before leaving. Ignore optional pickups
+on the approach and during the conversation and return trip through the
+door. Resume normal collection on the road to zone 100007.
 
 The bridge has a collision barrier. Visit the overlook and bridge, then
 go back through the western road and the park. The route visits the
 captive zones, follows the alley to the inn and goes upstairs for
 supplies before talking to Deadeye. Both the bridge barrier and the
 game’s own objective checks stay in place.
+
+## M06 war room and laboratory
+
+After the courtyard, follow the library and stairs to the war room.
+Collect supplies along that line. Detours through the entrance door and
+down the basement stairs can lead back to the same wall.
+
+The war room computer drops a level 3 card. The end of its conversation
+adds objective 603 even if Havoc walked away from the card. Keep the
+normal approach and let the conversation finish. Before heading for the
+lab, check the player's key ring with `take-key`. If the key is missing,
+walk back to the card. If the card is gone and the key is missing, the
+route cannot advance.
+
+Descend to the lab floor before looking for supplies again. Once Sydney
+joins Havoc, pass through zones 101572 and 101574 without detours into
+the nearby rooms. The original script still controls her movement.
 
 ## Using the original difficulty menu settings
 

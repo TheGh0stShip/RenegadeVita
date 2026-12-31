@@ -2,18 +2,21 @@
 until-objective 601 limit=60
 goto 101055 # gate: exterior courtyard and alarm
 goto 101149 # hedge maze to chateau door
-goto 101362 # ground floor library
-goto 101373 limit=300 # war room
+goto 101362 direct # stay inside the chateau through the library
+at 13.6 -20.9 0.0 value=1.5 limit=30 direct # cross the library where supplies are in reach
+goto 101373 limit=300 direct # skip the basement detour on the way upstairs
 use 101546 limit=120 # war room computer
 at 35.3 16.4 13.4 # keycard dropped by the computer
 until-objective 603 limit=60
+take-key Level_03_Keycard value=3 limit=60 direct # confirm the card before leaving for the lab
+at 43.8 31.8 -9.0 value=2 limit=100 direct # descend to the laboratory floor
 goto 101011 limit=300 # laboratory; starts the first movie
 until-objective 611 limit=300
 # Havoc's own way out. Every zone orders Sydney to her next stop.
 goto 101568
 goto 101570
-goto 101572
-goto 101574
+goto 101572 direct # stay with Sydney past the side rooms
+goto 101574 direct
 goto 101576
 goto 101578
 goto 101580

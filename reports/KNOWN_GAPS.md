@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev536](DEV536_USB_CAMPAIGN.md) still needs a full M05 win. M06 took longer to reach the lab at two of four host frame timings. Check M07 evacuation waypoint 124572 against the original objective 710 events. The first three host alternatives did not improve completion across frame timings.
+
 [Dev535](DEV535_WEATHER_PARTICLES.md) is held out of the default build. M04’s upper deck and M02’s power plant still fall below 20 FPS. Camera and combat varied between takes. A fixed-camera comparison and peak Vita memory measurements remain open.
 
 [Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) still dropped below 20 FPS on the M04 upper deck. The ship attempts differed in route timing and combat. The [M02 retest](DEV535_WEATHER_PARTICLES.md) confirmed a sustained dip at the plant. The improved lookup still needs a fixed-view comparison. No compiled shader was missing in the observed runs.

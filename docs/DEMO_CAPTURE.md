@@ -54,7 +54,7 @@ these commands. Use a new file name for each recording.
 python tools/capture_vita_usb.py --probe
 python tools/capture_vita_usb.py --measure --seconds 8
 python tools/capture_vita_usb.py --live --seconds 60
-python tools/capture_vita_usb.py --record C:\temp\M05.mp4 --seconds 90
+python tools/capture_vita_usb.py --record C:\temp\M05.mp4 --seconds 1800
 python tools/capture_vita_usb.py --check C:\temp\M05.mp4
 ```
 
@@ -70,12 +70,20 @@ python tools/capture_vita_usb.py --check C:\temp\M05.mp4
   It does not open a player, record the desktop or need keyboard focus.
   Check clips before sharing. The plugin sees the Vita display and mix
   even when you leave Renegade.
-- `--measure` reports incoming timing and peak audio level without saving
-  media. `--record` compares incoming and decoded frame counts, flags
-  near-silence and checks for changes before compression. One still USB
+- `--record` and `--live` accept 2 to 3,600 seconds. Leave space on the
+  PC for the recording and let FFmpeg finish before disconnecting USB.
+  Recording ends at the chosen duration even if you leave the game.
+- `--measure` samples the incoming picture and audio for 2 to 300 seconds
+  without saving media. Look under `audio_channels` for the left and right
+  peak and RMS levels in dBFS. A null level means digital silence.
+  `--record` and `--check` flag the clip if either channel peaks at or
+  below −65 dBFS. This checks for a missing channel over the whole clip.
+  Listen separately for short dropouts and for dialogue timing.
+- `--record` compares incoming and decoded frame counts and checks for
+  changes before compression. One still USB
   image produced 50 distinct decoded checksums in a seven-second test.
   A later `--check` can verify the file but cannot recover the input
-  checksums. Check motion and the timing of audible events separately.
+  checksums. Check motion separately.
 
 ### Which frame rate is which?
 

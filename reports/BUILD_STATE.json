@@ -1,4 +1,80 @@
 {
+  "dev536_usb_campaign_20261231": {
+    "build": "A3.5-dev536",
+    "report": "reports/DEV536_USB_CAMPAIGN.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "engine": "dev534",
+    "changes": [
+      "USB stereo validation and longer recordings",
+      "M05 doorway route",
+      "M06 keycard and escort route"
+    ],
+    "host": {
+      "focused_tests": 129,
+      "asan_ubsan_probes": 84,
+      "retained_validation": "A3.5-dev318",
+      "m05_house_median_seconds": {
+        "before": 83.66,
+        "after": 34.56,
+        "completed": [
+          7,
+          11
+        ],
+        "reached": [
+          8,
+          12
+        ]
+      },
+      "m05_completed": false,
+      "m06_first_attempt_wins": {
+        "before": 1,
+        "after": 4,
+        "timings": 4
+      },
+      "m07_alternatives_adopted": 0
+    },
+    "identity": {
+      "checks": 20,
+      "verified_vita3k_files": 9,
+      "vita3k_launched": false,
+      "elf_sha256": "9cfa435211240137da2bef22578686e913674b08af1778b453e380947fde5109",
+      "self_sha256": "f34dac0de2cfed086f261de0ed64ad1997d721cf091e58934cabb2474f9489dd",
+      "private_vpk_sha256": "0f1dc65117211fb1f4ce923cfa36e0ebb0ef8ebf871ecc6523c2043b828bc4ab"
+    },
+    "baseline_usb17": {
+      "build": "A3.5-dev534",
+      "clean_exit": false,
+      "restored_files": 29,
+      "log_sha256": "d16093e9136f37526069fa06363a4f9fb068f7b7412013f6e906901e0b84845f",
+      "m06": {
+        "mode": "unassisted easy",
+        "attempt": 2,
+        "stars": 3,
+        "video_decision": "review",
+        "mp4_sha256": "fa727a90e4f4d1e0f373b44f54dfb5f2abaa1b2bedcafaaf9c0571b4d489ff95",
+        "decoded_frames": 47801,
+        "last_pts_delta_ms": 4,
+        "readable_samples": 3317,
+        "median_fps": 43.6,
+        "low_10s_fps": 23.7,
+        "low_start_seconds": 650.2
+      },
+      "m07": {
+        "briefing_frames": 1362,
+        "losses_after_waypoint_124572": 3
+      }
+    },
+    "shader_pack": {
+      "programs": 1386,
+      "bytes": 84344,
+      "sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903",
+      "sessions_checked": 17,
+      "complete_startups": 16,
+      "compile_or_disk_keys": 0
+    }
+  },
   "dev535_weather_performance_20261231": {
     "build": "A3.5-dev535",
     "report": "reports/DEV535_WEATHER_PARTICLES.md",

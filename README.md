@@ -44,6 +44,7 @@ On a physical Vita, campaign recordings now cover M13 through [Armored Assault (
 
 | Build | What we verified |
 | --- | --- |
+| [Dev536 · Campaign recordings](reports/DEV536_USB_CAMPAIGN.md) | The handheld finished M06 on dev534 and reached the M07 evacuation. Dev536 revises the M05 doorway and M06 route. The PC recorder checks both audio channels. |
 | [Dev535 · Weather test](reports/DEV535_WEATHER_PARTICLES.md) | Stowaway reached four stars on the first attempt, but ran below 20 FPS longer. The default build keeps dev534’s static lookup and weather storage. |
 | [Dev534 · Gameplay performance](reports/DEV534_GAMEPLAY_PERFORMANCE.md) | Eight PS Vita recordings placed the slowest sustained sections on the M04 upper deck and in the M02 power plant. Static object lookups now reuse recent results. The [shader audit](docs/SHADERS.md#check-a-gameplay-run) checks each run for new programs. |
 | [Dev522 · Fonts and controls](reports/DEV522_RETAIL_FONTS.md) | [PS Vita](reports/DEV522_RETAIL_FONTS.md#handheld-captures) and [PSTV](reports/DEV522_RETAIL_FONTS.md#pstv-captures) displayed all 15 styles, the HUD and EVA. The M03 radio and M05 guide fixes passed host tests. |

@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev531](DEV531_BLOCKED_PICKUPS.md) needs handheld confirmation at the M03 base and the M04 lift. The [dev529 M03 win](DEV529_LIFT_AND_PARK.md) stays in video review. M04 through M11 need completed recordings. Both linked host tests from M04 failed on M05, and both runs from M06 failed on M07.
+[Dev532](DEV532_M03_OPEN_ROAD.md) cleared the [dev531 cave detour](DEV531_BLOCKED_PICKUPS.md). Two other pickups caused backtracking near the village and in the final tunnel. M04 through M11 need completed recordings. The linked host run reached M05, then ran out of retries. A separate M08 start also failed.
 
 [Dev528](DEV528_M02_DEPOT.md) confirmed the M02 depot route. The uphill camera and first FPS value after a live restart still need handheld checks. The complete M02 take includes a long search at the return lift.
 

@@ -1,4 +1,94 @@
 {
+  "dev532_road_20261231": {
+    "build": "A3.5-dev532",
+    "report": "reports/DEV532_M03_OPEN_ROAD.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "m03": {
+      "from_secondary_final": 1004,
+      "removed_goto": [
+        1144625,
+        1100014
+      ],
+      "direct_goto": 1144628,
+      "goals": 43
+    },
+    "host_easy": {
+      "assisted": false,
+      "search_locations_per_update": 3,
+      "road_samples": {
+        "variable": 1378,
+        "fixed_50ms": 795,
+        "fixed_33ms": 1031,
+        "fixed_16ms": 2563
+      },
+      "road_tiberium_updates": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "old_exposure_s": {
+        "variable": 2.54,
+        "fixed_50ms": 2.85
+      },
+      "matched_victories_per_route": 2,
+      "retries_needed_ms": [
+        33,
+        16
+      ]
+    },
+    "focused_checks_passed": 118,
+    "retained_validation": "dev318",
+    "staging_verified_files": 1954,
+    "identity_checks_passed": 20,
+    "sha256": {
+      "vpk": "b9fa1faad65324183e957a30a9dca92d0b32dab0b43960f8be108c0a64993744",
+      "eboot": "9fb7b53b7b8d030e8a66ab4c4d912adcb936dce6b33319f48831c8c2086b5b81",
+      "elf": "40ebcf110adeb997ea6121b12e318febe4c901580cf2786e6bf38c5a99044964"
+    },
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "handheld": {
+      "mission": "M03",
+      "unassisted": true,
+      "goals": 43,
+      "capture_connection": 2,
+      "game_fps_overlay_median_change_ms": 250,
+      "cannon_done_s": 251.56,
+      "base_entry_s": 285.63,
+      "road_duration_s": 34.07,
+      "road_stalls": 0,
+      "followup_zone_s": 288.67,
+      "keycard_s": 410.68,
+      "mainframe_objective_s": 459.53,
+      "detour_before_village_s": [
+        86.16,
+        92.2
+      ],
+      "video_approved": false,
+      "road_clip": {
+        "seconds": 46.714,
+        "video_frames_decoded": 2801,
+        "audio_hz": 48000,
+        "channels": 2,
+        "final_timestamp_delta_ms": 4.167,
+        "sha256": "44438d305d1f8944e447fdc8e0596b62673f63dc8a3a132e730a2ba3e8955171"
+      },
+      "attempt": 1,
+      "won": true,
+      "combat_success_frame": 25469,
+      "mission_won_s": 664.89,
+      "score_confirmed_frame": 600,
+      "stars": 4,
+      "next_briefing": "M04",
+      "final_tunnel_pickup_s": [
+        632.12,
+        653.26
+      ]
+    }
+  },
   "dev531_pickup_20261231": {
     "build": "A3.5-dev531",
     "report": "reports/DEV531_BLOCKED_PICKUPS.md",
@@ -47,7 +137,32 @@
     },
     "vita3k_installed_verified_files": 9,
     "vita3k_launched": false,
-    "handheld": null
+    "handheld": {
+      "mission": "M03",
+      "attempt": 1,
+      "unassisted": true,
+      "goals": 45,
+      "won": true,
+      "combat_success_frame": 29261,
+      "score_confirmed_frame": 600,
+      "stars": 4,
+      "blocked_optional_ids": [
+        500065,
+        500047
+      ],
+      "cave_goal": 1144625,
+      "cave_stalls_s": [
+        315.52,
+        317.92
+      ],
+      "road_to_base_s": 51.35,
+      "video_approved": false,
+      "stop_after_score": true,
+      "clean_exit": false,
+      "restored_files": 29,
+      "executable_restored": true,
+      "log_sha256": "15d6edfcf4daf7fcb1a8b77f0e2ca28332e62adc7a01c6c642e73144932628df"
+    }
   },
   "dev530_ship_20261231": {
     "build": "A3.5-dev530",

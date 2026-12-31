@@ -197,12 +197,17 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(marks[index + 1:index + 3], [
             "goto 401102 limit=300 direct", "goto 400193 limit=300 direct"])
 
-    def test_m03_keeps_the_rim_and_junction_clear_of_pickup_detours(self):
-        route = (ROOT / "tools/campaign_pilot/M03.route").read_text().splitlines()
-        steps = [row.split("#")[0].split() for row in route if row.split("#")[0].strip()]
-        direct = [row[:2] for row in steps if "direct" in row]
-        self.assertEqual(direct, [["at", "33.0"], ["goto", "1144625"],
-                                  ["goto", "1100014"], ["goto", "1144628"]])
+    def test_m03_takes_the_open_road_after_the_shore_cannon(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M03.route")]
+        rim = next(i for i, step in enumerate(steps) if step[:2] == ["at", "33.0"])
+        self.assertIn("direct", steps[rim])
+        self.assertEqual([step[:2] for step in steps[rim + 1:rim + 6]], [
+            ["kill", "1100002"], ["kill", "300059"], ["until-secondary-final", "1004"],
+            ["goto", "1144628"], ["goto", "1100005"]])
+        self.assertIn("direct", steps[rim + 4])
+        # The first old destination is in Tiberium. The second can already be gone.
+        self.assertFalse(any(step[0] == "goto" and step[1] in ("1144625", "1100014")
+                             for step in steps))
 
     def test_m07_covers_the_evacuation_site_before_waiting_for_703(self):
         route = [(verb, target[0] if target else "") for _, verb, target in

@@ -102,6 +102,15 @@ After the tram tunnel entrance at 401080, stay on the way to 401102.
 A detour for a pickup near the side ledge held up one 16 ms replay for
 over five minutes. The turn into 400193 starts the original scene.
 
+## M03 · Taking the road above the base
+
+After the shore cannon and the final state of secondary objective 1004,
+head straight for base entrance 1144628 with `direct`. The game’s
+pathfinder takes the open road around the hillside. Zone 1144625 led
+Havoc to the Tiberium cave, and the next zone, 1100014, had already
+disappeared on the handheld. The route still goes through 1100005
+and the construction yard before the keycard and mainframe.
+
 ## Leaving an unreachable pickup
 
 On an unassisted run the pilot returns to the current waypoint after

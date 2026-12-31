@@ -60,3 +60,21 @@ The VPK includes private local fonts and stays off GitHub.
 | ELF | `0a3832ef1a8e9126ba83ad55ecb03835655d8a68482bf2d6214b3679e7721cbd` |
 | eboot.bin | `b3466a8acb559cd7768198e92cb7b9f21a350285546a4b65a6ecd0a3e073b7a7` |
 | VPK | `53c6394b5976da40f46e7a6b5bb6f52cad7f7aa065b10877cc9b873dcdc043d7` |
+
+## Handheld result
+
+The first unassisted Easy attempt finished M03 in 730.15 seconds on
+the pilot clock. Combat reported success at frame 29,261. The USB
+recording shows a four-star score, confirmed after 600 score frames.
+Havoc cleared the construction yard. He dropped optional pickup 500065
+at 480.43 seconds and completed the keycard goal on the same update.
+He dropped 500047 after 2.50 seconds without moving.
+
+The recording stays out of the upload folder. An earlier waypoint led
+Havoc into the Tiberium cave and the pilot reported two stalls there.
+The [dev532 retake](DEV532_M03_OPEN_ROAD.md) addresses that turn.
+
+The operator stopped the title after the score and verified the
+original executable and all 29 files. This was a controlled stop.
+A clean LiveArea exit remains unverified. The session log SHA-256 is
+`15d6edfcf4daf7fcb1a8b77f0e2ca28332e62adc7a01c6c642e73144932628df`.

@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev531](DEV531_BLOCKED_PICKUPS.md) limits time spent against a wall while pursuing optional pickups. A host run finished M01 through M03 with one restart in M02. The [dev529 handheld](DEV529_LIFT_AND_PARK.md) completed M02 and M03 and reached the M04 cell deck before the pilot rode the same lift repeatedly.
+[Dev532](DEV532_M03_OPEN_ROAD.md) passed the M03 cave on the open road, reached the base and finished on the first handheld attempt. It earned four stars and played the M04 briefing. [Dev531](DEV531_BLOCKED_PICKUPS.md) confirmed the recovery from two blocked pickups on PS Vita.
 
 [Dev528](DEV528_M02_DEPOT.md) completed M02 on PS Vita on its first attempt and showed the M03 briefing. The visible FPS value changed every 250 ms at the median in a 16-second sample. The M02 recording includes a long pause at the return lift.
 

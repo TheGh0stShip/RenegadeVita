@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev531 pickup recovery](DEV531_BLOCKED_PICKUPS.md) · [███░░░░░░░░░] 3/12 mission videos passed review. The handheld finished [M03 on dev529](DEV529_LIFT_AND_PARK.md) with four stars. Its MP4 stays in review because Havoc faced a wall at the base. Dev531 is the candidate for the retake.
+[Dev532](DEV532_M03_OPEN_ROAD.md) · [███░░░░░░░░░] 3/12 mission videos passed review. The Vita took the road past the M03 cave in 34.07 seconds and finished with four stars. The full take remains in review for two pickup detours. The [dev531 run](DEV531_BLOCKED_PICKUPS.md) took 51.35 seconds through the cave.
 
 [Dev528 dam route](DEV528_M02_DEPOT.md) · The first handheld attempt completed M02. Both audio channels and all 78,519 video frames decoded. The PC capture stopped during M03. The original executable and all 29 tracked files were restored and verified.
 

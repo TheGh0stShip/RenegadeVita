@@ -2,7 +2,7 @@
 
 ## December 30, 2026
 
-[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Dev517 logged 296 M03 frames on PSTV. Dev518 passed nine fresh-process host reloads. Confirm the latter on hardware. Both published VPKs contain precompiled shaders.
+[Dev519](DEV519_LOOK_AND_OBJECTIVES.md) · Host tests confirmed both M06 interactions and 60 camera direction cases. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. [Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) logged 240 M11 frames on PSTV. Both published VPKs contain precompiled shaders.
 
 ## December 29, 2026
 

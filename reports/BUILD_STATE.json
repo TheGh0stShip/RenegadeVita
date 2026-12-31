@@ -1,4 +1,54 @@
 {
+  "dev519_shared_objective_20261230": {
+    "build": "A3.5-dev519",
+    "report": "reports/DEV519_LOOK_AND_OBJECTIVES.md",
+    "source": "6def8cea230b13c783ecd1561ff8241b6b661135",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": false,
+    "hashes_sha256": {
+      "vpk": "33ba57d7a758923192fe436400c065c096f9dca2f2b13c2ae951649038943909",
+      "elf": "00d16a917d518f4864a039792d3b510ea1c97e1ef546b19bbcc7367ff8c85352",
+      "self": "7b3e1cc1372ce3e925b1c95f34a9fd273634e009cb5c9ab8993edede802e318c",
+      "diagnostics": "aaf15e439278ce67c064f225833f2d6a42534c39270ea09231d46543aecb6095",
+      "host": "5f079fd97677d0f37ddd13972596013aa60c6aa772a58c255188196d7562890d",
+      "inventory": "d64778b725e4418dcd74985faabf4511afd3adcaba8d5183965ada5e0d30a40e",
+      "registry": "f341b77b0a5199f38bea0b8e187e8ad9fbf4b6065f2e52154774e15a166b67b1"
+    },
+    "patches": 933,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 19,
+    "vita3k_files_verified": 7,
+    "vita3k_launched": false,
+    "host": {
+      "modules": 455,
+      "cases": 2428,
+      "sanitizer_modules": 181,
+      "sanitizer_cases": 653,
+      "m03_m11_fresh_process_reloads": 9,
+      "m06_shared_objective_cases": 96,
+      "m06_panel_trials_fixed": 6,
+      "m06_panel_trials_before": 6,
+      "camera_direction_checks": 60,
+      "shader_cases": 22
+    },
+    "pstv_m06": {
+      "clean_exit": true,
+      "restored": true,
+      "frames": 277,
+      "frame_sha256": "f626d5eab78a3d21cacfa190d01b6e0063dda6f66d6a52c98769718195e7cb30",
+      "log_sha256": "506c6f3996bca18fb8cdaa21182382166bb90cdca89579d946405318b1705d03",
+      "opening_intervals": 119,
+      "late_opening_intervals": 0,
+      "opening_fps": 60.03,
+      "moving_intervals": 78,
+      "late_moving_intervals": 0,
+      "moving_fps": 59.94,
+      "restoration_idle_recheck": true
+    },
+    "physical_runs": 1
+  },
   "dev518_campaign_20261229": {
     "build": "A3.5-dev518",
     "report": "reports/DEV518_CAMPAIGN_AND_SHADERS.md",
@@ -30,7 +80,20 @@
       "unassisted_attempts": 27,
       "unassisted_victories": 0
     },
-    "physical_runs": 0
+    "pstv_m11": {
+      "clean_exit": true,
+      "restored": true,
+      "frames": 240,
+      "opening_intervals": 119,
+      "late_opening_intervals": 9,
+      "stationary_fps": 33.22,
+      "moving_intervals": 51,
+      "late_moving_intervals": 14,
+      "moving_fps": 31.24,
+      "frame_sha256": "6c8fed57ee96304dcd876109c3bfd388958c4d21cf2b10252df749e78c0e2091",
+      "log_sha256": "ed395b17982415d6d20069d71593aa7d74a2678d6bbcbdfb4ac8b65403003f06"
+    },
+    "physical_runs": 1
   },
   "dev517_prisoner_routes_20261229": {
     "build": "A3.5-dev517",

@@ -24,6 +24,17 @@ Use this table for the source mappings. Full physical verification is pending.
 | Start | Open EVA in campaign |
 | L3 / R3 | PSTV only: crouch while held / camera toggle |
 
+## Invert vertical look
+
+On Vita or PSTV, open **Options → Controls** and select the fourth tab.
+
+- **Dev419** uses **Look/Mouse → Invert Mouse Look**.
+- **Dev433 and newer builds** use **Look → Invert Look**.
+
+Press **Cross (✕)** to toggle the checkbox, then **Circle (○)** to save
+and go back. When checked, pushing up on the right stick looks down.
+Uncheck it to make pushing up look up. Left and right stay the same.
+
 ## Campaign and menus
 
 In [internal dev491](../reports/DEV491_ANALOG_CONTROLS.md), a light sideways push moves the player as readily as a light forward push. Short right-stick nudges turn the view even when you recenter between them. These changes have been tested on PSTV. They are absent from dev419 and dev433.

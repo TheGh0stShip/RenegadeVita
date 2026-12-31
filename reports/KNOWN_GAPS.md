@@ -2,7 +2,7 @@
 
 ## December 30, 2026
 
-[Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) still needs a physical run. Check civilian replies in M05/M07, prisoner survival in M08, the second and third M10 gate lines, texture colors and Configuration persistence. Unassisted campaign completion and consistent frame pacing remain open.
+[Dev519](DEV519_LOOK_AND_OBJECTIVES.md) needs a player check of both M06 panels and the Look checkbox on hardware. Check civilian replies in M05/M07, prisoner survival in M08, the second and third M10 gate lines, texture colors and Configuration persistence. Unassisted campaign completion and consistent frame pacing remain open.
 
 ## December 29, 2026
 

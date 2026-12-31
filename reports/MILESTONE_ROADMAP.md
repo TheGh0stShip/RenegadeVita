@@ -2,7 +2,7 @@
 
 ## December 30, 2026
 
-[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Check M08 prison exits and M10 gate conversations during normal play, then repeat after reloading. Dev518 is packaged. Continuous, unassisted campaign completion on hardware remains open.
+[Campaign checks](DEV519_LOOK_AND_OBJECTIVES.md) · On hardware try both M06 panels in separate runs and confirm the second prompt clears. Check M08 prison exits and M10 gate conversations during normal play, then repeat after reloading. Continuous, unassisted campaign completion on hardware remains open.
 
 ## December 29, 2026
 

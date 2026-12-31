@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev518",
+  "milestone": "A3.5-dev519",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 932,
-  "mechanically_patched_upstream_files": 1185,
+  "patch_count": 933,
+  "mechanically_patched_upstream_files": 1186,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1796,6 +1796,7 @@
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-live-escort-status.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
+    "patch-target/scripts-beta-m06-shared-objective.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m10-gate-confirmations.patch/scripts/Mission10.cpp",
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-resistance-replies.patch/scripts/Mission05.cpp",
@@ -11348,6 +11349,15 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "commando/dlgconfigperformancetab.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m06-shared-objective.patch",
+      "stage_directory": "",
+      "sha256": "82ca6800533d998e3f2d93849ba26a58e8bd6b696f4f59972ea48bed0e1aa23c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission06.cpp"
       ]
     }
   ],

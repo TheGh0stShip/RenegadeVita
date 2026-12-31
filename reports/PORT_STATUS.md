@@ -2,7 +2,7 @@
 
 ## December 30, 2026
 
-[Campaign and shader checks](DEV518_CAMPAIGN_AND_SHADERS.md) · Dev518 passed local packaging and all nine M03–M11 host reloads. Dev517 reached a saved M03 scene on PSTV. The public downloads are dev419 and the dev433 prerelease.
+[Dev519](DEV519_LOOK_AND_OBJECTIVES.md) fixes a repeated M06 objective response and validates shader reuse after a renderer restart. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. [Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) loaded M11 on PSTV and recorded 51 moving intervals at 31.24 FPS. The public downloads are dev419 and the dev433 prerelease.
 
 ## December 29, 2026
 

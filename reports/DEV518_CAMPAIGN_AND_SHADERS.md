@@ -12,7 +12,20 @@ The December 29 host run passed 454 modules covering 2,425 cases, including 650 
 
 All nine M03–M11 saves loaded in fresh host processes. An earlier assisted 33 ms host run of this work finished all 12 campaign missions with protection and restored points. The final unassisted pilot tried each of M03–M11 at 16, 33 and 50 ms. Of 27 attempts, 23 ended with player death, three with mission failure and one at the time limit. Those results describe automated play. They cannot establish what a player can finish.
 
-The canonical build used 932 patches and registered 1,637 scripts. All 19 identity checks and 18 manifest entries passed. The seven installed Vita3K files matched the VPK. Vita3K was not launched. **Dev518 has no physical run.** No hardware performance or beta claim follows from this build.
+The canonical build used 932 patches and registered 1,637 scripts. All 19 identity checks and 18 manifest entries passed. The seven installed Vita3K files matched the VPK. Vita3K was not launched.
+
+### M11 on PlayStation TV
+
+On December 30, the paired PSTV played both opening movies, loaded the M11 save through the menu and recorded 240 frames. The player moved, opened EVA and returned to the main menu. The game then exited cleanly. The original executable and 23 saved files matched their backups after restoration.
+
+| Measured intervals | FPS | Median | p95 | p99 | Worst | Over 33.33 ms | Mean simulation / render |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First 119, stationary | 33.22 | 29.71 ms | 34.55 ms | 35.27 ms | 35.57 ms | 9 | 9.00 / 20.91 ms |
+| 51 with position changes | 31.24 | 31.81 ms | 36.49 ms | 39.91 ms | 40.86 ms | 14 | 11.65 / 20.09 ms |
+
+The [dev516 walk](DEV516_DENSE_GRID.md) averaged 31.07 FPS with the same 14 late intervals. The small difference in one run gives no clear evidence of a speedup. Both runs had at least 156,317,344 bytes free in VitaGL and 14,680,064 bytes free in system user memory. Dev518 reported zero missing textures, backend errors or audio write failures. The shader pack linked all 83 combinations and opened 30 of 30 blocks without failures. A visual check of the affected textures and player confirmation of the dialogue are still pending.
+
+Frame CSV SHA-256 `6c8fed57ee96304dcd876109c3bfd388958c4d21cf2b10252df749e78c0e2091`. Session log SHA-256 `ed395b17982415d6d20069d71593aa7d74a2678d6bbcbdfb4ac8b65403003f06`.
 
 ## Dev517
 

@@ -8,7 +8,9 @@ Updated December 30, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-**[Dev518](../reports/DEV518_CAMPAIGN_AND_SHADERS.md) is an internal alpha.** It fixes M05 and M07 civilian replies, M10 gate dialogue, texture readback and Configuration saves. All nine M03–M11 saves loaded on the host. The VPK was verified in Vita3K without launching it. Physical testing remains open.
+**[Dev519](../reports/DEV519_LOOK_AND_OBJECTIVES.md) is an internal alpha.** It clears both M06 prompts when their shared objective is complete and rechecks shader compatibility on renderer restart. All nine M03–M11 saves loaded on the host. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. See [Invert vertical look](CONTROLS.md#invert-vertical-look) for the labels on the two public builds.
+
+**[Dev518](../reports/DEV518_CAMPAIGN_AND_SHADERS.md) is an internal alpha.** It fixes M05 and M07 civilian replies, M10 gate dialogue, texture readback and Configuration saves. All nine M03–M11 saves loaded on the host. The VPK was verified in Vita3K without launching it. On PSTV an M11 checkpoint recorded 240 frames and exited cleanly.
 
 [Dev517](../reports/DEV518_CAMPAIGN_AND_SHADERS.md#dev517) contains the M08 prisoner route correction. A separate M03 checkpoint on PSTV exited cleanly after 296 frames. A complete, unassisted playthrough on hardware remains unverified.
 

@@ -1,5 +1,11 @@
 # M06 completion readiness
 
+## Shared objective 609 · December 30, 2026
+
+The two panels complete one secondary objective. Interacting with either one used to leave the other prompt visible. A second interaction could queue another completion timer, even when the objective status was already protected against duplicate credit. [The staging patch](../../port/patches/scripts-beta-m06-shared-objective.patch) uses the existing saved flags to claim the event before scheduling the timer and clears both prompts. When the briefing arrives late, the mission still registers 609 and restores its accomplished state. A pending objective points to the closest surviving panel. Ties still select the greenhouse.
+
+The [sanitizer regression](../../tools/test_m06_alarm_objective.py) runs the staged callbacks in 48 event orders and checks 48 marker cases. The old callbacks repeated effects and left a prompt in all 48 orders. On the new code, both counts were zero. In a separate engine replay from the same M06 save, the host placed the player at each panel and used the original Action control. At 16, 33 and 50 ms, either first choice left a second interaction available on dev518. All six updated runs cleared both prompts. This assisted check does not establish natural access to either panel on hardware.
+
 ## Dev512 · December 29, 2026
 
 [Campaign checks](../DEV512_ANIMATION_AND_EVACUATION.md) · In the earlier 50 ms assisted M03 start before restoring the M07 callback, Sydney died while 611 was pending. The mission ended with the player alive. The original loss callback explains the result. All three steps on the final host reached M07. A pickup detour on the 50 ms route prevents a timing-only comparison.

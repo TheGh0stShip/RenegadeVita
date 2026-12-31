@@ -36,7 +36,7 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV484_OBJECTIVE_HUD.md) shows what happens when control returns after the scientist sequence.
 
-**Internal alpha, December 30, 2026.** [Dev518](reports/DEV518_CAMPAIGN_AND_SHADERS.md) fixes civilian dialogue in M05 and M07, gate conversations in M10, texture readback and settings saves. The package passed local checks. It has yet to run on a console. The public choices above remain dev419 and dev433.
+**Internal alpha, December 30, 2026.** [Dev519](reports/DEV519_LOOK_AND_OBJECTIVES.md) clears both M06 prompts when you finish their shared objective and checks shader compatibility when the renderer restarts. [Dev518](reports/DEV518_CAMPAIGN_AND_SHADERS.md) loaded an M11 save on PSTV. The public downloads remain dev419 and dev433. [How to invert the right stick](docs/CONTROLS.md#invert-vertical-look)
 
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
@@ -44,7 +44,8 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
-| [Dev518 · Dialogue and settings](reports/DEV518_CAMPAIGN_AND_SHADERS.md) | All nine M03–M11 saves loaded in fresh host processes. Unassisted campaign completion on hardware remains open. |
+| [Dev519 · M06 and shaders](reports/DEV519_LOOK_AND_OBJECTIVES.md) | The M06 checkpoint ran for 277 frames on PSTV and exited cleanly. Both panel orders passed on the host. The panel interactions still need a hardware check. |
+| [Dev518 · Dialogue and settings](reports/DEV518_CAMPAIGN_AND_SHADERS.md) | All nine M03–M11 saves loaded in fresh host processes. A short M11 walk on PSTV averaged 31.24 FPS over 51 moving intervals. |
 | [Dev517 · Prisoner routes](reports/DEV518_CAMPAIGN_AND_SHADERS.md#dev517) | M08 now uses the authored exit paths. A separate M03 checkpoint ran for 296 frames on PSTV and exited cleanly. |
 | [Dev516 · Collision queries](reports/DEV516_DENSE_GRID.md) | Preserved collision order in 674,744 host comparisons. The assisted campaign finished. The matched M11 walk slowed from 32.70 to 31.07 FPS on PSTV. [12-hour engineering report](reports/ENGINEERING_STATUS.md) |
 | [Dev515 · Petra Canyon and speech preparation](reports/DEV515_PETRA_AND_SOUND.md) | Restored three M08 sequences, preserved inventory in new saves and reduced audio queue work. All 12 missions completed with assistance on the host. |

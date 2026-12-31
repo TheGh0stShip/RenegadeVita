@@ -1,0 +1,211 @@
+Keep WWMath's near-corner plane test for OUTSIDE-only decisions. Share the
+ordered grid box walk with physics visibility and keep PVS refresh first.
+
+--- a/wwmath/colmath.h
++++ b/wwmath/colmath.h
+@@ -160,6 +160,7 @@
+ 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const TriClass & tri);
+ 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const SphereClass & sphere);
+ 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const AABoxClass & box);
++	static bool			Box_Outside_Frustum(const FrustumClass & frustum,const AABoxClass & box);
+ 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const OBBoxClass & box);
+ 
+ 	// Frustum functions for hierachical culling systems.  
+--- a/wwmath/colmathfrustum.h
++++ b/wwmath/colmathfrustum.h
+@@ -49,6 +49,23 @@
+ #include "vector3.h"
+ #include "lineseg.h"
+ #include "frustum.h"
++#include "colmathplane.h"
++
++// A leaf only needs the OUTSIDE result. Keep the original plane order,
++// signed corner and coincidence tolerance. Tree nodes still classify both
++// corners to tell INSIDE from OVERLAPPED and update their plane masks.
++inline bool CollisionMath::Box_Outside_Frustum(const FrustumClass &frustum,const AABoxClass &box)
++{
++	for (int i = 0; i < 6; ++i) {
++		const PlaneClass &plane = frustum.Planes[i];
++		Vector3 extent;
++		get_far_extent(plane.N,box.Extent,&extent);
++		Vector3 near_corner = -extent;
++		near_corner += box.Center;
++		if (Overlap_Test(plane,near_corner) == POS) return true;
++	}
++	return false;
++}
+ 
+ /*
+ ** Inline collision functions dealing with frustums
+--- a/wwmath/gridcull.h
++++ b/wwmath/gridcull.h
+@@ -276,6 +276,31 @@
+ {
+ public:
+ 
++	struct BoxRow {
++		AABoxClass Box;
++		CullableClass *Object;
++	};
++
++	// Queries must leave the grid intact. Newer entries are first on the
++	// links and last in the array. Skip holes left by removed objects.
++	template<class Visitor>
++	static void Visit_Boxes(CullableClass *head,const Visitor &visit)
++	{
++		if (!head) return;
++		unsigned used;
++		if (const BoxRow *rows = Peek_Box_Rows(head,used)) {
++			while (used) {
++				const BoxRow &row = rows[--used];
++				if (row.Object) visit(row.Object,row.Box);
++			}
++			return;
++		}
++		for (GridListIterator it(head); !it.Is_Done(); it.Next()) {
++			CullableClass *obj = it.Peek_Obj();
++			visit(obj,obj->Get_Cull_Box());
++		}
++	}
++
+ 	GridListIterator(CullableClass * head)		{ First(head); }
+ 
+ 	void			First(CullableClass * head)	{ Head = head; CurObj = head; }
+@@ -288,6 +313,7 @@
+ 	CullableClass *	Peek_Obj(void)				{ return CurObj; }
+ 
+ private:
++	static const BoxRow *Peek_Box_Rows(CullableClass *head,unsigned &used);
+ 
+ 	CullableClass *	Head;				// head of the list we're working in
+ 	CullableClass *	CurObj;			// node we're currently at.
+--- a/wwmath/gridcull.cpp
++++ b/wwmath/gridcull.cpp
+@@ -67,10 +67,7 @@
+ // Links own membership. No object references or cache state are serialized.
+ struct GridBoxList
+ {
+-	struct Entry {
+-		AABoxClass Box;
+-		CullableClass *Object;
+-	};
++	using Entry = GridListIterator::BoxRow;
+ 	enum { Threshold = 32, MaxEntries = 4096 };
+ 	Entry *Rows;
+ 	unsigned Used, Live, Capacity;
+@@ -164,6 +161,14 @@
+ 		}
+ 	}
+ };
++
++const GridListIterator::BoxRow *GridListIterator::Peek_Box_Rows(CullableClass *head,unsigned &used)
++{
++	const GridBoxList *list = GridBoxList::Link(head)->Boxes;
++	if (!list) return NULL;
++	used = list->Used;
++	return list->Rows;
++}
+ 
+ void GridLinkClass::Restore_Cull_Box(const AABoxClass &box)
+ {
+@@ -1114,24 +1119,10 @@
+ 
+ void GridCullSystemClass::collect_objects_in_leaf(const AABoxClass & box,CullableClass * head)
+ {
+-	if (head != NULL) {
+-		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
+-		if (list) {
+-			for (unsigned i = list->Used; i; --i) {
+-				const auto &row = list->Rows[i-1];
+-				if (row.Object && CollisionMath::Overlap_Test(box,row.Box) != CollisionMath::OUTSIDE)
+-					Add_To_Collection(row.Object);
+-			}
+-			return;
+-		}
+-		GridListIterator it(head);
+-		for (;!it.Is_Done(); it.Next()) {
+-			CullableClass * obj = it.Peek_Obj();
+-			if (CollisionMath::Overlap_Test(box,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) {
+-				Add_To_Collection(obj);
+-			}
+-		}
+-	}
++	GridListIterator::Visit_Boxes(head,[&](CullableClass *obj,const AABoxClass &bounds) {
++		if (CollisionMath::Overlap_Test(box,bounds) != CollisionMath::OUTSIDE)
++			Add_To_Collection(obj);
++	});
+ }
+ 
+ void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,CullableClass * head)
+@@ -1164,30 +1155,14 @@
+ 				Add_To_Collection(obj);
+ 			}
+ 		};
+-		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
+-		if (list) {
+-			for (unsigned i = list->Used; i; --i) {
+-				const auto &row = list->Rows[i-1];
+-				if (row.Object) check(row.Object,row.Box);
+-			}
+-			return;
+-		}
+-		for (GridListIterator it(head); !it.Is_Done(); it.Next()) {
+-			CullableClass *obj = it.Peek_Obj();
+-			check(obj,obj->Get_Cull_Box());
+-		}
++		GridListIterator::Visit_Boxes(head,check);
+ 	}
+ }
+ 
+ void GridCullSystemClass::collect_objects_in_leaf(const FrustumClass & frustum,CullableClass * head)
+ {
+-	if (head != NULL) {
+-		GridListIterator it(head);
+-		for (;!it.Is_Done(); it.Next()) {
+-			CullableClass * obj = it.Peek_Obj();
+-			if (CollisionMath::Overlap_Test(frustum,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) {
+-				Add_To_Collection(obj);
+-			}
+-		}
+-	}
+-}
++	GridListIterator::Visit_Boxes(head,[&](CullableClass *obj,const AABoxClass &bounds) {
++		if (!CollisionMath::Box_Outside_Frustum(frustum,bounds))
++			Add_To_Collection(obj);
++	});
++}
+--- a/wwphys/physgridcull.cpp
++++ b/wwphys/physgridcull.cpp
+@@ -163,23 +163,15 @@
+ 	int address
+ )
+ {
+-	CullableClass * head = Cells[address];
+-	if (head != NULL) {
+-	
+-		/*
+-		** Add all visible objects to the collection
+-		*/
+-		GridListIterator it(head);
+-		
+-		for (; !it.Is_Done(); it.Next()) {
+-			PhysClass * obj = (PhysClass *)it.Peek_Obj();
+-			if (	(pvs.Get_Bit(obj->Get_Vis_Object_ID()) != 0) &&
+-					(CollisionMath::Overlap_Test(frustum,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) ) 
+-			{
+-				Add_To_Collection(obj);
+-			}
+-		}
+-	}
++	GridListIterator::Visit_Boxes(Cells[address],[&](CullableClass *object,const AABoxClass &bounds) {
++		PhysClass *obj = static_cast<PhysClass *>(object);
++		// The visibility ID can be refreshed here, even for an object
++		// outside the frustum. Keep the PVS lookup first and in link order.
++		if (pvs.Get_Bit(obj->Get_Vis_Object_ID()) &&
++			!CollisionMath::Box_Outside_Frustum(frustum,bounds)) {
++			Add_To_Collection(obj);
++		}
++	});
+ }
+ 	
+ 

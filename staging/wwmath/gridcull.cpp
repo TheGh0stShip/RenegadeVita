@@ -67,10 +67,7 @@
 // Links own membership. No object references or cache state are serialized.
 struct GridBoxList
 {
-	struct Entry {
-		AABoxClass Box;
-		CullableClass *Object;
-	};
+	using Entry = GridListIterator::BoxRow;
 	enum { Threshold = 32, MaxEntries = 4096 };
 	Entry *Rows;
 	unsigned Used, Live, Capacity;
@@ -164,6 +161,14 @@ struct GridBoxList
 		}
 	}
 };
+
+const GridListIterator::BoxRow *GridListIterator::Peek_Box_Rows(CullableClass *head,unsigned &used)
+{
+	const GridBoxList *list = GridBoxList::Link(head)->Boxes;
+	if (!list) return NULL;
+	used = list->Used;
+	return list->Rows;
+}
 
 void GridLinkClass::Restore_Cull_Box(const AABoxClass &box)
 {
@@ -1114,24 +1119,10 @@ void GridCullSystemClass::collect_objects_in_leaf(const Vector3 & point,Cullable
 
 void GridCullSystemClass::collect_objects_in_leaf(const AABoxClass & box,CullableClass * head)
 {
-	if (head != NULL) {
-		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
-		if (list) {
-			for (unsigned i = list->Used; i; --i) {
-				const auto &row = list->Rows[i-1];
-				if (row.Object && CollisionMath::Overlap_Test(box,row.Box) != CollisionMath::OUTSIDE)
-					Add_To_Collection(row.Object);
-			}
-			return;
-		}
-		GridListIterator it(head);
-		for (;!it.Is_Done(); it.Next()) {
-			CullableClass * obj = it.Peek_Obj();
-			if (CollisionMath::Overlap_Test(box,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) {
-				Add_To_Collection(obj);
-			}
-		}
-	}
+	GridListIterator::Visit_Boxes(head,[&](CullableClass *obj,const AABoxClass &bounds) {
+		if (CollisionMath::Overlap_Test(box,bounds) != CollisionMath::OUTSIDE)
+			Add_To_Collection(obj);
+	});
 }
 
 void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,CullableClass * head)
@@ -1164,30 +1155,14 @@ void GridCullSystemClass::collect_objects_in_leaf(const OBBoxClass & obbox,Culla
 				Add_To_Collection(obj);
 			}
 		};
-		const GridBoxList *list = GridBoxList::Link(head)->Boxes;
-		if (list) {
-			for (unsigned i = list->Used; i; --i) {
-				const auto &row = list->Rows[i-1];
-				if (row.Object) check(row.Object,row.Box);
-			}
-			return;
-		}
-		for (GridListIterator it(head); !it.Is_Done(); it.Next()) {
-			CullableClass *obj = it.Peek_Obj();
-			check(obj,obj->Get_Cull_Box());
-		}
+		GridListIterator::Visit_Boxes(head,check);
 	}
 }
 
 void GridCullSystemClass::collect_objects_in_leaf(const FrustumClass & frustum,CullableClass * head)
 {
-	if (head != NULL) {
-		GridListIterator it(head);
-		for (;!it.Is_Done(); it.Next()) {
-			CullableClass * obj = it.Peek_Obj();
-			if (CollisionMath::Overlap_Test(frustum,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) {
-				Add_To_Collection(obj);
-			}
-		}
-	}
+	GridListIterator::Visit_Boxes(head,[&](CullableClass *obj,const AABoxClass &bounds) {
+		if (!CollisionMath::Box_Outside_Frustum(frustum,bounds))
+			Add_To_Collection(obj);
+	});
 }

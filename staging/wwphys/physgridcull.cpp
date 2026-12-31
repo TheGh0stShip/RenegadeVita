@@ -163,23 +163,15 @@ inline void PhysGridCullClass::collect_visible_objects_in_leaf
 	int address
 )
 {
-	CullableClass * head = Cells[address];
-	if (head != NULL) {
-	
-		/*
-		** Add all visible objects to the collection
-		*/
-		GridListIterator it(head);
-		
-		for (; !it.Is_Done(); it.Next()) {
-			PhysClass * obj = (PhysClass *)it.Peek_Obj();
-			if (	(pvs.Get_Bit(obj->Get_Vis_Object_ID()) != 0) &&
-					(CollisionMath::Overlap_Test(frustum,obj->Get_Cull_Box()) != CollisionMath::OUTSIDE) ) 
-			{
-				Add_To_Collection(obj);
-			}
+	GridListIterator::Visit_Boxes(Cells[address],[&](CullableClass *object,const AABoxClass &bounds) {
+		PhysClass *obj = static_cast<PhysClass *>(object);
+		// The visibility ID can be refreshed here, even for an object
+		// outside the frustum. Keep the PVS lookup first and in link order.
+		if (pvs.Get_Bit(obj->Get_Vis_Object_ID()) &&
+			!CollisionMath::Box_Outside_Frustum(frustum,bounds)) {
+			Add_To_Collection(obj);
 		}
-	}
+	});
 }
 	
 

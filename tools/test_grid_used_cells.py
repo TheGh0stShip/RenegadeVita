@@ -98,6 +98,15 @@ def build_and_run(directory, library, source=None, header=None, flags=()):
     assert COUNTED in counted
     if "-DGRID_TEST_MIRRORS" in flags:
         counted = instrument_box_lists(counted)
+        # Exercise both real PVS leaf bodies on the same objects. The test
+        # table records every lookup, including objects outside the frustum.
+        marker = "inline void PhysGridCullClass::collect_visible_objects_in_leaf\n"
+        for name, base in (("original", ROOT / "upstream/CnC_Renegade/Code"), ("current", STAGE)):
+            text = (base / "wwphys/physgridcull.cpp").read_text(encoding="latin-1")
+            assert text.count(marker) == 1
+            begin = text.index("\n{", text.index(marker))
+            end = text.index("\n}", begin) + 2
+            (directory / f"leaf-{name}.inc").write_text(text[begin:end] + "\n", encoding="latin-1")
     (directory / "gridcull.cpp").write_text(counted, encoding="latin-1")
     if header is not None:
         (directory / "gridcull.h").write_text(header, encoding="latin-1")
@@ -119,8 +128,17 @@ class GridUsedCellsTests(unittest.TestCase):
         files = ("gridcull.cpp", "gridcull.h", "cullsys.cpp", "cullsys.h")
         with tempfile.TemporaryDirectory(prefix="renegade-grid-") as directory:
             replay_to_patch(directory, "wwmath", files, "wwmath-grid-box-lists.patch")
-            for name in files:
-                self.assertEqual((Path(directory) / name).read_bytes(), (STAGE / "wwmath" / name).read_bytes())
+            old = {name: (Path(directory) / name).read_bytes() for name in files}
+        patch = "wwmath-grid-frustum-rejection.patch"
+        for component, names in (("wwmath", (*files, "colmath.h", "colmathfrustum.h")),
+                                 ("wwphys", ("physgridcull.cpp",))):
+            with tempfile.TemporaryDirectory(prefix="frustum-replay-") as directory:
+                before, _ = replay_to_patch(directory, component, names, patch)
+                for name in names:
+                    if name in old:
+                        self.assertEqual(before[name].encode("latin-1"), old[name])
+                    self.assertEqual((Path(directory) / name).read_bytes(),
+                                     (STAGE / component / name).read_bytes())
 
     def test_same_objects_in_the_same_order(self):
         with tempfile.TemporaryDirectory(prefix="renegade-grid-") as directory:

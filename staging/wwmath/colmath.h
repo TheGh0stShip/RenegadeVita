@@ -160,6 +160,7 @@ public:
 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const TriClass & tri);
 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const SphereClass & sphere);
 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const AABoxClass & box);
+	static bool			Box_Outside_Frustum(const FrustumClass & frustum,const AABoxClass & box);
 	static OverlapType	Overlap_Test(const FrustumClass & frustum,const OBBoxClass & box);
 
 	// Frustum functions for hierachical culling systems.  

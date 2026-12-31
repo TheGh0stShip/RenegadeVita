@@ -1,6 +1,7 @@
 // The grid of moving objects: every lookup returns what the walk over all the
 // cells returned, in the same order, and opens only the cells which hold something.
 #include "gridcull.h"
+#include "colmathinlines.h"
 #include "chunkio.h"
 #include "ramfile.h"
 #include <cmath>
@@ -14,6 +15,8 @@ int g_grid_box_tests = 0;		// and there the full tests of an oriented box
 
 class Thing : public CullableClass
 {
+public:
+	Thing *Get_Vis_Object_ID() { return this; }
 };
 
 class Grid : public TypedGridCullSystemClass<Thing>
@@ -53,6 +56,35 @@ public:
 	}
 
 	int Cell_Count(void) { return total_cell_count(); }
+
+#ifdef GRID_TEST_MIRRORS
+	// The real engine may refresh an object's ID on demand. Reject a
+	// shortcut that tests the camera before asking for visibility.
+	using PhysClass = Thing;
+	struct VisTableClass {
+		List requests;
+		bool Get_Bit(Thing *object) {
+			requests.push_back(object);
+			return requests.size() % 3 != 0;
+		}
+	};
+
+	void Original_Leaf(const FrustumClass &frustum,VisTableClass &pvs,int address)
+#include "leaf-original.inc"
+	void Current_Leaf(const FrustumClass &frustum,VisTableClass &pvs,int address)
+#include "leaf-current.inc"
+
+	bool Same_Visible_Objects(const FrustumClass &frustum)
+	{
+		VisTableClass before,after;
+		Reset_Collection();
+		for (int i=0; i<Cell_Count(); ++i) Original_Leaf(frustum,before,i);
+		const List expected = Collected();
+		Reset_Collection();
+		for (int i=0; i<Cell_Count(); ++i) Current_Leaf(frustum,after,i);
+		return Collected() == expected && after.requests == before.requests;
+	}
+#endif
 
 private:
 	static bool Touches(const Vector3 &point,const AABoxClass &box) { return box.Contains(point); }
@@ -146,6 +178,9 @@ static void Look_Around(Grid &grid,int rounds)
 		FrustumClass frustum;
 		frustum.Init(camera,Vector2(-0.6f,-0.4f),Vector2(0.6f,0.4f),-0.2f,-Between(20,150));
 		Compare(grid,frustum);
+#ifdef GRID_TEST_MIRRORS
+		if (round == 0) Require(grid.Same_Visible_Objects(frustum),"PVS lookup and result order");
+#endif
 	}
 }
 
@@ -200,6 +235,12 @@ static void Check_Dense_Lists()
 	};
 	auto check = [&](unsigned capacity) {
 		Require(Check_List(objects.back(),objects.size(),capacity),"bounded storage and reverse indices");
+		Matrix3D camera(true);
+		camera.Set_Translation(Vector3(2,2,5));
+		FrustumClass frustum;
+		frustum.Init(camera,Vector2(-.12f,-.12f),Vector2(.12f,.12f),-.25f,-10.0f);
+		Compare(grid,frustum);
+		Require(grid.Same_Visible_Objects(frustum),"dense PVS lookup and result order");
 		Compare(grid,home);
 		Compare(grid,away);
 		Compare(grid,home.Center);

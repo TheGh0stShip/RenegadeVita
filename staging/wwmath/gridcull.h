@@ -276,6 +276,31 @@ class GridListIterator
 {
 public:
 
+	struct BoxRow {
+		AABoxClass Box;
+		CullableClass *Object;
+	};
+
+	// Queries must leave the grid intact. Newer entries are first on the
+	// links and last in the array. Skip holes left by removed objects.
+	template<class Visitor>
+	static void Visit_Boxes(CullableClass *head,const Visitor &visit)
+	{
+		if (!head) return;
+		unsigned used;
+		if (const BoxRow *rows = Peek_Box_Rows(head,used)) {
+			while (used) {
+				const BoxRow &row = rows[--used];
+				if (row.Object) visit(row.Object,row.Box);
+			}
+			return;
+		}
+		for (GridListIterator it(head); !it.Is_Done(); it.Next()) {
+			CullableClass *obj = it.Peek_Obj();
+			visit(obj,obj->Get_Cull_Box());
+		}
+	}
+
 	GridListIterator(CullableClass * head)		{ First(head); }
 
 	void			First(CullableClass * head)	{ Head = head; CurObj = head; }
@@ -288,6 +313,7 @@ public:
 	CullableClass *	Peek_Obj(void)				{ return CurObj; }
 
 private:
+	static const BoxRow *Peek_Box_Rows(CullableClass *head,unsigned &used);
 
 	CullableClass *	Head;				// head of the list we're working in
 	CullableClass *	CurObj;			// node we're currently at.

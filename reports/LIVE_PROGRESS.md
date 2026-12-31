@@ -1,5 +1,9 @@
 # Live engineering progress
 
+## December 31, 2026
+
+[Dynamic visibility](DEV520_DIALOGUE_AND_VISIBILITY.md) · The two versions returned the same objects in order on 3,226 camera queries and 674,744 collision queries. All 455 host modules, nine fresh campaign reloads and the isolated ARM link passed. The next comparison uses M03 and M11 on PSTV.
+
 ## December 30, 2026
 
 [Repeat dialogue after dev519](campaign/M05_READINESS.md#repeat-conversations-in-m05-m07-and-m08) · In 15 matched host trials across M05, M07 and M08, speakers answered the second request 15 times, up from zero. M08 prisoners now use all three voice groups. All 455 host modules and nine campaign reloads passed. Both scripts linked on ARM. Console confirmation remains open.

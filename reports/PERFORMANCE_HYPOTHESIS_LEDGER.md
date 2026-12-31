@@ -1,5 +1,9 @@
 # Performance hypothesis ledger
 
+## December 31, 2026
+
+[Dynamic visibility](DEV520_DIALOGUE_AND_VISIBILITY.md#visibility) can reuse the existing grid boxes. Moving the camera test ahead of the visibility lookup would skip lazy updates, so that lookup stays first. The host collector preserved all 272,040 results and cut median paired query CPU time by 35.0%. Keep it for the PSTV comparison. Timing for ordinary box queries varied, and the change adds no grid memory. Visual checks remain open.
+
 ## Dev516 · December 29, 2026
 
 [Grid queries](DEV516_DENSE_GRID.md) examined 8,846,925 objects for 85,419 axis-aligned hits in a 500-frame M11 replay. Compact copies reduced median complete simulation CPU time by 19.38% in 12 paired host trials. On M10 the separate query timer rose from 3.02 to 3.54 µs including maintenance instrumentation. Complete simulation cost fell by 2.02%. The largest estimated additional ARM payload was 51,808 bytes. All 674,744 ordered comparisons matched. Tested on PSTV. Matched M11 openings both missed 12 of 119 intervals. Movement fell from 32.70 to 31.07 FPS. M03 missed 37 of 119, up from 13. Defer the release decision pending longer controlled comparisons, memory checks and visual review.

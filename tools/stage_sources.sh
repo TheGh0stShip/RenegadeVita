@@ -3421,6 +3421,19 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m08-prisoner-replies.patch"
 test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "14d5c1d68f80f5916f41ced0fc57cb12f45d3c04b11d5b469d0bd5031947fd79"
 
+test "$(sha256sum "$rv_stage/wwmath/colmath.h" | cut -d' ' -f1)" = "bac552796e3e4a3dd8042e51e297168f6605cdfe7018d9c7c3f668428b51dfdd"
+test "$(sha256sum "$rv_stage/wwmath/colmathfrustum.h" | cut -d' ' -f1)" = "31b1215275e743482622d7ce24a03eb8acde5946d92c4c9dd0603de7dd269d10"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "95b60a6bd615adee564932fe3ba59412b5ab1c013b976df251c32ce5a0cbae62"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "a86eff0b5404236eaf1d64d0d5a5e05cc36a22bfce5cf687f95d84ab2547602e"
+test "$(sha256sum "$rv_stage/wwphys/physgridcull.cpp" | cut -d' ' -f1)" = "7c4a89dbea6a38bd2981161b8fa3ffdbd78012772bf87dc1eb1de04ffff0598b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-grid-frustum-rejection.patch"
+test "$(sha256sum "$rv_stage/wwmath/colmath.h" | cut -d' ' -f1)" = "e2d1e1eb9059f454360480d315e5b9ddcfa7164816d02941196e286f089133c6"
+test "$(sha256sum "$rv_stage/wwmath/colmathfrustum.h" | cut -d' ' -f1)" = "a5c4750e71dc03d5f27fbe15642595fe44e374e05ded627caf082e1d6b9d0d91"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "db21c96a42dd324813acd223e380ad2b5f36f3fec2027277ec11adc2cd094b09"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "897a4d7050ce61dc88bf597bf7a74cdff7ac055b0d9ce4d4cba2e57ba718998e"
+test "$(sha256sum "$rv_stage/wwphys/physgridcull.cpp" | cut -d' ' -f1)" = "f89e71f186cda9dd6e265ab5a73e97db6fc49353227fe4c31c1d1e38ffd52424"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

@@ -25,9 +25,13 @@ PRISTINE_VIS_FILES = (
     "vistablemgr.h",
 )
 # The tree also carries rays. A sight ray whose answer is known skips plain
-# meshes, a ray of the weather searches the nearer branch first, and the grid of
-# moving objects steps over its empty cells; these places are the whole difference,
-# and none is visibility.
+# meshes and a weather ray searches the nearer branch first. The grid skips
+# empty cells and visits cached boxes in the original order. Pin the two leaf
+# bodies independently. test_grid_used_cells runs both with a recording PVS.
+GRID_LEAF_SHA256 = (
+    "748a0ccbb100d2156cf2ceb0d256aa4863eb28c0cb9a2bf1a5c38d57f6be376e",
+    "e38e4c970e0e1a7915822c6a9563319e9a4916dbc020e207c21632a182261684",
+)
 # Pin both reviewed implementations of the static ray walk. Compare every
 # byte outside the walk with upstream, including all visibility functions.
 # test_nearest_first_ray exercises traversal order, ties and pose updates.
@@ -126,6 +130,16 @@ class VisCullingContractTests(unittest.TestCase):
         for name in PRISTINE_VIS_FILES:
             up = (UPSTREAM / name).read_bytes().replace(b"\r", b"")
             st = (ROOT / "staging/wwphys" / name).read_bytes().replace(b"\r", b"")
+            if name == "physgridcull.cpp":
+                start = b"inline void PhysGridCullClass::collect_visible_objects_in_leaf\n"
+                bodies = []
+                for source, expected in zip((up, st), GRID_LEAF_SHA256):
+                    self.assertEqual(source.count(start), 1)
+                    pos = source.index(start)
+                    body = source[pos:source.index(b"\n}", pos) + 2]
+                    self.assertEqual(hashlib.sha256(body).hexdigest(), expected)
+                    bodies.append(body)
+                st = st.replace(bodies[1], bodies[0], 1)
             if name == "physaabtreecull.cpp":
                 prefix = b"return Verify_Recursive(RootNode,error_report);\n}\n\n\n"
                 suffix = b"bool PhysAABTreeCullClass::Cast_AABox_Recursive"

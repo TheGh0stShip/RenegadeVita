@@ -49,6 +49,23 @@
 #include "vector3.h"
 #include "lineseg.h"
 #include "frustum.h"
+#include "colmathplane.h"
+
+// A leaf only needs the OUTSIDE result. Keep the original plane order,
+// signed corner and coincidence tolerance. Tree nodes still classify both
+// corners to tell INSIDE from OVERLAPPED and update their plane masks.
+inline bool CollisionMath::Box_Outside_Frustum(const FrustumClass &frustum,const AABoxClass &box)
+{
+	for (int i = 0; i < 6; ++i) {
+		const PlaneClass &plane = frustum.Planes[i];
+		Vector3 extent;
+		get_far_extent(plane.N,box.Extent,&extent);
+		Vector3 near_corner = -extent;
+		near_corner += box.Center;
+		if (Overlap_Test(plane,near_corner) == POS) return true;
+	}
+	return false;
+}
 
 /*
 ** Inline collision functions dealing with frustums

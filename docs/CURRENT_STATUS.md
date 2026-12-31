@@ -8,7 +8,7 @@ Updated December 31, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](
 
 ## Campaign status
 
-**[Dev522](../reports/DEV522_RETAIL_FONTS.md) is an internal alpha.** The [PSTV captures](../reports/DEV522_RETAIL_FONTS.md#pstv-captures) show all 15 text styles and the M05 pause menu. Host checks also cover long messages, control edits, the M03 beach radio and M05 escorts. Public dev419 and dev433 still need both loose retail fonts.
+**[Dev522](../reports/DEV522_RETAIL_FONTS.md) is an internal alpha.** The [handheld](../reports/DEV522_RETAIL_FONTS.md#handheld-captures) and [PSTV captures](../reports/DEV522_RETAIL_FONTS.md#pstv-captures) show all 15 text styles and the M05 pause menu. Host checks also cover long messages, control edits, the M03 beach radio and M05 escorts. Public dev419 and dev433 still need both loose retail fonts.
 
 **[Dev520](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha.** On PSTV, pressing Triangle twice produced a different second reply from an M05 civilian and an M08 prisoner. Using either M06 panel completed objective 609 and cleared both prompts in the save. [Invert Look](CONTROLS.md#invert-vertical-look) reversed vertical camera movement. These checks used prepared saves.
 

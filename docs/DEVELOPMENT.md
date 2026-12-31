@@ -4,7 +4,7 @@ Use an evidence-led loop: inspect the original owner, make the smallest coherent
 
 ## Check all 15 text styles on PSTV
 
-Build with `RENEGADE_DEVELOPMENT_CHECKPOINT=1` and install the full local VPK. With the game closed, create two files in `ux0:data/renegade/user/config/` for one launch.
+Build with `RENEGADE_DEVELOPMENT_CHECKPOINT=1` and install the full local VPK. The same procedure works on [a handheld Vita](../reports/DEV522_RETAIL_FONTS.md#handheld-captures). With the game closed, create two files in `ux0:data/renegade/user/config/` for one launch.
 
 - Put `RVEV1 stills=3` followed by a newline in `run-recorder-v1.txt`.
 - Create `font-proof-v1.flag` to request a single test frame before the intro.

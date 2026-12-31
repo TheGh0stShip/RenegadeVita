@@ -30,6 +30,32 @@ interleaved left and right samples. Gaps can occur during loading.
 Movie audio and microphone input are outside this path. Omitting
 `audio=1` leaves existing silent video requests unchanged.
 
+## How much data would a live feed send?
+
+Dev522 records to local files. A future PC receiver could take the existing
+480 × 272 JPEG frames and timestamped stereo samples, show them live and
+encode H.264 video and AAC audio on the PC. Sending the files' contents as
+they arrive would require the following payload rates for three short PSTV
+gameplay samples.
+
+| Recording | Pictures | Duration | Mean | Busiest second |
+| --- | ---: | ---: | ---: | ---: |
+| [Dev501 M03](../reports/DEV501_HARDWARE.md) | 198 | 7.34 s | 6.55 Mbps | 7.95 Mbps |
+| [Dev502 M03](../reports/DEV502_HARDWARE.md) | 202 | 6.46 s | 7.29 Mbps | 8.10 Mbps |
+| [Dev505 M10](../reports/DEV505_HARDWARE.md) | 670 | 21.68 s | 6.61 Mbps | 8.36 Mbps |
+
+The counts come from the original hash-verified recordings. The mean uses
+all JPEG and stereo block bytes from the first mission picture up to the
+timestamp of the last, excluding that last picture. The peak uses a sliding
+one-second window. Both exclude menus, network overhead and pictures the
+recorder dropped. Faster capture or more detailed scenes can need more
+bandwidth.
+
+Before using a live feed for test evidence, check audio sync and count
+dropped and delayed pictures on each device. A slow connection should
+drop video frames without blocking the game or the audio mixer. Keep
+native 960 × 544 stills for checking small text.
+
 ## Other capture methods
 
 | Mechanism | Current status | What it captures |

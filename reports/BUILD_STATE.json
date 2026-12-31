@@ -51,9 +51,30 @@
       "images_verified": 43,
       "original_executable_restored": true,
       "tracked_files_restored": 23,
-      "handheld_tested": false,
       "sheet_bmp_sha256": "5b91f63fa73b41c34178945c08917e091ad35d4969f2af20fc3fe16164b343db",
       "eva_bmp_sha256": "f6279c664ca763162e4aac2f6b4de75a847cad5475ace8209c5428f398169c28"
+    },
+    "handheld": {
+      "test": "M05 from a prepared save, menus and EVA",
+      "verified_session_sha256": "6a83b98dad8ab516c89753e3f3818cf66b187518817cd41cc65af0aa552dbbf0",
+      "clean_exit": false,
+      "capture_stop": "Input transfer failed after EVA opened",
+      "separate_exit_test": {
+        "direct_m05_checkpoint": true,
+        "style_probe_passes": 5,
+        "recorder": false,
+        "clean_exit": true,
+        "verified_session_sha256": "170fe456d103cf5e508bc15e82a109578ec9daee8161f231974b45f4ee994963"
+      },
+      "styles_visible": 15,
+      "style_probe_passes": 3,
+      "images_verified": 40,
+      "original_executable_restored": true,
+      "tracked_files_restored": 29,
+      "sheet_bmp_sha256": "5b91f63fa73b41c34178945c08917e091ad35d4969f2af20fc3fe16164b343db",
+      "eva_bmp_sha256": "6cd50928d854e70b8598300439f63fb1851fb5e42207805638b7813fd3d17f2d",
+      "input": "title development controls",
+      "prior_attempt": "Remote Cross failed at menu. Stopped and restored before retry."
     }
   },
   "dev520_dialogue_and_visibility_20261231": {

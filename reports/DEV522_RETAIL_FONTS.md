@@ -52,13 +52,34 @@ Every one of the five font checks reported the two application paths and visible
 
 I verified all 43 images against their PSTV file hashes and inspected the font sheet, main menu, Single Player, save list, loading screen, gameplay HUD and EVA. Dev521 had also returned all 15 samples and 37 verified images. The screenshots are lossless PNG conversions of native 960 × 544 captures.
 
-The samples establish that the packaged fonts display on this PSTV. They leave other languages, whole subtitle tracks, ordinary-play verification of the new mission interactions, handheld testing and full campaign acceptance open.
+The samples establish that the packaged fonts display on this PSTV. Other languages, whole subtitle tracks, the new mission interactions in ordinary play and full campaign acceptance remain open.
 
 | Original dev522 evidence | SHA-256 |
 | --- | --- |
 | Session log | `8cdc853659fae1461cdf4e1d54297133621bb66e77e470d46e890c084d476cbb` |
 | Font sheet BMP | `5b91f63fa73b41c34178945c08917e091ad35d4969f2af20fc3fe16164b343db` |
 | EVA BMP | `f6279c664ca763162e4aac2f6b4de75a847cad5475ace8209c5428f398169c28` |
+
+## Handheld captures
+
+**The PS Vita and PSTV produced identical font sheets and M05 loading screens.** I compared the original 960 × 544 BMP files byte for byte. The [font sample above](#pstv-captures) shows the result on both devices.
+
+On the handheld, I used the game's development controls to select Single Player → Load Game and open the same M05 save. The game read both TTFs from the installed application at each of three checks. All 45 style checks showed visible letters and numbers. I verified all 40 stills against the hashes from the device and reviewed the menu, save selection, loading screen, HUD and EVA.
+
+![Deadly Reunion briefing and loading hints on PS Vita](../docs/media/vita/dev522-loading.png)
+
+![M05 in play on PS Vita with the civilian label and HUD](../docs/media/vita/dev522-hud.png)
+
+**Exit testing used a separate run.** The first remote Cross command failed at the main menu. The second run yielded the pictures above. The test driver stopped the game after a button transfer failed in EVA. For the last run, I disabled recording and loaded the same M05 save directly through the development checkpoint option. I opened EVA, confirmed Exit Game, returned to the main menu and quit normally. The log recorded all 15 styles at five points in that run and a clean shutdown. After every test, the original executable and all 29 tracked handheld files matched their previous hashes.
+
+| Original handheld evidence | SHA-256 |
+| --- | --- |
+| Menu and capture log | `6a83b98dad8ab516c89753e3f3818cf66b187518817cd41cc65af0aa552dbbf0` |
+| Font sheet BMP | `5b91f63fa73b41c34178945c08917e091ad35d4969f2af20fc3fe16164b343db` |
+| M05 loading BMP | `40bb308135551fe7094bea21df088be52a160bf30a6bcdae5045483f8d9b6e15` |
+| HUD BMP | `ca5c3a2b072119519d37bacebb075f2fe6f39ac488bef20047431db4acfbb3af` |
+| EVA BMP | `6cd50928d854e70b8598300439f63fb1851fb5e42207805638b7813fd3d17f2d` |
+| Separate exit log | `170fe456d103cf5e508bc15e82a109578ec9daee8161f231974b45f4ee994963` |
 
 ## Build checks
 

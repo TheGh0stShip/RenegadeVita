@@ -18,6 +18,7 @@ from pathlib import Path
 
 FORBIDDEN_ARTIFACT_EXTENSIONS = {
     ".vpk",
+    ".ttf",
     ".elf",
     ".self",
     ".core",

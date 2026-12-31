@@ -59,6 +59,7 @@
 #include "a35_game_random.h"
 #include "a35_level_texts.h"
 #include "ww3d_vita_renderer.h"
+#include "renegade_freetype_font_provider.h"
 #include "ww3d_vita_ffp_program_warm.h"
 
 #include "assetmgr.h"
@@ -780,7 +781,10 @@ bool Validate_StyleMgr_Font_Glyphs(const char *scope)
 		{ StyleMgrClass::FONT_INGAME_SUBTITLE_TXT, "FONT_INGAME_SUBTITLE_TXT" },
 		{ StyleMgrClass::FONT_INGAME_HEADER_TXT, "FONT_INGAME_HEADER_TXT" }
 	};
+	static_assert(sizeof(probes) / sizeof(probes[0]) == StyleMgrClass::FONT_MAX,
+		"Probe every original StyleMgr font");
 	bool ok = true;
+	unsigned both_glyphs = 0;
 	for (unsigned index = 0U; index < sizeof(probes) / sizeof(probes[0]);
 		++index) {
 		FontCharsClass *font = StyleMgrClass::Peek_Font(probes[index].style);
@@ -828,6 +832,7 @@ bool Validate_StyleMgr_Font_Glyphs(const char *scope)
 		const bool font_ok = height > 0 &&
 			(spacing_a > 0 || spacing_0 > 0) &&
 			(glyph_a_ok || glyph_0_ok);
+		if (font_ok && glyph_a_ok && glyph_0_ok) ++both_glyphs;
 		if (!font_ok) ok = false;
 		A30_Vita_Log("A4 frontend/text: StyleMgr font probe scope=%s font=%s ptr=%p height=%d spacing_A=%d spacing_0=%d width_A=%d width_0=%d visible_A=%u columns_A=%u visible_0=%u columns_0=%u ok=%d\n",
 			scope != NULL ? scope : "unknown", probes[index].name,
@@ -835,6 +840,36 @@ bool Validate_StyleMgr_Font_Glyphs(const char *scope)
 			width_a, width_0, visible_pixels_a, visible_columns_a,
 			visible_pixels_0, visible_columns_0, font_ok ? 1 : 0);
 	}
+	A30_Vita_Log("A4 frontend/text: font sources scope=%s regatta=%s arial=%s both_glyphs=%u/%u\n",
+		scope != NULL ? scope : "unknown", RenegadeVita_Font_Source("Regatta"),
+		RenegadeVita_Font_Source("Arial MT"), both_glyphs, unsigned(StyleMgrClass::FONT_MAX));
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	// A single requested frame through the original sentence renderer exercises
+	// the atlas and GPU path too. No test overlay or file polling during play.
+	if (ok && scope && strcmp(scope, "frontend-menu-stylemgr") == 0 &&
+		Run_Recorder_Active() && remove("ux0:data/renegade/user/config/font-proof-v1.flag") == 0) {
+		std::unique_ptr<Render2DSentenceClass[]> rows(
+			new (std::nothrow) Render2DSentenceClass[StyleMgrClass::FONT_MAX]);
+		if (rows && WW3D::Begin_Render(true, true, Vector3(0, 0, 0)) == WW3D_ERROR_OK) {
+			float y = 16.0f;
+			for (unsigned i = 0; i < StyleMgrClass::FONT_MAX; ++i) {
+				FontCharsClass *font = StyleMgrClass::Peek_Font(probes[i].style);
+				char sample[80];
+				snprintf(sample, sizeof(sample), "%s   Ag 0129", probes[i].name + 5);
+				WideStringClass text;
+				text.Convert_From(sample);
+				rows[i].Set_Font(font);
+				rows[i].Build_Sentence(text);
+				rows[i].Set_Location(Vector2(28.0f, y));
+				rows[i].Draw_Sentence(0xFFFFFFFFU);
+				rows[i].Render();
+				y += font->Get_Char_Height() + 10.0f;
+			}
+			if (WW3D::End_Render() == WW3D_ERROR_OK)
+				Run_Recorder_Event_Now("font_sheet", "menu", 0U);
+		}
+	}
+#endif
 	if (!ok) {
 		A30_Vita_Log("A4 frontend/text: FAIL StyleMgr font glyph probe scope=%s; refusing to enter visually blank text state\n",
 			scope != NULL ? scope : "unknown");

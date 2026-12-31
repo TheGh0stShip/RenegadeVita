@@ -12,15 +12,11 @@ import zipfile
 from pathlib import Path
 
 from render_livearea import SIZES, png_geometry_bytes
+from vita_package import check_package
 
 
 SCHEMA_VERSION = 1
-EXPECTED_VPK_FILES = (
-    "eboot.bin", "sce_sys/icon0.png", "sce_sys/livearea/contents/bg0.png",
-    "sce_sys/livearea/contents/startup.png",
-    "sce_sys/livearea/contents/template.xml", "sce_sys/param.sfo",
-    "sce_sys/pic0.png",
-)
+
 DEFAULT_PROHIBITED = (
     "A3.5-dev1",
     "a35-dev1-runtime.log",
@@ -54,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--elf", required=True, type=Path)
     parser.add_argument("--self", required=True, type=Path)
     parser.add_argument("--vpk", required=True, type=Path)
+    parser.add_argument("--bundled-fonts", type=int, choices=(0, 1),
+                        help="require the exact retail pair (1) or external-only package (0)")
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--runtime-log", required=True)
     parser.add_argument("--output", required=True, type=Path)
@@ -89,8 +87,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with zipfile.ZipFile(args.vpk) as archive:
             names = tuple(sorted(archive.namelist()))
-            check("vpk_expected_entries", names == EXPECTED_VPK_FILES,
-                  ",".join(names))
+            try:
+                bundled = check_package(archive, None if args.bundled_fonts is None else bool(args.bundled_fonts))
+            except ValueError as error:
+                check("vpk_expected_entries", False, str(error))
+            else:
+                check("vpk_expected_entries", True, ",".join(names))
+                if bundled:
+                    check("retail_font_paths_in_elf", all(
+                        contains(elf_bytes, "app0:/" + name) for name in names if name.startswith("fonts/")),
+                        "Regatta Condensed LET and Arial MT")
             packaged = archive.read("eboot.bin")
             for name, dimensions in SIZES.items():
                 member = "sce_sys/livearea/contents/" + name if name in ("bg0.png", "startup.png") else "sce_sys/" + name

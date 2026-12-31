@@ -13,6 +13,12 @@ rv_candidate_label=${RENEGADE_CANDIDATE_LABEL:-A3.5-dev110}
 case "$rv_candidate_label" in A[0-9]*.[0-9]*-dev[0-9]*) ;; *) echo "Invalid candidate label: $rv_candidate_label" >&2; exit 2 ;; esac
 rv_candidate_stem=$(printf '%s' "$rv_candidate_label" | tr '[:upper:]' '[:lower:]' | tr -d '.')
 rv_vpk_content_id=EP9000-RNEGA3101_00-RENEGADEVITA0110
+rv_bundle_fonts=${RENEGADE_BUNDLE_RETAIL_FONTS:-1}
+case "$rv_bundle_fonts" in
+	1) rv_font_report="original Regatta Condensed LET and Arial MT (private local use)" ;;
+	0) rv_font_report="external fonts only" ;;
+	*) echo "RENEGADE_BUNDLE_RETAIL_FONTS must be 0 or 1" >&2; exit 2 ;;
+esac
 rv_m00_demo=${RENEGADE_M00_DEMO:-0}
 case "$rv_m00_demo" in 0|1) ;; *) echo "Invalid RENEGADE_M00_DEMO: $rv_m00_demo (expected 0 or 1)" >&2; exit 2 ;; esac
 rv_development_checkpoint=${RENEGADE_DEVELOPMENT_CHECKPOINT:-0}
@@ -229,6 +235,8 @@ cmake -S "$rv_root" -B "$rv_build" -G Ninja \
 	-DRENEGADE_CANDIDATE_LABEL="$rv_candidate_label" \
 	-DRENEGADE_VITA_M00_DEMO="$rv_m00_demo" \
 	-DRENEGADE_VITA_DEVELOPMENT_CHECKPOINT="$rv_development_checkpoint" \
+	-DRENEGADE_BUNDLE_RETAIL_FONTS="$rv_bundle_fonts" \
+	-DRENEGADE_RETAIL_ROOT="${RENEGADE_RETAIL_ROOT:-$rv_root/retail-pc}" \
 	-DRENEGADE_VITA_CONTENT_ID="$rv_vpk_content_id"
 grep -Fq "CCACHE_DIR=$rv_ccache_dir" "$rv_build/build.ninja"
 
@@ -363,7 +371,7 @@ grep -Fxq 'sce_sys/param.sfo' "$rv_vpk_contents"
 for rv_asset in sce_sys/icon0.png sce_sys/pic0.png sce_sys/livearea/contents/bg0.png sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/template.xml; do
 	grep -Fxq "$rv_asset" "$rv_vpk_contents"
 done
-test "$(wc -l < "$rv_vpk_contents")" -eq 7
+test "$(wc -l < "$rv_vpk_contents")" -eq "$((7 + 2 * rv_bundle_fonts))"
 unzip -p "$rv_vpk" sce_sys/param.sfo | strings | grep -Fxq "$rv_vpk_content_id"
 if grep -Eiq '(^|/)(retail|data)(/|$)|(^|/)(always[^/]*\.(dat|dbs)|[^/]+\.(mix|w3d|rva))$' "$rv_vpk_contents"; then
 	echo "Retail or custom asset content was unexpectedly packaged in the VPK." >&2
@@ -372,7 +380,7 @@ fi
 python3 "$rv_root/tools/verify_candidate_identity.py" \
 	--elf "$rv_elf" --self "$rv_self" --vpk "$rv_vpk" \
 	--candidate "$rv_candidate_label" --runtime-log "$rv_runtime_log" \
-	--output "$rv_identity_report"
+	--bundled-fonts "$rv_bundle_fonts" --output "$rv_identity_report"
 grep -Fq '"status": "PASS"' "$rv_identity_report"
 
 {
@@ -384,7 +392,7 @@ grep -Fq '"status": "PASS"' "$rv_identity_report"
 	echo "Restage mode: ${RENEGADE_FAST_RESTAGE:-0}"
 	echo "Fast tests: $rv_fast_tests"
 	echo "Focused contracts: loading screen, CombatGameMode load-finalization, shader cache/prewarm, indexed state, direct mesh base-pass replay, stage-1 multitexture boundary, streamed-dialogue fact/duration runtime metadata, skin submission, animation combo guard, conversation diagnostics, texture provenance, texture surface copy/upload ownership, retail DDS top-down upload ownership, DDS retained surface levels, camera/input route, audio provider, DDS-first texture boundary, original DDSFileClass tga-to-dds alias, original Commando frontend source/movie/menu/tutorial route"
-	echo "VPK contains: eboot.bin, sce_sys/param.sfo, and five project-authored LiveArea assets only"
+	echo "VPK fonts: $rv_font_report"
 	echo "Runtime log: $rv_runtime_log"
 } > "$rv_build_report"
 

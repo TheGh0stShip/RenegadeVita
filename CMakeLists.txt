@@ -910,6 +910,26 @@ add_custom_command(OUTPUT ${RENEGADE_LIVEAREA_FILES}
     "${RENEGADE_ROOT}/assets/branding/renegade-vita-banner.svg"
     "${RENEGADE_ROOT}/assets/branding/renegade-vita-startup.svg"
   VERBATIM)
+# Validate both original files on every packaging run. This target is not a
+# dependency of the compile-only CI target. Staging also keeps spaces in a
+# Steam install path out of vita_create_vpk's space-separated argument list.
+option(RENEGADE_BUNDLE_RETAIL_FONTS "Include the local retail fonts in private VPKs" ON)
+set(RENEGADE_RETAIL_ROOT "${RENEGADE_ROOT}/retail-pc" CACHE PATH "Renegade PC game directory")
+set(rv_font_files)
+if(RENEGADE_BUNDLE_RETAIL_FONTS)
+  set(rv_font_dir "${CMAKE_CURRENT_BINARY_DIR}/private-fonts")
+  add_custom_target(renegade_retail_fonts
+    COMMAND "${Python3_EXECUTABLE}" "${RENEGADE_ROOT}/tools/vita_package.py"
+      "${RENEGADE_RETAIL_ROOT}" "${rv_font_dir}"
+    BYPRODUCTS "${rv_font_dir}/54251___.TTF" "${rv_font_dir}/ARI_____.TTF"
+    VERBATIM)
+  set(rv_font_files
+    "${rv_font_dir}/54251___.TTF" fonts/54251___.TTF
+    "${rv_font_dir}/ARI_____.TTF" fonts/ARI_____.TTF)
+else()
+  target_compile_definitions(RenegadeVitaA31 PRIVATE RENEGADE_EXTERNAL_FONTS_ONLY=1)
+endif()
+
 # vita_create_vpk otherwise emits an empty CONTENT_ID field. Set the narrow
 # VitaSDK packaging flags immediately before the macro so only param.sfo changes.
 # ATTRIBUTE2=12 requests the extended user-memory budget; see the newlib
@@ -923,4 +943,5 @@ vita_create_vpk(RenegadeVita-${RENEGADE_CANDIDATE_LABEL}.vpk ${RENEGADE_VITA_TIT
 	     "${RENEGADE_LIVEAREA_DIR}/bg0.png" sce_sys/livearea/contents/bg0.png
 	     "${RENEGADE_LIVEAREA_DIR}/startup.png" sce_sys/livearea/contents/startup.png
 	     "${RENEGADE_ROOT}/assets/livearea/template.xml" sce_sys/livearea/contents/template.xml
+	     ${rv_font_files}
 )

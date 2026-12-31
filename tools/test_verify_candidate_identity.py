@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import struct
 import subprocess
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from tools.render_livearea import SIZES
 from tools.native_source_index import component_id, generate
@@ -105,6 +107,48 @@ class CandidateIdentityTests(unittest.TestCase):
                        "--output", str(output)]
             result = subprocess.run(command, text=True, capture_output=True, check=False)
             return result.returncode, json.loads(output.read_text(encoding="utf-8"))
+
+    def test_private_pair_inventory_and_bytes(self) -> None:
+        from tools import vita_package as v
+
+        def package(extra, bundled=None):
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w") as out:
+                for name in v.BASE_FILES:
+                    out.writestr(name, b"fixture")
+                for name, data in extra.items():
+                    out.writestr(name, data)
+            with zipfile.ZipFile(stream) as archive:
+                return v.check_package(archive, bundled)
+
+        first, second = v.RETAIL_FONTS
+        pair = {first: b"Regatta", second: b"Arial"}
+        self.assertFalse(package({}))
+        with self.assertRaises(ValueError):
+            package({}, True)
+        with self.assertRaises(ValueError):
+            package(pair, True)
+        fixture = {k: (len(b), hashlib.sha256(b).hexdigest()) for k, b in pair.items()}
+        with mock.patch.dict(v.RETAIL_FONTS, fixture):
+            self.assertTrue(package(pair, True))
+            for bad in ({first: pair[first]}, {**pair, second: b"AriaX"},
+                        {**pair, "fonts/other.ttf": b"x"}, {**pair, "Data/always.dat": b"x"}):
+                with self.assertRaises(ValueError):
+                    package(bad)
+            with self.assertRaises(ValueError):
+                package(pair, False)
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "PC game with spaces"
+                root.mkdir()
+                dest = root.parent / "output"
+                for member, data in pair.items():
+                    (root / Path(member).name.lower()).write_bytes(data)
+                v.stage_fonts(root, dest)
+                self.assertEqual({p.name: p.read_bytes() for p in dest.iterdir()},
+                                 {Path(k).name: b for k, b in pair.items()})
+                (root / Path(second).name.lower()).unlink()
+                with self.assertRaises(ValueError):
+                    v.stage_fonts(root, dest)
 
     def test_accepts_coherent_identity(self) -> None:
         log_path = f"ux0:data/renegade/user/logs/{CANDIDATE.lower().replace('.', '')}-runtime.log"

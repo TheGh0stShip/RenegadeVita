@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <vector>
 
@@ -21,6 +22,7 @@ namespace {
 
 struct FontFace {
 	char family[64];
+	const char *source = nullptr;
 	std::vector<unsigned char> data;
 	FT_Face face = nullptr;
 	std::vector<unsigned char> vdmx;
@@ -32,7 +34,7 @@ struct FontFace {
 };
 
 struct FontCandidateList {
-	const char *files[8];
+	const char *files[9];
 	size_t count;
 };
 
@@ -62,6 +64,9 @@ FontCandidateList Retail_Font_Files(const char *family)
 		Equal_No_Case(family, "Regatta") ||
 		Equal_No_Case(family, "54251___")) {
 		const char *files[] = {
+#if !defined(RENEGADE_EXTERNAL_FONTS_ONLY)
+			"app0:/fonts/54251___.TTF",
+#endif
 			"54251___.TTF",
 			"Data\\54251___.TTF",
 			"DATA\\54251___.TTF",
@@ -79,6 +84,9 @@ FontCandidateList Retail_Font_Files(const char *family)
 		Equal_No_Case(family, "ArialMT") ||
 		Equal_No_Case(family, "ARI_____")) {
 		const char *files[] = {
+#if !defined(RENEGADE_EXTERNAL_FONTS_ONLY)
+			"app0:/fonts/ARI_____.TTF",
+#endif
 			"ARI_____.TTF",
 			"Data\\ARI_____.TTF",
 			"DATA\\ARI_____.TTF",
@@ -101,7 +109,27 @@ FontCandidateList Retail_Font_Files(const char *family)
 
 bool Read_Retail_Font(const char *filename, std::vector<unsigned char> *data)
 {
-	if (filename == nullptr || data == nullptr || _TheFileFactory == nullptr) return false;
+	if (filename == nullptr || data == nullptr) return false;
+#if !defined(RENEGADE_EXTERNAL_FONTS_ONLY)
+	// These names come only from Retail_Font_Files. app0 is read-only and
+	// outside the game's retail and user namespaces. Keep the face in memory
+	// like the FileFactory path so no handle survives a suspend or reload.
+	constexpr char prefix[] = "app0:/fonts/";
+	if (std::strncmp(filename, prefix, sizeof(prefix) - 1) == 0) {
+		std::FILE *stream = std::fopen(filename, "rb");
+		if (stream == nullptr) return false;
+		const long size = std::fseek(stream, 0, SEEK_END) == 0 ? std::ftell(stream) : -1L;
+		bool read = false;
+		if (size > 0 && size <= 16 * 1024 * 1024 && std::fseek(stream, 0, SEEK_SET) == 0) {
+			data->resize(static_cast<size_t>(size));
+			read = std::fread(data->data(), 1, data->size(), stream) == data->size();
+		}
+		std::fclose(stream);
+		if (!read) data->clear();
+		return read;
+	}
+#endif
+	if (_TheFileFactory == nullptr) return false;
 	FileClass *file = _TheFileFactory->Get_File(filename);
 	if (file == nullptr) return false;
 	bool read = false;
@@ -139,6 +167,7 @@ FontFace *Find_Face(const char *family)
 		if (Read_Retail_Font(candidates.files[index], &entry.data) &&
 			FT_New_Memory_Face(g_library, entry.data.data(),
 				static_cast<FT_Long>(entry.data.size()), 0, &entry.face) == 0) {
+			entry.source = candidates.files[index];
 			loaded = true;
 			break;
 		}
@@ -275,6 +304,16 @@ float Line_Width(FontFace *font, int pixels, int weight, const uint16_t *text, i
 }
 
 } // namespace
+
+const char *RenegadeVita_Font_Source(const char *family)
+{
+	const FontCandidateList candidates = Retail_Font_Files(family);
+	if (candidates.count) {
+		for (const FontFace &face : g_faces)
+			if (Equal_No_Case(face.family, candidates.files[0])) return face.source;
+	}
+	return "unloaded";
+}
 
 int RenegadeVita_Font_Height(const char *family, int point_size, bool)
 {

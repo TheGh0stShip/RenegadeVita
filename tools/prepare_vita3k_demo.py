@@ -13,6 +13,7 @@ import stat
 import zipfile
 
 from renegade_asset_manifest import build_manifest
+from vita_package import RETAIL_FONTS, check_package
 
 
 def digest(path: Path) -> str:
@@ -92,6 +93,7 @@ def main() -> None:
     save()
     try:
         with zipfile.ZipFile(args.vpk) as archive:
+            check_package(archive)
             files = [item for item in archive.infolist() if not item.is_dir()]
             names = set()
             for item in files:
@@ -100,7 +102,8 @@ def main() -> None:
                 if (path.is_absolute() or ".." in path.parts or "\\" in item.filename or
                         ":" in item.filename or key in names or
                         stat.S_ISLNK(item.external_attr >> 16) or
-                        not (item.filename == "eboot.bin" or path.parts[0] == "sce_sys") or
+                        not (item.filename == "eboot.bin" or path.parts[0] == "sce_sys" or
+                             item.filename in RETAIL_FONTS) or
                         item.file_size > 128 * 1024 * 1024):
                     raise ValueError(f"Refusing non-title or unsafe VPK member: {item.filename}")
                 names.add(key)

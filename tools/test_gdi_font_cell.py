@@ -69,6 +69,8 @@ static void Rows(const char *family, int points, bool bold, unsigned short ch, i
 }
 
 int main(int argc, char **argv) {
+	const bool packaged = strcmp(argv[1], "package-only") == 0;
+	if (packaged) _TheFileFactory = nullptr;
 	FileFactoryClass::small = argv[1];
 	FileFactoryClass::large = argv[2];
 	const struct { const char *family; int points, height, ascent; } styles[] = {
@@ -93,7 +95,10 @@ int main(int argc, char **argv) {
 		const int above = (100 * em + 2047) / 2048;
 		assert(first == style.ascent - above || first == style.ascent - above + 1);
 	}
+	assert(!strcmp(RenegadeVita_Font_Source("Regatta"), packaged ? "app0:/fonts/54251___.TTF" : "54251___.TTF"));
+	assert(!strcmp(RenegadeVita_Font_Source("Arial MT"), packaged ? "app0:/fonts/ARI_____.TTF" : "ARI_____.TTF"));
 	RenegadeVita_Font_Shutdown();
+	assert(!strcmp(RenegadeVita_Font_Source("Arial MT"), "unloaded"));
 
 	// Damaged VDMX tables never read outside their bytes.
 	const unsigned char table[] = {0,0, 0,1, 0,1, 1,1,1,1, 0,12, 0,1, 11,11, 0,11, 0,11, 0xff,0xfd};
@@ -174,6 +179,28 @@ class GdiFontCellTests(unittest.TestCase):
             (11, 11, -3), (12, 12, -3), (13, 13, -3), (16, 15, -3), (19, 18, -4), (21, 19, -5)]))
         large.write_bytes(font(1448, -1024, 0, 1811, 519, None))
         subprocess.run([str(self.exe), str(small), str(large)], check=True)
+
+    def test_package_without_loose_files_and_corrupt_fallback(self):
+        # Simulate the app0 mount in a separate working directory. The first
+        # pass has no FileFactory at all. The second forces both fallbacks.
+        with tempfile.TemporaryDirectory() as directory:
+            mount = Path(directory) / 'app0:' / 'fonts'
+            mount.mkdir(parents=True)
+            small, large = mount / 'ARI_____.TTF', mount / '54251___.TTF'
+            small.write_bytes(font(1854, -434, 67, 1854, 434, [
+                (11, 11, -3), (12, 12, -3), (13, 13, -3), (16, 15, -3), (19, 18, -4), (21, 19, -5)]))
+            large.write_bytes(font(1448, -1024, 0, 1811, 519, None))
+            subprocess.run([str(self.exe), 'package-only', 'none'], cwd=directory, check=True)
+            first, second = Path(directory) / 'external-a', Path(directory) / 'external-r'
+            small.rename(first)
+            large.rename(second)
+            small.write_bytes(b'not a font')
+            large.write_bytes(b'')
+            subprocess.run([str(self.exe), str(first), str(second)], cwd=directory, check=True)
+            if all((RETAIL / p.name).is_file() for p in (small, large)):
+                for p in (small, large):
+                    p.write_bytes((RETAIL / p.name).read_bytes())
+                subprocess.run([str(self.exe), 'package-only', 'none', 'retail'], cwd=directory, check=True)
 
     def test_retail_fonts(self):
         fonts = [RETAIL / 'ARI_____.TTF', RETAIL / '54251___.TTF']

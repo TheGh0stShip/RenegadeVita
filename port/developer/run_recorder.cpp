@@ -274,6 +274,11 @@ void Run_Recorder_Latch()
 		RunRecorderVideo::Start(video, options.video_rate, kVideoLimits, options.audio);
 }
 
+bool Run_Recorder_Active()
+{
+	return g_recorder.stills.Active();
+}
+
 void Run_Recorder_Note(const char *pilot_line)
 {
 	char reason[40];

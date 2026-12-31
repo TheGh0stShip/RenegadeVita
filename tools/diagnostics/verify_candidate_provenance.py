@@ -35,12 +35,8 @@ REQUIRED_FILES = {
     "sha_manifest": "{candidate}-SHA256SUMS.txt",
 }
 
-EXPECTED_VPK_FILES = (
-    "eboot.bin", "sce_sys/icon0.png", "sce_sys/livearea/contents/bg0.png",
-    "sce_sys/livearea/contents/startup.png",
-    "sce_sys/livearea/contents/template.xml", "sce_sys/param.sfo",
-    "sce_sys/pic0.png",
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from vita_package import BASE_FILES as EXPECTED_VPK_FILES, BUNDLED_FILES, RETAIL_FONTS
 OUTPUT_BASENAME = "{candidate}-CANDIDATE-PROVENANCE"
 
 
@@ -227,11 +223,13 @@ def _vpk_contents_check(path: Path) -> dict[str, object]:
         if line.strip()
     ]
     result["actual_entries"] = lines
-    if len(lines) != len(EXPECTED_VPK_FILES):
+    expected = BUNDLED_FILES if any(name in RETAIL_FONTS for name in lines) else EXPECTED_VPK_FILES
+    result["expected_entries"] = list(expected)
+    if len(lines) != len(expected):
         result["status"] = "FAIL"
         result["reason"] = "unexpected vpk contents count"
         return result
-    if tuple(sorted(lines)) != tuple(sorted(EXPECTED_VPK_FILES)):
+    if tuple(sorted(lines)) != expected:
         result["status"] = "FAIL"
         result["reason"] = "unexpected vpk contents entries"
         return result

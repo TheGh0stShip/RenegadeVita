@@ -15,6 +15,7 @@
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
 // Reads and removes the request. Only the first call of a process looks.
 void Run_Recorder_Latch();
+bool Run_Recorder_Active();
 // A line of the campaign pilot. Goals, help and a stuck player ask for a
 // picture; other lines are ignored.
 void Run_Recorder_Note(const char *pilot_line);
@@ -28,6 +29,7 @@ void Run_Recorder_Event_Now(const char *reason, const char *mission, unsigned fr
 void Run_Recorder_Settle();
 #else
 inline void Run_Recorder_Latch() {}
+inline bool Run_Recorder_Active() { return false; }
 inline void Run_Recorder_Note(const char *) {}
 inline void Run_Recorder_Event(const char *, unsigned = 0U) {}
 inline void Run_Recorder_Frame(const char *, unsigned) {}

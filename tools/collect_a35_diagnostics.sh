@@ -24,7 +24,7 @@ trap 'rm -rf -- "$rv_stage"' EXIT
 mkdir -p "$rv_stage/candidate" "$rv_stage/device-return"
 
 for rv_name in \
-	RenegadeVita-"$rv_candidate".vpk RenegadeVita-"$rv_candidate".elf \
+	RenegadeVita-"$rv_candidate".elf \
 	RenegadeVita-"$rv_candidate".map RenegadeVita-"$rv_candidate".elf-header.txt \
 	RenegadeVita-"$rv_candidate".symbols.txt RenegadeVita-"$rv_candidate".vpk-contents.txt \
 	"$rv_candidate"-BUILD_REPORT.txt "$rv_candidate"-HOST-VALIDATION.log \
@@ -34,6 +34,12 @@ for rv_name in \
 	"$rv_candidate"-IDENTITY-VERIFICATION.json "$rv_candidate"-SCRIPT-LINK.json; do
 	test -f "$rv_dist/$rv_name" && cp -- "$rv_dist/$rv_name" "$rv_stage/candidate/"
 done
+
+# The VPK can contain the owner's retail fonts. Record its hash without
+# copying it into a diagnostic upload.
+if test -f "$rv_dist/RenegadeVita-$rv_candidate.vpk"; then
+	(cd "$rv_dist" && sha256sum "RenegadeVita-$rv_candidate.vpk") > "$rv_stage/candidate/vpk.sha256"
+fi
 
 rv_copy_evidence() {
 	rv_file=$1

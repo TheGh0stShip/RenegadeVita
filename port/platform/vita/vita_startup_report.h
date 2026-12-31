@@ -73,8 +73,13 @@ void Inspect(Report &report, Stat stat)
 		"ux0:data/renegade/retail/Data/M00_Tutorial.mix",
 		"ux0:data/renegade/retail/Data/stylemgr.ini",
 		"ux0:data/renegade/retail/Data/WWAudio.ini",
+#if defined(__vita__) && !defined(RENEGADE_EXTERNAL_FONTS_ONLY)
+		"app0:/fonts/54251___.TTF",
+		"app0:/fonts/ARI_____.TTF",
+#else
 		"ux0:data/renegade/retail/54251___.TTF",
 		"ux0:data/renegade/retail/ARI_____.TTF",
+#endif
 		"ur0:data/libshacccg.suprx",
 		"ur0:data/external/libshacccg.suprx"
 	};

@@ -5,7 +5,9 @@
 // Native replacement for the Win32 GDI rasterization hidden beneath the
 // original FontCharsClass.  The caller retains FontCharsClass' original glyph
 // cache, layout and alpha-4444 storage; this boundary only obtains glyph
-// coverage from user-supplied retail font resources through FileFactory.
+// coverage from the packaged retail pair or the original FileFactory sources.
+// Reports the selected face without opening a file or populating the cache.
+const char *RenegadeVita_Font_Source(const char *family);
 bool RenegadeVita_Font_Measure_Glyph(const char *family, int point_size,
 	bool bold, uint16_t character, int *width, int *height);
 bool RenegadeVita_Font_Rasterize_Glyph(const char *family, int point_size,

@@ -8,6 +8,7 @@ source-cache/
 *.tar.gz
 *.zip
 *.vpk
+*.[Tt][Tt][Ff]
 *.elf
 *.self
 *.psp2dmp

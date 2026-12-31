@@ -401,6 +401,8 @@ private:
 	int Evade_Side = 1;
 	int Pickup_ID = 0;
 	float Pickup_Time = 0, Pickup_Limit = 10;
+	Vector3 Pickup_Origin;
+	float Pickup_Still = 0;
 	int Ignored[32] = {};		// pickups that gave nothing or could not be reached
 	int Ignored_Count = 0;
 	Vector3 Wanted;
@@ -2039,20 +2041,38 @@ bool Pilot::Collect()
 		object = pickup;
 		Pickup_ID = pickup->Get_ID();
 		Pickup_Time = Now;
+		Pickup_Origin = Position;
+		Pickup_Still = 0;
 		Pickup_Limit = 10 + (Where(pickup) - Position).Length() * 0.5f;
 		Log("pickup id=%d preset=%s distance=%.1f", Pickup_ID, Preset(pickup), (Where(pickup) - Position).Length());
 		Drop_Path();
 		Path_Time = -100;
 		Path_Failures = 0;
+	} else if ((Position - Pickup_Origin).Length2() >= 0.6f * 0.6f) {
+		// A climb or a walk around a corner can lead away from the pickup.
+		Pickup_Origin = Position;
+		Pickup_Still = 0;
+	} else {
+		// The path can end against a wall. Only count active collection
+		// time and never let one slow frame exhaust the entire allowance.
+		Pickup_Still += std::min(Step, 0.1f);
 	}
-	Go_To(Where(object), 0.1f);
-	if (Now - Pickup_Time > Pickup_Limit) {
-		Log("pickup_ignored id=%d", Pickup_ID);
+	const bool blocked = !Assisted && Pickup_Still >= 2.5f;
+	if (!blocked) Go_To(Where(object), 0.1f);
+	if (blocked || Now - Pickup_Time > Pickup_Limit) {
+		Log("pickup_ignored id=%d blocked=%d", Pickup_ID, int(blocked));
 		Ignored[Ignored_Count++ % 32] = Pickup_ID;
 		Pickup_ID = 0;
 		Drop_Path();
+		if (blocked) {
+			Exploring = false;
+			Trail.clear();
+			Sidestep_Until = Unstick_Until = 0;
+			Path_Time = -100;
+			Path_Failures = Unstick_Count = 0;
+		}
 	}
-	return true;
+	return !blocked;
 }
 
 // ------------------------------------------------------------------ goals
@@ -2883,6 +2903,7 @@ void Pilot::Think()
 		}
 		Drop_Path();
 		Still_Time = Now;
+		Pickup_Still = 0;
 		Last_Response = Last_Tilt_Command = 0;
 		Goal_Start = Goal_Open ? Goal_Start + Step : Now;	// scenes do not count
 		Best_Gap_Time = Now;
@@ -2902,6 +2923,7 @@ void Pilot::Think()
 		if (riding) { Still_Time = Now; Sidestep_Until = 0; }
 		if (riding && Rides <= 3) { Goal_Start += Step; Best_Gap_Time = Now; }	// up and down again leads nowhere
 		const bool collecting = riding || Collect();
+		if (riding || !collecting) Pickup_Still = 0;
 		if (collecting && !riding) { Goal_Start += Step; Best_Gap_Time = Now; }
 		while (Current < Goal_Count) {
 			const Goal &goal = Goals[Current];

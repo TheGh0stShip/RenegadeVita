@@ -129,3 +129,38 @@ last presentation timestamps differ by 1.5 ms. The game’s FPS display
 is visible during gameplay. The earlier dev528 take stays in review.
 
 MP4 SHA-256 `bbdece2907ba7d332adc83da76ca79275c2da739cf4563a643681be8f7a56c32`
+
+## M03 · The Plot Erupts
+
+M03 started through the original campaign transition with 1,631
+briefing frames drawn. On Easy, the first attempt ended on the climb
+above the village. The second attempt reached the dock at 2,140.31
+seconds on the session’s game clock. Combat reported success at
+frame 36,687. The four-star score was visible for ten seconds. The
+M04 briefing drew all 858 frames and the game loaded Stowaway.
+
+The recording stays in review. After entering the base, the pilot
+left waypoint 32 for optional armor. The path request failed at
+1,741.66 seconds. The pickup was at height 12.9 and Havoc was still
+at 9.2 against the wall at 1,756.94 seconds. The pilot abandoned the
+pickup at 1,758.81 seconds. USB video shows the wall filling the view
+around 7:32 in the private export. That pause remains in the file.
+
+The 14:16 review MP4 includes the original briefing, the uninterrupted
+second attempt and the score screen. All 51,291 video frames decoded
+with stereo audio. The last timestamps differ by 2.167 ms.
+
+MP4 SHA-256 `66d27a2c1c6f9f9ac8a54db512c82b35457889bb950bfd23810beb098495cca5`
+
+## M04 · Stowaway
+
+The pilot rode the cargo lift to the cell deck. At 2,285.75 seconds,
+it diverted to optional pickup 102465 and returned to the same lift.
+Four more trips started before the test ended. The [dev530 ship
+route](DEV530_SHIP_AND_TOWN.md) keeps the pilot on the cell deck
+through the conversation and first key.
+
+The test stopped under operator control. The capture process exited
+successfully. The original executable and 29 tracked files matched
+their backups, temporary fonts were removed and the device was idle.
+The session log records no clean LiveArea exit.

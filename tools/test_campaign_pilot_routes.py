@@ -1484,6 +1484,76 @@ int main() {
 
 
 class PilotPathTests(unittest.TestCase):
+    def test_stalled_pickup_returns_control_to_current_waypoint(self):
+        start = SOURCE.index('if (!object) {', SOURCE.index('bool Pilot::Collect()'))
+        stop = SOURCE.index('\n}', start)
+        program = r'''
+#include <algorithm>
+#include <cassert>
+#include <vector>
+struct Point {
+    float x, z;
+    Point operator-(Point p) const { return {x-p.x, z-p.z}; }
+    float Length2() const { return x*x + z*z; }
+    float Length() const { return __builtin_sqrtf(Length2()); }
+};
+struct PowerUpGameObj { int Get_ID() const { return 42; } } item;
+Point Where(PowerUpGameObj *) { return {-67.3f, 12.9f}; }
+PowerUpGameObj *Pick_Pickup() { return &item; }
+const char *Preset(PowerUpGameObj *) { return "POW_Armor_050"; }
+void Log(const char *, ...) {}
+struct Pilot {
+    Point Position{-61.6f, 9.2f}, Pickup_Origin{};
+    int Ignored[32]{}, Ignored_Count = 0, Pickup_ID = 0, Path_Failures = 0, Unstick_Count = 0;
+    float Step, Now = 0, Pickup_Time, Pickup_Limit, Pickup_Still, Path_Time;
+    float Sidestep_Until = 0, Unstick_Until = 0;
+    bool Exploring = false, Assisted = false, path = false;
+    std::vector<int> Trail;
+    void Drop_Path() { path = false; }
+    void Go_To(Point, float) { path = true; }
+    bool collect(float step) {
+        Now += step;
+        Step = step;
+        auto *object = Pickup_ID ? &item : nullptr;
+        @COLLECT@
+    }
+};
+int main() {
+    for (float step : {0.016f, 0.033f, 0.050f}) {
+        Pilot p{};
+        assert(p.collect(step));
+        p.Exploring = true;
+        p.Trail.push_back(1);
+        p.Path_Failures = p.Unstick_Count = 2;
+        p.Sidestep_Until = p.Unstick_Until = p.Path_Time = 5;
+        while (p.collect(step)) {
+            p.Position.x += p.Position.x > -61.6f ? -0.08f : 0.08f;
+            assert(p.Now < 2.7f);
+        }
+        assert(p.Now >= 2.5f && !p.Pickup_ID && !p.path && !p.Exploring && p.Trail.empty());
+        assert(p.Ignored_Count == 1 && p.Ignored[0] == 42 && p.Path_Time < 0);
+        assert(!p.Path_Failures && !p.Unstick_Count && !p.Sidestep_Until && !p.Unstick_Until);
+    }
+    Pilot moving{};
+    assert(moving.collect(0.033f) && moving.collect(3)); // one long frame
+    for (int i = 0; i < 140; ++i) {
+        if (i == 35) moving.Position.x += 0.75f; // walking away around a corner
+        if (i == 70 || i == 105) moving.Position.z += 0.75f; // climbing
+        assert(moving.collect(0.033f) && moving.Pickup_ID == 42);
+    }
+    Pilot original{};
+    original.Assisted = true;
+    for (int i = 0; i < 60; ++i) assert(original.collect(0.05f));
+    assert(original.Pickup_ID == 42 && original.Ignored_Count == 0);
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "pilot-pickup"
+            subprocess.run(["c++", "-std=c++17", "-fsanitize=address,undefined",
+                            "-fno-sanitize-recover=all", "-no-pie", "-x", "c++", "-", "-o", str(binary)],
+                           input=program.replace("@COLLECT@", SOURCE[start:stop]), text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_vehicle_change_returns_both_solves_and_releases_the_previous_path(self):
         start = SOURCE.index("void Pilot::Read_World()")
         read = SOURCE[SOURCE.index("VehicleGameObj *ride =", start):SOURCE.index("if (Star) Star->Get_Position", start)]

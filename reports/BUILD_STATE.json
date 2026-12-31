@@ -1,4 +1,54 @@
 {
+  "dev531_pickup_20261231": {
+    "build": "A3.5-dev531",
+    "report": "reports/DEV531_BLOCKED_PICKUPS.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "pickup": {
+      "max_still_s": 2.5,
+      "reset_m": 0.6,
+      "max_step_s": 0.1,
+      "assisted": false
+    },
+    "host_easy": {
+      "assisted": false,
+      "search_locations_per_update": 3,
+      "m03_attempts_to_win": {
+        "fixed_16ms": 3,
+        "fixed_33ms": 3,
+        "fixed_50ms": 1,
+        "variable": 1,
+        "standard_search_33ms": 3
+      },
+      "m04_attempts_to_win": {
+        "fixed_33ms": null,
+        "variable": 2,
+        "fixed_50ms": 1
+      },
+      "m05_attempts_to_win": {
+        "fixed_33ms": 1,
+        "variable": 3,
+        "fixed_50ms": null
+      },
+      "m01_to_m03_complete": true,
+      "m02_restarts": 1,
+      "m04_to_m05_complete": false,
+      "m06_to_m07_complete": false
+    },
+    "focused_checks_passed": 118,
+    "retained_validation": "dev318",
+    "staging_verified_files": 1954,
+    "identity_checks_passed": 20,
+    "sha256": {
+      "vpk": "53c6394b5976da40f46e7a6b5bb6f52cad7f7aa065b10877cc9b873dcdc043d7",
+      "eboot": "b3466a8acb559cd7768198e92cb7b9f21a350285546a4b65a6ecd0a3e073b7a7",
+      "elf": "0a3832ef1a8e9126ba83ad55ecb03835655d8a68482bf2d6214b3679e7721cbd"
+    },
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "handheld": null
+  },
   "dev530_ship_20261231": {
     "build": "A3.5-dev530",
     "report": "reports/DEV530_SHIP_AND_TOWN.md",
@@ -130,6 +180,40 @@
         "stereo_hz": 48000,
         "last_pts_delta_ms": 1.5,
         "sha256": "bbdece2907ba7d332adc83da76ca79275c2da739cf4563a643681be8f7a56c32"
+      },
+      "m03": {
+        "attempts": 2,
+        "briefing_frames": 1631,
+        "attempt_one_restart_goal": 20,
+        "session_time_s": 2140.31,
+        "success_frame": 36687,
+        "score_stars": 4,
+        "score_frame": 600,
+        "completed": true,
+        "pickup_path_failed_s": 1741.66,
+        "pickup_abandoned_s": 1758.81,
+        "approved_for_upload": false,
+        "review_video": {
+          "duration_s": 855.697,
+          "decoded_frames": 51291,
+          "stereo_hz": 48000,
+          "last_pts_delta_ms": 2.167,
+          "sha256": "66d27a2c1c6f9f9ac8a54db512c82b35457889bb950bfd23810beb098495cca5"
+        },
+        "m04_briefing_frames": 858,
+        "m04_started": true
+      },
+      "m04": {
+        "first_lift_trips": 5,
+        "interrupted_while_going_to_prisoners": true,
+        "completed": false
+      },
+      "session": {
+        "controlled_stop": true,
+        "clean_exit": false,
+        "restored_files_verified": 29,
+        "verified_executable": true,
+        "log_sha256": "af020838ad4e51e87f99e53df27a6631b206ac1d4b477a619a1edd104df09176"
       }
     }
   },

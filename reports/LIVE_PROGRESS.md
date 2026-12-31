@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev530 ship and town](DEV530_SHIP_AND_TOWN.md) · [███░░░░░░░░░] 3/12 mission videos passed review. M13, M01 and M02 are ready. The handheld completed [M02 on dev529](DEV529_LIFT_AND_PARK.md) on the first attempt. The return lift took 6.94 seconds. M03 is in progress.
+[Dev531 pickup recovery](DEV531_BLOCKED_PICKUPS.md) · [███░░░░░░░░░] 3/12 mission videos passed review. The handheld finished [M03 on dev529](DEV529_LIFT_AND_PARK.md) with four stars. Its MP4 stays in review because Havoc faced a wall at the base. Dev531 is the candidate for the retake.
 
 [Dev528 dam route](DEV528_M02_DEPOT.md) · The first handheld attempt completed M02. Both audio channels and all 78,519 video frames decoded. The PC capture stopped during M03. The original executable and all 29 tracked files were restored and verified.
 

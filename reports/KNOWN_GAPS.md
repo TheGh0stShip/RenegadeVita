@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dev530](DEV530_SHIP_AND_TOWN.md) needs a handheld run through the ship and town. M05 still fails both linked host runs after M04. The [dev529 lift check](DEV529_LIFT_AND_PARK.md) passed on the handheld. M03 through M11 still need reviewed video.
+[Dev531](DEV531_BLOCKED_PICKUPS.md) needs handheld confirmation at the M03 base and the M04 lift. The [dev529 M03 win](DEV529_LIFT_AND_PARK.md) stays in video review. M04 through M11 need completed recordings. Both linked host tests from M04 failed on M05, and both runs from M06 failed on M07.
 
 [Dev528](DEV528_M02_DEPOT.md) confirmed the M02 depot route. The uphill camera and first FPS value after a live restart still need handheld checks. The complete M02 take includes a long search at the return lift.
 

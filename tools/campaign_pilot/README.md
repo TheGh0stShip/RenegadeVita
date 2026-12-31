@@ -102,6 +102,16 @@ After the tram tunnel entrance at 401080, stay on the way to 401102.
 A detour for a pickup near the side ledge held up one 16 ms replay for
 over five minutes. The turn into 400193 starts the original scene.
 
+## Leaving an unreachable pickup
+
+On an unassisted run the pilot returns to the current waypoint after
+2.5 seconds of trying to collect an optional pickup without moving
+0.6 metres. Movement in any direction counts, including a climb.
+Combat, scenes and lift rides interrupt the wait. A slow frame can
+add at most 0.1 seconds. The original time limit still bounds a
+longer detour. A required key or scripted interaction remains a goal
+until the game reports the result.
+
 ## Staying on the right deck in M04
 
 Keep the prisoner conversation and the first key on a direct route.

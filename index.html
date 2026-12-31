@@ -42,7 +42,7 @@
 <div class="split">
 <div><ol class="steps">
 <li><h3>Back up your saves</h3><p>Keep your existing package and copy <code>ux0:data/renegade/user/</code> somewhere safe before updating. The full port and the <a href="https://github.com/TheGh0stShip/Renegade-Vita-Demo">tutorial demo</a> need different data sets.</p></li>
-<li><h3>Copy your retail files</h3><p>Copy the complete <strong>Data</strong> folder, including Movies, unchanged. Place both loose fonts beside Data. Stock Steam files work without TT or W3DHub.</p>
+<li><h3>Copy your retail files</h3><p>Copy the complete <strong>Data</strong> folder, including Movies, unchanged. For both public downloads, place the two loose fonts beside Data. Stock Steam files work without TT or W3DHub.</p>
 <pre>ux0:data/renegade/retail/
 ├── 54251___.TTF
 ├── ARI_____.TTF
@@ -93,10 +93,11 @@
 <div class="history">
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Dev433 · Prerelease ↗</a><h3>Playtest build</h3><p>A PSTV finished M13 unassisted. Some levels load more slowly. Repeated M08 restarts left less graphics memory on a handheld. Watch for missing speech and delayed saves.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV502_CAMPAIGN_TIMING.md">Hardware testing ↗</a><h3>Further into the campaign</h3><p>Separate M03–M11 saves loaded on PSTV. A <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV506_HARDWARE.md">late M11 checkpoint</a> reached the ending. A full, unassisted campaign on hardware is still unverified.</p></article>
-<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md">Dev520 · Internal ↗</a><h3>Talking to NPCs twice</h3><p>I fixed a bug that left civilians and prisoners stuck after their first reply. On PSTV, using either M06 panel also cleared both prompts in the save.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV522_RETAIL_FONTS.md#pstv-captures">Dev522 · Internal ↗</a><h3>All 15 text styles on PSTV</h3><p>I checked the original fonts in the menus, loading screen, HUD and EVA. My local build reads them from the VPK. Dev419 and dev433 still need both font files beside Data.</p></article>
 </div>
 <p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance">16 matched PSTV runs</a>, dev520 averaged 36.56 FPS while moving in M03 and 25.98 FPS in M11. M11 still drops below 30 FPS regularly. The video below shows dev483. Both builds are internal.</p>
 <details><summary>Earlier hardware results and frame timings</summary>
+<p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md">Dev520 · Internal</a> fixed a bug that left civilians and prisoners silent after their first reply. On PSTV, using either M06 panel also cleared both prompts in the save.</p>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV519_LOOK_AND_OBJECTIVES.md">Dev519 · Internal</a> loaded M06 on PSTV and exited cleanly after 277 frames. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV518_CAMPAIGN_AND_SHADERS.md">Dev518 · Internal</a> recorded 240 frames at the M11 checkpoint.</p>
 <p>On PlayStation TV, <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV485_MOVIE_PLAYBACK.md">dev485 finished M02 from a checkpoint</a>. The <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV490_SOUND_LOADING.md">dev490 player build</a> repeated that route, played the full briefing, saved on the beach and accepted movement in M03. Both tests used timed controller input.</p>
 <p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV491_ANALOG_CONTROLS.md">dev491</a>, equal forward and sideways input now moves the player diagonally at 45° on PSTV. In four <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV493_WEATHER_PARTICLES.md">timing tests at the M02 dam</a>, faster snow updates and drawing brought the fixed view from 23.7 to 24.3 FPS.</p>

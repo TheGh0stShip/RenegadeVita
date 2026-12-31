@@ -25,7 +25,7 @@ enum { RENDER_MODE_AXIS_ALIGNED, RENDER_MODE_CAMERA_ALIGNED, RENDER_MODE_SURFACE
        VERTICES_PER_TRIANGLE = 3, MAX_IB_PARTICLE_COUNT = 2048, BUFFER_TYPE_DYNAMIC_DX8, dynamic_fvf_type };
 unsigned g_renegade_vita_kernels;
 
-// Use the production pool and both engine layouts, including during list churn.
+// Compare the original pool and the paged storage during particle churn.
 struct ListInputs {
 	enum { GROWTH_STEP = 256 };
 	unsigned ParticleCount = 0, _GlobalParticleCount = 0, PageCount = 4;
@@ -38,11 +38,22 @@ struct ListInputs {
 	unsigned _RandomNumber(unsigned lo, unsigned hi) { return lo + random() % (hi - lo + 1); }
 };
 #include "weather_lists.inc"
-using ParticleStruct = StagedList::ParticleStruct;
-static_assert(sizeof(ParticleStruct) == sizeof(OriginalList::ParticleStruct));
-static_assert(alignof(ParticleStruct) == alignof(OriginalList::ParticleStruct));
-static_assert(offsetof(ParticleStruct, Next) == 0);
-static_assert(offsetof(ParticleStruct, CurrentPosition) == sizeof(ParticleStruct *));
+using ParticleStruct = OriginalList::ParticleStruct;
+static_assert(sizeof(StagedList::ParticleStruct) == 72);
+static_assert(offsetof(StagedList::ParticleStruct, CurrentPosition) == 0);
+
+static void CheckPageLimits() {
+	StagedList::ParticlePages pages;
+	const unsigned limit = USHRT_MAX / (2 * VERTICES_PER_TRIANGLE);
+	for (unsigned cycle = 0; cycle < 2; ++cycle) {
+		for (unsigned i = 0; i < limit; ++i) pages.Append(i)->ElapsedTime = float(i);
+		for (unsigned i = 0; i < limit; ++i) WWASSERT(pages[i].ElapsedTime == float(i));
+		pages.Trim(257);
+		for (unsigned i = 0; i < 257; ++i) WWASSERT(pages[i].ElapsedTime == float(i));
+		for (unsigned i = 257; i < limit; ++i) pages.Append(i)->ElapsedTime = float(i);
+		pages.Trim(0);
+	}
+}
 
 template<class List>
 static void Advance(List &list, unsigned frame) {
@@ -74,14 +85,12 @@ static void CheckPool() {
 		Advance(current, frame);
 		WWASSERT(old.random == current.random && old.ParticleCount == current.ParticleCount);
 		auto *a = old.ParticleHead;
-		auto *b = current.ParticleHead;
 		unsigned live = 0;
-		while (a && b) {
-			if (live) {
-				WWASSERT(a->Prev && b->Prev && a->Prev->Next == a && b->Prev->Next == b);
-			} else {
-				WWASSERT(!a->Prev && !b->Prev);
-			}
+		while (a) {
+			WWASSERT(live < current.ParticleCount);
+			auto *b = &current.Particles[current.ParticleCount - 1 - live];
+			if (live) WWASSERT(a->Prev && a->Prev->Next == a);
+			else WWASSERT(!a->Prev);
 			WWASSERT(a->ElapsedTime == b->ElapsedTime && a->LifeTime == b->LifeTime);
 			WWASSERT(a->CollisionTime == b->CollisionTime && a->CollisionPosition == b->CollisionPosition);
 			WWASSERT(a->CurrentPosition == b->CurrentPosition && a->Velocity == b->Velocity);
@@ -89,17 +98,17 @@ static void CheckPool() {
 			WWASSERT(a->RenderMode == b->RenderMode && a->Page == b->Page);
 			settled += b->RenderMode == RENDER_MODE_SURFACE_ALIGNED;
 			a = a->Next;
-			b = b->Next;
 			++live;
 		}
-		WWASSERT(!a && !b && live == current.ParticleCount);
+		WWASSERT(!a && live == current.ParticleCount);
 		WWASSERT(live == current._GlobalParticleCount && live == old._GlobalParticleCount);
 		checked += live;
 	}
 	while (old.ParticleHead) old.Kill(old.ParticleHead);
-	while (current.ParticleHead) current.Kill(current.ParticleHead);
+	current.Step(1e6f);
+	WWASSERT(!current._GlobalParticleCount);
 	WWASSERT(!current.ParticleCount && !old.ParticleCount && checked && settled);
-	printf("Pool live checks=%u settled=%u\n", checked, settled);
+	printf("Live particle checks=%u settled=%u\n", checked, settled);
 }
 struct UV { float U, V; } TextureArray[12];
 struct Basis {
@@ -166,6 +175,7 @@ namespace DX8Wrapper {
 }
 
 struct Weather {
+	StagedList::ParticlePages Particles;
 	bool CameraPositionValid = true, DecayAfterCollision;
 	Vector3 CameraPosition;
 	float EmitterHeight = 20.f, HalfParticleWidth = .16f, HalfParticleHeight;
@@ -189,6 +199,18 @@ static Result Draw(RenderInfoClass &rinfo, std::vector<ParticleStruct> &particle
 	weather.DecayAfterCollision = decay;
 	weather.ParticleCount = particles.size();
 	weather.ParticleHead = particles.empty() ? nullptr : particles.data();
+	for (unsigned i = 0; !original && i < particles.size(); ++i) {
+		const auto &src = particles[particles.size() - 1 - i];
+		auto &dst = *weather.Particles.Append(i);
+		dst.CurrentPosition = src.CurrentPosition;
+		dst.Velocity = src.Velocity;
+		dst.SurfaceNormal = src.SurfaceNormal;
+		dst.ElapsedTime = src.ElapsedTime;
+		dst.CollisionTime = src.CollisionTime;
+		dst.LifeTime = src.LifeTime;
+		dst.Page = src.Page;
+		dst.RenderMode = src.RenderMode;
+	}
 	const auto render = original ? &Weather::Original : &Weather::Staged;
 	WW3D::sorted = true;
 	WW3D::queued = 0;
@@ -209,6 +231,7 @@ static void Compare(const Result &a, const Result &b) {
 }
 
 int main() {
+	CheckPageLimits();
 	CheckPool();
 	RenderInfoClass r;
 	for (unsigned i = 0; i < 6; ++i) {
@@ -233,6 +256,8 @@ int main() {
 				for (float delta : {nextafterf(d, -INFINITY), d, nextafterf(d, INFINITY)}) {
 					auto &p = edge[i++];
 					p.CurrentPosition = normal * delta;
+					p.Velocity = p.SurfaceNormal = Vector3(0.f, 0.f, 0.f);
+					p.ElapsedTime = p.CollisionTime = p.LifeTime = 0.f;
 					p.RenderMode = RENDER_MODE_CAMERA_ALIGNED;
 					p.Page = i % 4;
 					p.Next = i < edge.size() ? &edge[i] : nullptr;

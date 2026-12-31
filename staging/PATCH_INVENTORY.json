@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "9843d42cbf37225767ca545f258fb83728c563a9b79dabdab1a384e09b927d7e",
-  "patch_count": 945,
+  "stage_script_sha256": "56b7c4f0c2d6bd41e82cf1633e5364807c212c40f57edcdf40c8ec154e6dba29",
+  "patch_count": 946,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4555,6 +4555,11 @@
       "sha256": "91eaa46e3941fa0f5416bb3c5ebfb2cf98275ae5946a73d11cdec57fbe83e098"
     },
     {
+      "path": "port/patches/combat-weather-particle-pages.patch",
+      "stage_directory": "",
+      "sha256": "89619f9b6b1c293c5e91a634bc70cad8bfccfe024cd1c4dded6914208e500e8a"
+    },
+    {
       "path": "port/patches/wwphys-static-lookup.patch",
       "stage_directory": "",
       "sha256": "b9b499d6ff7bfba45dc63175010b70c2e85f9609fdd64f6faee7277721ca96e2"
@@ -4730,5 +4735,5 @@
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "dff8227b69dd0927dc1d4fd5788978e597c05c86abc7f76d3cabfea1fcdc0200"
+  "registry_sha256": "d47dbf3c5d63a572e909d3f4e522505d7cf49847697708aa882488355b05c023"
 }

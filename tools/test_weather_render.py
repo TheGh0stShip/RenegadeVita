@@ -17,7 +17,7 @@ def draw_loop(text):
 
 
 def particle_list(name, source):
-    """Compile the engine's pool nodes, list operations and per-frame particle loop."""
+    """Compile both layouts and their own per-frame particle loops."""
     header = source.with_suffix(".h").read_text("latin1")
     text = source.read_text("latin1")
 
@@ -26,25 +26,37 @@ def particle_list(name, source):
         return text[start:text.index("\n}", start) + 2]
 
     nodes = header.index("struct RayStruct : public AutoPoolClass")
-    particle = header.index("struct ParticleStruct : public AutoPoolClass", nodes)
-    end_nodes = header.index("};", particle) + 2
+    paged = "class ParticlePages" in header
+    end_nodes = header.index("\n\tprotected:", nodes) if paged else header.index(
+        "};", header.index("struct ParticleStruct :", nodes)) + 2
     can_spawn = header.index("Can_Spawn (const RayStruct", end_nodes)
-    update = text.index("particleptr = ParticleHead;", text.index("bool WeatherSystemClass::Update ("))
-    end = text.index("\n\t}", text.index("while (particleptr != NULL)", update)) + 3
+    if paged:
+        update = text.index("unsigned kept = 0;", text.index('WWPROFILE("Weather Drops");'))
+        end = text.index("\n\t}", text.index("ParticleCount = kept;", update))
+        storage, release, pool = "ParticlePages Particles;", "", ""
+        trim = "Particles.Trim(ParticleCount);"
+    else:
+        update = text.index("particleptr = ParticleHead;", text.index("bool WeatherSystemClass::Update ("))
+        end = text.index("\n\t}", text.index("while (particleptr != NULL)", update)) + 3
+        storage = "ParticleStruct *ParticleHead = nullptr;"
+        release = "void Kill(ParticleStruct *particleptr) " + body("void WeatherSystemClass::Kill (")
+        pool = f"DEFINE_AUTO_POOL({name}::ParticleStruct, ListInputs::GROWTH_STEP);"
+        trim = ""
     return f"""
 struct {name} : ListInputs {{
     {header[nodes:end_nodes]}
     bool {header[can_spawn:header.index(chr(10), can_spawn)]}
-    ParticleStruct *ParticleHead = nullptr;
+    {storage}
     RayStruct *RaySpawnPtr = nullptr, *RayHead = nullptr;
     bool Spawn(RayStruct *suppliedrayptr = nullptr) {body('bool WeatherSystemClass::Spawn (')}
-    void Kill(ParticleStruct *particleptr) {body('void WeatherSystemClass::Kill (')}
+    {release}
     void Step(float time) {{
         ParticleStruct *particleptr;
         {text[update:end]}
+        {trim}
     }}
 }};
-DEFINE_AUTO_POOL({name}::ParticleStruct, ListInputs::GROWTH_STEP);
+{pool}
 """
 
 

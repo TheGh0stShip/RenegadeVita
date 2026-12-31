@@ -15,6 +15,14 @@ def method(source, name):
 
 
 class ConversationOwnership(unittest.TestCase):
+    def test_category_patch_replays(self):
+        from tools.original_owner_source_replay import replay_to_patch
+
+        with tempfile.TemporaryDirectory(prefix="dialogue-lookup-") as folder:
+            name = "conversationmgr.cpp"
+            replay_to_patch(folder, "combat", [name], "combat-conversation-category-ownership.patch")
+            self.assertEqual((Path(folder) / name).read_bytes(), (COMBAT / name).read_bytes())
+
     def test_speakers_and_priority(self):
         header = (COMBAT / "physicalgameobj.h").read_text()
         active = (COMBAT / "activeconversation.cpp").read_text()
@@ -29,6 +37,11 @@ class ConversationOwnership(unittest.TestCase):
                     "Stop_Conversation", "Say_Next_Remark", "Think")]
         methods.extend(method(manager, "ConversationMgrClass::" + name)
                        for name in ("Is_Key_Conversation_Playing", "Think", "Find_Active_Conversation"))
+        # Both overloads return an owned definition, including when the same
+        # name or ID occurs in both the global catalog and the current level.
+        for arg in ("const char *conversation_name", "int conversation_id"):
+            begin = manager.index("ConversationClass *\nConversationMgrClass::Find_Conversation (" + arg + ")")
+            methods.append(manager[begin:manager.index("\n}", begin) + 2])
         start = commands.index("void\tStop_Conversation( int active_conversation_id )")
         methods.append(commands[start:commands.index("\n}", start) + 2])
         with tempfile.TemporaryDirectory(prefix="dialogue-owner-") as folder:

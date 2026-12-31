@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dynamic visibility](DEV520_DIALOGUE_AND_VISIBILITY.md) · The two versions returned the same objects in order on 3,226 camera queries and 674,744 collision queries. All 455 host modules, nine fresh campaign reloads and the isolated ARM link passed. The next comparison uses M03 and M11 on PSTV.
+[Campaign dialogue and visibility](DEV520_DIALOGUE_AND_VISIBILITY.md) · All 88,850 conversation lookups returned the original definitions. Three M10 trials that had each leaked 1,214 bytes finished cleanly. All 455 host modules, 84 sanitizer probes, nine campaign reloads and the isolated ARM link passed. The next check compares M03 and M11 on PSTV.
 
 ## December 30, 2026
 

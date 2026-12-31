@@ -3434,6 +3434,11 @@ test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "db21c96a42d
 test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "897a4d7050ce61dc88bf597bf7a74cdff7ac055b0d9ce4d4cba2e57ba718998e"
 test "$(sha256sum "$rv_stage/wwphys/physgridcull.cpp" | cut -d' ' -f1)" = "f89e71f186cda9dd6e265ab5a73e97db6fc49353227fe4c31c1d1e38ffd52424"
 
+test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = "731c323d416132b7d62795dbb4b08f5a91c47ace131cb0eed2b1cf9c807f47b9"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-conversation-category-ownership.patch"
+test "$(sha256sum "$rv_stage/combat/conversationmgr.cpp" | cut -d' ' -f1)" = "48f4f957aab3fd3178fd44a21843a1a8c35a48bb843510d8c377a37c88f64d62"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

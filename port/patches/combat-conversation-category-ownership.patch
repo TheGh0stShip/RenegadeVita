@@ -1,0 +1,101 @@
+A level can use the same conversation name as the global catalog. Keep the
+first match in the last matching category and retain only that definition.
+
+--- a/combat/conversationmgr.cpp
++++ b/combat/conversationmgr.cpp
+@@ -645,35 +645,19 @@
+ ConversationClass *
+ ConversationMgrClass::Find_Conversation (const char *conversation_name)
+ {
+-	ConversationClass *conversation = NULL;
+-
+-	//
+-	//	Loop over all the conversation categories
+-	//
+-	for (int cat_index = 0; cat_index < CATEGORY_MAX; cat_index ++) {
+-		
+-		//
+-		//	Loop over each conversation in this category, looking for one with
+-		// the requested name.
+-		//
+-		int count = ConversationList[cat_index].Count ();
+-		for (int index = 0; index < count; index ++) {
+-			ConversationClass *curr_conversation = ConversationList[cat_index][index];
+-			
+-			//
+-			//	Is this the conversation we were looking for?
+-			//
+-			if (	curr_conversation != NULL &&
+-					::strcmpi (curr_conversation->Get_Name (), conversation_name) == 0)
+-			{
+-				conversation = curr_conversation;
++	// Level definitions override globals. Search that category first so
++	// only the returned definition takes a reference (e.g. M10CON004).
++	for (int cat_index = CATEGORY_MAX - 1; cat_index >= 0; --cat_index) {
++		const int count = ConversationList[cat_index].Count ();
++		for (int index = 0; index < count; ++index) {
++			ConversationClass *conversation = ConversationList[cat_index][index];
++			if (conversation != NULL && ::strcmpi (conversation->Get_Name (), conversation_name) == 0) {
+ 				conversation->Add_Ref ();
+-				break;
+-			}
+-		}
+-	}
+-
+-	return conversation;
++				return conversation;
++			}
++		}
++	}
++	return NULL;
+ }
+ 
+ 
+@@ -685,35 +669,19 @@
+ ConversationClass *
+ ConversationMgrClass::Find_Conversation (int conversation_id)
+ {
+-	ConversationClass *conversation = NULL;
+-
+-	//
+-	//	Loop over all the conversation categories
+-	//
+-	for (int cat_index = 0; cat_index < CATEGORY_MAX; cat_index ++) {
+-		
+-		//
+-		//	Loop over each conversation in this category, looking for one with
+-		// the requested name.
+-		//
+-		int count = ConversationList[cat_index].Count ();
+-		for (int index = 0; index < count; index ++) {
+-			ConversationClass *curr_conversation = ConversationList[cat_index][index];
+-			
+-			//
+-			//	Is this the conversation we were looking for?
+-			//
+-			if (	(curr_conversation != NULL) &&
+-					(curr_conversation->Get_ID () == conversation_id))
+-			{
+-				conversation = curr_conversation;
++	// Keep the same precedence as the name lookup, including the first
++	// match within a category.
++	for (int cat_index = CATEGORY_MAX - 1; cat_index >= 0; --cat_index) {
++		const int count = ConversationList[cat_index].Count ();
++		for (int index = 0; index < count; ++index) {
++			ConversationClass *conversation = ConversationList[cat_index][index];
++			if (conversation != NULL && conversation->Get_ID () == conversation_id) {
+ 				conversation->Add_Ref ();
+-				break;
+-			}
+-		}
+-	}
+-
+-	return conversation;
++				return conversation;
++			}
++		}
++	}
++	return NULL;
+ }
+ 
+ 

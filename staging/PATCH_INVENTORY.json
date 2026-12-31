@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "4c7e3263e6756f60990fa92a1fcd1120e0a59617d7403ebe217da42e07b35429",
-  "patch_count": 936,
+  "stage_script_sha256": "0cb8aa1946096ac37fd59c3fee7a7ca3e8ac308305fef50595955c68762d6163",
+  "patch_count": 937,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4683,7 +4683,12 @@
       "path": "port/patches/wwmath-grid-frustum-rejection.patch",
       "stage_directory": "",
       "sha256": "7202e8efc7ea34aacb515dfd9bdab1b2a9188ab8d7382e828815fd9abc4cd0c3"
+    },
+    {
+      "path": "port/patches/combat-conversation-category-ownership.patch",
+      "stage_directory": "",
+      "sha256": "f6200848146b611d2d6dce2e2a129d8cd131fdab85d863ecb5cfdd34796d31aa"
     }
   ],
-  "registry_sha256": "17ee8a0d40b568522c771002d9ff2dabc3e308a3002244864694e41f24946e1b"
+  "registry_sha256": "ed925c31e52a4875983058cc97719eef6e7cfb37cc9827dc9649dfefcb91e954"
 }

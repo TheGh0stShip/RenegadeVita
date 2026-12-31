@@ -4,6 +4,9 @@
 #include <functional>
 #include <vector>
 #include <cstdint>
+#include <strings.h>
+
+#define strcmpi strcasecmp
 
 #define WWASSERT assert
 #define WWASSERT_PRINT(expr, ...) assert(expr)
@@ -90,11 +93,22 @@ struct ConversationRemarkClass {
 };
 struct ConversationClass {
     bool key;
+    const char *name = "";
+    int id = 0;
+    int refs = 1;
+    int Get_ID() const { return id; }
+    const char *Get_Name() const { return name; }
+    void Add_Ref() { assert(refs >= 1); ++refs; }
+    void Release_Ref() { assert(refs >= 2); --refs; }
     bool Is_Key() { return key; }
     int Get_Remark_Count() { return 3; }
     void Get_Remark_Info(int, ConversationRemarkClass &) {}
 };
 struct ConversationMgrClass {
+    enum { CATEGORY_GLOBAL, CATEGORY_LEVEL, CATEGORY_MAX };
+    static inline List<ConversationClass> ConversationList[CATEGORY_MAX];
+    static ConversationClass *Find_Conversation(const char *);
+    static ConversationClass *Find_Conversation(int);
     static inline List<ActiveConversationClass> ActiveConversationList;
     static bool Is_Key_Conversation_Playing();
     static ActiveConversationClass *Find_Active_Conversation(int);
@@ -153,8 +167,50 @@ void PhysicalGameObj::Set_Conversation(ActiveConversationClass *owner)
 }
 #include "conversation_methods.inc"
 
+static void Check_Definition_Ownership()
+{
+    using Manager = ConversationMgrClass;
+    auto &globals = Manager::ConversationList[Manager::CATEGORY_GLOBAL];
+    auto &level = Manager::ConversationList[Manager::CATEGORY_LEVEL];
+    ConversationClass global{false, "M10CON004", 101510};
+    ConversationClass local{true, "M10CON004", 5};
+    ConversationClass duplicate{false, "m10con004", 5};
+    ConversationClass same_id{false, "Other", 101510};
+    auto check = [&](auto key, ConversationClass *expected) {
+        auto *result = Manager::Find_Conversation(key);
+        assert(result == expected);
+        for (auto *item : {&global, &local, &duplicate, &same_id})
+            assert(item->refs == 1 + (item == expected));
+        REF_PTR_RELEASE(result);
+        assert(global.refs == 1 && local.refs == 1 && duplicate.refs == 1 && same_id.refs == 1);
+    };
+    globals.Add(nullptr);
+    globals.Add(&global);
+    check("M10CON004", &global);
+    check(5, nullptr);
+    for (int i = 0; i < 64; ++i) {
+        level.Add(nullptr);
+        level.Add(&local);
+        level.Add(&duplicate);
+        check("m10Con004", &local);
+        check(5, &local);
+        check(101510, &global);
+        level.Add(&same_id);
+        check(101510, &same_id);
+        check("other", &same_id);
+        check("absent", nullptr);
+        check(-1, nullptr);
+        level.Delete_All();
+        check("M10CON004", &global);
+        check(101510, &global);
+    }
+    globals.Delete_All();
+    check("M10CON004", nullptr);
+}
+
 int main()
 {
+    Check_Definition_Ownership();
     using Manager = ConversationMgrClass;
     ConversationClass key{true}, ordinary{false};
     PhysicalGameObj actor;

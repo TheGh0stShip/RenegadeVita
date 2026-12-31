@@ -1,5 +1,11 @@
 # M10 completion readiness (source + retail-data trace)
 
+## M10 conversation cleanup · December 31, 2026
+
+The fourth conversation zone requests `M10CON004`. The global catalog defines it as 101510 and M10 defines it as 5. The old lookup returned 5 but retained both definitions. The extra reference kept the global definition and four allocations alive after shutdown. The engine now searches the level first, keeps the first match in that category and takes a reference only to the result. The global definition remains available by ID and after level unload.
+
+An assisted M07–M11 run exposed the leak. M10 alone reproduced all 1,214 bytes at steps of 16, 33 and 50 ms. All three fixed M10 runs finished with leak detection enabled. The [catalog comparison](../DEV520_DIALOGUE_AND_VISIBILITY.md#conversation-ownership) includes both lookup overloads. These checks leave ordinary gate dialogue on a console open.
+
 ## Gate dialogue in dev518
 
 [Dev518](../DEV518_CAMPAIGN_AND_SHADERS.md) uses completed primary objectives to select the lines. After 1005, the 1007 console can start M10CON008. After both 1005 and 1007, the 1006 console can start M10CON017. Each console sends its objective event even when the conversation cannot start. Check this order and an out-of-order visit on hardware.

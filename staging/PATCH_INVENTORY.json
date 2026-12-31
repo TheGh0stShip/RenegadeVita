@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "d4adb4172802f45897b91a23fdc34cd3fdc5ee45e0fc3f45106e38c6a975a859",
-  "patch_count": 932,
+  "stage_script_sha256": "3045a98e4522cf4fc37c63d3d6cadb37d9a0833ce3c8c9a18b733a678fbd8d4e",
+  "patch_count": 933,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4663,7 +4663,12 @@
       "path": "port/patches/commando-beta-retry-scene-preferences.patch",
       "stage_directory": "",
       "sha256": "d32c22f2f0e4156fe3fdf3a582273a3e949e8196647f7ef505f84f02d427b832"
+    },
+    {
+      "path": "port/patches/scripts-beta-m06-shared-objective.patch",
+      "stage_directory": "",
+      "sha256": "82ca6800533d998e3f2d93849ba26a58e8bd6b696f4f59972ea48bed0e1aa23c"
     }
   ],
-  "registry_sha256": "27e09fafa188885b778744863e8ff5a07176a7082f029219a3eef1eda03408a6"
+  "registry_sha256": "f341b77b0a5199f38bea0b8e187e8ad9fbf4b6065f2e52154774e15a166b67b1"
 }

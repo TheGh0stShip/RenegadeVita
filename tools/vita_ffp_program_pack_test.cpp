@@ -69,6 +69,18 @@ static int Test_Intact(const char *tag)
 			entries[index].combiner_high) != NULL);
 	}
 	CHECK(Get_Statistics().blocks_open == (likely + 47U) / 48U);
+	// A renderer restart can present a different generator tag. No pointer
+	// handed out earlier may move on a return to the original tag.
+	const Entry first = entries[0];
+	const void *saved = Find(!Is_Vertex(first), first.mask, first.combiner_low, first.combiner_high);
+	const unsigned before = g_unpacks;
+	CHECK(!Open("6e7fe40-m28-w0-p000000000000"));
+	CHECK(Find(!Is_Vertex(first), first.mask, first.combiner_low, first.combiner_high) == NULL);
+	CHECK(!Unpack_All() && Entries(count, likely) == NULL && !count && !likely);
+	CHECK(Open(tag) && Entries(count, likely) == entries);
+	CHECK(!Open(NULL) && Open(tag));
+	CHECK(Find(!Is_Vertex(first), first.mask, first.combiner_low, first.combiner_high) == saved);
+	CHECK(g_unpacks == before);
 	static const void *address[4096];
 	CHECK(count <= 4096U);
 	for (unsigned round = 0U; round < 2U; ++round) {

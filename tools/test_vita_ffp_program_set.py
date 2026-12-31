@@ -305,9 +305,13 @@ inline int sceIoMkdir(const char *path, int mode) { return mkdir(path, static_ca
                                 str(ROOT / 'tools/vita_ffp_program_warm_test.cpp'),
                                 str(RENDERER / 'ww3d_vita_ffp_program_pack.cpp'),
                                 '-lz', '-o', str(binary)], check=True)
-                for mode in ('open', 'closed'):
+                for mode in ('open', 'closed', 'blocked'):
                     work = folder / ('%s%d' % (mode, checkpoint))
-                    (work / 'ux0:data/renegade/user/config').mkdir(parents=True)
+                    user = work / 'ux0:data/renegade/user'
+                    (user / 'config').mkdir(parents=True)
+                    if mode == 'blocked':
+                        (user / 'ffp-batch').mkdir()
+                        (user / 'ffp-batch/f').write_text('not a directory')
                     (work / 'cache').mkdir()
                     result = subprocess.run([str(binary), mode, self.tag], cwd=work,
                                             capture_output=True, text=True, timeout=120)

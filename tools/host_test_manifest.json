@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 457,
+  "modules": 458,
   "lanes": {
    "pure": 190,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 180,
+   "sanitizer": 181,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 451
+   "unittest": 452
   },
   "tags": {
-   "compiles-host-c++": 250,
+   "compiles-host-c++": 251,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 190,
    "runs-build-script": 2,
-   "sanitizer": 180,
+   "sanitizer": 181,
    "sanitizer-optional": 13,
    "skips-without-retail": 23,
    "tsan": 6,
@@ -2121,6 +2121,20 @@
    ],
    "reasons": [
     "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_m06_alarm_objective.py": {
+   "module": "tools.test_m06_alarm_objective",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

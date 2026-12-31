@@ -3406,6 +3406,11 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-beta-retry-scene-preferences.patch"
 test "$(sha256sum "$rv_stage/commando/dlgconfigperformancetab.cpp" | cut -d' ' -f1)" = "a5906395e1b000e41d687cd736eb5e2d69855e40cbcb48d57e49f89fdb1fa5ad"
 
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "e64721bcac733f28f684b55bad15610bf9b32447c19593811fd7c261ac95d418"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m06-shared-objective.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "8d4ea7978bb7cd357be902f88bfcfe2aaa0739bcaf65e770efa50c770f6bc8d0"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

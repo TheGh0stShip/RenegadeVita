@@ -23,6 +23,7 @@ unsigned g_open_blocks;
 unsigned g_open_bytes;
 unsigned g_failures;
 bool g_tried;
+unsigned char *g_loaded_index; // retained across renderer restarts
 
 unsigned char *Unpack(const Block &block)
 {
@@ -81,11 +82,18 @@ bool Is_Vertex(const Entry &entry) { return (entry.offset & 0x8000U) != 0U; }
 
 bool Open(const char *cache_tag)
 {
-	if (g_index != NULL) return true;
-	if (g_tried || cache_tag == NULL || strcmp(cache_tag, PackTag) != 0) return false;
-	g_tried = true;
-	g_index = Unpack(PackIndex);
-	if (g_index == NULL) ++g_failures;
+	// A new renderer may have a different program generator. Keep the
+	// allocation alive, but expose it only to a matching cache tag.
+	if (cache_tag == NULL || strcmp(cache_tag, PackTag) != 0) {
+		g_index = NULL;
+		return false;
+	}
+	if (!g_tried) {
+		g_tried = true;
+		g_loaded_index = Unpack(PackIndex);
+		if (g_loaded_index == NULL) ++g_failures;
+	}
+	g_index = g_loaded_index;
 	return g_index != NULL;
 }
 

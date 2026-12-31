@@ -306,6 +306,17 @@ void Begin_Batch()
 		static_cast<unsigned>(RenegadeVitaFfpProgramSelect::kPrograms) / step);
 }
 
+// As in pack_ffp_programs.py, the GXP header length rounds up to a whole
+// word. Extra alignment padding between packed programs is not file data.
+bool Matches_Program_Size(const void *program, uint32_t size)
+{
+	if (program == NULL || size < 128U || size > 8192U || memcmp(program, "GXP\0", 4U) != 0)
+		return false;
+	uint32_t length;
+	memcpy(&length, static_cast<const unsigned char *>(program) + 8U, sizeof(length));
+	return size == ((length + 3U) & ~3U);
+}
+
 void Batch_Program(bool fragment, uint32_t mask, uint32_t low, uint32_t high)
 {
 	void *program = NULL;
@@ -314,22 +325,30 @@ void Batch_Program(bool fragment, uint32_t mask, uint32_t low, uint32_t high)
 	const uint64_t elapsed_us = sceKernelGetProcessTimeWide() - started_us;
 	g_batch.compile_us += elapsed_us;
 	const char *result = "failed";
-	if (program == NULL || size == 0U) ++g_batch.failed;
+	if (!Matches_Program_Size(program, size)) ++g_batch.failed;
 	else {
 		const void *packed = RenegadeVitaFfpProgramPack::Find(fragment, mask, low, high);
-		if (packed != NULL && memcmp(packed, program, size) == 0) {
+		if (Matches_Program_Size(packed, size) && memcmp(packed, program, size) == 0) {
 			result = "same";
 			++g_batch.same;
 		} else {
-			result = packed != NULL ? "different" : "added";
-			++(packed != NULL ? g_batch.different : g_batch.added);
 			char path[128];
 			if (fragment) snprintf(path, sizeof(path), RENEGADE_FFP_BATCH_ROOT "/f/%08X-%08X%08X.gxp", mask, high, low);
 			else snprintf(path, sizeof(path), RENEGADE_FFP_BATCH_ROOT "/v/%08X-0.gxp", mask);
 			FILE *file = fopen(path, "wb");
-			const bool written = file != NULL && fwrite(program, 1U, size, file) == size;
-			if (file != NULL) fclose(file);
-			if (!written) result = "unwritten";
+			bool written = false;
+			if (file != NULL) {
+				written = fwrite(program, 1U, size, file) == size;
+				if (fclose(file) != 0) written = false;
+				if (!written) sceIoRemove(path);
+			}
+			if (written) {
+				result = packed != NULL ? "different" : "added";
+				++(packed != NULL ? g_batch.different : g_batch.added);
+			} else {
+				result = "unwritten";
+				++g_batch.failed;
+			}
 		}
 	}
 	if (program != NULL) vglFree(program);
@@ -392,6 +411,8 @@ void Prewarm_From_Record(const char *owner)
 	if (pack_open) {
 		vglRenegadeSetFfpProgramSource(Pack_Source);
 		if (enabled) Prewarm_Pack();
+	} else {
+		vglRenegadeSetFfpProgramSource(NULL);
 	}
 	const KeySet &keys = g_record;
 	int vertex_loaded = 0;

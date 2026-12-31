@@ -26,6 +26,7 @@ std::set<std::array<uint32_t, 4>> resident;  // stage, mask, low, high
 std::vector<std::array<uint32_t, 5>> linked;
 std::vector<std::array<uint32_t, 6>> events;
 unsigned compiles;
+unsigned short_output_at;
 uint32_t broken_mask;   // compiles to another program
 uint32_t failing_mask;  // does not compile
 int failures;
@@ -110,10 +111,22 @@ uint32_t vglRenegadeCompileFfpProgram(int fragment, uint32_t mask, uint32_t low,
 	*out = NULL;
 	if (fragment && mask == failing_mask) return 0U;
 	const void *program = RenegadeVitaFfpProgramPack::Find(fragment != 0, mask, low, high);
-	uint32_t size = 64U;
-	if (program != NULL) memcpy(&size, static_cast<const char *>(program) + 8, 4U);
+	uint32_t size = 128U;
+	if (program != NULL) {
+		memcpy(&size, static_cast<const char *>(program) + 8, 4U);
+		size = (size + 3U) & ~3U;
+		// One compilation returns just a prefix of the packed binary.
+		if (fragment && mask != broken_mask && !short_output_at) {
+			short_output_at = compiles;
+			size -= 4U;
+		}
+	}
 	unsigned char *copy = static_cast<unsigned char *>(calloc(1U, size));
 	if (program != NULL) memcpy(copy, program, size);
+	else {
+		memcpy(copy, "GXP\0", 4U);
+		memcpy(copy + 8U, &size, sizeof(size));
+	}
 	if (fragment && mask == broken_mask) copy[size - 1U] ^= 1U;
 	*out = copy;
 	return size;
@@ -193,8 +206,18 @@ int main(int argc, char **argv)
 	CHECK(sscanf(receipt.c_str() + receipt.find("\nend "), "\nend same=%u different=%u added=%u failed=%u",
 		&same, &different, &added, &failed) == 4);
 	CHECK(same + different + added + failed >= rows && compiles == same + different + added + failed);
-	if (open) CHECK(same > 100U && different != 0U && added == 0U && failed != 0U);
-	else CHECK(same == 0U && different == 0U && added > 100U && failed != 0U);
+	const bool blocked = strcmp(argv[1], "blocked") == 0;
+	const bool unwritten = receipt.find(" unwritten\n") != std::string::npos;
+	CHECK(unwritten == blocked);
+	if (open) {
+		CHECK(same > 100U && added == 0U && failed != 0U);
+		CHECK(blocked ? different == 0U : different != 0U);
+		CHECK(short_output_at != 0U);
+		size_t row = receipt.find("\nstep 7\n") + 8U;
+		for (unsigned i = 1U; i < short_output_at; ++i) row = receipt.find('\n', row) + 1U;
+		const std::string line = receipt.substr(row, receipt.find('\n', row) - row);
+		CHECK(line.find(" failed") != std::string::npos);
+	} else CHECK(same == 0U && different == 0U && added > 100U && failed != 0U);
 	char name[128];
 	unsigned stored = 0U;
 	for (size_t at = 0U; (at = receipt.find(open ? " different\n" : " added\n", at)) != std::string::npos; ++at) {
@@ -217,6 +240,14 @@ int main(int argc, char **argv)
 	(void)receipt_path;
 	CHECK(Contents(request) == "RVFB1 7\n" && compiles == 0U);
 #endif
+	if (open) {
+		cache_tag = "6e7fe40-m28-w0-p000000000000";
+		Prewarm_From_Record("renderer-restart");
+		CHECK(program_source == NULL);
+		cache_tag = argv[2];
+		Prewarm_From_Record("renderer-restart");
+		CHECK(program_source != NULL);
+	}
 	if (failures == 0) printf("OK %s\n", argv[1]);
 	return failures == 0 ? 0 : 1;
 }

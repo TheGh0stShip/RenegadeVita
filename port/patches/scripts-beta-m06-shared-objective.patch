@@ -1,0 +1,103 @@
+Resolve the shared M06 objective once, even if events arrive before the
+zero-delay timer. Keep the saved flags and the original first-panel tie break.
+
+--- a/scripts/Mission06.cpp
++++ b/scripts/Mission06.cpp
+@@ -160,32 +160,28 @@
+ 		case 609: 
+ 			{
+ 				Commands->Add_Objective(609, OBJECTIVE_TYPE_SECONDARY, OBJECTIVE_STATUS_PENDING, IDS_Enc_ObjTitle_Hidden_M06_01, NULL, IDS_Enc_Obj_Hidden_M06_01);
+-				Vector3 star_pos = Commands->Get_Position(STAR);
+-				Vector3 greenhouse_alarm = Commands->Get_Position(Commands->Find_Object(101548));
+-				Vector3 shower_alarm = Commands->Get_Position(Commands->Find_Object(101549));
+-				float star_greenhouse = Commands->Get_Distance(star_pos, greenhouse_alarm);
+-				float star_shower = Commands->Get_Distance(star_pos, shower_alarm);
+-				if(star_greenhouse == (WWMath::Min(star_greenhouse, star_shower)))
++				// The briefing can arrive after either panel has been used or lost.
++				// Custom restores the accomplished status after registration.
++				if(accomplished_609) break;
++				GameObject *greenhouse = Commands->Find_Object(101548);
++				GameObject *shower = Commands->Find_Object(101549);
++				object = greenhouse ? greenhouse : shower;
++				if(greenhouse && shower)
+ 				{
+-					object = Commands->Find_Object(101548);
+-					if(object)
++					GameObject *star = STAR;
++					if(star)
+ 					{
+-						Commands->Set_Objective_Radar_Blip_Object(609, object);
+-						Commands->Set_Objective_HUD_Info_Position(609, 90.0f, "POG_M08_2_02.tga", IDS_POG_DISABLE, Commands->Get_Position (object));
++						Vector3 pos = Commands->Get_Position(star);
++						if(Commands->Get_Distance(pos, Commands->Get_Position(shower)) <
++							Commands->Get_Distance(pos, Commands->Get_Position(greenhouse)))
++							object = shower;
+ 					}
+ 				}
+-				else
++				if(object)
+ 				{
+-					object = Commands->Find_Object(101549);
+-					if(object)
+-					{
+-						Commands->Set_Objective_Radar_Blip_Object(609, object);
+-						Commands->Set_Objective_HUD_Info_Position(609, 90.0f, "POG_M08_2_02.tga", IDS_POG_DISABLE, Commands->Get_Position (object));
+-					}
++					Commands->Set_Objective_Radar_Blip_Object(609, object);
++					Commands->Set_Objective_HUD_Info_Position(609, 90.0f, "POG_M08_2_02.tga", IDS_POG_DISABLE, Commands->Get_Position(object));
+ 				}
+-
+-
+-				
+ 			}
+ 			break;
+ 		// Alarm State: Stand Down
+@@ -1465,7 +1461,7 @@
+ 	void Custom (GameObject * obj, int type, int param, GameObject * sender)
+ 	{
+ 		Vector3 sender_pos = Commands->Get_Position(sender);
+-		Commands->Debug_Message("Custom received Alarm_Controller.  type %d param %d sender_id %d sender_pos X %d, Y %d, Z %d.\n", type, param, Commands->Get_ID(sender), sender_pos.X, sender_pos.Y, sender_pos.Z );
++		Commands->Debug_Message("Custom received Alarm_Controller.  type %d param %d sender_id %d sender_pos X %f, Y %f, Z %f.\n", type, param, Commands->Get_ID(sender), sender_pos.X, sender_pos.Y, sender_pos.Z );
+ 
+ 		ActionParamsStruct params;
+ 
+@@ -1473,12 +1469,18 @@
+ 		{
+ 			Commands->Send_Custom_Event (obj, sender, M06_ALARMED, alarm_sounded, 0.0f);
+ 		}
+-		if((type == M06_STAND_DOWN)) // && (alarm_sounded) && !stand_down)
+-		{
++		if(type == M06_STAND_DOWN && !stand_down)
++		{
++			// Both panels resolve objective 609. Claim it before queueing the
++			// timer so a second interaction cannot repeat the same reply.
+ 			stand_down = true;
++			GameObject *greenhouse = Commands->Find_Object(101548);
++			GameObject *shower = Commands->Find_Object(101549);
++			if(greenhouse) Commands->Enable_HUD_Pokable_Indicator(greenhouse, false);
++			if(shower) Commands->Enable_HUD_Pokable_Indicator(shower, false);
+ 			Commands->Start_Timer (obj, this, 0.0f, STAND_DOWN);
+ 		}
+-		if((type == M06_SOUND_ALARM) && (!alarm_sounded))
++		if((type == M06_SOUND_ALARM) && !alarm_sounded && !stand_down)
+ 		{
+ 			alarm_sounded = true;
+ 			Commands->Create_Sound ( "M06_Alarm", Vector3 (0,0,0), obj);
+@@ -1490,7 +1492,7 @@
+ 			
+ 		}
+ 		
+-		if((type == M00_CUSTOM_CAMERA_ALARM) && (!alarm_sounded))
++		if((type == M00_CUSTOM_CAMERA_ALARM) && !alarm_sounded && !stand_down)
+ 		{
+ 			alarm_sounded = true;
+ 			Commands->Create_Sound ( "M06_Alarm", Vector3 (0,0,0), obj);
+@@ -1934,7 +1936,7 @@
+ 
+ 	void Poked(GameObject * obj, GameObject * poker)
+ 	{
+-		if (Commands->Is_A_Star(poker))
++		if (!poked && Commands->Is_A_Star(poker))
+ 		{
+ 			poked = true;
+ 			Commands->Enable_HUD_Pokable_Indicator( obj, false );

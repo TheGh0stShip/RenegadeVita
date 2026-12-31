@@ -104,12 +104,19 @@ over five minutes. The turn into 400193 starts the original scene.
 
 ## M03 · Taking the road above the base
 
+Before the village, keep the three approach waypoints on the valley
+bend free of optional pickup detours. Jump across the shallow end of
+the pool. This shortens contact with Tiberium. The jump does not clear
+the whole pool.
+
 After the shore cannon and the final state of secondary objective 1004,
 head straight for base entrance 1144628 with `direct`. The game’s
 pathfinder takes the open road around the hillside. Zone 1144625 led
 Havoc to the Tiberium cave, and the next zone, 1100014, had already
 disappeared on the handheld. The route still goes through 1100005
-and the construction yard before the keycard and mainframe.
+and the construction yard before the keycard and mainframe. The last
+leg to 2000817 also uses `direct` to avoid doubling back through the
+submarine pen tunnel for supplies.
 
 ## Leaving an unreachable pickup
 

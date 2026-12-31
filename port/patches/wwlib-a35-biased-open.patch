@@ -1,0 +1,9 @@
+Skip the initial seek on a MIX member when native open failed. The usual
+failed-open branch returns false and leaves the same member available for retry.
+--- a/rawfile.cpp
++++ b/rawfile.cpp
+@@ -455,3 +455,3 @@ RawFileClass::Open(int rights)
+-		if (BiasStart != 0 || BiasLength != -1) {
++		if (Handle != NULL_HANDLE && (BiasStart != 0 || BiasLength != -1)) {
+ 			Seek(0, SEEK_SET);
+ 		}

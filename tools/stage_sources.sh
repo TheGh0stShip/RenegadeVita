@@ -2453,6 +2453,10 @@ test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = \
 	"7d38c8d9a259b1b829eb759fa168e04f97314ae383c0de6b0323ea29b27da065"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage/wwlib" -p1 < "$rv_root/port/patches/wwlib-a35-profile-refill.patch"
+test "$(sha256sum "$rv_stage/wwlib/rawfile.cpp" | cut -d' ' -f1)" = \
+	"49a13d86268ee820b01db906f46746a9fdab793acbf516de29d7cdb49163b756"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage/wwlib" -p1 < "$rv_root/port/patches/wwlib-a35-biased-open.patch"
 test "$(sha256sum "$rv_stage/combat/ccamera.cpp" | cut -d' ' -f1)" = \
 	"5ca3852fb937034bb67d7c2e39265466bf835bfd09b73d171a93466fff68e322"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

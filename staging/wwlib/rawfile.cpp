@@ -452,7 +452,7 @@ int RawFileClass::Open(int rights)
 		/*
 		**	Biased files must be positioned past the bias start position.
 		*/
-		if (BiasStart != 0 || BiasLength != -1) {
+		if (Handle != NULL_HANDLE && (BiasStart != 0 || BiasLength != -1)) {
 			Seek(0, SEEK_SET);
 		}
 

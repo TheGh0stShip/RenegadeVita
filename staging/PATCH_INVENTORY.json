@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "7d57f33243ddfc54d1121695b0e273cccfe542b950891780919b0303a5a6a4e9",
-  "patch_count": 943,
+  "stage_script_sha256": "cc9c875fe254c0173ba3b8ff4d4b824274c4cf04dce60d680b2fadb04d7fb0ac",
+  "patch_count": 944,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -3770,6 +3770,11 @@
       "sha256": "1fbd93adf151b532358d8231b13dc366f07907e99168fde8b29396376bd297a3"
     },
     {
+      "path": "port/patches/wwlib-a35-biased-open.patch",
+      "stage_directory": "wwlib",
+      "sha256": "e83b45620bad6a6e806d435b207db619eb1893490ed9b8269c31e71df4bb89f7"
+    },
+    {
       "path": "port/patches/combat-a35-camera-target-inside-object.patch",
       "stage_directory": "",
       "sha256": "2a069f3916cbfc23c2ef84bddea1838da68cf2ee7be0c1ae736204abd585e9af"
@@ -4720,5 +4725,5 @@
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "6af4b1627376e9ba3bdf31d38ab8e62f00bf98a30078464f03ecac5bbb318811"
+  "registry_sha256": "6dbd2ab2e42e56adc458c47b55ffabb9796f428cd5a532c473630b9983f80d02"
 }

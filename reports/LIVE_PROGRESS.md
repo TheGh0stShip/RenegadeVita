@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev532](DEV532_M03_OPEN_ROAD.md) · [███░░░░░░░░░] 3/12 mission videos passed review. The Vita took the road past the M03 cave in 34.07 seconds and finished with four stars. The full take remains in review for two pickup detours. The [dev531 run](DEV531_BLOCKED_PICKUPS.md) took 51.35 seconds through the cave.
+[Dev533](DEV533_ARCHIVE_AND_VALLEY.md) · [████░░░░░░░░] 4/12 mission videos passed review. The archive recovery test and all four M03 host runs passed. The ARM build passed identity checks and Vita3K installation. The revised valley and tunnel need a handheld run.
+
+[Dev532](DEV532_M03_OPEN_ROAD.md) finished Stowaway on the first handheld attempt with four stars. The M04 MP4 passed full decode and stereo checks. M03 also finished, but two pickup detours keep that recording in review.
 
 [Dev528 dam route](DEV528_M02_DEPOT.md) · The first handheld attempt completed M02. Both audio channels and all 78,519 video frames decoded. The PC capture stopped during M03. The original executable and all 29 tracked files were restored and verified.
 

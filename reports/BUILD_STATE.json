@@ -1,10 +1,81 @@
 {
+  "dev533_archive_valley_20261231": {
+    "build": "A3.5-dev533",
+    "report": "reports/DEV533_ARCHIVE_AND_VALLEY.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "archive": {
+      "synthetic_member_offset": 29,
+      "bytes_on_retry": 19,
+      "old_open": "host fseek(null) fault",
+      "new_open": "closed on failure, retry returned exact member"
+    },
+    "m03": {
+      "assisted": false,
+      "early_pool_contact_variable_s": [
+        2.4,
+        0.95
+      ],
+      "early_pool_contact_33ms_s": [
+        2.44,
+        0.86
+      ],
+      "attempts_to_win": {
+        "variable": 1,
+        "fixed_16ms": 2,
+        "fixed_33ms": 2,
+        "fixed_50ms": 2
+      },
+      "last_tunnel_s": [
+        20.4,
+        20.5
+      ]
+    },
+    "validation": {
+      "focused": 104,
+      "asan_ubsan_probes": 84,
+      "canonical_host_reused": "A3.5-dev318",
+      "build_tests": 609,
+      "build_skipped": 1,
+      "matching_inputs": 27,
+      "patch_count": 944,
+      "identity_checks": 20,
+      "vita3k_verified_files": 9,
+      "vita3k_launched": false
+    },
+    "sha256": {
+      "elf": "28306613a171b08529087622285548e20813111ed6dfcefe742a215a749ec8b2",
+      "self": "1bd79a0de7be9b659028c6fbeacf078cf886ce4d33236c3e7c13d9ec83d1911f",
+      "vpk": "701c65b44348b88a6eee922a83633ea5c245e1ba1d5c3e3cf8a7dd5eff4d8109"
+    }
+  },
   "dev532_road_20261231": {
     "build": "A3.5-dev532",
     "report": "reports/DEV532_M03_OPEN_ROAD.md",
     "physical_acceptance": false,
     "public_release": false,
     "development_checkpoint": true,
+    "m04_handheld": {
+      "first_attempt": true,
+      "assisted": false,
+      "combat_success_frame": 24291,
+      "pilot_goal_on_win": 63,
+      "planned_goals": 67,
+      "score_stars": 4,
+      "score_frames": 600,
+      "next_briefing": "M05",
+      "next_briefing_frames_drawn": 2080,
+      "mp4": {
+        "decoded_video_frames": 47282,
+        "video_last_pts_s": 788.812,
+        "stereo_hz": 48000,
+        "last_pts_delta_ms": 20.167,
+        "bytes": 592816093,
+        "sha256": "93db72604d7f4a947ec543bc767ba3a19f4da2b4b55e5f6c70b7420d90008789",
+        "fps_change_median_ms_16s_sample": 250
+      }
+    },
     "m03": {
       "from_secondary_final": 1004,
       "removed_goto": [

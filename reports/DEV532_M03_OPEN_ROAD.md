@@ -99,3 +99,34 @@ on the handheld capture and the log confirmed 600 score frames.
 The original M04 briefing followed. In addition to the earlier pool,
 a pickup selected at 632.12 seconds caused a return trip inside the
 last tunnel. The full recording remains in review.
+
+## Stowaway on the same handheld run
+
+M04 followed the M03 score and briefing without restarting the title.
+Havoc reached the cells, returned with the keycard, completed the four
+control panels and the engine room, and took the stairs from the
+torpedo room to the bridge. On the way down he reached the submarine
+bay and found the prisoner. Combat awarded the win at frame 24,291,
+while the pilot was on step 63 of 67. The remaining steps were not
+needed on this run. This was the first M04 attempt on Easy with
+assistance disabled.
+
+The recording shows the four-star score. The runtime confirmed 600
+score frames, played all 2,080 frames of the original M05 briefing
+and entered Deadly Reunion. These counts refer to different parts
+of the run. The USB capture rate does not measure gameplay FPS.
+
+The local MP4 joins the ship briefing to the uninterrupted gameplay
+and score, omitting the load screen. All 47,282 video frames decoded.
+Both 48 kHz audio channels had sound. The last audio and video
+timestamps were 20.17 ms apart. During a 16-second gameplay sample
+the yellow FPS counter changed every 250 ms at the median.
+The file is 592,816,093 bytes and 13 minutes 9 seconds long.
+SHA-256 `93db72604d7f4a947ec543bc767ba3a19f4da2b4b55e5f6c70b7420d90008789`.
+
+## Additional checks
+
+Ten audio tests started before their sanitizer executable was
+available. The two affected modules passed all 14 tests after it
+was built. The original 2,441-test run recorded 10 errors and 31
+skips. The separate 84 sanitizer probes passed.

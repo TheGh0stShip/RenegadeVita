@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev532",
+  "milestone": "A3.5-dev533",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,7 +804,7 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 943,
+  "patch_count": 944,
   "mechanically_patched_upstream_files": 1205,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
@@ -9553,6 +9553,15 @@
       "path": "port/patches/wwlib-a35-profile-refill.patch",
       "stage_directory": "wwlib",
       "sha256": "1fbd93adf151b532358d8231b13dc366f07907e99168fde8b29396376bd297a3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "rawfile.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwlib-a35-biased-open.patch",
+      "stage_directory": "wwlib",
+      "sha256": "e83b45620bad6a6e806d435b207db619eb1893490ed9b8269c31e71df4bb89f7",
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "rawfile.cpp"

@@ -197,6 +197,18 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(marks[index + 1:index + 3], [
             "goto 401102 limit=300 direct", "goto 400193 limit=300 direct"])
 
+    def test_m03_valley_and_final_tunnel_skip_pickup_detours(self):
+        steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M03.route")]
+        start = next(i for i, step in enumerate(steps) if step[:2] == ["goto", "1100000"])
+        bend = steps[start + 1:start + 4]
+        self.assertEqual([step[:4] for step in bend], [
+            ["at", "-25.0", "-34.0", "10.1"], ["at", "-17.0", "-20.7", "10.0"],
+            ["jump", "-9.2", "-19.9", "10.2"]])
+        for step in bend:
+            self.assertIn("direct", step)
+        self.assertEqual(steps[-1][:2], ["goto", "2000817"])
+        self.assertIn("direct", steps[-1])
+
     def test_m03_takes_the_open_road_after_the_shore_cannon(self):
         steps = [row for _, row in route_steps(ROOT / "tools/campaign_pilot/M03.route")]
         rim = next(i for i, step in enumerate(steps) if step[:2] == ["at", "33.0"])

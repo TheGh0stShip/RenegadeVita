@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev532](DEV532_M03_OPEN_ROAD.md) cleared the [dev531 cave detour](DEV531_BLOCKED_PICKUPS.md). Two other pickups caused backtracking near the village and in the final tunnel. M04 through M11 need completed recordings. The linked host run reached M05, then ran out of retries. A separate M08 start also failed.
+[Dev533](DEV533_ARCHIVE_AND_VALLEY.md) needs handheld verification. The jump before the village still touched Tiberium in host tests. On dev532, M05 reached Hotwire, cleared the square and restarted on the western road. Four optional pickups delayed entry to the house by 28 seconds on that attempt.
+
+[Dev532](DEV532_M03_OPEN_ROAD.md) cleared the [dev531 cave detour](DEV531_BLOCKED_PICKUPS.md). Two other pickups caused backtracking near the village and in the final tunnel. M05 through M11 need completed recordings. The linked host run reached M05, then ran out of retries. A separate M08 start also failed.
 
 [Dev528](DEV528_M02_DEPOT.md) confirmed the M02 depot route. The uphill camera and first FPS value after a live restart still need handheld checks. The complete M02 take includes a long search at the return lift.
 

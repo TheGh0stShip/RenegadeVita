@@ -275,6 +275,24 @@ int main()
 	}
 	const unsigned initial = Renegade_File_Factory_Get_Load_Io_Mode();
 	CHECK(initial == RENEGADE_LOAD_IO_DEFAULT);
+	// The archive can disappear after Bias measured its size. A refused
+	// native open must leave this member closed and safe to reopen.
+	{
+		const std::string path = retail + "/Data/M01.mix";
+		const std::string held = path + ".held";
+		Renegade_File_Factory_Set_Load_Io_Mode(0);
+		RenegadeRootedFileClass member(roots, "Data/M01.mix");
+		member.Bias(29, 19);
+		CHECK(!member.Is_Open() && rename(path.c_str(), held.c_str()) == 0);
+		CHECK(!member.Open(FileClass::READ) && !member.Is_Open());
+		CHECK(rename(held.c_str(), path.c_str()) == 0);
+		CHECK(member.Open(FileClass::READ) && member.Tell() == 0);
+		unsigned char bytes[20];
+		CHECK(member.Read(bytes, sizeof(bytes)) == 19);
+		CHECK(!memcmp(bytes, archive.data() + 29, 19));
+		member.Close();
+		Renegade_File_Factory_Set_Load_Io_Mode(initial);
+	}
 	CHECK(Renegade_Load_Io_Parse_Flag("RVIO1 0\n", 8) == 0);
 	CHECK(Renegade_Load_Io_Parse_Flag("RVIO1 8\n", 8) == initial);
 	for (unsigned mode : {0U, 3U}) {

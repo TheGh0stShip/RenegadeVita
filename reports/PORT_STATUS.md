@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev532](DEV532_M03_OPEN_ROAD.md) passed the M03 cave on the open road, reached the base and finished on the first handheld attempt. It earned four stars and played the M04 briefing. [Dev531](DEV531_BLOCKED_PICKUPS.md) confirmed the recovery from two blocked pickups on PS Vita.
+[Dev533](DEV533_ARCHIVE_AND_VALLEY.md) handles a failed archive open and shortens the M03 valley crossing. The host regression and ARM package checks passed. The revised M03 route still needs a handheld recording.
+
+[Dev532](DEV532_M03_OPEN_ROAD.md) finished M03 and M04 on the first handheld attempt in each mission. Both scores showed four stars. The ship recording passed review and the game advanced to Deadly Reunion. [Dev531](DEV531_BLOCKED_PICKUPS.md) confirmed recovery from two blocked pickups on PS Vita.
 
 [Dev528](DEV528_M02_DEPOT.md) completed M02 on PS Vita on its first attempt and showed the M03 briefing. The visible FPS value changed every 250 ms at the median in a 16-second sample. The M02 recording includes a long pause at the return lift.
 

@@ -8,9 +8,9 @@ kill 1144677 limit=240 # beach turret
 until-secondary-final 1001 limit=60
 goto 1100013 limit=240 # beach exit
 goto 1100000 limit=240 # gunboat moves to the village
-at -25.0 -34.0 10.1 value=2 # the valley bends round, the pathfinder does not know the far half
-at -17.0 -21.0 10.0 value=2
-at -7.5 -22.0 10.0 value=2
+at -25.0 -34.0 10.1 value=2 direct # the valley bends round, the pathfinder does not know the far half
+at -17.0 -20.7 10.0 value=1.2 direct
+jump -9.2 -19.9 10.2 value=1.1 limit=14 direct
 at -7.0 -43.0 10.0 value=2
 goto 1100006 limit=240 # village
 kill 1144679 limit=240 # village turret
@@ -42,4 +42,4 @@ at -108.5 -11.0 9.0 value=2 limit=300 # outside again, she flies over the base
 kill Boss limit=600 # Sakura
 until-objective 1010 limit=120
 goto 1141149 limit=400 # construction yard rear exit
-goto 2000817 limit=400 # submarine pen tunnel
+goto 2000817 limit=400 direct # stay on the path to the submarine pen

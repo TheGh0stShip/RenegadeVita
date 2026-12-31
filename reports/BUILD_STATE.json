@@ -1,4 +1,68 @@
 {
+  "dev534_gameplay_performance_20261231": {
+    "build": "A3.5-dev534",
+    "report": "reports/DEV534_GAMEPLAY_PERFORMANCE.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "capture_baseline": {
+      "handheld_takes": 8,
+      "readable_samples_5hz": 49358,
+      "worst_contiguous_10s_median_fps": {
+        "M04": 15.7,
+        "M02": 18.85,
+        "M13": 20.4,
+        "M03": 20.8,
+        "M01": 26.45,
+        "M05_partial": 32.9
+      }
+    },
+    "static_lookup": {
+      "arm_bss_bytes": 516,
+      "paired_host_m04_50ms_identical": 87685,
+      "host_upper_deck_median_ns": [
+        2360,
+        30
+      ]
+    },
+    "checks": {
+      "host_sanitizer_probes": 84,
+      "ordered_patches": 945,
+      "identity": 20,
+      "vita3k_installed_files": 9,
+      "vita3k_launched": false
+    },
+    "elf_sha256": "cfba18765c1542dcfaa48e764c94896f27ad9b8a5aea0a67b6116728f124a393",
+    "vpk_sha256": "666fab073eac9e99562a9d1846c678f11fd7e7c0c028c68aae8a713598266716",
+    "self_sha256": "288f07083dc4ddd90dc1e37a54884f11aa7de36153c2467e642bc2db879943f6",
+    "m04_handheld": {
+      "attempts": 2,
+      "stars": 4,
+      "secondary": [
+        2,
+        2
+      ],
+      "class": "UNASSISTED",
+      "completed_attempt_median_fps": 34.2,
+      "completed_attempt_lowest_10s_median_fps": 19.9,
+      "completed_attempt_seconds_below_20": 17,
+      "controlled_stop_after_score": true,
+      "clean_exit_proven": false,
+      "files_restored": 29,
+      "original_executable_restored": true,
+      "verified_log_sha256": "d8906172f7388632eb74a233635c5cd18187cee4049349fbf38ef3e20c0b3253"
+    },
+    "shaders": {
+      "verified_handheld_logs": 13,
+      "complete_startups": 12,
+      "closed_level_summaries": 24,
+      "recorded_compiles": 0,
+      "recorded_storage_loads": 0,
+      "new_programs": 0,
+      "embedded_programs": 1386,
+      "pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    }
+  },
   "dev533_archive_valley_20261231": {
     "build": "A3.5-dev533",
     "report": "reports/DEV533_ARCHIVE_AND_VALLEY.md",

@@ -25,6 +25,21 @@ The matching title-specific directory is
 `ux0:data/renegade/cache/vitagl-shader-cache/ffp-6e7fe40-m28-w0-p1ebc26ded322/`.
 For a clean developer test, close the game, verify the ZIP and extract the single tagged folder into its parent only if the folder is absent. Keep the original `v/`, `f/` and `program-keys.txt` layout. Never overwrite another player's cache. The separate mission file lists under `user/cache/` depend on local play and are excluded.
 
+## Check a gameplay run
+
+The [dev534 handheld review](../reports/DEV534_GAMEPLAY_PERFORMANCE.md#shader-reuse) checks what the game actually compiled. A first link can combine programs that are already in the executable. It does not mean the console compiled a shader.
+
+After closing the game and verifying the session log, run the [audit tool](../tools/audit_ffp_runs.py) on the host. Give each audit a new private output directory.
+
+```bash
+python3 -B tools/audit_ffp_runs.py "$RUN/verified-session.log" \
+  --output "$RUN/shader-run" --vdb-src "$VDB/src" --profile "$PROFILE"
+```
+
+For a log-only audit, omit both device arguments. You can give the tool several distinct verified logs. It reports individual first uses separately from overlapping level totals. Check `receipt.json` even if the tool exits with status 1. Incomplete startup evidence, a disk load, a compile or a lost event all need review.
+
+With an idle paired Vita or PSTV, the tool also compares the two program directories for the current tag with the reviewed pack. It downloads only new or changed binaries and checks their size, SHA-256, header and stage. The console stays unchanged. Keep `cache/review-keys.lst` and any matching files private. Reproduce a new key with the [matching generator](BUILDING.md#fixed-function-shader-programs), check the relevant draw and validate a rebuilt VPK before updating the shared pack.
+
 ## Reproduce the archive
 
 After the [vitaGL build](BUILDING.md#fixed-function-shader-programs), run these commands from the repository root with a new output filename.

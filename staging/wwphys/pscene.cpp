@@ -528,6 +528,7 @@ void PhysicsSceneClass::Add_Static_Object(StaticPhysClass * newtile,int cull_nod
 void PhysicsSceneClass::Internal_Add_Static_Object(StaticPhysClass * newtile)
 {
 	// Add the object to the appropriate lists
+	StaticPhysLookup::Invalidate();
 	StaticObjList.Add(newtile);
 	SceneClass::Add_Render_Object(newtile->Peek_Model());
 	if (newtile->Needs_Timestep()) {
@@ -686,6 +687,7 @@ void PhysicsSceneClass::Remove_Object(PhysClass * obj)
 
 		WWASSERT(obj->As_StaticPhysClass() != NULL);
 		StaticCullingSystem->Remove_Object(obj->As_StaticPhysClass());
+		StaticPhysLookup::Invalidate();
 		StaticObjList.Remove(obj);
 
 	} else if (cullsys == StaticLightingSystem) {
@@ -2027,10 +2029,17 @@ const PhysicsSceneClass::StatsStruct & PhysicsSceneClass::Get_Statistics(void)
  *=============================================================================================*/
 StaticPhysClass * PhysicsSceneClass::Find_Static_Object( int instance_id )
 {
+	// Preserve the first duplicate in list order. Check membership through
+	// the object's own links in case an iterator detached it while alive.
+	PhysClass *&cached = StaticPhysLookup::Slot(this, (unsigned)instance_id);
+	if (cached && (int)cached->Get_ID() == instance_id && StaticObjList.Is_In_List(cached)) {
+		return (StaticPhysClass *)cached;
+	}
 	RefPhysListIterator it(&StaticObjList);
 	for (it.First(); !it.Is_Done(); it.Next()) {
 		if ( (int)(it.Peek_Obj()->Get_ID()) == instance_id ) {
-			return (StaticPhysClass*)it.Peek_Obj();
+			cached = it.Peek_Obj();
+			return (StaticPhysClass*)cached;
 		}
 	}
 	return NULL;

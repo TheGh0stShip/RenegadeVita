@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) found the lowest sustained FPS on M04’s upper deck and at the M02 power plant. The handheld finished M04 on its second attempt with four stars. Thirteen verified logs showed no shader compiles. One early menu log lacked the final unpack.
+
 [Dev533](DEV533_ARCHIVE_AND_VALLEY.md) handles a failed archive open and shortens the M03 valley crossing. The host regression and ARM package checks passed. The revised M03 route still needs a handheld recording.
 
 [Dev532](DEV532_M03_OPEN_ROAD.md) finished M03 and M04 on the first handheld attempt in each mission. Both scores showed four stars. The ship recording passed review and the game advanced to Deadly Reunion. [Dev531](DEV531_BLOCKED_PICKUPS.md) confirmed recovery from two blocked pickups on PS Vita.

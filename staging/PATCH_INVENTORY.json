@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "cc9c875fe254c0173ba3b8ff4d4b824274c4cf04dce60d680b2fadb04d7fb0ac",
-  "patch_count": 944,
+  "stage_script_sha256": "9843d42cbf37225767ca545f258fb83728c563a9b79dabdab1a384e09b927d7e",
+  "patch_count": 945,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4555,6 +4555,11 @@
       "sha256": "91eaa46e3941fa0f5416bb3c5ebfb2cf98275ae5946a73d11cdec57fbe83e098"
     },
     {
+      "path": "port/patches/wwphys-static-lookup.patch",
+      "stage_directory": "",
+      "sha256": "b9b499d6ff7bfba45dc63175010b70c2e85f9609fdd64f6faee7277721ca96e2"
+    },
+    {
       "path": "port/patches/ww3d-decal-material-runs.patch",
       "stage_directory": "",
       "sha256": "9622749be13e26d32fa70dd95f18478b5bcc843d55033f8b77a9f52cf6c707c2"
@@ -4725,5 +4730,5 @@
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "6dbd2ab2e42e56adc458c47b55ffabb9796f428cd5a532c473630b9983f80d02"
+  "registry_sha256": "dff8227b69dd0927dc1d4fd5788978e597c05c86abc7f76d3cabfea1fcdc0200"
 }

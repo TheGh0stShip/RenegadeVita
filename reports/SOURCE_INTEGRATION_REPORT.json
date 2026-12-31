@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev533",
+  "milestone": "A3.5-dev534",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 944,
-  "mechanically_patched_upstream_files": 1205,
+  "patch_count": 945,
+  "mechanically_patched_upstream_files": 1209,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1992,6 +1992,10 @@
     "patch-target/wwphys-a47-track-name-first-letter.patch/wwphys/trackedvehicle.cpp",
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
     "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
+    "patch-target/wwphys-static-lookup.patch/wwphys/phys.cpp",
+    "patch-target/wwphys-static-lookup.patch/wwphys/phys.h",
+    "patch-target/wwphys-static-lookup.patch/wwphys/pscene.cpp",
+    "patch-target/wwphys-static-lookup.patch/wwphys/staticphys.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/combat/WeatherMgr.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.cpp",
     "patch-target/wwphys-weather-dynamic-groups.patch/wwphys/phys.h",
@@ -11165,6 +11169,18 @@
         "wwphys/pscene_saveload.cpp",
         "wwphys/pscene_collision.cpp",
         "combat/WeatherMgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-static-lookup.patch",
+      "stage_directory": "",
+      "sha256": "b9b499d6ff7bfba45dc63175010b70c2e85f9609fdd64f6faee7277721ca96e2",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/phys.h",
+        "wwphys/phys.cpp",
+        "wwphys/staticphys.cpp",
+        "wwphys/pscene.cpp"
       ]
     },
     {

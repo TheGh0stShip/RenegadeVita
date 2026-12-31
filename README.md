@@ -40,10 +40,11 @@ The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save prote
 
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
-On a physical Vita, the tester completed M13 and M01 and reached **Armored Assault (M02)** on dev265. Later tests sampled missions including M08 and M11. A full campaign run remains unverified. Expect hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
+On a physical Vita, campaign recordings now cover M13 through [Armored Assault (M02)](reports/DEV528_M02_DEPOT.md), [M03 and Stowaway (M04)](reports/DEV532_M03_OPEN_ROAD.md). The latest campaign sequence reached M05. Separate tests sampled M08 and M11. A full campaign run remains unverified. Expect slow sections on the ship and in the power plant, hitches around speech and combat, audio gaps during vehicle destruction and visual issues including the M01 waterfall.
 
 | Build | What we verified |
 | --- | --- |
+| [Dev534 · Gameplay performance](reports/DEV534_GAMEPLAY_PERFORMANCE.md) | Eight PS Vita recordings placed the slowest sustained sections on the M04 upper deck and in the M02 power plant. Static object lookups now reuse recent results. The [shader audit](docs/SHADERS.md#check-a-gameplay-run) checks each run for new programs. |
 | [Dev522 · Fonts and controls](reports/DEV522_RETAIL_FONTS.md) | [PS Vita](reports/DEV522_RETAIL_FONTS.md#handheld-captures) and [PSTV](reports/DEV522_RETAIL_FONTS.md#pstv-captures) displayed all 15 styles, the HUD and EVA. The M03 radio and M05 guide fixes passed host tests. |
 | [Dev520 · Dialogue and performance](reports/DEV520_DIALOGUE_AND_VISIBILITY.md) | Controlled PSTV runs recorded different second replies in M05 and M08. M03 averaged 36.56 FPS in motion and M11 averaged 25.98 FPS. |
 | [Dev519 · M06 and shaders](reports/DEV519_LOOK_AND_OBJECTIVES.md) | The M06 checkpoint ran for 277 frames on PSTV and exited cleanly. Dev520 later confirmed that either panel clears both prompts in a quicksave. |

@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev534](DEV534_GAMEPLAY_PERFORMANCE.md) · [████░░░░░░░░] 4/12 mission videos passed review. The M04 retest finished with both secondary objectives. The slowest ten seconds of the completed take measured 19.9 FPS. The original executable and 29 tracked files were restored and verified.
+
 [Dev533](DEV533_ARCHIVE_AND_VALLEY.md) · [████░░░░░░░░] 4/12 mission videos passed review. The archive recovery test and all four M03 host runs passed. The ARM build passed identity checks and Vita3K installation. The revised valley and tunnel need a handheld run.
 
 [Dev532](DEV532_M03_OPEN_ROAD.md) finished Stowaway on the first handheld attempt with four stars. The M04 MP4 passed full decode and stereo checks. M03 also finished, but two pickup detours keep that recording in review.

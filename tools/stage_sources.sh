@@ -3281,6 +3281,14 @@ test "$(sha256sum "$rv_stage/wwphys/pscene_saveload.cpp" | cut -d' ' -f1)" = "b9
 test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "e8710e3887f1f254d94e93bd04924a7b6b85b26e2e4136b0bd7c7966b7bbc99b"
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "a4fdf55ec4d3889c0a5e9168cbeabf3958a3bb51c82265ecd7fd74d11b857dde"
 
+test "$(sha256sum "$rv_stage/wwphys/staticphys.cpp" | cut -d' ' -f1)" = "fd8452301d95f80ed458b3a5c991fac98b411f595fbdcc138385cba686952aa8"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-static-lookup.patch"
+test "$(sha256sum "$rv_stage/wwphys/phys.h" | cut -d' ' -f1)" = "94396309f525f6906ee1732d6f982af1410729c0e87ef31b8e4ae677e0e21d0b"
+test "$(sha256sum "$rv_stage/wwphys/phys.cpp" | cut -d' ' -f1)" = "a19b7abed3f7662e8267040d79f22bd1fba1420af20d67a1e85490ba3bc6f51d"
+test "$(sha256sum "$rv_stage/wwphys/staticphys.cpp" | cut -d' ' -f1)" = "11492862479d017779def91be6641e52ca7c9d803cfa744177322b007fe43ac5"
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "dd339251c74d26e8cf3b9df952935dbe2d65d2e41f87956d40b613b6bfb737c6"
+
 test "$(sha256sum "$rv_stage/ww3d2/decalmsh.cpp" | cut -d' ' -f1)" = "9cec0d5dcb333181a7f3acd6e61fa44c0b50013d4332c2526c20c3b245950161"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d-decal-material-runs.patch"

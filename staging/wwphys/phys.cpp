@@ -588,6 +588,7 @@ bool PhysClass::Load (ChunkLoadClass &cload)
 		{
 			case PHYS_CHUNK_VARIABLES:
 				WeatherRayBatch::Invalidate();
+				StaticPhysLookup::Invalidate();
 				while (cload.Open_Micro_Chunk()) {
 					switch(cload.Cur_Micro_Chunk_ID()) {
 						// (gth) not saving observer pointers any more!

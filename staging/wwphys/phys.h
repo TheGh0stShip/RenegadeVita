@@ -100,6 +100,27 @@ private:
 	WeatherRayBatch(const WeatherRayBatch &);
 	WeatherRayBatch &operator=(const WeatherRayBatch &);
 };
+
+// The same door or elevator can be requested by many actors in one frame.
+// The scene list owns the objects. This index never acquires a reference.
+class StaticPhysLookup
+{
+public:
+	static void Invalidate() { Owner = NULL; }
+	static PhysClass *&Slot(const PhysicsSceneClass *scene, unsigned id)
+	{
+		if (Owner != scene) {
+			for (unsigned i = 0; i < Count; ++i) Objects[i] = NULL;
+			Owner = scene;
+		}
+		return Objects[id % Count];
+	}
+private:
+	enum { Count = 128 };
+	inline static const PhysicsSceneClass *Owner = NULL;
+	inline static PhysClass *Objects[Count] = {};
+};
+
 class AABTreeNodeClass;
 class CullLinkClass;
 class BitStreamClass;
@@ -394,7 +415,10 @@ public:
 	** Instance ID related methods
 	*/
 	uint32							Get_ID(void) const											{ return InstanceID; }
-	void								Set_ID(uint32 id)												{ InstanceID = id; }
+	void								Set_ID(uint32 id)												{
+		if (InstanceID != id) StaticPhysLookup::Invalidate();
+		InstanceID = id;
+	}
 
 	/*
 	** Vis Object ID.  Every phys object can store a vis object id.  Static objects will

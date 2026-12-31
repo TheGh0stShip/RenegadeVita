@@ -146,6 +146,7 @@ StaticPhysClass::StaticPhysClass(void) :
  *=============================================================================================*/
 StaticPhysClass::~StaticPhysClass(void)
 {
+	StaticPhysLookup::Invalidate();
 }
 
 

@@ -1,0 +1,85 @@
+--- a/wwphys/phys.h
++++ b/wwphys/phys.h
+@@ -101,4 +101,25 @@
+ 	WeatherRayBatch &operator=(const WeatherRayBatch &);
+ };
++
++// The same door or elevator can be requested by many actors in one frame.
++// The scene list owns the objects. This index never acquires a reference.
++class StaticPhysLookup
++{
++public:
++	static void Invalidate() { Owner = NULL; }
++	static PhysClass *&Slot(const PhysicsSceneClass *scene, unsigned id)
++	{
++		if (Owner != scene) {
++			for (unsigned i = 0; i < Count; ++i) Objects[i] = NULL;
++			Owner = scene;
++		}
++		return Objects[id % Count];
++	}
++private:
++	enum { Count = 128 };
++	inline static const PhysicsSceneClass *Owner = NULL;
++	inline static PhysClass *Objects[Count] = {};
++};
++
+ class AABTreeNodeClass;
+ class CullLinkClass;
+@@ -395,5 +416,8 @@
+ 	*/
+ 	uint32							Get_ID(void) const											{ return InstanceID; }
+-	void								Set_ID(uint32 id)												{ InstanceID = id; }
++	void								Set_ID(uint32 id)												{
++		if (InstanceID != id) StaticPhysLookup::Invalidate();
++		InstanceID = id;
++	}
+ 
+ 	/*
+--- a/wwphys/phys.cpp
++++ b/wwphys/phys.cpp
+@@ -589,4 +589,5 @@
+ 			case PHYS_CHUNK_VARIABLES:
+ 				WeatherRayBatch::Invalidate();
++				StaticPhysLookup::Invalidate();
+ 				while (cload.Open_Micro_Chunk()) {
+ 					switch(cload.Cur_Micro_Chunk_ID()) {
+--- a/wwphys/staticphys.cpp
++++ b/wwphys/staticphys.cpp
+@@ -147,4 +147,5 @@
+ StaticPhysClass::~StaticPhysClass(void)
+ {
++	StaticPhysLookup::Invalidate();
+ }
+ 
+--- a/wwphys/pscene.cpp
++++ b/wwphys/pscene.cpp
+@@ -529,4 +529,5 @@
+ {
+ 	// Add the object to the appropriate lists
++	StaticPhysLookup::Invalidate();
+ 	StaticObjList.Add(newtile);
+ 	SceneClass::Add_Render_Object(newtile->Peek_Model());
+@@ -687,4 +688,5 @@
+ 		WWASSERT(obj->As_StaticPhysClass() != NULL);
+ 		StaticCullingSystem->Remove_Object(obj->As_StaticPhysClass());
++		StaticPhysLookup::Invalidate();
+ 		StaticObjList.Remove(obj);
+ 
+@@ -2028,8 +2030,15 @@
+ StaticPhysClass * PhysicsSceneClass::Find_Static_Object( int instance_id )
+ {
++	// Preserve the first duplicate in list order. Check membership through
++	// the object's own links in case an iterator detached it while alive.
++	PhysClass *&cached = StaticPhysLookup::Slot(this, (unsigned)instance_id);
++	if (cached && (int)cached->Get_ID() == instance_id && StaticObjList.Is_In_List(cached)) {
++		return (StaticPhysClass *)cached;
++	}
+ 	RefPhysListIterator it(&StaticObjList);
+ 	for (it.First(); !it.Is_Done(); it.Next()) {
+ 		if ( (int)(it.Peek_Obj()->Get_ID()) == instance_id ) {
+-			return (StaticPhysClass*)it.Peek_Obj();
++			cached = it.Peek_Obj();
++			return (StaticPhysClass*)cached;
+ 		}
+ 	}

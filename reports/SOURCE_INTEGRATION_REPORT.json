@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev519",
+  "milestone": "A3.5-dev520",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 933,
-  "mechanically_patched_upstream_files": 1186,
+  "patch_count": 937,
+  "mechanically_patched_upstream_files": 1194,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1518,6 +1518,7 @@
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
     "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
+    "patch-target/combat-conversation-category-ownership.patch/combat/conversationmgr.cpp",
     "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
@@ -1801,11 +1802,13 @@
     "patch-target/scripts-beta-m11-sydney-pivot.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-resistance-replies.patch/scripts/Mission05.cpp",
     "patch-target/scripts-beta-sydney-warnings.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-m05-m07-repeat-replies.patch/scripts/Mission05.cpp",
     "patch-target/scripts-m07-evac-arrivals.patch/scripts/Mission07.cpp",
     "patch-target/scripts-m08-petra-controller.patch/mission08.cpp",
     "patch-target/scripts-m08-petra-escort.patch/mission08.cpp",
     "patch-target/scripts-m08-prison-exits.patch/scripts/mission08.cpp",
     "patch-target/scripts-m08-prison-exits.patch/wwphys/waypath.cpp",
+    "patch-target/scripts-m08-prisoner-replies.patch/scripts/mission08.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -1941,6 +1944,11 @@
     "patch-target/wwmath-grid-box-lists.patch/wwmath/cullsys.h",
     "patch-target/wwmath-grid-box-lists.patch/wwmath/gridcull.cpp",
     "patch-target/wwmath-grid-box-lists.patch/wwmath/gridcull.h",
+    "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/colmath.h",
+    "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/colmathfrustum.h",
+    "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/gridcull.cpp",
+    "patch-target/wwmath-grid-frustum-rejection.patch/wwmath/gridcull.h",
+    "patch-target/wwmath-grid-frustum-rejection.patch/wwphys/physgridcull.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.cpp",
     "patch-target/wwnet-a35-tt-frame-service.patch/commando/cnetwork.h",
     "patch-target/wwnet-a35-tt-frame-service.patch/wwnet/connect.cpp",
@@ -11358,6 +11366,46 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "scripts/Mission06.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m05-m07-repeat-replies.patch",
+      "stage_directory": "",
+      "sha256": "67d863c843dfdf8ad054cb94e5c5d92cd684732b61bee9f145102200f8ff2a45",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-m08-prisoner-replies.patch",
+      "stage_directory": "",
+      "sha256": "e9886bca50abd551bf3609eace2131e527fbaa5d5199fb97f40fa40b8cf8e1a9",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/mission08.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwmath-grid-frustum-rejection.patch",
+      "stage_directory": "",
+      "sha256": "7202e8efc7ea34aacb515dfd9bdab1b2a9188ab8d7382e828815fd9abc4cd0c3",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwmath/colmath.h",
+        "wwmath/colmathfrustum.h",
+        "wwmath/gridcull.h",
+        "wwmath/gridcull.cpp",
+        "wwphys/physgridcull.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-conversation-category-ownership.patch",
+      "stage_directory": "",
+      "sha256": "f6200848146b611d2d6dce2e2a129d8cd131fdab85d863ecb5cfdd34796d31aa",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/conversationmgr.cpp"
       ]
     }
   ],

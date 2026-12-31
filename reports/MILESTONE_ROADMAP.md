@@ -1,5 +1,9 @@
 # Capability roadmap
 
+## December 31, 2026
+
+[Campaign checks on dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) cover repeat dialogue, both M06 panels and the M10 consoles from prepared saves. Next, verify these interactions during normal traversal, check the M07 bridge and follow the M08 prisoners to safety. Check M11 frame pacing on a longer route. An unassisted campaign on hardware remains a beta requirement.
+
 ## December 30, 2026
 
 [Campaign checks](DEV519_LOOK_AND_OBJECTIVES.md) · On hardware try both M06 panels in separate runs and confirm the second prompt clears. Check M08 prison exits and M10 gate conversations during normal play, then repeat after reloading. Continuous, unassisted campaign completion on hardware remains open.

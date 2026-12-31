@@ -1,12 +1,16 @@
 # Current status
 
-Updated December 30, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md) · [Report a gameplay issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
+Updated December 31, 2026 · [Install A3.5-dev419](INSTALLING.md) · [Controls](CONTROLS.md) · [Known problems](TROUBLESHOOTING.md) · [Report a gameplay issue](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml)
 
 **[Dev419](releases/A3.5-dev419.md)** is the main download. **[Dev433](releases/A3.5-dev433.md)** is the playtest prerelease. Both include [precompiled shaders](SHADERS.md). Back up saves off the console before switching builds.
 
 [Watch dev483 on PlayStation TV](https://thegh0stship.github.io/RenegadeVita/#pstv) with stereo game audio. The clip follows Single Player → Load Game into Armored Assault. [Jump to gameplay at 0:16](https://thegh0stship.github.io/RenegadeVita/dev483-pstv-m02.mp4#t=15.691). The 20.6-second excerpt retains all 522 frames at their original timing. It averaged 25.3 fps against 25.0 fps for the full checkpoint recording. The same route averaged 25.04 fps during movement with recording on and 25.15 fps with it off. [Capture method and limitations](../reports/DEV483_PSTV_VIDEO.md).
 
 ## Campaign status
+
+**[Dev520](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha.** On PSTV, pressing Triangle twice produced a different second reply from an M05 civilian and an M08 prisoner. Using either M06 panel completed objective 609 and cleared both prompts in the save. [Invert Look](CONTROLS.md#invert-vertical-look) reversed vertical camera movement. These checks used prepared saves.
+
+Across [16 PSTV timing runs](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance), dev520 averaged 36.56 FPS during movement in M03 and 25.98 in M11. M11 still drops below 30 FPS frequently. The current downloads do not include these internal changes.
 
 **[Dev519](../reports/DEV519_LOOK_AND_OBJECTIVES.md) is an internal alpha.** It clears both M06 prompts when their shared objective is complete and rechecks shader compatibility on renderer restart. All nine M03–M11 saves loaded on the host. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. See [Invert vertical look](CONTROLS.md#invert-vertical-look) for the labels on the two public builds.
 

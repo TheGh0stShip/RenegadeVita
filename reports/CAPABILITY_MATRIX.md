@@ -1,5 +1,13 @@
 # Capability matrix
 
+## December 31, 2026
+
+| Evidence on [dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) | Remaining check |
+| --- | --- |
+| PSTV saved second replies from an M05 civilian and M08 prisoner. Both M06 panels completed 609 and disabled both prompts. M10 credited both gate orders. | Hear the dialogue and check the HUD on an ordinary approach. Verify M07 and M08 survival. |
+| Up and down reversed in six PSTV runs with the two dev433 profiles. Right kept the same turn direction. | Check the dev419 touch path on both systems. |
+| The host preserved 272,040 visibility results. M03 and M11 improved in the opening sample on PSTV. | Inspect visibility in motion. M11 averaged 25.98 FPS while moving. |
+
 ## December 30, 2026
 
 [Dev519](DEV519_LOOK_AND_OBJECTIVES.md) · Host tests confirmed both M06 interactions and 60 camera direction cases. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. [Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) logged 240 M11 frames on PSTV. Both published VPKs contain precompiled shaders.

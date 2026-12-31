@@ -1,5 +1,9 @@
 # M06 completion readiness
 
+## Objective 609 on PSTV · December 31, 2026
+
+[Dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md#m06-panels-on-playstation-tv) loaded a prepared save beside each panel twice. Pressing Triangle at the greenhouse or shower completed 609 and disabled both interaction prompts in the resulting quicksave. Leaving either panel alone kept both prompts enabled and the objective pending. All four sessions exited cleanly. The test used the original alarm trigger and a controlled starting position. Check the approach, visible prompts and dialogue during normal play.
+
 ## Shared objective 609 · December 30, 2026
 
 The two panels complete one secondary objective. Interacting with either one used to leave the other prompt visible. A second interaction could queue another completion timer, even when the objective status was already protected against duplicate credit. [The staging patch](../../port/patches/scripts-beta-m06-shared-objective.patch) uses the existing saved flags to claim the event before scheduling the timer and clears both prompts. When the briefing arrives late, the mission still registers 609 and restores its accomplished state. A pending objective points to the closest surviving panel. Ties still select the greenhouse.

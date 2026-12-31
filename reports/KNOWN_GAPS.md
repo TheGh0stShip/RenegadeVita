@@ -1,5 +1,9 @@
 # Known gaps
 
+## December 31, 2026
+
+[Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) used prepared saves on PSTV. Ordinary dialogue playback, the M06 prompt visuals, the M07 bridge, M08 prisoner survival and the walk between M10 gates remain unverified. M11 still averaged below 30 FPS in motion. Check visibility in crowded scenes, texture colors, Configuration persistence, the dev419 touch controls and an unassisted campaign on hardware.
+
 ## December 30, 2026
 
 [Dev519](DEV519_LOOK_AND_OBJECTIVES.md) needs a player check of both M06 panels and the Look checkbox on hardware. Check civilian replies in M05/M07, prisoner survival in M08, the second and third M10 gate lines, texture colors and Configuration persistence. Unassisted campaign completion and consistent frame pacing remain open.

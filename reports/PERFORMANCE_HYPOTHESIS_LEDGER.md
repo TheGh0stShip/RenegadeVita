@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Dynamic visibility](DEV520_DIALOGUE_AND_VISIBILITY.md#visibility) can reuse the existing grid boxes. Moving the camera test ahead of the visibility lookup would skip lazy updates, so that lookup stays first. The host collector preserved all 272,040 results and cut median paired query CPU time by 35.0%. Keep it for the PSTV comparison. Timing for ordinary box queries varied, and the change adds no grid memory. Visual checks remain open.
+[Dynamic visibility](DEV520_DIALOGUE_AND_VISIBILITY.md#visibility) reuses existing grid boxes while preserving lazy visibility updates. All 272,040 host results matched and the median paired query cost fell 35.0% with no new grid allocation. [Sixteen matched PSTV runs](DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance) found fewer late opening intervals on both maps. Across the full movement, M11 rose from 25.72 to 25.98 FPS and M03 fell from 36.77 to 36.56 FPS. Keep the ordered traversal for the measured query savings. Consistent end-to-end improvement and visual equivalence remain open.
 
 ## Dev516 · December 29, 2026
 

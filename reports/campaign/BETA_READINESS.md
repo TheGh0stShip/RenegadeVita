@@ -1,6 +1,10 @@
-# Campaign beta readiness · 2026-12-30
+# Campaign beta readiness · 2026-12-31
 
-**Alpha.** [Dev519](../DEV519_LOOK_AND_OBJECTIVES.md) passed nine M03–M11 host reloads and all six paired M06 interaction tests. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. The physical build still needs a normal approach to each panel and a check of the HUD and dialogue after using it.
+**Alpha.** [Dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md) confirmed second dialogue choices in M05 and M08, the shared M06 objective and camera inversion in controlled PSTV sessions. Check the spoken lines and visible prompts during ordinary play. The M11 movement sample still averaged 25.98 FPS. A complete unassisted campaign on hardware remains open.
+
+With assistance, five of twelve host runs starting in M03, M05, M07 or M09 reached the end of M11. Without assistance, 24 of 27 automated attempts ended in player death and three ended in mission failure. The sanitizer repeat matched every stopping point. These automated routes cannot establish how far a player can get.
+
+[Dev519](../DEV519_LOOK_AND_OBJECTIVES.md) passed nine M03–M11 host reloads and all six paired M06 interaction tests. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. The panel checks followed on dev520.
 
 [Dev518](../DEV518_CAMPAIGN_AND_SHADERS.md) passed all nine M03–M11 fresh-process host reloads. The 27 unassisted automated attempts ended in 23 player deaths, three mission failures and one timeout. On PSTV the M11 checkpoint exited cleanly after 240 frames. Dev517 reached an M03 checkpoint on PSTV. M08 prisoner survival, M10 gate speech and a continuous unassisted playthrough still need player evidence. [Report an issue on a public build](https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml).
 

@@ -1,5 +1,9 @@
 # M10 completion readiness (source + retail-data trace)
 
+## Both gate orders on PSTV · December 31, 2026
+
+[Dev520 on PSTV](../DEV520_DIALOGUE_AND_VISIBILITY.md#m10-gate-order-on-pstv) gave credit at both terminals in both orders. After 1005, the northwest console saved `M10CON008` with 1007 complete. Visiting the northeast console next saved `M10CON017` with 1006 complete. In reverse order the objectives still completed and neither gate line was active in the quicksaves. Each trial loaded an assisted checkpoint before a controller press. The walk between gates and audible playback still need a player check.
+
 ## M10 conversation cleanup · December 31, 2026
 
 The fourth conversation zone requests `M10CON004`. The global catalog defines it as 101510 and M10 defines it as 5. The old lookup returned 5 but retained both definitions. The extra reference kept the global definition and four allocations alive after shutdown. The engine now searches the level first, keeps the first match in that category and takes a reference only to the result. The global definition remains available by ID and after level unload.

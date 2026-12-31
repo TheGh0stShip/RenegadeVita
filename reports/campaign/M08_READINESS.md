@@ -1,5 +1,9 @@
 # Mission 08 readiness
 
+## Prisoner on PSTV · December 31, 2026
+
+On [dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md#repeat-dialogue-on-pstv), prisoner 100193 selected `M08_CON017` after one Triangle press and `M08_CON011` after two. Both selections come from the restored v0 group. The control run made no selection. The check began beside the prisoner and covered the saved response. Speech and survival on the route out still need a player check.
+
 ## Prisoner replies
 
 **December 30, 2026 · Source after dev519.** The v0 and v1 prisoners both

@@ -2,7 +2,7 @@
 
 ## December 31, 2026
 
-[Campaign dialogue and visibility](DEV520_DIALOGUE_AND_VISIBILITY.md) · All 88,850 conversation lookups returned the original definitions. Three M10 trials that had each leaked 1,214 bytes finished cleanly. All 455 host modules, 84 sanitizer probes, nine campaign reloads and the isolated ARM link passed. The next check compares M03 and M11 on PSTV.
+[Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) · All 455 host modules, 84 sanitizer probes, nine reloads and 19 package checks passed. M10 released its unused dialogue definition in three paired sanitizer runs. PSTV checks recorded second replies, both M06 panel choices, camera inversion and both M10 gate orders. Across 16 matched runs, M03 averaged 36.56 FPS in motion and M11 averaged 25.98 on dev520. A complete unassisted campaign remains open.
 
 ## December 30, 2026
 

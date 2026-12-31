@@ -8,6 +8,10 @@ dialogue tables match v1b and v1c respectively. Female civilians use
 slots 1–11. Slot 0 belongs to Deadeye's mission failure and is absent in
 M07. Existing save indices and sound references stay intact.
 
+## Second reply on PSTV · December 31, 2026
+
+[Dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md#repeat-dialogue-on-pstv) loaded the same position beside the resistance civilian 100097 three times. The save after no input recorded no selection. A single Triangle press selected `M05_CON051`. Two presses selected `M05_CON046` on the second request. The latter line was active when saved. The starting position was prepared on the host. Check the audible replies during an ordinary approach.
+
 ## Repeat conversations in M05, M07 and M08
 
 **December 30, 2026 · Source after dev519.** Resistance civilians and

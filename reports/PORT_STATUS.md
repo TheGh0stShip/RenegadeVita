@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## December 31, 2026
+
+[Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha. It restores repeat replies and fixes a leak when a level overrides a global conversation. PSTV checks covered M05 and M08 replies, both M06 panels, Invert Look and both M10 gate orders. In motion, M03 averaged 36.56 FPS and M11 averaged 25.98. Unassisted campaign completion remains open. Public downloads are still dev419 and the dev433 prerelease.
+
 ## December 30, 2026
 
 [Dev519](DEV519_LOOK_AND_OBJECTIVES.md) fixes a repeated M06 objective response and validates shader reuse after a renderer restart. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. [Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) loaded M11 on PSTV and recorded 51 moving intervals at 31.24 FPS. The public downloads are dev419 and the dev433 prerelease.

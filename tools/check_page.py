@@ -28,6 +28,8 @@ parser.feed(page)
 assert "Main download · A3.5-dev419" in page
 assert "Playtest dev433" in page and "Dev518 · Internal" in page
 assert "Dev519 · Internal" in page and "DEV519_LOOK_AND_OBJECTIVES.md" in page
+assert "Dev520 · Internal" in page and "DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance" in page
+assert "16 matched PSTV runs" in page and "36.56 FPS" in page and "25.98 FPS" in page
 assert "invert-look" in parser.ids
 assert "Look/Mouse → Invert Mouse Look" in page and "Look → Invert Look" in page
 look = page.split('<div id="invert-look">', 1)[1].split("</div>", 1)[0]

@@ -116,12 +116,16 @@ class ShownFrameTests(unittest.TestCase):
         uses = re.findall(r".*g_statistics\.frames\b.*", source)
         self.assertEqual(len(uses), 3, uses)
         for text in ("g_skin_deform_cache.Begin_Frame(Shown_Frame());",
-                     "if (Shown_Frame() % 120U == 0U) {",
+                     "const bool diagnostics = !RenegadeGameplayFPS::Reduced(RenegadeGameplayFPS::Setting());",
                      "if ((Shown_Frame() % Controller::WINDOW) != 0U) return;",
                      "g_pool_reserve.Measured(memory.all_free, Shown_Frame());",
                      "window.Missed(), window.Vblanks()"):
             self.assertIn(text, source)
         self.assertEqual(source.count("const uint32_t frame = Shown_Frame();"), 2)
+        # Always age the program cache. Only sample it when diagnostics are on.
+        self.assertRegex(source, r"RenegadeVitaFfpProgramWarm::End_Frame\(Shown_Frame\(\)\);\s*"
+                                 r"if \(diagnostics && Shown_Frame\(\) % 120U == 0U\) \{\s*"
+                                 r"RenegadeVitaFfpProgramWarm::Sample_Window\(Shown_Frame\(\)\);")
 
 
 if __name__ == "__main__":

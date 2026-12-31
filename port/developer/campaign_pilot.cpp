@@ -986,6 +986,10 @@ bool Pilot::Go_To(const Vector3 &goal, float radius)
 				Log("path_failed state=%d goal=%.1f,%.1f,%.1f tries=%d", int(state),
 					goal.X, goal.Y, goal.Z, Path_Failures);
 			Drop_Path();
+			// The grid can end at a lift call zone. Match both landings before
+			// spending hundreds of frames exploring the floor we need to leave.
+			if (!Ride && Keep_Course() && Now >= Lift_Pause && fabsf(gap.Z) > 3 &&
+				Flat(gap) < 5 && Board_Lift(Position, goal)) return false;
 			if (!Ride && Path_Failures >= 2 && Now >= Next_Explore && Explore(goal)) return false;
 		}
 	}

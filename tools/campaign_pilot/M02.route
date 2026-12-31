@@ -60,7 +60,7 @@ at 1160.1 819.4 27.3 value=3 limit=90
 at 1178 789.1 28.2 value=3 limit=90
 at 1194.9 782.4 27.1 value=3 limit=90
 goto 401080 limit=200 # same trigger as 401079, which lies in the closed tram tunnel
-goto 401102 limit=300
+goto 401102 limit=300 direct
 goto 400193 limit=300 direct # start of the middle cinematic
 until-objective-pending 205 limit=180 direct # moved to the rooftop by the cinematic
 until-objective-done 201 limit=60 direct

@@ -90,6 +90,26 @@ before input is read, `Campaign_Pilot_Stop` before the level is unloaded.
 `DirectInput::Read` takes the sample through `Renegade_Set_Pad_Source`. Console
 builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
 
+## Returning from the M02 power plant
+
+Zone 400274 puts Havoc at the upper call point of the lift. The next
+waypoint is on the lower floor. If the path grid cannot join them, a
+directed walk first checks whether the two end points match the same
+lift. The original game still moves the car. A regular walk and a
+failed match keep their existing path search.
+
+After the tram tunnel entrance at 401080, stay on the way to 401102.
+A detour for a pickup near the side ledge held up one 16 ms replay for
+over five minutes. The turn into 400193 starts the original scene.
+
+## M05 western road
+
+The bridge has a collision barrier. Visit the overlook and bridge, then
+go back through the western road and the park. The route visits the
+captive zones, follows the alley to the inn and goes upstairs for
+supplies before talking to Deadeye. Both the bridge barrier and the
+game’s own objective checks stay in place.
+
 ## Using the original difficulty menu settings
 
 For the game's easy setting add `--easy` to a fresh host campaign run.

@@ -21,11 +21,41 @@ until-objective-done 507 limit=600 # town square cleared
 use 100003 limit=300 # Gunner
 until-objective-done 501 limit=120
 goto 100027 limit=400 # overlook
-goto 101228 limit=400 # bridge
-goto 100046 limit=500 # alley
+goto 100132 limit=70 direct # overlook captives
+at -315.6 -23.6 14.5 value=0.8 limit=35 direct # supplies in the overlook
+goto 101228 limit=90 direct # bridge
+# The bridge is blocked. Come back to the western road through the park.
+goto 100132 limit=70 direct
+at -414 -40 14 value=3 limit=65 direct
+goto 100032 limit=60 direct # western road
+at -448.1 -39.5 14.6 value=1.1 limit=40 # supplies
+kill 100144 limit=150 # roadblock
+at -526 -6 14.5 value=4 limit=75
+at -544 4.5 21.2 value=3 limit=45 direct
+at -517.6 7.3 27.8 value=0.8 limit=55 direct # resistance house
+at -518.8 15.6 27.8 value=0.8 limit=45 direct
+at -504.4 39 23.2 value=0.8 limit=70 direct
+at -498.3 41 23 value=0.9 limit=30 direct
+goto 100039 limit=35 direct # enter the park
+goto 100741 limit=65
+at -421 41 20.4 value=3 limit=55
+at -409.9 63.5 28.3 value=0.8 limit=60
+at -401.7 65.7 28.3 value=0.8 limit=45 direct
+at -357.6 24.2 20 value=0.8 limit=70
+kill 101338 limit=85 # debris yard
+at -293.9 28.2 17.2 value=0.8 limit=55 direct # supplies
+at -289.6 27.9 17.2 value=0.8 limit=20 direct
+kill 100170 limit=70 # defend the rescue
+kill 100169 limit=70
+goto 100174 limit=55 # release the captives
+goto 100082 limit=60
+goto 100046 limit=110 direct # alley
 goto 100669 limit=240
+goto 100673 limit=65 direct
 kill 100247 limit=240 # APC below the inn: Deadeye can die once he is free, and that loses the mission
-goto 100045 limit=400 # inn
+goto 100045 limit=60 direct # inn
+at -89.8 -89.8 12.3 value=0.65 limit=65 direct # upstairs supplies
+at -89.0 -89.7 12.3 value=0.7 limit=18 direct
 use 100004 limit=300 # Deadeye
 until-objective-done 502 limit=120
 goto 100274 limit=500

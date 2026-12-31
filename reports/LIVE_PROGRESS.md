@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev528 dam route](DEV528_M02_DEPOT.md) · [████░] 4/5 capture checks complete. The handheld is recording M02 with the revised route. M13 and M01 passed video and stereo review. Ten mission videos remain.
+[Dev529 lift and park](DEV529_LIFT_AND_PARK.md) · [██░░░░░░░░░░] 2/12 mission videos passed review. M13 and M01 are ready. M02 reached the score screen. The first recording stays in review because of a 33.89 second wait at the lift. M03 needs a fresh take.
+
+[Dev528 dam route](DEV528_M02_DEPOT.md) · The first handheld attempt completed M02. Both audio channels and all 78,519 video frames decoded. The PC capture stopped during M03. The original executable and all 29 tracked files were restored and verified.
 
 [Dev527 M01 recording](DEV527_M01_CLIFF.md) · [████░] 4/5 capture checks complete. The handheld cleared the cliff twice. The second take reached the original score screen and continued to M02. Reviewed stereo recordings now cover M13 and M01, two of twelve campaign missions.
 

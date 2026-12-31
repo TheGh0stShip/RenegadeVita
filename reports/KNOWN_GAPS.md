@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev528](DEV528_M02_DEPOT.md) needs handheld confirmation of the M02 depot visit, the uphill camera and the first FPS reading after a restart. Three dev527 M02 attempts ended before the dam. The M05 rehearsal still fails near the bridge or on the route through the park.
+[Dev529](DEV529_LIFT_AND_PARK.md) needs a handheld M02 lift test. M03 has a complete briefing but only partial gameplay. In M05, Hotwire’s doorway delays the pilot and the route through town still fails under variable timing. Two of twelve mission recordings passed review.
+
+[Dev528](DEV528_M02_DEPOT.md) confirmed the M02 depot route. The uphill camera and first FPS value after a live restart still need handheld checks. The complete M02 take includes a long search at the return lift.
 
 [Dev527](DEV527_M01_CLIFF.md) cleared the M01 farm, cliff and mission completion checks. The first FPS sample after a restart can include loading time. The first M02 take ended on the road to the dam. M02 through M11 still need reviewed handheld recordings.
 

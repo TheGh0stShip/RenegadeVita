@@ -2,7 +2,9 @@
 
 ## December 31, 2026
 
-[Dev528](DEV528_M02_DEPOT.md) is an internal build. It resets the FPS sample after loading and adjusts the recording pilot’s uphill view and M02 route. Two host timing profiles completed M02. The handheld run is in progress.
+[Dev529](DEV529_LIFT_AND_PARK.md) is a private build for another M02 recording. In matched host runs the pilot boarded the return lift without searching the whole floor. The M05 route through the park passed one fixed-step host run. Hardware confirmation remains open.
+
+[Dev528](DEV528_M02_DEPOT.md) completed M02 on PS Vita on its first attempt and showed the M03 briefing. The visible FPS value changed every 250 ms at the median in a 16-second sample. The M02 recording includes a long pause at the return lift.
 
 [Dev527](DEV527_M01_CLIFF.md) reached the M01 score screen on a physical PS Vita and advanced to M02. The M13 and M01 recordings passed picture and stereo checks. A 33 ms host rehearsal won M01 through M04 in order before failing in M05.
 

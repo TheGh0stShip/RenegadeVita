@@ -1,4 +1,63 @@
 {
+  "dev529_lift_20261231": {
+    "build": "A3.5-dev529",
+    "report": "reports/DEV529_LIFT_AND_PARK.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "host_easy": {
+      "m02_lift_replay_steps_ms": [
+        16,
+        33,
+        50
+      ],
+      "old_seconds": [
+        26.43,
+        45.6,
+        64.35
+      ],
+      "revised_seconds": [
+        6.98,
+        7.59,
+        6.85
+      ],
+      "all_six_won": true,
+      "search_locations_per_update": 3,
+      "dam_to_exit_zone_steps_ms": [
+        16,
+        33,
+        50
+      ],
+      "range_s": [
+        43.6,
+        43.7
+      ],
+      "fresh_fixed_won": true,
+      "fresh_variable_won_attempt": 3,
+      "m05_standard_search_33ms_won_s": 1058.61,
+      "m05_variable_won": false,
+      "m05_carryover_won": false,
+      "m05_handheld_search_won": false
+    },
+    "focused_checks_passed": 120,
+    "retained_validation": "dev318",
+    "staging_verified_files": 1954,
+    "identity_checks_passed": 20,
+    "sha256": {
+      "vpk": "4ddc9ca323a7946442fc0988083a5f4359df8eef24e6b8bf88fd6d875c1cd4cf",
+      "eboot": "cb23046e23135dee3774d2de0fb16132fd9e80a1ae69dd43fe8c9688bcc6f722",
+      "elf": "de6f281d58973658af71c8f6b4257480860dd1b638b0faa3bdd003ea2021ace1"
+    },
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "handheld": {
+      "mission": "M02",
+      "fresh_start": true,
+      "difficulty": "easy",
+      "assisted": false,
+      "recording_reviewed": false
+    }
+  },
   "dev528_m02_depot_20261231": {
     "build": "A3.5-dev528",
     "report": "reports/DEV528_M02_DEPOT.md",
@@ -38,7 +97,31 @@
       "difficulty": "easy",
       "fps_overlay_requested": true,
       "previous_m02_briefing": "dev527",
-      "recording_reviewed": false
+      "recording_reviewed": true,
+      "first_attempt_success_frame": 43785,
+      "score_screen_confirmed": true,
+      "first_session_m03_started": true,
+      "live_restart_fps_verified": false,
+      "depot_board_seconds": 4.3,
+      "dam_exit_to_zone_405118_seconds": 8.7,
+      "lift_path_wait_seconds": 33.89,
+      "observed_gameplay_fps_refresh_median_ms": 250,
+      "original_m03_briefing_frames": 1631,
+      "video": {
+        "release_ready": false,
+        "reason": "Long search at the return lift",
+        "decoded_frames": 78519,
+        "duration_s": 1309.96,
+        "stereo_hz": 48000,
+        "last_pts_delta_ms": -7.167,
+        "sha256": "feadb4bed25b9ff85ab20fe9a8c1da4705f609256a3e4bcbfbdeb43c2ac8df87"
+      },
+      "m03_last_logged_step": 36,
+      "m03_complete": false,
+      "capture_interrupted": true,
+      "prior_executable_verified": true,
+      "restored_files_verified": 29,
+      "clean_exit": false
     }
   },
   "dev527_m01_cliff_20261231": {

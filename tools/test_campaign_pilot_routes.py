@@ -162,6 +162,36 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(main[46:49], [("at", ["1063.9", "903.3", "-1.7"]),
                                        ("at", ["1062.8", "906.6", "34.3"]), ("goto", ["400192"])])
 
+    def test_direct_walk_checks_a_matching_lift_before_exploring_a_different_floor(self):
+        # On M02 a missing path at the dam used to visit 3,400 places on the
+        # upper floor before taking the lift to the lower call zone.
+        walk = SOURCE.split("bool Pilot::Go_To(", 1)[1].split("\n}\n", 1)[0]
+        fallback = walk.split('Log("path_failed ', 1)[1].split("Explore(goal)", 1)[0]
+        self.assertRegex(fallback, r"!Ride && Keep_Course\(\) && Now >= Lift_Pause && fabsf\(gap.Z\) > 3 &&"
+                                   r"\s+Flat\(gap\) < 5 && Board_Lift\(Position, goal\)\) return false;")
+        lift = SOURCE.split("bool Pilot::Board_Lift(", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("(up ? low : high).Center - from", lift)
+        self.assertIn("(up ? high : low).Center - to", lift)
+        self.assertIn("if (!best) return false;", lift)
+
+    def test_m05_follows_the_western_road_from_the_bridge_and_enters_the_inn(self):
+        route = ROOT / "tools/campaign_pilot/M05.route"
+        marks = [(verb, target[0]) for _, verb, target in goals(route)
+                 if verb in ("goto", "use", "until-objective-done")]
+        start = marks.index(("goto", "100027"))
+        self.assertEqual(marks[start:marks.index(("until-objective-done", "502")) + 1],
+                         [("goto", zone) for zone in ("100027", "100132", "101228", "100132",
+                                                     "100032", "100039", "100741", "100174",
+                                                     "100082", "100046", "100669", "100673", "100045")]
+                         + [("use", "100004"), ("until-objective-done", "502")])
+
+    def test_dam_exit_follows_the_tunnel_to_the_rooftop(self):
+        route = (ROOT / "tools/campaign_pilot/M02.route").read_text().splitlines()
+        marks = [line.split("#")[0].strip() for line in route if line.split("#")[0].strip()]
+        index = marks.index("goto 401080 limit=200")
+        self.assertEqual(marks[index + 1:index + 3], [
+            "goto 401102 limit=300 direct", "goto 400193 limit=300 direct"])
+
     def test_m03_keeps_the_rim_and_junction_clear_of_pickup_detours(self):
         route = (ROOT / "tools/campaign_pilot/M03.route").read_text().splitlines()
         steps = [row.split("#")[0].split() for row in route if row.split("#")[0].strip()]

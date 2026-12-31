@@ -80,13 +80,42 @@ private build with the development checkpoint enabled.
 
 After three failed M02 attempts on dev527, the previous executable
 and all 29 tracked files were restored and verified. The third attempt
-reached the building on the road to the dam on foot. The revised route
-keeps the same mission objectives.
+reached the building on the road to the dam on foot.
 
-The new session uses the verified dev528 executable on the same handheld.
-It starts at M02 on Easy with reduced diagnostics and the in-game FPS
-display. This is a fresh mission start, so the previous mission's
-inventory does not carry over. The original briefing was recorded on
-dev527 after the M01 score screen. Capture runs in the background with
-stereo sound. A completed M02 take and a review of the picture and sound
-are still required.
+Dev528 started at M02 on Easy with the FPS display and reduced
+diagnostics. This was a fresh start without the previous mission’s
+inventory. The pilot used ordinary controls. The original briefing
+came from the dev527 transition out of M01.
+
+The first dev528 attempt won. The handheld lost the first vehicle
+on the bridge. Havoc dropped to one health, recovered to 126 after
+picking up supplies, then took 4.3 seconds to board at the depot. He
+passed the building where the third dev527 attempt ended and left the
+vehicle at the dam. Zone 405118 followed 8.7 seconds later. The game
+completed objective 203 at 662.52 seconds on its clock.
+
+The original game reported success at frame 43,785. The recording
+shows the three-star score screen, the next briefing and the opening
+of M03. The movie player drew all 1,631 frames of the M03 briefing.
+In a 16-second sample around the depot, the visible gameplay counter
+changed at a median interval of 250 ms. The first readings after a
+live restart still need a separate check.
+
+### Video review
+
+The return lift held up the pilot for 33.89 seconds while he searched
+3,412 locations on the upper floor. He boarded when the search ended.
+The private review copy retains the entire take, including this wait.
+It is excluded from the upload set pending a better run.
+
+The 21:50 MP4 decoded to 78,519 video frames and two audible 48 kHz
+channels. The last audio and video timestamps were 7.17 ms apart.
+The stream averaged 59.94 pictures per second. This measures the USB
+video rate. The in-game counter measures the frames the game presents.
+
+The PC recording process stopped in M03 while the game was still
+running. The last complete gameplay sample was on step 36 of 45.
+There is no M03 completion claim for this session. The title was
+stopped for recovery. The previous executable and all 29 tracked
+files matched the backups afterward. The raw recording was archived
+after a byte count and SHA-256 check.

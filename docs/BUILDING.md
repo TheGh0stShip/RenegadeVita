@@ -17,6 +17,18 @@ arm-vita-eabi-g++ --version
 
 Use a new numeric development label for local work. The examples below stop if you have not assigned one. Do not reuse a published tag.
 
+## Retail fonts in local builds
+
+Both packaging scripts include the original **Regatta Condensed LET** and **Arial MT** by default. Set `RENEGADE_RETAIL_ROOT` to the PC installation folder containing `54251___.TTF` and `ARI_____.TTF`. The default is `retail-pc/`. Use the parent of `Data/`.
+
+```bash
+export RENEGADE_RETAIL_ROOT="/path/to/Command & Conquer Renegade"
+```
+
+The build checks both files against the known retail sizes and SHA-256 digests. It accepts lowercase filenames, preserves the original bytes, and stores them as `fonts/54251___.TTF` and `fonts/ARI_____.TTF`. If either file is missing, ambiguous or different, packaging stops. Compile-only checks need neither font.
+
+**Keep these VPKs private.** For a package to share, set `RENEGADE_BUNDLE_RETAIL_FONTS=0` before running either build script. This produces the seven-file package and uses the [external font layout](INSTALLING.md#filesystem-boundary). The diagnostic ZIP records the VPK digest and omits the VPK itself.
+
 ## Canonical build
 
 **Maintainer path.** The current retail content hold stops `tools/build.sh` with exit 12 unless `RENEGADE_REUSE_HOST_VALIDATION_LOG` points to a genuine, completed canonical host log. Supplying retail data alone cannot satisfy this requirement. A reused log only records its original run. Without one, use the host checks above and the fast iteration route below.
@@ -30,7 +42,7 @@ RENEGADE_M00_DEMO=0 bash ./tools/build.sh
 
 Successful packaging also installs the title into the configured Vita3K environment without launching it. This does not deploy to hardware.
 
-The canonical path checks host prerequisites, the pinned clean upstream source, retained host contracts, deterministic zero-fuzz staging, ARM ELF/SELF/VPK identity, VPK contents, SHA-256 manifests, diagnostics, and retail exclusion.
+The canonical path checks host prerequisites, the pinned clean upstream source, retained host contracts, deterministic zero-fuzz staging, ARM ELF/SELF/VPK identity, the selected package inventory, SHA-256 manifests and diagnostics.
 
 It produces a candidate-scoped VPK plus matching ELF, map, symbols, build report, compiler/host logs, source integration report, identity report, diagnostics bundle, and SHA-256 manifest. These generated artifacts remain outside Git.
 
@@ -38,9 +50,10 @@ The BINK dependency build is reproducible and limited to the FFmpeg pieces neede
 
 ImageMagick's `convert` renders the original, project-authored LiveArea PNGs
 from [`assets/branding/`](../assets/branding/) during packaging. The candidate
-label is burned into the background, gate and launch image on each build. The
-package contains only `eboot.bin`, `param.sfo` and five title-scoped artwork
-files; it does not include retail data. See [Project identity](BRANDING.md).
+label is burned into the background, gate and launch image on each build.
+Every VPK contains `eboot.bin`, `param.sfo` and five LiveArea files.
+The two fonts are the only additional files in a private build.
+See [Project identity](BRANDING.md).
 
 ## Fast iteration
 

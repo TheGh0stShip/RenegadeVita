@@ -39,12 +39,14 @@ Copy your complete retail `Data/` directory unchanged to the path below. Stock S
 ux0:data/renegade/retail/Data/
 ```
 
-Also retain the loose retail fonts at the retail root:
+**Public dev419 and dev433 downloads** require both loose retail fonts one level above `Data/`. Find them in the PC installation folder beside `Data/`.
 
 ```text
 ux0:data/renegade/retail/54251___.TTF
 ux0:data/renegade/retail/ARI_____.TTF
 ```
+
+**Local builds with [bundled retail fonts](BUILDING.md#retail-fonts-in-local-builds)** read both TTFs from the installed application first. Install the whole VPK so both files are present. You can skip the separate font copy. The complete retail `Data/` directory is still required.
 
 Required loose configuration files belong in `Data/`, alongside `always.dat`,
 `always.dbs`, `Always2.dat`, and all original mission archives:

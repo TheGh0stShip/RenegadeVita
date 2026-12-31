@@ -36,7 +36,7 @@ Follow **Single Player → Load Game** into **Armored Assault (M02)** on a physi
 
 The [engineering review](reports/DEV480_ADVERSARIAL_REVIEW.md) covers save protection and performance. The [M02 follow-up](reports/DEV484_OBJECTIVE_HUD.md) shows what happens when control returns after the scientist sequence.
 
-**Internal alpha, December 31, 2026.** [Dev520](reports/DEV520_DIALOGUE_AND_VISIBILITY.md) fixes a bug that could leave civilians and prisoners silent after their first reply. On PSTV I checked second replies in M05 and M08, both M06 panels and [Invert Look](docs/CONTROLS.md#invert-vertical-look). The public downloads remain dev419 and dev433.
+**Internal alpha, December 31, 2026.** [Dev522](reports/DEV522_RETAIL_FONTS.md) displayed all 15 text styles on PSTV using the two original retail fonts. Long messages now keep their last lines, and changing a button assignment preserves pending [Invert Look](docs/CONTROLS.md#invert-vertical-look) and sensitivity changes. Public dev419 and dev433 still need [both fonts beside Data](docs/INSTALLING.md#filesystem-boundary).
 
 The port remains in **alpha**. See the [campaign beta checklist](reports/campaign/BETA_READINESS.md) for the latest hardware tests and the [integration review](reports/campaign/CLAUDE_INTEGRATION_REVIEW.md) for assisted and unassisted pilot results.
 
@@ -44,6 +44,7 @@ On a physical Vita, the tester completed M13 and M01 and reached **Armored Assau
 
 | Build | What we verified |
 | --- | --- |
+| [Dev522 · Fonts and controls](reports/DEV522_RETAIL_FONTS.md) | [PSTV captures](reports/DEV522_RETAIL_FONTS.md#pstv-captures) show the text styles and EVA. The M03 radio and M05 guide fixes passed host tests. |
 | [Dev520 · Dialogue and performance](reports/DEV520_DIALOGUE_AND_VISIBILITY.md) | Controlled PSTV runs recorded different second replies in M05 and M08. M03 averaged 36.56 FPS in motion and M11 averaged 25.98 FPS. |
 | [Dev519 · M06 and shaders](reports/DEV519_LOOK_AND_OBJECTIVES.md) | The M06 checkpoint ran for 277 frames on PSTV and exited cleanly. Dev520 later confirmed that either panel clears both prompts in a quicksave. |
 | [Dev518 · Dialogue and settings](reports/DEV518_CAMPAIGN_AND_SHADERS.md) | All nine M03–M11 saves loaded in fresh host processes. A short M11 walk on PSTV averaged 31.24 FPS over 51 moving intervals. |

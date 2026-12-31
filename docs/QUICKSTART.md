@@ -37,6 +37,8 @@ The tests exercise the original and changed callbacks with simulated world input
 
 ## Compile for Vita
 
+Local VPK builds read the two [original PC fonts](BUILDING.md#retail-fonts-in-local-builds) from `RENEGADE_RETAIL_ROOT`. For a shareable VPK, export `RENEGADE_BUNDLE_RETAIL_FONTS=0` before packaging. A compile-only pass needs no retail fonts.
+
 Read [Building](BUILDING.md) for SDK configuration, dependencies, a compile-only pass and the retained validation requirement for packaging. A clean checkout does not contain a completed canonical host log.
 
 [Development workflow](DEVELOPMENT.md) · [Architecture](ARCHITECTURE.md) · [Contribution guide](../CONTRIBUTING.md) · [Current status](CURRENT_STATUS.md)

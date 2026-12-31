@@ -1,4 +1,61 @@
 {
+  "dev522_retail_fonts_20261231": {
+    "build": "A3.5-dev522",
+    "report": "reports/DEV522_RETAIL_FONTS.md",
+    "source": "038ea7d9a4e42b8cf35c443a96eacd1877378fb1",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "hashes_sha256": {
+      "vpk": "2c4ad84b29464875008980b753a47678364925fa1f5c44db2c749ee8a2c2d6fd",
+      "elf": "25133d2d2e055af4645b5ac4673d7da814f8258256b1f35237d8f235fbfd9663",
+      "diagnostics": "67f8af1f57aa01126224c5c4338e41b0116875d3fc56e886ed5d2bb20f0838b9",
+      "host": "33765ff452f01b544e5894362f73c2b7b72362056c61116ee7832b7d96ceea48",
+      "inventory": "9bbc5f36f7d5a5e68917dbc908d132a7fe412b67aa1bc73e60a5c3c58b9806b5",
+      "script_link": "f8cabfb74b22f8d7f38420a8e9228a5133bee61cdac96d31d930e00f6ad11a69",
+      "self": "d1f5894446e46793c9c01dc1d39c477ba0c1d213af1c428e11c1db3b1c060991"
+    },
+    "patches": 943,
+    "factories": 1637,
+    "manifest_entries": 18,
+    "identity_checks": 20,
+    "vita3k_files_verified": 9,
+    "vita3k_launched": false,
+    "bundled_retail_fonts": [
+      "fonts/54251___.TTF",
+      "fonts/ARI_____.TTF"
+    ],
+    "host": {
+      "modules": 455,
+      "tests": 2436,
+      "initial_skips": 2,
+      "skips_passed_on_rerun": 2,
+      "sanitizer_modules": 181,
+      "sanitizer_cases": 658,
+      "packaging_retained_integrated_log": "A3.5-dev318",
+      "current_packaging_contract_cases": 609,
+      "current_packaging_contract_skips": 1,
+      "m03_m11_fresh_process_reloads": 9,
+      "text_layouts_checked": 400,
+      "page_mismatches_before": 10,
+      "page_mismatches_after": 0,
+      "renderers_leaked_after_ten_rebuilds_before": 110,
+      "renderers_leaked_after_ten_rebuilds_after": 0
+    },
+    "pstv": {
+      "test": "M05 from a prepared save, menus and EVA",
+      "verified_session_sha256": "8cdc853659fae1461cdf4e1d54297133621bb66e77e470d46e890c084d476cbb",
+      "clean_exit": true,
+      "styles_visible": 15,
+      "style_probe_passes": 5,
+      "images_verified": 43,
+      "original_executable_restored": true,
+      "tracked_files_restored": 23,
+      "handheld_tested": false,
+      "sheet_bmp_sha256": "5b91f63fa73b41c34178945c08917e091ad35d4969f2af20fc3fe16164b343db",
+      "eva_bmp_sha256": "f6279c664ca763162e4aac2f6b4de75a847cad5475ace8209c5428f398169c28"
+    }
+  },
   "dev520_dialogue_and_visibility_20261231": {
     "build": "A3.5-dev520",
     "report": "reports/DEV520_DIALOGUE_AND_VISIBILITY.md",

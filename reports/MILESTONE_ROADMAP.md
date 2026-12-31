@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Retail text and interaction checks](DEV522_RETAIL_FONTS.md) now cover font packaging, page growth and interrupted conversations. Follow up on hardware by walking away from the M03 radio mid-message and asking the M05 guide to wait, then move again. Check pending Look edits after a reassignment before and after relaunch.
+
 [Campaign checks on dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) cover repeat dialogue, both M06 panels and the M10 consoles from prepared saves. Next, verify these interactions during normal traversal, check the M07 bridge and follow the M08 prisoners to safety. Check M11 frame pacing on a longer route. An unassisted campaign on hardware remains a beta requirement.
 
 ## December 30, 2026

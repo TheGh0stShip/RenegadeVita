@@ -2,6 +2,17 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+## Check all 15 text styles on PSTV
+
+Build with `RENEGADE_DEVELOPMENT_CHECKPOINT=1` and install the full local VPK. With the game closed, create two files in `ux0:data/renegade/user/config/` for one launch.
+
+- Put `RVEV1 stills=3` followed by a newline in `run-recorder-v1.txt`.
+- Create `font-proof-v1.flag` to request a single test frame before the intro.
+
+Look for `font_sheet` in the new run folder under `user/captures/`. Each line uses the game's original sentence renderer, with the style selected by `stylemgr.ini`. Check the title, menus, credits, controls and in-game text at their own sizes. Inspect the normal menu, loading screen, HUD and EVA captures too. The recorder affects frame timing.
+
+The runtime log records the actual font sources and the count of styles with visible glyphs for both A and 0. For a bundled build expect two `app0:/fonts/` paths and `both_glyphs=15/15`. Check the images for cropping, blank rows and unreadable text independently of this count.
+
 ## Check texture readback and settings changes
 
 Run `python3 -B -m unittest tools.test_vitagl_dds_chain tools.test_vita_user_settings`.

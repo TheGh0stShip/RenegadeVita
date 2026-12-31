@@ -27,8 +27,9 @@ The build renders the candidate label into `bg0.png`, `startup.png`, and
 `pic0.png`. It does not alter the master SVGs or reuse a previous candidate's
 version stamp. The [`template.xml`](../assets/livearea/template.xml) binds the
 background and gate through Vita's `a1` LiveArea layout. All four PNGs and the
-template are packaged alongside `eboot.bin` and `param.sfo`; no retail asset is
-included.
+template are packaged alongside `eboot.bin` and `param.sfo`. Private builds
+also include the [two retail fonts](BUILDING.md#retail-fonts-in-local-builds)
+in a separate `fonts/` folder.
 
 The [Dev204 Vita3K LiveArea capture](media/vita3k/dev204-livearea.png) confirms
 that the historical Dev204 background, gate, and version stamp render in the

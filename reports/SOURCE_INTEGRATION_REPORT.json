@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev520",
+  "milestone": "A3.5-dev522",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 937,
-  "mechanically_patched_upstream_files": 1194,
+  "patch_count": 943,
+  "mechanically_patched_upstream_files": 1205,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1518,6 +1518,7 @@
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.cpp",
     "patch-target/combat-beta-decal-pictures.patch/combat/surfaceeffects.h",
     "patch-target/combat-beta-decal-pictures.patch/wwlib/rndstrng.h",
+    "patch-target/combat-beta-message-window-resolution.patch/combat/messagewindow.cpp",
     "patch-target/combat-conversation-category-ownership.patch/combat/conversationmgr.cpp",
     "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
@@ -1621,6 +1622,9 @@
     "patch-target/commando-beta-eva-visible-preview-cpp.patch/commando/dlgevaviewertab.cpp",
     "patch-target/commando-beta-eva-visible-preview-h.patch/commando/dlgevaviewertab.h",
     "patch-target/commando-beta-gamemenu-preferences.patch/commando/gamemenu.cpp",
+    "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.cpp",
+    "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.h",
+    "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrolslisttab.cpp",
     "patch-target/commando-beta-retry-scene-preferences.patch/commando/dlgconfigperformancetab.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
@@ -1796,6 +1800,8 @@
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission07.cpp",
     "patch-target/scripts-beta-fixed-radar-targets.patch/scripts/Mission11.cpp",
     "patch-target/scripts-beta-live-escort-status.patch/scripts/Mission11.cpp",
+    "patch-target/scripts-beta-m03-m05-interactions.patch/scripts/Mission03.cpp",
+    "patch-target/scripts-beta-m03-m05-interactions.patch/scripts/Mission05.cpp",
     "patch-target/scripts-beta-m06-collapse-hierarchy.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m06-shared-objective.patch/scripts/Mission06.cpp",
     "patch-target/scripts-beta-m10-gate-confirmations.patch/scripts/Mission10.cpp",
@@ -1845,6 +1851,7 @@
     "patch-target/ww3d2-a63-metalmap-surface.patch/ww3d2/metalmap.cpp",
     "patch-target/ww3d2-a63-texture-readback.patch/ww3d2/texture.cpp",
     "patch-target/ww3d2-beta-emitter-keyframes.patch/ww3d2/part_ldr.cpp",
+    "patch-target/ww3d2-beta-font-page-growth.patch/ww3d2/render2dsentence.cpp",
     "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/hlod.cpp",
     "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/htree.cpp",
     "patch-target/ww3d2-beta-hlod-bounds.patch/ww3d2/htree.h",
@@ -2000,7 +2007,11 @@
     "patch-target/wwui-a35-chat-utf16-boundary.patch/wwui/editctrl.cpp",
     "patch-target/wwui-a35-dropdown-cell-height.patch/wwui/dropdownctrl.cpp",
     "patch-target/wwui-a45-pointer-after-first-move.patch/wwui/mousemgr.cpp",
-    "patch-target/wwui-a58-map-viewport.patch/wwui/mapctrl.cpp"
+    "patch-target/wwui-a58-map-viewport.patch/wwui/mapctrl.cpp",
+    "patch-target/wwui-beta-glow-labels.patch/wwui/buttonctrl.cpp",
+    "patch-target/wwui-beta-glow-labels.patch/wwui/dialogtext.cpp",
+    "patch-target/wwui-beta-text-and-confirm.patch/wwui/dropdownctrl.cpp",
+    "patch-target/wwui-beta-text-and-confirm.patch/wwui/editctrl.cpp"
   ],
   "patches": [
     {
@@ -11406,6 +11417,65 @@
       "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
       "upstream_targets": [
         "combat/conversationmgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/ww3d2-beta-font-page-growth.patch",
+      "stage_directory": "",
+      "sha256": "e867e572e70c921e68984109bfb3b1a989901f7d8433882b2afaab6a5a412617",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "ww3d2/render2dsentence.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-beta-text-and-confirm.patch",
+      "stage_directory": "",
+      "sha256": "7c881ccbbbc7aa60526407681fee94cc3730ff8fc8ee768cdcc7a1a7353175f6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwui/editctrl.cpp",
+        "wwui/dropdownctrl.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-beta-message-window-resolution.patch",
+      "stage_directory": "",
+      "sha256": "82f2511e11f2c144cb3c612bca94a12f3799baad907461819fe6e00349cd37f0",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/messagewindow.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwui-beta-glow-labels.patch",
+      "stage_directory": "",
+      "sha256": "0862050d8874a9c3823efb9eae5ca67eae3811c4b36e7d021305c268024bd12e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwui/buttonctrl.cpp",
+        "wwui/dialogtext.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/scripts-beta-m03-m05-interactions.patch",
+      "stage_directory": "",
+      "sha256": "ed5590a9fc7279a243761ce6e48f9b81b6a1ca635f352ad4d22414125591022c",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "scripts/Mission03.cpp",
+        "scripts/Mission05.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-beta-rebind-settings.patch",
+      "stage_directory": "",
+      "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgcontrols.h",
+        "commando/dlgcontrols.cpp",
+        "commando/dlgcontrolslisttab.cpp"
       ]
     }
   ],

@@ -2,6 +2,11 @@
 
 ## December 31, 2026
 
+| Evidence on [dev522](DEV522_RETAIL_FONTS.md) | Remaining check |
+| --- | --- |
+| Both packaged retail fonts loaded on PSTV. All 15 styles appeared in the sample frame and the menu, loading screen, HUD and EVA displayed text. | Verify translations, extended characters and long dialogue in ordinary play on both systems. |
+| On the host, all 400 text layouts matched the reference. Rebinding kept pending options and both mission interaction probes passed. | Test reassignments, the M03 radio and M05 hold orders on hardware. |
+
 | Evidence on [dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) | Remaining check |
 | --- | --- |
 | PSTV saved second replies from an M05 civilian and M08 prisoner. Both M06 panels completed 609 and disabled both prompts. M10 credited both gate orders. | Hear the dialogue and check the HUD on an ordinary approach. Verify M07 and M08 survival. |

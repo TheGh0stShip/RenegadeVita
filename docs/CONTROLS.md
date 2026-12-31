@@ -36,6 +36,8 @@ Press **Circle (○)** to save and go back. With the box checked, pushing the ri
 
 On PSTV I checked that [dev433 saves the setting across restarts](../reports/DEV519_LOOK_AND_OBJECTIVES.md#right-stick-direction). I also [tested both profiles in gameplay on internal dev520](../reports/DEV520_DIALOGUE_AND_VISIBILITY.md#invert-look-in-gameplay).
 
+[Internal dev522](../reports/DEV522_RETAIL_FONTS.md) keeps pending Look edits when you confirm a button reassignment. With the public builds, save Look changes with **Circle** before reassigning a button.
+
 ## Campaign and menus
 
 In [internal dev491](../reports/DEV491_ANALOG_CONTROLS.md), a light sideways push moves the player as readily as a light forward push. Short right-stick nudges turn the view even when you recenter between them. These changes have been tested on PSTV. They are absent from dev419 and dev433.

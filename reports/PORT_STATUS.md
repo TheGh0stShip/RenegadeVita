@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev522](DEV522_RETAIL_FONTS.md) is an internal alpha. The private VPK contains both original PC fonts. All 15 WWUI styles appeared on PSTV. I checked the menu, M05 loading screen, HUD and EVA from a prepared save. M03 radio and M05 escort changes passed host tests and still need ordinary play on hardware.
+
 [Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha. It restores repeat replies and fixes a leak when a level overrides a global conversation. PSTV checks covered M05 and M08 replies, both M06 panels, Invert Look and both M10 gate orders. In motion, M03 averaged 36.56 FPS and M11 averaged 25.98. Unassisted campaign completion remains open. Public downloads are still dev419 and the dev433 prerelease.
 
 ## December 30, 2026

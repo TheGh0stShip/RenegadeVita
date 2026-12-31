@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Retail fonts, controls and campaign interactions](DEV522_RETAIL_FONTS.md) · [██████] 6/6 focused checks complete. Dev522 passed all 455 host modules, nine M03–M11 reloads, 20 identity checks and nine installed-file comparisons. The PSTV displayed all 15 text styles. I verified 43 captures, a clean exit and restoration of the original executable and 23 files. Campaign acceptance remains open.
+
 [Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) · All 455 host modules, 84 sanitizer probes, nine reloads and 19 package checks passed. M10 released its unused dialogue definition in three paired sanitizer runs. PSTV checks recorded second replies, both M06 panel choices, camera inversion and both M10 gate orders. Across 16 matched runs, M03 averaged 36.56 FPS in motion and M11 averaged 25.98 on dev520. A complete unassisted campaign remains open.
 
 ## December 30, 2026

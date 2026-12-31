@@ -7886,9 +7886,9 @@ DECLARE_SCRIPT(M05_Resistance_Poke_Conversation, "")
 {
 	int random;
 	int last;
-	bool conversation;
+	bool reply_pending = false;
 
-	enum{CONVERSATION};
+	enum { REPLY_ACTION = 300581 };
 
 	// Register variables to be Auto-Saved
 	// All variables must have a unique ID, less than 256, that never changes
@@ -7896,7 +7896,9 @@ DECLARE_SCRIPT(M05_Resistance_Poke_Conversation, "")
 	{
 		SAVE_VARIABLE( random, 1 );
 		SAVE_VARIABLE( last, 2 );
-		SAVE_VARIABLE( conversation, 3 );
+		// Slot 3 was a busy bit on unmonitored lines. An old save cannot
+		// deliver an end callback for it. Only wait for a monitored reply.
+		SAVE_VARIABLE( reply_pending, 4 );
 	}
 
 	void Created (GameObject * obj)
@@ -7904,12 +7906,12 @@ DECLARE_SCRIPT(M05_Resistance_Poke_Conversation, "")
 		random = Commands->Get_Random_Int(0, RESISTANCE_CONV_TABLE_SIZE);
 		// Vita: last was never initialized; -1 matches no table index.
 		last = -1;
-		conversation = false;
+		reply_pending = false;
 	}
 
 	void Poked(GameObject * obj, GameObject * poker)
 	{
-		if(conversation)
+		if(reply_pending)
 		{
 			return;
 		}
@@ -7980,16 +7982,21 @@ DECLARE_SCRIPT(M05_Resistance_Poke_Conversation, "")
 		const char *conv_name = Resistance_Conv_Table[Index(Min, Max)];
 		int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
 		if(conv_id < 0) return;
-		conversation = true;
+		reply_pending = true;
 		Commands->Join_Conversation(obj, conv_id, false, true);
-		Commands->Start_Conversation (conv_id, 0);
+		// A higher-priority line can interrupt this one inside Start.
+		Commands->Monitor_Conversation(obj, conv_id);
+		Commands->Start_Conversation(conv_id, REPLY_ACTION);
 	}
 
 	void Action_Complete(GameObject * obj, int action_id, ActionCompleteReason reason)
 	{
-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
+		if (action_id == REPLY_ACTION &&
+			(reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
+			 reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
+			 reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT))
 		{
-			conversation = false;
+			reply_pending = false;
 		}
 	}
 

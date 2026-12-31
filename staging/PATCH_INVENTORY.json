@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "3045a98e4522cf4fc37c63d3d6cadb37d9a0833ce3c8c9a18b733a678fbd8d4e",
-  "patch_count": 933,
+  "stage_script_sha256": "cffa8cb441f618ce9135772686216588e9a8dfcb7929079ec321e5cd7a0d9e9c",
+  "patch_count": 935,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4668,7 +4668,17 @@
       "path": "port/patches/scripts-beta-m06-shared-objective.patch",
       "stage_directory": "",
       "sha256": "82ca6800533d998e3f2d93849ba26a58e8bd6b696f4f59972ea48bed0e1aa23c"
+    },
+    {
+      "path": "port/patches/scripts-m05-m07-repeat-replies.patch",
+      "stage_directory": "",
+      "sha256": "67d863c843dfdf8ad054cb94e5c5d92cd684732b61bee9f145102200f8ff2a45"
+    },
+    {
+      "path": "port/patches/scripts-m08-prisoner-replies.patch",
+      "stage_directory": "",
+      "sha256": "e9886bca50abd551bf3609eace2131e527fbaa5d5199fb97f40fa40b8cf8e1a9"
     }
   ],
-  "registry_sha256": "f341b77b0a5199f38bea0b8e187e8ad9fbf4b6065f2e52154774e15a166b67b1"
+  "registry_sha256": "b30866b62523ebc3f7d33c5d783264fc321651815b52377709e3317d46a90ede"
 }

@@ -3411,6 +3411,16 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-beta-m06-shared-objective.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission06.cpp" | cut -d' ' -f1)" = "8d4ea7978bb7cd357be902f88bfcfe2aaa0739bcaf65e770efa50c770f6bc8d0"
 
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "0ee4f863328977d2754b6545c864ba6b2dd76ee15b2337f6e5656ab164819895"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m05-m07-repeat-replies.patch"
+test "$(sha256sum "$rv_stage/scripts/Mission05.cpp" | cut -d' ' -f1)" = "eb282f8069362bb6e6149f0fe262be428b3be7bfa4bf05cbbe869430de0e15da"
+
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "6b233a24e726ab3de252e1ba2fdb8752e4e416d673bb3c45481bb84eb0df320e"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m08-prisoner-replies.patch"
+test "$(sha256sum "$rv_stage/scripts/mission08.cpp" | cut -d' ' -f1)" = "14d5c1d68f80f5916f41ced0fc57cb12f45d3c04b11d5b469d0bd5031947fd79"
+
 # PersistFactory.h is a required mixed-case include alias. Refresh it after
 # all lowercase factory patches so case-sensitive Vita builds cannot select a
 # stale pre-admission template.

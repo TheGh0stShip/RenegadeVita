@@ -7083,9 +7083,9 @@ DECLARE_SCRIPT(M08_Prisoner_Poke_Conversation, "")
 {
 	int random;
 	int last;
-	bool conversation;
+	bool reply_pending = false;
 
-	enum{CONVERSATION};
+	enum { REPLY_ACTION = 300881 };
 
 	// Register variables to be Auto-Saved
 	// All variables must have a unique ID, less than 256, that never changes
@@ -7093,30 +7093,32 @@ DECLARE_SCRIPT(M08_Prisoner_Poke_Conversation, "")
 	{
 		SAVE_VARIABLE( random, 1 );
 		SAVE_VARIABLE( last, 2 );
-		SAVE_VARIABLE( conversation, 3 );
+		// Slot 3 was a busy bit on unmonitored lines. An old save cannot
+		// deliver an end callback for it. Only wait for a monitored reply.
+		SAVE_VARIABLE( reply_pending, 4 );
 	}
 
 	void Created (GameObject * obj)
 	{
 		random = Commands->Get_Random_Int(0, PRISONER_CONV_TABLE_SIZE);
-		conversation = false;
+		last = -1;
+		reply_pending = false;
 	}
 
 	void Poked(GameObject * obj, GameObject * poker)
 	{
-		if(conversation)
+		if(reply_pending)
 		{
 			return;
 		}
 
-		conversation = true;
-
 		const char * preset_name = Commands->Get_Preset_Name( obj );
+		if (!preset_name) return;
 		
 		if((::strncmp( "GDI_Prisoner_v0a", preset_name, ::strlen( "GDI_Prisoner_v0a" ) ) == 0)
 			|| (::strncmp( "GDI_Prisoner_v0b", preset_name, ::strlen( "GDI_Prisoner_v0a" ) ) == 0))
 		{
-			Play_Conversation(obj, 10, 19);			
+			Play_Conversation(obj, 0, 9);
 		}
 		else if((::strncmp( "GDI_Prisoner_v1a", preset_name, ::strlen( "GDI_Prisoner_v1a" ) ) == 0)
 			|| (::strncmp( "GDI_Prisoner_v1b", preset_name, ::strlen( "GDI_Prisoner_v1a" ) ) == 0))
@@ -7145,15 +7147,22 @@ DECLARE_SCRIPT(M08_Prisoner_Poke_Conversation, "")
 	{
 		const char *conv_name = Prisoner_Conv_Table[Index(Min, Max)];
 		int conv_id = Commands->Create_Conversation (conv_name, 100.0f, 200.0f, false);
+		if (conv_id < 0) return;
+		reply_pending = true;
 		Commands->Join_Conversation(obj, conv_id, false, true);
-		Commands->Start_Conversation (conv_id, 0);
+		// A higher-priority line can interrupt this one inside Start.
+		Commands->Monitor_Conversation(obj, conv_id);
+		Commands->Start_Conversation(conv_id, REPLY_ACTION);
 	}
 
 	void Action_Complete(GameObject * obj, int action_id, ActionCompleteReason reason)
 	{
-		if(reason == ACTION_COMPLETE_CONVERSATION_ENDED)
+		if (action_id == REPLY_ACTION &&
+			(reason == ACTION_COMPLETE_CONVERSATION_ENDED ||
+			 reason == ACTION_COMPLETE_CONVERSATION_INTERRUPTED ||
+			 reason == ACTION_COMPLETE_CONVERSATION_UNABLE_TO_INIT))
 		{
-			conversation = false;
+			reply_pending = false;
 		}
 	}
 };

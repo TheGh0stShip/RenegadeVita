@@ -2,6 +2,8 @@
 
 ## December 30, 2026
 
+[Repeat dialogue after dev519](campaign/M05_READINESS.md#repeat-conversations-in-m05-m07-and-m08) · In 15 matched host trials across M05, M07 and M08, speakers answered the second request 15 times, up from zero. M08 prisoners now use all three voice groups. All 455 host modules and nine campaign reloads passed. Both scripts linked on ARM. Console confirmation remains open.
+
 [Dev519](DEV519_LOOK_AND_OBJECTIVES.md) · 455 host modules, nine campaign reloads, 19 identity checks and seven Vita3K files passed. On PSTV an M06 save loaded and the game exited cleanly after 277 frames. [Dev518](DEV518_CAMPAIGN_AND_SHADERS.md) recorded 240 M11 frames on PSTV and exited cleanly. The [optional dev433 cache](../docs/SHADERS.md) still reproduces the embedded table.
 
 ## [12-hour report](ENGINEERING_STATUS.md) · December 29, 2026 · 01:13–13:13 CST

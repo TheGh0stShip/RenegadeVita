@@ -1,5 +1,20 @@
 # Mission 08 readiness
 
+## Prisoner replies
+
+**December 30, 2026 · Source after dev519.** The v0 and v1 prisoners both
+used the second group of ten lines. The [prisoner script](../../port/patches/scripts-m08-prisoner-replies.patch)
+now selects `M08_CON011–020` for v0, `021–030` for v1 and `031–040` for v2.
+These match the three voice groups in the script and retail records.
+All 30 text and sound references resolved against both database candidates.
+The [host check](M05_READINESS.md#repeat-conversations-in-m05-m07-and-m08)
+exercised all six prisoner variants, including interruptions and retries.
+
+The separate prison drop remains unverified. In the loaded M08 level,
+object 100246 had the ordinary soldier scripts and no `M08_Prison_Controller`.
+The only `M08_GDI_Free_Prison` attachments found in the checked retail data
+were inside the two X8D scenes themselves. No new trigger was added.
+
 ## Prison exits under test
 
 [Dev517](../DEV518_CAMPAIGN_AND_SHADERS.md#dev517) packaged the exit-path change. The PSTV run was in M03. M08 still needs a console playthrough. The following comparison predates that package.

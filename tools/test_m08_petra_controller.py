@@ -19,6 +19,11 @@ class PetraControllerTests(unittest.TestCase):
             before, _ = replay_to_patch(directory, "scripts", [STAGED.name],
                                         "scripts-m08-prison-exits.patch")
             self.assertEqual(controller, before[STAGED.name].encode("latin1"))
+            exits = (Path(directory) / STAGED.name).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            before, _ = replay_to_patch(directory, "scripts", [STAGED.name],
+                                        "scripts-m08-prisoner-replies.patch")
+            self.assertEqual(exits, before[STAGED.name].encode("latin1"))
             self.assertEqual((Path(directory) / STAGED.name).read_bytes(), STAGED.read_bytes())
         text = STAGED.read_text(encoding="latin1")
         self.assertEqual(text.count("Find_Object(100389)"), 1)

@@ -4,8 +4,10 @@
 
 The [shared resistance script](M05_READINESS.md#resistance-dialogue-in-m05-and-m07)
 covers the v2b and v2c variants spawned by `M07_Civ_Resist_dsbl`.
-The host test checks the chosen conversation names. The bridge walk
-and voice playback still need an in-game check.
+The [repeat dialogue check](M05_READINESS.md#repeat-conversations-in-m05-m07-and-m08)
+activated bridge spawner 101114 on the host. The civilian answered a second
+time at all three simulation steps. The previous code gave no second reply.
+The bridge walk and audible playback still need a console check.
 
 ## Dev512 · December 29, 2026
 

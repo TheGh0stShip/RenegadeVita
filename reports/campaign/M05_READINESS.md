@@ -8,10 +8,41 @@ dialogue tables match v1b and v1c respectively. Female civilians use
 slots 1–11. Slot 0 belongs to Deadeye's mission failure and is absent in
 M07. Existing save indices and sound references stay intact.
 
-The [host test](../../tools/test_m05_resistance_replies.py) exercises
-line selection and retry after a failed lookup. It supplies the end
-callback explicitly. The original script still has no conversation
-monitor, so repeat interactions and audible playback need separate checks.
+## Repeat conversations in M05, M07 and M08
+
+**December 30, 2026 · Source after dev519.** Resistance civilians and
+[prisoners](M08_READINESS.md#prisoner-replies) could answer once and then
+ignore the player indefinitely. Joining a line makes the character a speaker.
+The engine sends the end event only to registered listeners. The old test
+called the handler directly and missed the broken connection.
+
+The [resistance](../../port/patches/scripts-m05-m07-repeat-replies.patch)
+and [prisoner](../../port/patches/scripts-m08-prisoner-replies.patch)
+scripts now register before starting a line. A matching completion,
+interruption or failed start lets the player ask again. An unrelated event
+cannot unlock a busy speaker. Save fields 1 and 2 retain the selection.
+Field 4 tracks a monitored reply. The scripts ignore the old busy flag in
+field 3 because those lines could never send the required event.
+
+| Host check | Result |
+| --- | --- |
+| Two interactions at 16, 33 and 50 ms per step | In 15 matched trials the same speaker started the same first line and received the second request on the same frame. The old code started zero second lines. The new code started 15 different follow-up replies. |
+| Reload during a line | All 13 fresh processes suppressed a duplicate request, then allowed a different line once the speaker finished. |
+| Explicit end, interruption and failed start | Across 72 speaker and timing combinations, 288 lines started and all 72 attempts to interrupt a busy speaker were ignored. |
+| [Focused sanitizer test](../../tools/test_m05_resistance_replies.py) | 832 combinations of character preset and initial selection, including missing presets and failed lookups. |
+
+The paired trials put the player near each speaker and used the original
+action control. The harness activated the M07 and M08 spawners. Conversations
+finished through the engine. A separate M05 speaker disappeared before the
+second request at 50 ms. Two late M05 attempts ended in player death before
+a save could be made. Neither outcome counts as a successful interaction.
+
+All 455 host modules passed, including 181 sanitizer modules. M03–M11 each
+ran for 600 frames and reloaded for 600 more in a fresh process. Both scripts
+linked into an isolated ARM executable. This change has no new VPK or
+hardware result. Ordinary traversal and audible playback remain open.
+[One shared line](TEXT_AND_CONVERSATION_CLOSURE.md), `M05_CON059`, still has
+text without a matching sound definition.
 
 ## Dev512 · December 29, 2026
 

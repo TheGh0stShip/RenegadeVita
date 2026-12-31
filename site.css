@@ -72,6 +72,9 @@ input::file-selector-button { background:#303b40; color:white; border:1px solid 
 output { display:block; color:#ffbd98; font-weight:650 }
 output.pass { color:#91e6af }
 .bindings { gap:0 3rem; margin-bottom:1.5rem }
+#invert-look { margin:2rem 0; scroll-margin-top:2rem }
+#invert-look ul { margin:.65rem 0; padding-left:1.2rem; color:var(--dim) }
+#invert-look li::marker { color:var(--accent) }
 .bindings div { display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--line); padding:.85rem 0; justify-content:space-between; text-align:right }
 kbd { padding:.18rem .54rem; color:var(--ink); border:1px solid #4e5e65; border-bottom-width:3px; background:var(--surface); border-radius:5px; text-align:center }
 .history,.gallery { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:1.5rem 0 }

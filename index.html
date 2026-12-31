@@ -11,7 +11,7 @@
 <meta property="og:description" content="Watch the main menu and Armored Assault on a physical PlayStation TV with stereo game audio. Find the experimental Vita build and setup guide.">
 <meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/dev483-pstv.jpg">
 <link rel="icon" href="dev204-icon.png">
-<link rel="stylesheet" href="site.css?v=518">
+<link rel="stylesheet" href="site.css?v=519">
 <script defer src="playback.js?v=486"></script>
 <script defer src="verify.js?v=518"></script>
 </head>
@@ -75,6 +75,15 @@
 <div><kbd>D-pad ← →</kbd><span>Cycle weapons</span></div>
 <div><kbd>Start</kbd><span>Open EVA in campaign</span></div>
 <div><kbd>Select + Square</kbd><span>Quicksave</span></div></div>
+<div id="invert-look">
+<h3>Invert vertical look</h3>
+<p>Open <strong>Options → Controls</strong> and select the fourth tab.</p>
+<ul>
+<li>Dev419 &nbsp; <strong>Look/Mouse → Invert Mouse Look</strong></li>
+<li>Dev433 &nbsp; <strong>Look → Invert Look</strong></li>
+</ul>
+<p>Press <strong>Cross</strong> to toggle the box, then <strong>Circle</strong> to save. Checked means pushing up looks down.</p>
+</div>
 <p>Seeing “Press E” at a ladder? Press <strong>Triangle</strong> and use the left stick. &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CONTROLS.md">All controls ↗</a></p></section>
 <section class="wrap block" id="progress"><p class="eyebrow">03 &nbsp; / &nbsp; Hardware reports</p><h2>What works today</h2>
 <p class="eyebrow">Updated December 30, 2026 &nbsp; / &nbsp; Campaign alpha</p>
@@ -83,7 +92,7 @@
 <div class="history">
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Dev433 · Prerelease ↗</a><h3>Playtest build</h3><p>A PSTV finished M13 unassisted. Some levels load more slowly. Repeated M08 restarts left less graphics memory on a handheld. Watch for missing speech and delayed saves.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV502_CAMPAIGN_TIMING.md">Hardware testing ↗</a><h3>Further into the campaign</h3><p>Separate M03–M11 saves loaded on PSTV. A <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV506_HARDWARE.md">late M11 checkpoint</a> reached the ending. A full, unassisted campaign on hardware is still unverified.</p></article>
-<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV518_CAMPAIGN_AND_SHADERS.md">Dev518 · Internal ↗</a><h3>Work in progress</h3><p>Dev517 changed M08 prisoner routes. Dev518 fixes M05 and M07 replies, M10 gate lines, texture colors and settings saves. It passed local checks and awaits a console run.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV519_LOOK_AND_OBJECTIVES.md">Dev519 · Internal ↗</a><h3>M06 objective prompts</h3><p>Using either panel now clears both prompts for the same objective. A PSTV loaded M06 and exited cleanly. I still need a player to check both routes. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV518_CAMPAIGN_AND_SHADERS.md">Dev518 · Internal ↗</a> recorded 240 frames on M11.</p></article>
 </div>
 <p>Performance varies by scene. A <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV516_DENSE_GRID.md">dev516 walk in M11</a> averaged 31.07 FPS on PSTV, down from 32.70 on dev515. The gameplay video below shows dev483. These later builds are internal.</p>
 <details><summary>Earlier hardware results and frame timings</summary>

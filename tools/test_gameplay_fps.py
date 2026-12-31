@@ -1,0 +1,53 @@
+"""Compile the gameplay HUD clock and option reader independently of the device."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+PROBE = r"""
+#include "renegade_gameplay_fps.h"
+#include <cassert>
+using namespace RenegadeGameplayFPS;
+int main(int argc, char **argv)
+{
+    assert(argc == 3 && static_cast<int>(Read(argv[1])) == argv[2][0] - '0');
+    Counter hz;
+    // Endpoints are not extra frames, and time zero is a valid origin.
+    for (int i = 0; i < 60; ++i) hz.Presented(16683ULL * i);
+    assert(!hz.ready);
+    hz.Presented(16683ULL * 60);
+    assert(hz.ready && hz.tenths == 599 && hz.intervals == 0);
+    const uint64_t start = hz.start;
+    for (int i = 1; i <= 25; ++i) hz.Presented(start + 40000ULL * i);
+    assert(hz.tenths == 250 && hz.intervals == 0);
+    hz.Presented(hz.start + 2000000ULL);
+    assert(hz.tenths == 5);  // A stall remains in the denominator.
+    hz.Presented(1);
+    assert(!hz.ready);
+    hz = Counter();          // Pause or suspend resets the gameplay window.
+    hz.Presented(6000000000ULL);
+    assert(!hz.ready);
+    for (int i = 1; i <= 30; ++i) hz.Presented(6000000000ULL + 33334ULL * i);
+    assert(hz.ready && hz.tenths == 300);
+    return 0;
+}
+"""
+
+
+class GameplayFPSTest(unittest.TestCase):
+    def test_clock_and_opt_in(self):
+        with tempfile.TemporaryDirectory() as folder:
+            exe = Path(folder) / "fps"
+            flag = Path(folder) / "option"
+            subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-no-pie",
+                            "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-x", "c++",
+                            "-I", str(ROOT / "port/platform"), "-", "-o", str(exe)],
+                           input=PROBE, text=True, check=True, timeout=30)
+            for data, mode in ((None, 0), (b"", 0), (b"RVFPS1 1\n", 1), (b"RVFPS1 2\n", 2),
+                               (b"RVFPS1 2\nx", 0), (b"RVFPS1 2", 0), (b"RVFPS1 3\n", 0)):
+                if data is not None:
+                    flag.write_bytes(data)
+                with self.subTest(data=data):
+                    subprocess.run([str(exe), str(flag), str(mode)], check=True, timeout=5)

@@ -33,6 +33,7 @@
 #include "renegade_file_factory.h"
 #include "renegade_load_io.h"
 #include "renegade_quiet_storage.h"
+#include "renegade_gameplay_fps.h"
 #include "renegade_sim_options.h"
 #include "renegade_light_map_mode.h"
 #include "renegade_ray_options.h"
@@ -423,6 +424,49 @@ const float kGameplayHUDLogicalWidth =
 	static_cast<float>(RenegadeVitaRenderer::DISPLAY_WIDTH);
 const float kGameplayHUDLogicalHeight =
 	static_cast<float>(RenegadeVitaRenderer::DISPLAY_HEIGHT);
+
+// Use the original HUD coordinates, text renderer and installed retail font.
+// A session owns the geometry and drops its references before WW3D teardown.
+class GameplayFPS;
+GameplayFPS *g_gameplay_fps = NULL;
+
+class GameplayFPS {
+public:
+	GameplayFPS() { g_gameplay_fps = this; }
+	~GameplayFPS() { g_gameplay_fps = NULL; }
+	RenegadeGameplayFPS::Counter counter;
+
+	void Render()
+	{
+		if (!counter.ready) return;
+		if (shown != counter.tenths) {
+			FontCharsClass *font = StyleMgrClass::Peek_Font(StyleMgrClass::FONT_INGAME_BIG_TXT);
+			if (font == NULL) return;
+			char label[32];
+			snprintf(label, sizeof(label), "%u.%u FPS", counter.tenths / 10U, counter.tenths % 10U);
+			WideStringClass text;
+			text.Convert_From(label);
+			sentence.Reset();
+			sentence.Set_Font(font);
+			const Vector2 size = sentence.Get_Text_Extents(text);
+			sentence.Build_Sentence(text);
+			sentence.Set_Location(Vector2(17.0f, 11.0f));
+			sentence.Draw_Sentence(0xFFFFDF72U);
+			backdrop.Reset();
+			backdrop.Set_Coordinate_Range(RectClass(0, 0, kGameplayHUDLogicalWidth, kGameplayHUDLogicalHeight));
+			backdrop.Enable_Texturing(false);
+			backdrop.Enable_Alpha(true);
+			backdrop.Add_Quad(RectClass(10.0f, 8.0f, 24.0f + size.X, 14.0f + size.Y), 0xCE000000U);
+			shown = counter.tenths;
+		}
+		backdrop.Render();
+		sentence.Render();
+	}
+private:
+	uint32_t shown = ~0U;
+	Render2DClass backdrop;
+	Render2DSentenceClass sentence;
+};
 
 #if RENEGADE_VITA_M00_DEMO
 class A31DemoEndingPresenter;
@@ -7154,6 +7198,11 @@ void A31_Vita_Request_Eva_Page(bool map)
 }
 #endif
 
+void A31_Vita_Render_Gameplay_FPS(void)
+{
+	if (g_gameplay_fps != NULL) g_gameplay_fps->Render();
+}
+
 void A31_Vita_Render_Demo_Ending_Overlay(void)
 {
 #if RENEGADE_VITA_M00_DEMO
@@ -7331,8 +7380,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	Renegade_File_Factory_Set_Atomic_Write_Report_Hook(Report_Atomic_Write);
 	if (Heap_Allows_Recorder()) Run_Recorder_Latch();
 	RenegadeRootedFileFactoryClass root_factory(kVitaRoots);
+	const RenegadeGameplayFPS::Mode fps_mode = RenegadeGameplayFPS::Setting();
+	const bool reduced_diagnostics = fps_mode == RenegadeGameplayFPS::ShowReduced;
+	if (fps_mode != RenegadeGameplayFPS::Off)
+		A30_Vita_Log("A4 gameplay FPS: version=1 reduced_diagnostics=%d\n", reduced_diagnostics ? 1 : 0);
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
-	Renegade_Frame_Profile_Configure();
+	if (!reduced_diagnostics) Renegade_Frame_Profile_Configure();
 #endif
 	// Every session starts at normal game speed. The original Mendoza boss
 	// death sequence (mendozabossgameobj.cpp) slows TimeManager to 0.25/0.5
@@ -8615,6 +8668,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				RenegadeVitaRenderer::Reset_Statistics();
 				Run_Recorder_Event("level_start", 1500U);
 				InteractiveTiming timing = {};
+				std::unique_ptr<GameplayFPS> fps;
+				if (fps_mode != RenegadeGameplayFPS::Off) fps.reset(new (std::nothrow) GameplayFPS);
 				if (Renegade_Vita_Session_Capture_Enabled() && capture_pixels == NULL) {
 					capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
 				}
@@ -9154,6 +9209,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 #endif
 				Tick_Presentation_Keep_Awake(result.frames);
 				if (Consume_Power_Resume(result.frames)) {
+					if (fps) fps->counter = RenegadeGameplayFPS::Counter();
 					Save_Noted_First_Use("resume");
 					Renegade_File_Factory_Reset_Archive_Streams(reuse_archives);
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
@@ -9168,6 +9224,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 				if (g_gameplay_pause_requested) {
+					if (fps) fps->counter = RenegadeGameplayFPS::Counter();
 					g_gameplay_pause_requested = false;
 #if !RENEGADE_VITA_M00_DEMO
 					if (Try_Consume_Development_Navigator_Request(result)) {
@@ -9475,6 +9532,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				const bool is_suspended = combat_mode->Is_Suspended();
 				if (!was_suspended && is_suspended) {
+					if (fps) fps->counter = RenegadeGameplayFPS::Counter();
 					Save_Noted_First_Use("pause");
 					result.pause_observed = true;
 					current_pause_input_frames = 0U;
@@ -9797,6 +9855,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A4 world generation %u: first render PASS map=%s\n",
 						result.world_generations_rendered, load_source);
 				}
+				if (fps) fps->counter.Presented(frame_end);
 				++result.frames;
 #if !RENEGADE_VITA_M00_DEMO
 				Renegade_Runtime_Log_Frame_Tick();
@@ -9880,36 +9939,41 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					A30_Vita_Log("A4 M13 troop reads frame=%u requests=%u\n",
 						result.frames, audio_file_factory.troops.Hits());
 				Copy_Render_Statistics(result);
-				A31FrameTelemetry capture_frame = {};
-				capture_frame.frame_index = result.frames;
-				capture_frame.monotonic_us = frame_end;
-				capture_frame.frame_time_us = frame_end - frame_begin;
-				capture_frame.ordinary_frame_time_us = capture_frame.frame_time_us;
-				capture_frame.stages.input_us = simulation_begin - frame_begin;
-				capture_frame.stages.game_update_us = render_begin - simulation_begin;
-				capture_frame.stages.render_us = frame_end - render_begin;
-				Copy_Renderer_Statistics(capture_frame.renderer);
-				Copy_Flight_Memory(capture_frame.memory);
-				if (capture_frame.renderer.draw_calls == 0U) {
-					capture_frame.renderer.draw_calls = render_trace.mesh_submissions;
-					capture_frame.renderer.mesh_submissions = render_trace.mesh_submissions;
-					capture_frame.renderer.vertices = render_trace.vertex_submissions;
-					capture_frame.renderer.triangles = render_trace.triangle_submissions;
-					capture_frame.renderer.rejected_submissions =
-						render_trace.rejected_submissions;
-					capture_frame.renderer.unsupported_submissions =
-						render_trace.unsupported_submissions;
-				}
-				capture_frame.game_update_count = result.frames;
-				capture_frame.physics_update_count = result.frames;
 				const RenegadeVitaInputTelemetry &input_telemetry =
 					Renegade_Vita_Last_Input_Telemetry();
-				capture_frame.input_action_count = input_telemetry.sample_count;
-				capture_history->Push(capture_frame);
-				A35_Campaign_Flight_Record_Frame(capture_frame,
-					Make_Flight_Render_State(render_trace), Make_Flight_Audio_State(result.frames));
-				if (capture_frame.frame_time_us >= 250000ULL) {
-					A35_Campaign_Flight_Flush("slow-frame-over-250ms");
+				// Leave lifecycle and mission events intact. Ordinary play in the
+				// reduced mode does not sample or publish per-frame flight data.
+				if (!reduced_diagnostics || Renegade_Vita_Select_Capture_Enabled() ||
+					Renegade_Vita_Session_Capture_Enabled() || tutorial_bench.Enabled()) {
+					A31FrameTelemetry capture_frame = {};
+					capture_frame.frame_index = result.frames;
+					capture_frame.monotonic_us = frame_end;
+					capture_frame.frame_time_us = frame_end - frame_begin;
+					capture_frame.ordinary_frame_time_us = capture_frame.frame_time_us;
+					capture_frame.stages.input_us = simulation_begin - frame_begin;
+					capture_frame.stages.game_update_us = render_begin - simulation_begin;
+					capture_frame.stages.render_us = frame_end - render_begin;
+					Copy_Renderer_Statistics(capture_frame.renderer);
+					Copy_Flight_Memory(capture_frame.memory);
+					if (capture_frame.renderer.draw_calls == 0U) {
+						capture_frame.renderer.draw_calls = render_trace.mesh_submissions;
+						capture_frame.renderer.mesh_submissions = render_trace.mesh_submissions;
+						capture_frame.renderer.vertices = render_trace.vertex_submissions;
+						capture_frame.renderer.triangles = render_trace.triangle_submissions;
+						capture_frame.renderer.rejected_submissions =
+							render_trace.rejected_submissions;
+						capture_frame.renderer.unsupported_submissions =
+							render_trace.unsupported_submissions;
+					}
+					capture_frame.game_update_count = result.frames;
+					capture_frame.physics_update_count = result.frames;
+					capture_frame.input_action_count = input_telemetry.sample_count;
+					capture_history->Push(capture_frame);
+					A35_Campaign_Flight_Record_Frame(capture_frame,
+						Make_Flight_Render_State(render_trace), Make_Flight_Audio_State(result.frames));
+					if (capture_frame.frame_time_us >= 250000ULL) {
+						A35_Campaign_Flight_Flush("slow-frame-over-250ms");
+					}
 				}
 				/* A player/camera at frame one is an engine-ownership signal, not
 				** proof that the physical panel has reached a settled gameplay
@@ -9972,8 +10036,8 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					Log_Offscreen_Depth("post-start", selected_archive, result.frames);
 				}
 #endif
-		if ((result.frames % kTimingWindowFrames) == 0U) {
-			Log_File_Factory_Statistics(result.frames);
+				if (!reduced_diagnostics && (result.frames % kTimingWindowFrames) == 0U) {
+					Log_File_Factory_Statistics(result.frames);
 					A30_Vita_Log("A3.5 breadcrumb: %u-frame checkpoint PASS\n",
 						result.frames);
 					Log_Interactive_Player_Effects(render_trace, result.frames,
@@ -10001,11 +10065,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 					Log_Memory_Budget_In_Play(selected_archive, result.frames);
 #endif
 					A35_Campaign_Flight_Flush("checkpoint");
-					Reassert_Performance_Clocks(result.frames);
-					// The background log writer syncs on its own cadence; a
-					// blocking flush here stalled every checkpoint frame.
 				}
+				if ((result.frames % kTimingWindowFrames) == 0U)
+					Reassert_Performance_Clocks(result.frames);
 			}
+				fps.reset();
 				result.clean_exit_requested = !result.render_error &&
 					(result.start_exit_requested ||
 #if RENEGADE_VITA_M00_DEMO

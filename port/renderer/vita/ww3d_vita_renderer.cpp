@@ -104,6 +104,7 @@ extern "C" uint32_t vglRenegadeGetPurgeStats(uint32_t *out, uint32_t max_count);
 #include <psp2/kernel/threadmgr.h>
 #include "ww3d_vita_gxm_tuning.h"
 #include "../../developer/frame_load.h"
+#include "../../platform/renegade_gameplay_fps.h"
 // Read-only views of pinned vitaGL (6e7fe40) internals for the init sizing
 // log and the per-frame transient pool peaks (gxm.c, vgl.c, ffp.c,
 // utils/mem_utils.c). Never written by the port (frame-pacing-v1.flag changes
@@ -4940,7 +4941,7 @@ bool Initialize()
 			vsync_enabled ? "default-or-flag" : "vsync-v1.flag");
 		Read_Frame_Pacing_Mode(vsync_enabled);
 	}
-	Frame_Load_Start();
+	if (RenegadeGameplayFPS::Setting() != RenegadeGameplayFPS::ShowReduced) Frame_Load_Start();
 #endif
 #if RENEGADE_VITA_M00_DEMO
 	Log_VitaGL_Effective_Sizing(Default_VitaGL_Sizing());
@@ -5158,7 +5159,8 @@ void End_Frame(bool present)
 			Vita_Append_A22_Runtime_Breadcrumb("render-frame",
 				"WW3D first End_Frame present entry: frame_before=%u", vglGetFrameNumber());
 		}
-		Sample_VitaGL_Transient_Pools(Shown_Frame());
+		const bool diagnostics = RenegadeGameplayFPS::Setting() != RenegadeGameplayFPS::ShowReduced;
+		if (diagnostics) Sample_VitaGL_Transient_Pools(Shown_Frame());
 #if !RENEGADE_VITA_M00_DEMO
 		Frame_Pacing_Before_Present();
 #endif
@@ -5183,7 +5185,7 @@ void End_Frame(bool present)
 				vglGetFrameNumber(), static_cast<unsigned>(present_error));
 			g_logged_first_present = true;
 		}
-		{
+		if (diagnostics) {
 			PresentWindow &window = g_present_window;
 			const unsigned vcount = static_cast<unsigned>(sceDisplayGetVcount());
 			const bool window_full = window.Record(vcount, swap_elapsed);
@@ -5200,7 +5202,7 @@ void End_Frame(bool present)
 			}
 		}
 		RenegadeVitaFfpProgramWarm::End_Frame(Shown_Frame());
-		if (Shown_Frame() % 120U == 0U) {
+		if (diagnostics && Shown_Frame() % 120U == 0U) {
 			RenegadeVitaFfpProgramWarm::Sample_Window(Shown_Frame());
 			Vita_Append_A22_Runtime_Breadcrumb("render-work-cache",
 				"version=1 mode=%u frame=%u sampler_writes=%llu material_evaluations=%llu material_hits=%llu fallback_passes=%llu scratch_bytes=%llu object_table_bytes=%u direct_atlas_requests=%llu light_normalizations=%llu mesh_corners=%llu mesh_unique=%llu mesh_batches=%llu mesh_scratch=%u skin_rgb_skips=%llu skin_constant=%llu skin_argb=%llu",

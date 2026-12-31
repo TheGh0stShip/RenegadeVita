@@ -4,23 +4,23 @@
  "regenerate": "python3 tools/run_host_tests.py --write-manifest",
  "note": "Static classification only; lanes: pure, retail, artifact, compiled, sanitizer, device.",
  "counts": {
-  "modules": 458,
+  "modules": 460,
   "lanes": {
-   "pure": 190,
+   "pure": 191,
    "retail": 9,
    "artifact": 8,
    "compiled": 70,
-   "sanitizer": 181,
+   "sanitizer": 182,
    "device": 0
   },
   "kinds": {
    "cli-driver": 3,
    "functions": 2,
    "script": 1,
-   "unittest": 452
+   "unittest": 454
   },
   "tags": {
-   "compiles-host-c++": 251,
+   "compiles-host-c++": 252,
    "compiles-vita-arm": 9,
    "kind:cli-driver": 3,
    "kind:functions": 2,
@@ -31,9 +31,9 @@
    "needs-upstream": 79,
    "optional-build-artifact": 8,
    "override": 3,
-   "pure-python": 190,
+   "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 181,
+   "sanitizer": 182,
    "sanitizer-optional": 13,
    "skips-without-retail": 23,
    "tsan": 6,
@@ -870,6 +870,16 @@
    ],
    "reasons": []
   },
+  "tools/test_capture_vita_usb.py": {
+   "module": "tools.test_capture_vita_usb",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "pure",
+   "tags": [
+    "pure-python"
+   ],
+   "reasons": []
+  },
   "tools/test_category_fvf_layout.py": {
    "module": "tools.test_category_fvf_layout",
    "kind": "unittest",
@@ -1597,6 +1607,20 @@
    ],
    "reasons": [
     "compiler: g++",
+    "-fsanitize always on"
+   ]
+  },
+  "tools/test_gameplay_fps.py": {
+   "module": "tools.test_gameplay_fps",
+   "kind": "unittest",
+   "run": "module",
+   "lane": "sanitizer",
+   "tags": [
+    "compiles-host-c++",
+    "sanitizer"
+   ],
+   "reasons": [
+    "compiler: c++, g++",
     "-fsanitize always on"
    ]
   },

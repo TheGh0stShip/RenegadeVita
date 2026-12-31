@@ -90,6 +90,8 @@ extern unsigned int g_renegade_phys_cast_counts[6];
 
 #if defined(__vita__) && RENEGADE_VITA_M00_DEMO
 extern void A31_Vita_Render_Demo_Ending_Overlay(void);
+#elif defined(__vita__)
+extern void A31_Vita_Render_Gameplay_FPS(void);
 #endif
 
 // Replaces the Win32 message-loop focus global for the native Vita lifecycle.
@@ -1387,6 +1389,8 @@ A31InteractiveRenderTrace A31_Interactive_Run_Render_Frame(bool present)
 #endif
 #if defined(__vita__) && RENEGADE_VITA_M00_DEMO
 		A31_Vita_Render_Demo_Ending_Overlay();
+#elif defined(__vita__)
+		if (present) A31_Vita_Render_Gameplay_FPS();
 #endif
 	}
 	{

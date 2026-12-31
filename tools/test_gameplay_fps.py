@@ -18,6 +18,11 @@ int main(int argc, char **argv)
     assert(static_cast<int>(mode) == expected);
     assert(Visible(mode) == (expected == 1 || expected == 2));
     assert(Reduced(mode) == (expected == 2 || expected == 3));
+    assert(Display_Top(true, 0) == 8);
+    assert(Display_Top(false, 0) == 112);
+    assert(Display_Top(false, 108) == Display_Top(false, 0));
+    assert(Display_Top(false, 137) == 141);
+    assert(Display_Top(true, 137) == 141);
     Counter hz;
     // The first timestamp is an endpoint. Fifteen intervals give a
     // quarter-second reading without waiting for a whole second.

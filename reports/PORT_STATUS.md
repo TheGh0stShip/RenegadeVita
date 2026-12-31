@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev527](DEV527_M01_CLIFF.md) corrects two M01 detours seen in handheld footage and keeps the FPS counter below the objective icon. A 33 ms host rehearsal won M01 through M04 in order before failing in M05. The physical results and remaining capture work are tracked separately.
+
 [Dev526](DEV526_GAMEPLAY_CAPTURE.md) updates the FPS counter four times a second during gameplay. A handheld M13 run reached the original score screen and produced a verified local MP4. A separate host run won M13 and M01 on Easy. The rest of the handheld campaign is still being checked.
 
 [Dev525](DEV525_USB_CAMPAIGN.md) is an internal route and capture candidate. The handheld recorded M13 through its score screen and continued to M01 on dev524. The first take failed visual review. The revised pilot passed three host M13 runs. Full campaign recording remains open.

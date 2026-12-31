@@ -116,7 +116,9 @@ overlay. It refreshes at the first frame after each quarter-second mark
 and combines the two most recent intervals, about half a second in total.
 A long stall is shown separately. A pause or resume resets the window.
 Earlier builds updated once per second in the upper left. From dev524
-the counter moves down when a mission message is visible.
+the counter moves down when a mission message is visible. Dev527 also
+reserves space for the objective icon and distance after the message
+clears. During in-engine cinematics the number can use the top margin.
 
 On the test handheld, the small PSVshellPlus number appeared during
 startup but was absent from the recorded M13 gameplay. Use mode 2 for

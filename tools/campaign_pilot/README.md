@@ -25,6 +25,18 @@ and a later goal in the same final mission. A cold pilot replay is a
 separate run using the matching route suffix and prior ranks. The
 pilot's own path and timers are local to its process.
 
+## M02 dam routes
+
+The campaign route follows the lower passage after the terminal grants
+key six. It visits the power plant, waits for the game to report objective
+202 complete, then returns through the east lift. The original scripts
+remove warning zones 405116 and 405117 once the power is off.
+
+For a repeatable check of the two warnings on the upper road, run
+`python3 tools/run_campaign_pilot.py M02 --easy --step 33 --route tools/campaign_pilot/checkpoints/M02-dam.route --checkpoint-goal 25 --observe-through-goal 27 --load-frames 20`.
+This diagnostic route ends after the second warning. Its first 25 goals
+match the campaign route.
+
 [Dev460](../../reports/DEV460_ZONE_AND_RANK_RETRY.md) adds a host-only record for the player entering a zone.
 For M02, run `python3 tools/check_m02_approach.py REFERENCE.log OTHER.log`
 on unassisted logs. The comparison requires both 405116 and 405117 in one

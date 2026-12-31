@@ -26,9 +26,31 @@ goto 401054 limit=150 direct
 at 1000.1 901.3 -0.4 value=1.5 limit=40 direct
 disable 1111116 value=203 limit=30 direct # the terminal remains present at 0.1 health
 take-key 1111116 value=6 limit=5 direct # check the grant from objective 203
-goto 405116 limit=240
-goto 405117 limit=240
-goto 400192 limit=240 # power plant
+# Follow the bends below the dam. A long path to the east lift goes back up top.
+at 1002 886 0.3 value=1.4 limit=26 direct
+at 1002 874 0.3 value=1.4 limit=26 direct
+at 1016 874 0.3 value=1.4 limit=26 direct
+at 1022 878 0.3 value=1.4 limit=26 direct
+at 1031 884 0.3 value=1.4 limit=26 direct
+at 1043 888 0.3 value=1.4 limit=26 direct
+at 1066 888 -1.45 value=1.4 limit=26 direct
+at 1076 887 -1.8 value=1.4 limit=26 direct
+at 1078 898 -1.8 value=1.4 limit=26 direct
+at 1072 902 -1.8 value=1.4 limit=26 direct
+# The original zones switch from area 8 through 10 into the power plant.
+goto 400272 limit=150 direct
+goto 400273 limit=180 direct
+kill 400199 limit=240
+kill 1153846 limit=360
+until-objective-done 202 limit=30
+goto 400274 limit=200 direct
+# Return through the same tunnels and ride the east lift to the road.
+at 1105.2 994.8 -38 value=1.6 limit=70 direct
+at 1076.0 910 -39.8 value=1.8 limit=100 direct
+at 1072 902 -1.8 value=2 limit=90 direct
+at 1063.9 903.3 -1.7 value=0.9 limit=20 direct # enter the lower call zone
+at 1062.8 906.6 34.3 value=5 limit=35 direct # aim for the carriage and accept the upper exit
+goto 400192 limit=240 # leave the dam for the cable car
 at 1141 902 35.7 limit=60 # through the station beside the cable car
 goto 401196 limit=90 # its door to the outside
 at 1154.2 858.5 28.2 value=3 limit=90

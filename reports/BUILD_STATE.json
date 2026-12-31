@@ -1,4 +1,85 @@
 {
+  "dev527_m01_cliff_20261231": {
+    "build": "A3.5-dev527",
+    "report": "reports/DEV527_M01_CLIFF.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "dev526_m01": {
+      "accepted_for_export": false,
+      "restored_tracked_files": 29,
+      "clean_exit": false,
+      "reasons": [
+        "Unreachable items beside the farm truck",
+        "Repeated turns into the cliff face",
+        "Death before reaching the terminal"
+      ]
+    },
+    "host_easy": {
+      "m01_unassisted_won_steps_ms": [
+        16,
+        33,
+        50
+      ],
+      "m01_unassisted_won_variable_ms": [
+        17,
+        21,
+        24,
+        26,
+        25,
+        33,
+        30,
+        20,
+        17,
+        35
+      ],
+      "m01_farm_s": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "m01_cliff_s": [
+        5.1,
+        5.1,
+        5.2,
+        5.1
+      ],
+      "m01_restarts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "consecutive_wins_33ms": [
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "failed_after_wins": "M05",
+      "upper_dam_probe_through_goal": 27
+    },
+    "campaign_recordings_complete": false,
+    "hashes_sha256": {
+      "vpk": "190c86858a3633b3c7023a7f6ed3363910ecff51e206bcc7316948ab90dedddf",
+      "self": "85751774f7d5b08b449e0fb9f04890214919b60d9d70c31a09f99a3df9abd0d9",
+      "elf": "fbe3c0d3dd382675487e97f8ae40019449885426bfbae2a48d6a28e58c6e98ad"
+    },
+    "focused_checks_passed": 210,
+    "vita3k_installed_verified_files": 9,
+    "vita3k_launched": false,
+    "retained_validation": "dev318",
+    "handheld": {
+      "farm_seconds": 9,
+      "cliff_seconds": 5.2,
+      "lower_slope_seconds": 5.6,
+      "gameplay_fps_median_refresh_ms": 250,
+      "video_excerpt_seconds": 26.66,
+      "video_excerpt_frames": 1599,
+      "first_take_accepted_for_export": false,
+      "first_restart_game_frame": 11988
+    }
+  },
   "dev526_gameplay_capture_20261231": {
     "build": "A3.5-dev526",
     "report": "reports/DEV526_GAMEPLAY_CAPTURE.md",

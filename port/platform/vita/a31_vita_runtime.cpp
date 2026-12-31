@@ -441,17 +441,17 @@ public:
 	void Render()
 	{
 		if (!counter.ready) return;
-		// EVA grows its message window up to the authored screen rectangle.
-		// Keep the first words of objectives and warnings unobscured.
+		// The objective and range stay up after the EVA message disappears.
 		const MessageWindowClass *messages = CombatManager::Get_Message_Window();
-		float top = 8.0f;
+		float message_bottom = 0.0f;
 		if (messages && messages->Has_Data()) {
 			const EvaSettingsDefClass *settings = EvaSettingsDefClass::Get_Instance();
 			if (settings == NULL) return;
-			top = settings->Get_Messages_Screen_Rect().Bottom + 4.0f;
-			if (top < 8.0f) top = 8.0f;
-			if (top > kGameplayHUDLogicalHeight * 0.5f) return;
+			message_bottom = settings->Get_Messages_Screen_Rect().Bottom;
 		}
+		const bool cinematic = COMBAT_CAMERA != NULL && COMBAT_CAMERA->Is_In_Cinematic();
+		const float top = RenegadeGameplayFPS::Display_Top(cinematic, message_bottom);
+		if (top > kGameplayHUDLogicalHeight * 0.5f) return;
 		if (shown != counter.tenths || top != last_top) {
 			FontCharsClass *font = StyleMgrClass::Peek_Font(StyleMgrClass::FONT_INGAME_BIG_TXT);
 			if (font == NULL) return;

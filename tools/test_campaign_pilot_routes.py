@@ -102,6 +102,27 @@ class RouteTests(unittest.TestCase):
         self.assertRegex(controller, r"case 1000:\s*\{\s*Commands->Add_Objective\(id, "
                                      r"OBJECTIVE_TYPE_PRIMARY, OBJECTIVE_STATUS_PENDING,")
 
+    def test_m01_passes_the_farm_truck_before_resuming_pickups(self):
+        route = (ROOT / "tools/campaign_pilot/M01.route").read_text().splitlines()
+        steps = [row.partition("#")[0].split() for row in route if row.partition("#")[0].strip()]
+        self.assertEqual(steps[0][:4], ["at", "-41.8", "136.8", "1.6"])
+        self.assertEqual(steps[1][:4], ["at", "-40.2", "190.3", "0.2"])
+        self.assertIn("direct", steps[1])
+        self.assertNotIn("direct", steps[2])
+
+    def test_m01_descends_past_the_ledge_before_resuming_pickups(self):
+        route = (ROOT / "tools/campaign_pilot/M01.route").read_text().splitlines()
+        steps = [row.partition("#")[0].split() for row in route if row.partition("#")[0].strip()]
+        self.assertEqual([row[:4] for row in steps[2:6]], [
+            ["at", "-159.5", "432.4", "28.8"], ["at", "-174.9", "446.5", "28.5"],
+            ["at", "-160.4", "471.6", "20.4"], ["at", "-149.6", "499.5", "10.0"]])
+        self.assertTrue(all("direct" in row for row in steps[3:6]))
+        self.assertEqual(steps[6][:4], ["at", "-228.3", "485.0", "4.0"])
+        self.assertEqual(steps[7][:4], ["at", "-273.7", "480.3", "21.7"])
+        self.assertIn("direct", steps[7])
+        self.assertEqual(steps[8][:2], ["use", "107809"])
+        self.assertNotIn("direct", steps[8])
+
     def test_m02_boards_the_tank_the_mission_drops(self):
         # Mission02.cpp creates it when the player enters zone 405120.
         route = [(verb, target[0] if target else "") for _, verb, target in
@@ -118,7 +139,30 @@ class RouteTests(unittest.TestCase):
             "goto 405118 limit=90 direct", "goto 400270 limit=150 direct",
             "goto 401054 limit=150 direct", "at 1000.1 901.3 -0.4 value=1.5 limit=40 direct",
             "disable 1111116 value=203 limit=30 direct", "take-key 1111116 value=6 limit=5 direct",
-            "goto 405116 limit=240"])
+            "at 1002 886 0.3 value=1.4 limit=26 direct"])
+
+    def test_m02_takes_the_lower_passage_and_preserves_the_upper_dam_probe(self):
+        base = ROOT / "tools/campaign_pilot"
+        def planned(path):
+            return [(verb, target) for _, verb, target in goals(path) if verb != "keys-not"]
+        main = planned(base / "M02.route")
+        probe = planned(base / "checkpoints/M02-dam.route")
+        self.assertEqual(probe[:25], main[:25])
+        self.assertEqual(probe[25:], [("goto", ["405116"]), ("goto", ["405117"])])
+        self.assertTrue(set(("goto", v) for v in ("405116", "405117")).isdisjoint(
+            (verb, target[0]) for verb, target in main if target))
+        self.assertEqual(main[35:41], [
+            ("goto", ["400272"]), ("goto", ["400273"]), ("kill", ["400199"]),
+            ("kill", ["1153846"]), ("until-objective-done", ["202"]), ("goto", ["400274"])])
+        self.assertEqual(main[44:47], [("at", ["1063.9", "903.3", "-1.7"]),
+                                       ("at", ["1062.8", "906.6", "34.3"]), ("goto", ["400192"])])
+
+    def test_m03_keeps_the_rim_and_junction_clear_of_pickup_detours(self):
+        route = (ROOT / "tools/campaign_pilot/M03.route").read_text().splitlines()
+        steps = [row.split("#")[0].split() for row in route if row.split("#")[0].strip()]
+        direct = [row[:2] for row in steps if "direct" in row]
+        self.assertEqual(direct, [["at", "33.0"], ["goto", "1144625"],
+                                  ["goto", "1100014"], ["goto", "1144628"]])
 
     def test_m07_covers_the_evacuation_site_before_waiting_for_703(self):
         route = [(verb, target[0] if target else "") for _, verb, target in
@@ -894,7 +938,9 @@ class CheckpointTests(unittest.TestCase):
         after = self.save.with_name("hostafter.sav")
         after.write_bytes(save(1, 66, player=123))
         sample = "A4 campaign pilot: t=1.00 pos=1.0,2.0,3.0 "
-        trace = ["A4 campaign pilot: begin mission=M02.mix goals=46 class=UNASSISTED",
+        route = ROOT / "tools/campaign_pilot/M02.route"
+        count = sum(1 for _, verb, _ in goals(route) if verb != "keys-not")
+        trace = [f"A4 campaign pilot: begin mission=M02.mix goals={count} class=UNASSISTED",
                  sample + "objective id=203 type=1 status=0",
                  "a31.resume_keys phase=save player=123 ring=2",
                  "a31.pilot_snapshot goal=23 through=25 frame=9 elapsed_ms=500 retries=0",
@@ -905,14 +951,20 @@ class CheckpointTests(unittest.TestCase):
                  sample + "goal_done 25 take-key 1111116 seconds=0.0",
                  "a31.resume_keys phase=after player=123 ring=66",
                  "a31.pilot_observation_saved=true",
-                 "A4 campaign pilot: end reason=observation mission=M02.mix goal=25/46",
+                 f"A4 campaign pilot: end reason=observation mission=M02.mix goal=25/{count}",
                  "a31.campaign_pilot_deaths=0", "a31.pilot_observation_reached=true"]
         check = run_campaign_pilot.verify_observation
         self.assertEqual(check(trace, 23, 25, 50, self.save), (trace[:3], True))
-        route = ROOT / "tools/campaign_pilot/M02.route"
         self.assertEqual(check(trace, 23, 25, 50, self.save, route_file=route), (trace[:3], True))
+        for length in (27, 46, count):
+            sample_log = [line.replace(f"goals={count}", f"goals={length}")
+                          .replace(f"goal=25/{count}", f"goal=25/{length}") for line in trace]
+            with self.subTest(length=length):
+                self.assertTrue(check(sample_log, 23, 25, 50, self.save)[1])
+                with self.assertRaises(ValueError):
+                    check(sample_log[:1] + sample_log[2:], 23, 25, 50, self.save)
         custom = self.root / "M02.route"
-        custom.write_text("wait\n" * 46)
+        custom.write_text("wait\n" * count)
         alternate = [line.replace("disable 1111116", "wait").replace("take-key 1111116", "wait")
                      for line in trace if "objective id=203" not in line]
         self.assertTrue(check(alternate, 23, 25, 50, self.save, route_file=custom)[1])

@@ -23,13 +23,13 @@ kill 1145881 value=60 limit=180 # cannon emplacement above the climb, it holds t
 goto 1100007 limit=240
 at 45.0 70.7 23.4 value=1.5 limit=120
 kill 300058 limit=120 # first cannon SAM site
-at 33.0 46.3 26.9 value=1.5 limit=120 # the rim, where the cannon shows
+at 33.0 46.3 26.9 value=1.5 limit=120 direct # the rim, where the cannon shows
 kill 1100002 limit=240 # shore cannon; the Orcas take it once both SAM sites are gone
 kill 300059 limit=300 # second cannon SAM site
 until-secondary-final 1004 limit=60
-goto 1144625 limit=240
-goto 1100014 limit=240 # down to the junction
-goto 1144628 limit=300 # Nod base entry
+goto 1144625 limit=240 direct
+goto 1100014 limit=240 direct # down to the junction
+goto 1144628 limit=300 direct # Nod base entry
 goto 1100005 limit=240
 at -124.5 71.5 9.0 value=1 limit=300 # round the corner of the construction yard
 at -124.5 78.5 8.9 value=1

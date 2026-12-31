@@ -37,6 +37,14 @@ inline Mode Setting()
 #endif
 }
 
+// The 64-pixel objective icon starts at y=8. Its label and range continue
+// below it. Leave that corner clear for the whole playable camera span.
+inline float Display_Top(bool cinematic, float message_bottom)
+{
+	const float top = cinematic ? 8.0f : 112.0f;
+	return message_bottom + 4.0f > top ? message_bottom + 4.0f : top;
+}
+
 struct Counter {
 	uint64_t start = 0, last = 0;
 	uint32_t intervals = 0, previous_intervals = 0;

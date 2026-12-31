@@ -27,7 +27,9 @@ Frame CSV SHA-256 `f626d5eab78a3d21cacfa190d01b6e0063dda6f66d6a52c98769718195e7c
 
 ## Right-stick direction
 
-The fourth Controls tab is **Look/Mouse** on dev419 and **Look** on dev433. The [controls guide](../docs/CONTROLS.md#invert-vertical-look) gives both checkbox names. This setting already exists in both public builds.
+Both public builds have the setting. The [controls guide](../docs/CONTROLS.md#invert-vertical-look) gives the steps for each. Dev419 sends Enter when the player presses Cross. Its original checkbox accepts a click or Space. [Dev433 added Enter support](https://github.com/TheGh0stShip/RenegadeVita/blob/A3.5-dev433/port/patches/wwui-a35-controller-dialog-controls.patch#L1-L12).
+
+On the host, starting on the first Controls tab, three Right taps and four Up taps reached the checkbox on both layouts. Cross toggled it and Circle saved it. A fresh process loaded each setting. In a separate run with the original checkbox handler, Cross left the setting unchanged and a pointer click toggled it. This isolated the input difference. The two public VPKs and the PSTV system touch pointer still need that check on hardware.
 
 On the host, a menu test changed the checkbox, exited Controls and reloaded the saved profile. Look direction, sensitivity and bindings survived. In a separate check of the original camera, the host held the right stick up, down, left, right or centered for six frames on M06 and M11. All 60 combinations of direction, checkbox state, map and 16, 33 or 50 ms timing behaved as expected. The checkbox reversed vertical movement. Horizontal turns matched exactly, and a centered stick did not move the camera. Physical confirmation of the checkbox remains open.
 

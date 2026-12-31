@@ -6,8 +6,8 @@ Use this table for the source mappings. Full physical verification is pending.
 | Vita input | Intended function |
 | --- | --- |
 | Left stick | Original movement sliders: forward/back and strafe |
-| Right stick | Original camera/look sliders in the world; moves the mouse cursor in menus and open dialogs |
-| Cross | Jump / confirm; clicks under the cursor when the right stick was used last |
+| Right stick | Look around. On dev433 and newer, move the cursor in menus and dialogs. |
+| Cross | Jump or confirm. On dev433 and newer, click under the cursor if you used the right stick last. |
 | Circle | Crouch (hold, or quick tap to toggle) / back in UI contexts |
 | Square | Reload |
 | Triangle | Action/use/interact, including [exiting a vehicle](../reports/campaign/M02_READINESS.md) |
@@ -26,21 +26,20 @@ Use this table for the source mappings. Full physical verification is pending.
 
 ## Invert vertical look
 
-On Vita or PSTV, open **Options → Controls** and select the fourth tab.
+Open **Options → Controls**. The setting is on the fourth tab.
 
-- **Dev419** uses **Look/Mouse → Invert Mouse Look**.
-- **Dev433 and newer builds** use **Look → Invert Look**.
+- **Dev419 on Vita** — Open **Look/Mouse → Invert Mouse Look** and tap the checkbox on the touchscreen. Cross alone won’t toggle it.
+- **Dev419 on PSTV** — If [Sony’s touch pointer](https://manuals.playstation.net/document/en/pstv/game/touchpointer.html) is available, hold **PS** and enable **Use Touch Pointer in Games**. Press **L3**, move the pointer with the left stick and press **L2** on the checkbox. If the pointer is unavailable, [dev433](https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433) supports the D-pad method below.
+- **Dev433 and newer on either system** — From the first tab, tap **Right three times**, then **Up four times** to reach **Look → Invert Look**. Press **Cross (✕)** to toggle the checkbox.
 
-Press **Cross (✕)** to toggle the checkbox, then **Circle (○)** to save
-and go back. When checked, pushing up on the right stick looks down.
-Uncheck it to make pushing up look up. Left and right stay the same.
+Press **Circle (○)** to save and go back. With the box checked, pushing the right stick up looks down. Uncheck it to restore normal vertical look. Left and right stay the same.
 
 ## Campaign and menus
 
 In [internal dev491](../reports/DEV491_ANALOG_CONTROLS.md), a light sideways push moves the player as readily as a light forward push. Short right-stick nudges turn the view even when you recenter between them. These changes have been tested on PSTV. They are absent from dev419 and dev433.
 
 - In a dialog, use the D-pad to move focus, Cross to confirm and Circle to back out. Close the dialog to restore gameplay input.
-- Or move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
+- On dev433 and newer, move the cursor with the right stick and press Cross to click. Hold Cross and move the stick to drag a slider, a scroll bar or the map. The next D-pad or Select press returns Cross to the focused control.
 - When a menu opens or closes, center the right stick to start moving again. Internal dev448 also accepts a clear reversal or stronger push immediately. Holding the same tilt still leaves the cursor or camera at rest.
 - On internal dev448, lift all fingers from the rear panel before tapping again to change the camera. Keeping a finger down through a menu or a missed sample should produce no extra toggle. Both changes passed simulated input tests. Handheld verification is pending.
 - On internal dev446 the first finger controls a drag. Lifting that finger releases the button where it was. Lift all fingers before starting another drag. This passed simulated touch tests. Handheld confirmation is pending.

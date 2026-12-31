@@ -68,6 +68,20 @@ before input is read, `Campaign_Pilot_Stop` before the level is unloaded.
 `DirectInput::Read` takes the sample through `Renegade_Set_Pad_Source`. Console
 builds contain it only with `RENEGADE_VITA_DEVELOPMENT_CHECKPOINT`.
 
+## Moving through the M13 canyon
+
+On the unassisted route, `direct` keeps the left stick on the waypoint
+instead of diverting for pickups or sidestepping. During a direct wait the
+pilot lets the scene play and ignores unseen enemies off the route. At the
+repair stop it looks back at the previous waypoint between visible threats.
+A change of target cannot restart a continuous sidestep on other routes.
+
+For a vehicle crossing a wide script zone, `lane=-7` selects a point seven
+world units along the negative direction of the longer horizontal axis of
+the zone. The two M13 triggers use that offset to pass between the wrecks.
+The original zone still has to register the player. The route does not
+move a trigger or reposition the tank.
+
 ## Checking campaign progress
 
 The runner checks the requested mission, assistance setting and retry

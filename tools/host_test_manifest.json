@@ -9,8 +9,8 @@
    "pure": 191,
    "retail": 9,
    "artifact": 8,
-   "compiled": 70,
-   "sanitizer": 182,
+   "compiled": 69,
+   "sanitizer": 183,
    "device": 0
   },
   "kinds": {
@@ -33,7 +33,7 @@
    "override": 3,
    "pure-python": 191,
    "runs-build-script": 2,
-   "sanitizer": 182,
+   "sanitizer": 183,
    "sanitizer-optional": 13,
    "skips-without-retail": 23,
    "tsan": 6,
@@ -786,12 +786,14 @@
    "module": "tools.test_campaign_pilot_pad",
    "kind": "unittest",
    "run": "module",
-   "lane": "compiled",
+   "lane": "sanitizer",
    "tags": [
-    "compiles-host-c++"
+    "compiles-host-c++",
+    "sanitizer"
    ],
    "reasons": [
-    "compiler: g++"
+    "compiler: c++, g++",
+    "-fsanitize always on"
    ]
   },
   "tools/test_campaign_pilot_routes.py": {

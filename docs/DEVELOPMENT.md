@@ -2,6 +2,8 @@
 
 Use an evidence-led loop: inspect the original owner, make the smallest coherent Vita-boundary correction, run focused validation, then canonically build before a hardware handoff.
 
+For a handheld demonstration, see [live USB video and stereo audio](DEMO_CAPTURE.md#live-usb-capture-on-windows) and the [gameplay FPS counter](DEMO_CAPTURE.md#on-screen-gameplay-fps). The USB rate and the game's frame rate can differ.
+
 ## Check all 15 text styles on PSTV
 
 Build with `RENEGADE_DEVELOPMENT_CHECKPOINT=1` and install the full local VPK. The same procedure works on [a handheld Vita](../reports/DEV522_RETAIL_FONTS.md#handheld-captures). With the game closed, create two files in `ux0:data/renegade/user/config/` for one launch.

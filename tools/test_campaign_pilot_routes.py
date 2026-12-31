@@ -23,7 +23,7 @@ def goals(route):
     for number, line in enumerate(route.read_text().splitlines(), 1):
         words = line.split("#")[0].split()
         if words:
-            yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value)=[\d.]+", w)]
+            yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value|lane)=-?[\d.]+", w)]
 
 
 class RouteTests(unittest.TestCase):
@@ -412,6 +412,17 @@ int main() {
         look = SOURCE[SOURCE.index("void Pilot::Look_Along("):]
         self.assertLess(look.index("Move_Crosshair(direction)"), look.index("Pad.rx ="))
         self.assertIn("Is_2D_Targeting()", SOURCE)
+
+    def test_m13_stays_with_the_repair_crew_and_crosses_the_centre_lane(self):
+        route = (ROOT / "tools/campaign_pilot/M13.route").read_text().splitlines()
+        steps = [line.partition("#")[0].strip().split() for line in route if line.partition("#")[0].strip()]
+        self.assertEqual([r[1] for r in steps[6:10]],
+                         ["1100022", "MX0_GDI_Medium_Tank_Dec", "GDI_Medium_Tank_Player",
+                          "GDI_Medium_Tank_Player"])
+        self.assertTrue(all("direct" in r for r in steps[:11]))
+        self.assertEqual([(r[1], r[2]) for r in steps if any(w.startswith("lane=") for w in r)],
+                         [("1500006", "lane=-7"), ("1500001", "lane=-7")])
+        self.assertIn("direct", steps[-1])
 
     def test_a_zone_counts_when_the_game_sees_the_player_in_it(self):
         # In a tank the soldier sits off its middle. The last zone of M13 is

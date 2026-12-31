@@ -73,6 +73,46 @@ int main()
 
 
 class PadSource(unittest.TestCase):
+    def test_pilot_camera_response(self):
+        probe = r"""
+#include "campaign_pilot_camera.h"
+#include <cassert>
+#include <cmath>
+#include <initializer_list>
+int main()
+{
+    using CampaignPilotCamera::Axis;
+    // A new target must not extend the same sidestep indefinitely.
+    CampaignPilotCamera::Sidestep window;
+    assert(window.Active(100.f));
+    assert(window.Active(100.6f));
+    assert(!window.Active(100.7f));
+    assert(!window.Active(102.9f));
+    assert(window.Active(103.f));
+    for (float sign : {-1.f, 1.f}) {
+        float last = 0;
+        for (int i = 1; i <= 5; ++i) {
+            last = Axis(sign, last, .016f, false);
+            assert(std::fabs(last - sign * i * .2f) < 1e-5f);
+        }
+        assert(Axis(0, last, .016f, true) == 0);
+        assert(Axis(sign, last, 0, true) == 0);
+        assert(std::fabs(Axis(-sign, last, .016f, true) + .2f * sign) < 1e-5f);
+        assert(Axis(sign, 0, .1f, true) == sign);
+        assert(Axis(.25f * sign, last, .033f, false) == .25f * sign);
+        assert(std::fabs(Axis(.25f * sign, last, .033f, true) - .27f * sign) < 1e-5f);
+        assert(std::fabs(Axis(sign, 0, .05f, false) - .625f * sign) < 1e-5f);
+    }
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder) / "camera"
+            subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-no-pie",
+                            "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-x", "c++",
+                            "-I", str(ROOT / "port/developer"), "-", "-o", str(binary)],
+                           input=probe, text=True, check=True, timeout=30)
+            subprocess.run([str(binary)], check=True, timeout=5)
+
     def test_original_input_states(self):
         includes = ["port/compatibility/include", "port/developer", "port/platform",
                     "port/platform/vita", "port/renderer/vita"]

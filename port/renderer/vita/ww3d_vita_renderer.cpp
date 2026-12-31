@@ -4941,7 +4941,7 @@ bool Initialize()
 			vsync_enabled ? "default-or-flag" : "vsync-v1.flag");
 		Read_Frame_Pacing_Mode(vsync_enabled);
 	}
-	if (RenegadeGameplayFPS::Setting() != RenegadeGameplayFPS::ShowReduced) Frame_Load_Start();
+	if (!RenegadeGameplayFPS::Reduced(RenegadeGameplayFPS::Setting())) Frame_Load_Start();
 #endif
 #if RENEGADE_VITA_M00_DEMO
 	Log_VitaGL_Effective_Sizing(Default_VitaGL_Sizing());
@@ -5159,7 +5159,7 @@ void End_Frame(bool present)
 			Vita_Append_A22_Runtime_Breadcrumb("render-frame",
 				"WW3D first End_Frame present entry: frame_before=%u", vglGetFrameNumber());
 		}
-		const bool diagnostics = RenegadeGameplayFPS::Setting() != RenegadeGameplayFPS::ShowReduced;
+		const bool diagnostics = !RenegadeGameplayFPS::Reduced(RenegadeGameplayFPS::Setting());
 		if (diagnostics) Sample_VitaGL_Transient_Pools(Shown_Frame());
 #if !RENEGADE_VITA_M00_DEMO
 		Frame_Pacing_Before_Present();

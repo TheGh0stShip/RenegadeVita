@@ -12,7 +12,12 @@ PROBE = r"""
 using namespace RenegadeGameplayFPS;
 int main(int argc, char **argv)
 {
-    assert(argc == 3 && static_cast<int>(Read(argv[1])) == argv[2][0] - '0');
+    assert(argc == 3);
+    const Mode mode = Read(argv[1]);
+    const int expected = argv[2][0] - '0';
+    assert(static_cast<int>(mode) == expected);
+    assert(Visible(mode) == (expected == 1 || expected == 2));
+    assert(Reduced(mode) == (expected == 2 || expected == 3));
     Counter hz;
     // Endpoints are not extra frames, and time zero is a valid origin.
     for (int i = 0; i < 60; ++i) hz.Presented(16683ULL * i);
@@ -46,7 +51,8 @@ class GameplayFPSTest(unittest.TestCase):
                             "-I", str(ROOT / "port/platform"), "-", "-o", str(exe)],
                            input=PROBE, text=True, check=True, timeout=30)
             for data, mode in ((None, 0), (b"", 0), (b"RVFPS1 1\n", 1), (b"RVFPS1 2\n", 2),
-                               (b"RVFPS1 2\nx", 0), (b"RVFPS1 2", 0), (b"RVFPS1 3\n", 0)):
+                               (b"RVFPS1 3\n", 3), (b"RVFPS1 2\nx", 0), (b"RVFPS1 2", 0),
+                               (b"RVFPS1 3", 0), (b"RVFPS1 3\nx", 0), (b"RVFPS1 4\n", 0)):
                 if data is not None:
                     flag.write_bytes(data)
                 with self.subTest(data=data):

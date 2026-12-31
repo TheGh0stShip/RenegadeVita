@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev525](DEV525_USB_CAMPAIGN.md) is an internal route and capture candidate. The handheld recorded M13 through its score screen and continued to M01 on dev524. The first take failed visual review. The revised pilot passed three host M13 runs. Full campaign recording remains open.
+
 [Dev522](DEV522_RETAIL_FONTS.md) is an internal alpha. The private VPK contains both original PC fonts. All 15 WWUI styles appeared on PS Vita and PSTV. I checked the menu, M05 loading screen, HUD and EVA from a prepared save. M03 radio and M05 escort changes passed host tests and still need ordinary play on hardware.
 
 [Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) is an internal alpha. It restores repeat replies and fixes a leak when a level overrides a global conversation. PSTV checks covered M05 and M08 replies, both M06 panels, Invert Look and both M10 gate orders. In motion, M03 averaged 36.56 FPS and M11 averaged 25.98. Unassisted campaign completion remains open. Public downloads are still dev419 and the dev433 prerelease.

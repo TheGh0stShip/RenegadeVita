@@ -79,6 +79,8 @@
 #include "bioevent.h"
 #include "ccamera.h"
 #include "encyclopediamgr.h"
+#include "evasettings.h"
+#include "messagewindow.h"
 #include "chunkio.h"
 #include "combat.h"
 #include "combatgmode.h"
@@ -439,7 +441,18 @@ public:
 	void Render()
 	{
 		if (!counter.ready) return;
-		if (shown != counter.tenths) {
+		// EVA grows its message window up to the authored screen rectangle.
+		// Keep the first words of objectives and warnings unobscured.
+		const MessageWindowClass *messages = CombatManager::Get_Message_Window();
+		float top = 8.0f;
+		if (messages && messages->Has_Data()) {
+			const EvaSettingsDefClass *settings = EvaSettingsDefClass::Get_Instance();
+			if (settings == NULL) return;
+			top = settings->Get_Messages_Screen_Rect().Bottom + 4.0f;
+			if (top < 8.0f) top = 8.0f;
+			if (top > kGameplayHUDLogicalHeight * 0.5f) return;
+		}
+		if (shown != counter.tenths || top != last_top) {
 			FontCharsClass *font = StyleMgrClass::Peek_Font(StyleMgrClass::FONT_INGAME_BIG_TXT);
 			if (font == NULL) return;
 			char label[32];
@@ -450,13 +463,14 @@ public:
 			sentence.Set_Font(font);
 			const Vector2 size = sentence.Get_Text_Extents(text);
 			sentence.Build_Sentence(text);
-			sentence.Set_Location(Vector2(17.0f, 11.0f));
+			sentence.Set_Location(Vector2(17.0f, top + 3.0f));
 			sentence.Draw_Sentence(0xFFFFDF72U);
 			backdrop.Reset();
 			backdrop.Set_Coordinate_Range(RectClass(0, 0, kGameplayHUDLogicalWidth, kGameplayHUDLogicalHeight));
 			backdrop.Enable_Texturing(false);
 			backdrop.Enable_Alpha(true);
-			backdrop.Add_Quad(RectClass(10.0f, 8.0f, 24.0f + size.X, 14.0f + size.Y), 0xCE000000U);
+			backdrop.Add_Quad(RectClass(10.0f, top, 24.0f + size.X, top + 6.0f + size.Y), 0xCE000000U);
+			last_top = top;
 			shown = counter.tenths;
 		}
 		backdrop.Render();
@@ -464,6 +478,7 @@ public:
 	}
 private:
 	uint32_t shown = ~0U;
+	float last_top = 0.0f;
 	Render2DClass backdrop;
 	Render2DSentenceClass sentence;
 };
@@ -7381,9 +7396,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	if (Heap_Allows_Recorder()) Run_Recorder_Latch();
 	RenegadeRootedFileFactoryClass root_factory(kVitaRoots);
 	const RenegadeGameplayFPS::Mode fps_mode = RenegadeGameplayFPS::Setting();
-	const bool reduced_diagnostics = fps_mode == RenegadeGameplayFPS::ShowReduced;
+	const bool reduced_diagnostics = RenegadeGameplayFPS::Reduced(fps_mode);
+	const bool show_fps = RenegadeGameplayFPS::Visible(fps_mode);
 	if (fps_mode != RenegadeGameplayFPS::Off)
-		A30_Vita_Log("A4 gameplay FPS: version=1 reduced_diagnostics=%d\n", reduced_diagnostics ? 1 : 0);
+		A30_Vita_Log("A4 gameplay FPS: version=1 reduced_diagnostics=%d overlay=%d\n",
+			reduced_diagnostics ? 1 : 0, show_fps ? 1 : 0);
 #if defined(RENEGADE_VITA_FRAME_PROFILE)
 	if (!reduced_diagnostics) Renegade_Frame_Profile_Configure();
 #endif
@@ -8669,7 +8686,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				Run_Recorder_Event("level_start", 1500U);
 				InteractiveTiming timing = {};
 				std::unique_ptr<GameplayFPS> fps;
-				if (fps_mode != RenegadeGameplayFPS::Off) fps.reset(new (std::nothrow) GameplayFPS);
+				if (show_fps) fps.reset(new (std::nothrow) GameplayFPS);
 				if (Renegade_Vita_Session_Capture_Enabled() && capture_pixels == NULL) {
 					capture_pixels = static_cast<uint8_t *>(malloc(kCaptureBytes));
 				}

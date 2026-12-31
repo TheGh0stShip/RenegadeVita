@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev525](DEV525_USB_CAMPAIGN.md) still needs a handheld check of the revised M13 route. A host campaign rehearsal stopped in M01. A complete recording requires each original mission result, visible gameplay FPS, full stereo decode and visual review of the route.
+
 [Dev522](DEV522_RETAIL_FONTS.md) needs ordinary-play checks for the M03 beach radio and M05 hold and resume orders. Also check long translated messages, glow alignment, the native keyboard, dropdown confirmation and pending Look edits on both systems. The font sample covers Latin letters and digits. Other scripts and full subtitle tracks need separate evidence.
 
 [Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) used prepared saves on PSTV. Ordinary dialogue playback, the M06 prompt visuals, the M07 bridge, M08 prisoner survival and the walk between M10 gates remain unverified. M11 still averaged below 30 FPS in motion. Check visibility in crowded scenes, texture colors, Configuration persistence, the dev419 touch controls and an unassisted campaign on hardware.

@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev525 handheld capture](DEV525_USB_CAMPAIGN.md) · [███░░] 3/5 capture checks complete. Verified USB stereo, a menu-to-game recording with live FPS, and the revised M13 route at three host simulation steps. The dev524 take reached M01 but failed visual review. Next, repeat M13 on the handheld and verify each remaining mission before exporting it.
+
 [Retail fonts, controls and campaign interactions](DEV522_RETAIL_FONTS.md) · [██████] 6/6 focused checks complete. Dev522 passed all 455 host modules, nine M03–M11 reloads, 20 identity checks and nine installed-file comparisons. The handheld and PSTV both displayed all 15 styles. I verified 40 handheld and 43 PSTV captures. The handheld capture stopped after an input transfer failed in EVA. A separate handheld test and the PSTV run exited cleanly. Restoration checks passed on both devices. Campaign acceptance remains open.
 
 [Dev520](DEV520_DIALOGUE_AND_VISIBILITY.md) · All 455 host modules, 84 sanitizer probes, nine reloads and 19 package checks passed. M10 released its unused dialogue definition in three paired sanitizer runs. PSTV checks recorded second replies, both M06 panel choices, camera inversion and both M10 gate orders. Across 16 matched runs, M03 averaged 36.56 FPS in motion and M11 averaged 25.98 on dev520. A complete unassisted campaign remains open.

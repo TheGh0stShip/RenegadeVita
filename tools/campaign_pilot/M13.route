@@ -1,27 +1,28 @@
 # M13, derived from MissionX0.cpp, Test_RAD.cpp and Test_DLS.cpp.
 # The numbers are zone and object IDs of the original level.
 # Beach: the engineers lead the way through these zones.
-goto 1200002 # first engineer zone
-goto 1200014
-goto 1200019
-goto 1200024
-goto 1200015
-goto 1200016
+goto 1200002 direct # first engineer zone
+goto 1200014 direct
+goto 1200019 direct
+goto 1200024 direct
+goto 1200015 direct
+goto 1200016 direct
 # Base entrance: the zone starts the second area.
-goto 1100022 # second area
+goto 1100022 direct # second area
 # The soldiers act when Havoc comes near; the engineer then repairs the tank.
-goto MX0_GDI_Medium_Tank_Dec value=9 # GDI soldiers at the wrecked tank
-until-present GDI_Medium_Tank_Player limit=400
-board GDI_Medium_Tank_Player limit=400
-until-gone Simple_Level_x0_A02_Blockage limit=60 # rubble
+goto MX0_GDI_Medium_Tank_Dec value=9 direct # GDI soldiers at the wrecked tank
+until-present GDI_Medium_Tank_Player limit=400 direct
+board GDI_Medium_Tank_Player limit=400 direct
+until-gone Simple_Level_x0_A02_Blockage limit=60 direct # rubble
 goto 1400143
 goto 1400004
 goto 1400069
 # Last area: the fourth zone starts the timed ending.
-goto 1500006
-goto 1500001
+# Cross the two wide triggers in the open lane between the turret bases.
+goto 1500006 lane=-7 direct
+goto 1500001 lane=-7 direct
 goto 1500003
 goto 1500002
-goto 1500004
-goto 1500005
-wait value=300 limit=400 # ending plays on its own
+goto 1500004 direct
+goto 1500005 direct
+wait value=300 limit=400 direct # ending plays on its own

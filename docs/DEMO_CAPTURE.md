@@ -30,13 +30,102 @@ interleaved left and right samples. Gaps can occur during loading.
 Movie audio and microphone input are outside this path. Omitting
 `audio=1` leaves existing silent video requests unchanged.
 
-## How much data would a live feed send?
+## Live USB capture on Windows
 
-Dev522 records to local files. A future PC receiver could take the existing
-480 × 272 JPEG frames and timestamped stereo samples, show them live and
-encode H.264 video and AAC audio on the PC. Sending the files' contents as
-they arrive would require the following payload rates for three short PSTV
-gameplay samples.
+A handheld running the optional [VitaStream 2.5 webcam plugin](https://github.com/devnoname120/vitastream/releases/tag/v2.5)
+can send the display and final stereo mix over USB. Windows receives raw
+NV12 video and 48 kHz, 16-bit stereo. The PC encodes H.264 and AAC. This
+path creates no recording on the Vita and needs no network connection.
+
+VitaStream is a system-wide kernel plugin. It is separate from the game
+and stays active after reboot. Back up the plugin configuration before
+installing it. Use the upstream webcam build with its stock settings.
+On the test handheld, `serial=off` stopped initialization with
+`0x80243004`. Restoring the default `serial=on` brought up both USB
+devices. The receiver leaves the serial port alone.
+
+Unlock the handheld and connect a data cable. A file-transfer device
+alone cannot provide a stream. Close other camera viewers first. On the
+PC use Python 3, Windows FFmpeg with DirectShow, libx264 and AAC, and
+VLC 3 for live playback. From the project root in Windows, run any of
+these commands. Use a new file name for each recording.
+
+```powershell
+python tools/capture_vita_usb.py --probe
+python tools/capture_vita_usb.py --measure --seconds 8
+python tools/capture_vita_usb.py --live --seconds 60
+python tools/capture_vita_usb.py --record C:\temp\M05.mp4 --seconds 90
+python tools/capture_vita_usb.py --check C:\temp\M05.mp4
+```
+
+- Use `--ffmpeg` or `--vlc` for a different executable location. From WSL,
+  pass paths to the Windows programs under `/mnt/c/` and write the clip
+  to a Windows drive, for example `/mnt/c/temp/M05.mp4`.
+- The receiver requires exactly one VitaStream camera and one VitaStream
+  audio endpoint. It never falls back to the PC's webcam or microphone.
+  It retries once if the two streams fail to start together.
+- `--live` sends picture and sound to VLC without saving a movie.
+  `--preview` also plays through the Windows audio output during a recording.
+  With just `--record`, FFmpeg receives both USB endpoints in the background.
+  It does not open a player, record the desktop or need keyboard focus.
+  Check clips before sharing. The plugin sees the Vita display and mix
+  even when you leave Renegade.
+- `--measure` reports incoming timing and peak audio level without saving
+  media. `--record` compares incoming and decoded frame counts, flags
+  near-silence and checks for changes before compression. One still USB
+  image produced 50 distinct decoded checksums in a seven-second test.
+  A later `--check` can verify the file but cannot recover the input
+  checksums. Check motion and the timing of audible events separately.
+
+### Which frame rate is which?
+
+The default is `--size 864x488 --rate 60`. Use `--size 960x544` to read
+small text. The eight-second measurements below used a stationary lock
+screen on one handheld. These rates count USB deliveries of a repeated
+picture. They say nothing about how quickly a mission renders.
+
+| USB mode | Received frames | Mean frames/s | Longest interval |
+| --- | ---: | ---: | ---: |
+| 480 × 272 at 60 | 477 | 59.94 | 19 ms |
+| 864 × 488 at 60 | 476 | 59.94 | 18 ms |
+| 896 × 504 at 60 | 468 | 58.91 | 18 ms |
+| 960 × 544 at 60 | 405 | 50.94 | 21 ms |
+| 960 × 544 at 30 | 238 | 29.97 | 34 ms |
+
+### On-screen gameplay FPS
+
+Starting with the internal dev523 build, put one line with a final newline
+in `ux0:data/renegade/user/config/fps-display-v1.flag` before launch.
+Choose one of these settings and restart. Removing the flag restores the
+default diagnostics and hides the counter. Older releases ignore the flag.
+
+| Setting | In-game counter | Diagnostics | First internal build |
+| --- | --- | --- | --- |
+| `RVFPS1 1` | On | Normal | dev523 |
+| `RVFPS1 2` | On | Reduced | dev523 |
+| `RVFPS1 3` | Off | Reduced | dev525 |
+
+If an external performance overlay supplies the FPS number, check that it
+appears in a recorded gameplay frame before choosing mode 3. Some overlays
+may be visible only on the handheld. The game reads this setting once at
+startup. It does not change any plugin settings.
+
+The upper-left number uses elapsed time between completed game frames.
+It updates after at least one second and restarts after a pause or resume.
+It includes stalls. From dev524 the number moves down while mission
+messages occupy the upper left. Both reduced modes skip the GPU
+timing worker, the frame profiler, periodic statistics reports and ordinary
+per-frame flight data. Explicit diagnostic captures can still request
+history. Startup, lifecycle, mission events and error reporting remain.
+The counter itself adds drawing work. Neither the overlay nor USB capture
+is a measurement of a completely uninstrumented build.
+
+## How much data would a network feed send?
+
+The game-owned recorder writes to local files. A separate network
+receiver could take the existing 480 × 272 JPEG frames and timestamped
+stereo samples. Sending that data as it arrives would require the
+following payload rates for three short PSTV gameplay samples.
 
 | Recording | Pictures | Duration | Mean | Busiest second |
 | --- | ---: | ---: | ---: | ---: |
@@ -60,11 +149,12 @@ native 960 × 544 stills for checking small text.
 
 | Mechanism | Current status | What it captures |
 | --- | --- | --- |
+| VitaStream USB | Optional handheld plugin | System display and stereo mix, with live playback and optional PC recording. |
 | Game-owned diagnostic capture | Present in historical candidates | An engine-frame diagnostic; it can be too early to represent the visible panel. |
 | Title-scoped MP4 recorder | Installed optional helper | A local video recording when it finalizes successfully. The red `R` means recording has started, not that an MP4 is recoverable. |
 | VDB framebuffer capture | **Not installed on the current Vita** | The intended exact-title post-render logical framebuffer route, independent of game capture timing. |
 
-## Current capture limitation
+## Current VDB capture limitation
 
 The paired Vita advertises VitaCompanion `screen.v1`, which controls panel power with `screen on|off`. It is not VDB screenshot capture. The VDB client supports `capture.screen.v1`, but that requires its separately authenticated exact-title gateway and target-local agent; neither is active on this device.
 

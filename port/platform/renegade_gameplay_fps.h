@@ -7,7 +7,10 @@
 // One option read at launch. The counter is independent of USB delivery,
 // the simulation timestep, clock speed and the diagnostic frame recorder.
 namespace RenegadeGameplayFPS {
-enum Mode { Off, Show, ShowReduced };
+enum Mode { Off, Show, ShowReduced, Quiet };
+
+inline bool Reduced(Mode mode) { return mode == ShowReduced || mode == Quiet; }
+inline bool Visible(Mode mode) { return mode == Show || mode == ShowReduced; }
 
 inline Mode Read(const char *path)
 {
@@ -19,6 +22,8 @@ inline Mode Read(const char *path)
 	fclose(file);
 	if (valid && !memcmp(data, "RVFPS1 1\n", 9U)) return Show;
 	if (valid && !memcmp(data, "RVFPS1 2\n", 9U)) return ShowReduced;
+	// A system overlay can supply the count. Do not allocate a second HUD.
+	if (valid && !memcmp(data, "RVFPS1 3\n", 9U)) return Quiet;
 	return Off;
 }
 

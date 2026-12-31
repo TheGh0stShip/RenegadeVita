@@ -1,4 +1,5 @@
 #include "campaign_pilot.h"
+#include "campaign_pilot_camera.h"
 
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT || defined(RENEGADE_HOST_ABI_TEST)
 #include "run_recorder.h"
@@ -127,7 +128,8 @@ struct Goal {
 	char verb[24], target[56], note[48];
 	float value, limit;	// limit: seconds before it is reported as blocked
 	int line;
-	bool direct;	// stay on this goal instead of detouring to optional pickups
+	bool direct;	// stay on this goal instead of detouring for pickups or combat
+	float lane;		// signed offset along the long axis of a wide trigger
 };
 const int MAX_GOALS = 128;
 
@@ -156,6 +158,7 @@ int Read_Route(const char *text, Goal *goals)
 			else if (!strncmp(word, "limit=", 6)) goal.limit = float(atof(word + 6));
 			else if (!strncmp(word, "value=", 6)) goal.value = float(atof(word + 6));
 			else if (!strcmp(word, "direct")) goal.direct = true;
+			else if (!strncmp(word, "lane=", 5)) goal.lane = float(atof(word + 5));
 			else snprintf(goal.target + used, sizeof(goal.target) - used, "%s%s", used ? " " : "", word);
 		}
 		if (!goal.verb[0]) continue;
@@ -269,11 +272,11 @@ private:
 
 	void Log(const char *format, ...);
 	void Read_World();
-	void Look_Along(const Vector3 &direction);
+	void Look_Along(const Vector3 &direction, bool tracking = false);
 	bool Move_Crosshair(const Vector3 &direction);
 	float Last_Crosshair = 0, Last_Rise = 0, Rise_Sign = 1;
 	int Rise_Votes = 0;
-	void Look_At(const Vector3 &point);
+	void Look_At(const Vector3 &point, bool tracking = false);
 	void Move_Towards(const Vector3 &point, bool look);
 	bool Go_To(const Vector3 &goal, float radius);
 	bool Request_Path(const Vector3 &goal);
@@ -368,6 +371,8 @@ private:
 	}
 	bool Work(const Goal &goal);	// true once achieved
 	bool Fighting = false;
+	CampaignPilotCamera::Sidestep Sidestep_Window;
+	bool Keep_Course() const { return !Assisted && !Out_Of_Goals() && Goals[Current].direct; }
 	Vector3 Last_Aim, Enemy_Way = Vector3(0, 0, 0);	// way per frame
 	int Aimed_ID = 0;
 	struct Spare { Vector3 from, at; float since; };
@@ -539,7 +544,7 @@ bool Pilot::Move_Crosshair(const Vector3 &direction)
 	return true;
 }
 
-void Pilot::Look_Along(const Vector3 &direction)
+void Pilot::Look_Along(const Vector3 &direction, bool tracking)
 {
 	if (Move_Crosshair(direction)) return;
 	const float yaw = Wrap(atan2f(direction.Y, direction.X) - Heading);
@@ -557,8 +562,15 @@ void Pilot::Look_Along(const Vector3 &direction)
 		Tilt_Votes = std::min(Tilt_Votes, 3);
 	}
 	const float gain = 0.6f / (Step * Turn_Rate);
-	const float turn = WWMath::Clamp(yaw * gain, -1, 1);
-	const float lift = WWMath::Clamp(tilt * gain, -1, 1);
+	float turn = WWMath::Clamp(yaw * gain, -1, 1);
+	float lift = WWMath::Clamp(tilt * gain, -1, 1);
+	if (!Assisted) {
+		// Ease into waypoint turns. Only the final on-screen correction
+		// receives the small tracking gain. Leave the 2D vehicle path alone.
+		const bool close = tracking && yaw * yaw + tilt * tilt < 0.01f;
+		turn = CampaignPilotCamera::Axis(turn, Last_Response, Step, close);
+		lift = CampaignPilotCamera::Axis(lift, Last_Tilt_Command, Step, close);
+	}
 	Pad.rx = Stick_For_Response(-turn);
 	Pad.ry = Stick_For_Response(-lift * Tilt_Sign);
 	Last_Response = turn;
@@ -567,9 +579,9 @@ void Pilot::Look_Along(const Vector3 &direction)
 	Last_Pitch = Pitch;
 }
 
-void Pilot::Look_At(const Vector3 &point)
+void Pilot::Look_At(const Vector3 &point, bool tracking)
 {
-	Look_Along(point - CombatManager::Get_Camera()->Get_Transform().Get_Translation());
+	Look_Along(point - CombatManager::Get_Camera()->Get_Transform().Get_Translation(), tracking);
 }
 
 void Pilot::Move_Towards(const Vector3 &point, bool look)
@@ -1327,7 +1339,8 @@ DamageableGameObj *Pilot::Pick_Enemy()
 {
 	// The camera moves with the aim, so cover hides one target, then the other.
 	// Stay with one for a moment instead of turning to and fro between them.
-	if (Target_ID && Now - Target_Seen < 0.7f) {
+	const bool moving_on = Keep_Course() && !Ride;
+	if (Target_ID && !moving_on && Now - Target_Seen < 0.7f) {
 		PhysicalGameObj *kept = GameObjManager::Find_PhysicalGameObj(Target_ID);
 		SmartGameObj *enemy = kept ? kept->As_SmartGameObj() : NULL;
 		if (enemy && !Spared(Target_ID) && (!Ride || Can_Break_Ride(enemy)) && !enemy->Is_Delete_Pending() &&
@@ -1347,6 +1360,13 @@ DamageableGameObj *Pilot::Pick_Enemy()
 		if (soldier && (soldier->Is_Dead() || soldier->Is_Destroyed() || soldier->Is_In_Vehicle())) continue;
 		VehicleGameObj *vehicle = object->As_VehicleGameObj();
 		const float distance = (Where(object) - Position).Length();
+		// Distant enemies beyond the bend should not steer the view away
+		// from the route. Keep the ordinary line-of-sight check below.
+		if (moving_on && object->Get_ID() != Victim_ID) {
+			const Vector3 delta = Where(object) - Position;
+			if (distance > 36.0f || (distance > 9.0f &&
+				fabsf(Wrap(atan2f(delta.Y, delta.X) - Heading)) > 1.25f)) continue;
+		}
 		const float reach = Ride ? 120.0f : vehicle ? 50.0f : 70.0f;
 		if (distance > reach) continue;
 		const bool dangerous = Can_Break_Ride(object);
@@ -1442,7 +1462,7 @@ void Pilot::Fight()
 	else Enemy_Way = Vector3(0, 0, 0);
 	Last_Aim = aim;
 	Aimed_ID = Target_ID;
-	Look_At(aim + Enemy_Way * 2.0f);
+	Look_At(aim + Enemy_Way * 2.0f, visible);
 	Manage_Weapon(enemy, distance);
 	const Vector3 eye = CombatManager::Get_Camera()->Get_Transform().Get_Translation();
 	const Vector3 line = aim - eye;
@@ -1880,7 +1900,7 @@ void Pilot::Evade()
 {
 	WeaponClass *weapon = Star->Get_Weapon();
 	const char *verb = Out_Of_Goals() ? "" : Goals[Current].verb;
-	if (Assisted && Aided) return;		// nothing to fear: shoot and walk on
+	if (Keep_Course() || (Assisted && Aided)) return;
 	if (Ride) {
 		// Stop for whatever can hurt a tank and shoot it down before driving on.
 		ScriptableGameObj *object = Fighting && Target_ID ? GameObjManager::Find_ScriptableGameObj(Target_ID) : NULL;
@@ -1903,6 +1923,7 @@ void Pilot::Evade()
 	Vector3 away = Position - Enemy_Position;
 	const float distance = away.Length();
 	if (distance > weapon->Get_Range()) return;
+	if (!Assisted && !Sidestep_Window.Active(Now)) return;
 	away.Z = 0;
 	away.Normalize();
 	const Vector3 side(-away.Y, away.X, 0);
@@ -2107,7 +2128,17 @@ static bool Objective_Goal_Met(const Goal &goal, int *secondary_status = nullptr
 bool Pilot::Work(const Goal &goal)
 {
 	const auto is = [&goal](const char *verb) { return !strcmp(goal.verb, verb); };
-	if (is("wait") || !strncmp(goal.verb, "until-", 6)) Hunt(60);
+	// During a directed wait, watch the previous waypoint. Running after
+	// the nearest unseen soldier can take the player right out of the scene.
+	if (is("wait") || !strncmp(goal.verb, "until-", 6)) {
+		if (!Keep_Course()) Hunt(60);
+		else if (!Ride && !Fighting && Current > 0 && is("until-present") &&
+			!strcmp(Goals[Current - 1].verb, "goto")) {
+			ScriptableGameObj *focus = Find(Goals[Current - 1].target);
+			if (focus && Flat(Where(focus) - Position) > 2.0f)
+				Look_At(Where(focus) + Vector3(0, 0, 1));
+		}
+	}
 	if (is("wait")) return Now - Goal_Start >= goal.value;
 	if (is("until-secondary-final")) {
 		int status = -1;
@@ -2348,6 +2379,11 @@ bool Pilot::Work(const Goal &goal)
 			return true;
 		}
 		Vector3 floor = Zone_Floor(zone, Position.Z);
+		if (Ride && goal.lane != 0.0f) {
+			const int axis = box.Extent.X > box.Extent.Y ? 0 : 1;
+			if (fabsf(goal.lane) < box.Extent[axis] - 1.0f)
+				floor += (axis ? box.Basis.Get_Y_Vector() : box.Basis.Get_X_Vector()) * goal.lane;
+		}
 		if (Ride) floor += Vector3(Position.X - body.X, Position.Y - body.Y, 0);
 		// If its centre cannot be reached, any other part of the zone will do.
 		if (const int tries = (Goal_Stuck + Path_Failures / 4) / 2) {

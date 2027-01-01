@@ -59,6 +59,21 @@ public:
 	int Cell_Count(void) { return total_cell_count(); }
 
 #ifdef GRID_TEST_MIRRORS
+	// Independent of the query volume, the occupancy bits and the box mirror.
+	template<class Shape> List Exhaustive(const Shape &shape)
+	{
+		Reset_Collection();
+		for (int i=0; i<Cell_Count(); ++i) All_In_List(shape,Cells[i]);
+		All_In_List(shape,NoGridList);
+		return Collected();
+	}
+
+	bool In_Cell(Thing *obj)
+	{
+		auto *link = static_cast<GridLinkClass *>(obj->Get_Cull_Link());
+		return link && link->GridAddress != UNGRIDDED_ADDRESS;
+	}
+
 	// The real engine may refresh an object's ID on demand. Reject a
 	// shortcut that tests the camera before asking for visibility.
 	using PhysClass = Thing;
@@ -208,6 +223,74 @@ static AABoxClass Some_Box(void)
 #ifdef GRID_TEST_MIRRORS
 extern bool fail_list, fail_rows;
 extern bool Check_List(CullableClass *, unsigned live, unsigned capacity);
+
+static void Check_Growing_Objects()
+{
+	Grid grid;
+	grid.Set_Termination_Count(4096);
+	grid.Re_Partition(Vector3(-80,-80,-80),Vector3(80,80,80),5);
+	const AABoxClass home(Vector3(2,2,2),Vector3(.25f,.25f,.25f));
+	Thing *items[40];
+	for (Thing *&item : items) {
+		item = new Thing;
+		item->Set_Cull_Box(home);
+		grid.Add_Object(item);
+	}
+	auto check = [&](const auto &query,size_t count) {
+		const auto expected = grid.Exhaustive(query);
+		Require(expected.size() == count,"independent count in expanded cells");
+		Require(grid.Lookup(query) == expected,"all grown objects in original link order");
+	};
+	for (int axis=0; axis<3; ++axis) {
+		AABoxClass large = home;
+		large.Extent[axis] = 58;
+		// Change order and update some objects without re-linking on load.
+		for (int i : {8,1,14,7}) {
+			items[i]->Set_Cull_Box(large,i == 14);
+			items[i]->Set_Cull_Box(large,i == 1);
+			Require(grid.In_Cell(items[i]),"growth preserves the visibility owner");
+		}
+		for (float sign : {-1.f,1.f}) {
+			Vector3 point = home.Center;
+			point[axis] += sign * 55;
+			check(point,4);
+			check(AABoxClass(point,home.Extent),4);
+			check(OBBoxClass(point,home.Extent,Matrix3(true)),4);
+			Matrix3D camera(true);
+			camera.Set_Translation(point + Vector3(0,0,3));
+			FrustumClass frustum;
+			frustum.Init(camera,Vector2(-.12f,-.12f),Vector2(.12f,.12f),-.25f,-6.f);
+			check(frustum,4);
+			Require(grid.Same_Visible_Objects(frustum),"grown visibility lookup order");
+		}
+		for (int i : {14,7,1,8}) items[i]->Set_Cull_Box(home,i == 7);
+		Vector3 far = home.Center;
+		far[axis] += 55;
+		check(far,0);
+		check(home,40);
+	}
+	AABoxClass extended(home.Center,Vector3(64,1,1));
+	for (Thing *item : items) item->Set_Cull_Box(extended);
+	const Vector3 far(57,2,2);
+	check(far,40);
+	for (int i : {0,39,22}) {
+		grid.Remove_Object(items[i]);
+		items[i]->Release_Ref();
+		items[i] = NULL;
+	}
+	check(far,37);
+	items[1]->Set_Cull_Box(AABoxClass(Vector3(45,2,2),extended.Extent));
+	Require(!grid.In_Cell(items[1]),"movement reclassifies a large object");
+	check(far,37);
+	grid.Re_Partition(Vector3(-100,-100,-100),Vector3(100,100,100),7);
+	check(far,37);
+	for (Thing *item : items) if (item) {
+		grid.Remove_Object(item);
+		item->Release_Ref();
+	}
+	check(far,0);
+	printf("PASS growing grid\n");
+}
 
 static void Check_Dense_Lists()
 {
@@ -390,6 +473,7 @@ static void Check_Dense_Lists()
 int main(void)
 {
 #ifdef GRID_TEST_MIRRORS
+	Check_Growing_Objects();
 	Check_Dense_Lists();
 	g_random.seed(45);
 #endif

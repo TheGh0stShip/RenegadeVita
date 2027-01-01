@@ -1959,7 +1959,12 @@ void Deliver_Sounds_Locked()
 			const uint64_t late = Now_Us() - load->asked_us;
 			load->asked_us = 0U;
 			g_arrival_stats.late_total_us += static_cast<uint32_t>(late);
-			g_arrival_stats.late_peak_us = std::max(g_arrival_stats.late_peak_us, static_cast<uint32_t>(late));
+			if (static_cast<uint32_t>(late) > g_arrival_stats.late_peak_us) {
+				g_arrival_stats.late_peak_us = static_cast<uint32_t>(late);
+				g_arrival_stats.late_peak_key = load->key;
+				g_arrival_stats.late_peak_bytes = static_cast<uint32_t>(load->bytes);
+				g_arrival_stats.late_peak_archive = load->archive != nullptr;
+			}
 			if (late > 50000U) ++g_arrival_stats.late_over_50ms;
 		}
 		if (prepared) {

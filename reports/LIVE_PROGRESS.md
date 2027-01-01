@@ -1,14 +1,18 @@
 # Live engineering progress
 
-## December 31, 2026
 
-Beta review · [██████] 6/6 dev545 engineering checks complete. [The report](DEV545_CAMPAIGN_PERFORMANCE.md) covers source and content review, fixed host comparisons, host tests, ARM packaging, Vita3K installation and paired physical checkpoints. [Campaign beta](campaign/BETA_READINESS.md) remains open. Dev541 stays the public alpha.
+Dev548 reached the LAN game list and Host Options on PSTV. The handheld reported no network on three attempts while the paired Wi-Fi link was working. The browser proposed the same generic name on every installation. Check the adapter query and default the editable player name from the console, including duplicate handling. Also check colored button prompts in loading tips and on-screen help for each controller, plus a separate LiveArea entry for optional tests and settings.
+
+Beta review · [██████] 6/6 dev548 engineering checks complete. [Beta admission](campaign/BETA_READINESS.md) remains open. [Dev548](DEV548_MESH_BOUNDS.md) completed the paired mesh test. Leave grouping disabled. Dev541 remains the public alpha.
+LAN priority · [░░░░░░] 0/6 host and client pairings verified. Exercise PS Vita and PSTV together with each as host. Repeat with the retail PC game hosting each console, then with each console hosting the PC. Require discovery, a valid join, replicated play, round changes, return to the browser and reconnect. Track retail PC 1.037 and the installed community launcher separately. Local play only.
+
+Beta review · [█████░] 5/6 dev548 engineering checks complete. [Beta admission](campaign/BETA_READINESS.md) remains open. Finish the controlled comparison and switch paired testing to local multiplayer. Dev541 remains the public alpha.
 
 Map-specific work is part of the performance gate. Compare time to player control, steady play, stalls, free memory and matched images for each route. Move repeatable preparation into loading when measurements support it. Preserve the original detail, object ordering and simulation. The first host profile covers 1,300 simulation frames per mission and two later M09 windows. The lift and M11 are the first targets for dense object searches.
 
 Nine PSTV and three handheld checkpoint pairs confirmed restoration after both builds. Without recording, the PSTV lift improved from 16.91 to 18.14 FPS. Every measured interval still exceeded 33.33 ms. M03 slowed slightly on the handheld. Check AI sight cost, repeat the slow scenes and resolve the M03 lighting difference. The host matched 519,951 mesh submissions and 145,692 ray records over 6,660 frames. Eight pairs reduced simulation time by a median 0.94% overall. Track the slower M01 and M05 results separately.
 
-All 2,499 tests across 461 modules passed locally with zero skips. The serial run finished with 2,481 tests and nine skips. The 84 address and undefined behavior probes, five thread sanitizer probes and 605 focused tests passed. Dev545 passed 19 identity checks and Vita3K verified seven files without launching. Both build commands now check the test manifest before compiling. Verify both GitHub workflows on the pushed commit.
+Dev548 passed 19 identity checks, seven Vita3K installation checks, 2,505 host tests, 84 address and undefined-behavior probes and five thread probes. The first M09 PSTV and M11 handheld checks ended with both original executables and the tracked files verified. Across 6,660 host frames, 522,853 mesh submissions and 144,214 ray records matched. Mesh grouping remains off by default. See [dev546](DEV546_PATHS_AND_PROFILING.md) and [dev547](DEV547_GRID_AND_SOUND.md).
 
 [Dev544](DEV544_MESH_RAYS.md) · [█████] 5/5 comparison checks complete. The mesh test matched 32,768 cases, the host replay matched 41,486 queries per pass and the ARM package passed verification. Inspected both PSTV scenes. M09 averaged 15.01 FPS and M08 averaged 59.94. No campaign speedup is established. Both runs restored the original executable and 23 tracked files.
 

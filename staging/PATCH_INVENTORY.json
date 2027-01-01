@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "4ae3344501525f2e4319621b38c2cda044d0882f56234d8506c3564e3bc4d51c",
-  "patch_count": 956,
+  "stage_script_sha256": "f099a4eb1731ae82aacb141fc7ae65fa14cd04022409c50d91003a6184554001",
+  "patch_count": 969,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4783,7 +4783,72 @@
       "path": "port/patches/ww3d2-shared-raw-pose.patch",
       "stage_directory": "",
       "sha256": "32872b720082a4af0fda35940fb55eb4dcc1f062edaaddc6e463649a299d9c83"
+    },
+    {
+      "path": "port/patches/wwlib-path-heap-membership.patch",
+      "stage_directory": "",
+      "sha256": "cf3c4b99d166642f824f1e256433da10589555a27b3a686d2e4f2b3002515a26"
+    },
+    {
+      "path": "port/patches/combat-pickup-tick.patch",
+      "stage_directory": "",
+      "sha256": "315351a08b147fd4887f3e882ccfde7831b1e789381fab47d1dc89140b6410e3"
+    },
+    {
+      "path": "port/patches/combat-pickup-list-membership.patch",
+      "stage_directory": "",
+      "sha256": "1af17229b7becf4f07aa06b9c8be9f61d20f4a5049cae398b015166c52e73aec"
+    },
+    {
+      "path": "port/patches/combat-pickup-control-owner.patch",
+      "stage_directory": "",
+      "sha256": "c1ce504d8daf6eb22006505011ebf1672a7e9e87e71408eaada5610c25a7b3bc"
+    },
+    {
+      "path": "port/patches/combat-pickup-order.patch",
+      "stage_directory": "",
+      "sha256": "2eeb7edae59e4543db6882725627153db78fc80f449d50b4a31f6e82d7c736ea"
+    },
+    {
+      "path": "port/patches/wwphys-history-assignment.patch",
+      "stage_directory": "",
+      "sha256": "10811785e3199cb9bc0f3a6f40d77ec83195610be1f85db1be5dac79c24131fd"
+    },
+    {
+      "path": "port/patches/ww3d2-dazzle-pair.patch",
+      "stage_directory": "",
+      "sha256": "030dd002183c7e9ed748b29a5d0740a7b8ced6970d36fee7fd7030fdd682a8f3"
+    },
+    {
+      "path": "port/patches/combat-logan-observer-format.patch",
+      "stage_directory": "",
+      "sha256": "063d1e6d5ff9d8da012cd50d87ff4b101883c122936e575efbe954279adbccb8"
+    },
+    {
+      "path": "port/patches/commando-build-format.patch",
+      "stage_directory": "",
+      "sha256": "7fec9e06c4103464dbc1fc49174edbd1074d909491fab70dd35524c86e021708"
+    },
+    {
+      "path": "port/patches/wwnet-address-format.patch",
+      "stage_directory": "",
+      "sha256": "9cad33a93b9bbb849a59d6836b0e8dcd833599e0071d276d2ee8ce54ed9b3eca"
+    },
+    {
+      "path": "port/patches/wwmath-growing-grid-bounds.patch",
+      "stage_directory": "",
+      "sha256": "11dc34362312280e41364433a6f6e96b717d13399e5c4c885b1eee5b9c4ff68f"
+    },
+    {
+      "path": "port/patches/wwphys-scene-scope-cost.patch",
+      "stage_directory": "",
+      "sha256": "61dac39cf2a33ec9e3de92fafa874afdbf1278171ac0dd1c7a948aeba6758f38"
+    },
+    {
+      "path": "port/patches/ww3d2-pose-mesh-rays.patch",
+      "stage_directory": "",
+      "sha256": "72b893204a0bb717b4ce04b0e06218915c4bf0dffbf25f46b493ebb9127f9bb5"
     }
   ],
-  "registry_sha256": "e88e5ebbb2a14cd653cccc98366653ba759068078ea0e5caf0184ad3e542c199"
+  "registry_sha256": "4cc97ae892c1ab8e8f211be1759ee8b1a6eeae12361a73bfb56333d994eb04dd"
 }

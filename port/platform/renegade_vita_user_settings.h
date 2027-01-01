@@ -80,8 +80,13 @@ inline bool Save(const Record &record)
 {
 	Store &state = State();
 	if (state.path[0] == 0 || !Valid(record)) return false;
-	char temporary[sizeof(state.path) + 4];
-	snprintf(temporary, sizeof(temporary), "%s.tmp", state.path);
+	const char suffix[] = ".tmp";
+	char temporary[sizeof(state.path) - 1 + sizeof(suffix)];
+	const char *end = static_cast<const char *>(memchr(state.path, 0, sizeof(state.path)));
+	if (end == NULL) return false;
+	const size_t length = static_cast<size_t>(end - state.path);
+	memcpy(temporary, state.path, length);
+	memcpy(temporary + length, suffix, sizeof(suffix));
 	FILE *file = fopen(temporary, "wb");
 	if (file == NULL) return false;
 	bool ok = fputs("RVOPT2", file) >= 0;

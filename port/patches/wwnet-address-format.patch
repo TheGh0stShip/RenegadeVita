@@ -1,0 +1,9 @@
+--- a/wwnet/netutil.cpp
++++ b/wwnet/netutil.cpp
+@@ -302,5 +302,5 @@
+ 	char * p = ::inet_ntoa(in_addr);
+ 	if (p == NULL) {
+-		::sprintf(WorkingAddressBuffer, "Invalid ip (%u)", ip);
++		::snprintf(WorkingAddressBuffer, sizeof(WorkingAddressBuffer), "Invalid ip (%lu)", static_cast<unsigned long>(ip));
+ 	} else {
+ 		::strcpy(WorkingAddressBuffer, p);

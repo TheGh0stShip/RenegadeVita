@@ -32,6 +32,18 @@
 
 extern bool g_renegade_frame_profile_active;
 
+// Only checkpoint builds instantiate this in the DX8 boundary. Other
+// users of this shared header never need the checkpoint definition.
+class RenegadeTextureRequestProfile {
+	const char *name = nullptr;
+	uint32_t start = 0;
+public:
+	explicit RenegadeTextureRequestProfile(const char *filename);
+	~RenegadeTextureRequestProfile();
+	RenegadeTextureRequestProfile(const RenegadeTextureRequestProfile &) = delete;
+	RenegadeTextureRequestProfile &operator=(const RenegadeTextureRequestProfile &) = delete;
+};
+
 // Named WW3D requests may recurse. Record the outer interval only.
 struct RenegadeLoadCounters {
 	uint64_t clocks;

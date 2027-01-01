@@ -1,0 +1,234 @@
+--- a/ww3d2/hlod.cpp
++++ b/ww3d2/hlod.cpp
+@@ -2775,4 +2775,36 @@
+ 
+ 
++// The top LOD owns these meshes and their current world transforms. A
++// nested hierarchy can have a dirty ancestor, so leave it on the full path.
++// The ray still visits all other parts in their original order.
++unsigned HLodClass::Missed_Mesh_Parts(RayCollisionTestClass &test, int top)
++{
++	const int count = Lod[top].Count();
++	if (count < 4 || count > 32 || test.CollisionType == COLLISION_TYPE_ALL ||
++		Get_Container() || Are_Sub_Object_Transforms_Dirty()) return 0;
++
++	if (!(Bits & MESH_RAY_GROUP_VALID) || !TopMeshRays.Current(count)) {
++		TopMeshRays.Begin(count);
++		for (int i = 0; i < count; ++i) {
++			RenderObjClass *part = Lod[top][i].Model;
++			if (part->Class_ID() != CLASSID_MESH || part->Get_Container() != this) continue;
++			MeshModelClass *model = static_cast<MeshClass *>(part)->Peek_Model();
++			if (!model || model->Get_Flag(MeshModelClass::ALIGNED) ||
++				model->Get_Flag(MeshModelClass::ORIENTED)) continue;
++			SphereClass sphere;
++			model->Get_Bounding_Sphere(&sphere);
++			Vector3 center;
++			Matrix3D::Transform_Vector(part->Get_Transform_No_Validity_Check(), sphere.Center, &center);
++			Track_Mesh_Ray_Child(*part);
++			TopMeshRays.Include(i, center, sphere.Radius * 1.001f + 0.02f);
++		}
++		Bits |= MESH_RAY_GROUP_VALID;
++	}
++	if (TopMeshRays.mask && TopMeshRays.Misses(test.Ray.Get_P0(), test.Ray.Get_Dir(), test.Useful_Distance())) {
++		return TopMeshRays.mask;
++	}
++	return 0;
++}
++
+ /***********************************************************************************************
+  * HLodClass::Cast_Ray -- cast a ray against this HLod                                         *
+@@ -2813,6 +2845,26 @@
+ 	}
+ 
+-	for (i = 0; i < Lod[top].Count(); i++) {
+-		res |= Lod[top][i].Model->Cast_Ray(raytest);
++	const unsigned missed = RenegadeMeshRays::Enabled ? Missed_Mesh_Parts(raytest, top) : 0;
++	if (!missed) {
++		for (i = 0; i < Lod[top].Count(); i++) {
++			res |= Lod[top][i].Model->Cast_Ray(raytest);
++		}
++	} else {
++		const int count = Lod[top].Count();
++		const unsigned pose = TopMeshRays.pose;
++		unsigned remaining = (0xffffffffu >> (32 - count)) & ~missed;
++		while (remaining) {
++			i = __builtin_ctz(remaining);
++			res |= Lod[top][i].Model->Cast_Ray(raytest);
++			// A nested cast can refresh a pose. Revert to ordinary traversal
++			// for all subsequent parts if the group could have changed.
++			if (!(Bits & MESH_RAY_GROUP_VALID) || TopMeshRays.pose != pose ||
++				!TopMeshRays.Current(Lod[top].Count()) ||
++				Are_Sub_Object_Transforms_Dirty() || Get_Container()) {
++				for (++i; i < Lod[top].Count(); ++i) res |= Lod[top][i].Model->Cast_Ray(raytest);
++				break;
++			}
++			remaining &= remaining - 1u;
++		}
+ 	}
+ 
+@@ -3618,4 +3670,5 @@
+ void HLodClass::Update_Sub_Object_Transforms(void)
+ {
++	Bits &= ~MESH_RAY_GROUP_VALID;
+ 	/*
+ 	** Update the animation transforms, recurse up to the
+--- a/ww3d2/hlod.h
++++ b/ww3d2/hlod.h
+@@ -46,4 +46,5 @@
+ #include "animobj.h"
+ #endif
++#include "renegade_mesh_ray_group.h"
+ 
+ #ifndef VECTOR_H
+@@ -238,4 +239,7 @@
+ 	
+ 	
++	RenegadeMeshRays::Group TopMeshRays;
++	unsigned Missed_Mesh_Parts(RayCollisionTestClass &test, int top);
++
+ 	class ModelNodeClass 
+ 	{
+--- a/ww3d2/meshgeometry.cpp
++++ b/ww3d2/meshgeometry.cpp
+@@ -205,4 +205,5 @@
+ 		BoundBoxMin = that.BoundBoxMin;
+ 		BoundBoxMax = that.BoundBoxMax;
++		RenegadeMeshRays::Shape_Changed();
+ 		BoundSphereCenter = that.BoundSphereCenter;
+ 		BoundSphereRadius = that.BoundSphereRadius;
+@@ -1369,4 +1370,5 @@
+ 	BoundBoxMin.Set(0,0,0);
+ 	BoundBoxMax.Set(0,0,0);
++	RenegadeMeshRays::Shape_Changed();
+ 	BoundSphereCenter.Set(0,0,0);
+ 	BoundSphereRadius = 0.0;
+@@ -1619,4 +1621,5 @@
+ 	BoundBoxMax.Set(header.Max.X,header.Max.Y,header.Max.Z);
+ 
++	RenegadeMeshRays::Shape_Changed();
+ 	BoundSphereCenter.Set(header.SphCenter.X,header.SphCenter.Y,header.SphCenter.Z);
+ 	BoundSphereRadius = header.SphRadius;
+@@ -2003,4 +2006,5 @@
+ 	BoundBoxMin.Scale(sc);
+ 	BoundBoxMax.Scale(sc);
++	RenegadeMeshRays::Shape_Changed();
+ 	BoundSphereCenter.Scale(sc);
+ 	
+--- a/ww3d2/meshgeometry.h
++++ b/ww3d2/meshgeometry.h
+@@ -46,4 +46,5 @@
+ #include "w3derr.h"
+ #include "vector3.h"
++#include "renegade_mesh_ray_group.h"
+ #include "vector3i.h"
+ #include "vector4.h"
+@@ -126,5 +127,10 @@
+ 	void							Set_User_Text(char * usertext);
+ 
+-	void							Set_Flag(FlagsType flag,bool onoff)						{ if (onoff) {	Flags |= flag;	} else {	Flags &= ~flag; } }
++	void Set_Flag(FlagsType flag, bool onoff)
++	{
++		if (flag & (ALIGNED | ORIENTED)) RenegadeMeshRays::Shape_Changed();
++		if (onoff) Flags |= flag;
++		else Flags &= ~flag;
++	}
+ 	int							Get_Flag(FlagsType flag)									{ return Flags & flag; }
+ 
+--- a/ww3d2/mesh.cpp
++++ b/ww3d2/mesh.cpp
+@@ -240,4 +240,5 @@
+ 		RenderObjClass::operator = (that);
+ 
++		Invalidate_Parent_Mesh_Rays();
+ 		REF_PTR_SET(Model,that.Model);				// mesh instances share models by default
+ 		BaseVertexOffset = that.BaseVertexOffset;
+@@ -321,4 +322,5 @@
+ 	RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
+ #endif
++	Invalidate_Parent_Mesh_Rays();
+ 	REF_PTR_RELEASE(Model);
+ 	REF_PTR_RELEASE(DecalMesh);
+@@ -1125,4 +1127,5 @@
+ #endif
+ 	MeshModelClass *newmesh=NEW_REF(MeshModelClass,(*Model));
++	Invalidate_Parent_Mesh_Rays();
+ 	REF_PTR_SET(Model,newmesh);
+ 	REF_PTR_RELEASE(newmesh);
+@@ -1153,4 +1156,5 @@
+ 	** Create empty MaterialInfo and Model
+ 	*/
++	Invalidate_Parent_Mesh_Rays();
+ 	Model = NEW_REF(MeshModelClass,());
+ 	if (Model == NULL) {
+--- a/ww3d2/rendobj.h
++++ b/ww3d2/rendobj.h
+@@ -433,5 +433,20 @@
+ 	
+ 	bool								Bounding_Volumes_Valid(void) const										{ return (Bits & BOUNDING_VOLUMES_VALID) != 0; }
+-	void								Invalidate_Cached_Bounding_Volumes(void) const						{ Bits &= ~BOUNDING_VOLUMES_VALID; }
++	// The direct parent's mesh group was computed with this pose.
++	void Invalidate_Parent_Mesh_Rays(void) const
++	{
++		if (Container) Container->Bits &= ~MESH_RAY_GROUP_VALID;
++	}
++	void Invalidate_Cached_Bounding_Volumes(void) const
++	{
++		// Most transform writes never touch a mesh that took part in a
++		// group. Only the first change since collection needs to tell its owner.
++		if (Bits & MESH_RAY_TRACKED) Invalidate_Parent_Mesh_Rays();
++		Bits &= ~(BOUNDING_VOLUMES_VALID | MESH_RAY_TRACKED);
++	}
++	void Track_Mesh_Ray_Child(RenderObjClass &child)
++	{
++		child.Bits |= MESH_RAY_TRACKED;
++	}
+ 	void								Validate_Cached_Bounding_Volumes(void)	const							{ Bits |= BOUNDING_VOLUMES_VALID; }
+ 
+@@ -452,4 +467,6 @@
+ 		//IS_VERTEX_PROCESSOR =		0x00008000,			// is or has a vertex processor, OBSOLETE!
+ 		SUBOBJS_MATCH_LOD =			0x00010000,			// force sub-objects to have same LOD level
++		MESH_RAY_GROUP_VALID =			0x00080000,
++		MESH_RAY_TRACKED =				0x00100000,
+ 		SUBOBJ_TRANSFORMS_DIRTY =	0x00020000,			// my sub-objects need me to update their transform
+ 		HAS_USER_LIGHTING =			0x00040000,			// the user has installed a static lighting solve.
+--- a/ww3d2/rendobj.cpp
++++ b/ww3d2/rendobj.cpp
+@@ -190,5 +190,5 @@
+  *=============================================================================================*/
+ RenderObjClass::RenderObjClass(const RenderObjClass & src) :
+-	Bits(src.Bits),
++	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED)),
+ 	Transform(src.Transform),
+ 	NativeScreenSize(src.NativeScreenSize),
+@@ -374,5 +374,7 @@
+ 	// Houston, there is a problem!
+ 	WWASSERT((con == NULL) || (Container == NULL));
+-	Container = con; 
++	Invalidate_Parent_Mesh_Rays();
++	Container = con;
++	Invalidate_Parent_Mesh_Rays();
+ }
+ 
+--- a/ww3d2/coltest.h
++++ b/ww3d2/coltest.h
+@@ -163,4 +163,5 @@
+ 	*/
+ 	bool Cull_Geometry(const Vector3 & min,const Vector3 & max);
++	float Useful_Distance(void) const { return Ray.Get_Length() * Useful_Fraction(); }
+ 	bool Cull_Geometry(const Vector3 & center,float radius) const;
+ 
+@@ -302,5 +303,5 @@
+ { 
+ 	Vector3 offset = center - Ray.Get_P0();
+-	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Ray.Get_Length() * Useful_Fraction());
++	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Useful_Distance());
+ 	offset -= along * Ray.Get_Dir();
+ 	return offset.Length2() > radius * radius;
+--- a/ww3d2/meshmdlio.cpp
++++ b/ww3d2/meshmdlio.cpp
+@@ -390,4 +390,5 @@
+ 	BoundBoxMax.Set(context->Header.Max.X,context->Header.Max.Y,context->Header.Max.Z);
+ 
++	RenegadeMeshRays::Shape_Changed();
+ 	BoundSphereCenter.Set(context->Header.SphCenter.X,context->Header.SphCenter.Y,context->Header.SphCenter.Z);
+ 	BoundSphereRadius = context->Header.SphRadius;

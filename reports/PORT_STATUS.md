@@ -1,5 +1,9 @@
 # Renegade Vita port status
 
+## January 1, 2027
+
+[Dev546](DEV546_PATHS_AND_PROFILING.md) repaired path queue and pickup bookkeeping. [Dev547](DEV547_GRID_AND_SOUND.md) corrected grid searches and prepared more sounds during level loading. [Dev548](DEV548_MESH_BOUNDS.md) tested mesh grouping. It stays disabled after mixed timing results. PSTV reached LAN host options. The handheld failed the adapter check despite working Wi-Fi. Dev541 remains the public alpha.
+
 ## December 31, 2026
 
 [Dev545](DEV545_CAMPAIGN_PERFORMANCE.md) moves 35 asset requests and more pre-lit mesh preparation into loading. It corrects stick rotation on slow frames, script zone timing and settings retries. Nine PSTV and three handheld checkpoint comparisons cover M03–M11. A second M09 PSTV pair with the recorder off measured 16.91 and 18.14 FPS. The handheld M03 result fell from 37.10 to 36.69 FPS. These are stationary samples. [Beta criteria](campaign/BETA_READINESS.md) remain open and dev541 is still the public build.

@@ -1,0 +1,14 @@
+--- a/combat/gameobjmanager.cpp
++++ b/combat/gameobjmanager.cpp
+@@ -36,4 +36,5 @@
+ 
+ #include "gameobjmanager.h"
++#include "renegade_pickup_candidates.h"
+ #include "wwdebug.h"
+ #include "smartgameobj.h"
+@@ -415,4 +416,5 @@
+ int	GameObjManager::Think()
+ {
++	RenegadePickupFrame pickups;
+ 	// Allow each object in the master list to think
+ 	SLNode<BaseGameObj> *objnode;

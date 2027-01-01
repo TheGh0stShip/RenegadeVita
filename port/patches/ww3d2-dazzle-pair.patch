@@ -1,0 +1,9 @@
+--- a/ww3d2/dazzle.cpp
++++ b/ww3d2/dazzle.cpp
+@@ -304,5 +304,5 @@
+ 		if (entryptr && entryptr->Value != NULL) {
+ 			Vector2	ret;
+-			if ( sscanf( entryptr->Value, "%f,%f", &ret[0], &ret[1], &ret[2] ) == 2 ) {
++			if ( sscanf( entryptr->Value, "%f,%f", &ret[0], &ret[1] ) == 2 ) {
+ 				return ret;
+ 			}

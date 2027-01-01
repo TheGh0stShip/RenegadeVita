@@ -47,6 +47,7 @@
 #include "wwpacket.h"
 #include "assets.h"
 #include "gameobjmanager.h"
+#include "renegade_pickup_candidates.h"
 #include "vehicle.h"
 #include "c4.h"
 #include "objlibrary.h"
@@ -585,6 +586,7 @@ void SoldierGameObj::Set_Control_Owner(int control_owner)
 	if ( Is_Human_Controlled() ) {
 		GameObjManager::Remove_Star( this );
 	}
+	RenegadePickupFrame::Invalidate();
 	SmartGameObj::Set_Control_Owner(control_owner);
 	if ( Is_Human_Controlled() ) {
 		GameObjManager::Add_Star( this );

@@ -1627,7 +1627,7 @@ Clip_Point (Vector3 *point, const AABoxClass &box)
 			Vector3 position;
 			Action->Get_Action_Obj()->Get_Position(&position);
 			const SafeActionParamsStruct &p = Action->Get_Parameters();
-			A30_Vita_Log("A3.5 Logan move v1: sample=%u first=%d action=%d observer=%d priority=%d waypath=%d endpoints=%d/%d pathfind=%d speed=%.3f arrive=%.3f pos=(%.3f,%.3f,%.3f) target=(%.3f,%.3f,%.3f) solver=%d path=%d remaining=%.3f mechanism_state=%d control=%d\n",
+			A30_Vita_Log("A3.5 Logan move v1: sample=%u first=%d action=%d observer=%ld priority=%d waypath=%d endpoints=%d/%d pathfind=%d speed=%.3f arrive=%.3f pos=(%.3f,%.3f,%.3f) target=(%.3f,%.3f,%.3f) solver=%d path=%d remaining=%.3f mechanism_state=%d control=%d\n",
 				logan_samples, FirstCall, p.ActionID, p.ObserverID, p.Priority,
 				p.WaypathID, p.WaypointStartID, p.WaypointEndID, p.MovePathfind,
 				p.MoveSpeed, p.MoveArrivedDistance, position.X, position.Y, position.Z,
@@ -3332,7 +3332,7 @@ bool	ActionClass::Request_Action( ActionCodeClass * action, const ActionParamsSt
 	static unsigned logan_requests = 0;
 	if (Get_Action_Obj()->Get_ID() == 400005 && logan_requests < 128U) {
 		++logan_requests;
-		A30_Vita_Log("A3.5 Logan request v1: count=%u action=%d observer=%d priority=%d current_priority=%d waypath=%d accepted=%d\n",
+		A30_Vita_Log("A3.5 Logan request v1: count=%u action=%d observer=%ld priority=%d current_priority=%d waypath=%d accepted=%d\n",
 			logan_requests, parameters.ActionID, parameters.ObserverID,
 			parameters.Priority, Parameters.Priority, parameters.WaypathID,
 			parameters.Priority >= Parameters.Priority);

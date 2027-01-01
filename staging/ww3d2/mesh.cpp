@@ -239,6 +239,7 @@ MeshClass & MeshClass::operator = (const MeshClass & that)
 
 		RenderObjClass::operator = (that);
 
+		Invalidate_Parent_Mesh_Rays();
 		REF_PTR_SET(Model,that.Model);				// mesh instances share models by default
 		BaseVertexOffset = that.BaseVertexOffset;
 
@@ -320,6 +321,7 @@ void MeshClass::Free(void)
 	// would otherwise keep their graphics memory after it.
 	RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
 #endif
+	Invalidate_Parent_Mesh_Rays();
 	REF_PTR_RELEASE(Model);
 	REF_PTR_RELEASE(DecalMesh);
 	if (UserLighting != NULL) {
@@ -1124,6 +1126,7 @@ void MeshClass::Make_Unique()
 	RenegadeVitaRenderer::Forget_Static_Mesh_Instance(Model, UserLighting, this);
 #endif
 	MeshModelClass *newmesh=NEW_REF(MeshModelClass,(*Model));
+	Invalidate_Parent_Mesh_Rays();
 	REF_PTR_SET(Model,newmesh);
 	REF_PTR_RELEASE(newmesh);
 }
@@ -1152,6 +1155,7 @@ WW3DErrorType MeshClass::Load_W3D(ChunkLoadClass & cload)
 	/*
 	** Create empty MaterialInfo and Model
 	*/
+	Invalidate_Parent_Mesh_Rays();
 	Model = NEW_REF(MeshModelClass,());
 	if (Model == NULL) {
 		WWDEBUG_SAY(("MeshClass::Load - Failed to allocate model\r\n"));

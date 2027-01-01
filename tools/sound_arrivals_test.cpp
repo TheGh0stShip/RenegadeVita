@@ -4,6 +4,7 @@
 #include "renegade_miles_runtime_stats.h"
 #include "renegade_miles_test.h"
 #include "renegade_sound_arrivals.h"
+#include "renegade_sound_index.h"
 #include "renegade_wave_decoder.h"
 
 #include <algorithm>
@@ -290,7 +291,8 @@ static void Test_Stream(const char *name, unsigned loops, S32 rate, bool image)
 	}
 	Renegade_Miles_Begin_Pcm_Cache(4U << 20U);
 	Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_ARRIVE);
-	const uint32_t arrived = Stats().arrived;
+	const auto before = Stats();
+	const uint32_t arrived = before.arrived;
 	hold.store(!image);
 	callback_opens = 0U;
 	{
@@ -311,6 +313,15 @@ static void Test_Stream(const char *name, unsigned loops, S32 rate, bool image)
 			hold.store(false);
 		}
 		Wait_Arrived(arrived + 1U);
+		const auto after = Stats();
+		if (after.late_peak_us > before.late_peak_us) {
+			CHECK(after.late_peak_key == RenegadeVitaAudio::SoundIndex::Key(name));
+			CHECK(after.late_peak_archive == !image && after.late_peak_bytes > 0U);
+		} else {
+			CHECK(after.late_peak_key == before.late_peak_key);
+			CHECK(after.late_peak_bytes == before.late_peak_bytes);
+			CHECK(after.late_peak_archive == before.late_peak_archive);
+		}
 		if (music) usleep(300000);
 		CHECK(Same(Mix(6000U), expected, music));
 		CHECK((music || voice.Position() == played_ms) && voice.Length() == length);

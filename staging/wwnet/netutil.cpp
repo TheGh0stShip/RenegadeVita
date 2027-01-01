@@ -301,7 +301,7 @@ LPCSTR cNetUtil::Address_To_String(ULONG ip)
 	in_addr.s_addr = ip;
 	char * p = ::inet_ntoa(in_addr);
 	if (p == NULL) {
-		::sprintf(WorkingAddressBuffer, "Invalid ip (%u)", ip);
+		::snprintf(WorkingAddressBuffer, sizeof(WorkingAddressBuffer), "Invalid ip (%lu)", static_cast<unsigned long>(ip));
 	} else {
 		::strcpy(WorkingAddressBuffer, p);
 	}

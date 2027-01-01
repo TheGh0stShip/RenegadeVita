@@ -162,6 +162,7 @@ public:
 	** nearest hit so far cannot change the result.
 	*/
 	bool Cull_Geometry(const Vector3 & min,const Vector3 & max);
+	float Useful_Distance(void) const { return Ray.Get_Length() * Useful_Fraction(); }
 	bool Cull_Geometry(const Vector3 & center,float radius) const;
 
 	/*
@@ -301,7 +302,7 @@ inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & min,const Vecto
 inline bool RayCollisionTestClass::Cull_Geometry(const Vector3 & center,float radius) const
 { 
 	Vector3 offset = center - Ray.Get_P0();
-	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Ray.Get_Length() * Useful_Fraction());
+	float along = WWMath::Clamp(Vector3::Dot_Product(offset,Ray.Get_Dir()),0.0f,Useful_Distance());
 	offset -= along * Ray.Get_Dir();
 	return offset.Length2() > radius * radius;
 }

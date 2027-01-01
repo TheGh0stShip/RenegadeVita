@@ -189,7 +189,7 @@ RenderObjClass::RenderObjClass(void) :
  *   1/28/98    EHC : Created.                                                                 *
  *=============================================================================================*/
 RenderObjClass::RenderObjClass(const RenderObjClass & src) :
-	Bits(src.Bits),
+	Bits(src.Bits & ~(MESH_RAY_GROUP_VALID | MESH_RAY_TRACKED)),
 	Transform(src.Transform),
 	NativeScreenSize(src.NativeScreenSize),
 	Scene(NULL),
@@ -373,7 +373,9 @@ void RenderObjClass::Set_Container(RenderObjClass * con)
 	// Either we arent currently in a container or we are clearing our container, otherwise
 	// Houston, there is a problem!
 	WWASSERT((con == NULL) || (Container == NULL));
-	Container = con; 
+	Invalidate_Parent_Mesh_Rays();
+	Container = con;
+	Invalidate_Parent_Mesh_Rays();
 }
 
 

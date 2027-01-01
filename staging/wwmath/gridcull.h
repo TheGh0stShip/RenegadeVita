@@ -80,8 +80,10 @@ class ChunkSaveClass;
 ** allowed but they are simply put into a linked list which is iterated with each call to
 ** the culling system (linearly culled rather than logarithmic...)
 */
+class GridLinkClass;
 class GridCullSystemClass : public CullSystemClass
 {
+	friend class GridLinkClass;
 
 public:
 
@@ -154,6 +156,10 @@ protected:
 	// list of objs that were outside or too big for the grid.
 	CullableClass *	NoGridList;
 
+	// Objects which grew in their original cell must keep its link order and
+	// visibility test. Widen a query only if one of those objects intersects.
+	GridLinkClass *Growing = NULL;
+
 	// number of objects in the system
 	int					ObjCount;
 
@@ -173,6 +179,7 @@ protected:
 		int Min[3];
 		int Max[3];
 	};
+	template<class Shape> void include_growing(const Shape &shape,VolumeStruct *volume);
 
 	void					link_object(CullableClass * obj);
 	void					link_object(CullableClass * obj,int address);
@@ -252,6 +259,12 @@ public:
 */
 class GridLinkClass : public CullLinkClass, public AutoPoolClass<GridLinkClass,256>
 {
+	friend class GridCullSystemClass;
+	CullableClass *Owner = NULL;
+	GridLinkClass *GrowingNext = NULL;
+	GridLinkClass **GrowingPrev = NULL;
+	void Remove_Growing();
+	void Track_Growth(GridCullSystemClass &grid,const AABoxClass &box);
 public:
 	GridLinkClass(GridCullSystemClass * system);
 	virtual ~GridLinkClass(void);
@@ -626,6 +639,7 @@ WWINLINE void GridCullSystemClass::init_volume(const LineSegClass & line,VolumeS
 WWINLINE void GridCullSystemClass::init_volume(const AABoxClass & box,VolumeStruct * set_volume)
 {
 	init_volume(box.Center - box.Extent,box.Center + box.Extent,set_volume);
+	if (Growing) include_growing(box,set_volume);
 }
 
 
@@ -646,6 +660,7 @@ WWINLINE void GridCullSystemClass::init_volume(const OBBoxClass & box,VolumeStru
 	Vector3 aaextent;
 	box.Compute_Axis_Aligned_Extent(&aaextent);
 	init_volume(box.Center - aaextent,box.Center + aaextent,set_volume);
+	if (Growing) include_growing(box,set_volume);
 }
 
 
@@ -664,6 +679,7 @@ WWINLINE void GridCullSystemClass::init_volume(const OBBoxClass & box,VolumeStru
 WWINLINE void GridCullSystemClass::init_volume(const FrustumClass & frustum,VolumeStruct * set_volume)
 {
 	init_volume(frustum.Get_Bound_Min(),frustum.Get_Bound_Max(),set_volume);
+	if (Growing) include_growing(frustum,set_volume);
 }
 
 

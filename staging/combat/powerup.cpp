@@ -45,6 +45,7 @@
 #include "weaponbag.h"
 #include "damage.h"
 #include "gameobjmanager.h"
+#include "renegade_pickup_candidates.h"
 #include "colmath.h"
 #include "movephys.h"
 #include "wwaudio.h"
@@ -785,27 +786,23 @@ void	PowerUpGameObj::Think( void )
 		// Check my bounding box for collisions with Soldiers
 		AABoxClass box = Peek_Model()->Get_Bounding_Box();
 
-		SLNode<SmartGameObj> * smart_objnode;
-		for (smart_objnode = GameObjManager::Get_Smart_Game_Obj_List()->Head(); smart_objnode; smart_objnode = smart_objnode->Next()) {
-			SmartGameObj * obj = smart_objnode->Data();
-			WWASSERT( obj != NULL );
-
-			SoldierGameObj * soldier = obj->As_SoldierGameObj();
-
-			if ( obj->As_VehicleGameObj() ) {
-				soldier = obj->As_VehicleGameObj()->Get_Driver();
-			}
-
-			if ( soldier && soldier->Wants_Powerups() ) {
-
-				PhysAABoxIntersectionTestClass test( box, DEFAULT_COLLISION_GROUP, COLLISION_TYPE_PHYSICAL );
-				bool result = obj->Peek_Physical_Object()->Intersection_Test(test);
-				if ( result ) {
-					Grant( soldier );		// Don't grant any more
-					break;
-				}
-			}
-  		}
+		// Soldier eligibility depends on control ownership. Mendoza
+		// always wants pickups. Keep all vehicles, even empty ones,
+		// because the driver may change between two pickup tests.
+		auto eligible = [](SmartGameObj *obj) {
+			SoldierGameObj *soldier = obj->As_SoldierGameObj();
+			return obj->As_VehicleGameObj() != NULL || (soldier && soldier->Wants_Powerups());
+		};
+		auto attempt = [&](SmartGameObj *obj) {
+			VehicleGameObj *vehicle = obj->As_VehicleGameObj();
+			SoldierGameObj *soldier = vehicle ? vehicle->Get_Driver() : obj->As_SoldierGameObj();
+			if (!soldier || !soldier->Wants_Powerups()) return false;
+			PhysAABoxIntersectionTestClass test(box,DEFAULT_COLLISION_GROUP,COLLISION_TYPE_PHYSICAL);
+			if (!obj->Peek_Physical_Object()->Intersection_Test(test)) return false;
+			Grant(soldier);
+			return true;
+		};
+		RenegadePickupFrame::Visit(GameObjManager::Get_Smart_Game_Obj_List()->Head(), eligible, attempt);
 	}
 
 	return ;

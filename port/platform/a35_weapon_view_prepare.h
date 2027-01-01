@@ -71,12 +71,16 @@ static bool Prepare_First_Person_Weapon(const char *filename, unsigned &models,
 	if (model == NULL) return false;
 	++models;
 	const char *model_name = model->Get_Name();
-	if (model_name != NULL && strlen(model_name) > 5U) {
+	const size_t model_length = model_name != NULL ? strlen(model_name) : 0U;
+	if (model_length > 5U) {
 		char clip_name[64];
-		snprintf(clip_name, sizeof(clip_name), "%s", model_name);
-		clip_name[2] = 'C';
-		clip_name[3] = 'M';
-		if (warm_clip(clip_name)) ++models;
+		// An incomplete cache key could prepare an unrelated asset.
+		if (model_length < sizeof(clip_name)) {
+			memcpy(clip_name, model_name, model_length + 1U);
+			clip_name[2] = 'C';
+			clip_name[3] = 'M';
+			if (warm_clip(clip_name)) ++models;
+		}
 		const char *weapon_name = model_name + 5;
 		const HTreeClass *htree = model->Get_HTree();
 		const char *htree_name = htree != NULL ? htree->Get_Name() : "";
@@ -84,15 +88,23 @@ static bool Prepare_First_Person_Weapon(const char *filename, unsigned &models,
 		static const char *const hands_states[] = { "IDLE", "FIRE", "RELOD", "ENTER", "EXIT" };
 		char animation_name[128];
 		for (const char *state : weapon_states) {
-			snprintf(animation_name, sizeof(animation_name), "%s.F_GA_%s_%s",
+			const int length = snprintf(animation_name, sizeof(animation_name), "%s.F_GA_%s_%s",
 				htree_name, weapon_name, state);
+			if (length < 0 || static_cast<size_t>(length) >= sizeof(animation_name)) {
+				++animation_misses;
+				continue;
+			}
 			HAnimClass *animation = assets->Get_HAnim(animation_name);
 			if (animation != NULL) { ++animations; animation->Release_Ref(); }
 			else ++animation_misses;
 		}
 		for (const char *state : hands_states) {
-			snprintf(animation_name, sizeof(animation_name), "F_SKELETON.F_HA_%s_%s",
+			const int length = snprintf(animation_name, sizeof(animation_name), "F_SKELETON.F_HA_%s_%s",
 				weapon_name, state);
+			if (length < 0 || static_cast<size_t>(length) >= sizeof(animation_name)) {
+				++animation_misses;
+				continue;
+			}
 			HAnimClass *animation = assets->Get_HAnim(animation_name);
 			if (animation != NULL) { ++animations; animation->Release_Ref(); }
 			else ++animation_misses;

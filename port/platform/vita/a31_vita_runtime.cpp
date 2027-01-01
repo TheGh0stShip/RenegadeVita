@@ -38,6 +38,9 @@
 #include "renegade_sim_options.h"
 #include "renegade_light_map_mode.h"
 #include "renegade_ray_options.h"
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "renegade_mesh_ray_group.h"
+#endif
 #include "renegade_frame_savings.h"
 #include "renegade_find_files.h"
 #include "renegade_ui_pointer_tokens.h"
@@ -5600,6 +5603,12 @@ static void Log_Sound_Arrivals(unsigned frame)
 		frame, s.described, s.unknown, s.waited, s.arrived, s.failed, s.replayed, s.waiting,
 		s.late_peak_us, s.late_total_us, s.late_over_50ms, static_cast<unsigned long long>(s.bytes_read),
 		s.index_entries, s.index_archives, s.index_bytes, s.index_scanning);
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (g_renegade_frame_profile_active && s.late_peak_us > 50000U)
+		A30_Vita_Log("A4 sound peak v1: frame=%u late_us=%u archive=%u bytes=%u key=%016llx\n",
+			frame, s.late_peak_us, s.late_peak_archive ? 1U : 0U, s.late_peak_bytes,
+			static_cast<unsigned long long>(s.late_peak_key));
+#endif
 }
 
 // A thread reads the level's sounds from here on, while the game thread
@@ -5636,6 +5645,40 @@ static void Finish_Level_Sounds(A31VitaLoadingPresenter &presenter, const char *
 		label, ahead.planned, ready, ahead.failed, static_cast<unsigned>(ahead.bytes),
 		static_cast<unsigned>(foresight.ahead.Budget()),
 		static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started_us), ahead.unavailable);
+}
+
+// Decode selected images after the batch has ended. Never reopen a file
+// here. The existing content-keyed PCM cache accepts only spare slots and
+// the engine still requests, selects and starts every sound itself.
+static void Warm_Opening_Sounds(A31VitaLoadingPresenter &presenter, const char *archive,
+	const A35SoundReadahead &ahead)
+{
+	const uint64_t started = sceKernelGetProcessTimeWide();
+	unsigned named = 0U, ready = 0U, cached = 0U, present = 0U;
+	size_t bytes = 0U;
+	bool stopped = false;
+	for (const auto &hint : A35OpeningSounds) {
+		if (stricmp(hint.mission, archive)) continue;
+		if (Level_Preload_Memory_Floor_Reached() || sceKernelGetProcessTimeWide() - started >= 100000U) {
+			stopped = true;
+			break;
+		}
+		++named;
+		ahead.Visit_Ready(hint.name, [&](const unsigned char *data, size_t size) {
+			++ready;
+			size_t retained = 0U;
+			const int result = Renegade_Miles_Prewarm_Pcm(data, size, &retained, hint.name);
+			if (result == RENEGADE_MILES_PREWARM_CACHED) { ++cached; bytes += retained; }
+			else if (result == RENEGADE_MILES_PREWARM_PRESENT) ++present;
+			else if (result == RENEGADE_MILES_PREWARM_FULL) stopped = true;
+		});
+		if (stopped) break;
+		if (named % 8U == 0U) presenter.Render_Original_Progress("after_sound_pcm_prepare");
+	}
+	if (named || stopped)
+		A30_Vita_Log("A4 %s opening sounds v1: named=%u ready=%u cached=%u present=%u retained=%u stopped=%u elapsed_us=%llu\n",
+			archive, named, ready, cached, present, static_cast<unsigned>(bytes), stopped ? 1U : 0U,
+			static_cast<unsigned long long>(sceKernelGetProcessTimeWide() - started));
 }
 
 // Weapon fire/reload/empty and explosion sound definitions referenced by this
@@ -6591,6 +6634,7 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 #endif
 	if (plan_sounds && tutorial_mode == 0U) Finish_Level_Sounds(presenter, label, sounds->foresight);
+	if (plan_sounds && campaign && !tutorial) Warm_Opening_Sounds(presenter, archive, sounds->foresight.ahead);
 	Prepare_First_Audio_Update(label, (preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U);
 	Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_ARRIVE);
 	RenegadeVitaFfpProgramWarm::Level_Ready(label);
@@ -7446,6 +7490,15 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 	// RVRY1 ray-options-v1.flag: 0 lets every ray search for the nearest hit.
 	g_renegade_ray_options = Renegade_Ray_Options_Read(RENEGADE_RAY_OPTIONS_FLAG_PATH, RAY_OPTIONS_ALL);
 	A30_Vita_Log("A4 ray options: version=1 settled=%u flag=ray-options-v1.flag\n", g_renegade_ray_options);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	if (FILE *mesh_file = fopen("ux0:data/renegade/user/config/mesh-rays-v1.flag", "rb")) {
+		char value[9] = {};
+		const size_t size = fread(value, 1U, sizeof(value), mesh_file);
+		RenegadeMeshRays::Enabled = !ferror(mesh_file) && RenegadeMeshRays::Requested(value, size);
+		fclose(mesh_file);
+	}
+	A30_Vita_Log("A4 mesh rays v1: groups=%d\n", RenegadeMeshRays::Enabled ? 1 : 0);
+#endif
 	// RVLM1 light-maps-v1.flag, before any model is loaded: see the header.
 	const int light_map_mode = Renegade_Light_Map_Mode_Read(RENEGADE_LIGHT_MAP_MODE_FLAG_PATH);
 	WW3D::Set_Prelit_Mode(static_cast<WW3D::PrelitModeEnum>(light_map_mode));
@@ -7679,6 +7732,17 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		RenegadeVitaOptions::Apply_Audio(application_audio);
 		A30_Vita_Log("A3.5 options: user preferences load=%d sections=%u native_fixed_provider=1\n",
 			options_loaded ? 1 : 0, RenegadeVitaUserSettings::State().record.value[0]);
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		if (g_renegade_frame_profile_active) {
+			// Record the initial request once. A scene can still lower shadows
+			// if its projector textures do not fit in the available memory.
+			const auto requested = RenegadeVitaPerformanceDefaults::Effective(
+				RenegadeVitaUserSettings::State().record);
+			A30_Vita_Log("A4 graphics request v1: static=%u dynamic=%u reduction=%u surface=%u shadows=%u projectors=%u\n",
+				requested.static_budget, requested.dynamic_budget, requested.texture_reduction,
+				requested.surface_effect_mode, requested.shadow_mode, requested.static_projectors);
+		}
+#endif
 		// Mounted retail basenames stay available until Combat flushes WWAudio.
 		application_audio.Set_File_Factory(&audio_file_factory, true);
 		const RenegadeResolvedPath sound_index = Renegade_Resolve_Path(

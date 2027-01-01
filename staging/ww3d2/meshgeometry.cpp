@@ -204,6 +204,7 @@ MeshGeometryClass & MeshGeometryClass::operator = (const MeshGeometryClass & tha
 
 		BoundBoxMin = that.BoundBoxMin;
 		BoundBoxMax = that.BoundBoxMax;
+		RenegadeMeshRays::Shape_Changed();
 		BoundSphereCenter = that.BoundSphereCenter;
 		BoundSphereRadius = that.BoundSphereRadius;
 
@@ -1368,6 +1369,7 @@ void MeshGeometryClass::Compute_Bounds(Vector3 * verts)
 {
 	BoundBoxMin.Set(0,0,0);
 	BoundBoxMax.Set(0,0,0);
+	RenegadeMeshRays::Shape_Changed();
 	BoundSphereCenter.Set(0,0,0);
 	BoundSphereRadius = 0.0;
 
@@ -1618,6 +1620,7 @@ WW3DErrorType MeshGeometryClass::Load_W3D(ChunkLoadClass & cload)
 	BoundBoxMin.Set(header.Min.X,header.Min.Y,header.Min.Z);
 	BoundBoxMax.Set(header.Max.X,header.Max.Y,header.Max.Z);
 
+	RenegadeMeshRays::Shape_Changed();
 	BoundSphereCenter.Set(header.SphCenter.X,header.SphCenter.Y,header.SphCenter.Z);
 	BoundSphereRadius = header.SphRadius;
 
@@ -2002,6 +2005,7 @@ void MeshGeometryClass::Scale(const Vector3 &sc)
 		
 	BoundBoxMin.Scale(sc);
 	BoundBoxMax.Scale(sc);
+	RenegadeMeshRays::Shape_Changed();
 	BoundSphereCenter.Scale(sc);
 	
 	float max;

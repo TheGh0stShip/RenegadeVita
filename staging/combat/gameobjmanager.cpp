@@ -35,6 +35,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "gameobjmanager.h"
+#include "renegade_pickup_candidates.h"
 #include "wwdebug.h"
 #include "smartgameobj.h"
 #include "combatchunkid.h"
@@ -414,6 +415,7 @@ int _HibernatingSoldiers = 0;
 */
 int	GameObjManager::Think()
 {
+	RenegadePickupFrame pickups;
 	// Allow each object in the master list to think
 	SLNode<BaseGameObj> *objnode;
 	for (	objnode = GameObjList.Head(); objnode; objnode = objnode->Next()) {

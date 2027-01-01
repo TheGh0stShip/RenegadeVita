@@ -66,6 +66,10 @@ class PortQueryAuditTests(unittest.TestCase):
                          [('port/developer/campaign_pilot.cpp', 'Cast_AABox')] +
                          [('port/developer/campaign_pilot.cpp', 'Cast_OBBox')] +
                          [('port/developer/campaign_pilot.cpp', 'Cast_Ray')] * 10 +
+                         [('port/patches/combat-pickup-order.patch',
+                           'Intersection_Test')] +
+                         [('port/patches/ww3d2-pose-mesh-rays.patch',
+                           'Cast_Ray')] * 3 +
                          [('port/patches/wwaudio-a45-audible-buffers.patch',
                            'Collect_Objects')] +
                          [('port/patches/wwphys-a39-settled-ray-end.patch',

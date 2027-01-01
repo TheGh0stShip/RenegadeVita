@@ -690,6 +690,13 @@ int main(int argc, char **argv)
 			archive_reads = 0;
 			// Shared ones: shot, text and small.
 			CHECK(ahead.Begin_Batch(archive) == 3U && archive.lent == 0 && ahead.Stats().failed == 1U);
+			unsigned visited = 0U;
+			const auto inspect = [&](const unsigned char *data, size_t size) {
+				const auto &bytes = archive.members.at("small.wav");
+				CHECK(size == bytes.size() && !std::memcmp(data, bytes.data(), size));
+				++visited;
+			};
+			CHECK(!ahead.Visit_Ready("small.wav", inspect) && !visited);
 			CHECK(ahead.Begin_Batch(archive) == 0U && !ahead.Batch_Ended() && ahead.Batch_Read() == 0U);
 			// Wanted while the batch runs: the original path at once.
 			CHECK(!ahead.Get("shot.wav") && ahead.Stats().overtaken == 1U);
@@ -698,8 +705,14 @@ int main(int argc, char **argv)
 			CHECK(archive_reads == 5 && ahead.Stats().read == 4U && ahead.Stats().failed == 2U);
 			CHECK(ahead.Stats().unavailable == 1U && !ahead.Get("missing.wav"));
 			CHECK(!ahead.Get("shot.wav") && !ahead.Get("text.wav") && ahead.Stats().bytes == 41000U);
+			CHECK(!ahead.Visit_Ready(nullptr, inspect) && !ahead.Visit_Ready("missing.wav", inspect));
+			CHECK(!ahead.Visit_Ready("shot.wav", inspect) && !ahead.Visit_Ready("text.wav", inspect));
+			CHECK(ahead.Visit_Ready("Small.WAV", inspect) && visited == 1U);
+			CHECK(!ahead.Stats().used && ahead.Stats().bytes == 41000U && archive_reads == 5);
 			for (const char *name : { "small.wav", "taunt.wav", "flat.wav" })
 				CHECK(Matches(ahead.Get(name), name, archive.members[name]));
+			CHECK(!ahead.Visit_Ready("small.wav", inspect) && !ahead.Visit_Ready("flat.wav", inspect));
+			CHECK(visited == 1U);
 			CHECK(ahead.Begin_Batch(archive) == 0U && ahead.Batch_Ended());
 			ahead.End_Batch();
 		}

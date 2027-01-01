@@ -359,6 +359,21 @@ public:
 		batch = nullptr;
 	}
 
+	// Between End_Batch and the first update, let the loading screen
+	// decode an already resident image. The callback must finish using
+	// the bytes here. It cannot consume or reorder a gameplay request.
+	template<class Visitor>
+	bool Visit_Ready(const char *name, Visitor visit) const
+	{
+		if (!name || batch || running || given_up) return false;
+		const auto found = index.find(Key(name));
+		if (found == index.end()) return false;
+		const Entry &entry = entries[found->second];
+		if (entry.state != Ready || !entry.data || entry.uses) return false;
+		visit(static_cast<const unsigned char *>(entry.data), static_cast<size_t>(entry.size));
+		return true;
+	}
+
 	// The image of a finished read, or null for the original path. Never waits.
 	FileClass *Get(const char *name)
 	{

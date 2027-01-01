@@ -1,0 +1,20 @@
+--- a/combat/smartgameobj.cpp
++++ b/combat/smartgameobj.cpp
+@@ -45,4 +45,5 @@
+ #include "renegade_client_effects.h"
+ #include "gameobjmanager.h"
++#include "renegade_pickup_candidates.h"
+ #include "weapons.h"
+ #include "bittype.h"
+@@ -190,4 +191,5 @@
+ {
+ 	GameObjManager::Add_Smart( this );
++	RenegadePickupFrame::Invalidate();
+ 	Listener = WWAudioClass::Get_Instance()->Create_Logical_Listener();
+ 	SET_REF_OWNER( Listener );
+@@ -199,4 +201,5 @@
+ SmartGameObj::~SmartGameObj( void )
+ {
++	RenegadePickupFrame::Invalidate();
+ 	GameObjManager::Remove_Smart( this );
+ 	Listener->Remove_From_Scene();

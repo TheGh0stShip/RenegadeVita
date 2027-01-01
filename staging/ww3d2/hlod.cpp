@@ -2774,6 +2774,38 @@ static inline bool Refresh_Part_For_Ray(RenderObjClass * part,RayCollisionTestCl
 }
 
 
+// The top LOD owns these meshes and their current world transforms. A
+// nested hierarchy can have a dirty ancestor, so leave it on the full path.
+// The ray still visits all other parts in their original order.
+unsigned HLodClass::Missed_Mesh_Parts(RayCollisionTestClass &test, int top)
+{
+	const int count = Lod[top].Count();
+	if (count < 4 || count > 32 || test.CollisionType == COLLISION_TYPE_ALL ||
+		Get_Container() || Are_Sub_Object_Transforms_Dirty()) return 0;
+
+	if (!(Bits & MESH_RAY_GROUP_VALID) || !TopMeshRays.Current(count)) {
+		TopMeshRays.Begin(count);
+		for (int i = 0; i < count; ++i) {
+			RenderObjClass *part = Lod[top][i].Model;
+			if (part->Class_ID() != CLASSID_MESH || part->Get_Container() != this) continue;
+			MeshModelClass *model = static_cast<MeshClass *>(part)->Peek_Model();
+			if (!model || model->Get_Flag(MeshModelClass::ALIGNED) ||
+				model->Get_Flag(MeshModelClass::ORIENTED)) continue;
+			SphereClass sphere;
+			model->Get_Bounding_Sphere(&sphere);
+			Vector3 center;
+			Matrix3D::Transform_Vector(part->Get_Transform_No_Validity_Check(), sphere.Center, &center);
+			Track_Mesh_Ray_Child(*part);
+			TopMeshRays.Include(i, center, sphere.Radius * 1.001f + 0.02f);
+		}
+		Bits |= MESH_RAY_GROUP_VALID;
+	}
+	if (TopMeshRays.mask && TopMeshRays.Misses(test.Ray.Get_P0(), test.Ray.Get_Dir(), test.Useful_Distance())) {
+		return TopMeshRays.mask;
+	}
+	return 0;
+}
+
 /***********************************************************************************************
  * HLodClass::Cast_Ray -- cast a ray against this HLod                                         *
  *                                                                                             *
@@ -2812,8 +2844,28 @@ bool HLodClass::Cast_Ray(RayCollisionTestClass & raytest)
 		return res;
 	}
 
-	for (i = 0; i < Lod[top].Count(); i++) {
-		res |= Lod[top][i].Model->Cast_Ray(raytest);
+	const unsigned missed = RenegadeMeshRays::Enabled ? Missed_Mesh_Parts(raytest, top) : 0;
+	if (!missed) {
+		for (i = 0; i < Lod[top].Count(); i++) {
+			res |= Lod[top][i].Model->Cast_Ray(raytest);
+		}
+	} else {
+		const int count = Lod[top].Count();
+		const unsigned pose = TopMeshRays.pose;
+		unsigned remaining = (0xffffffffu >> (32 - count)) & ~missed;
+		while (remaining) {
+			i = __builtin_ctz(remaining);
+			res |= Lod[top][i].Model->Cast_Ray(raytest);
+			// A nested cast can refresh a pose. Revert to ordinary traversal
+			// for all subsequent parts if the group could have changed.
+			if (!(Bits & MESH_RAY_GROUP_VALID) || TopMeshRays.pose != pose ||
+				!TopMeshRays.Current(Lod[top].Count()) ||
+				Are_Sub_Object_Transforms_Dirty() || Get_Container()) {
+				for (++i; i < Lod[top].Count(); ++i) res |= Lod[top][i].Model->Cast_Ray(raytest);
+				break;
+			}
+			remaining &= remaining - 1u;
+		}
 	}
 
 	for (i = 0; i < AdditionalModels.Count(); i++) {
@@ -3617,6 +3669,7 @@ void HLodClass::Get_Snap_Point(int index,Vector3 * set)
  *=============================================================================================*/
 void HLodClass::Update_Sub_Object_Transforms(void)
 {
+	Bits &= ~MESH_RAY_GROUP_VALID;
 	/*
 	** Update the animation transforms, recurse up to the
 	** top of the tree...

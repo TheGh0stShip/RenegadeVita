@@ -202,18 +202,26 @@ struct ProbeList {
 
 // Every file that play had to load, for the per-mission lists that
 // tools/merge_play_loads.py makes from the logs.
+template<unsigned Capacity>
 struct PlayLoads {
 	struct Entry { char name[80]; char kind; unsigned frame, us; };
-	Entry entries[64];
+	Entry entries[Capacity];
 	unsigned used, omitted;
-} g_play_loads{};
+};
+PlayLoads<64> g_play_loads{};
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+// Texture requests may nest inside a model load. Keep their own budget
+// and report inclusive cost separately from the model and audio list.
+PlayLoads<16> g_texture_requests{};
+#endif
 
 void Copy_Profile_Leaf(char (&out)[80], const char *value);
 
-void Add_Play_Load(char kind, const char *name, unsigned us)
+template<unsigned N>
+void Add_Load(PlayLoads<N> &list, char kind, const char *name, unsigned us)
 {
-	if (g_play_loads.used == 64) { ++g_play_loads.omitted; return; }
-	auto &e = g_play_loads.entries[g_play_loads.used++];
+	if (list.used == N) { ++list.omitted; return; }
+	auto &e = list.entries[list.used++];
 	e.kind = kind;
 	e.frame = g_total_windows * kWindowFrames + g_window_frames + 1U;
 	e.us = us;
@@ -493,20 +501,21 @@ void Clear_Profile_Window()
 	g_window_frame_us = g_window_scopes = g_window_timed = 0U;
 }
 
-void Report_Play_Loads()
+template<unsigned N>
+void Report_Loads(PlayLoads<N> &list, const char *label)
 {
-	for (unsigned i = 0; i < g_play_loads.used;) {
+	for (unsigned i = 0; i < list.used;) {
 		char line[640]{};
 		size_t n = 0;
-		Appendf(line, sizeof(line), n, "A4 play-load v1: window=%u first=%u omitted=%u",
-			g_total_windows, i, g_play_loads.omitted);
-		for (unsigned j = 0; j < 5 && i < g_play_loads.used; ++j, ++i) {
-			const auto &e = g_play_loads.entries[i];
+		Appendf(line, sizeof(line), n, "%s window=%u first=%u omitted=%u",
+			label, g_total_windows, i, list.omitted);
+		for (unsigned j = 0; j < 5 && i < list.used; ++j, ++i) {
+			const auto &e = list.entries[i];
 			Appendf(line, sizeof(line), n, " %u:%c:%u:%s", e.frame, e.kind, e.us, e.name);
 		}
 		A30_Vita_Log("%s\n", line);
 	}
-	g_play_loads.used = g_play_loads.omitted = 0;
+	list.used = list.omitted = 0;
 }
 
 void Report_Window()
@@ -569,7 +578,10 @@ void Report_Window()
 		g_probe_window.used = 0;
 		g_w3d_window = {};
 	}
-	Report_Play_Loads();
+	Report_Loads(g_play_loads, "A4 play-load v1:");
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	Report_Loads(g_texture_requests, "A4 texture-request v1:");
+#endif
 	const auto &w = g_window_loads;
 	if (w.calls) {
 		const auto *s = w.slow_phases;
@@ -696,6 +708,14 @@ void Report_Window()
 	Report_Watched_Window(
 		"A4 rest: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
 		rest);
+	static const char *const scene[] = {
+		"Scene Frame Updates", "Scene Dirty Bounds", "Collect Static Objs",
+		"Collect Dynamic Objs", "Optimize_LODs", "Scene Projectors",
+		"setup lights", "world-space meshes", "static objects", "dynamic objects"
+	};
+	Report_Watched_Window(
+		"A4 scene: version=1 window=%u frames=%u avg_frame_us=%llu inclusive=1 avg_us/calls_per_frame:",
+		scene);
 	Report_Ray_Callers();
 	unsigned long long us[DrawScopeCount] = {};
 	unsigned calls[DrawScopeCount] = {};
@@ -930,6 +950,7 @@ void Renegade_Frame_Profile_Configure(void)
 	g_play_loads.used = g_play_loads.omitted = 0;
 	g_overflow_scopes = 0U;
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	g_texture_requests.used = g_texture_requests.omitted = 0;
 	g_read_owner.store(-1);
 	g_read_window = g_worst_reads = {};
 	g_seek_window = g_worst_seeks = {};
@@ -1081,6 +1102,22 @@ void Copy_Profile_Leaf(char (&out)[80], const char *value)
 }
 }
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+RenegadeTextureRequestProfile::RenegadeTextureRequestProfile(const char *filename)
+{
+	if (g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame &&
+	    filename && *filename) {
+		name = filename;
+		start = Read_Clock_Us();
+	}
+}
+
+RenegadeTextureRequestProfile::~RenegadeTextureRequestProfile()
+{
+	if (name) Add_Load(g_texture_requests, 't', name, Read_Clock_Us() - start);
+}
+#endif
+
 RenegadeW3DLoadProfile::RenegadeW3DLoadProfile()
 	: active(g_renegade_frame_profile_active && On_Profiled_Thread() && g_inside_frame)
 {
@@ -1118,7 +1155,7 @@ void RenegadeW3DLoadProfile::Finish(const char *name, bool ok)
 			Copy_Profile_Leaf(e.name, name);
 		}
 	} else {
-		Add_Play_Load('m', name, elapsed);
+		Add_Load(g_play_loads, 'm', name, elapsed);
 	}
 	f.total_us += elapsed;
 	if (f.calls > 1 && elapsed <= f.peak_us) return;
@@ -1137,7 +1174,7 @@ void RenegadeSoundLoadProfile::Finish(const char *name, int bytes, bool ok)
 	auto &f = g_frame_loads;
 	++f.calls;
 	if (!ok) ++f.failures;
-	else Add_Play_Load('s', name, total);
+	else Add_Load(g_play_loads, 's', name, total);
 	f.total_us += total;
 	f.slow_seeks += seeks;
 	f.slow_seek_us += seek_us;

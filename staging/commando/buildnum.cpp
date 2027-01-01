@@ -290,7 +290,7 @@ char *BuildInfoClass::Get_Build_Type_String(void)
 char *BuildInfoClass::Composite_Build_Info(void)
 {
 	static char _buffer[256];
-	sprintf(_buffer, "%s Build %d by %s - Build time %s", Get_Build_Type_String(), Get_Build_Number(), Get_Builder_Name(), Get_Build_Date_String());
+	snprintf(_buffer, sizeof(_buffer), "%s Build %lu by %s - Build time %s", Get_Build_Type_String(), Get_Build_Number(), Get_Builder_Name(), Get_Build_Date_String());
 	return(_buffer);
 }
 

@@ -104,7 +104,14 @@ class BinaryHeapClass
 		// Reset all entries in the array to NULL
 		void Flush_Array (void)
 		{
-			::memset (Elements, NULL, sizeof (HeapNodeClass<Key_Type> *) * Max_Number_Of_Elements);
+			// Removed entries are already null. The solver releases its
+			// nodes before flushing, so never dereference the old pointers.
+			// An externally supplied array need not have a clean tail.
+			if (!Own_Array) {
+				if (Elements) ::memset (Elements, 0, sizeof (*Elements) * Max_Number_Of_Elements);
+			} else if (Number_Of_Elements) {
+				::memset (Elements + 1, 0, sizeof (*Elements) * Number_Of_Elements);
+			}
 			Number_Of_Elements = 0;
 		}
 		
@@ -121,7 +128,7 @@ class BinaryHeapClass
 			Own_Array					= true;
 			
 			// Initialize to NULL
-			::memset (Elements, NULL, sizeof (HeapNodeClass<Key_Type> *) * new_size);
+			::memset (Elements, 0, sizeof (*Elements) * new_size);
 			return ;
 		}
 
@@ -222,7 +229,10 @@ class BinaryHeapClass
 			last_element = Elements[Number_Of_Elements];
 
 			// Decrement the number of elements in the tree.
-			Number_Of_Elements--;
+			Elements[Number_Of_Elements] = NULL;
+			// The last node is already closed. Reinstalling it would
+			// give its portal the slot of the next node inserted.
+			if (--Number_Of_Elements == 0) return min_element;
 
 			unsigned int i = 1;
 			for (; (i * 2) <= Number_Of_Elements; i = child)

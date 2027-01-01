@@ -45,6 +45,7 @@
 #include "sharebuf.h"
 #include "w3derr.h"
 #include "vector3.h"
+#include "renegade_mesh_ray_group.h"
 #include "vector3i.h"
 #include "vector4.h"
 #include "wwdebug.h"
@@ -125,7 +126,12 @@ public:
 	const char *				Get_User_Text(void);
 	void							Set_User_Text(char * usertext);
 
-	void							Set_Flag(FlagsType flag,bool onoff)						{ if (onoff) {	Flags |= flag;	} else {	Flags &= ~flag; } }
+	void Set_Flag(FlagsType flag, bool onoff)
+	{
+		if (flag & (ALIGNED | ORIENTED)) RenegadeMeshRays::Shape_Changed();
+		if (onoff) Flags |= flag;
+		else Flags &= ~flag;
+	}
 	int							Get_Flag(FlagsType flag)									{ return Flags & flag; }
 
 	void							Set_Sort_Level(int level)									{ SortLevel = level; }

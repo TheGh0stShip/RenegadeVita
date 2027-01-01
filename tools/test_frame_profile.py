@@ -453,8 +453,21 @@ int main(int argc, char **argv)
             RenegadeW3DLoadProfile one; one.Found(); Work(7);
             one.Finish("..\\H_A_D3B4.w3d", n != 1);
         }
+        { RENEGADE_FRAME_PROFILE("Scene Projectors"); Work(9); }
+        if (i == 5) for (unsigned n=0; n<20; ++n) {
+            RenegadeTextureRequestProfile t("ux0:folder/hidden\\detail.tga");
+            Work(211);
+        }
         Renegade_Frame_Profile_End_Frame(1000);
     }
+    const auto scene=Last_Line("A4 scene: version=1");
+    assert(scene.find(" Scene_Frame_Updates=0/0.0") != std::string::npos);
+    assert(scene.find(" Scene_Projectors=9/1.0") != std::string::npos);
+    assert(scene.find(" dynamic_objects=0/0.0") != std::string::npos);
+    const auto textures=Last_Line("A4 texture-request v1:");
+    assert(Field(textures,"window")==0 && Field(textures,"first")==15 && Field(textures,"omitted")==4);
+    assert(textures.find(" 6:t:211:detail.tga") != std::string::npos);
+    assert(textures.find("folder")==std::string::npos && textures.find("hidden")==std::string::npos);
     const auto plays=Last_Line("A4 play-load v1:");
     assert(Field(plays,"window")==0 && Field(plays,"first")==60 && Field(plays,"omitted")==5);
     assert(plays.find(" 5:m:") != std::string::npos && plays.find(":H_A_D3B4.w3d") != std::string::npos);
@@ -463,6 +476,7 @@ int main(int argc, char **argv)
     // must not shift frame numbers or add teardown time to the new scene.
     for (unsigned i=0; i<39; ++i) {
         Renegade_Frame_Profile_Begin_Frame();
+        { RenegadeTextureRequestProfile t("previous.tga"); Work(1); }
         { RenegadeIOActivity read(RenegadeIO::Read, 12); Work(41000); }
         uint64_t t=20000000ULL+i*100000;
         Renegade_Frame_Profile_Stages(t,t,t+45000,t+50000);
@@ -477,6 +491,7 @@ int main(int argc, char **argv)
         Renegade_Frame_Profile_End_Frame(1000);
     }
     const auto replay=Last_Line("A4 budget v1:");
+    assert(Last_Line("A4 texture-request v1:")==textures);
     assert(Field(replay,"window")==0 && Field(replay,"over_33333")==0);
     assert(Field(replay,"gaps")==119 && Field(replay,"peak_gap_us")==1000);
     assert(Field(Last_Line("A4 io v2:"),"calls")==1);
@@ -485,6 +500,7 @@ int main(int argc, char **argv)
     // Disabled again: no clock read per scope.
     g_renegade_frame_profile_active = false;
     const unsigned disabled_reads = g_clock_reads;
+    { RenegadeTextureRequestProfile t("disabled.tga"); Work(1); }
     load(123, true);
     for (unsigned call = 0U; call < 1000U; ++call) {
         RENEGADE_FRAME_PROFILE(kHotName);
@@ -573,17 +589,18 @@ A3.5 mission progress: frame=241 star/control=1/0 objectives=2"""
         # A name that nobody measures would be printed as 0 for ever.
         profile = (ROOT / "port/platform/vita/renegade_vita_frame_profile.cpp").read_text(encoding="utf-8")
         watched = {}
-        for name in ("fixed", "rest"):
+        for name in ("fixed", "rest", "scene"):
             body = profile.split("static const char *const %s[] = {" % name, 1)[1].split("};", 1)[0]
             watched[name] = re.findall(r'"([^"]+)"', body)
         self.assertEqual(len(watched["rest"]), 15)
+        self.assertEqual(len(watched["scene"]), 10)
         measured = set()
         for folder in ("port/platform", "port/renderer", "staging/combat", "staging/commando",
                        "staging/wwphys", "staging/ww3d2"):
             for path in (ROOT / folder).rglob("*.cpp"):
                 measured.update(re.findall(r'(?:WWPROFILE|RENEGADE_FRAME_PROFILE)\s*\(\s*"([^"]+)"\s*\)',
                                            path.read_text(encoding="latin-1")))
-        for name in watched["fixed"] + watched["rest"]:
+        for name in watched["fixed"] + watched["rest"] + watched["scene"]:
             self.assertIn(name, measured)
 
     def test_campaign_pilot_scope_covers_only_the_pilot(self):

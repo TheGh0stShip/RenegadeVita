@@ -57,6 +57,7 @@ option(RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   port/platform/a31_gameplay_boundary.cpp
   port/renderer/vita/ww3d_vita_renderer.cpp
+  port/renderer/vita/ww3d_dx8_boundary.cpp
   port/renderer/vita/ww3d_vita_ffp_program_warm.cpp
   staging/wwphys/pscene_collision.cpp
   staging/wwphys/pscene.cpp

@@ -70,6 +70,11 @@ struct RenegadeSoundArrivalStats {
 	uint64_t bytes_read;
 	uint32_t index_entries, index_archives, index_bytes;
 	uint32_t index_scanning;
+	// Identity of the same request as late_peak_us. Reuse the existing
+	// index key so the mixer never copies a path or formats a string.
+	uint64_t late_peak_key;
+	uint32_t late_peak_bytes;
+	bool late_peak_archive;
 };
 void Renegade_Sound_Arrivals_Get_Stats(RenegadeSoundArrivalStats *stats);
 

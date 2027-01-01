@@ -3548,6 +3548,89 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-shared-raw-pose.patch"
 test "$(sha256sum "$rv_stage/ww3d2/htree.cpp" | cut -d' ' -f1)" = "9a7c9ddec9c1e8806348b0bd99aa05a96662f93b5eab8eb0d1014d1af6dca6b9"
 
+test "$(sha256sum "$rv_stage/wwlib/binheap.h" | cut -d' ' -f1)" = "704258788e07b091c3cb780e1607515ddb3bf9162457fe51bd705a17ea070bff"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwlib-path-heap-membership.patch"
+test "$(sha256sum "$rv_stage/wwlib/binheap.h" | cut -d' ' -f1)" = "75e841e3ae8f290a5bc73e07299b68eb8d13b822480891e85edd8dc96bf2cab7"
+
+test "$(sha256sum "$rv_stage/combat/gameobjmanager.cpp" | cut -d' ' -f1)" = "56503679c6b00aaa6d8ae2a7ddfcd69ec5185b3a212b8b5d027de57f310f18f4"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-pickup-tick.patch"
+test "$(sha256sum "$rv_stage/combat/gameobjmanager.cpp" | cut -d' ' -f1)" = "363b90e3bd6c599486a77f4abe9ce354b77493101b9cd55049c571917ca71f7e"
+
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "427449b6b497dd635b9d16fe966956efd5c82db8c0e871124d67555cd5d22809"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-pickup-list-membership.patch"
+test "$(sha256sum "$rv_stage/combat/smartgameobj.cpp" | cut -d' ' -f1)" = "cd1ea1477cf0a5c8388fd1f8e7bf635c51aead84299ad27edf8ab2700166433a"
+
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "67cc91c50af09b61ddfa824dca1e34f361009c9bae71163f9fb79b10f256f92b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-pickup-control-owner.patch"
+test "$(sha256sum "$rv_stage/combat/soldier.cpp" | cut -d' ' -f1)" = "7e727955ac49966762c88730109282a8e5f99488843c6a5fa02ccf6e1f5bb472"
+
+test "$(sha256sum "$rv_stage/combat/powerup.cpp" | cut -d' ' -f1)" = "b1a26bb387335db100cf6afbbfa118fa693de6fc4c8aecbfa62651eb4cdfcd5c"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-pickup-order.patch"
+test "$(sha256sum "$rv_stage/combat/powerup.cpp" | cut -d' ' -f1)" = "77b82abcf7b712047e1410ec08932711d6a922e520570fd3b7e8a8072421e393"
+
+test "$(sha256sum "$rv_stage/wwphys/phys3.cpp" | cut -d' ' -f1)" = "a6c17d9cb3c5c390d5b06e64b17ebc964c470fcd5bc11ca9616870e731892093"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-history-assignment.patch"
+test "$(sha256sum "$rv_stage/wwphys/phys3.cpp" | cut -d' ' -f1)" = "51fa20f7fccffa9c9ced871386530d647abed23478e9aef0ad3aa02b79b7b1b7"
+
+test "$(sha256sum "$rv_stage/ww3d2/dazzle.cpp" | cut -d' ' -f1)" = "927bd4d371881e1c6cb2482cc0f994e02d95eab8313bbb9f17201c2d7b074547"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-dazzle-pair.patch"
+test "$(sha256sum "$rv_stage/ww3d2/dazzle.cpp" | cut -d' ' -f1)" = "a8b0fa95e8969f9aa787ed0485eb9938adfdb7418fd7b0d94dab2da7b06e697f"
+
+test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "68e6a160237f4a08a007505ea34c5a4fdb4349ff2ae959b6172de9fd631802c3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-logan-observer-format.patch"
+test "$(sha256sum "$rv_stage/combat/action.cpp" | cut -d' ' -f1)" = "d0d163c1e476036b06b4f57db532d67132834eb12ed825f2191e28524e851934"
+
+test "$(sha256sum "$rv_stage/commando/buildnum.cpp" | cut -d' ' -f1)" = "3ed54e0a54cb2e9931af05d8421ce361bd6b75199533d12538cad596627f3efd"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-build-format.patch"
+test "$(sha256sum "$rv_stage/commando/buildnum.cpp" | cut -d' ' -f1)" = "8ea18c7f5fc470a8e4715a488f1145a331e3257b983c58ddeba86b221fe3e95c"
+
+test "$(sha256sum "$rv_stage/wwnet/netutil.cpp" | cut -d' ' -f1)" = "c49a6e705a1b4c0667acc00576bc8cff6f793eab7fa95a41eb2d6a710476c73b"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwnet-address-format.patch"
+test "$(sha256sum "$rv_stage/wwnet/netutil.cpp" | cut -d' ' -f1)" = "173c676a592054613ce95160f36815df6dcbf8de10a03a8d11960dd7cf8cf70f"
+
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "26f580ec1a88ed464bca8f50059a5df776091b2ce2972b0cbf9b1fe46e9efdda"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "db21c96a42dd324813acd223e380ad2b5f36f3fec2027277ec11adc2cd094b09"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwmath-growing-grid-bounds.patch"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.cpp" | cut -d' ' -f1)" = "acefe9e88a292646e20dd1e88ae157a348ba8ff3717f1956dd9fec3446783283"
+test "$(sha256sum "$rv_stage/wwmath/gridcull.h" | cut -d' ' -f1)" = "23b26e67c18062c7c8a7b66c968b34c9f2056c0998f0a8c004c931ca0f222a78"
+
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "dd339251c74d26e8cf3b9df952935dbe2d65d2e41f87956d40b613b6bfb737c6"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-scene-scope-cost.patch"
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "7cca3f77c00326c4caacb852950e7ed7484439fd2f6ac5eb00675bfca93acd8a"
+
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "0ab97e3d888ff67c3beee2730a5548ca1b6055d1486d147f47fbc804c5dde244"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.h" | cut -d' ' -f1)" = "4a2a2ad33aef565c64eaad7c1486efd3aaf0bb5495d3436a0ae97bd8774f286c"
+test "$(sha256sum "$rv_stage/ww3d2/meshgeometry.cpp" | cut -d' ' -f1)" = "eb12d5ced4f6ede1a9b0313819bdc75a6f2b1f8ac821598d752c2d1dfb073caa"
+test "$(sha256sum "$rv_stage/ww3d2/meshgeometry.h" | cut -d' ' -f1)" = "5e3c05237e938bc752a7ece0324f73631a0799d7cb1701e50a0c891cc6ee482a"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "683e009fa6869916a8c7abb03d8ea69b18d316d28ec9ef81fcb83a401c0e61d2"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.h" | cut -d' ' -f1)" = "37952ce319a6dc59dc1ef9c5b34e65bfc2eb053dd430eb005ef7cc182fd7a7e2"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.cpp" | cut -d' ' -f1)" = "ce45c0d3ac583aa5f1c4aea6af1d1a8b3a3fae4dc5e7dd2015393766ce48f2e8"
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = "90a80a340b856b7014ba489fe66586b0db2c84fb109fdffaef1df10a32a9a106"
+test "$(sha256sum "$rv_stage/ww3d2/meshmdlio.cpp" | cut -d' ' -f1)" = "509a6f7acee80d665d1f33c1efbc0855139644dd81d10838fc2e3cd72523af16"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-pose-mesh-rays.patch"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.cpp" | cut -d' ' -f1)" = "96138de0d691ecea9c3ce3199b1202c1f6f4b42920b31f5020a75b8b7278e4fa"
+test "$(sha256sum "$rv_stage/ww3d2/hlod.h" | cut -d' ' -f1)" = "6b2d69fd1c7dc96ad5c510862f6d9f4f5c677f20656ab661756e601ad46920e4"
+test "$(sha256sum "$rv_stage/ww3d2/meshgeometry.cpp" | cut -d' ' -f1)" = "d80c18de3364d6f80eec7f6605828fe9a3250a2905043c6ffa7f078e439f23b3"
+test "$(sha256sum "$rv_stage/ww3d2/meshgeometry.h" | cut -d' ' -f1)" = "b931dc50796626ce642d3bba313ab80e96580e78d39c69e27006c1155f476efd"
+test "$(sha256sum "$rv_stage/ww3d2/mesh.cpp" | cut -d' ' -f1)" = "22bbe15e91928852db23aca80a6eea0544f2742fceada22f27997fc3aff75ccb"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.h" | cut -d' ' -f1)" = "ea7941921e158ccfd98713ec38f44ec5bdb4acf3041c3b75c55c52e407253776"
+test "$(sha256sum "$rv_stage/ww3d2/rendobj.cpp" | cut -d' ' -f1)" = "2e4234727fcc75481280bcfc581af82d21adf112681fe94ac8b4f864c0d506b1"
+test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = "3974d43df729cf7fa5e2a10cd9827feedcb0ebd8baaf88adfd24d06cfc5f7275"
+test "$(sha256sum "$rv_stage/ww3d2/meshmdlio.cpp" | cut -d' ' -f1)" = "1cf70197d5ace070569a449bdc8a402fba823a0f1430093d84620088ad5a9fb6"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

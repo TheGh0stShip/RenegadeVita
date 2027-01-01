@@ -68,7 +68,7 @@ class ConsoleOrderTest(unittest.TestCase):
         body = body[:body.index('\n}\n')]
         steps = ['Set_Mode(RENEGADE_SOUNDS_LOADING)', 'Read_Level_Sounds_Ahead(', 'Warm_Original_Campaign_Referenced_Textures(',
                  'Prebuild_Level_Static_Geometry(', '&& tutorial_mode == 0U) Finish_Level_Sounds(',
-                 'Prepare_First_Audio_Update(', 'Set_Mode(RENEGADE_SOUNDS_ARRIVE)']
+                 'Warm_Opening_Sounds(', 'Prepare_First_Audio_Update(', 'Set_Mode(RENEGADE_SOUNDS_ARRIVE)']
         places = [body.index(step) for step in steps]
         self.assertEqual(places, sorted(places))
         # The tutorial's own step already asks for the sounds.
@@ -107,6 +107,23 @@ class PlayTest(unittest.TestCase):
                                           A31_HOST_SOUND_PLAN='1', **settings))
         self.assertEqual(ran.returncode, 0, ran.stdout[-3000:])
         return ran.stdout
+
+    def test_opening_sounds_use_installed_members_after_effects(self):
+        header = (ROOT / 'port/platform/a35_opening_sounds.h').read_text()
+        for mission, count in [('M03.mix', 2), ('M09.mix', 10), ('M11.mix', 26)]:
+            with self.subTest(mission=mission):
+                expected = re.findall(r'\{ "' + re.escape(mission) + r'", "([^"]+)"', header)
+                self.assertEqual(len(set(expected)), count)
+                text = self.play(mission).split('a31.sound_ahead cycle=1', 1)[0]
+                rows = re.findall(r'^a31\.sound_plan group=(\w+) positional=\d bytes=(-?\d+) name=(.+)$', text, re.M)
+                names = [n.lower() for g, size, n in rows if g == 'opening']
+                self.assertEqual(names, expected)
+                for g, size, name in rows:
+                    if g == 'opening':
+                        self.assertTrue(12 <= int(size) <= 512 * 1024, name)
+                order = list(dict.fromkeys(g for g, _, _ in rows))
+                self.assertLess(order.index('steps'), order.index('opening'))
+                self.assertLess(order.index('opening'), order.index('mission'))
 
     def test_no_file_is_opened_for_a_sound(self):
         arrivals = r'^a31\.sound_arrivals cycle=\d+ opened_by_game_thread=(\d+) .* unknown=(\d+) waited=(\d+) .* failed=(\d+)'

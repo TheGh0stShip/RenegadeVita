@@ -92,6 +92,18 @@ REGISTERED = (
                  'tree) plus a cached table fetch. Sampled; no per-frame cost.'),
     },
     {
+        'path': 'port/patches/combat-pickup-order.patch',
+        'api': 'Intersection_Test',
+        'count': 1,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'once per willing candidate until the first intersecting pickup recipient',
+        'note': ('PowerUpGameObj::Think retains the original physical box test in smart '
+                 'list order. A vehicle uses its current driver for eligibility and its '
+                 'own physical object for the intersection.'),
+    },
+    {
         'path': 'port/patches/wwaudio-a45-audible-buffers.patch',
         'api': 'Collect_Objects',
         'count': 1,
@@ -115,6 +127,18 @@ REGISTERED = (
         'note': ('Cast_Node_Objects shares the original object dispatch across the '
                  'ordinary and nearest-first walks. The existing group, ignore '
                  'and settled-ray pose checks still guard this single call.'),
+    },
+    {
+        'path': 'port/patches/ww3d2-pose-mesh-rays.patch',
+        'api': 'Cast_Ray',
+        'count': 3,
+        'kind': 'gameplay',
+        'per_frame': True,
+        'flag': None,
+        'cadence': 'at most once per top LOD part per incoming ray',
+        'note': ('HLodClass passes the original ray to every part in order or to the '
+                 'survivors of a conservative sphere test. If a child invalidates the '
+                 'pose, the third loop resumes after that child.'),
     },
     {
         'path': 'port/patches/wwphys-a39-settled-ray-end.patch',

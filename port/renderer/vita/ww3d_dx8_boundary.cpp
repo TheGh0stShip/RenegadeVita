@@ -2745,6 +2745,9 @@ IDirect3DTexture8 *DX8Wrapper::_Create_DX8_Texture(const char *filename,
 		RenegadeVitaRenderer::Record_Texture_Source_Missing();
 		return Create_Checkerboard_Fallback();
 	}
+#if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	RenegadeTextureRequestProfile profile(filename);
+#endif
 	bool dds_available = false;
 	IDirect3DTexture8 *texture = Load_DDS_Texture(filename, mip_level_count,
 		&dds_available, static_cast<unsigned>(WW3D::Get_Texture_Reduction()));

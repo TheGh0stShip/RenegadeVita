@@ -1,4 +1,13 @@
-# Campaign beta readiness · 2026-12-31
+# Campaign beta readiness · 2027-01-01
+
+[Dev548](../DEV548_MESH_BOUNDS.md) still misses the frame budget in the
+M09 lift on PSTV and in M11 on the handheld. Keep grouping disabled.
+In LAN mode, require both host directions between the consoles and
+both directions between each console and an unmodified retail PC.
+On each pairing, check discovery, unique editable names, joining a
+running game, replicated movement and scoring, round change, return to
+the browser and rejoining. Record any community-patched PC results
+separately.
 
 ## Proposed admission criteria
 

@@ -432,7 +432,22 @@ protected:
 	virtual void					Update_Sub_Object_Bits(void);
 	
 	bool								Bounding_Volumes_Valid(void) const										{ return (Bits & BOUNDING_VOLUMES_VALID) != 0; }
-	void								Invalidate_Cached_Bounding_Volumes(void) const						{ Bits &= ~BOUNDING_VOLUMES_VALID; }
+	// The direct parent's mesh group was computed with this pose.
+	void Invalidate_Parent_Mesh_Rays(void) const
+	{
+		if (Container) Container->Bits &= ~MESH_RAY_GROUP_VALID;
+	}
+	void Invalidate_Cached_Bounding_Volumes(void) const
+	{
+		// Most transform writes never touch a mesh that took part in a
+		// group. Only the first change since collection needs to tell its owner.
+		if (Bits & MESH_RAY_TRACKED) Invalidate_Parent_Mesh_Rays();
+		Bits &= ~(BOUNDING_VOLUMES_VALID | MESH_RAY_TRACKED);
+	}
+	void Track_Mesh_Ray_Child(RenderObjClass &child)
+	{
+		child.Bits |= MESH_RAY_TRACKED;
+	}
 	void								Validate_Cached_Bounding_Volumes(void)	const							{ Bits |= BOUNDING_VOLUMES_VALID; }
 
 	void								Save_Sub_Object_User_Lighting(ChunkSaveClass & csave,RenderObjClass * sub_obj,int bone_index);
@@ -451,6 +466,8 @@ protected:
 		IS_TRANSLUCENT =				0x00004000,			// is additive or alpha blended on any poly
 		//IS_VERTEX_PROCESSOR =		0x00008000,			// is or has a vertex processor, OBSOLETE!
 		SUBOBJS_MATCH_LOD =			0x00010000,			// force sub-objects to have same LOD level
+		MESH_RAY_GROUP_VALID =			0x00080000,
+		MESH_RAY_TRACKED =				0x00100000,
 		SUBOBJ_TRANSFORMS_DIRTY =	0x00020000,			// my sub-objects need me to update their transform
 		HAS_USER_LIGHTING =			0x00040000,			// the user has installed a static lighting solve.
 		

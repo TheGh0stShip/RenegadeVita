@@ -1,0 +1,14 @@
+--- a/combat/soldier.cpp
++++ b/combat/soldier.cpp
+@@ -48,4 +48,5 @@
+ #include "assets.h"
+ #include "gameobjmanager.h"
++#include "renegade_pickup_candidates.h"
+ #include "vehicle.h"
+ #include "c4.h"
+@@ -586,4 +587,5 @@
+ 		GameObjManager::Remove_Star( this );
+ 	}
++	RenegadePickupFrame::Invalidate();
+ 	SmartGameObj::Set_Control_Owner(control_owner);
+ 	if ( Is_Human_Controlled() ) {

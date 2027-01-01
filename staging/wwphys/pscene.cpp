@@ -1112,24 +1112,34 @@ void PhysicsSceneClass::Pre_Render_Processing(CameraClass & camera)
 
 	// Do the needed 'On_Frame_Update's
 	RefRenderObjListIterator rit(&UpdateList);
-	for (rit.First(); !rit.Is_Done(); rit.Next()) {
-		rit.Peek_Obj()->On_Frame_Update();
-	}	
+	{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		WWPROFILE("Scene Frame Updates");
+#endif
+		for (rit.First(); !rit.Is_Done(); rit.Next()) {
+			rit.Peek_Obj()->On_Frame_Update();
+		}
+	}
 
 	// Update culling info for all of the objects in the "dirty cull" list (these are
 	// objects which were added to the scene as pure render objects so I don't assume
 	// that the I have control over when their transform or bounding box is changed...)  
 	RefPhysListIterator it(&DirtyCullList);
-	for (it.First(); !it.Is_Done(); it.Next()) {
-		PhysClass * obj = it.Peek_Obj();
-		obj->Update_Cull_Box();
-		if (obj->As_DynamicPhysClass()) {
-			obj->As_DynamicPhysClass()->Update_Visibility_Status();
-		}
-		if (DirtyCullDebugDisplayEnabled) {
-			const AABoxClass & box = obj->Get_Cull_Box();
-			if (box.Extent.Length2() > 0.0f) {
-				DEBUG_RENDER_AABOX(obj->Get_Cull_Box(),Vector3(1,1,1),0.25f);
+	{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		WWPROFILE("Scene Dirty Bounds");
+#endif
+		for (it.First(); !it.Is_Done(); it.Next()) {
+			PhysClass * obj = it.Peek_Obj();
+			obj->Update_Cull_Box();
+			if (obj->As_DynamicPhysClass()) {
+				obj->As_DynamicPhysClass()->Update_Visibility_Status();
+			}
+			if (DirtyCullDebugDisplayEnabled) {
+				const AABoxClass & box = obj->Get_Cull_Box();
+				if (box.Extent.Length2() > 0.0f) {
+					DEBUG_RENDER_AABOX(obj->Get_Cull_Box(),Vector3(1,1,1),0.25f);
+				}
 			}
 		}
 	}
@@ -1160,7 +1170,12 @@ void PhysicsSceneClass::Pre_Render_Processing(CameraClass & camera)
 		Optimize_LODs(camera,&VisibleDynamicObjectList,&VisibleStaticObjectList,&VisibleWSMeshList);
 
 		// Texture projectors
-		Apply_Projectors(camera);
+		{
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+			WWPROFILE("Scene Projectors");
+#endif
+			Apply_Projectors(camera);
+		}
 
 	} else {
 #if (UMBRASUPPORT)

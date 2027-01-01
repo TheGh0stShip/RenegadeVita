@@ -138,10 +138,17 @@ class GridUsedCellsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ray-header-") as directory:
             header, _ = replay_to_patch(directory, "wwmath", ("colmath.h",), "wwphys-static-ray-boxes.patch")
             self.assertEqual((Path(directory) / "colmath.h").read_bytes(), (STAGE / "wwmath/colmath.h").read_bytes())
+        with tempfile.TemporaryDirectory(prefix="grid-growth-") as directory:
+            growing, _ = replay_to_patch(directory, "wwmath", ("gridcull.cpp", "gridcull.h"),
+                                         "wwmath-growing-grid-bounds.patch")
+            for name in growing:
+                self.assertEqual((Path(directory) / name).read_bytes(),
+                                 (STAGE / "wwmath" / name).read_bytes())
         with tempfile.TemporaryDirectory(prefix="grid-bounds-") as directory:
             grid, _ = replay_to_patch(directory, "wwmath", ("gridcull.cpp",), "wwmath-grid-list-bounds.patch")
             self.assertEqual((Path(directory) / "gridcull.cpp").read_bytes(),
-                             (STAGE / "wwmath/gridcull.cpp").read_bytes())
+                             growing["gridcull.cpp"].encode("latin-1"))
+            header["gridcull.h"] = growing["gridcull.h"]
             header.update(grid)
         for component, names in (("wwmath", (*files, "colmath.h", "colmathfrustum.h")),
                                  ("wwphys", ("physgridcull.cpp",))):
@@ -159,6 +166,7 @@ class GridUsedCellsTests(unittest.TestCase):
                      "-DGRID_TEST_MIRRORS")
             result = build_and_run(directory, build_library(directory, flags), flags=flags)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PASS growing grid", result.stdout)
             self.assertIn("PASS dense grid", result.stdout)
             self.assertIn("PASS cells=", result.stdout)
 

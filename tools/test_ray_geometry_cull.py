@@ -90,6 +90,9 @@ class RayGeometryCullTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="renegade-mesh-ray-") as directory:
             d = Path(directory)
             previous, _ = replay_to_patch(d, "ww3d2", ("mesh.cpp",), "ww3d2-mesh-ray-stack.patch")
+            stack = (d / "mesh.cpp").read_bytes()
+            before_group, _ = replay_to_patch(d, "ww3d2", ("mesh.cpp",), "ww3d2-pose-mesh-rays.patch")
+            self.assertEqual(stack, before_group["mesh.cpp"].encode("latin-1"))
             self.assertEqual((d / "mesh.cpp").read_bytes(), (STAGE / "ww3d2/mesh.cpp").read_bytes())
             original = previous["mesh.cpp"].split("bool MeshClass::Cast_Ray(", 1)[1].split("\n}", 1)[0]
             staged = (d / "mesh.cpp").read_text(encoding="latin-1")

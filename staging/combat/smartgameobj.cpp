@@ -44,6 +44,7 @@
 #endif
 #include "renegade_client_effects.h"
 #include "gameobjmanager.h"
+#include "renegade_pickup_candidates.h"
 #include "weapons.h"
 #include "bittype.h"
 #include "combat.h"
@@ -189,6 +190,7 @@ SmartGameObj::SmartGameObj( void ) :
 	StealthEffect( NULL )
 {
 	GameObjManager::Add_Smart( this );
+	RenegadePickupFrame::Invalidate();
 	Listener = WWAudioClass::Get_Instance()->Create_Logical_Listener();
 	SET_REF_OWNER( Listener );
 
@@ -198,6 +200,7 @@ SmartGameObj::SmartGameObj( void ) :
 
 SmartGameObj::~SmartGameObj( void )
 {
+	RenegadePickupFrame::Invalidate();
 	GameObjManager::Remove_Smart( this );
 	Listener->Remove_From_Scene();
 	Listener->Release_Ref();

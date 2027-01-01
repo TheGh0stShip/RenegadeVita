@@ -1,4 +1,50 @@
 {
+  "dev548_mesh_bounds_20270101": {
+    "build": "A3.5-dev548",
+    "report": "reports/DEV548_MESH_BOUNDS.md",
+    "prior_reports": [
+      "reports/DEV546_PATHS_AND_PROFILING.md",
+      "reports/DEV547_GRID_AND_SOUND.md"
+    ],
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 464,
+      "tests_run": 2505,
+      "asan_ubsan": 84,
+      "tsan": 5,
+      "equal_replay_frames": 6660,
+      "paired_simulation_saving_percent": 0.06
+    },
+    "arm": {
+      "elf_sha256": "0c458ef51fc959ebaf2434d5db8c48e54b8e564e148e0a87edd6db538bff82e7",
+      "eboot_sha256": "b6f99233f31c1b1874c63fa03bf84c6a0186ae978f73e3b03ec4ca769ccc4060",
+      "vpk_sha256": "d5d872eea4e9eeb1b5ff32a4587756c4760e40779baaecedcd65203c3fca7b85",
+      "vpk_bytes": 6963288,
+      "artifact_checks": 19,
+      "installed_vita3k_files": 7,
+      "vita3k_launched": false
+    },
+    "hardware": {
+      "restored_campaign_runs": 4,
+      "grouping_default": false,
+      "handheld_m11_fps": [
+        27.99,
+        27.83
+      ],
+      "pstv_m09_fps": [
+        16.1,
+        16.65
+      ],
+      "pair_order": [
+        "off",
+        "on"
+      ],
+      "lan_matches_verified": 0
+    }
+  },
   "dev545_campaign_performance_20261231": {
     "build": "A3.5-dev545",
     "report": "reports/DEV545_CAMPAIGN_PERFORMANCE.md",

@@ -228,7 +228,68 @@ const GridListIterator::BoxRow *GridListIterator::Peek_Box_Rows(CullableClass *h
 void GridLinkClass::Restore_Cull_Box(const AABoxClass &box)
 {
 	if (Boxes) Boxes->Set_Box(BoxIndex,box);
+	Track_Growth(*static_cast<GridCullSystemClass *>(Get_Culling_System()),box);
 }
+
+void GridLinkClass::Remove_Growing()
+{
+	if (!GrowingPrev) return;
+	*GrowingPrev = GrowingNext;
+	if (GrowingNext) GrowingNext->GrowingPrev = GrowingPrev;
+	GrowingPrev = NULL;
+	GrowingNext = NULL;
+}
+
+void GridLinkClass::Track_Growth(GridCullSystemClass &grid,const AABoxClass &box)
+{
+	if (GridAddress == GridCullSystemClass::UNGRIDDED_ADDRESS) return;
+	if (!(box.Extent.X > grid.MaxObjExtent || box.Extent.Y > grid.MaxObjExtent ||
+			box.Extent.Z > grid.MaxObjExtent)) {
+		Remove_Growing();
+		return;
+	}
+	if (GrowingPrev) return;
+	GrowingPrev = &grid.Growing;
+	GrowingNext = grid.Growing;
+	if (GrowingNext) GrowingNext->GrowingPrev = &GrowingNext;
+	grid.Growing = this;
+}
+
+static inline bool Grid_Overlap(const Vector3 &point,const AABoxClass &box)
+{
+	return box.Contains(point);
+}
+
+static inline bool Grid_Overlap(const FrustumClass &frustum,const AABoxClass &box)
+{
+	return !CollisionMath::Box_Outside_Frustum(frustum,box);
+}
+
+template<class Shape> static inline bool Grid_Overlap(const Shape &shape,const AABoxClass &box)
+{
+	return CollisionMath::Overlap_Test(shape,box) != CollisionMath::OUTSIDE;
+}
+
+// The ordinary volume assumes no object inside a cell reaches farther
+// than MaxObjExtent. Use the original cell address even on a saved-link
+// restore. The normal x/y/z walk and per-leaf tests still run exactly once.
+template<class Shape>
+void GridCullSystemClass::include_growing(const Shape &shape,VolumeStruct *volume)
+{
+	for (GridLinkClass *p = Growing; p; p = p->GrowingNext) {
+		if (!Grid_Overlap(shape,p->Owner->Get_Cull_Box())) continue;
+		const int row = p->GridAddress / CellCount[0];
+		const int cell[3] = {p->GridAddress % CellCount[0],row % CellCount[1],row / CellCount[1]};
+		for (int axis = 0; axis < 3; ++axis) {
+			if (cell[axis] < volume->Min[axis]) volume->Min[axis] = cell[axis];
+			if (cell[axis] >= volume->Max[axis]) volume->Max[axis] = cell[axis] + 1;
+		}
+	}
+}
+
+template void GridCullSystemClass::include_growing(const AABoxClass &,VolumeStruct *);
+template void GridCullSystemClass::include_growing(const OBBoxClass &,VolumeStruct *);
+template void GridCullSystemClass::include_growing(const FrustumClass &,VolumeStruct *);
 
 
 
@@ -378,6 +439,7 @@ void GridCullSystemClass::Collect_Objects(const Vector3 & point)
 	*/
 	VolumeStruct vol;
 	init_volume(point,point,&vol);
+	if (Growing) include_growing(point,&vol);
 	if (!vol.Is_Empty()) {
 
 		int delta_x = vol.Max[0] - vol.Min[0];		
@@ -755,8 +817,9 @@ void GridCullSystemClass::Update_Culling(CullableClass * obj)
 	if (address != link->GridAddress) {
 		unlink_object(obj);
 		link_object(obj,address);
-	} else if (link->Boxes) {
-		link->Boxes->Set_Box(link->BoxIndex,obj->Get_Cull_Box());
+	} else {
+		link->Track_Growth(*this,obj->Get_Cull_Box());
+		if (link->Boxes) link->Boxes->Set_Box(link->BoxIndex,obj->Get_Cull_Box());
 	}
 }
 
@@ -940,6 +1003,7 @@ void GridCullSystemClass::Add_Object_Internal(CullableClass * obj)
 	WWASSERT(obj->Get_Culling_System() == NULL);
 
 	GridLinkClass * link = new GridLinkClass(this);
+	link->Owner = obj;
 	obj->Set_Cull_Link(link);
 	link_object(obj);
 	
@@ -1044,6 +1108,7 @@ void GridCullSystemClass::unlink_object(CullableClass * obj)
 	WWASSERT(obj);
 	WWASSERT(obj->Get_Culling_System() == this);
 	GridLinkClass * link = (GridLinkClass *)obj->Get_Cull_Link();
+	link->Remove_Growing();
 
 	if (link->GridAddress == UNGRIDDED_ADDRESS) {
 		unlink_object_from_list(&NoGridList,obj);

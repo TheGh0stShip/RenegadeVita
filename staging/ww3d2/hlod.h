@@ -45,6 +45,7 @@
 #ifndef ANIMOBJ_H
 #include "animobj.h"
 #endif
+#include "renegade_mesh_ray_group.h"
 
 #ifndef VECTOR_H
 #include "vector.h"
@@ -237,6 +238,9 @@ protected:
 protected:
 	
 	
+	RenegadeMeshRays::Group TopMeshRays;
+	unsigned Missed_Mesh_Parts(RayCollisionTestClass &test, int top);
+
 	class ModelNodeClass 
 	{
 	public:

@@ -8,6 +8,7 @@
 
 #include "a35_hud_pictures.h"
 #include "a35_level_sounds.h"
+#include "a35_opening_sounds.h"
 #include "a35_remark_index.h"
 #include "a35_script_sounds.h"
 #include "audiblesound.h"
@@ -44,13 +45,13 @@ struct A35PlannedSound {
 class A35LevelSoundPlan {
 public:
 	enum Group : unsigned char { Start, Noted, Scripts, Weapons, Vehicles, Pickups, Animations, Reports, Interface,
-		Steps, Surfaces, Mission, Soldiers, Groups };
+		Steps, Surfaces, Opening, Mission, Soldiers, Groups };
 
 	static const char *Group_Name(unsigned group)
 	{
 		static const char *const names[Groups] = {
 			"start", "noted", "scripts", "weapons", "vehicles", "pickups", "animations", "reports", "interface",
-			"steps", "surfaces", "mission", "soldiers" };
+			"steps", "surfaces", "opening", "mission", "soldiers" };
 		return group < Groups ? names[group] : "other";
 	}
 
@@ -169,6 +170,22 @@ public:
 				sound.group = Noted;
 				sound.history_order = found->second;
 			}
+		}
+		// On a first visit put repeatable early requests ahead of the
+		// remaining speech. Start, local history and normal effects win.
+		// Keep the definition's positional flag and the game's spelling.
+		std::unordered_map<std::string, unsigned> opening;
+		for (const auto &hint : A35OpeningSounds) {
+			if (stricmp(hint.mission, mission.c_str())) continue;
+			opening.emplace(hint.name, static_cast<unsigned>(opening.size()));
+			if (hint.direct) Add_File({ hint.name, false, Opening });
+		}
+		if (!opening.empty()) for (auto &sound : sounds) {
+			if (sound.group < Opening) continue;
+			const auto found = opening.find(Key(sound.name));
+			if (found == opening.end()) continue;
+			sound.group = Opening;
+			sound.history_order = found->second;
 		}
 		std::stable_sort(sounds.begin(), sounds.end(),
 			[](const A35PlannedSound &a, const A35PlannedSound &b) {

@@ -49,6 +49,10 @@
 #include "string_ids.h"
 #include "fromaddress.h"
 #include "DlgMPConnect.h"
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+#include "dialogmgr.h"
+#include "resource.h"
+#endif
 #if !defined(RENEGADE_VITA_LAN_FRONTEND)
 #include "slavemaster.h"
 #endif
@@ -199,6 +203,12 @@ void cLanChat::Init_Lan_Protocol_And_Socket(void)
 //-----------------------------------------------------------------------------
 void cLanChat::Accept_Actions(void)
 {
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	A30_Vita_Log("A4 LAN: accepted by host, waiting for game options\n");
+#endif
+	if (DialogMgrClass::Find_Dialog(IDD_MULTIPLAY_CONNECTING)) return;
+#endif
 	DlgMPConnect::DoDialog(cNetInterface::Get_Side_Preference(), 0);
 }
 

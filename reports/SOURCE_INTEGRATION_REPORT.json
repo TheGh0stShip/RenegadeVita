@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev549",
+  "milestone": "A3.5-dev550",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -807,8 +807,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 970,
-  "mechanically_patched_upstream_files": 1252,
+  "patch_count": 971,
+  "mechanically_patched_upstream_files": 1254,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1637,6 +1637,8 @@
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrols.h",
     "patch-target/commando-beta-rebind-settings.patch/commando/dlgcontrolslisttab.cpp",
     "patch-target/commando-build-format.patch/commando/buildnum.cpp",
+    "patch-target/commando-lan-connect.patch/commando/dlgmplangamelist.cpp",
+    "patch-target/commando-lan-connect.patch/commando/lanchat.cpp",
     "patch-target/commando-lan-presence.patch/commando/dlgmplangamelist.cpp",
     "patch-target/commando-lan-presence.patch/commando/lanchat.cpp",
     "patch-target/commando-lan-presence.patch/commando/netinterface.cpp",
@@ -11790,6 +11792,16 @@
         "commando/dlgmplangamelist.cpp",
         "commando/lanchat.cpp",
         "wwnet/netutil.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-lan-connect.patch",
+      "stage_directory": "",
+      "sha256": "fe4ac296863ae9b83f9e0b881bbc69ead14781a983ee7e9d5794990988acc160",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/dlgmplangamelist.cpp",
+        "commando/lanchat.cpp"
       ]
     }
   ],

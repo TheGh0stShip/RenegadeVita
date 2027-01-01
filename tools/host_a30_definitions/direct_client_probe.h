@@ -355,10 +355,7 @@ inline bool Admission(A31ClientConnect &pending, bool resource_fixture = false) 
         if (!connection || connection->Is_Destroy()) break;
         // Same pre-world service path as the Vita frontend. No local server,
         // world update, BioEvent, replacement player or protocol override.
-        connection->Service_Read();
-        connection->Service_Send(true);
-        PacketManager.Flush(true);
-        NetworkObjectMgrClass::Delete_Pending();
+        A31ClientConnect::Service_Menu();
         if (pending.Poll() == A31ClientConnect::WaitingResources) pending.Prepare_Resources();
         usleep(1000);
     }
@@ -506,9 +503,7 @@ inline bool Session(REFUSAL_CODE result, int options_case = 0, bool tt_greeting 
     for (int attempt = 0; attempt < 2000; ++attempt) {
         server.Service_Read();
         server.Service_Send(true);
-        cNetwork::PClientConnection->Service_Read();
-        cNetwork::PClientConnection->Service_Send(true);
-        PacketManager.Flush(true);
+        A31ClientConnect::Service_Menu();
         if (cNetwork::PClientConnection->Is_Established()) { connected = true; break; }
         if (cNetwork::PClientConnection->Is_Destroy()) break;
         usleep(1000);

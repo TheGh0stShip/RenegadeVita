@@ -55,6 +55,10 @@
 #include "specialbuilds.h"
 #include "editctrl.h"
 #include "dlgpasswordprompt.h"
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+#include "DlgMPConnect.h"
+#include "packetmgr.h"
+#endif
 #include "registry.h"
 #include "_globals.h"
 #include "dlgmplanhostoptions.h"
@@ -581,6 +585,12 @@ MPLanGameListMenuClass::Connect_To_Server (void)
 	//	Start the client
 	//
 	cNetwork::Init_Client ();
+#if defined(RENEGADE_VITA_LAN_FRONTEND)
+	// Keep Join, Host and the name field behind the original cancellable
+	// dialog until WWNet replies, including when the host has just left.
+	PacketManager.Set_Is_Server(false);
+	DlgMPConnect::DoDialog(cNetInterface::Get_Side_Preference(), 0);
+#endif
 
 	return ;
 }

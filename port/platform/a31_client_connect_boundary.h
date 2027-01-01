@@ -31,6 +31,7 @@ public:
     bool Request_Start(int team, unsigned long clan);
     static bool Is_Direct_Start_Request();
     bool Begin_World_Load();
+    static void Service_Menu();
     static void Service_Loading(uint32_t now_ms);
     unsigned Loading_Services() const { return LoadServices; }
     unsigned Loading_Longest_Gap() const { return LongestLoadGap; }

@@ -1,4 +1,67 @@
 {
+  "dev550_lan_join_20270101": {
+    "build": "A3.5-dev550",
+    "report": "reports/DEV550_LAN_JOIN.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 464,
+      "tests_run": 2508,
+      "asan_ubsan": 84,
+      "tsan": 5
+    },
+    "arm": {
+      "elf_sha256": "3750180a72a76ebbc73bbea61fd04bc3fc4fe9320d1d898f433ee31feaa0d597",
+      "eboot_sha256": "4842f6087549ec22f9ac96ab43f504d76ec851c3d9b4220028520fe1d27c8656",
+      "vpk_sha256": "d07ada4df4df8550184e0e333a35e8caa78325aec8b3ad8741861bbbe9cb5707",
+      "vpk_bytes": 6966392,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "physical": {
+      "session": "L01",
+      "host": "PSTV",
+      "handheld": {
+        "restored_files": 29,
+        "session_sha256": "e6d09fc4f7562d0683d082636cf742fed7f46a87fbb6e7b0284fa64b0d1b9016",
+        "round_reloads": 6,
+        "respawns_after_reload": 6,
+        "shader_windows": 53
+      },
+      "pstv": {
+        "restored_files": 23,
+        "session_sha256": "f1f682b51f6e25472857f47f88d521b58a2f2a03058427e5314c274f31280c47",
+        "round_reloads": 6,
+        "respawns_after_reload": 6,
+        "shader_windows": 51
+      },
+      "observed_shader_compiles": 0,
+      "observed_link_failures": 0,
+      "clean_title_exit": false,
+      "restoration_verified": true
+    },
+    "lan": {
+      "complete_pairings": 0,
+      "required_pairings": 6,
+      "handheld_joined_pstv": true,
+      "shared_score": [
+        28,
+        0
+      ],
+      "pc_tt_48_joined_pstv": true,
+      "retail_1037_unmodified_verified": false,
+      "issues": [
+        "Remote player crossed an apparently closed door",
+        "Low detail on purchase terminals and doors",
+        "Winner banner clipped",
+        "Damage announcements unconfirmed",
+        "Rejoining and PC round changes unverified"
+      ]
+    }
+  },
   "dev549_lan_discovery_20270101": {
     "build": "A3.5-dev549",
     "report": "reports/DEV549_LAN_DISCOVERY.md",

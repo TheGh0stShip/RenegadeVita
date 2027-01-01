@@ -1,6 +1,8 @@
 # Live engineering progress
 
 
+[Dev550](DEV550_LAN_JOIN.md) · [██████] 6/6 LAN join checks complete. The handheld joined the PS TV. Both showed the same 28–0 score and bound players after six map changes. A TT 4.8 PC joined Walls. Both consoles passed restoration. The supervisor ended both titles at the test limit. All six full pairing checks remain open. Next, trace the closed door, reduced detail, cropped results and missing damage alerts.
+
 [Dev549](DEV549_LAN_DISCOVERY.md) · [██████] 6/6 discovery and exit checks complete. Both consoles found an adapter, opened discovery sockets and exchanged announcements. The PSTV hosted Field, the Vita displayed the game and the PSTV returned to the browser. Both consoles exited cleanly and passed restoration. The handheld did not load the map. The PC game exited at startup. Next, service pending LAN clients in the original menu, then check both host directions.
 
 Also check colored button prompts in loading tips and on-screen help for each controller, plus a separate LiveArea entry for optional tests and settings.

@@ -1,6 +1,6 @@
 # Campaign beta readiness · 2027-01-01
 
-[Dev549](../DEV549_LAN_DISCOVERY.md) demonstrated a remote match in the handheld browser and clean game exit on PSTV. All six LAN pairings still require a two-player match.
+[Dev550](../DEV550_LAN_JOIN.md) recorded a shared score and six map changes on a PS TV host and handheld client. A TT 4.8 PC joined Walls. Verify door animation, terminal detail, result layout and damage announcements. Rejoin and unmodified PC checks remain open. No full pairing has passed.
 
 [Dev548](../DEV548_MESH_BOUNDS.md) still misses the frame budget in the
 M09 lift on PSTV and in M11 on the handheld. Keep grouping disabled.

@@ -2,7 +2,7 @@
 
 ## January 1, 2027
 
-[Dev549](DEV549_LAN_DISCOVERY.md) showed a PSTV match in the handheld browser. Selecting Join did not load the map. Verify pre-game packet service, connection failures, duplicate names, replicated play, round changes and rejoining in both directions. The isolated retail PC build exited before hosting. Keep retail LAN and community Internet client evidence separate.
+[Dev550](DEV550_LAN_JOIN.md) joined the PS TV host and handheld over LAN. Verify door animation, terminal and door textures, results layout and base warnings. Repeat with swapped hosts and test rejoining, duplicate names, refusals and round changes. A TT 4.8 PC joined a match. The unmodified retail PC has yet to play.
 
 The M09 lift and M11 still miss the frame budget. Verify moving scenes at comparable graphics settings. Check M11 screen images and the M03 lighting difference against retail. Check button prompts and controller mapping on both consoles.
 

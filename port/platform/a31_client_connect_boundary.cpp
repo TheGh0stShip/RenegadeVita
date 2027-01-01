@@ -134,6 +134,20 @@ bool A31ClientConnect::Begin_World_Load()
     return true;
 }
 
+// Connect_Cs queues the first reliable packet. Service it while WWUI owns
+// the frame, without simulating an uninitialized world. The receive callback
+// can refuse, close or replace the client before it is safe to send.
+void A31ClientConnect::Service_Menu()
+{
+    cConnection *const connection = cNetwork::PClientConnection;
+    if (!cNetwork::I_Am_Only_Client() || connection->Is_Destroy()) return;
+    connection->Service_Read();
+    if (connection != cNetwork::PClientConnection || connection->Is_Destroy()) return;
+    connection->Service_Send(true);
+    PacketManager.Flush(true);
+    NetworkObjectMgrClass::Delete_Pending();
+}
+
 // Vita loads textures synchronously. The DX8 TextureLoader callback is absent,
 // so use the same 20 ms cadence at main-thread loading presentation points.
 // No gameplay Think or object creation by the frontend while awaiting the world.

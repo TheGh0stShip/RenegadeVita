@@ -3642,6 +3642,13 @@ test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = 
 test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "d6a99e934f685612eec16273fa61810043db5c76307073a6e5a5de71b60b1302"
 test "$(sha256sum "$rv_stage/wwnet/netutil.cpp" | cut -d' ' -f1)" = "250ba11108841561d0dd15a99d76bb0e42d507a37fed0fd7fd7b58f169a70ec3"
 
+test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = "01f55a72652c183f7852034275aedd3698f58d38ccca0c8932aad38575e089f8"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "d6a99e934f685612eec16273fa61810043db5c76307073a6e5a5de71b60b1302"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-lan-connect.patch"
+test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = "5c5533d86c32ce570d728f05e9a5d0401f1d7ae5bae66b31b5b7d0d294a7e36d"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "c1ddb69112478a62b113f31c7f6db7f73e401ce96d5c51b0c5ff57fb6d5474cf"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

@@ -115,6 +115,100 @@ int main() {
                            input=source, text=True, check=True)
             subprocess.run([exe], check=True)
 
+    def test_pre_world_join_and_cancellation(self):
+        # Compile the production functions with a controllable clock and a
+        # receive callback that can retire the current WWNet connection.
+        runtime = (ROOT/'port/platform/vita/a31_vita_runtime.cpp').read_text()
+        boundary = (ROOT/'port/platform/a31_client_connect_boundary.cpp').read_text()
+        menu = runtime[runtime.index('void Service_LAN_Menu('):]
+        service = boundary[boundary.index('void A31ClientConnect::Service_Menu()'):]
+        loop = runtime[runtime.index('while (!direct_failed &&'):]
+        self.assertLess(loop.index('Service_LAN_Menu(lan_connect_started);'),
+                        loop.index('DialogMgrClass::On_Frame_Update();'))
+        source = r'''
+#include <cassert>
+#include <cstddef>
+#include <cstdint>
+static uint64_t now = 100;
+static bool lan, server, g_client_quit;
+static int sends, flushes, deletes, cleanups, notices;
+uint64_t sceKernelGetProcessTimeWide() { return now; }
+struct GameInitMgrClass { static bool Is_LAN_Initialized() { return lan; } };
+struct A31ClientConnect { static void Service_Menu(); };
+struct cConnection {
+    bool destroy = false, accepted = false;
+    void (*callback)() = nullptr;
+    bool Is_Destroy() { return destroy; }
+    bool Have_Id() { return accepted; }
+    void Service_Read() { if (callback) callback(); }
+    void Service_Send(bool force) { assert(force && !destroy); ++sends; }
+};
+struct cNetwork {
+    static inline cConnection *PClientConnection;
+    static bool I_Am_Only_Client() { return PClientConnection && !server; }
+    static void Cleanup_Client() {
+        assert(PClientConnection); ++cleanups;
+        delete PClientConnection; PClientConnection = nullptr;
+    }
+};
+struct NetworkObjectMgrClass { static void Delete_Pending() { ++deletes; } };
+struct { void Flush(bool force) { assert(force); ++flushes; } } PacketManager;
+enum { IDD_MULTIPLAY_CONNECTING=160, IDCANCEL=2, IDS_MP_UNABLE_CONNECT_TO_SERVER };
+const wchar_t *TRANSLATE(int) { return L"failed"; }
+struct DlgMsgBox { static void DoDialog(const wchar_t*,const wchar_t*) { ++notices; } };
+struct DialogBaseClass {
+    bool open = false;
+    void On_Command(int id,int,int param) { assert(id==IDCANCEL && param==1); open=false; }
+} dialog;
+struct DialogMgrClass {
+    static DialogBaseClass *Find_Dialog(int id) {
+        assert(id==IDD_MULTIPLAY_CONNECTING); return dialog.open ? &dialog : nullptr;
+    }
+};
+''' + service[:service.index('\n}') + 2] + '\n' + menu[:menu.index('\n}') + 2] + r'''
+int main() {
+    uint64_t start = 0;
+    auto &peer = cNetwork::PClientConnection;
+    Service_LAN_Menu(start);
+    assert(!start);
+    peer = new cConnection;
+    Service_LAN_Menu(start); // Direct IP is serviced separately.
+    lan = server = true;
+    Service_LAN_Menu(start); // A local server owns its own network update.
+    assert(!start && !sends);
+    server = false;
+    dialog.open = true;
+    Service_LAN_Menu(start);
+    assert(start == 100 && sends == 1 && flushes == 1 && deletes == 1 && !cleanups);
+    peer->callback = [] { cNetwork::Cleanup_Client(); };
+    Service_LAN_Menu(start);
+    assert(!start && sends == 1 && !notices && cleanups == 1);
+    peer = new cConnection;
+    peer->callback = [] { cNetwork::PClientConnection->destroy = true; dialog.open = false; };
+    Service_LAN_Menu(start);
+    assert(!start && sends == 1 && !notices && cleanups == 2); // refusal already shown
+    peer = new cConnection;
+    dialog.open = true;
+    Service_LAN_Menu(start);
+    now += 29999999;
+    Service_LAN_Menu(start);
+    assert(peer && dialog.open && !notices);
+    ++now;
+    Service_LAN_Menu(start);
+    assert(!peer && !start && !dialog.open && notices == 1 && cleanups == 3);
+    peer = new cConnection;
+    dialog.open = true;
+    peer->callback = [] { g_client_quit = true; };
+    Service_LAN_Menu(start);
+    assert(!peer && !g_client_quit && !dialog.open && notices == 2 && cleanups == 4);
+}
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            exe = Path(temp) / 'join'
+            subprocess.run(['g++', '-std=c++17', '-fsanitize=address,undefined',
+                            '-x', 'c++', '-', '-o', exe], input=source, text=True, check=True)
+            subprocess.run([exe], check=True)
+
     def test_original_lan_mode_lifetime(self):
         runtime = (ROOT/'port/platform/vita/a31_vita_runtime.cpp').read_text()
         returning = runtime.split('} else if (start_at_lan_menu) {', 1)[1].split(

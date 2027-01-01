@@ -26,6 +26,7 @@
 #include "renegade_vita_direct_ip_dialog.h"
 #include "renegade_tt_progress.h"
 #include "dlgmessagebox.h"
+#include "string_ids.h"
 #include "renegade_client_identity.h"
 #include "packetmgr.h"
 #include "wwpacket.h"
@@ -6782,6 +6783,46 @@ int Try_Begin_Direct_Client(A31ClientConnect &join, bool &network_initialized)
 }
 #endif
 
+#if !RENEGADE_VITA_M00_DEMO
+void Service_LAN_Menu(uint64_t &started)
+{
+	if (!GameInitMgrClass::Is_LAN_Initialized() || !cNetwork::I_Am_Only_Client()) {
+		started = 0;
+		return;
+	}
+	const uint64_t now = sceKernelGetProcessTimeWide();
+	if (!started) {
+		started = now;
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		A30_Vita_Log("A4 LAN: connecting from the game list\n");
+#endif
+	}
+	A31ClientConnect::Service_Menu();
+	if (!cNetwork::I_Am_Only_Client()) {
+		started = 0;
+		return;
+	}
+
+	// Do this outside Service_Read and Service_Send. A refusal closes the
+	// dialog in the WWNet callback, while a silent host leaves it open.
+	DialogBaseClass *dialog = DialogMgrClass::Find_Dialog(IDD_MULTIPLAY_CONNECTING);
+	const bool destroyed = cNetwork::PClientConnection->Is_Destroy();
+	const bool timeout = now - started >= 30000000ULL;
+	if (dialog && !destroyed && !g_client_quit && !timeout) return;
+	const bool notified = (destroyed && !dialog) ||
+		(g_client_quit && cNetwork::PClientConnection->Have_Id());
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	A30_Vita_Log("A4 LAN: join ended destroyed=%d disconnected=%d timeout=%d dialog=%d\n",
+		int(destroyed), int(g_client_quit), int(timeout), int(dialog != NULL));
+#endif
+	if (dialog) dialog->On_Command(IDCANCEL, 0, 1);
+	cNetwork::Cleanup_Client();
+	g_client_quit = false;
+	started = 0;
+	if (!notified) DlgMsgBox::DoDialog(L"LAN", TRANSLATE(IDS_MP_UNABLE_CONNECT_TO_SERVER));
+}
+#endif
+
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("Os"), noinline))
 #endif
@@ -6916,6 +6957,9 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 #if !RENEGADE_VITA_M00_DEMO
 	Start_Shared_Files();
 #endif
+#if !RENEGADE_VITA_M00_DEMO
+	uint64_t lan_connect_started = 0;
+#endif
 	unsigned frontend_frame = 0U;
 	LoadMenuTrace load_trace;
 	RenegadeVitaMenuPace pace = Begin_Menu_Pace();
@@ -6957,16 +7001,7 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 		if (direct_request == 1) {
 			bool direct_cancelled =
 				RenegadeVitaDirectIPDialog::Take_Cancel_Request();
-			// Before Scene_Init, service original packets without world Think.
-			cConnection *connection = cNetwork::PClientConnection;
-			if (connection && !connection->Is_Destroy()) {
-				connection->Service_Read();
-				if (connection == cNetwork::PClientConnection && !connection->Is_Destroy()) {
-					connection->Service_Send(true);
-					PacketManager.Flush(true);
-					NetworkObjectMgrClass::Delete_Pending();
-				}
-			}
+			A31ClientConnect::Service_Menu();
 			if (!direct_cancelled && remote_join.Poll() == A31ClientConnect::WaitingResources) {
 #if !RENEGADE_VITA_M00_DEMO
 				const uint64_t resource_start = sceKernelGetProcessTimeWide();
@@ -7002,7 +7037,12 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 			if (!direct_failed && state == A31ClientConnect::Ready) {
 				RenegadeVitaDirectIPDialog::Finish_Connection();
 			}
-		} else GameInitMgrClass::Think();
+		} else {
+			GameInitMgrClass::Think();
+#if !RENEGADE_VITA_M00_DEMO
+			Service_LAN_Menu(lan_connect_started);
+#endif
+		}
 		if (frontend_frame == 0U) A30_Vita_Log("A4 frontend: first menu loop after GameInitMgrClass::Think\n");
 		DialogMgrClass::On_Frame_Update();
 		load_trace.Sample(false);
@@ -8217,6 +8257,7 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				// cannot be constructed; original cleanup tolerates null peers.
 				session_initialized = true;
 				cNetwork::Init_Server();
+				if (lan_host) PacketManager.Set_Is_Server(true);
 				cNetwork::Init_Client();
 			}
 			/*

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "bafaffcb35758ca6f64e36c1c417f78a77ac4b900d25b0f8940d5a4f7d398a8e",
-  "patch_count": 970,
+  "stage_script_sha256": "5b92b1ba80fc7726bc89b2124c0460357161ff574a11f45845e6e53549bc3a46",
+  "patch_count": 971,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4853,7 +4853,12 @@
       "path": "port/patches/commando-lan-presence.patch",
       "stage_directory": "",
       "sha256": "575abf18335ceeb358a2f88abc79fcccff11cad45466ee6e99998bb450c81e3e"
+    },
+    {
+      "path": "port/patches/commando-lan-connect.patch",
+      "stage_directory": "",
+      "sha256": "fe4ac296863ae9b83f9e0b881bbc69ead14781a983ee7e9d5794990988acc160"
     }
   ],
-  "registry_sha256": "2a600e988f303ad2696aacfb95c0e4a5ea852b144b9bf744a001913606a29a08"
+  "registry_sha256": "1ed1a73c8fb9c8239c487acff31f96c176b3e52476ebf7a5121e9b85934fbaf5"
 }

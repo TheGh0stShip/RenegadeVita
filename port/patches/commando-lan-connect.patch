@@ -1,0 +1,44 @@
+--- a/commando/dlgmplangamelist.cpp
++++ b/commando/dlgmplangamelist.cpp
+@@ -56,4 +56,8 @@
+ #include "editctrl.h"
+ #include "dlgpasswordprompt.h"
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++#include "DlgMPConnect.h"
++#include "packetmgr.h"
++#endif
+ #include "registry.h"
+ #include "_globals.h"
+@@ -582,4 +586,10 @@
+ 	//
+ 	cNetwork::Init_Client ();
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++	// Keep Join, Host and the name field behind the original cancellable
++	// dialog until WWNet replies, including when the host has just left.
++	PacketManager.Set_Is_Server(false);
++	DlgMPConnect::DoDialog(cNetInterface::Get_Side_Preference(), 0);
++#endif
+ 
+ 	return ;
+--- a/commando/lanchat.cpp
++++ b/commando/lanchat.cpp
+@@ -50,4 +50,8 @@
+ #include "fromaddress.h"
+ #include "DlgMPConnect.h"
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++#include "dialogmgr.h"
++#include "resource.h"
++#endif
+ #if !defined(RENEGADE_VITA_LAN_FRONTEND)
+ #include "slavemaster.h"
+@@ -200,4 +204,10 @@
+ void cLanChat::Accept_Actions(void)
+ {
++#if defined(RENEGADE_VITA_LAN_FRONTEND)
++#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
++	A30_Vita_Log("A4 LAN: accepted by host, waiting for game options\n");
++#endif
++	if (DialogMgrClass::Find_Dialog(IDD_MULTIPLAY_CONNECTING)) return;
++#endif
+ 	DlgMPConnect::DoDialog(cNetInterface::Get_Side_Preference(), 0);
+ }

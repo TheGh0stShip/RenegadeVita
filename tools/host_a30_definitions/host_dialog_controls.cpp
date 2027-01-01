@@ -53,6 +53,8 @@
 #include "mapctrl.h"
 #include "dialogresource.h"
 #include "resource.h"
+#include "popupdialog.h"
+#include "renegade_match_bots.h"
 #include "scorescreen.h"
 #include "rawfile.h"
 #include "sliderctrl.h"
@@ -1442,6 +1444,57 @@ struct PauseScreenProbe : MenuDialogClass {
 	PauseScreenProbe() : MenuDialogClass(IDD_MENU_EVA_ENCYCLOPEDIA) {}
 };
 
+bool Check_Bot_Dialog()
+{
+	using namespace RenegadeMatchBots;
+	struct StartProbe : PopupDialogClass {
+		StartProbe() : PopupDialogClass(IDD_QUIT_TO_DESKTOP) {}
+		int Confirmations = 0;
+		void On_Command(int button, int message, DWORD) override
+		{
+			if (button == IDC_MENU_MP_LAN_START_BUTTON && message == Confirmed) ++Confirmations;
+		}
+	};
+	// Cancel from Practice must go back to the actual menu without starting.
+	auto *menu = DialogMgrClass::Get_Active_Dialog();
+	if (!menu || menu->Get_Dlg_ID() != IDD_MENU_MAIN) return false;
+	menu->On_Command(IDC_MENU_START_PRACTICE_GAME_BUTTON, 0, 0);
+	auto *dialog = Opened(IDD_MP_CHANGE_LAN_NICKNAME);
+	if (!dialog) return false;
+	Press(VK_RIGHT);
+	bool valid = Wide(dialog->Get_Dlg_Item_Text(IDC_MP_NICKNAME_STATIC)) == u"<  1 extra bot  >" &&
+		Capacity(1) == MaxExtra && Capacity(4) == MaxExtra && Capacity(126) == 1 &&
+		!Capacity(127) && !Capacity(128) && !Capacity(0);
+	Press(VK_ESCAPE);
+	valid = Opened(IDD_MENU_MAIN) == menu && Selected(Mode::Practice) == 0 && valid;
+
+	auto *owner = new StartProbe;
+	owner->Start_Dialog();
+	valid = Opened(IDD_QUIT_TO_DESKTOP) == owner && valid;
+	auto choose = [&](int key, int exit, int expected, int commands) {
+		Choose(*owner, IDC_MENU_MP_LAN_START_BUTTON, Mode::LAN);
+		auto *popup = Opened(IDD_MP_CHANGE_LAN_NICKNAME);
+		if (!popup) return false;
+		auto *edit = popup->Get_Dlg_Item(IDC_NICKNAME_EDIT);
+		bool ok = edit && !edit->Is_Visible() && !edit->Is_Enabled() &&
+			DialogMgrClass::Get_Focus() == popup->Get_Dlg_Item(IDOK);
+		Press(key);
+		Frames(3);
+		for (int id : { IDC_MP_NICKNAME_STATIC, 0xffff }) {
+			ok = Check_Written("match_bots", popup, id, { popup->Get_Dlg_Item_Text(id) }) && ok;
+		}
+		Press(exit);
+		return Opened(IDD_QUIT_TO_DESKTOP) == owner && ok && Selected(Mode::LAN) == expected &&
+			Selected(Mode::Practice) == 0 && owner->Confirmations == commands;
+	};
+	valid = choose(VK_LEFT, VK_RETURN, MaxExtra, 1) && valid;
+	valid = choose(VK_LEFT, VK_ESCAPE, MaxExtra, 1) && valid;
+	valid = choose(VK_RIGHT, VK_RETURN, 0, 2) && valid;
+	Close(owner);
+	owner->Release_Ref();
+	return valid;
+}
+
 bool Check_Start_Leaves_Pause_Screen()
 {
 	A4_Frontend_Begin_Pause_Loop();
@@ -1480,9 +1533,10 @@ bool Host_Validate_Dialog_Controls()
 {
 	bool valid = true;
 	if (::getenv("RENEGADE_HOST_DEVICE_TEXT") != NULL) return Check("valid", Check_Device_Texts());
+	valid = Check("match_bots", Check_Bot_Dialog()) && valid;
 	START_DIALOG(ControlsMenuClass);
 	DialogBaseClass *controls = Opened(IDD_MENU_CONTROLS);
-	valid = Check("controls_opened", controls != NULL);
+	valid = Check("controls_opened", controls != NULL) && valid;
 	if (controls != NULL) {
 		DialogControlClass *control = Find(controls, IDC_CONTROL_TABCTRL);
 		TabCtrlClass *tabs = control != NULL ? As<TabCtrlClass>(control) : NULL;

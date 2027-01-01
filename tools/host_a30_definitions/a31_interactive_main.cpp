@@ -192,6 +192,7 @@ void Campaign_Pilot_Survey_Walk(const char *spec, unsigned milliseconds);
 #include "a31_play_loads.h"
 #include "a31_shared_files.h"
 #include "lan_scene_probe.h"
+#include "match_bot_probe.h"
 #include "first_use_list_probe.h"
 #include "a35_recorded_first_use.h"
 
@@ -2081,6 +2082,10 @@ static int Run_Session(int argc, char **argv)
 	const bool skirmish_smoke = argc == 7 &&
 		(strcmp(argv[6], "SKIRMISH_SMOKE") == 0 || purchase_smoke || practice_soak || practice_round) &&
 		A4_Frontend_Resolve_Skirmish_Archive(level_mix, skirmish_archive, sizeof(skirmish_archive));
+	const int local_bots = MatchBotProbe::Requested();
+	if (local_bots < 0 || (local_bots && !practice_soak && !practice_round &&
+		(!remote_smoke || tt_world || remote_admission || tt_client_request || remote_purchase ||
+		 local_scene || remote_endpoint.Address != INADDR_LOOPBACK))) return 2;
 	if (argc >= 7 && !campaign_pilot && !remote_smoke && !harvester_lifetime && !tt_soldier_smoke && !tt_vehicle_smoke && !m13_sam_damage_smoke && !m13_inventory && !m13_intro_smoke && !m13_save_replay && !m01_intro_smoke && !m01_save_replay && !skirmish_smoke && !campaign_resume && !campaign_restart && !campaign_handoff && !campaign_finale) return 2;
 #ifndef __vita__
 	// Restart runs Continue_Game's elapsed-time audio service inside a frame.
@@ -2205,6 +2210,8 @@ static int Run_Session(int argc, char **argv)
 	bool level_loaded = false;
 	bool campaign_handoff_end_game_consumed = false;
 	A31ClientConnect remote_join;
+	RenegadeMatchBots::Session bot_session;
+	MatchBotProbe bot_probe;
 	cConnection *accepted_connection = nullptr;
 	WW3DAssetManager *asset_manager = NULL;
 	{
@@ -2553,6 +2560,7 @@ static int Run_Session(int argc, char **argv)
 			cNetwork::Onetime_Init();
 			Stage("network_server_init");
 			if (!remote_client) cNetwork::Init_Server();
+			if (!remote_client && !bot_session.Start(local_bots)) { passed = false; break; }
 			Stage("network_client_init");
 			if (tt_admission || tt_world || tt_client_request) Renegade_Arm_TT_Greeting_Probe();
 			if (!remote_server) cNetwork::Init_Client(0, tt_admission || tt_world || tt_client_request);
@@ -2875,7 +2883,7 @@ static int Run_Session(int argc, char **argv)
 					!remote_join.Complete_World_Load(1, 0))) { passed = false; break; }
 				Print(remote_server ? "remote_server_ready" : "remote_client_world_loaded", true);
 				const bool local_soak = remote_purchase && getenv("A31_HOST_LOCAL_PURCHASE_SOAK");
-				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : local_scene ? 1260U : 60U;
+				const unsigned required_frames = (tt_soak || local_soak) ? 3600U : local_bots ? 1500U : local_scene ? 1260U : 60U;
 				const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds((tt_soak || local_soak) ? 180 : 60);
 				int previous_rx = -1;
 				bool received_player = false;
@@ -2887,6 +2895,7 @@ static int Run_Session(int argc, char **argv)
 				while (std::chrono::steady_clock::now() < deadline) {
 					A31_Interactive_Run_Simulation_Frame();
 					if (remote_purchase) purchase_probe.Tick(remote_server);
+					bot_probe.Tick(local_bots, remote_server, true);
 					PacketManager.Flush(true);
 					if (remote_client) {
 						received_player = remote_join.Poll() == A31ClientConnect::InGame;
@@ -2935,13 +2944,15 @@ static int Run_Session(int argc, char **argv)
 							(new cScTextObj)->Init(text, TEXT_MESSAGE_PUBLIC, false, player->Get_Id(), 0);
 							sent_chat = true;
 						}
-						if (received_player && cPlayerManager::Count() == 0) break;
+						if (received_player && !player && cPlayerManager::Count() == local_bots) break;
 					}
 					usleep(16000);
 				}
-				passed = received_player && (remote_server ? cPlayerManager::Count() == 0 :
+				passed = received_player && (remote_server ? cPlayerManager::Count() == local_bots &&
+					!cPlayerManager::Find_Player(L"PS Vita") :
 					verified_frames >= required_frames) && (!remote_purchase || purchase_probe.Passed());
 				if (local_scene) passed = scene_probe.Passed(remote_server) && passed;
+				if (local_bots) passed = bot_probe.Passed(remote_server, true) && passed;
 				if (remote_client) Print_Number("remote_verified_simulation_frames", verified_frames);
 				if (remote_purchase && remote_client) {
 					Print("remote_public_chat_echo", received_chat);
@@ -3808,7 +3819,7 @@ static int Run_Session(int argc, char **argv)
 				routes_m03 ? route_frame(9600U) :
 				trace_m03 && cycle == 2U ?
 				(32000U + HostReplayFrameMilliseconds - 1U) / HostReplayFrameMilliseconds :
-				practice_soak ? 3600U : practice_round ? 600U :
+				practice_soak ? 3600U : practice_round ? (local_bots ? 1800U : 600U) :
 				(campaign_resume || campaign_handoff || campaign_finale) ? 600U : m13_intro_smoke ? 5000U :
 				m13_save_replay ? 600U :
 				m01_save_replay ? 1800U :
@@ -4191,6 +4202,7 @@ static int Run_Session(int argc, char **argv)
 					player_missing |= !star;
 				}
 				if (skirmish_smoke && (!check_team_switch || complete_frames >= 120U)) select_practice_team();
+				if (local_bots) bot_probe.Tick(local_bots, true);
 				if (check_team_switch && (complete_frames == 121U || complete_frames == 240U ||
 					complete_frames == 599U)) {
 					bool retained = false;
@@ -4203,7 +4215,7 @@ static int Run_Session(int argc, char **argv)
 						complete_frames + 1U, int(retained), star ? star->Get_ID() : 0, int(switched));
 					if (complete_frames == 599U && !switched) { passed = false; break; }
 				}
-				if (practice_round && !practice_round_armed &&
+				if (practice_round && !practice_round_armed && (!local_bots || complete_frames >= 660U) &&
 					DialogMgrClass::Get_Active_Dialog() == NULL) {
 					The_Game()->Set_Time_Remaining_Seconds(1.0f);
 					The_Game()->Set_Intermission_Time_Seconds(1);
@@ -4237,7 +4249,7 @@ static int Run_Session(int argc, char **argv)
 						practice_win_screen_valid = winner != NULL && loser != NULL &&
 							winner->Get_Column_Count() == 4 && loser->Get_Column_Count() == 4 &&
 							winner_entries + loser_entries == cPlayerManager::Count() &&
-							winner_entries + loser_entries == 1 && text_ready;
+							winner_entries + loser_entries == 1 + local_bots && text_ready;
 						DialogMgrClass::On_Frame_Update();
 						DialogMgrClass::Render();
 						printf("a31.practice_win_screen winner_entries=%d loser_entries=%d valid=%s\n",
@@ -4269,6 +4281,10 @@ static int Run_Session(int argc, char **argv)
 					printf("a31.practice_round_restart frame=%u count=%u\n",
 						complete_frames + 1U, practice_round_restarts);
 					if (rotate) Print_Text("practice_new_map", The_Game()->Get_Map_Name());
+					if (local_bots) {
+						passed = bot_probe.Passed(true) && passed;
+						bot_probe = MatchBotProbe();
+					}
 				}
 				if (trace_practice_ai && complete_frames % 30U == 0U) {
 					for (auto *node = GameObjManager::Get_Game_Obj_List()->Head(); node; node = node->Next()) {
@@ -4298,7 +4314,7 @@ static int Run_Session(int argc, char **argv)
 				}
 				if (practice_soak && (complete_frames + 1U) % 600U == 0U) {
 					const bool session_valid = The_Game() != NULL && The_Game()->Is_Skirmish() &&
-						cPlayerManager::Count() == 1 && cNetwork::Get_My_Player_Object() != NULL &&
+						cPlayerManager::Count() == 1 + local_bots && cNetwork::Get_My_Player_Object() != NULL &&
 						CombatManager::Get_The_Star() != NULL && CombatManager::Get_Scene() != NULL &&
 						CombatManager::Get_Camera() != NULL;
 					printf("a31.practice_soak_checkpoint frame=%u objects=%ld player_id=%d valid=%s\n",
@@ -4540,6 +4556,7 @@ static int Run_Session(int argc, char **argv)
 					passed = passed && ready;
 				}
 			}
+			if (local_bots) passed = bot_probe.Passed(true) && passed;
 			if (practice_round) {
 				Print_Number("practice_round_restarts", practice_round_restarts);
 				Print("practice_win_screen_seen", practice_win_screen_seen);
@@ -4551,7 +4568,7 @@ static int Run_Session(int argc, char **argv)
 					practice_win_screen_valid && practice_win_screen_closed &&
 					practice_round_restarts == 1U &&
 					The_Game() != NULL && The_Game()->Is_Skirmish() &&
-					CombatManager::Get_The_Star() != NULL && cPlayerManager::Count() == 1;
+					CombatManager::Get_The_Star() != NULL && cPlayerManager::Count() == 1 + local_bots;
 			}
 #if defined(RENEGADE_A35_ORIGINAL_WWAUDIO)
 			RenegadeMilesRuntimeStats audio_stats = {};

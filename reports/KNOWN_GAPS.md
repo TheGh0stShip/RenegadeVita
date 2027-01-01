@@ -2,6 +2,8 @@
 
 ## January 1, 2027
 
+[Dev553](DEV553_LAN_BOTS.md) adds LAN and Practice extras. Four bots ran with two humans on both devices and survived Field-to-Walls rotation. Check the higher limit, handheld input reliability, clean in-game exit and sustained frame cost. [Campaign co-op](DEV553_COOP_REVIEW.md) remains unavailable pending a controlled prototype and mission-state validation.
+
 [Dev552](DEV552_LAN_GAMEPLAY.md) confirmed door animation on the handheld and PS TV, a PS TV walkthrough and the Nod results layout. Check a full handheld walkthrough, GDI results, additional terminals and both spoken attack warnings. Each console has hosted LAN. Test more rejoin, refusal and duplicate name cases. A TT 4.8 PC joined dev550. Stock PC startup and both PC host directions are unresolved. Bot settings and a co-op campaign remain open.
 
 The M09 lift and M11 still miss the frame budget. Verify moving scenes at comparable graphics settings. Check M11 screen images and the M03 lighting difference against retail. Check button prompts and controller mapping on both consoles.

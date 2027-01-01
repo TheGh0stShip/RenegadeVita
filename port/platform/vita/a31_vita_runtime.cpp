@@ -24,6 +24,7 @@
 #include "a36_round_archive_swap.h"
 #include "renegade_network_provider.h"
 #include "renegade_vita_direct_ip_dialog.h"
+#include "renegade_match_bots.h"
 #include "renegade_tt_progress.h"
 #include "dlgmessagebox.h"
 #include "string_ids.h"
@@ -6702,6 +6703,33 @@ static const wchar_t *Join_Failure_Text(A31ClientConnect::State state, const cha
 	}
 }
 
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+static void Log_Local_Bots(unsigned frame)
+{
+	int people = 0, ai = 0, nod = 0, gdi = 0, bodies = 0, moving = 0;
+	for (auto *it = cPlayerManager::Get_Player_Object_List()->Head(); it; it = it->Next()) {
+		auto *player = it->Data();
+		if (!player || !player->Get_Is_Active().Is_True()) continue;
+		if (player->Is_Human()) {
+			++people;
+			continue;
+		}
+		++ai;
+		if (player->Get_Player_Type() == PLAYERTYPE_NOD) ++nod;
+		if (player->Get_Player_Type() == PLAYERTYPE_GDI) ++gdi;
+		auto *body = player->Get_GameObj();
+		if (body && !body->Is_Delete_Pending()) {
+			++bodies;
+			Vector3 velocity;
+			body->Get_Velocity(velocity);
+			if (velocity.Length2() > 0.25f) ++moving;
+		}
+	}
+	if (ai) A30_Vita_Log("A4 local bots v1: frame=%u server=%d people=%d ai=%d nod=%d gdi=%d bodies=%d moving=%d\n",
+		frame, cNetwork::I_Am_Server(), people, ai, nod, gdi, bodies, moving);
+}
+#endif
+
 static void Log_Direct_Player_State(const char *phase, unsigned elapsed_ms)
 {
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -7728,6 +7756,9 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 		bool session_initialized = false;
 		bool server_fps_owned = false;
 		bool remote_network_initialized = false;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		RenegadeMatchBots::Session match_bots;
+#endif
 		A31ClientConnect remote_join;
 		bool original_end_game_consumed = false;
 		bool single_player_transport_initialized = false;
@@ -8257,6 +8288,15 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				// cannot be constructed; original cleanup tolerates null peers.
 				session_initialized = true;
 				cNetwork::Init_Server();
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+				if (selected_source.skirmish_selected || lan_host) {
+					const auto mode = lan_host ? RenegadeMatchBots::Mode::LAN : RenegadeMatchBots::Mode::Practice;
+					const int extra = RenegadeMatchBots::Selected(mode);
+					const bool enabled = match_bots.Start(extra);
+					if (extra) A30_Vita_Log("A4 local bots: host=%d extra=%d enabled=%d slots=%d\n",
+						lan_host, extra, enabled, The_Game()->Get_Max_Players());
+				}
+#endif
 				if (lan_host) PacketManager.Set_Is_Server(true);
 				cNetwork::Init_Client();
 			}
@@ -8800,7 +8840,11 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			const bool initial_identity_bound = local_player && A31_Player_Bound(
 				local_player, initial_star, cNetwork::Get_My_Id());
 			result.player_created = local_player != NULL;
-			result.player_registered = initial_identity_bound && ((multiplayer_client || lan_host) ?
+			bool roster_session = multiplayer_client || lan_host;
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			roster_session = roster_session || RenegadeMatchBots::Session::Active();
+#endif
+			result.player_registered = initial_identity_bound && (roster_session ?
 				cNetwork::Get_My_Player_Object() == local_player : cPlayerManager::Count() == 1);
 			A30_Vita_Log("A3.1 breadcrumb: original player created=%d registered=%d\n",
 				result.player_created ? 1 : 0, result.player_registered ? 1 : 0);
@@ -10092,6 +10136,10 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				// Also after a reload that prepared nothing.
 				Renegade_Sound_Arrivals_Set_Mode(RENEGADE_SOUNDS_ARRIVE);
 				if (result.frames % 600U == 0U) Log_Sound_Arrivals(result.frames);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+				if ((lan_session || selected_source.skirmish_selected) && result.frames % 300U == 0U)
+					Log_Local_Bots(result.frames);
+#endif
 				if (audio_file_factory.foresight.ahead.Stats().planned != 0U && _TheFileFactory != NULL) {
 					if (result.frames % 600U == 0U) {
 						const struct mallinfo heap = mallinfo();

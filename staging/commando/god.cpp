@@ -38,6 +38,7 @@
 #if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
 #include "gameinitmgr.h"
 #include "a35_level_load_status.h"
+#include "renegade_match_bots.h"
 #else
 #include "a31_gameinit_stub.h"
 #endif
@@ -217,6 +218,10 @@ void cGod::Think(void)
 	// for anyone who merits one
    //
 	if ( State == GOD_STATE_MULTIPLAYER ) {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		auto *bots = RenegadeMatchBots::Session::Active();
+		if (bots) bots->Think();
+#endif
 		for (
 			SLNode<cPlayer> * objnode = cPlayerManager::Get_Player_Object_List()->Head();
 			objnode;
@@ -233,7 +238,11 @@ void cGod::Think(void)
 				continue;
 			}
 
-			SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
+			SmartGameObj * p_soldier =
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+				bots && !p_player->Is_Human() ? RenegadeMatchBots::Session::Body(*p_player) :
+#endif
+				GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
 
 			if (p_soldier == NULL) {
 				//
@@ -323,9 +332,10 @@ void cGod::Create_Ai_Player(void)
 	WideStringClass name;
 	do {
 		client_id--;
-		WWASSERT(client_id > cPlayer::INVALID_ID);
+		if (client_id <= cPlayer::INVALID_ID) return;
 		name.Format(L"Guard%d", -client_id);
-	} while (cPlayerManager::Is_Player_Present(name));
+	} while (cPlayerManager::Is_Player_Present(name) || cPlayerManager::Is_Player_Present(client_id) ||
+		cPlayerManager::Find_Inactive_Player(name) != NULL);
 
 	Create_Player(client_id, name, -1, 0);
 }
@@ -391,6 +401,10 @@ SoldierGameObj * cGod::Create_Commando(int client_id, int player_type/*, int mod
 	} else {
 		transform = SpawnManager::Get_Multiplayer_Spawn_Location(player_type,p_soldier);
 	}
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	auto *bots = client_id < -1 ? RenegadeMatchBots::Session::Active() : NULL;
+	if (bots) bots->Clear_Spawn(*p_soldier, transform);
+#endif
 	p_soldier->Set_Transform(transform);
 
 	p_soldier->Set_Control_Owner(client_id);
@@ -425,6 +439,9 @@ SoldierGameObj * cGod::Create_Commando(int client_id, int player_type/*, int mod
 	p_soldier->Start_Observers();
 
 	The_Game()->Soldier_Added(p_soldier);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+	if (bots) bots->Spawned(*p_soldier);
+#endif
 
 	if (cNetwork::I_Am_Client() && client_id == cNetwork::Get_My_Id()) {
 		ActionParamsStruct parameters;

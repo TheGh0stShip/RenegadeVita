@@ -35,6 +35,9 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "dlgmplanhostoptions.h"
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 #include "tabctrl.h"
 #include "gamedata.h"
 #include "netutil.h"
@@ -218,6 +221,13 @@ MPLanHostOptionsMenuClass::On_Command (int ctrl_id, int message_id, DWORD param)
 						WideStringClass outMsg;
 
 						if (The_Game()->Is_Valid_Settings (outMsg, true)) {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
+							if (message_id != RenegadeMatchBots::Confirmed) {
+								RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::LAN,
+									The_Game()->Get_Max_Players());
+								return;
+							}
+#endif
 
 							//
 							//	Save the settings

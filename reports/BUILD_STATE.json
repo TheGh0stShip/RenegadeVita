@@ -1,4 +1,54 @@
 {
+  "dev553_lan_bots_20270101": {
+    "build": "A3.5-dev553",
+    "report": "reports/DEV553_LAN_BOTS.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 464,
+      "tests_run": 2510,
+      "asan_ubsan": 84,
+      "tsan": 5
+    },
+    "arm": {
+      "elf_sha256": "a6f0efa3173eb569bfdafc048824f2d861ae47cf5c1213add4d8162852a809b3",
+      "eboot_sha256": "f16205639db0a9c5af77bf1e90bef170978a7040dd8d65352ad5e8b8f9b7dbdd",
+      "vpk_sha256": "1a617dc34e4dfdec28d7b5ebb007b1d36dabcf9dd829ddfe9ad153b9005c9135",
+      "vpk_bytes": 6969009,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "physical": {
+      "paired_devices": [
+        "PS Vita",
+        "PSTV"
+      ],
+      "extra_bots": 4,
+      "human_players": 2,
+      "maps": [
+        "C&C_Field.mix",
+        "C&C_Walls.mix"
+      ],
+      "gdi_result": "37-12",
+      "termination": "bounded title stop; clean in-game exit unverified",
+      "restoration": "Both devices idle; 29 handheld and 23 PSTV original files verified",
+      "max_24_hardware": false
+    },
+    "lan": {
+      "host": "PSTV",
+      "client": "PS Vita",
+      "replicated_ai_bodies": 4,
+      "rotation": true
+    },
+    "coop": {
+      "available": false,
+      "report": "reports/DEV553_COOP_REVIEW.md",
+      "nearest_human_call_sites": 1071
+    }
+  },
   "dev552_lan_gameplay_20270101": {
     "build": "A3.5-dev552",
     "report": "reports/DEV552_LAN_GAMEPLAY.md",

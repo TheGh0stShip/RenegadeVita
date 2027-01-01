@@ -3668,6 +3668,20 @@ patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 test "$(sha256sum "$rv_stage/commando/dlgcncwinscreen.cpp" | cut -d' ' -f1)" = "4ad5808b3d6c3a81b29136e7b514779f7d7eda7d8ded57b067af0cb950f0d8bd"
 test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "220a8bc5d3b333ee1a7416bdffa0a09dd0da6136203eb02e4b10916340506752"
 
+test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = "c5a2b93e4a56a91e92b159f9475eb46535c7df5733cd439109abe4d6af055ba1"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "945c90564d6ad984f012e44e8cb5ab5fa46fbb24dd2e5584358154033a9f18ab"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.cpp" | cut -d' ' -f1)" = "2e1c6ed568fa5dae33a94dbadcd0bf564108d95f8cc33726ef25bbf2b92329f3"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-match-bots.patch"
+test "$(sha256sum "$rv_stage/commando/god.cpp" | cut -d' ' -f1)" = "3145a7c6559ce05c1d3f4f2bce07b07f8d3786c8ef97cd3a9e515f9bef7d041c"
+test "$(sha256sum "$rv_stage/commando/dlgmainmenu.cpp" | cut -d' ' -f1)" = "7fa1374746c04b55b5e84e92c3cd97c5a8c79dadcc876b793b978e6525e098e1"
+test "$(sha256sum "$rv_stage/commando/dlgmplanhostoptions.cpp" | cut -d' ' -f1)" = "b17304c8b3391728833b1ecff63cb7a6da5c21eec728a28c556080cbe177f3a8"
+
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "7cca3f77c00326c4caacb852950e7ed7484439fd2f6ac5eb00675bfca93acd8a"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/wwphys-initialize-projector-state.patch"
+test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "410572296ffff311f842fc1ff0119319f3731268b4093fa1c4fa5655cc8adc6f"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

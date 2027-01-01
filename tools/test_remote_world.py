@@ -10,7 +10,9 @@ import subprocess
 import time
 
 
-def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False):
+def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak=False, scene=False, bots=0):
+    if type(bots) is not int or not 0 <= bots <= 24 or (bots and (scene or purchases)):
+        raise ValueError('Select 0..24 extra bots separately from scene and purchase fixtures')
     if scene and purchases:
         raise ValueError('Select the scene fixture or purchases separately')
     if soak and not purchases:
@@ -36,6 +38,10 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
             mode = f"REMOTE_{role.upper()}_" + ("PURCHASE_SMOKE" if purchases else "SMOKE")
             command = [str(binary.resolve()), str(retail.resolve()), *roots, map_name, mode, str(port)]
             env = os.environ.copy()
+            if bots:
+                env["A31_HOST_LOCAL_BOTS"] = str(bots)
+            else:
+                env.pop("A31_HOST_LOCAL_BOTS", None)
             if scene:
                 env["A31_HOST_LOCAL_SCENE"] = "1"
             else:
@@ -68,6 +74,10 @@ def run(binary, retail, output, map_name="Skirmish00.mix", purchases=False, soak
                             "a31.remote_client_replicated_star=true" in client_log and
                             "a31.remote_server_observed_disconnect=true" in server_log and
                             "a31.remote_server_created_player=true" in server_log)
+        if bots:
+            result["bots"] = bots
+            result["passed"] &= ("a31.remote_verified_simulation_frames=1500" in client_log and
+                                 "a31.bots_client=PASS" in client_log and "a31.bots_server=PASS" in server_log)
         if scene:
             doors = [re.findall(r"^scene\.door=(\d+) ", log, re.MULTILINE)
                      for log in (server_log, client_log)]
@@ -110,5 +120,7 @@ if __name__ == "__main__":
     parser.add_argument("--scene", action="store_true",
                         help="Check an animated door and base warnings on a C&C map with two factories and harvesters")
     parser.add_argument("--soak", action="store_true", help="Verify 3,600 frames and continued updates with --purchases")
+    parser.add_argument("--bots", type=int, choices=range(25), default=0, metavar="0..24",
+                        help="Verify extra server AI slots, movement, replication and human disconnect")
     args = parser.parse_args()
-    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak, args.scene))
+    raise SystemExit(run(args.binary, args.retail, args.output, args.map, args.purchases, args.soak, args.scene, args.bots))

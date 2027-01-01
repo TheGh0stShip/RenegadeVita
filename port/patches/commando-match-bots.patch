@@ -1,0 +1,99 @@
+--- a/commando/god.cpp
++++ b/commando/god.cpp
+@@ -39,4 +39,5 @@
+ #include "gameinitmgr.h"
+ #include "a35_level_load_status.h"
++#include "renegade_match_bots.h"
+ #else
+ #include "a31_gameinit_stub.h"
+@@ -218,4 +219,8 @@
+    //
+ 	if ( State == GOD_STATE_MULTIPLAYER ) {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++		auto *bots = RenegadeMatchBots::Session::Active();
++		if (bots) bots->Think();
++#endif
+ 		for (
+ 			SLNode<cPlayer> * objnode = cPlayerManager::Get_Player_Object_List()->Head();
+@@ -234,5 +239,9 @@
+ 			}
+ 
+-			SmartGameObj * p_soldier = GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
++			SmartGameObj * p_soldier =
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++				bots && !p_player->Is_Human() ? RenegadeMatchBots::Session::Body(*p_player) :
++#endif
++				GameObjManager::Find_Soldier_Of_Client_ID(p_player->Get_Id());
+ 
+ 			if (p_soldier == NULL) {
+@@ -324,7 +333,8 @@
+ 	do {
+ 		client_id--;
+-		WWASSERT(client_id > cPlayer::INVALID_ID);
++		if (client_id <= cPlayer::INVALID_ID) return;
+ 		name.Format(L"Guard%d", -client_id);
+-	} while (cPlayerManager::Is_Player_Present(name));
++	} while (cPlayerManager::Is_Player_Present(name) || cPlayerManager::Is_Player_Present(client_id) ||
++		cPlayerManager::Find_Inactive_Player(name) != NULL);
+ 
+ 	Create_Player(client_id, name, -1, 0);
+@@ -392,4 +402,8 @@
+ 		transform = SpawnManager::Get_Multiplayer_Spawn_Location(player_type,p_soldier);
+ 	}
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	auto *bots = client_id < -1 ? RenegadeMatchBots::Session::Active() : NULL;
++	if (bots) bots->Clear_Spawn(*p_soldier, transform);
++#endif
+ 	p_soldier->Set_Transform(transform);
+ 
+@@ -426,4 +440,7 @@
+ 
+ 	The_Game()->Soldier_Added(p_soldier);
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++	if (bots) bots->Spawned(*p_soldier);
++#endif
+ 
+ 	if (cNetwork::I_Am_Client() && client_id == cNetwork::Get_My_Id()) {
+--- a/commando/dlgmainmenu.cpp
++++ b/commando/dlgmainmenu.cpp
+@@ -81,4 +81,7 @@
+ #include "renegade_vita_direct_ip_dialog.h"
+ #endif
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ 
+ #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND)
+@@ -484,4 +487,10 @@
+ 		case IDC_MENU_START_PRACTICE_GAME_BUTTON:
+ 		{
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++			if (message_id != RenegadeMatchBots::Confirmed) {
++				RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::Practice);
++				return;
++			}
++#endif
+ 			StringClass mapname = Choose_Skirmish_Map();
+ 
+--- a/commando/dlgmplanhostoptions.cpp
++++ b/commando/dlgmplanhostoptions.cpp
+@@ -36,4 +36,7 @@
+ 
+ #include "dlgmplanhostoptions.h"
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
++#include "renegade_match_bots.h"
++#endif
+ #include "tabctrl.h"
+ #include "gamedata.h"
+@@ -219,4 +222,11 @@
+ 
+ 						if (The_Game()->Is_Valid_Settings (outMsg, true)) {
++#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO && defined(RENEGADE_VITA_LAN_FRONTEND)
++							if (message_id != RenegadeMatchBots::Confirmed) {
++								RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::LAN,
++									The_Game()->Get_Max_Players());
++								return;
++							}
++#endif
+ 
+ 							//

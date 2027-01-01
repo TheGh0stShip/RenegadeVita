@@ -725,6 +725,8 @@ set(RV_A4_FRONTEND_RUNTIME_LINK_SOURCES
   ${RV_STAGE}/commando/DlgMPTeamSelect.cpp
   ${RV_STAGE}/commando/dlgmpchangelannickname.cpp
   ${RV_ROOT}/port/platform/vita/renegade_vita_direct_ip_dialog.cpp
+  ${RV_ROOT}/port/platform/renegade_match_bots.cpp
+  ${RV_ROOT}/port/platform/vita/renegade_vita_bot_dialog.cpp
   ${RV_STAGE}/commando/dlgmplangamelist.cpp
   ${RV_STAGE}/commando/dlgmplanhostoptions.cpp
   ${RV_STAGE}/commando/dlgserversaveload.cpp

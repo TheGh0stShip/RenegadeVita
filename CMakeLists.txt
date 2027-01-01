@@ -66,6 +66,7 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   port/filesystem/renegade_file_factory.cpp
   port/platform/vita/vita_platform.cpp
   port/platform/vita/renegade_vita_frame_profile.cpp
+  port/platform/vita/renegade_vita_bot_dialog.cpp
   port/platform/vita/renegade_vita_kernels.cpp
   staging/ww3d2/assetmgr.cpp
   staging/combat/hud.cpp
@@ -354,6 +355,8 @@ if(RENEGADE_A4_ORIGINAL_FRONTEND)
     ${RENEGADE_STAGE}/commando/DlgMPTeamSelect.cpp
     ${RENEGADE_STAGE}/commando/dlgmpchangelannickname.cpp
     ${RENEGADE_ROOT}/port/platform/vita/renegade_vita_direct_ip_dialog.cpp
+    ${RENEGADE_ROOT}/port/platform/renegade_match_bots.cpp
+    ${RENEGADE_ROOT}/port/platform/vita/renegade_vita_bot_dialog.cpp
     ${RENEGADE_STAGE}/commando/dlgmplangamelist.cpp
     ${RENEGADE_STAGE}/commando/dlgmplanhostoptions.cpp
     ${RENEGADE_STAGE}/commando/dlgserversaveload.cpp

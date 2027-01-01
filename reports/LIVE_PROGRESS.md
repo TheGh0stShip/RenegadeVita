@@ -1,6 +1,8 @@
 # Live engineering progress
 
 
+[Dev553](DEV553_LAN_BOTS.md) · [██████] 6/6 bounded match checks complete. ARM packaging, 2,510 host tests and 89 sanitizer probes passed. Both consoles played Field with two humans and four AI, showed the GDI 37–12 result and loaded Walls. Both titles were stopped and 29 handheld plus 23 PSTV original files passed restoration. A clean in-game exit and 24-bot hardware performance remain open. Campaign co-op has a source review.
+
 [Dev552](DEV552_LAN_GAMEPLAY.md) · [██████] 6/6 door checks complete. The handheld showed the Field door opening on USB. The PS TV crossed the Walls refinery threshold in both directions. All 11 door updates matched. Both builds exited cleanly and both devices were restored. The corrected build passed 2,510 tests, 89 sanitizer probes and 19 + 7 artifact checks. Next, test original AI players in LAN and Practice, then audit shared campaign state. Attack alerts still need live audio evidence.
 
 [Dev550](DEV550_LAN_JOIN.md) · [██████] 6/6 LAN join checks complete. The handheld joined the PS TV. Both showed the same 28–0 score and bound players after six map changes. A TT 4.8 PC joined Walls. Both consoles passed restoration. The supervisor ended both titles at the test limit. All six full pairing checks remain open. Next, trace the closed door, reduced detail, cropped results and missing damage alerts.

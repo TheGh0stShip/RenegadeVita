@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev552",
+  "milestone": "A3.5-dev553",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -807,8 +807,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 974,
-  "mechanically_patched_upstream_files": 1259,
+  "patch_count": 976,
+  "mechanically_patched_upstream_files": 1263,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1648,6 +1648,9 @@
     "patch-target/commando-lan-presence.patch/wwnet/netutil.cpp",
     "patch-target/commando-lan-results.patch/commando/dlgcncwinscreen.cpp",
     "patch-target/commando-lan-results.patch/commando/lanchat.cpp",
+    "patch-target/commando-match-bots.patch/commando/dlgmainmenu.cpp",
+    "patch-target/commando-match-bots.patch/commando/dlgmplanhostoptions.cpp",
+    "patch-target/commando-match-bots.patch/commando/god.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.cpp",
     "patch-target/controls-a50-profile-recovery.patch/combat/input.h",
     "patch-target/controls-a50-profile-recovery.patch/commando/dlgcontrols.cpp",
@@ -2041,6 +2044,7 @@
     "patch-target/wwphys-a63-shadow-readback.patch/wwphys/pscene_projectors.cpp",
     "patch-target/wwphys-beta-weather-branches.patch/wwphys/physaabtreecull.cpp",
     "patch-target/wwphys-history-assignment.patch/wwphys/phys3.cpp",
+    "patch-target/wwphys-initialize-projector-state.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-scene-scope-cost.patch/wwphys/pscene.cpp",
     "patch-target/wwphys-static-lookup.patch/wwphys/phys.cpp",
     "patch-target/wwphys-static-lookup.patch/wwphys/phys.h",
@@ -11836,6 +11840,26 @@
       "upstream_targets": [
         "commando/dlgcncwinscreen.cpp",
         "commando/lanchat.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/commando-match-bots.patch",
+      "stage_directory": "",
+      "sha256": "6ff1a49f56af3293e54f5b87ce25301f422b02f33687c2d515ff32b8c8b7dc2e",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "commando/god.cpp",
+        "commando/dlgmainmenu.cpp",
+        "commando/dlgmplanhostoptions.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/wwphys-initialize-projector-state.patch",
+      "stage_directory": "",
+      "sha256": "301519441e270147e74b26de5744d94b873568e18b135e7e55d0cccb56a42642",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "wwphys/pscene.cpp"
       ]
     }
   ],

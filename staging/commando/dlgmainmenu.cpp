@@ -80,6 +80,9 @@
 #if defined(RENEGADE_VITA_FRONTEND_SINGLEPLAYER) && defined(__vita__)
 #include "renegade_vita_direct_ip_dialog.h"
 #endif
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+#include "renegade_match_bots.h"
+#endif
 
 #if defined(__vita__) && defined(RENEGADE_A4_ORIGINAL_FRONTEND)
 #include "vita/a30_vita_runtime.h"
@@ -483,6 +486,12 @@ MainMenuDialogClass::On_Command (int ctrl_id, int message_id, DWORD param)
 
 		case IDC_MENU_START_PRACTICE_GAME_BUTTON:
 		{
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+			if (message_id != RenegadeMatchBots::Confirmed) {
+				RenegadeMatchBots::Choose(*this, ctrl_id, RenegadeMatchBots::Mode::Practice);
+				return;
+			}
+#endif
 			StringClass mapname = Choose_Skirmish_Map();
 
 			if (!mapname.Is_Empty()) {

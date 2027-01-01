@@ -184,6 +184,8 @@ PhysicsSceneClass::PhysicsSceneClass(void) :
 	ProjectorDebugDisplayEnabled(false),
 	DirtyCullDebugDisplayEnabled(false),
 	LightingDebugDisplayEnabled(false),
+	// Remote clients can update before any dynamic-data post-load invalidation.
+	StaticProjectorsDirty(true),
 	StaticCullingSystem(NULL),
 	DynamicCullingSystem(NULL),
 	StaticLightingSystem(NULL),

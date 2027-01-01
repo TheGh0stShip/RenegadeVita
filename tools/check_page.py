@@ -64,7 +64,8 @@ assert 'data-size="6401638" data-build="dev419"' in page
 assert 'Dev285 · Physical Vita' in page and 'Dev419 · Previous VPK' in page
 assert 'DEV287_STATIC_ALPHA.md' in page and 'verify.js?v=541' in page
 assert "Dev207 download" not in page
-assert "108 numbered builds plus A3.1" in page
+assert "147 numbered builds plus A3.1" in page and "timeline" in parser.ids
+assert 'href="#timeline"' in page and "dev541 menus" in page
 assert "HISTORICAL_SCREENSHOT_TIMELINE.md" in page
 assert "/issues/1" in page
 for build in (205, 206, 207, 265, 287, 419, 433, 541):
@@ -133,6 +134,9 @@ new_video = root / "dev202-practice-vita3k-silent.mp4"
 assert hashlib.sha256(new_video.read_bytes()).hexdigest() == (
     "4e07cddc0d42911ad2f2cd5a81d05a32057e75c5c0938f5a54eb718286478899")
 for name, digest in {
+    "dev541-single.png": "125c2b11abe28d1bcc93cb843542cdde1257b602634c5779477a1a6343609ae9",
+    "dev526-m13.png": "f37b88fb94780750084b823f4387e7f2956675079f158d42f1c6a2d79827f7dd",
+    "dev505-m10-entrance.png": "715c95928988a36cbb9c4c8ce465c22dd1b319b8977bf54b9af1f4f03642df02",
     "dev204-banner.png": "d00735971158b95138a5d698cf92bb5290a5aff1361e2634c7e1267035af1ddc",
     "dev204-icon.png": "e47a1c2a6cfe0bbbf8473363f1ecb419ebf19e9a2f38e95fd8c78a4a744e8d27",
     "dev204-livearea.png": "001e27fea0d44693ecee0c2b0139b4b176e8a36daabb02972a1c1c8f3838c10e",

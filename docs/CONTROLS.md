@@ -2,6 +2,11 @@
 
 ## How the game picks the prompts
 
+**Which build are you playing?** [Dev419](releases/A3.5-dev419.md)
+detects the PSTV for controller input. It can still show PC instructions.
+[Dev433](releases/A3.5-dev433.md) also uses the model and your current
+button assignments to choose English prompts in menus and tutorials.
+
 The same VPK runs on both devices. On the first lookup the game asks the
 system for its [hardware model](../port/platform/renegade_directinput.cpp#L808-L818)
 and remembers the answer until exit. A paired controller, USB capture or

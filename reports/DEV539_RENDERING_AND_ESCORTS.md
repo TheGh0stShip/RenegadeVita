@@ -17,7 +17,7 @@ through [the staging script](../tools/stage_sources.sh).
 ### What the host runs establish
 
 * [M09](../tools/test_m09_evac_objectives.py) used controlled placement at the zone boundary. In the original run Möbius stopped outside for the full 60-second observation. The revised run recorded both characters inside, credited 903 and 900, then reported victory. Center entry and player re-entry also passed. Three checkpoint replays completed. If an escort made progress between checks and then stopped, the next check can take five seconds.
-* [M10](../tools/test_m10_airstrip.py) used the real briefing timer and controlled the order of the drop. The old objective had no target on frame 623. The new one pointed to the dropped card with the normal HUD priority of 79. Both runs collected the card on frame 960 and won on frame 1832. A save from before the change and a new save both resolved the card. A proposal to save a new object ID failed the older save test and was dropped.
+* [M10](../tools/test_m10_airstrip.py) used the real briefing timer and controlled the order of the drop. The old objective had no target on frame 623. The new one pointed to the dropped card with the normal HUD priority of 79. Both runs collected the card on frame 960 and won on frame 1832. A pre-change save from before the briefing timer and a new save both resolved the card. An older save made after the marker was already missing still lacks it. The original timer does not run again on reload. A proposal to save a new object ID failed the older save test and was dropped.
 * [M11](../tools/test_m11_escort_warnings.py) reloaded a controlled loss during the final animation. The previous callback awarded victory on frame 53. The corrected version recorded the scheduled loss on frame 150. An uninterrupted success case loaded from a separate save still won on frame 88.
 
 These controlled scenarios exercise specific callbacks. They do not establish
@@ -159,5 +159,6 @@ the VPK. The emulator stayed closed.
 | Private VPK | `898834f07007af7fae273525f60bf3e861b575a74e742a79b3e17a8b4022d43d` |
 | Shader pack | `1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903` |
 
-The private VPK, game data and captures stay local. Public downloads
+The private VPK, game data and full recordings stay local. Selected clips
+appear in the [gameplay section](../README.md#ps-vita-gameplay). Public downloads
 remain [dev419 and the dev433 prerelease](../README.md).

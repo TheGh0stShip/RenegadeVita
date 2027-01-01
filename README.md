@@ -14,6 +14,31 @@ Both VPKs include [precompiled shaders](docs/SHADERS.md). Dev419 carries 18 star
 
 > **Bring your own PC game files.** Back up your saves before updating. The [tutorial demo](https://github.com/TheGh0stShip/Renegade-Vita-Demo) is a separate project with a smaller data set.
 
+## PS Vita gameplay
+
+**M08 · Canyon approach** · [Dev538](reports/DEV538_MENU_AND_CLIFF.md)
+
+https://github.com/user-attachments/assets/604ab962-120a-4981-a145-b2c1459c709e
+
+These 20-second clips come from a physical Vita running the native port. The test route uses waypoint input. You can hear the stereo game audio and see the game’s own FPS counter in yellow. The USB capture runs at 59.94 frames per second. The game’s frame rate varies.
+
+<details>
+<summary><strong>Watch M09 in the laboratory and M04 on the ship</strong></summary>
+
+**M09 · After the suit scene** · [Dev539](reports/DEV539_RENDERING_AND_ESCORTS.md)
+
+https://github.com/user-attachments/assets/796c519b-b210-4295-8de3-2f70b8fc15e5
+
+**M04 · From the stairs to the deck** · Dev532
+
+https://github.com/user-attachments/assets/d04f971b-c547-456e-b8d3-1c702998f248
+
+</details>
+
+[Watch all three on the project site](https://thegh0stship.github.io/RenegadeVita/#footage) · [Open work across the port](reports/FULL_PORT_ISSUE_REVIEW.md)
+
+These clips show internal builds. Public downloads are listed above.
+
 ## [Watch native PlayStation TV gameplay with sound](https://thegh0stship.github.io/RenegadeVita/#pstv)
 
 [![Play the video of Armored Assault on a physical PlayStation TV](https://thegh0stship.github.io/RenegadeVita/dev483-pstv.jpg)](https://thegh0stship.github.io/RenegadeVita/#pstv)

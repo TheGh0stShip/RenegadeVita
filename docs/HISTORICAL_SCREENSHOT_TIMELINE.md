@@ -1,63 +1,115 @@
 # Historical Screenshot Timeline
 
-This page collects web-viewable diagnostic screenshots from the Renegade Vita evidence tree. It is meant to show visual progression on GitHub without publishing retail data, raw dumps, saves, credentials, or a new runtime artifact.
+**December 31, 2026 · A3.1 through dev541** · 147 numbered builds plus A3.1 · 341 files in the [manifest](#complete-gallery-manifest)
 
-Evidence policy:
+[Gameplay highlights](#quick-gameplay-view) · [All builds](#screenshot-timeline) · [Watch with sound](https://thegh0stship.github.io/RenegadeVita/#footage) · [Current release](https://github.com/TheGh0stShip/RenegadeVita/releases/latest)
 
-- Source evidence came from `build/device-evidence/` in the bash workspace, read-only VitaShell FTP pulls recorded under `build/device-evidence/vitashell-gallery-pull-*`, targeted Vita3K AppData checks under `<vita3k-data-root>/ux0/data/renegade/user/`, and older A3.1 developer captures preserved under `<historical-evidence-root>/Vita Logs/`.
-- The gallery stores PNGs under `docs/history/` and `docs/media/` so GitHub can render them directly. Physical PS Vita, PSTV, and Vita3K captures are labeled separately.
-- Each build may include up to 15 displayed screenshots. World views, cinematics, menus, loading screens, and diagnostics are grouped together under that build in ascending build order.
-- Captions identify the platform and visible state. Black buffers are capture diagnostics, not proof that the game displayed a black screen. One historical loading-screen frame is displayed as a regression reference within Dev78's group.
-- Vita-pulled screenshots are mapped through each build's own `a35-devXX-runtime.log` capture paths before being included.
-- These images are historical evidence. They do not make dev82 physically accepted; dev82 still requires a returned Vita test with matching logs, screenshots/captures, and any crash dumps.
+**Dev541 on a physical PS Vita**
 
-## Current Capture Completeness
-
-The gallery is a reviewed history, not a controlled same-camera comparison. Its early A3.1/A3.5 gameplay frames are useful visual context, but later engine-timed captures were often loading, black, or diagnostic buffers. They must not be used to imply an unobserved regression or improvement.
-
-| Candidate | GitHub-hosted visual state |
-| --- | --- |
-| A3.1.4 | Accepted historical physical baseline; not acceptance of later builds. |
-| A3.5-dev5-Dev87 | Historical physical gameplay and separately labeled diagnostic captures. |
-| A3.5-dev104-Dev134 | Tutorial, menu, loading, and black-buffer captures from Vita3K and physical Vita. |
-| A3.5-dev135-Dev194 | Campaign world/cinematic captures and separately retained loading or black-buffer diagnostics. |
-| A3.5-dev195-Dev206 | Multiplayer, Practice, menu, and loading captures; physical PSTV and Vita3K evidence are labeled separately. |
-| A3.5-dev207 | Latest published experimental binary; no runtime capture exists in this reviewed archive. |
-
-Updated September 27, 2026: 108 numbered builds have retained captures, plus A3.1. No Dev207 runtime image is included. See [current status](CURRENT_STATUS.md) for present verification status and the complete manifest below for all retained images.
-
-## Quick Gameplay View
-
-Selected world and cinematic captures from A3.1 through Dev202, ordered by build. Each caption identifies the build and platform. Dev204-Dev206 have newer presentation captures, shown in their own build groups below, but no newer reviewed gameplay image in this gallery. These are historical views, not a same-camera performance comparison.
+These frames come from the [public build’s handheld check](../reports/DEV541_PLAYER.md). The player opened Single Player, returned to the main menu and chose Quit. The separate PSTV test loaded M05. The pictures below show the handheld menus only.
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="A3.1: Physical Vita: early M00 world"><br>A3.1: Physical Vita: early M00 world</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Dev5: Physical Vita: tutorial movement"><br>Dev5: Physical Vita: tutorial movement</td>
-<td width="20%"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Dev13: Physical Vita: NPC/material defects"><br>Dev13: Physical Vita: NPC/material defects</td>
-<td width="20%"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="Dev19: Physical Vita: NPC detail"><br>Dev19: Physical Vita: NPC detail</td>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Dev87: Physical Vita: tutorial exterior"><br>Dev87: Physical Vita: tutorial exterior</td>
+<td width="33%"><a href="history/campaign-captures/dev541-main.png"><img src="history/campaign-captures/dev541-main.png" width="300" alt="Dev541 · Main menu with Single Player selected"></a><br>Dev541 · Main menu with Single Player selected</td>
+<td width="33%"><a href="history/campaign-captures/dev541-single.png"><img src="history/campaign-captures/dev541-single.png" width="300" alt="Dev541 · Single Player with Tutorial, Campaign and Load Game"></a><br>Dev541 · Single Player with Tutorial, Campaign and Load Game</td>
+<td width="33%"><a href="history/campaign-captures/dev541-quit.png"><img src="history/campaign-captures/dev541-quit.png" width="300" alt="Dev541 · Exit Game confirmation after returning to the main menu"></a><br>Dev541 · Exit Game confirmation after returning to the main menu</td>
+</tr>
+</table>
+
+## Current Capture Completeness
+
+The December update adds 55 reviewed images from 39 builds. The hardware views span M13 and M01–M11 across separate runs, including saved checkpoints and waypoint-driven play. A full unassisted campaign on hardware remains open.
+
+**M02 loading screen · PS Vita**
+
+The [same QuickSave B checkpoint](../reports/PORT_STATUS.md#dev327--2026-12-18) shows the move from a centered 4:3 image to the full 960 × 544 screen. The artwork stretches horizontally. Some PC hints still overlap.
+
+<table>
+<tr>
+<td width="50%"><a href="history/campaign-captures/dev326-m02-loading.png"><img src="history/campaign-captures/dev326-m02-loading.png" width="450" alt="Dev326 · M02 QuickSave B briefing with black bars at both sides"></a><br>Dev326 · M02 QuickSave B briefing with black bars at both sides</td>
+<td width="50%"><a href="history/campaign-captures/dev327-m02-loading.png"><img src="history/campaign-captures/dev327-m02-loading.png" width="450" alt="Dev327 · M02 QuickSave B briefing fills the 960 × 544 viewport"></a><br>Dev327 · M02 QuickSave B briefing fills the 960 × 544 viewport</td>
+</tr>
+</table>
+
+**Mission handoff · PlayStation TV**
+
+Look just above the crosshair. Dev485 carried the M02 completion message onto the M03 beach. [Dev486 cleared it](../reports/DEV486_LEVEL_HELP.md) when the next mission started.
+
+<table>
+<tr>
+<td width="50%"><a href="history/campaign-captures/dev485-m03-beach.png"><img src="history/campaign-captures/dev485-m03-beach.png" width="450" alt="Dev485 · M03 beach with “Objective Accomplished” left over from M02"></a><br>Dev485 · M03 beach with “Objective Accomplished” left over from M02</td>
+<td width="50%"><a href="history/campaign-captures/dev486-m03-beach.png"><img src="history/campaign-captures/dev486-m03-beach.png" width="450" alt="Dev486 · M03 beach after the old message was cleared"></a><br>Dev486 · M03 beach after the old message was cleared</td>
+</tr>
+</table>
+
+| Period | What the archive shows |
+| --- | --- |
+| A3.1 to dev87 | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |
+| dev104–206 | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |
+| dev246–367 | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |
+| dev470–505 | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |
+| dev521–540 | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |
+| dev541 | The [player build](releases/A3.5-dev541.md) on a handheld, from the main menu to Quit. |
+
+Each build may include up to 15 displayed screenshots. Captions distinguish physical PS Vita, physical PSTV and Vita3K. A black readback records the capture buffer alone. One historical loading-screen frame is displayed as a regression reference in the Dev78 group.
+
+The early collection uses archived runtime logs, VitaShell FTP pulls and emulator captures. Later hardware stills come from recorded frames or device readbacks. The [campaign catalog](history/campaign-captures/catalog.json) lists the source frame or recording time, dimensions and hashes. USB timestamps refer to the original recordings unless marked as a published clip.
+
+These images are historical evidence. They do not make dev82 physically accepted. See [current status](CURRENT_STATUS.md) for the scope of each hardware check.
+
+## Quick Gameplay View
+
+Open a thumbnail for the full image. Each caption identifies the build and platform. This is a visual history, not a controlled same-camera comparison. For timing results see the [handheld measurements](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md#handheld-comparisons).
+
+<table>
+<tr>
+<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f2278.png"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="A3.1: Physical Vita: early M00 world"></a><br>A3.1: Physical Vita: early M00 world</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-walk-manual.png"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Dev5: Physical Vita: tutorial movement"></a><br>Dev5: Physical Vita: tutorial movement</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-selected-frame.png"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Dev13: Physical Vita: NPC/material defects"></a><br>Dev13: Physical Vita: NPC/material defects</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-npc-detail-crop.png"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="Dev19: Physical Vita: NPC detail"></a><br>Dev19: Physical Vita: NPC detail</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Dev87: Physical Vita: tutorial exterior"></a><br>Dev87: Physical Vita: tutorial exterior</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/build-captures/dev117-001.png" width="220" alt="Dev117: Vita3K: tutorial exterior"><br>Dev117: Vita3K: tutorial exterior</td>
-<td width="20%"><img src="history/build-captures/dev118-010.png" width="220" alt="Dev118: Vita3K: tutorial NPC and HUD"><br>Dev118: Vita3K: tutorial NPC and HUD</td>
-<td width="20%"><img src="history/build-captures/dev121-017.png" width="220" alt="Dev121: Vita3K: tutorial vehicle"><br>Dev121: Vita3K: tutorial vehicle</td>
-<td width="20%"><img src="history/build-captures/dev123-020.png" width="220" alt="Dev123: Vita3K: tutorial interior"><br>Dev123: Vita3K: tutorial interior</td>
-<td width="20%"><img src="history/build-captures/dev129-029.png" width="220" alt="Dev129: Vita3K: tutorial NPC"><br>Dev129: Vita3K: tutorial NPC</td>
+<td width="20%"><a href="history/build-captures/dev117-001.png"><img src="history/build-captures/dev117-001.png" width="220" alt="Dev117: Vita3K: tutorial exterior"></a><br>Dev117: Vita3K: tutorial exterior</td>
+<td width="20%"><a href="history/build-captures/dev118-010.png"><img src="history/build-captures/dev118-010.png" width="220" alt="Dev118: Vita3K: tutorial NPC and HUD"></a><br>Dev118: Vita3K: tutorial NPC and HUD</td>
+<td width="20%"><a href="history/build-captures/dev121-017.png"><img src="history/build-captures/dev121-017.png" width="220" alt="Dev121: Vita3K: tutorial vehicle"></a><br>Dev121: Vita3K: tutorial vehicle</td>
+<td width="20%"><a href="history/build-captures/dev123-020.png"><img src="history/build-captures/dev123-020.png" width="220" alt="Dev123: Vita3K: tutorial interior"></a><br>Dev123: Vita3K: tutorial interior</td>
+<td width="20%"><a href="history/build-captures/dev129-029.png"><img src="history/build-captures/dev129-029.png" width="220" alt="Dev129: Vita3K: tutorial NPC"></a><br>Dev129: Vita3K: tutorial NPC</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/build-captures/dev145-071.png" width="220" alt="Dev145: Vita3K: campaign canyon"><br>Dev145: Vita3K: campaign canyon</td>
-<td width="20%"><img src="history/build-captures/dev148-080.png" width="220" alt="Dev148: Vita3K: campaign cinematic"><br>Dev148: Vita3K: campaign cinematic</td>
-<td width="20%"><img src="history/build-captures/dev151-089.png" width="220" alt="Dev151: Vita3K: Havoc cinematic"><br>Dev151: Vita3K: Havoc cinematic</td>
-<td width="20%"><img src="history/build-captures/dev155-101.png" width="220" alt="Dev155: Vita3K: campaign NPCs"><br>Dev155: Vita3K: campaign NPCs</td>
-<td width="20%"><img src="history/build-captures/dev169-122.png" width="220" alt="Dev169: Vita3K: Tiberium field"><br>Dev169: Vita3K: Tiberium field</td>
+<td width="20%"><a href="history/build-captures/dev145-071.png"><img src="history/build-captures/dev145-071.png" width="220" alt="Dev145: Vita3K: campaign canyon"></a><br>Dev145: Vita3K: campaign canyon</td>
+<td width="20%"><a href="history/build-captures/dev148-080.png"><img src="history/build-captures/dev148-080.png" width="220" alt="Dev148: Vita3K: campaign cinematic"></a><br>Dev148: Vita3K: campaign cinematic</td>
+<td width="20%"><a href="history/build-captures/dev151-089.png"><img src="history/build-captures/dev151-089.png" width="220" alt="Dev151: Vita3K: Havoc cinematic"></a><br>Dev151: Vita3K: Havoc cinematic</td>
+<td width="20%"><a href="history/build-captures/dev155-101.png"><img src="history/build-captures/dev155-101.png" width="220" alt="Dev155: Vita3K: campaign NPCs"></a><br>Dev155: Vita3K: campaign NPCs</td>
+<td width="20%"><a href="history/build-captures/dev169-122.png"><img src="history/build-captures/dev169-122.png" width="220" alt="Dev169: Vita3K: Tiberium field"></a><br>Dev169: Vita3K: Tiberium field</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/build-captures/dev174-135.png" width="220" alt="Dev174: Vita3K: campaign canyon and HUD"><br>Dev174: Vita3K: campaign canyon and HUD</td>
-<td width="20%"><img src="history/build-captures/dev195-151.png" width="220" alt="Dev195: Vita3K: multiplayer terminal"><br>Dev195: Vita3K: multiplayer terminal</td>
-<td width="20%"><img src="history/build-captures/dev198-158.png" width="220" alt="Dev198: Vita3K: multiplayer interior"><br>Dev198: Vita3K: multiplayer interior</td>
-<td width="20%"><img src="history/build-captures/dev201-164.png" width="220" alt="Dev201: Vita3K: multiplayer world"><br>Dev201: Vita3K: multiplayer world</td>
-<td width="20%"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Dev202: Vita3K: Multiplayer Practice"><br>Dev202: Vita3K: Multiplayer Practice</td>
+<td width="20%"><a href="history/build-captures/dev174-135.png"><img src="history/build-captures/dev174-135.png" width="220" alt="Dev174: Vita3K: campaign canyon and HUD"></a><br>Dev174: Vita3K: campaign canyon and HUD</td>
+<td width="20%"><a href="history/build-captures/dev195-151.png"><img src="history/build-captures/dev195-151.png" width="220" alt="Dev195: Vita3K: multiplayer terminal"></a><br>Dev195: Vita3K: multiplayer terminal</td>
+<td width="20%"><a href="history/build-captures/dev198-158.png"><img src="history/build-captures/dev198-158.png" width="220" alt="Dev198: Vita3K: multiplayer interior"></a><br>Dev198: Vita3K: multiplayer interior</td>
+<td width="20%"><a href="history/build-captures/dev201-164.png"><img src="history/build-captures/dev201-164.png" width="220" alt="Dev201: Vita3K: multiplayer world"></a><br>Dev201: Vita3K: multiplayer world</td>
+<td width="20%"><a href="media/vita3k/dev202-practice-gameplay.png"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Dev202: Vita3K: Multiplayer Practice"></a><br>Dev202: Vita3K: Multiplayer Practice</td>
+</tr>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev367-m13-canyon.png"><img src="history/campaign-captures/dev367-m13-canyon.png" width="220" alt="Dev367 · Physical PSTV · M13 squad at the mouth of the canyon"></a><br>Dev367 · Physical PSTV · M13 squad at the mouth of the canyon</td>
+<td width="20%"><a href="history/campaign-captures/dev483-m02-dam.png"><img src="history/campaign-captures/dev483-m02-dam.png" width="220" alt="Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run"></a><br>Dev483 · Physical PSTV · M02 running past the dam building in the recorded gameplay run</td>
+<td width="20%"><a href="history/campaign-captures/dev484-m02-closeup.png"><img src="history/campaign-captures/dev484-m02-closeup.png" width="220" alt="Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene"></a><br>Dev484 · Physical PSTV · M02 close-up at the end of the rooftop scene</td>
+<td width="20%"><a href="history/campaign-captures/dev504-m11-interior.png"><img src="history/campaign-captures/dev504-m11-interior.png" width="220" alt="Dev504 · Physical PSTV · M11 interior with red lighting and monitors"></a><br>Dev504 · Physical PSTV · M11 interior with red lighting and monitors</td>
+<td width="20%"><a href="history/campaign-captures/dev505-m10-entrance.png"><img src="history/campaign-captures/dev505-m10-entrance.png" width="220" alt="Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance"></a><br>Dev505 · Physical PSTV · M10 vehicles beside the recessed entrance</td>
+</tr>
+<tr>
+<td width="20%"><a href="media/vita/dev522-hud.png"><img src="media/vita/dev522-hud.png" width="220" alt="Dev522 · Physical Vita · Civilian Resistance in M05"></a><br>Dev522 · Physical Vita · Civilian Resistance in M05</td>
+<td width="20%"><a href="history/campaign-captures/dev526-m13.png"><img src="history/campaign-captures/dev526-m13.png" width="220" alt="Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead"></a><br>Dev526 · Physical Vita · M13 convoy in the canyon with aircraft overhead</td>
+<td width="20%"><a href="history/campaign-captures/dev527-m01.png"><img src="history/campaign-captures/dev527-m01.png" width="220" alt="Dev527 · Physical Vita · M01 a transport overhead in the mountain pass"></a><br>Dev527 · Physical Vita · M01 a transport overhead in the mountain pass</td>
+<td width="20%"><a href="history/campaign-captures/dev531-m03.png"><img src="history/campaign-captures/dev531-m03.png" width="220" alt="Dev531 · Physical Vita · M03 parachute above the shoreline"></a><br>Dev531 · Physical Vita · M03 parachute above the shoreline</td>
+<td width="20%"><a href="history/campaign-captures/dev532-m04.png"><img src="history/campaign-captures/dev532-m04.png" width="220" alt="Dev532 · Physical Vita · M04 rain on the upper deck"></a><br>Dev532 · Physical Vita · M04 rain on the upper deck</td>
+</tr>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev534-m07.png"><img src="history/campaign-captures/dev534-m07.png" width="220" alt="Dev534 · Physical Vita · M07 village street and half-timbered houses"></a><br>Dev534 · Physical Vita · M07 village street and half-timbered houses</td>
+<td width="20%"><a href="history/campaign-captures/dev536-m06.png"><img src="history/campaign-captures/dev536-m06.png" width="220" alt="Dev536 · Physical Vita · M06 encounter in the château doorway"></a><br>Dev536 · Physical Vita · M06 encounter in the château doorway</td>
+<td width="20%"><a href="history/campaign-captures/dev538-m08.png"><img src="history/campaign-captures/dev538-m08.png" width="220" alt="Dev538 · Physical Vita · M08 approaching the canyon under an aircraft"></a><br>Dev538 · Physical Vita · M08 approaching the canyon under an aircraft</td>
+<td width="20%"><a href="history/campaign-captures/dev539-m09.png"><img src="history/campaign-captures/dev539-m09.png" width="220" alt="Dev539 · Physical Vita · M09 flash in the laboratory corridor"></a><br>Dev539 · Physical Vita · M09 flash in the laboratory corridor</td>
+<td width="20%"><a href="history/campaign-captures/dev540-m09.png"><img src="history/campaign-captures/dev540-m09.png" width="220" alt="Dev540 · Physical Vita · M09 blue-lit lab beside the consoles"></a><br>Dev540 · Physical Vita · M09 blue-lit lab beside the consoles</td>
 </tr>
 </table>
 
@@ -69,10 +121,10 @@ Selected world and cinematic captures from A3.1 through Dev202, ordered by build
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="Select capture frame 2278"><br>Select capture frame 2278</td>
-<td width="20%"><img src="history/screenshots/a31-vita-log-select-capture-f2278-annotated.png" width="220" alt="Annotated select capture frame 2278"><br>Annotated select capture frame 2278</td>
-<td width="20%"><img src="history/screenshots/a31-vita-log-select-capture-f3232.png" width="220" alt="Select capture frame 3232"><br>Select capture frame 3232</td>
-<td width="20%"><img src="history/screenshots/a31-vita-log-select-capture-f3232-annotated.png" width="220" alt="Annotated select capture frame 3232"><br>Annotated select capture frame 3232</td>
+<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f2278.png"><img src="history/screenshots/a31-vita-log-select-capture-f2278.png" width="220" alt="Select capture frame 2278"></a><br>Select capture frame 2278</td>
+<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f2278-annotated.png"><img src="history/screenshots/a31-vita-log-select-capture-f2278-annotated.png" width="220" alt="Annotated select capture frame 2278"></a><br>Annotated select capture frame 2278</td>
+<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f3232.png"><img src="history/screenshots/a31-vita-log-select-capture-f3232.png" width="220" alt="Select capture frame 3232"></a><br>Select capture frame 3232</td>
+<td width="20%"><a href="history/screenshots/a31-vita-log-select-capture-f3232-annotated.png"><img src="history/screenshots/a31-vita-log-select-capture-f3232-annotated.png" width="220" alt="Annotated select capture frame 3232"></a><br>Annotated select capture frame 3232</td>
 </tr>
 </table>
 
@@ -90,22 +142,22 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev5-spawn-control.png" width="220" alt="Spawn/control capture"><br>Spawn/control capture</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-spawn-control-raw-bmp.png" width="220" alt="Spawn/control raw BMP conversion"><br>Spawn/control raw BMP conversion</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-spawn-control-annotated-bmp.png" width="220" alt="Spawn/control annotated"><br>Spawn/control annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Manual walk capture"><br>Manual walk capture</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-walk-manual-raw-bmp.png" width="220" alt="Manual walk raw BMP conversion"><br>Manual walk raw BMP conversion</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-spawn-control.png"><img src="history/screenshots/a35-dev5-spawn-control.png" width="220" alt="Spawn/control capture"></a><br>Spawn/control capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-spawn-control-raw-bmp.png"><img src="history/screenshots/a35-dev5-spawn-control-raw-bmp.png" width="220" alt="Spawn/control raw BMP conversion"></a><br>Spawn/control raw BMP conversion</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-spawn-control-annotated-bmp.png"><img src="history/screenshots/a35-dev5-spawn-control-annotated-bmp.png" width="220" alt="Spawn/control annotated"></a><br>Spawn/control annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-walk-manual.png"><img src="history/screenshots/a35-dev5-walk-manual.png" width="220" alt="Manual walk capture"></a><br>Manual walk capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-walk-manual-raw-bmp.png"><img src="history/screenshots/a35-dev5-walk-manual-raw-bmp.png" width="220" alt="Manual walk raw BMP conversion"></a><br>Manual walk raw BMP conversion</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev5-walk-manual-annotated-bmp.png" width="220" alt="Manual walk annotated"><br>Manual walk annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172.png" width="220" alt="Recovered manual-select gameplay"><br>Recovered manual-select gameplay</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172-annotated.png" width="220" alt="Recovered manual-select annotated"><br>Recovered manual-select annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083.png" width="220" alt="Recovered first-interactive overhead frame"><br>Recovered first-interactive overhead frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083-annotated.png" width="220" alt="Recovered first-interactive overhead annotated"><br>Recovered first-interactive overhead annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-walk-manual-annotated-bmp.png"><img src="history/screenshots/a35-dev5-walk-manual-annotated-bmp.png" width="220" alt="Manual walk annotated"></a><br>Manual walk annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172.png"><img src="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172.png" width="220" alt="Recovered manual-select gameplay"></a><br>Recovered manual-select gameplay</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172-annotated.png"><img src="history/screenshots/a35-dev5-vita-manual-select-interactive-f355-t39869172-annotated.png" width="220" alt="Recovered manual-select annotated"></a><br>Recovered manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083.png"><img src="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083.png" width="220" alt="Recovered first-interactive overhead frame"></a><br>Recovered first-interactive overhead frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083-annotated.png"><img src="history/screenshots/a35-dev5-vita-first-interactive-player-frame-f1-t98830083-annotated.png" width="220" alt="Recovered first-interactive overhead annotated"></a><br>Recovered first-interactive overhead annotated</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339.png" width="220" alt="Recovered static-world frame"><br>Recovered static-world frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339-annotated.png" width="220" alt="Recovered static-world annotated"><br>Recovered static-world annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339.png"><img src="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339.png" width="220" alt="Recovered static-world frame"></a><br>Recovered static-world frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339-annotated.png"><img src="history/screenshots/a35-dev5-vita-first-static-world-frame-p0-f1-t30385339-annotated.png" width="220" alt="Recovered static-world annotated"></a><br>Recovered static-world annotated</td>
 </tr>
 </table>
 
@@ -122,7 +174,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev6-vita-first-interactive-player-frame-f1-t31158328.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev6-vita-first-interactive-player-frame-f1-t31158328.png"><img src="history/screenshots/a35-dev6-vita-first-interactive-player-frame-f1-t31158328.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -132,15 +184,15 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-130626-capture2.png" width="220" alt="Effects capture 130626 gameplay view"><br>Effects capture 130626 gameplay view</td>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-130626.png" width="220" alt="Selected effects capture 130626"><br>Selected effects capture 130626</td>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-131326-capture2.png" width="220" alt="Effects capture 131326 gameplay view"><br>Effects capture 131326 gameplay view</td>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-131326.png" width="220" alt="Selected effects capture 131326"><br>Selected effects capture 131326</td>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-131654-capture2.png" width="220" alt="Effects capture 131654 gameplay view"><br>Effects capture 131654 gameplay view</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-130626-capture2.png"><img src="history/screenshots/a35-dev7-effects-130626-capture2.png" width="220" alt="Effects capture 130626 gameplay view"></a><br>Effects capture 130626 gameplay view</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-130626.png"><img src="history/screenshots/a35-dev7-effects-130626.png" width="220" alt="Selected effects capture 130626"></a><br>Selected effects capture 130626</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-131326-capture2.png"><img src="history/screenshots/a35-dev7-effects-131326-capture2.png" width="220" alt="Effects capture 131326 gameplay view"></a><br>Effects capture 131326 gameplay view</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-131326.png"><img src="history/screenshots/a35-dev7-effects-131326.png" width="220" alt="Selected effects capture 131326"></a><br>Selected effects capture 131326</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-131654-capture2.png"><img src="history/screenshots/a35-dev7-effects-131654-capture2.png" width="220" alt="Effects capture 131654 gameplay view"></a><br>Effects capture 131654 gameplay view</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev7-effects-131654.png" width="220" alt="Selected effects capture 131654"><br>Selected effects capture 131654</td>
-<td width="20%"><img src="history/screenshots/a35-dev7-vita-manual-select-interactive-f1527-t61897982.png" width="220" alt="Recovered manual-select gameplay"><br>Recovered manual-select gameplay</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-effects-131654.png"><img src="history/screenshots/a35-dev7-effects-131654.png" width="220" alt="Selected effects capture 131654"></a><br>Selected effects capture 131654</td>
+<td width="20%"><a href="history/screenshots/a35-dev7-vita-manual-select-interactive-f1527-t61897982.png"><img src="history/screenshots/a35-dev7-vita-manual-select-interactive-f1527-t61897982.png" width="220" alt="Recovered manual-select gameplay"></a><br>Recovered manual-select gameplay</td>
 </tr>
 </table>
 
@@ -159,7 +211,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev12-first-frame.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev12-first-frame.png"><img src="history/screenshots/a35-dev12-first-frame.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -169,11 +221,11 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Selected gameplay frame"><br>Selected gameplay frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev13-selected-frame-raw-bmp.png" width="220" alt="Selected frame raw BMP conversion"><br>Selected frame raw BMP conversion</td>
-<td width="20%"><img src="history/screenshots/a35-dev13-npc-crop.png" width="220" alt="NPC material detail crop"><br>NPC material detail crop</td>
-<td width="20%"><img src="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313.png" width="220" alt="Recovered manual-select route frame"><br>Recovered manual-select route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313-annotated.png" width="220" alt="Recovered manual-select annotated"><br>Recovered manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-selected-frame.png"><img src="history/screenshots/a35-dev13-selected-frame.png" width="220" alt="Selected gameplay frame"></a><br>Selected gameplay frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-selected-frame-raw-bmp.png"><img src="history/screenshots/a35-dev13-selected-frame-raw-bmp.png" width="220" alt="Selected frame raw BMP conversion"></a><br>Selected frame raw BMP conversion</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-npc-crop.png"><img src="history/screenshots/a35-dev13-npc-crop.png" width="220" alt="NPC material detail crop"></a><br>NPC material detail crop</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313.png"><img src="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313.png" width="220" alt="Recovered manual-select route frame"></a><br>Recovered manual-select route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313-annotated.png"><img src="history/screenshots/a35-dev13-vita-manual-select-interactive-f4209-t108871313-annotated.png" width="220" alt="Recovered manual-select annotated"></a><br>Recovered manual-select annotated</td>
 </tr>
 </table>
 
@@ -189,14 +241,14 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev16-capture2.png" width="220" alt="Captured route frame"><br>Captured route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev16-capture2-annotated.png" width="220" alt="Captured route frame annotated"><br>Captured route frame annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev16-selected-frame.png" width="220" alt="Selected route frame"><br>Selected route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev16-selected-frame-raw-bmp.png" width="220" alt="Selected route frame raw BMP conversion"><br>Selected route frame raw BMP conversion</td>
-<td width="20%"><img src="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010.png" width="220" alt="Recovered manual-select route frame"><br>Recovered manual-select route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-capture2.png"><img src="history/screenshots/a35-dev16-capture2.png" width="220" alt="Captured route frame"></a><br>Captured route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-capture2-annotated.png"><img src="history/screenshots/a35-dev16-capture2-annotated.png" width="220" alt="Captured route frame annotated"></a><br>Captured route frame annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-selected-frame.png"><img src="history/screenshots/a35-dev16-selected-frame.png" width="220" alt="Selected route frame"></a><br>Selected route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-selected-frame-raw-bmp.png"><img src="history/screenshots/a35-dev16-selected-frame-raw-bmp.png" width="220" alt="Selected route frame raw BMP conversion"></a><br>Selected route frame raw BMP conversion</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010.png"><img src="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010.png" width="220" alt="Recovered manual-select route frame"></a><br>Recovered manual-select route frame</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010-annotated.png" width="220" alt="Recovered manual-select annotated"><br>Recovered manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010-annotated.png"><img src="history/screenshots/a35-dev16-vita-manual-select-interactive-f1255-t58957010-annotated.png" width="220" alt="Recovered manual-select annotated"></a><br>Recovered manual-select annotated</td>
 </tr>
 </table>
 
@@ -212,14 +264,14 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev17-capture2.png" width="220" alt="Captured replay frame"><br>Captured replay frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev17-capture2-annotated.png" width="220" alt="Captured replay frame annotated"><br>Captured replay frame annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev17-selected-frame.png" width="220" alt="Selected replay frame"><br>Selected replay frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev17-selected-frame-raw-bmp.png" width="220" alt="Selected replay raw BMP conversion"><br>Selected replay raw BMP conversion</td>
-<td width="20%"><img src="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849.png" width="220" alt="Recovered manual-select replay frame"><br>Recovered manual-select replay frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-capture2.png"><img src="history/screenshots/a35-dev17-capture2.png" width="220" alt="Captured replay frame"></a><br>Captured replay frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-capture2-annotated.png"><img src="history/screenshots/a35-dev17-capture2-annotated.png" width="220" alt="Captured replay frame annotated"></a><br>Captured replay frame annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-selected-frame.png"><img src="history/screenshots/a35-dev17-selected-frame.png" width="220" alt="Selected replay frame"></a><br>Selected replay frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-selected-frame-raw-bmp.png"><img src="history/screenshots/a35-dev17-selected-frame-raw-bmp.png" width="220" alt="Selected replay raw BMP conversion"></a><br>Selected replay raw BMP conversion</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849.png"><img src="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849.png" width="220" alt="Recovered manual-select replay frame"></a><br>Recovered manual-select replay frame</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849-annotated.png" width="220" alt="Recovered manual-select annotated"><br>Recovered manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849-annotated.png"><img src="history/screenshots/a35-dev17-vita-manual-select-interactive-f1255-t58773849-annotated.png" width="220" alt="Recovered manual-select annotated"></a><br>Recovered manual-select annotated</td>
 </tr>
 </table>
 
@@ -235,14 +287,14 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev18-capture2.png" width="220" alt="Captured route frame"><br>Captured route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev18-capture2-annotated.png" width="220" alt="Captured route frame annotated"><br>Captured route frame annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261.png" width="220" alt="Recovered manual-select gameplay"><br>Recovered manual-select gameplay</td>
-<td width="20%"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261-annotated.png" width="220" alt="Recovered manual-select annotated"><br>Recovered manual-select annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736.png" width="220" alt="Recovered later manual-select gameplay"><br>Recovered later manual-select gameplay</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-capture2.png"><img src="history/screenshots/a35-dev18-capture2.png" width="220" alt="Captured route frame"></a><br>Captured route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-capture2-annotated.png"><img src="history/screenshots/a35-dev18-capture2-annotated.png" width="220" alt="Captured route frame annotated"></a><br>Captured route frame annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261.png"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261.png" width="220" alt="Recovered manual-select gameplay"></a><br>Recovered manual-select gameplay</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261-annotated.png"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f1255-t60224261-annotated.png" width="220" alt="Recovered manual-select annotated"></a><br>Recovered manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736.png"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736.png" width="220" alt="Recovered later manual-select gameplay"></a><br>Recovered later manual-select gameplay</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736-annotated.png" width="220" alt="Recovered later manual-select annotated"><br>Recovered later manual-select annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736-annotated.png"><img src="history/screenshots/a35-dev18-vita-manual-select-interactive-f2184-t75384736-annotated.png" width="220" alt="Recovered later manual-select annotated"></a><br>Recovered later manual-select annotated</td>
 </tr>
 </table>
 
@@ -259,11 +311,11 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941.png" width="220" alt="Recovered NPC route frame"><br>Recovered NPC route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941-annotated.png" width="220" alt="Recovered NPC route annotated"><br>Recovered NPC route annotated</td>
-<td width="20%"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="NPC detail crop"><br>NPC detail crop</td>
-<td width="20%"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956.png" width="220" alt="Recovered later route frame"><br>Recovered later route frame</td>
-<td width="20%"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956-annotated.png" width="220" alt="Recovered later route annotated"><br>Recovered later route annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941.png"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941.png" width="220" alt="Recovered NPC route frame"></a><br>Recovered NPC route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941-annotated.png"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f2570-t85917941-annotated.png" width="220" alt="Recovered NPC route annotated"></a><br>Recovered NPC route annotated</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-npc-detail-crop.png"><img src="history/screenshots/a35-dev19-npc-detail-crop.png" width="220" alt="NPC detail crop"></a><br>NPC detail crop</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956.png"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956.png" width="220" alt="Recovered later route frame"></a><br>Recovered later route frame</td>
+<td width="20%"><a href="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956-annotated.png"><img src="history/screenshots/a35-dev19-vita-manual-select-interactive-f4146-t118405956-annotated.png" width="220" alt="Recovered later route annotated"></a><br>Recovered later route annotated</td>
 </tr>
 </table>
 
@@ -278,7 +330,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev20-vita-first-interactive-player-frame-f1-t30968807.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev20-vita-first-interactive-player-frame-f1-t30968807.png"><img src="history/screenshots/a35-dev20-vita-first-interactive-player-frame-f1-t30968807.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -288,7 +340,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev21-vita-first-interactive-player-frame-f1-t30678441.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev21-vita-first-interactive-player-frame-f1-t30678441.png"><img src="history/screenshots/a35-dev21-vita-first-interactive-player-frame-f1-t30678441.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -298,7 +350,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev24-vita-first-interactive-player-frame-f1-t31590612.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev24-vita-first-interactive-player-frame-f1-t31590612.png"><img src="history/screenshots/a35-dev24-vita-first-interactive-player-frame-f1-t31590612.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -308,7 +360,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev42-vita-first-interactive-player-frame-f1-t33048100.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev42-vita-first-interactive-player-frame-f1-t33048100.png"><img src="history/screenshots/a35-dev42-vita-first-interactive-player-frame-f1-t33048100.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -318,7 +370,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev43-loading-record.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev43-loading-record.png"><img src="history/screenshots/a35-dev43-loading-record.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -328,7 +380,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev44-vita-first-interactive-player-frame-f1-t32936764.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev44-vita-first-interactive-player-frame-f1-t32936764.png"><img src="history/screenshots/a35-dev44-vita-first-interactive-player-frame-f1-t32936764.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -338,7 +390,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev45-loading-replay.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev45-loading-replay.png"><img src="history/screenshots/a35-dev45-loading-replay.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -348,7 +400,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev46-loading-replay.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev46-loading-replay.png"><img src="history/screenshots/a35-dev46-loading-replay.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -358,7 +410,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev47-vita-first-interactive-player-frame-f1-t32303654.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev47-vita-first-interactive-player-frame-f1-t32303654.png"><img src="history/screenshots/a35-dev47-vita-first-interactive-player-frame-f1-t32303654.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -368,7 +420,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev78-loading-physical.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev78-loading-physical.png"><img src="history/screenshots/a35-dev78-loading-physical.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -378,7 +430,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev79-vita-first-interactive-player-frame-f1-t39743964.png" width="220" alt="Physical Vita: diagnostic capture"><br>Physical Vita: diagnostic capture</td>
+<td width="20%"><a href="history/screenshots/a35-dev79-vita-first-interactive-player-frame-f1-t39743964.png"><img src="history/screenshots/a35-dev79-vita-first-interactive-player-frame-f1-t39743964.png" width="220" alt="Physical Vita: diagnostic capture"></a><br>Physical Vita: diagnostic capture</td>
 </tr>
 </table>
 
@@ -388,10 +440,10 @@ All four raw capture records returned for Dev82 are retained here. They contain 
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev82-vita-original-loading-screen-t54494725.png" width="220" alt="Original loading frame t54494725 — full-frame vertically inverted loading UI"><br>Original loading frame t54494725 — full-frame vertically inverted loading UI</td>
-<td width="20%"><img src="history/screenshots/a35-dev82-vita-original-loading-screen-t67280479.png" width="220" alt="Original loading frame t67280479 — letterboxed vertically inverted loading UI"><br>Original loading frame t67280479 — letterboxed vertically inverted loading UI</td>
-<td width="20%"><img src="history/screenshots/a35-dev82-vita-first-interactive-frame-t64590857.png" width="220" alt="First interactive record t64590857 — byte-identical to full-frame inverted loading image"><br>First interactive record t64590857 — byte-identical to full-frame inverted loading image</td>
-<td width="20%"><img src="history/screenshots/a35-dev82-vita-first-interactive-frame-t88041059.png" width="220" alt="First interactive frame t88041059 — black framebuffer with partial weapon/ammo HUD"><br>First interactive frame t88041059 — black framebuffer with partial weapon/ammo HUD</td>
+<td width="20%"><a href="history/screenshots/a35-dev82-vita-original-loading-screen-t54494725.png"><img src="history/screenshots/a35-dev82-vita-original-loading-screen-t54494725.png" width="220" alt="Original loading frame t54494725 — full-frame vertically inverted loading UI"></a><br>Original loading frame t54494725 — full-frame vertically inverted loading UI</td>
+<td width="20%"><a href="history/screenshots/a35-dev82-vita-original-loading-screen-t67280479.png"><img src="history/screenshots/a35-dev82-vita-original-loading-screen-t67280479.png" width="220" alt="Original loading frame t67280479 — letterboxed vertically inverted loading UI"></a><br>Original loading frame t67280479 — letterboxed vertically inverted loading UI</td>
+<td width="20%"><a href="history/screenshots/a35-dev82-vita-first-interactive-frame-t64590857.png"><img src="history/screenshots/a35-dev82-vita-first-interactive-frame-t64590857.png" width="220" alt="First interactive record t64590857 — byte-identical to full-frame inverted loading image"></a><br>First interactive record t64590857 — byte-identical to full-frame inverted loading image</td>
+<td width="20%"><a href="history/screenshots/a35-dev82-vita-first-interactive-frame-t88041059.png"><img src="history/screenshots/a35-dev82-vita-first-interactive-frame-t88041059.png" width="220" alt="First interactive frame t88041059 — black framebuffer with partial weapon/ammo HUD"></a><br>First interactive frame t88041059 — black framebuffer with partial weapon/ammo HUD</td>
 </tr>
 </table>
 
@@ -399,7 +451,7 @@ All four raw capture records returned for Dev82 are retained here. They contain 
 
 <table>
 <tr>
-<td width="20%"><img src="history/physical-captures/dev84-000.png" width="220" alt="Physical PS Vita: Loading-screen diagnostic with missing text"><br>Physical PS Vita: Loading-screen diagnostic with missing text</td>
+<td width="20%"><a href="history/physical-captures/dev84-000.png"><img src="history/physical-captures/dev84-000.png" width="220" alt="Physical PS Vita: Loading-screen diagnostic with missing text"></a><br>Physical PS Vita: Loading-screen diagnostic with missing text</td>
 </tr>
 </table>
 
@@ -413,7 +465,7 @@ The exact returned physical capture shows loading artwork, but the original WWUI
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev86-vita-original-loading-screen-level-ready-t119137636-annotated.png" width="220" alt="Original loading screen at level-ready — returned physical capture; original loading panels render, but original UI labels are absent"><br>Original loading screen at level-ready — returned physical capture; original loading panels render, but original UI labels are absent</td>
+<td width="20%"><a href="history/screenshots/a35-dev86-vita-original-loading-screen-level-ready-t119137636-annotated.png"><img src="history/screenshots/a35-dev86-vita-original-loading-screen-level-ready-t119137636-annotated.png" width="220" alt="Original loading screen at level-ready — returned physical capture; original loading panels render, but original UI labels are absent"></a><br>Original loading screen at level-ready — returned physical capture; original loading panels render, but original UI labels are absent</td>
 </tr>
 </table>
 
@@ -423,15 +475,15 @@ Six selected stills are derived from the user-finalized 200.917-second physical-
 
 <table>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-t0020s.png" width="220" alt="Settled exterior M00 route"><br>Settled exterior M00 route</td>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Exterior NPC encounter"><br>Exterior NPC encounter</td>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-warfactory-door-t0080s.png" width="220" alt="War-factory door approach"><br>War-factory door approach</td>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-console-t0120s.png" width="220" alt="Interior console/gameplay HUD"><br>Interior console/gameplay HUD</td>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-npc-t0160s.png" width="220" alt="Interior NPC encounter"><br>Interior NPC encounter</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-exterior-t0020s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-t0020s.png" width="220" alt="Settled exterior M00 route"></a><br>Settled exterior M00 route</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-exterior-npc-t0040s.png" width="220" alt="Exterior NPC encounter"></a><br>Exterior NPC encounter</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-warfactory-door-t0080s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-warfactory-door-t0080s.png" width="220" alt="War-factory door approach"></a><br>War-factory door approach</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-interior-console-t0120s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-console-t0120s.png" width="220" alt="Interior console/gameplay HUD"></a><br>Interior console/gameplay HUD</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-interior-npc-t0160s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-npc-t0160s.png" width="220" alt="Interior NPC encounter"></a><br>Interior NPC encounter</td>
 </tr>
 <tr>
-<td width="20%"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-objective-t0190s.png" width="220" alt="Interior objective-area view"><br>Interior objective-area view</td>
-<td width="20%"><img src="history/physical-captures/dev87-002.png" width="220" alt="Physical PS Vita: Tutorial world, NPC and weapon HUD"><br>Physical PS Vita: Tutorial world, NPC and weapon HUD</td>
+<td width="20%"><a href="history/screenshots/a35-dev87-vita-recorder-m00-interior-objective-t0190s.png"><img src="history/screenshots/a35-dev87-vita-recorder-m00-interior-objective-t0190s.png" width="220" alt="Interior objective-area view"></a><br>Interior objective-area view</td>
+<td width="20%"><a href="history/physical-captures/dev87-002.png"><img src="history/physical-captures/dev87-002.png" width="220" alt="Physical PS Vita: Tutorial world, NPC and weapon HUD"></a><br>Physical PS Vita: Tutorial world, NPC and weapon HUD</td>
 </tr>
 </table>
 
@@ -445,7 +497,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev104-000.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev104-000.png"><img src="history/build-captures/dev104-000.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -457,7 +509,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev105-001.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev105-001.png"><img src="history/build-captures/dev105-001.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -469,7 +521,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev106-002.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev106-002.png"><img src="history/build-captures/dev106-002.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -481,7 +533,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev109-003.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev109-003.png"><img src="history/build-captures/dev109-003.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -493,7 +545,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev111-004.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev111-004.png"><img src="history/build-captures/dev111-004.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -505,7 +557,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev113-005.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev113-005.png"><img src="history/build-captures/dev113-005.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -517,7 +569,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev114-006.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev114-006.png"><img src="history/build-captures/dev114-006.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -529,7 +581,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev115-007.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev115-007.png"><img src="history/build-captures/dev115-007.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -541,7 +593,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev116-008.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev116-008.png"><img src="history/build-captures/dev116-008.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -553,8 +605,8 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev117-009.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
-<td width="20%"><img src="history/build-captures/dev117-001.png" width="220" alt="Vita3K: Tutorial exterior and weapon HUD"><br>Vita3K: Tutorial exterior and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev117-009.png"><img src="history/build-captures/dev117-009.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev117-001.png"><img src="history/build-captures/dev117-001.png" width="220" alt="Vita3K: Tutorial exterior and weapon HUD"></a><br>Vita3K: Tutorial exterior and weapon HUD</td>
 </tr>
 </table>
 
@@ -567,7 +619,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev118-010.png" width="220" alt="Vita3K: Tutorial exterior, NPC and weapon HUD"><br>Vita3K: Tutorial exterior, NPC and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev118-010.png"><img src="history/build-captures/dev118-010.png" width="220" alt="Vita3K: Tutorial exterior, NPC and weapon HUD"></a><br>Vita3K: Tutorial exterior, NPC and weapon HUD</td>
 </tr>
 </table>
 
@@ -579,7 +631,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev119-013.png" width="220" alt="Vita3K: Demo credits"><br>Vita3K: Demo credits</td>
+<td width="20%"><a href="history/build-captures/dev119-013.png"><img src="history/build-captures/dev119-013.png" width="220" alt="Vita3K: Demo credits"></a><br>Vita3K: Demo credits</td>
 </tr>
 </table>
 
@@ -591,8 +643,8 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev120-015.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
-<td width="20%"><img src="history/build-captures/dev120-003.png" width="220" alt="Vita3K: Tutorial interior and weapon HUD"><br>Vita3K: Tutorial interior and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev120-015.png"><img src="history/build-captures/dev120-015.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev120-003.png"><img src="history/build-captures/dev120-003.png" width="220" alt="Vita3K: Tutorial interior and weapon HUD"></a><br>Vita3K: Tutorial interior and weapon HUD</td>
 </tr>
 </table>
 
@@ -605,7 +657,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev121-017.png" width="220" alt="Vita3K: Tutorial vehicle view"><br>Vita3K: Tutorial vehicle view</td>
+<td width="20%"><a href="history/build-captures/dev121-017.png"><img src="history/build-captures/dev121-017.png" width="220" alt="Vita3K: Tutorial vehicle view"></a><br>Vita3K: Tutorial vehicle view</td>
 </tr>
 </table>
 
@@ -617,7 +669,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev122-018.png" width="220" alt="Vita3K: Blank emulator window"><br>Vita3K: Blank emulator window</td>
+<td width="20%"><a href="history/build-captures/dev122-018.png"><img src="history/build-captures/dev122-018.png" width="220" alt="Vita3K: Blank emulator window"></a><br>Vita3K: Blank emulator window</td>
 </tr>
 </table>
 
@@ -629,7 +681,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev123-020.png" width="220" alt="Vita3K: Tutorial interior and weapon HUD"><br>Vita3K: Tutorial interior and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev123-020.png"><img src="history/build-captures/dev123-020.png" width="220" alt="Vita3K: Tutorial interior and weapon HUD"></a><br>Vita3K: Tutorial interior and weapon HUD</td>
 </tr>
 </table>
 
@@ -641,7 +693,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/physical-captures/dev124-004.png" width="220" alt="Physical PS Vita: Tutorial loading screen"><br>Physical PS Vita: Tutorial loading screen</td>
+<td width="20%"><a href="history/physical-captures/dev124-004.png"><img src="history/physical-captures/dev124-004.png" width="220" alt="Physical PS Vita: Tutorial loading screen"></a><br>Physical PS Vita: Tutorial loading screen</td>
 </tr>
 </table>
 
@@ -653,7 +705,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/physical-captures/dev126-005.png" width="220" alt="Physical PS Vita: Tutorial loading screen"><br>Physical PS Vita: Tutorial loading screen</td>
+<td width="20%"><a href="history/physical-captures/dev126-005.png"><img src="history/physical-captures/dev126-005.png" width="220" alt="Physical PS Vita: Tutorial loading screen"></a><br>Physical PS Vita: Tutorial loading screen</td>
 </tr>
 </table>
 
@@ -665,7 +717,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev127-022.png" width="220" alt="Vita3K: Overlapping menu text diagnostic"><br>Vita3K: Overlapping menu text diagnostic</td>
+<td width="20%"><a href="history/build-captures/dev127-022.png"><img src="history/build-captures/dev127-022.png" width="220" alt="Vita3K: Overlapping menu text diagnostic"></a><br>Vita3K: Overlapping menu text diagnostic</td>
 </tr>
 </table>
 
@@ -677,7 +729,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev128-026.png" width="220" alt="Vita3K: EVA data links"><br>Vita3K: EVA data links</td>
+<td width="20%"><a href="history/build-captures/dev128-026.png"><img src="history/build-captures/dev128-026.png" width="220" alt="Vita3K: EVA data links"></a><br>Vita3K: EVA data links</td>
 </tr>
 </table>
 
@@ -689,7 +741,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev129-029.png" width="220" alt="Vita3K: Tutorial interior NPC and weapon HUD"><br>Vita3K: Tutorial interior NPC and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev129-029.png"><img src="history/build-captures/dev129-029.png" width="220" alt="Vita3K: Tutorial interior NPC and weapon HUD"></a><br>Vita3K: Tutorial interior NPC and weapon HUD</td>
 </tr>
 </table>
 
@@ -701,7 +753,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev130-032.png" width="220" alt="Vita3K: Audio configuration menu"><br>Vita3K: Audio configuration menu</td>
+<td width="20%"><a href="history/build-captures/dev130-032.png"><img src="history/build-captures/dev130-032.png" width="220" alt="Vita3K: Audio configuration menu"></a><br>Vita3K: Audio configuration menu</td>
 </tr>
 </table>
 
@@ -713,7 +765,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev131-035.png" width="220" alt="Vita3K: Exit confirmation"><br>Vita3K: Exit confirmation</td>
+<td width="20%"><a href="history/build-captures/dev131-035.png"><img src="history/build-captures/dev131-035.png" width="220" alt="Vita3K: Exit confirmation"></a><br>Vita3K: Exit confirmation</td>
 </tr>
 </table>
 
@@ -725,7 +777,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev132-038.png" width="220" alt="Vita3K: Save dialog"><br>Vita3K: Save dialog</td>
+<td width="20%"><a href="history/build-captures/dev132-038.png"><img src="history/build-captures/dev132-038.png" width="220" alt="Vita3K: Save dialog"></a><br>Vita3K: Save dialog</td>
 </tr>
 </table>
 
@@ -737,8 +789,8 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev133-040.png" width="220" alt="Vita3K: Tutorial loading screen"><br>Vita3K: Tutorial loading screen</td>
-<td width="20%"><img src="media/vita3k/dev133-eva-objectives.png" width="220" alt="Vita3K: Tutorial EVA objectives"><br>Vita3K: Tutorial EVA objectives</td>
+<td width="20%"><a href="history/build-captures/dev133-040.png"><img src="history/build-captures/dev133-040.png" width="220" alt="Vita3K: Tutorial loading screen"></a><br>Vita3K: Tutorial loading screen</td>
+<td width="20%"><a href="media/vita3k/dev133-eva-objectives.png"><img src="media/vita3k/dev133-eva-objectives.png" width="220" alt="Vita3K: Tutorial EVA objectives"></a><br>Vita3K: Tutorial EVA objectives</td>
 </tr>
 </table>
 
@@ -751,10 +803,10 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev134-044.png" width="220" alt="Vita3K: Controller help overlay"><br>Vita3K: Controller help overlay</td>
-<td width="20%"><img src="history/physical-captures/dev134-006.png" width="220" alt="Physical PS Vita: Demo credits"><br>Physical PS Vita: Demo credits</td>
-<td width="20%"><img src="history/physical-captures/dev134-007.png" width="220" alt="Physical PS Vita: Tutorial loading screen"><br>Physical PS Vita: Tutorial loading screen</td>
-<td width="20%"><img src="media/vita3k/dev134-eva-data.png" width="220" alt="Vita3K: Tutorial EVA data screen"><br>Vita3K: Tutorial EVA data screen</td>
+<td width="20%"><a href="history/build-captures/dev134-044.png"><img src="history/build-captures/dev134-044.png" width="220" alt="Vita3K: Controller help overlay"></a><br>Vita3K: Controller help overlay</td>
+<td width="20%"><a href="history/physical-captures/dev134-006.png"><img src="history/physical-captures/dev134-006.png" width="220" alt="Physical PS Vita: Demo credits"></a><br>Physical PS Vita: Demo credits</td>
+<td width="20%"><a href="history/physical-captures/dev134-007.png"><img src="history/physical-captures/dev134-007.png" width="220" alt="Physical PS Vita: Tutorial loading screen"></a><br>Physical PS Vita: Tutorial loading screen</td>
+<td width="20%"><a href="media/vita3k/dev134-eva-data.png"><img src="media/vita3k/dev134-eva-data.png" width="220" alt="Vita3K: Tutorial EVA data screen"></a><br>Vita3K: Tutorial EVA data screen</td>
 </tr>
 </table>
 
@@ -769,7 +821,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev135-046.png" width="220" alt="Vita3K: Startup movie frame"><br>Vita3K: Startup movie frame</td>
+<td width="20%"><a href="history/build-captures/dev135-046.png"><img src="history/build-captures/dev135-046.png" width="220" alt="Vita3K: Startup movie frame"></a><br>Vita3K: Startup movie frame</td>
 </tr>
 </table>
 
@@ -781,7 +833,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev137-049.png" width="220" alt="Vita3K: Startup movie frame"><br>Vita3K: Startup movie frame</td>
+<td width="20%"><a href="history/build-captures/dev137-049.png"><img src="history/build-captures/dev137-049.png" width="220" alt="Vita3K: Startup movie frame"></a><br>Vita3K: Startup movie frame</td>
 </tr>
 </table>
 
@@ -793,7 +845,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev138-053.png" width="220" alt="Vita3K: Campaign difficulty selection"><br>Vita3K: Campaign difficulty selection</td>
+<td width="20%"><a href="history/build-captures/dev138-053.png"><img src="history/build-captures/dev138-053.png" width="220" alt="Vita3K: Campaign difficulty selection"></a><br>Vita3K: Campaign difficulty selection</td>
 </tr>
 </table>
 
@@ -805,7 +857,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev139-055.png" width="220" alt="Vita3K: Startup movie frame"><br>Vita3K: Startup movie frame</td>
+<td width="20%"><a href="history/build-captures/dev139-055.png"><img src="history/build-captures/dev139-055.png" width="220" alt="Vita3K: Startup movie frame"></a><br>Vita3K: Startup movie frame</td>
 </tr>
 </table>
 
@@ -817,7 +869,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev140-059.png" width="220" alt="Vita3K: Beach world and weapon HUD"><br>Vita3K: Beach world and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev140-059.png"><img src="history/build-captures/dev140-059.png" width="220" alt="Vita3K: Beach world and weapon HUD"></a><br>Vita3K: Beach world and weapon HUD</td>
 </tr>
 </table>
 
@@ -829,7 +881,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev141-061.png" width="220" alt="Vita3K: Campaign loading presentation"><br>Vita3K: Campaign loading presentation</td>
+<td width="20%"><a href="history/build-captures/dev141-061.png"><img src="history/build-captures/dev141-061.png" width="220" alt="Vita3K: Campaign loading presentation"></a><br>Vita3K: Campaign loading presentation</td>
 </tr>
 </table>
 
@@ -841,7 +893,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev143-065.png" width="220" alt="Vita3K: Loading screen"><br>Vita3K: Loading screen</td>
+<td width="20%"><a href="history/build-captures/dev143-065.png"><img src="history/build-captures/dev143-065.png" width="220" alt="Vita3K: Loading screen"></a><br>Vita3K: Loading screen</td>
 </tr>
 </table>
 
@@ -853,7 +905,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev144-068.png" width="220" alt="Vita3K: Startup logo"><br>Vita3K: Startup logo</td>
+<td width="20%"><a href="history/build-captures/dev144-068.png"><img src="history/build-captures/dev144-068.png" width="220" alt="Vita3K: Startup logo"></a><br>Vita3K: Startup logo</td>
 </tr>
 </table>
 
@@ -865,7 +917,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev145-071.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"><br>Vita3K: Campaign canyon and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev145-071.png"><img src="history/build-captures/dev145-071.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"></a><br>Vita3K: Campaign canyon and weapon HUD</td>
 </tr>
 </table>
 
@@ -877,7 +929,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev146-074.png" width="220" alt="Vita3K: Campaign canyon cinematic"><br>Vita3K: Campaign canyon cinematic</td>
+<td width="20%"><a href="history/build-captures/dev146-074.png"><img src="history/build-captures/dev146-074.png" width="220" alt="Vita3K: Campaign canyon cinematic"></a><br>Vita3K: Campaign canyon cinematic</td>
 </tr>
 </table>
 
@@ -889,7 +941,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev147-077.png" width="220" alt="Vita3K: The Scorpion Hunters loading screen"><br>Vita3K: The Scorpion Hunters loading screen</td>
+<td width="20%"><a href="history/build-captures/dev147-077.png"><img src="history/build-captures/dev147-077.png" width="220" alt="Vita3K: The Scorpion Hunters loading screen"></a><br>Vita3K: The Scorpion Hunters loading screen</td>
 </tr>
 </table>
 
@@ -901,7 +953,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev148-080.png" width="220" alt="Vita3K: Campaign canyon cinematic with NPCs"><br>Vita3K: Campaign canyon cinematic with NPCs</td>
+<td width="20%"><a href="history/build-captures/dev148-080.png"><img src="history/build-captures/dev148-080.png" width="220" alt="Vita3K: Campaign canyon cinematic with NPCs"></a><br>Vita3K: Campaign canyon cinematic with NPCs</td>
 </tr>
 </table>
 
@@ -913,7 +965,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev149-082.png" width="220" alt="Vita3K: The Scorpion Hunters loading screen"><br>Vita3K: The Scorpion Hunters loading screen</td>
+<td width="20%"><a href="history/build-captures/dev149-082.png"><img src="history/build-captures/dev149-082.png" width="220" alt="Vita3K: The Scorpion Hunters loading screen"></a><br>Vita3K: The Scorpion Hunters loading screen</td>
 </tr>
 </table>
 
@@ -925,7 +977,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev150-085.png" width="220" alt="Vita3K: Startup diagnostic text"><br>Vita3K: Startup diagnostic text</td>
+<td width="20%"><a href="history/build-captures/dev150-085.png"><img src="history/build-captures/dev150-085.png" width="220" alt="Vita3K: Startup diagnostic text"></a><br>Vita3K: Startup diagnostic text</td>
 </tr>
 </table>
 
@@ -937,7 +989,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev151-089.png" width="220" alt="Vita3K: Havoc cinematic frame"><br>Vita3K: Havoc cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev151-089.png"><img src="history/build-captures/dev151-089.png" width="220" alt="Vita3K: Havoc cinematic frame"></a><br>Vita3K: Havoc cinematic frame</td>
 </tr>
 </table>
 
@@ -949,7 +1001,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev152-092.png" width="220" alt="Vita3K: Campaign NPC cinematic frame"><br>Vita3K: Campaign NPC cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev152-092.png"><img src="history/build-captures/dev152-092.png" width="220" alt="Vita3K: Campaign NPC cinematic frame"></a><br>Vita3K: Campaign NPC cinematic frame</td>
 </tr>
 </table>
 
@@ -961,7 +1013,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev153-095.png" width="220" alt="Vita3K: Campaign vehicle cinematic frame"><br>Vita3K: Campaign vehicle cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev153-095.png"><img src="history/build-captures/dev153-095.png" width="220" alt="Vita3K: Campaign vehicle cinematic frame"></a><br>Vita3K: Campaign vehicle cinematic frame</td>
 </tr>
 </table>
 
@@ -973,7 +1025,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev154-098.png" width="220" alt="Vita3K: Campaign NPC cinematic frame"><br>Vita3K: Campaign NPC cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev154-098.png"><img src="history/build-captures/dev154-098.png" width="220" alt="Vita3K: Campaign NPC cinematic frame"></a><br>Vita3K: Campaign NPC cinematic frame</td>
 </tr>
 </table>
 
@@ -985,7 +1037,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev155-101.png" width="220" alt="Vita3K: Campaign NPCs and HUD"><br>Vita3K: Campaign NPCs and HUD</td>
+<td width="20%"><a href="history/build-captures/dev155-101.png"><img src="history/build-captures/dev155-101.png" width="220" alt="Vita3K: Campaign NPCs and HUD"></a><br>Vita3K: Campaign NPCs and HUD</td>
 </tr>
 </table>
 
@@ -997,7 +1049,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev156-103.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev156-103.png"><img src="history/build-captures/dev156-103.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1009,7 +1061,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev157-104.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev157-104.png"><img src="history/build-captures/dev157-104.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1021,7 +1073,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev158-105.png" width="220" alt="Vita3K: Campaign vehicles cinematic frame"><br>Vita3K: Campaign vehicles cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev158-105.png"><img src="history/build-captures/dev158-105.png" width="220" alt="Vita3K: Campaign vehicles cinematic frame"></a><br>Vita3K: Campaign vehicles cinematic frame</td>
 </tr>
 </table>
 
@@ -1033,7 +1085,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev159-108.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev159-108.png"><img src="history/build-captures/dev159-108.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1045,7 +1097,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev161-110.png" width="220" alt="Vita3K: Campaign Humvee cinematic frame"><br>Vita3K: Campaign Humvee cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev161-110.png"><img src="history/build-captures/dev161-110.png" width="220" alt="Vita3K: Campaign Humvee cinematic frame"></a><br>Vita3K: Campaign Humvee cinematic frame</td>
 </tr>
 </table>
 
@@ -1057,7 +1109,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev162-112.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"><br>Vita3K: Campaign canyon and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev162-112.png"><img src="history/build-captures/dev162-112.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"></a><br>Vita3K: Campaign canyon and weapon HUD</td>
 </tr>
 </table>
 
@@ -1069,7 +1121,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev163-115.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"><br>Vita3K: Campaign canyon and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev163-115.png"><img src="history/build-captures/dev163-115.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"></a><br>Vita3K: Campaign canyon and weapon HUD</td>
 </tr>
 </table>
 
@@ -1081,7 +1133,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev164-118.png" width="220" alt="Vita3K: Campaign NPC cinematic frame with rendering defect"><br>Vita3K: Campaign NPC cinematic frame with rendering defect</td>
+<td width="20%"><a href="history/build-captures/dev164-118.png"><img src="history/build-captures/dev164-118.png" width="220" alt="Vita3K: Campaign NPC cinematic frame with rendering defect"></a><br>Vita3K: Campaign NPC cinematic frame with rendering defect</td>
 </tr>
 </table>
 
@@ -1093,7 +1145,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev168-120.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev168-120.png"><img src="history/build-captures/dev168-120.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1105,7 +1157,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev169-122.png" width="220" alt="Vita3K: Tiberium field and weapon HUD"><br>Vita3K: Tiberium field and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev169-122.png"><img src="history/build-captures/dev169-122.png" width="220" alt="Vita3K: Tiberium field and weapon HUD"></a><br>Vita3K: Tiberium field and weapon HUD</td>
 </tr>
 </table>
 
@@ -1117,7 +1169,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev170-125.png" width="220" alt="Vita3K: Campaign vehicles and NPCs cinematic frame"><br>Vita3K: Campaign vehicles and NPCs cinematic frame</td>
+<td width="20%"><a href="history/build-captures/dev170-125.png"><img src="history/build-captures/dev170-125.png" width="220" alt="Vita3K: Campaign vehicles and NPCs cinematic frame"></a><br>Vita3K: Campaign vehicles and NPCs cinematic frame</td>
 </tr>
 </table>
 
@@ -1129,7 +1181,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev171-128.png" width="220" alt="Vita3K: Campaign base perimeter and weapon HUD"><br>Vita3K: Campaign base perimeter and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev171-128.png"><img src="history/build-captures/dev171-128.png" width="220" alt="Vita3K: Campaign base perimeter and weapon HUD"></a><br>Vita3K: Campaign base perimeter and weapon HUD</td>
 </tr>
 </table>
 
@@ -1141,7 +1193,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev172-130.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev172-130.png"><img src="history/build-captures/dev172-130.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1153,7 +1205,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev173-132.png" width="220" alt="Vita3K: Campaign helicopter and weapon HUD"><br>Vita3K: Campaign helicopter and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev173-132.png"><img src="history/build-captures/dev173-132.png" width="220" alt="Vita3K: Campaign helicopter and weapon HUD"></a><br>Vita3K: Campaign helicopter and weapon HUD</td>
 </tr>
 </table>
 
@@ -1165,7 +1217,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev174-135.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"><br>Vita3K: Campaign canyon and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev174-135.png"><img src="history/build-captures/dev174-135.png" width="220" alt="Vita3K: Campaign canyon and weapon HUD"></a><br>Vita3K: Campaign canyon and weapon HUD</td>
 </tr>
 </table>
 
@@ -1177,7 +1229,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev175-137.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev175-137.png"><img src="history/build-captures/dev175-137.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1189,7 +1241,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev177-138.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev177-138.png"><img src="history/build-captures/dev177-138.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1201,7 +1253,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev179-139.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev179-139.png"><img src="history/build-captures/dev179-139.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1213,7 +1265,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev181-140.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev181-140.png"><img src="history/build-captures/dev181-140.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1225,7 +1277,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev182-141.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev182-141.png"><img src="history/build-captures/dev182-141.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1237,7 +1289,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev183-142.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev183-142.png"><img src="history/build-captures/dev183-142.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1249,7 +1301,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev184-143.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev184-143.png"><img src="history/build-captures/dev184-143.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1261,7 +1313,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev185-144.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev185-144.png"><img src="history/build-captures/dev185-144.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1273,7 +1325,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev186-145.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev186-145.png"><img src="history/build-captures/dev186-145.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1285,7 +1337,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev189-146.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev189-146.png"><img src="history/build-captures/dev189-146.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1297,7 +1349,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev190-147.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev190-147.png"><img src="history/build-captures/dev190-147.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1309,7 +1361,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev192-148.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev192-148.png"><img src="history/build-captures/dev192-148.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1321,7 +1373,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev194-149.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev194-149.png"><img src="history/build-captures/dev194-149.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1333,8 +1385,8 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev195-151.png" width="220" alt="Vita3K: Purchase terminal and weapon HUD"><br>Vita3K: Purchase terminal and weapon HUD</td>
-<td width="20%"><img src="media/vita3k/dev195-purchase-terminal-diagnostic.png" width="220" alt="Vita3K: Purchase terminal diagnostic; connection interrupted, not successful-join evidence"><br>Vita3K: Purchase terminal diagnostic; connection interrupted, not successful-join evidence</td>
+<td width="20%"><a href="history/build-captures/dev195-151.png"><img src="history/build-captures/dev195-151.png" width="220" alt="Vita3K: Purchase terminal and weapon HUD"></a><br>Vita3K: Purchase terminal and weapon HUD</td>
+<td width="20%"><a href="media/vita3k/dev195-purchase-terminal-diagnostic.png"><img src="media/vita3k/dev195-purchase-terminal-diagnostic.png" width="220" alt="Vita3K: Purchase terminal diagnostic; connection interrupted, not successful-join evidence"></a><br>Vita3K: Purchase terminal diagnostic; connection interrupted, not successful-join evidence</td>
 </tr>
 </table>
 
@@ -1347,7 +1399,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev196-153.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev196-153.png"><img src="history/build-captures/dev196-153.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1359,11 +1411,11 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev197-155.png" width="220" alt="Vita3K: Rescue and Retribution loading screen"><br>Vita3K: Rescue and Retribution loading screen</td>
-<td width="20%"><img src="history/physical-captures/dev197-008.png" width="220" alt="Physical PSTV: Exit confirmation"><br>Physical PSTV: Exit confirmation</td>
-<td width="20%"><img src="history/physical-captures/dev197-009.png" width="220" alt="Physical PSTV: The Scorpion Hunters loading screen"><br>Physical PSTV: The Scorpion Hunters loading screen</td>
-<td width="20%"><img src="media/pstv/dev197-m13-loading.png" width="220" alt="Physical PSTV: M13 loading screen; PC keyboard prompts remain visible"><br>Physical PSTV: M13 loading screen; PC keyboard prompts remain visible</td>
-<td width="20%"><img src="media/pstv/dev197-exit-confirmation.png" width="220" alt="Physical PSTV: Exit confirmation; this frame alone does not demonstrate completed exit"><br>Physical PSTV: Exit confirmation; this frame alone does not demonstrate completed exit</td>
+<td width="20%"><a href="history/build-captures/dev197-155.png"><img src="history/build-captures/dev197-155.png" width="220" alt="Vita3K: Rescue and Retribution loading screen"></a><br>Vita3K: Rescue and Retribution loading screen</td>
+<td width="20%"><a href="history/physical-captures/dev197-008.png"><img src="history/physical-captures/dev197-008.png" width="220" alt="Physical PSTV: Exit confirmation"></a><br>Physical PSTV: Exit confirmation</td>
+<td width="20%"><a href="history/physical-captures/dev197-009.png"><img src="history/physical-captures/dev197-009.png" width="220" alt="Physical PSTV: The Scorpion Hunters loading screen"></a><br>Physical PSTV: The Scorpion Hunters loading screen</td>
+<td width="20%"><a href="media/pstv/dev197-m13-loading.png"><img src="media/pstv/dev197-m13-loading.png" width="220" alt="Physical PSTV: M13 loading screen; PC keyboard prompts remain visible"></a><br>Physical PSTV: M13 loading screen; PC keyboard prompts remain visible</td>
+<td width="20%"><a href="media/pstv/dev197-exit-confirmation.png"><img src="media/pstv/dev197-exit-confirmation.png" width="220" alt="Physical PSTV: Exit confirmation; this frame alone does not demonstrate completed exit"></a><br>Physical PSTV: Exit confirmation; this frame alone does not demonstrate completed exit</td>
 </tr>
 </table>
 
@@ -1379,7 +1431,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev198-158.png" width="220" alt="Vita3K: Multiplayer interior and weapon HUD"><br>Vita3K: Multiplayer interior and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev198-158.png"><img src="history/build-captures/dev198-158.png" width="220" alt="Vita3K: Multiplayer interior and weapon HUD"></a><br>Vita3K: Multiplayer interior and weapon HUD</td>
 </tr>
 </table>
 
@@ -1391,7 +1443,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev199-160.png" width="220" alt="Vita3K: Black capture buffer"><br>Vita3K: Black capture buffer</td>
+<td width="20%"><a href="history/build-captures/dev199-160.png"><img src="history/build-captures/dev199-160.png" width="220" alt="Vita3K: Black capture buffer"></a><br>Vita3K: Black capture buffer</td>
 </tr>
 </table>
 
@@ -1403,9 +1455,9 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev200-161.png" width="220" alt="Vita3K: Multiplayer purchase dialog"><br>Vita3K: Multiplayer purchase dialog</td>
-<td width="20%"><img src="media/vita3k/dev200-rencorner-purchase-dialog.png" width="220" alt="Vita3K: RenCorner purchase dialog"><br>Vita3K: RenCorner purchase dialog</td>
-<td width="20%"><img src="media/vita3k/dev200-rencorner-purchase-response.png" width="220" alt="Vita3K: RenCorner purchase response"><br>Vita3K: RenCorner purchase response</td>
+<td width="20%"><a href="history/build-captures/dev200-161.png"><img src="history/build-captures/dev200-161.png" width="220" alt="Vita3K: Multiplayer purchase dialog"></a><br>Vita3K: Multiplayer purchase dialog</td>
+<td width="20%"><a href="media/vita3k/dev200-rencorner-purchase-dialog.png"><img src="media/vita3k/dev200-rencorner-purchase-dialog.png" width="220" alt="Vita3K: RenCorner purchase dialog"></a><br>Vita3K: RenCorner purchase dialog</td>
+<td width="20%"><a href="media/vita3k/dev200-rencorner-purchase-response.png"><img src="media/vita3k/dev200-rencorner-purchase-response.png" width="220" alt="Vita3K: RenCorner purchase response"></a><br>Vita3K: RenCorner purchase response</td>
 </tr>
 </table>
 
@@ -1418,7 +1470,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev201-164.png" width="220" alt="Vita3K: Multiplayer interior and weapon HUD"><br>Vita3K: Multiplayer interior and weapon HUD</td>
+<td width="20%"><a href="history/build-captures/dev201-164.png"><img src="history/build-captures/dev201-164.png" width="220" alt="Vita3K: Multiplayer interior and weapon HUD"></a><br>Vita3K: Multiplayer interior and weapon HUD</td>
 </tr>
 </table>
 
@@ -1430,10 +1482,10 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev202-167.png" width="220" alt="Vita3K: Multiplayer Practice interior and weapon HUD"><br>Vita3K: Multiplayer Practice interior and weapon HUD</td>
-<td width="20%"><img src="media/vita3k/dev202-main-menu.png" width="220" alt="Vita3K: Main menu"><br>Vita3K: Main menu</td>
-<td width="20%"><img src="media/vita3k/dev202-practice-loading.png" width="220" alt="Vita3K: Multiplayer Practice loading screen"><br>Vita3K: Multiplayer Practice loading screen</td>
-<td width="20%"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Vita3K: Multiplayer Practice world and HUD"><br>Vita3K: Multiplayer Practice world and HUD</td>
+<td width="20%"><a href="history/build-captures/dev202-167.png"><img src="history/build-captures/dev202-167.png" width="220" alt="Vita3K: Multiplayer Practice interior and weapon HUD"></a><br>Vita3K: Multiplayer Practice interior and weapon HUD</td>
+<td width="20%"><a href="media/vita3k/dev202-main-menu.png"><img src="media/vita3k/dev202-main-menu.png" width="220" alt="Vita3K: Main menu"></a><br>Vita3K: Main menu</td>
+<td width="20%"><a href="media/vita3k/dev202-practice-loading.png"><img src="media/vita3k/dev202-practice-loading.png" width="220" alt="Vita3K: Multiplayer Practice loading screen"></a><br>Vita3K: Multiplayer Practice loading screen</td>
+<td width="20%"><a href="media/vita3k/dev202-practice-gameplay.png"><img src="media/vita3k/dev202-practice-gameplay.png" width="220" alt="Vita3K: Multiplayer Practice world and HUD"></a><br>Vita3K: Multiplayer Practice world and HUD</td>
 </tr>
 </table>
 
@@ -1446,7 +1498,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="media/vita3k/dev204-livearea.png" width="220" alt="Vita3K: LiveArea presentation, not gameplay"><br>Vita3K: LiveArea presentation, not gameplay</td>
+<td width="20%"><a href="media/vita3k/dev204-livearea.png"><img src="media/vita3k/dev204-livearea.png" width="220" alt="Vita3K: LiveArea presentation, not gameplay"></a><br>Vita3K: LiveArea presentation, not gameplay</td>
 </tr>
 </table>
 
@@ -1458,7 +1510,7 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev205-169.png" width="220" alt="Vita3K: Main menu"><br>Vita3K: Main menu</td>
+<td width="20%"><a href="history/build-captures/dev205-169.png"><img src="history/build-captures/dev205-169.png" width="220" alt="Vita3K: Main menu"></a><br>Vita3K: Main menu</td>
 </tr>
 </table>
 
@@ -1471,8 +1523,8 @@ Source evidence:
 
 <table>
 <tr>
-<td width="20%"><img src="history/build-captures/dev206-172.png" width="220" alt="Vita3K: Single-player menu"><br>Vita3K: Single-player menu</td>
-<td width="20%"><img src="media/vita3k/dev206-single-player-menu.png" width="220" alt="Vita3K: Single-player menu, not save/load verification"><br>Vita3K: Single-player menu, not save/load verification</td>
+<td width="20%"><a href="history/build-captures/dev206-172.png"><img src="history/build-captures/dev206-172.png" width="220" alt="Vita3K: Single-player menu"></a><br>Vita3K: Single-player menu</td>
+<td width="20%"><a href="media/vita3k/dev206-single-player-menu.png"><img src="media/vita3k/dev206-single-player-menu.png" width="220" alt="Vita3K: Single-player menu, not save/load verification"></a><br>Vita3K: Single-player menu, not save/load verification</td>
 </tr>
 </table>
 
@@ -1480,6 +1532,504 @@ Source evidence:
 
 - `managed/logs/dev206-save05-reload-01/window-090.png`
 - `dev206-save05-reload-01`
+
+### A3.5-dev246 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev246-buffer.png"><img src="history/campaign-captures/dev246-buffer.png" width="220" alt="Vita3K: Loading readback returned a black buffer. The display itself was not recorded."></a><br>Vita3K: Loading readback returned a black buffer. The display itself was not recorded.</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Vita3K · level-ready t26313954`
+
+### A3.5-dev326 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev326-m02-loading.png"><img src="history/campaign-captures/dev326-m02-loading.png" width="220" alt="Physical Vita: M02 QuickSave B briefing with black bars at both sides"></a><br>Physical Vita: M02 QuickSave B briefing with black bars at both sides</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Handheld M02 QuickSave B · loading t28078588`
+
+### A3.5-dev327 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev327-m02-loading.png"><img src="history/campaign-captures/dev327-m02-loading.png" width="220" alt="Physical Vita: M02 QuickSave B briefing fills the 960 × 544 viewport"></a><br>Physical Vita: M02 QuickSave B briefing fills the 960 × 544 viewport</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Handheld M02 QuickSave B · loading t26493377`
+
+### A3.5-dev367 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev367-m13-canyon.png"><img src="history/campaign-captures/dev367-m13-canyon.png" width="220" alt="Physical PSTV: M13 squad at the mouth of the canyon"></a><br>Physical PSTV: M13 squad at the mouth of the canyon</td>
+<td width="20%"><a href="history/campaign-captures/dev367-m13-path.png"><img src="history/campaign-captures/dev367-m13-path.png" width="220" alt="Physical PSTV: M13 road between the rock faces"></a><br>Physical PSTV: M13 road between the rock faces</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `PSTV M13 · Select frame 3358`
+- `PSTV M13 · Select frame 4016`
+
+### A3.5-dev470 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev470-m02-dam.png"><img src="history/campaign-captures/dev470-m02-dam.png" width="220" alt="Physical PSTV: M02 dam approach with snow and the squad indicator"></a><br>Physical PSTV: M02 dam approach with snow and the squad indicator</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev470-m02-b · Select frame 526`
+
+### A3.5-dev474 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev474-m02-snow.png"><img src="history/campaign-captures/dev474-m02-snow.png" width="220" alt="Physical PSTV: M02 snowfall against the concrete dam"></a><br>Physical PSTV: M02 snowfall against the concrete dam</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev474-m02-b · Select frame 538`
+
+### A3.5-dev476 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev476-m02-roof.png"><img src="history/campaign-captures/dev476-m02-roof.png" width="220" alt="Physical PSTV: M02 rooftop and dam wall during the indexed rendering test"></a><br>Physical PSTV: M02 rooftop and dam wall during the indexed rendering test</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev476-m02-a · Select frame 557`
+
+### A3.5-dev479 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev479-m02-wall.png"><img src="history/campaign-captures/dev479-m02-wall.png" width="220" alt="Physical PSTV: M02 snow and the outer wall of the dam building"></a><br>Physical PSTV: M02 snow and the outer wall of the dam building</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev479-m02-b · Select frame 710`
+
+### A3.5-dev480 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev480-m02-lift.png"><img src="history/campaign-captures/dev480-m02-lift.png" width="220" alt="Physical PSTV: M02 lift doors before the rooftop scene"></a><br>Physical PSTV: M02 lift doors before the rooftop scene</td>
+<td width="20%"><a href="history/campaign-captures/dev480-m02-pad.png"><img src="history/campaign-captures/dev480-m02-pad.png" width="220" alt="Physical PSTV: M02 landing pad and objective markers"></a><br>Physical PSTV: M02 landing pad and objective markers</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev480-scientist · Select frame 1611`
+- `dev480-scientist · Select frame 1676`
+
+### A3.5-dev481 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev481-m02-rooftop.png"><img src="history/campaign-captures/dev481-m02-rooftop.png" width="220" alt="Physical PSTV: M02 rooftop after the scientist scene"></a><br>Physical PSTV: M02 rooftop after the scientist scene</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev481-scientist · Select frame 1729`
+
+### A3.5-dev482 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev482-m02-squad.png"><img src="history/campaign-captures/dev482-m02-squad.png" width="220" alt="Physical PSTV: M02 following the squad across the dam"></a><br>Physical PSTV: M02 following the squad across the dam</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev482-film · video frame 444`
+
+### A3.5-dev483 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev483-m02-dam.png"><img src="history/campaign-captures/dev483-m02-dam.png" width="220" alt="Physical PSTV: M02 running past the dam building in the recorded gameplay run"></a><br>Physical PSTV: M02 running past the dam building in the recorded gameplay run</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev483-film · video frame 184`
+
+### A3.5-dev484 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev484-m02-scientist.png"><img src="history/campaign-captures/dev484-m02-scientist.png" width="220" alt="Physical PSTV: M02 encounter on the roof"></a><br>Physical PSTV: M02 encounter on the roof</td>
+<td width="20%"><a href="history/campaign-captures/dev484-m02-closeup.png"><img src="history/campaign-captures/dev484-m02-closeup.png" width="220" alt="Physical PSTV: M02 close-up at the end of the rooftop scene"></a><br>Physical PSTV: M02 close-up at the end of the rooftop scene</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev484-roof-b · video frame 463`
+- `dev484-roof-b · video frame 1770`
+
+### A3.5-dev485 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev485-m02-scene.png"><img src="history/campaign-captures/dev485-m02-scene.png" width="220" alt="Physical PSTV: M02 rooftop scene through the green viewfinder"></a><br>Physical PSTV: M02 rooftop scene through the green viewfinder</td>
+<td width="20%"><a href="history/campaign-captures/dev485-m02-score.png"><img src="history/campaign-captures/dev485-m02-score.png" width="220" alt="Physical PSTV: M02 mission results with two stars"></a><br>Physical PSTV: M02 mission results with two stars</td>
+<td width="20%"><a href="history/campaign-captures/dev485-m03-beach.png"><img src="history/campaign-captures/dev485-m03-beach.png" width="220" alt="Physical PSTV: M03 beach with “Objective Accomplished” left over from M02"></a><br>Physical PSTV: M03 beach with “Objective Accomplished” left over from M02</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev485-approach · M02 frame 478`
+- `dev485-approach · M02 frame 63`
+- `dev485-approach · M03 frame 30`
+
+### A3.5-dev486 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev486-m03-beach.png"><img src="history/campaign-captures/dev486-m03-beach.png" width="220" alt="Physical PSTV: M03 beach after the old message was cleared"></a><br>Physical PSTV: M03 beach after the old message was cleared</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev486-approach · M03 frame 31`
+
+### A3.5-dev487 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev487-m02-result.png"><img src="history/campaign-captures/dev487-m02-result.png" width="220" alt="Physical PSTV: M02 results after the second rooftop run"></a><br>Physical PSTV: M02 results after the second rooftop run</td>
+<td width="20%"><a href="history/campaign-captures/dev487-m03-arrival.png"><img src="history/campaign-captures/dev487-m03-arrival.png" width="220" alt="Physical PSTV: M03 arrival with the wider combat camera"></a><br>Physical PSTV: M03 arrival with the wider combat camera</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev487-repeat · M02 frame 62`
+- `dev487-repeat · M03 frame 18`
+
+### A3.5-dev488 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev488-m03-water.png"><img src="history/campaign-captures/dev488-m03-water.png" width="220" alt="Physical PSTV: M03 waterline during the beach sequence"></a><br>Physical PSTV: M03 waterline during the beach sequence</td>
+<td width="20%"><a href="history/campaign-captures/dev488-m03-coast.png"><img src="history/campaign-captures/dev488-m03-coast.png" width="220" alt="Physical PSTV: M03 looking along the coast from behind the rocks"></a><br>Physical PSTV: M03 looking along the coast from behind the rocks</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev488-voice · M03 frame 1238`
+- `dev488-voice-repeat · video frame 999`
+
+### A3.5-dev492 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev492-m02-walk.png"><img src="history/campaign-captures/dev492-m02-walk.png" width="220" alt="Physical PSTV: M02 view along the dam toward the tower"></a><br>Physical PSTV: M02 view along the dam toward the tower</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev492-dam-walk · Select frame 839`
+
+### A3.5-dev493 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev493-m02-helicopter.png"><img src="history/campaign-captures/dev493-m02-helicopter.png" width="220" alt="Physical PSTV: M02 snowfall with a helicopter above the roof"></a><br>Physical PSTV: M02 snowfall with a helicopter above the roof</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev493-snow · Select frame 864`
+
+### A3.5-dev501 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev501-m03-shore.png"><img src="history/campaign-captures/dev501-m03-shore.png" width="220" alt="Physical PSTV: M03 opening on the shore beside the bunker"></a><br>Physical PSTV: M03 opening on the shore beside the bunker</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev501-m03-01 · M03 frame 38`
+
+### A3.5-dev502 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev502-m03-shore.png"><img src="history/campaign-captures/dev502-m03-shore.png" width="220" alt="Physical PSTV: M03 checkpoint with mist over the inlet"></a><br>Physical PSTV: M03 checkpoint with mist over the inlet</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev502-m03-01 · M03 frame 39`
+
+### A3.5-dev504 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev504-m11-interior.png"><img src="history/campaign-captures/dev504-m11-interior.png" width="220" alt="Physical PSTV: M11 interior with red lighting and monitors"></a><br>Physical PSTV: M11 interior with red lighting and monitors</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev504-m11-03 · M11 frame 38`
+
+### A3.5-dev505 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev505-m04-ship.png"><img src="history/campaign-captures/dev505-m04-ship.png" width="220" alt="Physical PSTV: M04 crew member beside a stack of crates"></a><br>Physical PSTV: M04 crew member beside a stack of crates</td>
+<td width="20%"><a href="history/campaign-captures/dev505-m07-village.png"><img src="history/campaign-captures/dev505-m07-village.png" width="220" alt="Physical PSTV: M07 cobbled street between stone walls"></a><br>Physical PSTV: M07 cobbled street between stone walls</td>
+<td width="20%"><a href="history/campaign-captures/dev505-m10-entrance.png"><img src="history/campaign-captures/dev505-m10-entrance.png" width="220" alt="Physical PSTV: M10 vehicles beside the recessed entrance"></a><br>Physical PSTV: M10 vehicles beside the recessed entrance</td>
+<td width="20%"><a href="history/campaign-captures/dev505-m11-corridor.png"><img src="history/campaign-captures/dev505-m11-corridor.png" width="220" alt="Physical PSTV: M11 corridor with the objective marker visible"></a><br>Physical PSTV: M11 corridor with the objective marker visible</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `dev505-m04-02 · M04 frame 21`
+- `dev505-m07-02 · M07 frame 82`
+- `dev505-m10-02 · M10 frame 79`
+- `dev505-m11-02 · M11 frame 23`
+
+### A3.5-dev521 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev521-m05-dialogue.png"><img src="history/campaign-captures/dev521-m05-dialogue.png" width="220" alt="Physical PSTV: M05 civilian and HUD during the font check"></a><br>Physical PSTV: M05 civilian and HUD during the font check</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `PSTV font test 01 · M05 frame 447`
+
+### A3.5-dev522 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="media/vita/dev522-loading.png"><img src="media/vita/dev522-loading.png" width="220" alt="Physical Vita: M05 Deadly Reunion briefing"></a><br>Physical Vita: M05 Deadly Reunion briefing</td>
+<td width="20%"><a href="media/vita/dev522-hud.png"><img src="media/vita/dev522-hud.png" width="220" alt="Physical Vita: Civilian Resistance in M05"></a><br>Physical Vita: Civilian Resistance in M05</td>
+<td width="20%"><a href="media/pstv/dev522-eva.png"><img src="media/pstv/dev522-eva.png" width="220" alt="Physical PSTV: M05 EVA objectives with Locate Hotwire pending"></a><br>Physical PSTV: M05 EVA objectives with Locate Hotwire pending</td>
+<td width="20%"><a href="media/pstv/dev522-fonts.png"><img src="media/pstv/dev522-fonts.png" width="220" alt="Physical PSTV: Opt-in test sheet for the 15 text styles"></a><br>Physical PSTV: Opt-in test sheet for the 15 text styles</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Dev522 retail font comparison · VITA`
+- `Dev522 retail font comparison · PSTV`
+
+### A3.5-dev525 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev525-m13.png"><img src="history/campaign-captures/dev525-m13.png" width="220" alt="Physical Vita: M13 beside a smoking vehicle in the canyon"></a><br>Physical Vita: M13 beside a smoking vehicle in the canyon</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB06 · take 2 · 122.000 s`
+
+### A3.5-dev526 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev526-m13.png"><img src="history/campaign-captures/dev526-m13.png" width="220" alt="Physical Vita: M13 convoy in the canyon with aircraft overhead"></a><br>Physical Vita: M13 convoy in the canyon with aircraft overhead</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB07 · take 1 · 238.000 s`
+
+### A3.5-dev527 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev527-m01.png"><img src="history/campaign-captures/dev527-m01.png" width="220" alt="Physical Vita: M01 a transport overhead in the mountain pass"></a><br>Physical Vita: M01 a transport overhead in the mountain pass</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB08 · take 1 · 552.300 s`
+
+### A3.5-dev528 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev528-m02.png"><img src="history/campaign-captures/dev528-m02.png" width="220" alt="Physical Vita: M02 approaching the snowy tunnel"></a><br>Physical Vita: M02 approaching the snowy tunnel</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB09 · take 1 · 127.000 s`
+
+### A3.5-dev529 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev529-m02.png"><img src="history/campaign-captures/dev529-m02.png" width="220" alt="Physical Vita: M02 chase camera on the snow-covered road"></a><br>Physical Vita: M02 chase camera on the snow-covered road</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB10 · take 1 · 246.000 s`
+
+### A3.5-dev531 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev531-m03.png"><img src="history/campaign-captures/dev531-m03.png" width="220" alt="Physical Vita: M03 parachute above the shoreline"></a><br>Physical Vita: M03 parachute above the shoreline</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB11 · take 1 · 238.100 s`
+
+### A3.5-dev532 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev532-m04.png"><img src="history/campaign-captures/dev532-m04.png" width="220" alt="Physical Vita: M04 rain on the upper deck"></a><br>Physical Vita: M04 rain on the upper deck</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Published M04 clip · 15.415 s`
+
+### A3.5-dev534 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev534-m06.png"><img src="history/campaign-captures/dev534-m06.png" width="220" alt="Physical Vita: M06 night approach with the War Room hint"></a><br>Physical Vita: M06 night approach with the War Room hint</td>
+<td width="20%"><a href="history/campaign-captures/dev534-m07.png"><img src="history/campaign-captures/dev534-m07.png" width="220" alt="Physical Vita: M07 village street and half-timbered houses"></a><br>Physical Vita: M07 village street and half-timbered houses</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB17 · take 1 · 122.000 s`
+- `USB17 · take 1 · 1064.300 s`
+
+### A3.5-dev535 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev535-m04.png"><img src="history/campaign-captures/dev535-m04.png" width="220" alt="Physical Vita: M04 green-lit compartment aboard the ship"></a><br>Physical Vita: M04 green-lit compartment aboard the ship</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB14 · take 1 · 147.000 s`
+
+### A3.5-dev536 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev536-m06.png"><img src="history/campaign-captures/dev536-m06.png" width="220" alt="Physical Vita: M06 encounter in the château doorway"></a><br>Physical Vita: M06 encounter in the château doorway</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB18 · take 1 · 109.000 s`
+
+### A3.5-dev538 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev538-m08.png"><img src="history/campaign-captures/dev538-m08.png" width="220" alt="Physical Vita: M08 approaching the canyon under an aircraft"></a><br>Physical Vita: M08 approaching the canyon under an aircraft</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Published M08 clip · 2.803 s`
+
+### A3.5-dev539 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev539-m09.png"><img src="history/campaign-captures/dev539-m09.png" width="220" alt="Physical Vita: M09 flash in the laboratory corridor"></a><br>Physical Vita: M09 flash in the laboratory corridor</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Published M09 clip · 10.010 s`
+
+### A3.5-dev540 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev540-m09.png"><img src="history/campaign-captures/dev540-m09.png" width="220" alt="Physical Vita: M09 blue-lit lab beside the consoles"></a><br>Physical Vita: M09 blue-lit lab beside the consoles</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `USB23 · take 1 · 92.000 s`
+
+### A3.5-dev541 - Retained Capture Evidence
+
+<table>
+<tr>
+<td width="20%"><a href="history/campaign-captures/dev541-main.png"><img src="history/campaign-captures/dev541-main.png" width="220" alt="Physical Vita: Main menu with Single Player selected"></a><br>Physical Vita: Main menu with Single Player selected</td>
+<td width="20%"><a href="history/campaign-captures/dev541-single.png"><img src="history/campaign-captures/dev541-single.png" width="220" alt="Physical Vita: Single Player with Tutorial, Campaign and Load Game"></a><br>Physical Vita: Single Player with Tutorial, Campaign and Load Game</td>
+<td width="20%"><a href="history/campaign-captures/dev541-quit.png"><img src="history/campaign-captures/dev541-quit.png" width="220" alt="Physical Vita: Exit Game confirmation after returning to the main menu"></a><br>Physical Vita: Exit Game confirmation after returning to the main menu</td>
+</tr>
+</table>
+
+Source evidence:
+
+- `Handheld player run 01 · 53.000 s`
+- `Handheld player run 01 · 64.000 s`
+- `Handheld player run 01 · 78.500 s`
 
 
 ## Builds With No Local Or Vita-Pulled Screenshot File
@@ -1492,7 +2042,7 @@ Those builds should be added later only if matching diagnostic captures are retu
 
 ## Complete Gallery Manifest
 
-All retained gallery images are listed below, including diagnostic-only captures. Additional provenance is available in the [emulator catalog](history/build-captures/catalog.json), [physical catalog](history/physical-captures/catalog.json), and [coverage summary](history/screenshot-coverage.json).
+The rows below include diagnostic captures and duplicate images from separate records. The timeline above displays identical images once per build and platform. See the [emulator catalog](history/build-captures/catalog.json), [physical catalog](history/physical-captures/catalog.json), [September audit](history/screenshot-coverage.json) and [December selections](history/campaign-captures/catalog.json).
 
 | Gallery file | Build | Dimensions | SHA-256 |
 | --- | --- | --- | --- |
@@ -1782,3 +2332,58 @@ All retained gallery images are listed below, including diagnostic-only captures
 | [`dev204-livearea.png`](media/vita3k/dev204-livearea.png) | A3.5-dev204 | 960x544 | `001e27fea0d44693ecee0c2b0139b4b176e8a36daabb02972a1c1c8f3838c10e` |
 | [`dev205-main-menu.png`](media/vita3k/dev205-main-menu.png) | A3.5-dev205 | 976x583 | `f0c04cf4345eb4b68010867e7ad4e828ca49ba14f9b4d04f81df922331d8b6e8` |
 | [`dev206-single-player-menu.png`](media/vita3k/dev206-single-player-menu.png) | A3.5-dev206 | 976x583 | `07442500de16c078dc2759239527372bf98e234e876e2a10899e0bdf41ff74c4` |
+| [`dev246-buffer.png`](history/campaign-captures/dev246-buffer.png) | A3.5-dev246 | 960x544 | `e83f7d7b661ea0052200eb04148b05c3c916270c65c8d795f16317e93e020845` |
+| [`dev326-m02-loading.png`](history/campaign-captures/dev326-m02-loading.png) | A3.5-dev326 | 960x544 | `f7ddbcf4ffe65f6dd1c07f9e2335a2f01ad7b56efe8f5a0ad41beb15a56fab21` |
+| [`dev327-m02-loading.png`](history/campaign-captures/dev327-m02-loading.png) | A3.5-dev327 | 960x544 | `7970aab2a0306e9925dec06ed7a8640506241c473df996a5289643e26fd54943` |
+| [`dev367-m13-canyon.png`](history/campaign-captures/dev367-m13-canyon.png) | A3.5-dev367 | 960x544 | `5379192e00383c7eab4edd7d1ec3460275c66a75c04bf64c07111706746bd63e` |
+| [`dev367-m13-path.png`](history/campaign-captures/dev367-m13-path.png) | A3.5-dev367 | 960x544 | `26399b1b1d27904105d199fbf068296e0fca20dd9f82813ef0e8098580b767c2` |
+| [`dev470-m02-dam.png`](history/campaign-captures/dev470-m02-dam.png) | A3.5-dev470 | 960x544 | `fee2bad69bbfc2237dc43696700781d918e06bcdb8044f2eaf7de079a26ac940` |
+| [`dev474-m02-snow.png`](history/campaign-captures/dev474-m02-snow.png) | A3.5-dev474 | 960x544 | `c01f0ab84d1c63832e3a18ae4608ee6ec5c41b57d714b281089c33df2ab5f111` |
+| [`dev476-m02-roof.png`](history/campaign-captures/dev476-m02-roof.png) | A3.5-dev476 | 960x544 | `ddf996059c7dd42a2149612a18080bb0e478e66f4b88b49c7bae186a018ef0e9` |
+| [`dev479-m02-wall.png`](history/campaign-captures/dev479-m02-wall.png) | A3.5-dev479 | 960x544 | `8596e1cfc9cefeea2bd27b8c0eec8bffa07db73aa0f7df5fa07df123e8b26f7d` |
+| [`dev480-m02-lift.png`](history/campaign-captures/dev480-m02-lift.png) | A3.5-dev480 | 960x544 | `0b1b40cd043a0e89d3318b81909c9c34366e4cd73479edc606c169a7406a21bd` |
+| [`dev480-m02-pad.png`](history/campaign-captures/dev480-m02-pad.png) | A3.5-dev480 | 960x544 | `0fe37fa896af83a81bfccba787444113d3e254ea3a1817d512ad993ba74f8777` |
+| [`dev481-m02-rooftop.png`](history/campaign-captures/dev481-m02-rooftop.png) | A3.5-dev481 | 960x544 | `346b583d9b20d993fd23f4194ae58ee2cb425c73e7fb118fefbe1744a9fbc6f4` |
+| [`dev482-m02-squad.png`](history/campaign-captures/dev482-m02-squad.png) | A3.5-dev482 | 480x272 | `7435d268c085222867f7dc7e830833a497031e14037a1d6751ad6f6afecc4d09` |
+| [`dev483-m02-dam.png`](history/campaign-captures/dev483-m02-dam.png) | A3.5-dev483 | 480x272 | `f1dd9743eaf6558b50e09b824215e841ac85c75bdc5757d2d03e1a9e5670de64` |
+| [`dev484-m02-scientist.png`](history/campaign-captures/dev484-m02-scientist.png) | A3.5-dev484 | 480x272 | `07f2295f42240447dc66ffd297871898b873a487fc23f837dd1f304907492ac3` |
+| [`dev484-m02-closeup.png`](history/campaign-captures/dev484-m02-closeup.png) | A3.5-dev484 | 480x272 | `08443f82f848e7138f4f6126a90ff9196f99133463899c78ee9626c26ed61c9d` |
+| [`dev485-m02-scene.png`](history/campaign-captures/dev485-m02-scene.png) | A3.5-dev485 | 960x544 | `e6106ed3fb0b80739c39c5b6b214ddd62b12cbafcd20d93bd2e1751da870243a` |
+| [`dev485-m02-score.png`](history/campaign-captures/dev485-m02-score.png) | A3.5-dev485 | 960x544 | `6ef551df9ad18528a4315787d346559c48dc0e7710b1dcc2458678bae2cbe165` |
+| [`dev485-m03-beach.png`](history/campaign-captures/dev485-m03-beach.png) | A3.5-dev485 | 960x544 | `1642a89a40080cd3846fca0ffa775f0373aa0678820faa30952989d2bb453cea` |
+| [`dev486-m03-beach.png`](history/campaign-captures/dev486-m03-beach.png) | A3.5-dev486 | 960x544 | `67f7a9541c20d9debcc497cb58132f1452e1964de6f1e073b64e152a11e4502d` |
+| [`dev487-m02-result.png`](history/campaign-captures/dev487-m02-result.png) | A3.5-dev487 | 960x544 | `6733d993e3df7dfb7b02c1661e73d607da455ea48cff66bc0ee7f852986deda2` |
+| [`dev487-m03-arrival.png`](history/campaign-captures/dev487-m03-arrival.png) | A3.5-dev487 | 960x544 | `41f25fe358104e77dab72f7c4ac0630fd35bc980af80e39b30d2de7912746349` |
+| [`dev488-m03-water.png`](history/campaign-captures/dev488-m03-water.png) | A3.5-dev488 | 960x544 | `709950c3e239a37be760a2f8671f75cc82e2b83025055a2d8dd33581a7b98636` |
+| [`dev488-m03-coast.png`](history/campaign-captures/dev488-m03-coast.png) | A3.5-dev488 | 480x272 | `57a9d62ba77cface269ea1767356197ade0ea22ebdb499667f5bf08cfd108b6d` |
+| [`dev492-m02-walk.png`](history/campaign-captures/dev492-m02-walk.png) | A3.5-dev492 | 960x544 | `f916585a7ea7c54451de09caa629f8759bbab2a5a76841fed6b8f009f6d1a88d` |
+| [`dev493-m02-helicopter.png`](history/campaign-captures/dev493-m02-helicopter.png) | A3.5-dev493 | 960x544 | `f99c720d1297ff921810b6f0591f822e3bb28f14d221c284c27261dd696b9020` |
+| [`dev501-m03-shore.png`](history/campaign-captures/dev501-m03-shore.png) | A3.5-dev501 | 960x544 | `538ca6bcc81e18051d16eae7ad1a7642c0c59e1b0c53541b8bca91040920a472` |
+| [`dev502-m03-shore.png`](history/campaign-captures/dev502-m03-shore.png) | A3.5-dev502 | 960x544 | `d6c88ee04f5ea2f299397997c10084749d5f0a72c4cd087cab098f458e9c8167` |
+| [`dev504-m11-interior.png`](history/campaign-captures/dev504-m11-interior.png) | A3.5-dev504 | 960x544 | `c8c3411b0b76025a8407e33cd7da6f26704b8205c936f946447ec0e6f368e6dc` |
+| [`dev505-m04-ship.png`](history/campaign-captures/dev505-m04-ship.png) | A3.5-dev505 | 960x544 | `67e2085a236d621b1f6148e698552864e4c66321587f3bf148659a1e2795288e` |
+| [`dev505-m07-village.png`](history/campaign-captures/dev505-m07-village.png) | A3.5-dev505 | 960x544 | `b5e64330709e41011710c2308bcdef2121eada18a06629c7679fa963cf0a8b60` |
+| [`dev505-m10-entrance.png`](history/campaign-captures/dev505-m10-entrance.png) | A3.5-dev505 | 960x544 | `715c95928988a36cbb9c4c8ce465c22dd1b319b8977bf54b9af1f4f03642df02` |
+| [`dev505-m11-corridor.png`](history/campaign-captures/dev505-m11-corridor.png) | A3.5-dev505 | 960x544 | `7487c83e2d64f6fda7460b42a1cd6f3399e19096d07f2e59c147e550201e6fbe` |
+| [`dev521-m05-dialogue.png`](history/campaign-captures/dev521-m05-dialogue.png) | A3.5-dev521 | 960x544 | `e50e8f536ea2dbeef96163896cf576713b5eab03cdee9468d569f7546013979e` |
+| [`dev522-loading.png`](media/vita/dev522-loading.png) | A3.5-dev522 | 960x544 | `bb6d69197c19490d9e68e25a88a450d0c5a1fe891c2832f60f40c0f40a1124e1` |
+| [`dev522-hud.png`](media/vita/dev522-hud.png) | A3.5-dev522 | 960x544 | `57f57e2801886e331deb4786c25b828ec0446bbaedab907c2e4107897293deae` |
+| [`dev522-eva.png`](media/pstv/dev522-eva.png) | A3.5-dev522 | 960x544 | `4367c0446cc3a1c1df79520523d99dc1997118f2b05c6ee7f5686e47eacf65a9` |
+| [`dev522-fonts.png`](media/pstv/dev522-fonts.png) | A3.5-dev522 | 960x544 | `cd9f7a5f37b3f09443c30f5eb2110cf8d7e1a051c265e798d0094d943ec25e35` |
+| [`dev525-m13.png`](history/campaign-captures/dev525-m13.png) | A3.5-dev525 | 864x488 | `e57eb702d1ed1aa0e6336ab5e629aa541310ba324cf727966a4d00886075d088` |
+| [`dev526-m13.png`](history/campaign-captures/dev526-m13.png) | A3.5-dev526 | 864x488 | `f37b88fb94780750084b823f4387e7f2956675079f158d42f1c6a2d79827f7dd` |
+| [`dev527-m01.png`](history/campaign-captures/dev527-m01.png) | A3.5-dev527 | 864x488 | `574136d06ad43a2adebf3daa1f6de21cfcb2aa45252b9f1b6bdcd7fd0d33b3cb` |
+| [`dev528-m02.png`](history/campaign-captures/dev528-m02.png) | A3.5-dev528 | 864x488 | `47ec994d4c8e6baaba3159039ba3f3e648a7eafa56e0189d6ecdd778fc9323b2` |
+| [`dev529-m02.png`](history/campaign-captures/dev529-m02.png) | A3.5-dev529 | 864x488 | `ae4a9c77a7bafe3d0caece01ebae3c4ad71503a56b93ceafb01d245965fe48b0` |
+| [`dev531-m03.png`](history/campaign-captures/dev531-m03.png) | A3.5-dev531 | 864x488 | `a1b355aaecdd0eb0fdfe5863a31bbd24decfbdaf2c0c76c8253e1f8cc4a141da` |
+| [`dev532-m04.png`](history/campaign-captures/dev532-m04.png) | A3.5-dev532 | 864x488 | `f26afc5667cc9737386dd683ba502475e811e8f3ab01f9afacb7694d7e85863b` |
+| [`dev534-m06.png`](history/campaign-captures/dev534-m06.png) | A3.5-dev534 | 864x488 | `02885deb999c51518a18af306b0102044b2097627a2065d6b73387b6c6f26c9d` |
+| [`dev534-m07.png`](history/campaign-captures/dev534-m07.png) | A3.5-dev534 | 864x488 | `1e2b1b2486368543f76b966e076dc0ba3661b915e3262e551c33c4b45bd8a373` |
+| [`dev535-m04.png`](history/campaign-captures/dev535-m04.png) | A3.5-dev535 | 864x488 | `eb13ff7aa841adc39e1839567ecacbfdb4ea55999b6cd5180f8c36b120e667c8` |
+| [`dev536-m06.png`](history/campaign-captures/dev536-m06.png) | A3.5-dev536 | 864x488 | `ba26d5f621411c3039a0acdec056c8a69d8cc0ef036e467dbd6e68f02feca749` |
+| [`dev538-m08.png`](history/campaign-captures/dev538-m08.png) | A3.5-dev538 | 864x488 | `0d1165c442bb102675ba1ffa5049fb4627ecc9dcbf3dc077402bff1b54e55d8b` |
+| [`dev539-m09.png`](history/campaign-captures/dev539-m09.png) | A3.5-dev539 | 864x488 | `a13211138b2dc0ac3a1ad2cf1842d97912befe1711a56940349fe0bff215455b` |
+| [`dev540-m09.png`](history/campaign-captures/dev540-m09.png) | A3.5-dev540 | 864x488 | `6d2909be7c207e61f660162649afc4901c016fc5fe2a141194f4a6ea71e0b50f` |
+| [`dev541-main.png`](history/campaign-captures/dev541-main.png) | A3.5-dev541 | 864x488 | `55b694fba2105a785724316451af989552642a3a3d9543dff99b99398aeaee40` |
+| [`dev541-single.png`](history/campaign-captures/dev541-single.png) | A3.5-dev541 | 864x488 | `125c2b11abe28d1bcc93cb843542cdde1257b602634c5779477a1a6343609ae9` |
+| [`dev541-quit.png`](history/campaign-captures/dev541-quit.png) | A3.5-dev541 | 864x488 | `fd78b2fced682f60135cdf92ca222dc7fbea775c24a87e671c8ee72e29fd25c4` |

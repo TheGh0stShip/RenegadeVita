@@ -28,6 +28,21 @@ black frame as gameplay.
 
 ## Screenshot policy
 
+The [timeline](HISTORICAL_SCREENSHOT_TIMELINE.md) combines the original
+[September inventory](history/screenshot-coverage.json) with a separate
+[catalog of later captures](history/campaign-captures/catalog.json).
+For those entries, `sha256` identifies the displayed PNG. The
+`source_sha256` identifies the source still or recording. For a frame
+from an MJPEG stream it identifies the individual JPEG. For an existing
+published PNG it matches the PNG itself. Recording times use the start of
+the named source. The PS Vita USB captures are 864 × 488, and the PSTV
+recorder includes both 480 × 272 video frames and 960 × 544 stills.
+
+After adding reviewed images to the catalog, run
+`python3 tools/generate_historical_screenshot_timeline.py` and
+`python3 -m unittest tools.test_historical_screenshot_timeline`.
+The generator checks dimensions, hashes and build labels before writing.
+
 A publishable gallery image must be a reviewed, non-retail derivative with:
 
 - candidate label and capture reason;

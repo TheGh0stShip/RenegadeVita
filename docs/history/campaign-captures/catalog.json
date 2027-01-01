@@ -1,0 +1,772 @@
+[
+  {
+    "build": 246,
+    "link": "history/campaign-captures/dev246-buffer.png",
+    "platform": "Vita3K",
+    "kind": "diagnostic",
+    "caption": "Loading readback returned a black buffer. The display itself was not recorded.",
+    "source": "Vita3K · level-ready t26313954",
+    "source_sha256": "82ceaab02154aa798d5f6de71dae0b279d5182ee1517872a4c319103b224980e",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "e83f7d7b661ea0052200eb04148b05c3c916270c65c8d795f16317e93e020845"
+  },
+  {
+    "build": 326,
+    "link": "history/campaign-captures/dev326-m02-loading.png",
+    "platform": "Physical Vita",
+    "kind": "loading",
+    "caption": "M02 QuickSave B briefing with black bars at both sides",
+    "source": "Handheld M02 QuickSave B · loading t28078588",
+    "source_sha256": "071c9fbd0babb4c3fc61b9b7bf761bb8bcccacece409f23c51183d78ac41c7c1",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "f7ddbcf4ffe65f6dd1c07f9e2335a2f01ad7b56efe8f5a0ad41beb15a56fab21"
+  },
+  {
+    "build": 327,
+    "link": "history/campaign-captures/dev327-m02-loading.png",
+    "platform": "Physical Vita",
+    "kind": "loading",
+    "caption": "M02 QuickSave B briefing fills the 960 × 544 viewport",
+    "source": "Handheld M02 QuickSave B · loading t26493377",
+    "source_sha256": "1cce1bc67fd8208aeefe13c4185ff38e357a05054b651e617ea1b534a8b8c18a",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "7970aab2a0306e9925dec06ed7a8640506241c473df996a5289643e26fd54943"
+  },
+  {
+    "build": 367,
+    "link": "history/campaign-captures/dev367-m13-canyon.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M13 squad at the mouth of the canyon",
+    "source": "PSTV M13 · Select frame 3358",
+    "source_sha256": "e4d9f438d490617418d8d807ae78f3ef621295d9e95c42c3598377a3a8333895",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "5379192e00383c7eab4edd7d1ec3460275c66a75c04bf64c07111706746bd63e"
+  },
+  {
+    "build": 367,
+    "link": "history/campaign-captures/dev367-m13-path.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M13 road between the rock faces",
+    "source": "PSTV M13 · Select frame 4016",
+    "source_sha256": "f63f701406b30c4aa74a74d714833e9d8aec28720e46ff5aef6856c43cb3da3e",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "26399b1b1d27904105d199fbf068296e0fca20dd9f82813ef0e8098580b767c2"
+  },
+  {
+    "build": 470,
+    "link": "history/campaign-captures/dev470-m02-dam.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 dam approach with snow and the squad indicator",
+    "source": "dev470-m02-b · Select frame 526",
+    "source_sha256": "5872b677585c17f6f75ac7675f1ae98a2332bb0f952432e1f16bdd109e2d62e4",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "fee2bad69bbfc2237dc43696700781d918e06bcdb8044f2eaf7de079a26ac940"
+  },
+  {
+    "build": 474,
+    "link": "history/campaign-captures/dev474-m02-snow.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 snowfall against the concrete dam",
+    "source": "dev474-m02-b · Select frame 538",
+    "source_sha256": "c3deef75399dd2444479e470ff9fc91649afffc55d6ce4de6454fb27c099743b",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "c01f0ab84d1c63832e3a18ae4608ee6ec5c41b57d714b281089c33df2ab5f111"
+  },
+  {
+    "build": 476,
+    "link": "history/campaign-captures/dev476-m02-roof.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 rooftop and dam wall during the indexed rendering test",
+    "source": "dev476-m02-a · Select frame 557",
+    "source_sha256": "8d571c1b36d2407b3b92c661c5090d7bcc8527fe6bb0de04105c83c73c10b456",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "ddf996059c7dd42a2149612a18080bb0e478e66f4b88b49c7bae186a018ef0e9"
+  },
+  {
+    "build": 479,
+    "link": "history/campaign-captures/dev479-m02-wall.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 snow and the outer wall of the dam building",
+    "source": "dev479-m02-b · Select frame 710",
+    "source_sha256": "7ddb6035a79d2c70f33c6f143ceab5db24f6c8ca5507e94d5a0f83dfcd00be2e",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "8596e1cfc9cefeea2bd27b8c0eec8bffa07db73aa0f7df5fa07df123e8b26f7d"
+  },
+  {
+    "build": 480,
+    "link": "history/campaign-captures/dev480-m02-lift.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 lift doors before the rooftop scene",
+    "source": "dev480-scientist · Select frame 1611",
+    "source_sha256": "d7e735aefe22e6f7a3097972a9fe022efe81372b9b4ea73de719de0d6f66c977",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "0b1b40cd043a0e89d3318b81909c9c34366e4cd73479edc606c169a7406a21bd"
+  },
+  {
+    "build": 480,
+    "link": "history/campaign-captures/dev480-m02-pad.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 landing pad and objective markers",
+    "source": "dev480-scientist · Select frame 1676",
+    "source_sha256": "93e4db22dd1df3657071937ecb086cfead11c53145758c65d4c8e2621cf9ad82",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "0fe37fa896af83a81bfccba787444113d3e254ea3a1817d512ad993ba74f8777"
+  },
+  {
+    "build": 481,
+    "link": "history/campaign-captures/dev481-m02-rooftop.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 rooftop after the scientist scene",
+    "source": "dev481-scientist · Select frame 1729",
+    "source_sha256": "2be793181d82747f3e69c5c7097f90c23538bf921d857b287689806e256d80ae",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "346b583d9b20d993fd23f4194ae58ee2cb425c73e7fb118fefbe1744a9fbc6f4"
+  },
+  {
+    "build": 482,
+    "link": "history/campaign-captures/dev482-m02-squad.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 following the squad across the dam",
+    "source": "dev482-film · video frame 444",
+    "source_sha256": "9594c1b64372f8736be5df186f65b7626ad734391100ea832f7d9c41bc3d4996",
+    "dimensions": [
+      480,
+      272
+    ],
+    "sha256": "7435d268c085222867f7dc7e830833a497031e14037a1d6751ad6f6afecc4d09"
+  },
+  {
+    "build": 483,
+    "link": "history/campaign-captures/dev483-m02-dam.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 running past the dam building in the recorded gameplay run",
+    "source": "dev483-film · video frame 184",
+    "source_sha256": "4d847a978d8ed8154d7ec233a8e3539a62706ea3720d3d879b0d8d84ee9c746e",
+    "dimensions": [
+      480,
+      272
+    ],
+    "sha256": "f1dd9743eaf6558b50e09b824215e841ac85c75bdc5757d2d03e1a9e5670de64"
+  },
+  {
+    "build": 484,
+    "link": "history/campaign-captures/dev484-m02-scientist.png",
+    "platform": "Physical PSTV",
+    "kind": "cinematic",
+    "caption": "M02 encounter on the roof",
+    "source": "dev484-roof-b · video frame 463",
+    "source_sha256": "ba4bef993030a0b5402c72d9fdc9a97ce2c71201269274ce4e8aab78c04ad59d",
+    "dimensions": [
+      480,
+      272
+    ],
+    "sha256": "07f2295f42240447dc66ffd297871898b873a487fc23f837dd1f304907492ac3"
+  },
+  {
+    "build": 484,
+    "link": "history/campaign-captures/dev484-m02-closeup.png",
+    "platform": "Physical PSTV",
+    "kind": "cinematic",
+    "caption": "M02 close-up at the end of the rooftop scene",
+    "source": "dev484-roof-b · video frame 1770",
+    "source_sha256": "ba6fd3b4e3f027da394b19790233732bbb0b743c87f90d12da649d568b5ae0a8",
+    "dimensions": [
+      480,
+      272
+    ],
+    "sha256": "08443f82f848e7138f4f6126a90ff9196f99133463899c78ee9626c26ed61c9d"
+  },
+  {
+    "build": 485,
+    "link": "history/campaign-captures/dev485-m02-scene.png",
+    "platform": "Physical PSTV",
+    "kind": "cinematic",
+    "caption": "M02 rooftop scene through the green viewfinder",
+    "source": "dev485-approach · M02 frame 478",
+    "source_sha256": "a66f2e295ea1aa8d1b7a534a3b7928546f404d0b35e42c788660b547620a7f8f",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "e6106ed3fb0b80739c39c5b6b214ddd62b12cbafcd20d93bd2e1751da870243a"
+  },
+  {
+    "build": 485,
+    "link": "history/campaign-captures/dev485-m02-score.png",
+    "platform": "Physical PSTV",
+    "kind": "result",
+    "caption": "M02 mission results with two stars",
+    "source": "dev485-approach · M02 frame 63",
+    "source_sha256": "21b989a1ab664f75498b28f7e7b11506cd67321a7fcb0930d57735ba708b020a",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "6ef551df9ad18528a4315787d346559c48dc0e7710b1dcc2458678bae2cbe165"
+  },
+  {
+    "build": 485,
+    "link": "history/campaign-captures/dev485-m03-beach.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 beach with “Objective Accomplished” left over from M02",
+    "source": "dev485-approach · M03 frame 30",
+    "source_sha256": "a103e63a9cc50399f77c3351572f195e74996f22ae9e3d16edef31655f722593",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "1642a89a40080cd3846fca0ffa775f0373aa0678820faa30952989d2bb453cea"
+  },
+  {
+    "build": 486,
+    "link": "history/campaign-captures/dev486-m03-beach.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 beach after the old message was cleared",
+    "source": "dev486-approach · M03 frame 31",
+    "source_sha256": "c088eea051b0f36093ac0fc3249ee83cf6d1f25bea9d9c4b66b916589bd397d4",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "67f7a9541c20d9debcc497cb58132f1452e1964de6f1e073b64e152a11e4502d"
+  },
+  {
+    "build": 487,
+    "link": "history/campaign-captures/dev487-m02-result.png",
+    "platform": "Physical PSTV",
+    "kind": "result",
+    "caption": "M02 results after the second rooftop run",
+    "source": "dev487-repeat · M02 frame 62",
+    "source_sha256": "1d4d8ad845ba5895aeb99198a4e73e2cda9522c4d52c965f8c8b989ac94bfd60",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "6733d993e3df7dfb7b02c1661e73d607da455ea48cff66bc0ee7f852986deda2"
+  },
+  {
+    "build": 487,
+    "link": "history/campaign-captures/dev487-m03-arrival.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 arrival with the wider combat camera",
+    "source": "dev487-repeat · M03 frame 18",
+    "source_sha256": "16a34de185d895945d719084b06056dcbc498a18821e43f1733800cc03106593",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "41f25fe358104e77dab72f7c4ac0630fd35bc980af80e39b30d2de7912746349"
+  },
+  {
+    "build": 488,
+    "link": "history/campaign-captures/dev488-m03-water.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 waterline during the beach sequence",
+    "source": "dev488-voice · M03 frame 1238",
+    "source_sha256": "f571864f8171fa650c0ab1d72530534f272c01734df021b3da7cf039bee31160",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "709950c3e239a37be760a2f8671f75cc82e2b83025055a2d8dd33581a7b98636"
+  },
+  {
+    "build": 488,
+    "link": "history/campaign-captures/dev488-m03-coast.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 looking along the coast from behind the rocks",
+    "source": "dev488-voice-repeat · video frame 999",
+    "source_sha256": "3037da75226e9972b05d77ff6096db0072dd1235a4717ab25a5a7e036256d1d9",
+    "dimensions": [
+      480,
+      272
+    ],
+    "sha256": "57a9d62ba77cface269ea1767356197ade0ea22ebdb499667f5bf08cfd108b6d"
+  },
+  {
+    "build": 492,
+    "link": "history/campaign-captures/dev492-m02-walk.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 view along the dam toward the tower",
+    "source": "dev492-dam-walk · Select frame 839",
+    "source_sha256": "d8646ef032e0d42e592b7837f3e9a495121ab46512330f4815bcec486cd3ae1a",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "f916585a7ea7c54451de09caa629f8759bbab2a5a76841fed6b8f009f6d1a88d"
+  },
+  {
+    "build": 493,
+    "link": "history/campaign-captures/dev493-m02-helicopter.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M02 snowfall with a helicopter above the roof",
+    "source": "dev493-snow · Select frame 864",
+    "source_sha256": "024f30b420d25653a959fa29a2a0e3b1487e09e8625b1e571b48b646f4b848d8",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "f99c720d1297ff921810b6f0591f822e3bb28f14d221c284c27261dd696b9020"
+  },
+  {
+    "build": 501,
+    "link": "history/campaign-captures/dev501-m03-shore.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 opening on the shore beside the bunker",
+    "source": "dev501-m03-01 · M03 frame 38",
+    "source_sha256": "1fa03991b449e7edfcdf9e99e60f77663abbeec62819afa23d5e7b7d5e944cbe",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "538ca6bcc81e18051d16eae7ad1a7642c0c59e1b0c53541b8bca91040920a472"
+  },
+  {
+    "build": 502,
+    "link": "history/campaign-captures/dev502-m03-shore.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M03 checkpoint with mist over the inlet",
+    "source": "dev502-m03-01 · M03 frame 39",
+    "source_sha256": "2bad3fa35ef5401df1458acaf68e57518d89169d60c4743eb91f81c81aeb79dd",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "d6c88ee04f5ea2f299397997c10084749d5f0a72c4cd087cab098f458e9c8167"
+  },
+  {
+    "build": 504,
+    "link": "history/campaign-captures/dev504-m11-interior.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M11 interior with red lighting and monitors",
+    "source": "dev504-m11-03 · M11 frame 38",
+    "source_sha256": "e1f376c55abcceb3bf6c5ee48e832fec87c88321a7d5be5564b7b3a3edbcd51d",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "c8c3411b0b76025a8407e33cd7da6f26704b8205c936f946447ec0e6f368e6dc"
+  },
+  {
+    "build": 505,
+    "link": "history/campaign-captures/dev505-m04-ship.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M04 crew member beside a stack of crates",
+    "source": "dev505-m04-02 · M04 frame 21",
+    "source_sha256": "708a28419efc26a186126e375358aadc96d2f43807c105833137381a5de3f5bc",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "67e2085a236d621b1f6148e698552864e4c66321587f3bf148659a1e2795288e"
+  },
+  {
+    "build": 505,
+    "link": "history/campaign-captures/dev505-m07-village.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M07 cobbled street between stone walls",
+    "source": "dev505-m07-02 · M07 frame 82",
+    "source_sha256": "f9d88e5378a1275d22f1787caba48dcf90b3189bb985fdc79144cdbdf31648d4",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "b5e64330709e41011710c2308bcdef2121eada18a06629c7679fa963cf0a8b60"
+  },
+  {
+    "build": 505,
+    "link": "history/campaign-captures/dev505-m10-entrance.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M10 vehicles beside the recessed entrance",
+    "source": "dev505-m10-02 · M10 frame 79",
+    "source_sha256": "af77587c26c5e1c2bd3e088c24629f3fc9ecb0fe61a8703a83163824d0c6582e",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "715c95928988a36cbb9c4c8ce465c22dd1b319b8977bf54b9af1f4f03642df02"
+  },
+  {
+    "build": 505,
+    "link": "history/campaign-captures/dev505-m11-corridor.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M11 corridor with the objective marker visible",
+    "source": "dev505-m11-02 · M11 frame 23",
+    "source_sha256": "77cb995932ea4982845469d67bcdf0246eb02f3052462382186a50db0e084987",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "7487c83e2d64f6fda7460b42a1cd6f3399e19096d07f2e59c147e550201e6fbe"
+  },
+  {
+    "build": 521,
+    "link": "history/campaign-captures/dev521-m05-dialogue.png",
+    "platform": "Physical PSTV",
+    "kind": "world",
+    "caption": "M05 civilian and HUD during the font check",
+    "source": "PSTV font test 01 · M05 frame 447",
+    "source_sha256": "8e2e2c454b2a465c370ad9d424f5d9efcce1a07fd703a5b6c8e0cbfef1914133",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "e50e8f536ea2dbeef96163896cf576713b5eab03cdee9468d569f7546013979e"
+  },
+  {
+    "build": 522,
+    "link": "media/vita/dev522-loading.png",
+    "platform": "Physical Vita",
+    "kind": "loading",
+    "caption": "M05 Deadly Reunion briefing",
+    "source": "Dev522 retail font comparison · VITA",
+    "source_sha256": "bb6d69197c19490d9e68e25a88a450d0c5a1fe891c2832f60f40c0f40a1124e1",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "bb6d69197c19490d9e68e25a88a450d0c5a1fe891c2832f60f40c0f40a1124e1"
+  },
+  {
+    "build": 522,
+    "link": "media/vita/dev522-hud.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "Civilian Resistance in M05",
+    "source": "Dev522 retail font comparison · VITA",
+    "source_sha256": "57f57e2801886e331deb4786c25b828ec0446bbaedab907c2e4107897293deae",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "57f57e2801886e331deb4786c25b828ec0446bbaedab907c2e4107897293deae"
+  },
+  {
+    "build": 522,
+    "link": "media/pstv/dev522-eva.png",
+    "platform": "Physical PSTV",
+    "kind": "menu",
+    "caption": "M05 EVA objectives with Locate Hotwire pending",
+    "source": "Dev522 retail font comparison · PSTV",
+    "source_sha256": "4367c0446cc3a1c1df79520523d99dc1997118f2b05c6ee7f5686e47eacf65a9",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "4367c0446cc3a1c1df79520523d99dc1997118f2b05c6ee7f5686e47eacf65a9"
+  },
+  {
+    "build": 522,
+    "link": "media/pstv/dev522-fonts.png",
+    "platform": "Physical PSTV",
+    "kind": "diagnostic",
+    "caption": "Opt-in test sheet for the 15 text styles",
+    "source": "Dev522 retail font comparison · PSTV",
+    "source_sha256": "cd9f7a5f37b3f09443c30f5eb2110cf8d7e1a051c265e798d0094d943ec25e35",
+    "dimensions": [
+      960,
+      544
+    ],
+    "sha256": "cd9f7a5f37b3f09443c30f5eb2110cf8d7e1a051c265e798d0094d943ec25e35"
+  },
+  {
+    "build": 525,
+    "link": "history/campaign-captures/dev525-m13.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M13 beside a smoking vehicle in the canyon",
+    "source": "USB06 · take 2 · 122.000 s",
+    "source_sha256": "64a95a62e0bfae02be87ee3ce88e8209b8b74dab600e55960ac6c05e864cd710",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "e57eb702d1ed1aa0e6336ab5e629aa541310ba324cf727966a4d00886075d088"
+  },
+  {
+    "build": 526,
+    "link": "history/campaign-captures/dev526-m13.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M13 convoy in the canyon with aircraft overhead",
+    "source": "USB07 · take 1 · 238.000 s",
+    "source_sha256": "2eb91fe731ec06c566c24c01a39e83ef29bc99190b1df814c75cee59436f84a5",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "f37b88fb94780750084b823f4387e7f2956675079f158d42f1c6a2d79827f7dd"
+  },
+  {
+    "build": 527,
+    "link": "history/campaign-captures/dev527-m01.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M01 a transport overhead in the mountain pass",
+    "source": "USB08 · take 1 · 552.300 s",
+    "source_sha256": "84239193ecbcb3835d87370c3067fe805594950a177453a21d0e07f61d6b6656",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "574136d06ad43a2adebf3daa1f6de21cfcb2aa45252b9f1b6bdcd7fd0d33b3cb"
+  },
+  {
+    "build": 528,
+    "link": "history/campaign-captures/dev528-m02.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M02 approaching the snowy tunnel",
+    "source": "USB09 · take 1 · 127.000 s",
+    "source_sha256": "b384f34b53662e57215df53261fee953e2f9bf39b968190afca99c33e2656b67",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "47ec994d4c8e6baaba3159039ba3f3e648a7eafa56e0189d6ecdd778fc9323b2"
+  },
+  {
+    "build": 529,
+    "link": "history/campaign-captures/dev529-m02.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M02 chase camera on the snow-covered road",
+    "source": "USB10 · take 1 · 246.000 s",
+    "source_sha256": "6aaac2a35e35c9f92f1b4830369f7e4863f481bb892f340f9bc4ea7dc511bd72",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "ae4a9c77a7bafe3d0caece01ebae3c4ad71503a56b93ceafb01d245965fe48b0"
+  },
+  {
+    "build": 531,
+    "link": "history/campaign-captures/dev531-m03.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M03 parachute above the shoreline",
+    "source": "USB11 · take 1 · 238.100 s",
+    "source_sha256": "82e9c1a497fbef261f78de08ddd1de2c0222908ce15b9fe3bdc7b63b227231d0",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "a1b355aaecdd0eb0fdfe5863a31bbd24decfbdaf2c0c76c8253e1f8cc4a141da"
+  },
+  {
+    "build": 532,
+    "link": "history/campaign-captures/dev532-m04.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M04 rain on the upper deck",
+    "source": "Published M04 clip · 15.415 s",
+    "source_sha256": "d556f7790c3c8291f0a4f5b9536c828a28e7948fda3cfc87f4b923c9367c2383",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "f26afc5667cc9737386dd683ba502475e811e8f3ab01f9afacb7694d7e85863b"
+  },
+  {
+    "build": 534,
+    "link": "history/campaign-captures/dev534-m06.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M06 night approach with the War Room hint",
+    "source": "USB17 · take 1 · 122.000 s",
+    "source_sha256": "7a8427dd9f0873c6a081f8f806d90c7be5fe008c4c47109e4e592d2ca96256af",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "02885deb999c51518a18af306b0102044b2097627a2065d6b73387b6c6f26c9d"
+  },
+  {
+    "build": 534,
+    "link": "history/campaign-captures/dev534-m07.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M07 village street and half-timbered houses",
+    "source": "USB17 · take 1 · 1064.300 s",
+    "source_sha256": "7a8427dd9f0873c6a081f8f806d90c7be5fe008c4c47109e4e592d2ca96256af",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "1e2b1b2486368543f76b966e076dc0ba3661b915e3262e551c33c4b45bd8a373"
+  },
+  {
+    "build": 535,
+    "link": "history/campaign-captures/dev535-m04.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M04 green-lit compartment aboard the ship",
+    "source": "USB14 · take 1 · 147.000 s",
+    "source_sha256": "7a2d5163108dc2dad5706c2417c535f1f385653f27a845dea3e49e60b29a1398",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "eb13ff7aa841adc39e1839567ecacbfdb4ea55999b6cd5180f8c36b120e667c8"
+  },
+  {
+    "build": 536,
+    "link": "history/campaign-captures/dev536-m06.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M06 encounter in the château doorway",
+    "source": "USB18 · take 1 · 109.000 s",
+    "source_sha256": "8ae1c196d9ec36736b24646bd3a250a798df30493fab7a59fb83d3a60efe6270",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "ba26d5f621411c3039a0acdec056c8a69d8cc0ef036e467dbd6e68f02feca749"
+  },
+  {
+    "build": 538,
+    "link": "history/campaign-captures/dev538-m08.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M08 approaching the canyon under an aircraft",
+    "source": "Published M08 clip · 2.803 s",
+    "source_sha256": "fda7c6e009b1c2ba6fdf58238e1b8e05ba485fc608484a0dfd3ce47a37500c8b",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "0d1165c442bb102675ba1ffa5049fb4627ecc9dcbf3dc077402bff1b54e55d8b"
+  },
+  {
+    "build": 539,
+    "link": "history/campaign-captures/dev539-m09.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M09 flash in the laboratory corridor",
+    "source": "Published M09 clip · 10.010 s",
+    "source_sha256": "f5f7536a077c5a24ac99cbe152f3b70d5ba174e4161e52dad61e78d2af5ee328",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "a13211138b2dc0ac3a1ad2cf1842d97912befe1711a56940349fe0bff215455b"
+  },
+  {
+    "build": 540,
+    "link": "history/campaign-captures/dev540-m09.png",
+    "platform": "Physical Vita",
+    "kind": "world",
+    "caption": "M09 blue-lit lab beside the consoles",
+    "source": "USB23 · take 1 · 92.000 s",
+    "source_sha256": "5d6a864f2281835aa2498c3622b82ee9c155e8d58a303db15f3ef4af7565edd0",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "6d2909be7c207e61f660162649afc4901c016fc5fe2a141194f4a6ea71e0b50f"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-main.png",
+    "platform": "Physical Vita",
+    "kind": "menu",
+    "caption": "Main menu with Single Player selected",
+    "source": "Handheld player run 01 · 53.000 s",
+    "source_sha256": "1a5c0da5618079a123b00db00305819e456e8391385b6ea31dcdd51e2320b0f5",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "55b694fba2105a785724316451af989552642a3a3d9543dff99b99398aeaee40"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-single.png",
+    "platform": "Physical Vita",
+    "kind": "menu",
+    "caption": "Single Player with Tutorial, Campaign and Load Game",
+    "source": "Handheld player run 01 · 64.000 s",
+    "source_sha256": "1a5c0da5618079a123b00db00305819e456e8391385b6ea31dcdd51e2320b0f5",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "125c2b11abe28d1bcc93cb843542cdde1257b602634c5779477a1a6343609ae9"
+  },
+  {
+    "build": 541,
+    "link": "history/campaign-captures/dev541-quit.png",
+    "platform": "Physical Vita",
+    "kind": "menu",
+    "caption": "Exit Game confirmation after returning to the main menu",
+    "source": "Handheld player run 01 · 78.500 s",
+    "source_sha256": "1a5c0da5618079a123b00db00305819e456e8391385b6ea31dcdd51e2320b0f5",
+    "dimensions": [
+      864,
+      488
+    ],
+    "sha256": "fd78b2fced682f60135cdf92ca222dc7fbea775c24a87e671c8ee72e29fd25c4"
+  }
+]

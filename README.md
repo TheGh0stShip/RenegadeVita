@@ -178,14 +178,20 @@ A3.1.4 remains the accepted M00 baseline. [Current status](docs/CURRENT_STATUS.m
 
 ## Visual evidence, honestly presented
 
-[![Dev202 Practice gameplay in Vita3K](docs/media/vita3k/dev202-practice-gameplay.png)](https://thegh0stship.github.io/RenegadeVita/#footage)
+The [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) covers **147 numbered builds plus A3.1**. Compare the M02 loading screen on dev326 and dev327, see how the M03 beach changed between dev485 and dev486, or jump to the [gameplay gallery](docs/HISTORICAL_SCREENSHOT_TIMELINE.md#quick-gameplay-view).
 
-*Historical Dev202 Practice capture in Vita3K.* [Physical Vita footage and emulator clips](https://thegh0stship.github.io/RenegadeVita/#footage) · [historical screenshot timeline](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) · [Capture methods](docs/EVIDENCE.md)
+| PS Vita · dev541 | PSTV · dev505 | PS Vita · dev539 |
+| --- | --- | --- |
+| [![Single Player menu](docs/history/campaign-captures/dev541-single.png)](docs/HISTORICAL_SCREENSHOT_TIMELINE.md) | [![M10 entrance](docs/history/campaign-captures/dev505-m10-entrance.png)](reports/DEV505_HARDWARE.md) | [![M09 laboratory](docs/history/campaign-captures/dev539-m09.png)](https://thegh0stship.github.io/RenegadeVita/#footage) |
+
+[Physical Vita footage and emulator clips](https://thegh0stship.github.io/RenegadeVita/#footage) · [Capture methods](docs/EVIDENCE.md)
 
 <details>
 <summary>Earlier Vita captures and diagnostics</summary>
 
-The archive covers 108 numbered builds plus A3.1. The dev87 recorder stills are historical evidence, not acceptance proof.
+The dev87 recorder stills are historical evidence, not acceptance proof.
+
+[![Historical dev202 Practice gameplay in Vita3K](docs/media/vita3k/dev202-practice-gameplay.png)](https://thegh0stship.github.io/RenegadeVita/#footage)
 
 <table>
 <tr>

@@ -36,7 +36,8 @@ def main() -> int:
         for check in (
             [sys.executable, "tools/verify_public_docs.py", "--root", "."],
             [sys.executable, "tools/verify_repo_hygiene.py", "--root", "."],
-            [sys.executable, "-m", "unittest", "tools.test_verify_public_docs",
+            [sys.executable, "-m", "unittest", "tools.test_historical_screenshot_timeline",
+             "tools.test_verify_public_docs",
              "tools.test_verify_repo_hygiene"],
         ):
             subprocess.run(check, cwd=snapshot, check=True)

@@ -69,14 +69,49 @@ class HistoricalScreenshotTimelineContract(unittest.TestCase):
         doc = TIMELINE.read_text(encoding="utf-8")
         overview = doc.split("## Quick Gameplay View", 1)[1].split("## Screenshot Timeline", 1)[0]
         images = re.findall(r'<img src="([^"]+)"', overview)
-        self.assertEqual(len(images), 20)
+        self.assertEqual(len(images), 35)
         numbers = [int(match.group(1)) for image in images if (match := re.search(r"dev(\d+)", image))]
         self.assertEqual(numbers, sorted(set(numbers)))
-        self.assertEqual(numbers[-1], 202)
-        for build in (5, 87, 117, 145, 169, 195, 198, 201, 202):
+        self.assertEqual(numbers[-1], 540)
+        for build in (5, 87, 117, 145, 169, 195, 198, 201, 202, 367, 483, 505, 522, 531, 538, 539):
             self.assertIn(build, numbers)
         self.assertIn("Physical Vita", overview)
+        self.assertIn("Physical PSTV", overview)
         self.assertIn("Vita3K", overview)
+        self.assertNotIn("dev541-", overview)
+
+    def test_campaign_gallery_matches_the_reviewed_files(self):
+        from tools.generate_historical_screenshot_timeline import CAMPAIGN_DIR, campaign_catalog
+
+        entries = campaign_catalog()
+        doc = TIMELINE.read_text(encoding="utf-8")
+        manifest = doc.split("## Complete Gallery Manifest", 1)[1]
+        self.assertEqual({p.name for p in CAMPAIGN_DIR.glob("*.png")}, {
+            Path(e["link"]).name for e in entries if e["link"].startswith("history/")
+        })
+        self.assertEqual(len(entries), len({e["sha256"] for e in entries}))
+        self.assertEqual(len({e["build"] for e in entries}), 39)
+        self.assertEqual(len(entries), 55)
+        self.assertEqual([e["kind"] for e in entries if e["build"] == 541], ["menu"] * 3)
+        self.assertEqual({e["platform"] for e in entries if e["build"] == 541}, {"Physical Vita"})
+        for e in entries:
+            link = e["link"]
+            self.assertIn(f'<a href="{link}"><img src="{link}"', doc)
+            self.assertIn(e["source"], doc)
+            self.assertIn(f"]({link}) | A3.5-dev{e['build']} | "
+                          f"{e['dimensions'][0]}x{e['dimensions'][1]} | `{e['sha256']}` |", manifest)
+        self.assertNotIn("Latest published experimental binary", doc)
+
+    def test_campaign_catalog_rejects_mislabelled_or_changed_images(self):
+        from tools import generate_historical_screenshot_timeline as generator
+
+        original = generator.campaign_catalog()[0]
+        for field, value in (("build", 247), ("sha256", "a" * 64), ("dimensions", [1, 1]),
+                             ("source", "/private"), ("source_sha256", "bad"), ("platform", "PC")):
+            with self.subTest(field=field), patch.object(generator.json, "loads", return_value=[
+                    {**original, field: value}]):
+                with self.assertRaises(ValueError):
+                    generator.campaign_catalog()
 
     def test_full_timeline_never_combines_different_builds(self):
         doc = TIMELINE.read_text(encoding="utf-8")
@@ -122,7 +157,15 @@ class HistoricalScreenshotTimelineContract(unittest.TestCase):
             "Complete Gallery Manifest",
         ])
         coverage = json.loads((ROOT / "docs/history/screenshot-coverage.json").read_text())
-        self.assertEqual(set(builds), {int(n) for n in coverage["candidate_file_counts_by_build"]})
+        archive = {int(n) for n in coverage["candidate_file_counts_by_build"]}
+        campaign = json.loads((ROOT / "docs/history/campaign-captures/catalog.json").read_text())
+        self.assertEqual(len(archive), 108)
+        self.assertEqual(set(builds), archive | {entry["build"] for entry in campaign})
+        count = f"{len(builds)} numbered builds plus A3.1"
+        self.assertIn(count, doc)
+        self.assertIn(count, (ROOT / "README.md").read_text(encoding="utf-8"))
+        manifest = doc.split("## Complete Gallery Manifest", 1)[1]
+        self.assertIn(f"{manifest.count('| [`')} files in the [manifest]", doc)
 
     def test_each_build_keeps_all_capture_types_together(self):
         from tools.generate_historical_screenshot_timeline import additional_captures
@@ -157,7 +200,7 @@ class HistoricalScreenshotTimelineContract(unittest.TestCase):
 
         for build, expected in expected_counts.items():
             section = gameplay_timeline.split(f"### {build}", 1)[1].split("\n### ", 1)[0]
-            image_refs = re.findall(r"history/screenshots/[^\"<\s]+\.png", section)
+            image_refs = re.findall(r'<img src="history/screenshots/[^"<\s]+\.png"', section)
             self.assertEqual(len(image_refs), expected, build)
 
     def test_timeline_declares_boundary_inventory_and_single_loading_reference(self):

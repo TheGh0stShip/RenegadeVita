@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCREENSHOT_DIR = ROOT / "docs" / "history" / "screenshots"
 TIMELINE_PATH = ROOT / "docs" / "HISTORICAL_SCREENSHOT_TIMELINE.md"
+CAMPAIGN_DIR = ROOT / "docs" / "history" / "campaign-captures"
 INVENTORY_JSON = ROOT / "reports" / "generated" / "historical_evidence_inventory.json"
 INVENTORY_MD = ROOT / "reports" / "HISTORICAL_EVIDENCE_INVENTORY.md"
 
@@ -333,7 +334,43 @@ def recovered_catalog() -> list[dict]:
     return entries
 
 
-def additional_captures() -> list[dict]:
+# The September audit counts candidate files, including repeated captures.
+# Keep that evidence intact and track the later, reviewed selections separately.
+CAMPAIGN_QUICK_VIEW = (
+    "dev367-m13-canyon", "dev483-m02-dam", "dev484-m02-closeup",
+    "dev504-m11-interior", "dev505-m10-entrance", "dev522-hud",
+    "dev526-m13", "dev527-m01", "dev531-m03", "dev532-m04",
+    "dev534-m07", "dev536-m06", "dev538-m08", "dev539-m09", "dev540-m09",
+)
+
+
+def campaign_catalog() -> list[dict]:
+    entries = json.loads((CAMPAIGN_DIR / "catalog.json").read_text(encoding="utf-8"))
+    seen = set()
+    previous = 206
+    for entry in entries:
+        build = entry["build"]
+        link = entry["link"]
+        if (type(build) is not int or build < previous or build <= 206
+                or not re.fullmatch(rf"(?:history/campaign-captures|media/(?:vita|pstv))/dev{build}(-[a-z0-9]+)+\.png", link)
+                or link in seen):
+            raise ValueError(f"Invalid or repeated campaign capture for {build}: {link}")
+        seen.add(link)
+        previous = build
+        path = ROOT / "docs" / link
+        if (path.is_symlink() or sha256(path) != entry["sha256"]
+                or png_dimensions(path) != tuple(entry["dimensions"])):
+            raise ValueError(f"Campaign image differs from its catalog: {link}")
+        if (entry["platform"] not in {"Physical Vita", "Physical PSTV", "Vita3K"}
+                or entry["kind"] not in {"world", "cinematic", "loading", "menu", "result", "diagnostic"}
+                or not entry["caption"].strip() or not entry["source"].strip()
+                or any(ch in entry["source"] for ch in "/\\:\n`")
+                or not re.fullmatch("[0-9a-f]{64}", entry["source_sha256"])):
+            raise ValueError(f"Missing or invalid campaign provenance: {link}")
+    return entries
+
+
+def additional_captures(campaign: list[dict] | None = None) -> list[dict]:
     entries = recovered_catalog()
     for build, filename, platform, caption, source in RECENT_CAPTURES:
         path = ROOT / "docs" / "media" / filename
@@ -341,10 +378,11 @@ def additional_captures() -> list[dict]:
                         "platform": platform, "caption": caption, "source": source,
                         "kind": "world" if filename.endswith("-gameplay.png") else "presentation", "sha256": sha256(path),
                         "dimensions": png_dimensions(path)})
+    entries.extend(campaign if campaign is not None else campaign_catalog())
     return entries
 
 
-def chronological_sections() -> list[str]:
+def chronological_sections(captures: list[dict] | None = None) -> list[str]:
     sections = {}
     for section in GAMEPLAY_SECTIONS:
         match = re.search(r"dev(\d+)", section["title"])
@@ -365,7 +403,9 @@ def chronological_sections() -> list[str]:
                            "images": [(rel_img(name), caption) for name, caption in images],
                            "sources": []}
     seen = set()
-    for entry in additional_captures():
+    if captures is None:
+        captures = additional_captures()
+    for entry in captures:
         key = (entry["build"], entry["platform"], entry["sha256"])
         if key in seen:
             if entry["source"] not in sections[entry["build"]]["sources"]:
@@ -415,7 +455,8 @@ def image_cell(name: str, caption: str, width: int, relative_paths: bool = False
     alt = html.escape(caption, quote=True)
     cap = html.escape(caption)
     link = name if relative_paths else rel_img(name)
-    return f'<td width="{width}%"><img src="{link}" width="{220 if width <= 25 else 260}" alt="{alt}"><br>{cap}</td>'
+    image = f'<img src="{link}" width="{220 if width <= 25 else 260}" alt="{alt}">'
+    return f'<td width="{width}%"><a href="{link}">{image}</a><br>{cap}</td>'
 
 
 def image_table(items: list[tuple[str, str]], columns: int = 5, relative_paths: bool = False) -> str:
@@ -482,6 +523,29 @@ def validate_files() -> None:
 def write_timeline() -> None:
     validate_files()
     manifest = gallery_manifest()
+    campaign = campaign_catalog()
+    captures = additional_captures(campaign)
+    sections = chronological_sections(captures)
+    builds = {int(m[1]) for line in sections if (m := re.match(r"### A3\.5-dev(\d+)\b", line))}
+    latest = max(builds)
+    by_name = {Path(entry["link"]).stem: entry for entry in campaign}
+    quick = [(name, f"{build}: {caption}") for build, name, caption in QUICK_GAMEPLAY]
+    for name in CAMPAIGN_QUICK_VIEW:
+        entry = by_name[name]
+        if entry["kind"] not in ("world", "cinematic"):
+            raise ValueError(f"Quick gameplay view cannot include {name}")
+        quick.append((entry["link"], f"Dev{entry['build']} · {entry['platform']} · {entry['caption']}"))
+
+    def comparison(names: tuple[str, ...]) -> str:
+        cells = []
+        for name in names:
+            entry = by_name[name]
+            caption = html.escape(f"Dev{entry['build']} · {entry['caption']}")
+            url = entry["link"]
+            cells.append(f'<td width="{100 // len(names)}%"><a href="{url}"><img src="{url}" '
+                         f'width="{900 // len(names)}" alt="{caption}"></a><br>{caption}</td>')
+        return "\n".join(["<table>", "<tr>", *cells, "</tr>", "</table>"])
+
     manifest_rows = [
         "| Gallery file | Build | Dimensions | SHA-256 |",
         "| --- | --- | --- | --- |",
@@ -491,7 +555,7 @@ def write_timeline() -> None:
         manifest_rows.append(
             f"| [`{name}`](history/screenshots/{name}) | {build_ref(name)} | {item['dimensions']} | `{item['sha256']}` |"
         )
-    for entry in additional_captures():
+    for entry in captures:
         name = Path(entry["link"]).name
         width, height = entry["dimensions"]
         manifest_rows.append(f"| [`{name}`]({entry['link']}) | A3.5-dev{entry['build']} | {width}x{height} | `{entry['sha256']}` |")
@@ -499,41 +563,56 @@ def write_timeline() -> None:
     doc: list[str] = [
         "# Historical Screenshot Timeline",
         "",
-        "This page collects web-viewable diagnostic screenshots from the Renegade Vita evidence tree. It is meant to show visual progression on GitHub without publishing retail data, raw dumps, saves, credentials, or a new runtime artifact.",
+        f"**December 31, 2026 · A3.1 through dev{latest}** · {len(builds)} numbered builds plus A3.1 · {len(manifest) + len(captures)} files in the [manifest](#complete-gallery-manifest)",
         "",
-        "Evidence policy:",
+        "[Gameplay highlights](#quick-gameplay-view) · [All builds](#screenshot-timeline) · [Watch with sound](https://thegh0stship.github.io/RenegadeVita/#footage) · [Current release](https://github.com/TheGh0stShip/RenegadeVita/releases/latest)",
         "",
-        "- Source evidence came from `build/device-evidence/` in the bash workspace, read-only VitaShell FTP pulls recorded under `build/device-evidence/vitashell-gallery-pull-*`, targeted Vita3K AppData checks under `<vita3k-data-root>/ux0/data/renegade/user/`, and older A3.1 developer captures preserved under `<historical-evidence-root>/Vita Logs/`.",
-        "- The gallery stores PNGs under `docs/history/` and `docs/media/` so GitHub can render them directly. Physical PS Vita, PSTV, and Vita3K captures are labeled separately.",
-        "- Each build may include up to 15 displayed screenshots. World views, cinematics, menus, loading screens, and diagnostics are grouped together under that build in ascending build order.",
-        "- Captions identify the platform and visible state. Black buffers are capture diagnostics, not proof that the game displayed a black screen. One historical loading-screen frame is displayed as a regression reference within Dev78's group.",
-        "- Vita-pulled screenshots are mapped through each build's own `a35-devXX-runtime.log` capture paths before being included.",
-        "- These images are historical evidence. They do not make dev82 physically accepted; dev82 still requires a returned Vita test with matching logs, screenshots/captures, and any crash dumps.",
+        "**Dev541 on a physical PS Vita**",
+        "",
+        "These frames come from the [public build’s handheld check](../reports/DEV541_PLAYER.md). The player opened Single Player, returned to the main menu and chose Quit. The separate PSTV test loaded M05. The pictures below show the handheld menus only.",
+        "",
+        comparison(("dev541-main", "dev541-single", "dev541-quit")),
         "",
         "## Current Capture Completeness",
         "",
-        "The gallery is a reviewed history, not a controlled same-camera comparison. Its early A3.1/A3.5 gameplay frames are useful visual context, but later engine-timed captures were often loading, black, or diagnostic buffers. They must not be used to imply an unobserved regression or improvement.",
+        f"The December update adds {len(campaign)} reviewed images from {len({entry['build'] for entry in campaign})} builds. The hardware views span M13 and M01–M11 across separate runs, including saved checkpoints and waypoint-driven play. A full unassisted campaign on hardware remains open.",
         "",
-        "| Candidate | GitHub-hosted visual state |",
+        "**M02 loading screen · PS Vita**",
+        "",
+        "The [same QuickSave B checkpoint](../reports/PORT_STATUS.md#dev327--2026-12-18) shows the move from a centered 4:3 image to the full 960 × 544 screen. The artwork stretches horizontally. Some PC hints still overlap.",
+        "",
+        comparison(("dev326-m02-loading", "dev327-m02-loading")),
+        "",
+        "**Mission handoff · PlayStation TV**",
+        "",
+        "Look just above the crosshair. Dev485 carried the M02 completion message onto the M03 beach. [Dev486 cleared it](../reports/DEV486_LEVEL_HELP.md) when the next mission started.",
+        "",
+        comparison(("dev485-m03-beach", "dev486-m03-beach")),
+        "",
+        "| Period | What the archive shows |",
         "| --- | --- |",
-        "| A3.1.4 | Accepted historical physical baseline; not acceptance of later builds. |",
-        "| A3.5-dev5-Dev87 | Historical physical gameplay and separately labeled diagnostic captures. |",
-        "| A3.5-dev104-Dev134 | Tutorial, menu, loading, and black-buffer captures from Vita3K and physical Vita. |",
-        "| A3.5-dev135-Dev194 | Campaign world/cinematic captures and separately retained loading or black-buffer diagnostics. |",
-        "| A3.5-dev195-Dev206 | Multiplayer, Practice, menu, and loading captures; physical PSTV and Vita3K evidence are labeled separately. |",
-        "| A3.5-dev207 | Latest published experimental binary; no runtime capture exists in this reviewed archive. |",
+        "| A3.1 to dev87 | Physical tutorial views, early rendering defects and diagnostic captures. A3.1.4 remains the accepted historical baseline. |",
+        "| dev104–206 | Tutorial, campaign, multiplayer and Practice captures on Vita3K and physical devices. The [September audit](history/screenshot-coverage.json) covered 108 numbered builds. No Dev207 runtime image is included in that audit. |",
+        "| dev246–367 | A Vita3K black buffer, the handheld loading-screen comparison and the M13 canyon on PSTV. |",
+        "| dev470–505 | PSTV gameplay, cinematics, mission results and checkpoints through M11. [Watch the M02 dam run](https://thegh0stship.github.io/RenegadeVita/#pstv). |",
+        "| dev521–540 | [Retail font checks](../reports/DEV522_RETAIL_FONTS.md) on both devices and handheld campaign recordings. The yellow FPS counter is a momentary game reading. |",
+        "| dev541 | The [player build](releases/A3.5-dev541.md) on a handheld, from the main menu to Quit. |",
         "",
-        "Updated September 27, 2026: 108 numbered builds have retained captures, plus A3.1. No Dev207 runtime image is included. See [current status](CURRENT_STATUS.md) for present verification status and the complete manifest below for all retained images.",
+        "Each build may include up to 15 displayed screenshots. Captions distinguish physical PS Vita, physical PSTV and Vita3K. A black readback records the capture buffer alone. One historical loading-screen frame is displayed as a regression reference in the Dev78 group.",
+        "",
+        "The early collection uses archived runtime logs, VitaShell FTP pulls and emulator captures. Later hardware stills come from recorded frames or device readbacks. The [campaign catalog](history/campaign-captures/catalog.json) lists the source frame or recording time, dimensions and hashes. USB timestamps refer to the original recordings unless marked as a published clip.",
+        "",
+        "These images are historical evidence. They do not make dev82 physically accepted. See [current status](CURRENT_STATUS.md) for the scope of each hardware check.",
         "",
         "## Quick Gameplay View",
         "",
-        "Selected world and cinematic captures from A3.1 through Dev202, ordered by build. Each caption identifies the build and platform. Dev204-Dev206 have newer presentation captures, shown in their own build groups below, but no newer reviewed gameplay image in this gallery. These are historical views, not a same-camera performance comparison.",
+        "Open a thumbnail for the full image. Each caption identifies the build and platform. This is a visual history, not a controlled same-camera comparison. For timing results see the [handheld measurements](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md#handheld-comparisons).",
         "",
-        image_table([(name, f"{build}: {caption}") for build, name, caption in QUICK_GAMEPLAY], columns=5, relative_paths=True),
+        image_table(quick, columns=5, relative_paths=True),
         "",
         "## Screenshot Timeline",
         "",
-        *chronological_sections(),
+        *sections,
     ]
 
 
@@ -550,7 +629,7 @@ def write_timeline() -> None:
             "",
             "## Complete Gallery Manifest",
             "",
-            "All retained gallery images are listed below, including diagnostic-only captures. Additional provenance is available in the [emulator catalog](history/build-captures/catalog.json), [physical catalog](history/physical-captures/catalog.json), and [coverage summary](history/screenshot-coverage.json).",
+            "The rows below include diagnostic captures and duplicate images from separate records. The timeline above displays identical images once per build and platform. See the [emulator catalog](history/build-captures/catalog.json), [physical catalog](history/physical-captures/catalog.json), [September audit](history/screenshot-coverage.json) and [December selections](history/campaign-captures/catalog.json).",
             "",
             *manifest_rows,
             "",

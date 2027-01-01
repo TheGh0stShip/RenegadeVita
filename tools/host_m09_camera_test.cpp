@@ -3,6 +3,7 @@
 #undef main
 #include M09_PROBE_SOURCE
 #include "../staging/scripts/ScriptRegistrar.h"
+#include <cstdlib>
 #include <memory>
 #include <type_traits>
 
@@ -15,6 +16,13 @@ static void SetCameraCommand(Slot &slot, Callback callback)
 
 // The staged M09 scripts log Vita lift/midtro recovery; discard on the host.
 int A30_Vita_Log(const char *, ...) { return 0; }
+
+// Registering the full mission also links the escort script. This fixture
+// has no Combat world, and camera activation must never query an escort zone.
+bool A35_Zone_Contains(GameObject *, GameObject *)
+{
+    std::abort();
+}
 
 static int CameraStorage;
 static GameObject *CameraObject = reinterpret_cast<GameObject *>(&CameraStorage);

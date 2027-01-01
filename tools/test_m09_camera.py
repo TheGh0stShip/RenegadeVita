@@ -86,7 +86,7 @@ class CameraTests(unittest.TestCase):
                        'runs': receipts, 'runtime_patch_adopted': True,
                        'bounded_cases_passed': 4,
                        'limits': ['Actual registered script and callback; synthetic command transport and opaque objects.',
-                                  'Staged source differs from original only by the bounded camera loop.',
+                                  'Only the camera callback is compared with the bounded experiment.',
                                   'No actual zone entry, camera effects, full mission or native execution.']}
             (work / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
 

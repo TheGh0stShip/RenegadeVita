@@ -1,7 +1,9 @@
 # Live engineering progress
 
 
-Dev548 reached the LAN game list and Host Options on PSTV. The handheld reported no network on three attempts while the paired Wi-Fi link was working. The browser proposed the same generic name on every installation. Check the adapter query and default the editable player name from the console, including duplicate handling. Also check colored button prompts in loading tips and on-screen help for each controller, plus a separate LiveArea entry for optional tests and settings.
+[Dev549](DEV549_LAN_DISCOVERY.md) · [██████] 6/6 discovery and exit checks complete. Both consoles found an adapter, opened discovery sockets and exchanged announcements. The PSTV hosted Field, the Vita displayed the game and the PSTV returned to the browser. Both consoles exited cleanly and passed restoration. The handheld did not load the map. The PC game exited at startup. Next, service pending LAN clients in the original menu, then check both host directions.
+
+Also check colored button prompts in loading tips and on-screen help for each controller, plus a separate LiveArea entry for optional tests and settings.
 
 Beta review · [██████] 6/6 dev548 engineering checks complete. [Beta admission](campaign/BETA_READINESS.md) remains open. [Dev548](DEV548_MESH_BOUNDS.md) completed the paired mesh test. Leave grouping disabled. Dev541 remains the public alpha.
 LAN priority · [░░░░░░] 0/6 host and client pairings verified. Exercise PS Vita and PSTV together with each as host. Repeat with the retail PC game hosting each console, then with each console hosting the PC. Require discovery, a valid join, replicated play, round changes, return to the browser and reconnect. Track retail PC 1.037 and the installed community launcher separately. Local play only.

@@ -1,4 +1,41 @@
 {
+  "dev549_lan_discovery_20270101": {
+    "build": "A3.5-dev549",
+    "report": "reports/DEV549_LAN_DISCOVERY.md",
+    "public_release": false,
+    "physical_acceptance": false,
+    "development_checkpoint": true,
+    "public_alpha": "A3.5-dev541",
+    "host": {
+      "modules": 464,
+      "tests_run": 2507,
+      "asan_ubsan": 84,
+      "tsan": 5
+    },
+    "arm": {
+      "elf_sha256": "773e80cd67384d1560dbe3d0483f6f1d664e766536bc0f607ceb59355d8edc79",
+      "eboot_sha256": "4af158327d7f28b4fbc7d91f7cd5bc691ba546c4f9b915428a141c7b3dca0ba3",
+      "vpk_sha256": "587f8cde52035ee6159e8713b46c5fe8cfc3d182af5cb648b994f54f454203d6",
+      "vpk_bytes": 6966481,
+      "identity_checks": 19,
+      "vita3k_checks": 7,
+      "shader_pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "physical": {
+      "handheld": "saw a remote Field game, map did not load",
+      "pstv": "Field host returned to LAN browser, discovery active",
+      "restored_files": {
+        "pstv": 23,
+        "handheld": 29
+      },
+      "clean_exits": 2
+    },
+    "lan": {
+      "pairings_verified": 0,
+      "pairings_required": 6,
+      "next": "Service pending LAN connections before loading the map. Test both directions and the retail PC."
+    }
+  },
   "dev548_mesh_bounds_20270101": {
     "build": "A3.5-dev548",
     "report": "reports/DEV548_MESH_BOUNDS.md",

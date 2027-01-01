@@ -2,6 +2,7 @@
 #include "renegade_text_entry_session.h"
 #include "vita_runtime_log.h"
 #include <psp2/apputil.h>
+#include <psp2/system_param.h>
 #include <psp2/ime_dialog.h>
 #include <psp2/sysmodule.h>
 
@@ -10,6 +11,20 @@ bool app_util_ready = false;
 bool config_ready = false;
 bool close_error_logged = false;
 bool ime_module_owned = false;
+
+bool Ensure_AppUtil() {
+    if (!app_util_ready) {
+        SceAppUtilInitParam init = {};
+        SceAppUtilBootParam boot = {};
+        const int result = sceAppUtilInit(&init, &boot);
+        if (result < 0) {
+            Vita_Append_A22_Runtime_Breadcrumb("text-entry", "AppUtil init failed code=%08X", result);
+            return false;
+        }
+        app_util_ready = true;
+    }
+    return true;
+}
 
 struct NativeKeyboard {
     static bool Open(uint16_t *initial, uint16_t *output, size_t limit) {
@@ -21,16 +36,7 @@ struct NativeKeyboard {
             }
             ime_module_owned = true;
         }
-        if (!app_util_ready) {
-            SceAppUtilInitParam init = {};
-            SceAppUtilBootParam boot = {};
-            const int result = sceAppUtilInit(&init, &boot);
-            if (result < 0) {
-                Vita_Append_A22_Runtime_Breadcrumb("text-entry", "AppUtil init failed code=%08X", result);
-                return false;
-            }
-            app_util_ready = true;
-        }
+        if (!Ensure_AppUtil()) return false;
         if (!config_ready) {
             int language = SCE_SYSTEM_PARAM_LANG_ENGLISH_US;
             int enter = SCE_SYSTEM_PARAM_ENTER_BUTTON_CROSS;
@@ -95,6 +101,17 @@ RenegadeTextEntry::Session<NativeKeyboard> session;
 }
 
 namespace RenegadeVitaTextEntry {
+bool Console_Name(char *name, size_t size) {
+    if (!name || size < SCE_SYSTEM_PARAM_USERNAME_MAXSIZE) return false;
+    name[0] = 0;
+    if (!Ensure_AppUtil()) return false;
+    const int status = sceAppUtilSystemParamGetString(SCE_SYSTEM_PARAM_ID_USERNAME,
+        reinterpret_cast<SceChar8 *>(name), SCE_SYSTEM_PARAM_USERNAME_MAXSIZE);
+    name[SCE_SYSTEM_PARAM_USERNAME_MAXSIZE - 1] = 0;
+    if (status < 0) name[0] = 0;
+    return name[0] != 0;
+}
+
 bool Begin(const void *owner, const wchar_t *text, int limit) { return session.Begin(owner, text, limit); }
 bool Take_Result(const void *owner, wchar_t *text, size_t capacity) { return session.Take_Result(owner, text, capacity); }
 void Cancel(const void *owner) { session.Cancel(owner); }

@@ -3870,6 +3870,12 @@ bool Run_Original_Gameplay_Pause_Menu(MenuGameModeClass2 &menu_mode,
 			(multiplayer_menu && !combat_mode->Is_Active()) ||
 			A4_Frontend_Exit_Requested() ||
 			A4_Frontend_Get_Trace().reload_requested) break;
+#if !RENEGADE_VITA_M00_DEMO
+		if (multiplayer_menu && GameInitMgrClass::Is_LAN_Initialized()) {
+			GameModeClass *lan = GameModeManager::Find("LAN");
+			if (lan && lan->Is_Active()) lan->Think();
+		}
+#endif
 		// Do not run desktop Combat::Think or its focus-loss keyboard handler.
 		cNetwork::Update();
 		if (reference_menu && (g_b_core_restart || g_client_quit ||
@@ -6866,8 +6872,20 @@ bool Run_Original_Frontend_Intro_And_Menu(MenuGameModeClass2 &menu_mode,
 		A30_Vita_Log("A4 load: original source handoff after completed session teardown source=%s replay_difficulty=%d\n",
 			reload_source, reload_replay_difficulty);
 	} else if (start_at_lan_menu) {
-		RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_LAN_MAIN);
-		A30_Vita_Log("A4 LAN: returned to original LAN game list after session teardown\n");
+#if !RENEGADE_VITA_M00_DEMO
+		// Returning here skips DlgMainMenu's original LAN button handler.
+		// A freshly registered game mode has no cLanChat or socket yet.
+		if (cNicEnum::Get_Num_Nics() && GameModeManager::Find("LAN")) {
+			cNetwork::Onetime_Init();
+			GameInitMgrClass::Initialize_LAN();
+			RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_LAN_MAIN);
+			A30_Vita_Log("A4 LAN: returned to original LAN game list after session teardown\n");
+		} else
+#endif
+		{
+			RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_MAIN_MENU);
+			A30_Vita_Log("A4 LAN: no interface on return, opened main menu\n");
+		}
 	} else if (start_at_main_menu) {
 		Forget_Campaign_Pilot();
 		RenegadeDialogMgrClass::Goto_Location(RenegadeDialogMgrClass::LOC_MAIN_MENU);
@@ -9492,6 +9510,12 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				}
 				if (!was_suspended && !result.star_killed_observed &&
 					!result.mission_completion_observed) Drive_Campaign_Pilot(selected_archive);
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+				// The menu calls GameModeManager::Think. Native gameplay advances
+				// Combat separately, so its network update alone cannot advertise
+				// a running game or receive the original LAN presence messages.
+				if (lan_session && frontend_lan_mode.Is_Active()) frontend_lan_mode.Think();
+#endif
 				A31_Interactive_Run_Simulation_Frame();
 				// The benchmark camera/input hooks never outlive this one call.
 				RenegadeVitaTutorialBench::Controller::Release_Hooks();
@@ -10433,15 +10457,6 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 			A30_Vita_Log("A4 frontend: removed original Combat mode after player/session teardown\n");
 		}
 #if !RENEGADE_VITA_M00_DEMO
-		if (frontend_lan_mode_registered) {
-			if (!frontend_lan_mode.Is_Inactive()) {
-				frontend_lan_mode.Deactivate();
-			}
-			GameModeManager::Safely_Deactivate();
-			GameModeManager::Remove(&frontend_lan_mode);
-			frontend_lan_mode_registered = false;
-			A30_Vita_Log("A4 frontend: removed original LAN mode during session teardown\n");
-		}
 		if (frontend_score_mode_registered) {
 			if (!frontend_score_mode.Is_Inactive()) {
 				frontend_score_mode.Deactivate();
@@ -10506,11 +10521,25 @@ A31VitaInteractiveResult A31_Vita_Run_Interactive_Runtime(
 				translatedb_initialized = false;
 				A30_Vita_Log("A3.5 loading screen: original TranslateDB shutdown complete\n");
 			}
-		if (session_initialized || single_player_transport_initialized) {
+		// Shutdown_LAN looks up the live mode by name. Keep it registered
+		// through that call, even when leaving a lobby before the world loads.
+		const bool closing_lan = GameInitMgrClass::Is_LAN_Initialized();
+		if (closing_lan || session_initialized || single_player_transport_initialized) {
 			GameInitMgrClass::Shutdown();
 			A30_Vita_Log("A4 breadcrumb: original GameInitMgr SP shutdown complete\n");
 		}
-		if (session_initialized) {
+#if defined(RENEGADE_A4_ORIGINAL_FRONTEND) && !RENEGADE_VITA_M00_DEMO
+		if (frontend_lan_mode_registered) {
+			if (!frontend_lan_mode.Is_Inactive()) {
+				frontend_lan_mode.Deactivate();
+			}
+			GameModeManager::Safely_Deactivate();
+			GameModeManager::Remove(&frontend_lan_mode);
+			frontend_lan_mode_registered = false;
+			A30_Vita_Log("A4 frontend: removed original LAN mode during session teardown\n");
+		}
+#endif
+		if (session_initialized || closing_lan) {
 			cNetwork::Onetime_Shutdown();
 			A30_Vita_Log("A3.1 breadcrumb: network shutdown complete\n");
 		}

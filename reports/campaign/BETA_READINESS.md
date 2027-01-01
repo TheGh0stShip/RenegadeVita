@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2027-01-01
 
+[Dev549](../DEV549_LAN_DISCOVERY.md) demonstrated a remote match in the handheld browser and clean game exit on PSTV. All six LAN pairings still require a two-player match.
+
 [Dev548](../DEV548_MESH_BOUNDS.md) still misses the frame budget in the
 M09 lift on PSTV and in M11 on the handheld. Keep grouping disabled.
 In LAN mode, require both host directions between the consoles and

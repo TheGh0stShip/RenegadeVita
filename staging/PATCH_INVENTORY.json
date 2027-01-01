@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "f099a4eb1731ae82aacb141fc7ae65fa14cd04022409c50d91003a6184554001",
-  "patch_count": 969,
+  "stage_script_sha256": "bafaffcb35758ca6f64e36c1c417f78a77ac4b900d25b0f8940d5a4f7d398a8e",
+  "patch_count": 970,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4848,7 +4848,12 @@
       "path": "port/patches/ww3d2-pose-mesh-rays.patch",
       "stage_directory": "",
       "sha256": "72b893204a0bb717b4ce04b0e06218915c4bf0dffbf25f46b493ebb9127f9bb5"
+    },
+    {
+      "path": "port/patches/commando-lan-presence.patch",
+      "stage_directory": "",
+      "sha256": "575abf18335ceeb358a2f88abc79fcccff11cad45466ee6e99998bb450c81e3e"
     }
   ],
-  "registry_sha256": "4cc97ae892c1ab8e8f211be1759ee8b1a6eeae12361a73bfb56333d994eb04dd"
+  "registry_sha256": "2a600e988f303ad2696aacfb95c0e4a5ea852b144b9bf744a001913606a29a08"
 }

@@ -71,6 +71,9 @@ set_property(SOURCE port/platform/vita/a31_vita_runtime.cpp
   staging/combat/hud.cpp
   staging/commando/sctextobj.cpp
   staging/wwaudio/WWAudio.cpp
+  staging/commando/nicenum.cpp
+  staging/commando/lanchat.cpp
+  staging/wwnet/netutil.cpp
   port/audio/vita/renegade_miles_provider.cpp
   port/platform/renegade_directinput.cpp
   port/developer/a35_campaign_flight_recorder.cpp

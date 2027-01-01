@@ -38,6 +38,9 @@
 #include "ini.h"
 #include "systimer.h"
 #include "fromaddress.h"
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "vita/a30_vita_runtime.h"
+#endif
 
 //
 // class statics
@@ -583,6 +586,16 @@ void cNetUtil::Broadcast(SOCKET & sock, USHORT port, cPacket & packet)
    //   0, &broadcast_address, sizeof(SOCKADDR_IN)));
 	bytes_sent = sendto(sock, packet.Get_Data(), packet.Get_Compressed_Size_Bytes(),
       0, (LPSOCKADDR) &broadcast_address, sizeof(SOCKADDR_IN));
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static int previous = -1;
+	static unsigned reports = 0;
+	if (bytes_sent != previous && reports < 16) {
+		const int error = bytes_sent == SOCKET_ERROR ? ::WSAGetLastError() : 0;
+		A30_Vita_Log("A4 LAN: broadcast bytes=%d error=%d\n", bytes_sent, error);
+		previous = bytes_sent;
+		++reports;
+	}
+#endif
 #pragma message("(TSS) WSAENOBUFS")
    //WWDEBUG_SAY(("Sent broadcast, length = %d bytes\n", bytes_sent));
 }

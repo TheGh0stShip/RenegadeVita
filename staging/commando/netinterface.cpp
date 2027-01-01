@@ -36,6 +36,13 @@
 #include "mmsys.h"
 #include "renegade_network_provider.h"
 #include "useroptions.h"
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+#include <arpa/inet.h>
+#include "nicenum.h"
+#include "renegade_vita_device.h"
+#include "renegade_vita_player_name.h"
+#include "renegade_vita_text_entry.h"
+#endif
 
 //
 // class statics
@@ -70,7 +77,14 @@ void cNetInterface::Set_Nickname(WideStringClass & name)
 //-----------------------------------------------------------------------------
 void cNetInterface::Set_Random_Nickname(void)
 {      
-	char name[MAX_COMPUTERNAME_LENGTH + 1];
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+	char console[17] = {};
+	RenegadeVitaTextEntry::Console_Name(console, sizeof(console));
+	char name[RenegadeVitaPlayerName::Max + 1];
+	const unsigned long ip = cNicEnum::Get_Num_Nics() ? cNicEnum::Get_Nics()[0] : 0;
+	RenegadeVitaPlayerName::Suggest(name, console, Renegade_Vita_Is_PSTV(), ntohl(ip));
+#else
+	char name[MAX_COMPUTERNAME_LENGTH + 1] = {};
 	DWORD size = sizeof(name);
 	::GetComputerName(name, &size);
 
@@ -78,6 +92,7 @@ void cNetInterface::Set_Random_Nickname(void)
 	if (length_test > 0) {
 		name[MAX_NICKNAME_LENGTH - 1] = 0;
 	}
+#endif
 
 	WideStringClass widename;
 	widename.Convert_From(name);

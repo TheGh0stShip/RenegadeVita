@@ -646,6 +646,10 @@ void MPLanGameListMenuClass::On_EditCtrl_Change(EditCtrlClass* edit, int id)
 		edit->Set_Text(text);
 
 		bool enable = (edit->Get_Text_Length() > 0);
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+		// The lobby broadcasts the active nickname while the player edits it.
+		if (enable) cNetInterface::Set_Nickname(text);
+#endif
 		Enable_Dlg_Item(IDC_JOIN_GAME_BUTTON, enable);
 		Enable_Dlg_Item(IDC_MENU_MP_LAN_HOST_BUTTON, enable);
 	}

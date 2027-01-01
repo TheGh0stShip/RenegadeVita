@@ -53,6 +53,12 @@
 #include "slavemaster.h"
 #endif
 #include "dlgmpchangelannickname.h"
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+#include "nicenum.h"
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+#include "vita/a30_vita_runtime.h"
+#endif
+#endif
 #if !defined(RENEGADE_VITA_LAN_FRONTEND)
 #include "gamespyadmin.h"
 #include "demosupport.h"
@@ -75,7 +81,7 @@ cLanChat::cLanChat(void) :
 {
    WWDEBUG_SAY(("cLanChat::cLanChat\n"));
 
-	ZeroMemory(&Socket, sizeof(Socket));
+	// Keep the descriptor at INVALID_SOCKET until the first bind.
 	ZeroMemory(&LocalAddress, sizeof(LocalAddress));
 
    Load_Lan_Registry_Keys();
@@ -180,6 +186,13 @@ void cLanChat::Init_Lan_Protocol_And_Socket(void)
 	}
 
    bool succeeded = cNetUtil::Create_Bound_Socket(Socket, LAN_PORT, LocalAddress);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	A30_Vita_Log("A4 LAN: discovery bound=%d\n", int(succeeded));
+#endif
+	if (!succeeded && Socket != INVALID_SOCKET) {
+		cNetUtil::Close_Socket(Socket);
+		Socket = INVALID_SOCKET;
+	}
 	WWASSERT(succeeded);
 }
 
@@ -229,6 +242,13 @@ void cLanChat::Send_Position_Broadcast(void)
 		bool is_hosting = cNetwork::I_Am_Server() &&
          GameModeManager::Find("Combat")->Is_Active();
 		packet.Add(is_hosting);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		static bool was_host = false;
+		if (PositionBroadcastNumber == 1 || is_hosting != was_host || PositionBroadcastNumber % 60 == 0) {
+			A30_Vita_Log("A4 LAN: presence count=%d hosting=%d\n", PositionBroadcastNumber, int(is_hosting));
+			was_host = is_hosting;
+		}
+#endif
 
 		if (is_hosting) {
 			WWASSERT(PTheGameData != NULL);
@@ -243,16 +263,38 @@ void cLanChat::Send_Position_Broadcast(void)
 //-----------------------------------------------------------------------------
 void cLanChat::Process_Position_Broadcast(cPacket & packet)
 {
-   //Debug_Say(("Process_Position_Broadcast\n"));
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+	// The Vita stack can deliver a local copy of our own announcement.
+	const auto peer = packet.Get_From_Address_Wrapper()->FromAddress.sin_addr.s_addr;
+	if (cNicEnum::Get_Num_Nics() && peer == cNicEnum::Get_Nics()[0]) {
+		packet.Flush();
+		return;
+	}
+#endif
 
 	WideStringClass sender;
 	packet.Get_Wide_Terminated_String(sender.Get_Buffer(256), 256);
 	int broadcast_number = packet.Get(broadcast_number);
 	bool is_hosting = packet.Get(is_hosting);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+	static unsigned peers = 0;
+	static bool prior_host = false;
+	++peers;
+	if (peers <= 2 || prior_host != is_hosting || peers % 60 == 0) {
+		A30_Vita_Log("A4 LAN: received count=%u hosting=%d\n", peers, int(is_hosting));
+		prior_host = is_hosting;
+	}
+#endif
 
-	//if (sender == cNetInterface::Get_Nickname() &&
-	if (!sender.Compare_No_Case(cNetInterface::Get_Nickname()) &&
-		broadcast_number > PositionBroadcastNumber) {
+	// A late joiner must resolve a host name conflict even when the host
+	// just restarted. Break simultaneous announcements deterministically.
+	bool older = broadcast_number > PositionBroadcastNumber;
+#if defined(__vita__) && defined(RENEGADE_VITA_LAN_FRONTEND)
+	if (broadcast_number == PositionBroadcastNumber && cNicEnum::Get_Num_Nics())
+		older = ntohl(peer) < ntohl(cNicEnum::Get_Nics()[0]);
+	older = (older || is_hosting) && !cNetwork::I_Am_Server() && !cNetwork::I_Am_Client();
+#endif
+	if (older && !sender.Compare_No_Case(cNetInterface::Get_Nickname())) {
 
       packet.Flush();
 
@@ -269,6 +311,10 @@ void cLanChat::Process_Position_Broadcast(cPacket & packet)
 		cGameData * p_game_data = cGameData::Create_Game_Of_Type(
 			(cGameData::GameTypeEnum) game_type);
 		WWASSERT(p_game_data != NULL);
+		if (!p_game_data) {
+			packet.Flush();
+			return;
+		}
 		p_game_data->Import_Tier_1_Data(packet);
 
 		/*
@@ -357,7 +403,7 @@ void cLanChat::Think(void)
 	}
 #endif
 
-   if (CurrentLocation != LANLOC_EXIT) {
+   if (CurrentLocation != LANLOC_EXIT && Socket != INVALID_SOCKET) {
 		Send_Position_Broadcast();
 		cNetUtil::Lan_Servicing(Socket, External_Lan_Packet_Handler);
 

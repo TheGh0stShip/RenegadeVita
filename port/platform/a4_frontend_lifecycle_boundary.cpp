@@ -539,7 +539,7 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 			Dispatch_Key_Message(WM_KEYDOWN, key);
 #if defined(__vita__) && !RENEGADE_VITA_M00_DEMO && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 			// IDs only. Never record typed text or the contents of controls.
-			if (key == VK_UP || key == VK_DOWN || key == VK_LEFT || key == VK_RIGHT) {
+			if (Is_Arrow_Key(key) || key == VK_TAB) {
 				DialogBaseClass *dialog = DialogMgrClass::Get_Active_Dialog();
 				DialogControlClass *focus = DialogMgrClass::Get_Focus();
 				if (dialog && focus && (dialog->Get_Dlg_ID() == IDD_MENU_MAIN ||
@@ -547,6 +547,13 @@ void A4_Frontend_Pump_WWUI_Key_Transitions(void)
 					A30_Vita_Log("A4 %s menu: focus=%d navigation_key=%d\n",
 						dialog->Get_Dlg_ID() == IDD_MENU_MAIN ? "main" : "pause",
 						int(focus->Get_ID()), int(key));
+				else if (dialog && focus &&
+					(dialog->Get_Dlg_ID() == IDD_MP_LAN_GAME_LIST ||
+					 dialog->Get_Dlg_ID() == IDD_MP_LAN_HOST_OPTIONS ||
+					 dialog->Get_Dlg_ID() == IDD_MENU_CNC_REFERENCE ||
+					 dialog->Get_Dlg_ID() == IDD_MP_CHANGE_LAN_NICKNAME))
+					A30_Vita_Log("A4 LAN: dialog=%d focus=%d key=%d\n",
+						int(dialog->Get_Dlg_ID()), int(focus->Get_ID()), key);
 			}
 #endif
 		} else if (!pressed && g_frontend_previous_keys[key]) {

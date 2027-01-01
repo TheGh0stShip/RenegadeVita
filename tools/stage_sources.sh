@@ -3631,6 +3631,17 @@ test "$(sha256sum "$rv_stage/ww3d2/rendobj.cpp" | cut -d' ' -f1)" = "2e4234727fc
 test "$(sha256sum "$rv_stage/ww3d2/coltest.h" | cut -d' ' -f1)" = "3974d43df729cf7fa5e2a10cd9827feedcb0ebd8baaf88adfd24d06cfc5f7275"
 test "$(sha256sum "$rv_stage/ww3d2/meshmdlio.cpp" | cut -d' ' -f1)" = "1cf70197d5ace070569a449bdc8a402fba823a0f1430093d84620088ad5a9fb6"
 
+test "$(sha256sum "$rv_stage/commando/netinterface.cpp" | cut -d' ' -f1)" = "ef160bd2dbb045b8d0a8b75b78b53ebdbf59257feb24e7f42bc31b810262b5ac"
+test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = "010c4a6a0b452f3087d200afcb9932770d026e75750dbb131d23b64c2e2bb76d"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "7418d87c1fc3781aefe5335938dd6ff7ad18fd867dfd29705d0a20c76a6250ad"
+test "$(sha256sum "$rv_stage/wwnet/netutil.cpp" | cut -d' ' -f1)" = "173c676a592054613ce95160f36815df6dcbf8de10a03a8d11960dd7cf8cf70f"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/commando-lan-presence.patch"
+test "$(sha256sum "$rv_stage/commando/netinterface.cpp" | cut -d' ' -f1)" = "6159bf799ee031aca1dfad6c5cfe31560e915199e9013420e166e2d8d5ec74b6"
+test "$(sha256sum "$rv_stage/commando/dlgmplangamelist.cpp" | cut -d' ' -f1)" = "01f55a72652c183f7852034275aedd3698f58d38ccca0c8932aad38575e089f8"
+test "$(sha256sum "$rv_stage/commando/lanchat.cpp" | cut -d' ' -f1)" = "d6a99e934f685612eec16273fa61810043db5c76307073a6e5a5de71b60b1302"
+test "$(sha256sum "$rv_stage/wwnet/netutil.cpp" | cut -d' ' -f1)" = "250ba11108841561d0dd15a99d76bb0e42d507a37fed0fd7fd7b58f169a70ec3"
+
 # Quoted includes can select an alias in the source directory before any
 # compatibility header. Keep class layouts, vtables and script enums identical.
 cp -- "$rv_stage/wwsaveload/persistfactory.h" "$rv_stage/wwsaveload/PersistFactory.h"

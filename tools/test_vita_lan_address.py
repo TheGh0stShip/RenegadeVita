@@ -40,7 +40,9 @@ int sceNetCtlInetGetInfo(int code, SceNetCtlInfo *info) {
     ++queries;
     assert(code==SCE_NETCTL_INFO_GET_IP_ADDRESS);
     if (!value) return -1;
-    memcpy(info->ip_address, value, strlen(value));
+    memset(info->ip_address, 0x7f, sizeof(info->ip_address));
+    const size_t size=strlen(value);
+    memcpy(info->ip_address, value, size < sizeof(info->ip_address) ? size+1 : sizeof(info->ip_address));
     return 0;
 }
 int main() {
@@ -60,7 +62,7 @@ int main() {
         value=bad;
         assert(!Renegade_Vita_LAN_Address(out,2) && out[0]==11);
     }
-    for(auto good : {"10.1.2.3","192.168.2.9","172.16.5.5","169.254.9.8"}) {
+    for(auto good : {"10.1.2.3","192.168.2.9","172.16.5.5","169.254.9.8","192.168.123.234"}) {
         value=good;
         assert(!Renegade_Vita_LAN_Address(nullptr,1));
         assert(!Renegade_Vita_LAN_Address(out,0));
@@ -74,3 +76,56 @@ int main() {
                             '-I', root, '-iquote', ROOT/'port/compatibility/include',
                             '-x', 'c++', '-', '-o', exe], input=source, text=True, check=True)
             subprocess.run([exe], check=True)
+
+    def test_console_suggestions_fit_both_lan_fields(self):
+        source = r"""
+#include "renegade_vita_player_name.h"
+#include <cassert>
+#include <cstring>
+#include <set>
+#include <string>
+using namespace RenegadeVitaPlayerName;
+int main() {
+    static_assert(Max == 9);
+    char text[Max+1];
+    std::set<std::string> names;
+    for (unsigned i = 1; i < 255; ++i) {
+        Suggest(text, "SameName On Both", false, 0xc0a8ff00U + i);
+        assert(strlen(text)==9 && !strncmp(text, "SameNa-", 7));
+        assert(names.insert(text).second);
+        char tv[Max+1];
+        Suggest(tv, "SameName On Both", true, 0xc0a8ff00U + i);
+        assert(!strcmp(text,tv));
+    }
+    Suggest(text, nullptr, false, 0);
+    assert(!strncmp(text, "Vita-", 5));
+    Suggest(text, " !%\n\t", true, 0xffffffffU);
+    assert(!strncmp(text, "PSTV-", 5));
+    Suggest(text, "J. d\xc3\xb6" "e42", false, 1);
+    assert(!strncmp(text, "Jde42-", 6));
+    const char full[16] = {' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ','R'};
+    Suggest(text, full, false, 1);
+    assert(strlen(text) == 4 && !strncmp(text,"R-",2));
+}
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            exe = Path(temp) / 'names'
+            subprocess.run(['g++', '-std=c++17', '-fsanitize=address,undefined',
+                            '-iquote', ROOT/'port/platform', '-x', 'c++', '-', '-o', exe],
+                           input=source, text=True, check=True)
+            subprocess.run([exe], check=True)
+
+    def test_original_lan_mode_lifetime(self):
+        runtime = (ROOT/'port/platform/vita/a31_vita_runtime.cpp').read_text()
+        returning = runtime.split('} else if (start_at_lan_menu) {', 1)[1].split(
+            '} else if (start_at_main_menu) {', 1)[0]
+        self.assertLess(returning.index('cNetwork::Onetime_Init();'),
+                        returning.index('GameInitMgrClass::Initialize_LAN();'))
+        self.assertLess(returning.index('GameInitMgrClass::Initialize_LAN();'),
+                        returning.index('RenegadeDialogMgrClass::LOC_LAN_MAIN'))
+        self.assertIn('frontend_lan_mode.Think();', runtime)
+        teardown = runtime.split('if (session_initialized && !original_end_game_consumed)', 1)[1]
+        remove = teardown.index('GameModeManager::Remove(&frontend_lan_mode);')
+        self.assertLess(teardown.index('GameInitMgrClass::Shutdown();'), remove)
+        self.assertLess(remove, teardown.index('cNetwork::Onetime_Shutdown();'))
+        self.assertIn('GameInitMgrClass::Is_LAN_Initialized()', teardown[:remove])

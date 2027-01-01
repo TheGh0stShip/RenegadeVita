@@ -2,6 +2,8 @@
 
 ## January 1, 2027
 
+[Dev549](DEV549_LAN_DISCOVERY.md) restores LAN discovery on the handheld, suggests distinct editable names and fixes leaving a hosted game on PSTV. The handheld displayed the PSTV match on Field. A two-player session remains open.
+
 [Dev546](DEV546_PATHS_AND_PROFILING.md) repaired path queue and pickup bookkeeping. [Dev547](DEV547_GRID_AND_SOUND.md) corrected grid searches and prepared more sounds during level loading. [Dev548](DEV548_MESH_BOUNDS.md) tested mesh grouping. It stays disabled after mixed timing results. PSTV reached LAN host options. The handheld failed the adapter check despite working Wi-Fi. Dev541 remains the public alpha.
 
 ## December 31, 2026

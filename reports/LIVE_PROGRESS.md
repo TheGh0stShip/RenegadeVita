@@ -1,5 +1,9 @@
 # Live engineering progress
 
+Dev553 L02 and L03 · [██████] 6/6 hardware checks complete. Both 26-player Field runs ended cleanly. Both devices passed restoration. PS TV missed the p95 target in 56/69 and 57/75 windows. The handheld opened the selector after Start Game and showed the full range. Both GitHub workflows passed on 32c7c001. Test TT and stock retail separately.
+
+Dev554 · [░░░░░░] 0/6 planned checks complete. Verify pad control of bot count and rotation, team decisions and reactions, purchases and building repair, vehicle use and team calls, host and ARM validation, then paired performance and restoration. Only claim behavior seen in play. Keep bots clearly identified.
+
 
 [Dev553](DEV553_LAN_BOTS.md) · [██████] 6/6 bounded match checks complete. ARM packaging, 2,510 host tests and 89 sanitizer probes passed. Both consoles played Field with two humans and four AI, showed the GDI 37–12 result and loaded Walls. Both titles were stopped and 29 handheld plus 23 PSTV original files passed restoration. A clean in-game exit and 24-bot hardware performance remain open. Campaign co-op has a source review.
 

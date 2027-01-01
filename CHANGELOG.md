@@ -2,6 +2,12 @@
 
 This changelog records public-facing source, process, and evidence changes. It does not turn a build into a physical acceptance claim.
 
+## [Dev553 L02 · Multiplayer LAN](reports/DEV553_LAN_BOTS.md#maximum-setting-on-field) · January 1, 2027 · Unreleased
+
+- Hosts can add 0–24 bots and keep human slots open. Press Cross on **Start Game** to open **LAN bots**, then change the count with Left or Right.
+- A PSTV host and a PS Vita client finished Field with 12 bots per team. Both showed all 26 players and the same 195–122 GDI win.
+- Both consoles returned to the LAN browser and quit cleanly. The PSTV host still stuttered at 24 bots.
+
 ## [A3.5-dev541](docs/releases/A3.5-dev541.md) · December 31, 2026 · Campaign alpha
 
 - The same [dev541 VPK](https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev541/RenegadeVita-A3.5-dev541.vpk) runs on PS Vita and PSTV. It includes 1,386 precompiled programs, uses your two original retail fonts and starts with frame profiling off. [Installation and checksum](docs/INSTALLING.md)

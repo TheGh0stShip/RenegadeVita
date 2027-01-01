@@ -35,7 +35,94 @@
       "gdi_result": "37-12",
       "termination": "bounded title stop; clean in-game exit unverified",
       "restoration": "Both devices idle; 29 handheld and 23 PSTV original files verified",
-      "max_24_hardware": false
+      "run": "L01"
+    },
+    "physical_L03": {
+      "host": "PSTV",
+      "client": "PS Vita",
+      "map": "C&C_Field.mix",
+      "extra_bots": 24,
+      "human_slots": 4,
+      "human_players": 2,
+      "team_counts": [
+        13,
+        13
+      ],
+      "gdi_result": "164-113",
+      "checked_screens": 1,
+      "clean_exits": 2,
+      "restored_files": {
+        "pstv": 23,
+        "handheld": 29
+      },
+      "timed_captures_seconds": 0,
+      "frame_budget_met": false,
+      "pstv": {
+        "frames": 9108,
+        "mean_fps": 36.105,
+        "frames_over_33333us": 2053,
+        "frames_over_50000us": 25,
+        "worst_us": 177929,
+        "windows": 75,
+        "p95_misses": 57,
+        "p99_misses": 3,
+        "sha256_log": "f7c87f89240fffa67d68fbe3a02697ce11e7aad059f9ead6ec08165adf7f2222"
+      },
+      "handheld": {
+        "frames": 4531,
+        "mean_fps": 53.991,
+        "frames_over_33333us": 6,
+        "frames_over_50000us": 3,
+        "worst_us": 272131,
+        "windows": 37,
+        "p95_misses": 0,
+        "p99_misses": 0,
+        "sha256_log": "c09af03a20eac2143aea98b0b1a83512b04b8be91beaa38fea7ad498d8a8372a"
+      },
+      "observed_vita_selector_values": 25
+    },
+    "physical_L02": {
+      "host": "PSTV",
+      "client": "PS Vita",
+      "map": "C&C_Field.mix",
+      "extra_bots": 24,
+      "human_slots": 4,
+      "human_players": 2,
+      "team_counts": [
+        13,
+        13
+      ],
+      "gdi_result": "195-122",
+      "checked_screens": 2,
+      "clean_exits": 2,
+      "restored_files": {
+        "pstv": 23,
+        "handheld": 29
+      },
+      "timed_captures_seconds": 3,
+      "frame_budget_met": false,
+      "pstv": {
+        "frames": 8391,
+        "mean_fps": 33.73,
+        "frames_over_33333us": 2592,
+        "frames_over_50000us": 113,
+        "worst_us": 980616,
+        "windows": 69,
+        "p95_misses": 56,
+        "p99_misses": 11,
+        "sha256_log": "c44f6be6622075acdbea22ae5939c87948cfce8abd202032a95848d991b4cc70"
+      },
+      "handheld": {
+        "frames": 8895,
+        "mean_fps": 44.255,
+        "frames_over_33333us": 107,
+        "frames_over_50000us": 17,
+        "worst_us": 201637,
+        "windows": 74,
+        "p95_misses": 0,
+        "p99_misses": 0,
+        "sha256_log": "454de4c1aa2f20f20f08fb500d78e92926b4eb41bdb1cafa5a784a85e2c7de03"
+      }
     },
     "lan": {
       "host": "PSTV",

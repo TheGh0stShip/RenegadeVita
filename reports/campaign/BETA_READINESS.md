@@ -1,6 +1,8 @@
 # Campaign beta readiness · 2027-01-01
 
-[Dev552](../DEV552_LAN_GAMEPLAY.md) confirmed the Field door opening on the handheld, a PS TV crossing on Field and Walls, and an uncropped Nod result screen on both. Both consoles hosted and the PS TV rejoined. Verify a handheld walkthrough, GDI results and physical attack audio. [Dev550](../DEV550_LAN_JOIN.md) had one TT 4.8 PC join. No full pairing has passed.
+[Dev553](../DEV553_LAN_BOTS.md) ran Field on a PS TV host and Vita client with four extra bots and then 24. Both displayed the full GDI victory screen. The 26-player match ended cleanly on both consoles. The host missed the frame budget with timed captures enabled. Practice needs physical verification. [Campaign co-op](../DEV553_COOP_REVIEW.md) is still under review.
+
+[Dev552](../DEV552_LAN_GAMEPLAY.md) confirmed the Field door opening on the handheld, a PS TV crossing on Field and Walls, and an uncropped Nod result screen on both. Both consoles hosted and the PS TV rejoined. Verify a handheld walkthrough and physical attack audio. [Dev550](../DEV550_LAN_JOIN.md) had one TT 4.8 PC join. No full pairing has passed.
 
 [Dev548](../DEV548_MESH_BOUNDS.md) still misses the frame budget in the
 M09 lift on PSTV and in M11 on the handheld. Keep grouping disabled.
@@ -28,7 +30,7 @@ uses developer checkpoints and cannot certify progression.
 | Presentation and controls | Inspect matching captures and listen on-device. Check original detail, lighting, captions, music, speech and sound under load. Check prompts, both stick directions, inversion, menus, touch, physical controller, text entry and supported language assets. | The controls and audio still need ordinary human play on both models. |
 | Lifecycle and memory | Complete a two-hour session on each device with at least ten load or restart cycles, suspend and resume in play and menus, then Quit to LiveArea. No progressive loss of available memory, lost input, persistent audio breakup or unhandled allocation failure. | Short level tests do not establish stability over repeated visits. |
 | Delivery | Green build and repository checks, a matching symbol archive, clean install and upgrade, missing-data guidance, working shaders on a fresh setup and only redistributable files in the player VPK. | Dev545 enables developer checkpoints. Dev541 remains the public alpha. |
-| Practice and multiplayer | Verify bots, teams, purchases, chat, replication, joins, content loading, round changes and reconnects on controlled peers. Document optional provider support separately. | Two processes on one host cover only a subset of these paths. |
+| Practice and multiplayer | Verify bots, teams, purchases, chat, replication, joins, content loading, round changes and reconnects on controlled peers. Document optional provider support separately. | Paired hardware covered LAN bots, a map change and a clean exit. Test Practice, all pairings, repeat joins and sustained performance. |
 
 Use the same route, camera, difficulty and content for frame comparisons.
 Before reducing detail, compare a cold start with the second visit,

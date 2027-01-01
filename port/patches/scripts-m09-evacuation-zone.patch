@@ -1,0 +1,19 @@
+--- a/combat/scriptzone.cpp
++++ b/combat/scriptzone.cpp
+@@ -548,0 +549,6 @@
++bool A35_Zone_Contains(ScriptableGameObj *zone, ScriptableGameObj *actor)
++{
++	auto *z = zone ? zone->As_ScriptZoneGameObj() : nullptr;
++	return z && actor && z->Inside_Me(actor->As_SmartGameObj());
++}
++
+--- a/combat/scriptzone.h
++++ b/combat/scriptzone.h
+@@ -162,0 +163 @@
++	friend bool A35_Zone_Contains(ScriptableGameObj *, ScriptableGameObj *);
+--- a/scripts/Mission09.cpp
++++ b/scripts/Mission09.cpp
+@@ -45,0 +46 @@
++extern bool A35_Zone_Contains(GameObject *, GameObject *);
+@@ -1061,0 +1063 @@
++		if (!A35_Zone_Contains(Commands->Find_Object(1202054), STAR)) return false;

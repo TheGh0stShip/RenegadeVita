@@ -28,7 +28,7 @@ extern "C" uint64_t sceKernelGetProcessTimeWide(void);
 typedef int SceUID; typedef unsigned SceSize; typedef unsigned SceUInt; typedef unsigned SceUInt32;
 typedef int (*SceKernelThreadEntry)(SceSize, void *);
 struct SceKernelThreadOptParam;
-struct SceKernelThreadInfo { SceSize size; uint64_t runClocks; };
+struct SceKernelThreadInfo { SceSize size; uint64_t runClocks; int currentCpuId, lastExecutedCpuId, currentPriority, currentCpuAffinityMask; };
 struct SceKernelSystemInfo { SceSize size; struct { uint64_t idleClock; } cpuInfo[4]; };
 enum { SCE_KERNEL_CPU_MASK_USER_2 = 0x40000 };
 extern "C" {
@@ -106,6 +106,7 @@ int sceKernelStartThread(SceUID id, SceSize bytes, void *argument)
 int sceKernelGetThreadInfo(SceUID id, SceKernelThreadInfo *info)
 {
 	if (g_deleted[id]) return -1;
+	info->currentCpuId = 1; info->lastExecutedCpuId = 2; info->currentPriority = 176; info->currentCpuAffinityMask = 0x40000;
 	info->runClocks = g_now.load() / 2;
 	return 0;
 }
@@ -233,7 +234,7 @@ static void Callback(uint64_t begin, uint64_t end)
 }
 
 static std::atomic<int> g_ran{0};
-static int Entry_A(SceSize bytes, void *argument) { CHECK(bytes == 4 && argument == &g_ran); g_ran = 1; return 3; }
+static int Entry_A(SceSize bytes, void *argument) { CHECK(bytes == 4 && argument == &g_ran); Frame_Load_Worker_Ready("mixer"); Frame_Load_Worker_Ready("duplicate"); g_ran = 1; return 3; }
 static int Entry_B(SceSize, void *) { g_ran = 2; return 4; }
 static void Await(int value) { while (g_ran != value) std::this_thread::yield(); std::this_thread::sleep_for(std::chrono::milliseconds(5)); }
 
@@ -321,6 +322,11 @@ int main(int argc, char **argv)
 	const std::string threads = Last("A4 thread-load v1:");
 	CHECK(threads.find(" game=") != std::string::npos && threads.find(" audio_mixer#0=") != std::string::npos);
 	CHECK(Last("A4 thread v1: index=0").find("name=audio_mixer") != std::string::npos);
+	CHECK(Last("A4 thread v1: index=0").find("role=mixer sample=self info_rc=00000000 cpu=1 effective_priority=176 effective_mask=00040000") != std::string::npos);
+	CHECK(Last("A4 thread v1: index=1").find("role=unknown sample=last info_rc=00000000 cpu=2") != std::string::npos);
+	const size_t lines = g_lines.size();
+	Frame_Load_Log_New_Threads();
+	CHECK(lines == g_lines.size());
 	// Someone else's vertex notification and a full table are passed on.
 	SceGxmNotification vertex = {&g_words[100], 5};
 	CHECK(__wrap_sceGxmEndScene(NULL, &vertex, NULL) == 0 && g_ends.back().vertex.address == &g_words[100]);

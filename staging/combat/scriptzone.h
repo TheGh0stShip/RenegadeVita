@@ -160,6 +160,7 @@ protected:
 	void		Entered( SmartGameObj * obj );
 	bool		In_List( SmartGameObj * obj );
 	bool		Inside_Me( const SmartGameObj * obj );
+	friend bool A35_Zone_Contains(ScriptableGameObj *, ScriptableGameObj *);
 
 	// Vita port: swept-entry fallback for star (and star vehicle) moves longer
 	// than the zone's thinnest side between two consecutive Thinks. Not saved.

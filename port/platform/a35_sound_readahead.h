@@ -17,6 +17,9 @@
 // its job and the destination. A file that is no archive member is opened and
 // closed by the game thread, and only read by the reader.
 
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../developer/frame_load.h"
+#endif
 #include "ffactory.h"
 #include "a35_cached_member.h"
 #include "renegade_archive_reader.h"
@@ -496,6 +499,9 @@ private:
 	static void *Run_Batch(void *self)
 	{
 		Enter_Background();
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+		Frame_Load_Worker_Ready("sound_batch");
+#endif
 		Batch &batch = *static_cast<Batch *>(self);
 		RenegadeArchiveReader archives;
 		for (size_t at = 0U; at < batch.items.size() && !batch.stop.load(std::memory_order_relaxed); ++at) {
@@ -761,6 +767,9 @@ private:
 	static void *Run(void *self)
 	{
 		Enter_Background();
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+		Frame_Load_Worker_Ready("sound_reader");
+#endif
 		Read_Files(*static_cast<Reader *>(self));
 		return nullptr;
 	}

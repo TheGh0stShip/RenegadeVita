@@ -55,6 +55,7 @@
 #include "vector2.h"
 #include "vector3.h"
 #include "wwdebug.h"
+#include "renegade_weather_order.h"
 
 
 // Class declarations.
@@ -238,6 +239,7 @@ class WeatherSystemClass : public RenderObjClass
 		bool										 CameraPositionValid;
 		bool RayStartsClean = false;
 		float CheckedEmitterSize = 0.0f;
+		RenegadeWeatherOrder<ParticleStruct> ParticleOrder;
 
 		static Random2Class					_RandomNumber;				// Random no. generator.
 		static unsigned						_GlobalParticleCount;	// Total no. of particles over all weather systems.

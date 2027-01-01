@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) · [████░░░░░░░░] 4/12 mission videos passed review. Both handheld profiles are archived and the original executable and 29 tracked files matched after each. M04 used 40% less texture memory at level start, M09 20% less. The M04 opening showed no clear FPS change. Repeat the M09 lift with recorded controls to isolate the AI cost.
+
 [Dev539](DEV539_RENDERING_AND_ESCORTS.md) · [████░░░░░░░░] 4/12 mission videos passed review. The Vita ran M09 through both containment keys. The 90-second lab excerpt has stereo sound and a 42.8 FPS median on the displayed counter. The attempt ended during step 11. The original executable and 29 tracked files matched after restoration.
 
 [Dev538](DEV538_MENU_AND_CLIFF.md) · [████░░░░░░░░] 4/12 mission videos passed review. On the third handheld attempt Havoc cleared the M08 cliff in 7.5 seconds, entered the research facility and rode the great lift. The 90-second clip is an excerpt. We verified the original executable and all 29 tracked files after the test. Early menu timing still needs a hardware test.

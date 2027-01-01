@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+#include <strings.h>
 #include <new>
 #include <cstdio>
 #include <vector>
@@ -82,9 +83,10 @@ constexpr WW3DFormat WW3D_FORMAT_UNKNOWN = D3DFMT_UNKNOWN;
 WW3DFormat D3DFormat_To_WW3DFormat(D3DFORMAT f) { return f; }
 static std::vector<unsigned char> member;
 static bool short_read;
+static const char *expected_dds = "fixture.dds";
 struct file_auto_ptr {
 	unsigned at = 0;
-	file_auto_ptr(int, const char *name) { assert(!strcmp(name, "fixture.dds")); }
+	file_auto_ptr(int, const char *name) { assert(!strcmp(name, expected_dds)); }
 	file_auto_ptr *operator->() { return this; }
 	bool Is_Available() const { return true; }
 	void Open() {}
@@ -228,6 +230,7 @@ static struct DDSCalls {
 	unsigned error, bound, names, releases, failed, uploaded, decoded, loaded, chains, probes;
 	uint64_t resident;
 	bool no_storage, native_disabled, refuse_name;
+	unsigned source_offset;
 	unsigned error_at; // 1-based to allow zero-initialized success
 } calls;
 static IDirect3DTexture8 fallback;
@@ -261,7 +264,7 @@ static void Texture_Pool_Probe_End(bool, unsigned, unsigned) {}
 static bool Probed_Upload_DXT_Chain(GLuint id, GLenum fmt, unsigned w, unsigned h,
 	unsigned count, const void *const *src, const GLsizei *sizes) {
 	assert(id == calls.bound && fmt != GL_BGRA && !calls.native_disabled && count > 0);
-	unsigned offset = 128;
+	unsigned offset = calls.source_offset ? calls.source_offset : 128;
 	for (unsigned i = 0; i < count; ++i) {
 		unsigned n = ((w >> i)/4) * ((h >> i)/4) * (fmt == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT ? 8 : 16);
 		assert(n && sizes[i] == int(n) && !memcmp(Archive::member.data()+offset, src[i], n));
@@ -352,7 +355,112 @@ static void Check_DDS_Upload(unsigned w, unsigned h, unsigned f, unsigned count,
 	assert(!s->Get_Texture_Owner() && !s->Release());
 }
 
+static void Make_Opaque_DXT1(unsigned w, unsigned h, unsigned levels) {
+	Make_DDS(w,h,D3DFMT_DXT1,levels);
+	auto &m = Archive::member;
+	for (size_t off = 128; off < m.size(); off += 8) {
+		m[off+1] = 255; m[off+3] = 0; // Four-color mode, all selectors opaque.
+	}
+}
+
+static void Check_Texture_Detail() {
+	for (const char *name : {"IF_RENLOGO.TGA","ui\\IF_MenuParts9.tga","IF_ScanLine2.tga",
+		"ui/Hud_WinScreen.dds","dsp_metdrums.tga","data:DSP_METDRUMS.DDS"})
+		assert(Loader::DDS_Keep_Full_Detail(name));
+	for (const char *name : {"cliff.tga","if_dir/ground.dds","dsp_metdrums2.tga"})
+		assert(!Loader::DDS_Keep_Full_Detail(name));
+	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
+		for (bool linear : {false,true}) for (unsigned setting : {0U,1U,2U}) {
+			calls = {};
+			calls.native_disabled = linear;
+			const unsigned reduction = f == D3DFMT_DXT1 ? setting : 0U;
+			if (f == D3DFMT_DXT1) Make_Opaque_DXT1(64,64,7);
+			else Make_DDS(64,64,f,7);
+			Archive::DDSFileClass oracle("fixture.dds", reduction, true);
+			assert(oracle.Load());
+			calls.source_offset = 128;
+			for (unsigned l = 0; l < reduction; ++l)
+				calls.source_offset += (16U >> l)*(16U >> l)*(f == D3DFMT_DXT1 ? 8U : 16U);
+			auto *t = Loader::Load_DDS_Texture("fixture.tga",TextureClass::MIP_LEVELS_ALL,nullptr,setting);
+			assert(t != &fallback && t->DDSBaseLevel == reduction && t->MipLevels == 5U-reduction);
+			assert(t->Width == (64U>>reduction) && t->Height == t->Width && t->NativeCompressed != linear);
+			assert(calls.chains == unsigned(!linear) && calls.levels.size() == (linear?t->MipLevels:0U));
+			if (!linear) {
+				assert(!t->SurfaceLevels && t->LazyDDSSource);
+				auto original = Archive::member;
+				Archive::member.resize(calls.source_offset + 1U);
+				assert(!Loader::Materialize_Lazy_DDS_Surface_Levels(t) && !t->SurfaceLevels);
+				Archive::member.swap(original);
+				assert(Loader::Materialize_Lazy_DDS_Surface_Levels(t));
+			}
+			uint64_t resident = 0;
+			for (unsigned l=0; l<t->MipLevels; ++l) {
+				IDirect3DSurface8 *s = nullptr;
+				assert(t->GetSurfaceLevel(l,&s) == D3D_OK && s->Get_Texture_Owner() == t);
+				assert(s->Get_Texture_Owner_Level() == l && s->Get_Pitch() == 4U*oracle.Get_Width(l));
+				resident += linear ? 4U*oracle.Get_Width(l)*oracle.Get_Height(l) : oracle.Get_Level_Size(l);
+				for (unsigned y=0; y<oracle.Get_Height(l); ++y) for (unsigned x=0; x<oracle.Get_Width(l); ++x) {
+					uint32_t argb;
+					memcpy(&argb,s->Get_Data()+y*s->Get_Pitch()+4*x,4);
+					assert(argb == oracle.Get_Pixel(l,x,y));
+					if (linear) {
+						const auto *p = calls.levels[l].data.data()+y*s->Get_Pitch()+4*x;
+						assert(p[0] == ((argb>>16)&255) && p[1] == ((argb>>8)&255));
+						assert(p[2] == (argb&255) && p[3] == argb>>24);
+					}
+				}
+				assert(s->Release() == 1);
+			}
+			assert(resident == t->ResidentBytes && calls.resident == resident);
+			assert(!t->Release() && !calls.resident && calls.releases == 1);
+		}
+	}
+	auto check = [](unsigned w,unsigned h,unsigned levels,TextureClass::MipCountType request,unsigned skip,unsigned base) {
+		calls={}; calls.native_disabled=true;
+		Make_Opaque_DXT1(w,h,levels);
+		auto *t=Loader::Load_DDS_Texture("fixture.dds",request,nullptr,skip);
+		assert(t != &fallback && t->DDSBaseLevel == base && t->Width == (w>>base) && t->Height == (h>>base));
+		assert(!t->Release());
+	};
+	check(64,64,7,TextureClass::MIP_LEVELS_1,2,0); // HUD and Render2D
+	check(64,64,7,TextureClass::MIP_LEVELS_2,2,0);
+	check(64,64,1,TextureClass::MIP_LEVELS_ALL,2,0);
+	check(64,64,4,TextureClass::MIP_LEVELS_ALL,2,1);
+	check(11,7,4,TextureClass::MIP_LEVELS_ALL,2,0);
+	check(128,4,8,TextureClass::MIP_LEVELS_ALL,2,0);
+	check(128,8,8,TextureClass::MIP_LEVELS_ALL,2,1);
+	check(128,32,8,TextureClass::MIP_LEVELS_ALL,2,2);
+	check(64,64,7,TextureClass::MIP_LEVELS_ALL,3,0);
+	// A single transparent selector in any mip must preserve the entire chain.
+	for (size_t offset : {size_t(128),size_t(128+8*16*16),size_t(128+8*(256+64+16+4))}) {
+		for (unsigned selector = 0; selector < 16; ++selector) {
+			for (unsigned mode : {0U,1U,2U,3U}) {
+				calls = {}; calls.native_disabled = true;
+				Make_Opaque_DXT1(64,64,7);
+				auto *b = Archive::member.data()+offset;
+				memset(b,0,8);
+				if (mode == 1) b[3] = 1;
+				if (mode == 2) b[1] = 1;
+				b[4+selector/4] = (mode == 3 ? 2U : 3U) << ((selector%4)*2);
+				auto *t = Loader::Load_DDS_Texture("fixture.dds",TextureClass::MIP_LEVELS_ALL,nullptr,2);
+				assert(t && t != &fallback && t->DDSBaseLevel == (mode < 2 ? 0U : 2U));
+				assert(!t->Release());
+			}
+		}
+	}
+	for (const char *name : {"if_renlogo.dds","HUD_full.dds","dsp_metdrums.dds"}) {
+		calls = {}; calls.native_disabled = true; Make_Opaque_DXT1(64,64,7);
+		Archive::expected_dds = name;
+		auto *t = Loader::Load_DDS_Texture(name,TextureClass::MIP_LEVELS_ALL,nullptr,2);
+		assert(t && t != &fallback && t->DDSBaseLevel == 0U);
+		assert(!t->Release());
+		Archive::expected_dds = "fixture.dds";
+	}
+}
+
+
 static void Check_DDS_Loading() {
+	Check_Texture_Detail();
 	for (unsigned f : {D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5}) {
 		Check_DDS_Upload(32,4,f,6);
 		Check_DDS_Upload(4,32,f,6);

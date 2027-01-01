@@ -89,6 +89,8 @@ struct ThreadRow {
 	char name[28];
 	uint32_t fpscr;
 	int priority, mask;
+	int sample_rc, cpu, actual_priority, actual_mask;
+	std::atomic<const char *> role;
 	uint64_t run;
 	std::atomic<SceUID> id;
 	std::atomic<unsigned> state;
@@ -439,6 +441,7 @@ extern "C" SceUID __wrap_sceKernelCreateThread(const char *name, SceKernelThread
 	row->name[used] = 0;
 	row->priority = priority;
 	row->mask = mask;
+	row->role.store(nullptr, std::memory_order_relaxed);
 	row->run = 0U;
 	const SceUID id = __real_sceKernelCreateThread(name, Thread_Start, priority, stack,
 		attributes, mask, option);
@@ -452,18 +455,57 @@ extern "C" SceUID __wrap_sceKernelCreateThread(const char *name, SceKernelThread
 	return id;
 }
 
+void Frame_Load_Worker_Ready(const char *role)
+{
+	const SceUID self = sceKernelGetThreadId();
+	for (ThreadRow &row : g_threads) {
+		if (row.state.load(std::memory_order_acquire) != THREAD_RUNNING ||
+			row.id.load(std::memory_order_relaxed) != self ||
+			row.role.load(std::memory_order_acquire) != nullptr) continue;
+		// Only this thread can publish its row. No worker-side formatting or logging.
+		SceKernelThreadInfo info = {};
+		info.size = sizeof(info);
+		row.sample_rc = sceKernelGetThreadInfo(self, &info);
+		row.cpu = info.currentCpuId;
+		row.actual_priority = info.currentPriority;
+		row.actual_mask = info.currentCpuAffinityMask;
+		row.role.store(role, std::memory_order_release);
+		return;
+	}
+}
+
 void Frame_Load_Log_New_Threads()
 {
 	for (uint32_t i = 0U; i < THREADS; ++i) {
 		ThreadRow &row = g_threads[i];
 		unsigned running = THREAD_RUNNING;
 		if (!row.state.compare_exchange_strong(running, THREAD_LOGGED)) continue;
-		A30_Vita_Log("A4 thread v1: index=%u name=%s priority=%08X mask=%08X fpscr=%08X FZ=%u DN=%u rmode=%u\n",
+		const char *role = row.role.load(std::memory_order_acquire);
+		int rc, cpu, priority, mask;
+		if (role != nullptr) {
+			rc = row.sample_rc;
+			cpu = row.cpu;
+			priority = row.actual_priority;
+			mask = row.actual_mask;
+		} else {
+			// Named SDK threads and untagged workers may already be asleep or gone.
+			SceKernelThreadInfo info = {};
+			info.size = sizeof(info);
+			rc = sceKernelGetThreadInfo(row.id.load(std::memory_order_relaxed), &info);
+			cpu = info.lastExecutedCpuId;
+			priority = info.currentPriority;
+			mask = info.currentCpuAffinityMask;
+		}
+		A30_Vita_Log("A4 thread v1: index=%u name=%s priority=%08X mask=%08X fpscr=%08X FZ=%u DN=%u rmode=%u"
+			" role=%s sample=%s info_rc=%08X cpu=%d effective_priority=%d effective_mask=%08X\n",
 			static_cast<unsigned>(i), row.name, static_cast<unsigned>(row.priority),
 			static_cast<unsigned>(row.mask), static_cast<unsigned>(row.fpscr),
 			static_cast<unsigned>((row.fpscr >> 24) & 1U),
 			static_cast<unsigned>((row.fpscr >> 25) & 1U),
-			static_cast<unsigned>((row.fpscr >> 22) & 3U));
+			static_cast<unsigned>((row.fpscr >> 22) & 3U),
+			role != nullptr ? role : "unknown", role != nullptr ? "self" : "last",
+			static_cast<unsigned>(rc), rc < 0 ? -1 : cpu, rc < 0 ? -1 : priority,
+			rc < 0 ? 0U : static_cast<unsigned>(mask));
 	}
 }
 

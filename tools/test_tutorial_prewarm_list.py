@@ -333,7 +333,7 @@ class TutorialPrewarmListTests(unittest.TestCase):
         start = runtime.index("static void Warm_Level_Sound_Pcm(")
         body = runtime[start:runtime.index("\n}\n", start)]
         self.assertIn("Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes,\n"
-                      "\t\t\t\tnullptr, sounds != nullptr ? &sounds->foresight.ahead : nullptr);", body)
+                      "\t\t\t\tnullptr, sounds != nullptr ? &sounds->foresight.ahead : nullptr, prefetch);", body)
         self.assertIn("Collect_Level_Sound_References()", body)
         self.assertIn("unsigned vehicle_budget = LevelWaveBudget - source_bytes;", body)
         self.assertIn("if (flyovers) vehicle_budget = 640U * 1024U - source_bytes;", body)

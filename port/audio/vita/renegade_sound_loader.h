@@ -7,6 +7,9 @@
 // and the provider picks them up at its next locked entry or mix. So the
 // provider may wait for the thread's end while it holds its own locks.
 
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../../developer/frame_load.h"
+#endif
 #include "renegade_sound_index.h"
 #include "../../filesystem/renegade_archive_reader.h"
 
@@ -366,6 +369,9 @@ private:
 		// Beside the game thread, and below the mixer when they share a core.
 		(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF, SCE_KERNEL_CPU_MASK_USER_2);
 		(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, 176);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+		Frame_Load_Worker_Ready("sound_loader");
+#endif
 #endif
 		static_cast<RenegadeSoundLoader *>(self)->Work();
 		return nullptr;

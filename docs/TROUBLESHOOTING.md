@@ -20,6 +20,18 @@
 | The site and installed version differ | Compare your VPK against the [dev419 digest](INSTALLING.md) or the [dev433 prerelease digest](releases/A3.5-dev433.md). Check the build label in the runtime log. |
 | Loading slows down or the game stalls after restarts | Record the mission, restart count, save source and whether the problem persists after a fresh launch. On dev433, M08 had less free graphics memory after two restarts. The cause remains open. |
 
+## Texture Detail has no visible effect
+
+In [internal dev540](../reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md), open
+**Configuration → Performance → Expert Mode → Texture Detail**. Low uses a smaller
+version of eligible opaque world textures. High restores the original
+resolution. Compare the same wall or floor at close range. Menus, HUD
+elements, grates and other transparent textures keep their full detail.
+
+The Vita saves this setting in `ux0:data/renegade/user/config/options-v1.cfg`.
+Use the menu to change it. There is no PC INI file to copy. The public
+dev419 and dev433 builds predate this DDS fix.
+
 ## The game returns to LiveArea during startup
 
 On the **dev419 release**, press **Triangle** once on the file

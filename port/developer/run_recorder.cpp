@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "frame_load.h"
+#endif
 #include "run_recorder.h"
 
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
@@ -101,6 +104,9 @@ void *Writer(void *)
 #if defined(__vita__)
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF, SCE_KERNEL_CPU_MASK_USER_2);
 	(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, kLowestUserPriority);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("capture_writer");
+#endif
 #endif
 	uint64_t written = 0U;
 	for (;;) {

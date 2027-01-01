@@ -51,6 +51,7 @@ struct Recorder {
         assert(g==&doctor && p.ActionID==MOBIUS_GOTO && p.Priority==96); ++moves; current=p;
     }
     GameObject *Find_Object(int id) {
+        if(id==1202054) return &zone;
         if(id==2000969) return marker_present ? &marker : nullptr;
         if(id==2000071) return &controller;
         assert(id==2000010);
@@ -89,6 +90,11 @@ struct Controller {
     }
     void Timer_Expired(GameObject *obj,int timer_id) { @LOSS@ }
 } mission;
+bool inside = true;
+bool A35_Zone_Contains(GameObject *volume,GameObject *actor) {
+    assert(volume==&zone && actor==STAR);
+    return inside;
+}
 struct Follow {
     int Get_ID() { return 7; }
     float last_evac_distance=-1;
@@ -163,6 +169,31 @@ int main() {
             z.Entered(&zone,&doctor);
             assert(recorder.timers==1);
         }
+    }
+    // The real Exit never zeroes a live marker order. A restored order also
+    // needs the player's current membership before granting the first interval.
+    for(bool restored: {false,true}) {
+        Zone z{};
+        recorder=Recorder{}; follow=Follow{};
+        doctor.pos={-5.483f,432.648f,-12.824f};
+        z.Created(&zone);
+        for(int visit=0;visit<3;++visit) {
+            player.pos={97,375.4f,-4.64f}; inside=true;
+            z.Entered(&zone,STAR);
+            follow.Timer_Expired(&doctor,TOO_FAR);
+            assert(recorder.current.MoveLocation==marker.pos);
+            player.pos={67.6022f,401.913f,-11.9f}; inside=false;
+            z.Exited(&zone,STAR);
+            if(restored) follow.last_evac_distance=-1.f;
+            doctor.pos.x+=5;
+            follow.Timer_Expired(&doctor,TOO_FAR);
+            assert(recorder.current.MoveLocation==player.pos && !recorder.timers);
+        }
+        z.Entered(&zone,&doctor);
+        assert(!recorder.timers);
+        inside=true;
+        z.Entered(&zone,STAR);
+        assert(recorder.timers==1);
     }
     for(bool player_first: {false,true}) for(int mode: {0,1,2,3,4,5}) {
         recorder=Recorder{}; mission=Controller{}; STAR=&player;

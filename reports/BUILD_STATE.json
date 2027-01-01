@@ -1,4 +1,120 @@
 {
+  "dev540_textures_audio_and_weather_20261231": {
+    "build": "A3.5-dev540",
+    "report": "reports/DEV540_TEXTURES_AUDIO_AND_WEATHER.md",
+    "physical_acceptance": false,
+    "public_release": false,
+    "development_checkpoint": true,
+    "host": {
+      "focused": 148,
+      "initial_optional_skip": 1,
+      "tutorial_rerun_passed": 13,
+      "audio_sanitizer_tests": 2,
+      "sanitizer_probes": 84,
+      "canonical_suite": 611,
+      "skips": 1,
+      "retained_validation_log": "A3.5-dev318",
+      "identity_checks": 20,
+      "vita3k_installed_files": 9,
+      "emulator_launched": false,
+      "device_and_loading_text_passed": 19,
+      "short_movement_labels_after_remap": "stale in Help and tutorial",
+      "m09_evacuation_zone_host_pass": true,
+      "texture_openings": 13,
+      "eligible_dds_requests": 2366,
+      "examined_dds_requests": 3801
+    },
+    "handheld": {
+      "texture_reduction": 2,
+      "saved_options_unchanged": true,
+      "tracked_files_verified_after_each": 29,
+      "original_executable_restored_after_each": true,
+      "normal_exit_tested": false,
+      "mission_victory_verified": false,
+      "fps_improvement_verified": false
+    },
+    "m04": {
+      "session": "usb22",
+      "comparison": "usb13",
+      "waypoint_at_stop": 4,
+      "device": "PS_VITA",
+      "level_start_texture_bytes": [
+        29208136,
+        17535016
+      ],
+      "warm_prepared_each": 566,
+      "foreground_pcm_us": [
+        211174,
+        21029
+      ],
+      "prefetched_used": 18,
+      "first_frame_ms": [
+        22719,
+        22724
+      ],
+      "verified_log_sha256": "88ca1098e33caf9bd93083be21f768c4dbfcd71ddf05253c83d3b4f76a3a8751",
+      "shader_receipt_sha256": "e02054a0a587371dd28e55597d324f498cf6a70150b237a3676891f60c43d7b5",
+      "capture_sha256": "95b3c3fa1639a0c8b96c391a44315d65203b83391416f8b060bba2d4bcea0144"
+    },
+    "m09": {
+      "session": "usb23",
+      "comparison": "usb21",
+      "waypoint_at_stop": 10,
+      "device": "PS_VITA",
+      "level_start_texture_bytes": [
+        53156752,
+        42368752
+      ],
+      "warm_prepared_each": 572,
+      "foreground_pcm_us": [
+        283240,
+        30685
+      ],
+      "prefetched_used": 24,
+      "first_frame_ms": [
+        21934,
+        21814
+      ],
+      "diagnostics_differ": true,
+      "core_by_role": {
+        "game": 0,
+        "mixer": 1,
+        "sound_batch": 2,
+        "asset_reader": 2
+      },
+      "display_reports_after_startup": 63,
+      "idle_percent_by_user_core": [
+        5.48,
+        83.58,
+        79.47
+      ],
+      "flight_frames": 7560,
+      "interval_ms_p50_p95_p99_worst": [
+        21.33,
+        35.6,
+        59.25,
+        2018.28
+      ],
+      "dev_input_stat_stall_us": 1989699,
+      "audio_starvations": 2,
+      "evacuation_retest": false,
+      "verified_log_sha256": "5b42e9fbfa42e746864f512d35c09ab3965951e1d87d3d2ea8b912070318cbf9",
+      "shader_receipt_sha256": "ac4bb853575a348def8d71836e69ca8d45f12621042d4f418c3a84981f761701",
+      "capture_sha256": "5d6a864f2281835aa2498c3622b82ee9c155e8d58a303db15f3ef4af7565edd0",
+      "flight_sha256": "98af1e32650936cec7cd2663f8a97b14e3fae03247f9a102a7f36f0d82e4bb68"
+    },
+    "shaders": {
+      "embedded_programs": 1386,
+      "runs": 23,
+      "builds": 16,
+      "complete_startups": 22,
+      "disk_or_compiler_keys": 0,
+      "pack_sha256": "1d20b9cfa160b77377b5e8c516c57cbdd7f90e6df9bfce8952be982780450903"
+    },
+    "elf_sha256": "f8bbbe744726d4d466246ca00a6c80ebd8bf841e8ededa339a2140a6ea4d20d6",
+    "eboot_sha256": "def5ce7232f67923bad8c145340da7e37f174103d4d11015d71a686cc90ebd38",
+    "vpk_sha256": "b0e56f624bac7895608b57596b8734bd38735b4920ec711e1371962bb7ee2bca"
+  },
   "dev539_rendering_and_escorts_20261231": {
     "build": "A3.5-dev539",
     "report": "reports/DEV539_RENDERING_AND_ESCORTS.md",

@@ -1,5 +1,5 @@
 {
-  "milestone": "A3.5-dev539",
+  "milestone": "A3.5-dev540",
   "objective": "First authentic M00 tutorial runtime; current source seed preserves accepted A3.0/Combat ownership, links the original Mission00 provider and its direct dependencies, promotes the original CombatGameMode post-load finalization owner, and retains original WWAudio ownership over a Vita-native output boundary",
   "canonical_upstream": "https://github.com/electronicarts/CnC_Renegade",
   "upstream_revision": "3e00c3a1b97381bb28be89a35b856375e0629a08",
@@ -804,8 +804,8 @@
     "port/compatibility/include/wwui\\imagectrl.h",
     "port/compatibility/include/wwui\\listctrl.h"
   ],
-  "patch_count": 948,
-  "mechanically_patched_upstream_files": 1213,
+  "patch_count": 950,
+  "mechanically_patched_upstream_files": 1218,
   "mechanically_patched_upstream_paths": [
     "Code/BinkMovie/subtitle.cpp",
     "Code/BinkMovie/subtitle.h",
@@ -1522,6 +1522,8 @@
     "patch-target/combat-conversation-category-ownership.patch/combat/conversationmgr.cpp",
     "patch-target/combat-inventory-empty-save.patch/combat/weapons.cpp",
     "patch-target/combat-m05-gunner-head.patch/combat/scriptcommands.cpp",
+    "patch-target/combat-weather-particle-order.patch/combat/WeatherMgr.cpp",
+    "patch-target/combat-weather-particle-order.patch/combat/WeatherMgr.h",
     "patch-target/commando-a35-campaign-retail-loading.patch/loadingscreen.cpp",
     "patch-target/commando-a35-chat-broadcast.patch/commando/sctextobj.cpp",
     "patch-target/commando-a35-datasafe-solo-play.patch/commando/datasafe.cpp",
@@ -1819,6 +1821,9 @@
     "patch-target/scripts-m08-prison-exits.patch/wwphys/waypath.cpp",
     "patch-target/scripts-m08-prisoner-replies.patch/scripts/mission08.cpp",
     "patch-target/scripts-m09-evacuation-follow.patch/scripts/Mission09.cpp",
+    "patch-target/scripts-m09-evacuation-zone.patch/combat/scriptzone.cpp",
+    "patch-target/scripts-m09-evacuation-zone.patch/combat/scriptzone.h",
+    "patch-target/scripts-m09-evacuation-zone.patch/scripts/Mission09.cpp",
     "patch-target/scripts-m10-airstrip-briefing.patch/Mission10.cpp",
     "patch-target/ww3d-a35-decal-release-range.patch/decalmsh.cpp",
     "patch-target/ww3d-a35-original-dazzle-lifecycle.patch/dazzle.cpp",
@@ -10899,6 +10904,17 @@
       ]
     },
     {
+      "path": "port/patches/scripts-m09-evacuation-zone.patch",
+      "stage_directory": "",
+      "sha256": "202724bc8b5cbd564157b71cb6d1ad9773b2656dbb3334996ea161a81ac9acd6",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/scriptzone.cpp",
+        "combat/scriptzone.h",
+        "scripts/Mission09.cpp"
+      ]
+    },
+    {
       "path": "port/patches/ww3d2-a63-dxt3-pixels.patch",
       "stage_directory": "",
       "sha256": "216a8e4d3f8d78e8749b3ee89635f31e99007cf282010feb126abdd315b8b7ae",
@@ -11190,6 +11206,16 @@
         "wwphys/pscene.cpp",
         "wwphys/pscene_saveload.cpp",
         "wwphys/pscene_collision.cpp",
+        "combat/WeatherMgr.cpp"
+      ]
+    },
+    {
+      "path": "port/patches/combat-weather-particle-order.patch",
+      "stage_directory": "",
+      "sha256": "eb44790348f1868e0d623c09eefae51c31158321f6a9788e1b5b9589194e5061",
+      "application": "generated staging only; patch --batch --forward --fuzz=0 --no-backup-if-mismatch",
+      "upstream_targets": [
+        "combat/WeatherMgr.h",
         "combat/WeatherMgr.cpp"
       ]
     },

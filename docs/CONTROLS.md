@@ -1,5 +1,34 @@
 # Controls
 
+## How the game picks the prompts
+
+The same VPK runs on both devices. On the first lookup the game asks the
+system for its [hardware model](../port/platform/renegade_directinput.cpp#L808-L818)
+and remembers the answer until exit. A paired controller, USB capture or
+external display does not select a different layout.
+
+| Default prompt | PS Vita | PlayStation TV |
+| --- | --- | --- |
+| Shoulders | L and R | L1 and R1 |
+| Change camera | Rear touch or Select + Circle | R3 or Select + Circle |
+| Crouch | Circle | Circle or hold L3 |
+
+On PSTV the extra controller read supplies L2, R2, L3 and R3. L2 and R2
+share the L1 and R1 assignments respectively. The game uses your
+[current bindings](../port/platform/renegade_vita_control_labels.h) when
+it builds [English prompts](../port/platform/renegade_vita_text.cpp).
+Cross and Circle still confirm and go back in fixed menus.
+
+Two short labels in dev540 can still say **L stick** after you remap
+movement. These appear in Help and on the tutorial loading screen.
+Check your assignments in Controls if the labels disagree.
+
+The game looks up device-specific replacements for English strings.
+Other languages can still show the original PC instructions. Help and
+loading-screen overlays have their own English labels.
+
+## Default controls
+
 At a ladder, press **Triangle** near it and move with the left stick.
 Use this table for the source mappings. Full physical verification is pending.
 

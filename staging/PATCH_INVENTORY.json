@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "registry": "tools/stage_sources.sh",
-  "stage_script_sha256": "bd275bd8286544eba6145a319960f1d354d068ba05a4d6a6b915303f33ad6b10",
-  "patch_count": 948,
+  "stage_script_sha256": "9f4dacb0d9c44bef2041819e825c9a29ade4c9d2f2c5790b3633499c2a6a32d2",
+  "patch_count": 950,
   "patches": [
     {
       "path": "port/patches/binkmovie-a4-subtitle-parser-portability.patch",
@@ -4415,6 +4415,11 @@
       "sha256": "560968758a59fc80a9e2dc4edbfe536727faee3e5720fef270d61eefaae1a0c0"
     },
     {
+      "path": "port/patches/scripts-m09-evacuation-zone.patch",
+      "stage_directory": "",
+      "sha256": "202724bc8b5cbd564157b71cb6d1ad9773b2656dbb3334996ea161a81ac9acd6"
+    },
+    {
       "path": "port/patches/ww3d2-a63-dxt3-pixels.patch",
       "stage_directory": "",
       "sha256": "216a8e4d3f8d78e8749b3ee89635f31e99007cf282010feb126abdd315b8b7ae"
@@ -4563,6 +4568,11 @@
       "path": "port/patches/wwphys-weather-dynamic-groups.patch",
       "stage_directory": "",
       "sha256": "91eaa46e3941fa0f5416bb3c5ebfb2cf98275ae5946a73d11cdec57fbe83e098"
+    },
+    {
+      "path": "port/patches/combat-weather-particle-order.patch",
+      "stage_directory": "",
+      "sha256": "eb44790348f1868e0d623c09eefae51c31158321f6a9788e1b5b9589194e5061"
     },
     {
       "path": "port/patches/wwphys-static-lookup.patch",
@@ -4745,5 +4755,5 @@
       "sha256": "7846cfe1d1fcc88f6ae2403c322eec84cabe7ec438537ad4988d4311c4bf0668"
     }
   ],
-  "registry_sha256": "0cda9de09eadf5243763038589c428fc450b9773f8e87b97a21f88a99b4b6748"
+  "registry_sha256": "a23bb47d989cc3b2c8ec7040d3844252339d5d21fd17fe372c49b76e95f8e1f4"
 }

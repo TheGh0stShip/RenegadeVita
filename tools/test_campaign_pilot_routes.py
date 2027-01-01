@@ -28,7 +28,7 @@ def route_steps(route):
 
 def goals(route):
     for number, words in route_steps(route):
-        yield number, words[0], [w for w in words[1:] if w != "direct" and not re.fullmatch(r"(limit|value|lane)=-?[\d.]+", w)]
+        yield number, words[0], [w for w in words[1:] if w not in ("direct", "no-pickups") and not re.fullmatch(r"(limit|value|lane)=-?[\d.]+", w)]
 
 
 class RouteTests(unittest.TestCase):
@@ -48,6 +48,14 @@ class RouteTests(unittest.TestCase):
         # The tutorial is the one level whose archive is not named Mxx.mix.
         self.assertEqual(names, ["M00_Tutorial.mix" if route.stem == "M00" else f"{route.stem}.mix"
                                  for route in ROUTES])
+
+    def test_containment_door_skips_only_optional_detours(self):
+        route = ROOT / "tools/campaign_pilot/M09.route"
+        steps = [words for _, words in route_steps(route)]
+        self.assertEqual([i for i, words in enumerate(steps, 1) if "no-pickups" in words], [11])
+        self.assertEqual(steps[9][:2], ["take", "1202456"])
+        self.assertEqual(steps[10], ["goto", "2000458", "no-pickups"])
+        self.assertEqual(steps[11], ["goto", "2000037"])
 
     def test_every_goal_is_understood(self):
         self.assertTrue(ROUTES)
@@ -1519,6 +1527,12 @@ int main() {
     assert(!collect(route, 1) && !Pickup_ID && drops == 1 && Path_Time < 0);
     assert(!collect(route, 1) && drops == 1);
     assert(collect(nullptr, 0, true));
+    Goal door[2];
+    assert(Read_Route("goto 2000458 no-pickups\ngoto 2000037\n", door) == 2);
+    assert(!door[0].direct && door[0].skip_pickups && !strcmp(door[0].target, "2000458"));
+    Pickup_ID = 27;
+    assert(!collect(door, 0) && !Pickup_ID && drops == 2);
+    assert(!door[1].skip_pickups && collect(door, 1));
     Card live{false}, gone{true};
     Keys_Not = 1 << 2;
     player.Give_Key(1);
@@ -1537,7 +1551,7 @@ int main() {
 }
 '''
         program = program.replace('@ROUTE@', fragment('struct Goal {', 'class Pilot {'))
-        program = program.replace('@DIRECT@', fragment('if (!Out_Of_Goals() && Goals[Current].direct)',
+        program = program.replace('@DIRECT@', fragment('if (!Out_Of_Goals() && (Goals[Current].direct || Goals[Current].skip_pickups))',
                                                        'const char *verb = Out_Of_Goals()'))
         program = program.replace('@LEND@', fragment('for (int key = 1; key < 31; ++key)', '\n}'))
         program = program.replace('@KEY@', fragment('if (is("take-key")) {', 'if (object) Goal_Object'))

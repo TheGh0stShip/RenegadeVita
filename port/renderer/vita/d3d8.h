@@ -207,6 +207,8 @@ struct IDirect3DBaseTexture8 {
 	bool HasAlpha;
 	bool Uploaded;
 	bool RenderTarget;
+	// Original archive mip represented by DX8 level 0. Retain for lazy reads.
+	uint8_t DDSBaseLevel;
 	bool *SurfaceLocked;
 	bool TextureLocked;
 	// A shared, intentionally conspicuous diagnostic texture.  This remains

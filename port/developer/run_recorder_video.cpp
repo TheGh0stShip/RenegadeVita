@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "frame_load.h"
+#endif
 #include "run_recorder_video.h"
 
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
@@ -250,6 +253,9 @@ void *Encoder_Thread(void *)
 	// With the log writer, away from the game and the audio mixer.
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF, SCE_KERNEL_CPU_MASK_USER_2);
 	(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, 191);	// the lowest
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("video_encoder");
+#endif
 #endif
 	g_encoder_thread.Run();
 	return NULL;

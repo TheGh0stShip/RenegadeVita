@@ -1,0 +1,21 @@
+--- a/combat/WeatherMgr.h
++++ b/combat/WeatherMgr.h
+@@ -57,0 +58 @@
++#include "renegade_weather_order.h"
+@@ -240,0 +242 @@
++		RenegadeWeatherOrder<ParticleStruct> ParticleOrder;
+--- a/combat/WeatherMgr.cpp
++++ b/combat/WeatherMgr.cpp
+@@ -794,0 +795 @@
++	RenegadeWeatherOrder<ParticleStruct>::Walk order(ParticleOrder, particleptr, ParticleCount);
+@@ -800,4 +801 @@
+-		ParticleStruct *nextparticleptr = particleptr->Next;
+-#if defined(__GNUC__)
+-		if (nextparticleptr) __builtin_prefetch(nextparticleptr);
+-#endif
++		ParticleStruct *nextparticleptr = order.Next(particleptr);
+@@ -843,0 +842,2 @@
++		} else {
++			order.Keep(particleptr);
+@@ -1010,0 +1011 @@
++	ParticleOrder.Invalidate();

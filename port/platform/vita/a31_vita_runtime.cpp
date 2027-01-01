@@ -5378,12 +5378,32 @@ enum LevelSoundPrewarmOutcome {
 	LEVEL_SOUND_SKIPPED
 };
 
+// Offer the original PCM pass archive bytes during animation preparation.
+// Keep definitions, original order, decoding and cache policy on the game thread.
+static void Start_Pcm_Reads(A35SoundReadahead &batch, size_t budget)
+{
+	if (budget == 0U || !_TheFileFactory) return;
+	batch.Set_Budget(budget);
+	batch.Set_Limit(0U); // End_Batch takes only the completed prefix.
+	unsigned planned = 0U;
+	for (const auto &id : Collect_Level_Sound_References()) {
+		bool positional = false;
+		const char *name = A35LevelSoundPlan::Resolve_Filename(
+			DefinitionMgrClass::Find_Definition(id.first, false), positional);
+		if (!name) continue;
+		batch.Plan(name, positional);
+		if (++planned == 96U) break;
+	}
+	batch.Begin_Batch(*_TheFileFactory);
+}
+
 // One sound definition's WAVE image, read through the original file factory
 // and handed to the provider's content-keyed decoded-PCM cache. Shared by the
 // RVPL1 level sound warm-up and the RVTP1 tutorial warm-up.
 static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 	uint64_t &read_bytes, uint64_t &retained_bytes, unsigned *source_bytes = nullptr,
-	A35OpeningStreams *opening = nullptr, A35SoundReadahead *ahead = nullptr)
+	A35OpeningStreams *opening = nullptr, A35SoundReadahead *ahead = nullptr,
+	A35SoundReadahead *prefetch = nullptr)
 {
 	DefinitionClass *definition = DefinitionMgrClass::Find_Definition(sound_def_id, false);
 	if (definition == NULL || definition->Get_Class_ID() != CLASSID_SOUND) {
@@ -5396,7 +5416,8 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 	const char *name = filename.Peek_Buffer();
 	const char *delimiter = strrchr(name, '\\');
 	if (delimiter != NULL && filename.Get_Length() > 2 && name[1] != ':') name = delimiter + 1;
-	FileClass *file = _TheFileFactory != NULL ? _TheFileFactory->Get_File(name) : NULL;
+	FileClass *const staged = prefetch ? prefetch->Get(name) : nullptr;
+	FileClass *file = staged ? staged : (_TheFileFactory != NULL ? _TheFileFactory->Get_File(name) : NULL);
 	if (file == NULL) return LEVEL_SOUND_MISSING;
 	unsigned char *image = NULL;
 	int size = 0;
@@ -5411,7 +5432,8 @@ static LevelSoundPrewarmOutcome Prewarm_Level_Sound_Definition(int sound_def_id,
 		}
 		file->Close();
 	}
-	_TheFileFactory->Return_File(file);
+	if (staged) delete staged;
+	else _TheFileFactory->Return_File(file);
 	if (image == NULL) return LEVEL_SOUND_MISSING;
 	read_bytes += static_cast<uint64_t>(size);
 	size_t retained = 0U;
@@ -5614,7 +5636,7 @@ static void Finish_Level_Sounds(A31VitaLoadingPresenter &presenter, const char *
 // without creating voices, changing streaming or evicting existing buffers.
 static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char *label,
 	bool fresh_m13, A35VehicleWaves *vehicles, A31AudioFileFactoryClass *sounds,
-	const std::vector<const VehicleGameObjDef *> *flyovers)
+	const std::vector<const VehicleGameObjDef *> *flyovers, A35SoundReadahead *prefetch)
 {
 	const uint64_t started_us = sceKernelGetProcessTimeWide();
 	const auto sound_ids = Collect_Level_Sound_References();
@@ -5628,7 +5650,7 @@ static void Warm_Level_Sound_Pcm(A31VitaLoadingPresenter &presenter, const char 
 		if (sceKernelGetProcessTimeWide() - started_us > time_limit_us) { time_limit = true; break; }
 		const LevelSoundPrewarmOutcome outcome =
 			Prewarm_Level_Sound_Definition(sound_ids[index].first, read_bytes, retained_bytes, &source_bytes,
-				nullptr, sounds != nullptr ? &sounds->foresight.ahead : nullptr);
+				nullptr, sounds != nullptr ? &sounds->foresight.ahead : nullptr, prefetch);
 		if (outcome == LEVEL_SOUND_NOT_ATTEMPTED) continue;
 		++attempted;
 		if (outcome == LEVEL_SOUND_MISSING) { ++missing; continue; }
@@ -6363,6 +6385,15 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 		for (const char *name : tutorial_plan.unresolved)
 			A30_Vita_Log("A4 M00 tutorial first-use plan: root=%s resolved=0\n", name);
 	}
+	A35SoundReadahead pcm_reads;
+	// Use spare headroom only. A detached read disables further speculative
+	// batches until the next process, even across repeated level loads.
+	static bool pcm_reader_detached = false;
+	const size_t pcm_limit = 2U * 1024U * 1024U;
+	if (!pcm_reader_detached && campaign && !tutorial && plan_sounds &&
+		(preload_mode & LEVEL_PRELOAD_ANIMATIONS) && !Level_Preload_Memory_Floor_Reached() &&
+		Sound_Readahead_Budget(kSoundReadaheadLimit + pcm_limit) == kSoundReadaheadLimit + pcm_limit)
+		Start_Pcm_Reads(pcm_reads, pcm_limit);
 	if ((preload_mode & LEVEL_PRELOAD_ANIMATIONS) != 0U) {
 		if (campaign && !tutorial) Warm_Campaign_Weapon_Views(presenter, label, pending_weapon_views);
 		if (campaign && m13 && fresh_campaign && !Level_Preload_Memory_Floor_Reached()) {
@@ -6391,9 +6422,19 @@ void Prepare_Original_Level_Loading_Resources(A31VitaLoadingPresenter &presenter
 	}
 	if ((preload_mode & LEVEL_PRELOAD_SOUNDS) != 0U) {
 		if (sounds != nullptr) sounds->foresight.ahead.Set_Budget(plan_sounds ? Sound_Readahead_Budget() : 0U);
+		pcm_reads.End_Batch();
+		A35SoundReadahead::Stuck interrupted;
+		if (pcm_reads.Take_Stuck(interrupted)) pcm_reader_detached = true;
 		Warm_Level_Sound_Pcm(presenter, label, m13 && fresh_campaign,
 			campaign && (m01 || !stricmp(archive, "M03.mix")) ? vehicles : nullptr, sounds,
-			m01 ? &flyovers : nullptr);
+			m01 ? &flyovers : nullptr, &pcm_reads);
+#if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
+		const auto &pcm_stats = pcm_reads.Stats();
+		A30_Vita_Log("A4 %s PCM read-ahead v1: planned=%u read=%u used=%u peak_bytes=%u detached=%u\n",
+			label, pcm_stats.planned, pcm_stats.read, pcm_stats.used,
+			static_cast<unsigned>(pcm_stats.peak_bytes), pcm_reader_detached ? 1U : 0U);
+#endif
+		pcm_reads.Clear();
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 		if (campaign && (m13 || m01) && sounds && _TheFileFactory)
 			Warm_Footsteps(sounds->steps, label);

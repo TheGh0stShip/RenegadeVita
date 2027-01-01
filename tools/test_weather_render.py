@@ -29,11 +29,19 @@ def particle_list(name, source):
     particle = header.index("struct ParticleStruct : public AutoPoolClass", nodes)
     end_nodes = header.index("};", particle) + 2
     can_spawn = header.index("Can_Spawn (const RayStruct", end_nodes)
+    order = next((line for line in header.splitlines() if "ParticleOrder;" in line), "")
     update = text.index("particleptr = ParticleHead;", text.index("bool WeatherSystemClass::Update ("))
     end = text.index("\n\t}", text.index("while (particleptr != NULL)", update)) + 3
+    loop = text[update:end]
+    if order:
+        # Equal final states can hide a stale permutation after external kills.
+        read = "ParticleStruct *nextparticleptr = order.Next(particleptr);"
+        assert loop.count(read) == 1
+        loop = loop.replace(read, read + "\n\t\tWWASSERT(nextparticleptr == particleptr->Next);")
     return f"""
 struct {name} : ListInputs {{
     {header[nodes:end_nodes]}
+    {order}
     bool {header[can_spawn:header.index(chr(10), can_spawn)]}
     ParticleStruct *ParticleHead = nullptr;
     RayStruct *RaySpawnPtr = nullptr, *RayHead = nullptr;
@@ -41,7 +49,7 @@ struct {name} : ListInputs {{
     void Kill(ParticleStruct *particleptr) {body('void WeatherSystemClass::Kill (')}
     void Step(float time) {{
         ParticleStruct *particleptr;
-        {text[update:end]}
+        {loop}
     }}
 }};
 DEFINE_AUTO_POOL({name}::ParticleStruct, ListInputs::GROWTH_STEP);

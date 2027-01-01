@@ -179,6 +179,12 @@ Compare attempts by zone entry. Count the attempts that reach 109604
 separately from deaths in the cell block and yard. A successful bend
 crossing alone does not show facility entry or a completed mission.
 
+## M09 containment door
+
+Once both keys are collected, goal 11 heads for the containment door.
+`no-pickups` cancels optional supply detours for this leg. Normal navigation
+and threat responses stay active. Optional pickups resume at the rotating door.
+
 ## Using the original difficulty menu settings
 
 For the game's easy setting add `--easy` to a fresh host campaign run.
@@ -556,10 +562,11 @@ random: `--random-start N` begins elsewhere in the random numbers, and
 ## Routes
 
 `Mxx.route` holds one goal per line in the form
-`verb target [limit=SECONDS] [value=N] [direct] # note`.
-Use `direct` to cancel any pending optional pickup and defer new ones
-until a goal without that modifier. The pilot still responds to threats
-and can walk onto an item or follow an explicit pickup goal.
+`verb target [limit=SECONDS] [value=N] [direct | no-pickups] # note`.
+Both modifiers cancel any pending optional pickup and defer new ones until
+a goal without either modifier. `direct` also keeps the pilot on course in
+unassisted play. `no-pickups` leaves combat decisions alone. Either way,
+the pilot can walk onto an item or follow an explicit pickup goal.
 A target is an object ID, a preset name or a script name; a name means the
 nearest match. A goal that is not reached within its limit (120 s by default)
 is reported as `goal_blocked` and tried again up to four times: from where it

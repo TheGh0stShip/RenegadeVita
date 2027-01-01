@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "frame_load.h"
+#endif
 #include "a35_campaign_flight_recorder.h"
 #include "a35_script_lookup_telemetry.h"
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -861,6 +864,9 @@ void *Flush_Worker(void *)
 #if defined(__vita__)
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_2);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("flight_writer");
+#endif
 #endif
 	pthread_mutex_lock(&gFlushMutex);
 	for (;;) {

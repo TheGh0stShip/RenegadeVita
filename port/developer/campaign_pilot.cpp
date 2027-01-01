@@ -128,6 +128,7 @@ struct Goal {
 	char verb[24], target[56], note[48];
 	float value, limit;	// limit: seconds before it is reported as blocked
 	int line;
+	bool skip_pickups;
 	bool direct;	// stay on this goal instead of detouring for pickups or combat
 	float lane;		// signed offset along the long axis of a wide trigger
 };
@@ -157,6 +158,7 @@ int Read_Route(const char *text, Goal *goals)
 			if (!goal.verb[0]) snprintf(goal.verb, sizeof(goal.verb), "%.23s", word);
 			else if (!strncmp(word, "limit=", 6)) goal.limit = float(atof(word + 6));
 			else if (!strncmp(word, "value=", 6)) goal.value = float(atof(word + 6));
+			else if (!strcmp(word, "no-pickups")) goal.skip_pickups = true;
 			else if (!strcmp(word, "direct")) goal.direct = true;
 			else if (!strncmp(word, "lane=", 5)) goal.lane = float(atof(word + 5));
 			else snprintf(goal.target + used, sizeof(goal.target) - used, "%s%s", used ? " " : "", word);
@@ -2012,7 +2014,7 @@ PowerUpGameObj *Pilot::Pick_Pickup()
 
 bool Pilot::Collect()
 {
-	if (!Out_Of_Goals() && Goals[Current].direct) {
+	if (!Out_Of_Goals() && (Goals[Current].direct || Goals[Current].skip_pickups)) {
 		// Combat can advance a goal with an earlier pickup still queued.
 		if (Pickup_ID) {
 			Log("pickup_deferred id=%d", Pickup_ID);

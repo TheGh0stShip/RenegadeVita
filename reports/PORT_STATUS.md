@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reduced level-start texture memory by 11.67 MB on M04 and 10.79 MB on M09 on the handheld. Both openings used every prefetched sound. Time to first frame changed by less than 0.13 seconds in each sample. The M04 opening showed no clear frame-rate change. The game, mixer and readers reported separate CPU cores. Neither partial run cleared a new mission.
+
 [Dev539](DEV539_RENDERING_AND_ESCORTS.md) passed 84 sanitizer probes and 20 package identity checks. The Vita ran M09 through both containment keys. Five optional pickup attempts delayed the door approach. The laboratory recording is a partial run. At the evacuation zone, a host replay found that walking away can leave Möbius headed for the marker.
 
 [Dev538](DEV538_MENU_AND_CLIFF.md) handles mission Exit and Load before the first counted frame in 92 simulated host sessions. The M08 handheld run cleared the cliff in 7.5 seconds on the third attempt and entered the research facility. Havoc died approaching waypoint 23 of 38. The early menu cases still need physical tests.

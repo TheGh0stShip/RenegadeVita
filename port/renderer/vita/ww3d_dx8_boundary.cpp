@@ -26,12 +26,14 @@
 #include "targa.h"
 #include "vertmaterial.h"
 #include "ww3dformat.h"
+#include "ww3d.h"
 #include "renegade_vita_frame_alloc.h"
 
 #include <new>
 #include <memory>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <vector>
 
 // Host-safe: RENEGADE_FRAME_PROFILE is a no-op without RENEGADE_VITA_FRAME_PROFILE.
@@ -1760,7 +1762,7 @@ bool Materialize_Lazy_DDS_Surface_Levels(IDirect3DTexture8 *texture)
 {
 	if (texture == NULL || texture->LazyDDSSource == NULL) return texture != NULL;
 	if (texture->SurfaceLevels != NULL) return true;
-	DDSFileClass dds(texture->LazyDDSSource, 0U, true);
+	DDSFileClass dds(texture->LazyDDSSource, texture->DDSBaseLevel, true);
 	// The archive can be reopened long after upload. Validate the complete
 	// request before allocating surfaces or reading a single compressed block.
 	if (!dds.Is_Available() || !dds.Load() ||
@@ -1847,8 +1849,44 @@ bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename)
 	return size >= 128U && size - 128U >= required;
 }
 
+// WW3D shares one texture by lower-case filename. A 3D menu model
+// may request all levels before WWUI asks for level zero. DSP_METDRUMS
+// is likewise shared by mipmapped props and the no-LOD tower models.
+// Recheck the name on every load so invalidation cannot erase this rule.
+bool DDS_Keep_Full_Detail(const char *filename)
+{
+	const char *name = filename;
+	for (const char *p = filename; *p; ++p)
+		if (*p == '/' || *p == '\\' || *p == ':') name = p + 1;
+	return strncasecmp(name, "if_", 3) == 0 || strncasecmp(name, "hud_", 4) == 0 ||
+		strcasecmp(name, "dsp_metdrums.tga") == 0 || strcasecmp(name, "dsp_metdrums.dds") == 0;
+}
+
+// Reducing an alpha-tested surface can close every opening in a grate.
+// After validating the chain, reject BC1 cutouts without decoding pixels.
+// Equal endpoints also select transparent black for selector 3.
+bool DDS_Opaque_DXT1_Chain(DDSFileClass &dds)
+{
+	if (dds.Get_Format() != WW3D_FORMAT_DXT1) return false;
+	for (unsigned level = 0; level < dds.Get_Mip_Level_Count(); ++level) {
+		const auto *data = dds.Get_Memory_Pointer(level);
+		const unsigned bytes = dds.Get_Level_Size(level);
+		if (!data || !bytes || bytes % 8U) return false;
+		for (unsigned off = 0; off < bytes; off += 8U) {
+			const unsigned char *block = data + off;
+			const unsigned first = block[0] | (unsigned(block[1]) << 8);
+			const unsigned second = block[2] | (unsigned(block[3]) << 8);
+			if (first > second) continue;
+			uint32_t selectors;
+			memcpy(&selectors, block + 4, sizeof(selectors));
+			if (selectors & (selectors >> 1U) & 0x55555555U) return false;
+		}
+	}
+	return true;
+}
+
 IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
-	TextureClass::MipCountType requested_mips, bool *dds_available)
+	TextureClass::MipCountType requested_mips, bool *dds_available, unsigned reduction = 0U)
 {
 	if (dds_available != NULL) *dds_available = false;
 	if (filename == NULL || filename[0] == 0) return NULL;
@@ -1872,7 +1910,21 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		RenegadeVitaRenderer::Record_Texture_Unsupported_Format();
 		return Create_Checkerboard_Fallback();
 	}
-	const unsigned available_mips = dds.Get_Mip_Level_Count();
+	// Render2D and HUD request one level. Leave these, fixed mip counts,
+	// non-power-of-two images and incomplete block dimensions untouched.
+	// Select only existing archive levels after validating the entire file.
+	const unsigned width0 = dds.Get_Width(0U), height0 = dds.Get_Height(0U);
+	unsigned base = 0U;
+	if (requested_mips == TextureClass::MIP_LEVELS_ALL && reduction > 0U && reduction <= 2U &&
+		!DDS_Keep_Full_Detail(filename) &&
+		width0 <= 2048U && height0 <= 2048U &&
+		(width0 & (width0 - 1U)) == 0U && (height0 & (height0 - 1U)) == 0U &&
+		width0 >= 8U && height0 >= 8U && dds.Get_Mip_Level_Count() > 1U &&
+		DDS_Opaque_DXT1_Chain(dds)) {
+		while (base < reduction && base + 1U < dds.Get_Mip_Level_Count() &&
+			(width0 >> base) >= 8U && (height0 >> base) >= 8U) ++base;
+	}
+	const unsigned available_mips = dds.Get_Mip_Level_Count() - base;
 	const unsigned mip_count = requested_mips == TextureClass::MIP_LEVELS_ALL ?
 		available_mips : (static_cast<unsigned>(requested_mips) < available_mips ?
 			static_cast<unsigned>(requested_mips) : available_mips);
@@ -1888,8 +1940,9 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		return Create_Checkerboard_Fallback();
 	}
 	memset(texture, 0, sizeof(*texture));
-	texture->Width = dds.Get_Width(0U);
-	texture->Height = dds.Get_Height(0U);
+	texture->DDSBaseLevel = static_cast<uint8_t>(base);
+	texture->Width = dds.Get_Width(base);
+	texture->Height = dds.Get_Height(base);
 	texture->MipLevels = mip_count;
 	texture->SourceFormat = WW3DFormat_To_D3DFormat(dds.Get_Format());
 	texture->HasAlpha = Texture_Format_Has_Alpha(dds.Get_Format());
@@ -1900,8 +1953,8 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 	// skip the per-texel CPU decode and the retained 32-bit copies of every mip
 	// (decoded lazily on the first CPU access instead). This decode used to run
 	// inside the gameplay frame that first drew each texture.
-	const unsigned native_levels = RenegadeVitaRenderer::Use_Native_DDS_Upload() ?
-		Native_DXT_Level_Count(dds, mip_count) : 0U;
+	const unsigned native_levels = RenegadeVitaRenderer::Use_Native_DDS_Upload() &&
+		Native_DXT_Level_Count(dds, mip_count + base) == mip_count + base ? mip_count : 0U;
 	const size_t name_length = strlen(filename);
 	char *lazy_source = native_levels == mip_count ?
 		new (std::nothrow) char[name_length + 1U] : NULL;
@@ -1914,7 +1967,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		for (unsigned level = 0U; level < native_levels; ++level) {
 			const unsigned count = ((texture->Width >> level) / 4U) *
 				((texture->Height >> level) / 4U) * block_bytes;
-			fast_pixels[level] = dds.Get_Memory_Pointer(level);
+			fast_pixels[level] = dds.Get_Memory_Pointer(level + base);
 			fast_sizes[level] = static_cast<GLsizei>(count);
 			fast_bytes += count;
 		}
@@ -1978,7 +2031,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		const unsigned width = texture->Width >> level, height = texture->Height >> level;
 		const unsigned count = (width / 4U) * (height / 4U) *
 			(dds.Get_Format() == WW3D_FORMAT_DXT1 ? 8U : 16U);
-		native_pixels[level] = dds.Get_Memory_Pointer(level);
+		native_pixels[level] = dds.Get_Memory_Pointer(level + base);
 		native_sizes[level] = static_cast<GLsizei>(count);
 		compressed_bytes += count;
 	}
@@ -2009,8 +2062,8 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 		memcpy(out, &swapped, sizeof(swapped));
 	};
 	for (unsigned level = 0U; level < mip_count; ++level) {
-		const unsigned width = dds.Get_Width(level);
-		const unsigned height = dds.Get_Height(level);
+		const unsigned width = dds.Get_Width(level + base);
+		const unsigned height = dds.Get_Height(level + base);
 		const size_t level_bytes = static_cast<size_t>(width) * height * 4U;
 		IDirect3DSurface8 *surface = new (std::nothrow) IDirect3DSurface8(
 			width, height, D3DFMT_A8R8G8B8,
@@ -2050,7 +2103,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 					(void)dds.Get_4x4_Block(surface_row +
 						static_cast<size_t>(block_x) * surface_bpp,
 						surface->Get_Pitch(), WW3D_FORMAT_A8R8G8B8,
-						level, block_x, y);
+						level + base, block_x, y);
 				}
 			}
 			for (unsigned x = 0U; x < width; ++x) {
@@ -2060,7 +2113,7 @@ IDirect3DTexture8 *Load_DDS_Texture(const char *filename,
 					memcpy(&argb, pixel, sizeof(argb));
 					if (rgba != NULL) store_swapped(pixel, argb);
 				} else {
-					argb = dds.Get_Pixel(level, x, y);
+					argb = dds.Get_Pixel(level + base, x, y);
 					if (rgba != NULL) {
 						RenegadeVitaTextureUpload::Store_RGBA_From_ARGB_At(argb, x, y, width, rgba);
 					} else {
@@ -2694,7 +2747,7 @@ IDirect3DTexture8 *DX8Wrapper::_Create_DX8_Texture(const char *filename,
 	}
 	bool dds_available = false;
 	IDirect3DTexture8 *texture = Load_DDS_Texture(filename, mip_level_count,
-		&dds_available);
+		&dds_available, static_cast<unsigned>(WW3D::Get_Texture_Reduction()));
 	if (texture != NULL || dds_available) return texture;
 	if (Filename_Has_Extension(filename, ".tga")) {
 		return Load_Targa_Texture(filename, mip_level_count);

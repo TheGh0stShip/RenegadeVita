@@ -1,5 +1,7 @@
 # Campaign beta readiness · 2026-12-31
 
+[Dev540](../DEV540_TEXTURES_AUDIO_AND_WEATHER.md) reached the ship lift in M04 and the first key in M09 on the handheld. These partial tests measured performance. Four of twelve mission recordings have passed review. The three short [gameplay clips](https://thegh0stship.github.io/RenegadeVita/#footage) come from earlier runs.
+
 **Alpha.** [Dev520](../DEV520_DIALOGUE_AND_VISIBILITY.md) confirmed second dialogue choices in M05 and M08, the shared M06 objective and camera inversion in controlled PSTV sessions. Check the spoken lines and visible prompts during ordinary play. The M11 movement sample still averaged 25.98 FPS. A complete unassisted campaign on hardware remains open.
 
 With assistance, five of twelve host runs starting in M03, M05, M07 or M09 reached the end of M11. Without assistance, 24 of 27 automated attempts ended in player death and three ended in mission failure. The sanitizer repeat matched every stopping point. These automated routes cannot establish how far a player can get.

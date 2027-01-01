@@ -11,7 +11,7 @@ goto 2000612 # power suit scene
 until-objective 902 limit=60
 take 2005241 # first containment key
 take 1202456 limit=240 # second containment key
-goto 2000458 # containment door
+goto 2000458 no-pickups # containment door
 goto 2000037 # rotating door
 wait value=8
 goto 2000991

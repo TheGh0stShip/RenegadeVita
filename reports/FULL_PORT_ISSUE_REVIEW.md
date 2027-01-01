@@ -27,6 +27,8 @@ path and the work needed for acceptance.
 
 ## What still needs checking
 
+[Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) adds two handheld comparisons for #6 and #11 and a host evacuation check for #9. The tested openings used less texture memory. The M09 handheld route stopped before evacuation. The open inventory counts below are unchanged.
+
 **#5 · Port guards**
 
 The guard inventory still has 51 stub or no-op records and seven disabled paths. Trace their callers against the selected build and the retail data before treating any as unused.

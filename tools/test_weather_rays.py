@@ -21,12 +21,14 @@ def weather(name, path):
     nodes = header.index("struct RayStruct : public AutoPoolClass")
     stop = header.index("};", header.index("struct ParticleStruct :", nodes)) + 2
     helpers = header.index("float Spawn_Count (float time)", stop)
-    cache = "\n".join(line for line in header.splitlines() if "RayStartsClean" in line or "CheckedEmitterSize" in line)
+    cache = "\n".join(line for line in header.splitlines() if
+                      "RayStartsClean" in line or "CheckedEmitterSize" in line or "ParticleOrder;" in line)
     update = body("Update")
     marker = "// Calculate a bounding box for the render object"
     assert update.count(marker) == 1
     update = update.replace(marker, "if (rays_only) return true;\n\t" + marker)
     return f"""
+#include "renegade_weather_order.h"
 struct {name} : Inputs {{
     {header[nodes:stop]}
     {header[helpers:header.index("bool Spawn (", helpers)]}

@@ -28,10 +28,20 @@ static std::atomic<int> closed_by_reader{0};
 
 static std::atomic<int> archive_reads{0}, archive_begun{0};
 static std::atomic<bool> refuse{false};
+// Freeze one specific worker read after a valid prefix has been published.
+static std::atomic<int> pcm_pause_at{-1};
+static std::atomic<bool> pcm_paused{false}, pcm_exited{false};
 static ssize_t Watched_Pread(int fd, void *to, size_t bytes, off_t at)
 {
 	CHECK(!pthread_equal(pthread_self(), game_thread));
 	++archive_begun;
+	if (at == pcm_pause_at) {
+		struct Done { ~Done() { pcm_exited = true; } };
+		static thread_local Done done;
+		(void)done;
+		pcm_paused = true;
+		while (pcm_pause_at >= 0) sched_yield();
+	}
 	while (hold) sched_yield();
 	++archive_reads;
 	return refuse ? -1 : pread(fd, to, bytes, at);
@@ -604,6 +614,59 @@ int main(int argc, char **argv)
 		}
 		CHECK(std::fclose(out) == 0);
 		reads = 0;
+		{
+			// Temporary PCM prefetch. Non-shared members launch a worker even
+			// though Begin_Batch returns zero (its result counts shared items).
+			FileClass *resident = nullptr, *stream = nullptr;
+			pcm_pause_at = archive.places.at("small.wav");
+			archive_reads = 0;
+			{
+				A35SoundReadahead pcm(2U << 20);
+				pcm.Set_Limit(0U);
+				for (const char *name : {"shot.wav", "flat.wav", "small.wav", "taunt.wav", "missing.wav"})
+					pcm.Plan(name, false);
+				CHECK(pcm.Begin_Batch(archive) == 0U && archive.lent == 0);
+				for (unsigned i = 0; i < 20000 && !pcm_paused; ++i) usleep(100);
+				CHECK(pcm_paused && !pcm.Batch_Ended() && pcm.Batch_Read() == 2U);
+				pcm.End_Batch(); // must return while the third read is still held
+				A35SoundReadahead::Stuck stopped;
+				CHECK(pcm.Take_Stuck(stopped) && stopped.waited_ms == 0U &&
+					stopped.name == "small.wav" && !pcm.Take_Stuck(stopped));
+				CHECK(pcm.Stats().read == 2U && pcm.Stats().unavailable == 1U);
+				CHECK(!pcm.Get("small.wav") && !pcm.Get("shot.wav") && !pcm.Get("missing.wav"));
+				resident = pcm.Get("taunt.wav");
+				stream = pcm.Get("flat.wav");
+				CHECK(resident && stream && !pcm.Get("taunt.wav") && pcm.Stats().bytes == 30000U);
+				pcm.Clear();
+				CHECK(!pcm.Stats().bytes && !pcm.Stats().planned && archive.lent == 0);
+			}
+			// Both returned images outlive the scratch owner and its batch.
+			CHECK(Matches(resident, "taunt.wav", archive.members.at("taunt.wav")));
+			CHECK(Matches(stream, "flat.wav", archive.members.at("flat.wav")));
+			CHECK(!pcm_exited && archive_reads == 2);
+			pcm_pause_at = -1;
+			for (unsigned i = 0; i < 20000 && !pcm_exited; ++i) usleep(100);
+			CHECK(pcm_exited && archive_reads == 3); // the fourth never started
+		}
+		{
+			// On a failed archive read or invalid header only the original
+			// synchronous lookup may supply a file. Never reuse a failed image.
+			for (bool io_failure : {false, true}) {
+				A35SoundReadahead pcm(2U << 20);
+				const char *name = io_failure ? "small.wav" : "text.wav";
+				refuse = io_failure;
+				pcm.Set_Limit(0U);
+				pcm.Plan(name, false);
+				CHECK(pcm.Begin_Batch(archive) == 0U);
+				for (unsigned i = 0; i < 20000 && !pcm.Batch_Ended(); ++i) usleep(100);
+				CHECK(pcm.Batch_Ended());
+				pcm.End_Batch();
+				refuse = false;
+				A35SoundReadahead::Stuck stopped;
+				CHECK(!pcm.Take_Stuck(stopped) && !pcm.Get(name) && pcm.Stats().failed == 1U);
+				CHECK(!pcm.Stats().bytes && archive.lent == 0);
+			}
+		}
 		const auto batch_end = [](A35SoundReadahead &ahead, size_t wanted) {
 			for (int i = 0; i < 20000 && ahead.Batch_Read() < wanted && !ahead.Batch_Ended(); ++i) usleep(100);
 			CHECK(ahead.Batch_Read() >= wanted);

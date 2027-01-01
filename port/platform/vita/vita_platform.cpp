@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../../developer/frame_load.h"
+#endif
 #include "vita_platform.h"
 #if defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 #include "renegade_io_activity.h"
@@ -151,6 +154,9 @@ void *Runtime_Log_Writer_Thread(void *)
 	// Keep memory-card writes and syncs off the game thread's core.
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_2);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("log_writer");
+#endif
 #if RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
 	// Combine routine diagnostics at the existing durability deadline.
 	// Queue pressure, intro checkpoints and explicit flushes drain earlier.

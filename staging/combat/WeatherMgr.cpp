@@ -792,15 +792,13 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 	{
 	WWPROFILE("Weather Drops");
 	particleptr = ParticleHead;
+	RenegadeWeatherOrder<ParticleStruct>::Walk order(ParticleOrder, particleptr, ParticleCount);
 	while (particleptr != NULL) {
 
 		Vector2 emitterposition;
 		bool	  outside;
 
-		ParticleStruct *nextparticleptr = particleptr->Next;
-#if defined(__GNUC__)
-		if (nextparticleptr) __builtin_prefetch(nextparticleptr);
-#endif
+		ParticleStruct *nextparticleptr = order.Next(particleptr);
 
 		// Advance time.
 		particleptr->ElapsedTime += time;
@@ -841,6 +839,8 @@ bool WeatherSystemClass::Update (WindClass *wind, const Vector3 &cameraposition)
 
 		if (outside) {
 			Kill (particleptr);
+		} else {
+			order.Keep(particleptr);
 		}
 
 		particleptr = nextparticleptr;
@@ -1008,6 +1008,7 @@ bool WeatherSystemClass::Spawn (RayStruct *suppliedrayptr)
 void WeatherSystemClass::Kill (ParticleStruct *particleptr)
 {
 	WWASSERT (ParticleCount > 0);
+	ParticleOrder.Invalidate();
 
 	// Remove this particle from the list.
 	if (particleptr->Prev != NULL) {

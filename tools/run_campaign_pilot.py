@@ -235,7 +235,7 @@ def observation_route(path):
         if not words or words[0] == "keys-not":
             continue
         actions.append(" ".join(word for word in words
-                                if word != "direct" and not word.startswith(("limit=", "value="))))
+                                if word not in ("direct", "no-pickups") and not word.startswith(("limit=", "value="))))
         if words[0] == "take-key":
             values = [float(w[6:]) for w in words[1:] if w.startswith("value=")]
             if len(values) != 1 or not values[0].is_integer() or not 1 <= values[0] <= 30:

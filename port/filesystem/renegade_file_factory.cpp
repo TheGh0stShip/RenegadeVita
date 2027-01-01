@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../developer/frame_load.h"
+#endif
 #include "renegade_file_factory.h"
 #include "renegade_asset_store.h"
 #include "renegade_load_io.h"
@@ -433,6 +436,9 @@ void *Write_Save(void *)
 #if defined(__vita__)
 	// Off the core of the game thread, like the other writers.
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF, SCE_KERNEL_CPU_MASK_USER_2);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("save_writer");
+#endif
 #endif
 	SaveWrite &save = g_save_write;
 	const size_t size = static_cast<size_t>(save.size);

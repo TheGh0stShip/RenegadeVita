@@ -17,6 +17,9 @@
 // that replaces one of them is never answered from here. What is not in memory
 // takes the usual way to the card. Nothing is evicted.
 
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../developer/frame_load.h"
+#endif
 #include <fcntl.h>
 #include <pthread.h>
 #include <sys/stat.h>
@@ -289,6 +292,9 @@ private:
 		// Beside the game thread, behind the mixer when they share a core.
 		(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF, SCE_KERNEL_CPU_MASK_USER_2);
 		(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, 176);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+		Frame_Load_Worker_Ready("asset_reader");
+#endif
 #endif
 		RenegadeAssetStore &store = *static_cast<RenegadeAssetStore *>(self);
 		store.Fill();

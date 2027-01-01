@@ -2,6 +2,8 @@
 
 ## December 31, 2026
 
+[Dev540](DEV540_TEXTURES_AUDIO_AND_WEATHER.md) still needs a matched M04 upper-deck replay and M09 evacuation and reload checks. The handheld route reversed at SHP_LIFT2 on M04 and repeated the same corner before the second key on M09. The M09 lift near the laboratory is a repeatable CPU slowdown. Separate the cost of waypoint input from normal player input before estimating a player benefit.
+
 [Dev539](DEV539_RENDERING_AND_ESCORTS.md) has a host reproduction of Möbius continuing toward evacuation after the player leaves. Test departure, reload and re-entry together. The M09 Vita run reached step 11 before repeated optional detours. Verify the M10 dropped-card cue and the M11 ending on hardware. The new renderer needs matched scene and memory comparisons.
 
 [Dev538](DEV538_MENU_AND_CLIFF.md) needs a timed physical test of early EVA exit, reload, deferred death-menu Quit and an immediate restart. The M08 handheld and 16 ms host runs both ended on the approach to 109583 after the great lift. Neither completed M08. Keep the first-lift shortcut experimental until it preserves the rest of the route.

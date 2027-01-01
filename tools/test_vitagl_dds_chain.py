@@ -50,7 +50,10 @@ def write_dds_sources(work, dx):
     loader.append('namespace Loader { using Archive::DDSFileClass; using Archive::file_auto_ptr;')
     loader.extend(function(signature) for signature in (
         'bool DDS_Chain_Fits_Loaded_Data(DDSFileClass &dds, const char *filename)\n{',
-        'unsigned Native_DXT_Level_Count(', 'IDirect3DTexture8 *Load_DDS_Texture('))
+        'unsigned Native_DXT_Level_Count(', 'IDirect3DSurface8 *Decode_DXT_Level_Surface(',
+        'bool Materialize_Lazy_DDS_Surface_Levels(', 'bool DDS_Keep_Full_Detail(',
+        'bool DDS_Opaque_DXT1_Chain(',
+        'IDirect3DTexture8 *Load_DDS_Texture('))
     (work / 'dds-loader.inc').write_text('\n'.join(loader + ['}']))
 
 

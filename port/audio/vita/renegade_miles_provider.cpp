@@ -1,3 +1,6 @@
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+#include "../../developer/frame_load.h"
+#endif
 #include "mss.h"
 #include "../../developer/run_recorder_video.h"
 #if defined(__vita__) && defined(RENEGADE_VITA_FRAME_PROFILE) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT
@@ -686,6 +689,9 @@ void *Mpeg_Loader_Thread(void *)
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_2);
 	(void)sceKernelChangeThreadPriority(SCE_KERNEL_THREAD_ID_SELF, 176);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("mpeg_loader");
+#endif
 #endif
 	pthread_mutex_lock(&g_loader_mutex);
 	while (!g_loader_stop.load(std::memory_order_acquire)) {
@@ -1499,6 +1505,9 @@ void *Output_Thread(void *)
 	// The game thread owns user core 0; mixing runs beside it on core 1.
 	(void)sceKernelChangeThreadCpuAffinityMask(SCE_KERNEL_THREAD_ID_SELF,
 		SCE_KERNEL_CPU_MASK_USER_1);
+#if defined(__vita__) && RENEGADE_VITA_DEVELOPMENT_CHECKPOINT && !RENEGADE_VITA_M00_DEMO
+	Frame_Load_Worker_Ready("mixer");
+#endif
 #endif
 	pthread_mutex_lock(&g_output_launch);
 	while (g_output_opening) pthread_cond_wait(&g_output_ready, &g_output_launch);

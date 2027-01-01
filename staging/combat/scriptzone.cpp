@@ -546,6 +546,12 @@ void		ScriptZoneGameObj::Entered( SmartGameObj * obj )
 /*
 **
 */
+bool A35_Zone_Contains(ScriptableGameObj *zone, ScriptableGameObj *actor)
+{
+	auto *z = zone ? zone->As_ScriptZoneGameObj() : nullptr;
+	return z && actor && z->Inside_Me(actor->As_SmartGameObj());
+}
+
 bool	ScriptZoneGameObj::In_List( SmartGameObj * obj ) 
 {
 	WWASSERT( obj != NULL );

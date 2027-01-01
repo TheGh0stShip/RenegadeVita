@@ -43,6 +43,7 @@
 #include <stdio.h>
 
 extern int A30_Vita_Log(const char *format, ...);
+extern bool A35_Zone_Contains(GameObject *, GameObject *);
 
 
 DECLARE_SCRIPT(M09_Objective_Controller, "") // Object Controller id: 2000071
@@ -1059,6 +1060,7 @@ DECLARE_SCRIPT (M09_Mobius_Follow, "")  //Mobius (Pre-Suit): 2000010
 			return false;
 		GameObject * marker = Commands->Find_Object(2000969);
 		if (!marker || !(action.MoveLocation == Commands->Get_Position(marker))) return false;
+		if (!A35_Zone_Contains(Commands->Find_Object(1202054), STAR)) return false;
 		// A five-metre catch-up can stop short of the zone. Preserve the marker
 		// order while it makes progress, but let a blocked escort recover.
 		float distance = Commands->Get_Distance(Commands->Get_Position(obj), action.MoveLocation);

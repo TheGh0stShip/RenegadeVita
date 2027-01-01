@@ -32,6 +32,8 @@ void Frame_Load_Start();
 void Frame_Load_Presented(uint32_t frame, uint32_t vcount);
 // " gpu_busy_us=... gpu_max_us=... gpu_frames=..." since the last call, or "".
 void Frame_Load_Profile_Fields(char *text, size_t capacity);
+// Call once on the worker after placement. The tag must have static lifetime.
+void Frame_Load_Worker_Ready(const char *role);
 // Lines about threads that started since the last call: name, core mask,
 // priority and FPSCR at the start.
 void Frame_Load_Log_New_Threads();

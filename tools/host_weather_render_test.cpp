@@ -20,6 +20,24 @@
 
 #undef WWASSERT
 #define WWASSERT(x) do { if (!(x)) { fprintf(stderr, "failed at %d: %s\n", __LINE__, #x); abort(); } } while (0)
+// Intercept only the optional order cache, never the particle pool.
+static size_t weather_bytes;
+static unsigned allocations, refuse_at;
+static void *WeatherAllocate(size_t bytes) {
+	WWASSERT(!weather_bytes);
+	if (++allocations == refuse_at) return nullptr;
+	weather_bytes = bytes;
+	return std::malloc(bytes);
+}
+static void WeatherRelease(void *storage) {
+	if (storage) weather_bytes = 0;
+	std::free(storage);
+}
+#define malloc WeatherAllocate
+#define free WeatherRelease
+#include "renegade_weather_order.h"
+#undef free
+#undef malloc
 #define WEATHER_PARTICLE_SORT 0
 enum { RENDER_MODE_AXIS_ALIGNED, RENDER_MODE_CAMERA_ALIGNED, RENDER_MODE_SURFACE_ALIGNED,
        VERTICES_PER_TRIANGLE = 3, MAX_IB_PARTICLE_COUNT = 2048, BUFFER_TYPE_DYNAMIC_DX8, dynamic_fvf_type };
@@ -45,7 +63,14 @@ static_assert(offsetof(ParticleStruct, Next) == 0);
 static_assert(offsetof(ParticleStruct, CurrentPosition) == sizeof(ParticleStruct *));
 
 template<class List>
-static void Advance(List &list, unsigned frame) {
+static void Advance(List &list, unsigned frame, unsigned initial) {
+	// Remove a head and interior nodes between passes. Let Spawn reuse the
+	// same pool entries and restore the count in a different list order.
+	if (frame == 16 || frame == 120) {
+		WWASSERT(list.ParticleCount > 256);
+		list.Kill(list.ParticleHead);
+		for (unsigned i = 1; i < 53; ++i) list.Kill(list.ParticleHead->Next);
+	}
 	typename List::RayStruct ray{};
 	ray.ParticleVelocity.Set(.4f, -.7f, -4.f);
 	ray.ValidSurfaceNormal = true;
@@ -53,7 +78,7 @@ static void Advance(List &list, unsigned frame) {
 	list.StaticPageExists = frame % 2;
 	list.RenderMode = frame % 2 ? RENDER_MODE_AXIS_ALIGNED : RENDER_MODE_CAMERA_ALIGNED;
 	list.RayHead = list.RaySpawnPtr = &ray;
-	for (unsigned i = 0; i < (frame ? 53U : 4100U); ++i) {
+	for (unsigned i = 0; i < (frame ? 53U : initial); ++i) {
 		ray.StartPosition.Set(float(i % 29) - 14.f, float(i % 23) - 11.f);
 		ray.EndPosition.Set(ray.StartPosition.X, ray.StartPosition.Y, float(i % 8));
 		WWASSERT(list.Spawn(i % 2 ? &ray : nullptr));
@@ -65,13 +90,18 @@ static void Advance(List &list, unsigned frame) {
 	list.Step(frame % 3 == 0 ? .017f : .043f);
 }
 
-static void CheckPool() {
+static void CheckPool(unsigned initial, unsigned fail_at = 0) {
+	WWASSERT(!weather_bytes);
+	allocations = 0;
+	refuse_at = fail_at;
 	OriginalList old;
 	StagedList current;
 	unsigned checked = 0, settled = 0;
 	for (unsigned frame = 0; frame < 180; ++frame) {
-		Advance(old, frame);
-		Advance(current, frame);
+		Advance(old, frame, initial);
+		Advance(current, frame, initial);
+		if (!frame && initial < 256) WWASSERT(!allocations);
+		if (!frame && initial == 10922) WWASSERT(weather_bytes == initial * sizeof(ParticleStruct *));
 		WWASSERT(old.random == current.random && old.ParticleCount == current.ParticleCount);
 		auto *a = old.ParticleHead;
 		auto *b = current.ParticleHead;
@@ -98,6 +128,8 @@ static void CheckPool() {
 	}
 	while (old.ParticleHead) old.Kill(old.ParticleHead);
 	while (current.ParticleHead) current.Kill(current.ParticleHead);
+	if (fail_at) WWASSERT(allocations == fail_at && !weather_bytes);
+	else WWASSERT(weather_bytes && allocations);
 	WWASSERT(!current.ParticleCount && !old.ParticleCount && checked && settled);
 	printf("Pool live checks=%u settled=%u\n", checked, settled);
 }
@@ -209,7 +241,11 @@ static void Compare(const Result &a, const Result &b) {
 }
 
 int main() {
-	CheckPool();
+	CheckPool(4100);
+	CheckPool(10922);
+	CheckPool(4100, 1);
+	CheckPool(255, 2);
+	WWASSERT(!weather_bytes);
 	RenderInfoClass r;
 	for (unsigned i = 0; i < 6; ++i) {
 		auto &plane = r.Camera.volume.Planes[i];

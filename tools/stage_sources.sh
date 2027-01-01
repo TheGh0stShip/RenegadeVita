@@ -3098,6 +3098,14 @@ test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "e5aa6b2
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m09-evacuation-follow.patch"
 test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "ffc56943b1f773127db04a5fa709e3307673ecfc52d38b210e322adb14da3374"
+# Preserve the marker order only while the player is in the original evacuation zone.
+test "$(sha256sum "$rv_stage/combat/scriptzone.cpp" | cut -d' ' -f1)" = "8cd6b2778f3946a65cc7a9496f970b8feb1a62766d205868a5f6478a8c083c6e"
+test "$(sha256sum "$rv_stage/combat/scriptzone.h" | cut -d' ' -f1)" = "6921e97842b594483a98dd036a2a8d3a057757aec8d3e9f3c37af281102ee142"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/scripts-m09-evacuation-zone.patch"
+test "$(sha256sum "$rv_stage/combat/scriptzone.cpp" | cut -d' ' -f1)" = "8dbcc96f4803707bced42624b7a9bc0ff2a0b04f14e9b131b3cc8966a618afa2"
+test "$(sha256sum "$rv_stage/combat/scriptzone.h" | cut -d' ' -f1)" = "83b046c09d7a3d18d6da0c686bb2938669452a5410ddedaca6cd743810574ab8"
+test "$(sha256sum "$rv_stage/scripts/Mission09.cpp" | cut -d' ' -f1)" = "a5642495938ef72ec071f7c2be086ebd9e859d1a1f6589bafc903a5574cee538"
 test "$(sha256sum "$rv_stage/ww3d2/ddsfile.cpp" | cut -d' ' -f1)" = "662ca73ecd5e58077a2289dd282dc2d0122ae8674b154c1a6e7176a197dfbc72"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
 	-d "$rv_stage" -p1 < "$rv_root/port/patches/ww3d2-a63-dxt3-pixels.patch"
@@ -3286,6 +3294,12 @@ test "$(sha256sum "$rv_stage/wwphys/pscene.cpp" | cut -d' ' -f1)" = "3648d00ed23
 test "$(sha256sum "$rv_stage/wwphys/pscene_saveload.cpp" | cut -d' ' -f1)" = "b9a59fbb075c9e5cbbc0c1ffcd26b0954a029f578df1d0fda98db91403aba045"
 test "$(sha256sum "$rv_stage/wwphys/pscene_collision.cpp" | cut -d' ' -f1)" = "e8710e3887f1f254d94e93bd04924a7b6b85b26e2e4136b0bd7c7966b7bbc99b"
 test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "a4fdf55ec4d3889c0a5e9168cbeabf3958a3bb51c82265ecd7fd74d11b857dde"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "b3eb13d56dade7777cd35f8bb5dbe1d537f2dd620140c35e790cb4dd36364e20"
+patch --batch --forward --fuzz=0 --no-backup-if-mismatch \
+	-d "$rv_stage" -p1 < "$rv_root/port/patches/combat-weather-particle-order.patch"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.h" | cut -d' ' -f1)" = "a4f6dbb55a68b805e9544bf1b6fe7541a1dec4ff215b83f1238770a9d9020cec"
+test "$(sha256sum "$rv_stage/combat/WeatherMgr.cpp" | cut -d' ' -f1)" = "3696378633a889eba05b0660fbcf29245b57fe0140dee98996430d32f06b96f2"
+cp -- "$rv_stage/combat/WeatherMgr.h" "$rv_stage/combat/weathermgr.h"
 
 test "$(sha256sum "$rv_stage/wwphys/staticphys.cpp" | cut -d' ' -f1)" = "fd8452301d95f80ed458b3a5c991fac98b411f595fbdcc138385cba686952aa8"
 patch --batch --forward --fuzz=0 --no-backup-if-mismatch \

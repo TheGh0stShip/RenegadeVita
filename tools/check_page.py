@@ -1,4 +1,4 @@
-"""Validate the PSTV player, downloads and historical video archive."""
+"""Validate handheld and PSTV players, downloads and historical media."""
 
 import hashlib
 from html.parser import HTMLParser
@@ -93,7 +93,24 @@ assert "DEV483_PSTV_VIDEO.md" in player and "25.3 fps" in page
 assert "25.0 fps" in page and "DEV485_MOVIE_PLAYBACK.md" in page
 assert "DEV490_SOUND_LOADING.md" in page and "522 gameplay frames" in page
 assert "25.04 fps with recording and 25.15 fps without it" in page and "15 fps" in page
-assert 'src="playback.js?v=486"' in page
+assert 'src="playback.js?v=539"' in page
+assert 'href="#footage"' in page and 'href="#vita-m09"' in page
+assert "waypoints" in page and "59.94 frames per second" in page
+for clip, video_digest, poster_digest in (
+    ("vita-m08-dev538", "fda7c6e009b1c2ba6fdf58238e1b8e05ba485fc608484a0dfd3ce47a37500c8b",
+     "f9c534b3a1316d4a1b109b912d734704e44ed9fd7b4e7c59824f299f7542c705"),
+    ("vita-m09-dev539", "f5f7536a077c5a24ac99cbe152f3b70d5ba174e4161e52dad61e78d2af5ee328",
+     "2b9a90d92efd99860aab1dfccdc037d429c70b6755e598eb3850722fb506bcd3"),
+    ("vita-m04-dev532", "d556f7790c3c8291f0a4f5b9536c828a28e7948fda3cfc87f4b923c9367c2383",
+     "ae97abfe6d2d4ba38c1deddc0154b94190b4687d9765164c21ce94955252db63"),
+):
+    anchor = clip.split("-dev")[0]
+    block = page.split(f'id="{anchor}">', 1)[1].split("</figure>", 1)[0]
+    assert '<video controls playsinline preload="none"' in block and "autoplay" not in block
+    assert f'poster="{clip}.jpg"' in block and f'src="{clip}.mp4" type="video/mp4"' in block
+    assert f'href="{clip}.mp4" download' in block and "aria-label=" in block
+    assert hashlib.sha256((root / f"{clip}.mp4").read_bytes()).hexdigest() == video_digest
+    assert hashlib.sha256((root / f"{clip}.jpg").read_bytes()).hexdigest() == poster_digest
 assert 'href="dev483-pstv-m02.mp4#t=0"' in player
 assert 'href="dev483-pstv-m02.mp4#t=15.691"' in player
 assert hashlib.sha256((root / "dev483-pstv-m02.mp4").read_bytes()).hexdigest() == (
@@ -117,4 +134,4 @@ for name, digest in {
     "dev202-practice-gameplay.png": "041a76808d9fe611b7176d660a718f3541e4212b84f77791537128eb0e04e9f2",
 }.items():
     assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
-print("PASS: Dev483 PSTV player and video hashes, dev419 and dev433 packages, shader cache, player feedback, timeline and historical media")
+print("PASS: Three handheld players and PSTV, media hashes, packages, shaders, feedback and timeline")

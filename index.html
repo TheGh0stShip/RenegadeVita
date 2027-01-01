@@ -9,10 +9,10 @@
 <link rel="canonical" href="https://thegh0stship.github.io/RenegadeVita/">
 <meta property="og:title" content="Renegade Vita • Native PS Vita &amp; PSTV port">
 <meta property="og:description" content="Watch the main menu and Armored Assault on a physical PlayStation TV with stereo game audio. Find the experimental Vita build and setup guide.">
-<meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/dev483-pstv.jpg">
+<meta property="og:image" content="https://thegh0stship.github.io/RenegadeVita/vita-m08-dev538.jpg">
 <link rel="icon" href="dev204-icon.png">
-<link rel="stylesheet" href="site.css?v=519">
-<script defer src="playback.js?v=486"></script>
+<link rel="stylesheet" href="site.css?v=539">
+<script defer src="playback.js?v=539"></script>
 <script defer src="verify.js?v=518"></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
 <p class="playtest"><a id="prerelease" href="https://github.com/TheGh0stShip/RenegadeVita/releases/download/A3.5-dev433/RenegadeVita-A3.5-dev433.vpk">Playtest dev433 ↓</a> <span>Prerelease · 6.53 MiB</span></p>
 <p class="meta">Bring your own PC game files. Back up saves first.</p>
 </div>
-<figure class="feature"><a href="#pstv" aria-label="Watch native PlayStation TV gameplay with audio"><img src="dev483-pstv.jpg" width="960" height="600" alt="Armored Assault on the snowy dam, captured on PlayStation TV"><span class="play">▶ &nbsp; Watch PSTV gameplay</span></a><figcaption>PlayStation TV &nbsp; / &nbsp; M02 &nbsp; / &nbsp; Dev483</figcaption></figure>
+<figure class="feature"><a href="#footage" aria-label="Watch campaign gameplay on PS Vita with audio"><img src="vita-m08-dev538.jpg" width="864" height="488" alt="Havoc approaching the canyon on a physical PS Vita"><span class="play">▶ &nbsp; Watch Vita gameplay</span></a><figcaption>PS Vita &nbsp; / &nbsp; M08 &nbsp; / &nbsp; Dev538</figcaption></figure>
 </div></section>
 <div class="notice" id="feedback"><div class="wrap"><strong>Found a bug?</strong><span>Tell me your device, where you were and what happened. Once is enough. No logs needed.</span><a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new?template=physical-test-report.yml">Report a bug ↗</a></div></div>
 <section class="wrap block" id="install">
@@ -94,8 +94,9 @@
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/releases/tag/A3.5-dev433">Dev433 · Prerelease ↗</a><h3>Playtest build</h3><p>A PSTV finished M13 unassisted. Some levels load more slowly. Repeated M08 restarts left less graphics memory on a handheld. Watch for missing speech and delayed saves.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV502_CAMPAIGN_TIMING.md">Hardware testing ↗</a><h3>Further into the campaign</h3><p>Separate M03–M11 saves loaded on PSTV. A <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV506_HARDWARE.md">late M11 checkpoint</a> reached the ending. A full, unassisted campaign on hardware is still unverified.</p></article>
 <article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV522_RETAIL_FONTS.md#handheld-captures">Dev522 · Internal ↗</a><h3>All 15 text styles on Vita and PSTV</h3><p>I loaded the same M05 save on both systems and checked the menus, HUD and EVA. The local VPK includes both original fonts. Dev419 and dev433 still need both font files beside Data.</p></article>
+<article><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV539_RENDERING_AND_ESCORTS.md">Dev539 · Internal ↗</a><h3>Inside the laboratory</h3><p>On a handheld, Havoc picked up both keys after the suit scene, then kept leaving the route for supplies. The run stopped there. <a href="#vita-m09">Watch M09</a> or check the <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/FULL_PORT_ISSUE_REVIEW.md">open campaign checks</a>.</p></article>
 </div>
-<p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance">16 matched PSTV runs</a>, dev520 averaged 36.56 FPS while moving in M03 and 25.98 FPS in M11. M11 still drops below 30 FPS regularly. The video below shows dev483. Both builds are internal.</p>
+<p>In <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md#pstv-performance">16 matched PSTV runs</a>, dev520 averaged 36.56 FPS while moving in M03 and 25.98 FPS in M11. M11 still drops below 30 FPS regularly. The <a href="#pstv">PSTV recording</a> shows dev483. Both builds are internal.</p>
 <details><summary>Earlier hardware results and frame timings</summary>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV520_DIALOGUE_AND_VISIBILITY.md">Dev520 · Internal</a> fixed a bug that left civilians and prisoners silent after their first reply. On PSTV, using either M06 panel also cleared both prompts in the save.</p>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV519_LOOK_AND_OBJECTIVES.md">Dev519 · Internal</a> loaded M06 on PSTV and exited cleanly after 277 frames. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV518_CAMPAIGN_AND_SHADERS.md">Dev518 · Internal</a> recorded 240 frames at the M11 checkpoint.</p>
@@ -111,7 +112,24 @@
 <p>Earlier tests included an <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV269_PHYSICAL_CAMPAIGN.md">M02 reload on dev269</a> and <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV282_PHYSICAL_STARTUP.md">startup and Quit on dev282</a>.</p></details>
 <p><a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/CURRENT_STATUS.md">Detailed evidence</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/issues/new/choose">Report a problem</a></p>
 </section>
-<section class="wrap block" id="footage"><p class="eyebrow">04 &nbsp; / &nbsp; Native gameplay</p><h2>From the main menu to Armored Assault (M02)</h2>
+<section class="wrap block" id="footage"><p class="eyebrow">04 &nbsp; / &nbsp; Native gameplay</p><h2>Campaign footage on PS Vita</h2>
+<p>Three 20-second clips from a physical handheld, with stereo game audio. I used waypoints to drive the test runs. The yellow counter shows the game’s own FPS. USB video records at 59.94 frames per second.</p>
+<figure class="handheld lead-clip" id="vita-m08">
+<video controls playsinline preload="none" width="864" height="488" poster="vita-m08-dev538.jpg" aria-label="PS Vita gameplay with stereo sound, M08, Canyon approach"><source src="vita-m08-dev538.mp4" type="video/mp4"><a href="vita-m08-dev538.mp4">Watch the MP4</a></video>
+<figcaption><span><strong>M08 &nbsp; / &nbsp; Canyon approach</strong> &nbsp; · &nbsp; Dev538</span><a href="vita-m08-dev538.mp4" download aria-label="Download M08 gameplay as MP4">MP4 ↓</a></figcaption>
+</figure>
+<div class="movies">
+<figure class="handheld" id="vita-m09">
+<video controls playsinline preload="none" width="864" height="488" poster="vita-m09-dev539.jpg" aria-label="PS Vita gameplay with stereo sound, M09, After the suit scene"><source src="vita-m09-dev539.mp4" type="video/mp4"><a href="vita-m09-dev539.mp4">Watch the MP4</a></video>
+<figcaption><span><strong>M09 &nbsp; / &nbsp; After the suit scene</strong> &nbsp; · &nbsp; Dev539</span><a href="vita-m09-dev539.mp4" download aria-label="Download M09 gameplay as MP4">MP4 ↓</a></figcaption>
+</figure>
+<figure class="handheld" id="vita-m04">
+<video controls playsinline preload="none" width="864" height="488" poster="vita-m04-dev532.jpg" aria-label="PS Vita gameplay with stereo sound, M04, From the stairs to the deck"><source src="vita-m04-dev532.mp4" type="video/mp4"><a href="vita-m04-dev532.mp4">Watch the MP4</a></video>
+<figcaption><span><strong>M04 &nbsp; / &nbsp; From the stairs to the deck</strong> &nbsp; · &nbsp; Dev532</span><a href="vita-m04-dev532.mp4" download aria-label="Download M04 gameplay as MP4">MP4 ↓</a></figcaption>
+</figure>
+</div>
+<p class="meta">These are internal builds. <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV538_MENU_AND_CLIFF.md">M08 test notes</a> &nbsp; · &nbsp; <a href="https://github.com/TheGh0stShip/RenegadeVita/blob/main/reports/DEV539_RENDERING_AND_ESCORTS.md">M09 test notes</a></p>
+<h3>PlayStation TV · From the main menu to Armored Assault (M02)</h3>
 <figure id="pstv">
 <video controls playsinline preload="none" width="960" height="600" poster="dev483-pstv.jpg" aria-label="Renegade Vita running on PlayStation TV with stereo game audio"><source src="dev483-pstv-m02.mp4" type="video/mp4"><a href="dev483-pstv-m02.mp4">Watch the MP4</a></video>
 <figcaption><span>PlayStation TV · Native ARM · A3.5-dev483</span>

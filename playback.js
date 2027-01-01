@@ -1,5 +1,13 @@
 'use strict';
 
+// Keep the sound from following the viewer to the next clip.
+document.addEventListener('play', event => {
+  if (!(event.target instanceof HTMLVideoElement) || !event.target.closest('#footage')) return;
+  for (const video of document.querySelectorAll('#footage video')) {
+    if (video !== event.target && !video.paused) video.pause();
+  }
+}, true);
+
 // Keep the MP4 time links usable without scripting and in a new tab.
 const player = document.querySelector('#pstv video');
 for (const link of document.querySelectorAll('#pstv a[href*="#t="]')) {

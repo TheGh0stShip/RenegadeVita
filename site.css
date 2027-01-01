@@ -81,6 +81,12 @@ kbd { padding:.18rem .54rem; color:var(--ink); border:1px solid #4e5e65; border-
 article { border-color:var(--line); font-size:.94rem }
 article:first-child { border-color:var(--accent) }
 .movies { margin-top:1.8rem }
+.handheld video { aspect-ratio:864/488; outline:1px solid #7a6855 }
+.handheld figcaption { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.3rem 1rem }
+.handheld strong { color:var(--ink) }
+.handheld a { white-space:nowrap }
+.lead-clip { width:min(100%,864px); margin:1.65rem auto 0 }
+.lead-clip video { box-shadow:0 14px 38px #0004 }
 video { aspect-ratio:960/544; background:#050708 }
 #pstv { max-width:960px; margin:1.5rem auto 1rem; scroll-margin-block-start:2rem }
 #pstv video { aspect-ratio:960/600; outline:1px solid #7a6855; box-shadow:0 14px 38px #0004 }
